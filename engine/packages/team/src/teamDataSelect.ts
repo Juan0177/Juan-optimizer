@@ -11,6 +11,8 @@ import { buffNumber } from './members'
 /** The team's calculation data for several buff contexts at once (`getTeamDataSelect`) */
 export interface TeamDataSelect {
   teamData: Partial<Record<CharacterKey, Data[]>>
+  /** Whether a context's buffs are only in states that those given have (`values`) */
+  covers: (context: BuffContext) => boolean
   /**
    * What the switches (reads under `dyn`, by their key there) are in a context: one of those given,
    * or any other whose buffs are only in states these have; undefined for one with another state
@@ -177,13 +179,30 @@ export function getTeamDataSelect(
     }
     teamData[characterKey] = sheetData
   }
+  const isGiven = ({ states, sheets }: ContextStates) => {
+    for (const [id, state] of states)
+      if (!buffs.get(id)!.states.has(state)) return false
+    for (const sheet of sheets) if (!added.has(sheet)) return false
+    return true
+  }
+  /** Whether all of these states are given (one list is of many contexts) */
+  const allGiven = new WeakMap<BuffContext['states'], boolean>()
   return {
     teamData,
+    covers: (context) => {
+      const { excluded, states } = context
+      let all = allGiven.get(states)
+      if (all === undefined) {
+        all = isGiven(statesOf({ excluded: [], states }))
+        allGiven.set(states, all)
+      }
+      return all
+        ? excluded.every((buff) => buffOf(buff).states.has(undefined))
+        : isGiven(statesOf(context))
+    },
     values: (context) => {
       const at = statesOf(context)
-      for (const [id, state] of at.states)
-        if (!buffs.get(id)!.states.has(state)) return undefined
-      for (const sheet of at.sheets) if (!added.has(sheet)) return undefined
+      if (!isGiven(at)) return undefined
       return (key) => {
         const own = switches.get(key)
         if (!own) return undefined

@@ -17,6 +17,17 @@ export interface KqmTries {
   deficits: Float64Array
   fix(stats: Float64Array): void
   score(count: number): void
+  /** Scores one build, as the first try */
+  one(stats: Float64Array): void
+}
+
+/** The first try's substats, from a build's stats */
+export function setFirstTry(
+  { rows, values }: Pick<KqmTries, 'rows' | 'values'>,
+  stats: Float64Array
+) {
+  for (let row = 0; row < rows.length; row++)
+    if (rows[row] >= 0) values[row * TRIES] = stats[rows[row]]
 }
 
 /** Tries scored one by one by a problem's formulas */
@@ -46,6 +57,11 @@ export function triesOf(
         totals[i] = total
         deficits[i] = deficit
       }
+    },
+    one(from) {
+      const { total, deficit } = scoreOne(from)
+      totals[0] = total
+      deficits[0] = deficit
     },
   }
 }

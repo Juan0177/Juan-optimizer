@@ -1,11 +1,13 @@
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
-import type { KqmFormulaDag } from './analyze.js'
-import { parseFormulaDag } from './analyze.js'
+import type { KqmFormulaDag } from './formulaDag.js'
+import { parseFormulaDag } from './formulaDag.js'
 import type { KqmFormulaIR } from './formulaIR.js'
 import { analysisDag, graphValues, referenceSource } from './formulaIR.js'
 import { splitFormulas } from './formulas.js'
+import type { KqmSets } from './pieces.js'
 import type { KqmStandard } from './standards.js'
 import { kqmStandardOf } from './standards.js'
+import { statBit, statsRead } from './statsRead.js'
 import type { KqmTries } from './tries.js'
 import { TRIES, triesOf } from './tries.js'
 import { wasmTries, wasmValues } from './wasmScore.js'
@@ -45,7 +47,10 @@ export interface KqmProblem {
   statsOf: (values: Record<string, number>) => Float64Array
   nTerms: number
   mins: number[]
+  /** The stats that count: read by the damage or a requirement (`withSets`: with these sets) */
   scales: Set<string>
+  /** The formulas (absent: a hand-written problem) */
+  graph?: KqmFormulaIR
   /** The artifact standard */
   standard: KqmStandard
   /**
@@ -229,8 +234,46 @@ export function kqmProblem(
     mins,
     scales,
     standard,
+    ...(graph && { graph }),
     ...(dag && { dag }),
   }
+}
+
+/** A problem as builds with some sets see it, by the stats that count with them */
+const withSetsKept = new WeakMap<KqmProblem, Map<string, KqmProblem>>()
+
+/**
+ * The problem for builds with these sets: only the stats their formulas read count (`scales`).
+ * One problem serves every set, and what only one of them reads (a healer's Max HP, by Ocean-Hued
+ * Clam) would take rolls and random lines in all of them.
+ */
+export function withSets(problem: KqmProblem, sets: KqmSets): KqmProblem {
+  const { graph, nTerms, scales } = problem
+  if (!graph) return problem
+  let kept = withSetsKept.get(problem)
+  if (!kept) withSetsKept.set(problem, (kept = new Map()))
+  const worn = Object.entries(sets).filter(([key]) => scales.has(key))
+  const id = `${worn}`
+  let own = kept.get(id)
+  if (!own) {
+    const { damage, needs } = statsRead(
+      graph,
+      nTerms,
+      problem.statsOf(Object.fromEntries(worn))
+    )
+    const counts = [...scales].filter((key) => {
+      const bit = statBit(key)
+      return !bit || (damage | needs) & bit
+    })
+    own =
+      counts.length === scales.size
+        ? problem
+        : Object.create(problem, {
+            scales: { value: new Set(counts), enumerable: true },
+          })
+    kept.set(id, own!)
+  }
+  return own!
 }
 
 /** A term that is no number counts as 0, the others as they are: rare, so scored apart */
@@ -241,6 +284,13 @@ function checked(
 ): KqmTries {
   const { rows, values, totals, deficits } = tries
   let fixed: Float64Array | undefined
+  const isNone = (i: number) =>
+    Number.isNaN(totals[i]) || Number.isNaN(deficits[i])
+  const again = (i: number, stats: Float64Array) => {
+    const { total, deficit } = scoreOne(stats)
+    totals[i] = total
+    deficits[i] = deficit
+  }
   return {
     ...tries,
     fix(stats) {
@@ -250,17 +300,19 @@ function checked(
     score(count) {
       tries.score(count)
       for (let i = 0; i < count; i++) {
-        if (!Number.isNaN(totals[i]) && !Number.isNaN(deficits[i])) continue
+        if (!isNone(i)) continue
         const stats = fixed
           ? new Float64Array(fixed)
           : new Float64Array(columns.length)
         rows.forEach((column, row) => {
           if (column >= 0) stats[column] = values[row * TRIES + i]
         })
-        const { total, deficit } = scoreOne(stats)
-        totals[i] = total
-        deficits[i] = deficit
+        again(i, stats)
       }
+    },
+    one(stats) {
+      tries.one(stats)
+      if (isNone(0)) again(0, stats)
     },
   }
 }
@@ -301,11 +353,7 @@ export function scoreOf(
 
 /** `scoreOf` from the stats as an array (`problem.columns` order) */
 export function scoreAt({ tries }: KqmProblem, stats: Float64Array): KqmScore {
-  const { rows, values } = tries
-  tries.fix(stats)
-  for (let row = 0; row < rows.length; row++)
-    if (rows[row] >= 0) values[row * TRIES] = stats[rows[row]]
-  tries.score(1)
+  tries.one(stats)
   return { total: tries.totals[0], deficit: tries.deficits[0] }
 }
 

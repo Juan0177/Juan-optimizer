@@ -6,7 +6,7 @@
 import * as team from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 
-import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
+import type { ICachedWeapon, TeamOpt } from '@genshin-optimizer/gi/db'
 import { kqmProblem, scoreOf } from '@genshin-optimizer/gi/solver'
 import { describe, expect, it, vi } from 'vitest'
 import { kqmArtData } from '../kqmArtifacts'
@@ -32,6 +32,24 @@ const SCALES: Partial<Record<string, number>> = {
   eleMas: 300,
 }
 
+/** The same attacks played another way: other hits, some buffs off for them */
+const playedOtherwise = (
+  attacks: TeamOpt['attacks'],
+  roll: () => number
+): TeamOpt['attacks'] =>
+  Object.fromEntries(
+    Object.entries(attacks).map(([k, own]) => [
+      k,
+      own?.map((attack) => ({
+        ...attack,
+        hits: attack.hits * (0.5 + roll()),
+        ...(attack.states && {
+          states: attack.states.filter(() => roll() < 0.7),
+        }),
+      })),
+    ])
+  )
+
 export function kqmBuilderSuite(list: PlayedTeam[]) {
   describe('KQM problems from one calculation of the team', () => {
     for (const played of list)
@@ -51,8 +69,11 @@ export function kqmBuilderSuite(list: PlayedTeam[]) {
         const build = createKqmBuilder(database)
         const together = { ...alone, weapons: choices }
         const roll = random(11)
-        for (const dyn of members)
-          for (const weapon of choices[dyn]!.slice(0, 4)) {
+        for (const dyn of members) {
+          // (a second play has most formulas of the first: the builder makes each once)
+          const plays = [own.played(dyn)]
+          plays.push(playedOtherwise(plays[0], roll))
+          for (const [i, weapon] of choices[dyn]!.slice(0, 4).entries()) {
             const problem = {
               dyn,
               arts: Object.fromEntries(
@@ -60,7 +81,7 @@ export function kqmBuilderSuite(list: PlayedTeam[]) {
                   .filter((k) => k !== dyn)
                   .map((k) => [k, kqmArtData(builds[k])])
               ),
-              attacks: own.played(dyn),
+              attacks: plays[i % 2],
               weapons: { ...weapons, [dyn]: weapon },
               sets: new Set<ArtifactSetKey>(CANDIDATES),
               statFilters: {
@@ -95,6 +116,7 @@ export function kqmBuilderSuite(list: PlayedTeam[]) {
               expect(got.deficit).toBeCloseTo(wanted.deficit, 9)
             }
           }
+        }
       })
   })
 }

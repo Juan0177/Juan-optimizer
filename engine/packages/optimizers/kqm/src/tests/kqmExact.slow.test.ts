@@ -386,15 +386,15 @@ describe('KQM exact substat allocation (Mitya regression)', () => {
       }
     }
 
-    // Verify 4★ Instructor with ER=120: exact strictly improves over quick cross-piece refinement
+    // Verify 4★ Instructor with ER=120: the quick search places its rolls as well as the exact one
     const built120 = makeBuilt(120)
     for (const standard of ['casual', 'great', 'top'] as KqmStandard[]) {
       const prob = compile(built120, standard)
       const sets: KqmSets = { Instructor: 4 }
       const quick = searchSet(prob, sets, allMains, mv, undefined, false)!
       const exact = searchSet(prob, sets, allMains, mv, undefined, true)!
-      expect(betterScore(quick.score, exact.score)).toBe(false)
-      expect(exact.score.total).toBeGreaterThan(quick.score.total)
+      expect(quick.score.deficit).toBe(exact.score.deficit)
+      expect(quick.score.total).toBeCloseTo(exact.score.total, 2)
     }
 
     // Verify exact mode bit-for-bit parity between inParts=true and inParts=false

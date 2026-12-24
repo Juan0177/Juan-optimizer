@@ -14,7 +14,7 @@ import { refineScreen, screenRolls } from './kqmsAllocator.js'
 import type { KqmMains, KqmMainValues, KqmRolls, KqmSets } from './pieces.js'
 import { kqmStatValues } from './pieces.js'
 import type { KqmScore } from './problem.js'
-import { betterScore, DEFICIT_TOL, scoreAt } from './problem.js'
+import { betterScore, scoreAt } from './problem.js'
 import { SUBSTAT_INDEX } from './tierPacking.js'
 
 const CR_IDX = SUBSTAT_INDEX.critRate_
@@ -45,7 +45,9 @@ export function solveKqmsExact(
     keys: allActive,
   } = plan
   const dag = problem.dag?.()
-  const analysis = dag ? analyzeKqmFormula(dag, baseStats, rollVals) : undefined
+  const analysis = dag
+    ? analyzeKqmFormula(dag, baseStats, rollVals, problem.graph)
+    : undefined
 
   const nonMonoMask = analysis
     ? analysis.nonMonoMask
@@ -189,15 +191,13 @@ export function solveKqmsExact(
   let incumbent: KqmScore = cutoff ?? NEG_INF
   let hasOwnBest = false
   const bestRolls = new Int32Array(allSubstatKeys.length)
-  if (!cutoff || cutoff.deficit > DEFICIT_TOL || canBranchKqms) {
+  if (!cutoff) {
     const warm = screened ?? screenRolls(plan)
     const warmScore = warm.remaining ? warm.score : refineScreen(warm)
-    if (!cutoff || betterScore(warmScore, cutoff)) {
-      incumbent = warmScore
-      hasOwnBest = true
-      for (let k = 0; k < allActive.length; k++)
-        bestRolls[SUBSTAT_INDEX[allActive[k]]] = warm.counts[k]
-    }
+    incumbent = warmScore
+    hasOwnBest = true
+    for (let k = 0; k < allActive.length; k++)
+      bestRolls[SUBSTAT_INDEX[allActive[k]]] = warm.counts[k]
   }
   const recordSolution = (outerVals: Int32Array, rCr: number, rCd: number) => {
     bestRolls.fill(0)
