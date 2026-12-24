@@ -72,7 +72,15 @@ build vera è l'equipaggiamento indossato (così due personaggi non hanno mai un
 3. Si trova la terna migliore fra i team stimati. I migliori team di main diversi vogliono quasi sempre gli stessi supporti
    (misurato su Hu Tao, Neuvillette e Arlecchino: 4 terne compatibili su 27 fra i primi 3 di ciascuno, 23 su 216 fra i primi 6).
    Perciò, per il boss messo peggio, si **richiedono i candidati di ogni main libero togliendo dal gruppo i personaggi degli
-   altri due team** (0,25 s a richiesta) e si stimano quelli; si ripete finché c'è tempo.
+   altri due team** (0,25 s a richiesta). Le richieste da sole finiscono presto (mediana 3 stime con 3 main) e lasciano il
+   tempo inutilizzato: servono a far conoscere candidati. **Quale stimare lo decide una previsione**: a ogni candidato non
+   ancora stimato si dà, boss per boss, il 90% del tempo migliore già misurato per il suo main, corretto per il suo posto
+   nell'ordine dei punteggi (la pendenza si ricava dai team già stimati); si cerca la terna migliore fra tempi misurati e
+   previsti e si stima il team non ancora misurato che ne fa parte. Quando nessun candidato noto può entrare nella terna si
+   allargano le liste (40 per main, poi le richieste più in profondità). Su 240 mondi inventati, con 40 stime, la terna con
+   più boss battuti si trova in 93 casi su 120 dove l'ordine dei punteggi è esatto e in 94 su 120 dove è rumoroso, contro 48
+   e 77 delle sole richieste. Il punteggio dei candidati dice poco fra i primi: 5 team di Hu Tao con punteggi fra 1519 e 1550
+   hanno dato da 122 000 a 240 000 DPS, non in ordine.
 4. Calcolo completo della terna contro i boss veri, un team alla volta: ogni team è preparato senza le armi che tengono gli
    altri due. Il tempo del calcolo completo sostituisce la stima solo per quel boss. Se cambia l'ordine si continua finché la
    terna in testa è tutta calcolata; le alternative restano stime e sono segnalate come tali.
