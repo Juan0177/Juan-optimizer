@@ -237,6 +237,19 @@ describe('asks', () => {
     ])
   })
 
+  it('of two as fast, the first by id, whatever their order', () => {
+    const a = raidenXiangling(100)
+    const [first, last] = [freed('Fischl', 140), freed('Yelan', 140)]
+    expect(first.id < last.id).toBe(true)
+    for (const teams of [
+      [a, first, last],
+      [last, first, a],
+    ])
+      expect(asks(bestTrio([a]), ['Xiangling'], teams)[0]!.without).toEqual(
+        [...first.characters].sort()
+      )
+  })
+
   it('asked and answered in turns, a boss without a team gets one, though each team freed is slower', () => {
     const start = [
       team(['RaidenShogun', 'Xiangling', 'Bennett', 'Xingqiu'], [80, 200, 200]),

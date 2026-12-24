@@ -171,6 +171,8 @@ describe('bestTrio', () => {
   it.each([
     Number.NaN,
     Number.POSITIVE_INFINITY,
+    0,
+    -1,
   ])('a time of %s is unknown', (time) => {
     expect(bestTrio([team('a', [time, time, time])])).toBeUndefined()
     const trio = bestTrio([
@@ -223,7 +225,14 @@ describe('bestTrio', () => {
       for (const b of options)
         for (const c of options) {
           const trio = [a, b, c]
-          if (trio.some((t, i) => t && !Number.isFinite(t.seconds[i]))) continue
+          if (
+            trio.some(
+              (t, i) =>
+                t &&
+                !(t.seconds[i]! > 0 && t.seconds[i]! < Number.POSITIVE_INFINITY)
+            )
+          )
+            continue
           if (!go(a, b) || !go(b, c) || !go(a, c)) continue
           if (isLess(rankOf(trio), rankOf(best))) best = trio
         }
@@ -242,9 +251,7 @@ describe('bestTrio', () => {
           `t${String(i).padStart(2, '0')}`,
           [0, 1, 2].map(() =>
             next() < 0.25
-              ? [undefined, undefined, Number.NaN, Number.POSITIVE_INFINITY][
-                  below(4)
-                ]
+              ? [undefined, 0, Number.NaN, Number.POSITIVE_INFINITY][below(4)]
               : 60 + below(Math.round(150 / step)) * step
           ),
           {
@@ -337,6 +344,7 @@ describe('alternatives', () => {
     team('unknown', [undefined, 300, 300]),
     team('NaN', [Number.NaN, 300, 300]),
     team('never', [Number.POSITIVE_INFINITY, 300, 300]),
+    team('at once', [0, 300, 300]),
   ]
 
   it('go with the other two teams, the one shown left out, two at most', () => {

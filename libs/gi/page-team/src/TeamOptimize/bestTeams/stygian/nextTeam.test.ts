@@ -194,7 +194,8 @@ describe('guessTeam', () => {
       seconds: [
         expect.closeTo(90 * 1.00001, 9),
         expect.closeTo(180 * 1.00001, 9),
-        undefined,
+        // (none known: the longest a fight may take)
+        expect.closeTo(600 * 1.00001, 9),
       ],
       full: [false, false, false],
       erShort: false,
@@ -202,10 +203,23 @@ describe('guessTeam', () => {
     })
     expect(OPTIMISM).toBe(0.9)
     expect(guess(waitingOf(['Neuvillette', 'Furina']), tried).seconds).toEqual([
-      undefined,
-      undefined,
-      undefined,
+      600, 600, 600,
     ])
+  })
+
+  it('a time of 0 or less is no time', () => {
+    const tried = [
+      triedOf(['HuTao', 'Yelan'], [0, -5, 100], 9),
+      triedOf(['HuTao', 'Zhongli'], [0, 200, 110], 8),
+    ]
+    const waiting = waitingOf(['HuTao', 'Xingqiu'], 10)
+    expect(guess(waiting, tried).seconds).toEqual([
+      600,
+      expect.closeTo(180, 9),
+      expect.closeTo(90, 9),
+    ])
+    // (and the slope is of the others)
+    expect(slopeOf(tried, placesOf(tried, []))).toBe(SLOPE_MAX)
   })
 
   it('from the team that gives the least, by how far their places are', () => {
@@ -279,8 +293,23 @@ describe('nextTeam', () => {
       ])
     ).toBeUndefined()
     expect(next(trio, [])).toBeUndefined()
-    // (nothing to guess from)
-    expect(next([], [partner])).toBeUndefined()
+  })
+
+  it('a main whose tried teams have no known time is still named while a boss has no team', () => {
+    const none: Times = [undefined, undefined, undefined]
+    const failed = triedOf(['Neuvillette', 'Bennett'], none, 9)
+    const free = waitingOf(['Neuvillette', 'Zhongli'], 1)
+    expect(next([huTao, raiden, failed], [free])).toBe(free.id)
+    // (of two, the one of the better place)
+    const better = waitingOf(['Neuvillette', 'Jean'], 2)
+    expect(next([huTao, raiden, failed], [free, better])).toBe(better.id)
+    // (one of a main with nothing tried too)
+    expect(next([], [partner])).toBe(partner.id)
+    // once every boss has a team it is not
+    const chasca = triedOf(['Chasca', 'Bennett'], none, 9)
+    expect(
+      next([...trio, chasca], [waitingOf(['Chasca', 'Zhongli'], 1)])
+    ).toBeUndefined()
   })
 
   it('a team already tried is never named', () => {

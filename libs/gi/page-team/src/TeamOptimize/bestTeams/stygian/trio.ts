@@ -7,13 +7,15 @@ export const fits = (a: TimedTeam, b: TimedTeam): boolean =>
   !a.characters.some((c) => b.characters.includes(c)) &&
   !a.gear.some((id) => b.gear.includes(id))
 
-/** The time against a boss, when there is one: one that is not finite is unknown too */
+/** The time against a boss, when there is one: one that is no number of seconds above 0 is unknown too */
 export const knownSeconds = (
   team: TimedTeam | undefined,
   boss: number
 ): number | undefined => {
   const seconds = team?.seconds[boss]
-  return Number.isFinite(seconds) ? seconds : undefined
+  return seconds !== undefined && seconds > 0 && Number.isFinite(seconds)
+    ? seconds
+    : undefined
 }
 
 /** A sum of times may differ this much by the order it is made in */
@@ -59,7 +61,8 @@ function optionsFor(
     )
 }
 
-const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+/** The order of ids, the same on every machine */
+export const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
 /** `fits` for every two teams: those holding something in common are marked */
 function conflictsOf(teams: readonly TimedTeam[]): Uint8Array[] {
@@ -79,9 +82,9 @@ function conflictsOf(teams: readonly TimedTeam[]): Uint8Array[] {
 
 /**
  * The best teams for the bosses, one each, that can be used together; undefined when no boss has any.
- * Most beaten first, then most covered, fewest short of Energy Recharge, fewest on
- * a weapon not owned, the lowest sum of times, then by id. A team is never put on a boss it has no known time for: it would only keep its characters
- * from the others
+ * Most beaten first, then most covered, fewest short of Energy Recharge, fewest on a weapon not
+ * owned, the lowest sum of times, then by id. A team is never put on a boss it has no known time for:
+ * it would only keep its characters from the others
  */
 export function bestTrio(
   teams: readonly TimedTeam[],

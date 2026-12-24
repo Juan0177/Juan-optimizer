@@ -1,9 +1,10 @@
 // juanlab: three teams for Stygian Onslaught, which known team to estimate next
+import { FIGHT_LIMIT } from '@genshin-optimizer/engine/fight'
 import type {
   CharacterKey,
   LocationCharacterKey,
 } from '@genshin-optimizer/gi/consts'
-import { bestTrio, knownSeconds } from './trio'
+import { bestTrio, byId, knownSeconds } from './trio'
 import type { TimedTeam, Trio } from './types'
 
 /** A team not tried is guessed to take this much of its main's best time: hopeful, so that it is tried */
@@ -27,8 +28,6 @@ export interface Waiting {
   characters: LocationCharacterKey[]
   score: number
 }
-
-const byId = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
 /** By id: the place of each team among its main's known candidates, 0 for the highest score */
 export function placesOf(
@@ -87,7 +86,8 @@ export function slopeOf(
 
 /**
  * A team not tried, at the times it may take: against each boss a little less than the best its
- * main's tried teams give, each moved from its place to this one's
+ * main's tried teams give, each moved from its place to this one's. Where they give none, the longest a
+ * fight may take: it is then tried only while no better team is known for that boss
  */
 export function guessTeam(
   { id, main, characters }: Waiting,
@@ -105,9 +105,8 @@ export function guessTeam(
         ? []
         : [time * Math.exp(slope * (place - (places.get(team.id) ?? 0)))]
     })
-    return times.length
-      ? OPTIMISM * (1 + PLACE_SHARE * place) * Math.min(...times)
-      : undefined
+    const best = times.length ? OPTIMISM * Math.min(...times) : FIGHT_LIMIT
+    return best * (1 + PLACE_SHARE * place)
   })
   return {
     id,
@@ -123,8 +122,9 @@ export function guessTeam(
 
 /**
  * The waiting team to estimate next (its id): one of the best trio there would be if each took the time
- * guessed, the one for the boss that needs it most in `trio`, the best of the teams tried. Undefined
- * when that trio has none of them: no team known is expected to help
+ * guessed, the one for the boss that needs it most in `trio`, the best of the teams tried (of two that
+ * need it as much, the first). Undefined when that trio has none of them: no team known is expected to
+ * help
  */
 export function nextTeam(
   tried: readonly Scored[],

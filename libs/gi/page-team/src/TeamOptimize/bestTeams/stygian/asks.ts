@@ -4,7 +4,7 @@ import type {
   LocationCharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
-import { fits, knownSeconds } from './trio'
+import { byId, fits, knownSeconds } from './trio'
 import type { TimedTeam, Trio } from './types'
 import { BOSS_SECONDS } from './types'
 
@@ -60,7 +60,8 @@ export function asks(
           ? [{ team, seconds }]
           : []
       })
-      .sort((a, b) => a.seconds - b.seconds)[0]?.team
+      .sort((a, b) => a.seconds - b.seconds || byId(a.team.id, b.team.id))[0]
+      ?.team
   }
 
   // (the longest first: those over the limit come before those within it)
