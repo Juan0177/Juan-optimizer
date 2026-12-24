@@ -342,12 +342,14 @@ describe('the description of a saved team', () => {
       )
     ).bestTeams as Record<string, string>
     const names = testNames().i18n
+    const textOf = (key: string, count?: string | number) =>
+      texts[count === 1 ? `${key}_one` : `${key}_other`] ?? texts[key] ?? key
     return {
-      t: (key: string, options: Record<string, string> = {}) =>
+      t: (key: string, options: Record<string, string | number> = {}) =>
         key.startsWith('juanlab:bestTeams.')
           ? Object.entries(options).reduce(
-              (text, [k, v]) => text.replaceAll(`{{${k}}}`, v),
-              texts[key.slice('juanlab:bestTeams.'.length)]!
+              (text, [k, v]) => text.replaceAll(`{{${k}}}`, `${v}`),
+              textOf(key.slice('juanlab:bestTeams.'.length), options['count'])
             )
           : names.t(key),
     } as unknown as i18n
@@ -384,6 +386,20 @@ describe('the description of a saved team', () => {
       Bennett: added,
       Furina: added,
     })
+  })
+
+  it.each([
+    [
+      'it',
+      "Creato in automatico da “Trova i team migliori”. Aggiunto ai personaggi perché non c'era: Bennett.",
+    ],
+    [
+      'en',
+      'Made automatically by “Find the best teams”. Added to the characters because it was not there: Bennett.',
+    ],
+  ] as const)('names the only one it added (%s)', async (language, text) => {
+    const members: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Bennett']
+    expect((await described(language, members)).description).toBe(text)
   })
 
   it('names nobody when nobody was added; what the user has keeps its own', async () => {

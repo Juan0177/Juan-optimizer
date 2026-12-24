@@ -147,6 +147,7 @@ export async function saveBestTeam(
     ...(added.length
       ? [
           i18n.t('juanlab:bestTeams.autoAdded', {
+            count: added.length,
             names: added
               .map((k) => characterName(i18n.t, k, gender))
               .join(', '),

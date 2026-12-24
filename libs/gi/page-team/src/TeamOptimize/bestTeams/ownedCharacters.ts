@@ -23,9 +23,9 @@ function asAdded(database: ArtCharDatabase, characterKey: CharacterKey) {
 }
 
 /**
- * Whether a character is still as the app adds it, with its starting weapon and no artifact. Its
- * constellation does not count: a saved team sets it. (Travelers wear the same gear: one just added
- * has another's)
+ * Whether a character is still as the app adds it, with its starting weapon and no artifact, its
+ * constellation aside: a saved team sets it, the mark has it. (Travelers wear the same gear: one just
+ * added has another's)
  */
 function untouched(
   database: ArtCharDatabase,
@@ -66,10 +66,12 @@ export function isOwned(
   characterKey: CharacterKey
 ): boolean {
   const char = database.chars.get(characterKey)
+  const mark = addedIn(database)[characterKey]
   return (
     !!char &&
     !(
-      addedIn(database)[characterKey] === char.equippedWeapon &&
+      mark?.weapon === char.equippedWeapon &&
+      mark.constellation === char.constellation &&
       untouched(database, characterKey)
     )
   )
@@ -85,7 +87,20 @@ export function markAdded(
   writeAddedBySave(database.dbIndex, {
     ...readAddedBySave(database.dbIndex),
     ...Object.fromEntries(
-      characterKeys.map((k) => [k, database.chars.get(k)?.equippedWeapon])
+      characterKeys.flatMap((k) => {
+        const char = database.chars.get(k)
+        return char
+          ? [
+              [
+                k,
+                {
+                  weapon: char.equippedWeapon,
+                  constellation: char.constellation,
+                },
+              ],
+            ]
+          : []
+      })
     ),
   })
 }

@@ -75,8 +75,10 @@ export function writePrefs(prefs: BestTeamsPrefs): void {
   }
 }
 
-/** The characters a saved row added to a database, each with the starting weapon it was given */
-export type AddedBySave = Partial<Record<CharacterKey, string>>
+/** The characters a saved row added to a database, each as it was then: its starting weapon's id */
+export type AddedBySave = Partial<
+  Record<CharacterKey, { weapon: string; constellation: number }>
+>
 
 const ADDED_KEY = 'juanlabBestTeams.added'
 
@@ -94,9 +96,17 @@ function readAllAdded(): Record<string, unknown> {
 export function readAddedBySave(slot: number): AddedBySave {
   const saved = (readAllAdded()[slot] ?? {}) as Record<string, unknown>
   return Object.fromEntries(
-    allCharacterKeys.flatMap((k) =>
-      typeof saved[k] === 'string' && saved[k] ? [[k, saved[k]]] : []
-    )
+    allCharacterKeys.flatMap((k) => {
+      const { weapon, constellation } = (saved[k] ?? {}) as Record<
+        string,
+        unknown
+      >
+      return typeof weapon === 'string' &&
+        weapon &&
+        typeof constellation === 'number'
+        ? [[k, { weapon, constellation }]]
+        : []
+    })
   )
 }
 

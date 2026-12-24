@@ -2473,7 +2473,8 @@
     "savedTeam": "Salvato come nuovo team",
     "saveStale": "Ricalcola prima di salvare: le build sono cambiate",
     "autoTeam": "Creato in automatico da “Trova i team migliori”.",
-    "autoAdded": "Aggiunti ai personaggi perché non c'erano: {{names}}.",
+    "autoAdded_one": "Aggiunto ai personaggi perché non c'era: {{names}}.",
+    "autoAdded_other": "Aggiunti ai personaggi perché non c'erano: {{names}}.",
     "autoLoadout": "Personaggio aggiunto in automatico da “Trova i team migliori” perché non c'era."
   }
 }

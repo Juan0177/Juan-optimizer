@@ -37,9 +37,10 @@ beforeEach(() => {
 
 /** One the user has, as added by hand */
 const own = (key: CharacterKey) => database.chars.getWithInitWeapon(key)
-/** As a row saved as a team adds it */
-const added = (key: CharacterKey) => {
+/** As a row saved as a team adds it, at the constellation it was played at */
+const added = (key: CharacterKey, constellation = kqmConstellation(key)) => {
   database.chars.getWithInitWeapon(key)
+  database.chars.set(key, { constellation })
   markAdded(database, [key])
 }
 
@@ -187,20 +188,15 @@ describe('a character added by a save', () => {
     own('Kaeya')
     weapon('IronSting')
     weapon('SacrificialSword', undefined, 5)
-    // (at the constellation a save gives it, KQM's)
     const before = settings()
     expect(before.sources.Xingqiu).toMatchObject({ owned: false })
     added('Xingqiu')
-    database.chars.set('Xingqiu', {
-      constellation: kqmConstellation('Xingqiu'),
-    })
     expect(settings()).toEqual(before)
     expect(before.kqm.lockedWeapons?.Xingqiu).toBeUndefined()
   })
 
   it('plays at the constellation it has', () => {
-    added('Xingqiu')
-    database.chars.set('Xingqiu', { constellation: 3 })
+    added('Xingqiu', 3)
     expect(memberSource(database, 'Xingqiu')).toEqual({
       kind: 'tc',
       owned: false,
@@ -210,6 +206,10 @@ describe('a character added by a save', () => {
 
   it.each([
     ['its level', () => database.chars.set('Xingqiu', { level: 1 })],
+    [
+      'its constellation',
+      () => database.chars.set('Xingqiu', { constellation: 2 }),
+    ],
     [
       'a talent',
       () =>
