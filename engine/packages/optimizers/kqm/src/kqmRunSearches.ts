@@ -465,10 +465,12 @@ export function createKqmRunSearches(
     // own buff windows are played for each of them, so the search judges every option with
     // its effects in the rotation, not only the ones already worn)
     const everyone: PlayCandidates = Object.fromEntries(
+      // (juanlab: own members too)
       members.map(({ characterKey: ck }) => [ck, candidatesOf(ck)])
     )
     const candidates = only ?? everyone
     const gear = Object.fromEntries(
+      // (juanlab: own members too)
       members.map(({ characterKey: ck }) => [
         ck,
         {

@@ -442,6 +442,7 @@ async function runKqm({
       rankings,
       assumed: {},
       optimized: optimized.map((m) => m.characterKey),
+      // (juanlab)
       ...(own.length && { own }),
       rounds: descent.rounds,
       tiers: KQM_TIER_MODEL,

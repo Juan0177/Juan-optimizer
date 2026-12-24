@@ -108,7 +108,10 @@ export interface KqmResult {
    */
   assumed: Partial<Record<CharacterKey, { path: string[]; value: string }[]>>
   optimized: CharacterKey[]
-  /** juanlab: the members of `KqmRunArgs.own`; their `builds` entry only names weapon and sets */
+  /**
+   * juanlab: the members of `KqmRunArgs.own`. Their `builds` entry only names weapon and sets: its
+   * `rolls` are empty and an empty slot's main stat reads `atk_`, never their real artifacts
+   */
   own?: CharacterKey[]
   rounds: number
   /** The artifact tiers' model its builds were made with (`KQM_TIER_MODEL`; absent: the first) */

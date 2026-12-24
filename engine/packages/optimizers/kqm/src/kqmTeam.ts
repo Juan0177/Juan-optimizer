@@ -131,6 +131,7 @@ export function kqmTeamOverrides(
     CharacterKey,
     KqmBuild,
   ][]) {
+    // (juanlab: left to its loadout)
     if (result.own?.includes(ck)) continue
     arts[ck] = kqmArtData(build)
     weapons[ck] = kqmWeaponData(build.weapon, ck)
@@ -151,6 +152,7 @@ export function kqmTeamOverrides(
     arts,
     weapons,
     characters,
+    // (juanlab: with the own members' settings)
     ...withKqmOwn(
       {
         extraConditionals: Object.fromEntries(

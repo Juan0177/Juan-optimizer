@@ -94,6 +94,7 @@ export function createKqmRunSettings({
     if (kqm.energySource !== 'calculator' || !kqm.energyCalculator)
       return undefined
     const kqmCons = Object.fromEntries(
+      // (juanlab: own members' saved ones)
       keys.map((k) => [k, constellationOf(k)])
     ) as Partial<Record<CharacterKey, number>>
     const synced = syncEnergyCalculator(

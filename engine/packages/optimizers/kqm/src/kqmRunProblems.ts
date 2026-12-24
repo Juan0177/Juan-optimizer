@@ -31,7 +31,13 @@ import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import type { Data } from '@genshin-optimizer/gi/wr'
 import type { KqmRunRequest } from './kqm'
 import { buildId, kqmArtData, kqmSetsId } from './kqmArtifacts'
-import { kqmOwnBuild, kqmOwnOverrides, withKqmOwn } from './kqmOwnMembers'
+import {
+  kqmOwnBuild,
+  kqmOwnRules,
+  kqmOwnSaved,
+  kqmOwnStamp,
+  withKqmOwn,
+} from './kqmOwnMembers'
 import { createProblemCache } from './kqmProblemCache'
 import type { KqmRunSettings } from './kqmRunSettings'
 import { teamSet, teamWeapon } from './kqmSearchSizes'
@@ -248,6 +254,7 @@ export function createKqmRunProblems(
     ])
   )
   const constellations = Object.fromEntries(
+    // (juanlab: own members' too)
     keys.map((characterKey) => [characterKey, constellationOf(characterKey)])
   )
   // a member's requirement is KQM's ER target only (its Optimize tab's stat filters are not KQM's)
@@ -267,7 +274,7 @@ export function createKqmRunProblems(
       bonusStats: teamOptBonusStats(teamOpt, keys),
       conditionalOverrides: kqm.passives,
     },
-    kqmOwnOverrides(database, teamId, own, attacksNow()),
+    kqmOwnSaved(database, teamId, own),
     teamOpt.extraBuffsOff
   )
   const spaces = new Map(
@@ -312,6 +319,7 @@ export function createKqmRunProblems(
     const build = from?.[k]
     if (build) lockRefitSpace(k, build)
   }
+  // (juanlab: own members are kept)
   const keptMembers = new Set<CharacterKey>(own)
   if (from && spaceLimits) {
     for (const [k, limit] of Object.entries(spaceLimits) as [
@@ -428,6 +436,7 @@ export function createKqmRunProblems(
   }
   /** The sets and weapons a member's search may give it (see `SimGear.candidates`) */
   const candidatesOf = (ck: CharacterKey) => {
+    // (juanlab: an own member's are those it wears)
     const kept = ownBuilds[ck]
     if (kept)
       return {
@@ -460,8 +469,8 @@ export function createKqmRunProblems(
         ...Object.fromEntries(
           Object.entries(ctx).map(([k, v]) => [k, v!.conditional])
         ),
-        ...kqmOwnOverrides(database, teamId, own, attacksNow())
-          .extraConditionals,
+        // (juanlab: for own members' real gear)
+        ...kqmOwnRules(database, teamId, own, attacksNow()),
       } as Partial<Record<CharacterKey, IConditionalValues>>,
     }
   }
@@ -470,6 +479,7 @@ export function createKqmRunProblems(
   const builds: Partial<Record<CharacterKey, KqmBuild>> = comparison
     ? structuredClone(comparison.result.builds)
     : {}
+  // (juanlab)
   Object.assign(builds, ownBuilds)
   // (a one-copy weapon one member starts with: not the next one's start)
   const claimed = new Set<string>()
@@ -503,6 +513,7 @@ export function createKqmRunProblems(
     const arts: Partial<Record<CharacterKey, Data>> = {}
     const weapons: Partial<Record<CharacterKey, ICachedWeapon>> = {}
     for (const [ck, b] of Object.entries(state) as [CharacterKey, KqmBuild][]) {
+      // (juanlab: left to its loadout)
       if (ownBuilds[ck]) continue
       if (ck !== dynamic) arts[ck] = kqmArtData(b)
       weapons[ck] = kqmWeaponData(b.weapon, ck)
@@ -678,9 +689,10 @@ export function createKqmRunProblems(
   if (!comparison && !refitted) lastWork = undefined
   // the work is for the members as they are set up (a member's settings changed since the run:
   // none of it), and for the rotation as played
-  const teamStamp = JSON.stringify(
-    members.map((m) => [m.teamChar, m.loadoutDatum])
-  )
+  // (juanlab: and for own members' gear as it is now)
+  const teamStamp =
+    JSON.stringify(members.map((m) => [m.teamChar, m.loadoutDatum])) +
+    (own.length ? kqmOwnStamp(database, teamId, own) : '')
   const workKey = (p: KqmPlayed | undefined) =>
     `${teamStamp}\n${playedKey(p, runSettings.isRefit)}`
   const work = { value: workFor(workKey(played.value)) }

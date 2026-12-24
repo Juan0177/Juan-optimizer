@@ -1,11 +1,15 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import {
+  evaluateTeamNodes,
   evaluateTeamRotation,
   teamOptCurrentSettings,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { KqmPlayed, KqmReplayInput } from '@genshin-optimizer/engine/team'
-import { databaseSnapshot } from '@genshin-optimizer/engine/team'
+import {
+  databaseSnapshot,
+  teamRotationNodes,
+} from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSetKey,
   CharacterKey,
@@ -119,9 +123,11 @@ const wantedRolls = (build: KqmBuild) =>
   Object.values(kqmRollCounts(build)!.wanted).reduce((a, b) => a + b, 0)
 
 describe('KQM with members that keep their own build', () => {
-  let { database, teamId, teamOpt } = setup()
+  let team = setup()
+  let { database, teamId, teamOpt } = team
   beforeEach(() => {
-    ;({ database, teamId, teamOpt } = setup())
+    team = setup()
+    ;({ database, teamId, teamOpt } = team)
   })
   const teamOptimize = () =>
     evaluateTeamRotation(
@@ -173,6 +179,41 @@ describe('KQM with members that keep their own build', () => {
       })
       expect(result!.after.total / teamOptimize().total).toBeCloseTo(1, 6)
     }
+  })
+
+  it.each([
+    '3',
+    '',
+  ])('a real build ignores a KQM passive %j on a switch it has not saved', async (value) => {
+    const { ayakaId } = team
+    database.teamChars.set(ayakaId, (teamChar) => {
+      teamChar.conditional = { KamisatoAyaka: { afterBurst: 'on' } }
+    })
+    teamOpt.kqm = {
+      ...teamOpt.kqm!,
+      passives: {
+        [ayaka]: { MistsplitterReforged: { MistsplittersEmblem: value } },
+      },
+    }
+    const result = await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      own: [ayaka, shenhe],
+    })
+    const expected = teamOptimize()
+    expect(result!.after.total / expected.total).toBeCloseTo(1, 6)
+    // and a page reads the result the same
+    const { attacks } = teamOpt
+    const overrides = kqmTeamOverrides(database, teamId, teamOpt, result!)
+    const nodes = teamRotationNodes(database, teamId, 'F', {
+      ...overrides,
+      arts: overrides.arts!,
+      attacks,
+    })!
+    const shown = evaluateTeamNodes(database, teamId, attacks, nodes)
+    expect(shown.total / expected.total).toBeCloseTo(1, 6)
   })
 
   it('an own member keeps its gear while the other gets a TC build of the standard', async () => {
@@ -316,6 +357,41 @@ describe('KQM with members that keep their own build', () => {
     expect(compared!.after.total / result!.after.total).toBeCloseTo(1, 6)
   })
 
+  it.each([
+    'artifacts',
+    'weapon',
+    'character',
+  ])('compares with the own member’s %s of now, changed since the run', async (changed) => {
+    const args = { database, teamId, gender: 'F' as const, teamOpt }
+    const result = await optimizeTeamKqm({
+      ...args,
+      own: [ayaka],
+      maxRounds: 1,
+    })
+    const { equippedArtifacts, equippedWeapon } = database.chars.get(ayaka)!
+    if (changed === 'artifacts')
+      // (substats alone: the set and main stats already tell its builds apart)
+      for (const id of Object.values(equippedArtifacts))
+        database.arts.set(id, { substats: [{ key: 'hp', value: 209 }] })
+    else if (changed === 'weapon')
+      database.weapons.set(equippedWeapon, { level: 20, ascension: 0 })
+    else database.chars.set(ayaka, { talent: { auto: 1, skill: 1, burst: 1 } })
+    const { weapon, sets } = result!.builds[shenhe]!
+    const compared = await compareTeamKqm({
+      ...args,
+      result: result!,
+      characterKey: shenhe,
+      weapon,
+      sets,
+    })
+    const { after, builds, rankings } = compared!
+    expect(after.total / result!.after.total).toBeLessThan(0.999)
+    const same = rankings[shenhe]!.weapons.find(
+      (w) => w.weapon.key === builds[shenhe]!.weapon.key
+    )!
+    expect(same.total / after.total).toBeCloseTo(1, 6)
+  })
+
   it('names the weapon, the set counts of 2 and 4 and the main stats of an own build', () => {
     expect(kqmOwnBuild(database, teamId, ayaka)).toEqual({
       weapon: { key: 'MistsplitterReforged', refinement: 1 },
@@ -378,7 +454,7 @@ describe('KQM with members that keep their own build', () => {
     })
   })
 
-  it('without own members a run is what it was', async () => {
+  it('a run with an empty own equals one with no own', async () => {
     expect(await run(database, teamId, teamOpt)).toEqual(
       await optimizeTeamKqm({
         database,
