@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.113.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.113.1) (2026-12-24)
+
+### Fixed
+
+- Team optimize took several times longer since the last update. It is as fast as before again.
+
 ## [v1.113.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.113.0) (2026-12-24)
 
 ### Improved

@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.113.1",
+    "date": "2026-12-24",
+    "fixed": [
+      "Team optimize took several times longer since the last update. It is as fast as before again."
+    ]
+  },
+  {
     "version": "1.113.0",
     "date": "2026-12-24",
     "improved": [
