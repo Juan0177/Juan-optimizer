@@ -1,6 +1,6 @@
 # Tre team per Battaglia nel regno oscuro: design
 
-Stato: proposta del 24/12/2026, da approvare.
+Stato: approvato dall'utente il 24/12/2026, con la richiesta di segnalare sempre quando il tempo è solo PS ÷ DPS.
 
 ## Intento
 Scegli i personaggi che hai e la difficoltà: l'app propone **tre team, uno per ciascun boss della stagione**, che si possono
@@ -33,7 +33,7 @@ Personaggi da considerare   (come oggi, con costellazioni)
 ---------------------------------------------------------------
 Tessiguscio chimerico      1:32   Hu Tao · …              entro 2:00
 Lama guardiana             1:48   Chasca · …              entro 2:00
-Lupo glaciale              2:15   Wanderer · …            15 s di troppo · meccaniche non simulate
+Lupo glaciale              2:15   Wanderer · …            15 s di troppo   [PS ÷ DPS]
 Totale 5:35                                    [Salva i 3 team]
 ```
 (cifre d'esempio)
@@ -47,7 +47,12 @@ Totale 5:35                                    [Salva i 3 team]
   compatibili con gli altri due team.
 - **Senza una terna completa** si mostrano i boss coperti e si dice cosa manca.
 - **Salvataggio.** Tre team nuovi, ciascuno con il proprio boss e la difficoltà già impostati come nemico.
-- **Avvisi.** Boss senza meccaniche simulate, rotazione adattata, ER insufficiente. Sempre: «stima, non una garanzia».
+- **Segnale PS ÷ DPS** (richiesta dell'utente). Quando il tempo di un boss è il «piano B», cioè solo PS ÷ DPS senza meccaniche
+  (`!stygianFightModelled(boss.id)`), un'etichetta visibile **PS ÷ DPS** sta accanto al nome del boss prima della ricerca e accanto
+  al suo tempo nei risultati, nelle alternative e durante la ricerca. È testo, non solo colore o tooltip; la spiegazione è nel
+  tooltip («Meccaniche non simulate: il tempo è PS del boss ÷ DPS del team, quello vero può essere più lungo»). Se nel totale c'è
+  almeno un tempo così, anche il totale porta l'etichetta.
+- **Avvisi.** Rotazione adattata, ER insufficiente. Sempre: «stima, non una garanzia».
 
 ## Cosa non si può ripetere fra i tre team
 Personaggi (il Viaggiatore conta uno, di qualunque elemento), armi e manufatti delle build vere, copie di armi possedute date

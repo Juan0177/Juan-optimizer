@@ -17,6 +17,7 @@
 - Every new file starts with a `// juanlab:` comment. Files under 800 lines, no `any`.
 - `BOSS_SECONDS = 120`; difficulties `'fearless' | 'dire'` only; mains 3 to 6; budget 480 s.
 - The user's database is written only by a save. "One team" mode's results do not change.
+- **HP ÷ DPS is always marked** (the user's request): wherever a boss's time is only HP ÷ DPS (`!stygianFightModelled(boss.id)`), the visible text tag `PS ÷ DPS` / `HP ÷ DPS` stands beside it: the boss before the search, its time in progress, results and alternatives, and the total if any of its times is one.
 - Cards use flat colours: no gradients, glows or fades. UI follows `TeamOptimize/DESIGN.md`; 360 px, keyboard, screen reader.
 - Strings: namespace `juanlab`, keys `bestTeams.stygian.*`, in both `{it,en}/juanlab.json`.
 - Site, one file: `cd libs/gi/page-team && npx vitest run bestTeams/<file>`; slow tier: prefix `TEST_TIER=slow`, file `<file>.slow`. Types: `NX_DAEMON=false npx nx typecheck gi-page-team`. Lint: `npx biome check <paths>`.
@@ -112,9 +113,10 @@
 - Modify: `BestTeamsDialog.tsx` (mode selector), `prefs.ts` (`mode?: 'one' | 'stygian'`, `mains?: CharacterKey[]`, `difficulty?: StygianDifficultyKey`), both `juanlab.json`
 
 **Interfaces:**
+- Produces: `HpOverDpsTag` (`stygian/HpOverDpsTag.tsx`): the text tag with its tooltip, rendered nothing for a modelled boss (`{ bossId: number }`, or `{ bossIds: readonly number[] }` for the total).
 - Produces: `defaultMains(built: readonly CharacterKey[], library: RotationLibrary): CharacterKey[]` (up to 6, highest library DPS first, one Traveler); `seasonShown(date?: string): StygianSeason | undefined` (current, else next).
 
-- [ ] **Step 1:** Failing tests: `defaultMains` keeps built characters only, sorted, at most 6; `seasonShown('2026-12-24')!.bosses` equals `[1014061, 1012063, 1009061]`; past the last season `undefined`, and the mode says there is no season's data; with 2 mains "Cerca" is disabled and its reason shown; a time over 120 s says by how much; boss 1009061 says its mechanics are not simulated; a boss without a team says so; stopping keeps what was found; switching back to "Un team" keeps its results; the choice comes back at the next opening.
+- [ ] **Step 1:** Failing tests: `defaultMains` keeps built characters only, sorted, at most 6; `seasonShown('2026-12-24')!.bosses` equals `[1014061, 1012063, 1009061]`; past the last season `undefined`, and the mode says there is no season's data; with 2 mains "Cerca" is disabled and its reason shown; a time over 120 s says by how much; boss 1009061 has the text `HP ÷ DPS` beside its name before the search, beside its time in the results, in its alternatives and beside the total, while 1014061 and 1012063 have none; a total of modelled bosses only has none; a boss without a team says so; stopping keeps what was found; switching back to "Un team" keeps its results; the choice comes back at the next opening.
 - [ ] **Step 2:** Implement, reusing `CharacterPicker` (no locks), `RollsSelect`, `BestTeamRowItem`'s member parts and `DialogParts`. "Come il main" shows no number here. Times as `m:ss`.
 - [ ] **Step 3:** Run `npx vitest run bestTeams`. Expected: PASS, including the "Un team" tests as they were.
 - [ ] **Step 4:** Commit `feat(bestTeams): three teams for Stygian Onslaught in the dialog`.
