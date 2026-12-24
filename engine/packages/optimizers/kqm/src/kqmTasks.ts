@@ -1,4 +1,4 @@
-export const ADOPTION_CONCURRENCY = 2
+export const ADOPTION_CONCURRENCY = 4
 
 // Tied moves must keep their original order even if a later search finishes first.
 export async function runBounded<T>(

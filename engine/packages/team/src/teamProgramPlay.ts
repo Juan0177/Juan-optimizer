@@ -68,6 +68,14 @@ export interface AttackPlan {
   parts: FormulaPart[]
 }
 
+/** A hit's formulas and what they take from its contexts (`step`: of the program's tape) */
+interface PlannedFormulas {
+  formulas: readonly number[]
+  parts: readonly FormulaPart[]
+}
+/** A program's formulas by what they are of: the plays to come have most of them again */
+export type KnownFormulas = Map<string, PlannedFormulas>
+
 const PART = '\u00a4'
 export const isPart = (name: string) => name.startsWith(PART)
 const partRead = (i: number) => customRead(['dyn', `${PART}${i}`])
@@ -143,16 +151,86 @@ export interface PlannedPlay {
   ) => void
 }
 
-/** `attacks` as formulas (`stepOf`: their number in the program's tape) */
+/**
+ * An attack without its hits and its buffs' states: those that differ in them alone have one
+ * formula, with a slot for each context they captured
+ */
+function openAttack(attack: TeamOptAttack) {
+  const {
+    hits: _hits,
+    states: _states,
+    limits: _limits,
+    statSnapshots = [],
+    reactionContributorStates,
+    ...rest
+  } = attack
+  const captured: States[] = []
+  const slotOf = new Map<States, number>()
+  const slot = (states: States) => {
+    const placeholder: BuffContext['states'] = []
+    captured.push(states)
+    slotOf.set(placeholder, captured.length)
+    return placeholder as never
+  }
+  const formula: TeamOptAttack = {
+    ...rest,
+    hits: 1,
+    ...(statSnapshots.length && {
+      statSnapshots: statSnapshots.map((s) => ({
+        ...s,
+        states: slot(s.states),
+      })),
+    }),
+    ...(reactionContributorStates && {
+      reactionContributorStates: Object.fromEntries(
+        Object.entries(reactionContributorStates).map(([ck, own]) => [
+          ck,
+          own && slot(own),
+        ])
+      ),
+    }),
+  }
+  return {
+    formula,
+    captured,
+    slotOf,
+    /** The buffs of its snapshots that are off for it */
+    offs: statSnapshots.flatMap(({ buff }) =>
+      buff && buffOff(attack, buff) ? [buff] : []
+    ),
+  }
+}
+
+/** `formula` (`openAttack`) with these of its snapshots' buffs off */
+const withOff = (
+  formula: TeamOptAttack,
+  off: readonly BuffRef[]
+): TeamOptAttack =>
+  off.length
+    ? {
+        ...formula,
+        limits: off.map(({ owner, path }) => ({
+          owner,
+          path: [...path],
+          hits: 0,
+        })) as NonNullable<TeamOptAttack['limits']>,
+      }
+    : formula
+
+/**
+ * `attacks` as formulas (`stepOf`: their number in the program's tape; `known`: the program's
+ * attacks so far)
+ */
 export function planPlay(
   shared: SharedTeam,
   { contextPool, gearOf }: BuffSwitches,
   members: readonly TeamOptMember[],
   defaultActive: CharacterKey,
   attacks: TeamOpt['attacks'],
-  stepOf: (formula: OptNode) => number
+  stepOf: (formula: OptNode) => number,
+  known: KnownFormulas
 ): PlannedPlay {
-  const { steps, use } = usedSteps(stepOf)
+  const { steps, use } = usedSteps()
   const plans = new Map<string, AttackPlan>()
   const memberKeys = members.map((m) => m.characterKey)
   const contextOf = contextPool()
@@ -184,42 +262,8 @@ export function planPlay(
       const own = shared.teamOn(active)?.[characterKey]?.target.data[0]
       if (!(attack.hits > 0) || !own) continue
       const item = attackGear(attack)
-      const {
-        hits,
-        states = [],
-        limits = [],
-        statSnapshots = [],
-        reactionContributorStates = {},
-        ...rest
-      } = attack
-      // each captured context by its number, whatever its states are: attacks that differ in
-      // those alone have one plan
-      const contexts: PlannedContext[] = []
-      const slotOf = new Map<States, number>()
-      const slot = (states: States) => {
-        const placeholder: BuffContext['states'] = []
-        contexts.push(contextOf({ excluded: [], states }))
-        slotOf.set(placeholder, contexts.length)
-        return placeholder as never
-      }
-      const formula: TeamOptAttack = {
-        ...rest,
-        hits: 1,
-        ...(statSnapshots.length && {
-          statSnapshots: statSnapshots.map((s) => ({
-            ...s,
-            states: slot(s.states),
-          })),
-        }),
-        ...(attack.reactionContributorStates && {
-          reactionContributorStates: Object.fromEntries(
-            Object.entries(reactionContributorStates).map(([ck, own]) => [
-              ck,
-              own && slot(own),
-            ])
-          ),
-        }),
-      }
+      const { hits, states = [], limits = [] } = attack
+      const { formula, captured: around, slotOf, offs } = openAttack(attack)
       const signature = JSON.stringify([
         characterKey,
         active,
@@ -230,27 +274,28 @@ export function planPlay(
         const id = `${signature}|${excludedKey(off)}`
         let plan = plans.get(id)
         if (!plan) {
-          const offLimits = off.map(({ owner, path }) => ({
-            owner,
-            path: [...path],
-            hits: 0,
-          })) as NonNullable<TeamOptAttack['limits']>
-          plan = planAttack(
-            shared,
-            characterKey,
-            active,
-            { ...formula, ...(off.length && { limits: offLimits }) },
-            teamChar.hitMode,
-            slotOf,
-            use,
-            plans.size
-          )
+          let made = known.get(id)
+          if (!made)
+            known.set(
+              id,
+              (made = attackFormulas(
+                shared,
+                characterKey,
+                active,
+                withOff(formula, off),
+                teamChar.hitMode,
+                slotOf,
+                stepOf
+              ))
+            )
+          const { formulas, parts } = use(made)
+          plan = { id: plans.size, step: formulas[0], parts }
           plans.set(id, plan)
         }
         return plan
       }
-      const offs = statSnapshots.flatMap(({ buff }) =>
-        buff && buffOff(attack, buff) ? [buff] : []
+      const contexts = around.map((states) =>
+        contextOf({ excluded: [], states })
       )
       if (offs.length) planFor(offs)
       const plan = planFor([])
@@ -329,17 +374,23 @@ export function planPlay(
   }
 }
 
-/** Formulas as they are used first (`stepOf`: their number in the program's tape) */
-function usedSteps(stepOf: (formula: OptNode) => number) {
+/** The steps of the program's tape that a play uses, as they are used first */
+function usedSteps() {
   const steps: number[] = []
   const at = new Map<number, number>()
-  const use = (formula: OptNode) => {
-    const step = stepOf(formula)
+  const place = (step: number) => {
     let i = at.get(step)
     if (i === undefined) at.set(step, (i = steps.push(step) - 1))
     return i
   }
-  return { steps, use }
+  return {
+    steps,
+    /** These formulas by the play's own numbers */
+    use({ formulas, parts }: PlannedFormulas) {
+      const own = parts.map((part) => ({ ...part, step: place(part.step) }))
+      return { formulas: formulas.map(place), parts: own }
+    },
+  }
 }
 
 /** A Favonius hit's formulas (`critFormulas`), their parts and buff contexts (as an attack's) */
@@ -350,34 +401,43 @@ export interface CritPlan {
   contexts: PlannedContext[]
 }
 
-/** What Favonius hits' CRIT chances are told by, as formulas (`stepOf`: as in `planPlay`) */
+/** What Favonius hits' CRIT chances are told by, as formulas (`stepOf`, `known`: as in `planPlay`) */
 export function planCrits(
   shared: SharedTeam,
   { contextPool }: BuffSwitches,
   hits: Iterable<TeamEnergyCritHit>,
-  stepOf: (formula: OptNode) => number
+  stepOf: (formula: OptNode) => number,
+  known: KnownFormulas
 ): { steps: number[]; plans: CritPlan[] } {
-  const { steps, use } = usedSteps(stepOf)
+  const { steps, use } = usedSteps()
   const contextOf = contextPool()
   const plans: CritPlan[] = []
   for (const hit of hits) {
     const { attack } = hit
     const active = attack.onField ?? hit.characterKey
     if (!shared.teamOn(active)?.[hit.characterKey]) continue
-    const captured: States[] = [
-      ...(attack.statSnapshots ?? []).map(({ states }) => states),
-      ...Object.values(attack.reactionContributorStates ?? {}).flatMap(
-        (states) => (states ? [states] : [])
-      ),
-    ]
-    const { parts, formulas } = planFormulas(
-      shared,
-      active,
-      new Map(captured.map((states, i) => [states, i + 1])),
-      use,
-      (view, snapshotFor, source) =>
-        critFormulas(hit, view, 'avgHit', snapshotFor, source) as OptNode[]
-    )
+    const { formula, captured, slotOf, offs } = openAttack(attack)
+    const id = `${hit.characterKey}|${active}|${JSON.stringify(formula)}|${excludedKey(offs)}`
+    let made = known.get(id)
+    if (!made)
+      known.set(
+        id,
+        (made = planFormulas(
+          shared,
+          active,
+          slotOf,
+          stepOf,
+          (view, snapshotFor, source) =>
+            critFormulas(
+              { ...hit, attack: withOff(formula, offs) },
+              view,
+              'avgHit',
+              snapshotFor,
+              source
+            ) as OptNode[]
+        ))
+      )
+    const { parts, formulas } = use(made)
     const contexts = [
       {
         excluded: attackSegments({ ...attack, hits: 1 })[0].excluded,
@@ -391,21 +451,20 @@ export function planCrits(
 }
 
 /** An attack's formula and its parts */
-function planAttack(
+function attackFormulas(
   shared: SharedTeam,
   characterKey: CharacterKey,
   active: CharacterKey,
   attack: TeamOptAttack,
   hitMode: string,
   slotOf: ReadonlyMap<States, number>,
-  use: (formula: OptNode) => number,
-  id: number
-): AttackPlan {
-  const { parts, formulas } = planFormulas(
+  stepOf: (formula: OptNode) => number
+): PlannedFormulas {
+  return planFormulas(
     shared,
     active,
     slotOf,
-    use,
+    stepOf,
     (view, snapshotFor, source) => {
       const data = view.team[characterKey]!.target.data[0]
       const node = reactionAttackNode(
@@ -421,7 +480,6 @@ function planAttack(
       return node ? shared.fold([node], data) : [constant(0) as OptNode]
     }
   )
-  return { id, step: formulas[0], parts }
 }
 
 /** The formulas of a hit, with what they take from its contexts (by `slotOf`) as their parts */
@@ -429,13 +487,13 @@ function planFormulas(
   shared: SharedTeam,
   active: CharacterKey,
   slotOf: ReadonlyMap<States, number>,
-  use: (formula: OptNode) => number,
+  stepOf: (formula: OptNode) => number,
   formulasIn: (
     view: TeamView,
     snapshotFor: ReturnType<typeof snapshotReader>,
     source: TeamSource
   ) => OptNode[]
-): { formulas: number[]; parts: FormulaPart[] } {
+): PlannedFormulas {
   const parts: FormulaPart[] = []
   const byKey = new Map<string, NumNode>()
   /** Formulas in one of the attack's contexts, each as a part of what is made with it */
@@ -448,7 +506,7 @@ function planFormulas(
         fold: (nodes, data) =>
           shared.fold(nodes, data).map((formula) => {
             if (formula.operation === 'const') return formula
-            const step = use(formula)
+            const step = stepOf(formula)
             const key = `${step}|${slot}`
             let read = byKey.get(key)
             if (!read) {
@@ -472,7 +530,7 @@ function planFormulas(
     captured: (states, on) => view(slotOf.get(states)!, on),
   }
   const formulas = formulasIn(view(0, active)!, snapshotReader(source), source)
-  return { formulas: formulas.map(use), parts }
+  return { formulas: formulas.map(stepOf), parts }
 }
 
 const takesParts = new WeakMap<OptNode, boolean>()

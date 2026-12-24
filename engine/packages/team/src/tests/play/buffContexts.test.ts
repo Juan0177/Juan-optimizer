@@ -178,7 +178,7 @@ describe('buff contexts', () => {
       },
     }
     const all = contexts.map(([, context]) => context)
-    const { teamData, values } = getTeamDataSelect(
+    const { covers, teamData, values } = getTeamDataSelect(
       db,
       teamId,
       overrides,
@@ -193,6 +193,17 @@ describe('buff contexts', () => {
     }
     const another = on('Bennett', ['Bennett', 'a1'], 'new')
     expect(values({ excluded: [], states: [another] })).toBeUndefined()
+    // (whether it knows a context, without its values: each list of states with each of buffs off)
+    const lists = [...all.map(({ states }) => states), [another]]
+    const offs = [
+      ...all.map(({ excluded }) => excluded),
+      [off('Xiangling', ['Xiangling', 'c1'])],
+    ]
+    for (const states of [...lists, ...lists])
+      for (const excluded of offs) {
+        const context = { states, excluded }
+        expect(covers(context)).toBe(values(context) !== undefined)
+      }
     // One set of states after another, on the same data
     for (const { excluded } of all) {
       const one = getTeamDataInStates(db, teamId, { ...overrides, excluded })!

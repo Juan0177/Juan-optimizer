@@ -80,7 +80,6 @@ export function placeRollsWithCutoff(
     const shouldSortOffs =
       exact &&
       (!cutoff ||
-        cutoff.deficit > DEFICIT_TOL ||
         !quickScore ||
         (quickScore.deficit <= cutoff.deficit + DEFICIT_TOL &&
           quickScore.total >= cutoff.total - Math.abs(cutoff.total) * 0.02))

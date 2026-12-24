@@ -10,13 +10,13 @@ import { wasmTries } from './wasmScore.js'
 /** problem.js loaded anew with parseFormulaDag spied on (other files may have loaded it already) */
 async function withSpiedParse() {
   vi.resetModules()
-  vi.doMock('./analyze.js', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('./analyze.js')>()
+  vi.doMock('./formulaDag.js', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('./formulaDag.js')>()
     return { ...actual, parseFormulaDag: vi.fn(actual.parseFormulaDag) }
   })
-  const { parseFormulaDag } = await import('./analyze.js')
+  const { parseFormulaDag } = await import('./formulaDag.js')
   const problem = await import('./problem.js')
-  vi.doUnmock('./analyze.js')
+  vi.doUnmock('./formulaDag.js')
   return { ...problem, parse: vi.mocked(parseFormulaDag) }
 }
 
@@ -120,6 +120,62 @@ describe('a KQM problem', () => {
       { total: tries.totals[0], deficit: tries.deficits[0] },
       scoreAt(js, js.statsOf({ atk_: 0.3, set: 2 }))
     )
+  })
+
+  it('scores the same once thousands are scored one by one, amid its own tries and another problem', () => {
+    const graph = kqmFormulaIR(everyOperation())
+    const common = { nTerms: 6, mins: [0.5, 0], scales: graph.columns, graph }
+    const js = kqmProblem(common, false, 'javascript')
+    const other = { ...common, mins: [0.1, 3] }
+    const otherJs = kqmProblem(other, false, 'javascript')
+    const compiled = vi.spyOn(WebAssembly, 'Module')
+    const problem = kqmProblem(common)
+    const otherProblem = kqmProblem(other)
+    const statsOf = (i: number) =>
+      js.statsOf({ atk_: (i % 13) * 0.15 - 0.5, set: i % 5 })
+    for (let i = 0; i < 2600; i++) {
+      expectSame(scoreAt(problem, statsOf(i)), scoreAt(js, statsOf(i)))
+      if (i % 200) continue
+      expectSame(
+        scoreAt(otherProblem, statsOf(i)),
+        scoreAt(otherJs, statsOf(i))
+      )
+      const { tries } = problem
+      tries.fix(statsOf(i))
+      const row = tries.rows.findIndex((column) => column >= 0)
+      for (let t = 0; t < 3; t++) tries.values[row * TRIES + t] = 0.3 * t
+      tries.score(3)
+      for (let t = 0; t < 3; t++)
+        expectSame(
+          { total: tries.totals[t], deficit: tries.deficits[t] },
+          scoreAt(js, js.statsOf({ atk_: 0.3 * t, set: i % 5 }))
+        )
+    }
+    // the two problems' tries, and one's scores one by one
+    expect(compiled).toHaveBeenCalledTimes(3)
+    compiled.mockRestore()
+  })
+
+  it('works out formulas nested a thousand deep', () => {
+    let nested = read('atk_')
+    for (let i = 0; i < 1000; i++)
+      nested = {
+        operation: i % 2 ? 'add' : 'mul',
+        operands: [
+          nested,
+          { operation: 'const', type: 'number', value: 1.001, operands: [] },
+          ...(i % 300 ? [] : [read('set')]),
+        ],
+      }
+    const graph = kqmFormulaIR([nested, nested])
+    const common = { nTerms: 1, mins: [2], scales: graph.columns, graph }
+    const js = kqmProblem(common, false, 'javascript')
+    const problem = kqmProblem(common)
+    for (let i = 0; i < 40; i++) {
+      const stats = js.statsOf({ atk_: i / 7, set: i % 3 })
+      expectSame(scoreAt(problem, stats), scoreAt(js, stats))
+      expect(problem.valuesAt(stats)).toEqual(js.valuesAt(stats))
+    }
   })
 
   it('keeps each Wasm problem its own values on the thread’s shared scratch memory, also after it grows', () => {
