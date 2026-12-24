@@ -3,7 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
-- 2026-12-24 17:24 +05:30 · pending · sim: `gcsimFieldLost` says whether a condition's field needs a member swapped out of the team (its own, a status it gives as Xianyun's airborne, an enemy aura no one else has the element for), exported in place of `gcsimMember` (juanlab).
+- 2026-12-24 17:24 +05:30 · 252ddeeb · sim: `gcsimFieldLost` says whether a condition's field needs a member swapped out of the team (its own, a status it gives as Xianyun's airborne, an enemy aura no one else has the element for), exported in place of `gcsimMember` (juanlab).
 - 2026-12-24 17:21 +05:30 · 3f107260 · optimizers/kqm: the test that own members' problems come from the shared program loads KQM anew instead of mocking it for the whole worker, and `kqmOwnGear` is tested with two sets, an empty slot, a +12 piece, an R5 weapon and a TC build (juanlab).
 - 2026-12-24 17:09 +05:30 · 49292f85 · optimizers/kqm: problems beside members that keep their own build (`KqmRunArgs.own`, juanlab) come from the program the run shares, their gear given as data (`kqmOwnGear`): the same builds and totals about 3 to 8 times faster; a tool test times the best teams search's runs.
 - 2026-12-24 16:47 +05:30 · ace4ed53 · sim: `gcsimMember` and the block readers (`blockInside`, `blockBars`, `blockHeaderEnd`, `MAX_BLOCK_DEPTH`) are exported, for the site's adapted rotations; the rotation library tool no longer searches the texts for its probes (juanlab).
