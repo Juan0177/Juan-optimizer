@@ -113,7 +113,7 @@ Ordine di scelta per ogni team:
 4. nessuna adatta: il team è escluso e contato nel riepilogo.
 
 **Libreria nuova.** Verificato il 24/12/2026:
-- `db.kqm.gg`: oltre 3.500 simulazioni leggibili dalla sua API. Le prime 3.400 coprono 2.685 team distinti e 126 personaggi.
+- `db.kqm.gg`: 6.064 simulazioni leggibili dalla sua API. Dopo i controlli ne restano 2.757, per 2.589 team e 91 main.
   Contengono script, DPS e autore. L'app converte già questi script (`gcsimRotation`). È la fonte principale.
 - `keqingmains.com`: leggibile. Le due guide aperte danno combo e uso dei personaggi più che sequenze di team intere; serve per i main
   scoperti e per correggere le azioni dei compagni.
@@ -121,7 +121,9 @@ Ordine di scelta per ogni team:
 
 Uno script in `tools/` scarica, converte e **gioca** ogni rotazione nel simulatore. Entrano solo quelle senza avvisi, senza parti
 non supportate e senza attese lunghe (gli stessi controlli di `templates.test.ts`). Fino a 3 per team, a
-costellazioni diverse: si usa la migliore che non richiede costellazioni superiori a quelle dei membri. Ogni
+costellazioni diverse: si usa la migliore che non richiede costellazioni superiori a quelle dei membri. Una rotazione scritta a
+costellazioni più alte (spesso i 4★ a C6) non le richiede se il simulatore, alle costellazioni vere dei membri, la gioca ancora
+senza problemi: in quel caso si usa e lo si dice. Anche le rotazioni adattate passano da questo controllo. Ogni
 voce tiene link, autore e fonte. File separato e caricato solo all'apertura della finestra; `templates.json` di Stellar
 non si tocca. I contenuti beta seguono la stessa esclusione dei modelli attuali.
 
