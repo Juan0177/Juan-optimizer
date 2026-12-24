@@ -54,6 +54,8 @@ export interface BestTeamsProgress {
    */
   done: number
   total: number
+  /** A full run made among the estimates: how far those are, which go on after it */
+  among?: { done: number; total: number }
   /** The team being run (none: between two) */
   members?: CharacterKey[]
   /** Those found so far, in order */
@@ -303,7 +305,8 @@ export async function findBestTeams({
     stage: Stage,
     done: number,
     planned: number,
-    members?: CharacterKey[]
+    members?: CharacterKey[],
+    among?: BestTeamsProgress['among']
   ) => {
     const last = shown[stage]
     const most = last?.done
@@ -312,7 +315,14 @@ export async function findBestTeams({
     // (one is being run, unless it is the last word)
     const total = Math.max(Math.min(planned, most), members ? done + 1 : done)
     shown[stage] = { done, total }
-    onProgress?.({ stage, done, total, members, rows: ranked() })
+    onProgress?.({
+      stage,
+      done,
+      total,
+      ...(among && { among }),
+      members,
+      rows: ranked(),
+    })
   }
 
   try {
@@ -341,11 +351,14 @@ export async function findBestTeams({
     let tried = 0
     let made = 0
     /** A full run, reported first. True: cancelled */
-    const runFull = async (candidate: Candidate) => {
+    const runFull = async (
+      candidate: Candidate,
+      among?: BestTeamsProgress['among']
+    ) => {
       const waiting = [...rows.values()].filter((r) => r.stage === 'estimate')
       const planned =
         made + Math.min(clock.sizes(tried).finalists, waiting.length)
-      report('full', made, planned, candidate.members)
+      report('full', made, planned, candidate.members, among)
       await nextPaint()
       if (isCancelled() || (await calculate(candidate, 'full'))) return true
       made++
@@ -355,7 +368,8 @@ export async function findBestTeams({
       // (after the least there is of them, the best one's full run tells how long those take)
       if (tried >= CANDIDATES_MIN && !made) {
         const first = firstFull(rows)
-        if (first && (await runFull(first[0]))) return outcome(true)
+        if (first && (await runFull(first[0], shown.estimate)))
+          return outcome(true)
       }
       const plan = clock.sizes(tried).candidates
       const candidate = tried < plan && order.next(plan < SHORT_PLAN)

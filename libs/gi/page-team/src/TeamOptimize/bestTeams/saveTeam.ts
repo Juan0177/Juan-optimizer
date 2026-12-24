@@ -159,8 +159,9 @@ export async function saveBestTeam(
 
       const constellation =
         result.constellations[k] ?? kqmMemberConstellation(k, saved)
-      // (a new character at the constellation it was played at: as the app only just added it, another
-      // search still takes it as one not owned, `justAdded`)
+      // (a new character at the constellation it was played at. Another search still takes it as one
+      // not owned, `justAdded`; but a Traveler added next to another one wears that one's gear, and
+      // with a weapon and five artifacts is a real build from then on)
       if (added) database.chars.set(k, { constellation })
       const build = result.builds[k]
       if (!build) throw new Error(`${k} has no build.`)

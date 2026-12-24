@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { shareDone } from './DialogParts'
 import type { BestTeamsProgress, FindBestTeamsArgs } from './search'
 import { findBestTeams } from './search'
 import { SEARCH_BUDGET_SECONDS } from './searchSizes'
@@ -232,6 +233,10 @@ describe('the time a search takes', () => {
           )
         }
       }
+      // (nor does the bar's over the whole search, the full run among the estimates included)
+      const shares = t.seen.map((p) => shareDone(p)!)
+      expect(shares).toEqual([...shares].sort((a, b) => a - b))
+      expect(shares.at(-1)).toBe(1)
     }
   })
 

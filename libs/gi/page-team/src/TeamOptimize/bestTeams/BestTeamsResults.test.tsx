@@ -88,6 +88,25 @@ describe('the results', () => {
     expect(within(rows()[0]!).getByTestId('element-icon')).toBeTruthy()
   })
 
+  it('gives no gap to the first for a row ranked last for its Energy Recharge', async () => {
+    const short = { ...third(), dps: 90000, erShort: ['Yelan' as const] }
+    findBestTeams.mockResolvedValue(outcome({ rows: [row(), second(), short] }))
+    const view = await open()
+    await search()
+    expect(within(rows()[1]!).getByText('−2.7%')).toBeTruthy()
+    expect(within(rows()[2]!).queryByText(/%$/)).toBeNull()
+    view.unmount()
+    // (all short: they rank by DPS again)
+    findBestTeams.mockResolvedValue(
+      outcome({
+        rows: [row(), second()].map((r) => ({ ...r, erShort: ['Yelan'] })),
+      })
+    )
+    await open()
+    await search()
+    expect(within(rows()[1]!).getByText('−2.7%')).toBeTruthy()
+  })
+
   it('names who is short of Energy Recharge', async () => {
     findBestTeams.mockResolvedValue(
       outcome({ rows: [row({ erShort: ['Yelan'] })] })
@@ -401,11 +420,15 @@ describe('while it runs', () => {
     fireEvent.click(button('Stop'))
     expect(held.args().isCancelled!()).toBe(true)
     expect(rows()).toHaveLength(2)
-    await held.end(outcome({ rows: found, interrupted: true, tried: 14 }))
+    await held.end(
+      outcome({ rows: found, interrupted: true, tried: 14, close: 12 })
+    )
     expect(rows()).toHaveLength(2)
     expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull()
     expect(screen.getByText('The best of the 14 teams tried')).toBeTruthy()
     expect(screen.queryByText(/^Only/)).toBeNull()
+    // (every estimate counts as close while there are not three full rows)
+    expect(screen.queryByText(/close to third place/)).toBeNull()
   })
 
   it('Stop before the first full run says so, not that no team is valid', async () => {

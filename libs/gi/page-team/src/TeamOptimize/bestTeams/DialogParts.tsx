@@ -39,11 +39,15 @@ export function Field({
   )
 }
 
-/** The whole search's progress: each stage is planned to take half of the time */
-export const shareDone = (p: BestTeamsProgress | undefined) =>
-  p?.total
-    ? (p.stage === 'full' ? 0.5 : 0) + (0.5 * p.done) / p.total
-    : undefined
+/**
+ * The whole search's progress: each stage is planned to take half of the time (a full run among the
+ * estimates is of their half)
+ */
+export const shareDone = (p: BestTeamsProgress | undefined) => {
+  if (!p?.total) return undefined
+  const { done, total } = p.among ?? p
+  return (p.stage === 'full' && !p.among ? 0.5 : 0) + (0.5 * done) / total
+}
 
 /** What the search is doing, and the team it is trying */
 export function Progress({ progress }: { progress?: BestTeamsProgress }) {

@@ -71,7 +71,9 @@ export function BestTeamsResults({
             : []),
         ].join(', ')
       : undefined
-  const close = outcome && top.length ? outcome.close : 0
+  // (stopped: the estimates count as close only because the full runs are missing)
+  const close =
+    outcome && !outcome.interrupted && top.length ? outcome.close : 0
   const late = left?.outOfTime ?? 0
   const notes = [
     top.length ? fewer : undefined,

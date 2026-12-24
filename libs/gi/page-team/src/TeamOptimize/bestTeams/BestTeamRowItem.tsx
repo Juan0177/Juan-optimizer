@@ -136,7 +136,8 @@ export function BestTeamRowItem({
             DPS
           </Box>
         </Typography>
-        {row !== best && (
+        {/* (one short of Energy Recharge ranks last whatever its DPS: no gap to one that is not) */}
+        {row !== best && (!row.erShort.length || !!best.erShort.length) && (
           <Typography sx={{ ...type.label, order: { xs: -1, sm: 0 } }}>
             {formatGain(row.dps / best.dps - 1, i18n.language)}
           </Typography>
