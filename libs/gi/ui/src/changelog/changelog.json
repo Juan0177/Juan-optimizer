@@ -1,5 +1,46 @@
 [
   {
+    "version": "1.115.0",
+    "date": "2026-12-24",
+    "new": [
+      "The Team page and the character pages are rebuilt for desktop, tablets and phones: gear, damage and the settings that count come first, and the old settings that did nothing are gone.",
+      "Buffs on these pages follow the team's rotation, so there are no switches to keep up any more. A team without one goes by its KQM rotation, which it can take over in one click, or by a standard one. To set buffs yourself, open Team buffs on a character's Optimize tab: it shows what each one adds to the target.",
+      "The Team page shows each member's gear with every substat, its stats and its share of the team's DPS. Levels, builds, artifacts and the enemy can be changed right there.",
+      "The home page, the Characters, Weapons, Artifacts and Teams lists and their editors have a new design that matches the team pages, with the details of gear on hover.",
+      "Artifact benchmarks rate a character's artifacts from Casual to Top, for its optimization target or for the team's damage. The rating is also on the Team page, in the build list, in theorycraft and when you swap or equip artifacts.",
+      "Team optimize lets you change members, their levels and their gear without leaving it, and the Teams list opens Team optimize or KQM Theorycrafting directly.",
+      "A shared or exported team now brings its members' levels, constellations, talents and artifacts. You can switch an imported team to your own characters' levels, and back.",
+      "Every change is saved at once, and equipping, saving, deleting and distributing rolls can be undone."
+    ],
+    "improved": [
+      "The Team page, the character pages and Team optimize now show the same DPS, and it follows as soon as you change a weapon, an artifact set or a constellation.",
+      "Stats and damage on a character's pages are as most of its hits have them in the rotation, so some figures differ from before. An older team updates once, a moment after you open it.",
+      "KQM Theorycrafting has one search now: it tries every weapon and artifact set you allow and ranks them all. Quick and Full are gone: a run takes a little longer than Quick did and finds what Full found.",
+      "Pages and lists open, scroll, sort and search much faster, also with a large inventory and many teams, and no longer jump around while they load.",
+      "Equipping a build shows only what changes and whose gear it takes, and Optimize's results save, theorycraft or equip a build in one click.",
+      "The build list uses, renames and edits builds in place: click a piece to change it.",
+      "Theorycraft keeps the weapon, main stats and substats beside the result, and a build can have levels of its own.",
+      "On the Improve tab, the artifacts worth leveling are listed right beside what each stat is worth.",
+      "The Artifact sets window shows whether each set effect counts for the character. It is worked out from the team, and you can still set one by hand.",
+      "Team optimize and KQM Theorycrafting keep their results when members change places.",
+      "In the weapon and artifact lists, the filters all work the same way: pressing Equipped or Unequipped shows only those, and characters can be picked right away.",
+      "The Settings, Archive, Tools, Scanners and Documentation pages match the rest of the site. The Archive can filter characters by element and shows a weapon's passive at each refinement.",
+      "Large numbers read as in the game, with their thousands apart."
+    ],
+    "fixed": [
+      "Closing the character picker no longer creates a team or changes one: only Done does.",
+      "Lists that fold open, such as a character's saved builds, no longer fail the first time they are opened.",
+      "Buff settings that a written rotation doesn't use no longer change the damage shown.",
+      "Moving a member to another place no longer changes the damage of attacks entered by hand, or plays the rotation again.",
+      "Artifact benchmarks no longer judge Good and Great too strictly, and count Energy Recharge only as far as it is needed.",
+      "A member on a theorycraft or imported build without levels of its own is played at its character's constellation, not at C0, so the DPS of some teams changes.",
+      "Opening a team no longer counts as editing it: the recently edited teams only change when you change a team.",
+      "On the Tools page, the resin counter counts up by itself after a change, and the server's date is right in every time zone.",
+      "On phones, the artifact editor shows substat values in full. In Safari, and on iPhones and iPads, the graphs on the Improve tab are complete.",
+      "7.4 beta: Grand Accord is one switch for the whole party. Left on for a single member, it no longer counts for every hit, so some teams' DPS goes down."
+    ]
+  },
+  {
     "version": "1.114.2",
     "date": "2026-12-24"
   },
