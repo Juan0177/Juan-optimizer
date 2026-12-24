@@ -147,7 +147,9 @@ export function createKqmRunEnergyMoves(
         if (
           !(v >= min) &&
           (min - (v || 0)) / Math.max(Math.abs(min), 1e-9) > DEFICIT_TOL &&
-          problem.paths[i]?.at(-1) === 'enerRech_'
+          problem.paths[i]?.at(-1) === 'enerRech_' &&
+          // (juanlab: an own member's build stays as it is)
+          !runSettings.own.includes(problem.members[i])
         )
           short.add(problem.members[i])
       }

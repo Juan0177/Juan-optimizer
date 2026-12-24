@@ -103,6 +103,7 @@ export function createKqmRunSearches(
     calculator,
     calculatorOn,
     kqm,
+    members,
     optimized,
     played,
     replay,
@@ -120,6 +121,7 @@ export function createKqmRunSearches(
     constellations,
     filtersFor,
     gearOf,
+    ownBuilds,
     problemKey,
     rankedMembers,
     setsOf,
@@ -453,19 +455,21 @@ export function createKqmRunSearches(
   /** The rotation as builds play it, wearing the gear of `worn` */
   function playBuilds(
     read: Partial<Record<CharacterKey, KqmBuild>>,
-    worn: Partial<Record<CharacterKey, KqmBuild>>,
+    gearWorn: Partial<Record<CharacterKey, KqmBuild>>,
     only?: PlayCandidates
   ) {
     const { arts, weapons } = gearOf(read)
+    // (juanlab: own members play with their gear from the start)
+    const worn = { ...gearWorn, ...ownBuilds }
     // (every member's allowed sets and weapons as candidates: the effects that only open their
     // own buff windows are played for each of them, so the search judges every option with
     // its effects in the rotation, not only the ones already worn)
     const everyone: PlayCandidates = Object.fromEntries(
-      optimized.map(({ characterKey: ck }) => [ck, candidatesOf(ck)])
+      members.map(({ characterKey: ck }) => [ck, candidatesOf(ck)])
     )
     const candidates = only ?? everyone
     const gear = Object.fromEntries(
-      optimized.map(({ characterKey: ck }) => [
+      members.map(({ characterKey: ck }) => [
         ck,
         {
           ...(worn[ck] ? kqmSimGear(worn[ck]!) : {}),

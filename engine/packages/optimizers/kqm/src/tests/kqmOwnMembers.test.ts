@@ -1,0 +1,393 @@
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import {
+  evaluateTeamRotation,
+  teamOptCurrentSettings,
+} from '@genshin-optimizer/engine/optimizers/team'
+import type { KqmPlayed, KqmReplayInput } from '@genshin-optimizer/engine/team'
+import { databaseSnapshot } from '@genshin-optimizer/engine/team'
+import type {
+  ArtifactSetKey,
+  CharacterKey,
+  MainStatKey,
+  SubstatKey,
+} from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  charKeyToLocCharKey,
+} from '@genshin-optimizer/gi/consts'
+import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { compareTeamKqm, optimizeTeamKqm } from '../kqm'
+import { kqmRollCounts } from '../kqmArtifacts'
+import { kqmOwnBuild, kqmOwnOverrides } from '../kqmOwnMembers'
+import { kqmTeamOverrides } from '../kqmTeam'
+import type { KqmBuild } from '../kqmTypes'
+import { setup as bareSetup, run } from './kqmTestTeam'
+
+const ayaka: CharacterKey = 'KamisatoAyaka'
+const shenhe: CharacterKey = 'Shenhe'
+const support: CharacterKey = 'KukiShinobu'
+
+const MAINS: MainStatKey[] = ['hp', 'atk', 'atk_', 'cryo_dmg_', 'critDMG_']
+const SUBSTATS: [SubstatKey, number][] = [
+  ['critRate_', 7.8],
+  ['def_', 13.1],
+  ['eleMas', 37],
+  ['enerRech_', 5.8],
+]
+
+/** Five level-20 5★ pieces, the last of another set when `off` is given */
+function equip(
+  database: ArtCharDatabase,
+  key: CharacterKey,
+  set: ArtifactSetKey,
+  off: ArtifactSetKey = set
+) {
+  allArtifactSlotKeys.forEach((slotKey, i) =>
+    database.arts.new({
+      setKey: slotKey === 'circlet' ? off : set,
+      slotKey,
+      level: 20,
+      rarity: 5,
+      mainStatKey: MAINS[i],
+      location: charKeyToLocCharKey(key),
+      lock: false,
+      substats: SUBSTATS.map(([key, value]) => ({ key, value })),
+    })
+  )
+  const worn = Object.values(database.chars.get(key)!.equippedArtifacts)
+  if (worn.filter(Boolean).length !== 5)
+    throw new Error(`${key} wears ${worn.filter(Boolean).length} artifacts`)
+}
+
+/** `kqmTestTeam`'s team with real builds: talents 9, a level 80 weapon, a weapon switch set */
+function setup() {
+  const team = bareSetup()
+  const { database, ayakaId, shenheId } = team
+  equip(database, ayaka, 'BlizzardStrayer', 'GladiatorsFinale')
+  equip(database, shenhe, 'NoblesseOblige')
+  const weaponId = database.chars.get(shenhe)!.equippedWeapon
+  database.weapons.set(weaponId, { level: 80, ascension: 6 })
+  database.chars.set(shenhe, { constellation: 2 })
+  database.teamChars.set(ayakaId, (teamChar) => {
+    teamChar.conditional = {
+      ...teamChar.conditional,
+      MistsplitterReforged: { MistsplittersEmblem: '1' },
+    }
+    teamChar.bonusStats = { critDMG_: 20 }
+  })
+  database.teamChars.set(shenheId, (teamChar) => {
+    teamChar.bonusStats = { atk: 100 }
+  })
+  return team
+}
+
+/** Kuki Shinobu beside Ayaka, her only attack a Hyperbloom: Elemental Mastery alone counts */
+function oneStatTeam() {
+  const team = setup()
+  const { database, ayakaId, teamOpt } = team
+  database.chars.set(support, {
+    key: support,
+    level: 90,
+    ascension: 6,
+    talent: { auto: 9, skill: 9, burst: 9 },
+    constellation: 0,
+  })
+  const supportId = database.teamChars.new(support)
+  const teamId = database.teams.new({
+    loadoutData: [
+      { teamCharId: ayakaId },
+      { teamCharId: supportId },
+    ] as LoadoutDatum[],
+  })
+  teamOpt.attacks = {
+    [support]: [
+      { path: ['reaction', 'hyperbloom'], hits: 2, hitMode: 'avgHit' },
+    ],
+  }
+  teamOpt.kqm = {
+    ...teamOpt.kqm!,
+    energyRecharge: { [ayaka]: 100, [support]: 100 },
+    standard: { rolls: 28 },
+  }
+  return { ...team, teamId, support }
+}
+
+const wantedRolls = (build: KqmBuild) =>
+  Object.values(kqmRollCounts(build)!.wanted).reduce((a, b) => a + b, 0)
+
+describe('KQM with members that keep their own build', () => {
+  let { database, teamId, teamOpt } = setup()
+  beforeEach(() => {
+    ;({ database, teamId, teamOpt } = setup())
+  })
+  const teamOptimize = () =>
+    evaluateTeamRotation(
+      database,
+      teamId,
+      'F',
+      teamOptCurrentSettings(database, teamId, teamOpt)
+    )!
+
+  it('a team of own builds gives Team optimize’s damage for the same attacks', async () => {
+    const result = await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      own: [ayaka, shenhe],
+    })
+    const expected = teamOptimize()
+    expect(expected.total).toBeGreaterThan(0)
+    expect(result!.after.total / expected.total).toBeCloseTo(1, 6)
+    for (const ck of [ayaka, shenhe])
+      expect(
+        result!.after.members[ck]! / expected.members[ck]!,
+        ck
+      ).toBeCloseTo(1, 6)
+    expect(result!.own).toEqual([ayaka, shenhe])
+    expect(result!.rankings).toEqual({})
+    expect(result!.rounds).toBe(0)
+    expect(result!.constellations).toEqual({ [ayaka]: 0, [shenhe]: 2 })
+  })
+
+  it('keeps that damage with KQM’s own switches set up, and with the extra buffs off', async () => {
+    teamOpt.kqm = {
+      ...teamOpt.kqm!,
+      teamConditional: { resonance: {}, reaction: {} },
+      passives: {
+        [ayaka]: { MistsplitterReforged: { MistsplittersEmblem: '3' } },
+      },
+    }
+    for (const extraBuffsOff of [false, true]) {
+      teamOpt.extraBuffsOff = extraBuffsOff
+      teamOpt.bonusStats = { team: { atk_: 20 } }
+      const result = await optimizeTeamKqm({
+        database,
+        teamId,
+        gender: 'F',
+        teamOpt,
+        own: [ayaka, shenhe],
+      })
+      expect(result!.after.total / teamOptimize().total).toBeCloseTo(1, 6)
+    }
+  })
+
+  it('an own member keeps its gear while the other gets a TC build of the standard', async () => {
+    teamOpt.kqm = { ...teamOpt.kqm!, standard: { rolls: 28 } }
+    const result = await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      own: [ayaka],
+      maxRounds: 2,
+    })
+    expect(result!.builds[ayaka]).toEqual(kqmOwnBuild(database, teamId, ayaka))
+    const wanted = wantedRolls(result!.builds[shenhe]!)
+    expect(wanted).toBeLessThanOrEqual(28)
+    expect(wanted).toBeGreaterThanOrEqual(10)
+    expect(result!.rankings[ayaka]).toBeUndefined()
+    expect(result!.rankings[shenhe]!.weapons.length).toBeGreaterThan(1)
+
+    // the damage the search ranked by is the damage of the finished team
+    const best = result!.rankings[shenhe]!.weapons[0]
+    expect(best.total / result!.after.total).toBeCloseTo(1, 6)
+    // and a page reads the result's own member with its own build
+    const shown = kqmTeamOverrides(database, teamId, teamOpt, result!)
+    expect(shown.arts![ayaka]).toBeUndefined()
+    expect(shown.weapons![ayaka]).toBeUndefined()
+    expect(shown.characters![ayaka]).toBeUndefined()
+    const { ownBuild: _build, ...settings } = shown
+    expect(settings.bonusStats![ayaka]).toEqual({ critDMG_: 20 })
+  })
+
+  it('a member with one useful stat gets what its pieces hold, without an error', async () => {
+    const team = oneStatTeam()
+    const result = await optimizeTeamKqm({
+      database: team.database,
+      teamId: team.teamId,
+      gender: 'F',
+      teamOpt: team.teamOpt,
+      own: [ayaka],
+      maxRounds: 2,
+    })
+    const build = result!.builds[team.support]!
+    // (three EM main stats: only the flower and the plume can hold it, a line and 5 upgrades each)
+    expect(build.mains).toEqual({
+      sands: 'eleMas',
+      goblet: 'eleMas',
+      circlet: 'eleMas',
+    })
+    expect(kqmRollCounts(build)!.wanted.eleMas).toBe(12)
+    // (the wanted rolls no useful stat can hold sit on one that adds nothing)
+    expect(wantedRolls(build)).toBe(28)
+  })
+
+  it('an own member under its ER requirement is reported, not refitted, and nothing throws', async () => {
+    teamOpt.kqm = {
+      ...teamOpt.kqm!,
+      energyRecharge: { [ayaka]: 300, [shenhe]: 100 },
+    }
+    const result = await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      own: [ayaka],
+      maxRounds: 1,
+    })
+    expect(result!.energyRecharge[ayaka]!.value).toBeLessThan(300)
+    expect(result!.after.unmet[ayaka]?.length).toBeGreaterThan(0)
+    expect(result!.builds[ayaka]).toEqual(kqmOwnBuild(database, teamId, ayaka))
+  })
+
+  it('the ER calculator’s searches leave a short own member as it is', async () => {
+    teamOpt.kqm = {
+      ...teamOpt.kqm!,
+      energySource: 'calculator',
+      energyCalculator: defaultEnergyCalculator([ayaka, shenhe], 20),
+      lockedWeapons: {
+        [shenhe]: [{ key: 'FavoniusLance' }, { key: 'CalamityQueller' }],
+      },
+    }
+    const result = await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      own: [ayaka],
+      maxRounds: 2,
+    })
+    expect(result!.after.unmet[ayaka]?.length).toBeGreaterThan(0)
+    expect(result!.builds[ayaka]).toEqual(kqmOwnBuild(database, teamId, ayaka))
+  })
+
+  it('plays the rotation with the own member’s gear and constellation from the start', async () => {
+    const inputs: KqmReplayInput[] = []
+    const replay = (input: KqmReplayInput): KqmPlayed => {
+      inputs.push(input)
+      return { attacks: teamOpt.attacks, rotationTime: 20 }
+    }
+    for (const own of [[shenhe], [ayaka, shenhe]]) {
+      inputs.length = 0
+      const result = await optimizeTeamKqm({
+        database,
+        teamId,
+        gender: 'F',
+        teamOpt,
+        own,
+        maxRounds: 1,
+        skipRankings: true,
+        replay,
+      })
+      expect(inputs.length).toBeGreaterThan(0)
+      for (const { gear, constellations, overrides } of inputs) {
+        expect(gear?.[shenhe]).toMatchObject({
+          weapon: 'CalamityQueller',
+          refinement: 1,
+          sets: { NoblesseOblige: 4 },
+        })
+        expect(constellations?.[shenhe]).toBe(2)
+        expect(overrides.characters?.[shenhe]).toBeUndefined()
+      }
+      expect(result!.played!.rotationTime).toBe(20)
+    }
+  })
+
+  it('compares gear beside a member that keeps its build', async () => {
+    const args = { database, teamId, gender: 'F' as const, teamOpt }
+    const result = await optimizeTeamKqm({
+      ...args,
+      own: [ayaka],
+      maxRounds: 1,
+    })
+    const { weapon, sets } = result!.builds[shenhe]!
+    const compared = await compareTeamKqm({
+      ...args,
+      result: result!,
+      characterKey: shenhe,
+      weapon,
+      sets,
+    })
+    expect(compared!.own).toEqual([ayaka])
+    expect(compared!.after.total / result!.after.total).toBeCloseTo(1, 6)
+  })
+
+  it('names the weapon, the set counts of 2 and 4 and the main stats of an own build', () => {
+    expect(kqmOwnBuild(database, teamId, ayaka)).toEqual({
+      weapon: { key: 'MistsplitterReforged', refinement: 1 },
+      sets: { BlizzardStrayer: 4 },
+      mains: { sands: 'atk_', goblet: 'cryo_dmg_', circlet: 'critDMG_' },
+      rolls: {},
+    })
+    expect(kqmOwnBuild(database, teamId, shenhe).sets).toEqual({
+      NoblesseOblige: 4,
+    })
+  })
+
+  it('refuses an own member without a weapon', () => {
+    // (the database gives every saved build a weapon: one lost behind its back)
+    database.teams.getLoadoutWeaponId = () => undefined
+    expect(() => kqmOwnBuild(database, teamId, ayaka)).toThrow(
+      'KamisatoAyaka has no weapon of its own to keep.'
+    )
+  })
+
+  it('gives own members alone their loadout’s switches and bonus stats', () => {
+    const { conditionalOverrides, extraConditionals, bonusStats } =
+      kqmOwnOverrides(database, teamId, [ayaka], teamOpt.attacks)
+    expect(conditionalOverrides).toEqual({
+      [ayaka]: {
+        KamisatoAyaka: { afterBurst: 'on' },
+        MistsplitterReforged: { MistsplittersEmblem: '1' },
+      },
+    })
+    expect(Object.keys(extraConditionals!)).toEqual([ayaka])
+    expect(bonusStats).toEqual({ [ayaka]: { critDMG_: 20 } })
+  })
+
+  it('leaves the database as it was', async () => {
+    const before = JSON.stringify(database.storage.entries)
+    expect(before.length).toBeGreaterThan(100)
+    await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      own: [ayaka],
+      maxRounds: 1,
+    })
+    expect(JSON.stringify(database.storage.entries)).toBe(before)
+  })
+
+  it('a worker’s copy of the database holds the own member’s artifacts', () => {
+    const { dbIndex, entries } = databaseSnapshot(database, {
+      teamId,
+      artifacts: 'team',
+      omitTeamAttacks: true,
+    })
+    const copy = new ArtCharDatabase(dbIndex, new SandboxStorage(entries))
+    expect(kqmOwnBuild(copy, teamId, ayaka)).toEqual(
+      kqmOwnBuild(database, teamId, ayaka)
+    )
+    expect(kqmOwnBuild(copy, teamId, ayaka).sets).toEqual({
+      BlizzardStrayer: 4,
+    })
+  })
+
+  it('without own members a run is what it was', async () => {
+    expect(await run(database, teamId, teamOpt)).toEqual(
+      await optimizeTeamKqm({
+        database,
+        teamId,
+        gender: 'F',
+        teamOpt,
+        maxRounds: 2,
+        own: [],
+      })
+    )
+  })
+})

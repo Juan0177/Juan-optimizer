@@ -108,6 +108,8 @@ export interface KqmResult {
    */
   assumed: Partial<Record<CharacterKey, { path: string[]; value: string }[]>>
   optimized: CharacterKey[]
+  /** juanlab: the members of `KqmRunArgs.own`; their `builds` entry only names weapon and sets */
+  own?: CharacterKey[]
   rounds: number
   /** The artifact tiers' model its builds were made with (`KQM_TIER_MODEL`; absent: the first) */
   tiers?: number
@@ -232,6 +234,11 @@ export interface KqmRunArgs {
    * the settings allow), not refitted; the others still keep their builds
    */
   searchOnly?: boolean
+  /**
+   * juanlab: members that keep the build of their loadout in `database` (level, talents,
+   * constellation, weapon, artifacts, switches, bonus stats); never searched, ranked or refitted
+   */
+  own?: readonly CharacterKey[]
   /** Skip the full per-member weapon/set ranking sweep (`rankings` left empty): faster for scenario comparisons. */
   skipRankings?: boolean
   /** Keep the KQM worker pool warm after the run finishes (e.g. when running several scenarios back-to-back). */

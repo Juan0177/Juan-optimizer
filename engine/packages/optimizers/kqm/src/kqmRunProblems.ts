@@ -31,6 +31,7 @@ import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import type { Data } from '@genshin-optimizer/gi/wr'
 import type { KqmRunRequest } from './kqm'
 import { buildId, kqmArtData, kqmSetsId } from './kqmArtifacts'
+import { kqmOwnBuild, kqmOwnOverrides, withKqmOwn } from './kqmOwnMembers'
 import { createProblemCache } from './kqmProblemCache'
 import type { KqmRunSettings } from './kqmRunSettings'
 import { teamSet, teamWeapon } from './kqmSearchSizes'
@@ -197,10 +198,12 @@ export function createKqmRunProblems(
     attacksNow,
     calculator,
     calculatorOn,
+    constellationOf,
     keys,
     kqm,
     members,
     optimized,
+    own,
     played,
     standardOf,
   } = runSettings
@@ -212,6 +215,12 @@ export function createKqmRunProblems(
       )
   // (a one-copy weapon that is all a member is locked to is no one else's)
   const lockedOnce = new Map<WeaponKey, CharacterKey>()
+  // (juanlab: the own members' builds, never searched; a one-copy weapon in them is theirs)
+  const ownBuilds: Partial<Record<CharacterKey, KqmBuild>> = {}
+  for (const ck of own) {
+    const { weapon } = (ownBuilds[ck] = kqmOwnBuild(database, teamId, ck))
+    if (KQM_ONE_COPY.includes(weapon.key)) lockedOnce.set(weapon.key, ck)
+  }
   for (const { characterKey: ck } of optimized) {
     const locked = kqmLockedWeapons(ck, kqm)
     const key = locked?.length === 1 ? locked[0].key : undefined
@@ -239,10 +248,7 @@ export function createKqmRunProblems(
     ])
   )
   const constellations = Object.fromEntries(
-    optimized.map(({ characterKey }) => [
-      characterKey,
-      characters[characterKey]!.constellation,
-    ])
+    keys.map((characterKey) => [characterKey, constellationOf(characterKey)])
   )
   // a member's requirement is KQM's ER target only (its Optimize tab's stat filters are not KQM's)
   const baseFilters = Object.fromEntries(
@@ -255,7 +261,15 @@ export function createKqmRunProblems(
       },
     ])
   ) as Partial<Record<CharacterKey, StatFilters>>
-  const bonusStats = teamOptBonusStats(teamOpt, keys)
+  // (juanlab: KQM's own settings with the own members' loadouts)
+  const { bonusStats, conditionalOverrides } = withKqmOwn(
+    {
+      bonusStats: teamOptBonusStats(teamOpt, keys),
+      conditionalOverrides: kqm.passives,
+    },
+    kqmOwnOverrides(database, teamId, own, attacksNow()),
+    teamOpt.extraBuffsOff
+  )
   const spaces = new Map(
     optimized.map((m) => {
       const space = memberSpace(m, kqm)
@@ -298,7 +312,7 @@ export function createKqmRunProblems(
     const build = from?.[k]
     if (build) lockRefitSpace(k, build)
   }
-  const keptMembers = new Set<CharacterKey>()
+  const keptMembers = new Set<CharacterKey>(own)
   if (from && spaceLimits) {
     for (const [k, limit] of Object.entries(spaceLimits) as [
       CharacterKey,
@@ -414,6 +428,13 @@ export function createKqmRunProblems(
   }
   /** The sets and weapons a member's search may give it (see `SimGear.candidates`) */
   const candidatesOf = (ck: CharacterKey) => {
+    const kept = ownBuilds[ck]
+    if (kept)
+      return {
+        sets: Object.keys(kept.sets) as ArtifactSetKey[],
+        weapons: [kept.weapon.key],
+        refinements: { [kept.weapon.key]: kept.weapon.refinement },
+      }
     const space = spaces.get(ck)
     const weapons = space?.weapons ?? []
     return {
@@ -435,17 +456,21 @@ export function createKqmRunProblems(
     })
     return {
       ctx,
-      extra: Object.fromEntries(
-        Object.entries(ctx).map(([k, v]) => [k, v!.conditional])
-      ) as Partial<Record<CharacterKey, IConditionalValues>>,
+      extra: {
+        ...Object.fromEntries(
+          Object.entries(ctx).map(([k, v]) => [k, v!.conditional])
+        ),
+        ...kqmOwnOverrides(database, teamId, own, attacksNow())
+          .extraConditionals,
+      } as Partial<Record<CharacterKey, IConditionalValues>>,
     }
   }
   const conditionals = { value: ruleConditionals() }
-  const conditionalOverrides = kqm.passives
 
   const builds: Partial<Record<CharacterKey, KqmBuild>> = comparison
     ? structuredClone(comparison.result.builds)
     : {}
+  Object.assign(builds, ownBuilds)
   // (a one-copy weapon one member starts with: not the next one's start)
   const claimed = new Set<string>()
   if (!comparison)
@@ -478,6 +503,7 @@ export function createKqmRunProblems(
     const arts: Partial<Record<CharacterKey, Data>> = {}
     const weapons: Partial<Record<CharacterKey, ICachedWeapon>> = {}
     for (const [ck, b] of Object.entries(state) as [CharacterKey, KqmBuild][]) {
+      if (ownBuilds[ck]) continue
       if (ck !== dynamic) arts[ck] = kqmArtData(b)
       weapons[ck] = kqmWeaponData(b.weapon, ck)
     }
@@ -726,6 +752,7 @@ export function createKqmRunProblems(
     gearOf,
     keptMembers,
     lockRefitSpace,
+    ownBuilds,
     problemKey,
     rankedMembers,
     refitted,
