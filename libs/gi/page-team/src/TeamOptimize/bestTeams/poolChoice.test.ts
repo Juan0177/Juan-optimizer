@@ -147,6 +147,7 @@ describe('prefs', () => {
       ignored: ['Xingqiu'],
       locked: ['Yelan'],
       roll: { kind: 'custom', rolls: 30 },
+      constellations: { Xingqiu: 6, Zhongli: 0 },
     }
     writePrefs(prefs)
     expect(readPrefs()).toEqual(prefs)
@@ -160,6 +161,7 @@ describe('prefs', () => {
         ignored: 'x',
         locked: ['Yelan', 'Yelan'],
         roll: { kind: 'custom', rolls: 900 },
+        constellations: { Yelan: 7, Nobody: 2, Xingqiu: '6' },
       })
     )
     expect(readPrefs()).toEqual({

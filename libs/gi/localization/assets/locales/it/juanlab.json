@@ -188,6 +188,19 @@
       },
       {
         "date": "2026-12-24",
+        "title": "Costellazioni in Trova i team migliori",
+        "summary": "In Trova i team migliori scegli la costellazione dei personaggi senza una build completa.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Trova i team migliori**: per ogni personaggio senza una build completa, anche se non lo hai, scegli la costellazione da C0 a C6 con cui viene calcolato. I dettagli di un team mostrano la costellazione di ogni membro."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Trova i team migliori",
         "summary": "Novità in Team optimize e in KQM Theorycrafting: scegli chi è in campo e i personaggi da considerare, e vedi i 3 team con più DPS.",
         "sections": [
@@ -2483,6 +2496,8 @@
     "mainRollsClamped": "{{n}} roll utili (limite KQM, ne ha {{raw}})",
     "mainUnbuilt": "senza build: TC build",
     "mainNoRolls": "Roll utili non calcolabili: scegli i roll delle TC build",
+    "constellation": "Costellazione",
+    "ownConstellation": "predefinita",
     "tcRolls": "Roll delle TC build",
     "likeMain": "Come il main ({{n}})",
     "custom": "Personalizzato",
@@ -2511,7 +2526,7 @@
     "readyRotation": "rotazione pronta",
     "adapted": "rotazione adattata",
     "adaptedTip": "Adattata dal team {{team}}: le azioni dei compagni sono sostituite",
-    "writtenAt": "Scritta a {{list}}, verificata alle tue costellazioni",
+    "writtenAt": "Scritta a {{list}}, verificata alle costellazioni usate",
     "tcOf": "TC {{rolls}}/{{asked}}",
     "tcOfTip": "TC build: {{rolls}} roll utili su {{asked}} richiesti",
     "buildTip": "La sua build vera, non modificata",

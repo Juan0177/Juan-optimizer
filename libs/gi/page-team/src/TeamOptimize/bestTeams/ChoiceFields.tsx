@@ -7,6 +7,7 @@ import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from '../MemberAvatar'
 import { controlSx, focusSx } from '../ui'
+import { ConstellationButton } from './ConstellationButton'
 import { characterName } from './characterName'
 import { Field } from './DialogParts'
 import type { useChoice } from './useChoice'
@@ -22,7 +23,9 @@ export function MainField({
   const { t } = useTranslation(['juanlab', 'charNames_gen'])
   const { gender } = useDBMeta()
   const [picking, setPicking] = useState(false)
-  const { main, choice, mainRolls, mainBuild } = chosen
+  const { main, choice, mainRolls, mainBuild, mainCharacter } = chosen
+  // (a real build plays at the character's own)
+  const own = mainCharacter?.built === false && mainCharacter.constellation
   const label = t('bestTeams.onField')
   const note = () => {
     if (!choice) return <Skeleton width={190} />
@@ -41,33 +44,62 @@ export function MainField({
   return (
     <Field label={label} note={note()}>
       {main ? (
-        <ButtonBase
-          disabled={disabled}
-          onClick={() => setPicking(true)}
-          aria-haspopup="dialog"
-          aria-label={`${label}: ${characterName(t, main, gender)}`}
-          sx={[
-            controlSx,
-            focusSx,
-            {
-              width: '100%',
-              height: 40,
-              px: 1,
-              gap: 1,
-              justifyContent: 'flex-start',
-              fontFamily: 'inherit',
-              fontSize: 14,
-              fontWeight: 600,
-              '&.Mui-disabled': { opacity: 0.6 },
-            },
-          ]}
-        >
-          <MemberAvatar characterKey={main} size={28} />
-          {characterName(t, main, gender)}
-          <KeyboardArrowDownRoundedIcon
-            sx={{ ml: 'auto', fontSize: 20, color: 'text.secondary' }}
-          />
-        </ButtonBase>
+        <Box sx={{ display: 'flex', gap: 0.75 }}>
+          <ButtonBase
+            disabled={disabled}
+            onClick={() => setPicking(true)}
+            aria-haspopup="dialog"
+            aria-label={`${label}: ${characterName(t, main, gender)}`}
+            sx={[
+              controlSx,
+              focusSx,
+              {
+                flex: 1,
+                minWidth: 0,
+                height: 40,
+                px: 1,
+                gap: 1,
+                justifyContent: 'flex-start',
+                fontFamily: 'inherit',
+                fontSize: 14,
+                fontWeight: 600,
+                '&.Mui-disabled': { opacity: 0.6 },
+              },
+            ]}
+          >
+            <MemberAvatar characterKey={main} size={28} />
+            {characterName(t, main, gender)}
+            <KeyboardArrowDownRoundedIcon
+              sx={{ ml: 'auto', fontSize: 20, color: 'text.secondary' }}
+            />
+          </ButtonBase>
+          {own !== false && (
+            <ConstellationButton
+              name={characterName(t, main, gender)}
+              own={own}
+              value={chosen.constellations[main] ?? own}
+              disabled={disabled}
+              onChange={(c) => chosen.setConstellation(main, c)}
+              sx={[
+                controlSx,
+                focusSx,
+                {
+                  height: 40,
+                  width: 56,
+                  flexShrink: 0,
+                  fontSize: 14,
+                  fontWeight: 600,
+                  '&.Mui-disabled': { opacity: 0.6 },
+                  ...(chosen.constellations[main] !== undefined && {
+                    color: 'primary.main',
+                  }),
+                },
+              ]}
+            >
+              C{chosen.constellations[main] ?? own}
+            </ConstellationButton>
+          )}
+        </Box>
       ) : (
         <Skeleton variant="rounded" height={40} />
       )}

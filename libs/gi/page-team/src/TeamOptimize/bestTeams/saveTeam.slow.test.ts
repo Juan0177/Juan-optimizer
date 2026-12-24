@@ -20,6 +20,7 @@ import { kqmRotationId } from '../rotationStore'
 import { kqmBackgroundReplayOf } from '../useKqmRun'
 import { tabTeamOpt } from './candidateTeam'
 import { saveBestTeam } from './saveTeam'
+import type { FindBestTeamsArgs } from './search'
 import { findBestTeams } from './search'
 import { built } from './testRuns'
 import { entry, libraryOf, TEXT, testDatabase, testNames } from './testTeams'
@@ -46,7 +47,8 @@ async function searchAndSave(
   text: string,
   real: CharacterKey[],
   kqm = false,
-  setUp: (database: ArtCharDatabase, teamId: string) => void = () => {}
+  setUp: (database: ArtCharDatabase, teamId: string) => void = () => {},
+  constellations?: FindBestTeamsArgs['constellations']
 ) {
   const { database, team } = testDatabase()
   for (const k of real) built(database, k)
@@ -64,6 +66,7 @@ async function searchAndSave(
     locked: members.slice(1),
     standard: kqmStandardOf({ rolls: 28 }),
     rollKey: 'custom:28',
+    constellations,
     library: libraryOf(entry(members, text)),
     ...names,
   })
@@ -99,6 +102,27 @@ it('with one TC member', async () => {
 
 it('with three TC members', async () => {
   await searchAndSave(HU_TAO, TEXT, ['HuTao'])
+})
+
+it('with constellations chosen, of characters not owned and of an owned one, which keeps its own', async () => {
+  const { database, row } = await searchAndSave(
+    HU_TAO,
+    TEXT,
+    ['HuTao'],
+    false,
+    (database) => {
+      database.chars.getWithInitWeapon('Xingqiu')
+      database.chars.set('Xingqiu', { constellation: 3 })
+    },
+    { Yelan: 2, Xingqiu: 4, Zhongli: 1 }
+  )
+  expect(row.result.constellations).toMatchObject({
+    Yelan: 2,
+    Xingqiu: 4,
+    Zhongli: 1,
+  })
+  expect(database.chars.get('Yelan')!.constellation).toBe(2)
+  expect(database.chars.get('Xingqiu')!.constellation).toBe(3)
 })
 
 it('with nobody built, from KQM Theorycrafting, on its enemy, buffs and switches', async () => {

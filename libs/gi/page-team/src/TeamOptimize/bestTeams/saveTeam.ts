@@ -90,7 +90,13 @@ export async function saveBestTeam(
   { name: wanted, i18n, gender, openTeamId, kqm }: SaveOptions
 ): Promise<string> {
   const { result, standard } = row
-  const sources = teamSources(database, row.members, openTeamId)
+  // (its TC members at the constellations it was played at, maybe chosen for the search)
+  const sources = teamSources(
+    database,
+    row.members,
+    openTeamId,
+    result.constellations
+  )
   // (a Traveler not owned, once a save has added it, wears the gear of the one who is: it stays the
   // row's TC build)
   for (const k of row.members)

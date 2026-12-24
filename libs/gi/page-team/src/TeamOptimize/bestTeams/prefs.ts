@@ -5,6 +5,7 @@ import {
   allKqmStandardKeys,
   kqmCustomRollRange,
 } from '@genshin-optimizer/gi/consts'
+import type { ChosenConstellations } from './memberSource'
 import { canLock } from './poolChoice'
 import type { RollChoice } from './rollChoice'
 
@@ -23,7 +24,11 @@ export interface BestTeamsPrefs {
   locked: CharacterKey[]
   /** Absent: the default for the main */
   roll?: RollChoice
+  /** Those chosen, for characters without a real build; absent: their own */
+  constellations?: ChosenConstellations
 }
+
+export const allConstellations = [0, 1, 2, 3, 4, 5, 6] as const
 
 const KEY = 'juanlabBestTeams'
 
@@ -47,6 +52,16 @@ function rollChoiceOf(value: unknown): RollChoice | undefined {
   return undefined
 }
 
+function constellationsOf(value: unknown): ChosenConstellations {
+  const saved = (value ?? {}) as Record<string, unknown>
+  return Object.fromEntries(
+    allCharacterKeys.flatMap((k) => {
+      const c = saved[k]
+      return allConstellations.some((n) => n === c) ? [[k, c]] : []
+    })
+  )
+}
+
 export function readPrefs(): BestTeamsPrefs {
   let saved: Record<string, unknown> = {}
   try {
@@ -55,6 +70,7 @@ export function readPrefs(): BestTeamsPrefs {
     // (no storage, or not ours: the defaults)
   }
   const roll = rollChoiceOf(saved['roll'])
+  const constellations = constellationsOf(saved['constellations'])
   const locked: CharacterKey[] = []
   for (const key of characters(saved['locked']))
     if (canLock({ locked }, key)) locked.push(key)
@@ -64,6 +80,7 @@ export function readPrefs(): BestTeamsPrefs {
     ignored: characters(saved['ignored']),
     locked,
     ...(roll && { roll }),
+    ...(Object.keys(constellations).length && { constellations }),
   }
 }
 

@@ -25,6 +25,7 @@ import { candidateTeams } from './candidates'
 import type { CandidateTeam, SearchSetting } from './candidateTeam'
 import { prepareTeam, searchSnapshot } from './candidateTeam'
 import { firstFull, nextFull } from './finalists'
+import type { ChosenConstellations } from './memberSource'
 import type { RotationLibrary } from './rotationLibrary'
 import type { Stage } from './searchClock'
 import { createSearchClock } from './searchClock'
@@ -100,6 +101,8 @@ export interface FindBestTeamsArgs {
   locked: readonly CharacterKey[]
   /** Chosen in the roll selector; never derived here */
   standard: KqmStandard
+  /** Chosen for characters without a real build (one with it keeps its own) */
+  constellations?: ChosenConstellations
   rollKey: string
   library: RotationLibrary
   gender: GenderKey
@@ -157,6 +160,7 @@ export async function findBestTeams({
   pool,
   locked,
   standard: chosenStandard,
+  constellations,
   rollKey,
   library,
   gender,
@@ -176,6 +180,7 @@ export async function findBestTeams({
     openTeamId,
     kqmTab,
     standard,
+    constellations,
     gender,
     i18n,
   }
@@ -337,6 +342,7 @@ export async function findBestTeams({
         pool,
         locked,
         limit: CANDIDATES_MAX,
+        chosen: constellations,
       },
       isCancelled
     )

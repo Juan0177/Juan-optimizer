@@ -188,6 +188,19 @@
       },
       {
         "date": "2026-12-24",
+        "title": "Constellations in Find the best teams",
+        "summary": "In Find the best teams, choose the constellation of characters without a complete build.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Find the best teams**: for each character without a complete build, owned or not, choose the constellation from C0 to C6 it is calculated at. A team's details show each member's constellation."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Find the best teams",
         "summary": "New in Team optimize and KQM Theorycrafting: choose who is on the field and the characters to consider, and see the 3 teams with the most DPS.",
         "sections": [
@@ -2483,6 +2496,8 @@
     "mainRollsClamped": "{{n}} useful rolls (KQM's limit, it has {{raw}})",
     "mainUnbuilt": "no build: TC build",
     "mainNoRolls": "Useful rolls cannot be worked out: choose the TC builds' rolls",
+    "constellation": "Constellation",
+    "ownConstellation": "default",
     "tcRolls": "TC build rolls",
     "likeMain": "Same as the main ({{n}})",
     "custom": "Custom",
@@ -2511,7 +2526,7 @@
     "readyRotation": "ready rotation",
     "adapted": "adapted rotation",
     "adaptedTip": "Adapted from the team {{team}}: the companions' actions are replaced",
-    "writtenAt": "Written at {{list}}, checked at your constellations",
+    "writtenAt": "Written at {{list}}, checked at the constellations used",
     "tcOf": "TC {{rolls}}/{{asked}}",
     "tcOfTip": "TC build: {{rolls}} useful rolls of the {{asked}} asked for",
     "buildTip": "Its real build, unchanged",

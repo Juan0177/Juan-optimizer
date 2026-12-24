@@ -195,6 +195,7 @@ export const row = (over: Partial<BestTeamRow> = {}): BestTeamRow =>
     current: false,
     standard: { rolls: 28 },
     result: {
+      constellations: { HuTao: 1, Yelan: 0, Xingqiu: 6, Zhongli: 2 },
       builds: {
         // (an own member's: its weapon and sets, a placeholder main stat, no rolls)
         HuTao: {

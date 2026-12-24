@@ -31,7 +31,7 @@ import {
 } from '../rotationStore'
 import { kqmBackgroundReplayOf } from '../useKqmRun'
 import { kqmRunTeamOpt } from '../useTeamOpt'
-import type { MemberSource } from './memberSource'
+import type { ChosenConstellations, MemberSource } from './memberSource'
 import {
   memberConstellation,
   memberSource,
@@ -52,6 +52,8 @@ export interface SearchSetting {
   /** Opened from KQM Theorycrafting: its enemy, switches, extra buffs and rotation count */
   kqmTab: boolean
   standard: KqmStandard
+  /** Of the TC members; absent ones: their own, KQM's when not owned */
+  constellations?: ChosenConstellations
   gender: GenderKey
   i18n: i18n
 }
@@ -369,7 +371,7 @@ export async function prepareTeam(
     ? Object.fromEntries(
         members.map((k) => [k, asWorn(memberSource(snapshot, k, openTeamId))])
       )
-    : teamSources(snapshot, members, openTeamId)
+    : teamSources(snapshot, members, openTeamId, setting.constellations)
   if (!sources) return 'conflicts'
   const { isOpen, order, onField } = teamOrder(setting, members)
   const written = isOpen && rotation.kind === 'written'
