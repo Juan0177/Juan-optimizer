@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { refKey } from './buffWindows'
 import type { GearEffects } from './gearEffects'
 import { NORMAL_START_DELAYS } from './normalDelays'
-import { refKey } from './rotationAttacks'
 import type { SimHealth } from './simHealth'
 import type { SimSnapshots } from './simSnapshots'
 import type { SimTimeline } from './simTimeline'
@@ -17,6 +17,7 @@ import type {
   SimResourceDisplay,
 } from './types'
 import type { InfusionSource } from './weaponInfusion'
+import type { WornGear } from './wornGear'
 
 /** What the contexts of one simulation read and drive */
 export interface ContextSources {
@@ -34,8 +35,7 @@ export interface ContextSources {
   swapFrames: NonNullable<SimulationRequest['swapFrames']>
   target: NonNullable<SimulationRequest['target']>
   damageTracked: boolean
-  /** Each member's set pieces, a KQM candidate set's counted as worn */
-  setsOf: (member: CharacterKey) => Partial<Record<string, number>>
+  gear: WornGear
   attackSpeedAt: (t: number, member: CharacterKey) => number
   inNightsoulAt: (member: CharacterKey, t: number) => boolean
   linkedCooldowns: (member: CharacterKey, key: string, t: number) => string[]
@@ -52,14 +52,8 @@ const snapshotAt = (
   t: number,
   member: CharacterKey
 ) => {
-  const snapshot = snapshots.snapshotAt(t, member)
-  const byHp = gearFx.hpStates(member, health.hpRatio(t, member) ?? 1)
-  if (!byHp.length) return snapshot
-  const set = new Set(byHp.map(refKey))
-  return {
-    ...snapshot,
-    states: [...snapshot.states.filter((s) => !set.has(refKey(s))), ...byHp],
-  }
+  const own = gearFx.hpStates(member, () => health.hpRatio(t, member))
+  return snapshots.snapshotAt(t, member, { own })
 }
 
 /**
@@ -109,8 +103,8 @@ class KitContext implements SimContext {
     const { elements, members } = this.sim
     return members.filter((m) => elements[m] === element).length
   }
-  sets(member: CharacterKey) {
-    return this.sim.setsOf(member)
+  opens(member: CharacterKey, set: string) {
+    return this.sim.gear.opens(member, set)
   }
   note(text: string) {
     this.sim.timeline.notes.add(text)
@@ -223,7 +217,8 @@ class KitContext implements SimContext {
             w.path[1] === '_normalAttackSpeed' &&
             (w.recipient ?? w.owner) === actor &&
             w.start <= now &&
-            now < w.end
+            now < w.end &&
+            this.sim.gear.quickens(w.owner, w.path[0])
         )
         .reduce((total, w) => total + Number(w.value), 0) +
       members.reduce(
@@ -609,6 +604,7 @@ class KitContext implements SimContext {
     const { actionModifiers, characterFrameAt } = this.sim.timeline
     actionModifiers.set(`${recipient}.${type}.${source}`, {
       type,
+      source,
       recipient,
       amount,
       end: characterFrameAt(recipient, this.now) + duration,

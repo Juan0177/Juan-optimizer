@@ -4,6 +4,7 @@ import type { RotationAction } from './parse'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import type { SimContext } from './types'
+import type { WornGear } from './wornGear'
 
 /** The party's Stamina with every upgrade (the game's STAMINA_LIMIT and EXTRA_STAMINA_LIMIT) */
 export const STAMINA_MAX = 240
@@ -66,6 +67,8 @@ export interface StaminaCut {
   dashOnly?: true
   /** Only this member's actions */
   member?: CharacterKey
+  /** A weapon's: for `member` when it holds it (asked once Stamina runs short: `WornGear`) */
+  weapon?: string
 }
 
 /** The party's Stamina at a frame, as kits and gear read and change it */
@@ -114,11 +117,13 @@ export function createStamina(
   {
     ctxAt,
     elements,
+    gear,
     kits,
     members,
   }: {
     ctxAt: (t: number, actor: CharacterKey) => SimContext
     elements: SimulationRequest['elements']
+    gear: WornGear
     kits: NonNullable<SimulationRequest['kits']>
     members: SimulationRequest['members']
   }
@@ -161,10 +166,20 @@ export function createStamina(
       if (
         t < c.end &&
         (dash || !c.dashOnly) &&
-        (!c.member || c.member === characterKey)
+        (!c.member ||
+          (c.member === characterKey &&
+            (!c.weapon ||
+              (gear.peek(c.member, c.weapon) &&
+                gear.wears(c.member, c.weapon)))))
       )
         cut += c.share
     return Math.max(0, 1 - cut)
+  }
+
+  /** It ran short: whether a weapon had cut its costs so far makes another play */
+  const ranShort = () => {
+    for (const { member, weapon } of cuts.values())
+      if (member && weapon) gear.wears(member, weapon)
   }
 
   /** What an action takes from the party's Stamina, reductions in: asked before it changes the state */
@@ -193,6 +208,7 @@ export function createStamina(
       if (cost <= 0) return t
       const short = neededFor(characterKey, action, cost) - valueAt(t)
       if (short <= 1e-9) return t
+      ranShort()
       return (
         Math.max(t, recoversFrom) + Math.ceil(short / RECOVERY_PER_FRAME - 1e-9)
       )
@@ -206,6 +222,7 @@ export function createStamina(
     },
     at: (t: number, actor: CharacterKey): SimStamina => ({
       get value() {
+        ranShort()
         return valueAt(t)
       },
       spend: (amount) => spend(t, amount * shareAt(t, actor, false)),

@@ -29,7 +29,8 @@ export function splitFormulasSuite(list: PlayedTeam[]) {
       it(`${team.name}: the same searches as the whole source`, () => {
         const { database, teamId, weapons, builds, played } = setup(team)
         for (const dyn of team.members) {
-          const built = buildKqmProblem(database, teamId, 'F', {
+          const own = { teamId, gender: 'F' as const, settings: {} }
+          const built = buildKqmProblem(database, own, {
             dyn,
             arts: Object.fromEntries(
               team.members

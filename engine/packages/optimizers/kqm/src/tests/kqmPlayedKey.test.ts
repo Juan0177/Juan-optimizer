@@ -60,9 +60,9 @@ describe('kqmBuildThreadsMax', () => {
     try {
       setNav(16, 8)
       expect(kqmBuildThreadsMax()).toBe(4)
-      expect(kqmBuildThreadsAuto()).toBe(2)
+      expect(kqmBuildThreadsAuto()).toBe(3)
       setNav(16)
-      expect(kqmBuildThreadsAuto()).toBe(2)
+      expect(kqmBuildThreadsAuto()).toBe(3)
       setNav(16, 4)
       expect(kqmBuildThreadsMax()).toBe(2)
       expect(kqmBuildThreadsAuto()).toBe(2)

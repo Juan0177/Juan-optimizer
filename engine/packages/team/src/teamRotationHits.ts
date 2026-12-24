@@ -407,6 +407,38 @@ export function momentTargets(
   return out
 }
 
+export type DamageRoll = { damage: number; probability: number }
+
+/** A hit's damage without a CRIT and with one, each as likely as its average damage says */
+export function critRolls(
+  base: number | undefined,
+  crit: number | undefined,
+  average: number | undefined
+): DamageRoll[] | undefined {
+  if (
+    typeof base !== 'number' ||
+    typeof crit !== 'number' ||
+    typeof average !== 'number'
+  )
+    return undefined
+  const chance =
+    crit === base
+      ? 0
+      : Math.max(0, Math.min(1, (average - base) / (crit - base)))
+  const rolls: DamageRoll[] = []
+  if (chance < 1) rolls.push({ damage: base, probability: 1 - chance })
+  if (chance > 0) rolls.push({ damage: crit, probability: chance })
+  return finiteRolls(rolls)
+}
+
+const finiteRolls = (rolls: DamageRoll[]) =>
+  rolls.length &&
+  rolls.every(
+    (r) => Number.isFinite(r.damage) && Number.isFinite(r.probability)
+  )
+    ? rolls
+    : undefined
+
 /** Damage rolls for mechanics with damage thresholds. Shared reactions roll each
  * contributor independently, exactly as the rotation objective does. */
 export function attackDamageOutcomes(
@@ -416,7 +448,7 @@ export function attackDamageOutcomes(
   characterKey: CharacterKey,
   attack: TeamOptAttack,
   overrides: TeamDataOverrides = {}
-): { damage: number; probability: number }[] | undefined {
+): DamageRoll[] | undefined {
   const member = teamOptMembers(database, teamId).find(
     (m) => m.characterKey === characterKey
   )
@@ -450,43 +482,26 @@ export function attackDamageOutcomes(
       snapshotFor,
       source
     )
-  const rolls: { damage: number; probability: number }[] = []
-  if (attack.reactionContributors?.length) {
-    reactionAttackNode(
-      view,
-      characterKey,
-      { ...attack, hitMode: 'avgHit' },
-      member.teamChar.hitMode,
-      snapshotFor,
-      source,
-      (damage, probability) => {
-        const d = value(damage),
-          p = value(probability)
-        if (typeof d === 'number' && typeof p === 'number' && p > 0)
-          rolls.push({ damage: d, probability: p })
-      }
+  if (!attack.reactionContributors?.length)
+    return critRolls(
+      value(nodeFor('hit')),
+      value(nodeFor('critHit')),
+      value(nodeFor('avgHit'))
     )
-  } else {
-    const base = value(nodeFor('hit')),
-      crit = value(nodeFor('critHit')),
-      average = value(nodeFor('avgHit'))
-    if (
-      typeof base !== 'number' ||
-      typeof crit !== 'number' ||
-      typeof average !== 'number'
-    )
-      return undefined
-    const chance =
-      crit === base
-        ? 0
-        : Math.max(0, Math.min(1, (average - base) / (crit - base)))
-    if (chance < 1) rolls.push({ damage: base, probability: 1 - chance })
-    if (chance > 0) rolls.push({ damage: crit, probability: chance })
-  }
-  return rolls.length &&
-    rolls.every(
-      (r) => Number.isFinite(r.damage) && Number.isFinite(r.probability)
-    )
-    ? rolls
-    : undefined
+  const rolls: DamageRoll[] = []
+  reactionAttackNode(
+    view,
+    characterKey,
+    { ...attack, hitMode: 'avgHit' },
+    member.teamChar.hitMode,
+    snapshotFor,
+    source,
+    (damage, probability) => {
+      const d = value(damage),
+        p = value(probability)
+      if (typeof d === 'number' && typeof p === 'number' && p > 0)
+        rolls.push({ damage: d, probability: p })
+    }
+  )
+  return finiteRolls(rolls)
 }

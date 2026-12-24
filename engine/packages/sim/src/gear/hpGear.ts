@@ -17,7 +17,7 @@ const HP_THRESHOLDS: readonly {
   set?: boolean
   path: string[]
   value: string
-  on: (hp: number, refinement: number) => boolean
+  on: (hp: number, refinement: () => number) => boolean
 }[] = [
   {
     item: 'StaffOfHoma',
@@ -29,7 +29,7 @@ const HP_THRESHOLDS: readonly {
     item: 'FerrousShadow',
     path: ['FerrousShadow', 'Unbending'],
     value: 'on',
-    on: (hp, r) => hp <= FERROUS_SHADOW_HP[r] + EPSILON,
+    on: (hp, refinement) => hp <= FERROUS_SHADOW_HP[refinement()] + EPSILON,
   },
   {
     item: 'HarbingerOfDawn',
@@ -103,12 +103,13 @@ export function hpGear(g: GearState) {
     hit.states = [...(hit.states ?? []), { owner, path, value }]
   }
   /** The threshold gear of `k` at an HP ratio, on or off */
-  const states = (k: CharacterKey, hp: number) => {
-    const refinement = Math.min(5, Math.max(1, g.gear[k]?.refinement ?? 1))
-    return HP_THRESHOLDS.filter((x) => holds(k, x.item, x.set)).map((x) => ({
+  const states = (k: CharacterKey, hpRatio: () => number | undefined) => {
+    const held = HP_THRESHOLDS.filter((x) => holds(k, x.item, x.set))
+    const hp = held.length ? (hpRatio() ?? 1) : 1
+    return held.map((x) => ({
       owner: k,
       path: x.path,
-      value: x.on(hp, refinement) ? x.value : '',
+      value: x.on(hp, () => g.gear.refinement(k, x.item)) ? x.value : '',
     }))
   }
   return {
@@ -123,7 +124,7 @@ export function hpGear(g: GearState) {
       )
         record(ctx, hit.hpChange)
       if (hit.path[0].startsWith('_')) return
-      for (const state of states(k, ctx.hpRatio(k) ?? 1)) {
+      for (const state of states(k, () => ctx.hpRatio(k))) {
         const { path, value } =
           hit.snapshotStates?.find((s) => sameRef(s, state)) ?? state
         stamp(hit, k, path, value)

@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { expect, it } from 'vitest'
-import { windowReader, windowsValue } from '../../buffWindows'
+import { windowReader, windowsValue, windowsValueAt } from '../../buffWindows'
 import type { SimBuffWindow, SimHit } from '../../types'
 
 it('matches a scan at snapshot frames, ties, stack caps and recipient hitlag boundaries', () => {
@@ -37,9 +37,10 @@ it('matches a scan at snapshot frames, ties, stack caps and recipient hitlag bou
             t < end(w, key) &&
             (!w.recipient || w.recipient === key)
         )
-        expect(read({ t, characterKey: key } as SimHit)).toBe(
-          windowsValue(base.path, active)
-        )
+        const at = { t, characterKey: key }
+        const value = windowsValue(base.path, active)
+        expect(read(at as SimHit)).toBe(value)
+        expect(windowsValueAt(base.path, list, end, at)).toBe(value)
       }
   }
 })

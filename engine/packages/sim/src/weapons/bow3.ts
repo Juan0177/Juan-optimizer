@@ -215,7 +215,7 @@ export const bow3: WeaponModule[] = [
     // Normal/Charged hits gain up to four stacks and refresh the entire 6 s pool,
     // with an 18-frame acquisition ICD, as kqmsim compound.go (speed only when worn).
     weapon: 'CompoundBow',
-    custom: ({ members, holds, wears, refinement, window }) => {
+    custom: ({ members, holds, refinement, window }) => {
       const path = ['CompoundBow', 'InfusionArrow']
       const pools = new Map<
         CharacterKey,
@@ -250,14 +250,12 @@ export const bow3: WeaponModule[] = [
             pool.count = 0
             c.state(k, path, '')
           })
-          if (wears(k))
-            ctx.modifyAttackSpeed(
-              'CompoundBow',
-              [0, 0.012, 0.015, 0.018, 0.021, 0.024][refinement(k)] *
-                pool.count,
-              360,
-              k
-            )
+          ctx.modifyAttackSpeed(
+            'CompoundBow',
+            [0, 0.012, 0.015, 0.018, 0.021, 0.024][refinement(k)] * pool.count,
+            360,
+            k
+          )
         },
       }
     },
@@ -266,18 +264,18 @@ export const bow3: WeaponModule[] = [
     // On-field attack damage queues one trigger-snapshotted Physical HP proc,
     // once per 900 owner frames, as kqmsim sequenceofsolitude.go.
     weapon: 'SequenceOfSolitude',
-    custom: ({ wears, ready }) => ({
+    custom: ({ holds, ready, strike }) => ({
       onHit(ctx, hit) {
         const k = hit.characterKey
         if (
-          !wears(k) ||
+          !holds(k) ||
           hit.onField !== k ||
           hit.path[0].startsWith('_') ||
           hit.path[0] === 'weapon:SequenceOfSolitude' ||
           !ready(`SequenceOfSolitude.${k}`, ctx.characterFrame(k), 900)
         )
           return
-        ctx.hit(1, {
+        strike(ctx, 1, {
           characterKey: k,
           path: ['weapon:SequenceOfSolitude', 'dmg'],
           tag: 'other',
@@ -293,13 +291,13 @@ export const bow3: WeaponModule[] = [
     // Nine trigger-snapshotted Physical ticks (+1 through +241), as kqmsim viridescent.go.
     // Use the engine's expected-timing chance credit; only a proc starts its 14–10 s ICD.
     weapon: 'TheViridescentHunt',
-    custom: ({ wears, refinement }) => {
+    custom: ({ holds, refinement, strike }) => {
       const pools = new Map<CharacterKey, { credit: number; ready: number }>()
       return {
         onHit(ctx, hit) {
           const k = hit.characterKey
           if (
-            !wears(k) ||
+            !holds(k) ||
             !damage(hit) ||
             hit.onField !== k ||
             !['normal', 'charged'].includes(hit.tag)
@@ -317,7 +315,7 @@ export const bow3: WeaponModule[] = [
             'The Viridescent Hunt uses expected timing (50% trigger credit) and assumes targets are grouped in its cyclone; enemy pull motion is not simulated.'
           )
           for (let i = 0; i <= 8; i++)
-            ctx.hit(1 + 30 * i, {
+            strike(ctx, 1 + 30 * i, {
               characterKey: k,
               path: ['weapon:TheViridescentHunt', 'dmg'],
               tag: 'other',

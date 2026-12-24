@@ -6,13 +6,13 @@ import {
   solverEnergyTargets,
 } from '@genshin-optimizer/engine/energy'
 import type { IConditionalValues } from '@genshin-optimizer/engine/formulas'
-import type { KqmPlayed } from '@genshin-optimizer/engine/team'
+import type { KqmPlayed, TeamSetup } from '@genshin-optimizer/engine/team'
 import {
+  createFavoniusCrit,
   favoniusHolders,
   teamOptBonusStats,
   withEnergyRelief,
   withErTarget,
-  withFavoniusCrit,
 } from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSetKey,
@@ -74,6 +74,11 @@ export function keepRunWork(root: KqmResult, key: string, work: KqmWork) {
 }
 
 const WORK_PLAYS_KEPT = 2
+
+const RECHARGE_FILTER = JSON.stringify(['basic', 'enerRech_'])
+/** The Energy Recharge a member's filters ask for, in percent; 100 when they ask for none */
+export const requiredRecharge = (filters: StatFilters | undefined) =>
+  filters?.[RECHARGE_FILTER]?.find((f) => !f.disabled)?.value ?? 100
 
 /** The sets whose 2-piece bonus is Energy Recharge (+20%): kept with the ER weapons */
 const ER_SETS: ReadonlySet<string> = new Set([
@@ -189,6 +194,7 @@ export function createKqmRunProblems(
   const {
     attacksNow,
     calculator,
+    calculatorOn,
     keys,
     kqm,
     members,
@@ -241,7 +247,7 @@ export function createKqmRunProblems(
     members.map(({ characterKey }) => [
       characterKey,
       {
-        [JSON.stringify(['basic', 'enerRech_'])]: [
+        [RECHARGE_FILTER]: [
           { value: kqmEnergyRequirement(kqm, characterKey), disabled: false },
         ],
       },
@@ -406,9 +412,14 @@ export function createKqmRunProblems(
   /** The sets and weapons a member's search may give it (see `SimGear.candidates`) */
   const candidatesOf = (ck: CharacterKey) => {
     const space = spaces.get(ck)
+    const weapons = space?.weapons ?? []
     return {
       sets: [...new Set([...(space?.four ?? []), ...(space?.two ?? [])])],
-      weapons: [...new Set((space?.weapons ?? []).map((w) => w.key))],
+      weapons: [...new Set(weapons.map((w) => w.key))],
+      // (at two refinements: the first's effects, the other has its own play where they differ)
+      refinements: Object.fromEntries(
+        [...weapons].reverse().map((w) => [w.key, w.refinement])
+      ),
     }
   }
   // the weapon and set effects nobody set up, by rule; KQM mode's own (`conditionalOverrides`)
@@ -466,6 +477,40 @@ export function createKqmRunProblems(
     }
     return { arts, weapons }
   }
+  // One object per way the team is set up: builders keep their work by it. (A replay sets the rule
+  // conditionals again, mostly the same ones.)
+  let setup: { rules: string; of: TeamSetup } | undefined
+  let setupExtra: unknown
+  const setupNow = () => {
+    const { extra } = conditionals.value
+    if (setup && setupExtra === extra) return setup.of
+    setupExtra = extra
+    const rules = JSON.stringify(extra)
+    if (setup?.rules !== rules)
+      setup = {
+        rules,
+        of: {
+          teamId,
+          gender,
+          settings: {
+            extraConditionals: extra,
+            conditionalOverrides,
+            ...kqmOwnSettings(kqm),
+            characters,
+            onField: teamOpt.onField,
+            bonusStats,
+          },
+          weapons: Object.fromEntries(
+            optimized.map(({ characterKey: ck }) => [
+              ck,
+              (spaces.get(ck)?.weapons ?? []).map((w) => kqmWeaponData(w, ck)),
+            ])
+          ),
+        },
+      }
+    return setup.of
+  }
+  const favoniusCrit = createFavoniusCrit(database)
   // (a state's Favonius CRIT chances, by its play's timeline: the same builds, the same chances)
   const critKept = new WeakMap<
     TeamEnergyTimeline,
@@ -493,23 +538,14 @@ export function createKqmRunProblems(
       .sort()
       .join(';')
     if (!kept.has(key)) {
-      const { arts, weapons } = gearOf(state)
       if (kept.size >= 64) kept.delete(kept.keys().next().value!)
       kept.set(
         key,
-        withFavoniusCrit(database, teamId, gender, settings, holders, {
-          arts,
-          weapons,
-          extraConditionals: conditionals.value.extra,
-          conditionalOverrides,
-          ...kqmOwnSettings(kqm),
-          characters,
-          bonusStats,
-        }).favoniusCrit
+        favoniusCrit(setupNow(), settings, holders, gearOf(state)).favoniusCrit
       )
     }
-    const favoniusCrit = kept.get(key)
-    return favoniusCrit ? { ...settings, favoniusCrit } : settings
+    const chances = kept.get(key)
+    return chances ? { ...settings, favoniusCrit: chances } : settings
   }
   // (every member has a KQM build in `state`: its weapon is the one counted)
   type Filters = Partial<Record<CharacterKey, StatFilters>>
@@ -518,7 +554,7 @@ export function createKqmRunProblems(
   let cachedRules = conditionals.value
   const filtersFor = (
     state: Partial<Record<CharacterKey, KqmBuild>>,
-    settings = calculator.value
+    settings = calculatorOn(state)
   ): Filters => {
     if (
       cachedSettings !== calculator.value ||
@@ -531,7 +567,7 @@ export function createKqmRunProblems(
     // A reset candidate can have its own timeline. Only memoize the current play.
     const key =
       settings &&
-      settings === calculator.value &&
+      settings === calculatorOn(state) &&
       energyMethod(settings) === 'timed'
         ? JSON.stringify(state)
         : undefined
@@ -660,7 +696,7 @@ export function createKqmRunProblems(
       .map(([k, b]) => `${k}=${buildId(b!)}`)
       .sort()
       .join(';')}|${setsOf(ck)?.id ?? ''}`
-    return { key: base + own, base, usesCrit }
+    return { key: base + own, base }
   }
   const builder = inline ? undefined : builders?.builder(database, isCancelled)
 
@@ -691,6 +727,7 @@ export function createKqmRunProblems(
     rootOut,
     ruleConditionals,
     setsOf,
+    setupNow,
     spaces,
     steps,
     weaponsFor,

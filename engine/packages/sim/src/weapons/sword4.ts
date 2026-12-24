@@ -296,7 +296,7 @@ export const sword4: WeaponModule[] = [
     // Kagotsurube Isshin (as kqmsim kagotsurubeisshin.go): on-field Normal/Charged/Plunge hit
     // triggers 180% ATK Physical DMG (1 f delay) and +15% ATK for 8 s (hitlag-extended), 8 s ICD
     weapon: 'KagotsurubeIsshin',
-    custom: ({ members, holds, wears, window, ready }) => {
+    custom: ({ members, holds, strike, window, ready }) => {
       const path = ['KagotsurubeIsshin', 'passive']
       const holders = members.filter(holds)
       return {
@@ -319,15 +319,14 @@ export const sword4: WeaponModule[] = [
             recipient: k,
             hitlag: 'recipient',
           })
-          if (wears(k))
-            ctx.hit(1, {
-              characterKey: k,
-              path: ['weapon:KagotsurubeIsshin', 'dmg'],
-              tag: 'other',
-              element: 'physical',
-              applies: false,
-              label: 'Hewing Gale',
-            })
+          strike(ctx, 1, {
+            characterKey: k,
+            path: ['weapon:KagotsurubeIsshin', 'dmg'],
+            tag: 'other',
+            element: 'physical',
+            applies: false,
+            label: 'Hewing Gale',
+          })
         },
       }
     },
@@ -395,8 +394,8 @@ export const sword4: WeaponModule[] = [
     // Sword of Narzissenkreuz (as kqmsim swordofnarzissenkreuz.go): non-Arkhe wielder's on-field
     // Normal/Charged/Plunge hit deals 160-320% ATK Physical DMG after 6 f on char clock, 12 s ICD
     weapon: 'SwordOfNarzissenkreuz',
-    custom: ({ members, wears, ready }) => {
-      const wielders = members.filter(wears)
+    custom: ({ members, holds, strike, ready }) => {
+      const wielders = members.filter(holds)
       return {
         onHit(ctx, hit) {
           const k = hit.characterKey
@@ -412,7 +411,7 @@ export const sword4: WeaponModule[] = [
           )
             return
           ctx.atCharacter(k, 6, (at) =>
-            at.hit(0, {
+            strike(at, 0, {
               characterKey: k,
               path: ['weapon:SwordOfNarzissenkreuz', 'dmg'],
               tag: 'other',
@@ -429,8 +428,8 @@ export const sword4: WeaponModule[] = [
     // The Flute (as kqmsim flute.go): on-field Normal/Charged hits (0.5 s ICD) gain Harmonics
     // lasting 30 s; at 5 Harmonics consumes all for 100-200% ATK Physical DMG (1 f delay)
     weapon: 'TheFlute',
-    custom: ({ members, wears, ready }) => {
-      const wielders = members.filter(wears)
+    custom: ({ members, holds, strike, ready }) => {
+      const wielders = members.filter(holds)
       const harmonics = new Map<
         CharacterKey,
         { count: number; expiresAt: number }
@@ -451,7 +450,7 @@ export const sword4: WeaponModule[] = [
           const count = (prev && frame < prev.expiresAt ? prev.count : 0) + 1
           if (count >= 5) {
             harmonics.delete(k)
-            ctx.hit(1, {
+            strike(ctx, 1, {
               characterKey: k,
               path: ['weapon:TheFlute', 'dmg'],
               tag: 'other',

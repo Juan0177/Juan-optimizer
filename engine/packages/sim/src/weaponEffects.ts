@@ -5,9 +5,9 @@ import type {
   HitTag,
   SimBuffOwner,
   SimContext,
-  SimGear,
   SimHit,
 } from './types'
+import type { WornGear } from './wornGear'
 
 /**
  * Weapon effects the rotation simulation plays from a declarative description: timed buffs
@@ -96,9 +96,23 @@ export interface WeaponApi {
   members: readonly CharacterKey[]
   /** Worn, or one of the member's KQM candidates (enough for its own buff windows) */
   holds: (k: CharacterKey) => boolean
-  /** Worn (for effects that change the play: procs, cooldowns, heals) */
+  /** Worn (for effects that change the play: heals, a Bond of Life) */
   wears: (k: CharacterKey) => boolean
+  /** The refinement it is played at, held or tried */
   refinement: (k: CharacterKey) => number
+  /** An extra hit of the weapon's: a real one for who holds it, else kept for who tries it */
+  strike: (
+    ctx: SimContext,
+    delay: number,
+    hit: Parameters<SimContext['hit']>[1] & { characterKey: CharacterKey }
+  ) => void
+  /** Whether a chance comes up: for who only tries the weapon, as it adds up (no draw taken) */
+  roll: (
+    ctx: SimContext,
+    k: CharacterKey,
+    chance: number,
+    comesUp?: (draw: number) => boolean
+  ) => boolean
   window: (
     owner: SimBuffOwner,
     path: string[],
@@ -141,12 +155,16 @@ export interface WeaponModule {
   custom?: (api: WeaponApi) => WeaponHandlers
 }
 
-export const byRefinement = (v: ByRefinement | undefined, r: number) =>
+/** `refinement` is read only for a value that depends on it (`WornGear.refinement`) */
+export const byRefinement = (
+  v: ByRefinement | undefined,
+  refinement: () => number
+) =>
   v === undefined
     ? 0
     : typeof v === 'number'
       ? v
-      : (v[Math.min(5, Math.max(1, r))] ?? v[v.length - 1] ?? 0)
+      : (v[refinement()] ?? v[v.length - 1] ?? 0)
 
 /** Reaction marks that are no reaction event (gcsim has none for them) */
 const NOT_REACTIONS = new Set(['moondrift', 'moondriftHarmony'])
@@ -244,8 +262,7 @@ export function hitTriggers(
 }
 
 /**
- * The modules' effects for a team: one set of handlers gearEffects calls from its own. `gear` is
- * the members' sim gear (weapon, refinement, KQM candidates).
+ * The modules' effects for a team: one set of handlers gearEffects calls from its own.
  */
 export function weaponEffects(
   modules: readonly WeaponModule[],
@@ -258,7 +275,7 @@ export function weaponEffects(
     ready,
   }: {
     members: readonly CharacterKey[]
-    gear: Partial<Record<CharacterKey, SimGear>>
+    gear: WornGear
     onField: CharacterKey
     window: WeaponApi['window']
     stack: WeaponApi['stack']
@@ -274,13 +291,28 @@ export function weaponEffects(
   const handlers: WeaponHandlers[] = []
   for (const module of modules) {
     const weapon = module.weapon
-    const wears = (k: CharacterKey) => gear[k]?.weapon === weapon
-    const holds = (k: CharacterKey) =>
-      wears(k) || !!gear[k]?.candidates?.weapons?.includes(weapon)
-    const refinement = (k: CharacterKey) =>
-      Math.min(5, Math.max(1, gear[k]?.refinement ?? 1))
+    const wears = (k: CharacterKey) => gear.wears(k, weapon)
+    const holds = (k: CharacterKey) => gear.holds(k, weapon)
+    const refinement = (k: CharacterKey) => gear.refinement(k, weapon)
     const holders = members.filter(holds)
     if (!holders.length) continue
+    const strike: WeaponApi['strike'] = (ctx, delay, hit) => {
+      const extra = gear.strike(hit.characterKey, weapon, hit)
+      if (extra) ctx.hit(delay, extra)
+    }
+    const credit = new Map<CharacterKey, number>()
+    const roll: WeaponApi['roll'] = (
+      ctx,
+      k,
+      chance,
+      comesUp = (draw) => draw < chance
+    ) => {
+      if (gear.strikes(k, weapon)) return comesUp(ctx.random())
+      const sum = (credit.get(k) ?? 0) + chance
+      const comes = sum >= 1 - 1e-9
+      credit.set(k, comes ? sum - 1 : sum)
+      return comes
+    }
     if (module.custom)
       handlers.push(
         module.custom({
@@ -288,6 +320,8 @@ export function weaponEffects(
           holds,
           wears,
           refinement,
+          strike,
+          roll,
           window,
           stack,
           ready,
@@ -305,9 +339,10 @@ export function weaponEffects(
       )
     for (const proc of module.procs ?? [])
       handlers.push(
-        procHandlers(weapon, proc, members.filter(wears), refinement, {
+        procHandlers(weapon, proc, holders, refinement, {
           members,
           onFieldAt,
+          strike,
         })
       )
   }
@@ -366,7 +401,7 @@ function timedHandlers(
   }
   const trigger = (ctx: SimContext, k: CharacterKey, t: number) => {
     if (timed.endOnSwapOut && onFieldAt(t) !== k) return
-    const r = refinement(k)
+    const r = () => refinement(k)
     const icd = byRefinement(timed.icd, r)
     // (cooldowns on the wielder's clock, which its hitlag pauses: kqmsim's hitlag statuses)
     if (
@@ -420,13 +455,17 @@ function procHandlers(
   proc: WeaponProc,
   wielders: readonly CharacterKey[],
   refinement: (k: CharacterKey) => number,
-  { members, onFieldAt }: Pick<WeaponApi, 'members' | 'onFieldAt'>
+  {
+    members,
+    onFieldAt,
+    strike,
+  }: Pick<WeaponApi, 'members' | 'onFieldAt' | 'strike'>
 ): WeaponHandlers {
   /** Per wielder: when its cooldown ends, and the chance credit gathered */
   const readyAt = new Map<CharacterKey, number>()
   const credit = new Map<CharacterKey, number>()
   const fire = (ctx: SimContext, k: CharacterKey) => {
-    const r = refinement(k)
+    const r = () => refinement(k)
     // (the cooldown on the wielder's clock, which its hitlag pauses)
     const own = ctx.characterFrame(k)
     if (own < (readyAt.get(k) ?? Number.NEGATIVE_INFINITY)) return
@@ -445,7 +484,7 @@ function procHandlers(
     const icd = byRefinement(proc.icd, r)
     if (icd) readyAt.set(k, own + icd)
     for (let i = 0; i < (proc.count ?? 1); i++)
-      ctx.hit(proc.delay ?? 0, {
+      strike(ctx, proc.delay ?? 0, {
         characterKey: k,
         path: [`weapon:${weapon}`, proc.node],
         tag: 'other',

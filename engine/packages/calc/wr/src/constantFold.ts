@@ -403,18 +403,48 @@ function perOutcome(
     if (node.operation === 'const') return give(node as Outcome)
     let result = given.get(node)
     if (!result) {
-      if (node.operation !== 'threshold')
-        throw new Error(`Unsupported dynamic operand ${node.operation}`)
-      const [value, threshold, pass, fail] = node.operands
-      result = branch(
-        value as OptNode,
-        threshold as OptNode,
-        visit(pass),
-        visit(fail)
-      )
+      switch (node.operation) {
+        case 'threshold': {
+          const [value, threshold, pass, fail] = node.operands
+          result = branch(
+            value as OptNode,
+            threshold as OptNode,
+            visit(pass),
+            visit(fail)
+          )
+          break
+        }
+        case 'add':
+        case 'mul':
+        case 'min':
+        case 'max':
+        case 'res':
+        case 'sum_frac': {
+          const operate = allOperations[node.operation]
+          result = perOutcomes(node.operands, (values) =>
+            give(constant(operate(values)))
+          )
+          break
+        }
+        default:
+          throw new Error(`Unsupported dynamic operand ${node.operation}`)
+      }
       given.set(node, result)
     }
     return result
   }
   return visit(choice)
+}
+
+/** `perOutcome` of several numbers' choices at once (a talent level is a sum of them) */
+function perOutcomes(
+  choices: readonly OptNode[],
+  give: (outcomes: number[]) => OptNode | StrNode,
+  known: number[] = []
+): OptNode | StrNode {
+  return known.length === choices.length
+    ? give(known)
+    : perOutcome(choices[known.length], ({ value }) =>
+        perOutcomes(choices, give, [...known, value as number])
+      )
 }

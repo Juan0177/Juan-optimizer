@@ -2,7 +2,9 @@ import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { precomputeSource } from '@genshin-optimizer/gi/wr'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { kqmFormulaIR } from './formulaIR.js'
+import type { KqmScore } from './problem.js'
 import { kqmProblem, scoreAt } from './problem.js'
+import { wasmTries } from './wasmScore.js'
 
 /** problem.js loaded anew with parseFormulaDag spied on (other files may have loaded it already) */
 async function withSpiedParse() {
@@ -15,6 +17,13 @@ async function withSpiedParse() {
   const problem = await import('./problem.js')
   vi.doUnmock('./analyze.js')
   return { ...problem, parse: vi.mocked(parseFormulaDag) }
+}
+
+/** The same scores but for rounding (the Wasm code adds the terms up in another order) */
+function expectSame(a: KqmScore, b: KqmScore) {
+  for (const key of ['total', 'deficit'] as const)
+    if (!Object.is(a[key], b[key]))
+      expect(Math.abs(a[key] - b[key])).toBeLessThan(1e-12 * Math.abs(b[key]))
 }
 
 const val = (k: string) => `(b[0].values["${k}"] ?? 0)`
@@ -62,8 +71,7 @@ describe('a KQM problem', () => {
     const original = kqmProblem({ ...common, source })
     const wasm = kqmProblem({ ...common, graph })
     const js = kqmProblem({ ...common, graph }, true, 'javascript')
-    expect(wasm.scoreAt).toBeDefined()
-    expect(js.scoreAt).toBeUndefined()
+    expect(wasmTries(graph, common.nTerms, common.mins)).toBeDefined()
     expect(wasm.dag?.()).toEqual(original.dag?.())
     for (const [atk_, set] of [
       [-0.5, 2],
@@ -76,7 +84,7 @@ describe('a KQM problem', () => {
       const stats = original.statsOf({ atk_, set })
       for (const problem of [wasm, js]) {
         expect(problem.valuesAt(stats)).toEqual(original.valuesAt(stats))
-        expect(scoreAt(problem, stats)).toEqual(scoreAt(original, stats))
+        expectSame(scoreAt(problem, stats), scoreAt(original, stats))
       }
     }
   })
@@ -93,6 +101,7 @@ describe('a KQM problem', () => {
       )
       const graph = kqmFormulaIR(formulas)
       const common = { nTerms: outputs - 1, mins: [1], scales: graph.columns }
+      expect(wasmTries(graph, common.nTerms, common.mins)).toBeDefined()
       return {
         wasm: kqmProblem({ ...common, graph }),
         js: kqmProblem({ ...common, graph }, false, 'javascript'),
@@ -110,14 +119,14 @@ describe('a KQM problem', () => {
     )
     // (a problem past one 64 KiB page grows the scratch the others use)
     const large = make(9000)
-    expect(large.wasm.scoreAt).toBeDefined()
-    expect(scoreAt(large.wasm, stats(large, 0.001))).toEqual(
+    expectSame(
+      scoreAt(large.wasm, stats(large, 0.001)),
       scoreAt(large.js, stats(large, 0.001))
     )
     expect(smallValues).toEqual(small.js.valuesAt(stats(small, 0.5)))
     for (const p of [small, medium, large])
       for (const k of [0, 0.3, 7])
-        expect(scoreAt(p.wasm, stats(p, k))).toEqual(scoreAt(p.js, stats(p, k)))
+        expectSame(scoreAt(p.wasm, stats(p, k)), scoreAt(p.js, stats(p, k)))
   })
 
   it('parses its formula DAG only when an exact search asks for it, once', async () => {

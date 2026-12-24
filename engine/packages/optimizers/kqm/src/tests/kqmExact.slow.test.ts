@@ -301,8 +301,17 @@ describe('KQM exact substat allocation (Mitya regression)', () => {
         ] as const)
           allMains.push({ sands, goblet, circlet })
 
+    const team = {
+      teamId: ctx.teamId,
+      gender: 'F' as const,
+      settings: {
+        extraConditionals: ctx.extraConditionals,
+        characters: ctx.characters,
+        ...kqmOwnSettings(ctx.teamOpt.kqm),
+      },
+    }
     const makeBuilt = (erReq: number) =>
-      buildKqmProblem(ctx.db, ctx.teamId, 'F', {
+      buildKqmProblem(ctx.db, team, {
         dyn: 'Mitya',
         arts: ctx.dynArts,
         attacks: ctx.attacks,
@@ -314,9 +323,6 @@ describe('KQM exact substat allocation (Mitya regression)', () => {
           },
         },
         weapons: ctx.weapons,
-        extraConditionals: ctx.extraConditionals,
-        characters: ctx.characters,
-        ...kqmOwnSettings(ctx.teamOpt.kqm),
       })!
 
     // Verify 5★ DisenchantmentInDeepShadow across ER=100 & ER=120 and all standards

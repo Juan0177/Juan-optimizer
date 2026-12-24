@@ -17,11 +17,7 @@ export {
   turretParticlesOf,
   UNREACHABLE_OPENING_ER,
 } from './energyCalc'
-export type {
-  EnergyGauge,
-  EnergyItem,
-  EnergyShortfall,
-} from './energyTimeline'
+export type { EnergyGauge, EnergyShortfall } from './energyTimeline'
 export { energyGauges, SHORT_ENERGY } from './energyTimeline'
 export {
   energyWeaponPerBurst,
@@ -29,6 +25,7 @@ export {
   isFavonius,
 } from './energyWeapons'
 export type { CritContextReader } from './favoniusCrit'
+export type { EnergyItem } from './gaugeEvents'
 export { shortBurstOf } from './kitEnergy'
 export type { RotationEnergy } from './rotationEnergy'
 export {

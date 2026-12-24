@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import type { RotationAction } from '../../parse'
 import type { SimContext, SimHit } from '../../types'
 import { type WeaponModule, weaponEffects } from '../../weaponEffects'
+import { WornGear } from '../../wornGear'
 
 const members: CharacterKey[] = ['Xiangling', 'Bennett']
 function setup(module: WeaponModule, refinement = 1, candidate = false) {
@@ -27,11 +28,11 @@ function setup(module: WeaponModule, refinement = 1, candidate = false) {
   let tasks: { t: number; fn: (c: SimContext) => void }[] = []
   const fx = weaponEffects([module], {
     members,
-    gear: {
+    gear: WornGear.of({
       Xiangling: candidate
         ? { weapon: 'Other', candidates: { weapons: [module.weapon] } }
         : { weapon: module.weapon, refinement },
-    },
+    }),
     onField: 'Xiangling',
     window: (_o, path, value, start, end) =>
       windows.push({ path: path.join('.'), value, start, end }),

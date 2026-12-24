@@ -5,7 +5,7 @@ import { unledCharge } from './chargedAttacks'
 import { createDashLock } from './dashLock'
 import { gearEffects } from './gearEffects'
 import type { RotationAction } from './parse'
-import { rotationAttacks } from './rotationAttacks'
+import { landingAttack } from './rotationAttacks'
 import type { ContextSources } from './simContext'
 import { contextAt } from './simContext'
 import { createSimHealth } from './simHealth'
@@ -13,9 +13,11 @@ import type { SimSnapshots } from './simSnapshots'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import { MELEE } from './simulationTypes'
+import { createSkillResets } from './skillResets'
 import { createStamina } from './stamina'
 import type { SimHit } from './types'
 import { weaponElement } from './weaponInfusion'
+import type { WornGear } from './wornGear'
 
 /**
  * The kits' context (ctxAt) and what a landing hit does (land), with the gear effects, Geo
@@ -44,13 +46,13 @@ export function createSimCore(
     calculate: SimulationRequest['calculate']
     constellations: SimulationRequest['constellations']
     elements: SimulationRequest['elements']
-    gear: NonNullable<SimulationRequest['gear']>
+    gear: WornGear
     kits: NonNullable<SimulationRequest['kits']>
     members: SimulationRequest['members']
     normalStrings: SimulationRequest['normalStrings']
     random: NonNullable<SimulationRequest['random']>
     sacrificial: NonNullable<SimulationRequest['sacrificial']>
-    sacrificialRandom: NonNullable<SimulationRequest['sacrificialRandom']>
+    sacrificialRandom: SimulationRequest['sacrificialRandom']
     swapFrames: NonNullable<SimulationRequest['swapFrames']>
     target: NonNullable<SimulationRequest['target']>
   }
@@ -67,14 +69,15 @@ export function createSimCore(
     hits,
     infusions,
     live,
+    nightsoulWindows,
     pauseEnds,
     pauseTotals,
-    pendingSkillSpends,
     push,
     reactions,
     setResource,
     speedWindows,
     states,
+    tried,
     windows,
   } = timeline
   const { calculateAt } = snapshots
@@ -82,6 +85,7 @@ export function createSimCore(
   const stamina = createStamina(timeline, {
     ctxAt: (t, actor) => ctxAt(t, actor),
     elements,
+    gear,
     kits,
     members,
   })
@@ -100,13 +104,7 @@ export function createSimCore(
   /** Whether a member is in their own Nightsoul's Blessing (their kit's state, else its windows) */
   const inNightsoulAt = (k: CharacterKey, t: number): boolean =>
     kits[k]?.nightsoul?.(ctxAt(t, k), states.get(k)).active ??
-    windows.some(
-      (w) =>
-        w.owner === k &&
-        /nightsoul|nsBlessing/i.test(w.path[1] ?? '') &&
-        w.start <= t &&
-        t < w.end
-    )
+    nightsoulWindows.some((w) => w.owner === k && w.start <= t && t < w.end)
   /** Whether its kit leaves an action out: a Charged Attack no Normal Attack leads (it waits for nothing) */
   const leavesOut = (characterKey: CharacterKey, action: RotationAction) => {
     const kit = kits[characterKey]
@@ -188,24 +186,18 @@ export function createSimCore(
         late: true,
         ...(offOnly ? { offOnly: true } : {}),
       }),
-    reduceCooldown: (k, key, frames, t) => {
-      for (const linked of linkedCooldowns(k, key, t))
-        cooldowns.reduce(`${k}.${linked}`, t, frames)
+    cutSkill: (k, frames, t) => {
+      for (const linked of linkedCooldowns(k, 'skill', t))
+        cooldowns.cutBySet(`${k}.${linked}`, t, frames)
     },
     ...(sacrificial && {
-      sacrificial: {
+      resets: createSkillResets({
+        cooldowns,
+        gear,
+        linkedCooldowns,
+        members,
         random: sacrificialRandom,
-        reset: (k, t) => {
-          const pending = pendingSkillSpends.get(k)
-          if (pending) {
-            pending.cancelled = true
-            pendingSkillSpends.delete(k)
-            return
-          }
-          for (const key of linkedCooldowns(k, 'skill', t))
-            cooldowns.reset(`${k}.${key}`, t)
-        },
-      },
+      }),
     }),
     onShield: (t) => refreshGeoResonance(t),
   })
@@ -256,13 +248,13 @@ export function createSimCore(
           (w.path[1] === '_selfAttackSpeed' && w.owner === actor)) &&
         w.start <= t &&
         t < w.end &&
-        (!w.recipient || w.recipient === actor)
+        (!w.recipient || w.recipient === actor) &&
+        gear.quickens(w.owner, w.path[0])
       )
         speed += Number(w.value)
     return speed
   }
 
-  const setsOf = new Map<CharacterKey, Partial<Record<string, number>>>()
   const contexts: ContextSources = {
     timeline,
     snapshots,
@@ -278,21 +270,7 @@ export function createSimCore(
     swapFrames,
     target,
     damageTracked: !!calculate?.damage,
-    // (a KQM candidate set counts as worn for the per-hit set states: Blizzard Strayer…)
-    setsOf: (member) => {
-      let sets = setsOf.get(member)
-      if (!sets)
-        setsOf.set(
-          member,
-          (sets = {
-            ...Object.fromEntries(
-              (gear[member]?.candidates?.sets ?? []).map((set) => [set, 4])
-            ),
-            ...(gear[member]?.sets ?? {}),
-          })
-        )
-      return sets
-    },
+    gear,
     attackSpeedAt,
     inNightsoulAt,
     linkedCooldowns,
@@ -321,6 +299,10 @@ export function createSimCore(
           (!i.recipient || i.recipient === hit.characterKey)
       )
       hit.element = weaponElement(up, hit.infused) ?? hit.element
+    }
+    if (hit.tried) {
+      tried.push(hit)
+      return
     }
     hits.push(hit)
     // Character-clock pauses carry no attack, element application, or coordinated-hit proc.
@@ -407,7 +389,7 @@ export function createSimCore(
     // Capture before hit-triggered buffs change. Reaction assignment is resolved below.
     const damageAttack =
       damageListeners.length && !hit.path[0].startsWith('_')
-        ? rotationAttacks(
+        ? landingAttack(
             {
               hits: [hit],
               frames: 0,
@@ -428,8 +410,8 @@ export function createSimCore(
               unsupported: [],
               actions: [],
             },
-            () => '__timeline__'
-          )[hit.characterKey]?.[0]
+            snapshots.endAt
+          )
         : undefined
     for (const m of members) {
       const kit = kits[m]

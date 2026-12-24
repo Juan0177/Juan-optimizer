@@ -4,10 +4,11 @@ import {
   getCharWeaponType,
   getWeaponStat,
 } from '@genshin-optimizer/gi/stats'
-import { isSacrificialWeapon, sacrificialPassive } from '../sacrificial'
-import type { SimBuffOwner, SimContext, SimGear, SimHit } from '../types'
+import type { SkillResets } from '../skillResets'
+import type { SimBuffOwner, SimContext, SimHit } from '../types'
 import { weaponEffects } from '../weaponEffects'
 import { WEAPON_MODULES } from '../weapons'
+import type { WornGear } from '../wornGear'
 import {
   GLEAM_STATE,
   GOLDEN_MAJESTY,
@@ -22,14 +23,21 @@ import {
 } from './constants'
 import { NIGHTTIME_WHISPERS, type NighttimeWearer } from './nighttimeWhispers'
 
+/** A Sea-Dyed Foam bubble (Ocean-Hued Clam): the heals it takes in until it bursts */
+export interface ClamBubble {
+  owner: CharacterKey
+  end: number
+  healing: { path: string[]; count: number }[]
+}
+
 export function gearState({
   members,
   gear,
   inNightsoul,
   onField,
   window,
-  reduceCooldown,
-  sacrificial,
+  cutSkill,
+  resets,
   onShield,
   manualShards = false,
 }: {
@@ -38,7 +46,7 @@ export function gearState({
   /** A shield is created (Geo resonance is checked again) */
   onShield?: (t: number) => void
   members: CharacterKey[]
-  gear: Partial<Record<CharacterKey, SimGear>>
+  gear: WornGear
   /** Whether a member is in a Nightsoul state at `t` (a Nightsoul conditional of its kit is on) */
   inNightsoul: (characterKey: CharacterKey, t: number) => boolean
   /** Who starts on the field */
@@ -52,25 +60,13 @@ export function gearState({
     end: number,
     offOnly?: boolean
   ) => void
-  reduceCooldown: (
-    characterKey: CharacterKey,
-    key: string,
-    frames: number,
-    t: number
-  ) => void
-  sacrificial?: {
-    random: () => number
-    reset: (characterKey: CharacterKey, t: number) => void
-  }
+  /** Thundering Fury's: the member's Skill is ready `frames` earlier, if it wears the set */
+  cutSkill: (characterKey: CharacterKey, frames: number, t: number) => void
+  /** The Sacrificial weapons' (none where the rotation is played without them) */
+  resets?: SkillResets
 }) {
   const live: {
-    bubble:
-      | {
-          owner: CharacterKey
-          end: number
-          healing: { path: string[]; count: number }[]
-        }
-      | undefined
+    bubble: ClamBubble | undefined
     initialized: boolean
     active: CharacterKey
   } = {
@@ -79,16 +75,12 @@ export function gearState({
     active: onField,
   }
 
-  const wears = (k: CharacterKey, set: string, n = 4) =>
-    (gear[k]?.sets?.[set] ?? 0) >= n
+  const wears = (k: CharacterKey, set: string) => gear.wearsSet(k, set)
   // For the effects that only open the set's or weapon's own buff windows: worn, or one of the
   // member's candidates (`SimGear.candidates`; its sheet counts a window only when it is on).
   // Effects that change the play (cooldowns, attack speed, heals, extra hits) use the gear worn.
-  const opens = (k: CharacterKey, set: string) =>
-    wears(k, set) || !!gear[k]?.candidates?.sets?.includes(set)
-  const holds = (k: CharacterKey, weapon: string) =>
-    gear[k]?.weapon === weapon ||
-    !!gear[k]?.candidates?.weapons?.includes(weapon)
+  const opens = (k: CharacterKey, set: string) => gear.opens(k, set)
+  const holds = (k: CharacterKey, weapon: string) => gear.holds(k, weapon)
   // Being protected by a shield, and the member taking the field when Thrilling Tales' wielder
   // leaves it: those effects are timed for any set and any weapon of its type too, so one a build
   // tries (Team optimize) never counts a saved switch beyond them; not held, they count only where
@@ -170,6 +162,8 @@ export function gearState({
     s.activeSince = undefined
   }
   const clamReady = new Map<CharacterKey, number>()
+  /** The bubbles of those who only try the set: each its own (the party has one real one at a time) */
+  const triedBubbles = new Map<CharacterKey, ClamBubble>()
   /** A Clam wearer's heals without a sheet node this frame: the heal markers still to count */
   const clamPending = new Map<CharacterKey, { t: number; left: number }>()
   const marechaussee = new Map<CharacterKey, number>()
@@ -177,16 +171,6 @@ export function gearState({
     CharacterKey,
     { count: number; end: number; ready: number }
   >()
-  const sacReady = new Map<CharacterKey, number>()
-  const sac = sacrificial
-    ? new Map(
-        members.flatMap((k) =>
-          isSacrificialWeapon(gear[k]?.weapon)
-            ? [[k, sacrificialPassive(gear[k]?.refinement)] as const]
-            : []
-        )
-      )
-    : undefined
   const vermillion = new Map<
     CharacterKey,
     { start: number; end: number; count: number }
@@ -549,12 +533,13 @@ export function gearState({
   }
   const pickUp = (ctx: SimContext) => {
     if (!petra.includes(live.active)) return
-    if (wears(live.active, 'ArchaicPetra')) return takeOne(ctx, live.active)
-    // (a KQM candidate's own window only: the shard, its shield and Navia's take of it stay as
-    // they are without the set)
     const t = ctx.now
     const shard = shards.find((x) => x.pickable <= t && t < x.expiry)
-    if (shard) petraProc(ctx, live.active, shard.element)
+    if (!shard) return
+    if (wears(live.active, 'ArchaicPetra')) takeOne(ctx, live.active)
+    // (a KQM candidate's own window only: the shard, its shield and Navia's take of it stay as
+    // they are without the set)
+    else petraProc(ctx, live.active, shard.element)
   }
 
   // Epochal Advent: a Starspark (2 at most) when the wearer uses a Skill or Burst or performs a
@@ -621,8 +606,8 @@ export function gearState({
     inNightsoul,
     onField,
     window,
-    reduceCooldown,
-    sacrificial,
+    cutSkill,
+    resets,
     onShield,
     wears,
     opens,
@@ -639,11 +624,10 @@ export function gearState({
     jadeStates,
     closeJade,
     clamReady,
+    triedBubbles,
     clamPending,
     marechaussee,
     paleFlame,
-    sacReady,
-    sac,
     vermillion,
     hakushin,
     gleam,

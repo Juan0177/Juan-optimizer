@@ -14,11 +14,12 @@ import {
 import { describe, expect, it } from 'vitest'
 import { splitFormulas } from './formulas.js'
 import { kqmsAllocator } from './kqmsAllocator.js'
-import type { KqmMains, KqmMainValues } from './pieces.js'
+import type { KqmMains, KqmMainValues, KqmSets } from './pieces.js'
 import { kqmStatValues } from './pieces.js'
 import type { KqmProblem } from './problem.js'
-import { kqmProblem, scoreAt, scoreOf } from './problem.js'
-import { placeRolls, UNMADE } from './rolls.js'
+import { betterScore, kqmProblem, scoreAt, scoreOf, UNMADE } from './problem.js'
+import { placeRolls } from './rolls.js'
+import { screenSets } from './screenSets.js'
 import { distinctMains, searchSet } from './search.js'
 
 const read = (key: string) => customRead(['dyn', key])
@@ -148,17 +149,17 @@ describe('KQM problems read their stats from an array', () => {
       nTerms: 1,
       mins: [],
     })
-    let evaluations = 0
-    const evaluate = problem.valuesAt
-    problem.valuesAt = (stats) => {
-      evaluations++
-      return evaluate(stats)
+    let tried = 0
+    const { score } = problem.tries
+    problem.tries.score = (count) => {
+      tried += count
+      score(count)
     }
     const mains: KqmMains = { sands: 'atk_', goblet: 'atk_', circlet: 'atk_' }
     const winner = searchSet(problem, {}, [mains], { atk_: 0.466 })!
     expect(winner.rolls.atk_).toBe(4)
     expect(Object.values(winner.rolls).reduce((a, b) => a + b, 0)).toBe(20)
-    expect(evaluations).toBe(4)
+    expect(tried).toBe(4)
   })
 
   it('with the same values as the stats read by name, whole or in parts', () => {
@@ -168,7 +169,6 @@ describe('KQM problems read their stats from an array', () => {
       for (let i = 0; i < 500; i++) {
         const v = stats()
         const want = ref([{ values: v }])
-        expect(same(problem.values(v), want)).toBe(true)
         expect(same(problem.valuesAt(problem.statsOf(v)), want)).toBe(true)
         expect(scoreAt(problem, problem.statsOf(v))).toEqual(
           scoreOf(problem, v)
@@ -198,7 +198,6 @@ describe('KQM problems read their stats from an array', () => {
     for (let i = 0; i < 200; i++) {
       const v = stats()
       const want = ref([{ values: v }])
-      expect(same(problem.values(v), want)).toBe(true)
       expect(same(problem.valuesAt(problem.statsOf(v)), want)).toBe(true)
     }
   })
@@ -288,6 +287,182 @@ describe('KQM problems read their stats from an array', () => {
         expect(Object.is(a.score.total, b.score.total)).toBe(true)
         expect(placeRolls(viaParts, sets, mains, mainValues)).toEqual(a)
       }
+  })
+})
+
+describe('a member’s builds', () => {
+  /** What 4 pieces give, and to which stat */
+  const bonuses = {
+    MarechausseeHunter: ['critRate_', 0.36],
+    BlizzardStrayer: ['critRate_', 0.4],
+    GladiatorsFinale: ['atk_', 0.4],
+    HeartOfDepth: ['hydro_dmg_', 0.35],
+    WanderersTroupe: ['eleMas', 160],
+    EmblemOfSeveredFate: ['enerRech_', 0.2],
+    NymphsDream: ['critDMG_', 0.3],
+  } as const
+  const setsOf = Object.entries(bonuses) as [
+    keyof typeof bonuses,
+    readonly [string, number],
+  ][]
+  /** A member's damage: sums that multiply, with caps, a set's threshold and a requirement */
+  const memberProblem = (
+    seed: number,
+    withSets = false,
+    standard?: KqmProblem['standard']
+  ) => {
+    const read = (key: string) =>
+      sum(
+        customRead(['dyn', key]),
+        ...setsOf.flatMap(([set, [stat, amount]]) =>
+          withSets && stat === key
+            ? [
+                threshold(
+                  customRead(['dyn', set]),
+                  constant(4),
+                  constant(amount),
+                  constant(0)
+                ),
+              ]
+            : []
+        )
+      )
+    let state = seed
+    const random = () =>
+      (state = (state * 1103515245 + 12345) % 2 ** 31) / 2 ** 31
+    const share = (key: string, scale: number) =>
+      prod(constant(random() * scale), read(key))
+    const crit = sum(
+      constant(1),
+      prod(
+        min(
+          constant(1),
+          sum(constant(0.05 + random() * 0.4), read('critRate_'))
+        ),
+        sum(constant(0.5 + random()), read('critDMG_'))
+      )
+    )
+    const hit = () =>
+      prod(
+        sum(
+          constant(900),
+          share('atk_', 1800),
+          share('atk', 2),
+          share('hp', 0.1)
+        ),
+        sum(constant(1), read('hydro_dmg_')),
+        crit
+      )
+    const formulas = optimize(
+      [
+        sum(
+          hit(),
+          prod(hit(), sum(constant(1), frac(read('eleMas'), constant(1400)))),
+          share('eleMas', 3)
+        ),
+        sum(constant(1), read('enerRech_')),
+      ],
+      {},
+      () => false
+    )
+    const scales = new Set<string>()
+    const source = precomputeSource(
+      formulas,
+      {},
+      (n) => {
+        scales.add(n.path[1])
+        return n.path[1]
+      },
+      1
+    )
+    return kqmProblem({
+      source,
+      nTerms: 1,
+      mins: [1 + Math.floor(random() * 5) * 0.2],
+      scales: [...scales],
+      standard,
+    })
+  }
+  const values: KqmMainValues = {
+    atk_: 0.466,
+    critRate_: 0.311,
+    critDMG_: 0.622,
+    eleMas: 186.5,
+    enerRech_: 0.518,
+    hp: 4780,
+    hp_: 0.466,
+    atk: 311,
+    hydro_dmg_: 0.466,
+  }
+  const mains = (['atk_', 'hp_', 'eleMas', 'enerRech_'] as const).flatMap(
+    (sands) =>
+      (['atk_', 'hydro_dmg_', 'eleMas'] as const).flatMap((goblet) =>
+        (['critRate_', 'critDMG_', 'atk_', 'eleMas'] as const).map(
+          (circlet): KqmMains => ({ sands, goblet, circlet })
+        )
+      )
+  )
+  it.each(
+    Array.from({ length: 12 }, (_, i) => i + 1)
+  )('a set’s main stats searched together: finds what each by itself does (%i)', (seed) => {
+    const problem = memberProblem(seed)
+    const together = searchSet(problem, {}, mains, values)!
+    const each = mains.map((m) => searchSet(problem, {}, [m], values)!)
+    const best = each.reduce((a, b) => (betterScore(b.score, a.score) ? b : a))
+    expect(together.score.deficit).toBeCloseTo(best.score.deficit, 9)
+    expect(together.score.total / best.score.total).toBeGreaterThan(0.9999)
+    expect(together.tried).toBeLessThan(
+      each.reduce((all, { tried }) => all + tried, 0)
+    )
+  })
+  it.each(
+    (
+      ['casual', 'kqms', 'good', 'great', 'top', 'perfect', 23] as const
+    ).flatMap((standard, i) =>
+      ([{}, { Instructor: 4 }] as KqmSets[]).map((sets) => ({
+        standard,
+        sets,
+        seed: i + 1,
+      }))
+    )
+  )('…with $standard artifacts and $sets', ({ standard, sets, seed }) => {
+    const small = { ...values, fourStarSets: ['Instructor'] }
+    const problem = memberProblem(seed, false, standard)
+    const some = mains.filter((_, i) => i % 5 === seed % 5)
+    const together = searchSet(problem, sets, some, small)!
+    const each = some.map((m) => placeRolls(problem, sets, m, small))
+    const best = each.reduce((a, b) => (betterScore(b.score, a.score) ? b : a))
+    expect(together.score.deficit).toBeCloseTo(best.score.deficit, 9)
+    expect(together.score.total / best.score.total).toBeGreaterThan(0.9999)
+  })
+  it('with no main stat to choose from finds nothing', () => {
+    expect(searchSet(memberProblem(1), {}, [], values)).toBeUndefined()
+  })
+  it.each(
+    Array.from({ length: 12 }, (_, i) => i + 1)
+  )('the best set first, whatever the build it starts from wears (%i)', (seed) => {
+    const problem = memberProblem(seed, true)
+    const combos = setsOf.map(([set]): KqmSets => ({ [set]: 4 }))
+    const builds = combos.map(
+      (sets) => searchSet(problem, sets, mains, values)!
+    )
+    const best = builds.reduce((a, b) =>
+      betterScore(b.score, a.score) ? b : a
+    )
+    for (const from of builds) {
+      const scores = screenSets(problem, combos, mains, from, values)
+      const first = scores.reduce(
+        (top, score, i) => (betterScore(score, scores[top]) ? i : top),
+        0
+      )
+      expect(builds[first].score.total / best.score.total).toBeGreaterThan(
+        0.995
+      )
+      for (const [i, { total, deficit }] of scores.entries()) {
+        if (deficit > 1e-6) continue
+        expect(total / builds[i].score.total).toBeLessThan(1.0005)
+      }
+    }
   })
 })
 

@@ -19,11 +19,24 @@ const searches = vi.hoisted(() => ({ busy: false }))
 const snapshotSpy = vi.hoisted(() =>
   vi.fn(() => ({ key: 'snapshot', dbIndex: 1, entries: {} }))
 )
+type Listener = ((event: { data: unknown }) => void) | null
 class FakeWorker {
   static made: FakeWorker[] = []
+  /** Whether a new one has loaded at once */
+  static quick = true
   posted: KqmBuildCommand[] = []
   terminated = false
-  onmessage: ((event: { data: unknown }) => void) | null = null
+  private listener: Listener = null
+  get onmessage(): Listener {
+    return this.listener
+  }
+  set onmessage(listener: Listener) {
+    this.listener = listener
+    if (FakeWorker.quick) this.loaded()
+  }
+  loaded() {
+    this.listener?.({ data: { type: 'ready' } })
+  }
   onerror: ((e: { preventDefault?: () => void }) => void) | null = null
   constructor() {
     FakeWorker.made.push(this)
@@ -53,14 +66,15 @@ class FakeWorker {
 }
 
 const live = () => FakeWorker.made.filter((w) => !w.terminated)
-const settings = {} as Parameters<
-  ReturnType<typeof kqmProblemBuilder>['build']
->[2]
+type Build = ReturnType<typeof kqmProblemBuilder>['build']
+const team = { teamId: 'team', gender: 'F' } as Parameters<Build>[0]
+const settings = { attacks: {} } as Parameters<Build>[1]
 
 let createInvestmentRun: typeof import('../kqmBuildPool.js')['createInvestmentRun']
 let pooledKqmReplay: typeof import('../kqmBuildPool.js')['pooledKqmReplay']
 let kqmProblemBuilder: typeof import('../kqmBuildPool.js')['kqmProblemBuilder']
 let releaseKqmBuilders: typeof import('../kqmBuildPool.js')['releaseKqmBuilders']
+let prepareKqmBuilders: typeof import('../kqmBuildPool.js')['prepareKqmBuilders']
 
 beforeAll(async () => {
   vi.resetModules()
@@ -72,10 +86,11 @@ beforeAll(async () => {
     databaseSnapshot: snapshotSpy,
   }))
   vi.doMock('../investment', () => ({ investmentEvaluator: () => vi.fn() }))
-  vi.doMock('../kqmBuild', () => ({ buildKqmProblem: vi.fn() }))
+  vi.doMock('../kqmBuild', () => ({ createKqmBuilder: vi.fn() }))
   ;({
     createInvestmentRun,
     kqmProblemBuilder,
+    prepareKqmBuilders,
     releaseKqmBuilders,
     pooledKqmReplay,
   } = await import('../kqmBuildPool.js'))
@@ -96,6 +111,7 @@ describe("a KQM run's builders", () => {
     vi.stubGlobal('localStorage', { getItem: () => null })
     vi.stubGlobal('navigator', { hardwareConcurrency: 16, deviceMemory: 8 })
     FakeWorker.made = []
+    FakeWorker.quick = true
     snapshotSpy.mockClear()
     searches.busy = false
   })
@@ -172,7 +188,7 @@ describe("a KQM run's builders", () => {
 
   it('start one for one problem, and more only for the problems waiting', async () => {
     const builder = kqmProblemBuilder({} as never, () => false)
-    const first = builder.build('team', 'F', settings)
+    const first = builder.build(team, settings)
     expect(live()).toHaveLength(1)
     expect(snapshotSpy).toHaveBeenCalledWith(expect.anything(), {
       teamId: 'team',
@@ -181,12 +197,32 @@ describe("a KQM run's builders", () => {
     })
     live()[0].built()
     await first
-    const many = [0, 1, 2, 3, 4, 5].map(() =>
-      builder.build('team', 'F', settings)
-    )
-    expect(live()).toHaveLength(2)
+    const many = [0, 1, 2, 3, 4, 5].map(() => builder.build(team, settings))
+    expect(live()).toHaveLength(3)
     for (let i = 0; i < 3; i++) for (const worker of live()) worker.built()
     await Promise.all(many)
+  })
+
+  it('start ahead of a run, and only those that have loaded get work', async () => {
+    FakeWorker.quick = false
+    prepareKqmBuilders()
+    const builders = live()
+    expect(builders.length).toBeGreaterThan(1)
+    const [slow, quick] = builders
+    const builder = kqmProblemBuilder({} as never, () => false)
+    const two = [builder.build(team, settings), builder.build(team, settings)]
+    expect(live()).toEqual(builders)
+    expect(builders.flatMap((w) => w.posted)).toEqual([])
+    quick.loaded()
+    quick.built()
+    quick.built()
+    await Promise.all(two)
+    expect(slow.posted).toEqual([])
+    slow.loaded()
+    const both = [builder.build(team, settings), builder.build(team, settings)]
+    slow.built()
+    quick.built()
+    await Promise.all(both)
   })
 
   const setup = { teamId: 'team' } as Parameters<typeof pooledKqmReplay>[1]
@@ -216,8 +252,7 @@ describe("a KQM run's builders", () => {
     worker.played()
     await first
     const build = kqmProblemBuilder({} as never, () => false).build(
-      'team',
-      'F',
+      team,
       settings
     )
     worker.built()
@@ -244,6 +279,7 @@ describe("a KQM run's builders", () => {
     b.close()
   })
   it('cancels only its queued and running plays and ignores late replies', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => '2' })
     const a = player()!
     const b = player()!
     const one = a.replay(input)
@@ -291,6 +327,7 @@ describe("a KQM run's builders", () => {
     a.close()
   })
   it('continues dispatching if a queued input cannot be cloned', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => '2' })
     vi.stubGlobal('document', { visibilityState: 'hidden' })
     const a = player()!
     const requests = Array.from({ length: 5 }, () => a.replay(input))
@@ -307,16 +344,74 @@ describe("a KQM run's builders", () => {
     ])
     a.close()
   })
+  it('plays first, then builds for the rotations a builder has', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => '1' })
+    vi.stubGlobal('navigator', { hardwareConcurrency: 16, deviceMemory: 8 })
+    const builder = kqmProblemBuilder({} as never, () => false)
+    const other = { ...settings, attacks: {} }
+    const all = [settings, other, settings].map((own) =>
+      builder.build(team, own)
+    )
+    const [worker] = live()
+    const builds = () =>
+      worker.posted.flatMap((m) => (m.type === 'build' ? [m.attacks] : []))
+    expect(builds()).toHaveLength(1)
+    worker.built()
+    expect(builds().at(-1)).toEqual({ id: builds()[0].id })
+    worker.built()
+    expect(builds().at(-1)?.value).toBe(other.attacks)
+    worker.built()
+    await Promise.all(all)
+    vi.stubGlobal('localStorage', { getItem: () => '2' })
+    const a = player()!
+    const busy = [0, 1].map(() => builder.build(team, settings))
+    const waiting = builder.build(team, settings)
+    const play = a.replay(input)
+    worker.built()
+    expect(worker.posted.at(-1)?.type).toBe('play')
+    worker.played(4)
+    expect((await play)?.rotationTime).toBe(4)
+    for (const w of live()) w.built()
+    await Promise.all([...busy, waiting])
+    a.close()
+  })
+  it('sends a builder the setup and the attacks once, then by number, and again after it lost them', async () => {
+    const builder = kqmProblemBuilder({} as never, () => false)
+    const sent = async (
+      setup: Parameters<Build>[0],
+      own: Parameters<Build>[1]
+    ) => {
+      const done = builder.build(setup, own)
+      const job = live()[0].posted.at(-1)
+      live()[0].built()
+      await done
+      if (job?.type !== 'build') throw Error('Expected a build')
+      return job
+    }
+    const first = await sent(team, settings)
+    expect(first.setup.value).toBe(team)
+    expect(first.attacks.value).toBe(settings.attacks)
+    expect(first.settings).not.toHaveProperty('attacks')
+    const again = await sent(team, { ...settings })
+    expect(again.setup).toEqual({ id: first.setup.id })
+    expect(again.attacks).toEqual({ id: first.attacks.id })
+    const other = await sent(team, { ...settings, attacks: {} })
+    expect(other.setup.value).toBeUndefined()
+    expect(other.attacks.value).toEqual({})
+    // (it keeps the latest 12 rotations)
+    for (let i = 0; i < 11; i++) await sent(team, { ...settings, attacks: {} })
+    expect((await sent(team, settings)).attacks.value).toBe(settings.attacks)
+  })
   it('keeps a manual choice of four builders until searches are over', async () => {
     vi.stubGlobal('localStorage', { getItem: () => '4' })
     const builder = kqmProblemBuilder({} as never, () => false)
-    const many = [0, 1, 2, 3].map(() => builder.build('team', 'F', settings))
+    const many = [0, 1, 2, 3].map(() => builder.build(team, settings))
     for (const worker of live()) worker.built()
     await Promise.all(many)
     searches.busy = true
     vi.advanceTimersByTime(5 * 60_000)
     expect(live()).toHaveLength(4)
-    const next = [0, 1, 2, 3].map(() => builder.build('team', 'F', settings))
+    const next = [0, 1, 2, 3].map(() => builder.build(team, settings))
     expect(FakeWorker.made).toHaveLength(4)
     for (const worker of live()) worker.built()
     await Promise.all(next)

@@ -7,6 +7,7 @@ import type { PlayerSkill } from '../../playerSkill'
 import { rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
 import type { KitModel, SimBuffWindow, SimContext, SimHit } from '../../types'
+import { WornGear } from '../../wornGear'
 
 const members: CharacterKey[] = ['Xilonen', 'Neuvillette']
 const parse = (text: string) =>
@@ -507,12 +508,12 @@ function gear(weapon = false) {
   const fx = gearEffects({
     members,
     onField: 'Xilonen',
-    gear: {
+    gear: WornGear.of({
       Xilonen: { sets: { ScrollOfTheHeroOfCinderCity: 4 } },
       ...(weapon ? { Neuvillette: { weapon: 'SacrificialJade' } } : {}),
-    },
+    }),
     inNightsoul: () => true,
-    reduceCooldown: () => {},
+    cutSkill: () => {},
     window: (owner, path, value, start, end) =>
       windows.push({ owner, path, value, start, end }),
   })

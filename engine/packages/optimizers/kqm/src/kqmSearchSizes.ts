@@ -37,6 +37,11 @@ export const teamSet = (k: string) =>
   !!artifactData(k as ArtifactSetKey)?.teamBuff
 
 export const teamWeapon = (k: string) => !!weaponData(k as WeaponKey)?.teamBuff
+/** A weapon that raises the Energy Recharge of its wielder's teammates */
+export const sharesEnergyRecharge = (k: string) => {
+  const { premod, total } = weaponData(k as WeaponKey)?.teamBuff ?? {}
+  return !!(premod?.enerRech_ ?? total?.enerRech_)
+}
 
 /** The best `few`, and any other within `QUICK_MARGIN` of the best's total, up to `QUICK_MOST` */
 export function contendersOf<T>(
@@ -129,19 +134,18 @@ export function twoPieceClasses<K extends string>(
 /** Members' builds per team step (search breadth) */
 export const WEAPONS_SEARCHED = 4
 
-export const SETS_SEARCHED = 6
+/** …and the sets each of them is searched with, of all in the order of `screenSets` */
+export const SETS_SEARCHED = 3
+export const SETS_SEARCHED_FULL = 6
 
 export const TWO_PIECE_CLASSES = 5
 
 /**
- * Times a ranked option better than its member's build is taken, and the rounds go on (passes stop
- * as soon as none is found; each takes the first kind found, so a Favonius and a ranked option
- * taken first still leave passes for a set handed to a teammate)
+ * Times a better build found after the rankings is taken, and the rounds go on. Passes stop as
+ * soon as none is found (after 1 to 4 for nearly every team): this only ends a run whose passes
+ * would keep finding one. At 4, runs with own locks or targets stopped up to 6% short.
  */
-export const ADOPT_PASSES = 4
-
-/** `ADOPT_PASSES` in a Full search: its moves can take more passes to settle */
-export const ADOPT_PASSES_FULL = 6
+export const ADOPT_PASSES = 10
 
 /**
  * A member's best ranked weapons and sets searched as pairs at the end (the rankings hold each
@@ -186,6 +190,9 @@ export const WEAPON_OPTION = 10
 
 /** Times the rotation is played again for the builds found (each time they change it) */
 export const REPLAYS = 2
+
+/** Plays kept for other builds that play the same (a few MB each: their attacks) */
+export const PLAYS_KEPT = 12
 
 /** Finished set searches kept for comparisons, per way of playing (small: a build and score) */
 export const SEARCHES_KEPT = 6000

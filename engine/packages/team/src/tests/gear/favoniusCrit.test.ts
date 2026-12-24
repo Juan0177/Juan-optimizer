@@ -17,6 +17,7 @@ import {
   topContributorCrit,
   withFavoniusCrit,
 } from '../../favoniusCrit'
+import { createFavoniusCrit } from '../../favoniusProgram'
 import { teamOptMembers } from '../../members'
 import { weaponCalculatorImpact } from '../../weapons'
 import { writtenEnergy } from '../../writtenEnergy'
@@ -242,6 +243,75 @@ describe('Favonius CRIT chances for the builds', () => {
     chances([
       { owner: 'Faruzan', path: ['BlizzardStrayer', 'state'], value: '' },
     ]).forEach((c, i) => expect(c).toBeCloseTo(base[i]! - 0.2, 9))
+  })
+
+  it('has the same chances for many builds from one set of formulas', () => {
+    const held = (k: CharacterKey, key: WeaponKey) => ({
+      id: `w-${k}-${key}`,
+      key,
+      level: 90,
+      ascension: 6,
+      refinement: 5,
+      location: k,
+      lock: false,
+    })
+    const own = (k: CharacterKey) =>
+      k === 'Faruzan'
+        ? 'FavoniusWarbow'
+        : WEAPON_OF_TYPE[getCharStat(k).weaponType]
+    const setup = {
+      teamId,
+      gender: 'F' as const,
+      settings: {},
+      weapons: Object.fromEntries(members.map((k) => [k, [held(k, own(k))]])),
+    }
+    const critOf = createFavoniusCrit(database)
+    const builds = [0, 0.2, 0.55].flatMap((critRate_) =>
+      (['BlizzardStrayer', 'NoblesseOblige'] as const).flatMap((set) =>
+        (['Faruzan', 'Anastasya', 'Vesna'] as const).map((member) => ({
+          weapons: Object.fromEntries(
+            members.map((k) => [
+              k,
+              // (a weapon that the setup doesn't name yet, for one of them)
+              held(
+                k,
+                k === member && critRate_ > 0.5 ? 'FavoniusWarbow' : own(k)
+              ),
+            ])
+          ),
+          arts: Object.fromEntries(
+            members.map((k) => [
+              k,
+              {
+                art: {
+                  critRate_: constant(k === member ? critRate_ : 0.1),
+                  eleMas: constant(critRate_ * 300),
+                },
+                artSet: { [set]: constant(4) },
+              } as Data,
+            ])
+          ),
+        }))
+      )
+    )
+    const seen = new Set<number>()
+    for (const gear of builds) {
+      const together = critOf(setup, settings, ['Faruzan'], gear).favoniusCrit!
+      const alone = withFavoniusCrit(
+        database,
+        teamId,
+        'F',
+        settings,
+        ['Faruzan'],
+        gear
+      ).favoniusCrit!
+      expect(Object.keys(together).sort()).toEqual(Object.keys(alone).sort())
+      for (const [key, chance] of Object.entries(alone)) {
+        expect(together[key]).toBeCloseTo(chance, 9)
+        seen.add(chance)
+      }
+    }
+    expect(seen.size).toBeGreaterThan(5)
   })
 
   it('moves the ER targets off the 50% assumption', () => {

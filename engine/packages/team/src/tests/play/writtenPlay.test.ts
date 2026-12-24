@@ -1,6 +1,11 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, SubstatKey } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  artSlotMainKeys,
+} from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
+import type { TeamDataOverrides } from '../../data'
 import { writtenKqmReplay } from '../../kqmReplay'
 import { simulateWritten, simulateWrittenWithPlay } from '../../writtenRotation'
 import {
@@ -82,5 +87,51 @@ describe('a written rotation played once for its damage and its energy', () => {
     })
     expect(played.attacks.Faruzan).toBeUndefined()
     expect(Object.keys(played.attacks).sort()).toEqual([...members].sort())
+  })
+
+  it('reads the stats of the builds it is played with, whatever was played before', () => {
+    const members: CharacterKey[] = ['Furina', 'Bennett', 'Xingqiu']
+    const text = 'Furina E Q -> Bennett E Q -> Xingqiu Q E N3'
+    const args = playArgs(members, text, 'kqm')
+    const { database } = args
+    const wearing = (key: SubstatKey, value: number): TeamDataOverrides => ({
+      ownBuild: false,
+      arts: Object.fromEntries(
+        members.map((member) => [
+          member,
+          allArtifactSlotKeys.map((slotKey) => {
+            const id = database.arts.new({
+              setKey: 'NoblesseOblige',
+              slotKey,
+              level: 20,
+              rarity: 5,
+              mainStatKey: artSlotMainKeys[slotKey].at(-1)!,
+              location: '',
+              lock: false,
+              substats: [{ key, value }],
+            })
+            return database.arts.get(id)!
+          }),
+        ])
+      ),
+    })
+    const settings = { ...args, teamOpt: initTeamOpt() }
+    const replay = writtenKqmReplay(settings)!
+    const [plain, healthy] = [wearing('critDMG_', 7), wearing('hp_', 25)]
+    const plays = [
+      plain,
+      healthy,
+      plain,
+      { ...healthy, bonusStats: { Bennett: { heal_: -0.6 } } },
+      healthy,
+    ].map((overrides) => {
+      const input = { constellations: {}, gear: {}, overrides }
+      const played = replay(input)
+      expect(played.readsStats).toBe(true)
+      expect(played).toEqual(writtenKqmReplay(settings)!(input))
+      return JSON.stringify(played)
+    })
+    expect(plays[0]).toBe(plays[2])
+    expect(new Set(plays).size).toBe(3)
   })
 })

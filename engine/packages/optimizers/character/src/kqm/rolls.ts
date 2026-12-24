@@ -13,21 +13,17 @@ import type {
 } from './pieces.js'
 import { kqmRarity, kqmStatValues, OFF_SLOTS, slotMains } from './pieces.js'
 import type { KqmProblem, KqmScore } from './problem.js'
-import { betterScore, compareScores, DEFICIT_TOL, scoreAt } from './problem.js'
-import { refineRollVector, refineTierCrossPiece } from './refineRolls.js'
-import type { KqmStandard, KqmTier } from './standards.js'
-import { kqmRollValue, kqmStandardId, kqmTier } from './standards.js'
 import {
-  createTierPacker,
-  isUniformPieces,
-  packerBounds,
-  pieceRolls,
-  pieceSpecs,
-  pieceSplit,
-  SUBSTAT_INDEX,
-  tierStats,
-  withRandomRolls,
-} from './tierPacking.js'
+  betterScore,
+  compareScores,
+  DEFICIT_TOL,
+  scoreAt,
+  UNMADE,
+} from './problem.js'
+import type { KqmStandard, KqmTier } from './standards.js'
+import { kqmStandardId, kqmTier } from './standards.js'
+import { pieceRolls, pieceSpecs } from './tierPacking.js'
+import { placeTierRolls } from './tierRolls.js'
 
 export interface PlacedRolls {
   rolls: KqmRolls
@@ -58,15 +54,6 @@ export function placeRolls(
       mains: given,
     }
   )
-}
-
-/**
- * The score of main stats no layout of Custom's set wanted rolls fits (as `placeRolls` gives
- * them): worse than any build's
- */
-export const UNMADE: KqmScore = {
-  total: Number.NEGATIVE_INFINITY,
-  deficit: Number.POSITIVE_INFINITY,
 }
 
 /**
@@ -284,248 +271,4 @@ export function kqmWantedRolls(
       rolls[k] = (rolls[k] ?? 0) + (1 + (piece.ups[k] ?? 0)) * specs[i].scale
   })
   return rolls
-}
-
-/**
- * A tier's rolls for these sets and main stats, piece by piece so that every piece is one the
- * game can make: greedily the wanted line or upgrade (on a piece's wanted line) that helps most,
- * the requirements first; then refined across pieces via roll-vector 1-for-1 and 2-for-2 exchanges
- * (uniform 5★ tiers) or cross-piece swaps (4★ / spill tiers).
- */
-function placeTierRolls(
-  problem: KqmProblem,
-  sets: KqmSets,
-  mains: KqmMains,
-  mainValues: KqmMainValues,
-  tier: KqmTier,
-  refine: boolean,
-  pairwise = true
-): {
-  rolls: KqmRolls
-  score: KqmScore
-  mains: KqmMains
-  layout: KqmPiece[]
-  /** Whether it holds Custom's set wanted rolls (always without them) */
-  feasible: boolean
-} {
-  const n = allSubstatKeys.length
-  const value = allSubstatKeys.map((k) => kqmRollValue(k, problem.standard))
-  const column = allSubstatKeys.map((k) => problem.columnOf(k))
-  const tierWanted = tierStats(problem, tier)
-  const { wanted, wantedIndices, wantedMask, lo, hi } = tierWanted
-  const specs = pieceSpecs(
-    sets,
-    mains,
-    mainValues,
-    tier,
-    new Set(wantedIndices.map((j) => allSubstatKeys[j]))
-  )
-  const layout: KqmPiece[] = specs.map(() => ({ lines: [], ups: {} }))
-  const current = specs.map((spec, i) =>
-    pieceRolls(layout[i], spec, new Float64Array(n))
-  )
-  const baseStats = problem.statsOf(
-    kqmStatValues(
-      { sets, mains, rolls: {}, standard: problem.standard },
-      mainValues
-    )
-  )
-  const stats = new Float64Array(baseStats)
-  const shift = (from: Float64Array, to: Float64Array) => {
-    for (let j = 0; j < n; j++) {
-      const c = column[j]
-      if (c >= 0 && to[j] !== from[j]) stats[c] += (to[j] - from[j]) * value[j]
-    }
-  }
-  for (const piece of current) shift(new Float64Array(n), piece)
-  let score = scoreAt(problem, stats)
-  const trial = new Float64Array(n)
-  const setPiece = (i: number, piece: KqmPiece, settled = false) => {
-    pieceRolls(piece, specs[i], trial, settled)
-    shift(current[i], trial)
-    current[i].set(trial)
-    layout[i] = piece
-  }
-  const upsUsed = layout.map(() => 0)
-  const randomLines = specs.map((spec) => 4 - spec.lines)
-  const eligibleIdx = specs.map((spec) =>
-    spec.eligible.map((k) => SUBSTAT_INDEX[k])
-  )
-  const split = specs.map((spec, i) =>
-    pieceSplit(spec, eligibleIdx[i].filter((e) => wanted[e]).length)
-  )
-  // (the stats random rolls keep off: those the build reads, and Custom's limited ones)
-  const kept = specs.map((spec) =>
-    allSubstatKeys.map((k) => !!spec.read?.has(k))
-  )
-  const hasLine = layout.map(() => new Uint8Array(n))
-  // When all random lines stay on unread stats, a wanted line scores just like an upgrade.
-  const direct = specs.map(
-    (spec, i) =>
-      !tier.limits &&
-      (randomLines[i] > 0 || spec.randomUps === 0) &&
-      eligibleIdx[i].filter((j) => column[j] < 0).length >= randomLines[i] &&
-      eligibleIdx[i].every((j) => column[j] < 0 || wanted[j])
-  )
-  const lineTrial = new Float64Array(n)
-  const lineKey = (i: number, j: number) => {
-    let mask = 0
-    if (randomLines[i] > 0)
-      for (const e of eligibleIdx[i])
-        if (kept[i][e] && !hasLine[i][e] && e !== j) mask |= 1 << e
-    const m = specs[i].eligible.length - layout[i].lines.length
-    return (
-      (((((mask * 16 + j) * 16 + m) * 8 + specs[i].randomUps) * 8 +
-        randomLines[i]) *
-        2 +
-        (specs[i].scale === 1 ? 0 : 1)) *
-      2
-    )
-  }
-  const upKey = (i: number, j: number) =>
-    (j * 2 + (specs[i].scale === 1 ? 0 : 1)) * 2 + 1
-  // (each stat's wanted rolls so far: Custom's limits hold them between its least and most)
-  const placed = new Int32Array(n)
-  for (;;) {
-    let best: { i: number; j: number; up: boolean; score: KqmScore } | undefined
-    const scored = new Map<number, KqmScore>()
-    let short = false
-    const consider = (i: number, j: number, up: boolean) => {
-      if (placed[j] >= hi[j]) return
-      // (while a stat is short of its least, only such stats)
-      if (placed[j] < lo[j]) {
-        if (!short) best = undefined
-        short = true
-      } else if (short) return
-      const single = up || direct[i]
-      const key = single ? upKey(i, j) : lineKey(i, j)
-      let s = scored.get(key)
-      if (!s) {
-        if (single) {
-          const c = column[j]
-          const before = stats[c]
-          if (c >= 0) stats[c] += specs[i].scale * value[j]
-          s = scoreAt(problem, stats)
-          if (c >= 0) stats[c] = before
-        } else {
-          const piece = layout[i]
-          pieceRolls(
-            { lines: [...piece.lines, allSubstatKeys[j]], ups: piece.ups },
-            specs[i],
-            lineTrial
-          )
-          shift(current[i], lineTrial)
-          s = scoreAt(problem, stats)
-          shift(lineTrial, current[i])
-        }
-        scored.set(key, s)
-      }
-      if (!best || betterScore(s, best.score)) best = { i, j, up, score: s }
-    }
-    // (the fewest wanted lines first, then upgrades on them, or with Custom's split more lines)
-    for (let i = 0; i < layout.length; i++)
-      if (layout[i].lines.length < split[i].minLines)
-        for (const j of eligibleIdx[i])
-          if (wanted[j] && !hasLine[i][j]) consider(i, j, false)
-    if (!best)
-      for (let i = 0; i < layout.length; i++) {
-        const { minLines, maxLines, rolls } = split[i]
-        const lines = layout[i].lines.length
-        if (lines + upsUsed[i] >= rolls) continue
-        if (lines < maxLines)
-          for (const j of eligibleIdx[i])
-            if (wanted[j] && !hasLine[i][j]) consider(i, j, false)
-        if (upsUsed[i] < rolls - minLines)
-          for (const k of layout[i].lines) consider(i, SUBSTAT_INDEX[k], true)
-      }
-    if (!best) break
-    const { i, j, up } = best
-    const k = allSubstatKeys[j]
-    const piece = layout[i]
-    if (up) piece.ups[k] = (piece.ups[k] ?? 0) + 1
-    else piece.lines.push(k)
-    if (direct[i]) {
-      const c = column[j]
-      const next = (1 + (piece.ups[k] ?? 0)) * specs[i].scale
-      if (c >= 0) stats[c] += (next - current[i][j]) * value[j]
-      current[i][j] = next
-    } else setPiece(i, piece)
-    if (up) upsUsed[i]++
-    else hasLine[i][j] = 1
-    placed[j]++
-    score = best.score
-  }
-  // (with limits, a layout that missed a stat's least or left wanted rolls unplaced is none)
-  const feasible =
-    !tierWanted.limitedMask ||
-    (wantedIndices.every((j) => placed[j] >= lo[j]) &&
-      split.every(({ minLines, maxLines, rolls }, i) => {
-        const lines = layout[i].lines.length
-        return (
-          lines >= minLines && lines <= maxLines && lines + upsUsed[i] === rolls
-        )
-      }))
-  // Settle unplaced lines/upgrades before refinement so every piece matches `kqmTierRolls`
-  for (let i = 0; i < layout.length; i++) setPiece(i, layout[i], true)
-  score = scoreAt(problem, stats)
-
-  if (refine && feasible) {
-    if (isUniformPieces(specs, wantedMask)) {
-      const packer = createTierPacker(
-        specs,
-        wantedIndices,
-        packerBounds(tierWanted, wantedIndices)
-      )
-      const scale = specs[0].scale
-      const counts = new Int32Array(wantedIndices.length)
-      for (let i = 0; i < layout.length; i++)
-        for (let k = 0; k < wantedIndices.length; k++)
-          counts[k] += Math.round(current[i][wantedIndices[k]] / scale)
-      const wCols = wantedIndices.map((j) => column[j])
-      const wSteps = wantedIndices.map((j) => value[j] * scale)
-      const rStats = new Float64Array(baseStats)
-      for (let k = 0; k < wantedIndices.length; k++)
-        if (wCols[k] >= 0) rStats[wCols[k]] += counts[k] * wSteps[k]
-      score = refineRollVector(
-        problem,
-        baseStats,
-        rStats,
-        counts,
-        wCols,
-        wSteps,
-        packer.maxRolls,
-        packer.isPackable,
-        scoreAt(problem, rStats)
-      )
-      const packed = packer.buildLayout(counts)
-      for (let i = 0; i < layout.length; i++) setPiece(i, packed[i], true)
-      score = scoreAt(problem, stats)
-    } else {
-      score = refineTierCrossPiece(
-        problem,
-        specs,
-        layout,
-        current,
-        stats,
-        column,
-        value,
-        wanted,
-        score,
-        tierWanted.limitedMask ? { lo, hi } : undefined,
-        pairwise
-      )
-    }
-  }
-  const rolls: KqmRolls = {}
-  allSubstatKeys.forEach((k, j) => {
-    const total = current.reduce((a, piece) => a + piece[j], 0)
-    if (total > 1e-12) rolls[k] = total
-  })
-  return {
-    rolls,
-    score,
-    mains,
-    layout: withRandomRolls(layout, specs),
-    feasible,
-  }
 }

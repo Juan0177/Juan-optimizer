@@ -153,13 +153,13 @@ export const claymore1: WeaponModule[] = [
     // Normal and Charged hits each make a vacuum blade (80–160% ATK Physical) 1 frame later, at
     // most 8
     weapon: 'SkywardPride',
-    custom: ({ wears, onFieldAt }) => {
+    custom: ({ holds, strike, onFieldAt }) => {
       const blades = new Map<CharacterKey, { until: number; left: number }>()
       return {
         onAction(ctx, actor, action) {
           if (
             action.kind === 'burst' &&
-            wears(actor) &&
+            holds(actor) &&
             onFieldAt(ctx.now) === actor
           )
             blades.set(actor, { until: ctx.now + 1200, left: 8 })
@@ -169,7 +169,7 @@ export const claymore1: WeaponModule[] = [
           if (!b || b.left <= 0 || hit.t >= b.until || !isDamage(hit)) return
           if (hit.tag !== 'normal' && hit.tag !== 'charged') return
           b.left--
-          ctx.hit(1, {
+          strike(ctx, 1, {
             characterKey: hit.characterKey,
             path: ['weapon:SkywardPride', 'dmg'],
             tag: 'other',
@@ -203,7 +203,7 @@ export const claymore1: WeaponModule[] = [
     // in total, lost after 10 s on it in total; while it is up, taking the field deals 280–560%
     // ATK, once per 14 s (dealt as the wielder's first action after the swap starts)
     weapon: 'BlazingLionfang',
-    custom: ({ members, holds, wears, window, ready, onFieldAt }) => {
+    custom: ({ members, holds, strike, window, ready, onFieldAt }) => {
       const path = ['BlazingLionfang', 'reforgedBlade']
       type State = {
         field: boolean
@@ -248,7 +248,6 @@ export const claymore1: WeaponModule[] = [
           const s = states.get(to)
           if (
             s?.activeSince !== undefined &&
-            wears(to) &&
             ready(`BlazingLionfang.switchIn.${to}`, t, 840)
           )
             switchIn.set(to, t)
@@ -257,7 +256,7 @@ export const claymore1: WeaponModule[] = [
           const at = switchIn.get(actor)
           if (at === undefined) return
           switchIn.delete(actor)
-          ctx.hit(Math.max(0, at - ctx.now), {
+          strike(ctx, Math.max(0, at - ctx.now), {
             characterKey: actor,
             path: ['weapon:BlazingLionfang', 'switchInDmg'],
             tag: 'other',

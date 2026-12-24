@@ -1,6 +1,21 @@
+interface Charge {
+  end: number
+  duration: number
+}
+
+/** A cooldown that starts later than its action (gcsim's SetCDWithDelay, Chongyun's Skill 34 frames in) */
+export interface LaterSpend {
+  key: string
+  at: number
+  duration: number
+  /** A Skill's: a reset before it starts cancels it */
+  cancellable: boolean
+}
+
 /** Sequential charge recovery, matching kqmsim's character cooldown queue. */
 export class Cooldowns {
-  private queues = new Map<string, { end: number; duration: number }[]>()
+  private queues = new Map<string, Charge[]>()
+  private later: readonly LaterSpend[] = []
 
   constructor(private capacity: (key: string) => number = () => 1) {}
 
@@ -20,19 +35,17 @@ export class Cooldowns {
     return queue.length < this.capacity(key) ? now : queue[0].end
   }
 
-  /** When it is ready at `now`, the spends made later in the play (`pending`, each at its `at`) counted */
-  readyAtWith(
-    key: string,
-    now: number,
-    pending: readonly { at: number; duration: number }[]
-  ) {
-    const due = pending.filter((p) => p.at <= now).sort((a, b) => a.at - b.at)
-    const from = due.length ? Math.min(now, due[0].at) : now
-    const queue = this.active(key, from).map((c) => ({ ...c }))
-    for (const p of due)
+  /** When it is ready at a later `now`, the cooldowns that start by then counted */
+  readyAhead(key: string, now: number) {
+    const due = this.later
+      .filter((s) => s.key === key && s.at <= now)
+      .sort((a, b) => a.at - b.at)
+    if (!due.length) return this.readyAt(key, now)
+    const queue = this.active(key, Math.min(now, due[0].at))
+    for (const s of due)
       queue.push({
-        end: Math.max(p.at, queue.at(-1)?.end ?? p.at) + p.duration,
-        duration: p.duration,
+        end: Math.max(s.at, queue.at(-1)?.end ?? s.at) + s.duration,
+        duration: s.duration,
       })
     const left = queue.filter((c) => c.end > now)
     return left.length < this.capacity(key) ? now : left[0].end
@@ -44,6 +57,24 @@ export class Cooldowns {
       end: Math.max(now + delay, queue.at(-1)?.end ?? now) + duration,
       duration,
     })
+  }
+
+  spendLater(spend: LaterSpend) {
+    this.later = [...this.later, spend]
+  }
+
+  /** A later one's time has come: it starts unless a reset cancelled it */
+  start(spend: LaterSpend, duration: number) {
+    if (!this.later.includes(spend)) return
+    this.later = this.later.filter((s) => s !== spend)
+    this.spend(spend.key, spend.at, duration)
+  }
+
+  /** The last Skill's cooldown still to start never does: false when none is */
+  cancelLater() {
+    const last = this.later.filter((s) => s.cancellable).at(-1)
+    if (last) this.later = this.later.filter((s) => s !== last)
+    return !!last
   }
 
   set(key: string, now: number, duration: number) {
@@ -82,5 +113,27 @@ export class Cooldowns {
       end += charge.duration
       charge.end = end
     }
+  }
+
+  copy() {
+    const copy = new Cooldowns(this.capacity)
+    for (const [key, queue] of this.queues)
+      copy.queues.set(
+        key,
+        queue.map((c) => ({ ...c }))
+      )
+    copy.later = this.later
+    return copy
+  }
+
+  /** What is left of them at `now`: two that read the same go on the same */
+  leftAt(now: number) {
+    return JSON.stringify([
+      [...this.queues.keys()].sort().flatMap((key) => {
+        const active = this.active(key, now)
+        return active.length ? [key, active] : []
+      }),
+      this.later,
+    ])
   }
 }

@@ -4,7 +4,11 @@ import { fourStarSlots, kqmRarity, kqmRollCaps, slotMains } from './pieces.js'
 import type { KqmProblem, KqmScore } from './problem.js'
 import { betterScore, scoreAt } from './problem.js'
 import { refineRollVector } from './refineRolls.js'
+import type { PlannedRolls, RollPlan } from './rollMoves.js'
+import { RollRoom } from './rollRoom.js'
 import { KQM_FIXED_ROLLS, KQM_SUBSTAT_ROLLS } from './standards.js'
+import { SUBSTAT_INDEX } from './tierPacking.js'
+import { createTryList } from './tries.js'
 
 /** The active columns and roll sizes are shared by every main choice for this set. */
 export function kqmsAllocator(
@@ -15,6 +19,7 @@ export function kqmsAllocator(
   const { rolls: budget, subScale, four } = kqmRarity(sets, mainValues)
   const keys = allSubstatKeys.filter((k) => problem.scales.has(k))
   const columns = keys.map((k) => problem.columnOf(k))
+  const rows = keys.map((k) => SUBSTAT_INDEX[k])
   const steps = keys.map((k) => KQM_SUBSTAT_ROLLS[k] * subScale)
   const rollVals = allSubstatKeys.map((k) => KQM_SUBSTAT_ROLLS[k] * subScale)
   const fixed = problem.statsOf(sets)
@@ -43,6 +48,7 @@ export function kqmsAllocator(
       budget,
       keys,
       columns,
+      rows,
       steps,
       rollVals,
     }
@@ -52,31 +58,37 @@ export function kqmsAllocator(
 export type Allocation = ReturnType<ReturnType<typeof kqmsAllocator>>
 
 /** Keep the winning counts for refinement without materializing a build for every screen. */
-export function screenRolls(plan: Allocation) {
-  const { problem, baseStats, budget, columns, steps, limits } = plan
+export function screenRolls<P extends RollPlan>(plan: P): PlannedRolls<P> {
+  const { problem, baseStats, budget, columns, rows, steps, limits } = plan
   const stats = new Float64Array(baseStats)
   const counts = new Int32Array(columns.length)
   let score: KqmScore | undefined
+  let best = -1
+  let bestScore: KqmScore | undefined
+  const list = createTryList(problem.tries, (i, total, deficit) => {
+    const own = { total, deficit }
+    if (bestScore && !betterScore(own, bestScore)) return
+    best = i
+    bestScore = own
+  })
+  list.from(baseStats)
+  const room = plan.most && new RollRoom(plan.most)
   let remaining = budget
   for (; remaining > 0; remaining--) {
-    let best = -1
-    let bestScore: KqmScore | undefined
+    best = -1
+    bestScore = undefined
     for (let i = 0; i < columns.length; i++) {
-      if (counts[i] >= limits[i]) continue
-      const col = columns[i]
-      const before = stats[col]
-      if (col >= 0) stats[col] = baseStats[col] + (counts[i] + 1) * steps[i]
-      const candidate = scoreAt(problem, stats)
-      if (col >= 0) stats[col] = before
-      if (!bestScore || betterScore(candidate, bestScore)) {
-        best = i
-        bestScore = candidate
-      }
+      if (counts[i] >= limits[i] || (room && room.of(i) < 1)) continue
+      list.set(rows[i], baseStats[columns[i]] + (counts[i] + 1) * steps[i])
+      list.add(i)
     }
+    list.finish()
     if (best < 0) break
     counts[best]++
-    const col = columns[best]
-    if (col >= 0) stats[col] = baseStats[col] + counts[best] * steps[best]
+    room?.add(best, 1)
+    const value = baseStats[columns[best]] + counts[best] * steps[best]
+    stats[columns[best]] = value
+    list.keep(rows[best], value)
     score = bestScore
   }
   return {
@@ -88,7 +100,7 @@ export function screenRolls(plan: Allocation) {
   }
 }
 
-export type ScreenedRolls = ReturnType<typeof screenRolls>
+export type ScreenedRolls = PlannedRolls<Allocation>
 
 /** Consumes the screen once, after sorting. */
 export function refineScreen(screen: ScreenedRolls) {
@@ -102,7 +114,7 @@ export function refineScreen(screen: ScreenedRolls) {
     plan.columns,
     plan.steps,
     plan.limits,
-    () => true,
+    undefined,
     score
   )
 }

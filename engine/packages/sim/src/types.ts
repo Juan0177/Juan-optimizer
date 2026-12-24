@@ -16,6 +16,7 @@ import type { InfusionSource } from './weaponInfusion'
 export type { DamageOutcome, RotationCalculation } from './calculation'
 export type { BondChange, HpChange, PendingHeal } from './healthEvents'
 export { type NormalStateStart, SPECIAL_NORMAL } from './normalStates'
+export type { SimGear } from './simGear'
 
 /** Frames per second: every time in the simulation is a frame count (as in the game and gcsim) */
 export const FPS = 60
@@ -25,19 +26,6 @@ export interface TalentIndices {
   auto: number
   skill: number
   burst: number
-}
-
-export interface SimGear {
-  sets?: Partial<Record<string, number>>
-  weapon?: string
-  refinement?: number
-  /**
-   * Sets and weapons played as if worn, but only for the effects that open their own buff windows
-   * (the sheets count such a window only when the set's pieces or the weapon are on): what KQM's
-   * search may give the member, so every option is judged with its effects in the rotation. Effects
-   * that change the play itself (cooldowns, attack speed, heals, extra hits) stay on the gear worn.
-   */
-  candidates?: { sets?: readonly string[]; weapons?: readonly string[] }
 }
 
 /** How the game tags a damage instance (what buffs and mechanics key on) */
@@ -99,6 +87,11 @@ export interface SimHit {
   icdGroup?: string
   /** How many hits it counts as (expected extra hits: 1.33) */
   weight?: number
+  /**
+   * An extra hit of a weapon or set the member only tries (`SimGear.candidates`): damage for the
+   * builds that have it (its node is no one else's), nothing else sees it (`SimulationResult.tried`)
+   */
+  tried?: true
   /** This instance's pause of the attacker's character-task clock. */
   animationPause?: number
   /**
@@ -552,8 +545,8 @@ export interface SimContext extends StaminaContext {
    * frames from now (Navia's Skill pulls them): picked up then, with their shields; how many
    */
   takeShards(arrive: number): number
-  /** A member's artifact set pieces in the build being simulated (empty when not known) */
-  readonly sets: (characterKey: CharacterKey) => Partial<Record<string, number>>
+  /** Whether a member wears a set's 4 pieces, or a KQM candidate set (for the states of its hits) */
+  opens(characterKey: CharacterKey, set: string): boolean
   /** Note shown with the result (e.g. an assumption) */
   note(text: string): void
   warn(text: string): void

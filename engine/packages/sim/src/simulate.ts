@@ -19,16 +19,17 @@ import type {
   RotationReactions,
   SimulationResult,
 } from './simulationTypes'
+import { likeliest, type PickOutcome } from './skillResets'
 import type {
   HitElement,
   KitModel,
   RotationCalculation,
   SimCountedBuff,
-  SimGear,
   SimHit,
   TalentIndices,
 } from './types'
 import { FPS } from './types'
+import { type TeamGear, WornGear } from './wornGear'
 
 /**
  * The members' own buffs their kits play (a probe: each member's Skill, held Skill, Burst and
@@ -140,7 +141,7 @@ export interface SimulationRequest {
   playerSkill?: PlayerSkill
   target?: { radius: number; distance: number; maxHp?: number }
   /** The members' artifact sets (pieces), for set effects the simulation plays (Thundering Fury) */
-  gear?: Partial<Record<CharacterKey, SimGear>>
+  gear?: TeamGear | WornGear
   calculate?: RotationCalculation
   /** Each member's HP at the start, as a share of Max HP (kqmsim's start_hp%; unset: full) */
   startHp?: Partial<Record<CharacterKey, number>>
@@ -150,7 +151,10 @@ export interface SimulationRequest {
    */
   talents?: Partial<Record<CharacterKey, TalentIndices>>
   random?: () => number
+  /** Each Skill hit's own draw for its Sacrificial weapon; none: open until noticed (`pickReset`) */
   sacrificialRandom?: () => number
+  /** Which way the Sacrificial resets fell, each time the play notices (default: the likeliest) */
+  pickReset?: PickOutcome
   /** Disable Composed for the ER calculation that assumes no resets. */
   sacrificial?: boolean
   /** Debugging: the reaction engine's aura trace (see `AuraTrace`) */
@@ -232,7 +236,8 @@ function simulateWith(
     playerSkill,
     target = { radius: 2, distance: 2.4 },
     random = rotationRandom(0),
-    sacrificialRandom = random,
+    sacrificialRandom,
+    pickReset = likeliest,
     sacrificial = true,
     auraTrace,
     auraTimeline,
@@ -268,6 +273,7 @@ function simulateWith(
     (copies?.length ?? 1) * repeats -
     (openerPlays ? (copies?.length ?? 1) - 1 : 0)
   const lastN = Math.max(1, Math.floor(keepLast) || 2)
+  const worn = WornGear.of(gear)
   const timeline = createSimTimeline({
     auraTimeline,
     auraTrace,
@@ -277,6 +283,8 @@ function simulateWith(
     innateAura,
     kits,
     members,
+    gear: worn,
+    pickReset,
     reactions: reactionsOption,
     rotation,
   })
@@ -291,6 +299,7 @@ function simulateWith(
     resources,
     runUntil,
     states,
+    tried,
     unsupported,
     warnings,
     windows,
@@ -311,7 +320,7 @@ function simulateWith(
     calculate,
     constellations,
     elements,
-    gear,
+    gear: worn,
     kits,
     manualShards: [...rotation.steps, ...(rotation.opener ?? [])].some((s) =>
       hasShard(s.actions)
@@ -505,6 +514,9 @@ function simulateWith(
   return {
     ...(auras && { auras, applications }),
     hits: kept,
+    ...(tried.length && {
+      tried: tried.filter((h) => h.t >= start && h.t < end),
+    }),
     frames: end - start,
     start,
     rotationStarts: bounds.slice(keptFrom, keptTo),

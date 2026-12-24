@@ -1,9 +1,10 @@
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import type { KqmPiece } from './pieces.js'
 import type { KqmProblem, KqmScore } from './problem.js'
-import { betterScore, scoreAt } from './problem.js'
+import { betterScore } from './problem.js'
 import type { PieceSpec } from './tierPacking.js'
 import { pieceRolls, pieceSplit, SUBSTAT_INDEX } from './tierPacking.js'
+import { createTryList } from './tries.js'
 
 /**
  * Refines an integer roll vector `counts` (KQMS or uniform tier) with unrestricted 1-for-1 and
@@ -17,53 +18,71 @@ export function refineRollVector(
   columns: readonly number[],
   stepValues: readonly number[],
   maxRolls: ArrayLike<number>,
-  isFeasible: (counts: Int32Array) => boolean,
+  /** Whether pieces can hold these rolls (absent: always) */
+  isFeasible: ((counts: Int32Array) => boolean) | undefined,
   startScore: KqmScore
 ): KqmScore {
   const m = counts.length
+  const { rows: columnOfRow } = problem.tries
+  const rows = columns.map((c) => (c < 0 ? -1 : columnOfRow.indexOf(c)))
   let score = startScore
-  const add = (k: number, delta: number) => {
-    counts[k] += delta
-    const c = columns[k]
-    if (c >= 0) stats[c] = baseStats[c] + counts[k] * stepValues[k]
+  let best = startScore
+  /** The stats the best exchange gives up a roll of (`a`), and those it takes one more of (`b`) */
+  let bestMove = -1
+  const list = createTryList(problem.tries, (move, total, deficit) => {
+    const own = { total, deficit }
+    if (!betterScore(own, best)) return
+    best = own
+    bestMove = move
+  })
+  list.from(stats)
+  const statOf = (k: number) =>
+    baseStats[columns[k]] + counts[k] * stepValues[k]
+  /** An exchange as a number, and back (-1: none, of a second one) */
+  const moveOf = (a1: number, a2: number, b1: number, b2: number) =>
+    a1 | ((a2 + 1) << 4) | (b1 << 8) | ((b2 + 1) << 12)
+  const change = (move: number, sign: number) => {
+    const a2 = ((move >> 4) & 15) - 1
+    const b2 = ((move >> 12) & 15) - 1
+    counts[move & 15] -= sign
+    counts[(move >> 8) & 15] += sign
+    if (a2 >= 0) counts[a2] -= sign
+    if (b2 >= 0) counts[b2] += sign
+  }
+  const exchange = (a1: number, a2: number, b1: number, b2: number) => {
+    const move = moveOf(a1, a2, b1, b2)
+    change(move, 1)
+    const fits = !isFeasible || isFeasible(counts)
+    if (fits)
+      for (const k of [a1, a2, b1, b2])
+        if (k >= 0 && rows[k] >= 0) list.set(rows[k], statOf(k))
+    change(move, -1)
+    if (fits) list.add(move)
+  }
+  /** The best exchange tried, made: whether there was one */
+  const make = (): boolean => {
+    list.finish()
+    if (bestMove < 0) return false
+    change(bestMove, 1)
+    bestMove = -1
+    score = best
+    for (let k = 0; k < m; k++) {
+      if (rows[k] < 0) continue
+      stats[columns[k]] = statOf(k)
+      list.keep(rows[k], stats[columns[k]])
+    }
+    return true
   }
 
   for (;;) {
-    // Pass 1: best 1-for-1 exchange
-    let bestA = -1
-    let bestB = -1
-    let bestScore = score
     for (let a = 0; a < m; a++) {
       if (counts[a] <= 0) continue
-      for (let b = 0; b < m; b++) {
-        if (b === a || counts[b] >= maxRolls[b]) continue
-        add(a, -1)
-        add(b, 1)
-        if (isFeasible(counts)) {
-          const s = scoreAt(problem, stats)
-          if (betterScore(s, bestScore)) {
-            bestA = a
-            bestB = b
-            bestScore = s
-          }
-        }
-        add(b, -1)
-        add(a, 1)
-      }
+      for (let b = 0; b < m; b++)
+        if (b !== a && counts[b] < maxRolls[b]) exchange(a, -1, b, -1)
     }
-    if (bestA >= 0) {
-      add(bestA, -1)
-      add(bestB, 1)
-      score = bestScore
-      continue
-    }
+    if (make()) continue
 
-    // Pass 2: best 2-for-2 exchange (e.g. -1 CR, -1 CD, +2 EM or +1 CR, +1 CD, -2 EM)
-    let bA1 = -1
-    let bA2 = -1
-    let bB1 = -1
-    let bB2 = -1
-    bestScore = score
+    // (as -1 CR, -1 CD, +2 EM, or +1 CR, +1 CD, -2 EM)
     for (let a1 = 0; a1 < m; a1++) {
       if (counts[a1] <= 0) continue
       for (let a2 = a1; a2 < m; a2++) {
@@ -73,40 +92,20 @@ export function refineRollVector(
           for (let b2 = b1; b2 < m; b2++) {
             if (b2 === a1 || b2 === a2) continue
             if (counts[b2] + (b1 === b2 ? 2 : 1) > maxRolls[b2]) continue
-            add(a1, -1)
-            add(a2, -1)
-            add(b1, 1)
-            add(b2, 1)
-            if (isFeasible(counts)) {
-              const s = scoreAt(problem, stats)
-              if (betterScore(s, bestScore)) {
-                bA1 = a1
-                bA2 = a2
-                bB1 = b1
-                bB2 = b2
-                bestScore = s
-              }
-            }
-            add(b2, -1)
-            add(b1, -1)
-            add(a2, 1)
-            add(a1, 1)
+            exchange(a1, a2, b1, b2)
           }
         }
       }
     }
-    if (bA1 >= 0) {
-      add(bA1, -1)
-      add(bA2, -1)
-      add(bB1, 1)
-      add(bB2, 1)
-      score = bestScore
-      continue
-    }
-    break
+    if (!make()) return score
   }
-  return score
 }
+
+/** Per substat: sums of whole rolls times these tell which rolls they are of */
+const APART = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29].map(Math.sqrt)
+
+/** A piece's place in the layout, and what it becomes */
+type Swap = readonly [number, KqmPiece]
 
 /**
  * Cross-piece refinement for non-uniform tiers (4★ sets or random-line spill onto read stats):
@@ -131,8 +130,7 @@ export function refineTierCrossPiece(
   const n = allSubstatKeys.length
   const P = layout.length
   let score = startScore
-  const trialI = new Float64Array(n)
-  const trialJ = new Float64Array(n)
+  const trial = new Float64Array(n)
   // (each stat's wanted rolls, a line and its upgrades each: what the limits hold)
   const placed = new Int32Array(n)
   const count = (piece: KqmPiece, sign: number) => {
@@ -147,7 +145,7 @@ export function refineTierCrossPiece(
     return true
   }
   /** Whether `layout` with these pieces swapped in keeps within the limits */
-  const fitsWith = (swaps: readonly [number, KqmPiece][]) => {
+  const fitsWith = (swaps: readonly Swap[]) => {
     if (!limits) return true
     for (const [i, piece] of swaps) {
       count(layout[i], -1)
@@ -168,9 +166,9 @@ export function refineTierCrossPiece(
     }
   }
   const setPiece = (i: number, piece: KqmPiece) => {
-    pieceRolls(piece, specs[i], trialI, true)
-    shift(current[i], trialI)
-    current[i].set(trialI)
+    pieceRolls(piece, specs[i], trial, true)
+    shift(current[i], trial)
+    current[i].set(trial)
     count(layout[i], -1)
     count(piece, 1)
     layout[i] = piece
@@ -240,61 +238,75 @@ export function refineTierCrossPiece(
     return out
   }
 
-  for (;;) {
-    let bestSingle: { i: number; piece: KqmPiece; score: KqmScore } | undefined
-    const neigh = layout.map((_, i) => neighborsOf(i))
-    for (let i = 0; i < P; i++) {
-      for (const cand of neigh[i]) {
-        if (!fitsWith([[i, cand]])) continue
-        pieceRolls(cand, specs[i], trialI, true)
-        shift(current[i], trialI)
-        const s = scoreAt(problem, stats)
-        shift(trialI, current[i])
-        if (betterScore(s, bestSingle?.score ?? score))
-          bestSingle = { i, piece: cand, score: s }
-      }
-    }
-    if (bestSingle) {
-      setPiece(bestSingle.i, bestSingle.piece)
-      score = bestSingle.score
-      continue
-    }
-    if (!pairwise) break
-
-    let bestPair:
-      | { i: number; pi: KqmPiece; j: number; pj: KqmPiece; score: KqmScore }
-      | undefined
-    for (let i = 0; i < P; i++) {
-      for (let j = i + 1; j < P; j++) {
-        for (const ci of neigh[i]) {
-          pieceRolls(ci, specs[i], trialI, true)
-          shift(current[i], trialI)
-          for (const cj of neigh[j]) {
-            if (
-              !fitsWith([
-                [i, ci],
-                [j, cj],
-              ])
-            )
-              continue
-            pieceRolls(cj, specs[j], trialJ, true)
-            shift(current[j], trialJ)
-            const s = scoreAt(problem, stats)
-            shift(trialJ, current[j])
-            if (betterScore(s, bestPair?.score ?? score))
-              bestPair = { i, pi: ci, j, pj: cj, score: s }
-          }
-          shift(trialI, current[i])
-        }
-      }
-    }
-    if (bestPair) {
-      setPiece(bestPair.i, bestPair.pi)
-      setPiece(bestPair.j, bestPair.pj)
-      score = bestPair.score
-      continue
-    }
-    break
+  /** What each stat becomes with a piece's rolls instead of those it has now */
+  const rollsOf = (i: number, piece: KqmPiece) => {
+    const change = pieceRolls(piece, specs[i], new Float64Array(n), true)
+    for (let j = 0; j < n; j++)
+      change[j] = column[j] < 0 ? 0 : (change[j] - current[i][j]) * value[j]
+    return change
   }
-  return score
+  let swaps: Swap[][] = []
+  let best = -1
+  let bestScore = score
+  const list = createTryList(problem.tries, (id, total, deficit) => {
+    const own = { total, deficit }
+    if (!betterScore(own, bestScore)) return
+    best = id
+    bestScore = own
+  })
+  /** The changes tried: another swap that comes to the same is no other build */
+  const tried = new Set<number>()
+  const sum = new Float64Array(n)
+  const consider = (own: Swap[], ...changes: Float64Array[]) => {
+    if (!fitsWith(own)) return
+    let id = 0
+    for (let j = 0; j < n; j++) {
+      sum[j] = 0
+      for (const by of changes) sum[j] += by[j]
+      id += (sum[j] / value[j]) * APART[j]
+    }
+    id = Math.round(id * 1e9)
+    if (tried.has(id)) return
+    tried.add(id)
+    for (let j = 0; j < n; j++)
+      if (sum[j]) list.set(j, stats[column[j]] + sum[j])
+    list.add(swaps.push(own) - 1)
+  }
+  /** The best swap considered, made: whether there was one */
+  const make = (): boolean => {
+    list.finish()
+    const own = swaps[best]
+    swaps = []
+    tried.clear()
+    best = -1
+    if (!own) return false
+    for (const [i, piece] of own) setPiece(i, piece)
+    score = bestScore
+    return true
+  }
+
+  for (;;) {
+    list.from(stats)
+    const near = layout.map((_, i) =>
+      neighborsOf(i).map((piece) => ({ piece, change: rollsOf(i, piece) }))
+    )
+    near.forEach((pieces, i) => {
+      for (const { piece, change } of pieces) consider([[i, piece]], change)
+    })
+    if (make()) continue
+    if (!pairwise) return score
+    for (let i = 0; i < P; i++)
+      for (let j = i + 1; j < P; j++)
+        for (const a of near[i])
+          for (const b of near[j])
+            consider(
+              [
+                [i, a.piece],
+                [j, b.piece],
+              ],
+              a.change,
+              b.change
+            )
+    if (!make()) return score
+  }
 }

@@ -1,25 +1,26 @@
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { StatFilters } from '@genshin-optimizer/gi/db'
 import type { KqmSets } from '@genshin-optimizer/gi/solver'
 import {
   DEFICIT_TOL,
   KQM_TIER_MODEL,
   kqmTier,
+  prepareKqmWorkers,
   releaseKqmWorkers,
 } from '@genshin-optimizer/gi/solver'
 import { createKqmRunAdoption } from './kqmRunAdoption'
 import type { Missed } from './kqmRunEnergyMoves'
-import { createKqmRunProblems, keepRunWork, rootOf } from './kqmRunProblems'
+import {
+  createKqmRunProblems,
+  keepRunWork,
+  requiredRecharge,
+  rootOf,
+} from './kqmRunProblems'
 import { createKqmRunRounds } from './kqmRunRounds'
 import { createKqmRunSearches } from './kqmRunSearches'
 import { createKqmRunSettings } from './kqmRunSettings'
-import {
-  ADOPT_PASSES,
-  ADOPT_PASSES_FULL,
-  ADOPT_ROUNDS,
-  REPLAYS,
-} from './kqmSearchSizes'
+import { ADOPT_PASSES, ADOPT_ROUNDS, REPLAYS } from './kqmSearchSizes'
 import { better } from './kqmSpace'
+import { withoutTriedHits } from './kqmTeam'
 import type { KqmBuild, KqmResult, KqmRunArgs, KqmWeapon } from './kqmTypes'
 import { KQM_ONE_COPY } from './kqmWeaponSources'
 import { kqmCompareRefinements } from './kqmWeapons'
@@ -137,14 +138,11 @@ async function runKqm({
     comparison,
     database,
     from,
-    gender,
     inline,
     isCancelled,
     mainsSearched,
     onStep,
     skipRankings,
-    teamId,
-    teamOpt,
   })
   const {
     cancelled,
@@ -173,6 +171,7 @@ async function runKqm({
     lostOnOwnPlay,
     missedBest,
     missedEnergyPair,
+    missedEnergyPlan,
     missedFavonius,
     missedFavoniusTrim,
     missedHandoff,
@@ -193,10 +192,15 @@ async function runKqm({
     missedPair,
     missedHandoff,
     missedFavoniusTrim,
+    missedEnergyPlan,
   ]
 
   let preview: KqmResult | undefined
   try {
+    if (!inline && !from) {
+      builders?.prepare()
+      prepareKqmWorkers(teamOpt.kqm?.fullSearch)
+    }
     // the rotation at the KQM constellations, with no weapon or set effects yet (unless starting
     // from known scenario-base or refitted builds, so their fixed gear effects apply right away)
     if (!comparison && !initialPlayed)
@@ -205,15 +209,12 @@ async function runKqm({
     // (e.g. dropping Favonius for R1, or adding battery particles/C2/C4 energy), refit that
     // teammate's artifacts too (keeping their weapon & sets fixed) so team DPS prices it accurately.
     if (refitted && baseEr) {
-      const erFilterKey = JSON.stringify(['basic', 'enerRech_'])
-      const erOf = (f: StatFilters | undefined) =>
-        f?.[erFilterKey]?.find((s) => !s.disabled)?.value ?? 100
       const currentFilters = filtersFor(builds)
       for (const m of optimized) {
         const ck = m.characterKey
         if (refitted.has(ck) || keptMembers.has(ck) || !from?.[ck]) continue
         const prevEr = baseEr[ck] ?? 100
-        const nextEr = erOf(currentFilters[ck])
+        const nextEr = requiredRecharge(currentFilters[ck])
         if (Math.abs(nextEr - prevEr) > 0.5) {
           refitted.add(ck)
           lockRefitSpace(ck, from[ck]!)
@@ -367,10 +368,7 @@ async function runKqm({
         await rankAll()
         await rankOneCopy()
       }
-      const adoptPasses = runSettings.kqm.fullSearch
-        ? ADOPT_PASSES_FULL
-        : ADOPT_PASSES
-      if (comparison || pass >= adoptPasses) break
+      if (comparison || pass >= ADOPT_PASSES) break
       // (the builds so far, with these rankings, while a better one is looked for: later
       // rankings replace these, not change them)
       if (onEarly) {
@@ -436,7 +434,7 @@ async function runKqm({
       optimized: optimized.map((m) => m.characterKey),
       rounds: descent.rounds,
       tiers: KQM_TIER_MODEL,
-      played: played.value,
+      played: withoutTriedHits(played.value, builds),
     }
   }
 
