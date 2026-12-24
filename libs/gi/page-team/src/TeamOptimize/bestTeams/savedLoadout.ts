@@ -24,7 +24,7 @@ function onWornGear(database: ArtCharDatabase, member: TeamOptMember) {
  * The loadout a real member's saved switches and bonus stats come from: the open team's for its
  * members; else, of its loadouts on the gear it wears, the one in the team edited last; else the one
  * in the team edited last; else, in no team, the last one made. `team`: that team's name, when it is
- * not the open one
+ * not the open one and has one
  */
 export function savedLoadout(
   database: ArtCharDatabase,
@@ -50,7 +50,11 @@ export function savedLoadout(
     })
   const found =
     others.find(({ member }) => onWornGear(database, member)) ?? others[0]
-  if (found) return { teamChar: found.member.teamChar, team: found.team }
+  if (found)
+    return {
+      teamChar: found.member.teamChar,
+      ...(found.team && { team: found.team }),
+    }
   const teamChar = database.teamChars.values
     .filter((t) => t.key === characterKey)
     .at(-1)

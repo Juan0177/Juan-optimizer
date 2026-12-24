@@ -24,13 +24,18 @@ import type { i18n } from 'i18next'
 import { candidateTeams } from './candidates'
 import type { CandidateTeam, SearchSetting } from './candidateTeam'
 import { prepareTeam, searchSnapshot } from './candidateTeam'
-import { nextFull } from './finalists'
+import { firstFull, nextFull } from './finalists'
 import type { RotationLibrary } from './rotationLibrary'
 import type { Stage } from './searchClock'
 import { createSearchClock } from './searchClock'
 import type { BestTeamRow } from './searchRows'
 import { byRank, rowOf } from './searchRows'
-import { CANDIDATES_MAX, ESTIMATE_RUN, FULL_RUN } from './searchSizes'
+import {
+  CANDIDATES_MAX,
+  CANDIDATES_MIN,
+  ESTIMATE_RUN,
+  FULL_RUN,
+} from './searchSizes'
 
 export type { BestTeamRow } from './searchRows'
 
@@ -39,8 +44,12 @@ type Candidate = Awaited<
 >['candidates'][number]
 
 export interface BestTeamsProgress {
+  /** What runs now: a first full run comes among the estimates, to time them by */
   stage: Stage
-  /** The stage's runs, made and planned (planned can shrink on a slow machine) */
+  /**
+   * The stage's runs, made and planned. The plan changes with the machine's pace, but the part of it
+   * that is done never goes back
+   */
   done: number
   total: number
   /** The team being run (none: between two) */
@@ -66,6 +75,8 @@ export interface BestTeamsOutcome {
     noWeapon: number
     /** Not tried: too low a score, no time left, or the search stopped */
     notTried: number
+    /** Of those, the ones there was no time to estimate */
+    outOfTime: number
   }
   interrupted: boolean
   /** The time limit made it estimate or calculate fewer teams than it would have */
@@ -199,6 +210,7 @@ export async function findBestTeams({
     failed: 0,
     noWeapon: 0,
     notTried: 0,
+    outOfTime: 0,
   }
   let order: Candidate[] = []
   const rows = new Map<Candidate, BestTeamRow>()
@@ -306,12 +318,22 @@ export async function findBestTeams({
       player?.close()
     }
   }
+  const shown: Partial<Record<Stage, { done: number; total: number }>> = {}
   const report = (
     stage: Stage,
     done: number,
-    total: number,
+    planned: number,
     members?: CharacterKey[]
-  ) => onProgress?.({ stage, done, total, members, rows: ranked() })
+  ) => {
+    const last = shown[stage]
+    const most = last?.done
+      ? Math.floor((done * last.total) / last.done)
+      : planned
+    // (one is being run, unless it is the last word)
+    const total = Math.max(Math.min(planned, most), members ? done + 1 : done)
+    shown[stage] = { done, total }
+    onProgress?.({ stage, done, total, members, rows: ranked() })
+  }
 
   try {
     const found = await chosenCandidates(
@@ -336,7 +358,24 @@ export async function findBestTeams({
 
     // 1. a short run of each, within its share of the time and leaving that of the top 3's
     let tried = 0
+    let made = 0
+    /** A full run, reported first. True: cancelled */
+    const runFull = async (candidate: Candidate) => {
+      const waiting = [...rows.values()].filter((r) => r.stage === 'estimate')
+      const planned =
+        made + Math.min(clock.sizes(tried).finalists, waiting.length)
+      report('full', made, planned, candidate.members)
+      await nextPaint()
+      if (isCancelled() || (await calculate(candidate, 'full'))) return true
+      made++
+      return false
+    }
     for (const candidate of order) {
+      // (after the least there is of them, the best one's full run tells how long those take)
+      if (tried >= CANDIDATES_MIN && !made) {
+        const first = firstFull(rows)
+        if (first && (await runFull(first[0]))) return outcome(true)
+      }
       const planned = Math.min(order.length, clock.sizes(tried).candidates)
       if (tried >= planned) break
       report('estimate', tried, planned, candidate.members)
@@ -346,27 +385,21 @@ export async function findBestTeams({
       tried++
     }
     const unestimated = order.slice(tried)
+    left.outOfTime = unestimated.length
     budgetCut = unestimated.length > 0
 
     // 2. a full run of those that make the list or may reach its top 3 (`nextFull`)
-    let made = 0
     for (;;) {
       const { next, needed } = finalists()
       const candidate = next?.[0] ?? (needed ? unestimated.shift() : undefined)
       if (!candidate) break
+      left.outOfTime = unestimated.length
       if (!needed && !clock.fits()) {
         budgetCut = true
         break
       }
       if (next?.[1].erShort.length) shortSeen = true
-      const waiting = [...rows.values()].filter((r) => r.stage === 'estimate')
-      const planned =
-        made + Math.min(clock.sizes(tried).finalists, waiting.length)
-      report('full', made, Math.max(made + 1, planned), candidate.members)
-      await nextPaint()
-      if (isCancelled() || (await calculate(candidate, 'full')))
-        return outcome(true)
-      made++
+      if (await runFull(candidate)) return outcome(true)
     }
     report('full', made, made)
     return outcome(false)

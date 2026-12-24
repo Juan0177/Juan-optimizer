@@ -241,6 +241,14 @@ describe('the loadout a real member’s switches come from', () => {
     expect(from()).toEqual([{ atk: 2 }, 'newer'])
   })
 
+  it('names no team that has no name', () => {
+    const id = teamOf('some', 1, NEW)
+    database.teams.set(id, { name: '' })
+    expect(savedLoadout(database, 'Yelan', args.openTeamId)).toEqual({
+      teamChar: expect.objectContaining({ bonusStats: { atk: 1 } }),
+    })
+  })
+
   it('then the last one made, in no team', () => {
     loadout(1)
     loadout(2)

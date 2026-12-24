@@ -9,7 +9,7 @@ import {
   allArtifactSlotKeys,
   allSubstatKeys,
 } from '@genshin-optimizer/gi/consts'
-import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
+import type { ICachedArtifact, TeamOpt } from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { KQM_SUBSTAT_ROLLS } from '@genshin-optimizer/gi/solver'
 import { describe, expect, it } from 'vitest'
@@ -192,6 +192,35 @@ describe('usefulSubstats', () => {
     expect(useful).toContain('critDMG_')
     expect(useful).toContain('atk_')
     expect(useful).not.toContain('enerRech_')
+  })
+
+  it('reads the rules for gear from the attacks given, not from those stored', () => {
+    // (his weapon turns HP into Elemental Mastery once his Skill hits)
+    const { database, teamId, usefulOf } = teamOf(
+      [
+        ['KaedeharaKazuha', 'KeyOfKhajNisut'],
+        ['Xingqiu', 'DullBlade'],
+      ],
+      '',
+      false
+    )
+    const attacks: TeamOpt['attacks'] = {
+      KaedeharaKazuha: [
+        { path: ['skill', 'press'], hits: 1, hitMode: 'avgHit' },
+        { path: ['reaction', 'hydroSwirl'], hits: 3, hitMode: 'avgHit' },
+      ],
+    }
+    database.teams.set(teamId, { teamOpt: { ...initTeamOpt(), attacks: {} } })
+    expect(
+      usefulOf('KaedeharaKazuha', { ...initTeamOpt(), attacks })
+    ).toContain('hp_')
+    // (without a Skill hit the weapon does nothing for it)
+    expect(
+      usefulOf('KaedeharaKazuha', {
+        ...initTeamOpt(),
+        attacks: { KaedeharaKazuha: [attacks.KaedeharaKazuha![1]!] },
+      })
+    ).not.toContain('hp_')
   })
 
   it('has no answer for a team that deals no damage', () => {

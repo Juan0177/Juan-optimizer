@@ -6,15 +6,23 @@ export const SEARCH_BUDGET_SECONDS = 300
 export const ESTIMATE_SHARE = 0.5
 export const CANDIDATES_MAX = 40
 /** Estimated whatever the time: the open team and 5 more */
-const CANDIDATES_MIN = 6
+export const CANDIDATES_MIN = 6
 export const FINALISTS_MAX = 10
 /** The top 3: their full runs are made whatever the time */
 export const FINALISTS_MIN = 3
 /**
- * The least of its full run an estimate with TC members was seen to read (0.975 with two, 0.9026
- * with three): over this, it is the most the team can be expected to do
+ * How low an estimate may read against its full run, by the team's TC members (none: exact): over
+ * this, it is the most the team can be expected to do. From a handful of teams seen so far:
+ * re-measure with the timing tool (`ownMembersTiming.tool.test.ts`)
  */
-export const ESTIMATE_LOW = 0.9
+export const ESTIMATE_LOW: Readonly<Record<number, number>> = {
+  1: 0.97,
+  2: 0.93,
+  3: 0.88,
+  4: 0.78,
+}
+/** How many times its estimate's a full run is taken to last, until the search has timed one */
+export const FULL_OVER_ESTIMATE = 6
 
 /**
  * The run profiles of the two stages (spread into `optimizeTeamKqm`'s arguments). The engine's
@@ -39,19 +47,20 @@ const clamp = (value: number, min: number, max: number) =>
 
 /**
  * How many teams get a short run and how many of them a full one, for runs of these seconds, with
- * this much spent (seconds, short runs made): the short ones within their share, and leaving the
- * time of three full runs. Slow runs still get the least of each, which can take longer than
- * `SEARCH_BUDGET_SECONDS`. The full ones are what usually fits: the search makes as many as may
- * reach its top 3
+ * this much spent (seconds, of them `inFull` on full runs; runs made): the short ones within their
+ * share (full runs do not count in it), and leaving the time of the top 3's full runs not made yet.
+ * Slow runs still get the least of each, which can take longer than `SEARCH_BUDGET_SECONDS`. The
+ * full ones are what usually fits: the search makes as many as may reach its top 3
  */
 export function searchSizes(
   run: { estimate: number; full: number },
-  spent = { elapsed: 0, candidates: 0 }
+  spent = { elapsed: 0, candidates: 0, fulls: 0, inFull: 0 }
 ): { candidates: number; finalists: number } {
   const estimates =
     Math.min(
-      SEARCH_BUDGET_SECONDS * ESTIMATE_SHARE,
-      SEARCH_BUDGET_SECONDS - FINALISTS_MIN * run.full
+      SEARCH_BUDGET_SECONDS * ESTIMATE_SHARE + spent.inFull,
+      SEARCH_BUDGET_SECONDS -
+        Math.max(0, FINALISTS_MIN - spent.fulls) * run.full
     ) - spent.elapsed
   const candidates = clamp(
     spent.candidates + Math.max(0, Math.floor(estimates / run.estimate)),

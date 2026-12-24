@@ -29,10 +29,33 @@ describe('how many teams a search tries', () => {
   it('counts the time spent and the runs made', () => {
     const run = { estimate: 5, full: 40 }
     // (100 s gone, 50 left of the estimates' half: 10 more)
-    expect(searchSizes(run, { elapsed: 100, candidates: 12 })).toEqual({
+    expect(
+      searchSizes(run, {
+        elapsed: 100,
+        candidates: 12,
+        fulls: 0,
+        inFull: 0,
+      })
+    ).toEqual({
       candidates: 22,
       finalists: 3,
     })
+  })
+
+  it('keeps the time of the full runs not made yet, the made one out of the estimates’ share', () => {
+    const run = { estimate: 10, full: 70 }
+    // (60 s of estimates and one full run: 30 s before the time of the other two)
+    expect(
+      searchSizes(run, { elapsed: 130, candidates: 6, fulls: 1, inFull: 70 })
+        .candidates
+    ).toBe(9)
+    // (each full run 20 s: 90 s of the estimates' own 150 left)
+    expect(
+      searchSizes(
+        { estimate: 10, full: 20 },
+        { elapsed: 80, candidates: 6, fulls: 1, inFull: 20 }
+      ).candidates
+    ).toBe(15)
   })
 
   it('at the measured times, all the candidates and more than three finalists', () => {

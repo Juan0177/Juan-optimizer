@@ -76,6 +76,7 @@ describe('findBestTeams', () => {
         failed: 0,
         noWeapon: 0,
         notTried: 0,
+        outOfTime: 0,
       },
       interrupted: false,
       budgetCut: false,
@@ -237,7 +238,8 @@ describe('findBestTeams', () => {
     })
     expect(out.interrupted).toBe(true)
     expect(out.rows).toHaveLength(2)
-    expect(out.left.notTried).toBe(2)
+    // (it was stopped: time left out none)
+    expect(out.left).toMatchObject({ notTried: 2, outOfTime: 0 })
     expect(stored(database)).toBe(before)
     expect(releaseKqmBuilders).toHaveBeenCalledWith(0)
     expect(releaseKqmWorkers).toHaveBeenCalledWith(0)
@@ -326,6 +328,7 @@ describe('findBestTeams', () => {
       failed: 0,
       noWeapon: 0,
       notTried: 7,
+      outOfTime: 0,
     })
   })
 

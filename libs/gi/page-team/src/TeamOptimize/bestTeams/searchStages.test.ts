@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { FindBestTeamsArgs } from './search'
+import type { BestTeamsProgress, FindBestTeamsArgs } from './search'
 import { findBestTeams } from './search'
 import { SEARCH_BUDGET_SECONDS } from './searchSizes'
 import {
@@ -45,7 +45,13 @@ describe('the time a search takes', () => {
         others.slice(i + j + 2).map((c): CharacterKey[] => ['HuTao', a, b, c])
       )
   )
-  const timed = (count: number, cost: (stage: string, n: number) => number) => {
+  const timed = (
+    count: number,
+    cost: (stage: string, n: number) => number,
+    /** The places of the teams whose estimate is short of Energy Recharge */
+    short: (place: number) => boolean = () => false
+  ) => {
+    const seen: BestTeamsProgress[] = []
     let ms = 0
     let n = 0
     const starts: { stage: string; at: number; team: string }[] = []
@@ -62,9 +68,18 @@ describe('the time a search takes', () => {
       starts.push({ stage, at: ms / 1000, team })
       ms += cost(stage, n++) * 1000
       const place = teams.findIndex((t) => trio(...t.slice(1)) === team)
-      return resultOf(a, place === count - 1 ? 1 : 100 + place)
+      return resultOf(a, place === count - 1 ? 1 : 100 + place, {
+        estimate: short(place) ? ['HuTao'] : [],
+        full: [],
+      })
     })
     return {
+      seen,
+      /** The full runs' places: the best has the highest */
+      places: () =>
+        starts
+          .filter((s) => s.stage === 'full')
+          .map((s) => teams.findIndex((t) => trio(...t.slice(1)) === s.team)),
       starts,
       open: trio(...teams.at(-1)!.slice(1)),
       seconds: () => ms / 1000,
@@ -74,6 +89,7 @@ describe('the time a search takes', () => {
           ...args,
           openTeamId,
           run,
+          onProgress: (p) => seen.push(p),
           now: () => ms,
           choose: async (a) => {
             ms += selection * 1000
@@ -87,26 +103,28 @@ describe('the time a search takes', () => {
     const t = timed(40, (stage) => (stage === 'full' ? 10.4 : 2.6))
     const out = await t.search()
     expect(t.of('estimate')).toHaveLength(40)
-    // (third: 136; 0.975 of 126 and up over 0.9 reach it: 13 teams, and the open one)
-    expect(t.of('full')).toHaveLength(14)
+    // (the best of the first six; the top 3; the open one; those whose estimate, by how many TC
+    // members they have, may be of 136 or more)
+    expect(t.places()).toEqual([4, 38, 37, 39, 36, 35, 34, 33, 32, 31, 30])
     expect(t.starts[0]!.team).toBe(t.open)
     // (after the top 3)
     expect(t.of('full')[3]!.team).toBe(t.open)
     expect(out).toMatchObject({ budgetCut: false, close: 0 })
     expect(out.rows.map((r) => r.stage)).toEqual([
-      ...Array(14).fill('full'),
-      ...Array(26).fill('estimate'),
+      ...Array(11).fill('full'),
+      ...Array(29).fill('estimate'),
     ])
-    expect(out.rows[13]!.current).toBe(true)
+    expect(out.rows[10]!.current).toBe(true)
     expect(t.seconds()).toBeLessThanOrEqual(SEARCH_BUDGET_SECONDS)
   })
 
   it('tells how many teams that may reach the top 3 it had no time for', async () => {
     const t = timed(40, (stage) => (stage === 'full' ? 20 : 2.6))
     const out = await t.search()
-    // (196 s after the estimates: 9 runs, one the open team's, of the 13)
     expect(t.of('full')).toHaveLength(9)
-    expect(out).toMatchObject({ budgetCut: true, close: 5 })
+    expect(out).toMatchObject({ budgetCut: true, close: 2 })
+    // (only full runs were cut)
+    expect(out.left.outOfTime).toBe(0)
     expect(t.seconds()).toBeLessThanOrEqual(SEARCH_BUDGET_SECONDS)
   })
 
@@ -118,13 +136,13 @@ describe('the time a search takes', () => {
     expect(t.of('full')).toHaveLength(3)
     expect(t.seconds()).toBe(SEARCH_BUDGET_SECONDS)
     expect(out).toMatchObject({ budgetCut: true, interrupted: false, tried: 8 })
-    expect(out.left.notTried).toBe(32)
+    expect(out.left).toMatchObject({ notTried: 32, outOfTime: 32 })
   })
 
   it('the choice of the candidates counts in the estimates’ time', async () => {
     const t = timed(40, (stage) => (stage === 'full' ? 10.4 : 2.6))
     await t.search(100)
-    // (19 of 2.6 s in the 50 s left)
+    // (19 of 2.6 s in the 50 s left, the full run among them not counted)
     expect(t.of('estimate')).toHaveLength(19)
   })
 
@@ -137,6 +155,73 @@ describe('the time a search takes', () => {
     // (no more than that: 5 + 6 x 20 + 3 x 80)
     expect(t.seconds()).toBe(365)
     expect(out.budgetCut).toBe(true)
+  })
+
+  it('a full run far longer than the estimates tell stops them at the least', async () => {
+    const t = timed(40, (stage) => (stage === 'full' ? 90 : 10))
+    await t.search()
+    expect(t.of('estimate')).toHaveLength(6)
+    expect(t.of('full')).toHaveLength(3)
+    expect(t.seconds()).toBe(330)
+  })
+
+  it('runs the best of the first six in full at once, once, and not the open team', async () => {
+    const t = timed(12, (stage) => (stage === 'full' ? 10.4 : 2.6))
+    const out = await t.search()
+    expect(t.starts.slice(0, 8).map((s) => s.stage)).toEqual([
+      ...Array(6).fill('estimate'),
+      'full',
+      'estimate',
+    ])
+    expect(t.places()[0]).toBe(4)
+    expect(t.places().filter((p) => p === 4)).toHaveLength(1)
+    expect(t.of('estimate')).toHaveLength(12)
+    expect(out.rows.find((r) => r.dps === 104)!.stage).toBe('full')
+  })
+
+  it('leaves out of that first full run the teams short of ER', async () => {
+    const t = timed(
+      12,
+      () => 1,
+      (place) => place === 4
+    )
+    await t.search()
+    expect(t.places()[0]).toBe(3)
+  })
+
+  it('has no such run while all are short of ER, but as soon as one is not', async () => {
+    const t = timed(
+      12,
+      () => 1,
+      (place) => place !== 6
+    )
+    await t.search()
+    // (the open team and places 0 to 6: the eighth)
+    expect(t.starts.findIndex((s) => s.stage === 'full')).toBe(8)
+    expect(t.places()[0]).toBe(6)
+  })
+
+  it('the progress never goes back within a stage', async () => {
+    for (const cost of [
+      (stage: string) => (stage === 'full' ? 10.4 : 2.6),
+      (stage: string, n: number) => (stage === 'full' ? 20 : n < 9 ? 12 : 3),
+    ]) {
+      const t = timed(40, cost)
+      await t.search()
+      expect(new Set(t.seen.map((p) => p.stage)).size).toBe(2)
+      for (const stage of ['estimate', 'full']) {
+        const of = t.seen.filter((p) => p.stage === stage)
+        for (const [i, p] of of.entries()) {
+          const before = of[i - 1]
+          expect(p.total).toBeGreaterThanOrEqual(p.done)
+          if (!before) continue
+          expect(p.done).toBeGreaterThanOrEqual(before.done)
+          expect(p.done / p.total).toBeGreaterThanOrEqual(
+            before.done / before.total
+          )
+        }
+      }
+    }
   })
 
   it('runs that get slower midway start none that would pass the budget', async () => {
@@ -156,7 +241,10 @@ describe('the time a search takes', () => {
     )
     await t.search()
     const last = t.of('estimate').at(-1)!
-    expect(last.at + 15).toBeLessThanOrEqual(SEARCH_BUDGET_SECONDS / 2)
+    // (the full run among them is not of that half)
+    const inFull = 10 * t.of('full').filter((s) => s.at < last.at).length
+    expect(inFull).toBe(10)
+    expect(last.at + 15 - inFull).toBeLessThanOrEqual(SEARCH_BUDGET_SECONDS / 2)
     expect(t.of('estimate').length).toBeLessThan(40)
     expect(t.seconds()).toBeLessThanOrEqual(SEARCH_BUDGET_SECONDS)
   })
@@ -209,8 +297,8 @@ describe('the full runs', () => {
       [A]: 900,
       [B]: 800,
       [C]: 700,
-      // (629 over 0.9 is 699; 630 would do)
-      [SHORT]: { estimate: 629, full: 5000 },
+      // (one TC member: 678 over 0.97 is 699)
+      [SHORT]: { estimate: 678, full: 5000 },
     })
     expect(fulls).toEqual([A, C])
     expect(order.at(-1)).toBe(SHORT)
