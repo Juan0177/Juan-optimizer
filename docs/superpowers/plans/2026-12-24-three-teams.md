@@ -160,7 +160,7 @@ How it goes (each number a constant above):
 
 ### Task 9: Texts and whole check
 
-- [ ] **Step 1:** `README.md`: a line in the list of JuanLab additions. (`CHANGELOG.md` is generated from upstream's `changelog.json`: no entry.)
+- [ ] **Step 1:** `README.md`: extend the existing "Trova i team migliori" entry. Both `juanlab.json`: an entry at the top of the `changelog`, as the earlier ones.
 - [ ] **Step 2:** Run `npx vitest run src/TeamOptimize/bestTeams`, then `TEST_TIER=slow npx vitest run src/TeamOptimize/bestTeams`, typecheck, `npx biome check libs/gi/page-team`, `npx nx build frontend`. Expected: all pass. `git status`: nothing but this feature's files.
 - [ ] **Step 3:** In Chromium at 1280 and 360 px, in Italian: search with 3 and with 6 mains at both difficulties, stop one midway, save, open each saved team and compare its time with the row's (2%); the `PS ÷ DPS` tag at every place of the Global Constraints; no console error, no overflow. Record the seconds of each search and its runs in the spec under **Durata**; over 520 s with 6 mains: lower `FIRST_LIMIT` or `SEED`, not the full runs.
 - [ ] **Step 4:** Commit and push.
