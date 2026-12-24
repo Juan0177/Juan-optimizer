@@ -14,6 +14,7 @@ import { Field, Progress, shareDone } from './DialogParts'
 import { DialogShell } from './DialogShell'
 import { saveKeepingResult } from './keptResult'
 import { RollsSelect } from './RollsSelect'
+import type { SaveRow } from './SaveButton'
 import type { BestTeamRow } from './searchRows'
 import { choiceKey, useSearch } from './useBestTeams'
 import { useChoice } from './useChoice'
@@ -24,7 +25,11 @@ interface Props {
   /** Opened from KQM Theorycrafting, else from Team optimize */
   kqm: boolean
   /** Saves a row as a new team; without it there is no Save */
-  onSave?: (row: BestTeamRow) => void | Promise<void>
+  onSave?: SaveRow
+  /** The team a row was saved as, while it is there */
+  savedAs?: (row: BestTeamRow) => string | undefined
+  /** Opens a saved team */
+  onOpenTeam?: (teamId: string) => void
 }
 
 /** Closing it cancels a running search; a finished one is shown again at the next opening */
@@ -37,7 +42,14 @@ export function BestTeamsDialog({ open, ...props }: Props & { open: boolean }) {
   )
 }
 
-function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
+function OpenDialog({
+  onClose,
+  teamId,
+  kqm,
+  onSave,
+  savedAs,
+  onOpenTeam,
+}: Props) {
   const { t, i18n } = useTranslation('juanlab')
   const database = useDatabase()
   const { state, start, stop, before } = useSearch(teamId, kqm)
@@ -272,7 +284,11 @@ function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
             stale={stale}
             changed={!!done?.changed}
             openTeamId={teamId}
+            savedAs={savedAs}
+            onOpenTeam={onOpenTeam}
+            // (not while it runs: what a save adds would count as a change to the search's data)
             onSave={
+              done &&
               onSave &&
               ((row) =>
                 saveKeepingResult(database, teamId, kqm, i18n.language, () =>

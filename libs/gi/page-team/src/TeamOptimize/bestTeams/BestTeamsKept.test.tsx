@@ -16,6 +16,7 @@ import {
   findBestTeams,
   heldSearch,
   open,
+  openTeamIs,
   outcome,
   row,
   rows,
@@ -297,10 +298,13 @@ describe('a kept row', () => {
     // (what the search itself made or worked out is still its own)
     expect(member('Zhongli').getByText(/FavoniusLance/)).toBeTruthy()
     expect(member('Yelan').getByText('ER 164.0% (180.0% needed)')).toBeTruthy()
-    expect(save().disabled).toBe(true)
+    // (it can still have the focus, and says why it does nothing)
+    expect(save().disabled).toBe(false)
+    expect(save().getAttribute('aria-disabled')).toBe('true')
+    const [reason] = save().getAttribute('aria-describedby')!.split(' ')
+    expect(document.getElementById(reason!)!.textContent).toBe(why)
     fireEvent.click(save())
     expect(onSave).not.toHaveBeenCalled()
-    expect(within(rows()[0]!).getByLabelText(why)).toBeTruthy()
   })
 
   it('of other choices only shows its gear and can be saved', async () => {
@@ -313,8 +317,23 @@ describe('a kept row', () => {
     expect(stale()).toBeTruthy()
     const member = await details()
     expect(member('Hu Tao').getByText(/StaffOfHoma/)).toBeTruthy()
-    expect(screen.queryByLabelText(why)).toBeNull()
+    expect(screen.queryByText(why)).toBeNull()
+    expect(save().getAttribute('aria-disabled')).toBeNull()
     fireEvent.click(save())
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
+  })
+
+  it('is the current team only while the open team has its members', async () => {
+    findBestTeams.mockResolvedValue(
+      outcome({ rows: [row({ current: true }), row({ dps: 1 })] })
+    )
+    const view = await open()
+    await search()
+    expect(screen.getByText('Current team')).toBeTruthy()
+    view.unmount()
+    openTeamIs([...libraryTeam.slice(1), 'Bennett'])
+    render(<Dialog />)
+    expect(rows()).toHaveLength(2)
+    expect(screen.queryByText('Current team')).toBeNull()
   })
 })

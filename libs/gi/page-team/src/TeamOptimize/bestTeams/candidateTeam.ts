@@ -127,11 +127,15 @@ const loadoutDatum = (
   compareBuildTcId: '',
 })
 
-/** A member of the copy: a real one on the build and the switches it has, a TC one with none */
-function addMember(
-  { snapshot, work, openTeamId }: SearchSetting,
+/** A member added to `work`: a real one on the build and the switches it has, a TC one with none */
+export function addMember(
+  {
+    snapshot,
+    work,
+    openTeamId,
+  }: Pick<SearchSetting, 'snapshot' | 'work' | 'openTeamId'>,
   characterKey: CharacterKey,
-  source: MemberSource,
+  source: { kind: 'own'; from: 'team' | 'equipped' } | { kind: 'tc' },
   saved: TeamCharacter | undefined
 ): LoadoutDatum {
   work.chars.getWithInitWeapon(characterKey)
@@ -160,9 +164,39 @@ function addMember(
   )
 }
 
+/**
+ * The members in the order the team has them (the open team's own, when it is that one), and who is
+ * on the field
+ */
+export function teamOrder(
+  { snapshot, openTeamId, kqmTab }: TabOf,
+  members: readonly CharacterKey[]
+) {
+  const openMembers = teamOptMembers(snapshot, openTeamId).map(
+    (m) => m.characterKey
+  )
+  const isOpen =
+    openMembers.length === members.length &&
+    members.every((k) => openMembers.includes(k))
+  return {
+    isOpen,
+    order: isOpen ? openMembers : [...members],
+    onField: isOpen
+      ? tabTeamOpt(snapshot, openTeamId, kqmTab).onField
+      : members[0],
+  }
+}
+
+type TabOf = Pick<SearchSetting, 'snapshot' | 'openTeamId' | 'kqmTab'>
+
 /** The open tab's settings for another team: all that belongs to its members or rotation left out */
-function candidateSettings(
-  { snapshot, openTeamId, kqmTab, standard }: SearchSetting,
+export function candidateSettings(
+  {
+    snapshot,
+    openTeamId,
+    kqmTab,
+    standard,
+  }: TabOf & Pick<SearchSetting, 'standard'>,
   sources: CandidateTeam['sources'],
   onField: CharacterKey | undefined
 ): TeamOpt {
@@ -331,18 +365,8 @@ export async function prepareTeam(
       )
     : teamSources(snapshot, members, openTeamId)
   if (!sources) return 'conflicts'
-  const openMembers = teamOptMembers(snapshot, openTeamId).map(
-    (m) => m.characterKey
-  )
-  const isOpen =
-    openMembers.length === members.length &&
-    members.every((k) => openMembers.includes(k))
-  const order = isOpen ? openMembers : [...members]
-  const teamOpt = candidateSettings(
-    setting,
-    sources,
-    isOpen ? tabTeamOpt(snapshot, openTeamId, kqmTab).onField : order[0]
-  )
+  const { isOpen, order, onField } = teamOrder(setting, members)
+  const teamOpt = candidateSettings(setting, sources, onField)
   const own = order.filter((k) => sources[k]?.kind === 'own')
   const tc = order.filter((k) => !own.includes(k))
   if (tc.some((k) => !kqmWeapons(k, teamOpt.kqm).length)) return 'noWeapon'

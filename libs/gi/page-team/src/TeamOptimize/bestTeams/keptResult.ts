@@ -122,16 +122,25 @@ function hash(text: string): string {
   return `${b >>> 0}.${a >>> 0}`
 }
 
-/** Saves a row: the team it makes is no change to the data its result comes from */
-export async function saveKeepingResult(
+let last: Promise<unknown> = Promise.resolve()
+/**
+ * Saves a row: the team it makes is no change to the data its result comes from. One at a time, or
+ * what one adds would count as a change for the other
+ */
+export function saveKeepingResult<T>(
   database: ArtCharDatabase,
   teamId: string,
   kqm: boolean,
   language: string,
-  save: () => void | Promise<void>
-) {
-  const result = keptResult(database, teamId, kqm, language)
-  const current = result && result.data === dataStamp(database, teamId)
-  await save()
-  if (current) result.data = dataStamp(database, teamId)
+  save: () => T | Promise<T>
+): Promise<T> {
+  const next = last.then(async () => {
+    const result = keptResult(database, teamId, kqm, language)
+    const current = result && result.data === dataStamp(database, teamId)
+    const saved = await save()
+    if (current) result.data = dataStamp(database, teamId)
+    return saved
+  })
+  last = next.catch(() => undefined)
+  return next
 }

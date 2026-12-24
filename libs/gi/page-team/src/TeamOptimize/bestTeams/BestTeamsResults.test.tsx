@@ -11,6 +11,7 @@ import {
   heldSearch,
   onClose,
   open,
+  openTeamIs,
   outcome,
   results,
   row,
@@ -38,6 +39,7 @@ describe('the results', () => {
   })
 
   it('marks the open team’s row and says how many teams were tried', async () => {
+    openTeamIs(second().members)
     await open()
     await search()
     expect(within(rows()[1]!).getByText('Current team')).toBeTruthy()
@@ -46,6 +48,7 @@ describe('the results', () => {
   })
 
   it('adds the open team under the top 3 without a place (more may lie between), and never an estimate', async () => {
+    openTeamIs(second().members)
     findBestTeams.mockResolvedValue(
       outcome({
         rows: [

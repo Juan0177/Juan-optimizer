@@ -82,6 +82,7 @@ import { useNavigate } from 'react-router-dom'
 import { EnemySetup } from '../Enemy/EnemySetup'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { kqmTheorycraftingEnabled } from '../featureFlags'
+import { BestTeamsButton } from './bestTeams/BestTeamsButton'
 import { BuildCharacterNotice } from './BuildCharacterNotice'
 import {
   buffsForAttacker,
@@ -1303,6 +1304,10 @@ export default function TeamBuildWorkspace({
                 </Button>
               </span>
             </Tooltip>
+          )}
+          {/* juanlab: find the best teams (KQM's is with its Setup's run controls) */}
+          {mode === 'inventory' && (
+            <BestTeamsButton teamId={teamId} kqm={false} disabled={running} />
           )}
           <Box sx={{ flexGrow: 1 }} />
           {!!attackCount &&

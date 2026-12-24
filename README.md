@@ -96,6 +96,12 @@ Ogni modifica propria del fork porta il commento `juanlab`, così si ritrova con
   sorgente del fork e Stellar.
 - **Design** (`libs/gi/theme/src/Theme.tsx`): palette "Notte JuanLab" (blu notte, oro per le azioni, azzurro per le
   informazioni), superfici piatte senza gradienti decorativi e angoli contenuti come in Genshin Optimizer.
+- **Trova i team migliori** (`libs/gi/page-team/src/TeamOptimize/bestTeams/`, pulsante in Team optimize e in KQM
+  Theorycrafting): scelto il personaggio in campo, prova terne di compagni tra quelli indicati e mostra i 3 team con più DPS.
+  Chi ha arma e 5 manufatti gioca con la sua build vera, mai cambiata; gli altri con una build TC ai roll scelti. Un
+  risultato si salva come nuovo team; senza salvare, il database non cambia. Nel motore c'è solo l'aggancio
+  `KqmRunArgs.own` (membri che tengono la loro build, `engine/packages/optimizers/kqm/src/kqmOwnMembers.ts`). Le rotazioni
+  pronte sono in `rotationLibrary.json`, generato dal database di KQM con lo strumento in `tools/rotation-library/`.
 - **Barra di navigazione in alto o laterale** (`libs/gi/ui/src/juanlab/navLayout.tsx`, scelta in Impostazioni e
   salvata nel browser): la laterale vale sugli schermi larghi, sul telefono resta il menu a scomparsa.
 - **Italiano** come lingua predefinita (`libs/gi/i18n/src/i18n.ts`) e nomi delle statistiche in italiano

@@ -2,27 +2,20 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import {
-  Box,
-  Button,
-  Collapse,
-  Skeleton,
-  Tooltip,
-  Typography,
-} from '@mui/material'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Box, Button, Collapse, Skeleton, Typography } from '@mui/material'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatGain, formatRateFull } from '../format'
 import { MemberAvatar } from '../MemberAvatar'
-import { DrawnCheck, ease, riseInSx } from '../motion'
+import { ease, riseInSx } from '../motion'
 import { hairline, numSx, type } from '../ui'
 import { BestTeamDetails } from './BestTeamDetails'
 import { characterName, OneLineName } from './characterName'
 import { Mark, RotationMark, Warnings } from './RowMarks'
+import type { SaveRow } from './SaveButton'
+import { SaveButton } from './SaveButton'
 import { SourceChip } from './SourceChip'
 import type { BestTeamRow } from './searchRows'
-
-type Save = (row: BestTeamRow) => void | Promise<void>
 
 /** As tall as a row while the search runs, so that the list keeps its height as they come */
 const ROW = { xs: 192, sm: 101 }
@@ -70,7 +63,10 @@ export function BestTeamRowItem({
   openTeamId,
   running,
   changed,
+  current,
   onSave,
+  savedAs,
+  onOpenTeam,
 }: {
   row: BestTeamRow
   /** Absent: it is not known */
@@ -82,7 +78,11 @@ export function BestTeamRowItem({
   running: boolean
   /** The builds it was made from are no longer the same */
   changed: boolean
-  onSave?: Save
+  /** It is still the open team */
+  current: boolean
+  onSave?: SaveRow
+  savedAs?: (row: BestTeamRow) => string | undefined
+  onOpenTeam?: (teamId: string) => void
 }) {
   const { t, i18n } = useTranslation(['juanlab', 'charNames_gen'])
   const { gender } = useDBMeta()
@@ -169,7 +169,7 @@ export function BestTeamRowItem({
           }
         >
           <RotationMark row={row} nameOf={nameOf} />
-          {row.current && <Mark tone="current">{t('bestTeams.current')}</Mark>}
+          {current && <Mark tone="current">{t('bestTeams.current')}</Mark>}
           <Warnings row={row} nameOf={nameOf} short={running} />
         </Box>
         <Box
@@ -181,7 +181,15 @@ export function BestTeamRowItem({
             gap: 0.75,
           }}
         >
-          {onSave && <SaveButton row={row} changed={changed} onSave={onSave} />}
+          {onSave && (
+            <SaveButton
+              row={row}
+              changed={changed}
+              onSave={onSave}
+              savedAs={savedAs}
+              onOpenTeam={onOpenTeam}
+            />
+          )}
           <Button
             size="small"
             color="inherit"
@@ -276,63 +284,5 @@ function Member({
         )}
       </Box>
     </Box>
-  )
-}
-
-/** Saves the row as a team: once, unless it fails; never with builds that are not its own any more */
-function SaveButton({
-  row,
-  changed,
-  onSave,
-}: {
-  row: BestTeamRow
-  changed: boolean
-  onSave: Save
-}) {
-  const { t } = useTranslation('juanlab')
-  const [state, setState] = useState<'saving' | 'saved' | 'failed'>()
-  const gone = useRef(false)
-  useEffect(() => {
-    gone.current = false
-    return () => {
-      gone.current = true
-    }
-  }, [])
-  const save = async () => {
-    setState('saving')
-    let next: 'saved' | 'failed' = 'saved'
-    try {
-      await onSave(row)
-    } catch (e) {
-      console.error(e)
-      next = 'failed'
-    }
-    if (!gone.current) setState(next)
-  }
-  return (
-    <>
-      {state === 'failed' && (
-        <Typography
-          role="alert"
-          sx={{ ...type.label, color: 'error.main', alignSelf: 'center' }}
-        >
-          {t('bestTeams.saveFailed')}
-        </Typography>
-      )}
-      <Tooltip arrow title={changed ? t('bestTeams.saveStale') : ''}>
-        <span>
-          <Button
-            size="small"
-            variant="contained"
-            color="secondary"
-            disabled={changed || state === 'saving' || state === 'saved'}
-            startIcon={state === 'saved' ? <DrawnCheck /> : undefined}
-            onClick={save}
-          >
-            {t('bestTeams.save')}
-          </Button>
-        </span>
-      </Tooltip>
-    </>
   )
 }

@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-24",
+        "title": "Find the best teams",
+        "summary": "New in Team optimize and KQM Theorycrafting: choose who is on the field and the characters to consider, and see the 3 teams with the most DPS.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Find the best teams**, in Team optimize and KQM Theorycrafting: characters with a weapon and 5 artifacts join with their own build, unchanged, the others with a TC build at the rolls you choose. A result can be saved as a new team, with its rotation."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Update to Stellar Optimizer 1.114.1",
         "summary": "Stellar Optimizer 1.113.0 to 1.114.1 arrive: KQM finds its builds about three times faster, and better ones for some teams, the Teams page can sort by DPS, by cost or by hand and group teams by on-field DPS, and Team optimize's equipment ranking shows the next best builds in the same sets.",
         "sections": [
@@ -2455,6 +2468,9 @@
     "details": "Details",
     "save": "Save as a new team",
     "saveFailed": "Team not saved. Try again.",
+    "saved": "Saved",
+    "openSaved": "Saved: open the team",
+    "savedTeam": "Saved as a new team",
     "saveStale": "Recalculate before saving: the builds have changed"
   }
 }

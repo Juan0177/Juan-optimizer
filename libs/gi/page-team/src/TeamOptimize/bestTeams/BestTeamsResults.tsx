@@ -1,13 +1,30 @@
 // juanlab: find the best teams, the top 3 and what the search says of them
+import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
 import { Box, Typography } from '@mui/material'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyLine, insetSx, numSx, type } from '../ui'
 import { BestTeamRowItem, RowSkeleton } from './BestTeamRowItem'
 import { Mark } from './RowMarks'
+import type { SaveRow } from './SaveButton'
 import type { BestTeamsOutcome } from './search'
 import type { BestTeamRow } from './searchRows'
 import { shownRows, TOP } from './shownRows'
+
+/** The open team's members, in one text to compare */
+function useOpenMembers(teamId: string) {
+  const database = useDatabase()
+  const team = useTeam(teamId)
+  return useMemo(
+    () =>
+      (team?.loadoutData ?? [])
+        .flatMap((d) => database.teamChars.get(d?.teamCharId)?.key ?? [])
+        .sort()
+        .join(),
+    [database, team]
+  )
+}
 
 export function BestTeamsResults({
   rows,
@@ -16,6 +33,8 @@ export function BestTeamsResults({
   changed,
   openTeamId,
   onSave,
+  savedAs,
+  onOpenTeam,
 }: {
   rows: readonly BestTeamRow[]
   /** Absent while the search runs: the rows are those found so far */
@@ -25,10 +44,18 @@ export function BestTeamsResults({
   /** From data changed since: today's builds are not those of the rows */
   changed: boolean
   openTeamId: string
-  onSave?: (row: BestTeamRow) => void | Promise<void>
+  onSave?: SaveRow
+  savedAs?: (row: BestTeamRow) => string | undefined
+  onOpenTeam?: (teamId: string) => void
 }) {
   const { t } = useTranslation('juanlab')
-  const shown = shownRows(rows)
+  const openMembers = useOpenMembers(openTeamId)
+  // (its members may have changed since: then it is a team like the others)
+  const isCurrent = ({ current, members }: BestTeamRow) =>
+    current && [...members].sort().join() === openMembers
+  const shown = shownRows(rows).filter(
+    ({ row, place }) => place || isCurrent(row)
+  )
   const top = shown.filter(({ place }) => place)
   const left = outcome?.left
   // (stopped: there are fewer because of that)
@@ -103,7 +130,10 @@ export function BestTeamsResults({
               openTeamId={openTeamId}
               running={!outcome}
               changed={changed}
+              current={isCurrent(row)}
               onSave={onSave}
+              savedAs={savedAs}
+              onOpenTeam={onOpenTeam}
             />
           ))}
           {!outcome &&

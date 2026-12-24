@@ -16,6 +16,7 @@ import {
 import { StrictMode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
+import { BestTeamsButton } from './BestTeamsButton'
 import { BestTeamsDialog } from './BestTeamsDialog'
 import type { BestTeamsOutcome, FindBestTeamsArgs } from './search'
 import type { BestTeamRow } from './searchRows'
@@ -127,6 +128,7 @@ vi.setConfig({ testTimeout: 30_000 })
 configure({ asyncUtilTimeout: 10_000 })
 
 // (from here: a test file's own import would come before the mock)
+export const TheButton = BestTeamsButton
 export const useTexts = (ns: string) => useTranslation(ns)
 export const { findBestTeams, searchMainRolls, loadRotationLibrary } = mocks
 /** (the texts stay English) */
@@ -234,6 +236,15 @@ export const third = () =>
       adaptedFrom: libraryTeam,
     },
   })
+/** The open team has other members */
+export const openTeamIs = (members: BestTeamRow['members']) =>
+  database.teams.set(teamId, (team) => {
+    team.loadoutData = members.map((key, i) => ({
+      ...team.loadoutData[i]!,
+      teamCharId: database.teamChars.new(key),
+    }))
+  })
+
 export function outcome(
   over: Partial<BestTeamsOutcome> = {}
 ): BestTeamsOutcome {
@@ -256,7 +267,7 @@ export function outcome(
   }
 }
 
-const theme = createTheme({
+export const theme = createTheme({
   palette: {
     mode: 'dark',
     ...Object.fromEntries(
