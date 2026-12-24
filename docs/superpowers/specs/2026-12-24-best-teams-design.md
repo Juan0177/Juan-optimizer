@@ -1,6 +1,6 @@
 # Trova i team migliori: design
 
-Stato: in attesa di approvazione. Nessun codice scritto.
+Stato: approvato dall’utente il 24/12/2026.
 
 ## Intento
 Dato il personaggio in campo (main DPS), l'app cerca i tre compagni migliori e mostra una **top 3 per DPS del team**.
@@ -14,6 +14,7 @@ Perché (lettura nostra, non detta dall'utente): decidere con chi giocare e chi 
 - Personaggio già buildato: si usa quella build e **non si tocca**. Altrimenti gli si crea una TC build apposita.
 - Stesso investimento del main: se Hu Tao ha 28 roll utili, ogni TC build ne usa 28.
 - Un **selettore dei personaggi** da prendere in considerazione.
+- Un **selettore dei roll** per generare le TC build, come in KQM TC (aggiunto il 24/12/2026).
 - Servono altre rotazioni: fonti affidabili Prydwen e keqingmains.com.
 - Il piano di lavoro va scritto dal modello Fable (interpretazione di "per pianificare una fable", comunicata all'utente).
 
@@ -24,7 +25,7 @@ Perché (lettura nostra, non detta dall'utente): decidere con chi giocare e chi 
 ## Anti-obiettivi
 - Modificare manufatti, armi, build, team o risultati KQM esistenti durante la ricerca.
 - Mostrare una rotazione adattata come se venisse da una guida.
-- Usare una TC build con più roll utili del main.
+- Usare una TC build con più roll utili del main, quando il selettore dei roll è su "Come il main".
 - Cambiare i risultati attuali di Team optimize e KQM quando la funzione non è usata.
 
 ## Comportamento
@@ -33,6 +34,7 @@ Pulsante **Trova i team migliori** nelle due schede. Apre una finestra:
 ```
 Trova i team migliori
 In campo   [Hu Tao ▾]   28 roll utili (build equipaggiata)
+Roll delle TC build   [Come il main (28) ▾]
 Personaggi da considerare   [cerca…] [elemento ▾] [Miei] [Tutti] [Nessuno]
   [Xingqiu ✓ build] [Yelan ✓ build] [Zhongli ✓ TC] [Furina   TC] …
   tocco: considera / ignora     lucchetto: sempre nel team
@@ -65,9 +67,16 @@ fissato prima della ricerca e uguale per tutti i team. Totale arrotondato e
 limitato a 10-45, l'intervallo di KQM; se il limite interviene, si vede. Main non buildato: riceve anche lui una TC
 build con lo standard impostato in KQM, e gli altri usano lo stesso standard.
 
-**TC build.** Stesso numero di roll utili (standard KQM personalizzato con `rolls`), a valore medio. Eccezione: a chi servono
+**Selettore dei roll.** Vale per tutte le TC build della ricerca, mai per le build vere. Voci: **Come il main** (predefinita, con il
+numero), poi gli stessi standard di KQM TC con gli stessi nomi e descrizioni (KQM Standard, Casual, Good, Great, Top, Perfect) e
+**Personalizzato**: un numero di roll utili da 10 a 45. I roll per singola statistica di KQM TC non ci sono, perché la stessa
+distribuzione non può andare bene per personaggi diversi. Se il main non è buildato, "Come il main" non è disponibile e si parte
+dallo standard impostato in KQM; la voce scelta vale anche per la sua TC build. Scegliendo più roll del main la
+schermata avvisa che il confronto favorisce le TC build. Cambiare voce dopo una ricerca segna i risultati come da ricalcolare.
+
+**TC build.** Con "Come il main": stesso numero di roll utili (standard KQM personalizzato con `rolls`), a valore medio. Eccezione: a chi servono
 poche statistiche (per esempio un supporto solo HP) i pezzi non possono contenerne così tanti; riceve il massimo possibile e
-la schermata mostra il numero reale (es. "TC 14/28"). Mai più del main. KQM sceglie set,
+la schermata mostra il numero reale (es. "TC 14/28"). Mai più del numero scelto. KQM sceglie set,
 main stat e distribuzione rispettando l'ER richiesta. Costellazione: quella posseduta, altrimenti la predefinita KQM.
 Talenti: impostazione KQM. Armi: quelle possedute se il personaggio è posseduto e ne ha di adatte, senza usare più copie
 di quante ne esistono nel team; altrimenti quelle ammesse da KQM. L'arma già equipaggiata a un membro del team non è disponibile.
@@ -124,7 +133,7 @@ non si tocca. I contenuti beta seguono la stessa esclusione dei modelli attuali.
    compagni approssimati, e i due calcoli possono differire.
 3. **Solo i DPS del database KQM.** Istantaneo, ma ignora build e investimento dell'utente. Resta come aiuto alla scrematura.
 
-La scelta 1 è una nostra proposta: l'utente la approva con questo documento.
+La scelta 1 è una nostra proposta, approvata dall’utente.
 
 ## Vincoli
 - Oggi KQM non usa i manufatti dei membri (`KqmRunArgs.replay`); `spaceLimits: 'keep'` tiene ferma solo una build KQM.
@@ -138,6 +147,7 @@ La scelta 1 è una nostra proposta: l'utente la approva con questo documento.
 - Con un main da 28 roll, ogni TC build ha 28 roll utili, o il massimo possibile se i pezzi non li contengono; la build vera ha statistiche identiche a quelle della scheda personaggio.
 - Un team di sole build vere dà lo stesso DPS di Team optimize con stessi rotazione, nemico, interruttori e
   ripetizioni contate, a meno di arrotondamenti.
+- Ogni voce del selettore dei roll dà lo stesso standard che la stessa voce dà in KQM TC.
 - Database identico prima e dopo una ricerca non salvata, anche se interrotta.
 - I risultati KQM e Team optimize esistenti non cambiano; test, tipi e lint passano.
 - Prova nel browser dalle due schede, fino al salvataggio.
