@@ -37,9 +37,10 @@ export const tcCacheKey = (
 ): string => `${characterKey}|C${constellation}|${kqmStandardId(standard)}`
 
 /**
- * Runs teams one at a time. A team is set up once per `setting` object (by identity: the same
- * settings in a new object set it up again); the TC builds found start the short runs of every
- * setting. Never throws for a team that cannot be calculated. The caller releases the workers
+ * Runs teams one at a time. A team is set up once per `setting` object, by identity: never change a
+ * setting once used (its teams would stay as they were), make a new one, which sets them up again.
+ * The TC builds found start the short runs of every setting. Never throws for a team that cannot be
+ * calculated. The caller releases the workers
  */
 export function createTeamRunner({
   run,
