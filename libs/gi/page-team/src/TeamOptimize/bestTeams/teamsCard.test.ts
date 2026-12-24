@@ -97,13 +97,13 @@ describe('the picture of the best teams', () => {
     expect(member(false, 0)).toMatchObject({
       constellation: 1,
       own: true,
-      weapon: { refinement: 1, rarity: 5 },
+      weapon: { refinement: 1 },
       sets: [{ pieces: 4 }],
     })
     expect(member(false, 3)).toMatchObject({
       constellation: 2,
       own: false,
-      weapon: { refinement: 3, rarity: 4 },
+      weapon: { refinement: 3 },
       sets: [{ pieces: 4 }],
     })
     // (today's gear is not what the result was made with)

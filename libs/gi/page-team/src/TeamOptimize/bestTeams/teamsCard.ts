@@ -2,7 +2,6 @@
 import { artifactDefIcon, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import type {
   BestTeamsCardData,
   BestTeamsCardMember,
@@ -94,7 +93,6 @@ export function teamsCardData({
       weapon: gear && {
         icon: weaponAsset(gear.weapon.key, true),
         refinement: gear.weapon.refinement,
-        rarity: getWeaponStat(gear.weapon.key).rarity,
       },
       sets: (gear?.sets ?? []).map(([key, n]) => ({
         icon: artifactDefIcon(key),

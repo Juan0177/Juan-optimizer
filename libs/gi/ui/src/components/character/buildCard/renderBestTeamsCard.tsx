@@ -8,15 +8,11 @@ import {
   hexRgb,
   loadImage,
   MUTED,
-  milkyWay,
   NIGHT,
   offscreen,
-  RARITY,
-  rarityGlow,
   roundRect,
   SANS,
   SERIF,
-  seeded,
   TEXT,
   text,
 } from './renderBuildCard'
@@ -39,13 +35,13 @@ export type BestTeamsCardMember = Look & {
   /** its build in a word: real, or made at so many rolls */
   build: string
   own: boolean
-  weapon?: { icon: string; refinement: number; rarity: number }
+  weapon?: { icon: string; refinement: number }
   sets: { icon: string; pieces: number }[]
 }
 
 export type BestTeamsCardTeam = {
   dps: string
-  /** its DPS over the first's: how far its row is lit */
+  /** its DPS over the first's: how far the line under its row goes */
   share: number
   /** its gap to the first ("−2,7%") */
   gap?: string
@@ -93,6 +89,8 @@ const M = 48
 const INNER = W - 2 * M
 const HEADER_H = 152
 const HERO_H = 440
+/** the flat foot of its panels, with the name and the gear */
+const HERO_FOOT = 134
 const HERO_FIGURES = 326
 const PANEL_GAP = 14
 const ROW_H = 124
@@ -105,6 +103,9 @@ const CELL_W = 58
 const CELL_H = 66
 const FACE = 48
 const FOOTER_H = 58
+
+/** The panels' flat ground, a step above the page's */
+const PANEL = CARD.groundBottomHex
 
 const tint = (hex: string, alpha: number) => `rgba(${hexRgb(hex)}, ${alpha})`
 
@@ -256,13 +257,6 @@ function gear(
   let gx = x
   const label = size * 0.32
   if (member.weapon) {
-    rarityGlow(
-      ctx,
-      gx + size / 2,
-      y + size / 2,
-      size * 0.72,
-      RARITY[member.weapon.rarity] ?? RARITY[1]
-    )
     if (images.weapon) ctx.drawImage(images.weapon, gx, y, size, size)
     gx +=
       size +
@@ -304,41 +298,41 @@ function heroPanel(
   w: number
 ) {
   const h = HERO_H
+  const artH = h - HERO_FOOT
   ctx.save()
   roundRect(ctx, x, y, w, h, 18)
   ctx.clip()
-  const ground = ctx.createLinearGradient(x, y, x, y + h)
-  ground.addColorStop(0, tint(member.elementColor, 0.5))
-  ground.addColorStop(1, tint(member.elementColor, 0.08))
-  ctx.fillStyle = ground
+  ctx.fillStyle = tint(member.elementColor, 0.3)
   ctx.fillRect(x, y, w, h)
   if (splash) {
     const [fx, fy] = member.splashFace ?? [0.5, 0.24]
     // (tall enough to fill the panel, and wide enough for it)
     const zoom = Math.max(
-      (h * 1.75) / splash.naturalHeight,
+      (artH * 2.1) / splash.naturalHeight,
       w / splash.naturalWidth
     )
     const iw = splash.naturalWidth * zoom
     const ih = splash.naturalHeight * zoom
     // the face in the middle, a little above the panel's; never past the art's own edges
     const left = Math.min(0, Math.max(w - iw, w / 2 - fx * iw))
-    const top = Math.min(0, Math.max(h - ih, h * 0.36 - fy * ih))
+    const top = Math.min(0, Math.max(artH - ih, artH * 0.46 - fy * ih))
     ctx.drawImage(splash, x + left, y + top, iw, ih)
   }
-  const foot = ctx.createLinearGradient(x, y + h * 0.48, x, y + h)
-  foot.addColorStop(0, `rgba(${CARD.shade}, 0)`)
-  foot.addColorStop(0.5, `rgba(${CARD.shade}, 0.72)`)
-  foot.addColorStop(1, `rgba(${CARD.shade}, 0.94)`)
-  ctx.fillStyle = foot
-  ctx.fillRect(x, y + h * 0.48, w, h * 0.52)
+  ctx.fillStyle = PANEL
+  ctx.fillRect(x, y + artH, w, HERO_FOOT)
+  ctx.fillStyle = member.elementColor
+  ctx.fillRect(x, y + artH, w, 3)
   ctx.restore()
   roundRect(ctx, x, y, w, h, 18)
   ctx.lineWidth = 1.5
   ctx.strokeStyle = tint(member.elementColor, 0.55)
   ctx.stroke()
 
-  if (element) ctx.drawImage(element, x + 14, y + 14, 28, 28)
+  // (on a dark tag, as the constellation: it must read over a light art too)
+  roundRect(ctx, x + 14, y + 14, 34, 30, 10)
+  ctx.fillStyle = `rgba(${CARD.shade}, 0.86)`
+  ctx.fill()
+  if (element) ctx.drawImage(element, x + 20, y + 18, 22, 22)
   if (member.constellation !== undefined)
     constellationTag(
       ctx,
@@ -366,8 +360,8 @@ function heroPanel(
 }
 
 /**
- * The best teams in one picture: the first large, with its members' art; the others in rows, lit as
- * far as their DPS goes; at the foot the filters and every character considered, those of the teams
+ * The best teams in one picture: the first large, with its members' art; the others in rows, a line
+ * under each as long as its DPS; at the foot the filters and every character considered, those of the teams
  * shown ringed in gold.
  */
 export async function renderBestTeamsCard(
@@ -432,16 +426,8 @@ export async function renderBestTeamsCard(
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
 
-  // ── the night, lit by the main's element
-  const light = best?.members[0]?.elementColor ?? '#8aa0c0'
   ctx.fillStyle = NIGHT
   ctx.fillRect(0, 0, W, H)
-  const glow = ctx.createRadialGradient(W * 0.72, 0, 40, W * 0.72, 0, W * 0.75)
-  glow.addColorStop(0, tint(light, 0.26))
-  glow.addColorStop(1, tint(light, 0))
-  ctx.fillStyle = glow
-  ctx.fillRect(0, 0, W, H)
-  milkyWay(ctx, W, H, seeded(data.title), light)
 
   // ── the title
   text(ctx, data.title, M, M + 44, {
@@ -504,19 +490,12 @@ export async function renderBestTeamsCard(
     ctx.save()
     roundRect(ctx, M, y, INNER, ROW_H, 16)
     ctx.clip()
-    ctx.fillStyle = `rgba(${CARD.shade}, 0.5)`
+    ctx.fillStyle = PANEL
     ctx.fillRect(M, y, INNER, ROW_H)
-    // (lit as far as its DPS goes against the first's)
+    // (the line goes as far as its DPS does against the first's)
     const lit = INNER * Math.min(1, Math.max(0, team.share))
-    const bar = ctx.createLinearGradient(M, 0, M + lit, 0)
-    bar.addColorStop(0, `rgba(${CARD.accent}, 0)`)
-    // (no edge across the names: only the line below ends sharp)
-    bar.addColorStop(0.75, `rgba(${CARD.accent}, 0.12)`)
-    bar.addColorStop(1, `rgba(${CARD.accent}, 0)`)
-    ctx.fillStyle = bar
-    ctx.fillRect(M, y, lit, ROW_H)
-    ctx.fillStyle = `rgba(${CARD.accent}, 0.85)`
-    ctx.fillRect(M, y + ROW_H - 3, lit, 3)
+    ctx.fillStyle = GOLD
+    ctx.fillRect(M, y + ROW_H - 4, lit, 4)
     ctx.restore()
     roundRect(ctx, M, y, INNER, ROW_H, 16)
     ctx.lineWidth = 1
