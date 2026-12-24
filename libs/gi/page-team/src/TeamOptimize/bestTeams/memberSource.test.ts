@@ -16,7 +16,9 @@ import {
 import type { LoadoutDatum, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { searchSnapshot } from './candidateTeam'
 import { memberSource, tcKqmSettings, teamSources } from './memberSource'
+import { isOwned, markAdded } from './ownedCharacters'
 
 const team: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Zhongli']
 /** Every weapon allowed (by default KQM leaves the wish ones out) */
@@ -29,15 +31,16 @@ const kqm: TeamOptKqm = {
 let database: ArtCharDatabase
 
 beforeEach(() => {
+  localStorage.clear()
   database = new ArtCharDatabase(1, new SandboxStorage({}))
 })
 
-/** As any team adds it: nobody raised it yet */
-const added = (key: CharacterKey) => database.chars.getWithInitWeapon(key)
-/** One the user has */
-const own = (key: CharacterKey) => {
-  added(key)
-  database.chars.set(key, { level: 80 })
+/** One the user has, as added by hand */
+const own = (key: CharacterKey) => database.chars.getWithInitWeapon(key)
+/** As a row saved as a team adds it */
+const added = (key: CharacterKey) => {
+  database.chars.getWithInitWeapon(key)
+  markAdded(database, [key])
 }
 
 function weapon(key: WeaponKey, on?: CharacterKey, refinement: 1 | 3 | 5 = 1) {
@@ -173,7 +176,7 @@ describe('memberSource', () => {
   })
 })
 
-describe('a character only just added', () => {
+describe('a character added by a save', () => {
   const members: CharacterKey[] = ['HuTao', 'Xingqiu', 'Kaeya']
   const settings = () => {
     const sources = teamSources(database, members)!
@@ -224,6 +227,58 @@ describe('a character only just added', () => {
       kind: 'tc',
       owned: true,
     })
+  })
+
+  it('added by hand is owned, though nobody raised it', () => {
+    weapon('IronSting')
+    own('Xingqiu')
+    expect(isOwned(database, 'Xingqiu')).toBe(true)
+    const { sources, kqm } = settings()
+    expect(sources.Xingqiu).toMatchObject({ kind: 'tc', owned: true })
+    expect(kqm.lockedWeapons!.Xingqiu).toEqual([
+      { key: 'IronSting', refinement: 1 },
+    ])
+  })
+
+  it.each([
+    ['', false],
+    [' with its weapon', true],
+  ])('deleted%s and added again by hand is owned', (_, withWeapon) => {
+    added('Xingqiu')
+    const { equippedWeapon } = database.chars.get('Xingqiu')!
+    database.chars.remove('Xingqiu')
+    // (the next weapon takes its id)
+    if (withWeapon) database.weapons.remove(equippedWeapon)
+    expect(isOwned(database, 'Xingqiu')).toBe(false)
+    own('Xingqiu')
+    expect(isOwned(database, 'Xingqiu')).toBe(true)
+  })
+
+  it('is so for a search on a copy, whatever happens to it meanwhile', () => {
+    added('Xingqiu')
+    const snapshot = searchSnapshot(database, openTeam([['HuTao']]), true)
+    localStorage.clear()
+    expect(isOwned(snapshot, 'Xingqiu')).toBe(false)
+    expect(memberSource(snapshot, 'Xingqiu')).toMatchObject({ owned: false })
+  })
+
+  it('is not so in another database', () => {
+    added('Xingqiu')
+    const other = new ArtCharDatabase(2, new SandboxStorage({}))
+    other.chars.getWithInitWeapon('Xingqiu')
+    expect(isOwned(other, 'Xingqiu')).toBe(true)
+  })
+
+  it('counts as owned when what is stored cannot be read', () => {
+    added('Xingqiu')
+    for (const key of Object.keys(localStorage)) {
+      localStorage.setItem(key, '{"1":[')
+      expect(isOwned(database, 'Xingqiu')).toBe(true)
+      localStorage.setItem(key, '{"1":7}')
+      expect(isOwned(database, 'Xingqiu')).toBe(true)
+    }
+    localStorage.clear()
+    expect(isOwned(database, 'Xingqiu')).toBe(true)
   })
 
   it('with a weapon and five artifacts is a real build', () => {

@@ -7,7 +7,8 @@ import {
   readStored,
   writtenRotationOf,
 } from '../rotationStore'
-import { savedLoadout } from './savedLoadout'
+import { memberSource } from './memberSource'
+import { playedLoadout, savedLoadout } from './savedLoadout'
 import type { BestTeamsOutcome } from './search'
 import { shownRows } from './shownRows'
 
@@ -79,7 +80,6 @@ export function dataStamp(database: ArtCharDatabase, teamId: string): string {
   const { chars, weapons, arts, builds, teamChars, teams, gender } = database
   const team = teams.get(teamId)
   const members = team?.loadoutData ?? []
-  const idOf = new Map(teamChars.entries.map(([id, value]) => [value, id]))
   return hash(
     JSON.stringify(
       [
@@ -91,10 +91,19 @@ export function dataStamp(database: ArtCharDatabase, teamId: string): string {
         members.map(
           (m) => m && [teamChars.get(m.teamCharId), builds.get(m.buildId)]
         ),
-        // (all that is read of the other teams: whose switches and bonus stats each character has)
+        // (all that is read of the other teams: the switches and bonus stats each real build plays
+        // with. By content: a team just saved holds a copy of them, and may be deleted)
         chars.keys.map((key) => {
-          const used = savedLoadout(database, key, teamId)?.teamChar
-          return used && [key, idOf.get(used), used]
+          const source = memberSource(database, key, teamId)
+          return source.kind === 'tc'
+            ? [key, source.owned]
+            : [
+                key,
+                playedLoadout(
+                  key,
+                  savedLoadout(database, key, teamId)?.teamChar
+                ),
+              ]
         }),
         writtenRotationOf(database, teamId),
         readStored(database, manualAttacksKey(teamId)),

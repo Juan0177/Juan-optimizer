@@ -6,6 +6,7 @@ import { selectableCharacterKeys } from '@genshin-optimizer/gi/ui'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { characterName } from './characterName'
+import { isOwned } from './ownedCharacters'
 import type { Pool } from './poolChoice'
 import {
   choosePool,
@@ -59,7 +60,7 @@ export function useChoice(
           characterKey,
           name: characterName(t, characterKey, gender),
           built: data.sources.get(characterKey)?.kind === 'own',
-          owned: !!data.snapshot.chars.get(characterKey),
+          owned: isOwned(data.snapshot, characterKey),
         }))
         .sort(
           (a, b) =>

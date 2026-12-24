@@ -26,9 +26,11 @@ import {
   tabTeamOpt,
   teamOrder,
 } from './candidateTeam'
+import { characterName } from './characterName'
 import { DataChanged } from './keptResult'
 import type { MemberSource } from './memberSource'
 import { memberConstellation, teamSources } from './memberSource'
+import { markAdded } from './ownedCharacters'
 import { savedLoadout } from './savedLoadout'
 import type { BestTeamRow, RowSource } from './searchRows'
 
@@ -139,11 +141,23 @@ export async function saveBestTeam(
     wanted
   )
 
+  const added = row.members.filter((k) => !database.chars.get(k))
+  const description = [
+    i18n.t('juanlab:bestTeams.autoTeam'),
+    ...(added.length
+      ? [
+          i18n.t('juanlab:bestTeams.autoAdded', {
+            names: added
+              .map((k) => characterName(i18n.t, k, gender))
+              .join(', '),
+          }),
+        ]
+      : []),
+  ].join(' ')
   const undo: (() => void)[] = []
   try {
     const loadoutData = order.map((k) => {
       const source = row.sources[k]!
-      const added = !database.chars.get(k)
       const member = addMember(
         tab,
         k,
@@ -154,15 +168,20 @@ export async function saveBestTeam(
       )
       const { teamCharId } = member
       undo.push(() => database.teamChars.remove(teamCharId))
-      if (added) undo.push(() => removeCharacter(database, k))
+      if (added.includes(k)) {
+        undo.push(() => removeCharacter(database, k))
+        // (for the reader: the text is theirs to change)
+        const description = i18n.t('juanlab:bestTeams.autoLoadout')
+        database.teamChars.set(teamCharId, { description })
+      }
       if (source.kind === 'own') return member
 
       const constellation =
         result.constellations[k] ?? kqmMemberConstellation(k, saved)
       // (a new character at the constellation it was played at. Another search still takes it as one
-      // not owned, `justAdded`; but a Traveler added next to another one wears that one's gear, and
+      // not owned, `isOwned`; but a Traveler added next to another one wears that one's gear, and
       // with a weapon and five artifacts is a real build from then on)
-      if (added) database.chars.set(k, { constellation })
+      if (added.includes(k)) database.chars.set(k, { constellation })
       const build = result.builds[k]
       if (!build) throw new Error(`${k} has no build.`)
       const buildTcId = database.buildTcs.new({
@@ -190,6 +209,7 @@ export async function saveBestTeam(
     const teamId = database.teams.new({
       ...deepClone(saved.enemy!),
       name,
+      description,
       loadoutData,
       conditional: deepClone(saved.teamConditional!),
       teamOpt: {
@@ -224,6 +244,7 @@ export async function saveBestTeam(
       )
         throw new Error('The rotation could not be played.')
     }
+    markAdded(database, added)
     return teamId
   } catch (e) {
     for (const step of undo.reverse()) step()

@@ -2471,6 +2471,9 @@
     "saved": "Saved",
     "openSaved": "Saved: open the team",
     "savedTeam": "Saved as a new team",
-    "saveStale": "Recalculate before saving: the builds have changed"
+    "saveStale": "Recalculate before saving: the builds have changed",
+    "autoTeam": "Made automatically by “Find the best teams”.",
+    "autoAdded": "Added to the characters because they were not there: {{names}}.",
+    "autoLoadout": "Character added automatically by “Find the best teams” because it was not there."
   }
 }

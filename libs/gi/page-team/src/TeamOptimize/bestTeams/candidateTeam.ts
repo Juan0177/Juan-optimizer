@@ -2,7 +2,6 @@
 import { deepClone } from '@genshin-optimizer/common/util'
 import { kqmWeapons } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
-import { HEXEREI_CHARACTERS } from '@genshin-optimizer/engine/sim'
 import type { BurstEvery, KqmReplayInput } from '@genshin-optimizer/engine/team'
 import {
   measuredEnergyAsync,
@@ -39,8 +38,9 @@ import {
   tcKqmSettings,
   teamSources,
 } from './memberSource'
+import { passAdded } from './ownedCharacters'
 import type { ChosenRotation } from './rotationFor'
-import { savedLoadout } from './savedLoadout'
+import { playedLoadout, savedLoadout } from './savedLoadout'
 
 /** What every team of a search shares */
 export interface SearchSetting {
@@ -86,6 +86,7 @@ export function searchSnapshot(
   kqmTab: boolean
 ): ArtCharDatabase {
   const snapshot = database.clone() as ArtCharDatabase
+  passAdded(database, snapshot)
   if (kqmTab || readStored(database, manualAttacksKey(openTeamId)) === '1')
     return snapshot
   const { text, opener, timing } = writtenRotationOf(database, openTeamId)
@@ -139,22 +140,10 @@ export function addMember(
   saved: TeamCharacter | undefined
 ): LoadoutDatum {
   work.chars.getWithInitWeapon(characterKey)
-  const conditional = deepClone(saved?.conditional ?? {})
-  // (Witch's Homework counts as done, as when Team optimize uses a rotation)
-  if (source.kind === 'own' && HEXEREI_CHARACTERS.includes(characterKey))
-    conditional[characterKey] = {
-      ...conditional[characterKey],
-      lockHomework: 'on',
-    }
-  const teamCharId = work.teamChars.new(characterKey, {
-    ...(saved && {
-      bonusStats: deepClone(saved.bonusStats),
-      hitMode: saved.hitMode,
-      reaction: saved.reaction,
-      infusionAura: saved.infusionAura,
-    }),
-    conditional,
-  })
+  const teamCharId = work.teamChars.new(
+    characterKey,
+    source.kind === 'own' ? playedLoadout(characterKey, saved) : {}
+  )
   const chosen = teamOptMembers(snapshot, openTeamId).find(
     (m) => m.characterKey === characterKey
   )?.loadoutDatum.buildId

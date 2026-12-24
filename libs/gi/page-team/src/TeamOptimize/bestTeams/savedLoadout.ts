@@ -1,4 +1,6 @@
 // juanlab: find the best teams, whose switches and bonus stats a real member has
+import { deepClone } from '@genshin-optimizer/common/util'
+import { HEXEREI_CHARACTERS } from '@genshin-optimizer/engine/sim'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -59,4 +61,28 @@ export function savedLoadout(
     .filter((t) => t.key === characterKey)
     .at(-1)
   return teamChar && { teamChar }
+}
+
+/** What a real member plays with of its loadout (`savedLoadout`; none: the defaults) */
+export function playedLoadout(
+  characterKey: CharacterKey,
+  saved: TeamCharacter | undefined
+): Pick<
+  TeamCharacter,
+  'bonusStats' | 'hitMode' | 'reaction' | 'infusionAura' | 'conditional'
+> {
+  const conditional = deepClone(saved?.conditional ?? {})
+  // (Witch's Homework counts as done, as when Team optimize uses a rotation)
+  if (HEXEREI_CHARACTERS.includes(characterKey))
+    conditional[characterKey] = {
+      ...conditional[characterKey],
+      lockHomework: 'on',
+    }
+  return {
+    bonusStats: deepClone(saved?.bonusStats ?? {}),
+    hitMode: saved?.hitMode ?? 'avgHit',
+    reaction: saved?.reaction,
+    infusionAura: saved?.infusionAura,
+    conditional,
+  }
 }

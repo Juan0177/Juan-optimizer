@@ -1,4 +1,5 @@
 // juanlab: find the best teams, a row saved as a new team
+import { readFileSync } from 'node:fs'
 import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import { kqmBurstEvery } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -8,10 +9,12 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
+import type { i18n } from 'i18next'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { versionRoot } from '../kqmVersions'
 import { kqmRotationId, writtenRotationOf } from '../rotationStore'
-import { DataChanged } from './keptResult'
+import { DataChanged, dataStamp, saveKeepingResult } from './keptResult'
+import { isOwned } from './ownedCharacters'
 import { saveBestTeam } from './saveTeam'
 import { findBestTeams } from './search'
 import type { BestTeamRow } from './searchRows'
@@ -64,6 +67,7 @@ async function leavesNothing(row: BestTeamRow) {
 }
 
 beforeEach(() => {
+  localStorage.clear()
   const made = testDatabase()
   database = made.database
   for (const k of ['HuTao', 'Yelan', 'Xingqiu'] as const) built(database, k)
@@ -217,6 +221,180 @@ describe('a saved row', () => {
     await saveBestTeam(database, row, opts)
     const id = await saveBestTeam(database, row, opts)
     expect(database.teams.get(id)!.name).toBe('Hu Tao, Yelan (2)')
+  })
+})
+
+/** Hu Tao's rows with each of these */
+async function rowsWith(teams: CharacterKey[][]) {
+  const { rows } = await findBestTeams({
+    run: async (a: RunArgs) => resultOf(a, 50000),
+    database,
+    openTeamId,
+    kqmTab: true,
+    main: 'HuTao',
+    pool: [...new Set(teams.flatMap((t) => t.slice(1)))],
+    locked: [],
+    standard,
+    rollKey: 'custom:28',
+    library: libraryOf(
+      ...teams.map((t) =>
+        entry(
+          t,
+          `${t[3]} E Q -> ${t[2]} E Q N1 -> ${t[1]} E Q N2 -> HuTao E 8[N2 CA J] -> ${t[3]}`
+        )
+      )
+    ),
+    ...testNames(),
+  })
+  return teams.map(
+    (t) =>
+      rows.find((r) => [...r.members].sort().join() === [...t].sort().join())!
+  )
+}
+
+describe('characters not owned', () => {
+  const [XINGQIU, ZHONGLI]: CharacterKey[][] = [
+    ['HuTao', 'Yelan', 'Xingqiu', 'Bennett'],
+    ['HuTao', 'Yelan', 'Zhongli', 'Furina'],
+  ]
+  it('stay so once a save has added them, not those added by hand', async () => {
+    const [one] = await rowsWith([XINGQIU!])
+    await saveBestTeam(database, one!, opts)
+    expect(database.chars.get('Bennett')).toBeTruthy()
+    expect(isOwned(database, 'Bennett')).toBe(false)
+    // (in the database before)
+    expect(isOwned(database, 'Zhongli')).toBe(true)
+    // (saved again: it still is the first save that added it)
+    await saveBestTeam(database, one!, opts)
+    expect(isOwned(database, 'Bennett')).toBe(false)
+    database.chars.getWithInitWeapon('Furina')
+    const [two] = await rowsWith([ZHONGLI!])
+    await saveBestTeam(database, two!, opts)
+    expect(isOwned(database, 'Furina')).toBe(true)
+  })
+
+  it('leave no mark when the save fails', async () => {
+    const [one] = await rowsWith([XINGQIU!])
+    const stored = JSON.stringify(localStorage)
+    await leavesNothing({ ...one!, rotation: { ...one!.rotation, text: '?' } })
+    expect(JSON.stringify(localStorage)).toBe(stored)
+    database.chars.getWithInitWeapon('Bennett')
+    expect(isOwned(database, 'Bennett')).toBe(true)
+  })
+})
+
+describe('the other rows of a search, once a team saved from it is deleted', () => {
+  it.each([
+    // (in no team before; Fischl's Witch's Homework, which a save turns on)
+    ['Bennett', 'Fischl'],
+    // (in another team, with switches of its own)
+    ['Fischl', 'Bennett'],
+  ] as CharacterKey[][])('can be saved: with %s and %s', async (loose, used) => {
+    for (const k of ['Bennett', 'Fischl'] as const) built(database, k)
+    const inTeam = database.teamChars.new(used!, {
+      bonusStats: { atk: 5 },
+    } as never)
+    const other = database.teams.new({
+      loadoutData: [{ teamCharId: inTeam }] as never,
+    })
+    const teams: CharacterKey[][] = [
+      ['HuTao', 'Yelan', 'Xingqiu', loose!],
+      ['HuTao', 'Yelan', used!, 'Furina'],
+    ]
+    const made = { data: dataStamp(database, openTeamId) }
+    const [one, two] = await rowsWith(teams)
+    expect(one!.sources[loose!]!.kind).toBe('own')
+    expect(two!.sources.Furina!.kind).toBe('tc')
+    const save = (row: BestTeamRow) =>
+      saveKeepingResult(database, openTeamId, true, 'en', made, () =>
+        saveBestTeam(database, row, opts)
+      )
+    /** As the app deletes a team, its loadouts too when asked */
+    const remove = (id: string, loadouts: boolean) => {
+      const { loadoutData } = database.teams.get(id)!
+      database.teams.remove(id)
+      if (loadouts)
+        for (const d of loadoutData) database.teamChars.remove(d!.teamCharId)
+    }
+    remove(await save(one!), true)
+    remove(await save(two!), false)
+    remove(await save(two!), true)
+    await save(one!)
+    // (what they play with really changes)
+    database.teams.remove(other)
+    database.teamChars.set(inTeam, { bonusStats: { atk: 9 } } as never)
+    for (const { key, id } of database.teamChars.entries.map(([id, c]) => ({
+      id,
+      key: c.key,
+    })))
+      if (key === used && id !== inTeam) database.teamChars.remove(id)
+    await expect(save(two!)).rejects.toBeInstanceOf(DataChanged)
+  })
+})
+
+describe('the description of a saved team', () => {
+  /** The page's texts, with the names of the tests */
+  const inLanguage = (language: 'it' | 'en') => {
+    const texts = JSON.parse(
+      readFileSync(
+        `${process.cwd().split('/libs/')[0]}/libs/gi/localization/assets/locales/${language}/juanlab.json`,
+        'utf8'
+      )
+    ).bestTeams as Record<string, string>
+    const names = testNames().i18n
+    return {
+      t: (key: string, options: Record<string, string> = {}) =>
+        key.startsWith('juanlab:bestTeams.')
+          ? Object.entries(options).reduce(
+              (text, [k, v]) => text.replaceAll(`{{${k}}}`, v),
+              texts[key.slice('juanlab:bestTeams.'.length)]!
+            )
+          : names.t(key),
+    } as unknown as i18n
+  }
+  const described = async (language: 'it' | 'en', teams: CharacterKey[]) => {
+    const [row] = await rowsWith([teams])
+    const id = await saveBestTeam(database, row!, {
+      ...opts,
+      i18n: inLanguage(language),
+    })
+    const { description, loadoutData } = database.teams.get(id)!
+    return {
+      description,
+      loadouts: Object.fromEntries(
+        loadoutData.map((d) => {
+          const c = database.teamChars.get(d!.teamCharId)!
+          return [c.key, c.description]
+        })
+      ),
+    }
+  }
+
+  it('says that it was made automatically, and whom the save added', async () => {
+    const members: CharacterKey[] = ['HuTao', 'Yelan', 'Bennett', 'Furina']
+    const { description, loadouts } = await described('en', members)
+    expect(description).toBe(
+      'Made automatically by “Find the best teams”. Added to the characters because they were not there: Bennett, Furina.'
+    )
+    const added =
+      'Character added automatically by “Find the best teams” because it was not there.'
+    expect(loadouts).toEqual({
+      HuTao: '',
+      Yelan: '',
+      Bennett: added,
+      Furina: added,
+    })
+  })
+
+  it('names nobody when nobody was added; what the user has keeps its own', async () => {
+    database.teams.set(openTeamId, { description: 'mine' })
+    const [first] = database.teamChars.keys
+    database.teamChars.set(first!, { description: 'my loadout' })
+    const { description, loadouts } = await described('it', MEMBERS)
+    expect(description).toBe('Creato in automatico da “Trova i team migliori”.')
+    expect(Object.values(loadouts).join('')).toBe('')
+    expect(database.teams.get(openTeamId)!.description).toBe('mine')
+    expect(database.teamChars.get(first!)!.description).toBe('my loadout')
   })
 })
 

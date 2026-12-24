@@ -30,6 +30,7 @@ import {
   teamId,
   useTexts,
 } from './dialogTestKit'
+import { markAdded } from './ownedCharacters'
 import { readPrefs, writePrefs } from './prefs'
 import type { FindBestTeamsArgs } from './search'
 import { stored } from './testTeams'
@@ -248,6 +249,17 @@ describe('before the search', () => {
     expect(tile('Furina').getAttribute('aria-pressed')).toBe('true')
     expect(tile('Layla').getAttribute('aria-pressed')).toBe('true')
     expect(tile('Yelan').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('Mine has the characters added by hand, not those a save added', async () => {
+    database.chars.getWithInitWeapon('Furina')
+    database.chars.getWithInitWeapon('Bennett')
+    markAdded(database, ['Bennett'])
+    await open()
+    const tile = (name: string) => button(new RegExp(`^${name}, `))
+    await screen.findByRole('button', { name: /^Bennett, / })
+    expect(tile('Furina').getAttribute('aria-pressed')).toBe('true')
+    expect(tile('Bennett').getAttribute('aria-pressed')).toBe('false')
   })
 
   it('a Traveler’s tile shows its name and its element', async () => {

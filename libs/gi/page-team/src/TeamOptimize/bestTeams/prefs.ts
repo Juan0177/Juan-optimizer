@@ -74,3 +74,39 @@ export function writePrefs(prefs: BestTeamsPrefs): void {
     // (no storage: remembered until the dialog closes)
   }
 }
+
+/** The characters a saved row added to a database, each with the starting weapon it was given */
+export type AddedBySave = Partial<Record<CharacterKey, string>>
+
+const ADDED_KEY = 'juanlabBestTeams.added'
+
+/** By database slot */
+function readAllAdded(): Record<string, unknown> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ADDED_KEY) ?? '{}')
+    return saved && typeof saved === 'object' ? saved : {}
+  } catch {
+    // (no storage, or not ours: nobody was added)
+    return {}
+  }
+}
+
+export function readAddedBySave(slot: number): AddedBySave {
+  const saved = (readAllAdded()[slot] ?? {}) as Record<string, unknown>
+  return Object.fromEntries(
+    allCharacterKeys.flatMap((k) =>
+      typeof saved[k] === 'string' && saved[k] ? [[k, saved[k]]] : []
+    )
+  )
+}
+
+export function writeAddedBySave(slot: number, added: AddedBySave): void {
+  try {
+    localStorage.setItem(
+      ADDED_KEY,
+      JSON.stringify({ ...readAllAdded(), [slot]: added })
+    )
+  } catch {
+    // (no storage: they count as owned)
+  }
+}

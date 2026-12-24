@@ -219,6 +219,14 @@ describe('the results, once another team was edited', () => {
       (used) => database.teams.remove(used.id),
     ],
     [
+      'the team of the one used is gone, the one used now is the same',
+      false,
+      (used, unused) => {
+        bonus(unused.teamCharId, 2)
+        database.teams.remove(used.id)
+      },
+    ],
+    [
       'the one used has other bonus stats',
       true,
       (used) => {
