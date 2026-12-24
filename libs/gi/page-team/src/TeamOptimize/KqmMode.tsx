@@ -713,8 +713,9 @@ export function KqmSettings({
     Object.values(calculatorEstimate.opening ?? {}).some(
       (check) => check.castTime === 0 && !Number.isFinite(check.required)
     )
-  // (Automatic ER still being worked out for the rotation: its targets are the last rotation's)
-  const erUpdating = automatic && energyUpdating
+  // (Automatic ER still being worked out for the rotation: its targets are the last rotation's; a
+  // team that has set neither gets it once it is)
+  const erUpdating = (automatic || !kqm.energySource) && energyUpdating
   const blocked =
     !optimized.length ||
     !!missingWeapons.length ||

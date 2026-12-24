@@ -31,11 +31,18 @@ afterEach(() => {
 const keys: CharacterKey[] = ['Columbina', 'Linnea', 'Zibai', 'Illuga']
 const text = 'Linnea E -> Columbina E Q -> Illuga Q E -> Zibai E N1 Q N4'
 
-it('Run pressed right after a lock change waits for the ER it asks for, and starts once', async () => {
+const worked = {
+  energy: { members: { Columbina: { burstEvery: 1 } } },
+} as unknown as Worked
+
+/** KQM's setup for a team with a written rotation, whose ER is worked out when told (`finish`) */
+function openSetup(energySource?: 'calculator') {
   const { members, teamId, database, setTeamOpt } = replayTeam(keys, text)
   setTeamOpt(kqmRotationSetUp)
   setTeamOpt((o) => {
-    o.kqm!.energySource = 'calculator'
+    delete o.kqm!.energySource
+    if (!energySource) return
+    o.kqm!.energySource = energySource
     o.kqm!.energyCalculator = defaultEnergyCalculator(keys)
   })
   setWrittenRotation(database, kqmRotationId(teamId), { text })
@@ -47,9 +54,6 @@ it('Run pressed right after a lock change waits for the ER it asks for, and star
         result: new Promise<Worked>((resolve) => finish.push(resolve)),
       }) as Job
   )
-  const worked = {
-    energy: { members: { Columbina: { burstEvery: 1 } } },
-  } as unknown as Worked
   const atStart: TeamOpt['kqm'][] = []
   const onStart = vi.fn(
     (_: TeamOpt) =>
@@ -81,6 +85,12 @@ it('Run pressed right after a lock change waits for the ER it asks for, and star
       name: 'Generate builds',
       hidden: true,
     }) as HTMLButtonElement
+  return { database, teamId, finish, onStart, atStart, run }
+}
+
+it('Run pressed right after a lock change waits for the ER it asks for, and starts once', async () => {
+  const { database, teamId, finish, onStart, atStart, run } =
+    openSetup('calculator')
   await waitFor(() => expect(finish).toHaveLength(1))
   await act(async () => finish[0]!(worked))
   await waitFor(() => expect(run().disabled).toBe(false))
@@ -102,4 +112,16 @@ it('Run pressed right after a lock change waits for the ER it asks for, and star
   await waitFor(() => expect(onStart).toHaveBeenCalledTimes(1))
   expect(atStart[0]?.lockedWeapons).toBeTruthy()
   expect(database.teams.get(teamId)!.teamOpt!.kqm).toEqual(atStart[0])
+}, 60_000)
+
+it('a team that has not set its ER yet can run once its rotation’s is worked out', async () => {
+  const { finish, onStart, atStart, run } = openSetup()
+  await waitFor(() => expect(finish).toHaveLength(1))
+  expect(run().disabled).toBe(true)
+  await act(async () => finish[0]!(worked))
+  await waitFor(() => expect(run().disabled).toBe(false))
+  fireEvent.click(run())
+  expect(onStart).toHaveBeenCalledTimes(1)
+  expect(atStart[0]).toMatchObject({ energySource: 'calculator' })
+  expect(atStart[0]?.energyRecharge).toBeTruthy()
 }, 60_000)
