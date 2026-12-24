@@ -2,17 +2,25 @@
 import {
   FULL_OVER_ESTIMATE,
   MEASURED,
+  OVERRUN_SECONDS,
   SEARCH_BUDGET_SECONDS,
   searchSizes,
 } from './searchSizes'
 
 export type Stage = 'estimate' | 'full'
 
-/** The runs an expected time looks back on: the longest of them, as runs may get slower */
+/** The runs an expected time looks back on, as runs may get slower */
 const RECENT = 3
 
 const mean = (xs: readonly number[]) =>
   xs.reduce((a, b) => a + b, 0) / xs.length
+
+const median = (xs: readonly number[]) => {
+  const sorted = [...xs].sort((a, b) => a - b)
+  const half = sorted.length / 2
+  // (of two in the middle, their mean)
+  return mean(sorted.slice(Math.ceil(half) - 1, Math.floor(half) + 1))
+}
 
 /** `now`: milliseconds. The clock starts here */
 export function createSearchClock(now: () => number) {
@@ -47,7 +55,17 @@ export function createSearchClock(now: () => number) {
           inFull: taken.full.reduce((a, b) => a + b, 0),
         }
       ),
-    /** Whether another full run ends within the budget */
-    fits: () => elapsed() + expected('full') <= SEARCH_BUDGET_SECONDS,
+    /**
+     * Whether to start another full run: one of the usual time ends within the budget, one as long as
+     * the longest of late not far over it
+     */
+    fits() {
+      const last = taken.full.slice(-RECENT)
+      const runs = last.length ? last : [expected('full')]
+      return (
+        elapsed() + median(runs) <= SEARCH_BUDGET_SECONDS &&
+        elapsed() + Math.max(...runs) <= OVERRUN_SECONDS
+      )
+    },
   }
 }

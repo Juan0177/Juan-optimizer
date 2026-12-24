@@ -2,11 +2,15 @@
 
 /** What a search may take in all: `searchSizes` only plans for it, the search itself keeps to it */
 export const SEARCH_BUDGET_SECONDS = 300
+/** Where a full run after the top 3 may take it, should it last as long as the longest of late */
+export const OVERRUN_SECONDS = 330
 /** The part of it for the short runs */
 export const ESTIMATE_SHARE = 0.5
 export const CANDIDATES_MAX = 40
 /** Estimated whatever the time: the open team and 5 more */
 export const CANDIDATES_MIN = 6
+/** With time for fewer than this, the ready rotations go first (`tryingOrder`) */
+export const SHORT_PLAN = 20
 export const FINALISTS_MAX = 10
 /** The top 3: their full runs are made whatever the time */
 export const FINALISTS_MIN = 3
@@ -50,7 +54,9 @@ const clamp = (value: number, min: number, max: number) =>
  * this much spent (seconds, of them `inFull` on full runs; runs made): the short ones within their
  * share (full runs do not count in it), and leaving the time of the top 3's full runs not made yet.
  * Slow runs still get the least of each, which can take longer than `SEARCH_BUDGET_SECONDS`. The
- * full ones are what usually fits: the search makes as many as may reach its top 3
+ * full ones are what usually fits: the search makes as many as may reach its top 3. The early full
+ * run may turn out not to be of the top 3, as this takes it to be: that costs one full run over the
+ * budget at most
  */
 export function searchSizes(
   run: { estimate: number; full: number },

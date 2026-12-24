@@ -49,7 +49,9 @@ describe('the time a search takes', () => {
     count: number,
     cost: (stage: string, n: number) => number,
     /** The places of the teams whose estimate is short of Energy Recharge */
-    short: (place: number) => boolean = () => false
+    short: (place: number) => boolean = () => false,
+    /** The places of those with an adapted rotation */
+    adapted: (place: number) => boolean = () => false
   ) => {
     const seen: BestTeamsProgress[] = []
     let ms = 0
@@ -62,12 +64,14 @@ describe('the time a search takes', () => {
         teamCharId: database.teamChars.new(k),
       })) as never,
     })
+    const placeOf = (team: string) =>
+      teams.findIndex((t) => trio(...t.slice(1)) === team)
     const run = mocked(async (a) => {
       const stage = a.skipRankings ? 'estimate' : 'full'
       const team = companions(a)
       starts.push({ stage, at: ms / 1000, team })
       ms += cost(stage, n++) * 1000
-      const place = teams.findIndex((t) => trio(...t.slice(1)) === team)
+      const place = placeOf(team)
       return resultOf(a, place === count - 1 ? 1 : 100 + place, {
         estimate: short(place) ? ['HuTao'] : [],
         full: [],
@@ -77,9 +81,8 @@ describe('the time a search takes', () => {
       seen,
       /** The full runs' places: the best has the highest */
       places: () =>
-        starts
-          .filter((s) => s.stage === 'full')
-          .map((s) => teams.findIndex((t) => trio(...t.slice(1)) === s.team)),
+        starts.filter((s) => s.stage === 'full').map((s) => placeOf(s.team)),
+      placeOf,
       starts,
       open: trio(...teams.at(-1)!.slice(1)),
       seconds: () => ms / 1000,
@@ -93,7 +96,15 @@ describe('the time a search takes', () => {
           now: () => ms,
           choose: async (a) => {
             ms += selection * 1000
-            return choosing(teams)(a)
+            const found = await choosing(teams)(a)
+            return {
+              ...found,
+              candidates: found.candidates.map((c, i) =>
+                adapted(i)
+                  ? { ...c, rotation: { ...c.rotation, kind: 'adapted' } }
+                  : c
+              ),
+            }
           },
         }),
     }
@@ -222,6 +233,26 @@ describe('the time a search takes', () => {
         }
       }
     }
+  })
+
+  it('with time for few teams, the adapted rotations wait for 8 ready ones', async () => {
+    /** Which estimates, in order, were of adapted rotations (the last places' but the open's) */
+    const places = async (estimate: number) => {
+      const isAdapted = (place: number) => place >= 30 && place < 39
+      const t = timed(
+        40,
+        (stage) => (stage === 'full' ? 12 : estimate),
+        undefined,
+        isAdapted
+      )
+      await t.search()
+      const teams = t.of('estimate').map((s) => s.team)
+      expect(new Set(teams).size).toBe(teams.length)
+      return teams.flatMap((team, i) => (isAdapted(t.placeOf(team)) ? [i] : []))
+    }
+    // (15 estimates in their 150 s; then all 40)
+    expect(await places(10)).toEqual([9, 14])
+    expect((await places(2.6)).slice(0, 3)).toEqual([5, 10, 15])
   })
 
   it('runs that get slower midway start none that would pass the budget', async () => {

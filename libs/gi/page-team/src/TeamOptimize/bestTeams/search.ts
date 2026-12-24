@@ -35,7 +35,9 @@ import {
   CANDIDATES_MIN,
   ESTIMATE_RUN,
   FULL_RUN,
+  SHORT_PLAN,
 } from './searchSizes'
+import { tryingOrder } from './tryingOrder'
 
 export type { BestTeamRow } from './searchRows'
 
@@ -116,30 +118,8 @@ export const tcCacheKey = (
   constellation: number
 ): string => `${characterKey}|C${constellation}|${kqmStandardId(standard)}`
 
-/** Of the candidates tried first, every so many one with an adapted rotation */
-const ADAPTED_EVERY = 5
 /** How often a cancel is looked for while the candidates are chosen */
 const POLL_MS = 100
-
-/**
- * The order the candidates are tried in, should time run out: the open team, then by score, with
- * the adapted rotations (all scored below) taking the places kept for them as they go
- */
-function tryingOrder(
-  candidates: readonly Candidate[],
-  isOpen: (c: Candidate) => boolean
-): Candidate[] {
-  const others = candidates.filter((c) => !isOpen(c))
-  const adapted = others.filter((c) => c.rotation.kind === 'adapted')
-  const ready = others.filter((c) => c.rotation.kind !== 'adapted')
-  const out = candidates.filter(isOpen)
-  while (ready.length || adapted.length)
-    out.push(
-      ...ready.splice(0, ADAPTED_EVERY - 1),
-      ...adapted.splice(0, ready.length ? 1 : adapted.length)
-    )
-  return out
-}
 
 /** The candidates, given up on when the search is cancelled (undefined) */
 async function chosenCandidates(
@@ -164,8 +144,8 @@ async function chosenCandidates(
 /**
  * The best teams of `main` with three from `pool`, by the team's damage per second. All of it on
  * copies of the database, taken now: the user's is never written, and may change meanwhile. Keeps to
- * `SEARCH_BUDGET_SECONDS`, but for the full runs its top 3 needs. Never throws for a team that
- * cannot be calculated: it is counted.
+ * `SEARCH_BUDGET_SECONDS`, but for the full runs its top 3 needs and a last one longer than usual
+ * (`OVERRUN_SECONDS`). Never throws for a team that cannot be calculated: it is counted.
  */
 export async function findBestTeams({
   database,
@@ -212,7 +192,7 @@ export async function findBestTeams({
     notTried: 0,
     outOfTime: 0,
   }
-  let order: Candidate[] = []
+  let candidates: Candidate[] = []
   const rows = new Map<Candidate, BestTeamRow>()
   const dropped = new Set<Candidate>()
   let budgetCut = false
@@ -226,7 +206,7 @@ export async function findBestTeams({
       ...left,
       notTried:
         left.notTried +
-        order.filter((c) => !rows.has(c) && !dropped.has(c)).length,
+        candidates.filter((c) => !rows.has(c) && !dropped.has(c)).length,
     },
     interrupted,
     budgetCut,
@@ -354,7 +334,8 @@ export async function findBestTeams({
     left.noRotation = found.noRotation
     left.conflicts = found.conflicts
     left.notTried = found.notTried
-    order = tryingOrder(found.candidates, isOpen)
+    candidates = found.candidates
+    const order = tryingOrder(candidates, isOpen)
 
     // 1. a short run of each, within its share of the time and leaving that of the top 3's
     let tried = 0
@@ -370,30 +351,31 @@ export async function findBestTeams({
       made++
       return false
     }
-    for (const candidate of order) {
+    while (order.left()) {
       // (after the least there is of them, the best one's full run tells how long those take)
       if (tried >= CANDIDATES_MIN && !made) {
         const first = firstFull(rows)
         if (first && (await runFull(first[0]))) return outcome(true)
       }
-      const planned = Math.min(order.length, clock.sizes(tried).candidates)
-      if (tried >= planned) break
+      const plan = clock.sizes(tried).candidates
+      const candidate = tried < plan && order.next(plan < SHORT_PLAN)
+      if (!candidate) break
+      const planned = Math.min(candidates.length, plan)
       report('estimate', tried, planned, candidate.members)
       await nextPaint()
       if (isCancelled() || (await calculate(candidate, 'estimate')))
         return outcome(true)
       tried++
     }
-    const unestimated = order.slice(tried)
-    left.outOfTime = unestimated.length
-    budgetCut = unestimated.length > 0
+    left.outOfTime = order.left()
+    budgetCut = left.outOfTime > 0
 
     // 2. a full run of those that make the list or may reach its top 3 (`nextFull`)
     for (;;) {
       const { next, needed } = finalists()
-      const candidate = next?.[0] ?? (needed ? unestimated.shift() : undefined)
+      const candidate = next?.[0] ?? (needed ? order.next(true) : undefined)
       if (!candidate) break
-      left.outOfTime = unestimated.length
+      left.outOfTime = order.left()
       if (!needed && !clock.fits()) {
         budgetCut = true
         break
