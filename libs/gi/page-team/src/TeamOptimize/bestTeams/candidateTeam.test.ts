@@ -1,6 +1,10 @@
+import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  allElementWithPhyKeys,
+} from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -311,11 +315,21 @@ describe('a search with no open team', () => {
     const team = await prepared(setting)
     const made = setting.work.teams.get(team.teamId)!
     expect(made.enemyPreset).toBeUndefined()
-    expect(made.enemyOverride).toMatchObject({
+    const enemyOverride = {
       enemyLevel: 100,
-      pyro_enemyRes_: 10,
-    })
+      enemyDefRed_: 0,
+      enemyDefIgn_: 0,
+      ...Object.fromEntries(
+        allElementWithPhyKeys.map((e) => [`${e}_enemyRes_`, 10])
+      ),
+    }
+    expect(made.enemyOverride).toEqual(enemyOverride)
     expect(made.conditional).toEqual({ resonance: {}, reaction: {} })
+    const kqm = team.teamOpt.kqm!
+    expect(kqm.enemy).toEqual({ enemyOverride })
+    expect(kqm.teamConditional).toEqual({ resonance: {}, reaction: {} })
+    expect(startsWithoutEnergy(made)).toBe(false)
+    expect(startsWithoutEnergy(kqm.enemy)).toBe(false)
   })
 
   it('an enemy given in part has every stat: the damage is worked out from it', async () => {

@@ -9,7 +9,7 @@ import {
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type { ArtCharDatabase, TeamEnemy } from '@genshin-optimizer/gi/db'
 import { releaseKqmWorkers } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import type { SearchSetting } from './candidateTeam'
@@ -133,6 +133,7 @@ export async function searchMainRolls({
   kqmTab,
   main,
   library,
+  enemy,
   gender,
   i18n,
 }: {
@@ -142,6 +143,8 @@ export async function searchMainRolls({
   kqmTab: boolean
   main: CharacterKey
   library: RotationLibrary
+  /** The enemy the rotations are played against, over the open tab's (as a search's `enemy`) */
+  enemy?: TeamEnemy
   gender: GenderKey
   i18n: i18n
 }): Promise<MainRolls | undefined> {
@@ -158,6 +161,7 @@ export async function searchMainRolls({
     openTeamId,
     kqmTab,
     standard: 'good',
+    enemy,
     gender,
     i18n,
   }

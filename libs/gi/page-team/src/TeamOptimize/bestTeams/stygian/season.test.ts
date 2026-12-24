@@ -32,6 +32,15 @@ describe('seasonShown', () => {
     expect(next.bosses).toHaveLength(3)
   })
 
+  it.each([
+    ['2026-12-18', 5269013],
+    ['2026-12-19', 5269014],
+    ['2027-02-02', 5269014],
+    ['2027-02-03', undefined],
+  ])('changes on its first day, ends on its last: %s, %s', (date, id) => {
+    expect(seasonShown(date)?.season.id).toBe(id)
+  })
+
   it('none past the last one known', () => {
     expect(seasonShown('2030-01-01')).toBeUndefined()
   })
