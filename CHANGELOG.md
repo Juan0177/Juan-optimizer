@@ -4,6 +4,15 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.0) (2026-12-25)
+
+### New
+
+- Drag a team's members into another order, on the Teams page, the Team page, Team optimize and KQM Theorycrafting. On a phone, use the dots beside a member's name; on the Teams page, swipe the member sideways. The team's results stay as they are.
+- Excluded artifacts have a switch in Optimize gear, so a run can use them without emptying the list.
+- Weapons can be edited right in Weapons to choose from, and hovering over one shows its details.
+- Uploading a database can keep what your characters have equipped here, and the page remembers the options you chose. Click a number in the summary to see which characters, weapons or artifacts it counts.
+
 ## [v1.115.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.115.1) (2026-12-24)
 
 ### Improved
