@@ -194,6 +194,7 @@ function Member({
   const { t: tPage } = useTranslation('page_team')
   const database = useDatabase()
   const energy = row.result.energyRecharge[characterKey]
+  const constellation = row.result.constellations[characterKey]
   const source = row.sources[characterKey]
   const hidden = changed && source?.kind === 'own'
   const gear = hidden
@@ -219,7 +220,18 @@ function Member({
         '& > .cell': { gridColumn: { xs: '2', sm: 'auto' }, minWidth: 0 },
       }}
     >
-      <MemberAvatar characterKey={characterKey} size={24} />
+      <Box
+        sx={{
+          alignSelf: 'start',
+          textAlign: 'center',
+          ...type.label,
+          ...numSx,
+          lineHeight: 1.3,
+        }}
+      >
+        <MemberAvatar characterKey={characterKey} size={24} />
+        {constellation !== undefined && `C${constellation}`}
+      </Box>
       <div className="cell">
         {gear ? (
           <Piece icon={weaponAsset(gear.weapon.key, true)}>

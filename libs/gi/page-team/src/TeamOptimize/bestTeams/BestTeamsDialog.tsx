@@ -115,6 +115,8 @@ function OpenDialog({
       pool={pool}
       onToggle={chosen.toggle}
       onLock={chosen.lock}
+      constellations={chosen.constellations}
+      onConstellation={chosen.setConstellation}
     />
   )
   return (

@@ -29,6 +29,9 @@ export type MemberSource =
 
 type Sources = Partial<Record<CharacterKey, MemberSource>>
 
+/** Constellations chosen for the search: they count for members with a TC build only */
+export type ChosenConstellations = Partial<Record<CharacterKey, number>>
+
 /** A real build, when it has a weapon of the character's type and five artifacts */
 function ownSource(
   database: ArtCharDatabase,
@@ -119,18 +122,32 @@ function sharing(sources: Sources): CharacterKey[] {
   return [...new Set([...wearers.values()].filter((w) => w.length > 1).flat())]
 }
 
-/** The sources of one candidate team after conflicts; undefined: two real builds share a piece or a weapon */
+/**
+ * The sources of one candidate team after conflicts, its TC members at the `constellations` chosen;
+ * undefined: two real builds share a piece or a weapon
+ */
 export function teamSources(
   database: ArtCharDatabase,
   members: readonly CharacterKey[],
-  openTeamId?: string
+  openTeamId?: string,
+  constellations: ChosenConstellations = {}
 ): Sources | undefined {
   const sources: Sources = Object.fromEntries(
     members.map((key) => [key, memberSource(database, key, openTeamId)])
   )
   for (;;) {
     const shared = sharing(sources)
-    if (!shared.length) return sources
+    if (!shared.length) {
+      for (const key of members) {
+        const source = sources[key]!
+        if (source.kind === 'tc')
+          sources[key] = {
+            ...source,
+            constellation: constellations[key] ?? source.constellation,
+          }
+      }
+      return sources
+    }
     const chosen = shared.filter((key) => {
       const source = sources[key]!
       return source.kind === 'own' && source.from === 'team'

@@ -163,7 +163,10 @@ describe('the results', () => {
     expect(hutao.queryByText(/BlackTassel/)).toBeNull()
     expect(hutao.getByText(/GladiatorsFinale/).textContent).toMatch(/5/)
     expect(hutao.queryByText(/DEF/)).toBeNull()
+    // (the constellation each was played at)
+    expect(hutao.getByText('C1')).toBeTruthy()
     const zhongli = member('Zhongli')
+    expect(zhongli.getByText('C2')).toBeTruthy()
     expect(zhongli.getByText(/FavoniusLance/).textContent).toMatch(/R3/)
     expect(zhongli.getByText(/TenacityOfTheMillelith/).textContent).toMatch(/4/)
     expect(member('Yelan').getByText('ER 164.0% (180.0% needed)')).toBeTruthy()
@@ -244,7 +247,7 @@ describe('the results', () => {
     fireEvent.click(button('Details'))
     expect(
       await screen.findByText(
-        'Written at Xingqiu C6, checked at your constellations'
+        'Written at Xingqiu C6, checked at the constellations used'
       )
     ).toBeTruthy()
   })

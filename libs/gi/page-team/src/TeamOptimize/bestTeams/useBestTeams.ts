@@ -143,12 +143,30 @@ export function useMainRolls(args: {
 
 export type SearchChoice = Pick<
   FindBestTeamsArgs,
-  'main' | 'pool' | 'locked' | 'standard' | 'rollKey'
+  'main' | 'pool' | 'locked' | 'standard' | 'rollKey' | 'constellations'
 >
 
 /** What results were made with, to tell when they are not of the current choice */
-export const choiceKey = ({ main, pool, locked, rollKey }: SearchChoice) =>
-  [main, [...pool].sort().join(), [...locked].sort().join(), rollKey].join('|')
+export const choiceKey = ({
+  main,
+  pool,
+  locked,
+  rollKey,
+  constellations = {},
+}: SearchChoice) =>
+  [
+    main,
+    [...pool].sort().join(),
+    [...locked].sort().join(),
+    rollKey,
+    // (one of a character left out changes nothing)
+    [main, ...pool]
+      .flatMap((k) =>
+        constellations[k] === undefined ? [] : [`${k}${constellations[k]}`]
+      )
+      .sort()
+      .join(),
+  ].join('|')
 
 export type SearchState =
   | { kind: 'idle' }
