@@ -15,7 +15,7 @@ export const BOSS_SECONDS = 120
 
 /** A team with its times against the bosses, and what no other team may use with it */
 export interface TimedTeam {
-  /** Its members sorted, joined with `|` */
+  /** Its main and `:`, then its members sorted, joined with `|` (`teamId`) */
   id: string
   main: CharacterKey
   /** (the Traveler is one, whatever the element) */

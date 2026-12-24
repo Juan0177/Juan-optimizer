@@ -18,8 +18,10 @@ beforeEach(() => localStorage.clear())
 describe('teamId', () => {
   it('is the same in any order, and leaves the members as they were', () => {
     const members: CharacterKey[] = ['Yelan', 'HuTao']
-    expect(teamId(members)).toBe('HuTao|Yelan')
-    expect(teamId(['HuTao', 'Yelan'])).toBe('HuTao|Yelan')
+    expect(teamId('HuTao', members)).toBe('HuTao:HuTao|Yelan')
+    expect(teamId('HuTao', ['HuTao', 'Yelan'])).toBe('HuTao:HuTao|Yelan')
+    // (another main: another play)
+    expect(teamId('Yelan', members)).toBe('Yelan:HuTao|Yelan')
     expect(members).toEqual(['Yelan', 'HuTao'])
   })
 })
@@ -54,7 +56,7 @@ describe('timedTeam', () => {
         true
       )
     ).toEqual({
-      id: 'HuTao|Xingqiu|Yelan',
+      id: 'Yelan:HuTao|Xingqiu|Yelan',
       main: 'Yelan',
       characters: members,
       gear: ['w1', 'a1', 'a2', 'w2', 'a3'],

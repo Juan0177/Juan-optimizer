@@ -13,9 +13,11 @@ export interface OwnedWeapon {
   refinement: number
 }
 
-/** The same for the same members in any order */
-export const teamId = (members: readonly CharacterKey[]): string =>
-  [...members].sort().join('|')
+/** The same for the same members in any order; another for another main, as the team plays otherwise */
+export const teamId = (
+  main: CharacterKey,
+  members: readonly CharacterKey[]
+): string => `${main}:${[...members].sort().join('|')}`
 
 /** A team found, with its times against the bosses */
 export const timedTeam = (
@@ -24,7 +26,7 @@ export const timedTeam = (
   full: boolean[],
   unowned: boolean
 ): TimedTeam => ({
-  id: teamId(row.members),
+  id: teamId(row.members[0]!, row.members),
   main: row.members[0]!,
   characters: row.members.map(charKeyToLocCharKey),
   gear: Object.values(row.gear).flatMap(({ weaponId, artifactIds }) => [
