@@ -36,6 +36,7 @@ import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mainStatLabel } from './format'
 import { MemberAvatar } from './MemberAvatar'
+import { ease, reducedMotion } from './motion'
 import { WeaponThumb } from './TeamOptResults'
 import { focusSx, hairline, numSx, quickSx, Segmented, tokens } from './ui'
 
@@ -656,6 +657,11 @@ export function LockOption({
         borderRadius: 0.75,
         textAlign: 'left',
         opacity: disabled ? 0.4 : 1,
+        transition: 'background-color .12s',
+        ...(multi && {
+          contentVisibility: 'auto',
+          containIntrinsicSize: 'auto 34px',
+        }),
         bgcolor: active ? alpha(theme.palette.text.primary, 0.07) : undefined,
         '&:hover': { bgcolor: alpha(theme.palette.text.primary, 0.07) },
         // (the choice: a lighter row)
@@ -664,16 +670,27 @@ export function LockOption({
         }),
       })}
     >
-      {multi &&
-        (selected ? (
+      {multi && (
+        // (the tick springs in over its empty box)
+        <Box
+          sx={{
+            display: 'grid',
+            flexShrink: 0,
+            '& svg': { gridArea: '1 / 1', fontSize: 17 },
+          }}
+        >
+          <CheckBoxOutlineBlankIcon sx={{ color: 'text.disabled' }} />
           <CheckBoxIcon
-            sx={{ fontSize: 17, color: 'primary.main', flexShrink: 0 }}
+            sx={{
+              color: 'primary.main',
+              opacity: selected ? 1 : 0,
+              transform: selected ? 'none' : 'scale(.5)',
+              transition: `transform .22s ${ease.spring}, opacity .1s`,
+              [reducedMotion]: { transition: 'none' },
+            }}
           />
-        ) : (
-          <CheckBoxOutlineBlankIcon
-            sx={{ fontSize: 17, color: 'text.disabled', flexShrink: 0 }}
-          />
-        ))}
+        </Box>
+      )}
       <Box sx={{ display: 'flex', opacity: dim ? 0.55 : 1 }}>{icon}</Box>
       <Typography
         sx={{

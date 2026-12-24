@@ -9,6 +9,7 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
   initStatus,
+  openTeamOptSession,
   runTeamOpt,
   startTeamOptWorker,
   TeamOptCancelled,
@@ -16,8 +17,6 @@ import {
   TeamOptSetRulesUnmet,
   TeamOptSlotsUnfilled,
   TeamOptWorkerUnavailable,
-  teamOptResultSession,
-  teamOptSolver,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
@@ -579,16 +578,16 @@ export function useTeamOptRun(teamId: string) {
         cached.requirementsKey === requirementsKey
       )
         return cached.session
-      const session = teamOptResultSession(
+      const session = openTeamOptSession(
         database,
         {
           teamId,
           gender,
           teamOpt: run.teamOpt,
           rankingBonusStats: run.rankingBonusStats,
+          maxWorkers,
         },
-        run.result,
-        teamOptSolver(initStatus(), maxWorkers, () => {})
+        run.result
       ).catch(() => undefined)
       sessions.delete(key)
       sessions.set(key, {

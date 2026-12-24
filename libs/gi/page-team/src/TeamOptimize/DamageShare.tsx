@@ -11,7 +11,7 @@ import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { alpha, Box, Tooltip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useId, useMemo, useState } from 'react'
+import { memo, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { attackElement, attackKind } from './attackElement'
 import type { ElementApplied } from './elementApplication'
@@ -77,7 +77,7 @@ const isVortex = (attack: TeamOptAttack) =>
  * beside it (name, share, damage); hovering a part (in the ring or the list) shows it in the
  * middle.
  */
-export function DamageShare({
+export const DamageShare = memo(function DamageShare({
   members,
   evaluation,
   attacks,
@@ -247,7 +247,7 @@ export function DamageShare({
       </Box>
     </Box>
   )
-}
+})
 
 /** What the rotation's damage was dealt under (Cryo Resonance, the Polestar Field): a row under the rings, each in a ring's column */
 function Conditions({

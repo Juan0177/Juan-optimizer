@@ -39,6 +39,7 @@ import {
   readAutoRankEquipment,
   setAutoRankEquipment,
 } from './autoRankEquipment'
+import { createLive } from './livePick'
 import {
   readSavedBuildNameFormat,
   setSavedBuildNameFormat,
@@ -486,6 +487,7 @@ describe('the equipment rankings while a ranking runs', () => {
       <ThemeProvider theme={theme}>
         <TeamOptInspector
           characterKey="Sandrone"
+          total={createLive<number | undefined>(undefined)}
           result={result}
           optionsRunning={optionsRunning}
           session={async () => undefined}
@@ -551,6 +553,7 @@ describe('one Rank equipment action on a result', () => {
       <ThemeProvider theme={theme}>
         <TeamOptInspector
           characterKey="Sandrone"
+          total={createLive<number | undefined>(undefined)}
           result={makeResult()}
           optionsRunning={false}
           onRank={vi.fn()}
@@ -656,6 +659,7 @@ describe('a ranking where only the picked equipment qualifies', () => {
       <ThemeProvider theme={theme}>
         <TeamOptInspector
           characterKey="Sandrone"
+          total={createLive<number | undefined>(undefined)}
           result={result}
           optionsRunning={false}
           session={async () => undefined}
@@ -749,6 +753,7 @@ describe('the other builds in the sets a member has', () => {
       <ThemeProvider theme={theme}>
         <TeamOptInspector
           characterKey="Sandrone"
+          total={createLive<number | undefined>(undefined)}
           result={result}
           optionsRunning={false}
           session={async () => undefined}

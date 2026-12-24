@@ -189,7 +189,18 @@ describe('the team buffs of a character’s Optimize tab', () => {
       const texts: string[] = []
       for (const tab of others) {
         const page = await openTeam(team, tab)
-        texts.push(text())
+        // (its DPS and what loads by itself come a little later)
+        let last = ''
+        await waitFor(
+          () => {
+            const before = last
+            last = text()
+            expect(last).toMatch(/\d+DPS/)
+            expect(last).toBe(before)
+          },
+          { ...slow, interval: 400 }
+        )
+        texts.push(last)
         page.unmount()
       }
       return texts

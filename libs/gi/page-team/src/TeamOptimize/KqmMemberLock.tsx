@@ -1,3 +1,4 @@
+import { Fold } from '@genshin-optimizer/common/ui'
 import type { KqmWeapon } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   KQM_ONE_COPY,
@@ -52,7 +53,16 @@ import {
   Typography,
 } from '@mui/material'
 import type { KeyboardEvent, ReactNode } from 'react'
-import { useEffect, useId, useMemo, useState } from 'react'
+import {
+  memo,
+  startTransition,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { mainStatLabel } from './format'
 import { LockOption, SHORT_STAT } from './KqmWeaponLock'
@@ -64,8 +74,10 @@ import {
   toggleLockedWeapon,
 } from './kqmLocks'
 import { MemberAvatar } from './MemberAvatar'
+import { bloomInSx } from './motion'
 import { WeaponThumb } from './TeamOptResults'
 import { focusSx, hairline, numSx, quickSx, tokens } from './ui'
+import { useAhead } from './useAhead'
 import type { TeamOptUpdate } from './useTeamOpt'
 
 type LockTab = 'weapons' | 'sets'
@@ -85,6 +97,9 @@ function lockedElsewhere(
   )
 }
 
+// (a lock's change replaces what it changes: `kqmLocks`)
+const copySettings = (kqm: TeamOptKqm) => ({ ...kqm })
+
 const setRarity = (key: ArtifactSetKey) =>
   Math.max(...((getArtSetStat(key)?.rarities as number[] | undefined) ?? [0]))
 
@@ -97,7 +112,7 @@ const setRarity = (key: ArtifactSetKey) =>
 export function KqmMemberLock({
   characterKey,
   members,
-  kqm,
+  kqm: savedKqm,
   setTeamOpt,
   compact = false,
 }: {
@@ -113,6 +128,16 @@ export function KqmMemberLock({
     'artifactNames_gen',
     'charNames_gen',
   ])
+  // (its picks show here at once; the page follows once the menu closes)
+  const [kqm, update, save] = useAhead(
+    savedKqm,
+    (edit) =>
+      setTeamOpt((o) => {
+        edit((o.kqm ??= { ...defaultTeamOptKqm }))
+      }),
+    copySettings,
+    true
+  )
   const { gender } = useDBMeta()
   const characterName = t(
     `charNames_gen:${charKeyToLocGenderedCharKey(characterKey, gender)}`,
@@ -138,10 +163,6 @@ export function KqmMemberLock({
       lockedWeapons.length > 0 && lockedWeapons.every((w) => taken.has(w.key))
     )
   }, [characterKey, members, kqm, lockedWeapons])
-  const update = (edit: (settings: TeamOptKqm) => void) =>
-    setTeamOpt((o) => {
-      edit((o.kqm ??= { ...defaultTeamOptKqm }))
-    })
   const weaponName = (w: KqmWeapon) =>
     `${t(`weaponNames_gen:${w.key}`, w.key)} R${w.refinement}`
   const setName = (key: ArtifactSetKey) => t(`artifactNames_gen:${key}`, key)
@@ -158,7 +179,10 @@ export function KqmMemberLock({
     setTab(!lockedWeapons.length && lockedSets.length ? 'sets' : 'weapons')
     setAnchor(e.currentTarget)
   }
-  const close = () => setAnchor(null)
+  const close = () => {
+    setAnchor(null)
+    save()
+  }
   const triggerProps = {
     onClick: open,
     'aria-haspopup': 'dialog' as const,
@@ -362,7 +386,7 @@ export function KqmMemberLock({
         anchorEl={anchor}
         onClose={close}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-        transitionDuration={{ enter: 120, exit: 80 }}
+        transitionDuration={{ enter: 160, exit: 110 }}
         PaperProps={{
           role: 'dialog',
           'aria-label': t('teamOpt.kqm.lockTitle', {
@@ -741,6 +765,156 @@ function AnySlot({
   )
 }
 
+/** The locked ones under a tab's list, folded away while there are none */
+function Tray({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <Fold in={open} timeout={200} sx={{ flexShrink: 0 }}>
+      <Box
+        sx={{
+          px: 1.25,
+          py: 0.75,
+          maxHeight: 148,
+          overflowY: 'auto',
+          borderTop: hairline,
+          bgcolor: tokens.inset,
+        }}
+      >
+        {children}
+      </Box>
+    </Fold>
+  )
+}
+/** The last ones there were: a tray keeps its content while it folds away */
+function useLastFull<T>(list: readonly T[]) {
+  const last = useRef(list)
+  if (list.length) last.current = list
+  return last.current
+}
+/** The rows that fit a list as it opens: drawn at once, the others right after */
+const FIRST_ROWS = 14
+const upTo = <T extends { index: number }>(rest: boolean, items: T[]) =>
+  rest ? items : items.filter(({ index }) => index <= FIRST_ROWS)
+/** False as a list opens, then true (in the background) */
+function useRest() {
+  const [rest, setRest] = useState(false)
+  useEffect(() => startTransition(() => setRest(true)), [])
+  return rest
+}
+/** The same function every time, calling the latest */
+function useSteady<A extends unknown[]>(run: (...args: A) => void) {
+  const latest = useRef(run)
+  latest.current = run
+  return useCallback((...args: A) => latest.current(...args), [])
+}
+
+/** A weapon of the list: drawn again only when it is the one that changes */
+const WeaponRow = memo(function WeaponRow({
+  weaponKey,
+  refinement,
+  characterKey,
+  id,
+  active,
+  chosen,
+  holder,
+  excluded,
+  onPick,
+}: {
+  weaponKey: WeaponKey
+  refinement: number
+  characterKey: CharacterKey
+  id: string
+  active: boolean
+  chosen: boolean
+  /** Another member whose only weapon it is, one copy of it */
+  holder?: CharacterKey
+  /** Not ticked in the Weapons window */
+  excluded: boolean
+  onPick: (key: WeaponKey) => void
+}) {
+  const { t } = useTranslation('page_team')
+  const { gender } = useDBMeta()
+  const unticked = !holder && excluded
+  const sub = getWeaponStat(weaponKey)?.subStat?.type
+  return (
+    <LockOption
+      multi
+      id={id}
+      active={active}
+      selected={chosen}
+      // (chosen, but another member's only weapon: it can still be unticked)
+      disabled={!!holder && !chosen}
+      dim={unticked}
+      hint={
+        unticked ? t('teamOpt.kqm.weaponNotTicked', 'Not ticked') : undefined
+      }
+      onClick={() => onPick(weaponKey)}
+      icon={
+        <WeaponThumb
+          weapon={kqmWeaponData({ key: weaponKey, refinement }, characterKey)}
+          highlight={false}
+          size={26}
+          showRefinement={false}
+        />
+      }
+      title={<WeaponName weaponKey={weaponKey} />}
+      meta={
+        holder ? (
+          <>
+            {t('teamOpt.kqm.weaponLockedFor', 'Locked for')}{' '}
+            <CharacterName characterKey={holder} gender={gender} />
+          </>
+        ) : sub ? (
+          t(`teamOpt.kqm.statShort.${sub}`, {
+            defaultValue: SHORT_STAT[sub] ?? mainStatLabel(sub),
+          })
+        ) : undefined
+      }
+      metaIcon={!holder && sub ? <StatIcon statKey={sub} /> : undefined}
+    />
+  )
+})
+
+/** An artifact set of the list: drawn again only when it is the one that changes */
+const SetRow = memo(function SetRow({
+  setKey,
+  id,
+  active,
+  chosen,
+  excluded,
+  onPick,
+}: {
+  setKey: ArtifactSetKey
+  id: string
+  active: boolean
+  chosen: boolean
+  excluded: boolean
+  onPick: (key: ArtifactSetKey) => void
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <LockOption
+      multi
+      id={id}
+      active={active}
+      selected={chosen}
+      dim={excluded}
+      hint={
+        excluded ? t('teamOpt.kqm.weaponNotTicked', 'Not ticked') : undefined
+      }
+      onClick={() => onPick(setKey)}
+      icon={
+        <Box
+          component="img"
+          src={artifactAsset(setKey, 'flower')}
+          alt=""
+          sx={{ width: 26, height: 26 }}
+        />
+      }
+      title={<ArtifactSetName setKey={setKey} />}
+    />
+  )
+})
+
 function WeaponsTab({
   characterKey,
   members,
@@ -767,7 +941,6 @@ function WeaponsTab({
   onAny: () => void
 }) {
   const { t } = useTranslation(['page_team', 'weaponNames_gen'])
-  const { gender } = useDBMeta()
   const weapons = useMemo(
     () => kqmWeapons(characterKey, kqm, { all: true }),
     [characterKey, kqm]
@@ -778,6 +951,7 @@ function WeaponsTab({
     [characterKey, members, kqm]
   )
   const chosen = useMemo(() => new Set(locked.map((w) => w.key)), [locked])
+  const shownLocks = useLastFull(locked)
   const signature = signatureWeapons[characterKey]
   const showAny = !query
   const { groups, options } = useMemo(() => {
@@ -835,6 +1009,8 @@ function WeaponsTab({
     if (key) onToggle(key)
     else if (locked.length) onAny()
   }
+  const onRow = useSteady(pick)
+  const rest = useRest()
   const { active, onKeyDown } = useListCursor(query, options, listId, (index) =>
     pick(options[index].key)
   )
@@ -853,20 +1029,78 @@ function WeaponsTab({
         active={active}
         onKeyDown={onKeyDown}
       />
-      {/* the locked ones, each with its refinement */}
-      {!!locked.length && (
-        <Box
-          sx={{
-            mx: 1,
-            mb: 0.75,
-            px: 0.75,
-            py: 0.5,
-            borderRadius: 1,
-            bgcolor: tokens.inset,
-            border: hairline,
-          }}
-        >
-          {locked.map((w) => (
+      <Box
+        id={listId}
+        role="listbox"
+        aria-multiselectable
+        aria-label={t('teamOpt.kqm.lockWeaponsTab', 'Weapons')}
+        sx={{ overflowY: 'auto', flex: 1, minHeight: 0, px: 0.5, pb: 0.5 }}
+      >
+        {showAny && (
+          <LockOption
+            id={`${listId}-0`}
+            active={active === 0}
+            selected={!locked.length}
+            onClick={() => pick(undefined)}
+            icon={
+              <AnySlot chosen={!locked.length}>
+                <Box
+                  component="img"
+                  src={imgAssets.weaponTypes?.[weaponType]}
+                  alt=""
+                  sx={{
+                    width: 16,
+                    height: 16,
+                    opacity: locked.length ? 0.5 : 0.85,
+                  }}
+                />
+              </AnySlot>
+            }
+            title={t('teamOpt.kqm.weaponAnyTitle', 'Any weapon')}
+          />
+        )}
+        {groups.map((group) => (
+          <Box key={group.key} role="group" aria-label={group.label}>
+            <GroupHeader label={group.label} count={group.items.length} />
+            {upTo(rest, group.items).map(
+              ({ weapon: { key, refinement }, index }) => (
+                <WeaponRow
+                  key={key}
+                  weaponKey={key}
+                  refinement={refinement}
+                  characterKey={characterKey}
+                  id={`${listId}-${index}`}
+                  active={active === index}
+                  chosen={chosen.has(key)}
+                  holder={taken.get(key)}
+                  excluded={excluded.has(key)}
+                  onPick={onRow}
+                />
+              )
+            )}
+          </Box>
+        ))}
+        {!groups.length && (
+          <Typography
+            sx={{
+              px: 1,
+              py: 2,
+              fontSize: 12.5,
+              color: 'text.secondary',
+              textAlign: 'center',
+            }}
+          >
+            {t('teamOpt.kqm.weaponNoMatchFor', {
+              defaultValue: 'No weapon matches “{{query}}”',
+              query: search.trim(),
+            })}
+          </Typography>
+        )}
+      </Box>
+      {/* the locked ones, each with its refinement, under the list: it stays where it is */}
+      <Tray open={!!locked.length}>
+        <Box>
+          {shownLocks.map((w) => (
             <Box
               key={w.key}
               sx={{
@@ -874,6 +1108,7 @@ function WeaponsTab({
                 alignItems: 'center',
                 gap: 0.75,
                 py: 0.375,
+                ...bloomInSx(),
               }}
             >
               <WeaponThumb
@@ -910,112 +1145,7 @@ function WeaponsTab({
             </Box>
           ))}
         </Box>
-      )}
-      <Box
-        id={listId}
-        role="listbox"
-        aria-multiselectable
-        aria-label={t('teamOpt.kqm.lockWeaponsTab', 'Weapons')}
-        sx={{ overflowY: 'auto', flex: 1, minHeight: 0, px: 0.5, pb: 0.5 }}
-      >
-        {showAny && (
-          <LockOption
-            id={`${listId}-0`}
-            active={active === 0}
-            selected={!locked.length}
-            onClick={() => pick(undefined)}
-            icon={
-              <AnySlot chosen={!locked.length}>
-                <Box
-                  component="img"
-                  src={imgAssets.weaponTypes?.[weaponType]}
-                  alt=""
-                  sx={{
-                    width: 16,
-                    height: 16,
-                    opacity: locked.length ? 0.5 : 0.85,
-                  }}
-                />
-              </AnySlot>
-            }
-            title={t('teamOpt.kqm.weaponAnyTitle', 'Any weapon')}
-          />
-        )}
-        {groups.map((group) => (
-          <Box key={group.key} role="group" aria-label={group.label}>
-            <GroupHeader label={group.label} count={group.items.length} />
-            {group.items.map(({ weapon: w, index }) => {
-              const holder = !chosen.has(w.key) && taken.get(w.key)
-              // (chosen, but another member's only weapon: it can still be unticked)
-              const shared = chosen.has(w.key) && taken.get(w.key)
-              const unticked = !holder && !shared && excluded.has(w.key)
-              const sub = getWeaponStat(w.key)?.subStat?.type
-              return (
-                <LockOption
-                  key={w.key}
-                  multi
-                  id={`${listId}-${index}`}
-                  active={active === index}
-                  selected={chosen.has(w.key)}
-                  disabled={!!holder}
-                  dim={unticked}
-                  hint={
-                    unticked
-                      ? t('teamOpt.kqm.weaponNotTicked', 'Not ticked')
-                      : undefined
-                  }
-                  onClick={() => pick(w.key)}
-                  icon={
-                    <WeaponThumb
-                      weapon={kqmWeaponData(w, characterKey)}
-                      highlight={false}
-                      size={26}
-                      showRefinement={false}
-                    />
-                  }
-                  title={<WeaponName weaponKey={w.key} />}
-                  meta={
-                    holder || shared ? (
-                      <>
-                        {t('teamOpt.kqm.weaponLockedFor', 'Locked for')}{' '}
-                        <CharacterName
-                          characterKey={(holder || shared) as CharacterKey}
-                          gender={gender}
-                        />
-                      </>
-                    ) : sub ? (
-                      t(`teamOpt.kqm.statShort.${sub}`, {
-                        defaultValue: SHORT_STAT[sub] ?? mainStatLabel(sub),
-                      })
-                    ) : undefined
-                  }
-                  metaIcon={
-                    !holder && !shared && sub ? (
-                      <StatIcon statKey={sub} />
-                    ) : undefined
-                  }
-                />
-              )
-            })}
-          </Box>
-        ))}
-        {!groups.length && (
-          <Typography
-            sx={{
-              px: 1,
-              py: 2,
-              fontSize: 12.5,
-              color: 'text.secondary',
-              textAlign: 'center',
-            }}
-          >
-            {t('teamOpt.kqm.weaponNoMatchFor', {
-              defaultValue: 'No weapon matches “{{query}}”',
-              query: search.trim(),
-            })}
-          </Typography>
-        )}
-      </Box>
+      </Tray>
     </>
   )
 }
@@ -1096,6 +1226,7 @@ function SetsTab({
     [kqm.excludedSets]
   )
   const chosen = useMemo(() => new Set(locked), [locked])
+  const shownLocks = useLastFull(locked)
   const showAny = !query
   const { groups, options } = useMemo(() => {
     const shown = query
@@ -1138,6 +1269,8 @@ function SetsTab({
     if (key) onToggle(key)
     else if (locked.length) onAny()
   }
+  const onRow = useSteady(pick)
+  const rest = useRest()
   const { active, onKeyDown } = useListCursor(query, options, listId, (index) =>
     pick(options[index].key)
   )
@@ -1155,12 +1288,74 @@ function SetsTab({
         active={active}
         onKeyDown={onKeyDown}
       />
-      {/* the locked ones, each removable */}
-      {!!locked.length && (
-        <Box
-          sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mx: 1, mb: 0.75 }}
-        >
-          {locked.map((key) => (
+      <Box
+        id={listId}
+        role="listbox"
+        aria-multiselectable
+        aria-label={t('teamOpt.kqm.lockSetsTab', 'Artifacts')}
+        sx={{ overflowY: 'auto', flex: 1, minHeight: 0, px: 0.5, pb: 0.5 }}
+      >
+        {showAny && (
+          <LockOption
+            id={`${listId}-0`}
+            active={active === 0}
+            selected={!locked.length}
+            onClick={() => pick(undefined)}
+            icon={
+              <AnySlot chosen={!locked.length}>
+                <Box
+                  component="img"
+                  src={artifactAsset('GladiatorsFinale', 'flower')}
+                  alt=""
+                  sx={{
+                    width: 18,
+                    height: 18,
+                    opacity: locked.length ? 0.35 : 0.6,
+                    filter: 'grayscale(1)',
+                  }}
+                />
+              </AnySlot>
+            }
+            title={t('teamOpt.kqm.setAnyTitle', 'Any set')}
+          />
+        )}
+        {groups.map((group) => (
+          <Box key={group.key} role="group" aria-label={group.label}>
+            <GroupHeader label={group.label} count={group.items.length} />
+            {upTo(rest, group.items).map(({ key, index }) => (
+              <SetRow
+                key={key}
+                setKey={key}
+                id={`${listId}-${index}`}
+                active={active === index}
+                chosen={chosen.has(key)}
+                excluded={excluded.has(key)}
+                onPick={onRow}
+              />
+            ))}
+          </Box>
+        ))}
+        {!groups.length && (
+          <Typography
+            sx={{
+              px: 1,
+              py: 2,
+              fontSize: 12.5,
+              color: 'text.secondary',
+              textAlign: 'center',
+            }}
+          >
+            {t('teamOpt.kqm.setNoMatchFor', {
+              defaultValue: 'No set matches “{{query}}”',
+              query: search.trim(),
+            })}
+          </Typography>
+        )}
+      </Box>
+      {/* the locked ones, each removable, under the list: it stays where it is */}
+      <Tray open={!!locked.length}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+          {shownLocks.map((key) => (
             <Box
               key={key}
               sx={{
@@ -1172,8 +1367,9 @@ function SetsTab({
                 pl: 0.25,
                 pr: 0.25,
                 borderRadius: 999,
-                bgcolor: tokens.inset,
+                bgcolor: tokens.raised,
                 border: hairline,
+                ...bloomInSx(),
                 fontSize: 12,
                 fontWeight: 600,
               }}
@@ -1209,88 +1405,7 @@ function SetsTab({
             </Box>
           ))}
         </Box>
-      )}
-      <Box
-        id={listId}
-        role="listbox"
-        aria-multiselectable
-        aria-label={t('teamOpt.kqm.lockSetsTab', 'Artifacts')}
-        sx={{ overflowY: 'auto', flex: 1, minHeight: 0, px: 0.5, pb: 0.5 }}
-      >
-        {showAny && (
-          <LockOption
-            id={`${listId}-0`}
-            active={active === 0}
-            selected={!locked.length}
-            onClick={() => pick(undefined)}
-            icon={
-              <AnySlot chosen={!locked.length}>
-                <Box
-                  component="img"
-                  src={artifactAsset('GladiatorsFinale', 'flower')}
-                  alt=""
-                  sx={{
-                    width: 18,
-                    height: 18,
-                    opacity: locked.length ? 0.35 : 0.6,
-                    filter: 'grayscale(1)',
-                  }}
-                />
-              </AnySlot>
-            }
-            title={t('teamOpt.kqm.setAnyTitle', 'Any set')}
-          />
-        )}
-        {groups.map((group) => (
-          <Box key={group.key} role="group" aria-label={group.label}>
-            <GroupHeader label={group.label} count={group.items.length} />
-            {group.items.map(({ key, index }) => {
-              const unticked = excluded.has(key)
-              return (
-                <LockOption
-                  key={key}
-                  multi
-                  id={`${listId}-${index}`}
-                  active={active === index}
-                  selected={chosen.has(key)}
-                  dim={unticked}
-                  hint={
-                    unticked
-                      ? t('teamOpt.kqm.weaponNotTicked', 'Not ticked')
-                      : undefined
-                  }
-                  onClick={() => pick(key)}
-                  icon={
-                    <Box
-                      component="img"
-                      src={artifactAsset(key, 'flower')}
-                      alt=""
-                      sx={{ width: 26, height: 26 }}
-                    />
-                  }
-                  title={<ArtifactSetName setKey={key} />}
-                />
-              )
-            })}
-          </Box>
-        ))}
-        {!groups.length && (
-          <Typography
-            sx={{
-              px: 1,
-              py: 2,
-              fontSize: 12.5,
-              color: 'text.secondary',
-              textAlign: 'center',
-            }}
-          >
-            {t('teamOpt.kqm.setNoMatchFor', {
-              defaultValue: 'No set matches “{{query}}”',
-              query: search.trim(),
-            })}
-          </Typography>
-        )}
-      </Box>
+      </Tray>
     </>
   )
 }

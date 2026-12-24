@@ -23,7 +23,15 @@ import {
   within,
 } from '@testing-library/react'
 import { useState } from 'react'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import { KqmCompare } from './KqmComparison'
 import { KqmMemberLock } from './KqmMemberLock'
 import { KqmInterrupted, KqmResults, KqmSettings } from './KqmMode'
@@ -568,6 +576,14 @@ afterEach(() => {
 })
 
 describe('KQM first-time setup', () => {
+  // (no team, as `useTeam` says)
+  beforeEach(
+    () =>
+      void vi
+        .spyOn(mocks.database.teams, 'get')
+        .mockReturnValue(undefined as never)
+  )
+  afterEach(() => void vi.mocked(mocks.database.teams.get).mockRestore())
   it('starts every ER target at 100%, blocks one typed below it, and runs with the targets typed', () => {
     const start = vi.fn()
     render(<Setup start={start} />, { wrapper: wrap })
@@ -908,6 +924,8 @@ describe('KQM first-time setup', () => {
         screen.queryByRole('dialog', { name: 'Locks for KamisatoAyaka' })
       ).toBeNull()
     )
+    // (saved in one go, as it closes)
+    expect(seen).toHaveLength(1)
     expect(seen.at(-1)?.kqm?.lockedWeapons).toEqual({
       KamisatoAyaka: [
         { key: 'MistsplitterReforged', refinement: 1 },
@@ -922,7 +940,8 @@ describe('KQM first-time setup', () => {
         'KamisatoAyaka locks: Any'
       )
     )
-    expect(seen.at(-1)?.kqm?.lockedWeapons).toBeUndefined()
+    fireEvent.click(await screen.findByRole('button', { name: 'Done' }))
+    await waitFor(() => expect(seen.at(-1)?.kqm?.lockedWeapons).toBeUndefined())
   })
   it('a locked one-copy weapon another member is locked to alone says whose it is, and with none left the member is warned', async () => {
     const start = () => {
@@ -987,17 +1006,27 @@ describe('KQM first-time setup', () => {
       within(picker).getByRole('button', { name: 'Unlock BlizzardStrayer' })
     )
     await waitFor(() =>
-      expect(seen.at(-1)?.kqm?.lockedSets).toEqual({
-        KamisatoAyaka: ['GladiatorsFinale'],
-      })
+      expect(field().getAttribute('aria-label')).toBe(
+        'KamisatoAyaka locks: GladiatorsFinale'
+      )
     )
+    expect(seen).toHaveLength(0)
     fireEvent.click(within(picker).getByRole('option', { name: /^Any set/ }))
     await waitFor(() =>
       expect(field().getAttribute('aria-label')).toBe(
         'KamisatoAyaka locks: Any'
       )
     )
-    expect(seen.at(-1)?.kqm?.lockedSets).toBeUndefined()
+    fireEvent.click(
+      within(picker).getByRole('option', { name: /BlizzardStrayer/ })
+    )
+    fireEvent.click(within(picker).getByRole('button', { name: 'Done' }))
+    await waitFor(() =>
+      expect(seen.at(-1)?.kqm?.lockedSets).toEqual({
+        KamisatoAyaka: ['BlizzardStrayer'],
+      })
+    )
+    expect(seen).toHaveLength(1)
   })
   it('locks from the keyboard: a search, the arrow keys and Enter', async () => {
     render(<Locks />, { wrapper: wrap })
@@ -1294,7 +1323,8 @@ describe('KQM focused results', () => {
       expect(onView).toHaveBeenLastCalledWith(
         expect.objectContaining({
           after: expect.objectContaining({ total: 950 }),
-        })
+        }),
+        false
       )
     )
     expect(
@@ -1304,14 +1334,16 @@ describe('KQM focused results', () => {
     expect(original.hasAttribute('disabled')).toBe(false)
     // another pick meanwhile replaces it (back to the run's: its own figures)
     fireEvent.click(original)
-    await waitFor(() => expect(onView).toHaveBeenLastCalledWith(undefined))
+    await waitFor(() =>
+      expect(onView).toHaveBeenLastCalledWith(undefined, true)
+    )
     finish?.()
     await waitFor(() =>
       expect(
         screen.queryByRole('progressbar', { name: 'Updating rankings' })
       ).toBeNull()
     )
-    expect(onView).toHaveBeenLastCalledWith(undefined)
+    expect(onView).toHaveBeenLastCalledWith(undefined, true)
   })
   it("opens a member's stats window from its tile, as Team optimize's", () => {
     render(
@@ -1440,6 +1472,8 @@ describe('KQM focused results', () => {
     expect(rows[0].getAttribute('aria-pressed')).toBe('true')
     expect(rows[1].textContent).toContain('−10.0%')
     fireEvent.click(rows[1])
+    // (its row at once, before its team is worked out)
+    expect(rows[1].getAttribute('aria-pressed')).toBe('true')
     await waitFor(() =>
       expect(mocks.compare).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1459,8 +1493,13 @@ describe('KQM focused results', () => {
     expect(
       screen.getByRole('combobox', { name: 'Weapon' }).textContent
     ).toContain('TheBlackSword')
+    // (the charts once the pick has settled)
     expect(
-      screen.getByRole('img', { name: 'By element: Cryo 90%, Physical 10%' })
+      await screen.findByRole(
+        'img',
+        { name: 'By element: Cryo 90%, Physical 10%' },
+        { timeout: 3000 }
+      )
     ).toBeTruthy()
     const physical = screen.getByText('Physical').closest('li')!
     expect(within(physical).getByText('5')).toBeTruthy()

@@ -27,6 +27,7 @@ export {
   tcBareGear,
   teamOptCurrentSettings,
 } from './memberTarget'
+export { openTeamOptSession } from './pickClient'
 export type { TeamOptWorkerReply } from './runClient'
 export {
   disposeTeamOptWorkerPool,

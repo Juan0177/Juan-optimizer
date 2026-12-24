@@ -135,11 +135,12 @@ import { fightTeamOf } from './fightTeam'
 import {
   formatGain,
   formatRate,
-  formatRateFull,
   formatRateShort,
   formatShare,
   mainStatCaption,
 } from './format'
+import { LiveTotal } from './LiveTotal'
+import { type Live, useNewLive } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberStatsDialog } from './MemberStatsDialog'
 import {
@@ -151,7 +152,7 @@ import {
   TagText,
   TalentBadge,
 } from './memberBadges'
-import { AnimatedNumber, DrawnCheck, sheenOnceSx } from './motion'
+import { DrawnCheck, sheenOnceSx } from './motion'
 import type { ResultDetailsData } from './ResultDetails'
 import { useResultDetails } from './ResultDetails'
 import { ResultLayoutSwitch } from './ResultLayoutSwitch'
@@ -240,6 +241,8 @@ export function TeamOptResults({
   onSelect,
   inspector,
   picked,
+  total,
+  totalTime,
   onResetPicks,
   fresh,
   supplement,
@@ -271,6 +274,10 @@ export function TeamOptResults({
   inspector?: ReactNode
   /** `result` is the team with equipment picked in the inspector, and back to the run's */
   picked?: boolean
+  /** A row just picked in the inspector: its damage, until `result` has it */
+  total?: Live<number | undefined>
+  /** The rotation time it is over */
+  totalTime?: number
   onResetPicks?: () => void
   /** The run just finished: its result is revealed (the figure counts up, the cards come in) */
   fresh?: boolean
@@ -299,6 +306,7 @@ export function TeamOptResults({
   onCompareInvestments?: () => void
   onDiscard: () => void
 }) {
+  const ownTotal = useNewLive<number | undefined>(() => undefined)
   const { t } = useTranslation('page_team')
   const database = useDatabase()
   const team = useTeam(teamId)
@@ -652,12 +660,14 @@ export function TeamOptResults({
                       fontFeatureSettings: '"tnum", "ss01"',
                     }}
                   >
-                    <AnimatedNumber
+                    <LiveTotal
+                      live={total ?? ownTotal}
+                      liveTime={totalTime}
                       value={after.total}
+                      rotationTime={rotationTime}
                       from={reveal ? 0 : undefined}
-                      duration={reveal ? 900 : 600}
+                      duration={reveal ? 900 : 420}
                       reserve="start"
-                      format={(v) => formatRateFull(v, rotationTime)}
                     />
                   </Typography>
                   {compare && (

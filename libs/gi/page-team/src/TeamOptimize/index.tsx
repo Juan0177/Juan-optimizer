@@ -9,11 +9,7 @@ import {
 } from '@genshin-optimizer/engine/fight'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import { kqmTeamOverrides } from '@genshin-optimizer/engine/optimizers/kqm'
-import type {
-  TeamOptGearComparison,
-  TeamOptPicks,
-  TeamOptPickView,
-} from '@genshin-optimizer/engine/optimizers/team'
+import type { TeamOptGearComparison } from '@genshin-optimizer/engine/optimizers/team'
 import {
   teamOptPool,
   teamOptResultGear,
@@ -72,6 +68,7 @@ import {
   Typography,
 } from '@mui/material'
 import {
+  startTransition,
   useCallback,
   useEffect,
   useId,
@@ -124,6 +121,7 @@ import {
   useRunFinish,
   useTransientDelta,
 } from './motion'
+import { PickedTeamResults, type TeamPicked } from './PickedTeamResults'
 import { RotationCompareButton } from './RotationCompare'
 import { RotationInline, RotationsSetting } from './RotationInline'
 import { RotationSearchButton } from './RotationSearch'
@@ -168,11 +166,7 @@ import { TeamEnergySync } from './TeamEnergy'
 import { TeamInvestment } from './TeamInvestment'
 import { TeamOptInspector } from './TeamOptInspector'
 import { TeamOptimizeStart, useManualStart } from './TeamOptimizeStart'
-import {
-  RestoreTeamBuildsButton,
-  TeamEquipUndo,
-  TeamOptResults,
-} from './TeamOptResults'
+import { RestoreTeamBuildsButton, TeamEquipUndo } from './TeamOptResults'
 import { TeamOptTopBuilds } from './TeamOptTopBuilds'
 import { TeamSensitivity } from './TeamSensitivity'
 import {
@@ -202,6 +196,7 @@ import {
   kqmRotationView,
   rotationTimeReadout,
   type SetTeamOpt,
+  kqmRunTeamOpt as savedKqmSettings,
   type TeamOptUpdate,
   useTeamOpt,
 } from './useTeamOpt'
@@ -210,6 +205,8 @@ import type { TeamOptRunState, TeamOptStatus } from './useTeamOptRun'
 import { useTeamOptRun } from './useTeamOptRun'
 
 /** A section of the page: its own panel on the page's ink, as the results are */
+const NO_PICKS: TeamPicked = { picks: {} }
+
 const sectionSx = {
   bgcolor: tokens.panel,
   border: hairline,
@@ -645,8 +642,9 @@ export default function TeamBuildWorkspace({
       : undefined
   const picked = result?.result
   // equipment picked by hand in a member's inspector (the best team build's), and the team with it
-  const [picks, setPicks] = useState<TeamOptPicks>({})
-  const [pickView, setPickView] = useState<TeamOptPickView>()
+  // (as the results last settled on: a click there draws them first, the page after)
+  const [teamPicked, setTeamPicked] = useState<TeamPicked>(NO_PICKS)
+  const { picks, view: pickView } = teamPicked
   const [gearComparison, setGearComparison] = useState<TeamOptGearComparison>()
   const [inspected, setInspected] = useState<CharacterKey>()
   const inspectorRef = useRef<HTMLDivElement>(null)
@@ -654,8 +652,7 @@ export default function TeamBuildWorkspace({
   const firstOptimized = result?.result.optimized[0]
   // biome-ignore lint/correctness/useExhaustiveDependencies: another result shown
   useEffect(() => {
-    setPicks({})
-    setPickView(undefined)
+    setTeamPicked({ picks: {} })
     setGearComparison(undefined)
     // (the biggest damage dealer's, as the KQM tab opens on its first member)
     setInspected(firstOptimized)
@@ -1731,7 +1728,12 @@ export default function TeamBuildWorkspace({
             runBuilds={kqmResult?.result.builds}
             disabled={running}
             canRun={!!attackCount}
-            onStart={(settings) => kqm.run(settings, enemyStates)}
+            onStart={() =>
+              kqm.run(
+                savedKqmSettings(database.teams.get(teamId)?.teamOpt),
+                enemyStates
+              )
+            }
             teamId={teamId}
             members={members}
             teamData={teamData}
@@ -1889,7 +1891,7 @@ export default function TeamBuildWorkspace({
           id={`teamopt-results-${teamId}`}
           sx={revealSx}
         >
-          <TeamOptResults
+          <PickedTeamResults
             teamId={teamId}
             members={members}
             result={shown}
@@ -1924,13 +1926,16 @@ export default function TeamBuildWorkspace({
             // (trying other equipment)
             selected={inspected}
             onSelect={setInspected}
-            picked={hasPicks}
             onResetPicks={() => {
-              setPicks({})
-              setPickView(undefined)
+              setTeamPicked({ picks: {} })
               setGearComparison(undefined)
             }}
-            inspector={
+            page={teamPicked}
+            onPage={setTeamPicked}
+            run={result.result}
+            runTime={baseResultTime}
+            compared={!!gearComparison}
+            inspector={(picking) =>
               inspected &&
               picked &&
               !gearComparison && (
@@ -1946,10 +1951,7 @@ export default function TeamBuildWorkspace({
                         : () => void rankEquipment(result)
                     }
                     session={sessionOfResult}
-                    picks={picks}
-                    onPicks={setPicks}
-                    view={pickView}
-                    onView={setPickView}
+                    {...picking}
                     rotationTime={baseResultTime}
                     preview={refreshed}
                     weaponsChosen={!!result.teamOpt.optimizeWeapons}
@@ -1957,7 +1959,7 @@ export default function TeamBuildWorkspace({
                 </Box>
               )
             }
-            supplement={
+            supplement={(picking) =>
               // (as the KQM tab: the best teams that change one member, and how the shown team's
               // damage splits; side by side where there is room)
               shown && (
@@ -1981,8 +1983,8 @@ export default function TeamBuildWorkspace({
                       key={result.savedAt ?? result.seconds}
                       members={members.map((m) => m.characterKey)}
                       result={result.result}
-                      picks={picks}
-                      shown={pickView}
+                      picks={picking.picks}
+                      shown={picking.view}
                       optionsRunning={result.optionsRunning}
                       comparison={gearComparison}
                       rotationTime={baseResultTime}
@@ -2016,22 +2018,26 @@ export default function TeamBuildWorkspace({
                             }
                           : undefined
                       }
-                      onPick={(characterKey, next) => {
-                        setGearComparison(undefined)
-                        setPicks(
+                      onPick={(characterKey, next, total) => {
+                        picking.total.set(total)
+                        picking.onPicks(
                           characterKey && next ? { [characterKey]: next } : {}
                         )
-                        if (characterKey) setInspected(characterKey)
+                        startTransition(() => {
+                          setGearComparison(undefined)
+                          if (characterKey) setInspected(characterKey)
+                        })
                       }}
-                      onCompare={(next) => {
-                        setPicks({})
-                        setPickView(undefined)
-                        setGearComparison(next)
-                      }}
+                      onCompare={(next) =>
+                        startTransition(() => {
+                          setTeamPicked({ picks: {} })
+                          setGearComparison(next)
+                        })
+                      }
                     />
                   ) : null}
                   <DamageShare
-                    members={members.map((m) => m.characterKey)}
+                    members={memberKeys}
                     evaluation={shown.after}
                     attacks={shownTeamOpt.attacks}
                     teamData={teamData}

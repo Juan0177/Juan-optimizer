@@ -86,6 +86,7 @@ export {
   rotationDamage,
   teamRotationEngine,
   teamRotationNodes,
+  teamRotationNodesAsync,
 } from './objective'
 export { playedRotation } from './playedRotation'
 export {

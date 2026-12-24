@@ -16,7 +16,7 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { optimizeTeamKqm } from '../kqm'
-import { sensitivitySnapshot } from '../sensitivityClient'
+import { sensitivityArgs, sensitivitySnapshot } from '../sensitivityClient'
 import type { SensitivityArgs, SensitivityJob } from '../sensitivityJobs'
 import { sensitivityJobs } from '../sensitivityJobs'
 
@@ -116,12 +116,17 @@ const jobs = [ayaka, shenhe].flatMap((member): SensitivityJob[] => [
   { member, level: 100 },
 ])
 
-/** Every job's totals, on the page's database and on the worker's snapshot of it */
+/** Every job's totals, on the page and with what the worker is sent */
 function bothWays(database: ArtCharDatabase, args: SensitivityArgs) {
   const { dbIndex, entries } = sensitivitySnapshot(database, args)
   const copy = new ArtCharDatabase(dbIndex, new SandboxStorage(entries))
-  return [database, copy].map((db) => {
-    const table = sensitivityJobs(db, args)
+  return (
+    [
+      [database, args],
+      [copy, sensitivityArgs(args)],
+    ] as const
+  ).map(([db, given]) => {
+    const table = sensitivityJobs(db, given)
     return { base: table.base, jobs: jobs.map((job) => table.run(job)) }
   })
 }
@@ -159,6 +164,21 @@ describe('the "What raises team damage" jobs in a worker (sensitivityJobs on a s
       },
     }).base!
     expect(page.base!).toBeGreaterThan(own)
+  })
+
+  it('counts the attacks a result played itself, not its settings’ ones', () => {
+    const { database, teamId, teamOpt, loose } = setup()
+    const builds = { [ayaka]: loose(10.5, 5.8), [shenhe]: loose(3.9, 15.7) }
+    const valued = (attacks?: TeamOpt['attacks']) =>
+      bothWays(database, {
+        teamId,
+        gender: 'F',
+        teamOpt,
+        subject: { result: { builds, weapons: {}, attacks } },
+      })
+    const [page, worker] = valued({ [ayaka]: teamOpt.attacks[ayaka] })
+    expect(worker).toEqual(page)
+    expect(page.base!).toBeLessThan(valued()[0].base!)
   })
 
   it('values a talent at its highest by its last level (the team a level lower), and only then', () => {

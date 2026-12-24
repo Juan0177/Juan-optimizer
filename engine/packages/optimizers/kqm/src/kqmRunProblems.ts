@@ -29,6 +29,7 @@ import type { KqmSetSearch } from '@genshin-optimizer/gi/solver'
 import { kqmStandardOf, sameKqmStandard } from '@genshin-optimizer/gi/solver'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import type { Data } from '@genshin-optimizer/gi/wr'
+import { contentHash } from './contentHash'
 import type { KqmRunRequest } from './kqm'
 import { buildId, kqmArtData, kqmSetsId } from './kqmArtifacts'
 import { createProblemCache } from './kqmProblemCache'
@@ -90,36 +91,6 @@ const ER_SETS: ReadonlySet<string> = new Set([
   'TheExile',
 ])
 
-/** Dual 53-bit hash of a string (`length:h1:h2`) so Map keys never retain multi-MB JSON blobs. */
-function hash106(text: string): string {
-  let h1 = 0xdeadbeef
-  let h2 = 0x41c6ce57
-  let h3 = 0x9e3779b9
-  let h4 = 0x85ebca6b
-  for (let i = 0; i < text.length; i++) {
-    const ch = text.charCodeAt(i)
-    h1 = Math.imul(h1 ^ ch, 2654435761)
-    h2 = Math.imul(h2 ^ ch, 1597334677)
-    h3 = Math.imul(h3 ^ ch, 2246822519)
-    h4 = Math.imul(h4 ^ ch, 3266489917)
-  }
-  h1 =
-    Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^
-    Math.imul(h2 ^ (h2 >>> 13), 3266489909)
-  h2 =
-    Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^
-    Math.imul(h1 ^ (h1 >>> 13), 3266489909)
-  h3 =
-    Math.imul(h3 ^ (h3 >>> 16), 2246822507) ^
-    Math.imul(h4 ^ (h4 >>> 13), 3266489909)
-  h4 =
-    Math.imul(h4 ^ (h4 >>> 16), 2246822507) ^
-    Math.imul(h3 ^ (h3 >>> 13), 3266489909)
-  const a = 4294967296 * (2097151 & h2) + (h1 >>> 0)
-  const b = 4294967296 * (2097151 & h4) + (h3 >>> 0)
-  return `${text.length}:${a.toString(36)}:${b.toString(36)}`
-}
-
 const playedKeyCache = new WeakMap<KqmPlayed, [string?, string?]>()
 
 /**
@@ -133,18 +104,16 @@ export const playedKey = (p: KqmPlayed | undefined, isRefit: boolean) => {
   const slot = isRefit ? 1 : 0
   const hit = cached?.[slot]
   if (hit !== undefined) return hit
-  const key = hash106(
-    JSON.stringify(
-      isRefit
-        ? [p.attacks, p.rotationTime, p.energyRotationTime, p.energy]
-        : [
-            p.attacks,
-            p.rotationTime,
-            p.energyRotationTime,
-            p.energy?.opening,
-            p.energy?.timeline,
-          ]
-    )
+  const key = contentHash(
+    isRefit
+      ? [p.attacks, p.rotationTime, p.energyRotationTime, p.energy]
+      : [
+          p.attacks,
+          p.rotationTime,
+          p.energyRotationTime,
+          p.energy?.opening,
+          p.energy?.timeline,
+        ]
   )
   if (!cached) {
     cached = []
