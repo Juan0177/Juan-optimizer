@@ -10,6 +10,12 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hairline, tokens, type } from '../ui'
 
+/** On a wide screen the content keeps a width easy to read, in the middle */
+const WIDTH = 1080
+const sideSx = {
+  px: { xs: 1.5, sm: `max(20px, calc(50% - ${WIDTH / 2}px))` },
+} as const
+
 /** The window: its title, a body that scrolls and a foot that stays. Full screen on small machines */
 export function DialogShell({
   onClose,
@@ -18,7 +24,7 @@ export function DialogShell({
   children,
 }: {
   onClose: () => void
-  /** A click outside does not close it */
+  /** A click outside does not close it (a slip must not stop the search) */
   keepOpen: boolean
   footer: ReactNode
   children: ReactNode
@@ -56,7 +62,7 @@ export function DialogShell({
             display: 'flex',
             alignItems: 'center',
             gap: 1,
-            pl: { xs: 1.5, sm: 2.5 },
+            pl: sideSx.px,
             pr: 1,
             minHeight: 52,
             flexShrink: 0,
@@ -84,7 +90,7 @@ export function DialogShell({
             flex: 1,
             minHeight: 0,
             overflowY: 'auto',
-            px: { xs: 1.5, sm: 2.5 },
+            ...sideSx,
             py: { xs: 1.5, sm: 2 },
             display: 'flex',
             flexDirection: 'column',
@@ -100,7 +106,7 @@ export function DialogShell({
             display: 'flex',
             alignItems: 'center',
             gap: 1,
-            px: { xs: 1.5, sm: 2.5 },
+            ...sideSx,
             py: 1,
             // (narrow: two lines while it searches)
             minHeight: { xs: 78, sm: 60 },

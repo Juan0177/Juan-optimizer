@@ -738,6 +738,7 @@ export function Disclosure({
   count,
   open,
   onToggle,
+  disabled,
   children,
   info,
   action,
@@ -747,6 +748,8 @@ export function Disclosure({
   count?: ReactNode
   open: boolean
   onToggle: () => void
+  /** (juanlab: the best teams' characters, which a running search was given) */
+  disabled?: boolean
   children?: ReactNode
   info?: ReactNode
   action?: ReactNode
@@ -757,6 +760,7 @@ export function Disclosure({
       <Box sx={{ display: 'flex', alignItems: 'center' }}>
         <ButtonBase
           onClick={onToggle}
+          disabled={disabled}
           aria-expanded={open}
           sx={{
             gap: 0.5,

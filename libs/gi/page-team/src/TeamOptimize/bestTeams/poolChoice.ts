@@ -1,7 +1,7 @@
 // juanlab: find the best teams, the characters considered and those always in the team
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
-import type { BestTeamsPrefs } from './prefs'
+import type { BestTeamsPrefs, PoolBase } from './prefs'
 
 const COMPANIONS = 3
 
@@ -14,20 +14,32 @@ export interface Pool {
   enough: boolean
 }
 
-const considered = (
-  { pool, ignored }: BestTeamsPrefs,
+/** The characters there are now, which the choice is read with */
+export interface CharacterLists {
   owned: readonly CharacterKey[]
-) => (pool ?? owned).filter((k) => !ignored.includes(k))
+  all: readonly CharacterKey[]
+}
+
+const baseOf = (base: PoolBase, { owned, all }: CharacterLists) =>
+  base === 'mine' ? owned : base === 'all' ? all : []
+
+const considered = (
+  { base, added, ignored }: BestTeamsPrefs,
+  lists: CharacterLists
+) =>
+  [...new Set([...baseOf(base, lists), ...added])].filter(
+    (k) => !ignored.includes(k)
+  )
 
 export const sameCharacter = (a: CharacterKey, b: CharacterKey) =>
   charKeyToLocCharKey(a) === charKeyToLocCharKey(b)
 
 export function poolOf(
   prefs: BestTeamsPrefs,
-  owned: readonly CharacterKey[],
+  lists: CharacterLists,
   main: CharacterKey
 ): Pool {
-  const companions = considered(prefs, owned).filter(
+  const companions = considered(prefs, lists).filter(
     (k) => !sameCharacter(k, main)
   )
   return {
@@ -38,62 +50,61 @@ export function poolOf(
 }
 
 /** Whether its lock can be changed: three at most, and one Traveler */
-export const canLock = ({ locked }: Pool, key: CharacterKey) =>
+export const canLock = ({ locked }: Pick<Pool, 'locked'>, key: CharacterKey) =>
   locked.includes(key) ||
   (locked.length < COMPANIONS && !locked.some((k) => sameCharacter(k, key)))
 
 /** Considered or not; an ignored character is no longer locked */
 export function toggleConsidered(
   prefs: BestTeamsPrefs,
-  owned: readonly CharacterKey[],
+  lists: CharacterLists,
   main: CharacterKey,
   key: CharacterKey
 ): BestTeamsPrefs {
-  const ignored = prefs.ignored.filter((k) => k !== key)
-  if (poolOf(prefs, owned, main).companions.includes(key))
-    return {
-      ...prefs,
-      ignored: [...ignored, key],
-      locked: prefs.locked.filter((k) => k !== key),
-    }
-  const base = prefs.pool ?? owned
-  return {
-    ...prefs,
-    ignored,
-    ...(!base.includes(key) && { pool: [...base, key] }),
-  }
+  const without = (keys: CharacterKey[]) => keys.filter((k) => k !== key)
+  const inBase = baseOf(prefs.base, lists).includes(key)
+  const added = without(prefs.added)
+  const ignored = without(prefs.ignored)
+  return poolOf(prefs, lists, main).companions.includes(key)
+    ? {
+        ...prefs,
+        added,
+        ignored: inBase ? [...ignored, key] : ignored,
+        locked: without(prefs.locked),
+      }
+    : { ...prefs, added: inBase ? added : [...added, key], ignored }
 }
 
 /** Always in the team or not; a locked character is considered */
 export function toggleLock(
   prefs: BestTeamsPrefs,
-  owned: readonly CharacterKey[],
+  lists: CharacterLists,
   main: CharacterKey,
   key: CharacterKey
 ): BestTeamsPrefs {
-  const pool = poolOf(prefs, owned, main)
+  const pool = poolOf(prefs, lists, main)
   if (!canLock(pool, key)) return prefs
   if (pool.locked.includes(key))
     return { ...prefs, locked: prefs.locked.filter((k) => k !== key) }
   const on = pool.companions.includes(key)
     ? prefs
-    : toggleConsidered(prefs, owned, main, key)
+    : toggleConsidered(prefs, lists, main, key)
   return { ...on, locked: [...pool.locked, key] }
 }
 
-/** Mine (`undefined`), All or None: those alone, the locks among them kept */
+/** Mine, All or None: those alone, the locks among them kept */
 export function choosePool(
   prefs: BestTeamsPrefs,
-  owned: readonly CharacterKey[],
-  pool: CharacterKey[] | undefined
+  lists: CharacterLists,
+  base: PoolBase
 ): BestTeamsPrefs {
-  const { pool: _, ...rest } = prefs
-  const base = pool ?? owned
+  const keys = baseOf(base, lists)
   return {
-    ...rest,
-    ...(pool && { pool }),
+    ...prefs,
+    base,
+    added: [],
     ignored: [],
-    locked: prefs.locked.filter((k) => base.includes(k)),
+    locked: prefs.locked.filter((k) => keys.includes(k)),
   }
 }
 

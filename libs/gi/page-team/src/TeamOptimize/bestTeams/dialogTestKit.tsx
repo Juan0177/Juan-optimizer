@@ -104,6 +104,9 @@ vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
         <button type="button" onClick={() => onSelect('Furina')}>
           pick Furina
         </button>
+        <button type="button" onClick={() => onSelect('HuTao')}>
+          pick Hu Tao
+        </button>
       </>
     ) : null,
   WeaponName: ({ weaponKey }: { weaponKey: string }) => <>{weaponKey}</>,
@@ -171,6 +174,7 @@ export const row = (over: Partial<BestTeamRow> = {}): BestTeamRow =>
       Zhongli: { kind: 'tc', rolls: 14, asked: 28 },
     },
     erShort: [],
+    overCap: [],
     current: false,
     standard: { rolls: 28 },
     result: {
@@ -231,6 +235,7 @@ export function outcome(
     },
     interrupted: false,
     budgetCut: false,
+    close: 0,
     rollKey: 'main:custom:28',
     ...over,
   }
@@ -258,8 +263,12 @@ const theme = createTheme({
 export function Dialog({
   open = true,
   onSave,
+  team = teamId,
+  kqm = true,
 }: {
   open?: boolean
+  team?: string
+  kqm?: boolean
   onSave?: (row: BestTeamRow) => void | Promise<void>
 }) {
   return (
@@ -271,8 +280,8 @@ export function Dialog({
           <BestTeamsDialog
             open={open}
             onClose={onClose}
-            teamId={teamId}
-            kqm
+            teamId={team}
+            kqm={kqm}
             onSave={onSave}
           />
         </DatabaseContext.Provider>

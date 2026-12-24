@@ -1,6 +1,8 @@
 // juanlab: find the best teams, the dialog: the choices, the search and its top 3
+import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import { Alert, Box, Button, Skeleton, Typography } from '@mui/material'
+import { visuallyHidden } from '@mui/utils'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FinishLight, ProgressBeam, useRunFinish } from '../motion'
@@ -10,6 +12,7 @@ import { CharacterPicker } from './CharacterPicker'
 import { MainField, PoolButtons } from './ChoiceFields'
 import { Field, Progress, shareDone } from './DialogParts'
 import { DialogShell } from './DialogShell'
+import { saveKeepingResult } from './keptResult'
 import { RollsSelect } from './RollsSelect'
 import type { BestTeamRow } from './searchRows'
 import { choiceKey, useSearch } from './useBestTeams'
@@ -24,7 +27,7 @@ interface Props {
   onSave?: (row: BestTeamRow) => void | Promise<void>
 }
 
-/** Each opening starts afresh; closing it cancels a running search */
+/** Closing it cancels a running search; a finished one is shown again at the next opening */
 export function BestTeamsDialog({ open, ...props }: Props & { open: boolean }) {
   if (!open) return null
   return (
@@ -36,19 +39,21 @@ export function BestTeamsDialog({ open, ...props }: Props & { open: boolean }) {
 
 function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
   const { t } = useTranslation('juanlab')
-  const chosen = useChoice(teamId, kqm)
+  const database = useDatabase()
+  const { state, start, stop, before } = useSearch(teamId, kqm)
+  const chosen = useChoice(teamId, kqm, before?.main)
   const { main, pool, choice, library } = chosen
-  const { state, start, stop } = useSearch(teamId, kqm)
   const running = state.kind === 'running'
   const done = state.kind === 'done' ? state : undefined
   const rows =
     done?.outcome.rows ?? (running ? state.progress?.rows : undefined) ?? []
   const stale =
     !!done &&
-    // (another main is another choice at once, its rolls still to come)
-    (choice
-      ? choiceKey(choice) !== done.choice
-      : !done.choice.startsWith(`${main}|`))
+    (done.changed ||
+      // (another main is another choice at once, its rolls still to come)
+      (choice
+        ? choiceKey(choice) !== done.choice
+        : !!main && !done.choice.startsWith(`${main}|`)))
   const finished = useRunFinish(
     running,
     done && rows.length ? done.at : undefined
@@ -58,20 +63,28 @@ function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
   const folds = state.kind !== 'idle'
   const [unfolded, setUnfolded] = useState(false)
   const showPool = unfolded && !running
-  const canSearch = !!choice && pool.enough && !running
+  const canSearch = !!choice && !chosen.failed && pool.enough && !running
   const search = () => {
     if (!choice || library === undefined) return
     setUnfolded(false)
     void start(choice, library)
   }
 
-  // Stop goes when the search ends: the focus it had goes to the results
+  // Stop goes when the search ends: the focus it had goes to the results, or to Search to try again
   const results = useRef<HTMLDivElement>(null)
   const stopButton = useRef<HTMLButtonElement>(null)
+  const searchButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!running) return undefined
     stopButton.current?.focus()
-    return () => results.current?.focus({ preventScroll: true })
+    return () => {
+      const lost =
+        !document.activeElement || document.activeElement === document.body
+      if (lost)
+        (results.current ?? searchButton.current)?.focus({
+          preventScroll: true,
+        })
+    }
   }, [running])
 
   const poolButtons = (
@@ -91,10 +104,20 @@ function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
   return (
     <DialogShell
       onClose={onClose}
-      // (a slip outside the dialog must not throw away minutes of work)
-      keepOpen={state.kind !== 'idle'}
+      keepOpen={running}
       footer={
         <>
+          {/* (the stages for a screen reader, not each count; the results say the end) */}
+          <Box role="status" sx={visuallyHidden}>
+            {running &&
+              t(
+                !state.progress
+                  ? 'bestTeams.searchStarted'
+                  : state.progress.stage === 'full'
+                    ? 'bestTeams.stageFull'
+                    : 'bestTeams.stageEstimate'
+              )}
+          </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             {running ? (
               <Progress progress={state.progress} />
@@ -108,7 +131,8 @@ function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
                     !pool.enough && { color: 'warning.main' }),
                 }}
               >
-                {!chosen.companions || chosen.ready === undefined ? (
+                {chosen.failed ? null : !chosen.companions ||
+                  chosen.ready === undefined ? (
                   <Skeleton width="70%" />
                 ) : pool.enough ? (
                   t('bestTeams.ready', { n: chosen.ready })
@@ -136,6 +160,7 @@ function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
             </Button>
           )}
           <Button
+            ref={searchButton}
             variant="contained"
             disabled={!canSearch}
             onClick={search}
@@ -148,76 +173,92 @@ function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
         </>
       }
     >
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'minmax(0, 1fr)',
-            sm: 'repeat(2, minmax(0, 1fr))',
-          },
-          columnGap: 2,
-          rowGap: 0.5,
-          flexShrink: 0,
-        }}
-      >
-        <MainField chosen={chosen} disabled={running} />
-        <Field
-          label={t('bestTeams.tcRolls')}
-          warning={chosen.exceeds}
-          note={chosen.exceeds && t('bestTeams.exceeds')}
+      {chosen.failed ? (
+        <Alert
+          severity="error"
+          action={
+            <Button color="inherit" size="small" onClick={chosen.retry}>
+              {t('bestTeams.retry')}
+            </Button>
+          }
         >
-          {choice ? (
-            <RollsSelect
-              choice={chosen.roll}
-              mainRolls={chosen.mainRolls}
-              disabled={running}
-              onChange={chosen.setRoll}
-            />
-          ) : (
-            <Skeleton variant="rounded" height={40} />
-          )}
-        </Field>
-      </Box>
-
-      {folds ? (
-        <Disclosure
-          label={t('bestTeams.pool')}
-          count={pool.companions.length}
-          open={showPool}
-          onToggle={() => !running && setUnfolded((s) => !s)}
-          action={showPool && poolButtons}
-          sx={{ flexShrink: 0, ...(running && { opacity: 0.6 }) }}
-        >
-          <Box sx={{ height: 300, display: 'flex' }}>{picker}</Box>
-        </Disclosure>
+          {t('bestTeams.failedLoad')}
+        </Alert>
       ) : (
-        <Box
-          sx={{
-            flex: 1,
-            minHeight: 260,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 0.75,
-          }}
-        >
+        <>
           <Box
             sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              columnGap: 1,
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                sm: 'repeat(2, minmax(0, 1fr))',
+              },
+              columnGap: 2,
+              rowGap: 0.5,
+              flexShrink: 0,
             }}
           >
-            <Typography component="h3" sx={{ ...type.title, fontSize: 14 }}>
-              {t('bestTeams.pool')}
-            </Typography>
-            <Typography sx={{ ...type.label, ...numSx }}>
-              {chosen.companions && pool.companions.length}
-            </Typography>
-            <Box sx={{ ml: 'auto' }}>{poolButtons}</Box>
+            <MainField chosen={chosen} disabled={running} />
+            <Field
+              label={t('bestTeams.tcRolls')}
+              warning={chosen.exceeds}
+              note={chosen.exceeds && t('bestTeams.exceeds')}
+            >
+              {choice ? (
+                <RollsSelect
+                  choice={chosen.roll}
+                  mainRolls={chosen.mainRolls}
+                  disabled={running}
+                  onChange={chosen.setRoll}
+                />
+              ) : (
+                <Skeleton variant="rounded" height={40} />
+              )}
+            </Field>
           </Box>
-          {picker}
-        </Box>
+
+          {folds ? (
+            <Disclosure
+              label={t('bestTeams.pool')}
+              count={pool.companions.length}
+              open={showPool}
+              disabled={running}
+              onToggle={() => setUnfolded((s) => !s)}
+              action={showPool && poolButtons}
+              sx={{ flexShrink: 0, ...(running && { opacity: 0.6 }) }}
+            >
+              <Box sx={{ height: 300, display: 'flex' }}>{picker}</Box>
+            </Disclosure>
+          ) : (
+            <Box
+              sx={{
+                flex: 1,
+                minHeight: 260,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 0.75,
+              }}
+            >
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  columnGap: 1,
+                }}
+              >
+                <Typography component="h3" sx={{ ...type.title, fontSize: 14 }}>
+                  {t('bestTeams.pool')}
+                </Typography>
+                <Typography sx={{ ...type.label, ...numSx }}>
+                  {chosen.companions && pool.companions.length}
+                </Typography>
+                <Box sx={{ ml: 'auto' }}>{poolButtons}</Box>
+              </Box>
+              {picker}
+            </Box>
+          )}
+        </>
       )}
 
       {state.kind === 'failed' && (
@@ -230,7 +271,11 @@ function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
             outcome={done?.outcome}
             stale={stale}
             openTeamId={teamId}
-            onSave={onSave}
+            onSave={
+              onSave &&
+              ((row) =>
+                saveKeepingResult(database, teamId, kqm, () => onSave(row)))
+            }
           />
         </Box>
       )}

@@ -12,7 +12,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { kqmStandardDetail, kqmStandardName } from '../KqmStandard'
 import {
   button,
@@ -56,6 +56,40 @@ describe('before the search', () => {
     expect(loadRotationLibrary).not.toHaveBeenCalled()
     view.rerender(<Dialog />)
     await waitFor(() => expect(loadRotationLibrary).toHaveBeenCalled())
+  })
+
+  it('says when the build is the one chosen in the open team', async () => {
+    const char = database.chars.get('HuTao')!
+    const buildId = database.builds.new({
+      characterKey: 'HuTao',
+      weaponId: char.equippedWeapon,
+      artifactIds: char.equippedArtifacts,
+    })
+    database.teams.set(teamId, (team) => {
+      Object.assign(team.loadoutData[0]!, { buildType: 'real', buildId })
+    })
+    expect(database.teams.get(teamId)!.loadoutData[0]!.buildType).toBe('real')
+    await open()
+    expect(screen.getByText("28 useful rolls (open team's build)")).toBeTruthy()
+  })
+
+  it('data that cannot be read says so and can be read again', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const clone = vi.spyOn(database, 'clone').mockImplementation(() => {
+      throw new Error('broken')
+    })
+    render(<Dialog />)
+    expect(
+      await screen.findByText('The team and the characters could not be read.')
+    ).toBeTruthy()
+    expect(button('Search').disabled).toBe(true)
+    clone.mockRestore()
+    errors.mockRestore()
+    fireEvent.click(button('Try again'))
+    expect(
+      await screen.findByText('28 useful rolls (equipped build)')
+    ).toBeTruthy()
+    expect(screen.queryByText(/could not be read/)).toBeNull()
   })
 
   it('says when KQM’s limit changes the main’s rolls', async () => {
@@ -122,7 +156,13 @@ describe('before the search', () => {
   })
 
   it('an unbuilt main has no Same as the main and starts from the team’s KQM standard', async () => {
-    writePrefs({ ignored: [], locked: [], roll: { kind: 'main' } })
+    writePrefs({
+      base: 'mine',
+      added: [],
+      ignored: [],
+      locked: [],
+      roll: { kind: 'main' },
+    })
     searchMainRolls.mockResolvedValue(undefined)
     for (const { id } of database.arts.values) database.arts.remove(id)
     database.teams.set(teamId, (team) => {
@@ -187,11 +227,66 @@ describe('before the search', () => {
     await open()
     await screen.findByRole('button', { name: /^Furina, / })
     expect(tile('Furina').getAttribute('aria-pressed')).toBe('false')
-    expect(readPrefs().pool).toContain('Layla')
+    expect(tile('Yelan').getAttribute('aria-pressed')).toBe('true')
+    expect(readPrefs().base).toBe('all')
     fireEvent.click(button('Mine'))
     await screen.findByRole('button', { name: /^Layla, / })
     expect(tile('Layla').getAttribute('aria-pressed')).toBe('false')
     expect(tile('Yelan').getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('a character obtained later starts switched on, with the choices made before kept', async () => {
+    const view = await open()
+    const tile = (name: string) => button(new RegExp(`^${name}, `))
+    await screen.findByRole('button', { name: /^Layla, / })
+    fireEvent.click(tile('Layla'))
+    fireEvent.click(tile('Yelan'))
+    view.unmount()
+    database.chars.getWithInitWeapon('Furina')
+    await open()
+    await screen.findByRole('button', { name: /^Layla, / })
+    expect(tile('Furina').getAttribute('aria-pressed')).toBe('true')
+    expect(tile('Layla').getAttribute('aria-pressed')).toBe('true')
+    expect(tile('Yelan').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('a Traveler’s tile shows its name and its element', async () => {
+    database.chars.getWithInitWeapon('TravelerGeo')
+    await open()
+    const tile = button('Lumine · Geo, TC')
+    expect(within(tile).getByText('Lumine')).toBeTruthy()
+    expect(within(tile).getByText('Geo')).toBeTruthy()
+    // (among the others by name)
+    const names = within(screen.getByRole('group', { name: /^Characters/ }))
+      .getAllByRole('button', { name: /, (build|TC)$/ })
+      .map((b) => b.getAttribute('aria-label')!.replace(/, .*/, ''))
+    expect(names.slice(0, 3)).toEqual(['Lumine · Geo', 'Xingqiu', 'Yelan'])
+  })
+
+  it('the characters are one stop of the Tab key, the arrows move among them', async () => {
+    await open()
+    const group = screen.getByRole('group', { name: /^Characters/ })
+    const stops = () =>
+      within(group)
+        .getAllByRole('button')
+        .filter((b) => b.tabIndex === 0)
+    expect(stops()).toEqual([button('Xingqiu, build')])
+    const press = (key: string) =>
+      fireEvent.keyDown(document.activeElement!, { key })
+    act(() => button('Xingqiu, build').focus())
+    press('ArrowRight')
+    expect(document.activeElement).toBe(button('Always in the team: Xingqiu'))
+    expect(stops()).toEqual([document.activeElement])
+    press('ArrowRight')
+    expect(document.activeElement).toBe(button('Yelan, build'))
+    press('ArrowLeft')
+    press('Home')
+    expect(document.activeElement).toBe(button('Xingqiu, build'))
+    // (filtered away: the first shown takes its place)
+    fireEvent.change(screen.getByLabelText('Search a character'), {
+      target: { value: 'yel' },
+    })
+    await waitFor(() => expect(stops()).toEqual([button('Yelan, build')]))
   })
 
   it('finds characters by name and by element', async () => {
@@ -220,8 +315,8 @@ describe('before the search', () => {
     fireEvent.click(button('All'))
     await lock('Zhongli')
     // (the Travelers told apart by their element)
-    fireEvent.click(await lock('Lumine (Anemo)'))
-    expect((await lock('Lumine (Geo)')).disabled).toBe(true)
+    fireEvent.click(await lock('Lumine · Anemo'))
+    expect((await lock('Lumine · Geo')).disabled).toBe(true)
     fireEvent.click(await lock('Yelan'))
     expect((await lock('Xingqiu')).disabled).toBe(false)
     fireEvent.click(await lock('Zhongli'))

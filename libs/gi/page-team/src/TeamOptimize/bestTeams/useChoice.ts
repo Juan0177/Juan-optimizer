@@ -6,7 +6,6 @@ import { selectableCharacterKeys } from '@genshin-optimizer/gi/ui'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { characterName } from './characterName'
-import { memberSource } from './memberSource'
 import type { Pool } from './poolChoice'
 import {
   choosePool,
@@ -16,7 +15,7 @@ import {
   toggleConsidered,
   toggleLock,
 } from './poolChoice'
-import type { BestTeamsPrefs } from './prefs'
+import type { BestTeamsPrefs, PoolBase } from './prefs'
 import { readPrefs, writePrefs } from './prefs'
 import type { RollChoice } from './rollChoice'
 import {
@@ -31,7 +30,12 @@ import { useMainRolls, useSearchData } from './useBestTeams'
 
 const noPool: Pool = { companions: [], locked: [], enough: false }
 
-export function useChoice(teamId: string, kqm: boolean) {
+/** `mainBefore`: the main of the results shown at opening */
+export function useChoice(
+  teamId: string,
+  kqm: boolean,
+  mainBefore: CharacterKey | undefined
+) {
   const { t, i18n } = useTranslation(['juanlab', 'charNames_gen'])
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -40,8 +44,8 @@ export function useChoice(teamId: string, kqm: boolean) {
     setPrefs(next)
     writePrefs(next)
   }
-  const { data, library } = useSearchData(teamId, kqm)
-  const [picked, setMain] = useState<CharacterKey>()
+  const { data, library, failed, retry } = useSearchData(teamId, kqm)
+  const [picked, setMain] = useState(mainBefore)
   const main = picked ?? data?.main
   const found = useMainRolls({ teamId, kqm, main, library })
   const mainRolls = found?.rolls
@@ -54,23 +58,26 @@ export function useChoice(teamId: string, kqm: boolean) {
         .map((characterKey) => ({
           characterKey,
           name: characterName(t, characterKey, gender),
-          built:
-            memberSource(data.snapshot, characterKey, teamId).kind === 'own',
+          built: data.sources.get(characterKey)?.kind === 'own',
           owned: !!data.snapshot.chars.get(characterKey),
         }))
         .sort(
           (a, b) =>
             Number(b.owned) - Number(a.owned) || a.name.localeCompare(b.name)
         ),
-    [data, teamId, t, gender]
+    [data, t, gender]
   )
-  const owned = useMemo(
-    () => characters?.filter((c) => c.owned).map((c) => c.characterKey) ?? [],
+  const lists = useMemo(
+    () => ({
+      owned:
+        characters?.filter((c) => c.owned).map((c) => c.characterKey) ?? [],
+      all: characters?.map((c) => c.characterKey) ?? [],
+    }),
     [characters]
   )
   const pool = useMemo(
-    () => (main ? poolOf(prefs, owned, main) : noPool),
-    [prefs, owned, main]
+    () => (main ? poolOf(prefs, lists, main) : noPool),
+    [prefs, lists, main]
   )
   const companions = useMemo(
     () =>
@@ -79,19 +86,21 @@ export function useChoice(teamId: string, kqm: boolean) {
         : undefined,
     [characters, main]
   )
-  const rotations = useMemo(
-    () =>
-      data && main && library !== undefined
-        ? rotationsOfMain({
-            database: data.snapshot,
-            openTeamId: teamId,
-            main,
-            library: library ?? {},
-            names: { i18n, gender },
-          })
-        : undefined,
-    [data, main, library, teamId, i18n, gender]
-  )
+  const rotations = useMemo(() => {
+    if (!data || !main || library === undefined) return undefined
+    try {
+      return rotationsOfMain({
+        database: data.snapshot,
+        openTeamId: teamId,
+        main,
+        library: library ?? {},
+        names: { i18n, gender },
+      })
+    } catch (e) {
+      console.error(e)
+      return null
+    }
+  }, [data, main, library, teamId, i18n, gender])
   /** How many possible teams have a rotation; undefined until it is known */
   const ready = useMemo(
     () => (rotations && main ? readyTeams(rotations, main, pool) : undefined),
@@ -118,10 +127,15 @@ export function useChoice(teamId: string, kqm: boolean) {
         }
       : undefined
 
+  const mainSource = main && data?.sources.get(main)
   return {
+    /** The team or its rotations could not be read */
+    failed: failed || rotations === null,
+    retry,
     main,
     setMain,
-    mainBuilt: !!characters?.find((c) => c.characterKey === main)?.built,
+    /** Where the main's real build is from; undefined: it has none */
+    mainBuild: mainSource?.kind === 'own' ? mainSource.from : undefined,
     mainRolls,
     library,
     companions,
@@ -131,12 +145,10 @@ export function useChoice(teamId: string, kqm: boolean) {
     exceeds: !!found && exceedsMain(roll, mainRolls),
     choice,
     setRoll: (next: RollChoice) => change({ ...prefs, roll: next }),
-    /** Mine (undefined), All or None */
-    setPool: (keys: CharacterKey[] | undefined) =>
-      change(choosePool(prefs, owned, keys)),
+    setPool: (base: PoolBase) => change(choosePool(prefs, lists, base)),
     toggle: (key: CharacterKey) =>
-      main && change(toggleConsidered(prefs, owned, main, key)),
+      main && change(toggleConsidered(prefs, lists, main, key)),
     lock: (key: CharacterKey) =>
-      main && change(toggleLock(prefs, owned, main, key)),
+      main && change(toggleLock(prefs, lists, main, key)),
   }
 }

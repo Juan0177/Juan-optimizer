@@ -1,36 +1,29 @@
 // juanlab: find the best teams, a team of the top 3
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import SwapHorizRoundedIcon from '@mui/icons-material/SwapHorizRounded'
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
-import {
-  Box,
-  Button,
-  Collapse,
-  Skeleton,
-  Tooltip,
-  Typography,
-} from '@mui/material'
-import type { ReactNode } from 'react'
+import { Box, Button, Collapse, Skeleton, Typography } from '@mui/material'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatGain, formatRateFull } from '../format'
 import { MemberAvatar } from '../MemberAvatar'
 import { DrawnCheck, ease, riseInSx } from '../motion'
-import { hairline, numSx, tokens, type } from '../ui'
+import { hairline, numSx, type } from '../ui'
 import { BestTeamDetails } from './BestTeamDetails'
-import { characterName, shortName } from './characterName'
-import { energyFigures } from './energyText'
-import { overCap } from './pendingFields'
+import { characterName, OneLineName } from './characterName'
+import { Mark, RotationMark, Warnings } from './RowMarks'
 import { SourceChip } from './SourceChip'
 import type { BestTeamRow } from './searchRows'
 
 type Save = (row: BestTeamRow) => void | Promise<void>
 
+/** As tall as a row while the search runs, so that the list keeps its height as they come */
+const ROW = { xs: 192, sm: 101 }
+
 const rowSx = {
   '& + &': { borderTop: hairline },
+  boxSizing: 'border-box',
+  minHeight: ROW,
   px: { xs: 1.25, sm: 1.5 },
   py: 1.25,
   display: 'grid',
@@ -46,8 +39,6 @@ const rowSx = {
   },
 } as const
 
-/** As tall as a row with a one-line label, so that the list keeps its height as they come */
-const ROW = { xs: 192, sm: 95 }
 export function RowSkeleton() {
   return (
     <Box
@@ -70,13 +61,17 @@ export function BestTeamRowItem({
   place,
   best,
   openTeamId,
+  running,
   onSave,
 }: {
   row: BestTeamRow
-  place: number
+  /** Absent: it is not known */
+  place?: number
   /** The first, to compare with */
   best: BestTeamRow
   openTeamId: string
+  /** The search goes on: its place may change */
+  running: boolean
   onSave?: Save
 }) {
   const { t, i18n } = useTranslation(['juanlab', 'charNames_gen'])
@@ -141,28 +136,26 @@ export function BestTeamRowItem({
           minWidth: 0,
         }}
       >
-        <RotationMark row={row} nameOf={nameOf} />
-        {row.current && <Mark tone="current">{t('bestTeams.current')}</Mark>}
-        {row.erShort.map((k) => {
-          const energy = row.result.energyRecharge[k]
-          return (
-            <Mark key={k} tone="warning" icon={<WarningAmberRoundedIcon />}>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 0.75 }}>
-                <span>{t('bestTeams.erShort', { name: nameOf(k) })}</span>
-                {energy && (
-                  <Box component="span" sx={{ ...numSx, whiteSpace: 'nowrap' }}>
-                    {t('bestTeams.er', energyFigures(energy, i18n.language))}
-                  </Box>
-                )}
-              </Box>
-            </Mark>
-          )
-        })}
-        {!!overCap(row).length && (
-          <Mark tone="warning" icon={<WarningAmberRoundedIcon />}>
-            {t('bestTeams.overCap')}
-          </Mark>
-        )}
+        {/* (running: one line, as rows still move and grow under the pointer) */}
+        <Box
+          sx={
+            running
+              ? {
+                  display: 'flex',
+                  gap: 0.75,
+                  height: 22,
+                  overflow: 'hidden',
+                  whiteSpace: 'nowrap',
+                  flex: { xs: '1 0 100%', sm: '1 1 0' },
+                  minWidth: 0,
+                }
+              : { display: 'contents' }
+          }
+        >
+          <RotationMark row={row} nameOf={nameOf} />
+          {row.current && <Mark tone="current">{t('bestTeams.current')}</Mark>}
+          <Warnings row={row} nameOf={nameOf} short={running} />
+        </Box>
         <Box
           sx={{
             ml: 'auto',
@@ -199,6 +192,11 @@ export function BestTeamRowItem({
       >
         {/* (its own Suspense: names loading must not remount the measuring Collapse) */}
         <Suspense fallback={<Skeleton variant="rounded" height={160} />}>
+          {running && (
+            <Box sx={{ display: 'grid', gap: 0.5, pb: 0.75 }}>
+              <Warnings row={row} nameOf={nameOf} />
+            </Box>
+          )}
           <BestTeamDetails row={row} openTeamId={openTeamId} />
         </Suspense>
       </Collapse>
@@ -236,15 +234,16 @@ function Member({
         }}
       >
         <Typography
-          noWrap
-          title={name}
+          component="div"
           sx={{
+            display: 'flex',
+            justifyContent: { xs: 'center', sm: 'flex-start' },
             fontSize: { xs: 12, sm: 13.5 },
             fontWeight: 600,
             lineHeight: 1.35,
           }}
         >
-          {shortName(name)}
+          <OneLineName characterKey={characterKey} name={name} />
         </Typography>
         {source && (
           <SourceChip
@@ -254,38 +253,6 @@ function Member({
         )}
       </Box>
     </Box>
-  )
-}
-
-/** Whether its rotation was made for this team, or adapted from another's */
-function RotationMark({
-  row,
-  nameOf,
-}: {
-  row: BestTeamRow
-  nameOf: (k: CharacterKey) => string
-}) {
-  const { t } = useTranslation('juanlab')
-  if (row.rotation.kind !== 'adapted')
-    return (
-      <Mark tone="plain" icon={<CheckRoundedIcon />}>
-        {t('bestTeams.readyRotation')}
-      </Mark>
-    )
-  return (
-    <Tooltip
-      arrow
-      describeChild
-      title={t('bestTeams.adaptedTip', {
-        team: (row.rotation.adaptedFrom ?? []).map(nameOf).join(', '),
-      })}
-    >
-      <span>
-        <Mark tone="adapted" icon={<SwapHorizRoundedIcon />}>
-          {t('bestTeams.adapted')}
-        </Mark>
-      </span>
-    </Tooltip>
   )
 }
 
@@ -332,47 +299,5 @@ function SaveButton({ row, onSave }: { row: BestTeamRow; onSave: Save }) {
         {t('bestTeams.save')}
       </Button>
     </>
-  )
-}
-
-/** A label. Only `warning` asks for something; `adapted` is dashed, as what is generated */
-export function Mark({
-  tone,
-  icon,
-  children,
-}: {
-  tone: 'plain' | 'adapted' | 'current' | 'warning'
-  icon?: ReactNode
-  children: ReactNode
-}) {
-  return (
-    <Box
-      component="span"
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 0.5,
-        minHeight: 22,
-        px: tone === 'adapted' || tone === 'current' ? 0.75 : 0,
-        borderRadius: tokens.radius.control,
-        fontSize: 12.5,
-        fontWeight: 600,
-        lineHeight: 1.3,
-        color:
-          tone === 'warning'
-            ? 'warning.main'
-            : tone === 'plain'
-              ? 'text.secondary'
-              : 'text.primary',
-        ...(tone === 'current' && { bgcolor: tokens.raised, border: hairline }),
-        ...(tone === 'adapted' && {
-          border: `1px dashed ${tokens.hairlineStrong}`,
-        }),
-        '& svg': { fontSize: 15, flexShrink: 0 },
-      }}
-    >
-      {icon}
-      {children}
-    </Box>
   )
 }

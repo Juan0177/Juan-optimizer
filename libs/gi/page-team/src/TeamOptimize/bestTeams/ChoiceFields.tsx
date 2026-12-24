@@ -1,9 +1,6 @@
 // juanlab: find the best teams, the on-field main and the buttons that replace the characters
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import {
-  CharacterSingleSelectionModal,
-  selectableCharacterKeys,
-} from '@genshin-optimizer/gi/ui'
+import { CharacterSingleSelectionModal } from '@genshin-optimizer/gi/ui'
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
 import { Box, Button, ButtonBase, Skeleton } from '@mui/material'
 import { Suspense, useState } from 'react'
@@ -25,16 +22,21 @@ export function MainField({
   const { t } = useTranslation(['juanlab', 'charNames_gen'])
   const { gender } = useDBMeta()
   const [picking, setPicking] = useState(false)
-  const { main, choice, mainRolls, mainBuilt } = chosen
+  const { main, choice, mainRolls, mainBuild } = chosen
   const label = t('bestTeams.onField')
   const note = () => {
     if (!choice) return <Skeleton width={190} />
     if (!mainRolls)
-      return t(mainBuilt ? 'bestTeams.mainNoRolls' : 'bestTeams.mainUnbuilt')
+      return t(mainBuild ? 'bestTeams.mainNoRolls' : 'bestTeams.mainUnbuilt')
     const { rolls: n, raw, clamped } = mainRolls
     return clamped
       ? t('bestTeams.mainRollsClamped', { n, raw: Math.round(raw) })
-      : t('bestTeams.mainRolls', { n })
+      : t(
+          mainBuild === 'team'
+            ? 'bestTeams.mainRollsTeam'
+            : 'bestTeams.mainRolls',
+          { n }
+        )
   }
   return (
     <Field label={label} note={note()}>
@@ -106,9 +108,9 @@ export function PoolButtons({
   )
   return (
     <Box sx={{ display: 'flex', gap: 0.25 }}>
-      {button(t('bestTeams.mine'), () => onChoose(undefined))}
-      {button(t('bestTeams.all'), () => onChoose([...selectableCharacterKeys]))}
-      {button(t('bestTeams.none'), () => onChoose([]))}
+      {button(t('bestTeams.mine'), () => onChoose('mine'))}
+      {button(t('bestTeams.all'), () => onChoose('all'))}
+      {button(t('bestTeams.none'), () => onChoose('none'))}
     </Box>
   )
 }

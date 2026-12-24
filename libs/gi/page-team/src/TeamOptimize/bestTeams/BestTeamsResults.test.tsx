@@ -21,7 +21,6 @@ import {
   third,
 } from './dialogTestKit'
 import type { BestTeamsOutcome } from './search'
-import type { BestTeamRow } from './searchRows'
 import { libraryTeam, TEXT } from './testTeams'
 
 describe('the results', () => {
@@ -47,7 +46,7 @@ describe('the results', () => {
     expect(screen.getByText('The best of the 37 teams tried')).toBeTruthy()
   })
 
-  it('adds the open team under the top 3 with its place, and never an estimate', async () => {
+  it('adds the open team under the top 3 without a place (more may lie between), and never an estimate', async () => {
     findBestTeams.mockResolvedValue(
       outcome({
         rows: [
@@ -68,8 +67,23 @@ describe('the results', () => {
     await search()
     expect(rows()).toHaveLength(4)
     expect(within(rows()[3]!).getByText('Current team')).toBeTruthy()
-    expect(within(rows()[3]!).getByText('5')).toBeTruthy()
+    expect(within(rows()[2]!).getByText('3')).toBeTruthy()
+    expect(within(rows()[3]!).queryByText(/^\d$/)).toBeNull()
+    expect(within(rows()[3]!).getByText('−2.7%')).toBeTruthy()
     expect(screen.queryByText('99,999')).toBeNull()
+  })
+
+  it('a Traveler is shown with its name and its element', async () => {
+    findBestTeams.mockResolvedValue(
+      outcome({
+        rows: [row({ members: ['HuTao', 'Yelan', 'Xingqiu', 'TravelerGeo'] })],
+      })
+    )
+    await open()
+    await search()
+    expect(rows()[0]!.textContent).toContain('Lumine · Geo')
+    // (where the element is an icon, its text stays for screen readers)
+    expect(within(rows()[0]!).getByTestId('element-icon')).toBeTruthy()
   })
 
   it('names who is short of Energy Recharge', async () => {
@@ -97,11 +111,11 @@ describe('the results', () => {
               ...row().sources,
               Yelan: { kind: 'own', from: 'equipped', team: '<b>Abyss</b>' },
             },
-          } as Partial<BestTeamRow>),
+          }),
           second(),
         ],
         close: 4,
-      } as Partial<BestTeamsOutcome>)
+      })
     )
     await open()
     await search()
@@ -258,8 +272,9 @@ describe('the results', () => {
           conflicts: 2,
           failed: 1,
           noWeapon: 3,
-          notTried: 9,
-        },
+          notTried: 5000,
+          outOfTime: 9,
+        } as BestTeamsOutcome['left'],
       })
     )
     await open()
@@ -272,6 +287,22 @@ describe('the results', () => {
     expect(screen.getByText('Out of time: 9 teams not tried')).toBeTruthy()
   })
 
+  it('teams left out by their score are not out of time', async () => {
+    findBestTeams.mockResolvedValue(
+      outcome({
+        budgetCut: true,
+        left: {
+          ...outcome().left,
+          notTried: 5000,
+          outOfTime: 0,
+        } as BestTeamsOutcome['left'],
+      })
+    )
+    await open()
+    await search()
+    expect(screen.queryByText(/^Out of time/)).toBeNull()
+  })
+
   it('says when no team is valid', async () => {
     findBestTeams.mockResolvedValue(outcome({ rows: [], tried: 0 }))
     await open()
@@ -279,6 +310,11 @@ describe('the results', () => {
     expect(
       await screen.findByText('No valid team with these characters')
     ).toBeTruthy()
+    expect(
+      screen
+        .getAllByRole('status')
+        .some((s) => /No valid team/.test(s.textContent!))
+    ).toBe(true)
   })
 
   it('Save shows only when it can save, and hands the row over once', async () => {
@@ -397,6 +433,98 @@ describe('while it runs', () => {
     await search()
     expect(rows()).toHaveLength(3)
     expect(screen.queryByText('The search failed. Try again.')).toBeNull()
+  })
+
+  it('after a failure the focus is on Search, after a result on the results', async () => {
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {})
+    findBestTeams.mockRejectedValueOnce(new Error('broken'))
+    await open()
+    button('Search').focus()
+    fireEvent.click(button('Search'))
+    await screen.findByText('The search failed. Try again.')
+    expect(document.activeElement).toBe(button('Search'))
+    await search()
+    await waitFor(() =>
+      expect(document.activeElement!.contains(results())).toBe(true)
+    )
+    expect(document.activeElement!.getAttribute('role')).not.toBe('dialog')
+  })
+
+  it('tells a screen reader the stages, not each count', async () => {
+    const held = heldSearch()
+    await open()
+    const said = () =>
+      screen
+        .getAllByRole('status')
+        .map((s) => s.textContent)
+        .join('')
+    expect(said()).toBe('')
+    fireEvent.click(button('Search'))
+    expect(said()).toBe('Search started')
+    await waitFor(() => expect(findBestTeams).toHaveBeenCalled())
+    const at = (stage: 'estimate' | 'full', done: number) =>
+      act(() => held.args().onProgress!({ stage, done, total: 40, rows: [] }))
+    at('estimate', 1)
+    expect(said()).toBe('Estimating the teams')
+    at('estimate', 2)
+    expect(said()).toBe('Estimating the teams')
+    at('full', 1)
+    expect(said()).toBe('Calculating the best in full')
+    await held.end(outcome())
+    expect(said()).toBe('The best of the 37 teams tried')
+  })
+
+  it('the folded characters cannot be opened while it runs', async () => {
+    const held = heldSearch()
+    await open()
+    fireEvent.click(button('Search'))
+    expect(button(/^Characters to consider/).disabled).toBe(true)
+    await waitFor(() => expect(findBestTeams).toHaveBeenCalled())
+    await held.end(outcome())
+    expect(button(/^Characters to consider/).disabled).toBe(false)
+  })
+
+  it('warnings take one short line while it runs, their full text in the details and at the end', async () => {
+    const held = heldSearch()
+    await open()
+    fireEvent.click(button('Search'))
+    await waitFor(() => expect(findBestTeams).toHaveBeenCalled())
+    const found = [row({ erShort: ['Yelan'], overCap: ['HuTao'] })]
+    act(() =>
+      held.args().onProgress!({ stage: 'full', done: 1, total: 9, rows: found })
+    )
+    const first = within(rows()[0]!)
+    expect(first.getByText('Warnings: 2')).toBeTruthy()
+    expect(first.queryByText(/below the Energy Recharge/)).toBeNull()
+    fireEvent.click(first.getByRole('button', { name: 'Details' }))
+    expect(await first.findByText(/below the Energy Recharge/)).toBeTruthy()
+    expect(first.getByText(/at most 400 attacks/)).toBeTruthy()
+    await held.end(outcome({ rows: found }))
+    expect(screen.queryByText('Warnings: 2')).toBeNull()
+    // (in the row, not twice)
+    expect(screen.getAllByText(/below the Energy Recharge/)).toHaveLength(1)
+  })
+
+  it('a search stopped while it waits its turn never starts', async () => {
+    await open()
+    let free!: (v: unknown) => void
+    searchMainRolls.mockImplementationOnce(
+      () => new Promise((resolve) => (free = resolve))
+    )
+    fireEvent.click(button(/^On field/))
+    fireEvent.click(button('pick Yelan'))
+    await waitFor(() => expect(searchMainRolls).toHaveBeenCalledTimes(2))
+    fireEvent.click(button(/^On field/))
+    fireEvent.click(button('pick Hu Tao'))
+    fireEvent.click(button('Search'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop' }))
+    // (it has taken its place in the queue)
+    await act(() => new Promise((r) => setTimeout(r, 100)))
+    await act(async () => free(undefined))
+    expect(
+      await screen.findByText('Stopped before the first full calculation')
+    ).toBeTruthy()
+    expect(findBestTeams).not.toHaveBeenCalled()
   })
 
   it('closing cancels it, and nothing is set afterwards', async () => {

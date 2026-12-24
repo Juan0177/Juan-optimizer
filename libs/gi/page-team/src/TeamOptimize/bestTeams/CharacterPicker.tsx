@@ -20,6 +20,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
+import type { KeyboardEvent } from 'react'
 import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from '../MemberAvatar'
@@ -33,7 +34,7 @@ import {
   tokens,
   useBatches,
 } from '../ui'
-import { shortName } from './characterName'
+import { nameParts } from './characterName'
 import type { Pool } from './poolChoice'
 import { canLock } from './poolChoice'
 import { SourceChip } from './SourceChip'
@@ -102,6 +103,13 @@ export function CharacterPicker({
     []
   )
   const on = useMemo(() => new Set(pool.companions), [pool])
+  // one stop of the Tab key: the control last on, else the first shown
+  const [last, setLast] = useState<{ key: string; lock: boolean }>()
+  const stop = shown
+    .slice(0, count)
+    .some(({ characterKey }) => characterKey === last?.key)
+    ? last
+    : undefined
   const fieldSx = {
     '& .MuiInputBase-root': { height: 36, fontSize: 14 },
   } as const
@@ -152,20 +160,42 @@ export function CharacterPicker({
         </TextField>
       </Box>
       <Box
-        sx={{ ...insetSx, flex: 1, minHeight: 0, overflowY: 'auto' }}
+        role="group"
+        aria-label={t('bestTeams.pool')}
         aria-busy={!characters}
+        onKeyDown={moveFocus}
+        onFocus={({ target }) => {
+          const { key, lock } = target.dataset
+          if (key) setLast({ key, lock: lock !== undefined })
+        }}
+        // (a tile shows its own focus)
+        tabIndex={-1}
+        sx={{
+          ...insetSx,
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          outline: 'none',
+        }}
       >
         <Box sx={gridSx}>
           {characters
             ? shown
                 .slice(0, count)
-                .map((c) => (
+                .map((c, i) => (
                   <Tile
                     key={c.characterKey}
                     {...c}
                     on={on.has(c.characterKey)}
                     locked={pool.locked.includes(c.characterKey)}
                     lockable={canLock(pool, c.characterKey)}
+                    stop={
+                      (stop ? stop.key === c.characterKey : i === 0)
+                        ? stop?.lock
+                          ? 'lock'
+                          : 'tile'
+                        : undefined
+                    }
                     onToggle={toggle}
                     onLock={lock}
                   />
@@ -184,6 +214,38 @@ export function CharacterPicker({
   )
 }
 
+/** The arrows move among the tiles and their locks: along the line, or to the line above or below */
+function moveFocus(event: KeyboardEvent<HTMLElement>) {
+  const from = event.target as HTMLElement
+  const all = [
+    ...event.currentTarget.querySelectorAll<HTMLElement>(
+      '[data-key]:not(:disabled)'
+    ),
+  ]
+  const at = all.indexOf(from)
+  if (at < 0) return
+  const box = (el: HTMLElement) => el.getBoundingClientRect()
+  const line = (way: 1 | -1) =>
+    (way > 0 ? all.slice(at + 1) : all.slice(0, at).reverse()).find(
+      (el) =>
+        (el.dataset['lock'] === undefined) ===
+          (from.dataset['lock'] === undefined) &&
+        (box(el).top - box(from).top) * way > 1 &&
+        Math.abs(box(el).left - box(from).left) < 1
+    )
+  const to = {
+    ArrowRight: () => all[at + 1],
+    ArrowLeft: () => all[at - 1],
+    ArrowDown: () => line(1),
+    ArrowUp: () => line(-1),
+    Home: () => all[0],
+    End: () => all.at(-1),
+  }[event.key]
+  if (!to) return
+  event.preventDefault()
+  to()?.focus()
+}
+
 /** A tap considers or ignores the character; its lock keeps it in every team */
 const Tile = memo(function Tile({
   characterKey,
@@ -192,17 +254,22 @@ const Tile = memo(function Tile({
   on,
   locked,
   lockable,
+  stop,
   onToggle,
   onLock,
 }: PickerCharacter & {
   on: boolean
   locked: boolean
   lockable: boolean
+  /** Which of its two controls the Tab key stops at */
+  stop: 'tile' | 'lock' | undefined
   onToggle: (key: CharacterKey) => void
   onLock: (key: CharacterKey) => void
 }) {
   const { t } = useTranslation('juanlab')
   const lockLabel = t('bestTeams.lock')
+  const atLock = stop === 'lock' && lockable
+  const parts = nameParts(characterKey, name)
   return (
     <Box
       sx={(theme) => ({
@@ -217,6 +284,8 @@ const Tile = memo(function Tile({
       })}
     >
       <ButtonBase
+        data-key={characterKey}
+        tabIndex={stop && !atLock ? 0 : -1}
         aria-pressed={on}
         aria-label={`${name}, ${t(built ? 'bestTeams.build' : 'bestTeams.tc')}`}
         onClick={() => onToggle(characterKey)}
@@ -229,6 +298,7 @@ const Tile = memo(function Tile({
           pl: 0.75,
           justifyContent: 'flex-start',
           textAlign: 'left',
+          fontFamily: 'inherit',
           borderRadius: tokens.radius.control,
           '&:hover': { bgcolor: 'action.hover' },
         }}
@@ -247,12 +317,31 @@ const Tile = memo(function Tile({
               color: on ? 'text.primary' : 'text.secondary',
             }}
           >
-            {shortName(name)}
+            {parts.name}
           </Typography>
-          <SourceChip own={built} />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            {/* (a Traveler's element: the name alone would not tell them apart) */}
+            {parts.element && (
+              <Box
+                component="span"
+                sx={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                  color: 'text.secondary',
+                }}
+              >
+                {parts.element}
+              </Box>
+            )}
+            <SourceChip own={built} />
+          </Box>
         </Box>
       </ButtonBase>
       <ButtonBase
+        data-key={characterKey}
+        data-lock=""
+        tabIndex={atLock ? 0 : -1}
         aria-pressed={locked}
         aria-label={`${lockLabel}: ${name}`}
         title={lockLabel}
@@ -262,7 +351,7 @@ const Tile = memo(function Tile({
           ...quickSx,
           ...pressSx,
           ...insideFocusSx,
-          width: 40,
+          width: { xs: 34, sm: 40 },
           flexShrink: 0,
           borderRadius: tokens.radius.control,
           color: locked ? 'primary.main' : 'text.secondary',

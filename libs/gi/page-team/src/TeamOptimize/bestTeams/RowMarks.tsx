@@ -1,0 +1,131 @@
+// juanlab: find the best teams, a row's labels: its rotation, its warnings
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
+import SwapHorizRoundedIcon from '@mui/icons-material/SwapHorizRounded'
+import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
+import { Box, Tooltip } from '@mui/material'
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { hairline, numSx, tokens } from '../ui'
+import { energyFigures } from './energyText'
+import type { BestTeamRow } from './searchRows'
+
+/** Whether its rotation was made for this team, or adapted from another's */
+export function RotationMark({
+  row,
+  nameOf,
+}: {
+  row: BestTeamRow
+  nameOf: (k: CharacterKey) => string
+}) {
+  const { t } = useTranslation('juanlab')
+  if (row.rotation.kind !== 'adapted')
+    return (
+      <Mark tone="plain" icon={<CheckRoundedIcon />}>
+        {t('bestTeams.readyRotation')}
+      </Mark>
+    )
+  return (
+    <Tooltip
+      arrow
+      describeChild
+      title={t('bestTeams.adaptedTip', {
+        team: (row.rotation.adaptedFrom ?? []).map(nameOf).join(', '),
+      })}
+    >
+      <span>
+        <Mark tone="adapted" icon={<SwapHorizRoundedIcon />}>
+          {t('bestTeams.adapted')}
+        </Mark>
+      </span>
+    </Tooltip>
+  )
+}
+
+/** Who is short of Energy Recharge and by how much, and what Team optimize would not count */
+export function Warnings({
+  row: { erShort, overCap, result },
+  nameOf,
+  short = false,
+}: {
+  row: BestTeamRow
+  nameOf: (k: CharacterKey) => string
+  /** How many, in one label */
+  short?: boolean
+}) {
+  const { t, i18n } = useTranslation('juanlab')
+  const icon = <WarningAmberRoundedIcon />
+  const n = erShort.length + (overCap.length ? 1 : 0)
+  if (short)
+    return n ? (
+      <Mark tone="warning" icon={icon}>
+        {t('bestTeams.warnings', { n })}
+      </Mark>
+    ) : null
+  return (
+    <>
+      {erShort.map((k) => {
+        const energy = result.energyRecharge[k]
+        return (
+          <Mark key={k} tone="warning" icon={icon}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 0.75 }}>
+              <span>{t('bestTeams.erShort', { name: nameOf(k) })}</span>
+              {energy && (
+                <Box component="span" sx={{ ...numSx, whiteSpace: 'nowrap' }}>
+                  {t('bestTeams.er', energyFigures(energy, i18n.language))}
+                </Box>
+              )}
+            </Box>
+          </Mark>
+        )
+      })}
+      {!!overCap.length && (
+        <Mark tone="warning" icon={icon}>
+          {t('bestTeams.overCap')}
+        </Mark>
+      )}
+    </>
+  )
+}
+
+/** A label. Only `warning` asks for something; `adapted` is dashed, as what is generated */
+export function Mark({
+  tone,
+  icon,
+  children,
+}: {
+  tone: 'plain' | 'adapted' | 'current' | 'warning'
+  icon?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <Box
+      component="span"
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 0.5,
+        minHeight: 22,
+        px: tone === 'adapted' || tone === 'current' ? 0.75 : 0,
+        borderRadius: tokens.radius.control,
+        fontSize: 12.5,
+        fontWeight: 600,
+        lineHeight: 1.3,
+        color:
+          tone === 'warning'
+            ? 'warning.main'
+            : tone === 'plain'
+              ? 'text.secondary'
+              : 'text.primary',
+        ...(tone === 'current' && { bgcolor: tokens.raised, border: hairline }),
+        ...(tone === 'adapted' && {
+          border: `1px dashed ${tokens.hairlineStrong}`,
+        }),
+        '& svg': { fontSize: 15, flexShrink: 0 },
+      }}
+    >
+      {icon}
+      {children}
+    </Box>
+  )
+}

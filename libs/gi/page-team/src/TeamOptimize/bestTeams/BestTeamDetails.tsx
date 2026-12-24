@@ -22,7 +22,6 @@ import { hairline, numSx, type } from '../ui'
 import { characterName } from './characterName'
 import { energyFigures } from './energyText'
 import { memberSource } from './memberSource'
-import { savedInTeam } from './pendingFields'
 import type { BestTeamRow } from './searchRows'
 
 interface Gear {
@@ -190,7 +189,8 @@ function Member({
   const database = useDatabase()
   const gear = gearOf(database, row, characterKey, openTeamId)
   const energy = row.result.energyRecharge[characterKey]
-  const savedIn = savedInTeam(row.sources[characterKey])
+  const source = row.sources[characterKey]
+  const savedIn = source?.kind === 'own' ? source.team : undefined
   return (
     <Box
       role="group"
