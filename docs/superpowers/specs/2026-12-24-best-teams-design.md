@@ -43,7 +43,7 @@ Rotazione  pronta per 14 dei team possibili
    build · build · build · TC 28   KQM, rotazione pronta
 2  …                                        81.900   −2,7%
 3  …                                        79.400   −5,7%   rotazione adattata
-   [Dettagli]  [Salva come nuovo team / versione KQM]
+   [Dettagli]  [Salva come nuovo team]
 ```
 (cifre d'esempio)
 
@@ -54,27 +54,37 @@ browser. Fino a 3 compagni bloccati. Un solo Viaggiatore per team. Servono almen
 
 **Già buildato.** Arma e 5 manufatti equipaggiati. La build usata è quella equipaggiata, con livello, talenti,
 costellazione, arma e manufatti del personaggio, in entrambe le schede. I membri del team aperto usano la build scelta
-per quel team, se è completa.
+per quel team, se è completa. Valgono gli interruttori (effetti condizionali) salvati per quel personaggio; ai membri TC si
+applicano le regole KQM. Se due build vere usano lo stesso pezzo, il membro torna alla build equipaggiata; se il conflitto
+resta, il team è escluso.
 
 **Roll utili del main.** Somma dei substat che servono al main, in roll medi 5★ equivalenti, come già fa la sua scheda
-(`artifactBenchmarks`). La Ricarica conta solo fino al requisito della rotazione. Totale arrotondato e
+(`artifactBenchmarks`), ma con le statistiche che aumentano il suo danno nella rotazione, senza bisogno di un obiettivo impostato. La
+Ricarica conta solo fino al requisito del main nel team aperto; senza una rotazione scritta conta tutta. Il numero è uno solo,
+fissato prima della ricerca e uguale per tutti i team. Totale arrotondato e
 limitato a 10-45, l'intervallo di KQM; se il limite interviene, si vede. Main non buildato: riceve anche lui una TC
 build con lo standard impostato in KQM, e gli altri usano lo stesso standard.
 
-**TC build.** Stesso numero di roll utili (standard KQM personalizzato con `rolls`), a valore medio. KQM sceglie set,
+**TC build.** Stesso numero di roll utili (standard KQM personalizzato con `rolls`), a valore medio. Eccezione: a chi servono
+poche statistiche (per esempio un supporto solo HP) i pezzi non possono contenerne così tanti; riceve il massimo possibile e
+la schermata mostra il numero reale (es. "TC 14/28"). Mai più del main. KQM sceglie set,
 main stat e distribuzione rispettando l'ER richiesta. Costellazione: quella posseduta, altrimenti la predefinita KQM.
 Talenti: impostazione KQM. Armi: quelle possedute se il personaggio è posseduto e ne ha di adatte, senza usare più copie
 di quante ne esistono nel team; altrimenti quelle ammesse da KQM. L'arma già equipaggiata a un membro del team non è disponibile.
+
+**Ricarica.** La richiesta di ogni membro viene sempre dal calcolatore ER sulla rotazione del team in esame, anche se la scheda usa
+valori manuali: quelli valgono per il team aperto, non per gli altri.
 
 **Classifica.** DPS del team = danno di una rotazione / durata, contro il nemico della scheda aperta. Un team che non
 raggiunge l'ER richiesta resta in fondo con un avviso, perché la build vera non si modifica. Meno di 3 team validi: se ne
 mostrano meno e si spiega perché. Se il team attuale è fra quelli provati, viene evidenziato.
 
-**Salvataggio.** Solo a richiesta. Da Team optimize: un nuovo team con build equipaggiate e TC build. Da KQM: una nuova versione del
-team, con rotazione e standard per membro. Prima di allora tutto avviene su una copia temporanea del database.
+**Salvataggio.** Solo a richiesta, e in entrambe le schede come **nuovo team** con build vere, TC build e rotazione. Non come versione
+KQM: le versioni riprendono lo standard dall'originale e non conservano build vere, quindi il DPS salvato cambierebbe. Prima di allora tutto avviene su una copia temporanea del database.
 
 **Durata.** Avanzamento con il team in esame e classifica provvisoria. "Interrompi" tiene ciò che è già stato trovato.
-Le misure del progetto danno circa 20-70 s per un calcolo KQM completo.
+Le misure del progetto danno circa 20-70 s per un calcolo KQM completo. Obiettivo: entro 5 minuti su un PC normale; su telefono meno finalisti, non più attesa. Se non basta si
+riducono i finalisti, non la precisione del calcolo finale.
 
 ## Ricerca
 1. **Candidati.** Tutte le terne del selettore con i bloccati. Punteggio iniziale da: rotazione pronta per quel team,
@@ -101,7 +111,8 @@ Ordine di scelta per ogni team:
 - Prydwen: risponde con un controllo anti-bot, che non va aggirato. Si usa solo ciò che l'utente incolla.
 
 Uno script in `tools/` scarica, converte e **gioca** ogni rotazione nel simulatore. Entrano solo quelle senza avvisi, senza parti
-non supportate e senza attese lunghe (gli stessi controlli di `templates.test.ts`). Una per team, quella con DPS più alto. Ogni
+non supportate e senza attese lunghe (gli stessi controlli di `templates.test.ts`). Fino a 3 per team, a
+costellazioni diverse: si usa la migliore che non richiede costellazioni superiori a quelle dei membri. Ogni
 voce tiene link, autore e fonte. File separato e caricato solo all'apertura della finestra; `templates.json` di Stellar
 non si tocca. I contenuti beta seguono la stessa esclusione dei modelli attuali.
 
@@ -124,8 +135,9 @@ La scelta 1 è una nostra proposta: l'utente la approva con questo documento.
 - Ramo `claude/cool-carson-0vezue`; nessuna PR se non richiesta.
 
 ## Fatto quando
-- Con un main da 28 roll, ogni TC build ha 28 roll utili; la build vera ha statistiche identiche a quelle della scheda personaggio.
-- Un team di sole build vere dà lo stesso DPS di Team optimize con stessa rotazione e nemico, a meno di arrotondamenti.
+- Con un main da 28 roll, ogni TC build ha 28 roll utili, o il massimo possibile se i pezzi non li contengono; la build vera ha statistiche identiche a quelle della scheda personaggio.
+- Un team di sole build vere dà lo stesso DPS di Team optimize con stessi rotazione, nemico, interruttori e
+  ripetizioni contate, a meno di arrotondamenti.
 - Database identico prima e dopo una ricerca non salvata, anche se interrotta.
 - I risultati KQM e Team optimize esistenti non cambiano; test, tipi e lint passano.
 - Prova nel browser dalle due schede, fino al salvataggio.
