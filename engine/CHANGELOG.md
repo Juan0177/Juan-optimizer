@@ -3,7 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
-- 2026-12-24 18:00 +05:30 · pending · optimizers/kqm: a KQM replay can play as many seeded samples of random kits as asked (`KqmReplayInput.samples`, juanlab; 8 as before when absent), for a team of real builds to score what Team optimize's 32 give.
+- 2026-12-24 18:00 +05:30 · 8f23bdd6 · optimizers/kqm: a KQM replay can play as many seeded samples of random kits as asked (`KqmReplayInput.samples`, juanlab; 8 as before when absent), for a team of real builds to score what Team optimize's 32 give.
 - 2026-12-24 17:24 +05:30 · 71dfdb6d · sim: `gcsimFieldLost` says whether a condition's field needs a member swapped out of the team (its own, a status it gives as Xianyun's airborne, an enemy aura no one else has the element for), exported in place of `gcsimMember` (juanlab).
 - 2026-12-24 17:21 +05:30 · 3f107260 · optimizers/kqm: the test that own members' problems come from the shared program loads KQM anew instead of mocking it for the whole worker, and `kqmOwnGear` is tested with two sets, an empty slot, a +12 piece, an R5 weapon and a TC build (juanlab).
 - 2026-12-24 17:09 +05:30 · 49292f85 · optimizers/kqm: problems beside members that keep their own build (`KqmRunArgs.own`, juanlab) come from the program the run shares, their gear given as data (`kqmOwnGear`): the same builds and totals about 3 to 8 times faster; a tool test times the best teams search's runs.
