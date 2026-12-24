@@ -4,6 +4,14 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.115.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.115.1) (2026-12-24)
+
+### Improved
+
+- Picking a weapon or an artifact set in the results of Team optimize and KQM Theorycrafting responds at once, also when you click through several quickly. The DPS follows a moment later, without holding up the page.
+- In KQM Theorycrafting, choosing which weapons and artifact sets a member may use no longer lags.
+- The bars in weapon and artifact set rankings start from zero, so their length shows how close the options really are.
+
 ## [v1.115.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.115.0) (2026-12-24)
 
 ### New
