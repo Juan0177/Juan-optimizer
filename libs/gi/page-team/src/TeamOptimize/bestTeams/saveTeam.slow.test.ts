@@ -112,6 +112,7 @@ it('with constellations chosen, of characters not owned and of an owned one, whi
     false,
     (database) => {
       database.chars.getWithInitWeapon('Xingqiu')
+      database.chars.set('Xingqiu', { constellation: 3 })
     },
     { Yelan: 2, Xingqiu: 4, Zhongli: 1 }
   )
@@ -121,7 +122,7 @@ it('with constellations chosen, of characters not owned and of an owned one, whi
     Zhongli: 1,
   })
   expect(database.chars.get('Yelan')!.constellation).toBe(2)
-  expect(database.chars.get('Xingqiu')!.constellation).toBe(0)
+  expect(database.chars.get('Xingqiu')!.constellation).toBe(3)
 })
 
 it('with nobody built, from KQM Theorycrafting, on its enemy, buffs and switches', async () => {

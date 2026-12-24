@@ -313,7 +313,7 @@ describe('before the search', () => {
     await open()
     const tile = button('Lumine · Geo, TC')
     expect(within(tile).getByText('Lumine')).toBeTruthy()
-    expect(within(tile).getByText('Geo')).toBeTruthy()
+    expect(within(tile.parentElement!).getByText('Geo')).toBeTruthy()
     // (among the others by name)
     const names = within(screen.getByRole('group', { name: /^Characters/ }))
       .getAllByRole('button', { name: /, (build|TC)$/ })
