@@ -9,6 +9,7 @@ export {
 } from './buildCardData'
 export * from './cardDetails'
 export * from './kqmSheetThemes'
+export * from './renderBestTeamsCard'
 export * from './renderCompareChart'
 export * from './renderInvestmentChart'
 export * from './renderKqmCard'

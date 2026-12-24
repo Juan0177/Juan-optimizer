@@ -1,7 +1,8 @@
-// juanlab: find the best teams, the top 3 and what the search says of them
+// juanlab: find the best teams, the top 5 and what the search says of them
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
 import { Box, Typography } from '@mui/material'
+import type { ReactNode } from 'react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyLine, insetSx, numSx, type } from '../ui'
@@ -10,7 +11,8 @@ import { Mark } from './RowMarks'
 import type { SaveRow } from './SaveButton'
 import type { BestTeamsOutcome } from './search'
 import type { BestTeamRow } from './searchRows'
-import { shownRows, TOP } from './shownRows'
+import { TOP } from './searchSizes'
+import { shownRows } from './shownRows'
 
 /** The open team's members, in one text to compare */
 function useOpenMembers(teamId: string) {
@@ -32,6 +34,7 @@ export function BestTeamsResults({
   stale,
   changed,
   openTeamId,
+  share,
   onSave,
   savedAs,
   onOpenTeam,
@@ -44,6 +47,8 @@ export function BestTeamsResults({
   /** From data changed since: today's builds are not those of the rows */
   changed: boolean
   openTeamId: string
+  /** At the end of the title's line, once there are teams */
+  share?: ReactNode
   onSave?: SaveRow
   savedAs?: (row: BestTeamRow) => string | undefined
   onOpenTeam?: (teamId: string) => void
@@ -106,6 +111,7 @@ export function BestTeamsResults({
             {t('bestTeams.stale')}
           </Mark>
         )}
+        {!!top.length && share && <Box sx={{ ml: 'auto' }}>{share}</Box>}
       </Box>
       <div role="status">
         {outcome && !top.length && (

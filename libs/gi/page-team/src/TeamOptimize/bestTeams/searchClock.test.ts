@@ -14,22 +14,22 @@ function fits(runs: number[], at: number) {
   return clock.fits()
 }
 
-describe('another full run after the top 3', () => {
+describe('another full run after the top 5', () => {
   it('starts when one of the usual time ends in time, though the longest would not', () => {
-    expect(fits([70, 29, 52], 235)).toBe(true)
+    expect(fits([70, 29, 52], 295)).toBe(true)
     // (the median: 52)
-    expect(fits([70, 29, 52], 248)).toBe(true)
-    expect(fits([70, 29, 52], 249)).toBe(false)
+    expect(fits([70, 29, 52], 308)).toBe(true)
+    expect(fits([70, 29, 52], 309)).toBe(false)
   })
 
-  it('does not start when one as long as the longest would pass 330 s', () => {
-    expect(fits([90, 20, 30], 240)).toBe(true)
-    expect(fits([90, 20, 30], 241)).toBe(false)
+  it('does not start when one as long as the longest would pass 390 s', () => {
+    expect(fits([90, 20, 30], 300)).toBe(true)
+    expect(fits([90, 20, 30], 301)).toBe(false)
   })
 
   it('looks back on the last three alone', () => {
-    expect(fits([200, 20, 20, 20], 280)).toBe(true)
-    expect(fits([20, 20, 20, 90, 90], 205)).toBe(true)
-    expect(fits([20, 20, 20, 90, 90], 211)).toBe(false)
+    expect(fits([200, 20, 20, 20], 340)).toBe(true)
+    expect(fits([20, 20, 20, 90, 90], 265)).toBe(true)
+    expect(fits([20, 20, 20, 90, 90], 271)).toBe(false)
   })
 })

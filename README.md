@@ -97,7 +97,7 @@ Ogni modifica propria del fork porta il commento `juanlab`, così si ritrova con
 - **Design** (`libs/gi/theme/src/Theme.tsx`): palette "Notte JuanLab" (blu notte, oro per le azioni, azzurro per le
   informazioni), superfici piatte senza gradienti decorativi e angoli contenuti come in Genshin Optimizer.
 - **Trova i team migliori** (`libs/gi/page-team/src/TeamOptimize/bestTeams/`, pulsante in Team optimize e in KQM
-  Theorycrafting): scelto il personaggio in campo, prova terne di compagni tra quelli indicati e mostra i 3 team con più DPS.
+  Theorycrafting): scelto il personaggio in campo, prova terne di compagni tra quelli indicati e mostra i 5 team con più DPS.
   Chi ha arma e 5 manufatti gioca con la sua build vera, mai cambiata; gli altri con una build TC ai roll scelti e
   alla costellazione scelta (se non la si cambia, quella che hanno, o quella standard di KQM se non sono posseduti). Un
   risultato si salva come nuovo team; senza salvare, il database non cambia. Nel motore c'è solo l'aggancio

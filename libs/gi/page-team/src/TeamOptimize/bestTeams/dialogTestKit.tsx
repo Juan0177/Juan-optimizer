@@ -336,7 +336,7 @@ export async function choose(name: string) {
   fireEvent.click(option)
   await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
 }
-export const results = () => screen.getByRole('region', { name: 'Top 3' })
+export const results = () => screen.getByRole('region', { name: 'Top 5' })
 export const rows = () => within(results()).getAllByRole('listitem')
 export async function search() {
   fireEvent.click(button('Search'))

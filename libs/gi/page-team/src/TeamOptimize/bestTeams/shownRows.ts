@@ -1,7 +1,6 @@
 // juanlab: find the best teams, which of a search's rows are shown
 import type { BestTeamRow } from './searchRows'
-
-export const TOP = 3
+import { TOP } from './searchSizes'
 
 /**
  * The first full runs with their places, then the open team when it is not one of them: without a

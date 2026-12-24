@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-24",
+        "title": "Top 5 and an image to share",
+        "summary": "Find the best teams shows 5 teams and turns them into an image to share.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Find the best teams**: 5 results instead of 3, with the constellation next to each member's name. The search can take up to about 6 minutes.",
+              "**Share image**, above the results: the teams with weapons and sets, and at the bottom the filters used and every character considered. Copy it, download it, or share it from a phone."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Constellations in Find the best teams",
         "summary": "In Find the best teams, choose the constellation of characters without a complete build.",
         "sections": [
@@ -2441,8 +2455,26 @@
     "notRun": "Not run yet"
   },
   "bestTeams": {
+    "card": {
+      "share": "Share image",
+      "title": "Top {{n}} teams with {{name}}",
+      "alt": "The best teams with {{name}}",
+      "kqm": "KQM Theorycrafting",
+      "optimize": "Team optimize",
+      "erShort": "Low Energy Recharge: {{names}}",
+      "nobody": "nobody",
+      "constellations": "Constellations",
+      "chosenCount": "{{n}} chosen",
+      "default": "default",
+      "tried": "Teams tried",
+      "filters": "Filters",
+      "considered": "Characters considered ({{n}})",
+      "shown": "in the top {{n}}",
+      "chosen": "constellation chosen"
+    },
+    "ownBuild": "own build",
     "title": "Find the best teams",
-    "titleTip": "Characters with a weapon and 5 artifacts join with their own build, unchanged; the others get a TC build. The search changes none of your data and can take up to about 5 minutes.",
+    "titleTip": "Characters with a weapon and 5 artifacts join with their own build, unchanged; the others get a TC build. The search changes none of your data and can take up to about 6 minutes.",
     "close": "Close",
     "onField": "On field",
     "mainRolls": "{{n}} useful rolls (equipped build)",
@@ -2475,7 +2507,7 @@
     "choosing": "Choosing the teams to try",
     "estimating": "Estimating {{done}} of {{total}}",
     "calculating": "Full calculation {{done}} of {{total}}",
-    "results": "Top 3",
+    "results": "Top 5",
     "readyRotation": "ready rotation",
     "adapted": "adapted rotation",
     "adaptedTip": "Adapted from the team {{team}}: the companions' actions are replaced",
@@ -2493,7 +2525,7 @@
     "noTeams": "No valid team with these characters",
     "stoppedEarly": "Stopped before the first full calculation",
     "failedSearch": "The search failed. Try again.",
-    "closeTeams": "{{n}} more teams were close to third place: search again with fewer characters to calculate them",
+    "closeTeams": "{{n}} more teams were close to fifth place: search again with fewer characters to calculate them",
     "overCap": "Team optimize counts at most 400 attacks per character: opened there, this team shows less DPS",
     "savedIn": "Effects saved in the team {{team}}",
     "mainRollsTeam": "{{n}} useful rolls (open team's build)",

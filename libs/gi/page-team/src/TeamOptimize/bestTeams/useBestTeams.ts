@@ -12,7 +12,7 @@ import type { KeptResult, MadeFrom } from './keptResult'
 import { dataStamp, keepResult, keptResult } from './keptResult'
 import { searchMainRolls } from './mainRolls'
 import type { MemberSource } from './memberSource'
-import { memberSource } from './memberSource'
+import { memberConstellation, memberSource } from './memberSource'
 import type { RotationLibrary } from './rotationLibrary'
 import { loadRotationLibrary } from './rotationLibrary'
 import type {
@@ -168,6 +168,26 @@ export const choiceKey = ({
       .join(),
   ].join('|')
 
+/** What a search was made from, for the picture of its results */
+export interface SearchUsed extends SearchChoice {
+  /** The constellation each of the main and the pool was considered at */
+  playedAt: Partial<Record<CharacterKey, number>>
+}
+
+/** (a real build keeps its own: `SearchChoice.constellations` has none for it) */
+const usedOf = (
+  database: ArtCharDatabase,
+  choice: SearchChoice
+): SearchUsed => ({
+  ...choice,
+  playedAt: Object.fromEntries(
+    [choice.main, ...choice.pool].map((k) => [
+      k,
+      choice.constellations?.[k] ?? memberConstellation(database, k),
+    ])
+  ),
+})
+
 export type SearchState =
   | { kind: 'idle' }
   | { kind: 'failed' }
@@ -176,6 +196,7 @@ export type SearchState =
       kind: 'done'
       outcome: BestTeamsOutcome
       choice: string
+      used: SearchUsed
       at: number
       made: MadeFrom
       /** The data it was made from is no longer the same */
@@ -217,6 +238,7 @@ export function useSearch(teamId: string, kqm: boolean) {
           kind: 'done',
           outcome: before.outcome,
           choice: before.choice,
+          used: before.used,
           at: before.at,
           made: before.made,
           changed: before.made.data !== dataStamp(database, teamId),
@@ -249,6 +271,7 @@ export function useSearch(teamId: string, kqm: boolean) {
           // (stopped while it waited: not even a copy of the database is made)
           if (own.cancelled) return undefined
           const data = dataStamp(database, teamId)
+          const used = usedOf(database, choice)
           const outcome = await findBestTeams({
             ...choice,
             database,
@@ -261,11 +284,12 @@ export function useSearch(teamId: string, kqm: boolean) {
             onProgress: (progress) =>
               set({ kind: 'running', progress, stopping: own.cancelled }),
           })
-          return { data, outcome }
+          return { data, used, outcome }
         })
         const result = {
           outcome: found?.outcome ?? notStarted(choice.rollKey),
           choice: choiceKey(choice),
+          used: found?.used ?? usedOf(database, choice),
           at: performance.now(),
           // (stopped before it started: it has no rows)
           made: { data: found?.data ?? '' },
@@ -273,7 +297,6 @@ export function useSearch(teamId: string, kqm: boolean) {
         if (found && !found.outcome.interrupted && !own.gone)
           keepResult(database, teamId, kqm, {
             ...result,
-            main: choice.main,
             language,
           } satisfies KeptResult)
         set({
