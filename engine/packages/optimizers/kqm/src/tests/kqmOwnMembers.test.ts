@@ -5,6 +5,7 @@ import {
   evaluateTeamRotation,
   teamOptCurrentSettings,
 } from '@genshin-optimizer/engine/optimizers/team'
+import type * as Team from '@genshin-optimizer/engine/team'
 import type { KqmPlayed, KqmReplayInput } from '@genshin-optimizer/engine/team'
 import {
   databaseSnapshot,
@@ -22,19 +23,13 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { compareTeamKqm, optimizeTeamKqm } from '../kqm'
 import { kqmRollCounts } from '../kqmArtifacts'
 import { kqmOwnBuild, kqmOwnGear, kqmOwnOverrides } from '../kqmOwnMembers'
 import { kqmTeamOverrides } from '../kqmTeam'
 import type { KqmBuild } from '../kqmTypes'
 import { setup as bareSetup, run } from './kqmTestTeam'
-
-// (each team calculation made apart is counted)
-vi.mock('@genshin-optimizer/engine/team', async (original) => {
-  const team = await original<typeof import('@genshin-optimizer/engine/team')>()
-  return { ...team, teamRotationNodes: vi.fn(team.teamRotationNodes) }
-})
 
 const ayaka: CharacterKey = 'KamisatoAyaka'
 const shenhe: CharacterKey = 'Shenhe'
@@ -125,10 +120,36 @@ function oneStatTeam() {
   return { ...team, teamId, support }
 }
 
+/**
+ * KQM loaded anew with the team calculations made apart counted; other files in the worker may
+ * have loaded it with the real one
+ */
+async function countedKqm() {
+  const calculations = vi.fn()
+  vi.resetModules()
+  vi.doMock('@genshin-optimizer/engine/team', async (orig) => {
+    const team = (await orig()) as typeof Team
+    return {
+      ...team,
+      teamRotationNodes: (
+        ...args: Parameters<typeof Team.teamRotationNodes>
+      ) => {
+        calculations()
+        return team.teamRotationNodes(...args)
+      },
+    }
+  })
+  const { optimizeTeamKqm } = await import('../kqm.js')
+  vi.doUnmock('@genshin-optimizer/engine/team')
+  return { optimizeTeamKqm, calculations }
+}
+
 const wantedRolls = (build: KqmBuild) =>
   Object.values(kqmRollCounts(build)!.wanted).reduce((a, b) => a + b, 0)
 
 describe('KQM with members that keep their own build', () => {
+  afterAll(() => vi.resetModules())
+
   let team = setup()
   let { database, teamId, teamOpt } = team
   beforeEach(() => {
@@ -252,8 +273,8 @@ describe('KQM with members that keep their own build', () => {
   })
 
   it('searches beside an own member with the program the problems share', async () => {
-    vi.mocked(teamRotationNodes).mockClear()
-    const result = await optimizeTeamKqm({
+    const counted = await countedKqm()
+    const result = await counted.optimizeTeamKqm({
       database,
       teamId,
       gender: 'F',
@@ -263,17 +284,78 @@ describe('KQM with members that keep their own build', () => {
     })
     expect(result!.rankings[shenhe]!.weapons.length).toBeGreaterThan(1)
     // (the finished team's figures alone: a problem built apart would add one)
-    expect(teamRotationNodes).toHaveBeenCalledTimes(1)
+    expect(counted.calculations).toHaveBeenCalledTimes(1)
   })
 
-  it('an own member’s gear as data gives the damage of the gear itself', () => {
+  /** Loadouts as they can be saved, and the weapon and set pieces `kqmOwnGear` reads in them */
+  const loadouts = {
+    'a whole build': {
+      change: () => {},
+      key: ayaka,
+      weapon: { key: 'MistsplitterReforged', level: 90, refinement: 1 },
+      pieces: { BlizzardStrayer: 4, GladiatorsFinale: 1 },
+    },
+    'two sets, an empty slot, a +12 piece and an R5 weapon': {
+      change: () => {
+        const { equippedArtifacts, equippedWeapon } = database.chars.get(ayaka)!
+        const { sands, goblet, circlet } = equippedArtifacts
+        database.arts.set(sands, { setKey: 'GladiatorsFinale' })
+        database.arts.set(goblet, { setKey: 'GladiatorsFinale', level: 12 })
+        database.arts.set(circlet, { location: '' })
+        database.weapons.set(equippedWeapon, { refinement: 5 })
+      },
+      key: ayaka,
+      weapon: { key: 'MistsplitterReforged', level: 90, refinement: 5 },
+      pieces: { BlizzardStrayer: 2, GladiatorsFinale: 2 },
+    },
+    'a TC build': {
+      change: () => {
+        const { equippedArtifacts, equippedWeapon } =
+          database.chars.get(shenhe)!
+        // (not what it wears: read from there, the damage would be another)
+        const buildTcId = database.buildTcs.newFromBuild(
+          shenhe,
+          {
+            ...database.weapons.get(equippedWeapon)!,
+            level: 70,
+            ascension: 4,
+            refinement: 3,
+          },
+          [equippedArtifacts.flower, equippedArtifacts.sands].map((id) =>
+            database.arts.get(id)
+          )
+        )!
+        database.teams.setLoadoutDatum(teamId, team.shenheId, {
+          buildType: 'tc',
+          buildTcId,
+        })
+      },
+      key: shenhe,
+      weapon: { key: 'CalamityQueller', level: 70, refinement: 3 },
+      pieces: { NoblesseOblige: 2 },
+    },
+  }
+  it.each(
+    Object.entries(loadouts)
+  )('an own member’s gear as data gives the damage of the gear itself: %s', (_, loadout) => {
     const settings = teamOptCurrentSettings(database, teamId, teamOpt)
     const total = (gear: object) =>
       evaluateTeamRotation(database, teamId, 'F', { ...settings, ...gear })!
         .total
+    const before = total({})
+    loadout.change()
+    if (loadout !== loadouts['a whole build'])
+      expect(Math.abs(total({}) / before - 1)).toBeGreaterThan(0.001)
     const { arts, weapons } = kqmOwnGear(database, teamId, [ayaka, shenhe])
-    expect(weapons[shenhe]).toMatchObject({ key: 'CalamityQueller', level: 80 })
-    expect(Object.keys(arts)).toEqual([ayaka, shenhe])
+    const { key, weapon, pieces } = loadout
+    expect(weapons[key]).toMatchObject(weapon)
+    const sets = Object.entries(arts[key]!['artSet']!) as [
+      string,
+      { value: number },
+    ][]
+    expect(
+      Object.fromEntries(sets.map(([set, { value }]) => [set, value]))
+    ).toEqual(pieces)
     expect(total({ arts, weapons }) / total({})).toBeCloseTo(1, 12)
     // (and the data is what makes it: without it, less)
     expect(total({ arts: { [ayaka]: [], [shenhe]: [] } })).toBeLessThan(

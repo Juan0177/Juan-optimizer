@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-24 17:21 +05:30 · pending · optimizers/kqm: the test that own members' problems come from the shared program loads KQM anew instead of mocking it for the whole worker, and `kqmOwnGear` is tested with two sets, an empty slot, a +12 piece, an R5 weapon and a TC build (juanlab).
 - 2026-12-24 17:09 +05:30 · 49292f85 · optimizers/kqm: problems beside members that keep their own build (`KqmRunArgs.own`, juanlab) come from the program the run shares, their gear given as data (`kqmOwnGear`): the same builds and totals about 3 to 8 times faster; a tool test times the best teams search's runs.
 - 2026-12-24 16:22 +05:30 · fecd13ef · sim: `templateProblems` is in the package (exported, with each member's time on the field), and the rotation library tool drops priority loops, rotations under 5 s and teams with an idle member, and takes the main from field time (juanlab).
 - 2026-12-24 16:07 +05:30 · b5680666 · sim: the template checks moved to templateChecks.ts, shared with a tool test that writes the site's rotation library from KQM's database (juanlab).
