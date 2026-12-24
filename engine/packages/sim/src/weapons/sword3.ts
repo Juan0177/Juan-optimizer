@@ -158,7 +158,7 @@ export const sword3: WeaponModule[] = [
     // wielder's Burst, ATK SPD +10%, and each of its Normal and Charged hits then deals 20–40% ATK
     // Physical DMG (no cooldown)
     weapon: 'SkywardBlade',
-    custom: ({ members, holds, wears, window }) => {
+    custom: ({ members, holds, strike, window }) => {
       const path = ['SkywardBlade', 'SkyPiercingMight']
       const holders = members.filter(holds)
       /** Until when (the wielder's own clock) Skypiercing Might is up */
@@ -171,19 +171,18 @@ export const sword3: WeaponModule[] = [
           if (action.kind !== 'burst' || !holders.includes(actor)) return
           until.set(actor, ctx.characterFrame(actor) + 720)
           ctx.buff(actor, path, 'on', 0, 720, { hitlag: 'recipient' })
-          if (wears(actor))
-            ctx.modifyAttackSpeed('SkywardBlade', 0.1, 720, actor)
+          ctx.modifyAttackSpeed('SkywardBlade', 0.1, 720, actor)
         },
         onHit(ctx, hit) {
           const k = hit.characterKey
           if (
-            !wears(k) ||
+            !holds(k) ||
             !isDamage(hit) ||
             (hit.tag !== 'normal' && hit.tag !== 'charged') ||
             ctx.characterFrame(k) >= (until.get(k) ?? Number.NEGATIVE_INFINITY)
           )
             return
-          ctx.hit(0, {
+          strike(ctx, 0, {
             characterKey: k,
             path: ['weapon:SkywardBlade', 'dmg'],
             tag: 'other',

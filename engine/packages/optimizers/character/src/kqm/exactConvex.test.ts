@@ -104,6 +104,48 @@ describe('Stellar/Lunar convex dominance & exact crit B&B', () => {
     expect(an2).toEqual(an)
   })
 
+  it('proves it with the chances multiplied by a share first, unless the shares differ', () => {
+    const proven = (share: number, critShare: number) => {
+      const source = makeSource(
+        [
+          `x1=${val('atk')}`,
+          `x2=${val('critRate_')}`,
+          `x3=${val('critDMG_')}`,
+          'x4=x1+800',
+          'x5=x3+1.5',
+          'x6=x4*x5',
+          // the contributions ranked: without a CRIT and with one
+          'x7=Math.max(x4,900)',
+          'x8=Math.max(x6,900)',
+          'x9=Math.min(x2,1)',
+          'x10=Math.max(x9,0)',
+          'x11=x10*(-1)',
+          'x12=x11+1',
+          `x13=x12*(${share})`,
+          'x14=x13*x7',
+          `x15=x10*(${critShare})`,
+          'x16=x15*x8',
+          'x17=x14+x16',
+        ],
+        ['x17']
+      )
+      const problem = kqmProblem({
+        source,
+        nTerms: 1,
+        mins: [],
+        scales: ['atk', 'critRate_', 'critDMG_'],
+      })
+      return analyzeKqmFormula(
+        problem.dag!()!,
+        problem.statsOf({}),
+        allSubstatKeys.map((k) => KQM_SUBSTAT_ROLLS[k])
+      ).monotone
+    }
+    expect(proven(0.289, 0.289)).toBe(true)
+    expect(proven(0.711, 0.711)).toBe(true)
+    expect(proven(0.289, 0.1)).toBe(false)
+  })
+
   it('critCanBeat and bestCritSplit (crMono, non-concave) match exhaustive linear scan on bimodal max-kink crit curve', () => {
     // Non-concave monotone function with a sharp convex rank-crossing kink in CD:
     // (1 - cr) * 5000 + cr * max(3000 * (1 + cd), 6000 * (1 + cd) - 9000)

@@ -13,6 +13,7 @@ import {
   rotationAttacks,
   simulateRotation,
   simulateRotationSamples,
+  WornGear,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOptAttack } from '@genshin-optimizer/gi/db'
@@ -210,32 +211,33 @@ describe('procs of sim weapons/catalyst3.ts on a team', () => {
       ).toEqual(['', '1', '2'])
     })
 
-    it('opens candidate buffs without emitting a candidate speed state, and cannot gain off field', () => {
+    it('opens candidate buffs without quickening the play, and cannot gain off field', () => {
+      const speeds: number[] = []
+      const gear = WornGear.of({
+        Lisa: {
+          weapon: 'OtherworldlyStory',
+          candidates: { weapons: ['CashflowSupervision'] },
+        },
+      })
       const sim = run(
         'CashflowSupervision',
         (ctx) => {
           for (const t of [0, 19, 38, 100]) marker(ctx, t, 'hpChange')
+          ctx.at(45, (at) => speeds.push(at.normalAttackSpeed(true)))
           hit(ctx, 101, 'off-field probe')
         },
         50,
         {
           rotation: parse('Lisa E -> Bennett E W5'),
-          gear: {
-            Lisa: {
-              weapon: 'OtherworldlyStory',
-              candidates: { weapons: ['CashflowSupervision'] },
-            },
-          },
+          gear,
         }
       )
       expect(
         state(sim, 'off-field probe', 'CashflowSupervision', 'hpChanges')
       ).toBe('3')
-      expect(
-        sim.buffWindows.some(
-          (w) => w.path[1] === '_normalAttackSpeed' && w.value !== 'on'
-        )
-      ).toBe(false)
+      // (its attack speed is for who wears it, and the play says that it asked)
+      expect(speeds).toEqual([0])
+      expect(gear.answers.Lisa?.['CashflowSupervision']).toBe(false)
       const lastGain = sim.buffWindows
         .filter((w) => w.path[1] === 'hpChanges' && w.value === '3')
         .pop()!
@@ -244,7 +246,7 @@ describe('procs of sim weapons/catalyst3.ts on a team', () => {
   })
 
   describe("Jadefall's Splendor", () => {
-    it('opens Burst/shield windows and counts only uncancelled, worn-weapon energy callbacks', () => {
+    it('opens Burst/shield windows and counts only uncancelled energy callbacks, a candidate’s too', () => {
       const schedule = (ctx: SimContext) => {
         for (const t of [100, 300]) marker(ctx, t, 'shield')
         for (const t of [1, 279, 280, 300, 479, 480]) hit(ctx, t, `probe ${t}`)
@@ -276,9 +278,9 @@ describe('procs of sim weapons/catalyst3.ts on a team', () => {
       expect(
         state(candidate, 'probe 1', 'JadefallsSplendor', 'condPassive')
       ).toBe('on')
-      expect(candidate.hits.some((h) => h.path[1] === 'weaponEnergy')).toBe(
-        false
-      )
+      expect(
+        candidate.hits.filter((h) => h.path[1] === 'weaponEnergy')
+      ).toHaveLength(2)
     })
 
     it('retains the activation HP component snapshot and refreshes it on an off-field shield', () => {

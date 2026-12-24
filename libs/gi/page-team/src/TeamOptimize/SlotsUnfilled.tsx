@@ -11,7 +11,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { mainStatCaption } from './format'
 
-const slotNames: Record<ArtifactSlotKey, string> = {
+export const slotNames: Record<ArtifactSlotKey, string> = {
   flower: 'Flower',
   plume: 'Plume',
   sands: 'Sands',

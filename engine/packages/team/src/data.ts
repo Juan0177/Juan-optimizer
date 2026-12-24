@@ -4,7 +4,10 @@ import {
   notEmpty,
   objPathValue,
 } from '@genshin-optimizer/common/util'
-import type { IConditionalValues } from '@genshin-optimizer/engine/formulas'
+import type {
+  IConditionalValues,
+  WeaponChoice,
+} from '@genshin-optimizer/engine/formulas'
 import { charData } from '@genshin-optimizer/engine/formulas'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSetKeys, allWeaponKeys } from '@genshin-optimizer/gi/consts'
@@ -146,6 +149,8 @@ export interface TeamDataOverrides {
   mainStatAssumptionLevel?: number
   /** Weapons per member; members without an entry use their loadout's */
   weapons?: Partial<Record<CharacterKey, ICachedWeapon>>
+  /** Members that may hold any of several weapons (over `weapons`): each one a switch */
+  weaponChoices?: Partial<Record<CharacterKey, readonly WeaponChoice[]>>
   /** Conditionals per member, under its own (which win): e.g. a new weapon's passive */
   extraConditionals?: Partial<Record<CharacterKey, IConditionalValues>>
   /** Bonus stats per member, on top of its own (extra buffs: food, an Abyss blessing...) */
@@ -215,6 +220,7 @@ export function membersData(
     arts = {},
     mainStatAssumptionLevel = 0,
     weapons = {},
+    weaponChoices = {},
     extraConditionals: extra,
     bonusStats: extraBonusStats = {},
     characters = {},
@@ -288,7 +294,8 @@ export function membersData(
             hitMode,
             reaction,
           },
-          weapons[characterKey] ??
+          weaponChoices[characterKey] ??
+            weapons[characterKey] ??
             database.teams.getLoadoutWeapon(loadoutDatum),
           memberArts
         )
@@ -427,9 +434,14 @@ const inOrder = (numbers: number[]) => numbers.sort((a, b) => a - b).join()
 /** `buffContextKey`'s first half: the buffs that are off */
 export const excludedKey = (excluded: BuffContext['excluded']) =>
   inOrder(excluded.map(buffNumber))
+const stateKeys = new WeakMap<BuffContext['states'], string>()
 /** `buffContextKey`'s second half: the buffs in another state */
-export const statesKey = (states: BuffContext['states']) =>
-  inOrder(states.map(stateNumber))
+export function statesKey(states: BuffContext['states']): string {
+  let key = stateKeys.get(states)
+  if (key === undefined)
+    stateKeys.set(states, (key = inOrder(states.map(stateNumber))))
+  return key
+}
 /** Tells buff contexts apart (while the app runs: buffs are numbered as they come) */
 export const buffContextKey = ({ excluded, states }: BuffContext) =>
   `${excludedKey(excluded)}#${statesKey(states)}`

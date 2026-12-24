@@ -55,6 +55,7 @@ export {
   inactiveCharBuff,
   nonStackBuff,
 } from './sheetUtil'
+export type { WeaponChoice } from './weaponChoices'
 export { weaponFormulas } from './weapons'
 export { dataObjForWeaponSheet } from './weapons/dataUtil'
 export { reactionFormulas, resonanceFormulas }

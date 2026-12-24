@@ -3,6 +3,8 @@ import { restoreProblem } from './kqmSpace'
 
 type Source = Pick<Problem, 'spec' | 'members' | 'paths'>
 
+const SHARED_KEYS_KEPT = 4096
+
 // Bytes held by a spec's formulas: its numeric graph, or the source of an older spec.
 function sizeOf({ spec }: Pick<Problem, 'spec'>) {
   const { graph, source } = spec
@@ -73,24 +75,17 @@ export function createProblemCache(
     return started
   }
 
-  // Aliases point into the existing per-play budget and never hold a second copy of a graph.
-  const aliases = new Map<string, string>()
-  function equivalent(
-    key: string,
-    effective: string
-  ): Promise<Source | undefined> | undefined {
-    const prior = aliases.get(effective)
-    if (prior && prior !== key) {
-      const running = pending.get(prior)
-      if (running) return running
-      const hit = compiled.get(prior) ?? sources.get(prior)
-      if (hit) return Promise.resolve(hit)
+  const shared = new Map<string, string>()
+  /** The key of the problem a setup asks for, once worked out: many ask for the same */
+  function sharedKey(asked: string, keyOf: () => string) {
+    let key = shared.get(asked)
+    if (key === undefined) {
+      if (shared.size >= SHARED_KEYS_KEPT)
+        shared.delete(shared.keys().next().value!)
+      shared.set(asked, (key = keyOf()))
     }
-    if (aliases.size >= sourceLimit)
-      aliases.delete(aliases.keys().next().value!)
-    aliases.set(effective, key)
-    return undefined
+    return key
   }
 
-  return { get, equivalent }
+  return { get, sharedKey }
 }

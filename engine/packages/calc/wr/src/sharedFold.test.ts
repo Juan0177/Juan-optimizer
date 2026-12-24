@@ -112,6 +112,30 @@ describe('formulas folded once for several states', () => {
     }
   })
 
+  test('a talent level that buffs raise takes the entry of the level each state gives', () => {
+    // (a talent's level index: its own, a level more while a buff is up, less 1)
+    const level = sum(
+      sum(9, equal(cond, 'on', 1), equal(other, 'x', 1)),
+      constant(-1)
+    )
+    const talent = prod(
+      stat,
+      subscript(level, [1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 5])
+    )
+    const folded = constantFolder(keep)([resetData(talent, shared)], {})
+    const damage = cases.map(([state, o]) => {
+      const values = {
+        swBuff: ['on', 'half'].indexOf(state as string) + 1,
+        swOther: o === 'x' ? 1 : 0,
+      }
+      const taken = assignReads(folded, value(values), new WeakMap())
+      const own = constantFold([resetData(talent, dataFor(state, o))], {}, keep)
+      expect(run(taken, { atk: 10 })).toEqual(run(own, { atk: 10 }))
+      return run(taken, { atk: 10 })[0]
+    })
+    expect(damage).toEqual([20, 30, 20, 30, 50, 30])
+  })
+
   test('a folder gives the same node for a formula folded again in the same data', () => {
     const fold = constantFolder(keep)
     const node = resetData(prod(stat, equal(cond, 'on', 2)), shared)

@@ -1,5 +1,7 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { energyCalcData } from '../energyCalcData'
 import { isFrostbreathReaction } from '../frostbreath'
+import { noticeBond } from '../rotationCalculation'
 import type { SimContext, SimHit } from '../types'
 import { healedBy, isHpChange } from '../weaponEffects'
 import {
@@ -11,7 +13,7 @@ import {
   SKILL_BURST_HIT_SETS,
   SWIRLED,
 } from './constants'
-import type { GearState } from './gearState'
+import type { ClamBubble, GearState } from './gearState'
 import { fullHeal } from './hpGear'
 import { nighttimeShard } from './nighttimeWhispers'
 
@@ -153,34 +155,35 @@ export function healEffects(g: GearState, ctx: SimContext, hit: SimHit) {
         ctx.buff(target, [weapon, 'afterHeal'], 'on', 0, 480, {
           hitlag: 'recipient',
         })
-  if (
-    !g.wears(k, 'OceanHuedClam') ||
-    (g.live.bubble && g.live.bubble.owner !== k)
-  )
-    return
-  if (!g.live.bubble) {
+  // (without the team's stats, what Song of Days Past would record)
+  if (!ctx.healthTracked) g.gear.note(k, 'SongOfDaysPast#4')
+  if (!g.opens(k, 'OceanHuedClam')) return
+  const worn = g.gear.strikes(k, 'OceanHuedClam#4')
+  if (worn && g.live.bubble && g.live.bubble.owner !== k) return
+  let bubble = bubbleOf(g, k)
+  if (!bubble) {
     if (t < (g.clamReady.get(k) ?? 0)) return
-    const next = {
-      owner: k,
-      end: t + 180,
-      healing: [] as { path: string[]; count: number }[],
-    }
-    g.live.bubble = next
+    const next: ClamBubble = { owner: k, end: t + 180, healing: [] }
+    bubble = next
+    if (worn) g.live.bubble = next
+    else g.triedBubbles.set(k, next)
     g.clamReady.set(k, t + 210)
     ctx.at(180, (c) => {
-      if (g.live.bubble !== next) return
-      g.live.bubble = undefined
-      c.hit(1, {
+      if (bubbleOf(g, k) !== next) return
+      if (worn) g.live.bubble = undefined
+      else g.triedBubbles.delete(k)
+      const burst = g.gear.strike(k, 'OceanHuedClam#4', {
         characterKey: k,
         path: ['artifact:OceanHuedClam', 'heal'],
-        tag: 'other',
-        element: 'physical',
+        tag: 'other' as const,
+        element: 'physical' as const,
         label: 'Sea-Dyed Foam',
         healing: next.healing,
       })
+      if (burst) c.hit(1, burst)
     })
   }
-  if (t >= g.live.bubble.end) return
+  if (t >= bubble.end) return
   // (a heal without a sheet node, `healPercent`'s or `healAmount`'s: its amounts from the heal
   // markers that follow it, `clamHealed`)
   if (hit.path[1] === '_percent' || hit.path[1] === '_amount') {
@@ -192,12 +195,14 @@ export function healEffects(g: GearState, ctx: SimContext, hit: SimHit) {
     return
   }
   // (each member it heals: kqmsim's heal events, one per recipient)
-  addClamHealing(g, hit.path.slice(1), healed.length)
+  addClamHealing(bubble, hit.path.slice(1), healed.length)
 }
 
-function addClamHealing(g: GearState, path: string[], count: number) {
-  const bubble = g.live.bubble
-  if (!bubble) return
+/** The bubble a member's heals fill, worn or tried */
+const bubbleOf = (g: GearState, k: CharacterKey) =>
+  g.live.bubble?.owner === k ? g.live.bubble : g.triedBubbles.get(k)
+
+function addClamHealing(bubble: ClamBubble, path: string[], count: number) {
   const prev = bubble.healing.find((h) => h.path.join('.') === path.join('.'))
   if (prev) prev.count += count
   else bubble.healing.push({ path, count })
@@ -212,8 +217,9 @@ function clamHealed(g: GearState, hit: SimHit) {
   const pending = change && g.clamPending.get(change.source)
   if (!change || !pending || pending.t !== hit.t || pending.left <= 0) return
   pending.left--
-  if (g.live.bubble?.owner === change.source && hit.t < g.live.bubble.end)
-    addClamHealing(g, ['_amount'], Math.round(fullHeal(change)))
+  const bubble = bubbleOf(g, change.source)
+  if (bubble && hit.t < bubble.end)
+    addClamHealing(bubble, ['_amount'], Math.round(fullHeal(change)))
 }
 
 /** A reaction mark (`_reaction`) */
@@ -307,7 +313,6 @@ export function reactionEffects(g: GearState, ctx: SimContext, hit: SimHit) {
     ctx.buff(k, ['FlowerOfParadiseLost', 'stacks'], '1', 0, 600, 4)
   // Thundering Fury: the wearer's Elemental Skill CD -1 s (0.8 s ICD), on the field
   if (
-    g.wears(k, 'ThunderingFury') &&
     hit.onField === k &&
     [
       'overloaded',
@@ -321,7 +326,7 @@ export function reactionEffects(g: GearState, ctx: SimContext, hit: SimHit) {
     ].includes(reaction) &&
     g.ready(`tf.${k}`, t, 48)
   )
-    g.reduceCooldown(k, 'skill', 60, t)
+    g.cutSkill(k, 60, t)
 }
 
 /** Every other marker and damage hit */
@@ -366,16 +371,16 @@ export function markerEffects(g: GearState, ctx: SimContext, hit: SimHit) {
     const entry = { end: frame + 900 }
     g.desert.set(k, entry)
     ctx.buff(k, path, 'on', 0, 900, { recipient: k, hitlag: 'recipient' })
-    // (its attack speed changes the play: only when worn)
-    if (g.wears(k, 'DesertPavilionChronicle')) {
-      ctx.state(k, ['DesertPavilionChronicle', '_selfAttackSpeed'], '0.1')
-      ctx.atCharacter(k, 900, (at) => {
-        if (g.desert.get(k) !== entry) return
-        at.state(k, ['DesertPavilionChronicle', '_selfAttackSpeed'], '')
-      })
-    }
+    // (its attack speed changes the play: it counts only when worn, `WornGear.quickens`)
+    ctx.state(k, ['DesertPavilionChronicle', '_selfAttackSpeed'], '0.1')
+    ctx.atCharacter(k, 900, (at) => {
+      if (g.desert.get(k) !== entry) return
+      at.state(k, ['DesertPavilionChronicle', '_selfAttackSpeed'], '')
+    })
   }
   if (hit.path[0] === '_marker' && hit.path[1] === 'healed') clamHealed(g, hit)
+  if (hit.path[0] === '_marker' && hit.path[1] === 'bondOfLife')
+    noticeBond(g.gear, ctx, k)
   // Fragment of Harmonic Whimsy: +18% DMG per Bond of Life change (6 s, up to 3), as the core
   // marks them (['_marker', 'bondOfLife', …])
   if (
@@ -429,23 +434,14 @@ export function damageEffects(g: GearState, ctx: SimContext, hit: SimHit) {
     ctx.buff(k, ['RainbowSerpentsRainBow', 'passive'], 'on', 1, 480, {
       hitlag: 'recipient',
     })
-  const passive = hit.tag === 'skill' && hit.onField === k && g.sac?.get(k)
+  // (delayed Skill damage can use Composed even when all charges have recovered)
   if (
-    g.sacrificial &&
-    passive &&
+    hit.tag === 'skill' &&
+    hit.onField === k &&
     !hit.noSacrificial &&
     hit.talentMultiplier !== 0
-  ) {
-    const clock = ctx.characterFrame(k)
-    if (
-      clock >= (g.sacReady.get(k) ?? 0) &&
-      g.sacrificial.random() < passive.chance
-    ) {
-      // Delayed Skill damage can use Composed even when all charges have recovered.
-      g.sacReady.set(k, clock + passive.cooldown)
-      g.sacrificial.reset(k, t)
-    }
-  }
+  )
+    g.resets?.onHit(k, t, ctx.characterFrame(k))
   // Deepwood Memories: Dendro RES -30% for 8 s after the wearer's Skill or Burst hits (any
   // element: gcsim deepwood.go)
   if (

@@ -1,26 +1,15 @@
-import { energyCalcData, particleDelay } from '@genshin-optimizer/engine/sim'
-import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
+import { energyCalcData } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   TeamEnergyTrace,
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import { enemyDropStart, SCALED_ENERGY } from './energyParticles'
-import {
-  energyWeaponFlat,
-  energyWeaponPerBurst,
-  energyWeaponTeam,
-  isCalcEnergyWeapon,
-  isFavonius,
-} from './energyWeapons'
-import { favoniusTriggers } from './favoniusCrit'
+import { SCALED_ENERGY } from './energyParticles'
+import { isCalcEnergyWeapon, isFavonius } from './energyWeapons'
+import type { EnergyItem, GaugeEvent, Loadout, TeamValues } from './gaugeEvents'
+import { gaugeEvents, gaugeTotals } from './gaugeEvents'
 
-type TeamValues<T> = Partial<Record<CharacterKey, T>>
-/** What gives Energy besides a Skill's particles: a weapon, an artifact set, Electro Resonance */
-export interface EnergyItem {
-  kind: 'weapon' | 'set' | 'resonance'
-  key: string
-}
 export interface TrackedEnergyRequirement {
   required: number
   castTime?: number
@@ -28,292 +17,9 @@ export interface TrackedEnergyRequirement {
   waits?: number
 }
 type Requirements = TeamValues<TrackedEnergyRequirement>
-type Loadout = {
-  weapons?: TeamValues<WeaponKey>
-  refinements?: TeamValues<number>
-  sets?: TeamValues<Partial<Record<string, number>>>
-}
-
-/** On-field member when an event lands, after a same-frame swap. */
-function catcherAt(trace: TeamEnergyTrace, frame: number) {
-  const at = trace.repeat ? frame % trace.frames : frame
-  let catcher = trace.members[0]
-  for (const { frame, character } of trace.active) {
-    if (frame > at) break
-    catcher = character
-  }
-  return catcher
-}
-
-interface GaugeEvent {
-  frame: number
-  /** Arrivals are available to the cast. A cast's own immediate refunds follow it. */
-  order: 0 | 1 | 2
-  cost?: number
-  minimum?: number
-  flat?: number
-  perEr?: number
-  giver?: CharacterKey
-  /** Particles: how many, their element (none: clear), whose Skill made them, caught by this member */
-  particles?: number
-  element?: string
-  /** Whose Skill made the particles, or who holds what gave the Energy */
-  source?: CharacterKey
-  item?: EnergyItem
-  /** A Favonius trigger's particles: the chance of the trigger they are the share of */
-  chance?: number
-  caught?: boolean
-  /**
-   * The frame of what gives it (the hit that made particles, the Burst a refund follows); none:
-   * it comes whatever the party does (a turret, the enemy's drops)
-   */
-  cause?: number
-  /** A Burst: its place among the member's Bursts, and whether it was written optional */
-  cast?: number
-  optional?: true
-}
-
-function gaugeEvents(
-  trace: TeamEnergyTrace,
-  settings: TeamOptEnergyCalculator,
-  { weapons, refinements, sets }: Loadout
-) {
-  const keys = trace.members
-  const by = new Map(keys.map((key) => [key, [] as GaugeEvent[]]))
-  const elements = Object.fromEntries(keys.map((key) => [key, getCharEle(key)]))
-  const offField = 1 - 0.1 * keys.length
-  const rng = settings.rng === 'worst' ? 1 : settings.rng === 'safe' ? 0.5 : 0
-  const frameInTrace = (frame: number) =>
-    trace.repeat ? frame % trace.frames : frame
-  const add = (character: CharacterKey, event: GaugeEvent) => {
-    const frame = frameInTrace(event.frame)
-    if (frame < trace.frames) by.get(character)?.push({ ...event, frame })
-  }
-  const flat = (
-    character: CharacterKey,
-    frame: number,
-    amount: number,
-    giver?: CharacterKey,
-    cause = frame,
-    from?: { source: CharacterKey; item?: EnergyItem }
-  ) => {
-    if (amount)
-      add(character, { frame, order: 2, flat: amount, giver, cause, ...from })
-  }
-  const particles = (
-    frame: number,
-    amount: number,
-    catcher: CharacterKey,
-    element?: string,
-    made?: {
-      cause?: number
-      source?: CharacterKey
-      item?: EnergyItem
-      chance?: number
-    }
-  ) => {
-    if (amount <= 0) return
-    for (const character of keys) {
-      const perEr =
-        amount *
-        (element ? (elements[character] === element ? 3 : 1) : 2) *
-        (character === catcher ? 1 : offField)
-      add(character, {
-        frame,
-        order: 0,
-        perEr,
-        flat: perEr * (energyCalcData[character]?.erDiscount ?? 0),
-        particles: amount,
-        element,
-        caught: character === catcher,
-        ...made,
-      })
-    }
-  }
-  const casts = new Map<CharacterKey, number>()
-  const burstRefunds: { frame: number; character: CharacterKey }[] = []
-  const favonius = new Map<CharacterKey, { frame: number; crit?: string }[]>()
-  const electro = keys.filter((key) => elements[key] === 'electro')
-  const resonance =
-    keys.length === 4 &&
-    electro.length >= 2 &&
-    keys.some((key) =>
-      ['pyro', 'hydro', 'cryo', 'dendro'].includes(elements[key])
-    )
-  for (const event of trace.events) {
-    const { frame } = event
-    switch (event.kind) {
-      case 'particle':
-        particles(
-          frame,
-          event.amount * (1 - (event.variance ?? 0) * rng),
-          event.catcher,
-          event.element,
-          {
-            source: event.source,
-            cause: event.turret
-              ? undefined
-              : frame - (event.source ? particleDelay(event.source) : 0),
-          }
-        )
-        break
-      case 'flat':
-        flat(event.character, frame, event.amount, event.giver, frame, {
-          source: event.giver ?? event.character,
-        })
-        break
-      case 'burst': {
-        const { character, amount } = event
-        const cast = casts.get(character) ?? 0
-        casts.set(character, cast + 1)
-        const optional = event.optional && { optional: true as const }
-        if (amount && event.drainDelay) {
-          add(character, {
-            frame,
-            order: 1,
-            minimum: amount,
-            cast,
-            ...optional,
-          })
-          flat(character, frame + event.drainDelay, -amount, undefined, frame)
-        } else if (amount)
-          add(character, { frame, order: 1, cost: amount, cast, ...optional })
-        const amber = weapons?.[character]
-        if (amber && energyWeaponPerBurst(amber))
-          for (const wait of [120, 240, 360])
-            flat(
-              character,
-              frame + wait,
-              energyWeaponFlat(amber, refinements?.[character]) / 3,
-              undefined,
-              frame,
-              { source: character, item: { kind: 'weapon', key: amber } }
-            )
-        if ((sets?.[character]?.['TheExile'] ?? 0) >= 4)
-          burstRefunds.push({ frame, character })
-        break
-      }
-      case 'weapon': {
-        const { character, weapon } = event
-        if (
-          weapons?.[character] !== weapon ||
-          (weapon === 'ExaiphanesBlade' && !character.startsWith('Traveler'))
-        )
-          break
-        const own = energyWeaponFlat(weapon, refinements?.[character])
-        const from = {
-          source: character,
-          item: { kind: 'weapon' as const, key: weapon },
-        }
-        if (
-          weapon === 'KitainCrossSpear' ||
-          weapon === 'KatsuragikiriNagamasa'
-        ) {
-          flat(character, frame, -3)
-          for (const wait of [120, 240, 360])
-            flat(character, frame + wait, (own + 3) / 3, undefined, frame, from)
-        } else flat(character, frame, own, undefined, frame, from)
-        for (const recipient of keys)
-          if (recipient !== character)
-            flat(
-              recipient,
-              frame,
-              energyWeaponTeam(weapon, refinements?.[character]),
-              undefined,
-              frame,
-              from
-            )
-        break
-      }
-      case 'favonius': {
-        if (!isFavonius(weapons?.[event.character])) break
-        let hits = favonius.get(event.character)
-        if (!hits) favonius.set(event.character, (hits = []))
-        hits.push({ frame, crit: event.crit })
-        break
-      }
-      case 'resonance':
-        if (resonance)
-          particles(frame, 1, event.catcher, 'electro', {
-            cause: frame - 100,
-            item: { kind: 'resonance', key: 'electro' },
-          })
-        break
-      case 'nightsoul':
-        for (const character of keys)
-          if ((sets?.[character]?.['ScrollOfTheHeroOfCinderCity'] ?? 0) >= 2)
-            flat(character, frame, 6, undefined, frame, {
-              source: character,
-              item: { kind: 'set', key: 'ScrollOfTheHeroOfCinderCity' },
-            })
-        break
-    }
-  }
-  // The native set ignores another activation while The Exile is still ticking.
-  let exileReady = Number.NEGATIVE_INFINITY
-  burstRefunds.sort((a, b) => a.frame - b.frame)
-  const warmExile = trace.repeat ? Math.ceil(360 / trace.frames) + 1 : 0
-  for (let cycle = -warmExile; cycle <= 0; cycle++)
-    for (const burst of burstRefunds) {
-      const frame = burst.frame + cycle * trace.frames
-      if (frame < exileReady) continue
-      exileReady = frame + 360
-      if (cycle === 0)
-        for (const wait of [120, 240, 360])
-          for (const character of keys)
-            if (character !== burst.character)
-              flat(character, frame + wait, 2, undefined, frame, {
-                source: burst.character,
-                item: { kind: 'set', key: 'TheExile' },
-              })
-    }
-  // (each trigger gives 3 clear particles)
-  for (const [character, hits] of favonius) {
-    const weapon = weapons?.[character]
-    for (const { frame, chance } of favoniusTriggers(
-      trace,
-      settings,
-      character,
-      hits,
-      refinements?.[character]
-    )) {
-      const arrival = frame + particleDelay(character)
-      particles(arrival, 3 * chance, catcherAt(trace, arrival), undefined, {
-        cause: frame,
-        source: character,
-        ...(weapon && { item: { kind: 'weapon', key: weapon } }),
-        chance,
-      })
-    }
-  }
-  // The calculator exposes a drop rate, without damage thresholds or a drop schedule.
-  // Integrate the expected rate over each active interval, at most a second per installment.
-  const dropsFrom = trace.repeat ? 0 : 60 * enemyDropStart(settings)
-  if (settings.enemyParticles > 0)
-    for (const [i, active] of trace.active.entries()) {
-      const end = Math.min(
-        trace.frames,
-        trace.active[i + 1]?.frame ?? trace.frames
-      )
-      for (
-        let from = Math.max(active.frame, dropsFrom);
-        from < end;
-        from += 60
-      ) {
-        const span = Math.min(60, end - from)
-        particles(
-          from + span / 2,
-          (settings.enemyParticles * span) / (60 * settings.clearTime),
-          active.character
-        )
-      }
-    }
-  for (const events of by.values())
-    events.sort((a, b) => a.frame - b.frame || a.order - b.order)
-  return by
-}
-
 const EPSILON = 1e-8
+/** ER (×100%) told apart: far below the 0.1% a requirement is rounded up to */
+const ER_STEP = 1e-6
 
 /**
  * A gain's flat Energy at `er`: one that grows with its giver's ER at the giver's (Dori's, its 15
@@ -339,7 +45,22 @@ const UNREACHABLE_ER = 10_000
 /** More ER (%) than any build has (about 450% at most: ER on every artifact, weapon and ascension) */
 export const MAX_BUILD_ER = 500
 
-/** Exact feasibility of the expected-event gauge, including overflow and drains that floor at 0. */
+/** How much a gain grows per 100% more of its receiver's ER */
+function gainSlope(event: GaugeEvent, er: number, owner: CharacterKey) {
+  const perEr = event.perEr ?? 0
+  if (event.giver === 'Dori')
+    return perEr + ((event.flat ?? 0) * er < 15 ? (event.flat ?? 0) : 0)
+  const scale = event.giver === owner ? SCALED_ENERGY[event.giver] : undefined
+  return scale ? perEr + (event.flat ?? 0) * scale.perER : perEr
+}
+
+/**
+ * Exact feasibility of the expected-event gauge, including overflow and drains that floor at 0.
+ * What a cast lacks at an ER is the most of sums that each fall in a straight line with ER, so
+ * where the largest one meets zero is never past the ER needed: a few such steps reach it exactly
+ * (Dinkelbach's method). A drain costs nothing once the gauge may be empty there: a step ends
+ * where that happens first.
+ */
 function gaugeRequirement(
   events: readonly GaugeEvent[],
   capacity: number,
@@ -350,8 +71,10 @@ function gaugeRequirement(
 ): TrackedEnergyRequirement {
   if (!events.some((event) => event.cost || event.minimum))
     return { required: 100 }
-  const budget = (er: number, endEnergy: number) => {
-    let need = endEnergy
+  /** More ER until a drain stops costing, in the passes of one `check` */
+  let drainFree = Number.POSITIVE_INFINITY
+  /** The gauge needed before the events for `need` after them, and how it falls with ER (`slope`) */
+  const budget = (er: number, need: number, slope: number) => {
     let frame: number | undefined
     for (let i = events.length - 1; i >= 0; i--) {
       const event = events[i]
@@ -359,54 +82,63 @@ function gaugeRequirement(
         if (need <= EPSILON) frame = event.frame
         need += event.cost
       } else if (event.minimum) {
-        if (event.minimum > need) frame = event.frame
-        need = Math.max(event.minimum, need)
-      } else if (need > EPSILON)
-        need = Math.max(
-          0,
-          need - flatGain(event, er, owner, allyER) - (event.perEr ?? 0) * er
-        )
+        if (event.minimum > need) {
+          frame = event.frame
+          need = event.minimum
+          slope = 0
+        }
+      } else if (need > EPSILON) {
+        const gain =
+          flatGain(event, er, owner, allyER) + (event.perEr ?? 0) * er
+        if (gain < 0 && slope > 0) drainFree = Math.min(drainFree, need / slope)
+        need -= gain
+        slope += gainSlope(event, er, owner)
+        if (need <= 0) {
+          need = 0
+          slope = 0
+        }
+      }
       if (need > capacity + EPSILON)
-        return { need: Number.POSITIVE_INFINITY, frame }
+        return { need, over: need - capacity, slope, frame }
     }
-    return { need, frame }
+    return { need, over: 0, slope, frame }
   }
+  /** The cast that lacks Energy at `er`, and how much more ER it asks for (0: none does) */
   const check = (er: number) => {
+    drainFree = Number.POSITIVE_INFINITY
+    const asks = (lacks: number, slope: number) =>
+      lacks > EPSILON
+        ? Math.max(ER_STEP, Math.min(lacks / Math.max(0, slope), drainFree))
+        : 0
     // Back-propagate the minimum gauge to end the span at zero. The next copy must be able to
     // replenish that minimum. Each reversed step is a translation clamped at zero, so if that
     // requirement grows on the second pass, every further loop would run a deficit.
-    const first = budget(er, 0)
-    if (empty) return { ok: first.need <= EPSILON, frame: first.frame }
-    if (!repeat || !Number.isFinite(first.need))
-      return { ok: Number.isFinite(first.need), frame: first.frame }
-    const next = budget(er, first.need)
+    const first = budget(er, 0, 0)
+    const { slope, frame } = first
+    if (first.over) return { more: asks(first.over, slope), frame }
+    if (empty) return { more: asks(first.need, slope), frame }
+    if (!repeat) return { more: 0, frame }
+    const next = budget(er, first.need, slope)
     return {
-      ok: next.need <= first.need + EPSILON,
-      frame: next.frame ?? first.frame,
+      more: next.over
+        ? asks(next.over, next.slope)
+        : asks(next.need - first.need, next.slope - slope),
+      frame: next.frame ?? frame,
     }
   }
-  if (check(1).ok) return { required: 100 }
-  let low = 1
-  let high = 2
-  while (high < UNREACHABLE_ER && !check(high).ok) {
-    low = high
-    high *= 2
+  let er = 1
+  for (let { more } = check(er); more; { more } = check(er)) {
+    er += more
+    if (!(er <= UNREACHABLE_ER))
+      return {
+        required: Number.POSITIVE_INFINITY,
+        castTime: (check(UNREACHABLE_ER).frame ?? 0) / 60,
+      }
   }
-  const atHigh = check(UNREACHABLE_ER)
-  if (!atHigh.ok)
-    return {
-      required: Number.POSITIVE_INFINITY,
-      castTime: (atHigh.frame ?? 0) / 60,
-    }
-  high = Math.min(high, UNREACHABLE_ER)
-  while (high - low > 0.000001) {
-    const mid = (low + high) / 2
-    if (check(mid).ok) high = mid
-    else low = mid
-  }
+  if (er === 1) return { required: 100 }
   return {
-    required: Math.ceil((high - 0.000001) * 1000) / 10,
-    castTime: (check(low).frame ?? 0) / 60,
+    required: Math.ceil((er - ER_STEP / 2) * 1000) / 10,
+    castTime: (check(Math.max(1, er - ER_STEP)).frame ?? 0) / 60,
   }
 }
 
@@ -516,10 +248,14 @@ function waitingFirstBurst(
   return { ...later, waits: opening.castTime ?? events[first].frame / 60 }
 }
 
+const spanKept = new WeakMap<TeamEnergyTrace, TeamEnergyTrace>()
+
 /** A whole steady run's counted rotations as a repeating span */
 function countedSpan(trace: TeamEnergyTrace): TeamEnergyTrace {
+  const kept = spanKept.get(trace)
+  if (kept) return kept
   const from = trace.countedFrom ?? 0
-  return {
+  const span: TeamEnergyTrace = {
     ...trace,
     repeat: true,
     frames: trace.frames - from,
@@ -541,6 +277,8 @@ function countedSpan(trace: TeamEnergyTrace): TeamEnergyTrace {
       .filter((event) => event.frame >= from && event.frame < trace.frames)
       .map((event) => ({ ...event, frame: event.frame - from })),
   }
+  spanKept.set(trace, span)
+  return span
 }
 
 /**
@@ -593,11 +331,11 @@ export function trackEnergyRecharge(
   const cached = entries.get(signature)
   if (cached) return cached
   const steady = !opening && trace.countedFrom !== undefined
-  const gauges = gaugeEvents(trace, settings, loadout)
+  const gauges = gaugeTotals(trace, settings, loadout)
   // (a member with no full Burst to Burst stretch in the counted rotations: the span repeated)
-  const spanGauges = steady
-    ? gaugeEvents(countedSpan(trace), settings, loadout)
-    : undefined
+  let spanGauges: typeof gauges | undefined
+  const spanOf = (key: CharacterKey) =>
+    (spanGauges ??= gaugeTotals(countedSpan(trace), settings, loadout)).get(key)
   let result: Requirements = {}
   let er: TeamValues<number> = {}
   const scaled = trace.events.some(
@@ -618,12 +356,11 @@ export function trackEnergyRecharge(
       const refunded = (events: readonly GaugeEvent[]) =>
         refund ? withRefund(events, refund) : events
       const events = refunded(gauge)
-      const span = spanGauges?.get(key)
       const required =
         (steady &&
           steadyRequirement(events, capacity, key, er, trace.countedFrom!)) ||
         gaugeRequirement(
-          span ? refunded(span) : events,
+          refunded((steady && spanOf(key)) || gauge),
           capacity,
           key,
           er,

@@ -74,7 +74,6 @@ export function createSimPlay(
     live,
     moonsign,
     notes,
-    pendingSkillSpends,
     push,
     reactions,
     runUntil,
@@ -143,7 +142,6 @@ export function createSimPlay(
     cooldownFrames,
     cooldowns,
     kits,
-    pendingSkillSpends,
     push,
     states,
   })

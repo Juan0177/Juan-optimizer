@@ -1,5 +1,47 @@
 [
   {
+    "version": "1.114.1",
+    "date": "2026-12-24",
+    "fixed": [
+      "KQM in Full took several times longer for some teams since v1.113.0. It is fast again."
+    ]
+  },
+  {
+    "version": "1.114.0",
+    "date": "2026-12-24",
+    "new": [
+      "The Teams page can sort by Team optimize DPS, by team cost (limited 5★ characters and weapons, with their constellations and refinements) or in your own order: drag a team to move it.",
+      "The Teams page can group teams by on-field DPS and list one team per row.",
+      "Once Team optimize has ranked a member's equipment, Artifact sets has a Pieces view: the next best builds with the same sets, each by the pieces it swaps."
+    ],
+    "improved": [
+      "Extra buffs stays closed when you open Team optimize or KQM while it is switched off."
+    ],
+    "fixed": [
+      "Bonuses to Stellar Swirl's base reaction multiplier now multiply it instead of adding to it, so the DPS of teams with one changes a little."
+    ]
+  },
+  {
+    "version": "1.113.1",
+    "date": "2026-12-24",
+    "fixed": [
+      "Team optimize took several times longer since the last update. It is as fast as before again."
+    ]
+  },
+  {
+    "version": "1.113.0",
+    "date": "2026-12-24",
+    "improved": [
+      "KQM runs are about three times faster, in Quick and in Full, and find better builds for some teams.",
+      "KQM compares gear that changes the rotation itself (resetting a Skill, healing, raising attack speed) by the rotation as it plays with that gear.",
+      "The resets of Sacrificial weapons are counted exactly, not from random tries, so the DPS of teams with one can change a little."
+    ],
+    "fixed": [
+      "KQM no longer ends with an error for some teams.",
+      "With weapons, sets or Energy Recharge targets of your own, KQM could stop before it had found the best builds."
+    ]
+  },
+  {
     "version": "1.112.0",
     "date": "2026-12-23",
     "improved": [

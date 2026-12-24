@@ -14,7 +14,7 @@ import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
 import { afterEach, describe, expect, it } from 'vitest'
 import { recalculateTeamOpt, teamOptResultSession } from '../runTeam'
 import { clearTeamOptSolveMemo } from '../solveMemo'
-import type { TeamOptSolver } from '../solveTypes'
+import type { TeamOptBuilds, TeamOptSolver } from '../solveTypes'
 
 const localSolve: TeamOptSolver = async ({
   arts,
@@ -165,5 +165,153 @@ describe("a saved result's session", () => {
     expect(picked.weapons.Faruzan).toBe(breezeborne.id)
     // (before, its party buff counted as always on: the result's replay has no window for it)
     expect(Math.abs(estimate / picked.after.total - 1)).toBeLessThan(0.01)
+  })
+
+  /** The team's session, with a second piece of Vesna's set in some slots */
+  async function withSpares() {
+    const { database, job, builds, breezeborne } = stellarTeam()
+    const spares = (['flower', 'goblet', 'circlet'] as const).map(
+      (slotKey, i) =>
+        database.arts.new({
+          setKey: SETS[0],
+          slotKey,
+          mainStatKey: MAIN[slotKey],
+          rarity: 5,
+          level: 20,
+          location: '',
+          lock: false,
+          substats: [
+            { key: 'critDMG_', value: 21 + i },
+            { key: 'hp_', value: 5 },
+            { key: 'enerRech_', value: 6 },
+            { key: 'eleMas', value: 20 },
+          ],
+        })
+    )
+    const own = {
+      weaponId: database.weapons.values.find((w) => w.key === 'FavoniusSword')!
+        .id,
+    }
+    const sessionOf = async (builds: TeamOptBuilds) => {
+      const result = recalculateTeamOpt(database, job, {
+        builds,
+        weapons: {},
+        optimized: ['Vesna', 'Faruzan', 'Anastasya'],
+      })
+      const session = await teamOptResultSession(
+        database,
+        job,
+        result,
+        localSolve
+      )
+      return { result, session: session! }
+    }
+    // (as a run leaves her: in the best build of the set)
+    const first = await sessionOf(builds as TeamOptBuilds)
+    const best = await first.session.pick(
+      { Vesna: { ...own, set: SETS[0] } },
+      'Vesna'
+    )
+    const { result, session } = await sessionOf(best!.builds)
+    const ranked = (await session.rankings(
+      { builds: result.builds, weaponIds: result.weapons },
+      'Vesna',
+      own
+    ))!
+    return { database, job, result, session, own, ranked, spares, breezeborne }
+  }
+
+  it('ranks the builds in the sets a member has, its own among them', async () => {
+    const { database, result, ranked, spares } = await withSpares()
+    const same = ranked.sameSets!
+    expect(same.length).toBeGreaterThan(3)
+    const own = same.find(
+      ({ artifactIds }) =>
+        JSON.stringify(artifactIds) === JSON.stringify(result.builds.Vesna)
+    )!
+    expect(own.value / ranked.best).toBeCloseTo(1, 9)
+    const used = new Set<string>()
+    for (const [i, { artifactIds, value }] of same.entries()) {
+      const ids = Object.values(artifactIds!) as string[]
+      expect(ids.every(Boolean)).toBe(true)
+      expect(
+        ids.filter((id) => database.arts.get(id)!.setKey === SETS[0]).length
+      ).toBeGreaterThanOrEqual(4)
+      // (a teammate's piece is not one to swap in)
+      for (const ck of ['Faruzan', 'Anastasya'] as const)
+        for (const id of Object.values(result.builds[ck]!))
+          expect(ids).not.toContain(id)
+      if (i) expect(value).toBeLessThanOrEqual(same[i - 1].value)
+      for (const id of ids) used.add(id)
+    }
+    expect(spares.some((id) => used.has(id))).toBe(true)
+  })
+
+  it('leaves them out when only the weapons are ranked', async () => {
+    const { result, session, own } = await withSpares()
+    const ranked = await session.rankings(
+      { builds: result.builds, weaponIds: result.weapons },
+      'Vesna',
+      own,
+      undefined,
+      'weapons'
+    )
+    expect(ranked!.sameSets).toBeUndefined()
+  })
+
+  it('shows the team with one of them picked: those very pieces, worth what its row says', async () => {
+    const { result, session, own, ranked } = await withSpares()
+    for (const { artifactIds, value } of ranked.sameSets!.slice(1)) {
+      const picked = (await session.pick(
+        { Vesna: { ...own, artifactIds } },
+        'Vesna'
+      ))!
+      expect(picked.builds.Vesna).toEqual(artifactIds)
+      expect(picked.builds.Faruzan).toEqual(result.builds.Faruzan)
+      expect(picked.weapons.Vesna).toBe(own.weaponId)
+      const estimate = (value / ranked.best) * result.after.total
+      expect(Math.abs(estimate / picked.after.total - 1)).toBeLessThan(0.01)
+      // (ranked again under it, builds worth the same: the way back is among them)
+      const again = picked.rankings.sameSets!
+      expect(again.map((o) => o.artifactIds)).toContainEqual(
+        result.builds.Vesna
+      )
+      for (const [i, option] of again.entries())
+        expect(option.value / ranked.sameSets![i].value).toBeCloseTo(1, 4)
+    }
+  })
+
+  it('keeps them for a set picked, and adds up with a teammate’s pick', async () => {
+    const { session, own, breezeborne } = await withSpares()
+    const base = { ...own, set: SETS[0] }
+    const { rankings } = (await session.pick({ Vesna: base }, 'Vesna'))!
+    const { artifactIds } = rankings.sameSets![1]
+    const both = (await session.pick(
+      {
+        Vesna: { ...base, artifactIds },
+        Anastasya: { weaponId: breezeborne.id },
+      },
+      'Anastasya'
+    ))!
+    expect(both.builds.Vesna).toEqual(artifactIds)
+    const ids = Object.values(both.builds).flatMap((b) => Object.values(b!))
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('goes back to the best build when a piece of it is a teammate’s or gone', async () => {
+    const { database, result, session, own, ranked } = await withSpares()
+    const { artifactIds } = ranked.sameSets![1]
+    for (const flower of [
+      result.builds.Faruzan!.flower,
+      'artifact_missing',
+      undefined,
+    ]) {
+      const picked = (await session.pick(
+        { Vesna: { ...own, artifactIds: { ...artifactIds!, flower } } },
+        'Vesna'
+      ))!
+      expect(picked.builds.Vesna).toEqual(result.builds.Vesna)
+    }
+    expect(database.arts.get('artifact_missing')).toBeUndefined()
   })
 })

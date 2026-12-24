@@ -114,7 +114,7 @@ export const polearm2: WeaponModule[] = [
     // once per 10 s (its clock, from a proc), procs at 60–100% (gathered as credit): an Everfrost
     // Icicle 1 frame later, Physical 80–140% ATK, 200–360% on an enemy with Cryo or Frozen
     weapon: 'DragonspineSpear',
-    custom: ({ wears, refinement }) => {
+    custom: ({ holds, refinement, strike }) => {
       const credit = new Map<CharacterKey, number>()
       const readyAt = new Map<CharacterKey, number>()
       return {
@@ -125,7 +125,7 @@ export const polearm2: WeaponModule[] = [
             hit.path[0].startsWith('_') ||
             hit.path[0] === 'reaction' ||
             hit.onField !== k ||
-            !wears(k)
+            !holds(k)
           )
             return
           const own = ctx.characterFrame(k)
@@ -139,7 +139,7 @@ export const polearm2: WeaponModule[] = [
           readyAt.set(k, own + 600)
           // (the aura after the triggering hit's own application, as kqmsim's OnEnemyDamage)
           const cryo = ctx.absorb(['cryo']) === 'cryo'
-          ctx.hit(1, {
+          strike(ctx, 1, {
             characterKey: k,
             path: ['weapon:DragonspineSpear', cryo ? 'dmgOnCryoOp' : 'dmgAoe'],
             tag: 'other',

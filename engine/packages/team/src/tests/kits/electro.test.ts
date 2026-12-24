@@ -805,12 +805,12 @@ describe('Mitya', () => {
 
     it('averages seeded samples at C6 only: below it there is nothing to roll and the rotation plays once', () => {
       expect(
-        rotationSamples(['Mitya'], kitModels, undefined, undefined, {
+        rotationSamples(['Mitya'], kitModels, undefined, {
           Mitya: 5,
         })
       ).toBe(1)
       expect(
-        rotationSamples(['Mitya'], kitModels, undefined, undefined, {
+        rotationSamples(['Mitya'], kitModels, undefined, {
           Mitya: 6,
         })
       ).toBe(64)

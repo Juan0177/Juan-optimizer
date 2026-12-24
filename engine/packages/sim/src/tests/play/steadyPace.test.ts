@@ -6,8 +6,8 @@
  */
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
+import { lastRotation } from '../../lastRotation'
 import { parseRotation } from '../../parse'
-import { lastRotation } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
 
 const members: CharacterKey[] = ['Sucrose', 'Bennett']

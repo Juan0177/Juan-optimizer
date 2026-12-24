@@ -261,7 +261,7 @@ describe('blocks', () => {
       const cds = new Cooldowns(() => 1)
       cds.spend('Bennett.skill', 0, 115)
       expect(cds.readyAt('Bennett.skill', 100)).toBe(115)
-      expect(cds.readyAtWith('Bennett.skill', 120, [])).toBe(120)
+      expect(cds.readyAhead('Bennett.skill', 120)).toBe(120)
       expect(cds.readyAt('Bennett.skill', 100)).toBe(115)
 
       const base = play('Bennett E -> Xingqiu E', ['Bennett', 'Xingqiu'], {

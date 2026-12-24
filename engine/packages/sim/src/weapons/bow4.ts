@@ -253,7 +253,7 @@ const modules: WeaponModule[] = [
   // (hitlag-extended), removed on swap-out; emits 100–180% ATK Physical proc on end or swap-out.
   {
     weapon: 'KingsSquire',
-    custom: ({ members, holds, wears, window, onFieldAt }) => {
+    custom: ({ members, holds, strike, window, onFieldAt }) => {
       const path = ['KingsSquire', 'passive']
       const holders = members.filter(holds)
       const cdUntil = new Map<CharacterKey, number>()
@@ -262,8 +262,7 @@ const modules: WeaponModule[] = [
         { start: number; ctx: SimContext; open: boolean }
       >()
       const emitProc = (ctx: SimContext, k: CharacterKey, delay: number) => {
-        if (!wears(k)) return
-        ctx.hit(delay, {
+        strike(ctx, delay, {
           characterKey: k,
           path: ['weapon:KingsSquire', 'dmg'],
           tag: 'other',

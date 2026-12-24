@@ -7,6 +7,7 @@ import { yieldTask } from '@genshin-optimizer/gi/solver'
 import { constant, dynRead, greaterEq, sum } from '@genshin-optimizer/gi/wr'
 import { teamOptArtValues } from './evaluate'
 import { fastSearch } from './fastSearch'
+import { nextBuilds, wearsSetsOf } from './nextBuilds'
 import { likelyPool } from './prefilter'
 import type { SearchProblem } from './searchProblem'
 import { answerOf } from './searchProblem'
@@ -34,6 +35,8 @@ import type { TeamSteps } from './teamSteps'
 
 /** The most pairs of sets ranked: the best ones */
 const MIXED_SET_RANKS = 3
+/** The most builds ranked in the sets a member has: its own and the next ones */
+const SAME_SET_RANKS = 6
 
 /** A set ranker for the searches that need the exact solver: made once one does */
 type RankerSource = () => Promise<TeamOptSetRanker | undefined> | undefined
@@ -56,6 +59,7 @@ export function createSessionSearch(
 ) {
   const {
     allArts,
+    artsIn,
     assign,
     evaluateIn,
     mainStatAssumptionLevel,
@@ -469,6 +473,31 @@ export function createSessionSearch(
     }
     return ranked
   }
+  /** The best builds in the sets the member has in `s`, with `weapon` */
+  const rankSameSets = async (
+    s: TeamState,
+    member: TeamOptMember,
+    weapon: ICachedWeapon,
+    unmetNow: ReadonlySet<string>,
+    cancelled: () => boolean
+  ): Promise<TeamOptOption[]> => {
+    const base = searchInput(s, member, weapon, true)
+    if (!base) return []
+    const own = artsIn(s, member.characterKey)
+    const builds = await nextBuilds(
+      fastProblem(base.input, wearsSetsOf(own)),
+      own,
+      SAME_SET_RANKS,
+      cancelled
+    )
+    return builds.flatMap(
+      (build) =>
+        optionOf(unmetNow, weapon, {
+          problem: base.problem,
+          found: answerOf(build),
+        }) ?? []
+    )
+  }
   const rankings: TeamOptSession['rankings'] = async (
     s,
     ck,
@@ -578,7 +607,14 @@ export function createSessionSearch(
       ;(await making)?.destroy()
     }
     if (cancelled()) return undefined
-    return { best, weapons: weapons.sort(byValue), sets: sets.sort(byValue) }
+    const sameSets = await rankSameSets(s, member, weapon, unmetNow, cancelled)
+    if (cancelled()) return undefined
+    return {
+      best,
+      weapons: weapons.sort(byValue),
+      sets: sets.sort(byValue),
+      sameSets,
+    }
   }
 
   return {

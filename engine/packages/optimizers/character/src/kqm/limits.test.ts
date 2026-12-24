@@ -13,8 +13,8 @@ import {
   rng,
 } from '../tests/customRollsOracle.js'
 import type { KqmMains, KqmSets } from './pieces.js'
-import { betterScore, kqmProblem } from './problem.js'
-import { placeRolls, UNMADE } from './rolls.js'
+import { betterScore, kqmProblem, UNMADE } from './problem.js'
+import { placeRolls } from './rolls.js'
 
 describe('Custom set wanted rolls', () => {
   it.each(

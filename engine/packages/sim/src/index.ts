@@ -40,6 +40,7 @@ export { normalString, withHitlag } from './kits/common'
 export { lohenWillAfterHit } from './kits/Lohen'
 export { bikeChargeTiming } from './kits/mavuikaSpin'
 export { sandroneChannel } from './kits/Sandrone'
+export { lastRotation } from './lastRotation'
 export type {
   ParsedRotation,
   RotationAction,
@@ -74,7 +75,6 @@ export { icdTracker } from './reactionIcd'
 export type { AuraTrace } from './reactionTables'
 export { polestarBonus } from './reactionTables'
 export {
-  lastRotation,
   momentSnapshots,
   REACTION_NAMES,
   rotationAttacks,
@@ -155,3 +155,11 @@ export { defineKit, FPS } from './types'
 export { healedBy, isReactionEvent } from './weaponEffects'
 export { WEAPON_MODULES } from './weapons'
 export { isLunarHit } from './weapons/catalyst4'
+export {
+  type GearAnswers,
+  otherAnswers,
+  playChange,
+  playsAs,
+  type TeamGear,
+  WornGear,
+} from './wornGear'

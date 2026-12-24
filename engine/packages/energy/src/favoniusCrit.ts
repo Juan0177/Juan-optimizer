@@ -56,18 +56,29 @@ export function critContexts(sim: SimulationResult, reader: CritContextReader) {
   )
   const critHits: TeamEnergyCritHit[] = []
   const placed = new Map<string, string>()
+  const known = new Set<string>()
+  // (a play's attacks share their lists of states: each one's key made once)
+  const listKeys = new Map<object, string>()
+  const listKey = (_: string, value: unknown) => {
+    if (!Array.isArray(value) || !value[0]?.owner || value[0].stat) return value
+    let key = listKeys.get(value)
+    if (!key) listKeys.set(value, (key = critKey(JSON.stringify(value))))
+    return key
+  }
   const critOf = (hit: SimHit) => {
     const ref = hitAttacks.get(hit)
     const attack = ref && attacks[ref.characterKey]?.[ref.index]
     if (!ref || !attack) return undefined
     const group = `${ref.characterKey}:${ref.index}`
-    const known = placed.get(group)
-    if (known !== undefined) return known
+    const placedKey = placed.get(group)
+    if (placedKey !== undefined) return placedKey
     const context = { ...attack, hits: 1 }
-    const key = critKey(JSON.stringify([ref.characterKey, context]))
+    const key = critKey(JSON.stringify([ref.characterKey, context], listKey))
     placed.set(group, key)
-    if (!critHits.some((h) => h.key === key))
+    if (!known.has(key)) {
+      known.add(key)
       critHits.push({ key, characterKey: ref.characterKey, attack: context })
+    }
     return key
   }
   return { critHits, critOf }

@@ -25,7 +25,7 @@ function partyAttackCadence(weapon: string): WeaponModule {
         duration: 1200,
       },
     ],
-    custom: ({ members, holds, wears, window, ready }) => {
+    custom: ({ members, holds, window, ready }) => {
       const holders = members.filter(holds)
       const live = new Map<CharacterKey, number>()
       return {
@@ -49,14 +49,13 @@ function partyAttackCadence(weapon: string): WeaponModule {
             ctx.atCharacter(k, 240, (c) => {
               if (live.get(k) === gen) c.state(k, cadence, '')
             })
-            if (wears(k))
-              ctx.hit(0, {
-                characterKey: k,
-                path: ['_marker', 'weaponEnergy', weapon],
-                tag: 'other',
-                element: 'physical',
-                label: `${weapon} Energy`,
-              })
+            ctx.hit(0, {
+              characterKey: k,
+              path: ['_marker', 'weaponEnergy', weapon],
+              tag: 'other',
+              element: 'physical',
+              label: `${weapon} Energy`,
+            })
           }
         },
       }
@@ -161,7 +160,7 @@ export const polearm3: WeaponModule[] = [
     custom: (api) => ({
       declare() {
         for (const k of api.members)
-          if (api.wears(k))
+          if (api.holds(k))
             api.window(
               k,
               ['SkywardSpine', '_selfAttackSpeed'],

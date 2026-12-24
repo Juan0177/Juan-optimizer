@@ -5,7 +5,7 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import { input } from '../formula'
 import type { Data, NumNode } from '../type'
-import { infoMut, one, sum } from '../utils'
+import { infoMut, one, prod, sum } from '../utils'
 import { transMulti1 } from './multi'
 import { specialReactionDmgNode } from './special'
 
@@ -21,11 +21,11 @@ export function stellarDmgNode<Variant extends StellarReactionKey>(
   additional: Data = {},
   specialMultiplier?: NumNode
 ) {
-  // Stellar Swirl's base reaction multiplier is raised by points (Anastasya A4: 300% + 10%, the
-  // game's `StarSwirlDamageFactorDelta`), and it scales flat additions too
+  // Stellar Swirl's base reaction multiplier is raised by a share of itself (Anastasya A4: 300% ×
+  // 1.1, as kqmsim), and it scales flat additions too
   const swirlReaction = base === 'reaction' && variant === 'stellarswirl'
   const coefficient = swirlReaction
-    ? sum(multiplier, input.total.stellarswirl_mult_)
+    ? prod(multiplier, sum(one, input.total.stellarswirl_mult_))
     : multiplier
   const node = specialReactionDmgNode(
     coefficient,
@@ -47,7 +47,7 @@ function stellarDmgMultiplier(
   variant: StellarReactionKey
 ) {
   if (base === 'reaction') return transMulti1
-  // (a direct hit's multiplier is 100%: the same points are added to it)
+  // (a direct hit's multiplier is 100%)
   switch (variant) {
     case 'stellarconduct':
       return sum(one, input.total[`${variant}_mult_`])

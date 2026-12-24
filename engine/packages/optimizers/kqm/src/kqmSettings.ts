@@ -7,23 +7,8 @@ import {
   kqmTierModelOf,
   sameKqmStandard,
 } from '@genshin-optimizer/gi/solver'
-import { getCharStat } from '@genshin-optimizer/gi/stats'
+import { getCharStat, STANDARD_FIVE_STARS } from '@genshin-optimizer/gi/stats'
 import type { KqmResult } from './kqmTypes'
-
-/**
- * The standard (Wanderlust Invocation) 5★ characters: most players have a few of their
- * constellations, from lost 50/50s and the free constellation event
- */
-const STANDARD_FIVE_STARS: ReadonlySet<CharacterKey> = new Set([
-  'Jean',
-  'Diluc',
-  'Mona',
-  'Keqing',
-  'Qiqi',
-  'Tighnari',
-  'Dehya',
-  'YumemizukiMizuki',
-])
 
 /**
  * The limited 5★ characters of the free constellation event ("To Temper Thyself and Journey Far",
@@ -60,7 +45,8 @@ const FREE_CONSTELLATION_FIVE_STARS: ReadonlySet<CharacterKey> = new Set([
 
 /**
  * The constellation a KQM build uses unless the team sets one, independent of the saved
- * character: 4★ C6; the Traveler C6 (its constellations are free in the game); standard 5★ C2;
+ * character: 4★ C6; the Traveler C6 (its constellations are free in the game); standard 5★ C2
+ * (most players have a few, from lost 50/50s and the free constellation event);
  * the free constellation event's limited 5★ C1; other 5★ C0
  */
 export const kqmConstellation = (key: CharacterKey): 0 | 1 | 2 | 6 =>

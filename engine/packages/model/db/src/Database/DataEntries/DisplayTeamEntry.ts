@@ -1,4 +1,5 @@
 import {
+  zodArray,
   zodBoolean,
   zodEnumWithDefault,
   zodFilteredArray,
@@ -9,7 +10,13 @@ import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataEntry } from '../DataEntry'
 
-export const teamSortKeys = ['name', 'lastEdit'] as const
+export const teamSortKeys = [
+  'name',
+  'lastEdit',
+  'teamOptDps',
+  'teamCost',
+  'custom',
+] as const
 export type TeamSortKey = (typeof teamSortKeys)[number]
 
 const displayTeamSchema = z.object({
@@ -18,6 +25,13 @@ const displayTeamSchema = z.object({
   charKeys: zodFilteredArray(allCharacterKeys, []),
   searchTerm: zodString(),
   showVersions: zodBoolean(),
+  /** The teams' ids in the player's own order (`custom`) */
+  teamOrder: zodArray(z.unknown()).transform((ids) => [
+    ...new Set(ids.filter((id): id is string => typeof id === 'string')),
+  ]),
+  /** One team a row, instead of as many as fit */
+  listView: zodBoolean(),
+  groupByOnField: zodBoolean(),
 })
 export type IDisplayTeamEntry = z.infer<typeof displayTeamSchema>
 

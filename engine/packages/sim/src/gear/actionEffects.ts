@@ -83,9 +83,9 @@ export function actionEffects(
       }
     ctx.queueFrom(0)
   }
-  if (action.kind === 'burst' && g.gear[actor]?.weapon === 'PrototypeAmber') {
-    const refinement = Math.max(1, Math.min(5, g.gear[actor]?.refinement ?? 1))
-    const fraction = (3.5 + 0.5 * refinement) / 100
+  if (action.kind === 'burst' && g.gear.wears(actor, 'PrototypeAmber')) {
+    const fraction =
+      (3.5 + 0.5 * g.gear.refinement(actor, 'PrototypeAmber')) / 100
     for (const recipient of g.members)
       for (const delay of [120, 240, 360])
         ctx.atCharacter(recipient, delay, (at) =>

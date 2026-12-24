@@ -17,7 +17,11 @@
     "versionOf": "Versione di {{name}}",
     "versionsCount_one": "{{count}} versione in KQM Theorycrafting",
     "versionsCount_other": "{{count}} versioni in KQM Theorycrafting",
-    "onSaved": "Su una build salvata"
+    "onSaved": "Su una build salvata",
+    "cost": "Costo {{cost}}",
+    "costTip": "Copie di 5★ limitati: 1 per ogni personaggio o arma, e 1 in più per ogni costellazione o raffinamento oltre il primo",
+    "move": "Sposta {{name}}",
+    "moveTip": "Trascina per spostare, o premi i tasti freccia"
   },
   "empty": {
     "create": "Crea una squadra",
@@ -36,6 +40,14 @@
     "filtered": "{{count}} di {{total}} squadre",
     "search": "Cerca squadre",
     "showVersionsTip": "Di base le varianti qui restano nascoste: attiva per includerle, o fissa le singole varianti dalle Versioni.",
-    "showVersions": "Mostra le versioni ({{count}})"
+    "showVersions": "Mostra le versioni ({{count}})",
+    "group": "Raggruppa per DPS in campo",
+    "list": "Una squadra per riga"
+  },
+  "order": {
+    "moved": "{{name}} è ora {{place}} di {{total}}",
+    "noMembers": "Ancora nessun membro",
+    "groupCount_one": "{{count}} squadra",
+    "groupCount_other": "{{count}} squadre"
   }
 }

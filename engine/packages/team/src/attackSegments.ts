@@ -14,7 +14,9 @@ export interface AttackSegment {
  * (Shenhe's quills are used by the first hits that come, a buff that runs out covers the
  * earliest ones); a limit of 0 hits turns the buff off for the whole attack.
  */
-export function attackSegments(attack: TeamOptAttack): AttackSegment[] {
+export function attackSegments(
+  attack: Pick<TeamOptAttack, 'hits' | 'limits'>
+): AttackSegment[] {
   const total = attack.hits
   if (!(total > 0)) return []
   const limits = (attack.limits ?? []).map(({ owner, path, hits }) => ({

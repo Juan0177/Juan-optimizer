@@ -62,39 +62,54 @@ describe('a KQM search worker', () => {
 })
 
 describe('KQM search pool', () => {
+  type Listener = (event: { data: KqmWorkerReply }) => void
+  const workers: FakeWorker[] = []
+  class FakeWorker {
+    /** Whether a new one has loaded at once */
+    static quick = true
+    messages: KqmWorkerCommand[] = []
+    private listener!: Listener
+    /** Searches answered so far */
+    private answered = 0
+    constructor() {
+      workers.push(this)
+    }
+    set onmessage(listener: Listener) {
+      this.listener = listener
+      if (FakeWorker.quick) this.loaded()
+    }
+    loaded() {
+      this.listener({ data: { type: 'ready' } })
+    }
+    postMessage(message: KqmWorkerCommand) {
+      this.messages.push(message)
+    }
+    terminate() {}
+    get sets() {
+      return this.messages.flatMap((m) => (m.type === 'set' ? [m] : []))
+    }
+    lastSet() {
+      return this.sets.at(-1)!
+    }
+    /** Answers the oldest search it still has */
+    reply(type: 'done' | 'missing' = 'done') {
+      this.listener({ data: { type, id: this.sets[this.answered++].id } })
+    }
+  }
+  const problem = {
+    id: 'p',
+    source: 'return [1]',
+    nTerms: 1,
+    mins: [],
+    scales: [],
+  }
+
   it('starts workers on demand and resends choices on a list change or cache miss', async () => {
     const { queueKqmSetTasks, releaseKqmWorkers } = await import('./pool.js')
     const { kqmProblem } = await import('./problem.js')
-    const workers: FakeWorker[] = []
-    class FakeWorker {
-      messages: KqmWorkerCommand[] = []
-      onmessage!: (event: { data: KqmWorkerReply }) => void
-      constructor() {
-        workers.push(this)
-      }
-      postMessage(message: KqmWorkerCommand) {
-        this.messages.push(message)
-      }
-      terminate() {}
-      lastSet() {
-        const command = this.messages.at(-1)
-        if (command?.type !== 'set') throw Error('Expected a set')
-        return command
-      }
-      reply(type: 'done' | 'missing' = 'done') {
-        this.onmessage({ data: { type, id: this.lastSet().id } })
-      }
-    }
     vi.stubGlobal('Worker', FakeWorker)
     vi.stubGlobal('navigator', { hardwareConcurrency: 8 })
     try {
-      const problem = {
-        id: 'p',
-        source: 'return [1]',
-        nTerms: 1,
-        mins: [],
-        scales: [],
-      }
       const task = { problem, local: kqmProblem(problem), sets: {}, mains: [] }
       const values = {}
       const submit = (item = task) =>
@@ -139,6 +154,51 @@ describe('KQM search pool', () => {
       vi.unstubAllGlobals()
     }
   })
+  it('starts workers ahead, gives work to those that have loaded, and one search more than each does', async () => {
+    const { prepareKqmWorkers, queueKqmSetTasks, releaseKqmWorkers } =
+      await import('./pool.js')
+    const { kqmProblem } = await import('./problem.js')
+    workers.length = 0
+    vi.stubGlobal('Worker', FakeWorker)
+    vi.stubGlobal('navigator', { hardwareConcurrency: 8 })
+    try {
+      FakeWorker.quick = false
+      prepareKqmWorkers()
+      expect(workers).toHaveLength(3)
+      const task = { problem, local: kqmProblem(problem), sets: {}, mains: [] }
+      const submit = (count: number, exact?: boolean) =>
+        queueKqmSetTasks(
+          Array.from({ length: count }, () => ({ ...task, exact })),
+          {},
+          () => false
+        )
+      const sent = () => workers.map((w) => w.sets.length)
+      const all = submit(6)
+      expect(sent()).toEqual([0, 0, 0])
+      workers[1].loaded()
+      expect(sent()).toEqual([0, 2, 0])
+      workers[2].loaded()
+      expect(sent()).toEqual([0, 2, 2])
+      workers[1].reply()
+      expect(sent()).toEqual([0, 3, 2])
+      for (let i = 0; i < 2; i++) for (const w of [1, 2]) workers[w].reply()
+      workers[1].reply()
+      await Promise.all(all)
+      expect(sent()).toEqual([0, 4, 2])
+      // (nothing waits behind an exact search: two of them at once)
+      workers[0].loaded()
+      const exact = submit(3, true)
+      expect(sent()).toEqual([1, 5, 2])
+      workers[1].reply()
+      expect(sent()).toEqual([1, 6, 2])
+      for (const w of [0, 1]) workers[w].reply()
+      await Promise.all(exact)
+    } finally {
+      FakeWorker.quick = true
+      releaseKqmWorkers()
+      vi.unstubAllGlobals()
+    }
+  })
   it('finishes active and queued jobs inline when a second worker cannot start', async () => {
     vi.resetModules()
     const { queueKqmSetTasks, kqmWorkersBusy } = await import('./pool.js')
@@ -157,13 +217,6 @@ describe('KQM search pool', () => {
     vi.stubGlobal('Worker', LimitedWorker)
     vi.stubGlobal('navigator', { hardwareConcurrency: 8 })
     try {
-      const problem = {
-        id: 'p',
-        source: 'return [1]',
-        nTerms: 1,
-        mins: [],
-        scales: [],
-      }
       const task = { problem, local: kqmProblem(problem), sets: {}, mains: [] }
       const submit = () => queueKqmSetTasks([task], {}, () => false)[0]
       const running = submit()

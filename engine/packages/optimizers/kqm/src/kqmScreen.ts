@@ -10,6 +10,7 @@ import type {
 import {
   betterScore,
   cappedRolls,
+  compareScores,
   DEFICIT_TOL,
   KQM_FOUR_STAR_ROLLS_LESS,
   KQM_FOUR_STAR_SCALE,
@@ -19,6 +20,7 @@ import {
   kqmTier,
   scoreAt,
   scoreOf,
+  screenSets,
 } from '@genshin-optimizer/gi/solver'
 import { kqmMainValues, kqmValues } from './kqmArtifacts'
 import type { Problem } from './kqmSpace'
@@ -74,26 +76,85 @@ function tierBounds(
   return { budget, cap, subScale }
 }
 
-function scoreAndGap(
+/** How much Energy Recharge these stats still lack for the requirements it meets */
+function energyGap(
   problem: Problem,
-  o: Float64Array,
+  stats: Float64Array,
   erConstraints: readonly { idx: number; min: number; slope: number }[]
-): { score: KqmScore; erGap: number } {
-  const { nTerms, mins } = problem
-  let total = 0
-  for (let i = 0; i < nTerms; i++) total += o[i] || 0
-  let deficit = 0
-  for (let j = 0; j < mins.length; j++) {
-    const v = o[nTerms + j]
-    const min = mins[j]
-    if (!(v >= min)) deficit += (min - (v || 0)) / Math.max(Math.abs(min), 1e-9)
+): number {
+  let most = Number.NEGATIVE_INFINITY
+  if (!erConstraints.length) return most
+  const values = problem.requirementsAt(stats)
+  for (const { idx, min, slope } of erConstraints)
+    most = Math.max(most, (min - (values[idx] || 0)) / slope)
+  return most
+}
+
+/**
+ * How good a member's builds with each of these sets get, about, starting from `current`'s main
+ * stats and rolls: the rolls exchanged for each set (`screenSets`), or in a tier only its Energy
+ * Recharge ones (`createProblemScreener`)
+ */
+export function createSetScreener(
+  problem: Problem,
+  current: Pick<KqmBuild, 'mains' | 'rolls' | 'standard'>,
+  spaceMains: readonly KqmMains[]
+): (combos: readonly KqmSets[]) => KqmScore[] {
+  if (kqmTier(problem.standard)) {
+    const screen = createProblemScreener(problem, current, spaceMains)
+    return (combos) => combos.map(screen)
   }
-  let erGap = Number.NEGATIVE_INFINITY
-  for (const { idx, min, slope } of erConstraints) {
-    const gap = (min - (o[nTerms + idx] || 0)) / slope
-    if (gap > erGap) erGap = gap
+  const mainValues = kqmMainValues()
+  const scores = new Map<string, KqmScore>()
+  return (combos) => {
+    const asked = combos.map((sets) => ({
+      sets,
+      key: setsRead(problem, sets, kqmRarity(sets, mainValues).four),
+    }))
+    const fresh = new Map(
+      asked.flatMap(({ key, sets }) => (scores.has(key) ? [] : [[key, sets]]))
+    )
+    const found = screenSets(
+      problem,
+      [...fresh.values()],
+      spaceMains,
+      current,
+      mainValues
+    )
+    for (const [i, key] of [...fresh.keys()].entries())
+      scores.set(key, found[i])
+    return asked.map(({ key }) => scores.get(key)!)
   }
-  return { score: { total, deficit }, erGap }
+}
+
+/** `createSetScreener` for sets that each have a problem, best first */
+export function screenedSets(
+  combos: readonly KqmSets[],
+  problemOf: (sets: KqmSets) => Problem,
+  current: Pick<KqmBuild, 'mains' | 'rolls' | 'standard'>,
+  spaceMains: readonly KqmMains[]
+): { sets: KqmSets; score: KqmScore }[] {
+  const byProblem = new Map<Problem, KqmSets[]>()
+  for (const sets of combos) {
+    const own = problemOf(sets)
+    const alike = byProblem.get(own)
+    if (alike) alike.push(sets)
+    else byProblem.set(own, [sets])
+  }
+  return [...byProblem]
+    .flatMap(([own, alike]) => {
+      const scores = createSetScreener(own, current, spaceMains)(alike)
+      return alike.map((sets, i) => ({ sets, score: scores[i] }))
+    })
+    .sort((a, b) => compareScores(a.score, b.score))
+}
+
+/** All that a problem's scores read of sets: the counts in its formulas and the rarity mix */
+function setsRead(problem: Problem, sets: KqmSets, four: number) {
+  let key = String(four)
+  for (const [set, count] of Object.entries(sets))
+    if (count && problem.columnOf(set) >= 0) key += `|${set}:${count}`
+  return key
 }
 
 /**
@@ -122,13 +183,12 @@ export function createProblemScreener(
   )
   const erConstraints: { idx: number; min: number; slope: number }[] = []
   if (erCol >= 0 && problem.mins.length > 0) {
-    const o0 = problem.valuesAt(probeStats)
-    const c0 = Array.from(o0.subarray(problem.nTerms))
+    const before = problem.requirementsAt(probeStats)
     probeStats[erCol] += 0.1
-    const o1 = problem.valuesAt(probeStats)
+    const after = problem.requirementsAt(probeStats)
     probeStats[erCol] -= 0.1
     for (let j = 0; j < problem.mins.length; j++) {
-      const slope = (o1[problem.nTerms + j] - c0[j]) / 0.1
+      const slope = (after[j] - before[j]) / 0.1
       if (slope > 0.05)
         erConstraints.push({ idx: j, min: problem.mins[j], slope })
     }
@@ -227,8 +287,11 @@ export function createProblemScreener(
       const stats = problem.statsOf(
         kqmValues({ sets, mains, rolls: r, standard })
       )
-      const o = problem.valuesAt(stats)
-      return { ...scoreAndGap(problem, o, erConstraints), stats }
+      return {
+        score: scoreAt(problem, stats),
+        erGap: energyGap(problem, stats, erConstraints),
+        stats,
+      }
     }
 
     let res = evalRolls(rolls)
@@ -355,13 +418,10 @@ export function createProblemScreener(
     return { score: res.score, erGap: res.erGap, crCapped }
   }
 
-  // Within one screen only counts read by this problem and the rarity mix can change a score.
   const scores = new Map<string, KqmScore>()
   return (sets: KqmSets): KqmScore => {
     const four = kqmRarity(sets, mainValues).four
-    let key = String(four)
-    for (const [set, count] of Object.entries(sets))
-      if (count && problem.columnOf(set) >= 0) key += `|${set}:${count}`
+    const key = setsRead(problem, sets, four)
     const known = scores.get(key)
     if (known) return known
     let bestMains = current.mains

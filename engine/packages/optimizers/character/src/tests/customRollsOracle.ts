@@ -28,8 +28,8 @@ import {
   slotMains,
 } from '../kqm/pieces.js'
 import type { KqmProblem, KqmScore } from '../kqm/problem.js'
-import { betterScore, kqmProblem, scoreAt } from '../kqm/problem.js'
-import { placeRolls, UNMADE } from '../kqm/rolls.js'
+import { betterScore, kqmProblem, scoreAt, UNMADE } from '../kqm/problem.js'
+import { placeRolls } from '../kqm/rolls.js'
 import { kqmRollValue, kqmTier } from '../kqm/standards.js'
 import { pieceRolls, pieceSpecs, pieceSplit } from '../kqm/tierPacking.js'
 

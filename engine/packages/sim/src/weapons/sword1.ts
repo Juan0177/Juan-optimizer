@@ -219,8 +219,8 @@ export const sword1: WeaponModule[] = [
     // on the field heals it 60% of its ATK, once per 5 s on its clock; the CRIT as the expected
     // one (its CRIT Rate added up over hits, 50% without the team's stats)
     weapon: 'TheBlackSword',
-    custom: ({ members, wears }) => {
-      const wielders = members.filter(wears)
+    custom: ({ members, holds, wears }) => {
+      const wielders = members.filter(holds)
       const readyAt = new Map<CharacterKey, number>()
       const chance = new Map<CharacterKey, number>()
       return {
@@ -231,7 +231,8 @@ export const sword1: WeaponModule[] = [
             hit.onField !== k ||
             (hit.tag !== 'normal' && hit.tag !== 'charged') ||
             hit.path[0].startsWith('_') ||
-            hit.path[0] === 'reaction'
+            hit.path[0] === 'reaction' ||
+            !wears(k)
           )
             return
           const clock = ctx.characterFrame(k)

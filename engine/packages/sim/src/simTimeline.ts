@@ -1,11 +1,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { Cooldowns } from './cooldowns'
+import { windowKey } from './buffWindows'
 import type { Health } from './health'
 import type { RotationAction } from './parse'
 import { elementalReactions } from './reactions'
-import { refKey } from './rotationAttacks'
 import type { SimulationRequest } from './simulate'
 import type { SimulationResult } from './simulationTypes'
+import { TeamCooldowns } from './skillResets'
 import type {
   HitElement,
   SimBuffOwner,
@@ -17,6 +17,7 @@ import type {
   SimResourceWindow,
 } from './types'
 import type { InfusionSource } from './weaponInfusion'
+import type { WornGear } from './wornGear'
 
 /** Native queues run enemy tasks, character tasks, then core tasks each frame. */
 export type Event = {
@@ -24,6 +25,15 @@ export type Event = {
   priority: number
   seq: number
   run: (t: number) => void
+}
+
+/** Whether a buff is a Nightsoul's Blessing by its name (names are few, windows thousands) */
+const nightsoulNames = new Map<string, boolean>()
+const isNightsoul = (name = '') => {
+  let is = nightsoulNames.get(name)
+  if (is === undefined)
+    nightsoulNames.set(name, (is = /nightsoul|nsBlessing/i.test(name)))
+  return is
 }
 
 /** What the simulation's steps share while it runs */
@@ -86,6 +96,8 @@ export function createSimTimeline({
   innateAura,
   kits,
   members,
+  gear,
+  pickReset,
   reactions: reactionsOption,
   rotation,
 }: {
@@ -97,6 +109,8 @@ export function createSimTimeline({
   innateAura: SimulationRequest['innateAura']
   kits: NonNullable<SimulationRequest['kits']>
   members: SimulationRequest['members']
+  gear: WornGear
+  pickReset: NonNullable<SimulationRequest['pickReset']>
   reactions: SimulationRequest['reactions']
   rotation: SimulationRequest['rotation']
 }) {
@@ -156,6 +170,8 @@ export function createSimTimeline({
       }
   }
   const hits: SimHit[] = []
+  /** `SimHit.tried` */
+  const tried: SimHit[] = []
   const windows: SimBuffWindow[] = []
   const windowsByRef = new Map<string, SimBuffWindow[]>()
   /**
@@ -164,9 +180,13 @@ export function createSimTimeline({
    * windows each time was most of a rotation's play
    */
   const speedWindows: SimBuffWindow[] = []
+  /** Those of a Nightsoul's Blessing, asked for by every reaction and each frame alike */
+  const nightsoulWindows: SimBuffWindow[] = []
+  /** Those `windowOn` was asked for, by their buff's name */
+  const named = new Map<string, SimBuffWindow[]>()
   const addWindow = (w: SimBuffWindow) => {
     windows.push(w)
-    const key = refKey(w)
+    const key = windowKey(w)
     const own = windowsByRef.get(key)
     if (own) own.push(w)
     else windowsByRef.set(key, [w])
@@ -176,6 +196,8 @@ export function createSimTimeline({
       w.path[1] === '_normalAttackSpeed'
     )
       speedWindows.push(w)
+    if (isNightsoul(w.path[1])) nightsoulWindows.push(w)
+    named.get(w.path[1])?.push(w)
   }
   /**
    * Obsidian Codex's 4-piece window (6 s) for an on-field member who consumed Nightsoul points at
@@ -272,6 +294,7 @@ export function createSimTimeline({
     string,
     {
       type: 'cooldown' | 'attackSpeed'
+      source: string
       recipient: CharacterKey
       amount: number
       end: number
@@ -287,7 +310,8 @@ export function createSimTimeline({
         (m) =>
           m.type === type &&
           m.recipient === recipient &&
-          characterFrameAt(recipient, t) < m.end
+          characterFrameAt(recipient, t) < m.end &&
+          (type !== 'attackSpeed' || gear.quickens(recipient, m.source))
       )
       .reduce((sum, m) => sum + m.amount, 0)
   const cooldownFrames = (
@@ -312,17 +336,19 @@ export function createSimTimeline({
     )
   }
   /** When each member's cooldowns are ready (frame), by key */
-  const cooldowns = new Cooldowns((key) => {
-    const [member, action] = key.split('.')
-    return (
-      kits[member as CharacterKey]?.charges?.(
-        constellations[member as CharacterKey] ?? 0,
-        members
-      )[action] ?? 1
-    )
-  })
-  /** A Skill cast whose cooldown starts after a delay: a Sacrificial reset before then cancels it */
-  const pendingSkillSpends = new Map<CharacterKey, { cancelled: boolean }>()
+  const cooldowns = new TeamCooldowns(
+    (key) => {
+      const [member, action] = key.split('.')
+      return (
+        kits[member as CharacterKey]?.charges?.(
+          constellations[member as CharacterKey] ?? 0,
+          members
+        )[action] ?? 1
+      )
+    },
+    pickReset,
+    gear
+  )
   const constructs: { end: number; kind?: string }[] = []
   const infusions: {
     element: HitElement
@@ -331,11 +357,11 @@ export function createSimTimeline({
     recipient?: CharacterKey
     source: InfusionSource
   }[] = []
-  const windowOn = (owner: string, cond: string, t: number) =>
-    windows.some(
-      (w) =>
-        w.owner === owner && w.path[1] === cond && w.start <= t && t < w.end
-    )
+  const windowOn = (owner: string, cond: string, t: number) => {
+    let own = named.get(cond)
+    if (!own) named.set(cond, (own = windows.filter((w) => w.path[1] === cond)))
+    return own.some((w) => w.owner === owner && w.start <= t && t < w.end)
+  }
   const auraLog: NonNullable<SimulationResult['auras']> = []
   const applicationLog: NonNullable<SimulationResult['applications']> = []
   // Elemental reactions (gcsim's reactable: reactions.ts), unless other reactions are given
@@ -449,7 +475,6 @@ export function createSimTimeline({
     notes,
     pauseEnds,
     pauseTotals,
-    pendingSkillSpends,
     playerAura,
     push,
     reactions,
@@ -460,7 +485,9 @@ export function createSimTimeline({
     setResource,
     setState,
     speedWindows,
+    nightsoulWindows,
     states,
+    tried,
     unsupported,
     warnings,
     failedAt,

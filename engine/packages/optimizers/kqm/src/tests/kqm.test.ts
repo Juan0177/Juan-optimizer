@@ -634,10 +634,14 @@ describe('KQM Standards builds', () => {
         .filter((key) => key !== 'FavoniusLance'),
     ]
     // (her Sacrificial Sword's resets play the same hits in half the time)
-    const replay = ({ gear }: { gear: Partial<Record<string, SimGear>> }) => ({
-      attacks: teamOpt.attacks,
-      rotationTime: isSacrificialWeapon(gear[ayaka]?.weapon) ? 10 : 20,
-    })
+    const replay = ({ gear }: { gear: Partial<Record<string, SimGear>> }) => {
+      const resets = isSacrificialWeapon(gear[ayaka]?.weapon)
+      return {
+        attacks: teamOpt.attacks,
+        rotationTime: resets ? 10 : 20,
+        gearAnswers: { [ayaka]: { SacrificialSword: resets } },
+      }
+    }
     const result = (await optimizeTeamKqm({
       database,
       teamId,

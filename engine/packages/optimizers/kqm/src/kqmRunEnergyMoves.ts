@@ -8,6 +8,7 @@ import { DEFICIT_TOL, scoreOf } from '@genshin-optimizer/gi/solver'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { buildId, kqmValues } from './kqmArtifacts'
 import type { KqmRunProblems } from './kqmRunProblems'
+import { requiredRecharge } from './kqmRunProblems'
 import type { KqmRunSearches } from './kqmRunSearches'
 import type { KqmRunSettings } from './kqmRunSettings'
 import {
@@ -207,7 +208,11 @@ export function createKqmRunEnergyMoves(
       const itself = await problemFor(ck, own.weapon, mine)
       if (!itself) break
       scoredProblem = itself
-      top = { build: top.build, score: scoreOf(itself, kqmValues(top.build)) }
+      top = {
+        build: top.build,
+        score: scoreOf(itself, kqmValues(top.build)),
+        problem: itself,
+      }
       if (top.score.deficit <= DEFICIT_TOL || itself.spec.id === asked.spec.id)
         break
       if (again >= SETTLE_AGAIN) break
@@ -427,9 +432,8 @@ export function createKqmRunEnergyMoves(
     to: CharacterKey,
     state: Partial<Record<CharacterKey, KqmBuild>>
   ): KqmWeapon[] => {
-    const erKey = JSON.stringify(['basic', 'enerRech_'])
     const erOf = (s: Partial<Record<CharacterKey, KqmBuild>>) =>
-      filtersFor(s)[from]?.[erKey]?.find((f) => !f.disabled)?.value ?? 100
+      requiredRecharge(filtersFor(s)[from])
     const baseEr = erOf(state)
     const held = state[to]?.weapon
     const allowed = weaponsFor(to, state).filter(
@@ -688,6 +692,9 @@ export function createKqmRunEnergyMoves(
     missedFavoniusTrim,
     otherWeapons,
     playHandOver,
+    settleFavDeficits,
+    settleMember,
+    settleMemberOrSets,
     teamScore,
   }
 }

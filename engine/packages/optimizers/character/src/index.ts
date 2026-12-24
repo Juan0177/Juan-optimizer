@@ -99,12 +99,15 @@ export {
   ownStatMax,
   packOwnRolls,
   placeRolls,
+  prepareKqmWorkers,
   queueKqmSetTasks,
   releaseKqmWorkers,
   sameKqmStandard,
   scoreAt,
   scoreOf,
+  screenSets,
   searchSet,
+  tapeFormulaIR,
 } from './kqm/index.js'
 export {
   computeFullArtRange,

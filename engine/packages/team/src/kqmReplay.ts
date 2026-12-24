@@ -5,13 +5,12 @@ import type {
   RotationMember,
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
-import {
-  isSacrificialWeapon,
-  rotationWaits,
-} from '@genshin-optimizer/engine/sim'
+import { rotationWaits, WornGear } from '@genshin-optimizer/engine/sim'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type { TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
+import { rotationCalculation, StatReadsKept } from './rotationCalculation'
 import {
   tabEnemyFreezeImmune,
   tabEnemyInnateAura,
@@ -28,6 +27,9 @@ import {
 /** Rotations played for KQM builds, and the last ones counted (the steady pace, past the start) */
 export const KQM_REPEATS = 4
 export const KQM_COUNTED = 2
+
+/** The characters of the stat reads' keys kept between the plays, at most */
+const STAT_READS_KEPT = 4_000_000
 
 /**
  * KQM theorycrafting's own play of the written rotation (`KqmRunArgs.replay`), apart from Team
@@ -87,18 +89,31 @@ export function writtenKqmReplay({
   const freezeImmune = tabEnemyFreezeImmune(database, teamId, true, teamOpt)
   const innateAura = tabEnemyInnateAura(database, teamId, true, teamOpt) ?? null
   const zeroEnergy = tabStartsWithoutEnergy(database, teamId, true, teamOpt)
+  let reads = new StatReadsKept()
+  let readsFor = ''
+  /** The builds' stats, with what the plays before read of them that is still so */
+  const calculationOf = (overrides: TeamDataOverrides) => {
+    const { arts: _arts, weapons: _weapons, ...others } = overrides
+    const key = JSON.stringify(others)
+    if (key !== readsFor || reads.kept > STAT_READS_KEPT)
+      reads = new StatReadsKept()
+    readsFor = key
+    return rotationCalculation(database, teamId, gender, overrides, reads)
+  }
   return ({
     constellations,
     gear,
     overrides,
-    calculate,
+    calculate = calculationOf(overrides),
     onPlay,
     recordMeters = !!onPlay,
     burstEvery = savedBurstEvery,
   }) => {
+    const worn = WornGear.of(gear)
     const playArgs = {
       ...common,
       team: { members: keys, constellations, elements, gear },
+      worn,
       calculation: overrides,
       calculate,
       buildConditionals: overrides,
@@ -108,12 +123,11 @@ export function writtenKqmReplay({
       freezeImmune,
       innateAura,
       zeroEnergy,
-      // (two rotations kept: fewer samples, as much as the writer's one rotation of 64)
-      samples: 32,
-      reuseResetSamples: !calculate && !onPlay,
+      // (builds are compared over the same samples: few tell them apart)
+      samples: 8,
       recordMeters,
     }
-    const { played, play } = simulateWrittenWithPlay(playArgs)
+    const { played, play, tracked } = simulateWrittenWithPlay(playArgs)
     // (written but nothing to play: an error, not the attacks Team optimize played)
     if (!played?.sim || !played.attacks)
       throw new Error(
@@ -137,15 +151,14 @@ export function writtenKqmReplay({
     const stalls = rotationWaits(played.sim, counted).filter(
       (s) => s.seconds >= 0.3
     )
-    const energyPlay = keys.some((key) =>
-      isSacrificialWeapon(gear[key]?.weapon)
-    )
-      ? simulateWrittenWithPlay({
-          ...playArgs,
-          sacrificial: false,
-          timelineOnly: true,
-        })
-      : { played, play }
+    const energyPlay =
+      !play && keys.some((key) => worn.sacrificial(key))
+        ? simulateWrittenWithPlay({
+            ...playArgs,
+            sacrificial: false,
+            timelineOnly: true,
+          })
+        : { played, play }
     const energySim = energyPlay.played?.sim ?? played.sim
     const exactTime = played.sim.frames / 60 / counted
     const field = fieldFrames(played.sim, keys)
@@ -170,6 +183,8 @@ export function writtenKqmReplay({
         energyRotationTime:
           Math.round((energySim.frames / 60 / counted) * 10) / 10,
       }),
+      gearAnswers: worn.answers,
+      ...(tracked && { readsStats: true }),
     }
   }
 }

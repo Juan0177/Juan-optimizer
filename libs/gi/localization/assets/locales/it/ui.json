@@ -45,7 +45,10 @@
     "artsetrelease": "Uscita del set",
     "efficiency": "RV attuale",
     "mefficiency": "RV massimo",
-    "lastEdit": "Modificati di recente"
+    "lastEdit": "Modificati di recente",
+    "teamOptDps": "DPS di Ottimizza squadra",
+    "teamCost": "Costo della squadra",
+    "custom": "Il tuo ordine"
   },
   "delete": "Elimina",
   "locked": "Bloccato",

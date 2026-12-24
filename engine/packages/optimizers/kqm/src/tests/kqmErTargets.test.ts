@@ -1,7 +1,8 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type * as Energy from '@genshin-optimizer/engine/energy'
 import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { KqmPlayed } from '@genshin-optimizer/engine/team'
+import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
@@ -87,6 +88,49 @@ describe('KQM with the ER calculator', () => {
     expect(next).not.toBe(hit)
     conditionals.value = { ...conditionals.value }
     expect(filtersFor(builds)).not.toBe(next)
+  })
+
+  it('takes a play’s own Energy for a team with a Sacrificial weapon, whether or not a Skill resets', () => {
+    const { database, teamId, teamOpt } = setup()
+    teamOpt.kqm = {
+      ...teamOpt.kqm!,
+      energySource: 'calculator',
+      energyCalculator: defaultEnergyCalculator([ayaka, shenhe], 20),
+    }
+    const play: KqmPlayed = {
+      attacks: teamOpt.attacks,
+      rotationTime: 20,
+      energy: { members: { [shenhe]: { burstEvery: 3 } } },
+    }
+    const { calculator, calculatorOn } = createKqmRunSettings({
+      database,
+      teamId,
+      teamOpt,
+      isCancelled: () => false,
+      attackStates: undefined,
+      comparison: undefined,
+      from: undefined,
+      initialPlayed: play,
+      only: undefined,
+      replay: undefined,
+    })
+    const holding = (key: WeaponKey) =>
+      ({ [ayaka]: { weapon: { key, refinement: 5 } } }) as Parameters<
+        typeof calculatorOn
+      >[0]
+    const every = (settings: typeof calculator.value) =>
+      settings?.members[shenhe]?.burstEvery
+    expect(every(calculator.value)).toBe(1)
+
+    const other = 'AmenomaKageuchi'
+    expect(calculatorOn(holding(other))).toBe(calculator.value)
+    expect(every(calculatorOn(holding('SacrificialSword')))).toBe(3)
+
+    const itsOwn = { ...play, energyRotationTime: 18 }
+    expect(every(calculatorOn(holding(other), itsOwn))).toBe(1)
+    const reset = calculatorOn(holding('SacrificialSword'), itsOwn)
+    expect(every(reset)).toBe(3)
+    expect(reset?.rotationTime).toBe(18)
   })
 
   it('gives a member the calculator has no target for no requirement', async () => {

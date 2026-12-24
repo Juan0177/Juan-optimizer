@@ -180,8 +180,9 @@ export const sword2: WeaponModule[] = [
           )
             buff.open(ctx, actor, 420, 18)
           // its wielder's dashes take 15% less
-          if (api.wears(actor))
+          if (api.holds(actor))
             ctx.stamina.cutCost(`SturdyBone ${actor}`, {
+              weapon: 'SturdyBone',
               share: 0.15,
               frames: Number.POSITIVE_INFINITY,
               dashOnly: true,
