@@ -90,6 +90,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `tools/enka-worker` | Cloudflare worker: the Enka.Network import proxy |
 | `tools/feedback-worker` | Cloudflare worker: the feedback button's store |
 | `tools/gcsim-worker` | Cloudflare worker: the Import from gcsim share-link proxy |
+| `tools/rotation-library` | Downloads KQM's database for the generated rotation library (juanlab) |
 | `tools/enka` | Generates the Enka id tables |
 | `tools/dump-import` | Imports a game data dump, deploy script for the beta site |
 | `tools/stygian` | Generates the Stygian Onslaught boss presets |

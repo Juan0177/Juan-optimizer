@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-24 16:07 +05:30 · pending · sim: the template checks moved to templateChecks.ts, shared with a tool test that writes the site's rotation library from KQM's database (juanlab).
 - 2026-12-24 15:45 +05:30 · a6a3df91 · optimizers/kqm: a member that keeps its own build (`KqmRunArgs.own`, juanlab) ignores KQM's `passives`, as Team optimize does, and a gear pick after its artifacts, weapon or character changed no longer ranks with the problems of its old gear.
 - 2026-12-24 15:39 +05:30 · 744f4832 · optimizers/kqm: a run can take members that keep the build of their loadout (juanlab, `KqmRunArgs.own`, `kqmOwnMembers.ts`): level, talents, constellation, weapon, artifacts, switches and bonus stats as saved, never searched, ranked or refitted; the others are searched around them, and a team of own builds alone is only scored (the damage Team optimize gives for the same attacks).
 - 2026-12-24 10:24 +05:30 · 2b148596 · optimizers/character: Full proves again that CRIT Rate never lowers damage where a reaction ranks the contributions of members who CRIT each by a chance (`matchMultiple` in `analyzeConvex.ts`: the chances may carry a share). The team program writes them that way, and without the proof every CRIT split was tried, up to 10 times the builds.

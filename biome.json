@@ -22,6 +22,7 @@
       "!**/*_gen.json",
       "!apps/frontend/seo-builds.json",
       "!libs/gi/ui/src/changelog/changelog.json",
+      "!libs/gi/page-team/src/TeamOptimize/bestTeams/rotationLibrary.json",
       "!libs/**/*/localization/assets/locales/**/*/*.json"
     ]
   },
