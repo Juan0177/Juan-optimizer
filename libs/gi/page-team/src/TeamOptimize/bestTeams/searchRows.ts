@@ -17,6 +17,7 @@ import type {
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import { TEAM_OPT_MAX_ATTACKS } from '@genshin-optimizer/gi/db'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import { constant, optimize, precompute, sum } from '@genshin-optimizer/gi/wr'
 import type { CandidateTeam } from './candidateTeam'
@@ -24,16 +25,20 @@ import { standardRolls } from './rollChoice'
 import type { ChosenRotation } from './rotationFor'
 
 export type RowSource =
-  /** `from`: the build chosen in the open team, or the gear worn */
-  | { kind: 'own'; from: 'team' | 'equipped' }
+  /**
+   * `from`: the build chosen in the open team, or the gear worn. `team`: the name of the team its
+   * switches and bonus stats are from, when not the open one
+   */
+  | { kind: 'own'; from: 'team' | 'equipped'; team?: string }
   /** The rolls it holds on stats it uses, of those the standard gives */
   | { kind: 'tc'; rolls: number; asked: number }
 
 export interface BestTeamRow {
   /** The main first */
   members: CharacterKey[]
+  /** `total` over `seconds`, as the tabs show it */
   dps: number
-  /** Its damage per rotation and the rotation's seconds */
+  /** Its damage per rotation and the rotation's seconds, rounded to 0.1 as the tabs show them */
   total: number
   seconds: number
   /** Rows of one stage are not to be compared with the other's */
@@ -44,6 +49,11 @@ export interface BestTeamRow {
   sources: Partial<Record<CharacterKey, RowSource>>
   /** Members under the ER the rotation asks (real builds are not changed): ranked after the others */
   erShort: CharacterKey[]
+  /**
+   * Members with more attacks than Team optimize keeps (`TEAM_OPT_MAX_ATTACKS`): it drops the
+   * others, so the team shows less damage there than here
+   */
+  overCap: CharacterKey[]
   /** The open team itself */
   current: boolean
   /** What its TC builds were made with */
@@ -51,13 +61,51 @@ export interface BestTeamRow {
   result: KqmResult
 }
 
+/** Its DPS over the time as played, not rounded: between two teams of the same DPS only */
+const exactDps = ({ total, seconds, result }: BestTeamRow) =>
+  total / (result.played?.exactTime ?? seconds)
+
 /** The best first: full runs before estimates, in each those short of Energy Recharge last */
 export const byRank = (a: BestTeamRow, b: BestTeamRow) =>
   Number(b.stage === 'full') - Number(a.stage === 'full') ||
   Number(!!a.erShort.length) - Number(!!b.erShort.length) ||
-  b.dps - a.dps
+  b.dps - a.dps ||
+  exactDps(b) - exactDps(a)
 
 const ROLL_TOLERANCE = 1e-9
+
+/**
+ * The team's damage per rotation as the run counted it, by the stats of one TC member's build
+ * (`kqmValues`). The real members' bonus stats and switches are in it once: `kqmTeamOverrides` has
+ * them, and the nodes add none of their own
+ */
+export function teamDamage(
+  database: ArtCharDatabase,
+  { teamId, teamOpt }: { teamId: string; teamOpt: TeamOpt },
+  gender: GenderKey,
+  result: KqmResult,
+  characterKey: CharacterKey
+): (values: Record<string, number>) => number {
+  const overrides = kqmTeamOverrides(database, teamId, teamOpt, result)
+  const nodes = teamRotationNodes(database, teamId, gender, {
+    ...overrides,
+    arts: overrides.arts ?? {},
+    dyn: characterKey,
+    attacks: result.played?.attacks ?? teamOpt.attacks,
+    onField: teamOpt.onField,
+  })
+  const [objective] = optimize(
+    [
+      nodes?.terms.length
+        ? sum(...nodes.terms.map((t) => t.node))
+        : constant(0),
+    ],
+    {},
+    ({ path: [p] }) => p !== 'dyn'
+  )
+  const compute = precompute([objective!], {}, (r) => r.path[1], 1)
+  return (values) => compute([{ values }] as never)[0]!
+}
 
 /**
  * The rolls of a TC build that do something: those on stats that add to the team's damage, and
@@ -76,28 +124,14 @@ export function tcRolls(
   const held =
     build && (kqmRollCounts(build)?.wanted ?? untieredRolls(build, standard))
   if (!build || !held) return { rolls: 0, asked: standardRolls(standard, 0) }
-  const attacks = result.played?.attacks ?? teamOpt.attacks
-  const overrides = kqmTeamOverrides(database, teamId, teamOpt, result)
-  const nodes = teamRotationNodes(database, teamId, gender, {
-    ...overrides,
-    arts: overrides.arts ?? {},
-    dyn: characterKey,
-    attacks,
-    onField: teamOpt.onField,
-  })
-  const [objective] = optimize(
-    [
-      nodes?.terms.length
-        ? sum(...nodes.terms.map((t) => t.node))
-        : constant(0),
-    ],
-    {},
-    ({ path: [p] }) => p !== 'dyn'
+  const damage = teamDamage(
+    database,
+    { teamId, teamOpt },
+    gender,
+    result,
+    characterKey
   )
-  const compute = precompute([objective!], {}, (r) => r.path[1], 1)
   const values = kqmValues(build)
-  const damage = (at: Record<string, number>) =>
-    compute([{ values: at }] as never)[0]!
   const base = damage(values)
   const energy = result.energyRecharge[characterKey]
   let rolls = 0
@@ -138,7 +172,7 @@ export function rowOf(
   result: KqmResult,
   row: Pick<BestTeamRow, 'members' | 'rotation' | 'stage' | 'current'>
 ): BestTeamRow | undefined {
-  const seconds = result.played?.exactTime ?? result.played?.rotationTime
+  const seconds = result.played?.rotationTime
   const { total } = result.after
   if (!seconds || !Number.isFinite(total / seconds)) return undefined
   return {
@@ -153,7 +187,13 @@ export function rowOf(
         return [
           k,
           source.kind === 'own'
-            ? { kind: 'own', from: source.from }
+            ? {
+                kind: 'own',
+                from: source.from,
+                ...(team.switchesFrom[k] !== undefined && {
+                  team: team.switchesFrom[k],
+                }),
+              }
             : {
                 kind: 'tc',
                 ...tcRolls(database, team, gender, standard, result, k),
@@ -162,6 +202,9 @@ export function rowOf(
       })
     ),
     erShort: row.members.filter((k) => result.after.unmet[k]?.length),
+    overCap: row.members.filter(
+      (k) => (result.played?.attacks[k]?.length ?? 0) > TEAM_OPT_MAX_ATTACKS
+    ),
     standard,
     result,
   }

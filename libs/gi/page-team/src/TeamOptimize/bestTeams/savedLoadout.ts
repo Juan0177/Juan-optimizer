@@ -1,0 +1,58 @@
+// juanlab: find the best teams, whose switches and bonus stats a real member has
+import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase, TeamCharacter } from '@genshin-optimizer/gi/db'
+
+/** Whether a member's build is the gear its character wears */
+function onWornGear(database: ArtCharDatabase, member: TeamOptMember) {
+  const char = database.chars.get(member.characterKey)
+  return (
+    !!char &&
+    !member.isTc &&
+    member.weaponId === char.equippedWeapon &&
+    allArtifactSlotKeys.every(
+      (slot) =>
+        (member.artifactIds[slot] || '') ===
+        (char.equippedArtifacts[slot] || '')
+    )
+  )
+}
+
+/**
+ * The loadout a real member's saved switches and bonus stats come from: the open team's for its
+ * members; else, of its loadouts on the gear it wears, the one in the team edited last; else the one
+ * in the team edited last; else, in no team, the last one made. `team`: that team's name, when it is
+ * not the open one
+ */
+export function savedLoadout(
+  database: ArtCharDatabase,
+  characterKey: CharacterKey,
+  openTeamId: string
+): { teamChar: TeamCharacter; team?: string } | undefined {
+  const memberIn = (teamId: string) =>
+    teamOptMembers(database, teamId).find(
+      (m) => m.characterKey === characterKey
+    )
+  const open = memberIn(openTeamId)
+  if (open) return { teamChar: open.teamChar }
+  const others = database.teams.keys
+    .filter((id) => id !== openTeamId)
+    .sort(
+      (a, b) =>
+        (database.teams.get(b)?.lastEdit ?? 0) -
+          (database.teams.get(a)?.lastEdit ?? 0) || (a < b ? -1 : 1)
+    )
+    .flatMap((id) => {
+      const member = memberIn(id)
+      return member ? [{ member, team: database.teams.get(id)?.name }] : []
+    })
+  const found =
+    others.find(({ member }) => onWornGear(database, member)) ?? others[0]
+  if (found) return { teamChar: found.member.teamChar, team: found.team }
+  const teamChar = database.teamChars.values
+    .filter((t) => t.key === characterKey)
+    .at(-1)
+  return teamChar && { teamChar }
+}

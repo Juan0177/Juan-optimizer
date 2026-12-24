@@ -61,13 +61,16 @@ async function playedUse(
       skipRankings: true,
     })
     if (!result) return undefined
+    const attacks = result.played?.attacks ?? {}
+    // (`usefulSubstats` reads its rules for gear effects from the team's saved attacks)
+    work.teams.set(teamId, { teamOpt: { ...teamOpt, attacks } })
     const energy = result.energyRecharge[main]
     return {
       useful: usefulSubstats(
         work,
         teamId,
         gender,
-        { ...teamOpt, attacks: result.played?.attacks ?? {} },
+        { ...teamOpt, attacks },
         main
       ),
       recharge: energy && { value: energy.value, required: energy.minimum },

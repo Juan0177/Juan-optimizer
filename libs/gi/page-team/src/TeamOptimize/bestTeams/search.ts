@@ -24,18 +24,13 @@ import type { i18n } from 'i18next'
 import { candidateTeams } from './candidates'
 import type { CandidateTeam, SearchSetting } from './candidateTeam'
 import { prepareTeam, searchSnapshot } from './candidateTeam'
+import { nextFull } from './finalists'
 import type { RotationLibrary } from './rotationLibrary'
 import type { Stage } from './searchClock'
 import { createSearchClock } from './searchClock'
 import type { BestTeamRow } from './searchRows'
 import { byRank, rowOf } from './searchRows'
-import {
-  CANDIDATES_MAX,
-  ESTIMATE_RUN,
-  FINALISTS_MAX,
-  FULL_RUN,
-  searchSizes,
-} from './searchSizes'
+import { CANDIDATES_MAX, ESTIMATE_RUN, FULL_RUN } from './searchSizes'
 
 export type { BestTeamRow } from './searchRows'
 
@@ -75,6 +70,8 @@ export interface BestTeamsOutcome {
   interrupted: boolean
   /** The time limit made it estimate or calculate fewer teams than it would have */
   budgetCut: boolean
+  /** Teams with only an estimate that may still reach the top 3 (`nextFull`) */
+  close: number
   rollKey: string
 }
 
@@ -108,12 +105,8 @@ export const tcCacheKey = (
   constellation: number
 ): string => `${characterKey}|C${constellation}|${kqmStandardId(standard)}`
 
-/** How many the final list is for: their full runs are made whatever the time */
-const TOP = 3
 /** Of the candidates tried first, every so many one with an adapted rotation */
 const ADAPTED_EVERY = 5
-/** The runs a machine's pace is read from */
-const PACE_RUNS = 3
 /** How often a cancel is looked for while the candidates are chosen */
 const POLL_MS = 100
 
@@ -211,6 +204,8 @@ export async function findBestTeams({
   const rows = new Map<Candidate, BestTeamRow>()
   const dropped = new Set<Candidate>()
   let budgetCut = false
+  let shortSeen = false
+  const finalists = () => nextFull(rows, isOpen, shortSeen)
   const ranked = () => [...rows.values()].sort(byRank)
   const outcome = (interrupted: boolean): BestTeamsOutcome => ({
     rows: ranked(),
@@ -223,6 +218,7 @@ export async function findBestTeams({
     },
     interrupted,
     budgetCut,
+    close: finalists().close,
     rollKey,
   })
 
@@ -290,11 +286,12 @@ export async function findBestTeams({
         rowOf(setting.work, team, gender, standard, result, {
           members: candidate.members,
           rotation: candidate.rotation,
-          stage,
+          // (real builds are only scored, as Team optimize does: that is their full run)
+          stage: team.tc.length ? stage : 'full',
           current: isOpen(candidate),
         })
       if (!row) return drop('failed')
-      taken()
+      if (stage === 'full' || team.tc.length) taken()
       rows.set(candidate, row)
       for (const k of team.tc) {
         const build = row.result.builds[k]
@@ -337,64 +334,40 @@ export async function findBestTeams({
     left.notTried = found.notTried
     order = tryingOrder(found.candidates, isOpen)
 
-    // 1. a short run of each, within its share of the time (the open team's whatever it takes)
-    let sizes = searchSizes(clock.seconds('estimate'), clock.seconds('full'))
+    // 1. a short run of each, within its share of the time and leaving that of the top 3's
     let tried = 0
     for (const candidate of order) {
-      const planned = Math.min(order.length, sizes.candidates)
-      if (
-        tried >= planned ||
-        !clock.fits('estimate', !tried && isOpen(candidate))
-      )
-        break
+      const planned = Math.min(order.length, clock.sizes(tried).candidates)
+      if (tried >= planned) break
       report('estimate', tried, planned, candidate.members)
       await nextPaint()
       if (isCancelled() || (await calculate(candidate, 'estimate')))
         return outcome(true)
       tried++
-      if (clock.runs('estimate') === PACE_RUNS)
-        sizes = searchSizes(clock.seconds('estimate'), clock.seconds('full'))
     }
     const unestimated = order.slice(tried)
     budgetCut = unestimated.length > 0
 
-    // 2. a full run of the best: the top 3, the open team to compare with, then the others
-    sizes = searchSizes(clock.seconds('estimate'), clock.seconds('full'))
+    // 2. a full run of those that make the list or may reach its top 3 (`nextFull`)
+    let made = 0
     for (;;) {
-      const entries = [...rows].sort(([, a], [, b]) => byRank(a, b))
-      const full = entries.filter(([, row]) => row.stage === 'full')
-      const [best] = entries.filter(([, row]) => row.stage === 'estimate')
-      const open = entries.find(
-        ([c, row]) => row.stage === 'estimate' && isOpen(c)
-      )
-      // (one short of Energy Recharge has a place only when no better one is left)
-      const places =
-        best && !best[1].erShort.length
-          ? full.filter(([, row]) => !row.erShort.length)
-          : full
-      const topDone = places.length >= TOP
-      const finalists = full.filter(([c]) => !isOpen(c)).length
-      const more = finalists < sizes.finalists ? best : undefined
-      const next = topDone
-        ? (open ?? more)?.[0]
-        : (best?.[0] ?? unestimated.shift())
-      if (!next || (topDone && !clock.fits('full'))) {
-        if (best && finalists < FINALISTS_MAX) budgetCut = true
+      const { next, needed } = finalists()
+      const candidate = next?.[0] ?? (needed ? unestimated.shift() : undefined)
+      if (!candidate) break
+      if (!needed && !clock.fits()) {
+        budgetCut = true
         break
       }
-      const planned = Math.min(sizes.finalists, rows.size)
-      report(
-        'full',
-        full.length,
-        Math.max(full.length + 1, planned),
-        next.members
-      )
+      if (next?.[1].erShort.length) shortSeen = true
+      const waiting = [...rows.values()].filter((r) => r.stage === 'estimate')
+      const planned =
+        made + Math.min(clock.sizes(tried).finalists, waiting.length)
+      report('full', made, Math.max(made + 1, planned), candidate.members)
       await nextPaint()
-      if (isCancelled() || (await calculate(next, 'full'))) return outcome(true)
-      if (clock.runs('full') === 1)
-        sizes = searchSizes(clock.seconds('estimate'), clock.seconds('full'))
+      if (isCancelled() || (await calculate(candidate, 'full')))
+        return outcome(true)
+      made++
     }
-    const made = clock.runs('full')
     report('full', made, made)
     return outcome(false)
   } finally {

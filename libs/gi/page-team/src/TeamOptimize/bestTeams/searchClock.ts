@@ -1,5 +1,5 @@
 // juanlab: find the best teams, how long a search's runs take and whether another still fits
-import { ESTIMATE_SHARE, MEASURED, SEARCH_BUDGET_SECONDS } from './searchSizes'
+import { MEASURED, SEARCH_BUDGET_SECONDS, searchSizes } from './searchSizes'
 
 export type Stage = 'estimate' | 'full'
 
@@ -14,18 +14,14 @@ export function createSearchClock(now: () => number) {
   const start = now()
   const elapsed = () => (now() - start) / 1000
   const taken: Record<Stage, number[]> = { estimate: [], full: [] }
-  /** This machine's mean seconds per run; until it has made one, the reference's at its pace */
-  const seconds = (stage: Stage): number =>
+  /** Seconds the next run may take; until this machine has made one, the reference's at its pace */
+  const expected = (stage: Stage): number =>
     taken[stage].length
-      ? mean(taken[stage])
+      ? Math.max(mean(taken[stage]), ...taken[stage].slice(-RECENT))
       : stage === 'full' && taken.estimate.length
         ? (MEASURED.full * mean(taken.estimate)) / MEASURED.estimate
         : MEASURED[stage]
-  const expected = (stage: Stage) =>
-    Math.max(seconds(stage), ...taken[stage].slice(-RECENT))
   return {
-    seconds,
-    runs: (stage: Stage) => taken[stage].length,
     /** Notes a run's time, from here to the call of what it gives */
     run(stage: Stage) {
       const from = elapsed()
@@ -33,9 +29,13 @@ export function createSearchClock(now: () => number) {
         taken[stage].push(elapsed() - from)
       }
     },
-    /** Whether another run ends within the budget (the short ones: within their share of it) */
-    fits: (stage: Stage, whole = stage === 'full') =>
-      elapsed() + expected(stage) <=
-      SEARCH_BUDGET_SECONDS * (whole ? 1 : ESTIMATE_SHARE),
+    /** What the time left is for, after this many short runs (`searchSizes`) */
+    sizes: (candidates: number) =>
+      searchSizes(
+        { estimate: expected('estimate'), full: expected('full') },
+        { elapsed: elapsed(), candidates }
+      ),
+    /** Whether another full run ends within the budget */
+    fits: () => elapsed() + expected('full') <= SEARCH_BUDGET_SECONDS,
   }
 }

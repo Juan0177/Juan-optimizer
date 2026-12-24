@@ -40,6 +40,7 @@ import {
   teamSources,
 } from './memberSource'
 import type { ChosenRotation } from './rotationFor'
+import { savedLoadout } from './savedLoadout'
 
 /** What every team of a search shares */
 export interface SearchSetting {
@@ -64,6 +65,8 @@ export interface CandidateTeam {
   own: CharacterKey[]
   /** Those who get a TC build */
   tc: CharacterKey[]
+  /** The team a real member's switches are from, by name, when not the open one (`savedLoadout`) */
+  switchesFrom: Partial<Record<CharacterKey, string>>
   /** The rotation's saved timing (JSON; '': none), of the written one only */
   timing: string
   /** Opens a player of its rotation, for one run (`playedSamples`) */
@@ -110,28 +113,6 @@ export function tabTeamOpt(
     : { ...(saved ?? initTeamOpt()), assumeMaxMain: false }
 }
 
-/**
- * The loadout a real member's saved switches and bonus stats come from: the open team's for its
- * members; else the one in the team edited last; else, in no team, the last one made
- */
-export function savedLoadout(
-  database: ArtCharDatabase,
-  characterKey: CharacterKey,
-  openTeamId: string
-): TeamCharacter | undefined {
-  const teamIds = database.teams.keys
-    .filter((id) => id !== openTeamId)
-    .sort(
-      (a, b) =>
-        (database.teams.get(b)?.lastEdit ?? 0) -
-          (database.teams.get(a)?.lastEdit ?? 0) || (a < b ? -1 : 1)
-    )
-  for (const id of [openTeamId, ...teamIds])
-    for (const m of teamOptMembers(database, id))
-      if (m.characterKey === characterKey) return m.teamChar
-  return database.teamChars.values.filter((t) => t.key === characterKey).at(-1)
-}
-
 const loadoutDatum = (
   teamCharId: string,
   buildId: string | undefined
@@ -150,13 +131,10 @@ const loadoutDatum = (
 function addMember(
   { snapshot, work, openTeamId }: SearchSetting,
   characterKey: CharacterKey,
-  source: MemberSource
+  source: MemberSource,
+  saved: TeamCharacter | undefined
 ): LoadoutDatum {
   work.chars.getWithInitWeapon(characterKey)
-  const saved =
-    source.kind === 'own'
-      ? savedLoadout(snapshot, characterKey, openTeamId)
-      : undefined
   const conditional = deepClone(saved?.conditional ?? {})
   // (Witch's Homework counts as done, as when Team optimize uses a rotation)
   if (source.kind === 'own' && HEXEREI_CHARACTERS.includes(characterKey))
@@ -229,8 +207,9 @@ function candidateSettings(
 /** Team optimize's samples of members with random effects, over KQM's 8 */
 const TEAM_SAMPLES = 32
 /**
- * The samples a run plays: as Team optimize where the row is to show its figure (random kits can
- * differ 2% at KQM's own); a team of real builds is played once, so its estimate can afford them
+ * The samples a run plays: Team optimize's where the row is to show its figure, a full run or the
+ * only one of a team of real builds; KQM's own 8 for the other estimates (random kits up to 1.7%
+ * apart, so those are compared with each other only)
  */
 const playedSamples = (
   tc: readonly CharacterKey[],
@@ -255,7 +234,10 @@ function playerOf(
     rotation,
     true
   )
-  if (!player?.replay) throw new Error('No rotation to play.')
+  if (!player?.replay) {
+    player?.close()
+    throw new Error('No rotation to play.')
+  }
   const { replay } = player
   return {
     replay: (input: KqmReplayInput) =>
@@ -365,7 +347,12 @@ export async function prepareTeam(
   const tc = order.filter((k) => !own.includes(k))
   if (tc.some((k) => !kqmWeapons(k, teamOpt.kqm).length)) return 'noWeapon'
 
-  const loadoutData = order.map((k) => addMember(setting, k, sources[k]!))
+  const loadouts = Object.fromEntries(
+    own.map((k) => [k, savedLoadout(snapshot, k, openTeamId)])
+  )
+  const loadoutData = order.map((k) =>
+    addMember(setting, k, sources[k]!, loadouts[k]?.teamChar)
+  )
   const teamId = work.teams.new({
     loadoutData,
     conditional: deepClone(teamOpt.kqm!.teamConditional!),
@@ -373,7 +360,9 @@ export async function prepareTeam(
   })
   if (!teamId) throw new Error('The team could not be made.')
 
-  // (the written rotation: as the open tab plays it, timing and Burst cadence too)
+  // (only the open team's written rotation keeps the user's timing edits and Burst cadence, as the
+  // open tab plays it: they belong to that text. Any other plays with the default timing, at the
+  // cadence its own Energy Recharge gives)
   const written = isOpen && rotation.kind === 'written'
   const timing = written
     ? writtenRotationOf(snapshot, kqmRotationId(openTeamId)).timing
@@ -406,14 +395,21 @@ export async function prepareTeam(
       measuring,
       cadence
     )
-    // (the rules for real gear read the team's own settings)
-    work.teams.set(teamId, { teamOpt: ready })
+    // (the rules for real gear read the rotation's length here, and its attacks from the run's
+    // settings: kept out of the database, which holds only the first `TEAM_OPT_MAX_ATTACKS`)
+    work.teams.set(teamId, { teamOpt: { ...ready, attacks: {} } })
     return {
       teamId,
       teamOpt: ready,
       sources,
       own,
       tc,
+      switchesFrom: Object.fromEntries(
+        own.flatMap((k) => {
+          const team = loadouts[k]?.team
+          return team === undefined ? [] : [[k, team]]
+        })
+      ),
       timing,
       player: (stage) =>
         playerOf(
