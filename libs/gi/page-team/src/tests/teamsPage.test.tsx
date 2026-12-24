@@ -5,7 +5,14 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import PageTeams from '@genshin-optimizer/gi/page-teams'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { withMemoryLocalStorage } from '../TeamOptimize/tests/replayTeam'
@@ -191,8 +198,8 @@ describe('a team’s members', () => {
       fireEvent.click(card)
     })
     const order = ['Zhongli', 'HuTao', 'Xingqiu', 'Yelan']
+    await waitFor(() => expect(shown()).toEqual(order), { timeout: 20_000 })
     expect(saved()).toEqual(order)
-    expect(shown()).toEqual(order)
     expect(member('Zhongli')).toBe(card)
     expect(card.dataset['dragged']).toBeUndefined()
     expect(database.teams.get(teamId)!.lastEdit).toBe(lastEdit)
@@ -209,7 +216,9 @@ describe('a team’s members', () => {
     await act(async () => {
       fireEvent.keyDown(member('Yelan'), { key: 'ArrowLeft', shiftKey: true })
     })
-    expect(saved()).toEqual(['HuTao', 'Yelan', 'Xingqiu', 'Zhongli'])
+    const order = ['HuTao', 'Yelan', 'Xingqiu', 'Zhongli']
+    await waitFor(() => expect(shown()).toEqual(order), { timeout: 20_000 })
+    expect(saved()).toEqual(order)
     expect(document.activeElement).toBe(member('Yelan'))
   })
 })

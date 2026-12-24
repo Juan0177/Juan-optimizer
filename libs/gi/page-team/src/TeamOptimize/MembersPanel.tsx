@@ -12,13 +12,18 @@ import {
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { CharacterName } from '@genshin-optimizer/gi/ui'
+import {
+  CharacterName,
+  partyMoveSx,
+  useMemberDrag,
+} from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import Filter4Icon from '@mui/icons-material/Filter4'
 import ViewModuleRoundedIcon from '@mui/icons-material/ViewModuleRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
+import type { BoxProps, ButtonBaseProps } from '@mui/material'
 import {
   alpha,
   Box,
@@ -47,10 +52,12 @@ import {
   previousBuildDatum,
 } from '../CharacterDisplay/Tabs/TabTheorycraft/buildBeforeTc'
 import { MemberBadges } from '../Members/MemberBadges'
+import { MemberGrip } from '../Members/MemberGrip'
 import { MemberMenu } from '../Members/MemberMenu'
 import type { MemberActions, useRoster } from '../Members/useRoster'
 import { EquipTeamBuildsButton } from './EquipBuilds'
 import { MemberAvatar } from './MemberAvatar'
+import { finePointer } from './motion'
 import {
   focusSx,
   hairline,
@@ -86,6 +93,7 @@ export function MembersPanel({
   ownGear,
   onBuilds,
   actions,
+  onMove,
 }: {
   teamId: string
   members: readonly TeamOptMember[]
@@ -102,6 +110,8 @@ export function MembersPanel({
   onBuilds: (own: boolean) => void
   /** Header actions (Enter character stats) */
   actions?: ReactNode
+  /** Puts the members in another order (`useMemberDrag`) */
+  onMove?: (members: string[]) => boolean
 }) {
   const { t } = useTranslation(['page_team', 'teams_gen'])
   const database = useDatabase()
@@ -143,6 +153,10 @@ export function MembersPanel({
   const lockedTip = running
     ? t('gearStrip.locked', 'Builds are locked while Team optimize runs')
     : undefined
+  const { partyProps, gripProps, headProps, movable } = useMemberDrag({
+    ids: members.map((m) => m.teamCharId),
+    onMove,
+  })
   const ownBuilds =
     ownGear && (ownGear.switchable.length || ownGear.onOwn.length)
       ? ownGear.switchable.length || !ownGear.onOwn.length
@@ -265,7 +279,9 @@ export function MembersPanel({
       </Box>
       {open ? (
         <Box
+          {...partyProps}
           sx={{
+            ...partyMoveSx,
             display: 'grid',
             gap: 1,
             gridTemplateColumns: {
@@ -292,6 +308,10 @@ export function MembersPanel({
               onKeepChange={(kept) => onKeepChange(member.characterKey, kept)}
               locked={lockedTip}
               onStudio={() => openBuildStudio(teamId, member.teamCharId)}
+              grip={
+                members.length > 1 ? gripProps(member.teamCharId) : undefined
+              }
+              head={movable ? headProps(member.teamCharId) : undefined}
             />
           ))}
           {roster.freePlace >= 0 && (
@@ -392,6 +412,8 @@ function MemberSetup({
   onKeepChange,
   locked,
   onStudio,
+  grip,
+  head,
 }: {
   teamId: string
   member: TeamOptMember
@@ -404,6 +426,10 @@ function MemberSetup({
   onKeepChange: (kept: boolean) => void
   locked?: string
   onStudio: () => void
+  /** What moves it in the team (none: it is alone) */
+  grip?: ButtonBaseProps
+  /** For its header, which a mouse can take it by too */
+  head?: Pick<BoxProps, 'onPointerDown'>
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const database = useDatabase()
@@ -437,7 +463,19 @@ function MemberSetup({
         border: hairline,
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+      <Box
+        {...head}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          minWidth: 0,
+          ...(head && {
+            [finePointer]: { cursor: 'grab', userSelect: 'none' },
+          }),
+        }}
+      >
+        {grip && <MemberGrip characterKey={characterKey} {...grip} />}
         <MemberAvatar characterKey={characterKey} size={40} />
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography

@@ -4,7 +4,7 @@ import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { initCharTC } from '@genshin-optimizer/gi/db'
-import { waitFor } from '@testing-library/react'
+import { act, fireEvent, waitFor } from '@testing-library/react'
 import {
   afterEach,
   beforeAll,
@@ -112,6 +112,101 @@ describe('a member on Team optimize', () => {
     expect(control('Move left')).toBeUndefined()
     click('Move right')
     expect(lineup(database, teamId)).toEqual(['Sucrose', 'Bennett'])
+  })
+})
+
+describe('the members’ order', () => {
+  const moving = (path: string, key = 'Bennett') =>
+    control(
+      `Move ${key}`,
+      path === 'optimize' ? panel('Members') : document.body
+    ) as HTMLButtonElement | undefined
+  const press = (el: HTMLElement, key: string) =>
+    act(async () => {
+      el.focus()
+      fireEvent.keyDown(el, { key })
+    })
+
+  it.each([
+    '',
+    'optimize',
+    'kqm',
+  ])('is changed by their grips at “%s”, and nothing else is', async (path) => {
+    const { database, teamId } = played()
+    await openTeam({ database, teamId }, path)
+    const { teamOpt, lastEdit } = database.teams.get(teamId)!
+    const grip = moving(path)!
+    await press(grip, 'ArrowRight')
+    await waitFor(
+      () => expect(lineup(database, teamId)).toEqual(['Sucrose', 'Bennett']),
+      settled
+    )
+    expect(moving(path)).toBe(grip)
+    expect(document.activeElement).toBe(grip)
+    await waitFor(
+      () => expect(text()).toContain('is now Sucrose, Bennett'),
+      settled
+    )
+    const now = database.teams.get(teamId)!
+    expect(now.lastEdit).toBe(lastEdit)
+    expect(now.teamOpt!.attacks).toEqual(teamOpt!.attacks)
+    await press(grip, 'ArrowUp')
+    await waitFor(
+      () => expect(lineup(database, teamId)).toEqual(['Bennett', 'Sucrose']),
+      settled
+    )
+  })
+
+  it('is changed by dragging a member’s header, whose links and buttons still work', async () => {
+    // (jsdom lays nothing out, and has no pointer events)
+    HTMLElement.prototype.setPointerCapture = () => {}
+    vi.stubGlobal(
+      'PointerEvent',
+      class extends MouseEvent {
+        pointerId = 1
+        isPrimary = true
+        pointerType = 'mouse'
+      }
+    )
+    const cards = () => [
+      ...document.querySelectorAll<HTMLElement>('[data-member]'),
+    ]
+    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(
+      function (this: HTMLElement) {
+        return Number(this.style.order || cards().indexOf(this)) * 100
+      }
+    )
+    const { database, teamId } = played()
+    await openTeam({ database, teamId })
+    const bennett = cards()[0]
+    const link = bennett.querySelector('a')!
+    fireEvent.pointerDown(link, { clientX: 10 })
+    fireEvent.pointerMove(link, { clientX: 110, buttons: 1 })
+    expect(bennett.dataset['dragged']).toBe('')
+    fireEvent.pointerUp(link, { clientX: 110 })
+    fireEvent.click(link)
+    await waitFor(
+      () => expect(lineup(database, teamId)).toEqual(['Sucrose', 'Bennett']),
+      settled
+    )
+    // (still on the team's own page)
+    expect(cards()).toHaveLength(2)
+    await act(() => new Promise((done) => setTimeout(done, 150)))
+    click('Edit levels and gear…', bennett)
+    expect(text(dialog())).toContain('Bennett')
+  })
+
+  it.each([
+    '',
+    'optimize',
+    'kqm',
+  ])('has nothing to move a lone member with at “%s”', async (path) => {
+    const { database, teamId } = played()
+    database.teams.set(teamId, ({ loadoutData: [bennett] }) => ({
+      loadoutData: [bennett, undefined, undefined, undefined],
+    }))
+    await openTeam({ database, teamId }, path)
+    expect(control(/^Move /)).toBeUndefined()
   })
 })
 

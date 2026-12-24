@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-24 23:10 +05:30 · pending · model/db: `teams.moveMembers` saves the places alone: the team is no longer copied and read again, and its settings stay the same object. TeamDataManager.test
 - 2026-12-24 19:07 +05:30 · bec2c3e3 · optimizers/team: gear tried on a result is worked out in the run's worker (`openTeamOptSession`, on the page where workers are missing), not on the page
 - 2026-12-24 19:07 +05:30 · bec2c3e3 · team, optimizers/kqm: a pick's final figures are built in slices (`teamRotationNodesAsync`), and a play's key reads its content instead of its JSON (`contentHash`): the page is held up for a tenth of the time
 - 2026-12-24 19:07 +05:30 · bec2c3e3 · optimizers/kqm: the worker of the "What raises team damage" table is sent only what it reads of a result (`sensitivityArgs`)

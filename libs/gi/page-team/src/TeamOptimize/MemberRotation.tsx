@@ -33,6 +33,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import IndeterminateCheckBoxIcon from '@mui/icons-material/IndeterminateCheckBox'
+import type { BoxProps } from '@mui/material'
 import {
   alpha,
   Box,
@@ -108,6 +109,7 @@ export function MemberRotation({
   overrides,
   gear,
   onEdit,
+  head,
 }: {
   teamId: string
   member: TeamOptMember
@@ -155,6 +157,8 @@ export function MemberRotation({
   gear?: MemberGear
   /** Opens its setup from its level, constellation and talents (none: they are not shown) */
   onEdit?: () => void
+  /** For its header, which a mouse can take it by to move it in the team */
+  head?: Pick<BoxProps, 'onPointerDown'>
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const database = useDatabase()
@@ -332,12 +336,14 @@ export function MemberRotation({
       {/* the member and its share of the rotation: a click shows or hides every member's attacks (the
           chevron is the button for it) */}
       <Box
+        {...head}
         onClick={onToggle}
         sx={(theme) => ({
           position: 'relative',
           overflow: 'hidden',
           containerType: 'inline-size',
           cursor: onToggle ? 'pointer' : 'default',
+          userSelect: 'none',
           ...quickSx,
           '& .member-art img': { transition: `transform .9s ${tokens.ease}` },
           '&:hover': onToggle

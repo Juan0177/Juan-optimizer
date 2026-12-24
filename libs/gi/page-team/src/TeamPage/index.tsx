@@ -6,6 +6,11 @@ import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
+import {
+  partyMoveSx,
+  useMemberDrag,
+  useMoveMembers,
+} from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import Filter4Icon from '@mui/icons-material/Filter4'
@@ -57,6 +62,11 @@ export default function TeamPage({
   const [editing, setEditing] = useState<string>()
   const edited = members.find((m) => m.teamCharId === editing)
   const hasMembers = !!members.length
+  const { moveMembers, said } = useMoveMembers()
+  const { partyProps, gripProps, headProps, movable } = useMemberDrag({
+    ids: loadoutData.map((datum) => datum?.teamCharId),
+    onMove: (ids) => moveMembers(teamId, ids),
+  })
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       {roster.dialogs}
@@ -136,9 +146,12 @@ export default function TeamPage({
           {tk('quickSetup')}
         </Button>
       </Box>
+      {said}
       <Box sx={{ containerType: 'inline-size' }}>
         <Box
+          {...partyProps}
           sx={{
+            ...partyMoveSx,
             display: 'grid',
             gap: 1.5,
             gridTemplateColumns: 'minmax(0, 1fr)',
@@ -166,6 +179,8 @@ export default function TeamPage({
                 hasRotation={hasRotation}
                 actions={roster.actionsOf(datum.teamCharId)}
                 onEdit={() => setEditing(datum.teamCharId)}
+                grip={movable ? gripProps(datum.teamCharId) : undefined}
+                head={headProps(datum.teamCharId)}
               />
             ) : (
               <EmptySlot

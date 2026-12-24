@@ -185,6 +185,14 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
     ({ critRate_: 'CR', critDMG_: 'CD', enerRech_: 'ER', eleMas: 'EM' })[key] ??
     key,
   quickTooltipProps: {},
+  MoveGrip: () => null,
+  partyMoveSx: {},
+  useMemberDrag: () => ({
+    movable: false,
+    partyProps: {},
+    gripProps: () => ({}),
+    headProps: () => ({}),
+  }),
   weaponSheetNs: (key: string) => `weapon_${key}_gen`,
   runEnemyOf: () => undefined,
   runEnemyKey: () => '',
@@ -515,6 +523,7 @@ function Setup({
       runBuilds={runBuilds}
       canRun
       onStart={start}
+      onMove={() => true}
       teamId="ui"
       members={members}
       teamData={undefined}

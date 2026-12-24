@@ -67,6 +67,7 @@ import {
   tileRadius,
   WeaponThumb,
 } from './itemTile'
+import { partyMoveSx } from './MoveGrip'
 import { type TeamCostPart, teamCost } from './teamCost'
 import { useMemberDrag } from './useMemberDrag'
 
@@ -275,8 +276,8 @@ export function TeamCard({
   showCost?: boolean
   /** Before the name: what moves the card in a list */
   handle?: ReactNode
-  /** Its members can be moved: who (by the old place) is now at each place */
-  onMoveMembers?: (order: number[]) => void
+  /** Its members can be moved: they are now in this order (false: they can't be) */
+  onMoveMembers?: (members: string[]) => boolean
   onClick: (cid?: CharacterKey) => void
 }) {
   const team = useTeam(teamId)!
@@ -288,8 +289,8 @@ export function TeamCard({
   const { t } = useTranslation(['page_team', 'page_teams'])
   const deleteLabel = t('page_team:teamSettings.deleteBtn')
   const memberKeys = teamMemberKeys(database, loadoutData)
-  const { partyProps, placeStyle, memberProps } = useMemberDrag({
-    filled: loadoutData.map((datum) => !!datum),
+  const { partyProps, cardProps, movable } = useMemberDrag({
+    ids: loadoutData.map((datum) => datum?.teamCharId),
     onMove: onMoveMembers,
   })
   const parentTeam = team.versionOf
@@ -492,17 +493,9 @@ export function TeamCard({
             columnGap: 1.25,
             px: 2,
             pb: 2,
-            '& .team-member[data-dragged]': {
-              zIndex: 1,
-              cursor: 'grabbing',
-              transition: 'none',
-              borderColor: giTokens.hairlineStrong,
-              boxShadow: '0 12px 28px rgba(0, 0, 0, 0.55)',
-              // (nothing in it is under the pointer: no tooltip lies over the row)
-              '& > *': { pointerEvents: 'none' },
-              // (the press would stay lit all the way)
-              '& > .MuiTouchRipple-root': { display: 'none' },
-            },
+            ...partyMoveSx,
+            // (a finger moves a member sideways: up and down still scrolls the page)
+            ...(movable && { touchAction: 'pan-y pinch-zoom' }),
           }}
         >
           {loadoutData.map((loadoutDatum, i) => {
@@ -513,8 +506,8 @@ export function TeamCard({
               // (by the member, not the place: moved, it is the same card)
               <Suspense key={teamCharId} fallback={<MemberSkeleton />}>
                 <Member
-                  {...memberProps(i)}
-                  movable={!!onMoveMembers && memberKeys.length > 1}
+                  {...cardProps(teamCharId)}
+                  movable={movable}
                   characterKey={characterKey}
                   teamId={teamId}
                   teamName={name}
@@ -525,7 +518,6 @@ export function TeamCard({
             ) : (
               <EmptySlot
                 key={`${i}_empty`}
-                style={placeStyle(i)}
                 label={t('page_teams:card.addMember', 'Add a member')}
                 onClick={() => onClick()}
               />
@@ -1216,14 +1208,11 @@ function MemberSummary({
   )
 }
 
-function EmptySlot({
-  label,
-  ...props
-}: { label: string; onClick: () => void } & Pick<ButtonBaseProps, 'style'>) {
+function EmptySlot({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <ButtonBase
-      {...props}
       className="team-member team-member-empty"
+      onClick={onClick}
       aria-label={label}
       sx={{
         ...memberCardSx(giTokens.parchment),
