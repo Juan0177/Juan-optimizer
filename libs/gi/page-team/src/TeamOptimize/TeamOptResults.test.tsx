@@ -371,6 +371,75 @@ it('shows the picked row with the team’s own figures, ranked by them, not the 
   ])
 })
 
+it('marks a set’s row only while its own build is shown, not another build in that set', () => {
+  const pieces = (goblet: string) => ({
+    flower: 'Gambler:flower',
+    plume: 'Gambler:plume',
+    sands: 'Gambler:sands',
+    goblet,
+    circlet: 'Gambler:circlet',
+  })
+  const baseline = makeResult()
+  const found = pieces('Gambler:goblet')
+  const result = makeResult({
+    options: {
+      Sandrone: {
+        best: baseline.after.total,
+        weapons: [],
+        sets: [
+          {
+            set: 'Gambler',
+            weaponId: 'w_wgs',
+            value: 4_900_000,
+            artifactIds: found,
+          },
+        ],
+      },
+    },
+  })
+  const row = (artifactIds: ReturnType<typeof pieces> | undefined) => {
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamOptTopBuilds
+          members={baseline.optimized}
+          result={result}
+          picks={{
+            Sandrone: { weaponId: 'w_wgs', set: 'Gambler', artifactIds },
+          }}
+          shown={{
+            builds: { ...baseline.builds, Sandrone: artifactIds ?? found },
+            weapons: baseline.weapons,
+            after: { ...baseline.after, total: 4_800_000 },
+            rotationTime: 20,
+          }}
+          rotationTime={20}
+          onPick={vi.fn()}
+          onCompare={vi.fn()}
+        />
+      </ThemeProvider>
+    )
+    const [, second] = within(
+      screen.getByRole('region', { name: 'Top builds' })
+    ).getAllByRole('button', { name: /^Rank \d/ })
+    const shown = {
+      label: second.getAttribute('aria-label'),
+      current: second.getAttribute('aria-pressed'),
+    }
+    cleanup()
+    return shown
+  }
+  const own = {
+    label: expect.stringMatching(/^Rank 2: 240,000/),
+    current: 'true',
+  }
+  expect(row(undefined)).toEqual(own)
+  expect(row(found)).toEqual(own)
+  expect(row(pieces('Instructor:goblet'))).toEqual({
+    label: expect.stringMatching(/^Rank 2: 245,000/),
+    current: 'false',
+  })
+})
+
 describe('the equipment rankings while a ranking runs', () => {
   const pieces = (set: string) => ({
     flower: `${set}:flower`,

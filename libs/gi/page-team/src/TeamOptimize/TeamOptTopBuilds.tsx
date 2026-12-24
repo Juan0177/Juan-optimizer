@@ -13,6 +13,7 @@ import type {
   CharacterKey,
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
+import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { KqmSets } from '@genshin-optimizer/gi/solver'
 import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded'
@@ -37,6 +38,8 @@ const MAX = 50
 /** A row: the team's gear, and the pick that shows it (none: the run's own team) */
 interface TeamOptTopOption extends KqmTeamOption {
   pick?: TeamOptPick
+  /** The pieces its ranking found */
+  artifactIds?: TeamOptPick['artifactIds']
   comparison?: TeamOptGearComparison
   changedMembers?: CharacterKey[]
   disabled?: boolean
@@ -44,6 +47,14 @@ interface TeamOptTopOption extends KqmTeamOption {
   rotationTime?: number
   id?: string
 }
+
+/** Whether a pick is the build a row's ranking found, not another in the same sets */
+const picksBuild = (
+  { artifactIds: picked }: TeamOptPick,
+  found: TeamOptPick['artifactIds']
+) =>
+  !picked ||
+  allArtifactSlotKeys.every((slotKey) => picked[slotKey] === found?.[slotKey])
 
 const assignmentKey = ({ changed, builds, weapons }: TeamOptGearComparison) =>
   JSON.stringify([...changed].sort().map((ck) => [ck, weapons[ck], builds[ck]]))
@@ -145,7 +156,12 @@ export function TeamOptTopBuilds({
         const id = gear(build)
         if (seen.has(id)) continue
         seen.add(id)
-        const isShown = shown && ck === shownCk && id === shownId
+        const picked = picks[ck]
+        const isShown =
+          shown &&
+          ck === shownCk &&
+          id === shownId &&
+          (!picked || picksBuild(picked, option.artifactIds))
         rows.push({
           changed: ck,
           disabled: optionsRunning,
@@ -160,6 +176,7 @@ export function TeamOptTopBuilds({
             set: option.set,
             setPair: option.setPair,
           },
+          artifactIds: option.artifactIds,
         })
       }
     }
@@ -223,7 +240,8 @@ export function TeamOptTopBuilds({
             (o) =>
               o.changed === picked[0][0] &&
               o.pick?.weaponId === picked[0][1].weaponId &&
-              teamOptSetKey(o.pick) === teamOptSetKey(picked[0][1])
+              teamOptSetKey(o.pick) === teamOptSetKey(picked[0][1]) &&
+              picksBuild(picked[0][1], o.artifactIds)
           )
         : -1
   if (options.length < 2)
