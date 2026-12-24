@@ -79,7 +79,9 @@ build vera è l'equipaggiamento indossato (così due personaggi non hanno mai un
 
 **Armi.** Una TC build riceve le copie libere che possiedi. Oggi «libera» vuol dire non tenuta da una build vera dello stesso
 team: fra tre team non basta (la copia può essere al main di un altro team, o data a due TC build). Qui non si dà mai l'arma
-indossata da uno dei main scelti, e nel calcolo completo nemmeno quelle degli altri due team.
+indossata da uno dei main scelti, e nel calcolo completo nemmeno quelle degli altri due team. Se a un personaggio che possiedi non
+resta nessuna tua arma adatta, KQM gliene dà una che non possiedi: la riga lo scrive («arma non posseduta», con nome e arma) e, a
+parità di boss battuti e di ER, vince la terna che non ne ha bisogno.
 
 **Durata.** Obiettivo 8 minuti (480 s, fino a 520 s per finire un calcolo), con avanzamento e «Interrompi» che tiene quanto
 trovato. Misure su questa macchina (Vitest, 4 core): stima 3,6-6,2 s con 2-3 TC build (9-10 s per un team che congela), tempi
