@@ -1,16 +1,14 @@
-import {
-  CardThemed,
-  NumberInputLazy,
-  usePrev,
-} from '@genshin-optimizer/common/ui'
+import { NumberInputLazy, usePrev } from '@genshin-optimizer/common/ui'
 import { clamp, objMap } from '@genshin-optimizer/common/util'
 import { artSubstatRollData } from '@genshin-optimizer/gi/consts'
 import type { BuildTc } from '@genshin-optimizer/gi/db'
 import { getSubstatValue } from '@genshin-optimizer/gi/util'
-import { Box, Slider } from '@mui/material'
+import { Box, InputAdornment, Slider } from '@mui/material'
 import { useContext, useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BuildTcContext } from '../../../../BuildTcContext'
+import { hairline } from '../../../../TeamOptimize/ui'
+import { fieldSx } from '../fieldSx'
 
 function getMinRoll(charTC: BuildTc) {
   const {
@@ -82,76 +80,67 @@ export function ArtifactAllSubstatEditor({
   // 0.0001 to nudge float comparasion
   const invalid = (rolls ?? 0 - 0.0001) > maxRollsPerSub
 
+  const field = (
+    label: string,
+    value: number,
+    onChange: (v: number) => void,
+    over: boolean
+  ) => (
+    <NumberInputLazy
+      value={value}
+      float
+      onChange={(v) => v !== value && onChange(v)}
+      size="small"
+      disabled={disabled}
+      sx={[
+        fieldSx,
+        over && { '& .MuiInputBase-input': { color: 'warning.main' } },
+      ]}
+      inputProps={{ min: 0, max: 99, 'aria-label': label }}
+      InputProps={{
+        startAdornment: (
+          <InputAdornment position="start">{label}</InputAdornment>
+        ),
+      }}
+    />
+  )
   return (
     <Box
-      display="flex"
-      gap={1}
-      justifyContent="space-between"
-      alignItems="center"
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr) 96px 92px',
+        alignItems: 'center',
+        columnGap: 2,
+        pl: 1,
+        pb: 0.75,
+        borderBottom: hairline,
+      }}
     >
-      <CardThemed
-        sx={{
-          px: 2,
-          flexGrow: 1,
-          display: 'flex',
-          gap: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          overflow: 'visible',
-        }}
-      >
-        <Slider
-          size="small"
-          value={rolls ?? 0}
-          max={maxRollsPerSub}
-          min={0}
-          step={1}
-          marks
-          valueLabelDisplay="auto"
-          onChange={(_e, v) => setRolls([v as number])}
-          onChangeCommitted={(_e, v) => setRolls([v as number])}
-          disabled={disabled}
-        />
-      </CardThemed>
-      <NumberInputLazy
-        value={Number.parseFloat((rolls ?? 0).toFixed(2))}
-        float
-        onChange={(v) => v !== undefined && setRolls([v])}
-        color={rolls && invalid ? 'warning' : 'primary'}
+      <Slider
         size="small"
-        inputProps={{
-          sx: { textAlign: 'right', width: '1.5em' },
-          min: 0,
-          max: 99,
-        }}
-        InputProps={{
-          startAdornment: (
-            <Box sx={{ whiteSpace: 'nowrap' }}>
-              {t('tabTheorycraft.all.rolls')}
-            </Box>
-          ),
-        }}
-        focused
+        value={rolls ?? 0}
+        max={maxRollsPerSub}
+        min={0}
+        step={1}
+        marks
+        valueLabelDisplay="auto"
+        onChange={(_e, v) => setRolls([v as number])}
+        onChangeCommitted={(_e, v) => setRolls([v as number])}
+        disabled={disabled}
+        aria-label={t('tabTheorycraft.all.rolls')}
       />
-      <NumberInputLazy
-        value={maxSubstat ?? 0}
-        onChange={(v) => v !== undefined && setMaxSubstat([v])}
-        color={(maxSubstat ?? 0) > maxRollsPerSub ? 'warning' : 'primary'}
-        size="small"
-        inputProps={{
-          sx: { textAlign: 'right', width: '1.5em' },
-          min: 0,
-          max: 99,
-        }}
-        InputProps={{
-          startAdornment: (
-            <Box sx={{ whiteSpace: 'nowrap' }}>
-              {t('tabTheorycraft.all.max')}
-            </Box>
-          ),
-        }}
-        focused
-      />
+      {field(
+        t('tabTheorycraft.all.rolls'),
+        Number.parseFloat((rolls ?? 0).toFixed(2)),
+        (v) => setRolls([v]),
+        !!rolls && invalid
+      )}
+      {field(
+        t('tabTheorycraft.all.max'),
+        maxSubstat ?? 0,
+        (v) => setMaxSubstat([v]),
+        (maxSubstat ?? 0) > maxRollsPerSub
+      )}
     </Box>
   )
 }

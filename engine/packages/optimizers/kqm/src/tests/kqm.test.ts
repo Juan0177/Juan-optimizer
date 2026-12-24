@@ -235,26 +235,20 @@ describe('KQM Standards builds', () => {
     expect(kqmWeapons(ayaka, teamOpt.kqm)).toEqual([
       { key: 'MistsplitterReforged', refinement: 3 },
     ])
-    for (const fullSearch of [false, true]) {
-      const result = (await run(database, teamId, {
-        ...teamOpt,
-        kqm: { ...teamOpt.kqm!, fullSearch },
-      }))!
-      expectKqms(result)
-      expect(result.builds[ayaka]!.weapon).toEqual({
-        key: 'MistsplitterReforged',
-        refinement: 3,
-      })
-      expect(
-        new Set(
-          result.rankings[ayaka]!.weapons.map(
-            (o) => `${o.weapon.key}@${o.weapon.refinement}`
-          )
+    const result = (await run(database, teamId, teamOpt))!
+    expectKqms(result)
+    expect(result.builds[ayaka]!.weapon).toEqual({
+      key: 'MistsplitterReforged',
+      refinement: 3,
+    })
+    expect(
+      new Set(
+        result.rankings[ayaka]!.weapons.map(
+          (o) => `${o.weapon.key}@${o.weapon.refinement}`
         )
-      ).toEqual(new Set(['MistsplitterReforged@3']))
-      expect(result.screenedOut?.[ayaka]?.weapons ?? []).toEqual([])
-      expect(result.rankings[shenhe]!.weapons.length).toBeGreaterThan(1)
-    }
+      )
+    ).toEqual(new Set(['MistsplitterReforged@3']))
+    expect(result.rankings[shenhe]!.weapons.length).toBeGreaterThan(1)
     // (a weapon of another type, as saved from elsewhere: no lock)
     teamOpt.kqm!.lockedWeapons = { [ayaka]: [{ key: 'CalamityQueller' }] }
     expect(kqmLockedWeapons(ayaka, teamOpt.kqm)).toBeUndefined()
@@ -435,12 +429,12 @@ describe('KQM Standards builds', () => {
       })
     ).toEqual([])
     expect(kqmCompareRefinements('PrototypeRancour', kqm)).toEqual([])
-    // the run (a full search, which ranks every weapon): each such weapon ranked twice, R1 marked
+    // the run (it ranks every weapon): each such weapon ranked twice, R1 marked
     // compared; no build takes a compared one
     const { database, teamId, teamOpt } = setup()
     const result = (await run(database, teamId, {
       ...teamOpt,
-      kqm: { ...teamOpt.kqm!, ...kqm, fullSearch: true },
+      kqm: { ...teamOpt.kqm!, ...kqm },
     }))!
     const weapons = result.rankings[ayaka]!.weapons
     const favonius = weapons.filter((o) => o.weapon.key === 'FavoniusSword')

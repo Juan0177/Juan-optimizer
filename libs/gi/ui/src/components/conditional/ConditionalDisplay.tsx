@@ -12,13 +12,12 @@ import { useContext } from 'react'
 import { DataContext } from '../../context'
 import { HeaderDisplay } from '../sheet/DocumentDisplay'
 import { FieldsDisplay } from '../sheet/FieldDisplay'
-import { ConditionalSelector } from './ConditionalSelector'
+import { ConditionalState } from './ConditionalState'
 
 type ConditionalDisplayProps = {
   conditional: DocumentConditional
   hideHeader?: boolean | ((section: DocumentSection) => boolean)
   hideDesc?: boolean
-  disabled?: boolean
   bgt?: CardBackgroundColor
   sx?: SxProps
   /** no card or padding of its own, for a parent card that already frames it */
@@ -27,11 +26,18 @@ type ConditionalDisplayProps = {
   compact?: boolean
 }
 
+/** What a state gives (a count the rotation averages can be between two of the sheet's: the lower's) */
+function fieldsAt<T>(states: Record<string, { fields: T[] }>, value: string) {
+  if (states[value] || Number.isNaN(+value)) return states[value]?.fields
+  const counts = Object.keys(states).map(Number)
+  const lower = counts.filter((count) => count <= +value)
+  return states[lower.length ? Math.max(...lower) : Math.min(...counts)]?.fields
+}
+
 export function ConditionalDisplay({
   conditional,
   hideHeader = false,
   hideDesc = false,
-  disabled = false,
   bgt = 'normal',
   sx,
   flat = false,
@@ -44,8 +50,7 @@ export function ConditionalDisplay({
   let fields
   if ('path' in conditional) {
     const condVal = data.get(conditional.value).value
-    const condStates = evalIfFunc(conditional.states, data)
-    fields = condVal && condStates[condVal]?.fields
+    fields = condVal && fieldsAt(evalIfFunc(conditional.states, data), condVal)
   } /* if ("path" in Object.entries(conditional.states)[0]) */ else {
     const condStates = evalIfFunc(conditional.states, data)
     fields = Object.values(condStates).flatMap((state) => {
@@ -62,7 +67,7 @@ export function ConditionalDisplay({
           compact={compact}
         />
       )}
-      {/* the control and what it switches on, as one padded group */}
+      {/* the condition's state and what it then gives, as one padded group */}
       <Box
         sx={{
           display: 'flex',
@@ -73,7 +78,7 @@ export function ConditionalDisplay({
           '& > *': { minWidth: 0 },
         }}
       >
-        <ConditionalSelector conditional={conditional} disabled={disabled} />
+        <ConditionalState conditional={conditional} />
         {fields && <FieldsDisplay bgt={bgt} fields={fields} />}
       </Box>
     </>

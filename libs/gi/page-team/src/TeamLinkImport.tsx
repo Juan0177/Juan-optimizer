@@ -360,7 +360,7 @@ function TeamPreview({
       sx={{
         bgcolor: tokens.panel,
         border: hairline,
-        borderRadius: { xs: 2.5, md: 3.5 },
+        borderRadius: tokens.radius.panel,
         minWidth: 0,
         overflow: 'hidden',
         ...appearSx,
@@ -872,11 +872,7 @@ function RotationRows({
           <Typography
             sx={{
               ...type.label,
-              fontSize: 11,
-              fontWeight: 650,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              pt: { sm: 0.5 },
+              pt: { sm: 0.25 },
             }}
           >
             {label}

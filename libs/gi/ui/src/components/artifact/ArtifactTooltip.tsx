@@ -15,7 +15,7 @@ import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { SlotIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import {
-  artDisplayValue,
+  artFigureText,
   getMainStatDisplayStr,
 } from '@genshin-optimizer/gi/util'
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
@@ -24,6 +24,7 @@ import { Box, Skeleton, Typography } from '@mui/material'
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { iconAsset } from '../../util/iconAsset'
+import { isMadePiece } from '../character/buildCard/buildCardData'
 import { CharacterName } from '../character/Trans'
 import {
   ArtifactSetName,
@@ -91,7 +92,11 @@ export function ArtifactDetails({ art }: { art: ICachedArtifact }) {
             color: 'text.primary',
           }}
         >
-          <ArtifactSetSlotName setKey={setKey} slotKey={slotKey} />
+          {setKey ? (
+            <ArtifactSetSlotName setKey={setKey} slotKey={slotKey} />
+          ) : (
+            <ArtifactSlotName slotKey={slotKey} />
+          )}
         </Typography>
         <Box
           sx={{ mt: 0.5, display: 'flex', fontSize: 13, lineHeight: 1 }}
@@ -156,23 +161,31 @@ export function ArtifactDetails({ art }: { art: ICachedArtifact }) {
       </Box>
 
       {/* set and wearer */}
-      <Box
-        sx={{
-          pt: 0.75,
-          borderTop: 1,
-          borderColor: 'divider',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 0.5,
-        }}
-      >
-        <Typography
-          sx={{ fontSize: '0.8125rem', fontWeight: 500, color: 'success.main' }}
+      {(setKey || !isMadePiece(art)) && (
+        <Box
+          sx={{
+            pt: 0.75,
+            borderTop: 1,
+            borderColor: 'divider',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 0.5,
+          }}
         >
-          <ArtifactSetName setKey={setKey} />
-        </Typography>
-        <WearerLine location={location} />
-      </Box>
+          {setKey && (
+            <Typography
+              sx={{
+                fontSize: '0.8125rem',
+                fontWeight: 500,
+                color: 'success.main',
+              }}
+            >
+              <ArtifactSetName setKey={setKey} />
+            </Typography>
+          )}
+          {!isMadePiece(art) && <WearerLine location={location} />}
+        </Box>
+      )}
     </Box>
   )
 }
@@ -191,10 +204,8 @@ function SlotLine({
         alignItems: 'center',
         gap: 0.75,
         color: 'text.secondary',
-        fontSize: '0.6875rem',
-        fontWeight: 600,
-        letterSpacing: '0.06em',
-        textTransform: 'uppercase',
+        fontSize: '0.8125rem',
+        fontWeight: 550,
       }}
     >
       <SlotIcon slotKey={slotKey} iconProps={{ sx: { fontSize: 14 } }} />
@@ -259,7 +270,7 @@ function SubstatRow({
           fontVariantNumeric: 'tabular-nums',
         }}
       >
-        +{artDisplayValue(value, unit)}
+        +{artFigureText(value, unit)}
         {unit}
       </Box>
     </Box>

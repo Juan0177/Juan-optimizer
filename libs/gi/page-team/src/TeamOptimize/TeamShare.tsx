@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { chartColor } from './DamageShare'
 import { formatShare } from './format'
 import { MemberAvatar } from './MemberAvatar'
-import { capsLabelSx, numSx } from './ui'
+import { numSx, smallLabelSx } from './ui'
 
 /** Each member's colour, as Damage share's rings have it: its element's, the other shade for a
  * second member of one element */
@@ -44,7 +44,7 @@ export function TeamShare({
   const order = [...members].sort((a, b) => (damage[b] ?? 0) - (damage[a] ?? 0))
   return (
     <Box>
-      <Typography component="p" sx={capsLabelSx}>
+      <Typography component="p" sx={smallLabelSx}>
         {rotationTime
           ? t('teamOpt.result.dpsByMember', 'DPS by member')
           : t('teamOpt.result.damageByMember', 'Damage by member')}
@@ -185,7 +185,7 @@ export function TeamShareRows({
               sx={{
                 gridColumn: '2 / -1',
                 height: 4,
-                borderRadius: 2,
+                borderRadius: 1,
                 overflow: 'hidden',
                 bgcolor: alpha(giTokens.parchment, 0.08),
               }}
@@ -195,7 +195,7 @@ export function TeamShareRows({
                 sx={{
                   height: '100%',
                   width: `${Math.min(1, Math.max(0, share)) * 100}%`,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   bgcolor: accents[ck],
                   transformOrigin: 'left',
                   transition:

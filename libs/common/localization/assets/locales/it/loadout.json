@@ -24,7 +24,12 @@
     "desc": "Importa un multi-opt in formato JSON qui sotto.",
     "label": "Dati JSON",
     "placeholder": "Incolla qui il tuo JSON",
-    "import": "Importa"
+    "import": "Importa",
+    "about": "Incolla il testo di un obiettivo che qualcuno ha condiviso, o di uno preso da una guida KQM.",
+    "heading": "Importa un obiettivo",
+    "importTeam": "Importalo come squadra",
+    "isTeam": "Questa è una squadra, non un obiettivo.",
+    "notTarget": "Questo non è il testo di un obiettivo."
   },
   "showFormulas": {
     "title": "Formule e calcoli"

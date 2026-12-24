@@ -1,103 +1,16 @@
 import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
-import { CardThemed, ColorText, StatInput } from '@genshin-optimizer/common/ui'
+import { ColorText, StatInput } from '@genshin-optimizer/common/ui'
 import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { Team } from '@genshin-optimizer/gi/db'
-import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { EleEnemyResKey } from '@genshin-optimizer/gi/keymap'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import CheckBoxIcon from '@mui/icons-material/CheckBox'
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import {
-  Box,
-  Button,
-  CardActionArea,
-  CardContent,
-  Chip,
-  Collapse,
-  Grid,
-  styled,
-  Typography,
-} from '@mui/material'
-import { useCallback, useState } from 'react'
+import { Button, Grid } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { statName } from '../../util/statName'
-
-/**
- * Rotating "expand" chevron, sized like a small IconButton. It is not a button itself: it sits
- * inside a CardActionArea (a <button>), which handles the click.
- */
-const ExpandIcon = styled('span', {
-  shouldForwardProp: (prop) => prop !== 'expand',
-})<{ expand: boolean }>(({ theme, expand }) => ({
-  display: 'inline-flex',
-  padding: 5,
-  color: theme.palette.action.active,
-  transform: !expand ? 'rotate(0deg)' : 'rotate(180deg)',
-  transition: theme.transitions.create('transform', {
-    duration: theme.transitions.duration.shortest,
-  }),
-}))
-export function EnemyExpandCard({ teamId }: { teamId: string }) {
-  const { t } = useTranslation('page_team')
-  const [expanded, setexpanded] = useState(false)
-  const toggle = useCallback(
-    () => setexpanded(!expanded),
-    [setexpanded, expanded]
-  )
-  const {
-    enemyOverride,
-    enemyOverride: { enemyLevel, enemyDefRed_, enemyDefIgn_ },
-  } = useTeam(teamId)!
-
-  return (
-    <CardThemed bgt="light">
-      <CardActionArea onClick={toggle} aria-expanded={expanded}>
-        <CardContent
-          sx={{
-            display: 'flex',
-            gap: 1,
-            alignItems: 'center',
-            flexWrap: 'wrap',
-          }}
-        >
-          <Chip
-            size="small"
-            color="success"
-            label={
-              <span>
-                {t('enemyEditor.enemyLevel')}
-                <strong>{enemyLevel}</strong>
-              </span>
-            }
-          />
-          {allElementWithPhyKeys.map((element) => (
-            <Typography key={element}>
-              <EnemyResText element={element} enemyOverride={enemyOverride} />
-            </Typography>
-          ))}
-          <Typography>
-            {t('enemyEditor.defIgn', { value: enemyDefIgn_ })}
-          </Typography>
-          <Typography>
-            {t('enemyEditor.defRed', { value: enemyDefRed_ })}
-          </Typography>
-          <Box flexGrow={1} display="flex" justifyContent="flex-end" gap={1}>
-            <ExpandIcon expand={expanded}>
-              <ExpandMoreIcon />
-            </ExpandIcon>
-          </Box>
-        </CardContent>
-      </CardActionArea>
-      <Collapse in={expanded} timeout="auto" unmountOnExit>
-        <CardContent>
-          <EnemyEditor teamId={teamId} enemyOverride={enemyOverride} />
-        </CardContent>
-      </Collapse>
-    </CardThemed>
-  )
-}
 
 export function EnemyResText({
   enemyOverride,

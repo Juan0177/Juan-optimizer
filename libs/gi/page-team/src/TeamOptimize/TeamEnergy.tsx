@@ -51,7 +51,7 @@ import {
 import { useAppliedRotation, useRotationSettings } from './rotationStore'
 import { settingsJson } from './settingsJson'
 import { focusSx, hairline, quickSx, tokens, type } from './ui'
-import type { TeamOptUpdate } from './useTeamOpt'
+import type { SetTeamOpt } from './useTeamOpt'
 
 const ER_PATH = JSON.stringify(['basic', 'enerRech_'])
 /** The last play of each team's written rotation for its ER inputs (by its play key) */
@@ -116,7 +116,7 @@ function useTeamEnergyAuto(
   teamId: string,
   members: TeamOptMember[],
   teamOpt: TeamOpt,
-  setTeamOpt: (update: TeamOptUpdate) => void
+  setTeamOpt: SetTeamOpt
 ) {
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -331,7 +331,7 @@ function useTeamEnergyAuto(
       o.energySource = 'calculator'
       o.energyCalculator = energyCalculator
       if (ready) o.energyRotation = written
-    })
+    }, true)
   }, [
     teamOpt,
     ready,
@@ -367,7 +367,7 @@ export function TeamEnergySync({
   teamId: string
   members: TeamOptMember[]
   teamOpt: TeamOpt
-  setTeamOpt: (update: TeamOptUpdate) => void
+  setTeamOpt: SetTeamOpt
 }) {
   useTeamEnergyAuto(teamId, members, teamOpt, setTeamOpt)
   return null
@@ -383,7 +383,7 @@ export function useTeamEnergy(
   teamId: string,
   members: TeamOptMember[],
   teamOpt: TeamOpt,
-  setTeamOpt: (update: TeamOptUpdate) => void
+  setTeamOpt: SetTeamOpt
 ) {
   const database = useDatabase()
   const inventoryWeapons = useDataManagerValues(database.weapons)

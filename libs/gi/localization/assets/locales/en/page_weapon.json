@@ -2,10 +2,10 @@
   "weaponFilterTitle": "Weapon Filter",
   "showingNum_one": "Showing <1>{{count}}</1> out of {{value}} Weapon",
   "showingNum_other": "Showing <1>{{count}}</1> out of {{value}} Weapons",
-  "edit": "Edit Weapon",
+  "edit": "Edit weapon",
   "weaponName": "Weapon Name",
   "removeWeapon": "Are you sure you want to remove {{value}}?",
-  "addWeapon": "Add New Weapon",
+  "addWeapon": "Add new weapon",
   "cantDeleteLock": "Cannot delete weapon because it is locked",
   "button": {
     "deleteWeapons": "Delete Weapons",

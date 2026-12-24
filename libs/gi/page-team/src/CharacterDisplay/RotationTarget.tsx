@@ -1,10 +1,17 @@
-import { CardThemed, SqBadge } from '@genshin-optimizer/common/ui'
-import type { MemberRotationTarget } from '@genshin-optimizer/engine/optimizers/team'
-import {
-  evaluateTeamRotation,
-  memberRotationTarget,
-  teamOptCurrentSettings,
+import type {
+  EvaluationSettings,
+  MemberRotationTarget,
+  TeamOptEvaluation,
 } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  memberRotationTarget,
+  previewEvaluation,
+} from '@genshin-optimizer/engine/optimizers/team'
+import {
+  teamOptMembers,
+  withAttackStates,
+  withStatesByHand,
+} from '@genshin-optimizer/engine/team'
 import type { MainSubStatKey } from '@genshin-optimizer/gi/consts'
 import {
   allMainSubStatKeys,
@@ -21,25 +28,18 @@ import {
   useDBMeta,
   useOptConfig,
 } from '@genshin-optimizer/gi/db-ui'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import { DataContext, OptTargetContext } from '@genshin-optimizer/gi/ui'
 import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { forEachNodes } from '@genshin-optimizer/gi/wr'
-import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import GroupsIcon from '@mui/icons-material/Groups'
 import {
-  Alert,
   alpha,
   Box,
   Button,
   ButtonBase,
-  CardContent,
-  CardHeader,
-  Divider,
   Skeleton,
-  Stack,
   Typography,
-  useMediaQuery,
-  useTheme,
 } from '@mui/material'
 import type { TFunction } from 'i18next'
 import type { ContextType, ReactNode } from 'react'
@@ -54,12 +54,8 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
-import {
-  defaultRotationTime,
-  formatGain,
-  formatRateFull,
-  formatShare,
-} from '../TeamOptimize/format'
+import { useBuffsByHand } from '../Buffs/useBuffsByHand'
+import { formatRateFull, formatShare } from '../TeamOptimize/format'
 import {
   manualAttacksKey,
   playedKey,
@@ -67,10 +63,22 @@ import {
   rotationIdOf,
   storageKey,
 } from '../TeamOptimize/rotationStore'
-import { useTeamOpt } from '../TeamOptimize/useTeamOpt'
-import { figuresAt, loadoutDynValues } from './rotationTargetNodes'
+import {
+  focusSx,
+  hairline,
+  quickSx,
+  selectedSx,
+  tokens,
+  type,
+} from '../TeamOptimize/ui'
+import type { AssumedFrom } from '../TeamOptimize/useAssumedRotation'
+import { assumedFrom } from '../TeamOptimize/useAssumedRotation'
+import { useTeamFigures } from '../TeamOptimize/useTeamFigures'
+import { BuildFigure } from './Tabs/TabOptimize/Components/BuildFigure'
+import { TargetLine } from './Tabs/TabOptimize/Components/TargetLine'
+import { TeamOptimizeAdvice } from './Tabs/TabOptimize/Components/TeamOptimizeAdvice'
 
-/** The rotation's damage with the current builds, per rotation: the team's and the member's own */
+/** The rotation's DPS with the current builds: the team's and the member's own */
 export interface RotationFigures {
   team: number
   member: number
@@ -95,8 +103,17 @@ export interface RotationTargetInfo {
    * Automatic ER never chosen): opening it once plays it, and the figures then change to its own
    */
   stale: boolean
+  /**
+   * What the member's figures have its buffs from: the team's rotation, the switches beside attacks
+   * entered by hand, or the rotation assumed for a team without one (undefined: none can be played)
+   */
+  buffsFrom: 'rotation' | 'switches' | AssumedFrom | undefined
   /** With the current builds (undefined: being worked out, or nothing asked for them) */
   figures: RotationFigures | undefined
+  /** The same with the buffs set by hand on the member's pages: what its target is worth */
+  targetFigures: RotationFigures | undefined
+  /** What `figures` were found with */
+  settings: EvaluationSettings | undefined
   /** The member's rotation formulas, when the target is a rotation one (once worked out) */
   target: MemberRotationTarget | undefined
   /** The formulas now, worked out if they are not yet (for a run) */
@@ -116,6 +133,49 @@ export function useRotationTarget() {
   return useContext(RotationTargetContext)
 }
 
+/** The rotation's damage with the buffs set by hand for a member's Optimize tab (as it is without any) */
+function useEvaluationByHand(
+  teamId: string,
+  who: string,
+  byHand: ReturnType<typeof useBuffsByHand>,
+  evaluation: TeamOptEvaluation | undefined,
+  settings: EvaluationSettings | undefined
+) {
+  const database = useDatabase()
+  const { gender } = useDBMeta()
+  const [found, setFound] = useState<{
+    who: string
+    evaluation: TeamOptEvaluation | undefined
+  }>()
+  useEffect(() => {
+    if (!settings || !byHand.length) return undefined
+    let cancelled = false
+    previewEvaluation(
+      database,
+      teamId,
+      gender,
+      {
+        ...settings,
+        attacks: withStatesByHand(
+          settings.attacks,
+          byHand,
+          teamOptMembers(database, teamId)
+        ),
+      },
+      () => cancelled
+    )
+      .catch(() => undefined)
+      .then((evaluation) => {
+        if (!cancelled) setFound({ who, evaluation })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [database, teamId, gender, who, byHand, settings])
+  // (the one before, for the moment the first takes to work out)
+  return byHand.length && found?.who === who ? found.evaluation : evaluation
+}
+
 /**
  * Works out a member's part of Team optimize's rotation for its own page: its figures for the
  * target picker, and its formulas once the member's target is a rotation one. Both are worked
@@ -128,51 +188,58 @@ export function RotationTargetProvider({ children }: { children: ReactNode }) {
   const {
     teamId,
     teamChar: { key: characterKey, optConfigId },
-    loadoutDatum,
   } = useContext(TeamCharacterContext)
   const { teamData } = useContext(DataContext)
   const { optimizationTarget, statFilters } = useOptConfig(optConfigId) ?? {}
-  const [teamOpt] = useTeamOpt(teamId)
   const scope = teamRotationScope(optimizationTarget)
-  const hasRotation = Object.values(teamOpt.attacks).some(
-    (list) => !!list?.length
+  const [requests, setRequests] = useState(0)
+  const request = useCallback(() => {
+    setRequests((n) => n + 1)
+    return () => setRequests((n) => n - 1)
+  }, [])
+  const {
+    teamOpt,
+    hasRotation,
+    rotationTime,
+    timed,
+    evaluation,
+    evaluatedTime,
+    settings,
+    failed,
+    attackStates,
+  } = useTeamFigures(teamId, teamData, !!scope || requests > 0)
+  const who = `${teamId}|${characterKey}`
+  const byHand = useBuffsByHand(teamId, characterKey)
+  const evaluationByHand = useEvaluationByHand(
+    teamId,
+    who,
+    byHand,
+    evaluation,
+    settings
   )
   const attacks = teamOpt.attacks[characterKey]?.length ?? 0
-  const rotationTime = teamOpt.rotationTime ?? defaultRotationTime
+  const buffsFrom = timed
+    ? 'rotation'
+    : hasRotation
+      ? 'switches'
+      : assumedFrom(database, teamId)
 
-  // What has been worked out for the team's data, rotation and the member's requirements as
-  // they are: any change of them starts afresh (the member's own requirements are among the
-  // formulas', the team's data changes with every build and switch)
+  // The member's formulas for the team's data, rotation and its requirements as they are: any
+  // change of them starts afresh (the team's data changes with every build and switch)
   const cache = useMemo(
-    () =>
-      ({}) as {
-        figures?: RotationFigures | null
-        target?: MemberRotationTarget | null
-      },
-    [database, gender, teamId, characterKey, teamData, teamOpt, statFilters]
+    () => ({}) as { target?: MemberRotationTarget | null },
+    [
+      database,
+      gender,
+      teamId,
+      characterKey,
+      teamData,
+      teamOpt,
+      statFilters,
+      attackStates,
+      byHand,
+    ]
   )
-  const getFigures = useCallback((): RotationFigures | undefined => {
-    if (cache.figures === undefined) {
-      cache.figures = null
-      if (hasRotation)
-        try {
-          const evaluation = evaluateTeamRotation(
-            database,
-            teamId,
-            gender,
-            teamOptCurrentSettings(database, teamId, teamOpt)
-          )
-          if (evaluation)
-            cache.figures = {
-              team: evaluation.total,
-              member: evaluation.members[characterKey] ?? 0,
-            }
-        } catch (e) {
-          console.error(e)
-        }
-    }
-    return cache.figures ?? undefined
-  }, [cache, hasRotation, database, teamId, gender, teamOpt, characterKey])
   const getTarget = useCallback((): MemberRotationTarget | undefined => {
     if (cache.target === undefined) {
       cache.target = null
@@ -184,21 +251,35 @@ export function RotationTargetProvider({ children }: { children: ReactNode }) {
               teamId,
               gender,
               characterKey,
-              teamOpt
+              teamOpt,
+              attackStates,
+              byHand.length
+                ? {
+                    attacks: withStatesByHand(
+                      withAttackStates(teamOpt.attacks, attackStates),
+                      byHand,
+                      teamOptMembers(database, teamId)
+                    ),
+                  }
+                : undefined
             ) ?? null
         } catch (e) {
           console.error(e)
         }
     }
     return cache.target ?? undefined
-  }, [cache, hasRotation, database, teamId, gender, teamOpt, characterKey])
+  }, [
+    cache,
+    hasRotation,
+    database,
+    teamId,
+    gender,
+    teamOpt,
+    characterKey,
+    attackStates,
+    byHand,
+  ])
 
-  const [requests, setRequests] = useState(0)
-  const request = useCallback(() => {
-    setRequests((n) => n + 1)
-    return () => setRequests((n) => n - 1)
-  }, [])
-  const wanted = hasRotation && (!!scope || requests > 0)
   const rid = rotationIdOf(teamId)
   const stale =
     hasRotation &&
@@ -213,48 +294,42 @@ export function RotationTargetProvider({ children }: { children: ReactNode }) {
       : scope === 'member' && !attacks
         ? 'noAttacks'
         : undefined
-  // The saved attacks are played again first when Team optimize would on opening (its Burst
-  // cadence or enemy changed since they were played): the figures are then the ones it shows
-  const { i18n } = useTranslation('charNames_gen')
-  useEffect(() => {
-    if (!wanted) return undefined
-    const id = setTimeout(
-      () =>
-        void import('../TeamOptimize/rotationReplay.js').then(
-          ({ refreshSavedRotation }) =>
-            refreshSavedRotation(database, teamId, { i18n, gender })
-        ),
-      0
-    )
-    return () => clearTimeout(id)
-  }, [wanted, database, teamId, i18n, gender, teamOpt])
   // what was last worked out (kept while the next is: no flicker), for this member only
   const [shown, setShown] = useState<{
     who: string
-    figures?: RotationFigures
     target?: MemberRotationTarget
   }>()
-  const who = `${teamId}|${characterKey}`
+  const wanted = !!scope && !issue
   useEffect(() => {
     if (!wanted) return undefined
     let timer: ReturnType<typeof setTimeout> | undefined
     const frame = requestAnimationFrame(() => {
       timer = setTimeout(() => {
-        const target = scope ? getTarget() : undefined
-        // (the formulas at the build worn: the same figures, without working the team out again)
-        // (none to be had, e.g. the rotation could not be worked out: shown as –, not as loading)
-        const figures = (target
-          ? figuresAt(target, loadoutDynValues(database, loadoutDatum))
-          : getFigures()) ?? { team: Number.NaN, member: Number.NaN }
-        startTransition(() => setShown({ who, figures, target }))
+        const target = getTarget()
+        startTransition(() => setShown({ who, target }))
       })
     })
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(timer)
     }
-  }, [wanted, scope, who, getFigures, getTarget, database, loadoutDatum])
-  const current = shown?.who === who ? shown : undefined
+  }, [wanted, who, getTarget])
+  const target = wanted && shown?.who === who ? shown.target : undefined
+  // (none to be had, e.g. the rotation could not be worked out: shown as –, not as loading)
+  const [figures, targetFigures] = useMemo(() => {
+    const figuresOf = (
+      found: TeamOptEvaluation | undefined
+    ): RotationFigures | undefined =>
+      found
+        ? {
+            team: found.total / evaluatedTime,
+            member: (found.members[characterKey] ?? 0) / evaluatedTime,
+          }
+        : failed
+          ? { team: Number.NaN, member: Number.NaN }
+          : undefined
+    return [figuresOf(evaluation), figuresOf(evaluationByHand)]
+  }, [evaluation, evaluationByHand, evaluatedTime, failed, characterKey])
 
   const value = useMemo(
     (): RotationTargetInfo => ({
@@ -264,8 +339,11 @@ export function RotationTargetProvider({ children }: { children: ReactNode }) {
       scope,
       issue,
       stale,
-      figures: hasRotation ? current?.figures : undefined,
-      target: scope && !issue ? current?.target : undefined,
+      buffsFrom,
+      figures,
+      targetFigures,
+      settings,
+      target,
       getTarget,
       request,
     }),
@@ -276,7 +354,11 @@ export function RotationTargetProvider({ children }: { children: ReactNode }) {
       scope,
       issue,
       stale,
-      current,
+      buffsFrom,
+      figures,
+      targetFigures,
+      settings,
+      target,
       getTarget,
       request,
     ]
@@ -381,31 +463,22 @@ const staleText = (t: TFunction) =>
   )
 
 /** A rotation target with nothing to optimize, or not set up by Team optimize yet: the way there */
-export function RotationTargetIssue() {
+export function useRotationNote():
+  | { severity: 'info' | 'warning'; text: string }
+  | undefined {
   const { t } = useTranslation('page_character_optimize')
   const issue = useRotationIssueText()
   const stale = !!useRotationTarget()?.stale
   const text = issue || (stale ? staleText(t) : '')
-  const { teamId } = useContext(TeamCharacterContext)
-  if (!text) return null
-  return (
-    <Alert
-      severity={issue ? 'warning' : 'info'}
-      action={
-        <Button
-          component={RouterLink}
-          to={`/teams/${teamId}/optimize`}
-          size="small"
-          color="inherit"
-          sx={{ whiteSpace: 'nowrap' }}
-        >
-          {t('rotationTarget.openTeamOpt', 'Open Team optimize')}
-        </Button>
-      }
-    >
-      {text}
-    </Alert>
-  )
+  return text ? { severity: issue ? 'warning' : 'info', text } : undefined
+}
+export function RotationTargetIssue() {
+  const note = useRotationNote()
+  return note ? (
+    <TeamOptimizeAdvice severity={note.severity}>
+      {note.text}
+    </TeamOptimizeAdvice>
+  ) : null
 }
 
 /** A generated build's figure for the rotation target, and its change from the current build */
@@ -414,26 +487,14 @@ export function RotationBuildFigure({ value }: { value: number }) {
   const scope = rotation?.scope
   const name = useRotationTargetName(scope)
   if (!rotation || !scope) return null
-  const current = rotation.figures?.[scope]
-  const gain =
-    current && current > 0 ? (value * rotation.rotationTime) / current - 1 : 0
+  const current = rotation.targetFigures?.[scope]
+  const gain = current && current > 0 ? value / current - 1 : 0
   return (
-    <Box
-      component="span"
-      sx={{ fontWeight: 400, display: 'inline-flex', gap: 0.75, ml: 1 }}
-    >
-      <span>
-        {name} {formatRateFull(value, 1)}
-      </span>
-      {current !== undefined && Math.abs(gain) >= 0.0005 && (
-        <Box
-          component="span"
-          sx={{ color: gain > 0 ? 'success.light' : 'error.light' }}
-        >
-          {formatGain(gain)}
-        </Box>
-      )}
-    </Box>
+    <BuildFigure
+      name={name}
+      value={formatRateFull(value, 1)}
+      gain={current ? gain : undefined}
+    />
   )
 }
 
@@ -455,105 +516,117 @@ export function RotationTargetChoices({
   const request = rotation?.request
   useEffect(() => request?.(), [request])
   if (!rotation) return null
-  const { hasRotation, attacks, rotationTime, figures } = rotation
+  const { hasRotation, attacks, targetFigures: figures } = rotation
   const chosen = teamRotationScope(selected)
-  const link = (
-    <Button
-      component={RouterLink}
-      to={`/teams/${teamId}/optimize`}
-      size="small"
-      variant="outlined"
-      color="info"
-      sx={{ flexShrink: 0 }}
-    >
-      {t('rotationTarget.openTeamOpt', 'Open Team optimize')}
-    </Button>
-  )
   return (
-    <CardThemed bgt="light">
-      <CardHeader
-        avatar={<GroupsIcon />}
-        title={t('rotationTarget.title', 'Team rotation')}
-        subheader={
-          hasRotation
-            ? t('rotationTarget.subtitle', {
-                defaultValue:
-                  'Team optimize’s rotation: every hit with its timing and buffs, the rest of the team in their current builds.',
-              })
-            : t('rotationTarget.none', {
-                defaultValue:
-                  'Write the team’s rotation on Team optimize to optimize {{name}} for it: every hit with its timing and buffs.',
-                name,
-              })
-        }
-        action={link}
-        titleTypographyProps={{ variant: 'subtitle1' }}
-        subheaderTypographyProps={{ variant: 'caption' }}
-        sx={{ '& .MuiCardHeader-action': { alignSelf: 'center', m: 0 } }}
-      />
-      {hasRotation && (
-        <>
-          <Divider />
-          <CardContent
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-              gap: 1,
-            }}
+    <Box
+      component="section"
+      sx={{ border: hairline, borderRadius: tokens.radius.inset }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          columnGap: 1,
+          rowGap: 0.75,
+          px: 1.25,
+          py: 1,
+        }}
+      >
+        <GroupsIcon sx={{ color: 'text.secondary' }} />
+        <Box sx={{ flex: '1 1 240px', minWidth: 0 }}>
+          <Typography
+            component="h3"
+            sx={{ fontSize: 13.5, fontWeight: 650, lineHeight: '18px' }}
           >
-            <ChoiceTile
-              title={t('rotationTarget.teamDps', 'Team DPS')}
-              value={figures && formatRateFull(figures.team, rotationTime)}
-              detail={t('rotationTarget.teamDetail', {
-                defaultValue:
-                  'Everything the team deals, so the buffs {{name}} gives count too',
-                name,
-              })}
-              selected={chosen === 'team'}
-              onClick={() => onSelect([...teamRotationTargets.team])}
-            />
-            <ChoiceTile
-              title={t('rotationTarget.memberDps', {
-                defaultValue: "{{name}}'s DPS",
-                name,
-              })}
-              value={
-                attacks
-                  ? figures && formatRateFull(figures.member, rotationTime)
-                  : '–'
-              }
-              detail={
-                attacks
-                  ? t('rotationTarget.memberDetail', {
-                      defaultValue: '{{name}}’s own hits only{{share}}',
-                      name,
-                      share:
-                        figures && figures.team > 0
-                          ? ` · ${formatShare(figures.member / figures.team)}`
-                          : '',
-                    })
-                  : t('rotationTarget.noAttacks', {
-                      defaultValue: 'No attacks of {{name}}’s in the rotation',
-                      name,
-                    })
-              }
-              selected={chosen === 'member'}
-              disabled={!attacks}
-              onClick={() => onSelect([...teamRotationTargets.member])}
-            />
-            {rotation.stale && (
-              <Typography
-                variant="caption"
-                color="info.light"
-                sx={{ gridColumn: '1 / -1' }}
-              >
-                {staleText(t)}
-              </Typography>
-            )}
-          </CardContent>
-        </>
+            {t('rotationTarget.title', 'Team rotation')}
+          </Typography>
+          <Typography sx={type.label}>
+            {hasRotation
+              ? t('rotationTarget.subtitle', {
+                  defaultValue:
+                    'Team optimize’s rotation: every hit with its timing and buffs, the rest of the team in their current builds.',
+                })
+              : t('rotationTarget.none', {
+                  defaultValue:
+                    'Write the team’s rotation on Team optimize to optimize {{name}} for it: every hit with its timing and buffs.',
+                  name,
+                })}
+          </Typography>
+        </Box>
+        <Button
+          component={RouterLink}
+          to={`/teams/${teamId}/optimize`}
+          size="small"
+          variant="outlined"
+          color="inherit"
+          sx={{ flexShrink: 0 }}
+        >
+          {t('rotationTarget.openTeamOpt', 'Open Team optimize')}
+        </Button>
+      </Box>
+      {hasRotation && (
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1fr)',
+              sm: 'repeat(2, minmax(0, 1fr))',
+            },
+            gap: 1,
+            px: 1.25,
+            pb: 1.25,
+          }}
+        >
+          <ChoiceTile
+            title={t('rotationTarget.teamDps', 'Team DPS')}
+            value={figures && formatRateFull(figures.team, 1)}
+            detail={t('rotationTarget.teamDetail', {
+              defaultValue:
+                'Everything the team deals, so the buffs {{name}} gives count too',
+              name,
+            })}
+            selected={chosen === 'team'}
+            onClick={() => onSelect([...teamRotationTargets.team])}
+          />
+          <ChoiceTile
+            title={t('rotationTarget.memberDps', {
+              defaultValue: "{{name}}'s DPS",
+              name,
+            })}
+            value={attacks ? figures && formatRateFull(figures.member, 1) : '–'}
+            detail={
+              attacks
+                ? t('rotationTarget.memberDetail', {
+                    defaultValue: '{{name}}’s own hits only{{share}}',
+                    name,
+                    share:
+                      figures && figures.team > 0
+                        ? ` · ${formatShare(figures.member / figures.team)}`
+                        : '',
+                  })
+                : t('rotationTarget.noAttacks', {
+                    defaultValue: 'No attacks of {{name}}’s in the rotation',
+                    name,
+                  })
+            }
+            selected={chosen === 'member'}
+            disabled={!attacks}
+            onClick={() => onSelect([...teamRotationTargets.member])}
+          />
+          {rotation.stale && (
+            <Typography
+              variant="caption"
+              color="info.light"
+              sx={{ gridColumn: '1 / -1' }}
+            >
+              {staleText(t)}
+            </Typography>
+          )}
+        </Box>
       )}
-    </CardThemed>
+    </Box>
   )
 }
 
@@ -579,36 +652,25 @@ function ChoiceTile({
       disabled={disabled}
       aria-pressed={selected}
       sx={(theme) => ({
+        ...quickSx,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
-        gap: 0.5,
-        p: 1.5,
+        gap: 0.25,
+        px: 1.5,
+        py: 1.25,
         minWidth: 0,
         textAlign: 'left',
-        borderRadius: 1,
-        border: `1px solid ${
-          selected
-            ? theme.palette.success.main
-            : alpha(theme.palette.text.primary, 0.14)
-        }`,
-        bgcolor: selected
-          ? alpha(theme.palette.success.main, 0.08)
-          : 'transparent',
+        borderRadius: tokens.radius.control,
+        ...(selected
+          ? selectedSx(theme)
+          : {
+              bgcolor: alpha(giTokens.parchment, 0.03),
+              boxShadow: `inset 0 0 0 1px ${tokens.hairlineStrong}`,
+              '&:hover': { bgcolor: alpha(giTokens.parchment, 0.07) },
+            }),
         opacity: disabled ? 0.55 : 1,
-        transition: 'border-color 120ms, background-color 120ms',
-        '&:hover': {
-          borderColor: selected
-            ? theme.palette.success.main
-            : alpha(theme.palette.text.primary, 0.32),
-          bgcolor: selected
-            ? alpha(theme.palette.success.main, 0.12)
-            : alpha(theme.palette.text.primary, 0.04),
-        },
-        '&.Mui-focusVisible': {
-          outline: `2px solid ${theme.palette.info.main}`,
-          outlineOffset: 2,
-        },
+        ...focusSx,
       })}
     >
       <Box
@@ -632,12 +694,6 @@ function ChoiceTile({
             {value}
           </Typography>
         )}
-        {selected && (
-          <CheckCircleIcon
-            color="success"
-            sx={{ fontSize: 18, alignSelf: 'center' }}
-          />
-        )}
       </Box>
       <Typography component="span" variant="caption" color="text.secondary">
         {detail}
@@ -647,36 +703,27 @@ function ChoiceTile({
 }
 
 /** A rotation target on the target button: Team rotation, its name, and its figure */
-export function RotationTargetDisplay({ scope }: { scope: TeamRotationScope }) {
+export function RotationTargetDisplay({
+  scope,
+  noFigure,
+}: {
+  scope: TeamRotationScope
+  /** (its figure stands beside the button) */
+  noFigure?: boolean
+}) {
   const { t } = useTranslation('page_character_optimize')
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const rotation = useRotationTarget()
   const issue = !!rotation?.issue
-  const figure = issue ? undefined : rotation?.figures?.[scope]
+  const figure =
+    issue || noFigure ? undefined : rotation?.targetFigures?.[scope]
   return (
-    <Stack
-      direction="row"
-      divider={<Divider orientation="vertical" flexItem />}
-      spacing={0.5}
+    <TargetLine
+      icon={<GroupsIcon />}
+      color={issue ? 'warning' : undefined}
+      from={t('rotationTarget.title', 'Team rotation')}
     >
-      <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-        <GroupsIcon />
-        {!isMobile && <span>{t('rotationTarget.title', 'Team rotation')}</span>}
-      </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-        <SqBadge
-          color={issue ? 'warning' : 'success'}
-          sx={{ whiteSpace: 'normal' }}
-        >
-          <strong>
-            <RotationTargetName scope={scope} />
-          </strong>
-          {figure !== undefined && (
-            <span> {formatRateFull(figure, rotation?.rotationTime)}</span>
-          )}
-        </SqBadge>
-      </Box>
-    </Stack>
+      <RotationTargetName scope={scope} />
+      {figure !== undefined && <> {formatRateFull(figure, 1)}</>}
+    </TargetLine>
   )
 }

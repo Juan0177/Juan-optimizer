@@ -30,6 +30,7 @@ import {
   Button,
   Divider,
   Drawer,
+  GlobalStyles,
   IconButton,
   ListItemIcon,
   ListItemText,
@@ -143,7 +144,7 @@ function NavCount({ count }: { count: number }) {
         textAlign: 'center',
       }}
     >
-      {count}
+      {count.toLocaleString()}
     </Box>
   )
 }
@@ -419,7 +420,7 @@ function Brand({
         alignItems: 'center',
         gap: 1.25,
         pr: 1,
-        borderRadius: 1.5,
+        borderRadius: 1,
         color: 'text.primary',
         textDecoration: 'none',
         flexShrink: compact ? 1 : 0,
@@ -524,6 +525,8 @@ function SideHeader({
   )
   return (
     <>
+      {/* juanlab: niente barra in alto, le parti che restano in vista (--site-header) salgono fino al bordo */}
+      <GlobalStyles styles={{ 'html:root': { '--site-header': '0px' } }} />
       <Box
         component="nav"
         aria-label={t('mainNav')}

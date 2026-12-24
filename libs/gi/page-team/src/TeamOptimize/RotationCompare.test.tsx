@@ -54,6 +54,8 @@ const mockRun =
     ) => Promise<ScenarioRunResult>
   >()
 const mockApply = vi.fn<(args: { scenario: RotationScenario }) => boolean>()
+const mockUndo = vi.fn()
+const mockToast = vi.fn<(toast: { undo: () => void }) => void>()
 
 vi.mock('./rotationScenarioRun', () => ({
   previewRotationScenario: (
@@ -89,6 +91,7 @@ vi.mock('./MemberAvatar', () => ({
 }))
 vi.mock('./rotationStore', () => ({
   kqmRotationId: (id: string) => `${id}_kqm`,
+  keepRotations: () => mockUndo,
   playedRotationKey: (text: string) => text,
   useRotationSettings: () => ({
     opener: '',
@@ -120,6 +123,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
 vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useNumWorkers: () => [2],
+  showUndoToast: (toast: { undo: () => void }) => mockToast(toast),
   WeaponName: ({ weaponKey }: { weaponKey: string }) => <>{weaponKey}</>,
   ArtifactSetName: ({ setKey }: { setKey: string }) => <>{setKey}</>,
 }))
@@ -330,9 +334,7 @@ describe('RotationCompare', () => {
 
     // Apply #1 winner
     const applyButtons = screen.getAllByRole('button', { name: 'Apply' })
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
     fireEvent.click(applyButtons[0])
-    confirm.mockRestore()
 
     expect(mockApply).toHaveBeenCalledTimes(1)
     const appliedScenario = mockApply.mock.calls[0][0].scenario
@@ -343,6 +345,8 @@ describe('RotationCompare', () => {
     })
     expect(appliedScenario.text).toContain('Zibai E N1 Q/N4 N4 E')
     expect(onApplied).toHaveBeenCalledWith(appliedScenario.text)
+    // (applied at once, and taken back with Undo)
+    expect(mockToast.mock.calls[0][0].undo).toBe(mockUndo)
   })
 
   it('streams live sub-step progress, marks pending rows Queued, and warm-starts from base run', async () => {

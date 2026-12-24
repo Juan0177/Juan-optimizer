@@ -7,7 +7,7 @@ import {
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
 import type { ICharacter } from '@genshin-optimizer/gi/good'
-import { getTeamDataCalc } from '@genshin-optimizer/gi/ui'
+import { followMemberPages, getTeamDataCalc } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import type { Data } from '@genshin-optimizer/gi/wr'
 import { getBuildTcArtifactData } from '@genshin-optimizer/gi/wr'
@@ -30,10 +30,16 @@ export default function useCompareData(): undefined | UIData {
   const [dbDirty, setDbDirty] = useForceUpdate()
   const dbDirtyDeferred = useDeferredValue(dbDirty)
 
-  useEffect(
-    () => (teamId ? database.teams.follow(teamId, setDbDirty) : undefined),
-    [teamId, setDbDirty, database]
-  )
+  useEffect(() => {
+    if (!teamId) return undefined
+    const off = [
+      database.teams.follow(teamId, setDbDirty),
+      followMemberPages(database, teamId, setDbDirty),
+    ]
+    return () => {
+      for (const f of off) f()
+    }
+  }, [teamId, setDbDirty, database])
 
   useEffect(() => {
     if (!dbDirty) return () => {}

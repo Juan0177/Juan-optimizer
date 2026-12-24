@@ -1,7 +1,20 @@
 import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
+import type {
+  ArtifactSetKey,
+  CharacterKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
+import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import { cadenceReplay, refreshSavedRotation } from './rotationReplay'
+import {
+  changedMembers,
+  membersKey,
+  noteHandEdit,
+  storageKey,
+  writeStored,
+} from './rotationStore'
 import {
   i18nStub,
   replayTeam,
@@ -36,7 +49,15 @@ function setup() {
       i18n: i18nStub,
       gender: 'F',
     })
-  return { database, teamId, apply, bennettEvery, burstHits, refresh }
+  return {
+    database,
+    teamId,
+    setTeamOpt,
+    apply,
+    bennettEvery,
+    burstHits,
+    refresh,
+  }
 }
 
 describe('refreshing the saved rotation away from its writer', () => {
@@ -61,5 +82,142 @@ describe('refreshing the saved rotation away from its writer', () => {
     expect(JSON.stringify(database.teams.get(teamId)?.teamOpt?.attacks)).toBe(
       before
     )
+  })
+
+  describe('once a member changed on another page', () => {
+    function geared() {
+      const team = setup()
+      const { database, teamId } = team
+      const stat = { level: 20, substats: [], lock: false, rarity: 5 } as const
+      const wear = (
+        location: 'Bennett' | 'Sucrose',
+        setKey: ArtifactSetKey
+      ) => {
+        for (const slotKey of allArtifactSlotKeys)
+          database.arts.new({
+            ...stat,
+            setKey,
+            slotKey,
+            mainStatKey: slotKey === 'flower' ? 'hp' : 'atk_',
+            location,
+          })
+      }
+      const hold = (location: 'Bennett' | 'Sucrose', key: WeaponKey) =>
+        database.weapons.new({
+          key,
+          level: 90,
+          ascension: 6,
+          refinement: 5,
+          location,
+          lock: false,
+        })
+      const teamOpt = () => database.teams.get(teamId)!.teamOpt!
+      const damage = () =>
+        evaluateTeamRotation(database, teamId, 'F', {
+          arts: {},
+          attacks: teamOpt().attacks,
+        })!.total
+      const changed = () => changedMembers(database as never, teamId)
+      return { ...team, wear, hold, teamOpt, damage, changed }
+    }
+
+    it.each([
+      [
+        'a set',
+        ({ wear }: ReturnType<typeof geared>) =>
+          wear('Sucrose', 'ViridescentVenerer'),
+      ],
+      [
+        'a weapon',
+        ({ hold }: ReturnType<typeof geared>) =>
+          hold('Sucrose', 'ThrillingTalesOfDragonSlayers'),
+      ],
+      [
+        'a constellation',
+        ({ database }: ReturnType<typeof geared>) =>
+          database.chars.set('Bennett', (char) => {
+            char.constellation = 6
+          }),
+      ],
+    ])('plays it again with %s, as using it now would', async (_, change) => {
+      const team = geared()
+      team.apply()
+      const before = team.teamOpt().attacks
+      expect(team.changed()).toBe(false)
+      change(team)
+      expect(team.changed()).toBe(true)
+      expect(await team.refresh()).toBe(true)
+      expect(team.changed()).toBe(false)
+      expect(team.teamOpt().attacks).not.toEqual(before)
+      const [attacks, damage] = [team.teamOpt().attacks, team.damage()]
+      // (played from nothing with the same members)
+      writeStored(team.database as never, membersKey(team.teamId), null)
+      expect(await team.refresh()).toBe(true)
+      expect(team.teamOpt().attacks).toEqual(attacks)
+      expect(team.damage()).toBe(damage)
+      expect(await team.refresh()).toBe(false)
+    })
+
+    it('leaves it alone for a level, a single piece or the party’s order', () => {
+      const team = geared()
+      const { database, teamId, changed } = team
+      team.apply()
+      database.chars.set('Bennett', (char) => {
+        char.talent.burst = 10
+      })
+      database.arts.new({
+        setKey: 'ViridescentVenerer',
+        slotKey: 'plume',
+        rarity: 5,
+        level: 20,
+        mainStatKey: 'atk',
+        substats: [],
+        location: 'Sucrose',
+        lock: false,
+      })
+      expect(changed()).toBe(false)
+      database.teams.set(teamId, (t) => {
+        t.loadoutData = [...t.loadoutData].reverse()
+      })
+      expect(changed()).toBe(false)
+    })
+
+    it('leaves attacks edited by hand alone', async () => {
+      const team = geared()
+      team.apply()
+      noteHandEdit(team.database as never, team.teamId)
+      team.setTeamOpt((o) => {
+        o.attacks.Bennett!.pop()
+      })
+      const { attacks } = team.teamOpt()
+      team.wear('Sucrose', 'ViridescentVenerer')
+      expect(team.changed()).toBe(false)
+      expect(await team.refresh()).toBe(false)
+      expect(team.teamOpt().attacks).toBe(attacks)
+    })
+
+    it('does not count as an edit of the team', async () => {
+      const team = geared()
+      team.apply()
+      const { database, teamId } = team
+      database.teams.set(teamId, (t) => {
+        t.lastEdit = 1000
+      })
+      team.wear('Sucrose', 'ViridescentVenerer')
+      expect(await team.refresh()).toBe(true)
+      expect(database.teams.get(teamId)!.lastEdit).toBe(1000)
+    })
+
+    it('tries one that can’t be played only once', async () => {
+      const team = geared()
+      team.apply()
+      const { attacks } = team.teamOpt()
+      writeStored(team.database as never, storageKey(team.teamId), 'Nobody')
+      team.wear('Sucrose', 'ViridescentVenerer')
+      expect(team.changed()).toBe(true)
+      expect(await team.refresh()).toBe(false)
+      expect(team.changed()).toBe(false)
+      expect(team.teamOpt().attacks).toBe(attacks)
+    })
   })
 })

@@ -1,5 +1,5 @@
 import { useForceUpdate } from '@genshin-optimizer/common/react-util'
-import { CardThemed } from '@genshin-optimizer/common/ui'
+import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
 import {
   bulkCatTotal,
   clamp,
@@ -47,14 +47,14 @@ import { artifactFilterConfigs } from '@genshin-optimizer/gi/util'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import { dynamicData, mergeData, optimize } from '@genshin-optimizer/gi/wr'
 import AddIcon from '@mui/icons-material/Add'
+import type { Theme } from '@mui/material'
 import {
   Alert,
   Box,
-  CardContent,
-  Grid,
   Pagination,
   Skeleton,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
 import { Stack } from '@mui/system'
 import {
@@ -67,6 +67,8 @@ import {
   useState,
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { Panel, type } from '../../../TeamOptimize/ui'
+import { Beside } from '../../Beside'
 import {
   RotationTargetIssue,
   useRotationTarget,
@@ -76,7 +78,6 @@ import { rotationDps, rotationRequirements } from '../../rotationTargetNodes'
 import ArtifactSetConfig from '../TabOptimize/Components/ArtifactSetConfig'
 import BonusStatsCard from '../TabOptimize/Components/BonusStatsCard'
 import MainStatSelectionCard from '../TabOptimize/Components/MainStatSelectionCard'
-import { OptCharacterCard } from '../TabOptimize/Components/OptCharacterCard'
 import { MultiTargetCard } from '../TabOptimize/Components/OptSettingsCards'
 import {
   SettingsCard,
@@ -91,7 +92,7 @@ import {
 } from './ImproveSections'
 import { SubstatValueCard } from './SubstatValueCard'
 import { setRulesPredicate } from './setRules'
-import UpgradeOptChartCard from './UpgradeOptChartCard'
+import UpgradeOptChartCard, { UpgradeChartLegend } from './UpgradeOptChartCard'
 import { canReshape, UpOptCalculatorV2 } from './upOpt'
 
 const filterOptionReducer = (
@@ -115,8 +116,6 @@ export default function TabUpopt() {
   )
 
   const [artifactIdToEdit, setArtifactIdToEdit] = useState<string | undefined>()
-
-  const activeCharKey = database.teams.getActiveTeamChar(teamId)!.key
 
   const noArtifact = useMemo(() => !database.arts.values.length, [database])
 
@@ -310,7 +309,7 @@ export default function TabUpopt() {
     const workerData = uiDataForTeam(
       teamDataLocal.teamData,
       gender,
-      activeCharKey
+      teamDataLocal.activeKey
     )[characterKey]?.target.data[0]
     if (!workerData) return
     Object.assign(workerData, mergeData([workerData, dynamicData])) // Mark art fields as dynamic
@@ -437,7 +436,6 @@ export default function TabUpopt() {
     teamId,
     teamCharId,
     gender,
-    activeCharKey,
     characterKey,
     filteredArts,
     filterOption,
@@ -542,27 +540,39 @@ export default function TabUpopt() {
     return data && teamData && { data, teamData }
   }, [data, teamData])
 
-  const pagination = numPages > 1 && (
-    <CardThemed bgt="light">
-      <CardContent>
-        <Grid container>
-          <Grid item flexGrow={1}>
-            <Pagination
-              count={numPages}
-              page={currentPageIndex + 1}
-              onChange={setPage}
-            />
-          </Grid>
-          <Grid item>
-            <ShowingArt
-              numShowing={indexes.length}
-              total={upOptCalc?.candidates.length ?? 0}
-            />
-          </Grid>
-        </Grid>
-      </CardContent>
-    </CardThemed>
-  )
+  const phone = useMediaQuery((theme: Theme) => theme.breakpoints.down('sm'))
+  const resultsBar = (first: boolean) =>
+    !!indexes.length &&
+    (first || numPages > 1) && (
+      <Panel
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          columnGap: 2,
+          rowGap: 1,
+          py: 1,
+        }}
+      >
+        {numPages > 1 && (
+          <Pagination
+            count={numPages}
+            page={currentPageIndex + 1}
+            onChange={setPage}
+            siblingCount={phone ? 0 : 1}
+          />
+        )}
+        <ShowingArt
+          numShowing={indexes.length}
+          total={upOptCalc?.candidates.length ?? 0}
+        />
+        {first && (
+          <UpgradeChartLegend
+            constrained={(upOptCalc?.obj.threshold.length ?? 0) > 1}
+          />
+        )}
+      </Panel>
+    )
 
   const setTarget = useCallback(
     (optimizationTarget: string[]) =>
@@ -597,21 +607,21 @@ export default function TabUpopt() {
   }, [optConfig, upOptReshape, upOptDefine])
 
   return (
-    <Box display="flex" flexDirection="column" gap={1}>
+    <Box display="flex" flexDirection="column" gap={1.5}>
       {noArtifact && <NoArtWarning />}
       {dataContext && (
         <DataContext.Provider value={dataContext}>
-          <Stack spacing={1}>
+          <Stack spacing={1.5}>
             {/* 1. What to improve */}
             <ImproveToolbar
               optimizationTarget={optimizationTarget}
               setTarget={setTarget}
             />
-            {/* 2. Which substats help it most, and which artifacts to look at */}
+            {/* 2. Which substats help it most, beside 3. the artifacts worth leveling */}
             <Box
               sx={{
                 display: 'grid',
-                gap: 1,
+                gap: 1.5,
                 gridTemplateColumns: {
                   xs: 'minmax(0, 1fr)',
                   lg: 'minmax(0, 5fr) minmax(0, 6fr)',
@@ -619,154 +629,169 @@ export default function TabUpopt() {
                 alignItems: 'start',
               }}
             >
-              <SubstatValueCard />
-              <UpgradeSearchCard
-                levelTotal={levelTotal['in']}
-                levelLow={upOptLevelLow}
-                levelHigh={upOptLevelHigh}
-                setLevel={(upOptLevelLow, upOptLevelHigh) =>
-                  database.optConfigs.set(optConfigId, {
-                    upOptLevelLow,
-                    upOptLevelHigh,
-                  })
-                }
-                slotKeys={slotKeys}
-                slotTotal={slotTotal}
-                setSlotKeys={(slotKeys) => filterOptionDispatch({ slotKeys })}
-                artSetKeys={artSetKeys}
-                setTotal={setTotal}
-                setArtSetKeys={(artSetKeys) =>
-                  filterOptionDispatch({ artSetKeys })
-                }
-                moreOpen={moreOpen}
-                moreCount={moreCount}
-                onToggleMore={() => setMoreOpen((open) => !open)}
-                action={
-                  <SettingsCardButton
-                    startIcon={<AddIcon />}
-                    onClick={() => setArtifactIdToEdit('new')}
+              <Beside>
+                <SubstatValueCard />
+              </Beside>
+              <Stack spacing={1.5} sx={{ minWidth: 0 }}>
+                <UpgradeSearchCard
+                  levelTotal={levelTotal['in']}
+                  levelLow={upOptLevelLow}
+                  levelHigh={upOptLevelHigh}
+                  setLevel={(upOptLevelLow, upOptLevelHigh) =>
+                    database.optConfigs.set(optConfigId, {
+                      upOptLevelLow,
+                      upOptLevelHigh,
+                    })
+                  }
+                  slotKeys={slotKeys}
+                  slotTotal={slotTotal}
+                  setSlotKeys={(slotKeys) => filterOptionDispatch({ slotKeys })}
+                  artSetKeys={artSetKeys}
+                  setTotal={setTotal}
+                  setArtSetKeys={(artSetKeys) =>
+                    filterOptionDispatch({ artSetKeys })
+                  }
+                  moreOpen={moreOpen}
+                  moreCount={moreCount}
+                  onToggleMore={() => setMoreOpen((open) => !open)}
+                  action={
+                    <SettingsCardButton
+                      startIcon={<AddIcon />}
+                      onClick={() => setArtifactIdToEdit('new')}
+                    >
+                      {t('improve.addArtifact', 'Add')}
+                    </SettingsCardButton>
+                  }
+                />
+                {/* Everything else, out of the way until asked for */}
+                {moreOpen && (
+                  <Box
+                    sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
                   >
-                    {t('improve.addArtifact', 'Add')}
-                  </SettingsCardButton>
-                }
-              />
-            </Box>
-            {/* Everything else, out of the way until asked for */}
-            {moreOpen && (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ px: 0.5 }}
-                >
-                  {t(
-                    'improve.sharedNote',
-                    "These options are shared with the Optimize tab: changing them here changes them there too. Only the level range above is the Improve tab's own."
-                  )}
-                </Typography>
-                <Box
-                  sx={{
-                    columns: { xs: 1, md: 2, xl: 3 },
-                    columnGap: 1,
-                    '& > *': { breakInside: 'avoid', mb: 1 },
-                  }}
-                >
-                  <Box>
-                    <SettingsCard title={t('settings.mainStats')}>
-                      <MainStatSelectionCard
-                        disabled={false}
-                        filteredArtIdMap={filteredArtIdMap}
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 0.25,
+                        px: 0.5,
+                        ...type.label,
+                      }}
+                    >
+                      {t('improve.shared', 'Shared with the Optimize tab')}
+                      <InfoTooltipInline
+                        title={
+                          <Typography>
+                            {t(
+                              'improve.sharedNote',
+                              "These options are shared with the Optimize tab: changing them here changes them there too. Only the level range above is the Improve tab's own."
+                            )}
+                          </Typography>
+                        }
                       />
-                    </SettingsCard>
+                    </Box>
+                    <Box
+                      sx={{
+                        columns: { xs: 1, md: 2 },
+                        columnGap: 1.5,
+                        '& > *': { breakInside: 'avoid', mb: 1.5 },
+                      }}
+                    >
+                      <Box>
+                        <SettingsCard title={t('settings.mainStats')}>
+                          <MainStatSelectionCard
+                            disabled={false}
+                            filteredArtIdMap={filteredArtIdMap}
+                          />
+                        </SettingsCard>
+                      </Box>
+                      <Box>
+                        <ArtifactSetConfig disabled={false} />
+                      </Box>
+                      <Box id="improve-constraints">
+                        <StatFilterCard disabled={false} />
+                      </Box>
+                      <Box>
+                        <CraftingCard
+                          optConfigId={optConfigId}
+                          upOptReshape={upOptReshape}
+                          upOptReshapeRolls={upOptReshapeRolls}
+                          reshapeCandidateCount={reshapeCandidateCount}
+                          upOptDefine={upOptDefine}
+                          upOptDefineSubstats={upOptDefineSubstats}
+                          defineSets={defineSets}
+                          defineFallbackSlots={defineFallbackSlots}
+                        />
+                      </Box>
+                      <Box>
+                        <BonusStatsCard />
+                      </Box>
+                      <Box>
+                        <MultiTargetCard />
+                      </Box>
+                    </Box>
                   </Box>
-                  <Box>
-                    <ArtifactSetConfig disabled={false} />
-                  </Box>
-                  <Box id="improve-constraints">
-                    <StatFilterCard disabled={false} />
-                  </Box>
-                  <Box>
-                    <CraftingCard
-                      optConfigId={optConfigId}
-                      upOptReshape={upOptReshape}
-                      upOptReshapeRolls={upOptReshapeRolls}
-                      reshapeCandidateCount={reshapeCandidateCount}
-                      upOptDefine={upOptDefine}
-                      upOptDefineSubstats={upOptDefineSubstats}
-                      defineSets={defineSets}
-                      defineFallbackSlots={defineFallbackSlots}
-                    />
-                  </Box>
-                  <Box>
-                    <OptCharacterCard characterKey={characterKey} />
-                  </Box>
-                  <Box>
-                    <BonusStatsCard />
-                  </Box>
-                  <Box>
-                    <MultiTargetCard />
-                  </Box>
-                </Box>
-              </Box>
-            )}
-            {/* 3. The artifacts worth leveling */}
-            {Object.values(equippedArts).some((a) => !a) && (
-              <Alert severity="warning">
-                <Trans t={t} i18nKey={'upOptEmptyBuild'}>
-                  You're using a partially empty build. Since the Artifact
-                  Upgrader only swaps artifacts individually, completing a set
-                  is unlikely. It's recommended to begin with a base build,
-                  preferably generated from the main Optimizer.
-                </Trans>
-              </Alert>
-            )}
-            {pagination}
-            {noArtifact && <AddArtInfo />}
-            <Suspense fallback={false}>
-              <ArtifactEditor
-                artifactIdToEdit={artifactIdToEdit}
-                cancelEdit={() => setArtifactIdToEdit(undefined)}
-                allowUpload
-              />
-            </Suspense>
-            {!!rotationScope && <RotationTargetIssue />}
-            {/* (a rotation target still being worked out, or with nothing to optimize: no verdict) */}
-            {!!optimizationTarget &&
-              !upOptCalc?.candidates.length &&
-              !(rotationScope && !rotationTarget) && (
-                <NoUpgradesAlert
-                  unmet={upOptCalc?.unmetConstraints ?? []}
-                  unfillable={upOptCalc?.unfillableSlots ?? []}
-                  funnel={funnel}
-                  onShowConstraints={showConstraints}
-                  onShowOptions={() => setMoreOpen(true)}
-                />
-              )}
-            <Suspense
-              fallback={
-                <Skeleton
-                  variant="rectangular"
-                  sx={{ width: '100%', height: 600, minHeight: 5000 }}
-                />
-              }
-            >
-              {!!upOptCalc &&
-                indexes.map(
-                  (i) =>
-                    upOptCalc.candidates[i] && (
-                      <UpgradeOptChartCard
-                        key={`${i}+${upOptCalc.candidates[i].id}`}
-                        upOptCalc={upOptCalc}
-                        ix={i}
-                        setArtifactIdToEdit={setArtifactIdToEdit}
-                        thresholds={upOptCalc.obj.threshold ?? []}
-                        objMax={maxObj0}
-                        objMin={minObj0}
-                      />
-                    )
                 )}
-            </Suspense>
-            {pagination}
+                {Object.values(equippedArts).some((a) => !a) && (
+                  <Alert severity="warning">
+                    <Trans t={t} i18nKey={'upOptEmptyBuild'}>
+                      You're using a partially empty build. Since the Artifact
+                      Upgrader only swaps artifacts individually, completing a
+                      set is unlikely. It's recommended to begin with a base
+                      build, preferably generated from the main Optimizer.
+                    </Trans>
+                  </Alert>
+                )}
+                {resultsBar(true)}
+                {noArtifact && (
+                  <AddArtInfo onAdd={() => setArtifactIdToEdit('new')} />
+                )}
+                <Suspense fallback={false}>
+                  <ArtifactEditor
+                    artifactIdToEdit={artifactIdToEdit}
+                    cancelEdit={() => setArtifactIdToEdit(undefined)}
+                    allowUpload
+                  />
+                </Suspense>
+                {!!rotationScope && <RotationTargetIssue />}
+                {/* (a rotation target still being worked out, or with nothing to optimize: no verdict) */}
+                {!!optimizationTarget &&
+                  !upOptCalc?.candidates.length &&
+                  !(rotationScope && !rotationTarget) && (
+                    <NoUpgradesAlert
+                      unmet={upOptCalc?.unmetConstraints ?? []}
+                      unfillable={upOptCalc?.unfillableSlots ?? []}
+                      funnel={funnel}
+                      onShowConstraints={showConstraints}
+                      onShowOptions={() => setMoreOpen(true)}
+                    />
+                  )}
+                <Suspense
+                  fallback={
+                    <Skeleton
+                      variant="rounded"
+                      sx={{ width: '100%', height: 1450 }}
+                    />
+                  }
+                >
+                  {!!upOptCalc &&
+                    indexes.map(
+                      (i) =>
+                        upOptCalc.candidates[i] && (
+                          <UpgradeOptChartCard
+                            key={`${i}+${upOptCalc.candidates[i].id}`}
+                            upOptCalc={upOptCalc}
+                            ix={i}
+                            setArtifactIdToEdit={setArtifactIdToEdit}
+                            thresholds={upOptCalc.obj.threshold ?? []}
+                            objMax={maxObj0}
+                            objMin={minObj0}
+                          />
+                        )
+                    )}
+                </Suspense>
+                {resultsBar(false)}
+              </Stack>
+            </Box>
           </Stack>
         </DataContext.Provider>
       )}
@@ -783,9 +808,9 @@ function ShowingArt({
 }) {
   const { t } = useTranslation('page_character_optimize')
   return (
-    <Typography color="text.secondary">
+    <Typography sx={type.label}>
       <Trans t={t} i18nKey="upOptShowingNum" count={numShowing} value={total}>
-        Showing {{ count: numShowing }} out of {{ value: total }} Artifacts
+        Showing {{ count: numShowing }} out of {{ value: total }} artifacts
       </Trans>
     </Typography>
   )

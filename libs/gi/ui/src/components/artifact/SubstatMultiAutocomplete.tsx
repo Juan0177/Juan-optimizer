@@ -1,7 +1,6 @@
 import { GeneralAutocompleteMulti } from '@genshin-optimizer/common/ui'
 import type { SubstatKey, WeaponSubstatKey } from '@genshin-optimizer/gi/consts'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
-import { Chip } from '@mui/material'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { statPercent } from '../stat/statPercent'
@@ -15,6 +14,7 @@ export function SubstatMultiAutocomplete<
   fullWidth = false,
   allSubstatKeys,
   size,
+  placeholder,
 }: {
   substatKeys: SubstatKeyParam[]
   setSubstatKeys: (keys: SubstatKeyParam[]) => void
@@ -22,6 +22,8 @@ export function SubstatMultiAutocomplete<
   fullWidth?: boolean
   allSubstatKeys: SubstatKeyParam[]
   size?: 'small' | 'medium'
+  /** In a list's toolbar: what it says while empty */
+  placeholder?: string
 }) {
   const { t } = useTranslation('artifact')
   const { t: tk } = useTranslation('statKey_gen')
@@ -44,7 +46,7 @@ export function SubstatMultiAutocomplete<
     [totals]
   )
   const toExItemLabel = useCallback(
-    (key: SubstatKeyParam) => <Chip size="small" label={totals[key]} />,
+    (key: SubstatKeyParam) => totals[key],
     [totals]
   )
   return (
@@ -56,7 +58,8 @@ export function SubstatMultiAutocomplete<
       toExItemLabel={toExItemLabel}
       valueKeys={substatKeys}
       onChange={setSubstatKeys}
-      label={t('autocompleteLabels.substats')}
+      label={placeholder ?? t('autocompleteLabels.substats')}
+      placeholder={placeholder}
       size={size}
       chipProps={size ? { size } : undefined}
     />

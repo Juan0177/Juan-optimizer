@@ -88,7 +88,7 @@ function TemplateFaces({
   )
 }
 
-/** One template: its team, kind and length (and which members this team lacks) */
+/** One template: its team (who is missing here dimmed, by name on hover), kind and length */
 function TemplateRow({
   template,
   team,
@@ -97,27 +97,20 @@ function TemplateRow({
   team: CharacterKey[]
 }) {
   const words = useTemplateWords()
-  const missing = words.missing(template, team)
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
+    <Box
+      title={words.missing(template, team) || template.source.name}
+      sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}
+    >
       <TemplateFaces template={template} team={team} />
       <Box sx={{ minWidth: 0, flexGrow: 1 }}>
         <Typography noWrap sx={{ fontSize: 13.5, fontWeight: 600 }}>
           {words.label(template)}
         </Typography>
-        <Typography
-          noWrap
-          title={missing || template.source.name}
-          sx={{ ...type.label, fontSize: 11.5 }}
-        >
-          {missing || template.source.name}
+        <Typography noWrap sx={{ ...type.label, ...numSx }}>
+          {words.length(template)}
         </Typography>
       </Box>
-      <Typography
-        sx={{ ...type.label, ...numSx, flexShrink: 0, whiteSpace: 'nowrap' }}
-      >
-        {words.length(template)}
-      </Typography>
     </Box>
   )
 }

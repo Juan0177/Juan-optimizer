@@ -18,11 +18,14 @@ export function CharacterPickerTeam({
   gender,
   onRemove,
   onDone,
+  needsMember,
 }: {
   team: (CharacterKey | '')[]
   gender: GenderKey
   onRemove: (key: CharacterKey) => void
   onDone: () => void
+  /** Done waits for a first pick */
+  needsMember?: boolean
 }) {
   const { t } = useTranslation(['page_character', 'charNames_gen', 'sheet_gen'])
   const count = team.filter(Boolean).length
@@ -152,6 +155,7 @@ export function CharacterPickerTeam({
         variant={count ? 'contained' : 'outlined'}
         color="inherit"
         onClick={onDone}
+        disabled={needsMember && !count}
         sx={[
           {
             px: { xs: 1.25, sm: 2.5 },

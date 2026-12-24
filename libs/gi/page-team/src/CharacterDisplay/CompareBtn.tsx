@@ -1,13 +1,8 @@
-import { DropdownButton, SqBadge } from '@genshin-optimizer/common/ui'
+import { DropdownButton } from '@genshin-optimizer/common/ui'
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
-import CheckBoxIcon from '@mui/icons-material/CheckBox'
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
-import type { ButtonGroupProps } from '@mui/material'
 import {
   alpha,
   Box,
-  Button,
-  ButtonGroup,
   FormControlLabel,
   MenuItem,
   Switch,
@@ -23,14 +18,7 @@ import { BuildNameWithSource } from '../BuildNameWithSource'
  * This is used in conjuction with useCompareData hook to supply a compareData to the compare UI.
  */
 
-export default function CompareBtn({
-  buttonGroupProps = {},
-  quiet = false,
-}: {
-  buttonGroupProps?: ButtonGroupProps
-  /** A switch and an outlined build picker with neutral badges, for the settings-card look */
-  quiet?: boolean
-}) {
+export default function CompareBtn() {
   const { t } = useTranslation('build')
   const database = useDatabase()
   const {
@@ -56,14 +44,7 @@ export default function CompareBtn({
     compareBuildId,
     compareBuildTcId,
   } = loadoutDatum
-  const badge = (text: ReactNode) =>
-    quiet ? (
-      <QuietBadge>{text}</QuietBadge>
-    ) : (
-      <SqBadge color="info" sx={{ ml: 1 }}>
-        {text}
-      </SqBadge>
-    )
+  const badge = <CurrentBadge>{t('compareBtn.crrBadge')}</CurrentBadge>
   const selectedName =
     compareType === 'real'
       ? (database.builds.get(compareBuildId)?.name ?? '')
@@ -94,7 +75,7 @@ export default function CompareBtn({
       }
     >
       {t('compareBtn.equipped')}
-      {buildType === 'equipped' && badge(t('compareBtn.crrBadge'))}
+      {buildType === 'equipped' && badge}
     </MenuItem>,
     ...characterBuilds.map(([bId, { name, weaponId, srcTeamCharId }]) => (
       <MenuItem
@@ -110,11 +91,7 @@ export default function CompareBtn({
         <BuildNameWithSource
           name={name}
           srcTeamCharId={srcTeamCharId}
-          suffix={
-            buildType === 'real' &&
-            bId === buildId &&
-            badge(t('compareBtn.crrBadge'))
-          }
+          suffix={buildType === 'real' && bId === buildId && badge}
         />
       </MenuItem>
     )),
@@ -131,88 +108,60 @@ export default function CompareBtn({
         <BuildNameWithSource
           name={name}
           srcTeamCharId={srcTeamCharId}
-          suffix={
-            buildType === 'tc' &&
-            bTcId === buildTcId &&
-            badge(t('compareBtn.crrBadge'))
-          }
+          suffix={buildType === 'tc' && bTcId === buildTcId && badge}
         />
       </MenuItem>
     )),
   ]
 
-  if (quiet)
-    return (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-        <FormControlLabel
-          sx={{ m: 0, gap: 0.5 }}
-          control={
-            <Switch size="small" checked={compare} onChange={toggleCompare} />
-          }
-          label={
-            <Typography variant="body2">{t('compareBtn.compare')}</Typography>
-          }
-        />
-        <DropdownButton
-          size="small"
-          variant="outlined"
-          color="inherit"
-          disabled={pickerDisabled}
-          sx={{ minWidth: 0, maxWidth: 320 }}
-          title={
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+      <FormControlLabel
+        sx={{ m: 0, gap: 0.5 }}
+        control={
+          <Switch size="small" checked={compare} onChange={toggleCompare} />
+        }
+        label={
+          <Typography variant="body2">{t('compareBtn.compare')}</Typography>
+        }
+      />
+      <DropdownButton
+        size="small"
+        variant="outlined"
+        color="inherit"
+        disabled={pickerDisabled}
+        sx={{ minWidth: 0, maxWidth: 320 }}
+        title={
+          <Box
+            component="span"
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.75,
+              minWidth: 0,
+            }}
+          >
             <Box
               component="span"
               sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 0.75,
-                minWidth: 0,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
-              <Box
-                component="span"
-                sx={{
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {selectedName}
-              </Box>
-              {current && badge(t('compareBtn.crrBadge'))}
+              {selectedName}
             </Box>
-          }
-        >
-          {menuItems}
-        </DropdownButton>
-      </Box>
-    )
-
-  return (
-    <ButtonGroup {...buttonGroupProps}>
-      <Button
-        startIcon={compare ? <CheckBoxIcon /> : <CheckBoxOutlineBlankIcon />}
-        color={compare ? 'success' : 'secondary'}
-        onClick={toggleCompare}
-      >
-        {t('compareBtn.compare')}
-      </Button>
-      <DropdownButton
-        title={
-          <>
-            {selectedName} {current && badge(t('compareBtn.crrBadge'))}
-          </>
+            {current && badge}
+          </Box>
         }
-        disabled={pickerDisabled}
       >
         {menuItems}
       </DropdownButton>
-    </ButtonGroup>
+    </Box>
   )
 }
 
-/** A small neutral pill ("Current", "TC") for the quiet style. */
-function QuietBadge({ children }: { children: ReactNode }) {
+function CurrentBadge({ children }: { children: ReactNode }) {
   return (
     <Box
       component="span"

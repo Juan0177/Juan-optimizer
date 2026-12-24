@@ -3,20 +3,17 @@ import {
   useDataManagerKeys,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
-import { useMediaQueryUp } from '@genshin-optimizer/common/react-util'
 import {
-  CardThemed,
   EmptyState,
+  ListToolbar,
+  NoMatches,
   notePendingNavigation,
   PageHeader,
-  ShowingAndSortOptionSelect,
-  useInfScroll,
+  SearchField,
+  SortByButton,
+  VirtualGrid,
 } from '@genshin-optimizer/common/ui'
-import {
-  catTotal,
-  filterFunction,
-  sortFunction,
-} from '@genshin-optimizer/common/util'
+import { filterFunction, sortFunction } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   allCharacterRarityKeys,
@@ -25,14 +22,10 @@ import {
   isCharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import {
-  getCharEle,
-  getCharStat,
-  getWeaponStat,
-} from '@genshin-optimizer/gi/stats'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import type { CharacterSortKey } from '@genshin-optimizer/gi/ui'
 import {
+  CHARACTER_CARD_HEIGHT,
   CharacterCard,
   CharacterEditor,
   CharacterRarityToggle,
@@ -47,21 +40,18 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
 import PeopleIcon from '@mui/icons-material/People'
+import { Box, Button } from '@mui/material'
 import {
-  Box,
-  Button,
-  CardContent,
-  Grid,
-  Skeleton,
-  TextField,
-} from '@mui/material'
-import type { ChangeEvent } from 'react'
-import { Suspense, useDeferredValue, useMemo, useState } from 'react'
+  Suspense,
+  useCallback,
+  useDeferredValue,
+  useMemo,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMatch, useNavigate } from 'react-router-dom'
 
-const numToShowMap = { xs: 5, sm: 8, md: 9, lg: 15, xl: 15 }
-const sortKeys = Object.keys(characterSortMap)
+const sortKeys = Object.keys(characterSortMap) as CharacterSortKey[]
 
 export default function PageCharacter() {
   const database = useDatabase()
@@ -88,27 +78,19 @@ export default function PageCharacter() {
     'charNames_gen',
   ])
 
-  const displayCharacter = useDataEntryBase(database.displayCharacter)
-
+  const { weaponType, element, rarity, sortType, ascending } = useDataEntryBase(
+    database.displayCharacter
+  )
   const [searchTerm, setSearchTerm] = useState('')
   const deferredSearchTerm = useDeferredValue(searchTerm)
-
-  const brPt = useMediaQueryUp()
-
-  const [newCharacter, setnewCharacter] = useState(false)
-
-  // character favorite updater
-  const characterMetaDirty = useDataManagerValues(database.charMeta)
-
+  const [adding, setAdding] = useState(false)
   const editCharacter = useCharSelectionCallback()
-  const charKeys = useDataManagerKeys(database.chars)
-  const totalCharNum = charKeys.length
 
-  const filteredCharKeys = useMemo(() => {
-    const { element, weaponType, rarity, sortType, ascending } =
-      displayCharacter
-    return (
-      characterMetaDirty &&
+  const favorites = useDataManagerValues(database.charMeta)
+  const charKeys = useDataManagerKeys(database.chars)
+  const shownKeys = useMemo(
+    () =>
+      favorites &&
       charKeys
         .filter(
           filterFunction(
@@ -123,90 +105,50 @@ export default function PageCharacter() {
             characterSortConfigs(database),
             ['new', 'favorite']
           )
-        )
-    )
-  }, [
-    displayCharacter,
-    characterMetaDirty,
-    charKeys,
-    deferredSearchTerm,
-    database,
-  ])
-
-  const { weaponType, element, rarity, sortType, ascending } = displayCharacter
-
-  const weaponTotals = useMemo(
-    () =>
-      catTotal(allWeaponTypeKeys, (ct) =>
-        Object.entries(database.chars.data).forEach(([ck, char]) => {
-          const weapon = database.weapons.get(char.equippedWeapon)
-          if (!weapon) return
-          const wtk = getWeaponStat(weapon.key).weaponType
-          ct[wtk].total++
-          if (filteredCharKeys.includes(ck)) ct[wtk].current++
-        })
-      ),
-    [database, filteredCharKeys]
+        ),
+    [
+      database,
+      favorites,
+      charKeys,
+      element,
+      weaponType,
+      rarity,
+      deferredSearchTerm,
+      sortType,
+      ascending,
+    ]
   )
 
-  const elementTotals = useMemo(
-    () =>
-      catTotal(allElementKeys, (ct) =>
-        Object.entries(database.chars.data).forEach(([ck, char]) => {
-          const eleKey = getCharEle(char.key)
-          ct[eleKey].total++
-          if (filteredCharKeys.includes(ck)) ct[eleKey].current++
-        })
-      ),
-    [database, filteredCharKeys]
-  )
-
-  const rarityTotals = useMemo(
-    () =>
-      catTotal(allCharacterRarityKeys, (ct) =>
-        Object.entries(database.chars.data).forEach(([ck, char]) => {
-          const key = getCharStat(char.key).rarity as 5 | 4
-          ct[key].total++
-          if (filteredCharKeys.includes(ck)) ct[key].current++
-        })
-      ),
-    [database, filteredCharKeys]
-  )
-
-  const { numShow, setTriggerElement } = useInfScroll(
-    numToShowMap[brPt],
-    filteredCharKeys.length
-  )
-  const charKeysToShow = useMemo(
-    () => filteredCharKeys.slice(0, numShow),
-    [filteredCharKeys, numShow]
-  )
-
-  const totalShowing =
-    filteredCharKeys.length !== totalCharNum
-      ? `${filteredCharKeys.length}/${totalCharNum}`
-      : `${totalCharNum}`
-
-  const showingTextProps = {
-    numShowing: charKeysToShow.length,
-    total: totalShowing,
-    t: t,
-    namespace: 'page_character',
+  const filtered =
+    !!searchTerm ||
+    element.length < allElementKeys.length ||
+    weaponType.length < allWeaponTypeKeys.length ||
+    rarity.length < allCharacterRarityKeys.length
+  const reset = () => {
+    setSearchTerm('')
+    database.displayCharacter.set({
+      element: [...allElementKeys],
+      weaponType: [...allWeaponTypeKeys],
+      rarity: [...allCharacterRarityKeys],
+    })
   }
 
-  const sortByButtonProps = {
-    sortKeys: [...sortKeys],
-    value: sortType,
-    onChange: (sortType: CharacterSortKey) => {
-      if (sortType !== 'new') database.displayCharacter.set({ sortType })
-    },
-    ascending: ascending,
-    onChangeAsc: (ascending: boolean) =>
-      database.displayCharacter.set({ ascending }),
-  }
+  const card = useCallback(
+    (key: string) => (
+      <CharacterCard
+        characterKey={key as CharacterKey}
+        onClick={() => {
+          // the editor takes a moment to render: show the progress bar meanwhile
+          notePendingNavigation()
+          navigate(`/characters/${key}`)
+        }}
+      />
+    ),
+    [navigate]
+  )
 
   return (
-    <Box display="flex" flexDirection="column" gap={1}>
+    <Box display="flex" flexDirection="column" gap={1.5}>
       {characterKey && (
         <CharacterEditor
           characterKey={characterKey}
@@ -216,153 +158,101 @@ export default function PageCharacter() {
       <Suspense fallback={false}>
         <CharacterSingleSelectionModal
           newFirst
-          show={newCharacter}
-          onHide={() => setnewCharacter(false)}
+          show={adding}
+          onHide={() => setAdding(false)}
           onSelect={editCharacter}
         />
       </Suspense>
       <PageHeader
         title={t('ui:tabs.characters')}
-        count={totalCharNum}
+        count={charKeys.length}
         actions={
           <>
             <EnkaImportButton variant="outlined" color="inherit" />
             <Button
               sx={giCtaSx}
               startIcon={<AddIcon />}
-              onClick={() => setnewCharacter(true)}
+              onClick={() => setAdding(true)}
             >
               {t('header.add')}
             </Button>
           </>
         }
       />
-      <CardThemed>
-        <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-          <Grid container spacing={1}>
-            <Grid item>
-              <WeaponToggle
-                sx={{ height: '100%' }}
-                onChange={(weaponType) =>
-                  database.displayCharacter.set({ weaponType })
-                }
-                value={weaponType}
-                totals={weaponTotals}
-                size="small"
-              />
-            </Grid>
-            <Grid item>
-              <ElementToggle
-                sx={{ height: '100%' }}
-                onChange={(element) =>
-                  database.displayCharacter.set({ element })
-                }
-                value={element}
-                totals={elementTotals}
-                size="small"
-              />
-            </Grid>
-            <Grid item>
-              <CharacterRarityToggle
-                sx={{ height: '100%' }}
-                onChange={(rarity) => database.displayCharacter.set({ rarity })}
-                value={rarity}
-                totals={rarityTotals}
-                size="small"
-              />
-            </Grid>
-            <Grid item flexGrow={1} />
-            <Grid item>
-              <TextField
-                autoFocus
-                value={searchTerm}
-                onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-                  setSearchTerm(e.target.value)
-                }
-                label={t('characterName')}
-                size="small"
-                sx={{ height: '100%' }}
-                InputProps={{
-                  sx: { height: '100%' },
-                }}
-              />
-            </Grid>
-          </Grid>
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-            flexWrap="wrap"
-          >
-            <ShowingAndSortOptionSelect
-              showingTextProps={showingTextProps}
-              sortByButtonProps={sortByButtonProps}
-            />
-          </Box>
-        </CardContent>
-      </CardThemed>
-      {totalCharNum === 0 && (
+      {charKeys.length === 0 ? (
         <EmptyState
           icon={<PeopleIcon />}
-          title={t('page_character:empty.title')}
-          description={t('page_character:empty.description')}
+          title={t('empty.title')}
+          description={t('empty.description')}
           actions={
             <>
               <EnkaImportButton />
               <Button
                 variant="outlined"
                 color="inherit"
-                onClick={() => setnewCharacter(true)}
+                onClick={() => setAdding(true)}
                 startIcon={<AddIcon />}
               >
-                {t('page_character:empty.add')}
+                {t('empty.add')}
               </Button>
             </>
           }
         />
-      )}
-      <Suspense
-        fallback={
-          <Skeleton
-            variant="rectangular"
-            sx={{ width: '100%', height: '100%', minHeight: 5000 }}
-          />
-        }
-      >
-        {/* as many ~280px cards per row as fit (5 on a 1536px window) */}
-        <Box
-          sx={{
-            display: 'grid',
-            gap: { xs: 1, md: 1.5 },
-            gridTemplateColumns: 'repeat(auto-fill, minmax(272px, 1fr))',
-          }}
-        >
-          {charKeysToShow.map((charKey) => (
-            <CharacterCard
-              key={charKey}
-              characterKey={charKey}
-              onClick={() => {
-                // the editor takes a moment to render: show the progress bar meanwhile
-                notePendingNavigation()
-                navigate(`${charKey}`)
+      ) : (
+        <ListToolbar
+          shown={shownKeys.length}
+          total={charKeys.length}
+          onReset={filtered ? reset : undefined}
+          end={
+            <SortByButton
+              sortKeys={sortKeys}
+              value={sortType}
+              onChange={(sortType) => {
+                if (sortType !== 'new')
+                  database.displayCharacter.set({ sortType })
               }}
-              hideStats
+              ascending={ascending}
+              onChangeAsc={(ascending) =>
+                database.displayCharacter.set({ ascending })
+              }
             />
-          ))}
-        </Box>
-      </Suspense>
-      {filteredCharKeys.length !== charKeysToShow.length && (
-        <Skeleton
-          ref={(node) => {
-            if (!node) return
-            setTriggerElement(node)
-          }}
-          sx={{ borderRadius: 1 }}
-          variant="rectangular"
-          width="100%"
-          height={100}
+          }
+        >
+          <SearchField
+            autoFocus
+            value={searchTerm}
+            onChange={setSearchTerm}
+            label={t('toolbar.search', 'Search characters')}
+          />
+          <ElementToggle
+            value={element}
+            onChange={(element) => database.displayCharacter.set({ element })}
+          />
+          <WeaponToggle
+            value={weaponType}
+            onChange={(weaponType) =>
+              database.displayCharacter.set({ weaponType })
+            }
+          />
+          <CharacterRarityToggle
+            value={rarity}
+            onChange={(rarity) => database.displayCharacter.set({ rarity })}
+          />
+        </ListToolbar>
+      )}
+      {charKeys.length > 0 && !shownKeys.length && (
+        <NoMatches
+          title={t('empty.noMatches', 'No matching characters')}
+          onClear={reset}
         />
       )}
+      <VirtualGrid
+        ids={shownKeys}
+        minWidth={276}
+        rowHeight={CHARACTER_CARD_HEIGHT}
+      >
+        {card}
+      </VirtualGrid>
     </Box>
   )
 }

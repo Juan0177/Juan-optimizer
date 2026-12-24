@@ -1,121 +1,79 @@
-import { CardThemed, DropdownButton } from '@genshin-optimizer/common/ui'
-import {
-  DAY_MS,
-  MINUTE_MS,
-  SECOND_MS,
-  timeString,
-} from '@genshin-optimizer/common/util'
+import { useDataEntryBase } from '@genshin-optimizer/common/database-ui'
+import { SolidToggleButtonGroup } from '@genshin-optimizer/common/ui'
+import { RESIN_RECH_MS } from '@genshin-optimizer/gi/consts'
 import type { TimeZoneKey } from '@genshin-optimizer/gi/db'
 import { timeZones } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import AccessTimeFilledIcon from '@mui/icons-material/AccessTimeFilled'
-import { CardContent, Divider, Grid, MenuItem, Typography } from '@mui/material'
-import { useCallback, useEffect, useState } from 'react'
+import { Box, ToggleButton, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
+import { clock, serverClock } from './clocks'
+import { Figures, Panel } from './Panel'
+import { useNow } from './useNow'
+
+/** The clock of a server and its daily reset */
 export default function TeyvatTime() {
   const { t, i18n } = useTranslation('ui')
   const database = useDatabase()
-  const [{ timeZoneKey }, setState] = useState(() => database.displayTool.get())
-  useEffect(
-    () => database.displayTool.follow((_r, s) => setState(s)),
-    [database]
-  )
-  const setTimeZoneKey = useCallback(
-    (timeZoneKey: TimeZoneKey) => database.displayTool.set({ timeZoneKey }),
-    [database]
-  )
-
-  const [time, setTime] = useState(
-    new Date(Date.now() + timeZones[timeZoneKey])
-  )
-  //set a timer. timer resets when timezone is changed.
-  useEffect(() => {
-    const setSecondTimeout = () => {
-      setTime(new Date(Date.now() + timeZones[timeZoneKey]))
-      return setTimeout(
-        () => {
-          interval = setSecondTimeout()
-        },
-        SECOND_MS - (Date.now() % SECOND_MS)
-      )
-    }
-    let interval = setSecondTimeout()
-    return () => clearTimeout(interval)
-  }, [timeZoneKey])
-
-  let resetTime = new Date(time)
-  if (resetTime.getUTCHours() < 4) {
-    resetTime.setUTCHours(4, 0, 0, 0)
-  } else {
-    resetTime = new Date(resetTime.getTime() + DAY_MS)
-    resetTime.setUTCHours(4, 0, 0, 0)
-  }
-  const remaningTimeMs = resetTime.getTime() - time.getTime()
-  // the server's name: "Europe" is "Europa" in Italian
+  const { timeZoneKey } = useDataEntryBase(database.displayTool)
+  const { time, untilReset } = serverClock(useNow(), timeZones[timeZoneKey])
+  // juanlab: il nome del server tradotto ("Europe" è "Europa" in italiano)
   const zoneName = (key: TimeZoneKey) =>
     t(`tools.time.zone.${key.split(',')[0]}`, key)
-  const remainingResetString = timeString(remaningTimeMs, {
-    minutes: t('tools.minutes', 'Minutes'),
-    hours: t('tools.hours', 'Hours'),
-  })
-
   return (
-    <CardThemed>
-      <CardContent sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-        <AccessTimeFilledIcon />
-        <Typography variant="h6" sx={{ flexGrow: 1 }}>
-          {t('tools.time.title', 'Teyvat Time')}
-        </Typography>
-        <DropdownButton title={zoneName(timeZoneKey)}>
-          {Object.keys(timeZones).map((zoneKey) => (
-            <MenuItem
-              key={zoneKey}
-              selected={timeZoneKey === zoneKey}
-              disabled={timeZoneKey === zoneKey}
-              onClick={() => setTimeZoneKey(zoneKey)}
-            >
-              {zoneName(zoneKey as TimeZoneKey)}
-            </MenuItem>
+    <Panel
+      title={t('tools.serverTime', 'Server time')}
+      end={
+        <SolidToggleButtonGroup
+          quiet
+          exclusive
+          size="small"
+          value={timeZoneKey}
+          aria-label={t('tools.server', 'Server')}
+          onChange={(_, zone: TimeZoneKey | null) =>
+            zone && database.displayTool.set({ timeZoneKey: zone })
+          }
+        >
+          {(Object.keys(timeZones) as TimeZoneKey[]).map((zone) => (
+            <ToggleButton key={zone} value={zone}>
+              {zoneName(zone)}
+            </ToggleButton>
           ))}
-        </DropdownButton>
-      </CardContent>
-      <Divider />
-      <CardContent>
-        <Grid container justifyContent="center" spacing={3}>
-          <Grid item sx={{ my: 4 }}>
-            <Typography variant="h2">
-              {time.toLocaleTimeString(i18n.language, { timeZone: 'UTC' })}
-            </Typography>
-          </Grid>
-          <Grid
-            item
-            display="flex"
-            flexDirection="column"
-            justifyContent="space-around"
-          >
-            <Typography>
-              {t('tools.time.serverDate', 'Server Date:')}{' '}
-              <b>
-                {time.toLocaleDateString(i18n.language, {
-                  timeZone: 'UTC',
-                  weekday: 'short',
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
-                })}
-              </b>
-            </Typography>
-            <Typography>
-              {t('tools.time.untilReset', 'Time until reset:')}{' '}
-              <b>{remainingResetString}</b>
-            </Typography>
-            <Typography>
-              {t('tools.time.resinUntilReset', 'Resin until reset:')}{' '}
-              <b>{Math.floor(remaningTimeMs / (8 * MINUTE_MS))}</b>
-            </Typography>
-          </Grid>
-        </Grid>
-      </CardContent>
-    </CardThemed>
+        </SolidToggleButtonGroup>
+      }
+    >
+      <Box>
+        <Typography
+          sx={{
+            fontSize: 40,
+            fontWeight: 650,
+            lineHeight: 1.15,
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          {/* juanlab: ora e data nella lingua scelta nel sito */}
+          {time.toLocaleTimeString(i18n.language, { timeZone: 'UTC' })}
+        </Typography>
+        <Typography sx={{ mt: 0.5, fontSize: 14, color: 'text.secondary' }}>
+          {time.toLocaleDateString(i18n.language, {
+            timeZone: 'UTC',
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          })}
+        </Typography>
+      </Box>
+      <Figures
+        figures={[
+          {
+            name: t('tools.dailyReset', 'Daily reset in'),
+            value: clock(untilReset),
+          },
+          {
+            name: t('tools.resinUntilReset', 'Resin until then'),
+            value: Math.floor(untilReset / RESIN_RECH_MS),
+          },
+        ]}
+      />
+    </Panel>
   )
 }

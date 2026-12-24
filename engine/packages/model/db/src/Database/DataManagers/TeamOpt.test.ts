@@ -838,6 +838,10 @@ describe('team.teamOpt (Team Optimize settings)', () => {
     expect(validateTeamOpt({ ...initTeamOpt(), fullSearch: true })).toEqual(
       validateTeamOpt(initTeamOpt())
     )
+    const kqm = { refinement5: 1, refinement4: 5 }
+    expect(validateTeamOpt({ kqm: { ...kqm, fullSearch: true } })).toEqual(
+      validateTeamOpt({ kqm })
+    )
   })
 
   it('loads a save from before the newer settings', () => {

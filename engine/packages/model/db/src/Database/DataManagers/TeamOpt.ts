@@ -44,11 +44,14 @@ export interface TeamOptBuffLimit {
   hits: number
 }
 
-/** A buff (a conditional that is on) in another of its states for an attack */
-export interface TeamOptBuffState {
+/** A conditional, by whose it is and its path, e.g. `['Anastasya', 'accolades']` */
+export interface TeamOptBuffRef {
   owner: TeamOptBuffOwner
-  /** The conditional's path, e.g. `['Anastasya', 'accolades']` */
   path: string[]
+}
+
+/** A buff (a conditional that is on) in another of its states for an attack */
+export interface TeamOptBuffState extends TeamOptBuffRef {
   /** Its state during the attack, e.g. `'on'` instead of the rotation's `'loveSeal'` */
   value: string
 }
@@ -84,7 +87,7 @@ export interface TeamOptAttack {
     /** Added to the attacker's total stat instead of its premod one (a buff the sheet gives as a total). */
     level?: 'total'
     /** The buff it snapshots: off for the attack, it adds nothing. */
-    buff?: Omit<TeamOptBuffState, 'value'>
+    buff?: TeamOptBuffRef
     onField: CharacterKey
     states: TeamOptBuffState[]
   }[]
@@ -104,6 +107,12 @@ export interface TeamOptAttack {
 export interface TeamOpt {
   /** Each member's attacks in one rotation */
   attacks: Partial<Record<CharacterKey, TeamOptAttack[]>>
+  /**
+   * The kit and team buffs the written rotation times: on only where an attack lists them, whatever
+   * the members' own switches say (gear's are in every attack). Absent: attacks entered by hand, or
+   * played before these were kept, which count the switches
+   */
+  rotationBuffs?: TeamOptBuffRef[]
   /** Members whose current build is kept as it is */
   keep: CharacterKey[]
   /** Also take artifacts equipped on characters outside the team */
@@ -336,12 +345,6 @@ export interface TeamOptKqm {
   constellations?: Partial<Record<CharacterKey, number>>
   /** The members' talent levels (all three; absent: 9, as KQM's guides) */
   talents?: 9 | 10
-  /**
-   * Full search: every allowed weapon and set in every round. Absent: a quick search, where after
-   * the first round each member keeps only the weapons and sets near its best (the rest are listed
-   * as screened out, not ranked)
-   */
-  fullSearch?: boolean
   /**
    * The artifact standard (absent: KQM Standards); Custom: each substat's rolls (`KqmOwnRolls`),
    * or saved before those, how many of the set's 45 rolls land on wanted stats (a number, or

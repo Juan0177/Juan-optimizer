@@ -9,7 +9,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import { Chip, Skeleton } from '@mui/material'
+import { Skeleton } from '@mui/material'
 import { Suspense, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CharIconSide } from './CharIconSideElement'
@@ -88,9 +88,7 @@ export function CharacterMultiAutocomplete({
     [characterTeamTotal]
   )
   const toExItemLabel = useCallback(
-    (key: CharacterKey) => (
-      <Chip size="small" label={characterTeamTotal[key]} />
-    ),
+    (key: CharacterKey) => characterTeamTotal[key],
     [characterTeamTotal]
   )
 

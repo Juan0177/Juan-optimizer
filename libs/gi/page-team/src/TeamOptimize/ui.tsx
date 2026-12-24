@@ -5,6 +5,7 @@
  * element hues mark character data. Labels are sentence case; details live in ⓘ tooltips.
  */
 import {
+  Fold,
   InfoTooltipInline,
   SuspenseTooltip,
 } from '@genshin-optimizer/common/ui'
@@ -15,20 +16,12 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import {
-  alpha,
-  Box,
-  ButtonBase,
-  Collapse,
-  Skeleton,
-  Typography,
-} from '@mui/material'
+import { alpha, Box, ButtonBase, Skeleton, Typography } from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
 import type { TFunction } from 'i18next'
 import {
   createContext,
   type ReactNode,
-  Suspense,
   startTransition,
   useContext,
   useEffect,
@@ -41,7 +34,7 @@ import { ease, pressSx } from './motion'
 /* ---------- tokens ---------- */
 
 export const tokens = {
-  // juanlab: angoli contenuti come in Genshin Optimizer, niente pillole (era panel 3, inset 2, control 1.5, pill 999)
+  // juanlab: niente pillole, angoli contenuti come il resto (Stellar ha pill 999)
   radius: { panel: 1.5, inset: 1, control: 1, pill: 1 },
   /** padding inside a panel (theme spacing): phones, then larger screens */
   pad: { xs: 1.5, sm: 2 },
@@ -104,15 +97,13 @@ export const focusSx = {
     outlineOffset: 2,
   },
 } as const
-/** A small caps label over a figure or a section (Team DPS, Damage share) */
-export const capsLabelSx = {
+/** A small label over a figure or a section (Team DPS, Damage share) */
+export const smallLabelSx = {
   m: 0,
-  fontSize: 11,
-  fontWeight: 650,
-  letterSpacing: '0.09em',
-  textTransform: 'uppercase',
+  fontSize: 12.5,
+  fontWeight: 600,
   lineHeight: 1.2,
-  color: alpha(giTokens.parchment, 0.46),
+  color: alpha(giTokens.parchment, 0.6),
 } as const
 /** A piece's main stat, under its icon */
 export const pieceCaptionSx = {
@@ -326,6 +317,7 @@ export const stepSurfaceSx = () =>
 export function Panel({
   title,
   info,
+  aside,
   actions,
   children,
   sx,
@@ -335,6 +327,8 @@ export function Panel({
 }: {
   title?: ReactNode
   info?: ReactNode
+  /** Beside the title: what the panel is about */
+  aside?: ReactNode
   actions?: ReactNode
   children?: ReactNode
   sx?: SxProps<Theme>
@@ -359,7 +353,12 @@ export function Panel({
       ]}
     >
       {(title || actions) && (
-        <PanelHeader title={title} info={info} actions={actions} />
+        <PanelHeader
+          title={title}
+          info={info}
+          aside={aside}
+          actions={actions}
+        />
       )}
       {children}
     </Box>
@@ -370,11 +369,13 @@ export function Panel({
 export function PanelHeader({
   title,
   info,
+  aside,
   actions,
   sx,
 }: {
   title?: ReactNode
   info?: ReactNode
+  aside?: ReactNode
   actions?: ReactNode
   sx?: SxProps<Theme>
 }) {
@@ -406,6 +407,7 @@ export function PanelHeader({
           {info && <InfoTooltipInline title={info} />}
         </Typography>
       )}
+      {aside}
       {actions && (
         <Box
           sx={{
@@ -670,7 +672,7 @@ export function Segmented<T extends string | number>({
             position: 'absolute',
             left: 0,
             top: 0,
-            borderRadius: 1.25,
+            borderRadius: 0.75,
             bgcolor: giTokens.panelRaised,
             backgroundImage: `linear-gradient(180deg, ${alpha(giTokens.parchment, 0.07)}, ${alpha(giTokens.parchment, 0)})`,
             boxShadow: `0 1px 3px ${alpha('#000', 0.45)}, inset 0 0 0 1px ${giTokens.hairlineStrong}`,
@@ -696,7 +698,7 @@ export function Segmented<T extends string | number>({
               position: 'relative',
               px: size === 'small' ? 1 : 1.5,
               minHeight: size === 'small' ? 26 : 30,
-              borderRadius: 1.25,
+              borderRadius: 0.75,
               fontSize: size === 'small' ? 12.5 : 13,
               fontWeight: 600,
               whiteSpace: 'nowrap',
@@ -801,15 +803,13 @@ export function Disclosure({
         {info && <InfoTooltipInline title={info} />}
         {action && <Box sx={{ ml: 'auto' }}>{action}</Box>}
       </Box>
-      <Collapse in={open} timeout={180} unmountOnExit>
-        {/* (its own Suspense: content that loads lazily must not remount the measuring Collapse,
-            which loops into "Maximum update depth exceeded") */}
-        <Box sx={{ pt: 1 }}>
-          <Suspense fallback={<Skeleton variant="rounded" height={40} />}>
-            {children}
-          </Suspense>
-        </Box>
-      </Collapse>
+      <Fold
+        in={open}
+        unmountOnExit
+        loading={<Skeleton variant="rounded" height={40} sx={{ mt: 1 }} />}
+      >
+        <Box sx={{ pt: 1 }}>{children}</Box>
+      </Fold>
     </Box>
   )
 }

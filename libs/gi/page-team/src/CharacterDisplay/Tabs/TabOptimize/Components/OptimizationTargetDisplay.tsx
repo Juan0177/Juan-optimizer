@@ -1,25 +1,26 @@
-import { SqBadge } from '@genshin-optimizer/common/ui'
-import { objPathValue } from '@genshin-optimizer/common/util'
 import { teamRotationScope } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
   DataContext,
+  fieldColor,
   getDisplayHeader,
   resolveInfo,
 } from '@genshin-optimizer/gi/ui'
-import type { CalcResult } from '@genshin-optimizer/gi/uidata'
-import { Box, Divider, Stack, useMediaQuery, useTheme } from '@mui/material'
+import { Box } from '@mui/material'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotationTargetDisplay } from '../../../RotationTarget'
+import { TargetLine } from './TargetLine'
 
 export default function OptimizationTargetDisplay({
   optimizationTarget,
   defaultText,
+  noFigure,
 }: {
   optimizationTarget?: string[]
-  showEmptyTargets?: boolean
   defaultText?: string
+  /** A rotation target without its figure */
+  noFigure?: boolean
 }) {
   const { t } = useTranslation('page_character_optimize')
 
@@ -35,53 +36,39 @@ export default function OptimizationTargetDisplay({
   if (!defaultText) defaultText = t('targetSelector.selectOptTarget')
 
   const { title, icon, action } = displayHeader ?? {}
-  const node: CalcResult | undefined =
-    optimizationTarget &&
-    (objPathValue(data.getDisplay(), optimizationTarget) as any)
+  const node = optimizationTarget && data.getDisplayAt(optimizationTarget)
 
   const invalidTarget = !optimizationTarget || !displayHeader || !node
 
-  const {
-    name,
-    textSuffix,
-    icon: nodeIcon,
-    variant = invalidTarget ? 'secondary' : undefined,
-  } = (node?.info && resolveInfo(node?.info)) ?? {}
-
-  const suffixDisplay = textSuffix && <span> {textSuffix}</span>
-  const iconDisplay = icon ? icon : nodeIcon
-
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
-
   const rotationScope = teamRotationScope(optimizationTarget)
-  if (rotationScope) return <RotationTargetDisplay scope={rotationScope} />
-  return invalidTarget ? (
-    <strong>{defaultText}</strong>
-  ) : (
-    <Stack
-      direction="row"
-      divider={<Divider orientation="vertical" flexItem />}
-      spacing={0.5}
+  if (rotationScope)
+    return <RotationTargetDisplay scope={rotationScope} noFigure={noFigure} />
+  if (invalidTarget)
+    return (
+      <Box
+        component="strong"
+        sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}
+      >
+        {defaultText}
+      </Box>
+    )
+
+  const { name, textSuffix, icon: nodeIcon } = resolveInfo(node.info)
+  return (
+    <TargetLine
+      icon={icon ?? nodeIcon}
+      color={fieldColor(node)}
+      from={
+        optimizationTarget[0] !== 'basic' && (
+          <>
+            {title}
+            {action && <> · {action}</>}
+          </>
+        )
+      }
     >
-      <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-        {iconDisplay}
-        {!isMobile && <span>{title}</span>}
-        {!!action && (
-          <SqBadge color="success" sx={{ whiteSpace: 'normal' }}>
-            {action}
-          </SqBadge>
-        )}
-      </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-        <SqBadge
-          color={variant === 'invalid' ? undefined : variant}
-          sx={{ whiteSpace: 'normal' }}
-        >
-          <strong>{name}</strong>
-          {suffixDisplay}
-        </SqBadge>
-      </Box>
-    </Stack>
+      {name}
+      {textSuffix && <> {textSuffix}</>}
+    </TargetLine>
   )
 }

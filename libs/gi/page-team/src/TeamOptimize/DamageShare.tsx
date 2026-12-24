@@ -5,12 +5,13 @@ import type {
   ElementWithPhyKey,
 } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
+import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { alpha, Box, Tooltip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useId, useMemo, useState } from 'react'
+import { memo, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { attackElement, attackKind } from './attackElement'
 import type { ElementApplied } from './elementApplication'
@@ -19,7 +20,14 @@ import { MemberAvatar } from './MemberAvatar'
 import { ease, reducedMotion } from './motion'
 import { useRotationConditions } from './rotationConditionsStore'
 import type { RotationConditions } from './timelineModel'
-import { hairline, numSx, SubsectionTitle, tokens, type } from './ui'
+import {
+  hairline,
+  memberName,
+  numSx,
+  SubsectionTitle,
+  tokens,
+  type,
+} from './ui'
 
 /** A part of the whole: who or what dealt it, its colour, its damage */
 interface Slice {
@@ -69,7 +77,7 @@ const isVortex = (attack: TeamOptAttack) =>
  * beside it (name, share, damage); hovering a part (in the ring or the list) shows it in the
  * middle.
  */
-export function DamageShare({
+export const DamageShare = memo(function DamageShare({
   members,
   evaluation,
   attacks,
@@ -87,6 +95,7 @@ export function DamageShare({
   conditionsKey?: string
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen', 'sheet_gen'])
+  const { gender } = useDBMeta()
   const conditions = useRotationConditions(conditionsKey)
   // (the member hovered in the member ring: the conditions show theirs)
   const [member, setMember] = useState<CharacterKey>()
@@ -99,13 +108,13 @@ export function DamageShare({
       used.set(element, n + 1)
       return {
         key: ck,
-        label: t(`charNames_gen:${ck}`, ck),
+        label: memberName(t, ck, gender),
         color: chartColor(element, n),
         value: Math.max(0, evaluation.members?.[ck] ?? 0),
         icon: <MemberAvatar characterKey={ck} size={22} />,
       }
     })
-  }, [members, evaluation, t])
+  }, [members, evaluation, t, gender])
   const byElement = useMemo<Slice[]>(() => {
     // (Stellar and Lunar damage apart from their element's other damage: Cryo and Stellar Cryo)
     const sums = new Map<
@@ -238,7 +247,7 @@ export function DamageShare({
       </Box>
     </Box>
   )
-}
+})
 
 /** What the rotation's damage was dealt under (Cryo Resonance, the Polestar Field): a row under the rings, each in a ring's column */
 function Conditions({
@@ -250,11 +259,12 @@ function Conditions({
   member?: CharacterKey
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen', 'sheet_gen'])
+  const { gender } = useDBMeta()
   const { cryo, polestar, application } = conditions
   if (!cryo && !polestar && !application) return null
   const ownCryo = cryo?.members?.find((m) => m.characterKey === member)
   const ownPolestar = polestar?.members?.find((m) => m.characterKey === member)
-  const who = member && t(`charNames_gen:${member}`, member)
+  const who = member && memberName(t, member, gender)
   const pct = (x: number) => `${Math.round(x * 100)}%`
   // (a member without hits it counts: a dash, the figures in their places)
   const or = (x: number | undefined, show: (x: number) => string) =>
@@ -371,7 +381,7 @@ function Conditions({
                       t('teamOpt.timeline.polestarBonus', {
                         defaultValue: '+{{stacks}} from {{name}}',
                         stacks,
-                        name: t(`charNames_gen:${characterKey}`, characterKey),
+                        name: memberName(t, characterKey, gender),
                       })
                     )
                     .join(', '),

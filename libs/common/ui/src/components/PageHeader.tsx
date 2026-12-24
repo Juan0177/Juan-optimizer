@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 
 /**
  * Top of a page: what the page is (title + optional count) and the page's actions on the right
- * (the main one solid, e.g. `sx={giCtaSx}`, the rest tonal/outlined).
+ * (the main one solid, e.g. `sx={giCtaSx}`, the rest tonal/outlined), under the title where they
+ * do not fit beside it.
  * Sits directly on the page background, above the page's filter/tool card.
  */
 export function PageHeader({
@@ -20,15 +21,16 @@ export function PageHeader({
       component="header"
       sx={{
         display: 'flex',
-        flexDirection: { xs: 'column', sm: 'row' },
-        alignItems: { xs: 'stretch', sm: 'center' },
-        gap: { xs: 1.5, sm: 3 },
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        columnGap: { xs: 1.5, sm: 3 },
+        rowGap: 1.5,
         pt: { xs: 1.5, md: 3 },
         pb: { xs: 0.5, md: 1 },
         px: { xs: 0.5, md: 0.5 },
       }}
     >
-      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+      <Box sx={{ flex: '1 0 auto', maxWidth: '100%' }}>
         <Typography
           variant="h4"
           component="h1"
@@ -51,7 +53,7 @@ export function PageHeader({
                 letterSpacing: 0,
               }}
             >
-              {count}
+              {typeof count === 'number' ? count.toLocaleString() : count}
             </Box>
           )}
         </Typography>
@@ -63,7 +65,6 @@ export function PageHeader({
             gap: 1,
             flexWrap: 'wrap',
             alignItems: 'center',
-            flexShrink: 0,
           }}
         >
           {actions}

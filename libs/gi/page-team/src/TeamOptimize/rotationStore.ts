@@ -2,12 +2,18 @@ import type {
   FrameData,
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
-import { parseFrameData, parseTiming } from '@genshin-optimizer/engine/team'
+import {
+  parseFrameData,
+  parseTiming,
+  simTeamOf,
+  simTeamPrint,
+  teamOptMembers,
+} from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationDocumentField, TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
-import { kqmRotationView } from './useTeamOpt'
+import { kqmRotationView, sortedJson } from './useTeamOpt'
 
 export const storageKey = (teamId: string) => `teamOptRotationText_${teamId}`
 
@@ -56,7 +62,7 @@ export function copyRotationToKqm(
       consKey(kqmId),
       readStored(database, consKey(teamId)) ?? JSON.stringify(own)
     )
-    writeStored(database, copiedKey(kqmId), '1')
+    writeStored(database, copiedKey(kqmId), replace ? 'asked' : '1')
   }
   for (const key of [
     storageKey,
@@ -75,9 +81,9 @@ export function copyRotationToKqm(
 }
 
 /**
- * Team optimize's rotation replaced by the KQM tab's: its text, opener and timing (the caller
- * copies the attacks). A written one is played again at the members' own constellations, which
- * also turns on the buffs it times for the team, and the toast says it was copied.
+ * Team optimize's rotation replaced by the KQM tab's: its text, opener and timing, and its attacks.
+ * A written one is played again at the members' own constellations, which also turns on the buffs
+ * it times for the team.
  */
 export function copyRotationFromKqm(database: Database, teamId: string) {
   const kqmId = kqmRotationId(teamId)
@@ -94,8 +100,27 @@ export function copyRotationFromKqm(database: Database, teamId: string) {
   if (readStored(database, storageKey(kqmId))?.trim()) {
     // (no constellations recorded: the tab plays it again at its own)
     writeStored(database, consKey(teamId), '{}')
-    writeStored(database, copiedKey(teamId), '1')
+    writeStored(database, membersKey(teamId), null)
+    writeStored(database, copiedKey(teamId), 'asked')
   }
+  database.teams.set(teamId, (team) => {
+    const kqm = team.teamOpt?.kqm
+    if (!team.teamOpt || !kqm?.attacks) return
+    const { rotationTime, onField } = kqm
+    const {
+      // (KQM's attacks go by KQM's switches: played again, they list the buffs they time)
+      rotationBuffs: _buffs,
+      rotationTime: _time,
+      onField: _onField,
+      ...kept
+    } = team.teamOpt
+    team.teamOpt = {
+      ...kept,
+      attacks: structuredClone(kqm.attacks),
+      ...(rotationTime !== undefined && { rotationTime }),
+      ...(onField !== undefined && { onField }),
+    }
+  })
 }
 
 /**
@@ -118,13 +143,18 @@ export function savedTimingOf(database: Database, rid: string) {
 }
 
 /**
- * The rotation a KQM run plays, as `savedPlayedRotationKey`: none when the KQM tab's attacks were
- * changed by hand since it was played (the run takes them as they are)
+ * The rotation a tab's run plays (KQM's, or Team optimize's with `kqm` off), as
+ * `savedPlayedRotationKey`: none when the tab's attacks were changed by hand since it was played
+ * (the run takes them as they are)
  */
-export function runPlayedRotationKey(database: Database, teamId: string) {
-  return editedByHand(database, teamId, true)
+export function runPlayedRotationKey(
+  database: Database,
+  teamId: string,
+  kqm = true
+) {
+  return editedByHand(database, teamId, kqm)
     ? ''
-    : savedPlayedRotationKey(database, kqmRotationId(teamId))
+    : savedPlayedRotationKey(database, rotationIdOf(teamId, kqm))
 }
 
 /** `playedRotationKey` of a tab's saved rotation */
@@ -153,6 +183,7 @@ export function setWrittenRotation(
     UseAttacks: null,
     Played: null,
     Cons: null,
+    Members: null,
     Copied: null,
     Text: text,
     Opener: opener || null,
@@ -203,12 +234,32 @@ function useRotationDocument(rid: string) {
 
 /** The constellations the written rotation was last played at (its tab's: own, or KQM's) */
 export const consKey = (teamId: string) => `teamOptRotationCons_${teamId}`
+
+/**
+ * The constellations a rotation was last played at, the same in whatever order the members stood
+ * then (none: not kept; `{}`: to be played again at the members' own)
+ */
+export function playedConstellations(database: Database, rotationId: string) {
+  const kept = readStored(database, consKey(rotationId))
+  if (kept === null) return null
+  try {
+    return sortedJson(JSON.parse(kept))
+  } catch {
+    return '{}'
+  }
+}
+
+/** What Team optimize's was last played with: constellations, weapons and set effects (`membersPrint`) */
+export const membersKey = (teamId: string) => `teamOptRotationMembers_${teamId}`
 /** The Burst cadence it was last played with (`tabBurstEvery`) */
 export const cadenceKey = (teamId: string) => `teamOptRotationCadence_${teamId}`
 /** The enemy it was last played on, as its reactions go (`enemyPrint`: freezing, its own element) */
 export const enemyKey = (teamId: string) => `teamOptRotationEnemy_${teamId}`
 
-/** Set while the KQM tab's rotation is a fresh copy of Team optimize's (its first play says so) */
+/**
+ * Set while a tab's rotation is a fresh copy of the other's: its first play says so, unless the
+ * player asked for the copy (`asked`: said there, with an Undo)
+ */
 export const copiedKey = (teamId: string) => `teamOptRotationCopied_${teamId}`
 
 export const timingKey = (teamId: string) => `teamOptRotationTiming_${teamId}`
@@ -254,6 +305,41 @@ export function editedByHand(
     !matchesAttacksPrint(played, scopeAttacks(database, teamId, kqm))
   )
 }
+
+/**
+ * Whether Team optimize's saved rotation was played before it kept the buffs it times
+ * (`TeamOpt.rotationBuffs`), so it is played again once; not one whose attacks were edited
+ */
+export function untimedRotation(
+  database: Database,
+  teamId: string,
+  kqm?: boolean
+) {
+  return (
+    !kqm &&
+    !database.teams.get(teamId)?.teamOpt?.rotationBuffs &&
+    hasPlayedAttacks(database, teamId)
+  )
+}
+
+/** Whether Team optimize's attacks are its written rotation's: none entered or changed by hand */
+const hasPlayedAttacks = (database: Database, teamId: string) =>
+  !!readStored(database, storageKey(teamId))?.trim() &&
+  readStored(database, manualAttacksKey(teamId)) !== '1' &&
+  !editedByHand(database, teamId)
+
+/** `simTeamPrint` of a team with its members' builds as they are now */
+export const membersPrint = (database: Database, teamId: string) =>
+  simTeamPrint(simTeamOf(teamOptMembers(database, teamId), database))
+
+/**
+ * Whether a member's constellation, weapon or set effects changed since Team optimize's saved
+ * rotation was played: its attacks carry their effects, so it is played again; not one whose
+ * attacks were edited
+ */
+export const changedMembers = (database: Database, teamId: string) =>
+  readStored(database, membersKey(teamId)) !== membersPrint(database, teamId) &&
+  hasPlayedAttacks(database, teamId)
 
 /**
  * Before a hand edit of a tab's attacks: a rotation played before its attacks were recorded (no
@@ -316,7 +402,7 @@ const storageEvent = 'teamOpt.rotationStorage'
 
 function rotationField(key: string) {
   const match =
-    /^teamOptRotation(Text|Draft|Opener|OpenerDraft|Timing|Cons|Cadence|Enemy|Copied|Played|UseAttacks)_(.+)$/.exec(
+    /^teamOptRotation(Text|Draft|Opener|OpenerDraft|Timing|Cons|Members|Cadence|Enemy|Copied|Played|UseAttacks)_(.+)$/.exec(
       key
     )
   return match && { field: match[1] as RotationDocumentField, id: match[2]! }
@@ -515,6 +601,16 @@ export function useRotationSettings(teamId: string) {
 }
 
 export type Database = ReturnType<typeof useDatabase>
+
+/** The team's rotations as they are now, both tabs' with their settings: puts them back */
+export function keepRotations(database: Database, teamId: string) {
+  const { teamOpt, rotationDocuments } = structuredClone(
+    database.teams.get(teamId)!
+  )
+  return () => {
+    database.teams.set(teamId, { teamOpt, rotationDocuments })
+  }
+}
 
 /** A tab's attacks as saved: Team optimize's, or the KQM tab's own (`kqmRotationView`) */
 export function scopeAttacks(

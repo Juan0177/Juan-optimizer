@@ -9,7 +9,7 @@ import { theme } from '@genshin-optimizer/gi/theme'
 import { ThemeProvider } from '@mui/material'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { I18nextProvider } from 'react-i18next'
-import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import names from '../../../../dm-localization/assets/locales/en/charNames_gen.json'
 import sheet from '../../../../dm-localization/assets/locales/en/sheet_gen.json'
 import character from '../../../../localization/assets/locales/en/page_character.json'
@@ -46,7 +46,7 @@ afterEach(() => {
   localStorage.removeItem('gi.characterPicker.team')
 })
 
-function renderPicker(multi = false) {
+function renderPicker(multi = false, newTeam = false) {
   const database = new ArtCharDatabase(1, new SandboxStorage())
   database.displayCharacter.set({ element: ['geo'], weaponType: ['bow'] })
   database.chars.getWithInitWeapon('Amber')
@@ -62,6 +62,7 @@ function renderPicker(multi = false) {
           {multi ? (
             <CharacterMultiSelectionModal
               {...props}
+              newTeam={newTeam}
               loadoutData={Array(4).fill(undefined)}
             />
           ) : (
@@ -142,7 +143,7 @@ function chooseNation(name: string) {
 }
 
 function orderByRelease(direction: 'Newest' | 'Oldest') {
-  fireEvent.mouseDown(screen.getByRole('combobox', { name: /Sort By/ }))
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: /Sort by/ }))
   fireEvent.click(
     screen.getByRole('option', {
       name: `Release version · ${direction} first`,
@@ -304,7 +305,7 @@ it('keeps the grid stable and lets users replace one of four picks across search
   ])
 })
 
-it('a click beside the team picker keeps it open (Escape saves the picks and closes it)', () => {
+it('a click beside the team picker keeps it open, with its picks', () => {
   const { search, enter, onSelect, onHide } = renderPicker(true)
   search('amber')
   enter()
@@ -313,7 +314,57 @@ it('a click beside the team picker keeps it open (Escape saves the picks and clo
   fireEvent.click(backdrop!)
   expect(onHide).not.toHaveBeenCalled()
   expect(onSelect).not.toHaveBeenCalled()
-  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' })
-  expect(onSelect).toHaveBeenCalledWith(['Amber', '', '', ''])
-  expect(onHide).toHaveBeenCalled()
+  expect(screen.getByLabelText('Remove Amber from slot 1')).toBeTruthy()
+})
+
+describe('picking a team', () => {
+  const pick = ({ search, enter }: ReturnType<typeof renderPicker>) => {
+    for (const name of ['Hu Tao', 'Xingqiu']) {
+      search(name)
+      enter()
+    }
+  }
+  const button = (name: string | RegExp) =>
+    screen.getByRole('button', { name }) as HTMLButtonElement
+
+  it('takes the picks with Done', () => {
+    const picker = renderPicker(true)
+    pick(picker)
+    fireEvent.click(button(/^Done/))
+    expect(picker.onSelect).toHaveBeenCalledExactlyOnceWith([
+      'HuTao',
+      'Xingqiu',
+      '',
+      '',
+    ])
+    expect(picker.onHide).toHaveBeenCalledOnce()
+  })
+
+  it('drops the picks when it is closed', () => {
+    const picker = renderPicker(true)
+    pick(picker)
+    fireEvent.click(button('Close'))
+    expect(picker.onHide).toHaveBeenCalledOnce()
+    expect(picker.onSelect).not.toHaveBeenCalled()
+  })
+
+  it('clears a typed search with Escape, and closes without the picks with the next one', () => {
+    const picker = renderPicker(true)
+    pick(picker)
+    picker.search('ben')
+    fireEvent.keyDown(picker.input, { key: 'Escape' })
+    expect((picker.input as HTMLInputElement).value).toBe('')
+    expect(picker.onHide).not.toHaveBeenCalled()
+    fireEvent.keyDown(picker.input, { key: 'Escape' })
+    expect(picker.onHide).toHaveBeenCalledOnce()
+    expect(picker.onSelect).not.toHaveBeenCalled()
+  })
+
+  it('has someone picked before a new team is made', () => {
+    const picker = renderPicker(true, true)
+    expect(button(/^Done/).disabled).toBe(true)
+    picker.search('Hu Tao')
+    picker.enter()
+    expect(button(/^Done/).disabled).toBe(false)
+  })
 })

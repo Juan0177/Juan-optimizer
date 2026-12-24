@@ -1,4 +1,4 @@
-import { evalIfFunc, valueString } from '@genshin-optimizer/common/util'
+import { evalIfFunc, figureText } from '@genshin-optimizer/common/util'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { BuffRef, TeamDataOverrides } from '@genshin-optimizer/engine/team'
 import {
@@ -24,26 +24,27 @@ import type {
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type {
   CharacterSheet,
-  DocumentSection,
   IFieldDisplay,
 } from '@genshin-optimizer/gi/sheets'
 import {
-  getArtSheet,
   getMoonsignSheet,
-  getWeaponSheet,
   hexereiSheet,
-  MoonsignConditionalSection,
   reactionConditionals,
-  resonanceSheets,
 } from '@genshin-optimizer/gi/sheets'
-import { getCharStat } from '@genshin-optimizer/gi/stats'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { resolveInfo } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
-import { input } from '@genshin-optimizer/gi/wr'
 import type { ReactNode } from 'react'
 import { useEffect, useMemo, useState } from 'react'
+import type { SheetSection } from '../Buffs/sections'
+import {
+  kitSections,
+  resonanceSections,
+  setSections,
+  sheetSections,
+  weaponSections,
+} from '../Buffs/sections'
 import { isConditional, linkedFields } from './sheetLinks'
 import { useTeamOpt } from './useTeamOpt'
 
@@ -112,37 +113,21 @@ export function clearToAuto(database: ArtCharDatabase, buff: TeamBuff) {
 const samePath = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((x, i) => x === b[i])
 
-/** A sheet section, and whether it is in use now (its weapon or set equipped, its resonance active) */
-interface SectionEntry {
-  section: DocumentSection
-  inUse?: { reason: 'gear' | 'hidden'; test: (data: UIData) => boolean }
-  /** A character's: the talent it is in */
-  talent?: string
-}
-
-const entries = (
-  sections: readonly DocumentSection[],
-  inUse?: SectionEntry['inUse'],
-  talent?: string
-): SectionEntry[] => sections.map((section) => ({ section, inUse, talent }))
-
 /** The sections that may define the conditional at `ref` */
 function sectionsFor(
   ref: BuffRef,
   teamData: TeamData
-): { sections: SectionEntry[]; uiData?: UIData } {
+): { sections: SheetSection[]; uiData?: UIData } {
   const [sheetKey] = ref.path
   if (ref.owner === 'team') {
     const uiData = Object.values(teamData)[0]?.target
     if (sheetKey === 'reaction')
-      return { sections: entries(reactionConditionals), uiData }
+      return { sections: sheetSections(reactionConditionals), uiData }
     return {
       sections: [
-        ...resonanceSheets.flatMap((r) =>
-          entries(r.sections, { reason: 'hidden', test: r.canShow })
-        ),
-        ...entries(hexereiSheet.sections),
-        ...entries(getMoonsignSheet(uiData).sections),
+        ...resonanceSections(),
+        ...sheetSections(hexereiSheet.sections),
+        ...sheetSections(getMoonsignSheet(uiData).sections),
       ],
       uiData,
     }
@@ -150,50 +135,22 @@ function sectionsFor(
   const bundle = teamData[ref.owner]
   if (!bundle) return { sections: [] }
   const uiData = bundle.target
-  if (allArtifactSetKeys.includes(sheetKey as ArtifactSetKey)) {
-    const setKey = sheetKey as ArtifactSetKey
-    const sheet = getArtSheet(setKey)
-    return {
-      sections: ([1, 2, 4] as const).flatMap((pieces) =>
-        entries(sheet.setEffectDocument(pieces) ?? [], {
-          reason: 'gear',
-          test: (data) => (data.get(input.artSet[setKey]).value ?? 0) >= pieces,
-        })
-      ),
-      uiData,
-    }
-  }
+  if (allArtifactSetKeys.includes(sheetKey as ArtifactSetKey))
+    return { sections: setSections(sheetKey as ArtifactSetKey), uiData }
   if (allWeaponKeys.includes(sheetKey as WeaponKey))
-    return {
-      sections: entries(getWeaponSheet(sheetKey as WeaponKey).document, {
-        reason: 'gear',
-        test: (data) => data.get(input.weapon.key).value === sheetKey,
-      }),
-      uiData,
-    }
-  const characterSheet = bundle.characterSheet as CharacterSheet
-  const characterKey = ref.owner as CharacterKey
+    return { sections: weaponSections(sheetKey as WeaponKey), uiData }
   return {
-    sections: [
-      // as in Team settings: Nod-Krai characters have no such section
-      ...(getCharStat(characterKey).region === 'nodKrai'
-        ? []
-        : entries(
-            [MoonsignConditionalSection(characterKey, characterSheet)],
-            undefined,
-            'moonsign'
-          )),
-      ...Object.entries(characterSheet.talent).flatMap(([talent, t]) =>
-        entries(t?.sections ?? [], undefined, talent)
-      ),
-    ],
+    sections: kitSections(
+      ref.owner as CharacterKey,
+      bundle.characterSheet as CharacterSheet
+    ),
     uiData,
   }
 }
 
 /** Why the conditional of `entry` does nothing now (undefined: it may do something) */
 function inactiveIn(
-  { section, inUse }: SectionEntry,
+  { section, inUse }: SheetSection,
   uiData: UIData | undefined
 ): TeamBuff['inactive'] {
   if (!uiData) return undefined
@@ -526,6 +483,8 @@ export interface BuffEffect {
   variant?: string
   /** The stat's key ("atk", "electro_enemyRes_"): its short name */
   stat?: string
+  /** Not counted: a teammate gives the same, and it doesn't stack */
+  struck?: boolean
 }
 
 /** "90.0%" → "90%", "12.50" → "12.5": the value as the sheet gives it, without trailing zeros */
@@ -561,9 +520,8 @@ export function buffEffects(
           !Number.isFinite(calc.value)
         )
           return
-        const { name, unit, fixed, variant, textSuffix, multi } = resolveInfo(
-          calc.info
-        )
+        const { name, unit, fixed, variant, textSuffix, multi, strikethrough } =
+          resolveInfo(calc.info)
         if (!name) return
         values.push({
           key,
@@ -574,9 +532,10 @@ export function buffEffects(
           ) : (
             name
           ),
-          value: `${multi ? `${multi}×` : ''}${tidy(valueString(calc.value, unit, fixed))}`,
+          value: `${multi ? `${multi}×` : ''}${tidy(figureText(calc.value, unit, fixed))}`,
           variant: variant && variant !== 'invalid' ? variant : undefined,
           stat: calc.info.path,
+          struck: strikethrough,
         })
       } else if (field.text) {
         const value = evalIfFunc(field.value, data)

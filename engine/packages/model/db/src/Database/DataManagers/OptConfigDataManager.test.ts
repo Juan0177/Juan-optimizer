@@ -277,7 +277,9 @@ describe('OptConfigDataManager', () => {
       ['teamRotation', 'team', 'x'],
     ])
       expect(teamRotationScope(other)).toBeUndefined()
-    const id = optConfigs.new({ optimizationTarget: ['teamRotation', 'member'] })
+    const id = optConfigs.new({
+      optimizationTarget: ['teamRotation', 'member'],
+    })
     expect(optConfigs.get(id)?.optimizationTarget).toEqual([
       'teamRotation',
       'member',

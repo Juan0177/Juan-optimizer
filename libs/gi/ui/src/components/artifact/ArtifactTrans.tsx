@@ -17,18 +17,6 @@ export function ArtifactSetSlotName({
   )
 }
 
-export function ArtifactSetSlotDesc({
-  setKey,
-  slotKey,
-}: {
-  setKey: ArtifactSetKey
-  slotKey: ArtifactSlotKey
-}) {
-  return (
-    <Translate ns={`artifact_${setKey}_gen`} key18={`pieces.${slotKey}.desc`} />
-  )
-}
-
 export function ArtifactSetName({ setKey }: { setKey: ArtifactSetKey }) {
   return <Translate ns="artifactNames_gen" key18={setKey} />
 }

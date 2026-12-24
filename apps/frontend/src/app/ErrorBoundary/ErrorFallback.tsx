@@ -1,29 +1,24 @@
-import { ThemeProvider } from '@emotion/react'
 import { clearAppStorage } from '@genshin-optimizer/common/database'
-import { ReadOnlyTextArea } from '@genshin-optimizer/common/react-util'
-import { CardThemed } from '@genshin-optimizer/common/ui'
-import { theme } from '@genshin-optimizer/gi/theme'
-import { currentRelease, DatabaseCard } from '@genshin-optimizer/gi/ui'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import ErrorIcon from '@mui/icons-material/Error'
-import RefreshIcon from '@mui/icons-material/Refresh'
+import { CardThemed, Fold } from '@genshin-optimizer/common/ui'
+import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import {
-  Box,
-  Button,
-  CardActions,
-  CardContent,
-  CssBaseline,
-  Divider,
-  Stack,
-  StyledEngineProvider,
-  Typography,
-  useMediaQuery,
-} from '@mui/material'
-import { useEffect } from 'react'
+  askConfirm,
+  ConfirmHost,
+  currentRelease,
+  DatabaseCard,
+} from '@genshin-optimizer/gi/ui'
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
+import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
+import DeleteForeverRoundedIcon from '@mui/icons-material/DeleteForeverRounded'
+import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded'
+import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
+import { Box, Button, Typography } from '@mui/material'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { NoticePage, noticePadding } from '../NoticePage'
 import { applyUpdate, currentBuild, newerBuild } from '../updateCheck'
 import { CrashReport } from './CrashReport'
-import SpaghettiCode from './SpaghettiCode.png'
 
 export function ErrorFallback({
   error,
@@ -33,138 +28,196 @@ export function ErrorFallback({
   componentStack?: string
 }) {
   const { t } = useTranslation('page_error')
-  const narrow = useMediaQuery(theme.breakpoints.down('md'), { noSsr: true })
-  useEffect(() => {
-    document.title = 'ERROR'
-  }, [])
-  const reproStr = 'Please enter the steps to reproduce this error below:\n1. '
-  const page = `${window.location.host}${window.location.pathname}${window.location.hash.replace(/\?.*$/, '')}`
-  const errorStr = `Page: ${page}\nVersion: v${currentRelease.version} (build ${currentBuild})\nMessage: ${error.message}\nName: ${error.name}\nStack: ${error.stack}${componentStack ? `\nComponents: ${componentStack}` : ''}`
-  const uploadStr = "**Don't forget to upload your JSON file!**"
-  const textBoxVal = `${reproStr}\n\n${uploadStr}\n\n\`\`\`\n${errorStr}\n\`\`\``
-  const onNuke = async () => {
-    if (!window.confirm(t`confirmNuke`)) return
+  // an error from old code (served by the offline cache): the fix may be live
+  const update = !!newerBuild()
+  const deleteAll = async () => {
+    if (
+      !(await askConfirm({
+        title: t('confirmNuke'),
+        detail: t(
+          'crash.deleteDetail',
+          'All four databases and this browser’s settings go. Download the databases first to keep a copy.'
+        ),
+        action: t('nuke'),
+        danger: true,
+      }))
+    )
+      return
     // the data (IndexedDB, saved before going on) and this device's settings (localStorage)
     await clearAppStorage().catch(console.error)
     localStorage.clear()
-    window.alert(t`finishNuke`)
-    document.location.reload()
+    window.location.reload()
   }
-
   return (
-    <StyledEngineProvider injectFirst>
-      <ThemeProvider theme={theme}>
-        <CssBaseline enableColorScheme />
+    <NoticePage
+      title={t('title')}
+      body={
+        update
+          ? t(
+              'crash.update',
+              'A newer version is out, which may already fix this. Your data stays saved in this browser.'
+            )
+          : t(
+              'crash.body',
+              'Reload the page to go on. Your data stays saved in this browser.'
+            )
+      }
+      actions={
+        <>
+          <Button
+            variant="contained"
+            sx={giCtaSx}
+            startIcon={<RefreshRoundedIcon />}
+            onClick={() =>
+              update ? void applyUpdate() : window.location.reload()
+            }
+          >
+            {update
+              ? t('crash.updateButton', 'Update and reload')
+              : t('refresh')}
+          </Button>
+          {/* (a page that crashes each time it opens would keep the player out) */}
+          <Button
+            variant="outlined"
+            color="inherit"
+            startIcon={<HomeRoundedIcon />}
+            onClick={() => {
+              window.location.hash = '#/'
+              window.location.reload()
+            }}
+          >
+            {t('crash.home', 'Open the homepage')}
+          </Button>
+        </>
+      }
+    >
+      <CardThemed sx={{ p: noticePadding }}>
+        <CrashReport
+          crash={{
+            name: error.name,
+            message: error.message,
+            stack: error.stack?.slice(0, 4000),
+            componentStack,
+          }}
+        />
+        <ErrorDetails error={error} componentStack={componentStack} />
+      </CardThemed>
+      <CardThemed sx={{ p: noticePadding }}>
+        <Typography component="h2" sx={{ fontSize: 17, fontWeight: 650 }}>
+          {t('crash.again', 'If it keeps happening')}
+        </Typography>
         <Box
-          display="flex"
-          minWidth="100vw"
-          minHeight="100vh"
-          justifyContent="center"
-          alignItems="center"
-          p={2}
+          component="ul"
+          sx={{
+            mt: 0.75,
+            mb: 2.5,
+            pl: 2.5,
+            fontSize: 14,
+            lineHeight: 1.6,
+            color: 'text.secondary',
+          }}
         >
-          <CardThemed bgt="light">
-            <Box display="flex" flexDirection="column">
-              <CardContent
-                sx={{
-                  display: 'flex',
-                  gap: 2,
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <Typography variant="h6">{t`title`}</Typography>
-                <ErrorIcon color="error" />
-              </CardContent>
-              <Divider />
-              {newerBuild() && (
-                // an error from old code (served by the offline cache): the fix may be live
-                <CardContent sx={{ pb: 0 }}>
-                  <Button
-                    variant="contained"
-                    color="success"
-                    onClick={() => void applyUpdate()}
-                  >
-                    {t(
-                      'oldVersion',
-                      'This page runs an older version: reload to get the latest'
-                    )}
-                  </Button>
-                </CardContent>
-              )}
-              <Box display="flex">
-                <CardContent sx={{ flexGrow: 1, maxWidth: 600 }}>
-                  <Typography>{t`p1.1`}</Typography>
-                  <Typography>{t`p1.2`}</Typography>
-                  <ul>
-                    <Typography>
-                      <li>{t`fixes.1`}</li>
-                    </Typography>
-                    <Typography>
-                      <li>{t`fixes.2`}</li>
-                    </Typography>
-                    <Typography>
-                      <li>{t`fixes.3`}</li>
-                    </Typography>
-                  </ul>
-                  <Typography>{t`p2Save`}</Typography>
-                  <ul>
-                    <Typography>
-                      <li>{t`report.1`}</li>
-                    </Typography>
-                    <Typography>
-                      <li>{t`report.2`}</li>
-                    </Typography>
-                  </ul>
-                  {narrow && (
-                    <Button
-                      variant="outlined"
-                      startIcon={<RefreshIcon />}
-                      onClick={() => document.location.reload()}
-                    >{t`refresh`}</Button>
-                  )}
-                </CardContent>
-                {!narrow && (
-                  <Stack p={1}>
-                    <Box component="img" src={SpaghettiCode} maxWidth={400} />
-                    <Typography fontStyle="italic">{t`caption`}</Typography>
-                  </Stack>
-                )}
-              </Box>
-              <CardContent sx={{ gap: 2, p: 0 }}>
-                <Box p={2} pb={0}>
-                  <CrashReport
-                    crash={{
-                      name: error.name,
-                      message: error.message,
-                      stack: error.stack?.slice(0, 4000),
-                      componentStack,
-                    }}
-                  />
-                </Box>
-                <Box p={2}>
-                  <ReadOnlyTextArea value={textBoxVal} />
-                </Box>
-                <DatabaseCard readOnly />
-              </CardContent>
-              <Divider />
-              <CardActions
-                sx={{ display: 'flex', justifyContent: 'space-between' }}
-              >
-                <Button
-                  startIcon={<RefreshIcon />}
-                  onClick={() => document.location.reload()}
-                >{t`refresh`}</Button>
-                <Button
-                  color="error"
-                  startIcon={<DeleteForeverIcon />}
-                  onClick={onNuke}
-                >{t`nuke`}</Button>
-              </CardActions>
-            </Box>
-          </CardThemed>
+          <li>{t('fixes.2')}</li>
+          <li>{t('fixes.3')}</li>
         </Box>
-      </ThemeProvider>
-    </StyledEngineProvider>
+        <DatabaseCard readOnly />
+        <Button
+          color="error"
+          startIcon={<DeleteForeverRoundedIcon />}
+          onClick={() => void deleteAll()}
+          sx={{ mt: 1.5 }}
+        >
+          {t('nuke')}
+        </Button>
+      </CardThemed>
+      <ConfirmHost />
+    </NoticePage>
+  )
+}
+
+/** What a developer needs to know of the error, to read or to copy */
+function ErrorDetails({
+  error,
+  componentStack,
+}: {
+  error: Error
+  componentStack?: string
+}) {
+  const { t } = useTranslation('page_error')
+  const [open, setOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const id = setTimeout(() => setCopied(false), 2500)
+    return () => clearTimeout(id)
+  }, [copied])
+  const { host, pathname, hash } = window.location
+  const text = [
+    `Page: ${host}${pathname}${hash.replace(/\?.*$/, '')}`,
+    `Version: v${currentRelease.version} (build ${currentBuild})`,
+    `${error.name}: ${error.message}`,
+    error.stack && `\nStack: ${error.stack}`,
+    componentStack && `\nComponents: ${componentStack}`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+    } catch (e) {
+      console.error(e)
+    }
+  }
+  return (
+    <Box sx={{ mt: 1 }}>
+      <Box sx={{ display: 'flex', gap: 0.75 }}>
+        <Button
+          size="small"
+          color="inherit"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          endIcon={
+            <ExpandMoreRoundedIcon
+              sx={{
+                transform: open ? 'rotate(180deg)' : 'none',
+                transition: 'transform 180ms',
+              }}
+            />
+          }
+        >
+          {t('crash.details', 'Error details')}
+        </Button>
+        <Button
+          size="small"
+          color="inherit"
+          startIcon={copied ? <CheckRoundedIcon /> : <ContentCopyRoundedIcon />}
+          onClick={() => void copy()}
+        >
+          {copied ? t('crash.copied', 'Copied') : t('crash.copy', 'Copy')}
+        </Button>
+      </Box>
+      <Fold in={open} unmountOnExit>
+        <Box
+          component="pre"
+          tabIndex={0}
+          sx={{
+            m: 0,
+            mt: 1,
+            p: 1.5,
+            maxHeight: 260,
+            overflow: 'auto',
+            borderRadius: 1,
+            bgcolor: giTokens.panelDark,
+            fontSize: 12,
+            lineHeight: 1.6,
+            whiteSpace: 'pre-wrap',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {text}
+        </Box>
+      </Fold>
+    </Box>
   )
 }

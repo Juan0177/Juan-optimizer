@@ -1,5 +1,8 @@
 import { evaluateTeamNodes } from '@genshin-optimizer/engine/optimizers/team'
-import { constValue, teamRotationNodes } from '@genshin-optimizer/engine/team'
+import {
+  constValue,
+  teamRotationNodesAsync,
+} from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   DEFICIT_TOL,
@@ -594,7 +597,7 @@ export function createKqmRunAdoption(
   }
 
   /** The team with its builds now: its figures, ER and what was assumed (with `rankings`) */
-  const finish = (): KqmResult | undefined => {
+  const finish = async (): Promise<KqmResult | undefined> => {
     const { arts, weapons } = gearOf(builds)
     const finalSettings = {
       arts,
@@ -609,7 +612,7 @@ export function createKqmRunAdoption(
       bonusStats,
     }
     // (the team's formulas built once: its figures and its ER from them)
-    const finalNodes = teamRotationNodes(
+    const finalNodes = await teamRotationNodesAsync(
       database,
       teamId,
       gender,

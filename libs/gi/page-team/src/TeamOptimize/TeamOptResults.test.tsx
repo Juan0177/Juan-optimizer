@@ -39,6 +39,7 @@ import {
   readAutoRankEquipment,
   setAutoRankEquipment,
 } from './autoRankEquipment'
+import { createLive } from './livePick'
 import {
   readSavedBuildNameFormat,
   setSavedBuildNameFormat,
@@ -93,7 +94,7 @@ let charLevels: Partial<Record<CharacterKey, number>> = {}
 
 const mockDatabase = {
   arts: {
-    get: (id: string) => {
+    get: (id = '') => {
       const key = id.split(':')[0] as ArtifactSetKey
       return allArtifactSetKeys.includes(key)
         ? { id, setKey: key, mainStatKey: 'critRate_' }
@@ -152,6 +153,9 @@ vi.mock('./ResultDetails', () => ({
   MemberDamagePanel: () => null,
   MemberDetails: () => null,
   useResultDetails: () => undefined,
+}))
+vi.mock('../Benchmark/GearRatingProvider', () => ({
+  GearRatingProvider: ({ children }: { children: React.ReactNode }) => children,
 }))
 vi.mock('./TeamCardButton', () => ({
   TeamCardButton: () => <button type="button">Team card</button>,
@@ -483,6 +487,7 @@ describe('the equipment rankings while a ranking runs', () => {
       <ThemeProvider theme={theme}>
         <TeamOptInspector
           characterKey="Sandrone"
+          total={createLive<number | undefined>(undefined)}
           result={result}
           optionsRunning={optionsRunning}
           session={async () => undefined}
@@ -548,6 +553,7 @@ describe('one Rank equipment action on a result', () => {
       <ThemeProvider theme={theme}>
         <TeamOptInspector
           characterKey="Sandrone"
+          total={createLive<number | undefined>(undefined)}
           result={makeResult()}
           optionsRunning={false}
           onRank={vi.fn()}
@@ -653,6 +659,7 @@ describe('a ranking where only the picked equipment qualifies', () => {
       <ThemeProvider theme={theme}>
         <TeamOptInspector
           characterKey="Sandrone"
+          total={createLive<number | undefined>(undefined)}
           result={result}
           optionsRunning={false}
           session={async () => undefined}
@@ -746,6 +753,7 @@ describe('the other builds in the sets a member has', () => {
       <ThemeProvider theme={theme}>
         <TeamOptInspector
           characterKey="Sandrone"
+          total={createLive<number | undefined>(undefined)}
           result={result}
           optionsRunning={false}
           session={async () => undefined}

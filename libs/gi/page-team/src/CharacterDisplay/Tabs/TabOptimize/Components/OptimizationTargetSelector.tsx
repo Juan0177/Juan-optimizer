@@ -12,6 +12,7 @@ export default function OptimizationTargetSelector({
   disabled = false,
   showEmptyTargets = false,
   defaultText,
+  noFigure,
   targetSelectorModalProps = {},
   buttonProps = {},
 }: {
@@ -20,6 +21,8 @@ export default function OptimizationTargetSelector({
   disabled?: boolean
   showEmptyTargets?: boolean
   defaultText?: string
+  /** A rotation target without its figure */
+  noFigure?: boolean
   targetSelectorModalProps?: Partial<TargetSelectorModalProps>
   buttonProps?: ButtonProps
 }) {
@@ -35,7 +38,8 @@ export default function OptimizationTargetSelector({
   return (
     <>
       <Button
-        color="info"
+        variant="outlined"
+        color="inherit"
         onClick={onShow}
         disabled={disabled}
         sx={{ flexGrow: 1 }}
@@ -44,8 +48,8 @@ export default function OptimizationTargetSelector({
       >
         <OptimizationTargetDisplay
           optimizationTarget={optimizationTarget}
-          showEmptyTargets={showEmptyTargets}
           defaultText={defaultText}
+          noFigure={noFigure}
         />
       </Button>
       <TargetSelectorModal

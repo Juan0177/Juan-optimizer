@@ -1,311 +1,375 @@
-import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
   CardThemed,
+  ImgIcon,
   ModalWrapper,
+  SolidToggleButtonGroup,
   StarsDisplay,
 } from '@genshin-optimizer/common/ui'
-import { weaponAsset } from '@genshin-optimizer/gi/assets'
+import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
+import type { CharacterKey, RefinementKey } from '@genshin-optimizer/gi/consts'
 import {
-  type CharacterKey,
-  type LocationCharacterKey,
+  allRefinementKeys,
   maxLevel,
   maxLevelLow,
   weaponMaxAscension,
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
-import {
-  CharacterContext,
-  TeamCharacterContext,
-  useDatabase,
-  useWeapon,
-} from '@genshin-optimizer/gi/db-ui'
-import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
+import { useDatabase, useWeapon } from '@genshin-optimizer/gi/db-ui'
 import {
   getCharStat,
   getWeaponStat,
   weaponHasRefinement,
 } from '@genshin-optimizer/gi/stats'
-import { computeUIData } from '@genshin-optimizer/gi/uidata'
-import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
-import { Lock, LockOpen } from '@mui/icons-material'
-import CloseIcon from '@mui/icons-material/Close'
+import { StatIcon } from '@genshin-optimizer/gi/svgicons'
+import { giTokens } from '@genshin-optimizer/gi/theme'
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
+import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
+import LockOpenRoundedIcon from '@mui/icons-material/LockOpenRounded'
+import LockRoundedIcon from '@mui/icons-material/LockRounded'
 import {
   Box,
   Button,
-  ButtonGroup,
-  CardContent,
-  CardHeader,
-  Divider,
-  Grid,
   IconButton,
-  ListItem,
+  ToggleButton,
   Typography,
 } from '@mui/material'
-import { useCallback, useContext, useMemo } from 'react'
-import { DataContext } from '../../context'
-import { useTeamDataNoContext } from '../../hooks'
+import { useCallback, useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useDeleteGear } from '../../util'
 import { LocationAutocomplete } from '../character'
-import { DocumentDisplay } from '../sheet/DocumentDisplay'
-import { FieldDisplayList, NodeFieldDisplay } from '../sheet/FieldDisplay'
-import { RefinementDropdown } from './RefinementDropdown'
+import { rowStatName } from '../gear/GearParts'
+import { weaponStatTexts } from '../gear/weaponStats'
 import { WeaponLevelSelect } from './WeaponLevelSelect'
 import { WeaponSelectionModal } from './WeaponSelectionModal'
-import {
-  WeaponDesc,
-  WeaponName,
-  WeaponPassiveDesc,
-  WeaponPassiveName,
-} from './WeaponTrans'
+import { WeaponName, WeaponPassiveDesc, WeaponPassiveName } from './WeaponTrans'
 
-type WeaponStatsEditorCardProps = {
-  weaponId: string
-  footer?: boolean
-  onClose?: () => void
-  extraButtons?: JSX.Element
-}
+/** A weapon of the inventory: its level and refinement, what it does then, and who wears it */
 export function WeaponEditor({
-  weaponId: propWeaponId,
+  weaponId,
   footer = false,
   onClose,
-  extraButtons,
-}: WeaponStatsEditorCardProps) {
-  const { teamData } = useContext(DataContext)
-  const { character } = useContext(CharacterContext)
-
-  const database = useDatabase()
-  const weapon = useWeapon(propWeaponId)
-  const {
-    key,
-    level = 0,
-    refinement = 1,
-    ascension = 0,
-    lock,
-    location = '',
-    id,
-  } = weapon ?? {}
-  const weaponSheet = key && getWeaponSheet(key)
-  const weaponStat = key && getWeaponStat(key)
-  const weaponType = weaponStat?.weaponType
-  const weaponDispatch = useCallback(
-    (newWeapon: Partial<ICachedWeapon>) => {
-      database.weapons.set(propWeaponId, newWeapon)
-    },
-    [propWeaponId, database]
-  )
-
-  const setLocation = useCallback(
-    (k: LocationCharacterKey | '') =>
-      id && database.weapons.set(id, { location: k }),
-    [database, id]
-  )
-  const filter = useCallback(
-    (ck: CharacterKey) => weaponType === getCharStat(ck).weaponType,
-    [weaponType]
-  )
-
-  const [showModal, onShowModal, onHideModal] = useBoolState()
-  const img = key ? weaponAsset(key, ascension >= 2) : ''
-
-  const weaponUIData = useMemo(
-    () =>
-      weaponSheet &&
-      weapon &&
-      computeUIData([weaponSheet.data, dataObjForWeapon(weapon)]),
-    [weaponSheet, weapon]
-  )
-
-  // the team's stats with this weapon: only while it is open (the editor stays mounted, closed, in
-  // every build display, and the calculation is the team's whole)
-  const { teamId, teamCharId } = useContext(TeamCharacterContext)
-  const newTeamData = useTeamDataNoContext(
-    weapon ? teamId : '',
-    teamCharId,
-    0,
-    undefined,
-    weapon
-  )
-  const newData = character && newTeamData?.[character.key]?.target
-
+}: {
+  /** Open while it names a weapon */
+  weaponId: string
+  /** With its wearer and Delete */
+  footer?: boolean
+  onClose: () => void
+}) {
+  const weapon = useWeapon(weaponId)
+  const titleId = useId()
+  if (!weapon) return null
   return (
     <ModalWrapper
-      open={!!propWeaponId}
+      open
       onClose={onClose}
-      containerProps={{ maxWidth: 'md' }}
+      containerProps={{ maxWidth: 'sm' }}
+      aria-labelledby={titleId}
     >
-      <CardThemed bgt="light">
-        <WeaponSelectionModal
-          ascension={ascension}
-          show={showModal}
-          onHide={onHideModal}
-          onSelect={(newKey) => {
-            // If changing from 1* or 2* max level to a 3*+ weapon, convert the max level accordingly
-            const lowStarWepAtMaxLevelChangingToHighStarWep =
-              key &&
-              !weaponHasRefinement(key) &&
-              level === maxLevelLow &&
-              weaponHasRefinement(newKey)
-            weaponDispatch({
-              key: newKey,
-              level: lowStarWepAtMaxLevelChangingToHighStarWep
-                ? maxLevel
-                : level,
-              ascension: lowStarWepAtMaxLevelChangingToHighStarWep
-                ? weaponMaxAscension[5]
-                : ascension,
-            })
-          }}
-          // can only swap to a weapon of the same type
-          weaponTypeFilter={weaponType}
-        />
-        <CardContent>
-          {weaponStat && weaponUIData && (
-            <Grid container spacing={1.5}>
-              {/* Left column */}
-              <Grid item xs={12} sm={3}>
-                <Grid container spacing={1.5}>
-                  <Grid item xs={6} sm={12}>
-                    <Box sx={{ position: 'relative', display: 'flex' }}>
-                      <Box
-                        component="img"
-                        src={img}
-                        className={`grad-${weaponStat.rarity}star`}
-                        sx={{
-                          maxWidth: 256,
-                          width: '100%',
-                          height: 'auto',
-                          borderRadius: 1,
-                        }}
-                      />
-                      <IconButton
-                        color="primary"
-                        onClick={() =>
-                          id && database.weapons.set(id, { lock: !lock })
-                        }
-                        sx={{
-                          position: 'absolute',
-                          right: 0,
-                          bottom: 0,
-                          zIndex: 2,
-                        }}
-                      >
-                        {lock ? <Lock /> : <LockOpen />}
-                      </IconButton>
-                    </Box>
-                  </Grid>
-                  <Grid item xs={6} sm={12}>
-                    <Typography component="div">
-                      <small>{key && <WeaponDesc weaponKey={key} />}</small>
-                    </Typography>
-                  </Grid>
-                </Grid>
-              </Grid>
-              {/* right column */}
-              <Grid
-                item
-                xs={12}
-                sm={9}
-                sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
-              >
-                <Box display="flex" gap={1} flexWrap="wrap">
-                  <ButtonGroup>
-                    <Button color="info" onClick={onShowModal}>
-                      {(key && <WeaponName weaponKey={key} />) ||
-                        'Select a Weapon'}
-                    </Button>
-                    {key && weaponHasRefinement(key) && (
-                      <RefinementDropdown
-                        refinement={refinement}
-                        setRefinement={(r) => weaponDispatch({ refinement: r })}
-                      />
-                    )}
-                    {extraButtons}
-                  </ButtonGroup>
-                  {onClose && (
-                    <IconButton onClick={onClose} sx={{ marginLeft: 'auto' }}>
-                      <CloseIcon />
-                    </IconButton>
-                  )}
-                </Box>
-                <Box display="flex" gap={1} flexWrap="wrap">
-                  {key && (
-                    <WeaponLevelSelect
-                      level={level}
-                      ascension={ascension}
-                      setBoth={weaponDispatch}
-                      useLow={!weaponHasRefinement(key)}
-                    />
-                  )}
-                </Box>
-                <StarsDisplay stars={weaponStat.rarity} />
-                <Typography variant="subtitle1">
-                  <strong>
-                    {key && <WeaponPassiveName weaponKey={key} />}
-                  </strong>
-                </Typography>
-                <Typography gutterBottom component="div">
-                  {key && (
-                    <WeaponPassiveDesc
-                      weaponKey={key}
-                      refineIndex={
-                        (weaponUIData.get(input.weapon.refinement).value ?? 1) -
-                        1
-                      }
-                    />
-                  )}
-                </Typography>
-                <Box display="flex" flexDirection="column" gap={1}>
-                  <CardThemed>
-                    <CardHeader
-                      title={'Main Stats'}
-                      titleTypographyProps={{ variant: 'subtitle2' }}
-                    />
-                    <Divider />
-                    <FieldDisplayList>
-                      {[
-                        input.weapon.main,
-                        input.weapon.sub,
-                        input.weapon.sub2,
-                      ].map((node) => {
-                        const n = weaponUIData.get(node)
-                        if (n.isEmpty || !n.value) return null
-                        return (
-                          <NodeFieldDisplay
-                            key={JSON.stringify(n.info)}
-                            calcRes={n}
-                            component={ListItem}
-                          />
-                        )
-                      })}
-                    </FieldDisplayList>
-                  </CardThemed>
-                  {newData && weaponSheet?.document && (
-                    <DataContext.Provider value={{ data: newData, teamData }}>
-                      <DocumentDisplay sections={weaponSheet.document} />
-                    </DataContext.Provider>
-                  )}
-                </Box>
-              </Grid>
-            </Grid>
-          )}
-        </CardContent>
-        {footer && id && (
-          <CardContent sx={{ py: 1 }}>
-            <Grid container spacing={1}>
-              <Grid item flexGrow={1}>
-                <LocationAutocomplete
-                  location={location}
-                  setLocation={setLocation}
-                  filter={filter}
-                  autoCompleteProps={{
-                    getOptionDisabled: (t) => !t.key,
-                    disableClearable: true,
-                  }}
-                />
-              </Grid>
-            </Grid>
-          </CardContent>
-        )}
-      </CardThemed>
+      <Content
+        weapon={weapon}
+        footer={footer}
+        onClose={onClose}
+        titleId={titleId}
+      />
     </ModalWrapper>
+  )
+}
+
+const labelSx = {
+  fontSize: 12.5,
+  fontWeight: 600,
+  color: 'text.secondary',
+} as const
+
+function Content({
+  weapon,
+  footer,
+  onClose,
+  titleId,
+}: {
+  weapon: ICachedWeapon
+  footer: boolean
+  onClose: () => void
+  titleId: string
+}) {
+  const { t } = useTranslation(['page_weapon', 'ui'])
+  const { t: tp } = useTranslation('page_team')
+  const database = useDatabase()
+  const deleteGear = useDeleteGear()
+  const [choosing, setChoosing] = useState(false)
+  const { id, key, level, ascension, refinement, lock, location } = weapon
+  const { rarity, weaponType } = getWeaponStat(key)
+  const refined = weaponHasRefinement(key)
+  const change = useCallback(
+    (weapon: Partial<ICachedWeapon>) => {
+      database.weapons.set(id, weapon)
+    },
+    [database, id]
+  )
+  const canWear = useCallback(
+    (ck: CharacterKey) => getCharStat(ck).weaponType === weaponType,
+    [weaponType]
+  )
+  const keptBy = location
+    ? t('cantDeleteUsed', 'A weapon someone wears can’t be deleted')
+    : lock
+      ? t('cantDeleteLock')
+      : undefined
+  return (
+    <CardThemed
+      sx={{
+        p: { xs: 1.5, sm: 2.5 },
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+      }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+        <Box
+          className={`grad-${rarity}star`}
+          sx={{
+            width: 72,
+            height: 72,
+            flexShrink: 0,
+            borderRadius: '12px',
+            overflow: 'hidden',
+          }}
+        >
+          <Box
+            component="img"
+            src={weaponAsset(key, ascension >= 2)}
+            alt=""
+            sx={{ display: 'block', width: '100%', height: '100%' }}
+          />
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0, pt: 0.5 }}>
+          <Button
+            id={titleId}
+            color="inherit"
+            title={t('editor.changeKey', 'Make it another weapon')}
+            endIcon={<ExpandMoreRoundedIcon />}
+            onClick={() => setChoosing(true)}
+            sx={{
+              ml: -1,
+              px: 1,
+              py: 0.25,
+              fontSize: 18,
+              fontWeight: 650,
+              lineHeight: 1.3,
+              textAlign: 'left',
+              '& .MuiButton-endIcon': { color: 'text.secondary' },
+            }}
+          >
+            <span>
+              <WeaponName weaponKey={key} />
+            </span>
+          </Button>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 0.75,
+              mt: 0.25,
+              fontSize: 13,
+              color: 'text.secondary',
+            }}
+          >
+            <Box
+              component="span"
+              sx={{ display: 'inline-flex', fontSize: 15, lineHeight: 1 }}
+            >
+              <StarsDisplay stars={rarity} colored inline />
+            </Box>
+            <Box
+              component="span"
+              sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}
+            >
+              <ImgIcon src={imgAssets.weaponTypes[weaponType]} size={1.3} />
+              {t(`weaponType.${weaponType}`)}
+            </Box>
+          </Box>
+        </Box>
+        <Box sx={{ display: 'flex', mr: -1, mt: -0.5 }}>
+          <IconButton
+            aria-pressed={lock}
+            aria-label={t('ui:locked')}
+            title={lock ? t('ui:locked') : t('ui:unlocked')}
+            onClick={() => change({ lock: !lock })}
+            sx={{ color: lock ? 'text.primary' : 'text.secondary' }}
+          >
+            {lock ? <LockRoundedIcon /> : <LockOpenRoundedIcon />}
+          </IconButton>
+          <IconButton onClick={onClose} aria-label={t('ui:close', 'Close')}>
+            <CloseRoundedIcon />
+          </IconButton>
+        </Box>
+      </Box>
+      <WeaponSelectionModal
+        show={choosing}
+        onHide={() => setChoosing(false)}
+        onSelect={(newKey) => {
+          // (a 1–2★ at its highest level becomes one at the highest of a 3★ or better)
+          const raise =
+            !refined && level === maxLevelLow && weaponHasRefinement(newKey)
+          change({
+            key: newKey,
+            ...(raise && { level: maxLevel, ascension: weaponMaxAscension[5] }),
+          })
+        }}
+        weaponTypeFilter={weaponType}
+      />
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            sm: refined
+              ? 'minmax(0, 200px) minmax(0, 1fr)'
+              : 'minmax(0, 200px)',
+          },
+          alignItems: 'center',
+          gap: 2,
+        }}
+      >
+        <WeaponLevelSelect
+          level={level}
+          ascension={ascension}
+          setBoth={change}
+          useLow={!refined}
+        />
+        {refined && (
+          <SolidToggleButtonGroup
+            quiet
+            exclusive
+            fullWidth
+            size="small"
+            value={refinement}
+            aria-label={t('editor.refinement', 'Refinement')}
+            onChange={(_, refinement: RefinementKey | null) =>
+              refinement && change({ refinement })
+            }
+          >
+            {allRefinementKeys.map((r) => (
+              <ToggleButton
+                key={r}
+                value={r}
+                title={t('ui:refinement', { value: r })}
+              >
+                R{r}
+              </ToggleButton>
+            ))}
+          </SolidToggleButtonGroup>
+        )}
+      </Box>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          columnGap: 4,
+          rowGap: 1,
+          px: 1.5,
+          py: 1.25,
+          borderRadius: 1,
+          bgcolor: giTokens.panelDark,
+          boxShadow: `inset 0 0 0 1px ${giTokens.hairline}`,
+        }}
+      >
+        {weaponStatTexts(weapon).map(({ key, text }) => (
+          <Box key={key}>
+            <Box
+              sx={{
+                ...labelSx,
+                fontWeight: 500,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                '& svg': { fontSize: 14 },
+              }}
+            >
+              <StatIcon statKey={key as never} />
+              {rowStatName(key, tp)}
+            </Box>
+            <Typography
+              sx={{
+                fontSize: 17,
+                fontWeight: 650,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {text}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+      {refined && (
+        <Box>
+          <Typography
+            component="h3"
+            sx={{ fontSize: 14, fontWeight: 650, mb: 0.5 }}
+          >
+            <WeaponPassiveName weaponKey={key} />
+          </Typography>
+          <Typography
+            component="div"
+            sx={{
+              fontSize: 14,
+              lineHeight: 1.55,
+              color: 'text.secondary',
+              // (the translated text's own Typography would reset it to the body size)
+              '& .MuiTypography-root': {
+                fontSize: 'inherit',
+                lineHeight: 'inherit',
+              },
+            }}
+          >
+            <WeaponPassiveDesc weaponKey={key} refineIndex={refinement - 1} />
+          </Typography>
+        </Box>
+      )}
+      {footer && (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            pt: 2,
+            borderTop: `1px solid ${giTokens.hairline}`,
+          }}
+        >
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <LocationAutocomplete
+              location={location}
+              setLocation={(location) => change({ location })}
+              filter={canWear}
+              // (a weapon someone wears can only go to someone else)
+              autoCompleteProps={
+                location
+                  ? {
+                      disableClearable: true,
+                      getOptionDisabled: ({ key }) => !key,
+                    }
+                  : undefined
+              }
+            />
+          </Box>
+          <span title={keptBy}>
+            <Button
+              color="error"
+              variant="outlined"
+              disabled={!!keptBy}
+              startIcon={<DeleteOutlineRoundedIcon />}
+              onClick={() => {
+                deleteGear({ weaponIds: [id] })
+                onClose()
+              }}
+            >
+              {t('ui:delete', 'Delete')}
+            </Button>
+          </span>
+        </Box>
+      )}
+    </CardThemed>
   )
 }

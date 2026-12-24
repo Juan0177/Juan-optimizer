@@ -46,7 +46,7 @@ export function CrashReport({ crash }: { crash: FeedbackCrash }) {
     )
   return (
     <Box sx={{ display: 'grid', gap: 1.25 }}>
-      <Typography sx={{ fontWeight: 600 }}>
+      <Typography component="h2" sx={{ fontSize: 17, fontWeight: 650 }}>
         {t('crashReport.title', 'Send this to the developer')}
       </Typography>
       <TextField
@@ -60,7 +60,9 @@ export function CrashReport({ crash }: { crash: FeedbackCrash }) {
           'What were you doing when it happened? (optional)'
         )}
       />
-      <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+      <Box
+        sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}
+      >
         <TextField
           size="small"
           value={contact}
@@ -69,7 +71,7 @@ export function CrashReport({ crash }: { crash: FeedbackCrash }) {
             'crashReport.contact',
             'Discord name, for a reply (optional)'
           )}
-          sx={{ flex: 1 }}
+          sx={{ flex: '1 1 220px' }}
         />
         <Button
           variant="contained"

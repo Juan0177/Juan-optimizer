@@ -21,6 +21,7 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import {
   attackHitData,
+  partySwitch,
   sameBuff,
   teamOptExtraBuffs,
   teamOptMembers,
@@ -45,6 +46,7 @@ import {
   AdditiveReactionModeText,
   AmpReactionModeText,
   BENTO_EASE,
+  basicStats,
   CharacterName,
   DataContext,
   FieldDisplayList,
@@ -104,10 +106,8 @@ import { extraStatKeys } from './ExtraBuffs'
 import { formatHits, siteDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { AnimatedNumber, riseInSx } from './motion'
-import { basicStats } from './ResultDetails'
 import type { AuraKey } from './timelineModel'
 import {
-  capsLabelSx,
   EmptyLine,
   FieldLabel,
   focusSx,
@@ -119,6 +119,7 @@ import {
   quickSx,
   rowHoverSx,
   Segmented,
+  smallLabelSx,
   tokens,
   type,
 } from './ui'
@@ -303,16 +304,9 @@ export function withBuffLimit(
 }
 
 /**
- * Switches any member's copy of which gives the party the effect (the sheets' tally): Grand Accord.
- * One copy off alone changes nothing while another is on, so the editor sets them together.
+ * `buff`, then the other members' copies of it among `buffs` when it is a party switch: one copy off
+ * alone changes nothing while another is on, so they are set together
  */
-const PARTY_SWITCHES = ['grandAccord']
-const partySwitch = ({ owner, path }: BuffRef) =>
-  path.length === 2 && path[0] === owner && PARTY_SWITCHES.includes(path[1])
-    ? path[1]
-    : undefined
-
-/** `buff`, then the other members' copies of it among `buffs` when it is a party switch */
 export function buffCopies(buff: TeamBuff, buffs: readonly TeamBuff[]) {
   const name = partySwitch(buff.ref)
   return name
@@ -1115,7 +1109,7 @@ function AttackHeader({
           },
         }}
       >
-        <Typography component="span" sx={capsLabelSx}>
+        <Typography component="span" sx={smallLabelSx}>
           {eyebrow}
         </Typography>
         <Typography
@@ -1288,7 +1282,7 @@ const dialogSx = {
   bgcolor: TILE,
   backgroundImage: 'none',
   border: 'none',
-  borderRadius: '20px',
+  borderRadius: '16px',
   outline: `1px solid ${alpha(giTokens.parchment, 0.09)}`,
   boxShadow: '0 40px 80px -24px rgba(0, 0, 0, .85)',
   overflow: 'hidden',
@@ -1677,8 +1671,8 @@ function BuffList({
       {!buffs.length ? (
         <EmptyLine
           info={t(
-            'teamOpt.editor.noBuffs',
-            'No conditional buffs are on in this team. Turn them on in Team settings or on each character’s tabs.'
+            'teamOpt.editor.noBuffsOn',
+            'A written rotation turns each buff on while it is up. For attacks entered by hand, set them under Team buffs on Team optimize.'
           )}
         >
           {t('teamOpt.editor.noBuffsShort', 'No buffs are on in this team')}
@@ -2129,7 +2123,7 @@ function BuffRow({
             arrow
             title={t(
               'teamOpt.editor.fromRotationTip',
-              'Its switch is off: your rotation turns it on for the hits it is up for, and off for the rest.'
+              'Your rotation turns it on for the hits it is up for, and off for the rest.'
             )}
           >
             <Box
@@ -2154,8 +2148,8 @@ function BuffRow({
           <Tooltip
             arrow
             title={t(
-              'teamOpt.editor.autoTip',
-              'Set automatically for this rotation and team. Choose a state on the character’s weapon or artifacts to use another one.'
+              'teamOpt.editor.autoSet',
+              'Set automatically for this rotation and team. You can pick another state for this attack.'
             )}
           >
             <Typography
@@ -2395,8 +2389,8 @@ function StateSelect({
   return (
     <Tooltip
       title={t(
-        'teamOpt.editor.stateHint',
-        'Its state during this attack. The rotation’s is the one set in Team settings or on the character’s tabs.'
+        'teamOpt.editor.stateDuring',
+        'Its state during this attack, in place of the one the rest of the rotation uses'
       )}
       placement="top"
       // (not on focus: it would cover the buff's name after a pick)

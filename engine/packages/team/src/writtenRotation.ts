@@ -47,6 +47,8 @@ import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { buildConditionals } from './buildConditionals'
 import type { TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
+import { memberCharacter } from './members'
+import { isRotationBuff } from './rotationBuffs'
 import { rotationCalculation, rotationTalents } from './rotationCalculation'
 import { teamRuleConditionals } from './ruleConditionals'
 import {
@@ -171,10 +173,7 @@ export function simTeamOf(members: TeamOptMember[], database: ArtCharDatabase) {
     constellations: Object.fromEntries(
       members.map((m) => [
         m.characterKey,
-        (m.isTc
-          ? database.buildTcs.get(m.loadoutDatum.buildTcId)?.character
-              ?.constellation
-          : database.chars.get(m.characterKey)?.constellation) ?? 0,
+        memberCharacter(database, m)?.constellation ?? 0,
       ])
     ),
     elements: Object.fromEntries(keys.map((k) => [k, getCharEle(k)])) as never,
@@ -740,7 +739,7 @@ export function writtenAttackReader({
     explicitGear: !kqm && !current,
   }
 }
-/** A conditional's state as the member (or the team) has it set */
+/** A conditional's state as the member (or the team) has it set; none for what its rotation times */
 export function ownConditional(
   database: ArtCharDatabase,
   teamId: string,
@@ -748,6 +747,8 @@ export function ownConditional(
   owner: SimBuffOwner,
   path: string[]
 ) {
+  if (isRotationBuff(database.teams.get(teamId)?.teamOpt, { owner, path }))
+    return undefined
   const member = members.find((m) => m.characterKey === owner)
   const conditional = (
     owner === 'team'

@@ -111,6 +111,15 @@ export class UIData {
     if (!this.display) this.display = this.getAll(['display'])
     return this.display
   }
+  /** One entry of `getDisplay()`, without working out the others */
+  getDisplayAt(path: readonly string[]): CalcResult | undefined {
+    if (this.display) return objPathValue(this.display, path)
+    // (of the same entry in two layers, `getDisplay()` has the last one's)
+    const node = this.prereadAll(['display', ...path])
+      .filter((x) => x.operation)
+      .at(-1)
+    return node && this.get(node as NumNode)
+  }
   getTeamBuff(): UIInput<CalcResult, CalcResult<string>> {
     if (!this.teamBuff) {
       const calculated = this.getAll(['teamBuffDisplay']),

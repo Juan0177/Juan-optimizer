@@ -22,6 +22,7 @@ import type {
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { basicStats } from '@genshin-optimizer/gi/ui'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import {
   startTransition,
@@ -31,7 +32,6 @@ import {
   useState,
 } from 'react'
 import type { DraftEnergy } from './draftEnergy'
-import { basicStats } from './ResultDetails'
 
 const shownKey = 'timeline_energy'
 const shownListeners = new Set<() => void>()

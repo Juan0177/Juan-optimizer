@@ -29,7 +29,9 @@
     "dbTotal": "Totale unito:",
     "notInImport": "Non nell'importazione:",
     "teamVersions_one": "+ {{count}} versione",
-    "teamVersions_other": "+ {{count}} versioni"
+    "teamVersions_other": "+ {{count}} versioni",
+    "inFile": "Nel file",
+    "kind": "Tipo"
   },
   "DatabaseCard": {
     "title": "Database",
@@ -38,11 +40,20 @@
       "copy": "Appunti",
       "delete": "Elimina",
       "upload": "Carica",
-      "swap": "Scambia"
+      "swap": "Scambia",
+      "copied": "Copiato"
     },
     "currentDB": "Database attuale",
     "copied": "Database copiato negli appunti.",
-    "deleteConfirm": "Vuoi davvero eliminare «{{name}}»?"
+    "deleteConfirm": "Vuoi davvero eliminare «{{name}}»?",
+    "deleteAsk": {
+      "action": "Elimina il database",
+      "detail": "Contiene {{characters}} personaggi, {{artifacts}} manufatti, {{weapons}} armi e {{teams}} squadre. Non si possono recuperare: scarica prima il database per tenerne una copia.",
+      "title": "Eliminare {{name}}?"
+    },
+    "edited": "Modificato {{when}}",
+    "name": "Nome del database",
+    "swapTip": "Usa questo database: quello in uso ora viene conservato."
   },
   "uploadCard": {
     "title": "Caricamento database",
@@ -82,7 +93,8 @@
       "clear": "Cancella",
       "detectDups": "Rileva aggiornamenti/duplicati",
       "delWepArtiNotInImport": "Elimina armi/manufatti non presenti nell'importazione",
-      "delCharNotInImport": "Elimina personaggi non presenti nell'importazione"
+      "delCharNotInImport": "Elimina personaggi non presenti nell'importazione",
+      "close": "Chiudi"
     },
     "tooltip": {
       "detectdup": "Trova potenziamenti/duplicati nell'inventario di GO e unisci l'importazione a GO.",

@@ -1,5 +1,4 @@
 import {
-  aboveBottomBar,
   CardThemed,
   InfoTooltipInline,
   ModalWrapper,
@@ -38,6 +37,7 @@ import {
   kqmBurstEvery,
   parseFrameData,
   parseTiming,
+  simTeamPrint,
   simulateWritten,
   simulateWrittenAsync,
   teamBurstEvery,
@@ -127,6 +127,7 @@ import {
   cadenceReplay,
   enemyPrint,
   enemyReplay,
+  refreshSavedRotation,
   tabBurstEvery,
   unplayedImport,
   useMemberNames,
@@ -135,6 +136,7 @@ import {
 import type { WriterUndo } from './rotationStore'
 import {
   cadenceKey,
+  changedMembers,
   consKey,
   copiedKey,
   enemyKey,
@@ -142,6 +144,7 @@ import {
   frameDataKey,
   openerDraftKey,
   openerKey,
+  playedConstellations,
   readStored,
   restoreWriterUndo,
   rotationIdOf,
@@ -149,6 +152,7 @@ import {
   scopeAttacks,
   storageKey,
   timingKey,
+  untimedRotation,
   useAppliedRotation,
   useRotationSettings,
   useRotationText,
@@ -173,8 +177,8 @@ import {
   type,
 } from './ui'
 import { energyShownSim } from './useEnergyTimeline'
-import type { TeamOptUpdate } from './useTeamOpt'
-import { kqmRotationView, useTeamOpt } from './useTeamOpt'
+import type { SetTeamOpt, TeamOptUpdate } from './useTeamOpt'
+import { kqmRotationView, sortedJson, useTeamOpt } from './useTeamOpt'
 import { useWriterPreview } from './useWriterPreview'
 import {
   GcsimExportButton,
@@ -207,7 +211,7 @@ export function useRotationWriter({
 }: {
   teamId: string
   members: TeamOptMember[]
-  setTeamOpt: (update: TeamOptUpdate) => void
+  setTeamOpt: SetTeamOpt
   /** The team's data: the names of what the timeline follows */
   teamData?: TeamData
   /**
@@ -246,7 +250,8 @@ export function useRotationWriter({
   }, [])
   // A member's own constellation changed (or a TC build's): the written rotation is played again
   // at the new ones and used, as it would have been written with them (Zibai's C1 fifth Stride),
-  // and the toast says what changed
+  // and the toast says what changed. A weapon or set changed: played again without a word (Team
+  // optimize's; KQM's rotation is played with its result's builds)
   const { gender } = useDBMeta()
   // (the tab's: the members' own constellations, or KQM's)
   const ownTeam = useSimTeam(members, kqm)
@@ -254,21 +259,28 @@ export function useRotationWriter({
   const rid = rotationIdOf(teamId, kqm)
   const appliedText = useAppliedRotation(rid)
   const { opener, timing, frameData } = useRotationSettings(rid)
-  const consSig = JSON.stringify(ownTeam.constellations)
+  // (the same in whatever order the members stand)
+  const consSig = sortedJson(ownTeam.constellations)
+  const membersSig = kqm ? '' : simTeamPrint(ownTeam)
   // (another tab's rotation: what was said about this one's goes)
   useEffect(() => setApplied(undefined), [rid, setApplied])
   const isKqm = !!kqm
-  // biome-ignore lint/correctness/useExhaustiveDependencies: replay only when the applied rotation or constellations change.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: replay only when the applied rotation, constellations or gear change.
   useEffect(() => {
     const key = consKey(rid)
     if (!appliedText.trim()) return
-    const stored = readStored(database, key)
-    // Replay older imports once, provided the saved attack list has never been edited.
-    const legacyImport = () => unplayedImport(database, teamId, isKqm)
-    if (legacyImport()) {
+    const stored = playedConstellations(database, rid)
+    // Replay older imports and rotations once, provided the saved attack list has never been edited.
+    // (one last played at other constellations is replayed below, with a message)
+    const outdated = () =>
+      unplayedImport(database, teamId, isKqm) ||
+      ((stored === null || stored === consSig) &&
+        (untimedRotation(database, teamId, isKqm) ||
+          (!isKqm && changedMembers(database, teamId))))
+    if (outdated()) {
       const id = setTimeout(() => {
-        if (legacyImport())
-          void applySavedRotationAsync(database, teamId, { i18n, gender })
+        if (outdated())
+          void refreshSavedRotation(database, teamId, { i18n, gender })
       }, 0)
       return () => clearTimeout(id)
     }
@@ -311,17 +323,19 @@ export function useRotationWriter({
           ? (await previewRotation(args, () => cancelled))?.result
           : await simulateWrittenAsync(args, () => cancelled)
       } catch {
-        if (!cancelled) writeStored(database, key, consSig)
-        return
+        // (it does not play)
       }
       if (cancelled) return
-      writeStored(database, key, consSig)
+      database.teams.setRotationFields(rid, {
+        Cons: consSig,
+        ...(!isKqm && { Members: membersSig }),
+      })
       if (!result?.sim) return
       const next = applyWritten({
         database,
         teamId,
         members,
-        setTeamOpt,
+        setTeamOpt: (update) => setTeamOpt(update, true),
         result,
         text: appliedText,
         opener,
@@ -332,9 +346,23 @@ export function useRotationWriter({
         preserveDraft: true,
       })
       if (!next) return
+      const was = JSON.parse(stored) as Record<string, number>
+      // (someone joined or left: said where that was done, with an Undo for the whole of it)
+      if (
+        members.length !== Object.keys(was).length ||
+        members.some((m) => was[m.characterKey] === undefined)
+      ) {
+        setApplied(undefined)
+        return
+      }
+      const copied = readStored(database, copiedKey(rid))
+      writeStored(database, copiedKey(rid), null)
+      if (copied === 'asked') {
+        setApplied(undefined)
+        return
+      }
       const saved = database.teams.get(teamId)?.teamOpt
       const after = saved && (kqm ? kqmRotationView(saved) : saved)
-      const was = JSON.parse(stored) as Record<string, number>
       const changedCons = members
         .map((m) => m.characterKey)
         .filter((k) => (was[k] ?? 0) !== (ownTeam.constellations[k] ?? 0))
@@ -380,8 +408,6 @@ export function useRotationWriter({
         : t('teamOpt.writer.replayedHits', 'its hits changed')
       // (the KQM tab's copy of Team optimize's rotation, played at KQM's constellations the first
       // time: nothing was changed by the user)
-      const copied = readStored(database, copiedKey(rid)) !== null
-      writeStored(database, copiedKey(rid), null)
       setReplayed({
         message: copied
           ? isKqm
@@ -406,7 +432,7 @@ export function useRotationWriter({
     }
     // (the rest read as they are when the constellations change)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isKqm, consSig, appliedText, rid])
+  }, [isKqm, consSig, membersSig, appliedText, rid])
   // The Burst cadence its runs play changed (Automatic ER measures it once the rotation is used):
   // the saved attacks are played again with it, as the preview shows
   const tabTeam = useTeam(teamId)
@@ -473,7 +499,6 @@ export function useRotationWriter({
         onClose={() => setApplied(undefined)}
         duration={replayed || undo?.handEdits ? 15000 : 10000}
         id={toast}
-        sx={{ bottom: { xs: aboveBottomBar(8), sm: aboveBottomBar(24) } }}
         icon={<PlaylistAddCheckRoundedIcon />}
         message={
           replayed?.message ??
@@ -2410,7 +2435,7 @@ export const editorSx = (theme: Theme) => ({
     fontSize: 14.5,
     lineHeight: 1.75,
     bgcolor: theme.palette.contentDark.main,
-    borderRadius: 1.5,
+    borderRadius: 1,
     transition: 'box-shadow .15s',
   },
   '& .MuiOutlinedInput-notchedOutline': {
@@ -2559,7 +2584,7 @@ function EmptyTimeline({ playing }: { playing?: boolean }) {
       sx={(theme) => ({
         mt: 1,
         height: 150,
-        borderRadius: 1.5,
+        borderRadius: 1,
         border: `1px dashed ${alpha(theme.palette.text.primary, 0.14)}`,
         backgroundImage: `repeating-linear-gradient(90deg, transparent 0 59px, ${alpha(theme.palette.text.primary, 0.05)} 59px 60px)`,
         display: 'grid',
@@ -2887,7 +2912,7 @@ function RotationNotes({ notes }: { notes: string[] }) {
           rowGap: 0.75,
           mt: 0.5,
           p: 1.5,
-          borderRadius: 1.5,
+          borderRadius: 1,
           bgcolor: tokens.inset,
           border: tokensHairline,
           fontSize: 12.5,
@@ -3493,7 +3518,7 @@ function SyntaxSheet({
                 flexDirection: 'column',
                 gap: 0.5,
                 p: 1,
-                borderRadius: 1.5,
+                borderRadius: 1,
                 bgcolor: tokens.inset,
               }}
             >

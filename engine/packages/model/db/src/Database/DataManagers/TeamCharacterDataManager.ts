@@ -22,7 +22,7 @@ import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
-import { initCharTC, toBuildTc } from './BuildTcDataManager'
+import { type BuildTc, initCharTC, toBuildTc } from './BuildTcDataManager'
 import type { CustomMultiTarget } from './CustomMultiTarget'
 import { validateCustomMultiTarget } from './CustomMultiTarget'
 import type { LoadoutDatum, LoadoutExportSetting } from './Team'
@@ -251,8 +251,17 @@ export class TeamCharacterDataManager extends DataManager<
       exportCustomMultiTarget,
     } = settings
 
+    const char = this.database.chars.get(teamChar.key)
+    // (a build without levels of its own is played at its character's: these, not the importer's)
+    const atOwnLevels = (build: BuildTc): BuildTc => {
+      if (build.character || !char) return build
+      const { level, ascension, constellation, talent } = char
+      return {
+        ...build,
+        character: { level, ascension, constellation, talent: { ...talent } },
+      }
+    }
     const equippedBuildToTCBuild = () => {
-      const char = this.database.chars.get(teamChar.key)
       if (!char) return
       const { equippedArtifacts, equippedWeapon } = char
       const weapon = this.database.weapons.get(equippedWeapon)
@@ -330,7 +339,7 @@ export class TeamCharacterDataManager extends DataManager<
 
     return {
       ...rest,
-      buildTcs: exported.map(({ tc }) => tc),
+      buildTcs: exported.map(({ tc }) => atOwnLevels(tc as BuildTc)),
       ...(activeBuildTc >= 0 && { activeBuildTc }),
       customMultiTargets: customMultiTargets.filter((_, i) =>
         exportCustomMultiTarget.includes(i)

@@ -57,6 +57,23 @@ describe('damageInputsKey: what a result’s damage reads outside its settings (
     expect(damageInputsKey(db, 'team_1')).not.toBe(bonus)
   })
 
+  it('reads a theorycraft build’s own levels, and the character’s once it has none', () => {
+    const { db, char, team } = database()
+    const character = structuredClone(char)
+    const build: { character?: typeof char } = { character }
+    Object.assign(db, { buildTcs: { get: () => build } })
+    const plain = damageInputsKey(db, 'team_1')
+    Object.assign(team.loadoutData[0], { buildType: 'tc', buildTcId: 'b_1' })
+    expect(damageInputsKey(db, 'team_1')).toBe(plain)
+    character.talent = { ...character.talent, skill: 10 }
+    const own = damageInputsKey(db, 'team_1')
+    expect(own).not.toBe(plain)
+    char.constellation = 2
+    expect(damageInputsKey(db, 'team_1')).toBe(own)
+    build.character = undefined
+    expect(damageInputsKey(db, 'team_1')).not.toBe(own)
+  })
+
   it('invalidates gear rules when starting HP, freeze immunity or innate aura changes', () => {
     const { db, team } = database()
     const key = () => damageInputsKey(db, 'team_1')

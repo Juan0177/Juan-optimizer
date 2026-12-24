@@ -1,3 +1,4 @@
+import { Fold } from '@genshin-optimizer/common/ui'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import { previewRotation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
@@ -28,7 +29,6 @@ import {
   Button,
   ButtonBase,
   Checkbox,
-  Collapse,
   TextField,
   Tooltip,
   Typography,
@@ -102,7 +102,8 @@ const shortcut =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
     ? '⌘ Enter'
     : 'Ctrl+Enter'
-const narrowRotation = '@container (max-width: 640px)'
+/** The width the rotation keeps beside its controls: with less, they go below it */
+const besideControls = 440
 
 /**
  * The rotation as text, on the page: read as the members' steps, a click opens the writer dialog
@@ -305,11 +306,12 @@ export function RotationInline({
         sx={{
           ...insetSx,
           ...quickSx,
-          containerType: 'inline-size',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'stretch',
           minHeight: 48,
+          // (the controls' line shows only on the side facing the rotation)
+          overflow: 'hidden',
           '&:hover': { borderColor: tokens.hairlineStrong },
         }}
       >
@@ -320,10 +322,10 @@ export function RotationInline({
           aria-label={`${t('teamOpt.writer.edit', 'Edit rotation')}: ${applied}`}
           sx={{
             ...focusSx,
+            '&&.Mui-focusVisible': { outlineOffset: -2 },
             ...quickSx,
-            flex: 1,
+            flex: `999 1 ${besideControls}px`,
             minWidth: 0,
-            [narrowRotation]: { flexBasis: '100%' },
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-start',
@@ -394,19 +396,16 @@ export function RotationInline({
             sx={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'flex-end',
               flexWrap: 'wrap',
+              flex: '1 1 auto',
               gap: 0.25,
               maxWidth: '100%',
               px: 0.875,
+              py: 0.625,
+              ml: '-1px',
+              mt: '-1px',
               borderLeft: hairline,
-              [narrowRotation]: {
-                flexBasis: '100%',
-                justifyContent: 'flex-start',
-                py: 0.625,
-                borderLeft: 0,
-                borderTop: hairline,
-              },
+              borderTop: hairline,
             }}
           >
             {trailing}
@@ -444,7 +443,7 @@ export function RotationInline({
         }}
         sx={editorSx}
       />
-      <Collapse in={focused || fresh} timeout={180} unmountOnExit>
+      <Fold in={focused || fresh} unmountOnExit>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
           <WriterQuickRow
             members={members}
@@ -460,7 +459,7 @@ export function RotationInline({
             }
           />
         </Box>
-      </Collapse>
+      </Fold>
       {(pending || fresh) && (
         <Box
           sx={{
@@ -744,11 +743,10 @@ function Step({
       component="span"
       sx={{
         display: 'inline-flex',
-        alignItems: 'center',
-        flexWrap: 'wrap',
+        alignItems: 'flex-start',
         columnGap: 0.625,
-        rowGap: 0.25,
         minWidth: 0,
+        lineHeight: '20px',
         opacity: muted ? 0.7 : 1,
       }}
     >

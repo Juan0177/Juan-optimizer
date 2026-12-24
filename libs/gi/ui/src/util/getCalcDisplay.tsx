@@ -1,5 +1,5 @@
 import { ColorText } from '@genshin-optimizer/common/ui'
-import { valueString } from '@genshin-optimizer/common/util'
+import { figureText, valueString } from '@genshin-optimizer/common/util'
 import type {
   ArtifactSetKey,
   CharacterSheetKey,
@@ -15,6 +15,12 @@ import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import type { Info, InfoExtra, KeyMapPrefix } from '@genshin-optimizer/gi/wr'
 import type { ReactNode } from 'react'
 import { resolveInfo } from './resolveInfo'
+
+/** A figure on its own, as the game writes it: 21,424 (in a formula it is plain: `valueString`) */
+export function calcFigureText({ value, info }: CalcResult) {
+  const { unit, fixed } = resolveInfo(info)
+  return figureText(value, unit, fixed)
+}
 
 type CalcDisplay = {
   name?: ReactNode

@@ -28,6 +28,14 @@ export function valueString(
   }
   return `${value.toFixed(fixed)}${unit}`
 }
+/** A number's text with its thousands apart, as the game has them: 21424.5 is 21,424.5 */
+export function thousandsApart(text: string): string {
+  return text.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+}
+/** `valueString` with its thousands apart, for a figure on its own (not in a formula) */
+export function figureText(...figure: Parameters<typeof valueString>): string {
+  return thousandsApart(valueString(...figure))
+}
 export function isPercentStat<Key extends string>(key: Key): boolean {
   return key.endsWith('_')
 }

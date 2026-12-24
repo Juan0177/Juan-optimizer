@@ -1,5 +1,6 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
+  CardColumns,
   CardHeaderCustom,
   CardThemed,
   SqBadge,
@@ -7,15 +8,17 @@ import {
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import type { DisplaySub } from '@genshin-optimizer/gi/wr'
-import type { MasonryProps } from '@mui/lab'
-import { Masonry } from '@mui/lab'
-import { Box, Button, Divider, ListItem } from '@mui/material'
-import type { FC } from 'react'
+import { Box, Button, Divider, ListItem, Typography } from '@mui/material'
+import type { ComponentProps, FC } from 'react'
 import { memo, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext, OptTargetContext } from '../../context'
 import { getDisplayHeader, getDisplaySections } from '../../util'
-import { FieldDisplayList, NodeFieldDisplay } from '../sheet/FieldDisplay'
+import {
+  denseFieldsSx,
+  FieldDisplayList,
+  NodeFieldDisplay,
+} from '../sheet/FieldDisplay'
 
 type EditorModalProps = {
   open: boolean
@@ -27,13 +30,17 @@ type EditorModalProps = {
  */
 export const StatDisplayComponent = memo(function StatDisplayComponent({
   columns = { xs: 1, sm: 2, md: 3, xl: 4 },
+  changedOnly = false,
   BonusStatEditor,
   CustomMTargetEditor,
 }: {
-  columns?: MasonryProps['columns']
+  columns?: ComponentProps<typeof CardColumns>['columns']
+  /** Only what differs from the compared build */
+  changedOnly?: boolean
   BonusStatEditor?: FC<EditorModalProps>
   CustomMTargetEditor?: FC<EditorModalProps>
 }) {
+  const { t } = useTranslation('ui')
   const { data, compareData } = useContext(DataContext)
   const dataDisplaySections = useMemo(() => getDisplaySections(data), [data])
   const compareDataDisplaySections = useMemo(
@@ -62,17 +69,29 @@ export const StatDisplayComponent = memo(function StatDisplayComponent({
     if (compareSections && compareSections.length >= sectionKeys.length)
       for (const [key] of compareSections)
         if (!sectionKeys.includes(key)) sectionKeys.push(key)
-    return sectionKeys
-  }, [sections, compareSections])
+    if (!changedOnly) return sectionKeys
+    const of = (all: typeof sections | undefined, key: string) =>
+      all?.find(([k]) => k === key)?.[1]
+    return sectionKeys.filter(
+      (key) => !!changedKeys(of(sections, key), of(compareSections, key)).length
+    )
+  }, [sections, compareSections, changedOnly])
+  if (changedOnly && !sectionKeys.length)
+    return (
+      <Typography sx={{ fontSize: 13.5, color: 'text.secondary' }}>
+        {t('statsUnchanged', 'No stat changes')}
+      </Typography>
+    )
   return (
-    <Box sx={{ mr: -1, mb: -1 }}>
-      <Masonry columns={columns} spacing={1}>
+    <Box sx={denseFieldsSx}>
+      <CardColumns columns={columns}>
         {sectionKeys.map((key) => (
           <Section
             key={key}
             displayNs={sections.find(([k]) => k === key)?.[1]}
             compareDisplayNs={compareSections?.find(([k]) => k === key)?.[1]}
             sectionKey={key}
+            changedOnly={changedOnly}
             Editor={
               key === 'bonusStats'
                 ? BonusStatEditor
@@ -82,20 +101,34 @@ export const StatDisplayComponent = memo(function StatDisplayComponent({
             }
           />
         ))}
-      </Masonry>
+      </CardColumns>
     </Box>
   )
 })
+
+const keysOf = (...all: (DisplaySub<CalcResult> | undefined)[]) => [
+  ...new Set(all.flatMap((ns) => Object.keys(ns ?? {}))),
+]
+const changedKeys = (
+  now?: DisplaySub<CalcResult>,
+  before?: DisplaySub<CalcResult>
+) =>
+  keysOf(now, before).filter(
+    (key) =>
+      Math.abs((now?.[key]?.value ?? 0) - (before?.[key]?.value ?? 0)) > 0.0001
+  )
 
 function Section({
   displayNs,
   compareDisplayNs,
   sectionKey,
+  changedOnly,
   Editor,
 }: {
   displayNs?: DisplaySub<CalcResult>
   compareDisplayNs?: DisplaySub<CalcResult>
   sectionKey: string
+  changedOnly: boolean
   Editor?: FC<EditorModalProps>
 }) {
   const { t } = useTranslation('common')
@@ -109,13 +142,10 @@ function Section({
       (compareData && getDisplayHeader(compareData, sectionKey, database)),
     [database, data, compareData, sectionKey]
   )
-  const keys = useMemo(() => {
-    const keySet = new Set<string>()
-    if (displayNs) Object.keys(displayNs).map((k) => keySet.add(k))
-    if (compareDisplayNs)
-      Object.keys(compareDisplayNs).map((k) => keySet.add(k))
-    return Array.from(keySet)
-  }, [compareDisplayNs, displayNs])
+  const keys = useMemo(
+    () => (changedOnly ? changedKeys : keysOf)(displayNs, compareDisplayNs),
+    [compareDisplayNs, displayNs, changedOnly]
+  )
 
   if (!header) return null
   if (!keys.length && sectionKey !== 'custom') return null
@@ -146,11 +176,17 @@ function Section({
     <CardThemed>
       {Editor && <Editor open={show} onClose={onHide} />}
       <CardHeaderCustom
+        compact
         avatar={icon}
         title={title}
         action={
           Editor ? (
-            <Button size="small" color="info" onClick={onShow}>
+            <Button
+              size="small"
+              variant="outlined"
+              color="inherit"
+              onClick={onShow}
+            >
               {t('edit')}
             </Button>
           ) : (

@@ -1,4 +1,5 @@
 import FavoriteIcon from '@mui/icons-material/Favorite'
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import type {
   AutocompleteProps,
   ChipProps,
@@ -9,9 +10,9 @@ import type {
 } from '@mui/material'
 import {
   Autocomplete,
+  Box,
   Chip,
   ListItemIcon,
-  ListItemText,
   MenuItem,
   Skeleton,
   TextField,
@@ -38,6 +39,59 @@ type GeneralAutocompletePropsBase<T extends string> = {
   toExLabel?: (v: T) => ReactNode
   chipProps?: Partial<ChipProps>
   textFieldProps?: Partial<TextFieldProps>
+}
+/** A line of the list: its picture and name, then what it has, such as how many of them there are */
+function OptionLine<T extends string>({
+  option: { label, color, favorite },
+  chosen,
+  picture,
+  extra,
+}: {
+  option: GeneralAutocompleteOption<T>
+  chosen: boolean
+  picture: ReactNode
+  extra: ReactNode
+}) {
+  return (
+    <>
+      <ListItemIcon>{picture}</ListItemIcon>
+      <Suspense fallback={<Skeleton variant="text" width={100} />}>
+        <Box
+          component="span"
+          sx={{
+            flex: '1 1 auto',
+            minWidth: 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.75,
+          }}
+        >
+          <ColorText
+            color={color}
+            sx={{ fontWeight: chosen ? 700 : undefined }}
+          >
+            {label}
+          </ColorText>
+          {!!favorite && (
+            <FavoriteIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
+          )}
+        </Box>
+        {extra !== undefined && (
+          <Box
+            component="span"
+            sx={{
+              flexShrink: 0,
+              ml: 1.5,
+              color: 'text.secondary',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {extra}
+          </Box>
+        )}
+      </Suspense>
+    </>
+  )
 }
 export type GeneralAutocompleteProps<T extends string> =
   GeneralAutocompletePropsBase<T> & {
@@ -94,7 +148,6 @@ export function GeneralAutocomplete<T extends string>({
               autoComplete: 'new-password', // disable autocomplete and autofill
               style: { color },
             }}
-            color={valueKey ? 'success' : 'primary'}
           />
         )
       }}
@@ -109,23 +162,12 @@ export function GeneralAutocomplete<T extends string>({
             key={key}
             {...rest}
           >
-            <ListItemIcon>{toImg(option.key)}</ListItemIcon>
-            <ListItemText color={option.color}>
-              <Suspense fallback={<Skeleton variant="text" width={100} />}>
-                <ColorText
-                  color={option.color}
-                  sx={{ display: 'flex', gap: 1 }}
-                >
-                  {option.key === value?.key ? (
-                    <strong>{option.label}</strong>
-                  ) : (
-                    <span>{option.label}</span>
-                  )}
-                  {toExItemLabel?.(option.key)}
-                </ColorText>
-              </Suspense>
-            </ListItemText>
-            {!!option.favorite && <FavoriteIcon />}
+            <OptionLine
+              option={option}
+              chosen={option.key === value?.key}
+              picture={toImg(option.key)}
+              extra={toExItemLabel?.(option.key)}
+            />
           </MenuItem>
         )
       }}
@@ -146,6 +188,10 @@ export type GeneralAutocompleteMultiProps<T extends string> =
   GeneralAutocompletePropsBase<T> & {
     valueKeys: T[]
     onChange: (v: T[]) => void
+    /** The search of a list's toolbar: one line with this in it, its label only read out */
+    placeholder?: string
+    /** The chosen ones as their pictures alone */
+    pictureTags?: boolean
   } & Omit<
       AutocompleteProps<GeneralAutocompleteOption<T>, true, true, false>,
       | 'renderInput'
@@ -154,15 +200,40 @@ export type GeneralAutocompleteMultiProps<T extends string> =
       | 'onChange'
       | 'value'
     >
+/** As high as the other controls of a toolbar, with small chips */
+const toolbarSx = {
+  '& .MuiInputBase-root.MuiInputBase-sizeSmall': {
+    flexWrap: 'nowrap',
+    height: 36,
+    py: '2px',
+    pl: '14px',
+    fontSize: '0.875rem',
+  },
+  '& .MuiInputBase-root.MuiInputBase-sizeSmall .MuiInputBase-input': {
+    py: '4px',
+  },
+  '& .MuiChip-root': { height: 26, minWidth: 0, m: 0, mr: '4px' },
+} as const
+/** Its list has room for the names, however narrow the field is */
+const toolbarListProps = {
+  popper: {
+    placement: 'bottom-start',
+    sx: { minWidth: 'min(340px, calc(100vw - 16px))' },
+  },
+} as const
 export function GeneralAutocompleteMulti<T extends string>({
   options,
   valueKeys: keys,
   label,
+  placeholder,
+  pictureTags = false,
   onChange,
   toImg,
   toExItemLabel,
   toExLabel,
   chipProps,
+  textFieldProps,
+  sx,
   ...acProps
 }: GeneralAutocompleteMultiProps<T>) {
   const value = useMemo(
@@ -179,6 +250,8 @@ export function GeneralAutocompleteMulti<T extends string>({
       multiple
       disableCloseOnSelect
       value={value}
+      sx={[!!placeholder && toolbarSx, ...(Array.isArray(sx) ? sx : [sx])]}
+      slotProps={placeholder ? toolbarListProps : undefined}
       onChange={(_event, newValue, reason) => {
         if (reason === 'clear') return onChange([])
         return newValue !== null && onChange(newValue.map((v) => v.key))
@@ -187,52 +260,92 @@ export function GeneralAutocompleteMulti<T extends string>({
       renderInput={(params) => (
         <TextField
           {...params}
-          label={label}
+          {...(textFieldProps as TextFieldProps)}
+          label={placeholder ? undefined : label}
+          placeholder={keys.length ? undefined : placeholder}
+          InputProps={{
+            ...params.InputProps,
+            ...(placeholder &&
+              !keys.length && {
+                startAdornment: (
+                  <SearchRoundedIcon
+                    sx={{ fontSize: 19, mr: 0.5, color: 'text.secondary' }}
+                  />
+                ),
+              }),
+          }}
           inputProps={{
             ...params.inputProps,
             autoComplete: 'new-password', // disable autocomplete and autofill
+            'aria-label': placeholder && label,
           }}
-          color={keys.length ? 'success' : 'primary'}
         />
       )}
-      renderOption={(props, option) => (
-        <MenuItem value={option.key} {...props} key={option.key}>
-          <ListItemIcon>{toImg(option.key)}</ListItemIcon>
-          <ListItemText>
-            <Suspense fallback={<Skeleton variant="text" width={100} />}>
-              <ColorText color={option.color} sx={{ display: 'flex', gap: 1 }}>
-                {keys.includes(option.key) ? (
-                  <strong>{option.label}</strong>
-                ) : (
-                  <span>{option.label}</span>
-                )}
-                {toExItemLabel?.(option.key)}
-              </ColorText>
-            </Suspense>
-          </ListItemText>
-          {!!option.favorite && <FavoriteIcon />}
-        </MenuItem>
-      )}
-      renderTags={(selected, getTagProps) =>
-        selected.map(({ key, label, color: variant }, index) => (
-          <Chip
-            {...chipProps}
-            {...getTagProps({ index })}
-            key={`${index}${key}${label}`}
-            icon={toImg(key)}
-            label={
-              toExLabel ? (
-                <span>
-                  {label} {toExLabel(key)}
-                </span>
-              ) : (
-                label
-              )
-            }
-            color={variant as keyof ChipPropsColorOverrides}
-          />
-        ))
-      }
+      renderOption={(props, option) => {
+        const { key: _, ...rest } =
+          props as React.HTMLAttributes<HTMLLIElement> & { key: string }
+        return (
+          <MenuItem
+            value={option.key}
+            sx={{ whiteSpace: 'normal' }}
+            key={option.key}
+            {...rest}
+          >
+            <OptionLine
+              option={option}
+              chosen={keys.includes(option.key)}
+              picture={toImg(option.key)}
+              extra={toExItemLabel?.(option.key)}
+            />
+          </MenuItem>
+        )
+      }}
+      renderTags={(selected, getTagProps) => {
+        // (a toolbar's stays on one line: the list marks all of them)
+        const shown =
+          placeholder && !pictureTags ? selected.slice(0, 1) : selected
+        return (
+          <>
+            {shown.map(({ key, label, color: variant }, index) => (
+              <Chip
+                {...chipProps}
+                {...getTagProps({ index })}
+                key={`${index}${key}${label}`}
+                icon={toImg(key)}
+                {...(pictureTags
+                  ? {
+                      title: label,
+                      'aria-label': label,
+                      sx: { '& .MuiChip-label': { width: 0, p: 0, mr: 0.5 } },
+                    }
+                  : {
+                      label: toExLabel ? (
+                        <span>
+                          {label} {toExLabel(key)}
+                        </span>
+                      ) : (
+                        label
+                      ),
+                    })}
+                color={variant as keyof ChipPropsColorOverrides}
+              />
+            ))}
+            {selected.length > shown.length && (
+              <Box
+                component="span"
+                sx={{
+                  flexShrink: 0,
+                  mr: 0.5,
+                  fontSize: 13,
+                  color: 'text.secondary',
+                }}
+              >
+                +{selected.length - shown.length}
+              </Box>
+            )}
+          </>
+        )
+      }}
       filterOptions={(options, { inputValue }) =>
         options.filter(
           (opt) =>

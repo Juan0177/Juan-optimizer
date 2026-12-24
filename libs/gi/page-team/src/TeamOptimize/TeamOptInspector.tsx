@@ -38,21 +38,17 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import { startTransition, useCallback, useEffect, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AutoRankToggle } from './AutoRankToggle'
-import { SetLines } from './KqmBuildView'
-import {
-  CopyRankingButton,
-  RankList,
-  type RankOption,
-  WeaponLabel,
-} from './KqmComparison'
+import { CopyRankingButton, SetLabel, WeaponLabel } from './KqmComparison'
+import { type Live, useNewLive } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import { workingSx } from './motion'
+import { RankList, type RankOption } from './RankList'
 import { RankPiecesButton } from './RankPieces'
 import { slotNames } from './SlotsUnfilled'
-import { capsLabelSx, numSx, quickSx, Segmented, tokens, type } from './ui'
+import { numSx, quickSx, Segmented, smallLabelSx, tokens, type } from './ui'
 
 // A session changes when the run or the live inputs behind the inspector change.
 const worked = new WeakMap<
@@ -142,6 +138,7 @@ export function TeamOptInspector({
   onPicks,
   view,
   onView,
+  total: shownTeamTotal,
   rotationTime,
   preview,
   weaponsChosen,
@@ -156,8 +153,11 @@ export function TeamOptInspector({
   picks: TeamOptPicks
   onPicks: (picks: TeamOptPicks) => void
   /** The team with the picks (undefined: the run's) */
-  view: TeamOptPickView | undefined
-  onView: (view: TeamOptPickView | undefined) => void
+  view?: TeamOptPickView
+  /** `done`: its rankings are known too */
+  onView: (view: TeamOptPickView | undefined, done: boolean) => void
+  /** The team's damage shown, ahead of `onView`: a picked row's, until its team is worked out */
+  total: Live<number | undefined>
   /** The result's rotation time: the rows' figures are over it */
   rotationTime?: number
   preview?: TeamOptResult
@@ -168,15 +168,26 @@ export function TeamOptInspector({
   const database = useDatabase()
   const { gender } = useDBMeta()
   const own: TeamOptPick = { weaponId: result.weapons[characterKey] ?? '' }
+  // (the team is opened to try gear on as the pointer comes in: the first pick finds it ready)
+  const warmed = useRef<typeof session>()
+  const warm = () => {
+    if (warmed.current === session || optionsRunning) return
+    warmed.current = session
+    void session()
+  }
   const none = !Object.keys(picks).length
   const key = picksKey(picks, characterKey)
-  // (the pick as soon as it is made: the page's update, heavier, comes after it)
-  const [optimistic, setOptimistic] = useState<TeamOptPick>()
-  useEffect(() => setOptimistic(undefined), [key])
-  const pick = optimistic ??
-    picks[characterKey] ?? {
-      weaponId: (view?.weapons ?? result.weapons)[characterKey] ?? '',
-    }
+  const pick = picks[characterKey] ?? {
+    weaponId: (view?.weapons ?? result.weapons)[characterKey] ?? '',
+  }
+  // (the pick as just clicked: the lists show it at once, the team and rankings follow)
+  const picked = useNewLive<TeamOptPick>(() => pick)
+  const shownPick = useRef(pick)
+  shownPick.current = pick
+  // biome-ignore lint/correctness/useExhaustiveDependencies: picked elsewhere (a top build, Reset)
+  useEffect(() => picked.set(pick), [key])
+  // the lists a pick changes: a weapon's the sets, a set's the weapons
+  const [updating, setUpdating] = useState({ weapons: true, sets: true })
   const [rankings, setRankings] = useState<TeamOptMemberOptions | undefined>(
     () =>
       none
@@ -192,16 +203,13 @@ export function TeamOptInspector({
     view: TeamOptPickView
   }>()
 
-  // (the page's figures follow in the background: the inspector answers first)
-  const show = useCallback(
-    (next: TeamOptPickView | undefined) => startTransition(() => onView(next)),
-    [onView]
-  )
   useEffect(() => {
     if (none) {
-      show(undefined)
-      setRankings(result.options?.[characterKey])
-      setPending(undefined)
+      onView(undefined, true)
+      startTransition(() => {
+        setRankings(result.options?.[characterKey])
+        setPending(undefined)
+      })
       return undefined
     }
     const cache = worked.get(session) ?? new Map()
@@ -212,20 +220,35 @@ export function TeamOptInspector({
       cache.set(key, view)
       if (cache.size > 32) cache.delete(cache.keys().next().value!)
     }
-    const present = (next: TeamOptPickView) => {
-      setFigures({ key, view: next })
-      show(next)
+    const present = (
+      next: TeamOptPickView,
+      ranked: TeamOptMemberOptions | undefined
+    ) => {
+      // (another click since: this team is not the one picked any more)
+      const latest = picked.get()
+      onView(
+        next,
+        !!ranked &&
+          (latest === shownPick.current ||
+            picksKey({ [characterKey]: latest }, characterKey) ===
+              picksKey({ [characterKey]: shownPick.current }, characterKey))
+      )
+      startTransition(() => {
+        setFigures({ key, view: next })
+        if (ranked) setRankings(ranked)
+        setPending(ranked ? undefined : 'rankings')
+      })
     }
     const hit = cache.get(key)
     if (hit) {
-      present(hit)
-      if (hit.rankings) {
-        setRankings(hit.rankings)
-        setPending(undefined)
-        return undefined
-      }
+      present(hit, hit.rankings)
+      if (hit.rankings) return undefined
     }
     let cancelled = false
+    const failed = () => {
+      setPending(undefined)
+      shownTeamTotal.set(undefined)
+    }
     setPending(hit ? 'rankings' : 'figures')
     session()
       .then((s) =>
@@ -234,25 +257,37 @@ export function TeamOptInspector({
           onFigures: (next) => {
             if (cancelled) return
             remember(next)
-            present(next)
-            setPending('rankings')
+            present(next, undefined)
           },
         })
       )
       .then((found) => {
         if (cancelled) return
-        setPending(undefined)
-        if (!found) return
+        if (!found) return failed()
         remember(found)
-        setRankings(found.rankings)
+        present(found, found.rankings)
       })
-      .catch(() => !cancelled && setPending(undefined))
+      .catch(() => !cancelled && failed())
     return () => {
       cancelled = true
     }
-  }, [key, none, result, characterKey, session, show, picks])
+  }, [
+    key,
+    none,
+    result,
+    characterKey,
+    session,
+    onView,
+    picks,
+    picked,
+    shownTeamTotal,
+  ])
 
-  const choose = (next: TeamOptPick) => {
+  const choose = (
+    next: TeamOptPick,
+    kind?: 'weapons' | 'sets' | 'pieces',
+    row?: RankOption
+  ) => {
     const rest = { ...picks }
     const isResult =
       next.weaponId === own.weaponId &&
@@ -261,9 +296,22 @@ export function TeamOptInspector({
         !swappedSlots(next.artifactIds, result.builds[characterKey]).length)
     if (isResult) delete rest[characterKey]
     else rest[characterKey] = next
-    setOptimistic(next)
-    setPending(Object.keys(rest).length ? 'figures' : undefined)
-    startTransition(() => onPicks(rest))
+    picked.set(next)
+    shownTeamTotal.set(
+      picksKey(rest, characterKey) === key && !pending
+        ? undefined
+        : isResult && !Object.keys(rest).length
+          ? result.after.total
+          : row?.total || undefined
+    )
+    startTransition(() => {
+      setPending(Object.keys(rest).length ? 'figures' : undefined)
+      setUpdating((last) => ({
+        weapons: kind === 'sets' || !kind || (!!pending && last.weapons),
+        sets: kind !== 'sets' || (!!pending && last.sets),
+      }))
+      onPicks(rest)
+    })
   }
   // (as the KQM rankings show them: the team's damage, its weapon and sets)
   const ranked = (options: TeamOptOption[] | undefined): Ranked[] =>
@@ -303,13 +351,11 @@ export function TeamOptInspector({
     rotationTime: time,
   }: Pick<TeamOptPickView, 'after' | 'rotationTime'>) =>
     rotationTime && time ? (after.total * rotationTime) / time : after.total
-  const evaluated = optimistic
-    ? undefined
-    : none
-      ? result
-      : figures?.key === key
-        ? figures.view
-        : undefined
+  const evaluated = none
+    ? result
+    : figures?.key === key
+      ? figures.view
+      : undefined
   const shownTotal =
     evaluated && evaluated.weapons[characterKey] === pick.weaponId
       ? totalOf(evaluated)
@@ -384,13 +430,18 @@ export function TeamOptInspector({
       kind === 'sets' && setsView === 'pieces' && !!rankings?.sameSets
     const options = kind === 'weapons' ? weapons : byPieces ? builds : sets
     const unranked = kind === 'weapons' && !weaponsRanked
-    const working = busy || (kind === 'weapons' && weaponsPending)
-    const selected = (o: Ranked) =>
+    const working =
+      (busy && (!rankings || !pending || updating[kind])) ||
+      (kind === 'weapons' && weaponsPending)
+    const selected = (o: Ranked, now: TeamOptPick) =>
       kind === 'weapons'
-        ? o.option.weaponId === pick.weaponId
+        ? o.option.weaponId === now.weaponId
         : byPieces
-          ? isShownBuild(o)
-          : teamOptSetKey(o.option) === teamOptSetKey(pick)
+          ? now.artifactIds
+            ? !!o.option.artifactIds &&
+              !swappedSlots(o.option.artifactIds, now.artifactIds).length
+            : isShownBuild(o)
+          : teamOptSetKey(o.option) === teamOptSetKey(now)
     // (what the ranking found besides the pick: nothing, said why)
     const nothingElse =
       kind === 'weapons'
@@ -435,7 +486,7 @@ export function TeamOptInspector({
             mb: 0.5,
           }}
         >
-          <Typography component="h4" sx={capsLabelSx}>
+          <Typography component="h4" sx={smallLabelSx}>
             {kind === 'weapons'
               ? t('teamOpt.kqm.rankWeapons', 'Weapons')
               : t('teamOpt.kqm.rankSets', 'Artifact sets')}
@@ -520,32 +571,34 @@ export function TeamOptInspector({
           <Box
             sx={{
               borderRadius: '12px',
-              opacity: busy ? 0.85 : 1,
-              transition: 'opacity .18s',
-              ...(busy && workingSx),
+              ...(working && workingSx),
             }}
           >
             <RankList
               options={options}
               rotationTime={rotationTime}
+              live={picked}
               selected={selected}
-              onSelect={(o) =>
+              onSelect={(o) => {
+                const now = picked.get()
                 choose(
                   kind === 'weapons'
                     ? {
                         weaponId: o.option.weaponId,
-                        set: pick.set,
-                        setPair: pick.setPair,
+                        set: now.set,
+                        setPair: now.setPair,
                       }
                     : byPieces
-                      ? { ...pick, artifactIds: o.option.artifactIds }
+                      ? { ...now, artifactIds: o.option.artifactIds }
                       : {
-                          weaponId: pick.weaponId,
+                          weaponId: now.weaponId,
                           set: o.option.set,
                           setPair: o.option.setPair,
-                        }
+                        },
+                  byPieces ? 'pieces' : kind,
+                  o
                 )
-              }
+              }}
               disabled={false}
               rowKey={
                 byPieces
@@ -560,30 +613,36 @@ export function TeamOptInspector({
                   />
                 )
               }
-              label={(o) => {
+              label={(o, note) => {
                 const weapon = database.weapons.get(o.option.weaponId)
                 const swapped =
                   byPieces && o.option.artifactIds
                     ? swappedSlots(o.option.artifactIds, shownPieces)
                     : []
                 return kind === 'weapons' && weapon ? (
-                  <WeaponLabel weapon={weapon} />
+                  <WeaponLabel weapon={weapon} note={note} />
                 ) : swapped.length ? (
-                  <SwappedPieces
-                    pieces={o.option.artifactIds!}
-                    slots={swapped}
-                    text={slotsText(swapped)}
-                  />
+                  <>
+                    <SwappedPieces
+                      pieces={o.option.artifactIds!}
+                      slots={swapped}
+                      text={slotsText(swapped)}
+                    />
+                    {note}
+                  </>
                 ) : (
-                  <SetLines sets={o.sets} tooltipPlacement="left" />
+                  <SetLabel sets={o.sets} note={note} />
                 )
               }}
             />
           </Box>
         )}
-        {!busy && !unranked && !!options.length && options.every(selected) && (
-          <Typography sx={{ ...noteSx, pt: 1 }}>{nothingElse}</Typography>
-        )}
+        {!busy &&
+          !unranked &&
+          !!options.length &&
+          options.every((o) => selected(o, pick)) && (
+            <Typography sx={{ ...noteSx, pt: 1 }}>{nothingElse}</Typography>
+          )}
       </Box>
     )
   }
@@ -592,6 +651,7 @@ export function TeamOptInspector({
     <Box
       component="section"
       aria-label={t('teamOpt.kqm.compareEquipment', 'Compare equipment')}
+      onPointerEnter={warm}
       sx={{
         scrollMarginTop: 88,
         containerType: 'inline-size',
@@ -607,9 +667,6 @@ export function TeamOptInspector({
           gap: 1.25,
           minWidth: 0,
           px: 0.5,
-          // (dimmed until the pick's build is found)
-          opacity: pending === 'figures' ? 0.6 : 1,
-          transition: 'opacity .18s',
         }}
       >
         <MemberAvatar characterKey={characterKey} size={36} />
@@ -774,7 +831,7 @@ export function TeamOptInspector({
           ) : onRank ? (
             <>
               <Box sx={{ minWidth: 0 }}>
-                <Typography component="span" sx={capsLabelSx}>
+                <Typography component="span" sx={smallLabelSx}>
                   {t('teamOpt.kqm.rankings', 'Equipment rankings')}
                 </Typography>
                 <Typography

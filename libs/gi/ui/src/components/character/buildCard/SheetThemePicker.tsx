@@ -112,7 +112,7 @@ export function SheetThemePicker({
                 alignItems: 'center',
                 gap: 0.5,
                 p: 0.625,
-                borderRadius: 2,
+                borderRadius: 1,
                 color: on ? 'text.primary' : 'text.secondary',
                 fontSize: 12,
                 fontWeight: on ? 700 : 500,

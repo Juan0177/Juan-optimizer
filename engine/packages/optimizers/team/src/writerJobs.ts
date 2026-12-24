@@ -4,14 +4,17 @@ import {
   WornGear,
 } from '@genshin-optimizer/engine/sim'
 import type {
+  AssumedRotation,
   Snapshot,
   TeamDataOverrides,
   WrittenOptions,
   WrittenRotation,
 } from '@genshin-optimizer/engine/team'
 import {
+  assumeRotation,
   KQM_COUNTED,
   measuredEnergyAsync,
+  pagesRotation,
   replayWithEnergy,
   simulateWritten,
   simulateWrittenAsync,
@@ -21,9 +24,10 @@ import {
   writtenAttackReader,
   writtenEnergy,
 } from '@genshin-optimizer/engine/team'
-import type { GenderKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { evaluateTeamNodes, evaluateTeamRotation } from './evaluate'
+import { type BareGear, memberSubstats } from './memberTarget'
 
 export type EvaluationSettings = Parameters<typeof evaluateTeamRotation>[3]
 export type ReplaySettings = Parameters<typeof replayWithEnergy>[1]
@@ -68,6 +72,15 @@ export type WriterJob =
       gender: GenderKey
       settings: EvaluationSettings
       overrides?: TeamDataOverrides
+    }
+  | {
+      type: 'substats'
+      teamId: string
+      gender: GenderKey
+      characterKey: CharacterKey
+      gear?: BareGear
+      /** The rotation assumed for a team without one (`assumeRotation`) */
+      assumed?: AssumedRotation
     }
 
 export type WriterMessage =
@@ -175,6 +188,15 @@ export async function runWriterJob(
     return {
       type: job.type,
       evaluation: nodes && evaluateTeamNodes(database, teamId, attacks, nodes),
+    }
+  }
+  if (job.type === 'substats') {
+    const { teamId, gender, characterKey, gear, assumed } = job
+    if (assumed && pagesRotation(database, teamId) !== assumed)
+      assumeRotation(database, teamId, assumed)
+    return {
+      type: job.type,
+      substats: memberSubstats(database, teamId, gender, characterKey, gear),
     }
   }
   const { warnings, ...input } = job.args

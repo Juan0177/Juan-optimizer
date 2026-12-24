@@ -5097,7 +5097,7 @@ function MomentPanel({
   return (
     <Box
       sx={(theme) => ({
-        borderRadius: 2.5,
+        borderRadius: 1,
         border: `1px solid ${theme.palette.divider}`,
         bgcolor: tokens.inset,
         overflow: 'hidden',

@@ -22,10 +22,13 @@ export function TravelerGenderSelect() {
   if (!key.startsWith('Traveler')) return null
   return (
     <Button
+      variant="outlined"
+      color="inherit"
+      size="small"
       onClick={toggleGender}
       startIcon={gender === 'F' ? <FemaleIcon /> : <MaleIcon />}
     >
-      <strong>{t(`gender.${gender}`)}</strong>{' '}
+      {t(`gender.${gender}`)}
     </Button>
   )
 }

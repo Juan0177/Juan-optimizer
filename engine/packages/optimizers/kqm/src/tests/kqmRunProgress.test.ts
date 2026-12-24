@@ -144,15 +144,10 @@ describe('a KQM run’s progress', () => {
     return { database, teamId, teamOpt: settings, gender: 'F' as const }
   }
 
-  it.each([
-    false,
-    true,
-  ])('goes through its stages once and ends on the damage of the builds it gives (full: %s)', async (fullSearch) => {
+  it('goes through its stages once and ends on the damage of the builds it gives', async () => {
     const steps: KqmStep[] = []
-    const settings = small()
-    settings.teamOpt.kqm!.fullSearch = fullSearch
     const result = (await optimizeTeamKqm({
-      ...settings,
+      ...small(),
       onStep: (step) => void steps.push(step),
     }))!
     expect(stagesOf(steps)).toEqual(['find', 'improve', 'rank', 'check'])

@@ -1,273 +1,202 @@
 import { useDataEntryBase } from '@genshin-optimizer/common/database-ui'
-import { ColorText, ImgIcon, useInfScroll } from '@genshin-optimizer/common/ui'
+import {
+  CardThemed,
+  filterToggleValue,
+  ListToolbar,
+  NoMatches,
+  SearchField,
+  SolidToggleButtonGroup,
+} from '@genshin-optimizer/common/ui'
 import { handleMultiSelect } from '@genshin-optimizer/common/util'
 import { artifactDefIcon } from '@genshin-optimizer/gi/assets'
-import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
-import type { ArchiveArtifactOption } from '@genshin-optimizer/gi/db'
+import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactRarityKeys,
+  allArtifactSetKeys,
+} from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import { i18n, Translate } from '@genshin-optimizer/gi/i18n'
+import { Translate } from '@genshin-optimizer/gi/i18n'
+import { getArtSheet } from '@genshin-optimizer/gi/sheets'
 import { getArtSetStat } from '@genshin-optimizer/gi/stats'
-import { ArtifactSetName } from '@genshin-optimizer/gi/ui'
-import SearchIcon from '@mui/icons-material/Search'
-import StarRoundedIcon from '@mui/icons-material/StarRounded'
-import type { Palette } from '@mui/material'
-import {
-  Box,
-  CardContent,
-  InputAdornment,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-} from '@mui/material'
-import {
-  Suspense,
-  useCallback,
-  useDeferredValue,
-  useMemo,
-  useState,
-} from 'react'
+import { ArtifactSetName, QuietStars } from '@genshin-optimizer/gi/ui'
+import { Box, ToggleButton, Typography } from '@mui/material'
+import { Fragment, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const maxRarities = [5, 4, 3] as const
+const handleRarity = handleMultiSelect([...allArtifactRarityKeys])
+const maxRarity = (setKey: ArtifactSetKey) =>
+  Math.max(
+    ...getArtSetStat(setKey).rarities
+  ) as (typeof allArtifactRarityKeys)[number]
+const setsOf = (setKey: ArtifactSetKey) =>
+  Object.keys(getArtSheet(setKey).setEffects)
+
 export default function TabArtifact() {
+  // (the search reads the sets' effects too)
+  const { t } = useTranslation([
+    'ui',
+    'artifactNames_gen',
+    ...allArtifactSetKeys.map((key) => `artifact_${key}_gen`),
+  ])
   const database = useDatabase()
-  const archive = useDataEntryBase(database.displayArchive)
-  const [searchTerm, setSearchTerm] = useState('')
-  const searchTermDeferred = useDeferredValue(searchTerm)
-  const handleRarity = handleMultiSelect([...maxRarities])
-  //load namespaces for artifact set effects
-  const { t: tUi } = useTranslation('ui')
-  const { t } = useTranslation(
-    allArtifactSetKeys.map((key) => {
-      return `artifact_${key}_gen`
-    })
-  )
+  const {
+    artifact: { rarity },
+  } = useDataEntryBase(database.displayArchive)
+  const setRarity = (rarity: (typeof allArtifactRarityKeys)[number][]) =>
+    database.displayArchive.set({ artifact: { rarity } })
+  const [search, setSearch] = useState('')
+  const wanted = useDeferredValue(search).trim().toLowerCase()
 
-  const { artifact } = archive
-  const artifactOptionDispatch = useCallback(
-    (option: Partial<ArchiveArtifactOption>) =>
-      database.displayArchive.set({ artifact: { ...artifact, ...option } }),
-    [database, artifact]
+  const shown = useMemo(
+    () =>
+      allArtifactSetKeys.filter(
+        (key) =>
+          rarity.includes(maxRarity(key)) &&
+          (!wanted ||
+            [
+              t(`artifactNames_gen:${key}`),
+              ...setsOf(key).map((n) =>
+                t(`artifact_${key}_gen:setEffects.${n}`)
+              ),
+            ].some((text) => text.toLowerCase().includes(wanted)))
+      ),
+    [rarity, wanted, t]
   )
-
-  const artSetKeys = useMemo(() => {
-    return allArtifactSetKeys.filter((setKey) => {
-      const { rarities } = getArtSetStat(setKey)
-      if (
-        !artifact.rarity.includes(
-          Math.max(...rarities) as (typeof maxRarities)[number]
-        )
-      )
-        return false
-
-      const setKeyStr = i18n
-        .t(`artifactNames_gen:${setKey}`)
-        .toLocaleLowerCase()
-      const set4KeyDesc = t('setEffects.4', {
-        ns: `artifact_${setKey}_gen`,
-      }).toLocaleLowerCase()
-      const set2KeyDesc = t('setEffects.2', {
-        ns: `artifact_${setKey}_gen`,
-      }).toLocaleLowerCase()
-      if (
-        searchTermDeferred &&
-        !setKeyStr.includes(searchTermDeferred.toLocaleLowerCase()) &&
-        !set2KeyDesc.includes(searchTermDeferred.toLocaleLowerCase()) &&
-        !set4KeyDesc.includes(searchTermDeferred.toLocaleLowerCase())
-      )
-        return false
-      return true
-    })
-  }, [artifact, searchTermDeferred, t])
-  const artSetKeysWithoutPrayer = useMemo(
-    () => artSetKeys.filter((sk) => !sk.startsWith('Prayers')),
-    [artSetKeys]
-  )
-  const artSetKeysOnlyPrayer = useMemo(
-    () => artSetKeys.filter((sk) => sk.startsWith('Prayers')),
-    [artSetKeys]
-  )
-  const { numShow, setTriggerElement } = useInfScroll(
-    10,
-    artSetKeysWithoutPrayer.length
-  )
-  const artSetKeysToShow = useMemo(
-    () => artSetKeysWithoutPrayer.slice(0, numShow),
-    [artSetKeysWithoutPrayer, numShow]
-  )
+  const reset = () => {
+    setSearch('')
+    setRarity([...allArtifactRarityKeys])
+  }
+  const narrowed = !!search || rarity.length < allArtifactRarityKeys.length
   return (
-    <Box>
-      <CardContent sx={{ display: 'flex', gap: 2 }}>
-        <ToggleButtonGroup value={artifact.rarity}>
-          {maxRarities.map((r) => (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+      <ListToolbar
+        shown={shown.length}
+        total={allArtifactSetKeys.length}
+        onReset={narrowed ? reset : undefined}
+      >
+        <SearchField
+          autoFocus
+          value={search}
+          onChange={setSearch}
+          label={t('archive.searchSets', 'Search sets and effects')}
+        />
+        <SolidToggleButtonGroup
+          quiet
+          size="small"
+          value={filterToggleValue(rarity, allArtifactRarityKeys)}
+        >
+          {allArtifactRarityKeys.map((star) => (
             <ToggleButton
-              key={r}
-              value={r}
-              onClick={() =>
-                artifactOptionDispatch({
-                  rarity: handleRarity(artifact.rarity, r),
-                })
-              }
+              key={star}
+              value={star}
+              onClick={() => setRarity(handleRarity(rarity, star))}
             >
-              <ColorText color={`rarity${r}` as keyof Palette}>
-                <StarRoundedIcon sx={{ verticalAlign: 'text-top' }} />
-              </ColorText>
+              <QuietStars stars={star} />
             </ToggleButton>
           ))}
-        </ToggleButtonGroup>
-        <TextField
-          fullWidth
-          variant="outlined"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
-          }}
+        </SolidToggleButtonGroup>
+      </ListToolbar>
+      {!shown.length && (
+        <NoMatches
+          title={t('archive.noSets', 'No matching sets')}
+          onClear={reset}
         />
-      </CardContent>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>{tUi('archive.set', 'Set')}</TableCell>
-            <TableCell>{tUi('archive.rarity', 'Rarity')}</TableCell>
-            <TableCell>{tUi('archive.bonus2', '2-piece Bonus')}</TableCell>
-            <TableCell>{tUi('archive.bonus4', '4-piece Bonus')}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {artSetKeysToShow.map((setKey) => {
-            const { rarities } = getArtSetStat(setKey)
-            return (
-              <Suspense
-                key={setKey}
-                fallback={
-                  <TableRow>
-                    <TableCell colSpan={4}>
-                      <Skeleton
-                        sx={{ borderRadius: 1 }}
-                        variant="rectangular"
-                        width="100%"
-                        height={50}
-                      />
-                    </TableCell>
-                  </TableRow>
-                }
-              >
-                <TableRow key={setKey}>
-                  <TableCell>
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                      <ImgIcon size={4} src={artifactDefIcon(setKey)} />
-                      <ArtifactSetName setKey={setKey} />
-                    </Box>
-                  </TableCell>
-                  <TableCell>
-                    <Box display="flex">
-                      {rarities
-                        .sort()
-                        .reverse()
-                        .map((r) => (
-                          <ColorText
-                            color={`rarity${r}` as keyof Palette}
-                            key={r}
-                          >
-                            <StarRoundedIcon />
-                          </ColorText>
-                        ))}
-                    </Box>
-                  </TableCell>
-                  <TableCell>
-                    <Translate
-                      ns={`artifact_${setKey}_gen`}
-                      key18={'setEffects.2'}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Translate
-                      ns={`artifact_${setKey}_gen`}
-                      key18={'setEffects.4'}
-                    />
-                  </TableCell>
-                </TableRow>
-              </Suspense>
-            )
-          })}
-          {artSetKeysWithoutPrayer.length !== artSetKeysToShow.length && (
-            <TableRow>
-              <TableCell colSpan={4}>
-                <Skeleton
-                  ref={(node) => {
-                    if (!node) return
-                    setTriggerElement(node)
-                  }}
-                  sx={{ borderRadius: 1 }}
-                  variant="rectangular"
-                  width="100%"
-                  height={50}
-                />
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-      {/* Table for Prayers pieces */}
-      {artSetKeysOnlyPrayer.length !== 0 && (
-        <Table sx={{ mt: 2 }}>
-          <TableHead>
-            <TableRow>
-              <TableCell>{tUi('archive.set', 'Set')}</TableCell>
-              <TableCell>{tUi('archive.rarity', 'Rarity')}</TableCell>
-              <TableCell>{tUi('archive.bonus1', '1-piece Bonus')}</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {artSetKeysOnlyPrayer.map((setKey) => {
-              const { rarities } = getArtSetStat(setKey)
-              return (
-                <TableRow key={setKey}>
-                  <TableCell>
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                      <ImgIcon size={4} src={artifactDefIcon(setKey)} />
-                      <ArtifactSetName setKey={setKey} />
-                    </Box>
-                  </TableCell>
-                  <TableCell>
-                    <Box display="flex">
-                      {rarities
-                        .sort()
-                        .reverse()
-                        .map((r) => (
-                          <ColorText
-                            color={`rarity${r}` as keyof Palette}
-                            key={r}
-                          >
-                            <StarRoundedIcon />
-                          </ColorText>
-                        ))}
-                    </Box>
-                  </TableCell>
-                  <TableCell width="90%">
-                    <Translate
-                      ns={`artifact_${setKey}_gen`}
-                      key18={'setEffects.1'}
-                    />
-                  </TableCell>
-                </TableRow>
-              )
-            })}
-            {/* TODO: prayer table? */}
-          </TableBody>
-        </Table>
       )}
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 1.5,
+          gridTemplateColumns:
+            'repeat(auto-fill, minmax(min(100%, 380px), 1fr))',
+        }}
+      >
+        {shown.map((setKey) => (
+          <SetCard key={setKey} setKey={setKey} />
+        ))}
+      </Box>
     </Box>
+  )
+}
+
+/** A set: its picture, name and rarities, and what its pieces do together */
+function SetCard({ setKey }: { setKey: ArtifactSetKey }) {
+  const { t } = useTranslation('sheet')
+  const rarities = [...getArtSetStat(setKey).rarities].sort((a, b) => b - a)
+  return (
+    <CardThemed
+      sx={{
+        p: { xs: 1.5, sm: 2 },
+        // (off the screen it takes its place, and is drawn when it comes near)
+        contentVisibility: 'auto',
+        containIntrinsicSize: 'auto 200px',
+      }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+        <Box
+          className={`grad-${maxRarity(setKey)}star`}
+          sx={{
+            width: 48,
+            height: 48,
+            flexShrink: 0,
+            borderRadius: '10px',
+            overflow: 'hidden',
+          }}
+        >
+          <Box
+            component="img"
+            src={artifactDefIcon(setKey)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            sx={{ display: 'block', width: '100%', height: '100%' }}
+          />
+        </Box>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            component="h2"
+            sx={{ fontSize: 15, fontWeight: 650, lineHeight: 1.3 }}
+          >
+            <ArtifactSetName setKey={setKey} />
+          </Typography>
+          <Typography
+            sx={{ mt: 0.25, fontSize: 12.5, color: 'text.secondary' }}
+          >
+            {rarities.map((r) => `${r}★`).join(' · ')}
+          </Typography>
+        </Box>
+      </Box>
+      <Box
+        component="dl"
+        sx={{
+          m: 0,
+          mt: 1.5,
+          display: 'grid',
+          gridTemplateColumns: 'auto minmax(0, 1fr)',
+          columnGap: 1.5,
+          rowGap: 1,
+          fontSize: 13.5,
+          lineHeight: 1.5,
+          '& dt': { fontWeight: 650, color: 'text.secondary' },
+          '& dd': { m: 0 },
+          // (the translated text's own Typography would reset it to the body size)
+          '& .MuiTypography-root': {
+            fontSize: 'inherit',
+            lineHeight: 'inherit',
+          },
+        }}
+      >
+        {setsOf(setKey).map((n) => (
+          <Fragment key={n}>
+            <dt>{t(`${n}set`)}</dt>
+            <dd>
+              <Translate
+                ns={`artifact_${setKey}_gen`}
+                key18={`setEffects.${n}`}
+              />
+            </dd>
+          </Fragment>
+        ))}
+      </Box>
+    </CardThemed>
   )
 }

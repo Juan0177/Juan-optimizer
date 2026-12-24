@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import type { LoadoutDatum, PreviousBuild } from './Team'
+import { buildTypeKeys } from './Team'
 
 /** What a slot remembers as its build before a theorycraft one: kept while it stays on theorycraft */
 function previousOf(datum: LoadoutDatum | undefined): unknown {
@@ -34,6 +35,37 @@ export function slotPreviousBuild(
     database.builds.get(buildId)?.characterKey === characterKey
     ? { buildType: 'real', buildId }
     : { buildType: 'equipped', buildId: '' }
+}
+
+/** What a slot compares its build with: one of the character's builds, else the equipped one */
+export function slotCompare(
+  database: ArtCharDatabase,
+  datum: Partial<LoadoutDatum>,
+  characterKey: CharacterKey
+): Pick<
+  LoadoutDatum,
+  'compare' | 'compareType' | 'compareBuildId' | 'compareBuildTcId'
+> {
+  const build = database.builds.get(datum.compareBuildId)
+  const buildTc = database.buildTcs.get(datum.compareBuildTcId)
+  const compareBuildId =
+    build?.characterKey === characterKey && build.weaponId
+      ? datum.compareBuildId!
+      : ''
+  const compareBuildTcId =
+    buildTc?.characterKey === characterKey ? datum.compareBuildTcId! : ''
+  const type = datum.compareType
+  const gone =
+    !type ||
+    !buildTypeKeys.includes(type) ||
+    (type === 'real' && !compareBuildId) ||
+    (type === 'tc' && !compareBuildTcId)
+  return {
+    compare: datum.compare === true,
+    compareType: gone ? 'equipped' : type,
+    compareBuildId,
+    compareBuildTcId,
+  }
 }
 
 /** A team's members on copies of their loadouts (one loadout in two slots: one copy) */

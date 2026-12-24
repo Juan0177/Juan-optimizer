@@ -7,13 +7,13 @@
     "pc": "PC",
     "mobile": "Mobile",
     "ps": "PlayStation",
-    "gameMani": "Automatic Control",
+    "gameMani": "Automatic control",
     "materials": "Materials",
     "characters": "Characters",
     "weapons": "Weapons",
     "achievements": "Achievements",
-    "packetCap": "Packet Capture",
-    "addlArti": "Addl. Artifact Features"
+    "packetCap": "Packet capture",
+    "addlArti": "Extra artifact details"
   },
   "nb": {
     "title": "Artiscan",
@@ -28,7 +28,7 @@
   "is": {
     "title": "Irminsul",
     "p1": "Sniffs network packets to scan all characters, weapons, artifacts and materials in your inventory.",
-    "p2": "This app is also able to scan achievements for <1>Paimon.moe</1> and <1>Seelie.me</1>."
+    "p2": "This app is also able to scan achievements for <1>Paimon.moe</1> and <3>Seelie.me</3>."
   },
   "as": {
     "title": "AdeptiScanner",

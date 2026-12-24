@@ -23,7 +23,7 @@
   },
   "passive2": {
     "key": "Blazing Eye DMG",
-    "probabilisticSuffix": "(w/ Crit Rate Factored In)"
+    "probabilisticSuffix": "(w/ CRIT Rate Factored In)"
   },
   "c1": {
     "sealChargedStam_": "Charged Attack Stamina Consumption Decrease"

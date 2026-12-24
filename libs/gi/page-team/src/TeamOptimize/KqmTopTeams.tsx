@@ -22,10 +22,12 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatGain, formatRateFull, localizeDecimal } from './format'
 import { KqmGearIcons } from './KqmBuildView'
+import { kqmPicksOf } from './KqmComparison'
+import { useLive } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import {
   focusSx,
@@ -62,24 +64,24 @@ const gearId = (
  * here, all of them (top 50) in a window. Picking one shows that team (as picking its equipment
  * in the inspector).
  */
-export function KqmTopTeams({
+export const KqmTopTeams = memo(function KqmTopTeams({
   result,
-  view,
   rotationTime,
   disabled,
   onPick,
 }: {
   result: KqmResult
-  /** The team shown now (with the equipment picked) */
-  view: KqmResult
   rotationTime?: number
   disabled?: boolean
   onPick: (option: KqmTeamOption) => void
 }) {
   const options = useMemo(() => kqmTopTeams(result, MAX), [result])
   const members = result.optimized
+  const picks = useLive(kqmPicksOf(result))
   const current = options.findIndex((o) =>
-    members.every((ck) => gearId(o.builds[ck]) === gearId(view.builds[ck]))
+    members.every(
+      (ck) => gearId(o.builds[ck]) === gearId(picks[ck] ?? result.builds[ck])
+    )
   )
   return (
     <TopBuilds
@@ -91,7 +93,7 @@ export function KqmTopTeams({
       onPick={onPick}
     />
   )
-}
+})
 
 /**
  * The table of `KqmTopTeams` for any ranked teams (Team optimize's too): the first few, all of
@@ -101,6 +103,7 @@ export function TopBuilds<T extends BuildRow>({
   options,
   members,
   current,
+  picked,
   rotationTime,
   disabled,
   onPick,
@@ -111,6 +114,8 @@ export function TopBuilds<T extends BuildRow>({
   members: CharacterKey[]
   /** The row of the team shown now (−1: none) */
   current: number
+  /** What is picked now, where `current` follows a click late: its row is marked until this changes */
+  picked?: object
   rotationTime?: number
   disabled?: boolean
   onPick: (option: T) => void
@@ -120,17 +125,25 @@ export function TopBuilds<T extends BuildRow>({
   const [open, setOpen] = useState(false)
   // (the teams below #1 as their change only, or with every member's gear and the change lit)
   const [allGear, setAllGear] = useState(false)
+  const [clicked, setClicked] = useState<{ row: string; picked: object }>()
   if (options.length < 2) return null
+  const shown =
+    clicked && clicked.picked === picked
+      ? options.find((o) => rowId(o) === clicked.row)
+      : options[current]
   const title = t('teamOpt.kqm.topBuilds', 'Top builds')
-  const rows = (shown: T[], pick: (option: T) => void, bordered = true) => (
+  const rows = (list: T[], pick: (option: T) => void, bordered = true) => (
     <TeamRows
-      options={shown}
+      options={list}
       members={members}
-      current={shown.indexOf(options[current])}
+      current={shown ? list.indexOf(shown) : -1}
       rotationTime={rotationTime}
       disabled={disabled}
       inventory={inventory}
-      onPick={(option) => pick(option as T)}
+      onPick={(option) => {
+        if (picked) setClicked({ row: rowId(option), picked })
+        pick(option as T)
+      }}
       allGear={allGear}
       bordered={bordered}
     />
@@ -301,6 +314,15 @@ type BuildRow = KqmTeamOption & {
   id?: string
 }
 
+const changedIn = ({ changedMembers, changed }: BuildRow) =>
+  changedMembers ?? (changed ? [changed] : [])
+const rowId = (option: BuildRow) =>
+  option.id ??
+  (changedIn(option)
+    .map((ck) => `${ck}|${gearId(option.builds[ck])}`)
+    .join(';') ||
+    'best')
+
 function TeamRows({
   options,
   members,
@@ -401,18 +423,10 @@ function TeamRows({
           i18n?.language
         )
         const rank = option.rank ?? i + 1
-        const changedMembers =
-          option.changedMembers ?? (option.changed ? [option.changed] : [])
+        const changedMembers = changedIn(option)
         return (
           <ButtonBase
-            key={
-              option.id ??
-              (changedMembers.length
-                ? changedMembers
-                    .map((ck) => `${ck}|${gearId(option.builds[ck])}`)
-                    .join(';')
-                : 'best')
-            }
+            key={rowId(option)}
             aria-pressed={selected}
             aria-label={t('teamOpt.kqm.topBuildLabel', {
               defaultValue: 'Rank {{rank}}: {{value}} {{unit}}',

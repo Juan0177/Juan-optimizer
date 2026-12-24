@@ -1,13 +1,8 @@
-import {
-  calculateEnergyRecharge,
-  defaultEnergyCalculator,
-} from '@genshin-optimizer/engine/energy'
 import type { CharacterKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { kqmRollCaps } from '@genshin-optimizer/gi/solver'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
-import { compareTeamKqm } from '../kqm'
 import { kqmSets } from '../kqmArtifacts'
 import {
   kqmConstellation,
@@ -16,7 +11,7 @@ import {
   kqmResultStandardChanged,
   kqmTalentLevel,
 } from '../kqmSettings'
-import type { KqmBuild, KqmResult } from '../kqmTypes'
+import type { KqmBuild } from '../kqmTypes'
 import { KQM_THREE_STARS, kqmWeaponSource } from '../kqmWeaponSources'
 import {
   kqmDefaultExcludedWeapons,
@@ -25,41 +20,9 @@ import {
   kqmWeaponGroup,
   kqmWeapons,
 } from '../kqmWeapons'
-import {
-  ayaka,
-  baselineEr,
-  expectKqms,
-  run,
-  setup,
-  shenhe,
-} from './kqmTestTeam'
+import { ayaka, baselineEr, run, setup, shenhe } from './kqmTestTeam'
 
 describe('KQM Standards builds (slow)', () => {
-  it('quick search (the default): after round 1 each member keeps its contenders, the rest listed as screened out, about as good as a full search', async () => {
-    const { database, teamId, teamOpt } = setup()
-    const full = (await run(database, teamId, {
-      ...teamOpt,
-      kqm: { ...teamOpt.kqm!, fullSearch: true },
-    }))!
-    const fast = (await run(database, teamId, teamOpt))!
-    expectKqms(fast)
-    expect(full.screenedOut).toBeUndefined()
-    expect(fast.after.total).toBeGreaterThanOrEqual(full.after.total * 0.99)
-    for (const ck of [ayaka, shenhe]) {
-      const out = fast.screenedOut?.[ck]
-      expect(out).toBeTruthy()
-      const ranked = fast.rankings[ck]!
-      // (every weapon the full search ranks: ranked here or screened out, never both)
-      expect(ranked.weapons.length + out!.weapons.length).toBe(
-        full.rankings[ck]!.weapons.length
-      )
-      expect(out!.weapons.length).toBeGreaterThan(0)
-      const build = fast.builds[ck]!
-      expect(out!.weapons.map((w) => w.key)).not.toContain(build.weapon.key)
-      for (const set of Object.keys(build.sets))
-        expect(out!.sets).not.toContain(set)
-    }
-  })
   it('standards set per member: each member’s builds and rankings are its own standard’s', async () => {
     const { database, teamId, teamOpt } = setup()
     const kqm = {
@@ -108,42 +71,6 @@ describe('KQM Standards builds (slow)', () => {
       kqm: { ...teamOpt.kqm!, standard: 'great' },
     }))!
     expect(result.after.total).toBeGreaterThan(even.after.total)
-  }, 300_000)
-  it('a pick of a screened-out set after a quick search counts its effects, as after a full search', async () => {
-    const { database, teamId, teamOpt } = setup()
-    // (weak sets here: their 35% only on the 2 Skill hits)
-    teamOpt.attacks[ayaka] = [
-      { path: ['burst', 'cutting'], hits: 19, hitMode: 'avgHit' },
-      {
-        path: ['skill', 'press'],
-        hits: 2,
-        hitMode: 'avgHit',
-        states: [
-          { owner: ayaka, path: ['Lavawalker', 'state'], value: 'on' },
-          { owner: ayaka, path: ['Thundersoother', 'state'], value: 'on' },
-        ],
-      },
-    ]
-    const result = (await run(database, teamId, teamOpt))!
-    const set = (['Lavawalker', 'Thundersoother'] as const).find((k) =>
-      result.screenedOut?.[ayaka]?.sets.includes(k)
-    )
-    expect(set).toBeTruthy()
-    const pick = (fullSearch: boolean) =>
-      compareTeamKqm({
-        database,
-        teamId,
-        gender: 'F',
-        teamOpt: { ...teamOpt, kqm: { ...teamOpt.kqm!, fullSearch } },
-        result,
-        characterKey: ayaka,
-        weapon: result.builds[ayaka]!.weapon,
-        sets: { [set!]: 4 },
-      }) as Promise<KqmResult>
-    const quick = await pick(false)
-    const full = await pick(true)
-    expect(quick.builds[ayaka]!.sets).toEqual({ [set!]: 4 })
-    expect(quick.after.total).toBeCloseTo(full.after.total, 6)
   }, 300_000)
   it('uses only free weapons by default (4★, the four 3★ and the free 5★ Exaiphanes Blade), at their source’s refinement', async () => {
     const { database, teamId, teamOpt } = setup()
@@ -508,33 +435,5 @@ describe('KQM Standards builds (slow)', () => {
         o.shortfalls?.find((s) => s.path.at(-1) === 'enerRech_')?.characterKey
       ).toBe(ayaka)
     }
-  }, 300_000)
-  it('quick search keeps Favonius among the contenders (what it frees teammates shows only later), and picks as a full search does', async () => {
-    const { database, teamId, teamOpt } = setup()
-    const settings = defaultEnergyCalculator([ayaka, shenhe], 20)
-    settings.members[ayaka]!.skillUses = 2
-    settings.members[shenhe]!.skillUses = 2
-    settings.members[shenhe]!.burstEvery = 0
-    settings.members[shenhe]!.favoniusProcs = 2
-    teamOpt.kqm!.energySource = 'calculator'
-    teamOpt.kqm!.energyCalculator = settings
-    teamOpt.kqm!.energyRecharge = calculateEnergyRecharge(
-      [ayaka, shenhe],
-      settings
-    ).targets
-    teamOpt.kqm!.excludedWeapons = []
-    teamOpt.kqm!.weaponList = 2
-    const full = (await run(database, teamId, {
-      ...teamOpt,
-      kqm: { ...teamOpt.kqm!, fullSearch: true },
-    }))!
-    const fast = (await run(database, teamId, teamOpt))!
-    for (const ck of [ayaka, shenhe])
-      expect(fast.builds[ck]!.weapon.key).toBe(full.builds[ck]!.weapon.key)
-    expect(fast.after.total).toBeGreaterThanOrEqual(full.after.total * 0.99)
-    expect(fast.screenedOut?.[shenhe]?.weapons.length).toBeGreaterThan(0)
-    expect(fast.rankings[shenhe]!.weapons.map((o) => o.weapon.key)).toContain(
-      'FavoniusLance'
-    )
   }, 300_000)
 })

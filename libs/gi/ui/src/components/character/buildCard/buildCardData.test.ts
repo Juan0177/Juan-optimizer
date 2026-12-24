@@ -113,9 +113,13 @@ describe('the build card of a theorycraft build', () => {
       rarity: 5,
       level: '90/90',
       refinement: 1,
-      main: { key: 'atk' },
-      sub: { key: 'critDMG_' },
+      main: { key: 'atk', value: '608' },
+      sub: { key: 'critDMG_', value: '66.2%' },
     })
+    // (its numbers as in the game: 21,424)
+    expect(card.stats.find(({ key }) => key === 'hp')?.value).toMatch(
+      /^\d{2},\d{3}$/
+    )
     expect(card.sets.map(({ name, pieces }) => [name, pieces])).toEqual([
       ['GladiatorsFinale', '4-piece'],
     ])

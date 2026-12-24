@@ -35,8 +35,8 @@ const baseMap = {
   def_: 'DEF',
   eleMas: 'Elemental Mastery',
   enerRech_: 'Energy Recharge',
-  critRate_: 'Crit Rate',
-  critDMG_: 'Crit DMG',
+  critRate_: 'CRIT Rate',
+  critDMG_: 'CRIT DMG',
   heal_: 'Healing Bonus',
 
   // Misc. Stats
@@ -250,9 +250,9 @@ type TransformativeReactionsCritDMGKey =
   `${CrittableTransformativeReactionsKey}_critDMG_`
 crittableTransformativeReactions.forEach((reaction) => {
   statMap[`${reaction}_critRate_`] =
-    `${transformativeReactions[reaction].name} Crit Rate`
+    `${transformativeReactions[reaction].name} CRIT Rate`
   statMap[`${reaction}_critDMG_`] =
-    `${transformativeReactions[reaction].name} Crit DMG`
+    `${transformativeReactions[reaction].name} CRIT DMG`
 })
 
 const crystallizeElements = ['cryo', 'hydro', 'pyro', 'electro'] as const

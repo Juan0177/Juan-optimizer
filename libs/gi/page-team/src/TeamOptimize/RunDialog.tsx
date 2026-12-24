@@ -83,6 +83,7 @@ import {
   focusSx,
   hairline,
   insetSx,
+  memberName,
   numSx,
   PanelHeader,
   quickSx,
@@ -125,6 +126,7 @@ export function RunDialog({
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
   const database = useDatabase()
+  const { gender } = useDBMeta()
   // (the set effects the rotation times in a run: their switches play no part)
   const timed = useTimedSetEffects(teamId, teamOpt, open ? 'now' : 'never')
   const artifacts = useDataManagerValues(database.arts)
@@ -227,7 +229,7 @@ export function RunDialog({
     ? t('teamOpt.kqm.calc.openingBlocked', {
         defaultValue:
           '{{character}} can’t charge their Burst by {{time}} s. Move the Burst later or add particles before the cast.',
-        character: t(`charNames_gen:${energy.blockedBurst[0]}`),
+        character: memberName(t, energy.blockedBurst[0], gender),
         time: energy.blockedBurst[1].castTime?.toFixed(1),
       })
     : asItIs
@@ -552,8 +554,8 @@ function MembersHead() {
       <FieldLabel
         sx={{ gridArea: 'effects' }}
         tip={t(
-          'teamOpt.member.noEffectsHint',
-          'Set effects count only when on: click to turn them on'
+          'teamOpt.member.effectsTip',
+          'Effects that need a condition follow your rotation, or what the team attacks with. Click to set some by hand.'
         )}
       >
         {t('teamOpt.member.effects', 'Set effects')}
@@ -636,7 +638,7 @@ function MemberRunRow({
   const teamChar = database.teamChars.get(teamCharId) ?? member.teamChar
   const optConfig = useOptConfig(teamChar.optConfigId)
   const kept = isTc || teamOpt.keep.includes(characterKey)
-  const requirements = useRequirements(member, teamData, timed)
+  const requirements = useRequirements(teamId, member, teamData, timed)
   const sets = requirements.find((r) => r.kind === 'sets')
   const effects = requirements.find((r) => r.kind === 'effects')
   // (its minimum ER has its own box on the line)

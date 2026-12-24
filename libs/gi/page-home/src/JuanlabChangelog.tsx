@@ -1,14 +1,13 @@
 // juanlab: le novità di Juan-optimizer nella home. I testi stanno in juanlab.json (changelog.entries), in
 // italiano e in inglese (le altre lingue ricadono sull'inglese); la più recente si vede per prima, il resto
 // dell'aggiornamento e quelli precedenti si aprono con un clic.
-import { CardThemed } from '@genshin-optimizer/common/ui'
+import { CardThemed, Fold } from '@genshin-optimizer/common/ui'
 import { NewReleases } from '@mui/icons-material'
 import {
   Box,
   Button,
   CardContent,
   CardHeader,
-  Collapse,
   Divider,
   Stack,
   Typography,
@@ -177,7 +176,7 @@ export function ChangelogCard() {
           </Typography>
         )}
         {!open && first && <Sections sections={[first]} brief />}
-        <Collapse in={open} id={moreId} unmountOnExit>
+        <Fold in={open} id={moreId} unmountOnExit>
           <Box>
             <Sections sections={latest.sections} />
             {older.map((entry) => (
@@ -218,7 +217,7 @@ export function ChangelogCard() {
               </Fragment>
             ))}
           </Box>
-        </Collapse>
+        </Fold>
         {(latest.sections.length > 1 ||
           older.length > 0 ||
           latest.sections.some((s) =>
