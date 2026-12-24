@@ -10,8 +10,8 @@ import {
   KQM_TIERS,
   type KqmMains,
   type KqmMainValues,
-  type KqmProblem,
   type KqmStandard,
+  kqmProblem,
   kqmRarity,
   kqmRollCaps,
   kqmStandardOf,
@@ -33,28 +33,15 @@ const mains: KqmMains = {
   circlet: 'critRate_',
 }
 /** Damage from ATK% and CRIT (capped at 100% CRIT Rate), no requirements */
-const problem = (standard: KqmStandard = 'kqms'): KqmProblem => {
-  const out = new Float64Array(1)
-  const columns = ['atk_', 'critRate_', 'critDMG_']
-  const valuesAt = (V: Float64Array) => {
-    out[0] = (1 + V[0]) * (1 + Math.min(1, 0.05 + V[1]) * (0.5 + V[2]))
-    return out
-  }
-  const statsOf = (v: Record<string, number>) =>
-    new Float64Array(columns.map((k) => v[k] ?? 0))
-  const values = (v: Record<string, number>) => valuesAt(statsOf(v))
-  return {
-    run: (v) => ({ total: values(v)[0], cons: [] }),
-    values,
-    valuesAt,
-    columns,
-    columnOf: (key) => columns.indexOf(key),
-    statsOf,
+const problem = (standard: KqmStandard = 'kqms') => {
+  const stat = (key: string) => `(b[0].values["${key}"] ?? 0)`
+  return kqmProblem({
+    source: `const x0=(1+${stat('atk_')})*(1+Math.min(1,0.05+${stat('critRate_')})*(0.5+${stat('critDMG_')}));return [x0]`,
     nTerms: 1,
     mins: [],
-    scales: new Set(columns),
+    scales: ['atk_', 'critRate_', 'critDMG_'],
     standard,
-  }
+  })
 }
 const count = (rolls: Partial<Record<SubstatKey, number>>) =>
   Object.values(rolls).reduce((n, r) => n + (r ?? 0), 0)
