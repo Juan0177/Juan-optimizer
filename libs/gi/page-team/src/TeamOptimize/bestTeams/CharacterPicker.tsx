@@ -414,6 +414,7 @@ const Tile = memo(function Tile({
               own={false}
               constellation={chosen ?? constellation}
               chosen={chosen !== undefined}
+              brief={!!parts.element}
             />
           </ConstellationButton>
         </Box>

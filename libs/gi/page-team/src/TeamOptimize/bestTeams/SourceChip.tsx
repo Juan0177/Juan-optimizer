@@ -11,6 +11,7 @@ export function SourceChip({
   rolls,
   constellation,
   chosen,
+  brief,
 }: {
   own: boolean
   /** Its build may have changed since: nothing is said of it */
@@ -19,6 +20,8 @@ export function SourceChip({
   /** The one a TC build is made at; `chosen`: not the character's own */
   constellation?: number
   chosen?: boolean
+  /** Little room on a phone: the constellation alone there */
+  brief?: boolean
 }) {
   const { t } = useTranslation('juanlab')
   // (a 4★ piece's rolls count 0.8)
@@ -64,7 +67,12 @@ export function SourceChip({
         ? t('bestTeams.build')
         : whole
           ? t('bestTeams.tcOf', whole)
-          : t('bestTeams.tc')}
+          : !brief && t('bestTeams.tc')}
+      {brief && (
+        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+          {t('bestTeams.tc')}
+        </Box>
+      )}
       {constellation !== undefined && ` C${constellation}`}
     </Box>
   )
