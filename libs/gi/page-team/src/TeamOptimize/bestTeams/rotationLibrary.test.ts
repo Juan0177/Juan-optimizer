@@ -44,6 +44,8 @@ describe('rotation library (juanlab)', () => {
           expect(r.text).not.toMatch(/add weapon|char lvl|active |options /)
           expect(gcsimLinkOf(r.source.url)?.site).toBe('kqmdb')
           expect(r.source.author).toMatch(/^[\w .-]{0,40}$/)
+          expect(r.source.author).not.toMatch(/^\d+$/)
+          expect(r.seconds).toBeGreaterThanOrEqual(5)
         }
       }
   })

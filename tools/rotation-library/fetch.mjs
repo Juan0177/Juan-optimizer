@@ -20,10 +20,12 @@ for (let n = 0; ; n++) {
   )
   if (!response.ok) throw new Error(`page ${n}: HTTP ${response.status}`)
   const text = await response.text()
-  const count = JSON.parse(text).data?.length ?? 0
-  if (!count) break
+  const data = JSON.parse(text).data
+  // (only an empty list ends it: any other reply would cut the database short in silence)
+  if (!Array.isArray(data)) throw new Error(`page ${n}: no data list`)
+  if (!data.length) break
   await writeFile(join(out, `page-${n}.json`), text)
-  total += count
+  total += data.length
   await new Promise((resolve) => setTimeout(resolve, PAUSE_MS))
 }
 console.log(`${total} entries in ${out}`)

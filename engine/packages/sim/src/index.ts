@@ -109,6 +109,8 @@ export type {
   SimulationResult,
 } from './simulationTypes'
 export { actionFrameKey } from './simulationTypes'
+// juanlab: the checks a listed rotation passes, run by the site when it replays one
+export { templateProblems } from './templateProblems'
 export type { RotationTemplate } from './templates'
 export {
   mainPart,

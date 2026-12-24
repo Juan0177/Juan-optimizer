@@ -18,8 +18,7 @@ export interface LibraryRotation {
 export type RotationLibrary = Record<string, Record<string, LibraryRotation[]>>
 
 export const loadRotationLibrary = async (): Promise<RotationLibrary> =>
-  (await import('./rotationLibrary.json'))
-    .default as unknown as RotationLibrary
+  (await import('./rotationLibrary.json')).default as unknown as RotationLibrary
 
 /** The best entry for exactly these members that needs no constellation above theirs */
 export function libraryRotation(

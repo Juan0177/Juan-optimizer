@@ -2,8 +2,8 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import { parseRotation } from '../../parse'
 import { simulateRotation } from '../../simulate'
+import { templateProblems } from '../../templateProblems'
 import { rotationTemplates, templatesForTeam } from '../../templates'
-import { templateProblems } from '../templateChecks'
 
 const names = (keys: CharacterKey[]) =>
   keys.map((characterKey) => ({ characterKey, name: characterKey }))

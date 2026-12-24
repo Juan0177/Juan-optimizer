@@ -1,157 +1,77 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  allCharacterKeys,
-  type CharacterKey,
-} from '@genshin-optimizer/gi/consts'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
-import { gcsimCharacterName } from '../../gcsimExport'
-import { GCSIM_NAMES } from '../../gcsimNames'
-import { gcsimRotation } from '../../gcsimRotation'
 import { parseRotation } from '../../parse'
-import { templateProblems } from '../templateChecks'
+import { simulateRotation } from '../../simulate'
+import { templateProblems } from '../../templateProblems'
+import {
+  bump,
+  convert,
+  type Entry,
+  keptOfTeam,
+  kindOf,
+  type Raw,
+  teamId,
+} from './rotationEntry'
 
 // juanlab: writes the site's rotation library from KQM's database pages (tools/rotation-library)
 const IN = process.env['ROTATION_LIBRARY_IN']
 const OUT = process.env['ROTATION_LIBRARY_OUT']
-const PER_TEAM = 3
+/** A written library to replay at C0 (a report, nothing asserted on its counts) */
+const CHECK = process.env['ROTATION_LIBRARY_CHECK']
 
-type Constellations = Partial<Record<CharacterKey, number>>
-interface Entry {
-  members: CharacterKey[]
-  main: CharacterKey
-  text: string
-  opener?: string
-  seconds: number
-  constellations: Constellations
-  dps: number
-  source: { name: 'KQM database'; url: string; author: string }
+/** Members whose constellation adds a Skill charge */
+const MORE_CHARGES: Partial<
+  Record<
+    CharacterKey,
+    {
+      from: number
+      /** Actions that need one more charge than they have below it, the last an E starting it */
+      probe: string
+      /** Which of the probe's Es starts the added charge's use (0 the first) */
+      use: number
+    }
+  >
+> = {
+  Amber: { from: 4, probe: 'E E', use: 1 },
+  Ganyu: { from: 2, probe: 'E E', use: 1 },
+  // (her use is two presses: the dash and its kick)
+  LanYan: { from: 6, probe: 'E E E E', use: 2 },
+  Lynette: { from: 4, probe: 'E E', use: 1 },
+  Shenhe: { from: 1, probe: 'E E', use: 1 },
+  Sucrose: { from: 1, probe: 'E E', use: 1 },
+  // (her use takes up to three presses, then its plunge)
+  Xianyun: { from: 1, probe: 'E HP E', use: 1 },
+  Xiao: { from: 1, probe: 'E E E', use: 2 },
+  Yelan: { from: 1, probe: 'E E', use: 1 },
 }
 
-/** A database entry: untrusted, every field checked before use */
-interface Raw {
-  _id?: unknown
-  config?: unknown
-  submitter?: unknown
-  summary?: {
-    char_names?: unknown
-    target_count?: unknown
-    mean_dps_per_target?: unknown
-  }
-}
-
-const BY_NAME = new Map<string, CharacterKey>(
-  allCharacterKeys.flatMap((key) =>
-    (['F', 'M'] as const).map(
-      (gender) => [gcsimCharacterName(key, gender), key] as const
-    )
-  )
-)
-const keyOf = (name: string): CharacterKey | undefined =>
-  BY_NAME.get(name) ??
-  (Object.hasOwn(GCSIM_NAMES, name) ? GCSIM_NAMES[name] : undefined)
-
-/** Each member's "cons=<n>" on its character line; none when a line is missing */
-function constellationsOf(config: string, members: CharacterKey[]) {
-  const found: Constellations = {}
-  for (const [, name, cons] of config.matchAll(
-    /^[ \t]*([a-z]+)[ \t]+char\b[^;\n]*?\bcons=([0-6])\b/gim
-  )) {
-    const key = keyOf(name.toLowerCase())
-    if (key) found[key] = Number(cons)
-  }
-  return members.every((key) => found[key] !== undefined) ? found : undefined
-}
-
-const bump = (counts: Map<string, number>, key: string) =>
-  counts.set(key, (counts.get(key) ?? 0) + 1)
-/** A note or warning without its line's own numbers and words, to count its kind */
-const kindOf = (text: string) =>
-  text.replace(/"[^"]*"/g, '"…"').replace(/\d+(\.\d+)?/g, 'N')
-
-function convert(raw: Raw, details: Map<string, number>): Entry | string {
-  const { _id: id, config, summary } = raw
-  if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{6,40}$/.test(id))
-    return 'bad id'
-  const names = summary?.char_names
-  if (typeof config !== 'string' || !Array.isArray(names)) return 'no config'
-  if (names.length !== 4) return 'not 4 characters'
-  const members = names.map((n) => keyOf(String(n))) as CharacterKey[]
-  if (members.some((k) => !k) || new Set(members).size !== 4)
-    return 'unknown character'
-  if (summary?.target_count !== 1) return 'not 1 target'
-  const dps = summary.mean_dps_per_target
-  if (typeof dps !== 'number' || !(dps > 0)) return 'no dps'
-  const constellations = constellationsOf(config, members)
-  if (!constellations) return 'no constellations'
-  const rotationMembers = members.map((characterKey) => ({
-    characterKey,
-    name: characterKey,
-  }))
-  const { rotation, opener, notes } = gcsimRotation(config, rotationMembers)
-  if (notes.length) {
-    for (const kind of new Set(notes.map((n) => kindOf(n.text))))
-      bump(details, `note: ${kind}`)
-    return 'conversion notes'
-  }
-  if (!rotation) return 'empty rotation'
-  const { problems, seconds } = templateProblems({
-    members,
-    text: rotation,
-    opener: opener || undefined,
-    checked: { constellations },
+/** Frames from the probe's first E to the one that needs the added charge, at a constellation */
+function skillGap(key: CharacterKey, constellation: number) {
+  const { probe, use } = MORE_CHARGES[key]!
+  const rotation = parseRotation(`${key} ${probe}`, [
+    { characterKey: key, name: key },
+  ])
+  const sim = simulateRotation({
+    rotation,
+    members: [key],
+    elements: { [key]: getCharEle(key) },
+    constellations: { [key]: constellation },
+    keep: 'play',
   })
-  if (problems.length) {
-    for (const kind of new Set(problems.map(kindOf)))
-      bump(details, `play: ${kind}`)
-    return 'does not play clean'
-  }
-  const { steps } = parseRotation(rotation, rotationMembers)
-  const actions = (key: CharacterKey) =>
-    steps
-      .filter((s) => s.characterKey === key)
-      .reduce((n, s) => n + s.actions.length, 0)
-  return {
-    members,
-    main: members.reduce((a, b) => (actions(b) > actions(a) ? b : a)),
-    text: rotation,
-    ...(opener && { opener }),
-    seconds: Math.round(seconds * 100) / 100,
-    constellations,
-    dps: Math.round(dps),
-    source: {
-      name: 'KQM database',
-      url: `https://db.kqm.gg/db/${id}`,
-      author: String(raw.submitter ?? '')
-        .replace(/[^\w .-]/g, '')
-        .slice(0, 40),
-    },
-  }
+  const starts = sim.actions
+    .filter((a) => a.characterKey === key && a.text.endsWith('E'))
+    .map((a) => a.start)
+  return starts[use] - starts[0]
 }
 
-const teamId = (members: readonly CharacterKey[]) =>
-  [...members].sort().join('|')
-const totalCons = (e: Entry) =>
-  e.members.reduce((n, k) => n + (e.constellations[k] ?? 0), 0)
-
-/** One per constellation set, highest dps first; the cheapest set is never crowded out */
-function keptOfTeam(entries: Entry[]) {
-  const sets = new Map<string, Entry>()
-  for (const e of [...entries].sort(
-    (a, b) => b.dps - a.dps || a.source.url.localeCompare(b.source.url)
-  )) {
-    const set = [...e.members]
-      .sort()
-      .map((k) => e.constellations[k])
-      .join()
-    if (!sets.has(set)) sets.set(set, e)
-  }
-  const list = [...sets.values()]
-  const top = list.slice(0, PER_TEAM)
-  const cheapest = list.reduce((a, b) => (totalCons(b) < totalCons(a) ? b : a))
-  if (!top.includes(cheapest)) top[PER_TEAM - 1] = cheapest
-  return top
-}
+/** Whether a member's step writes the probe's actions back to back, nothing optional */
+const writesProbe = (text: string, key: CharacterKey) =>
+  new RegExp(
+    `\\b${key} (?:[^>|{}]*? )?${MORE_CHARGES[key]!.probe.split(' ').join(' ')}(?![\\w?/[])`
+  ).test(text)
 
 describe('rotation library from the KQM database', () => {
   it.skipIf(!IN)('converts the pages and keeps what plays clean', async () => {
@@ -225,5 +145,66 @@ describe('rotation library from the KQM database', () => {
     )
     if (OUT) writeFileSync(OUT, `${JSON.stringify(library)}\n`)
     expect(kept).toBeGreaterThan(0)
+  })
+
+  it.skipIf(!CHECK)('replays every entry with all members at C0', async () => {
+    const library = JSON.parse(readFileSync(CHECK as string, 'utf8')) as Record<
+      string,
+      Record<string, Entry[]>
+    >
+    const entries = Object.values(library).flatMap((teams) =>
+      Object.values(teams).flat()
+    )
+    const problems = new Map<string, number>()
+    const suspicious: string[] = []
+    let passing = 0
+    let needed = 0
+    let neededPassing = 0
+    for (const [i, e] of entries.entries()) {
+      if (i % 100 === 0) await new Promise((resolve) => setTimeout(resolve))
+      const above = e.members.some((k) => (e.constellations[k] ?? 0) > 0)
+      if (above) needed++
+      const found = templateProblems({
+        members: e.members,
+        text: e.text,
+        opener: e.opener,
+        checked: {
+          constellations: Object.fromEntries(e.members.map((k) => [k, 0])),
+        },
+      }).problems
+      if (found.length) {
+        for (const kind of new Set(found.map(kindOf))) bump(problems, kind)
+        continue
+      }
+      passing++
+      if (above) neededPassing++
+      for (const key of e.members) {
+        const gate = MORE_CHARGES[key]
+        if (!gate || (e.constellations[key] ?? 0) < gate.from) continue
+        if (writesProbe(e.text, key))
+          suspicious.push(`${e.source.url} ${key}: ${e.text}`)
+      }
+    }
+    const probes = Object.entries(MORE_CHARGES).map(([k, gate]) => {
+      const key = k as CharacterKey
+      return `${key} "${gate.probe}": ${skillGap(key, 0)} frames at C0, ${skillGap(key, gate.from)} at C${gate.from}`
+    })
+    console.log(
+      JSON.stringify(
+        {
+          entries: entries.length,
+          passingAtC0: passing,
+          writtenAboveC0: needed,
+          writtenAboveC0PassingAtC0: neededPassing,
+          problems: [...problems].sort((a, b) => b[1] - a[1]).slice(0, 25),
+          probes,
+          suspicious: suspicious.length,
+          first: suspicious.slice(0, 20),
+        },
+        null,
+        1
+      )
+    )
+    expect(entries.length).toBeGreaterThan(0)
   })
 })
