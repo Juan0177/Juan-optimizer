@@ -5,7 +5,10 @@ import {
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
-import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  signatureWeapons,
+} from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
   TeamOptKqm,
@@ -125,26 +128,89 @@ export function teamSources(
   }
 }
 
-/** The weapon keys an owned TC member may be dealt, its highest rarity first, then KQM's order */
-function suitableWeapons(
+/** An owned TC member while weapons are dealt to it */
+interface Hand {
+  characterKey: CharacterKey
+  /** What it may be dealt, best first; a user's lock has the other weapons to fall back to */
+  tiers: WeaponKey[][]
+  keys: WeaponKey[]
+}
+
+/**
+ * An owned TC member's choices among the weapons with a free copy: its chosen signature, else its
+ * locked ones; then every other one of its type, KQM's default exclusions aside
+ */
+function handOf(
   characterKey: CharacterKey,
+  fits: readonly WeaponKey[],
   kqm: TeamOptKqm,
   free: ReadonlyMap<WeaponKey, number[]>
-): WeaponKey[] {
-  // every weapon of its type: KQM's default exclusions are not for weapons the user owns
-  const owned = kqmWeapons(characterKey, kqm, { all: true })
-    .map(({ key }) => key)
-    .filter((key) => free.has(key))
+): Hand {
+  const signature = signatureWeapons[characterKey]
+  const choice = kqm.signature?.[characterKey]
   const locks = new Set(kqm.lockedWeapons?.[characterKey]?.map((w) => w.key))
+  const owned = fits
+    .filter((key) => free.has(key))
+    .sort((a, b) => getWeaponStat(b).rarity - getWeaponStat(a).rarity)
+  // (a user's lock wins over the exclusions and over “No sig”, as in KQM)
+  const chosen = choice ? owned.filter((key) => key === signature) : []
   const locked = owned.filter((key) => locks.has(key))
-  const suitable = locked.length
-    ? locked
-    : owned.filter(
-        (key) => !kqm.excludedWeaponMembers?.[key]?.includes(characterKey)
-      )
-  return suitable.sort(
-    (a, b) => getWeaponStat(b).rarity - getWeaponStat(a).rarity
+  const others = owned.filter(
+    (key) =>
+      !kqm.excludedWeaponMembers?.[key]?.includes(characterKey) &&
+      !(choice === 0 && key === signature)
   )
+  const lock = chosen.length ? chosen : locked
+  return {
+    characterKey,
+    tiers: lock.length ? [lock, others] : [others],
+    keys: [],
+  }
+}
+
+/**
+ * Deals the free copies: one each first, moving others to another of their weapons when that
+ * leaves no one empty-handed; then in turns, until no one can take another
+ */
+function deal(
+  hands: readonly Hand[],
+  free: ReadonlyMap<WeaponKey, number[]>
+): void {
+  const isFree = (key: WeaponKey) =>
+    hands.filter((h) => h.keys.includes(key)).length < free.get(key)!.length
+  // the member's first weapon
+  const place = (hand: Hand, seen: Set<WeaponKey>): boolean => {
+    const open = hand.tiers[0]!.find(isFree)
+    if (open) {
+      hand.keys = [open]
+      return true
+    }
+    for (const key of hand.tiers[0]!) {
+      if (seen.has(key)) continue
+      seen.add(key)
+      for (const other of hands)
+        if (other !== hand && other.keys.includes(key) && place(other, seen)) {
+          hand.keys = [key]
+          return true
+        }
+    }
+    return false
+  }
+  // (those with a lock first)
+  const order = [...hands].sort((a, b) => b.tiers.length - a.tiers.length)
+  for (const hand of order)
+    while (!place(hand, new Set()) && hand.tiers.length > 1) hand.tiers.shift()
+  for (let dealt = true; dealt; ) {
+    dealt = false
+    for (const hand of order) {
+      const key = hand.tiers[0]!.find(
+        (k) => !hand.keys.includes(k) && isFree(k)
+      )
+      if (!key) continue
+      hand.keys.push(key)
+      dealt = true
+    }
+  }
 }
 
 /** KQM settings for the TC members of a team: constellations, and owned weapons as `lockedWeapons` */
@@ -169,53 +235,60 @@ export function tcKqmSettings(
 
   const constellations = { ...kqm.constellations }
   const signature = { ...kqm.signature }
-  const hands: {
-    characterKey: CharacterKey
-    wanted: WeaponKey[]
-    locks: TeamOptLockedWeapon[]
-  }[] = []
+  const members: { characterKey: CharacterKey; fits: WeaponKey[] }[] = []
+  const hands: Hand[] = []
   for (const [characterKey, source] of entries) {
     if (source.kind !== 'tc') continue
     constellations[characterKey] = source.constellation
-    if (!source.owned) continue
-    // (it overrides locks)
-    delete signature[characterKey]
+    // every weapon of its type, in KQM's order
+    const fits = kqmWeapons(characterKey, kqm, { all: true }).map((w) => w.key)
+    members.push({ characterKey, fits })
     // (one that owns nothing of its type keeps KQM's settings)
-    const fits = kqmWeapons(characterKey, kqm, { all: true })
-    if (fits.some(({ key }) => ownedKeys.has(key)))
-      hands.push({
-        characterKey,
-        wanted: suitableWeapons(characterKey, kqm, free),
-        locks: [],
-      })
+    if (!source.owned || !fits.some((key) => ownedKeys.has(key))) continue
+    hands.push(handOf(characterKey, fits, kqm, free))
+    // (a chosen signature would override the lock made here; “No sig” stays)
+    if (signature[characterKey]) delete signature[characterKey]
   }
-
-  // in turns, one copy each in team order, until no one can take another
-  const taken = new Map<WeaponKey, number>()
-  const has = (locks: TeamOptLockedWeapon[], key: WeaponKey) =>
-    locks.some((w) => w.key === key)
-  for (let dealt = true; dealt; ) {
-    dealt = false
-    for (const { wanted, locks } of hands) {
-      const key = wanted.find(
-        (k) => !has(locks, k) && (taken.get(k) ?? 0) < free.get(k)!.length
-      )
-      if (!key) continue
-      const used = taken.get(key) ?? 0
-      locks.push({ key, refinement: free.get(key)![used] })
-      taken.set(key, used + 1)
-      dealt = true
-    }
-  }
+  deal(hands, free)
 
   const lockedWeapons = { ...kqm.lockedWeapons }
   const excluded = { ...kqm.excludedWeaponMembers }
-  for (const { characterKey, wanted, locks } of hands) {
-    for (const key of wanted)
-      if (!has(locks, key))
-        excluded[key] = [...new Set([...(excluded[key] ?? []), characterKey])]
+  const exclude = (key: WeaponKey, characterKey: CharacterKey) => {
+    excluded[key] = [...new Set([...(excluded[key] ?? []), characterKey])]
+  }
+  // each copy dealt takes the next refinement, in team order
+  const taken = new Map<WeaponKey, number>()
+  for (const { characterKey, tiers, keys } of hands) {
+    const locks: TeamOptLockedWeapon[] = keys.map((key) => {
+      const used = taken.get(key) ?? 0
+      taken.set(key, used + 1)
+      return { key, refinement: free.get(key)![used] }
+    })
+    for (const key of tiers[0]!)
+      if (!keys.includes(key)) exclude(key, characterKey)
     if (locks.length) lockedWeapons[characterKey] = locks
     else delete lockedWeapons[characterKey]
+  }
+
+  // without a lock of ours, KQM must not offer a weapon whose copies are all held or dealt
+  for (const { characterKey, fits } of members) {
+    if (hands.some((h) => h.characterKey === characterKey && h.keys.length))
+      continue
+    const gone = new Set(
+      fits.filter(
+        (key) =>
+          ownedKeys.has(key) &&
+          (taken.get(key) ?? 0) >= (free.get(key)?.length ?? 0)
+      )
+    )
+    for (const key of gone) exclude(key, characterKey)
+    // (a lock or a chosen signature would bring it back)
+    const locks = lockedWeapons[characterKey]?.filter((w) => !gone.has(w.key))
+    if (locks?.length) lockedWeapons[characterKey] = locks
+    else delete lockedWeapons[characterKey]
+    const weapon = signatureWeapons[characterKey]
+    if (signature[characterKey] && weapon && gone.has(weapon))
+      delete signature[characterKey]
   }
   const filled = <T extends object>(record: T) =>
     Object.keys(record).length ? record : undefined

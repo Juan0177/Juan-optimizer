@@ -1,5 +1,9 @@
+// juanlab: find the best teams, tests of the member sources
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import { kqmConstellation } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  kqmConstellation,
+  kqmWeapons,
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ArtifactSlotKey,
   CharacterKey,
@@ -275,6 +279,159 @@ describe('tcKqmSettings', () => {
     expect(
       settingsFor(['Zhongli'], { ...kqm, lockedWeapons }).lockedWeapons
     ).toEqual(lockedWeapons)
+  })
+
+  /** What KQM would offer the member under the returned settings */
+  const offered = (
+    members: CharacterKey[],
+    key: CharacterKey,
+    settings: TeamOptKqm = kqm
+  ) =>
+    kqmWeapons(key, {
+      ...settings,
+      ...settingsFor(members, settings),
+    }).map((w) => w.key)
+
+  describe('“No sig” (signature 0)', () => {
+    const noSig = { ...kqm, signature: { Shenhe: 0 } }
+
+    it('deals another owned weapon and stays set', () => {
+      own('Shenhe')
+      weapon('CalamityQueller')
+      weapon('FavoniusLance')
+      const s = settingsFor(['Shenhe'], noSig)
+      expect(locks(s, 'Shenhe')).toEqual(['FavoniusLance'])
+      expect(s.signature).toEqual({ Shenhe: 0 })
+    })
+
+    it('locks nothing when only the signature is owned', () => {
+      own('Shenhe')
+      weapon('CalamityQueller')
+      const s = settingsFor(['Shenhe'], noSig)
+      expect(s.lockedWeapons).toBeUndefined()
+      expect(s.signature).toEqual({ Shenhe: 0 })
+      expect(offered(['Shenhe'], 'Shenhe', noSig)).not.toContain(
+        'CalamityQueller'
+      )
+    })
+
+    it('gives way to the user’s own lock naming the signature', () => {
+      own('Shenhe')
+      weapon('CalamityQueller')
+      weapon('FavoniusLance')
+      const s = settingsFor(['Shenhe'], {
+        ...noSig,
+        lockedWeapons: { Shenhe: [{ key: 'CalamityQueller' }] },
+      })
+      expect(locks(s, 'Shenhe')).toEqual(['CalamityQueller'])
+    })
+  })
+
+  describe('a chosen signature (1 to 5)', () => {
+    const withSig = {
+      ...kqm,
+      signature: { Shenhe: 5 },
+      lockedWeapons: { Shenhe: [{ key: 'FavoniusLance' as const }] },
+    }
+
+    it('is the member’s lock when owned and free, at the owned refinement', () => {
+      own('Shenhe')
+      weapon('CalamityQueller')
+      weapon('FavoniusLance')
+      const s = settingsFor(['Shenhe'], withSig)
+      expect(s.lockedWeapons!.Shenhe).toEqual([
+        { key: 'CalamityQueller', refinement: 1 },
+      ])
+      expect(s.signature).toBeUndefined()
+    })
+
+    it('is ignored when not owned', () => {
+      own('Shenhe')
+      weapon('FavoniusLance')
+      weapon('Deathmatch')
+      const s = settingsFor(['Shenhe'], withSig)
+      expect(locks(s, 'Shenhe')).toEqual(['FavoniusLance'])
+      expect(s.signature).toBeUndefined()
+    })
+  })
+
+  it('keeps KQM’s settings, signature included, for a member that owns nothing of its type', () => {
+    own('Zhongli')
+    const s = settingsFor(['Zhongli'], { ...kqm, signature: { Zhongli: 5 } })
+    expect(s.signature).toEqual({ Zhongli: 5 })
+  })
+
+  it('never offers a member left without a lock a weapon an own member holds', () => {
+    built('HuTao', 'Deathmatch')
+    own('Zhongli')
+    // (Xiangling is not owned: her settings name the held weapon)
+    const settings: TeamOptKqm = {
+      ...kqm,
+      lockedWeapons: {
+        Xiangling: [{ key: 'Deathmatch' }, { key: 'TheCatch' }],
+      },
+    }
+    const members: CharacterKey[] = ['HuTao', 'Zhongli', 'Xiangling', 'Shenhe']
+    for (const key of ['Zhongli', 'Xiangling', 'Shenhe'] as const) {
+      const keys = offered(members, key, settings)
+      expect(keys.length).toBeGreaterThan(0)
+      expect(keys).not.toContain('Deathmatch')
+    }
+    expect(offered(members, 'Xiangling', settings)).toEqual(['TheCatch'])
+  })
+
+  it('drops a chosen signature whose only copy an own member holds, owned character or not', () => {
+    built('HuTao', 'CalamityQueller')
+    const settings = { ...kqm, signature: { Shenhe: 1 } }
+    const members: CharacterKey[] = ['HuTao', 'Shenhe']
+    expect(settingsFor(members, settings).signature).toBeUndefined()
+    expect(offered(members, 'Shenhe', settings)).not.toContain(
+      'CalamityQueller'
+    )
+  })
+
+  it('serves a user lock first, so that no member takes its only weapon', () => {
+    const swords: CharacterKey[] = ['Xingqiu', 'Kaeya']
+    for (const key of swords) own(key)
+    weapon('SkywardBlade')
+    weapon('FavoniusSword')
+    weapon('SacrificialSword')
+    const s = settingsFor(swords, {
+      ...kqm,
+      lockedWeapons: { Kaeya: [{ key: 'SkywardBlade' }] },
+    })
+    expect(locks(s, 'Kaeya')).toEqual(['SkywardBlade'])
+    expect(locks(s, 'Xingqiu')!.sort()).toEqual([
+      'FavoniusSword',
+      'SacrificialSword',
+    ])
+  })
+
+  it('leaves no member empty-handed when another can take a different weapon', () => {
+    const swords: CharacterKey[] = ['Xingqiu', 'Kaeya']
+    for (const key of swords) own(key)
+    weapon('SkywardBlade')
+    weapon('FavoniusSword')
+    const s = settingsFor(swords, {
+      ...kqm,
+      excludedWeaponMembers: { FavoniusSword: ['Kaeya'] },
+    })
+    expect(locks(s, 'Kaeya')).toEqual(['SkywardBlade'])
+    expect(locks(s, 'Xingqiu')).toEqual(['FavoniusSword'])
+  })
+
+  it('gives a member whose locked weapon is already dealt its other owned ones', () => {
+    const swords: CharacterKey[] = ['Xingqiu', 'Kaeya']
+    for (const key of swords) own(key)
+    weapon('SkywardBlade')
+    weapon('FavoniusSword')
+    const lock = [{ key: 'SkywardBlade' as const }]
+    const s = settingsFor(swords, {
+      ...kqm,
+      lockedWeapons: { Xingqiu: lock, Kaeya: lock },
+    })
+    expect(locks(s, 'Xingqiu')).toEqual(['SkywardBlade'])
+    expect(locks(s, 'Kaeya')).toEqual(['FavoniusSword'])
   })
 
   it('drops the signature setting of owned TC members only', () => {
