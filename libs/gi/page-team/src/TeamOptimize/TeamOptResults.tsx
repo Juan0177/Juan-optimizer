@@ -129,6 +129,7 @@ import {
   comparisonTooltipProps,
   EquipmentComparison,
 } from './EquipmentComparison'
+import { excludeArts, restoreExcludedArts } from './excludedArts'
 import { expandStore } from './expandStore'
 import type { CocoonEvaluations } from './fightTeam'
 import { fightTeamOf } from './fightTeam'
@@ -518,18 +519,20 @@ export function TeamOptResults({
     liveTeamOpt,
   ])
   const excludedArts = useMemo(
-    () => new Set(liveTeamOpt.excludedArts),
-    [liveTeamOpt.excludedArts]
+    () => new Set(liveTeamOpt.excludedArtsOff ? [] : liveTeamOpt.excludedArts),
+    [liveTeamOpt.excludedArts, liveTeamOpt.excludedArtsOff]
   )
-  const [lastExcluded, setLastExcluded] = useState<string>()
+  const [lastExcluded, setLastExcluded] = useState<{
+    id: string
+    before: Pick<TeamOpt, 'excludedArts' | 'excludedArtsOff'>
+  }>()
   const toggleExcluded = (id: string) => {
     const exclude = !excludedArts.has(id)
     setTeamOpt((o) => {
-      o.excludedArts = exclude
-        ? [...o.excludedArts, id]
-        : o.excludedArts.filter((x) => x !== id)
+      if (exclude) excludeArts(o, [id])
+      else o.excludedArts = o.excludedArts.filter((x) => x !== id)
     })
-    setLastExcluded(exclude ? id : undefined)
+    setLastExcluded(exclude ? { id, before: liveTeamOpt } : undefined)
   }
   const noChange = !changed.length
   // (a greyed-out Equip says why: players took it for a broken button)
@@ -2025,18 +2028,29 @@ export function TeamOptResults({
         open={!!lastExcluded}
         onClose={() => setLastExcluded(undefined)}
         duration={8000}
-        id={lastExcluded}
+        id={lastExcluded?.id}
         icon={<ExcludeIcon />}
-        message={t(
-          'teamOpt.result.excludedToast',
-          'Excluded from this team. Run again to find builds without it.'
-        )}
+        message={
+          lastExcluded?.before.excludedArtsOff
+            ? t(
+                'teamOpt.result.excludedOnToast',
+                'Excluded from this team, and Excluded artifacts is on again. Run again to find builds without them.'
+              )
+            : t(
+                'teamOpt.result.excludedToast',
+                'Excluded from this team. Run again to find builds without it.'
+              )
+        }
         actions={
           <>
             <Button
               size="small"
               color="inherit"
-              onClick={() => lastExcluded && toggleExcluded(lastExcluded)}
+              onClick={() => {
+                if (!lastExcluded) return
+                setTeamOpt((o) => restoreExcludedArts(o, lastExcluded.before))
+                setLastExcluded(undefined)
+              }}
             >
               {t('teamOpt.result.undo', 'Undo')}
             </Button>

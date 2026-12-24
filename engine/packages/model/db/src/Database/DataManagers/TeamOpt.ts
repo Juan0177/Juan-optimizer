@@ -126,6 +126,8 @@ export interface TeamOpt {
   useExcludedArts: boolean
   /** Artifacts this team's optimization never uses (ids) */
   excludedArts: string[]
+  /** The excluded artifacts (the members' own too) are kept in the lists but used; absent: left out */
+  excludedArtsOff?: boolean
   levelLow: number
   levelHigh: number
   /** Count every main stat at +20 */
