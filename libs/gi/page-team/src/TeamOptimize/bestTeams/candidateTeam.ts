@@ -14,10 +14,15 @@ import type {
   ArtCharDatabase,
   LoadoutDatum,
   TeamCharacter,
+  TeamEnemy,
   TeamOpt,
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
-import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
+import {
+  defaultTeamOptKqm,
+  initTeamOpt,
+  validateTeamEnemy,
+} from '@genshin-optimizer/gi/db'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import { enemyOfTeam, scopedEnemyTeam } from '../../Enemy/enemyScope'
@@ -48,12 +53,17 @@ export interface SearchSetting {
   snapshot: ArtCharDatabase
   /** A second copy, where the teams are made */
   work: ArtCharDatabase
+  /** '': no open team, so default settings, no team switches and every real build the gear worn */
   openTeamId: string
   /** Opened from KQM Theorycrafting: its enemy, switches, extra buffs and rotation count */
   kqmTab: boolean
   standard: KqmStandard
   /** Of the TC members; absent ones: their own, KQM's when not owned */
   constellations?: ChosenConstellations
+  /** The enemy every team is made against, over the open tab's */
+  enemy?: TeamEnemy
+  /** Weapons (ids) no TC member is dealt */
+  taken?: ReadonlySet<string>
   gender: GenderKey
   i18n: i18n
 }
@@ -180,14 +190,19 @@ export function teamOrder(
 
 type TabOf = Pick<SearchSetting, 'snapshot' | 'openTeamId' | 'kqmTab'>
 
-/** The open tab's settings for another team: all that belongs to its members or rotation left out */
+/**
+ * The open tab's settings for another team: all that belongs to its members or rotation left out.
+ * No open team: the default ones
+ */
 export function candidateSettings(
   {
     snapshot,
     openTeamId,
     kqmTab,
     standard,
-  }: TabOf & Pick<SearchSetting, 'standard'>,
+    enemy,
+    taken,
+  }: TabOf & Pick<SearchSetting, 'standard' | 'enemy' | 'taken'>,
   sources: CandidateTeam['sources'],
   onField: CharacterKey | undefined,
   /** For the open team's own written rotation: what is set by hand for its Energy goes with it */
@@ -224,8 +239,11 @@ export function candidateSettings(
     kqm.enemy = enemyOfTeam(scopedEnemyTeam(open, kqmTab ? 'kqm' : 'team'))
     if (!kqmTab || !kqm.teamConditional)
       kqm.teamConditional = deepClone(open.conditional)
-  }
-  Object.assign(kqm, tcKqmSettings(snapshot, sources, kqm))
+  } else kqm.teamConditional = { resonance: {}, reaction: {} }
+  // (with every stat it leaves out: a run reads its RES here)
+  if (enemy || !open)
+    kqm.enemy = validateTeamEnemy(enemy ?? { enemyOverride: {} })
+  Object.assign(kqm, tcKqmSettings(snapshot, sources, kqm, taken))
   // (a real member's: its own)
   kqm.constellations = { ...kqm.constellations }
   for (const [k, source] of Object.entries(sources) as [
@@ -356,8 +374,9 @@ const asWorn = (source: MemberSource): MemberSource =>
 export type NoTeam = 'conflicts' | 'noWeapon'
 
 /**
- * A candidate team in the copy: its real members on the build `teamSources` picks, its enemy,
- * switches and extra buffs the open tab's, its Energy Recharge worked out from its own rotation.
+ * A candidate team in the copy: its real members on the build `teamSources` picks, its enemy
+ * (unless one is given), switches and extra buffs the open tab's, its Energy Recharge worked out from
+ * its own rotation.
  * `allOwn`: everyone as they are, whatever they wear (to read the main's Energy Recharge)
  */
 export async function prepareTeam(

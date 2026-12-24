@@ -701,4 +701,56 @@ describe('tcKqmSettings', () => {
     })
     expect(s.excludedWeaponMembers).toEqual({ SacrificialSword: ['Xingqiu'] })
   })
+
+  describe('a copy that is taken', () => {
+    const settingsWithout = (
+      members: CharacterKey[],
+      taken: string[],
+      settings: TeamOptKqm = kqm
+    ) =>
+      tcKqmSettings(
+        database,
+        teamSources(database, members)!,
+        settings,
+        new Set(taken)
+      )
+
+    it('a taken copy is not dealt', () => {
+      own('Xingqiu')
+      const taken = weapon('FavoniusSword', undefined, 5)
+      const none = settingsWithout(['Xingqiu'], [taken])
+      expect(locks(none, 'Xingqiu') ?? []).not.toContain('FavoniusSword')
+      expect(none.excludedWeaponMembers!.FavoniusSword).toEqual(['Xingqiu'])
+      // (nor by KQM on its own)
+      expect(
+        kqmWeapons('Xingqiu', { ...kqm, ...none }).map((w) => w.key)
+      ).not.toContain('FavoniusSword')
+      // a second copy, not taken
+      weapon('FavoniusSword', undefined, 3)
+      expect(
+        settingsWithout(['Xingqiu'], [taken]).lockedWeapons!.Xingqiu
+      ).toEqual([{ key: 'FavoniusSword', refinement: 3 }])
+    })
+
+    it('leaves the member its other weapons, whatever the user locked', () => {
+      own('Xingqiu')
+      const taken = weapon('FavoniusSword')
+      weapon('SacrificialSword')
+      const s = settingsWithout(['Xingqiu'], [taken], {
+        ...kqm,
+        lockedWeapons: { Xingqiu: [{ key: 'FavoniusSword' }] },
+      })
+      expect(locks(s, 'Xingqiu')).toEqual(['SacrificialSword'])
+    })
+
+    it('changes nothing for the real build that wears it', () => {
+      const { weaponId } = built('HuTao', 'StaffOfHoma')
+      own('Xingqiu')
+      weapon('FavoniusSword')
+      const members: CharacterKey[] = ['HuTao', 'Xingqiu']
+      expect(settingsWithout(members, [weaponId])).toEqual(
+        settingsFor(members, kqm)
+      )
+    })
+  })
 })

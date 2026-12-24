@@ -174,4 +174,21 @@ describe('searchMainRolls', () => {
   it('a main without a complete build has none', async () => {
     expect(await rollsOf(team(['Yelan', 'Diona']), 'Yelan')).toBeUndefined()
   })
+
+  it('no open team: the rolls of the gear worn', async () => {
+    const before = stored(database)
+    const found = await searchMainRolls({
+      database,
+      openTeamId: '',
+      kqmTab: false,
+      main: 'HuTao',
+      library,
+      ...testNames(),
+    })
+    expect(found!.useful).toContain('critRate_')
+    expect(found!.useful).not.toContain('def')
+    // (two rolls of CRIT Rate a piece)
+    expect(found!.raw).toBeGreaterThanOrEqual(9.9)
+    expect(stored(database)).toBe(before)
+  })
 })
