@@ -2,7 +2,7 @@ import {
   useDataEntryBase,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
-import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import { CardThemed, Fold, ModalWrapper } from '@genshin-optimizer/common/ui'
 import {
   kqmEnergyRequirement,
   kqmMemberConstellation,
@@ -73,7 +73,6 @@ import {
   Checkbox,
   Chip,
   CircularProgress,
-  Collapse,
   Drawer,
   FormControlLabel,
   IconButton,
@@ -282,14 +281,8 @@ export function VersionsButton({
       sx={{
         ...quickSx,
         ...focusSx,
-        minHeight: { xs: 44, sm: 40 },
-        px: 2,
-        borderRadius: 999,
-        textTransform: 'none',
-        fontSize: 14,
-        fontWeight: 650,
+        minHeight: 36,
         borderColor: tokens.hairlineStrong,
-        '& .MuiButton-startIcon': { mr: 0.75 },
       }}
     >
       {label}
@@ -1097,7 +1090,7 @@ export function KqmVersions({
                       navigate(`/teams/${rootId}/kqm`)
                     }}
                   />
-                  <Collapse in={editing === row.id} timeout={180} unmountOnExit>
+                  <Fold in={editing === row.id} unmountOnExit>
                     <VersionRotationEditor
                       teamId={row.id}
                       onClose={() => setEditing(undefined)}
@@ -1106,7 +1099,7 @@ export function KqmVersions({
                         run([row.id])
                       }}
                     />
-                  </Collapse>
+                  </Fold>
                 </Fragment>
               )
             })

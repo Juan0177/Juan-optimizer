@@ -1,174 +1,246 @@
-import {
-  CardHeaderCustom,
-  CardThemed,
-  ModalWrapper,
-  SqBadge,
-} from '@genshin-optimizer/common/ui'
+import { CardThemed, ModalWrapper, SqBadge } from '@genshin-optimizer/common/ui'
 import type { AmpReactionKey } from '@genshin-optimizer/gi/consts'
 import { allAmpReactionKeys } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
   AmpReactionModeText,
-  DataContext,
+  calcFigureText,
   FormulaDataContext,
   GetCalcDisplay,
   getDisplayHeader,
   getDisplaySections,
   resolveInfo,
 } from '@genshin-optimizer/gi/ui'
-import type { CalcResult } from '@genshin-optimizer/gi/uidata'
+import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import type { DisplaySub } from '@genshin-optimizer/gi/wr'
-import CloseIcon from '@mui/icons-material/Close'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  CardContent,
-  CardHeader,
-  Divider,
-  IconButton,
-  Skeleton,
-  Typography,
-} from '@mui/material'
-import type { MutableRefObject } from 'react'
-import {
-  Suspense,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { Box, ButtonBase, Typography } from '@mui/material'
+import { useContext, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DialogHead } from '../TeamOptimize/OptionTile'
+import {
+  Disclosure,
+  focusSx,
+  hairline,
+  insetSx,
+  numSx,
+  quickSx,
+  rowHoverSx,
+  tokens,
+} from '../TeamOptimize/ui'
+
+/** How a figure is worked out (a click on its "?"), then every other figure of the character */
 export default function FormulaModal() {
-  const { t } = useTranslation('loadout')
-  const { modalOpen } = useContext(FormulaDataContext)
-  const { setFormulaData } = useContext(FormulaDataContext)
-  const onCloseHandler = useCallback(
-    () => setFormulaData?.(undefined, undefined),
-    [setFormulaData]
-  )
+  const { modalOpen, data, node, setFormulaData } =
+    useContext(FormulaDataContext)
+  const { t } = useTranslation(['loadout', 'page_character'])
+  const titleId = useId()
+  const [all, setAll] = useState(false)
+  const close = () => {
+    setFormulaData(undefined, undefined)
+    setAll(false)
+  }
   return (
-    <ModalWrapper open={!!modalOpen} onClose={onCloseHandler}>
+    <ModalWrapper
+      open={!!modalOpen}
+      onClose={close}
+      containerProps={{ maxWidth: 'md' }}
+      aria-labelledby={titleId}
+    >
       <CardThemed>
-        <CardHeader
-          title={t('showFormulas.title')}
-          action={
-            <IconButton onClick={onCloseHandler}>
-              <CloseIcon />
-            </IconButton>
-          }
+        <DialogHead
+          title={<span id={titleId}>{t('showFormulas.title')}</span>}
+          onClose={close}
         />
-        <CardContent sx={{ pt: 0 }}>
-          <CalculationDisplay />
-        </CardContent>
+        {data && node && (
+          <Box
+            sx={{
+              p: tokens.pad,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1.5,
+            }}
+          >
+            <Box sx={{ ...insetSx, px: 1.5, py: 1.25 }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  gap: 1.5,
+                  mb: 1,
+                }}
+              >
+                <FigureName node={node} />
+                <Typography
+                  component="strong"
+                  sx={{ fontSize: 17, fontWeight: 650, ...numSx }}
+                >
+                  {calcFigureText(node)}
+                </Typography>
+              </Box>
+              <Formula node={node} />
+            </Box>
+            <Disclosure
+              label={t('page_character:formulas.all', 'All formulas')}
+              open={all}
+              onToggle={() => setAll(!all)}
+            >
+              <AllFormulas data={data} />
+            </Disclosure>
+          </Box>
+        )}
       </CardThemed>
     </ModalWrapper>
   )
 }
 
-function CalculationDisplay() {
-  const { data } = useContext(DataContext)
-  const { data: contextData } = useContext(FormulaDataContext)
-  const sections = getDisplaySections(contextData ?? data)
-  return (
-    <Suspense
-      fallback={<Skeleton variant="rectangular" width="100%" height={1000} />}
-    >
-      <Box sx={{ mr: -1, mb: -1 }}>
-        {sections.map(([key, Nodes]) => (
-          <FormulaCalc key={key} displayNs={Nodes} sectionKey={key} />
-        ))}
-      </Box>
-    </Suspense>
-  )
-}
-function FormulaCalc({
-  sectionKey,
-  displayNs,
-}: {
-  displayNs: DisplaySub<CalcResult>
-  sectionKey: string
-}) {
-  const { data } = useContext(DataContext)
-  const database = useDatabase()
-  const { data: contextData } = useContext(FormulaDataContext)
-  const header = useMemo(
-    () => getDisplayHeader(contextData ?? data, sectionKey, database),
-    [database, contextData, data, sectionKey]
-  )
-  if (!header) return null
-  if (Object.entries(displayNs).every(([_, node]) => node.isEmpty)) return null
-  const { title, icon, action } = header
-  return (
-    <CardThemed bgt="light" sx={{ mb: 1 }}>
-      <CardHeaderCustom
-        avatar={icon}
-        title={title}
-        action={action && <SqBadge>{action}</SqBadge>}
-      />
-      <Divider />
-      <CardContent>
-        {Object.entries(displayNs).map(
-          ([key, node]) =>
-            !node.isEmpty && <FormulaAccordian key={key} node={node} />
-        )}
-      </CardContent>
-    </CardThemed>
-  )
-}
-function FormulaAccordian({ node }: { node: CalcResult }) {
-  const { node: contextNode } = useContext(FormulaDataContext)
-  const [expanded, setExpanded] = useState(false)
-  const handleChange = useCallback(
-    (_e: React.SyntheticEvent, isExpanded: boolean) => setExpanded(isExpanded),
-    []
-  )
-  const scrollRef =
-    useRef<HTMLDivElement>() as MutableRefObject<HTMLDivElement | null>
-
-  useEffect(() => {
-    if (node === contextNode)
-      setTimeout(
-        () => scrollRef?.current?.scrollIntoView?.({ behavior: 'smooth' }),
-        300
-      )
-  }, [scrollRef, node, contextNode])
-
+function FigureName({ node }: { node: CalcResult }) {
   const { variant, subVariant } = resolveInfo(node.info)
-  const calcDisplay = GetCalcDisplay(node)
   return (
-    <Accordion
-      sx={{ bgcolor: 'contentNormal.main' }}
-      expanded={node === contextNode || expanded}
-      onChange={handleChange}
-      ref={scrollRef}
+    <Box
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        columnGap: 1.5,
+        fontSize: 14,
+        fontWeight: 600,
+      }}
     >
-      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Typography>
-          {calcDisplay.name}
-          <strong>{calcDisplay.valueString}</strong>
-        </Typography>
-        {allAmpReactionKeys.includes(variant as 'vaporize' | 'melt') && (
-          <Box sx={{ display: 'inline-block', ml: 'auto', mr: 2 }}>
-            <AmpReactionModeText
-              reaction={variant as AmpReactionKey}
-              trigger={subVariant as 'cryo' | 'pyro' | 'hydro' | undefined}
-            />
-          </Box>
-        )}
-      </AccordionSummary>
-      <AccordionDetails>
-        {calcDisplay.assignment}
-        {calcDisplay.formulas.map((subform, i) => (
-          <Typography key={i} component="div">
-            {subform}
-          </Typography>
-        ))}
-      </AccordionDetails>
-    </Accordion>
+      <span>{GetCalcDisplay(node).name}</span>
+      {allAmpReactionKeys.includes(variant as AmpReactionKey) && (
+        <AmpReactionModeText
+          reaction={variant as AmpReactionKey}
+          trigger={subVariant as 'cryo' | 'pyro' | 'hydro' | undefined}
+        />
+      )}
+    </Box>
+  )
+}
+
+/** The figure's formula, then those of the figures in it */
+function Formula({ node }: { node: CalcResult }) {
+  const { assignment, formulas } = GetCalcDisplay(node)
+  return (
+    <Box
+      sx={{
+        fontSize: 13.5,
+        lineHeight: '21px',
+        overflowWrap: 'anywhere',
+        ...numSx,
+        '& > * + *': { mt: 0.75, pt: 0.75, borderTop: hairline },
+      }}
+    >
+      {assignment && <div>{assignment}</div>}
+      {formulas.map((formula, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a formula is its place in the list
+        <div key={i}>{formula}</div>
+      ))}
+    </Box>
+  )
+}
+
+function AllFormulas({ data }: { data: UIData }) {
+  const sections = useMemo(
+    () =>
+      getDisplaySections(data).filter(([, nodes]) =>
+        Object.values(nodes).some((node) => !node.isEmpty)
+      ),
+    [data]
+  )
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+      {sections.map(([key, nodes]) => (
+        <FormulaSection key={key} data={data} sectionKey={key} nodes={nodes} />
+      ))}
+    </Box>
+  )
+}
+
+function FormulaSection({
+  data,
+  sectionKey,
+  nodes,
+}: {
+  data: UIData
+  sectionKey: string
+  nodes: DisplaySub<CalcResult>
+}) {
+  const database = useDatabase()
+  const { title, icon, action } = useMemo(
+    () => getDisplayHeader(data, sectionKey, database),
+    [database, data, sectionKey]
+  )
+  return (
+    <Box component="section" sx={{ ...insetSx, overflow: 'hidden' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          minHeight: 42,
+          px: 1.5,
+          borderBottom: hairline,
+          fontSize: 13.5,
+          fontWeight: 650,
+        }}
+      >
+        {icon}
+        <Box component="h3" sx={{ flex: 1, m: 0, font: 'inherit' }}>
+          {title}
+        </Box>
+        {action && <SqBadge sx={{ fontSize: 11.5 }}>{action}</SqBadge>}
+      </Box>
+      {Object.entries(nodes).map(
+        ([key, node]) => !node.isEmpty && <FormulaRow key={key} node={node} />
+      )}
+    </Box>
+  )
+}
+
+function FormulaRow({ node }: { node: CalcResult }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <ButtonBase
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        sx={{
+          width: '100%',
+          minHeight: 34,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          px: 1.5,
+          textAlign: 'left',
+          ...rowHoverSx,
+          ...focusSx,
+          '&:focus-visible': { outlineOffset: -2 },
+        }}
+      >
+        <FigureName node={node} />
+        <Box
+          component="strong"
+          sx={{ fontSize: 14, fontWeight: 600, ...numSx }}
+        >
+          {calcFigureText(node)}
+        </Box>
+        <ExpandMoreIcon
+          sx={{
+            fontSize: 18,
+            color: 'text.secondary',
+            ...quickSx,
+            transform: open ? 'rotate(180deg)' : 'none',
+          }}
+        />
+      </ButtonBase>
+      {open && (
+        <Box sx={{ px: 1.5, pt: 0.25, pb: 1.25 }}>
+          <Formula node={node} />
+        </Box>
+      )}
+    </>
   )
 }

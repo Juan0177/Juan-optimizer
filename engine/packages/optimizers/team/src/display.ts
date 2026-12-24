@@ -1,6 +1,8 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
+import type { TeamDataOverrides } from '@genshin-optimizer/engine/team'
 import {
   getTeamDataWith,
+  memberRotation,
   teamOptExtraBuffs,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
@@ -56,7 +58,9 @@ export function teamOptUIData(
   teamId: string,
   gender: GenderKey,
   teamOpt: TeamOpt,
-  result?: Pick<TeamOptResult, 'builds' | 'weapons'>
+  result?: Pick<TeamOptResult, 'builds' | 'weapons'>,
+  /** Buffs in another state than the usual one */
+  states?: TeamDataOverrides['states']
 ): Partial<Record<CharacterKey, UIData>> | undefined {
   const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
   const { arts, weapons } = result
@@ -66,6 +70,7 @@ export function teamOptUIData(
     arts,
     weapons,
     mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
+    ...(states && { states }),
     ...teamOptExtraBuffs(teamOpt, keys),
   })
   if (!teamData) return undefined
@@ -84,6 +89,35 @@ export function teamOptUIData(
     keys.flatMap((key) => {
       const target = uiData[key]?.target
       return target ? [[key, target]] : []
+    })
+  )
+}
+
+/**
+ * `teamOptUIData` with each member as most of its hits find it in the written rotation: the buffs
+ * up for them, and who is on the field (attacks that keep no such buffs: the usual states)
+ */
+export function teamOptHitUIData(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  teamOpt: TeamOpt,
+  result?: Pick<TeamOptResult, 'builds' | 'weapons'>
+): Partial<Record<CharacterKey, UIData>> | undefined {
+  if (!teamOpt.rotationBuffs)
+    return teamOptUIData(database, teamId, gender, teamOpt, result)
+  return Object.fromEntries(
+    teamOptMembers(database, teamId).flatMap(({ characterKey }) => {
+      const rotation = memberRotation(teamOpt, characterKey)
+      const own = teamOptUIData(
+        database,
+        teamId,
+        gender,
+        { ...teamOpt, onField: rotation?.onField ?? teamOpt.onField },
+        result,
+        rotation?.states
+      )?.[characterKey]
+      return own ? [[characterKey, own]] : []
     })
   )
 }

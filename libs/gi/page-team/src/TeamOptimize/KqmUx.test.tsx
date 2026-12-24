@@ -24,7 +24,15 @@ import {
 } from '@testing-library/react'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import { KqmCompare } from './KqmComparison'
 import { KqmMemberLock } from './KqmMemberLock'
 import { KqmInterrupted, KqmResults, KqmSettings } from './KqmMode'
@@ -93,6 +101,7 @@ vi.mock('@genshin-optimizer/gi/db-ui', async () => {
 })
 vi.mock('@genshin-optimizer/gi/db', () => ({
   defaultTeamOptKqm: { refinement4: 5, refinement5: 1 },
+  onFieldByHand: () => undefined,
 }))
 vi.mock('@genshin-optimizer/gi/theme', () => ({
   giCtaSx: {},
@@ -140,6 +149,8 @@ vi.mock('@genshin-optimizer/common/ui', () => ({
   CardThemed: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
+  Fold: ({ in: open, children }: { in: boolean; children: React.ReactNode }) =>
+    open ? children : null,
   InfoTooltipInline: () => <span role="img" aria-label="Info" />,
   SolidToggleButtonGroup: (props: object) => <ToggleButtonGroup {...props} />,
   BootstrapTooltip: (props: object) => <Tooltip {...props} />,
@@ -195,7 +206,16 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   ArtifactSetTooltip: ({ children }: { children: React.ReactNode }) => (
     <>{children}</>
   ),
+  badgeBaseSx: {},
+  ConsBadge: ({ value }: { value: number }) => <span>C{value}</span>,
+  LevelBadge: () => null,
+  TalentBadge: () => null,
   statName: (key: string) => key,
+  ratingTierName: (_: unknown, tier: string) =>
+    tier.charAt(0).toUpperCase() + tier.slice(1),
+  mainStatCaption: (key: string) =>
+    ({ critRate_: 'CR', critDMG_: 'CD', enerRech_: 'ER', eleMas: 'EM' })[key] ??
+    key,
   quickTooltipProps: {},
   weaponSheetNs: (key: string) => `weapon_${key}_gen`,
   runEnemyOf: () => undefined,
@@ -590,6 +610,14 @@ afterEach(() => {
 })
 
 describe('KQM first-time setup', () => {
+  // (no team, as `useTeam` says)
+  beforeEach(
+    () =>
+      void vi
+        .spyOn(mocks.database.teams, 'get')
+        .mockReturnValue(undefined as never)
+  )
+  afterEach(() => void vi.mocked(mocks.database.teams.get).mockRestore())
   // juanlab: find the best teams
   it('has the button of the best teams, which opens their dialog for this team’s KQM tab', async () => {
     const ui = <MemoryRouter>{wrap({ children: <Setup /> })}</MemoryRouter>
@@ -938,6 +966,8 @@ describe('KQM first-time setup', () => {
         screen.queryByRole('dialog', { name: 'Locks for KamisatoAyaka' })
       ).toBeNull()
     )
+    // (saved in one go, as it closes)
+    expect(seen).toHaveLength(1)
     expect(seen.at(-1)?.kqm?.lockedWeapons).toEqual({
       KamisatoAyaka: [
         { key: 'MistsplitterReforged', refinement: 1 },
@@ -952,7 +982,8 @@ describe('KQM first-time setup', () => {
         'KamisatoAyaka locks: Any'
       )
     )
-    expect(seen.at(-1)?.kqm?.lockedWeapons).toBeUndefined()
+    fireEvent.click(await screen.findByRole('button', { name: 'Done' }))
+    await waitFor(() => expect(seen.at(-1)?.kqm?.lockedWeapons).toBeUndefined())
   })
   it('a locked one-copy weapon another member is locked to alone says whose it is, and with none left the member is warned', async () => {
     const start = () => {
@@ -1017,17 +1048,27 @@ describe('KQM first-time setup', () => {
       within(picker).getByRole('button', { name: 'Unlock BlizzardStrayer' })
     )
     await waitFor(() =>
-      expect(seen.at(-1)?.kqm?.lockedSets).toEqual({
-        KamisatoAyaka: ['GladiatorsFinale'],
-      })
+      expect(field().getAttribute('aria-label')).toBe(
+        'KamisatoAyaka locks: GladiatorsFinale'
+      )
     )
+    expect(seen).toHaveLength(0)
     fireEvent.click(within(picker).getByRole('option', { name: /^Any set/ }))
     await waitFor(() =>
       expect(field().getAttribute('aria-label')).toBe(
         'KamisatoAyaka locks: Any'
       )
     )
-    expect(seen.at(-1)?.kqm?.lockedSets).toBeUndefined()
+    fireEvent.click(
+      within(picker).getByRole('option', { name: /BlizzardStrayer/ })
+    )
+    fireEvent.click(within(picker).getByRole('button', { name: 'Done' }))
+    await waitFor(() =>
+      expect(seen.at(-1)?.kqm?.lockedSets).toEqual({
+        KamisatoAyaka: ['BlizzardStrayer'],
+      })
+    )
+    expect(seen).toHaveLength(1)
   })
   it('locks from the keyboard: a search, the arrow keys and Enter', async () => {
     render(<Locks />, { wrapper: wrap })
@@ -1240,12 +1281,15 @@ describe('KQM focused results', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Reset' })).toBeTruthy()
     )
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Artifacts for gc-web' })
-    )
-    expect(mocks.gcweb[1]?.['input']).toEqual({
-      fromKqm: { ...build, sets: { GladiatorsFinale: 4 } },
-      opts: {},
+    // (the pick's build is shown once its team is worked out, after Reset appears)
+    await waitFor(() => {
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Artifacts for gc-web' })
+      )
+      expect(mocks.gcweb.at(-1)?.['input']).toEqual({
+        fromKqm: { ...build, sets: { GladiatorsFinale: 4 } },
+        opts: {},
+      })
     })
   })
   it('shows what switching changes, and how far each option is from #1', () => {
@@ -1367,7 +1411,8 @@ describe('KQM focused results', () => {
       expect(onView).toHaveBeenLastCalledWith(
         expect.objectContaining({
           after: expect.objectContaining({ total: 950 }),
-        })
+        }),
+        false
       )
     )
     expect(
@@ -1377,14 +1422,16 @@ describe('KQM focused results', () => {
     expect(original.hasAttribute('disabled')).toBe(false)
     // another pick meanwhile replaces it (back to the run's: its own figures)
     fireEvent.click(original)
-    await waitFor(() => expect(onView).toHaveBeenLastCalledWith(undefined))
+    await waitFor(() =>
+      expect(onView).toHaveBeenLastCalledWith(undefined, true)
+    )
     finish?.()
     await waitFor(() =>
       expect(
         screen.queryByRole('progressbar', { name: 'Updating rankings' })
       ).toBeNull()
     )
-    expect(onView).toHaveBeenLastCalledWith(undefined)
+    expect(onView).toHaveBeenLastCalledWith(undefined, true)
   })
   it("opens a member's stats window from its tile, as Team optimize's", () => {
     render(
@@ -1513,6 +1560,8 @@ describe('KQM focused results', () => {
     expect(rows[0].getAttribute('aria-pressed')).toBe('true')
     expect(rows[1].textContent).toContain('−10.0%')
     fireEvent.click(rows[1])
+    // (its row at once, before its team is worked out)
+    expect(rows[1].getAttribute('aria-pressed')).toBe('true')
     await waitFor(() =>
       expect(mocks.compare).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1532,8 +1581,13 @@ describe('KQM focused results', () => {
     expect(
       screen.getByRole('combobox', { name: 'Weapon' }).textContent
     ).toContain('TheBlackSword')
+    // (the charts once the pick has settled)
     expect(
-      screen.getByRole('img', { name: 'By element: Cryo 90%, Physical 10%' })
+      await screen.findByRole(
+        'img',
+        { name: 'By element: Cryo 90%, Physical 10%' },
+        { timeout: 3000 }
+      )
     ).toBeTruthy()
     const physical = screen.getByText('Physical').closest('li')!
     expect(within(physical).getByText('5')).toBeTruthy()
@@ -1712,7 +1766,7 @@ describe('KQM focused results', () => {
     expect(back.result.current.lastResult?.result).toBe(first)
   })
 
-  it('does not bring back a saved result for other members', () => {
+  it('does not show a saved result of other members, and keeps it for their return', () => {
     mocks.saved.runs['ui-other'] = {
       savedAt: 1,
       members: ['Bennett'],
@@ -1720,7 +1774,7 @@ describe('KQM focused results', () => {
     }
     const hook = renderHook(() => useKqmRun('ui-other'))
     expect(hook.result.current.state.type).toBe('idle')
-    expect(mocks.saved.runs['ui-other']).toBeUndefined()
+    expect(mocks.saved.runs['ui-other']).toBeDefined()
   })
 
   it('says a run the tab lost to a reload, once, and not one that ended or another tab’s', async () => {

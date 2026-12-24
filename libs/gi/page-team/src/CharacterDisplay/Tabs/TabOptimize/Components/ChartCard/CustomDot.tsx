@@ -18,7 +18,7 @@ export default function CustomDot({
   selectedPoint,
   radiusSelected = 6,
   radiusUnselected = 3,
-  colorSelected = 'red',
+  colorSelected = '#fff',
   colorUnselected,
   shape = 'circle',
 }: CustomDotProps) {

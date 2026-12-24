@@ -468,6 +468,7 @@ export function createTeamSetup({
       rotationTime: teamOpt.rotationTime,
       weaponEnergy: teamOpt.weaponEnergy,
       attacks,
+      rotationBuffs: teamEntry?.teamOpt?.rotationBuffs,
       rotationKey,
       // (what a play of other weapons is ranked over: the members' own weapons' play)
       baseTime,

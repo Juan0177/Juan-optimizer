@@ -137,6 +137,13 @@ async function countedKqm() {
         calculations()
         return team.teamRotationNodes(...args)
       },
+      // (since Stellar 1.115.1 the finished team's figures are built in slices)
+      teamRotationNodesAsync: (
+        ...args: Parameters<typeof Team.teamRotationNodesAsync>
+      ) => {
+        calculations()
+        return team.teamRotationNodesAsync(...args)
+      },
     }
   })
   const { optimizeTeamKqm } = await import('../kqm.js')

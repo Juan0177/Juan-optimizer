@@ -2,14 +2,13 @@ import {
   useDataManagerKeys,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
-import { CardThemed } from '@genshin-optimizer/common/ui'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import { giTokens } from '@genshin-optimizer/gi/theme'
+import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import { EnkaImportButton } from '@genshin-optimizer/gi/ui'
-import CheckIcon from '@mui/icons-material/Check'
-import { Box, Button, CardContent, Typography } from '@mui/material'
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
+import { alpha, Box, Button, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 
@@ -30,30 +29,27 @@ type Step = {
 export default function GettingStartedCard() {
   const { t } = useTranslation('page_home')
   const { t: tj } = useTranslation('juanlab') // juanlab
+  const titleId = useId()
   const database = useDatabase()
-  const chars = useDataManagerValues(database.chars)
-  const arts = useDataManagerValues(database.arts)
+  const chars = useDataManagerKeys(database.chars)
+  const arts = useDataManagerKeys(database.arts)
   const teamIds = useDataManagerKeys(database.teams)
   const buildLists = useDataManagerValues(database.generatedBuildList)
   const [hidden, setHidden] = useState(
     () => localStorage.getItem(hiddenKey) === '1'
   )
+  if (hidden) return null
 
-  // the most recently edited team with a character in it, to open its optimizer
-  const optimizeTo = (() => {
-    const [teamId, team] =
-      teamIds
-        .map((id) => [id, database.teams.get(id)] as const)
-        .filter(([, team]) => team?.loadoutData[0]?.teamCharId)
-        .sort(([, a], [, b]) => (b?.lastEdit ?? 0) - (a?.lastEdit ?? 0))[0] ??
-      []
-    const teamCharId = team?.loadoutData[0]?.teamCharId
-    const charKey = teamCharId && database.teamChars.get(teamCharId)?.key
-    return teamId && charKey
-      ? `/teams/${teamId}/${charKey}/optimize`
-      : undefined
-  })()
-
+  // the most recently edited team with someone in it, to optimize
+  const [optimizeId] = teamIds
+    .flatMap((id) => {
+      const team = database.teams.get(id)
+      return team?.loadoutData.some((datum) => datum?.teamCharId)
+        ? [{ id, lastEdit: team.lastEdit }]
+        : []
+    })
+    .sort((a, b) => b.lastEdit - a.lastEdit)
+    .map(({ id }) => id)
   const steps: Step[] = [
     { key: 'characters', done: chars.length > 0, to: '/characters' },
     {
@@ -62,129 +58,161 @@ export default function GettingStartedCard() {
       to: '/setting',
       secondary: { key: 'scanners', to: '/scanner' },
     },
-    { key: 'team', done: teamIds.length > 0, to: '/teams' },
+    { key: 'team', done: !!optimizeId, to: '/teams' },
     {
       key: 'optimize',
-      done: buildLists.some(({ builds }) => builds.length > 0),
-      to: optimizeTo,
+      done:
+        buildLists.some(({ builds }) => builds.length > 0) ||
+        teamIds.some(
+          (id) =>
+            database.teamOptResults.getSummary(id) ||
+            database.teamKqmResults.getSummary(id)
+        ),
+      to: optimizeId && `/teams/${optimizeId}/optimize`,
     },
   ]
   const current = steps.findIndex(({ done }) => !done)
-  if (hidden || current === -1) return null
+  if (current === -1) return null
 
-  const hide = () => {
-    localStorage.setItem(hiddenKey, '1')
-    setHidden(true)
-  }
   return (
-    <CardThemed role="region" aria-labelledby="getting-started-title">
-      <CardContent
-        sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 2.5 }}
+    <Box component="section" aria-labelledby={titleId}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          gap: 2,
+          mb: 2,
+        }}
       >
-        <Box display="flex" alignItems="flex-start" gap={2}>
-          <Box flexGrow={1}>
-            <Typography variant="h5" component="h2" id="getting-started-title">
-              {t('gettingStarted.title')}
-            </Typography>
-            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-              {t('gettingStarted.subtitle')}
-            </Typography>
-          </Box>
-          <Button variant="text" color="inherit" size="small" onClick={hide}>
-            {t('gettingStarted.hide')}
-          </Button>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            component="h1"
+            id={titleId}
+            sx={{
+              fontSize: { xs: 24, md: 32 },
+              fontWeight: 700,
+              letterSpacing: '-0.02em',
+              lineHeight: 1.2,
+              textWrap: 'balance',
+            }}
+          >
+            {t('hero.title')}
+          </Typography>
+          <Typography color="text.secondary" sx={{ mt: 0.75, maxWidth: 620 }}>
+            {t('gettingStarted.subtitle')}
+          </Typography>
         </Box>
-        <Box
-          component="ol"
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
-            alignItems: 'start',
-            gap: 1.5,
-            listStyle: 'none',
-            p: 0,
-            m: 0,
+        <Button
+          variant="text"
+          color="inherit"
+          size="small"
+          onClick={() => {
+            localStorage.setItem(hiddenKey, '1')
+            setHidden(true)
           }}
+          sx={{ flexShrink: 0, color: 'text.secondary' }}
         >
-          {steps.map((step, index) => (
+          {t('gettingStarted.hide')}
+        </Button>
+      </Box>
+      <Box
+        component="ol"
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            sm: 'repeat(2, minmax(0, 1fr))',
+            lg: 'repeat(4, minmax(0, 1fr))',
+          },
+          gap: 1.5,
+          listStyle: 'none',
+          p: 0,
+          m: 0,
+        }}
+      >
+        {steps.map(({ key, done, to, secondary }, index) => {
+          const now = index === current
+          const action = t(`gettingStarted.steps.${key}.action`)
+          return (
             <StepItem
-              key={step.key}
+              key={key}
               index={index}
-              done={step.done}
-              isCurrent={index === current}
-              title={t(`gettingStarted.steps.${step.key}.title`)}
-              description={t(`gettingStarted.steps.${step.key}.description`)}
+              done={done}
+              now={now}
+              title={t(`gettingStarted.steps.${key}.title`)}
+              description={t(`gettingStarted.steps.${key}.description`)}
             >
-              {step.key === 'characters' && (
+              {key === 'characters' && (
                 <EnkaImportButton
                   size="small"
-                  variant={index === current ? 'contained' : 'outlined'}
-                  color={index === current ? 'primary' : 'inherit'}
+                  cta={now}
+                  variant={now ? 'contained' : 'outlined'}
+                  color="inherit"
                   label={t('gettingStarted.steps.characters.enka')}
                 />
               )}
-              <Button
-                size="small"
-                variant={
-                  step.key === 'characters'
-                    ? 'text'
-                    : index === current
-                      ? 'contained'
-                      : 'outlined'
-                }
-                color={
-                  index === current && step.key !== 'characters'
-                    ? 'primary'
-                    : 'inherit'
-                }
-                disabled={!step.to}
-                component={RouterLink}
-                to={step.to ?? '#'}
-              >
-                {t(`gettingStarted.steps.${step.key}.action`)}
-              </Button>
-              {/* juanlab: anche l'import da UID (Enka o Akasha) per armi e manufatti; per i personaggi
-                  c'è già "Importa da Enka" di Stellar qui sopra */}
-              {step.key === 'artifacts' && (
+              {to && (
                 <Button
                   size="small"
-                  variant="outlined"
-                  color="info"
+                  variant={
+                    key === 'characters'
+                      ? 'text'
+                      : now
+                        ? 'contained'
+                        : 'outlined'
+                  }
+                  color="inherit"
+                  component={RouterLink}
+                  to={to}
+                  sx={now && key !== 'characters' ? giCtaSx : undefined}
+                >
+                  {action}
+                </Button>
+              )}
+              {/* juanlab: anche l'import da UID (Enka o Akasha) per armi e manufatti; per i personaggi
+                  c'è già "Importa da Enka" di Stellar qui sopra */}
+              {key === 'artifacts' && (
+                <Button
+                  size="small"
+                  variant="text"
+                  color="inherit"
                   onClick={focusUidImport}
                 >
                   {tj('home.gettingStartedImport')}
                 </Button>
               )}
-              {step.secondary && (
+              {secondary && (
                 <Button
                   size="small"
                   variant="text"
                   color="inherit"
                   component={RouterLink}
-                  to={step.secondary.to}
+                  to={secondary.to}
                 >
-                  {t(`gettingStarted.steps.${step.key}.${step.secondary.key}`)}
+                  {t(`gettingStarted.steps.${key}.${secondary.key}`)}
                 </Button>
               )}
             </StepItem>
-          ))}
-        </Box>
-      </CardContent>
-    </CardThemed>
+          )
+        })}
+      </Box>
+    </Box>
   )
 }
 
 function StepItem({
   index,
   done,
-  isCurrent,
+  now,
   title,
   description,
   children,
 }: {
   index: number
   done: boolean
-  isCurrent: boolean
+  /** The one to do next */
+  now: boolean
   title: string
   description: string
   children: ReactNode
@@ -193,70 +221,77 @@ function StepItem({
   return (
     <Box
       component="li"
-      aria-current={isCurrent ? 'step' : undefined}
+      aria-current={now ? 'step' : undefined}
       sx={{
         display: 'flex',
-        gap: 1.5,
+        flexDirection: 'column',
+        gap: 1.25,
         p: 2,
-        borderRadius: 1.5,
-        bgcolor: 'contentLight.main',
-        outline: `1px solid ${isCurrent ? giTokens.starlight : 'transparent'}`,
-        outlineOffset: -1,
-        opacity: done ? 0.9 : 1, // juanlab: WCAG AA anche sui passi fatti (era 0.75)
+        borderRadius: '6px', // juanlab: angoli contenuti (Stellar: 12px)
+        bgcolor: now ? giTokens.panelRaised : giTokens.panel,
+        border: `1px solid ${now ? giTokens.hairlineStrong : giTokens.hairline}`,
       }}
     >
-      <Box
-        aria-hidden
-        sx={{
-          flexShrink: 0,
-          width: 28,
-          height: 28,
-          borderRadius: '50%',
-          display: 'grid',
-          placeItems: 'center',
-          fontSize: '0.875rem',
-          fontWeight: 700,
-          ...(done
-            ? { bgcolor: 'success.main', color: 'success.contrastText' }
-            : {
-                border: `2px solid ${
-                  isCurrent ? giTokens.starlight : giTokens.hairlineStrong
-                }`,
-                color: isCurrent ? giTokens.starlight : 'text.secondary',
-              }),
-        }}
-      >
-        {done ? <CheckIcon sx={{ fontSize: 18 }} /> : index + 1}
-      </Box>
-      <Box minWidth={0}>
-        <Typography sx={{ fontWeight: 600 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+        <Box
+          component="span"
+          role={done ? 'img' : undefined}
+          aria-label={done ? t('gettingStarted.done') : undefined}
+          sx={{
+            flexShrink: 0,
+            width: 26,
+            height: 26,
+            borderRadius: '50%',
+            display: 'grid',
+            placeItems: 'center',
+            fontSize: 13.5,
+            fontWeight: 700,
+            ...(done
+              ? {
+                  color: giTokens.signal,
+                  bgcolor: alpha(giTokens.signal, 0.14),
+                }
+              : {
+                  color: now ? 'text.primary' : 'text.secondary',
+                  boxShadow: `inset 0 0 0 1.5px ${now ? giTokens.gold : giTokens.hairlineStrong}`,
+                }),
+          }}
+        >
+          {done ? <CheckRoundedIcon sx={{ fontSize: 17 }} /> : index + 1}
+        </Box>
+        <Typography
+          sx={{
+            fontSize: 15,
+            fontWeight: 650,
+            lineHeight: 1.3,
+            color: done ? 'text.secondary' : 'text.primary',
+          }}
+        >
           {title}
-          {done && (
-            <Typography
-              component="span"
-              variant="body2"
-              sx={{ ml: 1, color: 'success.light', fontWeight: 600 }}
-            >
-              {t('gettingStarted.done')}
-            </Typography>
-          )}
         </Typography>
-        {/* finished steps collapse to their title, so what is left stays in view */}
-        {!done && (
-          <>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ mt: 0.25 }}
-            >
-              {description}
-            </Typography>
-            <Box sx={{ mt: 1.25, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-              {children}
-            </Box>
-          </>
-        )}
       </Box>
+      {/* finished steps keep their title only, so what is left stays in view */}
+      {!done && (
+        <>
+          <Typography
+            color="text.secondary"
+            sx={{ fontSize: 13.5, lineHeight: 1.5 }}
+          >
+            {description}
+          </Typography>
+          <Box
+            sx={{
+              mt: 'auto',
+              pt: 0.5,
+              display: 'flex',
+              gap: 1,
+              flexWrap: 'wrap',
+            }}
+          >
+            {children}
+          </Box>
+        </>
+      )}
     </Box>
   )
 }

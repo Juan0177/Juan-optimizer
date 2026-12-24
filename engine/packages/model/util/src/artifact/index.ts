@@ -1,6 +1,7 @@
 export type { RollSize } from './artifact'
 export {
   artDisplayValue,
+  artFigureText,
   getMainStatDisplayStr,
   getMainStatDisplayValue,
   getMainStatDisplayValues,

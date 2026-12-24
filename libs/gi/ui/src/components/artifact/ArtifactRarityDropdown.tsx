@@ -1,37 +1,43 @@
 import { DropdownButton, StarsDisplay } from '@genshin-optimizer/common/ui'
 import type { ArtifactRarity } from '@genshin-optimizer/gi/consts'
-import type { ButtonProps } from '@mui/material'
 import { MenuItem } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-
-type props = Omit<ButtonProps, 'onChange'> & {
-  rarity?: ArtifactRarity
-  onChange: (rarity: ArtifactRarity) => void
-  filter: (rarity: ArtifactRarity) => boolean
-}
 
 export function ArtifactRarityDropdown({
   rarity,
   onChange,
   filter,
-  ...props
-}: props) {
+  disabled = false,
+}: {
+  rarity?: ArtifactRarity
+  onChange: (rarity: ArtifactRarity) => void
+  /** The ones its set has */
+  filter: (rarity: ArtifactRarity) => boolean
+  disabled?: boolean
+}) {
   const { t } = useTranslation('artifact')
   return (
     <DropdownButton
-      {...props}
+      variant="outlined"
+      color="inherit"
+      disabled={disabled}
+      aria-label={t('editor.rarity')}
       title={
-        rarity ? <StarsDisplay stars={rarity} inline /> : t('editor.rarity')
+        rarity ? (
+          <StarsDisplay stars={rarity} colored inline />
+        ) : (
+          t('editor.rarity')
+        )
       }
-      color={rarity ? 'success' : 'primary'}
+      sx={{ flexShrink: 0 }}
     >
-      {([5, 4, 3] as ArtifactRarity[]).map((rarity) => (
+      {([5, 4, 3] as ArtifactRarity[]).filter(filter).map((option) => (
         <MenuItem
-          key={rarity}
-          disabled={!filter(rarity)}
-          onClick={() => onChange(rarity)}
+          key={option}
+          selected={option === rarity}
+          onClick={() => onChange(option)}
         >
-          <StarsDisplay stars={rarity} inline />
+          <StarsDisplay stars={option} colored inline />
         </MenuItem>
       ))}
     </DropdownButton>

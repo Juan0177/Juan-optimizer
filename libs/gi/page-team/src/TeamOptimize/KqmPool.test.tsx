@@ -134,6 +134,8 @@ vi.mock('@genshin-optimizer/common/ui', () => ({
   CardThemed: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
+  Fold: ({ in: open, children }: { in: boolean; children: React.ReactNode }) =>
+    open ? children : null,
   ModalWrapper: () => null,
   InfoTooltipInline: () => <span role="img" aria-label="Info" />,
 }))

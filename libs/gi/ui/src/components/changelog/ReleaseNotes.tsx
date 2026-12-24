@@ -54,7 +54,7 @@ export function ReleaseNotes({
         </Typography>
       </Box>
       {release.title && (
-        <Typography variant="body2" sx={{ color: 'neutral300.main', mb: 1 }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
           {release.title}
         </Typography>
       )}
@@ -64,11 +64,10 @@ export function ReleaseNotes({
             !!items?.length && (
               <Box key={label}>
                 <Typography
-                  variant="overline"
                   sx={{
-                    color: 'neutral400.main',
-                    lineHeight: 1.5,
-                    letterSpacing: '0.08em',
+                    fontSize: 13,
+                    fontWeight: 650,
+                    color: 'text.secondary',
                   }}
                 >
                   {label}

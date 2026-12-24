@@ -48,7 +48,8 @@
     "lastEdit": "Modificati di recente",
     "teamOptDps": "DPS di Ottimizza squadra",
     "teamCost": "Costo della squadra",
-    "custom": "Il tuo ordine"
+    "custom": "Il tuo ordine",
+    "sub": "Statistica secondaria"
   },
   "delete": "Elimina",
   "locked": "Bloccato",
@@ -122,7 +123,9 @@
     "open": "Novità della versione",
     "title": "Novità della versione",
     "whatsNew": "Cosa c'è di nuovo",
-    "older": "Mostra le versioni precedenti"
+    "older": "Mostra le versioni precedenti",
+    "more_one": "Altri {{count}}",
+    "more_other": "Altri {{count}}"
   },
   "characterOptimizers": "Ottimizzatori dei personaggi",
   "faq": "Domande frequenti",
@@ -146,19 +149,16 @@
     "element": "Elemento",
     "type": "Tipo",
     "main": "Principale",
-    "secondary": "Secondaria"
+    "secondary": "Secondaria",
+    "noSets": "Nessun set corrispondente",
+    "refinement": "Raffinamento",
+    "searchSets": "Cerca set ed effetti"
   },
   "passive": "Passiva",
   "tools": {
     "minutes": "minuti",
     "hours": "ore",
-    "resin": {
-      "title": "Contatore di resina",
-      "max": "MAX",
-      "next": "Prossima resina tra {{delta}}, resina piena alle {{date}}",
-      "full": "La resina è piena da almeno {{delta}}, dalle {{date}}",
-      "note": "Dato che non c'è modo di sincronizzare il tempo della resina, la ricarica reale può arrivare fino a 8 minuti prima del previsto."
-    },
+    "resin": "Resina",
     "time": {
       "title": "Ora di Teyvat",
       "serverDate": "Data del server:",
@@ -175,7 +175,7 @@
       "noMora": "Non hai abbastanza <1>Mora</1> per questa operazione.",
       "noBooks": "Non hai abbastanza <1>libri EXP</1> per salire al prossimo traguardo.",
       "maxLevel": "Sei al livello massimo.",
-      "title": "Calcolatore di esperienza",
+      "title": "Libri EXP",
       "fullLevel": "Livello completo",
       "notFull": "Livello non completo",
       "desc": "Questo calcolatore stima quanti libri EXP servono per arrivare al prossimo livello traguardo.",
@@ -192,10 +192,38 @@
       "finalMora": "Mora finale:",
       "finalLevel": "Livello finale:",
       "finalExp": "EXP finale:",
-      "apply": "Applica",
+      "apply": "Usa questi libri",
       "amount": "Quantità",
-      "required": "Necessari:"
-    }
+      "required": "Necessari:",
+      "after": "Dopo i libri",
+      "below": "Resta appena sotto",
+      "fewBooks": "Non hai abbastanza libri EXP per arrivare al livello {{level}}",
+      "info": "I libri da usare, tra quelli che hai, fino al prossimo livello che richiede un’ascensione. “Raggiungi il livello” spreca meno EXP possibile; “Resta appena sotto” non ne spreca e lascia il resto ai combattimenti.",
+      "item": "Oggetto",
+      "left": "Restano",
+      "level": "Livello",
+      "littleMora": "Non hai abbastanza Mora per questi libri",
+      "lv": "Liv. {{level}}",
+      "mora": "Mora",
+      "owned": "Ne hai",
+      "reach": "Raggiungi il livello",
+      "short": "EXP ancora necessaria",
+      "toLevel": "EXP per il livello {{level}}",
+      "top": "I libri portano un personaggio al massimo al livello 90",
+      "towards": "EXP, su {{total}}",
+      "use": "Usa",
+      "wasted": "EXP sprecata"
+    },
+    "dailyReset": "Reset giornaliero tra",
+    "resinFullAt": "Piena alle",
+    "resinFullIn": "Piena tra",
+    "resinFullSince": "Piena da",
+    "resinInfo": "Conta dalla resina che imposti qui, non dal gioco: la prossima può arrivare fino a 8 minuti prima di quanto indicato.",
+    "resinNext": "Prossima tra",
+    "resinNow": "La tua resina",
+    "resinUntilReset": "Resina fino ad allora",
+    "server": "Server",
+    "serverTime": "Ora del server"
   },
   "infusion": {
     "none": "Nessuna infusione di squadra per armi da mischia",
@@ -364,5 +392,29 @@
     "tip": "In questa squadra lo usa la build di un compagno: può indossarlo un solo personaggio",
     "label": "In questa squadra:"
   },
-  "undo": "Annulla"
+  "undo": "Annulla",
+  "cancel": "Annulla",
+  "changeWearer": "Equipaggia a…",
+  "characterAscensionToggle": "Cambia l’ascensione al livello {{level}}",
+  "characterLevel": "Livello",
+  "clearSearch": "Cancella la ricerca",
+  "codeCopied": "Copiato",
+  "codeCopy": "Copia il codice",
+  "comparedWith": "Confronto con",
+  "expandText": "Testo completo",
+  "gear": {
+    "artifactsDeleted_one": "Manufatto eliminato",
+    "artifactsDeleted_other": "{{count}} manufatti eliminati",
+    "weaponsDeleted_one": "Arma eliminata",
+    "weaponsDeleted_other": "{{count}} armi eliminate"
+  },
+  "noMatches": {
+    "clear": "Cancella i filtri",
+    "description": "Prova un altro nome, oppure cancella i filtri."
+  },
+  "shownOfTotal": "{{shown}} di {{total}}",
+  "statsUnchanged": "Nessuna statistica cambia",
+  "swap": {
+    "current": "Ora"
+  }
 }

@@ -79,6 +79,12 @@
         "noRestrictedImports": {
           "level": "error",
           "options": {
+            "paths": {
+              "@mui/material": {
+                "importNames": ["Collapse"],
+                "message": "Use Fold from '@genshin-optimizer/common/ui': its content may still be loading, which loops in a bare Collapse"
+              }
+            },
             "patterns": [
               {
                 "group": ["../**/src/**"],

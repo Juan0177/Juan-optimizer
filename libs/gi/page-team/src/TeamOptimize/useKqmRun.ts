@@ -23,6 +23,7 @@ import type {
   TeamKqmRunSummary,
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
+import { onFieldByHand } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { KQM_TIER_MODEL, nextPaint } from '@genshin-optimizer/gi/solver'
 import type { RunEnemy } from '@genshin-optimizer/gi/ui'
@@ -41,7 +42,13 @@ import { keptTeammates, kqmSharedKey } from './kqmVersions'
 import type { RotationTimingSettings } from './RotationTiming'
 import { kqmRotationReplay, kqmRotationReplayOptions } from './rotationReplay'
 import { attacksPrint, runPlayedRotationKey } from './rotationStore'
-import { sameBuildRoster, teamRoster, teamRunKey } from './runScope'
+import {
+  sameBuildRoster,
+  sameRoster,
+  teamRoster,
+  teamRunKey,
+  unorderedRoster,
+} from './runScope'
 import { createShownStep } from './runSteps'
 import { kqmRunKey, kqmRunTeamOpt } from './useTeamOpt'
 
@@ -95,14 +102,15 @@ const memberKeys = (database: ArtCharDatabase, teamId: string) =>
 
 /**
  * The team's last result: of this visit, else the saved one (`database.teamKqmResults`) while the
- * team has the same members. One that no longer fits is forgotten.
+ * team has the same members. One for another line-up stays saved: that team can come back.
  */
 function lastRun(database: ArtCharDatabase, teamId: string): KqmRunState {
   const key = teamRunKey(database, teamId)
   const members = memberKeys(database, teamId)
   const fits = (run: KqmDone) =>
     sameBuildRoster(run.result.builds, members) &&
-    (run.roster === undefined || run.roster === teamRoster(database, teamId))
+    (run.roster === undefined ||
+      sameRoster(run.roster, teamRoster(database, teamId)))
   const cached = lastRuns[key]
   if (cached?.type === 'done' && !fits(cached)) delete lastRuns[key]
   if (!lastRuns[key]) {
@@ -123,7 +131,6 @@ function lastRun(database: ArtCharDatabase, teamId: string): KqmRunState {
         rotation: run.rotation ?? 'entered',
         savedAt: saved.savedAt,
       }
-    else if (saved) database.teamKqmResults.setRun(teamId, undefined)
   }
   return lastRuns[key] ?? { type: 'idle' }
 }
@@ -416,7 +423,8 @@ function keep(
       if (
         lastRuns[key] !== next ||
         !database.teams.get(teamId) ||
-        next.roster !== teamRoster(database, teamId)
+        !next.roster ||
+        !sameRoster(next.roster, teamRoster(database, teamId))
       )
         return
       const { savedAt, ...run } = next
@@ -715,29 +723,53 @@ export function savedRunSummary(
 /**
  * What a KQM run of the team depends on, as one short key: its settings as its KQM tab runs them
  * (`kqmRunKey`, its attacks by their print), what it shares with its original (`kqmSharedKey`), the
- * rotation it plays, its enemy, its members with the theorycraft builds it keeps (`teamRoster`) and
- * the artifact tiers' model. A run keeps the key it started with and is for the team while the
+ * rotation it plays, its enemy, its members with the theorycraft builds it keeps (`teamRoster`, in
+ * whatever order they stand) and the artifact tiers' model. A run keeps the key it started with and is for the team while the
  * team's is the same, as both the versions list and the team's page decide (`kqmSummaryFresh`,
  * `kqmRunCurrent`).
  */
 export function kqmSetupKey(
   database: ArtCharDatabase,
   teamId: string,
-  teamOpt = kqmRunTeamOpt(database.teams.get(teamId)?.teamOpt)
+  teamOpt = kqmRunTeamOpt(database.teams.get(teamId)?.teamOpt),
+  /** As runs kept it once: with these settings, and with the members in their order */
+  once?: Record<string, unknown>
 ) {
   const team = database.teams.get(teamId)
+  const roster = teamRoster(database, teamId)
   return hash53(
     JSON.stringify([
-      kqmRunKey({ ...teamOpt, attacks: {} }),
+      kqmRunKey({
+        ...teamOpt,
+        attacks: {},
+        ...(!once && {
+          onField: onFieldByHand(
+            teamOpt,
+            teamOptMembers(database, teamId).map((m) => m.characterKey)
+          ),
+        }),
+        kqm: teamOpt.kqm && { ...teamOpt.kqm, ...once },
+      }),
       attacksPrint(teamOpt.attacks),
-      kqmSharedKey(database, teamId),
+      kqmSharedKey(database, teamId, once),
       runPlayedRotationKey(database, teamId),
       team ? runEnemyKey(kqmEnemyTeam(team)) : '',
-      teamRoster(database, teamId),
+      once ? roster : unorderedRoster(roster),
       KQM_TIER_MODEL,
     ])
   )
 }
+
+/**
+ * What runs had in their keys once, besides the settings there are: every run is a full search now,
+ * and one from when there was a quick one too kept that it was
+ */
+const ONCE = [{}, { fullSearch: true }]
+
+const isSetupKey = (database: ArtCharDatabase, teamId: string, key: string) =>
+  [undefined, ...ONCE].some(
+    (once) => key === kqmSetupKey(database, teamId, undefined, once)
+  )
 
 /**
  * Whether a KQM run is for the team as it is now (the team's page: its Share and Run with): it
@@ -753,7 +785,7 @@ export function kqmRunCurrent(
   >
 ): boolean {
   if (run.setupKey !== undefined)
-    return run.setupKey === kqmSetupKey(database, teamId)
+    return isSetupKey(database, teamId, run.setupKey)
   const team = database.teams.get(teamId)
   const now = kqmRunTeamOpt(team?.teamOpt)
   return (
@@ -776,10 +808,12 @@ export function kqmSummaryFresh(
   const summary = database.teamKqmResults.getSummary(teamId)
   if (!summary) return false
   if (summary.setupKey !== undefined)
-    return summary.setupKey === kqmSetupKey(database, teamId)
+    return isSetupKey(database, teamId, summary.setupKey)
   const members = memberKeys(database, teamId)
   return (
-    summary.settings === kqmSharedKey(database, teamId) &&
+    ONCE.some(
+      (once) => summary.settings === kqmSharedKey(database, teamId, once)
+    ) &&
     summary.rotation === runPlayedRotationKey(database, teamId) &&
     summary.members.length === members.length &&
     summary.members.every((m) => members.includes(m))

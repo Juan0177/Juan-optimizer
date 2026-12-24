@@ -16,8 +16,17 @@ import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { CharacterName } from '@genshin-optimizer/gi/ui'
-import { alpha, Box, Checkbox, Tooltip, Typography } from '@mui/material'
-import { useId, useMemo } from 'react'
+import SearchIcon from '@mui/icons-material/Search'
+import {
+  alpha,
+  Box,
+  Checkbox,
+  InputAdornment,
+  TextField,
+  Tooltip,
+  Typography,
+} from '@mui/material'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
 import {
@@ -27,28 +36,45 @@ import {
   stackedBackdrop,
   TileAction,
 } from './OptionTile'
-import { hairline, numSx, Pill, tokens, type as typo } from './ui'
+import {
+  controlSx,
+  EmptyLine,
+  hairline,
+  memberName,
+  numSx,
+  Pill,
+  tokens,
+  type as typo,
+} from './ui'
 import type { TeamOptUpdate } from './useTeamOpt'
 
-/** A character outside the team with artifacts on: whose they are, and how many */
-interface Owner {
+/** With more characters than this, one can be looked up by name */
+const SEARCH_FROM = 9
+
+/** A character with artifacts on that can be taken: whose they are, and how many */
+export interface ArtifactOwner {
   location: LocationCharacterKey
   characterKey: CharacterKey
   element: ElementKey
   count: number
 }
 
-/** The characters outside the team who have artifacts equipped (most artifacts first) */
-function useOtherOwners(members: TeamOptMember[]): Owner[] {
+/**
+ * The characters with artifacts equipped (most artifacts first), without those at `skip` and the
+ * artifacts in `skipArts`, which can't be taken whatever is chosen
+ */
+export function useArtifactOwners(
+  skip: ReadonlySet<string>,
+  skipArts?: ReadonlySet<string>
+): ArtifactOwner[] {
   const database = useDatabase()
   // (subscribed: an artifact equipped or taken off anywhere shows at once)
   const arts = useDataManagerValues(database.arts)
   return useMemo(() => {
-    const team = new Set<string>(members.map((m) => m.location))
     const counts = new Map<LocationCharacterKey, number>()
-    for (const art of arts) {
-      if (!art.location || team.has(art.location)) continue
-      counts.set(art.location, (counts.get(art.location) ?? 0) + 1)
+    for (const { id, location } of arts) {
+      if (!location || skip.has(location) || skipArts?.has(id)) continue
+      counts.set(location, (counts.get(location) ?? 0) + 1)
     }
     return [...counts]
       .map(([location, count]) => {
@@ -61,7 +87,7 @@ function useOtherOwners(members: TeamOptMember[]): Owner[] {
         }
       })
       .sort((a, b) => b.count - a.count || a.location.localeCompare(b.location))
-  }, [arts, database, members])
+  }, [arts, database, skip, skipArts])
 }
 
 /**
@@ -80,7 +106,9 @@ export function OtherCharsSettings({
   disabled?: boolean
 }) {
   const { t } = useTranslation('page_team')
-  const owners = useOtherOwners(members)
+  const owners = useArtifactOwners(
+    useMemo(() => new Set(members.map((m) => m.location)), [members])
+  )
   const [show, onShow, onHide] = useBoolState()
   const notFrom = new Set<string>(teamOpt.excludedLocations ?? [])
   const allowed = owners.filter((o) => !notFrom.has(o.location)).length
@@ -122,58 +150,81 @@ export function OtherCharsSettings({
         }
       />
       {show && (
-        <OtherCharsModal
+        <ArtifactOwnersDialog
           owners={owners}
-          teamOpt={teamOpt}
-          setTeamOpt={setTeamOpt}
+          notFrom={teamOpt.excludedLocations ?? []}
+          setNotFrom={(next) =>
+            setTeamOpt((o) => {
+              if (next.length) o.excludedLocations = next
+              else delete o.excludedLocations
+            })
+          }
+          info={t(
+            'teamOpt.others.desc',
+            'The team can take the artifacts equipped on the ticked characters. Its own members’ artifacts are always used. A character who equips artifacts later is ticked, as in the Optimize tab.'
+          )}
           onClose={onHide}
+          // (over the run dialog, already dimmed: a light backdrop, not a second dark one)
+          stacked
         />
       )}
     </>
   )
 }
 
-function OtherCharsModal({
+/** Which characters' equipped artifacts can be taken: a tick each, by element */
+export function ArtifactOwnersDialog({
+  teamId,
   owners,
-  teamOpt,
-  setTeamOpt,
+  notFrom: excluded,
+  setNotFrom: setExcluded,
+  info,
   onClose,
+  stacked,
 }: {
-  owners: Owner[]
-  teamOpt: TeamOpt
-  setTeamOpt: (update: TeamOptUpdate) => void
+  /** The team open, if its members can be listed */
+  teamId?: string
+  owners: ArtifactOwner[]
+  /** The characters left out, also ones that are not listed */
+  notFrom: readonly LocationCharacterKey[]
+  setNotFrom: (locations: LocationCharacterKey[]) => void
+  info: string
   onClose: () => void
+  /** Over another dialog */
+  stacked?: boolean
 }) {
-  const { t } = useTranslation('page_team')
+  const { t } = useTranslation(['page_team', 'charNames_gen'])
   const database = useDatabase()
-  const notFrom = new Set<string>(teamOpt.excludedLocations ?? [])
+  const { gender } = useDBMeta()
+  const titleId = useId()
+  const [search, setSearch] = useState('')
+  const notFrom = new Set<string>(excluded)
   const listed = owners.map((o) => o.location)
   // (only the listed ones are set: a character left out with no artifacts on stays left out)
   const setNotFrom = (locations: LocationCharacterKey[]) =>
-    setTeamOpt((o) => {
-      const kept = (o.excludedLocations ?? []).filter(
-        (l) => !listed.includes(l)
-      )
-      const next = [...new Set([...kept, ...locations])]
-      if (next.length) o.excludedLocations = next
-      else delete o.excludedLocations
-    })
+    setExcluded([
+      ...new Set([
+        ...excluded.filter((l) => !listed.includes(l)),
+        ...locations,
+      ]),
+    ])
   const toggle = (location: LocationCharacterKey) =>
     setNotFrom(
       notFrom.has(location)
         ? listed.filter((l) => l !== location && notFrom.has(l))
         : [...listed.filter((l) => notFrom.has(l)), location]
     )
-  // the characters in any team (all of them other teams: this team's members are not listed)
-  const inTeams = useMemo(() => {
-    const keys = new Set<LocationCharacterKey>()
-    for (const team of database.teams.values)
+  /** The characters in this team (when its members can be listed), and the ones in other teams */
+  const [inTeam, inTeams] = useMemo(() => {
+    const here = new Set<LocationCharacterKey>()
+    const others = new Set<LocationCharacterKey>()
+    for (const [id, team] of database.teams.entries)
       for (const datum of team.loadoutData) {
         const key = datum && database.teamChars.get(datum.teamCharId)?.key
-        if (key) keys.add(charKeyToLocCharKey(key))
+        if (key) (id === teamId ? here : others).add(charKeyToLocCharKey(key))
       }
-    return keys
-  }, [database])
+    return [here, others]
+  }, [database, teamId])
   // the quick picks: lit when the ticks are exactly theirs
   const sameAs = (locations: LocationCharacterKey[]) =>
     locations.length === listed.filter((l) => notFrom.has(l)).length &&
@@ -192,10 +243,16 @@ function OtherCharsModal({
     },
   ]
   const allowedCount = listed.filter((l) => !notFrom.has(l)).length
+  const wanted = search.trim().toLowerCase()
+  const found = wanted
+    ? owners.filter((o) =>
+        memberName(t, o.characterKey, gender).toLowerCase().includes(wanted)
+      )
+    : owners
   const groups = allElementKeys
     .map((element) => ({
       element,
-      owners: owners.filter((o) => o.element === element),
+      owners: found.filter((o) => o.element === element),
     }))
     .filter((g) => g.owners.length)
   return (
@@ -203,16 +260,17 @@ function OtherCharsModal({
       open
       onClose={onClose}
       containerProps={{ maxWidth: 'md' }}
-      // (over the run dialog, already dimmed: a light backdrop, not a second dark one)
-      slotProps={stackedBackdrop}
+      slotProps={stacked ? stackedBackdrop : undefined}
+      aria-labelledby={titleId}
     >
-      <CardThemed sx={floatSx}>
+      <CardThemed sx={stacked ? floatSx : undefined}>
         <DialogHead
-          title={t('teamOpt.others.title', 'Characters to take artifacts from')}
-          info={t(
-            'teamOpt.others.desc',
-            'The team can take the artifacts equipped on the ticked characters. Its own members’ artifacts are always used. A character who equips artifacts later is ticked, as in the Optimize tab.'
-          )}
+          title={
+            <span id={titleId}>
+              {t('teamOpt.others.title', 'Characters to take artifacts from')}
+            </span>
+          }
+          info={info}
           actions={
             <Typography sx={{ ...typo.label, ...numSx, whiteSpace: 'nowrap' }}>
               {t('teamOpt.weapons.groupCount', {
@@ -244,6 +302,31 @@ function OtherCharsModal({
               {p.label}
             </Pill>
           ))}
+          {owners.length > SEARCH_FROM && (
+            <TextField
+              size="small"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('teamOpt.others.search', 'Find a character')}
+              inputProps={{
+                'aria-label': t('teamOpt.others.search', 'Find a character'),
+              }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon sx={{ fontSize: 18 }} />
+                  </InputAdornment>
+                ),
+                sx: controlSx,
+              }}
+              sx={{
+                ml: 'auto',
+                width: { xs: '100%', sm: 220 },
+                '& fieldset': { border: 0 },
+              }}
+            />
+          )}
         </Box>
         <Box
           sx={{
@@ -256,6 +339,13 @@ function OtherCharsModal({
             overflowY: 'auto',
           }}
         >
+          {!groups.length && (
+            <EmptyLine>
+              {owners.length
+                ? t('teamOpt.others.notFound', 'No character by that name')
+                : t('teamOpt.others.nobody', 'Nobody else has artifacts on.')}
+            </EmptyLine>
+          )}
           {groups.map((group) => {
             const locations = group.owners.map((o) => o.location)
             const ticked = locations.filter((l) => !notFrom.has(l)).length
@@ -324,7 +414,13 @@ function OtherCharsModal({
                       key={owner.location}
                       owner={owner}
                       allowed={!notFrom.has(owner.location)}
-                      inTeam={inTeams.has(owner.location)}
+                      note={
+                        inTeam.has(owner.location)
+                          ? t('teamOpt.others.inThisTeam', 'in this team')
+                          : inTeams.has(owner.location)
+                            ? t('teamOpt.others.inTeam', 'in another team')
+                            : undefined
+                      }
                       onToggle={() => toggle(owner.location)}
                     />
                   ))}
@@ -341,13 +437,13 @@ function OtherCharsModal({
 function OwnerRow({
   owner,
   allowed,
-  inTeam,
+  note,
   onToggle,
 }: {
-  owner: Owner
+  owner: ArtifactOwner
   allowed: boolean
-  /** In another team: said under the name */
-  inTeam: boolean
+  /** Said under the name, after the count */
+  note?: string
   onToggle: () => void
 }) {
   const { t } = useTranslation('page_team')
@@ -404,7 +500,7 @@ function OwnerRow({
             defaultValue_other: '{{count}} artifacts',
             count: owner.count,
           })}
-          {inTeam && ` · ${t('teamOpt.others.inTeam', 'in another team')}`}
+          {note && ` · ${note}`}
         </Typography>
       </Box>
     </Box>

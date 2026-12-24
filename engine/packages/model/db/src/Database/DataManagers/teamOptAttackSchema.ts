@@ -20,6 +20,7 @@ import type {
   TeamOptAttack,
   TeamOptBuffLimit,
   TeamOptBuffOwner,
+  TeamOptBuffRef,
   TeamOptBuffState,
 } from './TeamOpt'
 import { TEAM_OPT_MAX_ATTACKS } from './TeamOpt'
@@ -77,6 +78,15 @@ function parseStringPath(
   return out
 }
 
+/** `TeamOpt.rotationBuffs`: an empty list is a rotation that times none, no list one without it */
+export function parseRotationBuffs(val: unknown): TeamOptBuffRef[] | undefined {
+  if (!Array.isArray(val)) return undefined
+  return val.slice(0, 300).flatMap((ref) => {
+    const limit = parseBuffLimit({ ...ref, hits: 0 })
+    return limit ? [{ owner: limit.owner, path: limit.path }] : []
+  })
+}
+
 function parseBuffLimit(val: unknown): TeamOptBuffLimit | undefined {
   if (!isPlainObject(val)) return undefined
   const owner = val['owner']
@@ -100,7 +110,7 @@ function parseOffOrBuffState(val: unknown): TeamOptBuffState | undefined {
   return { owner: owner as TeamOptBuffOwner, path, value }
 }
 
-function parseOffOrBuffStateList(
+export function parseOffOrBuffStateList(
   val: unknown,
   maxLen: number
 ): TeamOptBuffState[] | undefined {

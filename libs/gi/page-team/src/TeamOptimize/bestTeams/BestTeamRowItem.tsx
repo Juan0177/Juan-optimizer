@@ -1,9 +1,11 @@
 // juanlab: find the best teams, a team of the top 3
+
+import { Fold } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { Box, Button, Collapse, Skeleton, Typography } from '@mui/material'
-import { Suspense, useState } from 'react'
+import { Box, Button, Skeleton, Typography } from '@mui/material'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatGain, formatRateFull } from '../format'
 import { MemberAvatar } from '../MemberAvatar'
@@ -209,26 +211,19 @@ export function BestTeamRowItem({
           </Button>
         </Box>
       </Box>
-      <Collapse
+      <Fold
         in={open}
-        timeout={180}
         unmountOnExit
+        loading={<Skeleton variant="rounded" height={160} />}
         sx={{ gridColumn: { xs: '1 / -1', sm: '2 / -1' }, minWidth: 0 }}
       >
-        {/* (its own Suspense: names loading must not remount the measuring Collapse) */}
-        <Suspense fallback={<Skeleton variant="rounded" height={160} />}>
-          {running && (
-            <Box sx={{ display: 'grid', gap: 0.5, pb: 0.75 }}>
-              <Warnings row={row} nameOf={nameOf} />
-            </Box>
-          )}
-          <BestTeamDetails
-            row={row}
-            openTeamId={openTeamId}
-            changed={changed}
-          />
-        </Suspense>
-      </Collapse>
+        {running && (
+          <Box sx={{ display: 'grid', gap: 0.5, pb: 0.75 }}>
+            <Warnings row={row} nameOf={nameOf} />
+          </Box>
+        )}
+        <BestTeamDetails row={row} openTeamId={openTeamId} changed={changed} />
+      </Fold>
     </Box>
   )
 }

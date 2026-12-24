@@ -61,6 +61,8 @@ export type RotationSearchBase =
       result: KqmResult
       /** The settings it was run with */
       teamOpt: TeamOpt
+      /** How long its run took */
+      seconds?: number
       rotationKey?: string
     }
   | {
@@ -68,6 +70,7 @@ export type RotationSearchBase =
       /** The team build shown (the result, or one of its next best) */
       result: TeamOptResult
       teamOpt: TeamOpt
+      seconds?: number
       rotationKey?: string
       /** The bonus stats a run ranks builds with now (the fight's averaged buffs) */
       rankingBonusStats?: RefObject<

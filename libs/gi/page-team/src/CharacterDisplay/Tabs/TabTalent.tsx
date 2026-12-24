@@ -1,12 +1,7 @@
-import { CardThemed, ConditionalWrapper } from '@genshin-optimizer/common/ui'
+import { CardColumns } from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
 import { maxConstellationCount } from '@genshin-optimizer/gi/consts'
-import {
-  CharacterContext,
-  TeamCharacterContext,
-  useDatabase,
-  useDBMeta,
-} from '@genshin-optimizer/gi/db-ui'
+import { CharacterContext, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { isTalentKey } from '@genshin-optimizer/gi/good'
 import {
   type DocumentSection,
@@ -16,530 +11,342 @@ import {
 import {
   DataContext,
   DocumentDisplay,
+  denseFieldsSx,
   HitModeToggle,
-  NodeFieldDisplay,
   ReactionToggle,
   TalentDropdown,
+  TalentIcon,
 } from '@genshin-optimizer/gi/ui'
-import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
-import CheckIcon from '@mui/icons-material/Check'
-import LockIcon from '@mui/icons-material/Lock'
-import {
-  alpha,
-  Box,
-  CardActionArea,
-  CardContent,
-  Chip,
-  Grid,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from '@mui/material'
-import type { ReactNode } from 'react'
-import { useCallback, useContext, useMemo } from 'react'
+import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
+import LockRoundedIcon from '@mui/icons-material/LockRounded'
+import { Box, ButtonBase, Typography, useMediaQuery } from '@mui/material'
+import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BuildTcContext } from '../../BuildTcContext'
+import {
+  focusSx,
+  hairline,
+  Panel,
+  quickSx,
+  Segmented,
+  tokens,
+  type,
+} from '../../TeamOptimize/ui'
+import { useSetLevels } from '../../useSetLevels'
+import { Beside } from '../Beside'
 
-const talentSpacing = {
-  xs: 12,
-  sm: 6,
-  md: 4,
-}
-
-export default function CharacterTalentPane() {
-  const { t } = useTranslation('sheet_gen')
-  const { t: tUi } = useTranslation('ui')
+/** The character's talents with their levels and damage, and its constellations */
+export default function TabTalent() {
+  const { t } = useTranslation(['page_team', 'sheet_gen'])
   // Load tooltip translations
   useTranslation('tooltips_gen')
   const {
     character: { key: characterKey },
   } = useContext(CharacterContext)
   const { gender } = useDBMeta()
-  const characterSheet = getCharSheet(characterKey, gender)
   const { data } = useContext(DataContext)
-  const { buildTc, setBuildTc } = useContext(BuildTcContext)
-  const database = useDatabase()
-  const skillBurstList = [
-    ['auto', t('talents.auto')],
-    ['skill', t('talents.skill')],
-    ['burst', t('talents.burst')],
-  ] as [TalentSheetElementKey, string][]
-  const passivesList: [
-    tKey: TalentSheetElementKey,
-    tText: string,
-    asc: number,
-  ][] = [
-    ['passive1', t('unlockPassive1'), 1],
-    ['passive2', t('unlockPassive2'), 4],
-    ['passive3', t('unlockPassive3'), 0],
-    ['lockedPassive', t('unlockLockedPassive'), 0],
-  ]
+  // (three columns of panels beside the constellations)
+  const wide = useMediaQuery('(min-width: 1400px)')
+  const sheet = getCharSheet(characterKey, gender)
   const ascension = data.get(input.asc).value
-  const constellation = data.get(input.constellation).value
-
-  const theme = useTheme()
-  const grlg = useMediaQuery(theme.breakpoints.up('lg'))
-  const constellationCards = useMemo(
-    () =>
-      range(1, maxConstellationCount).map((i) => (
-        <SkillDisplayCard
-          key={i}
-          talentKey={`constellation${i}` as TalentSheetElementKey}
-          subtitle={t('constellationLvl', { level: i })}
-          badge={`C${i}`}
-          status={constellation >= i ? 'active' : 'locked'}
-          onClickTitle={() =>
-            buildTc?.character
-              ? setBuildTc((buildTc) => {
-                  if (buildTc.character) buildTc.character.constellation = i
-                })
-              : database.chars.set(characterKey, {
-                  constellation: i === constellation ? i - 1 : i,
-                })
-          }
-        />
-      )),
-    [
-      t,
-      buildTc?.character,
-      setBuildTc,
-      database.chars,
-      characterKey,
-      constellation,
-    ]
-  )
-
-  return (
-    <>
-      <CardThemed bgt="light">
-        <CardContent>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              gap: 1,
-              flexWrap: 'wrap',
-            }}
-          >
-            <HitModeToggle size="small" />
-            <ReactionToggle size="small" />
-          </Box>
-        </CardContent>
-      </CardThemed>
-
-      <ReactionDisplay />
-      <Grid container spacing={1}>
-        {/* constellations for 4column */}
-        {grlg && (
-          <Grid
-            item
-            xs={12}
-            md={12}
-            lg={3}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1,
-              // cards clip their overflow, which would otherwise let the column squeeze them
-              '& > *': { flexShrink: 0 },
-            }}
-          >
-            <ConstellationHeader />
-            {/* plain wrappers: the cards' height: 100% must not stretch to the column */}
-            {constellationCards.map((c, i) => (
-              <Box key={i}>{c}</Box>
-            ))}
-          </Grid>
-        )}
-        <Grid item xs={12} md={12} lg={9} container spacing={1}>
-          {/* auto, skill, burst */}
-          {skillBurstList.map(([tKey, tText]) => (
-            <Grid item key={tKey} {...talentSpacing}>
-              <SkillDisplayCard talentKey={tKey} subtitle={tText} />
-            </Grid>
-          ))}
-          {!!characterSheet.getTalentOfKey('sprint') && (
-            <Grid item {...talentSpacing}>
-              <SkillDisplayCard
-                talentKey="sprint"
-                subtitle={t('talents.altSprint')}
-              />
-            </Grid>
-          )}
-          {!!characterSheet.getTalentOfKey('passive') && (
-            <Grid item {...talentSpacing}>
-              <SkillDisplayCard
-                talentKey="passive"
-                subtitle={tUi('passive', 'Passive')}
-              />
-            </Grid>
-          )}
-          {/* passives */}
-          {passivesList.map(([tKey, tText, asc]) => {
-            const enabled = ascension >= asc
-            if (!characterSheet.getTalentOfKey(tKey)) return null
-            return (
-              <Grid item key={tKey} {...talentSpacing}>
-                <SkillDisplayCard
-                  talentKey={tKey}
-                  subtitle={tText}
-                  status={enabled ? undefined : 'locked'}
-                />
-              </Grid>
-            )
-          })}
-        </Grid>
-        {/* constellations for < 4 columns */}
-        {!grlg && (
-          <Grid item xs={12} md={12} lg={3} container spacing={1}>
-            <Grid item xs={12}>
-              <ConstellationHeader />
-            </Grid>
-            {constellationCards.map((c, i) => (
-              <Grid item key={i} {...talentSpacing}>
-                {c}
-              </Grid>
-            ))}
-          </Grid>
-        )}
-      </Grid>
-    </>
-  )
-}
-function ReactionDisplay() {
-  const { data } = useContext(DataContext)
-  const reaction = data.getDisplay()['reaction'] as Record<string, CalcResult>
-  // Add Nicole projections here, idk where else
-  const nicole = data.getDisplay()['nicole'] as Record<string, CalcResult>
-  return (
-    <CardThemed bgt="light">
-      <CardContent>
-        <Grid container spacing={1}>
-          {[...Object.entries(reaction), ...Object.entries(nicole)]
-            .filter(([_, node]) => !node.isEmpty)
-            .map(([key, node]) => {
-              return (
-                <Grid item key={key}>
-                  <CardThemed>
-                    <CardContent sx={{ p: 1, '&:last-child': { pb: 1 } }}>
-                      <NodeFieldDisplay calcRes={node} />
-                    </CardContent>
-                  </CardThemed>
-                </Grid>
-              )
-            })}
-        </Grid>
-      </CardContent>
-    </CardThemed>
-  )
-}
-
-type SkillDisplayCardProps = {
-  talentKey: TalentSheetElementKey
-  subtitle: string
-  onClickTitle?: () => void
-  /** Constellations / passives: unlocked ("active") or not yet ("locked"). */
-  status?: 'active' | 'locked'
-  /** Short label on the icon, e.g. "C2". */
-  badge?: string
-}
-function SkillDisplayCard({
-  talentKey,
-  subtitle,
-  onClickTitle,
-  status,
-  badge,
-}: SkillDisplayCardProps) {
-  const database = useDatabase()
-  const {
-    teamChar: { key: characterKey },
-  } = useContext(TeamCharacterContext)
-  const { buildTc, setBuildTc } = useContext(BuildTcContext)
-
-  const { gender } = useDBMeta()
-  const characterSheet = getCharSheet(characterKey, gender)
-  const actionWrapperFunc = useCallback(
-    (children: ReactNode) => (
-      <CardActionArea onClick={onClickTitle}>{children}</CardActionArea>
-    ),
-    [onClickTitle]
-  )
-
-  let header: ReactNode = null
-
-  if (isTalentKey(talentKey)) {
-    header = (
-      <TalentDropdown
-        talentKey={talentKey}
-        dropDownButtonProps={{
-          sx: {
-            borderRadius: 0,
-            color: buildTc?.character ? 'yellow' : undefined,
-          },
-        }}
-        setTalent={(talent) =>
-          buildTc?.character
-            ? setBuildTc((buildTc) => {
-                if (buildTc.character?.talent[talentKey])
-                  buildTc.character.talent[talentKey] = talent
-              })
-            : database.chars.set(characterKey, (char) => {
-                char.talent[talentKey] = talent
-              })
-        }
-      />
-    )
-  }
-  const talentSheet = characterSheet.getTalentOfKey(talentKey)
-
-  // Hide header if the header matches the current talent
-  const hideHeader = (section: DocumentSection): boolean => {
-    const headerAction = section.header?.action
-    if (
-      headerAction &&
-      typeof headerAction !== 'string' &&
-      typeof headerAction !== 'number' &&
-      typeof headerAction !== 'boolean' &&
-      'props' in headerAction
-    ) {
-      const key: string = headerAction.props.children.props.key18
-      return key.includes(talentKey)
-    }
-    return false
-  }
-
-  const locked = status === 'locked'
-  const titleBlock = status ? (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-      <Box sx={{ position: 'relative', flexShrink: 0 }}>
-        <Box
-          component="img"
-          src={talentSheet?.img}
-          alt=""
-          sx={{
-            display: 'block',
-            width: 52,
-            height: 52,
-            p: 0.5,
-            borderRadius: '50%',
-            border: 2,
-            borderColor: locked ? 'divider' : 'primary.main',
-            bgcolor: locked ? 'transparent' : 'contentDark.main',
-            // locked: a grey, faded icon; the text below stays readable
-            filter: locked ? 'grayscale(1)' : undefined,
-            opacity: locked ? 0.5 : 1,
-          }}
-        />
-        {badge && (
-          <Box
-            component="span"
-            sx={{
-              position: 'absolute',
-              right: -6,
-              bottom: -4,
-              px: 0.625,
-              borderRadius: 1,
-              fontSize: '0.6875rem',
-              fontWeight: 700,
-              lineHeight: '18px',
-              ...(locked
-                ? {
-                    bgcolor: 'contentNormal.main',
-                    color: 'text.secondary',
-                    border: 1,
-                    borderColor: 'divider',
-                  }
-                : { bgcolor: 'primary.main', color: '#17181f' }),
-            }}
-          >
-            {badge}
-          </Box>
-        )}
-      </Box>
-      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Typography
-          variant="subtitle1"
-          sx={{
-            fontWeight: 600,
-            lineHeight: 1.3,
-            color: locked ? 'text.secondary' : 'text.primary',
-          }}
-        >
-          {talentSheet?.name}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {subtitle}
-        </Typography>
-      </Box>
-      <StatusTag locked={locked} />
-    </Box>
-  ) : (
-    <Grid container sx={{ flexWrap: 'nowrap' }}>
-      <Grid item>
-        <Box
-          component="img"
-          src={talentSheet?.img}
-          sx={{ width: 60, height: 'auto' }}
-        />
-      </Grid>
-      <Grid item flexGrow={1} sx={{ pl: 1 }}>
-        <Typography variant="h6">{talentSheet?.name}</Typography>
-        <Typography variant="subtitle1">{subtitle}</Typography>
-      </Grid>
-    </Grid>
-  )
-
-  return (
-    <CardThemed
-      bgt="light"
-      sx={{
-        height: '100%',
-        ...(status && {
-          border: 1,
-          borderColor: (theme) =>
-            locked
-              ? theme.palette.divider
-              : alpha(theme.palette.primary.main, 0.35),
-          // a locked one is an empty, dashed slot instead of a raised card
-          ...(locked && { borderStyle: 'dashed', bgcolor: 'transparent' }),
-        }),
-      }}
-    >
-      {header}
-      <CardContent>
-        <ConditionalWrapper
-          condition={!!onClickTitle}
-          wrapper={actionWrapperFunc}
-        >
-          {titleBlock}
-        </ConditionalWrapper>
-        {/* Display document sections */}
-        {talentSheet?.sections ? (
-          <Box sx={{ opacity: locked ? 0.7 : 1 }}>
-            <DocumentDisplay
-              sections={talentSheet.sections}
-              hideDesc
-              hideHeader={hideHeader}
-              collapse
-            />
-          </Box>
-        ) : null}
-      </CardContent>
-    </CardThemed>
-  )
-}
-
-/** "Active" (gold) or "Locked" (muted, with a lock) next to a constellation / passive name. */
-function StatusTag({ locked }: { locked: boolean }) {
-  const { t } = useTranslation('page_character')
+  const has = (key: TalentSheetElementKey) => !!sheet.getTalentOfKey(key)
+  const passives: [key: TalentSheetElementKey, label: string, asc: number][] = [
+    ['sprint', t('sheet_gen:talents.altSprint'), 0],
+    ['passive1', t('sheet_gen:unlockPassive1'), 1],
+    ['passive2', t('sheet_gen:unlockPassive2'), 4],
+    ['passive3', t('sheet_gen:unlockPassive3'), 0],
+    ['passive', t('talents.passive', 'Passive'), 0],
+    ['lockedPassive', t('sheet_gen:unlockLockedPassive'), 0],
+  ]
   return (
     <Box
-      component="span"
       sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 0.5,
-        flexShrink: 0,
-        px: 1,
-        py: 0.25,
-        borderRadius: 1,
-        fontSize: '0.75rem',
-        fontWeight: 600,
-        ...(locked
-          ? { color: 'text.secondary', border: 1, borderColor: 'divider' }
-          : {
-              color: 'primary.light',
-              bgcolor: (theme) => alpha(theme.palette.primary.main, 0.16),
-            }),
+        display: 'grid',
+        gap: 1.5,
+        gridTemplateColumns: {
+          xs: 'minmax(0, 1fr)',
+          lg: 'minmax(0, 1fr) 372px',
+        },
+        alignItems: 'start',
       }}
     >
-      {locked ? (
-        <LockIcon sx={{ fontSize: 14 }} />
-      ) : (
-        <CheckIcon sx={{ fontSize: 14 }} />
-      )}
-      {locked ? t('constellations.locked') : t('constellations.active')}
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.5,
+          minWidth: 0,
+        }}
+      >
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: { xs: 'flex-start', sm: 'flex-end' },
+            flexWrap: 'wrap',
+            gap: 1,
+          }}
+        >
+          <HitModeToggle size="small" />
+          <ReactionToggle size="small" />
+        </Box>
+        <CardColumns columns={wide ? 3 : { xs: 1, sm: 2 }} spacing={1.5}>
+          {(['auto', 'skill', 'burst'] as const).map((key) => (
+            <TalentPanel
+              key={key}
+              talentKey={key}
+              subtitle={t(`sheet_gen:talents.${key}`)}
+            />
+          ))}
+          {passives
+            .filter(([key]) => has(key))
+            .map(([key, label, asc]) => (
+              <TalentPanel
+                key={key}
+                talentKey={key}
+                subtitle={label}
+                locked={ascension < asc}
+              />
+            ))}
+        </CardColumns>
+      </Box>
+      <Beside>
+        <ConstellationsPanel />
+      </Beside>
     </Box>
   )
 }
 
-/** "Constellations · C2 of 6" with a C0–C6 picker; levels already unlocked are tinted gold. */
-function ConstellationHeader() {
-  const { t } = useTranslation(['page_character', 'sheet_gen'])
+/** (a section's own heading repeats the talent's when it is about that talent) */
+const repeatsTitle =
+  (talentKey: TalentSheetElementKey) =>
+  ({ header }: DocumentSection) => {
+    const action = header?.action
+    return (
+      !!action &&
+      typeof action === 'object' &&
+      'props' in action &&
+      !!action.props.children?.props?.key18?.includes(talentKey)
+    )
+  }
+
+/** What a talent does: its text (a click shows it all), figures and switches */
+function TalentSections({ talentKey }: { talentKey: TalentSheetElementKey }) {
   const {
     character: { key: characterKey },
   } = useContext(CharacterContext)
-  const { data } = useContext(DataContext)
-  const { buildTc, setBuildTc } = useContext(BuildTcContext)
-  const database = useDatabase()
-  const constellation = data.get(input.constellation).value as number
-  const setLevel = (level: number) =>
-    buildTc?.character
-      ? setBuildTc((buildTc) => {
-          if (buildTc.character) buildTc.character.constellation = level
-        })
-      : database.chars.set(characterKey, { constellation: level })
-
+  const { gender } = useDBMeta()
+  const sections = getCharSheet(characterKey, gender).getTalentOfKey(
+    talentKey
+  )?.sections
+  if (!sections) return null
   return (
-    <CardThemed bgt="light">
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            {t('constellations.title')}
+    <Box
+      sx={{
+        ...denseFieldsSx,
+        '& .MuiCollapse-root .MuiTypography-root': {
+          fontSize: 14,
+          lineHeight: '20px',
+        },
+      }}
+    >
+      <DocumentDisplay
+        sections={sections}
+        hideDesc
+        hideHeader={repeatsTitle(talentKey)}
+        collapse
+        flat
+        compact
+      />
+    </Box>
+  )
+}
+
+function TalentPanel({
+  talentKey,
+  subtitle,
+  locked = false,
+}: {
+  talentKey: TalentSheetElementKey
+  subtitle: string
+  /** Not unlocked at the character's ascension */
+  locked?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const {
+    character: { key: characterKey },
+  } = useContext(CharacterContext)
+  const { gender } = useDBMeta()
+  const { setTalent } = useSetLevels()
+  const talent = getCharSheet(characterKey, gender).getTalentOfKey(talentKey)
+  if (!talent) return null
+  return (
+    <Panel>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
+        <TalentIcon src={talent.img} locked={locked} size={44} />
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            component="h3"
+            sx={{ ...type.title, lineHeight: 1.25, overflowWrap: 'anywhere' }}
+          >
+            {talent.name}
           </Typography>
-          {buildTc?.character && (
-            <Chip size="small" label={t('constellations.tc')} />
-          )}
-          <Typography color="text.secondary">
-            {t('constellations.level', {
-              level: constellation,
-              max: maxConstellationCount,
-            })}
+          <Typography
+            sx={{
+              ...type.label,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.5,
+            }}
+          >
+            {locked && <LockRoundedIcon sx={{ fontSize: 13 }} />}
+            {subtitle}
           </Typography>
         </Box>
-        <ToggleButtonGroup
-          exclusive
-          fullWidth
-          size="small"
-          value={constellation}
-          onChange={(_, level: number | null) =>
-            level !== null && setLevel(level)
-          }
-          aria-label={t('constellations.setLevel')}
-          sx={{
-            // the current level is the strongest gold, unlocked ones below it a lighter gold
-            '& .MuiToggleButton-root.Mui-selected': {
-              color: 'primary.light',
-              bgcolor: (theme) => alpha(theme.palette.primary.main, 0.24),
-              boxShadow: (theme) =>
-                `inset 0 0 0 1px ${alpha(theme.palette.primary.main, 0.6)}`,
-            },
-          }}
+        {isTalentKey(talentKey) && (
+          <TalentDropdown
+            talentKey={talentKey}
+            setTalent={(level) => setTalent(talentKey, level)}
+            title={(level) =>
+              `${t('teamOpt.result.levelShort', 'Lv.')} ${level}`
+            }
+            dropDownButtonProps={{
+              fullWidth: false,
+              size: 'small',
+              variant: 'outlined',
+              sx: { flexShrink: 0, minWidth: 0, whiteSpace: 'nowrap' },
+            }}
+          />
+        )}
+      </Box>
+      <Box sx={{ opacity: locked ? 0.8 : 1 }}>
+        {/* juanlab: WCAG AA anche sui talenti bloccati (era 0.6) */}
+        <TalentSections talentKey={talentKey} />
+      </Box>
+    </Panel>
+  )
+}
+
+function ConstellationsPanel() {
+  const { t } = useTranslation(['page_team', 'page_character', 'sheet_gen'])
+  const { data } = useContext(DataContext)
+  const constellation = data.get(input.constellation).value
+  const { ofBuild, setConstellation } = useSetLevels()
+  return (
+    <Panel
+      title={t('page_character:constellations.title')}
+      info={
+        ofBuild
+          ? t(
+              'talents.ofBuild',
+              'This build has a constellation and talent levels of its own.'
+            )
+          : undefined
+      }
+      actions={
+        <Typography sx={type.label}>
+          {t('page_character:constellations.level', {
+            level: constellation,
+            max: maxConstellationCount,
+          })}
+        </Typography>
+      }
+    >
+      <Segmented
+        fullWidth
+        size="small"
+        value={constellation}
+        aria-label={t('page_character:constellations.setLevel')}
+        options={range(0, maxConstellationCount).map((level) => ({
+          value: level,
+          label: `C${level}`,
+          ariaLabel: t('sheet_gen:constellationLvl', { level }),
+        }))}
+        onChange={setConstellation}
+      />
+      <Box sx={{ mt: 1.25 }}>
+        {range(1, maxConstellationCount).map((level) => (
+          <ConstellationRow
+            key={level}
+            level={level}
+            unlocked={constellation >= level}
+          />
+        ))}
+      </Box>
+    </Panel>
+  )
+}
+
+/** A constellation: what it does shows once it is unlocked, or on a click */
+function ConstellationRow({
+  level,
+  unlocked,
+}: {
+  level: number
+  unlocked: boolean
+}) {
+  const { t } = useTranslation('page_character')
+  const {
+    character: { key: characterKey },
+  } = useContext(CharacterContext)
+  const { gender } = useDBMeta()
+  const [open, setOpen] = useState(false)
+  const talentKey = `constellation${level}` as TalentSheetElementKey
+  const talent = getCharSheet(characterKey, gender).getTalentOfKey(talentKey)
+  if (!talent) return null
+  const shown = unlocked || open
+  return (
+    <Box sx={{ py: 0.75, borderTop: hairline, '&:last-of-type': { pb: 0 } }}>
+      <ButtonBase
+        disabled={unlocked}
+        onClick={() => setOpen((open) => !open)}
+        aria-expanded={shown}
+        sx={{
+          width: '100%',
+          minHeight: 44,
+          gap: 1.25,
+          justifyContent: 'flex-start',
+          textAlign: 'left',
+          borderRadius: tokens.radius.control,
+          color: unlocked ? 'text.primary' : 'text.secondary',
+          ...quickSx,
+          ...focusSx,
+          '&:hover': { color: 'text.primary' },
+        }}
+      >
+        <TalentIcon src={talent.img} locked={!unlocked} size={36} />
+        <Typography
+          component="span"
+          sx={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 600 }}
         >
-          {range(0, maxConstellationCount).map((level) => (
-            <ToggleButton
-              key={level}
-              value={level}
-              aria-label={t('sheet_gen:constellationLvl', { level })}
-              sx={
-                // every level below the current one is reached, C0 included
-                level < constellation
-                  ? {
-                      color: 'primary.light',
-                      bgcolor: (theme) =>
-                        alpha(theme.palette.primary.main, 0.1),
-                    }
-                  : undefined
-              }
-            >
-              C{level}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-      </CardContent>
-    </CardThemed>
+          <Box
+            component="span"
+            sx={{ mr: 0.75, color: 'text.secondary', fontWeight: 650 }}
+          >
+            C{level}
+          </Box>
+          {talent.name}
+        </Typography>
+        {!unlocked && (
+          <>
+            <LockRoundedIcon
+              titleAccess={t('constellations.locked')}
+              sx={{ fontSize: 15, opacity: 0.7 }}
+            />
+            <ExpandMoreRoundedIcon
+              sx={{
+                fontSize: 18,
+                transition: 'transform .2s',
+                transform: open ? 'rotate(180deg)' : 'none',
+              }}
+            />
+          </>
+        )}
+      </ButtonBase>
+      {shown && (
+        <Box sx={{ pt: 0.5, pb: 0.75, opacity: unlocked ? 1 : 0.75 }}>
+          <TalentSections talentKey={talentKey} />
+        </Box>
+      )}
+    </Box>
   )
 }

@@ -6,6 +6,7 @@ import {
 import {
   allArtifactRarityKeys,
   allCharacterRarityKeys,
+  allElementKeys,
   allRarityKeys,
   allWeaponSubstatKeys,
   allWeaponTypeKeys,
@@ -31,6 +32,7 @@ const artifactOptionSchema = z.object({
 
 const characterOptionSchema = z.object({
   rarity: zodFilteredArray(allCharacterRarityKeys),
+  element: zodFilteredArray(allElementKeys),
   weaponType: zodFilteredArray(allWeaponTypeKeys),
   sortOrder: zodEnumWithDefault(sortOrderKeys, 'desc'),
   sortOrderBy: zodEnumWithDefault(characterSortByKeys, 'name'),

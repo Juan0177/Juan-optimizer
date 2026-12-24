@@ -1,58 +1,191 @@
 import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
-import { ImgFullwidth, SqBadge } from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
-import { SmolProgress } from '@genshin-optimizer/gi/ui'
+import type { SubstatKey } from '@genshin-optimizer/gi/consts'
+import { cachedArtifact } from '@genshin-optimizer/gi/db'
+import type { IArtifact } from '@genshin-optimizer/gi/good'
+import { ArtifactCardObj } from '@genshin-optimizer/gi/ui'
+import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded'
+import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded'
 import SettingsIcon from '@mui/icons-material/Settings'
 import StarRoundedIcon from '@mui/icons-material/StarRounded'
-import { Box, Grid, Link, Typography } from '@mui/material'
+import type { TypographyProps } from '@mui/material'
+import { Box, Button, Link, Typography } from '@mui/material'
+import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
-import artifactcard from './artifactcard.png'
-import artifacteditor from './artifacteditor.png'
-import artifactfilter from './artifactfilter.png'
 
-// Renders block elements (progress bars): the Typography around it must be a div, not a <p>.
+const example = (
+  artifact: Pick<IArtifact, 'setKey' | 'slotKey' | 'mainStatKey' | 'level'>,
+  substats: [SubstatKey, number][]
+) =>
+  cachedArtifact(
+    {
+      ...artifact,
+      rarity: 5,
+      substats: substats.map(([key, value]) => ({ key, value })),
+      location: '',
+      lock: false,
+    },
+    ''
+  ).artifact
+
+const sands = example(
+  {
+    setKey: 'GladiatorsFinale',
+    slotKey: 'sands',
+    mainStatKey: 'atk_',
+    level: 8,
+  },
+  [
+    ['atk', 19],
+    ['critRate_', 3.9],
+    ['hp_', 5.3],
+    ['hp', 568],
+  ]
+)
+const goblet = {
+  setKey: 'WanderersTroupe',
+  slotKey: 'goblet',
+  mainStatKey: 'atk_',
+} as const
+const goblet4 = example({ ...goblet, level: 4 }, [
+  ['hp_', 5.8],
+  ['critRate_', 3.5],
+  ['atk', 14],
+  ['enerRech_', 5.8],
+])
+const goblet8 = example({ ...goblet, level: 8 }, [
+  ['hp_', 5.8],
+  ['critRate_', 7.4],
+  ['atk', 14],
+  ['enerRech_', 5.8],
+])
+
+const H = (props: TypographyProps) => (
+  <Typography
+    component="h3"
+    {...props}
+    sx={{ fontSize: 15, fontWeight: 650, '&:not(:first-of-type)': { mt: 2 } }}
+  />
+)
+const P = (props: TypographyProps<'div'>) => (
+  <Typography
+    component="div"
+    {...props}
+    sx={{
+      mt: 0.5,
+      fontSize: 14,
+      lineHeight: 1.55,
+      color: 'text.secondary',
+      '& b, & strong': { color: 'text.primary', fontWeight: 600 },
+      '& ul': { m: 0, my: 0.5, pl: 2.5 },
+    }}
+  />
+)
+
+/** From a low roll to the best one, as on a card */
 function Colors() {
   return (
-    <Box display="inline-flex" gap={0.3} sx={{ height: '1.5em' }}>
-      {range(0, 5).map((s) => (
-        <SmolProgress
-          color={`roll${s + 1}.main`}
-          key={s}
-          value={((s + 1) / 6) * 100}
+    <Box
+      component="span"
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'flex-end',
+        gap: '2px',
+        height: 11,
+        mx: 0.5,
+      }}
+    >
+      {range(3, 6).map((n) => (
+        <Box
+          key={n}
+          component="i"
+          sx={{
+            width: 3,
+            height: `${(n - 2) * 20 + 20}%`,
+            borderRadius: '1px',
+            bgcolor: `roll${n}.main`,
+          }}
         />
       ))}
     </Box>
   )
 }
-export default function ArtifactInfoDisplay() {
-  const { t } = useTranslation('artifact')
+
+/** A part of the guide: its text, and what it is about beside it */
+function Part({
+  children,
+  beside,
+}: {
+  children: ReactNode
+  beside: ReactNode
+}) {
   return (
-    <Grid container spacing={1}>
-      <Grid item xs={12} lg={5} xl={4}>
-        <ImgFullwidth src={artifactcard} />
-      </Grid>
-      <Grid item xs={12} lg={7} xl={8}>
+    <Box
+      component="section"
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: 'minmax(0, 1fr)',
+          md: 'minmax(0, 1fr) 280px',
+        },
+        columnGap: 4,
+        rowGap: 2,
+        py: 2.5,
+        '& + &': { borderTop: 1, borderColor: 'divider' },
+      }}
+    >
+      <Box>{children}</Box>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1,
+          maxWidth: 280,
+          '& [data-artifact-card]': { height: 'auto' },
+        }}
+      >
+        {beside}
+      </Box>
+    </Box>
+  )
+}
+
+export function ArtifactInfoDisplay({
+  onShowExample,
+}: {
+  /** Sets the filters of its example */
+  onShowExample: () => void
+}) {
+  const { t } = useTranslation('artifact')
+  const caption = (text: string) => (
+    <Typography
+      sx={{ fontSize: 12.5, fontWeight: 600, color: 'text.secondary' }}
+    >
+      {text}
+    </Typography>
+  )
+  return (
+    <>
+      <Part beside={<ArtifactCardObj artifact={sands} />}>
         <Trans t={t} i18nKey="info.section1">
-          <Typography variant="h5">Substat rolls</Typography>
-          <Typography gutterBottom component="div">
+          <H>Substat rolls</H>
+          <P>
             The <b>number of rolls</b> a substat has is shown to the left of the
             substat. As the number gets higher, the substat is more colorful:
             <Colors />.
-          </Typography>
+          </P>
 
-          <Typography variant="h5">Substat Roll Value</Typography>
-          <Typography gutterBottom>
+          <H>Substat Roll Value</H>
+          <P>
             The Roll Value(RV) of an subtat is a percentage of the current value
             over the highest potential 5<StarRoundedIcon {...iconInlineProps} />
             value. From the Image, the maximum roll value of CRIT DMG is 7.8%.
             In RV: <b>5.8/7.8 = 69.2%.</b>
-          </Typography>
+          </P>
 
-          <Typography variant="h5">
-            Current Roll Value vs. Maximum Roll Value
-          </Typography>
-          <Typography gutterBottom>
+          <H>Current Roll Value vs. Maximum Roll Value</H>
+          <P>
             When a 5<StarRoundedIcon {...iconInlineProps} /> have 9(4+5) total
             rolls, with each of the rolls having the highest value, that is
             defined as a 900% RV artifact. However, most of the artifacts are
@@ -60,30 +193,40 @@ export default function ArtifactInfoDisplay() {
             over that 100% artifact. The <b>Maximum RV</b> is the maximum
             possible RV an artifact can achieve, if the remaining artifact rolls
             from upgrades are the hightest possible value.
-          </Typography>
+          </P>
         </Trans>
-      </Grid>
-      <Grid item xs={12} lg={6} xl={7}>
+      </Part>
+      <Part
+        beside={
+          <>
+            {caption(t('editor.upArt'))}
+            <ArtifactCardObj artifact={goblet4} />
+            {caption(t('editor.preview'))}
+            <ArtifactCardObj artifact={goblet8} />
+          </>
+        }
+      >
         <Trans t={t} i18nKey="info.section2">
-          <Typography variant="h5">Artifact Editor</Typography>
-          <Typography gutterBottom>
+          <H>Artifact Editor</H>
+          <P>
             A fully featured artifact editor, that can accept any 3
             <StarRoundedIcon {...iconInlineProps} /> to 5
             <StarRoundedIcon {...iconInlineProps} /> Artifact. When a substat is
             inputted, it can calculate the exact roll values. It will also make
             sure that you have the correct number of rolls in the artifact
             according to the level, along with other metrics of validation.
-          </Typography>
+          </P>
 
-          <Typography variant="h5">Scan screenshots</Typography>
-          <Typography gutterBottom>
+          <H>Scan screenshots</H>
+          <P>
             Manual input is not your cup of tea? You can scan in your artifacts
             with screenshots! On the Artifact Editor, click the
-            <SqBadge color="info">Show Me How!</SqBadge> button to learn more.
-          </Typography>
+            <HelpOutlineRoundedIcon {...iconInlineProps} /> button to learn
+            more.
+          </P>
 
-          <Typography variant="h6">Automatic Artifact Scanner</Typography>
-          <Typography gutterBottom>
+          <H>Automatic Artifact Scanner</H>
+          <P>
             If you are playing Genshin on PC, you can download a tool that
             automatically scans all your artifacts for you, and you can then
             import that data in <SettingsIcon {...iconInlineProps} /> Database.
@@ -91,44 +234,42 @@ export default function ArtifactInfoDisplay() {
               Click here
             </Link>
             for a list of scanners that are compatible with Juan-optimizer.
-          </Typography>
+          </P>
 
-          <Typography variant="h5">
-            Duplicate/Upgrade artifact detection
-          </Typography>
-          <Typography>
-            Did you know Juan-optimizer can detect if you are adding a{' '}
-            <b>duplicate</b>
-            artifact that exists in the system? It can also detect if the
-            current artifact in editor is an <b>upgrade</b> of an existing
-            artifact as well. Once a duplicate/upgrade is detected, a preview
-            will allow you to compare the two artifacts in question(See Image).
-          </Typography>
+          <H>Duplicate/Upgrade artifact detection</H>
+          {/* (the text has its words as the 2nd and the 4th part of this one) */}
+          <P>
+            Finds the <b>duplicate</b> or the <b>upgrade</b> of an artifact.
+          </P>
         </Trans>
-      </Grid>
-      <Grid item xs={12} lg={6} xl={5}>
-        <ImgFullwidth src={artifacteditor} />
-      </Grid>
-      <Grid item xs={12} lg={7} xl={6}>
-        <ImgFullwidth src={artifactfilter} />
-      </Grid>
-      <Grid item xs={12} lg={5} xl={6}>
+      </Part>
+      <Part
+        beside={
+          <Button
+            variant="outlined"
+            color="inherit"
+            startIcon={<FilterListRoundedIcon />}
+            onClick={onShowExample}
+            sx={{ alignSelf: 'flex-start' }}
+          >
+            {t('info.showExample', 'Show these artifacts')}
+          </Button>
+        }
+      >
         <Trans t={t} i18nKey="info.section3">
-          <Typography variant="h5">Artifact Inventory</Typography>
-          <Typography gutterBottom>
-            All your artifacts that you've added to Juan-optimizer are
-            displayed here. The filters here allow you to further refine your
-            view of your artifacts.{' '}
-          </Typography>
-          <Typography variant="h5">
-            Example: Finding Fodder Artifacts
-          </Typography>
-          <Typography>
+          <H>Artifact Inventory</H>
+          <P>
+            All your artifacts that you've added to Juan-optimizer are displayed
+            here. The filters here allow you to further refine your view of your
+            artifacts.{' '}
+          </P>
+          <H>Example: Finding Fodder Artifacts</H>
+          <P>
             By utilizing the artifact filter, and the artifact RV, you can
             quickly find artifacts to feed as food.
-          </Typography>
-          <Typography>In this example, the filters are set thusly: </Typography>
-          <Typography component="div">
+          </P>
+          <P>In this example, the filters are set thusly: </P>
+          <P>
             <ul>
               <li>Limit level to 0-8.</li>
               <li>Unlocked artifacts in Inventory.</li>
@@ -138,13 +279,13 @@ export default function ArtifactInfoDisplay() {
               </li>
               <li>Sorted by Ascending Max Roll Value.</li>
             </ul>
-          </Typography>
-          <Typography>
+          </P>
+          <P>
             This will filter the artifact Inventory by the lowest RV artifacts,
             for desired substats.
-          </Typography>
+          </P>
         </Trans>
-      </Grid>
-    </Grid>
+      </Part>
+    </>
   )
 }

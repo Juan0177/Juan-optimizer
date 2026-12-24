@@ -1,10 +1,9 @@
 import { AnvilIcon } from '@genshin-optimizer/common/svgicons'
-import { CardThemed, PageHeader } from '@genshin-optimizer/common/ui'
+import { PageHeader } from '@genshin-optimizer/common/ui'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
-import { People } from '@mui/icons-material'
-import { Box, Divider, Skeleton, Tab, Tabs } from '@mui/material'
-import type { ReactElement } from 'react'
-import { Suspense, useMemo } from 'react'
+import PeopleIcon from '@mui/icons-material/People'
+import { Box, Skeleton, Tab, Tabs } from '@mui/material'
+import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Navigate,
@@ -17,95 +16,63 @@ import TabArtifact from './TabArtifact'
 import TabCharacter from './TabCharacter'
 import TabWeapon from './TabWeapon'
 
-type ArchiveTab = {
-  i18Key: string
-  icon: ReactElement
-  value: string
-  to: string
-}
-const artifacts: ArchiveTab = {
-  i18Key: 'tabs.artifacts',
-  icon: <FlowerIcon />,
-  value: 'artifacts',
-  to: '/artifacts',
-}
-const weapons: ArchiveTab = {
-  i18Key: 'tabs.weapons',
-  icon: <AnvilIcon />,
-  value: 'weapons',
-  to: '/weapons',
-}
+const tabs = [
+  { value: 'artifacts', icon: <FlowerIcon /> },
+  { value: 'weapons', icon: <AnvilIcon /> },
+  { value: 'characters', icon: <PeopleIcon /> },
+] as const
 
-const characters: ArchiveTab = {
-  i18Key: 'tabs.characters',
-  icon: <People />,
-  value: 'characters',
-  to: '/characters',
-}
-
-const tabs = [artifacts, weapons, characters] as const
-const tabValues = tabs.map(({ value }) => value)
+/** Every artifact set, weapon and character of the game, whether the player has it or not */
 export default function PageArchive() {
   const { t } = useTranslation('ui')
-
-  const {
-    params: { tab: tabRaw },
-  } = useMatch({ path: '/archive/:tab', end: false }) ?? {
-    params: {},
-  }
-  const tab = useMemo(() => {
-    const tab = tabValues.find((tv) => tv === tabRaw)
-    return tab ?? 'artifacts'
-  }, [tabRaw])
-
+  const match = useMatch({ path: '/archive/:tab', end: false })
+  const tab =
+    tabs.find(({ value }) => value === match?.params.tab)?.value ?? 'artifacts'
   return (
-    <Box display="flex" flexDirection="column" gap={1}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <PageHeader title={t('tabs.archive')} />
-      <CardThemed>
-        <Tabs
-          variant="fullWidth"
-          value={tab}
-          sx={{
-            '& .MuiTab-root:hover': {
-              transition: 'background-color 0.25s ease',
-              backgroundColor: 'rgba(255,255,255,0.1)',
-            },
-            '& .Mui-selected': {
-              color: 'white !important',
-            },
-            '& .MuiTabs-indicator': {
-              height: '4px',
-            },
-          }}
-        >
-          {tabs.map(({ i18Key, icon, value, to }) => {
-            return (
-              <Tab
-                icon={icon}
-                iconPosition="start"
-                value={value}
-                key={value}
-                label={t(i18Key)}
-                component={RouterLink}
-                to={`/archive${to}`}
-              />
-            )
-          })}
-        </Tabs>
-        <Divider />
-        <Suspense
-          fallback={
-            <Skeleton variant="rectangular" width="100%" height={1000} />
-          }
-        >
-          <Routes>
-            <Route path="artifacts" element={<TabArtifact />} />
-            <Route path="weapons" element={<TabWeapon />} />
-            <Route path="characters" element={<TabCharacter />} />
-            <Route path="*" element={<Navigate to="artifacts" replace />} />
-          </Routes>
-        </Suspense>
-      </CardThemed>
+      <Tabs
+        component="nav"
+        value={tab}
+        variant="scrollable"
+        scrollButtons={false}
+        sx={{
+          minHeight: 0,
+          borderBottom: 1,
+          borderColor: 'divider',
+          '& .MuiTab-root': {
+            minHeight: 44,
+            minWidth: 0,
+            px: { xs: 1.25, sm: 2 },
+            fontSize: 14,
+            color: 'text.secondary',
+            transition: 'color .12s',
+            '& svg': { fontSize: 18 },
+            '&:hover, &.Mui-selected': { color: 'text.primary' },
+          },
+          '& .MuiTabs-indicator': { height: 2, borderRadius: 1 },
+        }}
+      >
+        {tabs.map(({ value, icon }) => (
+          <Tab
+            key={value}
+            value={value}
+            icon={icon}
+            iconPosition="start"
+            label={t(`tabs.${value}`)}
+            component={RouterLink}
+            to={`/archive/${value}`}
+          />
+        ))}
+      </Tabs>
+      <Suspense fallback={<Skeleton variant="rounded" height={1000} />}>
+        <Routes>
+          <Route path="artifacts" element={<TabArtifact />} />
+          <Route path="weapons" element={<TabWeapon />} />
+          <Route path="characters" element={<TabCharacter />} />
+          <Route path="*" element={<Navigate to="artifacts" replace />} />
+        </Routes>
+      </Suspense>
     </Box>
   )
 }

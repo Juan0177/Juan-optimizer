@@ -233,6 +233,10 @@ const FIGHT_PATHS = new Set([
   ...ENEMY_HP_CONDITIONS.map((c) => c.path.join('.')),
 ])
 
+/** Whether a buff is on by the enemy's HP: for its part of the fight once the enemy has HP */
+export const isEnemyHpCondition = (path: readonly string[]) =>
+  FIGHT_PATHS.has(path.join('.'))
+
 /**
  * The run states a result's played attacks carry (the enemy's HP over the fight: `enemyHpStates`):
  * what a run built on that result (a gear pick, other constellations) plays with too

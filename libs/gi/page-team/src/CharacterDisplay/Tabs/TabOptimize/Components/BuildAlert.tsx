@@ -1,9 +1,7 @@
-import { CardThemed } from '@genshin-optimizer/common/ui'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import {
   Box,
-  CardContent,
   CircularProgress,
   LinearProgress,
   Link,
@@ -12,6 +10,7 @@ import {
 import type { MutableRefObject, ReactNode } from 'react'
 import { Fragment, useEffect, useReducer, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Panel } from '../../../../TeamOptimize/ui'
 import type { EquippedVerdict } from '../equippedVerdict'
 
 /** A minimum the run's artifacts cannot reach in any build */
@@ -294,45 +293,42 @@ export default function BuildAlert({
   }
 
   return (
-    <CardThemed bgt="light">
-      <CardContent
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: '20px minmax(0, 1fr) auto',
-          alignItems: 'center',
-          columnGap: 1.25,
-          rowGap: 0.75,
-          py: 1.25,
-          '&:last-child': { pb: 1.25 },
-        }}
+    <Panel
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: '20px minmax(0, 1fr) auto',
+        alignItems: 'center',
+        columnGap: 1.25,
+        rowGap: 0.75,
+        py: 1.25,
+      }}
+    >
+      <Box sx={{ display: 'flex', justifyContent: 'center' }}>{icon}</Box>
+      {/* Only the title is announced; the ticking numbers would be noise */}
+      <Typography role="status" sx={{ fontWeight: 600 }}>
+        {title}
+      </Typography>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
       >
-        <Box sx={{ display: 'flex', justifyContent: 'center' }}>{icon}</Box>
-        {/* Only the title is announced; the ticking numbers would be noise */}
-        <Typography role="status" sx={{ fontWeight: 600 }}>
-          {title}
+        {summary}
+      </Typography>
+      <Box sx={{ gridColumn: '2 / -1' }}>{bar}</Box>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ gridColumn: '2 / -1', fontVariantNumeric: 'tabular-nums' }}
+      >
+        {details}
+      </Typography>
+      {!active && !noBuild && equipped && (
+        <Typography variant="body2" sx={{ gridColumn: '2 / -1' }}>
+          <EquippedNote verdict={equipped} />
         </Typography>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
-        >
-          {summary}
-        </Typography>
-        <Box sx={{ gridColumn: '2 / -1' }}>{bar}</Box>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          sx={{ gridColumn: '2 / -1', fontVariantNumeric: 'tabular-nums' }}
-        >
-          {details}
-        </Typography>
-        {!active && !noBuild && equipped && (
-          <Typography variant="body2" sx={{ gridColumn: '2 / -1' }}>
-            <EquippedNote verdict={equipped} />
-          </Typography>
-        )}
-      </CardContent>
-    </CardThemed>
+      )}
+    </Panel>
   )
 }
 

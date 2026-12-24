@@ -1,49 +1,43 @@
 import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
+import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   ArtifactStatWithUnit,
   OptTargetContext,
 } from '@genshin-optimizer/gi/ui'
-import { Alert } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { useContext } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
+import { type } from '../../../TeamOptimize/ui'
 
-export default function ScalesWith({
-  minOtherRolls,
-}: {
-  minOtherRolls: number
-}) {
+/** The substats the target and the constraints read: only they get rolls */
+export function ScalesWith() {
   const { t } = useTranslation('page_character')
   const { scalesWith } = useContext(OptTargetContext)
+  const substats = allSubstatKeys.filter((key) => scalesWith.has(key))
+  if (!substats.length) return null
   return (
-    !!scalesWith.size && (
-      <Alert severity="info" variant="standard">
-        <Trans t={t} i18nKey="tabTheorycraft.optAlert.scalesWith">
-          The selected Optimization target and constraints scales with:{' '}
-        </Trans>
-        {new Intl.ListFormat()
-          .format(Array(scalesWith.size).fill('\u200B'))
-          .split(/([^\u200B]+)/)
-          .map((str, i) =>
-            str === '\u200B'
-              ? ((k) => (
-                  <strong key={k}>
-                    <StatIcon statKey={k} iconProps={iconInlineProps} />
-                    <ArtifactStatWithUnit statKey={k} />
-                  </strong>
-                ))([...scalesWith][i / 2])
-              : str
-          )}
-        <Trans t={t} i18nKey="tabTheorycraft.optAlert.distribute">
-          . The solver will only distribute stats to these substats.
-        </Trans>{' '}
-        {minOtherRolls > 0 && (
-          <Trans t={t} i18nKey="tabTheorycraft.optAlert.feasibilty">
-            There may be additional leftover substats that should be distributed
-            to non-scaling stats to ensure the solution is feasible.
-          </Trans>
-        )}
-      </Alert>
-    )
+    <Typography
+      component="div"
+      sx={{
+        ...type.label,
+        display: 'flex',
+        flexWrap: 'wrap',
+        columnGap: 1.25,
+        rowGap: 0.25,
+      }}
+    >
+      {t('tabTheorycraft.rollsGoTo', 'Rolls go to')}
+      {substats.map((key) => (
+        <Box
+          key={key}
+          component="span"
+          sx={{ color: 'text.primary', whiteSpace: 'nowrap' }}
+        >
+          <StatIcon statKey={key} iconProps={iconInlineProps} />{' '}
+          <ArtifactStatWithUnit statKey={key} />
+        </Box>
+      ))}
+    </Typography>
   )
 }

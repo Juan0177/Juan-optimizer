@@ -38,6 +38,50 @@ export function sensitivitySnapshot(
   })
 }
 
+/**
+ * What the jobs read of a result and its settings: sending all of it (rankings, a rotation's
+ * attacks two or three times over) holds the page up
+ */
+export function sensitivityArgs({
+  teamOpt: { kqm, ...settings },
+  subject,
+  ...args
+}: SensitivityArgs): SensitivityArgs {
+  const ownAttacks =
+    'kqm' in subject ? subject.kqm.played?.attacks : subject.result.attacks
+  const { attacks: _, ...kqmSettings } = kqm ?? {}
+  return {
+    ...args,
+    teamOpt: {
+      ...settings,
+      ...(ownAttacks && { attacks: {} }),
+      ...(kqm && { kqm: kqmSettings as typeof kqm }),
+    },
+    subject:
+      'kqm' in subject
+        ? {
+            kqm: {
+              builds: subject.kqm.builds,
+              constellations: subject.kqm.constellations,
+              ...(subject.kqm.played && {
+                played: {
+                  attacks: subject.kqm.played.attacks,
+                  rotationTime: subject.kqm.played.rotationTime,
+                },
+              }),
+            },
+          }
+        : {
+            result: {
+              builds: subject.result.builds,
+              weapons: subject.result.weapons,
+              attackStates: subject.result.attackStates,
+              attacks: subject.result.attacks,
+            },
+          },
+  }
+}
+
 /** How often a table looks whether a KQM run's or pick's workers are busy */
 const LOOK_MS = 500
 
@@ -116,7 +160,7 @@ export function backgroundSensitivity(
     try {
       started.postMessage({
         snapshot,
-        args,
+        args: sensitivityArgs(args),
         jobs: jobs.slice(from),
       } satisfies SensitivityRequest)
     } catch (error) {

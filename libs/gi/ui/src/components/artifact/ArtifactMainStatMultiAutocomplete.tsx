@@ -3,7 +3,6 @@ import type { MainStatKey } from '@genshin-optimizer/gi/consts'
 import { allMainStatKeys } from '@genshin-optimizer/gi/consts'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
-import { Chip } from '@mui/material'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { statPercent } from '../stat/statPercent'
@@ -43,10 +42,7 @@ export function ArtifactMainStatMultiAutocomplete({
     (key: MainStatKey) => <strong>{totals[key]}</strong>,
     [totals]
   )
-  const toExItemLabel = useCallback(
-    (key: MainStatKey) => <Chip size="small" label={totals[key]} />,
-    [totals]
-  )
+  const toExItemLabel = useCallback((key: MainStatKey) => totals[key], [totals])
   return (
     <GeneralAutocompleteMulti
       options={options}

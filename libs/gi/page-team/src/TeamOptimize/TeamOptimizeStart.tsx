@@ -80,7 +80,8 @@ export function TeamOptimizeStart({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        py: { xs: 2.5, sm: 5 },
+        pt: { xs: 1, sm: 1.5 },
+        pb: { xs: 2.5, sm: 4 },
       }}
     >
       <Box
@@ -365,7 +366,7 @@ function AttackRows({ members }: { members: CharacterKey[] }) {
           <Box
             sx={{
               height: 6,
-              borderRadius: 3,
+              borderRadius: 1.5,
               width: `${[46, 34, 40][i]}%`,
               bgcolor: alpha(giTokens.parchment, 0.14),
             }}
@@ -373,7 +374,7 @@ function AttackRows({ members }: { members: CharacterKey[] }) {
           <Box
             sx={{
               height: 6,
-              borderRadius: 3,
+              borderRadius: 1.5,
               width: `${[16, 22, 12][i]}%`,
               bgcolor: alpha(giTokens.parchment, 0.07),
             }}
@@ -405,7 +406,7 @@ function AttackRows({ members }: { members: CharacterKey[] }) {
           sx={{
             height: 6,
             width: '30%',
-            borderRadius: 3,
+            borderRadius: 1.5,
             bgcolor: alpha(giTokens.signal, 0.45),
           }}
         />
@@ -414,7 +415,6 @@ function AttackRows({ members }: { members: CharacterKey[] }) {
   )
 }
 
-/** A gcsim config to start from: the writer, its gcsim import open (gcsim's mascot and blue) */
 /** The other tab's rotation, copied into this one (a strip like gcsim's, in the page's own tones) */
 function CopyStrip({
   label,
@@ -447,11 +447,11 @@ function CopyStrip({
         py: 1.25,
         textAlign: 'left',
         borderRadius: tokens.radius.inset,
-        bgcolor: alpha(giTokens.parchment, 0.04),
-        border: `1px solid ${hairline}`,
+        bgcolor: tokens.inset,
+        border: hairline,
         '&:hover': {
-          bgcolor: alpha(giTokens.parchment, 0.08),
-          borderColor: giTokens.hairlineStrong,
+          bgcolor: alpha(giTokens.parchment, 0.025),
+          borderColor: tokens.hairlineStrong,
         },
         [finePointer]: {
           '&:hover .tile-arrow': { transform: 'translateX(4px)' },
@@ -493,6 +493,7 @@ function CopyStrip({
   )
 }
 
+/** A gcsim config to start from: the writer, its gcsim import open (gcsim's mascot and blue) */
 function GcsimStrip({
   onClick,
   disabled,

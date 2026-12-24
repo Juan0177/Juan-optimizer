@@ -1,5 +1,6 @@
 import {
   CardThemed,
+  Fold,
   InfoTooltipInline,
   ModalWrapper,
 } from '@genshin-optimizer/common/ui'
@@ -35,7 +36,10 @@ import {
   simulateRotation,
 } from '@genshin-optimizer/engine/sim'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
-import { teamOptExtraBuffs } from '@genshin-optimizer/engine/team'
+import {
+  memberCharacter,
+  teamOptExtraBuffs,
+} from '@genshin-optimizer/engine/team'
 import { characterAsset, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import {
@@ -74,7 +78,6 @@ import {
   Button,
   ButtonBase,
   Checkbox,
-  Collapse,
   FormControlLabel,
   IconButton,
   LinearProgress,
@@ -138,13 +141,13 @@ import {
   useMemberNames,
 } from './rotationReplay'
 import {
-  capsLabelSx,
   focusSx,
   hairline,
   insetSx,
   numSx,
   Panel,
   quickSx,
+  smallLabelSx,
   tokens,
   type,
 } from './ui'
@@ -253,13 +256,7 @@ export function TeamInvestment({
     .map((k) => {
       if (kqmResult) return kqmResult.constellations[k] ?? 0
       const m = members.find((x) => x.characterKey === k)
-      if (!m) return 0
-      return (
-        (m.isTc
-          ? database.buildTcs.get(m.loadoutDatum.buildTcId)?.character
-              ?.constellation
-          : database.chars.get(k)?.constellation) ?? 0
-      )
+      return (m && memberCharacter(database, m)?.constellation) ?? 0
     })
     .join(',')
   const baseCons = useMemo(
@@ -2177,7 +2174,7 @@ export function TeamInvestment({
       </ModalWrapper>
 
       {/* ── Collapsible Conditional Alternative Rotations Editor */}
-      <Collapse in={rotationsOpen} unmountOnExit>
+      <Fold in={rotationsOpen} unmountOnExit>
         <Box
           ref={rotEditorRef}
           sx={{
@@ -2426,7 +2423,7 @@ export function TeamInvestment({
             />
           )}
         </Box>
-      </Collapse>
+      </Fold>
 
       {/* ── Error state */}
       {error && (
@@ -2464,11 +2461,11 @@ export function TeamInvestment({
             value={progressPct}
             sx={{
               height: 3,
-              borderRadius: 2,
+              borderRadius: 1,
               bgcolor: alpha(tokens.gold, 0.14),
               '& .MuiLinearProgress-bar': {
                 bgcolor: tokens.gold,
-                borderRadius: 2,
+                borderRadius: 1,
               },
             }}
           />
@@ -2513,7 +2510,7 @@ export function TeamInvestment({
         >
           <Box sx={{ minWidth: 0 }}>
             <Box sx={{ minWidth: 0 }}>
-              <Typography component="span" sx={capsLabelSx}>
+              <Typography component="span" sx={smallLabelSx}>
                 {t('teamOpt.invest.idleLabel', '5★ pulls')}
               </Typography>
               <Typography
@@ -2712,10 +2709,8 @@ export function TeamInvestment({
                 <Typography
                   component="h3"
                   sx={{
-                    fontSize: 12,
-                    fontWeight: 650,
-                    letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
+                    fontSize: 13,
+                    fontWeight: 600,
                     color: 'text.secondary',
                     mb: 1,
                   }}
@@ -2855,10 +2850,8 @@ export function TeamInvestment({
                 <Typography
                   component="h3"
                   sx={{
-                    fontSize: 12,
-                    fontWeight: 650,
-                    letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
+                    fontSize: 13,
+                    fontWeight: 600,
                     color: 'text.secondary',
                   }}
                 >
@@ -3293,10 +3286,8 @@ export function TeamInvestment({
               <Typography
                 component="h3"
                 sx={{
-                  fontSize: 12,
-                  fontWeight: 650,
-                  letterSpacing: '0.04em',
-                  textTransform: 'uppercase',
+                  fontSize: 13,
+                  fontWeight: 600,
                   color: 'text.secondary',
                   mb: 1,
                 }}
@@ -3418,7 +3409,7 @@ export function TeamInvestment({
                       key={ck}
                       sx={{
                         ...bentoTileSx,
-                        borderRadius: '16px',
+                        borderRadius: '12px',
                         overflow: 'hidden',
                         minWidth: 0,
                         display: 'flex',
@@ -3882,7 +3873,7 @@ function InvestLineup({
           key={characterKey}
           sx={(theme) => ({
             ...bentoActionTileSx(theme, false, 80 + i * 70),
-            borderRadius: '16px',
+            borderRadius: '12px',
             height: { xs: 96, sm: 116 },
             cursor: 'default',
             opacity: included ? 1 : 0.4,

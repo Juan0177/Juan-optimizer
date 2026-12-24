@@ -1,5 +1,9 @@
 import type { Unit } from '@genshin-optimizer/common/util'
-import { getUnitStr, toPercent } from '@genshin-optimizer/common/util'
+import {
+  getUnitStr,
+  thousandsApart,
+  toPercent,
+} from '@genshin-optimizer/common/util'
 import type {
   ArtifactRarity,
   ArtifactSetKey,
@@ -20,6 +24,11 @@ export function artDisplayValue(value: number, unit: Unit): string {
     default:
       return Math.round(value).toFixed(0)
   }
+}
+
+/** `artDisplayValue` with its thousands apart: 4,780 (an input takes it without) */
+export function artFigureText(value: number, unit: Unit): string {
+  return thousandsApart(artDisplayValue(value, unit))
 }
 
 export function getSubstatValuesPercent(
@@ -135,11 +144,10 @@ export function getMainStatDisplayStr(
   level: number,
   showUnit = true
 ): string {
+  const unit = getUnitStr(key)
   return (
-    artDisplayValue(
-      getMainStatDisplayValue(key, rarity, level),
-      getUnitStr(key)
-    ) + (showUnit ? getUnitStr(key) : '')
+    artFigureText(getMainStatDisplayValue(key, rarity, level), unit) +
+    (showUnit ? unit : '')
   )
 }
 

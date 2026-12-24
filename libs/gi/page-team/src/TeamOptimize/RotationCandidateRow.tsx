@@ -1,3 +1,4 @@
+import { Fold } from '@genshin-optimizer/common/ui'
 import type { RotationCandidate } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
@@ -10,7 +11,6 @@ import {
   Box,
   Button,
   ButtonBase,
-  Collapse,
   Tooltip,
   Typography,
 } from '@mui/material'
@@ -443,7 +443,7 @@ export const CandidateRow = memo(function CandidateRow({
           />
         )}
       </Box>
-      <Collapse in={open} unmountOnExit timeout={180}>
+      <Fold in={open} unmountOnExit>
         <Box
           sx={{
             px: { xs: 1, sm: 1.5 },
@@ -537,7 +537,7 @@ export const CandidateRow = memo(function CandidateRow({
             </Box>
           )}
         </Box>
-      </Collapse>
+      </Fold>
     </Box>
   )
 })

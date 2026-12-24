@@ -36,7 +36,6 @@ import { sortedJson } from './useTeamOpt'
 export const KQM_SHARED = [
   'enemy',
   'talents',
-  'fullSearch',
   'standard',
   'memberStandards',
   'constellations',
@@ -99,7 +98,12 @@ export function versionsOf(database: ArtCharDatabase, rootId: string) {
  * What a version's run depends on from its original: the shared settings and the rotation's
  * timing (rotations counted, the opener), as JSON. Runs with another are out of date.
  */
-export function kqmSharedKey(database: ArtCharDatabase, teamId: string) {
+export function kqmSharedKey(
+  database: ArtCharDatabase,
+  teamId: string,
+  /** Shared settings there were once (`kqmSetupKey`) */
+  once: Record<string, unknown> = {}
+) {
   const rootId = versionRoot(database, teamId)
   const rootKqm = database.teams.get(rootId)?.teamOpt?.kqm
   const sig = signatureOf(database, teamId)
@@ -110,9 +114,10 @@ export function kqmSharedKey(database: ArtCharDatabase, teamId: string) {
   const locks = locksOf(database, teamId)
   return sortedJson({
     // (the constellations it plays at: the family's with its own over them, its members' only)
-    kqm: sharedOf(rootKqm, {
-      cons: consFor(database, teamId, rootKqm),
-    }),
+    kqm: {
+      ...sharedOf(rootKqm, { cons: consFor(database, teamId, rootKqm) }),
+      ...once,
+    },
     timing: writtenRotationOf(database, kqmRotationId(rootId)).timing,
     // (its own signature weapon choices and locks)
     ...(Object.keys(sig).length ? { sig } : {}),

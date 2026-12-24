@@ -1,263 +1,171 @@
-import {
-  CardThemed,
-  ConditionalWrapper,
-  ImgIcon,
-  StarsDisplay,
-} from '@genshin-optimizer/common/ui'
-import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
-import type {
-  CharacterKey,
-  LocationCharacterKey,
-  WeaponTypeKey,
-} from '@genshin-optimizer/gi/consts'
-import { ascensionMaxLevel } from '@genshin-optimizer/gi/consts'
+import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
+import { imgAssets } from '@genshin-optimizer/gi/assets'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { useDatabase, useWeapon } from '@genshin-optimizer/gi/db-ui'
-import { Translate } from '@genshin-optimizer/gi/i18n'
-import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
-import { getCharStat, getWeaponStat } from '@genshin-optimizer/gi/stats'
-import { computeUIData } from '@genshin-optimizer/gi/uidata'
-import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
-import { Lock, LockOpen } from '@mui/icons-material'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import EditIcon from '@mui/icons-material/Edit'
 import {
-  Box,
-  Button,
-  CardActionArea,
-  CardContent,
-  IconButton,
-  Skeleton,
-  Tooltip,
-  Typography,
-} from '@mui/material'
+  getCharStat,
+  getWeaponStat,
+  weaponHasRefinement,
+} from '@genshin-optimizer/gi/stats'
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
+import LockOpenRoundedIcon from '@mui/icons-material/LockOpenRounded'
+import LockRoundedIcon from '@mui/icons-material/LockRounded'
+import { Skeleton } from '@mui/material'
 import type { ReactNode } from 'react'
-import { Suspense, useCallback, useMemo } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
-import { GetCalcDisplay, resolveInfo } from '../../util'
-import { LocationAutocomplete, LocationName } from '../character'
+import { Suspense, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
+import { quickTooltipProps } from '../artifact/ArtifactSetTooltip'
+import { WearerButton } from '../character/WearerButton'
+import {
+  GearCardBody,
+  GearCardRoot,
+  WEAPON_CARD_HEIGHT,
+} from '../gear/GearCard'
+import { WeaponPassiveText } from '../gear/GearFace'
+import { WeaponPicture, WeaponStatLines } from '../gear/GearParts'
+import { WeaponDetails } from './WeaponDetails'
 import { WeaponName } from './WeaponTrans'
 
 type Props = {
+  /** What a click on the card does (open it, choose it) */
   onClick?: (weaponId: string) => void
-  onEdit?: (weaponId: string) => void
   onDelete?: (weaponId: string) => void
+  /** Its lock can be changed here */
+  canLock?: boolean
   canEquip?: boolean
-  extraButtons?: JSX.Element
+  /** At its foot instead of who wears it */
+  lead?: ReactNode
+  /** Last at its foot */
+  tag?: ReactNode
+  /** What it does too: for a card higher than `WEAPON_CARD_HEIGHT` */
+  passive?: boolean
 }
-export function WeaponCard(props: Props & { weaponId: string }) {
-  const { weaponId, ...rest } = props
+
+/** A weapon in a list: its level and refinement, its two stats and its wearer */
+export function WeaponCard({
+  weaponId,
+  ...rest
+}: Props & { weaponId: string }) {
   const weapon = useWeapon(weaponId)
   if (!weapon) return null
-  return <WeaponCardObj weapon={weapon} {...rest} />
-}
-export function WeaponCardObj({
-  weapon,
-  onClick,
-  onEdit,
-  onDelete,
-  canEquip = false,
-  extraButtons,
-}: Props & { weapon: ICachedWeapon }) {
-  const { t } = useTranslation(['page_weapon', 'ui'])
-  const database = useDatabase()
-  const weaponKey = weapon?.key
-  const weaponSheet = weaponKey && getWeaponSheet(weaponKey)
-
-  const filter = useCallback(
-    (ck: CharacterKey) =>
-      weaponKey &&
-      getWeaponStat(weaponKey).weaponType === getCharStat(ck).weaponType,
-    [weaponKey]
-  )
-
-  const wrapperFunc = useCallback(
-    (children: ReactNode) => (
-      <CardActionArea onClick={() => onClick?.(weapon.id)}>
-        {children}
-      </CardActionArea>
-    ),
-    [onClick, weapon.id]
-  )
-  const falseWrapperFunc = useCallback(
-    (children: ReactNode) => <Box>{children}</Box>,
-    []
-  )
-  const setLocation = useCallback(
-    (k: LocationCharacterKey | '') =>
-      weapon.id && database.weapons.set(weapon.id, { location: k }),
-    [database, weapon.id]
-  )
-
-  const UIData = useMemo(
-    () =>
-      weaponSheet &&
-      weapon &&
-      computeUIData([weaponSheet.data, dataObjForWeapon(weapon)]),
-    [weaponSheet, weapon]
-  )
-
-  if (!weapon || !weaponSheet || !UIData) return null
-  const { level, ascension, refinement, id, location = '', lock } = weapon
-  const weaponTypeKey = UIData.get(input.weapon.type).value! as WeaponTypeKey
-  const stats = [input.weapon.main, input.weapon.sub, input.weapon.sub2].map(
-    (x) => UIData.get(x)
-  )
-  const img = weaponAsset(weapon.key, ascension >= 2)
-  const weaponStat = getWeaponStat(weapon.key)
   return (
     <Suspense
       fallback={
         <Skeleton
-          variant="rectangular"
-          sx={{ width: '100%', height: '100%', minHeight: 300 }}
+          variant="rounded"
+          sx={{ height: '100%', minHeight: WEAPON_CARD_HEIGHT }}
         />
       }
     >
-      <CardThemed
-        bgt="light"
-        sx={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-        }}
-      >
-        <ConditionalWrapper
-          condition={!!onClick}
-          wrapper={wrapperFunc}
-          falseWrapper={falseWrapperFunc}
-        >
-          <Box
-            className={`grad-${weaponStat.rarity}star`}
-            sx={{ position: 'relative', pt: 2, px: 2 }}
-          >
-            {!onClick && (
-              <IconButton
-                color="primary"
-                onClick={() => database.weapons.set(id, { lock: !lock })}
-                sx={{ position: 'absolute', right: 0, bottom: 0, zIndex: 2 }}
-              >
-                {lock ? <Lock /> : <LockOpen />}
-              </IconButton>
-            )}
-            <Box sx={{ position: 'relative', zIndex: 1 }}>
-              <Box
-                component="div"
-                sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}
-              >
-                <ImgIcon size={2} src={imgAssets.weaponTypes[weaponTypeKey]} />
-                <Typography
-                  noWrap
-                  sx={{
-                    textAlign: 'center',
-                    backgroundColor: 'rgba(100,100,100,0.35)',
-                    borderRadius: '1em',
-                    px: 1,
-                  }}
-                >
-                  <strong>
-                    <WeaponName weaponKey={weapon.key} />
-                  </strong>
-                </Typography>
-              </Box>
-              <Typography component="span" variant="h5">
-                <Translate ns="ui" key18="levelShort" /> {level}
-              </Typography>
-              <Typography component="span" variant="h5" color="text.secondary">
-                /{ascensionMaxLevel[ascension]}
-              </Typography>
-              <Typography variant="h6">
-                <Trans t={t} i18nKey={'refinement'}>
-                  Refinement <strong>{{ rank: refinement } as any}</strong>
-                </Trans>
-              </Typography>
-              <StarsDisplay stars={weaponStat.rarity} colored />
-            </Box>
-            <Box
-              sx={{ height: '100%', position: 'absolute', right: 0, top: 0 }}
-            >
-              <Box
-                component="img"
-                loading="lazy"
-                src={img ?? ''}
-                width="auto"
-                height="100%"
-                sx={{ float: 'right' }}
-              />
-            </Box>
-          </Box>
-          <CardContent>
-            {stats.map((node) => {
-              const { name, icon } = resolveInfo(node.info)
-              if (!name) return null
-              return (
-                <Box key={JSON.stringify(node.info)} sx={{ display: 'flex' }}>
-                  <Typography flexGrow={1}>
-                    {icon} {name}
-                  </Typography>
-                  <Typography>{GetCalcDisplay(node).valueString}</Typography>
-                </Box>
-              )
-            })}
-          </CardContent>
-        </ConditionalWrapper>
-        <Box
-          sx={{
-            p: 1,
-            display: 'flex',
-            gap: 1,
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <Box sx={{ flexGrow: 1 }}>
-            {canEquip ? (
-              <LocationAutocomplete
-                location={location}
-                setLocation={setLocation}
-                filter={filter}
-                autoCompleteProps={{
-                  getOptionDisabled: (t) => !t.key,
-                  disableClearable: true,
-                }}
-              />
-            ) : (
-              <LocationName location={location} />
-            )}
-          </Box>
-          <Box
-            display="flex"
-            gap={1}
-            alignItems="stretch"
-            height="100%"
-            sx={{ '& .MuiButton-root': { minWidth: 0, height: '100%' } }}
-          >
-            {!!onEdit && (
-              <Tooltip
-                title={<Typography>{t('page_weapon:edit')}</Typography>}
-                placement="top"
-                arrow
-              >
-                <Button color="info" size="small" onClick={() => onEdit(id)}>
-                  <EditIcon />
-                </Button>
-              </Tooltip>
-            )}
-            {!!onDelete && (
-              <Button
-                color="error"
-                size="small"
-                onClick={() => onDelete(id)}
-                disabled={!!location || lock}
-              >
-                <DeleteForeverIcon />
-              </Button>
-            )}
-            {extraButtons}
-          </Box>
-        </Box>
-      </CardThemed>
+      <WeaponCardObj weapon={weapon} {...rest} />
     </Suspense>
+  )
+}
+
+function WeaponCardObj({
+  weapon,
+  onClick,
+  onDelete,
+  canLock = false,
+  canEquip = false,
+  lead,
+  tag,
+  passive = false,
+}: Props & { weapon: ICachedWeapon }) {
+  const { t } = useTranslation(['page_weapon', 'ui'])
+  const { t: tp } = useTranslation('page_team')
+  const database = useDatabase()
+  const { id, key, location, lock } = weapon
+  const { weaponType } = getWeaponStat(key)
+  const canWear = useCallback(
+    (ck: CharacterKey) => getCharStat(ck).weaponType === weaponType,
+    [weaponType]
+  )
+  const deleteLabel = lock
+    ? t('cantDeleteLock')
+    : location
+      ? t('cantDeleteUsed', 'A weapon someone wears can’t be deleted')
+      : t('delete', 'Delete')
+  return (
+    <GearCardRoot data-weapon-card="">
+      <GearCardBody onClick={onClick && (() => onClick(id))}>
+        <BootstrapTooltip
+          placement="top"
+          disableInteractive
+          enterDelay={500}
+          enterNextDelay={500}
+          {...quickTooltipProps}
+          title={<WeaponDetails weapon={weapon} />}
+        >
+          <span className="g-face">
+            <WeaponPicture weapon={weapon} />
+            <span className="g-stats">
+              <span className="g-name">
+                <WeaponName weaponKey={key} />
+              </span>
+              <span className="g-type">
+                <img src={imgAssets.weaponTypes[weaponType]} alt="" />
+                {t(`weaponType.${weaponType}`)}
+              </span>
+              <span className="g-two">
+                <WeaponStatLines weapon={weapon} t={tp} />
+              </span>
+            </span>
+          </span>
+        </BootstrapTooltip>
+        {passive && weaponHasRefinement(key) && (
+          <span className="g-set">
+            <WeaponPassiveText weapon={weapon} />
+          </span>
+        )}
+      </GearCardBody>
+      {canLock ? (
+        <button
+          type="button"
+          className="g-btn g-lock"
+          data-off={!lock || undefined}
+          aria-pressed={lock}
+          aria-label={t('ui:locked')}
+          title={lock ? t('ui:locked') : t('ui:unlocked')}
+          onClick={() => database.weapons.set(id, { lock: !lock })}
+        >
+          {lock ? <LockRoundedIcon /> : <LockOpenRoundedIcon />}
+        </button>
+      ) : (
+        lock && (
+          <span className="g-btn g-lock" title={t('ui:locked')}>
+            <LockRoundedIcon />
+          </span>
+        )
+      )}
+      <div className="g-bar">
+        {lead ?? (
+          <WearerButton
+            location={location}
+            setLocation={
+              canEquip
+                ? (location) => database.weapons.set(id, { location })
+                : undefined
+            }
+            filter={canWear}
+            required={!!location}
+          />
+        )}
+        {onDelete && (
+          <button
+            type="button"
+            className="g-btn g-danger"
+            disabled={lock || !!location}
+            aria-label={deleteLabel}
+            title={deleteLabel}
+            onClick={() => onDelete(id)}
+          >
+            <DeleteOutlineRoundedIcon />
+          </button>
+        )}
+        {tag}
+      </div>
+    </GearCardRoot>
   )
 }

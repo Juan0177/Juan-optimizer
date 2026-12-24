@@ -1,15 +1,30 @@
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import { countedSwitches } from '@genshin-optimizer/engine/team'
 import type {
   ArtCharDatabase,
+  Team,
   TeamOpt,
+  TeamOptAttack,
+  TeamOptBuffRef,
+  TeamOptEnergyMember,
   TeamOptKqm,
 } from '@genshin-optimizer/gi/db'
-import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
+import {
+  defaultTeamOptKqm,
+  initTeamOpt,
+  teamOptEnergyRotationFields,
+} from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { useCallback, useMemo } from 'react'
 
 /** A change to the team's Team Optimize settings: edit the draft in place, or return new ones */
 export type TeamOptUpdate = (draft: TeamOpt) => TeamOpt | void
+
+/**
+ * Saves a change to them. `byItself`: one the page makes, not the player (figures worked out again,
+ * a default filled in): the team doesn't count as edited
+ */
+export type SetTeamOpt = (update: TeamOptUpdate, byItself?: boolean) => void
 
 /** Only a current replay supplies a measured duration. Manual rotations keep their editable time. */
 export function rotationTimeReadout(
@@ -40,15 +55,87 @@ export function useTeamOpt(teamId: string) {
         : (stored ?? initTeamOpt()),
     [stored]
   )
-  const setTeamOpt = useCallback(
-    (update: TeamOptUpdate) =>
-      database.teams.set(teamId, (team) => {
+  const setTeamOpt = useCallback<SetTeamOpt>(
+    (update, byItself) => {
+      const save = (team: Team) => {
         const draft = structuredClone(team.teamOpt ?? initTeamOpt())
         team.teamOpt = update(draft) ?? draft
-      }),
+      }
+      if (byItself) database.teams.initializeSettings(teamId, save)
+      else database.teams.set(teamId, save)
+    },
     [database, teamId]
   )
   return [teamOpt, setTeamOpt] as const
+}
+
+/**
+ * Whether a result found with `run`'s settings is up to date for `now` (`teamOptRunKey`). One found
+ * before the rotation kept the buffs it times is compared without its attacks' buff states: the
+ * same rotation, played again since, lists more of them. `sameRotation`: the run played the
+ * rotation written now, so what follows from it and the gear says nothing (equipping the result
+ * plays it again): only what is set by hand is compared.
+ */
+export function sameRunSettings(
+  run: TeamOpt,
+  now: TeamOpt,
+  sameRotation = false
+): boolean {
+  if (sameRotation)
+    return teamOptRunKey(setByHand(run)) === teamOptRunKey(setByHand(now))
+  if (teamOptRunKey(run) === teamOptRunKey(now)) return true
+  if (run.rotationBuffs || !now.rotationBuffs) return false
+  const plain = (teamOpt: TeamOpt) =>
+    teamOptRunKey({
+      ...teamOpt,
+      attacks: Object.fromEntries(
+        Object.entries(teamOpt.attacks).map(([key, list]) => [
+          key,
+          list?.map(
+            ({
+              states: _states,
+              limits: _limits,
+              statSnapshots: _snapshots,
+              reactionContributorStates: _contributors,
+              ...attack
+            }): TeamOptAttack => attack
+          ),
+        ])
+      ),
+    })
+  return plain(run) === plain(now)
+}
+
+/** The settings without what a written rotation fills in: its attacks and its Energy as played */
+function setByHand(teamOpt: TeamOpt): TeamOpt {
+  const { energyCalculator, ...settings } = teamOpt
+  if (!energyCalculator) return { ...settings, attacks: {} }
+  const {
+    timeline: _timeline,
+    opening: _opening,
+    nightsoulBursts: _nightsoulBursts,
+    electroInterval,
+    ...calculator
+  } = energyCalculator
+  return {
+    ...settings,
+    attacks: {},
+    energyCalculator: {
+      ...calculator,
+      rotationTime: 0,
+      electroInterval: calculator.edited?.includes('electroInterval')
+        ? electroInterval
+        : 0,
+      members: Object.fromEntries(
+        Object.entries(calculator.members).map(([key, member]) => {
+          const set: Partial<TeamOptEnergyMember> = { ...member }
+          for (const field of teamOptEnergyRotationFields)
+            if (!member.edited?.includes(field)) delete set[field]
+          return [key, set as TeamOptEnergyMember]
+        })
+      ),
+    },
+  }
 }
 
 /**
@@ -56,7 +143,13 @@ export function useTeamOpt(teamId: string) {
  * rotation time), as JSON with the keys sorted. A result found with another key is out of date.
  */
 export function teamOptRunKey(teamOpt: TeamOpt): string {
-  const { rotationTime: _shownOnly, kqm: _kqmOnly, ...rest } = teamOpt
+  const {
+    rotationTime: _shownOnly,
+    kqm: _kqmOnly,
+    // (each attack lists the ones that are on)
+    rotationBuffs: _inAttacks,
+    ...rest
+  } = teamOpt
   // (the Favonius CRIT chances follow the builds, saved again once a result's gear is equipped:
   // the builds' changes are told apart, so equipping the result never outdates it; so do a
   // member's Shimenawa triggers, the rotation's for whatever it wears)
@@ -96,15 +189,25 @@ export function inventoryRequirementsKey(
 /**
  * What a result's damage reads outside its settings and gear: each member's level, constellation
  * and talents, and their own switches, bonus stats, infusion, hit mode and reaction; the team's
- * switches. A change since a run is what Recalculate updates its damage for.
+ * switches (none for what its rotation times). A change since a run is what Recalculate updates its
+ * damage for. `everySwitch`: as results kept it before the rotation kept the buffs it times.
  */
-export function damageInputsKey(database: ArtCharDatabase, teamId: string) {
+export function damageInputsKey(
+  database: ArtCharDatabase,
+  teamId: string,
+  everySwitch = false
+) {
   const team = database.teams.get(teamId)
+  const teamOpt = everySwitch ? undefined : team?.teamOpt
   return sortedJson({
     members: (team?.loadoutData ?? []).map((datum) => {
       const member = database.teamChars.get(datum?.teamCharId)
       if (!member) return null
-      const char = database.chars.get(member.key)
+      const build =
+        datum?.buildType === 'tc'
+          ? database.buildTcs.get(datum.buildTcId)
+          : undefined
+      const char = build?.character ?? database.chars.get(member.key)
       const { conditional, bonusStats, infusionAura, hitMode, reaction } =
         member
       return {
@@ -114,14 +217,16 @@ export function damageInputsKey(database: ArtCharDatabase, teamId: string) {
           constellation: char.constellation,
           talent: char.talent,
         },
-        conditional,
+        conditional:
+          conditional && countedSwitches(teamOpt, member.key, conditional),
         bonusStats,
         infusionAura,
         hitMode,
         reaction,
       }
     }),
-    conditional: team?.conditional,
+    conditional:
+      team?.conditional && countedSwitches(teamOpt, 'team', team.conditional),
     enemyPreset: team?.enemyPreset,
     enemyOverride: team?.enemyOverride,
     fullEnergy: team?.fightSettings?.fullEnergy,
@@ -205,8 +310,27 @@ export const kqmRotationUpdate =
       if (teamOpt[key] !== undefined)
         (result as unknown as Record<string, unknown>)[key] = teamOpt[key]
     }
+    // (Team optimize's own; KQM's switches hold what its rotation times)
+    if (teamOpt.rotationBuffs) result.rotationBuffs = teamOpt.rotationBuffs
+    else delete result.rotationBuffs
     return result
   }
+
+/**
+ * KQM's own switches for `buffs` off (in place): attacks that list those buffs wherever they are on
+ * (`TeamOpt.rotationBuffs`) were copied to its rotation
+ */
+export function clearKqmSwitches(
+  kqm: TeamOptKqm | undefined,
+  buffs: readonly TeamOptBuffRef[] | undefined
+) {
+  for (const { owner, path } of buffs ?? []) {
+    const switches = (
+      owner === 'team' ? kqm?.teamConditional : kqm?.passives?.[owner]
+    ) as Record<string, Record<string, string>> | undefined
+    delete switches?.[path[0]]?.[path[1]]
+  }
+}
 
 /**
  * The KQM tab's own rotation, set up from Team optimize's the first time (a copy: the two are

@@ -34,8 +34,7 @@ import {
   buildBeforeTc,
   previousBuildDatum,
 } from '../CharacterDisplay/Tabs/TabTheorycraft/buildBeforeTc'
-import { characterLevelsText } from './BuildCharacterNotice'
-import { buildCharacterGap } from './buildCharacter'
+import { levelsChoice, switchLevels } from './buildLevels'
 import { DirectStatsEnkaImport } from './DirectStatsEnkaImport'
 import { DirectStatsEquipment } from './DirectStatsEquipment'
 import {
@@ -46,6 +45,7 @@ import {
   statNumber,
 } from './directStatsDraft'
 import type { EnkaTeamStatDrafts } from './directStatsEnka'
+import { LevelsPair } from './LevelsPair'
 import { MemberAvatar } from './MemberAvatar'
 import { focusSx, hairline, numSx, tokens, type } from './ui'
 
@@ -84,7 +84,7 @@ export function DirectStatsButton({
         fullScreen={phone}
         maxWidth="md"
         aria-labelledby="direct-stats-title"
-        PaperProps={{ sx: { borderRadius: { xs: 0, sm: 3 } } }}
+        PaperProps={{ sx: { borderRadius: { xs: 0, sm: 2 } } }}
       >
         <DialogTitle
           id="direct-stats-title"
@@ -262,7 +262,7 @@ function DirectStatsEditor({
 
   const character = draft.build.character ?? database.chars.get(characterKey)
   const page = database.chars.get(characterKey)
-  const pageGap = buildCharacterGap({ character }, page)
+  const levels = levelsChoice(draft.build, page)
 
   return (
     <>
@@ -293,7 +293,7 @@ function DirectStatsEditor({
                 px: { xs: 0.5, sm: 1 },
                 py: 0.75,
                 border: hairline,
-                borderRadius: 2,
+                borderRadius: 1,
                 alignItems: 'center',
                 textTransform: 'none',
                 color: 'text.secondary',
@@ -377,9 +377,11 @@ function DirectStatsEditor({
               <Stack spacing={1.5}>
                 <Stack
                   direction="row"
-                  alignItems="baseline"
-                  gap={1}
+                  alignItems="center"
                   flexWrap="wrap"
+                  columnGap={1.25}
+                  rowGap={0.75}
+                  minHeight={32}
                 >
                   <Typography component="h2" sx={type.section}>
                     <CharacterName
@@ -387,82 +389,44 @@ function DirectStatsEditor({
                       gender={gender}
                     />
                   </Typography>
-                  {character && (
+                  {character && !levels?.differs.level && (
                     <Typography sx={{ ...type.label, ...numSx }}>
-                      {t(
-                        'teamOpt.directStats.characterLevel',
-                        'Lv. {{level}} · C{{constellation}} · Talents {{auto}}/{{skill}}/{{burst}}',
-                        {
-                          level: character.level,
-                          constellation: character.constellation,
-                          ...character.talent,
-                        }
-                      )}
+                      {levels
+                        ? `${t('teamOpt.result.levelShort', 'Lv.')} ${character.level}`
+                        : t(
+                            'teamOpt.directStats.characterLevel',
+                            'Lv. {{level}} · C{{constellation}} · Talents {{auto}}/{{skill}}/{{burst}}',
+                            {
+                              level: character.level,
+                              constellation: character.constellation,
+                              ...character.talent,
+                            }
+                          )}
                     </Typography>
                   )}
-                </Stack>
-                {pageGap && page && character && (
-                  <Stack
-                    role="status"
-                    direction="row"
-                    alignItems="center"
-                    flexWrap="wrap"
-                    columnGap={1}
-                  >
-                    <Typography
-                      variant="body2"
-                      sx={{ color: 'warning.main', ...numSx }}
-                    >
-                      {t('teamOpt.directStats.pageGap', {
-                        defaultValue:
-                          'These stats are for {{build}}; the character page has {{page}}.',
-                        build: characterLevelsText(
-                          t,
-                          pageGap.build,
-                          pageGap.talents
-                        ),
-                        page: characterLevelsText(
-                          t,
-                          pageGap.page,
-                          pageGap.talents
-                        ),
-                      })}
-                    </Typography>
-                    <Button
-                      size="small"
-                      color="warning"
-                      onClick={() =>
+                  {levels && page && (
+                    <LevelsPair
+                      choice={levels}
+                      label={t('levels.of', 'Levels')}
+                      names={{
+                        build: t('levels.thisBuild', 'This build'),
+                        character: t('levels.mine', 'Mine'),
+                      }}
+                      onChange={(at) =>
                         setEdits((current) => {
                           const now = current[teamCharId] ?? initial[teamCharId]
                           return {
                             ...current,
                             [teamCharId]: {
                               ...now,
-                              build: {
-                                ...now.build,
-                                character: {
-                                  ...character,
-                                  constellation: page.constellation,
-                                  talent: { ...page.talent },
-                                },
-                              },
+                              build: switchLevels(now.build, at, page),
                             },
                           }
                         })
                       }
-                      sx={{ py: 0, minWidth: 0 }}
-                    >
-                      {t('teamOpt.buildCharacter.use', {
-                        defaultValue: 'Use {{page}}',
-                        page: characterLevelsText(
-                          t,
-                          pageGap.page,
-                          pageGap.talents
-                        ),
-                      })}
-                    </Button>
-                  </Stack>
-                )}
+                    />
+                  )}
+                </Stack>
                 {error === teamCharId && (
                   <Alert severity="error">
                     {t(

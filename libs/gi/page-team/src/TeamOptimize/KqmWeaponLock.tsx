@@ -36,6 +36,7 @@ import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mainStatLabel } from './format'
 import { MemberAvatar } from './MemberAvatar'
+import { ease, reducedMotion } from './motion'
 import { WeaponThumb } from './TeamOptResults'
 import { focusSx, hairline, numSx, quickSx, Segmented, tokens } from './ui'
 
@@ -224,7 +225,7 @@ export function CharacterWeaponPicker({
           flexShrink: 0,
           width: 32,
           height: 32,
-          borderRadius: 1.5,
+          borderRadius: 1,
           color: 'text.disabled',
           '&:hover': {
             color: 'text.primary',
@@ -367,7 +368,7 @@ export function CharacterWeaponPicker({
             bgcolor: tokens.raised,
             backgroundImage: 'none',
             border: hairline,
-            borderRadius: 2,
+            borderRadius: 1,
             overflow: 'hidden',
           },
         }}
@@ -411,7 +412,7 @@ export function CharacterWeaponPicker({
             sx={{
               '& .MuiInputBase-root': {
                 fontSize: 13,
-                borderRadius: 1.25,
+                borderRadius: 1,
                 bgcolor: tokens.inset,
                 pl: 1,
               },
@@ -446,7 +447,7 @@ export function CharacterWeaponPicker({
                     width: 26,
                     height: 26,
                     flexShrink: 0,
-                    borderRadius: 1.5,
+                    borderRadius: 1,
                     display: 'grid',
                     placeItems: 'center',
                     border: `1.5px dashed ${
@@ -478,10 +479,8 @@ export function CharacterWeaponPicker({
                   pt: 0.75,
                   pb: 0.25,
                   bgcolor: tokens.raised,
-                  fontSize: 10.5,
-                  fontWeight: 650,
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase',
+                  fontSize: 12,
+                  fontWeight: 600,
                   color: 'text.disabled',
                   ...numSx,
                 }}
@@ -655,9 +654,14 @@ export function LockOption({
         gap: 1,
         px: 0.75,
         py: 0.5,
-        borderRadius: 1.25,
+        borderRadius: 0.75,
         textAlign: 'left',
         opacity: disabled ? 0.4 : 1,
+        transition: 'background-color .12s',
+        ...(multi && {
+          contentVisibility: 'auto',
+          containIntrinsicSize: 'auto 34px',
+        }),
         bgcolor: active ? alpha(theme.palette.text.primary, 0.07) : undefined,
         '&:hover': { bgcolor: alpha(theme.palette.text.primary, 0.07) },
         // (the choice: a lighter row)
@@ -666,16 +670,27 @@ export function LockOption({
         }),
       })}
     >
-      {multi &&
-        (selected ? (
+      {multi && (
+        // (the tick springs in over its empty box)
+        <Box
+          sx={{
+            display: 'grid',
+            flexShrink: 0,
+            '& svg': { gridArea: '1 / 1', fontSize: 17 },
+          }}
+        >
+          <CheckBoxOutlineBlankIcon sx={{ color: 'text.disabled' }} />
           <CheckBoxIcon
-            sx={{ fontSize: 17, color: 'primary.main', flexShrink: 0 }}
+            sx={{
+              color: 'primary.main',
+              opacity: selected ? 1 : 0,
+              transform: selected ? 'none' : 'scale(.5)',
+              transition: `transform .22s ${ease.spring}, opacity .1s`,
+              [reducedMotion]: { transition: 'none' },
+            }}
           />
-        ) : (
-          <CheckBoxOutlineBlankIcon
-            sx={{ fontSize: 17, color: 'text.disabled', flexShrink: 0 }}
-          />
-        ))}
+        </Box>
+      )}
       <Box sx={{ display: 'flex', opacity: dim ? 0.55 : 1 }}>{icon}</Box>
       <Typography
         sx={{

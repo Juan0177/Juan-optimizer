@@ -21,24 +21,27 @@ import {
   sensitivityTalents,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
-import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import { memberCharacter, teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt, TeamOptSavedSensitivity } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { bentoTileSx, CharacterName, TILE } from '@genshin-optimizer/gi/ui'
+import type { Theme } from '@mui/material'
 import { alpha, Box, ButtonBase, Skeleton, Typography } from '@mui/material'
+import type { SystemStyleObject } from '@mui/system'
 import type { ReactNode } from 'react'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { whenIdle } from '../whenIdle'
 import { MemberAvatar } from './MemberAvatar'
 import { bloomInSx, finePointer } from './motion'
 import {
-  capsLabelSx,
   focusSx,
   hairline,
   numSx,
   quickSx,
+  smallLabelSx,
   tokens,
   type,
 } from './ui'
@@ -98,22 +101,7 @@ export const levelsFor = (kqm: boolean, levels: readonly number[]) =>
 const levelOfMember = (
   database: ReturnType<typeof useDatabase>,
   member: TeamOptMember
-) =>
-  (member.isTc
-    ? database.buildTcs.get(member.loadoutDatum.buildTcId)?.character?.level
-    : undefined) ??
-  database.chars.get(member.characterKey)?.level ??
-  KQM_LEVEL
-
-/** Runs `fn` when the page is idle (a timeout where idle callbacks are missing) */
-function whenIdle(fn: () => void): () => void {
-  if (typeof requestIdleCallback === 'function') {
-    const id = requestIdleCallback(fn, { timeout: 400 })
-    return () => cancelIdleCallback(id)
-  }
-  const id = setTimeout(fn, 16)
-  return () => clearTimeout(id)
-}
+) => memberCharacter(database, member)?.level ?? KQM_LEVEL
 
 /**
  * What each change to each member is worth to the team (see `teamSensitivity`, and
@@ -287,9 +275,9 @@ function useTeamSensitivity(
         }
         const done = next >= jobs.length
         publish(done)
-        if (!done) cancel = whenIdle(step)
+        if (!done) cancel = whenIdle(step, 400)
       }
-      cancel = whenIdle(step)
+      cancel = whenIdle(step, 400)
     }
     if (!jobs.length) {
       if (start?.done) setValue(start)
@@ -560,8 +548,8 @@ export function TeamSensitivity({
               backgroundImage: `linear-gradient(${alpha(theme.palette.text.primary, 0.04)}, ${alpha(theme.palette.text.primary, 0.04)})`,
             },
             // the hovered cell's column too (a crosshair): its tiles ringed, its member's name lit
-            [finePointer]: Object.fromEntries(
-              members.flatMap((_, i) => [
+            [finePointer]: Object.fromEntries<SystemStyleObject<Theme>>(
+              members.flatMap((_, i): [string, SystemStyleObject<Theme>][] => [
                 [
                   `&:has(tbody tr.row > td:nth-child(${i + 2}):hover) tbody tr.row > td:nth-child(${i + 2}) > div`,
                   {
@@ -651,7 +639,7 @@ export function TeamSensitivity({
                     scope="rowgroup"
                     sx={{
                       ...stickySx,
-                      ...capsLabelSx,
+                      ...smallLabelSx,
                       textAlign: 'left',
                       whiteSpace: 'nowrap',
                     }}
@@ -921,7 +909,7 @@ function BestLine({
         mb: 1.25,
         px: 1.5,
         py: 1,
-        borderRadius: '14px',
+        borderRadius: '12px',
         bgcolor: alpha(giTokens.parchment, 0.03),
         border: `1px solid ${alpha(giTokens.parchment, 0.05)}`,
         ...(shown && {
@@ -935,7 +923,7 @@ function BestLine({
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
               component="span"
-              sx={{ ...capsLabelSx, display: 'block' }}
+              sx={{ ...smallLabelSx, display: 'block' }}
             >
               {t('teamOpt.sens.bestLabel', 'Best next step')}
             </Typography>

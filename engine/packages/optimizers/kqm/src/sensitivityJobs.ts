@@ -38,7 +38,7 @@ export interface SensitivityArgs {
   teamOpt: TeamOpt
   /** A Team optimize result, or KQM's */
   subject:
-    | { kqm: KqmResult }
+    | { kqm: Pick<KqmResult, 'builds' | 'constellations' | 'played'> }
     | {
         result: Pick<
           TeamOptResult,

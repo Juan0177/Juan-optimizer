@@ -43,7 +43,14 @@ import { MemberAvatar } from '../TeamOptimize/MemberAvatar'
 import { DialogHead } from '../TeamOptimize/OptionTile'
 import { laneColor } from '../TeamOptimize/RotationTimeline'
 import { kqmRunRotation, teamRunRotation } from '../TeamOptimize/rotationReplay'
-import { focusSx, hairline, numSx, tokens, type } from '../TeamOptimize/ui'
+import {
+  focusSx,
+  hairline,
+  memberName,
+  numSx,
+  tokens,
+  type,
+} from '../TeamOptimize/ui'
 import { GcsimMark } from '../TeamOptimize/WriterToolbar'
 import {
   firstExportOption,
@@ -235,7 +242,7 @@ function GcsimContent({
     .filter(Boolean)
     .join(' · ')
   // (members a sim doesn't have yet: it stops at their first line)
-  const nameOf = (key: CharacterKey) => i18n.t(`charNames_gen:${key}`)
+  const nameOf = (key: CharacterKey) => memberName(t, key, gender)
   const kqmsimOnly = chosen
     .filter((c) => GCSIM_ROSTER[c.characterKey] === 'kqmsim')
     .map((c) => nameOf(c.characterKey))

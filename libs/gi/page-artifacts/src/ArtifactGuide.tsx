@@ -1,33 +1,42 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
-import CloseIcon from '@mui/icons-material/Close'
+import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
+import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { initialFilterOption } from '@genshin-optimizer/gi/schema'
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline'
-import {
-  Button,
-  CardContent,
-  Divider,
-  IconButton,
-  Skeleton,
-  Typography,
-} from '@mui/material'
-import { Suspense, useCallback } from 'react'
+import { Box, Button, IconButton, Skeleton, Typography } from '@mui/material'
+import { lazy, Suspense, useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import ArtifactInfoDisplay from './InfoDisplay'
 
-// Same key the old info bar (InfoComponent) used, so people who have seen the guide still skip it.
-const shownKey = 'infoShown_artifactPage'
+const ArtifactInfoDisplay = lazy(() =>
+  import('./InfoDisplay/index.js').then((m) => ({
+    default: m.ArtifactInfoDisplay,
+  }))
+)
 
-/** Header button that opens the artifact guide; the guide opens by itself on the first visit. */
+/** What the page's figures mean, and how to find artifacts to feed */
 export function ArtifactGuideButton() {
   const { t } = useTranslation(['artifact', 'ui'])
-  const [open, onOpen, onClose] = useBoolState(
-    localStorage.getItem(shownKey) !== 'true'
-  )
-  const close = useCallback(() => {
+  const database = useDatabase()
+  const [open, onOpen, onClose] = useBoolState()
+  const titleId = useId()
+  const showFodder = () => {
+    database.displayArtifact.set({
+      filterOption: {
+        ...initialFilterOption(),
+        levelHigh: 8,
+        locked: ['unlocked'],
+        showEquipped: false,
+      },
+      effFilter: allSubstatKeys.filter(
+        (key) => !['hp', 'def', 'enerRech_'].includes(key)
+      ),
+      sortType: 'mefficiency',
+      ascending: true,
+    })
     onClose()
-    localStorage.setItem(shownKey, 'true')
-  }, [onClose])
-
+  }
   return (
     <>
       <Button
@@ -35,35 +44,48 @@ export function ArtifactGuideButton() {
         color="inherit"
         startIcon={<HelpOutlineIcon />}
         onClick={onOpen}
+        aria-label={t('header.guide')}
+        // (a phone: its icon alone, so the page's buttons stay on one row)
+        sx={{
+          minWidth: 0,
+          px: { xs: 1, sm: 2 },
+          '& .MuiButton-startIcon': {
+            ml: { xs: 0, sm: '-4px' },
+            mr: { xs: 0, sm: 1 },
+          },
+        }}
       >
-        {t('header.guide')}
+        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+          {t('header.guide')}
+        </Box>
       </Button>
       <ModalWrapper
-        containerProps={{ maxWidth: 'xl' }}
+        containerProps={{ maxWidth: 'md' }}
         open={open}
-        onClose={close}
+        onClose={onClose}
+        aria-labelledby={titleId}
       >
-        <CardThemed>
-          <CardContent sx={{ py: 1, display: 'flex', alignItems: 'center' }}>
-            <Typography variant="h6">{t('info.title')}</Typography>
+        <CardThemed sx={{ px: { xs: 1.5, sm: 3 }, pt: 1.5, pb: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Typography
+              id={titleId}
+              component="h2"
+              variant="h6"
+              sx={{ flexGrow: 1 }}
+            >
+              {t('info.heading', 'Artifact guide')}
+            </Typography>
             <IconButton
-              onClick={close}
-              sx={{ ml: 'auto' }}
+              onClick={onClose}
               aria-label={t('ui:close')}
+              sx={{ mr: -1 }}
             >
-              <CloseIcon />
+              <CloseRoundedIcon />
             </IconButton>
-          </CardContent>
-          <Divider />
-          <CardContent>
-            <Suspense
-              fallback={
-                <Skeleton variant="rectangular" width="100%" height={500} />
-              }
-            >
-              <ArtifactInfoDisplay />
-            </Suspense>
-          </CardContent>
+          </Box>
+          <Suspense fallback={<Skeleton variant="rounded" height={600} />}>
+            <ArtifactInfoDisplay onShowExample={showFodder} />
+          </Suspense>
         </CardThemed>
       </ModalWrapper>
     </>

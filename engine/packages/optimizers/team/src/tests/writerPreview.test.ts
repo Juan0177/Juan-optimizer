@@ -2,6 +2,7 @@ import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import { STEADY_REPEATS } from '@genshin-optimizer/engine/sim'
 import {
+  assumeRotation,
   parseTiming,
   replayWithEnergy,
   simTeamOf,
@@ -14,6 +15,7 @@ import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { afterEach, expect, it, vi } from 'vitest'
 import { evaluateTeamRotation } from '../evaluate'
+import { memberSubstats } from '../memberTarget'
 import type { WriterMessage, WriterReply } from '../writerJobs'
 import { runWriterJob, teamEnergyOf } from '../writerJobs'
 import {
@@ -21,6 +23,7 @@ import {
   previewEvaluation,
   previewMeasurement,
   previewRotation,
+  previewSubstats,
 } from '../writerPreview'
 
 function input(equipped = true) {
@@ -165,6 +168,30 @@ it('round-trips the counted and whole plays, damage, ER and timed gauges through
   expect(worker.messages[4]).toHaveProperty('snapshot.entries')
   vi.advanceTimersByTime(16000)
   expect(worker.terminate).toHaveBeenCalledOnce()
+})
+
+it('finds the substats that count for a member, once the team has a rotation', async () => {
+  const args = input()
+  const { database, teamId, gender } = args
+  vi.stubGlobal(
+    'Worker',
+    vi.fn(() => new LocalWorker())
+  )
+  vi.useFakeTimers()
+  const find = () =>
+    previewSubstats(database, teamId, gender, 'Varka', undefined, keep)
+  expect(await find()).toBeUndefined()
+  const attacks = simulateWritten(args)!.attacks!
+  // (the worker's copy of the team does not have what the page assumes for it)
+  assumeRotation(database, teamId, { attacks })
+  expect((await find())?.by).toBe('assumed')
+  database.teams.set(teamId, { teamOpt: { ...initTeamOpt(), attacks } })
+  const found = await find()
+  expect(found?.by).toBe('team')
+  expect(found?.keys).toContain('critRate_')
+  expect(found).toEqual(memberSubstats(database, teamId, gender, 'Varka'))
+  // (the worker is let go before the next test's)
+  vi.advanceTimersByTime(16000)
 })
 
 it('skips obsolete drafts and falls back to the same play when a worker cannot start', async () => {

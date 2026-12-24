@@ -67,7 +67,6 @@ const card = async (lng: 'en' | 'it', stats?: (KqmMemberStats | undefined)[]) =>
     locale: lng,
   })
 
-
 describe('kqmStandardNote', () => {
   it('says the artifacts’ rolls beside KQM’s talents, in the reader’s language', async () => {
     expect(kqmStandardNote(await tIn('it'), 10, 'Ottimo')).toBe(
@@ -168,15 +167,15 @@ describe('KQM card details (the detailed view)', () => {
     expect(d.mains).toStrictEqual([
       { slot: 'Sands', stat: 'ATK%' },
       { slot: 'Goblet', stat: 'Electro DMG Bonus' },
-      { slot: 'Circlet', stat: 'Crit Rate' },
+      { slot: 'Circlet', stat: 'CRIT Rate' },
     ])
     expect(d.stats.map((s) => [s.label, s.value])).toStrictEqual([
       ['HP', '18,420'],
       ['ATK', '2,315'],
       ['DEF', '812'],
       ['Elemental Mastery', '80'],
-      ['Crit Rate', '70.5%'],
-      ['Crit DMG', '172.0%'],
+      ['CRIT Rate', '70.5%'],
+      ['CRIT DMG', '172.0%'],
       ['Energy Recharge', '128.0%'],
       ['Electro DMG Bonus', '46.6%'],
     ])

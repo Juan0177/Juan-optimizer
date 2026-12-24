@@ -185,7 +185,6 @@ describe('KQM two-member Energy and hand-over moves', () => {
         ...teamOpt,
         kqm: {
           ...teamOpt.kqm!,
-          fullSearch: true,
           lockedWeapons: {
             Zibai: [
               { key: 'FavoniusSword', refinement: 5 },
@@ -225,7 +224,6 @@ describe('KQM two-member Energy and hand-over moves', () => {
         ...teamOpt,
         kqm: {
           ...teamOpt.kqm!,
-          fullSearch: true,
           lockedWeapons: {
             Zibai: [
               { key: 'FavoniusSword', refinement: 5 },
@@ -267,7 +265,6 @@ describe('KQM two-member Energy and hand-over moves', () => {
         ...teamOpt,
         kqm: {
           ...teamOpt.kqm!,
-          fullSearch: true,
           lockedWeapons: {
             Nefer: [
               { key: 'SacrificialFragments', refinement: 5 },
@@ -309,7 +306,6 @@ describe('KQM two-member Energy and hand-over moves', () => {
         ...teamOpt,
         kqm: {
           ...teamOpt.kqm!,
-          fullSearch: true,
           lockedWeapons: {
             Skirk: [
               { key: 'SacrificialSword', refinement: 5 },

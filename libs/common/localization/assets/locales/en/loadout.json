@@ -13,7 +13,7 @@
     "rankMobile": "#",
     "rank": "Rank #",
     "desc": "Target Description",
-    "noReaction": "No Reactions"
+    "noReaction": "No reactions"
   },
   "mTargetImport": {
     "invalid": "Invalid Multi-Optimization Config",
@@ -22,12 +22,12 @@
     "button": "Import Multi-Opt",
     "title": "Import Multi-Opt",
     "desc": "Import a Multi-opt in JSON form below.",
-    "label": "JSON Data",
+    "label": "JSON data",
     "placeholder": "Paste your Team JSON here",
     "import": "Import"
   },
   "showFormulas": {
-    "title": "Formulas & Calculations"
+    "title": "Formulas & calculations"
   },
   "loDropdown": {
     "createModal": {

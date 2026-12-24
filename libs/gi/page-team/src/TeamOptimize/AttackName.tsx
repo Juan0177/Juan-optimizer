@@ -1,9 +1,8 @@
 import { SuspenseTooltip } from '@genshin-optimizer/common/ui'
-import { objPathValue } from '@genshin-optimizer/common/util'
 import type { SimHit } from '@genshin-optimizer/engine/sim'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { getDisplayHeader, resolveInfo } from '@genshin-optimizer/gi/ui'
-import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
+import type { UIData } from '@genshin-optimizer/gi/uidata'
 import type { Theme } from '@mui/material'
 import { Box, Typography } from '@mui/material'
 import { useMemo } from 'react'
@@ -20,7 +19,7 @@ export function useAttackInfo(
   const database = useDatabase()
   return useMemo(() => {
     if (!data) return undefined
-    const node = objPathValue(data.getDisplay(), path) as CalcResult | undefined
+    const node = data.getDisplayAt(path)
     if (!node?.info) return undefined
     const { name, textSuffix, variant, subVariant } = resolveInfo(node.info)
     const header = getDisplayHeader(data, path[0], database)
@@ -118,10 +117,7 @@ export function hitColor(
   hit: Pick<SimHit, 'path' | 'tag' | 'element'>
 ) {
   const played = playedVariant(hit)
-  const node =
-    played || !data
-      ? undefined
-      : (objPathValue(data.getDisplay(), hit.path) as CalcResult | undefined)
+  const node = played ? undefined : data?.getDisplayAt(hit.path)
   const { variant, subVariant } = node?.info ? resolveInfo(node.info) : {}
   // (a plain element is the one the rotation played, as `useAttackInfo` has it: Paramita's
   // infused Normal Attacks are Pyro where the display says Physical)

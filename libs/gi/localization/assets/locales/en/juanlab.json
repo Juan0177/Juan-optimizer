@@ -141,6 +141,53 @@
     "entries": [
       {
         "date": "2026-12-24",
+        "title": "Update to Stellar Optimizer 1.115.2",
+        "summary": "Stellar Optimizer 1.115.2 arrives, with a new design for the Team page, the character pages, the lists and the editors: gear, damage and the settings that count come first, and the DPS is the same everywhere.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "The Team page and the character pages are rebuilt for desktop, tablets and phones: each member's gear with every substat, its stats and its share of the team's DPS; levels, builds, artifacts and the enemy can be changed right there.",
+              "Buffs follow the team's rotation, with no switches to keep up; a team without one goes by its KQM rotation or a standard one. To set buffs yourself, open Team buffs on the Optimize tab.",
+              "Artifact benchmarks (Casual to Top) for the character's target or the team's damage, also on the Team page, in the build list and in theorycraft.",
+              "The Characters, Weapons, Artifacts and Teams lists and their editors have the new design, with the details of gear on hover.",
+              "Team optimize lets you change members, levels and gear without leaving it; the Teams list opens Team optimize or KQM directly.",
+              "A shared or exported team brings its members' levels, constellations, talents and artifacts.",
+              "Every change is saved at once, and equipping, saving, deleting and distributing rolls can be undone."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "The Team page, the character pages and Team optimize show the same DPS, which follows at once when you change a weapon, set or constellation.",
+              "KQM has one search: it tries every weapon and set you allow and ranks them all (Quick and Full are gone).",
+              "Pages and lists open, scroll, sort and search much faster, also with a large inventory.",
+              "Weapon and set picks in the results of Team optimize and KQM respond at once, and the DPS follows a moment later without holding up the page.",
+              "Settings, Archive, Tools, Scanners and Documentation match the rest of the site; large numbers have their thousands apart."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Closing the character picker no longer creates or changes a team.",
+              "Moving a member no longer changes the damage of attacks entered by hand.",
+              "A member on a theorycraft or imported build without levels of its own plays at its character's constellation, not C0.",
+              "Tools: the resin counter counts up by itself and the server's date is right in every time zone.",
+              "A new team in KQM runs as soon as the ER of its first rotation is worked out; on tablets the rotation keeps the full width."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Our customizations kept in the new design: the site's three themes, the tighter corners, the side bar, the feedback button and crash reports to JuanLab, sending builds to gc-web, the UID import, the rotation timeline and our KQM customizations (sharing, comparing picks, energy calculator).",
+              "The home page stays Juan-optimizer's, with Stellar's new getting-started card.",
+              "The 435 new texts from Stellar are translated into Italian, plus 6 updated (screenshot queue, resin counter, EXP books, theorycraft graph)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Constellations in Find the best teams",
         "summary": "In Find the best teams, choose the constellation of characters without a complete build.",
         "sections": [
@@ -161,12 +208,12 @@
             "kind": "juanlab",
             "items": [
               "**Find the best teams**, in Team optimize and KQM Theorycrafting: characters with a weapon and 5 artifacts join with their own build, unchanged, the others with a TC build at the rolls you choose. A result can be saved as a new team, with its rotation."
-              ]
-            }
-          ]
-        },
-        {
-          "date": "2026-12-24",
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Update to Stellar Optimizer 1.114.2",
         "summary": "Stellar Optimizer 1.114.2 arrives: KQM's Full mode does far less work and finds the same builds, and a run gives the same results whatever order its searches finish in.",
         "sections": [

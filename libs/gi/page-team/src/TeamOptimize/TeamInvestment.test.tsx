@@ -366,6 +366,25 @@ describe('TeamInvestment panel', () => {
     })
   })
 
+  it('starts from the character’s constellation for a theorycraft build without levels', () => {
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamInvestment
+          teamId="team_invest_tc"
+          members={[
+            makeMember('Furina'),
+            { ...makeMember('Bennett'), isTc: true },
+          ]}
+          mode="inventory"
+          setup={initTeamOpt()}
+          result={makeResult()}
+          rotationTime={20}
+        />
+      </ThemeProvider>
+    )
+    expect(screen.getByText(/C0 \S*Furina · C6 \S*Bennett/)).toBeTruthy()
+  })
+
   it('reuses the team plan for both exports and loads C0–C6 personal damage only on demand', async () => {
     const ref = createRef<() => void>()
     const result: KqmResult = {

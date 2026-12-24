@@ -31,5 +31,16 @@
     "error": "Non è stato possibile inviarla. Controlla la connessione e riprova.",
     "limited": "Troppe segnalazioni per ora: riprova più tardi.",
     "whatPublic": "Invia l'errore, i dettagli di questa pagina e i tuoi ultimi clic. Quello che scrivi diventa una issue pubblica su GitHub; i dettagli li vede solo chi gestisce il sito."
+  },
+  "crash": {
+    "again": "Se continua a succedere",
+    "body": "Ricarica la pagina per continuare. I tuoi dati restano salvati in questo browser.",
+    "copied": "Copiato",
+    "copy": "Copia",
+    "deleteDetail": "Vengono eliminati tutti e quattro i database e le impostazioni di questo browser. Scarica prima i database per tenerne una copia.",
+    "details": "Dettagli dell’errore",
+    "home": "Apri la home",
+    "update": "È uscita una versione più recente, che potrebbe già risolvere il problema. I tuoi dati restano salvati in questo browser.",
+    "updateButton": "Aggiorna e ricarica"
   }
 }

@@ -5,25 +5,27 @@ import {
   InfoTooltipInline,
   ModalWrapper,
 } from '@genshin-optimizer/common/ui'
+import { filterFunction } from '@genshin-optimizer/common/util'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
-import type {
-  ArtifactSetKey,
-  ArtifactSlotKey,
-  MainStatKey,
-} from '@genshin-optimizer/gi/consts'
+import type { ArtifactSlotKey, MainStatKey } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   allMainStatKeys,
 } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import type { FilterOption } from '@genshin-optimizer/gi/schema'
+import { initialFilterOption } from '@genshin-optimizer/gi/schema'
 import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   ArtifactCardNano,
+  ArtifactFilterDisplay,
   ArtifactSetAutocomplete,
   ExcludeIcon,
+  showUndoToast,
   statName,
 } from '@genshin-optimizer/gi/ui'
+import { artifactFilterConfigs } from '@genshin-optimizer/gi/util'
 import {
   alpha,
   Box,
@@ -33,7 +35,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material'
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   DialogHead,
@@ -44,7 +46,7 @@ import {
   TileNote,
   tileSx,
 } from './OptionTile'
-import { EmptyLine, numSx, quickSx, Segmented, type } from './ui'
+import { EmptyLine, numSx, Pill, quickSx, Segmented, type } from './ui'
 import type { TeamOptUpdate } from './useTeamOpt'
 
 /**
@@ -79,24 +81,35 @@ export function ExcludedArtsTile({
     return [...new Set(ids)].filter((id) => database.arts.get(id))
   }, [database, members, teamOpt.excludedArts, teamOpt.useExcludedArts])
 
-  const excludedSet = useMemo(() => new Set(excluded), [excluded])
-  const exclude = (id: string) =>
+  const setExcludedArts = (excludedArts: string[]) =>
     setTeamOpt((o) => {
-      o.excludedArts = [...new Set([...o.excludedArts, id])]
+      o.excludedArts = excludedArts
     })
+  const exclude = (ids: string[]) => {
+    const before = teamOpt.excludedArts
+    setExcludedArts([...new Set([...before, ...ids])])
+    return () => setExcludedArts(before)
+  }
 
   /** Put it back: off the team's list and the members' lists */
   const putBack = (ids: string[]) => {
-    setTeamOpt((o) => {
-      o.excludedArts = o.excludedArts.filter((id) => !ids.includes(id))
-    })
+    const before = teamOpt.excludedArts
+    const back = new Set(ids)
+    setExcludedArts(before.filter((id) => !back.has(id)))
+    const lists: [id: string, artExclusion: string[]][] = []
     for (const m of members) {
       const id = m.teamChar.optConfigId
       const list = database.optConfigs.get(id)?.artExclusion
-      if (list?.some((x) => ids.includes(x)))
-        database.optConfigs.set(id, {
-          artExclusion: list.filter((x) => !ids.includes(x)),
-        })
+      if (!list?.some((x) => back.has(x))) continue
+      lists.push([id, list])
+      database.optConfigs.set(id, {
+        artExclusion: list.filter((x) => !back.has(x)),
+      })
+    }
+    return () => {
+      setExcludedArts(before)
+      for (const [id, artExclusion] of lists)
+        database.optConfigs.set(id, { artExclusion })
     }
   }
 
@@ -127,32 +140,65 @@ export function ExcludedArtsTile({
         </TileLines>
       </ButtonBase>
 
-      <ModalWrapper
+      <ExcludedArtsDialog
         open={show}
         onClose={onClose}
-        containerProps={{ maxWidth: 'lg' }}
-        slotProps={stackedBackdrop}
-      >
-        <CardThemed sx={floatSx}>
-          <DialogHead
-            title={t('teamOpt.pool.excludedTitle', 'Excluded artifacts')}
-            info={t(
-              'teamOpt.pool.excludedHelp',
-              'This team is never optimized with these. Find one below, or press ⊘ on an artifact in a result.'
-            )}
-            onClose={onClose}
-          />
-          {show && (
-            <ExcludedBody
-              excluded={excluded}
-              excludedSet={excludedSet}
-              putBack={putBack}
-              exclude={exclude}
-            />
-          )}
-        </CardThemed>
-      </ModalWrapper>
+        excluded={excluded}
+        exclude={exclude}
+        putBack={putBack}
+        info={t(
+          'teamOpt.pool.excludedHelp',
+          'This team is never optimized with these. Find one below, or press ⊘ on an artifact in a result.'
+        )}
+        stacked
+      />
     </>
+  )
+}
+
+/** Changes the list of excluded artifacts, and returns what puts it back as it was */
+type ChangeExcluded = (ids: string[]) => () => void
+
+/** The artifacts a search leaves out: the list, and finding more of them */
+export function ExcludedArtsDialog({
+  open,
+  onClose,
+  info,
+  stacked,
+  ...lists
+}: {
+  open: boolean
+  onClose: () => void
+  excluded: string[]
+  exclude: ChangeExcluded
+  putBack: ChangeExcluded
+  info: string
+  /** Over another dialog */
+  stacked?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const titleId = useId()
+  return (
+    <ModalWrapper
+      open={open}
+      onClose={onClose}
+      containerProps={{ maxWidth: 'lg' }}
+      slotProps={stacked ? stackedBackdrop : undefined}
+      aria-labelledby={titleId}
+    >
+      <CardThemed sx={stacked ? floatSx : undefined}>
+        <DialogHead
+          title={
+            <span id={titleId}>
+              {t('teamOpt.pool.excludedTitle', 'Excluded artifacts')}
+            </span>
+          }
+          info={info}
+          onClose={onClose}
+        />
+        {open && <ExcludedBody {...lists} />}
+      </CardThemed>
+    </ModalWrapper>
   )
 }
 
@@ -162,17 +208,33 @@ export function ExcludedArtsTile({
  */
 function ExcludedBody({
   excluded,
-  excludedSet,
   putBack,
   exclude,
 }: {
   excluded: string[]
-  excludedSet: ReadonlySet<string>
-  putBack: (ids: string[]) => void
-  exclude: (id: string) => void
+  putBack: ChangeExcluded
+  exclude: ChangeExcluded
 }) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
+  const putBackMany = (ids: string[]) =>
+    showUndoToast({
+      undo: putBack(ids),
+      message: t('teamOpt.pool.usedAgain', {
+        defaultValue_one: '{{count}} artifact used again',
+        defaultValue_other: '{{count}} artifacts used again',
+        count: ids.length,
+      }),
+    })
+  const excludeMany = (ids: string[]) =>
+    showUndoToast({
+      undo: exclude(ids),
+      message: t('teamOpt.pool.nowExcluded', {
+        defaultValue_one: '{{count}} artifact excluded',
+        defaultValue_other: '{{count}} artifacts excluded',
+        count: ids.length,
+      }),
+    })
   const [view, setView] = useState<'excluded' | 'find'>(() =>
     excluded.length ? 'excluded' : 'find'
   )
@@ -252,7 +314,7 @@ function ExcludedBody({
             size="small"
             color="inherit"
             variant="outlined"
-            onClick={() => putBack(excluded)}
+            onClick={() => putBackMany(excluded)}
             sx={{ ml: 'auto', minHeight: 30, py: 0, color: 'text.secondary' }}
           >
             {t('teamOpt.pool.excludedClear', 'Use all again')}
@@ -306,8 +368,11 @@ function ExcludedBody({
         ))}
       {view === 'find' && (
         <FindToExclude
-          excluded={excludedSet}
-          onToggle={(id) => (excludedSet.has(id) ? putBack([id]) : exclude(id))}
+          excluded={excluded}
+          exclude={exclude}
+          putBack={putBack}
+          excludeMany={excludeMany}
+          putBackMany={putBackMany}
         />
       )}
     </Box>
@@ -344,38 +409,74 @@ const cardGridSx = {
 
 const PAGE = 40
 
+/** The filters the short row shows, one of each */
+const shortFilter = ({
+  artSetKeys,
+  slotKeys,
+  mainStatKeys,
+}: FilterOption): FilterOption => ({
+  ...initialFilterOption(),
+  ...(artSetKeys.length === 1 && { artSetKeys }),
+  ...(slotKeys.length === 1 && { slotKeys }),
+  ...(mainStatKeys.length === 1 && { mainStatKeys }),
+})
+const only = <T,>(keys: readonly T[]) => (keys.length === 1 ? keys[0] : '')
+
 /**
- * Finding artifacts to exclude: a few filters (set, slot, main stat) and small cards; a click
- * excludes one (or puts it back)
+ * Finding artifacts to exclude: a few filters (set, slot, main stat), or all the site has, and
+ * small cards. A click excludes one (or puts it back); once filtered, all found can go at once.
  */
 function FindToExclude({
   excluded,
-  onToggle,
+  exclude,
+  putBack,
+  excludeMany,
+  putBackMany,
 }: {
-  excluded: ReadonlySet<string>
-  onToggle: (id: string) => void
+  excluded: string[]
+  exclude: ChangeExcluded
+  putBack: ChangeExcluded
+  excludeMany: (ids: string[]) => void
+  putBackMany: (ids: string[]) => void
 }) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
   const arts = useDataManagerValues(database.arts)
-  const [setKey, setSetKey] = useState<ArtifactSetKey | ''>('')
-  const [slotKey, setSlotKey] = useState<ArtifactSlotKey | ''>('')
-  const [mainStat, setMainStat] = useState<MainStatKey | ''>('')
+  const [filter, setFilter] = useState(initialFilterOption)
+  const [allFilters, setAllFilters] = useState(false)
   const [shown, setShown] = useState(PAGE)
+  const change = (next: Partial<FilterOption>) => {
+    setFilter((f) => ({ ...f, ...next }))
+    setShown(PAGE)
+  }
+  const excludedSet = useMemo(() => new Set(excluded), [excluded])
   const found = useMemo(
     () =>
       arts
         .filter(
-          (a) =>
-            (!setKey || a.setKey === setKey) &&
-            (!slotKey || a.slotKey === slotKey) &&
-            (!mainStat || a.mainStatKey === mainStat)
+          filterFunction(
+            filter,
+            artifactFilterConfigs({ excludedIds: excluded })
+          )
         )
         .sort((a, b) => b.level - a.level || b.rarity - a.rarity),
-    [arts, setKey, slotKey, mainStat]
+    [arts, filter, excluded]
   )
+  const used = found.filter((a) => !excludedSet.has(a.id))
+  const setKey = only(filter.artSetKeys)
+  const slotKey = only(filter.slotKeys)
+  const mainStat = only(filter.mainStatKeys)
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+      {allFilters && (
+        <ArtifactFilterDisplay
+          filterOption={filter}
+          filterOptionDispatch={change}
+          filteredIds={found.map((a) => a.id)}
+          enableExclusionFilter
+          excludedIds={excluded}
+        />
+      )}
       <Box
         sx={{
           display: 'flex',
@@ -384,55 +485,67 @@ function FindToExclude({
           alignItems: 'center',
         }}
       >
-        <ArtifactSetAutocomplete
-          size="small"
-          artSetKey={setKey}
-          setArtSetKey={(k) => {
-            setSetKey(k)
-            setShown(PAGE)
+        {!allFilters && (
+          <>
+            <ArtifactSetAutocomplete
+              size="small"
+              artSetKey={setKey}
+              setArtSetKey={(k) => change({ artSetKeys: k ? [k] : [] })}
+              sx={{ minWidth: 220, flex: '1 1 220px', maxWidth: { sm: 340 } }}
+            />
+            <Segmented
+              aria-label={t('teamOpt.pool.slot', 'Slot')}
+              value={slotKey}
+              onChange={(v) =>
+                change({ slotKeys: v ? [v] : [...allArtifactSlotKeys] })
+              }
+              options={[
+                { value: '' as const, label: t('teamOpt.pool.anySlot', 'All') },
+                ...allArtifactSlotKeys.map((k) => ({
+                  value: k,
+                  label: (
+                    <>
+                      <SlotIcon
+                        slotKey={k}
+                        iconProps={{ sx: { fontSize: 18 } }}
+                      />
+                      <Box component="span" sx={srOnly}>
+                        {t(`teamOpt.slot.${k}`, slotNames[k])}
+                      </Box>
+                    </>
+                  ),
+                })),
+              ]}
+            />
+            <TextField
+              select
+              size="small"
+              label={t('teamOpt.pool.mainStat', 'Main stat')}
+              value={mainStat}
+              onChange={(e) => {
+                const key = e.target.value as MainStatKey | ''
+                change({ mainStatKeys: key ? [key] : [] })
+              }}
+              sx={{ minWidth: 160 }}
+            >
+              <MenuItem value="">{t('teamOpt.pool.anyMain', 'Any')}</MenuItem>
+              {allMainStatKeys.map((k) => (
+                <MenuItem key={k} value={k}>
+                  {statName(k)}
+                </MenuItem>
+              ))}
+            </TextField>
+          </>
+        )}
+        <Pill
+          selected={allFilters}
+          onClick={() => {
+            if (allFilters) change(shortFilter(filter))
+            setAllFilters(!allFilters)
           }}
-          sx={{ minWidth: 220, flex: '1 1 220px', maxWidth: { sm: 340 } }}
-        />
-        <Segmented
-          aria-label={t('teamOpt.pool.slot', 'Slot')}
-          value={slotKey}
-          onChange={(v) => {
-            setSlotKey(v)
-            setShown(PAGE)
-          }}
-          options={[
-            { value: '' as const, label: t('teamOpt.pool.anySlot', 'All') },
-            ...allArtifactSlotKeys.map((k) => ({
-              value: k,
-              label: (
-                <>
-                  <SlotIcon slotKey={k} iconProps={{ sx: { fontSize: 18 } }} />
-                  <Box component="span" sx={srOnly}>
-                    {t(`teamOpt.slot.${k}`, slotNames[k])}
-                  </Box>
-                </>
-              ),
-            })),
-          ]}
-        />
-        <TextField
-          select
-          size="small"
-          label={t('teamOpt.pool.mainStat', 'Main stat')}
-          value={mainStat}
-          onChange={(e) => {
-            setMainStat(e.target.value as MainStatKey | '')
-            setShown(PAGE)
-          }}
-          sx={{ minWidth: 160 }}
         >
-          <MenuItem value="">{t('teamOpt.pool.anyMain', 'Any')}</MenuItem>
-          {allMainStatKeys.map((k) => (
-            <MenuItem key={k} value={k}>
-              {statName(k)}
-            </MenuItem>
-          ))}
-        </TextField>
+          {t('teamOpt.pool.allFilters', 'All filters')}
+        </Pill>
         <Typography
           sx={{
             ...type.label,
@@ -454,10 +567,35 @@ function FindToExclude({
             )}
           />
         </Typography>
+        {/* (only of a filtered list: never the whole inventory by one click) */}
+        {!!found.length && found.length < arts.length && (
+          <Button
+            size="small"
+            color="inherit"
+            variant="outlined"
+            startIcon={used.length ? <ExcludeIcon /> : undefined}
+            onClick={() =>
+              used.length
+                ? excludeMany(used.map((a) => a.id))
+                : putBackMany(found.map((a) => a.id))
+            }
+            sx={{ minHeight: 30, py: 0, ...numSx }}
+          >
+            {used.length
+              ? t('teamOpt.pool.excludeFound', {
+                  defaultValue: 'Exclude these {{count}}',
+                  count: used.length,
+                })
+              : t('teamOpt.pool.useFound', {
+                  defaultValue: 'Use these {{count}} again',
+                  count: found.length,
+                })}
+          </Button>
+        )}
       </Box>
       <Box sx={cardGridSx}>
         {found.slice(0, shown).map((a) => {
-          const off = excluded.has(a.id)
+          const off = excludedSet.has(a.id)
           return (
             <Box
               key={a.id}
@@ -489,7 +627,10 @@ function FindToExclude({
                   artifactId={a.id}
                   slotKey={a.slotKey}
                   showLocation
-                  onClick={() => onToggle(a.id)}
+                  onClick={() => {
+                    if (off) putBack([a.id])
+                    else exclude([a.id])
+                  }}
                 />
               </Box>
               {off && (

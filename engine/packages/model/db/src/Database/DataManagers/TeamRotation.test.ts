@@ -128,4 +128,55 @@ describe('team rotation export/import', () => {
     applyTeamRotation(b, rotation, ['Odette', 'Mitya'])
     expect(b.onField).toBeUndefined()
   })
+
+  describe('the buffs it times', () => {
+    const field = { owner: 'Bennett' as const, path: ['Bennett', 'field'] }
+    const quill = { owner: 'Shenhe' as const, path: ['Shenhe', 'quill'] }
+    const timed = {
+      ...teamRotationExport(teamOpt(), members),
+      rotationBuffs: [field],
+    }
+    const into = (target: Partial<TeamOpt>) => {
+      const own = { ...initTeamOpt(), ...target }
+      applyTeamRotation(own, timed, members)
+      return own.rotationBuffs
+    }
+
+    it('go with it, cleaned', () => {
+      const own = { ...teamOpt(), rotationBuffs: [field] }
+      const out = teamRotationExport(own, members)
+      expect(parseTeamRotation(JSON.stringify(out))).toEqual(out)
+      expect(
+        parseTeamRotation({
+          ...out,
+          rotationBuffs: [field, { owner: 'Nobody', path: ['x'] }, 5],
+        })?.rotationBuffs
+      ).toEqual([field])
+    })
+
+    it('replace those of the rotation it replaces', () => {
+      expect(into({})).toEqual([field])
+      expect(
+        into({
+          attacks: { Mitya: [initTeamOptAttack(['old'])] },
+          rotationBuffs: [quill],
+        })
+      ).toEqual([field])
+    })
+
+    it('join those of the attacks that stay', () => {
+      expect(
+        into({
+          attacks: { Sucrose: [initTeamOptAttack(['skill', 'dmg'])] },
+          rotationBuffs: [quill, field],
+        })
+      ).toEqual([quill, field])
+    })
+
+    it('are left out beside attacks entered by hand, which count the switches', () => {
+      expect(
+        into({ attacks: { Sucrose: [initTeamOptAttack(['skill', 'dmg'])] } })
+      ).toBeUndefined()
+    })
+  })
 })

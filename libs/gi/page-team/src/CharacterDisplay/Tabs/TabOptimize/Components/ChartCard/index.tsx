@@ -2,15 +2,10 @@ import { ReadOnlyTextArea } from '@genshin-optimizer/common/react-util'
 import {
   BootstrapTooltip,
   CardThemed,
-  InfoTooltip,
+  Fold,
   usePrev,
 } from '@genshin-optimizer/common/ui'
-import {
-  notEmpty,
-  objKeyMap,
-  objPathValue,
-  valueString,
-} from '@genshin-optimizer/common/util'
+import { notEmpty, objKeyMap } from '@genshin-optimizer/common/util'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { GeneratedBuild } from '@genshin-optimizer/gi/db'
 import {
@@ -18,6 +13,7 @@ import {
   useGeneratedBuildList,
   useOptConfig,
 } from '@genshin-optimizer/gi/db-ui'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
   DataContext,
   GraphContext,
@@ -26,16 +22,18 @@ import {
 import type { Info, InfoExtra, NumNode } from '@genshin-optimizer/gi/wr'
 import { input } from '@genshin-optimizer/gi/wr'
 import { Download, Replay } from '@mui/icons-material'
+import type { Theme } from '@mui/material'
 import {
+  alpha,
   Box,
   Button,
   CardContent,
-  Collapse,
   FormControlLabel,
   IconButton,
   Slider,
   Switch,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useCallback, useContext, useMemo, useState } from 'react'
@@ -54,9 +52,12 @@ import {
   YAxis,
 } from 'recharts'
 import OptimizationTargetSelector from '../OptimizationTargetSelector'
+import { SettingsCard } from '../SettingsCard'
+import { targetText } from '../targetText'
 import CustomDot from './CustomDot'
 import CustomTooltip from './CustomTooltip'
 import EnhancedPoint from './EnhancedPoint'
+import { evenTicks } from './evenTicks'
 
 type ChartCardProps = {
   plotBase?: string[]
@@ -206,7 +207,7 @@ export default function ChartCard({
     }
   }, [chartData, generatedBuilds, data, graphBuilds, sliderLow, sliderHigh])
 
-  const plotBaseNode = plotBase && objPathValue(data?.getDisplay(), plotBase)
+  const plotBaseNode = plotBase && data?.getDisplayAt(plotBase)
   const invalidTarget = plotBase && (!plotBaseNode || plotBaseNode.isEmpty)
 
   const buttonText = invalidTarget
@@ -214,30 +215,15 @@ export default function ChartCard({
     : t('page_character_optimize:targetSelector.selectGraphTarget')
 
   const hasChart = !!chartData && !!chartData.data.length && !!displayData
+  const phone = useMediaQuery<Theme>((theme) => theme.breakpoints.down('sm'))
 
   return (
-    <CardThemed bgt="light">
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 1,
-            minHeight: 30,
-          }}
-        >
-          <Typography sx={{ fontWeight: 600 }}>
-            {t('settings.graph')}
-          </Typography>
-          <InfoTooltip
-            placement="top"
-            title={t('page_character_optimize:tcGraph.desc')}
-          />
-          <Box sx={{ flexGrow: 1 }} />
-          <Typography variant="body2" color="text.secondary">
-            {t('settings.graphVs')}
-          </Typography>
+    <SettingsCard
+      title={t('settings.graph')}
+      info={t('page_character_optimize:tcGraph.desc')}
+      summary={phone ? undefined : t('settings.graphVs')}
+      action={
+        <>
           <BootstrapTooltip
             placement="top"
             title={
@@ -256,6 +242,9 @@ export default function ChartCard({
                   color: invalidTarget ? 'error' : 'inherit',
                 }}
                 targetSelectorModalProps={{
+                  title: t(
+                    'page_character_optimize:targetSelector.selectGraphTarget'
+                  ),
                   excludeSections: ['character', 'bonusStats', 'teamBuff'],
                 }}
               />
@@ -275,98 +264,105 @@ export default function ChartCard({
               </span>
             </BootstrapTooltip>
           )}
-        </Box>
-        {hasChart && (
-          <>
-            {!!downloadData && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 1,
-                }}
-              >
-                <FormControlLabel
-                  sx={{ m: 0, gap: 0.5 }}
-                  control={
-                    <Switch
-                      size="small"
-                      checked={showMin}
-                      onChange={() => setshowMin(!showMin)}
-                    />
-                  }
-                  label={
-                    <Typography variant="body2">
-                      {t('settings.thresholdLine')}
-                    </Typography>
-                  }
-                />
-                <Box sx={{ flexGrow: 1 }} />
-                <Button
-                  size="small"
-                  variant="outlined"
-                  color="inherit"
-                  startIcon={<Download />}
-                  onClick={() => setshowDownload(!showDownload)}
-                >
-                  {t('tcGraph.downloadData')}
-                </Button>
-              </Box>
-            )}
-            <Collapse in={!!downloadData && showDownload}>
-              <CardThemed sx={{ mb: 2 }}>
-                <CardContent>
-                  <Typography>{t('tcGraph.minData', 'Min Data')}</Typography>
-                  <ReadOnlyTextArea
-                    value={JSON.stringify(downloadData?.minimum)}
+        </>
+      }
+    >
+      {hasChart && (
+        <>
+          {!!downloadData && (
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 1,
+              }}
+            >
+              <FormControlLabel
+                sx={{ m: 0, gap: 0.5 }}
+                control={
+                  <Switch
+                    size="small"
+                    checked={showMin}
+                    onChange={() => setshowMin(!showMin)}
                   />
-                  <Typography>{t('tcGraph.allData', 'All Data')}</Typography>
-                  <ReadOnlyTextArea
-                    value={JSON.stringify(downloadData?.allData)}
-                  />
-                </CardContent>
-              </CardThemed>
-            </Collapse>
-            <Chart
-              displayData={displayData}
-              plotNode={chartData.plotNode}
-              valueNode={chartData.valueNode}
-              showMin={showMin}
-            />
-            {chartData.data.length > 1 && (
-              <Slider
-                marks
-                value={[sliderLow, sliderHigh]}
-                onChange={setSlider}
-                onChangeCommitted={setSlider}
-                min={sliderMin}
-                max={sliderMax}
-                step={(sliderMax - sliderMin) / 20}
-                valueLabelDisplay="auto"
-                valueLabelFormat={(n) => {
-                  const info =
-                    chartData.plotNode.info &&
-                    resolveInfo(chartData.plotNode.info)
-                  return valueString(
-                    info?.unit === '%' ? n / 100 : n,
-                    info?.unit
-                  )
-                }}
-                sx={{ ml: '6%', width: '93%' }}
+                }
+                label={
+                  <Typography variant="body2">
+                    {t('settings.thresholdLine')}
+                  </Typography>
+                }
               />
-            )}
-          </>
-        )}
-      </CardContent>
-    </CardThemed>
+              <Box sx={{ flexGrow: 1 }} />
+              <Button
+                size="small"
+                variant="outlined"
+                color="inherit"
+                startIcon={phone ? undefined : <Download />}
+                onClick={() => setshowDownload(!showDownload)}
+              >
+                {t('tcGraph.downloadData')}
+              </Button>
+            </Box>
+          )}
+          <Fold in={!!downloadData && showDownload}>
+            <CardThemed sx={{ mb: 2 }}>
+              <CardContent>
+                <Typography>
+                  {t('tcGraph.minData', 'Threshold line')}
+                </Typography>
+                <ReadOnlyTextArea
+                  value={JSON.stringify(downloadData?.minimum)}
+                />
+                <Typography>{t('tcGraph.allData', 'All builds')}</Typography>
+                <ReadOnlyTextArea
+                  value={JSON.stringify(downloadData?.allData)}
+                />
+              </CardContent>
+            </CardThemed>
+          </Fold>
+          <Chart
+            displayData={displayData}
+            plotNode={chartData.plotNode}
+            valueNode={chartData.valueNode}
+            showMin={showMin}
+          />
+          {chartData.data.length > 1 && (
+            <Slider
+              marks
+              value={[sliderLow, sliderHigh]}
+              onChange={setSlider}
+              onChangeCommitted={setSlider}
+              min={sliderMin}
+              max={sliderMax}
+              step={(sliderMax - sliderMin) / 20}
+              valueLabelDisplay="auto"
+              valueLabelFormat={(n) => {
+                const info =
+                  chartData.plotNode.info &&
+                  resolveInfo(chartData.plotNode.info)
+                return targetText(info?.unit === '%' ? n / 100 : n, info?.unit)
+              }}
+              sx={{ ml: '6%', width: '93%' }}
+            />
+          )}
+        </>
+      )}
+    </SettingsCard>
   )
 }
 
-const optTargetColor = '#8884d8'
-const highlightedColor = 'cyan'
-const currentColor = '#46a046'
-const lineColor = '#ff7300'
+const optTargetColor = alpha(giTokens.parchment, 0.42)
+const highlightedColor = giTokens.gold
+const currentColor = giTokens.signal
+const lineColor = alpha(giTokens.parchment, 0.7)
+const tick = { fill: alpha(giTokens.parchment, 0.7), fontSize: 12.5 }
+const axis = { stroke: giTokens.hairlineStrong }
+const compact = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumFractionDigits: 2,
+})
+const plain = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 function Chart({
   displayData,
   plotNode,
@@ -380,6 +376,7 @@ function Chart({
 }) {
   const { graphBuilds, setGraphBuilds } = useContext(GraphContext)
   const { t } = useTranslation('page_character_optimize')
+  const narrow = useMediaQuery<Theme>((theme) => theme.breakpoints.down('sm'))
   const [selectedPoint, setSelectedPoint] = useState<
     EnhancedPoint | undefined
   >()
@@ -403,27 +400,33 @@ function Chart({
   const plotNodeInfo = plotNode.info && resolveInfo(plotNode.info)
   const valueNodeInfo = valueNode.info && resolveInfo(valueNode.info)
   const xLabelValue = plotNodeInfo && getLabelFromNode(plotNodeInfo, t)
+  const maxX = displayData[displayData.length - 1]?.x ?? 0
+  const xTicks = evenTicks(displayData[0]?.x ?? 0, maxX, narrow ? 5 : 8)
   const yLabelValue = valueNodeInfo && getLabelFromNode(valueNodeInfo, t)
 
   return (
-    <ResponsiveContainer width="100%" height={600}>
+    <ResponsiveContainer width="100%" height={420}>
       <ComposedChart
         id="chartContainer"
         data={displayData}
         onClick={chartOnClick}
         style={{ cursor: 'pointer' }}
       >
-        <CartesianGrid strokeDasharray="3 3" />
+        <CartesianGrid stroke={giTokens.hairline} vertical={false} />
         <XAxis
           dataKey="x"
           scale="linear"
           unit={plotNodeInfo?.unit}
           domain={['auto', 'auto']}
-          tick={{ fill: 'white' }}
+          ticks={xTicks}
+          tick={tick}
+          axisLine={axis}
+          tickLine={axis}
           type="number"
-          tickFormatter={(n) => (n > 10000 ? n.toFixed() : n.toFixed(1))}
+          minTickGap={24}
+          tickFormatter={(n) => (maxX < 10_000 ? plain : compact).format(n)}
           label={
-            <Label fill="white" dy={10}>
+            <Label {...tick} dy={12}>
               {xLabelValue}
             </Label>
           }
@@ -434,14 +437,19 @@ function Chart({
           domain={['auto', 'auto']}
           unit={valueNodeInfo?.unit}
           allowDecimals={false}
-          tick={{ fill: 'white' }}
+          tick={tick}
+          axisLine={false}
+          tickLine={false}
           type="number"
+          tickFormatter={(n) => compact.format(n)}
           label={
-            <Label fill="white" angle={-90} dx={-40}>
-              {yLabelValue}
-            </Label>
+            narrow ? undefined : (
+              <Label {...tick} angle={-90} dx={-28}>
+                {yLabelValue}
+              </Label>
+            )
           }
-          width={100}
+          width={narrow ? 48 : 76}
         />
         <Tooltip
           content={
@@ -456,10 +464,24 @@ function Chart({
             />
           }
           trigger="click"
-          wrapperStyle={{ pointerEvents: 'auto', cursor: 'auto' }}
+          // (as wide as the chart there)
+          position={narrow ? { x: 0 } : undefined}
+          wrapperStyle={{
+            pointerEvents: 'auto',
+            cursor: 'auto',
+            zIndex: 1,
+            outline: 'none',
+          }}
           cursor={false}
         />
         <Legend
+          wrapperStyle={{ fontSize: 12.5 }}
+          iconSize={11}
+          formatter={(name) => (
+            <Box component="span" sx={{ color: 'text.secondary', mr: 0.5 }}>
+              {name}
+            </Box>
+          )}
           payload={[
             ...(showMin
               ? [
@@ -497,7 +519,7 @@ function Chart({
             stroke={lineColor}
             type="stepBefore"
             connectNulls
-            strokeWidth={2}
+            strokeWidth={1.5}
             isAnimationActive={false}
             dot={false}
             activeDot={false}

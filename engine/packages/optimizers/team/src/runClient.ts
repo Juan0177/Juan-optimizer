@@ -1,6 +1,7 @@
 import { databaseSnapshot } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type { TeamOptPickReply, TeamOptPickRequest } from './pickClient'
 import type { TeamOptStatus } from './runSolver'
 import type { TeamOptRunJob, TeamOptRunUpdates } from './runTeam'
 import type {
@@ -42,9 +43,11 @@ export type TeamOptWorkerRequest = TeamOptRunJob & {
 
 export type TeamOptWorkerMessage =
   | TeamOptWorkerRequest
+  | TeamOptPickRequest
   | { type: 'visibility'; visible: boolean }
 
 export type TeamOptWorkerReply =
+  | TeamOptPickReply
   | { type: 'ready' }
   | { type: 'progress'; status: TeamOptStatus }
   | { type: 'result'; result: TeamOptResult }
@@ -106,8 +109,14 @@ export class TeamOptWorkerUnavailable extends Error {}
 const IDLE_WORKER_MS = 120_000
 let pooledWorker: Worker | undefined
 let pooledTimer: ReturnType<typeof setTimeout> | undefined
+/** Gives back the worker that works out picks, when it has nothing to do (`pickClient`) */
+let lentWorker: (() => Worker | undefined) | undefined
+export function lendWorker(giveBack: typeof lentWorker) {
+  lentWorker = giveBack
+}
 
-function takeWorker(): Worker {
+/** The warm worker, else a new one (`forPick`: the one of the picks is asking) */
+export function takeWorker(forPick = false): Worker {
   clearTimeout(pooledTimer)
   pooledTimer = undefined
   if (pooledWorker) {
@@ -115,13 +124,15 @@ function takeWorker(): Worker {
     pooledWorker = undefined
     return w
   }
+  const lent = forPick ? undefined : lentWorker?.()
+  if (lent) return lent
   // @ts-expect-error TS1470: the app's bundler loads this library as a module.
   return new Worker(new URL('./teamOpt.worker.ts', import.meta.url), {
     type: 'module',
   })
 }
 
-function releaseWorker(worker: Worker) {
+export function releaseWorker(worker: Worker) {
   worker.onmessage = null
   worker.onerror = null
   worker.onmessageerror = null
@@ -137,6 +148,7 @@ function releaseWorker(worker: Worker) {
 
 /** Drop any pooled worker immediately (used by tests and hot module replacement). */
 export function disposeTeamOptWorkerPool() {
+  lentWorker?.()?.terminate()
   clearTimeout(pooledTimer)
   pooledTimer = undefined
   pooledWorker?.terminate()
@@ -146,6 +158,42 @@ export function disposeTeamOptWorkerPool() {
 ;(import.meta as { hot?: { dispose: (cb: () => void) => void } }).hot?.dispose(
   disposeTeamOptWorkerPool
 )
+
+/** A job with what a worker needs of the database: the team, and the inventory or the gear shown */
+export function withDatabase<
+  T extends Pick<TeamOptRunJob, 'teamId' | 'teamOpt' | 'refreshFrom'>,
+>(database: ArtCharDatabase, job: T) {
+  const { refreshFrom } = job
+  const { entries } = databaseSnapshot(
+    database,
+    refreshFrom
+      ? {
+          teamId: job.teamId,
+          extraArtifactIds: Object.values(refreshFrom.builds).flatMap((build) =>
+            Object.values(build ?? {})
+          ),
+          extraWeaponIds: Object.values(refreshFrom.weapons),
+        }
+      : { teamId: job.teamId, artifacts: 'all', allEquipment: true }
+  )
+  // The saved timeline must remain intact for gear rules, even with a different job timeline.
+  const useSavedAttacks =
+    !!entries[job.teamId] &&
+    database.teams.get(job.teamId)?.teamOpt?.attacks === job.teamOpt.attacks
+  return {
+    ...job,
+    ...(useSavedAttacks && {
+      useSavedAttacks,
+      teamOpt: { ...job.teamOpt, attacks: {} },
+    }),
+    dbIndex: database.dbIndex,
+    entries,
+    visible:
+      typeof document === 'undefined'
+        ? true
+        : document.visibilityState === 'visible',
+  }
+}
 
 /** One worker prepares, searches and ranks a run. Stopping it also stops its solver workers. */
 export function startTeamOptWorker(
@@ -256,36 +304,9 @@ export function startTeamOptWorker(
       }
     }
     try {
-      const { refreshFrom } = job
-      const { entries } = databaseSnapshot(
-        database,
-        refreshFrom
-          ? {
-              teamId: job.teamId,
-              extraArtifactIds: Object.values(refreshFrom.builds).flatMap(
-                (build) => Object.values(build ?? {})
-              ),
-              extraWeaponIds: Object.values(refreshFrom.weapons),
-            }
-          : { teamId: job.teamId, artifacts: 'all', allEquipment: true }
+      worker.postMessage(
+        withDatabase(database, job) satisfies TeamOptWorkerRequest
       )
-      // The saved timeline must remain intact for gear rules, even with a different job timeline.
-      const useSavedAttacks =
-        !!entries[job.teamId] &&
-        database.teams.get(job.teamId)?.teamOpt?.attacks === job.teamOpt.attacks
-      worker.postMessage({
-        ...job,
-        ...(useSavedAttacks && {
-          useSavedAttacks,
-          teamOpt: { ...job.teamOpt, attacks: {} },
-        }),
-        dbIndex: database.dbIndex,
-        entries,
-        visible:
-          typeof document === 'undefined'
-            ? true
-            : document.visibilityState === 'visible',
-      } satisfies TeamOptWorkerRequest)
     } catch (error) {
       finish(error instanceof Error ? error : new Error(String(error)))
     }

@@ -526,3 +526,128 @@ describe('the attacks of a member who left the team', () => {
     expect(database.teams.get(teamId)!.teamOpt).toBe(before)
   })
 })
+
+describe('members moved to other places', () => {
+  const byHand = { path: ['normal', '0'], hits: 1, hitMode: 'avgHit' }
+  const setup = (attack: object = byHand, settings: object = {}) => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const [xiangling, bennett, xingqiu] = (
+      ['Xiangling', 'Bennett', 'Xingqiu'] as const
+    ).map((key) => ({ teamCharId: database.teamChars.new(key) }))
+    const teamId = database.teams.new({
+      lastEdit: 5,
+      loadoutData: [xiangling, bennett, undefined, xingqiu] as LoadoutDatum[],
+      teamOpt: {
+        ...initTeamOpt(),
+        attacks: { Xiangling: [attack] },
+        kqm: { ...defaultTeamOptKqm, attacks: { Bennett: [attack] } },
+        ...settings,
+      } as never,
+    })
+    return {
+      database,
+      teamId,
+      move: (order: number[]) => database.teams.moveMembers(teamId, order),
+      members: () =>
+        database.teams
+          .get(teamId)!
+          .loadoutData.map(
+            (datum) => datum && database.teamChars.get(datum.teamCharId)!.key
+          ),
+      onField: () => {
+        const { onField, kqm } = database.teams.get(teamId)!.teamOpt!
+        return [onField, kqm!.onField]
+      },
+    }
+  }
+
+  it('stand in the new order, which is no edit of the team', () => {
+    const { database, teamId, move, members } = setup()
+    expect(move([3, 0, 1, 2])).toBe(true)
+    expect(members()).toEqual(['Xingqiu', 'Xiangling', 'Bennett', undefined])
+    // (the first place is never empty)
+    move([3, 1, 0, 2])
+    expect(members()).toEqual(['Xiangling', undefined, 'Xingqiu', 'Bennett'])
+    expect(database.teams.get(teamId)!.lastEdit).toBe(5)
+  })
+
+  it('leave who is on the field for attacks entered by hand, on either tab', () => {
+    const { move, onField } = setup()
+    move([1, 0, 2, 3])
+    expect(onField()).toEqual(['Xiangling', 'Xiangling'])
+    move([1, 0, 2, 3])
+    expect(onField()).toEqual([undefined, undefined])
+
+    const chosen = setup(byHand, { onField: 'Bennett' })
+    chosen.move([3, 0, 1, 2])
+    expect(chosen.onField()).toEqual(['Bennett', 'Xiangling'])
+    chosen.move([2, 1, 0, 3])
+    expect(chosen.onField()).toEqual([undefined, 'Xiangling'])
+  })
+
+  it('change no settings when every attack says who is on the field', () => {
+    const { database, teamId, move } = setup({ ...byHand, onField: 'Bennett' })
+    const before = database.teams.get(teamId)!.teamOpt
+    move([1, 0, 2, 3])
+    expect(database.teams.get(teamId)!.teamOpt).toEqual(before)
+  })
+
+  it.each([
+    [[0, 1, 2]],
+    [[0, 0, 1, 2]],
+    [[1, 2, 3, 4]],
+  ])('stay where they are for %j, which is not an order of the places', (order) => {
+    const { move, members } = setup()
+    const before = members()
+    expect(move(order)).toBe(false)
+    expect(members()).toEqual(before)
+  })
+})
+
+describe('a slot’s own settings', () => {
+  const setup = (datum: Partial<LoadoutDatum>) => {
+    const storage = new SandboxStorage()
+    const database = new ArtCharDatabase(1, storage)
+    const teamCharId = database.teamChars.new('Xiangling')
+    const other = database.builds.new({ characterKey: 'Bennett' })
+    const buildTcId = database.buildTcs.new(
+      initCharTC('Xiangling', 'DragonsBane')
+    )
+    const teamId = database.teams.new({
+      loadoutData: [
+        { teamCharId, compareBuildTcId: buildTcId, ...datum },
+      ] as LoadoutDatum[],
+    })
+    const slot = () => database.teams.get(teamId)!.loadoutData[0]!
+    return { storage, database, teamId, teamCharId, other, buildTcId, slot }
+  }
+
+  it('compare with a build of the character’s, else with the equipped one', () => {
+    const { database, teamId, other, buildTcId, slot } = setup({
+      compare: true,
+      compareType: 'tc',
+    })
+    expect(slot()).toMatchObject({
+      compare: true,
+      compareType: 'tc',
+      compareBuildTcId: buildTcId,
+    })
+    // (another character's build is none of its own)
+    database.teams.set(teamId, (team) => {
+      team.loadoutData[0]!.compareType = 'real'
+      team.loadoutData[0]!.compareBuildId = other
+    })
+    expect(slot()).toMatchObject({
+      compareType: 'equipped',
+      compareBuildId: '',
+    })
+    database.teams.set(teamId, (team) => {
+      team.loadoutData[0]!.compareType = 'tc'
+    })
+    database.buildTcs.remove(buildTcId)
+    expect(slot()).toMatchObject({
+      compareType: 'equipped',
+      compareBuildTcId: '',
+    })
+  })
+})

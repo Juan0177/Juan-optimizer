@@ -1,376 +1,180 @@
 import { useDataEntryBase } from '@genshin-optimizer/common/database-ui'
-import { useBoolState } from '@genshin-optimizer/common/react-util'
-import { ColorText, ImgIcon, useInfScroll } from '@genshin-optimizer/common/ui'
-import type { SortConfigs } from '@genshin-optimizer/common/util'
 import {
-  catTotal,
-  handleMultiSelect,
-  sortFunction,
-} from '@genshin-optimizer/common/util'
-import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
+  ListToolbar,
+  NoMatches,
+  SearchField,
+  SortByButton,
+  VirtualGrid,
+} from '@genshin-optimizer/common/ui'
+import type { SortConfigs } from '@genshin-optimizer/common/util'
+import { catTotal, sortFunction } from '@genshin-optimizer/common/util'
 import type { WeaponKey, WeaponSubstatKey } from '@genshin-optimizer/gi/consts'
 import {
+  allRarityKeys,
   allWeaponKeys,
   allWeaponSubstatKeys,
   allWeaponTypeKeys,
 } from '@genshin-optimizer/gi/consts'
-import type {
-  ArchiveWeaponOption,
-  ICachedWeapon,
-} from '@genshin-optimizer/gi/db'
+import type { ArchiveWeaponOption } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import { i18n } from '@genshin-optimizer/gi/i18n'
-import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import {
-  GetCalcDisplay,
-  resolveInfo,
+  PICK_TILE_HEIGHT,
   SubstatMultiAutocomplete,
-  WeaponName,
+  WeaponRarityToggle,
+  WeaponTile,
+  WeaponToggle,
+  weaponAtMax,
+  weaponStats,
 } from '@genshin-optimizer/gi/ui'
-import type { CalcResult } from '@genshin-optimizer/gi/uidata'
-import { computeUIData } from '@genshin-optimizer/gi/uidata'
-import { dataObjForWeapon, input } from '@genshin-optimizer/gi/wr'
-import SearchIcon from '@mui/icons-material/Search'
-import StarRoundedIcon from '@mui/icons-material/StarRounded'
-import type { Palette } from '@mui/material'
-import {
-  Box,
-  CardContent,
-  InputAdornment,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  TableSortLabel,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material'
-import {
-  memo,
-  Suspense,
-  useCallback,
-  useDeferredValue,
-  useMemo,
-  useState,
-} from 'react'
+import { Box } from '@mui/material'
+import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { WeaponView } from './WeaponView'
+import { WeaponWindow } from './WeaponWindow'
 
-const rarities = [5, 4, 3, 2, 1] as const
+type SortKey = ArchiveWeaponOption['sortOrderBy']
+const sortKeys: SortKey[] = ['name', 'rarity', 'type', 'main', 'sub']
+const secondary = (key: WeaponKey) =>
+  getWeaponStat(key).subStat?.type as WeaponSubstatKey | undefined
+
 export default function TabWeapon() {
-  const { t } = useTranslation('ui')
+  const { t } = useTranslation(['ui', 'page_weapon', 'weaponNames_gen'])
   const database = useDatabase()
-  const archive = useDataEntryBase(database.displayArchive)
-  const handleRarity = handleMultiSelect([...rarities])
-  const handleType = handleMultiSelect([...allWeaponTypeKeys])
-  const [searchTerm, setSearchTerm] = useState('')
-  const searchTermDeferred = useDeferredValue(searchTerm)
-  const { weapon } = archive
-  const weaponOptionDispatch = useCallback(
-    (option: Partial<ArchiveWeaponOption>) =>
-      database.displayArchive.set({ weapon: { ...weapon, ...option } }),
-    [database, weapon]
-  )
-  const weaponKeys = useMemo(() => {
-    return allWeaponKeys.filter((wKey) => {
-      const { rarity, subStat, weaponType } = getWeaponStat(wKey)
-      if (!weapon.rarity.includes(rarity)) return false
-      if (
-        weapon.subStat.length &&
-        (!subStat || !weapon.subStat.includes(subStat.type as WeaponSubstatKey))
-      )
-        return false
-      if (!weapon.weaponType.includes(weaponType)) return false
-      const setKeyStr = i18n.t(`weaponNames_gen:${wKey}`)
-      if (
-        searchTermDeferred &&
-        !setKeyStr
-          .toLocaleLowerCase()
-          .includes(searchTermDeferred.toLocaleLowerCase())
-      )
-        return false
-      return true
-    })
-  }, [weapon, searchTermDeferred])
-  type SortKey = 'name' | 'type' | 'rarity' | 'main' | 'sub' | 'subType'
+  const { weapon } = useDataEntryBase(database.displayArchive)
+  const { rarity, weaponType, subStat, sortOrder, sortOrderBy } = weapon
+  const set = (option: Partial<ArchiveWeaponOption>) =>
+    database.displayArchive.set({ weapon: { ...weapon, ...option } })
+  const [search, setSearch] = useState('')
+  const wanted = useDeferredValue(search).trim().toLowerCase()
+  const [opened, open] = useState<WeaponKey>()
 
-  const handleSort = (property: SortKey) => {
-    const isAsc = weapon.sortOrderBy === property && weapon.sortOrder === 'asc'
-    weaponOptionDispatch({
-      sortOrder: isAsc ? 'desc' : 'asc',
-      sortOrderBy: property,
+  const sorted = useMemo(() => {
+    const stats = new Map(
+      allWeaponKeys.map((key) => [key, weaponStats(weaponAtMax(key))])
+    )
+    const by: SortKey[] =
+      sortOrderBy === 'sub' ? ['subType', 'sub'] : [sortOrderBy]
+    return [...allWeaponKeys].sort(
+      sortFunction([...by, 'name'], sortOrder === 'asc', {
+        name: (key) => t(`weaponNames_gen:${key}`),
+        type: (key) => getWeaponStat(key).weaponType,
+        rarity: (key) => getWeaponStat(key).rarity,
+        main: (key) => stats.get(key)?.[0].value ?? 0,
+        sub: (key) => stats.get(key)?.[1]?.value ?? 0,
+        subType: (key) => secondary(key) ?? '',
+      } as SortConfigs<SortKey, WeaponKey>)
+    )
+  }, [sortOrder, sortOrderBy, t])
+  const shown = useMemo(
+    () =>
+      sorted.filter((key) => {
+        const stat = getWeaponStat(key)
+        const second = secondary(key)
+        return (
+          rarity.includes(stat.rarity) &&
+          weaponType.includes(stat.weaponType) &&
+          (!subStat.length || (!!second && subStat.includes(second))) &&
+          (!wanted ||
+            t(`weaponNames_gen:${key}`).toLowerCase().includes(wanted))
+        )
+      }),
+    [sorted, rarity, weaponType, subStat, wanted, t]
+  )
+  const totals = useMemo(() => {
+    const now = new Set(shown)
+    return catTotal(allWeaponSubstatKeys, (ct) =>
+      allWeaponKeys.forEach((key) => {
+        const second = secondary(key)
+        if (!second) return
+        ct[second].total++
+        if (now.has(key)) ct[second].current++
+      })
+    )
+  }, [shown])
+
+  const reset = () => {
+    setSearch('')
+    set({
+      rarity: [...allRarityKeys],
+      weaponType: [...allWeaponTypeKeys],
+      subStat: [],
     })
   }
+  const narrowed =
+    !!search ||
+    !!subStat.length ||
+    rarity.length < allRarityKeys.length ||
+    weaponType.length < allWeaponTypeKeys.length
 
-  const weaponDataCache: Map<WeaponKey, { main: string; sub: string }> =
-    useMemo(() => {
-      const cache = new Map<WeaponKey, { main: string; sub: string }>()
-      allWeaponKeys.forEach((wKey) => {
-        const { rarity } = getWeaponStat(wKey)
-        const weapon: ICachedWeapon = {
-          id: 'invalid',
-          ascension: rarity > 2 ? 6 : 4,
-          key: wKey,
-          level: rarity > 2 ? 90 : 70,
-          refinement: 1,
-          location: '',
-          lock: false,
-        }
-        const weaponUIData = computeUIData([
-          getWeaponSheet(wKey).data,
-          dataObjForWeapon(weapon),
-        ])
-        const mainNode = weaponUIData.get(input.weapon.main)
-        const subNode = weaponUIData.get(input.weapon.sub)
-        cache.set(wKey, {
-          main: GetCalcDisplay(mainNode).valueString,
-          sub: GetCalcDisplay(subNode).valueString,
-        })
-      })
-      return cache
-    }, [])
-
-  const sortedWeaponKeys = useMemo(
-    () =>
-      sortFunction(
-        weapon.sortOrderBy === 'sub'
-          ? ['subType', weapon.sortOrderBy]
-          : [weapon.sortOrderBy],
-        weapon.sortOrder === 'asc',
-        {
-          name: (wKey: WeaponKey) => i18n.t(`weaponNames_gen:${wKey}`),
-          type: (wKey: WeaponKey) => getWeaponStat(wKey).weaponType,
-          rarity: (wKey: WeaponKey) => getWeaponStat(wKey).rarity,
-          main: (wKey: WeaponKey) => weaponDataCache.get(wKey)?.main ?? '',
-          sub: (wKey: WeaponKey) => weaponDataCache.get(wKey)?.sub ?? '',
-          subType: (wKey: WeaponKey) => getWeaponStat(wKey).subStat?.type ?? '',
-        } as SortConfigs<SortKey, WeaponKey>
-      ),
-    [weapon.sortOrder, weapon.sortOrderBy, weaponDataCache]
-  )
-
-  const { numShow, setTriggerElement } = useInfScroll(10, weaponKeys.length)
-  const weaponKeysToShow = useMemo(
-    () => weaponKeys.sort(sortedWeaponKeys).slice(0, numShow),
-    [weaponKeys, sortedWeaponKeys, numShow]
-  )
-  const weaponTotals = useMemo(
-    () =>
-      catTotal(allWeaponSubstatKeys, (ct) =>
-        allWeaponKeys.forEach((wKey) => {
-          const { subStat } = getWeaponStat(wKey)
-          if (!subStat?.type) return
-          const { type } = subStat as { type: WeaponSubstatKey }
-          ct[type].total++
-          if (weaponKeys.includes(wKey)) ct[type].current++
-        })
-      ),
-    [weaponKeys]
-  )
-  const columns: { key: SortKey; label: string; width: number }[] = [
-    { key: 'name', label: t('archive.name', 'Name'), width: 30 },
-    { key: 'type', label: t('archive.type', 'Type'), width: 10 },
-    { key: 'rarity', label: t('archive.rarity', 'Rarity'), width: 10 },
-    { key: 'main', label: t('archive.main', 'Main'), width: 20 },
-    { key: 'sub', label: t('archive.secondary', 'Secondary'), width: 30 },
-  ]
-  return (
-    <Box>
-      <CardContent sx={{ display: 'flex', gap: 2 }}>
-        <ToggleButtonGroup value={weapon.rarity}>
-          {rarities.map((r) => (
-            <ToggleButton
-              key={r}
-              value={r}
-              onClick={() =>
-                weaponOptionDispatch({ rarity: handleRarity(weapon.rarity, r) })
-              }
-            >
-              <ColorText color={`rarity${r}` as keyof Palette}>
-                <StarRoundedIcon sx={{ verticalAlign: 'text-top' }} />
-              </ColorText>
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <ToggleButtonGroup value={weapon.weaponType}>
-          {allWeaponTypeKeys.map((wt) => (
-            <ToggleButton
-              key={wt}
-              value={wt}
-              onClick={() =>
-                weaponOptionDispatch({
-                  weaponType: handleType(weapon.weaponType, wt),
-                })
-              }
-            >
-              <ImgIcon src={imgAssets.weaponTypes?.[wt]} size={2} />
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <SubstatMultiAutocomplete
-          fullWidth
-          substatKeys={weapon.subStat}
-          setSubstatKeys={(subStat) => {
-            weaponOptionDispatch({ subStat: subStat })
-          }}
-          totals={weaponTotals}
-          allSubstatKeys={[...allWeaponSubstatKeys]}
-        />
-        <TextField
-          fullWidth
-          variant="outlined"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
-          }}
-        />
-      </CardContent>
-      <Table>
-        <TableHead>
-          <TableRow>
-            {columns.map(({ key, label, width }) => (
-              <TableCell
-                key={key}
-                sortDirection={
-                  weapon.sortOrderBy === key ? weapon.sortOrder : false
-                }
-                width={`${width}%`}
-              >
-                <TableSortLabel
-                  active={weapon.sortOrderBy === key}
-                  direction={
-                    weapon.sortOrderBy === key ? weapon.sortOrder : 'asc'
-                  }
-                  onClick={() => handleSort(key)}
-                >
-                  {label}
-                </TableSortLabel>
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {weaponKeysToShow.map((wKey) => (
-            <WeaponRow key={wKey} weaponKey={wKey} />
-          ))}
-          {weaponKeys.length !== weaponKeysToShow.length && (
-            <TableRow>
-              <TableCell colSpan={5}>
-                <Skeleton
-                  ref={(node) => {
-                    if (!node) return
-                    setTriggerElement(node)
-                  }}
-                  sx={{ borderRadius: 1 }}
-                  variant="rectangular"
-                  width="100%"
-                  height={50}
-                />
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </Box>
-  )
-}
-const WeaponRow = memo(function WeaponRow({
-  weaponKey: wKey,
-}: {
-  weaponKey: WeaponKey
-}) {
-  const [show, onShow, onHide] = useBoolState()
-  const { rarity, weaponType } = getWeaponStat(wKey)
-  const weapon = useMemo(
-    () =>
-      ({
-        id: 'invalid',
-        ascension: rarity > 2 ? 6 : 4,
-        key: wKey,
-        level: rarity > 2 ? 90 : 70,
-        refinement: 1,
-        location: '',
-        lock: false,
-      }) as ICachedWeapon,
-    [rarity, wKey]
-  )
-  const weaponUIData = useMemo(
-    () => computeUIData([getWeaponSheet(wKey).data, dataObjForWeapon(weapon)]),
-    [wKey, weapon]
-  )
-  const main = weaponUIData.get(input.weapon.main)
-  const sub = weaponUIData.get(input.weapon.sub)
-  return (
-    <Suspense
-      fallback={
-        <TableRow>
-          <TableCell colSpan={5}>
-            <Skeleton
-              sx={{ borderRadius: 1 }}
-              variant="rectangular"
-              width="100%"
-              height={50}
-            />
-          </TableCell>
-        </TableRow>
-      }
-    >
-      <WeaponView
-        show={show}
-        weaponUIData={weaponUIData}
-        weapon={weapon}
-        onClose={onHide}
+  const tile = useCallback(
+    (key: string) => (
+      <WeaponTile
+        withType
+        weaponKey={key as WeaponKey}
+        onClick={() => open(key as WeaponKey)}
       />
-      <TableRow hover onClick={onShow} sx={{ cursor: 'pointer' }}>
-        <TableCell>
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <ImgIcon size={4} src={weaponAsset(wKey, true)} />
-            <WeaponName weaponKey={wKey} />
-          </Box>
-        </TableCell>
-        <TableCell>
-          <ImgIcon
-            src={imgAssets.weaponTypes?.[weaponType]}
-            size={3}
-            sideMargin
-          />
-        </TableCell>
-        <TableCell>
-          <Box display="flex">
-            <ColorText color={`rarity${rarity}` as keyof Palette}>
-              <StarRoundedIcon />
-            </ColorText>
-          </Box>
-        </TableCell>
-        <TableCell>
-          <StatDisplay node={main} />
-        </TableCell>
-        <TableCell>
-          <StatDisplay node={sub} />
-        </TableCell>
-      </TableRow>
-    </Suspense>
+    ),
+    []
   )
-})
-function StatDisplay({ node }: { node: CalcResult }) {
-  const { name, icon } = resolveInfo(node.info)
-  if (Number.isNaN(node.value)) return null
   return (
-    <Box sx={{ display: 'flex' }}>
-      <Typography flexGrow={1}>
-        {icon} {name}
-      </Typography>
-      <Typography>{GetCalcDisplay(node).valueString}</Typography>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+      <ListToolbar
+        shown={shown.length}
+        total={allWeaponKeys.length}
+        onReset={narrowed ? reset : undefined}
+        end={
+          <SortByButton
+            sortKeys={sortKeys}
+            value={sortOrderBy === 'subType' ? 'sub' : sortOrderBy}
+            onChange={(sortOrderBy) => set({ sortOrderBy })}
+            ascending={sortOrder === 'asc'}
+            onChangeAsc={(ascending) =>
+              set({ sortOrder: ascending ? 'asc' : 'desc' })
+            }
+          />
+        }
+      >
+        <SearchField
+          autoFocus
+          value={search}
+          onChange={setSearch}
+          label={t('page_weapon:toolbar.search', 'Search weapons')}
+        />
+        <WeaponToggle
+          value={weaponType}
+          onChange={(weaponType) => set({ weaponType })}
+        />
+        <WeaponRarityToggle
+          value={rarity}
+          onChange={(rarity) => set({ rarity })}
+        />
+        <Box sx={{ width: { xs: '100%', sm: 190 } }}>
+          <SubstatMultiAutocomplete
+            fullWidth
+            size="small"
+            placeholder={t('sortMap.sub')}
+            substatKeys={subStat}
+            setSubstatKeys={(subStat) => set({ subStat })}
+            totals={totals}
+            allSubstatKeys={[...allWeaponSubstatKeys]}
+          />
+        </Box>
+      </ListToolbar>
+      {!shown.length && (
+        <NoMatches
+          title={t('page_weapon:empty.noMatches', 'No matching weapons')}
+          onClear={reset}
+        />
+      )}
+      <VirtualGrid
+        ids={shown}
+        minWidth={264}
+        rowHeight={PICK_TILE_HEIGHT}
+        gap={8}
+      >
+        {tile}
+      </VirtualGrid>
+      <WeaponWindow weaponKey={opened} onClose={() => open(undefined)} />
     </Box>
   )
 }

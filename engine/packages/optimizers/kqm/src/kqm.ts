@@ -362,7 +362,7 @@ async function runKqm({
       builds[characterKey] = selected.build
       Object.assign(builds, teammates?.team)
       // the team's figures with the pick first, its rankings after
-      preview = finish()
+      preview = await finish()
       if (preview && comparison.onPreview) {
         const shown = { ...preview, rankings: {} }
         rootOf.set(shown, root!)
@@ -410,7 +410,7 @@ async function runKqm({
         // (the builds so far, with these rankings, while a better one is looked for: later
         // rankings replace these, not change them)
         if (onEarly) {
-          const early = finish()
+          const early = await finish()
           if (early) onEarly({ ...early, rankings: { ...rankings } })
         }
         // (a full run has settled before: it seldom finds more)
@@ -490,7 +490,7 @@ async function runKqm({
   }
 
   // (a comparison's builds do not change after its preview: only its rankings are added)
-  const out = preview ? { ...preview, rankings } : finish()
+  const out = preview ? { ...preview, rankings } : await finish()
   if (!out) return undefined
   rootOf.set(out, root ?? out)
   // (the run's work, for its comparisons; concurrent refits keep the inspector's work intact)

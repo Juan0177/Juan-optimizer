@@ -52,7 +52,18 @@
     "label": "Nome build",
     "newName": "Copia di {{currentName}}",
     "cancel": "Annulla",
-    "equip": "Equipaggia"
+    "equip": "Equipaggia",
+    "after": "Dopo",
+    "change": "Modifica questa build",
+    "changed": "“{{name}}” modificata",
+    "done": "Equipaggiata",
+    "keepCopy": "Tieni una copia di questa build com’è ora",
+    "now": "Ora",
+    "saveCurrent": "Salva prima l’equipaggiamento attuale come build",
+    "savedOnly": "Cambia solo questa build salvata: nessun pezzo passa da un personaggio all’altro.",
+    "takenFrom": "Prende l’equipaggiamento di",
+    "takenSwap": "Ricevono i pezzi che sostituisce, o niente se non ce ne sono.",
+    "titleBuild": "Modifica “{{name}}”"
   },
   "compareBtn": {
     "compare": "Confronta",

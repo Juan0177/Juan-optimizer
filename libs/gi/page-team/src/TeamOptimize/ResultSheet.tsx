@@ -1,6 +1,7 @@
 import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { memberCharacter } from '@genshin-optimizer/engine/team'
 import {
   artifactDefIcon,
   characterAsset,
@@ -175,10 +176,7 @@ function useSheetData({
     return {
       characterKey,
       color: palette?.main ?? giTokens.parchment,
-      constellation: isTc
-        ? database.buildTcs.get(loadoutDatum.buildTcId)?.character
-            ?.constellation
-        : database.chars.get(characterKey)?.constellation,
+      constellation: memberCharacter(database, member)?.constellation,
       ...(level !== undefined && level < maxLevel && { levelBelowCap: level }),
       weapon: weapon && { key: weapon.key, refinement: weapon.refinement },
       weaponDetails: tc
@@ -357,10 +355,8 @@ const headSx = {
   py: 1,
   display: 'flex',
   alignItems: 'center',
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: '0.07em',
-  textTransform: 'uppercase',
+  fontSize: 12.5,
+  fontWeight: 600,
   color: 'text.secondary',
   bgcolor: alpha(giTokens.parchment, 0.035),
   borderBottom: `1px solid ${LINE}`,
@@ -625,7 +621,7 @@ export function SheetBody({
                 sx={{
                   width: 56,
                   height: 3,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   overflow: 'hidden',
                   bgcolor: alpha(giTokens.parchment, 0.08),
                 }}

@@ -2,22 +2,23 @@ import {
   useDataEntryBase,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
-import {
-  useBoolState,
-  useMediaQueryUp,
-} from '@genshin-optimizer/common/react-util'
+import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
   CardThemed,
   EmptyState,
+  ListToolbar,
   ModalWrapper,
+  NoMatches,
   notePendingNavigation,
   PageHeader,
+  SearchField,
   SortByButton,
-  useInfScroll,
   useTitle,
+  VirtualGrid,
 } from '@genshin-optimizer/common/ui'
 import { filterFunction } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { TeamSortKey } from '@genshin-optimizer/gi/db'
 import {
   teamSortKeys,
@@ -29,13 +30,17 @@ import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { TeamLinkJson } from '@genshin-optimizer/gi/ui'
 import {
   CharacterMultiAutocomplete,
+  CharacterMultiSelectionModal,
   CharacterName,
   encodeTeamLink,
   iconAsset,
+  newTeamOf,
   TEAM_LINK_PARAM,
   TEAM_LINK_PATH,
   TeamCard,
+  teamCardHeight,
   teamLinkFromText,
+  teamRowHeight,
 } from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
 import CallSplitRoundedIcon from '@mui/icons-material/CallSplitRounded'
@@ -43,7 +48,6 @@ import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
 import FileOpenIcon from '@mui/icons-material/FileOpen'
 import GroupsIcon from '@mui/icons-material/Groups'
 import PersonIcon from '@mui/icons-material/Person'
-import SearchIcon from '@mui/icons-material/Search'
 import TableRowsRoundedIcon from '@mui/icons-material/TableRowsRounded'
 import UploadIcon from '@mui/icons-material/Upload'
 import type { ButtonBaseProps, SxProps } from '@mui/material'
@@ -57,17 +61,18 @@ import {
   CardHeader,
   Divider,
   IconButton,
-  InputAdornment,
   Skeleton,
   TextField,
   Tooltip,
   Typography,
 } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
-import type { ChangeEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import {
+  createContext,
   Suspense,
   useCallback,
+  useContext,
   useDeferredValue,
   useEffect,
   useMemo,
@@ -80,7 +85,15 @@ import { groupTeams, moveTeam, savedTeamOrder } from './TeamOrder'
 import { sortTeamIds, teamFilterConfigs } from './TeamSort'
 import { useTeamDrag } from './useTeamDrag'
 
-const numToShowMap = { xs: 6, sm: 12, md: 18, lg: 24, xl: 24 }
+const NO_MEMBERS = [undefined, undefined, undefined, undefined]
+/** The team being dragged (for its handle: the cards are not drawn again) */
+const DraggedTeam = createContext<string | undefined>(undefined)
+/** A pressed button of the toolbar */
+const pressedSx = {
+  borderColor: alpha(giTokens.gold, 0.55),
+  bgcolor: alpha(giTokens.gold, 0.12),
+  color: giTokens.goldLight,
+} as const
 
 export default function PageTeams() {
   // The team cards also use 'statKey_gen'; fetch it together with the page's namespaces.
@@ -98,11 +111,15 @@ export default function PageTeams() {
   // Account for the case of switching from a team -> teams page, since they have the same base /teams url
   useTitle()
 
-  const onAdd = () => {
-    const newid = database.teams.new()
-    // the new team page opens its member picker straight away
-    navigate(newid, { state: { openQuickSetup: true } })
-  }
+  const openTeam = useCallback(
+    (teamId: string, characterKey?: CharacterKey) => {
+      // the team page takes a moment to render: show the progress bar meanwhile
+      notePendingNavigation()
+      navigate(`${teamId}${characterKey ? `/${characterKey}` : ''}`)
+    },
+    [navigate]
+  )
+  const [adding, onAdd, onAddClose] = useBoolState()
   const [showImport, onShowImport, onHideImportModal] = useBoolState()
   const [data, setData] = useState('')
   // why the pasted data could not be imported (shown in the dialog, which stays open)
@@ -228,16 +245,34 @@ export default function PageTeams() {
     teamOrder,
     groupByOnField,
   ])
-  const filteredTeamIds = useMemo(() => groups.flatMap((g) => g.ids), [groups])
+  const lists = useMemo(() => groups.map(({ ids }) => ids), [groups])
+  const filteredTeamIds = useMemo(() => lists.flat(), [lists])
+  const chooseSort = (chosen: TeamSortKey) =>
+    database.displayTeam.set({
+      sortType: chosen,
+      // the player's own order starts as the one the list had
+      ...(chosen === 'custom' &&
+        !teamOrder.length && {
+          teamOrder: sortTeamIds(
+            database,
+            database.teams.keys,
+            sortType,
+            ascending
+          ),
+        }),
+    })
+  const ownOrder = sortType === 'custom'
+  /** Said once a team is moved, for who can't see it */
   const [moved, setMoved] = useState('')
-  const lists = useMemo(() => groups.map((g) => g.ids), [groups])
-  const teamDrag = useTeamDrag({
+  const { ref, dragId, heldId, preview, handleProps } = useTeamDrag({
+    on: ownOrder,
     lists,
     move: (order, id, overId) => {
       const from = order ?? savedTeamOrder(database)
-      const list = lists.find((ids) => ids.includes(id)) ?? []
       const place = new Map(from.map((id, i) => [id, i]))
-      const listed = [...list].sort((a, b) => place.get(a)! - place.get(b)!)
+      const listed = [...(lists.find((ids) => ids.includes(id)) ?? [])].sort(
+        (a, b) => place.get(a)! - place.get(b)!
+      )
       return moveTeam(from, listed, id, overId)
     },
     onMoved: (order, id) => {
@@ -254,45 +289,39 @@ export default function PageTeams() {
       )
     },
   })
-  const chooseSort = (sortType: TeamSortKey) =>
-    database.displayTeam.set({
-      sortType,
-      // the player's own order starts as the one the list had
-      ...(sortType === 'custom' &&
-        !teamOrder.length && {
-          teamOrder: sortTeamIds(
-            database,
-            database.teams.keys,
-            displayTeam.sortType,
-            ascending
-          ),
-        }),
-    })
-  const brPt = useMediaQueryUp()
-
-  const { numShow, setTriggerElement } = useInfScroll(
-    numToShowMap[brPt],
-    filteredTeamIds.length
+  const clearFilters = () => {
+    setSearchTerm('')
+    database.displayTeam.set({ searchTerm: '', charKeys: [] })
+  }
+  const card = useCallback(
+    (teamId: string) => (
+      <Suspense
+        fallback={<Skeleton variant="rectangular" width="100%" height="100%" />}
+      >
+        <TeamCard
+          teamId={teamId}
+          bgt="light"
+          row={listView}
+          showCost={sortType === 'teamCost'}
+          handle={
+            ownOrder && (
+              <MoveHandle
+                teamId={teamId}
+                name={database.teams.get(teamId)?.name ?? ''}
+                {...handleProps(teamId)}
+              />
+            )
+          }
+          onClick={(characterKey) => openTeam(teamId, characterKey)}
+        />
+      </Suspense>
+    ),
+    // (teamsDirty: a card counts its team's versions)
+    [openTeam, teamsDirty, database, listView, sortType, ownOrder, handleProps]
   )
-
-  const teamsShown = Math.min(numShow, filteredTeamIds.length)
-  const groupsToShow = useMemo(() => {
-    let left = numShow
-    return groups.flatMap((group) => {
-      const ids = group.ids.slice(0, Math.max(0, left))
-      left -= group.ids.length
-      return ids.length ? [{ ...group, ids, count: group.ids.length }] : []
-    })
-  }, [groups, numShow])
-  const previewPlace = useMemo(
-    () => new Map(teamDrag.preview?.map((id, i) => [id, i])),
-    [teamDrag.preview]
-  )
-
-  const filtered = filteredTeamIds.length !== totalTeamNum
 
   return (
-    <Box display="flex" flexDirection="column" gap={2}>
+    <Box display="flex" flexDirection="column" gap={1.5}>
       <PageHeader
         title={t('ui:tabs.teams')}
         count={totalTeamNum}
@@ -312,145 +341,128 @@ export default function PageTeams() {
           </>
         }
       />
-      {/* one quiet row: find a team by name or by who is in it, then order the list (once there
-          are teams to find) */}
-      <Box
-        sx={{
-          display: totalTeamNum ? 'flex' : 'none',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          gap: 1,
-        }}
-      >
-        <TextField
-          autoFocus={brPt !== 'xs' && brPt !== 'sm'}
-          size="small"
-          value={searchTerm}
-          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>
-            setSearchTerm(e.target.value)
-          }
-          placeholder={t('page_teams:toolbar.search', 'Search teams')}
-          inputProps={{ 'aria-label': t('searchLabel.team') }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon fontSize="small" />
-              </InputAdornment>
-            ),
-          }}
-          sx={{ width: { xs: '100%', sm: 280 } }}
-        />
-        <CharacterMultiAutocomplete
-          teamIds={filteredTeamIds}
-          allTeamIds={visibleBaseIds}
-          charKeys={charKeys}
-          setCharKey={(charKeys) => database.displayTeam.set({ charKeys })}
-          acProps={{
-            size: 'small',
-            sx: { flexGrow: 1, minWidth: 240, maxWidth: { lg: 560 } },
-          }}
-        />
-        <Box
-          sx={{
-            ml: 'auto',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            flexWrap: 'wrap',
-          }}
-        >
-          {filtered && (
-            <Typography color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-              {t('page_teams:toolbar.filtered', {
-                defaultValue: '{{count}} of {{total}} teams',
-                count: filteredTeamIds.length,
-                total: totalTeamNum,
-              })}
-            </Typography>
-          )}
-          {hiddenVersionCount > 0 && (
-            <Tooltip
-              title={t(
-                'page_teams:toolbar.showVersionsTip',
-                'Variants stay hidden here by default; toggle to include them or pin individual ones from Versions.'
+      {totalTeamNum > 0 && (
+        <ListToolbar
+          shown={filteredTeamIds.length}
+          total={totalTeamNum}
+          onReset={searchTerm || charKeys.length ? clearFilters : undefined}
+          end={
+            <>
+              {hiddenVersionCount > 0 && (
+                <Tooltip
+                  title={t(
+                    'page_teams:toolbar.showVersionsTip',
+                    'Variants stay hidden here by default; toggle to include them or pin individual ones from Versions.'
+                  )}
+                >
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    color="inherit"
+                    aria-pressed={showVersions}
+                    startIcon={<CallSplitRoundedIcon />}
+                    onClick={() =>
+                      database.displayTeam.set({ showVersions: !showVersions })
+                    }
+                    sx={{
+                      height: 36,
+                      px: 1.5,
+                      flexGrow: { xs: 1, sm: 0 },
+                      ...(showVersions && pressedSx),
+                    }}
+                  >
+                    {t('page_teams:toolbar.versions', {
+                      defaultValue: 'Versions ({{count}})',
+                      count: hiddenVersionCount,
+                    })}
+                  </Button>
+                </Tooltip>
               )}
-            >
-              <Button
-                size="small"
-                variant="outlined"
-                color="inherit"
-                aria-pressed={showVersions}
-                startIcon={
-                  <CallSplitRoundedIcon sx={{ fontSize: '17px !important' }} />
-                }
-                onClick={() =>
-                  database.displayTeam.set({ showVersions: !showVersions })
-                }
+              <Box
                 sx={{
-                  height: 36,
-                  px: 1.5,
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  fontVariantNumeric: 'tabular-nums',
-                  borderColor: showVersions
-                    ? alpha(giTokens.gold, 0.55)
-                    : giTokens.hairlineStrong,
-                  bgcolor: showVersions
-                    ? alpha(giTokens.gold, 0.12)
-                    : 'transparent',
-                  color: showVersions ? giTokens.goldLight : 'text.secondary',
-                  '&:hover': {
-                    borderColor: showVersions
-                      ? giTokens.gold
-                      : giTokens.hairlineStrong,
-                    bgcolor: showVersions
-                      ? alpha(giTokens.gold, 0.18)
-                      : alpha(giTokens.parchment, 0.05),
-                    color: showVersions ? giTokens.goldLight : 'text.primary',
-                  },
+                  display: 'flex',
+                  gap: 1,
+                  // (on a phone as wide as the fields above)
+                  '&, & > .MuiButtonGroup-root, & > .MuiButtonGroup-root > :first-of-type':
+                    { flexGrow: { xs: 1, sm: 0 } },
                 }}
               >
-                {t('page_teams:toolbar.showVersions', {
-                  defaultValue: 'Show versions ({{count}})',
-                  count: hiddenVersionCount,
-                })}
-              </Button>
-            </Tooltip>
-          )}
-          <SortByButton
-            size="small"
-            sortKeys={[...teamSortKeys]}
-            value={sortType}
-            onChange={chooseSort}
-            noDirection={sortType === 'custom'}
-            ascending={ascending}
-            onChangeAsc={(ascending: boolean) =>
-              database.displayTeam.set({ ascending })
-            }
+                <SortByButton
+                  sortKeys={[...teamSortKeys]}
+                  value={sortType}
+                  onChange={chooseSort}
+                  noDirection={ownOrder}
+                  ascending={ascending}
+                  onChangeAsc={(ascending: boolean) =>
+                    database.displayTeam.set({ ascending })
+                  }
+                />
+                <ViewToggle
+                  label={t('page_teams:toolbar.group', 'Group by on-field DPS')}
+                  on={groupByOnField}
+                  onClick={() =>
+                    database.displayTeam.set({
+                      groupByOnField: !groupByOnField,
+                    })
+                  }
+                >
+                  <PersonIcon />
+                </ViewToggle>
+                {/* (narrower: one team a row already) */}
+                <ViewToggle
+                  label={t('page_teams:toolbar.list', 'One team per row')}
+                  on={listView}
+                  onClick={() =>
+                    database.displayTeam.set({ listView: !listView })
+                  }
+                  sx={{ display: { xs: 'none', lg: 'inline-flex' } }}
+                >
+                  <TableRowsRoundedIcon />
+                </ViewToggle>
+              </Box>
+            </>
+          }
+        >
+          <SearchField
+            autoFocus
+            value={searchTerm}
+            onChange={setSearchTerm}
+            label={t('page_teams:toolbar.search', 'Search teams')}
           />
-          <Box sx={{ display: 'flex', gap: 0.75 }}>
-            <ViewToggle
-              label={t('page_teams:toolbar.group', 'Group by on-field DPS')}
-              on={groupByOnField}
-              onClick={() =>
-                database.displayTeam.set({ groupByOnField: !groupByOnField })
-              }
-            >
-              <PersonIcon />
-            </ViewToggle>
-            {/* (narrower: one team a row already) */}
-            <ViewToggle
-              label={t('page_teams:toolbar.list', 'One team per row')}
-              on={listView}
-              onClick={() => database.displayTeam.set({ listView: !listView })}
-              sx={{ display: { xs: 'none', lg: 'inline-flex' } }}
-            >
-              <TableRowsRoundedIcon />
-            </ViewToggle>
-          </Box>
-        </Box>
-      </Box>
+          <CharacterMultiAutocomplete
+            teamIds={filteredTeamIds}
+            allTeamIds={visibleBaseIds}
+            charKeys={charKeys}
+            setCharKey={(charKeys) => database.displayTeam.set({ charKeys })}
+            acProps={{
+              size: 'small',
+              pictureTags: true,
+              placeholder: t(
+                'page_teams:toolbar.members',
+                'Characters in the team'
+              ),
+              sx: { width: { xs: '100%', sm: 320 } },
+            }}
+          />
+        </ListToolbar>
+      )}
 
+      <Suspense fallback={false}>
+        <CharacterMultiSelectionModal
+          newTeam
+          show={adding}
+          onHide={onAddClose}
+          onSelect={(chosen) =>
+            openTeam(
+              newTeamOf(
+                database,
+                chosen.flatMap((key) => key || [])
+              )
+            )
+          }
+          loadoutData={NO_MEMBERS}
+        />
+      </Suspense>
       <ModalWrapper open={showImport} onClose={onHideImport}>
         <CardThemed
           onDragOver={(e) => e.preventDefault()}
@@ -538,136 +550,64 @@ export default function PageTeams() {
           }
         />
       )}
-      {totalTeamNum > 0 && filteredTeamIds.length === 0 && (
-        <EmptyState
-          icon={<SearchIcon />}
+      {totalTeamNum > 0 && !filteredTeamIds.length && (
+        <NoMatches
           title={t('page_teams:empty.noMatches', 'No matching teams')}
-          description={t(
-            'page_teams:empty.noMatchesDesc',
-            'Try a different name or clear the selected characters.'
-          )}
-          actions={
-            <Button
-              onClick={() => {
-                setSearchTerm('')
-                database.displayTeam.set({ searchTerm: '', charKeys: [] })
-              }}
-            >
-              {t('page_teams:empty.clear', 'Clear filters')}
-            </Button>
-          }
+          onClear={clearFilters}
         />
       )}
-      <Suspense
-        fallback={
-          <Skeleton
-            variant="rectangular"
-            sx={{ width: '100%', height: '100%', minHeight: 5000 }}
-          />
-        }
+      <Box
+        ref={ref}
+        sx={{
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 3,
+          // (else the browser scrolls along with a card that changes its place)
+          ...(ownOrder && { overflowAnchor: 'none' }),
+          ...(dragId && {
+            [`& [data-grid-id="${dragId}"]`]: {
+              position: 'relative',
+              zIndex: 1,
+              '& [data-team-card]': {
+                outline: `2px solid ${giTokens.gold}`,
+                bgcolor: giTokens.panelRaised,
+              },
+            },
+          }),
+        }}
       >
-        <Box
-          ref={teamDrag.ref}
-          sx={{
-            position: 'relative',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 3,
-          }}
-        >
-          {groupsToShow.map(({ key, ids, count }) => (
-            <Box
+        <DraggedTeam.Provider value={dragId}>
+          {groups.map(({ key, ids }) => (
+            <Group
               key={key ?? ''}
-              component="section"
-              aria-label={
-                groupByOnField
-                  ? key
-                    ? t(`charNames_gen:${key}`)
-                    : t('page_teams:order.noMembers', 'No members yet')
-                  : undefined
-              }
+              titled={groupByOnField}
+              characterKey={key}
+              count={ids.length}
             >
-              {groupByOnField && (
-                <GroupHeader characterKey={key} count={count} />
-              )}
-              {/* auto-fill: a wider page gets more cards per row, not wider cards */}
-              <Box
-                sx={{
-                  display: 'grid',
-                  gap: listView ? 1.25 : 2,
-                  gridTemplateColumns: listView
-                    ? 'minmax(0, 1fr)'
-                    : 'repeat(auto-fill, minmax(min(520px, 100%), 1fr))',
-                }}
-              >
-                {ids.map((tid) => (
-                  <Box
-                    key={tid}
-                    data-team-id={tid}
-                    style={{ order: previewPlace.get(tid) }}
-                    sx={{
-                      minWidth: 0,
-                      borderRadius: 2,
-                      ...(teamDrag.dragId === tid && {
-                        zIndex: 1,
-                        outline: `2px solid ${giTokens.gold}`,
-                        outlineOffset: 2,
-                        boxShadow: '0 14px 34px rgba(0, 0, 0, 0.55)',
-                      }),
-                    }}
-                  >
-                    <Suspense
-                      fallback={
-                        <Skeleton
-                          variant="rectangular"
-                          width="100%"
-                          height={150}
-                        />
+              <VirtualGrid
+                ids={ids}
+                minWidth={listView ? Number.POSITIVE_INFINITY : 520}
+                rowHeight={listView ? teamRowHeight : teamCardHeight}
+                gap={listView ? 10 : 16}
+                moving={
+                  heldId && ids.includes(heldId)
+                    ? {
+                        id: heldId,
+                        order: preview?.filter((id) => ids.includes(id)) ?? ids,
                       }
-                    >
-                      <TeamCard
-                        teamId={tid}
-                        bgt="light"
-                        row={listView}
-                        showCost={sortType === 'teamCost'}
-                        handle={
-                          sortType === 'custom' && (
-                            <MoveHandle
-                              name={database.teams.get(tid)?.name ?? ''}
-                              dragging={teamDrag.dragId === tid}
-                              {...teamDrag.handleProps(tid)}
-                            />
-                          )
-                        }
-                        onClick={(cid) => {
-                          // the team page takes a moment to render: show the progress bar meanwhile
-                          notePendingNavigation()
-                          navigate(`${tid}${cid ? `/${cid}` : ''}`)
-                        }}
-                      />
-                    </Suspense>
-                  </Box>
-                ))}
-              </Box>
-            </Box>
+                    : undefined
+                }
+              >
+                {card}
+              </VirtualGrid>
+            </Group>
           ))}
-          <Box role="status" sx={visuallyHidden}>
-            {moved}
-          </Box>
-        </Box>
-      </Suspense>
-      {filteredTeamIds.length !== teamsShown && (
-        <Skeleton
-          ref={(node) => {
-            if (!node) return
-            setTriggerElement(node)
-          }}
-          sx={{ borderRadius: 1 }}
-          variant="rectangular"
-          width="100%"
-          height={100}
-        />
-      )}
+        </DraggedTeam.Provider>
+      </Box>
+      <Box role="status" sx={visuallyHidden}>
+        {moved}
+      </Box>
     </Box>
   )
 }
@@ -695,16 +635,17 @@ function ViewToggle({
           width: 36,
           height: 36,
           borderRadius: 1,
-          border: `1px solid ${on ? alpha(giTokens.gold, 0.55) : giTokens.hairlineStrong}`,
-          bgcolor: on ? alpha(giTokens.gold, 0.12) : 'transparent',
-          color: on ? giTokens.goldLight : 'text.secondary',
+          border: `1px solid ${giTokens.hairlineStrong}`,
+          color: 'text.secondary',
           '& svg': { fontSize: 19 },
           '&:hover': {
-            bgcolor: on
-              ? alpha(giTokens.gold, 0.18)
-              : alpha(giTokens.parchment, 0.05),
-            color: on ? giTokens.goldLight : 'text.primary',
+            bgcolor: alpha(giTokens.parchment, 0.05),
+            color: 'text.primary',
           },
+          ...(on && {
+            ...pressedSx,
+            '&:hover': { bgcolor: alpha(giTokens.gold, 0.18) },
+          }),
           ...sx,
         }}
       >
@@ -714,12 +655,14 @@ function ViewToggle({
   )
 }
 
+/** Moves its team in the player's own order: dragged, or with the arrow keys */
 function MoveHandle({
+  teamId,
   name,
-  dragging,
   ...props
-}: { name: string; dragging: boolean } & ButtonBaseProps) {
+}: { teamId: string; name: string } & ButtonBaseProps) {
   const { t } = useTranslation('page_teams')
+  const dragging = useContext(DraggedTeam) === teamId
   return (
     <Tooltip
       title={
@@ -727,6 +670,7 @@ function MoveHandle({
           ? ''
           : t('card.moveTip', 'Drag to move, or press the arrow keys')
       }
+      describeChild
     >
       <ButtonBase
         {...props}
@@ -734,16 +678,20 @@ function MoveHandle({
         data-team-handle=""
         aria-label={t('card.move', { defaultValue: 'Move {{name}}', name })}
         sx={{
-          alignSelf: 'center',
           width: 32,
-          height: 40,
+          height: 30,
           ml: -1.25,
-          mr: 0.25,
           flexShrink: 0,
           borderRadius: 1,
           color: dragging ? giTokens.goldLight : 'text.secondary',
           cursor: dragging ? 'grabbing' : 'grab',
           touchAction: 'none',
+          // easier to get hold of than its icon
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            inset: '-8px -4px',
+          },
           '&:hover': { color: giTokens.goldLight },
           '&.Mui-focusVisible': { outline: `2px solid ${giTokens.gold}` },
         }}
@@ -754,47 +702,67 @@ function MoveHandle({
   )
 }
 
-function GroupHeader({
+/** The teams of one on-field DPS (`characterKey` undefined: those without members), or all */
+function Group({
+  titled,
   characterKey,
   count,
+  children,
 }: {
+  titled: boolean
   characterKey: CharacterKey | undefined
   count: number
+  children: ReactNode
 }) {
-  const { t } = useTranslation('page_teams')
+  const { t } = useTranslation(['page_teams', 'charNames_gen'])
   const { gender } = useDBMeta()
+  if (!titled) return <Box>{children}</Box>
+  const nobody = t('order.noMembers', 'No members yet')
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
-      {characterKey && (
-        <Box
-          component="img"
-          alt=""
-          src={iconAsset(characterKey, gender)}
-          sx={{
-            width: 40,
-            height: 40,
-            borderRadius: '50%',
-            objectFit: 'cover',
-            bgcolor: giTokens.panelRaised,
-            boxShadow: `0 0 0 1px ${giTokens.hairlineStrong}`,
-          }}
-        />
-      )}
-      <Typography component="h2" sx={{ fontWeight: 650, fontSize: '1.125rem' }}>
-        {characterKey ? (
-          <CharacterName characterKey={characterKey} gender={gender} />
-        ) : (
-          t('order.noMembers', 'No members yet')
+    <Box
+      component="section"
+      aria-label={
+        characterKey
+          ? t(
+              `charNames_gen:${charKeyToLocGenderedCharKey(characterKey, gender)}`,
+              characterKey
+            )
+          : nobody
+      }
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
+        {characterKey && (
+          <Box
+            component="img"
+            alt=""
+            src={iconAsset(characterKey, gender)}
+            sx={{
+              width: 36,
+              height: 36,
+              borderRadius: '50%',
+              objectFit: 'cover',
+              bgcolor: giTokens.panelRaised,
+              boxShadow: `0 0 0 1px ${giTokens.hairlineStrong}`,
+            }}
+          />
         )}
-      </Typography>
-      <Typography color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-        {t('order.groupCount', {
-          defaultValue: '{{count}} teams',
-          defaultValue_one: '{{count}} team',
-          count,
-        })}
-      </Typography>
-      <Box sx={{ flexGrow: 1, height: '1px', bgcolor: giTokens.hairline }} />
+        <Typography component="h2" sx={{ fontSize: 17, fontWeight: 650 }}>
+          {characterKey ? (
+            <CharacterName characterKey={characterKey} gender={gender} />
+          ) : (
+            nobody
+          )}
+        </Typography>
+        <Typography color="text.secondary" sx={{ fontSize: '0.875rem' }}>
+          {t('order.groupCount', {
+            defaultValue: '{{count}} teams',
+            defaultValue_one: '{{count}} team',
+            count,
+          })}
+        </Typography>
+        <Box sx={{ flexGrow: 1, height: '1px', bgcolor: giTokens.hairline }} />
+      </Box>
+      {children}
     </Box>
   )
 }

@@ -5,6 +5,7 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import {
   addBonusStats,
+  memberCharacter,
   teamOptExtraBuffs,
   teamOptMembers,
   teamRotationNodes,
@@ -133,12 +134,6 @@ export function teamSensitivity(
       getSubstatValue(key, rarity, rollSize, false),
     ])
   ) as Record<SubstatKey, number>
-  // (a theorycraft build without its own character plays the member's, as the team's data does)
-  const characterOf = (member: TeamOptMember) =>
-    (member.isTc
-      ? database.buildTcs.get(member.loadoutDatum.buildTcId)?.character
-      : undefined) ?? database.chars.get(member.characterKey)
-
   return {
     /** The rotation's damage as in the result */
     base,
@@ -195,7 +190,7 @@ export function teamSensitivity(
       member: TeamOptMember,
       talent: SensitivityTalent
     ): number | undefined {
-      return characterOf(member)?.talent[talent]
+      return memberCharacter(database, member)?.talent[talent]
     },
     /**
      * The rotation's damage with `member` changed: one more level of a talent (undefined at its
@@ -209,7 +204,7 @@ export function teamSensitivity(
         | { talentBelow: SensitivityTalent }
         | { level: SensitivityLevel }
     ): number | undefined {
-      const character = characterOf(member)
+      const character = memberCharacter(database, member)
       if (!character) return undefined
       if ('talent' in change || 'talentBelow' in change) {
         const talent = 'talent' in change ? change.talent : change.talentBelow

@@ -1,13 +1,25 @@
 export * from './artifact'
 export * from './build'
+export * from './Confirm'
 export * from './calc'
 export * from './changelog'
 export * from './character'
+export * from './conditional'
 export * from './database'
 export * from './enemy/EnemyEditor'
 export * from './enemy/EnemySummary'
 export * from './enemy/StygianPreset'
-export * from './loadout'
+export {
+  ARTIFACT_CARD_HEIGHT,
+  GEAR_CARD_WIDTH,
+  WEAPON_CARD_HEIGHT,
+} from './gear/GearCard'
+export * from './gear/GearFace'
+export * from './gear/GearRating'
+export * from './gear/PickTile'
+export * from './gear/WornByFilter'
+export * from './gear/weaponStats'
+export * from './gear/wornBy'
 export * from './sheet'
 export * from './stat'
 export * from './TeammateBadge'

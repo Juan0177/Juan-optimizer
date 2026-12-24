@@ -1,51 +1,62 @@
 import type { SolidToggleButtonGroupProps } from '@genshin-optimizer/common/ui'
-import { SolidColoredToggleButton } from '@genshin-optimizer/common/ui'
+import {
+  filterToggleValue,
+  SolidColoredToggleButton,
+  SolidToggleButtonGroup,
+  ToggleButtonCount,
+} from '@genshin-optimizer/common/ui'
 import { handleMultiSelect } from '@genshin-optimizer/common/util'
 import type { ElementKey } from '@genshin-optimizer/gi/consts'
 import { allElementKeys } from '@genshin-optimizer/gi/consts'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
-import { Chip, ToggleButtonGroup, useMediaQuery, useTheme } from '@mui/material'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 type ElementToggleProps = Omit<
   SolidToggleButtonGroupProps,
-  'onChange' | 'value'
+  'onChange' | 'value' | 'quiet'
 > & {
   onChange: (value: ElementKey[]) => void
   value: ElementKey[]
-  totals: Record<ElementKey, ReactNode>
+  /** How many there are of each; without it the icons alone (a list's toolbar) */
+  totals?: Record<ElementKey, ReactNode>
 }
 const elementHandler = handleMultiSelect([...allElementKeys])
+
+/** Which elements a list shows, each in its own colour */
 export function ElementToggle({
   value,
   totals,
   onChange,
   ...props
 }: ElementToggleProps) {
-  const theme = useTheme()
-  const sm = !useMediaQuery(theme.breakpoints.up('md'))
-  const xs = !useMediaQuery(theme.breakpoints.up('sm'))
+  const { t } = useTranslation('sheet_gen')
   return (
-    <ToggleButtonGroup exclusive value={value} {...props}>
+    <SolidToggleButtonGroup
+      quiet
+      size="small"
+      value={filterToggleValue(value, allElementKeys)}
+      {...props}
+    >
       {allElementKeys.map((ele) => (
         <SolidColoredToggleButton
+          quiet
           key={ele}
           value={ele}
-          sx={{
-            p: sm ? 1 : undefined,
-            minWidth: sm ? 0 : '6em',
-            display: 'flex',
-          }}
           selectedColor={ele}
           onClick={() => onChange(elementHandler(value, ele))}
+          sx={(theme) => ({
+            '& svg': { color: theme.palette[ele].main },
+            '&:not(:hover, .Mui-selected) svg': { opacity: 0.75 },
+          })}
         >
           <ElementIcon
             ele={ele}
-            iconProps={{ fontSize: sm && !xs ? 'inherit' : undefined }}
+            iconProps={{ fontSize: 'small', titleAccess: t(`element.${ele}`) }}
           />
-          {!xs && <Chip sx={{ ml: 0.5 }} label={totals[ele]} size="small" />}
+          {totals && <ToggleButtonCount>{totals[ele]}</ToggleButtonCount>}
         </SolidColoredToggleButton>
       ))}
-    </ToggleButtonGroup>
+    </SolidToggleButtonGroup>
   )
 }

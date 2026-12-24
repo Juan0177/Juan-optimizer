@@ -1,20 +1,28 @@
-import {
-  BootstrapTooltip,
-  CardThemed,
-  ColorText,
-  NumberInputLazy,
-} from '@genshin-optimizer/common/ui'
+import { NumberInputLazy } from '@genshin-optimizer/common/ui'
 import { clamp, getUnitStr } from '@genshin-optimizer/common/util'
 import { artMaxLevel, type SubstatKey } from '@genshin-optimizer/gi/consts'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { statName } from '@genshin-optimizer/gi/ui'
-import { artDisplayValue, getSubstatValue } from '@genshin-optimizer/gi/util'
-import InfoIcon from '@mui/icons-material/Info'
-import { Box, Slider, Stack, Typography } from '@mui/material'
-import InputAdornment from '@mui/material/InputAdornment'
+import { artFigureText, getSubstatValue } from '@genshin-optimizer/gi/util'
+import { Box, InputAdornment, Slider, Tooltip, Typography } from '@mui/material'
 import { useCallback, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BuildTcContext } from '../../../../BuildTcContext'
+import { numSx } from '../../../../TeamOptimize/ui'
+import { fieldSx } from '../fieldSx'
+import { RollsField } from './RollsField'
+
+/** The columns of the substat rows: the stat, its total, its rolls, their value */
+export const substatRowSx = {
+  display: 'grid',
+  gridTemplateColumns: {
+    xs: 'minmax(0, 1fr) 80px 102px',
+    sm: 'minmax(0, 1fr) 84px 108px 48px',
+  },
+  alignItems: 'center',
+  columnGap: 1,
+} as const
+
 export function ArtifactSubstatEditor({
   statKey,
   disabled = false,
@@ -69,14 +77,13 @@ export function ArtifactSubstatEditor({
     },
     [setBuildTc, statKey]
   )
-  // const { t } = useTranslation('page_character')
   const substatValue = getSubstatValue(statKey, rarity, substatsType)
   const [rolls, setRolls] = useState(() => value / substatValue)
   useEffect(() => setRolls(value / substatValue), [value, substatValue])
 
   const unit = getUnitStr(statKey)
   const displayValue = rolls * substatValue
-  const label = statName(statKey)
+  const label = `${statName(statKey)}${unit}`
 
   const rv = ((rolls * substatValue) / getSubstatValue(statKey)) * 100
   const numMains = mainStatKeys.reduce(
@@ -90,175 +97,125 @@ export function ArtifactSubstatEditor({
     (r: number) => setValue(r * substatValue),
     [setValue, substatValue]
   )
+  const total = Number.parseFloat(displayValue.toFixed(2))
+  const most = t(
+    numMains ? 'tabTheorycraft.maxRollsMain' : 'tabTheorycraft.maxRolls',
+    { value: maxRolls }
+  )
 
   return (
-    <Stack spacing={0.5}>
-      <Box
-        display="flex"
-        gap={1}
-        justifyContent="space-between"
-        alignItems="center"
-        sx={{ flexWrap: { xs: detailed ? 'wrap' : 'nowrap', sm: 'nowrap' } }}
-      >
+    <Box sx={{ py: 0.375 }}>
+      <Box sx={substatRowSx}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.75,
+            minWidth: 0,
+            color: total ? 'text.primary' : 'text.secondary',
+          }}
+        >
+          <StatIcon statKey={statKey} iconProps={{ sx: { fontSize: 18 } }} />
+          <Typography noWrap sx={{ fontSize: 13.5, fontWeight: 550 }}>
+            {label}
+          </Typography>
+        </Box>
         <NumberInputLazy
           disabled={disabled}
-          color={displayValue ? 'success' : 'primary'}
           float={unit === '%'}
-          value={Number.parseFloat(displayValue.toFixed(2))}
-          onChange={(v) => v !== undefined && setValue(v)}
+          value={total}
+          onChange={(v) => v !== total && setValue(v)}
           size="small"
+          sx={fieldSx}
           inputProps={{
             'aria-label': label,
             inputMode: unit === '%' ? 'decimal' : 'numeric',
-            sx: {
-              width: '4em',
-              textAlign: 'right',
-            },
             min: 0,
             max: unit === '%' ? 9999 : 999999,
           }}
           InputProps={{
-            endAdornment: getUnitStr(statKey) || (
-              <Box width="0.8em" component="span" />
+            endAdornment: unit && (
+              <InputAdornment position="end">{unit}</InputAdornment>
             ),
           }}
-          focused
         />
-        <CardThemed
-          sx={{
-            p: 0.5,
-            minWidth: { xs: 0, sm: '11em' },
-            flexGrow: 1,
-            order: { xs: -1, sm: 0 },
-            display: 'flex',
-            gap: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <StatIcon statKey={statKey} iconProps={{ fontSize: 'inherit' }} />
-          {label}
-          {unit}
-        </CardThemed>
-        <NumberInputLazy
+        <RollsField
+          rolls={rolls}
+          label={t('tabTheorycraft.rollsOf', {
+            defaultValue: '{{stat}} rolls',
+            stat: label,
+          })}
+          over={invalid}
           disabled={disabled}
-          sx={{
-            display: {
-              xs: detailed ? 'inline-flex' : 'none',
-              sm: 'inline-flex',
-            },
-          }}
-          color={value ? (invalid ? 'warning' : 'success') : 'primary'}
-          float
-          value={Number.parseFloat(rolls.toFixed(2))}
-          onChange={(v) => v !== undefined && setValue(v * substatValue)}
-          size="small"
-          inputProps={{
-            sx: {
-              width: '2em',
-              textAlign: 'right',
-            },
-            min: 0,
-            max: 99, // 3 digits aren't visible
-          }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Box
-                  sx={{
-                    whiteSpace: 'nowrap',
-                    width: '3em',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <span>
-                    {artDisplayValue(substatValue, unit)}
-                    {unit}
-                  </span>
-                  <span>x</span>
-                </Box>
-              </InputAdornment>
-            ),
-          }}
-          focused
+          onChange={setRValue}
         />
-        <CardThemed
-          sx={{
-            display: { xs: detailed ? 'block' : 'none', sm: 'block' },
-            textAlign: 'center',
-            p: 0.5,
-            minWidth: '6em',
-          }}
+        <Tooltip
+          arrow
+          placement="top"
+          title={
+            <>
+              {t('tabTheorycraft.oneRoll', {
+                defaultValue: 'One roll: {{value}}.',
+                value: `${artFigureText(substatValue, unit)}${unit}`,
+              })}{' '}
+              {most}
+            </>
+          }
         >
-          <ColorText color={invalid ? 'warning' : undefined}>
-            RV: <strong>{rv.toFixed()}%</strong>
-            <BootstrapTooltip
-              title={
-                <Typography>
-                  {t(
-                    numMains
-                      ? 'tabTheorycraft.maxRollsMain'
-                      : 'tabTheorycraft.maxRolls',
-                    { value: maxRolls }
-                  )}
-                </Typography>
-              }
-              placement="top"
-            >
-              <InfoIcon fontSize="inherit" sx={{ verticalAlign: '-10%' }} />
-            </BootstrapTooltip>
-          </ColorText>
-        </CardThemed>
+          <Typography
+            sx={{
+              display: { xs: 'none', sm: 'block' },
+              fontSize: 12.5,
+              textAlign: 'right',
+              color: invalid ? 'warning.main' : 'text.secondary',
+              ...numSx,
+            }}
+          >
+            {rv.toFixed()}%
+          </Typography>
+        </Tooltip>
       </Box>
       {detailed && (
         <Box
-          display="flex"
-          gap={1}
-          justifyContent="space-between"
-          alignItems="center"
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) 92px',
+            alignItems: 'center',
+            columnGap: 2,
+            pl: 1,
+            pt: 0.25,
+            pb: 0.5,
+          }}
         >
-          <CardThemed
-            sx={{
-              px: 2,
-              flexGrow: 1,
-              display: 'flex',
-              gap: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-              overflow: 'visible',
-            }}
-          >
-            <Slider
-              size="small"
-              value={rolls}
-              max={Math.min(maxRolls, maxSubstat)}
-              min={0}
-              step={1}
-              marks
-              valueLabelDisplay="auto"
-              onChange={(_e, v) => setRolls(v as number)}
-              onChangeCommitted={(_e, v) => setRValue(v as number)}
-              disabled={disabled}
-            />
-          </CardThemed>
+          <Slider
+            size="small"
+            value={rolls}
+            max={Math.min(maxRolls, maxSubstat)}
+            min={0}
+            step={1}
+            marks
+            valueLabelDisplay="auto"
+            onChange={(_e, v) => setRolls(v as number)}
+            onChangeCommitted={(_e, v) => setRValue(v as number)}
+            disabled={disabled}
+            aria-label={label}
+          />
           <NumberInputLazy
             value={maxSubstat}
-            onChange={(v) => v !== undefined && setMaxSubstat(v)}
+            onChange={(v) => v !== maxSubstat && setMaxSubstat(v)}
             size="small"
-            color={
+            disabled={disabled}
+            sx={[
+              fieldSx,
               // 0.0001 to nudge float comparasion
-              rolls - 0.0001 > maxSubstat
-                ? 'error'
-                : maxSubstat > maxRolls
-                  ? 'warning'
-                  : 'success'
-            }
-            focused
+              rolls - 0.0001 > maxSubstat && {
+                '& .MuiInputBase-input': { color: 'error.main' },
+              },
+            ]}
             inputProps={{
-              sx: { width: '2ch' },
               min: 0,
               max: 99, // 3 digits aren't visible
+              'aria-label': `${label} ${t('tabTheorycraft.substat.max')}`,
             }}
             InputProps={{
               startAdornment: (
@@ -270,6 +227,6 @@ export function ArtifactSubstatEditor({
           />
         </Box>
       )}
-    </Stack>
+    </Box>
   )
 }

@@ -176,7 +176,7 @@ export function KqmShareMenu({
     <MenuItem
       onClick={() => choose(picture)}
       disabled={picture !== 'team' && !chartable(picture).length}
-      sx={{ gap: 1.5, py: 1, px: 1.25, borderRadius: 1.5, minHeight: 0 }}
+      sx={{ gap: 1.5, py: 1, px: 1.25, borderRadius: 1, minHeight: 0 }}
     >
       <Box
         sx={{
@@ -185,7 +185,7 @@ export function KqmShareMenu({
           display: 'grid',
           placeItems: 'center',
           flexShrink: 0,
-          borderRadius: 1.5,
+          borderRadius: 1,
           bgcolor: 'rgba(255, 255, 255, 0.05)',
           overflow: 'hidden',
         }}

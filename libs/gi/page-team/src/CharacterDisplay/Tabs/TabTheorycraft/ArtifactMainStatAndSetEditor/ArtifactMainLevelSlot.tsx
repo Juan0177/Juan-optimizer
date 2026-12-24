@@ -1,9 +1,4 @@
-import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
-import {
-  CardThemed,
-  DropdownButton,
-  NumberInputLazy,
-} from '@genshin-optimizer/common/ui'
+import { DropdownButton, NumberInputLazy } from '@genshin-optimizer/common/ui'
 import { getUnitStr } from '@genshin-optimizer/common/util'
 import type {
   ArtifactRarity,
@@ -11,24 +6,20 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import { artMaxLevel, artSlotMainKeys } from '@genshin-optimizer/gi/consts'
 import type { BuildTcArtifactSlot } from '@genshin-optimizer/gi/db'
-import { KeyMap } from '@genshin-optimizer/gi/keymap'
-import { SlotIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
+import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
+import { StatColoredWithUnit } from '@genshin-optimizer/gi/ui'
 import {
-  artifactLevelVariant,
-  StatColoredWithUnit,
-  StatWithUnit,
-  statName,
-} from '@genshin-optimizer/gi/ui'
-import {
-  artDisplayValue,
+  artFigureText,
   getMainStatDisplayValue,
 } from '@genshin-optimizer/gi/util'
-import StarRoundedIcon from '@mui/icons-material/StarRounded'
-import { Box, MenuItem } from '@mui/material'
-import InputAdornment from '@mui/material/InputAdornment'
+import { Box, InputAdornment, MenuItem, Typography } from '@mui/material'
 import { useCallback, useContext } from 'react'
+import { useTranslation } from 'react-i18next'
 import { BuildTcContext } from '../../../../BuildTcContext'
+import { numSx } from '../../../../TeamOptimize/ui'
+import { fieldSx, rowMenuSx } from '../fieldSx'
 
+/** One piece: its main stat, rarity, level, and what the main stat comes to */
 export function ArtifactMainLevelSlot({
   slotKey,
   disabled = false,
@@ -36,6 +27,7 @@ export function ArtifactMainLevelSlot({
   slotKey: ArtifactSlotKey
   disabled?: boolean
 }) {
+  const { t } = useTranslation(['artifact', 'page_team'])
   const {
     buildTc: {
       artifact: { slots },
@@ -61,58 +53,59 @@ export function ArtifactMainLevelSlot({
     },
     [level, setSlot]
   )
+  const unit = getUnitStr(statKey)
 
   return (
     <Box
-      display="flex"
-      gap={1}
-      justifyContent="space-between"
-      alignItems="center"
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: {
+          xs: '20px minmax(0, 1fr) 50px 50px 46px',
+          sm: '22px minmax(0, 1fr) 58px 58px 52px',
+        },
+        alignItems: 'center',
+        columnGap: { xs: 0.75, sm: 1 },
+        minHeight: 38,
+      }}
     >
-      <SlotIcon slotKey={slotKey} />
-      <CardThemed
-        sx={{ height: '100%', minWidth: '5em', flexGrow: 1, display: 'flex' }}
+      <Box
+        title={t(`artifact:slotName.${slotKey}`)}
+        sx={{ display: 'flex', color: 'text.secondary' }}
       >
-        {keys.length === 1 ? (
-          <Box
-            p={1}
-            justifyContent="center"
-            alignItems="center"
-            width="100%"
-            display="flex"
-            gap={1}
-          >
-            <StatIcon statKey={keys[0]} iconProps={iconInlineProps} />{' '}
-            {statName(keys[0])}
-          </Box>
-        ) : (
-          <DropdownButton
-            sx={{ px: '0.25rem' }}
-            fullWidth
-            title={<StatWithUnit statKey={statKey} />}
-            color={KeyMap.getVariant(statKey) ?? 'success'}
-            disabled={disabled}
-          >
-            {keys.map((msk) => (
-              <MenuItem
-                key={msk}
-                disabled={statKey === msk}
-                onClick={() => setSlot({ statKey: msk })}
-              >
-                <StatColoredWithUnit statKey={msk} />
-              </MenuItem>
-            ))}
-          </DropdownButton>
-        )}
-      </CardThemed>
+        <SlotIcon slotKey={slotKey} iconProps={{ sx: { fontSize: 20 } }} />
+      </Box>
+      {keys.length === 1 ? (
+        <Box sx={{ px: 1, fontSize: 13.5, fontWeight: 550 }}>
+          <StatColoredWithUnit statKey={keys[0]} />
+        </Box>
+      ) : (
+        <DropdownButton
+          fullWidth
+          size="small"
+          variant="outlined"
+          color="inherit"
+          title={<StatColoredWithUnit statKey={statKey} />}
+          disabled={disabled}
+          sx={rowMenuSx}
+        >
+          {keys.map((msk) => (
+            <MenuItem
+              key={msk}
+              disabled={statKey === msk}
+              onClick={() => setSlot({ statKey: msk })}
+            >
+              <StatColoredWithUnit statKey={msk} />
+            </MenuItem>
+          ))}
+        </DropdownButton>
+      )}
       <DropdownButton
-        sx={{ px: 0 }}
-        title={
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {rarity} <StarRoundedIcon fontSize="inherit" />
-          </Box>
-        }
+        size="small"
+        variant="outlined"
+        color="inherit"
+        title={`${rarity}★`}
         disabled={disabled}
+        sx={rowMenuSx}
       >
         {[5, 4, 3].map((r) => (
           <MenuItem
@@ -120,33 +113,31 @@ export function ArtifactMainLevelSlot({
             disabled={rarity === r}
             onClick={() => setRarity(r as ArtifactRarity)}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-              {r} <StarRoundedIcon fontSize="inherit" />
-            </Box>
+            {r}★
           </MenuItem>
         ))}
       </DropdownButton>
       <NumberInputLazy
         value={level}
-        onChange={(l) => l !== undefined && setSlot({ level: l })}
-        color={artifactLevelVariant(level)}
+        onChange={(l) => l !== level && setSlot({ level: l })}
+        disabled={disabled}
         size="small"
+        sx={fieldSx}
         inputProps={{
-          sx: { width: '2ch' },
-          max: 20,
+          max: artMaxLevel[rarity],
           min: 0,
+          'aria-label': t('page_team:tc.level', 'Level'),
         }}
         InputProps={{
           startAdornment: <InputAdornment position="start">+</InputAdornment>,
         }}
-        focused
       />
-      <CardThemed sx={{ height: '100%', minWidth: '4em' }}>
-        <Box p={1} textAlign="center">{`${artDisplayValue(
-          getMainStatDisplayValue(statKey, rarity, level),
-          getUnitStr(statKey)
-        )}${getUnitStr(statKey)}`}</Box>
-      </CardThemed>
+      <Typography
+        sx={{ fontSize: 13.5, fontWeight: 600, textAlign: 'right', ...numSx }}
+      >
+        {artFigureText(getMainStatDisplayValue(statKey, rarity, level), unit)}
+        {unit}
+      </Typography>
     </Box>
   )
 }

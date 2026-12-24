@@ -88,7 +88,7 @@ export function QuickBuildSwitcher({
         sx={{
           width: 36,
           height: 4,
-          borderRadius: 2,
+          borderRadius: 1,
           bgcolor: alpha(giTokens.parchment, 0.25),
           mx: 'auto',
           mt: 1,

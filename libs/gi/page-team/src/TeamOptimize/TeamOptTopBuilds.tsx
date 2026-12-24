@@ -98,7 +98,12 @@ export function TeamOptTopBuilds({
   /** Optional equipment ranking controls: shown as a balanced card until 2+ builds exist, or compact above the table while partial */
   ranking?: GearRankingControlProps
   /** No member: the run's team */
-  onPick: (characterKey?: CharacterKey, pick?: TeamOptPick) => void
+  onPick: (
+    characterKey?: CharacterKey,
+    pick?: TeamOptPick,
+    /** The row's damage */
+    total?: number
+  ) => void
   onCompare: (comparison: TeamOptGearComparison) => void
 }) {
   const database = useDatabase()
@@ -252,13 +257,14 @@ export function TeamOptTopBuilds({
       options={options}
       members={members.filter((ck) => result.optimized.includes(ck))}
       current={current}
+      picked={comparison ?? picks}
       rotationTime={rotationTime}
       disabled={disabled}
       inventory
       onPick={(option) =>
         option.comparison
           ? onCompare(option.comparison)
-          : onPick(option.changed, option.pick)
+          : onPick(option.changed, option.pick, option.total)
       }
     />
   )
@@ -436,7 +442,7 @@ export function GearRankingControls({
               sx={{
                 width: 40,
                 height: 40,
-                borderRadius: 2,
+                borderRadius: 1,
                 flexShrink: 0,
                 display: 'grid',
                 placeItems: 'center',
@@ -494,11 +500,11 @@ export function GearRankingControls({
                 value={progress}
                 sx={{
                   height: 4,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   bgcolor: alpha(tokens.gold, 0.12),
                   '& .MuiLinearProgress-bar': {
                     bgcolor: tokens.gold,
-                    borderRadius: 2,
+                    borderRadius: 1,
                   },
                 }}
               />
@@ -574,11 +580,11 @@ export function GearRankingControls({
           value={progress}
           sx={{
             height: 3,
-            borderRadius: 2,
+            borderRadius: 1,
             bgcolor: alpha(tokens.gold, 0.12),
             '& .MuiLinearProgress-bar': {
               bgcolor: tokens.gold,
-              borderRadius: 2,
+              borderRadius: 1,
             },
           }}
         />

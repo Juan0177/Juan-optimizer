@@ -44,16 +44,18 @@ import {
   teamEquipmentUndoSchema,
 } from './TeamEquipmentUndo'
 import { migrateLegacyRotations } from './TeamRotationMigration'
-import { membersAttacksOnly } from './teamAttacks'
+import { keepOnField, membersAttacksOnly } from './teamAttacks'
 import { packTeamAttacks } from './teamExportPack'
 import {
   hasTeamContentChanged,
+  validateBuffsByHand,
   validateImportedFrom,
   validateVersionCons,
 } from './teamFields'
 import {
   importedLoadoutData,
   isolatedLoadoutData,
+  slotCompare,
   slotPreviousBuild,
 } from './teamLoadouts'
 import { validateTeamOpt, validateTeamOptFrom } from './teamOptSchema'
@@ -133,15 +135,7 @@ export class TeamDataManager extends DataManager<
       const loadoutDatum = loadoutData[ind]
       if (!loadoutDatum || typeof loadoutDatum !== 'object') return undefined
       const { teamCharId } = loadoutDatum
-      let {
-        buildType,
-        buildId,
-        buildTcId,
-        compare,
-        compareType,
-        compareBuildId,
-        compareBuildTcId,
-      } = loadoutDatum
+      let { buildType, buildId, buildTcId } = loadoutDatum
       const teamChar = this.database.teamChars.get(teamCharId)
       if (!teamChar) return undefined
 
@@ -169,30 +163,6 @@ export class TeamDataManager extends DataManager<
       )
         buildType = 'equipped'
 
-      if (typeof compare !== 'boolean') compare = false
-      if (!buildTypeKeys.includes(compareType)) compareType = 'equipped'
-
-      if (
-        typeof compareBuildId !== 'string' ||
-        !this.database.builds.get(compareBuildId) ||
-        this.database.builds.get(compareBuildId)?.characterKey !==
-          teamChar.key ||
-        !this.database.builds.get(compareBuildId)?.weaponId
-      ) {
-        compareBuildId = ''
-        if (compareType === 'real') compareType = 'equipped'
-      }
-
-      const compareBuildTc = this.database.buildTcs.get(compareBuildTcId)
-      if (
-        typeof compareBuildTcId !== 'string' ||
-        !compareBuildTc ||
-        compareBuildTc.characterKey !== teamChar.key
-      ) {
-        compareBuildTcId = ''
-        if (compareType === 'tc') compareType = 'equipped'
-      }
-
       const previousBuild =
         buildType === 'tc'
           ? slotPreviousBuild(this.database, loadoutDatum, before, teamChar.key)
@@ -203,10 +173,7 @@ export class TeamDataManager extends DataManager<
         buildType,
         buildId,
         buildTcId,
-        compare,
-        compareType,
-        compareBuildId,
-        compareBuildTcId,
+        ...slotCompare(this.database, loadoutDatum, teamChar.key),
         ...(previousBuild && { previousBuild }),
       } as LoadoutDatum
     })
@@ -286,6 +253,8 @@ export class TeamDataManager extends DataManager<
     if (imported) validated.importedFrom = imported
     const cons = validated.versionOf && validateVersionCons(versionCons)
     if (cons) validated.versionCons = cons
+    const buffsByHand = validateBuffsByHand((obj as Team).buffsByHand, members)
+    if (buffsByHand) validated.buffsByHand = buffsByHand
     const equipmentUndo = teamEquipmentUndoSchema.safeParse(
       (obj as Team).equipmentUndo
     )
@@ -312,7 +281,10 @@ export class TeamDataManager extends DataManager<
     return validated
   }
 
-  /** Persist defaults filled in when a tab first opens without recording a user edit. */
+  /**
+   * Saves what the app fills in by itself (a tab's defaults on its first opening, a rotation played
+   * again) without recording a user edit
+   */
   initializeSettings(teamId: string, update: (team: Team) => void) {
     const current = this.get(teamId)
     if (!current) return
@@ -321,6 +293,31 @@ export class TeamDataManager extends DataManager<
     const validated = this.validate(next)
     const cached = validated && this.toCache(validated, teamId)
     if (cached) this.setCached(teamId, cached)
+  }
+
+  /**
+   * Puts a team's members in another order: `order[i]` is the place that the one at `i` had. That
+   * is all it changes: the same member stays on the field (`keepOnField`), and it is no edit (a
+   * list by last edit leaves the team where it is). False when `order` is not one of its places
+   */
+  moveMembers(teamId: string, order: readonly number[]): boolean {
+    const places = this.get(teamId)?.loadoutData
+    if (
+      places?.length !== order.length ||
+      !places.every((_, place) => order.includes(place))
+    )
+      return false
+    const keys = (loadoutData: Team['loadoutData']) =>
+      loadoutData.flatMap((datum) =>
+        datum ? [this.database.teamChars.get(datum.teamCharId)!.key] : []
+      )
+    this.initializeSettings(teamId, (team) => {
+      const before = keys(team.loadoutData)
+      team.loadoutData = order.map((place) => places[place])
+      if (team.teamOpt)
+        team.teamOpt = keepOnField(team.teamOpt, before, keys(team.loadoutData))
+    })
+    return true
   }
 
   getRotationField(rotationId: string, field: RotationDocumentField) {

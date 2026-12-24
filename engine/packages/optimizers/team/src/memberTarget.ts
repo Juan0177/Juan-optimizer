@@ -1,16 +1,54 @@
-import type { RunAttackState } from '@genshin-optimizer/engine/team'
+import { objKeyMap } from '@genshin-optimizer/common/util'
+import type {
+  RunAttackState,
+  TeamOptMember,
+  TeamRotationSettings,
+} from '@genshin-optimizer/engine/team'
 import {
+  hasTeamAttacks,
+  memberPage,
+  pagesRotation,
+  sheetStatesByHand,
   teamOptCurrentWeapons,
   teamOptExtraBuffs,
   teamOptMembers,
   teamRotationNodes,
   teamStatFilters,
   withAttackStates,
+  withStatesByHand,
 } from '@genshin-optimizer/engine/team'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
-import type { OptNode } from '@genshin-optimizer/gi/wr'
-import { constant, optimize, sum } from '@genshin-optimizer/gi/wr'
+import type {
+  ArtifactRarity,
+  ArtifactSetKey,
+  CharacterKey,
+  GenderKey,
+  MainStatKey,
+  SubstatKey,
+} from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSetKeys,
+  allSubstatKeys,
+} from '@genshin-optimizer/gi/consts'
+import type {
+  ArtCharDatabase,
+  BuildTc,
+  ICachedArtifact,
+  ICachedWeapon,
+  TeamOpt,
+  TeamOptAttack,
+  TeamOptBuffState,
+  TeamRotationScope,
+} from '@genshin-optimizer/gi/db'
+import { initTeamOpt, teamRotationScope } from '@genshin-optimizer/gi/db'
+import { getMainStatValue } from '@genshin-optimizer/gi/util'
+import type { Data, OptNode } from '@genshin-optimizer/gi/wr'
+import {
+  constant,
+  forEachNodes,
+  optimize,
+  precompute,
+  sum,
+} from '@genshin-optimizer/gi/wr'
 import type { evaluateTeamRotation } from './evaluate'
 
 /**
@@ -22,11 +60,14 @@ export function teamOptCurrentSettings(
   teamId: string,
   teamOpt: TeamOpt,
   /** States every attack gets, as a run sets them (Wolf's Gravestone's uptime) */
-  attackStates?: readonly RunAttackState[]
+  attackStates?: readonly RunAttackState[],
+  /** Weapons of the members (missing: their own) */
+  weapons?: Partial<Record<CharacterKey, ICachedWeapon>>
 ): Parameters<typeof evaluateTeamRotation>[3] {
   const members = teamOptMembers(database, teamId)
   return {
     arts: {},
+    ...(weapons && { weapons }),
     attacks: withAttackStates(teamOpt.attacks, attackStates),
     mainStatAssumptionLevel: teamOpt.assumeMaxMain ? 20 : 0,
     statFilters: teamStatFilters(
@@ -36,7 +77,7 @@ export function teamOptCurrentSettings(
           database.optConfigs.get(m.teamChar.optConfigId)?.statFilters ?? {},
         ])
       ),
-      teamOptCurrentWeapons(database, members),
+      { ...teamOptCurrentWeapons(database, members), ...weapons },
       teamOpt
     ),
     onField: teamOpt.onField,
@@ -66,11 +107,20 @@ export function memberRotationTarget(
   teamId: string,
   gender: GenderKey,
   characterKey: CharacterKey,
-  teamOpt: TeamOpt
+  teamOpt: TeamOpt,
+  attackStates?: readonly RunAttackState[],
+  /** Over the team's own */
+  overrides: Partial<TeamRotationSettings> = {}
 ): MemberRotationTarget | undefined {
-  const settings = teamOptCurrentSettings(database, teamId, teamOpt)
   const nodes = teamRotationNodes(database, teamId, gender, {
-    ...settings,
+    ...teamOptCurrentSettings(
+      database,
+      teamId,
+      teamOpt,
+      attackStates,
+      overrides.weapons
+    ),
+    ...overrides,
     dyn: characterKey,
   })
   if (!nodes) return undefined
@@ -95,4 +145,300 @@ export function memberRotationTarget(
       path,
     })),
   }
+}
+
+/** A member's gear without its substats: what decides which of them do something */
+export interface BareGear {
+  weapon?: ICachedWeapon
+  sets: Partial<Record<ArtifactSetKey, number>>
+  /** Its pieces' main stats */
+  mains: readonly {
+    key: MainStatKey
+    rarity: ArtifactRarity
+    level: number
+  }[]
+}
+
+/** The substats that count for a member */
+export interface MemberSubstats {
+  keys: SubstatKey[]
+  /** The most of a stat that does something, where only a requirement needs it (0.22: 22% ER) */
+  limits: Partial<Record<SubstatKey, number>>
+  /**
+   * What for: its own optimization target, the team's damage or its own hits in the rotation, or
+   * the team's damage in the rotation assumed for it (`assumeRotation`)
+   */
+  by: 'target' | TeamRotationScope | 'assumed'
+}
+
+/**
+ * The substats that do something for `characterKey` with `gear` (its own when absent): those its
+ * optimization target reads (the team's damage while it has none), and those a requirement needs
+ * that the main stats do not meet alone. None without a target or a rotation (the team's own, or
+ * the one assumed for it).
+ */
+export function memberSubstats(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  characterKey: CharacterKey,
+  gear?: BareGear
+): MemberSubstats | undefined {
+  const members = teamOptMembers(database, teamId)
+  const member = members.find((m) => m.characterKey === characterKey)
+  if (!member) return undefined
+  const saved = database.teams.get(teamId)
+  const teamOpt = {
+    ...(saved?.teamOpt ?? initTeamOpt()),
+    ...pagesRotation(database, teamId),
+  }
+  const own = database.optConfigs.get(
+    member.teamChar.optConfigId
+  )?.optimizationTarget
+  const by = own ? (teamRotationScope(own) ?? 'target') : 'team'
+  if (by !== 'target' && !hasTeamAttacks(teamOpt)) return undefined
+  const { weapon, sets, mains } = gear ?? memberBareGear(database, member)
+  const weapons = weapon && { [characterKey]: weapon }
+  const target =
+    by === 'target'
+      ? ownTarget(database, teamId, gender, member, own!, teamOpt, weapons)
+      : memberRotationTarget(
+          database,
+          teamId,
+          gender,
+          characterKey,
+          teamOpt,
+          undefined,
+          {
+            weapons,
+            ...(own && {
+              attacks: withStatesByHand(
+                teamOpt.attacks,
+                saved?.buffsByHand?.[characterKey],
+                members
+              ),
+            }),
+          }
+        )
+  if (!target) return undefined
+  // (the formulas have every set's effect, for a search among all of them)
+  const setCounts = objKeyMap(allArtifactSetKeys, (key) =>
+    constant(sets[key] ?? 0)
+  )
+  const [damage, ...values] = optimize(
+    [
+      by === 'team' ? target.team : target.member,
+      ...target.constraints.map((c) => c.value),
+    ],
+    { dyn: setCounts } as Data,
+    ({ path: [, key] }) => key in setCounts
+  )
+  const mainStats: Record<string, number> = {}
+  for (const { key, rarity, level } of mains)
+    mainStats[key] =
+      (mainStats[key] ?? 0) + getMainStatValue(key, rarity, level)
+  const inDamage = substatsRead(damage)
+  const keys = new Set(inDamage)
+  const most = new Map<SubstatKey, number>()
+  const reached = values.length
+    ? precompute(values, {}, ({ path }) => path[1], 1)
+    : undefined
+  const withMains = [...(reached?.([{ values: mainStats }]) ?? [])]
+  values.forEach((value, i) => {
+    const missing = target.constraints[i].min - withMains[i]
+    if (missing < 1e-9) return
+    const needed = substatsRead(value)
+    for (const key of needed) {
+      if (inDamage.includes(key)) continue
+      // (it alone meets the requirement: no more of it does anything)
+      const each =
+        needed.length === 1
+          ? reached!([
+              { values: { ...mainStats, [key]: (mainStats[key] ?? 0) + 1 } },
+            ])[i] - withMains[i]
+          : 0
+      most.set(
+        key,
+        Math.max(
+          most.get(key) ?? 0,
+          each > 0 ? missing / each : Number.POSITIVE_INFINITY
+        )
+      )
+      keys.add(key)
+    }
+  })
+  return {
+    keys: allSubstatKeys.filter((key) => keys.has(key)),
+    limits: Object.fromEntries(
+      [...most].filter(([, max]) => Number.isFinite(max))
+    ),
+    by: by === 'team' && !hasTeamAttacks(saved?.teamOpt) ? 'assumed' : by,
+  }
+}
+
+/**
+ * A member's own optimization target as its page counts it: the target's hits (a custom one's
+ * parts, each as often as it weighs), with the buffs the page has on, or as `byHand` sets them
+ */
+function ownTargetSettings(
+  database: ArtCharDatabase,
+  teamId: string,
+  { characterKey, teamChar }: TeamOptMember,
+  path: readonly string[],
+  byHand: readonly TeamOptBuffState[] = []
+) {
+  const { hitMode, reaction, infusionAura, customMultiTargets } = teamChar
+  const hits: TeamOptAttack[] =
+    path[0] === 'custom'
+      ? (customMultiTargets[+path[1]]?.targets ?? []).map(
+          ({ weight, ...target }) => ({ ...target, hits: weight })
+        )
+      : [
+          {
+            path: [...path],
+            hits: 1,
+            hitMode,
+            reaction,
+            infusionAura: infusionAura || undefined,
+          },
+        ]
+  const page = memberPage(database, teamId, characterKey, byHand)
+  const conditionals: Record<string, Record<string, Record<string, string>>> = {
+    ...(page?.conditionals as object),
+  }
+  // (off is said: a rule or a member's own switch can have it on)
+  for (const { owner, path, value } of sheetStatesByHand(
+    byHand,
+    teamOptMembers(database, teamId)
+  )) {
+    if (value || owner === 'team') continue
+    const [item, cond] = path
+    const own = conditionals[owner]
+    conditionals[owner] = { ...own, [item]: { ...own?.[item], [cond]: '' } }
+  }
+  return {
+    attacks: { [characterKey]: hits },
+    onField: page?.onField ?? characterKey,
+    conditionalOverrides:
+      conditionals as TeamRotationSettings['conditionalOverrides'],
+    teamConditional: page?.teamConditional,
+  }
+}
+
+function ownTarget(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  member: TeamOptMember,
+  path: string[],
+  teamOpt: TeamOpt,
+  weapons: TeamRotationSettings['weapons']
+) {
+  const { attacks, ...settings } = ownTargetSettings(
+    database,
+    teamId,
+    member,
+    path
+  )
+  return memberRotationTarget(
+    database,
+    teamId,
+    gender,
+    member.characterKey,
+    { ...teamOpt, attacks },
+    undefined,
+    { weapons, ...settings }
+  )
+}
+
+/**
+ * What tells how much `characterKey`'s optimization target deals with `byHand` set for it:
+ * `rotation` (as the team's damage is evaluated) for a target of the rotation's, else the target's
+ * own hits. Undefined without a target, or without a rotation for one of its targets
+ */
+export function memberTargetSettings(
+  database: ArtCharDatabase,
+  teamId: string,
+  characterKey: CharacterKey,
+  byHand: readonly TeamOptBuffState[],
+  rotation: ReturnType<typeof teamOptCurrentSettings> | undefined
+):
+  | (ReturnType<typeof teamOptCurrentSettings> &
+      Pick<TeamRotationSettings, 'teamConditional'>)
+  | undefined {
+  const members = teamOptMembers(database, teamId)
+  const member = members.find((m) => m.characterKey === characterKey)
+  const path =
+    member &&
+    database.optConfigs.get(member.teamChar.optConfigId)?.optimizationTarget
+  if (!path) return undefined
+  if (teamRotationScope(path))
+    return (
+      rotation && {
+        ...rotation,
+        attacks: withStatesByHand(rotation.attacks, byHand, members),
+      }
+    )
+  const { attacks, ...settings } = ownTargetSettings(
+    database,
+    teamId,
+    member,
+    path,
+    byHand
+  )
+  const teamOpt = database.teams.get(teamId)?.teamOpt ?? initTeamOpt()
+  return {
+    ...teamOptCurrentSettings(database, teamId, { ...teamOpt, attacks }),
+    ...settings,
+  }
+}
+
+/** The substats `node` reads (`dyn`) */
+function substatsRead(node: OptNode) {
+  const read = new Set<string>()
+  forEachNodes([node], (n) => n.operation === 'read' && read.add(n.path[1]))
+  return allSubstatKeys.filter((key) => read.has(key))
+}
+
+/** The gear a member has now, without its substats */
+export function memberBareGear(
+  database: ArtCharDatabase,
+  { isTc, loadoutDatum, artifactIds, weaponId }: TeamOptMember
+): BareGear {
+  const tc = isTc ? database.buildTcs.get(loadoutDatum.buildTcId) : undefined
+  return tc
+    ? tcBareGear(tc)
+    : bareGear(
+        Object.values(artifactIds).map((id) => database.arts.get(id)),
+        database.weapons.get(weaponId)
+      )
+}
+
+/** A theorycraft build as gear without its substats */
+export const tcBareGear = ({
+  weapon,
+  artifact: { sets, slots },
+}: BuildTc): BareGear => ({
+  weapon: { id: '', location: '', lock: false, ...weapon },
+  sets,
+  mains: Object.values(slots).map(({ statKey, rarity, level }) => ({
+    key: statKey,
+    rarity,
+    level,
+  })),
+})
+
+/** Artifacts and a weapon as gear without its substats */
+export function bareGear(
+  arts: readonly (ICachedArtifact | undefined)[],
+  weapon: ICachedWeapon | undefined
+): BareGear {
+  const sets: BareGear['sets'] = {}
+  const mains = arts.flatMap((art) => {
+    if (!art) return []
+    const { setKey, mainStatKey, rarity, level } = art
+    sets[setKey] = (sets[setKey] ?? 0) + 1
+    return [{ key: mainStatKey, rarity, level }]
+  })
+  return { weapon, sets, mains }
 }

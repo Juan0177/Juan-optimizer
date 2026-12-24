@@ -193,6 +193,34 @@ describe('a team export and import', () => {
     expect(team.importedFrom).toEqual({})
   })
 
+  it('brings the levels the team plays them at, not the importer’s', () => {
+    const { teamId, tc } = setup()
+    const levels = {
+      level: 90,
+      ascension: 6,
+      constellation: 5,
+      talent: { auto: 1, skill: 9, burst: 10 },
+    } as const
+    database.chars.set('Bennett', { key: 'Bennett', ...levels })
+    const own = { ...levels, constellation: 2 }
+    database.buildTcs.set(tc, { character: own })
+    const exported = JSON.parse(
+      JSON.stringify(database.teams.export(teamId, activeOnly(teamId)))
+    )
+    // (its own builds follow the character still)
+    expect(database.buildTcs.get(tc)?.character).toEqual(own)
+    dbStorage.clear()
+    const theirs = new ArtCharDatabase(1, dbStorage)
+    theirs.chars.set('Bennett', { key: 'Bennett', constellation: 0 })
+    const team = theirs.teams.get(theirs.teams.import(exported))!
+    const brought = team.loadoutData.map(
+      (datum) => datum && theirs.buildTcs.get(datum.buildTcId)?.character
+    )
+    expect(brought[1]).toEqual(levels)
+    expect(brought[2]).toEqual(own)
+    expect(theirs.chars.get('Bennett')?.constellation).toBe(0)
+  })
+
   it('marks the build in place when every build is exported', () => {
     const { teamId, saved } = setup()
     const settings = activeOnly(teamId)

@@ -36,5 +36,9 @@
   },
   "goodeng": "Questa app scansiona solo in inglese ed esporta nel formato <1>GOOD</1>.",
   "good": "Questa app esporta nel formato <1>GOOD</1>.",
-  "seelieme": "Questa app può anche scansionare i materiali per <1>Seelie.me</1>"
+  "seelieme": "Questa app può anche scansionare i materiali per <1>Seelie.me</1>",
+  "download": "Scarica",
+  "open": "Apri",
+  "upload": "Carica una scansione",
+  "video": "Come si usa (video)"
 }

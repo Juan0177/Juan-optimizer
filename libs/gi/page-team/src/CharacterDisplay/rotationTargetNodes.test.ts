@@ -15,7 +15,6 @@ import {
   buildDynValues,
   buildTcDynValues,
   evaluateBuilds,
-  figuresAt,
   onTopOf,
   valuesAt,
 } from './rotationTargetNodes'
@@ -76,17 +75,13 @@ describe('rotation target formulas', () => {
     })
   })
 
-  it("reads a target's figures at a build", () => {
+  it('reads formulas at a build', () => {
     const values = buildDynValues(build)
     const [whole] = evaluateBuilds(formula, [build])
-    expect(valuesAt([formula], values)[0]).toBeCloseTo(whole, 12)
     const member = prod(0.5, dyn('atk_')) as OptNode
-    const figures = figuresAt(
-      { team: formula, member, constraints: [] },
-      values
-    )
-    expect(figures.team).toBeCloseTo(whole, 12)
-    expect(figures.member).toBeCloseTo(0.5 * values['atk_'], 12)
+    const [team, own] = valuesAt([formula, member], values)
+    expect(team).toBeCloseTo(whole, 12)
+    expect(own).toBeCloseTo(0.5 * values['atk_'], 12)
   })
 
   it('adds stats on top of a build, its sets as they are', () => {

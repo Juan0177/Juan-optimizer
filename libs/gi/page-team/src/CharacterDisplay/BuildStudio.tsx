@@ -1,17 +1,11 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import { ImgIcon, InfoTooltipInline } from '@genshin-optimizer/common/ui'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   CharacterContext,
   TeamCharacterContext,
-  type TeamCharacterContextObj,
-  useCharacter,
   useDatabase,
   useDBMeta,
-  useTeam,
-  useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
-import { giTokens } from '@genshin-optimizer/gi/theme'
 import { CharacterName, CharIconSide } from '@genshin-optimizer/gi/ui'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
@@ -21,7 +15,6 @@ import NoteAddOutlinedIcon from '@mui/icons-material/NoteAddOutlined'
 import ScienceIcon from '@mui/icons-material/Science'
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import {
-  alpha,
   Box,
   Button,
   Dialog,
@@ -37,6 +30,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
+import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import {
   useContext,
@@ -57,10 +51,11 @@ import {
 } from '../BuildSwitcher'
 import { uniqueName } from '../buildNames'
 import { GcsimDialog } from '../gcsim/GcsimDialog'
+import { MemberContexts } from '../Members/MemberContexts'
 import { hairline, tokens, type, useBatches } from '../TeamOptimize/ui'
-import { BuildEquipped } from './Build/BuildEquipped'
-import BuildReal from './Build/BuildReal'
-import BuildTc from './Build/BuildTc'
+import { EquippedRow } from './Build/EquippedRow'
+import { SavedRow } from './Build/SavedRow'
+import { TcRow } from './Build/TcRow'
 import gcsimIcon from './Tabs/TabTheorycraft/gcsim.png'
 import { useTheorycraftThisBuild } from './Tabs/TabUpgradeOpt/ImproveSections'
 
@@ -138,60 +133,20 @@ export function BuildStudio({
           bgcolor: tokens.panel,
           backgroundImage: 'none',
           border: { sm: hairline },
-          borderRadius: { xs: 0, sm: 3 },
+          borderRadius: { xs: 0, sm: 2 },
         },
       }}
     >
       {open && (
-        <StudioContexts
+        <MemberContexts
           teamId={teamId}
           teamCharId={teamCharId}
           missing={<StudioMissing titleId={titleId} onClose={onClose} />}
         >
           <StudioContent titleId={titleId} onClose={onClose} />
-        </StudioContexts>
+        </MemberContexts>
       )}
     </Dialog>
-  )
-}
-
-/** The member's contexts (the cards read them), wherever the studio opens */
-function StudioContexts({
-  teamId,
-  teamCharId,
-  missing,
-  children,
-}: {
-  teamId: string
-  teamCharId: string
-  /** shown when the member or its character is gone (removed meanwhile) */
-  missing: ReactNode
-  children: ReactNode
-}) {
-  const team = useTeam(teamId)
-  const teamChar = useTeamChar(teamCharId)
-  const character = useCharacter((teamChar?.key ?? '') as CharacterKey)
-  const loadoutDatum = team?.loadoutData.find(
-    (datum) => datum?.teamCharId === teamCharId
-  )
-  const value = useMemo<TeamCharacterContextObj | undefined>(
-    () =>
-      team && teamChar && loadoutDatum
-        ? { teamId, team, teamCharId, teamChar, loadoutDatum }
-        : undefined,
-    [teamId, team, teamCharId, teamChar, loadoutDatum]
-  )
-  const characterValue = useMemo(
-    () => (character ? { character } : undefined),
-    [character]
-  )
-  if (!value || !characterValue) return missing
-  return (
-    <TeamCharacterContext.Provider value={value}>
-      <CharacterContext.Provider value={characterValue}>
-        {children}
-      </CharacterContext.Provider>
-    </TeamCharacterContext.Provider>
   )
 }
 
@@ -261,7 +216,10 @@ function StudioContent({
     kindLabel
   )
   const total = options.saved.length + options.tc.length
-  const onPicked = onClose
+  const use = ({ datum }: BuildOption) => {
+    database.teams.setLoadoutDatum(teamId, teamCharId, datum)
+    onClose()
+  }
 
   const newBuild = (fromEquipped: boolean) => {
     setNewAnchor(null)
@@ -285,50 +243,41 @@ function StudioContent({
     setEditing(id)
   }
 
-  const badges = (option: BuildOption) => (
-    <BuildBadges
-      option={option}
-      showKind={isTcKind(option.kind) && option.kind !== 'tc'}
-    />
-  )
-
   return (
     <>
       <Box
         sx={{
           display: 'flex',
           alignItems: 'center',
-          gap: 1.25,
-          px: { xs: 1.5, sm: 2.5 },
-          pt: { xs: 1.25, sm: 1.75 },
-          pb: 1,
-        }}
-      >
-        <CharIconSide characterKey={characterKey} />
-        <Typography id={titleId} component="h2" sx={{ ...type.title, flex: 1 }}>
-          {t('buildStudio.title', 'Builds')}
-          {' · '}
-          <CharacterName characterKey={characterKey} gender={gender} />
-        </Typography>
-        <IconButton
-          onClick={onClose}
-          aria-label={t('buildStudio.close', 'Close')}
-        >
-          <CloseRoundedIcon />
-        </IconButton>
-      </Box>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
           flexWrap: 'wrap',
+          columnGap: 1.25,
+          rowGap: 1,
           px: { xs: 1.5, sm: 2.5 },
+          py: 1.25,
           borderBottom: hairline,
         }}
       >
-        <Box sx={{ flex: '1 1 auto' }} />
-        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', py: 0.75 }}>
+        <CharIconSide characterKey={characterKey} />
+        <Typography
+          noWrap
+          id={titleId}
+          component="h2"
+          sx={{ ...type.title, flex: '1 1 0', minWidth: 0 }}
+        >
+          <CharacterName characterKey={characterKey} gender={gender} />
+          {' · '}
+          {t('buildStudio.title', 'Builds')}
+        </Typography>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            gap: 1,
+            order: { xs: 1, sm: 0 },
+            flex: { xs: '1 1 100%', sm: '0 0 auto' },
+          }}
+        >
           {total > 6 && (
             <TextField
               size="small"
@@ -346,7 +295,8 @@ function StudioContent({
                 ),
               }}
               sx={{
-                width: { xs: 160, sm: 220 },
+                flex: { xs: 1, sm: 'none' },
+                width: { sm: 220 },
                 '& .MuiOutlinedInput-root': {
                   height: 34,
                   bgcolor: tokens.inset,
@@ -385,7 +335,12 @@ function StudioContent({
           <Menu
             anchorEl={newAnchor}
             open={!!newAnchor}
-            onClose={() => setNewAnchor(null)}
+            onClose={() => {
+              setNewAnchor(null)
+              newAnchor?.focus()
+            }}
+            // (a new build's name gets the focus, not the button)
+            disableRestoreFocus
             anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             transformOrigin={{ vertical: 'top', horizontal: 'right' }}
           >
@@ -424,17 +379,28 @@ function StudioContent({
             </MenuItem>
           </Menu>
         </Box>
+        <IconButton
+          onClick={onClose}
+          aria-label={t('buildStudio.close', 'Close')}
+        >
+          <CloseRoundedIcon />
+        </IconButton>
       </Box>
       <DialogContent
-        sx={{ px: { xs: 1.5, sm: 2.5 }, py: 2, display: 'grid', gap: 2.5 }}
+        sx={{
+          display: 'grid',
+          gap: 2.5,
+          gridTemplateColumns: 'minmax(0, 1fr)',
+          px: { xs: 1.5, sm: 2.5 },
+          py: 2,
+        }}
       >
         {!query && (
-          <CardGrid>
-            <BuildEquipped
-              active={options.equipped.active}
-              onChangeBuild={onPicked}
-            />
-          </CardGrid>
+          <EquippedRow
+            active={options.equipped.active}
+            onUse={() => use(options.equipped)}
+            onOpened={onClose}
+          />
         )}
         <Section
           label={t('buildSwitch.saved', 'Saved builds')}
@@ -443,8 +409,8 @@ function StudioContent({
             'Builds you saved: from your own artifacts and weapon, or from rolls and typed-in stats. Using one doesn’t change what any character has equipped.'
           )}
         >
-          <Cards
-            listKey={`saved-${query}`}
+          <Rows
+            listKey={query}
             options={saved}
             empty={
               query
@@ -453,24 +419,26 @@ function StudioContent({
             }
             render={(option) =>
               option.kind === 'saved' ? (
-                <BuildReal
+                <SavedRow
                   key={option.key}
                   buildId={option.datum.buildId!}
+                  facts={buildFacts(t, option)}
                   active={option.active}
-                  onChangeBuild={onPicked}
-                  badges={badges(option)}
+                  onUse={() => use(option)}
+                  onOpened={onClose}
                   editing={editing === option.datum.buildId}
-                  onEditingChange={(on) =>
+                  setEditing={(on) =>
                     setEditing(on ? option.datum.buildId : undefined)
                   }
                 />
               ) : (
-                <BuildTc
+                <TcRow
                   key={option.key}
                   buildTcId={option.datum.buildTcId!}
+                  kind={option.kind}
+                  facts={buildFacts(t, option)}
                   active={option.active}
-                  onChangeBuild={onPicked}
-                  badges={badges(option)}
+                  onUse={() => use(option)}
                 />
               )
             }
@@ -491,7 +459,10 @@ function Section({
   children: ReactNode
 }) {
   return (
-    <Box component="section" sx={{ display: 'grid', gap: 1 }}>
+    <Box
+      component="section"
+      sx={{ display: 'grid', gap: 1, gridTemplateColumns: 'minmax(0, 1fr)' }}
+    >
       <Typography
         component="h3"
         sx={{
@@ -510,27 +481,8 @@ function Section({
   )
 }
 
-function CardGrid({ children }: { children: ReactNode }) {
-  return (
-    <Box
-      sx={{
-        display: 'grid',
-        gap: 1.5,
-        // (two cards a row at most: a card's six gear tiles need its width, as in the old list)
-        gridTemplateColumns: {
-          xs: 'minmax(0, 1fr)',
-          md: 'repeat(2, minmax(0, 1fr))',
-        },
-        alignItems: 'stretch',
-      }}
-    >
-      {children}
-    </Box>
-  )
-}
-
-/** The cards, a screenful at once (the rest after the first paint) */
-function Cards({
+/** The builds, a screenful at once (the rest after the first paint) */
+function Rows({
   listKey,
   options,
   empty,
@@ -544,52 +496,31 @@ function Cards({
   const shown = useBatches(options.length, 6, 6, listKey)
   if (!options.length)
     return <Typography sx={{ ...type.label, py: 0.5 }}>{empty}</Typography>
-  return <CardGrid>{options.slice(0, shown).map(render)}</CardGrid>
-}
-
-/** A card's kind and use: Direct stats / Imported / KQM, this team's, other teams */
-export function BuildBadges({
-  option,
-  showKind,
-}: {
-  option: BuildOption
-  showKind: boolean
-}) {
-  const { t } = useTranslation('page_team')
-  const items = [
-    showKind && buildKindLabel(t, option.kind),
-    option.own && t('buildSwitch.ownBuild', 'This team’s'),
-    option.otherTeams > 0 &&
-      t('buildSwitch.otherTeams', {
-        defaultValue_one: 'Also on {{count}} team',
-        defaultValue_other: 'Also on {{count}} teams',
-        count: option.otherTeams,
-      }),
-  ].filter((item): item is string => !!item)
-  if (!items.length) return null
   return (
     <Box
-      component="span"
-      sx={{ display: 'inline-flex', gap: 0.5, flexWrap: 'wrap', mt: 0.25 }}
+      sx={{
+        display: 'grid',
+        gap: 1.25,
+        gridTemplateColumns: 'minmax(0, 1fr)',
+      }}
     >
-      {items.map((item) => (
-        <Box
-          key={item}
-          component="span"
-          sx={{
-            px: 0.75,
-            py: 0.125,
-            borderRadius: tokens.radius.pill,
-            fontSize: 11,
-            fontWeight: 600,
-            color: 'text.secondary',
-            bgcolor: alpha(giTokens.parchment, 0.06),
-            border: hairline,
-          }}
-        >
-          {item}
-        </Box>
-      ))}
+      {options.slice(0, shown).map(render)}
     </Box>
   )
 }
+
+/** What kind of build it is, and the teams on it, a few words each */
+const buildFacts = (
+  t: TFunction,
+  { kind, own, otherTeams }: BuildOption
+): string[] =>
+  [
+    isTcKind(kind) && buildKindLabel(t, kind),
+    own && t('buildSwitch.ownBuild', 'This team’s'),
+    otherTeams > 0 &&
+      t('buildSwitch.otherTeams', {
+        defaultValue_one: 'Also on {{count}} team',
+        defaultValue_other: 'Also on {{count}} teams',
+        count: otherTeams,
+      }),
+  ].filter((fact) => fact !== false)

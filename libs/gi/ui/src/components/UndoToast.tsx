@@ -76,6 +76,8 @@ export function UndoToastHost() {
   return (
     <Portal>
       <Toast
+        // (a new element each time: one shown before a dialog opened stays hidden from screen readers)
+        key={current.id}
         open
         id={current.id}
         duration={UNDO_TOAST_MS}

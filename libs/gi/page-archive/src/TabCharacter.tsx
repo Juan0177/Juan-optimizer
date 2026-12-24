@@ -1,285 +1,165 @@
 import { useDataEntryBase } from '@genshin-optimizer/common/database-ui'
-import { useBoolState } from '@genshin-optimizer/common/react-util'
-import { ColorText, ImgIcon, useInfScroll } from '@genshin-optimizer/common/ui'
+import {
+  ListToolbar,
+  NoMatches,
+  SearchField,
+  SortByButton,
+  VirtualGrid,
+} from '@genshin-optimizer/common/ui'
 import type { SortConfigs } from '@genshin-optimizer/common/util'
-import { handleMultiSelect, sortFunction } from '@genshin-optimizer/common/util'
-import { imgAssets } from '@genshin-optimizer/gi/assets'
+import { sortFunction } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allWeaponTypeKeys } from '@genshin-optimizer/gi/consts'
-import type {
-  ArchiveCharacterOption,
-  ICachedCharacter,
-} from '@genshin-optimizer/gi/db'
+import {
+  allCharacterRarityKeys,
+  allElementKeys,
+  allWeaponTypeKeys,
+  charKeyToLocGenderedCharKey,
+} from '@genshin-optimizer/gi/consts'
+import type { ArchiveCharacterOption } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { i18n } from '@genshin-optimizer/gi/i18n'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
-import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   CharacterName,
+  CharacterRarityToggle,
+  characterMatchesNameSearch,
+  ElementToggle,
   iconAsset,
+  PICK_TILE_HEIGHT,
+  PickTile,
   selectableCharacterKeys,
+  useCharacterNameSearchFieldsCache,
+  WeaponToggle,
 } from '@genshin-optimizer/gi/ui'
-import SearchIcon from '@mui/icons-material/Search'
-import StarRoundedIcon from '@mui/icons-material/StarRounded'
-import type { Palette } from '@mui/material'
-import {
-  Box,
-  CardContent,
-  InputAdornment,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  TableSortLabel,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-} from '@mui/material'
-import {
-  memo,
-  Suspense,
-  useCallback,
-  useDeferredValue,
-  useMemo,
-  useState,
-} from 'react'
+import { Box } from '@mui/material'
+import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CharacterView } from './CharacterView'
+import { CharacterWindow, ElementAndWeapon } from './CharacterWindow'
 
-const rarties = [5, 4] as const
+type SortKey = ArchiveCharacterOption['sortOrderBy']
+const sortKeys: SortKey[] = ['name', 'rarity', 'element', 'type']
+
 export default function TabCharacter() {
-  const { t } = useTranslation(['ui', 'charNames_gen'])
+  const { t } = useTranslation(['ui', 'page_character', 'charNames_gen'])
   const database = useDatabase()
-  const archive = useDataEntryBase(database.displayArchive)
-  const handleRarity = handleMultiSelect([...rarties])
-  const handleType = handleMultiSelect([...allWeaponTypeKeys])
-  const [searchTerm, setSearchTerm] = useState('')
-  const searchTermDeferred = useDeferredValue(searchTerm)
+  const { gender } = useDBMeta()
+  const { character } = useDataEntryBase(database.displayArchive)
+  const { rarity, element, weaponType, sortOrder, sortOrderBy } = character
+  const set = (option: Partial<ArchiveCharacterOption>) =>
+    database.displayArchive.set({ character: { ...character, ...option } })
+  const [search, setSearch] = useState('')
+  const wanted = useDeferredValue(search).trim()
+  const names = useCharacterNameSearchFieldsCache(gender)
+  const [opened, open] = useState<CharacterKey>()
 
-  const { character } = archive
-  const characterOptionDispatch = useCallback(
-    (option: Partial<ArchiveCharacterOption>) =>
-      database.displayArchive.set({ character: { ...character, ...option } }),
-    [database, character]
+  const sorted = useMemo(
+    () =>
+      [...selectableCharacterKeys].sort(
+        sortFunction([sortOrderBy, 'name'], sortOrder === 'asc', {
+          name: (key) =>
+            t(`charNames_gen:${charKeyToLocGenderedCharKey(key, gender)}`),
+          rarity: (key) => getCharStat(key).rarity,
+          element: (key) => getCharEle(key),
+          type: (key) => getCharStat(key).weaponType,
+        } as SortConfigs<SortKey, CharacterKey>)
+      ),
+    [sortOrder, sortOrderBy, t, gender]
   )
-  const charKeys = useMemo(() => {
-    return selectableCharacterKeys.filter((cKey) => {
-      const { rarity, weaponType } = getCharStat(cKey)
-      if (!character.rarity.includes(rarity as (typeof rarties)[number]))
-        return false
-      if (!character.weaponType.includes(weaponType)) return false
+  const shown = useMemo(
+    () =>
+      sorted.filter((key) => {
+        const stat = getCharStat(key)
+        return (
+          (rarity as number[]).includes(stat.rarity) &&
+          element.includes(getCharEle(key)) &&
+          weaponType.includes(stat.weaponType) &&
+          (!wanted || !names || characterMatchesNameSearch(names, key, wanted))
+        )
+      }),
+    [sorted, rarity, element, weaponType, wanted, names]
+  )
 
-      const nameStr = i18n.t(`charNames_gen:${cKey}`)
-      if (
-        searchTermDeferred &&
-        !nameStr
-          .toLocaleLowerCase()
-          .includes(searchTermDeferred.toLocaleLowerCase())
-      )
-        return false
-      return true
-    })
-  }, [character, searchTermDeferred])
-
-  const { numShow, setTriggerElement } = useInfScroll(10, charKeys.length)
-  type SortKey = 'name' | 'rarity' | 'element' | 'type'
-  const handleSort = (property: SortKey) => {
-    const isAsc =
-      character.sortOrderBy === property && character.sortOrder === 'asc'
-    characterOptionDispatch({
-      sortOrder: isAsc ? 'desc' : 'asc',
-      sortOrderBy: property,
+  const reset = () => {
+    setSearch('')
+    set({
+      rarity: [...allCharacterRarityKeys],
+      element: [...allElementKeys],
+      weaponType: [...allWeaponTypeKeys],
     })
   }
+  const narrowed =
+    !!search ||
+    rarity.length < allCharacterRarityKeys.length ||
+    element.length < allElementKeys.length ||
+    weaponType.length < allWeaponTypeKeys.length
 
-  const sortedCharKeys = useMemo(
-    () =>
-      sortFunction([character.sortOrderBy], character.sortOrder === 'asc', {
-        name: (cKey: CharacterKey) => i18n.t(`charNames_gen:${cKey}`),
-        rarity: (cKey: CharacterKey) => getCharStat(cKey).rarity,
-        element: (cKey: CharacterKey) => getCharEle(cKey),
-        type: (cKey: CharacterKey) => getCharStat(cKey).weaponType,
-      } as SortConfigs<SortKey, CharacterKey>),
-    [character.sortOrder, character.sortOrderBy]
-  )
-  const charKeysToShow = useMemo(
-    () => charKeys.sort(sortedCharKeys).slice(0, numShow),
-    [charKeys, numShow, sortedCharKeys]
-  )
-  const columns: { key: SortKey; label: string; width: number }[] = [
-    { key: 'name', label: t('archive.name', 'Name'), width: 40 },
-    { key: 'rarity', label: t('archive.rarity', 'Rarity'), width: 20 },
-    { key: 'element', label: t('archive.element', 'Element'), width: 20 },
-    { key: 'type', label: t('archive.type', 'Type'), width: 20 },
-  ]
-  return (
-    <Box>
-      <CardContent sx={{ display: 'flex', gap: 2 }}>
-        <ToggleButtonGroup value={character.rarity}>
-          {rarties.map((r) => (
-            <ToggleButton
-              key={r}
-              value={r}
-              onClick={() =>
-                characterOptionDispatch({
-                  rarity: handleRarity(character.rarity, r),
-                })
-              }
-            >
-              <ColorText color={`rarity${r}` as keyof Palette}>
-                <StarRoundedIcon sx={{ verticalAlign: 'text-top' }} />
-              </ColorText>
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <ToggleButtonGroup value={character.weaponType}>
-          {allWeaponTypeKeys.map((wt) => (
-            <ToggleButton
-              key={wt}
-              value={wt}
-              onClick={() =>
-                characterOptionDispatch({
-                  weaponType: handleType(character.weaponType, wt),
-                })
-              }
-            >
-              <ImgIcon src={imgAssets.weaponTypes?.[wt]} size={2} />
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <TextField
-          fullWidth
-          variant="outlined"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
-          }}
+  const tile = useCallback(
+    (id: string) => {
+      const key = id as CharacterKey
+      return (
+        <PickTile
+          data-character-tile=""
+          picture={iconAsset(key, gender)}
+          rarity={getCharStat(key).rarity}
+          name={<CharacterName characterKey={key} gender={gender} />}
+          detail={<ElementAndWeapon characterKey={key} />}
+          onClick={() => open(key)}
         />
-      </CardContent>
-      <Table>
-        <TableHead>
-          <TableRow>
-            {columns.map(({ key, label, width }) => (
-              <TableCell
-                key={key}
-                sortDirection={
-                  character.sortOrderBy === key ? character.sortOrder : false
-                }
-                width={`${width}%`}
-              >
-                <TableSortLabel
-                  active={character.sortOrderBy === key}
-                  direction={
-                    character.sortOrderBy === key ? character.sortOrder : 'asc'
-                  }
-                  onClick={() => handleSort(key)}
-                >
-                  {label}
-                </TableSortLabel>
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {charKeysToShow.map((wKey) => (
-            <CharacterRow key={wKey} characterKey={wKey} />
-          ))}
-          {charKeysToShow.length !== charKeys.length && (
-            <TableRow>
-              <TableCell colSpan={5}>
-                <Skeleton
-                  ref={(node) => {
-                    if (!node) return
-                    setTriggerElement(node)
-                  }}
-                  sx={{ borderRadius: 1 }}
-                  variant="rectangular"
-                  width="100%"
-                  height={50}
-                />
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
+      )
+    },
+    [gender]
+  )
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+      <ListToolbar
+        shown={shown.length}
+        total={selectableCharacterKeys.length}
+        onReset={narrowed ? reset : undefined}
+        end={
+          <SortByButton
+            sortKeys={sortKeys}
+            value={sortOrderBy}
+            onChange={(sortOrderBy) => set({ sortOrderBy })}
+            ascending={sortOrder === 'asc'}
+            onChangeAsc={(ascending) =>
+              set({ sortOrder: ascending ? 'asc' : 'desc' })
+            }
+          />
+        }
+      >
+        <SearchField
+          autoFocus
+          value={search}
+          onChange={setSearch}
+          label={t('page_character:toolbar.search', 'Search characters')}
+        />
+        <ElementToggle
+          value={element}
+          onChange={(element) => set({ element })}
+        />
+        <WeaponToggle
+          value={weaponType}
+          onChange={(weaponType) => set({ weaponType })}
+        />
+        <CharacterRarityToggle
+          value={rarity}
+          onChange={(rarity) => set({ rarity })}
+        />
+      </ListToolbar>
+      {!shown.length && (
+        <NoMatches
+          title={t('page_character:empty.noMatches', 'No matching characters')}
+          onClear={reset}
+        />
+      )}
+      <VirtualGrid
+        ids={shown}
+        minWidth={220}
+        rowHeight={PICK_TILE_HEIGHT}
+        gap={8}
+      >
+        {tile}
+      </VirtualGrid>
+      <CharacterWindow characterKey={opened} onClose={() => open(undefined)} />
     </Box>
   )
 }
-const CharacterRow = memo(function CharacterRow({
-  characterKey: cKey,
-}: {
-  characterKey: CharacterKey
-}) {
-  const { gender } = useDBMeta()
-  const [show, onShow, onHide] = useBoolState()
-  const { rarity, weaponType } = getCharStat(cKey)
-  const element = getCharEle(cKey)
-  const character = useMemo(
-    () =>
-      ({
-        key: cKey,
-        level: 90,
-        ascension: 6,
-        constellation: 6,
-        talent: {
-          auto: 10,
-          skill: 10,
-          burst: 10,
-        },
-      }) as ICachedCharacter,
-    [cKey]
-  )
-  return (
-    <Suspense
-      fallback={
-        <TableRow>
-          <TableCell colSpan={4}>
-            <Skeleton
-              sx={{ borderRadius: 1 }}
-              variant="rectangular"
-              width="100%"
-              height={50}
-            />
-          </TableCell>
-        </TableRow>
-      }
-    >
-      <CharacterView show={show} character={character} onClose={onHide} />
-      <TableRow hover onClick={onShow} sx={{ cursor: 'pointer' }}>
-        <TableCell>
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <ImgIcon size={4} src={iconAsset(cKey, gender)} />
-            <CharacterName characterKey={cKey} gender={gender} />
-          </Box>
-        </TableCell>
-
-        <TableCell>
-          <Box display="flex">
-            <ColorText color={`rarity${rarity}` as keyof Palette}>
-              <StarRoundedIcon />
-            </ColorText>
-          </Box>
-        </TableCell>
-
-        <TableCell>
-          <ElementIcon ele={element} iconProps={{ color: element }} />
-        </TableCell>
-
-        <TableCell>
-          <ImgIcon
-            src={imgAssets.weaponTypes?.[weaponType]}
-            size={3}
-            sideMargin
-          />
-        </TableCell>
-      </TableRow>
-    </Suspense>
-  )
-})

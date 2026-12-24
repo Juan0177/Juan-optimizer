@@ -44,12 +44,22 @@ import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
-import type { ICachedArtifact } from './ArtifactDataManager'
+import { cachedArtifact, type ICachedArtifact } from './ArtifactDataManager'
 import { sortEntriesBySrcTeamCharId } from './buildUtil'
 import {
   defaultInitialWeaponKey,
   type ICachedWeapon,
 } from './WeaponDataManager'
+
+const buildTcPieceSchema = z.object({
+  setKey: zodEnum(allArtifactSetKeys),
+  substats: z
+    .array(
+      z.object({ key: zodEnum(allSubstatKeys), value: z.number().positive() })
+    )
+    .max(4),
+})
+export type BuildTcPiece = z.infer<typeof buildTcPieceSchema>
 
 const buildTcArtifactSlotSchema = z.object({
   level: z.number().int().min(0).max(20).catch(20),
@@ -58,6 +68,8 @@ const buildTcArtifactSlotSchema = z.object({
     allArtifactRarityKeys,
     5
   ) as z.ZodType<ArtifactRarity>,
+  /** The artifact it was made from: its set and own substats (read with `buildTcPieces`) */
+  piece: buildTcPieceSchema.optional().catch(undefined),
 })
 export type BuildTcArtifactSlot = z.infer<typeof buildTcArtifactSlotSchema>
 
@@ -195,6 +207,8 @@ const buildTcSchema = z.object({
   description: zodString(),
   characterKey: zodEnum(allCharacterKeys),
   character: buildTcCharacterSchema,
+  /** Its own levels, kept while it is played at its character's (`character` unset) */
+  keptCharacter: buildTcCharacterSchema.catch(undefined),
   weapon: buildTcWeaponSchemaWithTransform,
   artifact: zodObject(buildTcArtifactSchema.shape).catch({
     slots: objKeyMap(allArtifactSlotKeys, defaultSlot),
@@ -384,9 +398,17 @@ export function toBuildTc(
   artifacts.forEach((art) => {
     if (!art) return
     const { slotKey, setKey, substats, mainStatKey, level, rarity } = art
-    charTC.artifact.slots[slotKey].level = level
-    charTC.artifact.slots[slotKey].statKey = mainStatKey
-    charTC.artifact.slots[slotKey].rarity = rarity
+    charTC.artifact.slots[slotKey] = {
+      level,
+      statKey: mainStatKey,
+      rarity,
+      piece: {
+        setKey,
+        substats: substats.flatMap(({ key, value }) =>
+          key && value ? [{ key, value }] : []
+        ),
+      },
+    }
     sets[setKey] = (sets[setKey] ?? 0) + 1
     substats.forEach((substat) => {
       if (substat.key)
@@ -395,19 +417,80 @@ export function toBuildTc(
           substat.accurateValue
     })
   })
-  charTC.artifact.sets = Object.fromEntries(
-    Object.entries(sets)
-      .map(([key, value]) => [
-        key,
-        value === 3
-          ? 2
-          : value === 5
-            ? 4
-            : value === 1 && !(key as string).startsWith('PrayersFor')
-              ? 0
-              : value,
-      ])
-      .filter(([, value]) => value)
-  )
+  charTC.artifact.sets = countedSets(sets)
   return charTC
+}
+
+/** How many pieces of each set count for its effects: 4, 2, or 1 where that has one */
+function countedSets(
+  pieces: Partial<Record<ArtifactSetKey, number>>
+): BuildTc['artifact']['sets'] {
+  const counted: BuildTc['artifact']['sets'] = {}
+  for (const [key, n] of Object.entries(pieces) as [ArtifactSetKey, number][])
+    if (n >= 4) counted[key] = 4
+    else if (n >= 2) counted[key] = 2
+    else if (n === 1 && key.startsWith('PrayersFor')) counted[key] = 1
+  return counted
+}
+
+/**
+ * The artifacts a theorycraft build was made from, each with its own substats: as long as they
+ * still add up to the build's substats (none once those are edited, nor for a build that came with
+ * their sums only). Their sets are left out where the build's were changed.
+ */
+export function buildTcPieces({
+  slots,
+  substats: { stats },
+  sets,
+}: BuildTc['artifact']):
+  | Partial<
+      Record<
+        ArtifactSlotKey,
+        Partial<BuildTcPiece> & Pick<BuildTcPiece, 'substats'>
+      >
+    >
+  | undefined {
+  const known = allArtifactSlotKeys.flatMap((slotKey) => {
+    const { piece, ...slot } = slots[slotKey]
+    return piece ? [{ slotKey, slot, piece }] : []
+  })
+  if (!known.length) return undefined
+  const left = { ...stats }
+  const setNum: Partial<Record<ArtifactSetKey, number>> = {}
+  for (const { slotKey, slot, piece } of known) {
+    if (piece.substats.some(({ key }) => key === slot.statKey)) return undefined
+    setNum[piece.setKey] = (setNum[piece.setKey] ?? 0) + 1
+    const { artifact } = cachedArtifact(
+      {
+        ...piece,
+        slotKey,
+        level: slot.level,
+        rarity: slot.rarity,
+        mainStatKey: slot.statKey,
+        location: '',
+        lock: false,
+      },
+      ''
+    )
+    for (const { key, accurateValue } of artifact.substats)
+      if (key) left[key] = (left[key] ?? 0) - accurateValue
+  }
+  if (
+    allSubstatKeys.some(
+      (key) => Math.abs(left[key] ?? 0) > (key.endsWith('_') ? 0.1 : 1)
+    )
+  )
+    return undefined
+  const counted = countedSets(setNum)
+  const sameSets =
+    Object.keys(counted).length === Object.keys(sets).length &&
+    Object.entries(counted).every(
+      ([key, n]) => sets[key as ArtifactSetKey] === n
+    )
+  return Object.fromEntries(
+    known.map(({ slotKey, piece }) => [
+      slotKey,
+      sameSets ? piece : { substats: piece.substats },
+    ])
+  )
 }

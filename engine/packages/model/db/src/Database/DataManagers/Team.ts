@@ -6,7 +6,7 @@ import type {
 import type { EleEnemyResKey } from '@genshin-optimizer/gi/keymap'
 import type { CustomEnemy, InnateAura, TeamFightSettings } from './TeamEnemy'
 import type { TeamBuildSave, TeamEquipmentUndo } from './TeamEquipmentUndo'
-import type { TeamOpt } from './TeamOpt'
+import type { TeamOpt, TeamOptBuffState } from './TeamOpt'
 
 export const rotationDocumentFields = [
   'Text',
@@ -15,6 +15,7 @@ export const rotationDocumentFields = [
   'OpenerDraft',
   'Timing',
   'Cons',
+  'Members',
   'Cadence',
   'Enemy',
   'Copied',
@@ -93,6 +94,11 @@ export interface Team {
   savedOptimization?: TeamBuildSave
   /** Team Optimize settings: only stored once the user sets something there */
   teamOpt?: TeamOpt
+  /**
+   * Buffs set by hand for a member's Optimize tab, by whose tab it is ('' = off): over what the
+   * rotation says, there only (its other pages, Team optimize and the team's DPS do not read them)
+   */
+  buffsByHand?: Partial<Record<CharacterKey, TeamOptBuffState[]>>
   /**
    * The enemy preset last applied (a Stygian Onslaught boss: `stygian:<boss>:<phase>`): shown by
    * name while `enemyOverride` still has its RES

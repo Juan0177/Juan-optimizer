@@ -1,6 +1,4 @@
-export * from './AddTeamInfo'
+export * from './icons'
 export * from './TeamCard'
-export * from './TeamCardCompact'
 export * from './TeamDelModal'
-export * from './TeamInfoAlert'
 export * from './teamCost'

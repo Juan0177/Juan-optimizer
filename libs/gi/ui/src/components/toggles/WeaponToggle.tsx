@@ -9,17 +9,18 @@ import { handleMultiSelect } from '@genshin-optimizer/common/util'
 import { imgAssets } from '@genshin-optimizer/gi/assets'
 import type { WeaponTypeKey } from '@genshin-optimizer/gi/consts'
 import { allWeaponTypeKeys } from '@genshin-optimizer/gi/consts'
-import { Chip, ToggleButton, useMediaQuery, useTheme } from '@mui/material'
+import { ToggleButton } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 type WeaponToggleProps = Omit<
   SolidToggleButtonGroupProps,
-  'onChange' | 'value'
+  'onChange' | 'value' | 'quiet'
 > & {
   onChange: (value: WeaponTypeKey[]) => void
   value: WeaponTypeKey[]
-  totals: Record<WeaponTypeKey, ReactNode>
+  /** How many there are of each; without it the icons alone (a list's toolbar) */
+  totals?: Record<WeaponTypeKey, ReactNode>
 }
 
 const weaponTypeHandler = handleMultiSelect([...allWeaponTypeKeys])
@@ -27,61 +28,31 @@ export function WeaponToggle({
   value,
   totals,
   onChange,
-  quiet,
   ...props
 }: WeaponToggleProps) {
-  const theme = useTheme()
-  const xs = !useMediaQuery(theme.breakpoints.up('sm'))
+  const { t } = useTranslation('page_weapon')
   return (
     <SolidToggleButtonGroup
-      exclusive
-      value={quiet ? filterToggleValue(value, allWeaponTypeKeys) : value}
-      quiet={quiet}
+      quiet
+      size="small"
+      value={filterToggleValue(value, allWeaponTypeKeys)}
       {...props}
     >
       {allWeaponTypeKeys.map((wt) => (
         <ToggleButton
           key={wt}
           value={wt}
-          sx={
-            quiet
-              ? undefined
-              : {
-                  p: xs ? 1 : undefined,
-                  minWidth: xs ? 0 : '6em',
-                  display: 'flex',
-                  gap: xs ? 0 : 1,
-                }
-          }
           onClick={() => onChange(weaponTypeHandler(value, wt))}
         >
-          {quiet ? (
-            <>
-              <QuietWeaponTypeIcon weaponType={wt} />
-              <ToggleButtonCount>{totals[wt]}</ToggleButtonCount>
-            </>
-          ) : (
-            <>
-              <ImgIcon src={imgAssets.weaponTypes?.[wt]} size={2} sideMargin />
-              <Chip label={totals[wt]} size="small" />
-            </>
-          )}
+          <ImgIcon
+            src={imgAssets.weaponTypes?.[wt]}
+            size={1.5}
+            alt={t(`weaponType.${wt}`)}
+            title={t(`weaponType.${wt}`)}
+          />
+          {totals && <ToggleButtonCount>{totals[wt]}</ToggleButtonCount>}
         </ToggleButton>
       ))}
     </SolidToggleButtonGroup>
-  )
-}
-
-/** The quiet toggle shows only the icon, so it carries the weapon type's name (alt and hover title). */
-function QuietWeaponTypeIcon({ weaponType }: { weaponType: WeaponTypeKey }) {
-  const { t } = useTranslation('page_weapon')
-  const name = t(`weaponType.${weaponType}`)
-  return (
-    <ImgIcon
-      src={imgAssets.weaponTypes?.[weaponType]}
-      size={1.5}
-      alt={name}
-      title={name}
-    />
   )
 }

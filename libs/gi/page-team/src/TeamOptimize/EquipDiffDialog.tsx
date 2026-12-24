@@ -89,7 +89,7 @@ export function EquipDiffDialog({
           bgcolor: tokens.panel,
           backgroundImage: 'none',
           border: { sm: hairline },
-          borderRadius: { xs: 0, sm: 3 },
+          borderRadius: { xs: 0, sm: 2 },
         },
       }}
     >

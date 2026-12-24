@@ -29,6 +29,7 @@ const mockDatabase = {
   },
   teamChars: { get: () => undefined, followAny: () => () => {} },
   chars: { get: () => undefined, followAny: () => () => {} },
+  buildTcs: { get: () => undefined, followAny: () => () => {} },
   optConfigs: {
     get: () => undefined,
     followAny: () => () => {},
@@ -65,6 +66,8 @@ vi.mock('./rotationStore', () => ({
 
 vi.mock('./runScope', () => ({
   sameBuildRoster: () => true,
+  sameRoster: (a: string, b: string) => a === b,
+  runAsPlaced: (run: unknown) => run,
   teamRoster: () => 'Furina,Yelan',
   teamRunKey: (_db: unknown, teamId: string) => `run:${teamId}`,
 }))

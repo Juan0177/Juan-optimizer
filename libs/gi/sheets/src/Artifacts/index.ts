@@ -1,7 +1,4 @@
-import type { ArtifactSetKey, SetNum } from '@genshin-optimizer/gi/consts'
-import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
-import type { UIData } from '@genshin-optimizer/gi/uidata'
-import { input } from '@genshin-optimizer/gi/wr'
+import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import ADayCarvedFromRisingWinds from './ADayCarvedFromRisingWinds'
 import Adventurer from './Adventurer'
 import ArchaicPetra from './ArchaicPetra'
@@ -142,14 +139,3 @@ export function getArtSheet(sKey: ArtifactSetKey) {
 }
 
 export { allArtifactData } from '@genshin-optimizer/engine/formulas'
-export function dataSetEffects(data: UIData) {
-  const artifactSetEffect: Partial<Record<ArtifactSetKey, SetNum[]>> = {}
-  allArtifactSetKeys.forEach((setKey) => {
-    const sheet = getArtSheet(setKey)
-    const setNums = (
-      Object.keys(sheet.setEffects).map((k) => Number.parseInt(k)) as SetNum[]
-    ).filter((sn) => (data.get(input.artSet[setKey]).value ?? 0) >= sn)
-    if (setNums.length) artifactSetEffect[setKey] = setNums
-  })
-  return artifactSetEffect
-}

@@ -75,15 +75,6 @@ export function valuesAt(
   return precompute(nodes, {}, (r) => r.path[1], 1)([{ values }] as never)
 }
 
-/** The rotation's damage per rotation with the build of `values`: the team's and the member's */
-export function figuresAt(
-  target: MemberRotationTarget,
-  values: Readonly<Record<string, number>>
-) {
-  const [team, member] = valuesAt([target.team, target.member], values)
-  return { team, member }
-}
-
 /**
  * `nodes` (with a whole build's stats and sets as `dyn` reads) as functions of stats added on
  * top of `base`: each main stat and substat read is `base`'s value plus the extra, the sets are

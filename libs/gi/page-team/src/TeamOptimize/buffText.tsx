@@ -176,6 +176,23 @@ export function EffectText({
         </Box>
       </Tooltip>
     )
+  if (effect.struck)
+    return (
+      <Tooltip
+        arrow
+        title={t(
+          'buffs.notStacked',
+          'Not counted: a teammate gives the same, and it doesn’t stack'
+        )}
+      >
+        <Box
+          component="s"
+          sx={{ opacity: 0.55, display: 'inline-flex', cursor: 'help' }}
+        >
+          <EffectText effect={{ ...effect, struck: false }} dim={dim} />
+        </Box>
+      </Tooltip>
+    )
   if (effect.value === undefined)
     return (
       <Box

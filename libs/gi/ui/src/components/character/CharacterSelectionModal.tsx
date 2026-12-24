@@ -80,8 +80,11 @@ type SingleProps = SelectionProps & {
 }
 
 type MultiProps = SelectionProps & {
+  /** Only by its Done button: closed any other way, nothing is chosen */
   onSelect: (cKeys: Slot[]) => void
   loadoutData: (LoadoutDatum | undefined)[]
+  /** For a team that is only made then: someone has to be in it */
+  newTeam?: boolean
 }
 
 // Each opening starts with a fresh search and team draft.
@@ -249,7 +252,7 @@ function CharacterPicker(props: PickerProps) {
     [multi, onHide, onSelect]
   )
 
-  const close = () => {
+  const done = () => {
     if (multi) onSelect(team)
     onHide()
   }
@@ -274,6 +277,11 @@ function CharacterPicker(props: PickerProps) {
 
   const onSearchKey = (event: KeyboardEvent) => {
     if (event.nativeEvent.isComposing) return
+    if (event.key === 'Escape' && search) {
+      // (the next one closes the picker)
+      event.stopPropagation()
+      clearSearch()
+    }
     if (event.key === 'Enter' && singleResult) {
       event.preventDefault()
       select(singleResult)
@@ -290,8 +298,8 @@ function CharacterPicker(props: PickerProps) {
     <ModalWrapper
       open
       aria-label={title}
-      // (a click beside it doesn't close it: a team being picked would be saved half done)
-      onClose={(_, reason) => reason !== 'backdropClick' && close()}
+      // (a click beside it doesn't close it: the team being picked would be lost)
+      onClose={(_, reason) => reason !== 'backdropClick' && onHide()}
       containerProps={{
         maxWidth: false,
         sx: {
@@ -531,7 +539,7 @@ function CharacterPicker(props: PickerProps) {
             </Select>
             <IconButton
               sx={{ gridArea: 'close' }}
-              onClick={close}
+              onClick={onHide}
               aria-label={t('ui:close')}
             >
               <CloseIcon />
@@ -618,7 +626,8 @@ function CharacterPicker(props: PickerProps) {
             team={team}
             gender={gender}
             onRemove={(key) => setTeam((prev) => toggleMember(prev, key))}
-            onDone={close}
+            onDone={done}
+            needsMember={props.newTeam}
           />
         )}
       </CardThemed>

@@ -20,7 +20,7 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { KQM_SUBSTAT_ROLLS } from '@genshin-optimizer/gi/solver'
-import { artifactBenchmarks } from '../../CharacterDisplay/Tabs/TabOverview/artifactBenchmarkRolls'
+import { artifactBenchmarks } from './artifactRolls'
 
 export interface MainRolls {
   /** Rounded and clamped to 10-45: the number every TC build gets with "Come il main" */
