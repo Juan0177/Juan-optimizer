@@ -7,6 +7,15 @@ export const fits = (a: TimedTeam, b: TimedTeam): boolean =>
   !a.characters.some((c) => b.characters.includes(c)) &&
   !a.gear.some((id) => b.gear.includes(id))
 
+/** The time against a boss, when there is one: one that is not finite is unknown too */
+export const knownSeconds = (
+  team: TimedTeam | undefined,
+  boss: number
+): number | undefined => {
+  const seconds = team?.seconds[boss]
+  return Number.isFinite(seconds) ? seconds : undefined
+}
+
 /** A sum of times may differ this much by the order it is made in */
 const TOLERANCE = 1e-6
 
@@ -15,7 +24,10 @@ interface Option {
   /** The team's place in the list given; -1: none */
   index: number
   id: string
-  /** Beaten, then covered, then enough Energy Recharge, as one whole number */
+  /**
+   * Beaten, then covered, then enough Energy Recharge, then only weapons the user owns, as one whole
+   * number
+   */
   grade: number
   seconds: number
 }
@@ -31,12 +43,16 @@ function optionsFor(
   // (no count is above `bosses`, so one never outweighs the count before it)
   const base = bosses + 1
   return teams
-    .flatMap(({ id, seconds: times, erShort }, index): Option[] => {
-      const seconds = times[boss]
+    .flatMap((team, index): Option[] => {
+      const seconds = knownSeconds(team, boss)
       if (seconds === undefined) return []
       const beaten = seconds <= BOSS_SECONDS
-      const grade = Number(erShort) - base - (beaten ? base * base : 0)
-      return [{ index, id, grade, seconds }]
+      const grade =
+        Number(team.unowned) +
+        Number(team.erShort) * base -
+        base ** 2 -
+        (beaten ? base ** 3 : 0)
+      return [{ index, id: team.id, grade, seconds }]
     })
     .sort(
       (a, b) => a.grade - b.grade || a.seconds - b.seconds || byId(a.id, b.id)
@@ -63,8 +79,8 @@ function conflictsOf(teams: readonly TimedTeam[]): Uint8Array[] {
 
 /**
  * The best teams for the bosses, one each, that can be used together; undefined when no boss has any.
- * Most beaten first, then most covered, fewest short of Energy Recharge, the lowest sum of times, then
- * by id. A team is never put on a boss it has no known time for: it would only keep its characters
+ * Most beaten first, then most covered, fewest short of Energy Recharge, fewest on
+ * a weapon not owned, the lowest sum of times, then by id. A team is never put on a boss it has no known time for: it would only keep its characters
  * from the others
  */
 export function bestTrio(

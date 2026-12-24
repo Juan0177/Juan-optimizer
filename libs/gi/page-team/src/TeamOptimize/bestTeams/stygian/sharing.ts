@@ -21,7 +21,8 @@ export const teamId = (members: readonly CharacterKey[]): string =>
 export const timedTeam = (
   row: BestTeamRow,
   seconds: (number | undefined)[],
-  full: boolean[]
+  full: boolean[],
+  unowned: boolean
 ): TimedTeam => ({
   id: teamId(row.members),
   main: row.members[0]!,
@@ -33,6 +34,7 @@ export const timedTeam = (
   seconds,
   full,
   erShort: row.erShort.length > 0,
+  unowned,
 })
 
 /** The weapons (ids) of those who wear a whole build */
@@ -49,39 +51,60 @@ export const wornWeapons = (
   ),
 ]
 
-/**
- * The owned weapons (ids) a team's TC builds use: for each owned member whose build has a weapon it was
- * dealt (`lockedWeapons`), a copy of that refinement that is not `taken`, nor worn or used by another
- * member of the team
- */
-export function copiesOf(
-  { tc, sources, teamOpt }: Pick<CandidateTeam, 'tc' | 'sources' | 'teamOpt'>,
-  { result }: Pick<BestTeamRow, 'result'>,
-  owned: readonly OwnedWeapon[],
-  taken: ReadonlySet<string>
-): string[] {
-  const held = new Set(taken)
-  for (const source of Object.values(sources))
-    if (source.kind === 'own') held.add(source.weaponId)
-  return tc.flatMap((key) => {
+type DealtTeam = Pick<CandidateTeam, 'tc' | 'sources' | 'teamOpt'>
+
+/** The owned members on a TC build with its weapon, and whether they were dealt it (`lockedWeapons`) */
+const ownedMembers = (
+  { tc, sources, teamOpt }: DealtTeam,
+  { result }: Pick<BestTeamRow, 'result'>
+) =>
+  tc.flatMap((key) => {
     const source = sources[key]
     const weapon = result.builds[key]?.weapon
     if (source?.kind !== 'tc' || !source.owned || !weapon) return []
-    const isLocked = teamOpt.kqm?.lockedWeapons?.[key]?.some(
+    const isDealt = !!teamOpt.kqm?.lockedWeapons?.[key]?.some(
       (lock) =>
         lock.key === weapon.key &&
         (lock.refinement ?? weapon.refinement) === weapon.refinement
     )
-    const copy =
-      isLocked &&
-      owned.find(
-        (w) =>
-          w.key === weapon.key &&
-          w.refinement === weapon.refinement &&
-          !held.has(w.id)
-      )
-    if (!copy) return []
-    held.add(copy.id)
-    return [copy.id]
+    return [{ key, weapon, isDealt }]
   })
+
+/**
+ * The owned weapons (ids) a team's TC builds use: for each owned member whose build has a weapon it was
+ * dealt, a copy of that refinement that is not `taken`, nor worn or used by another member of the
+ * team. `missing`: the members no such copy is left for
+ */
+export function copiesOf(
+  team: DealtTeam,
+  row: Pick<BestTeamRow, 'result'>,
+  owned: readonly OwnedWeapon[],
+  taken: ReadonlySet<string>
+): { copies: string[]; missing: CharacterKey[] } {
+  const held = new Set(taken)
+  for (const source of Object.values(team.sources))
+    if (source.kind === 'own') held.add(source.weaponId)
+  const copies: string[] = []
+  const missing: CharacterKey[] = []
+  for (const { key, weapon, isDealt } of ownedMembers(team, row)) {
+    if (!isDealt) continue
+    const copy = owned.find(
+      (w) =>
+        w.key === weapon.key &&
+        w.refinement === weapon.refinement &&
+        !held.has(w.id)
+    )
+    if (copy) {
+      held.add(copy.id)
+      copies.push(copy.id)
+    } else missing.push(key)
+  }
+  return { copies, missing }
 }
+
+/** The owned members whose TC build has a weapon they were not dealt: one the user does not own */
+export const unownedOf = (
+  team: DealtTeam,
+  row: Pick<BestTeamRow, 'result'>
+): CharacterKey[] =>
+  ownedMembers(team, row).flatMap(({ key, isDealt }) => (isDealt ? [] : [key]))

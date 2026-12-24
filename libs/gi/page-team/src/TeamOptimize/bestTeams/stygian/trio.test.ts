@@ -24,6 +24,7 @@ const team = (
   seconds,
   full: seconds.map(() => false),
   erShort: false,
+  unowned: false,
   ...over,
 })
 const ids = (trio: Trio | undefined) => trio?.teams.map((t) => t?.id)
@@ -158,6 +159,28 @@ describe('bestTrio', () => {
     ).toEqual(['short'])
   })
 
+  it('then those on a weapon not owned, before the time', () => {
+    const unowned = team('unowned', [50], { unowned: true })
+    expect(ids(bestTrio([unowned, team('slow', [110])], 1))).toEqual(['slow'])
+    // (short of Energy Recharge is worse, and a boss missed worse still)
+    const short = team('short', [40], { erShort: true })
+    expect(ids(bestTrio([unowned, short], 1))).toEqual(['unowned'])
+    expect(ids(bestTrio([unowned, team('m', [121])], 1))).toEqual(['unowned'])
+  })
+
+  it.each([
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+  ])('a time of %s is unknown', (time) => {
+    expect(bestTrio([team('a', [time, time, time])])).toBeUndefined()
+    const trio = bestTrio([
+      team('a', [time, 90, 95]),
+      team('b', [80, 100, 100]),
+    ])
+    expect(ids(trio)).toEqual(['b', 'a', undefined])
+    expect(trio).toMatchObject({ beaten: 2, covered: 2, total: undefined })
+  })
+
   it('exactly the limit is beaten', () => {
     expect(bestTrio([team('a', [BOSS_SECONDS])], 1)!.beaten).toBe(1)
     expect(bestTrio([team('a', [BOSS_SECONDS + 0.1])], 1)!.beaten).toBe(0)
@@ -183,6 +206,7 @@ describe('bestTrio', () => {
       -times.filter((s) => s <= BOSS_SECONDS).length,
       -times.length,
       teams.filter((t) => t?.erShort).length,
+      teams.filter((t) => t?.unowned).length,
       times.reduce((a, b) => a + b, 0),
       ...teams.map((t) => t?.id ?? ''),
     ]
@@ -199,7 +223,7 @@ describe('bestTrio', () => {
       for (const b of options)
         for (const c of options) {
           const trio = [a, b, c]
-          if (trio.some((t, i) => t && t.seconds[i] === undefined)) continue
+          if (trio.some((t, i) => t && !Number.isFinite(t.seconds[i]))) continue
           if (!go(a, b) || !go(b, c) || !go(a, c)) continue
           if (isLess(rankOf(trio), rankOf(best))) best = trio
         }
@@ -218,7 +242,9 @@ describe('bestTrio', () => {
           `t${String(i).padStart(2, '0')}`,
           [0, 1, 2].map(() =>
             next() < 0.25
-              ? undefined
+              ? [undefined, undefined, Number.NaN, Number.POSITIVE_INFINITY][
+                  below(4)
+                ]
               : 60 + below(Math.round(150 / step)) * step
           ),
           {
@@ -228,6 +254,7 @@ describe('bestTrio', () => {
             ),
             gear: next() < 0.3 ? [`artifact_${below(4)}`] : [],
             erShort: next() < 0.3,
+            unowned: next() < 0.3,
           }
         )
       )
@@ -237,7 +264,7 @@ describe('bestTrio', () => {
       if (!count) expect(found, `seed ${seed}`).toBeUndefined()
       else {
         const rank = rankOf(best)
-        const total = rank[3]
+        const total = rank[4]
         expect(ids(found), `seed ${seed}`).toEqual(best.map((t) => t?.id))
         expect(found, `seed ${seed}`).toMatchObject({
           beaten: -rank[0]!,
@@ -305,15 +332,18 @@ describe('alternatives', () => {
     team('with a weapon of b', [62, 300, 300], { gear: ['weapon_b'] }),
     team('with Hu Tao', [90, 300, 300], { characters: ['HuTao'] }),
     team('short', [70, 300, 300], { erShort: true }),
+    team('unowned', [65, 300, 300], { unowned: true }),
     team('free', [80, 300, 300]),
     team('unknown', [undefined, 300, 300]),
+    team('NaN', [Number.NaN, 300, 300]),
+    team('never', [Number.POSITIVE_INFINITY, 300, 300]),
   ]
 
   it('go with the other two teams, the one shown left out, two at most', () => {
     const found = (max?: number) =>
       alternatives(trio, 0, more, max).map((t) => t.id)
     expect(found()).toEqual(['free', 'with Hu Tao'])
-    expect(found(9)).toEqual(['free', 'with Hu Tao', 'short'])
+    expect(found(9)).toEqual(['free', 'with Hu Tao', 'unowned', 'short'])
   })
 
   it('none when no other goes with them', () => {

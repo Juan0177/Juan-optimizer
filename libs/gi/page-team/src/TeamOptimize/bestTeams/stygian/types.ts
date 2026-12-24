@@ -28,6 +28,8 @@ export interface TimedTeam {
   full: boolean[]
   /** A member is under the Energy Recharge its rotation asks */
   erShort: boolean
+  /** An owned member with a TC build has a weapon the user does not own */
+  unowned: boolean
 }
 
 export interface Trio {
@@ -51,6 +53,8 @@ export interface TrioRow {
   settled: boolean
   /** The owned weapons its TC builds use (ids) */
   copies: string[]
+  /** Owned members whose TC build has a weapon the user does not own */
+  unowned: CharacterKey[]
   /** Other teams for this boss that go with the other two */
   alternatives: {
     team: TimedTeam

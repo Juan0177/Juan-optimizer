@@ -11,7 +11,7 @@ import type { CandidateTeam } from '../candidateTeam'
 import type { MemberSource } from '../memberSource'
 import type { BestTeamRow } from '../searchRows'
 import type { OwnedWeapon } from './sharing'
-import { copiesOf, teamId, timedTeam, wornWeapons } from './sharing'
+import { copiesOf, teamId, timedTeam, unownedOf, wornWeapons } from './sharing'
 
 beforeEach(() => localStorage.clear())
 
@@ -34,7 +34,7 @@ describe('timedTeam', () => {
     }) as BestTeamRow
 
   it('a Traveler is one character, whatever the element', () => {
-    expect(timedTeam(row({}), [], []).characters).toEqual(['Traveler'])
+    expect(timedTeam(row({}), [], [], false).characters).toEqual(['Traveler'])
   })
 
   it('has the main, the pieces of the real builds and the times', () => {
@@ -50,7 +50,8 @@ describe('timedTeam', () => {
           erShort: ['HuTao'],
         }),
         [90, undefined, 130],
-        [true, false, false]
+        [true, false, false],
+        true
       )
     ).toEqual({
       id: 'HuTao|Xingqiu|Yelan',
@@ -60,6 +61,7 @@ describe('timedTeam', () => {
       seconds: [90, undefined, 130],
       full: [true, false, false],
       erShort: true,
+      unowned: true,
     })
   })
 })
@@ -103,7 +105,7 @@ describe('wornWeapons', () => {
   })
 })
 
-describe('copiesOf', () => {
+describe('copiesOf and unownedOf', () => {
   const tc = (owned = true): MemberSource => ({
     kind: 'tc',
     owned,
@@ -124,12 +126,12 @@ describe('copiesOf', () => {
     key: 'FavoniusSword',
     refinement,
   })
-  /** Each member with its source, the weapon its build has and those it is locked to */
-  const copies = (
-    members: Partial<Record<CharacterKey, [MemberSource, Weapon?, Weapon[]?]>>,
-    owned: OwnedWeapon[] = favonius,
-    taken: string[] = []
-  ) => {
+  const sacrificial: Weapon = { key: 'SacrificialSword', refinement: 5 }
+  /** Each member's source, the weapon its build has and those it is locked to */
+  type Members = Partial<
+    Record<CharacterKey, [MemberSource, Weapon?, Weapon[]?]>
+  >
+  const teamOf = (members: Members) => {
     const entries = Object.entries(members) as [
       CharacterKey,
       [MemberSource, Weapon?, Weapon[]?],
@@ -154,7 +156,20 @@ describe('copiesOf', () => {
         ),
       },
     } as unknown as BestTeamRow
+    return { team, row }
+  }
+  const dealt = (
+    members: Members,
+    owned: OwnedWeapon[] = favonius,
+    taken: string[] = []
+  ) => {
+    const { team, row } = teamOf(members)
     return copiesOf(team, row, owned, new Set(taken))
+  }
+  const copies = (...args: Parameters<typeof dealt>) => dealt(...args).copies
+  const unowned = (members: Members) => {
+    const { team, row } = teamOf(members)
+    return unownedOf(team, row)
   }
 
   it('the copy of the build’s refinement: R5, and with it taken the R1', () => {
@@ -166,13 +181,37 @@ describe('copiesOf', () => {
   })
 
   it('none for a member not owned, or a weapon it is not locked to', () => {
-    expect(copies({ Xingqiu: [tc(false), sword(5), [sword(5)]] })).toEqual([])
-    expect(copies({ Xingqiu: [tc(), sword(5)] })).toEqual([])
+    const none = { copies: [], missing: [] }
+    expect(dealt({ Xingqiu: [tc(false), sword(5), [sword(5)]] })).toEqual(none)
+    expect(dealt({ Xingqiu: [tc(), sword(5)] })).toEqual(none)
+    expect(dealt({ Xingqiu: [tc(), sword(5), [sacrificial]] })).toEqual(none)
+  })
+
+  it('a member whose weapon has no copy left is missing one', () => {
+    const xingqiu: Members = { Xingqiu: [tc(), sword(5), [sword(5)]] }
+    expect(dealt(xingqiu)).toEqual({ copies: ['r5'], missing: [] })
+    expect(dealt(xingqiu, favonius, ['r1', 'r5'])).toEqual({
+      copies: [],
+      missing: ['Xingqiu'],
+    })
+    // (the R1 copy left is not the one it was played with)
+    expect(dealt(xingqiu, favonius, ['r5'])).toEqual({
+      copies: [],
+      missing: ['Xingqiu'],
+    })
+  })
+
+  it('an owned member on a weapon it was not dealt has one not owned', () => {
     expect(
-      copies({
-        Xingqiu: [tc(), sword(5), [{ key: 'SacrificialSword', refinement: 5 }]],
+      unowned({
+        Bennett: [own('worn')],
+        // (one that is not owned has KQM’s weapons anyway)
+        Zhongli: [tc(false), sword(1)],
+        Xingqiu: [tc(), sword(5), [sword(5)]],
+        KaedeharaKazuha: [tc(), sword(5), [sacrificial]],
+        Jean: [tc(), sword(5)],
       })
-    ).toEqual([])
+    ).toEqual(['KaedeharaKazuha', 'Jean'])
   })
 
   it('two members of the team never have one copy', () => {
@@ -180,12 +219,15 @@ describe('copiesOf', () => {
       { id: 'first', key: 'FavoniusSword', refinement: 5 },
       { id: 'second', key: 'FavoniusSword', refinement: 5 },
     ] as OwnedWeapon[]
-    const members = {
+    const members: Members = {
       Xingqiu: [tc(), sword(5), [sword(5)]],
       KaedeharaKazuha: [tc(), sword(5), [sword(5)]],
-    } satisfies Parameters<typeof copies>[0]
+    }
     expect(copies(members, two)).toEqual(['first', 'second'])
-    expect(copies(members, two, ['first'])).toEqual(['second'])
+    expect(dealt(members, two, ['first'])).toEqual({
+      copies: ['second'],
+      missing: ['KaedeharaKazuha'],
+    })
   })
 
   it('nor the copy a real build of the team wears', () => {
