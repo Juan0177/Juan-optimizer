@@ -83,7 +83,7 @@ export function createKqmRunEnergyMoves(
 ) {
   const { calculator, optimized } = runSettings
   const { builds, filtersFor, weaponsFor } = runProblems
-  const { problemFor, quick, rankings, searchArtifacts, searchWith } =
+  const { effort, problemFor, rankings, searchArtifacts, searchWith } =
     runSearches
 
   const sacSignature = (state: Partial<Record<CharacterKey, KqmBuild>>) =>
@@ -111,13 +111,17 @@ export function createKqmRunEnergyMoves(
       const problem = await problemFor(ck, build.weapon, state)
       return problem && scoreOf(problem, kqmValues(build))
     }
+    const scores = await Promise.all(
+      optimized.map(async ({ characterKey: j }) => {
+        const build = state[j]
+        const problem = build && (await problemFor(j, build.weapon, state))
+        return problem && scoreOf(problem, kqmValues(build))
+      })
+    )
     let total = 0
     let deficit = 0
-    for (const { characterKey: j } of optimized) {
-      const build = state[j]
-      const problem = build && (await problemFor(j, build.weapon, state))
-      if (!build || !problem) return undefined
-      const s = scoreOf(problem, kqmValues(build))
+    for (const s of scores) {
+      if (!s) return undefined
       deficit += s.deficit
       total = Math.max(total, s.total)
     }
@@ -450,18 +454,8 @@ export function createKqmRunEnergyMoves(
 
   type PairSearch = () => Promise<Missed | undefined>
 
-  // When replacing a held reset weapon, the first candidate for a signature determines its play.
-  const searchPairs = async (tasks: PairSearch[]) => {
-    const independent =
-      !runSettings.replay ||
-      optimized.every(({ characterKey }) => {
-        const base = runSearches.lastReplayed.value[characterKey]
-        return base && !isSacrificialWeapon(base.weapon.key)
-      })
-    const limit =
-      runSettings.kqm.fullSearch && independent ? ADOPTION_CONCURRENCY : 1
-    return bestMissed(await runBounded(tasks, limit))
-  }
+  const searchPairs = async (tasks: PairSearch[]) =>
+    bestMissed(await runBounded(tasks, ADOPTION_CONCURRENCY))
 
   const tryPair = async (
     current: Score,
@@ -520,6 +514,7 @@ export function createKqmRunEnergyMoves(
     if (!current) return undefined
     const tasks: PairSearch[] = []
     const seenPairs = new Set<string>()
+    const { quick } = effort
     const optionCap = quick ? 1 : ENERGY_PAIR_OPTIONS
     const weaponCap = quick ? 3 : ENERGY_PAIR_WEAPONS
 
@@ -624,7 +619,7 @@ export function createKqmRunEnergyMoves(
         if (sac && !isSacrificialWeapon(theirs)) {
           const w = allowedTo.find((x) => isSacrificialWeapon(x.key))
           if (w) handWeapons.push(w)
-          else if (!quick && !isFavonius(theirs)) {
+          else if (!effort.quick && !isFavonius(theirs)) {
             const fw = allowedTo.find((x) => isFavonius(x.key))
             if (fw) handWeapons.push(fw)
           }

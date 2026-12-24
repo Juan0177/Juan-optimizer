@@ -10,7 +10,7 @@ import type {
 } from './pieces.js'
 import { kqmRarity, OFF_SLOTS } from './pieces.js'
 import type { KqmProblem, KqmScore } from './problem.js'
-import { betterScore, compareScores, DEFICIT_TOL } from './problem.js'
+import { betterScore, compareScores, DEFICIT_TOL, withSets } from './problem.js'
 import type { PlacedRolls } from './rolls.js'
 import { placeRolls, placeRollsWithCutoff } from './rolls.js'
 import { screenMains } from './screenMains.js'
@@ -44,22 +44,41 @@ export function distinctMains(
       .slice(2)
       .every((p) => p.lines === pieces[2].lines && p.ups === pieces[2].ups)
   const seen = new Set<string>()
+  const readAs = (k: string) =>
+    problem.scales.has(k) ||
+    tier?.own?.[k as SubstatKey] ||
+    tier?.limits?.[k as SubstatKey]
+      ? k
+      : '-'
   return mains.filter((m) => {
-    const keys = [m.sands, m.goblet, m.circlet].map((k) =>
-      problem.scales.has(k) ||
-      tier?.own?.[k as SubstatKey] ||
-      tier?.limits?.[k as SubstatKey]
-        ? k
-        : '-'
-    )
-    // A fixed five-star off-piece cannot trade places with a four-star piece.
-    const id = m.off
-      ? `${m.off}:${keys.join('+')}`
-      : (alike ? keys.sort() : keys).join('+')
+    const keys = OFF_SLOTS.map((slot) => readAs(m[slot]))
+    let id = keys.join('+')
+    if (!alike) id = `${m.off}:${id}`
+    else {
+      // (among four 4★ pieces, the 5★ one cannot trade places with the others)
+      const five = m.off ? keys.splice(OFF_SLOTS.indexOf(m.off), 1)[0] : ''
+      id = `${five}:${keys.sort().join('+')}`
+    }
     if (seen.has(id)) return false
     seen.add(id)
     return true
   })
+}
+
+/** The builds these main stats make: with four 4★ pieces, one for each slot the 5★ one can have */
+function buildsOf(
+  problem: KqmProblem,
+  sets: KqmSets,
+  choices: readonly KqmMains[],
+  mainValues: KqmMainValues
+): readonly KqmMains[] {
+  if (kqmRarity(sets, mainValues).four < 4) return choices
+  return distinctMains(
+    problem,
+    choices.flatMap((m) =>
+      m.off ? m : OFF_SLOTS.map((off) => ({ ...m, off }))
+    )
+  )
 }
 
 /** How far behind the best build a main stat choice's rolls are still refined (they gain less) */
@@ -102,7 +121,7 @@ export function searchSet(
 
 /**
  * The quick search: every main stat choice's rolls placed together (`screenMains`), the best few
- * refined. Undefined where only whole pieces tell (Custom's set wanted rolls, and rolls as set).
+ * refined. Undefined for Custom's rolls as set, and where it finds none within its limits.
  */
 function searchTogether(
   problem: KqmProblem,
@@ -113,25 +132,30 @@ function searchTogether(
 ): KqmSetSearch | undefined {
   const tier = kqmTier(problem.standard)
   if (tier?.own) return undefined
-  // (four 4★ pieces: any slot may be the 5★ one)
-  const mains =
-    kqmRarity(sets, mainValues).four < 4
-      ? choices
-      : choices.flatMap((m) =>
-          m.off ? m : OFF_SLOTS.map((off): KqmMains => ({ ...m, off }))
-        )
+  const mains = buildsOf(problem, sets, choices, mainValues)
   const built = (
-    plans: readonly { score: KqmScore; build: () => PlacedRolls }[]
+    plans: readonly {
+      score: KqmScore
+      build: () => PlacedRolls | undefined
+    }[]
   ) => {
     const kept = [...plans]
       .sort((a, b) => compareScores(a.score, b.score))
       .slice(0, limit)
     let best: PlacedRolls | undefined
     for (const { score, build } of kept) {
-      if (best && score.total < best.score.total * (1 - REFINED_WITHIN)) break
+      if (
+        best &&
+        best.score.deficit <= score.deficit + DEFICIT_TOL &&
+        score.total < best.score.total * (1 - REFINED_WITHIN)
+      )
+        break
       const found = build()
-      if (!best || betterScore(found.score, best.score)) best = found
+      if (found && (!best || betterScore(found.score, best.score))) best = found
     }
+    // (counts that promised more than whole pieces hold: each main stat choice by itself)
+    if (best && best.score.deficit > kept[0].score.deficit + DEFICIT_TOL)
+      return undefined
     return best && { ...best, tried: choices.length + kept.length }
   }
   if (!tier) {
@@ -143,31 +167,90 @@ function searchTogether(
       }))
     )
   }
-  const plan = tierPlanner(problem, sets, mainValues, tier)
-  return (
-    plan &&
-    built(
-      screenMains(mains.map(plan)).map((screen) => ({
-        score: screen.score,
-        build: () => finishTierPlan(screen, sets, mainValues, tier),
-      }))
-    )
+  const planOf = tierPlanner(problem, sets, mainValues, tier)
+  return built(
+    screenMains(mains.map(planOf)).map((screen) => ({
+      score: screen.score,
+      build: () =>
+        finishTierPlan(screen, sets, mainValues) ??
+        placeRollsWithCutoff(problem, sets, screen.plan.mains, mainValues),
+    }))
   )
 }
 
-export function searchDistinctSet(
+/** For a main stat choice's rolls not placed yet: only looked at where its ceiling is above the best */
+const NOT_PLACED: KqmScore = { total: 0, deficit: 0 }
+
+/**
+ * The exact search, from the quick one's build: that is nearly always the best there is, and most
+ * main stat choices cannot reach it whatever their rolls, so that few are solved.
+ */
+function searchFrom(
+  quick: KqmSetSearch,
   problem: KqmProblem,
   sets: KqmSets,
   choices: readonly KqmMains[],
+  mainValues: KqmMainValues
+): KqmSetSearch {
+  const allocate =
+    kqmRarity(sets, mainValues).four < 4 && !kqmTier(problem.standard)
+      ? kqmsAllocator(problem, sets, mainValues)
+      : undefined
+  let best: Omit<KqmSetSearch, 'tried'> = quick
+  let inexact = false
+  const markInexact = () => {
+    inexact = true
+  }
+  for (const m of buildsOf(problem, sets, choices, mainValues)) {
+    const found: PlacedRolls | undefined = allocate
+      ? solveKqmsExact(allocate(m), sets, mainValues, best.score)
+      : placeRollsWithCutoff(
+          problem,
+          sets,
+          m,
+          mainValues,
+          true,
+          true,
+          best.score,
+          NOT_PLACED,
+          markInexact
+        )
+    if (found?.inexact) inexact = true
+    if (!found || !betterScore(found.score, best.score)) continue
+    const { rolls, score, mains, layout } = found
+    best = { mains, rolls, ...(layout && { layout }), score }
+  }
+  return {
+    ...best,
+    tried: quick.tried + choices.length,
+    ...(inexact && { inexact }),
+  }
+}
+
+export function searchDistinctSet(
+  whole: KqmProblem,
+  sets: KqmSets,
+  mains: readonly KqmMains[],
   mainValues: KqmMainValues,
   mainsSearched?: number,
   exact = false
 ): KqmSetSearch | undefined {
+  const problem = withSets(whole, sets)
+  const choices = problem === whole ? mains : distinctMains(problem, mains)
   const limit = mainsSearched ?? (exact ? choices.length : MAINS_SEARCHED)
   const four = kqmRarity(sets, mainValues).four
-  if (!exact) {
-    const quick = searchTogether(problem, sets, choices, mainValues, limit)
-    if (quick) return quick
+  if (!exact || limit >= choices.length) {
+    const quick = searchTogether(
+      problem,
+      sets,
+      choices,
+      mainValues,
+      exact ? MAINS_SEARCHED : limit
+    )
+    if (quick)
+      return exact
+        ? searchFrom(quick, problem, sets, choices, mainValues)
+        : quick
   }
   const fourStar = exact && limit >= choices.length && four >= 4
   // Four-star sets can choose a different off-piece during refinement.

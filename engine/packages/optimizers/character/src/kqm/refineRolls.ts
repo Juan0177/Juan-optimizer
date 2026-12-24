@@ -1,7 +1,7 @@
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import type { KqmPiece } from './pieces.js'
 import type { KqmProblem, KqmScore } from './problem.js'
-import { betterScore } from './problem.js'
+import { betterScore, compareScores } from './problem.js'
 import type { PieceSpec } from './tierPacking.js'
 import { pieceRolls, pieceSplit, SUBSTAT_INDEX } from './tierPacking.js'
 import { createTryList } from './tries.js'
@@ -20,7 +20,9 @@ export function refineRollVector(
   maxRolls: ArrayLike<number>,
   /** Whether pieces can hold these rolls (absent: always) */
   isFeasible: ((counts: Int32Array) => boolean) | undefined,
-  startScore: KqmScore
+  startScore: KqmScore,
+  /** The substats of each part of `counts`: a rarity's pieces, whose rolls stay on them */
+  size = counts.length
 ): KqmScore {
   const m = counts.length
   const { rows: columnOfRow } = problem.tries
@@ -36,16 +38,22 @@ export function refineRollVector(
     bestMove = move
   })
   list.from(stats)
-  const statOf = (k: number) =>
-    baseStats[columns[k]] + counts[k] * stepValues[k]
+  const statOf = (k: number) => {
+    let stat = baseStats[columns[k]]
+    for (let at = k % size; at < m; at += size)
+      stat += counts[at] * stepValues[at]
+    return stat
+  }
+  /** Where the part `k` is in ends */
+  const endOf = (k: number) => k - (k % size) + size
   /** An exchange as a number, and back (-1: none, of a second one) */
   const moveOf = (a1: number, a2: number, b1: number, b2: number) =>
-    a1 | ((a2 + 1) << 4) | (b1 << 8) | ((b2 + 1) << 12)
+    a1 | ((a2 + 1) << 5) | (b1 << 10) | ((b2 + 1) << 15)
   const change = (move: number, sign: number) => {
-    const a2 = ((move >> 4) & 15) - 1
-    const b2 = ((move >> 12) & 15) - 1
-    counts[move & 15] -= sign
-    counts[(move >> 8) & 15] += sign
+    const a2 = ((move >> 5) & 31) - 1
+    const b2 = ((move >> 15) & 31) - 1
+    counts[move & 31] -= sign
+    counts[(move >> 10) & 31] += sign
     if (a2 >= 0) counts[a2] -= sign
     if (b2 >= 0) counts[b2] += sign
   }
@@ -77,7 +85,8 @@ export function refineRollVector(
   for (;;) {
     for (let a = 0; a < m; a++) {
       if (counts[a] <= 0) continue
-      for (let b = 0; b < m; b++)
+      const end = endOf(a)
+      for (let b = end - size; b < end; b++)
         if (b !== a && counts[b] < maxRolls[b]) exchange(a, -1, b, -1)
     }
     if (make()) continue
@@ -87,9 +96,11 @@ export function refineRollVector(
       if (counts[a1] <= 0) continue
       for (let a2 = a1; a2 < m; a2++) {
         if (counts[a2] < (a1 === a2 ? 2 : 1)) continue
-        for (let b1 = 0; b1 < m; b1++) {
+        const end1 = endOf(a1)
+        const end2 = endOf(a2)
+        for (let b1 = end1 - size; b1 < end1; b1++) {
           if (b1 === a1 || b1 === a2 || counts[b1] >= maxRolls[b1]) continue
-          for (let b2 = b1; b2 < m; b2++) {
+          for (let b2 = Math.max(b1, end2 - size); b2 < end2; b2++) {
             if (b2 === a1 || b2 === a2) continue
             if (counts[b2] + (b1 === b2 ? 2 : 1) > maxRolls[b2]) continue
             exchange(a1, a2, b1, b2)
@@ -97,8 +108,89 @@ export function refineRollVector(
         }
       }
     }
-    if (!make()) return score
+    if (make()) continue
+    const dealt =
+      size < m &&
+      dealAnew(
+        problem,
+        baseStats,
+        stats,
+        counts,
+        columns,
+        stepValues,
+        size,
+        isFeasible,
+        score
+      )
+    if (!dealt) return score
+    score = best = dealt
+    list.from(stats)
   }
+}
+
+/**
+ * Two substats' rolls dealt anew between them on both rarities' pieces, however many move: a
+ * requirement met with the other rarity's rolls may leave less over. The score, if one is better.
+ */
+function dealAnew(
+  problem: KqmProblem,
+  baseStats: Float64Array,
+  stats: Float64Array,
+  counts: Int32Array,
+  columns: readonly number[],
+  stepValues: readonly number[],
+  size: number,
+  isFeasible: ((counts: Int32Array) => boolean) | undefined,
+  than: KqmScore
+): KqmScore | undefined {
+  const { rows } = problem.tries
+  const deals: { k: number; l: number; first: number; second: number }[] = []
+  const better: { deal: (typeof deals)[number]; score: KqmScore }[] = []
+  const list = createTryList(problem.tries, (id, total, deficit) => {
+    const score = { total, deficit }
+    if (betterScore(score, than)) better.push({ deal: deals[id], score })
+  })
+  list.from(stats)
+  const statOf = (k: number, first: number, second: number) =>
+    baseStats[columns[k]] +
+    first * stepValues[k] +
+    second * stepValues[size + k]
+  for (let k = 0; k < size; k++)
+    for (let l = k + 1; l < size; l++) {
+      if (columns[k] < 0 || columns[l] < 0) continue
+      const firsts = counts[k] + counts[l]
+      const seconds = counts[size + k] + counts[size + l]
+      for (let first = 0; first <= firsts; first++)
+        for (let second = 0; second <= seconds; second++) {
+          list.set(rows.indexOf(columns[k]), statOf(k, first, second))
+          list.set(
+            rows.indexOf(columns[l]),
+            statOf(l, firsts - first, seconds - second)
+          )
+          list.add(deals.push({ k, l, first, second }) - 1)
+        }
+    }
+  list.finish()
+  better.sort((a, b) => compareScores(a.score, b.score))
+  for (const { deal, score } of better) {
+    const { k, l, first, second } = deal
+    const places = [k, l, size + k, size + l]
+    const before = places.map((at) => counts[at])
+    const after = [first, before[0] + before[1] - first, second]
+    after.push(before[2] + before[3] - second)
+    places.forEach((at, i) => {
+      counts[at] = after[i]
+    })
+    if (!isFeasible || isFeasible(counts)) {
+      stats[columns[k]] = statOf(k, after[0], after[2])
+      stats[columns[l]] = statOf(l, after[1], after[3])
+      return score
+    }
+    places.forEach((at, i) => {
+      counts[at] = before[i]
+    })
+  }
+  return undefined
 }
 
 /** Per substat: sums of whole rolls times these tell which rolls they are of */

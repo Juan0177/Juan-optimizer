@@ -4,9 +4,9 @@ import {
   precomputeSource,
   tapeOperations,
 } from '@genshin-optimizer/gi/wr'
-import type { KqmFormulaDag } from './analyze.js'
-import { formulaDag } from './analyze.js'
 import type { DagArg, DagStmt } from './analyzeConvex.js'
+import type { KqmFormulaDag } from './formulaDag.js'
+import { formulaDag } from './formulaDag.js'
 
 export const operations = [
   'read',
@@ -249,6 +249,42 @@ export function analysisDag(
     }
   })
   return formulaDag(stmts, Array.from(ir.outputs, ref), ir.columns, nTerms)
+}
+
+/** A parsed formula as a graph */
+export function graphOfDag(dag: KqmFormulaDag): KqmFormulaIR {
+  const args: number[] = []
+  const starts = [0]
+  const constants: number[] = []
+  const ref = (arg: DagArg) =>
+    arg.kind === 'ref' ? arg.id : ~(constants.push(arg.value) - 1)
+  const operandsOf = (s: DagStmt): number[] => {
+    switch (s.op) {
+      case 'read':
+        return [s.col]
+      case 'threshold':
+        return [s.val, s.thr, s.pass, s.fail].map(ref)
+      case 'sum_frac':
+        return [s.a, s.b].map(ref)
+      case 'res':
+        return [ref(s.arg)]
+      default:
+        return s.args.map(ref)
+    }
+  }
+  for (const s of dag.stmts) {
+    args.push(...operandsOf(s))
+    starts.push(args.length)
+  }
+  const outputs = dag.outputs.map(ref)
+  return {
+    ops: Uint8Array.from(dag.stmts, (s) => operations.indexOf(s.op)),
+    starts: Uint32Array.from(starts),
+    args: Int32Array.from(args),
+    constants: Float64Array.from(constants),
+    outputs: Int32Array.from(outputs),
+    columns: [...dag.columns],
+  }
 }
 
 // Reuse the original JS compiler only when requested or when Wasm is unavailable.

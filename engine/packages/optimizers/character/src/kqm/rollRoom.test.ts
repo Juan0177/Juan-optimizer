@@ -2,9 +2,10 @@ import type { SubstatKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { KqmMains } from './pieces.js'
 import type { PieceRoom } from './rollRoom.js'
-import { mostTogether, RollRoom } from './rollRoom.js'
+import { mostTogether, mostWithin, RollRoom } from './rollRoom.js'
 import type { KqmStandard } from './standards.js'
 import { kqmTier } from './standards.js'
+import type { PieceSpec } from './tierPacking.js'
 import {
   createTierPacker,
   pieceSpecs,
@@ -37,19 +38,22 @@ const cases = standards.flatMap((standard) =>
   )
 )
 
+const roomOf = (spec: PieceSpec, wanted: readonly SubstatKey[]): PieceRoom => {
+  const here = wanted.filter((key) => spec.eligible.includes(key))
+  const { minLines, rolls } = pieceSplit(spec, here.length)
+  return {
+    eligible: here.reduce((bits, key) => bits | (1 << wanted.indexOf(key)), 0),
+    lines: minLines,
+    rolls,
+  }
+}
+
 /** Five pieces of a tier, and what they have room for */
 function piecesOf({ standard, main, wanted }: (typeof cases)[number]) {
   const specs = pieceSpecs({}, main, {}, kqmTier(standard)!, new Set(wanted))
-  const held = specs.map((spec): PieceRoom => {
-    const eligible = wanted.reduce(
-      (bits, key, k) => (spec.eligible.includes(key) ? bits | (1 << k) : bits),
-      0
-    )
-    const here = wanted.filter((key) => spec.eligible.includes(key)).length
-    const { minLines, rolls } = pieceSplit(spec, here)
-    return { eligible, lines: minLines, rolls }
-  })
+  const held = specs.map((spec) => roomOf(spec, wanted))
   return {
+    specs,
     most: mostTogether(held, wanted.length),
     packer: createTierPacker(
       specs,
@@ -128,5 +132,70 @@ describe('the rolls five pieces have room for', () => {
           expect(fits(to, from, rolls + 1)).toBe(false)
         }
     }
+  })
+
+  it('what Custom’s limits leave: each layout within them, less what it must have', () => {
+    let held = 0
+    let none = 0
+    for (const one of cases) {
+      const { most, packer, specs } = piecesOf(one)
+      const n = one.wanted.length
+      for (let tried = 0; tried < 12; tried++) {
+        const lo = Array.from({ length: n }, () => (upTo(2) ? 0 : upTo(6)))
+        const hi = lo.map((least) => (upTo(1) ? 99 : least + upTo(6)))
+        const bounded = createTierPacker(specs, packer.statIndices, { lo, hi })
+        const within = mostWithin(most, lo, hi)
+        if (!within) none++
+        for (let again = 0; again < 60; again++) {
+          const counts = Int32Array.from(lo)
+          for (const k of shuffled(n).slice(1))
+            counts[k] += upTo(Math.min(hi[k], packer.maxRolls[k]) - lo[k])
+          const last = upTo(n - 1)
+          counts[last] += packer.totalRolls - sumOf(counts, most.length - 1)
+          if (counts[last] < 0 || !bounded.isPackable(counts)) continue
+          held++
+          expect(within).toBeDefined()
+          const free = counts.map((rolls, k) => rolls - lo[k])
+          expect(within!.every((m, set) => sumOf(free, set) <= m)).toBe(true)
+        }
+      }
+    }
+    expect(held).toBeGreaterThan(500)
+    expect(none).toBeGreaterThan(20)
+  })
+
+  it('rolls of pieces of two rarities, by what each is worth', () => {
+    const small = { fourStarSets: ['Instructor'] }
+    for (const { standard, main, wanted } of cases)
+      for (const pieces of [2, 4]) {
+        const specs = pieceSpecs(
+          { Instructor: pieces },
+          pieces === 4 ? { ...main, off: 'goblet' } : main,
+          small,
+          kqmTier(standard)!,
+          new Set(wanted)
+        )
+        const held = specs.map((spec) => ({
+          ...roomOf(spec, wanted),
+          worth: spec.scale === 1 ? 5 : 4,
+        }))
+        const most = mostTogether(held, wanted.length)
+        for (let tried = 0; tried < 40; tried++) {
+          const counts = new Int32Array(wanted.length)
+          for (const { eligible, lines, rolls, worth } of held) {
+            const own = shuffled(wanted.length).filter(
+              (k) => (eligible >> k) & 1
+            )
+            const on = own.slice(0, Math.max(lines, 1))
+            on.forEach((k) => {
+              counts[k] += worth
+            })
+            for (let left = rolls - on.length; left > 0; left--)
+              counts[on[upTo(on.length - 1)]] += worth
+          }
+          expect(sumOf(counts, most.length - 1)).toBe(most[most.length - 1])
+          expect(most.every((m, set) => sumOf(counts, set) <= m)).toBe(true)
+        }
+      }
   })
 })

@@ -39,7 +39,7 @@ export function screenSets(
   ])
   const tier = kqmTier(problem.standard)
   const plansOf = combos.map((sets) => {
-    // (Custom's rolls as set, or with limits: about as KQMS places them)
+    // (Custom's rolls as set: about as KQMS places them)
     const plan: (m: KqmMains) => RollPlan =
       (tier && !tier.own && tierPlanner(problem, sets, mainValues, tier)) ||
       kqmsAllocator(problem, sets, mainValues)

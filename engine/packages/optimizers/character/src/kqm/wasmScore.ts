@@ -2,16 +2,17 @@ import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import type { KqmFormulaIR } from './formulaIR.js'
 import { operations } from './formulaIR.js'
 import type { KqmTries } from './tries.js'
-import { TRIES } from './tries.js'
+import { setFirstTry, TRIES } from './tries.js'
 import type { WasmMath } from './wasmCode.js'
 import {
   canGoWide,
   getLocal,
   oneAtATime,
-  setLocal,
   twoAtATime,
   WasmCode,
 } from './wasmCode.js'
+import type { Many } from './wasmValues.js'
+import { countUses, NOTHING, valueWriter } from './wasmValues.js'
 
 /*
  * A problem's score as WebAssembly, in two functions over one memory. A search tries substats: all
@@ -29,14 +30,6 @@ const NUMBERS_A_PAGE = 8192
 const PLAIN = PAGES * NUMBERS_A_PAGE
 const PLAIN_PAGES = 1
 
-const NOTHING = {
-  add: 0,
-  mul: 1,
-  min: Number.POSITIVE_INFINITY,
-  max: Number.NEGATIVE_INFINITY,
-}
-type Many = keyof typeof NOTHING
-const isMany = (op: string): op is Many => op in NOTHING
 const fold: Record<Many, (a: number, b: number) => number> = {
   add: (a, b) => a + b,
   mul: (a, b) => a * b,
@@ -49,76 +42,85 @@ const address = (code: WasmCode, place: number, align: number) => {
   code.byte(align)
   code.unsigned(place * 8)
 }
-/** The number at a place */
-const load = (code: WasmCode, place: number) => {
-  code.byte(0x41) // i32.const 0
+/** Address 0 */
+const start = (code: WasmCode) => {
+  code.byte(0x41) // i32.const
   code.byte(0)
-  code.byte(0x2b) // f64.load
-  address(code, place, 3)
+}
+/** A number, or two next to each other, from the address on the stack */
+const load = (code: WasmCode, place: number, wide = false) => {
+  if (wide) {
+    code.byte(0xfd) // v128.load
+    code.byte(0)
+  } else code.byte(0x2b) // f64.load
+  address(code, place, wide ? 4 : 3)
+}
+/** The value on the stack to the address below it */
+const store = (code: WasmCode, place: number, wide = false) => {
+  if (wide) {
+    code.byte(0xfd) // v128.store
+    code.byte(0x0b)
+  } else code.byte(0x39) // f64.store
+  address(code, place, wide ? 4 : 3)
 }
 
-/** Any instruction but a read or one of `Many`, with its operands' values */
-function calculate(
+/** How far a requirement is from being met, as a share of it (`value` is written twice) */
+function shortfall(
   code: WasmCode,
   m: WasmMath,
-  op: string,
-  args: Int32Array,
-  start: number,
-  value: (id: number) => void
+  min: number,
+  value: () => void
 ) {
-  const x = args[start]
-  switch (op) {
-    case 'threshold':
-      value(args[start + 2])
-      value(args[start + 3])
-      value(x)
-      value(args[start + 1])
-      m.choose(code)
-      break
-    case 'sum_frac':
-      value(x)
-      value(x)
-      value(args[start + 1])
-      m.add(code)
-      m.div(code)
-      break
-    case 'res':
-      // x < 0 ? 1 - x/2 : x >= .75 ? 1/(4*x + 1) : 1 - x
-      m.constant(code, 1)
-      value(x)
-      m.constant(code, 0.5)
-      m.mul(code)
-      m.sub(code)
-      m.constant(code, 1)
-      value(x)
-      m.constant(code, 4)
-      m.mul(code)
-      m.constant(code, 1)
-      m.add(code)
-      m.div(code)
-      m.constant(code, 1)
-      value(x)
-      m.sub(code)
-      value(x)
-      m.constant(code, 0.75)
-      m.choose(code)
-      value(x)
-      m.constant(code, 0)
-      m.chooseLess(code)
-      break
-    default:
-      throw new Error(`Unknown operation ${op}`)
+  m.constant(code, 0)
+  m.constant(code, min)
+  value()
+  m.sub(code)
+  m.constant(code, Math.max(Math.abs(min), 1e-9))
+  m.div(code)
+  value()
+  m.constant(code, min)
+  m.choose(code)
+}
+
+/** A module's functions, each with the locals it declares */
+function moduleOf(
+  head: readonly number[],
+  functions: readonly {
+    code: WasmCode
+    locals: readonly (readonly [count: number, type: number])[]
+  }[]
+) {
+  const bodies = new WasmCode()
+  bodies.byte(functions.length)
+  for (const { code, locals } of functions) {
+    const declared = new WasmCode()
+    declared.byte(locals.length)
+    for (const [count, type] of locals) {
+      declared.unsigned(count)
+      declared.byte(type)
+    }
+    bodies.unsigned(declared.length + code.length)
+    bodies.append(declared)
+    bodies.append(code)
   }
+  const module = new WasmCode()
+  module.append(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, ...head, 10]))
+  module.unsigned(bodies.length)
+  module.append(bodies)
+  return new WebAssembly.Module(module.written())
 }
 
 function compile(
-  { ops, starts, args, constants, outputs, columns }: KqmFormulaIR,
+  graph: KqmFormulaIR,
   nTerms: number,
   mins: readonly number[],
   math: WasmMath,
   size: number
 ) {
-  const count = ops.length
+  const { ops, starts, args, constants, outputs, columns } = graph
+  const wide = math === twoAtATime
+  const damage = Array.from(outputs.subarray(0, nTerms))
+  const requirements = Array.from(outputs.subarray(nTerms))
   const rows = columns.map((key) =>
     (allSubstatKeys as readonly string[]).indexOf(key)
   )
@@ -128,175 +130,109 @@ function compile(
   rows.forEach((row, i) => {
     if (row < 0) places[i] = used++
   })
-  /** Each instruction's local: in `s` when it hangs on a substat, else in `f` */
-  const locals = new Int32Array(count)
-  const changes = new Uint8Array(count)
-  let fixedLocals = 0
-  let ownLocals = 2
-  for (let i = 0; i < count; i++) {
+  used += used % 2
+  /** Room for a number, twice where two are calculated at a time */
+  const room = () => {
+    const place = used
+    used += wide ? 2 : 1
+    return place
+  }
+
+  /** The values that hang on a substat: `s` works them out, `f` the others */
+  const changes = new Uint8Array(ops.length)
+  for (let i = 0; i < ops.length; i++)
     if (operations[ops[i]] === 'read')
       changes[i] = rows[args[starts[i]]] >= 0 ? 1 : 0
     else
       for (let j = starts[i]; j < starts[i + 1] && !changes[i]; j++)
         if (args[j] >= 0) changes[i] = changes[args[j]]
-    locals[i] = changes[i] ? ownLocals++ : fixedLocals++
-  }
   const hangs = (id: number) => id >= 0 && !!changes[id]
 
-  const fixed = new WasmCode()
   const own = new WasmCode()
-  /** What `f` keeps for `s`: by what it is */
-  const kept = new Map<string, number>()
-  const keep = (key: string, value: () => void) => {
-    let place = kept.get(key)
-    if (place === undefined) {
-      kept.set(key, (place = used++))
-      fixed.byte(0x41) // i32.const 0
-      fixed.byte(0)
-      value()
-      fixed.byte(0x39) // f64.store
-      address(fixed, place, 3)
-    }
-    own.byte(0x41)
-    own.byte(0)
-    if (math === twoAtATime) {
-      own.byte(0xfd) // v128.load64_splat
-      own.byte(0x0a)
-    } else own.byte(0x2b) // f64.load
-    address(own, place, 3)
+  /** The constants of `s` and their places: a browser loads one faster than it makes it */
+  const numbers = new Map<number, number>()
+  const ownMath: WasmMath = {
+    ...math,
+    constant(code, value) {
+      if (!value) {
+        math.constant(code, value)
+        return
+      }
+      let place = numbers.get(value)
+      if (place === undefined) numbers.set(value, (place = room()))
+      start(code)
+      load(code, place, wide)
+    },
   }
-  const fixedValue = (id: number) =>
-    id < 0
-      ? oneAtATime.constant(fixed, constants[~id])
-      : getLocal(fixed, locals[id])
-  /** Fixed operands as one value for `s` */
-  const constantOf = (op: Many, ids: readonly number[]) => {
+  /** What `f` keeps for `s`: these values as one, or their shortfall */
+  const kept = new Map<
+    string,
+    { place: number; op: Many | 'shortfall'; ids: readonly number[] }
+  >()
+  const loadKept = (op: Many | 'shortfall', ids: readonly number[]) => {
+    const key = `${op}${ids}`
+    let keep = kept.get(key)
+    if (!keep) kept.set(key, (keep = { place: room(), op, ids }))
+    start(own)
+    load(own, keep.place, wide)
+  }
+  const others = (op: Many, ids: readonly number[]) => {
     if (ids.length === 1) op = 'add'
     if (ids.every((id) => id < 0))
-      math.constant(
+      ownMath.constant(
         own,
         ids.map((id) => constants[~id]).reduce(fold[op], NOTHING[op])
       )
-    else
-      keep(`${op}${ids}`, () =>
-        ids.forEach((id, i) => {
-          fixedValue(id)
-          if (i) oneAtATime[op](fixed)
-        })
-      )
-  }
-  const ownValue = (id: number) => {
-    if (hangs(id)) getLocal(own, locals[id])
-    else constantOf('add', [id])
+    else loadKept(op, ids)
   }
 
+  const uses = new Int32Array(ops.length)
+  for (const id of damage) if (hangs(id)) uses[id]++
+  for (const id of requirements) if (hangs(id)) uses[id] += 2
+  countUses(graph, hangs, uses)
   own.byte(0x03) // loop
   own.byte(0x40)
-  for (let i = 0; i < count; i++) {
-    const op = operations[ops[i]]
-    const start = starts[i]
-    const end = starts[i + 1]
-    if (op === 'read') {
-      const column = args[start]
-      if (changes[i]) {
+  const changing = valueWriter(
+    graph,
+    {
+      code: own,
+      math: ownMath,
+      has: hangs,
+      read(column) {
         getLocal(own, 1)
-        if (math === twoAtATime) {
-          own.byte(0xfd) // v128.load
-          own.byte(0)
-          address(own, rows[column] * TRIES, 4)
-        } else {
-          own.byte(0x2b)
-          address(own, rows[column] * TRIES, 3)
-        }
-      } else load(fixed, places[column])
-    } else if (!isMany(op)) {
-      if (changes[i]) calculate(own, math, op, args, start, ownValue)
-      else calculate(fixed, oneAtATime, op, args, start, fixedValue)
-    } else if (changes[i]) {
-      const stays: number[] = []
-      let first = true
-      for (let j = start; j < end; j++) {
-        if (!hangs(args[j])) {
-          stays.push(args[j])
-          continue
-        }
-        getLocal(own, locals[args[j]])
-        if (!first) math[op](own)
-        first = false
-      }
-      if (stays.length) {
-        constantOf(op, stays)
-        math[op](own)
-      }
-    } else if (start === end) oneAtATime.constant(fixed, NOTHING[op])
-    else
-      for (let j = start; j < end; j++) {
-        fixedValue(args[j])
-        if (j > start) oneAtATime[op](fixed)
-      }
-    setLocal(changes[i] ? own : fixed, locals[i])
-  }
-
-  const store = (place: number) => {
-    if (math === twoAtATime) {
-      own.byte(0xfd) // v128.store
-      own.byte(0x0b)
-      address(own, place, 4)
-    } else {
-      own.byte(0x39)
-      address(own, place, 3)
-    }
-  }
-  const damage = Array.from(outputs.subarray(0, nTerms))
-  const requirements = Array.from(outputs.subarray(nTerms))
+        load(own, rows[column] * TRIES, wide)
+      },
+      others,
+      together: true,
+    },
+    uses,
+    2
+  )
   getLocal(own, 1)
-  const stays = damage.filter((id) => !hangs(id))
-  constantOf('add', stays)
+  others(
+    'add',
+    damage.filter((id) => !hangs(id))
+  )
   for (const id of damage)
     if (hangs(id)) {
-      getLocal(own, locals[id])
+      changing.write(id)
       math.add(own)
     }
-  store(TOTALS)
-
-  /** How far a requirement is from being met, as a share of it */
-  const shortfall = (
-    code: WasmCode,
-    m: WasmMath,
-    min: number,
-    value: () => void
-  ) => {
-    m.constant(code, 0)
-    m.constant(code, min)
-    value()
-    m.sub(code)
-    m.constant(code, Math.max(Math.abs(min), 1e-9))
-    m.div(code)
-    value()
-    m.constant(code, min)
-    m.choose(code)
-  }
+  store(own, TOTALS, wide)
   getLocal(own, 1)
   const met = requirements.flatMap((id, j) => (hangs(id) ? [] : [j]))
-  if (met.length)
-    keep('deficit', () =>
-      met.forEach((j, i) => {
-        shortfall(fixed, oneAtATime, mins[j], () => fixedValue(requirements[j]))
-        if (i) oneAtATime.add(fixed)
-      })
-    )
+  if (met.length) loadKept('shortfall', met)
   else math.constant(own, 0)
   requirements.forEach((id, j) => {
     if (!hangs(id)) return
-    shortfall(own, math, mins[j], () => getLocal(own, locals[id]))
+    shortfall(own, ownMath, mins[j], () => changing.write(id))
     math.add(own)
   })
-  store(DEFICITS)
-
+  store(own, DEFICITS, wide)
   // the next ones
   getLocal(own, 1)
   own.byte(0x41)
-  own.byte(math === twoAtATime ? 16 : 8)
+  own.byte(wide ? 16 : 8)
   own.byte(0x6a) // i32.add
   own.byte(0x22)
   own.unsigned(1)
@@ -306,98 +242,109 @@ function compile(
   own.byte(0)
   own.byte(0x0b)
   own.byte(0x0b)
-  fixed.byte(0x0b)
   if (used > size) return undefined
 
-  const module = new WasmCode()
-  // f: () -> (), s: (i32) -> (), over the memory e.m
-  module.append(
-    new Uint8Array([
-      0, 97, 115, 109, 1, 0, 0, 0, 1, 8, 2, 0x60, 0, 0, 0x60, 1, 0x7f, 0, 2, 8,
-      1, 1, 101, 1, 109, 2, 0, 1, 3, 3, 2, 0, 1, 7, 9, 2, 1, 102, 0, 0, 1, 115,
-      0, 1, 10,
-    ])
-  )
-  const bodies = new WasmCode()
-  bodies.byte(2)
-  const body = (code: WasmCode, declared: readonly [number, number][]) => {
-    const head = new WasmCode()
-    head.byte(declared.length)
-    for (const [count, type] of declared) {
-      head.unsigned(count)
-      head.byte(type)
+  const fixed = new WasmCode()
+  const fixedUses = new Int32Array(ops.length)
+  for (const { op, ids } of kept.values())
+    for (const id of ids) {
+      const value = op === 'shortfall' ? requirements[id] : id
+      if (value >= 0) fixedUses[value] += op === 'shortfall' ? 2 : 1
     }
-    bodies.unsigned(head.length + code.length)
-    bodies.append(head)
-    bodies.append(code)
+  countUses(graph, (id) => id >= 0, fixedUses)
+  const staying = valueWriter(
+    graph,
+    {
+      code: fixed,
+      math: oneAtATime,
+      has: (id) => id >= 0,
+      read(column) {
+        start(fixed)
+        load(fixed, places[column])
+      },
+      others: (_, [id]) => oneAtATime.constant(fixed, constants[~id]),
+      together: false,
+    },
+    fixedUses,
+    0
+  )
+  for (const { place, op, ids } of kept.values()) {
+    start(fixed)
+    ids.forEach((id, i) => {
+      if (op === 'shortfall')
+        shortfall(fixed, oneAtATime, mins[id], () =>
+          staying.write(requirements[id])
+        )
+      else staying.write(id)
+      if (i) oneAtATime[op === 'shortfall' ? 'add' : op](fixed)
+    })
+    if (wide) {
+      fixed.byte(0xfd) // f64x2.splat
+      fixed.byte(0x14)
+    }
+    store(fixed, place, wide)
   }
-  body(fixed, [[fixedLocals, oneAtATime.type]])
-  body(own, [
-    [1, 0x7f],
-    [ownLocals - 2, math.type],
-  ])
-  module.unsigned(bodies.length)
-  module.append(bodies)
-  return new WebAssembly.Module(module.written())
+  fixed.byte(0x0b)
+
+  // f: () -> (), s: (i32) -> (), over the memory e.m
+  const module = moduleOf(
+    [
+      1, 8, 2, 0x60, 0, 0, 0x60, 1, 0x7f, 0, 2, 8, 1, 1, 101, 1, 109, 2, 0, 1,
+      3, 3, 2, 0, 1, 7, 9, 2, 1, 102, 0, 0, 1, 115, 0, 1,
+    ],
+    [
+      { code: fixed, locals: [[staying.end(), oneAtATime.type]] },
+      {
+        code: own,
+        locals: [
+          [1, 0x7f],
+          [changing.end() - 2, math.type],
+        ],
+      },
+    ]
+  )
+  return { module, numbers }
 }
 
 /** Every formula's value from the stats (`PLAIN`), written after them */
-function compileValues({
-  ops,
-  starts,
-  args,
-  constants,
-  outputs,
-  columns,
-}: KqmFormulaIR) {
+function compileValues(graph: KqmFormulaIR) {
+  const { ops, constants, outputs, columns } = graph
   if (columns.length + outputs.length > PLAIN_PAGES * NUMBERS_A_PAGE)
     return undefined
   const code = new WasmCode()
-  const value = (id: number) =>
-    id < 0 ? oneAtATime.constant(code, constants[~id]) : getLocal(code, id)
-  for (let i = 0; i < ops.length; i++) {
-    const op = operations[ops[i]]
-    const start = starts[i]
-    const end = starts[i + 1]
-    if (op === 'read') load(code, PLAIN + args[start])
-    else if (!isMany(op)) calculate(code, oneAtATime, op, args, start, value)
-    else if (start === end) oneAtATime.constant(code, NOTHING[op])
-    else
-      for (let j = start; j < end; j++) {
-        value(args[j])
-        if (j > start) oneAtATime[op](code)
-      }
-    setLocal(code, i)
-  }
+  const uses = new Int32Array(ops.length)
+  for (const id of outputs) if (id >= 0) uses[id]++
+  countUses(graph, (id) => id >= 0, uses)
+  const values = valueWriter(
+    graph,
+    {
+      code,
+      math: oneAtATime,
+      has: (id) => id >= 0,
+      read(column) {
+        start(code)
+        load(code, PLAIN + column)
+      },
+      others: (_, [id]) => oneAtATime.constant(code, constants[~id]),
+      together: false,
+    },
+    uses,
+    0
+  )
   outputs.forEach((id, i) => {
-    code.byte(0x41)
-    code.byte(0)
-    value(id)
-    code.byte(0x39)
-    address(code, PLAIN + columns.length + i, 3)
+    start(code)
+    values.write(id)
+    store(code, PLAIN + columns.length + i)
   })
   code.byte(0x0b)
-
-  const body = new WasmCode()
-  body.byte(1)
-  body.unsigned(ops.length)
-  body.byte(oneAtATime.type)
-  body.append(code)
-  const bodies = new WasmCode()
-  bodies.byte(1)
-  bodies.unsigned(body.length)
-  bodies.append(body)
-  const module = new WasmCode()
   // v: () -> (), over the memory e.m
-  module.append(
-    new Uint8Array([
-      0, 97, 115, 109, 1, 0, 0, 0, 1, 4, 1, 0x60, 0, 0, 2, 8, 1, 1, 101, 1, 109,
-      2, 0, 1, 3, 2, 1, 0, 7, 5, 1, 1, 118, 0, 0, 10,
-    ])
+  return moduleOf(
+    [
+      1, 4, 1, 0x60, 0, 0, 2, 8, 1, 1, 101, 1, 109, 2, 0, 1, 3, 2, 1, 0, 7, 5,
+      1, 1, 118, 0, 0,
+    ],
+    [{ code, locals: [[values.end(), oneAtATime.type]] }]
   )
-  module.unsigned(bodies.length)
-  module.append(bodies)
-  return new WebAssembly.Module(module.written())
 }
 
 // One memory per thread for every problem's scorer: a Chrome tab keeps only ~125 Wasm memories
@@ -409,7 +356,7 @@ let shared:
       totals: Float64Array
       deficits: Float64Array
       plain: Float64Array
-      /** The problem whose fixed part it holds */
+      /** The problem whose constants and fixed part it holds */
       holds?: object
     }
   | undefined
@@ -428,6 +375,56 @@ function sharedMemory() {
   return shared
 }
 
+/** A problem's two functions, ready to score tries: two at a time (`wide`), or one */
+function scorerOf(
+  graph: KqmFormulaIR,
+  nTerms: number,
+  mins: readonly number[],
+  wide: boolean
+): Pick<KqmTries, 'fix' | 'score'> | undefined {
+  const on = sharedMemory()
+  const { values } = on
+  const compiled = compile(
+    graph,
+    nTerms,
+    mins,
+    wide ? twoAtATime : oneAtATime,
+    values.length
+  )
+  if (!compiled) return undefined
+  const { module, numbers } = compiled
+  const { f: fixedPart, s: score } = new WebAssembly.Instance(module, {
+    e: { m: on.memory },
+  }).exports as { f: () => void; s: (bytes: number) => void }
+  const fixedColumns = graph.columns.flatMap((key, i) =>
+    (allSubstatKeys as readonly string[]).includes(key) ? [] : [i]
+  )
+  const self = {}
+  return {
+    fix(stats) {
+      let same = on.holds === self
+      for (let i = 0; i < fixedColumns.length; i++) {
+        const value = stats[fixedColumns[i]]
+        if (values[FIXED + i] === value) continue
+        values[FIXED + i] = value
+        same = false
+      }
+      if (same) return
+      if (on.holds !== self)
+        for (const [number, place] of numbers) {
+          values[place] = number
+          if (wide) values[place + 1] = number
+        }
+      on.holds = self
+      fixedPart()
+    },
+    score: (count) => score(count * 8),
+  }
+}
+
+/** Builds scored one by one before a problem has code of its own for them (Full proves its best with many) */
+const ONES = 2000
+
 /**
  * The problem's tries scored by WebAssembly (undefined: this browser cannot). A term that is no
  * number makes the result none too.
@@ -439,43 +436,26 @@ export function wasmTries(
 ): KqmTries | undefined {
   if (typeof WebAssembly === 'undefined') return undefined
   try {
-    const on = sharedMemory()
-    const { values, totals, deficits } = on
-    const module = compile(
-      graph,
-      nTerms,
-      mins,
-      canGoWide() ? twoAtATime : oneAtATime,
-      values.length
-    )
-    if (!module) return undefined
-    const { f: fixedPart, s: score } = new WebAssembly.Instance(module, {
-      e: { m: on.memory },
-    }).exports as { f: () => void; s: (bytes: number) => void }
-    const { columns } = graph
-    const rows = allSubstatKeys.map((key) => columns.indexOf(key))
-    const fixedColumns = columns.flatMap((key, i) =>
-      (allSubstatKeys as readonly string[]).includes(key) ? [] : [i]
-    )
-    const self = {}
+    const { values, totals, deficits } = sharedMemory()
+    const wide = canGoWide()
+    const many = scorerOf(graph, nTerms, mins, wide)
+    if (!many) return undefined
+    const rows = allSubstatKeys.map((key) => graph.columns.indexOf(key))
+    const first = { rows, values }
+    let ones = many
+    let left = wide ? ONES : 0
     return {
+      ...many,
       rows,
       values,
       totals,
       deficits,
-      fix(stats) {
-        let same = on.holds === self
-        for (let i = 0; i < fixedColumns.length; i++) {
-          const value = stats[fixedColumns[i]]
-          if (values[FIXED + i] === value) continue
-          values[FIXED + i] = value
-          same = false
-        }
-        if (same) return
-        on.holds = self
-        fixedPart()
+      one(stats) {
+        if (left && !--left) ones = scorerOf(graph, nTerms, mins, false) ?? many
+        ones.fix(stats)
+        setFirstTry(first, stats)
+        ones.score(1)
       },
-      score: (count) => score(count * 8),
     }
   } catch {
     // Browser policy and synchronous compilation limits vary by worker and module size.

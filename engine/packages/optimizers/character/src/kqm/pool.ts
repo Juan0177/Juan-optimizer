@@ -26,7 +26,13 @@ export type KqmWorkerCommand =
 export type KqmWorkerReply =
   /** It has loaded */
   | { type: 'ready' }
-  | { type: 'done'; id: number; result?: KqmSetSearch }
+  | {
+      type: 'done'
+      id: number
+      result?: KqmSetSearch
+      /** How long it took (ms) */
+      took: number
+    }
   | { type: 'missing'; id: number }
   | { type: 'error'; id: number; message: string }
 
@@ -67,6 +73,10 @@ interface Slot {
 const PROBLEMS_KEPT = 8
 /** Searches a worker has at once: the next one waits there, not for the page to have time */
 const JOBS_SENT = 2
+/** Behind a longer search nothing waits: another worker may be free before it (ms) */
+const LONG_SEARCH_MS = 20
+/** Two more workers start when the searches waiting would take the usual ones longer (ms) */
+const LONG_WAIT_MS = 200
 /** Unused workers are dropped after this long */
 const POOL_IDLE_MS = 60_000
 /** Without workers: a turn's length before the page gets a frame */
@@ -76,6 +86,8 @@ let slots: Slot[] = []
 let workersFailed = false
 const queue: Job[] = []
 let nextId = 1
+/** How long a search that proves its rolls takes, about (the last ones count most, ms) */
+let exactMs = LONG_SEARCH_MS
 let idleTimer: ReturnType<typeof setTimeout> | undefined
 let inlineRunning = false
 
@@ -88,11 +100,18 @@ let inlineRunning = false
 export function kqmParallelism() {
   return workersUsable() ? poolSize() : 1
 }
-function poolSize() {
+/** The device's memory in GB, 8 at most (undefined: the browser does not tell) */
+const deviceMemoryGb = () =>
+  (globalThis.navigator as { deviceMemory?: number } | undefined)?.deviceMemory
+/**
+ * The workers a run has. It waits for its formulas as much as for most searches, so more than 3 add
+ * little; `long`: while it waits for searches that prove their rolls and take long. Each is a whole
+ * JavaScript engine, about 60 MB in a run.
+ */
+function poolSize(long?: boolean) {
   const cores = globalThis.navigator?.hardwareConcurrency || 4
-  // (the page's own thread builds the problems meanwhile, and is what a run waits on: more
-  // workers add little speed, but each is a whole JavaScript engine, ~150–250 MB at a run's peak)
-  return Math.max(1, Math.min(cores - 1, 3))
+  const memory = deviceMemoryGb() ?? 0
+  return Math.max(1, Math.min(cores - 1, long && memory >= 8 ? 5 : 3))
 }
 function workersUsable() {
   return !workersFailed && typeof Worker !== 'undefined'
@@ -121,34 +140,27 @@ export function kqmWorkersBusy() {
   return queue.length > 0 || slots.some((s) => s.jobs.length)
 }
 
-// (a Full run also keeps a pool of formula builders in the renderer)
-const workersFor = (exact?: boolean) =>
-  exact ? Math.min(2, poolSize()) : poolSize()
-
 /**
  * Starts a run's workers ahead of its first search: each loads its code first, and a run that
- * starts one when it needs it waits for that. `exact`: for a run that proves its rolls.
+ * starts one when it needs it waits for that. (A full run proves its rolls once it has settled:
+ * it starts the workers it has more for that then.)
  */
-export function prepareKqmWorkers(exact?: boolean) {
+export function prepareKqmWorkers() {
   clearTimeout(idleTimer)
   if (!workersUsable()) return
   try {
-    startWorkers(workersFor(exact))
+    startWorkers(poolSize())
   } catch {
     workersBroke()
   }
 }
 
-/** Workers for the searches waiting, those too many dropped */
+/** Workers for the searches waiting */
 function startNeededWorkers() {
-  const available = workersFor(queue[0]?.task.exact)
-  for (let i = slots.length - 1; i >= available; i--) {
-    if (slots[i].jobs.length) continue
-    slots[i].worker.terminate()
-    slots.splice(i, 1)
-  }
   const busy = slots.filter((s) => s.jobs.length).length
-  startWorkers(Math.min(available, queue.length + busy))
+  const waiting = queue.filter(({ task }) => task.exact).length * exactMs
+  const long = waiting > LONG_WAIT_MS * poolSize()
+  startWorkers(Math.min(poolSize(long), queue.length + busy))
 }
 
 function startWorkers(count: number) {
@@ -227,19 +239,26 @@ const keyOf = (problem: KqmProblemSpec) => {
     : `${problem.id}|${kqmStandardId(standard)}`
 }
 
-/** Takes the next job for a worker: one whose problem it already has, else the first */
+/**
+ * Takes the next job for a worker: one whose problem it already has, else one that no worker has
+ * (each prepares a problem before its first search, which takes longer than most searches), else
+ * the first
+ */
 function nextJob(slot: Slot): Job | undefined {
   while (queue.length) {
-    const scan = Math.min(queue.length, 32)
-    let index = 0
-    for (let i = 0; i < scan; i++)
-      if (slot.problems.has(keyOf(queue[i].task.problem))) {
-        index = i
-        break
-      }
-    // (an exact search takes long: it waits for a free worker, and nothing waits behind it)
+    let index = -1
+    let unknown = -1
+    for (let i = 0; i < queue.length && i < 32 && index < 0; i++) {
+      const key = keyOf(queue[i].task.problem)
+      if (slot.problems.has(key)) index = i
+      else if (unknown < 0 && !slots.some((s) => s.problems.has(key)))
+        unknown = i
+    }
+    if (index < 0) index = Math.max(unknown, 0)
+    // (it waits for a free worker instead)
     if (
       slot.jobs.length &&
+      exactMs >= LONG_SEARCH_MS &&
       (slot.jobs[0].task.exact || queue[index].task.exact)
     )
       return undefined
@@ -306,6 +325,7 @@ function onReply(slot: Slot, reply: KqmWorkerReply) {
   slot.jobs.splice(slot.jobs.indexOf(job), 1)
   switch (reply.type) {
     case 'done':
+      if (job.task.exact) exactMs += (reply.took - exactMs) / 16
       job.resolve(reply.result)
       break
     case 'missing':

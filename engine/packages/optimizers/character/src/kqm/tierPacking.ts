@@ -17,6 +17,10 @@ export {
   withRandomRolls,
 } from './tierPieces.js'
 
+/** More than five pieces hold of one stat; its tenth power (every substat's count) is still exact */
+const COUNT_BASE = 32
+const COUNTS_KEPT = 2048
+
 const POPCOUNT = new Uint8Array(32)
 for (let m = 0; m < 32; m++) {
   let c = 0
@@ -458,7 +462,22 @@ export function createTierPacker(
     return dfs(0, totalLines - bLen)
   }
 
-  const isPackable = (counts: Int32Array) => findMasks(counts, false)
+  /** Counts told so far, by their number in base `COUNT_BASE` (the exchanges ask for few others) */
+  const known = new Map<number, boolean>()
+  const isPackable = (counts: Int32Array) => {
+    let id = 0
+    for (let k = 0; k < m; k++) {
+      if (counts[k] < 0 || counts[k] > maxRolls[k]) return false
+      id = id * COUNT_BASE + counts[k]
+    }
+    let packable = known.get(id)
+    if (packable === undefined) {
+      packable = findMasks(counts, false)
+      if (known.size >= COUNTS_KEPT) known.clear()
+      known.set(id, packable)
+    }
+    return packable
+  }
 
   const buildLayout = (counts: Int32Array): KqmPiece[] => {
     if (!findMasks(counts, true))

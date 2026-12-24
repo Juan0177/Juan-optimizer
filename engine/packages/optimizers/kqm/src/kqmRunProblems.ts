@@ -409,9 +409,15 @@ export function createKqmRunProblems(
     )
     return taken.size ? all.filter((w) => !taken.has(w.key)) : all
   }
+  /**
+   * What a full run's members may use, while it searches their contenders alone: its plays and
+   * problems have all of it, so that they still serve when it goes on with everything
+   */
+  const wholeSpaces: typeof spaces = new Map()
+  const allOf = (ck: CharacterKey) => wholeSpaces.get(ck) ?? spaces.get(ck)
   /** The sets and weapons a member's search may give it (see `SimGear.candidates`) */
   const candidatesOf = (ck: CharacterKey) => {
-    const space = spaces.get(ck)
+    const space = allOf(ck)
     const weapons = space?.weapons ?? []
     return {
       sets: [...new Set([...(space?.four ?? []), ...(space?.two ?? [])])],
@@ -503,7 +509,7 @@ export function createKqmRunProblems(
           weapons: Object.fromEntries(
             optimized.map(({ characterKey: ck }) => [
               ck,
-              (spaces.get(ck)?.weapons ?? []).map((w) => kqmWeaponData(w, ck)),
+              (allOf(ck)?.weapons ?? []).map((w) => kqmWeaponData(w, ck)),
             ])
           ),
         },
@@ -511,15 +517,18 @@ export function createKqmRunProblems(
     return setup.of
   }
   const favoniusCrit = createFavoniusCrit(database)
-  // (a state's Favonius CRIT chances, by its play's timeline: the same builds, the same chances)
+  // (a state's Favonius CRIT chances, by the team's setup and its play's timeline: the same builds,
+  // the same chances)
+  type Chances = Map<string, TeamOptEnergyCalculator['favoniusCrit']>
   const critKept = new WeakMap<
-    TeamEnergyTimeline,
-    Map<string, TeamOptEnergyCalculator['favoniusCrit']>
+    TeamSetup,
+    WeakMap<TeamEnergyTimeline, Chances>
   >()
   /** The calculator with the Favonius holders' CRIT chances for `state`'s builds */
   const withStateCrit = (
     state: Partial<Record<CharacterKey, KqmBuild>>,
-    settings: TeamOptEnergyCalculator
+    settings: TeamOptEnergyCalculator,
+    setup: TeamSetup
   ) => {
     // Only timed traces consume per-hit CRIT chances.
     if (energyMethod(settings) !== 'timed' || !settings.timeline)
@@ -531,8 +540,10 @@ export function createKqmRunProblems(
     )
     const timeline = settings.timeline
     if (!holders.length) return settings
-    let kept = critKept.get(timeline)
-    if (!kept) critKept.set(timeline, (kept = new Map()))
+    let ofSetup = critKept.get(setup)
+    if (!ofSetup) critKept.set(setup, (ofSetup = new WeakMap()))
+    let kept = ofSetup.get(timeline)
+    if (!kept) ofSetup.set(timeline, (kept = new Map()))
     const key = Object.entries(state)
       .map(([ck, b]) => `${ck}=${buildId(b!)}`)
       .sort()
@@ -541,7 +552,7 @@ export function createKqmRunProblems(
       if (kept.size >= 64) kept.delete(kept.keys().next().value!)
       kept.set(
         key,
-        favoniusCrit(setupNow(), settings, holders, gearOf(state)).favoniusCrit
+        favoniusCrit(setup, settings, holders, gearOf(state)).favoniusCrit
       )
     }
     const chances = kept.get(key)
@@ -554,7 +565,8 @@ export function createKqmRunProblems(
   let cachedRules = conditionals.value
   const filtersFor = (
     state: Partial<Record<CharacterKey, KqmBuild>>,
-    settings = calculatorOn(state)
+    settings = calculatorOn(state),
+    setup = setupNow()
   ): Filters => {
     if (
       cachedSettings !== calculator.value ||
@@ -584,7 +596,7 @@ export function createKqmRunProblems(
     const calculated = settings
       ? calculateEnergyRecharge(
           keys,
-          withStateCrit(state, settings),
+          withStateCrit(state, settings, setup),
           Object.fromEntries(
             Object.entries(state).map(([ck, b]) => [ck, b!.weapon.key])
           ),
@@ -659,7 +671,7 @@ export function createKqmRunProblems(
     { sets: Set<string>; id: string }
   >()
   const setsOf = (ck: CharacterKey) => {
-    const space = spaces.get(ck)
+    const space = allOf(ck)
     if (!space) return undefined
     let found = spaceSets.get(space)
     if (!found) {
@@ -731,6 +743,7 @@ export function createKqmRunProblems(
     spaces,
     steps,
     weaponsFor,
+    wholeSpaces,
     work,
     workFor,
     workKey,

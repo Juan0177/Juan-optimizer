@@ -24,7 +24,7 @@ import { critChance } from './favoniusCrit'
 import type { BuffRef } from './members'
 import { teamOptMembers } from './members'
 import type { TeamRotationSettings } from './objective'
-import type { PlannedPlay } from './teamProgramPlay'
+import type { KnownFormulas, PlannedPlay } from './teamProgramPlay'
 import { attackContexts, isPart, planCrits, planPlay } from './teamProgramPlay'
 import { isSwitch, sharedTeam } from './teamSources'
 
@@ -184,19 +184,29 @@ export function createTeamProgram(
   }
 
   const buffs = buffSwitches(shared)
+  const attackFormulas: KnownFormulas = new Map()
+  const critFormulas: KnownFormulas = new Map()
   return {
     /** Whether a rotation has only buff states that the program was made for */
     covers(attacks: TeamOpt['attacks']): boolean {
       let covered = true
       attackContexts(attacks, (context) => {
-        covered &&= !!shared.values(context)
+        covered &&= shared.covers(context)
       })
       return covered
     },
 
     /** A rotation's attacks as formulas of this program, for its problems */
     plan: (attacks: TeamOpt['attacks']): PlannedPlay =>
-      planPlay(shared, buffs, members, defaultActive, attacks, stepOf),
+      planPlay(
+        shared,
+        buffs,
+        members,
+        defaultActive,
+        attacks,
+        stepOf,
+        attackFormulas
+      ),
 
     problem({
       dyn,
@@ -306,7 +316,13 @@ export function createTeamProgram(
     crits(
       hits: Iterable<TeamEnergyCritHit>
     ): (gear: ProgramGear) => Record<string, number> {
-      const { steps, plans } = planCrits(shared, buffs, hits, stepOf)
+      const { steps, plans } = planCrits(
+        shared,
+        buffs,
+        hits,
+        stepOf,
+        critFormulas
+      )
       const tape = new FormulaTape()
       const contexts = contextFiller(
         whole,
