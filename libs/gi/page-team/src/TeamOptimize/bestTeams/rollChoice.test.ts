@@ -83,6 +83,22 @@ describe('rollChoice', () => {
     ).toEqual({ kind: 'custom', rolls: 26 })
   })
 
+  it('keeps the sum of a team’s own rolls in 10-45', () => {
+    expect(
+      defaultRollChoice(undefined, { subs: { critRate_: 30, critDMG_: 30 } })
+    ).toEqual({ kind: 'custom', rolls: 45 })
+    expect(defaultRollChoice(undefined, { subs: { critRate_: 2 } })).toEqual({
+      kind: 'custom',
+      rolls: 10,
+    })
+  })
+
+  it('always warns for Perfect: its rolls are the highest, the main’s average', () => {
+    const main45: MainRolls = { ...main28, rolls: 45, raw: 45 }
+    expect(exceedsMain({ kind: 'standard', key: 'perfect' }, main45)).toBe(true)
+    expect(exceedsMain({ kind: 'standard', key: 'top' }, main45)).toBe(false)
+  })
+
   it('warns only when the choice gives more useful rolls than the main has', () => {
     expect(exceedsMain({ kind: 'standard', key: 'top' }, main28)).toBe(true) // 45 > 28
     expect(exceedsMain({ kind: 'standard', key: 'casual' }, main28)).toBe(false) // 20

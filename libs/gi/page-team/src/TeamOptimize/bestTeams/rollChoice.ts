@@ -1,5 +1,6 @@
 /** juanlab: the roll selector's choice, as the KQM standard every TC build of a search is made with */
 import type { KqmStandardKey } from '@genshin-optimizer/gi/consts'
+import { kqmCustomRollRange } from '@genshin-optimizer/gi/consts'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import {
   KQM_FIXED_ROLLS,
@@ -23,7 +24,14 @@ export function defaultRollChoice(
   if (main) return { kind: 'main' }
   return typeof teamStandard === 'string'
     ? { kind: 'standard', key: teamStandard }
-    : { kind: 'custom', rolls: standardRolls(teamStandard, 0) }
+    : {
+        kind: 'custom',
+        // (Custom's own rolls may sum outside the range)
+        rolls: Math.min(
+          kqmCustomRollRange.max,
+          Math.max(kqmCustomRollRange.min, standardRolls(teamStandard, 0))
+        ),
+      }
 }
 
 /** The standard every TC build of a search is made with: an input of the search */
@@ -57,10 +65,12 @@ export function exceedsMain(
 ): boolean {
   if (!main) return false
   const standard = rollChoiceStandard(choice, main)
+  // (highest-value rolls, as Perfect's, are more than any count of the main's average ones)
+  if (kqmTier(standard)?.highest) return true
   return standardRolls(standard, main.useful.length) > main.rolls
 }
 
-/** What stored results were made with: differs after any change of choice or of the main's rolls */
+/** What stored results were made with: the choice and the standard it gave */
 export const rollChoiceKey = (
   choice: RollChoice,
   main: MainRolls | undefined

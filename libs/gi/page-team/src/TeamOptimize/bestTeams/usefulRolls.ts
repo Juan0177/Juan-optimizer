@@ -3,6 +3,7 @@ import {
   evaluateTeamRotation,
   teamOptCurrentSettings,
 } from '@genshin-optimizer/engine/optimizers/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSlotKey,
   CharacterKey,
@@ -34,16 +35,21 @@ export interface MainRolls {
 const rollValue = (key: SubstatKey) =>
   KQM_SUBSTAT_ROLLS[key] * (key.endsWith('_') ? 100 : 1)
 
-/** The substats one more roll of which raises the main's own damage in the team's rotation */
+/**
+ * The substats that count for the main's own damage in the team's rotation: one more roll raises
+ * it, or taking away what the main's pieces hold of it lowers it (a capped stat: all its rolls
+ * then count, overcap included, as the character sheet does). `undefined` when the main deals no
+ * damage there: nothing to tell by.
+ */
 export function usefulSubstats(
   database: ArtCharDatabase,
   teamId: string,
   gender: GenderKey,
   teamOpt: TeamOpt,
   main: CharacterKey
-): SubstatKey[] {
+): SubstatKey[] | undefined {
   const settings = teamOptCurrentSettings(database, teamId, teamOpt)
-  const damage = (key?: SubstatKey) =>
+  const damage = (key?: SubstatKey, amount = 0) =>
     evaluateTeamRotation(database, teamId, gender, {
       ...settings,
       ...(key && {
@@ -51,16 +57,29 @@ export function usefulSubstats(
           ...settings.bonusStats,
           [main]: {
             ...settings.bonusStats?.[main],
-            [key]: (settings.bonusStats?.[main]?.[key] ?? 0) + rollValue(key),
+            [key]: (settings.bonusStats?.[main]?.[key] ?? 0) + amount,
           },
         },
       }),
-    })?.members[main] ?? 0
+    })?.members[main]
   const base = damage()
+  if (base === undefined || !(base > 0)) return undefined
+  // (none for a theorycraft build)
+  const pieces = Object.values(
+    teamOptMembers(database, teamId).find((m) => m.characterKey === main)
+      ?.artifactIds ?? {}
+  ).flatMap((id) => database.arts.get(id)?.substats ?? [])
+  const differs = (more: number, less: number) => more - less > 1e-9 * base
   // Energy Recharge counts by what the rotation needs, not by damage (`mainUsefulRolls`)
-  return allSubstatKeys.filter(
-    (key) => key !== 'enerRech_' && damage(key) - base > 1e-9 * base
-  )
+  return allSubstatKeys.filter((key) => {
+    if (key === 'enerRech_') return false
+    if (differs(damage(key, rollValue(key))!, base)) return true
+    const held = pieces.reduce(
+      (sum, sub) => sum + (sub.key === key ? sub.accurateValue : 0),
+      0
+    )
+    return held > 0 && differs(base, damage(key, -held)!)
+  })
 }
 
 export function mainUsefulRolls(
@@ -69,6 +88,7 @@ export function mainUsefulRolls(
   /** Total ER the main has and needs, in percent; absent (no written rotation): all ER rolls count */
   recharge?: { value: number; required: number }
 ): MainRolls {
+  const byDamage = useful.filter((key) => key !== 'enerRech_')
   const rollsOf = (keys: readonly SubstatKey[]) =>
     artifactBenchmarks(artifacts, new Set(keys)).rolls
   const erRolls = rollsOf(['enerRech_'])
@@ -76,13 +96,11 @@ export function mainUsefulRolls(
   const needed = recharge
     ? (recharge.required - recharge.value) / rollValue('enerRech_') + erRolls
     : erRolls
-  const raw =
-    rollsOf(useful.filter((key) => key !== 'enerRech_')) +
-    Math.min(erRolls, Math.max(0, needed))
+  const raw = rollsOf(byDamage) + Math.min(erRolls, Math.max(0, needed))
   const rounded = Math.round(raw)
   const rolls = Math.min(
     kqmCustomRollRange.max,
     Math.max(kqmCustomRollRange.min, rounded)
   )
-  return { rolls, raw, clamped: rolls !== rounded, useful: [...useful] }
+  return { rolls, raw, clamped: rolls !== rounded, useful: byDamage }
 }

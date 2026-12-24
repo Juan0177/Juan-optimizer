@@ -1,10 +1,16 @@
 /** juanlab: the main's useful rolls, from the substats that raise its damage in the team's rotation */
-import type { ArtifactSlotKey, SubstatKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSlotKey,
+  CharacterKey,
+  SubstatKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   allSubstatKeys,
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
+import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { KQM_SUBSTAT_ROLLS } from '@genshin-optimizer/gi/solver'
 import { describe, expect, it } from 'vitest'
 import { replayTeam, withMemoryLocalStorage } from '../tests/replayTeam'
@@ -84,32 +90,117 @@ describe('mainUsefulRolls', () => {
   })
 })
 
+/** A team with weapons, its written rotation played unless `play` is off */
+function teamOf(
+  weapons: [CharacterKey, WeaponKey][],
+  text: string,
+  play = true
+) {
+  const team = replayTeam(
+    weapons.map(([key]) => key),
+    text
+  )
+  // (a member without a weapon deals no damage)
+  for (const [location, key] of weapons)
+    team.database.weapons.new({
+      key,
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      location: location as never,
+      lock: false,
+    })
+  if (play) team.apply()
+  const teamOpt = () =>
+    team.database.teams.get(team.teamId)!.teamOpt ?? initTeamOpt()
+  const usefulOf = (main: CharacterKey, opt = teamOpt()) =>
+    usefulSubstats(team.database, team.teamId, 'F', opt, main)?.sort()
+  return { ...team, teamOpt, usefulOf }
+}
+
+const huTaoTeam = (play = true) =>
+  teamOf(
+    [
+      ['HuTao', 'WhiteTassel'],
+      ['Xingqiu', 'DullBlade'],
+    ],
+    'Xingqiu E Q N1 -> HuTao E N1C N1C N1C Q',
+    play
+  )
+
+const huTaoUseful = [
+  'atk',
+  'atk_',
+  'critDMG_',
+  'critRate_',
+  'eleMas',
+  'hp',
+  'hp_',
+].sort()
+
 describe('usefulSubstats', () => {
   it('finds what raises the main’s damage without an optimization target', () => {
-    const { database, teamId, apply } = replayTeam(
-      ['HuTao', 'Xingqiu'],
-      'Xingqiu E Q N1 -> HuTao E N1C N1C N1C Q'
-    )
-    // (a member without a weapon deals no damage)
-    for (const [key, location] of [
-      ['WhiteTassel', 'HuTao'],
-      ['DullBlade', 'Xingqiu'],
-    ] as const)
-      database.weapons.new({
-        key,
-        level: 90,
-        ascension: 6,
-        refinement: 1,
-        location,
+    const { teamOpt, usefulOf } = huTaoTeam()
+    expect(teamOpt().optimizationTarget).toBeUndefined()
+    expect(usefulOf('HuTao')).toEqual(huTaoUseful)
+  })
+
+  it('keeps a capped stat the main’s pieces hold', () => {
+    const { database, usefulOf } = huTaoTeam()
+    // CRIT Rate: 5 base, 23.4 weapon, 31.1 circlet, 93.2 from four substats: over 100%
+    for (const slotKey of allArtifactSlotKeys)
+      database.arts.new({
+        setKey: 'CrimsonWitchOfFlames',
+        slotKey,
+        level: 20,
+        rarity: 5,
+        mainStatKey:
+          slotKey === 'flower'
+            ? 'hp'
+            : slotKey === 'plume'
+              ? 'atk'
+              : slotKey === 'sands'
+                ? 'eleMas'
+                : slotKey === 'goblet'
+                  ? 'pyro_dmg_'
+                  : 'critRate_',
+        location: 'HuTao',
         lock: false,
+        substats:
+          slotKey === 'circlet' ? [] : [{ key: 'critRate_', value: 23.3 }],
       })
-    apply()
-    const teamOpt = database.teams.get(teamId)!.teamOpt!
-    expect(teamOpt.optimizationTarget).toBeUndefined()
+    expect(usefulOf('HuTao')).toEqual(huTaoUseful)
+  })
+
+  it('adds to the team’s own bonus stats', () => {
+    const { teamOpt, usefulOf } = huTaoTeam()
+    // CRIT Rate capped by a bonus stat, and no piece holds any
     expect(
-      usefulSubstats(database, teamId, 'F', teamOpt, 'HuTao').sort()
-    ).toEqual(
-      ['atk', 'atk_', 'critDMG_', 'critRate_', 'eleMas', 'hp', 'hp_'].sort()
+      usefulOf('HuTao', {
+        ...teamOpt(),
+        bonusStats: { HuTao: { critRate_: 100 } },
+      })
+    ).toEqual(huTaoUseful.filter((key) => key !== 'critRate_'))
+  })
+
+  it('leaves Energy Recharge out for a main whose damage scales with it', () => {
+    const { usefulOf } = teamOf(
+      [['RaidenShogun', 'TheCatch']],
+      'RaidenShogun E Q N1 N1C'
     )
+    const useful = usefulOf('RaidenShogun')!
+    expect(useful).toContain('critDMG_')
+    expect(useful).toContain('atk_')
+    expect(useful).not.toContain('enerRech_')
+  })
+
+  it('has no answer for a team that deals no damage', () => {
+    expect(huTaoTeam(false).usefulOf('HuTao')).toBeUndefined()
+    // a main without an attack of its own
+    const { teamOpt, usefulOf } = huTaoTeam()
+    const opt = teamOpt()
+    expect(
+      usefulOf('HuTao', { ...opt, attacks: { Xingqiu: opt.attacks.Xingqiu! } })
+    ).toBeUndefined()
   })
 })
