@@ -153,6 +153,44 @@ describe('rotations written at higher constellations', () => {
     expect(chosen.writtenAt).toBeUndefined()
   })
 
+  it('one written below the members’ is played too: refused when unclean, else with its own time', () => {
+    const check = vi.fn(templateProblems)
+    const args = {
+      ...base,
+      openTeamId: emptyTeamId,
+      library: libraryOf(at({ Xingqiu: 6 }, 90000)),
+      members: libraryTeam,
+      check,
+    }
+    // (exactly where it was written: trusted)
+    const same = rotationFor({ ...args, constellations: { Xingqiu: 6 } })!
+    expect(same.seconds).toBe(20)
+    expect(check).not.toHaveBeenCalled()
+
+    const higher = { ...args, constellations: { Xingqiu: 6, Yelan: 2 } }
+    const played = rotationFor(higher)!
+    expect(check).toHaveBeenCalledTimes(1)
+    expect(played.kind).toBe('library')
+    expect(played.writtenAt).toBeUndefined()
+    expect(played.seconds).not.toBe(20)
+
+    const refused = rotationFor({
+      ...higher,
+      check: (t) => ({ ...templateProblems(t), problems: ['long wait'] }),
+    })
+    expect(refused).toBeUndefined()
+  })
+
+  it('a built-in template below the members’ is not played again', () => {
+    const members: CharacterKey[] = ['HuTao', 'Yelan', 'Columbina', 'Ineffa']
+    const check = vi.fn(templateProblems)
+    const constellations = { Yelan: 6 }
+    expect(rotationFor({ ...base, members, constellations, check })!.kind).toBe(
+      'template'
+    )
+    expect(check).not.toHaveBeenCalled()
+  })
+
   it('takes one that asks for none above first, then the least above, then the DPS', () => {
     const none = at({ Xingqiu: 6 }, 50000, `${TEXT} `)
     const one = at({ HuTao: 1 }, 60000, TEXT.replace('8[', '7['))

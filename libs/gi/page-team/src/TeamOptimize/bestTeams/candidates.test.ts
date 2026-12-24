@@ -65,7 +65,7 @@ const poolOf = (n: number) =>
       ),
     ]),
   ].slice(0, n)
-const tried = (out: ReturnType<typeof candidateTeams>) =>
+const tried = (out: Awaited<ReturnType<typeof candidateTeams>>) =>
   out.candidates.length + out.noRotation + out.conflicts + out.notTried
 const clean: RotationCheck = (t) => ({
   problems: [],
@@ -74,8 +74,8 @@ const clean: RotationCheck = (t) => ({
 })
 
 describe('candidateTeams', () => {
-  it('lists every trio with the locked ones, one Traveler at most, the main first', () => {
-    const out = candidateTeams({
+  it('lists every trio with the locked ones, one Traveler at most, the main first', async () => {
+    const out = await candidateTeams({
       ...base,
       pool: eightWithBothTravelers,
       locked: ['Xingqiu'],
@@ -95,23 +95,26 @@ describe('candidateTeams', () => {
     expect(tried(out)).toBe(20)
   })
 
-  it('leaves out the other Travelers of a Traveler main, and the main itself', () => {
+  it('leaves out the other Travelers of a Traveler main, and the main itself', async () => {
     const args = { ...base, main: 'TravelerAnemo' as CharacterKey, library: {} }
     const pool = [...eightWithBothTravelers, 'TravelerAnemo' as const]
-    expect(candidateTeams({ ...args, pool }).possible).toBe(20) // C(6,3)
-    expect(
-      candidateTeams({ ...args, pool, locked: ['TravelerGeo'] }).possible
-    ).toBe(0)
+    expect(await candidateTeams({ ...args, pool })).toMatchObject({
+      possible: 20, // C(6,3)
+    })
+    const locked: CharacterKey[] = ['TravelerGeo']
+    expect(await candidateTeams({ ...args, pool, locked })).toMatchObject({
+      possible: 0,
+    })
   })
 
-  it('fewer than three companions gives nothing', () => {
+  it('fewer than three companions gives nothing', async () => {
     expect(
-      candidateTeams({ ...base, pool: ['Yelan', 'Xingqiu'] })
+      await candidateTeams({ ...base, pool: ['Yelan', 'Xingqiu'] })
     ).toMatchObject({ candidates: [], possible: 0 })
   })
 
-  it('a main with nothing to adapt from: every team counted without a rotation', () => {
-    const out = candidateTeams({
+  it('a main with nothing to adapt from: every team counted without a rotation', async () => {
+    const out = await candidateTeams({
       ...base,
       library: {},
       main: 'Dori',
@@ -125,9 +128,9 @@ describe('candidateTeams', () => {
     })
   })
 
-  it('counts the teams whose real builds share a piece', () => {
+  it('counts the teams whose real builds share a piece', async () => {
     sharing.with = ['Layla']
-    const out = candidateTeams({
+    const out = await candidateTeams({
       ...base,
       check: clean,
       pool: ['Yelan', 'Xingqiu', 'Zhongli', 'Layla'],
@@ -136,12 +139,12 @@ describe('candidateTeams', () => {
     expect(out.candidates.map((c) => c.members)).toEqual([libraryTeam])
   })
 
-  it('plays each member at its real constellation, KQM’s for one not owned', () => {
+  it('plays each member at its real constellation, KQM’s for one not owned', async () => {
     const own = testDatabase()
     own.database.chars.getWithInitWeapon('Xingqiu')
     own.database.chars.set('Xingqiu', { constellation: 3 })
     const check = vi.fn(clean)
-    candidateTeams({
+    await candidateTeams({
       ...base,
       database: own.database,
       openTeamId: own.team(['HuTao']),
@@ -156,7 +159,7 @@ describe('candidateTeams', () => {
     })
   })
 
-  it('a team whose own rotation is refused drops among the adapted ones', () => {
+  it('a team whose own rotation is refused drops among the adapted ones', async () => {
     const library = libraryOf(
       entry(libraryTeam, TEXT.replace('Yelan E', 'Yelan E E'), {
         constellations: { Yelan: 1 },
@@ -167,7 +170,7 @@ describe('candidateTeams', () => {
         TEXT.replace('Zhongli hE', 'Albedo E').replace('Zhongli', 'Albedo')
       )
     )
-    const out = candidateTeams({
+    const out = await candidateTeams({
       ...base,
       library,
       pool: ['Yelan', 'Xingqiu', 'Zhongli', 'Albedo'],
@@ -181,9 +184,9 @@ describe('candidateTeams', () => {
     expect(adapted.score).toBeLessThan(1000)
   })
 
-  it('and waits there for the better ones, left out when they fill the places', () => {
+  it('and waits there for the better ones, left out when they fill the places', async () => {
     const refused = `${TEXT} `
-    const out = candidateTeams({
+    const out = await candidateTeams({
       ...base,
       limit: 1,
       library: libraryOf(
@@ -204,11 +207,11 @@ describe('candidateTeams', () => {
     expect(out).toMatchObject({ possible: 10, ready: 0, notTried: 9 })
   })
 
-  it('a rotation written above the members’ constellations counts for less', () => {
+  it('a rotation written above the members’ constellations counts for less', async () => {
     // (Yelan is in the built-in team too: a companion that recurs, 100)
     const others: CharacterKey[] = ['HuTao', 'Bennett', 'Fischl', 'Layla']
-    const score = (constellations: object) =>
-      candidateTeams({
+    const score = async (constellations: object) => {
+      const out = await candidateTeams({
         ...base,
         check: clean,
         library: libraryOf(
@@ -216,9 +219,11 @@ describe('candidateTeams', () => {
           entry(others, TEXT, { dps: 100000 })
         ),
         pool: libraryTeam.slice(1),
-      }).candidates[0]!.score
-    expect(score({})).toBeCloseTo(1000 + 200 + 100 + 50, 6)
-    expect(score({ HuTao: 6 })).toBeCloseTo(1000 + 160 + 100 + 50, 6)
+      })
+      return out.candidates[0]!.score
+    }
+    expect(await score({})).toBeCloseTo(1000 + 200 + 100 + 50, 6)
+    expect(await score({ HuTao: 6 })).toBeCloseTo(1000 + 160 + 100 + 50, 6)
   })
 })
 
@@ -227,7 +232,12 @@ describe('candidateTeams with the whole library', () => {
     const library = await loadRotationLibrary()
     const before = stored(database)
     const check = vi.fn(templateProblems)
-    const out = candidateTeams({ ...base, library, check, pool: poolOf(30) })
+    const out = await candidateTeams({
+      ...base,
+      library,
+      check,
+      pool: poolOf(30),
+    })
     expect(out.candidates).toHaveLength(40)
     const adapted = out.candidates.filter((c) => c.rotation.kind === 'adapted')
     expect(adapted.length).toBeGreaterThanOrEqual(8)
@@ -237,14 +247,14 @@ describe('candidateTeams with the whole library', () => {
     expect(tried(out)).toBe(out.possible)
     const scores = out.candidates.map((c) => c.score)
     expect(scores).toEqual([...scores].sort((a, b) => b - a))
-    expect(check.mock.calls.length).toBeLessThanOrEqual(40 * 6)
+    expect(check.mock.calls.length).toBeLessThanOrEqual(40 * 15)
     expect(stored(database)).toBe(before)
   })
 
   it('keeps at least 4 places for adapted teams when the ready ones would fill them all', async () => {
     const library = await loadRotationLibrary()
     const pool = allCharacterKeys
-    const out = candidateTeams({
+    const out = await candidateTeams({
       ...base,
       library,
       check: clean,
@@ -254,8 +264,9 @@ describe('candidateTeams with the whole library', () => {
     expect(out.candidates).toHaveLength(10)
     expect(out.ready).toBe(6)
     // (none to adapt: the ready ones take every place)
-    const ready = candidateTeams({
+    const ready = await candidateTeams({
       ...base,
+      check: clean,
       library: libraryOf(
         ...['Zhongli', 'Albedo', 'Layla', 'Kaeya'].map((k) =>
           entry(['HuTao', 'Yelan', 'Xingqiu', k as CharacterKey], TEXT)
@@ -275,10 +286,86 @@ describe('candidateTeams with the whole library', () => {
       seconds: 0,
       fieldFrames: {},
     }))
-    const out = candidateTeams({ ...base, library, check, pool: poolOf(60) })
+    const out = await candidateTeams({
+      ...base,
+      library,
+      check,
+      pool: poolOf(60),
+    })
     // (a team started is finished: a few more at most)
-    expect(check.mock.calls.length).toBeLessThan(40 * 6 + 10)
+    expect(check.mock.calls.length).toBeLessThan(40 * 15 + 10)
+    expect(check.mock.calls.length).toBeGreaterThanOrEqual(40 * 15)
     expect(out.notTried).toBeGreaterThan(0)
     expect(tried(out)).toBe(out.possible)
+  })
+})
+
+describe('candidateTeams while the page is in use', () => {
+  const reason = new Error('stopped by the user')
+
+  it('an aborted signal rejects with its reason, nothing played', async () => {
+    const check = vi.fn(clean)
+    await expect(
+      candidateTeams({
+        ...base,
+        check,
+        pool: poolOf(8),
+        signal: AbortSignal.abort(reason),
+      })
+    ).rejects.toBe(reason)
+    expect(check).not.toHaveBeenCalled()
+  })
+
+  it('a cancel from a page event stops it between two rotations of a team', async () => {
+    const library = await loadRotationLibrary()
+    const stop = new AbortController()
+    let calls = 0
+    const check: RotationCheck = () => {
+      // (the event waits for the search to let the page run)
+      if (!calls++) setTimeout(() => stop.abort(reason))
+      const until = performance.now() + 30
+      while (performance.now() < until);
+      return { problems: ['no'], seconds: 0, fieldFrames: {} }
+    }
+    await expect(
+      candidateTeams({
+        ...base,
+        library,
+        check,
+        pool: poolOf(30),
+        signal: stop.signal,
+      })
+    ).rejects.toBe(reason)
+    expect(calls).toBeLessThanOrEqual(4)
+  })
+
+  it('lets the page run while it lists the teams of every character', async () => {
+    const library = await loadRotationLibrary()
+    const stop = new AbortController()
+    const check = vi.fn(clean)
+    setTimeout(() => stop.abort(reason))
+    await expect(
+      candidateTeams({
+        ...base,
+        library,
+        check,
+        pool: allCharacterKeys,
+        signal: stop.signal,
+      })
+    ).rejects.toBe(reason)
+    expect(check).not.toHaveBeenCalled()
+  })
+
+  it('gives the same teams however long each step takes', async () => {
+    const library = await loadRotationLibrary()
+    const args = { ...base, library, pool: poolOf(14), limit: 6 }
+    const slow: RotationCheck = (t) => {
+      const until = performance.now() + 35
+      while (performance.now() < until);
+      return templateProblems(t)
+    }
+    const fast = await candidateTeams({ ...args, check: templateProblems })
+    expect(fast.candidates).toHaveLength(6)
+    expect(await candidateTeams({ ...args, check: slow })).toEqual(fast)
   })
 })

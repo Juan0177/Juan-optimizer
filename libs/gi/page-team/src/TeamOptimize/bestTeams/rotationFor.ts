@@ -68,6 +68,9 @@ export interface MainRotation {
   source?: ChosenRotation['source']
 }
 
+/** A choice in steps, one per rotation played, so that a search can let the page run between them */
+export type Choice = Generator<void, ChosenRotation | undefined, void>
+
 /** How many nearest teams an adapted rotation is tried from */
 const MAX_DONORS = 5
 
@@ -167,12 +170,13 @@ function writtenRotation({
 
 /**
  * The rotation made for exactly these members and main: the open team's written one, else a
- * template, else the library's. One written at higher constellations must play clean at theirs.
+ * template, else the library's. A library one written at other constellations, higher or lower, must
+ * play clean at theirs; a template only when written at higher ones.
  */
-export function readyRotation(
+export function* readyRotation(
   args: RotationArgs,
   rotations = rotationsOfMain(args)
-): ChosenRotation | undefined {
+): Choice {
   const written = writtenRotation(args)
   if (written) return written
   const { members, constellations, check = templateProblems } = args
@@ -189,13 +193,17 @@ export function readyRotation(
     )
   for (const { r, above } of exact) {
     let seconds = r.seconds
-    if (above) {
+    const differs = members.some(
+      (k) => (r.constellations[k] ?? 0) !== (constellations[k] ?? 0)
+    )
+    if (above || (r.kind === 'library' && differs)) {
       const played = check({
         members: [...members],
         text: r.text,
         opener: r.opener,
         checked: { constellations },
       })
+      yield
       if (played.problems.length) continue
       seconds = played.seconds
     }
@@ -228,10 +236,10 @@ const readsMember = (text: string, gone: readonly CharacterKey[]) =>
  * The nearest team's rotation with the same main, each companion it lacks playing its usual support
  * part in the place of one of its own; it must play clean, everyone in it, or the next is tried
  */
-export function adaptedRotation(
+export function* adaptedRotation(
   args: RotationArgs,
   rotations = rotationsOfMain(args)
-): ChosenRotation | undefined {
+): Choice {
   const { main, members, constellations, check = templateProblems } = args
   const donors = rotations
     .map((r) => {
@@ -274,6 +282,7 @@ export function adaptedRotation(
       opener,
       checked: { constellations },
     })
+    yield
     if (played.problems.length || members.some((k) => !played.fieldFrames[k]))
       continue
     const names = namesOf(members, args.names)
@@ -293,8 +302,18 @@ export function adaptedRotation(
   return undefined
 }
 
+const chosen = (choice: Choice) => {
+  for (;;) {
+    const step = choice.next()
+    if (step.done) return step.value
+  }
+}
+
 /** A candidate team's rotation: written, made for this team, or adapted; undefined when none can be played */
 export const rotationFor = (args: RotationArgs): ChosenRotation | undefined => {
   const rotations = rotationsOfMain(args)
-  return readyRotation(args, rotations) ?? adaptedRotation(args, rotations)
+  return (
+    chosen(readyRotation(args, rotations)) ??
+    chosen(adaptedRotation(args, rotations))
+  )
 }

@@ -6,8 +6,10 @@ import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { generatePoolCombinations } from '../kqmVersionCombos'
+import { yieldToPage } from '../yieldToPage'
 import { teamSources } from './memberSource'
 import type {
+  Choice,
   ChosenRotation,
   Constellations,
   MainRotation,
@@ -53,7 +55,9 @@ const COMPANIONS = 3
 /** A rotation written above the members' constellations counts for less */
 const ABOVE = 0.8
 /** Rotations played per place at most (a team started is finished) */
-const CHECKS_PER_PLACE = 6
+const CHECKS_PER_PLACE = 15
+/** Work between two turns of the page, ms (a rotation played after it adds about 25) */
+const TURN = 30
 
 /** The constellation a member plays at: its own, KQM's when not owned */
 const constellationOf = (database: ArtCharDatabase, key: CharacterKey) =>
@@ -147,18 +151,71 @@ function scorer(
   }
 }
 
-/** The most promising teams of the main with three from `pool`, each with a rotation that plays */
-export function candidateTeams({
+/** Every trio with the locked ones, in parts short enough to let the page run between them */
+function* trioParts(
+  pool: readonly CharacterKey[],
+  locked: readonly CharacterKey[]
+) {
+  if (locked.length >= COMPANIONS) {
+    yield generatePoolCombinations(pool, locked, COMPANIONS, [])
+    return
+  }
+  const free = pool.filter((k) => !locked.includes(k))
+  // (those with this one and no free one before it)
+  for (const [i, k] of free.entries())
+    yield generatePoolCombinations(
+      [...locked, ...free.slice(i)],
+      [...locked, k],
+      COMPANIONS,
+      []
+    )
+}
+
+/** Teams taken best score first (then as added), sorted a score's worth at a time */
+class Queue<T> {
+  private readonly buckets = new Map<number, { score: number; team: T }[]>()
+
+  add(team: T, score: number) {
+    const bucket = this.buckets.get(Math.floor(score))
+    if (bucket) bucket.push({ score, team })
+    else this.buckets.set(Math.floor(score), [{ score, team }])
+  }
+
+  *take() {
+    for (const at of [...this.buckets.keys()].sort((a, b) => b - a))
+      for (const { team } of this.buckets
+        .get(at)!
+        .sort((a, b) => b.score - a.score))
+        yield team
+  }
+}
+
+/**
+ * The most promising teams of the main with three from `pool`, each with a rotation that plays. Lets
+ * the page run every 50 ms or so; rejects with the signal's reason once aborted. The database must
+ * not change meanwhile.
+ */
+export async function candidateTeams({
   pool,
   locked,
   limit,
   check = templateProblems,
+  signal,
   ...args
 }: Omit<RotationArgs, 'members' | 'constellations'> & {
   pool: readonly CharacterKey[]
   locked: readonly CharacterKey[]
   limit: number
-}): CandidateTeams {
+  signal?: AbortSignal
+}): Promise<CandidateTeams> {
+  signal?.throwIfAborted()
+  let turn = performance.now()
+  const pause = async () => {
+    if (performance.now() - turn < TURN) return
+    await yieldToPage()
+    signal?.throwIfAborted()
+    turn = performance.now()
+  }
   const { database, openTeamId, main } = args
   const out: CandidateTeams = {
     candidates: [],
@@ -173,13 +230,6 @@ export function candidateTeams({
     charKeyToLocCharKey(k) !== charKeyToLocCharKey(main)
   const kept = [...new Set(locked)].filter((k) => k !== main)
   if (!kept.every(joins)) return out
-  const trios = generatePoolCombinations(
-    [...new Set([...kept, ...pool])].filter(joins),
-    kept,
-    COMPANIONS,
-    []
-  )
-  out.possible = trios.length
   const rotations = rotationsOfMain(args)
   const known = new Map<CharacterKey, number>()
   const consOf = (k: CharacterKey) => {
@@ -193,11 +243,21 @@ export function candidateTeams({
     consOf,
     openRotation(database, openTeamId)?.members
   )
-  const teams = trios.map((companions) => ({
-    companions,
-    ...scoreOf(companions),
-  }))
-  type Team = (typeof teams)[number]
+  type Team = ReturnType<typeof scoreOf> & { companions: CharacterKey[] }
+  const ready = new Queue<Team>()
+  const others = new Queue<Team>()
+  const companionPool = [...new Set([...kept, ...pool])].filter(joins)
+  for (const trios of trioParts(companionPool, kept)) {
+    for (const companions of trios) {
+      const team = { companions, ...scoreOf(companions) }
+      out.possible++
+      if (team.ready) ready.add(team, team.score)
+      // (nothing to adapt either: known without trying)
+      else if (!rotations.length) out.noRotation++
+      else others.add(team, team.score)
+    }
+    await pause()
+  }
 
   let checks = 0
   const counted: RotationCheck = (t) => {
@@ -211,77 +271,68 @@ export function candidateTeams({
     )
     return { ...args, members, constellations, check: counted }
   }
+  const played = async (choice: Choice) => {
+    for (;;) {
+      const step = choice.next()
+      await pause()
+      if (step.done) return step.value
+    }
+  }
   const full = () =>
     out.candidates.length >= limit || checks >= limit * CHECKS_PER_PLACE
-  const conflicting = (team: Team) =>
-    !teamSources(database, [main, ...team.companions], openTeamId)
+  const conflicting = (team: Team) => {
+    if (teamSources(database, [main, ...team.companions], openTeamId))
+      return false
+    out.conflicts++
+    return true
+  }
   const add = (team: Team, rotation: ChosenRotation, score: number) =>
     out.candidates.push({
       members: [main, ...team.companions],
       rotation,
       score,
     })
-  let tried = 0
-  const tryReady = (team: Team): 'done' | 'adapt' => {
-    tried++
-    if (conflicting(team)) {
-      out.conflicts++
-      return 'done'
-    }
-    const rotation = readyRotation(argsOf(team), rotations)
+  const tryReady = async (team: Team): Promise<'done' | 'adapt'> => {
+    if (conflicting(team)) return 'done'
+    const rotation = await played(readyRotation(argsOf(team), rotations))
     if (!rotation) return 'adapt'
     out.ready++
     add(team, rotation, team.score)
     return 'done'
   }
-  const tryAdapted = (team: Team) => {
-    const rotation = adaptedRotation(argsOf(team), rotations)
+  const tryAdapted = async (team: Team) => {
+    const rotation = await played(adaptedRotation(argsOf(team), rotations))
     if (rotation) add(team, rotation, team.adapted)
     else out.noRotation++
   }
 
-  const byScore = (list: Team[]) => list.sort((a, b) => b.score - a.score)
-  const ready = byScore(teams.filter((t) => t.ready))
-  const others = byScore(teams.filter((t) => !t.ready))
-  if (!rotations.length) {
-    // (nothing to adapt either: known without trying)
-    out.noRotation = others.length
-    others.length = 0
-  }
   // places kept for adapted teams (at most half, for a very small limit)
   const places = Math.min(Math.max(4, Math.ceil(limit / 5)), limit >> 1)
   // 1. the ready ones; one whose rotation does not play waits among the others
   const failed = new Set<Team>()
-  let next = 0
-  while (next < ready.length && !full() && out.ready < limit - places) {
-    const team = ready[next++]!
-    if (tryReady(team) === 'adapt') {
-      team.score = team.adapted
-      failed.add(team)
-    }
+  const readyFirst = ready.take()
+  while (!full() && out.ready < limit - places) {
+    const { value: team } = readyFirst.next()
+    if (!team) break
+    if ((await tryReady(team)) === 'done') continue
+    failed.add(team)
+    others.add(team, team.adapted)
   }
   // 2. the adapted ones, in the places left
-  for (const team of byScore([...failed, ...others])) {
-    if (full()) {
-      // (a failed one has not been given an adapted rotation: not tried to the end)
-      if (failed.has(team)) tried--
-      continue
-    }
-    if (!failed.has(team)) {
-      tried++
-      if (conflicting(team)) {
-        out.conflicts++
-        continue
-      }
-    }
-    tryAdapted(team)
+  const othersFirst = others.take()
+  while (!full()) {
+    const { value: team } = othersFirst.next()
+    if (!team) break
+    if (failed.has(team) || !conflicting(team)) await tryAdapted(team)
   }
   // 3. places the adapted ones did not take: the rest of the ready ones
-  while (next < ready.length && !full()) {
-    const team = ready[next++]!
-    if (tryReady(team) === 'adapt') tryAdapted(team)
+  while (!full()) {
+    const { value: team } = readyFirst.next()
+    if (!team) break
+    if ((await tryReady(team)) === 'adapt') await tryAdapted(team)
   }
-  out.notTried = ready.length + others.length - tried
+  out.notTried =
+    out.possible - out.candidates.length - out.noRotation - out.conflicts
   out.candidates.sort((a, b) => b.score - a.score)
   return out
 }
