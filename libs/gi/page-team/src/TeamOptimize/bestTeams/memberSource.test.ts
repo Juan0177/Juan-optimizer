@@ -227,19 +227,118 @@ describe('tcKqmSettings', () => {
     ])
   })
 
-  it('leaves out owned weapons that KQM does not allow, and locks none when none is left', () => {
+  const locks = (s: ReturnType<typeof tcKqmSettings>, key: CharacterKey) =>
+    s.lockedWeapons?.[key]?.map((w) => w.key)
+  const settingsFor = (members: CharacterKey[], settings: TeamOptKqm) =>
+    tcKqmSettings(database, teamSources(database, members)!, settings)
+
+  it('uses every owned weapon that fits, KQM’s default exclusions aside, but not one the user took from the member', () => {
     own('Zhongli')
+    weapon('StaffOfHoma')
     weapon('FavoniusLance')
-    const sources = teamSources(database, ['Zhongli'])!
     expect(
-      tcKqmSettings(database, sources, {
-        ...kqm,
-        excludedWeapons: ['FavoniusLance'],
-      }).lockedWeapons
-    ).toBeUndefined()
+      locks(settingsFor(['Zhongli'], defaultTeamOptKqm), 'Zhongli')
+    ).toEqual(['StaffOfHoma', 'FavoniusLance'])
+    const excludedWeaponMembers = { StaffOfHoma: ['Zhongli' as const] }
+    const s = settingsFor(['Zhongli'], {
+      ...defaultTeamOptKqm,
+      excludedWeaponMembers,
+    })
+    expect(locks(s, 'Zhongli')).toEqual(['FavoniusLance'])
+    expect(s.excludedWeaponMembers).toEqual(excludedWeaponMembers)
+  })
+
+  it('keeps the member’s own lock when one of its weapons is owned, else takes the owned ones', () => {
+    own('Zhongli')
+    weapon('StaffOfHoma')
+    weapon('FavoniusLance')
+    const locked = (...keys: WeaponKey[]) => ({
+      ...defaultTeamOptKqm,
+      lockedWeapons: { Zhongli: keys.map((key) => ({ key })) },
+    })
     expect(
-      tcKqmSettings(database, sources, kqm).lockedWeapons!.Zhongli
-    ).toEqual([{ key: 'FavoniusLance', refinement: 1 }])
+      locks(
+        settingsFor(['Zhongli'], locked('FavoniusLance', 'VortexVanquisher')),
+        'Zhongli'
+      )
+    ).toEqual(['FavoniusLance'])
+    expect(
+      locks(settingsFor(['Zhongli'], locked('VortexVanquisher')), 'Zhongli')
+    ).toEqual(['StaffOfHoma', 'FavoniusLance'])
+  })
+
+  it('keeps the member’s lock when it owns no weapon that fits', () => {
+    own('Zhongli')
+    const lockedWeapons = {
+      Zhongli: [{ key: 'VortexVanquisher' as const }],
+    }
+    expect(
+      settingsFor(['Zhongli'], { ...kqm, lockedWeapons }).lockedWeapons
+    ).toEqual(lockedWeapons)
+  })
+
+  it('drops the signature setting of owned TC members only', () => {
+    built('HuTao', 'StaffOfHoma')
+    own('Zhongli')
+    const s = settingsFor(['HuTao', 'Zhongli', 'Furina'], {
+      ...kqm,
+      signature: { HuTao: 1, Zhongli: 5, Furina: 1, Yelan: 0 },
+    })
+    expect(s.signature).toEqual({ HuTao: 1, Furina: 1, Yelan: 0 })
+  })
+
+  it('deals two single copies to two TC members, one each', () => {
+    own('Xingqiu')
+    own('Kaeya')
+    weapon('FavoniusSword')
+    weapon('SacrificialSword')
+    const s = settingsFor(['Xingqiu', 'Kaeya'], kqm)
+    const first = locks(s, 'Xingqiu')!
+    const second = locks(s, 'Kaeya')!
+    expect(first).toHaveLength(1)
+    expect(second).toHaveLength(1)
+    expect([...first, ...second].sort()).toEqual([
+      'FavoniusSword',
+      'SacrificialSword',
+    ])
+    expect(s.excludedWeaponMembers).toEqual({
+      [first[0]!]: ['Kaeya'],
+      [second[0]!]: ['Xingqiu'],
+    })
+  })
+
+  it('deals scarce copies in turns, the highest rarity first, never more than are free', () => {
+    built('HuTao', 'StaffOfHoma')
+    const swords: CharacterKey[] = ['Xingqiu', 'Kaeya', 'Bennett']
+    for (const key of swords) own(key)
+    weapon('FavoniusSword')
+    weapon('SacrificialSword')
+    weapon('SacrificialSword')
+    weapon('SkywardBlade')
+    weapon('TheFlute')
+    const s = settingsFor(['HuTao', ...swords], kqm)
+    const lists = swords.map((key) => locks(s, key)!)
+    expect(lists[0]).toContain('SkywardBlade')
+    expect(lists.map((l) => l.length).sort()).toEqual([1, 2, 2])
+    const count = (key: WeaponKey) =>
+      lists.flat().filter((k) => k === key).length
+    expect(count('FavoniusSword')).toBe(1)
+    expect(count('SacrificialSword')).toBe(2)
+    expect(count('SkywardBlade')).toBe(1)
+    expect(count('TheFlute')).toBe(1)
+  })
+
+  it('gives every member all its suitable weapons when the copies suffice', () => {
+    own('Xingqiu')
+    own('Kaeya')
+    for (const key of ['FavoniusSword', 'SacrificialSword'] as const) {
+      weapon(key)
+      weapon(key)
+    }
+    const s = settingsFor(['Xingqiu', 'Kaeya'], kqm)
+    expect(locks(s, 'Xingqiu')).toHaveLength(2)
+    expect(locks(s, 'Kaeya')).toEqual(locks(s, 'Xingqiu'))
+    expect(s.excludedWeaponMembers).toBeUndefined()
   })
 
   it('one owned copy goes to one TC member only', () => {

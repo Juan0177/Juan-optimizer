@@ -125,6 +125,28 @@ export function teamSources(
   }
 }
 
+/** The weapon keys an owned TC member may be dealt, its highest rarity first, then KQM's order */
+function suitableWeapons(
+  characterKey: CharacterKey,
+  kqm: TeamOptKqm,
+  free: ReadonlyMap<WeaponKey, number[]>
+): WeaponKey[] {
+  // every weapon of its type: KQM's default exclusions are not for weapons the user owns
+  const owned = kqmWeapons(characterKey, kqm, { all: true })
+    .map(({ key }) => key)
+    .filter((key) => free.has(key))
+  const locks = new Set(kqm.lockedWeapons?.[characterKey]?.map((w) => w.key))
+  const locked = owned.filter((key) => locks.has(key))
+  const suitable = locked.length
+    ? locked
+    : owned.filter(
+        (key) => !kqm.excludedWeaponMembers?.[key]?.includes(characterKey)
+      )
+  return suitable.sort(
+    (a, b) => getWeaponStat(b).rarity - getWeaponStat(a).rarity
+  )
+}
+
 /** KQM settings for the TC members of a team: constellations, and owned weapons as `lockedWeapons` */
 export function tcKqmSettings(
   database: ArtCharDatabase,
@@ -132,42 +154,66 @@ export function tcKqmSettings(
   kqm: TeamOptKqm
 ): Pick<
   TeamOptKqm,
-  'constellations' | 'lockedWeapons' | 'excludedWeaponMembers'
+  'constellations' | 'lockedWeapons' | 'excludedWeaponMembers' | 'signature'
 > {
   const entries = Object.entries(sources) as [CharacterKey, MemberSource][]
   const held = new Set(
     entries.flatMap(([, s]) => (s.kind === 'own' ? [s.weaponId] : []))
   )
   // the refinements of the copies no own member holds, the highest first
-  const copies = new Map<WeaponKey, number[]>()
+  const free = new Map<WeaponKey, number[]>()
   for (const { id, key, refinement } of database.weapons.values)
-    if (!held.has(id)) copies.set(key, [...(copies.get(key) ?? []), refinement])
-  for (const refinements of copies.values()) refinements.sort((a, b) => b - a)
+    if (!held.has(id)) free.set(key, [...(free.get(key) ?? []), refinement])
+  for (const refinements of free.values()) refinements.sort((a, b) => b - a)
   const ownedKeys = new Set(database.weapons.values.map((w) => w.key))
 
   const constellations = { ...kqm.constellations }
-  const lockedWeapons = { ...kqm.lockedWeapons }
-  const excluded = { ...kqm.excludedWeaponMembers }
-  const taken = new Map<WeaponKey, number>()
+  const signature = { ...kqm.signature }
+  const hands: {
+    characterKey: CharacterKey
+    wanted: WeaponKey[]
+    locks: TeamOptLockedWeapon[]
+  }[] = []
   for (const [characterKey, source] of entries) {
     if (source.kind !== 'tc') continue
     constellations[characterKey] = source.constellation
     if (!source.owned) continue
-    const mayTake = kqmWeapons(characterKey, kqm).filter(({ key }) =>
-      ownedKeys.has(key)
-    )
-    if (!mayTake.length) continue
-    const locks: TeamOptLockedWeapon[] = []
-    for (const { key } of mayTake) {
+    // (it overrides locks)
+    delete signature[characterKey]
+    // (one that owns nothing of its type keeps KQM's settings)
+    const fits = kqmWeapons(characterKey, kqm, { all: true })
+    if (fits.some(({ key }) => ownedKeys.has(key)))
+      hands.push({
+        characterKey,
+        wanted: suitableWeapons(characterKey, kqm, free),
+        locks: [],
+      })
+  }
+
+  // in turns, one copy each in team order, until no one can take another
+  const taken = new Map<WeaponKey, number>()
+  const has = (locks: TeamOptLockedWeapon[], key: WeaponKey) =>
+    locks.some((w) => w.key === key)
+  for (let dealt = true; dealt; ) {
+    dealt = false
+    for (const { wanted, locks } of hands) {
+      const key = wanted.find(
+        (k) => !has(locks, k) && (taken.get(k) ?? 0) < free.get(k)!.length
+      )
+      if (!key) continue
       const used = taken.get(key) ?? 0
-      const refinement = copies.get(key)?.[used]
-      if (refinement === undefined) {
-        excluded[key] = [...new Set([...(excluded[key] ?? []), characterKey])]
-        continue
-      }
+      locks.push({ key, refinement: free.get(key)![used] })
       taken.set(key, used + 1)
-      locks.push({ key, refinement })
+      dealt = true
     }
+  }
+
+  const lockedWeapons = { ...kqm.lockedWeapons }
+  const excluded = { ...kqm.excludedWeaponMembers }
+  for (const { characterKey, wanted, locks } of hands) {
+    for (const key of wanted)
+      if (!has(locks, key))
+        excluded[key] = [...new Set([...(excluded[key] ?? []), characterKey])]
     if (locks.length) lockedWeapons[characterKey] = locks
     else delete lockedWeapons[characterKey]
   }
@@ -177,5 +223,6 @@ export function tcKqmSettings(
     constellations: filled(constellations),
     lockedWeapons: filled(lockedWeapons),
     excludedWeaponMembers: filled(excluded),
+    signature: filled(signature),
   }
 }
