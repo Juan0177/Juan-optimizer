@@ -73,6 +73,8 @@ export type Choice = Generator<void, ChosenRotation | undefined, void>
 
 /** How many nearest teams an adapted rotation is tried from */
 const MAX_DONORS = 5
+/** A donor this many times longer than the shortest at its distance is tried after the others */
+const LONG_DONOR = 1.4
 
 const keyNames = (members: readonly CharacterKey[]): RotationMember[] =>
   members.map((characterKey) => ({ characterKey, name: characterKey }))
@@ -243,8 +245,8 @@ const needsGone = (
 
 /**
  * The nearest team's rotation with the same main, each companion it lacks playing its usual support
- * part in the place of one of its own; it must play clean, everyone in it, or the next is tried (at
- * equal distance the shorter first)
+ * part in the place of one of its own; it must play clean, everyone in it, or the next is tried. At
+ * equal distance: those much longer than the shortest last, then by kind, constellations above, DPS
  */
 export function* adaptedRotation(
   args: RotationArgs,
@@ -261,15 +263,21 @@ export function* adaptedRotation(
       }
     })
     .filter(({ r, swaps }) => swaps && r.members.length === members.length)
-    .sort(
-      (a, b) =>
-        a.swaps - b.swaps ||
-        // (the open team's has no time: first)
-        (a.r.seconds ?? 0) - (b.r.seconds ?? 0) ||
-        byKind(a.r, b.r) ||
-        a.above - b.above ||
-        (b.r.dps ?? 0) - (a.r.dps ?? 0)
-    )
+  // (the open team's has no time: neither the shortest nor long)
+  const shortest: Record<number, number> = {}
+  for (const { r, swaps } of donors)
+    if (r.seconds)
+      shortest[swaps] = Math.min(shortest[swaps] ?? r.seconds, r.seconds)
+  const long = ({ r, swaps }: (typeof donors)[number]) =>
+    Number((r.seconds ?? 0) > LONG_DONOR * (shortest[swaps] ?? 0) + 1e-9)
+  donors.sort(
+    (a, b) =>
+      a.swaps - b.swaps ||
+      long(a) - long(b) ||
+      byKind(a.r, b.r) ||
+      a.above - b.above ||
+      (b.r.dps ?? 0) - (a.r.dps ?? 0)
+  )
   for (const { r } of donors.slice(0, MAX_DONORS)) {
     const from = keyNames(r.members)
     const swaps = swapsForCombo(r.members, members, main)

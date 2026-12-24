@@ -328,25 +328,71 @@ describe('adapted rotations are played before they are given', () => {
     expect(adapted.text).toContain('{if .element.t0.hydro: Yelan N1}')
   })
 
-  it('at equal distance the shorter donor is tried first', () => {
-    const long: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Diona']
-    const adapted = rotationFor({
-      ...base,
-      members: layla,
-      check: (t) => ({
-        problems: [],
-        seconds: 20,
-        fieldFrames: Object.fromEntries(t.members.map((k) => [k, 60])),
-      }),
-      library: libraryOf(
-        entry(long, TEXT.replaceAll('Zhongli', 'Diona'), {
-          dps: 90000,
-          seconds: 40,
-        }),
-        entry(libraryTeam, TEXT, { dps: 10000, seconds: 21 })
-      ),
-    })!
-    expect(adapted.adaptedFrom).toEqual(libraryTeam)
+  describe('the donors at equal distance', () => {
+    const clean = (t: { members: readonly CharacterKey[] }) => ({
+      problems: [],
+      seconds: 20,
+      fieldFrames: Object.fromEntries(t.members.map((k) => [k, 60])),
+    })
+    const diona: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Diona']
+    const dionaText = TEXT.replaceAll('Zhongli', 'Diona')
+    const donorOf = (...list: ReturnType<typeof entry>[]) =>
+      rotationFor({
+        ...base,
+        members: layla,
+        openTeamId: emptyTeamId,
+        check: clean as never,
+        library: libraryOf(...list),
+      })!.adaptedFrom
+
+    it('one longer than 1.4 x the shortest comes last', () => {
+      const short = entry(libraryTeam, TEXT, { dps: 10000, seconds: 20 })
+      const at = (seconds: number) =>
+        entry(diona, dionaText, { dps: 90000, seconds })
+      expect(donorOf(at(28.1), short)).toEqual(libraryTeam)
+      expect(donorOf(at(28), short)).toEqual(diona)
+    })
+
+    it('within that the length does not decide: constellations above, then the DPS', () => {
+      const short = { dps: 10000, seconds: 20 }
+      expect(
+        donorOf(
+          entry(libraryTeam, TEXT, short),
+          entry(diona, dionaText, { dps: 90000, seconds: 20.1 })
+        )
+      ).toEqual(diona)
+      expect(
+        donorOf(
+          entry(libraryTeam, TEXT, short),
+          entry(diona, dionaText, {
+            dps: 90000,
+            seconds: 19.9,
+            constellations: { Yelan: 6 },
+          })
+        )
+      ).toEqual(libraryTeam)
+    })
+
+    it('a built-in template comes before a shorter library one', () => {
+      const members: CharacterKey[] = ['HuTao', 'Yelan', 'Columbina', 'Ineffa']
+      const template = rotationFor({ ...base, members })!
+      expect(template.kind).toBe('template')
+      const donor: CharacterKey[] = ['HuTao', 'Yelan', 'Columbina', 'Zhongli']
+      const chosen = rotationFor({
+        ...base,
+        openTeamId: emptyTeamId,
+        members: ['HuTao', 'Yelan', 'Columbina', 'Layla'],
+        check: clean as never,
+        library: libraryOf(
+          entry(
+            donor,
+            'Zhongli hE -> Columbina E Q -> Yelan E Q N2 -> HuTao E 8[N2 CA J]',
+            { dps: 900000, seconds: template.seconds! - 1 }
+          )
+        ),
+      })!
+      expect([...chosen.adaptedFrom!].sort()).toEqual([...members].sort())
+    })
   })
 
   it('is refused when a condition reads the member swapped out', () => {
