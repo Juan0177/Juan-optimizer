@@ -31,10 +31,9 @@ describe('nextFull', () => {
     [3, 880],
     [4, 780],
   ])('with %i TC members, an estimate from %i may be of a team of 1000', (tc, least) => {
-    const top = [1200, 1100, 1000].map((dps): [string, BestTeamRow] => [
-      `${dps}`,
-      row('full', dps, 0),
-    ])
+    const top = [1400, 1300, 1200, 1100, 1000].map(
+      (dps): [string, BestTeamRow] => [`${dps}`, row('full', dps, 0)]
+    )
     const against = (dps: number) =>
       nextFull([...top, ['new', row('estimate', dps, tc)]], () => false, false)
     expect(against(least + 1)).toMatchObject({ close: 1, needed: false })

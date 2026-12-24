@@ -86,7 +86,7 @@ export interface BestTeamsOutcome {
   interrupted: boolean
   /** The time limit made it estimate or calculate fewer teams than it would have */
   budgetCut: boolean
-  /** Teams with only an estimate that may still reach the top 3 (`nextFull`) */
+  /** Teams with only an estimate that may still reach the top 5 (`nextFull`) */
   close: number
   rollKey: string
 }
@@ -149,7 +149,7 @@ async function chosenCandidates(
 /**
  * The best teams of `main` with three from `pool`, by the team's damage per second. All of it on
  * copies of the database, taken now: the user's is never written, and may change meanwhile. Keeps to
- * `SEARCH_BUDGET_SECONDS`, but for the full runs its top 3 needs and a last one longer than usual
+ * `SEARCH_BUDGET_SECONDS`, but for the full runs its top 5 needs and a last one longer than usual
  * (`OVERRUN_SECONDS`). Never throws for a team that cannot be calculated: it is counted.
  */
 export async function findBestTeams({
@@ -353,7 +353,7 @@ export async function findBestTeams({
     candidates = found.candidates
     const order = tryingOrder(candidates, isOpen)
 
-    // 1. a short run of each, within its share of the time and leaving that of the top 3's
+    // 1. a short run of each, within its share of the time and leaving that of the top 5's
     let tried = 0
     let made = 0
     /** A full run, reported first. True: cancelled */
@@ -390,7 +390,7 @@ export async function findBestTeams({
     left.outOfTime = order.left()
     budgetCut = left.outOfTime > 0
 
-    // 2. a full run of those that make the list or may reach its top 3 (`nextFull`)
+    // 2. a full run of those that make the list or may reach its top 5 (`nextFull`)
     for (;;) {
       const { next, needed } = finalists()
       const candidate = next?.[0] ?? (needed ? order.next(true) : undefined)

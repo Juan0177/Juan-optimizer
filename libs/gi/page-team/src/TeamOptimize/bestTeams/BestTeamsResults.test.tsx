@@ -31,6 +31,10 @@ describe('the results', () => {
     expect(within(rows()[0]!).getByText('84,200')).toBeTruthy()
     expect(within(rows()[0]!).getByText('ready rotation')).toBeTruthy()
     expect(within(rows()[0]!).getByText('TC 14/28')).toBeTruthy()
+    // (each member's constellation, beside its name)
+    expect(
+      ['C1', 'C0', 'C6', 'C2'].map((c) => within(rows()[0]!).getByText(c))
+    ).toHaveLength(4)
     expect(within(rows()[0]!).getAllByText('build')).toHaveLength(3)
     expect(within(rows()[0]!).queryByText(/%$/)).toBeNull()
     expect(within(rows()[1]!).getByText('−2.7%')).toBeTruthy()
@@ -47,7 +51,7 @@ describe('the results', () => {
     expect(screen.getByText('The best of the 37 teams tried')).toBeTruthy()
   })
 
-  it('adds the open team under the top 3 without a place (more may lie between), and never an estimate', async () => {
+  it('adds the open team under the top 5 without a place (more may lie between), and never an estimate', async () => {
     openTeamIs(second().members)
     findBestTeams.mockResolvedValue(
       outcome({
@@ -56,6 +60,8 @@ describe('the results', () => {
           third(),
           row({ dps: 78000, members: ['HuTao', 'Yelan', 'Layla', 'Bennett'] }),
           row({ dps: 77000, members: ['HuTao', 'Yelan', 'Amber', 'Bennett'] }),
+          row({ dps: 76000, members: ['HuTao', 'Yelan', 'Mona', 'Bennett'] }),
+          row({ dps: 75000, members: ['HuTao', 'Yelan', 'Sayu', 'Bennett'] }),
           second(),
           row({
             dps: 99999,
@@ -67,11 +73,11 @@ describe('the results', () => {
     )
     await open()
     await search()
-    expect(rows()).toHaveLength(4)
-    expect(within(rows()[3]!).getByText('Current team')).toBeTruthy()
-    expect(within(rows()[2]!).getByText('3')).toBeTruthy()
-    expect(within(rows()[3]!).queryByText(/^\d$/)).toBeNull()
-    expect(within(rows()[3]!).getByText('−2.7%')).toBeTruthy()
+    expect(rows()).toHaveLength(6)
+    expect(within(rows()[5]!).getByText('Current team')).toBeTruthy()
+    expect(within(rows()[4]!).getByText('5')).toBeTruthy()
+    expect(within(rows()[5]!).queryByText(/^\d$/)).toBeNull()
+    expect(within(rows()[5]!).getByText('−2.7%')).toBeTruthy()
     expect(screen.queryByText('99,999')).toBeNull()
   })
 
@@ -143,7 +149,7 @@ describe('the results', () => {
     expect(within(rows()[0]!).getByText(/at most 400 attacks/)).toBeTruthy()
     expect(within(rows()[1]!).queryByText(/at most 400 attacks/)).toBeNull()
     expect(
-      screen.getByText(/^4 more teams were close to third place/)
+      screen.getByText(/^4 more teams were close to fifth place/)
     ).toBeTruthy()
     fireEvent.click(within(rows()[0]!).getByRole('button', { name: 'Details' }))
     expect(
@@ -286,7 +292,7 @@ describe('the results', () => {
     await waitFor(() => expect(searchMainRolls).toHaveBeenCalledTimes(2))
   })
 
-  it('explains fewer than three teams, and the time running out', async () => {
+  it('explains fewer than five teams, and the time running out', async () => {
     findBestTeams.mockResolvedValue(
       outcome({
         rows: [row()],
@@ -430,8 +436,8 @@ describe('while it runs', () => {
     expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull()
     expect(screen.getByText('The best of the 14 teams tried')).toBeTruthy()
     expect(screen.queryByText(/^Only/)).toBeNull()
-    // (every estimate counts as close while there are not three full rows)
-    expect(screen.queryByText(/close to third place/)).toBeNull()
+    // (every estimate counts as close while there are not five full rows)
+    expect(screen.queryByText(/close to fifth place/)).toBeNull()
   })
 
   it('Stop before the first full run says so, not that no team is valid', async () => {
@@ -478,7 +484,7 @@ describe('while it runs', () => {
     expect(document.activeElement).toBe(trap)
     await held.end(outcome())
     expect(
-      within(document.activeElement as HTMLElement).queryByText('Top 3')
+      within(document.activeElement as HTMLElement).queryByText('Top 5')
     ).toBeTruthy()
     expect(document.activeElement!.contains(button('Search'))).toBe(false)
   })

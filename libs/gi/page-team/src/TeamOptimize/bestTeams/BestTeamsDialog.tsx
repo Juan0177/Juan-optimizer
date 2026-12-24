@@ -1,4 +1,4 @@
-// juanlab: find the best teams, the dialog: the choices, the search and its top 3
+// juanlab: find the best teams, the dialog: the choices, the search and its top 5
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import { Alert, Box, Button, Skeleton, Typography } from '@mui/material'
@@ -15,6 +15,7 @@ import { DialogShell } from './DialogShell'
 import { DataChanged, saveKeepingResult } from './keptResult'
 import { RollsSelect } from './RollsSelect'
 import type { SaveRow } from './SaveButton'
+import { ShareTeamsButton } from './ShareTeamsButton'
 import type { BestTeamRow } from './searchRows'
 import { choiceKey, useSearch } from './useBestTeams'
 import { useChoice } from './useChoice'
@@ -53,7 +54,7 @@ function OpenDialog({
   const { t, i18n } = useTranslation('juanlab')
   const database = useDatabase()
   const { state, start, stop, before, markChanged } = useSearch(teamId, kqm)
-  const chosen = useChoice(teamId, kqm, before?.main)
+  const chosen = useChoice(teamId, kqm, before?.used.main)
   const { main, pool, choice, library } = chosen
   const running = state.kind === 'running'
   const done = state.kind === 'done' ? state : undefined
@@ -290,6 +291,18 @@ function OpenDialog({
             stale={stale}
             changed={!!done?.changed}
             openTeamId={teamId}
+            share={
+              done &&
+              !!rows.length && (
+                <ShareTeamsButton
+                  outcome={done.outcome}
+                  used={done.used}
+                  changed={done.changed}
+                  openTeamId={teamId}
+                  kqm={kqm}
+                />
+              )
+            }
             savedAs={savedAs}
             onOpenTeam={onOpenTeam}
             // (not while it runs: what a save adds would count as a change to the search's data)

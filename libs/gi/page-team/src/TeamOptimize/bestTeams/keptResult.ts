@@ -1,5 +1,4 @@
 // juanlab: find the best teams, the last finished search kept in memory until the page reloads
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import {
   frameDataKey,
@@ -11,6 +10,7 @@ import { memberSource } from './memberSource'
 import { playedLoadout, savedLoadout } from './savedLoadout'
 import type { BestTeamsOutcome } from './search'
 import { shownRows } from './shownRows'
+import type { SearchUsed } from './useBestTeams'
 
 /** The data results were made from (`dataStamp`), one object for all that show them: a save moves it on */
 export interface MadeFrom {
@@ -18,9 +18,9 @@ export interface MadeFrom {
 }
 
 export interface KeptResult {
-  main: CharacterKey
   /** The choices it was made with (`choiceKey`) */
   choice: string
+  used: SearchUsed
   outcome: BestTeamsOutcome
   /** When it ended (`performance.now()`) */
   at: number

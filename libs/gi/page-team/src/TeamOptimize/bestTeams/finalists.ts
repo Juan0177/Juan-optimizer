@@ -1,7 +1,7 @@
 // juanlab: find the best teams, which team gets the next full run
 import type { BestTeamRow } from './searchRows'
 import { byRank } from './searchRows'
-import { ESTIMATE_LOW, FINALISTS_MIN } from './searchSizes'
+import { ESTIMATE_LOW, TOP } from './searchSizes'
 
 type Standing<C> = [candidate: C, row: BestTeamRow]
 
@@ -18,11 +18,11 @@ export const firstFull = <C>(rows: Iterable<Standing<C>>) =>
     .find(([, row]) => row.stage === 'estimate' && !isShort(row))
 
 /**
- * The team to run in full next, from the rows so far: the best estimates until there are three full
- * rows; the open team, to compare with; those that may still reach the third (an estimate reads
+ * The team to run in full next, from the rows so far: the best estimates until there are five full
+ * rows; the open team, to compare with; those that may still reach the fifth (an estimate reads
  * low, `ESTIMATE_LOW`); at last the best one short of Energy Recharge, once (`shortSeen`), as a full
  * run may find it the build that is not. `needed`: whatever the time. `close`: the estimates that may
- * reach the top 3 (all of them, while it is not there)
+ * reach the top 5 (all of them, while it is not there)
  */
 export function nextFull<C>(
   rows: Iterable<Standing<C>>,
@@ -31,22 +31,18 @@ export function nextFull<C>(
 ): { next?: Standing<C>; needed: boolean; close: number } {
   const ranked = [...rows].sort(([, a], [, b]) => byRank(a, b))
   const estimates = ranked.filter(([, row]) => row.stage === 'estimate')
-  const third = ranked.filter(([, row]) => row.stage === 'full')[
-    FINALISTS_MIN - 1
-  ]?.[1]
+  const last = ranked.filter(([, row]) => row.stage === 'full')[TOP - 1]?.[1]
   const close = estimates.filter(
     ([, row]) =>
-      !third ||
-      (isShort(row) === isShort(third)
-        ? atMost(row) >= third.dps
-        : isShort(third))
+      !last ||
+      (isShort(row) === isShort(last) ? atMost(row) >= last.dps : isShort(last))
   )
-  const next = third
+  const next = last
     ? (estimates.find(([c]) => isOpen(c)) ??
       close[0] ??
       (shortSeen
         ? undefined
         : estimates.find(([, row]) => isShort(row) && tcCount(row))))
     : estimates[0]
-  return { next, needed: !third, close: close.length }
+  return { next, needed: !last, close: close.length }
 }

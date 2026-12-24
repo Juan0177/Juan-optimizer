@@ -1,9 +1,9 @@
 /** juanlab: how many teams a search of the best teams tries, and how each of its KQM runs is made */
 
 /** What a search may take in all: `searchSizes` only plans for it, the search itself keeps to it */
-export const SEARCH_BUDGET_SECONDS = 300
-/** Where a full run after the top 3 may take it, should it last as long as the longest of late */
-export const OVERRUN_SECONDS = 330
+export const SEARCH_BUDGET_SECONDS = 360
+/** Where a full run after the top 5 may take it, should it last as long as the longest of late */
+export const OVERRUN_SECONDS = 390
 /** The part of it for the short runs */
 export const ESTIMATE_SHARE = 0.5
 export const CANDIDATES_MAX = 40
@@ -12,8 +12,8 @@ export const CANDIDATES_MIN = 6
 /** With time for fewer than this, the ready rotations go first (`tryingOrder`) */
 export const SHORT_PLAN = 20
 export const FINALISTS_MAX = 10
-/** The top 3: their full runs are made whatever the time */
-export const FINALISTS_MIN = 3
+/** The teams shown: their full runs are made whatever the time */
+export const TOP = 5
 /**
  * How low an estimate may read against its full run, by the team's TC members (none: exact): over
  * this, it is the most the team can be expected to do. From a handful of teams seen so far:
@@ -52,10 +52,10 @@ const clamp = (value: number, min: number, max: number) =>
 /**
  * How many teams get a short run and how many of them a full one, for runs of these seconds, with
  * this much spent (seconds, of them `inFull` on full runs; runs made): the short ones within their
- * share (full runs do not count in it), and leaving the time of the top 3's full runs not made yet.
+ * share (full runs do not count in it), and leaving the time of the top 5's full runs not made yet.
  * Slow runs still get the least of each, which can take longer than `SEARCH_BUDGET_SECONDS`. The
- * full ones are what usually fits: the search makes as many as may reach its top 3. The early full
- * run may turn out not to be of the top 3, as this takes it to be: that costs one full run over the
+ * full ones are what usually fits: the search makes as many as may reach its top 5. The early full
+ * run may turn out not to be of the top 5, as this takes it to be: that costs one full run over the
  * budget at most
  */
 export function searchSizes(
@@ -65,8 +65,7 @@ export function searchSizes(
   const estimates =
     Math.min(
       SEARCH_BUDGET_SECONDS * ESTIMATE_SHARE + spent.inFull,
-      SEARCH_BUDGET_SECONDS -
-        Math.max(0, FINALISTS_MIN - spent.fulls) * run.full
+      SEARCH_BUDGET_SECONDS - Math.max(0, TOP - spent.fulls) * run.full
     ) - spent.elapsed
   const candidates = clamp(
     spent.candidates + Math.max(0, Math.floor(estimates / run.estimate)),
@@ -79,6 +78,6 @@ export function searchSizes(
     (candidates - spent.candidates) * run.estimate
   return {
     candidates,
-    finalists: clamp(Math.floor(left / run.full), FINALISTS_MIN, FINALISTS_MAX),
+    finalists: clamp(Math.floor(left / run.full), TOP, FINALISTS_MAX),
   }
 }

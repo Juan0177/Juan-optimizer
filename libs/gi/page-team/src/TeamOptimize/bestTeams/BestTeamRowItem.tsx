@@ -1,4 +1,4 @@
-// juanlab: find the best teams, a team of the top 3
+// juanlab: find the best teams, a team of the top 5
 
 import { Fold } from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { formatGain, formatRateFull } from '../format'
 import { MemberAvatar } from '../MemberAvatar'
 import { ease, riseInSx } from '../motion'
-import { hairline, numSx, type } from '../ui'
+import { hairline, numSx, tokens, type } from '../ui'
 import { BestTeamDetails } from './BestTeamDetails'
 import { characterName, OneLineName } from './characterName'
 import { Mark, RotationMark, Warnings } from './RowMarks'
@@ -228,7 +228,24 @@ export function BestTeamRowItem({
   )
 }
 
-/** A portrait, the name, and whether the build is real */
+/** Beside the name; on a phone, where the name needs the room, on the portrait's corner */
+const constellationSx = {
+  flexShrink: 0,
+  fontSize: { xs: 10.5, sm: 12 },
+  fontWeight: 700,
+  lineHeight: { xs: '15px', sm: 'inherit' },
+  color: 'primary.main',
+  ...numSx,
+  position: { xs: 'absolute', sm: 'static' },
+  top: 21,
+  left: 'calc(50% + 6px)',
+  ml: { xs: 0, sm: 0.75 },
+  px: { xs: 0.5, sm: 0 },
+  borderRadius: 0.75,
+  bgcolor: { xs: tokens.raised, sm: 'transparent' },
+} as const
+
+/** A portrait, the name with its constellation, and whether the build is real */
 function Member({
   characterKey,
   name,
@@ -240,10 +257,13 @@ function Member({
   row: BestTeamRow
   changed: boolean
 }) {
+  const { t } = useTranslation('juanlab')
   const source = row.sources[characterKey]
+  const constellation = row.result.constellations[characterKey]
   return (
     <Box
       sx={{
+        position: 'relative',
         display: 'flex',
         flexDirection: { xs: 'column', sm: 'row' },
         alignItems: 'center',
@@ -270,6 +290,15 @@ function Member({
           }}
         >
           <OneLineName characterKey={characterKey} name={name} />
+          {constellation !== undefined && (
+            <Box
+              component="span"
+              title={`${t('bestTeams.constellation')} ${constellation}`}
+              sx={constellationSx}
+            >
+              {`C${constellation}`}
+            </Box>
+          )}
         </Typography>
         {source && (
           <SourceChip

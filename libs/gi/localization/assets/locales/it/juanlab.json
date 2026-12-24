@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-24",
+        "title": "Top 5 e immagine da condividere",
+        "summary": "Trova i team migliori mostra 5 team e li trasforma in un'immagine da condividere.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Trova i team migliori**: i risultati sono 5 invece di 3, con la costellazione accanto al nome di ogni membro. La ricerca può durare fino a circa 6 minuti.",
+              "**Condividi immagine**, sopra i risultati: i team con armi e set, e in basso i filtri usati e tutti i personaggi considerati. Si copia, si scarica o si condivide dal telefono."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Aggiornamento a Stellar Optimizer 1.115.2",
         "summary": "Arriva la versione 1.115.2 di Stellar Optimizer, con un nuovo design per la pagina della squadra, le pagine dei personaggi, gli elenchi e gli editor: equipaggiamento, danno e impostazioni che contano in primo piano, e lo stesso DPS ovunque.",
         "sections": [
@@ -2488,8 +2502,26 @@
     "notRun": "Non ancora eseguita"
   },
   "bestTeams": {
+    "card": {
+      "share": "Condividi immagine",
+      "title": "Top {{n}} team con {{name}}",
+      "alt": "I migliori team con {{name}}",
+      "kqm": "KQM Theorycrafting",
+      "optimize": "Team optimize",
+      "erShort": "Ricarica insufficiente: {{names}}",
+      "nobody": "nessuno",
+      "constellations": "Costellazioni",
+      "chosenCount": "{{n}} scelte",
+      "default": "predefinite",
+      "tried": "Team provati",
+      "filters": "Filtri",
+      "considered": "Personaggi considerati ({{n}})",
+      "shown": "nella top {{n}}",
+      "chosen": "costellazione scelta"
+    },
+    "ownBuild": "build vera",
     "title": "Trova i team migliori",
-    "titleTip": "Chi ha un’arma e 5 manufatti entra con la sua build, che non cambia; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e può durare fino a circa 5 minuti.",
+    "titleTip": "Chi ha un’arma e 5 manufatti entra con la sua build, che non cambia; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e può durare fino a circa 6 minuti.",
     "close": "Chiudi",
     "onField": "In campo",
     "mainRolls": "{{n}} roll utili (build equipaggiata)",
@@ -2522,7 +2554,7 @@
     "choosing": "Scelta dei team da provare",
     "estimating": "Stima {{done}} di {{total}}",
     "calculating": "Calcolo completo {{done}} di {{total}}",
-    "results": "Top 3",
+    "results": "Top 5",
     "readyRotation": "rotazione pronta",
     "adapted": "rotazione adattata",
     "adaptedTip": "Adattata dal team {{team}}: le azioni dei compagni sono sostituite",
@@ -2540,7 +2572,7 @@
     "noTeams": "Nessun team valido con questi personaggi",
     "stoppedEarly": "Interrotta prima del primo calcolo completo",
     "failedSearch": "La ricerca non è riuscita. Riprova.",
-    "closeTeams": "Altri {{n}} team erano vicini al terzo posto: ripeti con meno personaggi per calcolarli",
+    "closeTeams": "Altri {{n}} team erano vicini al quinto posto: ripeti con meno personaggi per calcolarli",
     "overCap": "Team optimize conta al massimo 400 attacchi per personaggio: aperto lì, questo team mostrerà meno DPS",
     "savedIn": "Effetti salvati nel team {{team}}",
     "mainRollsTeam": "{{n}} roll utili (build del team aperto)",
