@@ -5,13 +5,15 @@ import {
   kqmMemberConstellation,
   kqmTalentLevel,
 } from '@genshin-optimizer/engine/optimizers/kqm'
+import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
 import { ENLIGHTENED_CHARACTERS } from '@genshin-optimizer/engine/sim'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type {
-  ArtCharDatabase,
-  TeamOpt,
-  TeamOptEnergyCalculator,
-} from '@genshin-optimizer/gi/db'
+  CharacterKey,
+  GenderKey,
+  TravelerKey,
+} from '@genshin-optimizer/gi/consts'
+import { allTravelerKeys } from '@genshin-optimizer/gi/consts'
+import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import { uniqueName } from '../../buildNames'
@@ -26,7 +28,7 @@ import {
 } from './candidateTeam'
 import { DataChanged } from './keptResult'
 import type { MemberSource } from './memberSource'
-import { teamSources } from './memberSource'
+import { memberConstellation, teamSources } from './memberSource'
 import { savedLoadout } from './savedLoadout'
 import type { BestTeamRow, RowSource } from './searchRows'
 
@@ -43,28 +45,34 @@ export interface SaveOptions {
 type EnergySettings = Pick<TeamOpt, 'energySource' | 'energyCalculator'>
 
 /**
- * Automatic ER for a tab as the row was played: what the run measured, with the fight's settings
- * `from` a calculator. (Without it the team would show every Burst every rotation until its page has
- * worked it out.)
+ * Automatic ER as the row was played: what the run measured, with the open tab's fight settings
+ * (`candidateSettings`). (Without it the team would show every Burst every rotation until its page has
+ * worked it out.) `everyBurst`: held at one every rotation, as a tab without Automatic ER plays it
  */
 function measuredEnergy(
   { result, seconds }: BestTeamRow,
   order: CharacterKey[],
   { onField, kqm }: TeamOpt,
-  from: TeamOptEnergyCalculator | undefined
+  everyBurst: boolean
 ): EnergySettings {
   if (!result.played?.energy)
     return { energySource: undefined, energyCalculator: undefined }
+  const energyCalculator = automaticEnergyCalculator(
+    order,
+    kqm?.energyCalculator,
+    seconds,
+    onField ?? order[0]!,
+    kqm?.constellations,
+    result.played.energy
+  )
   return {
     energySource: 'calculator',
-    energyCalculator: automaticEnergyCalculator(
-      order,
-      from,
-      seconds,
-      onField ?? order[0]!,
-      kqm?.constellations,
-      result.played.energy
-    ),
+    energyCalculator: everyBurst
+      ? withScenarioBurstEvery(
+          energyCalculator,
+          Object.fromEntries(order.map((k) => [k, 1]))
+        )
+      : energyCalculator,
   }
 }
 
@@ -81,6 +89,20 @@ export async function saveBestTeam(
 ): Promise<string> {
   const { result, standard } = row
   const sources = teamSources(database, row.members, openTeamId)
+  // (a Traveler not owned, once a save has added it, wears the gear of the one who is: it stays the
+  // row's TC build)
+  for (const k of row.members)
+    if (
+      sources &&
+      row.sources[k]?.kind === 'tc' &&
+      sharesTravelerGear(database, k, sources[k]!)
+    )
+      sources[k] = {
+        kind: 'tc',
+        owned: false,
+        constellation:
+          result.constellations[k] ?? memberConstellation(database, k),
+      }
   const playedOn = (k: CharacterKey, now: MemberSource, then: RowSource) =>
     now.kind === 'tc'
       ? then.kind === 'tc'
@@ -103,12 +125,15 @@ export async function saveBestTeam(
     written
   )
   const saved = settings.kqm!
-  // (the open tab's own for its written rotation, on both tabs: they play it)
+  // (the open tab's own for its written rotation, on both tabs: they play it. The KQM tab takes
+  // Automatic ER only: the targets typed for manual are the open team's)
   const openTab = tabTeamOpt(database, openTeamId, kqm)
   const { energySource, energyCalculator } = (kqm ? openTab.kqm : openTab) ?? {}
   const openEnergy: EnergySettings | undefined = written
     ? deepClone({ energySource, energyCalculator })
     : undefined
+  const automatic = energySource === 'calculator'
+  const measured = measuredEnergy(row, order, settings, written && !automatic)
   const name = uniqueName(
     database.teams.values.map((t) => t.name),
     wanted
@@ -169,11 +194,10 @@ export async function saveBestTeam(
       teamOpt: {
         ...deepClone(settings),
         energyRotation: undefined,
-        ...(openEnergy ?? measuredEnergy(row, order, settings, undefined)),
+        ...(openEnergy ?? measured),
         kqm: {
           ...deepClone(saved),
-          ...(openEnergy ??
-            measuredEnergy(row, order, settings, saved.energyCalculator)),
+          ...((automatic && openEnergy) || measured),
         },
       },
       lastEdit: Date.now(),
@@ -205,6 +229,17 @@ export async function saveBestTeam(
     throw e
   }
 }
+
+/** Whether a Traveler's real build is the gear it wears with another one of the database */
+const sharesTravelerGear = (
+  database: ArtCharDatabase,
+  characterKey: CharacterKey,
+  source: MemberSource
+) =>
+  source.kind === 'own' &&
+  source.from === 'equipped' &&
+  allTravelerKeys.includes(characterKey as TravelerKey) &&
+  allTravelerKeys.some((k) => k !== characterKey && !!database.chars.get(k))
 
 /** Takes back a character just added, with the weapon it was given */
 function removeCharacter(

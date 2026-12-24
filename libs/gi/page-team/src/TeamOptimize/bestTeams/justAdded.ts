@@ -1,7 +1,6 @@
 // juanlab: find the best teams, characters the app added by itself, as any team does with its members
-import type { CharacterKey, TravelerKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
-  allTravelerKeys,
   defaultCharacterAscension,
   defaultCharacterLevel,
   defaultTalentLevel,
@@ -24,21 +23,13 @@ function asAdded(database: ArtCharDatabase, characterKey: CharacterKey) {
 /**
  * Whether a character is in the database only as the app adds it, with its starting weapon and no
  * artifact: it says nothing of what the user has. Its constellation does not count: a saved team
- * sets it. Travelers wear the same gear: when another one is raised, the gear is that one's
+ * sets it. (Travelers wear the same gear: one just added is a real build when another has one)
  */
 export function justAdded(
   database: ArtCharDatabase,
   characterKey: CharacterKey
 ): boolean {
   if (!asAdded(database, characterKey)) return false
-  if (
-    allTravelerKeys.includes(characterKey as TravelerKey) &&
-    allTravelerKeys.some(
-      (k) =>
-        k !== characterKey && database.chars.get(k) && !asAdded(database, k)
-    )
-  )
-    return true
   const { equippedWeapon, equippedArtifacts } =
     database.chars.get(characterKey)!
   const weapon = database.weapons.get(equippedWeapon)

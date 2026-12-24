@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { comboMainMember } from '../kqmVersionCombos'
 import { yieldToPage } from '../yieldToPage'
 import { searchSnapshot } from './candidateTeam'
-import type { KeptResult } from './keptResult'
+import type { KeptResult, MadeFrom } from './keptResult'
 import { dataStamp, keepResult, keptResult } from './keptResult'
 import { searchMainRolls } from './mainRolls'
 import type { MemberSource } from './memberSource'
@@ -159,6 +159,7 @@ export type SearchState =
       outcome: BestTeamsOutcome
       choice: string
       at: number
+      made: MadeFrom
       /** The data it was made from is no longer the same */
       changed: boolean
     }
@@ -199,7 +200,8 @@ export function useSearch(teamId: string, kqm: boolean) {
           outcome: before.outcome,
           choice: before.choice,
           at: before.at,
-          changed: before.data !== dataStamp(database, teamId),
+          made: before.made,
+          changed: before.made.data !== dataStamp(database, teamId),
         }
       : { kind: 'idle' }
   )
@@ -247,12 +249,13 @@ export function useSearch(teamId: string, kqm: boolean) {
           outcome: found?.outcome ?? notStarted(choice.rollKey),
           choice: choiceKey(choice),
           at: performance.now(),
+          // (stopped before it started: it has no rows)
+          made: { data: found?.data ?? '' },
         }
         if (found && !found.outcome.interrupted && !own.gone)
           keepResult(database, teamId, kqm, {
             ...result,
             main: choice.main,
-            data: found.data,
             language,
           } satisfies KeptResult)
         set({

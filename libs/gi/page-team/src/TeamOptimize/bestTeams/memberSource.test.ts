@@ -233,17 +233,13 @@ describe('a character only just added', () => {
     expect(memberSource(database, 'Xingqiu').kind).toBe('own')
   })
 
-  it('a Traveler wearing the gear of another, who is raised, is a TC member', () => {
+  it('a Traveler wearing the gear of another is a real build, as in the game', () => {
+    // (one really built may be exactly as the app adds it: nothing tells them apart)
     built('TravelerGeo', 'FavoniusSword')
-    const before = memberSource(database, 'TravelerAnemo')
     added('TravelerAnemo')
-    database.chars.set('TravelerAnemo', {
-      constellation: kqmConstellation('TravelerAnemo'),
-    })
-    expect(memberSource(database, 'TravelerAnemo')).toEqual(before)
-    expect(memberSource(database, 'TravelerGeo').kind).toBe('own')
-    // (raised too: the gear is as much its own)
-    database.chars.set('TravelerAnemo', { level: 80 })
+    for (const key of ['TravelerGeo', 'TravelerAnemo'] as const)
+      expect(memberSource(database, key).kind).toBe('own')
+    database.chars.set('TravelerGeo', { level: 80 })
     expect(memberSource(database, 'TravelerAnemo').kind).toBe('own')
   })
 })

@@ -327,6 +327,50 @@ describe('a kept row', () => {
     expect(stale()).toBeTruthy()
   })
 
+  it('of a stopped search is saved whatever the finished one before it was made from', async () => {
+    const onSave = vi.fn(async () => {
+      database.chars.getWithInitWeapon('Bennett')
+    })
+    const view = await open({ onSave })
+    await search()
+    view.unmount()
+    database.chars.set('Yelan', { constellation: 6 })
+    const again = await open({ onSave })
+    expect(stale()).toBeTruthy()
+    findBestTeams.mockResolvedValue(
+      outcome({ rows: [row(), row({ dps: 1 })], interrupted: true })
+    )
+    await search()
+    expect(stale()).toBeNull()
+    fireEvent.click(save())
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
+    expect(stale()).toBeNull()
+    // (another of its rows, after what the first added)
+    const other = within(rows()[1]!).getByRole('button', {
+      name: 'Save as a new team',
+    })
+    await waitFor(() => fireEvent.click(other))
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(2))
+    expect(stale()).toBeNull()
+    again.unmount()
+    // (the finished one stays out of date)
+    render(<Dialog onSave={onSave} />)
+    expect(stale()).toBeTruthy()
+  })
+
+  it('of a stopped search whose data then changes is not saved', async () => {
+    const onSave = vi.fn()
+    await open({ onSave })
+    findBestTeams.mockResolvedValue(outcome({ interrupted: true }))
+    await search()
+    act(() => {
+      database.chars.set('Yelan', { constellation: 6 })
+    })
+    fireEvent.click(save())
+    await waitFor(() => expect(stale()).toBeTruthy())
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
   it('of other choices only shows its gear and can be saved', async () => {
     const onSave = vi.fn()
     const view = await open({ onSave })

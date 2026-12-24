@@ -11,6 +11,11 @@ import { savedLoadout } from './savedLoadout'
 import type { BestTeamsOutcome } from './search'
 import { shownRows } from './shownRows'
 
+/** The data results were made from (`dataStamp`), one object for all that show them: a save moves it on */
+export interface MadeFrom {
+  data: string
+}
+
 export interface KeptResult {
   main: CharacterKey
   /** The choices it was made with (`choiceKey`) */
@@ -18,8 +23,7 @@ export interface KeptResult {
   outcome: BestTeamsOutcome
   /** When it ended (`performance.now()`) */
   at: number
-  /** The data it was made from (`dataStamp`) */
-  data: string
+  made: MadeFrom
   /** The language its rotations name the characters in */
   language: string
 }
@@ -127,22 +131,28 @@ export class DataChanged extends Error {}
 
 let last: Promise<unknown> = Promise.resolve()
 /**
- * Saves a row: the team it makes is no change to the data its result comes from. One at a time, or
- * what one adds would count as a change for the other. Not from data that has changed (`DataChanged`)
+ * Saves a row of results made from this data: the team it makes is no change to it, nor to the data
+ * of the kept result. One at a time, or what one adds would count as a change for the other. Not from
+ * data that has changed (`DataChanged`)
  */
 export function saveKeepingResult<T>(
   database: ArtCharDatabase,
   teamId: string,
   kqm: boolean,
   language: string,
+  made: MadeFrom,
   save: () => T | Promise<T>
 ): Promise<T> {
   const next = last.then(async () => {
-    const result = keptResult(database, teamId, kqm, language)
-    if (result && result.data !== dataStamp(database, teamId))
+    const before = dataStamp(database, teamId)
+    if (made.data !== before)
       throw new DataChanged('The data of the results has changed.')
+    // (after a stopped search, the kept one is another, maybe out of date already)
+    const keptFrom = keptResult(database, teamId, kqm, language)?.made
+    const current = keptFrom?.data === before
     const saved = await save()
-    if (result) result.data = dataStamp(database, teamId)
+    made.data = dataStamp(database, teamId)
+    if (keptFrom && current) keptFrom.data = made.data
     return saved
   })
   last = next.catch(() => undefined)

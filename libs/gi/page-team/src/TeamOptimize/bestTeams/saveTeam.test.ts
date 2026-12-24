@@ -1,5 +1,6 @@
 // juanlab: find the best teams, a row saved as a new team
 import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import { kqmBurstEvery } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
@@ -223,8 +224,11 @@ describe('the ER settings of a saved row', () => {
   const four: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Bennett']
   const text =
     'Bennett E Q -> Xingqiu E Q N1 -> Yelan E Q N2 -> HuTao E 8[N2 CA J] 3[N5] -> Bennett'
-  /** Yelan's Burst set by hand to one rotation in three, on the open team's KQM tab */
-  const setByHand = () =>
+  /** Yelan's Burst set by hand to one rotation in three, on the open team's tab */
+  const setByHand = (
+    kqm = true,
+    energySource: 'calculator' | 'manual' = 'calculator'
+  ) =>
     database.teams.set(openTeamId, (team) => {
       const calculator = automaticEnergyCalculator(
         MEMBERS,
@@ -240,24 +244,36 @@ describe('the ER settings of a saved row', () => {
       })
       calculator.clearTime = 60
       team.teamOpt = initTeamOpt()
+      const energy = { energySource, energyCalculator: calculator }
       team.teamOpt.kqm = {
         ...team.teamOpt.kqm!,
         attacks: {},
-        energySource: 'calculator',
-        energyCalculator: calculator,
+        ...(kqm && energy),
       }
+      if (!kqm) Object.assign(team.teamOpt, energy)
     })
   const runs: TeamOptEnergyCalculator[] = []
-  async function saved(members: CharacterKey[], library: string) {
+  async function saved(
+    members: CharacterKey[],
+    library: string,
+    kqmTab = true
+  ) {
     runs.length = 0
     const { rows } = await findBestTeams({
       run: async (a: RunArgs) => {
         runs.push(a.teamOpt.kqm!.energyCalculator!)
-        return resultOf(a, 50000)
+        const result = resultOf(a, 50000)
+        const played = await a.replay!({
+          constellations: {},
+          gear: {},
+          overrides: {},
+        })
+        result.played!.energy = played!.energy
+        return result
       },
       database,
       openTeamId,
-      kqmTab: true,
+      kqmTab,
       main: 'HuTao',
       pool: members.slice(1),
       locked: members.slice(1),
@@ -266,18 +282,21 @@ describe('the ER settings of a saved row', () => {
       library: libraryOf(entry(members, library)),
       ...testNames(),
     })
-    const id = await saveBestTeam(database, rows[0]!, opts)
-    return database.teams.get(id)!.teamOpt!.kqm!
+    const id = await saveBestTeam(database, rows[0]!, {
+      ...opts,
+      kqm: kqmTab,
+    })
+    return database.teams.get(id)!.teamOpt!
   }
 
   it('are its own on the KQM tab, not those set by hand for the open team', async () => {
     built(database, 'Bennett')
-    const plain = await saved(four, text)
+    const { kqm: plain } = await saved(four, text)
     setByHand()
-    const kqm = await saved(four, text)
-    expect(kqm.attacks).toEqual(plain.attacks)
-    expect(kqm.rotationTime).toBe(plain.rotationTime)
-    const { members = {} } = kqm.energyCalculator ?? {}
+    const { kqm } = await saved(four, text)
+    expect(kqm!.attacks).toEqual(plain!.attacks)
+    expect(kqm!.rotationTime).toBe(plain!.rotationTime)
+    const { members = {} } = kqm!.energyCalculator ?? {}
     expect(members.Zhongli).toBeUndefined()
     expect(members.Yelan?.edited ?? []).not.toContain('burstEvery')
     // (and the search played it so, with the fight's own settings)
@@ -289,12 +308,49 @@ describe('the ER settings of a saved row', () => {
 
   it('are the open tab’s for the open team’s own written rotation', async () => {
     setByHand()
-    const kqm = await saved(MEMBERS, TEXT)
+    const { kqm } = await saved(MEMBERS, TEXT)
     expect(runs[0]!.members.Yelan!.burstEvery).toBe(3)
-    expect(kqm.energyCalculator!.members.Yelan).toMatchObject({
+    expect(kqm!.energyCalculator!.members.Yelan).toMatchObject({
       burstEvery: 3,
       edited: ['burstEvery'],
     })
+  })
+
+  it.each([
+    false,
+    true,
+  ])('are worked out for the KQM tab where the open one has manual Energy Recharge: every Burst, as played (from KQM: %s)', async (kqmTab) => {
+    database.teams.setRotationField(openTeamId, 'Text', TEXT)
+    setByHand(kqmTab, 'manual')
+    const teamOpt = await saved(MEMBERS, TEXT, kqmTab)
+    // (one left from before it was set to manual counts for nothing)
+    expect(runs[0]!.members.Yelan!.burstEvery).toBe(1)
+    expect(teamOpt.energySource).toBe('manual')
+    const { energySource, energyCalculator } = teamOpt.kqm!
+    expect(energySource).toBe('calculator')
+    expect(kqmBurstEvery(teamOpt.kqm)).toBeUndefined()
+    for (const k of MEMBERS)
+      expect(energyCalculator!.members[k]).toMatchObject({
+        burstEvery: 1,
+        // (kept when its page works the rotation out)
+        edited: expect.arrayContaining(['burstEvery']),
+      })
+  })
+
+  it.each([
+    false,
+    true,
+  ])('keep the open tab’s fight on both tabs (from KQM: %s)', async (kqmTab) => {
+    built(database, 'Bennett')
+    setByHand(kqmTab)
+    const { energyCalculator, kqm } = await saved(four, text, kqmTab)
+    expect(runs[0]!.clearTime).toBe(60)
+    for (const calculator of [energyCalculator, kqm!.energyCalculator]) {
+      expect(calculator!.clearTime).toBe(60)
+      expect(calculator!.members.Yelan!.edited ?? []).not.toContain(
+        'burstEvery'
+      )
+    }
   })
 })
 
@@ -305,7 +361,6 @@ describe('a row with a Traveler not owned, another being built', () => {
   ]
   it('is saved after another with it, and again once its team is deleted', async () => {
     built(database, 'TravelerGeo')
-    database.chars.set('TravelerGeo', { level: 80 })
     const { rows } = await findBestTeams({
       run: async (a: RunArgs) => resultOf(a, 50000),
       database,
@@ -332,6 +387,9 @@ describe('a row with a Traveler not owned, another being built', () => {
     )
     expect(one!.sources.TravelerAnemo!.kind).toBe('tc')
     const id = await saveBestTeam(database, one!, opts)
+    const { lockedWeapons: locks, constellations: cons } =
+      database.teams.get(id)!.teamOpt!.kqm!
+    const first = { lockedWeapons: locks, constellations: cons }
     await saveBestTeam(database, two!, opts)
     database.teams.remove(id)
     const again = await saveBestTeam(database, one!, opts)
@@ -341,6 +399,11 @@ describe('a row with a Traveler not owned, another being built', () => {
         (d) => database.teamChars.get(d!.teamCharId)!.key === 'TravelerAnemo'
       )!
     expect(database.buildTcs.get(buildTcId)!.characterKey).toBe('TravelerAnemo')
+    // (with the settings of the first save: KQM's weapons, its constellation)
+    const { lockedWeapons, constellations } =
+      database.teams.get(again)!.teamOpt!.kqm!
+    expect(lockedWeapons?.TravelerAnemo).toBeUndefined()
+    expect({ lockedWeapons, constellations }).toEqual(first)
   })
 })
 

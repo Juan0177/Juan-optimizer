@@ -132,7 +132,7 @@ it('with random hits and three TC members', async () => {
   await searchAndSave(WANDERER, WANDERER_TEXT, ['Wanderer'])
 })
 
-describe('the open team’s own written rotation, a Burst set by hand to one rotation in three', () => {
+describe('the open team’s own written rotation', () => {
   /** What the KQM tab shows once run on the saved team: it has no figure of its own before */
   async function shownOnKqm(database: ArtCharDatabase, teamId: string) {
     const { gender, i18n } = testNames()
@@ -159,9 +159,11 @@ describe('the open team’s own written rotation, a Burst set by hand to one rot
   }
 
   it.each([
-    false,
-    true,
-  ])('from its tab (KQM Theorycrafting: %s)', async (kqm) => {
+    [false, 'calculator'],
+    [true, 'calculator'],
+    [false, 'manual'],
+    [true, 'manual'],
+  ] as const)('from its tab (KQM Theorycrafting: %s), a Burst set by hand to one rotation in three, Energy Recharge: %s', async (kqm, energySource) => {
     const { database, team } = testDatabase()
     // (a KQM run gives everyone a TC build)
     if (!kqm) for (const k of HU_TAO.slice(0, 3)) built(database, k)
@@ -181,10 +183,7 @@ describe('the open team’s own written rotation, a Burst set by hand to one rot
         burstEvery,
         edited: ['burstEvery'],
       })
-      const energy = {
-        energySource: 'calculator' as const,
-        energyCalculator: calculator,
-      }
+      const energy = { energySource, energyCalculator: calculator }
       database.teams.set(openTeamId, (t) => {
         t.teamOpt = initTeamOpt()
         // (the other tab keeps the measured one)
@@ -222,9 +221,11 @@ describe('the open team’s own written rotation, a Burst set by hand to one rot
     const ratio =
       (kqm ? await shownOnKqm(database, teamId) : shown(database, teamId)) /
       row.dps
-    console.info('written', kqm, row.dps, ratio)
+    console.info('written', kqm, energySource, row.dps, ratio)
     expect(ratio).toBeCloseTo(1, 3)
-    // (the cadence counts: at every rotation it is another figure)
-    expect(Math.abs((await search(1)).dps / row.dps - 1)).toBeGreaterThan(0.01)
+    // (the cadence counts: at every rotation it is another figure; with manual it is not played)
+    const everyBurst = Math.abs((await search(1)).dps / row.dps - 1)
+    if (energySource === 'calculator') expect(everyBurst).toBeGreaterThan(0.01)
+    else expect(everyBurst).toBeLessThan(1e-9)
   })
 })

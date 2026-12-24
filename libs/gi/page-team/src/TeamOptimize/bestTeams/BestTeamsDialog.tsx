@@ -295,8 +295,13 @@ function OpenDialog({
               done &&
               onSave &&
               ((row) =>
-                saveKeepingResult(database, teamId, kqm, i18n.language, () =>
-                  onSave(row)
+                saveKeepingResult(
+                  database,
+                  teamId,
+                  kqm,
+                  i18n.language,
+                  done.made,
+                  () => onSave(row)
                 ).catch((e) => {
                   if (e instanceof DataChanged) markChanged()
                   throw e

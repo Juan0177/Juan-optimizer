@@ -213,15 +213,22 @@ export function candidateSettings(
     keepTeammates: _kept,
     ...saved
   } = view.kqm ?? defaultTeamOptKqm
-  const kqm: TeamOptKqm = { ...saved, standard }
-  // (else only the fight's own settings: a Burst cadence set by hand would stay through every sync)
-  if (kqm.energyCalculator && !ownRotation)
-    kqm.energyCalculator = {
-      ...kqm.energyCalculator,
-      members: {},
-      opening: undefined,
-      timeline: undefined,
-    }
+  const { energySource, energyCalculator } = (kqmTab ? view.kqm : view) ?? {}
+  const kqm: TeamOptKqm = {
+    ...saved,
+    standard,
+    // (else only the fight's own settings: a Burst cadence set by hand would stay through every sync,
+    // and with manual Energy Recharge the tab plays none)
+    energyCalculator:
+      energyCalculator && !(ownRotation && energySource === 'calculator')
+        ? {
+            ...energyCalculator,
+            members: {},
+            opening: undefined,
+            timeline: undefined,
+          }
+        : energyCalculator,
+  }
   if (open) {
     kqm.enemy = enemyOfTeam(scopedEnemyTeam(open, kqmTab ? 'kqm' : 'team'))
     if (!kqmTab || !kqm.teamConditional)
