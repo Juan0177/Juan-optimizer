@@ -1,0 +1,146 @@
+// juanlab: find the best teams, one team's run: set up once, its TC builds shared with the next ones
+import type {
+  KqmBuild,
+  KqmResult,
+  optimizeTeamKqm,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  kqmBuildWorkers,
+  kqmWeapons,
+} from '@genshin-optimizer/engine/optimizers/kqm'
+import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { KqmStandard } from '@genshin-optimizer/gi/solver'
+import { kqmStandardId } from '@genshin-optimizer/gi/solver'
+import type { candidateTeams } from './candidates'
+import type { CandidateTeam, NoTeam, SearchSetting } from './candidateTeam'
+import { prepareTeam } from './candidateTeam'
+import type { Stage } from './searchClock'
+import type { BestTeamRow } from './searchRows'
+import { rowOf } from './searchRows'
+import { ESTIMATE_RUN, FULL_RUN } from './searchSizes'
+
+export type Candidate = Awaited<
+  ReturnType<typeof candidateTeams>
+>['candidates'][number]
+
+export type RunOutcome =
+  | { kind: 'row'; row: BestTeamRow; team: CandidateTeam }
+  | { kind: 'dropped'; why: NoTeam | 'failed' }
+  | { kind: 'cancelled' }
+
+/** A shared TC build's key: it never crosses standards or constellations */
+export const tcCacheKey = (
+  characterKey: CharacterKey,
+  standard: KqmStandard,
+  constellation: number
+): string => `${characterKey}|C${constellation}|${kqmStandardId(standard)}`
+
+/**
+ * Runs teams one at a time. A team is set up once per `setting` object (by identity: the same
+ * settings in a new object set it up again); the TC builds found start the short runs of every
+ * setting. Never throws for a team that cannot be calculated. The caller releases the workers
+ */
+export function createTeamRunner({
+  run,
+  isCancelled,
+  isOpen,
+  clock,
+}: {
+  run: typeof optimizeTeamKqm
+  isCancelled: () => boolean
+  /** Whether it is the open team */
+  isOpen: (candidate: Pick<Candidate, 'members'>) => boolean
+  /** Times the runs that tell how long the next ones take */
+  clock?: { run(stage: Stage): () => void }
+}) {
+  const prepared = new WeakMap<SearchSetting, Map<Candidate, CandidateTeam>>()
+  const teamsOf = (setting: SearchSetting) => {
+    let teams = prepared.get(setting)
+    if (!teams) prepared.set(setting, (teams = new Map()))
+    return teams
+  }
+  const cache = new Map<string, KqmBuild>()
+  const cacheKeyOf = (
+    { standard }: SearchSetting,
+    team: CandidateTeam,
+    k: CharacterKey
+  ) => tcCacheKey(k, standard, team.teamOpt.kqm?.constellations?.[k] ?? 0)
+  /** The builds found for its TC members, but those with a weapon this team does not allow them */
+  const knownBuilds = (setting: SearchSetting, team: CandidateTeam) =>
+    Object.fromEntries(
+      team.tc.flatMap((k) => {
+        const build = cache.get(cacheKeyOf(setting, team, k))
+        const allowed =
+          build &&
+          kqmWeapons(k, team.teamOpt.kqm).some(
+            (w) =>
+              w.key === build.weapon.key &&
+              w.refinement === build.weapon.refinement
+          )
+        return allowed ? [[k, build]] : []
+      })
+    ) as KqmResult['builds']
+
+  return {
+    /** One run of a team */
+    async calculate(
+      setting: SearchSetting,
+      candidate: Candidate,
+      stage: Stage
+    ): Promise<RunOutcome> {
+      const { work, gender, standard } = setting
+      const taken = clock?.run(stage)
+      let player: ReturnType<CandidateTeam['player']> | undefined
+      try {
+        const teams = teamsOf(setting)
+        let team = teams.get(candidate)
+        if (!team) {
+          const { members, rotation } = candidate
+          const made = await prepareTeam(setting, members, rotation)
+          if (typeof made === 'string') return { kind: 'dropped', why: made }
+          teams.set(candidate, (team = made))
+        }
+        if (isCancelled()) return { kind: 'cancelled' }
+        player = team.player(stage)
+        const result = await run({
+          builders: kqmBuildWorkers,
+          database: work,
+          teamId: team.teamId,
+          gender,
+          teamOpt: team.teamOpt,
+          own: team.own,
+          replay: player.replay,
+          isCancelled,
+          // (a full run is never started from builds: it would skip its rankings)
+          ...(stage === 'full'
+            ? FULL_RUN
+            : { ...ESTIMATE_RUN, from: knownBuilds(setting, team) }),
+        })
+        const row =
+          result &&
+          rowOf(work, team, gender, standard, result, {
+            members: candidate.members,
+            rotation: candidate.rotation,
+            // (real builds are only scored, as Team optimize does: that is their full run)
+            stage: team.tc.length ? stage : 'full',
+            current: isOpen(candidate),
+          })
+        if (!row) return { kind: 'dropped', why: 'failed' }
+        if (stage === 'full' || team.tc.length) taken?.()
+        for (const k of team.tc) {
+          const build = row.result.builds[k]
+          if (build) cache.set(cacheKeyOf(setting, team, k), build)
+        }
+        return { kind: 'row', row, team }
+      } catch (e) {
+        if (e instanceof TeamOptCancelled || isCancelled())
+          return { kind: 'cancelled' }
+        console.error(e)
+        return { kind: 'dropped', why: 'failed' }
+      } finally {
+        player?.close()
+      }
+    },
+  }
+}
