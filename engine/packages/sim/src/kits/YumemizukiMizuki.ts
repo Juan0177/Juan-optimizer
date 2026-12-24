@@ -44,6 +44,8 @@ const DREAM = 300
 const CLOUD_FIRST = 18
 const CLOUD_INTERVAL = 44
 const CLOUD_TRAVEL = 30
+/** With no enemy in range a cloud is tried again every 0.25 s (game files, gcsim's skip_ticks) */
+const CLOUD_RETRY = 15
 /** A1: a Swirl in Dreamdrifter extends it by 2.5 s (0.3 s ICD, twice per Dreamdrifter) */
 const A1_EXTEND = 150
 const A1_ICD = 18
@@ -51,8 +53,15 @@ const A1_MAX = 2
 /** A4: others' Pyro/Hydro/Electro/Cryo hits give her EM +100 for 4 s (0.3 s ICD) */
 const A4_ICD = 18
 const A4_DURATION = 240
-/** Revelation: a Swirl she triggers on the field enhances her next cloud (2.5 s ICD) */
+/**
+ * Revelation (game files): a Swirl she triggers on the field enhances her next cloud (2.5 s ICD).
+ * It takes effect 0.25 s later, is spent 0.25 s after the cloud hits, and stays 0.7 s past
+ * Dreamdrifter's end for a cloud in the air. The extra attack comes 0.2 s after the cloud.
+ */
 const REVELATION_ICD = 150
+const REVELATION_DELAY = 15
+const REVELATION_LINGER = 42
+const REVELATION_ATTACK = 12
 /** C1: Twenty-Three Nights' Awaiting: 3 s every 3.5 s, from 4f */
 const C1_FIRST = 4
 const C1_INTERVAL = 210
@@ -95,8 +104,8 @@ interface MizukiState {
   a1IcdUntil: number
   /** A4: the ICD of its EM buff (hits by others) */
   a4IcdUntil: number
-  /** Revelation: the next cloud is enhanced, and its ICD */
-  revelation: boolean
+  /** Revelation: from when a cloud that hits is enhanced (undefined: none is), and its ICD */
+  revelation?: number
   revelationIcdUntil: number
   /** C1: the enemy has Twenty-Three Nights' Awaiting (id of the current application) */
   c1Gen: number
@@ -132,8 +141,9 @@ function endDream(c: SimContext, s: MizukiState) {
   if (s.dreamEnd === undefined) return
   s.dreamEnd = undefined
   s.src = -1
-  // Revelation's pending enhancement is lost with the state
-  s.revelation = false
+  c.at(REVELATION_LINGER, (c2) => {
+    if (!dreaming(s, c2.now)) s.revelation = undefined
+  })
   setDream(c, false)
   setC1(c, s, false)
 }
@@ -160,19 +170,17 @@ function setC1(c: SimContext, s: MizukiState, on: boolean) {
 function cloud(c: SimContext, s: MizukiState, src: number) {
   if (s.src !== src || !dreaming(s, c.now)) return
   if (c.now < s.outOfRangeUntil) {
-    // Acquire the target on return. The next cloud's interval starts at this delayed launch.
-    c.at(s.outOfRangeUntil - c.now, (next) => cloud(next, s, src))
+    // (the next cloud's interval starts at the launch it leads to)
+    c.atCharacter('YumemizukiMizuki', CLOUD_RETRY, (c2) => cloud(c2, s, src))
     return
   }
-  // A cloud can gain Revelation in flight from a Swirl caused by Mizuki's Burst.
-  // An enhancement it was launched with is kept if Dreamdrifter ends before impact.
-  const enhancedAtLaunch = s.revelation
-  s.revelation = false
   const statSnapshots = s.cloudSnapshot
   c.at(CLOUD_TRAVEL, (impact) => {
-    const enhancedInFlight = !enhancedAtLaunch && s.src === src && s.revelation
-    if (enhancedInFlight) s.revelation = false
-    const enhanced = enhancedAtLaunch || enhancedInFlight
+    const enhanced = s.revelation !== undefined && impact.now >= s.revelation
+    if (enhanced)
+      impact.at(REVELATION_DELAY, () => {
+        s.revelation = undefined
+      })
     impact.hit(0, {
       path: enhanced ? ['lockedPassive', 'skillContDmg'] : ['skill', 'contDmg'],
       tag: 'skill',
@@ -187,7 +195,8 @@ function cloud(c: SimContext, s: MizukiState, src: number) {
       talent: 'skill',
     })
     if (enhanced && (impact.radiance === 'swirl' || impact.hasStellarSwirl))
-      impact.hit(2, {
+      impact.hit(REVELATION_ATTACK, {
+        follows: impact.now,
         path: ['lockedPassive', 'skillContSsDmg'],
         tag: 'directStellarSwirl',
         element: 'anemo',
@@ -228,7 +237,6 @@ export const kit = defineKit({
     a1Left: 0,
     a1IcdUntil: -1,
     a4IcdUntil: -1,
-    revelation: false,
     revelationIcdUntil: -1,
     c1Gen: 0,
     c1On: false,
@@ -291,9 +299,13 @@ export const kit = defineKit({
         s.dreamEnd! += A1_EXTEND
       }
       // Revelation: her Swirl on the field enhances her next cloud
-      if (hit.onField === 'YumemizukiMizuki' && hit.t >= s.revelationIcdUntil) {
+      if (
+        hit.onField === 'YumemizukiMizuki' &&
+        hit.t >= s.revelationIcdUntil &&
+        s.revelation === undefined
+      ) {
         s.revelationIcdUntil = hit.t + REVELATION_ICD
-        s.revelation = true
+        s.revelation = hit.t + REVELATION_DELAY
       }
       return
     }
@@ -426,7 +438,6 @@ function act(
       s.dreamEnd = ctx.now + DREAM
       s.outOfRangeUntil = -1
       s.a1Left = A1_MAX
-      s.revelation = false
       setDream(ctx, true)
       ctx.at(DREAM, (c2) => dreamTimer(c2, s, src))
       ctx.hit(2, {

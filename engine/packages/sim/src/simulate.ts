@@ -5,6 +5,7 @@ import { ENLIGHTENED_CHARACTERS } from './enlightened'
 import { Health } from './health'
 import { sampleKitMeters } from './kitMeters'
 import { kitModels } from './kits'
+import { hitsWithin } from './lastRotation'
 import type { ParsedRotation } from './parse'
 import { parseRotation } from './parse'
 import type { PlayerSkill } from './playerSkill'
@@ -25,7 +26,6 @@ import type {
   KitModel,
   RotationCalculation,
   SimCountedBuff,
-  SimHit,
   TalentIndices,
 } from './types'
 import { FPS } from './types'
@@ -469,13 +469,7 @@ function simulateWith(
               : keptLoop
         ]
   const end = bounds[whole || keep === 'last2' ? rotations : keptLoop + 1]
-  const kept: SimHit[] = []
-  const keptIndex = new Map<number, number>()
-  all.forEach((hit, index) => {
-    if (hit.t < start || hit.t >= end) return
-    keptIndex.set(index, kept.length)
-    kept.push(hit)
-  })
+  const { hits: kept, index: keptIndex } = hitsWithin(all, start, end)
   const countedBuffs: SimCountedBuff[] = []
   for (const m of members) {
     const kit = kits[m]

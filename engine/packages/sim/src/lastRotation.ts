@@ -2,6 +2,22 @@ import type { SimulationResult } from './simulationTypes'
 import type { SimHit } from './types'
 
 /**
+ * The hits of the frames from `from` up to `end`, and where each one went by its index in `hits`.
+ * One set off by a hit of theirs is theirs too, on their last frame when it lands after them.
+ */
+export function hitsWithin(hits: readonly SimHit[], from: number, end: number) {
+  const index = new Map<number, number>()
+  const within: SimHit[] = []
+  hits.forEach((hit, i) => {
+    const at = hit.follows ?? hit.t
+    if (at < from || at >= end) return
+    index.set(i, within.length)
+    within.push(hit.t < end ? hit : { ...hit, t: end - 1 })
+  })
+  return { hits: within, index }
+}
+
+/**
  * The last of the kept rotations alone (what a timeline shows), from a run that kept several:
  * its hits (the counted buffs' hit indices remapped), actions, waits, swaps and auras; waits per
  * rotation (`stalls`, averaged). Each sample is cut the same way. A run that kept one: itself.
@@ -62,13 +78,7 @@ export function lastRotation(sim: SimulationResult): SimulationResult {
     end = lastFirst
   }
   const within = (t: number) => t >= from && t < end
-  const index = new Map<number, number>()
-  const hits: SimHit[] = []
-  sim.hits.forEach((h, i) => {
-    if (!within(h.t)) return
-    index.set(i, hits.length)
-    hits.push(h)
-  })
+  const { hits, index } = hitsWithin(sim.hits, from, end)
   const countedBuffs = sim.countedBuffs
     .map((b) => ({
       ...b,
