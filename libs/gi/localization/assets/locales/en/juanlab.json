@@ -2454,6 +2454,7 @@
     "current": "Current team",
     "details": "Details",
     "save": "Save as a new team",
-    "saveFailed": "Team not saved. Try again."
+    "saveFailed": "Team not saved. Try again.",
+    "saveStale": "Recalculate before saving: the builds have changed"
   }
 }

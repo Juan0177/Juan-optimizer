@@ -26,6 +26,7 @@ const mocks = vi.hoisted(() => ({
   findBestTeams: vi.fn(),
   searchMainRolls: vi.fn(),
   loadRotationLibrary: vi.fn(),
+  language: { now: 'en' },
 }))
 vi.mock('./search', () => ({ findBestTeams: mocks.findBestTeams }))
 vi.mock('./mainRolls', () => ({ searchMainRolls: mocks.searchMainRolls }))
@@ -72,7 +73,15 @@ vi.mock('react-i18next', async (importOriginal) => {
     }
     return {
       t,
-      i18n: { t, language: 'en', resolvedLanguage: 'en' },
+      i18n: {
+        t,
+        get language() {
+          return mocks.language.now
+        },
+        get resolvedLanguage() {
+          return mocks.language.now
+        },
+      },
       ready: true,
     }
   }
@@ -120,6 +129,10 @@ configure({ asyncUtilTimeout: 10_000 })
 // (from here: a test file's own import would come before the mock)
 export const useTexts = (ns: string) => useTranslation(ns)
 export const { findBestTeams, searchMainRolls, loadRotationLibrary } = mocks
+/** (the texts stay English) */
+export const setLanguage = (language: string) => {
+  mocks.language.now = language
+}
 export const MAIN_ROLLS = {
   rolls: 28,
   raw: 27.6,
@@ -133,6 +146,7 @@ export let onClose: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
   localStorage.clear()
+  setLanguage('en')
   const made = testDatabase()
   database = made.database
   teamId = made.team(libraryTeam, TEXT)
@@ -232,6 +246,7 @@ export function outcome(
       failed: 0,
       noWeapon: 0,
       notTried: 0,
+      outOfTime: 0,
     },
     interrupted: false,
     budgetCut: false,

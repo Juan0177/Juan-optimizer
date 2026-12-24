@@ -9,14 +9,11 @@ import type { BestTeamsOutcome } from './search'
 import type { BestTeamRow } from './searchRows'
 import { shownRows, TOP } from './shownRows'
 
-/** Candidates the time left without an estimate. (optional until the search has it: `left.outOfTime`) */
-const outOfTime = (left: BestTeamsOutcome['left'] | undefined) =>
-  (left as { outOfTime?: number } | undefined)?.outOfTime ?? 0
-
 export function BestTeamsResults({
   rows,
   outcome,
   stale,
+  changed,
   openTeamId,
   onSave,
 }: {
@@ -25,6 +22,8 @@ export function BestTeamsResults({
   outcome?: BestTeamsOutcome
   /** Made with another choice than the one shown now, or from data changed since */
   stale: boolean
+  /** From data changed since: today's builds are not those of the rows */
+  changed: boolean
   openTeamId: string
   onSave?: (row: BestTeamRow) => void | Promise<void>
 }) {
@@ -46,7 +45,7 @@ export function BestTeamsResults({
         ].join(', ')
       : undefined
   const close = outcome && top.length ? outcome.close : 0
-  const late = outOfTime(left)
+  const late = left?.outOfTime ?? 0
   const notes = [
     top.length ? fewer : undefined,
     late > 0 ? t('bestTeams.budgetCut', { n: late }) : undefined,
@@ -103,6 +102,7 @@ export function BestTeamsResults({
               best={shown[0]!.row}
               openTeamId={openTeamId}
               running={!outcome}
+              changed={changed}
               onSave={onSave}
             />
           ))}

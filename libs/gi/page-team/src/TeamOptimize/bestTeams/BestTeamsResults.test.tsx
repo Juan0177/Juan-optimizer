@@ -20,7 +20,6 @@ import {
   second,
   third,
 } from './dialogTestKit'
-import type { BestTeamsOutcome } from './search'
 import { libraryTeam, TEXT } from './testTeams'
 
 describe('the results', () => {
@@ -274,7 +273,7 @@ describe('the results', () => {
           noWeapon: 3,
           notTried: 5000,
           outOfTime: 9,
-        } as BestTeamsOutcome['left'],
+        },
       })
     )
     await open()
@@ -295,7 +294,7 @@ describe('the results', () => {
           ...outcome().left,
           notTried: 5000,
           outOfTime: 0,
-        } as BestTeamsOutcome['left'],
+        },
       })
     )
     await open()

@@ -2,10 +2,12 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import {
+  frameDataKey,
   manualAttacksKey,
   readStored,
   writtenRotationOf,
 } from '../rotationStore'
+import { savedLoadout } from './savedLoadout'
 import type { BestTeamsOutcome } from './search'
 import { shownRows } from './shownRows'
 
@@ -18,6 +20,8 @@ export interface KeptResult {
   at: number
   /** The data it was made from (`dataStamp`) */
   data: string
+  /** The language its rotations name the characters in */
+  language: string
 }
 
 let kept:
@@ -29,7 +33,7 @@ let kept:
     })
   | undefined
 
-/** One result only, of its database, open team and tab. Its rows are plain data, those shown only */
+/** One result only, of its database, open team, tab and language. Its rows are plain data, those shown only */
 export function keepResult(
   database: ArtCharDatabase,
   teamId: string,
@@ -50,11 +54,13 @@ export function keepResult(
 export const keptResult = (
   database: ArtCharDatabase,
   teamId: string,
-  kqm: boolean
+  kqm: boolean,
+  language: string
 ): KeptResult | undefined =>
   kept?.database.deref() === database &&
   kept.teamId === teamId &&
-  kept.kqm === kqm
+  kept.kqm === kqm &&
+  kept.language === language
     ? kept
     : undefined
 
@@ -67,6 +73,9 @@ const RECORDED = ['Played', 'Copied']
  */
 export function dataStamp(database: ArtCharDatabase, teamId: string): string {
   const { chars, weapons, arts, builds, teamChars, teams, gender } = database
+  const team = teams.get(teamId)
+  const members = team?.loadoutData ?? []
+  const idOf = new Map(teamChars.entries.map(([id, value]) => [value, id]))
   return hash(
     JSON.stringify(
       [
@@ -74,14 +83,18 @@ export function dataStamp(database: ArtCharDatabase, teamId: string): string {
         chars.entries,
         weapons.entries,
         arts.entries,
-        builds.entries,
-        teamChars.entries,
-        // (of the other teams: their members, builds and rotations)
-        teams.entries.map(([id, team]) =>
-          id === teamId ? team : { ...team, teamOpt: undefined, id }
+        team,
+        members.map(
+          (m) => m && [teamChars.get(m.teamCharId), builds.get(m.buildId)]
         ),
+        // (all that is read of the other teams: whose switches and bonus stats each character has)
+        chars.keys.map((key) => {
+          const used = savedLoadout(database, key, teamId)?.teamChar
+          return used && [key, idOf.get(used), used]
+        }),
         writtenRotationOf(database, teamId),
         readStored(database, manualAttacksKey(teamId)),
+        readStored(database, frameDataKey),
       ],
       (key, value) =>
         key === 'lastEdit' || key === 'lock' || RECORDED.includes(key)
@@ -114,9 +127,10 @@ export async function saveKeepingResult(
   database: ArtCharDatabase,
   teamId: string,
   kqm: boolean,
+  language: string,
   save: () => void | Promise<void>
 ) {
-  const result = keptResult(database, teamId, kqm)
+  const result = keptResult(database, teamId, kqm, language)
   const current = result && result.data === dataStamp(database, teamId)
   await save()
   if (current) result.data = dataStamp(database, teamId)

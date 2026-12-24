@@ -7,9 +7,12 @@ import { numSx } from '../ui'
 /** A real build: a filled chip. A TC build: a dashed outline, with its rolls once it is made */
 export function SourceChip({
   own,
+  changed,
   rolls,
 }: {
   own: boolean
+  /** Its build may have changed since: nothing is said of it */
+  changed?: boolean
   rolls?: { rolls: number; asked: number }
 }) {
   const { t } = useTranslation('juanlab')
@@ -22,7 +25,11 @@ export function SourceChip({
     <Box
       component="span"
       title={
-        own ? t('bestTeams.buildTip') : whole && t('bestTeams.tcOfTip', whole)
+        own
+          ? changed
+            ? undefined
+            : t('bestTeams.buildTip')
+          : whole && t('bestTeams.tcOfTip', whole)
       }
       sx={{
         display: 'inline-block',

@@ -96,9 +96,12 @@ function sourceLink(url: string | undefined): string | undefined {
 export function BestTeamDetails({
   row,
   openTeamId,
+  changed,
 }: {
   row: BestTeamRow
   openTeamId: string
+  /** The own members' builds are no longer those of its figures: they are not shown */
+  changed: boolean
 }) {
   const { t, i18n } = useTranslation(['juanlab', 'charNames_gen'])
   const { gender } = useDBMeta()
@@ -131,6 +134,7 @@ export function BestTeamDetails({
           characterKey={k}
           name={nameOf(k)}
           openTeamId={openTeamId}
+          changed={changed}
         />
       ))}
       <Box sx={{ borderTop: hairline, pt: 1.25, pb: 0.5, minWidth: 0 }}>
@@ -178,19 +182,24 @@ function Member({
   characterKey,
   name,
   openTeamId,
+  changed,
 }: {
   row: BestTeamRow
   characterKey: CharacterKey
   name: string
   openTeamId: string
+  changed: boolean
 }) {
   const { t, i18n } = useTranslation('juanlab')
   const { t: tPage } = useTranslation('page_team')
   const database = useDatabase()
-  const gear = gearOf(database, row, characterKey, openTeamId)
   const energy = row.result.energyRecharge[characterKey]
   const source = row.sources[characterKey]
-  const savedIn = source?.kind === 'own' ? source.team : undefined
+  const hidden = changed && source?.kind === 'own'
+  const gear = hidden
+    ? undefined
+    : gearOf(database, row, characterKey, openTeamId)
+  const savedIn = source?.kind === 'own' && !hidden ? source.team : undefined
   return (
     <Box
       role="group"
@@ -218,7 +227,7 @@ function Member({
             {`R${gear.weapon.refinement}`}
           </Piece>
         ) : (
-          '–'
+          !hidden && '–'
         )}
       </div>
       <div className="cell">

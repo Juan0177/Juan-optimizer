@@ -167,7 +167,14 @@ export type SearchState =
 const notStarted = (rollKey: string): BestTeamsOutcome => ({
   rows: [],
   tried: 0,
-  left: { noRotation: 0, conflicts: 0, failed: 0, noWeapon: 0, notTried: 0 },
+  left: {
+    noRotation: 0,
+    conflicts: 0,
+    failed: 0,
+    noWeapon: 0,
+    notTried: 0,
+    outOfTime: 0,
+  },
   interrupted: true,
   budgetCut: false,
   close: 0,
@@ -182,7 +189,9 @@ export function useSearch(teamId: string, kqm: boolean) {
   const database = useDatabase()
   const { gender } = useDBMeta()
   const { i18n } = useTranslation('charNames_gen')
-  const [before] = useState(() => keptResult(database, teamId, kqm))
+  const [before] = useState(() =>
+    keptResult(database, teamId, kqm, i18n.language)
+  )
   const [state, setState] = useState<SearchState>(() =>
     before
       ? {
@@ -205,6 +214,7 @@ export function useSearch(teamId: string, kqm: boolean) {
     async (choice: SearchChoice, library: RotationLibrary | null) => {
       if (run.current && !run.current.gone) return
       const own = { cancelled: false, gone: false }
+      const { language } = i18n
       run.current = own
       const set = (next: SearchState) => {
         if (!own.gone) setState(next)
@@ -243,6 +253,7 @@ export function useSearch(teamId: string, kqm: boolean) {
             ...result,
             main: choice.main,
             data: found.data,
+            language,
           } satisfies KeptResult)
         set({
           kind: 'done',

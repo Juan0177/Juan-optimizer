@@ -17,10 +17,13 @@ import {
   heldSearch,
   open,
   outcome,
+  row,
   rows,
   search,
+  setLanguage,
   teamId,
 } from './dialogTestKit'
+import { built } from './testRuns'
 import { libraryTeam } from './testTeams'
 
 const noResults = () =>
@@ -72,6 +75,10 @@ describe('the results, once the dialog closes', () => {
         database.teams.set(teamId, (team) => {
           team.loadoutData.pop()
         }),
+    ],
+    [
+      'the frame data',
+      () => localStorage.setItem('teamOpt.frameData', '{"HuTao":{}}'),
     ],
   ]
   it.each(changes)('are marked when %s changed since', async (_, change) => {
@@ -164,5 +171,150 @@ describe('the results, once the dialog closes', () => {
     await held.end(outcome())
     await open()
     noResults()
+  })
+
+  it('are not those of another language', async () => {
+    const view = await open()
+    await search()
+    view.unmount()
+    setLanguage('it')
+    const other = await open()
+    noResults()
+    other.unmount()
+    setLanguage('en')
+    render(<Dialog />)
+    expect(rows()).toHaveLength(3)
+    expect(stale()).toBeNull()
+  })
+})
+
+describe('the results, once another team was edited', () => {
+  const [OLD, NEW] = [1_000_000_000_000, 2_000_000_000_000]
+  /** Another team with Bennett, who is owned and not in the open team */
+  const otherTeam = (atk: number, lastEdit: number) => {
+    const teamCharId = database.teamChars.new('Bennett', {
+      bonusStats: { atk },
+    } as never)
+    const id = database.teams.new({
+      name: `Team of ${atk}`,
+      lastEdit,
+      loadoutData: [{ teamCharId }] as never,
+    })
+    return { id, teamCharId }
+  }
+  const bonus = (teamCharId: string, atk: number) =>
+    database.teamChars.set(teamCharId, { bonusStats: { atk } } as never)
+  type Other = ReturnType<typeof otherTeam>
+  const edits: [string, boolean, (used: Other, unused: Other) => void][] = [
+    [
+      'another loadout is now the one used',
+      true,
+      (_, unused) => database.teams.set(unused.id, { lastEdit: NEW + 1 }),
+    ],
+    [
+      'the team of the one used is gone',
+      true,
+      (used) => database.teams.remove(used.id),
+    ],
+    [
+      'the one used has other bonus stats',
+      true,
+      (used) => {
+        bonus(used.teamCharId, 9)
+        database.teams.set(used.id, { lastEdit: NEW })
+      },
+    ],
+    [
+      'the one used stays the one edited last',
+      false,
+      (used) => database.teams.set(used.id, { lastEdit: NEW + 1 }),
+    ],
+    [
+      'one not used has other bonus stats',
+      false,
+      (used, unused) => {
+        bonus(unused.teamCharId, 9)
+        database.teams.set(unused.id, { name: 'renamed', lastEdit: OLD })
+        database.teams.set(used.id, { lastEdit: NEW })
+      },
+    ],
+  ]
+  it.each(edits)('%s: marked %s', async (_, marked, edit) => {
+    built(database, 'Bennett')
+    const unused = otherTeam(1, OLD)
+    const used = otherTeam(2, NEW)
+    const view = await open()
+    await search()
+    view.unmount()
+    edit(used, unused)
+    render(<Dialog />)
+    expect(rows()).toHaveLength(3)
+    expect(!!stale()).toBe(marked)
+  })
+})
+
+describe('a kept row', () => {
+  const details = async () => {
+    fireEvent.click(within(rows()[0]!).getByRole('button', { name: 'Details' }))
+    await within(rows()[0]!).findByRole('link')
+    return (name: string) =>
+      within(within(rows()[0]!).getByRole('group', { name }))
+  }
+  const save = () =>
+    within(rows()[0]!).getByRole('button', {
+      name: 'Save as a new team',
+    }) as HTMLButtonElement
+  const why = 'Recalculate before saving: the builds have changed'
+
+  it('of data changed since shows no gear of today’s and cannot be saved', async () => {
+    findBestTeams.mockResolvedValue(
+      outcome({
+        rows: [
+          row({
+            sources: {
+              ...row().sources,
+              Yelan: { kind: 'own', from: 'equipped', team: 'Abyss' },
+            },
+          }),
+        ],
+      })
+    )
+    const onSave = vi.fn()
+    const view = await open({ onSave })
+    await search()
+    view.unmount()
+    database.chars.set('Yelan', { constellation: 6 })
+    render(<Dialog onSave={onSave} />)
+    expect(stale()).toBeTruthy()
+    const member = await details()
+    const huTao = member('Hu Tao')
+    expect(huTao.queryByText(/StaffOfHoma/)).toBeNull()
+    expect(huTao.queryByText(/GladiatorsFinale/)).toBeNull()
+    expect(huTao.queryByText(/ATK/)).toBeNull()
+    expect(huTao.queryByText('–')).toBeNull()
+    expect(screen.queryByText(/^Effects saved in/)).toBeNull()
+    expect(screen.queryAllByTitle('Its real build, unchanged')).toHaveLength(0)
+    // (what the search itself made or worked out is still its own)
+    expect(member('Zhongli').getByText(/FavoniusLance/)).toBeTruthy()
+    expect(member('Yelan').getByText('ER 164.0% (180.0% needed)')).toBeTruthy()
+    expect(save().disabled).toBe(true)
+    fireEvent.click(save())
+    expect(onSave).not.toHaveBeenCalled()
+    expect(within(rows()[0]!).getByLabelText(why)).toBeTruthy()
+  })
+
+  it('of other choices only shows its gear and can be saved', async () => {
+    const onSave = vi.fn()
+    const view = await open({ onSave })
+    await search()
+    await choose('Good')
+    view.unmount()
+    await open({ onSave })
+    expect(stale()).toBeTruthy()
+    const member = await details()
+    expect(member('Hu Tao').getByText(/StaffOfHoma/)).toBeTruthy()
+    expect(screen.queryByLabelText(why)).toBeNull()
+    fireEvent.click(save())
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
   })
 })

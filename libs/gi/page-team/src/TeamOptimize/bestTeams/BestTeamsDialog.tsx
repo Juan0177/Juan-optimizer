@@ -38,7 +38,7 @@ export function BestTeamsDialog({ open, ...props }: Props & { open: boolean }) {
 }
 
 function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
-  const { t } = useTranslation('juanlab')
+  const { t, i18n } = useTranslation('juanlab')
   const database = useDatabase()
   const { state, start, stop, before } = useSearch(teamId, kqm)
   const chosen = useChoice(teamId, kqm, before?.main)
@@ -270,11 +270,14 @@ function OpenDialog({ onClose, teamId, kqm, onSave }: Props) {
             rows={rows}
             outcome={done?.outcome}
             stale={stale}
+            changed={!!done?.changed}
             openTeamId={teamId}
             onSave={
               onSave &&
               ((row) =>
-                saveKeepingResult(database, teamId, kqm, () => onSave(row)))
+                saveKeepingResult(database, teamId, kqm, i18n.language, () =>
+                  onSave(row)
+                ))
             }
           />
         </Box>

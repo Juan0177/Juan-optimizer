@@ -2,7 +2,14 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import { Box, Button, Collapse, Skeleton, Typography } from '@mui/material'
+import {
+  Box,
+  Button,
+  Collapse,
+  Skeleton,
+  Tooltip,
+  Typography,
+} from '@mui/material'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatGain, formatRateFull } from '../format'
@@ -62,6 +69,7 @@ export function BestTeamRowItem({
   best,
   openTeamId,
   running,
+  changed,
   onSave,
 }: {
   row: BestTeamRow
@@ -72,6 +80,8 @@ export function BestTeamRowItem({
   openTeamId: string
   /** The search goes on: its place may change */
   running: boolean
+  /** The builds it was made from are no longer the same */
+  changed: boolean
   onSave?: Save
 }) {
   const { t, i18n } = useTranslation(['juanlab', 'charNames_gen'])
@@ -99,7 +109,13 @@ export function BestTeamRowItem({
         }}
       >
         {row.members.map((k) => (
-          <Member key={k} characterKey={k} name={nameOf(k)} row={row} />
+          <Member
+            key={k}
+            characterKey={k}
+            name={nameOf(k)}
+            row={row}
+            changed={changed}
+          />
         ))}
       </Box>
       <Box
@@ -165,7 +181,7 @@ export function BestTeamRowItem({
             gap: 0.75,
           }}
         >
-          {onSave && <SaveButton row={row} onSave={onSave} />}
+          {onSave && <SaveButton row={row} changed={changed} onSave={onSave} />}
           <Button
             size="small"
             color="inherit"
@@ -197,7 +213,11 @@ export function BestTeamRowItem({
               <Warnings row={row} nameOf={nameOf} />
             </Box>
           )}
-          <BestTeamDetails row={row} openTeamId={openTeamId} />
+          <BestTeamDetails
+            row={row}
+            openTeamId={openTeamId}
+            changed={changed}
+          />
         </Suspense>
       </Collapse>
     </Box>
@@ -209,10 +229,12 @@ function Member({
   characterKey,
   name,
   row,
+  changed,
 }: {
   characterKey: CharacterKey
   name: string
   row: BestTeamRow
+  changed: boolean
 }) {
   const source = row.sources[characterKey]
   return (
@@ -248,6 +270,7 @@ function Member({
         {source && (
           <SourceChip
             own={source.kind === 'own'}
+            changed={changed}
             rolls={source.kind === 'tc' ? source : undefined}
           />
         )}
@@ -256,8 +279,16 @@ function Member({
   )
 }
 
-/** Saves the row as a team: once, unless it fails */
-function SaveButton({ row, onSave }: { row: BestTeamRow; onSave: Save }) {
+/** Saves the row as a team: once, unless it fails; never with builds that are not its own any more */
+function SaveButton({
+  row,
+  changed,
+  onSave,
+}: {
+  row: BestTeamRow
+  changed: boolean
+  onSave: Save
+}) {
   const { t } = useTranslation('juanlab')
   const [state, setState] = useState<'saving' | 'saved' | 'failed'>()
   const gone = useRef(false)
@@ -288,16 +319,20 @@ function SaveButton({ row, onSave }: { row: BestTeamRow; onSave: Save }) {
           {t('bestTeams.saveFailed')}
         </Typography>
       )}
-      <Button
-        size="small"
-        variant="contained"
-        color="secondary"
-        disabled={state === 'saving' || state === 'saved'}
-        startIcon={state === 'saved' ? <DrawnCheck /> : undefined}
-        onClick={save}
-      >
-        {t('bestTeams.save')}
-      </Button>
+      <Tooltip arrow title={changed ? t('bestTeams.saveStale') : ''}>
+        <span>
+          <Button
+            size="small"
+            variant="contained"
+            color="secondary"
+            disabled={changed || state === 'saving' || state === 'saved'}
+            startIcon={state === 'saved' ? <DrawnCheck /> : undefined}
+            onClick={save}
+          >
+            {t('bestTeams.save')}
+          </Button>
+        </span>
+      </Tooltip>
     </>
   )
 }
