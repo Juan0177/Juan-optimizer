@@ -60,12 +60,17 @@ export async function nextBuilds(
   if (count < 1 || own.size < allArtifactSlotKeys.length) return []
   const pace = pacer()
   const formulas = [objective, ...constraints.map((c) => c.value)]
-  const { columns, columnOf, valuesAt } = kqmProblem({
-    graph: kqmFormulaIR(formulas),
-    nTerms: formulas.length,
-    mins: [],
-    scales: [],
-  })
+  // (compiled: by default `valuesAt` walks the formulas, some 20 times slower)
+  const { columns, columnOf, valuesAt } = kqmProblem(
+    {
+      graph: kqmFormulaIR(formulas),
+      nTerms: formulas.length,
+      mins: [],
+      scales: [],
+    },
+    'auto',
+    'javascript'
+  )
   const width = columns.length
   const mins = constraints.map((c) => c.min)
 
