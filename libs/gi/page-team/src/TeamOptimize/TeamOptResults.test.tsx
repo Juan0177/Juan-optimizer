@@ -2,6 +2,8 @@
 
 import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import type {
+  TeamOptMemberOptions,
+  TeamOptPicks,
   TeamOptPickView,
   TeamOptResult,
 } from '@genshin-optimizer/engine/optimizers/team'
@@ -24,6 +26,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -368,6 +371,75 @@ it('shows the picked row with the team’s own figures, ranked by them, not the 
   ])
 })
 
+it('marks a set’s row only while its own build is shown, not another build in that set', () => {
+  const pieces = (goblet: string) => ({
+    flower: 'Gambler:flower',
+    plume: 'Gambler:plume',
+    sands: 'Gambler:sands',
+    goblet,
+    circlet: 'Gambler:circlet',
+  })
+  const baseline = makeResult()
+  const found = pieces('Gambler:goblet')
+  const result = makeResult({
+    options: {
+      Sandrone: {
+        best: baseline.after.total,
+        weapons: [],
+        sets: [
+          {
+            set: 'Gambler',
+            weaponId: 'w_wgs',
+            value: 4_900_000,
+            artifactIds: found,
+          },
+        ],
+      },
+    },
+  })
+  const row = (artifactIds: ReturnType<typeof pieces> | undefined) => {
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamOptTopBuilds
+          members={baseline.optimized}
+          result={result}
+          picks={{
+            Sandrone: { weaponId: 'w_wgs', set: 'Gambler', artifactIds },
+          }}
+          shown={{
+            builds: { ...baseline.builds, Sandrone: artifactIds ?? found },
+            weapons: baseline.weapons,
+            after: { ...baseline.after, total: 4_800_000 },
+            rotationTime: 20,
+          }}
+          rotationTime={20}
+          onPick={vi.fn()}
+          onCompare={vi.fn()}
+        />
+      </ThemeProvider>
+    )
+    const [, second] = within(
+      screen.getByRole('region', { name: 'Top builds' })
+    ).getAllByRole('button', { name: /^Rank \d/ })
+    const shown = {
+      label: second.getAttribute('aria-label'),
+      current: second.getAttribute('aria-pressed'),
+    }
+    cleanup()
+    return shown
+  }
+  const own = {
+    label: expect.stringMatching(/^Rank 2: 240,000/),
+    current: 'true',
+  }
+  expect(row(undefined)).toEqual(own)
+  expect(row(found)).toEqual(own)
+  expect(row(pieces('Instructor:goblet'))).toEqual({
+    label: expect.stringMatching(/^Rank 2: 245,000/),
+    current: 'false',
+  })
+})
+
 describe('the equipment rankings while a ranking runs', () => {
   const pieces = (set: string) => ({
     flower: `${set}:flower`,
@@ -615,6 +687,171 @@ describe('a ranking where only the picked equipment qualifies', () => {
     expect(column('Weapons').getByText('Rainslasher')).toBeTruthy()
     expect(screen.queryByText(ownWeaponOnly)).toBeNull()
     expect(screen.queryByText(noSets)).toBeNull()
+  })
+})
+
+// (player idea: another build of the same set can rank between the best one and the next set)
+describe('the other builds in the sets a member has', () => {
+  const pieces = (goblet: string) => ({
+    flower: 'Instructor:flower',
+    plume: 'Instructor:plume',
+    sands: 'Instructor:sands',
+    goblet,
+    circlet: 'Instructor:circlet',
+  })
+  const best = pieces('Instructor:goblet')
+  const other = pieces('Gambler:goblet')
+  const inspect = ({
+    sameSets = [
+      { weaponId: 'w_wgs', value: 5_000_000, artifactIds: best },
+      { weaponId: 'w_wgs', value: 4_950_000, artifactIds: other },
+    ],
+    picks = {},
+    view,
+  }: {
+    sameSets?: TeamOptMemberOptions['sameSets'] | null
+    picks?: TeamOptPicks
+    view?: TeamOptPickView
+  } = {}) => {
+    const onPicks = vi.fn()
+    const result = makeResult({
+      builds: { ...makeResult().builds, Sandrone: best },
+      rankedMembers: ['Sandrone'],
+      options: {
+        Sandrone: {
+          best: 5_000_000,
+          weapons: [
+            { weaponId: 'w_wgs', value: 5_000_000, artifactIds: best },
+            { weaponId: 'w_rain', value: 4_700_000, artifactIds: best },
+          ],
+          sets: [
+            {
+              set: 'Instructor',
+              weaponId: 'w_wgs',
+              value: 5_000_000,
+              artifactIds: best,
+            },
+            {
+              set: 'Gambler',
+              weaponId: 'w_wgs',
+              value: 4_500_000,
+              artifactIds: pieces('Gambler:goblet'),
+            },
+          ],
+          ...(sameSets && { sameSets }),
+        },
+      },
+    })
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamOptInspector
+          characterKey="Sandrone"
+          result={result}
+          optionsRunning={false}
+          session={async () => undefined}
+          picks={picks}
+          onPicks={onPicks}
+          view={view}
+          onView={vi.fn()}
+          rotationTime={20}
+        />
+      </ThemeProvider>
+    )
+    return onPicks
+  }
+  const column = (name = 'Artifact sets') =>
+    within(screen.getByRole('region', { name }))
+  const rows = () =>
+    column()
+      .getAllByRole('button')
+      .filter((b) => b.hasAttribute('aria-pressed'))
+  const byPieces = () =>
+    fireEvent.click(column().getByRole('radio', { name: 'Pieces' }))
+
+  it('are behind the sets, each by the pieces it has instead', () => {
+    inspect()
+    expect(rows()).toHaveLength(2)
+    expect(column().queryByText('Goblet')).toBeNull()
+    byPieces()
+    expect(rows().map((r) => r.getAttribute('aria-pressed'))).toEqual([
+      'true',
+      'false',
+    ])
+    expect(within(rows()[1]).getByText('Goblet')).toBeTruthy()
+    expect(within(rows()[0]).queryByText('Goblet')).toBeNull()
+  })
+  it('are picked by their very pieces', async () => {
+    const onPicks = inspect()
+    byPieces()
+    fireEvent.click(rows()[1])
+    await waitFor(() =>
+      expect(onPicks).toHaveBeenCalledWith({
+        Sandrone: { weaponId: 'w_wgs', artifactIds: other },
+      })
+    )
+  })
+  it('show the picked row’s own estimate until its team is played', () => {
+    inspect()
+    byPieces()
+    fireEvent.click(rows()[1])
+    expect(rows().map((r) => r.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+    ])
+    expect(rows()[0].textContent).toContain('100.0%')
+    expect(rows()[1].textContent).toContain('99.0%')
+  })
+  it('go back to the result by its own row', async () => {
+    const onPicks = inspect()
+    byPieces()
+    fireEvent.click(rows()[0])
+    await waitFor(() => expect(onPicks).toHaveBeenCalledWith({}))
+  })
+  it('keep their own figures on the way back, the page still at the last pick', () => {
+    const baseline = makeResult()
+    inspect({
+      view: {
+        builds: { ...baseline.builds, Sandrone: other },
+        weapons: baseline.weapons,
+        after: { ...baseline.after, total: 4_950_000 },
+        rotationTime: 20,
+      },
+    })
+    byPieces()
+    expect(rows().map((r) => r.getAttribute('aria-pressed'))).toEqual([
+      'true',
+      'false',
+    ])
+    expect(rows()[1].textContent).toContain('99.0%')
+    expect(within(rows()[1]).getByText('Goblet')).toBeTruthy()
+  })
+  it('are left for the best build when a weapon or a set is picked after', async () => {
+    const onPicks = inspect()
+    byPieces()
+    fireEvent.click(rows()[1])
+    fireEvent.click(
+      column('Weapons').getByRole('button', { name: /Rainslasher/ })
+    )
+    await waitFor(() =>
+      expect(onPicks).toHaveBeenLastCalledWith({
+        Sandrone: { weaponId: 'w_rain' },
+      })
+    )
+  })
+  it('are said to be none when only the build shown has the sets', () => {
+    inspect({
+      sameSets: [{ weaponId: 'w_wgs', value: 5_000_000, artifactIds: best }],
+    })
+    byPieces()
+    expect(rows()).toHaveLength(1)
+    expect(
+      column().getByText(/No other build of your free artifacts/)
+    ).toBeTruthy()
+  })
+  it('are not offered on a result ranked before they were', () => {
+    inspect({ sameSets: null })
+    expect(rows()).toHaveLength(2)
+    expect(column().queryByRole('radio', { name: 'Pieces' })).toBeNull()
   })
 })
 

@@ -222,7 +222,7 @@ export const bow1: WeaponModule[] = [
     // (15 s, once per 12 s): its hits on the field then deal 80–160% ATK Physical DMG a frame later,
     // once per 2 s, 3 times at most
     weapon: 'EndOfTheLine',
-    custom: ({ wears, ready, onFieldAt }) => {
+    custom: ({ holds, ready, onFieldAt, strike }) => {
       const flowrider = new Map<
         CharacterKey,
         { end: number; procs: number; next: number }
@@ -231,7 +231,7 @@ export const bow1: WeaponModule[] = [
         onAction: (ctx, actor, action) => {
           if (
             action.kind !== 'skill' ||
-            !wears(actor) ||
+            !holds(actor) ||
             onFieldAt(ctx.now) !== actor
           )
             return
@@ -251,7 +251,7 @@ export const bow1: WeaponModule[] = [
             return
           const f = ctx.characterFrame(k)
           if (f >= s.end || f < s.next) return
-          ctx.hit(1, {
+          strike(ctx, 1, {
             characterKey: k,
             path: ['weapon:EndOfTheLine', 'dmg'],
             tag: 'other',

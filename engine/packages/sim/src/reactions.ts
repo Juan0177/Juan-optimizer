@@ -666,26 +666,23 @@ export function elementalReactions({
       const auraValues = () => {
         const frozen = aura('frozen') > ZERO
         const cryo = aura('cryo') > ZERO || frozen
-        const sets = ctx.sets(hit.characterKey)
-        const strayer = (sets['BlizzardStrayer'] ?? 0) >= 4
+        const opens = (set: string) => ctx.opens(hit.characterKey, set)
         return {
           cryo: cryo ? 'on' : '',
           strayer: frozen ? 'frozen' : cryo ? 'cryo' : '',
-          hasStrayer: strayer,
+          hasStrayer: opens('BlizzardStrayer'),
           // Lavawalker / Thundersoother (gcsim AuraContains): the enemy affected by Pyro (or
           // Burning) / Electro
-          lavawalker:
-            (sets['Lavawalker'] ?? 0) >= 4
-              ? aura('pyro') > ZERO || aura('burning') > ZERO
-                ? 'on'
-                : ''
-              : undefined,
-          thundersoother:
-            (sets['Thundersoother'] ?? 0) >= 4
-              ? aura('electro') > ZERO
-                ? 'on'
-                : ''
-              : undefined,
+          lavawalker: opens('Lavawalker')
+            ? aura('pyro') > ZERO || aura('burning') > ZERO
+              ? 'on'
+              : ''
+            : undefined,
+          thundersoother: opens('Thundersoother')
+            ? aura('electro') > ZERO
+              ? 'on'
+              : ''
+            : undefined,
         }
       }
       // the team's state from now on (after this hit's reaction)

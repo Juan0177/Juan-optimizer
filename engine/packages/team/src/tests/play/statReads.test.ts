@@ -1,5 +1,10 @@
-/** A play's stat reads, kept between sets of builds, against the team calculated for each */
+/** A play's stat reads and hit damage, kept between sets of builds, against the team calculated for each */
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import {
+  parseRotation,
+  rotationAttacks,
+  simulateRotation,
+} from '@genshin-optimizer/engine/sim'
 import type {
   ArtifactSetKey,
   CharacterKey,
@@ -16,6 +21,7 @@ import {
   type LoadoutDatum,
   type TeamOptAttack,
 } from '@genshin-optimizer/gi/db'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { read } from '@genshin-optimizer/gi/wr'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -27,6 +33,7 @@ import {
   rotationCalculation,
   StatReadsKept,
 } from '../../rotationCalculation'
+import { attackDamageOutcomes } from '../../teamRotationHits'
 
 const MEMBERS = ['HuTao', 'Sucrose', 'Bennett', 'Furina'] as const
 const SETS: ArtifactSetKey[] = [
@@ -159,6 +166,56 @@ describe("a play's stat reads", () => {
         for (const onField of ['HuTao', 'Bennett'] as const)
           expect(calculate(stat[0], stat[1], stat[2], onField)).toBe(
             anew(overrides, stat, onField)
+          )
+    }
+  })
+
+  it("a hit's damage is that of each set of builds", () => {
+    const attacks = rotationAttacks(
+      simulateRotation({
+        rotation: parseRotation(
+          'Furina E Q -> Bennett E Q -> Sucrose E Q -> HuTao E N1 C N1 C Q',
+          MEMBERS.map((key) => ({ characterKey: key, name: key }))
+        ),
+        members: [...MEMBERS],
+        elements: Object.fromEntries(MEMBERS.map((m) => [m, getCharEle(m)])),
+        constellations: Object.fromEntries(MEMBERS.map((m) => [m, 6])),
+        repeats: 2,
+      }),
+      // (every buff on or off, as a play asks for a hit's damage)
+      () => '__timeline__'
+    )
+    const hits = MEMBERS.flatMap((member) =>
+      (attacks[member] ?? [])
+        .filter((a) => !a.reactionContributors?.length)
+        .map((attack) => [member, attack] as const)
+    )
+    for (const reaction of ['vaporize', undefined])
+      expect(hits.some(([, a]) => a.reaction === reaction)).toBe(true)
+    expect(hits.some(([, a]) => a.statSnapshots?.length)).toBe(true)
+    expect(hits.some(([, a]) => a.limits?.length)).toBe(true)
+    const shared = new StatReadsKept()
+    const sets = [builds(), builds()]
+    for (const at of [0, 1, 0]) {
+      const overrides = { arts: sets[at], mainStatAssumptionLevel: 0 }
+      const { damage } = rotationCalculation(
+        database,
+        teamId,
+        'F',
+        overrides,
+        shared
+      )
+      for (const [i, [member, attack]] of hits.entries())
+        if (i % 3 === at)
+          expect(damage!(member, attack)).toEqual(
+            attackDamageOutcomes(
+              database,
+              teamId,
+              'F',
+              member,
+              attack,
+              overrides
+            )
           )
     }
   })

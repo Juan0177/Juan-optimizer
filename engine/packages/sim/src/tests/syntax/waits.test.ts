@@ -1,8 +1,8 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
+import { lastRotation } from '../../lastRotation'
 import { parseRotation } from '../../parse'
-import { lastRotation } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
 
 describe('a wait typed halfway (a player report: the tab froze while adding a wait)', () => {

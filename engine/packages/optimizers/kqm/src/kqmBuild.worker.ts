@@ -1,20 +1,27 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { TeamSetup } from '@genshin-optimizer/engine/team'
 import {
   teamOptMembers,
   writtenKqmReplay,
 } from '@genshin-optimizer/engine/team'
+import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { type investmentEvaluator, investmentWorker } from './investment'
-import { buildKqmProblem } from './kqmBuild'
+import type { KqmBuilder } from './kqmBuild'
+import { createKqmBuilder } from './kqmBuild'
 import type { KqmBuildCommand, KqmBuildReply } from './kqmBuildPool'
+import { PLAYS_SENT, Recent, SETUPS_SENT } from './kqmBuildSent'
 
 /*
  * A KQM problem builder & investment evaluator (see `kqmBuildPool`): the page's database, copied
- * once per run (`data`), then builds KQM problems (`buildKqmProblem`) or runs full investment
+ * once per run (`data`), then builds KQM problems (`createKqmBuilder`) or runs full investment
  * evaluations (`investmentEvaluator`) across parallel worker threads.
  */
 let database: ArtCharDatabase | undefined
 let key: string | undefined
+let build: KqmBuilder | undefined
+let setups = new Recent<TeamSetup>(SETUPS_SENT)
+let plays = new Recent<TeamOpt['attacks']>(PLAYS_SENT)
 let dataError: string | undefined
 let replay: ReturnType<typeof writtenKqmReplay>
 let replayId: number | undefined
@@ -32,6 +39,9 @@ self.onmessage = ({ data }: MessageEvent<KqmBuildCommand>) => {
       replay = undefined
       replayId = undefined
       database = undefined
+      build = undefined
+      setups = new Recent(SETUPS_SENT)
+      plays = new Recent(PLAYS_SENT)
       key = undefined
       dataError = undefined
       investment = undefined
@@ -77,13 +87,12 @@ self.onmessage = ({ data }: MessageEvent<KqmBuildCommand>) => {
         return post({ type: 'error', id: data.id, message: dataError })
       if (!database || key !== data.key)
         return post({ type: 'missing', id: data.id })
+      const setup = setups.use(data.setup.id, data.setup.value)
+      const attacks = plays.use(data.attacks.id, data.attacks.value)
+      if (!setup || !attacks) return post({ type: 'missing', id: data.id })
       try {
-        const built = buildKqmProblem(
-          database,
-          data.teamId,
-          data.gender,
-          data.settings
-        )
+        build ??= createKqmBuilder(database)
+        const built = build(setup, { ...data.settings, attacks })
         // The builder owns these fresh arrays. The page keeps them for retries and other searches.
         const graph = built?.graph
         const transfer = graph
@@ -138,3 +147,4 @@ self.onmessage = ({ data }: MessageEvent<KqmBuildCommand>) => {
     }
   }
 }
+post({ type: 'ready' })

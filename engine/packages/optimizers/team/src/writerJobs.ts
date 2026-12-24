@@ -1,7 +1,7 @@
 import {
-  isSacrificialWeapon,
   parseRotation,
   STEADY_REPEATS,
+  WornGear,
 } from '@genshin-optimizer/engine/sim'
 import type {
   Snapshot,
@@ -127,10 +127,10 @@ async function withResetsTime(
   rotationTime: number,
   cancelled: () => boolean
 ) {
-  const { members, gear } = args.team
+  const gear = WornGear.of(args.team.gear)
   if (
     args.sacrificial !== false ||
-    !members.some((key) => isSacrificialWeapon(gear[key]?.weapon))
+    !args.team.members.some((member) => gear.sacrificial(member))
   )
     return undefined
   const played = await simulateWrittenAsync(

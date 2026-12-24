@@ -63,3 +63,4 @@ self.onmessage = ({ data }: MessageEvent<KqmWorkerCommand>) => {
     }
   }
 }
+postMessage({ type: 'ready' })

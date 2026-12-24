@@ -146,15 +146,7 @@ export const catalyst1: WeaponModule[] = [
     // 'timePassive' N is N stacks; its 'hitPassive' stays off. Its Normal Attack SPD +7.5% +2.5%
     // per refinement, for the weapon worn (a play change).
     weapon: 'TulaytullahsRemembrance',
-    custom: ({
-      members,
-      holds,
-      wears,
-      refinement,
-      window,
-      ready,
-      onFieldAt,
-    }) => {
+    custom: ({ members, holds, refinement, window, ready, onFieldAt }) => {
       const time = ['TulaytullahsRemembrance', 'timePassive']
       const hits = ['TulaytullahsRemembrance', 'hitPassive']
       const live = new Map<CharacterKey, { count: number }>()
@@ -174,7 +166,7 @@ export const catalyst1: WeaponModule[] = [
             window(k, time, '1', 0, 0)
             window(k, hits, '1', 0, 0)
           }
-          for (const k of members.filter(wears))
+          for (const k of members.filter(holds))
             window(
               k,
               ['TulaytullahsRemembrance', '_normalAttackSpeed'],
@@ -287,12 +279,13 @@ export const catalyst1: WeaponModule[] = [
       onHit(ctx, hit) {
         const k = hit.characterKey
         if (
-          api.wears(k) &&
+          api.holds(k) &&
           hit.onField === k &&
           hit.tag === 'normal' &&
           isDamage(hit.path)
         )
           ctx.stamina.cutCost(`WineAndSong ${k}`, {
+            weapon: 'WineAndSong',
             share: 0.12 + 0.02 * api.refinement(k),
             frames: 300,
             dashOnly: true,

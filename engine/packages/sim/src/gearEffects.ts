@@ -84,7 +84,10 @@ export interface GearEffects {
   /** The run ends at `t` (open windows close) */
   end(t: number): void
   /** The gear `k`'s HP turns on or off, at an HP ratio (only hits and snapshots carry it) */
-  hpStates(k: CharacterKey, hp: number): NonNullable<SimHit['states']>
+  hpStates(
+    k: CharacterKey,
+    hpRatio: () => number | undefined
+  ): NonNullable<SimHit['states']>
   /** Whether `k` is protected by a shield at `t` (a party shield while on the field, or its own) */
   shieldedAt(k: CharacterKey, t: number): boolean
   /**
@@ -148,17 +151,8 @@ export function gearEffects(
       return g.shards.length < before
     },
     canAssumeSacrificialReset: (ctx, k) =>
-      !!g.sacrificial &&
-      !!g.sac?.get(k) &&
-      ctx.characterFrame(k) >= (g.sacReady.get(k) ?? 0),
-    assumeSacrificialReset(ctx, k) {
-      const passive = g.sac?.get(k)
-      if (!g.sacrificial || !passive) return 'none'
-      const clock = ctx.characterFrame(k)
-      if (clock < (g.sacReady.get(k) ?? 0)) return 'cooldown'
-      g.sacReady.set(k, clock + passive.cooldown)
-      g.sacrificial.reset(k, ctx.now)
-      return 'reset'
-    },
+      !!g.resets?.canAssume(k, ctx.characterFrame(k)),
+    assumeSacrificialReset: (ctx, k) =>
+      g.resets?.assume(k, ctx.now, ctx.characterFrame(k)) ?? 'none',
   }
 }

@@ -17,6 +17,8 @@ import {
   weaponDisplayData,
 } from './registry'
 import { resonanceData } from './resonance'
+import type { WeaponChoice } from './weaponChoices'
+import { weaponChoicesData } from './weaponChoices'
 
 const sheetDataCache = new WeakMap<Data, WeakMap<Data, Data>>()
 function sheetDataOf(characterSheetData: Data, weaponSheetData: Data): Data {
@@ -47,16 +49,24 @@ function customSheetData(
   ])
 }
 
+const isChoices = (
+  weapon: ICachedWeapon | readonly WeaponChoice[]
+): weapon is readonly WeaponChoice[] => Array.isArray(weapon)
+
 export function charData(
   gender: GenderKey,
   useCustom: boolean,
   mainStatAssumptionLevel: number,
   charInfo: CharInfo,
-  weapon: ICachedWeapon,
+  /** Its weapon, or every one it may hold (`WeaponChoice`) */
+  weapon: ICachedWeapon | readonly WeaponChoice[],
   artifacts: ICachedArtifact[] | Data
 ): Data[] | undefined {
   const characterSheetData = characterData(charInfo.key, gender)
-  const weaponSheetData = weaponData(weapon.key)
+  const choices = isChoices(weapon)
+  const weaponSheetData = choices
+    ? weaponChoicesData(weapon)
+    : weaponData(weapon.key)
   if (!characterSheetData || !weaponSheetData) return undefined
 
   const sheetData = useCustom
@@ -68,7 +78,7 @@ export function charData(
   return [
     ...artifactData,
     dataObjForCharacterNew(charInfo, useCustom ? sheetData : undefined),
-    dataObjForWeapon(weapon),
+    choices ? {} : dataObjForWeapon(weapon),
     sheetData,
     common,
     resonanceData,

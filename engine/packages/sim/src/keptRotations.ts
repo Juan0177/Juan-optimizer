@@ -39,6 +39,7 @@ export function keptRotations(
   return {
     ...kept,
     hits: sim.hits.slice(skipped),
+    ...(sim.tried && { tried: sim.tried.filter((h) => within(h.t)) }),
     frames: end - start,
     start,
     rotationStarts: starts.slice(from),

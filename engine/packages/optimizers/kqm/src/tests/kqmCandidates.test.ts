@@ -18,8 +18,8 @@ import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { compareTeamKqm, optimizeTeamKqm } from '../kqm'
-import { kqmSets, optionOrder } from '../kqmArtifacts'
-import { createAttackCache, kqmProblemAttacks, kqmTopTeams } from '../kqmTeam'
+import { kqmArtData, kqmSets, optionOrder } from '../kqmArtifacts'
+import { kqmBuffKeep, kqmProblemAttacks, kqmTopTeams } from '../kqmTeam'
 import type { KqmBuild } from '../kqmTypes'
 import { KQM_ONE_COPY } from '../kqmWeaponSources'
 
@@ -119,6 +119,24 @@ describe('a candidate Archaic Petra', () => {
 })
 
 describe("a problem's attacks", () => {
+  /** A problem's attacks: `dyn`'s artifacts vary (its sets: `sets`), the others wear `state`'s */
+  const attacksOf = (
+    attacks: TeamOpt['attacks'],
+    dyn: CharacterKey,
+    state: Partial<Record<CharacterKey, KqmBuild>>,
+    sets?: ReadonlySet<string>
+  ) => {
+    const each = Object.entries(state) as [CharacterKey, KqmBuild][]
+    return kqmProblemAttacks(
+      attacks,
+      kqmBuffKeep({
+        dyn,
+        arts: Object.fromEntries(each.map(([k, b]) => [k, kqmArtData(b)])),
+        weapons: Object.fromEntries(each.map(([k, b]) => [k, b.weapon])),
+        sets,
+      })
+    )
+  }
   const build = (sets: KqmBuild['sets'], weapon: string): KqmBuild => ({
     weapon: { key: weapon as never, refinement: 1 },
     sets,
@@ -170,20 +188,18 @@ describe("a problem's attacks", () => {
     }
     // Odette's artifacts vary: her Noblesse is kept, Mizuki's VV (not on her) and Odette's
     // Thrilling Tales (not her weapon) are dropped, and the two attacks become one of 2 hits
-    const pruned = kqmProblemAttacks(attacks, 'Odette', state).Odette!
+    const pruned = attacksOf(attacks, 'Odette', state).Odette!
     expect(pruned).toHaveLength(1)
     expect(pruned[0].hits).toBe(2)
     expect(pruned[0].states?.map((s) => s.path[0])).toEqual(['NoblesseOblige'])
     // Mizuki wearing VV: her shred is kept, and the attacks stay apart
-    const withVV = kqmProblemAttacks(attacks, 'Odette', {
+    const withVV = attacksOf(attacks, 'Odette', {
       ...state,
       YumemizukiMizuki: build({ ViridescentVenerer: 4 }, 'BlackmarrowLantern'),
     }).Odette!
     expect(withVV).toHaveLength(2)
     // Mizuki's own sets vary in her problem: her VV states are kept
-    expect(
-      kqmProblemAttacks(attacks, 'YumemizukiMizuki', state).Odette
-    ).toHaveLength(2)
+    expect(attacksOf(attacks, 'YumemizukiMizuki', state).Odette).toHaveLength(2)
   })
 
   it('drops the limits of gear no build in it can have, and the member’s own sets outside its sets', () => {
@@ -210,33 +226,11 @@ describe("a problem's attacks", () => {
       ],
     }
     // Mizuki's VV limit (not on her) is dropped: the first two are one of 2 hits
-    const pruned = kqmProblemAttacks(attacks, 'Odette', state).Odette!
+    const pruned = attacksOf(attacks, 'Odette', state).Odette!
     expect(pruned.map((a) => a.hits)).toEqual([2, 1])
-    const cached = createAttackCache()
-    const first = cached(attacks, 'Odette', state)
-    expect(first.Odette).toEqual(pruned)
-    expect(
-      cached(attacks, 'Odette', {
-        ...state,
-        Odette: build({ BlizzardStrayer: 4 }, 'SacrificialSword'),
-      })
-    ).toBe(first)
-    expect(cached(structuredClone(attacks), 'Odette', state)).not.toBe(first)
-    expect(cached(attacks, 'YumemizukiMizuki', state)).not.toBe(first)
-    expect(
-      cached(
-        attacks,
-        'Odette',
-        state,
-        new Set(['GladiatorsFinale'])
-      ).Odette?.map((a) => a.hits)
-    ).toEqual([3])
-    for (let i = 0; i < 32; i++)
-      cached(structuredClone(attacks), 'Odette', state)
-    expect(cached(attacks, 'Odette', state)).not.toBe(first)
     expect(pruned[1].limits).toEqual([{ ...noblesse, hits: 0 }])
     // Odette's Noblesse outside her sets: dropped too, all three are one
-    const narrowed = kqmProblemAttacks(
+    const narrowed = attacksOf(
       attacks,
       'Odette',
       state,
@@ -244,7 +238,7 @@ describe("a problem's attacks", () => {
     ).Odette!
     expect(narrowed.map((a) => a.hits)).toEqual([3])
     // a limit on some of an attack's hits: those attacks stay apart (merged, it would cover fewer)
-    const partial = kqmProblemAttacks(
+    const partial = attacksOf(
       { Odette: [0, 1].map(() => attack([{ ...noblesse, hits: 1 }], 2)) },
       'Odette',
       state

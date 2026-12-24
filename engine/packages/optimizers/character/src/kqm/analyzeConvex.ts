@@ -111,6 +111,17 @@ function matchOneMinusUnit(
   return { p, k }
 }
 
+/** A linear node equal to `k * p` with `k > 0` (`p` as in the linear nodes) */
+function matchMultiple(
+  id: number,
+  folded: readonly FoldedNode[]
+): { p: number; k: number } | undefined {
+  const f = folded[id]
+  if (f.kind !== 'lin' || f.terms.size !== 1 || f.c !== 0) return undefined
+  const [[p, k]] = f.terms
+  return p >= 0 && k > 0 ? { p, k } : undefined
+}
+
 function isUnitMono(id: number, folded: readonly FoldedNode[]): boolean {
   const f = folded[id]
   return (
@@ -509,7 +520,10 @@ export function resolveConvexAdd(
     const m = extractMulFactors(key, stmts, folded)!
     if (m.constFactor <= 0) continue
     for (let j = 0; j < m.dynRefs.length; j++) {
-      const p = canon(m.dynRefs[j])
+      const { p, k } = matchMultiple(m.dynRefs[j], folded) ?? {
+        p: canon(m.dynRefs[j]),
+        k: 1,
+      }
       if (!negMuls.has(p) && !negBare.has(p)) continue
       const rest = m.dynRefs.filter((_, idx) => idx !== j)
       const allNonNeg = rest.every((r) => {
@@ -518,7 +532,7 @@ export function resolveConvexAdd(
       })
       if (!allNonNeg) continue
       const list = posMuls.get(p)
-      const item = { key, weight: w * m.constFactor, factors: rest }
+      const item = { key, weight: w * m.constFactor * k, factors: rest }
       if (list) list.push(item)
       else posMuls.set(p, [item])
     }

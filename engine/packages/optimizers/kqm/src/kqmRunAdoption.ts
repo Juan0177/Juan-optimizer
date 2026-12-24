@@ -10,6 +10,7 @@ import type { KqmRunRequest } from './kqm'
 import { buildId, kqmSetsId, kqmValues, optionOrder } from './kqmArtifacts'
 import type { Missed } from './kqmRunEnergyMoves'
 import { bestMissed, createKqmRunEnergyMoves } from './kqmRunEnergyMoves'
+import { createKqmRunEnergyPlans } from './kqmRunEnergyPlans'
 import type { KqmRunProblems } from './kqmRunProblems'
 import { playedKey } from './kqmRunProblems'
 import type { KqmRunSearches } from './kqmRunSearches'
@@ -19,7 +20,7 @@ import { kqmEnergyRequirement } from './kqmSettings'
 import type { Score } from './kqmSpace'
 import { better, gainOver } from './kqmSpace'
 import { ADOPTION_CONCURRENCY, runBounded } from './kqmTasks'
-import { kqmOwnSettings } from './kqmTeam'
+import { kqmOwnSettings, withoutTriedHits } from './kqmTeam'
 import type { KqmBuild, KqmResult } from './kqmTypes'
 import { KQM_ONE_COPY } from './kqmWeaponSources'
 
@@ -77,7 +78,9 @@ export function createKqmRunAdoption(
   } = runProblems
   const {
     descent,
+    judgeRough,
     lastChange,
+    lastRead,
     lastReplayed,
     narrowed,
     playBuilds,
@@ -85,7 +88,6 @@ export function createKqmRunAdoption(
     progress,
     quick,
     rankings,
-    sacrificialPlays,
     screenedOut,
     searchArtifacts,
     setSearches,
@@ -110,6 +112,9 @@ export function createKqmRunAdoption(
       ([j, b]) => !!b && lostOnOwnPlay.has(gearId(j as CharacterKey, b))
     )
 
+  const moves = createKqmRunEnergyMoves(runSettings, runProblems, runSearches, {
+    isLost,
+  })
   const {
     missedEnergyPair,
     missedFavonius,
@@ -117,7 +122,14 @@ export function createKqmRunAdoption(
     otherWeapons,
     playHandOver,
     teamScore,
-  } = createKqmRunEnergyMoves(runSettings, runProblems, runSearches, { isLost })
+  } = moves
+  const { missedEnergyPlan } = createKqmRunEnergyPlans(
+    runSettings,
+    runProblems,
+    runSearches,
+    moves,
+    isLost
+  )
 
   /**
    * A ranked option better than its member's build (its member's search missed it: the sets it
@@ -173,9 +185,24 @@ export function createKqmRunAdoption(
         weapon: KqmBuild['weapon'],
         sets?: Parameters<typeof searchArtifacts>[3]
       ) => {
-        const results = await searchArtifacts(ck, weapon, builds, sets)
+        const results = await judgeRough(
+          ck,
+          await searchArtifacts(ck, weapon, builds, {
+            ...sets,
+            roughly: { [ck]: { weapon: true } },
+          }),
+          async ({ build }) =>
+            (
+              await searchArtifacts(ck, weapon, builds, {
+                setsList: [build.sets],
+                setsKept: 1,
+              })
+            )[0],
+          score
+        )
         let found: Missed | undefined
-        for (const { build, score: found1 } of results) {
+        for (const { build, score: found1, rough } of results) {
+          if (rough) continue
           // (with the teammates whose ER requirement its weapon changes searched again)
           const withTeam = await settleTeammates(ck, build, builds)
           const s = withTeam?.score ?? found1
@@ -423,8 +450,8 @@ export function createKqmRunAdoption(
     if (withGear && replaying === replayedFor) return false
     replayedFor = replaying
     if (withGear) lastReplayed.value = { ...state }
-    sacrificialPlays.clear()
-    const next = await playBuilds(state, withGear)
+    lastRead.value = { ...state }
+    const next = await playBuilds(state, withGear ? state : {})
     if (!next) return false
     const changed =
       !played.value ||
@@ -594,7 +621,7 @@ export function createKqmRunAdoption(
       optimized: optimized.map((m) => m.characterKey),
       rounds: descent.rounds,
       tiers: KQM_TIER_MODEL,
-      played: played.value,
+      played: withoutTriedHits(played.value, builds),
       ...(narrowed.value
         ? { screenedOut }
         : rootOut
@@ -610,6 +637,7 @@ export function createKqmRunAdoption(
     lostOnOwnPlay,
     missedBest,
     missedEnergyPair,
+    missedEnergyPlan,
     missedFavonius,
     missedFavoniusTrim,
     missedHandoff,

@@ -186,6 +186,7 @@ import {
   type,
 } from './ui'
 import { useCurrentEvaluation } from './useCurrentEvaluation'
+import { useExtraBuffsOpen } from './useExtraBuffsOpen'
 import type { KqmRunState } from './useKqmRun'
 import { kqmRunCurrent, kqmShownFor, useKqmRun } from './useKqmRun'
 import {
@@ -515,10 +516,11 @@ export default function TeamBuildWorkspace({
       (count, key) => count + bonusCount(teamOpt.bonusStats?.[key]),
       0
     )
-  const [extraOpen, setExtraOpen] = useState(() => extraCount > 0)
-  useEffect(() => {
-    if (extraCount) setExtraOpen(true)
-  }, [mode, extraCount])
+  const [extraOpen, setExtraOpen] = useExtraBuffsOpen({
+    mode,
+    count: extraCount,
+    off: !!teamOpt.extraBuffsOff,
+  })
   const showExtraBuffs = () => {
     setExtraOpen(true)
     requestAnimationFrame(() =>

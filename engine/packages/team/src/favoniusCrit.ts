@@ -34,6 +34,18 @@ import {
 
 type TeamView = NonNullable<ReturnType<TeamSource['group']>>
 
+/** These members' Favonius hits in the traces, by their contexts' keys */
+export function tracedCritHits(
+  traces: readonly (TeamEnergyTrace | undefined)[],
+  members?: readonly CharacterKey[]
+) {
+  const hits = new Map<string, TeamEnergyCritHit>()
+  for (const trace of traces)
+    for (const hit of trace?.critHits ?? [])
+      if (!members || members.includes(hit.characterKey)) hits.set(hit.key, hit)
+  return hits
+}
+
 /** The members holding a Favonius weapon */
 export const favoniusHolders = (
   weapons: Partial<Record<CharacterKey, WeaponKey | undefined>>
@@ -118,10 +130,7 @@ export function favoniusCritChances(
   overrides: TeamDataOverrides = {}
 ): Record<string, number> {
   const chances: Record<string, number> = {}
-  const hits = new Map<string, TeamEnergyCritHit>()
-  for (const trace of traces)
-    for (const hit of trace?.critHits ?? [])
-      if (holders.includes(hit.characterKey)) hits.set(hit.key, hit)
+  const hits = tracedCritHits(traces, holders)
   if (!hits.size) return chances
   const members = teamOptMembers(database, teamId)
   const held = heldGear(overrides)
@@ -163,12 +172,20 @@ export function favoniusCritChances(
     const member = members.find((m) => m.characterKey === hit.characterKey)
     const view = member && source.group(context, active)
     if (!member || !view) continue
-    const chance = hitCrit(
+    const formulas = critFormulas(
       hit,
       view,
       member.teamChar.hitMode,
       snapshotFor,
       source
+    )
+    // (folded formulas, simplified to their numbers: a shared source's last step)
+    const chance = critChance(
+      hit,
+      (source.finish ? source.finish(formulas as OptNode[]) : formulas).map(
+        (node) =>
+          node.operation === 'const' ? (node.value as number) : Number.NaN
+      )
     )
     if (chance !== undefined) chances[key] = chance
   }
@@ -200,84 +217,76 @@ function heldHit(
   }
 }
 
-/** A folded formula's number: a constant one's, if finite */
-const constValue = (node: NumNode) => {
-  const v = node.operation === 'const' ? node.value : undefined
-  return typeof v === 'number' && Number.isFinite(v) ? v : undefined
-}
-
-function hitCrit(
+/**
+ * What a hit's CRIT chance is told by (`critChance`), folded: its damage as a hit, as a CRIT and
+ * on average, and its attack's capped CRIT Rate. A shared reaction's: each contributor's damage,
+ * CRIT damage and CRIT Rate.
+ */
+export function critFormulas(
   { characterKey, attack }: TeamEnergyCritHit,
   view: TeamView,
   hitMode: string,
   snapshotFor: ReturnType<typeof snapshotReader>,
   source: TeamSource
-): number | undefined {
+): NumNode[] {
   const own = view.team[characterKey]?.target.data[0]
-  if (!own) return undefined
-  // (folded nodes, simplified to their numbers: a shared source's last step)
-  const settled = (nodes: NumNode[]) =>
-    (source.finish ? source.finish(nodes as OptNode[]) : nodes).map((node) =>
-      constValue(node as NumNode)
-    )
-  const values = (nodes: (NumNode | undefined)[]) =>
-    settled(
-      view.fold(
-        nodes.map((node) => node ?? constant(Number.NaN)),
-        own
-      )
-    )
-  if (attack.reactionContributors?.length) {
-    // (each folded in its own context already)
-    const rolled = reactionContributions(
+  if (!own) return []
+  if (attack.reactionContributors?.length)
+    return reactionContributions(
       view,
       attack,
       hitMode,
       snapshotFor,
       source,
       attack.onField ?? characterKey
-    ).map((c) => {
-      const [base, crit, chance] = settled([c.base, c.crit, c.chance])
-      return { base, crit, chance }
-    })
-    if (
-      !rolled.length ||
-      rolled.some(
-        (c) =>
-          c.base === undefined || c.crit === undefined || c.chance === undefined
-      )
-    )
-      return undefined
-    const known = rolled as { base: number; crit: number; chance: number }[]
-    return known.some((c) => c.base > 0) ? topContributorCrit(known) : 0
+    ).flatMap(({ base, crit, chance }) => [base, crit, chance])
+  const damage = (['hit', 'critHit', 'avgHit'] as const).map(
+    (mode) =>
+      reactionAttackNode(
+        view,
+        characterKey,
+        { ...attack, hitMode: mode },
+        hitMode,
+        snapshotFor,
+        source
+      ) ?? constant(Number.NaN)
+  )
+  const rate = data(
+    input.total.cappedCritRate,
+    attackLayer(attack, hitMode, snapshotFor(characterKey, attack, own, view))
+  )
+  return view.fold([...damage, rate], own)
+}
+
+/** A hit's CRIT chance from its formulas' values (`critFormulas`); undefined: they can't be read */
+export function critChance(
+  { attack }: TeamEnergyCritHit,
+  values: ArrayLike<number>
+): number | undefined {
+  if (!values.length) return undefined
+  if (attack.reactionContributors?.length) {
+    const contributions = Array.from({ length: values.length / 3 }, (_, i) => ({
+      base: values[3 * i],
+      crit: values[3 * i + 1],
+      chance: values[3 * i + 2],
+    }))
+    if (!Array.from(values).every(Number.isFinite)) return undefined
+    return contributions.some(({ base }) => base > 0)
+      ? topContributorCrit(contributions)
+      : 0
   }
-  const nodeFor = (mode: 'hit' | 'critHit' | 'avgHit') =>
-    reactionAttackNode(
-      view,
-      characterKey,
-      { ...attack, hitMode: mode },
-      hitMode,
-      snapshotFor,
-      source
-    )
-  const [base, crit, average] = values([
-    nodeFor('hit'),
-    nodeFor('critHit'),
-    nodeFor('avgHit'),
-  ])
-  if (base === undefined || crit === undefined || average === undefined)
-    return undefined
+  const [base, crit, average, rate] = [
+    values[0],
+    values[1],
+    values[2],
+    values[3],
+  ]
+  if (![base, crit, average].every(Number.isFinite)) return undefined
   if (!(base > 0)) return 0
   if (crit > base)
     return Math.max(0, Math.min(1, (average - base) / (crit - base)))
-  // (no CRIT DMG to tell it by: the attack's own capped CRIT Rate)
-  const [rate] = values([
-    data(
-      input.total.cappedCritRate,
-      attackLayer(attack, hitMode, snapshotFor(characterKey, attack, own, view))
-    ),
-  ])
-  return rate
+  // (no CRIT DMG to tell it by)
+  return Number.isFinite(rate) ? rate : undefined
 }
 
 /**

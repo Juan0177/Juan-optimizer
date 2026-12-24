@@ -5,10 +5,11 @@ import type {
   KqmReplayInput,
   Snapshot,
   SnapshotScope,
+  TeamSetup,
   writtenKqmReplay,
 } from '@genshin-optimizer/engine/team'
 import { databaseSnapshot } from '@genshin-optimizer/engine/team'
-import type { GenderKey } from '@genshin-optimizer/gi/consts'
+import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import {
   KqmSearchCancelled,
@@ -21,8 +22,10 @@ import {
   type InvestResult,
   investmentEvaluator,
 } from './investment'
-import type { KqmBuildSettings, KqmBuiltProblem } from './kqmBuild'
-import { buildKqmProblem } from './kqmBuild'
+import type { KqmBuilder, KqmBuildSettings, KqmBuiltProblem } from './kqmBuild'
+import { createKqmBuilder } from './kqmBuild'
+import type { Sent } from './kqmBuildSent'
+import { PLAYS_SENT, Recent, SETUPS_SENT } from './kqmBuildSent'
 import type { KqmBuilders } from './kqmTypes'
 
 export type KqmReplaySetup = Omit<
@@ -51,9 +54,9 @@ export type KqmBuildCommand =
       type: 'build'
       id: number
       key: string
-      teamId: string
-      gender: GenderKey
-      settings: KqmBuildSettings
+      setup: Sent<TeamSetup>
+      attacks: Sent<TeamOpt['attacks']>
+      settings: Omit<KqmBuildSettings, 'attacks'>
     }
   | {
       type: 'invest'
@@ -65,6 +68,8 @@ export type KqmBuildCommand =
     }
   | { type: 'releaseInvestment'; runId: number }
 export type KqmBuildReply =
+  /** It has loaded */
+  | { type: 'ready' }
   | { type: 'played'; id: number; played?: KqmPlayed }
   | { type: 'built'; id: number; built?: KqmBuiltProblem }
   | { type: 'invested'; id: number; result?: InvestResult }
@@ -74,11 +79,11 @@ export type KqmBuildReply =
 interface BuildJob {
   kind: 'build'
   id: number
-  database: ArtCharDatabase
   snapshot: Snapshot
-  teamId: string
-  gender: GenderKey
+  setup: TeamSetup
   settings: KqmBuildSettings
+  /** Builds it here */
+  inline: KqmBuilder
   isCancelled: () => boolean
   retried?: boolean
   resolve: (built: KqmBuiltProblem | undefined) => void
@@ -114,8 +119,13 @@ type PoolJob = BuildJob | InvestPoolJob | ReplayJob
 
 interface Slot {
   worker: Worker
+  /** Until then its jobs go to the builders that have loaded */
+  ready: boolean
   /** The database copy it has */
   key?: string
+  /** What of a run's builds it has */
+  setups: Recent<true>
+  plays: Recent<true>
   replayId?: number
   investmentId?: number
   job?: PoolJob
@@ -125,6 +135,12 @@ let slots: Slot[] = []
 let failed = false
 const queue: PoolJob[] = []
 let nextId = 1
+const numbers = new WeakMap<object, number>()
+const numberOf = (x: object) => {
+  let number = numbers.get(x)
+  if (number === undefined) numbers.set(x, (number = nextId++))
+  return number
+}
 let idleTimer: ReturnType<typeof setTimeout> | undefined
 let inlineRunning = false
 /** Unused builders are dropped after this long */
@@ -144,9 +160,9 @@ export const kqmBuildThreadsMax = () => {
   const cap = memory >= 8 ? 4 : memory >= 4 ? 2 : 1
   return Math.max(1, Math.min(cores() - 1, cap))
 }
-// Leave room for set searches and, on Quick runs, a separate replay worker.
+// (they play the rotation too, and leave room for the set searches)
 export function kqmBuildThreadsAuto() {
-  return Math.max(1, Math.min(cores() - 2, kqmBuildThreadsMax(), 2))
+  return Math.max(1, Math.min(cores() - 2, kqmBuildThreadsMax(), 3))
 }
 const THREADS_KEY = 'kqm_build_threads'
 /** The builders chosen on this device (undefined: `kqmBuildThreadsAuto`) */
@@ -224,6 +240,20 @@ export function kqmBuildersBusy() {
   return queue.length > 0 || slots.some((s) => s.job)
 }
 
+/**
+ * Starts a run's builders ahead of its first problem: each loads the whole calculation first, and
+ * a run that starts one when it needs it waits for that
+ */
+export function prepareKqmBuilders() {
+  clearTimeout(idleTimer)
+  if (!workersUsable()) return
+  try {
+    startBuilders(poolSize())
+  } catch {
+    buildersBroke()
+  }
+}
+
 /** Ends the builders once a run is over, after `afterMs` unused (what they hold is large) */
 export function releaseKqmBuilders(afterMs = 0) {
   clearTimeout(idleTimer)
@@ -235,7 +265,7 @@ export function releaseKqmBuilders(afterMs = 0) {
 }
 
 /**
- * A run's problem builder: `build` gives a problem as `buildKqmProblem` would here, built in a
+ * A run's problem builder: `build` gives a problem as `createKqmBuilder`'s would here, built in a
  * worker. The database is copied when the first problem is asked for.
  */
 export function kqmProblemBuilder(
@@ -244,15 +274,20 @@ export function kqmProblemBuilder(
 ) {
   let copy: Snapshot | undefined
   let copyTeamId: string | undefined
+  let own: KqmBuilder | undefined
+  const inline: KqmBuilder = (setup, settings) => {
+    own ??= createKqmBuilder(database)
+    return own(setup, settings)
+  }
   return {
     build(
-      teamId: string,
-      gender: GenderKey,
+      setup: TeamSetup,
       settings: KqmBuildSettings
     ): Promise<KqmBuiltProblem | undefined> {
+      const { teamId } = setup
       clearTimeout(idleTimer)
       if (!workersUsable())
-        return inlineBuild(database, teamId, gender, settings, isCancelled)
+        return inlineBuild(inline, setup, settings, isCancelled)
       if (!copy || copyTeamId !== teamId) {
         copy = databaseSnapshot(database, {
           teamId,
@@ -266,11 +301,10 @@ export function kqmProblemBuilder(
         queue.push({
           kind: 'build',
           id: nextId++,
-          database,
           snapshot,
-          teamId,
-          gender,
+          setup,
           settings,
+          inline,
           isCancelled,
           resolve,
           reject,
@@ -386,7 +420,7 @@ function schedule(limit: number) {
   dispatch()
 }
 
-// A Full run can play a reset candidate on one builder while the other builds ordinary weapons.
+/** A run's replay on its builders: several plays at once, and problems built beside them */
 export function pooledKqmReplay(
   database: ArtCharDatabase,
   setup: KqmReplaySetup,
@@ -451,14 +485,17 @@ function startBuilders(target: number) {
       worker: new Worker(new URL('./kqmBuild.worker.ts', import.meta.url), {
         type: 'module',
       }),
+      ready: false,
+      setups: new Recent(SETUPS_SENT),
+      plays: new Recent(PLAYS_SENT),
     }
+    slots.push(slot)
     slot.worker.onmessage = ({ data }: MessageEvent<KqmBuildReply>) =>
       onReply(slot, data)
     slot.worker.onerror = (e) => {
       e.preventDefault?.()
       if (slots.includes(slot)) buildersBroke()
     }
-    slots.push(slot)
   }
 }
 
@@ -472,22 +509,44 @@ function buildersBroke() {
   void runInline()
 }
 
-function nextJob(allowInvest = true): PoolJob | undefined {
-  for (let i = 0; i < queue.length; ) {
-    const job = queue[i]
+/** Whether a builder has a problem's rotation, and so may have worked on it before */
+const hasPlay = ({ key, plays }: Slot, job: PoolJob) =>
+  job.kind === 'build' &&
+  key === job.snapshot.key &&
+  plays.has(numberOf(job.settings.attacks))
+
+/**
+ * The job to do next: a play (it takes the longest, and problems wait for it), then a problem of a
+ * rotation that `slot` has, then the first one asked for
+ */
+function nextJob(slot?: Slot, allowInvest = true): PoolJob | undefined {
+  let next: PoolJob | undefined
+  let known: PoolJob | undefined
+  for (const job of queue.slice()) {
     if (job.isCancelled()) {
-      queue.splice(i, 1)
+      queue.splice(queue.indexOf(job), 1)
       job.reject(new KqmSearchCancelled())
       continue
     }
-    if (!allowInvest && job.kind === 'invest') {
-      i++
-      continue
+    if (!allowInvest && job.kind === 'invest') continue
+    if (job.kind === 'play') {
+      known = job
+      break
     }
-    queue.splice(i, 1)
-    return job
+    next ??= job
+    if (slot && !known && hasPlay(slot, job)) known = job
   }
-  return undefined
+  next = known ?? next
+  if (next) queue.splice(queue.indexOf(next), 1)
+  return next
+}
+
+/** Something as it is sent: only its number once the builder has it */
+function sent<T extends object>(has: Recent<true>, value: T): Sent<T> {
+  const id = numberOf(value)
+  const known = has.has(id)
+  has.use(id, true)
+  return known ? { id } : { id, value }
 }
 
 function send(slot: Slot, job: PoolJob) {
@@ -501,6 +560,8 @@ function send(slot: Slot, job: PoolJob) {
       entries,
     } satisfies KqmBuildCommand)
     slot.key = key
+    slot.setups = new Recent(SETUPS_SENT)
+    slot.plays = new Recent(PLAYS_SENT)
     slot.investmentId = undefined
     slot.replayId = undefined
   }
@@ -515,13 +576,14 @@ function send(slot: Slot, job: PoolJob) {
     } satisfies KqmBuildCommand)
     slot.replayId = job.runId
   } else if (job.kind === 'build') {
+    const { attacks, ...settings } = job.settings
     slot.worker.postMessage({
       type: 'build',
       id: job.id,
       key: job.snapshot.key,
-      teamId: job.teamId,
-      gender: job.gender,
-      settings: job.settings,
+      setup: sent(slot.setups, job.setup),
+      attacks: sent(slot.plays, attacks),
+      settings,
     } satisfies KqmBuildCommand)
   } else {
     slot.worker.postMessage({
@@ -550,9 +612,8 @@ function runJobInline(job: PoolJob) {
     return inlineReplay(job).then(job.resolve, job.reject)
   if (job.kind === 'build') {
     return inlineBuild(
-      job.database,
-      job.teamId,
-      job.gender,
+      job.inline,
+      job.setup,
       job.settings,
       job.isCancelled
     ).then(job.resolve, job.reject)
@@ -567,8 +628,8 @@ function dispatch() {
   const investCap = investPoolSize()
   let activeInvest = slots.filter((s) => s.job?.kind === 'invest').length
   for (const slot of slots) {
-    while (!slot.job) {
-      const job = nextJob(activeInvest < investCap)
+    while (slot.ready && !slot.job) {
+      const job = nextJob(slot, activeInvest < investCap)
       if (!job) break
       try {
         send(slot, job)
@@ -587,6 +648,11 @@ function dispatch() {
 }
 
 function onReply(slot: Slot, reply: KqmBuildReply) {
+  if (reply.type === 'ready') {
+    slot.ready = true
+    if (queue.length) dispatch()
+    return
+  }
   const job = slot.job
   if (!job || job.id !== reply.id || !slots.includes(slot)) return
   slot.job = undefined
@@ -625,15 +691,14 @@ function onReply(slot: Slot, reply: KqmBuildReply) {
 }
 
 async function inlineBuild(
-  database: ArtCharDatabase,
-  teamId: string,
-  gender: GenderKey,
+  build: KqmBuilder,
+  setup: TeamSetup,
   settings: KqmBuildSettings,
   isCancelled: () => boolean
 ) {
   if (!pageHidden()) await yieldTask()
   if (isCancelled()) throw new KqmSearchCancelled()
-  return buildKqmProblem(database, teamId, gender, settings)
+  return build(setup, settings)
 }
 
 async function inlineInvest(
@@ -660,6 +725,7 @@ async function runInline() {
 }
 
 export const kqmBuildWorkers: KqmBuilders = {
+  prepare: prepareKqmBuilders,
   builder: kqmProblemBuilder,
   release: releaseKqmBuilders,
 }

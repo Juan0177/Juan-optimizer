@@ -67,12 +67,29 @@ export const data = (played: ReturnType<typeof simulateWritten>) => {
   return rest
 }
 
-/** Played as before: the steady play, then the whole play its energy is tracked over, on its own */
-const playedApart = (args: WrittenOptions) => {
+/** The steady play, then the whole play its energy is tracked over, on its own (`samples` at most) */
+const playedApart = (args: WrittenOptions, samples: number) => {
   const played = simulateWritten(args)!
   const counted = played.counted?.rotations ?? 2
   const sim = played.counted?.sim ?? played.sim!
-  return { played, energy: writtenEnergy(sim, counted, args, true, false) }
+  const whole = simulateWritten({
+    ...args,
+    keep: 'play',
+    samples,
+    timelineOnly: true,
+    sacrificial: false,
+  })!
+  return {
+    played,
+    energy: writtenEnergy(
+      sim,
+      counted,
+      args,
+      true,
+      false,
+      whole.counted?.sim ?? whole.sim
+    ),
+  }
 }
 
 type PlayedOnce = {
@@ -94,12 +111,13 @@ export const playedOnce = (args: WrittenOptions): PlayedOnce => {
 
 type Template = (typeof rotationTemplates)[number]
 
-/** Cheap templates for every run, one of a kit whose samples outnumber the energy's play */
+/** Cheap templates for every run, one of a kit with more samples than the energy is tracked over */
 const FAST = [
   'Eula-RaidenShogun-Rosaria-Zhongli',
   'Mitya-Odette-Valeriy-Sucrose',
   'Nefer-Aino-Nahida-Lauma',
   'Mavuika-Citlali-Xilonen-Bennett',
+  'Wanderer-Furina-Faruzan-Bennett',
 ]
 
 const cases = (templates: Template[]) =>
@@ -115,10 +133,13 @@ export const SLOW_PLAY_CASES = cases(
   rotationTemplates.filter((t) => !FAST.includes(t.id))
 )
 
-/** Whether a template's kits need more samples than the energy's play takes */
+/** The most samples the energy takes of a play, and those it plays on its own */
+const SHARED = 8
+const OWN = 4
+
+/** Whether a template's kits need more samples than the energy takes of a play */
 export const needsOwnSamples = (t: Template) =>
-  rotationSamples(t.members, undefined, 32) !==
-  rotationSamples(t.members, undefined, 4)
+  rotationSamples(t.members, undefined, 32) > SHARED
 
 /** Played once for its damage and its energy, a template gives what two plays gave */
 export function expectOnePlayMatchesTwo(
@@ -126,9 +147,9 @@ export function expectOnePlayMatchesTwo(
   template: Template
 ) {
   const args = playArgs(template.members, template.text, how)
-  const apart = playedApart(args)
+  const apart = playedApart(args, needsOwnSamples(template) ? OWN : SHARED)
   const once = playedOnce(args)
-  // (a kit that needs more samples than the energy's play: played apart, as before)
+  // (a kit that needs more samples than the energy takes: played apart)
   expect(once.play !== undefined).toBe(!needsOwnSamples(template))
   expect(data(once.played)).toEqual(data(apart.played))
   expect(once.energy).toEqual(apart.energy)

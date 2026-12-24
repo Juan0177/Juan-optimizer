@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { SimGear } from './types'
+import type { SimContext } from './types'
+import { type TeamGear, WornGear } from './wornGear'
 
 /**
  * Members whose kits need the team's stats while the rotation plays (`calculate`): their HP drains
@@ -51,27 +52,48 @@ const HP_READING_MEMBERS: readonly CharacterKey[] = [
   'Vodyanitsa',
 ]
 
-/** Weapons that make or clear Bond of Life or count heal amounts: they need the team's stats */
-const ROTATION_CALCULATION_WEAPONS: readonly string[] = [
-  'FinaleOfTheDeep',
+/** Weapons and 4-piece sets that read a Bond of Life, which heals pay off by the team's stats */
+const BOND_GEAR = [
   'Absolution',
   'CrimsonMoonsSemblance',
-  'FlowingPurity',
   'SilvershowerHeartstrings',
+  'FragmentOfHarmonicWhimsy#4',
 ]
 
-/** 4-piece sets that read Bond of Life or count heal amounts */
-const ROTATION_CALCULATION_SETS: readonly string[] = [
-  'FragmentOfHarmonicWhimsy',
-  'SongOfDaysPast',
+/** What needs the team's stats when worn: gear on a Bond of Life, or that counts heal amounts */
+const ROTATION_CALCULATION_GEAR = [
+  ...BOND_GEAR,
+  'FinaleOfTheDeep',
+  'FlowingPurity',
+  'SongOfDaysPast#4',
 ]
+
+const wearsAny = (worn: WornGear, member: CharacterKey, items: string[]) =>
+  items.some((item) => {
+    if (!worn.peek(member, item)) return false
+    worn.note(member, item)
+    return true
+  })
+
+/**
+ * Without the team's stats, a play asks for the gear that would have needed them once its member's
+ * Bond of Life changes
+ */
+export const noticeBond = (
+  worn: WornGear,
+  ctx: SimContext,
+  member: CharacterKey
+) => {
+  if (!ctx.healthTracked) for (const item of BOND_GEAR) worn.note(member, item)
+}
 
 /**
  * Ocean-Hued Clam counts its wearer's heals; Prototype Amber's are shares of each member's Max HP,
  * which only the team's stats give
  */
-const clamCountsAmber = (gear: SimGear | undefined) =>
-  gear?.weapon === 'PrototypeAmber' && (gear.sets?.['OceanHuedClam'] ?? 0) >= 4
+const clamCountsAmber = (worn: WornGear, member: CharacterKey) =>
+  worn.peek(member, 'PrototypeAmber') &&
+  wearsAny(worn, member, ['OceanHuedClam#4'])
 
 /** Weapons that only read HP or its changes (as `HP_READING_MEMBERS`) */
 const HP_READING_WEAPONS: readonly string[] = [
@@ -90,32 +112,16 @@ const HP_READING_SETS: readonly string[] = [
   'VermillionHereafter',
 ]
 
-/** Worn: the weapon held, a set's 4 pieces; `candidates`: KQM's candidates count as worn too */
-const wears = (
-  gear: SimGear | undefined,
-  weapons: readonly string[],
-  sets: readonly string[],
-  candidates: boolean
-) =>
-  !!gear &&
-  ([gear.weapon, ...((candidates && gear.candidates?.weapons) || [])].some(
-    (w) => !!w && weapons.includes(w)
-  ) ||
-    sets.some(
-      (set) =>
-        (gear.sets?.[set] ?? 0) >= 4 ||
-        (candidates && !!gear.candidates?.sets?.includes(set))
-    ))
-
 /**
  * `startHp`: members' HP at the start as shares of Max HP (a share under 1 can be read; one kept for
  * a character no longer in the team is not)
  */
 export const needsRotationCalculation = (
   members: readonly CharacterKey[],
-  gear?: Partial<Record<CharacterKey, SimGear>>,
+  gear: TeamGear | WornGear = {},
   startHp?: Partial<Record<CharacterKey, number>>
 ) => {
+  const worn = WornGear.of(gear)
   const hpCanFall = members.some(
     (m) => HP_DRAINING_MEMBERS.includes(m) || (startHp?.[m] ?? 1) < 1
   )
@@ -123,16 +129,12 @@ export const needsRotationCalculation = (
     (m) =>
       ROTATION_CALCULATION_MEMBERS.includes(m) ||
       // (a candidate's Bond and heals are its own, not the core's: only what is worn)
-      wears(
-        gear?.[m],
-        ROTATION_CALCULATION_WEAPONS,
-        ROTATION_CALCULATION_SETS,
-        false
-      ) ||
-      clamCountsAmber(gear?.[m]) ||
+      wearsAny(worn, m, ROTATION_CALCULATION_GEAR) ||
+      clamCountsAmber(worn, m) ||
       (hpCanFall &&
         (HP_READING_MEMBERS.includes(m) ||
-          wears(gear?.[m], HP_READING_WEAPONS, HP_READING_SETS, true)))
+          HP_READING_WEAPONS.some((w) => worn.holds(m, w)) ||
+          HP_READING_SETS.some((set) => worn.opens(m, set))))
   )
 }
 

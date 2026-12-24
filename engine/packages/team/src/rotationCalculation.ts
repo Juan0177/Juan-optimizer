@@ -5,13 +5,34 @@ import {
   type TalentIndices,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, ICachedArtifact } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  ICachedArtifact,
+  TeamOptAttack,
+} from '@genshin-optimizer/gi/db'
 import { UIData, uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import type { Data, NumNode, ReadNode } from '@genshin-optimizer/gi/wr'
-import { dataObjForArtifact, mergeData, read } from '@genshin-optimizer/gi/wr'
+import {
+  constant,
+  data as dataNode,
+  dataObjForArtifact,
+  mergeData,
+  read,
+} from '@genshin-optimizer/gi/wr'
+import { attackSegments } from './attackSegments'
 import { getTeamDataInStates, type TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
-import { attackDamageOutcomes } from './teamRotationHits'
+import {
+  attackDamageOutcomes,
+  critRolls,
+  type DamageRoll,
+} from './teamRotationHits'
+import {
+  attackFormula,
+  attackLayer,
+  type SnapshotAdjustments,
+  snapshotAdjustments,
+} from './teamSources'
 
 /** The artifacts' part of the members' data (`artifactData`) */
 export type ArtifactData = Partial<Record<CharacterKey, Data>>
@@ -23,27 +44,34 @@ interface ArtifactStat {
   path: readonly string[]
 }
 
-/** A stat's values by what they depend on, as far as its reads went */
-interface StatReads {
+/** What a stat's or a hit's damage's values depend on, as far as its reads went */
+interface Inputs {
   /** The sheets whose conditionals it read */
   sheets: Set<string>
   /** The artifact stats it read */
   pieces: Map<string, ArtifactStat>
-  values: Map<string, number | undefined>
+}
+/** Its values by what they depend on */
+interface Reads<V> extends Inputs {
+  values: Map<string, V | undefined>
 }
 
-/** A team's stats with any builds of `worn`'s members, in any buff states */
+/** A team's stats and damage with any builds of `worn`'s members, in any buff states */
 interface TeamReads {
-  stats: Map<string, StatReads>
-  /** A stat's value, read anew: what it depends on goes to `stat` */
-  read: (
-    stat: StatReads,
+  stats: Map<string, Reads<number>>
+  hits: Map<string, Reads<DamageRoll[]>>
+  /**
+   * Whatever `evaluate` makes of a member's data (`own`: its own layer) with these builds in these
+   * buff states: what it reads goes to `inputs`
+   */
+  evaluate: <V>(
+    inputs: Inputs,
     characterKey: CharacterKey,
-    path: string[],
     states: States,
     onField: CharacterKey,
-    worn: ArtifactData
-  ) => number | undefined
+    worn: ArtifactData,
+    evaluate: (member: UIData, own: Data) => V
+  ) => V | undefined
 }
 
 /** Teams (a set of weapons each) whose data is kept: a few MB each */
@@ -92,7 +120,8 @@ function teamReads(
   }
   return {
     stats: new Map(),
-    read(stat, characterKey, path, states, onField, worn) {
+    hits: new Map(),
+    evaluate(inputs, characterKey, states, onField, worn, evaluate) {
       const field = fieldOf(onField)
       const layers = field.get(characterKey)
       if (!layers || !conditionals) return undefined
@@ -104,13 +133,12 @@ function teamReads(
         Object.assign(own, { conditional: now[member] }, worn[member])
       }
       const origin = new UIData(undefined, undefined)
-      const { value } = layers
-        .reduceRight((parent, data) => parent.child(data), origin)
-        .get({ ...read(), path })
-      collectInputs(origin, owners, stat)
-      return typeof value === 'number' && Number.isFinite(value)
-        ? value
-        : undefined
+      const value = evaluate(
+        layers.reduceRight((parent, data) => parent.child(data), origin),
+        layers[0]
+      )
+      collectInputs(origin, owners, inputs)
+      return value
     },
   }
 }
@@ -119,22 +147,32 @@ function teamReads(
 function collectInputs(
   data: UIData,
   owners: Map<Data, CharacterKey>,
-  stat: StatReads
+  inputs: Inputs
 ) {
   for (const { operation, path } of data.nodes.keys() as Iterable<
     ReadNode<number>
   >) {
     if (operation !== 'read') continue
-    if (path[0] === 'conditional') stat.sheets.add(path[1])
+    if (path[0] === 'conditional') inputs.sheets.add(path[1])
     else if (path[0] === 'art' || path[0] === 'artSet')
       for (const layer of data.data) {
         const member = owners.get(layer)
         if (member)
-          stat.pieces.set(`${member}|${path.join('.')}`, { member, path })
+          inputs.pieces.set(`${member}|${path.join('.')}`, { member, path })
       }
   }
-  for (const child of data.children.values()) collectInputs(child, owners, stat)
+  for (const child of data.children.values())
+    collectInputs(child, owners, inputs)
 }
+
+/** The snapshots' amounts (`snapshotAdjustments` from stats already worked out: sums of numbers) */
+const amountsOf = ({ premod, total }: SnapshotAdjustments) =>
+  [premod, total].map((level) =>
+    Object.entries(level).map(([stat, node]) => [
+      stat,
+      node && new UIData(undefined, undefined).get(node).value,
+    ])
+  )
 
 /** The artifacts' part of the members' data, as a team calculation merges it */
 export const artifactData = (
@@ -216,18 +254,48 @@ export function rotationCalculation(
     return team
   }
   let team: TeamReads | undefined
-  const readStats = new Map<StatReads, { pieces: number; key: string }>()
+  const inputsRead = new Map<Inputs, { pieces: number; key: string }>()
   /** The builds' part of a value's key */
-  const piecesKey = (stat: StatReads) => {
-    let found = readStats.get(stat)
-    if (found?.pieces !== stat.pieces.size) {
+  const piecesKey = (inputs: Inputs) => {
+    let found = inputsRead.get(inputs)
+    if (found?.pieces !== inputs.pieces.size) {
       found = {
-        pieces: stat.pieces.size,
-        key: [...stat.pieces.values()].map((p) => amountIn(worn, p)).join(),
+        pieces: inputs.pieces.size,
+        key: [...inputs.pieces.values()].map((p) => amountIn(worn, p)).join(),
       }
-      readStats.set(stat, found)
+      inputsRead.set(inputs, found)
     }
     return found.key
+  }
+  /** A value of `of`'s, by what it depends on (`own`: what else it does), else `readAnew` */
+  const kept = <V>(
+    of: Map<string, Reads<V>>,
+    id: string,
+    statesOf: Parameters<NonNullable<RotationCalculation['read']>>[2],
+    own: string,
+    readAnew: (reads: Reads<V>) => V | undefined
+  ): V | undefined => {
+    let reads = of.get(id)
+    if (!reads) {
+      reads = { sheets: new Set(), pieces: new Map(), values: new Map() }
+      of.set(id, reads)
+    }
+    const { sheets, pieces, values } = reads
+    // Team switches shadow a member's whole sheet, even when only one switch changed.
+    const keyOf = () =>
+      `${sheets.size ? JSON.stringify(statesOf(sheets)) : ''}#${piecesKey(reads)}#${own}`
+    let key = keyOf()
+    if (values.has(key)) return values.get(key)
+    const before = sheets.size + pieces.size
+    const value = readAnew(reads)
+    // A newly taken branch can read more. Old keys omit those inputs.
+    if (sheets.size + pieces.size !== before) {
+      values.clear()
+      key = keyOf()
+    }
+    values.set(key, value)
+    shared.kept += id.length + key.length
+    return value
   }
   const readStat: NonNullable<RotationCalculation['read']> = (
     characterKey,
@@ -236,45 +304,98 @@ export function rotationCalculation(
     onField
   ) => {
     team ??= teamOf()
-    const statKey = JSON.stringify([onField, characterKey, path])
-    let stat = team.stats.get(statKey)
-    if (!stat) {
-      stat = { sheets: new Set(), pieces: new Map(), values: new Map() }
-      team.stats.set(statKey, stat)
-    }
-    const { sheets, values } = stat
-    // Team switches shadow a member's whole sheet, even when only one switch changed.
-    const keyOf = () =>
-      `${sheets.size ? JSON.stringify(statesOf(sheets)) : ''}#${piecesKey(stat)}`
-    let valueKey = keyOf()
-    if (values.has(valueKey)) return values.get(valueKey)
-    const before = sheets.size + stat.pieces.size
-    const value = team.read(stat, characterKey, path, statesOf(), onField, worn)
-    // A newly taken branch can read more. Old keys omit those inputs.
-    if (sheets.size + stat.pieces.size !== before) {
-      values.clear()
-      valueKey = keyOf()
-    }
-    values.set(valueKey, value)
-    shared.kept += statKey.length + valueKey.length
-    return value
+    const { stats, evaluate } = team
+    return kept(
+      stats,
+      JSON.stringify([onField, characterKey, path]),
+      statesOf,
+      '',
+      (reads) => {
+        const value = evaluate(
+          reads,
+          characterKey,
+          statesOf(),
+          onField,
+          worn,
+          (member) => member.get({ ...read(), path }).value
+        )
+        return typeof value === 'number' && Number.isFinite(value)
+          ? value
+          : undefined
+      }
+    )
   }
+  const among =
+    (states: States) =>
+    (sheets?: ReadonlySet<string>): States =>
+      sheets ? states.filter((s) => sheets.has(s.path[0])) : states
   const calculate: RotationCalculation = (
     characterKey,
     path,
     states,
     onField
-  ) =>
-    readStat(
-      characterKey,
-      path,
-      (sheets) =>
-        sheets ? states.filter((s) => sheets.has(s.path[0])) : states,
-      onField
-    )
+  ) => readStat(characterKey, path, among(states), onField)
   calculate.read = readStat
-  const damageCache = new Map<string, ReturnType<typeof attackDamageOutcomes>>()
+  /** A hit's damage, but for a shared reaction's (its contributors each have their own states) */
+  const hitDamage = (characterKey: CharacterKey, attack: TeamOptAttack) => {
+    team ??= teamOf()
+    const { hits, evaluate } = team
+    const onField = attack.onField ?? characterKey
+    const { excluded } = attackSegments({ ...attack, hits: 1 })[0]
+    const statesOf = among(
+      [
+        ...(overrides.states ?? []),
+        ...(attack.states ?? []),
+        ...excluded.map((buff) => ({ ...buff, value: '' })),
+      ].map((state) => ({ ...state, path: [...state.path] }))
+    )
+    const snapshots = snapshotAdjustments(
+      characterKey,
+      attack,
+      (member, path, at) => {
+        const value = at
+          ? readStat(member, path, among(at.states), at.onField)
+          : readStat(member, path, statesOf, onField)
+        return value === undefined ? undefined : constant(value)
+      }
+    )
+    const { path, reaction, infusionAura, healing } = attack
+    return kept(
+      hits,
+      JSON.stringify([onField, characterKey, path, reaction, infusionAura]),
+      statesOf,
+      JSON.stringify([
+        attack.bonusStats,
+        attack.talentMultiplier,
+        healing,
+        amountsOf(snapshots),
+      ]),
+      (reads) =>
+        evaluate(
+          reads,
+          characterKey,
+          statesOf(),
+          onField,
+          worn,
+          (member, { display }) => {
+            const formula = attackFormula(display, attack)
+            const damage = (hitMode: TeamOptAttack['hitMode']) =>
+              formula &&
+              member.get(
+                dataNode(
+                  formula,
+                  attackLayer({ ...attack, hitMode }, hitMode, snapshots)
+                )
+              ).value
+            return critRolls(damage('hit'), damage('critHit'), damage('avgHit'))
+          }
+        )
+    )
+  }
+  const damageCache = new Map<string, DamageRoll[] | undefined>()
   calculate.damage = (characterKey, attack) => {
+    if (!attack.reactionContributors?.length && !overrides.excluded?.length)
+      return hitDamage(characterKey, attack)
     const key = JSON.stringify([characterKey, attack])
     if (!damageCache.has(key)) {
       damageCache.set(
@@ -295,10 +416,10 @@ export function rotationCalculation(
   return Object.assign(calculate, {
     kept: () => shared.kept,
     inputs() {
-      // (a hit's damage depends on all of the builds)
+      // (a shared reaction's damage depends on all of the builds)
       if (fixed || damageCache.size) return undefined
       const stats = new Map(
-        [...readStats.keys()].flatMap(({ pieces }) => [...pieces])
+        [...inputsRead.keys()].flatMap(({ pieces }) => [...pieces])
       )
       return [...stats.values()].map((stat) => ({
         stat,

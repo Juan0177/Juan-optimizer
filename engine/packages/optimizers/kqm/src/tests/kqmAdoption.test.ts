@@ -32,7 +32,15 @@ async function runPlayed(
     const worn = gear[ayaka]
     const set = Object.keys(worn?.sets ?? {}).find((k) => worn!.sets![k] === 4)
     const share = played[worn?.weapon as WeaponKey]?.[set ?? ''] ?? other
+    const sets = new Set(Object.values(played).flatMap((s) => Object.keys(s)))
     return {
+      // (what it asked of her gear: each weapon and set that plays another way)
+      gearAnswers: {
+        [ayaka]: Object.fromEntries([
+          ...Object.keys(played).map((key) => [key, key === worn?.weapon]),
+          ...[...sets].map((key) => [`${key}#4`, key === set]),
+        ]),
+      },
       attacks: {
         ...teamOpt.attacks,
         [ayaka]: teamOpt.attacks[ayaka]!.map((attack) => ({

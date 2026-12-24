@@ -2730,6 +2730,12 @@
       "playerSkill": "Abilità del giocatore: {{skill}}"
     },
     "inspect": {
+      "byPieces": "Pezzi",
+      "byPiecesTip": "Le build migliori successive con gli stessi set e la stessa arma",
+      "bySets": "Set",
+      "bySetsTip": "La build migliore per ogni set di manufatti",
+      "compareBy": "Confronta",
+      "noPieces": "Nessun'altra build dei tuoi manufatti liberi ha questi set e ne rispetta i requisiti.",
       "bestSet": "Il migliore di qualsiasi set",
       "compareTip": "Scegli un set per riordinare le armi, o un'arma per riordinare i set. I suoi manufatti vengono cercati di nuovo nel tuo inventario. I compagni tengono le build di questa esecuzione.",
       "showingPicks": "Con l'equipaggiamento che hai scelto",

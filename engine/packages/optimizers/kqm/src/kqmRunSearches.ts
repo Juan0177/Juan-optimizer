@@ -1,6 +1,6 @@
 import { isFavonius } from '@genshin-optimizer/engine/energy'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
-import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
+import { playsAs } from '@genshin-optimizer/engine/sim'
 import type { KqmPlayed } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -21,26 +21,32 @@ import {
 } from '@genshin-optimizer/gi/solver'
 import type { KqmRunRequest } from './kqm'
 import { kqmMainValues, kqmSetsId, kqmValues, pref } from './kqmArtifacts'
-import { buildKqmProblem } from './kqmBuild'
+import type { KqmBuildSettings } from './kqmBuild'
+import { createKqmBuilder } from './kqmBuild'
+import type { PlayCandidates, Roughly } from './kqmOwnPlays'
+import { createOwnPlays, hasCandidates } from './kqmOwnPlays'
 import type { KqmRunProblems } from './kqmRunProblems'
+import { requiredRecharge } from './kqmRunProblems'
 import { createKqmRunProgress } from './kqmRunProgress'
 import type { KqmRunSettings } from './kqmRunSettings'
-import { createProblemScreener } from './kqmScreen'
 import {
+  createProblemScreener,
+  createSetScreener,
+  screenedSets,
+} from './kqmScreen'
+import {
+  PLAYS_KEPT,
   SEARCHES_KEPT,
   SETS_SEARCHED,
+  SETS_SEARCHED_FULL,
   SETTLE_AGAIN,
+  sharesEnergyRecharge,
   TWO_PIECE_CLASSES,
   twoPieceClasses,
 } from './kqmSearchSizes'
 import type { MemberSpace, Problem, Score } from './kqmSpace'
 import { better, compile } from './kqmSpace'
-import {
-  createAttackCache,
-  kqmOwnSettings,
-  kqmProblemAttacks,
-  kqmSimGear,
-} from './kqmTeam'
+import { kqmOwnSettings, kqmSimGear } from './kqmTeam'
 import type {
   KqmBuild,
   KqmRanking,
@@ -55,6 +61,15 @@ export interface Counter {
   onDone?: () => void
 }
 
+/** A build found, with its score in `problem` */
+export interface FoundBuild {
+  build: KqmBuild
+  score: Score
+  problem: Problem
+  /** It changes the play a little, left out of its score or only estimated (`judgeRough`) */
+  rough?: true
+}
+
 /**
  * The run's searches and the progress it shows: set and artifact searches (queued on the workers,
  * kept per way of playing), the problem for a member's weapon among the others' builds, the
@@ -67,34 +82,29 @@ export function createKqmRunSearches(
     comparison,
     database,
     from,
-    gender,
     inline,
     isCancelled,
     mainsSearched,
     onStep,
     skipRankings,
-    teamId,
-    teamOpt,
   }: {
     comparison: KqmRunRequest['comparison']
     database: KqmRunRequest['database']
     from: KqmRunRequest['from']
-    gender: KqmRunRequest['gender']
     inline: KqmRunRequest['inline']
     isCancelled: NonNullable<KqmRunRequest['isCancelled']>
     mainsSearched: KqmRunRequest['mainsSearched']
     onStep: KqmRunRequest['onStep']
     skipRankings: KqmRunRequest['skipRankings']
-    teamId: KqmRunRequest['teamId']
-    teamOpt: KqmRunRequest['teamOpt']
   }
 ) {
   const {
     attacksNow,
     calculator,
-    calculatorFor,
+    calculatorOn,
     kqm,
     optimized,
+    played,
     replay,
     exactTimeNow,
     rotationTimeNow,
@@ -113,6 +123,7 @@ export function createKqmRunSearches(
     problemKey,
     rankedMembers,
     setsOf,
+    setupNow,
     spaces,
     work,
   } = runProblems
@@ -225,12 +236,21 @@ export function createKqmRunSearches(
     screen?: (sets: KqmSets) => Score
   ): KqmSets[] => {
     const value = screen ?? createProblemScreener(problem, current, space.mains)
-    const kept = twoPieceClasses(
+    const classes = twoPieceClasses(
       space.two,
       (k) => value({ [k]: 2 }),
       value({}),
       pref
-    ).slice(0, TWO_PIECE_CLASSES)
+    )
+    const worth = createSetScreener(
+      problem,
+      current,
+      space.mains
+    )(classes.map(({ sets: [k] }) => ({ [k]: 2 })))
+    const kept = classes
+      .map((own, i) => ({ ...own, score: worth[i] }))
+      .sort(byScore)
+      .slice(0, TWO_PIECE_CLASSES)
     return [
       ...space.four.map((k) => ({ [k]: 4 }) as KqmSets),
       ...kept.flatMap((a, i) => [
@@ -244,57 +264,148 @@ export function createKqmRunSearches(
       ]),
     ]
   }
+  /**
+   * Builds of a member's judged roughly, against the others and `than`: those that may be the best
+   * are found `again` on their own play, the rest count as much more or less as they did then
+   */
+  const judgeRough = async (
+    ck: CharacterKey,
+    found: readonly FoundBuild[],
+    again: (rough: FoundBuild) => Promise<FoundBuild | undefined>,
+    than?: Score
+  ): Promise<FoundBuild[]> => {
+    if (!found.some(({ rough }) => rough)) return [...found]
+    const best = found.reduce(
+      (most, { score, rough }) => (rough ? most : Math.max(most, score.total)),
+      than?.total ?? 0
+    )
+    return (
+      await Promise.all(
+        found.map(async (own) => {
+          if (!own.rough) return own
+          const factor = ownPlays.factor(ck, own.build)
+          const { total } = own.score
+          if (!ownPlays.isNear(total, factor, best))
+            return factor === undefined
+              ? own
+              : { ...own, score: { ...own.score, total: total * factor } }
+          const exact = await again(own)
+          if (exact && total)
+            ownPlays.learn(ck, own.build, exact.score.total / total)
+          return exact
+        })
+      )
+    ).flatMap((own) => own ?? [])
+  }
+  const byScore = (a: { score: Score }, b: { score: Score }) =>
+    compareScores(a.score, b.score)
   /** `searchArtifacts` with the problem at hand (its searches queued now) */
-  const searchWith = (
+  const searchWith = async (
     ck: CharacterKey,
     weapon: KqmWeapon,
     state: Partial<Record<CharacterKey, KqmBuild>>,
     problem: Problem,
     {
       setsList,
-      setsKept = SETS_SEARCHED,
+      setsKept = kqm.fullSearch ? SETS_SEARCHED_FULL : SETS_SEARCHED,
       counter,
-    }: { setsList?: KqmSets[]; setsKept?: number; counter?: Counter } = {}
-  ): Promise<{ build: KqmBuild; score: Score }[]> => {
+      roughly,
+      ownSets,
+    }: {
+      setsList?: KqmSets[]
+      setsKept?: number
+      counter?: Counter
+      /** Gear judged roughly: its builds are `rough` when they change the play */
+      roughly?: Roughly
+      /** (`problemFor`) */
+      ownSets?: true
+    } = {}
+  ): Promise<FoundBuild[]> => {
     const space = spaces.get(ck)!
     const current = state[ck]!
     const screen =
       !setsList || setsList.length > setsKept
         ? createProblemScreener(problem, current, space.mains)
         : undefined
-    const combos = setsList ?? setCombos(problem, space, current, screen)
-    const screened =
+    const skillSets = (sets: KqmSets) => ownPlays.skillSets(ck, sets)
+    const changesSkills = (sets: KqmSets) =>
+      !!Object.keys(skillSets(sets)).length
+    const combos = (
+      setsList ?? setCombos(problem, space, current, screen)
+    ).filter(
+      (sets) =>
+        (setsList && setsList.length <= setsKept) ||
+        !changesSkills(sets) ||
+        !ownPlays.isFar(ck, sets)
+    )
+    // (a set by itself is judged by its own play)
+    const [alone] = combos.length === 1 ? combos : []
+    const exactly = (sets: KqmSets) =>
+      kqmSetsId(sets) === kqmSetsId(current.sets)
+        ? problem
+        : problemFor(
+            ck,
+            weapon,
+            { ...state, [ck]: { ...current, sets } },
+            { roughly, ownSets }
+          )
+    const problemAlone = alone && (await exactly(alone))
+    const problemOf = alone
+      ? () => problemAlone
+      : await problemsBySets(ck, weapon, state, combos, roughly)
+    const sorted =
       combos.length <= setsKept
         ? combos.map((sets) => ({ sets }))
-        : combos
-            .map((sets) => ({ sets, score: screen!(sets) }))
-            .sort((a, b) => compareScores(a.score, b.score))
-            .slice(0, setsKept)
-    return Promise.all(
-      screened.map(({ sets }) => setSearch(ck, problem, sets, counter))
-    ).then((found) =>
-      found
-        .flatMap((r, i) =>
-          r
-            ? [
-                {
-                  build: {
-                    weapon,
-                    sets: screened[i].sets,
-                    mains: r.mains,
-                    rolls: r.rolls,
-                    ...(problem.standard !== 'kqms' && {
-                      standard: problem.standard,
-                    }),
-                    ...(r.layout && { layout: r.layout }),
-                  },
-                  score: r.score,
-                },
-              ]
-            : []
-        )
-        .sort((a, b) => compareScores(a.score, b.score))
+        : screenedSets(
+            combos,
+            (sets) => problemOf(sets) ?? problem,
+            current,
+            space.mains
+          )
+    // (a set that changes whole Skills too: what it asks of the teammates is settled after)
+    const kept = sorted
+      .filter(({ sets }, i) => i < setsKept || changesSkills(sets))
+      .map(({ sets }) => sets)
+    const search = async (
+      sets: KqmSets,
+      own: Problem | undefined
+    ): Promise<FoundBuild | undefined> => {
+      const r = own && (await setSearch(ck, own, sets, counter))
+      return (
+        r && {
+          build: {
+            weapon,
+            sets,
+            mains: r.mains,
+            rolls: r.rolls,
+            ...(own.standard !== 'kqms' && { standard: own.standard }),
+            ...(r.layout && { layout: r.layout }),
+          },
+          score: r.score,
+          problem: own,
+        }
+      )
+    }
+    const found = (
+      await Promise.all(kept.map((sets) => search(sets, problemOf(sets))))
+    ).flatMap((own) => own ?? [])
+    const judged = await judgeRough(
+      ck,
+      found.map((own) =>
+        !alone && ownPlays.changesLittle(ck, { sets: own.build.sets })
+          ? { ...own, rough: true }
+          : own
+      ),
+      async ({ build: { sets } }) => search(sets, await exactly(sets))
     )
+    judged.sort(byScore)
+    if (kept.length > 1)
+      for (const { build, score } of judged)
+        if (changesSkills(build.sets))
+          ownPlays.noteBehind(ck, build.sets, score, judged[0].score)
+    return roughly?.[ck]?.weapon && ownPlays.changesLittle(ck, { weapon })
+      ? judged.map((own) => ({ ...own, rough: true }))
+      : judged
   }
 
   const rankings: Partial<Record<CharacterKey, KqmRanking>> = {}
@@ -321,47 +432,71 @@ export function createKqmRunSearches(
   }
   const lastChange: Partial<Record<CharacterKey, number>> = {}
   const settled: Partial<Record<CharacterKey, number>> = {}
+  /** The builds the play now was played with, and those whose stats it read */
   const lastReplayed: { value: Partial<Record<CharacterKey, KqmBuild>> } = {
     value: {},
   }
-  const sacrificialPlays = new Map<string, Promise<KqmPlayed | undefined>>()
-  const sacKey = (state: Partial<Record<CharacterKey, KqmBuild>>) =>
-    optimized
-      .map(({ characterKey: ck }) => {
-        const weapon = state[ck]?.weapon
-        return weapon && isSacrificialWeapon(weapon.key)
-          ? `${weapon.key}@${weapon.refinement}`
-          : ''
-      })
-      .join('|')
-  function candidateCalculator(simulation?: KqmPlayed) {
-    return simulation
-      ? calculatorFor(
-          simulation.energyRotationTime ?? simulation.rotationTime,
-          simulation
-        )
-      : calculator.value
-  }
-
+  const lastRead: typeof lastReplayed = { value: {} }
+  const ownPlays = createOwnPlays({
+    candidatesOf,
+    lastRead,
+    lastReplayed,
+    play: playBuilds,
+    playedNow: () => (replay ? played.value : undefined),
+  })
+  /** The plays so far by all they depend on but the gear worn (`KqmPlayed.gearAnswers`) */
+  const plays: {
+    candidates: PlayCandidates
+    rules: string
+    played: KqmPlayed
+  }[] = []
+  /** The rotation as builds play it, wearing the gear of `worn` */
   function playBuilds(
-    state: Partial<Record<CharacterKey, KqmBuild>>,
-    withGear: boolean
+    read: Partial<Record<CharacterKey, KqmBuild>>,
+    worn: Partial<Record<CharacterKey, KqmBuild>>,
+    only?: PlayCandidates
   ) {
-    const { arts, weapons } = gearOf(state)
-    return replay?.({
+    const { arts, weapons } = gearOf(read)
+    // (every member's allowed sets and weapons as candidates: the effects that only open their
+    // own buff windows are played for each of them, so the search judges every option with
+    // its effects in the rotation, not only the ones already worn)
+    const everyone: PlayCandidates = Object.fromEntries(
+      optimized.map(({ characterKey: ck }) => [ck, candidatesOf(ck)])
+    )
+    const candidates = only ?? everyone
+    const gear = Object.fromEntries(
+      optimized.map(({ characterKey: ck }) => [
+        ck,
+        {
+          ...(worn[ck] ? kqmSimGear(worn[ck]!) : {}),
+          candidates: { ...candidates[ck], hits: true as const },
+        },
+      ])
+    )
+    // (one played with more candidates than are left has the windows of those left too)
+    const rules = JSON.stringify(conditionals.value.extra)
+    const known = plays.find(
+      (p) =>
+        p.rules === rules &&
+        p.played.gearAnswers &&
+        !p.played.readsStats &&
+        playsAs(p.played.gearAnswers, gear) &&
+        hasCandidates(p.candidates, candidates)
+    )
+    if (known) return known.played
+    const keep = (played: KqmPlayed | undefined) => {
+      if (
+        played?.gearAnswers &&
+        !played.readsStats &&
+        hasCandidates(candidates, everyone)
+      )
+        plays.push({ candidates, played, rules })
+      if (plays.length > PLAYS_KEPT) plays.shift()
+      return played
+    }
+    const played = replay?.({
       constellations,
-      // (every member's allowed sets and weapons as candidates: the effects that only open their
-      // own buff windows are played for each of them, so the search judges every option with
-      // its effects in the rotation, not only the ones already worn)
-      gear: Object.fromEntries(
-        optimized.map(({ characterKey: ck }) => [
-          ck,
-          {
-            ...(withGear && state[ck] ? kqmSimGear(state[ck]!) : {}),
-            candidates: candidatesOf(ck),
-          },
-        ])
-      ),
+      gear,
       overrides: {
         arts,
         weapons,
@@ -372,102 +507,120 @@ export function createKqmRunSearches(
         ...kqmOwnSettings(kqm),
       },
     })
+    return played instanceof Promise ? played.then(keep) : keep(played)
   }
-  // Candidates with different reset weapons can add or remove whole actions. Keep the
-  // base play for all the other weapon/set effects, and reuse simulations across stat rolls.
-  function sacrificialPlay(state: Partial<Record<CharacterKey, KqmBuild>>) {
-    if (!replay) return undefined
-    const signature = sacKey(state)
-    if (signature === sacKey(lastReplayed.value)) return undefined
-    if (sacrificialPlays.has(signature)) return sacrificialPlays.get(signature)
-    const candidate = { ...lastReplayed.value }
-    for (const { characterKey: ck } of optimized) {
-      const build = state[ck]
-      if (!build) continue
-      const base = lastReplayed.value[ck]
-      if (
-        !base ||
-        isSacrificialWeapon(base.weapon.key) ||
-        isSacrificialWeapon(build.weapon.key)
+  /**
+   * The problem of `ck` with `weapon` for each of `combos`: one for all the sets but those that
+   * change whole Skills, the little that others change left out
+   */
+  const problemsBySets = async (
+    ck: CharacterKey,
+    weapon: KqmWeapon,
+    state: Partial<Record<CharacterKey, KqmBuild>>,
+    combos: readonly KqmSets[],
+    roughly?: Roughly
+  ) => {
+    const current = state[ck]!
+    const byPlay = new Map<string, Problem | undefined>()
+    const idOf = (sets: KqmSets) => JSON.stringify(ownPlays.skillSets(ck, sets))
+    for (const sets of combos) {
+      const id = idOf(sets)
+      if (byPlay.has(id)) continue
+      byPlay.set(
+        id,
+        await problemFor(
+          ck,
+          weapon,
+          { ...state, [ck]: { ...current, sets } },
+          { roughly: { ...roughly, [ck]: { ...roughly?.[ck], sets: true } } }
+        )
       )
-        candidate[ck] = { ...(base ?? build), weapon: build.weapon }
     }
-    const simulation = Promise.resolve(playBuilds(candidate, true))
-    sacrificialPlays.set(signature, simulation)
-    if (sacrificialPlays.size > 6)
-      sacrificialPlays.delete(sacrificialPlays.keys().next().value!)
-    return simulation
+    return (sets: KqmSets) => byPlay.get(idOf(sets))
   }
 
   /**
    * The teammates whose requirements change when `ck` holds `weapon` instead of its weapon in
    * `state` (an energy weapon: Favonius particles, a weapon's energy in the ER calculator or in
-   * KQM's weapon window)
+   * KQM's weapon window), and those with one for Energy Recharge that either weapon shares
    */
   const affectedBy = async (
     ck: CharacterKey,
-    weapon: KqmWeapon,
-    state: Partial<Record<CharacterKey, KqmBuild>>
+    { weapon, sets }: Pick<KqmBuild, 'weapon' | 'sets'>,
+    state: Partial<Record<CharacterKey, KqmBuild>>,
+    roughly?: Roughly
   ) => {
     const own = state[ck]
+    const shares =
+      sharesEnergyRecharge(weapon.key) ||
+      (!!own && sharesEnergyRecharge(own.weapon.key))
     // (another refinement of the same weapon is another weapon: Favonius R1 and R5 proc unlike)
     if (
       !own ||
-      (own.weapon.key === weapon.key &&
-        own.weapon.refinement === weapon.refinement)
+      (!shares &&
+        own.weapon.key === weapon.key &&
+        own.weapon.refinement === weapon.refinement &&
+        JSON.stringify(ownPlays.skillSets(ck, own.sets)) ===
+          JSON.stringify(ownPlays.skillSets(ck, sets)))
     )
       return []
-    const candidate = { ...state, [ck]: { ...own, weapon } }
+    const candidate = { ...state, [ck]: { ...own, weapon, sets } }
     const before = filtersFor(
       state,
-      candidateCalculator(await sacrificialPlay(state))
+      calculatorOn(state, (await ownPlays.of(state))?.played)
     )
     const after = filtersFor(
       candidate,
-      candidateCalculator(await sacrificialPlay(candidate))
+      calculatorOn(
+        candidate,
+        (await ownPlays.of(candidate, { roughly }))?.played
+      )
     )
     return optimized
       .map((m) => m.characterKey)
       .filter(
         (j) =>
-          j !== ck && JSON.stringify(before[j]) !== JSON.stringify(after[j])
+          j !== ck &&
+          (JSON.stringify(before[j]) !== JSON.stringify(after[j]) ||
+            (shares && requiredRecharge(after[j]) > 100))
       )
   }
-  const prune = kqm.fullSearch ? createAttackCache() : kqmProblemAttacks
-  const problemFor = (
+  const buildInline = createKqmBuilder(database)
+  /** `ownSets`: its search tries no other sets than those it has in `state` */
+  const problemFor = async (
     ck: CharacterKey,
     weapon: KqmWeapon,
-    state: Partial<Record<CharacterKey, KqmBuild>>
+    state: Partial<Record<CharacterKey, KqmBuild>>,
+    { roughly, ownSets }: { roughly?: Roughly; ownSets?: true } = {}
   ): Promise<Problem | undefined> => {
-    const { key, base, usesCrit } = problemKey(ck, weapon, state)
+    const { key: asked, base } = problemKey(ck, weapon, state)
     const { problems } = work.value
-    return problems.get(key, async () => {
-      const withWeapon = { ...state, [ck]: { ...state[ck]!, weapon } }
-      const baseAttacks = attacksNow()
-      const baseCalculator = calculator.value
-      const candidate = await sacrificialPlay(withWeapon)
-      if (isCancelled()) throw new TeamOptCancelled()
-      const settings = candidate
-        ? candidateCalculator(candidate)
-        : baseCalculator
+    const baseAttacks = attacksNow()
+    const withWeapon = { ...state, [ck]: { ...state[ck]!, weapon } }
+    const baseCalculator = calculatorOn(withWeapon)
+    const own = await ownPlays.of(withWeapon, {
+      roughly,
+      searched: ownSets ? undefined : ck,
+    })
+    const candidate = own?.played
+    const play = own ? `|play=${own.id}` : ''
+    const settings = candidate
+      ? calculatorOn(withWeapon, candidate)
+      : baseCalculator
+    const targets = () => {
       const filters = filtersFor(withWeapon, settings)
-      // Only timed ER reads the dynamic member's rolls. The formula sees just the final filters.
-      if (kqm.fullSearch && usesCrit && !candidate) {
-        const same = problems.equivalent(
-          key,
-          `${base}|${JSON.stringify(filters)}`
-        )
-        if (same) {
-          const source = await same
-          if (!source) return undefined
-          const {
-            spec: { id: _, ...built },
-            paths,
-            members,
-          } = source
-          return compile({ ...built, paths, members }, standardOf(ck))
-        }
-      }
+      return settings || sharesEnergyRecharge(weapon.key)
+        ? filters
+        : { [ck]: filters[ck] ?? {} }
+    }
+    // The formulas read the member's own sets and rolls by the requirements they leave alone:
+    // those that ask for the same share a problem.
+    const key = problems.sharedKey(
+      asked + play,
+      () => `${base}${play}|${JSON.stringify(targets())}`
+    )
+    return problems.get(key, async () => {
+      if (isCancelled()) throw new TeamOptCancelled()
       const { arts, weapons } = gearOf(withWeapon, ck)
       // (a candidate played longer or shorter than the play now: its damage counted over the play
       // now's length, so that problems of both compare as damage per second)
@@ -475,32 +628,20 @@ export function createKqmRunSearches(
       const time = candidate?.exactTime ?? candidate?.rotationTime
       const objectiveScale =
         time && now && time !== now ? now / time : undefined
-      const problemSettings = {
+      const problemSettings: KqmBuildSettings = {
         ...(objectiveScale !== undefined && { objectiveScale }),
         dyn: ck,
         arts,
-        attacks: prune(
-          candidate?.attacks ?? baseAttacks,
-          ck,
-          withWeapon,
-          setsOf(ck)?.sets
-        ),
-        statFilters: settings ? filters : { [ck]: filters[ck] ?? {} },
+        attacks: candidate?.attacks ?? baseAttacks,
+        sets: setsOf(ck)?.sets,
+        statFilters: targets(),
         weapons,
-        extraConditionals: conditionals.value.extra,
-        conditionalOverrides,
-        ...kqmOwnSettings(kqm),
-        characters,
-        onField: teamOpt.onField,
-        bonusStats,
       }
-      const built = !builder
-        ? Promise.resolve(
-            buildKqmProblem(database, teamId, gender, problemSettings)
-          )
-        : builder.build(teamId, gender, problemSettings)
-      const b = await built
-      return b && compile(b, standardOf(ck))
+      const setup = setupNow()
+      const built = await (builder
+        ? builder.build(setup, problemSettings)
+        : buildInline(setup, problemSettings))
+      return built && compile(built, standardOf(ck))
     })
   }
 
@@ -512,16 +653,10 @@ export function createKqmRunSearches(
     ck: CharacterKey,
     weapon: KqmWeapon,
     state: Partial<Record<CharacterKey, KqmBuild>>,
-    {
-      setsList,
-      setsKept = SETS_SEARCHED,
-      counter,
-    }: { setsList?: KqmSets[]; setsKept?: number; counter?: Counter } = {}
-  ): Promise<{ build: KqmBuild; score: Score }[]> => {
-    const problem = await problemFor(ck, weapon, state)
-    return problem
-      ? searchWith(ck, weapon, state, problem, { setsList, setsKept, counter })
-      : []
+    options: Parameters<typeof searchWith>[4] = {}
+  ): Promise<FoundBuild[]> => {
+    const problem = await problemFor(ck, weapon, state, options)
+    return problem ? searchWith(ck, weapon, state, problem, options) : []
   }
 
   /**
@@ -534,18 +669,22 @@ export function createKqmRunSearches(
     ck: CharacterKey,
     build: KqmBuild,
     state: Partial<Record<CharacterKey, KqmBuild>>,
-    counter?: Counter
+    { counter, rough }: { counter?: Counter; rough?: boolean } = {}
   ): Promise<
     { team: Partial<Record<CharacterKey, KqmBuild>>; score: Score } | undefined
   > => {
-    const affected = await affectedBy(ck, build.weapon, state)
+    const roughly: Roughly | undefined = rough
+      ? { [ck]: { weapon: true, sets: true } }
+      : undefined
+    const asOwn = { roughly, ownSets: true } as const
+    const affected = await affectedBy(ck, build, state, roughly)
     if (!affected.length) return undefined
     const next = { ...state, [ck]: build }
     const team: Partial<Record<CharacterKey, KqmBuild>> = {}
     let score: Score | undefined
     for (const j of affected) {
       const own = next[j]!
-      const problem = await problemFor(j, own.weapon, next)
+      const problem = await problemFor(j, own.weapon, next, asOwn)
       if (!problem) continue
       const current = scoreOf(problem, kqmValues(own))
       const search = (from: Partial<Record<CharacterKey, KqmBuild>>) =>
@@ -553,6 +692,7 @@ export function createKqmRunSearches(
           setsList: [own.sets],
           setsKept: 1,
           counter,
+          ...asOwn,
         })
       let [top] = await search(next)
       // (a Favonius holder's requirement follows its own CRIT: a build found under its old one is
@@ -560,9 +700,13 @@ export function createKqmRunSearches(
       let asked = problem
       for (let again = 0; top && isFavonius(own.weapon.key); again++) {
         const mine = { ...next, [j]: top.build }
-        const itself = await problemFor(j, own.weapon, mine)
+        const itself = await problemFor(j, own.weapon, mine, asOwn)
         if (!itself) break
-        top = { build: top.build, score: scoreOf(itself, kqmValues(top.build)) }
+        top = {
+          build: top.build,
+          score: scoreOf(itself, kqmValues(top.build)),
+          problem: itself,
+        }
         if (
           top.score.deficit <= DEFICIT_TOL ||
           itself.spec.id === asked.spec.id
@@ -587,15 +731,18 @@ export function createKqmRunSearches(
     cancelled,
     descent,
     lastChange,
+    judgeRough,
+    lastRead,
     lastReplayed,
     narrowed,
     noteScore,
     playBuilds,
+    ownPlays,
     problemFor,
+    problemsBySets,
     progress,
     quick,
     rankings,
-    sacrificialPlays,
     screenedOut,
     searchArtifacts,
     searchWith,

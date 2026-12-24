@@ -1,4 +1,6 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
+import { kitModels } from '../../kits'
 import { parseRotation } from '../../parse'
 import { rotationRandom } from '../../random'
 import {
@@ -7,9 +9,11 @@ import {
   sampledAttacks,
 } from '../../rotationAttacks'
 import { simulateRotationSamples } from '../../rotationSamples'
+import { simulateRotation } from '../../simulate'
 import type { SimulationResult } from '../../simulationTypes'
 import type { SimHit } from '../../types'
 import { defineKit } from '../../types'
+import { playsAs, WornGear } from '../../wornGear'
 
 describe('sampled plays (random hits and procs)', () => {
   it('repeats the same random stream for a seed while separating independent sample streams', () => {
@@ -63,43 +67,134 @@ describe('sampled plays (random hits and procs)', () => {
     keep: 'all' as const,
   }
 
-  it('reuses identical reset histories without changing any seeded play', () => {
-    const input = {
-      rotation: parseRotation('Xingqiu E E', [
+  describe('Sacrificial resets', () => {
+    const xingqiu = (text: string, refinement: number, repeats = 1) => ({
+      rotation: parseRotation(text, [
         { characterKey: 'Xingqiu', name: 'Xingqiu' },
       ]),
       members: ['Xingqiu' as const],
       elements: { Xingqiu: 'hydro' as const },
       constellations: {},
-      gear: { Xingqiu: { weapon: 'SacrificialSword' as const, refinement: 5 } },
-      repeats: 1,
+      gear: { Xingqiu: { weapon: 'SacrificialSword' as const, refinement } },
+      repeats,
       keep: 'all' as const,
-    }
-    const ordinary = simulateRotationSamples(input, 16, 55)
-    const reused = simulateRotationSamples(
-      { ...input, reuseResetSamples: true },
-      16,
-      55
-    )
-    expect(reused).toEqual(ordinary)
-    const results = reused.samples!.map((s) => s.result)
-    expect(new Set(results).size).toBeLessThan(16)
-    expect(new Set(results.map((r) => r.frames)).size).toBeGreaterThan(1)
-  })
+    })
+    const average = (
+      sim: SimulationResult,
+      of: (result: SimulationResult) => number
+    ) =>
+      (sim.samples ?? [{ probability: 1, result: sim }]).reduce(
+        (sum, s) => sum + s.probability * of(s.result),
+        0
+      )
 
-  it('runs every sample independently when a kit draws random values', () => {
-    const input = {
-      ...options,
-      members: [...options.members],
-      gear: { Mona: { weapon: 'SacrificialFragments' as const } },
-    }
-    const reused = simulateRotationSamples(
-      { ...input, reuseResetSamples: true },
-      16,
-      55
-    )
-    expect(reused).toEqual(simulateRotationSamples(input, 16, 55))
-    expect(new Set(reused.samples!.map((s) => s.result)).size).toBe(16)
+    it.each([
+      [1, 0.4],
+      [3, 0.6],
+      [5, 0.8],
+    ])('plays the ways they can fall by their exact chances at R%i', (r, p) => {
+      const sim = simulateRotationSamples(xingqiu('Xingqiu E E?', r))
+      expect(sim.samples).toHaveLength(2)
+      // (two hits, each with its own roll)
+      expect(
+        average(sim, (s) => Number(s.optionalSkills?.[0]?.played))
+      ).toBeCloseTo(1 - (1 - p) ** 2, 12)
+    })
+
+    it('gives the average of every roll there is, in fewer plays', () => {
+      const input = xingqiu('Xingqiu E E? W12 E? N3 E?', 3, 3)
+      const chance = 0.6
+      let plays = 0
+      const all = { frames: 0, skills: 0, chance: 0 }
+      const walk = (rolls: boolean[], weight: number) => {
+        let asked = 0
+        const result = simulateRotation({
+          ...input,
+          sacrificialRandom: () => (rolls[asked++] === false ? 0.99 : 0),
+        })
+        if (asked > rolls.length) {
+          walk([...rolls, true], weight * chance)
+          walk([...rolls, false], weight * (1 - chance))
+          return
+        }
+        plays++
+        all.chance += weight
+        all.frames += weight * result.frames
+        all.skills += weight * result.skillUses!.length
+      }
+      walk([], 1)
+      expect(all.chance).toBeCloseTo(1, 12)
+      const sim = simulateRotationSamples(input)
+      expect(sim.samples!.length).toBeGreaterThan(2)
+      expect(sim.samples!.length).toBeLessThan(plays / 2)
+      expect(average(sim, () => 1)).toBeCloseTo(1, 12)
+      expect(average(sim, (s) => s.frames) / all.frames).toBeCloseTo(1, 2)
+      expect(average(sim, (s) => s.skillUses!.length) / all.skills).toBeCloseTo(
+        1,
+        2
+      )
+    })
+
+    it('plays once when no reset is noticed, as without the weapon', () => {
+      const input = xingqiu('Xingqiu E W21', 5, 3)
+      const { gear: _, ...bare } = input
+      expect(simulateRotationSamples(input)).toEqual(simulateRotation(bare))
+    })
+
+    it('says which members it would play differently with one', () => {
+      const members: CharacterKey[] = ['Xingqiu', 'Bennett']
+      const answersOf = (text: string) => {
+        const gear = WornGear.of({})
+        simulateRotation({
+          rotation: parseRotation(
+            text,
+            members.map((m) => ({ characterKey: m, name: m }))
+          ),
+          members,
+          elements: { Xingqiu: 'hydro', Bennett: 'pyro' },
+          constellations: {},
+          gear,
+          repeats: 2,
+        })
+        return gear.answers
+      }
+      const wearing = (weapon: string) => ({ Xingqiu: { weapon } })
+      const quiet = answersOf('Xingqiu E W21 -> Bennett E')
+      expect(playsAs(quiet, wearing('SacrificialSword'))).toBe(true)
+      const heard = answersOf('Xingqiu E E? -> Bennett E W5')
+      expect(playsAs(heard, wearing('SacrificialSword'))).toBe(false)
+      expect(playsAs(heard, wearing('FavoniusSword'))).toBe(true)
+      expect(playsAs(heard, { Bennett: { weapon: 'SacrificialSword' } })).toBe(
+        true
+      )
+      // (what "E!" does is asked of the weapon at once)
+      const assumed = answersOf('Xingqiu E W21 -> Bennett E W1 E!')
+      expect(
+        playsAs(assumed, { Bennett: { weapon: 'SacrificialSword' } })
+      ).toBe(false)
+    })
+
+    it('adds samples to a random kit only when one is noticed', () => {
+      const sampled = { ...probe, sampled: 8 }
+      const run = (text: string) =>
+        simulateRotationSamples({
+          ...options,
+          rotation: parseRotation(text, [
+            { characterKey: 'Mona', name: 'Mona' },
+            { characterKey: 'Xingqiu', name: 'Xingqiu' },
+          ]),
+          members: ['Mona', 'Xingqiu'],
+          elements: { Mona: 'hydro', Xingqiu: 'hydro' },
+          kits: { ...kitModels, Mona: sampled },
+          gear: { Xingqiu: { weapon: 'SacrificialSword', refinement: 5 } },
+        })
+      expect(run('Mona E W1 -> Xingqiu E').samples).toHaveLength(8)
+      const noticed = run('Mona E W1 -> Xingqiu E E?')
+      expect(noticed.samples).toHaveLength(16)
+      expect(
+        average(noticed, (s) => Number(s.optionalSkills?.[0]?.played))
+      ).toBeCloseTo(0.96, 1)
+    })
   })
 
   it('keeps optional attacks and their reaction history inside independent complete samples', () => {

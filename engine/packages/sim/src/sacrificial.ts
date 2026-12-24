@@ -1,12 +1,12 @@
-const sacrificialWeapons: ReadonlySet<string> = new Set([
+export const SACRIFICIAL_WEAPONS: readonly string[] = [
   'SacrificialBow',
   'SacrificialFragments',
   'SacrificialGreatsword',
   'SacrificialSword',
-])
+]
 
 export const isSacrificialWeapon = (weapon: string | undefined) =>
-  weapon !== undefined && sacrificialWeapons.has(weapon)
+  weapon !== undefined && SACRIFICIAL_WEAPONS.includes(weapon)
 
 /** Composed's Rate and CDTime in EquipAffixExcelConfigData, by refinement. */
 export function sacrificialPassive(refinement = 1) {

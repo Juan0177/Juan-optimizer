@@ -49,7 +49,10 @@
     "artsetrelease": "Set release",
     "efficiency": "Current RV",
     "mefficiency": "Maximum RV",
-    "lastEdit": "Recently Edited"
+    "lastEdit": "Recently Edited",
+    "teamOptDps": "Team optimize DPS",
+    "teamCost": "Team cost",
+    "custom": "Your order"
   },
   "delete": "Delete",
   "locked": "Locked",

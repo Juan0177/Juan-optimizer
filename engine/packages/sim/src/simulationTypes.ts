@@ -53,6 +53,8 @@ export interface SimulationResult {
   samples?: { probability: number; result: SimulationResult }[]
   /** The steady-state rotation's hits (the middle of three back-to-back runs), in time order */
   hits: SimHit[]
+  /** The extra hits its members' candidate gear would deal (`SimHit.tried`), in no order */
+  tried?: SimHit[]
   /** Its length, frames */
   frames: number
   /** Start frame of the kept rotation (hits' `t` are absolute) */

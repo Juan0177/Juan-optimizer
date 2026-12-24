@@ -89,10 +89,10 @@ export class Health {
     const wanted = amountOf(requested) / max
     const debt = this.bondRatio(key)
     const paid = Math.min(debt, wanted)
-    if (paid > 0) this.payBond(key, paid)
+    if (paid > 0) this.payBond(key, paid, debt, max)
     const ratio = Math.min(1 - before, wanted - paid)
     this.current.set(key, before + ratio)
-    return this.change(key, ratio, wanted - paid - ratio, paid, before)
+    return this.change(key, ratio, wanted - paid - ratio, paid, before, max)
   }
   /** Adds Bond of Life (a share of Max HP), up to its cap */
   addBond(key: CharacterKey, fraction: number, cap = BOND_CAP): BondChange {
@@ -113,13 +113,14 @@ export class Health {
   private payBond(
     key: CharacterKey,
     fraction: number,
-    before = this.bondRatio(key)
+    before = this.bondRatio(key),
+    max = this.max(key)
   ) {
     const after = Math.max(0, before - fraction)
     this.bond.set(key, after)
     this.bondCleared.set(
       key,
-      (this.bondCleared.get(key) ?? 0) + (before - after) * this.max(key)
+      (this.bondCleared.get(key) ?? 0) + (before - after) * max
     )
     return { before, after, cleared: this.bondClearedOf(key) }
   }
@@ -132,9 +133,9 @@ export class Health {
     ratio: number,
     overhealRatio: number,
     bondRatio: number,
-    before: number
+    before: number,
+    max = this.max(key)
   ): HealthChange {
-    const max = this.max(key)
     return {
       amount: ratio * max,
       ratio,

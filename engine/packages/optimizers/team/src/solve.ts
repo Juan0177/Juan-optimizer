@@ -776,16 +776,19 @@ export async function optimizeTeam({
     if (isCancelled()) break
     const ck = member.characterKey
     const weaponId = state.weaponIds[ck] ?? member.weaponId
-    const sets = options[ck]?.sets
+    const prior = options[ck]
     const ranked = await session.rankings(
       state,
       ck,
       { weaponId },
       isCancelled,
-      sets ? 'weapons' : undefined
+      prior ? 'weapons' : undefined
     )
     if (!ranked || isCancelled()) break
-    if (sets) ranked.sets = sets
+    if (prior) {
+      ranked.sets = prior.sets
+      ranked.sameSets = prior.sameSets
+    }
     options[ck] = ranked
     onOptions?.(ck, ranked)
   }

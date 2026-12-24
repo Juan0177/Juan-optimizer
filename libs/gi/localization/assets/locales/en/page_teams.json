@@ -13,7 +13,9 @@
   },
   "toolbar": {
     "search": "Search teams",
-    "filtered": "{{count}} of {{total}} teams"
+    "filtered": "{{count}} of {{total}} teams",
+    "group": "Group by on-field DPS",
+    "list": "One team per row"
   },
   "card": {
     "addMember": "Add a member",
@@ -26,6 +28,16 @@
     "dps": "{{dps}} DPS",
     "teamOptDps": "Team optimize’s last result",
     "kqm": "KQM {{dps}}",
-    "kqmDps": "KQM Theorycrafting’s last run"
+    "kqmDps": "KQM Theorycrafting’s last run",
+    "cost": "Cost {{cost}}",
+    "costTip": "Limited 5★ copies: 1 for each character or weapon, and 1 more for each constellation or refinement above the first",
+    "move": "Move {{name}}",
+    "moveTip": "Drag to move, or press the arrow keys"
+  },
+  "order": {
+    "moved": "{{name}} is now {{place}} of {{total}}",
+    "noMembers": "No members yet",
+    "groupCount_one": "{{count}} team",
+    "groupCount_other": "{{count}} teams"
   }
 }

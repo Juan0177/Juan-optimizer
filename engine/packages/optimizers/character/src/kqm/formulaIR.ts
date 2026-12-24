@@ -1,5 +1,9 @@
-import type { OptNode } from '@genshin-optimizer/gi/wr'
-import { forEachNodes, precomputeSource } from '@genshin-optimizer/gi/wr'
+import type { FormulaTape, OptNode } from '@genshin-optimizer/gi/wr'
+import {
+  forEachNodes,
+  precomputeSource,
+  tapeOperations,
+} from '@genshin-optimizer/gi/wr'
 import type { KqmFormulaDag } from './analyze.js'
 import { formulaDag } from './analyze.js'
 import type { DagArg, DagStmt } from './analyzeConvex.js'
@@ -66,11 +70,157 @@ export function kqmFormulaIR(formulas: OptNode[]): KqmFormulaIR {
   }
 }
 
+/** By a tape's operation: ours (-1: a constant, which is no instruction here) */
+const ofTape = tapeOperations.map((op) =>
+  op === 'const' ? -1 : operations.indexOf(op)
+)
+
+/** These steps of a tape, with the steps they need, as a graph */
+export function tapeFormulaIR(
+  tape: FormulaTape,
+  outputs: readonly number[]
+): KqmFormulaIR {
+  const read = tapeOperations.indexOf('read')
+  const { starts, args } = tape
+  const used = new Uint8Array(tape.size)
+  for (const id of outputs) used[id] = 1
+  let steps = 0
+  let operandCount = 0
+  let constantCount = 0
+  for (let id = tape.size - 1; id >= 0; id--) {
+    if (!used[id]) continue
+    if (ofTape[tape.ops[id]] < 0) {
+      constantCount++
+      continue
+    }
+    steps++
+    operandCount += starts[id + 1] - starts[id]
+    if (tape.ops[id] !== read)
+      for (let i = starts[id]; i < starts[id + 1]; i++) used[args[i]] = 1
+  }
+  const graph: KqmFormulaIR = {
+    ops: new Uint8Array(steps),
+    starts: new Uint32Array(steps + 1),
+    args: new Int32Array(operandCount),
+    constants: new Float64Array(constantCount),
+    outputs: new Int32Array(outputs.length),
+    columns: [],
+  }
+  /** Where each step went */
+  const places = new Int32Array(tape.size)
+  const columns = new Map<number, number>()
+  let step = 0
+  let operand = 0
+  let known = 0
+  for (let id = 0; id < tape.size; id++) {
+    if (!used[id]) continue
+    const code = ofTape[tape.ops[id]]
+    if (code < 0) {
+      graph.constants[known] = tape.values[id]
+      places[id] = ~known++
+      continue
+    }
+    if (tape.ops[id] === read) {
+      const from = args[starts[id]]
+      let column = columns.get(from)
+      if (column === undefined) {
+        column = graph.columns.push(tape.columns[from]) - 1
+        columns.set(from, column)
+      }
+      graph.args[operand++] = column
+    } else
+      for (let i = starts[id]; i < starts[id + 1]; i++)
+        graph.args[operand++] = places[args[i]]
+    graph.ops[step] = code
+    places[id] = step++
+    graph.starts[step] = operand
+  }
+  outputs.forEach((id, i) => {
+    graph.outputs[i] = places[id]
+  })
+  return graph
+}
+
 function operands<T>(ir: KqmFormulaIR, i: number, ref: (id: number) => T): T[] {
   const result: T[] = []
   for (let j = ir.starts[i]; j < ir.starts[i + 1]; j++)
     result.push(ref(ir.args[j]))
   return result
+}
+
+/** The instructions these outputs need, in order */
+function stepsOf(ir: KqmFormulaIR, outputs: Int32Array): number[] {
+  const { ops, starts, args } = ir
+  const used = new Uint8Array(ops.length)
+  for (const id of outputs) if (id >= 0) used[id] = 1
+  const steps: number[] = []
+  for (let i = ops.length - 1; i >= 0; i--) {
+    if (!used[i]) continue
+    steps.push(i)
+    if (operations[ops[i]] === 'read') continue
+    for (let j = starts[i]; j < starts[i + 1]; j++)
+      if (args[j] >= 0) used[args[j]] = 1
+  }
+  return steps.reverse()
+}
+
+/**
+ * The outputs (or some of them) for stats in `columns` order, an instruction at a time: for a
+ * value now and then
+ */
+export function graphValues(
+  ir: KqmFormulaIR,
+  outputs: Int32Array = ir.outputs
+): (stats: Float64Array) => Float64Array {
+  const { ops, starts, args, constants } = ir
+  const steps = stepsOf(ir, outputs)
+  const values = new Float64Array(ops.length)
+  const of = (id: number) => (id < 0 ? constants[~id] : values[id])
+  return (stats) => {
+    for (const i of steps) {
+      const start = starts[i]
+      const end = starts[i + 1]
+      const x = args[start]
+      let value: number
+      switch (operations[ops[i]]) {
+        case 'read':
+          value = stats[x]
+          break
+        case 'add':
+          value = 0
+          for (let j = start; j < end; j++) value += of(args[j])
+          break
+        case 'mul':
+          value = 1
+          for (let j = start; j < end; j++) value *= of(args[j])
+          break
+        case 'min':
+          value = Number.POSITIVE_INFINITY
+          for (let j = start; j < end; j++) value = Math.min(value, of(args[j]))
+          break
+        case 'max':
+          value = Number.NEGATIVE_INFINITY
+          for (let j = start; j < end; j++) value = Math.max(value, of(args[j]))
+          break
+        case 'threshold':
+          value =
+            of(x) >= of(args[start + 1])
+              ? of(args[start + 2])
+              : of(args[start + 3])
+          break
+        case 'sum_frac':
+          value = of(x) / (of(x) + of(args[start + 1]))
+          break
+        case 'res': {
+          const res = of(x)
+          value =
+            res < 0 ? 1 - res / 2 : res >= 0.75 ? 1 / (res * 4 + 1) : 1 - res
+        }
+      }
+      values[i] = value
+    }
+    return Float64Array.from(outputs, of)
+  }
 }
 
 // Expand only for exact searches. Preserve the parser's conservative failure on nonfinite literals.

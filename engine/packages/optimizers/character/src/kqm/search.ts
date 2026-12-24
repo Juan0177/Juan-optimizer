@@ -8,12 +8,14 @@ import type {
   KqmRolls,
   KqmSets,
 } from './pieces.js'
-import { kqmRarity } from './pieces.js'
+import { kqmRarity, OFF_SLOTS } from './pieces.js'
 import type { KqmProblem, KqmScore } from './problem.js'
 import { betterScore, compareScores, DEFICIT_TOL } from './problem.js'
 import type { PlacedRolls } from './rolls.js'
 import { placeRolls, placeRollsWithCutoff } from './rolls.js'
+import { screenMains } from './screenMains.js'
 import { kqmTier, MAINS_SEARCHED } from './standards.js'
+import { finishTierPlan, tierPlanner } from './tierRolls.js'
 
 /*
  * The KQM search kernel (this file, `standards`, `pieces`, `problem` and `rolls`): a member's
@@ -60,6 +62,9 @@ export function distinctMains(
   })
 }
 
+/** How far behind the best build a main stat choice's rolls are still refined (they gain less) */
+const REFINED_WITHIN = 0.04
+
 export interface KqmSetSearch {
   mains: KqmMains
   rolls: KqmRolls
@@ -95,6 +100,61 @@ export function searchSet(
   )
 }
 
+/**
+ * The quick search: every main stat choice's rolls placed together (`screenMains`), the best few
+ * refined. Undefined where only whole pieces tell (Custom's set wanted rolls, and rolls as set).
+ */
+function searchTogether(
+  problem: KqmProblem,
+  sets: KqmSets,
+  choices: readonly KqmMains[],
+  mainValues: KqmMainValues,
+  limit: number
+): KqmSetSearch | undefined {
+  const tier = kqmTier(problem.standard)
+  if (tier?.own) return undefined
+  // (four 4★ pieces: any slot may be the 5★ one)
+  const mains =
+    kqmRarity(sets, mainValues).four < 4
+      ? choices
+      : choices.flatMap((m) =>
+          m.off ? m : OFF_SLOTS.map((off): KqmMains => ({ ...m, off }))
+        )
+  const built = (
+    plans: readonly { score: KqmScore; build: () => PlacedRolls }[]
+  ) => {
+    const kept = [...plans]
+      .sort((a, b) => compareScores(a.score, b.score))
+      .slice(0, limit)
+    let best: PlacedRolls | undefined
+    for (const { score, build } of kept) {
+      if (best && score.total < best.score.total * (1 - REFINED_WITHIN)) break
+      const found = build()
+      if (!best || betterScore(found.score, best.score)) best = found
+    }
+    return best && { ...best, tried: choices.length + kept.length }
+  }
+  if (!tier) {
+    const allocate = kqmsAllocator(problem, sets, mainValues)
+    return built(
+      screenMains(mains.map(allocate)).map((screen) => ({
+        score: screen.score,
+        build: () => finishScreen(screen, true),
+      }))
+    )
+  }
+  const plan = tierPlanner(problem, sets, mainValues, tier)
+  return (
+    plan &&
+    built(
+      screenMains(mains.map(plan)).map((screen) => ({
+        score: screen.score,
+        build: () => finishTierPlan(screen, sets, mainValues, tier),
+      }))
+    )
+  )
+}
+
 export function searchDistinctSet(
   problem: KqmProblem,
   sets: KqmSets,
@@ -105,6 +165,10 @@ export function searchDistinctSet(
 ): KqmSetSearch | undefined {
   const limit = mainsSearched ?? (exact ? choices.length : MAINS_SEARCHED)
   const four = kqmRarity(sets, mainValues).four
+  if (!exact) {
+    const quick = searchTogether(problem, sets, choices, mainValues, limit)
+    if (quick) return quick
+  }
   const fourStar = exact && limit >= choices.length && four >= 4
   // Four-star sets can choose a different off-piece during refinement.
   const allocate =
@@ -132,12 +196,19 @@ export function searchDistinctSet(
     }
     return placeRolls(problem, sets, m, mainValues, false).score
   }
-  const kept = choices
-    // Allocate the roll budget before screening: an ATK sands can satisfy ER via substats.
-    .map((mains) => {
-      const screen = allocate && screenRolls(allocate(mains))
-      return { mains, screen, score: screen?.score ?? screenScore(mains) }
-    })
+  const screens = allocate && choices.map((m) => screenRolls(allocate(m)))
+  const kept = (
+    screens?.map((screen) => ({
+      mains: screen.plan.mains,
+      screen,
+      score: screen.score,
+    })) ??
+    choices.map((mains) => ({
+      mains,
+      screen: undefined,
+      score: screenScore(mains),
+    }))
+  )
     .sort((a, b) => compareScores(a.score, b.score))
     .slice(0, limit)
   let best: KqmSetSearch | undefined
@@ -149,9 +220,7 @@ export function searchDistinctSet(
     // (with four 4★ pieces, its main stats come back with the 5★ off-piece's slot)
     // (none: main stats no layout of Custom's set wanted rolls fits, or none better in `exact`)
     const found: PlacedRolls | undefined = screen
-      ? exact
-        ? solveKqmsExact(screen.plan, sets, mainValues, best?.score, screen)
-        : finishScreen(screen, true)
+      ? solveKqmsExact(screen.plan, sets, mainValues, best?.score, screen)
       : placeRollsWithCutoff(
           problem,
           sets,

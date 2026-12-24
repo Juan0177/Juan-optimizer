@@ -140,6 +140,45 @@
     },
     "entries": [
       {
+        "date": "2026-12-24",
+        "title": "Aggiornamento a Stellar Optimizer 1.114.1",
+        "summary": "Arrivano le versioni da 1.113.0 a 1.114.1 di Stellar Optimizer: KQM trova le build circa tre volte più in fretta e migliori per alcune squadre, la pagina Squadre si può ordinare per DPS, per costo o a mano e raggruppare per DPS in campo, e la classifica dell'equipaggiamento di Ottimizza squadra mostra le build migliori successive con gli stessi set.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "La pagina Squadre si può ordinare per il DPS dell'ultimo Ottimizza squadra, per costo della squadra (copie di 5★ limitati di personaggi e armi, con costellazioni e raffinamenti) o nel tuo ordine: trascina una squadra per spostarla, anche con i tasti freccia.",
+              "La pagina Squadre può raggruppare le squadre per DPS in campo e mostrare una squadra per riga.",
+              "Quando Ottimizza squadra ha classificato l'equipaggiamento di un membro, Set di manufatti ha la vista Pezzi: le build migliori successive con gli stessi set, ognuna con i pezzi che cambia."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Le esecuzioni di KQM sono circa tre volte più veloci, in Rapida e in Completa, e per alcune squadre trovano build migliori.",
+              "KQM confronta l'equipaggiamento che cambia la rotazione stessa (che azzera un'Abilità, cura o aumenta la velocità d'attacco) con la rotazione come si gioca con quell'equipaggiamento.",
+              "Le azzerate delle armi Sacrificali sono contate in modo esatto e non con prove casuali: il DPS delle squadre che ne hanno una può cambiare un po'.",
+              "Buff extra resta chiuso quando apri Ottimizza squadra o KQM mentre è disattivato."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "KQM non finisce più con un errore per alcune squadre.",
+              "Con armi, set o obiettivi di Ricarica Energia scelti da te, KQM poteva fermarsi prima di aver trovato le build migliori.",
+              "I bonus al moltiplicatore di base della reazione Turbinio astrale ora lo moltiplicano invece di sommarsi: il DPS delle squadre che ne hanno uno cambia un po'.",
+              "In Build migliori la riga di un set è segnata solo mentre è mostrata la sua build, e una riga tiene il suo valore quando si torna da un'altra scelta."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Tradotti in italiano i 19 nuovi testi arrivati da Stellar (ordinamento e raggruppamento della pagina Squadre, costo della squadra, vista Pezzi)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-23",
         "title": "Aggiornamento a Stellar Optimizer 1.112.0 (novità dopo la release)",
         "summary": "Arriva una correzione di Stellar Optimizer uscita dopo la 1.112.0: i link delle squadre leggono Epochal Advent ed Empyrean Sojourn anche con i loro nomi ufficiali.",

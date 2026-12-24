@@ -44,7 +44,7 @@ let replaying = 0
 /** A replay worker is playing a rotation (a run's or a pick's) */
 export const kqmReplaysBusy = () => replaying > 0
 
-/** Only Full searches with multiple builders share their workers with rotation replays. */
+/** `shareBuilders`: a run's builders play the rotation too, where there are several of them */
 export function backgroundKqmReplay(
   options: ReplayOptions,
   shareBuilders = false
@@ -67,7 +67,7 @@ export function backgroundKqmReplay(
     },
   }
   const local = writtenKqmReplay(options)
-  if (shareBuilders && kqm?.fullSearch && local) {
+  if (shareBuilders && local) {
     const pool = pooledKqmReplay(database, setup, local)
     if (pool)
       return {

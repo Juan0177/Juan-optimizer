@@ -1,4 +1,5 @@
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
+import { STANDARD_FIVE_STAR_WEAPONS } from '@genshin-optimizer/gi/stats'
 
 /**
  * Where each 4★ and 5★ weapon (and the four 3★ KQM counts) comes from, as the official HoYoLAB
@@ -127,16 +128,7 @@ const sources: Record<
   console: ['Predator', 'SwordOfDescension'],
   standard: [
     // 5★: the standard banner's (and a weapon banner's lost 50/50)
-    'AmosBow',
-    'AquilaFavonia',
-    'LostPrayerToTheSacredWinds',
-    'PrimordialJadeWingedSpear',
-    'SkywardAtlas',
-    'SkywardBlade',
-    'SkywardHarp',
-    'SkywardPride',
-    'SkywardSpine',
-    'WolfsGravestone',
+    ...STANDARD_FIVE_STAR_WEAPONS,
     // 4★: any banner's
     'DragonsBane',
     'EyeOfPerception',

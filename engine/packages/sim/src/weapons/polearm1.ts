@@ -261,8 +261,8 @@ export const polearm1: WeaponModule[] = [
     // particle on the field, each of its Normal and Charged Attack hits deals 20–40% ATK as
     // Physical DMG 1 frame later
     weapon: 'CrescentPike',
-    custom: ({ members, wears }) => {
-      const wielders = members.filter(wears)
+    custom: ({ members, holds, strike }) => {
+      const wielders = members.filter(holds)
       /** Its status's end, on the wielder's clock */
       const until = new Map<CharacterKey, number>()
       const particles = particleWatch()
@@ -285,7 +285,7 @@ export const polearm1: WeaponModule[] = [
             ctx.characterFrame(m) >= (until.get(m) ?? Number.NEGATIVE_INFINITY)
           )
             return
-          ctx.hit(1, {
+          strike(ctx, 1, {
             characterKey: m,
             path: ['weapon:CrescentPike', 'hit'],
             tag: 'other',

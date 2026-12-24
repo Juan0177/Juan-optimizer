@@ -12,6 +12,7 @@ export {
   teamFavoniusCrit,
   withFavoniusCrit,
 } from './favoniusCrit'
+export { createFavoniusCrit } from './favoniusProgram'
 export type {
   FightApplications,
   PlayedHit,
@@ -79,6 +80,12 @@ export {
   tabStartHp,
   tabStartsWithoutEnergy,
 } from './teamEnemy'
+export type { TeamProgram, TeamProgramProblem } from './teamProgram'
+export { createTeamProgram } from './teamProgram'
+export type { PlannedPlay } from './teamProgramPlay'
+export { attackGear } from './teamProgramPlay'
+export type { TeamSetup } from './teamPrograms'
+export { createTeamPrograms } from './teamPrograms'
 export { writtenTeamReplay } from './teamReplay'
 export type { AttackHitData, TeamOptHit } from './teamRotationHits'
 export {

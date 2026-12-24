@@ -2,24 +2,71 @@ import {
   type FilterConfigs,
   notEmpty,
   type SortConfigs,
+  sortFunction,
 } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type {
-  ArtCharDatabase,
-  Team,
-  TeamSortKey,
-} from '@genshin-optimizer/gi/db'
+import type { ArtCharDatabase, TeamSortKey } from '@genshin-optimizer/gi/db'
+import { teamCost, teamDps, teamMemberKeys } from '@genshin-optimizer/gi/ui'
+import { savedTeamOrder } from './TeamOrder'
 
-export function teamSortConfigs(): SortConfigs<TeamSortKey, Team> {
-  return {
-    name: (team) => team.name ?? '',
-    lastEdit: (team) => team.lastEdit ?? 0,
-  }
-}
+type SortValueKey = 'name' | 'lastEdit' | 'figure' | 'hasFigure'
 
-export const teamSortMap: Record<TeamSortKey, TeamSortKey[]> = {
+const teamSortMap: Record<Exclude<TeamSortKey, 'custom'>, SortValueKey[]> = {
   name: ['name', 'lastEdit'],
   lastEdit: ['lastEdit'],
+  teamOptDps: ['hasFigure', 'figure', 'name'],
+  teamCost: ['hasFigure', 'figure', 'name'],
+}
+/** Kept in the same order whether the list goes up or down: teams without a figure stay last */
+const fixedOrder: SortValueKey[] = ['hasFigure', 'name']
+
+/** What a team is sorted by: its DPS where Team optimize has one, its cost once it has members */
+function figureOf(
+  database: ArtCharDatabase,
+  teamId: string,
+  sortType: 'teamOptDps' | 'teamCost'
+): number | undefined {
+  const members = teamMemberKeys(
+    database,
+    database.teams.get(teamId)?.loadoutData ?? []
+  )
+  if (sortType === 'teamOptDps')
+    return teamDps(database, teamId, members).teamOpt
+  return members.length ? teamCost(database, teamId).total : undefined
+}
+
+/** The teams in the order chosen on the page (a new list; the player's own has no direction) */
+export function sortTeamIds(
+  database: ArtCharDatabase,
+  teamIds: readonly string[],
+  sortType: TeamSortKey,
+  ascending: boolean
+): string[] {
+  if (sortType === 'custom') {
+    const listed = new Set(teamIds)
+    return savedTeamOrder(database).filter((id) => listed.has(id))
+  }
+  const byFigure = sortType === 'teamOptDps' || sortType === 'teamCost'
+  const figures = new Map<string, number>()
+  if (byFigure)
+    for (const id of teamIds) {
+      const figure = figureOf(database, id, sortType)
+      if (figure !== undefined) figures.set(id, figure)
+    }
+  const configs: SortConfigs<SortValueKey, string> = {
+    name: (id) => database.teams.get(id)?.name ?? '',
+    lastEdit: (id) => database.teams.get(id)?.lastEdit ?? 0,
+    figure: (id) => figures.get(id) ?? 0,
+    hasFigure: (id) => (figures.has(id) ? 1 : 0),
+  }
+  return [...teamIds].sort(
+    sortFunction(
+      teamSortMap[sortType],
+      ascending,
+      configs,
+      byFigure ? fixedOrder : undefined
+    )
+  )
 }
 
 export const teamFilterKeys = ['charKeys', 'name'] as const

@@ -8,12 +8,14 @@ import type {
   ThresholdNode,
 } from '@genshin-optimizer/gi/wr'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { buffSwitches } from '../../buffSwitches'
 import type { BuffContext, TeamDataOverrides } from '../../data'
 import {
   buffContextKey,
   getTeamDataInStates,
   getTeamDataWith,
 } from '../../data'
+import type { BuffRef } from '../../members'
 import { getTeamDataSelect } from '../../teamDataSelect'
 
 const conditional = {
@@ -185,11 +187,12 @@ describe('buff contexts', () => {
     for (const context of all) {
       const alone = getTeamDataWith(db, teamId, { ...overrides, ...context })!
       for (const key of ['Bennett', 'Xiangling'] as const)
-        expect(
-          statesOf(teamData[key], values(buffContextKey(context)))
-        ).toEqual(statesOf(alone[key]))
+        expect(statesOf(teamData[key], values(context))).toEqual(
+          statesOf(alone[key])
+        )
     }
-    expect(values('another')).toBeUndefined()
+    const another = on('Bennett', ['Bennett', 'a1'], 'new')
+    expect(values({ excluded: [], states: [another] })).toBeUndefined()
     // One set of states after another, on the same data
     for (const { excluded } of all) {
       const one = getTeamDataInStates(db, teamId, { ...overrides, excluded })!
@@ -201,6 +204,36 @@ describe('buff contexts', () => {
           expect(statesOf([{ conditional: conditionals[key] }])).toEqual(
             statesOf(alone[key])
           )
+      }
+    }
+  })
+
+  it('tells the switches as without the states of gear that does not count', () => {
+    const all = contexts.map(([, context]) => context)
+    const select = getTeamDataSelect(
+      db,
+      teamId,
+      { teamConditional, extraConditionals: {} },
+      byKey(all)
+    )!
+    const buffs = buffSwitches(select)
+    const contextOf = buffs.contextPool()
+    const keys = [...select.switches.keys()]
+    const numbers = keys.map((key) => buffs.numberOf(key)!)
+    const gearOf = ({ owner, path }: BuffRef) => `${owner}|${path[0]}`
+    const gear = [...new Set(all.flatMap(({ states }) => states.map(gearOf)))]
+    expect(gear.length).toBeGreaterThan(2)
+    const told = new Int16Array(numbers.length)
+    for (let some = 0; some < 2 ** gear.length; some++) {
+      const keep = (buff: BuffRef) => {
+        const i = gear.indexOf(gearOf(buff))
+        return i < 0 || !!(some & (1 << i))
+      }
+      const { tell } = buffs.where(keep)
+      for (const { excluded, states } of all) {
+        tell(contextOf({ excluded, states }), numbers, told)
+        const left = select.values({ excluded, states: states.filter(keep) })!
+        expect([...told]).toEqual(keys.map((key) => left(key)))
       }
     }
   })

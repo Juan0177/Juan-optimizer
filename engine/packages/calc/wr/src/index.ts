@@ -52,6 +52,14 @@ export {
 export type { StellarVariants } from './reaction'
 export { lunarDmgNode, reactions, stellarDmgNode } from './reaction'
 export { statFilterToNumNode } from './statFilters'
+export {
+  FormulaTape,
+  grown,
+  TapeFiller,
+  tapeOperations,
+  tapeValues,
+} from './tape'
+export { collectTerms } from './tapeTerms'
 export type {
   _Input,
   _StrictInput,

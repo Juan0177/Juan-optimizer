@@ -3,6 +3,7 @@ import type {
   KqmPlayed,
   KqmReplayInput,
   RunAttackState,
+  TeamSetup,
 } from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSetKey,
@@ -170,13 +171,14 @@ export interface KqmTeamOption {
 /** Builds a run's problems away from the calling thread (`kqmBuildWorkers`) */
 export interface KqmProblemBuilder {
   build(
-    teamId: string,
-    gender: GenderKey,
+    setup: TeamSetup,
     settings: KqmBuildSettings
   ): Promise<KqmBuiltProblem | undefined>
 }
 
 export interface KqmBuilders {
+  /** Starts them, before there is anything to build */
+  prepare(): void
   builder(
     database: ArtCharDatabase,
     isCancelled: () => boolean

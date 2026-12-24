@@ -1,5 +1,9 @@
 export type { KqmFormulaIR } from './formulaIR.js'
-export { kqmFormulaIR, operations as kqmOperations } from './formulaIR.js'
+export {
+  kqmFormulaIR,
+  operations as kqmOperations,
+  tapeFormulaIR,
+} from './formulaIR.js'
 export type { OwnPiece, OwnRollsProblem } from './ownRolls.js'
 export {
   ownRollsProblem,
@@ -28,6 +32,7 @@ export {
   KqmSearchCancelled,
   kqmParallelism,
   kqmWorkersBusy,
+  prepareKqmWorkers,
   queueKqmSetTasks,
   releaseKqmWorkers,
 } from './pool.js'
@@ -41,6 +46,7 @@ export {
   scoreOf,
 } from './problem.js'
 export { kqmTierRolls, kqmWantedRolls, placeRolls } from './rolls.js'
+export { screenSets } from './screenSets.js'
 export type { KqmSetSearch } from './search.js'
 export { distinctMains, searchSet } from './search.js'
 export type { KqmStandard, KqmTier } from './standards.js'

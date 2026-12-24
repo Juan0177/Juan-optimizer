@@ -24,6 +24,8 @@ export type KqmWorkerCommand =
       exact?: boolean
     }
 export type KqmWorkerReply =
+  /** It has loaded */
+  | { type: 'ready' }
   | { type: 'done'; id: number; result?: KqmSetSearch }
   | { type: 'missing'; id: number }
   | { type: 'error'; id: number; message: string }
@@ -51,20 +53,26 @@ interface Job {
 }
 interface Slot {
   worker: Worker
+  /** Until then its jobs go to the workers that have loaded */
+  ready: boolean
+  /** The main stats' values it was sent */
+  values?: KqmMainValues
   /** The problems the worker has, oldest first (as the worker keeps them) */
   problems: Map<string, KqmMains[]>
-  job?: Job
+  /** The jobs it was sent, in their order */
+  jobs: Job[]
 }
 
 /** Problems a worker keeps compiled (as in `worker.ts`) */
 const PROBLEMS_KEPT = 8
+/** Searches a worker has at once: the next one waits there, not for the page to have time */
+const JOBS_SENT = 2
 /** Unused workers are dropped after this long */
 const POOL_IDLE_MS = 60_000
 /** Without workers: a turn's length before the page gets a frame */
 const INLINE_SLICE_MS = 24
 
 let slots: Slot[] = []
-let sentValues: KqmMainValues | undefined
 let workersFailed = false
 const queue: Job[] = []
 let nextId = 1
@@ -93,7 +101,6 @@ function workersUsable() {
 function dropWorkers() {
   for (const slot of slots) slot.worker.terminate()
   slots = []
-  sentValues = undefined
 }
 
 /**
@@ -111,51 +118,64 @@ export function releaseKqmWorkers(afterMs = 0) {
 
 /** Searches are queued or running */
 export function kqmWorkersBusy() {
-  return queue.length > 0 || slots.some((s) => s.job)
+  return queue.length > 0 || slots.some((s) => s.jobs.length)
 }
 
-function startWorkers(mainValues: KqmMainValues) {
-  // Full searches also keep a pool of formula builders in the renderer.
-  const available = queue[0]?.task.exact ? Math.min(2, poolSize()) : poolSize()
+// (a Full run also keeps a pool of formula builders in the renderer)
+const workersFor = (exact?: boolean) =>
+  exact ? Math.min(2, poolSize()) : poolSize()
+
+/**
+ * Starts a run's workers ahead of its first search: each loads its code first, and a run that
+ * starts one when it needs it waits for that. `exact`: for a run that proves its rolls.
+ */
+export function prepareKqmWorkers(exact?: boolean) {
+  clearTimeout(idleTimer)
+  if (!workersUsable()) return
+  try {
+    startWorkers(workersFor(exact))
+  } catch {
+    workersBroke()
+  }
+}
+
+/** Workers for the searches waiting, those too many dropped */
+function startNeededWorkers() {
+  const available = workersFor(queue[0]?.task.exact)
   for (let i = slots.length - 1; i >= available; i--) {
-    if (slots[i].job) continue
+    if (slots[i].jobs.length) continue
     slots[i].worker.terminate()
     slots.splice(i, 1)
   }
-  if (slots.length === available && sentValues === mainValues) return
-  const needed = Math.min(
-    available,
-    queue.length + slots.filter((s) => s.job).length
-  )
-  const first = sentValues === mainValues ? slots.length : 0
-  while (slots.length < needed) {
+  const busy = slots.filter((s) => s.jobs.length).length
+  startWorkers(Math.min(available, queue.length + busy))
+}
+
+function startWorkers(count: number) {
+  while (slots.length < count) {
     const slot: Slot = {
       worker: new Worker(new URL('./worker.ts', import.meta.url), {
         type: 'module',
       }),
+      ready: false,
       problems: new Map(),
+      jobs: [],
     }
+    slots.push(slot)
     slot.worker.onmessage = ({ data }: MessageEvent<KqmWorkerReply>) =>
       onReply(slot, data)
     slot.worker.onerror = (e) => {
       e.preventDefault?.()
       workersBroke()
     }
-    slots.push(slot)
   }
-  for (let i = first; i < slots.length; i++)
-    slots[i].worker.postMessage({
-      type: 'init',
-      mainValues,
-    } satisfies KqmWorkerCommand)
-  sentValues = mainValues
 }
 
 /** A worker failed (did not load): the searches go on here */
 function workersBroke() {
   if (workersFailed) return
   workersFailed = true
-  const running = slots.flatMap((s) => (s.job ? [s.job] : []))
+  const running = slots.flatMap((s) => s.jobs)
   dropWorkers()
   queue.unshift(...running)
   runInline()
@@ -186,7 +206,7 @@ export function queueKqmSetTasks(
   )
   if (workersUsable()) {
     try {
-      startWorkers(mainValues)
+      startNeededWorkers()
     } catch {
       workersBroke()
     }
@@ -217,6 +237,12 @@ function nextJob(slot: Slot): Job | undefined {
         index = i
         break
       }
+    // (an exact search takes long: it waits for a free worker, and nothing waits behind it)
+    if (
+      slot.jobs.length &&
+      (slot.jobs[0].task.exact || queue[index].task.exact)
+    )
+      return undefined
     const [job] = queue.splice(index, 1)
     if (!job.isCancelled()) return job
     job.reject(new KqmSearchCancelled())
@@ -224,47 +250,60 @@ function nextJob(slot: Slot): Job | undefined {
   return undefined
 }
 
-function dispatch() {
-  for (const slot of slots) {
-    if (slot.job) continue
-    const job = nextJob(slot)
-    if (!job) break
-    slot.job = job
-    const { problem } = job.task
-    const key = keyOf(problem)
-    const previous = slot.problems.get(key)
-    // Each problem's sets share one immutable list of main stats.
-    const sendMains = previous !== job.task.mains
-    if (sendMains) {
-      slot.problems.set(key, job.task.mains)
-      if (slot.problems.size > PROBLEMS_KEPT)
-        slot.problems.delete(slot.problems.keys().next().value!)
-    }
+function send(slot: Slot, job: Job) {
+  slot.jobs.push(job)
+  if (slot.values !== job.mainValues) {
     slot.worker.postMessage({
-      type: 'set',
-      id: job.id,
-      problem: previous ? { id: key } : { ...problem, id: key },
-      sets: job.task.sets,
-      ...(sendMains && { mains: job.task.mains }),
-      ...(job.task.mainsSearched !== undefined && {
-        mainsSearched: job.task.mainsSearched,
-      }),
-      ...(job.task.exact && { exact: true }),
+      type: 'init',
+      mainValues: job.mainValues,
     } satisfies KqmWorkerCommand)
+    slot.values = job.mainValues
   }
-  if (!queue.length && slots.every((s) => !s.job)) {
+  const { problem } = job.task
+  const key = keyOf(problem)
+  const previous = slot.problems.get(key)
+  // Each problem's sets share one immutable list of main stats.
+  const sendMains = previous !== job.task.mains
+  if (sendMains) {
+    slot.problems.set(key, job.task.mains)
+    if (slot.problems.size > PROBLEMS_KEPT)
+      slot.problems.delete(slot.problems.keys().next().value!)
+  }
+  slot.worker.postMessage({
+    type: 'set',
+    id: job.id,
+    problem: previous ? { id: key } : { ...problem, id: key },
+    sets: job.task.sets,
+    ...(sendMains && { mains: job.task.mains }),
+    ...(job.task.mainsSearched !== undefined && {
+      mainsSearched: job.task.mainsSearched,
+    }),
+    ...(job.task.exact && { exact: true }),
+  } satisfies KqmWorkerCommand)
+}
+
+function dispatch() {
+  for (let sent = 0; sent < JOBS_SENT; sent++)
+    for (const slot of slots) {
+      if (!slot.ready || slot.jobs.length !== sent) continue
+      const job = nextJob(slot)
+      if (job) send(slot, job)
+    }
+  if (!queue.length && slots.every((s) => !s.jobs.length)) {
     clearTimeout(idleTimer)
     idleTimer = setTimeout(dropWorkers, POOL_IDLE_MS)
   }
 }
 
 function onReply(slot: Slot, reply: KqmWorkerReply) {
-  const job = slot.job
-  slot.job = undefined
-  if (!job || job.id !== reply.id) {
-    dispatch()
+  if (reply.type === 'ready') {
+    slot.ready = true
+    if (queue.length) dispatch()
     return
   }
+  const job = slot.jobs.find(({ id }) => id === reply.id)
+  if (!job) return
+  slot.jobs.splice(slot.jobs.indexOf(job), 1)
   switch (reply.type) {
     case 'done':
       job.resolve(reply.result)
