@@ -7,7 +7,11 @@ import {
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { ENLIGHTENED_CHARACTERS } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  TeamOpt,
+  TeamOptEnergyCalculator,
+} from '@genshin-optimizer/gi/db'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import { uniqueName } from '../../buildNames'
@@ -20,9 +24,11 @@ import {
   tabTeamOpt,
   teamOrder,
 } from './candidateTeam'
+import { DataChanged } from './keptResult'
+import type { MemberSource } from './memberSource'
 import { teamSources } from './memberSource'
 import { savedLoadout } from './savedLoadout'
-import type { BestTeamRow } from './searchRows'
+import type { BestTeamRow, RowSource } from './searchRows'
 
 export interface SaveOptions {
   /** The team's; with a number after it when another team has it */
@@ -34,32 +40,29 @@ export interface SaveOptions {
   kqm: boolean
 }
 
+type EnergySettings = Pick<TeamOpt, 'energySource' | 'energyCalculator'>
+
 /**
- * Automatic ER for Team optimize as the row was played: the open tab's own for its written rotation,
- * else what the run measured. (Without it the team would show every Burst every rotation until its
- * page has worked it out.)
+ * Automatic ER for a tab as the row was played: what the run measured, with the fight's settings
+ * `from` a calculator. (Without it the team would show every Burst every rotation until its page has
+ * worked it out.)
  */
-function energySettings(
-  { rotation, result, seconds }: BestTeamRow,
-  tab: TeamOpt,
-  kqm: boolean,
-  isOpen: boolean,
+function measuredEnergy(
+  { result, seconds }: BestTeamRow,
   order: CharacterKey[],
-  teamOpt: TeamOpt
-): Pick<TeamOpt, 'energySource' | 'energyCalculator'> {
-  if (isOpen && rotation.kind === 'written') {
-    const { energySource, energyCalculator } = (kqm ? tab.kqm : tab) ?? {}
-    return deepClone({ energySource, energyCalculator })
-  }
-  if (!result.played?.energy) return {}
+  { onField, kqm }: TeamOpt,
+  from: TeamOptEnergyCalculator | undefined
+): EnergySettings {
+  if (!result.played?.energy)
+    return { energySource: undefined, energyCalculator: undefined }
   return {
     energySource: 'calculator',
     energyCalculator: automaticEnergyCalculator(
       order,
-      undefined,
+      from,
       seconds,
-      teamOpt.onField ?? order[0]!,
-      teamOpt.kqm?.constellations,
+      onField ?? order[0]!,
+      kqm?.constellations,
       result.played.energy
     ),
   }
@@ -78,15 +81,34 @@ export async function saveBestTeam(
 ): Promise<string> {
   const { result, standard } = row
   const sources = teamSources(database, row.members, openTeamId)
+  const playedOn = (k: CharacterKey, now: MemberSource, then: RowSource) =>
+    now.kind === 'tc'
+      ? then.kind === 'tc'
+      : then.kind === 'own' &&
+        now.from === then.from &&
+        row.gear[k]?.weaponId === now.weaponId &&
+        row.gear[k]?.artifactIds.join() === now.artifactIds.join()
   if (
     !sources ||
-    row.members.some((k) => sources[k]?.kind !== row.sources[k]?.kind)
+    row.members.some((k) => !playedOn(k, sources[k]!, row.sources[k]!))
   )
-    throw new Error('The builds of the team have changed.')
+    throw new DataChanged('The builds of the team have changed.')
   const tab = { snapshot: database, work: database, openTeamId, kqmTab: kqm }
   const { isOpen, order, onField } = teamOrder(tab, row.members)
-  const settings = candidateSettings({ ...tab, standard }, sources, onField)
+  const written = isOpen && row.rotation.kind === 'written'
+  const settings = candidateSettings(
+    { ...tab, standard },
+    sources,
+    onField,
+    written
+  )
   const saved = settings.kqm!
+  // (the open tab's own for its written rotation, on both tabs: they play it)
+  const openTab = tabTeamOpt(database, openTeamId, kqm)
+  const { energySource, energyCalculator } = (kqm ? openTab.kqm : openTab) ?? {}
+  const openEnergy: EnergySettings | undefined = written
+    ? deepClone({ energySource, energyCalculator })
+    : undefined
   const name = uniqueName(
     database.teams.values.map((t) => t.name),
     wanted
@@ -112,7 +134,8 @@ export async function saveBestTeam(
 
       const constellation =
         result.constellations[k] ?? kqmMemberConstellation(k, saved)
-      // (a new character at the constellation it was played at: another search then finds the same)
+      // (a new character at the constellation it was played at: as the app only just added it, another
+      // search still takes it as one not owned, `justAdded`)
       if (added) database.chars.set(k, { constellation })
       const build = result.builds[k]
       if (!build) throw new Error(`${k} has no build.`)
@@ -146,14 +169,12 @@ export async function saveBestTeam(
       teamOpt: {
         ...deepClone(settings),
         energyRotation: undefined,
-        ...energySettings(
-          row,
-          tabTeamOpt(database, openTeamId, kqm),
-          kqm,
-          isOpen,
-          order,
-          settings
-        ),
+        ...(openEnergy ?? measuredEnergy(row, order, settings, undefined)),
+        kqm: {
+          ...deepClone(saved),
+          ...(openEnergy ??
+            measuredEnergy(row, order, settings, saved.energyCalculator)),
+        },
       },
       lastEdit: Date.now(),
     })

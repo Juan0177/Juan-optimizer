@@ -272,5 +272,10 @@ export function useSearch(teamId: string, kqm: boolean) {
     if (run.current) run.current.cancelled = true
     setState((s) => (s.kind === 'running' ? { ...s, stopping: true } : s))
   }, [])
-  return { state, start, stop, before }
+  /** The data is found changed since, by a save */
+  const markChanged = useCallback(
+    () => setState((s) => (s.kind === 'done' ? { ...s, changed: true } : s)),
+    []
+  )
+  return { state, start, stop, before, markChanged }
 }

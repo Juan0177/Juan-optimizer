@@ -15,6 +15,7 @@ import type {
   TeamOptLockedWeapon,
 } from '@genshin-optimizer/gi/db'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
+import { justAdded } from './justAdded'
 
 export type MemberSource =
   | {
@@ -23,6 +24,7 @@ export type MemberSource =
       weaponId: string
       artifactIds: string[]
     }
+  /** `owned`: not when the app only just added it (`justAdded`): it plays with KQM's weapons */
   | { kind: 'tc'; owned: boolean; constellation: number }
 
 type Sources = Partial<Record<CharacterKey, MemberSource>>
@@ -84,8 +86,9 @@ export function memberSource(
       : undefined
   if (chosen) return chosen
   const char = database.chars.get(characterKey)
+  const owned = !!char && !justAdded(database, characterKey)
   const equipped =
-    char &&
+    owned &&
     ownSource(
       database,
       characterKey,
@@ -94,9 +97,9 @@ export function memberSource(
       char.equippedArtifacts
     )
   return (
-    equipped ?? {
+    equipped || {
       kind: 'tc',
-      owned: !!char,
+      owned,
       constellation: memberConstellation(database, characterKey),
     }
   )

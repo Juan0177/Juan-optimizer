@@ -398,8 +398,10 @@ describe('findBestTeams', () => {
       const result = resultOf(a, 100)
       const list = result.played!.attacks.Zhongli
       if (list && companions(a) === A)
-        result.played!.attacks.Zhongli = Array(TEAM_OPT_MAX_ATTACKS + 1).fill(
-          list[0]
+        // (each its own, as a run's are)
+        result.played!.attacks.Zhongli = Array.from(
+          { length: TEAM_OPT_MAX_ATTACKS + 1 },
+          (_, i) => ({ ...list[0]!, description: `${i}` })
         )
       return result
     })

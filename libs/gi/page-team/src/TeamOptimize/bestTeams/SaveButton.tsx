@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DrawnCheck } from '../motion'
 import { type } from '../ui'
+import { DataChanged } from './keptResult'
 import type { BestTeamRow } from './searchRows'
 
 /** Gives the id of the team it made */
@@ -52,13 +53,13 @@ export function SaveButton({
       if (id) setMade(id)
       setState('saved')
     } catch (e) {
-      console.error(e)
+      if (!(e instanceof DataChanged)) console.error(e)
       if (!gone.current) setState('failed')
     }
   }
   return (
     <>
-      {state === 'failed' && (
+      {state === 'failed' && !stale && (
         <Typography
           role="alert"
           sx={{ ...type.label, color: 'error.main', alignSelf: 'center' }}

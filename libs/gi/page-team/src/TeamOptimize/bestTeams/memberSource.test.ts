@@ -32,7 +32,13 @@ beforeEach(() => {
   database = new ArtCharDatabase(1, new SandboxStorage({}))
 })
 
-const own = (key: CharacterKey) => database.chars.getWithInitWeapon(key)
+/** As any team adds it: nobody raised it yet */
+const added = (key: CharacterKey) => database.chars.getWithInitWeapon(key)
+/** One the user has */
+const own = (key: CharacterKey) => {
+  added(key)
+  database.chars.set(key, { level: 80 })
+}
 
 function weapon(key: WeaponKey, on?: CharacterKey, refinement: 1 | 3 | 5 = 1) {
   return database.weapons.new({
@@ -164,6 +170,81 @@ describe('memberSource', () => {
     const s = tcKqmSettings(database, sources, kqm)
     expect(s.constellations).toEqual({ Furina: kqmConstellation('Furina') })
     expect(s.lockedWeapons?.Furina).toBeUndefined()
+  })
+})
+
+describe('a character only just added', () => {
+  const members: CharacterKey[] = ['HuTao', 'Xingqiu', 'Kaeya']
+  const settings = () => {
+    const sources = teamSources(database, members)!
+    return { sources, kqm: tcKqmSettings(database, sources, kqm) }
+  }
+
+  it('is as one not owned: a team made with it changes no other search', () => {
+    own('Kaeya')
+    weapon('IronSting')
+    weapon('SacrificialSword', undefined, 5)
+    // (at the constellation a save gives it, KQM's)
+    const before = settings()
+    expect(before.sources.Xingqiu).toMatchObject({ owned: false })
+    added('Xingqiu')
+    database.chars.set('Xingqiu', {
+      constellation: kqmConstellation('Xingqiu'),
+    })
+    expect(settings()).toEqual(before)
+    expect(before.kqm.lockedWeapons?.Xingqiu).toBeUndefined()
+  })
+
+  it('plays at the constellation it has', () => {
+    added('Xingqiu')
+    database.chars.set('Xingqiu', { constellation: 3 })
+    expect(memberSource(database, 'Xingqiu')).toEqual({
+      kind: 'tc',
+      owned: false,
+      constellation: 3,
+    })
+  })
+
+  it.each([
+    ['its level', () => database.chars.set('Xingqiu', { level: 1 })],
+    [
+      'a talent',
+      () =>
+        database.chars.set('Xingqiu', {
+          talent: { auto: 9, skill: 10, burst: 9 },
+        }),
+    ],
+    ['another weapon', () => weapon('IronSting', 'Xingqiu')],
+    ['an artifact', () => artifact('flower', 'Xingqiu')],
+  ])('is owned once it has %s of its own', (_, change) => {
+    added('Xingqiu')
+    expect(memberSource(database, 'Xingqiu')).toMatchObject({ owned: false })
+    change()
+    expect(memberSource(database, 'Xingqiu')).toMatchObject({
+      kind: 'tc',
+      owned: true,
+    })
+  })
+
+  it('with a weapon and five artifacts is a real build', () => {
+    added('Xingqiu')
+    weapon('IronSting', 'Xingqiu')
+    pieces('Xingqiu')
+    expect(memberSource(database, 'Xingqiu').kind).toBe('own')
+  })
+
+  it('a Traveler wearing the gear of another, who is raised, is a TC member', () => {
+    built('TravelerGeo', 'FavoniusSword')
+    const before = memberSource(database, 'TravelerAnemo')
+    added('TravelerAnemo')
+    database.chars.set('TravelerAnemo', {
+      constellation: kqmConstellation('TravelerAnemo'),
+    })
+    expect(memberSource(database, 'TravelerAnemo')).toEqual(before)
+    expect(memberSource(database, 'TravelerGeo').kind).toBe('own')
+    // (raised too: the gear is as much its own)
+    database.chars.set('TravelerAnemo', { level: 80 })
+    expect(memberSource(database, 'TravelerAnemo').kind).toBe('own')
   })
 })
 

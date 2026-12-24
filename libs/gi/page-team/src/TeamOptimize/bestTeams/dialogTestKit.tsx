@@ -190,6 +190,7 @@ export const row = (over: Partial<BestTeamRow> = {}): BestTeamRow =>
       Zhongli: { kind: 'tc', rolls: 14, asked: 28 },
     },
     erShort: [],
+    gear: {},
     overCap: [],
     current: false,
     standard: { rolls: 28 },

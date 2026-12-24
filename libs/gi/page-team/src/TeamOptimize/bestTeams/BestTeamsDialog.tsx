@@ -12,7 +12,7 @@ import { CharacterPicker } from './CharacterPicker'
 import { MainField, PoolButtons } from './ChoiceFields'
 import { Field, Progress, shareDone } from './DialogParts'
 import { DialogShell } from './DialogShell'
-import { saveKeepingResult } from './keptResult'
+import { DataChanged, saveKeepingResult } from './keptResult'
 import { RollsSelect } from './RollsSelect'
 import type { SaveRow } from './SaveButton'
 import type { BestTeamRow } from './searchRows'
@@ -52,7 +52,7 @@ function OpenDialog({
 }: Props) {
   const { t, i18n } = useTranslation('juanlab')
   const database = useDatabase()
-  const { state, start, stop, before } = useSearch(teamId, kqm)
+  const { state, start, stop, before, markChanged } = useSearch(teamId, kqm)
   const chosen = useChoice(teamId, kqm, before?.main)
   const { main, pool, choice, library } = chosen
   const running = state.kind === 'running'
@@ -297,7 +297,10 @@ function OpenDialog({
               ((row) =>
                 saveKeepingResult(database, teamId, kqm, i18n.language, () =>
                   onSave(row)
-                ))
+                ).catch((e) => {
+                  if (e instanceof DataChanged) markChanged()
+                  throw e
+                }))
             }
           />
         </Box>

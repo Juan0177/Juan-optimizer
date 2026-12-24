@@ -1,11 +1,16 @@
 // juanlab: find the best teams, a row saved as a new team
+import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  TeamOptEnergyCalculator,
+} from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { versionRoot } from '../kqmVersions'
 import { kqmRotationId, writtenRotationOf } from '../rotationStore'
+import { DataChanged } from './keptResult'
 import { saveBestTeam } from './saveTeam'
 import { findBestTeams } from './search'
 import type { BestTeamRow } from './searchRows'
@@ -214,7 +219,161 @@ describe('a saved row', () => {
   })
 })
 
+describe('the ER settings of a saved row', () => {
+  const four: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Bennett']
+  const text =
+    'Bennett E Q -> Xingqiu E Q N1 -> Yelan E Q N2 -> HuTao E 8[N2 CA J] 3[N5] -> Bennett'
+  /** Yelan's Burst set by hand to one rotation in three, on the open team's KQM tab */
+  const setByHand = () =>
+    database.teams.set(openTeamId, (team) => {
+      const calculator = automaticEnergyCalculator(
+        MEMBERS,
+        undefined,
+        25,
+        'HuTao',
+        {},
+        undefined
+      )
+      Object.assign(calculator.members.Yelan!, {
+        burstEvery: 3,
+        edited: ['burstEvery'],
+      })
+      calculator.clearTime = 60
+      team.teamOpt = initTeamOpt()
+      team.teamOpt.kqm = {
+        ...team.teamOpt.kqm!,
+        attacks: {},
+        energySource: 'calculator',
+        energyCalculator: calculator,
+      }
+    })
+  const runs: TeamOptEnergyCalculator[] = []
+  async function saved(members: CharacterKey[], library: string) {
+    runs.length = 0
+    const { rows } = await findBestTeams({
+      run: async (a: RunArgs) => {
+        runs.push(a.teamOpt.kqm!.energyCalculator!)
+        return resultOf(a, 50000)
+      },
+      database,
+      openTeamId,
+      kqmTab: true,
+      main: 'HuTao',
+      pool: members.slice(1),
+      locked: members.slice(1),
+      standard,
+      rollKey: 'custom:28',
+      library: libraryOf(entry(members, library)),
+      ...testNames(),
+    })
+    const id = await saveBestTeam(database, rows[0]!, opts)
+    return database.teams.get(id)!.teamOpt!.kqm!
+  }
+
+  it('are its own on the KQM tab, not those set by hand for the open team', async () => {
+    built(database, 'Bennett')
+    const plain = await saved(four, text)
+    setByHand()
+    const kqm = await saved(four, text)
+    expect(kqm.attacks).toEqual(plain.attacks)
+    expect(kqm.rotationTime).toBe(plain.rotationTime)
+    const { members = {} } = kqm.energyCalculator ?? {}
+    expect(members.Zhongli).toBeUndefined()
+    expect(members.Yelan?.edited ?? []).not.toContain('burstEvery')
+    // (and the search played it so, with the fight's own settings)
+    for (const run of runs) {
+      expect(run.members.Yelan!.edited ?? []).not.toContain('burstEvery')
+      expect(run.clearTime).toBe(60)
+    }
+  })
+
+  it('are the open tab’s for the open team’s own written rotation', async () => {
+    setByHand()
+    const kqm = await saved(MEMBERS, TEXT)
+    expect(runs[0]!.members.Yelan!.burstEvery).toBe(3)
+    expect(kqm.energyCalculator!.members.Yelan).toMatchObject({
+      burstEvery: 3,
+      edited: ['burstEvery'],
+    })
+  })
+})
+
+describe('a row with a Traveler not owned, another being built', () => {
+  const teams: CharacterKey[][] = [
+    ['HuTao', 'Yelan', 'Xingqiu', 'TravelerAnemo'],
+    ['HuTao', 'Yelan', 'Zhongli', 'TravelerAnemo'],
+  ]
+  it('is saved after another with it, and again once its team is deleted', async () => {
+    built(database, 'TravelerGeo')
+    database.chars.set('TravelerGeo', { level: 80 })
+    const { rows } = await findBestTeams({
+      run: async (a: RunArgs) => resultOf(a, 50000),
+      database,
+      openTeamId,
+      kqmTab: true,
+      main: 'HuTao',
+      pool: ['Yelan', 'Xingqiu', 'Zhongli', 'TravelerAnemo'],
+      locked: ['TravelerAnemo'],
+      standard,
+      rollKey: 'custom:28',
+      library: libraryOf(
+        ...teams.map((t) =>
+          entry(
+            t,
+            `TravelerAnemo E Q -> ${t[2]} E Q N1 -> Yelan E Q N2 -> HuTao E 8[N2 CA J] -> TravelerAnemo`
+          )
+        )
+      ),
+      ...testNames(),
+    })
+    const [one, two] = teams.map(
+      (t) =>
+        rows.find((r) => [...r.members].sort().join() === [...t].sort().join())!
+    )
+    expect(one!.sources.TravelerAnemo!.kind).toBe('tc')
+    const id = await saveBestTeam(database, one!, opts)
+    await saveBestTeam(database, two!, opts)
+    database.teams.remove(id)
+    const again = await saveBestTeam(database, one!, opts)
+    const { buildTcId } = database.teams
+      .get(again)!
+      .loadoutData.find(
+        (d) => database.teamChars.get(d!.teamCharId)!.key === 'TravelerAnemo'
+      )!
+    expect(database.buildTcs.get(buildTcId)!.characterKey).toBe('TravelerAnemo')
+  })
+})
+
 describe('a row that cannot be saved', () => {
+  it.each([
+    [
+      'weapon',
+      () =>
+        database.weapons.new({
+          key: 'DragonsBane',
+          level: 90,
+          ascension: 6,
+          refinement: 5,
+          location: 'HuTao',
+          lock: false,
+        }),
+    ],
+    [
+      'artifact',
+      () => {
+        const id = database.chars.get('HuTao')!.equippedArtifacts.flower
+        const { id: _, ...flower } = database.arts.get(id)!
+        database.arts.new(flower)
+      },
+    ],
+  ])('is refused when a member wears another %s', async (_, change) => {
+    const row = await searched()
+    change()
+    await leavesNothing(row)
+    await expect(
+      saveBestTeam(database, row, { ...opts, openTeamId })
+    ).rejects.toBeInstanceOf(DataChanged)
+  })
   it('leaves nothing behind when its rotation does not play', async () => {
     const row = await searched()
     await leavesNothing({ ...row, rotation: { ...row.rotation, text: '???' } })

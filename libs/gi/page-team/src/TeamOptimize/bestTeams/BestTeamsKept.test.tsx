@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // juanlab: find the best teams, tests of the results kept when the dialog closes (the search itself is mocked)
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -305,6 +306,25 @@ describe('a kept row', () => {
     expect(document.getElementById(reason!)!.textContent).toBe(why)
     fireEvent.click(save())
     expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('whose data changes while it is shown is not saved: it reads as stale, not as a failure', async () => {
+    const onSave = vi.fn()
+    await open({ onSave })
+    await search()
+    // (as another tab's save does)
+    act(() => {
+      database.chars.set('Yelan', { constellation: 6 })
+    })
+    fireEvent.click(save())
+    await waitFor(() =>
+      expect(save().getAttribute('aria-disabled')).toBe('true')
+    )
+    const [reason] = save().getAttribute('aria-describedby')!.split(' ')
+    expect(document.getElementById(reason!)!.textContent).toBe(why)
+    expect(onSave).not.toHaveBeenCalled()
+    expect(screen.queryByText('Team not saved. Try again.')).toBeNull()
+    expect(stale()).toBeTruthy()
   })
 
   it('of other choices only shows its gear and can be saved', async () => {

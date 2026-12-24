@@ -122,10 +122,13 @@ function hash(text: string): string {
   return `${b >>> 0}.${a >>> 0}`
 }
 
+/** The data a row was made from is no longer there: it is out of date, trying again changes nothing */
+export class DataChanged extends Error {}
+
 let last: Promise<unknown> = Promise.resolve()
 /**
  * Saves a row: the team it makes is no change to the data its result comes from. One at a time, or
- * what one adds would count as a change for the other
+ * what one adds would count as a change for the other. Not from data that has changed (`DataChanged`)
  */
 export function saveKeepingResult<T>(
   database: ArtCharDatabase,
@@ -136,9 +139,10 @@ export function saveKeepingResult<T>(
 ): Promise<T> {
   const next = last.then(async () => {
     const result = keptResult(database, teamId, kqm, language)
-    const current = result && result.data === dataStamp(database, teamId)
+    if (result && result.data !== dataStamp(database, teamId))
+      throw new DataChanged('The data of the results has changed.')
     const saved = await save()
-    if (current) result.data = dataStamp(database, teamId)
+    if (result) result.data = dataStamp(database, teamId)
     return saved
   })
   last = next.catch(() => undefined)

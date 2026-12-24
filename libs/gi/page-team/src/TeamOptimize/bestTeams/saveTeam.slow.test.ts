@@ -1,14 +1,24 @@
 // juanlab: find the best teams, a saved row opened in Team optimize shows the DPS of the row
+import { deepClone } from '@genshin-optimizer/common/util'
+import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import { optimizeTeamKqm } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   evaluateTeamRotation,
   teamOptCurrentSettings,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { initTeamOpt, TEAM_OPT_MAX_ATTACKS } from '@genshin-optimizer/gi/db'
+import {
+  defaultTeamOptKqm,
+  initTeamOpt,
+  TEAM_OPT_MAX_ATTACKS,
+} from '@genshin-optimizer/gi/db'
 import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { applySavedRotationAsync } from '../rotationReplay'
+import { kqmRotationId } from '../rotationStore'
+import { kqmBackgroundReplayOf } from '../useKqmRun'
+import { tabTeamOpt } from './candidateTeam'
 import { saveBestTeam } from './saveTeam'
 import { findBestTeams } from './search'
 import { built } from './testRuns'
@@ -120,4 +130,101 @@ it('with real builds only', async () => {
 
 it('with random hits and three TC members', async () => {
   await searchAndSave(WANDERER, WANDERER_TEXT, ['Wanderer'])
+})
+
+describe('the open team’s own written rotation, a Burst set by hand to one rotation in three', () => {
+  /** What the KQM tab shows once run on the saved team: it has no figure of its own before */
+  async function shownOnKqm(database: ArtCharDatabase, teamId: string) {
+    const { gender, i18n } = testNames()
+    const teamOpt = tabTeamOpt(database, teamId, true)
+    const player = kqmBackgroundReplayOf(
+      database,
+      gender,
+      i18n,
+      teamId,
+      teamOpt
+    )!
+    try {
+      const { after, played } = (await optimizeTeamKqm({
+        database,
+        teamId,
+        gender,
+        teamOpt,
+        replay: player.replay,
+      }))!
+      return after.total / played!.rotationTime!
+    } finally {
+      player.close()
+    }
+  }
+
+  it.each([
+    false,
+    true,
+  ])('from its tab (KQM Theorycrafting: %s)', async (kqm) => {
+    const { database, team } = testDatabase()
+    // (a KQM run gives everyone a TC build)
+    if (!kqm) for (const k of HU_TAO.slice(0, 3)) built(database, k)
+    const openTeamId = team(HU_TAO)
+    for (const id of [openTeamId, kqmRotationId(openTeamId)])
+      database.teams.setRotationField(id, 'Text', TEXT)
+    const calculator = automaticEnergyCalculator(
+      HU_TAO,
+      undefined,
+      25,
+      'HuTao',
+      {},
+      undefined
+    )
+    const search = async (burstEvery: number) => {
+      Object.assign(calculator.members.Yelan!, {
+        burstEvery,
+        edited: ['burstEvery'],
+      })
+      const energy = {
+        energySource: 'calculator' as const,
+        energyCalculator: calculator,
+      }
+      database.teams.set(openTeamId, (t) => {
+        t.teamOpt = initTeamOpt()
+        // (the other tab keeps the measured one)
+        if (kqm)
+          t.teamOpt.kqm = {
+            ...deepClone(defaultTeamOptKqm),
+            attacks: {},
+            ...deepClone(energy),
+          }
+        else Object.assign(t.teamOpt, deepClone(energy))
+      })
+      const { rows } = await findBestTeams({
+        database,
+        openTeamId,
+        kqmTab: kqm,
+        main: 'HuTao',
+        pool: HU_TAO.slice(1),
+        locked: HU_TAO.slice(1),
+        standard: kqmStandardOf({ rolls: 28 }),
+        rollKey: 'custom:28',
+        library: libraryOf(),
+        ...testNames(),
+      })
+      return rows[0]!
+    }
+    const row = await search(3)
+    expect(row.rotation.kind).toBe('written')
+    expect(row.current).toBe(true)
+    const teamId = await saveBestTeam(database, row, {
+      name: 'Saved',
+      openTeamId,
+      kqm,
+      ...testNames(),
+    })
+    const ratio =
+      (kqm ? await shownOnKqm(database, teamId) : shown(database, teamId)) /
+      row.dps
+    console.info('written', kqm, row.dps, ratio)
+    expect(ratio).toBeCloseTo(1, 3)
+    // (the cadence counts: at every rotation it is another figure)
+    expect(Math.abs((await search(1)).dps / row.dps - 1)).toBeGreaterThan(0.01)
+  })
 })

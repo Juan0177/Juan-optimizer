@@ -17,13 +17,12 @@ import type {
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
-import { TEAM_OPT_MAX_ATTACKS } from '@genshin-optimizer/gi/db'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import { constant, optimize, precompute, sum } from '@genshin-optimizer/gi/wr'
 import type { CandidateTeam } from './candidateTeam'
 import { standardRolls } from './rollChoice'
 import type { ChosenRotation } from './rotationFor'
-import { storedAttacks } from './storedAttacks'
+import { mayLoseAttacks } from './storedAttacks'
 
 export type RowSource =
   /**
@@ -33,6 +32,20 @@ export type RowSource =
   | { kind: 'own'; from: 'team' | 'equipped'; team?: string }
   /** The rolls it holds on stats it uses, of those the standard gives */
   | { kind: 'tc'; rolls: number; asked: number }
+
+export type RowGear = Partial<
+  Record<CharacterKey, { weaponId: string; artifactIds: string[] }>
+>
+
+/** The weapon and artifacts of the real builds among a team's sources */
+export const gearOf = (sources: CandidateTeam['sources']): RowGear =>
+  Object.fromEntries(
+    Object.entries(sources).flatMap(([k, source]) =>
+      source.kind === 'own'
+        ? [[k, { weaponId: source.weaponId, artifactIds: source.artifactIds }]]
+        : []
+    )
+  )
 
 export interface BestTeamRow {
   /** The main first */
@@ -48,10 +61,12 @@ export interface BestTeamRow {
   /** The written rotation's saved timing (JSON; '': none) */
   timing: string
   sources: Partial<Record<CharacterKey, RowSource>>
+  /** What the real members were played with: a save checks that it is still so */
+  gear: RowGear
   /** Members under the ER the rotation asks (real builds are not changed): ranked after the others */
   erShort: CharacterKey[]
   /**
-   * Members with more attacks than Team optimize keeps (`TEAM_OPT_MAX_ATTACKS`): it drops the
+   * Members expected to have more attacks than Team optimize keeps (`mayLoseAttacks`): it drops the
    * others, so the team shows less damage there than here
    */
   overCap: CharacterKey[]
@@ -202,13 +217,9 @@ export function rowOf(
         ]
       })
     ),
+    gear: gearOf(team.sources),
     erShort: row.members.filter((k) => result.after.unmet[k]?.length),
-    overCap: row.members.filter(
-      (k) =>
-        // (counted only past it: the count is never more than the run's own)
-        (result.played?.attacks[k]?.length ?? 0) > TEAM_OPT_MAX_ATTACKS &&
-        storedAttacks(result, k) > TEAM_OPT_MAX_ATTACKS
-    ),
+    overCap: row.members.filter((k) => mayLoseAttacks(result, k)),
     standard,
     result,
   }

@@ -198,7 +198,9 @@ export function candidateSettings(
     standard,
   }: TabOf & Pick<SearchSetting, 'standard'>,
   sources: CandidateTeam['sources'],
-  onField: CharacterKey | undefined
+  onField: CharacterKey | undefined,
+  /** For the open team's own written rotation: what is set by hand for its Energy goes with it */
+  ownRotation: boolean
 ): TeamOpt {
   const view = tabTeamOpt(snapshot, openTeamId, kqmTab)
   const open = snapshot.teams.get(openTeamId)
@@ -212,6 +214,14 @@ export function candidateSettings(
     ...saved
   } = view.kqm ?? defaultTeamOptKqm
   const kqm: TeamOptKqm = { ...saved, standard }
+  // (else only the fight's own settings: a Burst cadence set by hand would stay through every sync)
+  if (kqm.energyCalculator && !ownRotation)
+    kqm.energyCalculator = {
+      ...kqm.energyCalculator,
+      members: {},
+      opening: undefined,
+      timeline: undefined,
+    }
   if (open) {
     kqm.enemy = enemyOfTeam(scopedEnemyTeam(open, kqmTab ? 'kqm' : 'team'))
     if (!kqmTab || !kqm.teamConditional)
@@ -366,7 +376,8 @@ export async function prepareTeam(
     : teamSources(snapshot, members, openTeamId)
   if (!sources) return 'conflicts'
   const { isOpen, order, onField } = teamOrder(setting, members)
-  const teamOpt = candidateSettings(setting, sources, onField)
+  const written = isOpen && rotation.kind === 'written'
+  const teamOpt = candidateSettings(setting, sources, onField, written)
   const own = order.filter((k) => sources[k]?.kind === 'own')
   const tc = order.filter((k) => !own.includes(k))
   if (tc.some((k) => !kqmWeapons(k, teamOpt.kqm).length)) return 'noWeapon'
@@ -387,7 +398,6 @@ export async function prepareTeam(
   // (only the open team's written rotation keeps the user's timing edits and Burst cadence, as the
   // open tab plays it: they belong to that text. Any other plays with the default timing, at the
   // cadence its own Energy Recharge gives)
-  const written = isOpen && rotation.kind === 'written'
   const timing = written
     ? writtenRotationOf(snapshot, kqmRotationId(openTeamId)).timing
     : ''
