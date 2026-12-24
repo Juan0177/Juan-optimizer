@@ -1,13 +1,11 @@
 // juanlab: find the best teams, the candidate teams and their first screening
-import { kqmConstellation } from '@genshin-optimizer/engine/optimizers/kqm'
 import { templateProblems } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { generatePoolCombinations } from '../kqmVersionCombos'
 import { yieldToPage } from '../yieldToPage'
-import { teamSources } from './memberSource'
+import { memberConstellation, teamSources } from './memberSource'
 import type {
   Choice,
   ChosenRotation,
@@ -33,7 +31,8 @@ export interface Candidate {
 }
 
 /**
- * The teams are tried in score order until the places are filled, so the counts say what was
+ * The teams are tried in score order until the places are filled (the open team with its written
+ * rotation before them all, when it is a possible one), so the counts say what was
  * tried: possible = candidates + noRotation + conflicts + notTried
  */
 export interface CandidateTeams {
@@ -56,12 +55,8 @@ const COMPANIONS = 3
 const ABOVE = 0.8
 /** Rotations played per place at most (a team started is finished) */
 const CHECKS_PER_PLACE = 15
-/** Work between two turns of the page, ms (a rotation played after it adds about 25) */
+/** Work between two turns of the page, ms (then a rotation is played to its end) */
 const TURN = 30
-
-/** The constellation a member plays at: its own, KQM's when not owned */
-const constellationOf = (database: ArtCharDatabase, key: CharacterKey) =>
-  database.chars.get(key)?.constellation ?? kqmConstellation(key)
 
 /** Gives each team's score from the rotations of the main, without playing any */
 function scorer(
@@ -89,14 +84,15 @@ function scorer(
 
   /** The first library entry to use of those sharing some companions: the least above, then DPS */
   const best = new Map<number, { above: number; dps: number }>()
-  const offer = (companions: readonly CharacterKey[], r: MainRotation) => {
-    if (r.dps === undefined) return
-    const members = [main, ...companions]
-    const above = constellationsAbove(
+  const aboveOf = (r: MainRotation, members: readonly CharacterKey[]) =>
+    constellationsAbove(
       r.constellations,
       members,
       Object.fromEntries(members.map((k) => [k, constellationOf(k)]))
     )
+  const offer = (companions: readonly CharacterKey[], r: MainRotation) => {
+    if (r.dps === undefined) return
+    const above = aboveOf(r, [main, ...companions])
     const key = keyOf(companions)
     const old = best.get(key)
     if (!old || above < old.above || (above === old.above && r.dps > old.dps))
@@ -118,16 +114,22 @@ function scorer(
   // (used as it is whoever the main is)
   if (open?.includes(main) && open.length === COMPANIONS + 1)
     exact.add(keyOf(open.filter((k) => k !== main)))
-  const topDps = rotations.reduce((top, r) => Math.max(top, r.dps ?? 0), 1)
+  // (the best the members can play; every entry above their constellations: the best of all)
+  const topOf = (list: readonly MainRotation[]) =>
+    list.reduce((top, r) => Math.max(top, r.dps ?? 0), 0)
+  const topDps =
+    topOf(rotations.filter((r) => !aboveOf(r, r.members))) ||
+    topOf(rotations) ||
+    1
 
   /** The DPS of the library's team, or of the nearest one for the companions they share, over the main's best */
   const dpsShare = (companions: readonly CharacterKey[]) => {
     const share = (keys: readonly CharacterKey[]) => {
       const found = best.get(keyOf(keys))
       return found
-        ? ((found.above ? ABOVE : 1) * found.dps * keys.length) /
-            COMPANIONS /
-            topDps
+        ? (Math.min(1, ((found.above ? ABOVE : 1) * found.dps) / topDps) *
+            keys.length) /
+            COMPANIONS
         : 0
     }
     return (
@@ -144,8 +146,8 @@ function scorer(
     ).length
     const elements = new Set([mainEle, ...companions.map((k) => getCharEle(k))])
     const adapted =
-      400 * Math.min(1, dpsShare(companions)) +
-      100 * recurring +
+      400 * dpsShare(companions) +
+      (100 * recurring) / COMPANIONS +
       (elements.size <= COMPANIONS ? 50 : 0)
     return { ready, adapted, score: adapted + (ready ? 1000 : 0) }
   }
@@ -192,8 +194,9 @@ class Queue<T> {
 
 /**
  * The most promising teams of the main with three from `pool`, each with a rotation that plays. Lets
- * the page run every 50 ms or so; rejects with the signal's reason once aborted. The database must
- * not change meanwhile.
+ * the page run after 30 ms of work, but never inside a rotation being played: most take 25-50 ms,
+ * the longest measured 330 ms (Mavuika's). Rejects with the signal's reason once aborted. The
+ * database must not change meanwhile.
  */
 export async function candidateTeams({
   pool,
@@ -233,25 +236,27 @@ export async function candidateTeams({
   const rotations = rotationsOfMain(args)
   const known = new Map<CharacterKey, number>()
   const consOf = (k: CharacterKey) => {
-    const c = known.get(k) ?? constellationOf(database, k)
+    const c = known.get(k) ?? memberConstellation(database, k)
     known.set(k, c)
     return c
   }
-  const scoreOf = scorer(
-    main,
-    rotations,
-    consOf,
-    openRotation(database, openTeamId)?.members
-  )
+  const open = openRotation(database, openTeamId)?.members
+  const scoreOf = scorer(main, rotations, consOf, open)
   type Team = ReturnType<typeof scoreOf> & { companions: CharacterKey[] }
   const ready = new Queue<Team>()
   const others = new Queue<Team>()
+  let openTeam: Team | undefined
   const companionPool = [...new Set([...kept, ...pool])].filter(joins)
   for (const trios of trioParts(companionPool, kept)) {
     for (const companions of trios) {
       const team = { companions, ...scoreOf(companions) }
       out.possible++
-      if (team.ready) ready.add(team, team.score)
+      if (
+        open?.length === COMPANIONS + 1 &&
+        [main, ...companions].every((k) => open.includes(k))
+      )
+        openTeam = team
+      else if (team.ready) ready.add(team, team.score)
       // (nothing to adapt either: known without trying)
       else if (!rotations.length) out.noRotation++
       else others.add(team, team.score)
@@ -311,6 +316,7 @@ export async function candidateTeams({
   // 1. the ready ones; one whose rotation does not play waits among the others
   const failed = new Set<Team>()
   const readyFirst = ready.take()
+  if (openTeam && !full()) await tryReady(openTeam)
   while (!full() && out.ready < limit - places) {
     const { value: team } = readyFirst.next()
     if (!team) break

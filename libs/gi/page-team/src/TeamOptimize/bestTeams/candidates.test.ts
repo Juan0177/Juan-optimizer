@@ -65,8 +65,6 @@ const poolOf = (n: number) =>
       ),
     ]),
   ].slice(0, n)
-const tried = (out: Awaited<ReturnType<typeof candidateTeams>>) =>
-  out.candidates.length + out.noRotation + out.conflicts + out.notTried
 const clean: RotationCheck = (t) => ({
   problems: [],
   seconds: 20,
@@ -92,7 +90,7 @@ describe('candidateTeams', () => {
       ).toBeLessThan(2)
     }
     expect(out.notTried).toBe(0)
-    expect(tried(out)).toBe(20)
+    expect(out.candidates.length + out.noRotation).toBe(20)
   })
 
   it('leaves out the other Travelers of a Traveler main, and the main itself', async () => {
@@ -222,8 +220,75 @@ describe('candidateTeams', () => {
       })
       return out.candidates[0]!.score
     }
-    expect(await score({})).toBeCloseTo(1000 + 200 + 100 + 50, 6)
-    expect(await score({ HuTao: 6 })).toBeCloseTo(1000 + 160 + 100 + 50, 6)
+    expect(await score({})).toBeCloseTo(1000 + 200 + 100 / 3 + 50, 6)
+    expect(await score({ HuTao: 6 })).toBeCloseTo(1000 + 160 + 100 / 3 + 50, 6)
+  })
+
+  it('the DPS is measured against the best entry at or below the constellations', async () => {
+    const whale: CharacterKey[] = ['HuTao', 'Bennett', 'Fischl', 'Layla']
+    const top: CharacterKey[] = ['HuTao', 'Kaeya', 'Diona', 'Albedo']
+    const scores = async (...entries: ReturnType<typeof entry>[]) => {
+      const out = await candidateTeams({
+        ...base,
+        check: clean,
+        library: libraryOf(...entries),
+        pool: [...libraryTeam, ...whale, ...top].filter((k) => k !== 'HuTao'),
+      })
+      return (team: CharacterKey[]) =>
+        out.candidates.find((c) => team.every((k) => c.members.includes(k)))!
+          .score
+    }
+    const at6 = { constellations: { HuTao: 6 } }
+    const all = await scores(
+      entry(whale, TEXT, { dps: 500000, ...at6 }),
+      entry(top, TEXT, { dps: 100000 }),
+      entry(libraryTeam, TEXT, { dps: 80000 })
+    )
+    // (no two of the whale's share an element; Kaeya and Diona do)
+    expect(all(libraryTeam)).toBeCloseTo(1000 + 320 + 100 / 3 + 50, 6)
+    expect(all(top)).toBeCloseTo(1000 + 400 + 50, 6)
+    expect(all(whale)).toBeCloseTo(1000 + 400 + 50, 6)
+    // no entry at them: the best of all
+    const above = await scores(
+      entry(whale, TEXT, { dps: 500000, ...at6 }),
+      entry(libraryTeam, TEXT, { dps: 250000, ...at6 })
+    )
+    expect(above(libraryTeam)).toBeCloseTo(1000 + 160 + 100 / 3 + 50, 6)
+    expect(above(whale)).toBeCloseTo(1000 + 320 + 50, 6)
+  })
+
+  it('counts each team once: played, or not tried', async () => {
+    const seen = new Set<string>()
+    const out = await candidateTeams({
+      ...base,
+      // (all above the constellations: every team tried is played)
+      library: libraryOf(
+        entry(libraryTeam, TEXT, { constellations: { HuTao: 6 } }),
+        entry(['HuTao', 'Kaeya', 'Layla', 'Zhongli'], TEXT, {
+          constellations: { HuTao: 6 },
+        })
+      ),
+      check: (t) => {
+        seen.add([...t.members].sort().join())
+        const refused = t.members.includes('Layla')
+        return { ...clean(t), problems: refused ? ['no'] : [] }
+      },
+      pool: [
+        'Yelan',
+        'Xingqiu',
+        'Zhongli',
+        'Layla',
+        'Kaeya',
+        'Bennett',
+        'Diona',
+      ],
+      limit: 12,
+    })
+    expect(out.possible).toBe(35)
+    expect(out.candidates).toHaveLength(12)
+    expect(out.noRotation).toBeGreaterThan(0)
+    expect(out.candidates.length + out.noRotation).toBe(seen.size)
+    expect(out.notTried).toBe(35 - seen.size)
   })
 })
 
@@ -244,7 +309,7 @@ describe('candidateTeams with the whole library', () => {
     expect(out.ready).toBe(40 - adapted.length)
     expect(out.ready + out.noRotation).toBeLessThanOrEqual(out.possible)
     expect(out.possible).toBe(4060) // C(30,3)
-    expect(tried(out)).toBe(out.possible)
+    expect(out.notTried).toBeGreaterThan(0)
     const scores = out.candidates.map((c) => c.score)
     expect(scores).toEqual([...scores].sort((a, b) => b - a))
     expect(check.mock.calls.length).toBeLessThanOrEqual(40 * 15)
@@ -279,6 +344,29 @@ describe('candidateTeams with the whole library', () => {
     expect(ready).toMatchObject({ possible: 4, ready: 4, notTried: 0 })
   })
 
+  it('the open team with its written rotation always has a place, first tried', async () => {
+    const library = await loadRotationLibrary()
+    const written: CharacterKey[] = ['HuTao', 'Barbara', 'Qiqi', 'Dori']
+    const openTeamId = team(written, 'Barbara E -> Qiqi E -> Dori E -> HuTao E')
+    const args = {
+      ...base,
+      library,
+      openTeamId,
+      check: clean,
+      pool: allCharacterKeys,
+    }
+    const isOpen = (c: { members: CharacterKey[] }) =>
+      written.every((k) => c.members.includes(k))
+    const out = await candidateTeams(args)
+    expect(out.candidates).toHaveLength(40)
+    expect(out.candidates.find(isOpen)?.rotation.kind).toBe('written')
+    const one = await candidateTeams({ ...args, limit: 1 })
+    expect(one.candidates.map(isOpen)).toEqual([true])
+    // (not one of the possible teams)
+    const without = await candidateTeams({ ...args, locked: ['Yelan'] })
+    expect(without.candidates.some(isOpen)).toBe(false)
+  })
+
   it('stops playing rotations when none is clean', async () => {
     const library = await loadRotationLibrary()
     const check = vi.fn(() => ({
@@ -296,7 +384,6 @@ describe('candidateTeams with the whole library', () => {
     expect(check.mock.calls.length).toBeLessThan(40 * 15 + 10)
     expect(check.mock.calls.length).toBeGreaterThanOrEqual(40 * 15)
     expect(out.notTried).toBeGreaterThan(0)
-    expect(tried(out)).toBe(out.possible)
   })
 })
 

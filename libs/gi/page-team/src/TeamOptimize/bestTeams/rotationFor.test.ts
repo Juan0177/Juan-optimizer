@@ -272,6 +272,83 @@ describe('adapted rotations are played before they are given', () => {
     expect(idle).toBeUndefined()
   })
 
+  // (each reads something only Xianyun, or only the team's Cryo or Hydro, gives)
+  it.each([
+    ['.airborne', 'Xianyun'],
+    ['.hutao.status.xianyun-airborne-buff', 'Xianyun'],
+    ['.xianyun.burst.ready', 'Xianyun'],
+    ['.element.t0.cryo', 'Charlotte'],
+    ['.element.t0.frozen', 'Charlotte'],
+  ] as const)('is refused when "%s" needs the member swapped out', (field, out) => {
+    const donor: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', out]
+    const text = `${out} E -> Xingqiu E Q N1 -> {if ${field}: Yelan N1} -> Yelan E Q N2 -> HuTao E 8[N2 CA J] 3[N5] -> ${out}`
+    const check = vi.fn(templateProblems)
+    const args = { ...base, openTeamId: emptyTeamId, check }
+    const from = (text: string) =>
+      rotationFor({
+        ...args,
+        library: libraryOf(entry(donor, text)),
+        members: ['HuTao', 'Yelan', 'Xingqiu', 'Albedo'],
+      })?.adaptedFrom
+    expect(from(text)).not.toEqual(donor)
+    expect(check.mock.calls.some(([t]) => t.text.includes(field))).toBe(false)
+    // (the same without the condition is adapted)
+    expect(from(text.replace(/\{.*?\} -> /, ''))).toEqual(donor)
+  })
+
+  it('is refused when it plunges from a jump and Xianyun is swapped out', () => {
+    const donor: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Xianyun']
+    const from = (end: string) =>
+      rotationFor({
+        ...base,
+        openTeamId: emptyTeamId,
+        library: libraryOf(
+          entry(
+            donor,
+            `${TEXT.replaceAll('Zhongli hE', 'Xianyun E').replace(' -> Zhongli', '')}${end}`
+          )
+        ),
+        members: ['HuTao', 'Yelan', 'Xingqiu', 'Albedo'],
+      })?.adaptedFrom
+    expect(from('')).toEqual(donor)
+    expect(from(' J HP[collision] N1')).not.toEqual(donor)
+  })
+
+  it('keeps a condition the team can still meet', () => {
+    const donor: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Charlotte']
+    const text =
+      'Charlotte E -> Xingqiu E Q N1 -> {if .element.t0.hydro: Yelan N1} -> Yelan E Q N2 -> HuTao E 8[N2 CA J] 3[N5] -> Charlotte'
+    const adapted = rotationFor({
+      ...base,
+      openTeamId: emptyTeamId,
+      library: libraryOf(entry(donor, text)),
+      members: ['HuTao', 'Yelan', 'Xingqiu', 'Albedo'],
+    })!
+    expect(adapted.adaptedFrom).toEqual(donor)
+    expect(adapted.text).toContain('{if .element.t0.hydro: Yelan N1}')
+  })
+
+  it('at equal distance the shorter donor is tried first', () => {
+    const long: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Diona']
+    const adapted = rotationFor({
+      ...base,
+      members: layla,
+      check: (t) => ({
+        problems: [],
+        seconds: 20,
+        fieldFrames: Object.fromEntries(t.members.map((k) => [k, 60])),
+      }),
+      library: libraryOf(
+        entry(long, TEXT.replaceAll('Zhongli', 'Diona'), {
+          dps: 90000,
+          seconds: 40,
+        }),
+        entry(libraryTeam, TEXT, { dps: 10000, seconds: 21 })
+      ),
+    })!
+    expect(adapted.adaptedFrom).toEqual(libraryTeam)
+  })
+
   it('is refused when a condition reads the member swapped out', () => {
     const library = libraryOf(
       entry(

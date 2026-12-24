@@ -107,8 +107,8 @@ export { rotationWaits } from './rotationWaits'
 export type { RotationWordStep } from './rotationWords'
 export { rotationWords, wordsRotationText } from './rotationWords'
 export { isSacrificialWeapon } from './sacrificial'
-// juanlab: a condition's member, for a rotation whose member was swapped out
-export { gcsimMember } from './simConditions'
+// juanlab: a condition's field that needs a member swapped out of the rotation
+export { gcsimFieldLost } from './simConditions'
 export { simulateRotation } from './simulate'
 export type {
   ActionFrameEdit,

@@ -19,23 +19,3 @@ export type RotationLibrary = Record<string, Record<string, LibraryRotation[]>>
 
 export const loadRotationLibrary = async (): Promise<RotationLibrary> =>
   (await import('./rotationLibrary.json')).default as unknown as RotationLibrary
-
-/** The best entry for exactly these members that needs no constellation above theirs */
-export function libraryRotation(
-  library: RotationLibrary,
-  main: CharacterKey,
-  members: readonly CharacterKey[],
-  constellations: Partial<Record<CharacterKey, number>>
-): LibraryRotation | undefined {
-  const list = library[main]?.[[...members].sort().join('|')] ?? []
-  return list
-    .filter((r) =>
-      r.members.every(
-        (k) => (r.constellations[k] ?? 0) <= (constellations[k] ?? 0)
-      )
-    )
-    .reduce<LibraryRotation | undefined>(
-      (best, r) => (!best || r.dps > best.dps ? r : best),
-      undefined
-    )
-}

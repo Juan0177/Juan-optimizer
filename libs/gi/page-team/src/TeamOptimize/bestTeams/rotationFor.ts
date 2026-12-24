@@ -1,7 +1,7 @@
 // juanlab: find the best teams, the rotation of a candidate team
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import {
-  gcsimMember,
+  gcsimFieldLost,
   rotationTemplates,
   supportPart,
   swapRotationMembers,
@@ -226,15 +226,25 @@ export function* readyRotation(
   return undefined
 }
 
-/** Whether a rotation's conditions read a character (".xingqiu.burst.ready"): out of the team, they never hold */
-const readsMember = (text: string, gone: readonly CharacterKey[]) =>
-  [...text.matchAll(/\.([a-z_]\w*)\./gi)].some(
-    ([, name]) => !!gcsimMember(name, gone)
+/**
+ * Whether a rotation needs a member swapped out: its conditions (".xingqiu.burst.ready", ".airborne"),
+ * or a plunge from a jump ("J HP"): Xianyun gives it, and the simulator plays it all the same (Xiao
+ * has his own, but other teams to adapt from)
+ */
+const needsGone = (
+  text: string,
+  gone: readonly CharacterKey[],
+  members: readonly CharacterKey[]
+) =>
+  (gone.includes('Xianyun') && /\bJ\s+[HL]?P\b/.test(text)) ||
+  [...text.matchAll(/\.([a-z_][\w.%-]*)/gi)].some(([, field]) =>
+    gcsimFieldLost(field!.split('.'), gone, members)
   )
 
 /**
  * The nearest team's rotation with the same main, each companion it lacks playing its usual support
- * part in the place of one of its own; it must play clean, everyone in it, or the next is tried
+ * part in the place of one of its own; it must play clean, everyone in it, or the next is tried (at
+ * equal distance the shorter first)
  */
 export function* adaptedRotation(
   args: RotationArgs,
@@ -254,6 +264,8 @@ export function* adaptedRotation(
     .sort(
       (a, b) =>
         a.swaps - b.swaps ||
+        // (the open team's has no time: first)
+        (a.r.seconds ?? 0) - (b.r.seconds ?? 0) ||
         byKind(a.r, b.r) ||
         a.above - b.above ||
         (b.r.dps ?? 0) - (a.r.dps ?? 0)
@@ -275,7 +287,7 @@ export function* adaptedRotation(
         )
       : ''
     const gone = swaps.map((s) => s.from)
-    if (!text.trim() || readsMember(`${text} ${opener}`, gone)) continue
+    if (!text.trim() || needsGone(`${text} ${opener}`, gone, members)) continue
     const played = check({
       members: [...members],
       text,

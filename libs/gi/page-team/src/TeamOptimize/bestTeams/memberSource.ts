@@ -49,6 +49,14 @@ function ownSource(
   return { kind: 'own', from, weaponId: weapon.id, artifactIds }
 }
 
+/** The constellation a member plays at, whatever its build: its own, KQM's when not owned */
+export const memberConstellation = (
+  database: ArtCharDatabase,
+  characterKey: CharacterKey
+) =>
+  database.chars.get(characterKey)?.constellation ??
+  kqmConstellation(characterKey)
+
 /**
  * A character's source outside any team: own when it has a weapon and 5 artifacts equipped.
  * A member of `openTeamId` uses the saved build chosen there, when it is complete.
@@ -89,7 +97,7 @@ export function memberSource(
     equipped ?? {
       kind: 'tc',
       owned: !!char,
-      constellation: char?.constellation ?? kqmConstellation(characterKey),
+      constellation: memberConstellation(database, characterKey),
     }
   )
 }
