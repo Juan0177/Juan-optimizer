@@ -4,6 +4,19 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.113.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.113.0) (2026-12-24)
+
+### Improved
+
+- KQM runs are about three times faster, in Quick and in Full, and find better builds for some teams.
+- KQM compares gear that changes the rotation itself (resetting a Skill, healing, raising attack speed) by the rotation as it plays with that gear.
+- The resets of Sacrificial weapons are counted exactly, not from random tries, so the DPS of teams with one can change a little.
+
+### Fixed
+
+- KQM no longer ends with an error for some teams.
+- With weapons, sets or Energy Recharge targets of your own, KQM could stop before it had found the best builds.
+
 ## [v1.112.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.112.0) (2026-12-23)
 
 ### Improved

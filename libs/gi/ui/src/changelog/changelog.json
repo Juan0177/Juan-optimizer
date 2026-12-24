@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.113.0",
+    "date": "2026-12-24",
+    "improved": [
+      "KQM runs are about three times faster, in Quick and in Full, and find better builds for some teams.",
+      "KQM compares gear that changes the rotation itself (resetting a Skill, healing, raising attack speed) by the rotation as it plays with that gear.",
+      "The resets of Sacrificial weapons are counted exactly, not from random tries, so the DPS of teams with one can change a little."
+    ],
+    "fixed": [
+      "KQM no longer ends with an error for some teams.",
+      "With weapons, sets or Energy Recharge targets of your own, KQM could stop before it had found the best builds."
+    ]
+  },
+  {
     "version": "1.112.0",
     "date": "2026-12-23",
     "improved": [
