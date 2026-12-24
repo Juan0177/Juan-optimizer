@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-24",
+        "title": "Default constellations in Find the best teams",
+        "summary": "A character without a complete build saved at C0 starts from KQM's standard constellation.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Find the best teams**: the default constellation of a character without a complete build is no longer C0 for nearly everyone. One saved at C0 starts from KQM's standard (4★ C6, standard 5★ C2, the others usually C0); from C1 up it keeps its own. Any other can still be chosen, C0 too."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Top 5 and an image to share",
         "summary": "Find the best teams shows 5 teams and turns them into an image to share.",
         "sections": [

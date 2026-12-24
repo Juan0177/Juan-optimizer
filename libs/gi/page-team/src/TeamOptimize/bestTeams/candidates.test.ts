@@ -137,7 +137,7 @@ describe('candidateTeams', () => {
     expect(out.candidates.map((c) => c.members)).toEqual([libraryTeam])
   })
 
-  it('plays each member at its real constellation, KQM’s for one not owned', async () => {
+  it('plays each member at its real constellation, KQM’s for one not owned or saved at C0', async () => {
     const own = testDatabase()
     own.database.chars.getWithInitWeapon('Xingqiu')
     own.database.chars.set('Xingqiu', { constellation: 3 })
@@ -150,7 +150,7 @@ describe('candidateTeams', () => {
       pool: ['Xingqiu', 'Yelan', 'Bennett'],
     })
     expect(check.mock.calls[0]![0].checked!.constellations).toEqual({
-      HuTao: 0,
+      HuTao: 1,
       Xingqiu: 3,
       Yelan: 0,
       Bennett: 6,

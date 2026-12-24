@@ -177,13 +177,14 @@ export interface SearchUsed extends SearchChoice {
 /** (a real build keeps its own: `SearchChoice.constellations` has none for it) */
 const usedOf = (
   database: ArtCharDatabase,
-  choice: SearchChoice
+  choice: SearchChoice,
+  teamId: string
 ): SearchUsed => ({
   ...choice,
   playedAt: Object.fromEntries(
     [choice.main, ...choice.pool].map((k) => [
       k,
-      choice.constellations?.[k] ?? memberConstellation(database, k),
+      choice.constellations?.[k] ?? memberConstellation(database, k, teamId),
     ])
   ),
 })
@@ -271,7 +272,7 @@ export function useSearch(teamId: string, kqm: boolean) {
           // (stopped while it waited: not even a copy of the database is made)
           if (own.cancelled) return undefined
           const data = dataStamp(database, teamId)
-          const used = usedOf(database, choice)
+          const used = usedOf(database, choice, teamId)
           const outcome = await findBestTeams({
             ...choice,
             database,
@@ -289,7 +290,7 @@ export function useSearch(teamId: string, kqm: boolean) {
         const result = {
           outcome: found?.outcome ?? notStarted(choice.rollKey),
           choice: choiceKey(choice),
-          used: found?.used ?? usedOf(database, choice),
+          used: found?.used ?? usedOf(database, choice, teamId),
           at: performance.now(),
           // (stopped before it started: it has no rows)
           made: { data: found?.data ?? '' },

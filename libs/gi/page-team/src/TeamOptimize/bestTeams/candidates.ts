@@ -240,7 +240,8 @@ export async function candidateTeams({
   const rotations = rotationsOfMain(args)
   const known = new Map<CharacterKey, number>()
   const consOf = (k: CharacterKey) => {
-    const c = known.get(k) ?? chosen[k] ?? memberConstellation(database, k)
+    const c =
+      known.get(k) ?? chosen[k] ?? memberConstellation(database, k, openTeamId)
     known.set(k, c)
     return c
   }

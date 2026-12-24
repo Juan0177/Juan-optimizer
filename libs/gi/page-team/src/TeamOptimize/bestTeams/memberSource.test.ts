@@ -17,7 +17,12 @@ import type { LoadoutDatum, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { searchSnapshot } from './candidateTeam'
-import { memberSource, tcKqmSettings, teamSources } from './memberSource'
+import {
+  memberConstellation,
+  memberSource,
+  tcKqmSettings,
+  teamSources,
+} from './memberSource'
 import { isOwned, markAdded } from './ownedCharacters'
 
 const team: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Zhongli']
@@ -174,6 +179,43 @@ describe('memberSource', () => {
     const s = tcKqmSettings(database, sources, kqm)
     expect(s.constellations).toEqual({ Furina: kqmConstellation('Furina') })
     expect(s.lockedWeapons?.Furina).toBeUndefined()
+  })
+})
+
+describe('the constellation a character plays at unless one is chosen', () => {
+  const at = (key: CharacterKey, constellation: number) => {
+    own(key)
+    database.chars.set(key, { constellation })
+    return memberConstellation(database, key)
+  }
+
+  it.each<[CharacterKey, number]>([
+    ['Bennett', 6],
+    ['Jean', 2],
+    ['Furina', kqmConstellation('Furina')],
+  ])('%s saved at C0, without a build: KQM’s C%i', (key, constellation) => {
+    expect(at(key, 0)).toBe(constellation)
+    expect(teamSources(database, [key])![key]).toMatchObject({ constellation })
+  })
+
+  it('any other saved is its own', () => {
+    expect(at('Bennett', 1)).toBe(1)
+    expect(at('Jean', 5)).toBe(5)
+  })
+
+  it('a real build plays at the one saved, C0 too', () => {
+    own('Bennett')
+    weapon('IronSting', 'Bennett')
+    pieces('Bennett')
+    expect(memberSource(database, 'Bennett').kind).toBe('own')
+    expect(at('Bennett', 0)).toBe(0)
+  })
+
+  it('C0 can still be chosen', () => {
+    at('Bennett', 0)
+    expect(
+      teamSources(database, ['Bennett'], undefined, { Bennett: 0 })!.Bennett
+    ).toMatchObject({ constellation: 0 })
   })
 })
 

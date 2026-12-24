@@ -54,13 +54,34 @@ function ownSource(
   return { kind: 'own', from, weaponId: weapon.id, artifactIds }
 }
 
-/** The constellation a member plays at, whatever its build: its own, KQM's when not owned */
-export const memberConstellation = (
+/** The constellation saved with a character: what its real build plays at */
+export const savedConstellation = (
+  database: ArtCharDatabase,
+  characterKey: CharacterKey
+) => database.chars.get(characterKey)?.constellation ?? 0
+
+/**
+ * The constellation a member with a TC build plays at unless one is chosen: the one saved, KQM's for a
+ * character not owned or saved at C0. (That C0 mostly says nothing: the app and gc-web add characters at
+ * it)
+ */
+const tcConstellation = (
   database: ArtCharDatabase,
   characterKey: CharacterKey
 ) =>
-  database.chars.get(characterKey)?.constellation ??
-  kqmConstellation(characterKey)
+  savedConstellation(database, characterKey) || kqmConstellation(characterKey)
+
+/** The constellation a member plays at unless one is chosen, by its build outside any candidate team */
+export function memberConstellation(
+  database: ArtCharDatabase,
+  characterKey: CharacterKey,
+  openTeamId?: string
+): number {
+  const source = memberSource(database, characterKey, openTeamId)
+  return source.kind === 'own'
+    ? savedConstellation(database, characterKey)
+    : source.constellation
+}
 
 /**
  * A character's source outside any team: own when it has a weapon and 5 artifacts equipped.
@@ -104,7 +125,7 @@ export function memberSource(
     equipped || {
       kind: 'tc',
       owned,
-      constellation: memberConstellation(database, characterKey),
+      constellation: tcConstellation(database, characterKey),
     }
   )
 }
