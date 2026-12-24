@@ -13,13 +13,19 @@ import type {
 import { teamOptSetKey } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   ArtifactSetKey,
+  ArtifactSlotKey,
   CharacterKey,
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
+import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { KqmSets } from '@genshin-optimizer/gi/solver'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import { bentoTileSx, CharacterName } from '@genshin-optimizer/gi/ui'
+import {
+  ArtifactCardPico,
+  bentoTileSx,
+  CharacterName,
+} from '@genshin-optimizer/gi/ui'
 import LeaderboardRoundedIcon from '@mui/icons-material/LeaderboardRounded'
 import UndoIcon from '@mui/icons-material/Undo'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
@@ -45,7 +51,8 @@ import {
 import { MemberAvatar } from './MemberAvatar'
 import { workingSx } from './motion'
 import { RankPiecesButton } from './RankPieces'
-import { capsLabelSx, numSx, quickSx, tokens, type } from './ui'
+import { slotNames } from './SlotsUnfilled'
+import { capsLabelSx, numSx, quickSx, Segmented, tokens, type } from './ui'
 
 // A session changes when the run or the live inputs behind the inspector change.
 const worked = new WeakMap<
@@ -57,6 +64,29 @@ const picksKey = (picks: TeamOptPicks, characterKey: CharacterKey) =>
 
 /** A Team optimize option as the KQM tab's rankings show one */
 type Ranked = RankOption & { option: TeamOptOption }
+
+type Pieces = Partial<Record<ArtifactSlotKey, string | undefined>>
+
+/** The slots `pieces` has another piece in than `shown` */
+export const swappedSlots = (pieces: Pieces, shown: Pieces | undefined) =>
+  allArtifactSlotKeys.filter((slotKey) => pieces[slotKey] !== shown?.[slotKey])
+
+/**
+ * The builds in the sets of the build shown, that build among them with the team's own figure: in
+ * place of its row's estimate, or added where it is not one of the best
+ */
+export function withShownBuild<
+  T extends { total: number; option: Pick<TeamOptOption, 'artifactIds'> },
+>(rows: readonly T[], shown: T | undefined): T[] {
+  const pieces = shown?.option.artifactIds
+  return [
+    ...(shown ? [shown] : []),
+    ...rows.filter(
+      ({ option: { artifactIds } }) =>
+        !pieces || !artifactIds || swappedSlots(artifactIds, pieces).length > 0
+    ),
+  ].sort((a, b) => b.total - a.total)
+}
 
 function pickedSets({ set, setPair }: TeamOptSetChoice): KqmSets {
   const sets: KqmSets = {}
@@ -154,6 +184,8 @@ export function TeamOptInspector({
         : worked.get(session)?.get(key)?.rankings
   )
   const [pending, setPending] = useState<'figures' | 'rankings'>()
+  // (the artifact sets, or the builds in the sets shown)
+  const [setsView, setSetsView] = useState<'sets' | 'pieces'>('sets')
   // (the picks' figures as soon as found: `view` follows in a transition, a render or more behind)
   const [figures, setFigures] = useState<{
     key: string
@@ -222,8 +254,12 @@ export function TeamOptInspector({
 
   const choose = (next: TeamOptPick) => {
     const rest = { ...picks }
-    if (next.weaponId === own.weaponId && !teamOptSetKey(next))
-      delete rest[characterKey]
+    const isResult =
+      next.weaponId === own.weaponId &&
+      !teamOptSetKey(next) &&
+      (!next.artifactIds ||
+        !swappedSlots(next.artifactIds, result.builds[characterKey]).length)
+    if (isResult) delete rest[characterKey]
     else rest[characterKey] = next
     setOptimistic(next)
     setPending(Object.keys(rest).length ? 'figures' : undefined)
@@ -303,6 +339,31 @@ export function TeamOptInspector({
         ])[0]
       : undefined
   const sets = withFoundBuild(setRows, found)
+  const shownPieces = pick.artifactIds ?? (view ?? result).builds[characterKey]
+  const [shownBuild] =
+    rankings && evaluated && shownPieces
+      ? ranked([
+          {
+            weaponId: pick.weaponId,
+            artifactIds: shownPieces as TeamOptOption['artifactIds'],
+            value: (rankings.best * totalOf(evaluated)) / result.after.total,
+          },
+        ])
+      : []
+  // (a piece deleted since the ranking: a build no more)
+  const builds = withShownBuild(
+    ranked(rankings?.sameSets).filter(({ option }) =>
+      Object.values(option.artifactIds ?? {}).every(
+        (id) => id && database.arts.get(id)
+      )
+    ),
+    shownBuild
+  )
+  const isShownBuild = ({ option }: Ranked) =>
+    !!option.artifactIds &&
+    !swappedSlots(option.artifactIds, shownPieces).length
+  const slotsText = (slots: ArtifactSlotKey[]) =>
+    slots.map((slot) => t(`teamOpt.slot.${slot}`, slotNames[slot])).join(', ')
   const busy = !!pending || (!rankings && optionsRunning)
   // (a run's sets are ranked before its weapons: its weapons can still be on their way, or never
   // ranked when the ranking was stopped)
@@ -317,13 +378,17 @@ export function TeamOptInspector({
 
   /** A ranking: each row is the team with that weapon (or set) on this member */
   const column = (kind: 'weapons' | 'sets') => {
-    const options = kind === 'weapons' ? weapons : sets
+    const byPieces =
+      kind === 'sets' && setsView === 'pieces' && !!rankings?.sameSets
+    const options = kind === 'weapons' ? weapons : byPieces ? builds : sets
     const unranked = kind === 'weapons' && !weaponsRanked
     const working = busy || (kind === 'weapons' && weaponsPending)
     const selected = (o: Ranked) =>
       kind === 'weapons'
         ? o.option.weaponId === pick.weaponId
-        : teamOptSetKey(o.option) === teamOptSetKey(pick)
+        : byPieces
+          ? isShownBuild(o)
+          : teamOptSetKey(o.option) === teamOptSetKey(pick)
     // (what the ranking found besides the pick: nothing, said why)
     const nothingElse =
       kind === 'weapons'
@@ -336,10 +401,15 @@ export function TeamOptInspector({
               'teamOpt.inspect.noWeapons',
               'No other weapons were compared in this run: tick more in the run’s weapons.'
             )
-        : t(
-            'teamOpt.inspect.noSets',
-            'No other artifact sets were compared: its allowed sets and your artifacts have no others.'
-          )
+        : byPieces
+          ? t(
+              'teamOpt.inspect.noPieces',
+              'No other build of your free artifacts has these sets and meets its requirements.'
+            )
+          : t(
+              'teamOpt.inspect.noSets',
+              'No other artifact sets were compared: its allowed sets and your artifacts have no others.'
+            )
     const noteSx = { ...type.label, fontWeight: 400, px: 0.5 }
     return (
       <Box
@@ -355,7 +425,9 @@ export function TeamOptInspector({
           sx={{
             display: 'flex',
             alignItems: 'center',
-            gap: 0.5,
+            flexWrap: 'wrap',
+            columnGap: 0.5,
+            rowGap: 0.25,
             minHeight: 32,
             px: 0.5,
             mb: 0.5,
@@ -374,12 +446,48 @@ export function TeamOptInspector({
               )}
             />
           )}
+          {kind === 'sets' && !!rankings?.sameSets && (
+            <Box sx={{ ml: 0.75 }}>
+              <Segmented
+                size="small"
+                aria-label={t('teamOpt.inspect.compareBy', 'Compare')}
+                value={setsView}
+                onChange={setSetsView}
+                options={[
+                  {
+                    value: 'sets',
+                    label: t('teamOpt.inspect.bySets', 'Sets'),
+                    tip: t(
+                      'teamOpt.inspect.bySetsTip',
+                      'The best build in each artifact set'
+                    ),
+                  },
+                  {
+                    value: 'pieces',
+                    label: t('teamOpt.inspect.byPieces', 'Pieces'),
+                    tip: t(
+                      'teamOpt.inspect.byPiecesTip',
+                      'The next best builds with the same sets and weapon'
+                    ),
+                  },
+                ]}
+              />
+            </Box>
+          )}
           <Box sx={{ flex: 1 }} />
           {options.length > 0 && (
             <CopyRankingButton
               options={options}
               kind={kind}
               rotationTime={rotationTime}
+              detail={
+                byPieces
+                  ? (o) =>
+                      slotsText(
+                        swappedSlots(o.option.artifactIds ?? {}, shownPieces)
+                      )
+                  : undefined
+              }
             />
           )}
         </Box>
@@ -422,15 +530,26 @@ export function TeamOptInspector({
               onSelect={(o) =>
                 choose(
                   kind === 'weapons'
-                    ? { ...pick, weaponId: o.option.weaponId }
-                    : {
-                        weaponId: pick.weaponId,
-                        set: o.option.set,
-                        setPair: o.option.setPair,
+                    ? {
+                        weaponId: o.option.weaponId,
+                        set: pick.set,
+                        setPair: pick.setPair,
                       }
+                    : byPieces
+                      ? { ...pick, artifactIds: o.option.artifactIds }
+                      : {
+                          weaponId: pick.weaponId,
+                          set: o.option.set,
+                          setPair: o.option.setPair,
+                        }
                 )
               }
               disabled={false}
+              rowKey={
+                byPieces
+                  ? (o) => Object.values(o.option.artifactIds ?? {}).join()
+                  : undefined
+              }
               preview={(o) =>
                 o.option.artifactIds && (
                   <RankPiecesButton
@@ -441,8 +560,18 @@ export function TeamOptInspector({
               }
               label={(o) => {
                 const weapon = database.weapons.get(o.option.weaponId)
+                const swapped =
+                  byPieces && o.option.artifactIds
+                    ? swappedSlots(o.option.artifactIds, shownPieces)
+                    : []
                 return kind === 'weapons' && weapon ? (
                   <WeaponLabel weapon={weapon} />
+                ) : swapped.length ? (
+                  <SwappedPieces
+                    pieces={o.option.artifactIds!}
+                    slots={swapped}
+                    text={slotsText(swapped)}
+                  />
                 ) : (
                   <SetLines sets={o.sets} tooltipPlacement="left" />
                 )
@@ -711,6 +840,50 @@ export function TeamOptInspector({
           )}
         </Box>
       )}
+    </Box>
+  )
+}
+
+/** What a build has in place of the one shown: its pieces, and their slots by name */
+function SwappedPieces({
+  pieces,
+  slots,
+  text,
+}: {
+  pieces: Pieces
+  slots: ArtifactSlotKey[]
+  text: string
+}) {
+  const database = useDatabase()
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        columnGap: 1,
+        rowGap: 0.5,
+        minWidth: 0,
+      }}
+    >
+      <Box sx={{ display: 'flex', gap: 0.5, flexShrink: 0 }}>
+        {slots.map((slotKey) => (
+          <Box
+            key={slotKey}
+            sx={{ width: 34, borderRadius: 1, overflow: 'hidden' }}
+          >
+            <ArtifactCardPico
+              artifactObj={database.arts.get(pieces[slotKey] ?? '')}
+              slotKey={slotKey}
+              hideMaxLevel
+              hideMainStat
+            />
+          </Box>
+        ))}
+      </Box>
+      <Typography component="span" sx={{ fontSize: 13, minWidth: 0 }}>
+        {text}
+      </Typography>
     </Box>
   )
 }

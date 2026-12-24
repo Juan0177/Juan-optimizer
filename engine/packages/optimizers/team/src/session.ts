@@ -555,12 +555,36 @@ export function sessionOf(
       result: Promise<TeamState | undefined>
     }
   >()
+  /** `s` with these very pieces on the member (`undefined`: a teammate has one, or it may not) */
+  const withPieces = (
+    s: TeamState,
+    ck: CharacterKey,
+    artifactIds: NonNullable<TeamOptPick['artifactIds']>
+  ) => {
+    const member = memberOf(ck)
+    const ids = new Set(Object.values(artifactIds).filter(notEmpty))
+    if (
+      !member ||
+      poolIn(s, member).filter((a) => ids.has(a.id)).length <
+        allArtifactSlotKeys.length
+    )
+      return undefined
+    const team = copyState(s)
+    team.builds[ck] = bySlot(database, [...ids])
+    return keepsSetRules(ck, artsIn(team, ck)) ? team : undefined
+  }
   const withPick = async (
     s: TeamState,
     ck: CharacterKey,
-    pick: TeamOptPick,
+    { artifactIds, ...pick }: TeamOptPick,
     cancelled: () => boolean
-  ) => {
+  ): Promise<TeamState | undefined> => {
+    if (artifactIds) {
+      const own = s.weaponIds[ck] ?? memberOf(ck)?.weaponId
+      const isOwn = pick.weaponId === own && !teamOptSetKey(pick)
+      const chosen = isOwn ? s : await withPick(s, ck, pick, cancelled)
+      return chosen && (withPieces(chosen, ck, artifactIds) ?? chosen)
+    }
     const key = `${keyOf(s)}#${ck}#${pick.weaponId}#${teamOptSetKey(pick)}`
     const cached = picked.get(key)
     if (cached) return cached

@@ -908,14 +908,17 @@ export type RankOption = Pick<
 >
 
 /** Copies a ranking as a Markdown table (Discord, sheets, docs) */
-export function CopyRankingButton({
+export function CopyRankingButton<O extends RankOption>({
   options,
   kind,
   rotationTime,
+  detail,
 }: {
-  options: RankOption[]
+  options: O[]
   kind: 'weapons' | 'sets'
   rotationTime?: number
+  /** What tells a row from others of the same equipment, after its name */
+  detail?: (option: O) => string | undefined
 }) {
   const { t, i18n } = useTranslation([
     'page_team',
@@ -945,9 +948,10 @@ export function CopyRankingButton({
       '%',
       t('page_team:teamOpt.kqm.vsBestHeader', 'vs best'),
     ]
+    const nameOf = (o: O) => [name(o), detail?.(o)].filter(Boolean).join(': ')
     const rows = options.map((o, i) => [
       String(i + 1),
-      name(o) + (o.unmet ? ' ⚠' : ''),
+      nameOf(o) + (o.unmet ? ' ⚠' : ''),
       formatRate(o.total, rotationTime, true),
       best ? `${((o.total / best) * 100).toFixed(1)}%` : '',
       o.unmet
@@ -1062,9 +1066,12 @@ export function RankList<O extends RankOption>({
   onSelect,
   disabled,
   preview,
+  rowKey = (option) => `${weaponId(option)}|${kqmSetsId(option.sets)}`,
 }: {
   options: O[]
   rotationTime?: number
+  /** Tells rows apart (default: their weapon and sets) */
+  rowKey?: (option: O) => string
   label: (option: O) => ReactNode
   selected: (option: O) => boolean
   onSelect: (option: O) => void
@@ -1104,7 +1111,7 @@ export function RankList<O extends RankOption>({
       Math.min(1, ratio > floor ? (ratio - floor) / (1 - floor) : 0)
     )
     const tone = option.unmet ? 'unmet' : i === 0 ? 'best' : 'rest'
-    const key = `${weaponId(option)}|${kqmSetsId(option.sets)}`
+    const key = rowKey(option)
     const extra = preview?.(option)
     const button = (
       <ButtonBase

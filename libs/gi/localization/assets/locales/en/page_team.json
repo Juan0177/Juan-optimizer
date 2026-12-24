@@ -765,6 +765,12 @@
       "erInvalidShort_other": "{{count}} ER targets below 100%"
     },
     "inspect": {
+      "byPieces": "Pieces",
+      "byPiecesTip": "The next best builds with the same sets and weapon",
+      "bySets": "Sets",
+      "bySetsTip": "The best build in each artifact set",
+      "compareBy": "Compare",
+      "noPieces": "No other build of your free artifacts has these sets and meets its requirements.",
       "estimates": "Rows are estimates from this run’s play of the rotation. The picked row is played with its own gear, as the team above, and can move up or down.",
       "rankingWeapons": "Ranking weapons…",
       "weaponsNotRanked": "Weapons not ranked: the ranking stopped before them.",

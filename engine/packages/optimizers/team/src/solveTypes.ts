@@ -259,11 +259,18 @@ export interface TeamOptMemberOptions {
   weapons: TeamOptOption[]
   /** Best first */
   sets: TeamOptOption[]
+  /**
+   * The best builds in the sets and with the weapon the member has, best first: its own among
+   * them, unless others are all better (absent: not searched, a result of an older version)
+   */
+  sameSets?: TeamOptOption[]
 }
 
 /** A member's equipment picked by hand: a weapon and an optional set combination. */
 export interface TeamOptPick extends TeamOptSetChoice {
   weaponId: string
+  /** These very pieces (one of `sameSets`), not the best build of the choice */
+  artifactIds?: TeamOptOption['artifactIds']
 }
 
 export type TeamOptPicks = Partial<Record<CharacterKey, TeamOptPick>>

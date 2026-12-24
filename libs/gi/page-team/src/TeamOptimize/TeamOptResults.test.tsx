@@ -2,6 +2,8 @@
 
 import { defaultEnergyCalculator } from '@genshin-optimizer/engine/energy'
 import type {
+  TeamOptMemberOptions,
+  TeamOptPicks,
   TeamOptPickView,
   TeamOptResult,
 } from '@genshin-optimizer/engine/optimizers/team'
@@ -24,6 +26,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -615,6 +618,151 @@ describe('a ranking where only the picked equipment qualifies', () => {
     expect(column('Weapons').getByText('Rainslasher')).toBeTruthy()
     expect(screen.queryByText(ownWeaponOnly)).toBeNull()
     expect(screen.queryByText(noSets)).toBeNull()
+  })
+})
+
+// (player idea: another build of the same set can rank between the best one and the next set)
+describe('the other builds in the sets a member has', () => {
+  const pieces = (goblet: string) => ({
+    flower: 'Instructor:flower',
+    plume: 'Instructor:plume',
+    sands: 'Instructor:sands',
+    goblet,
+    circlet: 'Instructor:circlet',
+  })
+  const best = pieces('Instructor:goblet')
+  const other = pieces('Gambler:goblet')
+  const inspect = ({
+    sameSets = [
+      { weaponId: 'w_wgs', value: 5_000_000, artifactIds: best },
+      { weaponId: 'w_wgs', value: 4_950_000, artifactIds: other },
+    ],
+    picks = {},
+  }: {
+    sameSets?: TeamOptMemberOptions['sameSets'] | null
+    picks?: TeamOptPicks
+  } = {}) => {
+    const onPicks = vi.fn()
+    const result = makeResult({
+      builds: { ...makeResult().builds, Sandrone: best },
+      rankedMembers: ['Sandrone'],
+      options: {
+        Sandrone: {
+          best: 5_000_000,
+          weapons: [
+            { weaponId: 'w_wgs', value: 5_000_000, artifactIds: best },
+            { weaponId: 'w_rain', value: 4_700_000, artifactIds: best },
+          ],
+          sets: [
+            {
+              set: 'Instructor',
+              weaponId: 'w_wgs',
+              value: 5_000_000,
+              artifactIds: best,
+            },
+            {
+              set: 'Gambler',
+              weaponId: 'w_wgs',
+              value: 4_500_000,
+              artifactIds: pieces('Gambler:goblet'),
+            },
+          ],
+          ...(sameSets && { sameSets }),
+        },
+      },
+    })
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamOptInspector
+          characterKey="Sandrone"
+          result={result}
+          optionsRunning={false}
+          session={async () => undefined}
+          picks={picks}
+          onPicks={onPicks}
+          view={undefined}
+          onView={vi.fn()}
+          rotationTime={20}
+        />
+      </ThemeProvider>
+    )
+    return onPicks
+  }
+  const column = (name = 'Artifact sets') =>
+    within(screen.getByRole('region', { name }))
+  const rows = () =>
+    column()
+      .getAllByRole('button')
+      .filter((b) => b.hasAttribute('aria-pressed'))
+  const byPieces = () =>
+    fireEvent.click(column().getByRole('radio', { name: 'Pieces' }))
+
+  it('are behind the sets, each by the pieces it has instead', () => {
+    inspect()
+    expect(rows()).toHaveLength(2)
+    expect(column().queryByText('Goblet')).toBeNull()
+    byPieces()
+    expect(rows().map((r) => r.getAttribute('aria-pressed'))).toEqual([
+      'true',
+      'false',
+    ])
+    expect(within(rows()[1]).getByText('Goblet')).toBeTruthy()
+    expect(within(rows()[0]).queryByText('Goblet')).toBeNull()
+  })
+  it('are picked by their very pieces', async () => {
+    const onPicks = inspect()
+    byPieces()
+    fireEvent.click(rows()[1])
+    await waitFor(() =>
+      expect(onPicks).toHaveBeenCalledWith({
+        Sandrone: { weaponId: 'w_wgs', artifactIds: other },
+      })
+    )
+  })
+  it('show the picked row’s own estimate until its team is played', () => {
+    inspect()
+    byPieces()
+    fireEvent.click(rows()[1])
+    expect(rows().map((r) => r.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+    ])
+    expect(rows()[0].textContent).toContain('100.0%')
+    expect(rows()[1].textContent).toContain('99.0%')
+  })
+  it('go back to the result by its own row', async () => {
+    const onPicks = inspect()
+    byPieces()
+    fireEvent.click(rows()[0])
+    await waitFor(() => expect(onPicks).toHaveBeenCalledWith({}))
+  })
+  it('are left for the best build when a weapon or a set is picked after', async () => {
+    const onPicks = inspect()
+    byPieces()
+    fireEvent.click(rows()[1])
+    fireEvent.click(
+      column('Weapons').getByRole('button', { name: /Rainslasher/ })
+    )
+    await waitFor(() =>
+      expect(onPicks).toHaveBeenLastCalledWith({
+        Sandrone: { weaponId: 'w_rain' },
+      })
+    )
+  })
+  it('are said to be none when only the build shown has the sets', () => {
+    inspect({
+      sameSets: [{ weaponId: 'w_wgs', value: 5_000_000, artifactIds: best }],
+    })
+    byPieces()
+    expect(rows()).toHaveLength(1)
+    expect(
+      column().getByText(/No other build of your free artifacts/)
+    ).toBeTruthy()
+  })
+  it('are not offered on a result ranked before they were', () => {
+    inspect({ sameSets: null })
+    expect(rows()).toHaveLength(2)
+    expect(column().queryByRole('radio', { name: 'Pieces' })).toBeNull()
   })
 })
 
