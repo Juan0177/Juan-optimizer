@@ -5,6 +5,7 @@ import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { generatePoolCombinations } from '../kqmVersionCombos'
 import { yieldToPage } from '../yieldToPage'
+import type { ChosenConstellations } from './memberSource'
 import { memberConstellation, teamSources } from './memberSource'
 import type {
   Choice,
@@ -202,6 +203,7 @@ export async function candidateTeams({
   pool,
   locked,
   limit,
+  chosen = {},
   check = templateProblems,
   signal,
   ...args
@@ -209,6 +211,8 @@ export async function candidateTeams({
   pool: readonly CharacterKey[]
   locked: readonly CharacterKey[]
   limit: number
+  /** Constellations of the members with a TC build, over their own */
+  chosen?: ChosenConstellations
   signal?: AbortSignal
 }): Promise<CandidateTeams> {
   signal?.throwIfAborted()
@@ -236,7 +240,7 @@ export async function candidateTeams({
   const rotations = rotationsOfMain(args)
   const known = new Map<CharacterKey, number>()
   const consOf = (k: CharacterKey) => {
-    const c = known.get(k) ?? memberConstellation(database, k)
+    const c = known.get(k) ?? chosen[k] ?? memberConstellation(database, k)
     known.set(k, c)
     return c
   }

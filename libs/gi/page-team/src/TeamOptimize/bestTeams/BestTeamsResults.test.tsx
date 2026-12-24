@@ -244,7 +244,7 @@ describe('the results', () => {
     fireEvent.click(button('Details'))
     expect(
       await screen.findByText(
-        'Written at Xingqiu C6, checked at your constellations'
+        'Written at Xingqiu C6, checked at the constellations used'
       )
     ).toBeTruthy()
   })

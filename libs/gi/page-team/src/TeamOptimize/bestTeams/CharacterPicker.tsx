@@ -29,12 +29,15 @@ import {
   EmptyLine,
   hairline,
   insetSx,
+  numSx,
   quickSx,
   selectedSx,
   tokens,
   useBatches,
 } from '../ui'
+import { ConstellationButton } from './ConstellationButton'
 import { nameParts } from './characterName'
+import type { ChosenConstellations } from './memberSource'
 import type { Pool } from './poolChoice'
 import { canLock } from './poolChoice'
 import { SourceChip } from './SourceChip'
@@ -44,6 +47,8 @@ export interface PickerCharacter {
   name: string
   /** It joins with its real build; else it gets a TC build */
   built: boolean
+  /** Its own, or KQM's when not owned */
+  constellation: number
 }
 
 const TILE = 48
@@ -53,6 +58,13 @@ const insideFocusSx = {
     outline: `2px solid ${tokens.gold}`,
     outlineOffset: -2,
   },
+} as const
+/** A tile's second line */
+const lineSx = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 0.5,
+  height: 20,
 } as const
 const gridSx = {
   display: 'grid',
@@ -68,13 +80,18 @@ const gridSx = {
 export function CharacterPicker({
   characters,
   pool,
+  constellations,
   onToggle,
   onLock,
+  onConstellation,
 }: {
   characters: readonly PickerCharacter[] | undefined
   pool: Pool
   onToggle: (key: CharacterKey) => void
   onLock: (key: CharacterKey) => void
+  /** Those chosen, over the characters' own */
+  constellations: ChosenConstellations
+  onConstellation: (key: CharacterKey, constellation: number) => void
 }) {
   const { t } = useTranslation(['juanlab', 'sheet_gen'])
   const [query, setQuery] = useState('')
@@ -92,8 +109,8 @@ export function CharacterPicker({
   const count = useBatches(shown.length, 24, 12, `${query}|${element}`)
 
   // (tiles are redrawn only when their own state changes)
-  const latest = useRef({ onToggle, onLock })
-  latest.current = { onToggle, onLock }
+  const latest = useRef({ onToggle, onLock, onConstellation })
+  latest.current = { onToggle, onLock, onConstellation }
   const toggle = useCallback(
     (key: CharacterKey) => latest.current.onToggle(key),
     []
@@ -102,9 +119,14 @@ export function CharacterPicker({
     (key: CharacterKey) => latest.current.onLock(key),
     []
   )
+  const setConstellation = useCallback(
+    (key: CharacterKey, constellation: number) =>
+      latest.current.onConstellation(key, constellation),
+    []
+  )
   const on = useMemo(() => new Set(pool.companions), [pool])
   // one stop of the Tab key: the control last on, else the first shown
-  const [last, setLast] = useState<{ key: string; lock: boolean }>()
+  const [last, setLast] = useState<{ key: string; part: Part }>()
   const stop = shown
     .slice(0, count)
     .some(({ characterKey }) => characterKey === last?.key)
@@ -165,8 +187,8 @@ export function CharacterPicker({
         aria-busy={!characters}
         onKeyDown={moveFocus}
         onFocus={({ target }) => {
-          const { key, lock } = target.dataset
-          if (key) setLast({ key, lock: lock !== undefined })
+          const { key, part } = target.dataset
+          if (key) setLast({ key, part: part as Part })
         }}
         // (a tile shows its own focus)
         tabIndex={-1}
@@ -191,13 +213,13 @@ export function CharacterPicker({
                     lockable={canLock(pool, c.characterKey)}
                     stop={
                       (stop ? stop.key === c.characterKey : i === 0)
-                        ? stop?.lock
-                          ? 'lock'
-                          : 'tile'
+                        ? (stop?.part ?? 'tile')
                         : undefined
                     }
                     onToggle={toggle}
                     onLock={lock}
+                    chosen={constellations[c.characterKey]}
+                    onConstellation={setConstellation}
                   />
                 ))
             : Array.from({ length: 12 }, (_, i) => (
@@ -214,7 +236,10 @@ export function CharacterPicker({
   )
 }
 
-/** The arrows move among the tiles and their locks: along the line, or to the line above or below */
+/** A tile's controls */
+type Part = 'tile' | 'constellation' | 'lock'
+
+/** The arrows move among the tiles, their constellations and locks: along the line, or to the line above or below */
 function moveFocus(event: KeyboardEvent<HTMLElement>) {
   const from = event.target as HTMLElement
   const all = [
@@ -228,10 +253,10 @@ function moveFocus(event: KeyboardEvent<HTMLElement>) {
   const line = (way: 1 | -1) =>
     (way > 0 ? all.slice(at + 1) : all.slice(0, at).reverse()).find(
       (el) =>
-        (el.dataset['lock'] === undefined) ===
-          (from.dataset['lock'] === undefined) &&
+        el.dataset['part'] === from.dataset['part'] &&
         (box(el).top - box(from).top) * way > 1 &&
-        Math.abs(box(el).left - box(from).left) < 1
+        // (a constellation is not at the same place in every tile)
+        Math.abs(box(el).left - box(from).left) < TILE
     )
   const to = {
     ArrowRight: () => all[at + 1],
@@ -255,24 +280,46 @@ const Tile = memo(function Tile({
   locked,
   lockable,
   stop,
+  constellation,
+  chosen,
   onToggle,
   onLock,
+  onConstellation,
 }: PickerCharacter & {
   on: boolean
   locked: boolean
   lockable: boolean
-  /** Which of its two controls the Tab key stops at */
-  stop: 'tile' | 'lock' | undefined
+  /** Which of its controls the Tab key stops at */
+  stop: Part | undefined
+  /** The constellation chosen for it, when not its own */
+  chosen: number | undefined
+  onConstellation: (key: CharacterKey, constellation: number) => void
   onToggle: (key: CharacterKey) => void
   onLock: (key: CharacterKey) => void
 }) {
   const { t } = useTranslation('juanlab')
   const lockLabel = t('bestTeams.lock')
   const atLock = stop === 'lock' && lockable
+  const atConstellation = stop === 'constellation' && !built
   const parts = nameParts(characterKey, name)
+  // (a Traveler's: the name alone would not tell them apart)
+  const element = parts.element && (
+    <Box
+      component="span"
+      sx={{
+        fontSize: 11,
+        fontWeight: 600,
+        whiteSpace: 'nowrap',
+        color: 'text.secondary',
+      }}
+    >
+      {parts.element}
+    </Box>
+  )
   return (
     <Box
       sx={(theme) => ({
+        position: 'relative',
         display: 'flex',
         height: TILE,
         minWidth: 0,
@@ -285,7 +332,8 @@ const Tile = memo(function Tile({
     >
       <ButtonBase
         data-key={characterKey}
-        tabIndex={stop && !atLock ? 0 : -1}
+        data-part="tile"
+        tabIndex={stop && !atLock && !atConstellation ? 0 : -1}
         aria-pressed={on}
         aria-label={`${name}, ${t(built ? 'bestTeams.build' : 'bestTeams.tc')}`}
         onClick={() => onToggle(characterKey)}
@@ -319,28 +367,60 @@ const Tile = memo(function Tile({
           >
             {parts.name}
           </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            {/* (a Traveler's element: the name alone would not tell them apart) */}
-            {parts.element && (
-              <Box
-                component="span"
-                sx={{
-                  fontSize: 11,
-                  fontWeight: 600,
-                  whiteSpace: 'nowrap',
-                  color: 'text.secondary',
-                }}
-              >
-                {parts.element}
-              </Box>
+          <Box sx={lineSx}>
+            {built && (
+              <>
+                {element}
+                <SourceChip own />
+                <Box
+                  component="span"
+                  sx={{ fontSize: 11, color: 'text.secondary', ...numSx }}
+                >
+                  C{constellation}
+                </Box>
+              </>
             )}
-            <SourceChip own={built} />
           </Box>
         </Box>
       </ButtonBase>
+      {/* (over the tile, not in it: a button cannot hold another) */}
+      {!built && (
+        <Box
+          sx={{
+            ...lineSx,
+            position: 'absolute',
+            left: 46,
+            bottom: 3,
+            pointerEvents: 'none',
+          }}
+        >
+          {element}
+          <ConstellationButton
+            data-key={characterKey}
+            data-part="constellation"
+            tabIndex={atConstellation ? 0 : -1}
+            name={name}
+            own={constellation}
+            value={chosen ?? constellation}
+            onChange={(c) => onConstellation(characterKey, c)}
+            sx={{
+              ...insideFocusSx,
+              height: 24,
+              px: 0.25,
+              pointerEvents: 'auto',
+            }}
+          >
+            <SourceChip
+              own={false}
+              constellation={chosen ?? constellation}
+              chosen={chosen !== undefined}
+            />
+          </ConstellationButton>
+        </Box>
+      )}
       <ButtonBase
         data-key={characterKey}
-        data-lock=""
+        data-part="lock"
         tabIndex={atLock ? 0 : -1}
         aria-pressed={locked}
         aria-label={`${lockLabel}: ${name}`}

@@ -6,6 +6,8 @@ import { selectableCharacterKeys } from '@genshin-optimizer/gi/ui'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { characterName } from './characterName'
+import type { ChosenConstellations } from './memberSource'
+import { memberConstellation } from './memberSource'
 import { isOwned } from './ownedCharacters'
 import type { Pool } from './poolChoice'
 import {
@@ -60,6 +62,7 @@ export function useChoice(
           characterKey,
           name: characterName(t, characterKey, gender),
           built: data.sources.get(characterKey)?.kind === 'own',
+          constellation: memberConstellation(data.snapshot, characterKey),
           owned: isOwned(data.snapshot, characterKey),
         }))
         .sort(
@@ -68,6 +71,17 @@ export function useChoice(
         ),
     [data, t, gender]
   )
+  /** Those chosen that count: of characters without a real build, other than their own */
+  const constellations = useMemo((): ChosenConstellations => {
+    const chosen = prefs.constellations ?? {}
+    return Object.fromEntries(
+      (characters ?? []).flatMap(({ characterKey: k, built, constellation }) =>
+        built || chosen[k] === undefined || chosen[k] === constellation
+          ? []
+          : [[k, chosen[k]]]
+      )
+    )
+  }, [characters, prefs.constellations])
   const lists = useMemo(
     () => ({
       owned:
@@ -125,6 +139,7 @@ export function useChoice(
           locked: pool.locked,
           standard: rollChoiceStandard(roll, mainRolls),
           rollKey: rollChoiceKey(roll, mainRolls),
+          constellations,
         }
       : undefined
 
@@ -138,6 +153,18 @@ export function useChoice(
     /** Where the main's real build is from; undefined: it has none */
     mainBuild: mainSource?.kind === 'own' ? mainSource.from : undefined,
     mainRolls,
+    /** The main among the characters: its build, its own constellation */
+    mainCharacter: characters?.find((c) => c.characterKey === main),
+    constellations,
+    setConstellation: (key: CharacterKey, constellation: number) => {
+      const { [key]: _, ...others } = prefs.constellations ?? {}
+      const own = characters?.find((c) => c.characterKey === key)?.constellation
+      change({
+        ...prefs,
+        constellations:
+          constellation === own ? others : { ...others, [key]: constellation },
+      })
+    },
     library,
     companions,
     pool,

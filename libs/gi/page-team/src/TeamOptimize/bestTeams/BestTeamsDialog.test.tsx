@@ -208,6 +208,52 @@ describe('before the search', () => {
     expect(screen.queryByText(/^12 useful/)).toBeNull()
   })
 
+  it('a character without a real build gets the constellation chosen, owned or not', async () => {
+    const view = await open()
+    const cons = (name: string) =>
+      screen.findByRole('button', {
+        name: new RegExp(`^Constellation: ${name}, `),
+      })
+    const pick = async (name: string, c: number) => {
+      fireEvent.click(await cons(name))
+      fireEvent.click(
+        await screen.findByRole('menuitem', { name: new RegExp(`^C${c}`) })
+      )
+    }
+    // (Yelan has a build, Hu Tao too: hers is the main's place)
+    await cons('Furina')
+    for (const name of ['Yelan', 'Hu Tao'])
+      expect(
+        screen.queryByRole('button', { name: `Constellation: ${name}, C0` })
+      ).toBeNull()
+    await pick('Furina', 2)
+    await pick('Zhongli', 1)
+    expect((await cons('Furina')).textContent).toBe('TC C2')
+    // (choosing it does not consider the character)
+    expect(button(/^Furina, /).getAttribute('aria-pressed')).toBe('false')
+    // (back to its own: nothing chosen)
+    await pick('Zhongli', 0)
+    expect(readPrefs().constellations).toEqual({ Furina: 2 })
+    await search()
+    expect(findBestTeams.mock.calls[0]![0].constellations).toEqual({
+      Furina: 2,
+    })
+    view.unmount()
+    await open()
+  })
+
+  it('an unbuilt main gets a constellation too', async () => {
+    searchMainRolls.mockResolvedValue(undefined)
+    for (const { id } of database.arts.values) database.arts.remove(id)
+    await open()
+    fireEvent.click(button('Constellation: Hu Tao, C0'))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'C1' }))
+    await search()
+    expect(findBestTeams.mock.calls[0]![0].constellations).toEqual({
+      HuTao: 1,
+    })
+  })
+
   it('owned characters are on at opening; All adds the others; the choice is kept in the browser', async () => {
     const view = await open()
     const tile = (name: string) => button(new RegExp(`^${name}, `))

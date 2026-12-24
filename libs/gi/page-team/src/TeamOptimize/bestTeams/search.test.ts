@@ -85,6 +85,22 @@ describe('findBestTeams', () => {
     })
   })
 
+  it('plays TC members at the constellation chosen for them, real ones at their own', async () => {
+    const run = byTable()
+    await findBestTeams({
+      ...args,
+      run,
+      constellations: { Zhongli: 4, HuTao: 6 },
+    })
+    const played = run.mock.calls.map(([c]) => c.teamOpt.kqm!.constellations!)
+    const zhongli = played.filter((c) => c.Zhongli !== undefined)
+    expect(zhongli.length).toBeGreaterThan(0)
+    expect(zhongli.every((c) => c.Zhongli === 4)).toBe(true)
+    const own = database.chars.get('HuTao')!.constellation
+    expect(own).not.toBe(6)
+    expect(played.every((c) => c.HuTao === own)).toBe(true)
+  })
+
   it('passes real members as own and the chosen standard to every TC member', async () => {
     const run = byTable()
     database.teams.set(args.openTeamId, {
