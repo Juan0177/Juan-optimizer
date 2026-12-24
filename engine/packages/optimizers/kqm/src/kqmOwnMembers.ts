@@ -6,7 +6,18 @@ import {
   teamRuleConditionals,
 } from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  ICachedWeapon,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
+import type { ConstantNode, Data } from '@genshin-optimizer/gi/wr'
+import {
+  constant,
+  dataObjForArtifact,
+  getBuildTcArtifactData,
+  percent,
+} from '@genshin-optimizer/gi/wr'
 import type { KqmBuild } from './kqmTypes'
 
 type OwnOverrides = Pick<
@@ -55,6 +66,50 @@ export function kqmOwnBuild(
     },
     rolls: {},
   }
+}
+
+/** Own members' real gear as a problem holds it: the weapon, the artifacts' stats summed as data */
+export function kqmOwnGear(
+  database: ArtCharDatabase,
+  teamId: string,
+  own: readonly CharacterKey[]
+) {
+  const arts: Partial<Record<CharacterKey, Data>> = {}
+  const weapons: Partial<Record<CharacterKey, ICachedWeapon>> = {}
+  for (const ck of own) {
+    const { loadoutDatum, isTc } = memberOf(database, teamId, ck)
+    weapons[ck] = database.teams.getLoadoutWeapon(loadoutDatum)
+    const buildTc = isTc
+      ? database.buildTcs.get(loadoutDatum.buildTcId)
+      : undefined
+    arts[ck] = buildTc
+      ? getBuildTcArtifactData(buildTc)
+      : summed(
+          Object.values(database.teams.getLoadoutArtifacts(loadoutDatum))
+            .filter((art) => !!art)
+            .map((art) => dataObjForArtifact(art))
+        )
+  }
+  return { arts, weapons }
+}
+
+/** Artifacts' data as one: their stats and set pieces added up (not what is in each slot) */
+function summed(pieces: readonly Data[]): Data {
+  const add = (part: 'art' | 'artSet') => {
+    const sums: Record<string, number> = {}
+    for (const piece of pieces)
+      for (const [key, node] of Object.entries(piece[part] ?? {})) {
+        const { operation, value } = node as ConstantNode<number>
+        if (operation === 'const') sums[key] = (sums[key] ?? 0) + value
+      }
+    return Object.fromEntries(
+      Object.entries(sums).map(([key, value]) => [
+        key,
+        key.endsWith('_') ? percent(value) : constant(value),
+      ])
+    )
+  }
+  return { art: add('art'), artSet: add('artSet') } as Data
 }
 
 /** An own member's constellation: its loadout's */

@@ -20,7 +20,6 @@ import type {
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import type {
-  ICachedWeapon,
   StatFilters,
   TeamEnergyTimeline,
   TeamOptEnergyCalculator,
@@ -28,11 +27,11 @@ import type {
 import type { KqmSetSearch } from '@genshin-optimizer/gi/solver'
 import { kqmStandardOf, sameKqmStandard } from '@genshin-optimizer/gi/solver'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
-import type { Data } from '@genshin-optimizer/gi/wr'
 import type { KqmRunRequest } from './kqm'
 import { buildId, kqmArtData, kqmSetsId } from './kqmArtifacts'
 import {
   kqmOwnBuild,
+  kqmOwnGear,
   kqmOwnRules,
   kqmOwnSaved,
   kqmOwnStamp,
@@ -481,6 +480,7 @@ export function createKqmRunProblems(
     : {}
   // (juanlab)
   Object.assign(builds, ownBuilds)
+  const ownGear = kqmOwnGear(database, teamId, own)
   // (a one-copy weapon one member starts with: not the next one's start)
   const claimed = new Set<string>()
   if (!comparison)
@@ -510,10 +510,10 @@ export function createKqmRunProblems(
     state: Partial<Record<CharacterKey, KqmBuild>>,
     dynamic?: CharacterKey
   ) => {
-    const arts: Partial<Record<CharacterKey, Data>> = {}
-    const weapons: Partial<Record<CharacterKey, ICachedWeapon>> = {}
+    // (juanlab: own members' real gear, as the program that problems share needs it)
+    const arts = { ...ownGear.arts }
+    const weapons = { ...ownGear.weapons }
     for (const [ck, b] of Object.entries(state) as [CharacterKey, KqmBuild][]) {
-      // (juanlab: left to its loadout)
       if (ownBuilds[ck]) continue
       if (ck !== dynamic) arts[ck] = kqmArtData(b)
       weapons[ck] = kqmWeaponData(b.weapon, ck)

@@ -22,13 +22,19 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { compareTeamKqm, optimizeTeamKqm } from '../kqm'
 import { kqmRollCounts } from '../kqmArtifacts'
-import { kqmOwnBuild, kqmOwnOverrides } from '../kqmOwnMembers'
+import { kqmOwnBuild, kqmOwnGear, kqmOwnOverrides } from '../kqmOwnMembers'
 import { kqmTeamOverrides } from '../kqmTeam'
 import type { KqmBuild } from '../kqmTypes'
 import { setup as bareSetup, run } from './kqmTestTeam'
+
+// (each team calculation made apart is counted)
+vi.mock('@genshin-optimizer/engine/team', async (original) => {
+  const team = await original<typeof import('@genshin-optimizer/engine/team')>()
+  return { ...team, teamRotationNodes: vi.fn(team.teamRotationNodes) }
+})
 
 const ayaka: CharacterKey = 'KamisatoAyaka'
 const shenhe: CharacterKey = 'Shenhe'
@@ -243,6 +249,36 @@ describe('KQM with members that keep their own build', () => {
     expect(shown.characters![ayaka]).toBeUndefined()
     const { ownBuild: _build, ...settings } = shown
     expect(settings.bonusStats![ayaka]).toEqual({ critDMG_: 20 })
+  })
+
+  it('searches beside an own member with the program the problems share', async () => {
+    vi.mocked(teamRotationNodes).mockClear()
+    const result = await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      own: [ayaka],
+      maxRounds: 1,
+    })
+    expect(result!.rankings[shenhe]!.weapons.length).toBeGreaterThan(1)
+    // (the finished team's figures alone: a problem built apart would add one)
+    expect(teamRotationNodes).toHaveBeenCalledTimes(1)
+  })
+
+  it('an own member’s gear as data gives the damage of the gear itself', () => {
+    const settings = teamOptCurrentSettings(database, teamId, teamOpt)
+    const total = (gear: object) =>
+      evaluateTeamRotation(database, teamId, 'F', { ...settings, ...gear })!
+        .total
+    const { arts, weapons } = kqmOwnGear(database, teamId, [ayaka, shenhe])
+    expect(weapons[shenhe]).toMatchObject({ key: 'CalamityQueller', level: 80 })
+    expect(Object.keys(arts)).toEqual([ayaka, shenhe])
+    expect(total({ arts, weapons }) / total({})).toBeCloseTo(1, 12)
+    // (and the data is what makes it: without it, less)
+    expect(total({ arts: { [ayaka]: [], [shenhe]: [] } })).toBeLessThan(
+      total({}) * 0.9
+    )
   })
 
   it('a member with one useful stat gets what its pieces hold, without an error', async () => {
