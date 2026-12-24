@@ -83,6 +83,7 @@ import { EnemySetup } from '../Enemy/EnemySetup'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { kqmTheorycraftingEnabled } from '../featureFlags'
 import { BuildCharacterNotice } from './BuildCharacterNotice'
+import { BestTeamsButton } from './bestTeams/BestTeamsButton'
 import {
   buffsForAttacker,
   useKqmSwitchBuffs,
@@ -1303,6 +1304,10 @@ export default function TeamBuildWorkspace({
                 </Button>
               </span>
             </Tooltip>
+          )}
+          {/* juanlab: find the best teams (KQM's is with its Setup's run controls) */}
+          {mode === 'inventory' && (
+            <BestTeamsButton teamId={teamId} kqm={false} disabled={running} />
           )}
           <Box sx={{ flexGrow: 1 }} />
           {!!attackCount &&

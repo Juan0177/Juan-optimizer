@@ -15,6 +15,7 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import type { KqmRunRequest } from './kqm'
+import { kqmOwnConstellation } from './kqmOwnMembers'
 import { kqmMemberConstellation, kqmMemberStandard } from './kqmSettings'
 import { ticker } from './kqmSpace'
 import type { KqmBuild, KqmRunArgs } from './kqmTypes'
@@ -31,6 +32,7 @@ export function createKqmRunSettings({
   initialPlayed,
   isCancelled,
   only,
+  own: ownKeys,
   replay: replayRaw,
   teamId,
   teamOpt,
@@ -42,6 +44,7 @@ export function createKqmRunSettings({
   initialPlayed: KqmRunRequest['initialPlayed']
   isCancelled: NonNullable<KqmRunRequest['isCancelled']>
   only: KqmRunRequest['only']
+  own?: KqmRunRequest['own']
   replay: KqmRunRequest['replay']
   teamId: KqmRunRequest['teamId']
   teamOpt: KqmRunRequest['teamOpt']
@@ -64,6 +67,12 @@ export function createKqmRunSettings({
   const standardOf = (ck: CharacterKey) => kqmMemberStandard(ck, kqm)
   const members = teamOptMembers(database, teamId)
   const keys = members.map((m) => m.characterKey)
+  // (juanlab: the members that keep their loadout's build)
+  const own = keys.filter((k) => ownKeys?.includes(k))
+  const constellationOf = (k: CharacterKey) =>
+    own.includes(k)
+      ? kqmOwnConstellation(database, teamId, k)
+      : kqmMemberConstellation(k, kqm)
   const isRefit = !!(from && only !== undefined)
   // The rotation the builds are for: as played for them (`replay`), else the team's attacks. A
   // comparison keeps its run's (its `teamOpt` has them).
@@ -85,7 +94,8 @@ export function createKqmRunSettings({
     if (kqm.energySource !== 'calculator' || !kqm.energyCalculator)
       return undefined
     const kqmCons = Object.fromEntries(
-      keys.map((k) => [k, kqmMemberConstellation(k, kqm)])
+      // (juanlab: own members' saved ones)
+      keys.map((k) => [k, constellationOf(k)])
     ) as Partial<Record<CharacterKey, number>>
     const synced = syncEnergyCalculator(
       keys,
@@ -152,20 +162,22 @@ export function createKqmRunSettings({
   }
 
   // KQM Theorycrafting is the KQM standard for the whole team: every member gets a KQM build
-  // (Team optimize's kept members are a setting of that tab only)
-  const optimized = members
+  // (Team optimize's kept members are a setting of that tab only; juanlab: but `own`)
+  const optimized = members.filter((m) => !own.includes(m.characterKey))
 
   return {
     attacksNow,
     calculator,
     calculatorFor,
     calculatorOn,
+    constellationOf,
     exactTimeNow,
     isRefit,
     keys,
     kqm,
     members,
     optimized,
+    own,
     played,
     replay,
     rotationTimeNow,

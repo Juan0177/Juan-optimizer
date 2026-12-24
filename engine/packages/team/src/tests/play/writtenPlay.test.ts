@@ -89,6 +89,25 @@ describe('a written rotation played once for its damage and its energy', () => {
     expect(Object.keys(played.attacks).sort()).toEqual([...members].sort())
   })
 
+  // juanlab
+  it('plays 8 seeded samples of random kits, or as many as asked: at 32 as Team optimize', () => {
+    const members: CharacterKey[] = ['Wanderer', 'Bennett']
+    const args = playArgs(members, 'Bennett E Q -> Wanderer E N3 N3 N3 Q', 'kqm')
+    const replay = writtenKqmReplay({ ...args, teamOpt: initTeamOpt() })!
+    const hits = (samples?: number) => {
+      let played = 0
+      replay({
+        constellations: {},
+        gear: {},
+        overrides: { ownBuild: false },
+        onPlay: (sim) => (played = sim.samples?.length ?? 1),
+        ...(samples && { samples }),
+      })
+      return played
+    }
+    expect([hits(), hits(32)]).toEqual([8, 32])
+  })
+
   it('reads the stats of the builds it is played with, whatever was played before', () => {
     const members: CharacterKey[] = ['Furina', 'Bennett', 'Xingqiu']
     const text = 'Furina E Q -> Bennett E Q -> Xingqiu Q E N3'

@@ -120,6 +120,7 @@ import {
   tileStrip,
   tileSx,
 } from './bento'
+import { BestTeamsButton } from './bestTeams/BestTeamsButton'
 import { DamageShare } from './DamageShare'
 import { handSetCadences } from './draftEnergy'
 import { kqmEnergyEstimate } from './energyEstimate'
@@ -933,6 +934,8 @@ export function KqmSettings({
             />
           </Box>
           <KqmThreads />
+          {/* juanlab: find the best teams */}
+          <BestTeamsButton teamId={teamId} kqm disabled={disabled} />
           <Button
             variant="contained"
             disabled={disabled || !canRun || blocked || calculatorDirty}

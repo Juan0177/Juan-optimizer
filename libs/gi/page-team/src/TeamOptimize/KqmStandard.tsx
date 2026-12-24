@@ -249,8 +249,14 @@ function setAllCustom(
 const CUSTOM = 'custom'
 const MIXED = 'mixed'
 
-/** The standards with what each one's artifacts are, then Custom: a standard menu's items */
-function standardItems(t: TFunction) {
+/**
+ * The standards with what each one's artifacts are, then Custom (`custom`): a standard menu's items
+ * (juanlab: exported for the roll selector of the best teams' search, which has its own Custom)
+ */
+export function kqmStandardMenuItems(
+  t: TFunction,
+  { custom }: { custom: boolean }
+) {
   const item = (value: string, name: string, detail: string) => (
     <MenuItem
       key={value}
@@ -273,14 +279,18 @@ function standardItems(t: TFunction) {
         kqmStandardDetail(t, standard)
       )
     ),
-    item(
-      CUSTOM,
-      t('teamOpt.kqm.standardCustom', 'Custom'),
-      t(
-        'teamOpt.kqm.customItemDetailOwn',
-        'Set each member’s rolls of every substat (starting from the last run’s builds); KQM picks the sets, main stats and weapons around them'
-      )
-    ),
+    ...(custom
+      ? [
+          item(
+            CUSTOM,
+            t('teamOpt.kqm.standardCustom', 'Custom'),
+            t(
+              'teamOpt.kqm.customItemDetailOwn',
+              'Set each member’s rolls of every substat (starting from the last run’s builds); KQM picks the sets, main stats and weapons around them'
+            )
+          ),
+        ]
+      : []),
   ]
 }
 
@@ -345,7 +355,7 @@ export function KqmArtifactStandard({
           '& .MuiSelect-select': { py: 0.5 },
         }}
       >
-        {standardItems(t)}
+        {kqmStandardMenuItems(t, { custom: true })}
         <MenuItem value={MIXED} sx={{ display: 'none' }} />
       </TextField>
     </Box>
@@ -413,7 +423,7 @@ export function KqmMemberStandard({
           '& .MuiSelect-select': { py: 0.875, ...numSx },
         }}
       >
-        {standardItems(t)}
+        {kqmStandardMenuItems(t, { custom: true })}
       </TextField>
     )
   return (

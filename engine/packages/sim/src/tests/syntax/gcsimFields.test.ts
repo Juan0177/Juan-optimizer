@@ -6,7 +6,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import { kitModels } from '../../kits'
-import { gcsimFieldRead, gcsimMember } from '../../simConditions'
+import {
+  gcsimFieldLost,
+  gcsimFieldRead,
+  gcsimMember,
+} from '../../simConditions'
 import { play } from '../kit'
 
 const seq = (sim: ReturnType<typeof play>, who?: CharacterKey) =>
@@ -182,5 +186,33 @@ describe('gcsim fields', () => {
 
     expect(gcsimMember('hu_tao', team)).toBe('HuTao')
     expect(gcsimFieldRead(['hu_tao', 'hpratio'], team, kitModels)).toBe(true)
+  })
+
+  // juanlab
+  it('says which fields need a member swapped out of the team', () => {
+    const lost = (f: string, gone: CharacterKey[], team: CharacterKey[]) =>
+      gcsimFieldLost(f.slice(1).split('.'), gone, team)
+    const team: CharacterKey[] = ['HuTao', 'Yelan', 'Bennett', 'Zhongli']
+    for (const f of [
+      '.airborne',
+      '.hutao.status.xianyun-airborne-buff',
+      '.xianyun.skill.ready',
+      '.xianyun.adeptal-assistance',
+    ]) {
+      expect(lost(f, ['Xianyun'], team), f).toBe(true)
+      expect(lost(f, ['Charlotte'], team), f).toBe(false)
+    }
+    // an enemy aura none of the team applies any more (or a part of one)
+    for (const el of ['cryo', 'frozen'])
+      expect(lost(`.element.t0.${el}`, ['Charlotte'], team), el).toBe(true)
+    expect(lost('.element.t0.cryo', ['Charlotte'], ['Diona', 'Yelan'])).toBe(
+      false
+    )
+    for (const el of ['quicken', 'burning', 'dendro'])
+      expect(lost(`.element.t0.${el}`, ['Nahida'], team), el).toBe(true)
+    expect(lost('.element.t0.hydro', ['Xingqiu'], team)).toBe(false)
+    expect(lost('.element.t0.pyro', ['Charlotte'], team)).toBe(false)
+    for (const f of ['.stam', '.hutao.hpratio', '.yelan.burst.ready'])
+      expect(lost(f, ['Xianyun'], team), f).toBe(false)
   })
 })
