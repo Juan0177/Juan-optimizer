@@ -7,7 +7,7 @@ import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import PageTeams from '@genshin-optimizer/gi/page-teams'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { withMemoryLocalStorage } from '../TeamOptimize/tests/replayTeam'
 import { InApp, standInForBrowser } from './openTeam'
 
@@ -133,4 +133,83 @@ it('shows what each team costs while sorted by it', async () => {
     'Cost 2',
     'Cost 0',
   ])
+})
+
+describe('a team’s members', () => {
+  const member = (key: string) =>
+    document.querySelector<HTMLElement>(`[data-member="${key}"]`)!
+  const shown = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-member]')].map(
+      (el) => el.dataset['member']
+    )
+  const setup = async () => {
+    const page = await teamsPage({
+      Vape: ['HuTao', 'Xingqiu', 'Yelan', 'Zhongli'],
+    })
+    const [teamId] = page.database.teams.keys
+    const { teams, teamChars } = page.database
+    return {
+      ...page,
+      teamId,
+      saved: () =>
+        teams
+          .get(teamId)!
+          .loadoutData.map(
+            (datum) => datum && teamChars.get(datum.teamCharId)?.key
+          ),
+    }
+  }
+
+  it('are dragged into another order, and stay the same cards', async () => {
+    // (jsdom lays nothing out, and has no pointer events)
+    HTMLElement.prototype.setPointerCapture = () => {}
+    vi.stubGlobal(
+      'PointerEvent',
+      class extends MouseEvent {
+        pointerId = 1
+        isPrimary = true
+      }
+    )
+    const left = vi
+      .spyOn(HTMLElement.prototype, 'offsetLeft', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        const place =
+          this.style.order || shown().indexOf(this.dataset['member'])
+        return Number(place) * 100
+      })
+    const { database, teamId, saved } = await setup()
+    const { lastEdit } = database.teams.get(teamId)!
+    const card = member('Zhongli')
+    await act(async () => {
+      fireEvent.pointerDown(card, { clientX: 310 })
+      fireEvent.pointerMove(card, { clientX: 20, buttons: 1 })
+    })
+    expect(card.dataset['dragged']).toBe('')
+    expect(saved()).toEqual(['HuTao', 'Xingqiu', 'Yelan', 'Zhongli'])
+    await act(async () => {
+      fireEvent.pointerUp(card, { clientX: 20 })
+      fireEvent.click(card)
+    })
+    const order = ['Zhongli', 'HuTao', 'Xingqiu', 'Yelan']
+    expect(saved()).toEqual(order)
+    expect(shown()).toEqual(order)
+    expect(member('Zhongli')).toBe(card)
+    expect(card.dataset['dragged']).toBeUndefined()
+    expect(database.teams.get(teamId)!.lastEdit).toBe(lastEdit)
+    expect(
+      screen.getByText('Vape is now Zhongli, Hu Tao, Xingqiu, Yelan')
+    ).toBeTruthy()
+    left.mockRestore()
+    vi.unstubAllGlobals()
+  })
+
+  it('are moved with Shift and the arrow keys, the focus going along', async () => {
+    const { saved } = await setup()
+    await act(async () => member('Yelan').focus())
+    await act(async () => {
+      fireEvent.keyDown(member('Yelan'), { key: 'ArrowLeft', shiftKey: true })
+    })
+    expect(saved()).toEqual(['HuTao', 'Yelan', 'Xingqiu', 'Zhongli'])
+    expect(document.activeElement).toBe(member('Yelan'))
+  })
 })

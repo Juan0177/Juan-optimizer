@@ -40,6 +40,7 @@ import {
   TeamCard,
   teamCardHeight,
   teamLinkFromText,
+  teamMemberKeys,
   teamRowHeight,
 } from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
@@ -105,6 +106,7 @@ export default function PageTeams() {
     'charNames_gen',
   ])
   const database = useDatabase()
+  const { gender } = useDBMeta()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -262,7 +264,7 @@ export default function PageTeams() {
         }),
     })
   const ownOrder = sortType === 'custom'
-  /** Said once a team is moved, for who can't see it */
+  /** Said once a team or a member is moved, for who can't see it */
   const [moved, setMoved] = useState('')
   const { ref, dragId, heldId, preview, handleProps } = useTeamDrag({
     on: ownOrder,
@@ -289,6 +291,24 @@ export default function PageTeams() {
       )
     },
   })
+  const moveMembers = useCallback(
+    (teamId: string, order: number[]) => {
+      if (!database.teams.moveMembers(teamId, order)) return
+      const { name, loadoutData } = database.teams.get(teamId)!
+      setMoved(
+        t('page_teams:card.membersMoved', {
+          defaultValue: '{{team}} is now {{members}}',
+          team: name,
+          members: teamMemberKeys(database, loadoutData)
+            .map((key) =>
+              t(`charNames_gen:${charKeyToLocGenderedCharKey(key, gender)}`)
+            )
+            .join(', '),
+        })
+      )
+    },
+    [database, gender, t]
+  )
   const clearFilters = () => {
     setSearchTerm('')
     database.displayTeam.set({ searchTerm: '', charKeys: [] })
@@ -312,12 +332,22 @@ export default function PageTeams() {
               />
             )
           }
+          onMoveMembers={(order) => moveMembers(teamId, order)}
           onClick={(characterKey) => openTeam(teamId, characterKey)}
         />
       </Suspense>
     ),
     // (teamsDirty: a card counts its team's versions)
-    [openTeam, teamsDirty, database, listView, sortType, ownOrder, handleProps]
+    [
+      openTeam,
+      moveMembers,
+      teamsDirty,
+      database,
+      listView,
+      sortType,
+      ownOrder,
+      handleProps,
+    ]
   )
 
   return (
