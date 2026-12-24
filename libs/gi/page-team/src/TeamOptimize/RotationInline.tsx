@@ -101,7 +101,8 @@ const shortcut =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
     ? '⌘ Enter'
     : 'Ctrl+Enter'
-const narrowRotation = '@container (max-width: 640px)'
+/** The width the rotation keeps beside its controls: with less, they go below it */
+const besideControls = 440
 
 /**
  * The rotation as text, on the page: read as the members' steps, a click opens the writer dialog
@@ -304,11 +305,12 @@ export function RotationInline({
         sx={{
           ...insetSx,
           ...quickSx,
-          containerType: 'inline-size',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'stretch',
           minHeight: 48,
+          // (the controls' line shows only on the side facing the rotation)
+          overflow: 'hidden',
           '&:hover': { borderColor: tokens.hairlineStrong },
         }}
       >
@@ -319,10 +321,10 @@ export function RotationInline({
           aria-label={`${t('teamOpt.writer.edit', 'Edit rotation')}: ${applied}`}
           sx={{
             ...focusSx,
+            '&&.Mui-focusVisible': { outlineOffset: -2 },
             ...quickSx,
-            flex: 1,
+            flex: `999 1 ${besideControls}px`,
             minWidth: 0,
-            [narrowRotation]: { flexBasis: '100%' },
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-start',
@@ -393,19 +395,16 @@ export function RotationInline({
             sx={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'flex-end',
               flexWrap: 'wrap',
+              flex: '1 1 auto',
               gap: 0.25,
               maxWidth: '100%',
               px: 0.875,
+              py: 0.625,
+              ml: '-1px',
+              mt: '-1px',
               borderLeft: hairline,
-              [narrowRotation]: {
-                flexBasis: '100%',
-                justifyContent: 'flex-start',
-                py: 0.625,
-                borderLeft: 0,
-                borderTop: hairline,
-              },
+              borderTop: hairline,
             }}
           >
             {trailing}
