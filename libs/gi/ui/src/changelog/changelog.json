@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.114.1",
+    "date": "2026-12-24",
+    "fixed": [
+      "KQM in Full took several times longer for some teams since v1.113.0. It is fast again."
+    ]
+  },
+  {
     "version": "1.114.0",
     "date": "2026-12-24",
     "new": [

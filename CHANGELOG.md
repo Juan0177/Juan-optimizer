@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.114.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.114.1) (2026-12-24)
+
+### Fixed
+
+- KQM in Full took several times longer for some teams since v1.113.0. It is fast again.
+
 ## [v1.114.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.114.0) (2026-12-24)
 
 ### New
