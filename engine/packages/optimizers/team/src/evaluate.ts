@@ -2,6 +2,7 @@ import type { IConditionalValues } from '@genshin-optimizer/engine/formulas'
 import type {
   BonusStats,
   CharacterOverride,
+  TeamDataOverrides,
 } from '@genshin-optimizer/engine/team'
 import {
   constValue,
@@ -74,6 +75,7 @@ export function evaluateTeamRotation(
     ownBonusStats,
     characters,
     conditionalOverrides,
+    teamConditional,
     enemyOverride,
   }: {
     /** Builds of the members: real artifacts or data (missing: their loadout's) */
@@ -95,12 +97,15 @@ export function evaluateTeamRotation(
     conditionalOverrides?: Partial<
       Record<CharacterKey, Record<string, Record<string, string>>>
     >
+    /** The team's switches instead of its own (`TeamDataOverrides.teamConditional`) */
+    teamConditional?: TeamDataOverrides['teamConditional']
     /** The enemy's stats over the team's own (another RES, as a boss's fight changes it) */
     enemyOverride?: Partial<Record<string, number>>
   }
 ): TeamOptEvaluation | undefined {
   const nodes = teamRotationNodes(database, teamId, gender, {
     conditionalOverrides,
+    teamConditional,
     arts,
     attacks,
     mainStatAssumptionLevel,

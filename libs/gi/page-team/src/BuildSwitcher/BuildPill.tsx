@@ -62,6 +62,8 @@ export function BuildPill({
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const { kind, name, description } = useActiveBuild(teamId, teamCharId)
   const close = () => setAnchor(null)
+  const tip = locked ?? (description || '')
+  const outerSx = Array.isArray(sx) ? sx : [sx]
   const pill = (
     <ButtonBase
       disabled={!!locked}
@@ -98,7 +100,7 @@ export function BuildPill({
           },
           '&.Mui-disabled': { opacity: 0.55 },
         }),
-        ...(Array.isArray(sx) ? sx : [sx]),
+        ...(tip ? [{ flex: 1, maxWidth: '100%' }] : outerSx),
       ]}
     >
       <BuildKindIcon kind={kind} sx={{ fontSize: dense ? 15 : 17 }} />
@@ -120,19 +122,21 @@ export function BuildPill({
       />
     </ButtonBase>
   )
-  const tip = locked ?? (description || '')
   return (
     <>
       {tip ? (
         <Tooltip arrow title={tip}>
           <Box
             component="span"
-            sx={{
-              display: 'inline-flex',
-              minWidth: 0,
-              maxWidth: '100%',
-              width: fullWidth ? '100%' : undefined,
-            }}
+            sx={[
+              {
+                display: 'inline-flex',
+                minWidth: 0,
+                maxWidth: fullWidth ? '100%' : 280,
+                width: fullWidth ? '100%' : undefined,
+              },
+              ...outerSx,
+            ]}
           >
             {pill}
           </Box>

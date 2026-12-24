@@ -1,19 +1,24 @@
 import type { SolidToggleButtonGroupProps } from '@genshin-optimizer/common/ui'
-import { SolidToggleButtonGroup } from '@genshin-optimizer/common/ui'
+import {
+  filterToggleValue,
+  SolidToggleButtonGroup,
+  ToggleButtonCount,
+} from '@genshin-optimizer/common/ui'
 import { handleMultiSelect } from '@genshin-optimizer/common/util'
 import type { CharacterRarityKey } from '@genshin-optimizer/gi/consts'
 import { allCharacterRarityKeys } from '@genshin-optimizer/gi/consts'
-import StarRoundedIcon from '@mui/icons-material/StarRounded'
-import { Box, Chip, ToggleButton, useMediaQuery, useTheme } from '@mui/material'
+import { ToggleButton } from '@mui/material'
 import type { ReactNode } from 'react'
+import { QuietStars } from './WeaponRarityToggle'
 
 type CharacterRarityToggleProps = Omit<
   SolidToggleButtonGroupProps,
-  'onChange' | 'value'
+  'onChange' | 'value' | 'quiet'
 > & {
   onChange: (value: CharacterRarityKey[]) => void
   value: CharacterRarityKey[]
-  totals: Record<CharacterRarityKey, ReactNode>
+  /** How many there are of each; without it the stars alone (a list's toolbar) */
+  totals?: Record<CharacterRarityKey, ReactNode>
 }
 const rarityHandler = handleMultiSelect([...allCharacterRarityKeys])
 export function CharacterRarityToggle({
@@ -22,27 +27,21 @@ export function CharacterRarityToggle({
   onChange,
   ...props
 }: CharacterRarityToggleProps) {
-  const theme = useTheme()
-  const xs = !useMediaQuery(theme.breakpoints.up('sm'))
   return (
-    <SolidToggleButtonGroup exclusive value={value} {...props}>
+    <SolidToggleButtonGroup
+      quiet
+      size="small"
+      value={filterToggleValue(value, allCharacterRarityKeys)}
+      {...props}
+    >
       {allCharacterRarityKeys.map((star) => (
         <ToggleButton
           key={star}
           value={star}
-          sx={{
-            p: xs ? 1 : undefined,
-            minWidth: xs ? 0 : '6em',
-            display: 'flex',
-            gap: xs ? 0 : 1,
-          }}
           onClick={() => onChange(rarityHandler(value, star))}
         >
-          <Box display="flex">
-            <strong>{star}</strong>
-            <StarRoundedIcon />
-            {!xs && <Chip label={totals[star]} size="small" />}
-          </Box>
+          <QuietStars stars={star} />
+          {totals && <ToggleButtonCount>{totals[star]}</ToggleButtonCount>}
         </ToggleButton>
       ))}
     </SolidToggleButtonGroup>

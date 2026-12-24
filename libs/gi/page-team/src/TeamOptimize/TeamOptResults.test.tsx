@@ -93,7 +93,7 @@ let charLevels: Partial<Record<CharacterKey, number>> = {}
 
 const mockDatabase = {
   arts: {
-    get: (id: string) => {
+    get: (id = '') => {
       const key = id.split(':')[0] as ArtifactSetKey
       return allArtifactSetKeys.includes(key)
         ? { id, setKey: key, mainStatKey: 'critRate_' }
@@ -152,6 +152,9 @@ vi.mock('./ResultDetails', () => ({
   MemberDamagePanel: () => null,
   MemberDetails: () => null,
   useResultDetails: () => undefined,
+}))
+vi.mock('../Benchmark/GearRatingProvider', () => ({
+  GearRatingProvider: ({ children }: { children: React.ReactNode }) => children,
 }))
 vi.mock('./TeamCardButton', () => ({
   TeamCardButton: () => <button type="button">Team card</button>,

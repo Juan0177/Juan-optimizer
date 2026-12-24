@@ -13,7 +13,7 @@
     "teamVersions_other": "+ {{count}} versions",
     "loadouts": "Loadouts:",
     "builds": "Builds: ",
-    "buildTcs": "TC Builds: ",
+    "buildTcs": "TC builds: ",
     "total": "Total:",
     "new": "New:",
     "updated": "Updated:",
@@ -21,8 +21,8 @@
     "unchanged": "Unchanged:",
     "upgraded": "Upgraded:",
     "invalid": "Invalid:",
-    "dbTotal": "Merged Total:",
-    "notInImport": "Not in Import:"
+    "dbTotal": "Merged total:",
+    "notInImport": "Not in import:"
   },
   "DatabaseCard": {
     "title": "Database",
@@ -33,11 +33,11 @@
       "upload": "Upload",
       "swap": "Swap"
     },
-    "currentDB": "Current Database"
+    "currentDB": "Current database"
   },
   "uploadCard": {
-    "title": "Database Upload",
-    "replaceDatabase": "Update Database",
+    "title": "Database upload",
+    "replaceDatabase": "Update database",
     "replaceAndRemove": "Update and remove {{items}}",
     "removeCount": {
       "weapons_one": "{{count, number}} weapon",
@@ -93,7 +93,7 @@
     "buttons": {
       "open": "Open",
       "clear": "Clear",
-      "detectDups": "Detect Updates/Dupes",
+      "detectDups": "Detect updates/dupes",
       "delWepArtiNotInImport": "Delete weapons/artifacts not in import",
       "delCharNotInImport": "Delete characters not in import"
     },

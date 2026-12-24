@@ -1,7 +1,7 @@
 import {
   GeneralAutocompleteMulti,
   ImgIcon,
-  StarsDisplay,
+  OptionGroup,
 } from '@genshin-optimizer/common/ui'
 import { artifactDefIcon } from '@genshin-optimizer/gi/assets'
 import {
@@ -10,10 +10,10 @@ import {
   allArtifactRarityKeys,
 } from '@genshin-optimizer/gi/consts'
 import { setKeysByRarities } from '@genshin-optimizer/gi/util'
-import type { AutocompleteRenderGroupParams } from '@mui/material'
-import { Box, Chip, List, ListSubheader } from '@mui/material'
+import type { SxProps, Theme } from '@mui/material'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SetPickerPaper } from './ArtifactSetOrderToggle'
 import { sortSetsBy, useArtifactSetOrder } from './artifactSortByRarityAndName'
 
 export function ArtifactSetMultiAutocomplete({
@@ -22,12 +22,17 @@ export function ArtifactSetMultiAutocomplete({
   setArtSetKeys,
   totals,
   size,
+  toolbar = false,
+  sx,
 }: {
   allowRarities?: ArtifactRarity[]
   artSetKeys: ArtifactSetKey[]
   setArtSetKeys: (keys: ArtifactSetKey[]) => void
   totals: Record<ArtifactSetKey, string>
   size?: 'small' | 'medium'
+  /** The search of a list's toolbar */
+  toolbar?: boolean
+  sx?: SxProps<Theme>
 }) {
   const { t } = useTranslation(['artifact', 'artifactNames_gen'])
   const order = useArtifactSetOrder()
@@ -41,7 +46,7 @@ export function ArtifactSetMultiAutocomplete({
     [totals]
   )
   const toExItemLabel = useCallback(
-    (key: ArtifactSetKey) => <Chip size="small" label={totals[key]} />,
+    (key: ArtifactSetKey) => totals[key],
     [totals]
   )
 
@@ -65,6 +70,11 @@ export function ArtifactSetMultiAutocomplete({
       options={allArtifactSetsAndRarities}
       valueKeys={artSetKeys}
       label={t('artifact:autocompleteLabels.sets')}
+      placeholder={
+        toolbar ? t('artifact:setSearch', 'Search artifact sets') : undefined
+      }
+      PaperComponent={SetPickerPaper}
+      sx={sx}
       toImg={toImg}
       toExLabel={toExLabel}
       toExItemLabel={toExItemLabel}
@@ -72,17 +82,11 @@ export function ArtifactSetMultiAutocomplete({
       size={size}
       chipProps={size ? { size } : undefined}
       groupBy={(option) => option.grouper?.toString() ?? ''}
-      renderGroup={(params: AutocompleteRenderGroupParams) =>
-        params.group && (
-          <List key={params.group} component={Box}>
-            <ListSubheader key={`${params.group}Header`} sx={{ top: '-1em' }}>
-              {params.group}{' '}
-              <StarsDisplay stars={+params.group as ArtifactRarity} inline />
-            </ListSubheader>
-            {params.children}
-          </List>
-        )
-      }
+      renderGroup={({ key, group, children }) => (
+        <OptionGroup key={key} title={`${group}★`}>
+          {children}
+        </OptionGroup>
+      )}
     />
   )
 }

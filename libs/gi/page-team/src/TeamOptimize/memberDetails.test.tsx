@@ -6,15 +6,12 @@ import {
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { theme } from '@genshin-optimizer/gi/theme'
+import { basicStats } from '@genshin-optimizer/gi/ui'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import { ThemeProvider } from '@mui/material'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  basicStats,
-  MemberDetails,
-  type ResultDetailsData,
-} from './ResultDetails'
+import { MemberDetails, type ResultDetailsData } from './ResultDetails'
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<object>()),

@@ -1,5 +1,6 @@
 import {
   BootstrapTooltip,
+  Fold,
   InfoTooltipInline,
 } from '@genshin-optimizer/common/ui'
 import type {
@@ -41,7 +42,6 @@ import {
   Box,
   Button,
   ButtonBase,
-  Collapse,
   LinearProgress,
   MenuItem,
   TextField,
@@ -59,11 +59,11 @@ import { MemberAvatar } from './MemberAvatar'
 import { DrawnCheck, ease, finePointer, pressSx, workingSx } from './motion'
 import { WeaponDetails, WeaponThumb } from './TeamOptResults'
 import {
-  capsLabelSx,
   focusSx,
   hairline,
   numSx,
   quickSx,
+  smallLabelSx,
   tokens,
   type,
 } from './ui'
@@ -288,9 +288,6 @@ export function KqmCompare({
       unmet: false,
     })
   const er = view.energyRecharge[characterKey]
-  // (a pick's rankings are a full search's: only the quick run's own leave options out)
-  const screenedOut = (view.rankings[characterKey] ? view : result)
-    .screenedOut?.[characterKey]
   // (locked to several, the select picks among them: only to one, there is no other)
   const locked = kqmLockedWeapons(characterKey, runSettings.kqm)?.length === 1
   const lockedLine = t('teamOpt.kqm.weaponLocked', 'Weapon locked')
@@ -643,7 +640,7 @@ export function KqmCompare({
                     mb: 0.5,
                   }}
                 >
-                  <Typography component="h4" sx={capsLabelSx}>
+                  <Typography component="h4" sx={smallLabelSx}>
                     {title}
                   </Typography>
                   {kind === 0 && (
@@ -724,14 +721,6 @@ export function KqmCompare({
                       )}
                     </Typography>
                   )}
-                  <ScreenedOut
-                    keys={
-                      kind === 0
-                        ? (screenedOut?.weapons ?? []).map((w) => w.key)
-                        : (screenedOut?.sets ?? [])
-                    }
-                    kind={kind === 0 ? 'weapons' : 'sets'}
-                  />
                 </Box>
               </Box>
             )
@@ -1410,11 +1399,11 @@ export function RankList<O extends RankOption>({
       {options.slice(0, FIRST_ROWS).map(row)}
       {options.length > FIRST_ROWS && (
         <>
-          <Collapse in={expanded} timeout={180} unmountOnExit>
+          <Fold in={expanded} unmountOnExit>
             {options
               .slice(FIRST_ROWS)
               .map((option, i) => row(option, i + FIRST_ROWS))}
-          </Collapse>
+          </Fold>
           <Button
             fullWidth
             size="small"
@@ -1463,57 +1452,3 @@ export const compactFieldSx = {
   '& .MuiInputLabel-root': { fontSize: 13.5 },
   '& .MuiSelect-select': { py: 0.875 },
 } as const
-
-/** A quick search's options left out after its first round: one line, opening to their names */
-function ScreenedOut({
-  keys,
-  kind,
-}: {
-  keys: readonly string[]
-  kind: 'weapons' | 'sets'
-}) {
-  const { t } = useTranslation([
-    'page_team',
-    'weaponNames_gen',
-    'artifactNames_gen',
-  ])
-  const [open, setOpen] = useState(false)
-  if (!keys.length) return null
-  const names = [...new Set(keys)].map((k) =>
-    t(kind === 'weapons' ? `weaponNames_gen:${k}` : `artifactNames_gen:${k}`)
-  )
-  return (
-    <Box sx={{ mt: 1, px: 1 }}>
-      <ButtonBase
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        sx={{ ...quickSx, ...focusSx, gap: 0.5, borderRadius: 1 }}
-      >
-        <Typography sx={{ ...type.label, fontWeight: 400 }}>
-          {kind === 'weapons'
-            ? t('page_team:teamOpt.kqm.screenedOutWeapons', {
-                defaultValue: '{{count}} more weapons screened out',
-                count: names.length,
-              })
-            : t('page_team:teamOpt.kqm.screenedOutSets', {
-                defaultValue: '{{count}} more sets screened out',
-                count: names.length,
-              })}
-        </Typography>
-        <ExpandMoreIcon
-          sx={{
-            fontSize: 16,
-            color: 'text.secondary',
-            transform: open ? 'rotate(180deg)' : undefined,
-            transition: 'transform .18s',
-          }}
-        />
-      </ButtonBase>
-      <Collapse in={open} timeout={180} unmountOnExit>
-        <Typography sx={{ ...type.label, fontWeight: 400, mt: 0.5 }}>
-          {names.join(' · ')}
-        </Typography>
-      </Collapse>
-    </Box>
-  )
-}

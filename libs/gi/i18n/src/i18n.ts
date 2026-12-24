@@ -3,6 +3,7 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 import Backend from 'i18next-http-backend'
 import { initReactI18next } from 'react-i18next'
 import { bootEnLocales } from './bootLocales'
+import { addEnglishFallback } from './englishFallback'
 import { localeLoadPath } from './localeLoadPath'
 
 // Probably a way to auto-populate this.
@@ -39,6 +40,8 @@ const isHomeRoute =
   location.hash === '#' ||
   location.hash === '#/' ||
   location.hash.startsWith('#/?')
+
+addEnglishFallback(i18n)
 
 /**
  * @see: https://www.i18next.com/translation-function/essentials
@@ -80,6 +83,9 @@ i18n
     load: 'languageOnly',
 
     returnNull: false,
+
+    // (by default it reads 10 at a time: a team's page needs some 30 small files)
+    maxParallelReads: 100,
 
     backend: {
       // Path to load localization data from (none for a namespace the language has no file for:

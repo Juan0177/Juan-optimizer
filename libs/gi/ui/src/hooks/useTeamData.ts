@@ -20,11 +20,15 @@ import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import type { Data } from '@genshin-optimizer/gi/wr'
 import { getBuildTcArtifactData } from '@genshin-optimizer/gi/wr'
 import { useContext, useDeferredValue, useEffect, useMemo } from 'react'
+import { BuffsByHandContext } from '../context'
 import type { TeamData } from '../type/TeamData'
+import { followMemberPages, memberPageOf } from './memberPage'
 
 type TeamDataBundle = {
   teamData: Partial<Record<CharacterKey, Data[]>>
   teamBundle: Partial<Record<CharacterKey, CharBundle>>
+  /** Who is on the field */
+  activeKey: CharacterKey
 }
 
 export function useTeamData(
@@ -34,12 +38,14 @@ export function useTeamData(
 ): TeamData | undefined {
   const { teamId, teamCharId: overrideTeamCharId } =
     useContext(TeamCharacterContext)
+  const byHand = useContext(BuffsByHandContext)
   return useTeamDataNoContext(
     teamId,
     overrideTeamCharId,
     mainStatAssumptionLevel,
     overrideArt,
-    overrideWeapon
+    overrideWeapon,
+    byHand
   )
 }
 export function useTeamDataNoContext(
@@ -47,7 +53,9 @@ export function useTeamDataNoContext(
   overrideTeamCharId: string,
   mainStatAssumptionLevel = 0,
   overrideArt?: ICachedArtifact[] | Data,
-  overrideWeapon?: ICachedWeapon
+  overrideWeapon?: ICachedWeapon,
+  /** With the buffs set by hand for that member's Optimize tab */
+  byHand = false
 ): TeamData | undefined {
   const database = useDatabase()
   const [dbDirty, setDbDirty] = useForceUpdate()
@@ -66,7 +74,9 @@ export function useTeamDataNoContext(
         overrideTeamCharId,
         mainStatAssumptionLevel,
         overrideArt,
-        overrideWeapon
+        overrideWeapon,
+        undefined,
+        byHand
       ),
     [
       dbDirtyDeferred,
@@ -77,13 +87,16 @@ export function useTeamDataNoContext(
       overrideTeamCharId,
       overrideArt,
       overrideWeapon,
+      byHand,
     ]
   )
 
   useEffect(() => {
     if (!teamId) return undefined
     // (Team optimize's settings are saved on the team and change often, a click at a time: they,
-    // its name and its edit time are no part of its data)
+    // its name and its edit time are no part of its data, but for what the rotation makes of the
+    // open member's buffs)
+    const openKey = database.teamChars.get(overrideTeamCharId)?.key
     const dataOf = () => {
       const {
         teamOpt: _teamOpt,
@@ -93,18 +106,32 @@ export function useTeamDataNoContext(
         rotationDocuments: _rotationDocuments,
         equipmentUndo: _equipmentUndo,
         savedOptimization: _savedOptimization,
+        buffsByHand: _buffsByHand,
         ...data
       } = database.teams.get(teamId) ?? {}
-      return JSON.stringify(data)
+      const page =
+        openKey &&
+        memberPageOf(database, teamId, openKey, byHand ? undefined : [])
+      return JSON.stringify([
+        data,
+        page && [page.conditionals, page.teamConditional, page.onField],
+      ])
     }
     let last = dataOf()
-    return database.teams.follow(teamId, () => {
+    const onChange = () => {
       const next = dataOf()
       if (next === last) return
       last = next
       setDbDirty()
-    })
-  }, [teamId, setDbDirty, database])
+    }
+    const unfollow = [
+      database.teams.follow(teamId, onChange),
+      followMemberPages(database, teamId, onChange),
+    ]
+    return () => {
+      for (const stop of unfollow) stop()
+    }
+  }, [teamId, overrideTeamCharId, byHand, setDbDirty, database])
 
   useEffect(() => {
     if (!dbDirty) return () => {}
@@ -145,25 +172,23 @@ export function getTeamDataCalc(
   mainStatAssumptionLevel = 0,
   overrideArt?: ICachedArtifact[] | Data,
   overrideWeapon?: ICachedWeapon,
-  overrideChar?: Omit<ICharacter, 'key'>
+  overrideChar?: Omit<ICharacter, 'key'>,
+  byHand = false
 ): TeamData | undefined {
-  if (!teamId) return undefined
-  const activeChar = database.teams.getActiveTeamChar(teamId)
-  if (!activeChar) return undefined
+  const bundle = getTeamData(
+    database,
+    teamId,
+    overrideTeamCharId,
+    mainStatAssumptionLevel,
+    overrideArt,
+    overrideWeapon,
+    overrideChar,
+    byHand
+  )
+  if (!bundle) return undefined
+  const { teamData, teamBundle, activeKey } = bundle
 
-  const { teamData, teamBundle } =
-    getTeamData(
-      database,
-      teamId,
-      overrideTeamCharId,
-      mainStatAssumptionLevel,
-      overrideArt,
-      overrideWeapon,
-      overrideChar
-    ) ?? {}
-  if (!teamData || !teamBundle) return undefined
-
-  const calcData = uiDataForTeam(teamData, gender, activeChar.key)
+  const calcData = uiDataForTeam(teamData, gender, activeKey)
 
   const data = objMap(calcData, (obj, ck) => {
     const { data: _, ...rest } = teamBundle[ck]!
@@ -180,12 +205,21 @@ export function getTeamData(
   // OverrideArt/overrideWeapon is only applied to the teamchar of activeTeamCharId
   overrideArt?: ICachedArtifact[] | Data,
   overrideWeapon?: ICachedWeapon,
-  overrideChar?: Omit<ICharacter, 'key'>
+  overrideChar?: Omit<ICharacter, 'key'>,
+  byHand = false
 ): TeamDataBundle | undefined {
   if (!teamId) return undefined
   const team = database.teams.get(teamId)
-  if (!team) return undefined
-  const { loadoutData, enemyOverride, conditional: teamConditional } = team
+  const activeChar = database.teams.getActiveTeamChar(teamId)
+  if (!team || !activeChar) return undefined
+  const { loadoutData, enemyOverride } = team
+  // (the open member's pages: the team as its hits meet it)
+  const openKey = loadoutData.some((d) => d?.teamCharId === activeTeamCharId)
+    ? database.teamChars.get(activeTeamCharId)?.key
+    : undefined
+  const page =
+    openKey && memberPageOf(database, teamId, openKey, byHand ? undefined : [])
+  const teamConditional = page ? page.teamConditional : team.conditional
   const teamBundleArr = loadoutData
     .map((loadoutDatum) => {
       if (!loadoutDatum) return undefined
@@ -247,7 +281,10 @@ export function getTeamData(
 
           infusionAura,
           customMultiTargets,
-          conditional: { ...conditional, ...teamConditional },
+          conditional: {
+            ...(page ? page.conditionals[characterKey] : conditional),
+            ...teamConditional,
+          },
           bonusStats,
 
           enemyOverride,
@@ -267,5 +304,5 @@ export function getTeamData(
     ])
   )
   const teamData = objMap(teamBundle, ({ data }) => data)
-  return { teamData, teamBundle }
+  return { teamData, teamBundle, activeKey: page?.onField ?? activeChar.key }
 }

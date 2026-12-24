@@ -3,7 +3,11 @@ import {
   type CardBackgroundColor,
   ColorText,
 } from '@genshin-optimizer/common/ui'
-import { evalIfFunc, valueString } from '@genshin-optimizer/common/util'
+import {
+  evalIfFunc,
+  figureText,
+  valueString,
+} from '@genshin-optimizer/common/util'
 import type { AmpReactionKey } from '@genshin-optimizer/gi/consts'
 import {
   allAmpReactionKeys,
@@ -37,6 +41,17 @@ import { useTranslation } from 'react-i18next'
 import { DataContext, FormulaDataContext } from '../../context'
 import { GetCalcDisplay, resolveInfo } from '../../util'
 import { AmpReactionModeText } from '../calc/AmpReactionModeText'
+
+/** Around stat rows: smaller text and less height, for panels that show many */
+export const denseFieldsSx = {
+  '& .MuiListItem-root': {
+    minHeight: 26,
+    px: 1.25,
+    '& .MuiTypography-root': { fontSize: 13.5, lineHeight: '20px' },
+    '& .MuiTypography-root > .MuiSvgIcon-root': { fontSize: 17 },
+    '& > .MuiSvgIcon-root': { fontSize: 15, opacity: 0.75 },
+  },
+} as const
 
 export function FieldsDisplay({
   fields,
@@ -179,13 +194,13 @@ export function NodeFieldDisplay({
 
   fieldVal = (
     <>
-      <span>{valueString(calcValue, unit, fixed)}</span>
+      <span>{figureText(calcValue, unit, fixed)}</span>
       {Math.abs(diff) > 0.0001 && compareCalcRes && (
         <BootstrapTooltip
           title={
             <Typography>
-              Compare to{' '}
-              <strong>{valueString(compareCalcValue, unit, fixed)}</strong>
+              {t('comparedWith', 'Compared with')}{' '}
+              <strong>{figureText(compareCalcValue, unit, fixed)}</strong>
             </Typography>
           }
         >
@@ -208,7 +223,7 @@ export function NodeFieldDisplay({
             ) : (
               <ArrowDropDownIcon sx={{ fontSize: 18, mx: -0.5 }} />
             )}
-            {valueString(Math.abs(diff), unit, fixed)}
+            {figureText(Math.abs(diff), unit, fixed)}
             {!!pctDiff && (
               <Box component="span" sx={{ fontWeight: 500, opacity: 0.8 }}>
                 · {pctDiff}
@@ -313,16 +328,19 @@ function LazyFormula({ node }: { node: CalcResult }) {
   return <span>{GetCalcDisplay(node).formula}</span>
 }
 
+/** The colour of a figure's name: its element or reaction */
+export function fieldColor({ info }: CalcResult) {
+  const { variant, subVariant } = resolveInfo(info)
+  if (variant === 'invalid') return undefined
+  return allStellarReactionKeys.includes(variant as any) &&
+    subVariant === 'cryo'
+    ? 'stellarcryo'
+    : variant
+}
+
 export function NodeFieldDisplayText({ node }: { node: CalcResult }) {
-  const { textSuffix, icon, isTeamBuff, variant, subVariant, name } =
-    resolveInfo(node.info)
+  const { textSuffix, icon, isTeamBuff, name } = resolveInfo(node.info)
   const suffixDisplay = textSuffix && <span> {textSuffix}</span>
-  const color =
-    variant !== 'invalid'
-      ? allStellarReactionKeys.includes(variant as any) && subVariant === 'cryo'
-        ? 'stellarcryo'
-        : variant
-      : undefined
   return (
     <Typography
       component="div"
@@ -335,7 +353,7 @@ export function NodeFieldDisplayText({ node }: { node: CalcResult }) {
     >
       {!!isTeamBuff && <GroupsIcon />}
       {icon}
-      <ColorText color={color}>
+      <ColorText color={fieldColor(node)}>
         {name}
         {suffixDisplay}
       </ColorText>

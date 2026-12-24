@@ -1,21 +1,14 @@
-import { CardThemed } from '@genshin-optimizer/common/ui'
-import { getUnitStr } from '@genshin-optimizer/common/util'
-import type { MainStatKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import { TeamCharacterContext } from '@genshin-optimizer/gi/db-ui'
 import type { MainStatValueResult } from '@genshin-optimizer/gi/ui'
-import { statName } from '@genshin-optimizer/gi/ui'
+import { statLabel } from '@genshin-optimizer/gi/ui'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
-import UpgradeIcon from '@mui/icons-material/Upgrade'
 import { Box, Button, Skeleton, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
+import { gearNoteSx, gearNoteTitleSx } from '../TabOverview/gearNoteSx'
 import { useStatValues } from './SubstatValueCard'
-
-/** A stat's name (in the current language) with its unit, e.g. "CRIT Rate%" */
-const statLabel = (key: SubstatKey | MainStatKey) =>
-  `${statName(key)}${getUnitStr(key)}`
 
 /**
  * The Overview's one-line answer to "what should I farm for this build?": the substats worth
@@ -31,7 +24,36 @@ export function WhatToFarmStrip() {
   })
   if (loadoutDatum.buildType === 'tc') return null
   return (
-    <CardThemed bgt="light" sx={{ px: 1.5, py: 1, flexShrink: 0 }}>
+    <Box sx={gearNoteSx}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 1,
+        }}
+      >
+        <Typography component="h3" sx={gearNoteTitleSx}>
+          {t('farm.title', 'What to farm')}
+        </Typography>
+        <Button
+          size="small"
+          color="inherit"
+          component={RouterLink}
+          to={optimizationTarget ? 'upopt' : 'optimize'}
+          endIcon={<ArrowForwardIcon />}
+          sx={{
+            minHeight: 28,
+            py: 0,
+            color: 'text.secondary',
+            '&:hover': { color: 'text.primary' },
+          }}
+        >
+          {optimizationTarget
+            ? t('farm.openImprove', 'Open Improve')
+            : t('farm.openOptimize', 'Open Optimize')}
+        </Button>
+      </Box>
       <Box
         sx={{
           display: 'flex',
@@ -39,22 +61,9 @@ export function WhatToFarmStrip() {
           alignItems: 'center',
           columnGap: 2.5,
           rowGap: 0.5,
-          minHeight: 28,
+          minHeight: 24,
         }}
       >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.75,
-            color: 'text.secondary',
-          }}
-        >
-          <UpgradeIcon fontSize="small" />
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {t('farm.title', 'What to farm')}
-          </Typography>
-        </Box>
         {!optimizationTarget ? (
           <Typography variant="body2" color="text.secondary">
             {t(
@@ -92,27 +101,14 @@ export function WhatToFarmStrip() {
             ))}
           </>
         )}
-        <Box sx={{ flexGrow: 1 }} />
-        <Button
-          size="small"
-          color="inherit"
-          component={RouterLink}
-          to={optimizationTarget ? 'upopt' : 'optimize'}
-          endIcon={<ArrowForwardIcon />}
-          sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
-        >
-          {optimizationTarget
-            ? t('farm.openImprove', 'Open Improve')
-            : t('farm.openOptimize', 'Open Optimize')}
-        </Button>
       </Box>
-    </CardThemed>
+    </Box>
   )
 }
 
 function Item({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <Typography variant="body2" component="span" sx={{ whiteSpace: 'nowrap' }}>
+    <Typography variant="body2" component="span">
       <Box component="span" sx={{ color: 'text.secondary' }}>
         {label}:{' '}
       </Box>
@@ -121,7 +117,7 @@ function Item({ label, children }: { label: ReactNode; children: ReactNode }) {
   )
 }
 
-/** "Sands: keep ATK%", or "Goblet: Cryo DMG Bonus% +3.10%" when another main stat beats it */
+/** "Sands: keep ATK%", or "Goblet: Cryo DMG Bonus +3.10%" when another main stat beats it */
 function MainStatVerdict({
   slot: { slotKey, current, options },
   base,

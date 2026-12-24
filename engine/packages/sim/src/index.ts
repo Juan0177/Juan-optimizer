@@ -73,12 +73,13 @@ export {
 } from './playerSkill'
 export { icdTracker } from './reactionIcd'
 export type { AuraTrace } from './reactionTables'
-export { polestarBonus } from './reactionTables'
+export { polestarBonus, reactionEnablers } from './reactionTables'
 export {
   momentSnapshots,
   REACTION_NAMES,
   rotationAttacks,
   rotationBuffDefaults,
+  rotationBuffs,
   sampledAttacks,
 } from './rotationAttacks'
 export {

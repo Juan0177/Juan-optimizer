@@ -88,7 +88,11 @@ export function prepareStatBuild(
     ...build,
     name,
     srcTeamCharId: teamCharId,
-    character: build.character ?? database.chars.get(build.characterKey),
+    character:
+      build.character ??
+      (build.keptCharacter
+        ? undefined
+        : database.chars.get(build.characterKey)),
   })
   const directStats =
     validated && calibrateDirectStats(database, validated, totals)

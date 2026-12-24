@@ -1,4 +1,3 @@
-import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import type {
   ArtCharDatabase,
@@ -8,21 +7,19 @@ import type {
   MergeResultCounter,
 } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import { Close, FileOpen } from '@mui/icons-material'
-import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import TextSnippetIcon from '@mui/icons-material/TextSnippet'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import {
   Alert,
   AlertTitle,
+  alpha,
   Box,
   Button,
-  CardContent,
   Checkbox,
   CircularProgress,
-  Divider,
   FormControlLabel,
-  Grid,
   IconButton,
   LinearProgress,
   styled,
@@ -39,6 +36,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -135,16 +133,20 @@ function partialKinds(result: ImportResult, missing: Removals) {
 export function UploadCard({
   index,
   onReplace,
+  onClose,
   onBusyChange,
 }: {
   index: number
   onReplace: () => void
+  onClose?: () => void
   onBusyChange?: (busy: boolean) => void
 }) {
   const { databases } = useContext(DatabaseContext)
   const database = databases[index]
   const { t } = useTranslation('settings')
 
+  const pasteId = useId()
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [source, setSource] = useState<LoadedSource | null>(null)
   const [pasteText, setPasteText] = useState('')
   const [isDragging, setIsDragging] = useState(false)
@@ -488,9 +490,12 @@ export function UploadCard({
       : `${t('uploadCard.pastedData', 'Pasted JSON')} (${formatBytes(source.size)})`
     : ''
 
+  const openLabel = t('uploadCard.buttons.open')
+  const clearLabel = t('uploadCard.buttons.clear', 'Clear')
+  const closeLabel = t('uploadCard.buttons.close', 'Close')
+
   return (
     <CardThemed
-      bgt="light"
       onDragOver={(e) => {
         e.preventDefault()
         if (!isBusy) setIsDragging(true)
@@ -500,187 +505,260 @@ export function UploadCard({
         setIsDragging(false)
       }}
       onDrop={onDrop}
-      sx={{
-        height: '100%',
-        outline: isDragging ? '2px dashed' : undefined,
-        outlineColor: isDragging ? 'info.main' : undefined,
-        outlineOffset: -2,
-      }}
     >
-      <CardContent sx={{ py: 1 }}>
-        <Trans t={t} i18nKey="settings:uploadCard.title" />
-      </CardContent>
-      <CardContent>
-        <Grid container spacing={2} sx={{ mb: 1 }} alignItems="center">
-          <Grid item>
-            <label htmlFor={`icon-button-file-${index}`}>
-              <InvisInput
-                accept=".json"
-                id={`icon-button-file-${index}`}
-                type="file"
-                disabled={isBusy}
-                onChange={onUpload}
-              />
-              <Button
-                component="span"
-                color="info"
-                disabled={isBusy}
-                startIcon={<FileOpen />}
-              >
-                {t('uploadCard.buttons.open')}
-              </Button>
-            </label>
-          </Grid>
-          <Grid item flexGrow={1} sx={{ minWidth: 0 }}>
-            <CardThemed
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          minHeight: 34,
+          px: 2,
+          pt: 1.5,
+        }}
+      >
+        <Typography
+          component="h2"
+          sx={{ flexGrow: 1, fontSize: 17, fontWeight: 650 }}
+        >
+          <Trans t={t} i18nKey="settings:uploadCard.title" />
+        </Typography>
+        {onClose && (
+          <IconButton
+            size="small"
+            aria-label={closeLabel}
+            disabled={isBusy}
+            onClick={onClose}
+          >
+            <Close fontSize="small" />
+          </IconButton>
+        )}
+      </Box>
+      <Box
+        sx={{
+          px: 2,
+          pt: 1.25,
+          pb: 2,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.5,
+        }}
+      >
+        <InvisInput
+          ref={fileInputRef}
+          accept=".json"
+          id={`icon-button-file-${index}`}
+          type="file"
+          disabled={isBusy}
+          onChange={onUpload}
+        />
+        {source ? (
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              minHeight: 44,
+              pl: 1.5,
+              pr: 0.75,
+              borderRadius: 1,
+              bgcolor: giTokens.panelDark,
+              boxShadow: `inset 0 0 0 1px ${giTokens.hairline}`,
+            }}
+          >
+            <TextSnippetIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
+            <Typography noWrap sx={{ flexGrow: 1, fontSize: 14 }}>
+              {displayLabel}
+            </Typography>
+            {!isBusy && (
+              <Tooltip title={clearLabel}>
+                <IconButton
+                  size="small"
+                  aria-label={clearLabel}
+                  onClick={clearInput}
+                >
+                  <Close fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Box>
+        ) : (
+          <>
+            <Box
+              component="label"
+              htmlFor={`icon-button-file-${index}`}
               sx={{
-                px: 2,
-                py: 0.75,
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 1,
+                gap: 1.5,
+                minHeight: 76,
+                px: 2,
+                borderRadius: 1,
+                border: `1px dashed ${
+                  isDragging ? giTokens.signal : giTokens.hairlineStrong
+                }`,
+                bgcolor: isDragging
+                  ? alpha(giTokens.signal, 0.07)
+                  : giTokens.panelDark,
+                cursor: isBusy ? undefined : 'pointer',
+                transition:
+                  'border-color 120ms ease, background-color 120ms ease',
+                '&:hover': { borderColor: alpha(giTokens.parchment, 0.34) },
               }}
             >
-              <Typography noWrap>
-                {displayLabel ? (
-                  <span>
-                    <TextSnippetIcon {...iconInlineProps} /> {displayLabel}
-                  </span>
-                ) : (
-                  <span>
-                    <ArrowBackIcon {...iconInlineProps} />{' '}
-                    <Trans t={t} i18nKey="settings:uploadCard.hint" />
-                  </span>
-                )}
+              <UploadFileIcon sx={{ color: 'text.secondary' }} />
+              <Typography sx={{ flexGrow: 1, minWidth: 0, fontSize: 14 }}>
+                <Trans t={t} i18nKey="settings:uploadCard.hint" />
               </Typography>
-              {hasInput && !isBusy && (
-                <Tooltip title={t('uploadCard.buttons.clear', 'Clear')}>
-                  <IconButton
-                    size="small"
-                    aria-label={t('uploadCard.buttons.clear', 'Clear')}
-                    onClick={clearInput}
-                  >
-                    <Close fontSize="small" />
-                  </IconButton>
-                </Tooltip>
-              )}
-            </CardThemed>
-          </Grid>
-        </Grid>
-        <Box
-          sx={{
-            display: 'flex',
-            columnGap: 2,
-            rowGap: 0.5,
-            flexWrap: 'wrap',
-            mb: 1.5,
-          }}
-        >
-          <ImportOption
-            label={t('uploadCard.buttons.detectDups')}
-            tooltip={
-              ignoreDups
-                ? t('uploadCard.tooltip.ignoreDup')
-                : t('uploadCard.tooltip.detectdup')
-            }
-            checked={!ignoreDups}
-            disabled={!hasInput || isBusy}
-            onChange={(checked) => setIgnoreDups(!checked)}
-          />
-          <ImportOption
-            label={t('uploadCard.buttons.delWepArtiNotInImport')}
-            tooltip={
-              keepWepArtiNotInImport
-                ? t('uploadCard.tooltip.keepWepArtiNotInImport')
-                : t('uploadCard.tooltip.delWepArtiNotInImport')
-            }
-            checked={!keepWepArtiNotInImport}
-            destructive
-            disabled={!hasInput || isBusy}
-            onChange={setDelWepArtiChoice}
-          />
-          <ImportOption
-            label={t('uploadCard.buttons.delCharNotInImport')}
-            tooltip={
-              keepCharNotInImport
-                ? t('uploadCard.tooltip.keepCharNotInImport')
-                : t('uploadCard.tooltip.delCharNotInImport')
-            }
-            checked={!keepCharNotInImport}
-            destructive
-            disabled={!hasInput || isBusy}
-            onChange={(checked) => setKeepCharNotInImport(!checked)}
-          />
-        </Box>
-        {!source && (
-          <>
-            <Typography gutterBottom variant="caption" display="block">
-              <Trans t={t} i18nKey="settings:uploadCard.hintPaste" />
-            </Typography>
-            <Box
-              component="textarea"
-              disabled={isBusy}
-              sx={{
-                width: '100%',
-                fontFamily: 'monospace',
-                minHeight: '8em',
-                mb: 2,
-                resize: 'vertical',
-              }}
-              value={pasteText}
-              onPaste={onPaste}
-              onChange={(e) => setPasteText(e.target.value)}
-            />
-          </>
-        )}
-        {activeProgress && (
-          <CardThemed sx={{ mb: 2 }}>
-            <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 1,
-                  mb: 0.75,
+              <Button
+                size="small"
+                variant="outlined"
+                color="inherit"
+                disabled={isBusy}
+                startIcon={<FileOpen />}
+                onClick={(e) => {
+                  e.preventDefault()
+                  fileInputRef.current?.click()
                 }}
               >
-                <Typography variant="body2" fontWeight={600}>
-                  {activeProgress.label}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ fontVariantNumeric: 'tabular-nums' }}
-                >
-                  {[
-                    activeProgress.detail,
-                    activeProgress.percent !== undefined
-                      ? `${activeProgress.percent}%`
-                      : undefined,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Typography>
-              </Box>
-              <LinearProgress
-                variant={
-                  activeProgress.percent !== undefined
-                    ? 'determinate'
-                    : 'indeterminate'
-                }
-                value={activeProgress.percent}
-                color="info"
-                sx={{ height: 6, borderRadius: 3 }}
+                {openLabel}
+              </Button>
+            </Box>
+            <Box>
+              <Typography
+                component="label"
+                htmlFor={pasteId}
+                sx={{
+                  display: 'block',
+                  mb: 0.5,
+                  fontSize: 13,
+                  color: 'text.secondary',
+                }}
+              >
+                <Trans t={t} i18nKey="settings:uploadCard.hintPaste" />
+              </Typography>
+              <Box
+                component="textarea"
+                id={pasteId}
+                spellCheck={false}
+                disabled={isBusy}
+                sx={{
+                  display: 'block',
+                  width: '100%',
+                  minHeight: 88,
+                  p: 1.25,
+                  fontFamily: 'monospace',
+                  fontSize: 12.5,
+                  color: 'text.primary',
+                  bgcolor: giTokens.panelDark,
+                  border: `1px solid ${giTokens.hairline}`,
+                  borderRadius: 1,
+                  resize: 'vertical',
+                  '&:focus-visible': {
+                    outline: `2px solid ${giTokens.gold}`,
+                    outlineOffset: -1,
+                  },
+                }}
+                value={pasteText}
+                onPaste={onPaste}
+                onChange={(e) => setPasteText(e.target.value)}
               />
-            </CardContent>
-          </CardThemed>
+            </Box>
+          </>
+        )}
+        {hasInput && (
+          <Box
+            sx={{
+              display: 'flex',
+              columnGap: 2,
+              rowGap: 0.25,
+              flexWrap: 'wrap',
+              '& .MuiFormControlLabel-label': { fontSize: 13.5 },
+              '& .MuiCheckbox-root': { py: 0.5 },
+            }}
+          >
+            <ImportOption
+              label={t('uploadCard.buttons.detectDups')}
+              tooltip={
+                ignoreDups
+                  ? t('uploadCard.tooltip.ignoreDup')
+                  : t('uploadCard.tooltip.detectdup')
+              }
+              checked={!ignoreDups}
+              disabled={isBusy}
+              onChange={(checked) => setIgnoreDups(!checked)}
+            />
+            <ImportOption
+              label={t('uploadCard.buttons.delWepArtiNotInImport')}
+              tooltip={
+                keepWepArtiNotInImport
+                  ? t('uploadCard.tooltip.keepWepArtiNotInImport')
+                  : t('uploadCard.tooltip.delWepArtiNotInImport')
+              }
+              checked={!keepWepArtiNotInImport}
+              destructive
+              disabled={isBusy}
+              onChange={setDelWepArtiChoice}
+            />
+            <ImportOption
+              label={t('uploadCard.buttons.delCharNotInImport')}
+              tooltip={
+                keepCharNotInImport
+                  ? t('uploadCard.tooltip.keepCharNotInImport')
+                  : t('uploadCard.tooltip.delCharNotInImport')
+              }
+              checked={!keepCharNotInImport}
+              destructive
+              disabled={isBusy}
+              onChange={(checked) => setKeepCharNotInImport(!checked)}
+            />
+          </Box>
+        )}
+        {activeProgress && (
+          <Box>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 1,
+                mb: 0.75,
+              }}
+            >
+              <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+                {activeProgress.label}
+              </Typography>
+              <Typography
+                noWrap
+                sx={{
+                  fontSize: 12.5,
+                  color: 'text.secondary',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {[
+                  activeProgress.detail,
+                  activeProgress.percent !== undefined
+                    ? `${activeProgress.percent}%`
+                    : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </Typography>
+            </Box>
+            <LinearProgress
+              variant={
+                activeProgress.percent !== undefined
+                  ? 'determinate'
+                  : 'indeterminate'
+              }
+              value={activeProgress.percent}
+              sx={{ height: 4, borderRadius: 2 }}
+            />
+          </Box>
         )}
         {errorMsg && !activeProgress && (
           <Alert
             severity={teamFile ? 'info' : 'error'}
-            sx={{ mb: 1 }}
             action={
               teamFile && (
                 <Button
@@ -712,7 +790,7 @@ export function UploadCard({
             <RemovalNotes result={importResult} />
           </Box>
         )}
-      </CardContent>
+      </Box>
       <GOUploadAction
         index={index}
         importedDatabase={importedDatabase}
@@ -743,12 +821,19 @@ function ImportOption({
   onChange: (checked: boolean) => void
 }) {
   return (
-    <Tooltip title={<Typography>{tooltip}</Typography>} placement="top" arrow>
+    <Tooltip
+      describeChild
+      title={tooltip}
+      placement="top"
+      enterDelay={400}
+      arrow
+    >
       <FormControlLabel
         label={label}
         disabled={disabled}
         control={
           <Checkbox
+            size="small"
             checked={checked}
             color={destructive ? 'error' : 'primary'}
             onChange={(_, checked) => onChange(checked)}
@@ -946,32 +1031,38 @@ function GOUploadAction({
   ])
 
   return (
-    <>
-      <Divider />
-      <CardContent sx={{ py: 1 }}>
-        <Button
-          color={importedDatabase && !removedItems.length ? 'success' : 'error'}
-          disabled={disabled || committing}
-          onClick={() => void replaceDB()}
-          startIcon={
-            committing ? (
-              <CircularProgress size={16} color="inherit" />
-            ) : (
-              <UploadFileIcon />
-            )
-          }
-        >
-          {removedItems.length ? (
-            t('uploadCard.replaceAndRemove', 'Update and remove {{items}}', {
-              items: new Intl.ListFormat(i18n.language, {
-                type: 'conjunction',
-              }).format(removedItems),
-            })
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'flex-end',
+        px: 2,
+        py: 1.25,
+        borderTop: `1px solid ${giTokens.hairline}`,
+      }}
+    >
+      <Button
+        color={removedItems.length ? 'error' : undefined}
+        disabled={disabled || committing}
+        onClick={() => void replaceDB()}
+        startIcon={
+          committing ? (
+            <CircularProgress size={16} color="inherit" />
           ) : (
-            <Trans t={t} i18nKey="settings:uploadCard.replaceDatabase" />
-          )}
-        </Button>
-      </CardContent>
-    </>
+            <UploadFileIcon />
+          )
+        }
+        sx={removedItems.length || disabled || committing ? undefined : giCtaSx}
+      >
+        {removedItems.length ? (
+          t('uploadCard.replaceAndRemove', 'Update and remove {{items}}', {
+            items: new Intl.ListFormat(i18n.language, {
+              type: 'conjunction',
+            }).format(removedItems),
+          })
+        ) : (
+          <Trans t={t} i18nKey="settings:uploadCard.replaceDatabase" />
+        )}
+      </Button>
+    </Box>
   )
 }

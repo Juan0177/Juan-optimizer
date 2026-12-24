@@ -1,3 +1,4 @@
+import { Fold } from '@genshin-optimizer/common/ui'
 import type {
   StygianBoss,
   StygianDifficultyKey,
@@ -39,7 +40,6 @@ import {
   alpha,
   Box,
   ButtonBase,
-  Collapse,
   InputBase,
   Link,
   Tooltip,
@@ -1035,7 +1035,7 @@ function BossDetail({
               count: mechanics.length,
             })}
           </ButtonBase>
-          <Collapse in={open} timeout={180} unmountOnExit>
+          <Fold in={open} unmountOnExit>
             <Box sx={{ display: 'grid', gap: 1.25, mt: 1, maxWidth: 820 }}>
               {mechanics.map((m) => (
                 <Box key={m.name} sx={{ borderLeft: hairline, pl: 1.5 }}>
@@ -1066,7 +1066,7 @@ function BossDetail({
                 </Typography>
               )}
             </Box>
-          </Collapse>
+          </Fold>
         </Box>
       )}
     </Box>

@@ -172,9 +172,15 @@ function quickStarts(seed: string, names: readonly RotationMember[]) {
   ]
 }
 
-/** Portion of a Quick search budget reserved for confirming the best rotations' own builds (ms) */
-export const confirmReserveMs = (budgetSeconds: number) =>
-  Math.min(45_000, Math.max(10_000, Math.round(budgetSeconds * 1000 * 0.25)))
+/**
+ * Portion of a Quick search budget reserved for confirming the best rotations' own builds (ms): as
+ * long as those runs take, going by the last one's time (`runSeconds`), at most half of the budget
+ */
+export const confirmReserveMs = (budgetSeconds: number, runSeconds = 0) =>
+  Math.max(
+    Math.min(45_000, Math.max(10_000, Math.round(budgetSeconds * 1000 * 0.25))),
+    Math.min(budgetSeconds * 500, Math.round(runSeconds * 1000 * CONFIRMED))
+  )
 
 /**
  * A tab's rotation search, from the rotation in the writer: thousands of rotations a change or a
@@ -747,7 +753,8 @@ function RotationSearchDialog({
       if (cancelled.current) return
       const startMs = Date.now()
       const totalDeadline = startMs + budget * 1000
-      const openerDeadline = totalDeadline - confirmReserveMs(budget)
+      const openerDeadline =
+        totalDeadline - confirmReserveMs(budget, base.seconds)
       const searchDeadline = openers
         ? openerDeadline - openerReserveMs(budget)
         : openerDeadline

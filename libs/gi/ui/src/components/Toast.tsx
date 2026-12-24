@@ -1,6 +1,6 @@
+import { aboveBottomBar } from '@genshin-optimizer/common/ui'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
-import type { SnackbarProps } from '@mui/material'
 import { alpha, Box, IconButton, Snackbar } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,13 +19,11 @@ export interface ToastProps {
   detail?: ReactNode
   /** Its buttons, before the close button */
   actions?: ReactNode
-  /** Where it floats (e.g. above a page's bottom bar) */
-  sx?: SnackbarProps['sx']
 }
 
 /**
- * A short note at the foot of the page: raised, with a shadow, an icon, its text, its actions and a
- * close button; it waits while pointed at
+ * A short note at the foot of the screen, above the page's or dialog's bottom bar: raised, with a
+ * shadow, an icon, its text, its actions and a close button; it waits while pointed at
  */
 export function Toast({
   open,
@@ -37,7 +35,6 @@ export function Toast({
   message,
   detail,
   actions,
-  sx,
 }: ToastProps) {
   const { t } = useTranslation('ui')
   return (
@@ -46,7 +43,7 @@ export function Toast({
       autoHideDuration={duration ?? null}
       onClose={(_, reason) => reason !== 'clickaway' && onClose()}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      sx={sx}
+      sx={{ bottom: { xs: aboveBottomBar(8), sm: aboveBottomBar(24) } }}
     >
       <Box
         role={tone === 'error' ? 'alert' : 'status'}
@@ -61,7 +58,7 @@ export function Toast({
             display: 'flex',
             alignItems: 'center',
             // (on a phone the actions go under the text rather than squeeze it)
-            flexWrap: 'wrap',
+            flexWrap: { xs: 'wrap', sm: 'nowrap' },
             columnGap: 1.25,
             rowGap: 0.25,
             width: { xs: '100%', sm: 'auto' },
@@ -72,7 +69,7 @@ export function Toast({
             py: 0.75,
             position: 'relative',
             overflow: 'hidden',
-            borderRadius: 2.5,
+            borderRadius: 1.5,
             bgcolor: giTokens.panelRaised,
             border: `1px solid ${accent ? alpha(accent, 0.45) : giTokens.hairlineStrong}`,
             boxShadow: '0 12px 32px rgba(0, 0, 0, 0.55)',
@@ -112,7 +109,13 @@ export function Toast({
           />
         )}
         {icon && <Box className="toast-icon">{icon}</Box>}
-        <Box sx={{ flex: '1 1 180px', minWidth: 0, py: 0.25 }}>
+        <Box
+          sx={{
+            flex: { xs: '1 1 180px', sm: '1 1 auto' },
+            minWidth: 0,
+            py: 0.25,
+          }}
+        >
           <Box component="span" sx={{ display: 'block', fontWeight: 600 }}>
             {message}
           </Box>

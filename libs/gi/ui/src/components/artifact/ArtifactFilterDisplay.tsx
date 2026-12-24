@@ -1,5 +1,4 @@
 import {
-  BootstrapTooltip,
   FilterGrid,
   FilterGroup,
   filterToggleValue,
@@ -21,19 +20,16 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDisplayArtifact } from '@genshin-optimizer/gi/db-ui'
 import type { FilterOption } from '@genshin-optimizer/gi/schema'
-import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import LockIcon from '@mui/icons-material/Lock'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
-import PersonSearchIcon from '@mui/icons-material/PersonSearch'
 import { Box, ToggleButton, Typography } from '@mui/material'
-import { Suspense, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExcludeIcon, OptimizationIcon } from '../../consts'
-import { LocationFilterMultiAutocomplete } from '../character/LocationFilterMultiAutocomplete'
+import { WornByFilter } from '../gear/WornByFilter'
 import { ArtifactSlotToggle, QuietStars } from '../toggles'
 import { ArtifactMainStatMultiAutocomplete } from './ArtifactMainStatMultiAutocomplete'
 import { ArtifactSetMultiAutocomplete } from './ArtifactSetMultiAutocomplete'
-import { ArtifactSetOrderToggle } from './ArtifactSetOrderToggle'
 import { RangeFilterRow } from './RangeFilterRow'
 import { SubstatMultiAutocomplete } from './SubstatMultiAutocomplete'
 import { SubstatToggle } from './SubstatToggle'
@@ -54,6 +50,8 @@ interface ArtifactFilterDisplayProps {
   filteredIds: string[]
   enableExclusionFilter?: boolean
   excludedIds?: string[]
+  /** The sets and slots are in the list's toolbar: not here too */
+  inToolbar?: boolean
 }
 export function ArtifactFilterDisplay({
   filterOption,
@@ -62,6 +60,7 @@ export function ArtifactFilterDisplay({
   disableSlotFilter = false,
   enableExclusionFilter = false,
   excludedIds = [],
+  inToolbar = false,
 }: ArtifactFilterDisplayProps) {
   const { t } = useTranslation(['artifact', 'ui'])
 
@@ -78,9 +77,6 @@ export function ArtifactFilterDisplay({
     levelLow = 0,
     levelHigh = 20,
     substats = [],
-    locations,
-    showEquipped,
-    showInventory,
     locked = [...lockedValues],
     rvLow = 0,
     rvHigh = 900,
@@ -160,11 +156,6 @@ export function ArtifactFilterDisplay({
 
   const { effFilter } = useDisplayArtifact()
 
-  const equippedValue = [
-    ...(showInventory ? ['unequipped'] : []),
-    ...(showEquipped ? ['equipped'] : []),
-  ]
-
   return (
     <FilterGrid
       narrowAreas={'"artifact" "stats" "inventory" "rv"'}
@@ -225,23 +216,26 @@ export function ArtifactFilterDisplay({
             </ToggleButton>
           ))}
         </SolidToggleButtonGroup>
-        <ArtifactSlotToggle
-          quiet
-          disabled={disableSlotFilter}
-          onChange={(slotKeys) => filterOptionDispatch({ slotKeys })}
-          totals={slotTotal}
-          value={slotKeys}
-        />
+        {!inToolbar && (
+          <ArtifactSlotToggle
+            fullWidth
+            disabled={disableSlotFilter}
+            onChange={(slotKeys) => filterOptionDispatch({ slotKeys })}
+            totals={slotTotal}
+            value={slotKeys}
+          />
+        )}
       </FilterGroup>
 
       <FilterGroup area="stats" title={t('filters.groups.stats')}>
-        <ArtifactSetMultiAutocomplete
-          size="small"
-          totals={setTotal}
-          artSetKeys={artSetKeys}
-          setArtSetKeys={(artSetKeys) => filterOptionDispatch({ artSetKeys })}
-        />
-        <ArtifactSetOrderToggle />
+        {!inToolbar && (
+          <ArtifactSetMultiAutocomplete
+            size="small"
+            totals={setTotal}
+            artSetKeys={artSetKeys}
+            setArtSetKeys={(artSetKeys) => filterOptionDispatch({ artSetKeys })}
+          />
+        )}
         <ArtifactMainStatMultiAutocomplete
           size="small"
           totals={mainStatTotal}
@@ -312,51 +306,16 @@ export function ArtifactFilterDisplay({
             ))}
           </SolidToggleButtonGroup>
         )}
-        <SolidToggleButtonGroup
-          quiet
-          fullWidth
-          size="small"
-          value={equippedValue}
-        >
-          <ToggleButton
-            value="unequipped"
-            onClick={() =>
-              filterOptionDispatch({ showInventory: !showInventory })
-            }
-          >
-            <BusinessCenterIcon fontSize="small" />
-            <span>{t('filters.unequipped')}</span>
-            <ToggleButtonCount>{equippedTotal['unequipped']}</ToggleButtonCount>
-          </ToggleButton>
-          <ToggleButton
-            value="equipped"
-            onClick={() =>
-              filterOptionDispatch({ showEquipped: !showEquipped })
-            }
-          >
-            <PersonSearchIcon fontSize="small" />
-            <span>{t('filters.equipped')}</span>
-            <ToggleButtonCount>{equippedTotal['equipped']}</ToggleButtonCount>
-          </ToggleButton>
-        </SolidToggleButtonGroup>
-        <Suspense fallback={null}>
-          <BootstrapTooltip
-            title={showEquipped ? t('locationsTooltip') : ''}
-            placement="top"
-          >
-            <span>
-              <LocationFilterMultiAutocomplete
-                size="small"
-                totals={locationTotal}
-                locations={showEquipped ? [] : locations}
-                setLocations={(locations) =>
-                  filterOptionDispatch({ locations })
-                }
-                disabled={showEquipped}
-              />
-            </span>
-          </BootstrapTooltip>
-        </Suspense>
+        <WornByFilter
+          value={filterOption}
+          onChange={filterOptionDispatch}
+          names={{
+            unequipped: t('filters.unequipped'),
+            equipped: t('filters.equipped'),
+          }}
+          totals={equippedTotal}
+          characterTotals={locationTotal}
+        />
       </FilterGroup>
 
       <FilterGroup
@@ -402,7 +361,6 @@ export function ArtifactFilterDisplay({
             {t('efficiencyFilter.title')}
           </Typography>
           <SubstatToggle
-            quiet
             selectedKeys={effFilter}
             onChange={(n) => database.displayArtifact.set({ effFilter: n })}
           />

@@ -1,20 +1,30 @@
-import { CustomNumberInput } from '@genshin-optimizer/common/ui'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import { NumberInputLazy } from '@genshin-optimizer/common/ui'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
-import type { BuildStatus } from '@genshin-optimizer/gi/ui'
-import { BuildAlert } from '@genshin-optimizer/gi/ui'
 import CalculateIcon from '@mui/icons-material/Calculate'
 import CloseIcon from '@mui/icons-material/Close'
-import { Alert, Box, Button, Tooltip, Typography } from '@mui/material'
+import {
+  Alert,
+  Box,
+  Button,
+  InputAdornment,
+  LinearProgress,
+  Tooltip,
+  Typography,
+} from '@mui/material'
+import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { numSx, type } from '../../../TeamOptimize/ui'
 import { SettingsCard } from '../TabOptimize/Components/SettingsCard'
-import ScalesWith from './ScalesWith'
+import { fieldSx } from './fieldSx'
+import { ScalesWith } from './ScalesWith'
+import type { SolveStatus } from './solveStatus'
 
 /**
  * The theorycraft solver: the best way to spend some extra substat rolls on this build (within
  * the constraints and each substat's roll limit), applied to the build when it finishes.
  */
 export function DistributeCard({
+  target,
   distributedSubstats,
   setDistributedSubstats,
   maxTotalRolls,
@@ -27,9 +37,9 @@ export function DistributeCard({
   minOtherRolls,
   status,
   noDistribution,
-  characterKey,
-  gender,
 }: {
+  /** Picks what the rolls are spent for */
+  target: ReactNode
   distributedSubstats: number
   setDistributedSubstats: (n: number) => void
   maxTotalRolls: number
@@ -41,11 +51,9 @@ export function DistributeCard({
   onCancel: () => void
   minSubLines: number
   minOtherRolls: number
-  status: BuildStatus
+  status: SolveStatus
   /** The last run found no distribution that meets the stat filters */
   noDistribution: boolean
-  characterKey: CharacterKey
-  gender: GenderKey
 }) {
   const { t } = useTranslation('page_character')
   const canDistribute =
@@ -62,22 +70,31 @@ export function DistributeCard({
         </Typography>
       }
     >
+      {target}
       <Box
         sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
       >
-        <CustomNumberInput
+        <NumberInputLazy
           value={distributedSubstats}
           disabled={!hasTarget || solving}
-          onChange={(v) => v !== undefined && setDistributedSubstats(v)}
-          endAdornment={t('tabTheorycraft.distRolls', 'extra rolls')}
-          sx={{ borderRadius: 1, px: 1, textWrap: 'nowrap', flexShrink: 1 }}
+          onChange={setDistributedSubstats}
+          size="small"
+          sx={[fieldSx, { width: 132 }]}
           inputProps={{
-            sx: { textAlign: 'right', px: 1, width: '3em', minWidth: '3em' },
             min: 0,
+            'aria-label': t('tabTheorycraft.distRolls', 'extra rolls'),
+          }}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end" sx={{ pl: 0.5 }}>
+                {t('tabTheorycraft.distRolls', 'extra rolls')}
+              </InputAdornment>
+            ),
           }}
         />
         {!solving ? (
           <Button
+            size="small"
             onClick={onDistribute}
             disabled={!canDistribute}
             startIcon={<CalculateIcon />}
@@ -87,7 +104,12 @@ export function DistributeCard({
             {t('tabTheorycraft.distribute')}
           </Button>
         ) : (
-          <Button onClick={onCancel} color="error" startIcon={<CloseIcon />}>
+          <Button
+            size="small"
+            onClick={onCancel}
+            color="error"
+            startIcon={<CloseIcon />}
+          >
             {t('tabTheorycraft.cancel', 'Cancel')}
           </Button>
         )}
@@ -114,7 +136,7 @@ export function DistributeCard({
           </Trans>
         </Alert>
       )}
-      <ScalesWith minOtherRolls={minOtherRolls} />
+      <ScalesWith />
       {noDistribution && (
         <Tooltip title={t('tabTheorycraft.noDistributionTip')} placement="top">
           <Alert severity="warning">
@@ -122,7 +144,41 @@ export function DistributeCard({
           </Alert>
         </Tooltip>
       )}
-      <BuildAlert status={status} characterKey={characterKey} gender={gender} />
+      <DistributeStatus status={status} />
     </SettingsCard>
+  )
+}
+
+/** How far the search is; once done, how much it tried */
+function DistributeStatus({
+  status: { type: state, tested, skipped, total, startTime, finishTime },
+}: {
+  status: SolveStatus
+}) {
+  const { t } = useTranslation('page_character')
+  const active = state === 'active'
+  if (!active && !tested) return null
+  const known = Number.isFinite(total) && total > 0
+  return (
+    <Box>
+      {active && (
+        <LinearProgress
+          variant={known ? 'determinate' : 'indeterminate'}
+          value={known ? Math.min(100, (100 * (tested + skipped)) / total) : 0}
+          sx={{ height: 4, borderRadius: 2, mb: 0.75 }}
+        />
+      )}
+      <Typography role="status" sx={{ ...type.label, ...numSx }}>
+        {active
+          ? t('tabTheorycraft.trying', 'Trying distributions…')
+          : t('tabTheorycraft.tried', {
+              defaultValue: '{{tried}} distributions tried in {{seconds}} s',
+              tried: tested.toLocaleString('en-US'),
+              seconds: (((finishTime ?? 0) - (startTime ?? 0)) / 1000).toFixed(
+                1
+              ),
+            })}
+      </Typography>
+    </Box>
   )
 }

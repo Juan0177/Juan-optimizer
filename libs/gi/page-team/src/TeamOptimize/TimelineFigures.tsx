@@ -1,4 +1,4 @@
-import { valueString } from '@genshin-optimizer/common/util'
+import { figureText } from '@genshin-optimizer/common/util'
 import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
 import { previewEvaluation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
@@ -18,12 +18,11 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { resolveInfo } from '@genshin-optimizer/gi/ui'
+import { basicStats, resolveInfo } from '@genshin-optimizer/gi/ui'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
 import type { BuffEffect } from './buffs'
 import { buffEffects, describeTimed } from './buffs'
-import { basicStats } from './ResultDetails'
 import type { MomentStat, TimelineMoment } from './RotationTimeline'
 import type { MomentEffects } from './timelineModel'
 import { momentBuffKey } from './timelineModel'
@@ -318,7 +317,7 @@ export function useMomentFigures(
                   {
                     key: stat,
                     name: shortName(stat) ?? name,
-                    value: valueString(calc.value, unit, fixed),
+                    value: figureText(calc.value, unit, fixed),
                     variant:
                       variant && variant !== 'invalid' ? variant : undefined,
                   },

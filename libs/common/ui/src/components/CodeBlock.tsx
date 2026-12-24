@@ -1,74 +1,89 @@
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import { Box, IconButton, styled } from '@mui/material'
+import { IconButton, styled } from '@mui/material'
+import { useEffect, useState } from 'react'
 
-const CodeArea = styled('code')(({ theme }) => ({
-  '&:disabled': {
-    backgroundColor: 'transparent',
-  },
-  lineHeight: 1,
-  width: '100%',
-  overflowY: 'auto',
-  overflowX: 'auto',
-  fontFamily: 'monospace',
-  fontSize: '80%',
-  border: 'none',
-  padding: '1em',
+const Root = styled('div')(({ theme }) => ({
+  position: 'relative',
+  padding: '12px 48px 12px 0',
+  borderRadius: 8,
+  backgroundColor: theme.palette.contentDark.main,
+  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+  fontSize: 13,
+  lineHeight: 1.6,
+  overflowWrap: 'anywhere',
   whiteSpace: 'pre-wrap',
-  backgroundColor: 'transparent',
-  resize: 'none',
-  color: theme.palette.info.light,
-  background: theme.palette.contentDark.main,
-  '.codeLine::before': {
-    content: 'counter(lineNumber)',
-    width: '2.5em',
-    textAlign: 'right',
-    display: 'inline-block',
-    paddingRight: '1em',
-    opacity: 0.5,
-    color: 'white',
+  '& code': { display: 'block', font: 'inherit', counterReset: 'line' },
+  '& .line': {
+    display: 'block',
+    position: 'relative',
+    counterIncrement: 'line',
+    '&::before': {
+      content: 'counter(line)',
+      position: 'absolute',
+      left: 0,
+      width: 36,
+      textAlign: 'right',
+      textIndent: 0,
+      color: theme.palette.text.disabled,
+    },
   },
+  '& .comment': { color: theme.palette.text.secondary },
 }))
 
-export function CodeBlock({ text }: { text: string }) {
-  const lines = text.split(/\r\n|\r|\n/)
+/** Where the text of a line starts (px), and how much further one it wraps to starts */
+const GUTTER = 52
+const WRAP = 24
 
+/** Code to read or copy, its comments quieter */
+export function CodeBlock({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return undefined
+    const timer = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(timer)
+  }, [copied])
   return (
-    <Box display="flex" flexDirection="row" px={1} pb={1}>
-      <CodeArea
-        spellCheck="false"
-        aria-label="Code Sample"
-        sx={{ mt: 0, pt: 0 }}
-      >
-        <Box display="flex">
-          <Box sx={{ flexGrow: 1 }} />
-          <IconButton
-            size="small"
-            sx={{ opacity: 0.5, p: 0, mt: 1 }}
-            onClick={() => navigator.clipboard.writeText(text)}
-          >
-            <ContentCopyIcon fontSize="inherit" />
-          </IconButton>
-        </Box>{' '}
-        {lines.map((l, index) => {
-          const numSpaces = l.search(/\S/)
+    <Root>
+      <code>
+        {text.split(/\r\n|\r|\n/).map((line, index) => {
+          const indent = Math.max(0, line.search(/\S/))
+          const comment = line.search(/(^|\s)\/\//)
           return (
             <span
               key={index}
-              className="codeLine"
+              className="line"
               style={{
-                counterIncrement: 'lineNumber',
-                margin: 0,
-                display: 'block',
-                // Makes it so wrapped lines start with some amount of indentation
-                paddingLeft: `${numSpaces * 7.5 + 20}px`,
-                textIndent: `-${numSpaces * 7.5 + 20}px`,
+                paddingLeft: `calc(${GUTTER + WRAP}px + ${indent}ch)`,
+                textIndent: `calc(-${WRAP}px - ${indent}ch)`,
               }}
             >
-              {l}
+              {comment < 0 ? (
+                line || ' '
+              ) : (
+                <>
+                  {line.slice(0, comment)}
+                  <span className="comment">{line.slice(comment)}</span>
+                </>
+              )}
             </span>
           )
         })}
-      </CodeArea>
-    </Box>
+      </code>
+      <IconButton
+        size="small"
+        aria-label={copied ? 'Copied' : 'Copy'}
+        sx={{ position: 'absolute', top: 6, right: 6 }}
+        onClick={() =>
+          navigator.clipboard.writeText(text).then(() => setCopied(true))
+        }
+      >
+        {copied ? (
+          <CheckRoundedIcon fontSize="small" />
+        ) : (
+          <ContentCopyIcon fontSize="small" />
+        )}
+      </IconButton>
+    </Root>
   )
 }

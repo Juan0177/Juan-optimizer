@@ -1,5 +1,6 @@
 import {
   CardThemed,
+  Fold,
   InfoTooltipInline,
   ModalWrapper,
 } from '@genshin-optimizer/common/ui'
@@ -42,7 +43,6 @@ import {
   Checkbox,
   Chip,
   CircularProgress,
-  Collapse,
   FormControlLabel,
   IconButton,
   InputAdornment,
@@ -1531,7 +1531,7 @@ export function VersionCombosDialog({
                           </Box>
                         )}
 
-                        <Collapse in={isExpanded} timeout={180} unmountOnExit>
+                        <Fold in={isExpanded} unmountOnExit>
                           <Box
                             sx={{
                               px: 1.5,
@@ -1642,7 +1642,7 @@ export function VersionCombosDialog({
                               }
                             />
                           </Box>
-                        </Collapse>
+                        </Fold>
                       </Box>
                     )
                   })}

@@ -1,7 +1,9 @@
 import { HitModeToggle, ReactionToggle } from '@genshin-optimizer/gi/ui'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
-import { alpha, Box, Button } from '@mui/material'
+import type { Theme } from '@mui/material'
+import { alpha, Box, Button, Typography, useMediaQuery } from '@mui/material'
 import { useTranslation } from 'react-i18next'
+import { numSx, type } from '../../../../TeamOptimize/ui'
 import CompareBtn from '../../../CompareBtn'
 import ScalesWith from '../ScalesWith'
 import { SettingsCard } from './SettingsCard'
@@ -45,10 +47,12 @@ export function BuildsHeader({
     : buildDate
       ? t('settings.noneFound', 'No build meets your constraints')
       : t('settings.noBuilds')
+  // (on phones on a line of its own, so Clear stays beside the title)
+  const phone = useMediaQuery<Theme>((theme) => theme.breakpoints.down('sm'))
   return (
     <SettingsCard
       title={t('settings.builds')}
-      summary={summary}
+      summary={phone ? undefined : summary}
       action={
         <Button
           size="small"
@@ -69,6 +73,9 @@ export function BuildsHeader({
         </Button>
       }
     >
+      {phone && !!summary && (
+        <Typography sx={{ ...type.label, ...numSx }}>{summary}</Typography>
+      )}
       <Box
         sx={{
           display: 'flex',
@@ -77,10 +84,10 @@ export function BuildsHeader({
           gap: 1.5,
         }}
       >
-        <HitModeToggle size="small" quiet />
-        <ReactionToggle size="small" quiet />
+        <HitModeToggle size="small" />
+        <ReactionToggle size="small" />
         <Box sx={{ flexGrow: 1 }} />
-        <CompareBtn quiet />
+        <CompareBtn />
       </Box>
       <ScalesWith />
     </SettingsCard>

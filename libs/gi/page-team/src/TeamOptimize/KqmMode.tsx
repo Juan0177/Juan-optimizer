@@ -1,4 +1,5 @@
 import {
+  Fold,
   InfoTooltipInline,
   SuspenseTooltip,
 } from '@genshin-optimizer/common/ui'
@@ -77,7 +78,6 @@ import {
   Button,
   ButtonBase,
   CircularProgress,
-  Collapse,
   Drawer,
   IconButton,
   InputAdornment,
@@ -170,7 +170,6 @@ import { staminaWaitsText } from './staminaWaits'
 import { ViewStatsButton } from './TeamOptResults'
 import { memberAccents, TeamShareRows } from './TeamShare'
 import {
-  capsLabelSx,
   FieldLabel,
   focusSx,
   hairline,
@@ -179,12 +178,13 @@ import {
   quickSx,
   Segmented,
   StepTitle,
+  smallLabelSx,
   subsectionSx,
   tokens,
   type,
 } from './ui'
 import { useKqmProgress } from './useKqmRun'
-import type { TeamOptUpdate } from './useTeamOpt'
+import type { SetTeamOpt, TeamOptUpdate } from './useTeamOpt'
 
 /**
  * A member row's columns: name, constellation, artifacts, minimum ER (one line from `sm`; phones:
@@ -464,7 +464,7 @@ export function KqmSettings({
   members: TeamOptMember[]
   teamData: TeamData | undefined
   teamOpt: TeamOpt
-  setTeamOpt: (update: TeamOptUpdate) => void
+  setTeamOpt: SetTeamOpt
 }) {
   const { t } = useTranslation('page_team')
   const { gender } = useDBMeta()
@@ -484,7 +484,7 @@ export function KqmSettings({
     setTeamOpt((o) => {
       const settings = (o.kqm ??= { ...defaultTeamOptKqm })
       if (settings.talents === undefined) settings.talents = last
-    })
+    }, true)
   }, [unsetTalents, disabled, setTeamOpt])
   const countContainer = useRef<HTMLSpanElement>(null)
   // every member gets a KQM build (the KQM standard is for the whole team)
@@ -744,7 +744,7 @@ export function KqmSettings({
     }
     setTeamOpt((o) => {
       o.kqm = { ...(o.kqm ?? defaultTeamOptKqm), ...update.kqm }
-    })
+    }, true)
   }, [
     teamOpt,
     members,
@@ -886,35 +886,6 @@ export function KqmSettings({
               )}
             </Box>
           )}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <FieldLabel
-              tip={t(
-                'teamOpt.kqm.searchTipQuick',
-                'Quick tries every allowed weapon and artifact set in the first round, then only the ones near each member’s best, and lists the rest as screened out instead of ranked. Full tries all of them in every round.'
-              )}
-            >
-              {t('teamOpt.kqm.search', 'Search')}
-            </FieldLabel>
-            <Segmented
-              size="small"
-              value={kqm.fullSearch ? 'full' : 'quick'}
-              aria-label={t('teamOpt.kqm.search', 'Search')}
-              options={[
-                {
-                  value: 'quick',
-                  label: t('teamOpt.kqm.searchQuick', 'Quick'),
-                },
-                { value: 'full', label: t('teamOpt.kqm.searchFull', 'Full') },
-              ]}
-              onChange={(search) =>
-                setTeamOpt((o) => {
-                  const settings = (o.kqm ??= { ...defaultTeamOptKqm })
-                  if (search === 'full') settings.fullSearch = true
-                  else delete settings.fullSearch
-                })
-              }
-            />
-          </Box>
           <KqmThreads />
           <Button
             variant="contained"
@@ -1015,27 +986,32 @@ export function KqmSettings({
               builds={runBuilds}
               setTeamOpt={setTeamOpt}
             />
-            <FieldLabel
-              tip={t(
-                'teamOpt.kqm.energyModeTip',
-                'Automatic: the ER calculator works out each member’s minimum ER from the rotation, again for each weapon a build tries (Favonius and other energy weapons counted). Manual: the targets you type below.'
-              )}
-            >
-              {t('teamOpt.energy.mode', 'ER')}
-            </FieldLabel>
-            <Segmented
-              size="small"
-              aria-label={t('teamOpt.energy.modeLabel', 'ER requirements')}
-              value={kqm.energySource === 'calculator' ? 'auto' : 'manual'}
-              onChange={(value) => (value === 'auto' ? toAuto() : toManual())}
-              options={[
-                { value: 'auto', label: t('teamOpt.energy.auto', 'Automatic') },
-                {
-                  value: 'manual',
-                  label: t('teamOpt.energy.manual', 'Manual'),
-                },
-              ]}
-            />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <FieldLabel
+                tip={t(
+                  'teamOpt.kqm.energyModeTip',
+                  'Automatic: the ER calculator works out each member’s minimum ER from the rotation, again for each weapon a build tries (Favonius and other energy weapons counted). Manual: the targets you type below.'
+                )}
+              >
+                {t('teamOpt.energy.mode', 'ER')}
+              </FieldLabel>
+              <Segmented
+                size="small"
+                aria-label={t('teamOpt.energy.modeLabel', 'ER requirements')}
+                value={kqm.energySource === 'calculator' ? 'auto' : 'manual'}
+                onChange={(value) => (value === 'auto' ? toAuto() : toManual())}
+                options={[
+                  {
+                    value: 'auto',
+                    label: t('teamOpt.energy.auto', 'Automatic'),
+                  },
+                  {
+                    value: 'manual',
+                    label: t('teamOpt.energy.manual', 'Manual'),
+                  },
+                ]}
+              />
+            </Box>
             <Button
               size="small"
               variant="outlined"
@@ -1118,7 +1094,7 @@ export function KqmSettings({
                     top: 8,
                     bottom: 8,
                     width: 2.5,
-                    borderRadius: 2,
+                    borderRadius: 1,
                     bgcolor: elementColor(theme, characterKey),
                     transform: 'scaleY(0)',
                     transition: `transform .25s ${ease.spring}`,
@@ -1739,18 +1715,6 @@ export function KqmSetupSummary({
           },
         }}
       >
-        <SpecStat label={t('teamOpt.kqm.search', 'Search')}>
-          {kqm.fullSearch
-            ? t('teamOpt.kqm.searchFull', 'Full')
-            : t('teamOpt.kqm.searchQuick', 'Quick')}
-          {nowKqm &&
-            !!nowKqm.fullSearch !== !!kqm.fullSearch &&
-            nowIs(
-              nowKqm.fullSearch
-                ? t('teamOpt.kqm.searchFull', 'Full')
-                : t('teamOpt.kqm.searchQuick', 'Quick')
-            )}
-        </SpecStat>
         <SpecStat label={t('teamOpt.kqm.talents', 'Talents')}>
           {`${kqmTalentLevel(kqm)}/${kqmTalentLevel(kqm)}/${kqmTalentLevel(kqm)}`}
           {nowKqm &&
@@ -2527,9 +2491,9 @@ export function KqmResults({
       </Box>
       {/* while the run improves on them: these are not final; then, a moment, that they are (under
           the step's title, which leads the step as the others do) */}
-      <Collapse in={!!banner} timeout={320} unmountOnExit>
+      <Fold in={!!banner} timeout={320} unmountOnExit>
         <KqmPreliminary teamId={teamId} final={banner !== 'improving'} />
-      </Collapse>
+      </Fold>
       {/* the result as a bento: the figure and who deals it, then one tile per member (the
           largest damage first, large): pick whose build to inspect */}
       <BentoGrid members={members.length} accents={accents}>
@@ -2547,7 +2511,13 @@ export function KqmResults({
         >
           <Box>
             {/* the headline figure */}
-            <Typography component="p" sx={capsLabelSx}>
+            <Typography
+              component="p"
+              sx={{
+                ...smallLabelSx,
+                '&::first-letter': { textTransform: 'uppercase' },
+              }}
+            >
               {improving
                 ? rotationTime
                   ? t('teamOpt.kqm.teamDpsSoFar', 'team DPS so far')
@@ -2782,10 +2752,8 @@ export function KqmResults({
                           <Box
                             component="span"
                             sx={{
-                              fontSize: 10.5,
-                              fontWeight: 750,
-                              letterSpacing: '0.09em',
-                              textTransform: 'uppercase',
+                              fontSize: 11.5,
+                              fontWeight: 700,
                               lineHeight: 1,
                               px: 0.875,
                               py: 0.5,
@@ -2801,7 +2769,7 @@ export function KqmResults({
                           <Box
                             component="span"
                             sx={{
-                              ...capsLabelSx,
+                              ...smallLabelSx,
                               ...numSx,
                               color: 'text.secondary',
                             }}

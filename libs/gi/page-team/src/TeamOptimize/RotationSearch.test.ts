@@ -130,6 +130,13 @@ describe('Quick search confirmation time reserve', () => {
     expect(confirmReserveMs(120)).toBe(30_000)
     expect(confirmReserveMs(300)).toBe(45_000)
   })
+
+  it('reserves what three runs take where that is longer, up to half of the budget', () => {
+    expect(confirmReserveMs(120, 5)).toBe(30_000)
+    expect(confirmReserveMs(120, 13)).toBe(39_000)
+    expect(confirmReserveMs(30, 7)).toBe(15_000)
+    expect(confirmReserveMs(300, 26)).toBe(78_000)
+  })
 })
 
 describe('fullRotationSearch deadline, threads, and abort handling', () => {

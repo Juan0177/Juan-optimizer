@@ -1176,37 +1176,6 @@ export async function runRotationScenario(
         ? fastKqmSpaceLimits(ctx, scenario, keys, runTeamOpt)
         : undefined
 
-    // In full mode, still reuse screened-out weapons/sets for unchanged teammates when !fullSearch
-    let seedScreenedOut: KqmResult['screenedOut'] | undefined
-    if (
-      !isFast &&
-      scenario.kind === 'cadence' &&
-      ctx.base?.tab === 'kqm' &&
-      ctx.base.result.screenedOut &&
-      !runTeamOpt.kqm?.fullSearch
-    ) {
-      const calc = runTeamOpt.kqm?.energyCalculator
-      const nextTargets = calc
-        ? kqmEnergyEstimate(keys, calc, runTeamOpt.kqm).targets
-        : {}
-      const reusedOut: NonNullable<KqmResult['screenedOut']> = {}
-      for (const k of keys) {
-        const out = ctx.base.result.screenedOut[k]
-        if (!out) continue
-        if (scenario.burstEvery[k] !== ctx.baselineBurstEvery?.[k]) continue
-        const baseEr = ctx.base.result.energyRecharge[k]?.target
-        const nextEr = nextTargets[k]
-        if (
-          baseEr !== undefined &&
-          nextEr !== undefined &&
-          Math.abs(nextEr - baseEr) <= 8
-        ) {
-          reusedOut[k] = out
-        }
-      }
-      if (Object.keys(reusedOut).length > 0) seedScreenedOut = reusedOut
-    }
-
     const warnings: string[] = []
     let lastReport = 0
     let lastMember: CharacterKey | undefined
@@ -1228,7 +1197,6 @@ export async function runRotationScenario(
       from: fromKqm,
       maxRounds: isFast ? 2 : 3,
       spaceLimits,
-      seedScreenedOut,
       replay: player?.replay,
       attackStates: ctx.attackStates,
       skipRankings: true,

@@ -70,6 +70,30 @@ export interface BuffRef {
 export const buffRefKey = ({ owner, path }: BuffRef) =>
   `${owner}|${path.join('|')}`
 
+/** Switches any member's copy of which gives the party the effect (the sheets' tally) */
+const PARTY_SWITCHES = ['grandAccord']
+/** The party switch `ref` is a member's copy of (undefined: a switch of its own) */
+export const partySwitch = ({ owner, path }: BuffRef) =>
+  path.length === 2 && path[0] === owner && PARTY_SWITCHES.includes(path[1])
+    ? path[1]
+    : undefined
+/** `buffRefKey`, the same for every member's copy of a party switch */
+export const buffStateKey = (ref: BuffRef) =>
+  partySwitch(ref) ?? buffRefKey(ref)
+/** `ref`, or each member's copy of it when it is a party switch */
+export function switchCopies(
+  ref: BuffRef,
+  members: readonly { characterKey: CharacterKey }[]
+): BuffRef[] {
+  const name = partySwitch(ref)
+  return name
+    ? members.map(({ characterKey }) => ({
+        owner: characterKey,
+        path: [characterKey, name],
+      }))
+    : [ref]
+}
+
 const numbers = new Map<string, number>()
 const numbersByPath = new WeakMap<
   readonly string[],
@@ -113,6 +137,25 @@ export interface TeamOptMember {
   weaponId: string
   /** The member uses a TC build: no real artifacts, kept as it is */
   isTc: boolean
+}
+
+/**
+ * The level, ascension, constellation and talents a member is played and counted at: its theorycraft
+ * build's own where it has them, else its character's
+ */
+export function memberCharacter(
+  database: ArtCharDatabase,
+  {
+    characterKey,
+    isTc,
+    loadoutDatum,
+  }: Pick<TeamOptMember, 'characterKey' | 'isTc' | 'loadoutDatum'>
+) {
+  return (
+    (isTc
+      ? database.buildTcs.get(loadoutDatum.buildTcId)?.character
+      : undefined) ?? database.chars.get(characterKey)
+  )
 }
 
 /** The team's members, in team order (the first one is the active character, by default) */

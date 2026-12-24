@@ -76,7 +76,7 @@ export function RankPiecesButton({
             sx: {
               mt: 0.5,
               p: 1.5,
-              borderRadius: 3,
+              borderRadius: 1.5,
               bgcolor: giTokens.panelRaised,
               backgroundImage: 'none',
               boxShadow: `0 18px 44px -12px rgba(0, 0, 0, .7), inset 0 0 0 1px ${giTokens.hairlineStrong}`,

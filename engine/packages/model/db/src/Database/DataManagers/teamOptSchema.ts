@@ -29,6 +29,7 @@ import {
   characterKeySet,
   cleanBonusStats,
   maybeEqualAttacks,
+  parseRotationBuffs,
   parseTeamOptAttacks,
 } from './teamOptAttackSchema'
 import { lockedSetsSchema, lockedWeaponsSchema } from './teamOptLocks'
@@ -147,6 +148,7 @@ const teamBonusStatsSchema = z
 
 const teamOptSchema = z.object({
   attacks: attacksSchema,
+  rotationBuffs: z.unknown().optional().transform(parseRotationBuffs),
   keep: zodFilteredArray(allCharacterKeys, []),
   useOtherChars: zodBoolean(false),
   // (absent when empty: a result found before the list existed is not "found with other settings")
@@ -324,7 +326,6 @@ const teamOptSchema = z.object({
         .union([z.literal(9), z.literal(10)])
         .optional()
         .catch(undefined),
-      fullSearch: z.boolean().optional().catch(undefined),
       standard: z
         .unknown()
         .optional()

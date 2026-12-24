@@ -13,7 +13,7 @@ import {
   useDBMeta,
   useOptConfig,
 } from '@genshin-optimizer/gi/db-ui'
-import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
+import { SlotIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import type {
   MainStatPiece,
   MainStatValueResult,
@@ -26,13 +26,14 @@ import {
   DataContext,
   extraStatsTarget,
   getTeamDataCalc,
+  mainStatCaption,
   mainStatValueOf,
   StatWithUnit,
-  statName,
+  statLabel,
   substatValueOf,
 } from '@genshin-optimizer/gi/ui'
 import type { RollSize } from '@genshin-optimizer/gi/util'
-import { artDisplayValue } from '@genshin-optimizer/gi/util'
+import { artFigureText } from '@genshin-optimizer/gi/util'
 import { prod } from '@genshin-optimizer/gi/wr'
 import AddIcon from '@mui/icons-material/Add'
 import RemoveIcon from '@mui/icons-material/Remove'
@@ -44,6 +45,7 @@ import {
   ToggleButton,
   Typography,
 } from '@mui/material'
+import type { TFunction } from 'i18next'
 import { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRotationIssueText, useRotationTarget } from '../../RotationTarget'
@@ -57,13 +59,11 @@ const compact = new Intl.NumberFormat('en-US', {
   maximumSignificantDigits: 3,
 })
 const plain = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
-/** +4.9K / +962 / +0.4 */
+const figure = (n: number) => plain.format(n < 100 ? n : Math.round(n))
+/** +42.8K / +8,936 / +0.4 */
 function signed(n: number) {
-  const s =
-    Math.abs(n) < 10_000
-      ? plain.format(Math.abs(n))
-      : compact.format(Math.abs(n))
-  return `${n < 0 ? '−' : '+'}${s}`
+  const size = Math.abs(n)
+  return `${n < 0 ? '−' : '+'}${size < 10_000 ? figure(size) : compact.format(size)}`
 }
 
 type Mode = 'sub' | 'main'
@@ -110,10 +110,14 @@ export function useStatValues({
   const rotationTime = rotation?.rotationTime ?? 1
   // (a rotation target with nothing to optimize says why instead)
   const rotationIssue = useRotationIssueText()
-  const [result, setResult] = useState<{
-    sub: SubstatValueResult | undefined
-    main: MainStatValueResult | undefined
-  } | null>()
+  const [result, setResult] = useState<
+    | {
+        sub: SubstatValueResult | undefined
+        main: MainStatValueResult | undefined
+      }
+    | null
+    | undefined
+  >(optimizationTarget && !rotationIssue ? undefined : null)
   useEffect(() => {
     if (!optimizationTarget || !dataContext || rotationIssue) {
       setResult(null)
@@ -276,7 +280,8 @@ export function SubstatValueCard({
                 ))}
         </Typography>
       ) : result === undefined ? (
-        <Skeleton variant="rounded" height={160} />
+        // (as tall as the usual list: what is under it does not move when it comes in)
+        <Skeleton variant="rounded" sx={{ height: { xs: 672, sm: 435 } }} />
       ) : mode === 'main' ? (
         result.main && <MainStatList result={result.main} />
       ) : (
@@ -341,12 +346,19 @@ function pct(share: number) {
 const gainRowSx = {
   display: 'grid',
   gridTemplateColumns:
-    'minmax(8.5rem, 1.4fr) auto minmax(2.5rem, 1fr) 4.75rem 4.75rem',
+    'minmax(9.25rem, 1.4fr) auto minmax(2.5rem, 1fr) 4.75rem 4.75rem',
   alignItems: 'center',
   columnGap: 1.25,
   '@container (max-width: 460px)': {
     gridTemplateColumns: 'minmax(0, 1fr) auto 4.75rem 4.75rem',
     '& .sv-bar': { gridColumn: '1 / -1', gridRow: 2, mt: 0.5 },
+  },
+  '@container (max-width: 380px)': {
+    gridTemplateColumns: 'auto minmax(0, 1fr) 3.75rem 3.75rem',
+    rowGap: 0.5,
+    '& .sv-name': { gridColumn: '1 / 3' },
+    '& .sv-rolls': { gridColumn: 1, gridRow: 2 },
+    '& .sv-bar': { gridColumn: '2 / -1', gridRow: 2, mt: 0 },
   },
 } as const
 
@@ -433,10 +445,18 @@ function GainList({
                 ...gainRowSx['@container (max-width: 460px)'],
                 '& .sv-bar': { display: 'none' },
               },
+              '@container (max-width: 380px)': {
+                ...gainRowSx['@container (max-width: 380px)'],
+                '& .sv-bar, & .sv-rolls': { display: 'none' },
+              },
             }}
           >
-            <span>{t('substatValue.colStat', 'Substat')}</span>
-            <span>{t('substatValue.colRolls', 'Rolls')}</span>
+            <span className="sv-name">
+              {t('substatValue.colStat', 'Substat')}
+            </span>
+            <span className="sv-rolls">
+              {t('substatValue.colRolls', 'Rolls')}
+            </span>
             <span className="sv-bar" />
             <span>{t('substatValue.colTotal', 'Total')}</span>
             <span
@@ -469,7 +489,7 @@ function GainList({
                     ...gainRowSx,
                     px: 1,
                     py: 0.75,
-                    borderRadius: 1.5,
+                    borderRadius: 1,
                     opacity: gain > 0 || next > 0 ? 1 : 0.55,
                     ...(isBestTotal && {
                       bgcolor: alpha(theme.palette.primary.main, 0.1),
@@ -477,7 +497,7 @@ function GainList({
                     }),
                   })}
                 >
-                  <Box sx={{ minWidth: 0 }}>
+                  <Box className="sv-name" sx={{ minWidth: 0 }}>
                     <Typography
                       variant="body2"
                       component="div"
@@ -494,7 +514,7 @@ function GainList({
                     >
                       {t('substatValue.perRoll', {
                         defaultValue: '+{{value}} total',
-                        value: `${artDisplayValue(toPercent(added, key), unit)}${unit}`,
+                        value: `${artFigureText(toPercent(added, key), unit)}${unit}`,
                       })}
                     </Typography>
                   </Box>
@@ -575,27 +595,32 @@ function GainList({
           )}
         </Typography>
       )}
-      <Typography variant="caption" color="text.secondary">
-        {t('substatValue.captionRolls', {
-          defaultValue:
-            '{{size}} {{rarity}}★ rolls on top of this build (target now {{base}}); set the rolls per substat with − and +.',
-          size: sizeName.charAt(0).toUpperCase() + sizeName.slice(1),
-          rarity,
-          base: plain.format(base),
-        })}
+      <Typography
+        variant="caption"
+        component="div"
+        color="text.secondary"
+        sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 2.5 }}
+      >
+        <span>
+          {t('substatValue.basis', {
+            defaultValue: '{{size}} {{rarity}}★ rolls · target now {{base}}',
+            size: sizeName.charAt(0).toUpperCase() + sizeName.slice(1),
+            rarity,
+            base: figure(base),
+          })}
+        </span>
         {!!unused.length && (
-          <>
-            {' '}
+          <span>
             {t('substatValue.unused', 'Not used by this target:')}{' '}
-            {unused.map((k) => `${statName(k)}${getUnitStr(k)}`).join(' · ')}
-          </>
+            {unused.map(statLabel).join(' · ')}
+          </span>
         )}
       </Typography>
     </Box>
   )
 }
 
-/** "Best next roll: Crit DMG #3 +2.10%" */
+/** "Best next roll: CRIT DMG #3 +2.10%" */
 function BestChip({
   label,
   statKey,
@@ -615,7 +640,7 @@ function BestChip({
         gap: 0.75,
         px: 1.25,
         py: 0.5,
-        borderRadius: 2,
+        borderRadius: 1,
         bgcolor: alpha(theme.palette.primary.main, 0.1),
         boxShadow: `inset 0 0 0 1px ${alpha(theme.palette.primary.main, 0.3)}`,
       })}
@@ -624,8 +649,7 @@ function BestChip({
         {label}
       </Typography>
       <Typography variant="body2" component="span" sx={{ fontWeight: 600 }}>
-        {statName(statKey)}
-        {getUnitStr(statKey)}
+        {statLabel(statKey)}
       </Typography>
       <Typography variant="caption" color="text.secondary">
         {detail}
@@ -658,11 +682,12 @@ function RollStepper({
   const { t } = useTranslation('page_character_optimize')
   return (
     <Box
+      className="sv-rolls"
       sx={(theme) => ({
         display: 'inline-flex',
         alignItems: 'center',
         height: 28,
-        borderRadius: 2,
+        borderRadius: 1,
         border: `1px solid ${alpha(custom ? theme.palette.primary.main : theme.palette.text.primary, custom ? 0.55 : 0.14)}`,
       })}
     >
@@ -710,6 +735,7 @@ function MainStatList({
   result: MainStatValueResult
 }) {
   const { t } = useTranslation(['page_character_optimize', 'artifact'])
+  const { t: tk } = useTranslation('page_team')
   return (
     <Box
       data-main-stat-value-base={base}
@@ -766,7 +792,7 @@ function MainStatList({
                       gap: 1,
                       px: 1,
                       py: 0.5,
-                      borderRadius: 1.5,
+                      borderRadius: 1,
                       ...(current && {
                         bgcolor: alpha(theme.palette.primary.main, 0.1),
                         boxShadow: `inset 0 0 0 1px ${alpha(theme.palette.primary.main, 0.35)}`,
@@ -783,13 +809,14 @@ function MainStatList({
                         fontWeight: current ? 600 : 500,
                       }}
                     >
-                      <StatWithUnit statKey={option.key} />
+                      <Box component="span" sx={{ mr: 0.75 }}>
+                        <StatIcon
+                          statKey={option.key}
+                          iconProps={iconInlineProps}
+                        />
+                      </Box>
+                      {mainStatCaption(option.key, tk as unknown as TFunction)}
                     </Typography>
-                    {option.current && (
-                      <Typography variant="caption" color="text.secondary">
-                        {t('statValue.current', 'current')}
-                      </Typography>
-                    )}
                     <Typography
                       variant="body2"
                       sx={{
@@ -802,9 +829,11 @@ function MainStatList({
                             : 'text.secondary',
                       }}
                     >
-                      {unchanged || !Number.isFinite(share)
-                        ? '±0%'
-                        : `${share > 0 ? '+' : '−'}${Math.abs(share).toFixed(2)}%`}
+                      {current
+                        ? t('statValue.current', 'current')
+                        : unchanged || !Number.isFinite(share)
+                          ? '±0%'
+                          : `${share > 0 ? '+' : '−'}${Math.abs(share).toFixed(2)}%`}
                     </Typography>
                   </Box>
                 )

@@ -1,8 +1,4 @@
-import {
-  aboveBottomBar,
-  CardThemed,
-  ModalWrapper,
-} from '@genshin-optimizer/common/ui'
+import { CardThemed, Fold, ModalWrapper } from '@genshin-optimizer/common/ui'
 import type {
   BurstCadence,
   BurstMemberConfig,
@@ -32,13 +28,12 @@ import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import {
   ArtifactSetName,
+  showUndoToast,
   statName,
-  Toast,
   useNumWorkers,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
@@ -53,7 +48,6 @@ import {
   ButtonBase,
   Checkbox,
   CircularProgress,
-  Collapse,
   IconButton,
   InputBase,
   LinearProgress,
@@ -88,6 +82,7 @@ import {
 } from './rotationScenarioRun'
 import type { RotationSearchBase } from './rotationSearchSource'
 import {
+  keepRotations,
   kqmRotationId,
   playedRotationKey,
   useRotationSettings,
@@ -200,7 +195,6 @@ export function RotationCompareButton({
 }) {
   const { t } = useTranslation('page_team')
   const [open, setOpen] = useState(false)
-  const [toast, setToast] = useState<string>()
   const written = !!text.trim()
   const hasBase = base?.tab === tab
   const ready = hasBase && written && !disabled
@@ -307,25 +301,12 @@ export function RotationCompareButton({
           rankingBonusStats={rankingBonusStats}
           savedOverride={savedOverride}
           onClose={() => setOpen(false)}
-          onApplied={(appliedText, label) => {
+          onApplied={(appliedText) => {
             onApplied?.(appliedText)
-            setToast(label)
             setOpen(false)
           }}
         />
       )}
-      <Toast
-        open={!!toast}
-        onClose={() => setToast(undefined)}
-        duration={4000}
-        id={toast}
-        sx={{ bottom: { xs: aboveBottomBar(8), sm: aboveBottomBar(24) } }}
-        icon={<CheckCircleOutlineRoundedIcon />}
-        message={t('teamOpt.compare.appliedToast', {
-          defaultValue: 'Applied scenario: {{label}}',
-          label: toast,
-        })}
-      />
     </>
   )
 }
@@ -363,7 +344,7 @@ function RotationCompareDialog({
     frameData: FrameData
   }
   onClose: () => void
-  onApplied: (text: string, label: string) => void
+  onApplied: (text: string) => void
 }) {
   const { t, i18n } = useTranslation('page_team')
   const database = useDatabase()
@@ -719,28 +700,23 @@ function RotationCompareDialog({
   const handleApply = (sc: RotationScenario) => {
     const result = results[sc.id]
     if (!result || result.error || sc.isBaseline) return
-    if (
-      !window.confirm(
+    const undo = keepRotations(ctx.database, ctx.teamId)
+    if (!applyRotationScenario({ ctx, scenario: sc, setTeamOpt })) return
+    onApplied(sc.text)
+    showUndoToast({
+      message: t('teamOpt.compare.appliedToast', {
+        defaultValue: 'Applied scenario: {{label}}',
+        label: scenarioTitle(t, sc, names, varyingMembers),
+      }),
+      detail:
         result.unmetCount > 0
           ? t(
-              'teamOpt.compare.applyUnmet',
-              'This build has unmet requirements. Replace the written rotation and ER targets anyway? Equipment stays as it is.'
+              'teamOpt.compare.unmetTip',
+              'No build met all ER or stat requirements for this scenario.'
             )
-          : t(
-              'teamOpt.compare.applyChange',
-              'Replace the written rotation and ER targets with this scenario? Equipment stays as it is.'
-            )
-      )
-    )
-      return
-    const ok = applyRotationScenario({
-      ctx,
-      scenario: sc,
-      setTeamOpt,
+          : undefined,
+      undo,
     })
-    if (ok) {
-      onApplied(sc.text, scenarioTitle(t, sc, names, varyingMembers))
-    }
   }
 
   const canRun = enabledScenarios.length >= 2 && !hasInvalidInstead && !running
@@ -767,7 +743,7 @@ function RotationCompareDialog({
         sx={{
           bgcolor: giTokens.panel,
           border: { xs: 0, sm: `1px solid ${tokens.hairlineStrong}` },
-          borderRadius: { xs: 0, sm: tokens.radius.panel },
+          borderRadius: { xs: 0, sm: 2 },
           display: 'flex',
           flexDirection: 'column',
           height: { xs: '100dvh', sm: 'auto' },
@@ -1008,7 +984,7 @@ function RotationCompareDialog({
             )}
 
             {/* Optional custom rotation form */}
-            <Collapse in={addingCustom} timeout={180}>
+            <Fold in={addingCustom}>
               <Box
                 sx={{
                   ...insetSx,
@@ -1079,7 +1055,7 @@ function RotationCompareDialog({
                   </Button>
                 </Box>
               </Box>
-            </Collapse>
+            </Fold>
           </Box>
 
           {hasInvalidInstead && (
@@ -2166,7 +2142,7 @@ function ScenarioRow({
       </Box>
 
       {/* Expanded breakdown: separated rotation inset + structured 4-column member table + waits */}
-      <Collapse in={expanded} timeout={180}>
+      <Fold in={expanded}>
         <Box
           sx={{
             px: { xs: 1.5, sm: 2 },
@@ -2553,7 +2529,7 @@ function ScenarioRow({
             </Box>
           )}
         </Box>
-      </Collapse>
+      </Fold>
     </Box>
   )
 }

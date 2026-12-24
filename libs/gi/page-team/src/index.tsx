@@ -1,4 +1,8 @@
-import { CardThemed, useTitle } from '@genshin-optimizer/common/ui'
+import { useTitle } from '@genshin-optimizer/common/ui'
+import {
+  followAssumedRotation,
+  memberPage,
+} from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { GeneratedBuild } from '@genshin-optimizer/gi/db'
@@ -14,8 +18,12 @@ import {
   useTeam,
   useTeamChar,
 } from '@genshin-optimizer/gi/db-ui'
-import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
 import {
+  preloadNamespaces,
+  teamPageNamespaces,
+} from '@genshin-optimizer/gi/i18n'
+import {
+  BuffsByHandContext,
   type ChartData,
   DataContext,
   type dataContextObj,
@@ -23,6 +31,7 @@ import {
   GraphContext,
   type GraphContextObj,
   OptTargetWrapper,
+  provideMemberPages,
   useTeamDataNoContext,
 } from '@genshin-optimizer/gi/ui'
 import { Box, Skeleton } from '@mui/material'
@@ -43,21 +52,26 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom'
+import { GearRatingProvider } from './Benchmark/GearRatingProvider'
+import { AssumingRotation } from './Benchmark/usefulStats'
 import type { BuildTcContexObj, SetBuildTcAction } from './BuildTcContext'
 import { BuildTcContext } from './BuildTcContext'
 import { BuildStudioHost } from './CharacterDisplay/BuildStudio'
 import Content from './CharacterDisplay/Content'
 import { RotationTargetProvider } from './CharacterDisplay/RotationTarget'
 import { kqmTheorycraftingEnabled } from './featureFlags'
-import { TeamBuildCardButton } from './TeamBuildCardButton'
-import { TeamBuildsCardButton } from './TeamBuildsCardButton'
 import TeamCharacterSelector from './TeamCharacterSelector'
 import TeamBuildWorkspace from './TeamOptimize'
-import TeamSetting from './TeamSetting'
+import { useAssumedRotation } from './TeamOptimize/useAssumedRotation'
+import TeamPage from './TeamPage'
+
+provideMemberPages({ memberPage, followAssumedRotation })
 
 /** `/teams/:teamId/optimize`: Team Optimize (no character key is lowercase) */
 const TEAM_OPT_PATH = 'optimize'
 const KQM_PATH = 'kqm'
+/** `/teams/:teamId/:characterKey/optimize`: a member's own */
+const OPTIMIZE_TAB = 'optimize'
 
 export default function PageTeam() {
   const { teamId } = useParams<{ teamId?: string }>()
@@ -139,20 +153,7 @@ function Page({
   // sets) at once. Otherwise they are fetched one network round trip at a time as the nested
   // sheets render (12 sequential rounds for a 4-character team).
   useMemo(() => {
-    const namespaces = [
-      'charNames_gen',
-      'page_character',
-      'page_team',
-      'tooltips_gen',
-      'sheet_gen',
-      'sheet',
-      'teams_gen',
-      'elementalResonance_gen',
-      'reaction_gen',
-      'weaponNames_gen',
-      'build',
-      'loadout',
-    ]
+    const namespaces = [...teamPageNamespaces]
     for (const datum of loadoutData) {
       if (!datum) continue
       const charKey = database.teamChars.get(datum.teamCharId)?.key
@@ -187,7 +188,7 @@ function Page({
         ? t(
             `charNames_gen:${charKeyToLocGenderedCharKey(characterKey, gender)}`
           )
-        : t('page_team:teamSettings.tab.team')
+        : t('page_team:teamSettings.tab.teamShort', 'Team')
       const tabName = tab
         ? t(`page_character:tabs.${tab}`)
         : characterKey
@@ -211,9 +212,26 @@ function Page({
       }
     }, [teamId, team, teamCharId, teamChar, loadoutDatum])
 
-  const teamData = useTeamDataNoContext(teamId, teamCharId ?? '')
+  const onOptimize = tab === OPTIMIZE_TAB
+  // (the team's own page: as its first member's pages, so that rules and the rotation count)
+  const teamData = useTeamDataNoContext(
+    teamId,
+    teamCharId ??
+      (isTeamBuild
+        ? ''
+        : (loadoutData.find((datum) => datum)?.teamCharId ?? '')),
+    0,
+    undefined,
+    undefined,
+    onOptimize && !!characterKey && !!team.buffsByHand?.[characterKey]?.length
+  )
   const { target: charUIData } =
     (characterKey && teamData?.[characterKey]) ?? {}
+  const assuming = useAssumedRotation(
+    teamId,
+    teamData,
+    isTeamBuild ? 'never' : teamCharId ? 'now' : 'idle'
+  )
 
   const dataContextValue: dataContextObj | undefined = useMemo(() => {
     if (!teamData || !charUIData) return undefined
@@ -225,61 +243,42 @@ function Page({
   }, [charUIData, teamData])
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-      {/* the team's name, actions and members sit on the page like every page header; the card
-          below holds the open member's tabs and content */}
-      <TeamCharacterSelector
-        teamId={teamId}
-        characterKey={characterKey}
-        tab={tab}
-        teamBuildMode={isKqm ? 'kqm' : isTeamOpt ? 'inventory' : undefined}
-        actions={
-          // a member's tab: its build card, among the header's actions
-          !isTeamBuild &&
-          teamCharacterContextValue &&
-          dataContextValue && (
-            <TeamCharacterContext.Provider value={teamCharacterContextValue}>
-              <DataContext.Provider value={dataContextValue}>
-                <TeamBuildCardButton />
-                <TeamBuildsCardButton teamId={teamId} />
-              </DataContext.Provider>
-            </TeamCharacterContext.Provider>
-          )
-        }
-      />
-      {/* `clip` still clips to the rounded corners but, unlike `hidden`, is not a scroll
-          container, so sticky bars inside (the optimizer's generate bar) stick to the window */}
-      {/* Team optimize and KQM: their sections are panels of their own, straight on the page */}
-      {isTeamBuild ? (
-        <TeamBuildWorkspace
-          key={teamId}
+    <AssumingRotation.Provider value={assuming}>
+      <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+        <TeamCharacterSelector
           teamId={teamId}
-          teamData={teamData}
-          mode={isKqm ? 'kqm' : 'inventory'}
+          characterKey={characterKey}
+          tab={tab}
+          teamBuildMode={isKqm ? 'kqm' : isTeamOpt ? 'inventory' : undefined}
         />
-      ) : (
-        <CardThemed sx={{ '@supports (overflow: clip)': { overflow: 'clip' } }}>
-          {teamCharacterContextValue ? (
-            dataContextValue ? (
-              <TeamCharacterContext.Provider value={teamCharacterContextValue}>
-                <DataContext.Provider value={dataContextValue}>
-                  <InnerContent tab={tab} />
-                </DataContext.Provider>
-              </TeamCharacterContext.Provider>
-            ) : (
-              fallback
-            )
-          ) : (
-            <TeamSetting teamId={teamId} teamData={teamData} />
-          )}
-        </CardThemed>
-      )}
-    </Box>
+        {isTeamBuild ? (
+          <TeamBuildWorkspace
+            key={teamId}
+            teamId={teamId}
+            teamData={teamData}
+            mode={isKqm ? 'kqm' : 'inventory'}
+          />
+        ) : !teamCharacterContextValue ? (
+          <TeamPage teamId={teamId} teamData={teamData} />
+        ) : dataContextValue && !assuming ? (
+          <TeamCharacterContext.Provider value={teamCharacterContextValue}>
+            <DataContext.Provider value={dataContextValue}>
+              <BuffsByHandContext.Provider value={onOptimize}>
+                <InnerContent tab={tab} />
+              </BuffsByHandContext.Provider>
+            </DataContext.Provider>
+          </TeamCharacterContext.Provider>
+        ) : (
+          fallback
+        )}
+      </Box>
+    </AssumingRotation.Provider>
   )
 }
 function InnerContent({ tab }: { tab?: string }) {
   const database = useDatabase()
   const {
+    teamId,
     teamCharId,
     teamChar: { key: characterKey },
     loadoutDatum,
@@ -347,20 +346,13 @@ function InnerContent({ tab }: { tab?: string }) {
           <FormulaDataWrapper>
             <OptTargetWrapper>
               <RotationTargetProvider>
-                <Routes>
-                  <Route path=":characterKey">
-                    <Route
-                      path="*"
-                      index
-                      element={
-                        <Content
-                          key={`${characterKey}${loadoutDatum.teamCharId}${loadoutDatum.buildType === 'tc' ? loadoutDatum.buildTcId : loadoutDatum.buildId}`}
-                          tab={tab}
-                        />
-                      }
-                    />
-                  </Route>
-                </Routes>
+                <GearRatingProvider teamId={teamId} characterKey={characterKey}>
+                  <Routes>
+                    <Route path=":characterKey">
+                      <Route path="*" index element={<Content tab={tab} />} />
+                    </Route>
+                  </Routes>
+                </GearRatingProvider>
               </RotationTargetProvider>
             </OptTargetWrapper>
           </FormulaDataWrapper>

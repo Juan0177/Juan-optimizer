@@ -1,6 +1,7 @@
 export type { ArtifactMeta, RollSize, SubstatMeta } from './artifact'
 export {
   artDisplayValue,
+  artFigureText,
   artifactFilterConfigs,
   artifactSortConfigs,
   artifactSortMap,

@@ -42,6 +42,8 @@ function catTotalObj<T extends CatTotalKey>(
 
 function catTotalToStringObj<T extends CatTotalKey>(tot: Record<T, Entry>) {
   return objMap(tot, ({ total, current }) =>
-    current === total ? `${total}` : `${current}/${total}`
+    current === total
+      ? total.toLocaleString()
+      : `${current.toLocaleString()}/${total.toLocaleString()}`
   ) as Record<T, string>
 }

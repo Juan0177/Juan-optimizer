@@ -1,19 +1,18 @@
-import { CardThemed, InfoTooltip } from '@genshin-optimizer/common/ui'
 import TuneIcon from '@mui/icons-material/Tune'
 import type { ButtonProps } from '@mui/material'
 import {
   Box,
   Button,
-  CardContent,
   FormControlLabel,
   Switch,
   Typography,
 } from '@mui/material'
 import type { ReactNode } from 'react'
+import { numSx, Panel, type } from '../../../../TeamOptimize/ui'
 
 /**
- * A settings card of the Optimize tab: a title row (optional info tooltip, a quiet summary such as
- * "472 of 661", and one action), then the body. Same look as the Artifact sets summary card.
+ * A panel of settings: a title row (with its ⓘ, a quiet summary such as "472 of 661", and one
+ * action), then the body.
  */
 export function SettingsCard({
   title,
@@ -29,28 +28,29 @@ export function SettingsCard({
   children?: ReactNode
 }) {
   return (
-    <CardThemed bgt="light">
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-        <Box
-          sx={{ display: 'flex', alignItems: 'center', gap: 1, minHeight: 30 }}
-        >
-          <Typography sx={{ fontWeight: 600 }}>{title}</Typography>
-          {info && <InfoTooltip title={info} />}
-          <Box sx={{ flexGrow: 1 }} />
-          {summary && (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}
-            >
-              {summary}
-            </Typography>
-          )}
-          {action}
+    <Panel
+      title={title}
+      info={info}
+      actions={
+        (summary || action) && (
+          <>
+            {summary && (
+              <Typography component="span" sx={{ ...type.label, ...numSx }}>
+                {summary}
+              </Typography>
+            )}
+            {action}
+          </>
+        )
+      }
+      sx={children ? undefined : { '& > :first-of-type': { mb: 0 } }}
+    >
+      {children && (
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+          {children}
         </Box>
-        {children}
-      </CardContent>
-    </CardThemed>
+      )}
+    </Panel>
   )
 }
 

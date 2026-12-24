@@ -170,7 +170,7 @@ describe('what a KQM family was run under', () => {
       { edits: {}, swapFrames: 18 }
     )
     expect(shown).toContain('Buffs: ATK +20%')
-    expect(shown).toContain('Anastasya: Crit Rate −5%')
+    expect(shown).toContain('Anastasya: CRIT Rate −5%')
     expect(shown.join()).not.toMatch(/Danica|Elemental Mastery/)
     expect(shown).toContain('Ping 150 ms')
     expect(notes({}, {}, { edits: {}, pingMs: 80, swapFrames: 10 })).toContain(

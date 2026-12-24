@@ -156,7 +156,11 @@ export function ArtifactPoolCard({
 
 /** The character's multi-optimization targets (name and size of each), with Edit opening the editor. */
 export function MultiTargetCard() {
-  const { t } = useTranslation(['page_character_optimize', 'common'])
+  const { t } = useTranslation([
+    'page_character_optimize',
+    'page_character',
+    'common',
+  ])
   const [show, onShow, onClose] = useBoolState()
   const {
     teamChar: { customMultiTargets },
@@ -201,7 +205,11 @@ export function MultiTargetCard() {
                       fontVariantNumeric: 'tabular-nums',
                     }}
                   >
-                    {t('settings.targets', { count: targets.length })}
+                    {t('page_character:customTargets.hits', {
+                      defaultValue_one: '{{count}} hit',
+                      defaultValue_other: '{{count}} hits',
+                      count: targets.length,
+                    })}
                   </Typography>
                 </Box>
               ))}

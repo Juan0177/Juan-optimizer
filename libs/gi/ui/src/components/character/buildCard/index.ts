@@ -2,7 +2,9 @@ export * from './BuildCardButton'
 export type { BuildCardData, BuildCardGear } from './buildCardData'
 export {
   buildTcCardGear,
+  isMadePiece,
   makeBuildCardData,
+  piecesKnown,
   rollColorsOf,
   rvKeysOf,
   tcPieces,

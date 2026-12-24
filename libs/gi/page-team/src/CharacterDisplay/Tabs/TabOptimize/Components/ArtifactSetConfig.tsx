@@ -6,17 +6,20 @@ import {
 } from '@genshin-optimizer/common/ui'
 import {
   deepClone,
-  deletePropPath,
   evalIfFunc,
   isIn,
-  layeredAssignment,
   objKeyMap,
-  objPathValue,
 } from '@genshin-optimizer/common/util'
+import type {
+  MemberPage,
+  MemberPageState,
+} from '@genshin-optimizer/engine/team'
+import { memberPage, setMemberPageState } from '@genshin-optimizer/engine/team'
 import { artifactDefIcon } from '@genshin-optimizer/gi/assets'
 import type {
   ArtifactSetKey,
   ArtifactSlotKey,
+  CharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSetKeys,
@@ -39,8 +42,14 @@ import { getArtSheet } from '@genshin-optimizer/gi/sheets'
 import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
-import type { dataContextObj } from '@genshin-optimizer/gi/ui'
-import { ArtifactSetName, DataContext } from '@genshin-optimizer/gi/ui'
+import type { BuffOption, dataContextObj } from '@genshin-optimizer/gi/ui'
+import {
+  ArtifactSetName,
+  buffStateName,
+  buffStateTip,
+  DataContext,
+  showUndoToast,
+} from '@genshin-optimizer/gi/ui'
 import { UIData } from '@genshin-optimizer/gi/uidata'
 import { setKeysByRarities } from '@genshin-optimizer/gi/util'
 import { constant } from '@genshin-optimizer/gi/wr'
@@ -49,13 +58,12 @@ import AutoModeIcon from '@mui/icons-material/AutoMode'
 import CheckIcon from '@mui/icons-material/Check'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import SearchIcon from '@mui/icons-material/Search'
-import TuneIcon from '@mui/icons-material/Tune'
 import {
   alpha,
   Box,
   Button,
   ButtonBase,
-  CardContent,
+  Divider,
   InputAdornment,
   Menu,
   MenuItem,
@@ -93,8 +101,14 @@ import {
   tokens,
   type,
 } from '../../../../TeamOptimize/ui'
+import {
+  SettingsCard,
+  SettingsCardButton,
+  SummaryList,
+  SummaryRow,
+} from './SettingsCard'
 
-type View = 'owned' | 'all' | 'effects'
+type View = 'owned' | 'all' | 'byHand'
 type SetInfo = {
   setKey: ArtifactSetKey
   slotCount: Record<ArtifactSlotKey, number>
@@ -123,8 +137,27 @@ const conditionalsBySet = Object.fromEntries(
   configurableSetKeys.map((setKey) => [setKey, getConditionals(setKey)])
 ) as Record<ArtifactSetKey, ReturnType<typeof getConditionals>>
 
+/** A member's set effects (`[set, condition]`) set by hand to something else than is worked out */
+export const setEffectsByHand = (
+  page: MemberPage | undefined,
+  characterKey: CharacterKey,
+  conditional: object,
+  /** Those the rotation times for any set: a switch for one doesn't count */
+  timed?: ReadonlySet<string>
+) =>
+  allArtifactSetKeys.flatMap((setKey) =>
+    Object.keys(
+      (conditional as Partial<Record<string, object>>)[setKey] ?? {}
+    ).flatMap((cond): [ArtifactSetKey, string][] =>
+      !timed?.has(`${setKey}.${cond}`) &&
+      page?.stateOf({ owner: characterKey, path: [setKey, cond] }).byHand
+        ? [[setKey, cond]]
+        : []
+    )
+  )
+
 /**
- * Which artifact set bonuses the optimizer may use, and the conditional set effects to apply. A
+ * Which artifact set bonuses the optimizer may use, and the state it counts their effects in. A
  * summary card opens a dialog with one row per set. Mixed builds (pieces of no bonus) are always
  * considered: the optimizer keeps them only when they are better.
  */
@@ -138,19 +171,27 @@ export default function ArtifactSetConfig({
   /** Only the dialog, open at once (e.g. from a summary elsewhere): closing it calls `onDialogClose` */
   dialogOnly?: boolean
   onDialogClose?: () => void
-  /**
-   * The effects (`set.condition`) Team optimize's rotation times: shown as such, not switched, and
-   * not counted as on
-   */
+  /** The effects (`set.condition`) Team optimize's rotation times: shown as such, not switched */
   timed?: ReadonlySet<string>
 }) {
   const { t } = useTranslation(['page_character_optimize', 'artifactNames_gen'])
   const dataContext = useContext(DataContext)
   const database = useDatabase()
   const {
+    teamId,
     teamChar: { key: charKey, conditional, optConfigId },
     teamCharId,
   } = useContext(TeamCharacterContext)
+  const { data } = dataContext
+  // (`conditional`: at once on a click, before the team is worked out again)
+  const page = useMemo(
+    () => memberPage(database, teamId, charKey),
+    [database, teamId, charKey, conditional, data]
+  )
+  const byHand = useMemo(
+    () => setEffectsByHand(page, charKey, conditional, timed),
+    [page, charKey, conditional, timed]
+  )
   const { artSetExclusion } = useOptConfig(optConfigId)!
   const [open, setOpen] = useState(!!dialogOnly)
   const onOpen = useCallback(() => setOpen(true), [])
@@ -172,20 +213,6 @@ export default function ArtifactSetConfig({
     new Set(database.arts.values.map((a) => a.setKey))
   )
 
-  const condCountBySet = useMemo(
-    () =>
-      Object.fromEntries(
-        allArtifactSetKeys.map((setKey) => [
-          setKey,
-          Object.keys(conditional[setKey] ?? {}).filter(
-            (cond) => !timed?.has(`${setKey}.${cond}`)
-          ).length,
-        ])
-      ) as Record<ArtifactSetKey, number>,
-    [conditional, timed]
-  )
-  const condTotal = Object.values(condCountBySet).filter(Boolean).length
-
   const describe = (allowed: ArtifactSetKey[]) =>
     allowed.length === total
       ? t('artSetConfig.summary.anySet')
@@ -203,75 +230,55 @@ export default function ArtifactSetConfig({
   return (
     <>
       {!dialogOnly && (
-        <CardThemed bgt="light">
-          <CardContent
-            sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Typography sx={{ fontWeight: 600, flexGrow: 1 }}>
-                {t('artSetConfig.heading')}
-              </Typography>
-              <Button
-                size="small"
-                variant="outlined"
-                color="inherit"
-                startIcon={<TuneIcon />}
-                onClick={onOpen}
-                disabled={disabled}
-              >
-                {t('artSetConfig.edit')}
-              </Button>
-            </Box>
-            <Box
-              component="dl"
-              sx={{
-                m: 0,
-                display: 'grid',
-                gridTemplateColumns: 'auto 1fr',
-                columnGap: 2,
-                rowGap: 0.5,
-                '& dt': { color: 'text.secondary' },
-                '& dd': { m: 0, textAlign: 'right' },
-              }}
-            >
+        <SettingsCard
+          title={t('artSetConfig.heading')}
+          action={
+            <SettingsCardButton onClick={onOpen} disabled={disabled}>
+              {t('artSetConfig.edit')}
+            </SettingsCardButton>
+          }
+        >
+          <SummaryList>
+            <SummaryRow
+              label={t('artSetConfig.summary.fourPc')}
+              value={describe(allowed4)}
+            />
+            <SummaryRow
+              label={t('artSetConfig.summary.twoPc')}
+              value={describe(allowed2)}
+            />
+            {!!artSetExclusion.twoTwo?.length && (
               <SummaryRow
-                label={t('artSetConfig.summary.fourPc')}
-                value={describe(allowed4)}
+                label={t('artSetConfig.shapes.twoTwo', '2-piece + 2-piece')}
+                value={t('artSetConfig.summary.mixedNone')}
               />
-              <SummaryRow
-                label={t('artSetConfig.summary.twoPc')}
-                value={describe(allowed2)}
-              />
-              {!!artSetExclusion.twoTwo?.length && (
-                <SummaryRow
-                  label={t('artSetConfig.shapes.twoTwo', '2-piece + 2-piece')}
-                  value={t('artSetConfig.summary.mixedNone')}
-                />
-              )}
-              {!!artSetExclusion.mixed?.length && (
-                <SummaryRow
-                  label={t('artSetConfig.shapes.mixed', 'Mixed pieces')}
-                  value={t('artSetConfig.summary.mixedNone')}
-                />
-              )}
-              <SummaryRow
-                label={t('artSetConfig.summary.effects')}
-                value={
-                  condTotal
-                    ? t('artSetConfig.summary.effectsOn', { count: condTotal })
-                    : t('artSetConfig.summary.effectsNone')
-                }
-              />
-            </Box>
-            {forced && (
-              <Typography variant="caption" color="text.secondary">
-                {t('artSetConfig.summary.forced', {
-                  name: t(`artifactNames_gen:${forced}`),
-                })}
-              </Typography>
             )}
-          </CardContent>
-        </CardThemed>
+            {!!artSetExclusion.mixed?.length && (
+              <SummaryRow
+                label={t('artSetConfig.shapes.mixed', 'Mixed pieces')}
+                value={t('artSetConfig.summary.mixedNone')}
+              />
+            )}
+            <SummaryRow
+              label={t('artSetConfig.summary.effects')}
+              value={
+                byHand.length
+                  ? t('artSetConfig.summary.effectsByHand', {
+                      defaultValue: '{{count}} by hand',
+                      count: byHand.length,
+                    })
+                  : t('artSetConfig.summary.effectsAuto', 'Automatic')
+              }
+            />
+          </SummaryList>
+          {forced && (
+            <Typography variant="caption" color="text.secondary">
+              {t('artSetConfig.summary.forced', {
+                name: t(`artifactNames_gen:${forced}`),
+              })}
+            </Typography>
+          )}
+        </SettingsCard>
       )}
 
       <ModalWrapper
@@ -291,14 +298,14 @@ export default function ArtifactSetConfig({
             <SetConfigDialog
               charKey={charKey}
               dataContext={dataContext}
+              teamId={teamId}
               teamCharId={teamCharId}
               optConfigId={optConfigId}
               artSetExclusion={artSetExclusion}
               allowed2={allowed2.length}
               allowed4={allowed4.length}
-              condCountBySet={condCountBySet}
-              condTotal={condTotal}
-              conditional={conditional}
+              page={page}
+              byHand={byHand}
               onClose={onClose}
               database={database}
               timed={timed}
@@ -310,19 +317,6 @@ export default function ArtifactSetConfig({
   )
 }
 
-function SummaryRow({ label, value }: { label: ReactNode; value: ReactNode }) {
-  return (
-    <>
-      <Typography component="dt" variant="body2">
-        {label}
-      </Typography>
-      <Typography component="dd" variant="body2">
-        {value}
-      </Typography>
-    </>
-  )
-}
-
 /** The rows' layout, by the list's width: one line (wide), two (narrower), three (phones) */
 const ROW_WIDE = '@container (min-width: 880px)'
 const ROW_MID = '@container (min-width: 560px)'
@@ -330,28 +324,30 @@ const ROW_MID = '@container (min-width: 560px)'
 function SetConfigDialog({
   charKey,
   dataContext,
+  teamId,
   teamCharId,
   optConfigId,
   artSetExclusion,
   allowed2,
   allowed4,
-  condCountBySet,
-  condTotal,
-  conditional,
+  page,
+  byHand,
   onClose,
   database,
   timed,
 }: {
-  charKey: string
+  charKey: CharacterKey
   dataContext: dataContextObj
+  teamId: string
   teamCharId: string
   optConfigId: string
   artSetExclusion: ArtSetExclusion
   allowed2: number
   allowed4: number
-  condCountBySet: Record<ArtifactSetKey, number>
-  condTotal: number
-  conditional: Record<string, unknown>
+  /** The states its effects are counted in */
+  page: MemberPage | undefined
+  /** Those set by hand (`setEffectsByHand`) */
+  byHand: readonly [ArtifactSetKey, string][]
   onClose: () => void
   database: ReturnType<typeof useDatabase>
   timed?: ReadonlySet<string>
@@ -394,9 +390,7 @@ function SetConfigDialog({
   const [view, setView] = useState<View>(ownedCount ? 'owned' : 'all')
   const [search, setSearch] = useState('')
   const deferredSearch = useDeferredValue(search.trim().toLowerCase())
-  const effectsSetCount = configurableSetKeys.filter(
-    (k) => condCountBySet[k]
-  ).length
+  const setsByHand = new Set(byHand.map(([setKey]) => setKey))
   const shownSets = setInfos.filter(({ setKey, slotsOwned }) => {
     // a search looks through every set, whatever the view
     if (deferredSearch)
@@ -404,7 +398,7 @@ function SetConfigDialog({
         .toLowerCase()
         .includes(deferredSearch)
     if (view === 'owned') return slotsOwned >= 2
-    if (view === 'effects') return !!condCountBySet[setKey]
+    if (view === 'byHand') return setsByHand.has(setKey)
     return true
   })
 
@@ -486,34 +480,25 @@ function SetConfigDialog({
     (k) => (artSetExclusion[k as keyof ArtSetExclusion]?.length ?? 0) < 2
   ).length
   const [advanced, setAdvanced] = useState(false)
-  const setCondition = useCallback(
+  const setEffect = useCallback(
     (path: readonly string[], value?: string) =>
-      database.teamChars.set(teamCharId, (teamChar) => {
-        const next = deepClone(teamChar.conditional)
-        if (value) layeredAssignment(next, path, value)
-        else deletePropPath(next, path)
-        teamChar.conditional = next
-      }),
-    [database, teamCharId]
+      setMemberPageState(
+        database,
+        teamId,
+        charKey,
+        { owner: charKey, path: [...path] },
+        value
+      ),
+    [database, teamId, charKey]
   )
-  // (the switches counted: not those of the effects the rotation times)
-  const resetArtConds = useCallback(() => {
-    const tconditional = Object.fromEntries(
-      Object.entries(conditional).flatMap(([k, v]) => {
-        if (!allArtifactSetKeys.includes(k as ArtifactSetKey)) return [[k, v]]
-        if (!timed) return []
-        const kept = Object.fromEntries(
-          Object.entries(v as Record<string, string>).filter(([cond]) =>
-            timed.has(`${k}.${cond}`)
-          )
-        )
-        return Object.keys(kept).length ? [[k, kept]] : []
-      })
-    )
-    database.teamChars.set(teamCharId, (teamChar) => {
-      teamChar.conditional = tconditional
+  const resetByHand = () => {
+    const { conditional } = database.teamChars.get(teamCharId)!
+    for (const path of byHand) setEffect(path)
+    showUndoToast({
+      message: t('artSetConfig.effectsReset', 'Set effects reset'),
+      undo: () => database.teamChars.set(teamCharId, { conditional }),
     })
-  }, [database, teamCharId, conditional, timed])
+  }
 
   // Every conditional set effect's states as if the full set were equipped.
   const fakeData = useMemo(
@@ -533,7 +518,10 @@ function SetConfigDialog({
     <>
       <DialogHead
         title={t('artSetConfig.heading')}
-        info={t('artSetConfig.description')}
+        info={t(
+          'artSetConfig.about',
+          'Choose which set bonuses the optimizer may use. An effect that needs a condition counts as your team would have it; click one to set it by hand.'
+        )}
         onClose={onClose}
       />
 
@@ -601,10 +589,10 @@ function SetConfigDialog({
                 ),
               },
               {
-                value: 'effects',
+                value: 'byHand',
                 label: (
-                  <ViewLabel count={effectsSetCount}>
-                    {t('artSetConfig.view.effects')}
+                  <ViewLabel count={setsByHand.size}>
+                    {t('artSetConfig.view.byHand', 'By hand')}
                   </ViewLabel>
                 ),
               },
@@ -717,14 +705,13 @@ function SetConfigDialog({
             excluded4={
               !!artSetExclusion[setKey as keyof ArtSetExclusion]?.includes(4)
             }
-            setConditional={
-              conditional[setKey] as Record<string, string> | undefined
-            }
+            charKey={charKey}
+            page={page}
             advanced={advanced}
             onUse={allowSet}
             onToggle={toggleSet}
             onOnly4={onlyThis4}
-            onCondition={setCondition}
+            onEffect={setEffect}
             fakeData={fakeData}
             timed={timed}
           />
@@ -773,17 +760,21 @@ function SetConfigDialog({
                 })}
         </Typography>
         <Box sx={{ flexGrow: 1 }} />
-        {!!condTotal && (
+        {!!byHand.length && (
           <Button
             variant="text"
             color="inherit"
-            onClick={resetArtConds}
+            onClick={resetByHand}
             sx={{
               color: 'text.secondary',
               '&:hover': { color: 'text.primary' },
             }}
           >
-            {t('artSetConfig.footer.resetEffects', { count: condTotal })}
+            {t('artSetConfig.footer.resetByHand', {
+              defaultValue_one: 'Reset {{count}} effect',
+              defaultValue_other: 'Reset {{count}} effects',
+              count: byHand.length,
+            })}
           </Button>
         )}
         <Button
@@ -862,6 +853,43 @@ function BulkControl({
   )
 }
 
+interface SetRowProps {
+  setKey: ArtifactSetKey
+  slotCount: Record<ArtifactSlotKey, number>
+  slotsOwned: number
+  pieces: number
+  excluded2: boolean
+  excluded4: boolean
+  charKey: CharacterKey
+  /** The states its effects are counted in */
+  page: MemberPage | undefined
+  /** Its 2-piece and 4-piece bonuses apart (else one switch: used or not) */
+  advanced: boolean
+  onUse: (setKey: ArtifactSetKey, use: boolean) => void
+  onToggle: (setKey: ArtifactSetKey, num: 2 | 4) => void
+  onOnly4: (setKey: ArtifactSetKey) => void
+  onEffect: (path: readonly string[], value: string) => void
+  fakeData: UIData
+  timed?: ReadonlySet<string>
+}
+
+/** (`page` is another one after each click: a row is drawn again when its own effects changed) */
+const sameRow = (a: SetRowProps, b: SetRowProps) =>
+  (Object.keys(b) as (keyof SetRowProps)[]).every(
+    (key) =>
+      a[key] === b[key] ||
+      (key === 'page' &&
+        conditionalsBySet[b.setKey].every(({ cond }) =>
+          effectsIn(cond, b.fakeData).every(({ path }) => {
+            const ref = { owner: b.charKey, path: [...path] }
+            return (
+              JSON.stringify(a.page?.stateOf(ref)) ===
+              JSON.stringify(b.page?.stateOf(ref))
+            )
+          })
+        ))
+  )
+
 const SetRow = memo(function SetRow({
   setKey,
   slotCount,
@@ -869,32 +897,16 @@ const SetRow = memo(function SetRow({
   pieces,
   excluded2,
   excluded4,
-  setConditional,
+  charKey,
+  page,
   advanced,
   onUse,
   onToggle,
   onOnly4,
-  onCondition,
+  onEffect,
   fakeData,
   timed,
-}: {
-  setKey: ArtifactSetKey
-  slotCount: Record<ArtifactSlotKey, number>
-  slotsOwned: number
-  pieces: number
-  excluded2: boolean
-  excluded4: boolean
-  /** Its effects' states (the member's conditional for this set) */
-  setConditional: Record<string, string> | undefined
-  /** Its 2-piece and 4-piece bonuses apart (else one switch: used or not) */
-  advanced: boolean
-  onUse: (setKey: ArtifactSetKey, use: boolean) => void
-  onToggle: (setKey: ArtifactSetKey, num: 2 | 4) => void
-  onOnly4: (setKey: ArtifactSetKey) => void
-  onCondition: (path: readonly string[], value?: string) => void
-  fakeData: UIData
-  timed?: ReadonlySet<string>
-}) {
+}: SetRowProps) {
   const { t } = useTranslation([
     'page_character_optimize',
     'artifactNames_gen',
@@ -1029,44 +1041,61 @@ const SetRow = memo(function SetRow({
             }}
           >
             <Suspense fallback={<Skeleton width={160} height={30} />}>
-              {conditionals.map(({ num, cond }, i) =>
-                timed && isTimed(cond, timed, fakeData) ? (
+              {conditionals.map(({ num, cond }, i) => {
+                const pieces = bothNums && (
+                  <Box
+                    component="span"
+                    sx={{ color: 'text.secondary', mr: 0.5 }}
+                  >
+                    {num}-pc
+                  </Box>
+                )
+                if (timed && isTimed(cond, timed, fakeData))
                   // (several conditions in one: a chip each, as when switched)
-                  timedLabels(cond, fakeData).map((label, j) => (
+                  return timedLabels(cond, fakeData).map((label, j) => (
                     <TimedEffectChip
                       // biome-ignore lint/suspicious/noArrayIndexKey: a set's fixed list
                       key={`${i}.${j}`}
                     >
-                      {bothNums && (
-                        <Box
-                          component="span"
-                          sx={{ color: 'text.secondary', mr: 0.5 }}
-                        >
-                          {num}-pc
-                        </Box>
-                      )}
+                      {pieces}
                       {label}
                     </TimedEffectChip>
                   ))
-                ) : (
-                  <EffectControl
-                    // biome-ignore lint/suspicious/noArrayIndexKey: a set's fixed list
-                    key={i}
-                    cond={cond}
-                    num={num}
-                    showNum={bothNums}
-                    // a 2-piece effect also applies to 4-piece builds
-                    off={num === 2 ? excluded2 && excluded4 : excluded4}
-                    values={setConditional}
-                    onCondition={onCondition}
-                    // an effect turned on wants its set: the set used (basic), its bonus (advanced)
-                    onAllow={() =>
-                      advanced ? onToggle(setKey, num) : onUse(setKey, true)
-                    }
-                    data={fakeData}
-                  />
+                // a 2-piece effect also applies to 4-piece builds
+                const off = num === 2 ? excluded2 && excluded4 : excluded4
+                return effectsIn(cond, fakeData).map(
+                  ({ path, name, options }) => {
+                    const state = page?.stateOf({
+                      owner: charKey,
+                      path: [...path],
+                    })
+                    return (
+                      state && (
+                        <EffectControl
+                          key={path.join('.')}
+                          name={
+                            <>
+                              {pieces}
+                              {condName(name)}
+                            </>
+                          }
+                          options={options}
+                          state={state}
+                          off={off}
+                          num={num}
+                          onChange={(value) => {
+                            onEffect(path, value)
+                            // an effect turned on wants its set: the set used (basic), its bonus (advanced)
+                            if (!value || !off) return
+                            if (advanced) onToggle(setKey, num)
+                            else onUse(setKey, true)
+                          }}
+                        />
+                      )
+                    )
+                  }
                 )
-              )}
+              })}
             </Suspense>
           </Box>
         )}
@@ -1136,7 +1165,7 @@ const SetRow = memo(function SetRow({
       </Box>
     </Box>
   )
-})
+}, sameRow)
 
 /** One of the build shapes the advanced view allows or not */
 function ShapeSwitch({
@@ -1284,105 +1313,116 @@ function condName(name: ReactNode): ReactNode {
   return name
 }
 
+/** A condition's effects: itself with its states, or several of one state each */
+function effectsIn(
+  cond: DocumentConditional,
+  data: UIData
+): { path: readonly string[]; name: ReactNode; options: BuffOption[] }[] {
+  if (!('path' in cond))
+    return Object.entries(evalIfFunc(cond.states, data)).map(
+      ([value, { path, name }]) => ({
+        path,
+        name,
+        options: [{ value, name: undefined }],
+      })
+    )
+  const options = Object.entries(evalIfFunc(cond.states, data)).map(
+    ([value, { name }]) => ({ value, name: name ?? value })
+  )
+  return [{ path: cond.path, name: cond.name, options }]
+}
+
 /**
- * A set effect's condition, on its row: on or off in one click (one state), or its state picked
- * from a menu (stacks). Green while on, as conditions are everywhere in the app.
+ * A set effect in the state it is counted in: on or off in one click (one state), or its state
+ * picked from a menu (stacks). Green while on, as conditions are everywhere in the app. One the
+ * rotation times is shown only
  */
 function EffectControl({
-  cond,
-  num,
-  showNum,
+  name,
+  options,
+  state,
   off,
-  values,
-  onCondition: setCondition,
-  onAllow,
-  data,
+  num,
+  onChange,
 }: {
-  cond: DocumentConditional
-  /** The bonus it belongs to (named when the set has conditions on both) */
-  num: 2 | 4
-  showNum: boolean
+  name: ReactNode
+  options: readonly BuffOption[]
+  state: MemberPageState
   /** Its bonus is not allowed: it can't apply */
   off: boolean
-  values: Record<string, string> | undefined
-  onCondition: (path: readonly string[], value?: string) => void
-  /** Allows its bonus: an effect turned on while it isn't */
-  onAllow: () => void
-  data: UIData
+  /** The bonus it belongs to */
+  num: 2 | 4
+  onChange: (value: string) => void
 }) {
-  const onCondition = (path: readonly string[], value?: string) => {
-    setCondition(path, value)
-    if (value && off) onAllow()
-  }
-  const current = (path: readonly string[]) =>
-    objPathValue({ [path[0]]: values }, path as string[]) as string | undefined
-  const prefix = showNum && (
-    <Box component="span" sx={{ color: 'text.secondary', mr: 0.5 }}>
-      {num}-pc
-    </Box>
-  )
-
-  // several conditions in one (each its own state): a chip each
-  if (!('path' in cond))
-    return (
-      <>
-        {Object.entries(evalIfFunc(cond.states, data)).map(([stateKey, st]) => {
-          const { path, name } = st
-          const on = current(path) === stateKey
-          return (
-            <EffectChip
-              key={stateKey}
-              on={on}
-              off={off}
-              num={num}
-              onClick={() => onCondition(path, on ? undefined : stateKey)}
-            >
-              {prefix}
-              {condName(name)}
-            </EffectChip>
-          )
-        })}
-      </>
+  const { t } = useTranslation('page_character_optimize')
+  const { t: tTeam } = useTranslation('page_team')
+  const { value, automatic, byHand, timed } = state
+  const several = options.length > 1
+  const stateName = (value: string) =>
+    value ? (
+      several ? (
+        buffStateName(options, value)
+      ) : (
+        tTeam('buffState.on', 'On')
+      )
+    ) : (
+      <OffText />
     )
-  const states = evalIfFunc(cond.states, data)
-  const entries = Object.entries(states)
-  const value = current(cond.path)
-  const state = value ? states[value] : undefined
-  if (entries.length === 1) {
-    const [stateKey] = entries[0]
-    const on = value === stateKey
+  const named = (
+    <>
+      {name}
+      <Box component="span" sx={{ color: 'text.secondary' }}>
+        {': '}
+      </Box>
+      {stateName(value)}
+    </>
+  )
+  if (timed)
+    return (
+      <TimedEffectChip tip={buffStateTip(tTeam, state, several)}>
+        {named}
+      </TimedEffectChip>
+    )
+  const label = (
+    <>
+      {several ? named : name}
+      {byHand && (
+        <Box component="span" sx={{ color: 'text.secondary', ml: 1 }}>
+          {t('artSetConfig.row.byHand', 'By hand')}
+        </Box>
+      )}
+    </>
+  )
+  const tip = off
+    ? t('artSetConfig.row.excludedNote', { num })
+    : byHand
+      ? ''
+      : automatic.from === 'rule' || automatic.from === 'enemyHp'
+        ? buffStateTip(tTeam, state, several)
+        : t(
+            'artSetConfig.row.offTip',
+            'Not counted. Turn it on if your rotation has it.'
+          )
+  if (!several)
     return (
       <EffectChip
-        on={on}
+        on={!!value}
         off={off}
-        num={num}
-        onClick={() => onCondition(cond.path, on ? undefined : stateKey)}
+        tip={tip}
+        onClick={() => onChange(value ? '' : options[0].value)}
       >
-        {prefix}
-        {condName(cond.name)}
+        {label}
       </EffectChip>
     )
-  }
   return (
     <EffectMenu
-      on={!!state}
+      state={state}
       off={off}
-      label={
-        <>
-          {prefix}
-          {condName(cond.name)}
-          <Box component="span" sx={{ color: 'text.secondary' }}>
-            {': '}
-          </Box>
-          {state ? (state.name ?? value) : <OffText />}
-        </>
-      }
-      options={entries.map(([stateKey, st]) => ({
-        key: stateKey,
-        label: st.name ?? stateKey,
-        selected: value === stateKey,
-      }))}
-      onPick={(stateKey) => onCondition(cond.path, stateKey)}
+      tip={tip}
+      label={label}
+      options={options}
+      stateName={stateName}
+      onPick={onChange}
     />
   )
 }
@@ -1422,15 +1462,24 @@ function timedLabels(cond: DocumentConditional, data: UIData): ReactNode[] {
   ]
 }
 
-/** A set effect Team optimize's rotation turns on and off for each hit: shown, not switched */
-function TimedEffectChip({ children }: { children: ReactNode }) {
+/** A set effect the rotation turns on and off for each hit: shown, not switched */
+function TimedEffectChip({
+  children,
+  tip,
+}: {
+  children: ReactNode
+  tip?: string
+}) {
   const { t } = useTranslation('page_character_optimize')
   return (
     <Tooltip
-      title={t(
-        'artSetConfig.row.timedTip',
-        'Team optimize turns this on and off for each hit, as your rotation triggers it'
-      )}
+      title={
+        tip ??
+        t(
+          'artSetConfig.row.timedTip',
+          'Team optimize turns this on and off for each hit, as your rotation triggers it'
+        )
+      }
     >
       <Box
         sx={(theme) => ({
@@ -1487,87 +1536,92 @@ const effectSx =
 function EffectChip({
   on,
   off,
-  num,
+  tip,
   onClick,
   children,
 }: {
   on: boolean
   off: boolean
-  num: 2 | 4
+  tip: string
   onClick: () => void
   children: ReactNode
 }) {
-  const { t } = useTranslation('page_character_optimize')
-  const chip = (
-    <ButtonBase
-      role="switch"
-      aria-checked={on}
-      onClick={onClick}
-      sx={effectSx(on, off)}
-    >
-      <Box
-        component="span"
-        sx={(theme) => ({
-          display: 'inline-grid',
-          placeItems: 'center',
-          width: 14,
-          height: 14,
-          flexShrink: 0,
-          borderRadius: '4px',
-          ...(on
-            ? {
-                bgcolor: 'success.main',
-                color: theme.palette.background.default,
-              }
-            : { boxShadow: `inset 0 0 0 1.5px ${tokens.hairlineStrong}` }),
-        })}
+  return (
+    <Tooltip title={tip} describeChild>
+      <ButtonBase
+        role="switch"
+        aria-checked={on}
+        onClick={onClick}
+        sx={effectSx(on, off)}
       >
-        {on && <CheckIcon sx={{ fontSize: 12 }} />}
-      </Box>
-      <Box component="span" sx={{ minWidth: 0 }}>
-        {children}
-      </Box>
-    </ButtonBase>
-  )
-  return off ? (
-    <Tooltip title={t('artSetConfig.row.excludedNote', { num })}>
-      {chip}
+        <Box
+          component="span"
+          sx={(theme) => ({
+            display: 'inline-grid',
+            placeItems: 'center',
+            width: 14,
+            height: 14,
+            flexShrink: 0,
+            borderRadius: '4px',
+            ...(on
+              ? {
+                  bgcolor: 'success.main',
+                  color: theme.palette.background.default,
+                }
+              : { boxShadow: `inset 0 0 0 1.5px ${tokens.hairlineStrong}` }),
+          })}
+        >
+          {on && <CheckIcon sx={{ fontSize: 12 }} />}
+        </Box>
+        <Box component="span" sx={{ minWidth: 0 }}>
+          {children}
+        </Box>
+      </ButtonBase>
     </Tooltip>
-  ) : (
-    chip
   )
 }
 
 /** A condition with several states (stacks): the current one, the others in a menu */
 function EffectMenu({
-  on,
+  state: { value, automatic, byHand },
   off,
+  tip,
   label,
   options,
+  stateName,
   onPick,
 }: {
-  on: boolean
+  state: MemberPageState
   off: boolean
+  tip: string
   label: ReactNode
-  options: { key: string; label: ReactNode; selected: boolean }[]
-  onPick: (key?: string) => void
+  options: readonly BuffOption[]
+  stateName: (value: string) => ReactNode
+  onPick: (value: string) => void
 }) {
+  const { t } = useTranslation('page_team')
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const pick = (value: string) => {
+    setAnchor(null)
+    onPick(value)
+  }
   return (
     <>
-      <ButtonBase
-        onClick={(e) => setAnchor(e.currentTarget)}
-        aria-haspopup="menu"
-        aria-expanded={!!anchor}
-        sx={effectSx(on, off)}
-      >
-        <Box component="span" sx={{ minWidth: 0 }}>
-          {label}
-        </Box>
-        <ExpandMoreIcon
-          sx={{ fontSize: 16, color: 'text.secondary', mr: -0.5 }}
-        />
-      </ButtonBase>
+      <Tooltip title={anchor ? '' : tip} describeChild>
+        <ButtonBase
+          onClick={(e) => setAnchor(e.currentTarget)}
+          aria-haspopup="menu"
+          aria-expanded={!!anchor}
+          sx={effectSx(!!value, off)}
+        >
+          <Box component="span" sx={{ minWidth: 0 }}>
+            {label}
+          </Box>
+          <ExpandMoreIcon
+            sx={{ fontSize: 16, color: 'text.secondary', mr: -0.5 }}
+          />
+        </ButtonBase>
+      </Tooltip>
       <Menu
         anchorEl={anchor}
         open={!!anchor}
@@ -1575,25 +1629,22 @@ function EffectMenu({
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
       >
-        <MenuItem
-          selected={!options.some((o) => o.selected)}
-          onClick={() => {
-            setAnchor(null)
-            onPick(undefined)
-          }}
-        >
-          <OffText />
-        </MenuItem>
-        {options.map((o) => (
+        {!!automatic.value && (
+          <MenuItem selected={!byHand} onClick={() => pick(automatic.value)}>
+            {t('buffState.automatic', 'Automatic')}
+            <Box component="span" sx={{ color: 'text.secondary', ml: 0.75 }}>
+              {stateName(automatic.value)}
+            </Box>
+          </MenuItem>
+        )}
+        {!!automatic.value && <Divider />}
+        {['', ...options.map((o) => o.value)].map((option) => (
           <MenuItem
-            key={o.key}
-            selected={o.selected}
-            onClick={() => {
-              setAnchor(null)
-              onPick(o.key)
-            }}
+            key={option}
+            selected={(byHand || !automatic.value) && value === option}
+            onClick={() => pick(option)}
           >
-            {o.label}
+            {stateName(option)}
           </MenuItem>
         ))}
       </Menu>

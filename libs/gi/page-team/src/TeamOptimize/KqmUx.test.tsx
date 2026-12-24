@@ -81,6 +81,7 @@ vi.mock('@genshin-optimizer/gi/db-ui', () => ({
 }))
 vi.mock('@genshin-optimizer/gi/db', () => ({
   defaultTeamOptKqm: { refinement4: 5, refinement5: 1 },
+  onFieldByHand: () => undefined,
 }))
 vi.mock('@genshin-optimizer/gi/theme', () => ({
   giCtaSx: {},
@@ -128,6 +129,8 @@ vi.mock('@genshin-optimizer/common/ui', () => ({
   CardThemed: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),
+  Fold: ({ in: open, children }: { in: boolean; children: React.ReactNode }) =>
+    open ? children : null,
   InfoTooltipInline: () => <span role="img" aria-label="Info" />,
   SolidToggleButtonGroup: (props: object) => <ToggleButtonGroup {...props} />,
   BootstrapTooltip: (props: object) => <Tooltip {...props} />,
@@ -163,7 +166,16 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   ArtifactSetTooltip: ({ children }: { children: React.ReactNode }) => (
     <>{children}</>
   ),
+  badgeBaseSx: {},
+  ConsBadge: ({ value }: { value: number }) => <span>C{value}</span>,
+  LevelBadge: () => null,
+  TalentBadge: () => null,
   statName: (key: string) => key,
+  ratingTierName: (_: unknown, tier: string) =>
+    tier.charAt(0).toUpperCase() + tier.slice(1),
+  mainStatCaption: (key: string) =>
+    ({ critRate_: 'CR', critDMG_: 'CD', enerRech_: 'ER', eleMas: 'EM' })[key] ??
+    key,
   quickTooltipProps: {},
   weaponSheetNs: (key: string) => `weapon_${key}_gen`,
   runEnemyOf: () => undefined,
@@ -1602,7 +1614,7 @@ describe('KQM focused results', () => {
     expect(back.result.current.lastResult?.result).toBe(first)
   })
 
-  it('does not bring back a saved result for other members', () => {
+  it('does not show a saved result of other members, and keeps it for their return', () => {
     mocks.saved.runs['ui-other'] = {
       savedAt: 1,
       members: ['Bennett'],
@@ -1610,7 +1622,7 @@ describe('KQM focused results', () => {
     }
     const hook = renderHook(() => useKqmRun('ui-other'))
     expect(hook.result.current.state.type).toBe('idle')
-    expect(mocks.saved.runs['ui-other']).toBeUndefined()
+    expect(mocks.saved.runs['ui-other']).toBeDefined()
   })
 
   it('says a run the tab lost to a reload, once, and not one that ended or another tab’s', async () => {

@@ -39,8 +39,16 @@ function readConditionals(
   return found
 }
 
+const readBy = new WeakMap<object, ReadonlySet<string>>()
+/** `readConditionals` of a formula, kept with it */
+export function conditionalsRead(node: object): ReadonlySet<string> {
+  let read = readBy.get(node)
+  if (!read) readBy.set(node, (read = readConditionals(node)))
+  return read
+}
+
 /** The conditionals a conditional section defines: its path, or its states' paths */
-function definedPaths(section: DocumentSection): string[] {
+export function definedPaths(section: DocumentSection): string[] {
   if (!isConditional(section)) return []
   if ('path' in section && section.path) return [section.path.join('.')]
   if (typeof section.states === 'function') return []
@@ -49,8 +57,8 @@ function definedPaths(section: DocumentSection): string[] {
   ).flatMap((state) => (state.path ? [state.path.join('.')] : []))
 }
 
-// (a quest or unlock switch, which gates a buff rather than being one)
-const isUnlock = (key: string) => !!key.split('.')[1]?.startsWith('lock')
+/** A quest or unlock switch, which gates a buff rather than being one */
+export const isUnlock = (key: string) => !!key.split('.')[1]?.startsWith('lock')
 const sectionOwners = new WeakMap<object, Set<string>>()
 
 /**
@@ -78,6 +86,23 @@ function ownersOf(
   return new Set()
 }
 
+/** The conditionals the section at `index` comes with (none: it needs none) */
+function conditionalsOf(sections: readonly SheetSectionAt[], index: number) {
+  const { section } = sections[index]
+  const { canShow } = section
+  if (!canShow || isConditional(section)) return undefined
+  let owners = sectionOwners.get(section)
+  if (!owners) {
+    owners = ownersOf(sections, index, canShow)
+    sectionOwners.set(section, owners)
+  }
+  return owners
+}
+
+/** Whether the section at `index` is listed under a buff's conditional (`linkedFields`) */
+export const isLinked = (sections: readonly SheetSectionAt[], index: number) =>
+  [...(conditionalsOf(sections, index) ?? [])].some((key) => !isUnlock(key))
+
 /**
  * The fields of the sections a sheet shows only with the conditional at `path` (what comes with
  * it, such as a constellation's addition to a passive's stacks), each shown when its section is:
@@ -90,13 +115,8 @@ export function linkedFields(
   const key = path.join('.')
   return sections.flatMap(({ section }, index) => {
     const canShow = section.canShow
-    if (!canShow || isConditional(section) || !('fields' in section)) return []
-    let owners = sectionOwners.get(section)
-    if (!owners) {
-      owners = ownersOf(sections, index, canShow)
-      sectionOwners.set(section, owners)
-    }
-    if (!owners.has(key)) return []
+    if (!canShow || !('fields' in section)) return []
+    if (!conditionalsOf(sections, index)?.has(key)) return []
     return section.fields.map((field) => ({
       ...field,
       canShow: (data: UIData) =>

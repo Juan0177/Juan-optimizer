@@ -111,7 +111,11 @@ export const SolidToggleButtonGroup = styled(ToggleButtonGroup, {
           // MUI joins grouped buttons (shared border, square inner corners); these stand apart
           margin: 0,
           // full width: equal shares of the row, wrapping before a label would be squeezed
-          ...(fullWidth && { flex: '1 1 0', width: 'auto' }),
+          ...(fullWidth && {
+            flex: '1 1 0',
+            width: 'auto',
+            whiteSpace: 'nowrap',
+          }),
         },
         // MUI also drops the left border between two selected neighbours
         '& .MuiToggleButtonGroup-grouped.Mui-selected + .MuiToggleButtonGroup-grouped.Mui-selected':

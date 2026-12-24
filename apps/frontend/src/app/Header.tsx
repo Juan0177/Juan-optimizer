@@ -148,7 +148,7 @@ function NavCount({ count }: { count: number }) {
         textAlign: 'center',
       }}
     >
-      {count}
+      {count.toLocaleString()}
     </Box>
   )
 }
@@ -425,7 +425,7 @@ function Brand({
         alignItems: 'center',
         gap: 1.25,
         pr: 1,
-        borderRadius: 2,
+        borderRadius: 1,
         color: 'text.primary',
         textDecoration: 'none',
         flexShrink: compact ? 1 : 0,
@@ -442,6 +442,8 @@ function Brand({
           sx={{
             height: 22,
             width: 'auto',
+            // (its own: the tabs beside it keep their place while it loads)
+            aspectRatio: '667.5 / 78',
             maxWidth: '100%',
             objectFit: 'contain',
             objectPosition: 'left',
@@ -612,7 +614,7 @@ function MobileHeader({
                 gap: 1.5,
                 px: 1.5,
                 py: 1.25,
-                borderRadius: 2,
+                borderRadius: 1,
                 color: 'text.secondary',
                 fontSize: 15,
                 fontWeight: 600,

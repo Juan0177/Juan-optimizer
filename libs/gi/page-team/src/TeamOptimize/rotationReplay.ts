@@ -39,11 +39,13 @@ import {
   parseFrameData,
   parseTiming,
   perRotation,
+  playedRotation,
   simTeamOf,
   simulateWritten,
   simulateWrittenAsync,
   teamBurstEvery,
   teamOptMembers,
+  withOwnStates,
   writtenKqmReplay,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
@@ -59,6 +61,7 @@ import type { Database, WriterUndo } from './rotationStore'
 import {
   attacksPrint,
   cadenceKey,
+  changedMembers,
   consKey,
   draftKey,
   editedByHand,
@@ -66,6 +69,8 @@ import {
   frameDataKey,
   kqmRotationId,
   manualAttacksKey,
+  membersKey,
+  membersPrint,
   openerDraftKey,
   openerKey,
   playedKey,
@@ -75,6 +80,7 @@ import {
   storageKey,
   timedGearPrintPrefix,
   timingKey,
+  untimedRotation,
   writeStored,
   writtenRotationOf,
 } from './rotationStore'
@@ -246,9 +252,10 @@ export function unplayedImport(
 
 /**
  * Team optimize's saved attacks brought up to date as its writer does on opening: played again
- * when the Burst cadence or the enemy changed since they were played, or an older import was
- * never played here (else the prints are kept), for a page that reads them without opening it
- * (a member's rotation target). True when they were played again.
+ * when the members' gear or constellations, the Burst cadence or the enemy changed since they were
+ * played, or a rotation was played before it kept what it is read with now (`unplayedImport`,
+ * `untimedRotation`); else the prints are kept. For a page that reads them without opening the
+ * writer (the team's, its members'). True when they were played again.
  */
 export async function refreshSavedRotation(
   database: Database,
@@ -266,13 +273,21 @@ export async function refreshSavedRotation(
   const enemy = enemyReplay(database, teamId)
   if (enemy === 'record')
     writeStored(database, enemyKey(rid), enemyPrint(database.teams.get(teamId)))
+  const changed = changedMembers(database, teamId)
   if (
     cadence !== 'replay' &&
     enemy !== 'replay' &&
-    !unplayedImport(database, teamId)
+    !changed &&
+    !unplayedImport(database, teamId) &&
+    !untimedRotation(database, teamId)
   )
     return false
-  return applySavedRotationAsync(database, teamId, settings)
+  const members = membersPrint(database, teamId)
+  const played = await applySavedRotationAsync(database, teamId, settings)
+  // (one that can't be played keeps its attacks: not tried again before something else changes)
+  if (!played && changed && members === membersPrint(database, teamId))
+    writeStored(database, membersKey(rid), members)
+  return played
 }
 
 function savedRotationPlayback(
@@ -326,7 +341,7 @@ function savedRotationPlayback(
     apply(result: WrittenRotation | undefined) {
       if (!result?.sim) return false
       const setStored = (update: TeamOptUpdate) =>
-        database.teams.set(teamId, (t) => {
+        database.teams.initializeSettings(teamId, (t) => {
           const draft = structuredClone(t.teamOpt ?? initTeamOpt())
           t.teamOpt = update(draft) ?? draft
         })
@@ -883,6 +898,7 @@ export function applyWritten({
             openerKey(rid),
             timingKey(rid),
             consKey(rid),
+            membersKey(rid),
             cadenceKey(rid),
             enemyKey(rid),
             playedKey(rid),
@@ -927,22 +943,35 @@ export function applyWritten({
       layeredAssignment(values, [m.characterKey, 'lockHomework'], 'on')
       teamChar.conditional = values
     })
-  const attacks = kqm
-    ? perRotation(
-        rotationAttacks(sim, (owner, path) => {
-          const d = defaults.find(
-            (x) => x.owner === owner && x.path.join('.') === path.join('.')
-          )
-          return d ? d.value : own(owner, path)
-        }),
-        rotations
-      )
-    : result.attacks
+  // Team optimize's attacks list the buffs the rotation times wherever they are on: the members'
+  // switches for them, now or changed later, don't count
+  const played = kqm ? undefined : playedRotation(result, keys)
+  const timed = played?.rotationBuffs
+  const attacks =
+    played?.attacks ??
+    perRotation(
+      rotationAttacks(sim, (owner, path) => {
+        const d = defaults.find(
+          (x) => x.owner === owner && x.path.join('.') === path.join('.')
+        )
+        return d ? d.value : own(owner, path)
+      }),
+      rotations
+    )
   const seconds = sim.frames / 60 / rotations
   const unsupported = sim.unsupported
+  // (attacks entered by hand for a member the simulation can't play: with the switches they counted)
+  const kept = attacksNow()
   const update = (o: TeamOpt) => {
     for (const k of keys)
       if (!unsupported.includes(k)) o.attacks[k] = attacks[k] ?? []
+      else if (timed && kept[k])
+        o.attacks[k] = kept[k].map((attack) =>
+          withOwnStates(attack, timed, ({ owner, path }) =>
+            own(owner, [...path])
+          )
+        )
+    if (timed) o.rotationBuffs = timed
     if (seconds) o.rotationTime = Math.round(seconds * 10) / 10
   }
   // (the setter is the tab's: on the KQM tab it changes KQM's rotation, `kqmRotationUpdate`)
@@ -958,6 +987,7 @@ export function applyWritten({
     Opener: opener,
     Timing: JSON.stringify(timing),
     Cons: JSON.stringify(constellations),
+    Members: kqm ? null : membersPrint(database, teamId),
     Cadence: cadencePrint(
       playedCadence ?? tabBurstEvery(database, teamId, kqm)
     ),

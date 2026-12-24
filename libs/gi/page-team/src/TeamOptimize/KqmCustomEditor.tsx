@@ -289,7 +289,7 @@ export function KqmCustomField({
               bgcolor: tokens.raised,
               backgroundImage: 'none',
               border: hairline,
-              borderRadius: 2,
+              borderRadius: 1,
               overflow: 'hidden',
             },
           }}

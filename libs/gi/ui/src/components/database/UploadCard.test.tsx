@@ -32,8 +32,8 @@ if (!i18n.isInitialized) {
       en: {
         settings: {
           uploadCard: {
-            title: 'Database Upload',
-            replaceDatabase: 'Update Database',
+            title: 'Database upload',
+            replaceDatabase: 'Update database',
             hint: 'Load your JSON file here...',
             hintPaste: '...or paste your data below.',
             dbSource: 'Data source:',
@@ -47,7 +47,7 @@ if (!i18n.isInitialized) {
             buttons: {
               open: 'Open',
               clear: 'Clear',
-              detectDups: 'Detect Updates/Dupes',
+              detectDups: 'Detect updates/dupes',
               delWepArtiNotInImport: 'Delete weapons/artifacts not in import',
               delCharNotInImport: 'Delete characters not in import',
             },
@@ -166,7 +166,7 @@ describe('UploadCard', () => {
     )
     // Toggling an import option must keep rejecting the unsupported dbVersion.
     fireEvent.click(
-      screen.getByRole('checkbox', { name: 'Detect Updates/Dupes' })
+      screen.getByRole('checkbox', { name: 'Detect updates/dupes' })
     )
     await waitFor(() =>
       expect(
@@ -211,7 +211,7 @@ describe('UploadCard', () => {
       fireEvent.change(screen.getByRole('textbox'), {
         target: { value: goodPayload },
       })
-      const updateBtn = screen.getByRole('button', { name: 'Update Database' })
+      const updateBtn = screen.getByRole('button', { name: 'Update database' })
       await waitFor(() =>
         expect((updateBtn as HTMLButtonElement).disabled).toBe(false)
       )
@@ -237,7 +237,7 @@ describe('UploadCard', () => {
       fireEvent.change(screen.getByRole('textbox'), {
         target: { value: goodPayload },
       })
-      const updateBtn = screen.getByRole('button', { name: 'Update Database' })
+      const updateBtn = screen.getByRole('button', { name: 'Update database' })
       await waitFor(() =>
         expect((updateBtn as HTMLButtonElement).disabled).toBe(false)
       )
@@ -285,7 +285,7 @@ describe('UploadCard', () => {
     expect(
       (
         screen.getByRole('button', {
-          name: 'Update Database',
+          name: 'Update database',
         }) as HTMLButtonElement
       ).disabled
     ).toBe(true)
@@ -298,7 +298,7 @@ describe('UploadCard', () => {
 
   it('ignores drops without files without throwing', () => {
     renderUploadCard()
-    const card = screen.getByText('Database Upload').closest('div')!
+    const card = screen.getByText('Database upload').closest('div')!
     expect(() =>
       fireEvent.drop(card, { dataTransfer: { files: [] } })
     ).not.toThrow()
@@ -333,7 +333,7 @@ describe('UploadCard', () => {
     await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
     expect(screen.getByText(/Pasted JSON/)).toBeTruthy()
 
-    const updateBtn = screen.getByRole('button', { name: 'Update Database' })
+    const updateBtn = screen.getByRole('button', { name: 'Update database' })
     await waitFor(() =>
       expect((updateBtn as HTMLButtonElement).disabled).toBe(false)
     )
@@ -391,7 +391,7 @@ describe('UploadCard', () => {
         'This file has no artifacts, so your artifacts (30) are kept.'
       )
     ).toBeTruthy()
-    const keep = screen.getByRole('button', { name: 'Update Database' })
+    const keep = screen.getByRole('button', { name: 'Update database' })
     await waitFor(() =>
       expect((keep as HTMLButtonElement).disabled).toBe(false)
     )

@@ -25,7 +25,8 @@ import type {
   TeamOptMember,
 } from '@genshin-optimizer/engine/team'
 import {
-  enemyHpStates,
+  simTeamOf,
+  simTeamPrint,
   teamEnergyAuto,
   teamOptExtraBuffs,
   teamOptMembers,
@@ -40,6 +41,7 @@ import {
   applyTeamRotation,
   defaultTeamOptKqm,
   initTeamOpt,
+  onFieldByHand,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
@@ -48,6 +50,7 @@ import {
   CharacterName,
   runEnemyOf,
   sameRunEnemy,
+  showUndoToast,
   teamLinkOwnGear,
   teamLinkUseImported,
   teamLinkUseOwnGear,
@@ -78,11 +81,12 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { BuffSwitches } from '../Buffs/BuffSwitches'
 import { EnemySetup } from '../Enemy/EnemySetup'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { kqmTheorycraftingEnabled } from '../featureFlags'
-import { BuildCharacterNotice } from './BuildCharacterNotice'
+import { MemberDialog } from '../Members/MemberDialog'
+import { useRoster } from '../Members/useRoster'
 import {
   buffsForAttacker,
   useKqmSwitchBuffs,
@@ -94,17 +98,14 @@ import { DamageShare } from './DamageShare'
 import { DirectStatsButton } from './DirectStatsButton'
 import { ExtraBuffs } from './ExtraBuffs'
 import { expandStore } from './expandStore'
-import {
-  fightTeamOf,
-  useCocoonEvaluations,
-  useRotationApplications,
-} from './fightTeam'
+import { useCocoonEvaluations } from './fightTeam'
 import {
   defaultRotationTime,
   formatDamage,
   formatGain,
   formatRateFull,
 } from './format'
+import { ImportStrip } from './ImportStrip'
 import { KqmInterrupted, KqmResults, KqmSettings } from './KqmMode'
 import { KqmProgress } from './KqmProgress'
 import { KqmTimeline } from './KqmTimeline'
@@ -113,6 +114,7 @@ import { kqmOwnSetUp } from './kqmOwn'
 import { followVersionSettings, syncVersion, versionRoot } from './kqmVersions'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberRotation } from './MemberRotation'
+import { MembersPanel } from './MembersPanel'
 import {
   AnimatedNumber,
   FinishLight,
@@ -144,22 +146,25 @@ import {
 } from './rotationReplay'
 import type { RotationSearchBase } from './rotationSearchSource'
 import {
+  changedMembers,
   copyRotationFromKqm,
   copyRotationToKqm,
+  keepRotations,
   noteHandEdit,
   rotationIdOf,
   savedTimingOf,
   saveRotationTiming,
   setOpenerDraft,
   setRotationDraft,
+  untimedRotation,
   useAppliedRotation,
   useSameRotations,
 } from './rotationStore'
 import { starterRotation } from './rotationText'
-import { sameBuildRoster, teamRoster } from './runScope'
+import { runInputsChanged, runSettingsChanged } from './runCurrent'
+import { sameBuildRoster, sameRoster, teamRoster } from './runScope'
 import { SlotsUnfilled } from './SlotsUnfilled'
 import { TeamEnergySync } from './TeamEnergy'
-import { TeamGearStrip } from './TeamGearStrip'
 import { TeamInvestment } from './TeamInvestment'
 import { TeamOptInspector } from './TeamOptInspector'
 import { TeamOptimizeStart, useManualStart } from './TeamOptimizeStart'
@@ -189,13 +194,15 @@ import { useCurrentEvaluation } from './useCurrentEvaluation'
 import { useExtraBuffsOpen } from './useExtraBuffsOpen'
 import type { KqmRunState } from './useKqmRun'
 import { kqmRunCurrent, useKqmRun } from './useKqmRun'
+import { useSettledStates, useTeamFight } from './useTeamFight'
 import {
+  clearKqmSwitches,
   kqmRotationSetUp,
   kqmRotationUpdate,
   kqmRotationView,
   rotationTimeReadout,
+  type SetTeamOpt,
   type TeamOptUpdate,
-  teamOptRunKey,
   useTeamOpt,
 } from './useTeamOpt'
 import { useTeamOptRefresh } from './useTeamOptRefresh'
@@ -279,9 +286,12 @@ export default function TeamBuildWorkspace({
     () => (mode === 'kqm' ? kqmRotationView(storedTeamOpt) : storedTeamOpt),
     [mode, storedTeamOpt]
   )
-  const setTeamOpt = useCallback(
-    (update: TeamOptUpdate) =>
-      setStoredTeamOpt(mode === 'kqm' ? kqmRotationUpdate(update) : update),
+  const setTeamOpt = useCallback<SetTeamOpt>(
+    (update, byItself) =>
+      setStoredTeamOpt(
+        mode === 'kqm' ? kqmRotationUpdate(update) : update,
+        byItself
+      ),
     [mode, setStoredTeamOpt]
   )
   // `teamData` is recomputed whenever a member, a build or a conditional changes (never for Team
@@ -290,14 +300,17 @@ export default function TeamBuildWorkspace({
   // Keep the previous array reference when the member loadouts and gear didn't change (e.g. the
   // deferred `teamData` pass right after a loadout switch on Save/Equip).
   const loadouts = JSON.stringify(team?.loadoutData)
-  const prevMembers = useRef<TeamOptMember[]>()
+  const prevMembers = useRef<{ members: TeamOptMember[]; print: string }>()
   const members = useMemo(() => {
     const next = teamOptMembers(database, teamId)
+    // (what their play reads: constellations, weapons and sets, a theorycraft build's too)
+    const print = simTeamPrint(simTeamOf(next, database))
     const prev = prevMembers.current
     if (
       prev &&
-      prev.length === next.length &&
-      prev.every(
+      prev.print === print &&
+      prev.members.length === next.length &&
+      prev.members.every(
         (m, i) =>
           m.characterKey === next[i].characterKey &&
           m.teamCharId === next[i].teamCharId &&
@@ -308,8 +321,8 @@ export default function TeamBuildWorkspace({
           JSON.stringify(m.artifactIds) === JSON.stringify(next[i].artifactIds)
       )
     )
-      return prev
-    prevMembers.current = next
+      return prev.members
+    prevMembers.current = { members: next, print }
     return next
   }, [database, teamId, loadouts, teamData])
   const rosterKey = members.map((m) => m.characterKey).join(',')
@@ -317,6 +330,10 @@ export default function TeamBuildWorkspace({
     () => (rosterKey ? (rosterKey.split(',') as CharacterKey[]) : []),
     [rosterKey]
   )
+  // who is in the team, and each member's setup, changed right here
+  const lineup = useRoster(teamId)
+  const [editing, setEditing] = useState<string>()
+  const edited = members.find((m) => m.teamCharId === editing)
   // (the KQM tab's rotation, the first time: a copy of Team optimize's)
   const kqmSetUp = storedTeamOpt.kqm?.attacks !== undefined
   const ownConstellations = useSimTeam(members).constellations
@@ -363,7 +380,10 @@ export default function TeamBuildWorkspace({
   const [evaluation, evaluationSettings] = useCurrentEvaluation(
     teamId,
     teamOpt,
-    mode === 'inventory' ? teamData : undefined,
+    // (not with new gear and the old one's effects, for the moment its writer takes to play it)
+    mode === 'inventory' && !changedMembers(database, teamId)
+      ? teamData
+      : undefined,
     requirementsKey,
     inputsKey,
     wolfStates
@@ -403,6 +423,7 @@ export default function TeamBuildWorkspace({
           rotation,
           members.map((member) => member.characterKey)
         )
+        if (mode === 'kqm') clearKqmSwitches(view.kqm, rotation.rotationBuffs)
       }
       const updateTab = mode === 'kqm' ? kqmRotationUpdate(update) : update
       team.teamOpt = updateTab(draft) ?? draft
@@ -419,38 +440,18 @@ export default function TeamBuildWorkspace({
   const canCopyKqmRotation =
     mode !== 'kqm' && !sameRotations && hasAttacks(storedTeamOpt.kqm?.attacks)
   const copyKqmRotation = () => {
-    if (
-      (attackCount || writtenRotation) &&
-      !window.confirm(
-        t(
-          'teamOpt.replaceWithKqmRotation',
-          'Replace the Team optimize rotation with the KQM Theorycrafting rotation?'
-        )
-      )
-    )
-      return
+    const undo = keepRotations(database, teamId)
     copyRotationFromKqm(database, teamId)
-    setStoredTeamOpt((draft) => {
-      const kqm = draft.kqm
-      if (!kqm?.attacks) return
-      draft.attacks = structuredClone(kqm.attacks)
-      if (kqm.rotationTime === undefined) delete draft.rotationTime
-      else draft.rotationTime = kqm.rotationTime
-      if (kqm.onField === undefined) delete draft.onField
-      else draft.onField = kqm.onField
+    showUndoToast({
+      message: t(
+        'teamOpt.copiedFromKqm',
+        'Rotation copied from KQM Theorycrafting'
+      ),
+      undo,
     })
   }
   const copyInventoryRotation = () => {
-    if (
-      (attackCount || writtenRotation || team?.rotationDocuments?.kqm?.Draft) &&
-      !window.confirm(
-        t(
-          'teamOpt.kqm.replaceRotation',
-          'Replace the KQM rotation with the current Team optimize rotation?'
-        )
-      )
-    )
-      return
+    const undo = keepRotations(database, teamId)
     copyRotationToKqm(database, teamId, ownConstellations, true)
     setStoredTeamOpt((draft) => {
       draft.kqm = {
@@ -460,6 +461,14 @@ export default function TeamBuildWorkspace({
         rotationTime: draft.rotationTime,
         onField: draft.onField,
       }
+      clearKqmSwitches(draft.kqm, draft.rotationBuffs)
+    })
+    showUndoToast({
+      message: t(
+        'teamOpt.kqm.copiedFromTeam',
+        'Rotation copied from Team optimize'
+      ),
+      undo,
     })
   }
 
@@ -479,8 +488,6 @@ export default function TeamBuildWorkspace({
   const calculateSelected =
     (hasDirectStats && (!poolSize || !optimizable.length)) ||
     (!!team?.importedFrom && members.every((member) => member.isTc))
-  const importSource = team?.importedFrom
-  const importReference = importSource?.referenceDps
   const [runDialog, setRunDialog] = useState(false)
   // (the Optimize gear dialog's timed set effects, worked out ahead: it opens on them)
   useTimedSetEffects(
@@ -543,7 +550,7 @@ export default function TeamBuildWorkspace({
   const kqmResult =
     kqmDone &&
     sameBuildRoster(kqmDone.result.builds, memberKeys) &&
-    (kqmDone.roster === undefined || kqmDone.roster === roster)
+    (kqmDone.roster === undefined || sameRoster(kqmDone.roster, roster))
       ? kqmDone
       : undefined
   // the results shown when they come (a run's early builds, else its result), once a run
@@ -633,7 +640,7 @@ export default function TeamBuildWorkspace({
   const result =
     state.type === 'done' &&
     sameBuildRoster(state.result.builds, inventoryKeys) &&
-    (state.roster === undefined || state.roster === roster)
+    (state.roster === undefined || sameRoster(state.roster, roster))
       ? state
       : undefined
   const picked = result?.result
@@ -720,10 +727,9 @@ export default function TeamBuildWorkspace({
     pickView?.rotationTime ??
     baseResultTime
   const resultSettingsChanged = useMemo(
-    () =>
-      !!savedSettings &&
-      teamOptRunKey(savedSettings) !== teamOptRunKey(teamOpt),
-    [savedSettings, teamOpt]
+    () => !!result && runSettingsChanged(database, teamId, result, teamOpt),
+    // (`team`: the written rotation is saved on it)
+    [result, teamOpt, database, teamId, team]
   )
   const shownTeamOpt = useMemo(
     () => ({
@@ -740,7 +746,7 @@ export default function TeamBuildWorkspace({
   // a rotation it finds opens in the writer, to be played there and used)
   const kqmRunTeamOpt = kqmRotation?.runTeamOpt
   const memberNames = useMemberNames(members)
-  /** The states a run gives every attack now (`lowHp`, set once it is worked out below) */
+  /** The states a run gives every attack now (the fight's, set once it is worked out below) */
   const attackStatesNow = useRef<readonly RunAttackState[]>()
   /** The bonus stats a run ranks builds with now (`fightBuffs`, set once worked out below) */
   const fightBuffsNow = useRef<Partial<Record<CharacterKey, BonusStats>>>()
@@ -753,10 +759,11 @@ export default function TeamBuildWorkspace({
             tab: 'kqm',
             result: kqmShown,
             teamOpt: kqmRunTeamOpt,
+            seconds: kqmResult?.seconds,
             rotationKey: kqmResult?.rotationKey,
           }
         : undefined,
-    [kqmShown, kqmRunTeamOpt, kqmResult?.rotationKey]
+    [kqmShown, kqmRunTeamOpt, kqmResult?.seconds, kqmResult?.rotationKey]
   )
   const teamSearchBase = useMemo<RotationSearchBase | undefined>(
     () =>
@@ -765,17 +772,22 @@ export default function TeamBuildWorkspace({
             tab: 'team',
             result: shown,
             teamOpt: shownTeamOpt,
+            seconds: result.seconds,
             rotationKey: result.rotationKey,
             rankingBonusStats: fightBuffsNow,
           }
         : undefined,
     [result, shown, shownTeamOpt]
   )
+  const resultInputsChanged = useMemo(
+    () => !!result && runInputsChanged(database, teamId, result, inputsKey),
+    [result, inputsKey, database, teamId]
+  )
   const teamBaseStale =
     !!result &&
     (gearChanged ||
       result.requirementsKey !== requirementsKey ||
-      (!!result.inputsKey && result.inputsKey !== inputsKey) ||
+      resultInputsChanged ||
       resultSettingsChanged ||
       enemyChanged(result.enemy))
   // The Team optimize result for the current rotation & settings (absent when none or stale)
@@ -784,6 +796,7 @@ export default function TeamBuildWorkspace({
       ? shown
       : undefined
   const teamShownTime = teamShown ? shownResultTime : rotationTime
+  const shownTotal = teamShown ? teamShown.after.total : evaluation?.total
   const searchBase = mode === 'kqm' ? kqmSearchBase : teamSearchBase
   const searchBaseStale = mode === 'kqm' ? kqmBaseStale : teamBaseStale
   const searchButton = useCallback<SearchButton>(
@@ -854,10 +867,10 @@ export default function TeamBuildWorkspace({
   // hand, in the row below)
   // attacks entered by hand: who is on the field for them, by default
   const handOnField =
-    !!onField &&
     members.length > 1 &&
-    members.some((m) =>
-      teamOpt.attacks[m.characterKey]?.some((a) => !a.onField)
+    !!onFieldByHand(
+      teamOpt,
+      members.map((m) => m.characterKey)
     )
   const rotationTimeInput = (compact: boolean) => (
     <RotationTimeInput
@@ -877,101 +890,47 @@ export default function TeamBuildWorkspace({
       }
     />
   )
-  // how long the team takes to defeat the enemy: a Stygian Onslaught boss, its fight's mechanics
-  // counted where they are known (with the written rotation's element applications); an enemy set
-  // by hand, its HP ÷ the team's DPS
-  // (one object while the enemy stays: the fight's evaluations are kept for the settings they ran with)
-  const stygian = useMemo(
-    () => enemyTeam && appliedStygianPreset(enemyTeam),
-    [enemyTeam]
+  // the settings the damage shown was found with (the KQM builds' played, or the equipped builds')
+  const shownSettings = useMemo(
+    () =>
+      mode !== 'kqm'
+        ? evaluationSettings
+        : kqmOverrides && kqmAttacks
+          ? {
+              ...kqmOverrides,
+              arts: kqmOverrides.arts ?? {},
+              attacks: kqmAttacks,
+            }
+          : undefined,
+    [mode, kqmOverrides, kqmAttacks, evaluationSettings]
   )
-  const applications = useRotationApplications(
+  const {
+    applications,
+    fight: fightNow,
+    states: enemyStates,
+  } = useTeamFight({
     teamId,
     members,
-    !!stygian || !!enemyTeam?.enemyHp,
-    mode === 'kqm' ? (teamOpt.kqm ?? defaultTeamOptKqm) : undefined,
-    mode === 'kqm' ? kqmShown?.builds : undefined
-  )
-  // the Moongecko's Radiant Cocoon and Disentangled: the damage shown evaluated in them too (the
-  // equipped builds', or the KQM builds' played)
-  const hasOpening = !!applications?.opening
-  const liveOpening = hasOpening && startsWithoutEnergy(enemyTeam)
+    enemy: enemyTeam,
+    dataEnemy: team?.enemyOverride,
+    kqm: mode === 'kqm' ? (teamOpt.kqm ?? defaultTeamOptKqm) : undefined,
+    kqmBuilds: mode === 'kqm' ? kqmShown?.builds : undefined,
+    evaluation: mode === 'kqm' ? kqmShown?.after : evaluation,
+    settings: shownSettings,
+    attacks: mode === 'kqm' ? kqmAttacks : teamOpt.attacks,
+    teamData,
+    rotationTime:
+      mode === 'kqm' ? (kqmRotationTime ?? rotationTime) : rotationTime,
+  })
   const resultEnemy = useMemo(
     () => (refreshed && enemyTeam ? runEnemyOf(enemyTeam) : result?.enemy),
     [refreshed, enemyTeam, result?.enemy]
   )
   const resultFightEnemy =
     resultEnemy && team && sameRunEnemy(resultEnemy, team) ? team : resultEnemy
-  const resultOpening = hasOpening && startsWithoutEnergy(resultFightEnemy)
-  const cocoonSettings = useMemo(
-    () =>
-      !stygian && !liveOpening
-        ? undefined
-        : mode === 'kqm'
-          ? kqmOverrides && kqmAttacks
-            ? {
-                ...kqmOverrides,
-                arts: kqmOverrides.arts ?? {},
-                attacks: kqmAttacks,
-              }
-            : undefined
-          : evaluationSettings,
-    [stygian, liveOpening, mode, kqmOverrides, kqmAttacks, evaluationSettings]
-  )
-  const cocoonNow = useCocoonEvaluations(teamId, cocoonSettings, {
-    cocoon: stygian?.boss.id === MOONGECKO_BOSS,
-    opening: liveOpening ? applications?.opening?.attacks : undefined,
-  })
-  const fightNow = useMemo(
-    () =>
-      team &&
-      enemyTeam &&
-      (stygian || enemyTeam.enemyHp) &&
-      // (the Moongecko's fight needs its cocoon evaluations: no estimate without them)
-      (stygian?.boss.id !== MOONGECKO_BOSS || cocoonNow)
-        ? fightTeamOf({
-            members: members.map((m) => m.characterKey),
-            // (the damage shown: the equipped builds', or the KQM builds' played)
-            evaluation: mode === 'kqm' ? kqmShown?.after : evaluation,
-            attacks: (mode === 'kqm' ? kqmAttacks : teamOpt.attacks) ?? {},
-            teamData,
-            rotationTime:
-              mode === 'kqm' ? (kqmRotationTime ?? rotationTime) : rotationTime,
-            enemyOverride: enemyTeam.enemyOverride,
-            dataEnemy: team.enemyOverride,
-            applications,
-            cocoon: cocoonNow,
-          })
-        : undefined,
-    [
-      team,
-      enemyTeam,
-      stygian,
-      members,
-      mode,
-      kqmShown,
-      evaluation,
-      kqmAttacks,
-      teamOpt.attacks,
-      teamData,
-      kqmRotationTime,
-      rotationTime,
-      applications,
-      cocoonNow,
-    ]
-  )
-  // The bonuses on the enemy's HP (Wolf's Gravestone under 30%, Brave Heart above 50%, Albedo,
-  // Diluc, Eula, Ayato, Razor and Yanfei's) for the share of the fight they are on against the
-  // team's enemy, from the fight shown (the equipped builds', or the KQM result's): every attack of
-  // a run gets them. Without HP each member's own switch stays (KQM: off).
-  const lowHp = useMemo(() => {
-    const states = enemyHpStates(
-      members.map((m) => m.characterKey),
-      enemyTeam && fightNow ? enemyFight(enemyTeam, fightNow) : undefined
-    )
-    return states ? { states } : undefined
-  }, [enemyTeam, fightNow, members])
-  attackStatesNow.current = lowHp?.states
+  const resultOpening =
+    !!applications?.opening && startsWithoutEnergy(resultFightEnemy)
+  attackStatesNow.current = enemyStates
   const recalculateDps = () => {
     if (!shownBase) return
     const { builds, weapons, optimized } = shownBase
@@ -986,19 +945,8 @@ export default function TeamBuildWorkspace({
       refreshFrom: { builds, weapons, optimized },
     })
   }
-  // the equipped builds' figures with that uptime too, as a run's: the fight they make sets it, so
-  // it settles in a step or two (two states taking turns: the first kept)
-  const wolfHistory = useRef<string[]>([])
-  useEffect(() => {
-    const next = lowHp?.states
-    const key = JSON.stringify(next ?? null)
-    const history = wolfHistory.current
-    if (key === history[history.length - 1]) return
-    if (key === history[history.length - 2]) return
-    history.push(key)
-    if (history.length > 4) history.shift()
-    setWolfStates(next)
-  }, [lowHp])
+  // (the equipped builds' figures get them too, as a run's)
+  useSettledStates(enemyStates, setWolfStates)
   // the Moongecko's Disentangled (+15% CRIT Rate, +50% DMG Bonus) averaged over the fight's damage
   // time, added while a run ranks builds: a build then leaves room for its CRIT Rate
   const fightBuffs = useMemo(() => {
@@ -1160,14 +1108,20 @@ export default function TeamBuildWorkspace({
       previous: resultTime,
       scroll: window.scrollY,
     }
-    void run(lowHp?.states, fightBuffs, useSelectedBuilds)
+    void run(enemyStates, fightBuffs, useSelectedBuilds)
   }
   const openInventoryRun = () => {
     if (calculateSelected) startInventoryRun()
     else setRunDialog(true)
   }
 
-  if (!members.length) return <EmptyTeam teamId={teamId} />
+  if (!members.length)
+    return (
+      <>
+        {lineup.dialogs}
+        <EmptyTeam onSetup={lineup.pickAll} />
+      </>
+    )
 
   return (
     // each section is its own panel on the page; KQM's are steps (rotation, setup, builds), further apart
@@ -1179,6 +1133,19 @@ export default function TeamBuildWorkspace({
         gap: mode === 'kqm' ? { xs: 2.5, sm: 3.5 } : 2,
       }}
     >
+      {lineup.dialogs}
+      {edited && (
+        <MemberDialog
+          teamId={teamId}
+          member={edited}
+          teamData={teamData}
+          onChangeCharacter={() => {
+            setEditing(undefined)
+            lineup.actionsOf(edited.teamCharId).onChangeCharacter()
+          }}
+          onClose={() => setEditing(undefined)}
+        />
+      )}
       {kqmTheorycraftingEnabled && mode === 'kqm' && (
         <>
           <Box sx={{ alignSelf: { xs: 'flex-start', sm: 'flex-end' } }}>
@@ -1215,8 +1182,8 @@ export default function TeamBuildWorkspace({
                 step={1}
                 id={rotationTitleId}
                 info={t(
-                  'teamOpt.rotation.info',
-                  'Add each member’s attacks and how often they hit in one rotation. The buffs are the ones that are on in Team settings and on the characters’ tabs: open an attack to turn off one that is not up during it, to put it in another state, or to limit one to its first hits (Shenhe’s quills, a buff that runs out).'
+                  'teamOpt.rotation.about',
+                  'Add each member’s attacks and how often they hit in one rotation. A rotation you write times the buffs for you. Open an attack to turn off one that is not up during it, to put it in another state, or to limit one to its first hits (Shenhe’s quills, a buff that runs out).'
                 )}
               >
                 {t('teamOpt.rotation.title', 'Rotation')}
@@ -1240,8 +1207,8 @@ export default function TeamBuildWorkspace({
               </Typography>
               <InfoTooltipInline
                 title={t(
-                  'teamOpt.rotation.info',
-                  'Add each member’s attacks and how often they hit in one rotation. The buffs are the ones that are on in Team settings and on the characters’ tabs: open an attack to turn off one that is not up during it, to put it in another state, or to limit one to its first hits (Shenhe’s quills, a buff that runs out).'
+                  'teamOpt.rotation.about',
+                  'Add each member’s attacks and how often they hit in one rotation. A rotation you write times the buffs for you. Open an attack to turn off one that is not up during it, to put it in another state, or to limit one to its first hits (Shenhe’s quills, a buff that runs out).'
                 )}
               />
             </Box>
@@ -1300,7 +1267,7 @@ export default function TeamBuildWorkspace({
           {!!attackCount &&
             (mode === 'inventory' ? (
               <HeaderStats
-                total={teamShown ? teamShown.after.total : evaluation?.total}
+                total={shownTotal}
                 rotationTime={teamShownTime}
                 source={
                   teamShown
@@ -1332,55 +1299,17 @@ export default function TeamBuildWorkspace({
             />
           )}
         </Box>
-        {mode === 'inventory' && importSource && !!importReference && (
-          <Box sx={{ mt: 0.75, display: 'grid', gap: 0.25 }}>
-            <Typography variant="body2" color="text.secondary" sx={numSx}>
-              {importSource.name
-                ? t(
-                    'teamLink.headerReferenceNamed',
-                    '{{source}} reference · {{dps}} DPS',
-                    {
-                      source: importSource.name,
-                      dps: Math.round(importReference).toLocaleString(),
-                    }
-                  )
-                : t(
-                    'teamLink.headerReference',
-                    'Source reference · {{dps}} DPS',
-                    { dps: Math.round(importReference).toLocaleString() }
-                  )}
-            </Typography>
-            {(importSource.referenceRotationSeconds ||
-              importSource.referenceDamage ||
-              importSource.referenceNote) && (
-              <Typography variant="caption" color="text.secondary">
-                {[
-                  importSource.referenceRotationSeconds &&
-                    t('teamLink.referenceDuration', {
-                      defaultValue: '{{seconds}} s per source rotation',
-                      seconds:
-                        importSource.referenceRotationSeconds.toLocaleString(
-                          undefined,
-                          { maximumFractionDigits: 2 }
-                        ),
-                    }),
-                  importSource.referenceDamage &&
-                    t('teamLink.referenceDamage', {
-                      defaultValue: '{{damage}} damage',
-                      damage: Math.round(
-                        importSource.referenceDamage
-                      ).toLocaleString(),
-                    }),
-                  importSource.referenceNote,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Typography>
-            )}
-          </Box>
-        )}
         {mode === 'inventory' && (
-          <BuildCharacterNotice members={members} disabled={running} />
+          <ImportStrip
+            members={members}
+            source={team?.importedFrom}
+            dps={
+              shownTotal && teamShownTime
+                ? shownTotal / teamShownTime
+                : undefined
+            }
+            disabled={running}
+          />
         )}
         {writer.element}
         {showStart ? (
@@ -1643,6 +1572,11 @@ export default function TeamBuildWorkspace({
                     expandStore={rotationOpen}
                     onToggle={attackCount ? rotationOpen.toggle : undefined}
                     disabled={running}
+                    onEdit={
+                      mode === 'inventory'
+                        ? () => setEditing(member.teamCharId)
+                        : undefined
+                    }
                   />
                 ))}
               </Box>
@@ -1658,8 +1592,22 @@ export default function TeamBuildWorkspace({
                 />
               </Box>
             )}
+            {/* (not beside an older save's attacks, about to be played with the buffs it times) */}
+            {mode === 'inventory' &&
+              teamData &&
+              !!attackCount &&
+              !untimedRotation(database, teamId) && (
+                <BuffSwitches
+                  teamId={teamId}
+                  teamData={teamData}
+                  teamOpt={teamOpt}
+                  settings={evaluationSettings}
+                  attackStates={enemyStates}
+                  disabled={running}
+                />
+              )}
             {/* buffs the game data does not have (food, an Abyss blessing…): the panel's footer */}
-            <Box id={extraBuffsId} sx={{ scrollMarginTop: 88 }}>
+            <Box id={extraBuffsId}>
               <Disclosure
                 label={t(
                   'teamOpt.bonus.advanced',
@@ -1732,11 +1680,15 @@ export default function TeamBuildWorkspace({
         )}
       </Box>
 
-      {/* the team's gear, below the rotation it plays: what Team optimize optimizes or keeps */}
+      {/* the team's members and their gear, below the rotation they play: what Team optimize
+          optimizes or keeps */}
       {mode === 'inventory' && (
-        <TeamGearStrip
+        <MembersPanel
           teamId={teamId}
           members={members}
+          teamData={teamData}
+          roster={lineup}
+          onEdit={(member) => setEditing(member.teamCharId)}
           keep={teamOpt.keep}
           onKeepChange={(characterKey, kept) =>
             setTeamOpt((o) => {
@@ -1779,7 +1731,7 @@ export default function TeamBuildWorkspace({
             runBuilds={kqmResult?.result.builds}
             disabled={running}
             canRun={!!attackCount}
-            onStart={(settings) => kqm.run(settings, lowHp?.states)}
+            onStart={(settings) => kqm.run(settings, enemyStates)}
             teamId={teamId}
             members={members}
             teamData={teamData}
@@ -1935,7 +1887,7 @@ export default function TeamBuildWorkspace({
         <Box
           key={result.seconds + (result.teamOpt ? '' : '-')}
           id={`teamopt-results-${teamId}`}
-          sx={{ ...revealSx, scrollMarginTop: 88 }}
+          sx={revealSx}
         >
           <TeamOptResults
             teamId={teamId}
@@ -1982,7 +1934,7 @@ export default function TeamBuildWorkspace({
               inspected &&
               picked &&
               !gearComparison && (
-                <Box ref={inspectorRef} sx={{ scrollMarginTop: 88 }}>
+                <Box ref={inspectorRef}>
                   <TeamOptInspector
                     key={inspected}
                     characterKey={inspected}
@@ -2207,10 +2159,9 @@ export default function TeamBuildWorkspace({
   )
 }
 
-/** A team without members: what to do first, and the way there */
-function EmptyTeam({ teamId }: { teamId: string }) {
+/** A team without members: they are picked first */
+function EmptyTeam({ onSetup }: { onSetup: () => void }) {
   const { t } = useTranslation('page_team')
-  const navigate = useNavigate()
   return (
     <Box sx={{ p: { xs: 1.5, md: 2 } }}>
       <Box
@@ -2261,9 +2212,9 @@ function EmptyTeam({ teamId }: { teamId: string }) {
           variant="contained"
           startIcon={<GroupsIcon />}
           sx={giCtaSx}
-          onClick={() => navigate(`/teams/${teamId}`)}
+          onClick={onSetup}
         >
-          {t('teamOpt.empty.action', 'Team settings')}
+          {t('member.pick', 'Pick the characters')}
         </Button>
       </Box>
     </Box>
@@ -2536,12 +2487,13 @@ function HeaderStats({
               color: 'text.secondary',
               whiteSpace: 'nowrap',
               ...(delta && {
+                // (gone before the change shows, back once it has left)
                 '@keyframes deltaLabel': {
                   '0%, 100%': { opacity: 1 },
-                  '10%, 82%': { opacity: 0 },
+                  '6%, 90%': { opacity: 0 },
                 },
-                animation: 'deltaLabel 2.2s ease both',
-                [reducedMotion]: { animation: 'none', opacity: 0 },
+                animation: 'deltaLabel 2.4s ease both',
+                [reducedMotion]: { animation: 'none' },
               }),
             }}
           >
@@ -2626,12 +2578,11 @@ function DeltaFlash({ delta }: { delta: number }) {
         whiteSpace: 'nowrap',
         color: up ? theme.palette.success.light : 'text.secondary',
         '@keyframes deltaFlash': {
-          '0%': { opacity: 0, transform: 'translateY(3px)' },
-          '12%': { opacity: 1, transform: 'none' },
-          '80%': { opacity: 1, transform: 'none' },
-          '100%': { opacity: 0, transform: 'translateY(-2px)' },
+          '0%, 6%': { opacity: 0, transform: 'translateY(3px)' },
+          '16%, 80%': { opacity: 1, transform: 'none' },
+          '90%, 100%': { opacity: 0, transform: 'translateY(-2px)' },
         },
-        animation: 'deltaFlash 2.2s cubic-bezier(.2,.8,.2,1) both',
+        animation: 'deltaFlash 2.4s ease both',
         [reducedMotion]: { animation: 'none', opacity: 0 },
       })}
     >
@@ -2661,8 +2612,8 @@ function OnFieldPicker({
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
       <FieldLabel
         tip={t(
-          'teamOpt.onField.info',
-          'Who is on the field during the rotation’s hits, unless an attack says otherwise (open it to change it). Buffs for the active character, like Mitya’s C1 CRIT DMG, go to them, and the ones for off-field characters to the others. Elsewhere the app counts the team’s first member as on the field.'
+          'teamOpt.onField.tip',
+          'Who is on the field during the rotation’s hits, unless an attack says otherwise (open it to change it). Buffs for the active character, like Mitya’s C1 CRIT DMG, go to them, and the ones for off-field characters to the others.'
         )}
       >
         {t('teamOpt.onField.label', 'On field')}

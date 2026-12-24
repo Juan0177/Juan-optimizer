@@ -5,7 +5,7 @@ import { Link as RouterLink } from 'react-router-dom'
 export function NoArtWarning() {
   const { t } = useTranslation('page_character_optimize')
   return (
-    <Alert severity="warning" variant="filled">
+    <Alert severity="warning">
       <Trans t={t} i18nKey="noArtis">
         Oops! It looks like you haven't added any artifacts to Stellar Optimizer
         yet! You should go to the

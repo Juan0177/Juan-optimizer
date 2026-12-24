@@ -121,7 +121,7 @@ export const CharacterPickerCard = memo(function CharacterPickerCard({
         title={
           character ? (
             <Box sx={{ width: 300 }}>
-              <CharacterCard hideStats characterKey={characterKey} />
+              <CharacterCard characterKey={characterKey} />
             </Box>
           ) : (
             <Box sx={{ textAlign: 'center' }}>

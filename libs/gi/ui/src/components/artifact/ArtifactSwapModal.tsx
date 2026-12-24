@@ -1,59 +1,64 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import {
   useBoolState,
-  useMediaQueryUp,
   useOpenedOnce,
 } from '@genshin-optimizer/common/react-util'
 import {
-  CardThemed,
-  ImgIcon,
-  ModalWrapper,
-  ShowingAndSortOptionSelect,
-  useInfScroll,
+  ListToolbar,
+  NoMatches,
+  SortByButton,
+  VirtualGrid,
 } from '@genshin-optimizer/common/ui'
-import { filterFunction } from '@genshin-optimizer/common/util'
+import {
+  catTotal,
+  filterFunction,
+  sortFunction,
+} from '@genshin-optimizer/common/util'
 import { imgAssets } from '@genshin-optimizer/gi/assets'
+import type { SubstatKey } from '@genshin-optimizer/gi/consts'
 import {
   type ArtifactSlotKey,
+  allArtifactSetKeys,
   allArtifactSlotKeys,
 } from '@genshin-optimizer/gi/consts'
-import { useDatabase, useTeammateGear } from '@genshin-optimizer/gi/db-ui'
 import {
+  useDatabase,
+  useDisplayArtifact,
+  useTeammateGear,
+} from '@genshin-optimizer/gi/db-ui'
+import {
+  artifactSortKeys,
   type FilterOption,
   initialFilterOption,
 } from '@genshin-optimizer/gi/schema'
-import { artifactFilterConfigs } from '@genshin-optimizer/gi/util'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
-import RemoveCircleIcon from '@mui/icons-material/RemoveCircle'
 import {
-  Box,
-  Button,
-  CardActionArea,
-  CardContent,
-  Divider,
-  Grid,
-  IconButton,
-  Skeleton,
-  Typography,
-} from '@mui/material'
+  artifactFilterConfigs,
+  artifactSortConfigs,
+  artifactSortMap,
+} from '@genshin-optimizer/gi/util'
+import AddIcon from '@mui/icons-material/Add'
+import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline'
+import { Button, Skeleton } from '@mui/material'
 import {
   Suspense,
   useCallback,
+  useContext,
+  useDeferredValue,
   useEffect,
   useMemo,
-  useReducer,
   useRef,
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { GearRatingContext } from '../../context'
 import { CompareBuildWrapper } from '../build/CompareBuildWrapper'
-import { TeammateBadge } from '../TeammateBadge'
+import { ARTIFACT_CARD_HEIGHT, GEAR_CARD_WIDTH } from '../gear/GearCard'
+import { NowTag, SwapChoice, SwapDialog } from '../gear/SwapDialog'
 import { ArtifactCard } from './ArtifactCard'
 import { ArtifactFilterDisplay } from './ArtifactFilterDisplay'
+import { ArtifactSetMultiAutocomplete } from './ArtifactSetMultiAutocomplete'
+import { artifactFiltersOn } from './artifactFiltersOn'
 import { ArtifactEditor } from './editor'
-
-const numToShowMap = { xs: 2 * 3, sm: 2 * 3, md: 3 * 3, lg: 4 * 3, xl: 4 * 3 }
 
 type ArtifactSwapModalProps = {
   artId: string
@@ -78,69 +83,76 @@ function ArtifactSwapModalContent({
   show,
   onClose,
 }: ArtifactSwapModalProps) {
-  const { t } = useTranslation(['page_character', 'artifact'])
+  const { t } = useTranslation(['page_character', 'artifact', 'statKey_gen'])
   const database = useDatabase()
   const teammates = useTeammateGear()
-
-  const filterOptionReducer = useCallback(
-    (state: FilterOption, action: Partial<FilterOption>) => ({
-      ...state,
-      ...action,
-      slotKeys: [slotKey],
-    }),
-    [slotKey]
-  )
-
   const [showEditor, onShowEditor, onHideEditor] = useBoolState(false)
 
-  const [filterOption, filterOptionDispatch]: [
-    FilterOption,
-    (action: any) => void,
-  ] = useReducer(filterOptionReducer, {
-    ...initialFilterOption(),
-    slotKeys: [slotKey],
-  })
-
-  const brPt = useMediaQueryUp()
-
-  const filterConfigs = useMemo(() => artifactFilterConfigs(), [])
-  const totalArtNum = database.arts.values.filter(
-    (s) => s.slotKey === filterOption.slotKeys[0]
-  ).length
+  const noFilter = useMemo(
+    () => ({ ...initialFilterOption(), slotKeys: [slotKey] }),
+    [slotKey]
+  )
+  const [filterOption, setFilterOption] = useState<FilterOption>(noFilter)
+  const setFilter = useCallback(
+    (option: Partial<FilterOption>) =>
+      setFilterOption((state) => ({
+        ...state,
+        ...option,
+        slotKeys: [slotKey],
+      })),
+    [slotKey]
+  )
+  // (the best for this character first; without a rating as on the Artifacts page, which changing
+  // it here leaves alone)
+  const { effFilter, ...page } = useDisplayArtifact()
+  const useful = useContext(GearRatingContext)?.counts
+  const rated = !!useful?.size
+  const [sortType, setSortType] = useState(rated ? 'efficiency' : page.sortType)
+  const [ascending, setAscending] = useState(!rated && page.ascending)
+  const counts = useMemo(
+    () => new Set<SubstatKey>(rated ? useful : effFilter),
+    [rated, useful, effFilter]
+  )
 
   const allArts = useDataManagerValues(database.arts)
+  const slotArts = useMemo(
+    () => allArts.filter((art) => art.slotKey === slotKey),
+    [allArts, slotKey]
+  )
+  const wantedFilter = useDeferredValue(filterOption)
   const artifactIds = useMemo(() => {
-    const filterFunc = filterFunction(filterOption, filterConfigs)
-    let artifactIds = allArts.filter(filterFunc).map((art) => art.id)
-    if (database.arts.get(artId)) {
-      // always show artId first if it exists
-      artifactIds = artifactIds.filter((id) => id !== artId) // remove
-      artifactIds.unshift(artId) // add to beginning
-    }
-    return artifactIds
-  }, [filterOption, filterConfigs, allArts, artId, database.arts])
+    const ids = slotArts
+      .filter(filterFunction(wantedFilter, artifactFilterConfigs()))
+      .sort(
+        sortFunction(
+          artifactSortMap[sortType] ?? [],
+          ascending,
+          artifactSortConfigs(counts)
+        )
+      )
+      .map((art) => art.id)
+      .filter((id) => id !== artId)
+    // the present one first, whatever the filters
+    return database.arts.get(artId) ? [artId, ...ids] : ids
+  }, [
+    slotArts,
+    wantedFilter,
+    sortType,
+    ascending,
+    counts,
+    artId,
+    database.arts,
+  ])
+  const setTotals = useMemo(() => {
+    const shown = new Set(artifactIds)
+    return catTotal(allArtifactSetKeys, (ct) =>
+      slotArts.forEach(({ id, setKey }) => {
+        ct[setKey].total++
+        if (shown.has(id)) ct[setKey].current++
+      })
+    )
+  }, [slotArts, artifactIds])
 
-  const { numShow, setTriggerElement } = useInfScroll(
-    numToShowMap[brPt],
-    artifactIds.length
-  )
-
-  const artifactIdsToShow = useMemo(
-    () => artifactIds.slice(0, numShow),
-    [artifactIds, numShow]
-  )
-
-  const totalShowing =
-    artifactIds.length !== totalArtNum
-      ? `${artifactIds.length}/${totalArtNum}`
-      : `${totalArtNum}`
-
-  const showingTextProps = {
-    numShowing: artifactIdsToShow.length,
-    total: totalShowing,
-    t: t,
-    namespace: 'artifact',
-  }
   const [swapArtId, setSwapArtId] = useState<string | ArtifactSlotKey>('')
   const clickHandler = useCallback(() => {
     if (
@@ -170,158 +182,120 @@ function ArtifactSwapModalContent({
     if (createdId && database.arts.get(createdId)?.slotKey === slotKey)
       setSwapArtId(createdId)
   }, [database, onHideEditor, slotKey])
+
+  const card = useCallback(
+    (id: string) => (
+      <SwapChoice current={id === artId} teammate={teammates.get(id)}>
+        <ArtifactCard
+          artifactId={id}
+          effFilter={counts}
+          onClick={id === artId ? undefined : () => setSwapArtId(id)}
+          tag={id === artId && <NowTag />}
+        />
+      </SwapChoice>
+    ),
+    [artId, teammates, counts]
+  )
+  const filtersOn = artifactFiltersOn(filterOption, noFilter)
+  const reset = () => setFilterOption(noFilter)
+
   return (
-    <ModalWrapper
+    <SwapDialog
       open={show}
       onClose={onClose}
-      containerProps={{ maxWidth: 'xl' }}
-    >
-      <CardThemed>
-        <Suspense fallback={false}>
-          <ArtifactEditor
-            artifactIdToEdit={showEditor ? 'new' : ''}
-            cancelEdit={onHideEditorOfferEquip}
-            allowUpload
-            allowEmpty
-            fixedSlotKey={filterOption.slotKeys[0]}
-          />
-        </Suspense>
-        <CardContent
-          sx={{
-            py: 1,
-            display: 'flex',
-            alignItems: 'center',
-          }}
-        >
-          <Typography variant="h6">
-            {slotKey ? <ImgIcon src={imgAssets.slot[slotKey]} /> : null}{' '}
-            {t('tabEquip.swapArt')}
-          </Typography>
-          <IconButton onClick={onClose} sx={{ ml: 'auto' }}>
-            <CloseIcon />
-          </IconButton>
-        </CardContent>
-        <Divider />
-        <CardContent>
-          <Suspense
-            fallback={
-              <Skeleton variant="rectangular" width="100%" height={200} />
-            }
-          >
-            <ArtifactFilterDisplay
-              filterOption={filterOption}
-              filterOptionDispatch={filterOptionDispatch}
-              filteredIds={artifactIds}
-              disableSlotFilter
-            />
-          </Suspense>
-        </CardContent>
-        <Divider />
-        <CardContent>
-          <Box
-            pb={1}
-            display="flex"
-            justifyContent="space-between"
-            alignItems="flex-end"
-            flexWrap="wrap"
-          >
-            <ShowingAndSortOptionSelect showingTextProps={showingTextProps} />
-          </Box>
+      icon={imgAssets.slot[slotKey]}
+      title={t('tabEquip.swapArt')}
+      actions={
+        <>
+          {artId && (
+            <Button
+              variant="outlined"
+              color="inherit"
+              size="small"
+              startIcon={<RemoveCircleOutlineIcon />}
+              onClick={() => setSwapArtId(slotKey)}
+            >
+              {t('artifact:button.unequipArtifact')}
+            </Button>
+          )}
           <Button
-            fullWidth
-            onClick={onShowEditor}
-            color="info"
+            variant="outlined"
+            color="inherit"
+            size="small"
             startIcon={<AddIcon />}
+            onClick={onShowEditor}
           >
             {t('artifact:addNew')}
           </Button>
-          <Box mt={1}>
-            <Suspense
-              fallback={
-                <Skeleton variant="rectangular" width="100%" height={300} />
-              }
-            >
-              <CompareBuildWrapper
-                artIdOrSlot={swapArtId}
-                onHide={() => setSwapArtId('')}
-                onEquip={clickHandler}
+        </>
+      }
+    >
+      <Suspense fallback={false}>
+        <ArtifactEditor
+          artifactIdToEdit={showEditor ? 'new' : ''}
+          cancelEdit={onHideEditorOfferEquip}
+          allowUpload
+          allowEmpty
+          fixedSlotKey={slotKey}
+        />
+        <CompareBuildWrapper
+          artIdOrSlot={swapArtId}
+          onHide={() => setSwapArtId('')}
+          onEquip={clickHandler}
+        />
+      </Suspense>
+      <ListToolbar
+        shown={artifactIds.length}
+        total={slotArts.length}
+        onReset={filtersOn.any ? reset : undefined}
+        filters={{
+          title: t('artifact:filters.title'),
+          active: filtersOn.panel,
+          storageKey: 'artifactSwap_moreFilters',
+          children: (
+            <Suspense fallback={<Skeleton variant="rounded" height={220} />}>
+              <ArtifactFilterDisplay
+                inToolbar
+                disableSlotFilter
+                filterOption={filterOption}
+                filterOptionDispatch={setFilter}
+                filteredIds={artifactIds}
               />
-              <Grid container spacing={1} columns={{ xs: 2, md: 3, lg: 4 }}>
-                {/* only show "unequip" when an artifact is equipped */}
-                {artId && (
-                  <Grid item xs={1}>
-                    <CardThemed
-                      bgt="light"
-                      sx={{ width: '100%', height: '100%' }}
-                    >
-                      <CardActionArea
-                        sx={{
-                          width: '100%',
-                          height: '100%',
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}
-                        onClick={() => setSwapArtId(slotKey)}
-                      >
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <RemoveCircleIcon sx={{ fontSize: '10em' }} />
-                          <Typography>
-                            {t('artifact:button.unequipArtifact')}
-                          </Typography>
-                        </Box>
-                      </CardActionArea>
-                    </CardThemed>
-                  </Grid>
-                )}
-                {artifactIdsToShow.map((id) => (
-                  <Grid
-                    item
-                    key={id}
-                    xs={1}
-                    sx={(theme) => ({
-                      position: 'relative',
-                      ...(artId === id && {
-                        '> .MuiCard-root': {
-                          outline: `solid ${theme.palette.warning.main}`,
-                        },
-                      }),
-                    })}
-                  >
-                    <ArtifactCard
-                      artifactId={id}
-                      onClick={
-                        artId === id ? undefined : () => setSwapArtId(id)
-                      }
-                    />
-                    {teammates.has(id) && (
-                      <TeammateBadge characterKey={teammates.get(id)!} />
-                    )}
-                  </Grid>
-                ))}
-              </Grid>
             </Suspense>
-          </Box>
-          {artifactIds.length !== artifactIdsToShow.length && (
-            <Skeleton
-              ref={(node) => {
-                if (!node) return
-                setTriggerElement(node)
-              }}
-              sx={{ borderRadius: 1, mt: 1 }}
-              variant="rectangular"
-              width="100%"
-              height={100}
-            />
-          )}
-        </CardContent>
-      </CardThemed>
-    </ModalWrapper>
+          ),
+        }}
+        end={
+          <SortByButton
+            sortKeys={[...artifactSortKeys]}
+            value={sortType}
+            onChange={setSortType}
+            ascending={ascending}
+            onChangeAsc={setAscending}
+          />
+        }
+      >
+        <ArtifactSetMultiAutocomplete
+          toolbar
+          size="small"
+          totals={setTotals}
+          artSetKeys={filterOption.artSetKeys}
+          setArtSetKeys={(artSetKeys) => setFilter({ artSetKeys })}
+          sx={{ width: { xs: '100%', sm: 300 } }}
+        />
+      </ListToolbar>
+      {!artifactIds.length && (
+        <NoMatches
+          title={t('artifact:empty.noMatches', 'No matching artifacts')}
+          onClear={reset}
+        />
+      )}
+      <VirtualGrid
+        ids={artifactIds}
+        minWidth={GEAR_CARD_WIDTH}
+        rowHeight={ARTIFACT_CARD_HEIGHT}
+      >
+        {card}
+      </VirtualGrid>
+    </SwapDialog>
   )
 }

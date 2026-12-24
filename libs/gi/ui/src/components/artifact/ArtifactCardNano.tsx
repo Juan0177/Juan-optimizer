@@ -11,7 +11,7 @@ import type { ICachedSubstat } from '@genshin-optimizer/gi/db'
 import { useArtifact, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import {
-  artDisplayValue,
+  artFigureText,
   getMainStatDisplayStr,
 } from '@genshin-optimizer/gi/util'
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
@@ -255,7 +255,7 @@ function SubstatDisplay({
             <StatIcon statKey={stat.key} iconProps={{ fontSize: 'inherit' }} />
           </Box>
         </BootstrapTooltip>
-        <span>{`${artDisplayValue(stat.value, statUnit)}${statUnit}`}</span>
+        <span>{`${artFigureText(stat.value, statUnit)}${statUnit}`}</span>
       </Typography>
     </Box>
   )

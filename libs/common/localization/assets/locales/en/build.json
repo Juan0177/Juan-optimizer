@@ -29,9 +29,9 @@
     },
     "edit": {
       "title": "Build Settings",
-      "label": "Build Name",
-      "placeholder": "Build Name",
-      "desc": "Build Description"
+      "label": "Build name",
+      "placeholder": "Build name",
+      "desc": "Build description"
     }
   },
   "buildTcCard": {
@@ -40,16 +40,16 @@
     },
     "edit": {
       "title": "Build Settings",
-      "label": "Build Name",
-      "placeholder": "Build Name",
-      "desc": "Build Description"
+      "label": "Build name",
+      "placeholder": "Build name",
+      "desc": "Build description"
     }
   },
   "equipBuildModal": {
     "title": "Confirm Equipment Changes for <2>{{currentName}}</2>",
     "desc": "Do you want to make the changes shown below?",
     "overwrite": "Copy the current equipment in <2>{{currentName}}</2> to a new build. Otherwise, they will be overwritten.",
-    "label": "Build Name",
+    "label": "Build name",
     "newName": "Duplicate of {{currentName}}",
     "cancel": "Cancel",
     "equip": "Equip"

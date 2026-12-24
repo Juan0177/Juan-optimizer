@@ -2,6 +2,7 @@ import type { GeneralAutocompleteOption } from '@genshin-optimizer/common/ui'
 import {
   GeneralAutocomplete,
   NumberInputLazy,
+  OptionGroup,
 } from '@genshin-optimizer/common/ui'
 import { getUnitStr } from '@genshin-optimizer/common/util'
 import type { MainStatKey, SubstatKey } from '@genshin-optimizer/gi/consts'
@@ -16,8 +17,6 @@ import {
   ButtonGroup,
   IconButton,
   InputAdornment,
-  List,
-  ListSubheader,
   Popper,
   useMediaQuery,
   useTheme,
@@ -201,17 +200,10 @@ export function StatKeyAutocomplete({
       getOptionDisabled={getOptionDisabled}
       disabled={disabled}
       groupBy={(option) => inputPremodKeyToGroupMap[option.key]}
-      renderGroup={(params) => (
-        <List
-          key={params.key}
-          component={Box}
-          sx={{ paddingTop: 0, marginTop: 0 }}
-        >
-          <ListSubheader key={`${params.group}Header`} sx={{ top: '-1em' }}>
-            <strong>{t(`statGroupKey.${params.group}`)}</strong>
-          </ListSubheader>
-          {params.children}
-        </List>
+      renderGroup={({ key, group, children }) => (
+        <OptionGroup key={key} title={t(`statGroupKey.${group}`)}>
+          {children}
+        </OptionGroup>
       )}
       toImg={(sKey: InputPremodKey) => (
         <StatIcon

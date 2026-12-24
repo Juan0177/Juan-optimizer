@@ -436,7 +436,7 @@ export function GearRankingControls({
               sx={{
                 width: 40,
                 height: 40,
-                borderRadius: 2,
+                borderRadius: 1,
                 flexShrink: 0,
                 display: 'grid',
                 placeItems: 'center',
@@ -494,11 +494,11 @@ export function GearRankingControls({
                 value={progress}
                 sx={{
                   height: 4,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   bgcolor: alpha(tokens.gold, 0.12),
                   '& .MuiLinearProgress-bar': {
                     bgcolor: tokens.gold,
-                    borderRadius: 2,
+                    borderRadius: 1,
                   },
                 }}
               />
@@ -574,11 +574,11 @@ export function GearRankingControls({
           value={progress}
           sx={{
             height: 3,
-            borderRadius: 2,
+            borderRadius: 1,
             bgcolor: alpha(tokens.gold, 0.12),
             '& .MuiLinearProgress-bar': {
               bgcolor: tokens.gold,
-              borderRadius: 2,
+              borderRadius: 1,
             },
           }}
         />

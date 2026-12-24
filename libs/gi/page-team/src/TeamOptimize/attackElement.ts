@@ -3,7 +3,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { resolveInfo } from '@genshin-optimizer/gi/ui'
-import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
+import type { UIData } from '@genshin-optimizer/gi/uidata'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 
 /** The element a hit deals (a reaction's damage counts as the element it deals) */
@@ -47,9 +47,7 @@ export function attackElement(
       : attack.element
 
   const data = teamData?.[characterKey]?.target
-  const node = data
-    ? (objPathValue(data.getDisplay(), attack.path) as CalcResult | undefined)
-    : undefined
+  const node = data?.getDisplayAt(attack.path)
   const info = node?.info ? resolveInfo(node.info) : undefined
   const variant = info?.variant as string | undefined
   const sub = info?.subVariant as string | undefined
@@ -85,9 +83,7 @@ export function attackKind(
   attack: TeamOptAttack
 ): { kind: 'stellar' } | { kind: 'lunar'; reaction: string } | undefined {
   const data = teamData?.[characterKey]?.target
-  const node = data
-    ? (objPathValue(data.getDisplay(), attack.path) as CalcResult | undefined)
-    : undefined
+  const node = data?.getDisplayAt(attack.path)
   // (an attack's own states can turn on a branch the team's display has off: Vesna's Spirit Blades
   // are Stellar Swirl DMG only under the Stellar Radiance each hit records)
   const formula = data?.data

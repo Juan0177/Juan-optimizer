@@ -1,3 +1,4 @@
+import { Fold } from '@genshin-optimizer/common/ui'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import { previewRotation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
@@ -28,7 +29,6 @@ import {
   Button,
   ButtonBase,
   Checkbox,
-  Collapse,
   TextField,
   Tooltip,
   Typography,
@@ -443,7 +443,7 @@ export function RotationInline({
         }}
         sx={editorSx}
       />
-      <Collapse in={focused || fresh} timeout={180} unmountOnExit>
+      <Fold in={focused || fresh} unmountOnExit>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
           <WriterQuickRow
             members={members}
@@ -459,7 +459,7 @@ export function RotationInline({
             }
           />
         </Box>
-      </Collapse>
+      </Fold>
       {(pending || fresh) && (
         <Box
           sx={{
@@ -743,11 +743,10 @@ function Step({
       component="span"
       sx={{
         display: 'inline-flex',
-        alignItems: 'center',
-        flexWrap: 'wrap',
+        alignItems: 'flex-start',
         columnGap: 0.625,
-        rowGap: 0.25,
         minWidth: 0,
+        lineHeight: '20px',
         opacity: muted ? 0.7 : 1,
       }}
     >

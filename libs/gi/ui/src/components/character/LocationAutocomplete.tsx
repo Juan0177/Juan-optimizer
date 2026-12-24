@@ -15,7 +15,7 @@ import {
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { Variant } from '@genshin-optimizer/gi/wr'
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
-import type { AutocompleteProps } from '@mui/material'
+import type { AutocompleteProps, TextFieldProps } from '@mui/material'
 import { Box, Skeleton } from '@mui/material'
 import { Suspense, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -34,12 +34,14 @@ type LocationAutocompleteProps = {
     >,
     'renderInput' | 'onChange' | 'options'
   >
+  textFieldProps?: Partial<TextFieldProps>
 }
 export function LocationAutocomplete({
   location,
   setLocation,
   filter = () => true,
   autoCompleteProps = {},
+  textFieldProps,
 }: LocationAutocompleteProps) {
   const { t } = useTranslation(['ui', 'artifact', 'charNames_gen'])
   const database = useDatabase()
@@ -123,6 +125,7 @@ export function LocationAutocomplete({
         valueKey={location}
         onChange={(k) => setLocation(k ?? '')}
         toImg={toImg}
+        textFieldProps={textFieldProps}
         {...autoCompleteProps}
       />
     </Suspense>

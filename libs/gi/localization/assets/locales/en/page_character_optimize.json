@@ -29,7 +29,7 @@
   "upOptNoResults": "It looks like there aren't any artifacts available for upgrading that could enhance your setup. Your artifact filters might be too restrictive. Alternatively, try the main artifact optimizer to find a better build.",
   "upOptInfo": "The Artifact Upgrader identifies artifacts with high potential to boost the Optimization Target's value, guiding you to artifacts worth leveling up.<br/>As it only swaps one artifact at a time, for the best overall build across all artifacts, use the main artifact optimizer.",
   "upOptEmptyBuild": "You're using a partially empty build. Since the Artifact Upgrader only swaps artifacts individually, completing a set is unlikely. It's recommended to begin with a base build, preferably generated from the main Optimizer.",
-  "upOptShowingNum": "Showing {{count}} out of {{value}} Artifacts",
+  "upOptShowingNum": "Showing {{count}} out of {{value}} artifacts",
   "upOptReshape": {
     "label": "Reshape",
     "tooltip": "Evaluate level 20 artifacts as reshape candidates. Each eligible artifact is scored once per substat pair, for 6 total combinations.<br/>Note: This requires importing your data using <4>Irminsul</4>",
@@ -259,10 +259,10 @@
   "buildDropdownDesc": "Decreasing the number of generated build will decrease build calculation time for large number of builds.",
   "threadDropdownDesc": "Increasing the number of threads will speed up build time, but will use more CPU power.",
   "noArtis": "Oops! It looks like you haven't added any artifacts to Stellar Optimizer yet! You should go to the <1>Artifacts</1> page and add some!",
-  "build_one": "<0>{{count}}</0> Build",
-  "build_other": "<0>{{count}}</0> Builds",
-  "thread_one": "<0>{{count}}</0> Thread",
-  "thread_other": "<0>{{count}}</0> Threads",
+  "build_one": "<0>{{count}}</0> build",
+  "build_other": "<0>{{count}}</0> builds",
+  "thread_one": "<0>{{count}}</0> thread",
+  "thread_other": "<0>{{count}}</0> threads",
   "optAlert": {
     "scalesWith": "The selected Optimization target and constraints scales with: "
   },
@@ -281,30 +281,30 @@
     "equippedSets": "its sets go against the set rules"
   },
   "targetSelector": {
-    "selectOptTarget": "Select an Optimization Target",
-    "selectGraphTarget": "Select a Graph Target",
-    "selectBuildTarget": "Select a Build Constraint Target",
-    "invalidTarget": "INVALID TARGET"
+    "selectOptTarget": "Select an optimization target",
+    "selectGraphTarget": "Select a graph target",
+    "selectBuildTarget": "Select a build constraint target",
+    "invalidTarget": "Invalid target"
   },
-  "selectTargetFirst": "Select an Optimization Target first",
+  "selectTargetFirst": "Select an optimization target first",
   "emptyTarget": "This target adds up to nothing: check its talent conditionals",
   "generateButton": {
     "cancel": "Cancel",
-    "generateBuilds": "Generate Builds"
+    "generateBuilds": "Generate builds"
   },
   "buildShowingNum": "Showing <2>{{count}}</2> build generated for <6/>.",
   "generatedOn": "Build generated on: ",
   "selectChar": "Select a character to generate builds.",
   "clearBuildsBtn": "Clear Builds",
-  "removeBuildButton": "Remove Build",
+  "removeBuildButton": "Remove build",
   "theorycraftButton": "Theorycraft",
-  "currentlyEquippedBuild": "Currently Equipped",
-  "activeBuild": "Active Build",
+  "currentlyEquippedBuild": "Currently equipped",
+  "activeBuild": "Active build",
   "addBuildToList": "Add build to list",
   "graphBuildLabel": "Graph #<1>{{count}}</1>",
-  "buildCompleted": "Build Completed",
+  "buildCompleted": "Build completed",
   "notifyTooltip": "Play a sound when builds finish generating. Will also show an alarm prompt when tabbed out.",
-  "targetSelectorTitle": "Target Selector",
+  "targetSelectorTitle": "Target selector",
   "compareArtModal": {
     "newArt": "New Artifact",
     "oldArt": "Old Artifact",

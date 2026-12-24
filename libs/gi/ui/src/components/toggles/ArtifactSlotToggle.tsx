@@ -8,61 +8,59 @@ import { handleMultiSelect } from '@genshin-optimizer/common/util'
 import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
-import { Chip, ToggleButton } from '@mui/material'
+import { ToggleButton } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 type ArtifactSlotToggleProps = Omit<
   SolidToggleButtonGroupProps,
-  'onChange' | 'value'
+  'onChange' | 'value' | 'quiet'
 > & {
   onChange: (value: ArtifactSlotKey[]) => void
   value: ArtifactSlotKey[]
-  totals: Record<ArtifactSlotKey, ReactNode>
+  /** How many there are of each; without it the icons alone (a list's toolbar) */
+  totals?: Record<ArtifactSlotKey, ReactNode>
 }
 
 const slotHandler = handleMultiSelect([...allArtifactSlotKeys])
+
+const fiveAcrossSx = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+  gap: { xs: 0.5, sm: 0.75 },
+  '& .MuiToggleButton-root': { px: { xs: '2px', sm: 1 } },
+} as const
 
 export function ArtifactSlotToggle({
   value,
   totals,
   onChange,
-  quiet,
   ...props
 }: ArtifactSlotToggleProps) {
   const { t } = useTranslation('artifact')
   return (
     <SolidToggleButtonGroup
-      fullWidth
-      value={quiet ? filterToggleValue(value, allArtifactSlotKeys) : value}
+      quiet
       size="small"
-      quiet={quiet}
+      value={filterToggleValue(value, allArtifactSlotKeys)}
+      // (all five on one row, on a phone too: each count under its icon)
+      sx={totals && props.fullWidth ? fiveAcrossSx : undefined}
       {...props}
     >
       {allArtifactSlotKeys.map((slotKey) => (
         <ToggleButton
           key={slotKey}
-          sx={quiet ? undefined : { display: 'flex', gap: 1, flexWrap: 'wrap' }}
           value={slotKey}
           onClick={() => onChange(slotHandler(value, slotKey))}
         >
-          {quiet ? (
-            <>
-              <SlotIcon
-                slotKey={slotKey}
-                iconProps={{
-                  fontSize: 'small',
-                  titleAccess: t(`slotName.${slotKey}`),
-                }}
-              />
-              <ToggleButtonCount>{totals[slotKey]}</ToggleButtonCount>
-            </>
-          ) : (
-            <>
-              <SlotIcon slotKey={slotKey} />
-              <Chip label={totals[slotKey]} size="small" />
-            </>
-          )}
+          <SlotIcon
+            slotKey={slotKey}
+            iconProps={{
+              fontSize: 'small',
+              titleAccess: t(`slotName.${slotKey}`),
+            }}
+          />
+          {totals && <ToggleButtonCount>{totals[slotKey]}</ToggleButtonCount>}
         </ToggleButton>
       ))}
     </SolidToggleButtonGroup>

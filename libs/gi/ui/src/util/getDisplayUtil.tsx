@@ -52,16 +52,19 @@ export function getDisplayHeader(
   action?: ReactNode
 } {
   if (!sectionKey) return errHeader
-  if (sectionKey === 'basic') return { title: 'Basic Stats' }
+  if (sectionKey === 'basic') return { title: 'Basic stats' }
   if (sectionKey === 'character') return { title: 'Character' }
   if (sectionKey === 'bonusStats')
-    return { title: 'Bonus Stats', icon: <BarChartIcon /> }
+    return { title: 'Bonus stats', icon: <BarChartIcon /> }
   if (sectionKey === 'custom')
-    return { title: 'Custom Multi Target', icon: <DashboardCustomizeIcon /> }
+    return {
+      title: 'Multi-optimization',
+      icon: <DashboardCustomizeIcon />,
+    }
   if (sectionKey === 'teamBuff')
-    return { title: 'Received Team Buffs', icon: <GroupsIcon /> }
+    return { title: 'Received team buffs', icon: <GroupsIcon /> }
   else if (sectionKey === 'reaction')
-    return { title: 'Transformative Reactions' }
+    return { title: 'Transformative reactions' }
   else if (sectionKey === 'nicole')
     return {
       title: "Nicole's Astral Projections",

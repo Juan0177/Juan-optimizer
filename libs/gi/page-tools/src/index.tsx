@@ -8,11 +8,25 @@ import TeyvatTime from './TeyvatTime'
 export default function PageTools() {
   const { t } = useTranslation('ui')
   return (
-    <Box display="flex" flexDirection="column" gap={1}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 1 }}>
       <PageHeader title={t('tabs.tools')} />
-      <TeyvatTime />
-      <ResinCounter />
-      <EXPCalc />
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 1.5,
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            md: 'repeat(2, minmax(0, 1fr))',
+          },
+          alignItems: 'start',
+        }}
+      >
+        <Box sx={{ display: 'grid', gap: 1.5, minWidth: 0 }}>
+          <TeyvatTime />
+          <ResinCounter />
+        </Box>
+        <EXPCalc />
+      </Box>
     </Box>
   )
 }

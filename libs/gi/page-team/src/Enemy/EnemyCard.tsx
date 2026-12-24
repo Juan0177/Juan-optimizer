@@ -1,7 +1,8 @@
+import { Fold } from '@genshin-optimizer/common/ui'
 import { useTeam } from '@genshin-optimizer/gi/db-ui'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
-import { Box, ButtonBase, Collapse, Typography } from '@mui/material'
+import { Box, ButtonBase, Typography } from '@mui/material'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { focusSx, hairline, quickSx, tokens, type } from '../TeamOptimize/ui'
@@ -46,10 +47,7 @@ export function EnemyCard({ teamId }: { teamId: string }) {
           '&:hover': { bgcolor: giTokens.panelHover },
         }}
       >
-        <Typography
-          component="h2"
-          sx={{ ...type.title, flexShrink: 0, color: 'text.secondary' }}
-        >
+        <Typography component="h2" sx={{ ...type.title, flexShrink: 0 }}>
           {t('enemy.title', 'Enemy')}
         </Typography>
         <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -83,14 +81,14 @@ export function EnemyCard({ teamId }: { teamId: string }) {
           }}
         />
       </ButtonBase>
-      <Collapse in={open} timeout={200} unmountOnExit>
+      <Fold in={open} timeout={200} unmountOnExit>
         <Box
           id={panelId}
           sx={{ px: { xs: 1.5, sm: 2 }, pb: 2, pt: 1.5, borderTop: hairline }}
         >
           <EnemyPanel teamId={teamId} />
         </Box>
-      </Collapse>
+      </Fold>
     </Box>
   )
 }

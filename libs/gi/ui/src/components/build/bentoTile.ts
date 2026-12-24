@@ -7,7 +7,7 @@ export const BENTO_EASE = 'cubic-bezier(.2, .7, .2, 1)'
 export const bentoTileSx = {
   position: 'relative',
   minWidth: 0,
-  borderRadius: '20px',
+  borderRadius: '12px',
   bgcolor: TILE,
   border: `1px solid ${alpha(giTokens.parchment, 0.06)}`,
 } as const

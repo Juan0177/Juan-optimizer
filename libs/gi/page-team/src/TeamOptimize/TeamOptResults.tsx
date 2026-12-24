@@ -2,8 +2,7 @@ import {
   useDataManagerEntries,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
-import { aboveBottomBar, BootstrapTooltip } from '@genshin-optimizer/common/ui'
-import { objPathValue } from '@genshin-optimizer/common/util'
+import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
 import {
   calculateEnergyRecharge,
   isCalcEnergyWeapon,
@@ -13,11 +12,15 @@ import type {
   TeamOptResult,
   TeamOptShortfall,
 } from '@genshin-optimizer/engine/optimizers/team'
+import { bareGear } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   FightApplications,
   TeamOptMember,
 } from '@genshin-optimizer/engine/team'
-import { teamEnergyNeeds } from '@genshin-optimizer/engine/team'
+import {
+  memberCharacter,
+  teamEnergyNeeds,
+} from '@genshin-optimizer/engine/team'
 import { artifactAsset } from '@genshin-optimizer/gi/assets'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys, maxLevel } from '@genshin-optimizer/gi/consts'
@@ -42,13 +45,14 @@ import {
   EnemyDefeatTime,
   EnemySummary,
   ExcludeIcon,
+  GearRatingLine,
   resolveInfo,
   sameRunEnemy,
   Toast,
   WeaponDetails,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
-import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
+import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { input } from '@genshin-optimizer/gi/wr'
 import BoltIcon from '@mui/icons-material/Bolt'
 import CheckIcon from '@mui/icons-material/Check'
@@ -95,6 +99,7 @@ import { visuallyHidden } from '@mui/utils'
 import type { ReactNode } from 'react'
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { GearRatingProvider } from '../Benchmark/GearRatingProvider'
 import { FightTimeline } from '../Enemy/FightTimeline'
 import {
   changedMembers,
@@ -158,13 +163,13 @@ import { TcBuildGear } from './TcBuildGear'
 import { TeamCardDialog } from './TeamCardButton'
 import { memberAccents, TeamShareRows } from './TeamShare'
 import {
-  capsLabelSx,
   focusSx,
   hairline,
   numSx,
   Panel,
   pieceCaptionSx,
   quickSx,
+  smallLabelSx,
   tokens,
   type,
 } from './ui'
@@ -619,7 +624,7 @@ export function TeamOptResults({
               }}
             >
               <Box sx={{ gridArea: 'head', minWidth: 0 }}>
-                <Typography component="p" sx={capsLabelSx}>
+                <Typography component="p" sx={smallLabelSx}>
                   {rotationTime
                     ? t('teamOpt.result.dps', 'Team DPS')
                     : t('teamOpt.result.total', 'Rotation damage')}
@@ -1927,6 +1932,7 @@ export function TeamOptResults({
             (compact ? members : ordered).map((member, i) => (
               <MemberResult
                 key={member.characterKey}
+                teamId={teamId}
                 variant={compact ? 'compact' : i === 0 ? 'carry' : 'support'}
                 revealDelay={reveal ? 140 + i * 80 : undefined}
                 member={member}
@@ -2010,7 +2016,6 @@ export function TeamOptResults({
         onClose={() => setLastExcluded(undefined)}
         duration={8000}
         id={lastExcluded}
-        sx={{ bottom: { xs: aboveBottomBar(8), sm: aboveBottomBar(24) } }}
         icon={<ExcludeIcon />}
         message={t(
           'teamOpt.result.excludedToast',
@@ -2397,9 +2402,7 @@ export function Shortfalls({
         />
         <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           {shortfalls.map(({ path, value, min }) => {
-            const node =
-              data &&
-              (objPathValue(data.getDisplay(), path) as CalcResult | undefined)
+            const node = data?.getDisplayAt(path)
             const info = node?.info && resolveInfo(node.info)
             const percent = info?.unit === '%'
             // (the user's own figures: 130%, not 130.0000001%)
@@ -2627,6 +2630,7 @@ const cardInSx = {
 } as const
 
 function MemberResult({
+  teamId,
   member,
   variant,
   accent,
@@ -2644,6 +2648,7 @@ function MemberResult({
   selected,
   onSelect,
 }: {
+  teamId: string
   member: TeamOptMember
   /** The large tile (the most damage), one of the others, or a card of the compact layout (no art) */
   variant: 'carry' | 'support' | 'compact'
@@ -2680,9 +2685,7 @@ function MemberResult({
   const { t } = useTranslation('page_team')
   const database = useDatabase()
   const { gender } = useDBMeta()
-  const constellation = isTc
-    ? database.buildTcs.get(loadoutDatum.buildTcId)?.character?.constellation
-    : database.chars.get(characterKey)?.constellation
+  const constellation = memberCharacter(database, member)?.constellation
   const level = memberLevel(database, member)
   const memberData = teamData?.[characterKey]?.target
   const talents =
@@ -2722,6 +2725,8 @@ function MemberResult({
     actualErNode !== undefined ? actualErNode.value * 100 : undefined
   const weaponId = result.weapons?.[characterKey]
   const weapon = weaponId ? database.weapons.get(weaponId) : undefined
+  const pieces =
+    build && Object.values(build).map((id) => database.arts.get(id))
   const newWeapon =
     compare && optimized && !!weaponId && weaponId !== currentWeaponId
   const equippedWeapon = newWeapon
@@ -2758,6 +2763,10 @@ function MemberResult({
     ? t('teamOpt.result.shareDps', 'Its share of the team’s DPS')
     : t('teamOpt.result.share', 'Its share of the team’s damage')
   const overArt = { textShadow: '0 2px 18px rgba(0, 0, 0, .55)' } as const
+  // (of a team where nobody was optimized, the result says so once)
+  const kept = !optimized && !!result.optimized.length && (
+    <TagText>{t('teamOpt.result.kept', 'Kept')}</TagText>
+  )
   const tags = (
     <Box
       sx={{
@@ -2844,11 +2853,7 @@ function MemberResult({
           </span>
         </Tooltip>
       )}
-      {!optimized && (
-        <span>
-          <TagText>{t('teamOpt.result.kept', 'Kept')}</TagText>
-        </span>
-      )}
+      {!compactCard && kept}
     </Box>
   )
   const strip = tileStrip(variant)
@@ -2925,10 +2930,8 @@ function MemberResult({
                 <Box
                   component="span"
                   sx={{
-                    fontSize: 10.5,
-                    fontWeight: 750,
-                    letterSpacing: '0.09em',
-                    textTransform: 'uppercase',
+                    fontSize: 11.5,
+                    fontWeight: 700,
                     lineHeight: 1,
                     px: 0.875,
                     py: 0.5,
@@ -2943,7 +2946,7 @@ function MemberResult({
                 <Tooltip arrow title={shareTip}>
                   <Box
                     component="span"
-                    sx={{ ...capsLabelSx, ...numSx, color: 'text.secondary' }}
+                    sx={{ ...smallLabelSx, ...numSx, color: 'text.secondary' }}
                   >
                     {t('teamOpt.result.shareOfTeam', {
                       defaultValue: '{{share}} of team',
@@ -3028,7 +3031,7 @@ function MemberResult({
                       gender={gender}
                     />
                   </Typography>
-                  {!compactCard && tags}
+                  {compactCard ? kept : tags}
                 </Box>
               </Box>
               <Tooltip arrow title={shareTip}>
@@ -3280,7 +3283,7 @@ function MemberResult({
         )}
 
         {/* the weapon (details on hover), the sets, the energy weapons' help */}
-        {(weapon || !!sets.length || energy) && (
+        {(weapon || pieces?.some(Boolean) || energy) && (
           <Box
             sx={{
               display: 'flex',
@@ -3427,6 +3430,25 @@ function MemberResult({
                   </ArtifactSetTooltip>
                 ))}
               </Box>
+            )}
+            {pieces?.some(Boolean) && (
+              <GearRatingProvider
+                teamId={teamId}
+                characterKey={characterKey}
+                gear={bareGear(pieces, weapon)}
+              >
+                <GearRatingLine
+                  arts={pieces}
+                  before={
+                    compare && optimized && !isTc
+                      ? Object.values(artifactIds).map((id) =>
+                          database.arts.get(id)
+                        )
+                      : undefined
+                  }
+                  lossColor="warning.main"
+                />
+              </GearRatingProvider>
             )}
             {energy && (
               <Typography

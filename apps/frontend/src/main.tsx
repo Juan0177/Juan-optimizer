@@ -9,6 +9,15 @@ import { openStorage } from './app/storage'
 import { startUpdateCheck } from './app/updateCheck'
 import './index.css'
 
+// An iPhone zooms the page in on a field with text below 16px, unless the page names a largest zoom
+// (pinching still goes further there; on Android it would not)
+if (/iPhone|iPod/.test(navigator.userAgent))
+  document
+    .querySelector('meta[name="viewport"]')
+    ?.setAttribute(
+      'content',
+      'width=device-width, initial-scale=1, maximum-scale=1'
+    )
 // After a redeploy, a cached page may request chunks that no longer exist. Reload once to pick
 // up the new version instead of showing the error screen (Vite's recommended handling).
 window.addEventListener('vite:preloadError', (event) => {
@@ -70,7 +79,7 @@ openStorage().then(
 // longer the latest. It saves what it changed so far and nothing after; out of sight, it reloads
 // once shown again, else it says so. (This build's tabs send their saves: taken in, see
 // useRemoteSaves.)
-function handleStorage(this: Window, event: StorageEvent) {
+function handleStorage(event: StorageEvent) {
   if (event.key !== 'GONewTabDetection') return
   if (event.newValue?.startsWith('sync:')) return
   if (mode === 'newtab') return
@@ -84,7 +93,6 @@ function handleStorage(this: Window, event: StorageEvent) {
     })
     return
   }
-  this.document.title = 'ERROR'
   root.render(
     <React.StrictMode>
       <NewTab />

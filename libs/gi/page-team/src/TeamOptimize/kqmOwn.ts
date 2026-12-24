@@ -1,4 +1,4 @@
-import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import { countedSwitches, teamOptMembers } from '@genshin-optimizer/engine/team'
 import { allArtifactSetKeys, allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { enemyOfTeam } from '../Enemy/enemyScope'
@@ -7,8 +7,8 @@ const GEAR_KEYS = new Set<string>([...allWeaponKeys, ...allArtifactSetKeys])
 
 /**
  * The KQM tab's own switches and enemy, set up once from the team's (as its rotation is): the team
- * switches, the members' kit switches (their gear's are KQM's own already) and the enemy. From
- * then on the two tabs never share them.
+ * switches, the members' kit switches (their gear's are KQM's own already) and the enemy, none for
+ * what the rotation times: its attacks list those. From then on the two tabs never share them.
  */
 export function kqmOwnSetUp(database: ArtCharDatabase, teamId: string) {
   const team = database.teams.get(teamId)
@@ -23,7 +23,11 @@ export function kqmOwnSetUp(database: ArtCharDatabase, teamId: string) {
   if (needSwitches)
     for (const m of teamOptMembers(database, teamId))
       for (const [item, conds] of Object.entries(
-        (m.teamChar.conditional ?? {}) as Record<string, unknown>
+        countedSwitches(
+          team.teamOpt,
+          m.characterKey,
+          m.teamChar.conditional ?? {}
+        ) as Record<string, unknown>
       )) {
         if (GEAR_KEYS.has(item) || !conds || typeof conds !== 'object') continue
         for (const [cond, value] of Object.entries(
@@ -44,7 +48,9 @@ export function kqmOwnSetUp(database: ArtCharDatabase, teamId: string) {
         ...settings,
         ...(needSwitches
           ? {
-              teamConditional: structuredClone(t.conditional),
+              teamConditional: structuredClone(
+                countedSwitches(t.teamOpt, 'team', t.conditional)
+              ),
               passives,
             }
           : {}),

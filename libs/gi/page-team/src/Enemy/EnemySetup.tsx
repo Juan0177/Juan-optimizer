@@ -29,11 +29,11 @@ import { alpha, Box, Button, Tooltip, Typography } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import {
-  capsLabelSx,
   hairline,
   insetSx,
   numSx,
   Segmented,
+  smallLabelSx,
   type,
 } from '../TeamOptimize/ui'
 import { EnemyDialog } from './EnemyDialog'
@@ -267,7 +267,7 @@ export function EnemySetup({
                 alignContent: 'start',
               }}
             >
-              <Typography component="span" sx={capsLabelSx}>
+              <Typography component="span" sx={smallLabelSx}>
                 {t('enemy.resLabel', 'RES')}
               </Typography>
               {allTen ? (
@@ -474,7 +474,7 @@ export function EnemyFigures({
       }}
     >
       <Box sx={{ ...enemyTileSx, display: 'grid', gap: 0.5 }}>
-        <Typography component="span" sx={capsLabelSx}>
+        <Typography component="span" sx={smallLabelSx}>
           {t('enemy.hpLabel', 'HP')}
         </Typography>
         <Typography sx={hp === undefined ? none : figure}>
@@ -485,7 +485,7 @@ export function EnemyFigures({
         </Typography>
       </Box>
       <Box sx={{ ...enemyTileSx, display: 'grid', gap: 0.5 }}>
-        <Typography component="span" sx={capsLabelSx}>
+        <Typography component="span" sx={smallLabelSx}>
           {t('enemy.timeToDefeat', 'Time to defeat')}
         </Typography>
         <Tooltip
@@ -542,7 +542,7 @@ const figureSx = {
 const enemyTileSx = {
   minWidth: 0,
   p: 1.5,
-  borderRadius: '14px',
+  borderRadius: '8px',
   bgcolor: alpha(giTokens.parchment, 0.028),
   border: `1px solid ${alpha(giTokens.parchment, 0.05)}`,
 } as const
@@ -559,7 +559,7 @@ function LevelEmblem({ level }: { level: number }) {
         display: 'grid',
         placeItems: 'center',
         alignContent: 'center',
-        borderRadius: 2.5,
+        borderRadius: 1,
         bgcolor: alpha(giTokens.parchment, 0.05),
         boxShadow: `inset 0 0 0 1px ${giTokens.hairlineStrong}`,
         lineHeight: 1,

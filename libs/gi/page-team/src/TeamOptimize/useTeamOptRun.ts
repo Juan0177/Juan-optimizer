@@ -36,6 +36,7 @@ import {
   startTransition,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -45,7 +46,13 @@ import { readAutoRankEquipment } from './autoRankEquipment'
 import { teamRunRotationForRun } from './rotationReplay'
 import { playedRotationKey } from './rotationStore'
 import { captureRunGear, useRunGear } from './runGear'
-import { sameBuildRoster, teamRoster, teamRunKey } from './runScope'
+import {
+  runAsPlaced,
+  sameBuildRoster,
+  sameRoster,
+  teamRoster,
+  teamRunKey,
+} from './runScope'
 import { damageInputsKey, inventoryRequirementsKey } from './useTeamOpt'
 
 export type { TeamOptStatus } from '@genshin-optimizer/engine/optimizers/team'
@@ -126,7 +133,8 @@ function inventoryResultFits(
     .map((m) => m.characterKey)
   return (
     sameBuildRoster(result.builds, members) &&
-    (roster === undefined || roster === teamRoster(database, teamId)) &&
+    (roster === undefined ||
+      sameRoster(roster, teamRoster(database, teamId))) &&
     (gearKey !== undefined ||
       (Object.values(result.builds).every((build) =>
         Object.values(build).every((id) => !id || database.arts.get(id))
@@ -138,6 +146,7 @@ function inventoryResultFits(
 }
 
 // Fingerprinted runs can explain missing gear. Older runs still require every piece.
+// (one for another line-up stays saved: the team it was found for can come back, with Undo)
 function savedRun(
   database: ArtCharDatabase,
   teamId: string
@@ -148,10 +157,7 @@ function savedRun(
       database.teamOptResults.setRun(teamId, undefined)
     return undefined
   }
-  if (!inventoryResultFits(database, teamId, saved)) {
-    database.teamOptResults.setRun(teamId, undefined)
-    return undefined
-  }
+  if (!inventoryResultFits(database, teamId, saved)) return undefined
   const {
     result,
     roster,
@@ -215,8 +221,13 @@ export function useTeamOptRun(teamId: string) {
   const { gender } = useDBMeta()
   const { i18n } = useTranslation('charNames_gen')
   const [maxWorkers] = useNumWorkers()
-  const [state, setStateRaw] = useState<TeamOptRunState>(() =>
+  const [found, setStateRaw] = useState<TeamOptRunState>(() =>
     lastRun(database, teamId)
+  )
+  const activeRoster = teamRoster(database, teamId)
+  const state = useMemo(
+    () => (found.type === 'done' ? runAsPlaced(found, activeRoster) : found),
+    [found, activeRoster]
   )
   const mounted = useRef(true)
   const setState = useCallback(
@@ -257,7 +268,6 @@ export function useTeamOptRun(teamId: string) {
     },
     [database, teamId, key]
   )
-  const activeRoster = teamRoster(database, teamId)
   const requirementsKey = useSyncExternalStore(
     useCallback(
       (onChange) => database.optConfigs.followAny(onChange),
@@ -270,6 +280,7 @@ export function useTeamOptRun(teamId: string) {
       (onChange) => {
         const off = [
           database.chars.followAny(onChange),
+          database.buildTcs.followAny(onChange),
           database.teamChars.followAny(onChange),
           database.teams.follow(teamId, onChange),
         ]

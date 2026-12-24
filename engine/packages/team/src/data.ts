@@ -22,7 +22,6 @@ import type {
 import type { ICharacter } from '@genshin-optimizer/gi/good'
 import type { Data, StrNode } from '@genshin-optimizer/gi/wr'
 import { constant, getBuildTcArtifactData } from '@genshin-optimizer/gi/wr'
-/** Every conditional that is set in the team: the members' and the team's own */
 import type { BonusStats, BuffRef } from './members'
 import {
   addBonusStats,
@@ -30,8 +29,13 @@ import {
   stateNumber,
   teamOptMembers,
 } from './members'
+import { countedSwitches, isRotationBuff } from './rotationBuffs'
 import { teamRuleConditionals } from './ruleConditionals'
 
+/**
+ * Every conditional that is set in the team, the members' and the team's own, that counts in its
+ * damage (not one its written rotation times)
+ */
 export function teamConditionals(
   database: ArtCharDatabase,
   teamId: string
@@ -41,7 +45,8 @@ export function teamConditionals(
   const result: { ref: BuffRef; value: string }[] = []
   const crawl = (owner: TeamOptBuffOwner, obj: unknown, path: string[]) => {
     if (typeof obj === 'string') {
-      if (obj) result.push({ ref: { owner, path }, value: obj })
+      if (obj && !isRotationBuff(team.teamOpt, { owner, path }))
+        result.push({ ref: { owner, path }, value: obj })
       return
     }
     if (typeof obj !== 'object' || obj === null) return
@@ -66,6 +71,20 @@ export function mergeConditionals(
   for (const [sheet, values] of Object.entries(own))
     result[sheet] = { ...(result[sheet] ?? {}), ...values }
   return result as IConditionalValues
+}
+
+/** `conditional` without what is off (''): some sheets read any state as on */
+export function withoutOff<T extends object>(conditional: T): T {
+  const values = conditional as Record<string, Record<string, string>>
+  const off = Object.entries(values).flatMap(([item, conds]) =>
+    Object.keys(conds ?? {}).flatMap((cond) =>
+      conds[cond] === '' ? [[item, cond]] : []
+    )
+  )
+  if (!off.length) return conditional
+  const { result, remove } = changing(conditional)
+  for (const path of off) remove(path)
+  return result
 }
 
 type Tree = Record<string, unknown>
@@ -304,9 +323,15 @@ export function membersData(
           characterKey,
           arts: memberArts,
           conditional: withOverrides(
-            mergeConditionals(
-              extraConditionals[characterKey],
-              ownConditionalOf(conditional, ownBuild, ownKit)
+            withoutOff(
+              mergeConditionals(
+                extraConditionals[characterKey],
+                ownConditionalOf(
+                  countedSwitches(team.teamOpt, characterKey, conditional),
+                  ownBuild,
+                  ownKit
+                )
+              )
             ),
             conditionalOverrides[characterKey]
           ),
@@ -315,7 +340,12 @@ export function membersData(
       ]
     }
   )
-  return { members, teamConditional: teamConditional ?? team.conditional }
+  return {
+    members,
+    teamConditional:
+      teamConditional ??
+      withoutOff(countedSwitches(team.teamOpt, 'team', team.conditional)),
+  }
 }
 
 const ownedBy =

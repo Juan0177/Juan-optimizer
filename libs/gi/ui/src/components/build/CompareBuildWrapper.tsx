@@ -48,7 +48,7 @@ function TeamWrapper({ artIdOrSlot, weaponId, onHide, onEquip }: WrapperProps) {
   const newWeaponId = weaponId ?? currentWeaponId
   return (
     <EquipBuildModal
-      currentName={database.builds.get(buildToEdit)?.name ?? 'Equipped'}
+      buildId={buildToEdit === 'equipped' ? undefined : buildToEdit}
       newWeaponId={newWeaponId}
       currentWeaponId={currentWeaponId}
       newArtifactIds={newArtifactIds}
@@ -84,7 +84,6 @@ function CharacterWrapper({
 
   return (
     <EquipBuildModal
-      currentName={'Equipped'}
       newWeaponId={newWeaponId}
       currentWeaponId={currentWeaponId}
       newArtifactIds={newArtifactIds}

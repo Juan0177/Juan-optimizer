@@ -1,4 +1,3 @@
-import { DropdownButton, NumberInputLazy } from '@genshin-optimizer/common/ui'
 import { clamp } from '@genshin-optimizer/common/util'
 import {
   type AscensionKey,
@@ -12,9 +11,10 @@ import {
   milestoneLevels,
   milestoneLevelsLow,
 } from '@genshin-optimizer/gi/consts'
-import { Box, Button, InputAdornment, MenuItem } from '@mui/material'
+import { MenuItem } from '@mui/material'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { LevelFields } from '../LevelFields'
 
 export function CharacterLevelSelect({
   level,
@@ -22,14 +22,12 @@ export function CharacterLevelSelect({
   setBoth,
   useLow = false,
   disabled = false,
-  warning = false,
 }: {
   level: number
   ascension: AscensionKey
   setBoth: (action: { level?: number; ascension?: AscensionKey }) => void
   useLow?: boolean
   disabled?: boolean
-  warning?: boolean
 }) {
   const { t } = useTranslation('ui')
   const ascensionMaxLevels = useLow ? ascensionMaxLevelLow : ascensionMaxLevel
@@ -51,86 +49,56 @@ export function CharacterLevelSelect({
       setBoth({ ascension: (ascension + 1) as AscensionKey })
     else setBoth({ ascension: lowerAscension })
   }, [setBoth, ascensionMaxLevels, ascension, level])
-  return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', rowGap: '4px' }}>
-      <NumberInputLazy
-        variant="filled"
-        value={level}
-        disabled={disabled}
-        onChange={(e) => {
-          setLevel(e || 1)
-        }}
-        type="number"
-        InputProps={{
-          inputProps: {
-            min: 0,
-            max: 100,
-            sx: { width: '4em' },
-          },
-          endAdornment: (
-            <InputAdornment position="end" sx={{ width: '100%' }}>
-              <Button
-                sx={{ ml: 'auto' }}
-                disabled={
-                  !(
-                    useLow
-                      ? ambiguousLevelLow
-                      : (l: number) => ambiguousLevel(l, charMaxLevel)
-                  )(level) || disabled
-                }
-                onClick={setAscension}
-                color={warning ? 'warning' : undefined}
-              >
-                <strong>/ {getCharMaxLevel(level, ascension)}</strong>
-              </Button>
-            </InputAdornment>
-          ),
-        }}
-        color={warning ? 'warning' : undefined}
-        focused={warning ? true : undefined}
-        sx={{ height: '100%', mr: '4px', flexGrow: 1 }}
-        label="Level"
-      />
-      <DropdownButton
-        title={t('selectlevel')}
-        sx={{ borderRadius: '4px', width: '100px', flexGrow: 1 }}
-        disabled={disabled}
-        color={warning ? 'warning' : undefined}
+  const canAscend = useLow
+    ? ambiguousLevelLow(level)
+    : level !== 90 && ambiguousLevel(level, charMaxLevel)
+  const milestones: readonly (readonly [number, AscensionKey])[] = useLow
+    ? milestoneLevelsLow
+    : milestoneLevels
+  const presets = [
+    ...[100, 95].map((lv) => (
+      <MenuItem
+        key={lv}
+        selected={lv === level && 6 === ascension}
+        disabled={lv === level && 6 === ascension}
+        onClick={() => setBoth({ level: lv, ascension: 6 })}
       >
+        Lv. {lv}
+      </MenuItem>
+    )),
+    ...milestones.map(([lv, as]) => {
+      const selected = lv === level && as === ascension
+      return (
         <MenuItem
-          key="100"
-          selected={100 === level && 6 === ascension}
-          disabled={100 === level && 6 === ascension}
-          onClick={() => setBoth({ level: 100, ascension: 6 })}
+          key={`${lv}/${as}`}
+          selected={selected}
+          disabled={selected}
+          onClick={() => setBoth({ level: lv, ascension: as })}
         >
-          Lv. 100
+          {lv === ascensionMaxLevels[as]
+            ? `Lv. ${lv}`
+            : `Lv. ${lv}/${ascensionMaxLevels[as]}`}
         </MenuItem>
-        <MenuItem
-          key="95"
-          selected={95 === level && 6 === ascension}
-          disabled={95 === level && 6 === ascension}
-          onClick={() => setBoth({ level: 95, ascension: 6 })}
-        >
-          Lv. 95
-        </MenuItem>
-        {[...(useLow ? milestoneLevelsLow : milestoneLevels)].map(
-          ([lv, as]) => {
-            const selected = lv === level && as === ascension
-            return (
-              <MenuItem
-                key={`${lv}/${as}`}
-                selected={selected}
-                disabled={selected}
-                onClick={() => setBoth({ level: lv, ascension: as })}
-              >
-                {lv === ascensionMaxLevels[as]
-                  ? `Lv. ${lv}`
-                  : `Lv. ${lv}/${ascensionMaxLevels[as]}`}
-              </MenuItem>
-            )
-          }
-        )}
-      </DropdownButton>
-    </Box>
+      )
+    }),
+  ]
+  return (
+    <LevelFields
+      id="character-level-presets"
+      label={t('characterLevel', 'Level')}
+      level={level}
+      max={getCharMaxLevel(level, ascension)}
+      highest={useLow ? maxLevelLow : charMaxLevel}
+      onLevel={setLevel}
+      onAscend={canAscend ? setAscension : undefined}
+      ascendLabel={t(
+        'characterAscensionToggle',
+        'Toggle the ascension at level {{level}}',
+        { level }
+      )}
+      disabled={disabled}
+    >
+      {presets}
+    </LevelFields>
   )
 }

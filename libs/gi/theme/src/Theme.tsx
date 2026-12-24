@@ -509,6 +509,10 @@ const typographyVariants = {
 const components: ThemeOptions['components'] = {
   MuiCssBaseline: {
     styleOverrides: {
+      // the site's header stays over the top of the page: parts that stay in view, and those
+      // scrolled to, stand below it
+      ':root': { '--site-header': '57px' },
+      html: { scrollPaddingTop: 'calc(var(--site-header) + 12px)' },
       body: {
         backgroundColor: ink,
         // the app is mostly columns of numbers: keep digits the same width so they line up
@@ -521,7 +525,7 @@ const components: ThemeOptions['components'] = {
         scrollbarColor: `${alpha(parchment, 0.18)} transparent`,
       },
       // `:is()` (not `:where()`) so the ring outranks ButtonBase's `outline: 0`
-      ':is(a, button, [role="button"], [role="tab"], [tabindex="0"]):focus-visible':
+      ':is(a, button, [role="button"], [role="tab"], [role="menuitem"], [tabindex="0"]):focus-visible':
         focusRing,
       '@media (prefers-reduced-motion: reduce)': {
         '*, *::before, *::after': {
@@ -553,6 +557,10 @@ const components: ThemeOptions['components'] = {
     styleOverrides: {
       title: { fontWeight: 600 },
     },
+  },
+  // (a bare one keeps the browser's own button font otherwise)
+  MuiButtonBase: {
+    styleOverrides: { root: { fontFamily: 'inherit' } },
   },
   MuiButton: {
     defaultProps: { disableElevation: true },
@@ -676,19 +684,32 @@ const components: ThemeOptions['components'] = {
         backgroundColor: giTokens.panelRaised,
         outline: `1px solid ${hairlineStrong}`,
         outlineOffset: -1,
+        // (it covers the options that scroll under it, not the outline)
+        '& .MuiListSubheader-root': {
+          top: -8,
+          margin: '0 1px',
+          lineHeight: '32px',
+          fontSize: '0.8125rem',
+          backgroundColor: giTokens.panelRaised,
+        },
       },
     },
   },
   MuiMenuItem: {
     styleOverrides: {
       root: {
+        fontSize: '0.875rem',
         borderRadius: 6,
         marginInline: 4,
         '&.Mui-selected': { backgroundColor: alpha(gold, 0.1) },
         '&.Mui-selected:hover': { backgroundColor: alpha(gold, 0.15) },
+        // (its neighbours would cover a ring around it)
+        '&:focus-visible': { outlineOffset: -2 },
       },
     },
   },
+  // (as its menu's items)
+  MuiSelect: { styleOverrides: { root: { fontSize: '0.875rem' } } },
   MuiOutlinedInput: {
     styleOverrides: {
       root: {

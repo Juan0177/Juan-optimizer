@@ -52,3 +52,12 @@ export function templateText(
   }
   return out + text.slice(at)
 }
+
+/** Every step is a member's (a team's KQM rotation stays as written when a member is replaced) */
+export function fitsTeam(text: string, names: RotationMember[]) {
+  const { s, parts } = writtenParts(text, names)
+  return parts.every(
+    ({ head, from, to, notesTo = from }) =>
+      !!head || notesTo >= to || s[notesTo] === '{'
+  )
+}

@@ -221,7 +221,7 @@ export function KqmMemberLock({
           flexShrink: 0,
           width: 32,
           height: 32,
-          borderRadius: 1.5,
+          borderRadius: 1,
           color: 'text.disabled',
           '&:hover': {
             color: 'text.primary',
@@ -379,7 +379,7 @@ export function KqmMemberLock({
             bgcolor: tokens.raised,
             backgroundImage: 'none',
             border: hairline,
-            borderRadius: 2,
+            borderRadius: 1,
             overflow: 'hidden',
           },
         }}
@@ -632,7 +632,7 @@ function LockSearch({
         sx={{
           '& .MuiInputBase-root': {
             fontSize: 13,
-            borderRadius: 1.25,
+            borderRadius: 1,
             bgcolor: tokens.inset,
             pl: 1,
           },
@@ -701,10 +701,8 @@ function GroupHeader({ label, count }: { label: string; count: number }) {
         pt: 0.75,
         pb: 0.25,
         bgcolor: tokens.raised,
-        fontSize: 10.5,
-        fontWeight: 650,
-        letterSpacing: '0.05em',
-        textTransform: 'uppercase',
+        fontSize: 12,
+        fontWeight: 600,
         color: 'text.disabled',
         ...numSx,
       }}
@@ -728,7 +726,7 @@ function AnySlot({
         width: 26,
         height: 26,
         flexShrink: 0,
-        borderRadius: 1.5,
+        borderRadius: 1,
         display: 'grid',
         placeItems: 'center',
         border: `1.5px dashed ${
@@ -863,7 +861,7 @@ function WeaponsTab({
             mb: 0.75,
             px: 0.75,
             py: 0.5,
-            borderRadius: 1.5,
+            borderRadius: 1,
             bgcolor: tokens.inset,
             border: hairline,
           }}

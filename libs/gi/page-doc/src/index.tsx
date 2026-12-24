@@ -1,9 +1,4 @@
-import {
-  CardThemed,
-  CodeBlock,
-  PageHeader,
-  SqBadge,
-} from '@genshin-optimizer/common/ui'
+import { CardThemed, CodeBlock, PageHeader } from '@genshin-optimizer/common/ui'
 import {
   allArtifactSetKeys,
   allLocationCharacterKeys,
@@ -13,141 +8,123 @@ import {
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import { statPercent } from '@genshin-optimizer/gi/ui'
-import ArrowRightAltIcon from '@mui/icons-material/ArrowRightAlt'
+import type { Theme } from '@mui/material'
 import {
   Box,
-  CardContent,
-  Divider,
-  Grid,
   Link as MuiLink,
   Skeleton,
   Tab,
   Tabs,
-  Typography,
+  useMediaQuery,
 } from '@mui/material'
+import type { ReactNode } from 'react'
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Route, Routes, useMatch } from 'react-router-dom'
+import { Section } from './Section'
 import { TeamLinkPane } from './TeamLinkPane'
 
+const panes: { path: string; label: ReactNode; pane: ReactNode }[] = [
+  { path: '', label: 'Overview', pane: <Overview /> },
+  { path: 'KeyNaming', label: 'Key names', pane: <KeyNamingPane /> },
+  { path: 'StatKey', label: <code>StatKey</code>, pane: <StatKeyPane /> },
+  {
+    path: 'ArtifactSetKey',
+    label: <code>ArtifactSetKey</code>,
+    pane: <ArtifactSetKeyPane />,
+  },
+  {
+    path: 'CharacterKey',
+    label: <code>CharacterKey</code>,
+    pane: <CharacterKeyPane />,
+  },
+  { path: 'WeaponKey', label: <code>WeaponKey</code>, pane: <WeaponKeyPane /> },
+  {
+    path: 'MaterialKey',
+    label: <code>MaterialKey</code>,
+    pane: <MaterialKeyPane />,
+  },
+  { path: 'TeamLink', label: 'Team links', pane: <TeamLinkPane /> },
+  {
+    path: 'VersionHistory',
+    label: 'Version history',
+    pane: <VersionHistoryPane />,
+  },
+]
+
+/** The file format the site reads and writes, for the makers of other tools */
 export default function PageDocumentation() {
-  // const { t } = useTranslation("documentation")
-
-  const {
-    params: { currentTab },
-  } = useMatch('/doc/:currentTab') ?? { params: { currentTab: '' } }
-
+  const tab = useMatch('/doc/:currentTab')?.params.currentTab ?? ''
+  const wide = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'))
   return (
-    <Box display="flex" flexDirection="column" gap={1}>
-      <PageHeader
-        title="Documentation"
-        actions={<SqBadge color="info">Version 3</SqBadge>}
-      />
-      <CardThemed>
-        <CardContent>
-          <Grid container spacing={1}>
-            <Grid item xs={12} md={2}>
-              <CardThemed bgt="light" sx={{ height: '100%' }}>
-                <Tabs
-                  orientation="vertical"
-                  value={currentTab}
-                  aria-label="Documentation Navigation"
-                  sx={{ borderRight: 1, borderColor: 'divider' }}
-                >
-                  <Tab label="Overview" value="" component={Link} to="" />
-                  <Tab
-                    label={'Key naming convention'}
-                    value="KeyNaming"
-                    component={Link}
-                    to="KeyNaming"
-                  />
-                  <Tab
-                    label={<code>StatKey</code>}
-                    value="StatKey"
-                    component={Link}
-                    to="StatKey"
-                  />
-                  <Tab
-                    label={<code>ArtifactSetKey</code>}
-                    value="ArtifactSetKey"
-                    component={Link}
-                    to="ArtifactSetKey"
-                  />
-                  <Tab
-                    label={<code>CharacterKey</code>}
-                    value="CharacterKey"
-                    component={Link}
-                    to="CharacterKey"
-                  />
-                  <Tab
-                    label={<code>WeaponKey</code>}
-                    value="WeaponKey"
-                    component={Link}
-                    to="WeaponKey"
-                  />
-                  <Tab
-                    label={<code>MaterialKey</code>}
-                    value="MaterialKey"
-                    component={Link}
-                    to="MaterialKey"
-                  />
-                  <Tab
-                    label={'Team links'}
-                    value="TeamLink"
-                    component={Link}
-                    to="TeamLink"
-                  />
-                  <Tab
-                    label={'Version History'}
-                    value="VersionHistory"
-                    component={Link}
-                    to="VersionHistory"
-                  />
-                </Tabs>
-              </CardThemed>
-            </Grid>
-            <Grid item xs={12} md={10}>
-              <CardThemed bgt="light" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Suspense
-                    fallback={
-                      <Skeleton
-                        variant="rectangular"
-                        width="100%"
-                        height={600}
-                      />
-                    }
-                  >
-                    <Routes>
-                      <Route index element={<Overview />} />
-                      <Route
-                        path="/VersionHistory"
-                        element={<VersionHistoryPane />}
-                      />
-                      <Route
-                        path="/MaterialKey"
-                        element={<MaterialKeyPane />}
-                      />
-                      <Route
-                        path="/ArtifactSetKey"
-                        element={<ArtifactSetKeyPane />}
-                      />
-                      <Route path="/WeaponKey" element={<WeaponKeyPane />} />
-                      <Route
-                        path="/CharacterKey"
-                        element={<CharacterKeyPane />}
-                      />
-                      <Route path="/StatKey" element={<StatKeyPane />} />
-                      <Route path="/KeyNaming" element={<KeyNamingPane />} />
-                      <Route path="/TeamLink" element={<TeamLinkPane />} />
-                    </Routes>
-                  </Suspense>
-                </CardContent>
-              </CardThemed>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </CardThemed>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 1 }}>
+      <PageHeader title="Documentation" count="GOOD version 3" />
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 1.5,
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            md: '200px minmax(0, 1fr)',
+          },
+          alignItems: 'start',
+        }}
+      >
+        <Tabs
+          component="nav"
+          orientation={wide ? 'vertical' : 'horizontal'}
+          variant="scrollable"
+          scrollButtons={false}
+          value={panes.some(({ path }) => path === tab) ? tab : false}
+          aria-label="Documentation"
+          sx={{
+            minHeight: 0,
+            position: { md: 'sticky' },
+            top: { md: 'calc(var(--site-header, 57px) + 12px)' },
+            maxHeight: { md: 'calc(100vh - var(--site-header, 57px) - 24px)' },
+            borderBottom: { xs: 1, md: 0 },
+            borderRight: { md: 1 },
+            borderColor: { xs: 'divider', md: 'divider' },
+            '& .MuiTab-root': {
+              minHeight: { xs: 44, md: 38 },
+              minWidth: 0,
+              maxWidth: 'none',
+              px: 1.5,
+              alignItems: { md: 'flex-start' },
+              fontSize: 14,
+              color: 'text.secondary',
+              transition: 'color .12s',
+              '&:hover, &.Mui-selected': { color: 'text.primary' },
+            },
+          }}
+        >
+          {panes.map(({ path, label }) => (
+            <Tab
+              key={path}
+              value={path}
+              label={label}
+              component={Link}
+              to={path}
+            />
+          ))}
+        </Tabs>
+        <CardThemed
+          sx={{
+            p: { xs: 1.5, sm: 2.5 },
+            display: 'grid',
+            gap: 3,
+            minWidth: 0,
+          }}
+        >
+          <Suspense fallback={<Skeleton variant="rounded" height={600} />}>
+            <Routes>
+              {panes.map(({ path, pane }) => (
+                <Route key={path} path={path} element={pane} />
+              ))}
+            </Routes>
+          </Suspense>
+        </CardThemed>
+      </Box>
     </Box>
   )
 }
@@ -212,82 +189,86 @@ const characterCode = `interface ICharacter {
 function Overview() {
   return (
     <>
-      <Typography gutterBottom variant="h4">
-        Genshin Open Object Description (GOOD)
-      </Typography>
-      <Typography gutterBottom>
-        <strong>GOOD</strong> is a data format description to map Genshin Data
-        into a parsable JSON. This is intended to be a standardized format to
-        allow Genshin developers/programmers to transfer data without needing
-        manual conversion.
-      </Typography>
-      <Typography gutterBottom>
-        Stellar Optimizer's database export conforms to this format. For
-        compatibility with other GOOD tools, exports keep the source name shown
-        in the examples below.
-      </Typography>
-      <CodeBlock text={goodCode} />
-      <br />
-      <Typography gutterBottom variant="h4">
-        Artifact data representation
-      </Typography>
-      <CodeBlock text={artifactCode} />
-      <br />
-      <Typography gutterBottom variant="h4">
-        Weapon data representation
-      </Typography>
-      <CodeBlock text={weaponCode} />
-      <br />
-      <Typography gutterBottom variant="h4">
-        Character data representation
-      </Typography>
-      <CodeBlock text={characterCode} />
+      <Section title="Genshin Open Object Description (GOOD)">
+        <p>
+          <strong>GOOD</strong> is a data format description to map Genshin Data
+          into a parsable JSON. This is intended to be a standardized format to
+          allow Genshin developers/programmers to transfer data without needing
+          manual conversion.
+        </p>
+        <p>
+          Stellar Optimizer's database export conforms to this format. For
+          compatibility with other GOOD tools, exports keep the source name
+          shown in the examples below.
+        </p>
+        <CodeBlock text={goodCode} />
+      </Section>
+      <Section title="Artifacts">
+        <CodeBlock text={artifactCode} />
+      </Section>
+      <Section title="Weapons">
+        <CodeBlock text={weaponCode} />
+      </Section>
+      <Section title="Characters">
+        <CodeBlock text={characterCode} />
+      </Section>
     </>
   )
 }
+
 function KeyNamingPane() {
   return (
-    <CardThemed>
-      <CardContent>
-        <Typography>Key Naming Convention</Typography>
-      </CardContent>
-      <Divider />
-      <CardContent>
-        <Typography gutterBottom>
-          The keys in the GOOD format, like Artifact sets, weapon keys,
-          character keys, are all in <strong>PascalCase</strong>. This makes the
-          name easy to derive from the in-game text, assuming no renames occur.
-          If a rename is needed, then the standard will have to increment
-          versions. (Last change was in 1.2 when the Prototype weapons were
-          renamed)
-        </Typography>
-        <Typography gutterBottom>
-          {' '}
-          To derive the PascalKey from a specific name, remove all symbols from
-          the name, and Capitalize each word:
-        </Typography>
-        <Typography>
-          <code>Gladiator's Finale</code>{' '}
-          <ArrowRightAltIcon sx={{ verticalAlign: 'bottom' }} />{' '}
-          <code>GladiatorsFinale</code>
-        </Typography>
-        <Typography>
-          <code>Spirit Locket of Boreas</code>{' '}
-          <ArrowRightAltIcon sx={{ verticalAlign: 'bottom' }} />{' '}
-          <code>SpiritLocketOfBoreas</code>
-        </Typography>
-        <Typography>
-          <code>"The Catch"</code>{' '}
-          <ArrowRightAltIcon sx={{ verticalAlign: 'bottom' }} />{' '}
-          <code>TheCatch</code>
-        </Typography>
-      </CardContent>
-    </CardThemed>
+    <Section title="Key names">
+      <p>
+        The keys in the GOOD format, like Artifact sets, weapon keys, character
+        keys, are all in <strong>PascalCase</strong>. This makes the name easy
+        to derive from the in-game text, assuming no renames occur. If a rename
+        is needed, then the standard will have to increment versions. (Last
+        change was in 1.2 when the Prototype weapons were renamed)
+      </p>
+      <p>
+        To derive the PascalKey from a specific name, remove all symbols from
+        the name, and Capitalize each word:
+      </p>
+      {[
+        ["Gladiator's Finale", 'GladiatorsFinale'],
+        ['Spirit Locket of Boreas', 'SpiritLocketOfBoreas'],
+        ['"The Catch"', 'TheCatch'],
+      ].map(([name, key]) => (
+        <p key={key}>
+          {name} → <code>{key}</code>
+        </p>
+      ))}
+    </Section>
   )
 }
 
+/** A type of the format: every key it can be, each with its name in the game */
+function KeyPane({
+  type,
+  keys,
+  children,
+}: {
+  type: string
+  keys: [key: string, name: string][]
+  children?: ReactNode
+}) {
+  return (
+    <Section title={<code>{type}</code>}>
+      {children}
+      <CodeBlock
+        text={`type ${type}\n  = ${keys
+          .map(([key, name]) => `"${key}" // ${name}`)
+          .join('\n  | ')}`}
+      />
+    </Section>
+  )
+}
+const inOrder = <Key extends string>(keys: readonly Key[]) =>
+  [...new Set(keys)].sort()
+
 function StatKeyPane() {
-  const { t: tk } = useTranslation('statKey_gen')
+  const { t } = useTranslation('statKey_gen')
   const statKeys = [
     'hp',
     'hp_',
@@ -309,152 +290,104 @@ function StatKeyPane() {
     'cryo_dmg_',
     'dendro_dmg_',
   ] as const
-  const statKeysCode = `type StatKey\n  = ${statKeys
-    .map((k) => `"${k}" //${tk(k)}${statPercent(k)}`)
-    .join('\n  | ')}`
   return (
-    <>
-      <Typography gutterBottom variant="h4">
-        StatKey
-      </Typography>
-      <CodeBlock text={statKeysCode} />
-    </>
+    <KeyPane
+      type="StatKey"
+      keys={statKeys.map((k) => [k, `${t(k)}${statPercent(k)}`])}
+    />
   )
 }
 function ArtifactSetKeyPane() {
   const { t } = useTranslation('artifactNames_gen')
-  const artSetKeysCode = `type ArtifactSetKey\n  = ${[
-    ...new Set(allArtifactSetKeys),
-  ]
-    .sort()
-    .map((k) => `"${k}" //${t(`artifactNames_gen:${k}`)}`)
-    .join('\n  | ')}`
   return (
-    <>
-      <Typography gutterBottom variant="h4">
-        ArtifactSetKey
-      </Typography>
-      <CodeBlock text={artSetKeysCode} />
-    </>
+    <KeyPane
+      type="ArtifactSetKey"
+      keys={inOrder(allArtifactSetKeys).map((k) => [k, t(k)])}
+    />
   )
 }
 function CharacterKeyPane() {
   const { t } = useTranslation('charNames_gen')
   const database = useDatabase()
   const { gender } = useDBMeta()
-  const charKeysCode = `type CharacterKey\n  = ${[
-    ...new Set(allLocationCharacterKeys),
-  ]
-    .sort()
-    .map(
-      (k) =>
-        `"${k}" //${t(
-          `charNames_gen:${charKeyToLocGenderedCharKey(
+  return (
+    <KeyPane
+      type="CharacterKey"
+      keys={inOrder(allLocationCharacterKeys).map((k) => [
+        k,
+        t(
+          charKeyToLocGenderedCharKey(
             database.chars.LocationToCharacterKey(k),
             gender
-          )}`
-        )}`
-    )
-    .join('\n  | ')}`
-  return (
-    <>
-      <Typography gutterBottom variant="h4">
-        CharacterKey
-      </Typography>
-      <CodeBlock text={charKeysCode} />
-    </>
+          )
+        ),
+      ])}
+    />
   )
 }
 function WeaponKeyPane() {
   const { t } = useTranslation('weaponNames_gen')
-  const weaponKeysCode = `type WeaponKey\n  = ${[...new Set(allWeaponKeys)]
-    .sort()
-    .map((k) => `"${k}" //${t(`weaponNames_gen:${k}`)}`)
-    .join('\n  | ')}`
   return (
-    <>
-      <Typography gutterBottom variant="h4">
-        WeaponKey
-      </Typography>
-      <CodeBlock text={weaponKeysCode} />
-    </>
+    <KeyPane
+      type="WeaponKey"
+      keys={inOrder(allWeaponKeys).map((k) => [k, t(k)])}
+    />
   )
 }
 function MaterialKeyPane() {
   const { t } = useTranslation('material_gen')
-  const weaponKeysCode = `type MaterialKey\n  = ${Object.keys(allStats.material)
-    .sort()
-    .map((k) => `"${k}" // ${t(`${k}.name`)}`)
-    .join('\n  | ')}`
   return (
-    <>
-      <Typography gutterBottom variant="h4">
-        MaterialKey
-      </Typography>
-      <Typography gutterBottom>
+    <KeyPane
+      type="MaterialKey"
+      keys={inOrder(Object.keys(allStats.material)).map((k) => [
+        k,
+        t(`${k}.name`),
+      ])}
+    >
+      <p>
         The item names are taken from the english translation, and then
         converted into{' '}
-        <MuiLink component={Link} to="KeyNaming">
+        <MuiLink component={Link} to="/doc/KeyNaming" color="inherit">
           <code>PascalCase</code>
         </MuiLink>
         .
-      </Typography>
-      <CodeBlock text={weaponKeysCode} />
-    </>
+      </p>
+    </KeyPane>
   )
 }
 
 function VersionHistoryPane() {
   return (
-    <Box display="flex" flexDirection="column" gap={2}>
-      <Typography gutterBottom variant="h4">
-        Version History
-      </Typography>
-      <CardThemed>
-        <CardContent>
-          <Typography>Version 1</Typography>
-        </CardContent>
-        <Divider />
-        <CardContent>
-          <Typography>
-            Created general <code>IGOOD</code> format with character, weapon,
-            artifact fields.
-          </Typography>
-        </CardContent>
-      </CardThemed>
-      <CardThemed>
-        <CardContent>
-          <Typography>Version 2</Typography>
-        </CardContent>
-        <Divider />
-        <CardContent>
-          <Typography>
-            Adds <code>materials</code> field to <code>IGOOD</code>. All other
-            fields remain the same. V2 is backwards compatible with V1.
-          </Typography>
-        </CardContent>
-      </CardThemed>
-      <CardThemed>
-        <CardContent>
-          <Typography>Version 3</Typography>
-        </CardContent>
-        <Divider />
-        <CardContent>
-          <Typography>
-            Adds new fields to <code>IArtifact</code> to represent new in-game
-            properties, store initial rolls for reroll information, and help
-            differentiate between 3 and 4-line starts for 5* artifacts. All
-            other fields remain the same. V3 is backwards compatible with V2.
-            <br />
-            New fields for <code>IArtifact</code>:{' '}
-            <code>
-              totalRolls, astralMark, elixirCrafted, unactivatedSubstats
-            </code>
-            <br />
-            New field for <code>ISubstat</code>: <code>initialValue</code>
-          </Typography>
-        </CardContent>
-      </CardThemed>
-    </Box>
+    <>
+      <Section title="Version 3">
+        <p>
+          Adds new fields to <code>IArtifact</code> to represent new in-game
+          properties, store initial rolls for reroll information, and help
+          differentiate between 3 and 4-line starts for 5* artifacts. All other
+          fields remain the same. V3 is backwards compatible with V2.
+        </p>
+        <p>
+          New fields for <code>IArtifact</code>:{' '}
+          <code>
+            totalRolls, astralMark, elixirCrafted, unactivatedSubstats
+          </code>
+        </p>
+        <p>
+          New field for <code>ISubstat</code>: <code>initialValue</code>
+        </p>
+      </Section>
+      <Section title="Version 2">
+        <p>
+          Adds <code>materials</code> field to <code>IGOOD</code>. All other
+          fields remain the same. V2 is backwards compatible with V1.
+        </p>
+      </Section>
+      <Section title="Version 1">
+        <p>
+          Created general <code>IGOOD</code> format with character, weapon,
+          artifact fields.
+        </p>
+      </Section>
+    </>
   )
 }

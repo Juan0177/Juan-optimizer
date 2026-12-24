@@ -4,6 +4,7 @@ import { imgAssets } from '@genshin-optimizer/gi/assets'
 import {
   allLunarReactionKeys,
   type CharacterKey,
+  type ElementKey,
 } from '@genshin-optimizer/gi/consts'
 import { Translate } from '@genshin-optimizer/gi/i18n'
 import {
@@ -60,6 +61,8 @@ const trm = (strKey: string) => (
 )
 
 export type IResonance = {
+  /** An elemental resonance's element */
+  element?: ElementKey
   name: ReactNode
   desc: ReactNode
   icon: ReactNode
@@ -84,6 +87,7 @@ const protectiveCanopy: IResonance = {
   ],
 }
 const ferventFlames: IResonance = {
+  element: 'pyro',
   name: tr('FerventFlames.name'),
   desc: tr('FerventFlames.desc'),
   icon: (
@@ -110,6 +114,7 @@ const ferventFlames: IResonance = {
   ],
 }
 const soothingWaters: IResonance = {
+  element: 'hydro',
   name: tr('SoothingWater.name'),
   desc: tr('SoothingWater.desc'),
   icon: (
@@ -136,6 +141,7 @@ const soothingWaters: IResonance = {
   ],
 }
 const shatteringIce: IResonance = {
+  element: 'cryo',
   name: tr('ShatteringIce.name'),
   desc: tr('ShatteringIce.desc'),
   icon: (
@@ -180,6 +186,7 @@ const shatteringIce: IResonance = {
 
 // High Voltage
 const highVoltage: IResonance = {
+  element: 'electro',
   name: tr('HighVoltage.name'),
   desc: tr('HighVoltage.desc'),
   icon: (
@@ -203,6 +210,7 @@ const highVoltage: IResonance = {
   ],
 }
 const impetuousWinds: IResonance = {
+  element: 'anemo',
   name: tr('ImpetuousWinds.name'),
   desc: tr('ImpetuousWinds.desc'),
   icon: (
@@ -230,6 +238,7 @@ const impetuousWinds: IResonance = {
   ],
 }
 const enduringRock: IResonance = {
+  element: 'geo',
   name: tr('EnduringRock.name'),
   desc: tr('EnduringRock.desc'),
   icon: (
@@ -295,6 +304,7 @@ const enduringRock: IResonance = {
   ],
 }
 const sprawlingGreenery: IResonance = {
+  element: 'dendro',
   name: tr('SprawlingGreenery.name'),
   desc: tr('SprawlingGreenery.desc'),
   icon: (
@@ -423,7 +433,9 @@ export function getMoonsignSheet(uiData: UIData | undefined): IResonance {
         fields: uiData
           ? allLunarReactionKeys.map((lr) => ({
               node: infoMut(
-                percent(uiData.getDisplay()['moonsign']![`${lr}_dmg_`].value),
+                percent(
+                  uiData.getDisplayAt(['moonsign', `${lr}_dmg_`])?.value ?? 0
+                ),
                 {
                   path: `${lr}_dmg_`,
                   isTeamBuff: true,

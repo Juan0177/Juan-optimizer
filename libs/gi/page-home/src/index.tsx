@@ -1,26 +1,132 @@
-import { Box } from '@mui/material'
+import {
+  useDataManagerKeys,
+  useDataManagerValues,
+} from '@genshin-optimizer/common/database-ui'
+import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
+import { Box, Skeleton } from '@mui/material'
+import { lazy, Suspense, useMemo } from 'react'
 import GettingStartedCard from './GettingStartedCard'
 import InventoryCard from './InventoryCard'
 import WhatsNewCard from './WhatsNewCard'
 
+// (its pictures and team cards are only needed once there is a team: a first visit loads none)
+const RecentTeams = lazy(() =>
+  import('./RecentTeams.js').then((m) => ({ default: m.RecentTeams }))
+)
+
+/** The latest team, then the ones before it */
+const SHOWN = 5
+
 /**
- * Home is a dashboard: the setup checklist for new users, then the inventory and recent teams, then
- * what the latest release brought.
+ * Home: the first steps while there are some to take, then back to the team worked on last, what
+ * the inventory holds, and what the latest release brought.
  */
 export default function PageHome() {
+  const teamIds = useRecentTeams()
+  if (teamIds.length)
+    preloadNamespaces([
+      'page_team',
+      'page_teams',
+      'charNames_gen',
+      'elementalResonance_gen',
+    ])
   return (
     <Box
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 3,
-        pt: { xs: 1.5, md: 3 },
+        gap: { xs: 3, md: 4 },
+        pt: { xs: 1, md: 2.5 },
         pb: 4,
       }}
     >
       <GettingStartedCard />
-      <InventoryCard />
-      <WhatsNewCard />
+      {!!teamIds.length && (
+        <Suspense fallback={<Loading others={teamIds.length - 1} />}>
+          <RecentTeams teamIds={teamIds} />
+        </Suspense>
+      )}
+      <Box
+        sx={{
+          display: 'grid',
+          gap: { xs: 3, md: 3 },
+          gridTemplateColumns: 'minmax(0, 1fr)',
+          '&:has(> :nth-of-type(2))': {
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1fr)',
+              md: 'repeat(2, minmax(0, 1fr))',
+            },
+          },
+        }}
+      >
+        <InventoryCard />
+        <WhatsNewCard />
+      </Box>
     </Box>
+  )
+}
+
+/** The room the recent teams take, while their pictures' code loads */
+function Loading({ others }: { others: number }) {
+  return (
+    <Box sx={{ containerType: 'inline-size', pt: 5 }}>
+      <Skeleton
+        variant="rounded"
+        sx={{
+          borderRadius: '12px',
+          height: { xs: 285, sm: 289, md: 268, lg: 308 },
+        }}
+      />
+      {others > 0 && (
+        <Box
+          sx={{
+            mt: 1.5,
+            display: 'grid',
+            gap: 1.5,
+            '--line': '82px',
+            '@container (min-width: 521px)': { '--line': '62.5px' },
+            '@container (min-width: 880px)': {
+              '--line': '82px',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            },
+            '@container (min-width: 1054px)': { '--line': '62.5px' },
+          }}
+        >
+          {Array.from({ length: others }, (_, i) => (
+            <Skeleton
+              key={i}
+              variant="rounded"
+              sx={{ borderRadius: '12px', height: 'var(--line)' }}
+            />
+          ))}
+        </Box>
+      )}
+    </Box>
+  )
+}
+
+/** The teams with someone in them, the one edited last first (a KQM version is in its team's) */
+function useRecentTeams() {
+  const database = useDatabase()
+  const teamIds = useDataManagerKeys(database.teams)
+  // (values: an edited team comes first at once)
+  const teams = useDataManagerValues(database.teams)
+  return useMemo(
+    () =>
+      teams &&
+      teamIds
+        .flatMap((id) => {
+          const team = database.teams.get(id)
+          return team &&
+            !team.versionOf &&
+            team.loadoutData.some((datum) => datum?.teamCharId)
+            ? [{ id, lastEdit: team.lastEdit }]
+            : []
+        })
+        .sort((a, b) => b.lastEdit - a.lastEdit)
+        .slice(0, SHOWN)
+        .map(({ id }) => id),
+    [database, teamIds, teams]
   )
 }

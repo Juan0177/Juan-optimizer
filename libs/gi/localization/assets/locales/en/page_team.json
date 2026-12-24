@@ -22,7 +22,7 @@
   "addTeamBtn": "Add Team",
   "importTeamBtn": "Import Team",
   "importForm": {
-    "title": "Import Team",
+    "title": "Import team",
     "desc": "Paste a team’s JSON (from Export team) or a team link from another site, or open or drop a team file.",
     "label": "JSON Data",
     "placeholder": "Paste a team’s JSON or a team link here",
@@ -52,14 +52,14 @@
       "first": "The first character in the team receives any \"active on-field character\" buffs, and cannot be empty."
     },
     "title": "Team Members",
-    "exportBtn": "Export Team",
+    "exportBtn": "Export team",
     "exportCopy": "Copy to clipboard",
     "exportFile": "Save as file",
     "exportCopied": "Team copied to the clipboard",
     "exportCopyFailed": "Could not copy to the clipboard: saved as a file instead",
-    "dupBtn": "Duplicate Team",
-    "deleteBtn": "Delete Team",
-    "addCharBtn": "Add Character",
+    "dupBtn": "Duplicate team",
+    "deleteBtn": "Delete team",
+    "addCharBtn": "Add character",
     "toFieldBtn": "To Field",
     "onFieldBtn": "On-field Character",
     "buffsTitle": "Team buffs",
@@ -100,14 +100,14 @@
     "btn": "Override Character Data for This TC build"
   },
   "team": {
-    "editNameDesc": "Edit Team Name & Description",
-    "name": "Team Name",
-    "desc": "Team Description"
+    "editNameDesc": "Edit team name & description",
+    "name": "Team name",
+    "desc": "Team description"
   },
   "loadout": {
-    "edit": "Edit Loadout",
-    "name": "Loadout Name",
-    "desc": "Loadout Description"
+    "edit": "Edit loadout",
+    "name": "Loadout name",
+    "desc": "Loadout description"
   },
   "tcNoOptimize": {
     "title": "This loadout is using a theorycraft build",

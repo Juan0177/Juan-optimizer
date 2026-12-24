@@ -52,7 +52,7 @@ import { MemberAvatar } from './MemberAvatar'
 import { workingSx } from './motion'
 import { RankPiecesButton } from './RankPieces'
 import { slotNames } from './SlotsUnfilled'
-import { capsLabelSx, numSx, quickSx, Segmented, tokens, type } from './ui'
+import { numSx, quickSx, Segmented, smallLabelSx, tokens, type } from './ui'
 
 // A session changes when the run or the live inputs behind the inspector change.
 const worked = new WeakMap<
@@ -435,7 +435,7 @@ export function TeamOptInspector({
             mb: 0.5,
           }}
         >
-          <Typography component="h4" sx={capsLabelSx}>
+          <Typography component="h4" sx={smallLabelSx}>
             {kind === 'weapons'
               ? t('teamOpt.kqm.rankWeapons', 'Weapons')
               : t('teamOpt.kqm.rankSets', 'Artifact sets')}
@@ -774,7 +774,7 @@ export function TeamOptInspector({
           ) : onRank ? (
             <>
               <Box sx={{ minWidth: 0 }}>
-                <Typography component="span" sx={capsLabelSx}>
+                <Typography component="span" sx={smallLabelSx}>
                   {t('teamOpt.kqm.rankings', 'Equipment rankings')}
                 </Typography>
                 <Typography

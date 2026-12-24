@@ -5,11 +5,15 @@ import {
 } from '@genshin-optimizer/common/ui'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
-import { preloadNamespaces } from '@genshin-optimizer/gi/i18n' // also initializes translations
+import {
+  preloadNamespaces,
+  teamPageNamespaces,
+} from '@genshin-optimizer/gi/i18n' // also initializes translations
 import PageHome from '@genshin-optimizer/gi/page-home'
 import { theme } from '@genshin-optimizer/gi/theme'
 import {
   BusySignal,
+  ConfirmHost,
   SnowContext,
   UndoToastHost,
   useSnow,
@@ -112,25 +116,52 @@ export function preloadInitialRoute() {
     preloadNamespaces(['page_team', 'charNames_gen', 'keymap'])
   } else if (/^\/teams\/[^/]+/.test(path)) {
     void PageTeam.preload()
-    preloadNamespaces(['page_team', 'charNames_gen', 'keymap'])
+    preloadNamespaces(teamPageNamespaces)
   } else if (path.startsWith('/teams')) {
     void PageTeams.preload()
-    preloadNamespaces(['page_teams', 'page_team', 'charNames_gen'])
+    preloadNamespaces([
+      'page_teams',
+      'page_team',
+      'charNames_gen',
+      'statKey_gen',
+      'elementalResonance_gen',
+      'keymap',
+    ])
   } else if (path.startsWith('/characters')) {
     void PageCharacters.preload()
-    preloadNamespaces(['page_character', 'charNames_gen', 'keymap'])
+    preloadNamespaces([
+      'page_character',
+      'page_weapon',
+      'charNames_gen',
+      'artifactNames_gen',
+      'sheet_gen',
+      'keymap',
+    ])
   } else if (path.startsWith('/artifacts')) {
     void PageArtifacts.preload()
-    preloadNamespaces(['artifact', 'artifactNames_gen', 'keymap'])
+    preloadNamespaces([
+      'artifact',
+      'page_team',
+      'artifactNames_gen',
+      'charNames_gen',
+      'statKey_gen',
+      'keymap',
+    ])
   } else if (path.startsWith('/weapons')) {
     void PageWeapons.preload()
-    preloadNamespaces(['page_weapon', 'weaponNames_gen', 'keymap'])
+    preloadNamespaces([
+      'page_weapon',
+      'page_team',
+      'weaponNames_gen',
+      'charNames_gen',
+      'keymap',
+    ])
   } else if (path.startsWith('/archive')) {
     void PageArchive.preload()
     preloadNamespaces(['charNames_gen', 'keymap'])
   } else if (path.startsWith('/setting')) {
     void PageSettings.preload()
-    preloadNamespaces(['settings', 'languages'])
+    preloadNamespaces(['settings', 'languages', 'common'])
   } else if (path.startsWith('/tools')) {
     void PageTools.preload()
   } else if (path.startsWith('/doc')) {
@@ -154,11 +185,12 @@ const prefetchOrder = [
   PageDocumentation,
   PageScanner,
 ]
-// Static namespaces of the main pages, so a first visit to them does not wait on translations.
+// Static namespaces of the main pages and their dialogs, so nothing opened waits on translations.
 const prefetchNamespaces = [
   'charNames_gen',
   'keymap',
   'page_character',
+  'page_character_optimize',
   'page_team',
   'page_teams',
   'page_weapon',
@@ -170,6 +202,14 @@ const prefetchNamespaces = [
   'sheet',
   'sheet_gen',
   'tooltips_gen',
+  'build',
+  'loadout',
+  'common',
+  'elementalResonance_gen',
+  'teams_gen',
+  'stygian',
+  'settings',
+  'languages',
   'page_error',
 ]
 
@@ -190,10 +230,7 @@ function usePrefetchPages() {
       // Offline: a failed import would trigger the reload-on-preload-error handler (main.tsx).
       if (cancelled || !navigator.onLine) return
       const page = queue.shift()
-      if (!page) {
-        preloadNamespaces(prefetchNamespaces)
-        return
-      }
+      if (!page) return
       page
         .preload()
         .catch(() => undefined)
@@ -201,12 +238,17 @@ function usePrefetchPages() {
           cancelIdle = whenIdle(next)
         })
     }
+    // (the texts first: they are small, and the page on screen may open a part that needs them)
+    const start = () => {
+      if (!cancelled && navigator.onLine) preloadNamespaces(prefetchNamespaces)
+      next()
+    }
     // Give the current page a head start (and wait for the initial load event) before using
     // network/CPU for the other pages.
     let timer: ReturnType<typeof setTimeout> | undefined
     const schedule = () => {
       timer = setTimeout(() => {
-        cancelIdle = whenIdle(next)
+        cancelIdle = whenIdle(start)
       }, 1500)
     }
     const onLoad = () => schedule()
@@ -302,6 +344,7 @@ function App() {
               </HashRouter>
               <SaveErrorNotice />
               <UndoToastHost />
+              <ConfirmHost />
             </ErrorBoundary>
           </DatabaseContext.Provider>
         </SnowContext.Provider>

@@ -1,11 +1,11 @@
 {
-  "title": "🛑 Unexpected Error Occurred 🛑",
+  "title": "An unexpected error occurred",
   "p1.1": "Stellar Optimizer has experienced an unexpected error. This is probably our fault, so please help us help you!",
   "p1.2": "Here are some things you can try to resolve the issue:",
   "fixes": {
     "1": "Refresh the page",
-    "2": "Disable any browser extensions and refresh again",
-    "3": "Download your DB(s) from below and keep it somewhere safe. Click the 'Delete ALL Data' button and reupload your DB(s)"
+    "2": "Turn off browser extensions and reload",
+    "3": "Download your databases below and keep the files. Then delete all data and upload them again"
   },
   "p2": "If you did the above and still managed to get back here, please submit a report to our GitHub Issues page, or to the Bug Reports channel in our Discord",
   "p2Save": "If it keeps happening, save your data and the error details before trying anything else:",
@@ -15,9 +15,9 @@
     "3": "Click <1>here</1> to report on GitHub. Paste the text in the description, fill in the reproduction steps, and include your JSON files (you might need to rename them to end with '.txt')",
     "4": "Or click <1>here</1> to report on Discord. Open the #🐛bug-reports channel, create a new thread and paste the text in the message box. Fill in the reproduction steps and upload your JSON files."
   },
-  "refresh": "Refresh Page",
+  "refresh": "Reload page",
   "caption": "Live footage of our engineers investigating the problem",
-  "confirmNuke": "Are you sure you want to delete ALL data? This is irreversible!",
+  "confirmNuke": "Delete all data? This cannot be undone",
   "finishNuke": "Wiped all data. Refreshing page.",
-  "nuke": "Delete ALL Data"
+  "nuke": "Delete all data"
 }

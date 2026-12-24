@@ -27,6 +27,7 @@ export function useCurrentEvaluation(
   const [current, setCurrent] = useState<{
     evaluation: TeamOptEvaluation | undefined
     settings: EvaluationSettings
+    rotationTime: number | undefined
   }>()
   // (evaluated again only when what it reads changes: not for a weapon ticked in Weapons)
   const latestTeamOpt = useRef(teamOpt)
@@ -70,7 +71,12 @@ export function useCurrentEvaluation(
       )
         .catch(() => undefined)
         .then((evaluation) => {
-          if (!cancelled) setCurrent({ evaluation, settings })
+          if (!cancelled)
+            setCurrent({
+              evaluation,
+              settings,
+              rotationTime: teamOpt.rotationTime,
+            })
         })
     }, 120)
     return () => {
@@ -78,6 +84,11 @@ export function useCurrentEvaluation(
       clearTimeout(timer)
     }
   }, [database, teamId, gender, readKey, teamData, attackStates])
-  // (and the settings it was found with: the Moongecko's cocoon evaluates the same)
-  return [current?.evaluation, current?.settings] as const
+  // (and the settings it was found with: the Moongecko's cocoon evaluates the same; the length of
+  // the rotation it is of: another one is worked out a moment after its length is known)
+  return [
+    current?.evaluation,
+    current?.settings,
+    current?.rotationTime,
+  ] as const
 }

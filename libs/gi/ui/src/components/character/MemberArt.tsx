@@ -97,6 +97,8 @@ export function MemberArt({
           sx={{
             ...img,
             width: `calc(${zoom} * 100${unit})`,
+            // (a box with no height above the clipped edge is never loaded: loading="lazy")
+            aspectRatio: '2 / 1',
             left: `calc(${anchorX} * 100cqw - ${zoom * faceX} * 100${unit})`,
             top: `calc(${anchorY} * 100cqh - ${(zoom * faceY) / 2} * 100${unit})`,
           }}

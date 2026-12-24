@@ -1,5 +1,10 @@
 import { iconInlineProps } from '@genshin-optimizer/common/svgicons'
-import { SolidToggleButtonGroup, SqBadge } from '@genshin-optimizer/common/ui'
+import {
+  afterPaint,
+  SolidToggleButtonGroup,
+  SqBadge,
+  useOptimisticValue,
+} from '@genshin-optimizer/common/ui'
 import type {
   AdditiveReactionKey,
   AmpReactionKey,
@@ -55,20 +60,14 @@ export const infusionVals = {
   ),
 }
 
-type ReactionToggleProps = Omit<ToggleButtonGroupProps, 'color'> & {
-  /** The quiet toggle style (see `SolidToggleButtonGroup`) */
-  quiet?: boolean
-}
-export function ReactionToggle({
-  quiet = false,
-  ...props
-}: ReactionToggleProps) {
+export function ReactionToggle(props: Omit<ToggleButtonGroupProps, 'color'>) {
   const { t } = useTranslation('page_character')
   const {
     teamCharId,
     teamChar: { reaction },
   } = useContext(TeamCharacterContext)
   const database = useDatabase()
+  const [shown, show] = useOptimisticValue(reaction || '', false)
   const { data } = useContext(DataContext)
   const charEleKey = data.get(input.charEle).value as ElementKey
   const infusion = data.get(infusionNode).value as ElementKey
@@ -83,22 +82,20 @@ export function ReactionToggle({
   return (
     <SolidToggleButtonGroup
       exclusive
-      baseColor="secondary"
-      quiet={quiet}
-      value={reaction || ''}
-      // null: the selected one was clicked again; one of them stays selected
-      onChange={(_, reaction) =>
-        reaction !== null && database.teamChars.set(teamCharId, { reaction })
-      }
+      quiet
+      value={shown}
+      onChange={(_, reaction) => {
+        // (the selected one was clicked again: one of them stays selected)
+        if (reaction === null) return
+        show(reaction)
+        afterPaint(() => database.teamChars.set(teamCharId, { reaction }))
+      }}
       disabled={!teamCharId}
       {...props}
     >
-      {/* the classic style disables the selected one; the quiet style keeps it looking selected */}
-      <ToggleButton value="" disabled={!quiet && !reaction}>
-        {t('noReaction')}
-      </ToggleButton>
+      <ToggleButton value="">{t('noReaction')}</ToggleButton>
       {reactions.map((rm) => (
-        <ToggleButton key={rm} value={rm} disabled={!quiet && reaction === rm}>
+        <ToggleButton key={rm} value={rm}>
           {([...allAmpReactionKeys] as string[]).includes(rm) ? (
             <AmpReactionModeText reaction={rm as AmpReactionKey} />
           ) : (
@@ -109,31 +106,39 @@ export function ReactionToggle({
     </SolidToggleButtonGroup>
   )
 }
-type HitModeToggleProps = Omit<ToggleButtonGroupProps, 'color'> & {
-  /** The quiet toggle style (see `SolidToggleButtonGroup`) */
-  quiet?: boolean
-}
-export function HitModeToggle({ quiet = false, ...props }: HitModeToggleProps) {
+
+/** (all three on one row on the narrowest phones) */
+const hitModesSx = {
+  '@media (max-width: 387.95px)': {
+    gap: 0.5,
+    '& .MuiToggleButton-root': { px: 0.625, fontSize: '0.75rem' },
+  },
+} as const
+
+export function HitModeToggle(props: Omit<ToggleButtonGroupProps, 'color'>) {
   const { t } = useTranslation('page_character')
   const {
     teamCharId,
     teamChar: { hitMode = 'avgHit' },
   } = useContext(TeamCharacterContext)
   const database = useDatabase()
+  const [shown, show] = useOptimisticValue(hitMode, false)
   return (
     <SolidToggleButtonGroup
       exclusive
-      baseColor="secondary"
-      quiet={quiet}
-      value={hitMode}
-      onChange={(_, hitMode) =>
-        hitMode !== null && database.teamChars.set(teamCharId, { hitMode })
-      }
+      quiet
+      value={shown}
+      onChange={(_, hitMode) => {
+        if (hitMode === null) return
+        show(hitMode)
+        afterPaint(() => database.teamChars.set(teamCharId, { hitMode }))
+      }}
       disabled={!teamCharId}
+      sx={hitModesSx}
       {...props}
     >
       {allHitModeKeys.map((hm) => (
-        <ToggleButton key={hm} value={hm} disabled={!quiet && hitMode === hm}>
+        <ToggleButton key={hm} value={hm}>
           {t(`hitmode.${hm}`)}
         </ToggleButton>
       ))}

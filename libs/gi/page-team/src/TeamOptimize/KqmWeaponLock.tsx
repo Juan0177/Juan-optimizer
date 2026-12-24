@@ -224,7 +224,7 @@ export function CharacterWeaponPicker({
           flexShrink: 0,
           width: 32,
           height: 32,
-          borderRadius: 1.5,
+          borderRadius: 1,
           color: 'text.disabled',
           '&:hover': {
             color: 'text.primary',
@@ -367,7 +367,7 @@ export function CharacterWeaponPicker({
             bgcolor: tokens.raised,
             backgroundImage: 'none',
             border: hairline,
-            borderRadius: 2,
+            borderRadius: 1,
             overflow: 'hidden',
           },
         }}
@@ -411,7 +411,7 @@ export function CharacterWeaponPicker({
             sx={{
               '& .MuiInputBase-root': {
                 fontSize: 13,
-                borderRadius: 1.25,
+                borderRadius: 1,
                 bgcolor: tokens.inset,
                 pl: 1,
               },
@@ -446,7 +446,7 @@ export function CharacterWeaponPicker({
                     width: 26,
                     height: 26,
                     flexShrink: 0,
-                    borderRadius: 1.5,
+                    borderRadius: 1,
                     display: 'grid',
                     placeItems: 'center',
                     border: `1.5px dashed ${
@@ -478,10 +478,8 @@ export function CharacterWeaponPicker({
                   pt: 0.75,
                   pb: 0.25,
                   bgcolor: tokens.raised,
-                  fontSize: 10.5,
-                  fontWeight: 650,
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase',
+                  fontSize: 12,
+                  fontWeight: 600,
                   color: 'text.disabled',
                   ...numSx,
                 }}
@@ -655,7 +653,7 @@ export function LockOption({
         gap: 1,
         px: 0.75,
         py: 0.5,
-        borderRadius: 1.25,
+        borderRadius: 0.75,
         textAlign: 'left',
         opacity: disabled ? 0.4 : 1,
         bgcolor: active ? alpha(theme.palette.text.primary, 0.07) : undefined,
