@@ -24,6 +24,15 @@ export const REACTION_NAMES: Record<string, string> = {
   spread: 'Spread',
 }
 
+/** The kit and team buffs the simulation decides (`TeamOpt.rotationBuffs`) */
+export function rotationBuffs(sim: SimulationResult) {
+  const refs: BuffRef[] = []
+  const known = new Set<string>()
+  for (const { result } of sim.samples ?? [{ result: sim }])
+    collectBuffRefs(result, refs, known)
+  return refs.filter(({ path }) => !GEAR_KEYS.has(path[0]))
+}
+
 /**
  * The owners' snapshots (`SimBuffWindow.snapshot`) each member takes at a frame, as a hit of theirs
  * landing then would (with every buff's state captured): what a timeline's moment shows of their

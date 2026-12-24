@@ -144,36 +144,17 @@ export function ExtraBuffs({
               </Typography>
             )}
           </Box>
-          {(Object.entries(stats) as [InputPremodKey, number][]).map(
-            ([statKey, value]) => (
-              <BuffRow
-                key={statKey}
-                options={options}
-                statKey={statKey}
-                value={value}
-                taken={stats}
-                focus={!characterBonus && added === `${key}:${statKey}`}
-                disabled={disabled}
-                onStat={(next) =>
-                  change((s) =>
-                    Object.fromEntries(
-                      Object.entries(s).map(([k, v]) => [
-                        k === statKey ? next : k,
-                        v,
-                      ])
-                    )
-                  )
-                }
-                onValue={(next) => change((s) => ({ ...s, [statKey]: next }))}
-                onRemove={() =>
-                  change((s) => {
-                    delete s[statKey]
-                    return s
-                  })
-                }
-              />
-            )
-          )}
+          <StatRows
+            options={options}
+            stats={stats}
+            change={change}
+            focus={
+              !characterBonus && added?.startsWith(`${key}:`)
+                ? added.slice(key.length + 1)
+                : undefined
+            }
+            disabled={disabled}
+          />
         </Box>
       ))}
       {/* the last line adds one: for whom, then which stat */}
@@ -218,6 +199,102 @@ export function ExtraBuffs({
             setAdded(`${addTo}:${statKey}`)
           }}
           sx={{ flex: '1 1 240px', maxWidth: { sm: 400 } }}
+        />
+      </Box>
+    </Box>
+  )
+}
+
+/** The stats' lines: each one's stat and value can be changed, or it can be removed */
+function StatRows({
+  options,
+  stats,
+  change,
+  focus,
+  disabled,
+}: {
+  options: StatOption[]
+  stats: Stats
+  change: (edit: (stats: Stats) => Stats) => void
+  /** The stat just added: its value field takes the typing */
+  focus?: string
+  disabled?: boolean
+}) {
+  return (
+    <>
+      {(Object.entries(stats) as [InputPremodKey, number][]).map(
+        ([statKey, value]) => (
+          <BuffRow
+            key={statKey}
+            options={options}
+            statKey={statKey}
+            value={value}
+            taken={stats}
+            focus={focus === statKey}
+            disabled={disabled}
+            onStat={(next) =>
+              change((s) =>
+                Object.fromEntries(
+                  Object.entries(s).map(([k, v]) => [
+                    k === statKey ? next : k,
+                    v,
+                  ])
+                )
+              )
+            }
+            onValue={(next) => change((s) => ({ ...s, [statKey]: next }))}
+            onRemove={() =>
+              change((s) => {
+                delete s[statKey]
+                return s
+              })
+            }
+          />
+        )
+      )}
+    </>
+  )
+}
+
+/**
+ * Bonus stats of one owner (a character, a custom target), edited in place: a line each, then the
+ * field that adds one
+ */
+export function BonusStatLines({
+  stats,
+  onChange,
+  disabled,
+}: {
+  stats: Stats
+  onChange: (stats: Stats) => void
+  disabled?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const options = useStatKeyOptions(extraStatKeys)
+  const [added, setAdded] = useState<string>()
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+      <StatRows
+        options={options}
+        stats={stats}
+        change={(edit) => onChange(edit({ ...stats }))}
+        focus={added}
+        disabled={disabled}
+      />
+      <Box sx={rowSx}>
+        <StatKeyAutocomplete
+          // (a fresh, empty field after each stat added)
+          key={Object.keys(stats).length}
+          options={options}
+          valueKey={null}
+          label={t('teamOpt.extra.addStat', 'Add a stat')}
+          disabled={disabled}
+          getOptionDisabled={(option) => option.key in stats}
+          onChange={(statKey) => {
+            if (!statKey) return
+            onChange({ ...stats, [statKey]: 0 })
+            setAdded(statKey)
+          }}
         />
       </Box>
     </Box>

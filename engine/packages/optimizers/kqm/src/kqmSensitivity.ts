@@ -38,7 +38,7 @@ export function kqmTeamSensitivity(
   teamId: string,
   gender: GenderKey,
   runTeamOpt: TeamOpt,
-  result: KqmResult
+  result: Pick<KqmResult, 'builds' | 'constellations' | 'played'>
 ) {
   const members = teamOptMembers(database, teamId)
   const overrides = kqmTeamOverrides(database, teamId, runTeamOpt, result)

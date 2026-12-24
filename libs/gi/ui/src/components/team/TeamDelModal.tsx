@@ -1,33 +1,25 @@
 import {
-  BootstrapTooltip,
-  CardThemed,
-  ColorText,
-  ModalWrapper,
-} from '@genshin-optimizer/common/ui'
-import { notEmpty, toggleArr } from '@genshin-optimizer/common/util'
-import type { Team } from '@genshin-optimizer/gi/db'
-import { useDatabase, useTeam, useTeamChar } from '@genshin-optimizer/gi/db-ui'
-import CloseIcon from '@mui/icons-material/Close'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import InfoIcon from '@mui/icons-material/Info'
+  type CharacterKey,
+  charKeyToLocGenderedCharKey,
+} from '@genshin-optimizer/gi/consts'
+import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import {
-  Alert,
   Box,
   Button,
-  CardContent,
-  CardHeader,
   Checkbox,
-  Divider,
-  FormControlLabel,
-  IconButton,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Typography,
 } from '@mui/material'
-import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { dataContextObj } from '../../context/DataContext'
-import { DataContext } from '../../context/DataContext'
-import { useCharData } from '../../hooks/useCharData'
-import { LoadoutHeaderContent } from '../character/editor/LoadoutHeaderContent'
+import { removeTeamWithUndo, teamsWithLoadout } from '../../util'
+import { showUndoToast } from '../UndoToast'
+
+/** Asks before a team is deleted, and what goes with it; a toast then brings all of it back */
 export function TeamDelModal({
   teamId,
   show,
@@ -39,196 +31,143 @@ export function TeamDelModal({
   onHide: () => void
   onDel: () => void
 }) {
-  const { t } = useTranslation('page_team')
+  const { t } = useTranslation(['page_team', 'ui', 'charNames_gen'])
+  const titleId = useId()
   const database = useDatabase()
-  const team = useTeam(teamId)!
-  const { name, description, loadoutData } = team
-  const teams = database.teams.values
-
-  const inTeamsData = useMemo(
-    () =>
-      loadoutData.map((loadoutDatum) => {
-        if (!loadoutDatum) return []
-        const { teamCharId } = loadoutDatum
-        return teams.filter(({ loadoutData: data }) =>
-          data.find((datum) => datum?.teamCharId === teamCharId)
-        )
-      }),
-    [teams, loadoutData]
-  )
-  const versionIds = useMemo(
-    () =>
-      database.teams.keys.filter(
+  const { gender } = useDBMeta()
+  const team = useTeam(teamId)
+  const [withVersions, setWithVersions] = useState(true)
+  const [withLoadouts, setWithLoadouts] = useState(true)
+  if (!team) return null
+  const versionIds = show
+    ? database.teams.keys.filter(
         (id) => id !== teamId && database.teams.get(id)?.versionOf === teamId
-      ),
-    [database, teamId]
-  )
-  const [deleteVersions, setDeleteVersions] = useState(true)
-  const [selection, setSelection] = useState<number[]>()
-  const delArr =
-    selection ??
-    inTeamsData
-      .map((teams, i) => (teams.length === 1 ? i : undefined))
-      .filter(notEmpty)
-  const close = () => {
-    setSelection(undefined)
-    setDeleteVersions(true)
-    onHide()
-  }
-  const onDelete = () => {
-    if (deleteVersions && versionIds.length) {
-      for (const vid of versionIds) database.teams.remove(vid)
-    }
-    database.teams.remove(teamId)
-    loadoutData.forEach((loadoutDatum, i) => {
-      if (!loadoutDatum || !delArr.includes(i)) return
-      const { teamCharId } = loadoutDatum
-      if (
-        !database.teams.values.some((team) =>
-          team.loadoutData.some((datum) => datum?.teamCharId === teamCharId)
-        )
       )
-        database.teamChars.remove(teamCharId)
+    : []
+  const going = new Set([teamId, ...(withVersions ? versionIds : [])])
+  // (its loadouts that no team left would use)
+  const loadouts = show
+    ? team.loadoutData.flatMap((datum) => {
+        const loadout = datum && database.teamChars.get(datum.teamCharId)
+        return loadout &&
+          teamsWithLoadout(database, datum.teamCharId).every(([id]) =>
+            going.has(id)
+          )
+          ? [{ id: datum.teamCharId, characterKey: loadout.key }]
+          : []
+      })
+    : []
+  const characterName = (characterKey: CharacterKey) =>
+    t(`charNames_gen:${charKeyToLocGenderedCharKey(characterKey, gender)}`)
+  const onDelete = () => {
+    const undo = removeTeamWithUndo(database, teamId, {
+      versionIds: withVersions ? versionIds : [],
+      loadoutIds: withLoadouts ? loadouts.map(({ id }) => id) : [],
     })
+    onHide()
     onDel()
+    showUndoToast({
+      message: t('teamDelModal.done', {
+        defaultValue: 'Deleted “{{name}}”',
+        name: team.name,
+      }),
+      undo,
+    })
   }
   return (
-    <ModalWrapper
+    <Dialog
       open={show}
-      onClose={close}
-      aria-label={`${t('teamDelModal.teamName')} ${name}`}
+      onClose={onHide}
+      aria-labelledby={titleId}
+      maxWidth="xs"
+      fullWidth
     >
-      <CardThemed>
-        <CardHeader
-          title={
-            <Box
-              sx={{
-                display: 'flex',
-                gap: 1,
-                alignItems: 'center',
-              }}
-            >
-              <Box>{t('teamDelModal.teamName')}</Box>
-              <strong>{name}</strong>
-              {description && (
-                <BootstrapTooltip title={description}>
-                  <InfoIcon />
-                </BootstrapTooltip>
-              )}
-            </Box>
-          }
-          action={
-            <IconButton
-              onClick={close}
-              aria-label={t('teamOpt.editor.close', 'Close')}
-            >
-              <CloseIcon />
-            </IconButton>
-          }
-        />
-        <Divider />
-        <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-          <Alert severity="info">
-            {t(
-              'teamDelModal.alert',
-              'Deleting the team also deletes its rotations, its Team optimize and KQM results, and its buffs and enemy settings. Loadouts used only by this team are ticked to be deleted too: untick any you want to keep.'
+      <DialogTitle id={titleId} sx={{ pb: 1, overflowWrap: 'anywhere' }}>
+        {t('teamDelModal.title', {
+          defaultValue: 'Delete “{{name}}”?',
+          name: team.name,
+        })}
+      </DialogTitle>
+      <DialogContent sx={{ display: 'grid', gap: 1 }}>
+        <Typography sx={{ fontSize: 14, color: 'text.secondary' }}>
+          {t(
+            'teamDelModal.detail',
+            'Its rotations, results, buffs and enemy settings go with it.'
+          )}
+        </Typography>
+        {!!versionIds.length && (
+          <Also
+            checked={withVersions}
+            onChange={setWithVersions}
+            detail={t(
+              'teamDelModal.versionsDetail',
+              'Else they stay as teams of their own.'
             )}
-          </Alert>
-          {versionIds.length > 0 && (
-            <FormControlLabel
-              control={
-                <Checkbox
-                  size="small"
-                  checked={deleteVersions}
-                  onChange={(_, checked) => setDeleteVersions(checked)}
-                />
-              }
-              label={t('teamDelModal.deleteVersions', {
-                defaultValue:
-                  'Also delete its {{count}} versions (untick to keep them as separate teams)',
-                count: versionIds.length,
-              })}
-              sx={{ m: 0, '& .MuiFormControlLabel-label': { fontSize: 13.5 } }}
-            />
-          )}
-          {loadoutData.map((loadoutDatum, i) =>
-            loadoutDatum ? (
-              <LoadoutDisplay
-                key={i}
-                teamCharId={loadoutDatum.teamCharId}
-                selected={delArr.includes(i)}
-                onClick={() => setSelection(toggleArr(delArr, i))}
-                inTeams={inTeamsData[i]}
-              />
-            ) : null
-          )}
-        </CardContent>
-        <Divider />
-        <CardContent sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Button
-            color="error"
-            startIcon={<DeleteForeverIcon />}
-            onClick={onDelete}
           >
-            {t('teamDelModal.delBtn')}
-          </Button>
-        </CardContent>
-      </CardThemed>
-    </ModalWrapper>
+            {t('teamDelModal.versions', {
+              defaultValue_one: 'Delete its version too',
+              defaultValue_other: 'Delete its {{count}} versions too',
+              count: versionIds.length,
+            })}
+          </Also>
+        )}
+        {!!loadouts.length && (
+          <Also
+            checked={withLoadouts}
+            onChange={setWithLoadouts}
+            detail={loadouts
+              .map(({ characterKey }) => characterName(characterKey))
+              .join(', ')}
+          >
+            {t(
+              'teamDelModal.loadouts',
+              'Delete the loadouts that no other team uses'
+            )}
+          </Also>
+        )}
+      </DialogContent>
+      <DialogActions sx={{ px: 3, pb: 2 }}>
+        <Button color="inherit" onClick={onHide}>
+          {t('ui:cancel', 'Cancel')}
+        </Button>
+        <Button autoFocus variant="contained" color="error" onClick={onDelete}>
+          {t('ui:delete')}
+        </Button>
+      </DialogActions>
+    </Dialog>
   )
 }
-function LoadoutDisplay({
-  teamCharId,
-  selected,
-  onClick,
-  inTeams,
-}: {
-  teamCharId: string
-  selected: boolean
-  onClick: () => void
-  inTeams: Team[]
-}) {
-  const { t } = useTranslation('page_team')
-  const teamChar = useTeamChar(teamCharId)!
-  const { key: characterKey } = teamChar
-  const teamData = useCharData(characterKey)
-  const { target: charUIData } = teamData?.[characterKey] ?? {}
 
-  const dataContextValue: dataContextObj | undefined = useMemo(() => {
-    if (!teamData || !charUIData) return undefined
-    return {
-      data: charUIData,
-      teamData,
-      compareData: undefined,
-    }
-  }, [charUIData, teamData])
-  if (!dataContextValue) return
+function Also({
+  checked,
+  onChange,
+  detail,
+  children,
+}: {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  detail: string
+  children: ReactNode
+}) {
   return (
-    <DataContext.Provider value={dataContextValue}>
-      <CardThemed
-        bgt="light"
-        sx={{ border: selected ? '2px red solid' : undefined }}
-      >
-        <Button
-          fullWidth
-          onClick={onClick}
-          disabled={inTeams.length !== 1}
-          aria-pressed={selected}
-          variant="outlined"
-          color="neutral100"
-          sx={{ p: 0 }}
-        >
-          <LoadoutHeaderContent teamCharId={teamCharId}>
-            <ColorText color={inTeams.length === 1 ? 'success' : 'warning'}>
-              <Typography>
-                {inTeams.length === 1
-                  ? t('teamDelModal.onlyCrrTeam')
-                  : t('teamDelModal.usingMltTeams', { count: inTeams.length })}
-              </Typography>
-            </ColorText>
-          </LoadoutHeaderContent>
-        </Button>
-      </CardThemed>
-    </DataContext.Provider>
+    <Box
+      component="label"
+      sx={{ display: 'flex', alignItems: 'flex-start', cursor: 'pointer' }}
+    >
+      <Checkbox
+        size="small"
+        checked={checked}
+        onChange={(_, checked) => onChange(checked)}
+        sx={{ p: 0.25, ml: -0.25, mr: 1 }}
+      />
+      <Box sx={{ minWidth: 0 }}>
+        <Typography sx={{ fontSize: 14, lineHeight: '24px' }}>
+          {children}
+        </Typography>
+        <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }}>
+          {detail}
+        </Typography>
+      </Box>
+    </Box>
   )
 }

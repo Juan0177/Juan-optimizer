@@ -1,7 +1,6 @@
 import { AnvilIcon } from '@genshin-optimizer/common/svgicons'
-import { EmptyState } from '@genshin-optimizer/common/ui'
+import { EmptyState, NoMatches } from '@genshin-optimizer/common/ui'
 import AddIcon from '@mui/icons-material/Add'
-import SearchIcon from '@mui/icons-material/Search'
 import UploadIcon from '@mui/icons-material/Upload'
 import { Button } from '@mui/material'
 import { useTranslation } from 'react-i18next'
@@ -24,18 +23,9 @@ export function WeaponListEmpty({
   const { t } = useTranslation('page_weapon')
   if (total)
     return (
-      <EmptyState
-        icon={<SearchIcon />}
+      <NoMatches
         title={t('empty.noMatches', 'No matching weapons')}
-        description={t(
-          'empty.noMatchesDesc',
-          'Try a different name or clear the filters.'
-        )}
-        actions={
-          <Button onClick={onClearFilters}>
-            {t('empty.clear', 'Clear filters')}
-          </Button>
-        }
+        onClear={onClearFilters}
       />
     )
   return (

@@ -4,6 +4,7 @@ export {
   partTerms,
   partUncapped,
   statGains,
+  teamOptHitUIData,
   teamOptResultGear,
   teamOptSheetUIData,
   teamOptUIData,
@@ -13,8 +14,20 @@ export {
   evaluateTeamRotation,
   teamOptArtValues,
 } from './evaluate'
-export type { MemberRotationTarget } from './memberTarget'
-export { memberRotationTarget, teamOptCurrentSettings } from './memberTarget'
+export type {
+  BareGear,
+  MemberRotationTarget,
+  MemberSubstats,
+} from './memberTarget'
+export {
+  bareGear,
+  memberBareGear,
+  memberRotationTarget,
+  memberTargetSettings,
+  tcBareGear,
+  teamOptCurrentSettings,
+} from './memberTarget'
+export { openTeamOptSession } from './pickClient'
 export type { TeamOptWorkerReply } from './runClient'
 export {
   disposeTeamOptWorkerPool,
@@ -76,4 +89,5 @@ export {
   previewFavoniusCrit,
   previewMeasurement,
   previewRotation,
+  previewSubstats,
 } from './writerPreview'

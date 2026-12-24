@@ -6,7 +6,7 @@ import { hitColor } from './AttackName'
 /** A member's sheet with one Normal Attack node shown as `variant` */
 const sheet = (variant: string) =>
   ({
-    getDisplay: () => ({ normal: { '0': { info: { variant } } } }),
+    getDisplayAt: () => ({ info: { variant } }),
   }) as unknown as UIData
 
 const palette = theme.palette as unknown as Record<string, { main: string }>

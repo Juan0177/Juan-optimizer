@@ -20,6 +20,7 @@ import {
   ownRollsTotal,
   sameKqmStandard,
 } from '@genshin-optimizer/gi/solver'
+import { ratingTierName } from '@genshin-optimizer/gi/ui'
 import { Box, MenuItem, TextField } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
@@ -56,13 +57,10 @@ export function kqmStandardName(t: TFunction, standard: KqmStandard) {
   }
   switch (standard) {
     case 'casual':
-      return t('teamOpt.kqm.tierCasual', 'Casual')
     case 'good':
-      return t('teamOpt.kqm.tierGood', 'Good')
     case 'great':
-      return t('teamOpt.kqm.tierGreat', 'Great')
     case 'top':
-      return t('teamOpt.kqm.tierTop', 'Top')
+      return ratingTierName(t, standard)
     case 'perfect':
       return t('teamOpt.kqm.tierPerfect', 'Perfect')
     default:

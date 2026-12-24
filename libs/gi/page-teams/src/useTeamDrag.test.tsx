@@ -4,12 +4,15 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { moveTeam } from './TeamOrder'
 import { useTeamDrag } from './useTeamDrag'
 
+vi.mock('@genshin-optimizer/gi/char-cards', () => ({ splash: () => '' }))
+
 const order = ['a', 'b', 'c', 'd']
 const onMoved = vi.fn()
 
 /** One column of cards 100 px high; `d` is in another group */
 function List() {
   const { ref, dragId, preview, handleProps } = useTeamDrag({
+    on: true,
     lists: [['a', 'b', 'c'], ['d']],
     move: (from, id, over) => {
       const all = from ?? order
@@ -25,7 +28,7 @@ function List() {
   return (
     <div ref={ref} data-testid="list" data-drag={dragId}>
       {order.map((id) => (
-        <div key={id} data-team-id={id} style={{ order: preview?.indexOf(id) }}>
+        <div key={id} data-grid-id={id} style={{ order: preview?.indexOf(id) }}>
           <button type="button" {...handleProps(id)}>
             {id}
           </button>
@@ -42,9 +45,9 @@ const at = (y: number) => ({
   button: 0,
 })
 const shown = () =>
-  [...document.querySelectorAll<HTMLElement>('[data-team-id]')]
+  [...document.querySelectorAll<HTMLElement>('[data-grid-id]')]
     .sort((x, y) => Number(x.style.order) - Number(y.style.order))
-    .map((el) => el.dataset['teamId'])
+    .map((el) => el.dataset['gridId'])
     .join('')
 
 beforeAll(() => {
@@ -63,7 +66,7 @@ beforeAll(() => {
   const place = (el: HTMLElement) =>
     el.style.order
       ? Number(el.style.order)
-      : order.indexOf(el.dataset['teamId'] ?? '')
+      : order.indexOf(el.dataset['gridId'] ?? '')
   Object.defineProperties(HTMLElement.prototype, {
     offsetTop: {
       get() {
@@ -119,6 +122,29 @@ describe('useTeamDrag', () => {
     fireEvent.pointerMove(handle, at(110))
     fireEvent.pointerUp(handle, at(110))
     expect(onMoved).not.toHaveBeenCalled()
+  })
+
+  it('scrolls the page near its edge, once the pointer has moved', () => {
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+    })
+    const scrollBy = vi.spyOn(window, 'scrollBy')
+    const scrolled = () =>
+      scrollBy.mock.calls.reduce((sum, call) => sum + Number(call[1]), 0)
+    render(<List />)
+    const handle = screen.getByText('a')
+    fireEvent.pointerDown(handle, at(10))
+    vi.advanceTimersByTime(500)
+    expect(scrollBy).not.toHaveBeenCalled()
+    fireEvent.pointerMove(handle, at(20))
+    vi.advanceTimersByTime(500)
+    expect(scrolled()).toBeLessThan(-400)
+    expect(scrolled()).toBeGreaterThan(-500)
+    fireEvent.pointerUp(handle, at(20))
+    scrollBy.mockClear()
+    vi.advanceTimersByTime(500)
+    expect(scrollBy).not.toHaveBeenCalled()
+    vi.useRealTimers()
   })
 
   it('moves with the arrow keys, Home and End, up to the ends', () => {

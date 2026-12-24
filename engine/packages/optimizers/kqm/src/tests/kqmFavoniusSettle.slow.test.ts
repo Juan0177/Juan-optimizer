@@ -54,7 +54,7 @@ describe('a Favonius holder settled for a teammate’s weapon', () => {
       database,
       teamId,
       gender: 'F',
-      teamOpt: { ...teamOpt, kqm: { ...kqm, fullSearch: true } },
+      teamOpt: { ...teamOpt, kqm },
       replay,
       inline: true,
     })

@@ -56,7 +56,7 @@ export function BuildCardButton({
   const button = (
     <Button
       variant="outlined"
-      color="neutral400"
+      color="inherit"
       size="small"
       startIcon={compact ? undefined : <ImageOutlinedIcon />}
       aria-label={compact ? label : undefined}
@@ -109,7 +109,6 @@ function BuildCardDialog({ onClose }: { onClose: () => void }) {
             {t('artifact:efficiencyFilter.title')}
           </Typography>
           <SubstatToggle
-            quiet
             selectedKeys={data.rvKeys}
             onChange={(rvFilter) =>
               database.charMeta.set(data.characterKey, { rvFilter })

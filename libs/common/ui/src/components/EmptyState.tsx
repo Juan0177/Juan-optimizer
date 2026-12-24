@@ -1,4 +1,4 @@
-import { Box, Typography } from '@mui/material'
+import { alpha, Box, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 
 /**
@@ -26,8 +26,9 @@ export function EmptyState({
         gap: 1,
         px: 3,
         py: { xs: 4, md: 6 },
-        borderRadius: 2.5,
-        border: '1px dashed rgba(160, 180, 255, 0.18)',
+        borderRadius: 1.5,
+        border: (theme) =>
+          `1px dashed ${alpha(theme.palette.text.primary, 0.18)}`,
       }}
     >
       {icon && (
@@ -40,7 +41,7 @@ export function EmptyState({
             height: 56,
             mb: 1,
             borderRadius: '50%',
-            bgcolor: 'rgba(255, 255, 255, 0.05)',
+            bgcolor: (theme) => alpha(theme.palette.text.primary, 0.06),
             color: 'text.secondary',
             '& .MuiSvgIcon-root': { fontSize: 28 },
           }}

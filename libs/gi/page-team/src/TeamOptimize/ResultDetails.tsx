@@ -1,9 +1,9 @@
-import { objPathValue } from '@genshin-optimizer/common/util'
+import { Fold } from '@genshin-optimizer/common/ui'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import {
+  teamOptHitUIData,
   teamOptResultGear,
   teamOptSheetUIData,
-  teamOptUIData,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   TeamDataOverrides,
@@ -27,6 +27,7 @@ import { yieldTask } from '@genshin-optimizer/gi/solver'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import {
+  basicStats,
   DataContext,
   FieldDisplayList,
   NodeFieldDisplay,
@@ -34,7 +35,7 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
-import { input, type NumNode } from '@genshin-optimizer/gi/wr'
+import { input } from '@genshin-optimizer/gi/wr'
 import {
   allAdditive,
   allAmplifying,
@@ -47,7 +48,6 @@ import {
   alpha,
   Box,
   ButtonBase,
-  Collapse,
   ListItem,
   Skeleton,
   Typography,
@@ -103,19 +103,6 @@ export interface ResultDetailsData {
   nowHits?: Partial<Record<CharacterKey, TeamOptHit[][]>>
 }
 
-/** A member's Basic Stats, as its page lists them (HP, ATK, ..., its element's DMG Bonus) */
-export function basicStats(data: UIData): [string, CalcResult][] {
-  // only the `basic` part of `getDisplay()`: the talents' damage is not needed here
-  const nodes = new Map<string, NumNode>()
-  for (const d of data.data) {
-    const basic = (d as { display?: { basic?: Record<string, NumNode> } })
-      .display?.basic
-    for (const [key, node] of Object.entries(basic ?? {}))
-      if (node?.operation) nodes.set(key, node)
-  }
-  return [...nodes].map(([key, node]) => [key, data.get(node)])
-}
-
 /**
  * The stats behind a member's damage that its Basic Stats leave out: DMG Bonus by attack, element
  * and reaction, flat DMG increases, crit for one attack type, Lunar and Stellar multipliers, the
@@ -146,9 +133,8 @@ export function attackKinds(
   attacks: readonly TeamOptAttack[]
 ): Set<string> {
   const kinds = new Set<string>()
-  const display = data.getDisplay()
   for (const attack of attacks) {
-    const node = objPathValue(display, attack.path) as CalcResult | undefined
+    const node = data.getDisplayAt(attack.path)
     const info = node?.info && resolveInfo(node.info)
     for (const kind of [
       info?.variant,
@@ -222,8 +208,8 @@ async function computeDetails(
     onField: teamOpt.onField,
     ...teamOptExtraBuffs(teamOpt, keys),
   }
-  const after = teamOptUIData(database, teamId, gender, teamOpt, result)
-  const now = teamOptUIData(database, teamId, gender, teamOpt)
+  const after = teamOptHitUIData(database, teamId, gender, teamOpt, result)
+  const now = teamOptHitUIData(database, teamId, gender, teamOpt)
   const sheet = teamOptSheetUIData(database, teamId, gender, teamOpt, result)
   const nowSheet = teamOptSheetUIData(database, teamId, gender, teamOpt)
   const value: ResultDetailsData = {
@@ -559,8 +545,8 @@ export const MemberDetails = memo(function MemberDetails({
                   value: 'final',
                   label: t('teamOpt.result.statsFinal', 'Final'),
                   tip: t(
-                    'teamOpt.result.statsFinalTip',
-                    'With the team: buffs, resonance and effects as the rotation counts them'
+                    'teamOpt.result.statsHitsTip',
+                    'With the team’s buffs, resonance and effects, as most of this character’s hits have them'
                   ),
                 },
                 {
@@ -938,7 +924,7 @@ function DamageRow({
             gridColumn: '2 / 4',
             height: 3,
             mt: 0.375,
-            borderRadius: 2,
+            borderRadius: 1,
             overflow: 'hidden',
             bgcolor: alpha(theme.palette.text.primary, 0.07),
           })}
@@ -954,7 +940,7 @@ function DamageRow({
           />
         </Box>
       </ButtonBase>
-      <Collapse in={open} timeout={180} unmountOnExit>
+      <Fold in={open} unmountOnExit>
         <Box
           sx={{
             display: 'flex',
@@ -968,7 +954,7 @@ function DamageRow({
         >
           {children}
         </Box>
-      </Collapse>
+      </Fold>
     </Box>
   )
 }

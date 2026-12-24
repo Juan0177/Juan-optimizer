@@ -6,10 +6,12 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import {
   databaseSnapshot,
+  pagesRotation,
   replayWithEnergy,
 } from '@genshin-optimizer/engine/team'
-import type { GenderKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type { BareGear } from './memberTarget'
 import type {
   EvaluationSettings,
   ReplaySettings,
@@ -157,6 +159,26 @@ export async function previewEvaluation(
     cancelled
   )
   return reply?.type === 'evaluate' ? reply.evaluation : undefined
+}
+
+/** The substats that count for a member with `gear` (`memberSubstats`) */
+export async function previewSubstats(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  characterKey: CharacterKey,
+  gear: BareGear | undefined,
+  cancelled: Cancelled
+) {
+  const rotation = pagesRotation(database, teamId)
+  const assumed =
+    rotation !== database.teams.get(teamId)?.teamOpt ? rotation : undefined
+  const reply = await submit(
+    database,
+    { type: 'substats', teamId, gender, characterKey, gear, assumed },
+    cancelled
+  )
+  return reply?.type === 'substats' ? reply.substats : undefined
 }
 
 export async function previewFavoniusCrit(

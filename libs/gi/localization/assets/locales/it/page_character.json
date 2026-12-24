@@ -7,7 +7,9 @@
     "theorycraft": "Theorycraft",
     "upopt": "Potenziamento manufatti"
   },
-  "formulas": "Formule",
+  "formulas": {
+    "all": "Tutte le formule"
+  },
   "calculations": "Calcoli",
   "selectCharacter": "Seleziona un personaggio",
   "removeCharacter": "Vuoi davvero rimuovere {{value}}? Verranno rimossi anche tutti i suoi dati, come configurazioni e multi-opt, e il personaggio verrà tolto da tutte le squadre di cui fa parte.",
@@ -26,7 +28,8 @@
     "swapWeapon": "Cambia arma",
     "swapArt": "Cambia manufatto",
     "compare": "Confronta con la build attuale",
-    "unequipArts": "Rimuovi tutti i manufatti"
+    "unequipArts": "Rimuovi tutti i manufatti",
+    "change": "Cambia"
   },
   "characterName": "Nome del personaggio",
   "teammate": "Compagno {{count}}",
@@ -80,7 +83,9 @@
     "gcsimDialog": {
       "title": "Esportazione gcsim",
       "content": "Importa questa build in <2>gcsim</2> copiando il codice qui sotto.",
-      "copied": "Configurazione gcsim copiata negli appunti."
+      "copied": "Configurazione gcsim copiata negli appunti.",
+      "copiedShort": "Copiato",
+      "copy": "Copia"
     },
     "all": {
       "rolls": "Tutti i roll",
@@ -121,7 +126,21 @@
     "rollsLabel": "Roll:",
     "statTotals": "Totali delle statistiche dei manufatti",
     "statTotalsHint": "Scrivi i bonus di statistica da aggiungere sopra le statistiche principali. Usa Nuovo set di manufatti per scegliere gli effetti dei set.",
-    "directStatsWhatIf": "Totali delle statistiche scritti a mano o letti da Enka: non viene equipaggiato niente."
+    "directStatsWhatIf": "Totali delle statistiche scritti a mano o letti da Enka: non viene equipaggiato niente.",
+    "columnRolls": "Roll",
+    "columnTotal": "Totale",
+    "distributed": "{{count}} roll distribuiti",
+    "kqmsDone": "Statistiche secondarie impostate secondo gli standard KQM",
+    "kqmsLeft": "2 roll per ciascuna. Distribuisci colloca gli altri {{count}}.",
+    "oneRoll": "Un roll: {{value}}.",
+    "rollsGoTo": "I roll vanno a",
+    "rollsHeld": "Questi manufatti hanno al massimo {{value}} roll",
+    "rollsOf": "Roll di {{stat}}",
+    "rollsUsed": "{{rolls}} roll · RV {{rv}}%",
+    "substats": "Statistiche secondarie",
+    "substatsInfo": "La somma delle statistiche secondarie dei cinque manufatti. Scrivi un totale, oppure aggiungi e togli roll.",
+    "tried": "{{tried}} distribuzioni provate in {{seconds}} s",
+    "trying": "Provo le distribuzioni…"
   },
   "tabTeambuff": {
     "team_reso": "Risonanza elementale",
@@ -140,7 +159,20 @@
     "rename": "Rinomina",
     "buildNoTeams": "Nessuna squadra la usa",
     "buildTeams_one": "Usata da {{count}} squadra",
-    "buildTeams_other": "Usata da {{count}} squadre"
+    "buildTeams_other": "Usata da {{count}} squadre",
+    "allTeams": "Mostra tutte le {{count}} squadre",
+    "builds": "Build salvate",
+    "duplicate": "Duplica",
+    "equipBuild": "Equipaggia questa build",
+    "loadoutDelete": "Eliminare questa configurazione?",
+    "loadoutDeleteTeams_one": "La usa una squadra, {{names}}: il personaggio lascia quella squadra.",
+    "loadoutDeleteTeams_other": "La usano {{count}} squadre ({{names}}): il personaggio le lascia.",
+    "loadoutDeleted": "Configurazione eliminata",
+    "loadoutTeam": "Nuova squadra con questa",
+    "loadouts": "Configurazioni",
+    "newTeam": "Nuova squadra",
+    "noTeams": "Non è ancora in nessuna squadra. Una squadra gioca la sua rotazione e trova la build migliore per quella.",
+    "teams": "Squadre"
   },
   "constellations": {
     "active": "Attiva",
@@ -153,7 +185,8 @@
   "empty": {
     "add": "Aggiungi a mano",
     "description": "Importali dalla vetrina dei personaggi del gioco con il tuo UID, oppure aggiungili a mano e imposta livello, talenti, costellazione ed equipaggiamento. I personaggi aggiunti qui si possono usare in qualsiasi squadra.",
-    "title": "Ancora nessun personaggio"
+    "title": "Ancora nessun personaggio",
+    "noMatches": "Nessun personaggio corrispondente"
   },
   "header": {
     "add": "Aggiungi personaggio"
@@ -210,5 +243,60 @@
     "pickTeam": "Scegli la squadra",
     "count_one": "{{count}} personaggio",
     "count_other": "{{count}} personaggi"
+  },
+  "card": {
+    "favorite": "Aggiungi ai preferiti",
+    "level": "Liv.",
+    "noArtifacts": "Nessun manufatto",
+    "noSet": "Nessun effetto set",
+    "unfavorite": "Togli dai preferiti"
+  },
+  "customTargets": {
+    "about": "Più colpi, ognuno con il suo peso, ottimizzati come un unico valore. Per il danno di un’intera rotazione, usa invece come obiettivo la rotazione della squadra.",
+    "addHit": "Aggiungi un colpo",
+    "bonusFor": "Statistiche bonus solo per questo colpo",
+    "bonusStats_one": "{{count}} statistica bonus",
+    "bonusStats_other": "{{count}} statistiche bonus",
+    "changeHit": "Cambia il colpo",
+    "copied": "Copiato",
+    "copy": "Copia come testo, da condividere o importare",
+    "copyName": "{{name}} (copia)",
+    "delete": "Elimina",
+    "deleted": "“{{name}}” eliminato",
+    "dmg": "DAN",
+    "edit": "Modifica obiettivo",
+    "gone": "Non è un colpo di questo personaggio",
+    "hitRemoved": "Colpo rimosso",
+    "hits_one": "{{count}} colpo",
+    "hits_other": "{{count}} colpi",
+    "hitsTitle": "Colpi",
+    "import": "Importa",
+    "infusion": "Infusione",
+    "moveDown": "Sposta giù",
+    "moveUp": "Sposta su",
+    "name": "Nome",
+    "new": "Nuovo obiettivo",
+    "noHits": "Ancora nessun colpo",
+    "notCopied": "Impossibile copiare negli appunti",
+    "note": "Nota",
+    "pastedHere": "Sembra il testo di un obiettivo: chiudi questo, poi usa Importa.",
+    "reaction": "Reazione",
+    "removeHit": "Rimuovi questo colpo",
+    "times": "Volte",
+    "total": "Totale"
+  },
+  "deleteAsk": {
+    "detail_one": "Lascia la squadra in cui è, con le sue configurazioni. La sua arma e i suoi manufatti restano nel tuo inventario.",
+    "detail_other": "Lascia le {{count}} squadre in cui è, con le sue configurazioni. La sua arma e i suoi manufatti restano nel tuo inventario.",
+    "done": "Hai eliminato {{name}}",
+    "title": "Eliminare {{name}}?"
+  },
+  "gearTitle": "Equipaggiamento",
+  "statsTitle": "Statistiche",
+  "talents": {
+    "title": "Talenti"
+  },
+  "toolbar": {
+    "search": "Cerca personaggi"
   }
 }

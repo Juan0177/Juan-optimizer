@@ -211,7 +211,7 @@ it('draws a member’s sets and set effects as buttons named for that member, ke
   fireEvent.click(sets)
   expect(onClick).toHaveBeenCalledTimes(1)
   const effects = screen.getByRole('button', {
-    name: 'Set effects for Xilonen: 1 effect on',
+    name: 'Set effects for Xilonen: 1 by hand',
   })
   expect(effects.getAttribute('aria-haspopup')).toBe('dialog')
   // (hovered, the list of sets describes it: the name stays)

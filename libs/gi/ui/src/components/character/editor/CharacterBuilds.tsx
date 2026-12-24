@@ -1,6 +1,5 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import { useBoolState } from '@genshin-optimizer/common/react-util'
-import { TextFieldLazy } from '@genshin-optimizer/common/ui'
 import { artifactAsset, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import {
@@ -10,27 +9,17 @@ import {
 import type { ArtCharDatabase, BuildTc } from '@genshin-optimizer/gi/db'
 import { CharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import BookmarkRoundedIcon from '@mui/icons-material/BookmarkRounded'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import EditIcon from '@mui/icons-material/Edit'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ScienceIcon from '@mui/icons-material/Science'
-import {
-  alpha,
-  Box,
-  ButtonBase,
-  Collapse,
-  IconButton,
-  Tooltip,
-  Typography,
-} from '@mui/material'
-import type { ReactNode } from 'react'
-import { useContext, useMemo, useState } from 'react'
+import CheckroomRoundedIcon from '@mui/icons-material/CheckroomRounded'
+import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
+import ScienceRoundedIcon from '@mui/icons-material/ScienceRounded'
+import { Box } from '@mui/material'
+import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { buildUses } from '../../../util'
 import { useBuildDelete } from '../../build/BuildDeleteDialog'
 import { EquipBuildModal } from '../../build/EquipBuildModal'
+import { NamedRow, RowAction, Rows, Section, TeamsMeta } from './parts'
 
 type SavedBuild = NonNullable<ReturnType<ArtCharDatabase['builds']['get']>>
 
@@ -47,7 +36,6 @@ export function CharacterBuilds() {
   const builds = useDataManagerValues(database.builds)
   const buildTcs = useDataManagerValues(database.buildTcs)
   const teams = useDataManagerValues(database.teams)
-  const [open, setOpen] = useState(false)
   const { request, dialog } = useBuildDelete()
   const saved = useMemo(
     () => (builds ? database.builds.entriesForCharacter(characterKey) : []),
@@ -86,154 +74,33 @@ export function CharacterBuilds() {
   )
   if (!count) return null
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-      {dialog}
-      <ButtonBase
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        sx={{
-          justifyContent: 'flex-start',
-          gap: 1,
-          py: 0.5,
-          borderRadius: 1,
-          textAlign: 'left',
-        }}
-      >
-        <Typography variant="h6" component="h3">
-          {t('charContentModal.savedBuilds', {
-            defaultValue: 'Saved builds ({{count}})',
-            count,
-          })}
-        </Typography>
-        <ExpandMoreIcon
-          sx={{
-            ml: 'auto',
-            transform: open ? 'rotate(180deg)' : 'none',
-            transition: 'transform 140ms ease',
-          }}
-        />
-      </ButtonBase>
-      <Collapse in={open} unmountOnExit>
-        <Box
-          sx={(theme) => ({
-            display: 'grid',
-            borderRadius: 2,
-            border: `1px solid ${alpha(theme.palette.text.primary, 0.12)}`,
-            overflow: 'hidden',
-            '& > * + *': {
-              borderTop: `1px solid ${alpha(theme.palette.text.primary, 0.08)}`,
-            },
-          })}
-        >
-          {saved.map(([id, build]) => (
-            <SavedRow
-              key={id}
-              id={id}
-              build={build}
-              teams={uses[`build:${id}`] ?? 0}
-              onDelete={() => request({ kind: 'build', id }, build.name)}
-            />
-          ))}
-          {tcBuilds.map(([id, buildTc]) => (
-            <TcRow
-              key={id}
-              id={id}
-              buildTc={buildTc}
-              teams={uses[`buildTc:${id}`] ?? 0}
-              onDelete={() => request({ kind: 'buildTc', id }, buildTc.name)}
-            />
-          ))}
-        </Box>
-      </Collapse>
-    </Box>
-  )
-}
-
-function Row({
-  icon,
-  name,
-  onRename,
-  meta,
-  actions,
-}: {
-  icon: ReactNode
-  name: string
-  onRename: (name: string) => void
-  meta: ReactNode
-  actions: ReactNode
-}) {
-  const { t } = useTranslation('page_character')
-  const [editing, onEdit, onEditDone] = useBoolState()
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1,
-        px: 1.25,
-        py: 0.75,
-        minHeight: 48,
-        flexWrap: 'wrap',
-      }}
+    <Section
+      folded
+      title={t('charContentModal.builds', 'Saved builds')}
+      count={count}
     >
-      {icon}
-      <Box sx={{ flex: '1 1 160px', minWidth: 0, display: 'grid', gap: 0.25 }}>
-        {editing ? (
-          <TextFieldLazy
-            size="small"
-            autoFocus
-            value={name}
-            onChange={(next) => {
-              if (next.trim()) onRename(next.trim())
-              onEditDone()
-            }}
+      {dialog}
+      <Rows>
+        {saved.map(([id, build]) => (
+          <SavedRow
+            key={id}
+            id={id}
+            build={build}
+            teams={uses[`build:${id}`] ?? 0}
+            onDelete={() => request({ kind: 'build', id }, build.name)}
           />
-        ) : (
-          <Typography noWrap sx={{ fontSize: 14, fontWeight: 600 }}>
-            {name}
-          </Typography>
-        )}
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.75,
-            flexWrap: 'wrap',
-            fontSize: 12,
-            color: 'text.secondary',
-          }}
-        >
-          {meta}
-        </Box>
-      </Box>
-      <Box sx={{ display: 'flex', gap: 0.25 }}>
-        <Tooltip title={t('charContentModal.rename', 'Rename')}>
-          <IconButton
-            size="small"
-            onClick={onEdit}
-            aria-label={t('charContentModal.rename', 'Rename')}
-          >
-            <EditIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        {actions}
-      </Box>
-    </Box>
-  )
-}
-
-function TeamsMeta({ teams }: { teams: number }) {
-  const { t } = useTranslation('page_character')
-  return teams ? (
-    <span>
-      {t('charContentModal.buildTeams', {
-        defaultValue_one: 'In use by {{count}} team',
-        defaultValue_other: 'In use by {{count}} teams',
-        count: teams,
-      })}
-    </span>
-  ) : (
-    <span>{t('charContentModal.buildNoTeams', 'No team uses it')}</span>
+        ))}
+        {tcBuilds.map(([id, buildTc]) => (
+          <TcRow
+            key={id}
+            id={id}
+            buildTc={buildTc}
+            teams={uses[`buildTc:${id}`] ?? 0}
+            onDelete={() => request({ kind: 'buildTc', id }, buildTc.name)}
+          />
+        ))}
+      </Rows>
+    </Section>
   )
 }
 
@@ -254,7 +121,7 @@ function SetIcons({
             component="img"
             src={artifactAsset(setKey, 'flower')}
             alt=""
-            sx={{ width: 18, height: 18 }}
+            sx={{ width: 20, height: 20 }}
           />
           {count}
         </Box>
@@ -274,7 +141,7 @@ function SavedRow({
   teams: number
   onDelete: () => void
 }) {
-  const { t } = useTranslation(['page_character', 'build'])
+  const { t } = useTranslation(['page_character', 'build', 'ui'])
   const database = useDatabase()
   const {
     character: { key: characterKey, equippedArtifacts, equippedWeapon },
@@ -306,19 +173,14 @@ function SavedRow({
   }
   return (
     <>
-      <Row
-        icon={<BookmarkRoundedIcon sx={{ color: '#7fb0ea' }} />}
+      <NamedRow
+        icon={<BookmarkRoundedIcon sx={{ color: 'text.secondary' }} />}
         name={build.name}
         onRename={(name) => database.builds.set(id, { name })}
         meta={
           <>
             {weapon && (
-              <Box
-                component="img"
-                src={weaponAsset(weapon.key, weapon.ascension >= 2)}
-                alt=""
-                sx={{ width: 18, height: 18 }}
-              />
+              <WeaponImg src={weaponAsset(weapon.key, weapon.ascension >= 2)} />
             )}
             <SetIcons sets={sets} />
             <TeamsMeta teams={teams} />
@@ -326,58 +188,37 @@ function SavedRow({
         }
         actions={
           <>
-            <Tooltip title={t('build:buildCardTip.equip', 'Equip Build')}>
-              <span>
-                <IconButton
-                  size="small"
-                  onClick={onEquipOpen}
-                  disabled={!build.weaponId}
-                  aria-label={t('build:buildCardTip.equip', 'Equip Build')}
-                >
-                  <CheckroomIcon fontSize="small" />
-                </IconButton>
-              </span>
-            </Tooltip>
-            <Tooltip
-              title={t('build:buildCardTip.duplicate', 'Duplicate Build')}
+            <RowAction
+              label={t('charContentModal.equipBuild', 'Equip this build')}
+              onClick={onEquipOpen}
+              disabled={!build.weaponId}
             >
-              <IconButton
-                size="small"
-                aria-label={t(
-                  'build:buildCardTip.duplicate',
-                  'Duplicate Build'
-                )}
-                onClick={() =>
-                  database.builds.new({
-                    characterKey,
-                    name: t('build:buildRealCard.copy.nameReal', {
-                      name: build.name,
-                    }),
-                    description: build.description,
-                    artifactIds: { ...build.artifactIds },
-                    weaponId: build.weaponId,
-                    srcTeamCharId: build.srcTeamCharId,
-                  })
-                }
-              >
-                <ContentCopyIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={t('build:buildCardTip.delete', 'Delete Build')}>
-              <IconButton
-                size="small"
-                color="error"
-                onClick={onDelete}
-                aria-label={t('build:buildCardTip.delete', 'Delete Build')}
-              >
-                <DeleteForeverIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
+              <CheckroomRoundedIcon fontSize="small" />
+            </RowAction>
+            <RowAction
+              label={t('charContentModal.duplicate', 'Duplicate')}
+              onClick={() =>
+                database.builds.new({
+                  characterKey,
+                  name: t('build:buildRealCard.copy.nameReal', {
+                    name: build.name,
+                  }),
+                  description: build.description,
+                  artifactIds: { ...build.artifactIds },
+                  weaponId: build.weaponId,
+                  srcTeamCharId: build.srcTeamCharId,
+                })
+              }
+            >
+              <ContentCopyRoundedIcon fontSize="small" />
+            </RowAction>
+            <RowAction danger label={t('ui:delete')} onClick={onDelete}>
+              <DeleteOutlineRoundedIcon fontSize="small" />
+            </RowAction>
           </>
         }
       />
       <EquipBuildModal
-        currentName={t('build:buildRealCard.copy.equipped', 'Equipped')}
         currentWeaponId={equippedWeapon}
         currentArtifactIds={equippedArtifacts}
         newWeaponId={build.weaponId}
@@ -401,7 +242,7 @@ function TcRow({
   teams: number
   onDelete: () => void
 }) {
-  const { t } = useTranslation(['page_character', 'build', 'page_team'])
+  const { t } = useTranslation(['page_character', 'build', 'page_team', 'ui'])
   const database = useDatabase()
   // (where it came from; one of rolls: none, its icon says it)
   const kind =
@@ -418,20 +259,15 @@ function TcRow({
         .filter(([, count]) => count >= 2)
         .map(([setKey, count]) => ({ setKey, count }))
   return (
-    <Row
-      icon={<ScienceIcon sx={{ color: '#c49bf0' }} />}
+    <NamedRow
+      icon={<ScienceRoundedIcon sx={{ color: 'text.secondary' }} />}
       name={buildTc.name}
       onRename={(name) => database.buildTcs.set(id, { name })}
       meta={
         <>
           {kind && <span>{kind}</span>}
           {!buildTc.directStats && (
-            <Box
-              component="img"
-              src={weaponAsset(buildTc.weapon.key, true)}
-              alt=""
-              sx={{ width: 18, height: 18 }}
-            />
+            <WeaponImg src={weaponAsset(buildTc.weapon.key, true)} />
           )}
           <SetIcons sets={sets} />
           <TeamsMeta teams={teams} />
@@ -439,34 +275,28 @@ function TcRow({
       }
       actions={
         <>
-          <Tooltip title={t('build:buildCardTip.duplicate', 'Duplicate Build')}>
-            <IconButton
-              size="small"
-              aria-label={t('build:buildCardTip.duplicate', 'Duplicate Build')}
-              onClick={() =>
-                database.buildTcs.new({
-                  ...structuredClone(buildTc),
-                  name: t('build:buildTcCard.copy.nameTc', {
-                    name: buildTc.name,
-                  }),
-                })
-              }
-            >
-              <ContentCopyIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title={t('build:buildCardTip.delete', 'Delete Build')}>
-            <IconButton
-              size="small"
-              color="error"
-              onClick={onDelete}
-              aria-label={t('build:buildCardTip.delete', 'Delete Build')}
-            >
-              <DeleteForeverIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          <RowAction
+            label={t('charContentModal.duplicate', 'Duplicate')}
+            onClick={() =>
+              database.buildTcs.new({
+                ...structuredClone(buildTc),
+                name: t('build:buildTcCard.copy.nameTc', {
+                  name: buildTc.name,
+                }),
+              })
+            }
+          >
+            <ContentCopyRoundedIcon fontSize="small" />
+          </RowAction>
+          <RowAction danger label={t('ui:delete')} onClick={onDelete}>
+            <DeleteOutlineRoundedIcon fontSize="small" />
+          </RowAction>
         </>
       }
     />
   )
+}
+
+function WeaponImg({ src }: { src: string }) {
+  return <Box component="img" src={src} alt="" sx={{ width: 20, height: 20 }} />
 }

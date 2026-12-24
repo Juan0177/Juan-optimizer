@@ -62,7 +62,11 @@ export function createKqmRunSettings({
         : played
     })
   const tick = ticker(isCancelled)
-  const kqm = teamOpt.kqm ?? defaultTeamOptKqm
+  // (every run is a full search)
+  const kqm = {
+    ...(teamOpt.kqm ?? defaultTeamOptKqm),
+    fullSearch: true as boolean,
+  }
   /** A member's artifact standard */
   const standardOf = (ck: CharacterKey) => kqmMemberStandard(ck, kqm)
   const members = teamOptMembers(database, teamId)

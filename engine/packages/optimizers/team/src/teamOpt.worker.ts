@@ -2,6 +2,7 @@ import { SandboxStorage } from '@genshin-optimizer/common/database'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { prewarmSolver, setGpuPageVisible } from '@genshin-optimizer/gi/solver'
+import { createPickHost } from './pickWorker'
 import {
   optionsReply,
   progressReports,
@@ -17,13 +18,23 @@ import {
 } from './solveTypes'
 
 const post = (reply: TeamOptWorkerReply) => self.postMessage(reply)
+const picks = createPickHost(post)
 
 self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
-  if ('type' in data && data.type === 'visibility') {
-    setGpuPageVisible(data.visible)
-    return
+  if ('type' in data) {
+    if (data.type === 'visibility') return setGpuPageVisible(data.visible)
+    if (data.type === 'openSession') {
+      setGpuPageVisible(data.job.visible)
+      if (typeof Worker === 'undefined')
+        return post({
+          type: 'unavailable',
+          message: 'Nested workers unavailable',
+        })
+    }
+    return picks.handle(data)
   }
-  const req = data as Exclude<TeamOptWorkerMessage, { type: 'visibility' }>
+  const req = data
+  picks.close()
   if (req.visible !== undefined) setGpuPageVisible(req.visible)
   try {
     if (!req.refreshFrom) {

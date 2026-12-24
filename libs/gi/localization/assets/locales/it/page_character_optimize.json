@@ -22,8 +22,8 @@
     "currentBuild": "Build attuale",
     "highlightedBuilds": "Build evidenziate",
     "buildAlreadyInList": "La build è già nella lista",
-    "minData": "Dati minimi",
-    "allData": "Tutti i dati",
+    "minData": "Linea di soglia",
+    "allData": "Tutte le build",
     "dmg": "DAN"
   },
   "levelFilter": "Filtro livello manufatti",
@@ -65,7 +65,15 @@
     "currentTarget": "Obiettivo attuale",
     "currentLine": "Valore obiettivo attuale",
     "averageLine": "Aumento medio",
-    "equip": "Equipaggia"
+    "equip": "Equipaggia",
+    "chance": "probabilità di essere migliore",
+    "edit": "Modifica questo manufatto",
+    "gain": "in media",
+    "instead": "Al posto di",
+    "legendAverage": "Media",
+    "legendBetter": "Migliore di ora",
+    "legendNow": "Ora",
+    "legendUnmet": "Vincoli non soddisfatti"
   },
   "excludeArt": {
     "title_exclude": "Manufatti esclusi",
@@ -78,7 +86,8 @@
     "selExc": "Seleziona un manufatto da aggiungere alla lista di esclusione di questo personaggio",
     "deSelectExc": "Clicca su un manufatto per rimuoverlo dalla lista di esclusione",
     "includeArtifactTip": "Includere un manufatto permette al generatore di build di usarlo per questo personaggio.",
-    "includeArtifactButton": "Includi questo manufatto nell'ottimizzazione"
+    "includeArtifactButton": "Includi questo manufatto nell'ottimizzazione",
+    "info": "Le ricerche delle build di questo personaggio non li usano mai, né qui né in Ottimizza squadra."
   },
   "optExcludeModal": {
     "excludeMsg": "Vuoi davvero escludere {{count}} manufatti dall'ottimizzazione delle build?",
@@ -102,7 +111,9 @@
       "customList": "Lista personalizzata",
       "all": "Tutti i manufatti"
     },
-    "usingState": "In uso"
+    "usingState": "In uso",
+    "info": "Le ricerche possono usare i manufatti equipaggiati sui personaggi spuntati. Un personaggio che riceve manufatti in seguito parte spuntato.",
+    "noOwners": "Nessun altro ne indossa"
   },
   "useTeamArts": "Usa i manufatti delle build attive dei compagni di squadra",
   "tcBadge": "Build TC",
@@ -156,7 +167,9 @@
       "resetEffects_one": "Disattiva {{count}} effetto dei set",
       "resetEffects_other": "Disattiva {{count}} effetti dei set",
       "summary": "Ammessi: 4 pezzi {{four}} di {{total}} set, 2 pezzi {{two}} di {{total}}",
-      "using": "{{count}} set su {{total}} in uso"
+      "using": "{{count}} set su {{total}} in uso",
+      "resetByHand_one": "Ripristina {{count}} effetto",
+      "resetByHand_other": "Ripristina {{count}} effetti"
     },
     "heading": "Set di manufatti",
     "mixed": {
@@ -187,7 +200,9 @@
       "timedTip": "Ottimizza squadra lo attiva e disattiva a ogni colpo, quando la tua rotazione lo fa scattare",
       "timed": "Dalla rotazione",
       "effectOff": "Spento",
-      "use": "Usa {{name}}"
+      "use": "Usa {{name}}",
+      "byHand": "A mano",
+      "offTip": "Non conteggiato. Attivalo se la tua rotazione lo prevede."
     },
     "search": "Cerca set",
     "summary": {
@@ -206,13 +221,16 @@
       "noSet": "Nessuno",
       "onlySet": "Solo {{name}}",
       "someSets": "{{count}} di {{total}} set",
-      "twoPc": "2 pezzi"
+      "twoPc": "2 pezzi",
+      "effectsAuto": "Automatici",
+      "effectsByHand": "{{count}} a mano"
     },
     "view": {
       "all": "Tutti",
       "effects": "Effetti attivi",
       "label": "Quali set mostrare",
-      "owned": "Posseduti"
+      "owned": "Posseduti",
+      "byHand": "A mano"
     },
     "advancedTip": "Scegli separatamente i bonus da 2 e da 4 pezzi",
     "advanced": "Avanzate",
@@ -222,7 +240,9 @@
       "label": "Le build possono avere",
       "twoTwoTip": "Due bonus da 2 pezzi: build 2+2+1 e 3+2",
       "mixedTip": "Pezzi il cui set non compare in nessun altro pezzo: build 2 pezzi + 3 misti, 3 pezzi + 2 misti e 5 misti"
-    }
+    },
+    "about": "Scegli quali bonus set può usare l’ottimizzatore. Un effetto che richiede una condizione conta come l’avrebbe la tua squadra; cliccane uno per impostarlo a mano.",
+    "effectsReset": "Effetti set ripristinati"
   },
   "bonusStats": {
     "title": "Statistiche bonus"
@@ -306,7 +326,8 @@
     "unfillableTitle": "Nessun manufatto può riempire gli slot vuoti: {{slots}}",
     "unmetHint": "Un potenziamento conta solo se l'intera build li rispetta, e nessun singolo manufatto porta lì questa build. Abbassa o disattiva il requisito, oppure parti da una build creata dall'ottimizzatore.",
     "unmetNeeds": "(servono {{min}})",
-    "unmetTitle": "Questa build non rispetta i suoi requisiti minimi"
+    "unmetTitle": "Questa build non rispetta i suoi requisiti minimi",
+    "shared": "In comune con la scheda Ottimizza"
   },
   "settings": {
     "addConstraint": "Aggiungi un requisito",
@@ -387,7 +408,8 @@
     },
     "title": "Valore delle statistiche secondarie",
     "unavailable": "Il valore delle statistiche secondarie non è disponibile per questo obiettivo.",
-    "unused": "Non usate da questo obiettivo:"
+    "unused": "Non usate da questo obiettivo:",
+    "basis": "Roll da {{rarity}}★ ({{size}}) · obiettivo attuale {{base}}"
   },
   "buildAlert": {
     "optimizing": "Ottimizzazione di",
@@ -429,5 +451,31 @@
     "noRotationIssue": "La squadra non ha ancora una rotazione: scrivila in Ottimizza squadra per ottimizzare {{name}} su di essa.",
     "noAttacksIssue": "Nessun attacco di {{name}} è nella rotazione della squadra: scegli DPS della squadra, oppure aggiungili in Ottimizza squadra.",
     "stale": "Ottimizza squadra non ha ancora preparato la rotazione di questa squadra: aprilo una volta e questi valori seguiranno i suoi."
+  },
+  "buildResult": {
+    "allStats": "Tutte le statistiche e i danni",
+    "close": "Chiudi",
+    "equip": "Equipaggia",
+    "inBuild": "In questa build",
+    "look": "Guarda questo pezzo",
+    "name": "Build ottimizzata",
+    "nameSets": "Ottimizzata: {{sets}}",
+    "now": "Ora",
+    "save": "Salva",
+    "saved": "Salvata come “{{name}}”",
+    "savedAs": "Salvata come",
+    "teammates": "Usa l’equipaggiamento dei compagni:",
+    "theorycraft": "Theorycraft",
+    "useArtifact": "Usa questo manufatto nelle ricerche",
+    "useGearOf": "Prendi l’equipaggiamento di",
+    "useInBuild": "Usa in questa build",
+    "weapon": "Arma",
+    "worn": "Equipaggiata ora"
+  },
+  "teamOptAdvice": {
+    "better": "Ottimizza squadra dà risultati migliori.",
+    "hasRotation": "Conta l’intera rotazione della squadra con ogni buff al momento giusto, e trova l’equipaggiamento di tutti insieme.",
+    "open": "Apri",
+    "write": "Scrivi lì la rotazione della squadra: conta ogni colpo e buff al momento giusto, e trova l’equipaggiamento di tutti insieme."
   }
 }

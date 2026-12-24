@@ -4,7 +4,7 @@ import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
-import { teamOptSheetUIData, teamOptUIData } from '../display'
+import { teamOptHitUIData, teamOptSheetUIData, teamOptUIData } from '../display'
 
 function team(keys: CharacterKey[]) {
   const database = new ArtCharDatabase(1, new SandboxStorage({}))
@@ -46,5 +46,51 @@ describe("a member's stats as its character screen shows them", () => {
     expect(sheet).toBeGreaterThan(0)
     expect(final).toBeGreaterThan(sheet * 1.2)
     expect(sheet).toBeCloseTo(alone, 6)
+  })
+})
+
+describe("a member's stats as most of its hits have them", () => {
+  const { database, teamId } = team(['Xiangling', 'Bennett'])
+  const atkOf = (
+    data: ReturnType<typeof teamOptUIData>,
+    key: 'Xiangling' | 'Bennett'
+  ) => data?.[key]?.get(uiInput.total.atk).value ?? 0
+  const field = { owner: 'Bennett', path: ['Bennett', 'activeInArea'] } as const
+  const hit = (path: string[], hits: number, up: boolean) => ({
+    path,
+    hits,
+    hitMode: 'avgHit' as const,
+    onField: 'Xiangling' as const,
+    ...(up && {
+      states: [{ ...field, path: [...field.path], value: 'activeInArea' }],
+    }),
+  })
+  const teamOpt = {
+    ...initTeamOpt(),
+    onField: 'Bennett' as const,
+    attacks: {
+      Xiangling: [hit(['burst', 'dmgNado'], 9, true), hit(['skill'], 4, false)],
+      Bennett: [hit(['burst'], 1, false)],
+    },
+    rotationBuffs: [{ owner: field.owner, path: [...field.path] }],
+  }
+  const usual = teamOptUIData(database, teamId, 'F', teamOpt)
+
+  it('takes each buff the rotation times in the state most hits have it in, member by member', () => {
+    const shown = teamOptHitUIData(database, teamId, 'F', teamOpt)
+    expect(atkOf(shown, 'Xiangling')).toBeGreaterThan(
+      atkOf(usual, 'Xiangling') * 1.2
+    )
+    expect(atkOf(shown, 'Bennett')).toBeCloseTo(atkOf(usual, 'Bennett'), 6)
+  })
+
+  it('takes the usual states for attacks that keep no buffs', () => {
+    const { rotationBuffs: _, ...byHand } = teamOpt
+    expect(
+      atkOf(teamOptHitUIData(database, teamId, 'F', byHand), 'Xiangling')
+    ).toBeCloseTo(
+      atkOf(teamOptUIData(database, teamId, 'F', byHand), 'Xiangling'),
+      6
+    )
   })
 })

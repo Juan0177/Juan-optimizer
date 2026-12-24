@@ -1,4 +1,5 @@
 import {
+  Fold,
   InfoTooltipInline,
   SuspenseTooltip,
 } from '@genshin-optimizer/common/ui'
@@ -82,7 +83,6 @@ import {
   Button,
   ButtonBase,
   CircularProgress,
-  Collapse,
   Drawer,
   IconButton,
   InputAdornment,
@@ -133,7 +133,7 @@ import {
 } from './format'
 import { KqmBuildGear, KqmGearIcons, KqmRollLine } from './KqmBuildView'
 import { KqmPool, KqmSetChooser, KqmWeaponChooser } from './KqmChoosers'
-import { KqmCompare, setKqmPicks } from './KqmComparison'
+import { KqmCompare, kqmPicksOf } from './KqmComparison'
 import type { EnergyFight } from './KqmEnergyCalculator'
 import { KqmEnergyCalculator } from './KqmEnergyCalculator'
 import { KqmMemberLock } from './KqmMemberLock'
@@ -154,6 +154,8 @@ import {
   kqmRotationEnergyInBackground,
   teamCalculator,
 } from './kqmEnergy'
+import { LiveTotal } from './LiveTotal'
+import { type Live, useLive, useNewLive, useWhenCalm } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberStatsDialog } from './MemberStatsDialog'
 import { ConsBadge, erPillSx } from './memberBadges'
@@ -182,7 +184,6 @@ import { staminaWaitsText } from './staminaWaits'
 import { ViewStatsButton } from './TeamOptResults'
 import { memberAccents, TeamShareRows } from './TeamShare'
 import {
-  capsLabelSx,
   FieldLabel,
   focusSx,
   hairline,
@@ -192,17 +193,20 @@ import {
   Segmented,
   StepTitle,
   SubsectionLevel,
+  smallLabelSx,
   subsectionSx,
   tokens,
   type,
 } from './ui'
+import { useAhead } from './useAhead'
 import {
   type KqmRotation,
   kqmShownFor,
   setKqmShownView,
   useKqmProgress,
 } from './useKqmRun'
-import type { TeamOptUpdate } from './useTeamOpt'
+import { useStartWhenReady } from './useStartWhenReady'
+import type { SetTeamOpt, TeamOptUpdate } from './useTeamOpt'
 
 /**
  * A member row's columns: name, constellation, artifacts, minimum ER (one line from `sm`; phones:
@@ -374,7 +378,7 @@ function useRotationEnergy(
           sources: replaySources(database, teamId),
           worked: result,
         })
-        setWorked(result)
+        startTransition(() => setWorked(result))
       })
     }
     // (after the page paints: a full replay, in a background worker)
@@ -451,6 +455,21 @@ export function KqmInterrupted({
   )
 }
 
+/** Settings to change in place, all but their attacks (large; nothing in Setup changes them) */
+const copyWithoutAttacks = ({ attacks, kqm, ...rest }: TeamOpt): TeamOpt => {
+  const { attacks: kqmAttacks, ...settings } = kqm ?? {}
+  return {
+    ...structuredClone(rest),
+    attacks,
+    ...(kqm && {
+      kqm: {
+        ...(structuredClone(settings) as NonNullable<typeof kqm>),
+        ...(kqmAttacks && { attacks: kqmAttacks }),
+      },
+    }),
+  }
+}
+
 export function KqmSettings({
   disabled = false,
   active = true,
@@ -462,8 +481,8 @@ export function KqmSettings({
   teamId,
   members,
   teamData,
-  teamOpt,
-  setTeamOpt,
+  teamOpt: savedTeamOpt,
+  setTeamOpt: saveTeamOpt,
   fight,
 }: {
   /** The builds shown, in their fight (a Stygian boss: how long they take to defeat it) */
@@ -482,12 +501,26 @@ export function KqmSettings({
   members: TeamOptMember[]
   teamData: TeamData | undefined
   teamOpt: TeamOpt
-  setTeamOpt: (update: TeamOptUpdate) => void
+  setTeamOpt: SetTeamOpt
 }) {
   const { t } = useTranslation('page_team')
+  const database = useDatabase()
   const { gender } = useDBMeta()
   const titleId = useId()
   const [tab, setTab] = useState(0)
+  // (a choice shows here at once; the team is saved, and the page around follows, once they pause)
+  const [teamOpt, changeTeamOpt, saveChanges] = useAhead(
+    savedTeamOpt,
+    saveTeamOpt,
+    copyWithoutAttacks
+  )
+  const setTeamOpt = useCallback<SetTeamOpt>(
+    (update, byItself) =>
+      byItself
+        ? startTransition(() => saveTeamOpt(update, true))
+        : changeTeamOpt(update),
+    [saveTeamOpt, changeTeamOpt]
+  )
   const kqm = teamOpt.kqm ?? defaultTeamOptKqm
   const memberKeys = useMemo(
     () => members.map((m) => m.characterKey),
@@ -502,7 +535,7 @@ export function KqmSettings({
     setTeamOpt((o) => {
       const settings = (o.kqm ??= { ...defaultTeamOptKqm })
       if (settings.talents === undefined) settings.talents = last
-    })
+    }, true)
   }, [unsetTalents, disabled, setTeamOpt])
   const countContainer = useRef<HTMLSpanElement>(null)
   // every member gets a KQM build (the KQM standard is for the whole team)
@@ -698,8 +731,9 @@ export function KqmSettings({
     Object.values(calculatorEstimate.opening ?? {}).some(
       (check) => check.castTime === 0 && !Number.isFinite(check.required)
     )
-  // (Automatic ER still being worked out for the rotation: its targets are the last rotation's)
-  const erUpdating = automatic && energyUpdating
+  // (Automatic ER still being worked out for the rotation: its targets are the last rotation's; a
+  // team that has set neither gets it once it is)
+  const erUpdating = (automatic || !kqm.energySource) && energyUpdating
   const blocked =
     !optimized.length ||
     !!missingWeapons.length ||
@@ -719,18 +753,26 @@ export function KqmSettings({
   const appliedEr = teamOpt.kqm?.energyRecharge
   const erSource = teamOpt.kqm?.energySource
   useEffect(() => {
-    if (erSource === 'calculator')
-      setErText(
-        Object.fromEntries(
-          members.map(({ characterKey }) => [
-            characterKey,
-            kqmEnergyRequirement(
-              { energyRecharge: appliedEr },
-              characterKey
-            ).toString(),
-          ])
-        )
+    if (erSource !== 'calculator') return
+    const applied = members.map(
+      ({ characterKey }) =>
+        [
+          characterKey,
+          kqmEnergyRequirement(
+            { energyRecharge: appliedEr },
+            characterKey
+          ).toString(),
+        ] as const
+    )
+    // (saved again with the same ones: nothing to draw)
+    startTransition(() =>
+      setErText((shown) =>
+        applied.every(([key, text]) => shown[key] === text) &&
+        Object.keys(shown).length === applied.length
+          ? shown
+          : Object.fromEntries(applied)
       )
+    )
   }, [appliedEr, erSource, members])
   // Applied ER targets stay current when the common rotation length or the written rotation's
   // inputs change. They also apply by themselves: with a written rotation (its energy worked
@@ -762,7 +804,7 @@ export function KqmSettings({
     }
     setTeamOpt((o) => {
       o.kqm = { ...(o.kqm ?? defaultTeamOptKqm), ...update.kqm }
-    })
+    }, true)
   }, [
     teamOpt,
     members,
@@ -772,6 +814,13 @@ export function KqmSettings({
     writtenRotation,
     playedTime,
   ])
+  // (Run right after a change: with the ER it asks for, still to be worked out)
+  const team = useTeam(teamId)
+  const [starting, start] = useStartWhenReady({
+    ready: () => team === database.teams.get(teamId) && !erUpdating,
+    can: canRun && !disabled && !blocked && !calculatorDirty,
+    start: () => onStart(teamOpt),
+  })
   const problem = !canRun
     ? t('teamOpt.kqm.addAttacks', 'Add rotation attacks above')
     : !optimized.length
@@ -904,46 +953,20 @@ export function KqmSettings({
               )}
             </Box>
           )}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <FieldLabel
-              tip={t(
-                'teamOpt.kqm.searchTipQuick',
-                'Quick tries every allowed weapon and artifact set in the first round, then only the ones near each member’s best, and lists the rest as screened out instead of ranked. Full tries all of them in every round.'
-              )}
-            >
-              {t('teamOpt.kqm.search', 'Search')}
-            </FieldLabel>
-            <Segmented
-              size="small"
-              value={kqm.fullSearch ? 'full' : 'quick'}
-              aria-label={t('teamOpt.kqm.search', 'Search')}
-              options={[
-                {
-                  value: 'quick',
-                  label: t('teamOpt.kqm.searchQuick', 'Quick'),
-                },
-                { value: 'full', label: t('teamOpt.kqm.searchFull', 'Full') },
-              ]}
-              onChange={(search) =>
-                setTeamOpt((o) => {
-                  const settings = (o.kqm ??= { ...defaultTeamOptKqm })
-                  if (search === 'full') settings.fullSearch = true
-                  else delete settings.fullSearch
-                })
-              }
-            />
-          </Box>
           <KqmThreads />
           {/* juanlab: find the best teams */}
           <BestTeamsButton teamId={teamId} kqm disabled={disabled} />
           <Button
             variant="contained"
-            disabled={disabled || !canRun || blocked || calculatorDirty}
+            disabled={
+              disabled || !canRun || blocked || calculatorDirty || starting
+            }
             endIcon={<ArrowForwardIcon />}
             sx={{ ...giCtaSx, minHeight: 38, px: 2.25 }}
             onClick={() => {
               setTab(0)
-              onStart(teamOpt)
+              saveChanges()
+              start()
             }}
           >
             {hasResult
@@ -1035,27 +1058,32 @@ export function KqmSettings({
               builds={runBuilds}
               setTeamOpt={setTeamOpt}
             />
-            <FieldLabel
-              tip={t(
-                'teamOpt.kqm.energyModeTip',
-                'Automatic: the ER calculator works out each member’s minimum ER from the rotation, again for each weapon a build tries (Favonius and other energy weapons counted). Manual: the targets you type below.'
-              )}
-            >
-              {t('teamOpt.energy.mode', 'ER')}
-            </FieldLabel>
-            <Segmented
-              size="small"
-              aria-label={t('teamOpt.energy.modeLabel', 'ER requirements')}
-              value={kqm.energySource === 'calculator' ? 'auto' : 'manual'}
-              onChange={(value) => (value === 'auto' ? toAuto() : toManual())}
-              options={[
-                { value: 'auto', label: t('teamOpt.energy.auto', 'Automatic') },
-                {
-                  value: 'manual',
-                  label: t('teamOpt.energy.manual', 'Manual'),
-                },
-              ]}
-            />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <FieldLabel
+                tip={t(
+                  'teamOpt.kqm.energyModeTip',
+                  'Automatic: the ER calculator works out each member’s minimum ER from the rotation, again for each weapon a build tries (Favonius and other energy weapons counted). Manual: the targets you type below.'
+                )}
+              >
+                {t('teamOpt.energy.mode', 'ER')}
+              </FieldLabel>
+              <Segmented
+                size="small"
+                aria-label={t('teamOpt.energy.modeLabel', 'ER requirements')}
+                value={kqm.energySource === 'calculator' ? 'auto' : 'manual'}
+                onChange={(value) => (value === 'auto' ? toAuto() : toManual())}
+                options={[
+                  {
+                    value: 'auto',
+                    label: t('teamOpt.energy.auto', 'Automatic'),
+                  },
+                  {
+                    value: 'manual',
+                    label: t('teamOpt.energy.manual', 'Manual'),
+                  },
+                ]}
+              />
+            </Box>
             <Button
               size="small"
               variant="outlined"
@@ -1138,7 +1166,7 @@ export function KqmSettings({
                     top: 8,
                     bottom: 8,
                     width: 2.5,
-                    borderRadius: 2,
+                    borderRadius: 1,
                     bgcolor: elementColor(theme, characterKey),
                     transform: 'scaleY(0)',
                     transition: `transform .25s ${ease.spring}`,
@@ -1763,18 +1791,6 @@ export function KqmSetupSummary({
           },
         }}
       >
-        <SpecStat label={t('teamOpt.kqm.search', 'Search')}>
-          {kqm.fullSearch
-            ? t('teamOpt.kqm.searchFull', 'Full')
-            : t('teamOpt.kqm.searchQuick', 'Quick')}
-          {nowKqm &&
-            !!nowKqm.fullSearch !== !!kqm.fullSearch &&
-            nowIs(
-              nowKqm.fullSearch
-                ? t('teamOpt.kqm.searchFull', 'Full')
-                : t('teamOpt.kqm.searchQuick', 'Quick')
-            )}
-        </SpecStat>
         <SpecStat label={t('teamOpt.kqm.talents', 'Talents')}>
           {`${kqmTalentLevel(kqm)}/${kqmTalentLevel(kqm)}/${kqmTalentLevel(kqm)}`}
           {nowKqm &&
@@ -2260,6 +2276,46 @@ function KqmPreliminary({
   )
 }
 
+/** The picked team's damage against the run's best (nothing while they are the same) */
+function VsBest({
+  live,
+  value,
+  best,
+  rotationTime,
+}: {
+  live: Live<number | undefined>
+  value: number
+  best: number
+  rotationTime?: number
+}) {
+  const { t, i18n } = useTranslation('page_team')
+  const change = (useLive(live) ?? value) / best - 1
+  if (Math.abs(change) < 0.0005) return null
+  return (
+    <Tooltip
+      arrow
+      title={t('teamOpt.kqm.vsBestTip', {
+        defaultValue: 'The run’s best builds: {{total}}',
+        total: formatRateFull(best, rotationTime, i18n?.language),
+      })}
+    >
+      <Typography
+        sx={{
+          ...type.label,
+          ...numSx,
+          cursor: 'help',
+          color: change > 0 ? 'success.main' : 'text.secondary',
+        }}
+      >
+        {t('teamOpt.kqm.vsBest', {
+          defaultValue: '{{diff}} vs best',
+          diff: `${change > 0 ? '+' : '−'}${Math.abs(change * 100).toFixed(1)}%`,
+        })}
+      </Typography>
+    </Tooltip>
+  )
+}
+
 /** Its children on another database: what they read and compute with `useDatabase` is on it */
 function OnDatabase({
   database,
@@ -2371,8 +2427,8 @@ function KqmResultsView({
   /** Scroll to / focus the interactive Investment comparison panel */
   onCompareInvestments?: () => void
   onShareConstellations?: () => void
-  /** The builds shown now: the run's, or the team with other equipment picked here */
-  onView?: (view: KqmResult) => void
+  /** The team with other equipment picked here (undefined: the run's own), once a pick has settled */
+  onView?: (view: KqmResult | undefined) => void
   /**
    * The database the result was computed on, when it is not the page's (KQM Compare's team B,
    * on a throwaway copy): every comparison and read below is on it
@@ -2408,7 +2464,7 @@ function KqmResultsView({
   /** The level of its title ("Team builds"), the inspector's a level below (default: 2) */
   headingLevel?: 2 | 3 | 4 | 5
 }) {
-  const { t, i18n } = useTranslation('page_team')
+  const { t } = useTranslation('page_team')
   const { gender } = useDBMeta()
   const uid = useId()
   // (KQM Compare's team B: the database the result was computed on, given by KqmResults)
@@ -2467,18 +2523,43 @@ function KqmResultsView({
   // a top team picked: its inspector compares on the run's own team (not on other picks), while
   // the figures shown stay until its team is worked out
   const [fromRun, setFromRun] = useState(false)
-  const showView = useCallback((next: KqmResult | undefined) => {
-    setFromRun(false)
-    setComparing(next)
-  }, [])
+  // (a picked row's damage, shown until its team is worked out and on the page)
+  const total = useNewLive<number | undefined>(() => undefined)
+  const [caughtUp, setCaughtUp] = useState<{ at?: number }>()
+  useEffect(() => {
+    if (caughtUp && total.get() === caughtUp.at) total.set(undefined)
+  }, [total, caughtUp])
+  // (what is costly to draw follows once the picks have settled: how the damage splits, the best
+  // teams, the timeline and the rotation on the page; back on the page: as they were left)
+  const [settled, setSettled] = useState<KqmResult | undefined>(comparing)
+  const { settle, cancel } = useWhenCalm((next: KqmResult | undefined) => {
+    setSettled(next)
+    onView?.(next)
+  })
+  const showView = useCallback(
+    (next: KqmResult | undefined, done: boolean) => {
+      const at = total.get()
+      startTransition(() => {
+        setFromRun(false)
+        setComparing(next)
+        if (done) setCaughtUp({ at })
+      })
+      if (done) settle(next)
+    },
+    [settle, total]
+  )
   // (a new run starts from its own builds)
   const shownResult = useRef(result)
   useEffect(() => {
     if (shownResult.current === result) return
     shownResult.current = result
+    cancel()
+    total.set(undefined)
     setComparing(undefined)
-  }, [result])
+    setSettled(undefined)
+  }, [result, cancel, total])
   const view = comparing ?? result
+  const settledView = settled ?? result
   // the team's own results (not KQM Compare's B): the team as shown, with its picks, is KQM
   // Compare's A
   useEffect(() => {
@@ -2514,19 +2595,29 @@ function KqmResultsView({
       cocoon,
     ]
   )
-  useEffect(() => onView?.(view), [onView, view])
   // a top team picked: its member's equipment, as picked in the inspector (the others the run's)
   const [picked, setPicked] = useState(0)
-  const pickTeam = (option: KqmTeamOption) => {
-    setKqmPicks(
-      result,
-      option.changed ? { [option.changed]: option.builds[option.changed]! } : {}
-    )
-    setFromRun(true)
-    if (option.changed) setShown(option.changed)
-    // (the inspector reads the picks when it opens: open it again)
-    setPicked((n) => n + 1)
-  }
+  const pickTeam = useCallback(
+    (option: KqmTeamOption) => {
+      kqmPicksOf(result).set(
+        option.changed
+          ? { [option.changed]: option.builds[option.changed]! }
+          : {}
+      )
+      total.set(option.total)
+      startTransition(() => {
+        setFromRun(true)
+        if (option.changed) setShown(option.changed)
+        // (the inspector reads the picks when it opens: open it again)
+        setPicked((n) => n + 1)
+      })
+    },
+    [result, total]
+  )
+  const memberKeys = useMemo(
+    () => members.map((m) => m.characterKey),
+    [members]
+  )
   const accents = useMemo(
     () => memberAccents(members.map((m) => m.characterKey)),
     [members]
@@ -2711,7 +2802,7 @@ function KqmResultsView({
           the step's title, which leads the step as the others do) */}
       {/* (juanlab: a run stopped early: gone at once, not folding away) */}
       {(!!banner || !unfinished) && (
-        <Collapse in={!!banner} timeout={320} unmountOnExit>
+        <Fold in={!!banner} timeout={320} unmountOnExit>
           <KqmPreliminary
             teamId={teamId}
             // (folding away: as it was last shown, so a run that stopped early is never said final)
@@ -2721,7 +2812,7 @@ function KqmResultsView({
             label={preliminaryLabel}
             finalLabel={preliminaryFinalLabel}
           />
-        </Collapse>
+        </Fold>
       )}
       {/* the result as a bento: the figure and who deals it, then one tile per member (the
           largest damage first, large): pick whose build to inspect */}
@@ -2740,7 +2831,13 @@ function KqmResultsView({
         >
           <Box>
             {/* the headline figure */}
-            <Typography component="p" sx={capsLabelSx}>
+            <Typography
+              component="p"
+              sx={{
+                ...smallLabelSx,
+                '&::first-letter': { textTransform: 'uppercase' },
+              }}
+            >
               {improving
                 ? rotationTime
                   ? t('teamOpt.kqm.teamDpsSoFar', 'team DPS so far')
@@ -2768,46 +2865,21 @@ function KqmResultsView({
                   lineHeight: 1,
                 }}
               >
-                <AnimatedNumber
+                <LiveTotal
+                  live={total}
                   value={view.after.total}
+                  rotationTime={rotationTime}
                   from={reveal ? 0 : undefined}
-                  duration={reveal ? 900 : 600}
+                  duration={reveal ? 900 : 420}
                   reserve="start"
-                  format={(v) =>
-                    formatRateFull(v, rotationTime, i18n?.language)
-                  }
                 />
               </Typography>
-              {comparing && (
-                <Tooltip
-                  arrow
-                  title={t('teamOpt.kqm.vsBestTip', {
-                    defaultValue: 'The run’s best builds: {{total}}',
-                    total: formatRateFull(
-                      result.after.total,
-                      rotationTime,
-                      i18n?.language
-                    ),
-                  })}
-                >
-                  <Typography
-                    sx={{
-                      ...type.label,
-                      ...numSx,
-                      cursor: 'help',
-                      color:
-                        comparing.after.total >= result.after.total
-                          ? 'success.main'
-                          : 'text.secondary',
-                    }}
-                  >
-                    {t('teamOpt.kqm.vsBest', {
-                      defaultValue: '{{diff}} vs best',
-                      diff: `${comparing.after.total >= result.after.total ? '+' : '−'}${Math.abs((comparing.after.total / result.after.total - 1) * 100).toFixed(1)}%`,
-                    })}
-                  </Typography>
-                </Tooltip>
-              )}
+              <VsBest
+                live={total}
+                value={view.after.total}
+                best={result.after.total}
+                rotationTime={rotationTime}
+              />
             </Box>
           </Box>
           {!wide && (
@@ -3006,10 +3078,8 @@ function KqmResultsView({
                           <Box
                             component="span"
                             sx={{
-                              fontSize: 10.5,
-                              fontWeight: 750,
-                              letterSpacing: '0.09em',
-                              textTransform: 'uppercase',
+                              fontSize: 11.5,
+                              fontWeight: 700,
                               lineHeight: 1,
                               px: 0.875,
                               py: 0.5,
@@ -3025,7 +3095,7 @@ function KqmResultsView({
                           <Box
                             component="span"
                             sx={{
-                              ...capsLabelSx,
+                              ...smallLabelSx,
                               ...numSx,
                               color: 'text.secondary',
                             }}
@@ -3325,6 +3395,7 @@ function KqmResultsView({
           characterKey={compared}
           rotationTime={rotationTime}
           base={fromRun ? undefined : comparing}
+          total={total}
           onView={showView}
           rotation={replayRotation}
           headingLevel={(headingLevel + 1) as 3 | 4 | 5 | 6}
@@ -3345,17 +3416,16 @@ function KqmResultsView({
       >
         <KqmTopTeams
           result={result}
-          view={view}
           rotationTime={rotationTime}
           disabled={stale || running}
           onPick={pickTeam}
         />
         <DamageShare
-          members={members.map((m) => m.characterKey)}
-          evaluation={view.after}
-          attacks={view.played?.attacks ?? runSettings.attacks}
+          members={memberKeys}
+          evaluation={settledView.after}
+          attacks={settledView.played?.attacks ?? runSettings.attacks}
           teamData={teamData}
-          rotationTime={view.played?.rotationTime ?? rotationTime}
+          rotationTime={settledView.played?.rotationTime ?? rotationTime}
           conditionsKey={conditionsKey(teamId, 'kqm')}
         />
       </Box>

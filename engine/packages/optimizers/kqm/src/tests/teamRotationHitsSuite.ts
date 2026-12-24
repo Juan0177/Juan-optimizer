@@ -7,6 +7,8 @@ import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
 import {
   teamRotationHits,
   teamRotationHitsAsync,
+  teamRotationNodes,
+  teamRotationNodesAsync,
 } from '@genshin-optimizer/engine/team'
 import { describe, expect, it } from 'vitest'
 import type { PlayedTeam } from './playedTeams'
@@ -41,6 +43,11 @@ export function rotationHitsSuite(list: PlayedTeam[]) {
           })
         }
         expect(groups).toBeGreaterThan(team.members.length)
+        // (the team's formulas in slices: the same ones)
+        const settings = { arts: {}, attacks, weapons }
+        expect(
+          await teamRotationNodesAsync(database, teamId, 'F', settings)
+        ).toEqual(teamRotationNodes(database, teamId, 'F', settings))
         const async = await teamRotationHitsAsync([
           database,
           teamId,

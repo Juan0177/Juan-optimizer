@@ -7,6 +7,7 @@ import type { ICharacter } from '@genshin-optimizer/gi/good'
 import type { NumNode } from '@genshin-optimizer/gi/wr'
 import { input } from '@genshin-optimizer/gi/wr'
 import { MenuItem } from '@mui/material'
+import type { ReactNode } from 'react'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataContext } from '../../context'
@@ -14,10 +15,13 @@ import { DataContext } from '../../context'
 export function TalentDropdown({
   talentKey,
   setTalent,
+  title,
   dropDownButtonProps,
 }: {
   talentKey: keyof ICharacter['talent']
   setTalent: (talent: number) => void
+  /** The button's text for its level ("Talent Lv. 9") */
+  title?: (level: number) => ReactNode
   dropDownButtonProps?: Omit<DropdownButtonProps, 'title' | 'children'>
 }) {
   const { t } = useTranslation('sheet_gen')
@@ -33,7 +37,7 @@ export function TalentDropdown({
   return (
     <DropdownButton
       fullWidth
-      title={t('talentLvl', { level: level })}
+      title={title?.(level) ?? t('talentLvl', { level })}
       color={levelBoost ? 'info' : 'primary'}
       {...dropDownButtonProps}
     >

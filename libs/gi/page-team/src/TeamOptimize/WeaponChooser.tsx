@@ -5,6 +5,7 @@ import {
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
   CardThemed,
+  Fold,
   ImgIcon,
   ModalWrapper,
   NumberInputLazy,
@@ -91,7 +92,6 @@ import {
   Button,
   ButtonBase,
   Checkbox,
-  Collapse,
   Dialog,
   DialogActions,
   DialogContent,
@@ -1913,7 +1913,7 @@ function WeaponRowCard({
           }
         />
       </Box>
-      <Collapse in={energyOpen} timeout={180} unmountOnExit>
+      <Fold in={energyOpen} unmountOnExit>
         <Box sx={{ px: 1.5, py: 1, borderTop: hairline }}>
           {calcEnergy && isCalcWeapon ? (
             <CalcWeaponEnergy
@@ -1933,7 +1933,7 @@ function WeaponRowCard({
             />
           )}
         </Box>
-      </Collapse>
+      </Fold>
     </Box>
   )
 }

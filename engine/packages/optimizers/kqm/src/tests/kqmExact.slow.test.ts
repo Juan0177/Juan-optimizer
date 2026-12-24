@@ -78,7 +78,6 @@ function buildMityaTeam() {
       refinement4: 5,
       talents: 10,
       constellations: cons,
-      fullSearch: true,
     },
   }
   const replay = writtenKqmReplay({

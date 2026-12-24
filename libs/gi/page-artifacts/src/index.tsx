@@ -1,27 +1,36 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
+import { useBoolState } from '@genshin-optimizer/common/react-util'
 import {
-  useBoolState,
-  useMediaQueryUp,
-} from '@genshin-optimizer/common/react-util'
-import {
-  CardThemed,
+  ListToolbar,
+  NoMatches,
   PageHeader,
-  ShowingAndSortOptionSelect,
-  useInfScroll,
+  SortByButton,
+  VirtualGrid,
 } from '@genshin-optimizer/common/ui'
-import { filterFunction, sortFunction } from '@genshin-optimizer/common/util'
-import type { SubstatKey } from '@genshin-optimizer/gi/consts'
-import { useDatabase, useDisplayArtifact } from '@genshin-optimizer/gi/db-ui'
-import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
 import {
-  type ArtifactSortKey,
+  catTotal,
+  filterFunction,
+  sortFunction,
+} from '@genshin-optimizer/common/util'
+import type { SubstatKey } from '@genshin-optimizer/gi/consts'
+import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
+import { useDatabase, useDisplayArtifact } from '@genshin-optimizer/gi/db-ui'
+import {
   artifactSortKeys,
+  type FilterOption,
 } from '@genshin-optimizer/gi/schema'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import {
   AddArtInfo,
+  ARTIFACT_CARD_HEIGHT,
+  GEAR_CARD_WIDTH,
   ArtifactCard,
   ArtifactEditor,
+  ArtifactFilterDisplay,
+  ArtifactSetMultiAutocomplete,
+  ArtifactSlotToggle,
+  artifactFiltersOn,
+  useDeleteGear,
 } from '@genshin-optimizer/gi/ui'
 import {
   artifactFilterConfigs,
@@ -30,102 +39,96 @@ import {
 } from '@genshin-optimizer/gi/util'
 import AddIcon from '@mui/icons-material/Add'
 import DifferenceIcon from '@mui/icons-material/Difference'
-import { Box, Button, CardContent, Skeleton } from '@mui/material'
-import { Suspense, useDeferredValue, useMemo, useState } from 'react'
+import { Box, Button, Skeleton } from '@mui/material'
+import {
+  Suspense,
+  useCallback,
+  useDeferredValue,
+  useMemo,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
-import ArtifactFilter, { ArtifactBulkActions } from './ArtifactFilter'
+import { ArtifactBulkActions } from './ArtifactBulkActions'
 import { ArtifactGuideButton } from './ArtifactGuide'
 import DupModal from './DupModal'
 
-const numToShowMap = { xs: 5, sm: 6, md: 12, lg: 12, xl: 12 }
-
 export default function PageArtifact() {
   const database = useDatabase()
-  // Request every namespace the artifact cards use at once; otherwise each artifact set's
-  // translations are fetched in its own network round trip while the cards render.
-  useMemo(
-    () =>
-      preloadNamespaces([
-        'artifact',
-        'artifactNames_gen',
-        'statKey_gen',
-        ...database.arts.values.map(({ setKey }) => `artifact_${setKey}_gen`),
-      ]),
-    [database]
-  )
-  const { t } = useTranslation(['artifact', 'ui'])
-  const artifactDisplayState = useDisplayArtifact()
-
-  const [artifactIdToEdit, setArtifactIdToEdit] = useState<string | undefined>()
-
+  const { t } = useTranslation([
+    'artifact',
+    'ui',
+    'artifactNames_gen',
+    'statKey_gen',
+  ])
+  const display = useDisplayArtifact()
+  const { sortType, effFilter, ascending, filterOption } = display
+  const [artifactIdToEdit, setArtifactIdToEdit] = useState<string>()
   const [showDup, onShowDup, onHideDup] = useBoolState(false)
 
-  const brPt = useMediaQueryUp()
-
-  const { sortType, effFilter, ascending } = artifactDisplayState
-
-  const effFilterSet = useMemo(
-    () => new Set(effFilter),
-    [effFilter]
-  ) as Set<SubstatKey>
-
-  const noArtifact = !database.arts.values.length
-  const sortConfigs = useMemo(
-    () => artifactSortConfigs(effFilterSet),
-    [effFilterSet]
+  const setFilter = useCallback(
+    (option: Partial<FilterOption>) =>
+      database.displayArtifact.set({
+        filterOption: {
+          ...database.displayArtifact.get().filterOption,
+          ...option,
+        },
+      }),
+    [database]
   )
-  const filterConfigs = useMemo(
-    () => artifactFilterConfigs({ effFilterSet: effFilterSet }),
-    [effFilterSet]
-  )
-  const deferredArtifactDisplayState = useDeferredValue(artifactDisplayState)
-  const allArts = useDataManagerValues(database.arts)
-  const totalArtNum = allArts.length
+  const reset = () => database.displayArtifact.set({ action: 'reset' })
 
-  const filteredArtIds = useMemo(() => {
-    const {
-      sortType = artifactSortKeys[0],
-      ascending = false,
-      filterOption,
-    } = deferredArtifactDisplayState
-    return allArts
-      .filter(filterFunction(filterOption, filterConfigs))
+  const counts = useMemo(() => new Set<SubstatKey>(effFilter), [effFilter])
+  const arts = useDataManagerValues(database.arts)
+  // (the controls answer at once, the list follows)
+  const wanted = useDeferredValue(display)
+  const artIds = useMemo(() => {
+    const effFilterSet = new Set<SubstatKey>(wanted.effFilter)
+    return arts
+      .filter(
+        filterFunction(
+          wanted.filterOption,
+          artifactFilterConfigs({ effFilterSet })
+        )
+      )
       .sort(
-        sortFunction(artifactSortMap[sortType] ?? [], ascending, sortConfigs)
+        sortFunction(
+          artifactSortMap[wanted.sortType] ?? [],
+          wanted.ascending,
+          artifactSortConfigs(effFilterSet)
+        )
       )
       .map((art) => art.id)
-  }, [deferredArtifactDisplayState, allArts, filterConfigs, sortConfigs])
+  }, [arts, wanted])
+  const setTotals = useMemo(() => {
+    const shown = new Set(artIds)
+    return catTotal(allArtifactSetKeys, (ct) =>
+      arts.forEach(({ id, setKey }) => {
+        ct[setKey].total++
+        if (shown.has(id)) ct[setKey].current++
+      })
+    )
+  }, [arts, artIds])
 
-  const { numShow, setTriggerElement } = useInfScroll(
-    numToShowMap[brPt],
-    filteredArtIds.length
+  const deleteGear = useDeleteGear()
+  const card = useCallback(
+    (id: string) => (
+      <ArtifactCard
+        artifactId={id}
+        effFilter={counts}
+        onClick={() => setArtifactIdToEdit(id)}
+        onDelete={() => deleteGear({ artifactIds: [id] })}
+        setLocation={(location) => database.arts.set(id, { location })}
+        onLockToggle={() =>
+          database.arts.set(id, ({ lock }) => ({ lock: !lock }))
+        }
+      />
+    ),
+    [database, counts, deleteGear]
   )
-  const artifactIdsToShow = useMemo(
-    () => filteredArtIds.slice(0, numShow),
-    [filteredArtIds, numShow]
-  )
-  //for pagination
-  const totalShowing =
-    filteredArtIds.length !== totalArtNum
-      ? `${filteredArtIds.length}/${totalArtNum}`
-      : `${totalArtNum}`
-  const showingTextProps = {
-    numShowing: artifactIdsToShow.length,
-    total: totalShowing,
-    t: t,
-    namespace: 'artifact',
-  }
-  const sortByButtonProps = {
-    sortKeys: [...artifactSortKeys],
-    value: sortType,
-    onChange: (sortType: ArtifactSortKey) =>
-      database.displayArtifact.set({ sortType }),
-    ascending: ascending,
-    onChangeAsc: (ascending: boolean) =>
-      database.displayArtifact.set({ ascending }),
-  }
+  const filtersOn = artifactFiltersOn(filterOption)
+
   return (
-    <Box display="flex" flexDirection="column" gap={1}>
+    <Box display="flex" flexDirection="column" gap={1.5}>
       <Suspense fallback={false}>
         <ArtifactEditor
           artifactIdToEdit={artifactIdToEdit}
@@ -143,18 +146,25 @@ export default function PageArtifact() {
       </Suspense>
       <PageHeader
         title={t('ui:tabs.artifacts')}
-        count={totalArtNum}
+        count={arts.length}
         actions={
           <>
             <ArtifactGuideButton />
-            <Button
-              variant="outlined"
-              color="inherit"
-              startIcon={<DifferenceIcon />}
-              onClick={onShowDup}
-            >
-              {t('header.duplicates')}
-            </Button>
+            {!!arts.length && (
+              <Button
+                variant="outlined"
+                color="inherit"
+                startIcon={<DifferenceIcon />}
+                onClick={onShowDup}
+                sx={{
+                  '& .MuiButton-startIcon': {
+                    display: { xs: 'none', sm: 'inherit' },
+                  },
+                }}
+              >
+                {t('header.duplicates')}
+              </Button>
+            )}
             <Button
               sx={giCtaSx}
               startIcon={<AddIcon />}
@@ -166,78 +176,72 @@ export default function PageArtifact() {
         }
       />
 
-      {noArtifact && <AddArtInfo />}
+      {!arts.length && <AddArtInfo onAdd={() => setArtifactIdToEdit('new')} />}
 
-      <ArtifactFilter
-        numShowing={filteredArtIds.length}
-        total={totalArtNum}
-        artifactIds={filteredArtIds}
-      />
-      <CardThemed>
-        <CardContent
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 1,
-            // "Showing x of y" on the left, sort + bulk actions on the right
-            '& > p': { mr: 'auto' },
+      {arts.length > 0 && (
+        <ListToolbar
+          shown={artIds.length}
+          total={arts.length}
+          onReset={filtersOn.any ? reset : undefined}
+          filters={{
+            title: t('filters.title'),
+            active: filtersOn.panel,
+            storageKey: 'artifactPage_moreFilters',
+            children: (
+              <Suspense fallback={<Skeleton variant="rounded" height={220} />}>
+                <ArtifactFilterDisplay
+                  inToolbar
+                  filterOption={filterOption}
+                  filterOptionDispatch={setFilter}
+                  filteredIds={artIds}
+                />
+              </Suspense>
+            ),
           }}
-        >
-          <ShowingAndSortOptionSelect
-            showingTextProps={showingTextProps}
-            sortByButtonProps={sortByButtonProps}
-          />
-          <ArtifactBulkActions artifactIds={filteredArtIds} />
-        </CardContent>
-      </CardThemed>
-      <Suspense
-        fallback={
-          <Skeleton
-            variant="rectangular"
-            sx={{ width: '100%', height: '100%', minHeight: 5000 }}
-          />
-        }
-      >
-        {/* auto-fill: a wider page gets more cards per row, not wider cards */}
-        <Box
-          sx={{
-            display: 'grid',
-            gap: { xs: 1, md: 2 },
-            gridTemplateColumns:
-              'repeat(auto-fill, minmax(min(300px, 100%), 1fr))',
-          }}
-        >
-          {artifactIdsToShow.map((artId) => (
-            <Box key={artId} sx={{ minWidth: 0 }}>
-              <ArtifactCard
-                artifactId={artId}
-                effFilter={effFilterSet}
-                onDelete={() => database.arts.remove(artId)}
-                onEdit={() => setArtifactIdToEdit(artId)}
-                setLocation={(location) =>
-                  database.arts.set(artId, { location })
+          end={
+            <>
+              <SortByButton
+                sortKeys={[...artifactSortKeys]}
+                value={sortType}
+                onChange={(sortType) =>
+                  database.displayArtifact.set({ sortType })
                 }
-                onLockToggle={() =>
-                  database.arts.set(artId, ({ lock }) => ({ lock: !lock }))
+                ascending={ascending}
+                onChangeAsc={(ascending) =>
+                  database.displayArtifact.set({ ascending })
                 }
               />
-            </Box>
-          ))}
-        </Box>
-        {filteredArtIds.length !== artifactIdsToShow.length && (
-          <Skeleton
-            ref={(node) => {
-              if (!node) return
-              setTriggerElement(node)
-            }}
-            sx={{ borderRadius: 1 }}
-            variant="rectangular"
-            width="100%"
-            height={100}
+              <ArtifactBulkActions artifactIds={artIds} />
+            </>
+          }
+        >
+          <ArtifactSetMultiAutocomplete
+            toolbar
+            size="small"
+            totals={setTotals}
+            artSetKeys={filterOption.artSetKeys}
+            setArtSetKeys={(artSetKeys) => setFilter({ artSetKeys })}
+            sx={{ width: { xs: '100%', sm: 300 } }}
           />
-        )}
-      </Suspense>
+          <ArtifactSlotToggle
+            value={filterOption.slotKeys}
+            onChange={(slotKeys) => setFilter({ slotKeys })}
+          />
+        </ListToolbar>
+      )}
+      {arts.length > 0 && !artIds.length && (
+        <NoMatches
+          title={t('empty.noMatches', 'No matching artifacts')}
+          onClear={reset}
+        />
+      )}
+      <VirtualGrid
+        ids={artIds}
+        minWidth={GEAR_CARD_WIDTH}
+        rowHeight={ARTIFACT_CARD_HEIGHT}
+      >
+        {card}
+      </VirtualGrid>
     </Box>
   )
 }

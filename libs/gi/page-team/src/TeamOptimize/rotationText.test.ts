@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { templateText } from './rotationText'
+import { fitsTeam, templateText } from './rotationText'
 
 const names = [
   { characterKey: 'RaidenShogun' as const, name: 'Raiden Shogun' },
@@ -47,5 +47,20 @@ describe("a template's text with the team's names (parser audit RP-28)", () => {
         names
       )
     ).toBe('RaidenShogun E -> {KaedeharaKazuha Q? | RaidenShogun N1}')
+  })
+})
+
+describe('a written rotation for the team there is now', () => {
+  it('fits when every step is a member’s, whatever else is written', () => {
+    for (const text of [
+      'Raiden Shogun E -> Kaedehara Kazuha hE Q -> Raiden Shogun Q N3',
+      'Raiden Shogun E (note, with a comma) -> Kaedehara Kazuha hE',
+      '',
+    ])
+      expect(fitsTeam(text, names)).toBe(true)
+  })
+  it('does not with a step of someone who has left', () => {
+    expect(fitsTeam('Raiden Shogun E -> Bennett Q E', names)).toBe(false)
+    expect(fitsTeam('Bennett Q E -> Raiden Shogun E', names)).toBe(false)
   })
 })

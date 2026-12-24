@@ -3,16 +3,13 @@ import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
 import { getLevelString } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { Translate } from '@genshin-optimizer/gi/i18n'
-import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
+import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import { computeUIData } from '@genshin-optimizer/gi/uidata'
-import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Box, Typography } from '@mui/material'
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GetCalcDisplay } from '../../util/getCalcDisplay'
-import { resolveInfo } from '../../util/resolveInfo'
+import { statName } from '../../util/statName'
+import { weaponStatTexts } from '../gear/weaponStats'
 import { WeaponName, WeaponPassiveDesc, WeaponPassiveName } from './WeaponTrans'
 
 const numSx = { fontVariantNumeric: 'tabular-nums' } as const
@@ -24,17 +21,8 @@ const hairline = `1px solid ${giTokens.hairline}`
  */
 export function WeaponDetails({ weapon }: { weapon: ICachedWeapon }) {
   useTranslation('keymap')
-  const sheet = getWeaponSheet(weapon.key)
-  const uiData = useMemo(
-    () => sheet && computeUIData([sheet.data, dataObjForWeapon(weapon)]),
-    [sheet, weapon]
-  )
   const { rarity, weaponType } = getWeaponStat(weapon.key)
-  const stats = uiData
-    ? [uiData.get(input.weapon.main), uiData.get(input.weapon.sub)].filter(
-        (node) => !node.isEmpty && !!node.value
-      )
-    : []
+  const stats = weaponStatTexts(weapon)
   return (
     <Box
       sx={{
@@ -82,7 +70,12 @@ export function WeaponDetails({ weapon }: { weapon: ICachedWeapon }) {
               ...numSx,
             }}
           >
-            <StarsDisplay stars={rarity} colored />
+            <Box
+              component="span"
+              sx={{ display: 'inline-flex', fontSize: 13, lineHeight: 1 }}
+            >
+              <StarsDisplay stars={rarity} colored inline />
+            </Box>
             <ImgIcon src={imgAssets.weaponTypes[weaponType]} size={1.1} />
             <span>
               <Translate ns="ui" key18="levelShort" />{' '}
@@ -100,10 +93,9 @@ export function WeaponDetails({ weapon }: { weapon: ICachedWeapon }) {
             gap: 1.5,
           }}
         >
-          {stats.map((node, i) => {
-            const { name, icon } = resolveInfo(node.info)
+          {stats.map(({ key, text }) => {
             return (
-              <Box key={i} sx={{ minWidth: 0 }}>
+              <Box key={key} sx={{ minWidth: 0 }}>
                 <Typography
                   component="div"
                   sx={{
@@ -115,7 +107,10 @@ export function WeaponDetails({ weapon }: { weapon: ICachedWeapon }) {
                     '& svg': { fontSize: '1.05em' },
                   }}
                 >
-                  {icon}
+                  <StatIcon
+                    statKey={key as never}
+                    iconProps={{ fontSize: 'inherit' }}
+                  />
                   <Box
                     component="span"
                     sx={{
@@ -124,13 +119,13 @@ export function WeaponDetails({ weapon }: { weapon: ICachedWeapon }) {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {name}
+                    {statName(key)}
                   </Box>
                 </Typography>
                 <Typography
                   sx={{ fontSize: '0.9375rem', fontWeight: 600, ...numSx }}
                 >
-                  {GetCalcDisplay(node).valueString}
+                  {text}
                 </Typography>
               </Box>
             )

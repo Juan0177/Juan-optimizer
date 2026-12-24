@@ -64,10 +64,12 @@ export function isPlainLeftClick(event: {
 /**
  * A selection derived from the route that follows a click right away. Call `select` in the click
  * handler, before navigating: the clicked value is shown until the route changes, then the route's
- * value again.
+ * value again. With `navigates` off, the same for a saved choice a whole page follows: `select` it,
+ * then save it `afterPaint`.
  */
 export function useOptimisticValue<T>(
-  routeValue: T
+  routeValue: T,
+  navigates = true
 ): readonly [T, (value: T) => void] {
   const [clicked, setClicked] = useState<{ value: T; route: T }>()
   // the route has moved since the click (to the clicked value, or elsewhere): it wins again
@@ -76,9 +78,14 @@ export function useOptimisticValue<T>(
   const select = useCallback(
     (value: T) => {
       setClicked({ value, route: routeValue })
-      if (!Object.is(value, routeValue)) notePendingNavigation()
+      if (navigates && !Object.is(value, routeValue)) notePendingNavigation()
     },
-    [routeValue]
+    [routeValue, navigates]
   )
   return [clicked && !stale ? clicked.value : routeValue, select] as const
+}
+
+/** Runs what is slow to draw once what the click itself changed is on screen */
+export function afterPaint(run: () => void) {
+  requestAnimationFrame(() => setTimeout(run))
 }

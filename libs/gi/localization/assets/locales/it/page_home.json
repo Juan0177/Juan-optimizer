@@ -87,6 +87,10 @@
     "createTeam": "Crea una squadra",
     "importData": "Importa dati",
     "openTeams": "Apri le tue squadre",
-    "title": "Pianifica le build con quello che possiedi"
+    "title": "Pianifica le build con quello che possiedi",
+    "openTeam": "Apri la squadra"
+  },
+  "recent": {
+    "edited": "Modificata {{ago}}"
   }
 }

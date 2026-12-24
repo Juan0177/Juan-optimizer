@@ -98,7 +98,7 @@ export function OutsidersNotice({
   return (
     <Box
       role="status"
-      sx={(theme) => ({
+      sx={{
         display: 'flex',
         alignItems: 'center',
         flexWrap: 'wrap',
@@ -106,9 +106,9 @@ export function OutsidersNotice({
         px: 1.5,
         py: 1.25,
         borderRadius: tokens.radius.inset,
-        bgcolor: alpha(theme.palette.info.main, 0.08),
-        border: `1px solid ${alpha(theme.palette.info.main, 0.26)}`,
-      })}
+        bgcolor: tokens.inset,
+        border: hairline,
+      }}
     >
       <Box sx={{ display: 'flex', flexShrink: 0, pl: 0.75 }}>
         {outsiders.slice(0, TEAM_SIZE).map((k) => (
@@ -138,7 +138,7 @@ export function OutsidersNotice({
       </Box>
       <Button
         variant="outlined"
-        color="info"
+        color="inherit"
         size="small"
         startIcon={<GroupAddRoundedIcon />}
         onClick={onNewTeam}

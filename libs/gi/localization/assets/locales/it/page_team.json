@@ -26,7 +26,14 @@
     "onlyCrrTeam": "Solo nella squadra attuale",
     "usingMltTeams": "In {{count}} squadre",
     "deleteVersions_one": "Elimina anche la sua {{count}} versione (togli la spunta per tenerla come squadra separata)",
-    "deleteVersions_other": "Elimina anche le sue {{count}} versioni (togli la spunta per tenerle come squadre separate)"
+    "deleteVersions_other": "Elimina anche le sue {{count}} versioni (togli la spunta per tenerle come squadre separate)",
+    "detail": "Le sue rotazioni, i risultati, i buff e le impostazioni del nemico vengono eliminati con lei.",
+    "done": "“{{name}}” eliminata",
+    "loadouts": "Elimina le configurazioni che nessun'altra squadra usa",
+    "title": "Eliminare “{{name}}”?",
+    "versions_one": "Elimina anche la sua versione",
+    "versions_other": "Elimina anche le sue {{count}} versioni",
+    "versionsDetail": "Altrimenti restano come squadre a sé."
   },
   "teamSettings": {
     "tab": {
@@ -57,7 +64,8 @@
     "exportAllBuilds": "Includi tutte le build salvate",
     "exportAllBuildsOn": "Tutte le build di questi personaggi",
     "exportAllBuildsOff": "Solo la build che usa ogni membro",
-    "exportGcsim": "Configurazione gcsim…"
+    "exportGcsim": "Configurazione gcsim…",
+    "actions": "Azioni della squadra"
   },
   "exportModal": {
     "msg": "Dati della squadra copiati negli appunti.",
@@ -250,7 +258,18 @@
   "loadout": {
     "edit": "Modifica configurazione",
     "name": "Nome configurazione",
-    "desc": "Descrizione configurazione"
+    "desc": "Descrizione configurazione",
+    "info": "Le impostazioni proprie di un personaggio: statistiche bonus, obiettivi, impostazioni di ricerca e i buff che imposti a mano. Build ed equipaggiamento non ne fanno parte.",
+    "makeOwn": "Usa una copia in questa squadra",
+    "new": "Nuova configurazione",
+    "newMade": "Questa squadra ha ora una configurazione nuova e vuota",
+    "none": "Nessuna",
+    "ownMade": "Questa squadra ha ora una configurazione tutta sua",
+    "shared_one": "Un'altra squadra usa questa configurazione: ciò che cambi qui cambia anche lì.",
+    "shared_other": "Altre {{count}} squadre usano questa configurazione: ciò che cambi qui cambia anche lì.",
+    "title": "Configurazione",
+    "unused": "Non usata da nessuna squadra",
+    "used": "Configurazione usata da questa squadra"
   },
   "teamOpt": {
     "kqm": {
@@ -945,7 +964,8 @@
       "customItemDetailOwn": "Imposta i roll di ogni statistica secondaria per ogni membro (partendo dalle build dell'ultima esecuzione); KQM sceglie set, statistiche principali e armi attorno a essi",
       "standardAllTipCustomFull": "Imposta i manufatti di tutti i membri; ognuno si può cambiare nella sua riga. Lo Standard KQM è quello di KQM: 20 roll messi per il danno più 2 di ogni statistica secondaria, al massimo 2 per pezzo su ogni statistica. Casual, Buono, Ottimo, Eccellente e Perfetto sono di questo sito: ogni pezzo è costruito come lo fa il gioco (4 righe diverse, mai la sua statistica principale, e 4 o 5 potenziamenti); i suoi roll utili vanno sulle statistiche che la build vuole, il resto su statistiche che non usa. Un pezzo che non può avere così tante righe volute (perché la sua statistica principale è una di quelle) ne ha di più casuali. Perfetto sono i cinque migliori manufatti che il gioco può creare. Su misura: per ogni membro, i roll di ogni secondaria come li imposti tu (partendo dalle build dell'ultima esecuzione), a valori medi o massimi; KQM sceglie set, statistiche principali e armi attorno a essi. Un pezzo 4★ ha 2 roll in meno, ognuno 0,8 di uno 5★. Ogni roll vale il roll medio di KQM (Tasso di CRIT 3,31%, DAN CRIT 6,62%), tranne quelli di Perfetto, al massimo. CV: il valore critico più alto che i cinque manufatti possono raggiungere, compreso il 62,2 di un diadema critico. Senza diadema critico sono solo le secondarie: Buono 172, Ottimo 205, Eccellente 232.",
       "customChoice": "Personalizzato",
-      "interrupted": "La ricerca avviata alle {{time}} non è finita: la pagina è stata ricaricata o chiusa mentre era in corso. Premi {{action}} per avviarla di nuovo."
+      "interrupted": "La ricerca avviata alle {{time}} non è finita: la pagina è stata ricaricata o chiusa mentre era in corso. Premi {{action}} per avviarla di nuovo.",
+      "copiedFromTeam": "Rotazione copiata da Ottimizza squadra"
     },
     "staminaWaits": "La squadra ha 240 di Resistenza, che si recupera di 25 al secondo da 1,5 s dopo l'ultimo uso. Un Attacco caricato o uno scatto che ne richiede più di quanta ne resta la aspetta, e questo abbassa il DPS. Usane meno, annulla con un salto (J) invece che con uno scatto, oppure fai giocare in mezzo qualcuno che non ne usa.",
     "card": {
@@ -1167,7 +1187,8 @@
       "saveUpdateHint_one": "Aggiorna {{updates}} build e ne crea {{count}} nuova usata da questa squadra. L'equipaggiamento indossato non cambia.",
       "saveUpdateHint_other": "Aggiorna {{updates}} build e ne crea {{count}} nuove usate da questa squadra. L'equipaggiamento indossato non cambia.",
       "undoEquipRest_one": "Annulla {{count}} modifica",
-      "undoEquipRest_other": "Annulla {{count}} modifiche"
+      "undoEquipRest_other": "Annulla {{count}} modifiche",
+      "statsHitsTip": "Con buff, risonanza ed effetti della squadra, come li ha la maggior parte dei colpi di questo personaggio"
     },
     "editor": {
       "close": "Chiudi",
@@ -1260,7 +1281,10 @@
       "otherStats": "Non usate da questo colpo ({{count}})",
       "sharedHint": "Una reazione condivisa: il suo danno mescola quello di ogni membro che vi contribuisce. Il più alto conta il 60%, il secondo il 30%, ogni altro il 5%. Sotto: il danno di questo membro, con le statistiche che usa.",
       "shared": "Reazione condivisa",
-      "sharedWeight": "Peso"
+      "sharedWeight": "Peso",
+      "autoSet": "Impostato in automatico per questa rotazione e questa squadra. Puoi scegliere un altro stato per questo attacco.",
+      "noBuffsOn": "Una rotazione scritta attiva ogni buff per tutto il tempo in cui dura. Per gli attacchi inseriti a mano, impostali in Buff della squadra in Ottimizza squadra.",
+      "stateDuring": "Il suo stato durante questo attacco, al posto di quello usato dal resto della rotazione"
     },
     "weapons": {
       "teamEnergyHint": "Quanta Ricarica di energia in meno serve a ogni membro mentre qualcuno in squadra impugna quest'arma.",
@@ -1772,11 +1796,17 @@
       "setsAllowedCount": "{{allowed}} di {{total}} permessi",
       "effectsEdit": "Effetti dei set di {{character}}: {{effects}}",
       "effectsOnCount_one": "{{count}} effetto attivo",
-      "effectsOnCount_other": "{{count}} effetti attivi"
+      "effectsOnCount_other": "{{count}} effetti attivi",
+      "effectsAuto": "Automatici",
+      "effectsAutoHint": "Ricavati da ciò con cui attacca la squadra. Clicca per impostarne alcuni a mano.",
+      "effectsByHand": "Impostati a mano",
+      "effectsByHandCount": "{{count}} a mano",
+      "effectsTip": "Gli effetti che richiedono una condizione seguono la tua rotazione, o ciò con cui attacca la squadra. Clicca per impostarne alcuni a mano."
     },
     "onField": {
       "info": "Chi è in campo durante i colpi della rotazione, a meno che un attacco non dica altro (aprilo per cambiarlo). I buff per il personaggio attivo, come il DAN da CRIT della C1 di Mitya, vanno a lui, e quelli per i personaggi fuori campo agli altri. Nel resto del sito si considera in campo il primo membro della squadra.",
-      "label": "In campo"
+      "label": "In campo",
+      "tip": "Chi è in campo durante i colpi della rotazione, salvo che un attacco dica altrimenti (aprilo per cambiarlo). I buff per il personaggio attivo, come il DAN CRIT della C1 di Mitya, vanno a lui, e quelli per i personaggi fuori campo agli altri."
     },
     "pool": {
       "anyMain": "Qualsiasi",
@@ -1807,7 +1837,16 @@
       "title": "Inventario",
       "excludedNone": "Nessuno",
       "off": "No",
-      "othersCount": "{{allowed}}/{{total}} personaggi"
+      "othersCount": "{{allowed}}/{{total}} personaggi",
+      "allFilters": "Tutti i filtri",
+      "excludeFound": "Escludi questi {{count}}",
+      "excludedCount_one": "{{count}} manufatto",
+      "excludedCount_other": "{{count}} manufatti",
+      "nowExcluded_one": "{{count}} manufatto escluso",
+      "nowExcluded_other": "{{count}} manufatti esclusi",
+      "useFound": "Usa di nuovo questi {{count}}",
+      "usedAgain_one": "{{count}} manufatto di nuovo in uso",
+      "usedAgain_other": "{{count}} manufatti di nuovo in uso"
     },
     "requirements": {
       "mainStats": "Statistiche principali",
@@ -1851,7 +1890,10 @@
       "parts": "{{count}} parti",
       "hitCount_one": "{{hits}} colpo",
       "hitCount_other": "{{hits}} colpi",
-      "hitCount": "{{hits}} colpi"
+      "hitCount": "{{hits}} colpi",
+      "about": "Aggiungi gli attacchi di ogni membro e quante volte colpiscono in una rotazione. Una rotazione scritta da te temporizza i buff per te. Apri un attacco per disattivare un buff che non è attivo durante l'attacco, per metterlo in un altro stato o per limitarlo ai primi colpi (le piume di Shenhe, un buff che si esaurisce).",
+      "hideAttacks": "Nascondi gli attacchi: {{name}}",
+      "showAttacks": "Mostra gli attacchi: {{name}}"
     },
     "rotationTime": {
       "info": "Quanto dura una rotazione, per il DPS. Salvato per questa squadra.",
@@ -2366,7 +2408,11 @@
       "count_one": "{{count}} manufatto",
       "count_other": "{{count}} manufatti",
       "count": "{{count}} manufatti",
-      "inTeam": "in un'altra squadra"
+      "inTeam": "in un'altra squadra",
+      "inThisTeam": "in questa squadra",
+      "nobody": "Nessun altro ha manufatti equipaggiati.",
+      "notFound": "Nessun personaggio con quel nome",
+      "search": "Cerca un personaggio"
     },
     "start": {
       "import": "Importa una rotazione",
@@ -3103,7 +3149,8 @@
       "ownSource": "Ottimizzazione squadra, con le build dei membri",
       "energyNote": "Energia mostrata: ogni Tripudio aspetta la sua Energia (calcolatore di ER nel tempo), quindi una rotazione può durare più di quanto scritto."
     },
-    "copyKqmRotationStartTip": "Ottimizza squadra usa una rotazione sua. Puoi copiarci la rotazione di KQM Theorycrafting."
+    "copyKqmRotationStartTip": "Ottimizza squadra usa una rotazione sua. Puoi copiarci la rotazione di KQM Theorycrafting.",
+    "copiedFromKqm": "Rotazione copiata da KQM Theorycrafting"
   },
   "tcNoOptimize": {
     "back": "Torna a {{name}}",
@@ -3389,7 +3436,10 @@
     "countedRotations_one": "{{count}} rotazione contata",
     "countedRotations_other": "{{count}} rotazioni contate",
     "notes_one": "{{count}} nota su come è stato letto",
-    "notes_other": "{{count}} note su come è stato letto"
+    "notes_other": "{{count}} note su come è stato letto",
+    "here": "Questa squadra",
+    "referenceOf": "Riferimento {{source}}",
+    "referenceUnnamed": "Riferimento della fonte"
   },
   "artifactBenchmarks": {
     "title": "Benchmark dei manufatti",
@@ -3405,7 +3455,12 @@
     "above_one": "{{rolls}} roll sopra",
     "above_other": "{{rolls}} roll sopra",
     "short_one": "manca {{rolls}} roll",
-    "short_other": "mancano {{rolls}} roll"
+    "short_other": "mancano {{rolls}} roll",
+    "how": "Conta i roll sulle statistiche che contano, in roll medi da 5★, rispetto a quelli che hanno cinque manufatti di ogni livello con queste statistiche principali. I pezzi 4★ si confrontano con roll da 4★.",
+    "noneYet": "Equipaggia dei manufatti per vedere quanto sono buoni i loro roll.",
+    "nothingCounts": "Nessuna statistica secondaria dei suoi manufatti cambia il danno della rotazione.",
+    "toNext": "{{rolls}} per {{tier}}",
+    "upTo": "{{stat}} conta fino ai {{value}} che servono al suo requisito."
   },
   "enka": {
     "error": {
@@ -3582,5 +3637,156 @@
     "memberTip": "Mette al personaggio i manufatti e l'arma di questa build salvata, presi da chi li indossa. Prima vedi cosa si sposta.",
     "done_one": "{{count}} build equipaggiata",
     "done_other": "{{count}} build equipaggiate"
+  },
+  "buffState": {
+    "autoEnemyHp": "In base ai PS del nemico: indica i PS del nemico in Ottimizza squadra e conterà per la sua parte del combattimento.",
+    "autoNever": "Dalla rotazione: nessuno dei colpi di questo personaggio lo ha.",
+    "autoOff": "Dalla rotazione: {{share}} dei colpi di questo personaggio non lo hanno.",
+    "autoOn": "Dalla rotazione: {{share}} dei colpi di questo personaggio lo hanno.",
+    "autoRule": "Ricavato da ciò con cui attacca la squadra.",
+    "autoState": "Dalla rotazione: {{share}} dei colpi di questo personaggio lo hanno in questo stato.",
+    "automatic": "Automatico",
+    "noRotation": "Disattivato: nessuna rotazione dice quando è attivo.",
+    "off": "Disattivato",
+    "on": "Attivo",
+    "reset": "Ripristina",
+    "setByHand": "Impostato a mano in Ottimizza squadra.",
+    "setOnPage": "Impostato a mano in Buff della squadra nella scheda Ottimizza."
+  },
+  "buffs": {
+    "allReset": "Buff della squadra ripristinati",
+    "burst": "Tripudio",
+    "byHand": "Buff della squadra",
+    "byHandInfo": "Per gli attacchi inseriti a mano nulla dice quando un buff è attivo, quindi li imposti qui. Con una rotazione scritta ognuno viene temporizzato per te.",
+    "none": "Nessun buff cambia il danno di questi attacchi.",
+    "notStacked": "Non conteggiato: un compagno dà lo stesso effetto e non si somma",
+    "on": "{{count}} attivi",
+    "skill": "Abilità",
+    "targetDownTo": "Fino a {{change}} per l'obiettivo",
+    "targetNone": "Nessun effetto sull'obiettivo",
+    "targetUpTo": "Fino a {{change}} per l'obiettivo",
+    "targetWorth": "{{change}} per l'obiettivo quando è attivo",
+    "team": "Squadra",
+    "untold": "Buff che la rotazione non può stabilire",
+    "untoldInfo": "La rotazione temporizza tutti gli altri buff. Quando uno di questi è attivo, conta per tutta la rotazione. Per un bonus in base ai PS del nemico, indica i PS del nemico: conterà allora per la sua parte del combattimento.",
+    "worth": "{{change}} DPS della squadra quando è attivo",
+    "worthDownTo": "Fino a {{change}} DPS della squadra",
+    "worthUpTo": "Fino a {{change}} DPS della squadra"
+  },
+  "buildList": {
+    "delete": "Elimina",
+    "done": "Fatto",
+    "duplicate": "Duplica",
+    "inUse": "In uso",
+    "noWeapon": "Prima dagli un'arma",
+    "ownLevels": "Liv. {{level}} C{{constellation}} propri",
+    "rename": "Nome e descrizione",
+    "theorycraft": "Crea una copia theorycraft",
+    "use": "Usa",
+    "worn": "Il personaggio la indossa già"
+  },
+  "gear": {
+    "edit": "Modifica",
+    "level": "Liv. {{level}}",
+    "swapArtifact": "Cambia {{slot}}",
+    "swapWeapon": "Cambia l'arma",
+    "title": "Equipaggiamento",
+    "unequipAll": "Togli i manufatti",
+    "unequipped": "Manufatti tolti",
+    "usefulRolls": "Roll utili"
+  },
+  "gearRating": {
+    "below": "Sotto Casual",
+    "forAssumed": "Per il danno della squadra in una rotazione standard",
+    "forMember": "Per i suoi colpi nella rotazione",
+    "forTarget": "Per il suo obiettivo di ottimizzazione",
+    "forTeam": "Per il danno della squadra nella rotazione",
+    "rolls": "{{rolls}} roll",
+    "useful": "{{rolls}} roll utili"
+  },
+  "levels": {
+    "builds": "Della build",
+    "imported": "Importati",
+    "mine": "Miei",
+    "of": "Livelli",
+    "ofInfo": "Livello, costellazione e talenti con cui si gioca ogni build: quelli con cui è arrivata o quelli del tuo personaggio.",
+    "own": "Livelli propri per questa build",
+    "ownOff": "Le modifiche qui vengono fatte al personaggio.",
+    "ownOn": "Le modifiche qui restano in questa build theorycraft.",
+    "talents": "Talenti",
+    "thisBuild": "Questa build",
+    "unmatched": "Le statistiche inserite non corrispondono a questi livelli: inseriscile di nuovo"
+  },
+  "member": {
+    "change": "Cambia personaggio",
+    "edit": "Modifica livelli ed equipaggiamento…",
+    "openPage": "Apri la sua pagina",
+    "pick": "Scegli i personaggi"
+  },
+  "stats": {
+    "change": "Cambiali",
+    "fromKqm": "Con i buff della rotazione KQM della squadra.",
+    "fromNone": "Solo con i buff sempre attivi.",
+    "fromStandard": "Con i buff di una rotazione standard per questa squadra.",
+    "fromSwitches": "Con i buff impostati per gli attacchi in Ottimizza squadra.",
+    "info": "Contro il nemico della squadra.",
+    "infoTimed": "Contro il nemico della squadra, con i buff che la maggior parte dei colpi di questo personaggio ha nella rotazione.",
+    "openKqm": "Aprila",
+    "title": "Statistiche e danno",
+    "write": "Scrivi una rotazione",
+    "writeOwn": "Scrivine una tua"
+  },
+  "talents": {
+    "ofBuild": "Questa build ha una costellazione e livelli dei talenti propri.",
+    "passive": "Passiva"
+  },
+  "tc": {
+    "artifacts": "Manufatti",
+    "level": "Livello",
+    "substatTotal": "Statistiche secondarie in totale",
+    "substatTotalImported": "Il file da cui viene questa build ha solo il loro totale. Una squadra esportata di nuovo con la versione attuale porta le statistiche secondarie di ogni manufatto.",
+    "substatTotalTip": "Questa build ha le statistiche secondarie nel loro insieme, non per ogni manufatto."
+  },
+  "teamBuffs": {
+    "better": "Ottimizza squadra è più semplice e più preciso",
+    "cardInfo": "I buff che conta l'obiettivo di questo personaggio, da impostare tu. Vengono usati solo in questa scheda Ottimizza.",
+    "changed": "{{count}} modificati",
+    "choose": "Con un obiettivo, ogni buff indica quanto vale",
+    "info": "Partono come li ha la rotazione della squadra per la maggior parte dei colpi di questo personaggio. Uno che cambi conta per ogni colpo, o per nessuno, solo nella scheda Ottimizza di questo personaggio.",
+    "none": "Nessuno in questa squadra ha un buff da impostare.",
+    "resetAll": "Ripristina tutto",
+    "target": "Obiettivo",
+    "timed": "Temporizza ogni buff in base alla rotazione della squadra, quindi non c'è niente da impostare.",
+    "title": "Buff della squadra"
+  },
+  "teamPage": {
+    "allRotation": "Mostra tutta la rotazione",
+    "byHand": "Attacchi inseriti a mano in Ottimizza squadra",
+    "changeCharacter": "Cambia personaggio…",
+    "dps": "DPS della squadra",
+    "dpsTip": "Il danno al secondo della rotazione con le build che la squadra ha ora",
+    "editCharacter": "Modifica livello, costellazione e talenti",
+    "equipBuild": "Equipaggia questa build…",
+    "found": "{{dps}} trovati",
+    "foundTip": "Ottimizza squadra ha trovato un equipaggiamento da {{dps}} DPS ({{gain}}). La squadra non lo indossa ancora: apri il risultato per usarlo.",
+    "kqmRotation": "Rotazione KQM",
+    "lessRotation": "Mostra meno della rotazione",
+    "loadoutSettings": "{{label}}: {{name}}",
+    "memberMenu": "Cambia, sposta o rimuovi",
+    "members": "Membri",
+    "membersInfo": "Statistiche come nel menu personaggio del gioco, senza i buff della squadra. Quelli contano nel DPS e nella pagina di ogni personaggio.",
+    "moveBack": "Sposta a sinistra",
+    "moveOn": "Sposta a destra",
+    "noArtifacts": "Ancora nessun manufatto",
+    "noRotation": "Ancora nessuna rotazione",
+    "noRotationHint": "Scrivi la rotazione della squadra in Ottimizza squadra: da lì derivano il DPS e quando è attivo ogni buff.",
+    "noSet": "Nessun effetto set",
+    "removed": "Hai rimosso dalla squadra {{names}}",
+    "removedAttacks": "Annulla ripristina anche gli attacchi nella rotazione",
+    "useKqm": "Usa questa rotazione",
+    "useKqmHint": "Usala per vedere il DPS della squadra con le build che ha ora.",
+    "usesKqm": "La squadra ora gioca la sua rotazione KQM",
+    "writeAnother": "Scrivine un'altra",
+    "writeRotation": "Scrivi una rotazione"
   }
 }

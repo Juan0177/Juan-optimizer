@@ -1,5 +1,5 @@
 {
-  "title": "🛑 偵測到新的 Optimizer 分頁 🛑",
+  "title": "偵測到新的 Optimizer 分頁",
   "p1": "你似乎在其他分頁開啟了Stellar Optimizer 💞。本工具沒有針對多分頁進行設計📵，這可能會導致：",
   "symptom": {
     "1": "不同分頁的資料不會同步🙃。",

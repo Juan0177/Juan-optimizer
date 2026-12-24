@@ -12,6 +12,8 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 // biome-ignore lint/style/noRestrictedImports: the build plugin below must run the exact derivation used at runtime
 import { deriveCoreStats } from '../../engine/packages/data/stats/src/coreStats/derive'
 import { testTier } from '../../engine/tools/testTier.mjs'
+// biome-ignore lint/style/noRestrictedImports: as above
+import * as changelog from '../../libs/gi/ui/src/changelog/types'
 import pkg from '../../package.json' with { type: 'json' }
 import { bootProgressPlugin } from './vite-plugin-boot-progress.mts' // juanlab
 import { missingLocales } from './locales-missing.mts'
@@ -75,10 +77,10 @@ function coreStatsPlugin(): Plugin {
 }
 
 /**
- * The footer and home page only need the latest release version and the latest release's notes,
- * not the full ~125 kB changelog history. Precompute that tiny summary at build time so
- * `changelog.json` is only downloaded when a user actually opens the Changelog dialog. The dialog
- * itself gets its releases a page at a time: the first inlined, each later page its own chunk.
+ * The footer and home page only need the latest release version and the newest notes, not the full
+ * ~125 kB changelog history. Precompute that tiny summary at build time so `changelog.json` is only
+ * downloaded when a user actually opens the Changelog dialog. The dialog itself gets its releases a
+ * page at a time: the first inlined, each later page its own chunk.
  */
 function changelogSummaryPlugin(): Plugin {
   const changelogDir = resolve(__dirname, '../../libs/gi/ui/src/changelog')
@@ -86,20 +88,10 @@ function changelogSummaryPlugin(): Plugin {
   const pagesModule = normalizePath(resolve(changelogDir, 'pages.ts'))
   const pageId = 'virtual:changelog-page-'
   const PAGE_SIZE = 10
-  type Release = {
-    version: string
-    date: string
-    title?: string
-    new?: string[]
-    improved?: string[]
-    fixed?: string[]
-  }
-  const noted = (releases: Release[]) =>
-    releases.filter(
-      (r) => !!(r.new?.length || r.improved?.length || r.fixed?.length)
-    )
-  const page = (releases: Release[], i: number) =>
-    noted(releases).slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE)
+  const page = (releases: changelog.Release[], i: number) =>
+    releases
+      .filter(changelog.hasNotes)
+      .slice(i * PAGE_SIZE, (i + 1) * PAGE_SIZE)
   return {
     name: 'go-changelog-summary',
     apply: 'build',
@@ -113,7 +105,9 @@ function changelogSummaryPlugin(): Plugin {
       if (path !== summaryModule && path !== pagesModule && !isPage) return null
       const jsonFile = resolve(changelogDir, 'changelog.json')
       this.addWatchFile(jsonFile)
-      const data = JSON.parse(readFileSync(jsonFile, 'utf8')) as Release[]
+      const data = JSON.parse(
+        readFileSync(jsonFile, 'utf8')
+      ) as changelog.Release[]
       if (released) {
         stripBetaKeys(data, betaKeyTest(beta))
         dropLinesNaming(data, [
@@ -127,7 +121,9 @@ function changelogSummaryPlugin(): Plugin {
         return `export default JSON.parse(${JSON.stringify(JSON.stringify(page(data, i)))})`
       }
       if (path === pagesModule) {
-        const count = Math.ceil(noted(data).length / PAGE_SIZE)
+        const count = Math.ceil(
+          data.filter(changelog.hasNotes).length / PAGE_SIZE
+        )
         const loaders = Array.from({ length: count }, (_, i) =>
           i === 0
             ? 'async () => firstPage'
@@ -141,12 +137,11 @@ function changelogSummaryPlugin(): Plugin {
           'export const loadPage = (page) => loaders[page]()',
         ].join('\n')
       }
-      const current = data[0]
-      const latestNoted = noted(data)[0] ?? current
-      const hasEarlier = noted(data).length > 1
+      const { version, date } = data[0]
+      const hasEarlier = data.filter(changelog.hasNotes).length > 1
       return [
-        `export const currentRelease = ${JSON.stringify(current)}`,
-        `export const latestNotedRelease = ${JSON.stringify(latestNoted)}`,
+        `export const currentRelease = ${JSON.stringify({ version, date })}`,
+        `export const whatsNew = ${JSON.stringify(changelog.newestNotes(data))}`,
         `export const hasEarlierReleases = ${JSON.stringify(hasEarlier)}`,
       ].join('\n')
     },

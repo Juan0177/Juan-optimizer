@@ -9,7 +9,8 @@ import {
   Popper,
   Skeleton,
 } from '@mui/material'
-import { Suspense, useCallback, useState } from 'react'
+import type { KeyboardEvent } from 'react'
+import { Suspense, useCallback, useId, useState } from 'react'
 
 export type DropdownButtonProps = Omit<ButtonProps, 'title'> & {
   title: React.ReactNode
@@ -19,9 +20,12 @@ export type DropdownButtonProps = Omit<ButtonProps, 'title'> & {
 export function DropdownButton({
   title,
   children,
-  id = 'dropdownbtn',
+  id: ownId,
   ...props
 }: DropdownButtonProps) {
+  const newId = useId()
+  const id = ownId ?? newId
+  const menuId = `${id}-menu`
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   const open = Boolean(anchorEl)
   const handleClick = useCallback(
@@ -30,6 +34,22 @@ export function DropdownButton({
     [setAnchorEl]
   )
   const handleClose = useCallback(() => setAnchorEl(null), [setAnchorEl])
+  /** Once chosen, or left with a key, the focus is on the button again */
+  const handleLeave = () => {
+    anchorEl?.focus()
+    handleClose()
+  }
+  // (an item chosen with a key gets no click: Enter counts as it is pressed, Space as it is let go)
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (!['Escape', 'Tab', 'Enter'].includes(event.key)) return
+    event.preventDefault()
+    // (a dialog around it stays open)
+    event.stopPropagation()
+    handleLeave()
+  }
+  const handleKeyUp = (event: KeyboardEvent) => {
+    if (event.key === ' ') handleLeave()
+  }
 
   return (
     <Suspense
@@ -42,8 +62,8 @@ export function DropdownButton({
       <Button
         {...props}
         id={id}
-        aria-controls="basic-menu"
-        aria-haspopup="true"
+        aria-controls={open ? menuId : undefined}
+        aria-haspopup="menu"
         aria-expanded={open ? 'true' : undefined}
         onClick={handleClick}
         endIcon={<KeyboardArrowDownIcon />}
@@ -51,12 +71,12 @@ export function DropdownButton({
         {title}
       </Button>
       <Popper
-        id="basic-menu"
+        role={undefined}
         anchorEl={anchorEl}
         open={open}
         placement="bottom-start"
         transition
-        onClick={handleClose}
+        onClick={handleLeave}
         sx={{ zIndex: 1500 }} // Appear above modals
         modifiers={[{ name: 'offset', options: { offset: [0, 4] } }]}
       >
@@ -75,7 +95,7 @@ export function DropdownButton({
                 maxHeight: '50vh',
                 overflow: 'auto',
                 py: 0.5,
-                borderRadius: 2.5,
+                borderRadius: 1.25,
                 backgroundColor:
                   theme.palette.contentLight?.main ??
                   theme.palette.background.paper,
@@ -91,7 +111,15 @@ export function DropdownButton({
                   {/* div needed for ClickAwayListener to function */}
                   {/* set Skeleton to be really high so the taller dropdowns can still be placed properly... */}
                   <Suspense fallback={<Skeleton width="100%" height="1000" />}>
-                    <MenuList aria-labelledby={id}>{children}</MenuList>
+                    <MenuList
+                      id={menuId}
+                      aria-labelledby={id}
+                      autoFocusItem={open}
+                      onKeyDown={handleKeyDown}
+                      onKeyUp={handleKeyUp}
+                    >
+                      {children}
+                    </MenuList>
                   </Suspense>
                 </div>
               </ClickAwayListener>

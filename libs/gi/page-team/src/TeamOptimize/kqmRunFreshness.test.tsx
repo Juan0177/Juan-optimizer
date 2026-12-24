@@ -16,7 +16,7 @@ import { createVersion, syncVersion } from './kqmVersions'
 import { applySavedRotation } from './rotationReplay'
 import { kqmRotationId, savedPlayedRotationKey } from './rotationStore'
 import { replayTeam, withMemoryLocalStorage } from './tests/replayTeam'
-import { kqmRunCurrent, kqmSummaryFresh } from './useKqmRun'
+import { kqmRunCurrent, kqmSetupKey, kqmSummaryFresh } from './useKqmRun'
 import { kqmRunTeamOpt, sortedJson } from './useTeamOpt'
 
 // Run all with the builds search left out: every member a build, the rotation played as given
@@ -157,12 +157,44 @@ describe('a KQM run’s freshness: the variants list and the team’s page decid
       expect(sortedJson(database.teams.get(id)!.teamOpt)).toBe(saved)
     }
 
+    // (runs from when there was a quick search and a full one, and the order of the members counted)
+    const earlierRun = (id: string, setupKey: string) => ({
+      ...(database.teamKqmResults.getRun(id)!.run as unknown as Parameters<
+        typeof kqmRunCurrent
+      >[2]),
+      setupKey,
+    })
+    const earlierKeys = Object.fromEntries(
+      family.map((id) => [
+        id,
+        [{}, { fullSearch: true }].map((once) =>
+          kqmSetupKey(database, id, undefined, once)
+        ),
+      ])
+    )
+    for (const id of family)
+      for (const key of earlierKeys[id]) {
+        expect(key).not.toBe(kqmSetupKey(database, id))
+        expect(kqmRunCurrent(database, id, earlierRun(id, key))).toBe(true)
+      }
+
+    // the members in other places: the same team
+    for (const first of ['Bennett', 'Sucrose']) {
+      database.teams.moveMembers(rootId, [1, 0, 2, 3])
+      expect(teamOptMembers(database, rootId)[0].characterKey).toBe(first)
+      expect(decisions(rootId)).toEqual([true, true])
+    }
+
     // the original's enemy (its KQM tab has none of its own): only its result goes out of date
     database.teams.set(rootId, (team) => {
       team.enemyOverride = { ...team.enemyOverride, enemyLevel: 90 }
     })
     expect(decisions(rootId)).toEqual([false, false])
     expect(decisions(versionId)).toEqual([true, true])
+    for (const key of earlierKeys[rootId])
+      expect(kqmRunCurrent(database, rootId, earlierRun(rootId, key))).toBe(
+        false
+      )
     database.teams.set(rootId, (team) => {
       team.enemyOverride = { ...team.enemyOverride, enemyLevel: 100 }
     })

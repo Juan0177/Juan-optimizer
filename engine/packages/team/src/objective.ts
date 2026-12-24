@@ -8,6 +8,7 @@ import type {
   TeamOpt,
   TeamOptAttack,
 } from '@genshin-optimizer/gi/db'
+import { yieldTask } from '@genshin-optimizer/gi/solver'
 import type { Data, NumNode, OptNode } from '@genshin-optimizer/gi/wr'
 import {
   constant,
@@ -80,6 +81,39 @@ export function teamRotationNodes(
 }
 
 /**
+ * `teamRotationNodes`, in slices of a few milliseconds with the page's other tasks between them (a
+ * long rotation's formulas take a few hundred)
+ */
+export async function teamRotationNodesAsync(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  settings: TeamRotationSettings
+): Promise<TeamRotationNodes | undefined> {
+  const inSlices = async (shared: boolean) => {
+    const steps = rotationNodeSteps(database, teamId, gender, settings, shared)
+    let slice = performance.now()
+    let step = steps.next()
+    while (!step.done) {
+      if (performance.now() - slice > 8) {
+        await yieldTask()
+        slice = performance.now()
+      }
+      step = steps.next()
+    }
+    return step.value
+  }
+  if (teamRotationEngine.shared)
+    try {
+      return await inSlices(true)
+    } catch (e) {
+      teamRotationEngine.fallbacks++
+      teamRotationEngine.lastError = e
+    }
+  return inSlices(false)
+}
+
+/**
  * How `teamRotationNodes` computes: `shared` (one team calculation for all buff contexts, see
  * `sharedSource`) or one per context; `fallbacks` counts the times the shared one could not be
  * used.
@@ -125,6 +159,16 @@ export interface TeamRotationSettings {
 }
 
 function rotationNodes(
+  ...args: Parameters<typeof rotationNodeSteps>
+): TeamRotationNodes | undefined {
+  const steps = rotationNodeSteps(...args)
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  return step.value
+}
+
+/** Stops after each part that takes long, for the caller to go on when it has time */
+function* rotationNodeSteps(
   database: ArtCharDatabase,
   teamId: string,
   gender: GenderKey,
@@ -148,7 +192,7 @@ function rotationNodes(
     enemy,
   }: TeamRotationSettings,
   shared: boolean
-): TeamRotationNodes | undefined {
+): Generator<void, TeamRotationNodes | undefined, void> {
   const members = teamOptMembers(database, teamId)
   const memberKeys = members.map((m) => m.characterKey)
   const defaultActive =
@@ -265,6 +309,7 @@ function rotationNodes(
       contexts,
       (context) => keyOf(context.excluded, context.states)
     )
+    yield
   }
   source ??= contextSource(database, teamId, gender, overrides, dyn)
   let snapshotFor: ReturnType<typeof snapshotReader> | undefined =
@@ -334,6 +379,7 @@ function rotationNodes(
             {}
           )
           .forEach((node, i) => batch[i].add(node as OptNode))
+      yield
     }
   }
   const finish = source.finish

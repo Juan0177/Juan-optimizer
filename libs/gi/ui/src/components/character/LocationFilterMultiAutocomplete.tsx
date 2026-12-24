@@ -8,7 +8,7 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import { Chip, Skeleton } from '@mui/material'
+import { Skeleton } from '@mui/material'
 import { Suspense, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CharIconSide } from '.'
@@ -17,13 +17,11 @@ export function LocationFilterMultiAutocomplete({
   locations,
   setLocations,
   totals,
-  disabled,
   size,
 }: {
   locations: LocationCharacterKey[]
   setLocations: (v: LocationCharacterKey[]) => void
   totals: Record<LocationCharacterKey, string>
-  disabled?: boolean
   size?: 'small' | 'medium'
 }) {
   const { t } = useTranslation(['artifact', 'charNames_gen'])
@@ -52,7 +50,7 @@ export function LocationFilterMultiAutocomplete({
     [totals]
   )
   const toExItemLabel = useCallback(
-    (key: LocationCharacterKey) => <Chip size="small" label={totals[key]} />,
+    (key: LocationCharacterKey) => totals[key],
     [totals]
   )
 
@@ -97,7 +95,6 @@ export function LocationFilterMultiAutocomplete({
   return (
     <Suspense fallback={<Skeleton variant="text" width={100} />}>
       <GeneralAutocompleteMulti
-        disabled={disabled}
         options={values}
         valueKeys={locations}
         onChange={(k) => setLocations(k)}
@@ -107,6 +104,13 @@ export function LocationFilterMultiAutocomplete({
         label={t('artifact:filterLocation.location')}
         size={size}
         chipProps={{ variant: 'outlined', size }}
+        // (clear of the field's label)
+        sx={{
+          '& .MuiChip-root > img': {
+            transform: 'scale(0.84)',
+            transformOrigin: 'center bottom',
+          },
+        }}
       />
     </Suspense>
   )

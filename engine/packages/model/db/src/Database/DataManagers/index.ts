@@ -5,11 +5,13 @@ import { initCharTC, toBuildTc } from './BuildTcDataManager'
 
 export type {
   BuildTcOrigin,
+  BuildTcPiece,
   DirectStatKey,
   DirectStats,
 } from './BuildTcDataManager'
 export {
   buildTcKind,
+  buildTcPieces,
   buildTcOrigins,
   directStatKeys,
   directStatsSchema,
@@ -124,6 +126,7 @@ import type {
   TeamOptAttack,
   TeamOptBuffLimit,
   TeamOptBuffOwner,
+  TeamOptBuffRef,
   TeamOptBuffState,
   TeamOptEnergyCalculator,
   TeamOptEnergyMember,
@@ -139,6 +142,7 @@ import {
   TEAM_OPT_MAX_ATTACKS,
   teamOptEnergyRotationFields,
 } from './TeamOpt'
+import { keepOnField, onFieldByHand } from './teamAttacks'
 import { validateTeamOpt } from './teamOptSchema'
 
 export type { RotationDocumentField } from './Team'
@@ -197,7 +201,6 @@ export type {
   PreviousBuild,
   StatFilterSetting,
   StatFilters,
-  TeamRotationScope,
   Team,
   TeamCharacter,
   TeamEnemy,
@@ -210,6 +213,7 @@ export type {
   TeamOptAttack,
   TeamOptBuffLimit,
   TeamOptBuffOwner,
+  TeamOptBuffRef,
   TeamOptBuffState,
   TeamOptEnergyCalculator,
   TeamOptEnergyMember,
@@ -218,6 +222,7 @@ export type {
   TeamOptLockedWeapon,
   TeamOptOpeningEnergy,
   TeamRotation,
+  TeamRotationScope,
 }
 export {
   allArtifactSetExclusionKeys,
@@ -242,11 +247,13 @@ export {
   isPandoTeamCharacterKey,
   isSetRule,
   keepCustomEnemy,
+  keepOnField,
   MAX_DESC_LENGTH,
   MAX_ENEMY_HP,
   MAX_NAME_LENGTH,
   maxBuildsToShowList,
   newPandoStatFilterTag,
+  onFieldByHand,
   pandoCritModeKeys,
   pandoMaxBuildsToShowDefault,
   pandoMaxBuildsToShowList,

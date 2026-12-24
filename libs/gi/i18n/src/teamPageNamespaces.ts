@@ -1,0 +1,20 @@
+/** What a team's page shows first, whoever is in the team: asked for with its code, not after it */
+export const teamPageNamespaces = [
+  'page_team',
+  'page_character',
+  'charNames_gen',
+  'weaponNames_gen',
+  'artifactNames_gen',
+  'statKey_gen',
+  'sheet',
+  'sheet_gen',
+  'tooltips_gen',
+  'reaction_gen',
+  'teams_gen',
+  'elementalResonance_gen',
+  'build',
+  'loadout',
+  'common',
+  'stygian',
+  'keymap',
+]

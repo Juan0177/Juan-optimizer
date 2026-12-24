@@ -19,7 +19,13 @@ export {
 export { isDev, shouldShowDevComponents } from './lib/isDev'
 export { clamp, clamp01, toDecimal, toPercent, within } from './lib/number'
 export type { Unit } from './lib/numDisplay'
-export { getUnitStr, isPercentStat, valueString } from './lib/numDisplay'
+export {
+  figureText,
+  getUnitStr,
+  isPercentStat,
+  thousandsApart,
+  valueString,
+} from './lib/numDisplay'
 export {
   crawlObject,
   crawlObjectAsync,

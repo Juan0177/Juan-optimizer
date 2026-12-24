@@ -64,7 +64,7 @@ export function SettingChip({
         px: 1,
         py: 0.375,
         minHeight: dialogOpen !== undefined ? 30 : undefined,
-        borderRadius: 1.25,
+        borderRadius: 1,
         fontSize: 12.5,
         color: 'text.secondary',
         border: `1px solid ${

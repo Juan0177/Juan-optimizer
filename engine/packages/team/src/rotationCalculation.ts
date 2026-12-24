@@ -22,6 +22,7 @@ import {
 import { attackSegments } from './attackSegments'
 import { getTeamDataInStates, type TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
+import { memberCharacter } from './members'
 import {
   attackDamageOutcomes,
   critRolls,
@@ -455,10 +456,10 @@ export function rotationTalents(
     teamId,
     gender,
     members.map((m) => {
-      const own = m.isTc
-        ? database.buildTcs.get(m.loadoutDatum.buildTcId)?.character
-        : database.chars.get(m.characterKey)
-      const char = { ...own, ...overrides.characters?.[m.characterKey] }
+      const char = {
+        ...memberCharacter(database, m),
+        ...overrides.characters?.[m.characterKey],
+      }
       return [m.characterKey, char.talent, char.constellation]
     }),
   ])

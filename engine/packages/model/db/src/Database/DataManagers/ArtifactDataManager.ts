@@ -587,7 +587,7 @@ export function cachedArtifact(
 
   tryAllSubstats([], Number.POSITIVE_INFINITY, totalUnambiguousRolls)
 
-  if (substats[3].rolls.length && unactivatedSubstats?.length) {
+  if (substats[3]?.rolls.length && unactivatedSubstats?.length) {
     validated.unactivatedSubstats = []
     unactivatedSubstats = []
   }

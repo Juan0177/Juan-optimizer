@@ -42,7 +42,17 @@
     "confirmUnlock_other": "Vuoi davvero sbloccare {{count}} armi?",
     "confirmDelete_one": "Vuoi davvero eliminare {{count}} arma?",
     "confirmDelete_other": "Vuoi davvero eliminare {{count}} armi?",
-    "levelMax": "Porta al livello 90 (1★–2★ al 70)"
+    "levelMax": "Porta al livello 90 (1★–2★ al 70)",
+    "deleteAction": "Elimina",
+    "deleteDetail": "Vengono eliminate tutte quelle che corrispondono ai filtri, tranne quelle bloccate ed equipaggiate.",
+    "deleteTitle_one": "Eliminare {{count}} arma?",
+    "deleteTitle_other": "Eliminare {{count}} armi?",
+    "levelled_one": "{{count}} arma al livello massimo",
+    "levelled_other": "{{count}} armi al livello massimo",
+    "locked_one": "{{count}} arma bloccata",
+    "locked_other": "{{count}} armi bloccate",
+    "unlocked_one": "{{count}} arma sbloccata",
+    "unlocked_other": "{{count}} armi sbloccate"
   },
   "chooseWeapon": "Scegli un'arma",
   "filters": {
@@ -66,5 +76,17 @@
     "description": "Importa da Enka i tuoi personaggi con le armi che hanno equipaggiate, carica un file dello scanner o un backup nelle Impostazioni, oppure aggiungi le armi a mano.",
     "upload": "Carica un file",
     "add": "Aggiungi a mano"
+  },
+  "cantDeleteUsed": "Un’arma equipaggiata non si può eliminare",
+  "delete": "Elimina",
+  "editor": {
+    "changeKey": "Trasformala in un’altra arma",
+    "refinement": "Raffinamento"
+  },
+  "picker": {
+    "title": "Scegli un’arma"
+  },
+  "toolbar": {
+    "search": "Cerca armi"
   }
 }

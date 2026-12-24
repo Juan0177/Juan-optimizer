@@ -1,4 +1,4 @@
-export * from './useAddTeamForLoadout'
+export * from './memberPage'
 export * from './useAppBusy'
 export * from './useCharData'
 export * from './useCharSelectionCallback'

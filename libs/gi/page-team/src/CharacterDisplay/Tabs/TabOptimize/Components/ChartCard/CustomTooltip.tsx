@@ -1,9 +1,5 @@
-import {
-  BootstrapTooltip,
-  CardThemed,
-  SqBadge,
-} from '@genshin-optimizer/common/ui'
-import { objKeyMap, objMap, valueString } from '@genshin-optimizer/common/util'
+import { CardThemed } from '@genshin-optimizer/common/ui'
+import { objKeyMap, objMap } from '@genshin-optimizer/common/util'
 import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { GeneratedBuild, ICachedArtifact } from '@genshin-optimizer/gi/db'
@@ -11,7 +7,6 @@ import { CharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { Unit } from '@genshin-optimizer/gi/keymap'
 import {
   ArtifactCardPico,
-  ArtifactSetBadges,
   DataContext,
   WeaponCardPico,
 } from '@genshin-optimizer/gi/ui'
@@ -21,16 +16,18 @@ import {
   Box,
   Button,
   ClickAwayListener,
-  Grid,
   IconButton,
   Skeleton,
-  Stack,
   Typography,
 } from '@mui/material'
 import type { ReactNode } from 'react'
 import { Suspense, useCallback, useContext, useMemo } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import type { TooltipProps } from 'recharts'
+import { BuildSets, wornSets } from '../../../../../SetLine'
+import { floatSx } from '../../../../../TeamOptimize/OptionTile'
+import { numSx, type } from '../../../../../TeamOptimize/ui'
+import { targetText } from '../targetText'
 import type EnhancedPoint from './EnhancedPoint'
 
 type CustomTooltipProps = TooltipProps<number, string> & {
@@ -54,7 +51,7 @@ export default function CustomTooltip({
 }: CustomTooltipProps) {
   const database = useDatabase()
   const { data } = useContext(DataContext)
-  const { t } = useTranslation('page_character_optimize')
+  const { t } = useTranslation(['page_character_optimize', 'ui', 'page_team'])
   const {
     character: { equippedArtifacts, equippedWeapon },
   } = useContext(CharacterContext)
@@ -111,97 +108,128 @@ export default function CustomTooltip({
   )
 
   if (!tooltipProps.active || !selectedPoint) return null
+  const { build, x, y } = selectedPoint
+  const names = [generLabel, graphLabel].filter(Boolean)
+  const sets = wornSets(Object.values(artifactsBySlot))
+  const status = currentlyEquipped
+    ? t('currentlyEquippedBuild')
+    : activeBuild && t('activeBuild')
   return (
     <ClickAwayListener onClickAway={clickAwayHandler}>
       <CardThemed
-        sx={{ minWidth: '400px', maxWidth: '400px', p: 1 }}
+        sx={{
+          ...floatSx,
+          width: 'min(392px, calc(100vw - 48px))',
+          p: 1.25,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.25,
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        <Box>
-          <Stack gap={1}>
-            <Stack direction="row" alignItems="start" gap={1}>
-              <Stack spacing={0.5} flexGrow={99}>
-                {currentlyEquipped && (
-                  <SqBadge color="info">
-                    <strong>{t('currentlyEquippedBuild')}</strong>
-                  </SqBadge>
-                )}
-                {activeBuild && (
-                  <SqBadge color="success">
-                    <strong>{t('activeBuild')}</strong>
-                  </SqBadge>
-                )}
-                {generLabel && <SqBadge color="info">{generLabel}</SqBadge>}
-                {graphLabel && <SqBadge color="info">{graphLabel}</SqBadge>}
-                <Suspense fallback={<Skeleton width={300} height={50} />}>
-                  <ArtifactSetBadges
-                    artifacts={Object.values(artifactsBySlot)}
-                  />
-                </Suspense>
-              </Stack>
-              <IconButton
-                onClick={() => setSelectedPoint(undefined)}
-                sx={{ ml: 'auto' }}
-              >
-                <CloseIcon />
-              </IconButton>
-            </Stack>
-            <Grid container direction="row" spacing={0.75} columns={6}>
-              {selectedPoint.build?.weaponId && (
-                <Grid item xs={1}>
-                  <Suspense fallback={<Skeleton width={75} height={75} />}>
-                    <WeaponCardPico weaponId={selectedPoint.build.weaponId} />
-                  </Suspense>
-                </Grid>
-              )}
-              {allArtifactSlotKeys.map((key) => (
-                <Grid item key={key} xs={1}>
-                  <Suspense fallback={<Skeleton width={75} height={75} />}>
-                    <ArtifactCardPico
-                      artifactObj={artifactsBySlot[key]}
-                      slotKey={key}
-                    />
-                  </Suspense>
-                </Grid>
-              ))}
-            </Grid>
-            <Typography>
-              <strong>{xLabel}</strong>:{' '}
-              {valueString(
-                xUnit === '%' ? selectedPoint.x / 100 : selectedPoint.x,
-                xUnit
-              )}
-            </Typography>
-            <Typography>
-              <strong>{yLabel}</strong>:{' '}
-              {valueString(
-                yUnit === '%' ? selectedPoint.y / 100 : selectedPoint.y,
-                yUnit
-              )}
-            </Typography>
-            <BootstrapTooltip
-              title={
-                selectedPoint.highlighted ? t('tcGraph.buildAlreadyInList') : ''
-              }
-              placement="top"
-            >
-              <span>
-                <Button
-                  sx={{ width: '100%' }}
-                  disabled={selectedPoint?.graphBuildNumber !== undefined}
-                  color="info"
-                  onClick={() =>
-                    selectedPoint.build &&
-                    addBuildToList(structuredClone(selectedPoint.build))
-                  }
-                >
-                  {t('addBuildToList')}
-                </Button>
-              </span>
-            </BootstrapTooltip>
-          </Stack>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              minHeight: 30,
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              columnGap: 1.5,
+              rowGap: 0.5,
+            }}
+          >
+            {names.map((name, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: at most one of each
+              <Typography key={i} sx={type.title}>
+                {name}
+              </Typography>
+            ))}
+            {status && <Typography sx={type.label}>{status}</Typography>}
+            <Suspense fallback={<Skeleton width={160} height={18} />}>
+              <BuildSets
+                sets={sets}
+                none={t('page_team:teamPage.noSet', 'No set effect')}
+              />
+            </Suspense>
+          </Box>
+          <IconButton
+            size="small"
+            aria-label={t('ui:close')}
+            onClick={() => setSelectedPoint(undefined)}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
         </Box>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+            gap: 0.75,
+          }}
+        >
+          {build?.weaponId && (
+            <Suspense fallback={<Skeleton height={56} />}>
+              <WeaponCardPico weaponId={build.weaponId} />
+            </Suspense>
+          )}
+          {allArtifactSlotKeys.map((key) => (
+            <Suspense key={key} fallback={<Skeleton height={56} />}>
+              <ArtifactCardPico
+                artifactObj={artifactsBySlot[key]}
+                slotKey={key}
+              />
+            </Suspense>
+          ))}
+        </Box>
+        <Box component="dl" sx={{ m: 0 }}>
+          <Figure label={yLabel} value={y} unit={yUnit} />
+          <Figure label={xLabel} value={x} unit={xUnit} />
+        </Box>
+        <Button
+          fullWidth
+          size="small"
+          variant="outlined"
+          color="inherit"
+          disabled={selectedPoint.graphBuildNumber !== undefined}
+          onClick={() => build && addBuildToList(structuredClone(build))}
+        >
+          {selectedPoint.graphBuildNumber === undefined
+            ? t('addBuildToList')
+            : t('tcGraph.buildAlreadyInList')}
+        </Button>
       </CardThemed>
     </ClickAwayListener>
+  )
+}
+
+function Figure({
+  label,
+  value,
+  unit,
+}: {
+  label: ReactNode
+  value: number
+  unit: Unit | undefined
+}) {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        gap: 2,
+        fontSize: 13.5,
+        lineHeight: '24px',
+      }}
+    >
+      <Box component="dt" sx={{ color: 'text.secondary' }}>
+        {label}
+      </Box>
+      <Box component="dd" sx={{ m: 0, fontWeight: 600, ...numSx }}>
+        {targetText(unit === '%' ? value / 100 : value, unit)}
+      </Box>
+    </Box>
   )
 }

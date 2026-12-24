@@ -44,11 +44,13 @@ export function BulkActionsMenu({
       <Button
         variant="outlined"
         color="inherit"
+        size="small"
         endIcon={<ArrowDropDownIcon />}
         onClick={(e) => setAnchorEl(e.currentTarget)}
         aria-haspopup="menu"
         aria-expanded={!!anchorEl}
         disabled={disabled}
+        sx={{ height: 36, px: 1.5 }}
       >
         {label}
       </Button>

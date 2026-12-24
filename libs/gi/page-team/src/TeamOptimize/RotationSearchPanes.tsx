@@ -1,3 +1,4 @@
+import { Fold } from '@genshin-optimizer/common/ui'
 import type { RotationEditKinds } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   RotationMember,
@@ -14,7 +15,6 @@ import {
   Button,
   ButtonBase,
   Checkbox,
-  Collapse,
   FormControlLabel,
   Tooltip,
   Typography,
@@ -234,9 +234,9 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
           </ButtonBase>
           {action}
         </Box>
-        <Collapse in={open} timeout={180}>
+        <Fold in={open}>
           <Box sx={{ px: 1.5, pb: 1.5 }}>{controls}</Box>
-        </Collapse>
+        </Fold>
       </Box>
     )
   return (

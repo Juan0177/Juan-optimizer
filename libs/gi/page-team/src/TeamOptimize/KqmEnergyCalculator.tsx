@@ -595,7 +595,7 @@ function Section({
       component="section"
       sx={{
         ...insetSx,
-        borderRadius: 1.5,
+        borderRadius: 1,
         px: { xs: 1.5, sm: 2 },
         pt: 1.5,
         pb: 1.75,
@@ -655,7 +655,7 @@ function CharacterTip({ characterKey }: { characterKey: CharacterKey }) {
         pl: { xs: 1.75, sm: 2.25 },
         pr: { xs: 1.5, sm: 2 },
         py: 1.5,
-        borderRadius: 1.5,
+        borderRadius: 1,
         background: alpha(theme.palette.primary.main, 0.06), // juanlab: piatto
         boxShadow: `inset 0 0 0 1px ${alpha(theme.palette.primary.main, 0.18)}`,
         // (a gold edge on the left)
@@ -886,7 +886,7 @@ function NeedTile({
       onClick={onClick}
       sx={(theme) => ({
         ...insetSx,
-        borderRadius: 1.5,
+        borderRadius: 1,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'flex-start',

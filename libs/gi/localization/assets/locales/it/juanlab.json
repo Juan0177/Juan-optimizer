@@ -155,6 +155,53 @@
       },
       {
         "date": "2026-12-24",
+        "title": "Aggiornamento a Stellar Optimizer 1.115.2",
+        "summary": "Arriva la versione 1.115.2 di Stellar Optimizer, con un nuovo design per la pagina della squadra, le pagine dei personaggi, gli elenchi e gli editor: equipaggiamento, danno e impostazioni che contano in primo piano, e lo stesso DPS ovunque.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "La pagina della squadra e quelle dei personaggi sono rifatte per computer, tablet e telefono: per ogni membro equipaggiamento con tutte le statistiche secondarie, statistiche e quota del DPS della squadra; livelli, build, manufatti e nemico si cambiano lì.",
+              "I buff seguono la rotazione della squadra, senza interruttori da tenere aggiornati; una squadra senza rotazione usa quella di KQM o una standard. Per impostarli a mano c'è Buff della squadra nella scheda Ottimizza.",
+              "Valutazione dei manufatti (da Casual a Top) per l'obiettivo del personaggio o per il danno della squadra, anche nella pagina della squadra, nell'elenco delle build e nel theorycraft.",
+              "Elenchi di personaggi, armi, manufatti e squadre ed editor con il nuovo design e i dettagli dell'equipaggiamento al passaggio del mouse.",
+              "Ottimizza squadra permette di cambiare membri, livelli ed equipaggiamento senza uscire; dalla pagina Squadre si apre direttamente Ottimizza squadra o KQM.",
+              "Una squadra condivisa o esportata porta con sé livelli, costellazioni, talenti e manufatti dei membri.",
+              "Ogni modifica si salva subito, e si possono annullare equipaggiamento, salvataggio, eliminazione e distribuzione dei roll."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Pagina della squadra, pagine dei personaggi e Ottimizza squadra mostrano lo stesso DPS, che segue subito i cambi di arma, set o costellazione.",
+              "KQM ha una sola ricerca: prova tutte le armi e i set consentiti e li classifica tutti (niente più Rapida e Completa).",
+              "Pagine ed elenchi si aprono, scorrono, ordinano e cercano molto più in fretta, anche con un inventario grande.",
+              "Le scelte di arma e set nei risultati di Ottimizza squadra e KQM rispondono subito, e il DPS arriva un attimo dopo senza bloccare la pagina.",
+              "Impostazioni, Archivio, Strumenti, Scanner e Documentazione hanno lo stesso stile del resto del sito; i numeri grandi hanno il separatore delle migliaia."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Chiudere il selettore dei personaggi non crea né cambia più una squadra.",
+              "Spostare un membro non cambia più il danno degli attacchi inseriti a mano.",
+              "Un membro con build di theorycraft o importata senza livelli propri gioca alla costellazione del personaggio, non a C0.",
+              "Strumenti: il contatore di resina avanza da solo e la data del server è giusta in ogni fuso orario.",
+              "Una squadra nuova in KQM parte appena è calcolata l'ER della prima rotazione; sui tablet la rotazione resta a tutta larghezza."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Tenute nel nuovo design le nostre personalizzazioni: i tre temi del sito, gli angoli contenuti, la barra laterale, il pulsante di feedback e i crash report verso JuanLab, l'invio delle build a gc-web, l'import da UID, la timeline della rotazione e le personalizzazioni di KQM (condivisione, confronto delle scelte, calcolatore di energia).",
+              "La home resta quella di Juan-optimizer, con il nuovo riquadro dei primi passi di Stellar.",
+              "Tradotti in italiano i 435 nuovi testi arrivati da Stellar, più 6 aggiornati (coda degli screenshot, contatore di resina, libri EXP, grafico del theorycraft)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Costellazioni in Trova i team migliori",
         "summary": "In Trova i team migliori scegli la costellazione dei personaggi senza una build completa.",
         "sections": [
@@ -175,12 +222,12 @@
             "kind": "juanlab",
             "items": [
               "**Trova i team migliori**, in Team optimize e in KQM Theorycrafting: chi ha un'arma e 5 manufatti entra con la sua build, invariata, gli altri con una build TC ai roll che scegli. Un risultato si salva come nuovo team, con la sua rotazione."
-              ]
-            }
-          ]
-        },
-        {
-          "date": "2026-12-24",
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Aggiornamento a Stellar Optimizer 1.114.2",
         "summary": "Arriva la versione 1.114.2 di Stellar Optimizer: KQM in modalità Completa lavora molto meno e trova le stesse build, e un'esecuzione dà gli stessi risultati in qualunque ordine finiscano le sue ricerche.",
         "sections": [

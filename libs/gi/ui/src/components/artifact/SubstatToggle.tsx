@@ -5,90 +5,59 @@ import type { SubstatKey } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box, ToggleButton } from '@mui/material'
-import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { rowStatName } from '../gear/GearParts'
 import { ArtifactStatWithUnit } from './ArtifactStatKeyDisplay'
 
-const rvfilterHandler = handleMultiSelect([...allSubstatKeys])
+const select = handleMultiSelect([...allSubstatKeys])
 // HP/ATK/DEF (flat and %) on the first row, the rest below
 const keyRows = [allSubstatKeys.slice(0, 6), allSubstatKeys.slice(6)]
+/** Those too long for a cell: EM, ER as on the cards */
+const SHORT = new Set<SubstatKey>(['eleMas', 'enerRech_'])
+
+/** Which substats count: two aligned rows (6 + 4) when there is room, otherwise rows of 3 and 2 */
 export function SubstatToggle({
   selectedKeys,
   onChange,
-  renderLabel,
-  quiet = false,
 }: {
   selectedKeys: SubstatKey[]
   onChange: (keys: SubstatKey[]) => void
-  renderLabel?: (key: SubstatKey) => ReactNode
-  /** compact filter style, see `SolidToggleButtonGroup` */
-  quiet?: boolean
 }) {
-  const label = (key: SubstatKey) =>
-    renderLabel ? renderLabel(key) : <ArtifactStatWithUnit statKey={key} />
-  if (quiet)
-    return (
-      // two aligned rows (6 + 4) when there is room, otherwise rows of 3 and 2
-      <Box sx={{ containerType: 'inline-size' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-          {keyRows.map((keys) => (
-            <SolidToggleButtonGroup
-              key={keys[0]}
-              quiet
-              size="small"
-              value={selectedKeys.filter((k) => keys.includes(k))}
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: `repeat(${keys.length / 2}, minmax(0, 1fr))`,
-                '@container (min-width: 520px)': {
-                  gridTemplateColumns: `repeat(${keys.length}, minmax(0, 1fr))`,
-                },
-              }}
-            >
-              {keys.map((key) => (
-                <ToggleButton
-                  key={key}
-                  value={key}
-                  onClick={() => onChange(rvfilterHandler(selectedKeys, key))}
-                >
-                  <StatIcon statKey={key} iconProps={iconInlineProps} />
-                  {/* a long name may take two lines in a narrow cell */}
-                  <Box
-                    component="span"
-                    sx={{ whiteSpace: 'normal', textAlign: 'center' }}
-                  >
-                    {label(key)}
-                  </Box>
-                </ToggleButton>
-              ))}
-            </SolidToggleButtonGroup>
-          ))}
-        </Box>
-      </Box>
-    )
+  const { t } = useTranslation('page_team')
   return (
-    <Box display="flex" gap={1} flexWrap="wrap">
-      {keyRows.map((keys) => (
-        <SolidToggleButtonGroup
-          key={keys[0]}
-          value={selectedKeys.filter((k) => keys.includes(k))}
-          sx={{ flexGrow: 1 }}
-        >
-          {keys.map((key) => (
-            <ToggleButton
-              sx={{ flexGrow: 1 }}
-              size="small"
-              key={key}
-              value={key}
-              onClick={() => onChange(rvfilterHandler(selectedKeys, key))}
-            >
-              <Box display="flex" gap={1} alignItems="center">
+    <Box sx={{ containerType: 'inline-size' }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+        {keyRows.map((keys) => (
+          <SolidToggleButtonGroup
+            key={keys[0]}
+            quiet
+            size="small"
+            value={selectedKeys.filter((k) => keys.includes(k))}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: `repeat(${keys.length / 2}, minmax(0, 1fr))`,
+              '@container (min-width: 520px)': {
+                gridTemplateColumns: `repeat(${keys.length}, minmax(0, 1fr))`,
+              },
+            }}
+          >
+            {keys.map((key) => (
+              <ToggleButton
+                key={key}
+                value={key}
+                onClick={() => onChange(select(selectedKeys, key))}
+              >
                 <StatIcon statKey={key} iconProps={iconInlineProps} />
-                {label(key)}
-              </Box>
-            </ToggleButton>
-          ))}
-        </SolidToggleButtonGroup>
-      ))}
+                {SHORT.has(key) ? (
+                  <span>{rowStatName(key, t)}</span>
+                ) : (
+                  <ArtifactStatWithUnit statKey={key} />
+                )}
+              </ToggleButton>
+            ))}
+          </SolidToggleButtonGroup>
+        ))}
+      </Box>
     </Box>
   )
 }

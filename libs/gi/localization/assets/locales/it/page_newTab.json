@@ -17,5 +17,6 @@
     "body": "Il database del browser non si è aperto. I tuoi dati restano salvati in questo browser.",
     "reload": "Ricarica",
     "title": "Non è stato possibile aprire i tuoi dati"
-  }
+  },
+  "otherVersion": "Lì è in uso un’altra versione del sito, quindi questa scheda ha smesso di salvare. Quello che hai cambiato qui finora è salvato: ricarica per continuare in questa scheda."
 }

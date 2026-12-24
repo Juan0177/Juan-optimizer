@@ -14,393 +14,302 @@ import { useDatabase, useTeamCounts } from '@genshin-optimizer/gi/db-ui'
 import { coreStats, getCharEle } from '@genshin-optimizer/gi/stats'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import { bentoActionTileSx, TeamIcon, TILE } from '@genshin-optimizer/gi/ui'
+import { TeamIcon } from '@genshin-optimizer/gi/ui'
 import PeopleIcon from '@mui/icons-material/People'
-import { alpha, Box, ButtonBase, Typography } from '@mui/material'
+import { alpha, Box, ButtonBase } from '@mui/material'
 import type { ReactNode } from 'react'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
+import { SectionTitle } from './SectionTitle'
 
-// Artwork maps (libs/gi/assets, char-cards) and TeamCard are only needed once the user actually has
-// inventory/teams: lazy-loading them keeps a first-time empty-inventory load tiny and fast.
+// (the pictures are only needed once there is something to show: a first visit loads none)
+const art = () => import('./HomeTileArt.js')
 const CharacterArt = lazy(() =>
-  import('./HomeTileArt.js').then((m) => ({ default: m.CharacterArt }))
+  art().then((m) => ({ default: m.CharacterArt }))
 )
 const ArtifactTileArt = lazy(() =>
-  import('./HomeTileArt.js').then((m) => ({ default: m.ArtifactTileArt }))
+  art().then((m) => ({ default: m.ArtifactTileArt }))
 )
 const WeaponTileArt = lazy(() =>
-  import('./HomeTileArt.js').then((m) => ({ default: m.WeaponTileArt }))
+  art().then((m) => ({ default: m.WeaponTileArt }))
 )
 const WeaponTypeIcon = lazy(() =>
-  import('./HomeTileArt.js').then((m) => ({ default: m.WeaponTypeIcon }))
+  art().then((m) => ({ default: m.WeaponTypeIcon }))
 )
 const HomeElementIcon = lazy(() =>
-  import('./HomeTileArt.js').then((m) => ({ default: m.HomeElementIcon }))
+  art().then((m) => ({ default: m.HomeElementIcon }))
 )
 const HomeSlotIcon = lazy(() =>
-  import('./HomeTileArt.js').then((m) => ({ default: m.HomeSlotIcon }))
-)
-const RecentTeams = lazy(() =>
-  import('./RecentTeams.js').then((m) => ({ default: m.RecentTeams }))
+  art().then((m) => ({ default: m.HomeSlotIcon }))
 )
 
-const iconPlaceholder = (
-  <Box
-    component="span"
-    aria-hidden
-    sx={{ width: 16, height: 16, display: 'inline-block' }}
-  />
-)
-
-/** Inventory at a glance: one tile per collection (count + breakdown) and the latest teams. */
+/** What the inventory holds, each a way in: how many, and of which kind (nothing yet: not shown) */
 export default function InventoryCard() {
   const { t } = useTranslation(['page_home', 'ui'])
+  const titleId = useId()
   const database = useDatabase()
   const charKeys = useDataManagerKeys(database.chars)
   const weapons = useDataManagerValues(database.weapons)
   const arts = useDataManagerValues(database.arts)
-  // values: re-render when a team is edited, so "recent" stays current
-  const teams = useDataManagerValues(database.teams)
-  const teamIds = useDataManagerKeys(database.teams)
   const teamCounts = useTeamCounts(database)
-  const numLoadouts = useDataManagerKeys(database.teamChars).length
+  const teamIds = useDataManagerKeys(database.teams)
 
-  const charTally = objKeyMap(allElementKeys, () => 0)
-  charKeys.forEach((ck) => charTally[getCharEle(ck)]++)
-  const weaponTally = objKeyMap(allWeaponTypeKeys, () => 0)
-  weapons.forEach((w) => weaponTally[coreStats.weapon.data[w.key].weaponType]++)
-  const slotTally = objKeyMap(allArtifactSlotKeys, () => 0)
-  arts.forEach((art) => slotTally[art.slotKey]++)
-  const setTally: Partial<Record<ArtifactSetKey, number>> = {}
-  arts.forEach((art) => {
-    setTally[art.setKey] = (setTally[art.setKey] ?? 0) + 1
-  })
+  const chars = useMemo(() => {
+    const tally = objKeyMap(allElementKeys, () => 0)
+    charKeys.forEach((ck) => tally[getCharEle(ck)]++)
+    return {
+      tally,
+      featured:
+        charKeys.find((ck) => database.charMeta.get(ck).favorite) ??
+        charKeys[0],
+    }
+  }, [charKeys, database])
+  const weapon = useMemo(() => {
+    const tally = objKeyMap(allWeaponTypeKeys, () => 0)
+    let top: WeaponKey | undefined
+    const rarity = (key: WeaponKey) => coreStats.weapon.data[key].rarity
+    for (const { key } of weapons) {
+      tally[coreStats.weapon.data[key].weaponType]++
+      if (!top || rarity(key) > rarity(top)) top = key
+    }
+    return { tally, top }
+  }, [weapons])
+  const artifact = useMemo(() => {
+    const tally = objKeyMap(allArtifactSlotKeys, () => 0)
+    const sets = new Map<ArtifactSetKey, number>()
+    for (const { slotKey, setKey } of arts) {
+      tally[slotKey]++
+      sets.set(setKey, (sets.get(setKey) ?? 0) + 1)
+    }
+    return { tally, top: [...sets].sort(([, a], [, b]) => b - a)[0]?.[0] }
+  }, [arts])
+  // (someone of an earlier team: the latest is pictured above)
+  const lead = useMemo(() => {
+    const [latest, ...members] = teamIds
+      .flatMap((id) => database.teams.get(id) ?? [])
+      .sort((a, b) => b.lastEdit - a.lastEdit)
+      .map(({ loadoutData }) =>
+        loadoutData.flatMap(
+          (datum) =>
+            (datum && database.teamChars.get(datum.teamCharId)?.key) || []
+        )
+      )
+    const shown = new Set([...(latest ?? []), chars.featured])
+    return members.flat().find((key) => !shown.has(key)) ?? latest?.[0]
+  }, [teamIds, database, chars.featured])
 
-  const recentTeamIds =
-    teams &&
-    teamIds
-      .map((id) => [id, database.teams.get(id)?.lastEdit ?? 0] as const)
-      .sort(([, a], [, b]) => b - a)
-      .map(([id]) => id)
-      .slice(0, 6)
-
-  // each tile's art: the latest team's first member, a favourite (else another character), the
-  // rarest weapon, the most common set
-  const latestTeam = recentTeamIds[0]
-    ? database.teams.get(recentTeamIds[0])
-    : undefined
-  const teamLead = latestTeam?.loadoutData.flatMap((datum) => {
-    const key =
-      datum?.teamCharId && database.teamChars.get(datum.teamCharId)?.key
-    return key ? [key] : []
-  })[0]
-  const others = charKeys.filter((ck) => ck !== teamLead)
-  const featured =
-    others.find((ck) => database.charMeta.get(ck).favorite) ??
-    others[0] ??
-    teamLead
-  const topWeapon = weapons.reduce<WeaponKey | undefined>(
-    (best, w) =>
-      !best ||
-      coreStats.weapon.data[w.key].rarity > coreStats.weapon.data[best].rarity
-        ? w.key
-        : best,
-    undefined
-  )
-  const topSet = (Object.entries(setTally) as [ArtifactSetKey, number][]).sort(
-    ([, a], [, b]) => b - a
-  )[0]?.[0]
-
+  if (!charKeys.length && !weapons.length && !arts.length && !teamIds.length)
+    return null
   return (
-    <Box component="section" aria-labelledby="inventory-title">
-      <SectionTitle id="inventory-title">
-        {t('inventoryCard.title')}
-      </SectionTitle>
-      {/* (phones: two compact tiles a row, the counts only; wider, a large tile beside a small one) */}
+    <Box
+      component="section"
+      aria-labelledby={titleId}
+      sx={{ display: 'flex', flexDirection: 'column' }}
+    >
+      <SectionTitle id={titleId}>{t('inventoryCard.title')}</SectionTitle>
       <Box
         sx={{
-          containerType: 'inline-size',
+          flex: 1,
+          display: 'grid',
+          gap: 1.5,
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gridAutoRows: 'minmax(124px, 1fr)',
         }}
       >
-        <Box
-          sx={{
-            display: 'grid',
-            gap: 1.5,
-            gridTemplateColumns: 'repeat(12, minmax(0, 1fr))',
-            '& > *': { gridColumn: 'span 6' },
-            '@container (min-width: 900px)': {
-              '& > .tile-large': { gridColumn: 'span 7' },
-              '& > .tile-small': { gridColumn: 'span 5' },
-            },
-          }}
+        <Tile
+          to="/characters"
+          icon={<PeopleIcon />}
+          label={t('ui:tabs.characters')}
+          count={charKeys.length}
+          art={chars.featured && <CharacterArt characterKey={chars.featured} />}
         >
-          <StatTile
-            className="tile-large"
-            delay={0}
-            to="/characters"
-            icon={<PeopleIcon />}
-            label={t('ui:tabs.characters')}
-            count={charKeys.length}
-            art={
-              featured && (
-                <Suspense fallback={null}>
-                  <CharacterArt characterKey={featured} />
-                </Suspense>
-              )
-            }
-            breakdown={allElementKeys.map(
-              (ele) =>
-                !!charTally[ele] && (
-                  <Breakdown
-                    key={ele}
-                    icon={
-                      <Suspense fallback={iconPlaceholder}>
-                        <HomeElementIcon ele={ele} />
-                      </Suspense>
-                    }
-                  >
-                    {charTally[ele]}
-                  </Breakdown>
-                )
-            )}
-          />
-          <StatTile
-            className="tile-small"
-            delay={60}
-            to="/teams"
-            icon={<TeamIcon />}
-            label={t('ui:tabs.teams')}
-            count={teamCounts.teams}
-            art={
-              teamLead && (
-                <Suspense fallback={null}>
-                  <CharacterArt characterKey={teamLead} />
-                </Suspense>
-              )
-            }
-            breakdown={
-              <Typography variant="body2" color="text.secondary">
-                {!!teamCounts.versions &&
-                  `${t('inventoryCard.versions', {
-                    defaultValue_one: '+ {{count}} version',
-                    defaultValue_other: '+ {{count}} versions',
-                    count: teamCounts.versions,
-                  })} · `}
-                {t('inventoryCard.loadouts', { count: numLoadouts })}
-              </Typography>
-            }
-          />
-          <StatTile
-            className="tile-small"
-            delay={120}
-            to="/artifacts"
-            icon={<FlowerIcon />}
-            label={t('ui:tabs.artifacts')}
-            count={arts.length}
-            art={
-              topSet && (
-                <Suspense fallback={null}>
-                  <ArtifactTileArt setKey={topSet} />
-                </Suspense>
-              )
-            }
-            breakdown={allArtifactSlotKeys.map(
-              (slot) =>
-                !!slotTally[slot] && (
-                  <Breakdown
-                    key={slot}
-                    icon={
-                      <Suspense fallback={iconPlaceholder}>
-                        <HomeSlotIcon slotKey={slot} />
-                      </Suspense>
-                    }
-                  >
-                    {slotTally[slot]}
-                  </Breakdown>
-                )
-            )}
-          />
-          <StatTile
-            className="tile-large"
-            delay={180}
-            to="/weapons"
-            icon={<AnvilIcon />}
-            label={t('ui:tabs.weapons')}
-            count={weapons.length}
-            art={
-              topWeapon && (
-                <Suspense fallback={null}>
-                  <WeaponTileArt weaponKey={topWeapon} />
-                </Suspense>
-              )
-            }
-            breakdown={allWeaponTypeKeys.map(
-              (wt) =>
-                !!weaponTally[wt] && (
-                  <Breakdown
-                    key={wt}
-                    icon={
-                      <Suspense fallback={iconPlaceholder}>
-                        <WeaponTypeIcon weaponType={wt} />
-                      </Suspense>
-                    }
-                  >
-                    {weaponTally[wt]}
-                  </Breakdown>
-                )
-            )}
-          />
-        </Box>
+          {allElementKeys.map((ele) => (
+            <Of
+              key={ele}
+              icon={<HomeElementIcon ele={ele} />}
+              count={chars.tally[ele]}
+            />
+          ))}
+        </Tile>
+        <Tile
+          to="/weapons"
+          icon={<AnvilIcon />}
+          label={t('ui:tabs.weapons')}
+          count={weapons.length}
+          art={weapon.top && <WeaponTileArt weaponKey={weapon.top} />}
+        >
+          {allWeaponTypeKeys.map((type) => (
+            <Of
+              key={type}
+              icon={<WeaponTypeIcon weaponType={type} />}
+              count={weapon.tally[type]}
+            />
+          ))}
+        </Tile>
+        <Tile
+          to="/artifacts"
+          icon={<FlowerIcon />}
+          label={t('ui:tabs.artifacts')}
+          count={arts.length}
+          art={artifact.top && <ArtifactTileArt setKey={artifact.top} />}
+        >
+          {allArtifactSlotKeys.map((slot) => (
+            <Of
+              key={slot}
+              icon={<HomeSlotIcon slotKey={slot} />}
+              count={artifact.tally[slot]}
+            />
+          ))}
+        </Tile>
+        <Tile
+          to="/teams"
+          icon={<TeamIcon />}
+          label={t('ui:tabs.teams')}
+          count={teamCounts.teams}
+          art={lead && <CharacterArt characterKey={lead} />}
+        >
+          {!!teamCounts.versions &&
+            t('inventoryCard.versions', {
+              defaultValue_one: '+ {{count}} version',
+              defaultValue_other: '+ {{count}} versions',
+              count: teamCounts.versions,
+            })}
+        </Tile>
       </Box>
-      {recentTeamIds.length > 0 && (
-        <Suspense fallback={null}>
-          <RecentTeams teamIds={recentTeamIds} />
-        </Suspense>
-      )}
     </Box>
   )
 }
 
-export function SectionTitle({
-  children,
-  id,
-}: {
-  children: ReactNode
-  id?: string
-}) {
-  return (
-    <Typography
-      variant="h6"
-      component="h2"
-      id={id}
-      sx={{ mb: 1.25, fontSize: '1.0625rem' }}
-    >
-      {children}
-    </Typography>
-  )
-}
-
-function StatTile({
+function Tile({
   to,
   icon,
   label,
   count,
-  breakdown,
   art,
-  className,
-  delay,
+  children,
 }: {
   to: string
   icon: ReactNode
   label: string
   count: number
-  breakdown: ReactNode
-  /** Behind the tile's right side */
+  /** Behind its right side */
   art?: ReactNode
-  className: string
-  /** When it comes in (ms) */
-  delay: number
+  /** Of which kind they are */
+  children: ReactNode
 }) {
   return (
     <ButtonBase
       component={RouterLink}
       to={to}
-      className={className}
-      sx={(theme) => ({
-        ...bentoActionTileSx(theme, false, delay),
+      sx={{
+        position: 'relative',
+        overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
         justifyContent: 'flex-start',
         textAlign: 'left',
-        gap: 1,
-        minHeight: { xs: 128, sm: 176 },
-        p: { xs: 1.75, sm: 2.5 },
-      })}
+        p: 1.75,
+        borderRadius: '12px',
+        bgcolor: giTokens.panel,
+        border: `1px solid ${giTokens.hairline}`,
+        fontVariantNumeric: 'tabular-nums',
+        transition: 'border-color .12s',
+        '& .member-art': { transition: 'filter .16s' },
+        '&:hover': {
+          borderColor: giTokens.hairlineStrong,
+          '& .member-art': { filter: 'brightness(1.16)' },
+        },
+        '&.Mui-focusVisible': {
+          outline: `2px solid ${giTokens.gold}`,
+          outlineOffset: 2,
+        },
+      }}
     >
-      {art}
-      {art && <Box aria-hidden sx={scrimSx} />}
+      {art && (
+        <>
+          <Suspense fallback={null}>{art}</Suspense>
+          <Box aria-hidden sx={scrimSx} />
+        </>
+      )}
       <Box
         sx={{
           position: 'relative',
           display: 'flex',
           alignItems: 'center',
-          gap: 1,
-          color: alpha(giTokens.parchment, 0.6),
-          '& .MuiSvgIcon-root': { fontSize: 18 },
+          gap: 0.75,
+          fontSize: 13.5,
+          fontWeight: 600,
+          color: 'text.secondary',
+          '& .MuiSvgIcon-root': { fontSize: 17 },
         }}
       >
         {icon}
-        <Typography
-          sx={{
-            fontSize: 12,
-            fontWeight: 650,
-            letterSpacing: '0.09em',
-            textTransform: 'uppercase',
-          }}
-        >
-          {label}
-        </Typography>
+        {label}
       </Box>
-      <Typography
-        sx={{
-          position: 'relative',
-          fontSize: { xs: '2rem', sm: '2.75rem' },
-          fontWeight: 650,
-          letterSpacing: '-0.03em',
-          lineHeight: 1,
-          mt: 'auto',
-        }}
-      >
-        {count}
-      </Typography>
       <Box
         sx={{
           position: 'relative',
-          display: { xs: 'none', sm: 'flex' },
+          mt: 0.5,
+          fontSize: { xs: 26, sm: 30 },
+          fontWeight: 650,
+          letterSpacing: '-0.025em',
+          lineHeight: 1.1,
+        }}
+      >
+        {count.toLocaleString()}
+      </Box>
+      <Box
+        sx={{
+          position: 'relative',
+          mt: 'auto',
+          pt: 1,
+          display: 'flex',
           flexWrap: 'wrap',
-          gap: 1.25,
-          minHeight: 22,
+          columnGap: 1,
+          rowGap: 0.25,
+          fontSize: 12.5,
+          fontWeight: 600,
           color: 'text.secondary',
         }}
       >
-        {breakdown}
+        {children}
       </Box>
     </ButtonBase>
   )
 }
 
-/** Keeps a tile's text readable over its art, the art showing on the right */
+/** Keeps a tile's text readable over its art, the art showing at the top right */
 const scrimSx = {
   position: 'absolute',
   inset: 0,
   pointerEvents: 'none',
-  background: `linear-gradient(90deg, ${TILE} 0%, ${alpha(TILE, 0.9)} 30%, ${alpha(TILE, 0.35)} 62%, ${alpha(TILE, 0.1)} 100%)`,
+  background: [
+    `linear-gradient(to top, ${alpha(giTokens.panel, 0.94)}, ${alpha(giTokens.panel, 0.86)} 36px, ${alpha(giTokens.panel, 0)} 84px)`,
+    `linear-gradient(90deg, ${giTokens.panel} 8%, ${alpha(giTokens.panel, 0.86)} 38%, ${alpha(giTokens.panel, 0.25)} 74%, ${alpha(giTokens.panel, 0)} 100%)`,
+  ].join(', '),
 } as const
 
-function Breakdown({
-  icon,
-  children,
-}: {
-  icon: ReactNode
-  children: ReactNode
-}) {
+/** How many of one kind (none: left out) */
+function Of({ icon, count }: { icon: ReactNode; count: number }) {
+  if (!count) return null
   return (
     <Box
       component="span"
       sx={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: 0.5,
-        fontSize: '0.875rem',
-        fontWeight: 600,
-        '& svg, & img': { width: 16, height: 16 },
+        gap: '3px',
+        '& svg, & img': { width: 14, height: 14 },
       }}
     >
-      {icon}
-      {children}
+      <Suspense
+        fallback={<Box component="span" sx={{ width: 14, height: 14 }} />}
+      >
+        {icon}
+      </Suspense>
+      {count}
     </Box>
   )
 }
