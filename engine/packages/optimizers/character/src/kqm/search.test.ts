@@ -1,3 +1,4 @@
+import type { OptNode } from '@genshin-optimizer/gi/wr'
 import {
   constant,
   customRead,
@@ -12,6 +13,14 @@ import {
   threshold,
 } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
+import {
+  customOf,
+  holds,
+  pick,
+  placedOf,
+  rng,
+} from '../tests/customRollsOracle.js'
+import { kqmFormulaIR } from './formulaIR.js'
 import { splitFormulas } from './formulas.js'
 import { kqmsAllocator } from './kqmsAllocator.js'
 import type { KqmMains, KqmMainValues, KqmSets } from './pieces.js'
@@ -21,6 +30,7 @@ import { betterScore, kqmProblem, scoreAt, scoreOf, UNMADE } from './problem.js'
 import { placeRolls } from './rolls.js'
 import { screenSets } from './screenSets.js'
 import { distinctMains, searchSet } from './search.js'
+import type { KqmStandard } from './standards.js'
 
 const read = (key: string) => customRead(['dyn', key])
 /**
@@ -435,6 +445,79 @@ describe('a member’s builds', () => {
     expect(together.score.deficit).toBeCloseTo(best.score.deficit, 9)
     expect(together.score.total / best.score.total).toBeGreaterThan(0.9999)
   })
+  it.each(
+    (['casual', 'kqms', 'good', 'top', 23] as const).flatMap((standard, i) =>
+      ([{}, { Instructor: 2 }, { Instructor: 4 }] as KqmSets[])
+        // (4★ pieces at Top: seconds each)
+        .slice(0, standard === 'top' ? 1 : 3)
+        .map((sets, j) => ({ standard, sets, seed: 3 * i + j + 1 }))
+    )
+  )('…exactly, with $standard artifacts and $sets: as each main stat choice solved by itself', ({
+    standard,
+    sets,
+    seed,
+  }) => {
+    const small = { ...values, fourStarSets: ['Instructor'] }
+    const problem = memberProblem(seed, false, standard)
+    const some = mains.filter((_, i) => i % 5 === seed % 5)
+    const full = searchSet(problem, sets, some, small, undefined, true)!
+    const each = some.map((m) =>
+      placeRolls(problem, sets, m, small, true, true)
+    )
+    const best = each.reduce((a, b) => (betterScore(b.score, a.score) ? b : a))
+    expect(full.inexact).toBeUndefined()
+    expect(full.score.deficit).toBeCloseTo(best.score.deficit, 9)
+    expect(full.score.total / best.score.total).toBeCloseTo(1, 9)
+  })
+  it.each(
+    Array.from({ length: 40 }, (_, i) => i + 1)
+  )('…within Custom’s limits on some stats (%i)', (seed) => {
+    const r = rng(500 + seed)
+    const small = { ...values, fourStarSets: ['Instructor'] }
+    const sets: KqmSets = pick(r, [
+      {},
+      {},
+      { Instructor: 2 },
+      { Instructor: 4 },
+    ])
+    const standard = customOf(r)
+    const problem = memberProblem(seed, false, standard)
+    const some = mains.filter((_, i) => i % 5 === seed % 5)
+    const together = searchSet(problem, sets, some, small)
+    const best = some
+      .map((m) => placeRolls(problem, sets, m, small))
+      .reduce((a, b) => (betterScore(b.score, a.score) ? b : a))
+    const label = JSON.stringify({ sets, standard })
+    if (best.score === UNMADE) return expect(together, label).toBeUndefined()
+    expect(holds(placedOf(together!.layout!), standard), label).toBe(true)
+    expect(together!.score.deficit, label).toBeCloseTo(best.score.deficit, 9)
+    expect(together!.score.total / best.score.total, label).toBeGreaterThan(
+      0.999
+    )
+  })
+
+  it.each(
+    (['casual', 'good', 'top', 15] as const).flatMap((standard) =>
+      ([2, 4] as const).map((pieces) => ({ standard, pieces }))
+    )
+  )('finds the best build with $pieces 4★ pieces and $standard artifacts', ({
+    standard,
+    pieces,
+  }) => {
+    const small = { ...values, fourStarSets: ['Instructor'] }
+    const sets: KqmSets = { Instructor: pieces }
+    const ratios = [1, 2, 3, 4, 5, 6].map((seed) => {
+      const problem = memberProblem(seed, false, standard)
+      const some = mains.filter((_, i) => i % 5 === seed % 5)
+      const quick = searchSet(problem, sets, some, small)!
+      const exact = searchSet(problem, sets, some, small, undefined, true)!
+      expect(quick.score.deficit).toBeCloseTo(exact.score.deficit, 9)
+      return quick.score.total / exact.score.total
+    })
+    expect(Math.min(...ratios)).toBeGreaterThan(0.99)
+    expect(ratios.filter((ratio) => ratio > 0.99999).length).toBeGreaterThan(4)
+  })
+
   it('with no main stat to choose from finds nothing', () => {
     expect(searchSet(memberProblem(1), {}, [], values)).toBeUndefined()
   })
@@ -484,6 +567,59 @@ describe('main stats that count once', () => {
     expect(distinctMains(problem(23), swapped)).toEqual(swapped)
     // (20: four a piece, alike again)
     expect(distinctMains(problem(20), swapped)).toEqual([swapped[0]])
+  })
+})
+
+describe('a stat that only one set reads', () => {
+  const crit = min(1, sum(0.05, read('critRate_')))
+  const hit = prod(
+    sum(1, read('atk_')),
+    sum(1, prod(crit, sum(0.5, read('critDMG_')))),
+    sum(1, frac(read('eleMas'), constant(1400)))
+  )
+  const bubbles = threshold(
+    read('OceanHuedClam'),
+    4,
+    prod(2e-4, sum(prod(10000, read('hp_')), read('hp'))),
+    0
+  )
+  const problemOf = (terms: OptNode[], standard: KqmStandard) => {
+    const graph = kqmFormulaIR(optimize(terms, {}, () => false))
+    const nTerms = terms.length
+    return kqmProblem({
+      graph,
+      nTerms,
+      mins: [],
+      scales: graph.columns,
+      standard,
+    })
+  }
+  const mainValues = {
+    ...{ atk_: 0.466, hp_: 0.466, def_: 0.583, eleMas: 186.5, hp: 4780 },
+    ...{ critRate_: 0.311, critDMG_: 0.622, pyro_dmg_: 0.466 },
+  }
+  const mains = (['atk_', 'hp_', 'def_', 'eleMas'] as const).flatMap((sands) =>
+    (['critRate_', 'critDMG_', 'hp_'] as const).map((circlet) => ({
+      ...{ sands, circlet, goblet: 'pyro_dmg_' as const },
+    }))
+  )
+  const standards: KqmStandard[] = ['kqms', 'casual', 'good', 'top', 20]
+  it.each(
+    standards.flatMap((s) => [false, true].map((exact) => [s, exact] as const))
+  )('takes no rolls with the others (%s, exact %s)', (standard, exact) => {
+    const both = problemOf([hit, bubbles], standard)
+    const alone = problemOf([hit], standard)
+    const search = (problem: KqmProblem, sets: KqmSets) =>
+      searchSet(problem, sets, mains, mainValues, undefined, exact)!
+    const { rolls, score, mains: chosen } = search(both, {})
+    expect({ rolls, score, mains: chosen }).toEqual({
+      rolls: search(alone, {}).rolls,
+      score: search(alone, {}).score,
+      mains: search(alone, {}).mains,
+    })
+    const clam = search(both, { OceanHuedClam: 4 })
+    expect(clam.score.total).toBeGreaterThan(score.total)
+    expect([clam.mains.sands, clam.mains.circlet]).toContain('hp_')
   })
 })
 

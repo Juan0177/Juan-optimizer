@@ -3,7 +3,8 @@ import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { optimizeTeamKqm } from '../kqm'
-import type { KqmResult } from '../kqmTypes'
+import { createKqmBuilder } from '../kqmBuild'
+import type { KqmBuilders, KqmResult } from '../kqmTypes'
 import { kqmWeapons } from '../kqmWeapons'
 import { ayaka, setup, shenhe } from './kqmTestTeam'
 
@@ -25,7 +26,9 @@ async function runPlayed(
     teamOpt: TeamOpt
   },
   played: Played,
-  other: number
+  other: number,
+  /** Its problems built, and its plays made, while it goes on (as workers do) */
+  builders?: KqmBuilders
 ) {
   const passes: KqmResult[] = []
   const replay = ({ gear }: { gear: Partial<Record<string, SimGear>> }) => {
@@ -56,14 +59,27 @@ async function runPlayed(
     teamId,
     gender: 'F',
     teamOpt,
-    replay,
-    inline: true,
+    replay: builders ? async (input) => replay(input) : replay,
+    ...(builders ? { builders } : { inline: true }),
     onEarly: (early) => passes.push(early as KqmResult),
   }))!
   return { result, passes }
 }
 
-describe('the better builds a pass takes after the rounds', () => {
+/** Problems built in this thread, given back as a worker's are */
+const builders: KqmBuilders = {
+  prepare: () => undefined,
+  builder: (database) => {
+    const build = createKqmBuilder(database)
+    return { build: async (setup, settings) => build(setup, settings) }
+  },
+  release: () => undefined,
+}
+
+describe.each([
+  ['in this thread', undefined],
+  ['with problems built and rotations played meanwhile', builders],
+] as const)('the better builds a pass takes after the rounds, %s', (_, own) => {
   it('goes back from one that loses on its own play, and tries the others', async () => {
     const { database, teamId, teamOpt } = setup()
     teamOpt.kqm!.excludedWeapons = [
@@ -83,7 +99,8 @@ describe('the better builds a pass takes after the rounds', () => {
         MistsplitterReforged: { BlizzardStrayer: 0.64 },
         SacrificialSword: { BlizzardStrayer: 1, EmblemOfSeveredFate: 0.92 },
       },
-      0.8
+      0.8,
+      own
     )
     // (Sacrificial with Emblem looks better on Mistsplitter's play and loses on its own: taken
     // again every pass, it left Athame Artis, the best sword, untried)
@@ -123,7 +140,8 @@ describe('the better builds a pass takes after the rounds', () => {
           PreludeOfTheKingfisherCanopy: 0.71,
         },
       },
-      0.8
+      0.9,
+      own
     )
     // (with the Favonius holder's own set it can't reach 213%: Emblem makes it up)
     const { weapon, sets } = result.builds[ayaka]!

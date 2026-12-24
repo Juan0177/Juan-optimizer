@@ -11,14 +11,12 @@ import type { KqmProblem, KqmScore } from './problem.js'
 import { betterScore, scoreAt, UNMADE } from './problem.js'
 import { refineRollVector, refineTierCrossPiece } from './refineRolls.js'
 import type { PlannedRolls, RollPlan } from './rollMoves.js'
-import { mostTogether } from './rollRoom.js'
+import type { PieceRoom } from './rollRoom.js'
+import { mostTogether, mostWithin } from './rollRoom.js'
 import type { KqmTier } from './standards.js'
 import { kqmRollValue } from './standards.js'
 import type { PieceSpec, TierPacker } from './tierPacking.js'
 import {
-  createTierPacker,
-  isUniformPieces,
-  packerBounds,
   pieceRolls,
   pieceSpecs,
   pieceSplit,
@@ -26,6 +24,8 @@ import {
   tierStats,
   withRandomRolls,
 } from './tierPacking.js'
+import type { TierParts } from './tierParts.js'
+import { tierParts } from './tierParts.js'
 import { createTryList } from './tries.js'
 
 /** A tier's rolls on these main stats, as counts of each wanted substat */
@@ -33,34 +33,30 @@ export interface TierPlan extends RollPlan {
   specs: readonly PieceSpec[]
   /**
    * Lays the counts on pieces, where a roll is worth the same on each. Absent (a 4★ set, random
-   * rolls on stats the build reads): the counts are about right, in rolls of a 4★ piece.
+   * rolls on stats the build reads): the counts are about right, for a 4★ set in fifths of a roll.
    */
   packer?: TierPacker
 }
 
 type PiecesOf = Pick<
   TierPlan,
-  'specs' | 'packer' | 'most' | 'limits' | 'budget'
+  'specs' | 'packer' | 'most' | 'limits' | 'budget' | 'fits' | 'least'
 > & { unit: number }
 
 /** Pieces worked out, per tier: what they hold hangs on the main stats and the wanted substats */
 const piecesKept = new WeakMap<KqmTier, Map<string, PiecesOf>>()
 const PIECES_KEPT = 1024
 
-/**
- * A tier's plans for these sets, one per main stats (undefined: Custom's set wanted rolls, which
- * only whole pieces tell apart)
- */
+/** A tier's plans for these sets, one per main stats */
 export function tierPlanner(
   problem: KqmProblem,
   sets: KqmSets,
   mainValues: KqmMainValues,
   tier: KqmTier
-): ((mains: KqmMains) => TierPlan) | undefined {
-  if (tier.limits) return undefined
-  const { wantedIndices: rows, wantedMask } = tierStats(problem, tier)
+): (mains: KqmMains) => TierPlan {
+  const stats = tierStats(problem, tier)
+  const { wantedIndices: rows, wantedMask } = stats
   const keys = rows.map((j) => allSubstatKeys[j])
-  const read = new Set(keys)
   const columns = keys.map((k) => problem.columnOf(k))
   const values = keys.map((k) => kqmRollValue(k, problem.standard))
   const four = kqmFourStarPieces(sets, mainValues)
@@ -71,38 +67,64 @@ export function tierPlanner(
     let own = known.get(id)
     if (!own) {
       if (known.size >= PIECES_KEPT) known.clear()
-      own = holdRolls(pieceSpecs(sets, mains, mainValues, tier, read), rows)
+      own = holdRolls(tierParts(tier, stats, sets, mains, mainValues), rows)
       known.set(id, own)
     }
     return own
   }
   return (mains) => {
     const pieces = piecesOf(mains)
-    const { unit } = pieces
-    return {
-      ...pieces,
-      problem,
-      mains,
-      baseStats: problem.statsOf(
-        kqmStatValues(
-          { sets, mains, rolls: {}, standard: problem.standard },
-          mainValues
-        )
-      ),
-      columns,
-      rows,
-      steps: unit === 1 ? values : values.map((value) => value * unit),
-      ...(pieces.packer && { fits: pieces.packer.isPackable }),
-    }
+    const { least, unit } = pieces
+    const steps = unit === 1 ? values : values.map((value) => value * unit)
+    const baseStats = statsWithoutRolls(problem, sets, mains, mainValues)
+    least?.forEach((rolls, k) => {
+      if (columns[k] >= 0) baseStats[columns[k]] += rolls * steps[k]
+    })
+    return { ...pieces, problem, mains, baseStats, columns, rows, steps }
   }
+}
+
+const statsWithoutRolls = (
+  problem: KqmProblem,
+  sets: KqmSets,
+  mains: KqmMains,
+  mainValues: KqmMainValues
+) =>
+  problem.statsOf(
+    kqmStatValues(
+      { sets, mains, rolls: {}, standard: problem.standard },
+      mainValues
+    )
+  )
+
+/** Of a 5★ roll: a 4★ piece's is 4 of them */
+const FIFTH = 0.2
+
+/** The most that many rolls of a substat are worth: on the pieces whose rolls count most first */
+function mostWorth(
+  pieces: readonly Required<PieceRoom>[],
+  k: number,
+  most: number
+) {
+  let left = most
+  let sum = 0
+  const byWorth = [...pieces].sort((a, b) => b.worth - a.worth)
+  for (const { eligible, lines, rolls, worth } of byWorth) {
+    if (!((eligible >> k) & 1)) continue
+    const here = Math.min(left, rolls - Math.max(0, lines - 1))
+    sum += here * worth
+    left -= here
+  }
+  return sum
 }
 
 /** What these pieces hold of the wanted substats (`allSubstatKeys` places) */
 function holdRolls(
-  specs: readonly PieceSpec[],
+  { specs, uniform, mixed, allPacker, placed: { bounds } }: TierParts,
   wanted: readonly number[]
 ): PiecesOf {
-  const unit = Math.min(...specs.map((spec) => spec.scale))
+  const small = Math.min(...specs.map((spec) => spec.scale))
+  const unit = specs.every((spec) => spec.scale === small) ? small : FIFTH
   const held = specs.map((spec) => {
     const eligible = wanted.reduce(
       (bits, j, k) =>
@@ -111,34 +133,65 @@ function holdRolls(
     )
     const here = wanted.filter((_, k) => (eligible >> k) & 1).length
     const { minLines, rolls } = pieceSplit(spec, here)
-    const scale = spec.scale / unit
-    return { eligible, lines: minLines * scale, rolls: rolls * scale }
+    return { eligible, lines: minLines, rolls, worth: spec.scale / unit }
   })
-  const most = mostTogether(held, wanted.length)
-  const uniform = isUniformPieces(
-    specs,
-    wanted.reduce((mask, j) => mask | (1 << j), 0)
-  )
+  const together = mostTogether(held, wanted.length)
+  const least = bounds?.lo.map((rolls) => Math.round((rolls * small) / unit))
+  const most = !bounds
+    ? together
+    : mostWithin(
+        together,
+        least!,
+        bounds.hi.map((rolls, k) => mostWorth(held, k, rolls))
+      )
+  const packer = uniform && !mixed ? allPacker : undefined
+  if (!most)
+    return {
+      specs,
+      unit,
+      most: new Float64Array(together.length),
+      limits: wanted.map(() => 0),
+      budget: 0,
+      fits: () => false,
+    }
+  const whole = new Int32Array(wanted.length)
+  const all = most[most.length - 1]
+  const budget = Math.floor(all + 1e-9)
   return {
     specs,
     unit,
     most,
     limits: wanted.map((_, k) => Math.floor(most[1 << k] + 1e-9)),
-    budget: Math.floor(most[most.length - 1] + 1e-9),
-    ...(uniform && { packer: createTierPacker(specs, wanted) }),
+    budget,
+    ...(least && { least }),
+    ...(packer && {
+      packer,
+      fits: !bounds
+        ? packer.isPackable
+        : (counts) => {
+            for (let k = 0; k < whole.length; k++)
+              whole[k] = counts[k] + bounds.lo[k]
+            return packer.isPackable(whole)
+          },
+    }),
   }
 }
 
-/** A plan's build, its rolls exchanged until no exchange helps (whole pieces where they differ) */
+/**
+ * A plan's build, its rolls exchanged until no exchange helps; undefined where its pieces differ
+ * (`TierPlan.packer`)
+ */
 export function finishTierPlan(
-  { plan, counts, stats, score }: PlannedRolls<TierPlan>,
+  { plan, counts: placed, stats, score }: PlannedRolls<TierPlan>,
   sets: KqmSets,
-  mainValues: KqmMainValues,
-  tier: KqmTier
+  mainValues: KqmMainValues
 ) {
-  const { problem, mains, packer, specs, baseStats, columns, steps } = plan
-  if (!packer)
-    return placeTierRolls(problem, sets, mains, mainValues, tier, true)
+  const { problem, mains, packer, specs, columns, steps, least } = plan
+  if (!packer) return undefined
+  const baseStats = least
+    ? statsWithoutRolls(problem, sets, mains, mainValues)
+    : plan.baseStats
+  const counts = least ? placed.map((rolls, k) => rolls + least[k]) : placed
   if (counts.length > 1)
     refineRollVector(
       problem,
@@ -175,6 +228,72 @@ export function finishTierPlan(
 }
 
 /**
+ * Pieces whose rolls are exchanged until no exchange helps: each rarity's among its own, where a
+ * roll is worth the same on every piece
+ */
+function refineOnPieces(
+  problem: KqmProblem,
+  { specs, mixed, idx5, idx4, packer5, packer4, placed, allPacker }: TierParts,
+  wanted: readonly number[],
+  baseStats: Float64Array,
+  /** A piece's rolls of a substat to start from */
+  rollsOf: (piece: number, substat: number) => number
+): KqmPiece[] {
+  const parts =
+    mixed && packer4
+      ? [
+          { packer: packer5, at: idx5 },
+          { packer: packer4, at: idx4 },
+        ]
+      : [{ packer: allPacker, at: specs.map((_, i) => i) }]
+  const size = wanted.length
+  const counts = new Int32Array(size * parts.length)
+  const own = parts.map((_, p) => counts.subarray(p * size, (p + 1) * size))
+  parts.forEach(({ at }, p) => {
+    for (const i of at)
+      wanted.forEach((j, k) => {
+        own[p][k] += Math.round(rollsOf(i, j) / specs[i].scale)
+      })
+  })
+  const columns = parts.flatMap(() =>
+    wanted.map((j) => problem.columnOf(allSubstatKeys[j]))
+  )
+  const steps = parts.flatMap(({ at }) =>
+    wanted.map(
+      (j) =>
+        kqmRollValue(allSubstatKeys[j], problem.standard) * specs[at[0]].scale
+    )
+  )
+  const stats = new Float64Array(baseStats)
+  columns.forEach((column, k) => {
+    if (column >= 0) stats[column] += counts[k] * steps[k]
+  })
+  refineRollVector(
+    problem,
+    baseStats,
+    stats,
+    counts,
+    columns,
+    steps,
+    parts.flatMap(({ packer }) => Array.from(packer.maxRolls)),
+    parts.length === 1
+      ? allPacker.isPackable
+      : () =>
+          placed.fits(own[0], own[1]) &&
+          parts.every(({ packer }, p) => packer.isPackable(own[p])),
+    scoreAt(problem, stats),
+    size
+  )
+  const layout: KqmPiece[] = []
+  parts.forEach(({ packer, at }, p) => {
+    packer.buildLayout(own[p]).forEach((piece, n) => {
+      layout[at[n]] = piece
+    })
+  })
+  return layout
+}
+
+/**
  * A tier's rolls for these sets and main stats, piece by piece so that every piece is one the
  * game can make: greedily the wanted line or upgrade (on a piece's wanted line) that helps most,
  * the requirements first; then refined across pieces via roll-vector 1-for-1 and 2-for-2 exchanges
@@ -200,7 +319,7 @@ export function placeTierRolls(
   const value = allSubstatKeys.map((k) => kqmRollValue(k, problem.standard))
   const column = allSubstatKeys.map((k) => problem.columnOf(k))
   const tierWanted = tierStats(problem, tier)
-  const { wanted, wantedIndices, wantedMask, lo, hi } = tierWanted
+  const { wanted, wantedIndices, lo, hi } = tierWanted
   const specs = pieceSpecs(
     sets,
     mains,
@@ -368,35 +487,16 @@ export function placeTierRolls(
   score = scoreAt(problem, stats)
 
   if (refine && feasible) {
-    if (isUniformPieces(specs, wantedMask)) {
-      const packer = createTierPacker(
-        specs,
-        wantedIndices,
-        packerBounds(tierWanted, wantedIndices)
-      )
-      const scale = specs[0].scale
-      const counts = new Int32Array(wantedIndices.length)
-      for (let i = 0; i < layout.length; i++)
-        for (let k = 0; k < wantedIndices.length; k++)
-          counts[k] += Math.round(current[i][wantedIndices[k]] / scale)
-      const wCols = wantedIndices.map((j) => column[j])
-      const wSteps = wantedIndices.map((j) => value[j] * scale)
-      const rStats = new Float64Array(baseStats)
-      for (let k = 0; k < wantedIndices.length; k++)
-        if (wCols[k] >= 0) rStats[wCols[k]] += counts[k] * wSteps[k]
-      score = refineRollVector(
+    const parts = tierParts(tier, tierWanted, sets, mains, mainValues)
+    if (parts.uniform) {
+      const packed = refineOnPieces(
         problem,
+        parts,
+        wantedIndices,
         baseStats,
-        rStats,
-        counts,
-        wCols,
-        wSteps,
-        packer.maxRolls,
-        packer.isPackable,
-        scoreAt(problem, rStats)
+        (i, j) => current[i][j]
       )
-      const packed = packer.buildLayout(counts)
-      for (let i = 0; i < layout.length; i++) setPiece(i, packed[i], true)
+      packed.forEach((piece, i) => setPiece(i, piece, true))
       score = scoreAt(problem, stats)
     } else {
       score = refineTierCrossPiece(

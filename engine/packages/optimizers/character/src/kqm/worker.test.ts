@@ -91,9 +91,16 @@ describe('KQM search pool', () => {
     lastSet() {
       return this.sets.at(-1)!
     }
-    /** Answers the oldest search it still has */
-    reply(type: 'done' | 'missing' = 'done') {
-      this.listener({ data: { type, id: this.sets[this.answered++].id } })
+    /** Searches it still has */
+    get waiting() {
+      return this.sets.length - this.answered
+    }
+    /** Answers the oldest search it still has, as one that took so long (ms) */
+    reply(type: 'done' | 'missing' = 'done', took = 20) {
+      const { id } = this.sets[this.answered++]
+      this.listener({
+        data: type === 'done' ? { type, id, took } : { type, id },
+      })
     }
   }
   const problem = {
@@ -139,14 +146,14 @@ describe('KQM search pool', () => {
       releaseKqmWorkers()
       workers.length = 0
       const exact = queueKqmSetTasks(
-        Array.from({ length: 3 }, () => ({ ...task, exact: true })),
+        Array.from({ length: 4 }, () => ({ ...task, exact: true })),
         values,
         () => false
       )
-      expect(workers).toHaveLength(2)
+      // (the browser does not tell the device's memory: no more than for other searches)
+      expect(workers).toHaveLength(3)
       expect(workers[0].lastSet().exact).toBe(true)
-      workers[0].reply()
-      workers[1].reply()
+      for (const slot of workers) slot.reply()
       workers[0].reply()
       await Promise.all(exact)
     } finally {
@@ -160,7 +167,7 @@ describe('KQM search pool', () => {
     const { kqmProblem } = await import('./problem.js')
     workers.length = 0
     vi.stubGlobal('Worker', FakeWorker)
-    vi.stubGlobal('navigator', { hardwareConcurrency: 8 })
+    vi.stubGlobal('navigator', { hardwareConcurrency: 8, deviceMemory: 8 })
     try {
       FakeWorker.quick = false
       prepareKqmWorkers()
@@ -185,16 +192,79 @@ describe('KQM search pool', () => {
       workers[1].reply()
       await Promise.all(all)
       expect(sent()).toEqual([0, 4, 2])
-      // (nothing waits behind an exact search: two of them at once)
-      workers[0].loaded()
-      const exact = submit(3, true)
-      expect(sent()).toEqual([1, 5, 2])
-      workers[1].reply()
-      expect(sent()).toEqual([1, 6, 2])
-      for (const w of [0, 1]) workers[w].reply()
-      await Promise.all(exact)
     } finally {
       FakeWorker.quick = true
+      releaseKqmWorkers()
+      vi.unstubAllGlobals()
+    }
+  })
+  it('gives a worker a problem it has, else one that none has yet', async () => {
+    const { prepareKqmWorkers, queueKqmSetTasks, releaseKqmWorkers } =
+      await import('./pool.js')
+    const { kqmProblem } = await import('./problem.js')
+    workers.length = 0
+    vi.stubGlobal('Worker', FakeWorker)
+    vi.stubGlobal('navigator', { hardwareConcurrency: 8 })
+    try {
+      prepareKqmWorkers()
+      const local = kqmProblem(problem)
+      const all = queueKqmSetTasks(
+        ['a', 'a', 'a', 'b'].map((id) => ({
+          problem: { ...problem, id },
+          local,
+          sets: {},
+          mains: [],
+        })),
+        {},
+        () => false
+      )
+      const ids = workers.map((w) => w.sets.map((m) => m.problem.id))
+      expect(ids).toEqual([['a', 'a'], ['b'], ['a']])
+      for (const w of [0, 0, 1, 2]) workers[w].reply()
+      await Promise.all(all)
+    } finally {
+      releaseKqmWorkers()
+      vi.unstubAllGlobals()
+    }
+  })
+  it('starts more workers for long searches that prove their rolls, and sends short ones ahead', async () => {
+    vi.resetModules()
+    const { queueKqmSetTasks, releaseKqmWorkers } = await import('./pool.js')
+    const { kqmProblem } = await import('./problem.js')
+    workers.length = 0
+    vi.stubGlobal('Worker', FakeWorker)
+    vi.stubGlobal('navigator', { hardwareConcurrency: 8, deviceMemory: 8 })
+    try {
+      const local = kqmProblem(problem)
+      const submit = (count: number) =>
+        queueKqmSetTasks(
+          Array.from({ length: count }, () => ({
+            problem,
+            local,
+            sets: {},
+            mains: [],
+            exact: true,
+          })),
+          {},
+          () => false
+        )
+      const waiting = () => workers.map((w) => w.waiting)
+      const answerAll = async (all: Promise<unknown>[], took: number) => {
+        while (waiting().some(Boolean))
+          for (const w of workers) if (w.waiting) w.reply('done', took)
+        await Promise.all(all)
+      }
+      // (as many wait as three workers do in a moment: nothing waits behind one)
+      const few = submit(9)
+      expect(waiting()).toEqual([1, 1, 1])
+      await answerAll(few, 20)
+      const many = submit(60)
+      expect(waiting()).toEqual([1, 1, 1, 1, 1])
+      await answerAll(many, 1)
+      const short = submit(10)
+      expect(waiting()).toEqual([2, 2, 2, 2, 2])
+      await answerAll(short, 1)
+    } finally {
       releaseKqmWorkers()
       vi.unstubAllGlobals()
     }

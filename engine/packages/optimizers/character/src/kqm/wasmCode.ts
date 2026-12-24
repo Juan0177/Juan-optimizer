@@ -43,6 +43,7 @@ export class WasmCode {
 
 const GET = 0x20
 const SET = 0x21
+const TEE = 0x22
 const F64_CONST = 0x44
 
 /** How a function calculates: one number at a time, or two (`wide`) */
@@ -118,5 +119,10 @@ export const getLocal = (code: WasmCode, local: number) => {
 }
 export const setLocal = (code: WasmCode, local: number) => {
   code.byte(SET)
+  code.unsigned(local)
+}
+/** Keeps the value on the stack, too */
+export const teeLocal = (code: WasmCode, local: number) => {
+  code.byte(TEE)
   code.unsigned(local)
 }

@@ -153,6 +153,7 @@ async function runKqm({
     cancelled,
     descent,
     lastChange,
+    ownPlays,
     progress,
     rankings,
     searchArtifacts,
@@ -162,7 +163,7 @@ async function runKqm({
   const runRounds = createKqmRunRounds(runSettings, runProblems, runSearches, {
     isCancelled,
   })
-  const { descend, rankAll } = runRounds
+  const { descend, rankAll, widen } = runRounds
   const runAdoption = createKqmRunAdoption(
     runSettings,
     runProblems,
@@ -183,6 +184,8 @@ async function runKqm({
     missedOneCopy,
     missedPair,
     noteAdopted,
+    openAgain,
+    playAhead,
     rankOneCopy,
     replayFor,
     settlePlay,
@@ -209,7 +212,7 @@ async function runKqm({
   try {
     if (!inline && !from) {
       builders?.prepare()
-      prepareKqmWorkers(teamOpt.kqm?.fullSearch)
+      prepareKqmWorkers()
     }
     // the rotation at the KQM constellations, with no weapon or set effects yet (unless starting
     // from known scenario-base or refitted builds, so their fixed gear effects apply right away)
@@ -248,7 +251,21 @@ async function runKqm({
           : forward
       Object.assign(builds, start.state)
     }
-    await descend(1, maxRounds)
+    /** The rotation played with the builds as they are: what settled on another play is open again */
+    const replayBuilds = async () => {
+      if (!(await replayFor(builds, true))) return false
+      for (const ck of Object.keys(settled) as CharacterKey[])
+        delete settled[ck]
+      return true
+    }
+    // (the first round is on the play without gear: the next ones go on from the builds' own)
+    await descend(
+      1,
+      maxRounds,
+      comparison || from
+        ? undefined
+        : (round) => (round === 1 ? replayBuilds() : playAhead())
+    )
     // (a build of Custom's set substat rolls is made of pieces: one without found none that holds them)
     for (const { characterKey } of optimized) {
       const build = builds[characterKey]
@@ -270,13 +287,10 @@ async function runKqm({
       !refitted &&
       maxRounds > 0 &&
       r < maxReplays &&
-      (await replayFor(builds, true));
+      (await replayBuilds());
       r++
-    ) {
-      for (const ck of Object.keys(settled) as CharacterKey[])
-        delete settled[ck]
-      await descend(descent.rounds + 1, descent.rounds + maxRounds)
-    }
+    )
+      await descend(descent.rounds + 1, descent.rounds + maxRounds, playAhead)
     if (comparison) {
       const { characterKey, weapon, sets } = comparison
       const space = spaces.get(characterKey)
@@ -355,44 +369,64 @@ async function runKqm({
         comparison.onPreview(shown)
       }
     }
+    /** On with all a full run may use, once it has settled as a quick one; false: it had */
+    const goOnInFull = async () => {
+      if (!widen()) return false
+      openAgain()
+      await descend(
+        descent.rounds + 1,
+        descent.rounds + ADOPT_ROUNDS,
+        playAhead
+      )
+      return true
+    }
     // (from another run's builds: its rounds only, unless skipRankings still settles play)
     for (let pass = 0; !from || skipRankings; pass++) {
       // (played again with the builds as they are now, while that changes the play: the rankings
       // and the result count what the builds taken on do to it, not the play of the ones before)
       for (
         let r = 0;
-        !comparison &&
-        maxRounds > 0 &&
-        r < REPLAYS &&
-        (await replayFor(builds, true));
+        !comparison && maxRounds > 0 && r < REPLAYS && (await replayBuilds());
         r++
-      ) {
-        for (const ck of Object.keys(settled) as CharacterKey[])
-          delete settled[ck]
-        await descend(descent.rounds + 1, descent.rounds + ADOPT_ROUNDS)
-      }
+      )
+        await descend(
+          descent.rounds + 1,
+          descent.rounds + ADOPT_ROUNDS,
+          playAhead
+        )
       if (!comparison && maxRounds > 0) await settlePlay()
-      if (skipRankings) break
+      if (skipRankings) {
+        if (await goOnInFull()) continue
+        break
+      }
       const wentBack = !comparison && maxRounds > 0 && (await keepBestTeam())
       if (!wentBack) {
         await rankAll()
         await rankOneCopy()
       }
-      if (comparison || pass >= ADOPT_PASSES) break
-      // (the builds so far, with these rankings, while a better one is looked for: later
-      // rankings replace these, not change them)
-      if (onEarly) {
-        const early = finish()
-        if (early) onEarly({ ...early, rankings: { ...rankings } })
-      }
-      progress.begin('check', 3)
+      if (comparison) break
       let missed: Missed | undefined
-      for (const [i, look] of looks.entries()) {
-        await progress.report({}, i / looks.length)
-        missed = await look()
-        if (missed) break
+      if (pass < ADOPT_PASSES) {
+        // (the builds so far, with these rankings, while a better one is looked for: later
+        // rankings replace these, not change them)
+        if (onEarly) {
+          const early = finish()
+          if (early) onEarly({ ...early, rankings: { ...rankings } })
+        }
+        // (a full run has settled before: it seldom finds more)
+        progress.begin('check', runSettings.kqm.fullSearch ? 1.5 : 3)
+        for (const [i, look] of looks.entries()) {
+          await progress.report({}, i / looks.length)
+          missed = await look()
+          ownPlays.takeIn()
+          if (missed) break
+        }
       }
-      if (!missed || lostOnOwnPlay.has(gearId(missed.ck, missed.build))) break
+      if (!missed || lostOnOwnPlay.has(gearId(missed.ck, missed.build))) {
+        if (!(await goOnInFull())) break
+        pass = -1
+        continue
+      }
       // taken, and the rounds go on from there (the others' best builds may change with it)
       builds[missed.ck] = missed.build
       lastChange[missed.ck] = ++descent.changes
@@ -405,8 +439,13 @@ async function runKqm({
         lastChange[j] = ++descent.changes
         delete settled[j]
       }
+      await replayBuilds()
       await noteAdopted()
-      await descend(descent.rounds + 1, descent.rounds + ADOPT_ROUNDS)
+      await descend(
+        descent.rounds + 1,
+        descent.rounds + ADOPT_ROUNDS,
+        playAhead
+      )
     }
   } catch (e) {
     throw cancelled(e)

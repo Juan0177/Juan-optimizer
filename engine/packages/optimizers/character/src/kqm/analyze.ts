@@ -1,178 +1,18 @@
 import type { SubstatKey } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import { addLinTerm, createCanonicalizer, finalizeLin } from './analyzeCanon.js'
-import type { DagArg, DagStmt, FoldedNode } from './analyzeConvex.js'
+import type { DagArg as Arg, FoldedNode as Folded } from './analyzeConvex.js'
 import { createDominanceProver, resolveConvexAdd } from './analyzeConvex.js'
+import type { KqmFormulaDag } from './formulaDag.js'
+import type { KqmFormulaIR } from './formulaIR.js'
+import { graphOfDag } from './formulaIR.js'
+import { statsRead, throughRes } from './statsRead.js'
 
-const START = 'const x0=0'
-const RETURN = /;\nreturn \[([^\]]*)\]\s*$/
-
-const SUBSTAT_BIT: Partial<Record<string, number>> = Object.fromEntries(
-  allSubstatKeys.map((k, i) => [k, 1 << i])
-)
 const CR_IDX = allSubstatKeys.indexOf('critRate_')
 const CD_IDX = allSubstatKeys.indexOf('critDMG_')
+const bitOf = (key: SubstatKey) => 1 << allSubstatKeys.indexOf(key)
 const CR_BIT = 1 << CR_IDX
 const CD_BIT = 1 << CD_IDX
-
-type Arg = DagArg
-type Stmt = DagStmt
-type Folded = FoldedNode
-
-export interface KqmFormulaDag {
-  stmts: Stmt[]
-  outputs: Arg[]
-  nTerms: number
-  columns: readonly string[]
-  colSubBit: Int32Array
-}
-
-function parseArg(token: string, index: Map<string, number>): Arg | undefined {
-  if (token.startsWith('(') && token.endsWith(')')) {
-    const n = Number(token.slice(1, -1))
-    return Number.isFinite(n) ? { kind: 'const', value: n } : undefined
-  }
-  const id = index.get(token)
-  if (id !== undefined) return { kind: 'ref', id }
-  const n = Number(token)
-  return Number.isFinite(n) ? { kind: 'const', value: n } : undefined
-}
-
-function splitTopLevel(raw: string, sep: string): string[] {
-  const parts: string[] = []
-  let depth = 0
-  let start = 0
-  for (let i = 0; i < raw.length; i++) {
-    const ch = raw[i]
-    if (ch === '(') depth++
-    else if (ch === ')') depth--
-    else if (ch === sep && depth === 0) {
-      parts.push(raw.slice(start, i))
-      start = i + 1
-    }
-  }
-  parts.push(raw.slice(start))
-  return parts
-}
-
-function parseArgList(
-  raw: string,
-  sep: string,
-  index: Map<string, number>
-): Arg[] | undefined {
-  const parts = splitTopLevel(raw, sep)
-  const out: Arg[] = []
-  for (const p of parts) {
-    const a = parseArg(p, index)
-    if (!a) return undefined
-    out.push(a)
-  }
-  return out
-}
-
-/** Parses `precomputeSource` (already rewritten with `V[j]`) into a compact DAG for exact analysis. */
-export function parseFormulaDag(
-  arrayReads: string,
-  columns: readonly string[],
-  nTerms: number
-): KqmFormulaDag | undefined {
-  const at = arrayReads.indexOf(START)
-  const end = RETURN.exec(arrayReads)
-  if (at < 0 || !end || end.index < at) return undefined
-  const stmts: Stmt[] = []
-  const index = new Map<string, number>()
-
-  for (const line of arrayReads
-    .slice(at + START.length, end.index)
-    .split('\n')) {
-    if (!line) continue
-    const m = /^,(x\d+)=(.+)$/.exec(line)
-    if (!m || index.has(m[1])) return undefined
-    const [, name, expr] = m
-    let stmt: Stmt | undefined
-
-    const readMatch = /^V\[(\d+)\]$/.exec(expr)
-    if (readMatch) {
-      stmt = { op: 'read', col: Number(readMatch[1]) }
-    } else if (expr.startsWith('Math.min(') && expr.endsWith(')')) {
-      const args = parseArgList(expr.slice(9, -1), ',', index)
-      if (!args) return undefined
-      stmt = { op: 'min', args }
-    } else if (expr.startsWith('Math.max(') && expr.endsWith(')')) {
-      const args = parseArgList(expr.slice(9, -1), ',', index)
-      if (!args) return undefined
-      stmt = { op: 'max', args }
-    } else if (expr.startsWith('res(') && expr.endsWith(')')) {
-      const arg = parseArg(expr.slice(4, -1), index)
-      if (!arg) return undefined
-      stmt = { op: 'res', arg }
-    } else if (
-      expr.startsWith('(') &&
-      expr.includes('>=') &&
-      expr.includes(')?')
-    ) {
-      const qIdx = expr.indexOf(')?')
-      const cond = expr.slice(1, qIdx)
-      const geIdx = cond.indexOf('>=')
-      const rest = expr.slice(qIdx + 2)
-      const colonIdx = rest.indexOf(':')
-      if (geIdx < 0 || colonIdx < 0) return undefined
-      const val = parseArg(cond.slice(0, geIdx), index)
-      const thr = parseArg(cond.slice(geIdx + 2), index)
-      const pass = parseArg(rest.slice(0, colonIdx), index)
-      const fail = parseArg(rest.slice(colonIdx + 1), index)
-      if (!val || !thr || !pass || !fail) return undefined
-      stmt = { op: 'threshold', val, thr, pass, fail }
-    } else if (expr.includes('/(') && expr.endsWith(')')) {
-      const slash = expr.indexOf('/(')
-      const aStr = expr.slice(0, slash)
-      const inner = expr.slice(slash + 2, -1)
-      if (!inner.startsWith(`${aStr}+`)) return undefined
-      const bStr = inner.slice(aStr.length + 1)
-      const a = parseArg(aStr, index)
-      const b = parseArg(bStr, index)
-      if (!a || !b) return undefined
-      stmt = { op: 'sum_frac', a, b }
-    } else if (expr.includes('*')) {
-      const args = parseArgList(expr, '*', index)
-      if (!args) return undefined
-      stmt = { op: 'mul', args }
-    } else if (expr.includes('+')) {
-      const args = parseArgList(expr, '+', index)
-      if (!args) return undefined
-      stmt = { op: 'add', args }
-    } else {
-      const a = parseArg(expr, index)
-      if (!a) return undefined
-      stmt = { op: 'add', args: [a] }
-    }
-
-    index.set(name, stmts.length)
-    stmts.push(stmt)
-  }
-
-  const outputs = parseArgList(end[1], ',', index)
-  if (!outputs || outputs.length < nTerms) return undefined
-  return formulaDag(stmts, outputs, columns, nTerms)
-}
-
-export function formulaDag(
-  stmts: Stmt[],
-  outputs: Arg[],
-  columns: readonly string[],
-  nTerms: number
-): KqmFormulaDag {
-  const colSubBit = new Int32Array(columns.length)
-  for (let j = 0; j < columns.length; j++)
-    colSubBit[j] = SUBSTAT_BIT[columns[j]] ?? 0
-  return { stmts, outputs, nTerms, columns, colSubBit }
-}
-
-function evalRes(r: number): number {
-  if (r < 0) return 1 - r / 2
-  if (r >= 0.75) return 1 / (r * 4 + 1)
-  return 1 - r
-}
 
 export interface KqmFormulaAnalysis {
   /** Bitmask (in `allSubstatKeys` order) of substats affecting any damage term. */
@@ -198,61 +38,115 @@ const FLAT_PAIRS: readonly [SubstatKey, SubstatKey][] = [
 const rangeOf = (f: Folded): [number, number] =>
   f.kind === 'const' ? [f.value, f.value] : [f.lo, f.hi]
 
-const analysisCache = new WeakMap<
-  KqmFormulaDag,
-  Map<string, KqmFormulaAnalysis>
->()
+/** A formula's proofs so far, by its sets and the rolls' values */
+interface KnownAnalyses {
+  graph: KqmFormulaIR
+  /** The columns that are no artifact's stat: the sets' */
+  sets: readonly number[]
+  bySets: Map<string, KqmFormulaAnalysis>
+  /** For any sets, by the rolls' values */
+  forAny: Map<string, KqmFormulaAnalysis>
+  last?: {
+    sets: readonly number[]
+    rollValue: readonly number[]
+    analysis: KqmFormulaAnalysis
+  }
+}
+const analysisCache = new WeakMap<KqmFormulaDag, KnownAnalyses>()
+const ANALYSES_KEPT = 64
+
+const sameNumbers = (a: readonly number[], b: readonly number[]) =>
+  a.length === b.length && a.every((x, i) => x === b[i])
+
+/** What is proven for any sets, of the substats that count with these */
+function withSets(
+  proven: KqmFormulaAnalysis,
+  read: ReturnType<typeof statsRead>
+): KqmFormulaAnalysis {
+  // (the proof also leaves out what adds up to nothing)
+  const damageMask = proven.damageMask & read.damage
+  const constraintMask = proven.constraintMask & read.needs
+  const nonMonoMask = proven.nonMonoMask & (damageMask | constraintMask)
+  const flatDominatedBy: KqmFormulaAnalysis['flatDominatedBy'] = {}
+  for (const [flat, percent] of FLAT_PAIRS) {
+    const flatBit = bitOf(flat)
+    const both = flatBit | bitOf(percent)
+    if (
+      proven.flatDominatedBy[flat] &&
+      (damageMask & both) === both &&
+      !(constraintMask & flatBit)
+    )
+      flatDominatedBy[flat] = percent
+  }
+  return {
+    damageMask,
+    constraintMask,
+    nonMonoMask,
+    monotone: nonMonoMask === 0,
+    flatDominatedBy,
+    critConcave: proven.critConcave,
+  }
+}
 
 /**
- * Constant-folds all non-substat columns (`baseStats` for fixed sets/main-stats, with substats
- * kept symbolic over `[baseStats[col], +inf)`) and proves exact structural properties.
- *
- * When every substat base value is non-negative, caches the analysis proven over `[0, +inf)` per
- * `(dag, non-substat base values, rollValue)`: any monotonicity / dominance property proven over
- * `[0, +inf)` holds identically over every tighter `[baseStats[col], +inf)`.
+ * Proves exact structural properties of a formula, for all substats, main stats and sets of 0 or
+ * more: what is proven there holds for each set and main stat choice, so that one proof serves
+ * them all. (With a stat under 0 it is proven for these stats alone.)
  */
 export function analyzeKqmFormula(
   dag: KqmFormulaDag,
   baseStats: Float64Array,
-  rollValue: readonly number[]
+  rollValue: readonly number[],
+  /** The same formula as a graph, where there is one */
+  graph?: KqmFormulaIR
 ): KqmFormulaAnalysis {
-  const { colSubBit } = dag
-  let allSubNonNeg = true
-  for (let j = 0; j < colSubBit.length; j++) {
-    if (colSubBit[j] && baseStats[j] < 0) {
-      allSubNonNeg = false
-      break
+  const { colSubBit, mainOnly } = dag
+  let known = analysisCache.get(dag)
+  if (!known) {
+    const sets = mainOnly.flatMap((main, j) => (main || colSubBit[j] ? [] : j))
+    known = {
+      graph: graph ?? graphOfDag(dag),
+      sets,
+      bySets: new Map(),
+      forAny: new Map(),
     }
+    analysisCache.set(dag, known)
   }
-  if (allSubNonNeg) {
-    let byNonSub = analysisCache.get(dag)
-    if (!byNonSub) {
-      byNonSub = new Map()
-      analysisCache.set(dag, byNonSub)
+  for (let j = 0; j < colSubBit.length; j++)
+    if (baseStats[j] < 0)
+      return analyzeKqmFormulaCore(dag, baseStats, rollValue)
+  const sets = known.sets.map((j) => baseStats[j])
+  const { last, bySets, forAny } = known
+  if (
+    last &&
+    sameNumbers(last.sets, sets) &&
+    sameNumbers(last.rollValue, rollValue)
+  )
+    return last.analysis
+  const rolls = `${rollValue}`
+  const key = `${sets}|${rolls}`
+  let analysis = bySets.get(key)
+  if (!analysis) {
+    let proven = forAny.get(rolls)
+    if (!proven) {
+      const least = new Float64Array(baseStats.length)
+      proven = analyzeKqmFormulaCore(dag, least, rollValue, true)
+      forAny.set(rolls, proven)
     }
-    const parts: number[] = []
-    for (let j = 0; j < colSubBit.length; j++)
-      if (!colSubBit[j]) parts.push(baseStats[j])
-    for (let i = 0; i < rollValue.length; i++) parts.push(rollValue[i])
-    const key = parts.join(',')
-    let cached = byNonSub.get(key)
-    if (!cached) {
-      const zeroSubBase = new Float64Array(baseStats.length)
-      for (let j = 0; j < colSubBit.length; j++)
-        if (!colSubBit[j]) zeroSubBase[j] = baseStats[j]
-      cached = analyzeKqmFormulaCore(dag, zeroSubBase, rollValue)
-      if (byNonSub.size >= 64) byNonSub.clear()
-      byNonSub.set(key, cached)
-    }
-    if (cached.monotone) return cached
+    analysis = withSets(proven, statsRead(known.graph, dag.nTerms, baseStats))
+    if (bySets.size >= ANALYSES_KEPT) bySets.clear()
+    bySets.set(key, analysis)
   }
-  return analyzeKqmFormulaCore(dag, baseStats, rollValue)
+  known.last = { sets, rollValue: [...rollValue], analysis }
+  return analysis
 }
 
 function analyzeKqmFormulaCore(
   dag: KqmFormulaDag,
   baseStats: Float64Array,
-  rollValue: readonly number[]
+  rollValue: readonly number[],
+  /** Whatever the sets and the main stats that are no substat are */
+  any = false
 ): KqmFormulaAnalysis {
   const { stmts, outputs, nTerms, colSubBit } = dag
   const n = stmts.length
@@ -273,6 +167,28 @@ function analyzeKqmFormulaCore(
 
   const isConst = (f: Folded): f is { kind: 'const'; value: number } =>
     f.kind === 'const'
+
+  /** The stats a node may rise with, as far as proven (`nonMonoMask`: those it may fall with) */
+  const mayRise = (arg: Arg): number => {
+    const f = getArg(arg)
+    if (f.kind === 'const' || arg.kind === 'const') return 0
+    if (f.kind === 'op') {
+      const s = stmts[arg.id]
+      return s.op === 'min' || s.op === 'max'
+        ? s.args.reduce((mask, a) => mask | mayRise(a), 0)
+        : f.mask
+    }
+    let mask = 0
+    for (const [k, w] of f.terms) {
+      if (k < 0) mask |= w > 0 ? 1 << (-k - 1) : 0
+      else {
+        const child = folded[k]
+        if (child.kind === 'const') continue
+        mask |= w < 0 ? child.nonMonoMask : mayRise({ kind: 'ref', id: k })
+      }
+    }
+    return mask
+  }
 
   const liveDeps: number[][] = new Array(n)
   const boundaryLinByStmt: number[][] = new Array(n)
@@ -359,6 +275,15 @@ function analyzeKqmFormulaCore(
             hi: Number.POSITIVE_INFINITY,
           }
           canon.internLin(i, 0, terms)
+        } else if (any) {
+          folded[i] = {
+            kind: 'op',
+            mask: 0,
+            nonMonoMask: 0,
+            lo: 0,
+            hi: Number.POSITIVE_INFINITY,
+            critKind: 'none',
+          }
         } else {
           folded[i] = { kind: 'const', value: baseStats[s.col] }
         }
@@ -393,7 +318,7 @@ function analyzeKqmFormulaCore(
           canon.internConvexAdd(i, c, terms)
           break
         }
-        const lin = finalizeLin(c, terms, folded, subMin)
+        const lin = finalizeLin(c, terms, folded, subMin, stmts)
         folded[i] = lin
         if (lin.kind === 'lin') {
           const deps: number[] = []
@@ -424,7 +349,13 @@ function analyzeKqmFormulaCore(
           if (f.kind === 'lin') {
             const terms = new Map<number, number>()
             for (const [k, w] of f.terms) addLinTerm(terms, k, w * constFactor)
-            const lin = finalizeLin(f.c * constFactor, terms, folded, subMin)
+            const lin = finalizeLin(
+              f.c * constFactor,
+              terms,
+              folded,
+              subMin,
+              stmts
+            )
             folded[i] = lin
             if (lin.kind === 'lin') {
               const deps: number[] = []
@@ -437,7 +368,7 @@ function analyzeKqmFormulaCore(
           if (a.kind === 'ref') {
             const cid = canon.id[a.id]
             const terms = new Map<number, number>([[cid, constFactor]])
-            const lin = finalizeLin(0, terms, folded, subMin)
+            const lin = finalizeLin(0, terms, folded, subMin, stmts)
             folded[i] = lin
             liveDeps[i] = [cid]
             if (lin.kind === 'lin') canon.internLin(i, lin.c, lin.terms)
@@ -505,7 +436,7 @@ function analyzeKqmFormulaCore(
           ? Number.POSITIVE_INFINITY
           : Number.NEGATIVE_INFINITY
         let hasConst = false
-        const dynArgs: Arg[] = []
+        const open: Arg[] = []
         for (const a of s.args) {
           const f = getArg(a)
           if (f.kind === 'const') {
@@ -513,8 +444,13 @@ function analyzeKqmFormulaCore(
             constAcc = isMin
               ? Math.min(constAcc, f.value)
               : Math.max(constAcc, f.value)
-          } else dynArgs.push(a)
+          } else open.push(a)
         }
+        // (what is never under a cap, or never over a floor, does not count)
+        const dynArgs = open.filter((a) => {
+          const [lo, hi] = rangeOf(getArg(a))
+          return !hasConst || !(isMin ? lo >= constAcc : hi <= constAcc)
+        })
         if (dynArgs.length === 0) {
           folded[i] = { kind: 'const', value: constAcc }
           break
@@ -609,18 +545,22 @@ function analyzeKqmFormulaCore(
       case 'res': {
         const a = getArg(s.arg)
         if (isConst(a)) {
-          folded[i] = { kind: 'const', value: evalRes(a.value) }
+          folded[i] = { kind: 'const', value: throughRes(a.value) }
           break
         }
         const deps: number[] = []
         recordConsumed(i, s.arg, deps)
         liveDeps[i] = deps
+        // (it falls as RES rises: a stat that only lowers RES only adds damage)
         folded[i] = {
           kind: 'op',
           mask: a.mask,
-          nonMonoMask: a.mask,
-          lo: 0,
-          hi: Number.POSITIVE_INFINITY,
+          nonMonoMask: mayRise(s.arg),
+          lo: a.hi === Number.POSITIVE_INFINITY ? 0 : throughRes(a.hi),
+          hi:
+            a.lo === Number.NEGATIVE_INFINITY
+              ? Number.POSITIVE_INFINITY
+              : throughRes(a.lo),
           critKind: a.mask & (CR_BIT | CD_BIT) ? 'bad' : 'none',
         }
         canon.internOp(i, s)

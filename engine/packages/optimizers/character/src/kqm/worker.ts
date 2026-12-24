@@ -37,6 +37,7 @@ self.onmessage = ({ data }: MessageEvent<KqmWorkerCommand>) => {
       mainValues = data.mainValues
       return
     case 'set': {
+      const start = performance.now()
       let result: KqmSetSearch | undefined
       try {
         // (a problem that does not compile fails its own search, not the worker)
@@ -59,7 +60,8 @@ self.onmessage = ({ data }: MessageEvent<KqmWorkerCommand>) => {
         postMessage({ type: 'error', id: data.id, message: String(e) })
         return
       }
-      postMessage({ type: 'done', id: data.id, result })
+      const took = performance.now() - start
+      postMessage({ type: 'done', id: data.id, result, took })
     }
   }
 }

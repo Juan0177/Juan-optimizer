@@ -16,17 +16,106 @@ export function addLinTerm(
   else terms.set(key, next)
 }
 
+/** What an argument is without what a number adds to it, and that number */
+function partsOf(arg: DagArg, folded: readonly FoldedNode[]) {
+  if (arg.kind === 'const') return { by: arg.value, terms: new Map() }
+  const f = folded[arg.id]
+  return f.kind === 'const'
+    ? { by: f.value, terms: new Map() }
+    : f.kind === 'lin'
+      ? { by: f.c, terms: f.terms }
+      : { by: 0, terms: new Map([[arg.id, 1]]) }
+}
+
+const sameTerms = (
+  a: ReadonlyMap<number, number>,
+  b: ReadonlyMap<number, number>
+) => a.size === b.size && [...a].every(([key, w]) => b.get(key) === w)
+
+/**
+ * What `a - b` lies between, where both are the least (or the most) of the same things, but for a
+ * number added to each: as far apart as those numbers at most. (A capped buff less itself with
+ * less of the stat it grows with, which can only be more than nothing.)
+ */
+function capsApart(
+  a: number,
+  b: number,
+  stmts: readonly DagStmt[],
+  folded: readonly FoldedNode[]
+): [number, number] | undefined {
+  const [first, second] = [stmts[a], stmts[b]]
+  if (first.op !== 'min' && first.op !== 'max') return undefined
+  if (second.op !== first.op || first.args.length !== second.args.length)
+    return undefined
+  const left = second.args.map((arg) => partsOf(arg, folded))
+  let [lo, hi] = [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]
+  for (const arg of first.args) {
+    const own = partsOf(arg, folded)
+    const at = left.findIndex(({ terms }) => sameTerms(terms, own.terms))
+    if (at < 0) return undefined
+    const [{ by }] = left.splice(at, 1)
+    lo = Math.min(lo, own.by - by)
+    hi = Math.max(hi, own.by - by)
+  }
+  return [lo, hi]
+}
+
+/**
+ * The terms of a sum that are taken from others like them (`capsApart`): what each pair lies
+ * between, and the weight those terms have left (`alone`)
+ */
+function pairedCaps(
+  terms: ReadonlyMap<number, number>,
+  folded: readonly FoldedNode[],
+  stmts?: readonly DagStmt[]
+) {
+  const alone = new Map<number, number>()
+  const together: [number, number][] = []
+  const capped = (key: number) =>
+    key >= 0 && (stmts?.[key].op === 'min' || stmts?.[key].op === 'max')
+  for (const [taken, less] of terms) {
+    if (less >= 0 || !stmts || !capped(taken)) continue
+    for (const [from, more] of terms) {
+      const own = alone.get(from) ?? more
+      const other = alone.get(taken) ?? less
+      if (own <= 0 || other >= 0 || !capped(from)) continue
+      const [a, b] = [folded[from], folded[taken]]
+      if (a.kind === 'const' || b.kind === 'const') continue
+      const apart = capsApart(from, taken, stmts, folded)
+      if (!apart) continue
+      const w = Math.min(own, -other)
+      together.push([
+        w * Math.max(apart[0], a.lo - b.hi),
+        w * Math.min(apart[1], a.hi - b.lo),
+      ])
+      alone.set(from, own - w)
+      alone.set(taken, other + w)
+    }
+  }
+  return { alone, together }
+}
+
+/**
+ * A sum of numbers, stats and other steps, and what it lies between (`stmts`: also by what two of
+ * them, one taken from the other, have in common)
+ */
 export function finalizeLin(
   c: number,
   terms: Map<number, number>,
   folded: readonly FoldedNode[],
-  subMin: Float64Array
+  subMin: Float64Array,
+  stmts?: readonly DagStmt[]
 ): FoldedNode {
   if (terms.size === 0) return { kind: 'const', value: c }
   let mask = 0
   let nonMonoMask = 0
   let lo = c
   let hi = c
+  const { alone, together } = pairedCaps(terms, folded, stmts)
+  for (const [pairLo, pairHi] of together) {
+    lo += pairLo
+    hi += pairHi
+  }
   for (const [key, w] of terms) {
     if (key < 0) {
       const subIdx = -key - 1
@@ -54,10 +143,12 @@ export function finalizeLin(
         continue
       }
       mask |= node.mask
-      const [nLo, nHi] = mulRange(w, node.lo, node.hi)
+      nonMonoMask |= w < 0 ? node.mask : node.nonMonoMask
+      const rest = alone.get(key) ?? w
+      if (rest === 0) continue
+      const [nLo, nHi] = mulRange(rest, node.lo, node.hi)
       lo = Number.isNaN(lo + nLo) ? Number.NEGATIVE_INFINITY : lo + nLo
       hi = Number.isNaN(hi + nHi) ? Number.POSITIVE_INFINITY : hi + nHi
-      nonMonoMask |= w < 0 ? node.mask : node.nonMonoMask
     }
   }
   return { kind: 'lin', c, terms, mask, nonMonoMask, lo, hi }

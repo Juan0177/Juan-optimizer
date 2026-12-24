@@ -148,6 +148,30 @@
             "kind": "juanlab",
             "items": [
               "**Find the best teams**, in Team optimize and KQM Theorycrafting: characters with a weapon and 5 artifacts join with their own build, unchanged, the others with a TC build at the rolls you choose. A result can be saved as a new team, with its rotation."
+              ]
+            }
+          ]
+        },
+        {
+          "date": "2026-12-24",
+        "title": "Update to Stellar Optimizer 1.114.2",
+        "summary": "Stellar Optimizer 1.114.2 arrives: KQM's Full mode does far less work and finds the same builds, and a run gives the same results whatever order its searches finish in.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "KQM Full settles on each member's contenders first, as Quick does, and only then tries every weapon and set with proven rolls: the same builds with less work.",
+              "Builds are scored much faster (leaner WebAssembly) and KQM works on more at once: up to 1.4 times faster in the browser.",
+              "With the artifact standards (Casual to Custom), sets with 4★ pieces and Custom's limits are searched much faster.",
+              "On devices with 8 GB of memory, searches that prove their rolls use more workers."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Two runs of the same team could come out up to 1% apart: a run now finds the same builds whatever order its searches finish in.",
+              "Where the rotation depends on the team's stats (tracked HP), builds near the best are played with their very gear: they could be up to 3% off before.",
+              "A set's search counts only the stats its own formulas read: with the artifact standards, random rolls could cost up to 0.3% of the damage."
             ]
           }
         ]

@@ -19,11 +19,14 @@ function expectForward(steps: readonly Report[]) {
 }
 
 describe('createKqmRunProgress', () => {
-  const follow = (setting: { full?: boolean; ranks?: boolean } = {}) => {
+  const follow = (
+    setting: { full?: boolean; ranks?: boolean; settling?: () => boolean } = {}
+  ) => {
     const steps: Report[] = []
     const progress = createKqmRunProgress({
       full: false,
       ranks: true,
+      members: 4,
       ...setting,
       onStep: (step) => void steps.push(step),
     })
@@ -60,6 +63,34 @@ describe('createKqmRunProgress', () => {
         progress.report()
       }
     expect(stagesOf(steps)).toEqual(['find', 'improve', 'rank', 'check'])
+    expectForward(steps)
+  })
+
+  it('only improves builds while a full run settles on its contenders, whatever it ranks then', () => {
+    let settling = true
+    const { steps, progress } = follow({ full: true, settling: () => settling })
+    const pass = () => {
+      for (let i = 0; i < 4; i++) {
+        progress.begin('improve', 8 - i)
+        progress.report()
+      }
+      progress.begin('rank', 1)
+      progress.report()
+      progress.begin('check', 3)
+      progress.report()
+    }
+    progress.begin('find', 1)
+    progress.report()
+    for (let i = 0; i < 6; i++) pass()
+    expect(stagesOf(steps)).toEqual(['find', 'improve'])
+    expect(progress.checking()).toBe(false)
+    const settled = steps.at(-1)!
+    // (there is room left for the round with everything it may use)
+    expect(settled.covers).toBeGreaterThan(0)
+    settling = false
+    pass()
+    expect(stagesOf(steps)).toEqual(['find', 'improve', 'rank', 'check'])
+    expect(progress.checking()).toBe(true)
     expectForward(steps)
   })
 
@@ -113,10 +144,15 @@ describe('a KQM run’s progress', () => {
     return { database, teamId, teamOpt: settings, gender: 'F' as const }
   }
 
-  it('goes through its stages once and ends on the damage of the builds it gives', async () => {
+  it.each([
+    false,
+    true,
+  ])('goes through its stages once and ends on the damage of the builds it gives (full: %s)', async (fullSearch) => {
     const steps: KqmStep[] = []
+    const settings = small()
+    settings.teamOpt.kqm!.fullSearch = fullSearch
     const result = (await optimizeTeamKqm({
-      ...small(),
+      ...settings,
       onStep: (step) => void steps.push(step),
     }))!
     expect(stagesOf(steps)).toEqual(['find', 'improve', 'rank', 'check'])

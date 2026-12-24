@@ -148,6 +148,30 @@
             "kind": "juanlab",
             "items": [
               "**Trova i team migliori**, in Team optimize e in KQM Theorycrafting: chi ha un'arma e 5 manufatti entra con la sua build, invariata, gli altri con una build TC ai roll che scegli. Un risultato si salva come nuovo team, con la sua rotazione."
+              ]
+            }
+          ]
+        },
+        {
+          "date": "2026-12-24",
+        "title": "Aggiornamento a Stellar Optimizer 1.114.2",
+        "summary": "Arriva la versione 1.114.2 di Stellar Optimizer: KQM in modalità Completa lavora molto meno e trova le stesse build, e un'esecuzione dà gli stessi risultati in qualunque ordine finiscano le sue ricerche.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "KQM Completa sceglie prima i candidati di ogni membro, come la Rapida, e solo dopo prova tutte le armi e i set con i tiri dimostrati: stesse build con meno lavoro.",
+              "Le build si valutano molto più in fretta (WebAssembly più compatto) e KQM fa più lavoro in parallelo: fino a 1,4 volte più veloce nel browser.",
+              "Con gli standard dei manufatti (da Casual a Personalizzato) i set con pezzi 4★ e i limiti di Personalizzato si cercano molto più in fretta.",
+              "Su dispositivi con 8 GB di memoria le ricerche che dimostrano i tiri usano più worker."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Due esecuzioni della stessa squadra potevano dare risultati diversi fino all'1%: ora una corsa trova le stesse build in qualunque ordine finiscano le ricerche.",
+              "Dove la rotazione dipende dalle statistiche della squadra (PS tracciati), le build vicine alla migliore si giocano con il loro equipaggiamento vero: prima potevano sbagliare fino al 3%.",
+              "La ricerca di un set conta solo le statistiche lette dalle sue formule: con gli standard dei manufatti i tiri casuali potevano costare fino allo 0,3% del danno."
             ]
           }
         ]

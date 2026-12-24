@@ -60,6 +60,7 @@ export function createKqmRunAdoption(
   } = runSettings
   const {
     bonusStats,
+    builder,
     builds,
     characters,
     conditionalOverrides,
@@ -79,15 +80,17 @@ export function createKqmRunAdoption(
   } = runProblems
   const {
     descent,
+    effort,
     judgeRough,
     lastChange,
+    bare,
     lastRead,
     lastReplayed,
     narrowed,
+    ownPlays,
     playBuilds,
     problemFor,
     progress,
-    quick,
     rankings,
     screenedOut,
     searchArtifacts,
@@ -197,15 +200,16 @@ export function createKqmRunAdoption(
               await searchArtifacts(ck, weapon, builds, {
                 setsList: [build.sets],
                 setsKept: 1,
+                itself: true,
               })
             )[0],
           score
         )
         let found: Missed | undefined
-        for (const { build, score: found1, rough } of results) {
+        for (const { build, score: found1, rough, itself } of results) {
           if (rough) continue
           // (with the teammates whose ER requirement its weapon changes searched again)
-          const withTeam = await settleTeammates(ck, build, builds)
+          const withTeam = await settleTeammates(ck, build, builds, { itself })
           const s = withTeam?.score ?? found1
           if (!better(s, score)) continue
           if (isLost(ck, build, withTeam?.team)) continue
@@ -342,7 +346,7 @@ export function createKqmRunAdoption(
       // (Quick: the holder tries only its best other weapon, half the plays)
       const others = otherWeapons(from, (key) => key === held).slice(
         0,
-        quick ? 1 : undefined
+        effort.quick ? 1 : undefined
       )
       if (!others.length) continue
       for (const { characterKey: to } of optimized) {
@@ -436,6 +440,21 @@ export function createKqmRunAdoption(
   }
 
   let replayedFor: string | undefined
+  /** The play that the next replay is likely to ask for */
+  let ahead:
+    | { gear: string; rules: unknown; play: ReturnType<typeof playBuilds> }
+    | undefined
+  const isAhead = (gear: string) =>
+    ahead?.gear === gear && ahead.rules === conditionals.value
+  /** The builds played while something else is worked on (in a worker) */
+  const playAhead = () => {
+    const gear = teamGearId(builds)
+    if (!replay || !builder || gear === replayedFor || isAhead(gear)) return
+    const state = { ...builds }
+    const play = Promise.resolve(playBuilds(state, state))
+    play.catch(() => undefined)
+    ahead = { gear, rules: conditionals.value, play }
+  }
 
   /**
    * The rotation played for `state` (with its weapons and sets when `withGear`): when it plays
@@ -452,11 +471,15 @@ export function createKqmRunAdoption(
     replayedFor = replaying
     if (withGear) lastReplayed.value = { ...state }
     lastRead.value = { ...state }
-    const next = await playBuilds(state, withGear ? state : {})
+    const next = await (withGear && isAhead(replaying)
+      ? ahead!.play
+      : playBuilds(state, withGear ? state : {}))
     if (!next) return false
     const changed =
       !played.value ||
       playedKey(next, isRefit) !== playedKey(played.value, isRefit)
+    if (!changed) ownPlays.sameAs(played.value!, next)
+    bare.value = !withGear
     played.value = next
     if (!changed) return false
     calculator.value = calculatorFor(
@@ -540,7 +563,15 @@ export function createKqmRunAdoption(
     const before = accepted
     const taken = adopted
     accepted = now
-    if (!before?.score || !taken) return false
+    if (!before?.score) return false
+    // (the first rounds with everything a full run may use: from the team it had settled on)
+    if (!taken) {
+      if (!now.score || better(before.score, now.score)) {
+        await takeTeam(before.builds)
+        accepted = before
+      }
+      return false
+    }
     const wins = (a: Settled, b: Settled) =>
       !!a.score && (!b.score || better(a.score, b.score))
     if (wins(now, before) && !wins(taken, now)) return false
@@ -556,6 +587,11 @@ export function createKqmRunAdoption(
     if (accepted !== before) return false
     lostTeams.add(teamGearId(taken.builds))
     return true
+  }
+
+  /** Forgets how the last pass went */
+  const openAgain = () => {
+    adopted = undefined
   }
 
   /** The team with its builds now: its figures, ER and what was assumed (with `rankings`) */
@@ -647,6 +683,8 @@ export function createKqmRunAdoption(
     missedOneCopy,
     missedPair,
     noteAdopted,
+    openAgain,
+    playAhead,
     rankOneCopy,
     replayFor,
     settlePlay,

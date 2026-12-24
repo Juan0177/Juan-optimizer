@@ -27,6 +27,8 @@ export interface RollPlan {
   most?: Float64Array
   /** Whether five pieces can hold these rolls (absent: always, within the limits) */
   fits?: (counts: Int32Array) => boolean
+  /** Rolls each substat must have, in `baseStats` already and not in the counts (absent: none) */
+  least?: readonly number[]
 }
 
 /** A plan's rolls as placed so far */
@@ -52,10 +54,11 @@ export interface Choice<P extends RollPlan = RollPlan> {
 
 /** A build's rolls on another plan, the substats with the most first where they share room */
 export function placedAs(plan: RollPlan, rolls: KqmRolls): Int32Array {
-  const { rows, limits, most, unit = 1 } = plan
-  const counts = Int32Array.from(rows, (row, k) =>
-    Math.min(Math.round((rolls[allSubstatKeys[row]] ?? 0) / unit), limits[k])
-  )
+  const { rows, limits, most, unit = 1, least } = plan
+  const counts = Int32Array.from(rows, (row, k) => {
+    const own = Math.round((rolls[allSubstatKeys[row]] ?? 0) / unit)
+    return Math.min(Math.max(0, own - (least?.[k] ?? 0)), limits[k])
+  })
   if (!most) return counts
   const room = new RollRoom(most)
   for (const k of [...counts.keys()].sort((a, b) => counts[b] - counts[a])) {

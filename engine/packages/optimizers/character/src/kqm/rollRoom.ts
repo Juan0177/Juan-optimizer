@@ -3,6 +3,8 @@ export interface PieceRoom {
   eligible: number
   lines: number
   rolls: number
+  /** What each of its rolls counts as (absent: 1) */
+  worth?: number
 }
 
 const bitCount = (bits: number) => {
@@ -23,11 +25,50 @@ export function mostTogether(
 ): Float64Array {
   const most = new Float64Array(1 << n)
   for (let set = 1; set < most.length; set++)
-    for (const { eligible, lines, rolls } of pieces) {
+    for (const { eligible, lines, rolls, worth = 1 } of pieces) {
       const own = bitCount(set & eligible)
-      if (own) most[set] += rolls - Math.max(0, lines - own)
+      if (own) most[set] += (rolls - Math.max(0, lines - own)) * worth
     }
   return most
+}
+
+/**
+ * What is left of `most` once each substat has its `least` rolls, where all the pieces' rolls are
+ * placed and none gets over `limits`; undefined: no rolls are within them
+ */
+export function mostWithin(
+  most: Float64Array,
+  least: readonly number[],
+  limits: readonly number[]
+): Float64Array | undefined {
+  const own = most.slice()
+  const everyWith = (
+    k: number,
+    change: (set: number, rest: number) => void
+  ) => {
+    const bit = 1 << k
+    for (let set = bit; set < own.length; set = (set + 1) | bit)
+      change(set, set ^ bit)
+  }
+  limits.forEach((limit, k) =>
+    everyWith(k, (set, rest) => {
+      own[set] = Math.min(own[set], own[rest] + limit)
+    })
+  )
+  const all = own.length - 1
+  if (own[all] < most[all] - 1e-9) return undefined
+  least.forEach((rolls, k) =>
+    everyWith(k, (set) => {
+      own[set] -= rolls
+    })
+  )
+  // (a set holds no more than one with it in)
+  least.forEach((_, k) =>
+    everyWith(k, (set, rest) => {
+      own[rest] = Math.min(own[rest], own[set])
+    })
+  )
+  return own[0] < -1e-9 ? undefined : own
 }
 
 /** What is left of `mostTogether` as rolls are placed */

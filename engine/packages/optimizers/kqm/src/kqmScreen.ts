@@ -22,8 +22,9 @@ import {
   scoreOf,
   screenSets,
 } from '@genshin-optimizer/gi/solver'
-import { kqmMainValues, kqmValues } from './kqmArtifacts'
-import type { Problem } from './kqmSpace'
+import { kqmMainValues, kqmValues, pref } from './kqmArtifacts'
+import { TWO_PIECE_CLASSES, twoPieceClasses } from './kqmSearchSizes'
+import type { MemberSpace, Problem, Score } from './kqmSpace'
 import type { KqmBuild } from './kqmTypes'
 
 /**
@@ -461,4 +462,45 @@ export function createProblemScreener(
     scores.set(key, best.score)
     return best.score
   }
+}
+
+/**
+ * 4-piece sets, and 2+2 of the best 2-piece bonuses: sets with the same bonus are one class
+ * (named by the best-known set), paired with another class or with a second set of its own (two
+ * 2-piece ATK sets stack: Gladiator's Finale + Shimenawa's Reminiscence)
+ */
+export function setCombos(
+  problem: Problem,
+  space: MemberSpace,
+  current: KqmBuild,
+  screen?: (sets: KqmSets) => Score
+): KqmSets[] {
+  const value = screen ?? createProblemScreener(problem, current, space.mains)
+  const classes = twoPieceClasses(
+    space.two,
+    (k) => value({ [k]: 2 }),
+    value({}),
+    pref
+  )
+  const worth = createSetScreener(
+    problem,
+    current,
+    space.mains
+  )(classes.map(({ sets: [k] }) => ({ [k]: 2 })))
+  const kept = classes
+    .map((own, i) => ({ ...own, score: worth[i] }))
+    .sort((a, b) => compareScores(a.score, b.score))
+    .slice(0, TWO_PIECE_CLASSES)
+  return [
+    ...space.four.map((k) => ({ [k]: 4 }) as KqmSets),
+    ...kept.flatMap((a, i) => [
+      // (a bonus worth nothing to the member is not doubled)
+      ...(a.sets.length > 1 && a.gains
+        ? [{ [a.sets[0]]: 2, [a.sets[1]]: 2 } as KqmSets]
+        : []),
+      ...kept
+        .slice(i + 1)
+        .map((b) => ({ [a.sets[0]]: 2, [b.sets[0]]: 2 }) as KqmSets),
+    ]),
+  ]
 }

@@ -15,10 +15,10 @@ import {
   minErRollsForConstraint,
   minErRollsForTarget,
   NEG_INF,
-  solveSpillTierExact,
   tightenCoupledBox,
   tightenMixedErFrontier,
 } from './exactShared.js'
+import { solveSpillTierExact } from './exactSpill.js'
 import type { MixedLeafCtx, UniformLeafCtx } from './exactTierLeaf.js'
 import { expandMixedLeaf, expandUniformLeaf } from './exactTierLeaf.js'
 import type { KqmMains, KqmMainValues, KqmPiece, KqmSets } from './pieces.js'
@@ -27,15 +27,9 @@ import type { KqmProblem, KqmScore } from './problem.js'
 import { betterScore, DEFICIT_TOL, scoreAt } from './problem.js'
 import type { KqmTier } from './standards.js'
 import { kqmRollValue } from './standards.js'
-import type { PieceSpec } from './tierPacking.js'
-import {
-  createTierPacker,
-  isUniformPieces,
-  pieceSpecs,
-  placedLimits,
-  SUBSTAT_INDEX,
-  tierStats,
-} from './tierPacking.js'
+import { SUBSTAT_INDEX, tierStats } from './tierPacking.js'
+import type { TierParts } from './tierParts.js'
+import { tierParts } from './tierParts.js'
 
 const CR_IDX = SUBSTAT_INDEX.critRate_
 const CD_IDX = SUBSTAT_INDEX.critDMG_
@@ -55,9 +49,7 @@ type WarmGetter = (
  */
 function solveNonSpillTierExact(
   problem: KqmProblem,
-  specs: readonly PieceSpec[],
-  idx5: readonly number[],
-  idx4: readonly number[],
+  pieces: TierParts,
   wantedIndices: readonly number[],
   baseStats: Float64Array,
   rollVals: readonly number[],
@@ -71,8 +63,7 @@ function solveNonSpillTierExact(
 ): KqmPiece[] | undefined {
   const m = wantedIndices.length
   const { limitedMask } = limits
-  const placed = placedLimits(limits, wantedIndices)
-  const allPacker = createTierPacker(specs, wantedIndices, placed.bounds)
+  const { specs, mixed, idx5, idx4, placed, allPacker } = pieces
   const W = allPacker.totalRolls
   if (W === 0) {
     const s = scoreAt(problem, baseStats)
@@ -80,17 +71,9 @@ function solveNonSpillTierExact(
     return allPacker.buildLayout(new Int32Array(m))
   }
 
-  const mixed = idx4.length > 0 && idx5.length > 0
   const scaleHi = mixed ? specs[idx5[0]].scale : specs[0].scale
   const scaleLo = mixed ? specs[idx4[0]].scale : scaleHi
-  const specs5 = mixed ? idx5.map((i) => specs[i]) : specs
-  const specs4 = mixed ? idx4.map((i) => specs[i]) : []
-  const packer5 = mixed
-    ? createTierPacker(specs5, wantedIndices, placed.rarityBounds)
-    : allPacker
-  const packer4 = mixed
-    ? createTierPacker(specs4, wantedIndices, placed.rarityBounds)
-    : undefined
+  const { specs5, packer5, specs4, packer4 } = pieces
   const W5 = packer5.totalRolls
   const W4 = packer4 ? packer4.totalRolls : 0
   const max5 = packer5.maxRolls
@@ -445,7 +428,6 @@ function solveNonSpillTierExact(
   let bestLayout: KqmPiece[] | undefined
   const needWarm =
     !cutoff ||
-    cutoff.deficit > DEFICIT_TOL ||
     !quickScore ||
     (quickScore.deficit <= cutoff.deficit + DEFICIT_TOL &&
       quickScore.total >= cutoff.total - Math.abs(cutoff.total) * 0.015)
@@ -728,8 +710,8 @@ export function solveTierExact(
   const col = allSubstatKeys.map((k) => problem.columnOf(k))
   const limits = tierStats(problem, tier)
   const { wantedIndices, wantedMask } = limits
-  const readSet = new Set(wantedIndices.map((j) => allSubstatKeys[j]))
-  const specs = pieceSpecs(sets, mains, mainValues, tier, readSet)
+  const pieces = tierParts(tier, limits, sets, mains, mainValues)
+  const { specs, uniform } = pieces
   const baseStats = problem.statsOf(
     kqmStatValues(
       { sets, mains, rolls: {}, standard: problem.standard },
@@ -737,48 +719,48 @@ export function solveTierExact(
     )
   )
   const dag = problem.dag?.()
-  const analysis = dag ? analyzeKqmFormula(dag, baseStats, rollVals) : undefined
-
-  const idx5: number[] = []
-  const idx4: number[] = []
-  specs.forEach((s, i) => (s.scale === 1 ? idx5 : idx4).push(i))
-  const specs5 = idx5.map((i) => specs[i])
-  const specs4 = idx4.map((i) => specs[i])
+  const analysis = dag
+    ? analyzeKqmFormula(dag, baseStats, rollVals, problem.graph)
+    : undefined
 
   let inexact = false
   const markInexact = () => {
     inexact = true
     onInexact?.()
   }
-  const layout =
-    isUniformPieces(specs5, wantedMask) && isUniformPieces(specs4, wantedMask)
-      ? solveNonSpillTierExact(
-          problem,
-          specs,
-          idx5,
-          idx4,
-          wantedIndices,
-          baseStats,
-          rollVals,
-          analysis,
-          getWarm,
-          limits,
-          cutoff,
-          quickScore,
-          markInexact,
-          nonMonoBudget
-        )
-      : solveSpillTierExact(
-          problem,
-          specs,
-          baseStats,
-          rollVals,
-          wantedMask,
-          analysis,
-          getWarm(),
-          limits,
-          cutoff
-        )
+  const solve = (
+    stats: Float64Array,
+    values: readonly number[],
+    warm: WarmGetter
+  ) =>
+    solveNonSpillTierExact(
+      problem,
+      pieces,
+      wantedIndices,
+      stats,
+      values,
+      analysis,
+      warm,
+      limits,
+      cutoff,
+      quickScore,
+      markInexact,
+      nonMonoBudget
+    )
+  const layout = uniform
+    ? solve(baseStats, rollVals, getWarm)
+    : solveSpillTierExact(
+        problem,
+        specs,
+        baseStats,
+        rollVals,
+        wantedMask,
+        analysis,
+        getWarm,
+        limits,
+        (stats, values) => !!solve(stats, values, () => undefined),
+        cutoff
+      )
   return layout
     ? finishTierLayout(
         problem,
