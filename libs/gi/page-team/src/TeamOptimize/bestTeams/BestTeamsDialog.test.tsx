@@ -246,11 +246,13 @@ describe('before the search', () => {
     searchMainRolls.mockResolvedValue(undefined)
     for (const { id } of database.arts.values) database.arts.remove(id)
     await open()
-    fireEvent.click(button('Constellation: Hu Tao, C0'))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'C1' }))
+    // (saved at C0: KQM's by default)
+    fireEvent.click(button('Constellation: Hu Tao, C1'))
+    expect(screen.getByRole('menuitem', { name: /^C1./ })).toBeTruthy()
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'C0' }))
     await search()
     expect(findBestTeams.mock.calls[0]![0].constellations).toEqual({
-      HuTao: 1,
+      HuTao: 0,
     })
   })
 

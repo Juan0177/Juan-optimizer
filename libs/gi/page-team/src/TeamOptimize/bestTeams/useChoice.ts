@@ -62,14 +62,18 @@ export function useChoice(
           characterKey,
           name: characterName(t, characterKey, gender),
           built: data.sources.get(characterKey)?.kind === 'own',
-          constellation: memberConstellation(data.snapshot, characterKey),
+          constellation: memberConstellation(
+            data.snapshot,
+            characterKey,
+            teamId
+          ),
           owned: isOwned(data.snapshot, characterKey),
         }))
         .sort(
           (a, b) =>
             Number(b.owned) - Number(a.owned) || a.name.localeCompare(b.name)
         ),
-    [data, t, gender]
+    [data, t, gender, teamId]
   )
   /** Those chosen that count: of characters without a real build, other than their own */
   const constellations = useMemo((): ChosenConstellations => {

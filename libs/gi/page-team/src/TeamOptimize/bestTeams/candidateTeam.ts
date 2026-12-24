@@ -33,8 +33,8 @@ import { kqmBackgroundReplayOf } from '../useKqmRun'
 import { kqmRunTeamOpt } from '../useTeamOpt'
 import type { ChosenConstellations, MemberSource } from './memberSource'
 import {
-  memberConstellation,
   memberSource,
+  savedConstellation,
   tcKqmSettings,
   teamSources,
 } from './memberSource'
@@ -233,7 +233,7 @@ export function candidateSettings(
     MemberSource,
   ][])
     if (source.kind === 'own')
-      kqm.constellations[k] = memberConstellation(snapshot, k)
+      kqm.constellations[k] = savedConstellation(snapshot, k)
   return {
     ...view,
     attacks: {},

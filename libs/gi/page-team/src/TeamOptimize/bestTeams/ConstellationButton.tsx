@@ -19,7 +19,7 @@ export function ConstellationButton({
   ...button
 }: {
   name: string
-  /** Its own, or KQM's when not owned */
+  /** Its own, or KQM's when not owned or saved at C0 */
   own: number
   value: number
   disabled?: boolean

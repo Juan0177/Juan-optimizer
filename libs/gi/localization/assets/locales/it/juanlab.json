@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-24",
+        "title": "Costellazioni predefinite in Trova i team migliori",
+        "summary": "Chi non ha una build completa ed è salvato a C0 parte dalla costellazione standard di KQM.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Trova i team migliori**: la costellazione predefinita di chi non ha una build completa non è più C0 per quasi tutti. Chi è salvato a C0 parte da quella standard di KQM (4★ C6, 5★ standard C2, gli altri di solito C0); da C1 in su resta la sua. Si può sempre scegliere un'altra costellazione, anche C0."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
         "title": "Top 5 e immagine da condividere",
         "summary": "Trova i team migliori mostra 5 team e li trasforma in un'immagine da condividere.",
         "sections": [

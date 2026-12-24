@@ -99,7 +99,7 @@ Ogni modifica propria del fork porta il commento `juanlab`, così si ritrova con
 - **Trova i team migliori** (`libs/gi/page-team/src/TeamOptimize/bestTeams/`, pulsante in Team optimize e in KQM
   Theorycrafting): scelto il personaggio in campo, prova terne di compagni tra quelli indicati e mostra i 5 team con più DPS.
   Chi ha arma e 5 manufatti gioca con la sua build vera, mai cambiata; gli altri con una build TC ai roll scelti e
-  alla costellazione scelta (se non la si cambia, quella che hanno, o quella standard di KQM se non sono posseduti). Un
+  alla costellazione scelta (se non la si cambia, quella che hanno, o quella standard di KQM se non sono posseduti o sono salvati a C0). Un
   risultato si salva come nuovo team; senza salvare, il database non cambia. Nel motore c'è solo l'aggancio
   `KqmRunArgs.own` (membri che tengono la loro build, `engine/packages/optimizers/kqm/src/kqmOwnMembers.ts`). Le rotazioni
   pronte sono in `rotationLibrary.json`, generato dal database di KQM con lo strumento in `tools/rotation-library/`.

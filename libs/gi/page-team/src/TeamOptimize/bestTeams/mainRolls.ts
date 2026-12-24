@@ -96,10 +96,14 @@ function* bestRotations(
     library,
     names: { gender, i18n },
   }
+  const known = new Map<CharacterKey, number>()
+  const consOf = (k: CharacterKey) => {
+    const c = known.get(k) ?? memberConstellation(snapshot, k, openTeamId)
+    known.set(k, c)
+    return c
+  }
   const own = (members: readonly CharacterKey[]) =>
-    Object.fromEntries(
-      members.map((k) => [k, memberConstellation(snapshot, k)])
-    )
+    Object.fromEntries(members.map((k) => [k, consOf(k)]))
   const above = (r: ReturnType<typeof rotationsOfMain>[number]) =>
     constellationsAbove(r.constellations, r.members, own(r.members))
   const rotations = rotationsOfMain(args)
