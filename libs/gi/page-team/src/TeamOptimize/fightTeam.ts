@@ -8,6 +8,7 @@ import type {
   FightApplications,
   PlayedHits,
   TeamOptMember,
+  WrittenOptions,
 } from '@genshin-optimizer/engine/team'
 import {
   addBonusStats,
@@ -21,9 +22,14 @@ import {
 import type {
   CharacterKey,
   ElementWithPhyKey,
+  GenderKey,
 } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
-import type { TeamOptAttack, TeamOptKqm } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  TeamOptAttack,
+  TeamOptKqm,
+} from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { input } from '@genshin-optimizer/gi/wr'
@@ -42,6 +48,83 @@ import {
   useAppliedRotation,
   useRotationSettings,
 } from './rotationStore'
+
+// juanlab: the parts of the hooks below that need no page (find the best teams times its bosses)
+export type ApplicationsArgs = Pick<
+  WrittenOptions,
+  | 'kqm'
+  | 'text'
+  | 'opener'
+  | 'timing'
+  | 'frameData'
+  | 'team'
+  | 'names'
+  | 'members'
+  | 'database'
+  | 'teamId'
+  | 'gender'
+  // (builds that are not the members' own: their stats, and the switches their damage is worked
+  // out with, so that the first rotation's attacks carry what differs from those)
+  | 'calculation'
+  | 'buildConditionals'
+>
+
+/**
+ * `useRotationApplications` outside a page: the rotation played at its steady pace and, after
+ * `pause`, its first one from no energy. Nothing to play, or cancelled: undefined. Throws when it
+ * cannot be played
+ */
+export async function playedApplications(
+  args: ApplicationsArgs,
+  isCancelled: () => boolean,
+  pause?: () => Promise<void>
+): Promise<FightApplications | undefined> {
+  const played = await simulateWrittenAsync(
+    {
+      ...args,
+      openerWarning: (warning) => warning,
+      // (applications only: a few samples are enough)
+      samples: 4,
+    },
+    isCancelled
+  )
+  if (isCancelled()) return undefined
+  const sim = played?.sim
+  if (!sim || sim.frames <= 0) return undefined
+  const base: FightApplications = {
+    ...applicationsOf(sim.hits, sim.frames, sim.start, sim),
+    played: {
+      seconds: sim.frames / 60,
+      hits: playedHits(sim.hits, sim.start, sim.frames),
+    },
+  }
+  await pause?.()
+  if (isCancelled()) return undefined
+  const opening = await simulateWrittenAsync(
+    {
+      ...args,
+      timing: { ...args.timing, rotations: 0 },
+      openerWarning: (warning) => warning,
+      samples: 4,
+      repeats: 1,
+      keep: 'all',
+      startingEmpty: 'first',
+    },
+    isCancelled
+  )
+  if (isCancelled()) return undefined
+  const span = opening?.sim && opening.sim.start + opening.sim.frames
+  return opening?.attacks && span && span > 0
+    ? {
+        ...base,
+        opening: {
+          attacks: opening.attacks,
+          seconds: span / 60,
+          hits: playedHits(opening.sim?.hits ?? [], 0, span),
+        },
+      }
+    : base
+}
 
 /**
  * The team's written rotation, played: the gauge units it applies per second, by element (its hits
@@ -132,7 +215,7 @@ export function useRotationApplications(
       } = inputsRef.current
       void (async () => {
         try {
-          const played = await simulateWrittenAsync(
+          const next = await playedApplications(
             {
               kqm: isKqm,
               text: applied,
@@ -145,63 +228,14 @@ export function useRotationApplications(
               database,
               teamId,
               gender,
-              openerWarning: (warning) => warning,
-              // (applications only: a few samples are enough)
-              samples: 4,
             },
-            () => cancelled
+            () => cancelled,
+            () =>
+              new Promise<void>((resolve) => {
+                nextTimer = setTimeout(resolve, 0)
+              })
           )
           if (cancelled) return
-          const sim = played?.sim
-          if (!sim || sim.frames <= 0) {
-            startTransition(() => setApplications(undefined))
-            return
-          }
-          const base: FightApplications = {
-            ...applicationsOf(sim.hits, sim.frames, sim.start, sim),
-            played: {
-              seconds: sim.frames / 60,
-              hits: playedHits(sim.hits, sim.start, sim.frames),
-            },
-          }
-          await new Promise<void>((resolve) => {
-            nextTimer = setTimeout(resolve, 0)
-          })
-          if (cancelled) return
-          const opening = await simulateWrittenAsync(
-            {
-              kqm: isKqm,
-              text: applied,
-              opener,
-              timing: { ...activeTiming, rotations: 0 },
-              frameData: activeFrameData,
-              team: activeTeam,
-              names: activeNames,
-              members: activeMembers,
-              database,
-              teamId,
-              gender,
-              openerWarning: (warning) => warning,
-              samples: 4,
-              repeats: 1,
-              keep: 'all',
-              startingEmpty: 'first',
-            },
-            () => cancelled
-          )
-          if (cancelled) return
-          const span = opening?.sim && opening.sim.start + opening.sim.frames
-          const next =
-            opening?.attacks && span && span > 0
-              ? {
-                  ...base,
-                  opening: {
-                    attacks: opening.attacks,
-                    seconds: span / 60,
-                    hits: playedHits(opening.sim?.hits ?? [], 0, span),
-                  },
-                }
-              : base
           startTransition(() => setApplications(next))
         } catch (e) {
           // (a rotation that cannot be played: no applications counted)
@@ -536,6 +570,95 @@ export interface CocoonEvaluations {
 export const RES_PROBE = 0.6
 type EvaluationSettings = Parameters<typeof evaluateTeamRotation>[3]
 
+type EvaluationOptions = {
+  /** The Moongecko's cocoon and Disentangled too (another boss: the opening only) */
+  cocoon?: boolean
+  /** The first rotation from no energy: its attacks */
+  opening?: Partial<Record<CharacterKey, TeamOptAttack[]>>
+}
+
+/**
+ * The evaluations of `useCocoonEvaluations`, one a step (a full evaluation of the team each):
+ * `value` holds them all once every step has run, in order
+ */
+export function fightEvaluationSteps(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  settings: EvaluationSettings,
+  { cocoon = true, opening }: EvaluationOptions = {}
+): { value: CocoonEvaluations; steps: (() => void)[] } {
+  // (every RES `RES_PROBE` lower than the enemy's: the evaluation's own, else the team's)
+  const shiftedEnemy = () => {
+    const enemy =
+      (settings as { enemy?: Partial<Record<string, number>> }).enemy ??
+      database.teams.get(teamId)?.enemyOverride ??
+      {}
+    return Object.fromEntries(
+      allElementWithPhyKeys.map((e) => {
+        const v = enemy[`${e}_enemyRes_`] ?? 10
+        return [
+          `${e}_enemyRes_`,
+          v === Number.MAX_VALUE ? v : v - RES_PROBE * 100,
+        ]
+      })
+    )
+  }
+  const members = teamOptMembers(database, teamId).map((m) => m.characterKey)
+  const withBonus = (
+    bonus?: BonusStats,
+    attacks: EvaluationSettings['attacks'] = settings.attacks,
+    enemyOverride?: Partial<Record<string, number>>
+  ) =>
+    evaluateTeamRotation(database, teamId, gender, {
+      ...settings,
+      attacks,
+      ...(enemyOverride ? { enemyOverride } : {}),
+      bonusStats: Object.fromEntries(
+        members.map((ck) => [
+          ck,
+          addBonusStats(settings.bonusStats?.[ck], bonus),
+        ])
+      ),
+    })
+  const value: CocoonEvaluations = {}
+  const steps: Array<() => void> = [
+    () => {
+      value.base = withBonus()
+    },
+    ...(cocoon
+      ? [
+          () => {
+            value.cocooned = withBonus(COCOON_BONUS)
+          },
+          () => {
+            value.disentangled = withBonus(DISENTANGLED_BONUS)
+          },
+        ]
+      : []),
+    ...(opening
+      ? [
+          () => {
+            value.opening = withBonus(undefined, opening)
+          },
+        ]
+      : []),
+    () => {
+      value.shifted = withBonus(undefined, undefined, shiftedEnemy())
+    },
+  ]
+  return { value, steps }
+}
+
+/** Every evaluation of `fightEvaluationSteps` at once */
+export function fightEvaluations(
+  ...args: Parameters<typeof fightEvaluationSteps>
+): CocoonEvaluations {
+  const { value, steps } = fightEvaluationSteps(...args)
+  for (const step of steps) step()
+  return value
+}
+
 /**
  * The rotation's damage with the Moongecko's Radiant Cocoon on every member, and with Disentangled:
  * the evaluation the damage shown comes from (`settings`), their stats added to each member's.
@@ -545,15 +668,7 @@ type EvaluationSettings = Parameters<typeof evaluateTeamRotation>[3]
 export function useCocoonEvaluations(
   teamId: string,
   settings: EvaluationSettings | undefined,
-  {
-    cocoon = true,
-    opening,
-  }: {
-    /** The Moongecko's cocoon and Disentangled too (another boss: the opening only) */
-    cocoon?: boolean
-    /** The first rotation from no energy: its attacks */
-    opening?: Partial<Record<CharacterKey, TeamOptAttack[]>>
-  } = {}
+  { cocoon = true, opening }: EvaluationOptions = {}
 ): CocoonEvaluations | undefined {
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -571,70 +686,16 @@ export function useCocoonEvaluations(
         if (!cancelled) fn()
       }, ms)
     }
-    // (every RES `RES_PROBE` lower than the enemy's: the evaluation's own, else the team's)
-    const shiftedEnemy = () => {
-      const enemy =
-        (deferred as { enemy?: Partial<Record<string, number>> }).enemy ??
-        database.teams.get(teamId)?.enemyOverride ??
-        {}
-      return Object.fromEntries(
-        allElementWithPhyKeys.map((e) => {
-          const v = enemy[`${e}_enemyRes_`] ?? 10
-          return [
-            `${e}_enemyRes_`,
-            v === Number.MAX_VALUE ? v : v - RES_PROBE * 100,
-          ]
-        })
-      )
-    }
     // Yield between evaluations so up to five full team-rotation runs never freeze the main thread.
     schedule(() => {
       try {
-        const members = teamOptMembers(database, teamId).map(
-          (m) => m.characterKey
+        const { value, steps } = fightEvaluationSteps(
+          database,
+          teamId,
+          gender,
+          deferred,
+          { cocoon, opening }
         )
-        const withBonus = (
-          bonus?: BonusStats,
-          attacks: EvaluationSettings['attacks'] = deferred.attacks,
-          enemyOverride?: Partial<Record<string, number>>
-        ) =>
-          evaluateTeamRotation(database, teamId, gender, {
-            ...deferred,
-            attacks,
-            ...(enemyOverride ? { enemyOverride } : {}),
-            bonusStats: Object.fromEntries(
-              members.map((ck) => [
-                ck,
-                addBonusStats(deferred.bonusStats?.[ck], bonus),
-              ])
-            ),
-          })
-        const value: CocoonEvaluations = {}
-        const steps: Array<() => void> = [
-          () => {
-            value.base = withBonus()
-          },
-          ...(cocoon
-            ? [
-                () => {
-                  value.cocooned = withBonus(COCOON_BONUS)
-                },
-                () => {
-                  value.disentangled = withBonus(DISENTANGLED_BONUS)
-                },
-              ]
-            : []),
-          ...(opening
-            ? [
-                () => {
-                  value.opening = withBonus(undefined, opening)
-                },
-              ]
-            : []),
-          () => {
-            value.shifted = withBonus(undefined, undefined, shiftedEnemy())
-          },
-        ]
         let idx = 0
         const runNext = () => {
           if (cancelled) return
