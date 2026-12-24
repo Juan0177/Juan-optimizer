@@ -1,3 +1,4 @@
+// juanlab: the checks a listed rotation passes, for the templates and the site's rotation library
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { parseRotation } from './parse'

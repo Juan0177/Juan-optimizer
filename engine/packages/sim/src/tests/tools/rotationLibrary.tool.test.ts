@@ -67,12 +67,6 @@ function skillGap(key: CharacterKey, constellation: number) {
   return starts[use] - starts[0]
 }
 
-/** Whether a member's step writes the probe's actions back to back, nothing optional */
-const writesProbe = (text: string, key: CharacterKey) =>
-  new RegExp(
-    `\\b${key} (?:[^>|{}]*? )?${MORE_CHARGES[key]!.probe.split(' ').join(' ')}(?![\\w?/[])`
-  ).test(text)
-
 describe('rotation library from the KQM database', () => {
   it.skipIf(!IN)('converts the pages and keeps what plays clean', async () => {
     const dir = IN as string
@@ -156,7 +150,6 @@ describe('rotation library from the KQM database', () => {
       Object.values(teams).flat()
     )
     const problems = new Map<string, number>()
-    const suspicious: string[] = []
     let passing = 0
     let needed = 0
     let neededPassing = 0
@@ -178,12 +171,6 @@ describe('rotation library from the KQM database', () => {
       }
       passing++
       if (above) neededPassing++
-      for (const key of e.members) {
-        const gate = MORE_CHARGES[key]
-        if (!gate || (e.constellations[key] ?? 0) < gate.from) continue
-        if (writesProbe(e.text, key))
-          suspicious.push(`${e.source.url} ${key}: ${e.text}`)
-      }
     }
     const probes = Object.entries(MORE_CHARGES).map(([k, gate]) => {
       const key = k as CharacterKey
@@ -198,8 +185,6 @@ describe('rotation library from the KQM database', () => {
           writtenAboveC0PassingAtC0: neededPassing,
           problems: [...problems].sort((a, b) => b[1] - a[1]).slice(0, 25),
           probes,
-          suspicious: suspicious.length,
-          first: suspicious.slice(0, 20),
         },
         null,
         1
