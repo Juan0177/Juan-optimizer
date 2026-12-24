@@ -1,3 +1,4 @@
+import type { LocationCharacterKey } from '@genshin-optimizer/gi/consts'
 import type { IArtifact, ICharacter, IWeapon } from '@genshin-optimizer/gi/good'
 import type { OptConfig } from './DataManagers/OptConfigDataManager'
 
@@ -12,6 +13,7 @@ function newMergeCounter<T>(): MergeResultCounter<T> {
     unchanged: [],
     upgraded: [],
     remove: [],
+    kept: [],
     notInImport: 0,
     beforeMerge: 0,
   }
@@ -27,7 +29,8 @@ export function newImportResult(
   source: string,
   keepWepArtiNotInImport: boolean,
   keepCharNotInImport: boolean,
-  ignoreDups: boolean
+  ignoreDups: boolean,
+  charsBefore?: ReadonlySet<LocationCharacterKey>
 ): ImportResult {
   return {
     type: 'GOOD',
@@ -42,6 +45,7 @@ export function newImportResult(
     keepWepArtiNotInImport,
     keepCharNotInImport,
     ignoreDups,
+    ...(charsBefore && { charsBefore }),
   }
 }
 export type IGO = {
@@ -64,7 +68,8 @@ export type MergeResultCounter<T> = {
   upgraded: T[]
   remove: T[]
   invalid: T[]
-  notInImport: number
+  kept: T[] // Here, not in the file, and not removed for it
+  notInImport: number // How many are `kept`
   beforeMerge: number
 }
 
@@ -86,6 +91,8 @@ export interface ImportProgress {
 export interface ImportGOODOptions {
   signal?: AbortSignal
   onProgress?: (progress: ImportProgress) => void
+  /** Gear stays on whoever wears it here (the file tells it only of characters it adds) */
+  keepEquipped?: boolean
 }
 
 export type ImportResult = {
@@ -101,4 +108,6 @@ export type ImportResult = {
   keepWepArtiNotInImport: boolean
   keepCharNotInImport: boolean
   ignoreDups: boolean
+  /** What is equipped here stays: the characters here before the import */
+  charsBefore?: ReadonlySet<LocationCharacterKey>
 }

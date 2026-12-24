@@ -22,6 +22,7 @@ export interface ICachedWeapon extends IWeapon {
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
 import { GOSource } from '../exim'
+import { importWearers } from '../importWearer'
 import { initialCharacter } from './CharacterDataManager'
 
 export class WeaponDataManager extends DataManager<
@@ -174,6 +175,7 @@ export class WeaponDataManager extends DataManager<
 
     if (!Array.isArray(weapons) || !weapons.length) {
       result.weapons.notInImport = this.values.length
+      result.weapons.kept = [...this.values]
       return undefined
     }
 
@@ -198,7 +200,11 @@ export class WeaponDataManager extends DataManager<
         bucket.add(w.id)
       }
     }
-    const hasEquipment = weapons.some((w) => w?.location)
+    const {
+      byFile,
+      wearer,
+      match: matchOf,
+    } = importWearers(weapons, result.charsBefore)
     let idtoRemoveArr: string[] = []
 
     return {
@@ -211,7 +217,7 @@ export class WeaponDataManager extends DataManager<
           return
         }
 
-        let importWeapon = weapon
+        let importWeapon = { ...weapon, location: wearer(weapon.location) }
         const rawId = (w as Partial<ICachedWeapon>).id
         let importId: string | undefined =
           keepIds && typeof rawId === 'string' && rawId ? rawId : undefined
@@ -225,13 +231,13 @@ export class WeaponDataManager extends DataManager<
             foundDupOrUpgrade = true
             // Favor upgrades with the same location, else use 1st dupe
             let [match, isUpgrade] =
-              hasEquipment &&
+              byFile &&
               weapon.location &&
               upgraded[0]?.location === weapon.location
                 ? [upgraded[0], true]
                 : duplicated[0]
-                  ? [duplicated[0], false]
-                  : [upgraded[0], true]
+                  ? [matchOf(duplicated), false]
+                  : [matchOf(upgraded), true]
             if (importId) {
               // favor exact id matches
               const up = upgraded.find((item) => item.id === importId)
@@ -239,9 +245,6 @@ export class WeaponDataManager extends DataManager<
               const dup = duplicated.find((item) => item.id === importId)
               if (dup) [match, isUpgrade] = [dup, false]
             }
-            isUpgrade
-              ? result.weapons.upgraded.push(weapon)
-              : result.weapons.unchanged.push(weapon)
             idsToRemove.delete(match.id)
             bucketsByKey.get(match.key)?.delete(match.id)
 
@@ -250,8 +253,11 @@ export class WeaponDataManager extends DataManager<
             if (!importId) importId = match.id // always resolve some id
             importWeapon = {
               ...weapon,
-              location: hasEquipment ? weapon.location : match.location,
+              location: wearer(weapon.location, match.location),
             }
+            isUpgrade
+              ? result.weapons.upgraded.push(importWeapon)
+              : result.weapons.unchanged.push(importWeapon)
           }
         }
         if (importId) {
@@ -286,6 +292,7 @@ export class WeaponDataManager extends DataManager<
         )
         if (result.keepWepArtiNotInImport || result.ignoreDups) {
           result.weapons.notInImport = idtoRemoveArr.length
+          result.weapons.kept = idtoRemoveArr.map((id) => this.get(id)!)
           return 0
         }
         return idtoRemoveArr.length

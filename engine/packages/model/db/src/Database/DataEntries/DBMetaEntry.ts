@@ -15,6 +15,32 @@ export interface IDBMeta {
   lastEdit: number
   gender: GenderKey
   optCharKey?: CharacterKey | undefined
+  /** The upload's options as last used on this database (absent: all at their defaults) */
+  importOptions?: DBImportOptions
+}
+
+const importOptionKeys = [
+  /** Every piece of the file is added as new */
+  'ignoreDups',
+  /** Gear the file does not have is always kept (else unless the file looks partial) */
+  'keepGear',
+  /** Characters the file does not have are removed */
+  'deleteChars',
+  /** Gear stays on whoever wears it here */
+  'keepEquipped',
+] as const
+export type DBImportOptions = {
+  [key in (typeof importOptionKeys)[number]]?: true
+}
+
+function parseImportOptions(obj: unknown): DBImportOptions | undefined {
+  if (typeof obj !== 'object' || obj === null) return undefined
+  const on = importOptionKeys.filter(
+    (key) => (obj as Record<string, unknown>)[key] === true
+  )
+  return on.length
+    ? Object.fromEntries(on.map((key) => [key, true]))
+    : undefined
 }
 
 const defaultDbMeta = (defaultName: string): IDBMeta => ({
@@ -45,6 +71,7 @@ function validateDbMeta(
     typeof rawLastEdit === 'number' && Number.isFinite(rawLastEdit)
       ? rawLastEdit
       : 0
+  const importOptions = parseImportOptions(raw['importOptions'])
   return {
     name: typeof raw['name'] === 'string' ? raw['name'] : defaultName,
     lastEdit,
@@ -53,6 +80,7 @@ function validateDbMeta(
       rawOptCharKey && isCharacterKey(rawOptCharKey)
         ? rawOptCharKey
         : undefined,
+    ...(importOptions && { importOptions }),
   }
 }
 
@@ -72,8 +100,8 @@ export class DBMetaEntry extends DataEntry<
   override importGOOD(go: IGO & IGOOD, _result: ImportResult): void {
     const data = go[this.dataKey]
     if (data) {
-      // Don't copy over lastEdit data
-      const { lastEdit, ...rest } = data as IDBMeta
+      // (the last edit and the upload's options are this database's own)
+      const { lastEdit, importOptions, ...rest } = data as IDBMeta
       this.set(rest)
     }
   }

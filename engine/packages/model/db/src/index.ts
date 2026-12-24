@@ -15,6 +15,7 @@ export type {
   CustomEnemy,
   CustomMultiTarget,
   CustomTarget,
+  DBImportOptions,
   DirectStatKey,
   DirectStats,
   EnemyOverride,
