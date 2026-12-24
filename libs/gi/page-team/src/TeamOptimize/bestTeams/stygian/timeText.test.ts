@@ -1,6 +1,6 @@
 // juanlab: three teams for Stygian Onslaught, tests of a boss's time in words
 import { describe, expect, it } from 'vitest'
-import { overBy, timeText } from './timeText'
+import { overBy, timeText, totalText } from './timeText'
 
 describe('timeText', () => {
   it.each([
@@ -40,5 +40,25 @@ describe('overBy', () => {
     [Number.NaN, 0],
   ])('%s s: %s', (seconds, over) => {
     expect(overBy(seconds)).toBe(over)
+  })
+})
+
+describe('totalText', () => {
+  it.each([
+    [[92, 108, 135], '5:35'],
+    // (2:01 each: only a boss's own time has a limit to be told from)
+    [[120.1, 120.1, 120.1], '6:03'],
+    [[120.2], '2:01'],
+    [[60.4, 60.4], '2:00'],
+  ])('the sum of the times as they are shown, %s: %s', (seconds, text) => {
+    expect(totalText(seconds)).toBe(text)
+  })
+
+  it.each([
+    [[92, undefined]],
+    [[92, Number.NaN]],
+    [[]],
+  ])('one unknown, or none at all (%s): a dash', (seconds) => {
+    expect(totalText(seconds)).toBe('—')
   })
 })

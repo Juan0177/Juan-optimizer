@@ -246,7 +246,7 @@ const constellationSx = {
 } as const
 
 /** A portrait, the name with its constellation, and whether the build is real */
-function Member({
+export function Member({
   characterKey,
   name,
   row,

@@ -173,6 +173,18 @@ describe('a time that is only HP ÷ DPS', () => {
     expect(tag.getAttribute('title')).toMatch(/^Mechanics not simulated: /)
   })
 
+  it('the Tab key reaches it and shows what it means', async () => {
+    show(<TrioResults rows={three()} total={335} running={false} />)
+    const tag = rowAt(2).getByText(TAG).closest<HTMLElement>('[tabindex="0"]')!
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    fireEvent.keyDown(document.body, { key: 'Tab' })
+    act(() => tag.focus())
+    expect(document.activeElement).toBe(tag)
+    expect((await screen.findByRole('tooltip')).textContent).toMatch(
+      /^Mechanics not simulated: /
+    )
+  })
+
   it('a total of modelled bosses has no tag', () => {
     show(
       <TrioResults
@@ -273,6 +285,38 @@ describe('a boss’s row', () => {
     expect(screen.getByText('Teams for 2 of 3 bosses')).toBeTruthy()
   })
 
+  it.each([
+    [{ interrupted: true }],
+    [{ budgetCut: true }],
+  ])('with no team when the search did not end (%o), it is no verdict', (cut) => {
+    show(
+      <TrioResults
+        rows={[trioRow(SHELL, 92), without(BLADE), without(WOLF)]}
+        total={undefined}
+        running={false}
+        {...cut}
+      />
+    )
+    const text = 'No team found before the search ended'
+    expect(rowAt(1).getByText(text)).toBeTruthy()
+    expect(rowAt(1).queryByText(TAG)).toBeNull()
+    const line = rowAt(2).getByText(text)
+    expect(within(line.parentElement!).getByText(TAG)).toBeTruthy()
+    expect(screen.queryByText(/within 10 minutes/)).toBeNull()
+  })
+
+  it('the total is the sum of the times shown', () => {
+    show(
+      <TrioResults
+        rows={[SHELL, BLADE, WOLF].map((id) => trioRow(id, 120.1))}
+        total={360.3}
+        running={false}
+      />
+    )
+    expect(screen.getAllByText('2:01')).toHaveLength(3)
+    expect(totalLine().getByText('6:03')).toBeTruthy()
+  })
+
   it('while it runs, one with no team yet is still searched for', () => {
     show(
       <TrioResults
@@ -281,7 +325,8 @@ describe('a boss’s row', () => {
         running
       />
     )
-    expect(rowAt(2).getByText('Still searching')).toBeTruthy()
+    const searching = rowAt(2).getByText('Still searching')
+    expect(within(searching.parentElement!).getByText(TAG)).toBeTruthy()
     expect(screen.queryByText(/^No team found/)).toBeNull()
   })
 
@@ -379,6 +424,52 @@ describe('what is said of the search', () => {
     expect(
       screen.getByText('No team possible for: Hu Tao, Lumine · Geo')
     ).toBeTruthy()
+  })
+
+  it('the notes come in a status there from the start, and are not put again', () => {
+    const at = (running: boolean) => (
+      <InApp database={database}>
+        <TrioResults
+          rows={three()}
+          total={335}
+          running={running}
+          interrupted={!running}
+          budgetCut={!running}
+          without={running ? [] : ['HuTao']}
+        />
+      </InApp>
+    )
+    const view = render(at(true))
+    const regions = screen.getAllByRole('status')
+    view.rerender(at(false))
+    const notes = [
+      /^Stopped: /,
+      /^Out of time: /,
+      'No team possible for: Hu Tao',
+    ].map((text) => screen.getByText(text))
+    const region = notes[0]!.closest<HTMLElement>('[role="status"]')!
+    expect(regions).toContain(region)
+    expect(notes.every((note) => region.contains(note))).toBe(true)
+    // (what is always there is not said again)
+    expect(within(region).queryByText(/not a guarantee/)).toBeNull()
+    const changes = new MutationObserver(() => {})
+    for (const status of regions)
+      changes.observe(status, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      })
+    view.rerender(at(false))
+    expect(changes.takeRecords()).toHaveLength(0)
+    changes.disconnect()
+  })
+
+  it('no boss covered at all, out of time: no verdict either', () => {
+    show(<TrioResults rows={[]} total={undefined} running={false} budgetCut />)
+    expect(
+      screen.getByText('No team found before the search ended')
+    ).toBeTruthy()
+    expect(screen.queryByText(/^No valid team/)).toBeNull()
   })
 
   it('no boss covered at all: one line, and nothing to save', () => {
@@ -482,6 +573,25 @@ describe('Save the 3 teams', () => {
     expect(
       screen.getAllByRole('button', { name: 'Open the team' })
     ).toHaveLength(3)
+  })
+
+  it.each([
+    ['fewer', ['a', 'b']],
+    ['more', ['a', 'b', 'c', 'd']],
+    ['none', []],
+  ])('ids that are not one per team (%s) are not these teams’', (_, saved) => {
+    show(
+      <TrioResults
+        rows={three()}
+        total={335}
+        running={false}
+        onSave={async () => []}
+        saved={saved}
+        onOpenTeam={() => {}}
+      />
+    )
+    expect(off(saveButton())).toBe(false)
+    expect(screen.queryByRole('button', { name: 'Open the team' })).toBeNull()
   })
 
   it('a new search’s teams are not the ones saved', async () => {

@@ -9,34 +9,25 @@ import { stygianBossName, stygianBossTitle } from '@genshin-optimizer/gi/ui'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import { Box, Button, Skeleton, Typography } from '@mui/material'
-import { visuallyHidden } from '@mui/utils'
 import type { ReactNode } from 'react'
 import { Suspense, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from '../../MemberAvatar'
-import { DrawnCheck, ease } from '../../motion'
-import {
-  EmptyLine,
-  hairline,
-  insetSx,
-  numSx,
-  quickSx,
-  tokens,
-  type,
-} from '../../ui'
+import { ease } from '../../motion'
+import { EmptyLine, hairline, insetSx, numSx, tokens, type } from '../../ui'
 import { BestTeamDetails } from '../BestTeamDetails'
-import { characterName, OneLineName } from '../characterName'
-import { DataChanged } from '../keptResult'
+import { Member } from '../BestTeamRowItem'
+import { characterName } from '../characterName'
 import { Mark, RotationMark, Warnings } from '../RowMarks'
-import { SourceChip } from '../SourceChip'
-import type { BestTeamRow } from '../searchRows'
 import { BossTime, HpOverDpsTag } from './HpOverDpsTag'
-import { timeText } from './timeText'
+import { SaveAll, useSave } from './saveAll'
+import { totalText } from './timeText'
 import type { TrioRow } from './types'
 
 interface Props {
   /** A boss each, in the season's order */
   rows: readonly TrioRow[]
+  /** Undefined: a boss has none. (What is shown is the sum of the times as the rows show them) */
   total: number | undefined
   /** The search goes on: the rows are those found so far */
   running: boolean
@@ -48,13 +39,17 @@ interface Props {
   changed?: boolean
   /** Saves the teams shown: gives their ids, in the rows' order; without it there is no Save */
   onSave?: () => Promise<string[]>
-  /** The ids of the teams these rows were saved as before, in the rows' order */
+  /**
+   * The teams these very `rows` were saved as before (the ids `onSave` gave), and no other search's:
+   * one per row with a team, in the rows' order, else ignored; '' for one no longer there
+   */
   saved?: readonly string[]
   onOpenTeam?: (teamId: string) => void
 }
 
 /** (one per boss) */
 const SKELETONS = [0, 1, 2]
+const noteSx = { ...type.label, mt: 1 }
 /** As tall as most rows, so that little moves as they come */
 const ROW = { xs: 243, sm: 150 }
 
@@ -93,6 +88,7 @@ function Results({
             names: without.map((k) => characterName(t, k, gender)).join(', '),
           }),
       ].filter((note) => note !== false && note !== undefined)
+  const cut = !!(interrupted || budgetCut)
   return (
     <Box component="section" aria-label={t('bestTeams.stygian.results')}>
       <Box
@@ -121,7 +117,13 @@ function Results({
       <div role="status">
         {!running && !rows.length && (
           <EmptyLine>
-            {t(interrupted ? 'bestTeams.stoppedEarly' : 'bestTeams.noTeams')}
+            {t(
+              interrupted
+                ? 'bestTeams.stoppedEarly'
+                : budgetCut
+                  ? 'bestTeams.stygian.noTeamCut'
+                  : 'bestTeams.noTeams'
+            )}
           </EmptyLine>
         )}
       </div>
@@ -138,6 +140,7 @@ function Results({
                 key={r.boss.id}
                 shown={r}
                 running={running}
+                cut={cut}
                 changed={changed}
                 onOpen={
                   teamId && onOpenTeam ? () => onOpenTeam(teamId) : undefined
@@ -169,11 +172,17 @@ function Results({
           )}
         </Box>
       )}
-      {[t('bestTeams.stygian.notGuaranteed'), ...notes].map((note) => (
-        <Typography key={note} sx={{ ...type.label, mt: 1 }}>
-          {note}
-        </Typography>
-      ))}
+      <Typography sx={noteSx}>
+        {t('bestTeams.stygian.notGuaranteed')}
+      </Typography>
+      {/* (there from the start too: said once, when the search ends) */}
+      <div role="status">
+        {notes.map((note) => (
+          <Typography key={note} sx={noteSx}>
+            {note}
+          </Typography>
+        ))}
+      </div>
     </Box>
   )
 }
@@ -230,11 +239,14 @@ const underSx = { gridColumn: { xs: '1 / -1', sm: '2 / -1' }, minWidth: 0 }
 function BossRow({
   shown: { boss, row, seconds, settled, unowned, alternatives },
   running,
+  cut,
   changed,
   onOpen,
 }: {
   shown: TrioRow
   running: boolean
+  /** The search ended before trying every team */
+  cut: boolean
   changed: boolean
   onOpen?: () => void
 }) {
@@ -275,7 +287,9 @@ function BossRow({
             {t(
               running
                 ? 'bestTeams.stygian.searching'
-                : 'bestTeams.stygian.noTeam'
+                : cut
+                  ? 'bestTeams.stygian.noTeamCut'
+                  : 'bestTeams.stygian.noTeam'
             )}
           </Typography>
           <HpOverDpsTag bossIds={[boss.id]} />
@@ -459,90 +473,6 @@ function Marks({ children, sx }: { children: ReactNode; sx?: object }) {
   )
 }
 
-/** Beside the name; on a phone, where the name needs the room, on the portrait's corner */
-const constellationSx = {
-  flexShrink: 0,
-  fontSize: { xs: 10.5, sm: 12 },
-  fontWeight: 700,
-  lineHeight: { xs: '15px', sm: 'inherit' },
-  color: 'primary.main',
-  ...numSx,
-  position: { xs: 'absolute', sm: 'static' },
-  top: 21,
-  left: 'calc(50% + 6px)',
-  ml: { xs: 0, sm: 0.75 },
-  px: { xs: 0.5, sm: 0 },
-  borderRadius: 0.75,
-  bgcolor: { xs: tokens.raised, sm: 'transparent' },
-} as const
-
-/** As in a row of "One team" (`BestTeamRowItem`) */
-function Member({
-  characterKey,
-  name,
-  row: { sources, result },
-  changed,
-}: {
-  characterKey: CharacterKey
-  name: string
-  row: BestTeamRow
-  changed: boolean
-}) {
-  const { t } = useTranslation('juanlab')
-  const source = sources[characterKey]
-  const constellation = result.constellations[characterKey]
-  return (
-    <Box
-      sx={{
-        position: 'relative',
-        display: 'flex',
-        flexDirection: { xs: 'column', sm: 'row' },
-        alignItems: 'center',
-        gap: { xs: 0.375, sm: 0.875 },
-        minWidth: 0,
-      }}
-    >
-      <MemberAvatar characterKey={characterKey} size={34} />
-      <Box
-        sx={{
-          minWidth: 0,
-          maxWidth: '100%',
-          textAlign: { xs: 'center', sm: 'left' },
-        }}
-      >
-        <Typography
-          component="div"
-          sx={{
-            display: 'flex',
-            justifyContent: { xs: 'center', sm: 'flex-start' },
-            fontSize: { xs: 12, sm: 13.5 },
-            fontWeight: 600,
-            lineHeight: 1.35,
-          }}
-        >
-          <OneLineName characterKey={characterKey} name={name} />
-          {constellation !== undefined && (
-            <Box
-              component="span"
-              title={`${t('bestTeams.constellation')} ${constellation}`}
-              sx={constellationSx}
-            >
-              {`C${constellation}`}
-            </Box>
-          )}
-        </Typography>
-        {source && (
-          <SourceChip
-            own={source.kind === 'own'}
-            changed={changed}
-            rolls={source.kind === 'tc' ? source : undefined}
-          />
-        )}
-      </Box>
-    </Box>
-  )
-}
-
 /** Other teams for the boss that go with the two shown for the others: never settled against it */
 function Alternatives({
   boss,
@@ -623,9 +553,8 @@ function Total({
   total: number | undefined
 }) {
   const { t } = useTranslation('juanlab')
-  const text = timeText(total)
-  if (text === '—' || rows.some((r) => !r.row || timeText(r.seconds) === '—'))
-    return null
+  const text = totalText(rows.map((r) => (r.row ? r.seconds : undefined)))
+  if (total === undefined || text === '—') return null
   return (
     <Box
       sx={{
@@ -645,120 +574,6 @@ function Total({
       </Typography>
       <HpOverDpsTag bossIds={rows.map((r) => r.boss.id)} />
       {rows.some((r) => !r.settled) && <Certainty settled={false} />}
-    </Box>
-  )
-}
-
-/** Of the rows it was made with, and no others: a new search's teams are not saved yet */
-interface Save {
-  teams: (BestTeamRow | undefined)[]
-  state: 'saving' | 'saved' | 'failed'
-  ids?: readonly string[]
-}
-
-function useSave(
-  rows: readonly TrioRow[],
-  onSave: Props['onSave'],
-  before: Props['saved']
-) {
-  const [last, setLast] = useState<Save>()
-  const current =
-    last?.teams.length === rows.length &&
-    last.teams.every((team, i) => team === rows[i]!.row)
-      ? last
-      : undefined
-  const save = async () => {
-    if (!onSave) return
-    const teams = rows.map((r) => r.row)
-    const end = (state: Save['state'], ids?: readonly string[]) =>
-      setLast((s) => (s?.teams === teams ? { teams, state, ids } : s))
-    setLast({ teams, state: 'saving' })
-    try {
-      end('saved', await onSave())
-    } catch (e) {
-      if (!(e instanceof DataChanged)) console.error(e)
-      end('failed')
-    }
-  }
-  return {
-    save,
-    state: before?.length ? 'saved' : current?.state,
-    ids: before?.length ? before : current?.ids,
-  }
-}
-
-/** All the teams shown, once, when each is settled; else it says why not, in words */
-function SaveAll({
-  teams,
-  running,
-  changed,
-  saving: { save, state },
-}: {
-  teams: readonly TrioRow[]
-  running: boolean
-  changed: boolean
-  saving: ReturnType<typeof useSave>
-}) {
-  const { t } = useTranslation('juanlab')
-  const whyId = useId()
-  const saved = state === 'saved'
-  const why = saved
-    ? undefined
-    : running
-      ? t('bestTeams.stygian.saveRunning')
-      : changed
-        ? t('bestTeams.saveStale')
-        : teams.some((r) => !r.settled)
-          ? t('bestTeams.stygian.saveEstimate')
-          : undefined
-  // (never `disabled`: it may have the focus)
-  const off = !!why || saved || state === 'saving'
-  return (
-    <Box
-      sx={{
-        ml: 'auto',
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        columnGap: 1.25,
-        rowGap: 0.5,
-      }}
-    >
-      {why && (
-        <Typography id={whyId} component="span" sx={type.label}>
-          {why}
-        </Typography>
-      )}
-      {state === 'failed' && !why && (
-        <Typography
-          role="alert"
-          component="span"
-          sx={{ ...type.label, color: 'error.main' }}
-        >
-          {t('bestTeams.stygian.saveFailed')}
-        </Typography>
-      )}
-      <span role="status" style={visuallyHidden}>
-        {saved && t('bestTeams.stygian.savedTeams')}
-      </span>
-      <Button
-        variant="contained"
-        color="secondary"
-        aria-disabled={off || undefined}
-        aria-describedby={why ? whyId : undefined}
-        startIcon={saved ? <DrawnCheck /> : undefined}
-        onClick={() => {
-          if (!off) void save()
-        }}
-        sx={{ ...quickSx, ...(off && { opacity: 0.5, cursor: 'default' }) }}
-      >
-        {saved
-          ? t('bestTeams.saved')
-          : teams.length === 1
-            ? t('bestTeams.stygian.saveOne')
-            : t('bestTeams.stygian.save', { n: teams.length })}
-      </Button>
     </Box>
   )
 }
