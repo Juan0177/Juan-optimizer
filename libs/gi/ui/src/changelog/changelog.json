@@ -1,5 +1,20 @@
 [
   {
+    "version": "1.114.0",
+    "date": "2026-12-24",
+    "new": [
+      "The Teams page can sort by Team optimize DPS, by team cost (limited 5★ characters and weapons, with their constellations and refinements) or in your own order: drag a team to move it.",
+      "The Teams page can group teams by on-field DPS and list one team per row.",
+      "Once Team optimize has ranked a member's equipment, Artifact sets has a Pieces view: the next best builds with the same sets, each by the pieces it swaps."
+    ],
+    "improved": [
+      "Extra buffs stays closed when you open Team optimize or KQM while it is switched off."
+    ],
+    "fixed": [
+      "Bonuses to Stellar Swirl's base reaction multiplier now multiply it instead of adding to it, so the DPS of teams with one changes a little."
+    ]
+  },
+  {
     "version": "1.113.1",
     "date": "2026-12-24",
     "fixed": [

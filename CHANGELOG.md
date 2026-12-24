@@ -4,6 +4,22 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.114.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.114.0) (2026-12-24)
+
+### New
+
+- The Teams page can sort by Team optimize DPS, by team cost (limited 5★ characters and weapons, with their constellations and refinements) or in your own order: drag a team to move it.
+- The Teams page can group teams by on-field DPS and list one team per row.
+- Once Team optimize has ranked a member's equipment, Artifact sets has a Pieces view: the next best builds with the same sets, each by the pieces it swaps.
+
+### Improved
+
+- Extra buffs stays closed when you open Team optimize or KQM while it is switched off.
+
+### Fixed
+
+- Bonuses to Stellar Swirl's base reaction multiplier now multiply it instead of adding to it, so the DPS of teams with one changes a little.
+
 ## [v1.113.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.113.1) (2026-12-24)
 
 ### Fixed
