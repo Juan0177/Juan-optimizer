@@ -339,7 +339,9 @@ export function TeamOptInspector({
         ])[0]
       : undefined
   const sets = withFoundBuild(setRows, found)
-  const shownPieces = pick.artifactIds ?? (view ?? result).builds[characterKey]
+  // (`view` can still be the last pick's: the pieces of the team the figure is of)
+  const shownPieces =
+    pick.artifactIds ?? (evaluated ?? view ?? result).builds[characterKey]
   const [shownBuild] =
     rankings && evaluated && shownPieces
       ? ranked([

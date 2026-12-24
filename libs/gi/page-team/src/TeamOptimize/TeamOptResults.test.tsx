@@ -707,9 +707,11 @@ describe('the other builds in the sets a member has', () => {
       { weaponId: 'w_wgs', value: 4_950_000, artifactIds: other },
     ],
     picks = {},
+    view,
   }: {
     sameSets?: TeamOptMemberOptions['sameSets'] | null
     picks?: TeamOptPicks
+    view?: TeamOptPickView
   } = {}) => {
     const onPicks = vi.fn()
     const result = makeResult({
@@ -749,7 +751,7 @@ describe('the other builds in the sets a member has', () => {
           session={async () => undefined}
           picks={picks}
           onPicks={onPicks}
-          view={undefined}
+          view={view}
           onView={vi.fn()}
           rotationTime={20}
         />
@@ -804,6 +806,24 @@ describe('the other builds in the sets a member has', () => {
     byPieces()
     fireEvent.click(rows()[0])
     await waitFor(() => expect(onPicks).toHaveBeenCalledWith({}))
+  })
+  it('keep their own figures on the way back, the page still at the last pick', () => {
+    const baseline = makeResult()
+    inspect({
+      view: {
+        builds: { ...baseline.builds, Sandrone: other },
+        weapons: baseline.weapons,
+        after: { ...baseline.after, total: 4_950_000 },
+        rotationTime: 20,
+      },
+    })
+    byPieces()
+    expect(rows().map((r) => r.getAttribute('aria-pressed'))).toEqual([
+      'true',
+      'false',
+    ])
+    expect(rows()[1].textContent).toContain('99.0%')
+    expect(within(rows()[1]).getByText('Goblet')).toBeTruthy()
   })
   it('are left for the best build when a weapon or a set is picked after', async () => {
     const onPicks = inspect()
