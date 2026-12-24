@@ -82,8 +82,8 @@ import { useNavigate } from 'react-router-dom'
 import { EnemySetup } from '../Enemy/EnemySetup'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { kqmTheorycraftingEnabled } from '../featureFlags'
-import { BestTeamsButton } from './bestTeams/BestTeamsButton'
 import { BuildCharacterNotice } from './BuildCharacterNotice'
+import { BestTeamsButton } from './bestTeams/BestTeamsButton'
 import {
   buffsForAttacker,
   useKqmSwitchBuffs,
