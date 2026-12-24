@@ -108,6 +108,7 @@ export function writtenKqmReplay({
     onPlay,
     recordMeters = !!onPlay,
     burstEvery = savedBurstEvery,
+    samples = 8,
   }) => {
     const worn = WornGear.of(gear)
     const playArgs = {
@@ -124,7 +125,7 @@ export function writtenKqmReplay({
       innateAura,
       zeroEnergy,
       // (builds are compared over the same samples: few tell them apart)
-      samples: 8,
+      samples,
       recordMeters,
     }
     const { played, play, tracked } = simulateWrittenWithPlay(playArgs)

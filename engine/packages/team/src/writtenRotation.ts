@@ -105,6 +105,8 @@ export interface KqmReplayInput {
    * cadence (`kqmBurstEvery`, `teamBurstEvery`)
    */
   burstEvery?: Partial<Record<CharacterKey, number>>
+  /** juanlab: seeded samples of members with random effects (default 8; Team optimize plays 32) */
+  samples?: number
 }
 
 /*
