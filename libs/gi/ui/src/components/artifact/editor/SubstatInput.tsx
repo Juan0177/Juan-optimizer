@@ -12,6 +12,7 @@ import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
   artDisplayValue,
+  getSubstatRollsByInitial,
   getSubstatSummedRolls,
   getSubstatValuesPercent,
   sortedSubstatRolls,
@@ -32,21 +33,11 @@ import { useTranslation } from 'react-i18next'
 import { ArtifactStatWithUnit } from '../ArtifactStatKeyDisplay'
 import type { RollColorKey } from '../util'
 
-function getCorrectSubstats(
+/** Whether the 4th line is one the artifact has yet to unlock (at +4), as its data has it */
+const isUnactivated = (
   artifact: ICachedArtifact | undefined,
-  isUnactivatedSubstat: boolean,
   substatIndex: number
-) {
-  if (
-    artifact?.unactivatedSubstats &&
-    substatIndex === 3 &&
-    isUnactivatedSubstat
-  ) {
-    return artifact.unactivatedSubstats[0]
-  } else {
-    return artifact?.substats[substatIndex]
-  }
-}
+) => substatIndex === 3 && !!artifact?.unactivatedSubstats?.length
 
 export function SubstatInput({
   index,
@@ -54,7 +45,6 @@ export function SubstatInput({
   setSubstat,
   setInitialSubstatValue,
   onChange,
-  isUnactivatedSubstat,
 }: {
   index: number
   artifact: ICachedArtifact | undefined
@@ -65,17 +55,19 @@ export function SubstatInput({
   ) => void
   setInitialSubstatValue: (index: number, value: number | undefined) => void
   onChange: (index: number, substat: ISubstat, isChecked: boolean) => void
-  isUnactivatedSubstat: boolean
 }) {
   const { t } = useTranslation('artifact')
   const { mainStatKey = '', rarity = 5, level = 0 } = artifact ?? {}
+  const isUnactivatedSubstat = isUnactivated(artifact, index)
   const {
     key = '',
     value = 0,
     rolls = [],
     efficiency = 0,
     initialValue,
-  } = getCorrectSubstats(artifact, isUnactivatedSubstat, index) ?? {}
+  } = (isUnactivatedSubstat
+    ? artifact?.unactivatedSubstats?.[0]
+    : artifact?.substats[index]) ?? {}
 
   const accurateValue = rolls.reduce((a, b) => a + b, 0)
   const unit = getUnitStr(key),
@@ -112,65 +104,61 @@ export function SubstatInput({
     [key, rarity]
   )
 
-  const showInitialValue = level === 20 && !!key
-
   // With exactly one total roll, the substat's value is unambiguously its
   // initial roll, so keep it recorded automatically (and don't offer the
   // slider). This also corrects a stale value carried over from when the
   // substat had multiple rolls.
   useEffect(() => {
-    if (showInitialValue && rollNum === 1 && initialValue !== value)
+    if (key && rollNum === 1 && initialValue !== value)
       setInitialSubstatValue(index, value)
-  }, [
-    showInitialValue,
-    rollNum,
-    initialValue,
-    value,
-    index,
-    setInitialSubstatValue,
-  ])
+  }, [key, rollNum, initialValue, value, index, setInitialSubstatValue])
 
-  const initialRollValues = useMemo(() => {
-    if (!(showInitialValue && rollNum > 1) || !rollData.length) return []
-    const minRoll = Math.min(...rollData),
-      maxRoll = Math.max(...rollData)
-    return rollData
-      .filter((v) => {
-        const remaining = accurateValue - v
-        return (
-          remaining >= (rollNum - 1) * minRoll - 1e-6 &&
-          remaining <= (rollNum - 1) * maxRoll + 1e-6
-        )
-      })
-      .map((v) => Number.parseFloat(artDisplayValue(v, unit)))
-  }, [showInitialValue, rollNum, rollData, accurateValue, unit])
+  // the first rolls the value can start with (none for a value no rolls add up to)
+  const possibleInitialRolls = useMemo(
+    () =>
+      key
+        ? [
+            ...new Set(
+              getSubstatRollsByInitial(key, value, rarity).map(([roll]) =>
+                Number.parseFloat(artDisplayValue(roll, unit))
+              )
+            ),
+          ].sort((a, b) => a - b)
+        : [],
+    [key, value, rarity, unit]
+  )
+  const initialRollValues = rollNum > 1 ? possibleInitialRolls : []
 
   // If a change to the roll value makes the currently selected initial roll no
   // longer a possible first roll, reset it.
   useEffect(() => {
     if (
-      showInitialValue &&
       rollNum > 1 &&
       initialValue !== undefined &&
-      !initialRollValues.some(
+      possibleInitialRolls.length &&
+      !possibleInitialRolls.some(
         (v) => artDisplayValue(v, unit) === artDisplayValue(initialValue, unit)
       )
     )
       setInitialSubstatValue(index, undefined)
   }, [
-    showInitialValue,
     rollNum,
     initialValue,
-    initialRollValues,
+    possibleInitialRolls,
     unit,
     index,
     setInitialSubstatValue,
   ])
 
   const rollCount = rollNum ? `roll${clamp(rollNum, 1, 6)}.main` : undefined
-  const rolled = sortedSubstatRolls(rolls, initialValue !== undefined)
-  const unactivatable =
-    index === 3 && !!artifact && (level === 0 || isUnactivatedSubstat)
+  const rolled = sortedSubstatRolls(
+    rolls,
+    initialValue !== undefined &&
+      artDisplayValue(rolls[0] ?? 0, unit) ===
+        artDisplayValue(initialValue, unit)
+  )
+  // (the 4th line unlocks at +4)
+  const unactivatable = index === 3 && !!artifact && level < 4
   return (
     <Box
       sx={{
@@ -247,7 +235,7 @@ export function SubstatInput({
           onChange={(value) =>
             setSubstat(index, { key, value: value ?? 0 }, isUnactivatedSubstat)
           }
-          disabled={!key || (isUnactivatedSubstat && index === 3)}
+          disabled={!key || isUnactivatedSubstat}
           error={!!error}
           inputProps={{
             'aria-label': t('editor.substat.selectSub'),
@@ -279,7 +267,7 @@ export function SubstatInput({
                   disabled={
                     (!!value && !rollNum) ||
                     allowedRolls <= 0 ||
-                    (isUnactivatedSubstat && rollNum > 0 && index === 3)
+                    (isUnactivatedSubstat && rollNum > 0)
                   }
                   onClick={() =>
                     setSubstat(
@@ -326,7 +314,7 @@ export function SubstatInput({
               isUnactivatedSubstat
             )
           }
-          disabled={!key || (isUnactivatedSubstat && index === 3)}
+          disabled={!key || isUnactivatedSubstat}
           initialRollValues={initialRollValues}
           initialValue={initialValue}
           unit={unit}
@@ -381,7 +369,6 @@ export function SubstatInput({
                   onChange(index, { key, value }, e.target.checked)
                 }
                 sx={{ p: 0, mr: 0.75 }}
-                disabled={level > 0}
               />
             }
             sx={{ m: 0, '& .MuiFormControlLabel-label': { fontSize: 13 } }}

@@ -17,6 +17,7 @@ import {
   getMainStatDisplayValue,
   getSubstatRange,
   getSubstatRolls,
+  getSubstatRollsByInitial,
   getSubstatValue,
 } from '@genshin-optimizer/gi/util'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
@@ -470,7 +471,10 @@ export function cachedArtifact(
     return value / getSubstatValue(key)
   }
 
-  const getSubstatEffRoll = (substats: ICachedSubstat[] | undefined) => {
+  const getSubstatEffRoll = (
+    substats: ICachedSubstat[] | undefined,
+    countRolls: boolean
+  ) => {
     substats?.forEach((substat, index): void => {
       const { key, value } = substat
       if (!key) {
@@ -480,27 +484,16 @@ export function cachedArtifact(
       substat.efficiency = efficiency(value, key)
 
       let possibleRolls = getSubstatRolls(key, value, rarity)
-      // Pin the recorded initial roll as the first roll. If the initial value can't
-      // be applied to the current value (e.g. the value was just edited and `initialValue`
-      // hasn't been reconciled yet), fall back to any assumed decomposition.
+      // The recorded first roll first, where the value can start with it (while it is being edited
+      // it may not fit yet)
       if (substat.initialValue !== undefined && possibleRolls.length) {
-        const accurateValue = possibleRolls[0].reduce((a, b) => a + b, 0)
-        const ivAccurateValue = getSubstatRolls(
+        const matching = getSubstatRollsByInitial(
           key,
-          substat.initialValue,
-          rarity
-        )[0]?.[0]
-        const lookupValue =
-          ivAccurateValue !== undefined ? accurateValue - ivAccurateValue : 0
-
-        if (ivAccurateValue !== undefined && lookupValue > 1e-3) {
-          const remainingRolls = getSubstatRolls(key, lookupValue, rarity)
-          if (remainingRolls.length)
-            possibleRolls = remainingRolls.map((roll) => [
-              ivAccurateValue,
-              ...roll,
-            ])
-        }
+          value,
+          rarity,
+          substat.initialValue
+        )
+        if (matching.length) possibleRolls = matching
       }
 
       if (possibleRolls.length) {
@@ -509,12 +502,15 @@ export function cachedArtifact(
           possibleRolls.map((roll) => roll.length)
         )
 
-        if (possibleLengths.size !== 1) {
-          // Ambiguous Rolls
-          allPossibleRolls.push({ index, substatRolls: possibleRolls })
-        } else {
-          // Unambiguous Rolls
-          totalUnambiguousRolls += possibleRolls[0].length
+        // (an unactivated line has not taken any of the artifact's rolls)
+        if (countRolls) {
+          if (possibleLengths.size !== 1) {
+            // Ambiguous Rolls
+            allPossibleRolls.push({ index, substatRolls: possibleRolls })
+          } else {
+            // Unambiguous Rolls
+            totalUnambiguousRolls += possibleRolls[0].length
+          }
         }
 
         substat.rolls = possibleRolls.reduce((best, current) =>
@@ -540,8 +536,8 @@ export function cachedArtifact(
     })
   }
 
-  getSubstatEffRoll(substats)
-  getSubstatEffRoll(unactivatedSubstats)
+  getSubstatEffRoll(substats, true)
+  getSubstatEffRoll(unactivatedSubstats, false)
 
   if (errors.length) return { artifact: validated, errors }
 
@@ -693,11 +689,9 @@ export function validateArtifact(
 
   // substat can't match mainstat
   const parsedSubstats = parseSubstats(substats, rarity, allowZeroSub)
-  const parsedUnactivated = parseSubstats(
-    unactivatedSubstats,
-    rarity,
-    allowZeroSub
-  )
+  const parsedUnactivated = unactivatedSubstats?.length
+    ? parseSubstats(unactivatedSubstats, rarity, allowZeroSub)
+    : []
   if (
     parsedSubstats.find((sub) => sub.key === mainStatKey) ||
     parsedUnactivated.find((sub) => sub.key === mainStatKey)
