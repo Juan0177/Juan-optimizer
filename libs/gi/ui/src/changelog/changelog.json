@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.116.13",
+    "date": "2026-12-25",
+    "improved": [
+      "KQM Theorycrafting is faster for teams with a Sacrificial weapon and for teams whose buffs build up over the rotation, and finds better builds for some teams."
+    ]
+  },
+  {
     "version": "1.116.12",
     "date": "2026-12-25"
   },
