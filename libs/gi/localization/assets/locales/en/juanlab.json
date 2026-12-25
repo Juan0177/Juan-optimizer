@@ -141,6 +141,21 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "The team search uses your saved TC builds",
+        "summary": "A character with no real build but a TC build you saved joins with that one, and no other is made.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Find the best teams** and **Stygian Onslaught**: a character without a weapon and 5 artifacts uses the TC build you saved, as it is. The **saved TC** label marks it.",
+              "With more than one, the open team's comes first, then the one in the team edited last, then the last one made.",
+              "TC builds made by saving a team the search found don't count, as they are made for that team: rename one and it counts as yours."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "No Bursts in Stygian Onslaught's first rotation",
         "summary": "When the fight starts with no Energy, nobody uses or waits for a Burst in the first rotation: the next character comes in.",
         "sections": [
@@ -2738,7 +2753,7 @@
     },
     "ownBuild": "own build",
     "title": "Find the best teams",
-    "titleTip": "Characters with a weapon and 5 artifacts join with their own build, unchanged; the others get a TC build. The search changes none of your data and can take up to about 6 minutes.",
+    "titleTip": "Characters with a weapon and 5 artifacts join with their own build, unchanged; those without but with a TC build you saved use that one; the others get a TC build. The search changes none of your data and can take up to about 6 minutes.",
     "close": "Close",
     "onField": "On field",
     "mainRolls": "{{n}} useful rolls (equipped build)",
@@ -2815,7 +2830,7 @@
       "mode": "Stygian Onslaught",
       "link": "Stygian Onslaught: three teams",
       "underWay": "The Stygian Onslaught search is under way: you can search here once it ends.",
-      "titleTip": "Three teams to use together, one for each of the season's bosses: no character and none of your weapons or artifacts is in two of them. Characters with a weapon and 5 artifacts join with the build they wear, unchanged; the others get a TC build. The search changes none of your data and usually takes up to about 9 minutes. It goes on if you leave the page.",
+      "titleTip": "Three teams to use together, one for each of the season's bosses: no character and none of your weapons or artifacts is in two of them. Characters with a weapon and 5 artifacts join with the build they wear, unchanged; those without but with a TC build you saved use that one; the others get a TC build. The search changes none of your data and usually takes up to about 9 minutes. It goes on if you leave the page.",
       "bosses": "Bosses",
       "noSeason": "No Stygian Onslaught season under way or coming",
       "likeMain": "Same as the main",
@@ -2853,6 +2868,9 @@
       "otherSeason": "Another season's bosses",
       "savedTeams": "Saved as new teams",
       "openTeam": "Open the team"
-    }
+    },
+    "savedTc": "saved TC",
+    "savedTcTip": "The TC build you saved, unchanged",
+    "mainRollsTc": "{{n}} useful rolls (saved TC)"
   }
 }

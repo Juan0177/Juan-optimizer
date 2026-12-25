@@ -116,7 +116,7 @@ export function MainsPicker({
                 <OneLineName characterKey={key} name={name} />
                 {of &&
                   (of.built || !onConstellation ? (
-                    <SourceChip own={of.built} />
+                    <SourceChip own={of.built} saved={of.savedTc} />
                   ) : (
                     <ConstellationButton
                       name={name}

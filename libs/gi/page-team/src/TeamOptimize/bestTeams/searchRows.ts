@@ -26,15 +26,18 @@ import { mayLoseAttacks } from './storedAttacks'
 
 export type RowSource =
   /**
-   * `from`: the build chosen in the open team, or the gear worn. `team`: the name of the team its
+   * `from`: the build chosen in the open team, the gear worn, or a TC build saved by the user. `team`: the name of the team its
    * switches and bonus stats are from, when not the open one
    */
-  | { kind: 'own'; from: 'team' | 'equipped'; team?: string }
+  | { kind: 'own'; from: 'team' | 'equipped' | 'tc'; team?: string }
   /** The rolls it holds on stats it uses, of those the standard gives */
   | { kind: 'tc'; rolls: number; asked: number }
 
 export type RowGear = Partial<
-  Record<CharacterKey, { weaponId: string; artifactIds: string[] }>
+  Record<
+    CharacterKey,
+    { weaponId: string; artifactIds: string[]; buildTcId?: string }
+  >
 >
 
 /** The weapon and artifacts of the real builds among a team's sources */
@@ -42,7 +45,16 @@ export const gearOf = (sources: CandidateTeam['sources']): RowGear =>
   Object.fromEntries(
     Object.entries(sources).flatMap(([k, source]) =>
       source.kind === 'own'
-        ? [[k, { weaponId: source.weaponId, artifactIds: source.artifactIds }]]
+        ? [
+            [
+              k,
+              {
+                weaponId: source.weaponId,
+                artifactIds: source.artifactIds,
+                ...(source.buildTcId && { buildTcId: source.buildTcId }),
+              },
+            ],
+          ]
         : []
     )
   )

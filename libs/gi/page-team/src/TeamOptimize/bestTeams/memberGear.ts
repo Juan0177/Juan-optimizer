@@ -28,7 +28,7 @@ const withBonus = (sets: Partial<Record<ArtifactSetKey, number>>) =>
  */
 export function memberGear(
   database: ArtCharDatabase,
-  { sources, result }: BestTeamRow,
+  { sources, result, gear }: BestTeamRow,
   characterKey: CharacterKey,
   openTeamId: string
 ): Gear | undefined {
@@ -41,6 +41,16 @@ export function memberGear(
       weapon: build.weapon,
       sets: withBonus(build.sets),
       mains: [sands, goblet, circlet],
+    }
+  }
+  if (source?.from === 'tc') {
+    const saved = database.buildTcs.get(gear[characterKey]?.buildTcId ?? '')
+    if (!saved) return undefined
+    const { sands, goblet, circlet } = saved.artifact.slots
+    return {
+      weapon: saved.weapon,
+      sets: withBonus(saved.artifact.sets),
+      mains: [sands.statKey, goblet.statKey, circlet.statKey],
     }
   }
   const real = memberSource(

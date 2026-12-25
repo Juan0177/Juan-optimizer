@@ -141,6 +141,21 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "La ricerca dei team usa le tue TC build salvate",
+        "summary": "Chi non ha una build vera ma ha una TC build salvata entra con quella, senza che ne venga creata un'altra.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Trova i team migliori** e **Regno oscuro**: un personaggio senza arma e 5 manufatti usa la TC build che hai salvato, così com'è. L'etichetta **TC salvata** lo indica.",
+              "Se ne ha più di una vale quella del team aperto, poi quella del team modificato per ultimo, poi l'ultima creata.",
+              "Le TC build create salvando un team trovato dalla ricerca non contano, perché sono fatte per quel team: se ne rinomini una, conta come tua."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Prima rotazione senza Tripudi nel Regno oscuro",
         "summary": "Quando si parte senza Energia, nella prima rotazione nessuno usa né aspetta il Tripudio: si passa al personaggio successivo.",
         "sections": [
@@ -2738,7 +2753,7 @@
     },
     "ownBuild": "build vera",
     "title": "Trova i team migliori",
-    "titleTip": "Chi ha un’arma e 5 manufatti entra con la sua build, che non cambia; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e può durare fino a circa 6 minuti.",
+    "titleTip": "Chi ha un’arma e 5 manufatti entra con la sua build, che non cambia; chi non li ha ma ha una TC build salvata usa quella; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e può durare fino a circa 6 minuti.",
     "close": "Chiudi",
     "onField": "In campo",
     "mainRolls": "{{n}} roll utili (build equipaggiata)",
@@ -2815,7 +2830,7 @@
       "mode": "Regno oscuro",
       "link": "Regno oscuro: tre team",
       "underWay": "È in corso la ricerca del Regno oscuro: qui si può cercare quando finisce.",
-      "titleTip": "Tre team da usare insieme, uno per ogni boss della stagione: nessun personaggio e nessuna tua arma o manufatto è in due team. Chi ha un’arma e 5 manufatti entra con la build che indossa, che non cambia; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e di solito dura fino a circa 9 minuti. Prosegue anche se cambi pagina.",
+      "titleTip": "Tre team da usare insieme, uno per ogni boss della stagione: nessun personaggio e nessuna tua arma o manufatto è in due team. Chi ha un’arma e 5 manufatti entra con la build che indossa, che non cambia; chi non li ha ma ha una TC build salvata usa quella; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e di solito dura fino a circa 9 minuti. Prosegue anche se cambi pagina.",
       "bosses": "Boss",
       "noSeason": "Nessuna stagione di Battaglia nel regno oscuro in corso o in arrivo",
       "likeMain": "Come il main",
@@ -2853,6 +2868,9 @@
       "otherSeason": "Boss di un’altra stagione",
       "savedTeams": "Salvati come nuovi team",
       "openTeam": "Apri il team"
-    }
+    },
+    "savedTc": "TC salvata",
+    "savedTcTip": "La TC build che hai salvato, non modificata",
+    "mainRollsTc": "{{n}} roll utili (TC salvata)"
   }
 }

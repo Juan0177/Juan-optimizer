@@ -303,6 +303,7 @@ export function Member({
         {source && (
           <SourceChip
             own={source.kind === 'own'}
+            saved={source.kind === 'own' && source.from === 'tc'}
             changed={changed}
             rolls={source.kind === 'tc' ? source : undefined}
           />
