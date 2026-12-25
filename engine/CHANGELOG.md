@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-25 20:58 +05:30 · pending · sim: Lauma's held Skill is one of its own (`heldSkill`): a rotation search never tried it.
 - 2026-12-25 19:31 +05:30 · 1fe9ce98 · common/util: sorting works out each item's value once per sort key (`remembered` in `sortFilters.ts`), not at every comparison.
 - 2026-12-25 19:31 +05:30 · 1fe9ce98 · model/util, model/db: a substat's possible rolls are worked out once per value (`substatRolls`), for the cached artifact and for its rating.
 - 2026-12-25 19:31 +05:30 · 1fe9ce98 · data/stats: `weaponHasRefinement` reads the core stats, so asking it no longer loads the full game data.

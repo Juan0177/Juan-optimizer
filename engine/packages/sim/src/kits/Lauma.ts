@@ -127,6 +127,7 @@ function deerDrain(ctx: SimContext, s: LaumaState) {
 
 export const kit = defineKit({
   characterKey: 'Lauma',
+  heldSkill: true,
   moonsign: 1,
   element: 'dendro',
   source: `${KQMSIM}/lauma`,
