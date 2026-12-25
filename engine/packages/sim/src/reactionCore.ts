@@ -53,8 +53,12 @@ export function createReactionCore({
     number
   >
   decay.frozen = FRZ_DECAY_CAP
-  // (a loop, not Math.max over a spread: this runs on every aura check of every hit)
-  const memberAura = (m: Mod) => {
+  /** The highest of the members' gauges of each, kept as they change: read every frame */
+  const highest = Object.fromEntries(MODS.map((m) => [m, 0])) as Record<
+    Mod,
+    number
+  >
+  const highestOf = (m: Mod) => {
     let most = 0
     for (const v of dur[m].values()) {
       if (v > most) most = v
@@ -62,6 +66,7 @@ export function createReactionCore({
     }
     return most
   }
+  const memberAura = (m: Mod) => highest[m]
   /**
    * An aura on the enemy: the members' gauges of it, or its own element whatever they are (theirs
    * still attach and decay as gcsim's do, for who contributes to a reaction)
@@ -74,14 +79,20 @@ export function createReactionCore({
     Object.fromEntries(
       MODS.filter((m) => aura(m) > ZERO).map((m) => [m, aura(m)])
     )
-  const set = (m: Mod, d: number, src: CharacterKey) => dur[m].set(src, d)
+  const set = (m: Mod, d: number, src: CharacterKey) => {
+    dur[m].set(src, d)
+    highest[m] = highestOf(m)
+  }
   const add = (m: Mod, d: number, src: CharacterKey) =>
-    dur[m].set(src, (dur[m].get(src) ?? 0) + d)
+    set(m, (dur[m].get(src) ?? 0) + d, src)
   const reduceMod = (m: Mod, amt: number) => {
-    for (const [k, v] of dur[m]) dur[m].set(k, v - Math.min(amt, v))
+    if (highest[m] === 0) return
+    for (const [k, v] of dur[m]) if (v) dur[m].set(k, v - Math.min(amt, v))
+    highest[m] = highestOf(m)
   }
   const removeMod = (m: Mod) => {
     dur[m].clear()
+    highest[m] = 0
     decay[m] = 0
   }
   /** Reduce the auras of an element by `d·factor` at most; what it used, in the attack's units */

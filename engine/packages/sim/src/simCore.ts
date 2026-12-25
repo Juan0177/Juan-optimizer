@@ -381,38 +381,40 @@ export function createSimCore(
     const index = hits.length - 1
     for (const m of members)
       kits[m]?.onBeforeHit?.(ctxAt(hit.t, m), states.get(m), hit)
-    const damageListeners = members.filter(
-      (m) =>
-        kits[m]?.onDamage &&
-        (kits[m]?.observesDamage?.(ctxAt(hit.t, m), states.get(m), hit) ?? true)
-    )
+    const damageListeners = hit.path[0].startsWith('_')
+      ? []
+      : members.filter(
+          (m) =>
+            kits[m]?.onDamage &&
+            (kits[m]?.observesDamage?.(ctxAt(hit.t, m), states.get(m), hit) ??
+              true)
+        )
     // Capture before hit-triggered buffs change. Reaction assignment is resolved below.
-    const damageAttack =
-      damageListeners.length && !hit.path[0].startsWith('_')
-        ? landingAttack(
-            {
-              hits: [hit],
-              frames: 0,
-              start: 0,
-              buffWindows: windows,
-              countedBuffs: members.flatMap((m) =>
-                (
-                  kits[m]?.countedBuffs?.(hits, constellations[m] ?? 0, members)
-                    .buffs ?? []
-                ).map((buff) => ({
-                  ...buff,
-                  hits: new Set(buff.hits.has(index) ? [0] : []),
-                }))
-              ),
-              hitlagEvents: hits,
-              notes: [],
-              warnings: [],
-              unsupported: [],
-              actions: [],
-            },
-            snapshots.endAt
-          )
-        : undefined
+    const damageAttack = damageListeners.length
+      ? landingAttack(
+          {
+            hits: [hit],
+            frames: 0,
+            start: 0,
+            buffWindows: windows,
+            countedBuffs: members.flatMap((m) =>
+              (
+                kits[m]?.countedBuffs?.(hits, constellations[m] ?? 0, members)
+                  .buffs ?? []
+              ).map((buff) => ({
+                ...buff,
+                hits: new Set(buff.hits.has(index) ? [0] : []),
+              }))
+            ),
+            hitlagEvents: hits,
+            notes: [],
+            warnings: [],
+            unsupported: [],
+            actions: [],
+          },
+          snapshots.endAt
+        )
+      : undefined
     for (const m of members) {
       const kit = kits[m]
       kit?.onHit?.(ctxAt(hit.t, m), states.get(m), hit, index)

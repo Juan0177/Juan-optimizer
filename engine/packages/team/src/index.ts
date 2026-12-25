@@ -35,6 +35,8 @@ export {
 export type { GearConflict } from './gearConflicts'
 export { memberGearConflicts, teamGearConflicts } from './gearConflicts'
 export { itemConditionals } from './itemConditionals'
+export type { KqmPlayed, KqmPlayPart, KqmReplayInput } from './kqmPlayed'
+export { joinedKqmPlay, kqmPlayParts } from './kqmPlayed'
 export { KQM_COUNTED, KQM_REPEATS, writtenKqmReplay } from './kqmReplay'
 export type { RunAttackState } from './lowHpUptime'
 export {
@@ -158,8 +160,6 @@ export {
 } from './weapons'
 export { writtenEnergy } from './writtenEnergy'
 export type {
-  KqmPlayed,
-  KqmReplayInput,
   SimTeam,
   WrittenOptions,
   WrittenRotation,

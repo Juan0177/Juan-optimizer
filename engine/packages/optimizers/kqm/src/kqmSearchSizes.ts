@@ -205,6 +205,8 @@ export const NEAR_ALIKE_KIND = 0.06
 export const NEAR_KINDS = 8
 /** The sets handed to a teammate that come as near, played themselves */
 export const NEAR_HAND_OVERS = 2
+/** …and those this near, after which the member who gave its set up tries its other best weapons */
+export const NEAR_GIVEN = 0.025
 /** The better teams of one kind played themselves at most, until one of them holds */
 export const OWN_PLAYS_TRIED = 6
 

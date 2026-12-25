@@ -102,10 +102,7 @@ export function createEnergyPlan({
       const from = live.now
       const until = from + frames
       while (live.now < until) {
-        live.now = Math.max(
-          live.now + 1,
-          Math.min(until, ...events.map((e) => e.t))
-        )
+        live.now = Math.max(live.now + 1, Math.min(until, events.nextAt()))
         runUntil(live.now, true)
       }
       live.now = until

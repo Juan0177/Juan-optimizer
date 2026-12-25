@@ -9,6 +9,8 @@ export interface SwitchColumn {
   id: number
   /** By context; a number: in all of them */
   values: Int16Array | number
+  /** By context, a place for each value, from 0 up to `most` (none where all are the same) */
+  places: Int16Array
   most: number
 }
 
@@ -47,6 +49,8 @@ const TEAM = 2
 const WAYS = 4
 /** More than a play has lists of buffs */
 const MOST_LISTS = 2 ** 26
+/** Up to here a switch's values are few enough for a place each */
+const MOST_NEAR = 32
 /** A play's settings by some switches that are kept: its problems mostly go by the same ones */
 const SETTINGS_KEPT = 400
 
@@ -163,7 +167,7 @@ function playContexts(
 }
 
 function columnOf(id: number, values: Int16Array | number): SwitchColumn {
-  if (typeof values === 'number') return { id, values, most: values }
+  if (typeof values === 'number') return { id, values, places: NONE, most: 0 }
   const [first] = values
   let most = first
   let alike = true
@@ -171,8 +175,19 @@ function columnOf(id: number, values: Int16Array | number): SwitchColumn {
     if (value > most) most = value
     if (value !== first) alike = false
   }
-  return { id, values: alike ? first : values, most }
+  if (alike) return { id, values: first, places: NONE, most: 0 }
+  if (most <= MOST_NEAR) return { id, values, places: values, most }
+  // (a count's values are far apart: numbered as they come)
+  const known = new Map<number, number>()
+  const places = new Int16Array(values.length)
+  for (let i = 0; i < values.length; i++) {
+    let place = known.get(values[i])
+    if (place === undefined) known.set(values[i], (place = known.size))
+    places[i] = place
+  }
+  return { id, values, places, most: known.size - 1 }
 }
+const NONE = new Int16Array()
 
 const numbersOf = (count: number) =>
   count < 2 ** 16 ? new Uint16Array(count) : new Uint32Array(count)
@@ -185,17 +200,17 @@ const unsplit = (count: number): ContextSettings => ({
 /** `ContextSettings` by one switch more */
 function splitBy(
   { settingOf, contexts }: ContextSettings,
-  { values, most }: SwitchColumn
+  { values, places, most }: SwitchColumn
 ): ContextSettings {
   if (typeof values === 'number') return { settingOf, contexts }
-  const width = most + 1
-  const next = new Int32Array(contexts.length * width).fill(-1)
   const split = {
     settingOf: numbersOf(settingOf.length),
     contexts: [] as number[],
   }
+  const width = most + 1
+  const next = new Int32Array(contexts.length * width).fill(-1)
   for (let i = 0; i < settingOf.length; i++) {
-    const at = settingOf[i] * width + values[i]
+    const at = settingOf[i] * width + places[i]
     if (next[at] < 0) next[at] = split.contexts.push(i) - 1
     split.settingOf[i] = next[at]
   }

@@ -90,17 +90,18 @@ export function createKqmRunSettling(
     const shares =
       sharesEnergyRecharge(weapon.key) ||
       (!!own && sharesEnergyRecharge(own.weapon.key))
-    // (another refinement of the same weapon is another weapon: Favonius R1 and R5 proc unlike)
+    // (another refinement of the same weapon is another weapon: Favonius R1 and R5 proc unlike;
+    // and a Favonius holder's own CRIT counts, whatever else it wears)
     if (
       !own ||
       (!shares &&
+        !isFavonius(weapon.key) &&
         judged.itself !== 'build' &&
         own.weapon.key === weapon.key &&
         own.weapon.refinement === weapon.refinement &&
         ownPlays.playAlike(ck, own, build, judged.roughly))
     )
       return []
-    // (a Favonius holder's own CRIT counts)
     const candidate = {
       ...state,
       [ck]: isFavonius(weapon.key) ? build : { ...own, weapon, sets },

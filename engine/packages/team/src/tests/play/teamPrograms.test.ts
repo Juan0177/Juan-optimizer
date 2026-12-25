@@ -55,7 +55,8 @@ function setup() {
 /** Her Bursts, each with Bennett's Burst on or off, and with this passive of a set */
 const play = (
   bursts: ('on' | '')[],
-  noblesse?: string
+  passive?: string,
+  path = ['NoblesseOblige', 'set4']
 ): TeamOpt['attacks'] => ({
   Xiangling: bursts.map((value) => ({
     path: ['burst', 'dmgNado'],
@@ -63,15 +64,7 @@ const play = (
     hitMode: 'avgHit',
     states: [
       { owner: 'Bennett', path: ['Bennett', 'burst'], value },
-      ...(noblesse
-        ? [
-            {
-              owner: 'Bennett' as const,
-              path: ['NoblesseOblige', 'set4'],
-              value: noblesse,
-            },
-          ]
-        : []),
+      ...(passive ? [{ owner: 'Bennett' as const, path, value: passive }] : []),
     ],
   })),
 })
@@ -98,6 +91,20 @@ describe('a run’s team programs', () => {
     expect(programOf(run, first, worn)).toBe(other)
     expect(programOf(run, second, worn)).toBe(other)
     expect(programOf(run, play(['on'], '4'), worn)).toBe(other)
+  })
+
+  it('the same whatever count a buff has, and another for one that is no count', () => {
+    const { programOf, team, worn } = setup()
+    const run = team()
+    const song = (healing: string) =>
+      play(['on', ''], healing, ['SongOfDaysPast', 'healing'])
+    const one = programOf(run, play(['on', '']), worn)
+    expect(one).toBeDefined()
+    for (const healing of ['1000', '7000', '15000', '0'])
+      expect(programOf(run, song(healing), worn)).toBe(one)
+    const other = programOf(run, song('16000'), worn)
+    expect(other).toBeDefined()
+    expect(other).not.toBe(one)
   })
 
   it('the same for a buff it does not know that is off', () => {

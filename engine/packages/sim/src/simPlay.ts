@@ -302,7 +302,7 @@ export function createSimPlay(
           ) ?? live.now
         const until = Math.max(inReady, outReady)
         if (until <= live.now || live.now - swapWaitStart >= 30 * FPS) break
-        live.now = Math.min(until, ...events.map((e) => e.t))
+        live.now = Math.min(until, events.nextAt())
         runUntil(live.now, true)
       }
       if (live.now > swapWaitStart) {
@@ -484,7 +484,7 @@ export function createSimPlay(
       }
       forStamina =
         core.stamina.readyAt(characterKey, action, live.now) >= readyAt
-      live.now = Math.min(readyAt, ...events.map((e) => e.t))
+      live.now = Math.min(readyAt, events.nextAt())
       runUntil(live.now, true)
     }
     if (live.now > waitStart) {

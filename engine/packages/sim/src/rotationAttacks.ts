@@ -7,6 +7,7 @@ import {
   type BuffValues,
   buffStates,
   collectBuffRefs,
+  ValueLists,
 } from './buffStates'
 import { refKey, type WindowEnd } from './buffWindows'
 import { GEAR_KEYS } from './gearEffects'
@@ -168,7 +169,8 @@ function mergedSamples(
   for (const { probability, result } of samples)
     plays.set(result, (plays.get(result) ?? 0) + probability)
   for (const result of plays.keys()) collectBuffRefs(result, refs, known)
-  const lists = new StateLists(refs)
+  const shared = new PlayLists(refs, new ValueLists(refs.length))
+  const lists = shared.states
   const groups = new Map<
     string,
     { member: CharacterKey; attack: TeamOptAttack; index: number }
@@ -181,7 +183,7 @@ function mergedSamples(
       declared: refs,
       hitAttacks: own,
       explicitGear,
-      lists,
+      lists: shared,
       allDeclared: true,
     })
     const keysOf: Partial<Record<string, string[]>> = {}
@@ -281,6 +283,37 @@ export const landingAttack = (
     endAt,
   })[sim.hits[0].characterKey]?.[0]
 
+/** What plays' attacks take of their buffs' states, by the states: samples have most in common */
+interface TakenStates {
+  captured: Map<BuffValues, ReturnType<StateLists['on']>>
+  switched: Map<BuffValues, Pick<TeamOptAttack, 'states' | 'limits'>>
+}
+
+/** The lists of buff states of a play's attacks, or of all samples' with the same buffs */
+class PlayLists {
+  readonly states: StateLists
+  private readonly taken = new Map<string, TakenStates>()
+
+  constructor(
+    refs: readonly BuffRef[],
+    /** The buffs' values, for several samples (one has its own) */
+    readonly values?: ValueLists
+  ) {
+    this.states = new StateLists(refs)
+  }
+
+  /** Those of the plays that say these buffs' states whatever the defaults are */
+  takenBy(explicit: readonly boolean[]): TakenStates {
+    const key = explicit.map(Number).join('')
+    let taken = this.taken.get(key)
+    if (!taken) {
+      taken = { captured: new Map(), switched: new Map() }
+      this.taken.set(key, taken)
+    }
+    return taken
+  }
+}
+
 /** One play's attacks (`rotationAttacks`); `lists`: of all the samples it is merged with */
 function playAttacks(
   sim: SimulationResult,
@@ -290,7 +323,7 @@ function playAttacks(
     hitAttacks,
     explicitGear,
     noDamage = false,
-    lists: sharedLists,
+    lists: shared,
     allDeclared,
     endAt,
   }: {
@@ -299,7 +332,7 @@ function playAttacks(
     hitAttacks?: HitAttacks
     explicitGear: boolean
     noDamage?: boolean
-    lists?: StateLists
+    lists?: PlayLists
     /** The simulation has no other buffs than those declared */
     allDeclared?: boolean
     endAt?: WindowEnd
@@ -317,7 +350,12 @@ function playAttacks(
     withChanges,
     numberOf,
     givenSnapshots,
-  } = buffStates(sim, declared, { current, allDeclared, endAt })
+  } = buffStates(sim, declared, {
+    current,
+    allDeclared,
+    endAt,
+    values: shared?.values,
+  })
   const groups = new Map<
     string,
     {
@@ -338,13 +376,14 @@ function playAttacks(
   const defaults = refs.map((ref, i) =>
     explicit[i] ? undefined : current?.(ref.owner, ref.path)
   )
-  const lists = sharedLists ?? new StateLists(refs)
+  const taken = shared ?? new PlayLists(refs)
+  const lists = taken.states
+  const { captured: capturedOf, switched } = taken.takenBy(explicit)
   // When `current` gives the caller's baseline conditionals, captured contexts (reaction
   // contributors and stat snapshots) only need entries that differ from that baseline (or
   // explicit gear entries), matching `on`/`off` below. Without `current`, keep every ref so
   // callers evaluating against unknown defaults still turn off simulated buffs.
   const places = refs.map((_, i) => i)
-  const capturedOf = new Map<BuffValues, ReturnType<StateLists['on']>>()
   const capturedStates = (values: BuffValues) => {
     let list = capturedOf.get(values)
     if (!list) {
@@ -525,10 +564,6 @@ function playAttacks(
   for (const h of sim.tried ?? []) count(h, -1)
   const liveRefs = liveSnapshotRefs(refs)
   /** The buffs an attack in these states turns on and off (undefined: none) */
-  const switched = new Map<
-    BuffValues,
-    Pick<TeamOptAttack, 'states' | 'limits'>
-  >()
   const switchedBy = (states: BuffValues) => {
     let by = switched.get(states)
     if (!by) {

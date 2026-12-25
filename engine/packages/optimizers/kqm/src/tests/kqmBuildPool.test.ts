@@ -93,6 +93,10 @@ beforeAll(async () => {
   }))
   vi.doMock('@genshin-optimizer/engine/team', () => ({
     databaseSnapshot: snapshotSpy,
+    kqmPlayParts: ({ parts }: { parts?: string[] }) => parts ?? [],
+    joinedKqmPlay: (parts: { rotationTime: number }[]) => ({
+      rotationTimes: parts.map((p) => p.rotationTime),
+    }),
   }))
   vi.doMock('../investment', () => ({ investmentEvaluator: () => vi.fn() }))
   vi.doMock('../kqmBuild', () => ({ createKqmBuilder: vi.fn() }))
@@ -234,7 +238,9 @@ describe("a KQM run's builders", () => {
     await Promise.all(both)
   })
 
-  const setup = { teamId: 'team' } as Parameters<typeof pooledKqmReplay>[1]
+  const setup = { teamId: 'team', names: [] } as unknown as Parameters<
+    typeof pooledKqmReplay
+  >[1]
   const player = () =>
     pooledKqmReplay({} as never, setup, () => ({
       attacks: {},
@@ -286,6 +292,16 @@ describe("a KQM run's builders", () => {
     expect((await a.replay({ ...input, onPlay() {} }))?.rotationTime).toBe(5)
     a.close()
     b.close()
+  })
+  it('plays the parts of a play side by side, and joins them in their order', async () => {
+    const parts = ['damage', 'again', 'energy']
+    const play = player()!.replay({ ...input, parts } as typeof input)
+    const workers = live()
+    expect(workers.map((w) => w.play().input.part)).toEqual(parts)
+    workers[2].played(3)
+    workers[0].played(1)
+    workers[1].played(2)
+    expect(await play).toEqual({ rotationTimes: [1, 2, 3] })
   })
   it('cancels only its queued and running plays and ignores late replies', async () => {
     vi.stubGlobal('localStorage', { getItem: () => '2' })

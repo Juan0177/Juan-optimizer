@@ -11,10 +11,10 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type { KqmPlayed, KqmReplayInput } from './kqmPlayed'
 import type { TeamOptMember } from './members'
 import { tabStartsWithoutEnergy } from './teamEnemy'
 import { writtenEnergy } from './writtenEnergy'
-import type { KqmPlayed, KqmReplayInput } from './writtenRotation'
 import {
   simTeamOf,
   simulateWritten,

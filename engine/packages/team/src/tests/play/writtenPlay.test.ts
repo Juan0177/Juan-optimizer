@@ -6,6 +6,7 @@ import {
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import type { TeamDataOverrides } from '../../data'
+import { joinedKqmPlay, kqmPlayParts } from '../../kqmPlayed'
 import { writtenKqmReplay } from '../../kqmReplay'
 import { artifactData, hasAmounts } from '../../rotationCalculation'
 import { simulateWritten, simulateWrittenWithPlay } from '../../writtenRotation'
@@ -55,6 +56,74 @@ describe('a written rotation played once for its damage and its energy', () => {
       [false, text.indexOf('CA')],
     ])
     for (const c of sim.unledCharges!) expect(sim.warnings).toContain(c.warning)
+  })
+
+  it.each<[CharacterKey[], string, string, string[]]>([
+    [
+      ['Furina', 'Bennett', 'Xingqiu', 'Xiangling'],
+      'Furina E Q -> Xingqiu E Q E -> Bennett E Q -> Xiangling Q E N3',
+      'Xingqiu',
+      ['damage', 'energy'],
+    ],
+    [
+      ['Furina', 'Bennett', 'Chasca'],
+      'Furina E Q -> Bennett E Q -> Chasca E CA CA CA N2',
+      'Furina',
+      ['damage', 'again', 'energy'],
+    ],
+    // (a Skill that its weapon never gets to reset)
+    [
+      ['Furina', 'Bennett', 'Chasca'],
+      'Furina Q -> Bennett E Q -> Chasca E CA CA CA N2',
+      'Furina',
+      ['damage', 'again', 'energy'],
+    ],
+    [
+      ['Furina', 'Bennett', 'Chasca'],
+      'Furina E Q -> Bennett E Q -> Chasca E CA CA CA N2',
+      '',
+      [],
+    ],
+  ])('plays in parts as whole: %s', (members, text, holder, parts) => {
+    const args = playArgs(members, text, 'kqm')
+    const replay = writtenKqmReplay({ ...args, teamOpt: initTeamOpt() })!
+    const sets = ['GoldenTroupe', 'NoblesseOblige'] as const
+    const input = {
+      constellations: {},
+      gear: Object.fromEntries(
+        members.map((member) => [
+          member,
+          {
+            weapon: member === holder ? 'SacrificialSword' : 'FavoniusSword',
+            refinement: 5,
+            candidates: { sets: [...sets], weapons: [] },
+          },
+        ])
+      ),
+      overrides: { ownBuild: false },
+    }
+    expect(kqmPlayParts(input, members)).toEqual(parts)
+    if (!parts.length) return
+    const { attacks, statsRead, ...whole } = replay(input)
+    const joined = joinedKqmPlay(
+      kqmPlayParts(input, members).map((part) =>
+        structuredClone(replay({ ...input, part }))
+      )
+    )
+    const { attacks: own, statsRead: read, ...rest } = joined
+    expect(rest).toEqual(whole)
+    expect(!!read).toBe(!!statsRead)
+    for (const amount of read ?? []) expect(statsRead).toContainEqual(amount)
+    for (const amount of statsRead ?? []) expect(read).toContainEqual(amount)
+    for (const member of members) {
+      const list = attacks[member]!
+      expect(own[member]).toEqual(
+        list.map((attack) => ({
+          ...attack,
+          hits: expect.closeTo(attack.hits, 10),
+        }))
+      )
+    }
   })
 
   it('drops stale ex-member attack keys carried in teamOpt.attacks', () => {

@@ -18,12 +18,14 @@ interface TriggerContext {
   hits: readonly SimHit[]
 }
 
+const isWeaponMark = ({ path }: SimHit) =>
+  path[0] === '_marker' && path[1] === 'weaponEnergy'
+
 /** An energy weapon the simulation marks when it restores Energy (its module applies its rules) */
-const marked = (weapon: WeaponKey) => (h: SimHit, key: CharacterKey) =>
-  h.characterKey === key &&
-  h.path[0] === '_marker' &&
-  h.path[1] === 'weaponEnergy' &&
-  h.path[2] === weapon
+const marked = (weapon: WeaponKey) => ({
+  match: (h: SimHit) => isWeaponMark(h) && h.path[2] === weapon,
+  of: 'marks' as const,
+})
 
 /** A damage hit (not a marker or a reaction's own damage) */
 const isDamageHit = (h: SimHit) =>
@@ -47,6 +49,8 @@ const ROTATION_TRIGGERS: Partial<
     WeaponKey,
     {
       match: (h: SimHit, key: CharacterKey, ctx: TriggerContext) => boolean
+      /** Whose hits it goes by, or the member's own marks (`marked`); default: the member's own */
+      of?: 'everyone' | 'marks'
       cooldown?: number
     }
   >
@@ -60,6 +64,7 @@ const ROTATION_TRIGGERS: Partial<
     match: (h, key, { keys }) =>
       h.path[0] === '_heal' &&
       healedBy(h, keys, h.onField ?? key).includes(key),
+    of: 'everyone',
   },
   // a heal the wielder performs, off the field too (dialogues.go)
   DialoguesOfTheDesertSages: {
@@ -110,6 +115,7 @@ const ROTATION_TRIGGERS: Partial<
   // any party member's Plunging hit, the wielder's too, once per 0.7 s (cranesechoingcall.go)
   CranesEchoingCall: {
     match: (h) => h.tag === 'plunge' && isDamageHit(h),
+    of: 'everyone',
   },
   // its own Lunar reactions or Lunar DMG (nocturnes.go)
   NocturnesCurtainCall: {
@@ -135,13 +141,13 @@ const ROTATION_TRIGGERS: Partial<
     cooldown: 6,
   },
   // marked by their modules (rotation/weapons), which apply their own rules
-  JadefallsSplendor: { match: marked('JadefallsSplendor'), cooldown: 0 },
-  BeyondTheChrysalis: { match: marked('BeyondTheChrysalis') },
+  JadefallsSplendor: { ...marked('JadefallsSplendor'), cooldown: 0 },
+  BeyondTheChrysalis: marked('BeyondTheChrysalis'),
   TheDockhandsAssistant: {
-    match: marked('TheDockhandsAssistant'),
+    ...marked('TheDockhandsAssistant'),
     cooldown: 0,
   },
-  PortablePowerSaw: { match: marked('PortablePowerSaw'), cooldown: 0 },
+  PortablePowerSaw: { ...marked('PortablePowerSaw'), cooldown: 0 },
   // its own Stellar Glimmer reactions or DMG with 3 Lake-Hued Laments (Skill hits 0.1 s apart in
   // the last 8 s)
   WhitelakeFrostfeather: {
@@ -164,10 +170,10 @@ const ROTATION_TRIGGERS: Partial<
       return laments >= 3
     },
   },
-  BloodsoakedRuins: { match: marked('BloodsoakedRuins'), cooldown: 0 },
-  LumidouceElegy: { match: marked('LumidouceElegy'), cooldown: 0 },
-  AmenomaKageuchi: { match: marked('AmenomaKageuchi'), cooldown: 0 },
-  AdeptalMelody: { match: marked('AdeptalMelody'), cooldown: 0 },
+  BloodsoakedRuins: { ...marked('BloodsoakedRuins'), cooldown: 0 },
+  LumidouceElegy: { ...marked('LumidouceElegy'), cooldown: 0 },
+  AmenomaKageuchi: { ...marked('AmenomaKageuchi'), cooldown: 0 },
+  AdeptalMelody: { ...marked('AdeptalMelody'), cooldown: 0 },
 }
 
 /**
@@ -206,16 +212,18 @@ export function weaponTriggersFromRotation(
   const ctx: TriggerContext = { keys, bursts, hits: sim.hits }
   const out: Partial<Record<CharacterKey, Partial<Record<WeaponKey, number>>>> =
     {}
+  const everyone = sim.hits.filter((h) => h.t < end).sort((a, b) => a.t - b.t)
   for (const key of keys) {
+    const own = everyone.filter((h) => h.characterKey === key)
+    const marks = own.filter(isWeaponMark)
     const triggers: Partial<Record<WeaponKey, number>> = {}
     for (const [weapon, rule] of Object.entries(ROTATION_TRIGGERS) as [
       WeaponKey,
       NonNullable<(typeof ROTATION_TRIGGERS)[WeaponKey]>,
     ][]) {
       const cooldown = rule.cooldown ?? (energyWeaponCooldown(weapon) ?? 0) * 60
-      const matched = sim.hits
-        .filter((h) => h.t < end && rule.match(h, key, ctx))
-        .sort((a, b) => a.t - b.t)
+      const hits = rule.of ? { everyone, marks }[rule.of] : own
+      const matched = hits.filter((h) => rule.match(h, key, ctx))
       const wields =
         getWeaponStat(weapon)?.weaponType === getCharStat(key).weaponType
       let ready = Number.NEGATIVE_INFINITY
