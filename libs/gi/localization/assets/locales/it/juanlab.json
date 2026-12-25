@@ -141,6 +141,38 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Aggiornamento a Stellar Optimizer 1.116.4",
+        "summary": "Arriva la versione 1.116.4 di Stellar Optimizer: KQM Theorycrafting è più veloce con le armi Sacrificali, i buff di squadra che nel gioco non si sommano contano una volta sola e l'editor dei manufatti gestisce meglio la 4ª secondaria e il primo roll.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "KQM Theorycrafting può metterci circa la metà del tempo e usare un terzo di memoria in meno con le squadre che contano su un'arma Sacrificale per azzerare un'abilità a ogni rotazione. Gli azzeramenti sono anche mediati con più precisione, quindi il DPS di queste squadre può scendere fino all'1%.",
+              "KQM Theorycrafting divide meglio l'energia della squadra e le sue classifiche sono più vicine a quello che dà davvero una scelta."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "I buff di squadra che nel gioco non si sommano contano una volta sola quando le armi o i set di due membri li danno entrambi, quindi il DPS di alcune squadre scende.",
+              "Il buff a tempo di uno spadone non vale più per tutta la rotazione, quindi il DPS di chi lo usa scende un po'. Lo Splendore ardente di Mille soli ardenti dura quanto nel gioco.",
+              "KQM Theorycrafting: la finestra delle statistiche di un membro mostra il livello e la costellazione con cui sono fatte le sue build.",
+              "Editor dei manufatti: cambiare la statistica principale non svuota più il manufatto quando la 4ª secondaria non è ancora sbloccata; la 4ª secondaria si può segnare come non attiva fino al +4, non solo al +0; il primo roll di una secondaria si imposta a ogni livello e i roll danno sempre il suo valore.",
+              "I buff che si dividono tra la squadra (come i Riconoscimenti di Anastasya) contano i membri che ha davvero, quindi il DPS di alcune squadre da due o tre cambia.",
+              "La lista dei buff di un attacco mostra anche il buff di un compagno che una costellazione estende a tutta la squadra."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "In KQM Theorycrafting i membri che tengono la propria build continuano a non essere cercati né a ricevere ER dagli altri, anche con il nuovo modo di sistemare i manufatti della squadra.",
+              "Tradotti in italiano i 2 testi cambiati da Stellar (i suggerimenti dei Riconoscimenti di Anastasya)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Aggiornamento a Stellar Optimizer 1.116.1",
         "summary": "Arriva la versione 1.116.1 di Stellar Optimizer: i membri di una squadra si riordinano trascinandoli, i manufatti esclusi si spengono per un'esecuzione e il caricamento del database può tenere l'equipaggiamento.",
         "sections": [

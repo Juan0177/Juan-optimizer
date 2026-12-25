@@ -108,6 +108,7 @@ export {
   screenSets,
   searchSet,
   tapeFormulaIR,
+  withStatOutput,
 } from './kqm/index.js'
 export {
   computeFullArtRange,

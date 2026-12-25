@@ -394,6 +394,33 @@ export const kqmSetsId = (sets: KqmSets) =>
 export const buildId = (b: KqmBuild) =>
   `${b.weapon.key}@${b.weapon.refinement}|${kqmSetsId(b.sets)}|${b.mains.sands},${b.mains.goblet},${b.mains.circlet},${b.mains.off ?? ''}|${JSON.stringify(Object.entries(b.rolls).sort())}`
 
+/** What tells two teams' builds apart */
+export const teamBuildsId = (
+  state: Partial<Record<CharacterKey, KqmBuild>>,
+  id = buildId
+) =>
+  Object.entries(state)
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([, build]) => (build ? id(build) : ''))
+    .join(';')
+
+/** A ranked option's build */
+export const optionBuild = ({
+  weapon,
+  sets,
+  mains,
+  rolls,
+  standard,
+  layout,
+}: KqmOption): KqmBuild => ({
+  weapon,
+  sets,
+  mains,
+  rolls,
+  ...(standard && { standard }),
+  ...(layout && { layout }),
+})
+
 /** A ranking's order: the options that meet their requirements first, then by team damage */
 export const optionOrder = (
   a: Pick<KqmOption, 'unmet' | 'total'>,

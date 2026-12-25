@@ -1,5 +1,6 @@
 import { objKeyValMap } from '@genshin-optimizer/common/util'
 import {
+  allElementKeys,
   allStellarReactionKeys,
   type CharacterKey,
 } from '@genshin-optimizer/gi/consts'
@@ -13,6 +14,7 @@ import {
   infoMut,
   input,
   lookup,
+  max,
   min,
   type NumNode,
   naught,
@@ -132,8 +134,6 @@ export const dm = {
   },
 } as const
 
-const PARTY_SIZE = 4
-
 export const [condBlessingPath, condBlessing] = cond(key, 'blessing') // love | honor
 export const love = equal(condBlessing, 'love', 1)
 const honor = equal(condBlessing, 'honor', 1)
@@ -159,7 +159,9 @@ const windowOn = (
 const c1On = greaterEq(input.constellation, 1, 1)
 const isSelf = compareEq(target.charKey, input.charKey, 1, 0)
 // Number of "Accolades" units (1 unit = the base 12% CRIT DMG / C1 15% ATK or 60 EM).
-const others = PARTY_SIZE - 1
+const others = max(sum(...allElementKeys.map((ele) => tally[ele]), -1), 0)
+// What each teammate gets of Anastasya's unit when it is split among them
+const othersShare = subscript(others, [0, 1, 1 / 2, 1 / 3])
 // C1 x3 applies only to the share split off Anastasya while she is Sealed (user-confirmed).
 const c1SealedShare = compareEq(c1On, 1, dm.constellation1.sealedMult, 1)
 // Units held by Anastasya herself
@@ -171,7 +173,7 @@ export const mkSelfUnits = () =>
       // Sealed (Love): her unit is split among the others; with C1 she keeps hers.
       loveSeal: c1On,
       // Teammates Sealed (Honor): she receives all of their units.
-      honorSeal: constant(1 + others),
+      honorSeal: sum(1, others),
     },
     naught
   )
@@ -181,8 +183,8 @@ export const mkOthersUnits = () =>
     condAccolades,
     {
       on: constant(1),
-      // Own unit + 1/3 of Anastasya's (x3 at C1): 12% -> 16% (C1: 24%)
-      loveSeal: sum(1, prod(1 / others, c1SealedShare)),
+      // Own unit + an equal share of Anastasya's (x3 at C1): 12% -> 16% in a party of 4 (C1: 24%)
+      loveSeal: sum(1, prod(othersShare, c1SealedShare)),
       // Sealed themselves: they lose theirs, with C1 they keep it.
       honorSeal: c1On,
     },
@@ -205,24 +207,29 @@ const a1_critDMG_ = greaterEq(
 /* C1: each Accolades copy carries the bonus type of the character it came from:
  * Cryo copy -> +15% ATK, non-Cryo copy -> +60 EM (CRIT DMG is the same for every copy).
  * - Nobody Sealed: everyone holds their own copy.
- * - Love (Anastasya Sealed): her Cryo copy is split among the 3 allies and the shared part is
- *   x3 -> each ally gains one full Cryo copy; she keeps her own.
+ * - Love (Anastasya Sealed): her Cryo copy is split among the allies and the shared part is x3 ->
+ *   each of 3 allies gains one full Cryo copy; she keeps her own.
  * - Honor (allies Sealed): Anastasya receives every ally's copy (by the ally's element);
  *   Sealed allies keep their own.
- * Matches the community table (credits Kuroo) incl. C4 x1.3. Assumes a 4-member party. */
+ * Matches the community table (credits Kuroo) incl. C4 x1.3. */
 export const mkC4Mult = () =>
   sum(
     one,
     greaterEq(input.constellation, 4, percent(dm.constellation4.accoladesInc))
   )
 const cryoAllies = sum(tally.cryo, -1) // Cryo party members other than Anastasya
-const nonCryoAllies = sum(PARTY_SIZE - 1, prod(-1, cryoAllies))
+const nonCryoAllies = sum(others, prod(-1, cryoAllies))
 export const mkAtkCopies = (self: NumNode, tCryo: NumNode) =>
   lookup(
     condAccolades,
     {
       on: tCryo,
-      loveSeal: compareEq(self, 1, constant(1), sum(tCryo, 1)),
+      loveSeal: compareEq(
+        self,
+        1,
+        constant(1),
+        sum(tCryo, prod(othersShare, dm.constellation1.sealedMult))
+      ),
       honorSeal: compareEq(self, 1, sum(1, cryoAllies), tCryo),
     },
     naught

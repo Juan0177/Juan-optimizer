@@ -4,7 +4,7 @@ import { twoPieceClasses, weaponScreen } from '../kqmSearchSizes'
 const weapon = (key: string) => ({ key, refinement: 1 })
 const score = (total: number, deficit = 0) => ({ total, deficit })
 
-describe("Quick's weapon screen", () => {
+describe('the weapon screen a run settles by', () => {
   it("ranks a weapon by its best build found, not by the current artifacts' score with it", () => {
     // (an ER weapon first on the current artifacts; the other misses the ER they were built for)
     const screened = [

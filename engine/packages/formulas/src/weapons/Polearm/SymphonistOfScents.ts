@@ -1,6 +1,12 @@
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript, sum, unequal } from '@genshin-optimizer/gi/wr'
-import { cond } from '../../sheetUtil'
+import {
+  equalStr,
+  input,
+  subscript,
+  sum,
+  unequal,
+} from '@genshin-optimizer/gi/wr'
+import { cond, nonStackBuff } from '../../sheetUtil'
 import { dataObjForWeaponSheet } from '../dataUtil'
 
 export const key = 'SymphonistOfScents' satisfies WeaponKey
@@ -19,9 +25,10 @@ export const offField_atk_ = unequal(
 )
 
 export const [condHealingPath, condHealing] = cond(key, 'healing')
-export const healing_atk_ = equal(
-  condHealing,
-  'on',
+const nonstackWrite = equalStr(condHealing, 'on', input.charKey)
+export const [healing_atk_, healing_atk_inactive] = nonStackBuff(
+  'symphonist',
+  'atk_',
   subscript(input.weapon.refinement, team_atk_arr)
 )
 
@@ -31,5 +38,6 @@ export const data = dataObjForWeaponSheet(key, {
   },
   teamBuff: {
     premod: { atk_: healing_atk_ },
+    nonStacking: { symphonist: nonstackWrite },
   },
 })

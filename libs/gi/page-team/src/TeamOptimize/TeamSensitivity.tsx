@@ -35,6 +35,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { whenIdle } from '../whenIdle'
 import { MemberAvatar } from './MemberAvatar'
+import { KQM_LEVEL } from './memberBadges'
 import { bloomInSx, finePointer } from './motion'
 import {
   focusSx,
@@ -89,7 +90,6 @@ export function kqmRollGains(
  * The levels offered: 90 while a member is below it (KQM's builds are at level 90: only the
  * levels above it)
  */
-const KQM_LEVEL = 90
 export const levelsFor = (kqm: boolean, levels: readonly number[]) =>
   sensitivityLevels.filter((level) =>
     kqm

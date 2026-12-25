@@ -13,9 +13,10 @@ import type {
   PlannedContext,
 } from './buffSwitches'
 import type { BuffContext } from './data'
-import { excludedKey } from './data'
+import { buffContextKey, excludedKey } from './data'
 import { critFormulas } from './favoniusCrit'
 import type { BuffRef, TeamOptMember } from './members'
+import { buffNumber } from './members'
 import type { SharedTeam, TeamSource, TeamView } from './teamSources'
 import { buffOff, reactionAttackNode, snapshotReader } from './teamSources'
 
@@ -46,6 +47,27 @@ export function attackContexts(
           want({ excluded: [], states })
       }
     }
+}
+
+/**
+ * Adds every state that these attacks' buffs are in, each as a buff context of its own (by key):
+ * all that a program has to know of them
+ */
+export function addBuffStates(
+  states: Map<string, BuffContext>,
+  attacks: TeamOpt['attacks']
+) {
+  const add = (context: BuffContext) =>
+    states.set(buffContextKey(context), context)
+  const added = new Set<States | number>()
+  const isNew = (of: States | number) => !added.has(of) && !!added.add(of)
+  add({ excluded: [], states: [] })
+  attackContexts(attacks, ({ excluded, states }) => {
+    for (const buff of excluded)
+      if (isNew(buffNumber(buff))) add({ excluded: [buff], states: [] })
+    if (isNew(states))
+      for (const state of states) add({ excluded: [], states: [state] })
+  })
 }
 
 /**
@@ -80,9 +102,10 @@ const PART = '\u00a4'
 export const isPart = (name: string) => name.startsWith(PART)
 const partRead = (i: number) => customRead(['dyn', `${PART}${i}`])
 
-interface PlannedAttack {
+/** An attack's hits that get the same buffs */
+interface PlannedHits {
   hits: number
-  /** The number of the gear it is an extra hit of */
+  /** The number of the gear they are extra hits of */
   ownGear: number | undefined
   /** The plan, by which of its snapshots' buffs are off */
   planFor: (off: readonly BuffRef[]) => AttackPlan
@@ -91,13 +114,8 @@ interface PlannedAttack {
   offs: readonly BuffRef[]
   offGear: GearList
   plans: AttackPlan[]
-  /** The context of hits that get all their buffs */
   context: PlannedContext
   captured: CapturedContexts
-  limits: NonNullable<TeamOptAttack['limits']>
-  limitGear: GearList
-  /** Its hits by the limited buffs they get, by which of those count */
-  segments: { hits: number; context: PlannedContext }[][]
 }
 
 /** Some buffs' gear (by number), one object for those alike in a play */
@@ -252,7 +270,7 @@ export function planPlay(
     if (!own) alike.set(key, (own = { id: alike.size, contexts }))
     return own
   }
-  const planned = new Map<string, PlannedAttack>()
+  const planned = new Map<string, PlannedHits>()
   for (const { characterKey, teamChar } of members)
     for (const attack of attacks[characterKey] ?? []) {
       const active =
@@ -262,7 +280,7 @@ export function planPlay(
       const own = shared.teamOn(active)?.[characterKey]?.target.data[0]
       if (!(attack.hits > 0) || !own) continue
       const item = attackGear(attack)
-      const { hits, states = [], limits = [] } = attack
+      const { states = [] } = attack
       const { formula, captured: around, slotOf, offs } = openAttack(attack)
       const signature = JSON.stringify([
         characterKey,
@@ -299,31 +317,28 @@ export function planPlay(
       )
       if (offs.length) planFor(offs)
       const plan = planFor([])
-      const context = contextOf({ excluded: [], states })
       const captured = capturedAs(contexts)
-      // (attacks alike are one with all their hits, but for limits: those are on an attack's own)
-      const key = limits.length
-        ? `#${planned.size}`
-        : [plan.id, excludedKey(offs), context.id, captured.id].join('|')
-      const same = planned.get(key)
-      if (same) same.hits += hits
-      else
-        planned.set(key, {
-          hits,
-          ownGear: item
-            ? gearOf({ owner: characterKey, path: [item] })
-            : undefined,
-          planFor,
-          plan,
-          offs,
-          offGear: gearListOf(offs),
-          plans: [],
-          context,
-          captured,
-          limits,
-          limitGear: gearListOf(limits),
-          segments: [],
-        })
+      // (hits alike are one with all of them)
+      for (const { hits, excluded } of attackSegments(attack)) {
+        const context = contextOf({ excluded, states })
+        const key = [plan.id, excludedKey(offs), context.id, captured.id].join()
+        const same = planned.get(key)
+        if (same) same.hits += hits
+        else
+          planned.set(key, {
+            hits,
+            ownGear: item
+              ? gearOf({ owner: characterKey, path: [item] })
+              : undefined,
+            planFor,
+            plan,
+            offs,
+            offGear: gearListOf(offs),
+            plans: [],
+            context,
+            captured,
+          })
+      }
     }
 
   const list = [...planned.values()]
@@ -339,21 +354,11 @@ export function planPlay(
     list.problem = problem
     return way
   }
-  const planWith = (attack: PlannedAttack, counts: Counts) => {
-    const { offs, offGear, planFor, plans } = attack
+  const planWith = (planned: PlannedHits, counts: Counts) => {
+    const { offs, offGear, planFor, plans } = planned
     return (plans[wayOf(offGear, counts)] ??= planFor(
       offs.filter((_, i) => counts(offGear.gear[i]))
     ))
-  }
-  const segmentsWith = (attack: PlannedAttack, counts: Counts) => {
-    const { hits, context, limits, limitGear, segments } = attack
-    return (segments[wayOf(limitGear, counts)] ??= attackSegments({
-      hits,
-      limits: limits.filter((_, i) => counts(limitGear.gear[i])),
-    }).map(({ hits, excluded }) => ({
-      hits,
-      context: contextOf({ excluded, states: context.states }),
-    })))
   }
 
   return {
@@ -361,14 +366,11 @@ export function planPlay(
     unbuffed: contextOf({ excluded: [], states: [] }),
     forProblem(counts, each) {
       problem++
-      for (const attack of list) {
-        const { captured, context, hits, limits, offs, ownGear } = attack
+      for (const planned of list) {
+        const { captured, context, hits, offs, ownGear, plan } = planned
         if (ownGear !== undefined && !counts(ownGear)) continue
-        const plan = offs.length ? planWith(attack, counts) : attack.plan
-        if (!limits.length) each(plan, hits, context, captured)
-        else
-          for (const { hits, context } of segmentsWith(attack, counts))
-            each(plan, hits, context, captured)
+        const own = offs.length ? planWith(planned, counts) : plan
+        each(own, hits, context, captured)
       }
     },
   }

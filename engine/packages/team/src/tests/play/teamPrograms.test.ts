@@ -86,7 +86,7 @@ describe('a run’s team programs', () => {
     expect(programOf(run, play(['on', 'on']), worn)).toBe(both)
   })
 
-  it('its own for a rotation with another state, the first one kept', () => {
+  it('another for a rotation with a new state, which has those of the earlier ones too', () => {
     const { programOf, team, worn } = setup()
     const run = team()
     // (a buff that is off needs no state of its own)
@@ -95,8 +95,16 @@ describe('a run’s team programs', () => {
     const other = programOf(run, second, worn)
     expect(other).toBeDefined()
     expect(other).not.toBe(one)
-    expect(programOf(run, first, worn)).toBe(one)
+    expect(programOf(run, first, worn)).toBe(other)
     expect(programOf(run, second, worn)).toBe(other)
+    expect(programOf(run, play(['on'], '4'), worn)).toBe(other)
+  })
+
+  it('the same for a buff it does not know that is off', () => {
+    const { programOf, team, worn } = setup()
+    const run = team()
+    const one = programOf(run, play(['on', '']), worn)
+    expect(programOf(run, play(['on'], ''), worn)).toBe(one)
   })
 
   it('others once a member may hold one more weapon, and for another setup', () => {

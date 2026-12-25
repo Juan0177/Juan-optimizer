@@ -4,8 +4,10 @@ import type {
   ICachedWeapon,
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
+import type { BuffContext } from './data'
 import type { TeamProgram, TeamProgramSettings } from './teamProgram'
 import { createTeamProgram } from './teamProgram'
+import { addBuffStates } from './teamProgramPlay'
 
 /**
  * What a run's calculations share: the team as it is set up, and all it may hold. Work is kept by
@@ -21,8 +23,6 @@ export interface TeamSetup {
 
 /** Setups whose programs are kept */
 const SETUPS_KEPT = 2
-/** Programs kept for a setup, the ones used latest */
-const PROGRAMS_KEPT = 6
 
 /** A program, with the rotations it is known to be for or not */
 interface KnownProgram {
@@ -31,10 +31,10 @@ interface KnownProgram {
 }
 
 interface SetupWork {
-  /** The one used latest first */
-  programs: KnownProgram[]
-  /** The weapons they are for */
+  known?: KnownProgram
+  /** What its program is for: these weapons, and the states of all the rotations' buffs so far */
   weapons: Map<CharacterKey, ICachedWeapon[]>
+  states: Map<string, BuffContext>
 }
 
 const sameWeapon = (a: ICachedWeapon, b: ICachedWeapon) =>
@@ -45,7 +45,7 @@ const sameWeapon = (a: ICachedWeapon, b: ICachedWeapon) =>
 
 /**
  * A run's team programs: one per setup for all the rotations whose buffs it has every state of,
- * another for one that it does not (with only that one's own states: less to calculate)
+ * and for one that it does not another in its place, with that one's states as well
  */
 export function createTeamPrograms(database: ArtCharDatabase) {
   const kept = new Map<TeamSetup, SetupWork>()
@@ -55,10 +55,10 @@ export function createTeamPrograms(database: ArtCharDatabase) {
     if (work) kept.delete(setup)
     else
       work = {
-        programs: [],
         weapons: new Map(
           Object.entries(setup.weapons) as [CharacterKey, ICachedWeapon[]][]
         ),
+        states: new Map(),
       }
     kept.set(setup, work)
     if (kept.size > SETUPS_KEPT) kept.delete(kept.keys().next().value!)
@@ -87,24 +87,20 @@ export function createTeamPrograms(database: ArtCharDatabase) {
       const own = work.weapons.get(ck) ?? []
       if (own.some((w) => sameWeapon(w, weapon))) continue
       work.weapons.set(ck, [...own, weapon])
-      work.programs = []
+      work.known = undefined
     }
-    let known = work.programs.find((p) => isFor(p, attacks))
-    if (!known) {
+    if (!work.known || !isFor(work.known, attacks)) {
+      addBuffStates(work.states, attacks)
       const program = createTeamProgram(
         database,
         setup.teamId,
         setup.gender,
         setup.settings,
         Object.fromEntries(work.weapons),
-        attacks
+        work.states
       )
-      known = { program, covers: new WeakMap([[attacks, true]]) }
+      work.known = { program, covers: new WeakMap([[attacks, true]]) }
     }
-    work.programs = [
-      known,
-      ...work.programs.filter((other) => other !== known),
-    ].slice(0, PROGRAMS_KEPT)
-    return known.program
+    return work.known.program
   }
 }

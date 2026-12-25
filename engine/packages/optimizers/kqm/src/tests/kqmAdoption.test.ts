@@ -107,6 +107,8 @@ describe.each([
     expect(result.builds[ayaka]!.weapon.key).toBe('AthameArtis')
     const totals = [...passes, result].map((r) => r.after.total)
     expect(totals).toEqual([...totals].sort((a, b) => a - b))
+    // (the final figures are those shown before the last looks)
+    expect(result.after).toBe(passes.at(-1)!.after)
   }, 120_000)
 
   it('tries a better weapon short of Energy Recharge with every set', async () => {

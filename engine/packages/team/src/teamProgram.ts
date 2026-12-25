@@ -19,7 +19,6 @@ import { buffSwitches } from './buffSwitches'
 import type { FormulasInContexts } from './contextFiller'
 import { contextFiller } from './contextFiller'
 import type { BuffContext } from './data'
-import { buffContextKey } from './data'
 import { critChance } from './favoniusCrit'
 import type { BuffRef } from './members'
 import { teamOptMembers } from './members'
@@ -90,8 +89,8 @@ export function createTeamProgram(
   settings: TeamProgramSettings,
   /** Every weapon each member may hold */
   weapons: Partial<Record<CharacterKey, readonly ICachedWeapon[]>>,
-  /** The rotation it is for: another one may only have its buffs' states */
-  play: TeamOpt['attacks']
+  /** The states its rotations' buffs may be in (`addBuffStates`) */
+  states: ReadonlyMap<string, BuffContext>
 ) {
   const members = teamOptMembers(database, teamId)
   const memberKeys = members.map((m) => m.characterKey)
@@ -107,10 +106,6 @@ export function createTeamProgram(
       heldBy.set(`${ck}|${weaponId(weapon)}`, held)
       return { weapon, held: customRead(['dyn', held]) }
     })
-  const contexts = new Map<string, BuffContext>()
-  attackContexts(play, (context) =>
-    contexts.set(buffContextKey(context), context)
-  )
   const shared = sharedTeam(
     database,
     teamId,
@@ -121,7 +116,7 @@ export function createTeamProgram(
       weaponChoices,
     },
     memberKeys,
-    contexts
+    states
   )
   if (!shared || !defaultActive) return undefined
 

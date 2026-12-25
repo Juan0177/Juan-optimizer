@@ -141,6 +141,38 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Update to Stellar Optimizer 1.116.4",
+        "summary": "Stellar Optimizer 1.116.4 is here: KQM Theorycrafting is faster with Sacrificial weapons, team buffs that don't stack in the game count once and the artifact editor handles the 4th substat and the first roll better.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "KQM Theorycrafting can take about half as long and need a third less memory for teams that count on a Sacrificial weapon to reset a skill in every rotation. The resets are also averaged more exactly, so the DPS of such teams can go down by up to 1%.",
+              "KQM Theorycrafting shares out the team's Energy better, and its lists are closer to what a pick gives."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Team buffs that don't stack in the game now count once when two members' weapons or artifact sets both give them, so some teams' DPS goes down.",
+              "A claymore's timed buff no longer counts for the whole rotation, so its wielder's DPS goes down a little. A Thousand Blazing Suns' Scorching Brilliance lasts as long as in the game.",
+              "KQM Theorycrafting: a member's stats window shows the level and constellation its builds are made with.",
+              "Artifact editor: changing the main stat no longer clears the artifact when its 4th substat isn't unlocked yet; the 4th substat can be marked as unactivated until +4, not only at +0; a substat's first roll can be set at every level, and its rolls always add up to its value.",
+              "Buffs that are shared out among the team (like Anastasya's Accolades) go by the number of members it has, so the DPS of some teams of two or three changes.",
+              "An attack's list of buffs also shows a teammate's buff that a constellation extends to the whole team."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "In KQM Theorycrafting, members that keep their own build are still never searched nor given ER by the others, also with the new way the team's artifacts are settled.",
+              "The 2 texts changed by Stellar (the hints of Anastasya's Accolades) are translated into Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Update to Stellar Optimizer 1.116.1",
         "summary": "Stellar Optimizer 1.116.1 is here: a team's members can be dragged into another order, excluded artifacts can be switched off for a run and a database upload can keep what is equipped.",
         "sections": [

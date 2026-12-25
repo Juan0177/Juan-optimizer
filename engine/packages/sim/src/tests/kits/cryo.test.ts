@@ -262,6 +262,41 @@ describe('Chongyun', () => {
     })
     expect(evaluated.length).toBeGreaterThan(5)
   })
+
+  it('evaluates no damage while he is drained below what the standard enemy has left', () => {
+    let left = 0.5
+    const mona: KitModel = {
+      characterKey: 'Mona',
+      element: 'hydro',
+      source: 'test',
+      act(c) {
+        c.drainHp('Chongyun', 1 - left)
+        return { frames: 1 }
+      },
+    }
+    const evaluated: string[] = []
+    const calculate: RotationCalculation = (_member, path) =>
+      path.join('.') === 'total.hp' ? 20000 : 0
+    calculate.damage = (_member, attack) => {
+      evaluated.push(attack.description ?? '')
+      return [{ damage: 250, probability: 1 }]
+    }
+    const c6After = () => {
+      evaluated.length = 0
+      const sim = run('Chongyun N1 -> Mona E -> Chongyun N2 E Q W1', {
+        members: ['Mona', 'Chongyun'],
+        kits: { Mona: mona, Chongyun: kitModels.Chongyun },
+        calculate,
+      })
+      return sim.hits.filter((h) => h.tag === 'burst').map(c6State)
+    }
+    expect(c6After()).toEqual(['', '', '', ''])
+    expect(evaluated).toHaveLength(1)
+    // (close to full HP: the enemy's may be below it)
+    left = 0.95
+    expect(c6After()).toEqual(['', '', '', ''])
+    expect(evaluated.length).toBeGreaterThan(5)
+  })
 })
 
 describe("Anastasya's Palestar Edict: Doom needs the others' Sealing full", () => {

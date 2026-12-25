@@ -1,7 +1,7 @@
 import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { precomputeSource } from '@genshin-optimizer/gi/wr'
 import { afterAll, describe, expect, it, vi } from 'vitest'
-import { kqmFormulaIR } from './formulaIR.js'
+import { kqmFormulaIR, withStatOutput } from './formulaIR.js'
 import type { KqmScore } from './problem.js'
 import { kqmProblem, scoreAt } from './problem.js'
 import { TRIES } from './tries.js'
@@ -68,6 +68,36 @@ describe('a KQM problem', () => {
       x,
     ]
   }
+
+  it.each([
+    'atk_',
+    'critRate_',
+  ])('asks for %s too, read before or not', (key) => {
+    const graph = kqmFormulaIR(everyOperation())
+    const before = structuredClone(graph)
+    const common = { nTerms: 7, mins: [0.5] }
+    const more = withStatOutput(graph, key)
+    expect(graph).toEqual(before)
+    const own = kqmProblem({ ...common, graph, scales: graph.columns })
+    for (const backend of ['auto', 'javascript'] as const) {
+      const asked = kqmProblem(
+        { nTerms: 7, mins: [0.5, 0.3], graph: more, scales: more.columns },
+        'auto',
+        backend
+      )
+      for (const amount of [0, 0.2, 0.3, 0.9]) {
+        const values = { atk_: 0.7, set: 4, critRate_: 0.1, [key]: amount }
+        const { total, cons } = own.run(values)
+        for (let i = 0; i < 40; i++)
+          expect(asked.run(values)).toEqual({ total, cons: [...cons, amount] })
+        expect(scoreAt(asked, asked.statsOf(values)).deficit).toBeCloseTo(
+          scoreAt(own, own.statsOf(values)).deficit +
+            Math.max(0, (0.3 - amount) / 0.3),
+          12
+        )
+      }
+    }
+  })
 
   it('matches the original JS outputs, score and analysis across Wasm branches', () => {
     const formulas = everyOperation()

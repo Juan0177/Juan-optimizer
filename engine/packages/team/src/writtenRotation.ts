@@ -49,6 +49,7 @@ import type { TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
 import { memberCharacter } from './members'
 import { isRotationBuff } from './rotationBuffs'
+import type { ArtifactAmounts, ReadsCalculation } from './rotationCalculation'
 import { rotationCalculation, rotationTalents } from './rotationCalculation'
 import { teamRuleConditionals } from './ruleConditionals'
 import {
@@ -78,6 +79,11 @@ export interface KqmPlayed {
   /** It read the team's stats too: another build's play may go another way whatever it wears */
   readsStats?: boolean
   /**
+   * What it read of the builds' artifacts (`readsStats`): with the same weapons and these amounts,
+   * this is the play too. Absent: it depends on more
+   */
+  statsRead?: ArtifactAmounts
+  /**
    * Seconds each member is on the field a rotation, as played with the builds' weapons (the ER
    * calculator's field time is from the play without Sacrificial resets, `energyRotationTime`)
    */
@@ -97,7 +103,7 @@ export interface KqmReplayInput {
    * The stats the play reads, kept across plays with these same builds (a rotation search's);
    * absent: read anew
    */
-  calculate?: RotationCalculation
+  calculate?: ReadsCalculation
   /** Given the counted play and the rotations it holds, for a caller that reads more of it */
   onPlay?: (sim: SimulationResult, rotations: number) => void
   /** Whether the play samples the kits' meters, which only timelines show (default: with `onPlay`) */
@@ -107,8 +113,7 @@ export interface KqmReplayInput {
    * cadence (`kqmBurstEvery`, `teamBurstEvery`)
    */
   burstEvery?: Partial<Record<CharacterKey, number>>
-  /** juanlab: seeded samples of members with random effects (default 8; Team optimize plays 32) */
-  samples?: number
+  samples?: number // juanlab: seeded samples of random effects (default 8; Team optimize: 32)
 }
 
 /*

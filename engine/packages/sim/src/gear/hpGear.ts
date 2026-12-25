@@ -46,6 +46,7 @@ const HP_THRESHOLDS: readonly {
   },
 ]
 
+const NONE: { owner: CharacterKey; path: string[]; value: string }[] = []
 const SONG_OF_DAYS_PAST = ['SongOfDaysPast', 'healing']
 const SONG_TAGS = new Set(['normal', 'charged', 'plunge', 'skill', 'burst'])
 
@@ -61,9 +62,11 @@ export const fullHeal = (change: HpChange) =>
 export function hpGear(g: GearState) {
   const holds = (k: CharacterKey, item: string, set?: boolean) =>
     set ? g.opens(k, item) : g.holds(k, item)
+  const heldBy = new Map<CharacterKey, typeof HP_THRESHOLDS>()
   for (const k of g.members) {
-    for (const { item, set, path, value } of HP_THRESHOLDS)
-      if (holds(k, item, set)) g.window(k, path, value, 0, 0)
+    const held = HP_THRESHOLDS.filter(({ item, set }) => holds(k, item, set))
+    heldBy.set(k, held)
+    for (const { path, value } of held) g.window(k, path, value, 0, 0)
     if (g.opens(k, 'SongOfDaysPast'))
       g.window(k, SONG_OF_DAYS_PAST, '1000', 0, 0)
   }
@@ -104,8 +107,9 @@ export function hpGear(g: GearState) {
   }
   /** The threshold gear of `k` at an HP ratio, on or off */
   const states = (k: CharacterKey, hpRatio: () => number | undefined) => {
-    const held = HP_THRESHOLDS.filter((x) => holds(k, x.item, x.set))
-    const hp = held.length ? (hpRatio() ?? 1) : 1
+    const held = heldBy.get(k)
+    if (!held?.length) return NONE
+    const hp = hpRatio() ?? 1
     return held.map((x) => ({
       owner: k,
       path: x.path,

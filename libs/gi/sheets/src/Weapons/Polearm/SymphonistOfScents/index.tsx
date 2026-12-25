@@ -9,6 +9,7 @@ const {
   condHealingPath,
   data,
   healing_atk_,
+  healing_atk_inactive,
   key,
   offField_atk_,
 } = weaponFormulas.SymphonistOfScents
@@ -37,6 +38,9 @@ const sheet: IWeaponSheet = {
           fields: [
             {
               node: healing_atk_,
+            },
+            {
+              node: healing_atk_inactive,
             },
             {
               text: stg('duration'),
