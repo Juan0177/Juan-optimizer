@@ -4,6 +4,21 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.117.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.117.0) (2026-12-25)
+
+### New
+
+- Search rotations works from nothing: pick your main DPS and it finds the best rotations for the team, with builds for the best few. You no longer have to write a rotation or run an optimizer first.
+
+### Improved
+
+- The rotation search finds better rotations sooner: about 10 seconds now do what used to take 20.
+- The rotations it suggests still work when a swap comes a little early or late, and take into account how much Energy Recharge your builds can reach.
+
+### Fixed
+
+- Team optimize: the DPS shown for a found rotation now counts Bursts used only when ready as often as they really come up, and HP changes during the rotation.
+
 ## [v1.116.15](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.15) (2026-12-25)
 
 ### Improved
