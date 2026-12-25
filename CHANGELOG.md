@@ -4,6 +4,18 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.14](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.14) (2026-12-25)
+
+### New
+
+- Teams page: sort by Current builds’ DPS, the DPS each team does with the gear it has now. Each team shows it beside its name while sorted by it.
+
+## [v1.116.13](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.13) (2026-12-25)
+
+### Improved
+
+- KQM Theorycrafting is faster for teams with a Sacrificial weapon and for teams whose buffs build up over the rotation, and finds better builds for some teams.
+
 ## [v1.116.10](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.10) (2026-12-25)
 
 ### Fixed

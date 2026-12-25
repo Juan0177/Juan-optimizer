@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.116.14",
+    "date": "2026-12-25",
+    "new": [
+      "Teams page: sort by Current builds’ DPS, the DPS each team does with the gear it has now. Each team shows it beside its name while sorted by it."
+    ]
+  },
+  {
     "version": "1.116.13",
     "date": "2026-12-25",
     "improved": [
