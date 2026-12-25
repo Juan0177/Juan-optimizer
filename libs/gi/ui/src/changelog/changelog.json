@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.116.10",
+    "date": "2026-12-25",
+    "fixed": [
+      "Investment comparison: when your team already misses an Energy Recharge or stat requirement, upgrades are no longer ranked last because of it. An option that lowers your damage could come out on top.",
+      "Investment comparison now says when the starting team already misses a requirement and who misses it, and its bars show how big each gain is."
+    ]
+  },
+  {
     "version": "1.116.9",
     "date": "2026-12-25",
     "fixed": [

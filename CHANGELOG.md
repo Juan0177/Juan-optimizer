@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.10](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.10) (2026-12-25)
+
+### Fixed
+
+- Investment comparison: when your team already misses an Energy Recharge or stat requirement, upgrades are no longer ranked last because of it. An option that lowers your damage could come out on top.
+- Investment comparison now says when the starting team already misses a requirement and who misses it, and its bars show how big each gain is.
+
 ## [v1.116.9](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.9) (2026-12-25)
 
 ### Fixed
