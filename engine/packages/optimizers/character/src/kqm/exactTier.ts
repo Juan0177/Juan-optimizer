@@ -1,6 +1,6 @@
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
-import type { KqmFormulaAnalysis } from './analyze.js'
-import { analyzeKqmFormula } from './analyze.js'
+import { analyzeFormula } from './analyze.js'
+import type { KqmFormulaAnalysis } from './analyzeQuick.js'
 import type { CritOptim } from './exactShared.js'
 import {
   buildGroupSubsetCaps,
@@ -37,6 +37,8 @@ const ER_IDX = SUBSTAT_INDEX.enerRech_
 const CR_BIT = 1 << CR_IDX
 const CD_BIT = 1 << CD_IDX
 const ER_BIT = 1 << ER_IDX
+/** The unproven stats split up at most */
+const UNPROVEN_SPLIT = 2
 
 type WarmGetter = (
   pairwise?: boolean
@@ -102,7 +104,7 @@ function solveNonSpillTierExact(
   }
 
   // (with set wanted rolls a stat can fill up: the lines may need any wanted stat)
-  let dmgFillsAllLines = outerMono && !limitedMask
+  let dmgFillsAllLines = !limitedMask
   if (dmgFillsAllLines) {
     for (let i = 0; i < specs.length; i++) {
       let avail = 0
@@ -170,7 +172,7 @@ function solveNonSpillTierExact(
     ? wantedIndices.indexOf(CD_IDX)
     : -1
   const useInnerCrit =
-    outerMono &&
+    !(nonMonoMask & CD_BIT) &&
     crPos >= 0 &&
     cdPos >= 0 &&
     !(constraintMask & (CR_BIT | CD_BIT)) &&
@@ -258,6 +260,7 @@ function solveNonSpillTierExact(
     mixed &&
     erGrpIdx >= 0 &&
     crMono &&
+    outerMono &&
     dmgFillsAllLines &&
     !allPacker.hasSingleLinePiece &&
     !(limitedMask & ER_BIT) &&
@@ -398,7 +401,18 @@ function solveNonSpillTierExact(
           targetDeficit
         )
 
-  const canBranch = outerMono && (crMono || useInnerCrit)
+  // A stat that may also lower the damage is split up first: no box with several of its rolls has
+  // a bound (past two of them all is tried, within the budget)
+  const unproven = groups.flatMap(({ pctPos, flatPos }, i) =>
+    [pctPos, flatPos].some(
+      (pos) => pos >= 0 && nonMonoMask & (1 << wantedIndices[pos])
+    )
+      ? [i]
+      : []
+  )
+  const canBranch =
+    unproven.length <= UNPROVEN_SPLIT &&
+    unproven.every((i) => groups[i].flatPos < 0)
   const initRootBox = () => {
     const loR = new Int32Array(g)
     const hiR = new Int32Array(g)
@@ -413,7 +427,7 @@ function solveNonSpillTierExact(
   }
 
   // Fast root cutoff check BEFORE paying for warm-start refinement on non-competitive main stats
-  if (cutoff && canBranch) {
+  if (cutoff && canBranch && !unproven.length) {
     const { loR: loR0, hiR: hiR0, lo5: lo50, hi5: hi50 } = initRootBox()
     if (erGrpIdx >= 0 && !mixedErFrontier) {
       const minEr = minErFor(cutoff.deficit)
@@ -550,10 +564,13 @@ function solveNonSpillTierExact(
       let splitIdx = -1
       let splitIs5 = false
       let bestWeight = 0
+      const open = unproven.find(
+        (i) => hiR[i] > loR[i] || !!(lo5 && hi5 && hi5[i] > lo5[i])
+      )
       for (let i = 0; i < g; i++) {
         sumLoR += loR[i]
         const spanR = hiR[i] - loR[i]
-        if (spanR > 0) {
+        if (spanR > 0 && (open ?? i) === i) {
           const w = mixed ? spanR * 4 : spanR
           if (w > bestWeight) {
             bestWeight = w
@@ -564,7 +581,7 @@ function solveNonSpillTierExact(
         if (mixed && lo5 && hi5) {
           sumLo5 += lo5[i]
           const span5 = hi5[i] - lo5[i]
-          if (span5 > bestWeight) {
+          if (span5 > bestWeight && (open ?? i) === i) {
             bestWeight = span5
             splitIdx = i
             splitIs5 = true
@@ -588,7 +605,8 @@ function solveNonSpillTierExact(
         return
       }
 
-      if (!boxCanBeat(loR, hiR, incumbent, lo5, hi5)) return
+      if (open === undefined && !boxCanBeat(loR, hiR, incumbent, lo5, hi5))
+        return
 
       if (splitIs5 && lo5 && hi5) {
         const mid = (lo5[splitIdx] + hi5[splitIdx]) >> 1
@@ -718,10 +736,7 @@ export function solveTierExact(
       mainValues
     )
   )
-  const dag = problem.dag?.()
-  const analysis = dag
-    ? analyzeKqmFormula(dag, baseStats, rollVals, problem.graph)
-    : undefined
+  const analysis = analyzeFormula(problem, baseStats, rollVals)
 
   let inexact = false
   const markInexact = () => {

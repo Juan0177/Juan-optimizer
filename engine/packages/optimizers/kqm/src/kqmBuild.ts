@@ -6,13 +6,18 @@ import type {
 } from '@genshin-optimizer/engine/team'
 import {
   createTeamPrograms,
+  isErFilter,
   teamRotationNodes,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { KqmProblemSpec } from '@genshin-optimizer/gi/solver'
-import { kqmFormulaIR, tapeFormulaIR } from '@genshin-optimizer/gi/solver'
+import {
+  kqmFormulaIR,
+  tapeFormulaIR,
+  withStatOutput,
+} from '@genshin-optimizer/gi/solver'
 import { collectTerms, mergeIdentical, prod } from '@genshin-optimizer/gi/wr'
 import { kqmBuffKeep, kqmProblemAttacks } from './kqmTeam'
 
@@ -35,6 +40,64 @@ export interface KqmBuiltProblem extends Omit<KqmProblemSpec, 'id'> {
   paths: string[][]
   /** Each requirement's member (a teammate's too: their ER can hang on this member's weapon) */
   members: CharacterKey[]
+}
+
+type Requirements = NonNullable<TeamProgramProblem['statFilters']>
+
+/** What a problem's formulas hang on of its requirements: not how much Energy Recharge they ask */
+export const formulasRequired = (requirements: Requirements) =>
+  JSON.stringify(
+    Object.entries(requirements).map(([ck, filters]) => [
+      ck,
+      Object.entries(filters ?? {}).map(([path, settings]) => [
+        path,
+        isErFilter(path) ? settings.map((s) => !!s.disabled) : settings,
+      ]),
+    ])
+  )
+
+/** `built` with the Energy Recharge that `requirements` ask for (alike: `formulasRequired`) */
+export function withErRequired(
+  built: KqmBuiltProblem,
+  requirements: Requirements
+): KqmBuiltProblem {
+  const asked = new Map(
+    Object.entries(requirements).map(([ck, filters]) => [
+      ck,
+      Object.entries(filters ?? {}).flatMap(([path, settings]) =>
+        isErFilter(path)
+          ? settings.filter((s) => !s.disabled).map((s) => s.value / 100)
+          : []
+      ),
+    ])
+  )
+  return {
+    ...built,
+    mins: built.mins.map((min, i) =>
+      built.paths[i].at(-1) === 'enerRech_'
+        ? (asked.get(built.members[i])?.shift() ?? min)
+        : min
+    ),
+  }
+}
+
+/** `built` with one more requirement: at least `min` of a stat from the member's own artifacts */
+export function withArtifactStat(
+  built: KqmBuiltProblem,
+  member: CharacterKey,
+  key: string,
+  min: number
+): KqmBuiltProblem | undefined {
+  if (!built.graph) return undefined
+  const graph = withStatOutput(built.graph, key)
+  return {
+    ...built,
+    graph,
+    scales: graph.columns,
+    mins: [...built.mins, min],
+    paths: [...built.paths, ['art', key]],
+    members: [...built.members, member],
+  }
 }
 
 /** The rotation's damage, then the member's requirements, for this problem alone */

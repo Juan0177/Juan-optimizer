@@ -1,5 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { SimHit } from '../types'
+import type { SimContext, SimHit } from '../types'
 import type { WeaponModule } from '../weaponEffects'
 import { stoicSymbols } from './sword3'
 
@@ -19,6 +19,69 @@ const stellarReaction = (hit: SimHit) =>
 /** The claymore3 weapons' effects, as kqmsim and the game's text give them */
 export const claymore3: WeaponModule[] = [
   stoicSymbols('PortablePowerSaw'),
+  {
+    // A Thousand Blazing Suns (kqmsim athousandblazingsuns.go, and the game files): Scorching
+    // Brilliance for 6 s from the wielder's Skill or Burst, once per 10 s; its elemental Normal and
+    // Charged hits add 2 s each, once per second and three times at most. Off the field it doesn't
+    // run down in Nightsoul's Blessing: a tick every 0.3 s gives the time back. (All on the
+    // wielder's clock but that tick. Its Nightsoul boost: gear/hitEffects.)
+    weapon: 'AThousandBlazingSuns',
+    custom: ({ members, holds, window, ready, onFieldAt }) => {
+      const path = ['AThousandBlazingSuns', 'passive']
+      type Brilliance = { until: number; added: number }
+      const live = new Map<CharacterKey, Brilliance>()
+      /** (one check per buff, again at its later end when it got longer) */
+      const expire = (ctx: SimContext, k: CharacterKey, b: Brilliance) =>
+        ctx.atCharacter(k, b.until - ctx.characterFrame(k), (c) => {
+          if (live.get(k) !== b) return
+          if (c.characterFrame(k) < b.until) return expire(c, k, b)
+          live.delete(k)
+          c.state(k, path, '')
+        })
+      const holdOffField = (ctx: SimContext, k: CharacterKey) => {
+        const b = live.get(k)
+        if (!b || onFieldAt(ctx.now) === k) return
+        if (ctx.inNightsoul(k)) b.until += 18
+        ctx.at(18, (c) => {
+          if (live.get(k) === b) holdOffField(c, k)
+        })
+      }
+      return {
+        declare() {
+          for (const k of members) if (holds(k)) window(k, path, 'on', 0, 0)
+        },
+        onAction(ctx, actor, action) {
+          if (action.kind !== 'skill' && action.kind !== 'burst') return
+          if (!holds(actor)) return
+          const now = ctx.characterFrame(actor)
+          if (!ready(`AThousandBlazingSuns.${actor}`, now, 600)) return
+          const b = { until: now + 360, added: 0 }
+          live.set(actor, b)
+          ctx.state(actor, path, 'on')
+          expire(ctx, actor, b)
+        },
+        onHit(ctx, hit) {
+          const k = hit.characterKey
+          const b = live.get(k)
+          if (
+            !b ||
+            b.added >= 3 ||
+            hit.onField !== k ||
+            hit.path[0].startsWith('_') ||
+            (hit.tag !== 'normal' && hit.tag !== 'charged') ||
+            hit.element === 'physical' ||
+            !ready(`AThousandBlazingSuns.more.${k}`, ctx.characterFrame(k), 60)
+          )
+            return
+          b.added++
+          b.until += 120
+        },
+        onSwap(_t, from, _to, ctx) {
+          if (ctx && live.has(from)) holdOffField(ctx, from)
+        },
+      }
+    },
+  },
   {
     // Blade of Atonement (kqmsim bladeofatonement.go): EM for 12 s after any reaction the wielder
     // triggers, ATK for 12 s after its Stellar-Conduct or Stellar Swirl (off the field too, both

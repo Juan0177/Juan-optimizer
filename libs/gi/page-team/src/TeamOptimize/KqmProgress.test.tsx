@@ -16,7 +16,7 @@ const search = vi.hoisted(
 )
 vi.mock('@genshin-optimizer/engine/optimizers/kqm', async (original) => ({
   ...(await original<object>()),
-  optimizeTeamKqm: ({ onStep }: { onStep: (step: KqmStep) => void }) =>
+  runTeamKqm: ({ onStep }: { onStep: (step: KqmStep) => void }) =>
     new Promise((resolve) => {
       search.onStep = onStep
       search.end = () => resolve(undefined)

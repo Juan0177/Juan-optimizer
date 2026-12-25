@@ -5,6 +5,7 @@ import { CharacterName, SheetStats } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import ViewModuleRoundedIcon from '@mui/icons-material/ViewModuleRounded'
+import type { BoxProps, ButtonBaseProps } from '@mui/material'
 import { Box, Button, Skeleton, Tooltip, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
@@ -12,10 +13,12 @@ import { GearRatingProvider } from '../Benchmark/GearRatingProvider'
 import { BuildPill } from '../BuildSwitcher'
 import { openBuildStudio } from '../CharacterDisplay/BuildStudio'
 import { MemberBadges } from '../Members/MemberBadges'
+import { MemberGrip } from '../Members/MemberGrip'
 import { MemberMenu } from '../Members/MemberMenu'
 import type { MemberActions } from '../Members/useRoster'
 import { memberTileSx, TileArt, tileStrip } from '../TeamOptimize/bento'
 import { formatRateShort, formatShare } from '../TeamOptimize/format'
+import { finePointer } from '../TeamOptimize/motion'
 import { focusSx, hairline, numSx, tokens } from '../TeamOptimize/ui'
 import { MemberGear } from './MemberGear'
 
@@ -34,6 +37,8 @@ export function MemberCard({
   hasRotation,
   actions,
   onEdit,
+  grip,
+  head,
 }: {
   teamId: string
   member: TeamOptMember
@@ -48,6 +53,10 @@ export function MemberCard({
   actions: MemberActions
   /** Opens its setup */
   onEdit: () => void
+  /** What moves it in the team (none: it is alone) */
+  grip?: ButtonBaseProps
+  /** For its header, which a mouse can take it by too */
+  head?: Pick<BoxProps, 'onPointerDown'>
 }) {
   const { t } = useTranslation('page_team')
   const { gender } = useDBMeta()
@@ -66,6 +75,7 @@ export function MemberCard({
     >
       <TileArt characterKey={characterKey} variant="support" />
       <Box
+        {...head}
         sx={{
           position: 'relative',
           zIndex: 1,
@@ -75,9 +85,13 @@ export function MemberCard({
           gap: 1.5,
           minHeight: tileStrip('support') - 34,
           textShadow: '0 2px 18px rgba(0, 0, 0, .55)',
+          ...(grip && {
+            [finePointer]: { cursor: 'grab', userSelect: 'none' },
+          }),
         }}
       >
-        <Box sx={{ minWidth: 0 }}>
+        {grip && <MemberGrip characterKey={characterKey} {...grip} />}
+        <Box sx={{ minWidth: 0, mr: 'auto' }}>
           <Box
             component={RouterLink}
             to={to}

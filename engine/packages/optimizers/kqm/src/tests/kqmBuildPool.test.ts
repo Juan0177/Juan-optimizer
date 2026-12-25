@@ -57,11 +57,20 @@ class FakeWorker {
       data: { type: 'played', id: this.play().id, played: { rotationTime } },
     })
   }
-  /** Answers the build it was sent last */
+  private answered = new Set<KqmBuildCommand>()
+  waiting() {
+    return this.posted.filter(
+      (m) => m.type === 'build' && !this.answered.has(m)
+    ).length
+  }
+  /** Answers the first build it still has, as a worker does */
   built() {
-    const job = this.posted.findLast((m) => m.type === 'build')
-    if (job?.type === 'build')
-      this.onmessage?.({ data: { type: 'built', id: job.id, built: {} } })
+    const job = this.posted.find(
+      (m) => m.type === 'build' && !this.answered.has(m)
+    )
+    if (job?.type !== 'build') return
+    this.answered.add(job)
+    this.onmessage?.({ data: { type: 'built', id: job.id, built: {} } })
   }
 }
 
@@ -374,6 +383,47 @@ describe("a KQM run's builders", () => {
     for (const w of live()) w.built()
     await Promise.all([...busy, waiting])
     a.close()
+  })
+  it('has a second build of a known rotation wait behind the first, while there are plenty', async () => {
+    const builder = kqmProblemBuilder({} as never, () => false)
+    const builds = (n: number) =>
+      Array.from({ length: n }, () => builder.build(team, settings))
+    const first = builds(9)
+    const workers = live()
+    expect(workers).toHaveLength(3)
+    // (a rotation's first takes long: nothing waits behind it)
+    expect(workers.map((w) => w.waiting())).toEqual([1, 1, 1])
+    for (const w of workers) w.built()
+    expect(workers.map((w) => w.waiting())).toEqual([2, 2, 1])
+    for (let i = 0; i < 4; i++) for (const w of workers) w.built()
+    await Promise.all(first)
+    // (few left: each goes to a builder that is free)
+    const few = builds(5)
+    expect(workers.map((w) => w.waiting())).toEqual([1, 1, 1])
+    for (let i = 0; i < 3; i++) for (const w of workers) w.built()
+    await Promise.all(few)
+  })
+  it('builds the waiting one again too where a builder lost its copy', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => '1' })
+    const builder = kqmProblemBuilder({} as never, () => false)
+    const builds = [0, 1, 2, 3].map(() => builder.build(team, settings))
+    const [worker] = live()
+    worker.built()
+    expect(worker.waiting()).toBe(2)
+    const lost = worker.posted.filter((m) => m.type === 'build').slice(1)
+    for (const m of lost)
+      worker.onmessage?.({
+        data: { type: 'missing', id: (m as { id: number }).id },
+      })
+    for (let i = 0; i < 8; i++) worker.built()
+    await Promise.all(builds)
+    const sent = worker.posted.flatMap((m) =>
+      m.type === 'build' ? [m.id] : []
+    )
+    for (const m of lost)
+      expect(sent.filter((id) => id === (m as { id: number }).id).length).toBe(
+        2
+      )
   })
   it('sends a builder the setup and the attacks once, then by number, and again after it lost them', async () => {
     const builder = kqmProblemBuilder({} as never, () => false)

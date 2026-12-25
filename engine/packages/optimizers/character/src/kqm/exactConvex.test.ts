@@ -1,9 +1,9 @@
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import { analyzeKqmFormula } from './analyze.js'
+import { analyzeKqmFormula } from '../tests/proofs.js'
 import type { DagStmt, FoldedNode } from './analyzeConvex.js'
 import { createDominanceProver } from './analyzeConvex.js'
-import type { CritOptim } from './exactCrit.js'
+import type { CritOptim } from './critLine.js'
 import {
   bestCritSplit,
   buildMixedErFrontier,

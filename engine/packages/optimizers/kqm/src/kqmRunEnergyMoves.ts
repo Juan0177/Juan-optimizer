@@ -4,19 +4,18 @@ import {
 } from '@genshin-optimizer/engine/energy'
 import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
-import { DEFICIT_TOL, scoreOf } from '@genshin-optimizer/gi/solver'
+import { DEFICIT_TOL } from '@genshin-optimizer/gi/solver'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
-import { buildId, kqmValues } from './kqmArtifacts'
 import type { KqmRunProblems } from './kqmRunProblems'
 import { requiredRecharge } from './kqmRunProblems'
 import type { KqmRunSearches } from './kqmRunSearches'
 import type { KqmRunSettings } from './kqmRunSettings'
+import type { KqmRunSettling } from './kqmRunSettling'
 import {
   ENERGY_CASCADE_WEAPONS,
   ENERGY_PAIR_OPTIONS,
   ENERGY_PAIR_WEAPONS,
   HANDOFF_WEAPONS,
-  SETTLE_AGAIN,
   TEAM_RELIEF_WEAPONS,
 } from './kqmSearchSizes'
 import type { Score } from './kqmSpace'
@@ -70,7 +69,15 @@ export const energyBucket = (key: WeaponKey) =>
 export function createKqmRunEnergyMoves(
   runSettings: KqmRunSettings,
   runProblems: KqmRunProblems,
-  runSearches: KqmRunSearches,
+  { effort, rankings, searchArtifacts }: KqmRunSearches,
+  {
+    ownErShort,
+    settleFavDeficits,
+    settleMember,
+    settleMemberOrSets,
+    shortErMembers,
+    teamScore,
+  }: KqmRunSettling,
   {
     isLost,
   }: {
@@ -81,10 +88,8 @@ export function createKqmRunEnergyMoves(
     ) => boolean
   }
 ) {
-  const { calculator, optimized } = runSettings
+  const { optimized } = runSettings
   const { builds, filtersFor, weaponsFor } = runProblems
-  const { effort, problemFor, rankings, searchArtifacts, searchWith } =
-    runSearches
 
   const sacSignature = (state: Partial<Record<CharacterKey, KqmBuild>>) =>
     optimized
@@ -93,194 +98,6 @@ export function createKqmRunEnergyMoves(
         return w && isSacrificialWeapon(w.key) ? weaponId(w) : ''
       })
       .join('|')
-
-  /**
-   * The whole team's score in `state`. With the ER calculator one member's problem holds every
-   * member's requirements, so one (`prefer`, usually cached) scores the team
-   */
-  const teamScore = async (
-    state: Partial<Record<CharacterKey, KqmBuild>>,
-    prefer?: CharacterKey
-  ): Promise<Score | undefined> => {
-    if (calculator.value) {
-      const ck =
-        (prefer && state[prefer] ? prefer : undefined) ??
-        optimized.find(({ characterKey: k }) => state[k])?.characterKey
-      if (!ck) return undefined
-      const build = state[ck]!
-      const problem = await problemFor(ck, build.weapon, state)
-      return problem && scoreOf(problem, kqmValues(build))
-    }
-    const scores = await Promise.all(
-      optimized.map(async ({ characterKey: j }) => {
-        const build = state[j]
-        const problem = build && (await problemFor(j, build.weapon, state))
-        return problem && scoreOf(problem, kqmValues(build))
-      })
-    )
-    let total = 0
-    let deficit = 0
-    for (const s of scores) {
-      if (!s) return undefined
-      deficit += s.deficit
-      total = Math.max(total, s.total)
-    }
-    return { total, deficit }
-  }
-
-  /** Members missing an ER requirement in `state` (by more than `DEFICIT_TOL`) */
-  const shortErMembers = async (
-    state: Partial<Record<CharacterKey, KqmBuild>>,
-    prefer?: CharacterKey
-  ): Promise<CharacterKey[]> => {
-    const short = new Set<CharacterKey>()
-    const members = calculator.value
-      ? [
-          (prefer && state[prefer] ? prefer : undefined) ??
-            optimized.find(({ characterKey: k }) => state[k])!.characterKey,
-        ]
-      : optimized.map((m) => m.characterKey)
-    for (const j of members) {
-      const build = state[j]
-      const problem = build && (await problemFor(j, build.weapon, state))
-      if (!build || !problem) continue
-      const cons = problem.run(kqmValues(build)).cons
-      for (let i = 0; i < problem.mins.length; i++) {
-        const min = problem.mins[i]
-        const v = cons[i]
-        if (
-          !(v >= min) &&
-          (min - (v || 0)) / Math.max(Math.abs(min), 1e-9) > DEFICIT_TOL &&
-          problem.paths[i]?.at(-1) === 'enerRech_' &&
-          // (juanlab: an own member's build stays as it is)
-          !runSettings.own.includes(problem.members[i])
-        )
-          short.add(problem.members[i])
-      }
-    }
-    return [...short]
-  }
-
-  /** Whether `ck` itself misses an ER constraint in `problem` at `build` */
-  const ownErShort = (
-    ck: CharacterKey,
-    build: KqmBuild,
-    problem: NonNullable<Awaited<ReturnType<typeof problemFor>>>
-  ) => {
-    const cons = problem.run(kqmValues(build)).cons
-    for (let i = 0; i < problem.mins.length; i++) {
-      if (problem.members[i] !== ck || problem.paths[i]?.at(-1) !== 'enerRech_')
-        continue
-      const min = problem.mins[i]
-      const v = cons[i]
-      if (
-        !(v >= min) &&
-        (min - (v || 0)) / Math.max(Math.abs(min), 1e-9) > DEFICIT_TOL
-      )
-        return true
-    }
-    return false
-  }
-
-  /** `ck`'s artifacts searched again in `state`; a Favonius holder against its own new CRIT */
-  const settleMember = async (
-    ck: CharacterKey,
-    state: Partial<Record<CharacterKey, KqmBuild>>,
-    fixedSets: boolean
-  ): Promise<
-    | {
-        build: KqmBuild
-        score: Score
-        problem: NonNullable<Awaited<ReturnType<typeof problemFor>>>
-      }
-    | undefined
-  > => {
-    const own = state[ck]!
-    const problem = await problemFor(ck, own.weapon, state)
-    if (!problem) return undefined
-    const current = scoreOf(problem, kqmValues(own))
-    const search = (from: Partial<Record<CharacterKey, KqmBuild>>) =>
-      fixedSets
-        ? searchArtifacts(ck, own.weapon, from, {
-            setsList: [own.sets],
-            setsKept: 1,
-          })
-        : searchArtifacts(ck, own.weapon, from)
-    let [top] = await search(state)
-    let asked = problem
-    let scoredProblem = problem
-    for (let again = 0; top && isFavonius(own.weapon.key); again++) {
-      const mine = { ...state, [ck]: top.build }
-      const itself = await problemFor(ck, own.weapon, mine)
-      if (!itself) break
-      scoredProblem = itself
-      top = {
-        build: top.build,
-        score: scoreOf(itself, kqmValues(top.build)),
-        problem: itself,
-      }
-      if (top.score.deficit <= DEFICIT_TOL || itself.spec.id === asked.spec.id)
-        break
-      if (again >= SETTLE_AGAIN) break
-      asked = itself
-      const [found] = await search(mine)
-      if (!found || !better(found.score, top.score)) break
-      top = found
-    }
-    return top && better(top.score, current)
-      ? { ...top, problem: scoredProblem }
-      : { build: own, score: current, problem }
-  }
-
-  /** Settles `ck` keeping its sets first, opening all sets only if `ck` still misses its own ER */
-  const settleMemberOrSets = async (
-    ck: CharacterKey,
-    state: Partial<Record<CharacterKey, KqmBuild>>
-  ) => {
-    let settled = await settleMember(ck, state, true)
-    if (settled && ownErShort(ck, settled.build, settled.problem)) {
-      const free = await settleMember(ck, state, false)
-      if (free && better(free.score, settled.score)) settled = free
-    }
-    return settled
-  }
-
-  /** Re-settles short members after a Favonius holder's CRIT shifts team ER targets */
-  const settleFavDeficits = async (
-    next: Partial<Record<CharacterKey, KqmBuild>>,
-    prefer?: CharacterKey
-  ): Promise<Score | undefined> => {
-    let last = prefer
-    let score = await teamScore(next, last)
-    if (
-      !score ||
-      score.deficit <= DEFICIT_TOL ||
-      !optimized.some(({ characterKey: k }) => isFavonius(next[k]?.weapon.key))
-    )
-      return score
-    for (
-      let pass = 0;
-      score.deficit > DEFICIT_TOL && pass < SETTLE_AGAIN;
-      pass++
-    ) {
-      const short = await shortErMembers(next, last)
-      if (!short.length) break
-      let moved = false
-      for (const k of short) {
-        const before = buildId(next[k]!)
-        const settled = await settleMember(k, next, true)
-        if (settled && buildId(settled.build) !== before) {
-          next[k] = settled.build
-          last = k
-          moved = true
-        }
-      }
-      if (!moved) break
-      score = await teamScore(next, last)
-      if (!score) return undefined
-    }
-    return score
-  }
 
   /**
    * A weapon handed over: `to` takes `given` (its build with the weapon), `from` takes `weapon`,
@@ -332,10 +149,7 @@ export function createKqmRunEnergyMoves(
     if (!toSettled) return undefined
     next[to] = toSettled.build
     // (only Favonius on `from` can still lift `to`'s own ER)
-    if (
-      !isFavonius(fromWeapon.key) &&
-      ownErShort(to, toSettled.build, toSettled.problem)
-    )
+    if (!isFavonius(fromWeapon.key) && ownErShort(to, toSettled))
       return undefined
     const fromSettled = await settleMemberOrSets(from, next)
     if (!fromSettled) return undefined
@@ -432,7 +246,7 @@ export function createKqmRunEnergyMoves(
     return picked
   }
 
-  /** Team-energy weapons for `to` that can relieve `from`'s own ER shortfall (Full only) */
+  /** Team-energy weapons for `to` that can relieve `from`'s own ER shortfall */
   const teamReliefWeaponsFor = (
     from: CharacterKey,
     to: CharacterKey,
@@ -516,9 +330,9 @@ export function createKqmRunEnergyMoves(
     if (!current) return undefined
     const tasks: PairSearch[] = []
     const seenPairs = new Set<string>()
-    const { quick } = effort
-    const optionCap = quick ? 1 : ENERGY_PAIR_OPTIONS
-    const weaponCap = quick ? 3 : ENERGY_PAIR_WEAPONS
+    const { settling } = effort
+    const optionCap = settling ? 1 : ENERGY_PAIR_OPTIONS
+    const weaponCap = settling ? 3 : ENERGY_PAIR_WEAPONS
 
     for (const { characterKey: from } of optimized) {
       const allowed = weaponsFor(from, builds)
@@ -567,7 +381,7 @@ export function createKqmRunEnergyMoves(
             }
           }
         } else if (
-          !quick &&
+          !settling &&
           selfShort &&
           !shortTeammates.length &&
           !triedSelfShort
@@ -591,7 +405,7 @@ export function createKqmRunEnergyMoves(
   }
 
   /**
-   * A Favonius or Sacrificial weapon handed to a teammate (in Full, Favonius stands in for a
+   * A Favonius or Sacrificial weapon handed to a teammate (once settled, Favonius stands in for a
    * Sacrificial the teammate can't hold), the holder taking one of its best other weapons
    */
   const missedFavonius = async (): Promise<Missed | undefined> => {
@@ -621,7 +435,7 @@ export function createKqmRunEnergyMoves(
         if (sac && !isSacrificialWeapon(theirs)) {
           const w = allowedTo.find((x) => isSacrificialWeapon(x.key))
           if (w) handWeapons.push(w)
-          else if (!effort.quick && !isFavonius(theirs)) {
+          else if (!effort.settling && !isFavonius(theirs)) {
             const fw = allowedTo.find((x) => isFavonius(x.key))
             if (fw) handWeapons.push(fw)
           }
@@ -636,63 +450,11 @@ export function createKqmRunEnergyMoves(
     return searchPairs(tasks)
   }
 
-  /**
-   * A Favonius holder searched at the requirement one ER roll fewer, its CRIT roll more would set:
-   * both are a balance (more CRIT, more procs, a lower need) that a search at the need now never tries
-   */
-  const missedFavoniusTrim = async (): Promise<Missed | undefined> => {
-    const current = await teamScore(builds)
-    if (!current || current.deficit > DEFICIT_TOL) return undefined
-    let found: Missed | undefined
-    for (const { characterKey: ck } of optimized) {
-      const own = builds[ck]!
-      const er = own.rolls.enerRech_ ?? 0
-      if (!isFavonius(own.weapon.key) || er < 1) continue
-      const { layout: _layout, ...fromRolls } = own
-      const hint: KqmBuild = {
-        ...fromRolls,
-        rolls: {
-          ...own.rolls,
-          enerRech_: er - 1,
-          critRate_: (own.rolls.critRate_ ?? 0) + 1,
-        },
-      }
-      const problem = await problemFor(ck, own.weapon, {
-        ...builds,
-        [ck]: hint,
-      })
-      if (!problem) continue
-      const [top] = await searchWith(ck, own.weapon, builds, problem, {
-        setsList: [own.sets],
-        setsKept: 1,
-      })
-      if (!top || buildId(top.build) === buildId(own)) continue
-      const next = { ...builds, [ck]: top.build }
-      const score = await settleFavDeficits(next, ck)
-      if (!score || score.deficit > DEFICIT_TOL || !better(score, current))
-        continue
-      const team: Partial<Record<CharacterKey, KqmBuild>> = {}
-      for (const { characterKey: j } of optimized)
-        if (j !== ck && buildId(next[j]!) !== buildId(builds[j]!))
-          team[j] = next[j]!
-      if (isLost(ck, top.build, team)) continue
-      const gain = gainOver(score, current)
-      if (!found || gain > found.gain)
-        found = { ck, build: top.build, gain, team }
-    }
-    return found
-  }
-
   return {
     missedEnergyPair,
     missedFavonius,
-    missedFavoniusTrim,
     otherWeapons,
     playHandOver,
-    settleFavDeficits,
-    settleMember,
-    settleMemberOrSets,
-    teamScore,
   }
 }
 

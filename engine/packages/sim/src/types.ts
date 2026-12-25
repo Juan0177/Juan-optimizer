@@ -57,6 +57,8 @@ export type HitElement =
 export interface SimHit {
   /** Frame it lands */
   t: number
+  /** When the hit that sets it off landed: it counts in that one's rotation (`hitsWithin`) */
+  follows?: number
   /** Who deals it */
   characterKey: CharacterKey
   /** Its node in the character's sheet (e.g. ['skill', 'stride2Dmg']) */

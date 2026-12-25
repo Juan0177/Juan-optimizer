@@ -1,3 +1,4 @@
+import type { DBImportOptions } from './DBMetaEntry'
 import type {
   ArchiveArtifactOption,
   ArchiveCharacterOption,
@@ -28,6 +29,7 @@ export type {
   ArchiveCharacterOption,
   ArchiveWeaponOption,
   CharacterSortKey,
+  DBImportOptions,
   ITeamKqmResultsEntry,
   ITeamOptResultsEntry,
   TeamKqmRunSummary,

@@ -7,15 +7,12 @@ import type {
 import type { NumNode, OptNode } from '@genshin-optimizer/gi/wr'
 import { constant, customRead } from '@genshin-optimizer/gi/wr'
 import { attackSegments } from './attackSegments'
-import type {
-  BuffSwitches,
-  CountingBuffs,
-  PlannedContext,
-} from './buffSwitches'
+import type { BuffSwitches, CountingBuffs, PlayContexts } from './buffSwitches'
 import type { BuffContext } from './data'
-import { excludedKey } from './data'
+import { buffContextKey, excludedKey } from './data'
 import { critFormulas } from './favoniusCrit'
 import type { BuffRef, TeamOptMember } from './members'
+import { buffNumber } from './members'
 import type { SharedTeam, TeamSource, TeamView } from './teamSources'
 import { buffOff, reactionAttackNode, snapshotReader } from './teamSources'
 
@@ -27,25 +24,60 @@ export function attackGear({ path }: Pick<TeamOptAttack, 'path'>) {
   return kind === 'weapon' || kind === 'artifact' ? item : undefined
 }
 
+const NONE: BuffContext['excluded'] = []
+
 /** Every buff context these attacks are computed in: their hits', and those they captured */
 export function attackContexts(
   attacks: TeamOpt['attacks'],
-  want: (context: BuffContext) => void
+  each: (context: BuffContext) => void
 ) {
-  want({ excluded: [], states: [] })
+  // (many attacks have the same lists)
+  const wanted = new Map<States, Set<BuffContext['excluded']>>()
+  const want = (context: BuffContext) => {
+    const { excluded, states } = context
+    let own = wanted.get(states)
+    if (!own) wanted.set(states, (own = new Set()))
+    if (own.has(excluded)) return
+    own.add(excluded)
+    each(context)
+  }
+  want({ excluded: NONE, states: [] })
   for (const list of Object.values(attacks))
     for (const attack of list ?? []) {
       const { states = [] } = attack
       for (const { excluded } of attackSegments(attack))
         want({ excluded, states })
       for (const own of Object.values(attack.reactionContributorStates ?? {}))
-        if (own) want({ excluded: [], states: own })
+        if (own) want({ excluded: NONE, states: own })
       if (attack.statSnapshots?.length) {
-        want({ excluded: [], states })
+        want({ excluded: NONE, states })
         for (const { states } of attack.statSnapshots)
-          want({ excluded: [], states })
+          want({ excluded: NONE, states })
       }
     }
+}
+
+/**
+ * Adds every state that these attacks' buffs are in, each as a buff context of its own (by key):
+ * all that a program has to know of them
+ */
+export function addBuffStates(
+  states: Map<string, BuffContext>,
+  attacks: TeamOpt['attacks']
+) {
+  const add = (context: BuffContext) =>
+    states.set(buffContextKey(context), context)
+  const added = new Set<object | number>()
+  const isNew = (of: object | number) => !added.has(of) && !!added.add(of)
+  add({ excluded: [], states: [] })
+  attackContexts(attacks, ({ excluded, states }) => {
+    if (isNew(excluded))
+      for (const buff of excluded)
+        if (isNew(buffNumber(buff))) add({ excluded: [buff], states: [] })
+    if (isNew(states))
+      for (const state of states)
+        if (isNew(state)) add({ excluded: [], states: [state] })
+  })
 }
 
 /**
@@ -80,9 +112,10 @@ const PART = '\u00a4'
 export const isPart = (name: string) => name.startsWith(PART)
 const partRead = (i: number) => customRead(['dyn', `${PART}${i}`])
 
-interface PlannedAttack {
+/** An attack's hits that get the same buffs */
+interface PlannedHits {
   hits: number
-  /** The number of the gear it is an extra hit of */
+  /** The number of the gear they are extra hits of */
   ownGear: number | undefined
   /** The plan, by which of its snapshots' buffs are off */
   planFor: (off: readonly BuffRef[]) => AttackPlan
@@ -91,13 +124,9 @@ interface PlannedAttack {
   offs: readonly BuffRef[]
   offGear: GearList
   plans: AttackPlan[]
-  /** The context of hits that get all their buffs */
-  context: PlannedContext
+  /** Its buff context (`PlannedPlay.contexts`) */
+  context: number
   captured: CapturedContexts
-  limits: NonNullable<TeamOptAttack['limits']>
-  limitGear: GearList
-  /** Its hits by the limited buffs they get, by which of those count */
-  segments: { hits: number; context: PlannedContext }[][]
 }
 
 /** Some buffs' gear (by number), one object for those alike in a play */
@@ -128,14 +157,15 @@ function countingOf(
 /** The buff contexts an attack captured, one object for those alike in a play */
 export interface CapturedContexts {
   id: number
-  contexts: readonly PlannedContext[]
+  contexts: readonly number[]
 }
 
 export interface PlannedPlay {
   /** Its formulas, as steps of the program's tape */
   steps: number[]
+  contexts: PlayContexts
   /** The context of a hit that gets no buffs */
-  unbuffed: PlannedContext
+  unbuffed: number
   /**
    * Each attack's hits with their formula, their buff context and those it captured, in a problem
    * where only some gear's buffs count
@@ -145,7 +175,7 @@ export interface PlannedPlay {
     each: (
       plan: AttackPlan,
       hits: number,
-      context: PlannedContext,
+      context: number,
       captured: CapturedContexts
     ) => void
   ) => void
@@ -223,7 +253,7 @@ const withOff = (
  */
 export function planPlay(
   shared: SharedTeam,
-  { contextPool, gearOf }: BuffSwitches,
+  { playContexts, gearOf }: BuffSwitches,
   members: readonly TeamOptMember[],
   defaultActive: CharacterKey,
   attacks: TeamOpt['attacks'],
@@ -233,7 +263,8 @@ export function planPlay(
   const { steps, use } = usedSteps()
   const plans = new Map<string, AttackPlan>()
   const memberKeys = members.map((m) => m.characterKey)
-  const contextOf = contextPool()
+  const all = playContexts()
+  const contextOf = all.numberOf
   const gearLists = new Map<string, GearList>()
   const gearListOf = (buffs: readonly BuffRef[]) => {
     const gear = buffs.map(gearOf)
@@ -246,13 +277,13 @@ export function planPlay(
     return list
   }
   const alike = new Map<string, CapturedContexts>()
-  const capturedAs = (contexts: PlannedContext[]) => {
-    const key = contexts.map((c) => c.id).join()
+  const capturedAs = (contexts: number[]) => {
+    const key = contexts.join()
     let own = alike.get(key)
     if (!own) alike.set(key, (own = { id: alike.size, contexts }))
     return own
   }
-  const planned = new Map<string, PlannedAttack>()
+  const planned = new Map<string, PlannedHits>()
   for (const { characterKey, teamChar } of members)
     for (const attack of attacks[characterKey] ?? []) {
       const active =
@@ -262,7 +293,7 @@ export function planPlay(
       const own = shared.teamOn(active)?.[characterKey]?.target.data[0]
       if (!(attack.hits > 0) || !own) continue
       const item = attackGear(attack)
-      const { hits, states = [], limits = [] } = attack
+      const { states = [] } = attack
       const { formula, captured: around, slotOf, offs } = openAttack(attack)
       const signature = JSON.stringify([
         characterKey,
@@ -295,35 +326,32 @@ export function planPlay(
         return plan
       }
       const contexts = around.map((states) =>
-        contextOf({ excluded: [], states })
+        contextOf({ excluded: NONE, states })
       )
       if (offs.length) planFor(offs)
       const plan = planFor([])
-      const context = contextOf({ excluded: [], states })
       const captured = capturedAs(contexts)
-      // (attacks alike are one with all their hits, but for limits: those are on an attack's own)
-      const key = limits.length
-        ? `#${planned.size}`
-        : [plan.id, excludedKey(offs), context.id, captured.id].join('|')
-      const same = planned.get(key)
-      if (same) same.hits += hits
-      else
-        planned.set(key, {
-          hits,
-          ownGear: item
-            ? gearOf({ owner: characterKey, path: [item] })
-            : undefined,
-          planFor,
-          plan,
-          offs,
-          offGear: gearListOf(offs),
-          plans: [],
-          context,
-          captured,
-          limits,
-          limitGear: gearListOf(limits),
-          segments: [],
-        })
+      // (hits alike are one with all of them)
+      for (const { hits, excluded } of attackSegments(attack)) {
+        const context = contextOf({ excluded, states })
+        const key = [plan.id, excludedKey(offs), context, captured.id].join()
+        const same = planned.get(key)
+        if (same) same.hits += hits
+        else
+          planned.set(key, {
+            hits,
+            ownGear: item
+              ? gearOf({ owner: characterKey, path: [item] })
+              : undefined,
+            planFor,
+            plan,
+            offs,
+            offGear: gearListOf(offs),
+            plans: [],
+            context,
+            captured,
+          })
+      }
     }
 
   const list = [...planned.values()]
@@ -339,36 +367,24 @@ export function planPlay(
     list.problem = problem
     return way
   }
-  const planWith = (attack: PlannedAttack, counts: Counts) => {
-    const { offs, offGear, planFor, plans } = attack
+  const planWith = (planned: PlannedHits, counts: Counts) => {
+    const { offs, offGear, planFor, plans } = planned
     return (plans[wayOf(offGear, counts)] ??= planFor(
       offs.filter((_, i) => counts(offGear.gear[i]))
     ))
   }
-  const segmentsWith = (attack: PlannedAttack, counts: Counts) => {
-    const { hits, context, limits, limitGear, segments } = attack
-    return (segments[wayOf(limitGear, counts)] ??= attackSegments({
-      hits,
-      limits: limits.filter((_, i) => counts(limitGear.gear[i])),
-    }).map(({ hits, excluded }) => ({
-      hits,
-      context: contextOf({ excluded, states: context.states }),
-    })))
-  }
 
   return {
     steps,
-    unbuffed: contextOf({ excluded: [], states: [] }),
+    contexts: all,
+    unbuffed: contextOf({ excluded: NONE, states: [] }),
     forProblem(counts, each) {
       problem++
-      for (const attack of list) {
-        const { captured, context, hits, limits, offs, ownGear } = attack
+      for (const planned of list) {
+        const { captured, context, hits, offs, ownGear, plan } = planned
         if (ownGear !== undefined && !counts(ownGear)) continue
-        const plan = offs.length ? planWith(attack, counts) : attack.plan
-        if (!limits.length) each(plan, hits, context, captured)
-        else
-          for (const { hits, context } of segmentsWith(attack, counts))
-            each(plan, hits, context, captured)
+        const own = offs.length ? planWith(planned, counts) : plan
+        each(own, hits, context, captured)
       }
     },
   }
@@ -398,19 +414,19 @@ export interface CritPlan {
   hit: TeamEnergyCritHit
   formulas: number[]
   parts: FormulaPart[]
-  contexts: PlannedContext[]
+  contexts: number[]
 }
 
 /** What Favonius hits' CRIT chances are told by, as formulas (`stepOf`, `known`: as in `planPlay`) */
 export function planCrits(
   shared: SharedTeam,
-  { contextPool }: BuffSwitches,
+  { playContexts }: BuffSwitches,
   hits: Iterable<TeamEnergyCritHit>,
   stepOf: (formula: OptNode) => number,
   known: KnownFormulas
-): { steps: number[]; plans: CritPlan[] } {
+): { steps: number[]; contexts: PlayContexts; plans: CritPlan[] } {
   const { steps, use } = usedSteps()
-  const contextOf = contextPool()
+  const all = playContexts()
   const plans: CritPlan[] = []
   for (const hit of hits) {
     const { attack } = hit
@@ -443,11 +459,11 @@ export function planCrits(
         excluded: attackSegments({ ...attack, hits: 1 })[0].excluded,
         states: attack.states ?? [],
       },
-      ...captured.map((states) => ({ excluded: [], states })),
-    ].map(contextOf)
+      ...captured.map((states) => ({ excluded: NONE, states })),
+    ].map(all.numberOf)
     plans.push({ hit, formulas, parts, contexts })
   }
-  return { steps, plans }
+  return { steps, contexts: all, plans }
 }
 
 /** An attack's formula and its parts */

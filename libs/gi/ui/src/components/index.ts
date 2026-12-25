@@ -17,6 +17,7 @@ export {
 export * from './gear/GearFace'
 export * from './gear/GearRating'
 export * from './gear/PickTile'
+export * from './gear/useGearTip'
 export * from './gear/WornByFilter'
 export * from './gear/weaponStats'
 export * from './gear/wornBy'

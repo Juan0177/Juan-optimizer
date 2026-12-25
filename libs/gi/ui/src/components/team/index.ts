@@ -1,4 +1,7 @@
 export * from './icons'
+export * from './MoveGrip'
 export * from './TeamCard'
 export * from './TeamDelModal'
 export * from './teamCost'
+export * from './useMemberDrag'
+export * from './useMoveMembers'

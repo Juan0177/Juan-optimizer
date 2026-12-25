@@ -131,3 +131,11 @@ export function restorePreviousBuild(
     ...(previous?.buildType === 'real' && { buildId: previous.buildId }),
   })
 }
+
+/** A team with members always has one at its first place: the next one comes there */
+export function fillFirstPlace(loadoutData: (LoadoutDatum | undefined)[]) {
+  const index = loadoutData.findIndex((datum) => datum)
+  if (index <= 0) return
+  loadoutData[0] = loadoutData[index]
+  loadoutData[index] = undefined
+}

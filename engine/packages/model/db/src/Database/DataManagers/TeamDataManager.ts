@@ -53,6 +53,7 @@ import {
   validateVersionCons,
 } from './teamFields'
 import {
+  fillFirstPlace,
   importedLoadoutData,
   isolatedLoadoutData,
   slotCompare,
@@ -178,12 +179,7 @@ export class TeamDataManager extends DataManager<
       } as LoadoutDatum
     })
 
-    // make sure there isnt a team without "Active" character, by shifting characters forward.
-    if (!loadoutData[0] && loadoutData.some((loadoutData) => loadoutData)) {
-      const index = loadoutData.findIndex((loadoutData) => !!loadoutData)
-      loadoutData[0] = loadoutData[index]
-      loadoutData[index] = undefined
-    }
+    fillFirstPlace(loadoutData)
 
     if (typeof lastEdit !== 'number') lastEdit = Date.now()
 
@@ -301,7 +297,8 @@ export class TeamDataManager extends DataManager<
    * list by last edit leaves the team where it is). False when `order` is not one of its places
    */
   moveMembers(teamId: string, order: readonly number[]): boolean {
-    const places = this.get(teamId)?.loadoutData
+    const team = this.get(teamId)
+    const places = team?.loadoutData
     if (
       places?.length !== order.length ||
       !places.every((_, place) => order.includes(place))
@@ -311,11 +308,15 @@ export class TeamDataManager extends DataManager<
       loadoutData.flatMap((datum) =>
         datum ? [this.database.teamChars.get(datum.teamCharId)!.key] : []
       )
-    this.initializeSettings(teamId, (team) => {
-      const before = keys(team.loadoutData)
-      team.loadoutData = order.map((place) => places[place])
-      if (team.teamOpt)
-        team.teamOpt = keepOnField(team.teamOpt, before, keys(team.loadoutData))
+    const loadoutData = order.map((place) => places[place])
+    fillFirstPlace(loadoutData)
+    // (all valid already: the settings stay the same object, with their thousands of attacks)
+    this.setCached(teamId, {
+      ...team!,
+      loadoutData,
+      ...(team!.teamOpt && {
+        teamOpt: keepOnField(team!.teamOpt, keys(places), keys(loadoutData)),
+      }),
     })
     return true
   }

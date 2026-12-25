@@ -1,12 +1,12 @@
 import type { SubstatKey } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
+import { analyzeKqmFormula } from '../tests/proofs.js'
 import {
   expectPackerMatchesLayouts,
   MAIN_VALUES,
   PACKER_FAST_CASES,
 } from '../tests/tierPackerOracle.js'
-import { analyzeKqmFormula } from './analyze.js'
 import type { KqmMains, KqmMainValues, KqmSets } from './pieces.js'
 import { kqmRarity, kqmRollCaps, kqmStatValues, OFF_SLOTS } from './pieces.js'
 import type { KqmProblem, KqmScore } from './problem.js'
@@ -445,6 +445,93 @@ describe('exact KQMS & tier solvers vs exhaustive brute force', () => {
           : bruteForceNonSpillTier(prob, sets, mains, MAIN_VALUES, subs)
       expect(exact.score.total).toBeCloseTo(bf.total, 6)
     }
+  })
+
+  it('matches brute force where some stats may lower the damage and the others never do', () => {
+    const subs: SubstatKey[] = ['atk_', 'eleMas', 'critRate_', 'critDMG_']
+    /** What a stat's drop is worth past some of it, by the stat */
+    const DROPS = {
+      atk_: [0.25, 0.7],
+      eleMas: [90, 0.6],
+      critRate_: [0.4, 0.8],
+      critDMG_: [0.9, 0.75],
+    } as Record<SubstatKey, [number, number]>
+    const mains: KqmMains = {
+      sands: 'enerRech_',
+      goblet: 'pyro_dmg_',
+      circlet: 'heal_',
+    }
+    const cases: SubstatKey[][] = [
+      [],
+      ...subs.map((key) => [key]),
+      ['atk_', 'eleMas'],
+      ['eleMas', 'critDMG_'],
+      ['critRate_', 'critDMG_'],
+      subs,
+    ]
+    for (const drops of cases)
+      for (const base of [0, 0.35]) {
+        const source = makeSource(
+          [
+            `x1=${val('atk_')}`,
+            `x2=${val('eleMas')}`,
+            `x3=${val('critRate_')}`,
+            `x4=${val('critDMG_')}`,
+            ...drops.map((key, i) => {
+              const [from, worth] = DROPS[key]
+              const x = `x${1 + subs.indexOf(key)}`
+              return `x${20 + i}=(${x}>=(${from}))?(${worth}):(1)`
+            }),
+            `x5=x1+${1 + base}`,
+            'x6=x2*(0.004)',
+            'x7=x6+1',
+            'x8=x3+0.05',
+            'x9=Math.min(x8,1)',
+            'x10=x4+0.5',
+            'x11=x9*x10',
+            'x12=x11+1',
+            `x13=${['x5', 'x7', 'x12', ...drops.map((_, i) => `x${20 + i}`)].join('*')}`,
+            'x14=x3+0.05',
+          ],
+          ['x13', 'x14']
+        )
+        const problem = (standard: KqmStandard) =>
+          kqmProblem({
+            source,
+            nTerms: 1,
+            mins: [base],
+            scales: subs,
+            standard,
+          })
+        const prob = problem('kqms')
+        const proven = analyzeKqmFormula(
+          prob.dag!()!,
+          prob.statsOf({}),
+          allSubstatKeys.map((k) => KQM_SUBSTAT_ROLLS[k])
+        )
+        for (const key of subs)
+          expect(!(proven.nonMonoMask & (1 << SUBSTAT_INDEX[key])), key).toBe(
+            !drops.includes(key)
+          )
+        const exact = placeRolls(prob, {}, mains, MAIN_VALUES, true, true)
+        const best = bruteForceKqms(prob, {}, mains, MAIN_VALUES, subs)
+        expect(exact.score.total, `${drops} ${base}`).toBeCloseTo(best.total, 9)
+        expect(exact.score.deficit).toBeCloseTo(best.deficit, 9)
+        const other = problem('casual')
+        for (const sets of [{}, { Instructor: 2 }] as KqmSets[]) {
+          const placed = placeRolls(other, sets, mains, MAIN_VALUES, true, true)
+          const tried = bruteForceNonSpillTier(
+            other,
+            sets,
+            mains,
+            MAIN_VALUES,
+            subs
+          )
+          const what = `casual ${drops} ${base} ${Object.keys(sets)}`
+          expect(placed.score.total, what).toBeCloseTo(tried.total, 9)
+          expect(placed.score.deficit, what).toBeCloseTo(tried.deficit, 9)
+        }
+      }
   })
 
   it('meets an ER requirement on Custom 10 with the 1 roll it needs, a second line on a piece', () => {

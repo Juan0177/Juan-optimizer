@@ -57,13 +57,16 @@ import {
   useRotationSettings,
 } from './rotationStore'
 import { TimelineDetailDialog } from './TimelineDetailDialog'
-import { useMomentFigures } from './TimelineFigures'
+import type { AttackFigures } from './TimelineFigures'
+import { useAttackFigures, useMomentFigures } from './TimelineFigures'
 import type { AuraKey } from './timelineModel'
 import {
+  attackDamages,
   attackKey,
   aurasAt,
   rotationConditions,
   timelineTracks,
+  unlistedAttacks,
 } from './timelineModel'
 import { timelinePlay } from './timelinePlay'
 import {
@@ -437,52 +440,22 @@ export function KqmTimeline({
       },
     }
   }
-  // Match each distinct timeline attack once, with the same first-match rule
-  // as the attack list. Every hit of that attack uses its per-hit damage.
   const hitDamageOf = useMemo(() => {
     if (!kqmDamage) return undefined
-    return (of: NonNullable<typeof mapping>) => {
-      const damage = new Map<CharacterKey, (number | undefined)[]>()
-      for (const [ck, attacks] of Object.entries(of.attacks) as [
-        CharacterKey,
-        TeamOptAttack[],
-      ][]) {
-        const exact = new Map<string, number>()
-        const withoutGear = new Map<string, number>()
-        const byPath = new Map<string, { sum: number; hits: number }>()
-        const listed = kqmAttacks?.[ck] ?? []
-        for (const [i, attack] of listed.entries()) {
-          const full = attackKey(attack, heldGear)
-          const loose = attackKey(attack, heldGear, true)
-          if (!exact.has(full)) exact.set(full, i)
-          if (!withoutGear.has(loose)) withoutGear.set(loose, i)
-          const total = kqmDamage[ck]?.[i]
-          if (total === undefined) continue
-          const path = JSON.stringify(attack.path)
-          const sums = byPath.get(path) ?? { sum: 0, hits: 0 }
-          sums.sum += total
-          sums.hits += attack.hits || 1
-          byPath.set(path, sums)
-        }
-        damage.set(
-          ck,
-          attacks.map((attack) => {
-            const i =
-              exact.get(attackKey(attack, heldGear)) ??
-              withoutGear.get(attackKey(attack, heldGear, true))
-            if (i === undefined) {
-              // (a state the run sampled apart from this play, e.g. Furina's Fanfare: the run's
-              // average hit of that attack)
-              const sums = byPath.get(JSON.stringify(attack.path))
-              return sums?.hits ? sums.sum / sums.hits : undefined
-            }
-            const total = kqmDamage[ck]?.[i]
-            return total === undefined
-              ? undefined
-              : total / (listed[i].hits || 1)
-          })
+    return (of: NonNullable<typeof mapping>, worked?: AttackFigures) => {
+      const damage = new Map(
+        (Object.entries(of.attacks) as [CharacterKey, TeamOptAttack[]][]).map(
+          ([ck, attacks]) => [
+            ck,
+            attackDamages(attacks, {
+              listed: kqmAttacks?.[ck] ?? [],
+              damage: kqmDamage[ck],
+              held: heldGear,
+              worked: worked?.[ck],
+            }),
+          ]
         )
-      }
+      )
       // (an attack counts its hits by weight: a hit's damage is its weight's)
       return (hit: SimHit) => {
         const at = of.hitAttacks.get(hit)
@@ -495,10 +468,25 @@ export function KqmTimeline({
     () => mapping && hitDamageOf?.(mapping),
     [mapping, hitDamageOf]
   )
-  // (the shown play's: the timeline's marks as tall as their damage)
+  // (the shown play's: the timeline's marks as tall as their damage. The run counts its last
+  // rotations only: the hits of the ones before, under other buffs, are worked out here)
+  const unlisted = useMemo(() => {
+    if (!kqmDamage || !overrides || !shownMapping) return undefined
+    const found: Partial<Record<CharacterKey, Map<string, TeamOptAttack>>> = {}
+    for (const [ck, attacks] of Object.entries(shownMapping.attacks) as [
+      CharacterKey,
+      TeamOptAttack[],
+    ][])
+      found[ck] = unlistedAttacks(attacks, {
+        listed: kqmAttacks?.[ck] ?? [],
+        held: heldGear,
+      })
+    return found
+  }, [kqmAttacks, kqmDamage, overrides, shownMapping, heldGear])
+  const worked = useAttackFigures(teamId, unlisted, overrides, onField)
   const shownHitDamage = useMemo(
-    () => shownMapping && hitDamageOf?.(shownMapping),
-    [shownMapping, hitDamageOf]
+    () => shownMapping && hitDamageOf?.(shownMapping, worked),
+    [shownMapping, hitDamageOf, worked]
   )
   // the play the result counts, every sample's hits with their damage: what the readout's DPS
   // figures measure

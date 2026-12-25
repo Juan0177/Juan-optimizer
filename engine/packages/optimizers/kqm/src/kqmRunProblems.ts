@@ -146,7 +146,6 @@ export function createKqmRunProblems(
     isCancelled,
     only,
     searchOnly,
-    seedScreenedOut,
     skipRankings,
     spaceLimits,
     teamId,
@@ -161,7 +160,6 @@ export function createKqmRunProblems(
     isCancelled: NonNullable<KqmRunRequest['isCancelled']>
     only: KqmRunRequest['only']
     searchOnly?: KqmRunRequest['searchOnly']
-    seedScreenedOut: KqmRunRequest['seedScreenedOut']
     skipRankings: KqmRunRequest['skipRankings']
     spaceLimits: KqmRunRequest['spaceLimits']
     teamId: KqmRunRequest['teamId']
@@ -356,34 +354,6 @@ export function createKqmRunProblems(
       })
     }
   }
-  // (a pick after a quick run searches that run's contenders, and the picked weapon and sets)
-  const rootOut = kqm.fullSearch
-    ? undefined
-    : (comparison?.result.screenedOut ?? seedScreenedOut)
-  for (const [k, out] of Object.entries(rootOut ?? {}) as [
-    CharacterKey,
-    { weapons: KqmWeapon[]; sets: ArtifactSetKey[] },
-  ][]) {
-    const space = spaces.get(k)
-    if (!space) continue
-    const pick = k === comparison?.characterKey ? comparison : undefined
-    // (the picked weapon kept at the refinement it is built at: picked at one ranked for
-    // comparison only, that one is what the space holds)
-    const out1 = new Set(
-      out.weapons
-        .filter((w) => w.key !== pick?.weapon.key)
-        .map((w) => `${w.key}@${w.refinement}`)
-    )
-    const outSets = new Set(out.sets.filter((set) => !pick?.sets[set]))
-    spaces.set(k, {
-      ...space,
-      weapons: space.weapons.filter(
-        (w) => !out1.has(`${w.key}@${w.refinement}`)
-      ),
-      four: space.four.filter((set) => !outSets.has(set)),
-      two: space.two.filter((set) => !outSets.has(set)),
-    })
-  }
   /**
    * The weapons a member may take with the others' builds in `state`: not a one-copy weapon
    * (`KQM_ONE_COPY`: a quest reward like Exaiphanes' Blade) another member already has
@@ -403,7 +373,7 @@ export function createKqmRunProblems(
     return taken.size ? all.filter((w) => !taken.has(w.key)) : all
   }
   /**
-   * What a full run's members may use, while it searches their contenders alone: its plays and
+   * What the run's members may use, while it searches their contenders alone: its plays and
    * problems have all of it, so that they still serve when it goes on with everything
    */
   const wholeSpaces: typeof spaces = new Map()
@@ -750,7 +720,6 @@ export function createKqmRunProblems(
     rankedMembers,
     refitted,
     root,
-    rootOut,
     ruleConditionals,
     setsOf,
     setupNow,

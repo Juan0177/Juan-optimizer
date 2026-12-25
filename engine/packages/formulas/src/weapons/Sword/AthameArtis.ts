@@ -1,6 +1,7 @@
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 import {
   equal,
+  equalStr,
   greaterEq,
   infoMut,
   input,
@@ -11,6 +12,7 @@ import {
   tally,
   target,
   unequal,
+  unequalStr,
 } from '@genshin-optimizer/gi/wr'
 import { cond } from '../../sheetUtil'
 import { dataObjForWeaponSheet } from '../dataUtil'
@@ -37,10 +39,20 @@ export const burstHit_teamAtk_disp = infoMut(
   equal(condBurstHit, 'on', subscript(input.weapon.refinement, team_atk_arr)),
   { path: 'atk_', isTeamBuff: true }
 )
+// (whose bonus counts is the receiver's: a wielder never gives itself the team one)
+const nonstackWrite = unequalStr(
+  input.charKey,
+  target.charKey,
+  equalStr(condBurstHit, 'on', input.charKey)
+)
 const burstHit_teamAtk_ = equal(
   input.activeCharKey,
   target.charKey,
-  unequal(input.activeCharKey, input.charKey, burstHit_teamAtk_disp)
+  unequal(
+    input.activeCharKey,
+    input.charKey,
+    equal(target.nonStacking.athame, input.charKey, burstHit_teamAtk_disp)
+  )
 )
 
 export const hexerei_selfAtk_ = infoMut(
@@ -54,7 +66,11 @@ export const hexerei_teamAtk_disp = infoMut(
 const hexerei_teamAtk_ = equal(
   input.activeCharKey,
   target.charKey,
-  unequal(input.activeCharKey, input.charKey, hexerei_teamAtk_disp)
+  unequal(
+    input.activeCharKey,
+    input.charKey,
+    equal(target.nonStacking.athame, input.charKey, hexerei_teamAtk_disp)
+  )
 )
 
 export const data = dataObjForWeaponSheet(key, {
@@ -65,6 +81,9 @@ export const data = dataObjForWeaponSheet(key, {
   teamBuff: {
     premod: {
       atk_: sum(burstHit_teamAtk_, hexerei_teamAtk_),
+    },
+    nonStacking: {
+      athame: nonstackWrite,
     },
   },
 })

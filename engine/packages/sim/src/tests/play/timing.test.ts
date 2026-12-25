@@ -639,7 +639,10 @@ describe('timed gear effects', () => {
     fx.end(1400)
     expect(
       windows.filter(
-        (w) => w.owner === 'Neuvillette' && w.path[0] === 'SacrificialJade'
+        (w) =>
+          w.owner === 'Neuvillette' &&
+          w.path[0] === 'SacrificialJade' &&
+          w.end > w.start
       )
     ).toEqual([
       {
@@ -663,12 +666,24 @@ describe('timed gear effects', () => {
     expect(
       windows
         .filter(
-          (w) => w.owner === 'Neuvillette' && w.path[0] === 'SacrificialJade'
+          (w) =>
+            w.owner === 'Neuvillette' &&
+            w.path[0] === 'SacrificialJade' &&
+            w.end > w.start
         )
         .map((w) => [w.start, w.end])
     ).toEqual([
       [300, 900],
       [1300, 2000],
     ])
+  })
+
+  it('declares Sacrificial Jade off for who is never five seconds off field', () => {
+    const { fx, windows } = gear(true)
+    fx.onSwap(100, 'Xilonen', 'Neuvillette')
+    fx.end(2000)
+    const jade = windows.filter((w) => w.path[0] === 'SacrificialJade')
+    expect(jade.length).toBeGreaterThan(0)
+    expect(jade.every((w) => w.end === w.start)).toBe(true)
   })
 })

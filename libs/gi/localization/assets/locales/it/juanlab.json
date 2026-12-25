@@ -155,6 +155,107 @@
         ]
       },
       {
+        "date": "2026-12-25",
+        "title": "Aggiornamento a Stellar Optimizer 1.116.12",
+        "summary": "Arriva la versione 1.116.12 di Stellar Optimizer: KQM Theorycrafting gira in un worker tutto suo e lascia la pagina libera, la pagina Talenti è ridisegnata e il confronto degli investimenti non penalizza più i potenziamenti per un requisito che la squadra manca già.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Pagina Talenti ridisegnata: niente più sezioni da aprire, un colore per ogni tipo di talento, tabelle dei numeri più pulite, tutte le passive in una sola scheda (quelle delle ascensioni con la loro fase) e le costellazioni si scelgono cliccando sul nome."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "KQM Theorycrafting gira in un worker tutto suo: la pagina resta reattiva durante la ricerca, le secondarie migliori si dimostrano più in fretta e l'equipaggiamento che cambia la rotazione si confronta con la sua giocata.",
+              "Squadre, Manufatti, Armi e Personaggi scorrono in modo più fluido, soprattutto Squadre con una squadra per riga. Le schede non si illuminano più e non aprono suggerimenti mentre passano sotto il mouse."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Confronto degli investimenti: quando la squadra di partenza manca già un requisito di ricarica energia o di statistiche, i potenziamenti non finiscono più in fondo per questo. Ora dice anche chi manca il requisito e le barre mostrano quanto vale ogni guadagno.",
+              "La lettura di un manufatto da uno screenshot riconosce i set Epochal Advent ed Empyrean Sojourn, che venivano scambiati per un altro set. I file esportati usano i loro nomi ufficiali; quelli con i nomi vecchi si importano ancora.",
+              "Le liste lunghe come Squadre, Manufatti e Armi non tornano più in cima mentre scorri quando le animazioni sono disattivate nel sistema o nel browser.",
+              "La timeline della rotazione sotto i risultati mostra il danno di ogni colpo anche nelle prime rotazioni, prima di quelle contate. Il DPS della squadra e i risultati non cambiano.",
+              "KQM Theorycrafting: il danno e il DPS nella finestra Scrivi rotazione non sono più troppo alti dopo un risultato, perché gli effetti di armi e set contavano anche quando non erano attivi.",
+              "Pagina Talenti: scegliere una costellazione dal nome non fa più saltare la pagina."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Le versioni di una squadra che tengono l'equipaggiamento dei compagni continuano a funzionare anche ora che KQM Theorycrafting gira nel suo worker: si cercano solo i membri cambiati.",
+              "In Confronta KQM la squadra B continua a usare la propria rotazione, anche con il nuovo worker.",
+              "Nella nuova pagina Talenti i talenti e le passive non ancora sbloccati restano leggibili (contrasto WCAG AA).",
+              "Tradotti in italiano i 3 testi nuovi di Stellar (la scheda delle passive e gli avvisi sui requisiti nel confronto degli investimenti)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
+        "title": "Aggiornamento a Stellar Optimizer 1.116.4",
+        "summary": "Arriva la versione 1.116.4 di Stellar Optimizer: KQM Theorycrafting è più veloce con le armi Sacrificali, i buff di squadra che nel gioco non si sommano contano una volta sola e l'editor dei manufatti gestisce meglio la 4ª secondaria e il primo roll.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "KQM Theorycrafting può metterci circa la metà del tempo e usare un terzo di memoria in meno con le squadre che contano su un'arma Sacrificale per azzerare un'abilità a ogni rotazione. Gli azzeramenti sono anche mediati con più precisione, quindi il DPS di queste squadre può scendere fino all'1%.",
+              "KQM Theorycrafting divide meglio l'energia della squadra e le sue classifiche sono più vicine a quello che dà davvero una scelta."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "I buff di squadra che nel gioco non si sommano contano una volta sola quando le armi o i set di due membri li danno entrambi, quindi il DPS di alcune squadre scende.",
+              "Il buff a tempo di uno spadone non vale più per tutta la rotazione, quindi il DPS di chi lo usa scende un po'. Lo Splendore ardente di Mille soli ardenti dura quanto nel gioco.",
+              "KQM Theorycrafting: la finestra delle statistiche di un membro mostra il livello e la costellazione con cui sono fatte le sue build.",
+              "Editor dei manufatti: cambiare la statistica principale non svuota più il manufatto quando la 4ª secondaria non è ancora sbloccata; la 4ª secondaria si può segnare come non attiva fino al +4, non solo al +0; il primo roll di una secondaria si imposta a ogni livello e i roll danno sempre il suo valore.",
+              "I buff che si dividono tra la squadra (come i Riconoscimenti di Anastasya) contano i membri che ha davvero, quindi il DPS di alcune squadre da due o tre cambia.",
+              "La lista dei buff di un attacco mostra anche il buff di un compagno che una costellazione estende a tutta la squadra."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "In KQM Theorycrafting i membri che tengono la propria build continuano a non essere cercati né a ricevere ER dagli altri, anche con il nuovo modo di sistemare i manufatti della squadra.",
+              "Tradotti in italiano i 2 testi cambiati da Stellar (i suggerimenti dei Riconoscimenti di Anastasya)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
+        "title": "Aggiornamento a Stellar Optimizer 1.116.1",
+        "summary": "Arriva la versione 1.116.1 di Stellar Optimizer: i membri di una squadra si riordinano trascinandoli, i manufatti esclusi si spengono per un'esecuzione e il caricamento del database può tenere l'equipaggiamento.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Si possono trascinare i membri di una squadra in un altro ordine nella pagina Squadre, nella pagina della squadra, in Ottimizza squadra e in KQM Theorycrafting. Sul telefono si usano i puntini accanto al nome del membro; nella pagina Squadre si scorre il membro di lato. I risultati della squadra restano come sono.",
+              "I manufatti esclusi hanno un interruttore in Ottimizza l'equipaggiamento, così un'esecuzione può usarli senza svuotare l'elenco.",
+              "Le armi si modificano direttamente in Armi tra cui scegliere, e passandoci sopra se ne vedono i dettagli.",
+              "Il caricamento del database può tenere l'equipaggiamento che i personaggi hanno qui, e la pagina ricorda le opzioni scelte. Cliccando un numero del riepilogo si vede quali personaggi, armi o manufatti conta."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Simulazione: la Rivelazione di Mizuki segue i tempi del gioco, e il suo ultimo attacco conta nella sua rotazione."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Nel caricamento del database restano l'import da UID (Enka/Akasha) e il riquadro di gc-web, e una build arrivata da gc-web continua a non cancellare il resto dell'inventario, anche con le nuove opzioni ricordate.",
+              "Tradotti in italiano i 9 nuovi testi arrivati da Stellar."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-24",
         "title": "Costellazioni predefinite in Trova i team migliori",
         "summary": "Chi non ha una build completa ed è salvato a C0 parte dalla costellazione standard di KQM.",

@@ -795,3 +795,68 @@ export function attackKey(
       ),
   })
 }
+
+/** A member's attacks in the run, with each one's damage there */
+export interface RunAttacks {
+  listed: readonly TeamOptAttack[]
+  damage?: readonly number[]
+  held?: Partial<Record<CharacterKey, SimGear>>
+  /** What attacks the run does not have deal per hit, by their key (`unlistedAttacks`) */
+  worked?: ReadonlyMap<string, number | undefined>
+}
+
+/**
+ * The attacks of a play the run does not have, each once, by their key: a rotation before the
+ * counted ones has other buffs (full HP, fewer stacks), so its hits are none of the run's
+ */
+export function unlistedAttacks(
+  attacks: readonly TeamOptAttack[],
+  { listed, held }: Pick<RunAttacks, 'listed' | 'held'>
+) {
+  const known = new Set(listed.map((attack) => attackKey(attack, held)))
+  const found = new Map<string, TeamOptAttack>()
+  for (const attack of attacks) {
+    const key = attackKey(attack, held)
+    if (!known.has(key) && !found.has(key)) found.set(key, attack)
+  }
+  return found
+}
+
+/**
+ * What each attack of a play deals per hit: the run's same attack, else its own (`worked`). Until
+ * that is known, the run's attack under the same buffs but gear's, else its average hit of that name.
+ */
+export function attackDamages(
+  attacks: readonly TeamOptAttack[],
+  { listed, damage, held, worked }: RunAttacks
+) {
+  const exact = new Map<string, number>()
+  const withoutGear = new Map<string, number>()
+  const byPath = new Map<string, { sum: number; hits: number }>()
+  for (const [i, attack] of listed.entries()) {
+    const full = attackKey(attack, held)
+    const loose = attackKey(attack, held, true)
+    if (!exact.has(full)) exact.set(full, i)
+    if (!withoutGear.has(loose)) withoutGear.set(loose, i)
+    const total = damage?.[i]
+    if (total === undefined) continue
+    const path = JSON.stringify(attack.path)
+    const sums = byPath.get(path) ?? { sum: 0, hits: 0 }
+    sums.sum += total
+    sums.hits += attack.hits || 1
+    byPath.set(path, sums)
+  }
+  return attacks.map((attack) => {
+    const key = attackKey(attack, held)
+    const same = exact.get(key)
+    const own = same === undefined ? worked?.get(key) : undefined
+    if (own !== undefined) return own
+    const i = same ?? withoutGear.get(attackKey(attack, held, true))
+    if (i === undefined) {
+      const sums = byPath.get(JSON.stringify(attack.path))
+      return sums?.hits ? sums.sum / sums.hits : undefined
+    }
+    const total = damage?.[i]
+    return total === undefined ? undefined : total / (listed[i].hits || 1)
+  })
+}

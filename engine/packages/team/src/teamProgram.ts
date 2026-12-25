@@ -19,7 +19,6 @@ import { buffSwitches } from './buffSwitches'
 import type { FormulasInContexts } from './contextFiller'
 import { contextFiller } from './contextFiller'
 import type { BuffContext } from './data'
-import { buffContextKey } from './data'
 import { critChance } from './favoniusCrit'
 import type { BuffRef } from './members'
 import { teamOptMembers } from './members'
@@ -90,8 +89,8 @@ export function createTeamProgram(
   settings: TeamProgramSettings,
   /** Every weapon each member may hold */
   weapons: Partial<Record<CharacterKey, readonly ICachedWeapon[]>>,
-  /** The rotation it is for: another one may only have its buffs' states */
-  play: TeamOpt['attacks']
+  /** The states its rotations' buffs may be in (`addBuffStates`) */
+  states: ReadonlyMap<string, BuffContext>
 ) {
   const members = teamOptMembers(database, teamId)
   const memberKeys = members.map((m) => m.characterKey)
@@ -107,10 +106,6 @@ export function createTeamProgram(
       heldBy.set(`${ck}|${weaponId(weapon)}`, held)
       return { weapon, held: customRead(['dyn', held]) }
     })
-  const contexts = new Map<string, BuffContext>()
-  attackContexts(play, (context) =>
-    contexts.set(buffContextKey(context), context)
-  )
   const shared = sharedTeam(
     database,
     teamId,
@@ -121,7 +116,7 @@ export function createTeamProgram(
       weaponChoices,
     },
     memberKeys,
-    contexts
+    states
   )
   if (!shared || !defaultActive) return undefined
 
@@ -257,13 +252,14 @@ export function createTeamProgram(
       // each buff context's formulas
       const own = `${dyn}|`
       const tape = new FormulaTape()
-      const { counts, tell } = buffs.where(keep)
+      const { counts, columnIn } = buffs.where(keep)
       const contexts = contextFiller(
         armed,
         tape,
         filled,
         buffs.numberOf,
-        tell,
+        (number) => columnIn(play.contexts, number),
+        play.contexts.settingsBy,
         (name) => (name.startsWith(own) ? name.slice(own.length) : name)
       )
       const attacks = new Map<number, FormulasInContexts & { hits: number }>()
@@ -316,20 +312,20 @@ export function createTeamProgram(
     crits(
       hits: Iterable<TeamEnergyCritHit>
     ): (gear: ProgramGear) => Record<string, number> {
-      const { steps, plans } = planCrits(
-        shared,
-        buffs,
-        hits,
-        stepOf,
-        critFormulas
-      )
+      const {
+        steps,
+        contexts: all,
+        plans,
+      } = planCrits(shared, buffs, hits, stepOf, critFormulas)
       const tape = new FormulaTape()
+      const { columnIn } = buffs.where(() => true)
       const contexts = contextFiller(
         whole,
         tape,
         steps,
         buffs.numberOf,
-        buffs.where(() => true).tell
+        (number) => columnIn(all, number),
+        all.settingsBy
       )
       const copied = contexts.copy(
         plans.map(({ formulas, parts, contexts: own }) => ({

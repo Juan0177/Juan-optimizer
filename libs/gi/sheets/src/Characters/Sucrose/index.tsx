@@ -2,7 +2,13 @@ import { ColorText } from '@genshin-optimizer/common/ui'
 import { objKeyMap } from '@genshin-optimizer/common/util'
 import { characterFormulas } from '@genshin-optimizer/engine/formulas'
 import { absorbableEle } from '@genshin-optimizer/gi/consts'
-import { greaterEq, infoMut, input, tally } from '@genshin-optimizer/gi/wr'
+import {
+  greaterEq,
+  infoMut,
+  input,
+  tally,
+  unequal,
+} from '@genshin-optimizer/gi/wr'
 import { st, stg } from '../../SheetUtil'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
@@ -247,6 +253,7 @@ const sheet: TalentSheet = {
       },
     }),
     ct.fieldsTem('passive2', {
+      canShow: unequal(condSkillHitOpponent, 'hit', 1),
       fields: [{ node: dmgFormulas.passive2.asc4OptNode }],
     }),
   ]),

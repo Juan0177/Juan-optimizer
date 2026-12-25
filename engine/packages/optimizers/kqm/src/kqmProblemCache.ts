@@ -1,9 +1,11 @@
+import type { KqmBuiltProblem } from './kqmBuild'
 import type { Problem } from './kqmSpace'
 import { restoreProblem } from './kqmSpace'
 
 type Source = Pick<Problem, 'spec' | 'members' | 'paths'>
 
 const SHARED_KEYS_KEPT = 4096
+const FORMULAS_KEPT = 128
 
 // Bytes held by a spec's formulas: its numeric graph, or the source of an older spec.
 function sizeOf({ spec }: Pick<Problem, 'spec'>) {
@@ -75,6 +77,22 @@ export function createProblemCache(
     return started
   }
 
+  const formulasOf = new Map<string, Promise<KqmBuiltProblem | undefined>>()
+  /** Formulas built once for all the problems that have them: alike but for what they require */
+  function formulas(
+    key: string,
+    build: () => Promise<KqmBuiltProblem | undefined>
+  ) {
+    const known = formulasOf.get(key)
+    const built = known ?? build()
+    if (known) formulasOf.delete(key)
+    else built.catch(() => formulasOf.delete(key))
+    formulasOf.set(key, built)
+    if (formulasOf.size > FORMULAS_KEPT)
+      formulasOf.delete(formulasOf.keys().next().value!)
+    return built
+  }
+
   const shared = new Map<string, string>()
   /** The key of the problem a setup asks for, once worked out: many ask for the same */
   function sharedKey(asked: string, keyOf: () => string) {
@@ -87,5 +105,5 @@ export function createProblemCache(
     return key
   }
 
-  return { get, sharedKey }
+  return { formulas, get, sharedKey }
 }

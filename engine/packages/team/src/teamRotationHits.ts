@@ -114,7 +114,7 @@ function* teamRotationHitSteps(
   const groups = new Map<
     string,
     {
-      excluded: BuffRef[]
+      excluded: readonly BuffRef[]
       states: readonly (BuffRef & { value: string })[]
       active: CharacterKey
       hits: {

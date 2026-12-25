@@ -100,8 +100,8 @@ Ogni modifica propria del fork porta il commento `juanlab`, così si ritrova con
   Theorycrafting): scelto il personaggio in campo, prova terne di compagni tra quelli indicati e mostra i 5 team con più DPS.
   Chi ha arma e 5 manufatti gioca con la sua build vera, mai cambiata; gli altri con una build TC ai roll scelti e
   alla costellazione scelta (se non la si cambia, quella che hanno, o quella standard di KQM se non sono posseduti o sono salvati a C0). Un
-  risultato si salva come nuovo team; senza salvare, il database non cambia. Nel motore c'è solo l'aggancio
-  `KqmRunArgs.own` (membri che tengono la loro build, `engine/packages/optimizers/kqm/src/kqmOwnMembers.ts`). Le rotazioni
+  risultato si salva come nuovo team; senza salvare, il database non cambia. Nel motore ci sono solo l'aggancio
+  `KqmRunArgs.own` (membri che tengono la loro build, `engine/packages/optimizers/kqm/src/kqmOwnMembers.ts`) e `compareTeamKqm` esportata in `index.ts`. Le rotazioni
   pronte sono in `rotationLibrary.json`, generato dal database di KQM con lo strumento in `tools/rotation-library/`.
   La modalità **Regno oscuro** (`bestTeams/stygian/`) cerca invece tre team per i tre boss della stagione della Battaglia
   nel regno oscuro, a difficoltà Intrepida o Spietata: nessun personaggio, arma posseduta o manufatto è in due team. Ogni boss ha il

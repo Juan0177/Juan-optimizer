@@ -9,6 +9,7 @@ export {
   getRollsRemaining,
   getSubstatRange,
   getSubstatRolls,
+  getSubstatRollsByInitial,
   getSubstatSummedRolls,
   getSubstatValue,
   getSubstatValuesPercent,

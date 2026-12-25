@@ -9,6 +9,7 @@ import {
   artSlotMainKeys,
   artSubstatRollData,
   charKeyToLocCharKey,
+  officialSetKeyOf,
 } from '@genshin-optimizer/gi/consts'
 import type { IArtifact, IGOOD, ISubstat } from '@genshin-optimizer/gi/good'
 import { parseArtifact } from '@genshin-optimizer/gi/good'
@@ -17,12 +18,14 @@ import {
   getMainStatDisplayValue,
   getSubstatRange,
   getSubstatRolls,
+  getSubstatRollsByInitial,
   getSubstatValue,
 } from '@genshin-optimizer/gi/util'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
 import { GOSource } from '../exim'
+import { importWearers } from '../importWearer'
 
 export interface ICachedArtifact extends IArtifact {
   id: string
@@ -171,6 +174,13 @@ export class ArtifactDataManager extends DataManager<
   override clear(): void {
     super.clear()
   }
+  override exportGOOD(go: Partial<IGOOD & IGO>) {
+    super.exportGOOD(go)
+    go.artifacts = go.artifacts?.map((artifact) => ({
+      ...artifact,
+      setKey: officialSetKeyOf(artifact.setKey) as IArtifact['setKey'],
+    }))
+  }
   override importGOOD(good: IGOOD & IGO, result: ImportResult) {
     const plan = this.prepareImportGOOD(good, result)
     if (!plan) return
@@ -206,6 +216,7 @@ export class ArtifactDataManager extends DataManager<
 
     if (!Array.isArray(artifacts) || !artifacts.length) {
       result.artifacts.notInImport = this.values.length
+      result.artifacts.kept = [...this.values]
       return undefined
     }
 
@@ -234,7 +245,11 @@ export class ArtifactDataManager extends DataManager<
         bucket.add(a.id)
       }
     }
-    const hasEquipment = artifacts.some((a) => a?.location)
+    const {
+      byFile,
+      wearer,
+      match: matchOf,
+    } = importWearers(artifacts, result.charsBefore)
     const hasLock = artifacts.some((a) => a?.lock)
     let idtoRemoveArr: string[] = []
 
@@ -248,7 +263,7 @@ export class ArtifactDataManager extends DataManager<
           return
         }
 
-        let importArt = art
+        let importArt = { ...art, location: wearer(art.location) }
         const rawId = (a as Partial<ICachedArtifact>).id
         let importId: string | undefined =
           keepIds && typeof rawId === 'string' && rawId ? rawId : undefined
@@ -262,13 +277,11 @@ export class ArtifactDataManager extends DataManager<
             foundDupOrUpgrade = true
             // Favor upgrades with the same location, else use 1st dupe
             let [match, isUpgrade] =
-              hasEquipment &&
-              art.location &&
-              upgraded[0]?.location === art.location
+              byFile && art.location && upgraded[0]?.location === art.location
                 ? [upgraded[0], true]
                 : duplicated[0]
-                  ? [duplicated[0], false]
-                  : [upgraded[0], true]
+                  ? [matchOf(duplicated), false]
+                  : [matchOf(upgraded), true]
             if (importId) {
               // favor exact id matches
               const up = upgraded.find((item) => item.id === importId)
@@ -276,9 +289,6 @@ export class ArtifactDataManager extends DataManager<
               const dup = duplicated.find((item) => item.id === importId)
               if (dup) [match, isUpgrade] = [dup, false]
             }
-            isUpgrade
-              ? result.artifacts.upgraded.push(art)
-              : result.artifacts.unchanged.push(art)
             idsToRemove.delete(match.id)
             buckets.get(dupBucketKey(match))?.delete(match.id)
 
@@ -287,10 +297,13 @@ export class ArtifactDataManager extends DataManager<
             if (!importId) importId = match.id // always resolve some id
             importArt = {
               ...art,
-              location: hasEquipment ? art.location : match.location,
+              location: wearer(art.location, match.location),
               // Preserve existing lock state for artifacts reported as unlocked or when the scanner doesn't detect locks ("lock": false JSON)
               lock: hasLock ? art.lock : match.lock,
             }
+            isUpgrade
+              ? result.artifacts.upgraded.push(importArt)
+              : result.artifacts.unchanged.push(importArt)
           }
         }
         if (importId) {
@@ -322,6 +335,7 @@ export class ArtifactDataManager extends DataManager<
         idtoRemoveArr = Array.from(idsToRemove)
         if (result.keepWepArtiNotInImport || result.ignoreDups) {
           result.artifacts.notInImport = idtoRemoveArr.length
+          result.artifacts.kept = idtoRemoveArr.map((id) => this.get(id)!)
           return 0
         }
         return idtoRemoveArr.length
@@ -465,7 +479,10 @@ export function cachedArtifact(
     return value / getSubstatValue(key)
   }
 
-  const getSubstatEffRoll = (substats: ICachedSubstat[] | undefined) => {
+  const getSubstatEffRoll = (
+    substats: ICachedSubstat[] | undefined,
+    countRolls: boolean
+  ) => {
     substats?.forEach((substat, index): void => {
       const { key, value } = substat
       if (!key) {
@@ -475,27 +492,16 @@ export function cachedArtifact(
       substat.efficiency = efficiency(value, key)
 
       let possibleRolls = getSubstatRolls(key, value, rarity)
-      // Pin the recorded initial roll as the first roll. If the initial value can't
-      // be applied to the current value (e.g. the value was just edited and `initialValue`
-      // hasn't been reconciled yet), fall back to any assumed decomposition.
+      // The recorded first roll first, where the value can start with it (while it is being edited
+      // it may not fit yet)
       if (substat.initialValue !== undefined && possibleRolls.length) {
-        const accurateValue = possibleRolls[0].reduce((a, b) => a + b, 0)
-        const ivAccurateValue = getSubstatRolls(
+        const matching = getSubstatRollsByInitial(
           key,
-          substat.initialValue,
-          rarity
-        )[0]?.[0]
-        const lookupValue =
-          ivAccurateValue !== undefined ? accurateValue - ivAccurateValue : 0
-
-        if (ivAccurateValue !== undefined && lookupValue > 1e-3) {
-          const remainingRolls = getSubstatRolls(key, lookupValue, rarity)
-          if (remainingRolls.length)
-            possibleRolls = remainingRolls.map((roll) => [
-              ivAccurateValue,
-              ...roll,
-            ])
-        }
+          value,
+          rarity,
+          substat.initialValue
+        )
+        if (matching.length) possibleRolls = matching
       }
 
       if (possibleRolls.length) {
@@ -504,12 +510,15 @@ export function cachedArtifact(
           possibleRolls.map((roll) => roll.length)
         )
 
-        if (possibleLengths.size !== 1) {
-          // Ambiguous Rolls
-          allPossibleRolls.push({ index, substatRolls: possibleRolls })
-        } else {
-          // Unambiguous Rolls
-          totalUnambiguousRolls += possibleRolls[0].length
+        // (an unactivated line has not taken any of the artifact's rolls)
+        if (countRolls) {
+          if (possibleLengths.size !== 1) {
+            // Ambiguous Rolls
+            allPossibleRolls.push({ index, substatRolls: possibleRolls })
+          } else {
+            // Unambiguous Rolls
+            totalUnambiguousRolls += possibleRolls[0].length
+          }
         }
 
         substat.rolls = possibleRolls.reduce((best, current) =>
@@ -535,8 +544,8 @@ export function cachedArtifact(
     })
   }
 
-  getSubstatEffRoll(substats)
-  getSubstatEffRoll(unactivatedSubstats)
+  getSubstatEffRoll(substats, true)
+  getSubstatEffRoll(unactivatedSubstats, false)
 
   if (errors.length) return { artifact: validated, errors }
 
@@ -688,11 +697,9 @@ export function validateArtifact(
 
   // substat can't match mainstat
   const parsedSubstats = parseSubstats(substats, rarity, allowZeroSub)
-  const parsedUnactivated = parseSubstats(
-    unactivatedSubstats,
-    rarity,
-    allowZeroSub
-  )
+  const parsedUnactivated = unactivatedSubstats?.length
+    ? parseSubstats(unactivatedSubstats, rarity, allowZeroSub)
+    : []
   if (
     parsedSubstats.find((sub) => sub.key === mainStatKey) ||
     parsedUnactivated.find((sub) => sub.key === mainStatKey)

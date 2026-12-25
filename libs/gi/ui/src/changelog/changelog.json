@@ -1,5 +1,96 @@
 [
   {
+    "version": "1.116.12",
+    "date": "2026-12-25"
+  },
+  {
+    "version": "1.116.11",
+    "date": "2026-12-25"
+  },
+  {
+    "version": "1.116.10",
+    "date": "2026-12-25",
+    "fixed": [
+      "Investment comparison: when your team already misses an Energy Recharge or stat requirement, upgrades are no longer ranked last because of it. An option that lowers your damage could come out on top.",
+      "Investment comparison now says when the starting team already misses a requirement and who misses it, and its bars show how big each gain is."
+    ]
+  },
+  {
+    "version": "1.116.9",
+    "date": "2026-12-25",
+    "fixed": [
+      "Reading an artifact from a screenshot knows the Epochal Advent and Empyrean Sojourn sets. They were taken for another set, which also threw off the stars, level and main stat.",
+      "Exported files write these two sets by their official names, so other tools can read them. Files with the older names still import."
+    ]
+  },
+  {
+    "version": "1.116.8",
+    "date": "2026-12-25",
+    "improved": [
+      "Teams, Artifacts, Weapons and Characters scroll more smoothly, most of all Teams with one team per row. Cards no longer light up or open tooltips while they pass under the mouse."
+    ]
+  },
+  {
+    "version": "1.116.7",
+    "date": "2026-12-25",
+    "fixed": [
+      "Long lists such as Teams, Artifacts and Weapons no longer jump back up while you scroll when animations are turned off in your system or browser."
+    ]
+  },
+  {
+    "version": "1.116.6",
+    "date": "2026-12-25"
+  },
+  {
+    "version": "1.116.5",
+    "date": "2026-12-25",
+    "fixed": [
+      "The rotation timeline under the results shows each hit's own damage in the first rotations too, before the counted ones. Hits with other buffs there showed the attack's average. Downloaded hit lists are fixed as well; Team DPS and results don't change.",
+      "KQM Theorycrafting: the damage and DPS in the Write rotation window read too high once a result was shown, because weapon and set effects counted even while they were down. They now match the result, which was right."
+    ]
+  },
+  {
+    "version": "1.116.4",
+    "date": "2026-12-25",
+    "fixed": [
+      "Artifact editor: changing the main stat no longer clears the artifact when its 4th substat isn't unlocked yet.",
+      "Artifact editor: marking the 4th substat as unactivated works until the artifact reaches +4, not only at +0.",
+      "Artifact editor: a substat's first roll can be set at every level, and its rolls always add up to its value.",
+      "Buffs that are shared out among the team go by the number of members it has, so the DPS of some teams of two or three changes.",
+      "An attack's list of buffs also shows a teammate's buff that a constellation extends to the whole team."
+    ]
+  },
+  {
+    "version": "1.116.3",
+    "date": "2026-12-25",
+    "improved": [
+      "KQM Theorycrafting can take about half as long and need a third less memory for teams that count on a Sacrificial weapon to reset a skill in every rotation. The resets are also averaged more exactly, so the DPS of such teams can go down by up to 1%."
+    ],
+    "fixed": [
+      "Team buffs that don't stack in the game now count once when two members' weapons or artifact sets both give them, so some teams' DPS goes down.",
+      "A claymore's timed buff no longer counts for the whole rotation, so its wielder's DPS goes down a little.",
+      "KQM Theorycrafting: a member's stats window shows the level its builds are made with."
+    ]
+  },
+  {
+    "version": "1.116.2",
+    "date": "2026-12-25"
+  },
+  {
+    "version": "1.116.1",
+    "date": "2026-12-25"
+  },
+  {
+    "version": "1.116.0",
+    "date": "2026-12-25",
+    "new": [
+      "Drag a team's members into another order, on the Teams page, the Team page, Team optimize and KQM Theorycrafting. On a phone, use the dots beside a member's name; on the Teams page, swipe the member sideways. The team's results stay as they are.",
+      "Excluded artifacts have a switch in Optimize gear, so a run can use them without emptying the list.",
+      "Weapons can be edited right in Weapons to choose from, and hovering over one shows its details.",
+      "Uploading a database can keep what your characters have equipped here, and the page remembers the options you chose. Click a number in the summary to see which characters, weapons or artifacts it counts."
+    ]
+  },
+  {
     "version": "1.115.2",
     "date": "2026-12-24"
   },

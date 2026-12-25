@@ -39,7 +39,12 @@ const result = {
   options: { Furina: {} },
   gearComparisons: {},
 } as unknown as TeamOptResult
-const job = { teamId: 'team_0', gender: 'F' as const, teamOpt: initTeamOpt() }
+const job = {
+  teamId: 'team_0',
+  gender: 'F' as const,
+  teamOpt: initTeamOpt(),
+  maxWorkers: 1,
+}
 const open = () =>
   openTeamOptSession(new ArtCharDatabase(1, new SandboxStorage()), job, result)
 const picks = { Furina: { weaponId: 'weapon_1' } }

@@ -17,6 +17,7 @@ export {
   planInvestments,
 } from './investmentPlan'
 export { investmentWeapon } from './investmentWeapon'
+// (juanlab: `compareTeamKqm` too, for the search of the best teams)
 export { compareTeamKqm, optimizeTeamKqm } from './kqm'
 export {
   kqmArtData,
@@ -44,6 +45,7 @@ export {
   setKqmBuildThreads,
 } from './kqmBuildPool'
 export { backgroundKqmReplay, backgroundTeamReplay } from './kqmReplayClient'
+export { pickTeamKqm, runTeamKqm } from './kqmRunClient'
 export { kqmTeamSensitivity } from './kqmSensitivity'
 export {
   KQM_ER_DEFAULT,

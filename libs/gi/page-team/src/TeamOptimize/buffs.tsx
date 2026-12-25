@@ -45,7 +45,7 @@ import {
   sheetSections,
   weaponSections,
 } from '../Buffs/sections'
-import { isConditional, linkedFields } from './sheetLinks'
+import { givesTeam, isConditional, linkedFields } from './sheetLinks'
 import { useTeamOpt } from './useTeamOpt'
 
 /** A conditional that is on in the team, as Team Optimize lists it */
@@ -261,7 +261,9 @@ function describeFromSheets(
     const header = {
       title: section.header?.title,
       icon: uiData ? evalIfFunc(section.header?.icon, uiData) : undefined,
-      teamBuff: !!section.teamBuff,
+      teamBuff:
+        !!section.teamBuff ||
+        (!!uiData && givesTeam(sections, ref.path, uiData)),
       ...(inactive ? { inactive } : {}),
       ...(entry.talent ? { talent: entry.talent } : {}),
     }

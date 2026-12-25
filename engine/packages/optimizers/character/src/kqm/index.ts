@@ -3,6 +3,7 @@ export {
   kqmFormulaIR,
   operations as kqmOperations,
   tapeFormulaIR,
+  withStatOutput,
 } from './formulaIR.js'
 export type { OwnPiece, OwnRollsProblem } from './ownRolls.js'
 export {

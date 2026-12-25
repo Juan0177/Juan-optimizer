@@ -82,6 +82,51 @@ describe("a buff's effects include the sections its sheet shows only with it", (
   })
 })
 
+describe('a buff the whole team gets something by', () => {
+  const teamBuffAt = (
+    key: CharacterKey,
+    constellation: number,
+    path: string[],
+    value: string
+  ) => {
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    database.chars.set(key, {
+      key,
+      level: 90,
+      ascension: 6,
+      talent: { auto: 9, skill: 9, burst: 9 },
+      constellation,
+    })
+    const teamId = database.teams.new({
+      loadoutData: [
+        { teamCharId: database.teamChars.new(key) },
+      ] as LoadoutDatum[],
+    })
+    const teamData = getTeamDataCalc(database, teamId, 'F', '') as TeamData
+    return describeTimed({ owner: key, path }, value, teamData).teamBuff
+  }
+
+  it('Frostglow is the Traveler’s own until C6 shares a bonus by it', () => {
+    const at = (constellation: number) =>
+      teamBuffAt(
+        'TravelerCryo',
+        constellation,
+        ['TravelerCryo', 'burstFrostglow'],
+        '8'
+      )
+    expect(at(0)).toBe(false)
+    expect(at(5)).toBe(false)
+    expect(at(6)).toBe(true)
+  })
+
+  it('Odette’s Burst from C4', () => {
+    const at = (constellation: number) =>
+      teamBuffAt('Odette', constellation, ['Odette', 'burst'], 'on')
+    expect(at(3)).toBe(false)
+    expect(at(4)).toBe(true)
+  })
+})
+
 describe('linkedFields', () => {
   const read = (name: string) => customStringRead(['conditional', 'Test', name])
   const node = constant(1)

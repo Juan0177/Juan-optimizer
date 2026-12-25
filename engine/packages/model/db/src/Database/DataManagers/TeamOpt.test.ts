@@ -783,6 +783,7 @@ describe('team.teamOpt (Team Optimize settings)', () => {
       assumeMaxMain: true,
       optimizeWeapons: true,
       shareWeapons: true,
+      excludedArtsOff: true,
       excludedWeapons: ['weapon_9'],
       weaponEnergy: { weapon_1: { Shenhe: 20, KamisatoAyaka: 12.5 } },
       onField: 'Shenhe',

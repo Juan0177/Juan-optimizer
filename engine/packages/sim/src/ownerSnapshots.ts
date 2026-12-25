@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
-import { refKey, windowKey } from './buffWindows'
+import { refKey } from './buffWindows'
 import { isTakenLive } from './liveSnapshots'
 import type { SimBuffWindow, SimHit, SimSnapshot } from './types'
 
@@ -32,7 +32,7 @@ export function ownerSnapshots({
   const byBuff = new Map<string, SimBuffWindow[]>()
   for (const w of windows)
     if (w.value && w.snapshot?.length && w.snapshotT !== undefined) {
-      const key = windowKey(w)
+      const key = refKey(w)
       const list = byBuff.get(key)
       if (list) list.push(w)
       else byBuff.set(key, [w])

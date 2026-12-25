@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
-import { sameRef } from './buffWindows'
+import { isHitlag, sameRef } from './buffWindows'
 import { unledCharge } from './chargedAttacks'
 import { createDashLock } from './dashLock'
 import { gearEffects } from './gearEffects'
@@ -306,7 +306,7 @@ export function createSimCore(
     }
     hits.push(hit)
     // Character-clock pauses carry no attack, element application, or coordinated-hit proc.
-    if (hit.path.join('.') === '_marker.hitlag') {
+    if (isHitlag(hit)) {
       hit.enemyAnimationPause ??= hit.animationPause
       // (a character off the field isn't paused: only the enemy is)
       if (hit.characterKey !== hit.onField) hit.animationPause = 0

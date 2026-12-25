@@ -14,6 +14,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import i18n from 'i18next'
 import { useState } from 'react'
@@ -26,65 +27,69 @@ import { UploadCard } from './UploadCard'
 vi.mock('../../juanlab/EnkaUidImport', () => ({ EnkaUidImport: () => null }))
 vi.mock('../../juanlab/GcwebLink', () => ({ GcwebSettingsBox: () => null }))
 
-if (!i18n.isInitialized) {
-  void i18n.use(initReactI18next).init({
-    lng: 'en',
-    fallbackLng: 'en',
-    ns: ['settings'],
-    defaultNS: 'settings',
-    resources: {
-      en: {
-        settings: {
-          uploadCard: {
-            title: 'Database upload',
-            replaceDatabase: 'Update database',
-            hint: 'Load your JSON file here...',
-            hintPaste: '...or paste your data below.',
-            dbSource: 'Data source:',
-            pastedData: 'Pasted JSON',
-            error: {
-              jsonParse: 'Unable to parse JSON file.',
-              unknown: 'Unknown file format.',
-              goInvalid: 'Invalid backup file format.',
-              fileRead: 'Unable to read the selected file.',
-            },
-            buttons: {
-              open: 'Open',
-              clear: 'Clear',
-              detectDups: 'Detect updates/dupes',
-              delWepArtiNotInImport: 'Delete weapons/artifacts not in import',
-              delCharNotInImport: 'Delete characters not in import',
-            },
-            tooltip: {
-              detectdup: 'detect',
-              ignoreDup: 'ignore',
-              delWepArtiNotInImport: 'del',
-              keepWepArtiNotInImport: 'keep',
-              delCharNotInImport: 'delChar',
-              keepCharNotInImport: 'keepChar',
-            },
+void i18n.use(initReactI18next).init({
+  lng: 'en',
+  fallbackLng: 'en',
+  ns: ['settings'],
+  defaultNS: 'settings',
+  resources: {
+    en: {
+      // (what the lists name)
+      weaponNames_gen: {},
+      artifactNames_gen: {},
+      artifact: {},
+      charNames_gen: {},
+      keymap: {},
+      settings: {
+        uploadCard: {
+          title: 'Database upload',
+          replaceDatabase: 'Update database',
+          hint: 'Load your JSON file here...',
+          hintPaste: '...or paste your data below.',
+          dbSource: 'Data source:',
+          pastedData: 'Pasted JSON',
+          error: {
+            jsonParse: 'Unable to parse JSON file.',
+            unknown: 'Unknown file format.',
+            goInvalid: 'Invalid backup file format.',
+            fileRead: 'Unable to read the selected file.',
           },
-          count: {
-            chars: 'Characters:',
-            arts: 'Artifacts:',
-            weapons: 'Weapons:',
-            teams: 'Teams:',
-            loadouts: 'Loadouts:',
-            builds: 'Builds:',
-            buildTcs: 'TC Builds:',
-            new: 'New:',
-            unchanged: 'Unchanged:',
-            upgraded: 'Upgraded:',
-            removed: 'Removed:',
-            notInImport: 'Not in Import:',
-            dbTotal: 'Merged Total:',
-            invalid: 'Invalid:',
+          buttons: {
+            open: 'Open',
+            clear: 'Clear',
+            detectDups: 'Detect updates/dupes',
+            delWepArtiNotInImport: 'Delete weapons/artifacts not in import',
+            delCharNotInImport: 'Delete characters not in import',
           },
+          tooltip: {
+            detectdup: 'detect',
+            ignoreDup: 'ignore',
+            delWepArtiNotInImport: 'del',
+            keepWepArtiNotInImport: 'keep',
+            delCharNotInImport: 'delChar',
+            keepCharNotInImport: 'keepChar',
+          },
+        },
+        count: {
+          chars: 'Characters:',
+          arts: 'Artifacts:',
+          weapons: 'Weapons:',
+          teams: 'Teams:',
+          loadouts: 'Loadouts:',
+          builds: 'Builds:',
+          buildTcs: 'TC Builds:',
+          new: 'New:',
+          unchanged: 'Unchanged:',
+          upgraded: 'Upgraded:',
+          removed: 'Removed:',
+          notInImport: 'Not in Import:',
+          dbTotal: 'Merged Total:',
+          invalid: 'Invalid:',
         },
       },
     },
-  })
-}
+  },
+})
 
 function renderUploadCard(initialDb?: ArtCharDatabase, onReplace = vi.fn()) {
   const db0 = initialDb ?? new ArtCharDatabase(1, new SandboxStorage())
@@ -435,5 +440,194 @@ describe('UploadCard', () => {
     }) as HTMLInputElement
     expect(del.checked).toBe(true)
     expect(screen.queryByText(/not in this file/)).toBeNull()
+  })
+
+  const box = (name: string) =>
+    screen.getByRole('checkbox', { name }) as HTMLInputElement
+  const KEEP_EQUIPPED = 'Keep what is equipped here'
+  const DEL_GEAR = 'Delete weapons/artifacts not in import'
+  const DEL_CHARS = 'Delete characters not in import'
+  const paste = (value: string) =>
+    fireEvent.change(screen.getByRole('textbox'), { target: { value } })
+  const updateWith = async (name: string | RegExp) => {
+    const button = (await screen.findByRole(
+      'button',
+      { name },
+      { timeout: 10_000 }
+    )) as HTMLButtonElement
+    await waitFor(() => expect(button.disabled).toBe(false), {
+      timeout: 10_000,
+    })
+    return button
+  }
+  /** Uploads to a database, and gives it back as it is after */
+  async function upload(
+    database: ArtCharDatabase,
+    file: string,
+    button: string | RegExp,
+    choose: () => void = () => {}
+  ) {
+    const { onReplace, getLatestDb } = renderUploadCard(database)
+    paste(file)
+    await updateWith(/^Update/)
+    choose()
+    fireEvent.click(await updateWith(button))
+    await waitFor(() => expect(onReplace).toHaveBeenCalledTimes(1))
+    cleanup()
+    return getLatestDb()
+  }
+  const equipped = () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    database.chars.getWithInitWeapon('Albedo')
+    database.weapons.new({ ...favonius(), location: 'Albedo' })
+    database.weapons.new({ ...favonius(), key: 'Azurelight' })
+    return database
+  }
+  const swapped = JSON.stringify({
+    format: 'GOOD',
+    version: 3,
+    source: 'Irminsul',
+    weapons: [
+      favonius(),
+      { ...favonius(), key: 'Azurelight', location: 'Albedo' },
+    ],
+  })
+  const wielded = (database: ArtCharDatabase) =>
+    database.weapons.get(database.chars.get('Albedo')!.equippedWeapon)?.key
+
+  it('keeps what is equipped here if told so, and remembers it for this database’s next upload', async () => {
+    const asInFile = await upload(equipped(), swapped, /^Update/)
+    expect(wielded(asInFile)).toBe('Azurelight')
+    expect(asInFile.dbMeta.get().importOptions).toBeUndefined()
+
+    const kept = await upload(equipped(), swapped, /^Update/, () => {
+      expect(box(KEEP_EQUIPPED).checked).toBe(false)
+      fireEvent.click(box(KEEP_EQUIPPED))
+    })
+    expect(wielded(kept)).toBe('FavoniusSword')
+    expect(kept.dbMeta.get().importOptions).toEqual({ keepEquipped: true })
+
+    const again = await upload(kept, swapped, /^Update/, () =>
+      expect(box(KEEP_EQUIPPED).checked).toBe(true)
+    )
+    expect(wielded(again)).toBe('FavoniusSword')
+
+    const off = await upload(again, swapped, /^Update/, () =>
+      fireEvent.click(box(KEEP_EQUIPPED))
+    )
+    expect(wielded(off)).toBe('Azurelight')
+    expect(off.dbMeta.get().importOptions).toBeUndefined()
+  })
+
+  it('remembers nothing of an upload that is not done', async () => {
+    const database = equipped()
+    renderUploadCard(database)
+    paste(swapped)
+    await updateWith(/^Update/)
+    fireEvent.click(box(KEEP_EQUIPPED))
+    await updateWith(/^Update/)
+    cleanup()
+    expect(database.dbMeta.get().importOptions).toBeUndefined()
+  })
+
+  it('remembers to keep gear, but never to delete it: a partial file keeps it whatever was chosen before', async () => {
+    const kept = await upload(
+      inventory(20, 0),
+      scannerFile(17),
+      'Update database',
+      () => fireEvent.click(box(DEL_GEAR))
+    )
+    expect(kept.weapons.values).toHaveLength(20)
+    expect(kept.dbMeta.get().importOptions).toEqual({ keepGear: true })
+    // (a whole file too)
+    const again = await upload(kept, scannerFile(17), 'Update database', () =>
+      expect(box(DEL_GEAR).checked).toBe(false)
+    )
+    expect(again.weapons.values).toHaveLength(20)
+
+    // told to delete with a partial file, for that file only
+    const deleted = await upload(
+      again,
+      scannerFile(6),
+      'Update and remove 14 weapons',
+      () => fireEvent.click(box(DEL_GEAR))
+    )
+    expect(deleted.weapons.values).toHaveLength(6)
+    expect(deleted.dbMeta.get().importOptions).toBeUndefined()
+    const next = await upload(deleted, scannerFile(2), 'Update database', () =>
+      expect(box(DEL_GEAR).checked).toBe(false)
+    )
+    expect(next.weapons.values).toHaveLength(6)
+  })
+
+  it('remembers to delete characters, but not for a file with only a few of them', async () => {
+    const keys = ['Albedo', 'Bennett', 'Amber', 'Xiangling', 'Diluc'] as const
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    for (const key of keys) database.chars.getWithInitWeapon(key)
+    const file = (count: number) =>
+      JSON.stringify({
+        format: 'GOOD',
+        version: 3,
+        source: 'Irminsul',
+        characters: keys.slice(0, count).map((key) => database.chars.get(key)),
+      })
+    const four = await upload(
+      database,
+      file(4),
+      'Update and remove 1 character',
+      () => {
+        expect(box(DEL_CHARS).checked).toBe(false)
+        fireEvent.click(box(DEL_CHARS))
+      }
+    )
+    expect(four.chars.keys).toHaveLength(4)
+    expect(four.dbMeta.get().importOptions).toEqual({ deleteChars: true })
+
+    const partial = await upload(four, file(1), 'Update database', () =>
+      expect(box(DEL_CHARS).checked).toBe(false)
+    )
+    expect(partial.chars.keys).toHaveLength(4)
+    expect(partial.dbMeta.get().importOptions).toEqual({ deleteChars: true })
+
+    const three = await upload(
+      partial,
+      file(3),
+      'Update and remove 1 character',
+      () => expect(box(DEL_CHARS).checked).toBe(true)
+    )
+    expect(three.chars.keys).toHaveLength(3)
+  })
+
+  it('opens what a number counts, the best first', async () => {
+    const database = inventory(0, 2)
+    database.weapons.new({ ...favonius(), level: 20, ascension: 1 })
+    database.weapons.new({ ...favonius(), key: 'Azurelight' })
+    for (let i = 0; i < 5; i++) database.weapons.new(favonius())
+    renderUploadCard(database)
+    paste(scannerFile(5))
+    await updateWith('Update and remove 2 weapons')
+    // (nothing to list: a plain number)
+    expect(screen.queryByRole('button', { name: /^Weapons · New/ })).toBeNull()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Weapons · Removed: 2' })
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Weapons · Removed 2' })
+    // (the names load in it: the page behind stays)
+    expect(screen.getByText('Database upload')).toBeTruthy()
+    const lines = await within(dialog).findAllByRole('listitem')
+    expect(lines.map((line) => line.textContent)).toEqual([
+      expect.stringContaining('Lv. 90'),
+      expect.stringContaining('Lv. 20'),
+    ])
+    expect(within(lines[0]).getByAltText('5★')).toBeTruthy()
+    fireEvent.click(within(dialog).getByRole('button', { name: /close/i }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Artifacts · Not in Import: 2' })
+    )
+    expect(
+      await within(screen.getByRole('dialog')).findAllByRole('listitem')
+    ).toHaveLength(2)
   })
 })

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { Cooldowns } from '../../cooldowns'
 import { betaKits } from '../../enlightened'
 import { kitModels } from '../../kits'
+import { lastRotation } from '../../lastRotation'
 import { parseRotation } from '../../parse'
 import { rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
@@ -1397,12 +1398,13 @@ describe('Yumemizuki Mizuki', () => {
       expect(delayed.warnings).toEqual([])
       expect(delayed.frames).toBe(baseline.frames)
       expect(nukesBySkill(baseline)).toEqual([
-        [50, 270, 446],
-        [50, 270, 446],
+        [60, 280, 456],
+        [60, 280, 456],
       ])
       expect(nukesBySkill(delayed)).toEqual([
-        [50, 202, 378, 554],
-        [50, 202, 378, 554],
+        [60, 222, 398, 574],
+        // (set off before she leaves, it counts on the play's last frame)
+        [60, 222, 398, 569],
       ])
 
       const moves = delayed.waits?.filter((w) => w.outOfRange) ?? []
@@ -1418,19 +1420,20 @@ describe('Yumemizuki Mizuki', () => {
             a.characterKey === KEY && a.text === 'E' && a.start < move.start
         )!.start
         expect(move.start - start).toBe(78)
-        // Cloud 2 is already travelling and lands inside OUT. Cloud 3 launches when she returns.
+        // Cloud 2 is already travelling and lands inside OUT. Cloud 3 is due at 106 and tried again
+        // every 15f: at 136, the first try after she is back at 126.
         const clouds = delayed.hits.filter(
           (h) =>
             h.label.startsWith('Dreamdrifter Continuous Attack') && h.t >= start
         )
         expect(clouds.slice(0, 4).map((h) => h.t - start)).toEqual([
-          48, 92, 156, 200,
+          48, 92, 166, 210,
         ])
         const dream = delayed.buffWindows.find(
           (w) =>
             w.owner === KEY && w.path[1] === 'skillDream' && w.start === start
         )
-        expect(dream?.end).toBeGreaterThan(start + 554)
+        expect(dream?.end).toBeGreaterThan(start + 562)
       }
     })
 
@@ -1445,7 +1448,7 @@ describe('Yumemizuki Mizuki', () => {
     })
 
     it('lets a timed Burst enhance the final cloud while it is in flight', () => {
-      const sim = playTeam('W0.8 OUT0.8 W4.5 Q W0.5')
+      const sim = playTeam('W0.8 OUT0.8 W4.6 Q W0.5')
       const skill = sim.actions.find(
         (a) => a.characterKey === KEY && a.text === 'E'
       )!
@@ -1453,18 +1456,18 @@ describe('Yumemizuki Mizuki', () => {
         (h) =>
           h.characterKey === KEY && h.label === 'Anraku Secret Spring Therapy'
       )!
-      expect(burst.t - skill.start).toBe(489) // cloud 11 launches at 478 and hits at 508
+      expect(burst.t - skill.start).toBe(495) // cloud 11 launches at 488 and hits at 518
       expect(nukesBySkill(sim)).toEqual([
-        [50, 202, 378, 510],
-        [50, 202, 378, 510],
+        [60, 222, 398, 530],
+        [60, 222, 398, 522],
       ])
     })
 
     it('also supports the early Burst timing without an out-of-range step', () => {
       const sim = playTeam('W0.5 Q W6.9')
       expect(nukesBySkill(sim)).toEqual([
-        [50, 182, 358, 534],
-        [50, 182, 358, 534],
+        [60, 192, 368, 544],
+        [60, 192, 368, 544],
       ])
       expect(sim.waits?.some((w) => w.outOfRange)).toBe(false)
     })
@@ -1472,8 +1475,11 @@ describe('Yumemizuki Mizuki', () => {
     it('requires both a Swirl and an elapsed Revelation cooldown for an in-flight upgrade', () => {
       // The Skill Swirls at frame 2. Burst at frame 151 is 1f too early;
       // Burst at 152 can enhance cloud 4, which launched at 150 and lands at 180.
-      expect(nukesBySkill(playTeam('W28f Q W7'))[0][1]).toBe(270)
-      expect(nukesBySkill(playTeam('W29f Q W7'))[0][1]).toBe(182)
+      expect(nukesBySkill(playTeam('W28f Q W7'))[0][1]).toBe(280)
+      expect(nukesBySkill(playTeam('W29f Q W7'))[0][1]).toBe(192)
+      // It takes 15f to be enhanced: a Burst at 165 still makes it, one at 166 enhances cloud 5
+      expect(nukesBySkill(playTeam('W42f Q W7'))[0][1]).toBe(192)
+      expect(nukesBySkill(playTeam('W43f Q W7'))[0][1]).toBe(236)
 
       const noAura = simulateRotation({
         rotation: parseRotation('Mizuki E W29f Q W7', names),
@@ -1510,6 +1516,59 @@ describe('Yumemizuki Mizuki', () => {
       ])
     })
 
+    const LOOP =
+      'Faruzan Q -> Odette E E -> Mizuki E W1 -> TravelerCryo E Q N1C -> Mizuki E W0.8 OUT0.8 W7.4 -> Faruzan'
+    const OPENER =
+      'TravelerCryo E -> Faruzan Q -> Odette E E -> Mizuki E W1 -> TravelerCryo Q N1C -> Mizuki E W0.8 OUT0.8 W7.4 -> Faruzan'
+    const playReset = (opener: boolean, rotations: number) => {
+      const rotation = parseRotation(LOOP, names)
+      if (opener) rotation.opener = parseRotation(OPENER, names).steps
+      return simulateRotation({
+        rotation,
+        members,
+        elements,
+        constellations: { Faruzan: 6, TravelerCryo: 6, [KEY]: 2 },
+        gear: { [KEY]: { weapon: 'SacrificialFragments', refinement: 5 } },
+        repeats: rotations,
+        openerCounted: opener,
+        keep: 'play',
+        swapFrames: 5,
+      })
+    }
+
+    it("lands her attacks on gcsim's frames over 12 rotations, with an opener and without", () => {
+      // (gcsim's `walk[skip_ticks=2]` for OUT0.8, swap_delay=5; the short Dreamdrifter has one)
+      const all = Array.from({ length: 12 }, () => [
+        [60],
+        [60, 222, 398, 574],
+      ]).flat()
+      // (the last one lands after the play: on its last frame)
+      all[23] = [60, 222, 398, 569]
+      expect(nukesBySkill(playReset(false, 12))).toEqual(all)
+      // Rotation 6: Faruzan's vortex and her cloud use up the Cryo 88f before the next comes
+      expect(nukesBySkill(playReset(true, 12))).toEqual(
+        all.map((nukes, i) => (i === 11 ? [60, 222, 486] : nukes))
+      )
+    })
+
+    it('counts the attack a cloud sets off in the rotation of the cloud', () => {
+      for (const rotations of [1, 2, 4]) {
+        const sim = playReset(false, rotations)
+        const end = sim.start + sim.frames
+        const nukes = sim.hits.filter(
+          (h) => h.path.join('.') === 'lockedPassive.skillContSsDmg'
+        )
+        expect(nukes).toHaveLength(5 * rotations)
+        expect(nukes.at(-1)!.follows).toBeLessThan(end)
+        expect(nukes.at(-1)!.t).toBeLessThan(end)
+        expect(
+          lastRotation(sim).hits.filter(
+            (h) => h.path.join('.') === 'lockedPassive.skillContSsDmg'
+          )
+        ).toHaveLength(5)
+      }
+    })
+
     it('handles frame notation and returning too early or too late', () => {
       expect(nukesBySkill(playTeam('W48f OUT48f W444f'))).toEqual(
         nukesBySkill(playTeam('W0.8 OUT0.8 W7.4'))
@@ -1517,8 +1576,8 @@ describe('Yumemizuki Mizuki', () => {
       const early = playTeam('W0.8 OUT0.3 W7.9')
       expect(nukesBySkill(early)).toEqual(nukesBySkill(playTeam('W9')))
       expect(nukesBySkill(playTeam('W0.8 OUT3 W5.2'))).toEqual([
-        [50, 334, 510],
-        [50, 334, 510],
+        [60, 357, 533],
+        [60, 357, 533],
       ])
     })
 

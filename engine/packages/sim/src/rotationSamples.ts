@@ -1,22 +1,16 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { kitModels } from './kits'
 import { stratifiedRandoms } from './random'
+import type { RotationSample, RotationSampleOptions } from './resetWays'
+import { resetWays } from './resetWays'
 import { simulateRotation } from './simulate'
 import type { SimulationResult } from './simulationTypes'
-import { likeliest, type PickOutcome } from './skillResets'
+import type { PickOutcome } from './skillResets'
 import type { KitModel } from './types'
 import { WornGear } from './wornGear'
 
 /** The fewest samples of a random kit once a play notices a Sacrificial reset */
 const RESET_SAMPLES = 16
-/** The most ways a play's Sacrificial resets can fall that are each played, and the fewest */
-const RESET_WAYS = 24
-const RESET_WAYS_LEAST = 6
-/** The chance of the ways left at which they are not worth their plays */
-const RESETS_LEFT = 0.02
-/** As much of all hits as the ways left could still change, as far as those played tell */
-const RESETS_CHANGE = 0.002
-
 /**
  * The samples a team's rotation is played with: the most any member's kit needs
  * (`KitModel.sampled`: true is 64, a number its own), at most `requested`. A sample is a whole
@@ -37,10 +31,6 @@ export function rotationSamples(
   })
   return Math.max(1, Math.min(requested, Math.max(...needs)))
 }
-
-type RotationSampleOptions = Parameters<typeof simulateRotation>[0]
-
-type RotationSample = NonNullable<SimulationResult['samples']>[number]
 
 /** Sample whole timelines so random extra hits retain their own aura and buff history. */
 export function simulateRotationSamples(
@@ -124,7 +114,7 @@ function* rotationSampleRuns(
 }
 
 /** Every pick of a play from one draw in [0, 1): draws spread evenly take each way by its chance */
-function drawnBy(draw: number): PickOutcome {
+function drawnBy(draw: number): (chances: readonly number[]) => number {
   return (chances) => {
     let picked = 0
     while (picked < chances.length - 1 && draw >= chances[picked])
@@ -132,103 +122,6 @@ function drawnBy(draw: number): PickOutcome {
     draw = Math.min(draw / chances[picked], 1 - Number.EPSILON)
     return picked
   }
-}
-
-/** A play's hits a frame, by what they are */
-function hitRates({ hits, frames }: SimulationResult) {
-  const rates = new Map<string, number>()
-  for (const {
-    characterKey,
-    path,
-    element,
-    reaction,
-    damage,
-    weight = 1,
-  } of hits) {
-    if (damage === false || path[0].startsWith('_')) continue
-    const key = `${characterKey}|${path.join('.')}|${element}|${reaction ?? ''}`
-    rates.set(key, (rates.get(key) ?? 0) + weight / frames)
-  }
-  return rates
-}
-
-/** The share of a play's hits that another has not */
-function hitsApart(a: Map<string, number>, b: Map<string, number>) {
-  let apart = 0
-  let all = 0
-  for (const [key, rate] of a) {
-    all += rate
-    apart += Math.abs(rate - (b.get(key) ?? 0))
-  }
-  for (const [key, rate] of b) if (!a.has(key)) apart += rate
-  return all ? apart / 2 / all : 0
-}
-
-/**
- * The ways a play's Sacrificial resets can fall, as far as the play notices them, each with its
- * chance: the likeliest first, until those left hardly count, for their chance or for how little
- * the ways differ. Those left count as the ways played that went as they did for the longest.
- */
-function* resetWays(
-  options: RotationSampleOptions
-): Generator<undefined, RotationSample[]> {
-  const ways: { picks: number[]; result: SimulationResult }[] = []
-  /** By the picks before it: each pick's chances, and those a way played took */
-  const forks = new Map<
-    string,
-    { chances: readonly number[]; taken: Set<number> }
-  >()
-  const open = [{ picks: [] as number[], chance: 1 }]
-  let left = 1
-  let first: Map<string, number> | undefined
-  let apart = 0
-  const changes = () => (left * apart) / (1 - left)
-  while (
-    open.length &&
-    left > RESETS_LEFT &&
-    ways.length < RESET_WAYS &&
-    (ways.length < RESET_WAYS_LEAST || changes() > RESETS_CHANGE)
-  ) {
-    if (ways.length) yield
-    const next = open.reduce((a, b) => (b.chance > a.chance ? b : a))
-    open.splice(open.indexOf(next), 1)
-    const picks: number[] = []
-    let { chance } = next
-    const result = simulateRotation({
-      ...options,
-      pickReset: (chances) => {
-        const at = picks.join()
-        let fork = forks.get(at)
-        if (!fork) forks.set(at, (fork = { chances, taken: new Set() }))
-        const asked = next.picks[picks.length]
-        const picked = asked ?? likeliest(chances)
-        if (asked === undefined) {
-          chances.forEach((own, i) => {
-            if (i !== picked)
-              open.push({ picks: [...picks, i], chance: chance * own })
-          })
-          chance *= chances[picked]
-        }
-        fork.taken.add(picked)
-        picks.push(picked)
-        return picked
-      },
-    })
-    left -= chance
-    if (left > RESETS_LEFT) {
-      const rates = hitRates(result)
-      apart += chance * hitsApart((first ??= rates), rates)
-    }
-    ways.push({ picks, result })
-  }
-  return ways.map(({ picks, result }) => ({
-    probability: picks.reduce((product, picked, i) => {
-      const { chances, taken } = forks.get(picks.slice(0, i).join())!
-      const played = [...taken].reduce((sum, own) => sum + chances[own], 0)
-      return (product * chances[picked]) / played
-    }, 1),
-    result,
-  }))
 }
 
 /** Samples as one result: the first's play, the samples' average time and waits, all their notes */

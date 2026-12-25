@@ -217,6 +217,14 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
     ({ critRate_: 'CR', critDMG_: 'CD', enerRech_: 'ER', eleMas: 'EM' })[key] ??
     key,
   quickTooltipProps: {},
+  MoveGrip: () => null,
+  partyMoveSx: {},
+  useMemberDrag: () => ({
+    movable: false,
+    partyProps: {},
+    gripProps: () => ({}),
+    headProps: () => ({}),
+  }),
   weaponSheetNs: (key: string) => `weapon_${key}_gen`,
   runEnemyOf: () => undefined,
   runEnemyKey: () => '',
@@ -374,8 +382,9 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
       }))
     ),
   ],
-  compareTeamKqm: mocks.compare,
+  pickTeamKqm: mocks.compare,
   optimizeTeamKqm: mocks.optimize,
+  runTeamKqm: mocks.optimize,
 }))
 vi.mock('@genshin-optimizer/engine/optimizers/rotation', () => ({
   allRotationEdits: { order: true, visits: true, attacks: true, actions: true },
@@ -464,8 +473,23 @@ vi.mock('./TeamOptResults', () => ({
   ),
 }))
 vi.mock('./MemberStatsDialog', () => ({
-  MemberStatsDialog: ({ characterKey }: { characterKey?: string }) =>
-    characterKey ? <div role="dialog">{`Stats of ${characterKey}`}</div> : null,
+  MemberStatsDialog: ({
+    characterKey,
+    members,
+    characterOf,
+  }: {
+    characterKey?: string
+    members: { characterKey: string }[]
+    characterOf: (m?: object) => { level: number; constellation: number }
+  }) => {
+    if (!characterKey) return null
+    const at = characterOf(members.find((m) => m.characterKey === characterKey))
+    return (
+      <div role="dialog">
+        {`Stats of ${characterKey}, Lv. ${at.level} C${at.constellation}`}
+      </div>
+    )
+  },
 }))
 
 const keys = ['KamisatoAyaka', 'Shenhe', 'KaedeharaKazuha', 'Bennett'] as const
@@ -549,6 +573,7 @@ function Setup({
       runBuilds={runBuilds}
       canRun
       onStart={start}
+      onMove={() => true}
       teamId="ui"
       members={members}
       teamData={undefined}
@@ -1449,7 +1474,29 @@ describe('KQM focused results', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(screen.getAllByRole('button', { name: 'View stats' })[0])
     expect(screen.getByRole('dialog').textContent).toBe(
-      'Stats of KamisatoAyaka'
+      'Stats of KamisatoAyaka, Lv. 90 C0'
+    )
+  })
+  it('shows the stats window at the level and constellation the run was made with', () => {
+    const result = sampleResult()
+    render(
+      <KqmResults
+        teamId="ui"
+        runSettings={initial()}
+        members={members}
+        result={{
+          ...result,
+          constellations: { ...result.constellations, KamisatoAyaka: 2 },
+        }}
+        seconds={1}
+        rotationTime={20}
+        onDiscard={vi.fn()}
+      />,
+      { wrapper: wrap }
+    )
+    fireEvent.click(screen.getAllByRole('button', { name: 'View stats' })[0])
+    expect(screen.getByRole('dialog').textContent).toBe(
+      'Stats of KamisatoAyaka, Lv. 90 C2'
     )
   })
   it('replaces four repeated stat cards with compact member selection and one artifact view', () => {
@@ -1979,8 +2026,9 @@ describe('KQM results on another database (KQM Compare’s team B)', () => {
       )
       fireEvent.click(screen.getByRole('button', { name: /TheBlackSword/ }))
       await waitFor(() => expect(mocks.compare).toHaveBeenCalled())
-      // (B's rotation played: a replay, though nothing of the team's was read)
-      expect(mocks.compare.mock.calls[0][0].replay).toBeTypeOf('function')
+      // (B's rotation played, though nothing of the team's was read; the pick plays it in the
+      // worker, from the rotation it is given)
+      expect(mocks.compare.mock.calls[0][0].rotation).toMatchObject(rotationB)
       const read = getItem.mock.calls.map(([key]) => String(key))
       expect(read.filter((key) => key.endsWith('_ui-b-rot'))).toEqual([])
     } finally {

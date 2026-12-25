@@ -67,7 +67,9 @@ import {
   EnemyChange,
   EnemyDefeatTime,
   EnemySummary,
+  partyMoveSx,
   sameRunEnemy,
+  useMemberDrag,
 } from '@genshin-optimizer/gi/ui'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import CalculateOutlinedIcon from '@mui/icons-material/CalculateOutlined'
@@ -112,6 +114,7 @@ import { useTranslation } from 'react-i18next'
 import { EnemySetup } from '../Enemy/EnemySetup'
 import { EnemyScopeContext, kqmEnemyTeam } from '../Enemy/enemyScope'
 import { FightTimeline } from '../Enemy/FightTimeline'
+import { MemberGrip } from '../Members/MemberGrip'
 import {
   BentoGrid,
   memberTileSx,
@@ -158,7 +161,7 @@ import { LiveTotal } from './LiveTotal'
 import { type Live, useLive, useNewLive, useWhenCalm } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberStatsDialog } from './MemberStatsDialog'
-import { ConsBadge, erPillSx } from './memberBadges'
+import { ConsBadge, erPillSx, KQM_LEVEL } from './memberBadges'
 import {
   AnimatedNumber,
   DrawnCheck,
@@ -484,7 +487,10 @@ export function KqmSettings({
   teamOpt: savedTeamOpt,
   setTeamOpt: saveTeamOpt,
   fight,
+  onMove,
 }: {
+  /** Puts the members in another order (`useMemberDrag`) */
+  onMove?: (members: string[]) => boolean
   /** The builds shown, in their fight (a Stygian boss: how long they take to defeat it) */
   fight?: FightTeam
   disabled?: boolean
@@ -507,6 +513,10 @@ export function KqmSettings({
   const database = useDatabase()
   const { gender } = useDBMeta()
   const titleId = useId()
+  const { partyProps, gripProps, headProps, movable } = useMemberDrag({
+    ids: members.map((m) => m.teamCharId),
+    onMove: disabled ? undefined : onMove,
+  })
   const [tab, setTab] = useState(0)
   // (a choice shows here at once; the team is saved, and the page around follows, once they pause)
   const [teamOpt, changeTeamOpt, saveChanges] = useAhead(
@@ -1131,242 +1141,266 @@ export function KqmSettings({
               {t('teamOpt.kqm.minEr', 'Min ER')}
             </FieldLabel>
           </Box>
-          {members.map(({ characterKey }, index) => {
-            const text = erText[characterKey] ?? ''
-            const invalid = erTextInvalid(text)
-            const runMinimum = runEr?.[characterKey]?.minimum
-            const estimate = kqmEnergyRequirement(kqm, characterKey)
-            const built =
-              runMinimum !== undefined &&
-              Number.isFinite(runMinimum) &&
-              Math.abs(runMinimum - estimate) >= 0.05
-                ? +runMinimum.toFixed(1)
-                : undefined
-            // (marked only when the invalid targets are what blocks Generate)
-            const missing =
-              problemIsEr &&
-              missingEr.some((m) => m.characterKey === characterKey)
-            const cons = kqmMemberConstellation(characterKey, kqm)
-            const standard = kqmConstellation(characterKey)
-            return (
-              <Box
-                key={characterKey}
-                sx={(theme) => ({
-                  ...memberGrid,
-                  position: 'relative',
-                  px: 1.5,
-                  py: 1,
-                  borderTop: index > 0 ? hairline : undefined,
-                  transition: 'background-color .15s',
-                  // the member's element along its edge on hover
-                  '&::before': {
-                    content: '""',
-                    position: 'absolute',
-                    left: 0,
-                    top: 8,
-                    bottom: 8,
-                    width: 2.5,
-                    borderRadius: 1,
-                    bgcolor: elementColor(theme, characterKey),
-                    transform: 'scaleY(0)',
-                    transition: `transform .25s ${ease.spring}`,
-                  },
-                  '& img': { transition: 'filter .2s' },
-                  [finePointer]: {
-                    '&:hover': { bgcolor: alpha(giTokens.parchment, 0.02) },
-                    '&:hover::before': { transform: 'none' },
-                    '&:hover img': { filter: 'brightness(1.12)' },
-                  },
-                })}
-              >
+          <Box
+            {...partyProps}
+            sx={{
+              ...partyMoveSx,
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr)',
+            }}
+          >
+            {members.map(({ characterKey, teamCharId }) => {
+              const text = erText[characterKey] ?? ''
+              const invalid = erTextInvalid(text)
+              const runMinimum = runEr?.[characterKey]?.minimum
+              const estimate = kqmEnergyRequirement(kqm, characterKey)
+              const built =
+                runMinimum !== undefined &&
+                Number.isFinite(runMinimum) &&
+                Math.abs(runMinimum - estimate) >= 0.05
+                  ? +runMinimum.toFixed(1)
+                  : undefined
+              // (marked only when the invalid targets are what blocks Generate)
+              const missing =
+                problemIsEr &&
+                missingEr.some((m) => m.characterKey === characterKey)
+              const cons = kqmMemberConstellation(characterKey, kqm)
+              const standard = kqmConstellation(characterKey)
+              return (
                 <Box
-                  sx={{
-                    gridArea: 'name',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1.25,
-                    minWidth: 0,
-                  }}
+                  key={characterKey}
+                  sx={(theme) => ({
+                    ...memberGrid,
+                    position: 'relative',
+                    px: 1.5,
+                    py: 1,
+                    borderTop: hairline,
+                    '&:first-of-type': { borderTopColor: 'transparent' },
+                    '[data-moving] > &&': { borderTopColor: tokens.hairline },
+                    '&&[data-dragged]': { bgcolor: tokens.panel },
+                    transition: 'background-color .15s',
+                    // the member's element along its edge on hover
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      left: 0,
+                      top: 8,
+                      bottom: 8,
+                      width: 2.5,
+                      borderRadius: 1,
+                      bgcolor: elementColor(theme, characterKey),
+                      transform: 'scaleY(0)',
+                      transition: `transform .25s ${ease.spring}`,
+                    },
+                    '& img': { transition: 'filter .2s' },
+                    [finePointer]: {
+                      '&:hover': { bgcolor: alpha(giTokens.parchment, 0.02) },
+                      '&:hover::before': { transform: 'none' },
+                      '&:hover img': { filter: 'brightness(1.12)' },
+                    },
+                  })}
                 >
-                  <MemberAvatar characterKey={characterKey} size={32} />
-                  <Typography sx={{ fontSize: 14, fontWeight: 600 }} noWrap>
-                    <CharacterName
+                  <Box
+                    {...headProps(teamCharId)}
+                    sx={{
+                      gridArea: 'name',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1.25,
+                      minWidth: 0,
+                      ...(movable && {
+                        [finePointer]: { cursor: 'grab', userSelect: 'none' },
+                      }),
+                    }}
+                  >
+                    {members.length > 1 && (
+                      <MemberGrip
+                        characterKey={characterKey}
+                        {...gripProps(teamCharId)}
+                      />
+                    )}
+                    <MemberAvatar characterKey={characterKey} size={32} />
+                    <Typography sx={{ fontSize: 14, fontWeight: 600 }} noWrap>
+                      <CharacterName
+                        characterKey={characterKey}
+                        gender={gender}
+                      />
+                    </Typography>
+                    <Box sx={{ ml: 'auto', pl: 0.5, display: 'flex' }}>
+                      <KqmMemberLock
+                        compact
+                        characterKey={characterKey}
+                        members={members}
+                        kqm={kqm}
+                        setTeamOpt={setTeamOpt}
+                      />
+                    </Box>
+                  </Box>
+                  <Box sx={{ gridArea: 'cons', minWidth: 0 }}>
+                    <KqmConstellationSelect
+                      value={cons}
+                      standard={standard}
                       characterKey={characterKey}
-                      gender={gender}
+                      onChange={(value) =>
+                        setTeamOpt((o) => {
+                          const settings = (o.kqm ??= { ...defaultTeamOptKqm })
+                          const next = { ...(settings.constellations ?? {}) }
+                          if (value === standard) delete next[characterKey]
+                          else next[characterKey] = value
+                          settings.constellations = Object.keys(next).length
+                            ? next
+                            : undefined
+                        })
+                      }
                     />
-                  </Typography>
-                  <Box sx={{ ml: 'auto', pl: 0.5, display: 'flex' }}>
-                    <KqmMemberLock
-                      compact
+                  </Box>
+                  <Box sx={{ gridArea: 'arts', minWidth: 0 }}>
+                    <KqmMemberStandard
                       characterKey={characterKey}
-                      members={members}
+                      members={memberKeys}
                       kqm={kqm}
+                      builds={runBuilds}
                       setTeamOpt={setTeamOpt}
                     />
                   </Box>
-                </Box>
-                <Box sx={{ gridArea: 'cons', minWidth: 0 }}>
-                  <KqmConstellationSelect
-                    value={cons}
-                    standard={standard}
-                    characterKey={characterKey}
-                    onChange={(value) =>
-                      setTeamOpt((o) => {
-                        const settings = (o.kqm ??= { ...defaultTeamOptKqm })
-                        const next = { ...(settings.constellations ?? {}) }
-                        if (value === standard) delete next[characterKey]
-                        else next[characterKey] = value
-                        settings.constellations = Object.keys(next).length
-                          ? next
-                          : undefined
-                      })
-                    }
-                  />
-                </Box>
-                <Box sx={{ gridArea: 'arts', minWidth: 0 }}>
-                  <KqmMemberStandard
-                    characterKey={characterKey}
-                    members={memberKeys}
-                    kqm={kqm}
-                    builds={runBuilds}
-                    setTeamOpt={setTeamOpt}
-                  />
-                </Box>
-                <Box sx={{ gridArea: 'er', minWidth: 0 }}>
-                  {kqm.energySource === 'calculator' ? (
-                    <Tooltip
-                      arrow
-                      title={
-                        erUpdating
-                          ? t(
-                              'teamOpt.kqm.erUpdating',
-                              'Working out ER for the rotation…'
-                            )
-                          : built !== undefined
-                            ? t('teamOpt.kqm.erAutoBuilt', {
-                                defaultValue:
-                                  'What the generated builds need, with their own weapons and CRIT Rate (Favonius triggers on CRIT hits). Estimated before the run: {{estimate}}%.',
-                                estimate,
-                              })
-                            : favoniusInPlay
-                              ? t(
-                                  'teamOpt.kqm.erAutoTargetFavonius',
-                                  'Worked out by the ER calculator for this rotation, with Favonius at 50% CRIT Rate. The run works it out again with each build’s weapon and CRIT Rate. Choose Manual to type your own.'
-                                )
-                              : t(
-                                  'teamOpt.kqm.erAutoTarget',
-                                  'Worked out by the ER calculator for this rotation, and again for each weapon a build tries. Choose Manual to type your own.'
-                                )
-                      }
-                    >
-                      <Box
-                        component="span"
-                        tabIndex={0}
-                        aria-label={t('teamOpt.kqm.erInput', {
-                          defaultValue: '{{character}} minimum ER (%)',
-                          character: characterKey,
-                        })}
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'flex-end',
-                          gap: 0.5,
-                          height: 36,
-                          px: { xs: 1, sm: 1.25 },
-                          borderRadius: tokens.radius.control,
-                          fontSize: 14,
-                          fontWeight: 600,
-                          color: 'text.secondary',
-                          bgcolor: tokens.inset,
-                          cursor: 'default',
-                          ...numSx,
-                          ...focusSx,
-                        }}
+                  <Box sx={{ gridArea: 'er', minWidth: 0 }}>
+                    {kqm.energySource === 'calculator' ? (
+                      <Tooltip
+                        arrow
+                        title={
+                          erUpdating
+                            ? t(
+                                'teamOpt.kqm.erUpdating',
+                                'Working out ER for the rotation…'
+                              )
+                            : built !== undefined
+                              ? t('teamOpt.kqm.erAutoBuilt', {
+                                  defaultValue:
+                                    'What the generated builds need, with their own weapons and CRIT Rate (Favonius triggers on CRIT hits). Estimated before the run: {{estimate}}%.',
+                                  estimate,
+                                })
+                              : favoniusInPlay
+                                ? t(
+                                    'teamOpt.kqm.erAutoTargetFavonius',
+                                    'Worked out by the ER calculator for this rotation, with Favonius at 50% CRIT Rate. The run works it out again with each build’s weapon and CRIT Rate. Choose Manual to type your own.'
+                                  )
+                                : t(
+                                    'teamOpt.kqm.erAutoTarget',
+                                    'Worked out by the ER calculator for this rotation, and again for each weapon a build tries. Choose Manual to type your own.'
+                                  )
+                        }
                       >
                         <Box
                           component="span"
-                          sx={{
-                            ...type.label,
-                            mr: 'auto',
-                            display: { sm: 'none' },
-                          }}
-                        >
-                          {t('teamOpt.kqm.erShort', 'ER')}
-                        </Box>
-                        {erUpdating ? '…' : (built ?? (text || KQM_ER_DEFAULT))}
-                        <Box component="span" sx={type.label}>
-                          %
-                        </Box>
-                      </Box>
-                    </Tooltip>
-                  ) : (
-                    <Tooltip
-                      arrow
-                      title={
-                        invalid
-                          ? t('teamOpt.kqm.erInvalid', 'Enter 100 or more')
-                          : ''
-                      }
-                    >
-                      <TextField
-                        size="small"
-                        fullWidth
-                        value={text}
-                        error={invalid}
-                        placeholder={`${KQM_ER_DEFAULT}`}
-                        onChange={(e) => setEr(characterKey, e.target.value)}
-                        inputProps={{
-                          inputMode: 'decimal',
-                          'aria-label': t('teamOpt.kqm.erInput', {
+                          tabIndex={0}
+                          aria-label={t('teamOpt.kqm.erInput', {
                             defaultValue: '{{character}} minimum ER (%)',
                             character: characterKey,
-                          }),
-                        }}
-                        InputProps={{
-                          startAdornment: (
-                            <InputAdornment
-                              position="start"
-                              sx={{ display: { sm: 'none' } }}
-                            >
-                              <Box component="span" sx={type.label}>
-                                {t('teamOpt.kqm.erShort', 'ER')}
-                              </Box>
-                            </InputAdornment>
-                          ),
-                          endAdornment: (
-                            <InputAdornment position="end">%</InputAdornment>
-                          ),
-                        }}
-                        sx={(theme) => ({
-                          ...compactFieldSx,
-                          '& .MuiInputBase-root': {
-                            fontSize: 14,
+                          })}
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            gap: 0.5,
+                            height: 36,
                             px: { xs: 1, sm: 1.25 },
-                          },
-                          '& .MuiInputAdornment-positionStart': {
-                            mr: { xs: 0.5, sm: 1 },
-                          },
-                          '& .MuiInputBase-input': {
-                            py: 0.875,
-                            textAlign: 'right',
+                            borderRadius: tokens.radius.control,
+                            fontSize: 14,
+                            fontWeight: 600,
+                            color: 'text.secondary',
+                            bgcolor: tokens.inset,
+                            cursor: 'default',
                             ...numSx,
-                          },
-                          ...(missing && {
-                            '& .MuiOutlinedInput-notchedOutline': {
-                              borderColor: alpha(
-                                theme.palette.warning.main,
-                                0.55
-                              ),
+                            ...focusSx,
+                          }}
+                        >
+                          <Box
+                            component="span"
+                            sx={{
+                              ...type.label,
+                              mr: 'auto',
+                              display: { sm: 'none' },
+                            }}
+                          >
+                            {t('teamOpt.kqm.erShort', 'ER')}
+                          </Box>
+                          {erUpdating
+                            ? '…'
+                            : (built ?? (text || KQM_ER_DEFAULT))}
+                          <Box component="span" sx={type.label}>
+                            %
+                          </Box>
+                        </Box>
+                      </Tooltip>
+                    ) : (
+                      <Tooltip
+                        arrow
+                        title={
+                          invalid
+                            ? t('teamOpt.kqm.erInvalid', 'Enter 100 or more')
+                            : ''
+                        }
+                      >
+                        <TextField
+                          size="small"
+                          fullWidth
+                          value={text}
+                          error={invalid}
+                          placeholder={`${KQM_ER_DEFAULT}`}
+                          onChange={(e) => setEr(characterKey, e.target.value)}
+                          inputProps={{
+                            inputMode: 'decimal',
+                            'aria-label': t('teamOpt.kqm.erInput', {
+                              defaultValue: '{{character}} minimum ER (%)',
+                              character: characterKey,
+                            }),
+                          }}
+                          InputProps={{
+                            startAdornment: (
+                              <InputAdornment
+                                position="start"
+                                sx={{ display: { sm: 'none' } }}
+                              >
+                                <Box component="span" sx={type.label}>
+                                  {t('teamOpt.kqm.erShort', 'ER')}
+                                </Box>
+                              </InputAdornment>
+                            ),
+                            endAdornment: (
+                              <InputAdornment position="end">%</InputAdornment>
+                            ),
+                          }}
+                          sx={(theme) => ({
+                            ...compactFieldSx,
+                            '& .MuiInputBase-root': {
+                              fontSize: 14,
+                              px: { xs: 1, sm: 1.25 },
                             },
-                          }),
-                        })}
-                      />
-                    </Tooltip>
-                  )}
+                            '& .MuiInputAdornment-positionStart': {
+                              mr: { xs: 0.5, sm: 1 },
+                            },
+                            '& .MuiInputBase-input': {
+                              py: 0.875,
+                              textAlign: 'right',
+                              ...numSx,
+                            },
+                            ...(missing && {
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                borderColor: alpha(
+                                  theme.palette.warning.main,
+                                  0.55
+                                ),
+                              },
+                            }),
+                          })}
+                        />
+                      </Tooltip>
+                    )}
+                  </Box>
                 </Box>
-              </Box>
-            )
-          })}
+              )
+            })}
+          </Box>
         </Box>
         <EnemyScopeContext.Provider value="kqm">
           <EnemySetup teamId={teamId} fight={fight} disabled={disabled} />
@@ -2239,7 +2273,13 @@ function KqmPreliminary({
       {final ? (
         <DrawnCheck size={18} />
       ) : (
-        <CircularProgress size={14} thickness={5} sx={{ color: tone }} />
+        // (turning only: its shrinking arc would draw the page on every frame of a run)
+        <CircularProgress
+          disableShrink
+          size={14}
+          thickness={5}
+          sx={{ color: tone }}
+        />
       )}
       <Typography sx={{ ...type.body, fontWeight: 600, color: tone }}>
         {final
@@ -3290,6 +3330,12 @@ function KqmResultsView({
         buffs={[]}
         onField={runSettings.onField}
         damage={false}
+        characterOf={(m) => ({
+          level: KQM_LEVEL,
+          constellation:
+            view.constellations[m.characterKey] ??
+            kqmMemberConstellation(m.characterKey, runSettings.kqm),
+        })}
         buildOf={(m) => {
           const build = view.builds[m.characterKey]
           return build ? (

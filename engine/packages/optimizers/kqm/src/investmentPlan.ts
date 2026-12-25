@@ -60,6 +60,8 @@ export interface InvestmentPath extends InvestmentState {
   unmet?: boolean
   /** Who misses a requirement */
   unmetMembers?: CharacterKey[]
+  /** Someone misses a requirement they meet in the starting team: ranked below the others */
+  newlyUnmet?: boolean
   point?: ConsPoint
 }
 
@@ -224,6 +226,11 @@ export async function planInvestments({
   const consRoom = rawRoom.map((r) => Math.min(r, budget))
   const sigRoom = rawSigRoom.map((r) => Math.min(r, budget))
 
+  const shortBefore = new Set(basePoint?.unmetMembers)
+  const newlyUnmet = ({ unmet, unmetMembers }: InvestmentEval) =>
+    !!unmet &&
+    (unmetMembers?.some((ck) => !shortBefore.has(ck)) ?? !basePoint?.unmet)
+
   const toPath = (
     state: InvestmentState,
     cost: number,
@@ -244,6 +251,7 @@ export async function planInvestments({
       rotationText: ev.rotationText,
       unmet: ev.unmet,
       unmetMembers: ev.unmetMembers,
+      newlyUnmet: newlyUnmet(ev),
       point: ev.point,
     }
   }
@@ -446,7 +454,7 @@ export async function planInvestments({
     const tie = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
     pending.sort((a, b) => b.guess - a.guess || tie(a.key, b.key))
     const byOrder = (a: InvestmentPath, b: InvestmentPath) =>
-      Number(!!a.unmet) - Number(!!b.unmet) ||
+      Number(!!a.newlyUnmet) - Number(!!b.newlyUnmet) ||
       b.dps - a.dps ||
       tie(investmentStateKey(a), investmentStateKey(b))
     // No combination needs a single at its own cost. When the singles alone
@@ -485,7 +493,7 @@ export async function planInvestments({
       if (isCancelled()) return undefined
       const bar = evaluated[topK - 1]
       const floor =
-        !complete && bar && !bar.unmet
+        !complete && bar && !bar.newlyUnmet
           ? bar.dps * (1 - margin)
           : Number.NEGATIVE_INFINITY
       const wave = pending
@@ -507,7 +515,7 @@ export async function planInvestments({
     // here does as well (the estimates passed those steps over, or a search found weaker builds
     // for them), measure the steps up from that best, starting from its builds, closest first.
     const atLeast = (a: InvestmentPath, b: InvestmentPath) =>
-      !!a.unmet === !!b.unmet ? a.dps >= b.dps : !a.unmet
+      !!a.newlyUnmet === !!b.newlyUnmet ? a.dps >= b.dps : !a.newlyUnmet
     if (
       cost > 1 &&
       lastBest.cost === cost - 1 &&
@@ -560,15 +568,15 @@ export async function planInvestments({
           state,
           key: investmentStateKey(state),
           guess: state.dps,
-          unmet: !!state.unmet,
+          newlyUnmet: !!state.newlyUnmet,
         })),
         ...pending
           .filter((c) => !measured.has(c.key))
-          .map((c) => ({ ...c, unmet: false })),
+          .map((c) => ({ ...c, newlyUnmet: false })),
       ]
         .sort(
           (a, b) =>
-            Number(a.unmet) - Number(b.unmet) ||
+            Number(a.newlyUnmet) - Number(b.newlyUnmet) ||
             b.guess - a.guess ||
             tie(a.key, b.key)
         )

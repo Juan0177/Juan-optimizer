@@ -90,12 +90,12 @@ export function createNightsoulPoll(
       reportedConsumption.delete(m)
       previousNightsoul.set(m, next)
     }
-    push(frame + 1, () => pollNightsoul(frame + 1))
+    push(frame + 1, pollNightsoul)
   }
   if (natlan) {
     for (const m of members)
       ctxAt(0, m).buff(m, ['ObsidianCodex', '4NightsoulConsume'], '', 0, 0)
-    push(0, () => pollNightsoul(0))
+    push(0, pollNightsoul)
   }
   return nightsoulSpans
 }

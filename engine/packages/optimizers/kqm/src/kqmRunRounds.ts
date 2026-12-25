@@ -10,18 +10,14 @@ import {
   yieldTask,
 } from '@genshin-optimizer/gi/solver'
 import type { KqmRunRequest } from './kqm'
-import {
-  buildId,
-  estimateKqmCatchUp,
-  kqmSetsId,
-  kqmValues,
-  optionOrder,
-} from './kqmArtifacts'
+import { buildId, kqmSetsId, kqmValues } from './kqmArtifacts'
 import type { Roughly } from './kqmOwnPlays'
+import type { KqmRunCatchUp } from './kqmRunCatchUp'
 import { createKqmRunContenders } from './kqmRunContenders'
 import type { KqmRunProblems } from './kqmRunProblems'
 import type { Counter, FoundBuild, KqmRunSearches } from './kqmRunSearches'
 import type { KqmRunSettings } from './kqmRunSettings'
+import type { KqmRunSettling } from './kqmRunSettling'
 import { createProblemScreener, setCombos } from './kqmScreen'
 import {
   CRIT_ROUNDS,
@@ -48,7 +44,16 @@ export function createKqmRunRounds(
   runSettings: KqmRunSettings,
   runProblems: KqmRunProblems,
   runSearches: KqmRunSearches,
-  { isCancelled }: { isCancelled: NonNullable<KqmRunRequest['isCancelled']> }
+  { settleShort, settleTeammates, teamScore }: KqmRunSettling,
+  { asWorn, roughRows, withCatchUp }: KqmRunCatchUp,
+  {
+    isCancelled,
+    playAhead,
+  }: {
+    isCancelled: NonNullable<KqmRunRequest['isCancelled']>
+    /** A replay follows the rounds: the builds as they are, played meanwhile */
+    playAhead?: () => void
+  }
 ) {
   const { calculator, kqm, optimized, tick } = runSettings
   const {
@@ -73,7 +78,6 @@ export function createKqmRunRounds(
     rankings,
     searchArtifacts,
     searchWith,
-    settleTeammates,
     settled,
     soFar,
     weaponScreens,
@@ -125,7 +129,7 @@ export function createKqmRunRounds(
     const withCurrentSets: ReturnType<typeof searchArtifacts>[] = []
     const screens: { weapon: KqmWeapon; score: Score; problem: Problem }[] = []
     const rawScreened: { weapon: KqmWeapon; score: Score }[] | undefined =
-      effort.quick && !narrowed.value ? [] : undefined
+      effort.settling && !narrowed.value ? [] : undefined
     // Keep a bounded prefetch window ahead of the loop so builder workers stay saturated
     // without queueing dozens of cloned `problemSettings.attacks` payloads in memory at once.
     const PREFETCH = 8
@@ -169,7 +173,7 @@ export function createKqmRunRounds(
         current,
         spaceMains
       )(current.sets)
-      const factor = ownPlays.factor(ck, { weapon }) ?? 1
+      const factor = ownPlays.factor(ck, { weapon }, state) ?? 1
       const score = { total: total * factor, deficit }
       screens[index] = { weapon, score, problem }
       const found = searchWith(ck, weapon, state, problem, {
@@ -221,13 +225,14 @@ export function createKqmRunRounds(
     }
     const judged = await judgeRough(
       ck,
+      state,
       [...tops.values()],
       async ({ build: { weapon, sets } }) =>
         (
           await searchArtifacts(ck, weapon, state, {
             setsList: [sets],
             setsKept: 1,
-            itself: true,
+            itself: 'gear',
           })
         )[0]
     )
@@ -259,40 +264,47 @@ export function createKqmRunRounds(
   /**
    * Whether the builds as they are leave an ER target short, with a Favonius held: its holder's
    * CRIT moves the targets (`filtersFor`), so a build a round took on can leave itself or a
-   * teammate short. With the ER calculator a member's problem checks every member's target.
+   * teammate short.
    */
-  const shortOfEr = async () => {
-    if (
-      !calculator.value ||
-      !Object.values(builds).some((b) => isFavonius(b?.weapon.key))
+  const shortOfEr = async () =>
+    !!calculator.value &&
+    Object.values(builds).some((b) => isFavonius(b?.weapon.key)) &&
+    ((await teamScore(builds))?.deficit ?? 0) > DEFICIT_TOL
+  /** Whether `ck` has chosen its build with the others' as they are */
+  const hasChosen = (ck: CharacterKey) =>
+    settled[ck] !== undefined &&
+    optimized.every(
+      ({ characterKey: other }) =>
+        other === ck || (lastChange[other] ?? 0) <= settled[ck]!
     )
-      return false
-    const ck = optimized.find(
-      ({ characterKey: k }) =>
-        builds[k] && (!refitted || refitted.has(k)) && !keptMembers.has(k)
-    )?.characterKey
-    if (!ck) return false
-    const problem = await problemFor(ck, builds[ck]!.weapon, builds)
-    return (
-      !!problem &&
-      scoreOf(problem, kqmValues(builds[ck]!)).deficit > DEFICIT_TOL
-    )
-  }
   /**
    * Rounds `first` to `last` at most, until one changes no build; past `last`, while the builds a
-   * round changed are short of an ER target (`shortOfEr`), `CRIT_ROUNDS` more at most.
-   * `between`: after a round that changed builds, before the next.
+   * round changed are short of an ER target (`shortOfEr`), `CRIT_ROUNDS` more at most. From the
+   * second one a member who is short goes first: the first one would make up for it otherwise, often
+   * with a weapon that costs the team far more.
+   * `afterFirst`: after round 1, when it changed builds
    */
   const descend = async (
     first: number,
     last: number,
-    between?: (round: number) => Promise<unknown> | void
+    afterFirst?: () => Promise<unknown>
   ) => {
     let end = last
     for (let round = first; round <= end; round++) {
       descent.rounds = round
+      // (each builder takes in a new play before its first problem: the next ones along with it)
+      const [{ characterKey: starts }] = optimized
+      let started = false
+      if (round > 1 && !hasChosen(starts))
+        void prebuild(starts, builds)(() => started)
+      const short = round > 1 ? await settleShort() : []
+      started = true
+      const turns = [
+        ...optimized.filter((m) => short.includes(m.characterKey)),
+        ...optimized.filter((m) => !short.includes(m.characterKey)),
+      ]
       let changed = false
-      for (const [i, m] of optimized.entries()) {
+      for (const [i, m] of turns.entries()) {
         const ck = m.characterKey
         // (members refitted or kept: the others keep their builds)
         if ((refitted && !refitted.has(ck)) || keptMembers.has(ck)) continue
@@ -304,27 +316,23 @@ export function createKqmRunRounds(
         const turn = {
           characterKey: ck,
           ...(first && {
-            found: optimized.slice(0, i).map((m) => m.characterKey),
+            found: turns.slice(0, i).map((m) => m.characterKey),
           }),
         }
         await progress.report(turn)
         if (isCancelled()) throw new TeamOptCancelled()
-        const known =
-          settled[ck] !== undefined &&
-          optimized.every(
-            ({ characterKey: other }) =>
-              other === ck || (lastChange[other] ?? 0) <= settled[ck]!
-          )
         if (
-          known &&
+          hasChosen(ck) &&
           weaponsFor(ck, builds).some((w) => w.key === builds[ck]!.weapon.key)
         )
           continue
+        // (the last one seldom changes its build again)
+        if (round > 1 && i === turns.length - 1) playAhead?.()
         const before = builds[ck]!
         const own = problemFor(ck, before.weapon, builds)
         own.catch(() => undefined)
         // (from the second round, when builds mostly stay: see `prebuild`)
-        const next = optimized[(i + 1) % steps].characterKey
+        const next = turns[(i + 1) % steps].characterKey
         const best = await memberStep(
           ck,
           builds,
@@ -355,6 +363,7 @@ export function createKqmRunRounds(
         const score = taken?.score ?? beforeScore
         if (score) {
           descent.lastDescendScore = score
+          descent.lastDescendOf = problem && { problem, build: builds[ck]! }
           noteScore(ck, score)
         }
         if (taken && buildId(taken.build) !== buildId(before)) {
@@ -363,11 +372,13 @@ export function createKqmRunRounds(
           delete settled[ck]
         } else settled[ck] = descent.changes
       }
-      if (effort.quick && !narrowed.value) await narrowToContenders()
+      if (effort.settling && !narrowed.value) await narrowToContenders()
       if (!changed) break
       if (round === end && end < last + CRIT_ROUNDS && (await shortOfEr()))
         end++
-      if (round < end) await between?.(round)
+      if (round === end) break
+      if (round === 1 && afterFirst) await afterFirst()
+      else playAhead?.()
     }
   }
 
@@ -446,6 +457,8 @@ export function createKqmRunRounds(
         total,
         deficit: chosenMissed.reduce((sum, miss) => sum + miss, 0),
       }
+      // (while it settles, the rankings are there for the better teams they tell of)
+      const toWin = effort.settling ? chosen : undefined
       const meetsAsChosen = (score: Score) =>
         score.deficit <= chosen.deficit + DEFICIT_TOL
       // (the rounds keep a build that a search from scratch may not find again: the row with the
@@ -503,6 +516,7 @@ export function createKqmRunRounds(
         setsList: allSets,
         setsKept: allSets.length,
         counter: setsSearched,
+        every: true,
       })
       bySetsFound.catch(() => undefined)
       type WeaponFound = {
@@ -533,6 +547,7 @@ export function createKqmRunRounds(
             })
           const [top] = await judgeRough(
             ck,
+            builds,
             await search({ [ck]: { weapon: true } }),
             async () => (await search())[0],
             chosen
@@ -541,13 +556,11 @@ export function createKqmRunRounds(
           // searched again)
           const withTeam =
             top &&
-            (await settleTeammates(ck, top.build, builds, { rough: top.rough }))
-          if (withTeam && top.rough)
-            withTeam.score = {
-              ...withTeam.score,
-              total:
-                withTeam.score.total * (ownPlays.factor(ck, top.build) ?? 1),
-            }
+            (await settleTeammates(ck, top.build, builds, {
+              rough: top.rough,
+              found: top,
+              than: toWin,
+            }))
           byWeaponResults[idx] = withTeam ? { ...top, ...withTeam } : top
           await optionDone(WEAPON_OPTION)
         }
@@ -578,7 +591,7 @@ export function createKqmRunRounds(
             {
               ...builds,
               ...top.team,
-              [ck]: { ...best, sets: top.build.sets },
+              [ck]: asWorn(ck, top.build),
             },
             { roughly: top.rough && roughly }
           )
@@ -596,7 +609,7 @@ export function createKqmRunRounds(
             enqueueOption(i + PREFETCH)
             await tick()
             const made = option(top, own)
-            if (top.rough) roughOptions.add(made)
+            if (top.rough) roughRows.add(made)
             if (weapons && i >= compareFrom) made.compare = true
             options.push(made)
           } else {
@@ -605,12 +618,13 @@ export function createKqmRunRounds(
         }
         return options
       }
-      const roughOptions = new Set<KqmOption>()
       // (a set that changes the play changes what the teammates need)
       const settledSets = await runBounded(
         (await bySetsFound).map((top) => async (): Promise<WeaponFound> => {
           const withTeam = await settleTeammates(ck, top.build, builds, {
             rough: top.rough,
+            found: top,
+            than: toWin,
           })
           return withTeam ? { ...top, ...withTeam } : top
         }),
@@ -621,40 +635,9 @@ export function createKqmRunRounds(
       for (let n = setsSearched.done; n < allSets.length; n++) optionDone(1)
       await byWeaponAll
       const byWeapon = await optionsOf(byWeaponResults.map(keptIfBetter), true)
-      const withCatchUp = async (options: KqmOption[]) => {
-        options.sort(optionOrder)
-        // (every option against the ranking's best: one measure that reads the same on every row)
-        const best = options[0]
-        for (let i = 1; i < options.length; i++) {
-          await tick()
-          const current = options[i]
-          if (!best || current.unmet || best.unmet) continue
-          const rough = roughOptions.has(current)
-          const factor = rough ? (ownPlays.factor(ck, current) ?? 1) : 1
-          const own = await problemFor(
-            ck,
-            current.weapon,
-            {
-              ...builds,
-              ...current.team,
-              [ck]: { ...builds[ck]!, sets: current.sets },
-            },
-            { roughly: rough ? roughly : undefined }
-          )
-          if (!own) continue
-          current.behind = estimateKqmCatchUp(current, best.total, (values) => {
-            const score = scoreOf(own, values)
-            return {
-              total: score.total * factor,
-              valid: meetsAsChosen(score),
-            }
-          })
-        }
-        return options
-      }
       return {
-        sets: await withCatchUp(bySets),
-        weapons: await withCatchUp(byWeapon),
+        sets: await withCatchUp(ck, bySets),
+        weapons: await withCatchUp(ck, byWeapon),
       }
     }
     const ranked = await Promise.all(

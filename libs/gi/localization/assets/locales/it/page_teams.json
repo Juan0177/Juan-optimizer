@@ -25,7 +25,9 @@
     "dpsUnit": "DPS",
     "kqmTab": "KQM",
     "optimize": "Ottimizza",
-    "teamOptimize": "Ottimizza squadra"
+    "teamOptimize": "Ottimizza squadra",
+    "moveMember": "Trascina per spostare nella squadra",
+    "membersMoved": "{{team}} ora è {{members}}"
   },
   "empty": {
     "create": "Crea una squadra",

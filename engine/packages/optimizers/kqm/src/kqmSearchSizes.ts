@@ -14,36 +14,45 @@ import { betterScore, compareScores } from '@genshin-optimizer/gi/solver'
  */
 
 /**
- * A quick search's contenders per member after the first round (not `TeamOptKqm.fullSearch`): its best
- * screened weapons, 4-piece sets and 2-piece bonuses, besides what its build holds
+ * The contenders a run settles on, per member after the first round: its best screened weapons,
+ * 4-piece sets and 2-piece bonuses, besides what its build holds
  */
-export const QUICK_WEAPONS = 8
+export const CONTENDER_WEAPONS = 8
 
-export const QUICK_FOUR = 8
+export const CONTENDER_FOUR = 8
 
-export const QUICK_TWO_CLASSES = 7
+export const CONTENDER_TWO_CLASSES = 7
 
-/** …and any other within this share of the best screened total, up to `QUICK_MOST` */
-const QUICK_MARGIN = 0.06
+/** …and any other within this share of the best screened total, up to `CONTENDERS_MOST` */
+const CONTENDER_MARGIN = 0.06
 
-const QUICK_MOST = 12
+const CONTENDERS_MOST = 12
 
 /**
  * Sets and weapons whose effects reach the team (their sheets' team buffs): worth little to a
- * member while a teammate's gives the same, so a quick search never leaves them out (a later round
+ * member while a teammate's gives the same, so they always stay contenders (a later round
  * may hand one over)
  */
 export const teamSet = (k: string) =>
   !!artifactData(k as ArtifactSetKey)?.teamBuff
 
 export const teamWeapon = (k: string) => !!weaponData(k as WeaponKey)?.teamBuff
+/** The stats a weapon raises, its wielder's or its teammates' */
+export function weaponStats(k: string): ReadonlySet<string> {
+  const { premod, total, teamBuff } = weaponData(k as WeaponKey) ?? {}
+  return new Set(
+    [premod, total, teamBuff?.premod, teamBuff?.total].flatMap((stats) =>
+      Object.keys(stats ?? {})
+    )
+  )
+}
 /** A weapon that raises the Energy Recharge of its wielder's teammates */
 export const sharesEnergyRecharge = (k: string) => {
   const { premod, total } = weaponData(k as WeaponKey)?.teamBuff ?? {}
   return !!(premod?.enerRech_ ?? total?.enerRech_)
 }
 
-/** The best `few`, and any other within `QUICK_MARGIN` of the best's total, up to `QUICK_MOST` */
+/** The best `few`, and any other within `CONTENDER_MARGIN` of the best's total, up to `CONTENDERS_MOST` */
 export function contendersOf<T>(
   sorted: { item: T; score: KqmScore }[],
   few: number
@@ -52,14 +61,15 @@ export function contendersOf<T>(
   return sorted
     .filter(
       ({ score }, i) =>
-        i < few || (i < QUICK_MOST && score.total >= best * (1 - QUICK_MARGIN))
+        i < few ||
+        (i < CONTENDERS_MOST && score.total >= best * (1 - CONTENDER_MARGIN))
     )
     .map(({ item }) => item)
 }
 
 /**
- * The screen Quick narrows a member's weapons to (`contendersOf`), best first: each weapon's best
- * build found in its step (with the member's current sets, or in its full search), else its score
+ * The screen a member's weapons are narrowed by (`contendersOf`), best first: each weapon's best
+ * build found in its step (with the member's current sets, or any), else its score
  * with the current artifacts, which a weapon that wants other substats (a non-ER one after an ER
  * one) never reaches
  */
@@ -170,11 +180,33 @@ export const ENERGY_PAIR_WEAPONS = 4
 /** Top Energy-relevant weapons tried on a second short teammate when multiple teammates fall short */
 export const ENERGY_CASCADE_WEAPONS = 2
 
-/** Team-Energy weapons a teammate tries for a member short of its own ER (Full only) */
+/** Team-Energy weapons a teammate tries for a member short of its own ER */
 export const TEAM_RELIEF_WEAPONS = 2
 
 /** Searches again for a settled Favonius holder whose build misses the requirement its CRIT sets */
 export const SETTLE_AGAIN = 2
+
+/** The builds of a Favonius holder tried with more CRIT Rate for the team's Energy */
+export const CRIT_STEPS = 4
+/** …and how often a better one is taken in a row */
+export const CRIT_TUNES = 3
+
+/** The ranked options so near the team's best, or above it, that they are played themselves */
+export const NEAR_SHARE = 0.006
+export const NEAR_OPTIONS = 8
+/**
+ * …and the kinds of gear this near that play otherwise (other Max HP, heals or an extra hit): the
+ * best option of each is played itself, and the others of its kind count as it does. A play that
+ * tells about this many others pays off further behind.
+ */
+export const NEAR_KIND = 0.016
+export const NEAR_ALIKE = 4
+export const NEAR_ALIKE_KIND = 0.06
+export const NEAR_KINDS = 8
+/** The sets handed to a teammate that come as near, played themselves */
+export const NEAR_HAND_OVERS = 2
+/** The better teams of one kind played themselves at most, until one of them holds */
+export const OWN_PLAYS_TRIED = 6
 
 /** Rounds after a ranked option is taken, at most */
 export const ADOPT_ROUNDS = 2

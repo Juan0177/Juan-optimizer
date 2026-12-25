@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VirtualGrid } from './VirtualGrid'
 
@@ -62,6 +62,49 @@ describe('VirtualGrid', () => {
     scrollTo(20000)
     rerender(grid(ids.slice(0, 6)))
     expect(shown()).toEqual(['id 4', 'id 5'])
+  })
+
+  it('keeps its cards from being what the browser holds the scroll place by', () => {
+    const { container } = render(
+      <VirtualGrid ids={ids} minWidth={240} rowHeight={100}>
+        {(id) => <span>{id}</span>}
+      </VirtualGrid>
+    )
+    const grid = container.firstChild as HTMLElement
+    expect(getComputedStyle(grid).getPropertyValue('overflow-anchor')).toBe(
+      'none'
+    )
+  })
+
+  it('keeps the pointer off the cards while it scrolls, but not a click', () => {
+    vi.useFakeTimers()
+    const onClick = vi.fn()
+    const { container } = render(
+      <VirtualGrid ids={ids} minWidth={240} rowHeight={100}>
+        {(id) => (
+          <button type="button" onClick={() => onClick(id)}>
+            {id}
+          </button>
+        )}
+      </VirtualGrid>
+    )
+    const shield = container.querySelector<HTMLElement>('[aria-hidden]')!
+    expect(shield.style.display).toBe('none')
+    scrollTo(20)
+    expect(shield.style.display).toBe('block')
+    act(() => void vi.advanceTimersByTime(100))
+    scrollTo(40)
+    act(() => void vi.advanceTimersByTime(100))
+    expect(shield.style.display).toBe('block')
+    act(() => void vi.advanceTimersByTime(20))
+    expect(shield.style.display).toBe('none')
+
+    scrollTo(60)
+    document.elementFromPoint = () => screen.getByText('id 2')
+    fireEvent.click(shield)
+    expect(onClick.mock.calls).toEqual([['id 2']])
+    expect(shield.style.display).toBe('none')
+    vi.useRealTimers()
   })
 
   it('has one column for cards of any width', () => {

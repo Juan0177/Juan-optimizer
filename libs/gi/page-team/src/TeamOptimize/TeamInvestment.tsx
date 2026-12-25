@@ -1335,7 +1335,7 @@ export function TeamInvestment({
   // Best single +1 pull upgrade (to subtly highlight on the per-member strip)
   const bestSingleId = useMemo(() => {
     const top1 = plan?.byBudget[1]?.[0]
-    if (!top1 || top1.unmet) return undefined
+    if (!top1 || top1.newlyUnmet) return undefined
     for (let i = 0; i < keys.length; i++) {
       if (top1.sig[i] > baseSig[i]) return `${keys[i]}:r${top1.sig[i]}`
       if (top1.cons[i] > baseCons[i]) return `${keys[i]}:c${top1.cons[i]}`
@@ -1711,7 +1711,7 @@ export function TeamInvestment({
         )
     : []
 
-  const bestGain = Math.max(bestAtBudget?.gainPct ?? 0, 0.001)
+  const bestGain = Math.max(0.001, ...activePaths.map((p) => p.gainPct))
 
   const quietActionSx = {
     minHeight: 32,
@@ -1771,6 +1771,15 @@ export function TeamInvestment({
                 .join(' · '),
             })}
           </Typography>
+          {basePoint.unmet && (
+            <Typography variant="caption" color="warning.main">
+              {t(
+                'teamOpt.invest.baseUnmet',
+                'The starting team already misses a requirement'
+              )}
+              {unmetWho(basePoint.unmetMembers)}
+            </Typography>
+          )}
         </Box>
 
         {/* Header controls (Pulls pill moves into header once results exist) */}
@@ -2891,7 +2900,7 @@ export function TeamInvestment({
                       total: coverage.total,
                     })}
                   </Typography>
-                  {bestAtBudget?.unmet && (
+                  {bestAtBudget?.newlyUnmet && (
                     <Typography variant="caption" color="warning.main">
                       {t(
                         'teamOpt.invest.noFeasible',
@@ -2929,7 +2938,7 @@ export function TeamInvestment({
                 }}
               >
                 {activePaths.map((path, idx) => {
-                  const isWinner = idx === 0 && !path.unmet
+                  const isWinner = idx === 0 && !path.newlyUnmet
                   const gainBarPct =
                     path.gainPct > 0
                       ? Math.max(
@@ -3163,10 +3172,17 @@ export function TeamInvestment({
                               {path.unmet && (
                                 <Tooltip
                                   arrow
-                                  title={t(
-                                    'teamOpt.invest.erUnmetTip',
-                                    'A member missed an ER/stat target with this upgrade (e.g. swapping off an ER weapon).'
-                                  )}
+                                  title={
+                                    path.newlyUnmet
+                                      ? t(
+                                          'teamOpt.invest.erUnmetTip',
+                                          'A member missed an ER/stat target with this upgrade (e.g. swapping off an ER weapon).'
+                                        )
+                                      : t(
+                                          'teamOpt.invest.erUnmetBeforeTip',
+                                          'Your starting team misses this ER/stat target too, so it does not count against this upgrade.'
+                                        )
+                                  }
                                 >
                                   <Box
                                     component="span"

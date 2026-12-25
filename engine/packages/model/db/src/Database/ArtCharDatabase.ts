@@ -9,6 +9,7 @@ import {
   compressToB64GzipAsync,
 } from '@genshin-optimizer/common/util'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
+import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import type { IGOOD } from '@genshin-optimizer/gi/good'
 import { DBMetaEntry } from './DataEntries/DBMetaEntry'
 import { DisplayArchiveEntry } from './DataEntries/DisplayArchiveEntry'
@@ -284,7 +285,8 @@ export class ArtCharDatabase extends Database {
     good: IGOOD & IGO,
     keepWepArtiNotInImport: boolean,
     keepCharNotInImport: boolean,
-    ignoreDups: boolean
+    ignoreDups: boolean,
+    keepEquipped = false
   ): ImportResult {
     // (the teams' packed attack lists back first, for the migrations to see them)
     good = migrateGOOD(unpackExportedTeams(good))
@@ -293,7 +295,8 @@ export class ArtCharDatabase extends Database {
       source,
       keepWepArtiNotInImport,
       keepCharNotInImport,
-      ignoreDups
+      ignoreDups,
+      keepEquipped ? this.wearers() : undefined
     )
 
     const unfollows = this.followImportResult(result)
@@ -336,7 +339,8 @@ export class ArtCharDatabase extends Database {
       source,
       keepWepArtiNotInImport,
       keepCharNotInImport,
-      ignoreDups
+      ignoreDups,
+      options?.keepEquipped ? this.wearers() : undefined
     )
 
     const countOf = (key: string) => {
@@ -460,6 +464,10 @@ export class ArtCharDatabase extends Database {
     }
 
     return result
+  }
+
+  private wearers() {
+    return new Set(this.chars.keys.map(charKeyToLocCharKey))
   }
 
   private followImportResult(result: ImportResult) {
