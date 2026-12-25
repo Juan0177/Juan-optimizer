@@ -1,45 +1,53 @@
 /* Stellar Optimizer service worker — makes repeat visits load from the browser cache.
- * - content-hashed files (name-XXXXXXXX.ext): cache-first (they never change)
- * - other same-origin GET files (e.g. locale JSON): stale-while-revalidate
- * - page navigations (index.html): network-first, fall back to the cache after 3s / offline
- * Entries are evicted 30 days after they were cached (a file that is still used is simply
- * fetched again), so the files of old deploys do not pile up.
+ * - files that never change (content-hashed names, or `?v=<content hash>`): cache-first, in a cache
+ *   that outlives the deploys
+ * - other same-origin GET files: stale-while-revalidate
+ * - page navigations (index.html): network-first, fall back to the cache after 2s / offline
  */
 // Named after the build (stamped at build time): each deploy is a new worker. It waits while pages
 // are open, and takes over when one asks for it (the update notice's Reload, which then reloads
-// that page) or once they are all closed. It never reloads a page; one still on the previous build
-// keeps loading that build's files from the previous cache.
+// that page) or once they are all closed. It never reloads a page.
 const CACHE = 'go-cache-__GO_BUILD_ID__'
 const PREFIX = 'go-cache-'
+/** The files that never change, of any build: what a deploy left as it was is not fetched again */
+const FILES = 'go-files'
+/** This build's scripts and styles, and its texts' version (stamped at build time) */
+const CODE = new Set('__GO_CODE_FILES__'.split(' '))
+const TEXTS = '__GO_LOCALES_VERSION__'
 const HASHED = /-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/i
+const IS_CODE = /\.(js|css)$/
 const DAY_MS = 24 * 60 * 60 * 1000
 const MAX_AGE_MS = 30 * DAY_MS
 const CACHED_AT = 'x-go-cached-at'
+const CHECKED = 'x-go-checked'
 const META = new Request('./__go-sw-last-cleanup__')
 
 self.addEventListener('message', (event) => {
   if (event.data === 'skipWaiting') self.skipWaiting()
-  else if (event.data === 'tidy')
-    event.waitUntil(evictOld().catch(() => undefined))
+  else if (event.data === 'tidy') event.waitUntil(tidy().catch(() => undefined))
 })
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      // (oldest first: the previous build's cache stays for its open pages, older ones go)
-      .then((keys) => {
-        const others = keys.filter((k) => k !== CACHE && k.startsWith(PREFIX))
-        return Promise.all(others.slice(0, -1).map((k) => caches.delete(k)))
-      })
-      .then(() => self.clients.claim())
+    Promise.all([
+      // (the page is requested while this worker starts, not after)
+      self.registration.navigationPreload?.enable().catch(() => undefined),
+      self.clients.claim(),
+    ])
   )
 })
 
+const isText = (url) => url.searchParams.has('v')
+const neverChanges = (url) => HASHED.test(url.pathname) || isText(url)
+
 /** Store a copy of a complete (200) response, stamped with the time it was cached. */
-async function store(cache, req, res) {
+async function store(cache, req, res, stamps) {
   if (res.status !== 200 || res.type !== 'basic') return // skip e.g. 206 range responses
+  // (a page sent in a script's or a text's place would stay)
+  const isPage = res.headers.get('content-type')?.includes('text/html')
+  if (isPage && req.mode !== 'navigate') return
   const headers = new Headers(res.headers)
   headers.set(CACHED_AT, String(Date.now()))
+  for (const name in stamps) headers.set(name, stamps[name])
   const body = await res.blob()
   await cache.put(
     req,
@@ -51,10 +59,10 @@ async function store(cache, req, res) {
  * Fetch from the network; a copy is stored in the cache in the background.
  * `event.waitUntil` is registered while the response is still pending, as required.
  */
-function fetchAndStore(cache, req, event) {
+function fetchAndStore(cache, req, event, request = fetch(req), stamps = {}) {
   let stored = Promise.resolve()
-  const response = fetch(req).then((res) => {
-    stored = store(cache, req, res.clone())
+  const response = request.then((res) => {
+    stored = store(cache, req, res.clone(), stamps)
     return res
   })
   event.waitUntil(response.then(() => stored).catch(() => undefined))
@@ -62,11 +70,17 @@ function fetchAndStore(cache, req, event) {
 }
 
 async function cacheFirst(req, event) {
-  // (any build's copy: the file is the same)
-  return (
-    (await caches.match(req)) ??
-    fetchAndStore(await caches.open(CACHE), req, event)
-  )
+  const files = await caches.open(FILES)
+  // (or in the cache of an earlier build, not moved yet: see `tidy`)
+  const hit = (await files.match(req)) ?? (await caches.match(req))
+  if (!hit) return fetchAndStore(files, req, event)
+  // A text fetched while a deploy was being published may be the one before, under the new version:
+  // asked for once more, at its second use
+  if (isText(new URL(req.url)) && !hit.headers.has(CHECKED)) {
+    const again = fetch(req, { cache: 'no-cache' })
+    fetchAndStore(files, req, event, again, { [CHECKED]: '1' }).catch(() => {})
+  }
+  return hit
 }
 
 async function staleWhileRevalidate(req, event) {
@@ -78,18 +92,27 @@ async function staleWhileRevalidate(req, event) {
 
 async function networkFirst(req, event) {
   const cache = await caches.open(CACHE)
-  const network = fetchAndStore(cache, req, event)
+  const cached = async () =>
+    // (none of this build yet: the page an earlier build's worker stored)
+    (await cache.match(req)) ?? (await caches.match(req))
+  const preloaded = Promise.resolve(event.preloadResponse)
+  const network = fetchAndStore(
+    cache,
+    req,
+    event,
+    preloaded.then((res) => res ?? fetch(req))
+  )
   let timer
   const slow = new Promise((resolve) => {
-    timer = setTimeout(resolve, 3000)
+    timer = setTimeout(resolve, 2000)
   })
   try {
     // Slow network: serve the cached page if there is one, otherwise keep waiting for it.
     const res = await Promise.race([network, slow])
     if (res) return res
-    return (await cache.match(req)) ?? (await network)
+    return (await cached()) ?? (await network)
   } catch (e) {
-    const hit = await cache.match(req)
+    const hit = await cached()
     if (hit) return hit
     throw e
   } finally {
@@ -98,21 +121,43 @@ async function networkFirst(req, event) {
 }
 
 /**
- * At most once a day, delete entries older than 30 days. The page asks for it well after it has
- * loaded ('tidy'); a worker busy with it would hold back the next one taking over.
+ * Whether to keep a file that never changes: this build's, or one cached lately (a page of an earlier
+ * build may still be open). Pictures stay 30 days: one that is still used is simply fetched again.
  */
-async function evictOld() {
+function wanted(req, res) {
+  const url = new URL(req.url)
+  const age = Date.now() - Number(res.headers.get(CACHED_AT))
+  if (isText(url)) return url.searchParams.get('v') === TEXTS || age < DAY_MS
+  const name = url.pathname.split('/').pop()
+  if (IS_CODE.test(name)) return CODE.has(name) || age < DAY_MS
+  return age < MAX_AGE_MS
+}
+
+/**
+ * At most once a day, delete what is no longer used, and the caches of earlier builds (what is still
+ * used moves to the lasting one). The page asks for it well after it has loaded ('tidy'); a worker
+ * busy with it would hold back the next one taking over.
+ */
+async function tidy() {
   const cache = await caches.open(CACHE)
   const meta = await cache.match(META)
-  const lastCleanup = Number(meta ? await meta.text() : 0)
-  if (Date.now() - lastCleanup < DAY_MS) return
+  const last = Number(meta ? await meta.text() : 0)
+  if (Date.now() - last < DAY_MS) return
   await cache.put(META, new Response(String(Date.now())))
-  const now = Date.now()
-  for (const req of await cache.keys()) {
-    if (req.url === META.url) continue
-    const res = await cache.match(req)
-    const cachedAt = Number(res?.headers.get(CACHED_AT))
-    if (!cachedAt || now - cachedAt > MAX_AGE_MS) await cache.delete(req)
+  const files = await caches.open(FILES)
+  for (const name of await caches.keys()) {
+    if (name === CACHE || !name.startsWith(PREFIX)) continue
+    const old = await caches.open(name)
+    for (const req of await old.keys()) {
+      if (!neverChanges(new URL(req.url)) || (await files.match(req))) continue
+      const res = await old.match(req)
+      if (res && wanted(req, res)) await files.put(req, res)
+    }
+    await caches.delete(name)
+  }
+  for (const req of await files.keys()) {
+    const res = await files.match(req)
+    if (!res || !wanted(req, res)) await files.delete(req)
   }
 }
 
@@ -126,7 +171,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('/version.json')) return
   if (req.mode === 'navigate') {
     event.respondWith(networkFirst(req, event))
-  } else if (HASHED.test(url.pathname)) {
+  } else if (neverChanges(url)) {
     event.respondWith(cacheFirst(req, event))
   } else {
     event.respondWith(staleWhileRevalidate(req, event))
