@@ -1,17 +1,17 @@
 // juanlab: the three teams of Stygian Onslaught, a fight's seconds: known, or undefined
 import type { FightTeam, StygianBoss } from '@genshin-optimizer/engine/fight'
-import { stygianBosses } from '@genshin-optimizer/engine/fight'
+import { MOONGECKO_BOSS, stygianBosses } from '@genshin-optimizer/engine/fight'
 import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { CandidateTeam, SearchSetting } from '../candidateTeam'
 import type { BestTeamRow } from '../searchRows'
-import { bossSeconds, rowSeconds } from './teamFight'
+import { bossSeconds, rowSeconds, settledSeconds } from './teamFight'
 
 /** Hydro Tulpa: immune to Hydro */
 const TULPA: StygianBoss = stygianBosses.find((b) => b.id === 1001061)!
 
-/** A team dealing this damage per second against 10% RES, with no shred */
+/** A team dealing this damage per second against 10% RES, with no shred, from the start on */
 function fightOf(
   dps: Partial<Record<ElementWithPhyKey, number>>,
   over: Partial<FightTeam> = {}
@@ -19,7 +19,14 @@ function fightOf(
   const res = Object.fromEntries(
     allElementWithPhyKeys.map((e) => [e, 0.1])
   ) as FightTeam['baseRes']
-  return { dps, baseRes: res, effRes: res, stellarShare: 0, ...over }
+  return {
+    dps,
+    baseRes: res,
+    effRes: res,
+    stellarShare: 0,
+    opening: { dps, seconds: 20 },
+    ...over,
+  }
 }
 
 describe('bossSeconds', () => {
@@ -58,6 +65,98 @@ describe('bossSeconds', () => {
       left(TULPA.hp.dire),
       6
     )
+  })
+
+  it('a fight that lost its first rotation: no time, not one from full Energy', () => {
+    const dps = { pyro: 100_000 }
+    expect(bossSeconds(fightOf(dps), TULPA, 'fearless')).toBeGreaterThan(0)
+    const lost = fightOf(dps, { opening: undefined })
+    expect(bossSeconds(lost, TULPA, 'fearless')).toBeUndefined()
+  })
+
+  it('the Moongecko: no time without the damage in its cocoon, or without the one after it', () => {
+    const moongecko = stygianBosses.find((b) => b.id === MOONGECKO_BOSS)!
+    const dps = { pyro: 200_000 }
+    const seconds = (over: Partial<FightTeam>) =>
+      bossSeconds(fightOf(dps, over), moongecko, 'fearless')
+    expect(seconds({ cocooned: dps, disentangled: dps })).toBeGreaterThan(0)
+    expect(seconds({ disentangled: dps })).toBeUndefined()
+    expect(seconds({ cocooned: dps })).toBeUndefined()
+    // (no other boss reads them)
+    expect(bossSeconds(fightOf(dps), TULPA, 'fearless')).toBeGreaterThan(0)
+  })
+})
+
+describe('settledSeconds', () => {
+  /** A fight whose time with each state is `times`', and whose time gives the state `next` says */
+  function fight(
+    times: Record<string, number | undefined>,
+    next: (seconds: number | undefined) => string | undefined
+  ) {
+    const evaluate = vi.fn(async (state: string | undefined) => {
+      const seconds = times[state ?? 'none']
+      return { estimate: seconds === undefined ? undefined : { seconds } }
+    })
+    return {
+      evaluate,
+      seconds: settledSeconds({
+        first: { seconds: times['none']! },
+        statesOf: (estimate) => next(estimate?.seconds),
+        evaluate,
+      }),
+    }
+  }
+
+  it('evaluated again until the states stay', async () => {
+    const { evaluate, seconds } = fight({ none: 100, a: 90, b: 88 }, (s) =>
+      s === 100 ? 'a' : 'b'
+    )
+    expect(await seconds).toBe(88)
+    expect(evaluate.mock.calls).toEqual([['a'], ['b']])
+  })
+
+  it('no states: the time as it is', async () => {
+    const { evaluate, seconds } = fight({ none: 100 }, () => undefined)
+    expect(await seconds).toBe(100)
+    expect(evaluate).not.toHaveBeenCalled()
+  })
+
+  it('two states taking turns: the one in force when the other comes back, as on the page', async () => {
+    const { evaluate, seconds } = fight({ none: 100, a: 90, b: 95 }, (s) =>
+      s === 90 ? 'b' : 'a'
+    )
+    expect(await seconds).toBe(95)
+    expect(evaluate.mock.calls).toEqual([['a'], ['b']])
+  })
+
+  it('never settled: 8 evaluations, and the slowest time seen', async () => {
+    const run = async (times: (number | undefined)[]) => {
+      let i = 0
+      const evaluate = vi.fn(async () => {
+        const seconds = times[i++]
+        return { estimate: seconds === undefined ? undefined : { seconds } }
+      })
+      const seconds = await settledSeconds({
+        first: { seconds: 80 },
+        statesOf: () => i,
+        evaluate,
+      })
+      expect(evaluate).toHaveBeenCalledTimes(8)
+      return seconds
+    }
+    expect(await run([90, 85, 97, 84, 83, 82, 81, 70])).toBe(97)
+    expect(await run([70, 71, 72, 73, 74, 75, 76, 77])).toBe(80)
+    // (over 600 s once: slower than any time)
+    expect(await run([90, 85, undefined, 84, 83, 82, 81, 70])).toBeUndefined()
+  })
+
+  it('cancelled: no time', async () => {
+    const seconds = await settledSeconds({
+      first: { seconds: 100 },
+      statesOf: () => 'a',
+      evaluate: async () => undefined,
+    })
+    expect(seconds).toBeUndefined()
   })
 })
 

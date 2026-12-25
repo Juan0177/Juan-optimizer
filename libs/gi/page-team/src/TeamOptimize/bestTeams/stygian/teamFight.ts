@@ -1,5 +1,6 @@
 // juanlab: the three teams of Stygian Onslaught, the seconds a found team takes to beat a boss
 import type {
+  FightEstimate,
   FightTeam,
   StygianBoss,
   StygianDifficultyKey,
@@ -135,29 +136,69 @@ async function playRow({
 }
 
 /**
+ * What a fight has to have, and lost: its first rotation from no Energy (every Stygian fight starts
+ * so), and with `cocoon` its damage in the Moongecko's cocoon and after it. The model counts the
+ * full rotation in place of what is not there: a time too good to be true
+ */
+const lostParts = (fight: FightTeam, cocoon: boolean): string[] => [
+  ...(fight.opening ? [] : ['opening']),
+  ...(cocoon && !fight.cocooned ? ['cocooned'] : []),
+  ...(cocoon && !fight.disentangled ? ['disentangled'] : []),
+]
+
+/** The row played, and its fight without the bonuses on the enemy's HP; what it lost is said once */
+async function plainFight(of: RowFight, cocoon: boolean) {
+  const played = await playRow(of)
+  const fight = await played?.evaluate({ cocoon })
+  if (!played || !fight) return undefined
+  const lost = lostParts(fight, cocoon)
+  if (lost.length)
+    console.error(
+      `[stygian] ${played.members.join(', ')}: no time, the fight has no ${lost.join(', ')}`
+    )
+  return { played, fight }
+}
+
+/**
  * The team in a fight, as Team optimize shows it once saved: against the enemy it was run against,
- * from which every boss of its play class can be timed. Without the bonuses on the enemy's HP, which
- * are each boss's own (`rowSeconds`). `cocoon`: its damage in the Moongecko's cocoon too, which only
- * that fight reads. Cancelled, or a rotation that cannot be played: undefined
+ * from which every boss of its play class (`playClasses`) at its difficulty can be timed: any other
+ * boss gets a time too, a wrong one. Without the bonuses on the enemy's HP, which are each boss's
+ * own (`rowSeconds`). `cocoon`: its damage in the Moongecko's cocoon and after it too, without which
+ * that boss has no time.
+ *
+ * Undefined: cancelled (ask `isCancelled`), or a rotation that cannot be played
  */
 export async function rowFightTeam({
-  cocoon,
+  cocoon = false,
   ...of
 }: RowFight & { cocoon?: boolean }): Promise<FightTeam | undefined> {
   try {
-    return await (await playRow(of))?.evaluate({ cocoon })
+    return (await plainFight(of, cocoon))?.fight
   } catch (e) {
     console.error(e)
     return undefined
   }
 }
 
-/** The seconds the team takes to beat the boss; undefined: over 600 s, or it cannot */
+/** The fight against the boss; one that lost a part (`lostParts`): none */
+const bossEstimate = (
+  fight: FightTeam,
+  boss: StygianBoss,
+  difficulty: StygianDifficultyKey
+): FightEstimate | undefined =>
+  lostParts(fight, boss.id === MOONGECKO_BOSS).length
+    ? undefined
+    : enemyFight(bossEnemy(boss, difficulty), fight)
+
+/**
+ * The seconds the team takes to beat the boss; undefined: over 600 s, it cannot, or the fight has no
+ * first rotation from no Energy (the Moongecko: or no damage in its cocoon and after it)
+ */
 export const bossSeconds = (
   fight: FightTeam,
   boss: StygianBoss,
   difficulty: StygianDifficultyKey
-): number | undefined => enemyFight(bossEnemy(boss, difficulty), fight)?.seconds
+): number | undefined => bossEstimate(fight, boss, difficulty)?.seconds
 
 /** Whether a member's bonus hangs on the enemy's HP (`readsEnemyHp`, from a row's builds) */
 const readsEnemyHp = ({ builds }: BestTeamRow['result']) =>
@@ -172,36 +213,59 @@ const readsEnemyHp = ({ builds }: BestTeamRow['result']) =>
 const MAX_EVALUATIONS = 8
 
 /**
- * The boss's seconds with the bonuses on its HP for their part of this very fight, evaluated again
- * until they stay, by Team optimize's rule (`useSettledStates`: of two taking turns, the one in
- * force when the other comes back)
+ * The seconds of a fight whose states hang on the fight itself (the bonuses on the enemy's HP),
+ * from its estimate without them: evaluated again until they stay, by Team optimize's rule
+ * (`useSettledStates`: of two taking turns, the one in force when the other comes back). Still
+ * changing after `MAX_EVALUATIONS`: the slowest time seen (one with none, over 600 s: none).
+ * `evaluate` gives undefined once cancelled: no time
  */
-async function settledSeconds(
-  { members, evaluate }: PlayedRow,
-  plain: FightTeam,
-  boss: StygianBoss,
-  difficulty: StygianDifficultyKey
-): Promise<number | undefined> {
-  const enemy = bossEnemy(boss, difficulty)
-  const cocoon = boss.id === MOONGECKO_BOSS
-  const seen = [JSON.stringify(null)]
-  let estimate = enemyFight(enemy, plain)
-  for (let i = 0; i < MAX_EVALUATIONS; i++) {
-    const states = enemyHpStates(members, estimate)
+export async function settledSeconds<
+  Estimate extends { seconds: number | undefined },
+  States,
+>({
+  first,
+  statesOf,
+  evaluate,
+}: {
+  first: Estimate | undefined
+  statesOf: (estimate: Estimate | undefined) => States | undefined
+  evaluate: (
+    states: States | undefined
+  ) => Promise<{ estimate: Estimate | undefined } | undefined>
+}): Promise<number | undefined> {
+  const applied = [JSON.stringify(null)]
+  const times = [first?.seconds]
+  let estimate = first
+  for (;;) {
+    const states = statesOf(estimate)
     const key = JSON.stringify(states ?? null)
-    if (seen.slice(-2).includes(key)) break
-    seen.push(key)
-    const fight = await evaluate({ cocoon, states })
-    if (!fight) return undefined
-    estimate = enemyFight(enemy, fight)
+    if (applied.slice(-2).includes(key)) return estimate?.seconds
+    if (times.length > MAX_EVALUATIONS) break
+    const next = await evaluate(states)
+    if (!next) return undefined
+    applied.push(key)
+    estimate = next.estimate
+    times.push(estimate?.seconds)
   }
-  return estimate?.seconds
+  const slowest = Math.max(...times.map((s) => s ?? Number.POSITIVE_INFINITY))
+  return Number.isFinite(slowest) ? slowest : undefined
 }
 
 /**
- * A row's seconds against each of these bosses, of its enemy's play class; no fight: none known.
+ * A row's seconds against each of these bosses. They have to be of the play class of the enemy it
+ * was run against (`playClasses`), at its difficulty: this is not checked, and any other boss gets
+ * a wrong time.
+ *
+ * Of a run against the neutral enemy (every RES 10%) the times are estimates: for a boss of another
+ * RES, a shred that is up for part of the rotation only is counted as one lower RES all along. With
+ * Viridescent Venerer against boss 1005062: Hu Tao (70% RES) 1.3% too slow, Ayaka (110%) 21%. A run
+ * against the boss itself has no such gap.
+ *
  * `hpBonuses`: with the bonuses on the enemy's HP (Wolf's Gravestone, Diluc's C1), as Team optimize
- * shows the saved team; each boss is evaluated again, mostly once, for a team that has any
+ * shows the saved team; each boss is evaluated again, mostly once, for a team that has any.
+ *
+ * Undefined: over 600 s, the boss cannot be beaten, a rotation that cannot be played, or cancelled
+ * (then every boss's: ask `isCancelled` before taking it for a weak team)
  */
 export async function rowSeconds({
   bosses,
@@ -215,15 +279,27 @@ export async function rowSeconds({
 }): Promise<(number | undefined)[]> {
   const none = bosses.map(() => undefined)
   try {
-    const played = await playRow(of)
-    const cocoon = bosses.some((b) => b.id === MOONGECKO_BOSS)
-    const fight = await played?.evaluate({ cocoon })
-    if (!played || !fight) return none
+    const plain = await plainFight(
+      of,
+      bosses.some((b) => b.id === MOONGECKO_BOSS)
+    )
+    if (!plain) return none
+    const { played, fight } = plain
     if (!hpBonuses || !readsEnemyHp(of.row.result))
       return bosses.map((boss) => bossSeconds(fight, boss, difficulty))
     const seconds: (number | undefined)[] = []
     for (const boss of bosses)
-      seconds.push(await settledSeconds(played, fight, boss, difficulty))
+      seconds.push(
+        await settledSeconds({
+          first: bossEstimate(fight, boss, difficulty),
+          statesOf: (estimate) => enemyHpStates(played.members, estimate),
+          evaluate: async (states) => {
+            const cocoon = boss.id === MOONGECKO_BOSS
+            const next = await played.evaluate({ cocoon, states })
+            return next && { estimate: bossEstimate(next, boss, difficulty) }
+          },
+        })
+      )
     return of.isCancelled?.() ? none : seconds
   } catch (e) {
     console.error(e)

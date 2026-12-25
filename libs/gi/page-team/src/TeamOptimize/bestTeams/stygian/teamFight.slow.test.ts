@@ -2,6 +2,7 @@
 import type { StygianBoss } from '@genshin-optimizer/engine/fight'
 import {
   enemyFight,
+  MOONGECKO_BOSS,
   stygianBosses,
   teamDps,
 } from '@genshin-optimizer/engine/fight'
@@ -33,7 +34,7 @@ import {
 import type { ArtCharDatabase, TeamEnemy } from '@genshin-optimizer/gi/db'
 import { validateTeamEnemy } from '@genshin-optimizer/gi/db'
 import { kqmStandardOf, releaseKqmWorkers } from '@genshin-optimizer/gi/solver'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import {
   fightEvaluations,
   fightTeamOf,
@@ -48,7 +49,7 @@ import type { BestTeamRow } from '../searchRows'
 import { createTeamRunner } from '../teamRunner'
 import { TEXT, testDatabase, testNames } from '../testTeams'
 import { bossEnemy, neutralEnemy } from './season'
-import { rowFightTeam, rowSeconds } from './teamFight'
+import { bossSeconds, rowFightTeam, rowSeconds } from './teamFight'
 
 const boss = (id: number): StygianBoss =>
   stygianBosses.find((b) => b.id === id)!
@@ -58,6 +59,9 @@ const IMMUNE = [boss(1014061), boss(1012063)]
 const WOLF = boss(1009061)
 /** Battle-Hardened Iktomisaurus: every RES 70% or more, where this season's bosses have 10% */
 const IKTOMISAURUS = boss(1005062)
+
+/** Its cocoon and Disentangled change the team's damage */
+const MOONGECKO = boss(MOONGECKO_BOSS)
 
 interface Gear {
   weapon: WeaponKey
@@ -258,7 +262,7 @@ async function shownSeconds(
       enemyOverride: enemy.enemyOverride,
       applications,
       cocoon: fightEvaluations(database, teamId, gender, settings, {
-        cocoon: false,
+        cocoon: b.id === MOONGECKO_BOSS,
         opening: applications!.opening!.attacks,
       }),
     })
@@ -323,6 +327,30 @@ describe('a team’s time', () => {
   })
 })
 
+it('a run from full Energy: no time against a boss, said once', async () => {
+  const { team, ...ran } = await HU_TAO_TEAM.estimate(against(WOLF))
+  const { teamOpt } = team
+  const enemy = {
+    ...teamOpt.kqm!.enemy!,
+    fightSettings: { fullEnergy: true },
+  }
+  const full = {
+    ...ran,
+    team: { ...team, teamOpt: { ...teamOpt, kqm: { ...teamOpt.kqm!, enemy } } },
+  }
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    expect(await times(full, [WOLF, WOLF])).toEqual([undefined, undefined])
+    expect(error).toHaveBeenCalledTimes(1)
+    const fight = await rowFightTeam(full)
+    expect(teamDps(fight!)).toBeGreaterThan(0)
+    expect(bossSeconds(fight!, WOLF, 'fearless')).toBeUndefined()
+    expect(error).toHaveBeenCalledTimes(2)
+  } finally {
+    error.mockRestore()
+  }
+})
+
 describe('the time Team optimize shows for the team once saved', () => {
   it('a team with no bonus on the enemy’s HP: the same with and without them', async () => {
     const { database, estimate } = HU_TAO_TEAM
@@ -333,12 +361,14 @@ describe('the time Team optimize shows for the team once saved', () => {
     expect(await times(ran, [WOLF], { hpBonuses: true })).toEqual([seconds])
   })
 
+  const DILUC_TEAM = teamCase(
+    ['Diluc', 'Escoffier', 'Citlali', 'Bennett'],
+    'Escoffier E -> Bennett E D Q N1 -> Citlali E Q -> Diluc E E N4 E N2 Q -> Bennett E -> Diluc E N1 E N1 E -> Escoffier',
+    { Diluc: DILUC }
+  )
+
   it('Diluc’s C1 and Wolf’s Gravestone: for their part of the fight', async () => {
-    const { database, estimate } = teamCase(
-      ['Diluc', 'Escoffier', 'Citlali', 'Bennett'],
-      'Escoffier E -> Bennett E D Q N1 -> Citlali E Q -> Diluc E E N4 E N2 Q -> Bennett E -> Diluc E N1 E N1 E -> Escoffier',
-      { Diluc: DILUC }
-    )
+    const { database, estimate } = DILUC_TEAM
     const ran = await estimate(against(WOLF))
     const [without] = await times(ran, [WOLF])
     const [seconds] = await times(ran, [WOLF], { hpBonuses: true })
@@ -346,5 +376,19 @@ describe('the time Team optimize shows for the team once saved', () => {
     expect(gap(without, saved.plain)).toBeLessThan(0.005)
     expect(gap(seconds, saved.shown)).toBeLessThan(0.005)
     expect(gap(without, seconds)).toBeGreaterThan(0.02)
+  })
+
+  it('the Moongecko: in its cocoon and after it', async () => {
+    const { database, estimate } = DILUC_TEAM
+    const ran = await estimate(against(MOONGECKO))
+    const [seconds] = await times(ran, [MOONGECKO], { hpBonuses: true })
+    const saved = await shownSeconds(database, ran.row, MOONGECKO)
+    expect(gap(seconds, saved.shown)).toBeLessThan(0.005)
+    // (its cocoon's damage is asked for, or there is no time)
+    const fight = await rowFightTeam({ ...ran, cocoon: true })
+    const [plain] = await times(ran, [MOONGECKO])
+    expect(bossSeconds(fight!, MOONGECKO, 'fearless')).toBe(plain)
+    const without = await rowFightTeam(ran)
+    expect(bossSeconds(without!, MOONGECKO, 'fearless')).toBeUndefined()
   })
 })
