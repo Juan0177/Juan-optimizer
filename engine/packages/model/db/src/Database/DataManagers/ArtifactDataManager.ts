@@ -9,6 +9,7 @@ import {
   artSlotMainKeys,
   artSubstatRollData,
   charKeyToLocCharKey,
+  officialSetKeyOf,
 } from '@genshin-optimizer/gi/consts'
 import type { IArtifact, IGOOD, ISubstat } from '@genshin-optimizer/gi/good'
 import { parseArtifact } from '@genshin-optimizer/gi/good'
@@ -172,6 +173,13 @@ export class ArtifactDataManager extends DataManager<
   }
   override clear(): void {
     super.clear()
+  }
+  override exportGOOD(go: Partial<IGOOD & IGO>) {
+    super.exportGOOD(go)
+    go.artifacts = go.artifacts?.map((artifact) => ({
+      ...artifact,
+      setKey: officialSetKeyOf(artifact.setKey) as IArtifact['setKey'],
+    }))
   }
   override importGOOD(good: IGOOD & IGO, result: ImportResult) {
     const plan = this.prepareImportGOOD(good, result)

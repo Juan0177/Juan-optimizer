@@ -11,6 +11,7 @@ import {
   allLocationCharacterKeys,
   allMainStatKeys,
   allSubstatKeys,
+  writtenSetKeysOf,
 } from '@genshin-optimizer/gi/consts'
 import type { ISubstat } from '@genshin-optimizer/gi/good'
 import { misreadCharactersInSubstatMap } from './consts'
@@ -28,13 +29,8 @@ export function parseSetKeys(texts: string[]): Set<ArtifactSetKey> {
   const kdist: Array<KeyDist<ArtifactSetKey>> = []
   for (const text of texts)
     for (const key of allArtifactSetKeys)
-      kdist.push([
-        key,
-        levenshteinDistance(
-          text.replace(/\W/g, ''),
-          key //TODO: use the translated set name?
-        ),
-      ])
+      for (const written of writtenSetKeysOf(key))
+        kdist.push([key, levenshteinDistance(text.replace(/\W/g, ''), written)])
   return getBestKeyDist(kdist)
 }
 
