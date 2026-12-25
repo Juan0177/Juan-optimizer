@@ -135,6 +135,50 @@ describe('sampled plays (random hits and procs)', () => {
       )
     })
 
+    it.each([
+      ['Xingqiu E E? W21', 1],
+      ['Xingqiu E E? W21', 3],
+      ['Xingqiu E E? W19', 3],
+    ])('plays few ways, evenly drawn, where every rotation asks for one: %s at R%i', (text, refinement) => {
+      const input = xingqiu(text, refinement, 6)
+      const all: { probability: number; result: SimulationResult }[] = []
+      const walk = (picks: number[], probability: number) => {
+        const asked: (readonly number[])[] = []
+        const result = simulateRotation({
+          ...input,
+          pickReset: (chances) => picks[asked.push(chances) - 1] ?? 0,
+        })
+        if (asked.length === picks.length) all.push({ probability, result })
+        else
+          asked[picks.length].forEach((chance, i) =>
+            walk([...picks, i], probability * chance)
+          )
+      }
+      walk([], 1)
+      const sim = simulateRotationSamples(input)
+      expect(sim.samples!.length).toBeGreaterThan(6)
+      expect(sim.samples!.length).toBeLessThan(all.length)
+      const exact = { ...sim, samples: all }
+      const played = (i: number) => (s: SimulationResult) =>
+        Number(s.optionalSkills![i].played)
+      const close = (of: (s: SimulationResult) => number, within: number) =>
+        expect(Math.abs(average(sim, of) - average(exact, of))).toBeLessThan(
+          within
+        )
+      close(() => 1, 1e-12)
+      close((s) => s.frames / sim.frames, 0.002)
+      close((s) => s.skillUses!.length / 12, 0.002)
+      let apart = 0
+      for (let i = 0; i < 6; i++) {
+        close(played(i), 0.02)
+        for (let j = 0; j < i; j++) {
+          const both = (s: SimulationResult) => played(i)(s) * played(j)(s)
+          apart += Math.abs(average(sim, both) - average(exact, both))
+        }
+      }
+      expect(apart / 15).toBeLessThan(0.08)
+    })
+
     it('plays once when no reset is noticed, as without the weapon', () => {
       const input = xingqiu('Xingqiu E W21', 5, 3)
       const { gear: _, ...bare } = input

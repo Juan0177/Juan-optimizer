@@ -408,6 +408,8 @@ function simulateWith(
     waits,
   } = player
 
+  /** Where each written rotation of a repeat starts among its actions */
+  const starts = rotation.copies?.map((c) => c.start) ?? [0]
   /** The rotation's repeats from the `first`th (their copies each a rotation, when counted so) */
   const playRepeats = (first: number) => {
     let r = bounds.length
@@ -418,6 +420,8 @@ function simulateWith(
       )
       // (a "while" block's next round goes back: a copy starts only once)
       for (let i = 0, reached = -1; i < flat.length; ) {
+        live.rotation =
+          n * starts.length + starts.filter((start) => start <= i).length - 1
         const copy = i > reached ? copyAt.get(i) : undefined
         reached = Math.max(reached, i)
         if (copy !== undefined) {
