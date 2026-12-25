@@ -170,10 +170,10 @@ function valuesOfGraph(
   compiled: () => KqmProblem['valuesAt']
 ): KqmProblem['valuesAt'] {
   let left = STEPPED
-  let values = graphValues(graph)
+  let values: KqmProblem['valuesAt'] | undefined
   return (stats) => {
     if (left && !--left) values = wasmValues(graph) ?? compiled()
-    return values(stats)
+    return (values ??= graphValues(graph))(stats)
   }
 }
 
@@ -213,6 +213,7 @@ export function kqmProblem(
   }
   let tries: KqmTries | undefined
   let critTries: KqmTries | undefined
+  let requirements: KqmProblem['requirementsAt'] | undefined
   return {
     run: (v) => {
       const o = valuesAt(statsOf(v))
@@ -223,7 +224,10 @@ export function kqmProblem(
     },
     valuesAt,
     requirementsAt: graph
-      ? graphValues(graph, graph.outputs.subarray(nTerms))
+      ? (stats) =>
+          (requirements ??= graphValues(graph, graph.outputs.subarray(nTerms)))(
+            stats
+          )
       : (stats) => valuesAt(stats).slice(nTerms),
     scoreAt(stats) {
       if (!tries) return scoreOne(stats)

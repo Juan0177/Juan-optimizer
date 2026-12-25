@@ -121,6 +121,9 @@ describe('a KQM problem', () => {
       for (const problem of [wasm, js]) {
         expect(problem.valuesAt(stats)).toEqual(original.valuesAt(stats))
         expectSame(scoreAt(problem, stats), scoreAt(original, stats))
+        const needs = problem.requirementsAt(stats)
+        problem.requirementsAt(original.statsOf({ atk_: 9, set: 9 }))
+        expect(needs).toEqual(original.requirementsAt(stats))
       }
     }
   })

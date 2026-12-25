@@ -1,14 +1,10 @@
-import type {
-  CritContextReader,
-  RotationEnergy,
-} from '@genshin-optimizer/engine/energy'
+import type { CritContextReader } from '@genshin-optimizer/engine/energy'
 import {
   burstCycle,
   everyNthBursts,
   type FrameData,
   firstRotations,
   frameOverrides,
-  type GearAnswers,
   keptRotations,
   kitModels,
   lastRotation,
@@ -21,12 +17,10 @@ import {
   type RotationMember,
   type RotationStep,
   type RotationTimingSettings,
-  type RotationWait,
   rotationAttacks,
   rotationSamples,
   rotationWaits,
   type SimBuffOwner,
-  type SimGear,
   type SimulationResult,
   STEADY_COUNTED,
   STEADY_REPEATS,
@@ -49,7 +43,6 @@ import type { TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
 import { memberCharacter } from './members'
 import { isRotationBuff } from './rotationBuffs'
-import type { ArtifactAmounts, ReadsCalculation } from './rotationCalculation'
 import { rotationCalculation, rotationTalents } from './rotationCalculation'
 import { teamRuleConditionals } from './ruleConditionals'
 import {
@@ -58,63 +51,6 @@ import {
   tabStartHp,
   tabStartsWithoutEnergy,
 } from './teamEnemy'
-
-/** The written rotation played for KQM builds: each member's attacks per rotation */
-export interface KqmPlayed {
-  attacks: TeamOpt['attacks']
-  /** Seconds per rotation, rounded to 0.1 s for display and saved settings (absent: the team's rotation time) */
-  rotationTime?: number
-  /** Exact seconds per rotation (unrounded, for rotation search DPS without 0.1 s step noise) */
-  exactTime?: number
-  energy?: RotationEnergy
-  /** The same rotation's pace with Sacrificial resets disabled, when applicable. */
-  energyRotationTime?: number
-  /** What each rotation waits for to be ready, seconds */
-  stalls?: RotationWait[]
-  /**
-   * What it asked of the gear worn (`playsAs`): with gear that answers the same and the same
-   * candidates, conditionals and constellations, this is the play too (unless it `readsStats`)
-   */
-  gearAnswers?: GearAnswers
-  /** It read the team's stats too: another build's play may go another way whatever it wears */
-  readsStats?: boolean
-  /**
-   * What it read of the builds' artifacts (`readsStats`): with the same weapons and these amounts,
-   * this is the play too. Absent: it depends on more
-   */
-  statsRead?: ArtifactAmounts
-  /**
-   * Seconds each member is on the field a rotation, as played with the builds' weapons (the ER
-   * calculator's field time is from the play without Sacrificial resets, `energyRotationTime`)
-   */
-  fieldTime?: Partial<Record<CharacterKey, number>>
-}
-
-/**
- * What a KQM replay plays the rotation with: the KQM constellations, the builds' weapons and sets
- * (none before any build is found), and the builds' calculation data (for stats and heals the
- * simulation reads)
- */
-export interface KqmReplayInput {
-  constellations: Partial<Record<CharacterKey, number>>
-  gear: Partial<Record<CharacterKey, SimGear>>
-  overrides: TeamDataOverrides
-  /**
-   * The stats the play reads, kept across plays with these same builds (a rotation search's);
-   * absent: read anew
-   */
-  calculate?: ReadsCalculation
-  /** Given the counted play and the rotations it holds, for a caller that reads more of it */
-  onPlay?: (sim: SimulationResult, rotations: number) => void
-  /** Whether the play samples the kits' meters, which only timelines show (default: with `onPlay`) */
-  recordMeters?: boolean
-  /**
-   * The Burst cadence to play (`measuredEnergy` measuring one); absent: the tab's Automatic ER
-   * cadence (`kqmBurstEvery`, `teamBurstEvery`)
-   */
-  burstEvery?: Partial<Record<CharacterKey, number>>
-  samples?: number // juanlab: seeded samples of random effects (default 8; Team optimize: 32)
-}
 
 /*
  * A written rotation played as the writer, Team optimize and KQM play it (from its text and
@@ -292,6 +228,7 @@ function prepareWritten({
   energyWaits,
   energySkills,
   energySkips,
+  batch,
 }: {
   /** The KQM tab's: its own switches are the states where no attack sets one (`current` absent) */
   kqm?: boolean
@@ -302,6 +239,8 @@ function prepareWritten({
   /** Only shown on a timeline: no attacks worked out */
   timelineOnly?: boolean
   recordMeters?: boolean
+  /** Half of the samples (`RotationSampleOptions.batch`) */
+  batch?: 0 | 1
   /** Replay with Composed disabled for an ER target that does not rely on resets. */
   sacrificial?: boolean
   /** Bursts waiting for their Energy (`SimulationRequest.energyWaits`, `replayWithEnergy`) */
@@ -503,6 +442,7 @@ function prepareWritten({
     auraTimeline,
     recordMeters,
     sacrificial,
+    batch,
     ...(energyWaits && { energyWaits }),
     ...(energySkills && { energySkills }),
     ...(energySkips && { energySkips }),

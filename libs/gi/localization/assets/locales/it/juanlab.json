@@ -141,6 +141,26 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Aggiornamento a Stellar Optimizer 1.116.13",
+        "summary": "KQM Theorycrafting è più veloce per alcune squadre e trova build migliori per altre, e il tempo contro i boss è più preciso.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "KQM Theorycrafting è più veloce per le squadre con un'arma Sacrificial e per quelle con bonus che crescono durante la rotazione, e per alcune squadre trova build migliori."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "**KQM Theorycrafting**: il tempo contro i boss poteva sbagliare fino a circa l'1%. Ora è lo stesso che trova la ricerca del **Regno oscuro**. Per i risultati salvati in precedenza, ripeti il calcolo.",
+              "**Trova i team migliori** resta compatibile con il nuovo modo di giocare le rotazioni di Stellar, anche con un'arma Sacrificial nel team."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Regno oscuro: tre team per i tre boss",
         "summary": "Trova i team migliori cerca anche tre team per la Battaglia nel regno oscuro, uno per ogni boss della stagione.",
         "sections": [

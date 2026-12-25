@@ -27,6 +27,8 @@ const setOf = (build: KqmBuild) => Object.keys(build.sets)[0] as ArtifactSetKey
  * more while anyone wears Deepwood Memories, two of them no more than one. A member with `short`'s
  * set leaves the team short of Energy Recharge; making up for it costs `madeUp`. A team's damage
  * changes by `played` as the rotation plays with it, and by `tuned` with its Favonius's CRIT settled.
+ * `others`: other weapons, each worth so much more to a member wearing one of the sets, and unmet for
+ * the others.
  */
 function movesOf(
   worn: ArtifactSetKey[],
@@ -40,6 +42,7 @@ function movesOf(
     madeUp = 0,
     played = 0,
     tuned = 0,
+    others = [],
   }: {
     shared?: number
     asked?: ArtifactSetKey
@@ -49,15 +52,27 @@ function movesOf(
     madeUp?: number
     played?: number
     tuned?: number
+    others?: { ck: CharacterKey; set: ArtifactSetKey; more: number }[]
   } = {}
 ) {
   const builds: Team = Object.fromEntries(
     members.map((ck, i) => [ck, buildOf(worn[i])])
   )
+  const weapons = others.map((_, i) => ({ key: `Other${i}`, refinement: 1 }))
+  const byWeapon = (ck: CharacterKey, build: KqmBuild) => {
+    const own = weapons.findIndex(({ key }) => key === build.weapon.key)
+    if (own < 0) return 0
+    return others[own].ck === ck && others[own].set === setOf(build)
+      ? others[own].more
+      : -50
+  }
   const scoreOf = (team: Team) => ({
     total:
       members.reduce(
-        (sum, ck, i) => sum + damage[i][SETS.indexOf(setOf(team[ck]!))],
+        (sum, ck, i) =>
+          sum +
+          damage[i][SETS.indexOf(setOf(team[ck]!))] +
+          byWeapon(ck, team[ck]!),
         0
       ) +
       (members.some((ck) => setOf(team[ck]!) === 'DeepwoodMemories')
@@ -70,6 +85,7 @@ function movesOf(
     return { total: total + more, deficit: 0 }
   }
   const tried: string[] = []
+  const searched: string[] = []
   const asPlayed: string[] = []
   const { missedHandoff } = createKqmRunSetMoves(
     {
@@ -85,7 +101,7 @@ function movesOf(
     {
       searchArtifacts: async (
         ck: CharacterKey,
-        _: unknown,
+        weapon: KqmBuild['weapon'],
         team: Team,
         options?: { setsList?: KqmBuild['sets'][] }
       ) => {
@@ -94,7 +110,8 @@ function movesOf(
           sets,
         }))
         if (given) tried.push(`${setOf(given[0])} to ${ck}`)
-        return (given ?? SETS.map(buildOf))
+        else searched.push(`${ck} ${weapon.key}`)
+        return (given ?? SETS.map((set) => ({ ...buildOf(set), weapon })))
           .map((build) => ({ build, score: scoreOf({ ...team, [ck]: build }) }))
           .sort((a, b) => compareScores(a.score, b.score))
       },
@@ -111,9 +128,15 @@ function movesOf(
         return { team, score: asMore(team, played) }
       },
     },
+    {
+      otherWeapons: (ck, excluded) =>
+        (weapons as unknown as KqmBuild['weapon'][]).filter(
+          ({ key }, i) => !excluded(key, others[i].ck !== ck)
+        ),
+    },
     (ck) => lost.includes(ck)
   )
-  return { asPlayed, missedHandoff, tried }
+  return { asPlayed, missedHandoff, searched, tried }
 }
 
 describe('a set handed to a teammate', () => {
@@ -165,6 +188,34 @@ describe('a set handed to a teammate', () => {
     expect(missed!.gain).toBeCloseTo(10 / 430, 9)
     const dear = movesOf(worn, damage, { short, madeUp: 60 })
     expect(await dear.missedHandoff()).toBeUndefined()
+  })
+  it('is given up for another weapon, where it is a little behind', async () => {
+    // (Deepwood costs Bennett 10, Xingqiu 20: Furina's Emblem makes up for none of it)
+    const near = [
+      [100, 100, 90],
+      [100, 120, 110],
+      [100, 110, 90],
+    ]
+    const others = [
+      { ck: 'Bennett', set: 'GoldenTroupe', more: 99 },
+      { ck: 'Furina', set: 'GoldenTroupe', more: 35 },
+    ] as const
+    const better = movesOf(worn, near, { others: [...others] })
+    const missed = await better.missedHandoff()
+    expect(missed!.ck).toBe('Furina')
+    expect(missed!.build.weapon.key).toBe('Other1')
+    expect(missed!.build.sets).toEqual({ GoldenTroupe: 4 })
+    expect(missed!.team!.Bennett!.sets).toEqual({ DeepwoodMemories: 4 })
+    expect(missed!.gain).toBeCloseTo(15 / 430, 9)
+    // (Xingqiu's hand-over is 20 of 430 behind: too far)
+    expect(better.searched).toEqual([
+      'Furina FavoniusSword',
+      'Furina FavoniusSword',
+      'Furina Other1',
+    ])
+    const none = movesOf(worn, damage, { others: [...others] })
+    expect((await none.missedHandoff())!.build.weapon.key).toBe('FavoniusSword')
+    expect(none.searched).toHaveLength(2)
   })
   it('counts as the rotation plays with it, where it is a little behind', async () => {
     // (Deepwood costs Bennett 10, and Furina gains 8 by Emblem: 2 of 430 behind; Xingqiu loses 20)

@@ -196,62 +196,75 @@ function stepsOf(ir: KqmFormulaIR, outputs: Int32Array): number[] {
   return steps.reverse()
 }
 
+const [READ, ADD, MUL, MIN, MAX, THRESHOLD, RES] = operations.keys()
+
 /**
  * The outputs (or some of them) for stats in `columns` order, an instruction at a time: for a
- * value now and then
+ * value now and then. The instructions are numbers in a row (operation, result, how many operands,
+ * the operands), the constants after the results.
  */
 export function graphValues(
   ir: KqmFormulaIR,
   outputs: Int32Array = ir.outputs
 ): (stats: Float64Array) => Float64Array {
   const { ops, starts, args, constants } = ir
+  const place = (id: number) => (id < 0 ? ops.length + ~id : id)
   const steps = stepsOf(ir, outputs)
-  const values = new Float64Array(ops.length)
-  const of = (id: number) => (id < 0 ? constants[~id] : values[id])
+  const size = steps.reduce((sum, i) => sum + 3 + starts[i + 1] - starts[i], 0)
+  const code = new Int32Array(size)
+  let length = 0
+  for (const i of steps) {
+    const op = ops[i]
+    const start = starts[i]
+    const end = starts[i + 1]
+    code[length++] = op
+    code[length++] = i
+    code[length++] = end - start
+    for (let j = start; j < end; j++)
+      code[length++] = op === READ ? args[j] : place(args[j])
+  }
+  const values = new Float64Array(ops.length + constants.length)
+  values.set(constants, ops.length)
+  const places = Int32Array.from(outputs, place)
   return (stats) => {
-    for (const i of steps) {
-      const start = starts[i]
-      const end = starts[i + 1]
-      const x = args[start]
+    for (let at = 0; at < size; ) {
+      const op = code[at]
+      const to = code[at + 1]
+      const end = at + 3 + code[at + 2]
+      let j = at + 3
       let value: number
-      switch (operations[ops[i]]) {
-        case 'read':
-          value = stats[x]
-          break
-        case 'add':
-          value = 0
-          for (let j = start; j < end; j++) value += of(args[j])
-          break
-        case 'mul':
-          value = 1
-          for (let j = start; j < end; j++) value *= of(args[j])
-          break
-        case 'min':
-          value = Number.POSITIVE_INFINITY
-          for (let j = start; j < end; j++) value = Math.min(value, of(args[j]))
-          break
-        case 'max':
-          value = Number.NEGATIVE_INFINITY
-          for (let j = start; j < end; j++) value = Math.max(value, of(args[j]))
-          break
-        case 'threshold':
-          value =
-            of(x) >= of(args[start + 1])
-              ? of(args[start + 2])
-              : of(args[start + 3])
-          break
-        case 'sum_frac':
-          value = of(x) / (of(x) + of(args[start + 1]))
-          break
-        case 'res': {
-          const res = of(x)
-          value =
-            res < 0 ? 1 - res / 2 : res >= 0.75 ? 1 / (res * 4 + 1) : 1 - res
-        }
+      if (op === MUL) {
+        value = 1
+        while (j < end) value *= values[code[j++]]
+      } else if (op === ADD) {
+        value = 0
+        while (j < end) value += values[code[j++]]
+      } else if (op === READ) value = stats[code[j]]
+      else if (op === MIN) {
+        value = Number.POSITIVE_INFINITY
+        while (j < end) value = Math.min(value, values[code[j++]])
+      } else if (op === MAX) {
+        value = Number.NEGATIVE_INFINITY
+        while (j < end) value = Math.max(value, values[code[j++]])
+      } else if (op === THRESHOLD)
+        value =
+          values[code[j]] >= values[code[j + 1]]
+            ? values[code[j + 2]]
+            : values[code[j + 3]]
+      else if (op === RES) {
+        const res = values[code[j]]
+        value =
+          res < 0 ? 1 - res / 2 : res >= 0.75 ? 1 / (res * 4 + 1) : 1 - res
+      } else {
+        const part = values[code[j]]
+        value = part / (part + values[code[j + 1]])
       }
-      values[i] = value
+      values[to] = value
+      at = end
     }
-    return Float64Array.from(outputs, of)
+    const out = new Float64Array(places.length)
+    for (let i = 0; i < places.length; i++) out[i] = values[places[i]]
+    return out
   }
 }
 

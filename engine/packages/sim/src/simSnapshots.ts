@@ -58,6 +58,8 @@ export const refsOfSnapshot = (states: readonly BuffState[]) =>
  * frame, a hit may count from a few frames before the latest
  */
 const OVER_MARGIN = 60
+/** Pauses added up in another order differ by less than this */
+const ROUNDING = 1e-6
 
 const TALENT_INDEX = new Map<string, keyof TalentIndices>([
   ['autoIndex', 'auto'],
@@ -120,15 +122,18 @@ export function createSimSnapshots(
   }
   /** The lists of states so far, by their states' numbers: equal ones are one object */
   const lists = new Map<number, BuffState[]>()
+  const isList = (list: BuffState[], known: readonly SharedState[]) => {
+    if (list.length !== known.length) return false
+    for (let i = 0; i < known.length; i++)
+      if (list[i] !== known[i].state) return false
+    return true
+  }
   const listOf = (known: readonly SharedState[]) => {
     let hash = 0
-    for (const { id } of known) hash = (Math.imul(hash, 31) + id) | 0
+    for (let i = 0; i < known.length; i++)
+      hash = (Math.imul(hash, 31) + known[i].id) | 0
     const same = lists.get(hash)
-    if (
-      same?.length === known.length &&
-      same.every((state, i) => state === known[i].state)
-    )
-      return same
+    if (same && isList(same, known)) return same
     const list = known.map(({ state }) => state)
     if (!same) lists.set(hash, list)
     return list
@@ -142,10 +147,10 @@ export function createSimSnapshots(
   const paused = [0]
   /** The latest end of the windows left out as over */
   let overUntil = Number.NEGATIVE_INFINITY
-  const isOver = ({ window: w, from }: SnapshotWindow, t: number) => {
-    const end = w.hitlag
-      ? w.end + paused[paused.length - 1] - paused[from]
-      : w.end
+  const longest = ({ window: w, from }: SnapshotWindow) =>
+    w.end + paused[paused.length - 1] - paused[from]
+  const isOver = (own: SnapshotWindow, t: number) => {
+    const end = own.window.hitlag ? longest(own) : own.window.end
     if (end + OVER_MARGIN > t) return false
     overUntil = Math.max(overUntil, end)
     return true
@@ -184,8 +189,9 @@ export function createSimSnapshots(
   ) => {
     const { window: w } = own
     if (w.start > t || (w.recipient && w.recipient !== character)) return false
-    // (pauses only lengthen it)
+    // (pauses only lengthen it, by no more than all of them since it began)
     if (t < w.end || !w.hitlag) return t < w.end
+    if (longest(own) + ROUNDING < t) return false
     return t < lengthened(own, character, id)
   }
   const idOf = (character: CharacterKey) => {

@@ -62,6 +62,11 @@ describe('buff contexts', () => {
   ) => {
     const stateOf = (node: StrNode): string | undefined => {
       if (node.operation === 'const') return node.value
+      // (a count: the state itself, as a number)
+      if (node.operation === 'read') {
+        const count = values(node.path[1])
+        return count ? `${count}` : undefined
+      }
       const [read, state, there, below] = (
         node as unknown as ThresholdNode<StrNode>
       ).operands
@@ -258,9 +263,17 @@ describe('buff contexts', () => {
         columns.map(({ values }) =>
           typeof values === 'number' ? values : values[at]
         )
-      expect(columns.map(({ most }) => most)).toEqual(
-        columns.map((_, i) => Math.max(...places.map((at) => told(at)[i])))
-      )
+      // (a place for each of a switch's values)
+      for (const { values, places: own, most } of columns) {
+        if (typeof values === 'number') continue
+        const pairs = new Set(
+          [...own].map((place, at) => `${place} ${values[at]}`)
+        )
+        expect(pairs.size).toBe(new Set(own).size)
+        expect(pairs.size).toBe(new Set(values).size)
+        expect(Math.min(...own)).toBeGreaterThanOrEqual(0)
+        expect(Math.max(...own)).toBe(most)
+      }
       const { settingOf, contexts: one } = play.settingsBy(columns)
       const settings = new Map(
         places.map((at) => [told(at).join(), settingOf[at]])

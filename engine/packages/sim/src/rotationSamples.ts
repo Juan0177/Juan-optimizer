@@ -96,7 +96,9 @@ function* rotationSampleRuns(
   let noticed = false
   // (a reset noticed in the first `count`: as many again, until its chances come out)
   const batches = resets ? Math.ceil(RESET_SAMPLES / count) : 1
-  for (let batch = 0; batch < batches && (!batch || noticed); batch++) {
+  const { batch: only } = options
+  for (let batch = 0; batch < batches; batch++) {
+    if (only === undefined ? batch && !noticed : batch !== only) continue
     const own = seed + batch * 0x1f123bb5
     const slices = stratifiedRandoms(count, own ^ 0x6a932e71)
     for (const [i, random] of stratifiedRandoms(count, own).entries()) {
@@ -110,6 +112,7 @@ function* rotationSampleRuns(
       samples.push(simulateRotation({ ...options, random, pickReset }))
     }
   }
+  if (noticed) samples[0] = { ...samples[0], resetsCame: true }
   return samples.map((result) => ({ probability: 1 / samples.length, result }))
 }
 

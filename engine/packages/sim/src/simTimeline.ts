@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { refKey } from './buffWindows'
+import { createEventQueue, type SimEvent } from './eventQueue'
 import type { Health } from './health'
 import type { RotationAction } from './parse'
 import { elementalReactions } from './reactions'
@@ -18,14 +19,6 @@ import type {
 } from './types'
 import type { InfusionSource } from './weaponInfusion'
 import type { WornGear } from './wornGear'
-
-/** Native queues run enemy tasks, character tasks, then core tasks each frame. */
-export type Event = {
-  t: number
-  priority: number
-  seq: number
-  run: (t: number) => void
-}
 
 /** Whether a buff is a Nightsoul's Blessing by its name (names are few, windows thousands) */
 const nightsoulNames = new Map<string, boolean>()
@@ -147,8 +140,7 @@ export function createSimTimeline({
   const states = new Map<CharacterKey, unknown>(
     members.map((m) => [m, kits[m]?.init?.()])
   )
-  const events: Event[] = []
-  let seq = 0
+  const events = createEventQueue()
   /** What the later presses of the string being played scheduled, by the frame each starts */
   const later: { from: number; move: (by: number) => void }[] = []
   /** Something for frame `t` was scheduled: `move` takes it along with its press (`queueFrom`) */
@@ -156,12 +148,9 @@ export function createSimTimeline({
     const from = live.now + live.queueDelay
     if (live.queueDelay > 0 && t >= from) later.push({ from, move })
   }
-  const push = (t: number, run: Event['run'], priority = 2) => {
-    const event = { t, priority, seq: seq++, run }
-    events.push(event)
-    movesWithPress(t, (by) => {
-      event.t += by
-    })
+  const push = (t: number, run: SimEvent['run'], priority = 2) => {
+    const event = events.add(t, run, priority)
+    movesWithPress(t, (by) => events.delay(event, by))
   }
   /** Triggered hitlag at `t` holds the action on the field: its later presses start `by` later */
   const holdAction = (t: number, by: number) => {
@@ -429,26 +418,14 @@ export function createSimTimeline({
    */
   const runUntil = (t: number, inclusive = false) => {
     for (;;) {
-      let best = -1
-      for (let i = 0; i < events.length; i++)
-        if (
-          (inclusive ? events[i].t <= t : events[i].t < t) &&
-          (best < 0 ||
-            events[i].t < events[best].t ||
-            (events[i].t === events[best].t &&
-              (events[i].priority < events[best].priority ||
-                (events[i].priority === events[best].priority &&
-                  events[i].seq < events[best].seq))))
-        )
-          best = i
-      if (best < 0) {
+      const next = events.takeUntil(t, inclusive)
+      if (!next) {
         meters.sample?.(t)
         return
       }
-      meters.sample?.(events[best].t)
-      const [e] = events.splice(best, 1)
-      live.processingT = e.t
-      e.run(e.t)
+      meters.sample?.(next.t)
+      live.processingT = next.t
+      next.run(next.t)
       live.processingT = undefined
     }
   }

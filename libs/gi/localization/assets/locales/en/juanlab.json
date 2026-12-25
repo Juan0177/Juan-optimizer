@@ -141,6 +141,26 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Update to Stellar Optimizer 1.116.13",
+        "summary": "KQM Theorycrafting is faster for some teams and finds better builds for others, and its time against bosses is more accurate.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "KQM Theorycrafting is faster for teams with a Sacrificial weapon and for teams whose buffs build up over the rotation, and finds better builds for some teams."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "**KQM Theorycrafting**: its time against bosses could be off by up to about 1%. It is now the same one the **Stygian Onslaught** search finds. For results saved earlier, run it again.",
+              "**Find the best teams** keeps working with Stellar's new way of playing rotations, also with a Sacrificial weapon in the team."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Stygian Onslaught: three teams for the three bosses",
         "summary": "Find the best teams also looks for three teams for Stygian Onslaught, one for each of the season's bosses.",
         "sections": [

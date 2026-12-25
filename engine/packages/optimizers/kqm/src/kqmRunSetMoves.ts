@@ -1,12 +1,17 @@
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import { DEFICIT_TOL } from '@genshin-optimizer/gi/solver'
-import type { Missed } from './kqmRunEnergyMoves'
+import type { KqmRunEnergyMoves, Missed } from './kqmRunEnergyMoves'
 import type { KqmRunNearOptions } from './kqmRunNearOptions'
 import type { KqmRunProblems } from './kqmRunProblems'
 import type { KqmRunSearches } from './kqmRunSearches'
 import type { KqmRunSettings } from './kqmRunSettings'
 import type { KqmRunSettling, SettledTeam } from './kqmRunSettling'
-import { NEAR_HAND_OVERS, NEAR_SHARE, teamSet } from './kqmSearchSizes'
+import {
+  NEAR_GIVEN,
+  NEAR_HAND_OVERS,
+  NEAR_SHARE,
+  teamSet,
+} from './kqmSearchSizes'
 import type { Score } from './kqmSpace'
 import { better, gainOver } from './kqmSpace'
 import { ADOPTION_CONCURRENCY, runBounded } from './kqmTasks'
@@ -29,6 +34,7 @@ export function createKqmRunSetMoves(
     withCritTuned,
   }: Pick<KqmRunSettling, 'settleFavDeficits' | 'teamScore' | 'withCritTuned'>,
   { asItPlays }: Pick<KqmRunNearOptions, 'asItPlays'>,
+  { otherWeapons }: Pick<KqmRunEnergyMoves, 'otherWeapons'>,
   isLost: (ck: CharacterKey, build: KqmBuild, team?: Team) => boolean
 ) {
   const members = optimized.map((m) => m.characterKey)
@@ -42,15 +48,43 @@ export function createKqmRunSetMoves(
       )
     )
 
+  type HandOver = SettledTeam & { from: CharacterKey }
+
+  /**
+   * The member who gave its set up searches its own sets again. The set that gives the most of
+   * those that leave someone short of Energy Recharge counts as well, once they have made up for it.
+   */
+  const afterGiving = async (
+    from: CharacterKey,
+    weapon: KqmBuild['weapon'],
+    next: Team,
+    current: Score
+  ): Promise<HandOver | undefined> => {
+    const found = await searchArtifacts(from, weapon, next)
+    const [short] = found
+      .filter(
+        ({ score }) =>
+          score.deficit > DEFICIT_TOL && score.total > current.total
+      )
+      .sort((a, b) => b.score.total - a.score.total)
+    const [top] = found
+    const best = top && {
+      from,
+      team: { ...next, [from]: top.build },
+      score: top.score,
+    }
+    if (!short) return best
+    const team = { ...next, [from]: short.build }
+    const score = await settleFavDeficits(team, from)
+    return score && better(score, best.score) ? { from, team, score } : best
+  }
+
   /**
    * The team with each such set handed to each teammate: the teammate wears it (its weapon kept, its
-   * artifacts searched with it), then the member who wore it searches its own sets again (its
-   * weapon kept). The set that gives the most of those that leave someone short of Energy Recharge
-   * counts as well, once they have made up for it.
+   * artifacts searched with it), then the member who wore it goes on without it (`afterGiving`, its
+   * weapon kept)
    */
-  const handOvers = (
-    current: Score
-  ): (() => Promise<(SettledTeam & { from: CharacterKey }) | undefined>)[] =>
+  const handOvers = (current: Score): (() => Promise<HandOver | undefined>)[] =>
     members.flatMap((from) => {
       const own = builds[from]!
       const [[set, count] = []] = Object.entries(own.sets) as [
@@ -76,33 +110,41 @@ export function createKqmRunSetMoves(
             }
           )
           if (!taken) return undefined
-          const next = { ...builds, [to]: taken.build }
-          const found = await searchArtifacts(from, own.weapon, next)
-          const [short] = found
-            .filter(
-              ({ score }) =>
-                score.deficit > DEFICIT_TOL && score.total > current.total
-            )
-            .sort((a, b) => b.score.total - a.score.total)
-          const [top] = found
-          let best = top && {
+          return afterGiving(
             from,
-            team: { ...next, [from]: top.build },
-            score: top.score,
-          }
-          if (short) {
-            const team = { ...next, [from]: short.build }
-            const score = await settleFavDeficits(team, from)
-            if (score && better(score, best.score)) best = { from, team, score }
-          }
-          return best
+            own.weapon,
+            { ...builds, [to]: taken.build },
+            current
+          )
         })
     })
 
+  /** Hand-overs a little behind the team, with the other best weapons of who gave its set up */
+  const withOtherWeapons = (
+    found: readonly HandOver[],
+    current: Score
+  ): (() => Promise<HandOver | undefined>)[] =>
+    found
+      .filter(({ score }) => score.total >= current.total * (1 - NEAR_GIVEN))
+      .flatMap(({ from, team }) =>
+        otherWeapons(
+          from,
+          (key, unmet) => unmet || key === builds[from]!.weapon.key
+        ).map(
+          (weapon) => () =>
+            afterGiving(
+              from,
+              weapon,
+              { ...team, [from]: builds[from]! },
+              current
+            )
+        )
+      )
+
   /**
-   * The best such hand-over that beats the team's builds. One a little behind them can too, with
-   * everyone's artifacts searched for it as the rotation plays with it, and a Favonius holder's
-   * CRIT settled for the team.
+   * The best such hand-over that beats the team's builds. One a little behind them can too: with
+   * another weapon for who gave its set up, or with everyone's artifacts searched for it as the
+   * rotation plays with it and a Favonius holder's CRIT settled for the team.
    */
   const missedHandoff = async (): Promise<Missed | undefined> => {
     const current = await teamScore(builds)
@@ -118,23 +160,35 @@ export function createKqmRunSetMoves(
     }
     const isNear = ({ deficit, total }: Score) =>
       deficit <= DEFICIT_TOL && total >= current.total * (1 - NEAR_SHARE)
-    const found = (await runBounded(handOvers(current), ADOPTION_CONCURRENCY))
-      .flatMap((own) =>
-        !own || isLost(own.from, own.team[own.from]!, own.team) ? [] : [own]
+    const bestFirst = async (tasks: ReturnType<typeof handOvers>) =>
+      (await runBounded(tasks, ADOPTION_CONCURRENCY))
+        .flatMap((own) =>
+          !own || isLost(own.from, own.team[own.from]!, own.team) ? [] : [own]
+        )
+        .sort((a, b) => gainOver(b.score, current) - gainOver(a.score, current))
+    const found = await bestFirst(handOvers(current))
+    let best = found.find(({ score }) => better(score, current))
+    if (!best)
+      best = (await bestFirst(withOtherWeapons(found, current))).find(
+        ({ score }) => better(score, current)
       )
-      .sort((a, b) => gainOver(b.score, current) - gainOver(a.score, current))
-    const best = found.find(({ score }) => better(score, current))
     if (best) return asMissed(best.from, best)
     const near = found.filter(({ score }) => isNear(score))
-    for (const { from, team } of near.slice(0, NEAR_HAND_OVERS)) {
-      const played = await asItPlays(team)
-      if (!played) continue
-      const real =
-        !better(played.score, current) && isNear(played.score)
-          ? ((await withCritTuned(played.team)) ?? played)
-          : played
-      if (better(real.score, current)) return asMissed(from, real)
-    }
+    const played = await runBounded(
+      near.slice(0, NEAR_HAND_OVERS).map(({ from, team }) => async () => {
+        const own = await asItPlays(team)
+        if (!own) return undefined
+        const tuned =
+          !better(own.score, current) &&
+          isNear(own.score) &&
+          (await withCritTuned(own.team))
+        return { from, real: tuned || own }
+      }),
+      ADOPTION_CONCURRENCY
+    )
+    for (const own of played)
+      if (own && better(own.real.score, current))
+        return asMissed(own.from, own.real)
     return undefined
   }
 

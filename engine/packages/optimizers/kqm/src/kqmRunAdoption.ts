@@ -135,6 +135,7 @@ export function createKqmRunAdoption(
     runSearches,
     runSettling,
     nearOptions,
+    moves,
     isLost
   )
   const { missedEnergyPlan } = createKqmRunEnergyPlans(
@@ -305,6 +306,9 @@ export function createKqmRunAdoption(
       return
     const current = await teamScore(builds)
     if (!current) return
+    const handOvers: (() => Promise<
+      ((typeof oneCopySwaps)[number] & { from: CharacterKey }) | undefined
+    >)[] = []
     for (const { characterKey: from } of optimized) {
       const held = builds[from]!.weapon.key
       if (!KQM_ONE_COPY.includes(held)) continue
@@ -315,36 +319,43 @@ export function createKqmRunAdoption(
       )
       if (!others.length) continue
       for (const { characterKey: to } of optimized) {
-        const ranking = rankings[to]
-        if (to === from || !ranking) continue
+        if (to === from || !rankings[to]) continue
         // (as if `from` gave it up: a one-copy weapon is no option while a teammate holds it)
         const weapon = weaponsFor(to, { ...builds, [from]: undefined }).find(
           (w) => w.key === held
         )
         if (!weapon) continue
-        const [given] = await searchArtifacts(to, weapon, builds)
-        if (!given) continue
-        let best: Awaited<ReturnType<typeof playHandOver>>
-        for (const other of others) {
-          const move = await playHandOver(from, to, given.build, other)
-          if (move && (!best || better(move.score, best.score))) best = move
-        }
-        if (!best) continue
-        const build = best.team[to] ?? given.build
-        const team = { ...best.team, [from]: best.build }
-        delete team[to]
-        oneCopySwaps.push({ to, build, team, score: best.score })
-        ranking.weapons = [
-          ...ranking.weapons,
-          {
-            ...build,
-            total: best.score.total,
-            unmet: best.score.deficit > current.deficit + DEFICIT_TOL,
-            team,
-            takenFrom: from,
-          },
-        ].sort(optionOrder)
+        handOvers.push(async () => {
+          const [given] = await searchArtifacts(to, weapon, builds)
+          if (!given) return undefined
+          let best: Awaited<ReturnType<typeof playHandOver>>
+          for (const move of await Promise.all(
+            others.map((other) => playHandOver(from, to, given.build, other))
+          ))
+            if (move && (!best || better(move.score, best.score))) best = move
+          if (!best) return undefined
+          const build = best.team[to] ?? given.build
+          const team = { ...best.team, [from]: best.build }
+          delete team[to]
+          return { from, to, build, team, score: best.score }
+        })
       }
+    }
+    for (const swap of await runBounded(handOvers, ADOPTION_CONCURRENCY)) {
+      if (!swap) continue
+      const { from, to, build, team, score } = swap
+      oneCopySwaps.push(swap)
+      const ranking = rankings[to]!
+      ranking.weapons = [
+        ...ranking.weapons,
+        {
+          ...build,
+          total: score.total,
+          unmet: score.deficit > current.deficit + DEFICIT_TOL,
+          team,
+          takenFrom: from,
+        },
+      ].sort(optionOrder)
     }
   }
 

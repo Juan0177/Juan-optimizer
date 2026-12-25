@@ -440,8 +440,12 @@ export const kqmSetsId = (sets: KqmSets) =>
     .sort()
     .join('+')
 
-export const buildId = (b: KqmBuild) =>
-  `${b.weapon.key}@${b.weapon.refinement}|${kqmSetsId(b.sets)}|${b.mains.sands},${b.mains.goblet},${b.mains.circlet},${b.mains.off ?? ''}|${JSON.stringify(Object.entries(b.rolls).sort())}`
+export function buildId({ weapon, sets, mains, rolls }: KqmBuild) {
+  let placed = ''
+  for (const key of allSubstatKeys)
+    if (rolls[key] !== undefined) placed += `${key}=${rolls[key]},`
+  return `${weapon.key}@${weapon.refinement}|${kqmSetsId(sets)}|${mains.sands},${mains.goblet},${mains.circlet},${mains.off ?? ''}|${placed}`
+}
 
 /** What tells two teams' builds apart */
 export const teamBuildsId = (
