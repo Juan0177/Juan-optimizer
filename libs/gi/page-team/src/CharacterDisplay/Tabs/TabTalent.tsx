@@ -37,7 +37,7 @@ import {
   type,
 } from '../../TeamOptimize/ui'
 import { useSetLevels } from '../../useSetLevels'
-import { Beside } from '../Beside'
+import { Beside, fitBeside } from '../Beside'
 
 /** The character's talents with their levels and damage, and its constellations */
 export default function TabTalent() {
@@ -518,11 +518,17 @@ function UnlockRow({
   useLayoutEffect(() => {
     const from = clickedAt.current
     clickedAt.current = undefined
-    if (from === undefined || !button.current) return
-    window.scrollBy({
-      top: button.current.getBoundingClientRect().top - from,
-      behavior: 'instant',
-    })
+    const el = button.current
+    if (from === undefined || !el) return
+    fitBeside(el)
+    const moved = () => el.getBoundingClientRect().top - from
+    const by = moved()
+    if (!by) return
+    const { scrollY } = window
+    window.scrollBy({ top: by, behavior: 'instant' })
+    // (a column held in place doesn't follow the page)
+    if (Math.abs(moved()) >= Math.abs(by))
+      window.scrollTo({ top: scrollY, behavior: 'instant' })
   }, [selected])
   const talent = getCharSheet(characterKey, gender).getTalentOfKey(talentKey)
   if (!talent) return null
