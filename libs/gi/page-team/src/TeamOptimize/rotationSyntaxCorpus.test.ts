@@ -251,9 +251,10 @@ describe('without Bursts and in the replay, a group keeps its own (parser audit)
   })
   it('a Burst that can never fill, after a "Q?" left out, is reported and the replay ends (RP-43)', async () => {
     database.teams.set(teamId, { fightSettings: { fullEnergy: false } })
-    // (one rotation: its Q? left out is attempt 0, the Q that never fills attempt 1)
+    // (the first rotation from no Energy has no Bursts; the second's: its Q? left out is attempt 0,
+    // the Q that never fills attempt 1)
     const text = 'Bennett Q? Q -> Xiangling N1 -> Sucrose N1 -> Bennett'
-    const timing = { edits: {}, rotations: 1 }
+    const timing = { edits: {}, rotations: 2 }
     const replay = teamRotationEnergy({
       ...base,
       text,
