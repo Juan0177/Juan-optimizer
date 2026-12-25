@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.9](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.9) (2026-12-25)
+
+### Fixed
+
+- Reading an artifact from a screenshot knows the Epochal Advent and Empyrean Sojourn sets. They were taken for another set, which also threw off the stars, level and main stat.
+- Exported files write these two sets by their official names, so other tools can read them. Files with the older names still import.
+
 ## [v1.116.8](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.8) (2026-12-25)
 
 ### Improved
