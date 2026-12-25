@@ -425,6 +425,80 @@ describe('the results, once the dialog closes', () => {
     expect(stale()).toBeNull()
   })
 
+  it.each([
+    'ends',
+    'fails',
+  ])('a save that wrote some when it opened again and then %s: not out of date', async (how) => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    let end!: () => void
+    let fail!: (e: Error) => void
+    const make = makesTeams()
+    const onSaveThree = vi.fn(async () => {
+      database.chars.getWithInitWeapon('Layla')
+      markAdded(database, ['Layla'])
+      try {
+        await new Promise<void>((resolve, reject) => {
+          end = resolve
+          fail = reject
+        })
+      } catch (e) {
+        // (as `saveThreeTeams` undoes what it wrote)
+        for (const key of ['Layla'] as const) {
+          const { equippedWeapon } = database.chars.get(key)!
+          database.chars.remove(key)
+          database.weapons.remove(equippedWeapon)
+        }
+        throw e
+      }
+      return make()
+    })
+    const props = { onSaveThree, onOpenTeam: () => {} }
+    const view = await openStygian(props)
+    await searchThree()
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(database.chars.get('Layla')).toBeTruthy())
+    view.unmount()
+    render(<Dialog {...props} />)
+    expect(stale()).toBeNull()
+    expect(off(saveButton())).toBe(true)
+    if (how === 'ends') {
+      await act(async () => end())
+      await screen.findByRole('button', { name: 'Saved' })
+      expect(
+        screen.getAllByRole('button', { name: 'Open the team' })
+      ).toHaveLength(3)
+      expect(errors).not.toHaveBeenCalled()
+    } else {
+      await act(async () => fail(new Error('full')))
+      expect((await screen.findByRole('alert')).textContent).toBe(
+        'Teams not saved. Try again.'
+      )
+      expect(off(saveButton())).toBe(false)
+    }
+    expect(stale()).toBeNull()
+    expect(onSaveThree).toHaveBeenCalledTimes(1)
+    errors.mockRestore()
+  })
+
+  it('data changed by hand during a save that then fails: marked', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    let fail!: (e: Error) => void
+    const onSaveThree = vi.fn(
+      () => new Promise<string[]>((_, reject) => (fail = reject))
+    )
+    const view = await openStygian({ onSaveThree })
+    await searchThree()
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(onSaveThree).toHaveBeenCalled())
+    view.unmount()
+    database.chars.set('Yelan', { constellation: 6 })
+    render(<Dialog onSaveThree={onSaveThree} />)
+    await act(async () => fail(new Error('full')))
+    expect(stale()).toBeTruthy()
+    expect(described(saveButton())).toMatch(/^Recalculate before saving/)
+    errors.mockRestore()
+  })
+
   it('a save under way is not made twice by closing and opening again', async () => {
     let end!: () => void
     const make = makesTeams()

@@ -52,6 +52,11 @@ export function savedThree(
   return ids?.some((id) => id) ? ids : undefined
 }
 
+/** Its save under way, if any: ends once the results are said to be of the data it leaves */
+export const savingThree = (
+  outcome: ThreeOutcome
+): Promise<string[]> | undefined => saving.get(outcome)
+
 /** One save at a time, also across a dialog closed and opened again; not while its teams are there */
 export function saveThreeOnce(
   database: ArtCharDatabase,

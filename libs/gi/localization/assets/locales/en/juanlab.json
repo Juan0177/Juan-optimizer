@@ -140,6 +140,21 @@
     },
     "entries": [
       {
+        "date": "2026-12-25",
+        "title": "Stygian Onslaught: three teams for the three bosses",
+        "summary": "Find the best teams also looks for three teams for Stygian Onslaught, one for each of the season's bosses.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Find the best teams**, **Stygian Onslaught** tab: choose 3 to 6 on-field characters and the difficulty (Fearless or Dire) and get three teams, one for each of the season's bosses. No character, weapon or artifact is in two of them. All three are saved together.",
+              "Each boss has the estimated time to beat it, and whether it is within 2 minutes. These are estimates, not guarantees.",
+              "**HP ÷ DPS** next to a time means it is only the boss's HP divided by the team's DPS: that boss's mechanics are not simulated, so the real time can be longer."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-24",
         "title": "Default constellations in Find the best teams",
         "summary": "A character without a complete build saved at C0 starts from KQM's standard constellation.",

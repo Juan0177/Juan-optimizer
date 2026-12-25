@@ -283,6 +283,17 @@ describe('before the search', () => {
     expect(screen.queryByText(/^Three teams take/)).toBeNull()
   })
 
+  it('says it above Save, which stays in line with Search', async () => {
+    await openStygian({ onSaveThree: makesTeams() })
+    await searchThree()
+    expect(
+      screen
+        .getByText(/^Three teams take 12 characters/)
+        .compareDocumentPosition(saveButton()) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+
   it('two elements of the Traveler are one character for three teams', async () => {
     database.chars.getWithInitWeapon('TravelerAnemo')
     database.chars.getWithInitWeapon('TravelerGeo')

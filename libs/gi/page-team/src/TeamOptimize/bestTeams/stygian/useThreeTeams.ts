@@ -9,7 +9,7 @@ import { rollChoiceKey } from '../rollChoice'
 import type { RotationLibrary } from '../rotationLibrary'
 import { loadRotationLibrary } from '../rotationLibrary'
 import { inTurn } from '../useBestTeams'
-import { keepThree, keptThree } from './keptThree'
+import { keepThree, keptThree, savingThree } from './keptThree'
 import type { FindThreeTeamsArgs } from './searchThree'
 import { findThreeTeams } from './searchThree'
 import type { ThreeOutcome, ThreeProgress } from './types'
@@ -60,6 +60,8 @@ export type ThreeState =
       made: MadeFrom
       /** The data it was made from is no longer the same */
       changed: boolean
+      /** Its save from before the dialog closed: still under way, or failed since */
+      save?: 'saving' | 'failed'
     }
 
 /** Stopped before it could start */
@@ -85,6 +87,7 @@ export function useThreeTeams() {
   const { i18n } = useTranslation('charNames_gen')
   const [state, setState] = useState<ThreeState>(() => {
     const before = keptThree(database, i18n.language)
+    const saving = !!before && !!savingThree(before.outcome)
     return before
       ? {
           kind: 'done',
@@ -92,10 +95,36 @@ export function useThreeTeams() {
           choice: before.choice,
           at: before.at,
           made: before.made,
-          changed: before.made.data !== dataStamp(database, NO_TEAM),
+          // (what a save has written so far is no change: known once it ends)
+          changed: !saving && before.made.data !== dataStamp(database, NO_TEAM),
+          ...(saving && { save: 'saving' }),
         }
       : { kind: 'idle' }
   })
+  /** The results whose save was under way at opening */
+  const [reopened] = useState(() =>
+    state.kind === 'done' && state.save ? state : undefined
+  )
+  useEffect(() => {
+    if (!reopened) return undefined
+    const { outcome, made } = reopened
+    let gone = false
+    const end = (save?: 'failed') => {
+      if (gone) return
+      const changed = made.data !== dataStamp(database, NO_TEAM)
+      setState((s) =>
+        s.kind === 'done' && s.outcome === outcome ? { ...s, changed, save } : s
+      )
+    }
+    // (none any more: it ended between the first drawing and now)
+    Promise.resolve(savingThree(outcome)).then(
+      () => end(),
+      () => end('failed')
+    )
+    return () => {
+      gone = true
+    }
+  }, [reopened, database])
   const run = useRef<{ cancelled: boolean; gone: boolean }>()
   useEffect(
     () => () => {

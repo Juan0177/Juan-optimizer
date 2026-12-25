@@ -115,7 +115,7 @@ function SeasonMode({
   useEffect(() => {
     if (isRunning) results.current?.scrollIntoView?.({ block: 'start' })
   }, [isRunning, results])
-  const saving = useSaved(outcome, onSave)
+  const saving = useSaved(outcome, onSave, done?.save)
   const fewId = useId()
   if (!shown) return null
 
@@ -149,17 +149,8 @@ function SeasonMode({
           idle={state.kind === 'idle'}
           note={
             <>
-              {hasTeams && (
-                <TrioFoot
-                  rows={rows}
-                  total={outcome?.total}
-                  stale={stale}
-                  changed={!!done?.changed}
-                  saving={onSave && saving}
-                />
-              )}
               {tooFew ? (
-                <Box sx={{ color: 'warning.main' }}>
+                <Box sx={{ color: 'warning.main', mb: hasTeams ? 0.5 : 0 }}>
                   {t('bestTeams.stygian.fewCharacters', {
                     n: chosen.available,
                     needed: CHARACTERS,
@@ -169,6 +160,15 @@ function SeasonMode({
                 !hasTeams &&
                 !chosen.failed &&
                 !mains && <Skeleton width="70%" />
+              )}
+              {hasTeams && (
+                <TrioFoot
+                  rows={rows}
+                  total={outcome?.total}
+                  stale={stale}
+                  changed={!!done?.changed}
+                  saving={onSave && saving}
+                />
               )}
             </>
           }
@@ -313,7 +313,9 @@ function Labelled({ label, children }: { label: string; children: ReactNode }) {
 /** Saving an outcome's teams, once (`saveThreeOnce`), and those it was saved as, also before a closing */
 function useSaved(
   outcome: ThreeOutcome | undefined,
-  onSave: Props['onSave']
+  onSave: Props['onSave'],
+  /** Of a save from before a closing */
+  before: 'saving' | 'failed' | undefined
 ): ReturnType<typeof useSave> {
   const database = useDatabase()
   const ids = outcome && savedThree(database, outcome)
@@ -324,7 +326,8 @@ function useSaved(
     ids
   )
   // (saved, then all of them deleted: to be saved again)
-  return { save, state: state === 'saved' && !ids ? undefined : state, ids }
+  const now = state === 'saved' && !ids ? undefined : (state ?? before)
+  return { save, state: now, ids }
 }
 
 /** The season and its three bosses, each with what its time will be */

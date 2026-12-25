@@ -140,6 +140,21 @@
     },
     "entries": [
       {
+        "date": "2026-12-25",
+        "title": "Regno oscuro: tre team per i tre boss",
+        "summary": "Trova i team migliori cerca anche tre team per la Battaglia nel regno oscuro, uno per ogni boss della stagione.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Trova i team migliori**, scheda **Regno oscuro**: scegli da 3 a 6 personaggi in campo e la difficoltà (Intrepida o Spietata) e ottieni tre team, uno per ogni boss della stagione. Nessun personaggio, arma o manufatto è in due team. Si salvano tutti e tre insieme.",
+              "Per ogni boss c'è il tempo stimato per batterlo, e se sta entro i 2 minuti. Sono stime, non garanzie.",
+              "**PS ÷ DPS** accanto a un tempo vuol dire che è solo i PS del boss divisi per il DPS del team: le meccaniche di quel boss non sono simulate, quindi il tempo vero può essere più lungo."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-24",
         "title": "Costellazioni predefinite in Trova i team migliori",
         "summary": "Chi non ha una build completa ed è salvato a C0 parte dalla costellazione standard di KQM.",
