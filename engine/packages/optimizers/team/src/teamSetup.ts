@@ -147,7 +147,8 @@ export function createTeamSetup({
     if (teamOpt.keep.includes(member.characterKey)) return false
     const art = database.arts.get(id)
     const optConfig = optConfigs[member.characterKey]
-    if (!art || !optConfig) return !!teamOpt.excludedArts?.includes(id)
+    if (!art || !optConfig)
+      return !teamOpt.excludedArtsOff && !!teamOpt.excludedArts?.includes(id)
     return !teamOptPool(
       [art],
       member,

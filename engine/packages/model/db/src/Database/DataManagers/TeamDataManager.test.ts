@@ -589,7 +589,8 @@ describe('members moved to other places', () => {
     const { database, teamId, move } = setup({ ...byHand, onField: 'Bennett' })
     const before = database.teams.get(teamId)!.teamOpt
     move([1, 0, 2, 3])
-    expect(database.teams.get(teamId)!.teamOpt).toEqual(before)
+    // (the same object: a page draws nothing of it again)
+    expect(database.teams.get(teamId)!.teamOpt).toBe(before)
   })
 
   it.each([

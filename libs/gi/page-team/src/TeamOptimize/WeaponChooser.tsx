@@ -70,6 +70,7 @@ import type { TeamData } from '@genshin-optimizer/gi/ui'
 import {
   CharacterName,
   LocationName,
+  useGearTip,
   WeaponEditor,
   WeaponName,
   WeaponSelectionModal,
@@ -80,6 +81,7 @@ import BoltIcon from '@mui/icons-material/Bolt'
 import CalculateOutlinedIcon from '@mui/icons-material/CalculateOutlined'
 import CloseIcon from '@mui/icons-material/Close'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import RemoveIcon from '@mui/icons-material/Remove'
 import SearchIcon from '@mui/icons-material/Search'
@@ -742,16 +744,31 @@ function WeaponChooserModal({
   // A weapon added here is ticked (a 1–3★ or low one too, so it shows) and its card lit a moment;
   // a search it doesn't match is cleared
   const [justAdded, setJustAdded] = useState<string>()
-  const onAdded = (weaponId: string) => {
-    const weapon = database.weapons.get(weaponId)
-    if (!weapon) return
-    if (!isDefaultTeamOptWeapon(weapon))
+  const bringIntoView = (weapon: ICachedWeapon, tick: boolean) => {
+    if (tick && !isDefaultTeamOptWeapon(weapon))
       update((o) => enableWeaponIn(o, weapon))
     const text = fold(
       `${t(`weaponNames_gen:${weapon.key}`, weapon.key)} ${weapon.key}`
     )
     if (!words.every((word) => text.includes(word))) setSearch('')
-    setJustAdded(weaponId)
+    setJustAdded(weapon.id)
+  }
+  const onAdded = (weaponId: string) => {
+    const weapon = database.weapons.get(weaponId)
+    if (weapon) bringIntoView(weapon, true)
+  }
+  // The weapon being edited, as it was. Its editor is the dialog's, not its card's: a weapon taken
+  // below level 70 leaves the list. A ticked one stays ticked, so it is back once the editor closes.
+  const [editing, setEditing] = useState<{
+    weapon: ICachedWeapon
+    ticked: boolean
+  }>()
+  const onEdited = () => {
+    setEditing(undefined)
+    const weapon = editing && database.weapons.get(editing.weapon.id)
+    // (gone if deleted in its editor)
+    if (weapon && weapon !== editing.weapon)
+      bringIntoView(weapon, editing.ticked)
   }
   useEffect(() => {
     if (!justAdded) return undefined
@@ -927,17 +944,7 @@ function WeaponChooserModal({
             </Box>
           )}
         </Box>
-        <Box
-          sx={{
-            px: { xs: 1.5, sm: 2.5 },
-            py: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 3,
-            maxHeight: { xs: 'calc(100dvh - 240px)', sm: '70vh' },
-            overflowY: 'auto',
-          }}
-        >
+        <WeaponTips>
           {!ready &&
             visibleGroups.map((group) => (
               <Box key={group.type}>
@@ -1075,6 +1082,7 @@ function WeaponChooserModal({
                     group.type
                   )}
                   onAdded={onAdded}
+                  onEdit={(weapon, ticked) => setEditing({ weapon, ticked })}
                   justAdded={justAdded}
                 />
               )
@@ -1087,9 +1095,43 @@ function WeaponChooserModal({
               })}
             </EmptyLine>
           )}
-        </Box>
+        </WeaponTips>
+        {editing && (
+          <Suspense fallback={false}>
+            <WeaponEditor
+              weaponId={editing.weapon.id}
+              footer
+              onClose={onEdited}
+            />
+          </Suspense>
+        )}
       </CardThemed>
     </ModalWrapper>
+  )
+}
+
+/**
+ * The dialog's scrolling list, with all about a weapon over its picture or name (a component of its
+ * own: the tooltip redraws none of the cards)
+ */
+function WeaponTips({ children }: { children: ReactNode }) {
+  const { on, element } = useGearTip()
+  return (
+    <Box
+      {...on}
+      sx={{
+        px: { xs: 1.5, sm: 2.5 },
+        py: 2,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 3,
+        maxHeight: { xs: 'calc(100dvh - 240px)', sm: '70vh' },
+        overflowY: 'auto',
+      }}
+    >
+      {children}
+      {element}
+    </Box>
   )
 }
 
@@ -1191,10 +1233,13 @@ export function WeaponGroup({
   selectionCounts,
   allSelected,
   onAdded,
+  onEdit,
   justAdded,
 }: {
   /** A weapon was added from the group's Add (its editor closed) */
   onAdded?: (weaponId: string) => void
+  /** Opens a weapon's editor (absent: its card has no Edit) */
+  onEdit?: (weapon: ICachedWeapon, ticked: boolean) => void
   /** The weapon just added: its card is brought into view and lit */
   justAdded?: string
   /** Fewer ticked than this shows `tooFew` (default: one per member, KQM's one) */
@@ -1453,41 +1498,45 @@ export function WeaponGroup({
       )}
       <Box sx={rowGridSx}>
         {(visible === undefined ? weapons : weapons.slice(0, visible)).map(
-          (weapon) => (
-            <WeaponRow
-              key={weapon.id}
-              weapon={weapon}
-              allowed={isWeaponTicked(
-                weapon.id,
-                members,
-                excluded,
-                excludedMembers
-              )}
-              excludedFor={excludedMembers?.[weapon.id]}
-              lockedMembers={lockedMembers}
-              onToggle={() => onToggle(weapon)}
-              onToggleMember={
-                onToggleMember &&
-                ((ck: CharacterKey) => onToggleMember(weapon, ck))
-              }
-              wielders={members}
-              teamData={teamData}
-              teamMembers={teamMembers}
-              energy={weaponEnergy[weapon.id]}
-              setEnergy={(characterKey, value) =>
-                setWeaponEnergy(weapon.id, characterKey, value)
-              }
-              memberMinEr={memberMinEr}
-              calcEnergy={calcEnergy}
-              onOpenCalculator={onOpenCalculator}
-              virtual={virtual}
-              source={sourceOf?.(weapon)}
-              onRefinement={
-                onRefinement && ((r: number) => onRefinement(weapon, r))
-              }
-              justAdded={weapon.id === justAdded}
-            />
-          )
+          (weapon) => {
+            const allowed = isWeaponTicked(
+              weapon.id,
+              members,
+              excluded,
+              excludedMembers
+            )
+            return (
+              <WeaponRow
+                key={weapon.id}
+                weapon={weapon}
+                allowed={allowed}
+                onEdit={onEdit && (() => onEdit(weapon, allowed))}
+                excludedFor={excludedMembers?.[weapon.id]}
+                lockedMembers={lockedMembers}
+                onToggle={() => onToggle(weapon)}
+                onToggleMember={
+                  onToggleMember &&
+                  ((ck: CharacterKey) => onToggleMember(weapon, ck))
+                }
+                wielders={members}
+                teamData={teamData}
+                teamMembers={teamMembers}
+                energy={weaponEnergy[weapon.id]}
+                setEnergy={(characterKey, value) =>
+                  setWeaponEnergy(weapon.id, characterKey, value)
+                }
+                memberMinEr={memberMinEr}
+                calcEnergy={calcEnergy}
+                onOpenCalculator={onOpenCalculator}
+                virtual={virtual}
+                source={sourceOf?.(weapon)}
+                onRefinement={
+                  onRefinement && ((r: number) => onRefinement(weapon, r))
+                }
+                justAdded={weapon.id === justAdded}
+              />
+            )
+          }
         )}
       </Box>
     </Box>
@@ -1544,9 +1593,12 @@ function WeaponRowCard({
   virtual = false,
   source,
   onRefinement,
+  onEdit,
   justAdded = false,
 }: {
   virtual?: boolean
+  /** Opens its editor */
+  onEdit?: () => void
   /** Just added from its group's Add: brought into view and lit a moment */
   justAdded?: boolean
   /** Where it comes from (KQM mode's weapons) */
@@ -1710,6 +1762,7 @@ function WeaponRowCard({
           component="img"
           src={weaponAsset(weapon.key, weapon.ascension >= 2)}
           alt=""
+          data-tip-weapon={weapon.id}
           onClick={onToggle}
           className={`grad-${rarity}star`}
           sx={{
@@ -1723,12 +1776,15 @@ function WeaponRowCard({
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>
           <Typography
             id={nameId}
+            data-tip-weapon={weapon.id}
             onClick={onToggle}
             sx={{
               fontSize: 14,
               fontWeight: 600,
               lineHeight: 1.35,
-              minWidth: 0,
+              // (as wide as its text: the hover card is over the name, not the row)
+              width: 'fit-content',
+              maxWidth: '100%',
               cursor: 'pointer',
             }}
             noWrap
@@ -1813,12 +1869,33 @@ function WeaponRowCard({
               ))}
             {weapon.location && !virtual && (
               <>
-                <span>·</span>
+                <Box
+                  component="span"
+                  sx={{ display: { xs: 'none', sm: 'inline' } }}
+                >
+                  ·
+                </Box>
                 <WielderButton weapon={weapon} />
               </>
             )}
           </Box>
         </Box>
+        {onEdit && (
+          <Tooltip arrow title={t('teamOpt.weapons.edit', 'Edit')}>
+            <IconButton
+              size="small"
+              onClick={onEdit}
+              aria-label={t('teamOpt.weapons.editLabel', 'Edit weapon')}
+              sx={{
+                ...rowIcon,
+                mr: { xs: -1, sm: 0 },
+                '&:hover': { color: 'text.primary' },
+              }}
+            >
+              <EditOutlinedIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Tooltip>
+        )}
         {!virtual && <RemoveWeaponButton weapon={weapon} iconSx={rowIcon} />}
         {!calcEnergy && !isEnergy && (
           <Tooltip
@@ -3138,7 +3215,9 @@ function WielderButton({ weapon }: { weapon: ICachedWeapon }) {
           aria-haspopup="menu"
           aria-expanded={!!anchor}
           sx={(theme) => ({
-            minWidth: 0,
+            // (the name gives way in a full line, the picture stays)
+            minWidth: 44,
+            justifyContent: 'flex-start',
             gap: 0.25,
             pl: 0.5,
             pr: 0.25,

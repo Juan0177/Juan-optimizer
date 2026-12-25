@@ -129,8 +129,10 @@ vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDBMeta: () => ({ gender: 'F' }),
   useTeam: () => ({ name: 'Abyss Team' }),
 }))
+let liveTeamOpt = initTeamOpt()
+const mockSetTeamOpt = vi.fn()
 vi.mock('./useTeamOpt', () => ({
-  useTeamOpt: () => [initTeamOpt(), vi.fn()],
+  useTeamOpt: () => [liveTeamOpt, mockSetTeamOpt],
 }))
 const mockSaveTeamResult = vi.fn()
 vi.mock('./apply', async (importOriginal) => ({
@@ -201,6 +203,8 @@ afterEach(() => {
   cleanup()
   optConfigEntries = []
   charLevels = {}
+  liveTeamOpt = initTeamOpt()
+  mockSetTeamOpt.mockReset()
   setAutoRankEquipment(false)
   setSavedBuildNameFormat(DEFAULT_BUILD_NAME_FORMAT)
 })
@@ -916,6 +920,33 @@ function comparisonCard(
     </ThemeProvider>
   )
 }
+
+it('⊘ on an artifact puts an excluded list that was off to use again, and Undo switches it off again', () => {
+  liveTeamOpt = {
+    ...initTeamOpt(),
+    excludedArts: ['Instructor:flower', 'Gambler:plume'],
+    excludedArtsOff: true,
+  }
+  const before = structuredClone(liveTeamOpt)
+  const result = makeResult()
+  result.builds.Furina!.flower = 'Instructor:flower'
+  render(comparisonCard(baseMembers, result))
+  // (on the list, but the list is off: not shown as excluded)
+  expect(screen.queryByRole('button', { name: 'Use it again' })).toBeNull()
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: "Exclude from this team's optimization",
+    })
+  )
+  const teamOpt = structuredClone(liveTeamOpt)
+  mockSetTeamOpt.mock.calls.at(-1)![0](teamOpt)
+  expect(teamOpt.excludedArts).toEqual(['Instructor:flower', 'Gambler:plume'])
+  expect(teamOpt.excludedArtsOff).toBeUndefined()
+  expect(screen.getByText(/Excluded artifacts is on again/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+  mockSetTeamOpt.mock.calls.at(-1)![0](teamOpt)
+  expect(teamOpt).toEqual(before)
+})
 
 it('shows the outgoing artifact’s destination in the displayed team only', async () => {
   const outgoing = 'Gambler:flower'

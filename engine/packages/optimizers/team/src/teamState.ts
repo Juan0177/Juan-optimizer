@@ -33,8 +33,8 @@ export function teamOptPool(
 ): ICachedArtifact[] {
   // (characters outside the team whose artifacts are not taken)
   const notFrom = new Set<string>(teamOpt.excludedLocations ?? [])
-  const excluded = new Set(teamOpt.excludedArts)
-  if (!teamOpt.useExcludedArts)
+  const excluded = new Set(teamOpt.excludedArtsOff ? [] : teamOpt.excludedArts)
+  if (!teamOpt.excludedArtsOff && !teamOpt.useExcludedArts)
     for (const id of optConfig.artExclusion) excluded.add(id)
   return arts.filter((art) => {
     if (taken.has(art.id)) return false

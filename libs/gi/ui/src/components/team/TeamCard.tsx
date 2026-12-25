@@ -33,6 +33,7 @@ import BookmarkRoundedIcon from '@mui/icons-material/BookmarkRounded'
 import CallSplitRoundedIcon from '@mui/icons-material/CallSplitRounded'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import ScienceIcon from '@mui/icons-material/Science'
+import type { ButtonBaseProps } from '@mui/material'
 import {
   alpha,
   Box,
@@ -66,7 +67,9 @@ import {
   tileRadius,
   WeaponThumb,
 } from './itemTile'
+import { partyMoveSx } from './MoveGrip'
 import { type TeamCostPart, teamCost } from './teamCost'
+import { useMemberDrag } from './useMemberDrag'
 
 const TeamDelModal = lazy(() =>
   import('./TeamDelModal.js').then((m) => ({ default: m.TeamDelModal }))
@@ -263,6 +266,7 @@ export function TeamCard({
   row = false,
   showCost = false,
   handle,
+  onMoveMembers,
 }: {
   teamId: string
   bgt?: 'light' | 'dark'
@@ -272,6 +276,8 @@ export function TeamCard({
   showCost?: boolean
   /** Before the name: what moves the card in a list */
   handle?: ReactNode
+  /** Its members can be moved: they are now in this order (false: they can't be) */
+  onMoveMembers?: (members: string[]) => boolean
   onClick: (cid?: CharacterKey) => void
 }) {
   const team = useTeam(teamId)!
@@ -283,6 +289,10 @@ export function TeamCard({
   const { t } = useTranslation(['page_team', 'page_teams'])
   const deleteLabel = t('page_team:teamSettings.deleteBtn')
   const memberKeys = teamMemberKeys(database, loadoutData)
+  const { partyProps, cardProps, movable } = useMemberDrag({
+    ids: loadoutData.map((datum) => datum?.teamCharId),
+    onMove: onMoveMembers,
+  })
   const parentTeam = team.versionOf
     ? database.teams.get(team.versionOf)
     : undefined
@@ -473,6 +483,7 @@ export function TeamCard({
         </Box>
         {/* the party: member cards of one height, tiles aligned at the top */}
         <Box
+          {...partyProps}
           className="team-card-party"
           sx={{
             display: 'grid',
@@ -482,6 +493,9 @@ export function TeamCard({
             columnGap: 1.25,
             px: 2,
             pb: 2,
+            ...partyMoveSx,
+            // (a finger moves a member sideways: up and down still scrolls the page)
+            ...(movable && { touchAction: 'pan-y pinch-zoom' }),
           }}
         >
           {loadoutData.map((loadoutDatum, i) => {
@@ -489,11 +503,11 @@ export function TeamCard({
             const characterKey =
               teamCharId && database.teamChars.get(teamCharId)?.key
             return characterKey ? (
-              <Suspense
-                key={`${i}_${teamCharId}`}
-                fallback={<MemberSkeleton />}
-              >
+              // (by the member, not the place: moved, it is the same card)
+              <Suspense key={teamCharId} fallback={<MemberSkeleton />}>
                 <Member
+                  {...cardProps(teamCharId)}
+                  movable={movable}
                   characterKey={characterKey}
                   teamId={teamId}
                   teamName={name}
@@ -806,14 +820,18 @@ function Member({
   teamId,
   teamName,
   teamCharId,
+  movable,
   onClick,
+  ...props
 }: {
   characterKey: CharacterKey
   teamId: string
   teamName: string
   teamCharId: string
+  /** It can be dragged to another place: said in its tooltip */
+  movable: boolean
   onClick: () => void
-}) {
+} & ButtonBaseProps) {
   const database = useDatabase()
   const character = useCharacter(characterKey)
   const { gender } = useDBMeta()
@@ -843,6 +861,7 @@ function Member({
 
   return (
     <ButtonBase
+      {...props}
       className="team-member"
       data-member={characterKey}
       onClick={onClick}
@@ -865,6 +884,7 @@ function Member({
             levels={levels}
             loadoutName={loadoutName}
             buildName={buildName}
+            movable={movable}
           />
         }
       >
@@ -1127,11 +1147,13 @@ function MemberSummary({
   levels,
   loadoutName,
   buildName,
+  movable,
 }: {
   characterKey: CharacterKey
   levels: BuildTc['character'] | undefined
   loadoutName: string
   buildName: string
+  movable: boolean
 }) {
   const { t } = useTranslation('page_teams')
   const { gender } = useDBMeta()
@@ -1175,6 +1197,13 @@ function MemberSummary({
         <LoadoutName name={loadoutName} characterKey={characterKey} />
       )}
       {row(t('card.build', 'Build'), buildName)}
+      {movable && (
+        <Typography
+          sx={{ mt: 0.25, fontSize: '0.75rem', color: 'text.secondary' }}
+        >
+          {t('card.moveMember', 'Drag to move in the team')}
+        </Typography>
+      )}
     </Box>
   )
 }

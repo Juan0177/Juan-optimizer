@@ -441,6 +441,27 @@ describe('team rotation', () => {
     expect(result!.builds[shenhe]!.flower).toBe(ids.crit.flower)
   })
 
+  it('keeps excluded starting artifacts while the list is off', async () => {
+    const { database, teamId, ayakaId, ids } = setup()
+    const { optConfigId } = database.teamChars.get(ayakaId)!
+    database.optConfigs.set(optConfigId, { artExclusion: [ids.atk.plume] })
+    const result = await optimizeTeam({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt: {
+        ...initTeamOpt(),
+        attacks: { [ayaka]: [attack(['skill', 'press'], 1)] },
+        excludedArts: [ids.atk.flower],
+        excludedArtsOff: true,
+      },
+      maxRounds: 0,
+      solve: async () => undefined,
+    })
+    expect(result!.builds[ayaka]!.flower).toBe(ids.atk.flower)
+    expect(result!.builds[ayaka]!.plume).toBe(ids.atk.plume)
+  })
+
   it('removes starting artifacts outside a member’s pool (a main stat it does not allow) without relying on a better replacement', async () => {
     const { database, teamId, ayakaId, ids } = setup()
     const optConfigId = database.teamChars.get(ayakaId)!.optConfigId

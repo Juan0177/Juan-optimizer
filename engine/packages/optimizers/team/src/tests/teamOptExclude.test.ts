@@ -33,6 +33,15 @@ describe("Team Optimize: the team's excluded artifacts", () => {
     // (the team's list applies either way)
     expect(pool({ ...teamOpt, excludedArts: ['b'] }, ['a'])).toEqual(['a', 'c'])
   })
+  it('leaves nothing out while the list is off, and keeps it', () => {
+    const teamOpt = {
+      ...initTeamOpt(),
+      excludedArts: ['b', 'c'],
+      excludedArtsOff: true,
+    }
+    expect(pool(teamOpt, ['a'])).toEqual(['a', 'b', 'c'])
+    expect(pool({ ...teamOpt, excludedArtsOff: undefined }, ['a'])).toEqual([])
+  })
   it('starts empty', () => {
     expect(initTeamOpt().excludedArts).toEqual([])
   })

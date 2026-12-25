@@ -140,6 +140,35 @@
     },
     "entries": [
       {
+        "date": "2026-12-25",
+        "title": "Update to Stellar Optimizer 1.116.1",
+        "summary": "Stellar Optimizer 1.116.1 is here: a team's members can be dragged into another order, excluded artifacts can be switched off for a run and a database upload can keep what is equipped.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Drag a team's members into another order, on the Teams page, the Team page, Team optimize and KQM Theorycrafting. On a phone, use the dots beside a member's name; on the Teams page, swipe the member sideways. The team's results stay as they are.",
+              "Excluded artifacts have a switch in Optimize gear, so a run can use them without emptying the list.",
+              "Weapons can be edited right in Weapons to choose from, and hovering over one shows its details.",
+              "Uploading a database can keep what your characters have equipped here, and the page remembers the options you chose. Click a number in the summary to see which characters, weapons or artifacts it counts."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Simulation: Mizuki's Revelation keeps the game's timings, and its last attack counts in its own rotation."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The database upload keeps the UID import (Enka/Akasha) and the gc-web box, and a build sent from gc-web still doesn't delete the rest of the inventory, also with the new remembered options.",
+              "The 9 new texts from Stellar are translated into Italian."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-24",
         "title": "Default constellations in Find the best teams",
         "summary": "A character without a complete build saved at C0 starts from KQM's standard constellation.",

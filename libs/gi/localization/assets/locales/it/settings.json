@@ -94,7 +94,8 @@
       "detectDups": "Rileva aggiornamenti/duplicati",
       "delWepArtiNotInImport": "Elimina armi/manufatti non presenti nell'importazione",
       "delCharNotInImport": "Elimina personaggi non presenti nell'importazione",
-      "close": "Chiudi"
+      "close": "Chiudi",
+      "keepEquipped": "Tieni l'equipaggiamento di qui"
     },
     "tooltip": {
       "detectdup": "Trova potenziamenti/duplicati nell'inventario di GO e unisci l'importazione a GO.",
@@ -102,7 +103,9 @@
       "delWepArtiNotInImport": "Considera l'importazione come il tuo inventario completo di armi e manufatti. Le armi e i manufatti nell'inventario di GO che non sono presenti nell'importazione verranno eliminati. Un tipo di cui l'importazione non ha nulla (nessuna arma, o nessun manufatto) viene tenuto.",
       "keepWepArtiNotInImport": "Considera l'importazione come un inventario parziale di armi e manufatti. Non verrà eliminato nulla.",
       "delCharNotInImport": "Considera l'importazione come l'elenco completo dei tuoi personaggi. I personaggi nell'inventario di GO che non sono presenti nell'importazione verranno eliminati.",
-      "keepCharNotInImport": "Considera l'importazione come un elenco parziale dei tuoi personaggi. Non verrà eliminato nulla."
+      "keepCharNotInImport": "Considera l'importazione come un elenco parziale dei tuoi personaggi. Non verrà eliminato nulla.",
+      "keepEquipped": "I tuoi personaggi tengono l'equipaggiamento che hanno qui. I pezzi nuovi arrivano non equipaggiati, tranne sui personaggi che aggiunge questo file.",
+      "equipAsInFile": "L'equipaggiamento è assegnato come nel file."
     },
     "replaceAndRemove": "Aggiorna e rimuovi {{items}}",
     "removeCount": {

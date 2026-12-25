@@ -23,6 +23,7 @@ import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
 import { GOSource } from '../exim'
+import { importWearers } from '../importWearer'
 
 export interface ICachedArtifact extends IArtifact {
   id: string
@@ -206,6 +207,7 @@ export class ArtifactDataManager extends DataManager<
 
     if (!Array.isArray(artifacts) || !artifacts.length) {
       result.artifacts.notInImport = this.values.length
+      result.artifacts.kept = [...this.values]
       return undefined
     }
 
@@ -234,7 +236,11 @@ export class ArtifactDataManager extends DataManager<
         bucket.add(a.id)
       }
     }
-    const hasEquipment = artifacts.some((a) => a?.location)
+    const {
+      byFile,
+      wearer,
+      match: matchOf,
+    } = importWearers(artifacts, result.charsBefore)
     const hasLock = artifacts.some((a) => a?.lock)
     let idtoRemoveArr: string[] = []
 
@@ -248,7 +254,7 @@ export class ArtifactDataManager extends DataManager<
           return
         }
 
-        let importArt = art
+        let importArt = { ...art, location: wearer(art.location) }
         const rawId = (a as Partial<ICachedArtifact>).id
         let importId: string | undefined =
           keepIds && typeof rawId === 'string' && rawId ? rawId : undefined
@@ -262,13 +268,11 @@ export class ArtifactDataManager extends DataManager<
             foundDupOrUpgrade = true
             // Favor upgrades with the same location, else use 1st dupe
             let [match, isUpgrade] =
-              hasEquipment &&
-              art.location &&
-              upgraded[0]?.location === art.location
+              byFile && art.location && upgraded[0]?.location === art.location
                 ? [upgraded[0], true]
                 : duplicated[0]
-                  ? [duplicated[0], false]
-                  : [upgraded[0], true]
+                  ? [matchOf(duplicated), false]
+                  : [matchOf(upgraded), true]
             if (importId) {
               // favor exact id matches
               const up = upgraded.find((item) => item.id === importId)
@@ -276,9 +280,6 @@ export class ArtifactDataManager extends DataManager<
               const dup = duplicated.find((item) => item.id === importId)
               if (dup) [match, isUpgrade] = [dup, false]
             }
-            isUpgrade
-              ? result.artifacts.upgraded.push(art)
-              : result.artifacts.unchanged.push(art)
             idsToRemove.delete(match.id)
             buckets.get(dupBucketKey(match))?.delete(match.id)
 
@@ -287,10 +288,13 @@ export class ArtifactDataManager extends DataManager<
             if (!importId) importId = match.id // always resolve some id
             importArt = {
               ...art,
-              location: hasEquipment ? art.location : match.location,
+              location: wearer(art.location, match.location),
               // Preserve existing lock state for artifacts reported as unlocked or when the scanner doesn't detect locks ("lock": false JSON)
               lock: hasLock ? art.lock : match.lock,
             }
+            isUpgrade
+              ? result.artifacts.upgraded.push(importArt)
+              : result.artifacts.unchanged.push(importArt)
           }
         }
         if (importId) {
@@ -322,6 +326,7 @@ export class ArtifactDataManager extends DataManager<
         idtoRemoveArr = Array.from(idsToRemove)
         if (result.keepWepArtiNotInImport || result.ignoreDups) {
           result.artifacts.notInImport = idtoRemoveArr.length
+          result.artifacts.kept = idtoRemoveArr.map((id) => this.get(id)!)
           return 0
         }
         return idtoRemoveArr.length

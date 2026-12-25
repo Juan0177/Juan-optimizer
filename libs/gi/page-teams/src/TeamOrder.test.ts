@@ -159,6 +159,24 @@ describe('Teams page: groups by on-field DPS', () => {
     expect(of('gone')).toBeUndefined()
   })
 
+  it('keeps a team in its group when its members move, but one without attacks', () => {
+    const { database, add } = setup()
+    const attack = { path: ['normal', '0'], hits: 1, hitMode: 'avgHit' }
+    const byHand = add('by hand', ['Anastasya', 'Mitya'])
+    database.teams.set(byHand, (team) => {
+      team.teamOpt = {
+        ...initTeamOpt(),
+        attacks: { Mitya: [attack] },
+      } as never
+    })
+    expect(database.teams.get(byHand)!.teamOpt!.attacks.Mitya).toHaveLength(1)
+    const bare = add('bare', ['Anastasya', 'Mitya'])
+    for (const id of [byHand, bare])
+      database.teams.moveMembers(id, [1, 0, 2, 3])
+    expect(onFielder(database, byHand)).toBe('Anastasya')
+    expect(onFielder(database, bare)).toBe('Mitya')
+  })
+
   it('keeps the list’s order inside groups and between them, teams without members last', () => {
     const { database, add, nameOf } = setup()
     const ids = [
