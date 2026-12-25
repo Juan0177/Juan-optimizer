@@ -22,6 +22,8 @@ import {
   withAttackStates,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
+import type { TeamEnemy } from '@genshin-optimizer/gi/db'
 import {
   fightEvaluationSteps,
   fightTeamOf,
@@ -45,10 +47,14 @@ interface RowFight {
 
 interface PlayedRow {
   members: CharacterKey[]
-  /** The team in a fight, with these bonuses on the enemy's HP; cancelled: undefined */
+  /**
+   * The team in a fight, with these bonuses on the enemy's HP, against the run's enemy or another
+   * (`against`); cancelled: undefined
+   */
   evaluate: (of?: {
     cocoon?: boolean
     states?: readonly RunAttackState[]
+    against?: TeamEnemy
   }) => Promise<FightTeam | undefined>
 }
 
@@ -94,7 +100,9 @@ async function playRow({
   const evaluate: PlayedRow['evaluate'] = async ({
     cocoon = false,
     states,
+    against,
   } = {}) => {
+    const enemyOverride = against?.enemyOverride ?? enemy.enemyOverride
     const { value, steps } = fightEvaluationSteps(
       work,
       teamId,
@@ -103,6 +111,8 @@ async function playRow({
         ...overrides,
         arts: overrides.arts ?? {},
         attacks: withAttackStates(played.attacks, states),
+        // (`enemyOverride`: every evaluation's; `enemy`: what the RES probe lowers)
+        ...(against && { enemyOverride, enemy: enemyOverride }),
       },
       {
         cocoon,
@@ -127,7 +137,7 @@ async function playRow({
       // (a played attack carries its element, and the RES probe says what the shred leaves)
       teamData: {},
       rotationTime: played.rotationTime,
-      enemyOverride: enemy.enemyOverride,
+      enemyOverride,
       applications,
       cocoon: value,
     })
@@ -162,7 +172,8 @@ async function plainFight(of: RowFight, cocoon: boolean) {
 /**
  * The team in a fight, as Team optimize shows it once saved: against the enemy it was run against,
  * from which every boss of its play class (`playClasses`) at its difficulty can be timed: any other
- * boss gets a time too, a wrong one. Without the bonuses on the enemy's HP, which are each boss's
+ * boss gets a time too, a wrong one, and one of another RES an estimate (`otherRes`; `rowSeconds`
+ * evaluates it at its own). Without the bonuses on the enemy's HP, which are each boss's
  * own (`rowSeconds`). `cocoon`: its damage in the Moongecko's cocoon and after it too, without which
  * that boss has no time.
  *
@@ -180,6 +191,36 @@ export async function rowFightTeam({
   }
 }
 
+/** The least share of the damage an element's own RES is worth an evaluation for (`otherRes`) */
+const RES_SHARE = 0.01
+
+/**
+ * Whether the boss's RES is another than that of the enemy the fight's damage is against, for an
+ * element the team deals damage with: moved from one RES to the other (as `enemyFight` does), a
+ * shred that is up for part of the rotation would count as one lower RES all along, up to 21% off.
+ * An element under `RES_SHARE` of the damage, the first rotation's too, does not count: off by as
+ * much, it moves the time by 0.2%. One the run's enemy is immune to does: how much it deals to
+ * another is not known
+ */
+export function otherRes(
+  { dps, opening, baseRes }: FightTeam,
+  boss: StygianBoss,
+  difficulty: StygianDifficultyKey
+): boolean {
+  const { enemyOverride } = bossEnemy(boss, difficulty)
+  const parts = [dps, opening?.dps ?? {}].map((part) => ({
+    part,
+    total: Object.values(part).reduce((sum, v) => sum + v, 0),
+  }))
+  return allElementWithPhyKeys.some((e) => {
+    const res = enemyOverride[`${e}_enemyRes_`] ?? 10
+    const immune = res === Number.MAX_VALUE
+    if (!Number.isFinite(baseRes[e])) return !immune
+    if (!immune && Math.abs(res / 100 - baseRes[e]) < 1e-9) return false
+    return parts.some(({ part, total }) => (part[e] ?? 0) > RES_SHARE * total)
+  })
+}
+
 /** The fight against the boss; one that lost a part (`lostParts`): none */
 const bossEstimate = (
   fight: FightTeam,
@@ -192,7 +233,8 @@ const bossEstimate = (
 
 /**
  * The seconds the team takes to beat the boss; undefined: over 600 s, it cannot, or the fight has no
- * first rotation from no Energy (the Moongecko: or no damage in its cocoon and after it)
+ * first rotation from no Energy (the Moongecko: or no damage in its cocoon and after it). A boss of
+ * another RES than the fight's enemy: an estimate (`otherRes`)
  */
 export const bossSeconds = (
   fight: FightTeam,
@@ -256,10 +298,10 @@ export async function settledSeconds<
  * was run against (`playClasses`), at its difficulty: this is not checked, and any other boss gets
  * a wrong time.
  *
- * Of a run against the neutral enemy (every RES 10%) the times are estimates: for a boss of another
- * RES, a shred that is up for part of the rotation only is counted as one lower RES all along. With
- * Viridescent Venerer against boss 1005062: Hu Tao (70% RES) 1.3% too slow, Ayaka (110%) 21%. A run
- * against the boss itself has no such gap.
+ * A boss with another RES than that enemy, for an element the team deals damage with, is timed from
+ * the played attacks evaluated again at its own (`otherRes`): as a run against it that finds the
+ * same builds. The others share one evaluation. Only the RES of the boss's other phases is still
+ * moved, as Team optimize moves it.
  *
  * `hpBonuses`: with the bonuses on the enemy's HP (Wolf's Gravestone, Diluc's C1), as Team optimize
  * shows the saved team; each boss is evaluated again, mostly once, for a team that has any.
@@ -285,21 +327,31 @@ export async function rowSeconds({
     )
     if (!plain) return none
     const { played, fight } = plain
-    if (!hpBonuses || !readsEnemyHp(of.row.result))
-      return bosses.map((boss) => bossSeconds(fight, boss, difficulty))
+    const settles = hpBonuses && readsEnemyHp(of.row.result)
     const seconds: (number | undefined)[] = []
-    for (const boss of bosses)
+    for (const boss of bosses) {
+      const cocoon = boss.id === MOONGECKO_BOSS
+      const against = otherRes(fight, boss, difficulty)
+        ? bossEnemy(boss, difficulty)
+        : undefined
+      const own = against ? await played.evaluate({ cocoon, against }) : fight
+      if (!own) return none
+      const first = bossEstimate(own, boss, difficulty)
       seconds.push(
-        await settledSeconds({
-          first: bossEstimate(fight, boss, difficulty),
-          statesOf: (estimate) => enemyHpStates(played.members, estimate),
-          evaluate: async (states) => {
-            const cocoon = boss.id === MOONGECKO_BOSS
-            const next = await played.evaluate({ cocoon, states })
-            return next && { estimate: bossEstimate(next, boss, difficulty) }
-          },
-        })
+        settles
+          ? await settledSeconds({
+              first,
+              statesOf: (estimate) => enemyHpStates(played.members, estimate),
+              evaluate: async (states) => {
+                const next = await played.evaluate({ cocoon, states, against })
+                return (
+                  next && { estimate: bossEstimate(next, boss, difficulty) }
+                )
+              },
+            })
+          : first?.seconds
       )
+    }
     return of.isCancelled?.() ? none : seconds
   } catch (e) {
     console.error(e)

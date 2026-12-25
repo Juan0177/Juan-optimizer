@@ -6,7 +6,7 @@ import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it, vi } from 'vitest'
 import type { CandidateTeam, SearchSetting } from '../candidateTeam'
 import type { BestTeamRow } from '../searchRows'
-import { bossSeconds, rowSeconds, settledSeconds } from './teamFight'
+import { bossSeconds, otherRes, rowSeconds, settledSeconds } from './teamFight'
 
 /** Hydro Tulpa: immune to Hydro */
 const TULPA: StygianBoss = stygianBosses.find((b) => b.id === 1001061)!
@@ -84,6 +84,37 @@ describe('bossSeconds', () => {
     expect(seconds({ cocooned: dps })).toBeUndefined()
     // (no other boss reads them)
     expect(bossSeconds(fightOf(dps), TULPA, 'fearless')).toBeGreaterThan(0)
+  })
+})
+
+describe('otherRes: whether the damage has to be worked out again against the boss', () => {
+  // (Cryo -30%, every other RES 10%)
+  const shellspinner = stygianBosses.find((b) => b.id === 1014061)!
+  const other = (fight: FightTeam) => otherRes(fight, shellspinner, 'fearless')
+
+  it('an element it deals damage with', () => {
+    expect(other(fightOf({ cryo: 50_000, hydro: 50_000 }))).toBe(true)
+    expect(other(fightOf({ pyro: 50_000, hydro: 50_000 }))).toBe(false)
+  })
+
+  it('under 1% of the damage: not, nor of the first rotation’s', () => {
+    expect(other(fightOf({ cryo: 900, pyro: 99_100 }))).toBe(false)
+    expect(other(fightOf({ cryo: 1_100, pyro: 98_900 }))).toBe(true)
+    const opening = { dps: { cryo: 1_000, pyro: 9_000 }, seconds: 20 }
+    expect(other(fightOf({ pyro: 100_000 }, { opening }))).toBe(true)
+  })
+
+  it('a run on the boss itself, or on one with the same RES: not', () => {
+    const own = fightOf({ cryo: 100_000 })
+    own.baseRes = { ...own.baseRes, cryo: -0.3 }
+    expect(other(own)).toBe(false)
+  })
+
+  it('an element the run’s enemy is immune to: always, how much it deals is not known', () => {
+    const fight = fightOf({ cryo: 0, pyro: 100_000 })
+    fight.baseRes = { ...fight.baseRes, hydro: Number.POSITIVE_INFINITY }
+    expect(other(fight)).toBe(true)
+    expect(otherRes(fight, TULPA, 'fearless')).toBe(false)
   })
 })
 
