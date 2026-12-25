@@ -96,7 +96,7 @@ trovato. Misure su questa macchina (Vitest, 4 core): stima 3,6-6,2 s con 2-3 TC 
 contro i tre boss 0,25-0,75 s, preparazione 0,1-0,5 s; calcolo completo 10,4 s (riferimento di `searchSizes.ts`). Tenendo il
 tempo di 6 calcoli completi restano circa 80 stime: 13 per main con 6 main, 26 con 3. Su una macchina lenta calano le stime,
 mai sotto 2 per main, e la prima terna è sempre calcolata per intero. Si salva solo una terna calcolata per intero.
-Misure finali (stessa macchina, ricerche intere). Nel browser: 3 main 397-457 s, 169-243 team provati; 6 main 352-362 s, 96-112
+Misure finali (stessa macchina, ricerche intere). Nel browser: 3 main 338-457 s, 168-249 team provati; 6 main 352-400 s, 96-189
 team. In Vitest, con altri dati: 388-499 s. Limite assoluto 900 s, per le macchine lente. «Interrompi» risponde in 1-5 s.
 
 ## Fuori da questa versione
