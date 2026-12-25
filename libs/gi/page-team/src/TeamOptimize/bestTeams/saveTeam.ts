@@ -37,8 +37,10 @@ import {
   candidateSettings,
   tabTeamOpt,
   teamOrder,
+  wearFree,
 } from './candidateTeam'
 import { characterName } from './characterName'
+import { freePieces } from './freeBuilds'
 import { DataChanged } from './keptResult'
 import type { MemberSource } from './memberSource'
 import { memberConstellation, teamSources } from './memberSource'
@@ -144,8 +146,21 @@ export async function saveRow(
     database,
     row.members,
     openTeamId,
-    result.constellations
+    result.constellations,
+    row.mode
   )
+  const wasFree = row.members.filter((k) => sources?.[k]?.kind === 'free')
+  // (those built of the free pieces: of the same, if they still are)
+  const pieces = freePieces(database, wasFree)
+  const there = new Set([...pieces.arts, ...pieces.weapons].map((p) => p.id))
+  for (const k of wasFree) {
+    const gear = row.gear[k]
+    if (
+      gear &&
+      [gear.weaponId, ...gear.artifactIds].every((id) => there.has(id))
+    )
+      sources![k] = { kind: 'own', from: 'free', ...gear }
+  }
   // (a Traveler not owned, once a save has added it, wears the gear of the one who is: it stays the
   // row's TC build)
   for (const k of row.members)
@@ -161,8 +176,8 @@ export async function saveRow(
           result.constellations[k] ?? memberConstellation(database, k),
       }
   const playedOn = (k: CharacterKey, now: MemberSource, then: RowSource) =>
-    now.kind === 'tc'
-      ? then.kind === 'tc'
+    now.kind !== 'own'
+      ? now.kind === 'tc' && then.kind === 'tc'
       : then.kind === 'own' &&
         now.from === then.from &&
         row.gear[k]?.weaponId === now.weaponId &&
@@ -177,7 +192,7 @@ export async function saveRow(
   const { isOpen, order, onField } = teamOrder(tab, row.members)
   const written = isOpen && row.rotation.kind === 'written'
   const settings = candidateSettings(
-    { ...tab, standard, enemy, taken },
+    { ...tab, standard, enemy, taken, weapons: row.weapons },
     sources,
     onField,
     written
@@ -241,7 +256,12 @@ export async function saveRow(
         const description = i18n.t('juanlab:bestTeams.autoLoadout')
         database.teamChars.set(teamCharId, { description })
       }
-      if (source.kind === 'own') return member
+      if (source.kind === 'own') {
+        const gear = row.gear[k]
+        if (source.from === 'free' && gear)
+          wearFree(database, member, k, gear, name)
+        return member
+      }
 
       const constellation =
         result.constellations[k] ?? kqmMemberConstellation(k, saved)
@@ -292,6 +312,9 @@ export async function saveRow(
     if (!teamId) throw new Error('The team could not be made.')
     for (const buildTcId of loadoutData.map((d) => d.buildTcId))
       if (buildTcId) database.buildTcs.set(buildTcId, { srcTeamId: teamId })
+    for (const { buildId } of loadoutData)
+      if (madeSince().builds.includes(buildId))
+        database.builds.set(buildId, { srcTeamId: teamId })
     // (all in one go up to here: what appears from now on is not of this save)
     made = madeSince()
     changed = changedSince(database, made)
@@ -343,6 +366,7 @@ export function attempt(step: () => void): void {
 /** The ids of what a save made */
 interface Made {
   teams: string[]
+  builds: string[]
   buildTcs: string[]
   teamChars: string[]
   optConfigs: string[]
@@ -359,6 +383,7 @@ function newSince(database: ArtCharDatabase): () => Made {
     return () => manager.keys.filter((id) => !before.has(id))
   }
   const teams = newIn(database.teams)
+  const builds = newIn(database.builds)
   const buildTcs = newIn(database.buildTcs)
   const teamChars = newIn(database.teamChars)
   const optConfigs = newIn(database.optConfigs)
@@ -366,6 +391,7 @@ function newSince(database: ArtCharDatabase): () => Made {
   const weapons = newIn(database.weapons)
   return () => ({
     teams: teams(),
+    builds: builds(),
     buildTcs: buildTcs(),
     teamChars: teamChars(),
     optConfigs: optConfigs(),
@@ -395,7 +421,9 @@ function changedSince(
     return JSON.stringify([
       levels,
       ownGear.has(k) && [equippedArtifacts, weapons.get(equippedWeapon)],
-      builds.entries.flatMap(([id, b]) => (b.characterKey === k ? id : [])),
+      builds.entries.flatMap(([id, b]) =>
+        b.characterKey === k && !made.builds.includes(id) ? id : []
+      ),
       buildTcs.entries.flatMap(([id, b]) =>
         b.characterKey === k && !made.buildTcs.includes(id) ? id : []
       ),
@@ -422,6 +450,7 @@ function takeBack(
   // worn stays, `WeaponDataManager.remove`: a character's kept, not one's just removed)
   const removals = [
     ...made.teams.map((id) => () => database.teams.remove(id)),
+    ...made.builds.map((id) => () => database.builds.remove(id)),
     ...made.buildTcs.map((id) => () => database.buildTcs.remove(id)),
     ...made.teamChars.map((id) => () => database.teamChars.remove(id)),
     ...made.optConfigs.map((id) => () => database.optConfigs.remove(id)),

@@ -161,7 +161,7 @@ function useKqmPassiveStore(
 }
 
 /** The frame of KQM mode's windows: title, quick picks, then a scrolling body */
-function ChooserFrame({
+export function ChooserFrame({
   title,
   picks,
   onClose,
@@ -254,7 +254,7 @@ function ChooserFrame({
   )
 }
 
-const sourceNames: Record<KqmWeaponSource, string> = {
+export const sourceNames: Record<KqmWeaponSource, string> = {
   craft: 'Craftable',
   event: 'Event',
   bp: 'Battle Pass',
@@ -414,12 +414,15 @@ function setKqmGroupRefinements(
  * standard wish, 5★ event wish;
  * each with how many of its weapons are on and the refinement they count at
  */
-function KqmWeaponGroups({
+export function KqmWeaponGroups({
   all,
   excludedKeys,
   teamOpt,
   setTeamOpt,
+  single = false,
 }: {
+  /** juanlab: one refinement each, as nothing compares the others (the best teams' search) */
+  single?: boolean
   /** The weapons of the team's weapon types */
   all: WeaponKey[]
   excludedKeys: Set<WeaponKey>
@@ -439,11 +442,12 @@ function KqmWeaponGroups({
   })
   if (!shown.length) return null
   return (
-    <Box sx={{ ...insetSx, overflow: 'hidden' }}>
+    <Box sx={{ ...insetSx, overflow: 'hidden', flexShrink: 0 }}>
       {shown.map(({ group, label, tip, keys }, i) => {
         const on = keys.filter((k) => !excludedKeys.has(k)).length
         const all = on === keys.length
-        const ticked = kqmGroupRefinements(group, kqm)
+        const compared = kqmGroupRefinements(group, kqm)
+        const ticked = single ? [Math.max(...compared)] : compared
         return (
           <Box
             key={group}
@@ -488,7 +492,12 @@ function KqmWeaponGroups({
               ticked={ticked}
               onChange={(values) =>
                 update((kqm) =>
-                  setKqmGroupRefinements(kqm, group, keys, values)
+                  setKqmGroupRefinements(
+                    kqm,
+                    group,
+                    keys,
+                    single ? values.filter((r) => !ticked.includes(r)) : values
+                  )
                 )
               }
             />
@@ -1789,7 +1798,7 @@ export function KqmPool({
   )
 }
 
-function SelectionSearch({
+export function SelectionSearch({
   search,
   setSearch,
   selectedOnly,

@@ -5,7 +5,9 @@ import {
   BEST_TEAMS_CARD_WIDTH,
   CardImageDialog,
   renderBestTeamsCard,
+  SheetThemePicker,
   safeName,
+  useSheetTheme,
 } from '@genshin-optimizer/gi/ui'
 import IosShareRoundedIcon from '@mui/icons-material/IosShareRounded'
 import { Button } from '@mui/material'
@@ -56,6 +58,7 @@ function ShareTeamsDialog({
   const database = useDatabase()
   const { gender } = useDBMeta()
   const { language } = i18n
+  const [theme, setTheme] = useSheetTheme()
   const render = useMemo(() => {
     const data = teamsCardData({
       t,
@@ -69,8 +72,9 @@ function ShareTeamsDialog({
       used,
       changed,
     })
-    return () => renderBestTeamsCard(data)
+    return () => renderBestTeamsCard(data, theme)
   }, [
+    theme,
     t,
     tPage,
     language,
@@ -92,6 +96,7 @@ function ShareTeamsDialog({
       aspectRatio={`${BEST_TEAMS_CARD_WIDTH} / ${BEST_TEAMS_CARD_HEIGHT}`}
       format="jpeg"
       render={render}
+      header={<SheetThemePicker value={theme} onChange={setTheme} />}
       onClose={onClose}
     />
   )

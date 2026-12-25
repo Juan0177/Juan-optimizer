@@ -8,6 +8,7 @@ import { numSx } from '../ui'
 export function SourceChip({
   own,
   saved,
+  made,
   changed,
   rolls,
   constellation,
@@ -17,6 +18,8 @@ export function SourceChip({
   own: boolean
   /** Its own is a TC build the user has saved */
   saved?: boolean
+  /** Its own is made of the free pieces: `false`, it cannot be */
+  made?: boolean
   /** Its build may have changed since: nothing is said of it */
   changed?: boolean
   rolls?: { rolls: number; asked: number }
@@ -39,7 +42,15 @@ export function SourceChip({
         own
           ? changed
             ? undefined
-            : t(saved ? 'bestTeams.savedTcTip' : 'bestTeams.buildTip')
+            : t(
+                made === undefined
+                  ? saved
+                    ? 'bestTeams.savedTcTip'
+                    : 'bestTeams.buildTip'
+                  : made
+                    ? 'bestTeams.madeTip'
+                    : 'bestTeams.noBuildTip'
+              )
           : whole && t('bestTeams.tcOfTip', whole)
       }
       sx={{
@@ -67,7 +78,15 @@ export function SourceChip({
       }}
     >
       {own
-        ? t(saved ? 'bestTeams.savedTc' : 'bestTeams.build')
+        ? t(
+            made === undefined
+              ? saved
+                ? 'bestTeams.savedTc'
+                : 'bestTeams.build'
+              : made
+                ? 'bestTeams.made'
+                : 'bestTeams.noBuild'
+          )
         : whole
           ? t('bestTeams.tcOf', whole)
           : !brief && t('bestTeams.tc')}

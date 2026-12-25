@@ -6,6 +6,7 @@ import {
   readStored,
   writtenRotationOf,
 } from '../rotationStore'
+import type { SourceMode } from './memberSource'
 import { memberSource } from './memberSource'
 import { playedLoadout, savedLoadout } from './savedLoadout'
 import type { BestTeamsOutcome } from './search'
@@ -15,7 +16,15 @@ import type { SearchUsed } from './useBestTeams'
 /** The data results were made from (`dataStamp`), one object for all that show them: a save moves it on */
 export interface MadeFrom {
   data: string
+  /** What the search made its teams of: which builds of a character it read */
+  mode?: SourceMode
 }
+
+export const isChanged = (
+  database: ArtCharDatabase,
+  teamId: string,
+  { data, mode }: MadeFrom
+) => data !== dataStamp(database, teamId, mode)
 
 export interface KeptResult {
   /** The choices it was made with (`choiceKey`) */
@@ -84,7 +93,11 @@ const RECORDED = ['Played', 'Copied']
  * The data a search reads, in short: another one, another stamp. By content, so that a change
  * undone counts as none; without what changes no result (when a team was last touched, a lock)
  */
-export function dataStamp(database: ArtCharDatabase, teamId: string): string {
+export function dataStamp(
+  database: ArtCharDatabase,
+  teamId: string,
+  mode?: SourceMode
+): string {
   const { chars, weapons, arts, builds, teamChars, teams, gender } = database
   const team = teams.get(teamId)
   const members = team?.loadoutData ?? []
@@ -102,7 +115,13 @@ export function dataStamp(database: ArtCharDatabase, teamId: string): string {
         // (all that is read of the other teams: the switches and bonus stats each real build plays
         // with. By content: a team just saved holds a copy of them, and may be deleted)
         chars.keys.map((key) => {
-          const source = memberSource(database, key, teamId)
+          const source = memberSource(database, key, teamId, mode)
+          if (source.kind === 'none') return [key]
+          if (source.kind === 'free')
+            return [
+              key,
+              playedLoadout(key, savedLoadout(database, key, teamId)?.teamChar),
+            ]
           return source.kind === 'tc'
             ? [key, source.owned]
             : [
@@ -166,15 +185,16 @@ export function saveKeepingResult<T>(
   save: () => T | Promise<T>
 ): Promise<T> {
   const next = last.then(async () => {
-    const before = dataStamp(database, teamId)
+    const before = dataStamp(database, teamId, made.mode)
     if (made.data !== before)
       throw new DataChanged('The data of the results has changed.')
     // (after a stopped search, the kept one is another, maybe out of date already)
     const keptFrom = keptResult(database, teamId, kqm, language)?.made
-    const current = keptFrom?.data === before
+    const current = !!keptFrom && !isChanged(database, teamId, keptFrom)
     const saved = await save()
-    made.data = dataStamp(database, teamId)
-    if (keptFrom && current) keptFrom.data = made.data
+    made.data = dataStamp(database, teamId, made.mode)
+    if (keptFrom && current)
+      keptFrom.data = dataStamp(database, teamId, keptFrom.mode)
     return saved
   })
   last = next.catch(() => undefined)
@@ -189,10 +209,10 @@ export async function keepingCurrent<T>(
   save: () => T | Promise<T>
 ): Promise<T> {
   const current = others.flatMap(({ made, teamId }) =>
-    made.data === dataStamp(database, teamId) ? [{ made, teamId }] : []
+    isChanged(database, teamId, made) ? [] : [{ made, teamId }]
   )
   const saved = await save()
   for (const { made, teamId } of current)
-    made.data = dataStamp(database, teamId)
+    made.data = dataStamp(database, teamId, made.mode)
   return saved
 }

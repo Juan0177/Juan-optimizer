@@ -17,7 +17,8 @@ import { candidateTeams } from './candidates'
 import type { SearchSetting } from './candidateTeam'
 import { searchSnapshot } from './candidateTeam'
 import { firstFull, nextFull } from './finalists'
-import type { ChosenConstellations } from './memberSource'
+import type { ChosenConstellations, SourceMode } from './memberSource'
+import { memberSource } from './memberSource'
 import type { RotationLibrary } from './rotationLibrary'
 import type { Stage } from './searchClock'
 import { createSearchClock } from './searchClock'
@@ -27,6 +28,7 @@ import { CANDIDATES_MAX, CANDIDATES_MIN, SHORT_PLAN } from './searchSizes'
 import type { Candidate } from './teamRunner'
 import { createTeamRunner } from './teamRunner'
 import { tryingOrder } from './tryingOrder'
+import type { WeaponSettings } from './weaponSettings'
 
 export type { BestTeamRow } from './searchRows'
 export type { Candidate } from './teamRunner'
@@ -64,6 +66,8 @@ export interface BestTeamsOutcome {
     failed: number
     /** A TC member no weapon is left for */
     noWeapon: number
+    /** The free pieces do not make a build for a member */
+    noPieces: number
     /** Not tried: too low a score, no time left, or the search stopped */
     notTried: number
     /** Of those, the ones there was no time to estimate */
@@ -89,6 +93,10 @@ export interface FindBestTeamsArgs {
   standard: KqmStandard
   /** Chosen for characters without a real build (one with it keeps its own) */
   constellations?: ChosenConstellations
+  /** What the teams are made of; absent: 'mixed' */
+  mode?: SourceMode
+  /** Which weapons new TC builds may have, over the open tab's settings */
+  weapons?: WeaponSettings
   rollKey: string
   library: RotationLibrary
   gender: GenderKey
@@ -140,6 +148,8 @@ export async function findBestTeams({
   locked,
   standard: chosenStandard,
   constellations,
+  mode,
+  weapons,
   rollKey,
   library,
   gender,
@@ -160,6 +170,8 @@ export async function findBestTeams({
     kqmTab,
     standard,
     constellations,
+    mode,
+    weapons,
     gender,
     i18n,
   }
@@ -175,6 +187,7 @@ export async function findBestTeams({
     conflicts: 0,
     failed: 0,
     noWeapon: 0,
+    noPieces: 0,
     notTried: 0,
     outOfTime: 0,
   }
@@ -251,10 +264,13 @@ export async function findBestTeams({
         main,
         library,
         names: { i18n, gender },
-        pool,
+        pool: pool.filter(
+          (k) => memberSource(snapshot, k, openTeamId, mode).kind !== 'none'
+        ),
         locked,
         limit: CANDIDATES_MAX,
         chosen: constellations,
+        mode,
       },
       isCancelled
     )

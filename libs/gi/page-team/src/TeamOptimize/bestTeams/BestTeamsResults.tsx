@@ -68,11 +68,19 @@ export function BestTeamsResults({
     left &&
     !outcome.interrupted &&
     top.length < TOP &&
-    left.noRotation + left.conflicts + left.failed + left.noWeapon > 0
+    left.noRotation +
+      left.conflicts +
+      left.failed +
+      left.noWeapon +
+      left.noPieces >
+      0
       ? [
           t('bestTeams.fewer', { ...left, n: top.length }),
           ...(left.noWeapon
             ? [t('bestTeams.noWeapon', { n: left.noWeapon })]
+            : []),
+          ...(left.noPieces
+            ? [t('bestTeams.noPieces', { n: left.noPieces })]
             : []),
         ].join(', ')
       : undefined

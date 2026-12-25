@@ -7,10 +7,12 @@ import {
   allKqmStandardKeys,
   kqmCustomRollRange,
 } from '@genshin-optimizer/gi/consts'
-import type { ChosenConstellations } from './memberSource'
+import type { ChosenConstellations, SourceMode } from './memberSource'
 import { canLock } from './poolChoice'
 import type { RollChoice } from './rollChoice'
 import { addMain } from './stygian/mainsChoice'
+import type { WeaponSettings } from './weaponSettings'
+import { readWeaponSettings } from './weaponSettings'
 
 /** The characters considered to begin with: the owned ones, every one, or none */
 const bases = ['mine', 'all', 'none'] as const
@@ -33,7 +35,19 @@ export interface BestTeamsPrefs {
   mains?: CharacterKey[]
   /** Stygian Onslaught's; absent: the first */
   difficulty?: StygianDifficultyKey
+  /** Absent: 'mixed' */
+  mode?: BestTeamsMode
+  /** In the mode 'mine': a build of the free pieces for the owned characters without one */
+  fill?: boolean
+  /** Stygian Onslaught's, for new TC builds; absent: KQM's defaults */
+  weapons?: WeaponSettings
 }
+
+export const bestTeamsModes = ['mine', 'tc', 'mixed'] as const
+export type BestTeamsMode = (typeof bestTeamsModes)[number]
+/** What a search is told */
+export const sourceModeOf = ({ mode, fill }: BestTeamsPrefs): SourceMode =>
+  mode === 'mine' && fill ? 'fill' : (mode ?? 'mixed')
 
 export const allConstellations = [0, 1, 2, 3, 4, 5, 6] as const
 
@@ -93,6 +107,8 @@ export function readPrefs(): BestTeamsPrefs {
   const difficulty = stygianDifficulties.find(
     ({ key }) => key === saved['difficulty']
   )?.key
+  const mode = bestTeamsModes.find((m) => m === saved['mode'])
+  const weapons = readWeaponSettings(saved['weapons'])
   const locked: CharacterKey[] = []
   for (const key of characters(saved['locked']))
     if (canLock({ locked }, key)) locked.push(key)
@@ -105,6 +121,9 @@ export function readPrefs(): BestTeamsPrefs {
     ...(Object.keys(constellations).length && { constellations }),
     ...(mains && { mains }),
     ...(difficulty && { difficulty }),
+    ...(mode && { mode }),
+    ...(saved['fill'] === true && { fill: true }),
+    ...(weapons && { weapons }),
   }
 }
 

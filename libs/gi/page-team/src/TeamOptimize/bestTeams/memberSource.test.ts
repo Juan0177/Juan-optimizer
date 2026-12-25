@@ -14,9 +14,15 @@ import {
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOptKqm } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase, defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import {
+  ArtCharDatabase,
+  defaultTeamOptKqm,
+  initCharTC,
+} from '@genshin-optimizer/gi/db'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { searchSnapshot } from './candidateTeam'
+import { freePieces } from './freeBuilds'
+import type { SourceMode } from './memberSource'
 import {
   memberConstellation,
   memberSource,
@@ -752,5 +758,69 @@ describe('tcKqmSettings', () => {
         settingsFor(members, kqm)
       )
     })
+  })
+})
+
+describe('the modes of the search', () => {
+  const kinds = (mode: SourceMode) =>
+    team.map((k) => {
+      const source = memberSource(database, k, undefined, mode)
+      return source.kind === 'own' ? source.from : source.kind
+    })
+  beforeEach(() => {
+    built('HuTao', 'StaffOfHoma')
+    own('Yelan')
+    const tc = initCharTC('Xingqiu', 'SacrificialSword')
+    tc.artifact.sets = { EmblemOfSeveredFate: 4 }
+    tc.artifact.substats.stats.critRate_ = 40
+    database.buildTcs.new({ ...tc, name: 'mine' })
+  })
+
+  it('real builds only, those of the free pieces too, TC only, or all', () => {
+    expect(kinds('mine')).toEqual(['equipped', 'none', 'none', 'none'])
+    // (only who is owned can wear them)
+    expect(kinds('fill')).toEqual(['equipped', 'free', 'none', 'none'])
+    expect(kinds('tc')).toEqual(['tc', 'tc', 'tc', 'tc'])
+    expect(kinds('mixed')).toEqual(['equipped', 'tc', 'tc', 'tc'])
+  })
+
+  it('TC only: a saved one is used, a new one takes no owned weapon first', () => {
+    expect(memberSource(database, 'Xingqiu', undefined, 'tc')).toMatchObject({
+      kind: 'own',
+      from: 'tc',
+    })
+    expect(memberSource(database, 'HuTao', undefined, 'tc')).toMatchObject({
+      kind: 'tc',
+      owned: false,
+    })
+  })
+
+  it('no team with one who has nothing to join with', () => {
+    const two: CharacterKey[] = ['HuTao', 'Yelan']
+    expect(teamSources(database, two, undefined, {}, 'mine')).toBeUndefined()
+    expect(teamSources(database, two, undefined, {}, 'fill')).toMatchObject({
+      HuTao: { kind: 'own' },
+      Yelan: { kind: 'free' },
+    })
+  })
+
+  it('the free pieces: worn by no one, or by those to build; none that is taken', () => {
+    const spare = weapon('DragonsBane')
+    const bow = weapon('FavoniusWarbow', 'Yelan')
+    const loose = artifact('flower')
+    const hers = artifact('plume', 'Yelan')
+    const ids = (taken?: Set<string>) => {
+      const { arts, weapons } = freePieces(database, ['Yelan'], taken)
+      return [...arts, ...weapons].map((p) => p.id)
+    }
+    expect(ids()).toEqual(expect.arrayContaining([spare, bow, loose, hers]))
+    const huTao = memberSource(database, 'HuTao')
+    if (huTao.kind !== 'own') throw new Error('built')
+    for (const id of [huTao.weaponId, ...huTao.artifactIds])
+      expect(ids()).not.toContain(id)
+    expect(ids(new Set([spare, loose]))).not.toEqual(
+      expect.arrayContaining([spare])
+    )
+    expect(ids(new Set([spare, loose]))).not.toContain(loose)
   })
 })

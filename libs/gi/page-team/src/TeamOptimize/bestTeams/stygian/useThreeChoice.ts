@@ -4,6 +4,7 @@ import { stygianDifficulties } from '@genshin-optimizer/engine/fight'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import { useMemo } from 'react'
+import { isMine } from '../memberSource'
 import type { Pool } from '../poolChoice'
 import {
   choosePool,
@@ -12,6 +13,7 @@ import {
   toggleConsidered,
 } from '../poolChoice'
 import type { PoolBase } from '../prefs'
+import { sourceModeOf } from '../prefs'
 import type { RollChoice } from '../rollChoice'
 import { useSearchData } from '../useBestTeams'
 import type { StoredPrefs } from '../useChoice'
@@ -34,14 +36,21 @@ export function useThreeChoice(
   )
   /** Those chosen that can still be, else the best ones (known once the library is) */
   const mains = useMemo(() => {
-    if (!characters || library === undefined) return undefined
+    if (!data || !characters || library === undefined) return undefined
     return prefs.mains
       ? prefs.mains.filter((k) => characters.some((c) => c.characterKey === k))
       : defaultMains(
-          characters.filter((c) => c.built).map((c) => c.characterKey),
+          characters
+            // (whatever the mode: the same ones, but for those it leaves out)
+            .filter(
+              (c) =>
+                c.made !== false &&
+                data.sources.get(c.characterKey)?.kind === 'own'
+            )
+            .map((c) => c.characterKey),
           library ?? {}
         )
-  }, [characters, library, prefs.mains])
+  }, [data, characters, library, prefs.mains])
   /** The others: a main may be in any team */
   const { companions, pool } = useMemo(() => {
     const others = (k: CharacterKey) => !mains?.some((m) => sameCharacter(m, k))
@@ -60,16 +69,24 @@ export function useThreeChoice(
 
   const difficulty = prefs.difficulty ?? stygianDifficulties[0].key
   const roll: RollChoice = prefs.roll ?? { kind: 'main' }
+  const mode = sourceModeOf(prefs)
+  /** Those chosen that can join */
+  const playable = useMemo(
+    () => mains?.filter((k) => !lists.out.some((out) => out === k)),
+    [mains, lists]
+  )
   /** What the search is given; undefined until the data is read, and with too few mains */
   const choice: ThreeChoice | undefined =
-    mains && canSearchMains(mains)
+    playable && canSearchMains(playable)
       ? {
-          mains,
+          mains: playable,
           pool: pool.companions,
           bosses,
           difficulty,
           roll,
           constellations,
+          mode,
+          ...(!isMine(mode) && prefs.weapons && { weapons: prefs.weapons }),
         }
       : undefined
   return {
@@ -79,12 +96,13 @@ export function useThreeChoice(
     library,
     characters: mains && characters,
     mains,
+    playable,
     companions,
     pool,
     /** How many characters the teams can be made of (the Travelers count as one) */
     available:
-      mains &&
-      new Set([...mains, ...pool.companions].map(charKeyToLocCharKey)).size,
+      playable &&
+      new Set([...playable, ...pool.companions].map(charKeyToLocCharKey)).size,
     constellations,
     setConstellation,
     difficulty,

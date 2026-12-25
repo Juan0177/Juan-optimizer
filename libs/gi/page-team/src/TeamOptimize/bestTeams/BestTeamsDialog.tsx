@@ -11,7 +11,10 @@ import { MainField, PoolButtons } from './ChoiceFields'
 import { Field } from './DialogParts'
 import { DialogContent, DialogShell } from './DialogShell'
 import { DataChanged, keepingCurrent, saveKeepingResult } from './keptResult'
+import { ModeFields } from './ModeFields'
+import { isMine } from './memberSource'
 import { PoolSection } from './PoolSection'
+import { sourceModeOf } from './prefs'
 import { RollsSelect } from './RollsSelect'
 import type { SaveRow } from './SaveButton'
 import { SearchFooter, useSearchFocus } from './SearchFooter'
@@ -22,6 +25,7 @@ import { NO_TEAM, threeMade } from './stygian/useThreeTeams'
 import { choiceKey, useSearch } from './useBestTeams'
 import type { StoredPrefs } from './useChoice'
 import { useChoice, usePrefs } from './useChoice'
+import { WeaponSettingsButton } from './WeaponSettingsButton'
 
 interface Props {
   onClose: () => void
@@ -121,6 +125,7 @@ function OneTeam({
   const database = useDatabase()
   const chosen = useChoice(teamId, kqm, before?.used.main, stored)
   const { main, pool, choice, library } = chosen
+  const mode = sourceModeOf(stored.prefs)
   const running = state.kind === 'running'
   const done = state.kind === 'done' ? state : undefined
   const rows =
@@ -199,6 +204,18 @@ function OneTeam({
         </Alert>
       ) : (
         <>
+          <ModeFields
+            prefs={stored.prefs}
+            disabled={running}
+            onChange={(next) => stored.change({ ...stored.prefs, ...next })}
+            weapons={
+              <WeaponSettingsButton
+                kqm={chosen.kqmSettings}
+                disabled={running}
+                onSave={chosen.setWeapons}
+              />
+            }
+          />
           <Box
             sx={{
               display: 'grid',
@@ -212,22 +229,24 @@ function OneTeam({
             }}
           >
             <MainField chosen={chosen} disabled={running} />
-            <Field
-              label={t('bestTeams.tcRolls')}
-              warning={chosen.exceeds}
-              note={chosen.exceeds && t('bestTeams.exceeds')}
-            >
-              {choice ? (
-                <RollsSelect
-                  choice={chosen.roll}
-                  mainRolls={chosen.mainRolls}
-                  disabled={running}
-                  onChange={chosen.setRoll}
-                />
-              ) : (
-                <Skeleton variant="rounded" height={40} />
-              )}
-            </Field>
+            {!isMine(mode) && (
+              <Field
+                label={t('bestTeams.tcRolls')}
+                warning={chosen.exceeds}
+                note={chosen.exceeds && t('bestTeams.exceeds')}
+              >
+                {choice ? (
+                  <RollsSelect
+                    choice={chosen.roll}
+                    mainRolls={chosen.mainRolls}
+                    disabled={running}
+                    onChange={chosen.setRoll}
+                  />
+                ) : (
+                  <Skeleton variant="rounded" height={40} />
+                )}
+              </Field>
+            )}
           </Box>
 
           <PoolSection

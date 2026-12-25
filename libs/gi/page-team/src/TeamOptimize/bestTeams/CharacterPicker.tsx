@@ -45,10 +45,12 @@ import { SourceChip } from './SourceChip'
 export interface PickerCharacter {
   characterKey: CharacterKey
   name: string
-  /** It joins with a build of its own; else it gets a TC build */
+  /** It joins with real gear, or not at all (`made`); else it gets a TC build */
   built: boolean
   /** That build is a TC one the user has saved */
   savedTc?: boolean
+  /** It has no build: one is made of the free pieces (true), or it cannot join (false) */
+  made?: boolean
   /** Its own, or KQM's when not owned */
   constellation: number
 }
@@ -280,6 +282,7 @@ const Tile = memo(function Tile({
   name,
   built,
   savedTc,
+  made,
   on,
   locked,
   lockable,
@@ -302,8 +305,19 @@ const Tile = memo(function Tile({
   onLock?: (key: CharacterKey) => void
 }) {
   const { t } = useTranslation('juanlab')
+  const isOut = made === false
+  const kind = isOut
+    ? 'bestTeams.noBuild'
+    : made
+      ? 'bestTeams.made'
+      : savedTc
+        ? 'bestTeams.savedTc'
+        : built
+          ? 'bestTeams.build'
+          : 'bestTeams.tc'
   const lockLabel = t('bestTeams.lock')
-  const atLock = stop === 'lock' && lockable
+  const canBeLocked = lockable && !isOut
+  const atLock = stop === 'lock' && canBeLocked
   const atConstellation = stop === 'constellation' && !built
   const parts = nameParts(characterKey, name)
   // (a Traveler's: the name alone would not tell them apart)
@@ -339,7 +353,8 @@ const Tile = memo(function Tile({
         data-part="tile"
         tabIndex={stop && !atLock && !atConstellation ? 0 : -1}
         aria-pressed={on}
-        aria-label={`${name}, ${t(savedTc ? 'bestTeams.savedTc' : built ? 'bestTeams.build' : 'bestTeams.tc')}`}
+        disabled={isOut}
+        aria-label={`${name}, ${t(kind)}`}
         onClick={() => onToggle(characterKey)}
         sx={{
           ...quickSx,
@@ -375,7 +390,7 @@ const Tile = memo(function Tile({
             {built && (
               <>
                 {element}
-                <SourceChip own saved={savedTc} />
+                <SourceChip own saved={savedTc} made={made} />
                 <Box
                   component="span"
                   sx={{ fontSize: 11, color: 'text.secondary', ...numSx }}
@@ -431,7 +446,7 @@ const Tile = memo(function Tile({
           aria-pressed={locked}
           aria-label={`${lockLabel}: ${name}`}
           title={lockLabel}
-          disabled={!lockable}
+          disabled={!canBeLocked}
           onClick={() => onLock(characterKey)}
           sx={{
             ...quickSx,

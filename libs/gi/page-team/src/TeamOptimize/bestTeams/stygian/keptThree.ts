@@ -1,7 +1,7 @@
 // juanlab: three teams for Stygian Onslaught, the last finished search kept in memory until the page reloads, and the teams it was saved as
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type { MadeFrom } from '../keptResult'
-import type { ThreeOutcome } from './types'
+import type { ThreeOutcome, ThreeUsed } from './types'
 
 export interface KeptThree {
   /** The choices it was made with (`threeChoiceKey`) */
@@ -10,6 +10,8 @@ export interface KeptThree {
   /** When it ended (`performance.now()`) */
   at: number
   made: MadeFrom
+  /** Absent: stopped before it could start */
+  used?: ThreeUsed
   /** The language its rotations name the characters in */
   language: string
 }

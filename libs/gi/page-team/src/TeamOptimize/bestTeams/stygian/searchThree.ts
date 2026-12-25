@@ -20,7 +20,8 @@ import type { i18n } from 'i18next'
 import { candidateTeams } from '../candidates'
 import { searchSnapshot } from '../candidateTeam'
 import { searchMainRolls } from '../mainRolls'
-import type { ChosenConstellations } from '../memberSource'
+import type { ChosenConstellations, SourceMode } from '../memberSource'
+import { memberSource } from '../memberSource'
 import type { RollChoice } from '../rollChoice'
 import { rollChoiceStandard } from '../rollChoice'
 import type { RotationLibrary } from '../rotationLibrary'
@@ -28,6 +29,7 @@ import type { Stage } from '../searchClock'
 import { createSearchClock } from '../searchClock'
 import { FULL_OVER_ESTIMATE } from '../searchSizes'
 import { createTeamRunner } from '../teamRunner'
+import type { WeaponSettings } from '../weaponSettings'
 import type { Ask } from './asks'
 import { asks } from './asks'
 import type { KnownTeam } from './knownTeams'
@@ -77,6 +79,10 @@ export interface FindThreeTeamsArgs {
   roll: RollChoice
   /** Chosen for characters without a real build (one with it keeps its own) */
   constellations?: ChosenConstellations
+  /** What the teams are made of; absent: 'mixed' */
+  mode?: SourceMode
+  /** Which weapons new TC builds may have; absent: KQM's defaults */
+  weapons?: WeaponSettings
   library: RotationLibrary
   gender: GenderKey
   i18n: i18n
@@ -107,6 +113,8 @@ export async function findThreeTeams({
   difficulty,
   roll,
   constellations,
+  mode,
+  weapons,
   library,
   gender,
   i18n,
@@ -150,6 +158,7 @@ export async function findThreeTeams({
             suits: (members) => canBeat(bosses[boss]!.id, members),
           }),
           chosen: constellations,
+          mode,
           signal: stop.signal,
         })
         return candidates
@@ -157,7 +166,9 @@ export async function findThreeTeams({
         throw stop.signal.aborted ? new SearchStopped() : e
       }
     },
-    [...new Set([...pool, ...mains])],
+    [...new Set([...pool, ...mains])].filter(
+      (k) => memberSource(snapshot, k, '', mode).kind !== 'none'
+    ),
     (members) => bosses.map((b) => canBeat(b.id, members))
   )
   /** The teams an ask looks for: for a boss only some can beat, those */
@@ -225,6 +236,8 @@ export async function findThreeTeams({
       openTeamId: '',
       kqmTab: false,
       constellations,
+      mode,
+      weapons,
       gender,
       i18n,
     },

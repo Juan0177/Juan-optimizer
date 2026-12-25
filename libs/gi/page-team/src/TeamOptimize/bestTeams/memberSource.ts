@@ -1,6 +1,8 @@
 // juanlab: find the best teams, who brings a real build and who gets a TC build
 import {
   kqmConstellation,
+  kqmDefaultExcludedWeapons,
+  kqmExcludedWeapons,
   kqmWeapons,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
@@ -21,14 +23,33 @@ import { savedTc } from './savedTc'
 export type MemberSource =
   | {
       kind: 'own'
-      /** 'tc': a TC build the user has saved (`buildTcId`), used as it is; it wears nothing */
-      from: 'team' | 'equipped' | 'tc'
+      /**
+       * 'tc': a TC build the user has saved (`buildTcId`), used as it is; it wears nothing. 'free': made
+       * for this team of pieces no one wears (`freeBuilds`)
+       */
+      from: 'team' | 'equipped' | 'tc' | 'free'
       weaponId: string
       artifactIds: string[]
       buildTcId?: string
     }
-  /** `owned`: not when only a saved row added it (`isOwned`): it plays with KQM's weapons */
+  /**
+   * `owned`: it is dealt the user's weapons. Not when only a saved row added it (`isOwned`), nor in
+   * the mode 'tc': it plays with KQM's
+   */
   | { kind: 'tc'; owned: boolean; constellation: number }
+  /** Mode 'fill': a real build is to be made of the free pieces, before the team is run */
+  | { kind: 'free'; constellation: number }
+  /** Modes 'mine' and 'fill': it has nothing to join with */
+  | { kind: 'none'; constellation: number }
+
+/**
+ * What a search's teams are made of: 'mixed', a real build, else a TC one saved, else a new TC one;
+ * 'mine', real builds only; 'fill', those and, for owned characters without one, one made of the free
+ * pieces; 'tc', TC builds only, those saved or new, with KQM's weapons
+ */
+export const sourceModes = ['mixed', 'mine', 'fill', 'tc'] as const
+export type SourceMode = (typeof sourceModes)[number]
+export const isMine = (mode?: SourceMode) => mode === 'mine' || mode === 'fill'
 
 type Sources = Partial<Record<CharacterKey, MemberSource>>
 
@@ -78,9 +99,10 @@ const tcConstellation = (
 export function memberConstellation(
   database: ArtCharDatabase,
   characterKey: CharacterKey,
-  openTeamId?: string
+  openTeamId?: string,
+  mode?: SourceMode
 ): number {
-  const source = memberSource(database, characterKey, openTeamId)
+  const source = memberSource(database, characterKey, openTeamId, mode)
   return source.kind === 'own'
     ? ownConstellation(database, characterKey, source)
     : source.constellation
@@ -90,22 +112,49 @@ export function memberConstellation(
 export const ownConstellation = (
   database: ArtCharDatabase,
   characterKey: CharacterKey,
-  { buildTcId }: { buildTcId?: string }
+  source: MemberSource
 ): number =>
-  (buildTcId
-    ? database.buildTcs.get(buildTcId)?.character?.constellation
+  (source.kind === 'own' && source.buildTcId
+    ? database.buildTcs.get(source.buildTcId)?.character?.constellation
     : undefined) ?? savedConstellation(database, characterKey)
 
 /**
  * A character's source outside any team: own when it has a weapon and 5 artifacts equipped, else when
  * the user has saved a TC build of it (`savedTc`).
- * A member of `openTeamId` uses the saved build chosen there, when it is complete.
+ * A member of `openTeamId` uses the saved build chosen there, when it is complete. `mode`: which of
+ * these count (`SourceMode`)
  */
 export function memberSource(
   database: ArtCharDatabase,
   characterKey: CharacterKey,
-  openTeamId?: string
+  openTeamId?: string,
+  mode: SourceMode = 'mixed'
 ): MemberSource {
+  const real =
+    mode === 'tc' ? undefined : realSource(database, characterKey, openTeamId)
+  if (real) return real
+  const owned = isOwned(database, characterKey)
+  if (isMine(mode))
+    return {
+      kind: mode === 'fill' && owned ? 'free' : 'none',
+      constellation: savedConstellation(database, characterKey),
+    }
+  const buildTcId = savedTc(database, characterKey, openTeamId)
+  if (buildTcId)
+    return { kind: 'own', from: 'tc', weaponId: '', artifactIds: [], buildTcId }
+  return {
+    kind: 'tc',
+    owned: owned && mode !== 'tc',
+    constellation: tcConstellation(database, characterKey),
+  }
+}
+
+/** The build chosen in the open team, else the gear worn: complete ones only */
+function realSource(
+  database: ArtCharDatabase,
+  characterKey: CharacterKey,
+  openTeamId?: string
+): MemberSource | undefined {
   const datum = openTeamId
     ? teamOptMembers(database, openTeamId).find(
         (m) => m.characterKey === characterKey
@@ -124,26 +173,15 @@ export function memberSource(
       : undefined
   if (chosen) return chosen
   const char = database.chars.get(characterKey)
-  const owned = isOwned(database, characterKey)
-  const equipped =
-    char &&
-    owned &&
-    ownSource(
-      database,
-      characterKey,
-      'equipped',
-      char.equippedWeapon,
-      char.equippedArtifacts
-    )
-  if (equipped) return equipped
-  const buildTcId = savedTc(database, characterKey, openTeamId)
-  if (buildTcId)
-    return { kind: 'own', from: 'tc', weaponId: '', artifactIds: [], buildTcId }
-  return {
-    kind: 'tc',
-    owned,
-    constellation: tcConstellation(database, characterKey),
-  }
+  return char && isOwned(database, characterKey)
+    ? ownSource(
+        database,
+        characterKey,
+        'equipped',
+        char.equippedWeapon,
+        char.equippedArtifacts
+      )
+    : undefined
 }
 
 /** The members wearing a piece or a weapon another member wears too */
@@ -161,17 +199,20 @@ function sharing(sources: Sources): CharacterKey[] {
 
 /**
  * The sources of one candidate team after conflicts, its TC members at the `constellations` chosen;
- * undefined: two real builds share a piece or a weapon
+ * undefined: two real builds share a piece or a weapon, or one has nothing to join with
  */
 export function teamSources(
   database: ArtCharDatabase,
   members: readonly CharacterKey[],
   openTeamId?: string,
-  constellations: ChosenConstellations = {}
+  constellations: ChosenConstellations = {},
+  mode?: SourceMode
 ): Sources | undefined {
   const sources: Sources = Object.fromEntries(
-    members.map((key) => [key, memberSource(database, key, openTeamId)])
+    members.map((key) => [key, memberSource(database, key, openTeamId, mode)])
   )
+  if (Object.values(sources).some(({ kind }) => kind === 'none'))
+    return undefined
   for (;;) {
     const shared = sharing(sources)
     if (!shared.length) {
@@ -190,7 +231,9 @@ export function teamSources(
       return source.kind === 'own' && source.from === 'team'
     })
     if (!chosen.length) return undefined
-    for (const key of chosen) sources[key] = memberSource(database, key)
+    for (const key of chosen)
+      sources[key] = memberSource(database, key, undefined, mode)
+    if (chosen.some((key) => sources[key]!.kind === 'none')) return undefined
   }
 }
 
@@ -204,7 +247,8 @@ interface Hand {
 
 /**
  * An owned TC member's choices among the weapons with a free copy: its chosen signature, else its
- * locked ones; then every other one of its type, KQM's default exclusions aside
+ * locked ones; then every other one of its type but those turned off by hand: the user has the ones
+ * KQM leaves out by default
  */
 function handOf(
   characterKey: CharacterKey,
@@ -221,8 +265,11 @@ function handOf(
   // (a user's lock wins over the exclusions and over “No sig”, as in KQM)
   const chosen = choice ? owned.filter((key) => key === signature) : []
   const locked = owned.filter((key) => locks.has(key))
+  const off = kqmExcludedWeapons(kqm)
+  for (const key of kqmDefaultExcludedWeapons()) off.delete(key)
   const others = owned.filter(
     (key) =>
+      !off.has(key) &&
       !kqm.excludedWeaponMembers?.[key]?.includes(characterKey) &&
       !(choice === 0 && key === signature)
   )

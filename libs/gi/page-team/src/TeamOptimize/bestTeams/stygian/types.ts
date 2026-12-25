@@ -9,6 +9,7 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import type { Stage } from '../searchClock'
 import type { BestTeamRow } from '../searchRows'
+import type { FindThreeTeamsArgs } from './searchThree'
 
 /** A boss is beaten within this time */
 export const BOSS_SECONDS = 120
@@ -20,7 +21,7 @@ export interface TimedTeam {
   main: CharacterKey
   /** (the Traveler is one, whatever the element) */
   characters: LocationCharacterKey[]
-  /** The weapon and artifact ids of its real builds */
+  /** The weapon and artifact ids of its real builds, but those made of the free pieces */
   gear: string[]
   /** Against each boss; undefined when unknown */
   seconds: (number | undefined)[]
@@ -51,7 +52,7 @@ export interface TrioRow {
   seconds?: number
   /** Its time is a full run's against this boss, made without the other two teams' weapons */
   settled: boolean
-  /** The owned weapons its TC builds use (ids) */
+  /** The owned weapons its TC builds use, and the pieces its builds were made of (ids) */
   copies: string[]
   /** Owned members whose TC build has a weapon the user does not own */
   unowned: CharacterKey[]
@@ -76,6 +77,16 @@ export interface ThreeOutcome {
   budgetCut: boolean
   /** Mains no team could be made for */
   without: CharacterKey[]
+}
+
+/** What the outcome was made with, for its picture */
+export interface ThreeUsed
+  extends Pick<
+    FindThreeTeamsArgs,
+    'mains' | 'pool' | 'roll' | 'constellations' | 'mode' | 'weapons'
+  > {
+  /** The constellation each of them was considered at */
+  playedAt: Partial<Record<CharacterKey, number>>
 }
 
 export interface ThreeProgress {

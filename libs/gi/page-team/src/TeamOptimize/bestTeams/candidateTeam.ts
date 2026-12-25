@@ -9,7 +9,11 @@ import {
   simTeamOf,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSlotKey,
+  CharacterKey,
+  GenderKey,
+} from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
   LoadoutDatum,
@@ -36,7 +40,13 @@ import {
 } from '../rotationStore'
 import { kqmBackgroundReplayOf } from '../useKqmRun'
 import { kqmRunTeamOpt } from '../useTeamOpt'
-import type { ChosenConstellations, MemberSource } from './memberSource'
+import type { FreeBuild } from './freeBuilds'
+import { freeBuilds } from './freeBuilds'
+import type {
+  ChosenConstellations,
+  MemberSource,
+  SourceMode,
+} from './memberSource'
 import {
   memberSource,
   ownConstellation,
@@ -46,6 +56,7 @@ import {
 import { passAdded } from './ownedCharacters'
 import type { ChosenRotation } from './rotationFor'
 import { playedLoadout, savedLoadout } from './savedLoadout'
+import type { WeaponSettings } from './weaponSettings'
 
 /** What every team of a search shares */
 export interface SearchSetting {
@@ -60,9 +71,13 @@ export interface SearchSetting {
   standard: KqmStandard
   /** Of the TC members; absent ones: their own, KQM's when not owned */
   constellations?: ChosenConstellations
+  /** Absent: 'mixed' */
+  mode?: SourceMode
+  /** Which weapons new TC builds may have, over the open tab's */
+  weapons?: WeaponSettings
   /** The enemy every team is made against, over the open tab's */
   enemy?: TeamEnemy
-  /** Weapons (ids) no TC member is dealt */
+  /** Weapons (ids) no TC member is dealt, and pieces no build is made of */
   taken?: ReadonlySet<string>
   gender: GenderKey
   i18n: i18n
@@ -73,7 +88,7 @@ export interface CandidateTeam {
   teamId: string
   teamOpt: TeamOpt
   sources: Partial<Record<CharacterKey, MemberSource>>
-  /** Those on a real build */
+  /** Those on a real build, one made of the free pieces too */
   own: CharacterKey[]
   /** Those who get a TC build */
   tc: CharacterKey[]
@@ -154,13 +169,13 @@ export function addMember(
         Extract<MemberSource, { kind: 'own' }>,
         'kind' | 'from' | 'buildTcId'
       >
-    | { kind: 'tc' },
+    | { kind: Exclude<MemberSource['kind'], 'own'> },
   saved: TeamCharacter | undefined
 ): LoadoutDatum {
   work.chars.getWithInitWeapon(characterKey)
   const teamCharId = work.teamChars.new(
     characterKey,
-    source.kind === 'own' ? playedLoadout(characterKey, saved) : {}
+    source.kind === 'tc' ? {} : playedLoadout(characterKey, saved)
   )
   const chosen = teamOptMembers(snapshot, openTeamId).find(
     (m) => m.characterKey === characterKey
@@ -209,7 +224,10 @@ export function candidateSettings(
     standard,
     enemy,
     taken,
-  }: TabOf & Pick<SearchSetting, 'standard' | 'enemy' | 'taken'>,
+    weapons,
+    mode,
+  }: TabOf &
+    Pick<SearchSetting, 'standard' | 'enemy' | 'taken' | 'weapons' | 'mode'>,
   sources: CandidateTeam['sources'],
   onField: CharacterKey | undefined,
   /** For the open team's own written rotation: what is set by hand for its Energy goes with it */
@@ -229,6 +247,7 @@ export function candidateSettings(
   const { energySource, energyCalculator } = (kqmTab ? view.kqm : view) ?? {}
   const kqm: TeamOptKqm = {
     ...saved,
+    ...weapons,
     standard,
     // (else only the fight's own settings: a Burst cadence set by hand would stay through every sync,
     // and with manual Energy Recharge the tab plays none)
@@ -250,14 +269,17 @@ export function candidateSettings(
   // (with every stat it leaves out: a run reads its RES here)
   if (enemy || !open)
     kqm.enemy = validateTeamEnemy(enemy ?? { enemyOverride: {} })
-  Object.assign(kqm, tcKqmSettings(snapshot, sources, kqm, taken))
+  Object.assign(
+    kqm,
+    tcKqmSettings(snapshot, sources, kqm, mode === 'tc' ? undefined : taken)
+  )
   // (a real member's: its own)
   kqm.constellations = { ...kqm.constellations }
   for (const [k, source] of Object.entries(sources) as [
     CharacterKey,
     MemberSource,
   ][])
-    if (source.kind === 'own')
+    if (source.kind !== 'tc')
       kqm.constellations[k] = ownConstellation(snapshot, k, source)
   return {
     ...view,
@@ -381,32 +403,65 @@ const asWorn = (source: MemberSource): MemberSource =>
 export const buildTcOf = (source: MemberSource | undefined) =>
   source?.kind === 'own' ? source.buildTcId : undefined
 
+/** A loadout of `database` on a new saved build of these pieces */
+export function wearFree(
+  database: ArtCharDatabase,
+  datum: LoadoutDatum,
+  characterKey: CharacterKey,
+  { weaponId, artifactIds }: FreeBuild,
+  name = characterKey as string
+): void {
+  const buildId = database.builds.new({
+    name,
+    characterKey,
+    weaponId,
+    artifactIds: Object.fromEntries(
+      artifactIds.flatMap((id) => {
+        const slot = database.arts.get(id)?.slotKey
+        return slot ? [[slot, id]] : []
+      })
+    ) as Record<ArtifactSlotKey, string>,
+    srcTeamCharId: datum.teamCharId,
+  })
+  if (!buildId) throw new Error(`${characterKey}'s build could not be made.`)
+  datum.buildType = 'real'
+  datum.buildId = buildId
+}
+
 /** Why a team cannot be run */
-export type NoTeam = 'conflicts' | 'noWeapon'
+export type NoTeam = 'conflicts' | 'noWeapon' | 'noPieces'
 
 /**
  * A candidate team in the copy: its real members on the build `teamSources` picks, its enemy
  * (unless one is given), switches and extra buffs the open tab's, its Energy Recharge worked out from
- * its own rotation.
+ * its own rotation. Those to be built of the free pieces are, for this rotation.
  * `allOwn`: everyone as they are, whatever they wear (to read the main's Energy Recharge)
  */
 export async function prepareTeam(
   setting: SearchSetting,
   members: readonly CharacterKey[],
   rotation: Pick<ChosenRotation, 'kind' | 'text' | 'opener'>,
-  allOwn = false
+  allOwn = false,
+  isCancelled?: () => boolean
 ): Promise<CandidateTeam | NoTeam> {
   const { snapshot, work, openTeamId, kqmTab } = setting
   const sources = allOwn
     ? Object.fromEntries(
         members.map((k) => [k, asWorn(memberSource(snapshot, k, openTeamId))])
       )
-    : teamSources(snapshot, members, openTeamId, setting.constellations)
+    : teamSources(
+        snapshot,
+        members,
+        openTeamId,
+        setting.constellations,
+        setting.mode
+      )
   if (!sources) return 'conflicts'
   const { isOpen, order, onField } = teamOrder(setting, members)
   const written = isOpen && rotation.kind === 'written'
   const teamOpt = candidateSettings(setting, sources, onField, written)
-  const own = order.filter((k) => sources[k]?.kind === 'own')
+  const own = order.filter((k) => sources[k]?.kind !== 'tc')
+  const free = order.filter((k) => sources[k]?.kind === 'free')
   const tc = order.filter((k) => !own.includes(k))
   if (tc.some((k) => !kqmWeapons(k, teamOpt.kqm).length)) return 'noWeapon'
 
@@ -445,48 +500,73 @@ export async function prepareTeam(
     opener: rotation.opener,
     timing: parseTiming(timing || null),
   }
-  const measuring = playerOf(
-    setting,
-    teamId,
-    teamOpt,
-    played,
-    undefined,
-    playedSamples(tc, 'estimate')
-  )
-  try {
-    const ready = await withRotation(
+  const measured = async () => {
+    const measuring = playerOf(
       setting,
-      { teamId, teamOpt, own },
-      measuring,
-      cadence
-    )
-    // (the rules for real gear read the rotation's length here, and its attacks from the run's
-    // settings: kept out of the database, which holds only the first `TEAM_OPT_MAX_ATTACKS`)
-    work.teams.set(teamId, { teamOpt: { ...ready, attacks: {} } })
-    return {
       teamId,
-      teamOpt: ready,
-      sources,
-      own,
-      tc,
-      switchesFrom: Object.fromEntries(
-        own.flatMap((k) => {
-          const team = loadouts[k]?.team
-          return team === undefined ? [] : [[k, team]]
-        })
-      ),
-      timing,
-      player: (stage) =>
-        playerOf(
-          setting,
-          teamId,
-          ready,
-          played,
-          cadence,
-          playedSamples(tc, stage)
-        ),
+      teamOpt,
+      played,
+      undefined,
+      playedSamples(tc, 'estimate')
+    )
+    try {
+      return await withRotation(
+        setting,
+        { teamId, teamOpt, own },
+        measuring,
+        cadence
+      )
+    } finally {
+      measuring.close()
     }
-  } finally {
-    measuring.close()
+  }
+  let ready = await measured()
+  if (free.length) {
+    // (a build saved for the open team may be of pieces no one wears)
+    const used = Object.values(sources).flatMap((s) =>
+      s?.kind === 'own' ? [s.weaponId, ...s.artifactIds] : []
+    )
+    const builds = await freeBuilds(
+      { ...setting, taken: new Set([...(setting.taken ?? []), ...used]) },
+      { teamId, teamOpt: ready },
+      free,
+      played,
+      isCancelled
+    )
+    if (!builds) return 'noPieces'
+    for (const k of free) {
+      const build = builds[k]!
+      sources[k] = { kind: 'own', from: 'free', ...build }
+      wearFree(work, loadoutData[order.indexOf(k)]!, k, build)
+    }
+    work.teams.set(teamId, { loadoutData })
+    // (the Energy, and what gear does, are those of the builds found)
+    ready = await measured()
+  }
+  // (the rules for real gear read the rotation's length here, and its attacks from the run's
+  // settings: kept out of the database, which holds only the first `TEAM_OPT_MAX_ATTACKS`)
+  work.teams.set(teamId, { teamOpt: { ...ready, attacks: {} } })
+  return {
+    teamId,
+    teamOpt: ready,
+    sources,
+    own,
+    tc,
+    switchesFrom: Object.fromEntries(
+      own.flatMap((k) => {
+        const team = loadouts[k]?.team
+        return team === undefined ? [] : [[k, team]]
+      })
+    ),
+    timing,
+    player: (stage) =>
+      playerOf(
+        setting,
+        teamId,
+        ready,
+        played,
+        cadence,
+        playedSamples(tc, stage)
+      ),
   }
 }

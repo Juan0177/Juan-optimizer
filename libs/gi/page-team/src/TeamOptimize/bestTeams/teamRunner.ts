@@ -35,6 +35,9 @@ export type RunOutcome =
   | { kind: 'dropped'; why: NoTeam | 'failed' }
   | { kind: 'cancelled' }
 
+const isBuilt = ({ sources }: CandidateTeam) =>
+  Object.values(sources).some((s) => s.kind === 'own' && s.from === 'free')
+
 /** A shared TC build's key: it never crosses standards or constellations */
 export const tcCacheKey = (
   characterKey: CharacterKey,
@@ -99,7 +102,7 @@ export function createTeamRunner({
       candidate: Candidate,
       stage: Stage
     ): Promise<RunOutcome> {
-      const { work, gender, standard } = setting
+      const { work, gender, standard, mode, weapons } = setting
       const taken = clock?.run(stage)
       let player: ReturnType<CandidateTeam['player']> | undefined
       try {
@@ -107,7 +110,13 @@ export function createTeamRunner({
         let team = teams.get(candidate)
         if (!team) {
           const { members, rotation } = candidate
-          const made = await prepareTeam(setting, members, rotation)
+          const made = await prepareTeam(
+            setting,
+            members,
+            rotation,
+            false,
+            isCancelled
+          )
           if (typeof made === 'string') return { kind: 'dropped', why: made }
           teams.set(candidate, (team = made))
         }
@@ -135,9 +144,12 @@ export function createTeamRunner({
             // (real builds are only scored, as Team optimize does: that is their full run)
             stage: team.tc.length ? stage : 'full',
             current: isOpen(candidate),
+            ...(mode && { mode }),
+            ...(weapons && { weapons }),
           })
         if (!row) return { kind: 'dropped', why: 'failed' }
-        if (stage === 'full' || team.tc.length) taken?.()
+        // (building of the free pieces takes most of a run)
+        if (stage === 'full' || team.tc.length || isBuilt(team)) taken?.()
         for (const k of team.tc) {
           const build = row.result.builds[k]
           if (build) cache.set(cacheKeyOf(setting, team, k), build)
