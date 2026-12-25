@@ -49,7 +49,7 @@ export type MemberSource =
  */
 export const sourceModes = ['mixed', 'mine', 'fill', 'tc'] as const
 export type SourceMode = (typeof sourceModes)[number]
-export const isMine = (mode: SourceMode) => mode === 'mine' || mode === 'fill'
+export const isMine = (mode?: SourceMode) => mode === 'mine' || mode === 'fill'
 
 type Sources = Partial<Record<CharacterKey, MemberSource>>
 
