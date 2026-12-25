@@ -25,3 +25,5 @@ export {
 } from './artifactSortUtil'
 export { randomizeArtifact } from './randomizeArtifact'
 export { probability } from './rollProbabilityUtil'
+export type { SubstatRolls } from './substatRolls'
+export { substatRolls } from './substatRolls'

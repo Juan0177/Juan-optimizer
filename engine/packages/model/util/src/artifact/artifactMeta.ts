@@ -9,9 +9,9 @@ import type { IArtifact, ISubstat } from '@genshin-optimizer/gi/schema'
 import {
   getMainStatDisplayValue,
   getRollsRemaining,
-  getSubstatRolls,
   getSubstatValue,
 } from './artifact'
+import { substatRolls } from './substatRolls'
 
 const maxSubstatRollEfficiency = objKeyMap(allArtifactRarityKeys, (rarity) =>
   Math.max(
@@ -63,25 +63,18 @@ export function getArtifactMeta(flex: IArtifact): {
       const max5Value = getSubstatValue(key)
       let efficiency = value / max5Value
 
-      const possibleRolls = getSubstatRolls(key, value, rarity)
+      const {
+        possible,
+        isAmbiguous,
+        fewest: rolls,
+      } = substatRolls(key, value, rarity)
 
-      if (possibleRolls.length) {
+      if (rolls) {
         // Valid Substat
-        const possibleLengths = new Set(
-          possibleRolls.map((roll) => roll.length)
-        )
+        if (isAmbiguous)
+          allPossibleRolls.push({ index, substatRolls: possible })
+        else totalUnambiguousRolls += rolls.length
 
-        if (possibleLengths.size !== 1) {
-          // Ambiguous Rolls
-          allPossibleRolls.push({ index, substatRolls: possibleRolls })
-        } else {
-          // Unambiguous Rolls
-          totalUnambiguousRolls += possibleRolls[0].length
-        }
-
-        const rolls = possibleRolls.reduce((best, current) =>
-          best.length < current.length ? best : current
-        )
         const accurateValue = rolls.reduce((a, b) => a + b, 0)
         efficiency = accurateValue / max5Value
         return {
