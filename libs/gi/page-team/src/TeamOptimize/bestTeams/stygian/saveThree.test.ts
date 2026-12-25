@@ -23,6 +23,12 @@ import { bossEnemy } from './season'
 import { timedTeam, wornWeapons } from './sharing'
 import type { ThreeOutcome, TrioRow } from './types'
 
+// (every boss of the season has its fight modelled: the tag is tried on one taken as if not)
+vi.mock('./season', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  hpOverDps: (bossId: number) => bossId === 1009061,
+}))
+
 const SHELLSPINNER = 1014061
 const BLADE = 1012063
 const WOLF = 1009061

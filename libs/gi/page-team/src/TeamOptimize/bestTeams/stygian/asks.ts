@@ -15,8 +15,11 @@ export interface Ask {
   without: LocationCharacterKey[]
 }
 
-/** An ask that finds the same teams, whatever the boss */
-const sameAs = ({ main, without }: Ask) => [main, ...without].join('|')
+/** An ask that finds the same teams, whatever the boss (but for one only some teams can beat) */
+const sameAs = (
+  { boss, main, without }: Ask,
+  isPicky: (boss: number) => boolean
+) => [isPicky(boss) ? boss : '', main, ...without].join('|')
 
 /**
  * What to look for next, the most needed first. No trio: a team of each main (`boss` says nothing
@@ -25,12 +28,13 @@ const sameAs = ({ main, without }: Ask) => [main, ...without].join('|')
  * A main one of those two has as a support is not free: for a boss not beaten, that team is then asked
  * again without it; and once such a team is known, first the main's own team beside it. (That team is
  * mostly slower than the one it replaces, so the trio takes it only when the main's own is there too.)
- * Nothing is asked twice. `teams`: every team tried
+ * Nothing is asked twice. `teams`: every team tried; `isPicky`: whether only some can beat a boss
  */
 export function asks(
   trio: Trio | undefined,
   mains: readonly CharacterKey[],
-  teams: readonly TimedTeam[]
+  teams: readonly TimedTeam[],
+  isPicky: (boss: number) => boolean = () => false
 ): Ask[] {
   if (!trio) return mains.map((main) => ({ boss: 0, main, without: [] }))
   /** The characters of the teams of the bosses but these */
@@ -103,7 +107,7 @@ export function asks(
   })
   const asked = new Set<string>()
   return found.filter((ask) => {
-    const key = sameAs(ask)
+    const key = sameAs(ask, isPicky)
     return !asked.has(key) && asked.add(key)
   })
 }

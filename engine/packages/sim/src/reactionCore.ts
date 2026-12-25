@@ -167,7 +167,7 @@ export function createReactionCore({
     /** The aura element it consumed, where it matters (crystallize) */
     element: SimHit['element'] = 'physical',
     source?: SimHit,
-    extra?: Pick<SimHit, 'noFrozen'>
+    extra?: Pick<SimHit, 'noFrozen' | 'spread'>
   ) =>
     ctx.hit(0, {
       characterKey: owner,

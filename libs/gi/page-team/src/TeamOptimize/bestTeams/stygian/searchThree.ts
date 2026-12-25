@@ -28,11 +28,12 @@ import type { Stage } from '../searchClock'
 import { createSearchClock } from '../searchClock'
 import { FULL_OVER_ESTIMATE } from '../searchSizes'
 import { createTeamRunner } from '../teamRunner'
+import type { Ask } from './asks'
 import { asks } from './asks'
 import type { KnownTeam } from './knownTeams'
 import { createKnownTeams } from './knownTeams'
 import { nextTeam } from './nextTeam'
-import { neutralEnemy, playClasses } from './season'
+import { asksForTeam, canBeat, neutralEnemy, playClasses } from './season'
 import { wornWeapons } from './sharing'
 import { rowSeconds } from './teamFight'
 import { createTeamRuns, SearchStopped } from './teamRuns'
@@ -129,8 +130,11 @@ export async function findThreeTeams({
     if (stop.signal.aborted || isCancelled()) throw new SearchStopped()
   }
 
+  /** The bosses (indexes) only some teams can beat: their teams are listed apart */
+  const picky = bosses.flatMap((b, i) => (asksForTeam(b.id) ? [i] : []))
+  const isPicky = (boss: number) => picky.includes(boss)
   const known = createKnownTeams(
-    async (main, companions, limit) => {
+    async (main, companions, limit, boss) => {
       throwIfStopped()
       try {
         const { candidates } = await choose({
@@ -142,6 +146,9 @@ export async function findThreeTeams({
           pool: companions,
           locked: [],
           limit,
+          ...(boss !== undefined && {
+            suits: (members) => canBeat(bosses[boss]!.id, members),
+          }),
           chosen: constellations,
           signal: stop.signal,
         })
@@ -150,8 +157,17 @@ export async function findThreeTeams({
         throw stop.signal.aborted ? new SearchStopped() : e
       }
     },
-    [...new Set([...pool, ...mains])]
+    [...new Set([...pool, ...mains])],
+    (members) => bosses.map((b) => canBeat(b.id, members))
   )
+  /** The teams an ask looks for: for a boss only some can beat, those */
+  const listFor = ({ boss, main, without }: Ask, limit: number) =>
+    known.list(main, without, limit, isPicky(boss) ? boss : undefined)
+  /** The best candidates of a main, and those for each boss only some can beat */
+  const listAll = async (main: CharacterKey, limit: number) => {
+    await known.list(main, [], limit)
+    for (const boss of picky) await known.list(main, [], limit, boss)
+  }
   /** Whether a run of the latest estimate was */
   let givenUp = false
   /** (each run with a limit of its own: what is still queued of one given up is never made) */
@@ -328,7 +344,7 @@ export async function findThreeTeams({
       )
     }
     for (const main of mains) {
-      await known.list(main, [], FIRST_LIMIT)
+      await listAll(main, FIRST_LIMIT)
       listed.add(main)
     }
     estimatesFrom = clock.elapsed()
@@ -365,9 +381,9 @@ export async function findThreeTeams({
   /** A team not tried among the best of what is asked for now, further and further down */
   const fromAsks = async (trio: Trio | undefined) => {
     for (const depth of ASK_DEPTHS)
-      for (const { main, without } of asks(trio, mains, tried.teams())) {
+      for (const ask of asks(trio, mains, tried.teams(), isPicky)) {
         if (timeLeft() <= 0) return undefined
-        const list = await known.list(main, without, depth)
+        const list = await listFor(ask, depth)
         const team = list.find((t) => !tried.has(t.id))
         if (team) return team
       }
@@ -378,8 +394,8 @@ export async function findThreeTeams({
     let deep = false
     while (timeLeft() > 0) {
       const trio = tried.best()
-      for (const { main, without } of asks(trio, mains, tried.teams()))
-        await known.list(main, without, ASK_LIMIT)
+      for (const ask of asks(trio, mains, tried.teams(), isPicky))
+        await listFor(ask, ASK_LIMIT)
       const id = nextTeam(
         tried.scored(),
         known.all().filter((t) => !tried.has(t.id)),
@@ -388,7 +404,7 @@ export async function findThreeTeams({
       )
       if (id === undefined && !deep) {
         deep = true
-        for (const main of mains) await known.list(main, [], DEEP_LIMIT)
+        for (const main of mains) await listAll(main, DEEP_LIMIT)
         continue
       }
       const team = id === undefined ? await fromAsks(trio) : known.get(id)

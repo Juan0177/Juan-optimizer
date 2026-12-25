@@ -1,5 +1,8 @@
 // juanlab: three teams for Stygian Onslaught, tests of the search on made-up teams and times
-import { stygianPresetKey } from '@genshin-optimizer/engine/fight'
+import {
+  stygianBosses,
+  stygianPresetKey,
+} from '@genshin-optimizer/engine/fight'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import { kqmStandardId, kqmStandardOf } from '@genshin-optimizer/gi/solver'
@@ -9,6 +12,7 @@ import type { searchMainRolls } from '../mainRolls'
 import type { RunArgs } from '../testRuns'
 import { built, membersOf, mocked } from '../testRuns'
 import { testDatabase } from '../testTeams'
+import type { FindThreeTeamsArgs } from './searchThree'
 import {
   ASK_DEPTHS,
   ASK_LIMIT,
@@ -20,6 +24,7 @@ import {
   APART,
   BOSSES,
   fullsOf,
+  idOf,
   linesOf,
   MAINS,
   mainRolls,
@@ -86,7 +91,7 @@ describe('the runs', () => {
       .map(([a]) => [a.setting.enemy!.freezeImmune, a.bosses.map((b) => b.id)])
     expect(timed).toEqual([
       [true, [1014061, 1012063]],
-      [false, [1009061]],
+      [false, [1004062]],
     ])
     // (only its time against the Wolf is the shorter one)
     expect(teamsOf(out)[2]).toBe('HuTao Yelan Zhongli Layla')
@@ -287,6 +292,49 @@ describe('which teams', () => {
       [a.main, a.limit, ...a.pool].join()
     )
     expect(new Set(keys).size).toBe(keys.length)
+  })
+
+  it('for the Glacial Wolf, looks among the teams that can beat it too', async () => {
+    // (the best of each main have no Swirl; the only one that has is far down its main's list)
+    const others = ['Amber', 'Lisa', 'Dori', 'Xinyan', 'Noelle', 'Barbara']
+    const slow = others.flatMap((a, i) =>
+      others
+        .slice(i + 1)
+        .map((b) => team(`RaidenShogun Kaeya ${a} ${b}`, [90, 80, undefined]))
+    )
+    const world = [
+      team('HuTao Yelan Zhongli Thoma', [80, 90, undefined]),
+      team('Neuvillette Furina Nahida Fischl', [100, 90, undefined]),
+      ...slow,
+      team('RaidenShogun Bennett Xiangling Sucrose', [90, 80, 100]),
+    ]
+    const wolf = stygianBosses.find((b) => b.id === 1009061)!
+    const { args, choose } = searching(world, {
+      bosses: [...BOSSES.slice(0, 2), wolf],
+      secondsOf: (async ({ row, bosses }) => {
+        const { seconds } = world.find(
+          (t) => idOf(t.members) === idOf(row.members)
+        )!
+        return bosses.map(
+          (b) => seconds[b === wolf ? 2 : BOSSES.findIndex((x) => x === b)]
+        )
+      }) as FindThreeTeamsArgs['secondsOf'],
+    })
+    const out = await findThreeTeams({
+      ...args,
+      choose: (async (a) => {
+        const { suits = () => true } = a
+        const all = await choose({ ...a, limit: world.length })
+        const candidates = all.candidates
+          .filter((c) => suits(c.members))
+          .slice(0, a.limit)
+        return { ...all, candidates }
+      }) as typeof args.choose,
+    })
+    expect(teamsOf(out)[2]).toBe('RaidenShogun Bennett Xiangling Sucrose')
+    expect(out.rows.every((r) => r.seconds !== undefined)).toBe(true)
+    // (found among the first tried, not after the whole list)
+    expect(out.tried).toBeLessThan(slow.length)
   })
 
   it('a team far down an ask’s list is found', async () => {

@@ -203,6 +203,7 @@ export async function candidateTeams({
   pool,
   locked,
   limit,
+  suits = () => true,
   chosen = {},
   check = templateProblems,
   signal,
@@ -211,6 +212,8 @@ export async function candidateTeams({
   pool: readonly CharacterKey[]
   locked: readonly CharacterKey[]
   limit: number
+  /** Only teams this is true of (the main first); the others are not counted at all */
+  suits?: (members: readonly CharacterKey[]) => boolean
   /** Constellations of the members with a TC build, over their own */
   chosen?: ChosenConstellations
   signal?: AbortSignal
@@ -254,6 +257,7 @@ export async function candidateTeams({
   const companionPool = [...new Set([...kept, ...pool])].filter(joins)
   for (const trios of trioParts(companionPool, kept)) {
     for (const companions of trios) {
+      if (!suits([main, ...companions])) continue
       const team = { companions, ...scoreOf(companions) }
       out.possible++
       if (

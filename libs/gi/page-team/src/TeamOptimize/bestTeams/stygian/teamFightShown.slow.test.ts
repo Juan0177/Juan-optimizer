@@ -19,11 +19,11 @@ import {
   IMMUNE,
   KAZUHA,
   MOONGECKO,
+  PLAIN,
   releaseRuns,
   shownSeconds,
   teamCase,
   times,
-  WOLF,
   YELAN,
 } from './testFights'
 
@@ -32,11 +32,11 @@ afterAll(releaseRuns)
 describe('the time Team optimize shows for the team once saved', () => {
   it('a team with no bonus on the enemy’s HP: the same with and without them', async () => {
     const { database, estimate } = HU_TAO_TEAM
-    const ran = await estimate(against(WOLF))
-    const [seconds] = await times(ran, [WOLF])
-    const saved = await shownSeconds(database, ran.row, WOLF)
+    const ran = await estimate(against(PLAIN))
+    const [seconds] = await times(ran, [PLAIN])
+    const saved = await shownSeconds(database, ran.row, PLAIN)
     expect(gap(seconds, saved.shown)).toBeLessThan(0.005)
-    expect(await times(ran, [WOLF], { hpBonuses: true })).toEqual([seconds])
+    expect(await times(ran, [PLAIN], { hpBonuses: true })).toEqual([seconds])
   })
 
   const DILUC_TEAM = teamCase(
@@ -47,10 +47,10 @@ describe('the time Team optimize shows for the team once saved', () => {
 
   it('Diluc’s C1 and Wolf’s Gravestone: for their part of the fight', async () => {
     const { database, estimate } = DILUC_TEAM
-    const ran = await estimate(against(WOLF))
-    const [without] = await times(ran, [WOLF])
-    const [seconds] = await times(ran, [WOLF], { hpBonuses: true })
-    const saved = await shownSeconds(database, ran.row, WOLF)
+    const ran = await estimate(against(PLAIN))
+    const [without] = await times(ran, [PLAIN])
+    const [seconds] = await times(ran, [PLAIN], { hpBonuses: true })
+    const saved = await shownSeconds(database, ran.row, PLAIN)
     expect(gap(without, saved.plain)).toBeLessThan(0.005)
     expect(gap(seconds, saved.shown)).toBeLessThan(0.005)
     expect(gap(without, seconds)).toBeGreaterThan(0.02)

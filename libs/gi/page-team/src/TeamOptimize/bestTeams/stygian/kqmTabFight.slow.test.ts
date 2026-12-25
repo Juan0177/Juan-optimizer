@@ -17,10 +17,10 @@ import {
   against,
   gap,
   HU_TAO_TEAM,
+  PLAIN,
   releaseRuns,
   teamCase,
   times,
-  WOLF,
 } from './testFights'
 
 afterAll(releaseRuns)
@@ -34,7 +34,7 @@ it.each([
 ])('$name: the tab’s time from the run’s own figures is the search’s', async ({
   of,
 }) => {
-  const ran = await of.estimate(against(WOLF))
+  const ran = await of.estimate(against(PLAIN))
   const { setting, team, row } = ran
   const { work, gender, i18n } = setting
   const { teamId, teamOpt } = team
@@ -70,7 +70,7 @@ it.each([
     attacks: played!.attacks,
     teamData: {},
     rotationTime: played!.rotationTime,
-    enemyOverride: against(WOLF).enemyOverride,
+    enemyOverride: against(PLAIN).enemyOverride,
     applications,
     cocoon: fightEvaluations(work, teamId, gender, settings, {
       cocoon: false,
@@ -82,7 +82,7 @@ it.each([
       list!.length
     )
   expect(teamDps(fight!) / row.dps).toBeCloseTo(1, 6)
-  const [seconds] = await times(ran, [WOLF])
-  const shown = enemyFight(against(WOLF), fight!)?.seconds
+  const [seconds] = await times(ran, [PLAIN])
+  const shown = enemyFight(against(PLAIN), fight!)?.seconds
   expect(gap(shown, seconds)).toBeLessThan(1e-6)
 })

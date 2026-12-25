@@ -141,6 +141,27 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Il combattimento del Lupo glaciale è simulato",
+        "summary": "I tempi contro il Lupo glaciale agguerrito contano la barriera del suo spirito, e la ricerca dei tre team prova squadre che possono infrangerla.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Il tempo contro il **Lupo glaciale agguerrito** segue il combattimento: lo spirito che lo rende invulnerabile, la barriera che cede solo ai Turbinii di Pyro o Electro della tua rotazione, il contraccolpo e i 12 secondi di paralisi. Non è più PS ÷ DPS.",
+              "La linea del tempo del combattimento mostra quando la barriera si infrange e quanti PS toglie."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Regno oscuro**: per il Lupo la ricerca prova apposta squadre con Anemo e Pyro o Electro. Una squadra senza Turbinio non ha un tempo contro di lui, perché non può infrangere la barriera.",
+              "L'intervallo tra uno spirito e il successivo (40 secondi dopo che si rialza) viene dalle guide, non dai file del gioco: il tempo è una stima."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Regno oscuro ha la sua pagina",
         "summary": "I tre team per i boss del Regno oscuro si cercano da una voce della barra, e la ricerca continua mentre usi il resto del sito.",
         "sections": [

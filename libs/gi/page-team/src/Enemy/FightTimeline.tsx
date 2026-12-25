@@ -14,6 +14,7 @@ import {
   enemyHpOf,
   FIGHT_LIMIT,
   MOONGECKO,
+  WOLF_BOSS,
 } from '@genshin-optimizer/engine/fight'
 import { stygianBossIcons } from '@genshin-optimizer/gi/assets'
 import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
@@ -179,7 +180,12 @@ export function FightTimeline({
       case 'warded':
         return preset?.boss.id === DRIFTING_SNOW_BOSS
           ? t('enemy.fight.coffin', 'Ice Coffin (its HP untouched)')
-          : t('enemy.fight.warded', 'Electro Ward up (its HP untouched)')
+          : preset?.boss.id === WOLF_BOSS
+            ? t(
+                'enemy.fight.spirit',
+                'Ancestral Wolf Spirit up (its HP untouched)'
+              )
+            : t('enemy.fight.warded', 'Electro Ward up (its HP untouched)')
       case 'barrier':
         return t(
           'enemy.fight.barrier',
@@ -263,7 +269,9 @@ export function FightTimeline({
       : meter?.key === 'ward'
         ? theme.palette.geo.main
         : meter?.key === 'momentum' || meter?.key === 'wardGauge'
-          ? meter.key === 'wardGauge' && preset?.boss.id !== DRIFTING_SNOW_BOSS
+          ? meter.key === 'wardGauge' &&
+            preset?.boss.id !== DRIFTING_SNOW_BOSS &&
+            preset?.boss.id !== WOLF_BOSS
             ? theme.palette.electro.main
             : theme.palette.cryo.main
           : meter?.key === 'progress'

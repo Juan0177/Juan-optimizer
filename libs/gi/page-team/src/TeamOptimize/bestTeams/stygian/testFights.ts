@@ -55,8 +55,8 @@ export const boss = (id: number): StygianBoss =>
   stygianBosses.find((b) => b.id === id)!
 /** Chimeric Shellspinner, Guardian Blade of Drifting Snow: they cannot be frozen */
 export const IMMUNE = [boss(1014061), boss(1012063)]
-/** Battle-Hardened Glacial Wolf: it can */
-export const WOLF = boss(1009061)
+/** Battle-Hardened Lightkeeper: it can, every RES 10%, its mechanics not simulated (HP ÷ DPS) */
+export const PLAIN = boss(1004062)
 /** Battle-Hardened Iktomisaurus: every RES 70% or more, where this season's bosses have 10% */
 export const IKTOMISAURUS = boss(1005062)
 

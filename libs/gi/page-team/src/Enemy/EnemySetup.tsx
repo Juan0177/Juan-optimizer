@@ -401,6 +401,17 @@ function mechanicsLine(t: TFunction, estimate: FightEstimate) {
             time: formatDuration(t, part.seconds),
           })
         : t('enemy.electroWardsKeptLine', 'Its Electro Ward never broken')
+    if (part.key === 'spiritWards')
+      return part.broken
+        ? t('enemy.electroWardsLine', {
+            defaultValue: '{{count}} wards broken, ≈ {{time}} each',
+            count: part.broken,
+            time: formatDuration(t, part.seconds),
+          })
+        : t(
+            'enemy.spiritWardsKeptLine',
+            'Its spirit’s ward never broken: it takes Pyro or Electro Swirls'
+          )
     if (part.key === 'countermeasures')
       return part.seconds !== undefined
         ? t('enemy.countermeasuresLine', {

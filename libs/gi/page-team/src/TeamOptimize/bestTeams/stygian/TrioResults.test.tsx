@@ -25,6 +25,12 @@ import { TrioFoot } from './TrioFoot'
 import { TrioResults } from './TrioResults'
 import type { TimedTeam, TrioRow } from './types'
 
+// (every boss of the season has its fight modelled: the tag is tried on one taken as if not)
+vi.mock('./season', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  hpOverDps: (bossId: number) => bossId === 1009061,
+}))
+
 vi.mock('@genshin-optimizer/gi/char-cards', () => ({ splash: () => '' }))
 vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
   ...(await importOriginal<object>()),

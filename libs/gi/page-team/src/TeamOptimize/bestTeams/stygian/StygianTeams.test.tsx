@@ -52,6 +52,12 @@ import {
   WOLF,
 } from './stygianTestKit'
 
+// (every boss of the season has its fight modelled: the tag is tried on one taken as if not)
+vi.mock('./season', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  hpOverDps: (bossId: number) => bossId === 1009061,
+}))
+
 describe('before the search', () => {
   it('the season’s three bosses, HP ÷ DPS beside the only one not simulated', async () => {
     await openStygian()

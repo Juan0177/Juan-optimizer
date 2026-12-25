@@ -216,12 +216,15 @@ function cycleOf(
   const within = (t: number) => t >= start && t < end
   const radiance: [number, number][] = []
   const cryoHits: [number, number][] = []
+  const swirls: NonNullable<FightCycle['swirls']> = []
   for (const h of hits) {
     if (!within(h.t)) continue
     const at = (h.t - start) / 60
     if (h.path[0] === '_reaction') {
       const last = RADIANCE_SECONDS[h.path[1] ?? '']
       if (last) radiance.push([at, at + last])
+      if (h.spread && (h.element === 'pyro' || h.element === 'electro'))
+        swirls.push([at, h.element, h.spread * (h.weight ?? 1)])
       continue
     }
     if (h.path[0].startsWith('_')) continue
@@ -255,6 +258,7 @@ function cycleOf(
     anyNightsoul: loopWindows(anyBlessing, seconds),
     nightsoulEntries: entries.sort((x, y) => x - y),
     cryoHits: cryoHits.sort((x, y) => x[0] - y[0]),
+    swirls: swirls.sort((x, y) => x[0] - y[0]),
   }
 }
 

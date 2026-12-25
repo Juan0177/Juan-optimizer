@@ -27,6 +27,8 @@ export interface Waiting {
   main: CharacterKey
   characters: LocationCharacterKey[]
   score: number
+  /** Whether it can beat each boss at all (`canBeat`); not given: every one */
+  beats?: readonly boolean[]
 }
 
 /** By id: the place of each team among its main's known candidates, 0 for the highest score */
@@ -87,10 +89,11 @@ export function slopeOf(
 /**
  * A team not tried, at the times it may take: against each boss a little less than the best its
  * main's tried teams give, each moved from its place to this one's. Where they give none, the longest a
- * fight may take: it is then tried only while no better team is known for that boss
+ * fight may take: it is then tried only while no better team is known for that boss. A boss it cannot
+ * beat: none
  */
 export function guessTeam(
-  { id, main, characters }: Waiting,
+  { id, main, characters, beats }: Waiting,
   tried: readonly Scored[],
   places: ReadonlyMap<string, number>,
   slope: number,
@@ -99,6 +102,7 @@ export function guessTeam(
   const place = places.get(id) ?? 0
   const own = tried.flatMap(({ team }) => (team.main === main ? [team] : []))
   const seconds = Array.from({ length: bosses }, (_, boss) => {
+    if (beats?.[boss] === false) return undefined
     const times = own.flatMap((team) => {
       const time = knownSeconds(team, boss)
       return time === undefined

@@ -128,6 +128,8 @@ export interface SimHit {
   bondChange?: BondChange
   /** Talent that triggered a reaction marker, for source-specific passives. */
   reactionSource?: { path: string[]; label: string }
+  /** On a Swirl marker: the durability of the element it spreads to what is around the enemy */
+  spread?: number
   /** A Freeze marker on an enemy that can't be frozen: the reaction, but no Frozen aura */
   noFrozen?: true
   /**

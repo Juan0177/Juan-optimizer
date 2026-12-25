@@ -13,8 +13,11 @@ import type { FindThreeTeamsArgs, findThreeTeams } from './searchThree'
 import { teamId } from './sharing'
 import type { rowSeconds } from './teamFight'
 
-/** This season's: the first two cannot be frozen, the Glacial Wolf can */
-export const BOSSES: StygianBoss[] = [1014061, 1012063, 1009061].map(
+/**
+ * The first two cannot be frozen, the Lightkeeper can. (Not the season's Glacial Wolf: not every team
+ * can beat it, `canBeat`)
+ */
+export const BOSSES: StygianBoss[] = [1014061, 1012063, 1004062].map(
   (id) => stygianBosses.find((b) => b.id === id)!
 )
 /** The boss with its main phase alone */
