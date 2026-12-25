@@ -1,7 +1,8 @@
 import { Box } from '@mui/material'
-import type { ReactNode } from 'react'
+import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import {
   memo,
+  startTransition,
   useCallback,
   useLayoutEffect,
   useMemo,
@@ -11,6 +12,10 @@ import {
 
 /** Rows kept ready above and below the screen (px), so a quick scroll meets no gap */
 const OVERSCAN = 600
+/** With this much left of them (px), the next ones can still be drawn between the frames of a scroll */
+const READY = 350
+/** After the last move of a scroll (ms), the cards feel the pointer again */
+const SETTLED = 120
 
 /**
  * A grid of cards of one height that holds only the rows near the screen: a list of thousands
@@ -36,6 +41,7 @@ export function VirtualGrid({
   children: (id: string) => ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const shield = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState<number>()
   const [{ first, last }, setRows] = useState({ first: 0, last: 0 })
   const layout = useCallback(
@@ -53,6 +59,11 @@ export function VirtualGrid({
   const rowCount = Math.ceil(ids.length / columns)
   const count = useRef(ids.length)
   count.current = ids.length
+  /** The rows on the page */
+  const drawn = useRef({ first, last })
+  useLayoutEffect(() => {
+    drawn.current = { first, last }
+  })
 
   const update = useCallback(() => {
     const el = ref.current
@@ -60,25 +71,43 @@ export function VirtualGrid({
     setWidth(el.clientWidth)
     const { columns, step } = layout(el.clientWidth)
     const { top } = el.getBoundingClientRect()
-    const above = Math.max(0, Math.floor((-top - OVERSCAN) / step))
+    const rowsWithin = (margin: number) => ({
+      above: Math.max(0, Math.floor((-top - margin) / step)),
+      below: Math.ceil((window.innerHeight - top + margin) / step),
+    })
+    const { above, below } = rowsWithin(OVERSCAN)
     // (one of several grids, all of it above the screen: none of its rows)
     const first = above * columns < count.current ? above : 0
-    const last =
-      first < above
-        ? 0
-        : Math.max(
-            first,
-            Math.ceil((window.innerHeight - top + OVERSCAN) / step)
-          )
-    setRows((rows) =>
-      rows.first === first && rows.last === last ? rows : { first, last }
+    const last = first < above ? 0 : Math.max(first, below)
+    const draw = () =>
+      setRows((rows) =>
+        rows.first === first && rows.last === last ? rows : { first, last }
+      )
+    const need = rowsWithin(READY)
+    const rowCount = Math.ceil(count.current / columns)
+    if (
+      drawn.current.first <= need.above &&
+      drawn.current.last >= Math.min(need.below, rowCount)
     )
+      startTransition(draw)
+    else draw()
   }, [layout])
 
   useLayoutEffect(() => {
     update()
+    // (cards that pass under a resting pointer would each light up and open their tooltips)
+    let settled: ReturnType<typeof setTimeout> | undefined
+    const cover = (on: boolean) => {
+      if (shield.current) shield.current.style.display = on ? 'block' : 'none'
+    }
+    const onScroll = () => {
+      update()
+      cover(true)
+      clearTimeout(settled)
+      settled = setTimeout(cover, SETTLED, false)
+    }
     // (of the page or a dialog: whatever scrolls)
-    document.addEventListener('scroll', update, {
+    document.addEventListener('scroll', onScroll, {
       passive: true,
       capture: true,
     })
@@ -91,7 +120,9 @@ export function VirtualGrid({
     if (ref.current) observer?.observe(ref.current)
     observer?.observe(document.body)
     return () => {
-      document.removeEventListener('scroll', update, { capture: true })
+      clearTimeout(settled)
+      cover(false)
+      document.removeEventListener('scroll', onScroll, { capture: true })
       window.removeEventListener('resize', update)
       observer?.disconnect()
     }
@@ -110,6 +141,14 @@ export function VirtualGrid({
     return { row: Math.floor(at / columns), column: at % columns }
   }
   const from = moving ? Math.min(start, place(moving.id).row) : start
+  /** A click that comes before the scroll has settled still reaches its card */
+  const passOn = (e: ReactMouseEvent<HTMLElement>) => {
+    e.stopPropagation()
+    e.currentTarget.style.display = 'none'
+    document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.dispatchEvent(new MouseEvent('click', e.nativeEvent))
+  }
   return (
     <Box
       ref={ref}
@@ -149,6 +188,13 @@ export function VirtualGrid({
           ))}
         </ul>
       )}
+      <Box
+        ref={shield}
+        aria-hidden
+        onClick={passOn}
+        sx={{ position: 'absolute', inset: 0, zIndex: 2 }}
+        style={{ display: 'none' }}
+      />
     </Box>
   )
 }
