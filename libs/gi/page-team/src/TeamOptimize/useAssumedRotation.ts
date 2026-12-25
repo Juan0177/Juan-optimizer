@@ -1,3 +1,4 @@
+import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
 import { hasTeamAttacks, pagesRotation } from '@genshin-optimizer/engine/team'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
@@ -56,6 +57,7 @@ export function useAssumedRotation(
       membersPrint(database, teamId),
       [Text, Opener, Timing, UseAttacks],
       [team.innateAura, team.freezeImmune, team.fightSettings?.startHp],
+      startsWithoutEnergy(team),
       gender,
     ])
     // (a member's gear is in the team's data)

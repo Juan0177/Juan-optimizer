@@ -71,6 +71,32 @@ describe('an enemy whose reactions changed', () => {
     expect(replay()).toBe('replay')
   })
 
+  it('plays rotations counted from the start again once their first one goes without Bursts', () => {
+    const { database, teamId, apply, setEnemy, replay } = setup()
+    setEnemy({ fightSettings: { fullEnergy: false } })
+    apply()
+    const printed = database.teams.getRotationField(teamId, 'Enemy')!
+    expect(replay()).toBeUndefined()
+    // (as printed before)
+    database.teams.setRotationField(
+      teamId,
+      'Enemy',
+      printed.replace('burstless', 'empty')
+    )
+    expect(replay()).toBeUndefined()
+    database.teams.setRotationField(
+      teamId,
+      'Timing',
+      JSON.stringify({ edits: {}, rotations: 4 })
+    )
+    expect(replay()).toBe('replay')
+    // (as saved before prints)
+    database.teams.setRotationField(teamId, 'Enemy', null)
+    expect(replay()).toBe('replay')
+    database.teams.setRotationField(teamId, 'Enemy', printed)
+    expect(replay()).toBeUndefined()
+  })
+
   it('keeps attacks changed by hand', () => {
     const { apply, setTeamOpt, setEnemy, replay } = setup()
     apply()

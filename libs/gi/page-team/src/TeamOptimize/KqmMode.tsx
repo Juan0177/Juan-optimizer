@@ -21,6 +21,7 @@ import type {
 import {
   KQM_ER_DEFAULT,
   KQM_TALENT_DEFAULT,
+  kqmAutomaticCalculator,
   kqmBuildThreads,
   kqmBuildThreadsAuto,
   kqmBuildThreadsMax,
@@ -139,7 +140,6 @@ import {
 } from './KqmStandard'
 import { KqmTopTeams } from './KqmTopTeams'
 import {
-  kqmAutomaticCalculator,
   kqmEnergyRotationKey,
   kqmEnergyUpdate,
   kqmRotationEnergyInBackground,
@@ -2405,6 +2405,7 @@ export function KqmResults({
   const cocoon = useCocoonEvaluations(teamId, cocoonSettings, {
     cocoon: moongecko,
     opening: opening?.attacks,
+    steady: opening && applications?.steady?.attacks,
   })
   const compared =
     shown && result.optimized.includes(shown) ? shown : result.optimized[0]

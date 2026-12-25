@@ -43,7 +43,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { readAutoRankEquipment } from './autoRankEquipment'
 import { teamRunRotationForRun } from './rotationReplay'
-import { playedRotationKey } from './rotationStore'
+import { playedRotationKey, runPlayedRotationKey } from './rotationStore'
 import { captureRunGear, useRunGear } from './runGear'
 import {
   runAsPlaced,
@@ -738,6 +738,45 @@ export function useTeamOptRun(teamId: string) {
     [database, gender, maxWorkers, setState, teamId]
   )
 
+  /**
+   * Makes a run done elsewhere (a rotation search's) the team's last result, as if the tab had run
+   * it now: its rotation is the one written since. Gives back what puts the one before back.
+   */
+  const adopt = useCallback(
+    ({
+      result,
+      seconds,
+      rankingBonusStats,
+    }: Pick<
+      TeamOptRunState & { type: 'done' },
+      'result' | 'seconds' | 'rankingBonusStats'
+    >) => {
+      const before = lastRun(database, teamId)
+      const saved = database.teamOptResults.getRun(teamId)
+      ++latestRun.current
+      cancelRef.current()
+      const team = database.teams.get(teamId)
+      setState({
+        type: 'done',
+        roster: teamRoster(database, teamId),
+        requirementsKey: inventoryRequirementsKey(database, teamId),
+        gearKey: captureRunGear(database, teamId)(result),
+        inputsKey: damageInputsKey(database, teamId),
+        rotationKey: runPlayedRotationKey(database, teamId, false),
+        result: { ...result, rankingBonusStats },
+        seconds,
+        teamOpt: team?.teamOpt ?? initTeamOpt(),
+        rankingBonusStats,
+        ...(team && { enemy: runEnemyOf(team) }),
+      })
+      return () => {
+        setState(before)
+        database.teamOptResults.setRun(teamId, saved)
+      }
+    },
+    [database, teamId, setState]
+  )
+
   const cancel = useCallback(() => cancelRef.current(), [])
   const clear = useCallback(() => {
     ++latestRun.current
@@ -750,6 +789,7 @@ export function useTeamOptRun(teamId: string) {
     state,
     status: status.current,
     run,
+    adopt,
     cancel,
     clear,
     requirementsKey,

@@ -1,16 +1,12 @@
-import type {
-  FightScore,
-  RotationCandidate,
-  RotationScore,
-} from '@genshin-optimizer/engine/optimizers/rotation'
+import type { RotationCandidate } from '@genshin-optimizer/engine/optimizers/rotation'
+import { openerParts } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   RotationMember,
   RotationWordStep,
 } from '@genshin-optimizer/engine/sim'
-import { rotationWords } from '@genshin-optimizer/engine/sim'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import { giTokens } from '@genshin-optimizer/gi/theme'
-import { alpha, Box, Button, Tooltip, Typography } from '@mui/material'
+import { alpha, Box } from '@mui/material'
 import {
   Fragment,
   type RefObject,
@@ -19,19 +15,25 @@ import {
   useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { Arrow, mono } from './RotationInline'
 import { laneColor } from './RotationTimeline'
-import type { FoundOpener } from './rotationSearchRun'
-import { focusSx, insetSx, numSx, tokens, type } from './ui'
-
-/** A rotation's fight against the tab's enemy (`fightObjective`) */
-export type FightScoreOf = (score: RotationScore) => FightScore | undefined
+import type { RotationPlayed } from './rotationSearchSource'
+import { numSx, tokens, type } from './ui'
 
 export const reducedMotion = () =>
   typeof window !== 'undefined' &&
   !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** A line cut where its box ends, fading out */
+export const cutSx = {
+  overflow: 'hidden',
+  maskImage: 'linear-gradient(to right, #000 calc(100% - 28px), transparent)',
+} as const
+
+/** A rotation's key in a list: with another first rotation it is another one */
+export const playedKey = ({ text, opener }: RotationPlayed) =>
+  `${text} | ${opener?.counted ? '1st ' : ''}${opener?.text ?? ''}`
 
 /** Rows that move slide to their new place, new ones fade in (none with reduced motion) */
 export function useListMotion(ref: RefObject<HTMLElement>, order: string) {
@@ -108,185 +110,81 @@ function changedWords(
   })
 }
 
-/** A better opener found for your own rotation, kept as the best: shown with its own "Use" */
-export function YourOpenerFound({
-  opener,
-  names,
-  onUse,
+/** What a first rotation is told as: only what is set up before the rotation, or all of it */
+export interface FirstTold {
+  kind: 'setup' | 'first'
+  steps: RotationWordStep[]
+  /** What is set up first */
+  setup: RotationWordStep[]
+  /** The same for two rotations that begin alike, each with its own words */
+  key: string
+}
+
+/** A rotation's first rotation (its opener) as it is told; undefined: it is the rotation itself */
+export function firstTold(
+  opener: string | undefined,
+  rotation: readonly RotationWordStep[],
+  names: readonly RotationMember[]
+): FirstTold | undefined {
+  if (!opener?.trim()) return undefined
+  const { kind, setup, without, steps } = openerParts(
+    rotationWords(opener, names),
+    rotation
+  )
+  if (kind === 'own')
+    return { kind: 'first', steps, setup, key: wordsRotationText(steps) }
+  const key = [...[...without].sort(), wordsRotationText(setup)].join(' | ')
+  if (without.length) return { kind: 'first', steps, setup, key }
+  return setup.length ? { kind: 'setup', steps: setup, setup, key } : undefined
+}
+
+/** What a rotation's first rotation is called: only a setup before it, or one of its own */
+export function FirstLabel({
+  kind,
+  changes,
 }: {
-  opener: FoundOpener
-  names: RotationMember[]
-  onUse: (text: string, opener?: FoundOpener) => void
+  kind: FirstTold['kind']
+  changes?: boolean
 }) {
   const { t } = useTranslation('page_team')
-  const steps = useMemo(
-    () => rotationWords(opener.opener, names),
-    [opener.opener, names]
-  )
   return (
     <Box
+      component="span"
       sx={{
-        ...insetSx,
-        p: 1.5,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.5,
-        flexWrap: 'wrap',
+        fontSize: 12,
+        fontWeight: 600,
+        lineHeight: '18px',
+        color: changes ? tokens.gold : 'text.secondary',
+        whiteSpace: 'nowrap',
       }}
     >
-      <Box sx={{ display: 'grid', gap: 0.5, flex: '1 1 320px', minWidth: 0 }}>
-        <Typography sx={{ ...type.label, ...numSx }}>
-          {opener.turnsCounted
-            ? t('teamOpt.search.firstFoundYoursTurns', {
-                defaultValue:
-                  'A better first rotation for your rotation (+{{gain}}%), counted as rotation 1 (Use turns on Opener counted):',
-                gain: (opener.gain * 100).toFixed(1),
-              })
-            : opener.counted
-              ? t('teamOpt.search.firstFoundYours', {
-                  defaultValue:
-                    'A better first rotation for your rotation (+{{gain}}%), used as your counted opener:',
-                  gain: (opener.gain * 100).toFixed(1),
-                })
-              : t('teamOpt.search.openerFoundYours', {
-                  defaultValue:
-                    'A better opener for your rotation (+{{gain}}%), used with it:',
-                  gain: (opener.gain * 100).toFixed(1),
-                })}
-        </Typography>
-        <RotationView steps={steps} />
-      </Box>
-      <Button
-        size="small"
-        onClick={() => onUse(opener.text, opener)}
-        sx={{
-          ...focusSx,
-          ml: 'auto',
-          minWidth: 64,
-          color: tokens.gold,
-          bgcolor: alpha(giTokens.gold, 0.1),
-          border: `1px solid ${alpha(giTokens.gold, 0.3)}`,
-          '&:hover': {
-            bgcolor: alpha(giTokens.gold, 0.18),
-            borderColor: alpha(giTokens.gold, 0.55),
-          },
-        }}
-      >
-        {t('teamOpt.search.use', 'Use')}
-      </Button>
+      {kind === 'setup'
+        ? t('teamOpt.search.firstSetup', 'Setup')
+        : t('teamOpt.search.firstRotation', 'First rotation')}
     </Box>
   )
 }
 
-/** A rotation (or opener: `first`) a search just played */
-export interface RecentTry {
-  text: string
-  /** Its DPS, as the rotations found count it; undefined: it can't be kept */
-  dps?: number
-  /** …or its play ended early, too far behind the best */
-  low?: true
-  first?: boolean
-}
-
-/** The tries a phone shows (the rest on a wider screen) */
-const RECENT_PHONE = 3
-/** How often a running search's lists refresh at most (ms) */
-export const RECENT_MS = 100
-
-/** The rotations a search just played, newest first: with one of yours, their gains over it */
-export function RecentTried({
-  recent,
-  names,
-  from,
-  yours,
+/** A rotation's first rotation, under it: smaller and dimmer, unless it is what `changes` */
+export function FirstRotation({
+  first,
+  changes,
 }: {
-  recent: readonly RecentTry[]
-  names: RotationMember[]
-  /** The rotation they change: what they change is marked */
-  from?: readonly RotationWordStep[]
-  /** Your rotation's DPS; undefined: there is none to compare with */
-  yours?: number
+  first: FirstTold
+  changes?: boolean
 }) {
-  const { t } = useTranslation('page_team')
-  return (
-    <Box sx={{ display: 'grid', gap: 0.5, mt: 1 }}>
-      <Typography sx={type.label}>
-        {recent[0]?.first
-          ? t('teamOpt.search.lastTriedFirst', 'Last first rotations tried')
-          : t('teamOpt.search.lastTried', 'Last tried')}
-      </Typography>
-      {recent.map((r, i) => (
-        <RecentRow
-          key={`${i}:${r.text}`}
-          tried={r}
-          names={names}
-          from={from}
-          yours={yours}
-          wide={i >= RECENT_PHONE}
-        />
-      ))}
-    </Box>
-  )
-}
-
-function RecentRow({
-  tried,
-  names,
-  from,
-  yours,
-  wide,
-}: {
-  tried: RecentTry
-  names: RotationMember[]
-  from?: readonly RotationWordStep[]
-  yours?: number
-  /** Shown only on a wider screen */
-  wide: boolean
-}) {
-  const { t } = useTranslation('page_team')
-  const steps = useMemo(
-    () => rotationWords(tried.text, names),
-    [tried.text, names]
-  )
-  const { dps, low, first } = tried
-  const gain = yours && dps ? dps / yours - 1 : undefined
   return (
     <Box
       sx={{
-        display: { xs: wide ? 'none' : 'flex', sm: 'flex' },
-        alignItems: 'center',
-        gap: 1,
+        display: 'grid',
+        gridTemplateColumns: 'auto minmax(0, 1fr)',
+        columnGap: 1,
+        alignItems: 'start',
         minWidth: 0,
       }}
     >
-      <Box sx={{ flex: 1, minWidth: 0, opacity: dps ? 0.9 : 0.5 }}>
-        <RotationView
-          steps={steps}
-          from={first ? undefined : from}
-          oneLine
-          compact
-        />
-      </Box>
-      <Typography
-        sx={{
-          ...type.label,
-          ...numSx,
-          whiteSpace: 'nowrap',
-          color: !dps
-            ? 'text.disabled'
-            : gain !== undefined && gain > 1e-4
-              ? 'success.main'
-              : 'text.secondary',
-        }}
-      >
-        {!dps
-          ? low
-            ? t('teamOpt.search.triedLower', 'lower DPS')
-            : t('teamOpt.search.triedNotKept', "doesn't fit")
-          : gain === undefined
-            ? formatDamage(dps, true)
-            : `${gain > 0 ? '+' : gain < 0 ? '−' : ''}${Math.abs(gain * 100).toFixed(1)}%`}
-      </Typography>
+      <FirstLabel kind={first.kind} changes={changes} />
+      <RotationView steps={first.steps} compact small dim={!changes} />
     </Box>
   )
 }
@@ -296,14 +194,19 @@ export function RotationView({
   from,
   oneLine,
   compact,
+  small,
+  dim,
 }: {
   steps: readonly RotationWordStep[]
   /** The rotation it is compared with: its words that differ, marked */
   from?: readonly RotationWordStep[]
-  /** On one line, cut at the end (a list that updates as it searches) */
+  /** On one line, as long as it is (its box cuts it: `cutSx`) */
   oneLine?: boolean
   /** Each member by its avatar only (its name as its label) */
   compact?: boolean
+  /** Beside or under a rotation at its full size */
+  small?: boolean
+  dim?: boolean
 }) {
   const changed = useMemo(
     () => from && changedWords(steps, from),
@@ -314,14 +217,10 @@ export function RotationView({
       sx={{
         display: 'flex',
         flexWrap: oneLine ? 'nowrap' : 'wrap',
-        overflow: oneLine ? 'hidden' : undefined,
-        ...(oneLine && {
-          maskImage:
-            'linear-gradient(to right, #000 calc(100% - 28px), transparent)',
-        }),
+        flexShrink: oneLine ? 0 : undefined,
         alignItems: 'center',
-        columnGap: 0.75,
-        rowGap: 0.5,
+        columnGap: small ? 0.625 : 0.75,
+        rowGap: small ? 0.25 : 0.5,
         minWidth: 0,
       }}
     >
@@ -333,16 +232,19 @@ export function RotationView({
             sx={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 0.625,
+              gap: small ? 0.5 : 0.625,
               ...(oneLine ? { flexShrink: 0 } : { minWidth: 0 }),
             }}
           >
             <Box
               component="span"
               title={compact ? step.name : undefined}
-              sx={{ display: 'inline-flex' }}
+              sx={{ display: 'inline-flex', opacity: dim ? 0.8 : undefined }}
             >
-              <MemberAvatar characterKey={step.characterKey} size={20} />
+              <MemberAvatar
+                characterKey={step.characterKey}
+                size={small ? 16 : 20}
+              />
             </Box>
             <Box
               component="span"
@@ -350,7 +252,7 @@ export function RotationView({
                 display: 'inline-flex',
                 alignItems: 'baseline',
                 flexWrap: oneLine ? 'nowrap' : 'wrap',
-                columnGap: 0.625,
+                columnGap: small ? 0.5 : 0.625,
                 rowGap: 0.25,
                 minWidth: 0,
                 whiteSpace: oneLine ? 'nowrap' : undefined,
@@ -362,7 +264,7 @@ export function RotationView({
                   sx={(theme) => ({
                     color: laneColor(theme, step.characterKey),
                     fontWeight: 650,
-                    fontSize: 13.5,
+                    fontSize: small ? 12.5 : 13.5,
                     whiteSpace: 'nowrap',
                   })}
                 >
@@ -375,9 +277,10 @@ export function RotationView({
                   component="span"
                   sx={{
                     fontFamily: mono,
-                    fontSize: 13.5,
+                    fontSize: small ? 12 : 13.5,
+                    lineHeight: small ? '18px' : undefined,
                     letterSpacing: '0.01em',
-                    color: 'text.primary',
+                    color: dim ? 'text.secondary' : 'text.primary',
                     // (a word your rotation doesn't have here: what this one changes)
                     ...(changed?.[i]?.[k] && {
                       color: tokens.gold,
@@ -400,26 +303,17 @@ export function RotationView({
   )
 }
 
-/** Each member's Energy Recharge need for the rotation, above its build's in amber */
+/** The Energy Recharge each member needs for a rotation (its own builds have it) */
 export function ErLine({
   er,
   names,
-  funded,
-  team,
-  checked,
-  allowed,
 }: {
   er: RotationCandidate['er']
-  names: RotationMember[]
-  funded: Partial<Record<CharacterKey, number>>
-  /** Team optimize's builds (from the inventory), not KQM's */
-  team: boolean
-  /** Its builds are its own (they meet its needs): none marked against the run's */
-  checked?: boolean
-  /** Needs not marked up to these (your rotation's: it already needs them) */
-  allowed?: RotationCandidate['er']
+  names: readonly RotationMember[]
 }) {
   const { t } = useTranslation('page_team')
+  if (!names.some(({ characterKey }) => er[characterKey] !== undefined))
+    return null
   return (
     <Box
       sx={{
@@ -436,10 +330,7 @@ export function ErLine({
       {names.map(({ characterKey, name }) => {
         const need = er[characterKey]
         if (need === undefined) return null
-        const has = funded[characterKey] ?? 0
-        const over =
-          !checked && need > Math.max(has, allowed?.[characterKey] ?? 0)
-        const item = (
+        return (
           <Box
             key={characterKey}
             component="span"
@@ -449,35 +340,11 @@ export function ErLine({
               alignItems: 'center',
               gap: 0.5,
               whiteSpace: 'nowrap',
-              color: over ? 'warning.main' : undefined,
-              fontWeight: over ? 600 : undefined,
             }}
           >
             <MemberAvatar characterKey={characterKey} size={16} />
-            {need}%
+            {Math.round(need)}%
           </Box>
-        )
-        return over ? (
-          <Tooltip
-            key={characterKey}
-            title={
-              team
-                ? t('teamOpt.search.teamErOver', {
-                    defaultValue:
-                      'More than the {{has}}% its build has: the builds found for it from your inventory need more',
-                    has,
-                  })
-                : t('teamOpt.search.erOver', {
-                    defaultValue:
-                      'More than the {{has}}% its KQM build has: run KQM again to build for it',
-                    has,
-                  })
-            }
-          >
-            {item}
-          </Tooltip>
-        ) : (
-          <Fragment key={characterKey}>{item}</Fragment>
         )
       })}
     </Box>

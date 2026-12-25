@@ -67,14 +67,14 @@ export function useTeamFight({
     kqmBuilds
   )
   // the Moongecko's Radiant Cocoon and Disentangled: the damage shown evaluated in them too
-  const opening = startsWithoutEnergy(enemy)
-    ? applications?.opening?.attacks
-    : undefined
+  const isEmpty = startsWithoutEnergy(enemy)
+  const opening = isEmpty ? applications?.opening?.attacks : undefined
+  const steady = isEmpty ? applications?.steady?.attacks : undefined
   const isMoongecko = stygian?.boss.id === MOONGECKO_BOSS
   const cocoon = useCocoonEvaluations(
     teamId,
     stygian || opening ? settings : undefined,
-    { cocoon: isMoongecko, opening }
+    { cocoon: isMoongecko, opening, steady }
   )
   const fight = useMemo(
     () =>

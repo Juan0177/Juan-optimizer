@@ -3,29 +3,37 @@ import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
+import EditRoundedIcon from '@mui/icons-material/EditRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import {
   alpha,
   Box,
   Button,
   ButtonBase,
+  CircularProgress,
   Tooltip,
-  Typography,
 } from '@mui/material'
 import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { ChangeTags, useChangeSummary } from './RotationChangeTags'
-import { ErLine, type FightScoreOf, RotationView } from './RotationSearchRows'
+import {
+  ErLine,
+  FirstRotation,
+  firstTold,
+  playedKey,
+  RotationView,
+} from './RotationSearchRows'
 import { laneColor } from './RotationTimeline'
-import type { FoundOpener, FoundRotation } from './rotationSearchRun'
-import { focusSx, hairline, numSx, tokens, type } from './ui'
+import type { FoundRotation } from './rotationSearchView'
+import { gainOver } from './rotationSearchView'
+import { focusSx, numSx, tokens, type } from './ui'
 
 /** What a rotation changes of yours is only told of up to this many things */
 const FEW_CHANGES = 3
 
-/** The better rotations' list: a line each, hairlines between them, the opened one a card */
+/** The rotations found: a line each, hairlines between them, the opened one a card */
 export const candidateListSx = {
   position: 'relative',
   display: 'flex',
@@ -37,115 +45,151 @@ export const candidateListSx = {
   },
 } as const
 
+/** The width of "Use" and of "In use": the figures beside them line up */
+const USE_WIDTH = 58
+
+/** A rotation is being used: this row's, or another one's */
+export type RowUse = 'this' | 'other'
+
 /**
- * A row's "Use": the rotation (and the opener found for it) into the writer, mid-search too (the
- * search stops), filled on the opened row
+ * A row's "Use": the rotation made the tab's own, mid-search too (the search ends), filled on the
+ * opened row; a spinner until the tab has it
  */
 function UseButton({
   solid,
   label,
   tip,
+  using,
   onClick,
 }: {
   solid: boolean
   label: string
   tip: string
+  using?: RowUse
   onClick: () => void
 }) {
   const { t } = useTranslation('page_team')
+  const isBusy = using === 'this'
   return (
     <Tooltip arrow title={tip} placement="top" enterDelay={400}>
-      <Button
-        size="small"
-        variant={solid ? 'contained' : 'outlined'}
-        color="inherit"
-        aria-label={label}
-        onClick={onClick}
-        sx={[
-          {
-            ...focusSx,
-            minWidth: 48,
-            height: { xs: 34, sm: 29 },
-            px: 1.25,
-            mr: { xs: 0.75, sm: 1.25 },
-            fontSize: 12.5,
-            fontWeight: 600,
-            borderRadius: 1.5,
-          },
-          solid
-            ? giCtaSx
-            : {
-                borderColor: tokens.hairlineStrong,
-                bgcolor: alpha('#fff', 0.02),
-                '&:hover': {
-                  borderColor: alpha('#fff', 0.33),
-                  bgcolor: alpha('#fff', 0.06),
-                },
-              },
-        ]}
+      <Box
+        component="span"
+        sx={{ display: 'inline-flex', mr: { xs: 0.75, sm: 1.25 } }}
       >
-        {t('teamOpt.search.use', 'Use')}
-      </Button>
+        <Button
+          size="small"
+          variant={solid ? 'contained' : 'outlined'}
+          color="inherit"
+          aria-label={label}
+          aria-busy={isBusy || undefined}
+          disabled={using === 'other'}
+          onClick={isBusy ? undefined : onClick}
+          sx={[
+            {
+              ...focusSx,
+              minWidth: USE_WIDTH,
+              height: { xs: 34, sm: 29 },
+              px: 1,
+              fontSize: 12.5,
+              fontWeight: 600,
+              borderRadius: 1.5,
+            },
+            solid
+              ? giCtaSx
+              : {
+                  borderColor: tokens.hairlineStrong,
+                  bgcolor: alpha('#fff', 0.02),
+                  '&:hover': {
+                    borderColor: alpha('#fff', 0.33),
+                    bgcolor: alpha('#fff', 0.06),
+                  },
+                },
+            isBusy && { pointerEvents: 'none' },
+          ]}
+        >
+          {isBusy ? (
+            <CircularProgress
+              aria-hidden
+              size={15}
+              thickness={5}
+              color="inherit"
+              sx={{
+                '@media (prefers-reduced-motion: reduce)': {
+                  '&, & *': { animation: 'none' },
+                },
+              }}
+            />
+          ) : (
+            t('teamOpt.search.use', 'Use')
+          )}
+        </Button>
+      </Box>
     </Tooltip>
   )
 }
 
 /**
- * A rotation found: the rotation (of a search that only `tweaks` yours, the member it changes first
- * and what changes), its length and DPS, how that compares, and "Use". Opened: its Energy Recharge
- * needs, what it changes of yours, and the opener found for it.
+ * A rotation found, with builds of its own: the rotation (of a search that only `tweaks` yours, the
+ * member it changes first and what changes) and its first rotation under it, its length and DPS,
+ * how that compares, and "Use". Yours with another first rotation is told as that. Opened: the
+ * Energy Recharge it needs, its clear time, what it changes of yours, and the way to the writer.
  */
 export const CandidateRow = memo(function CandidateRow({
   rotation,
   yours,
   tweaks,
-  best,
+  against,
   names,
   team,
-  fightScore,
-  opener,
   defaultOpen,
   running,
   inUse,
+  withBuilds,
+  using,
   onUse,
+  onWrite,
 }: {
   rotation: FoundRotation
-  /** The rotation written: what it changes of it, and by how much it is better */
+  /** The rotation written: what this one changes of it */
   yours?: FoundRotation
   /** The search only changed yours: a row is what it changes, not the rotation again */
   tweaks: boolean
-  /** The best one's DPS: without yours, how far this one is behind it */
-  best: number
-  names: RotationMember[]
+  /** What it is compared with: yours, else the best */
+  against: Pick<FoundRotation, 'dps' | 'clear'>
+  names: readonly RotationMember[]
   /** Team optimize's builds (from the inventory), not KQM's */
   team: boolean
-  /** Its fight against the tab's enemy, when the search scored its clear time */
-  fightScore?: FightScoreOf
-  /** An opener found for it that beats the one written: "Use" takes both */
-  opener?: FoundOpener
   /** Opened until the player folds or opens it (the best, once the search ends) */
   defaultOpen: boolean
-  /** The search still runs ("Use" stops it) */
+  /** The search still runs ("Use" ends it) */
   running: boolean
-  /** The rotation written now: no "Use" */
-  inUse?: boolean
-  onUse: (text: string, opener?: FoundOpener) => void
+  /** The tab has it now: no "Use" */
+  inUse: boolean
+  /** "Use" brings its builds too: they are for the tab's settings as they are */
+  withBuilds: boolean
+  using?: RowUse
+  onUse: (rotation: FoundRotation) => void
+  onWrite: (rotation: FoundRotation) => void
 }) {
   const { t } = useTranslation('page_team')
   const [toggled, setToggled] = useState<boolean>()
   const open = toggled ?? defaultOpen
-  const { text, dps, checked, play, funded } = rotation
-  const clear = fightScore?.(play)?.seconds
-  const yourClear = yours && fightScore?.(yours.play)?.seconds
-  const openerSteps = useMemo(
-    () => (opener ? rotationWords(opener.opener, names) : undefined),
-    [opener, names]
-  )
+  const { text, dps, time, play, clear } = rotation
+  const opener = rotation.opener?.text
   const steps = useMemo(() => rotationWords(text, names), [text, names])
+  const first = useMemo(
+    () => firstTold(opener, steps, names),
+    [opener, steps, names]
+  )
   const yourText = yours?.text
+  const yourOpener = yours?.opener?.text
   const yourSteps = useMemo(
     () => (yourText ? rotationWords(yourText, names) : undefined),
     [yourText, names]
+  )
+  const yourFirst = useMemo(
+    () => yourSteps && firstTold(yourOpener, yourSteps, names),
+    [yourOpener, yourSteps, names]
   )
   const changes = useChangeSummary(
     play,
@@ -154,46 +198,68 @@ export const CandidateRow = memo(function CandidateRow({
     yourSteps ?? steps,
     names
   )
+  const isOtherFirst = !!yours && first?.key !== yourFirst?.key
+  /** Your rotation, begun otherwise */
+  const isOnlyFirst = text === yourText
   const few = !!yours && changes.tags.filter((c) => !c.er).length <= FEW_CHANGES
-  const asChanges = tweaks && few
+  const asChanges = tweaks && few && !isOnlyFirst
+  const tags =
+    isOtherFirst && !isOnlyFirst
+      ? [
+          ...changes.tags.filter((c) => !c.er),
+          {
+            text: first
+              ? t('teamOpt.search.itemFirst', 'Another first rotation')
+              : t('teamOpt.search.itemNoFirst', 'Without your opener'),
+          },
+          ...changes.tags.filter((c) => c.er),
+        ]
+      : changes.tags
   const who = asChanges
     ? (changes.characterKey ?? steps[0]?.characterKey)
     : steps[0]?.characterKey
   const whoName = names.find((n) => n.characterKey === who)?.name ?? who
-  const gain = dps / (yours?.dps ?? best) - 1
-  const shorter = yours ? yours.play.time - play.time : 0
-  const seconds = `${play.time.toFixed(1)} s`
-  const dpsText = `${checked ? '' : '≈'}${formatDamage(dps, true)}`
-  const tip = !checked
-    ? t(
-        'teamOpt.search.estimatedTip',
-        'About what it would have with builds of its own, going by how it plays with the builds of another rotation of this search'
-      )
-    : team
-      ? t(
-          'teamOpt.search.teamCheckedTip',
-          'With builds of its own from your inventory'
+  const gain = gainOver(rotation, against)
+  /** Seconds the enemy falls sooner, where the search went by that */
+  const sooner =
+    clear !== undefined && against.clear !== undefined
+      ? against.clear - clear
+      : undefined
+  const isGain = gain >= 0
+  const gainText =
+    sooner !== undefined
+      ? `${isGain ? '−' : '+'}${Math.abs(sooner).toFixed(1)} s`
+      : Number.isFinite(gain) && gain > -1
+        ? `${isGain ? '+' : '−'}${Math.abs(gain * 100).toFixed(1)}%`
+        : ''
+  const shorter = yours ? yours.time - time : 0
+  const seconds = `${time.toFixed(1)} s`
+  const dpsText = formatDamage(dps, true)
+  const firstChange = !first
+    ? t('teamOpt.search.onlyNoFirst', 'without your opener')
+    : isOtherFirst
+      ? t('teamOpt.search.onlyFirst', 'with a better first rotation')
+      : t(
+          'teamOpt.search.onlyCounted',
+          'with your opener counted as its first rotation'
         )
-      : t('teamOpt.search.checkedTip', 'With KQM builds of its own')
-  const useTip = checked
-    ? running
+  const useTip = [
+    withBuilds
       ? t(
-          'teamOpt.search.useStopTip',
-          'Stop the search and open this rotation in the writer'
-        )
-      : t('teamOpt.search.useTip', 'Open this rotation in the writer')
-    : running
-      ? t(
-          'teamOpt.search.useStopReplayTip',
-          'Stop the search and open this rotation in the writer. Replay only: its builds aren’t checked yet.'
+          'teamOpt.search.useBuildsTip',
+          'Use this rotation with its builds: the tab shows this DPS.'
         )
       : t(
-          'teamOpt.search.useReplayTip',
-          'Open this rotation in the writer. Replay only: its builds aren’t checked.'
-        )
+          'teamOpt.search.useOnlyTip',
+          'Its builds were found with other settings: only the rotation is used.'
+        ),
+    running && t('teamOpt.search.useEndsTip', 'The search ends.'),
+  ]
+    .filter(Boolean)
+    .join(' ')
   return (
     <Box
-      data-key={text}
+      data-key={playedKey(rotation)}
       data-open={open}
       sx={{
         borderRadius: tokens.radius.inset,
@@ -238,79 +304,89 @@ export const CandidateRow = memo(function CandidateRow({
             borderRadius: tokens.radius.inset,
           }}
         >
-          {asChanges ? (
-            <Box
-              sx={{
-                justifySelf: 'stretch',
-                minWidth: 0,
-                display: 'grid',
-                gridTemplateColumns: 'auto minmax(0, 1fr)',
-                columnGap: 1,
-                alignItems: 'center',
-              }}
-            >
-              <Box
-                sx={{
-                  gridRow: { xs: '1 / 3', sm: 'auto' },
-                  display: 'flex',
-                }}
-              >
-                {who && <MemberAvatar characterKey={who} size={23} />}
-              </Box>
-              <Box
-                sx={{
-                  minWidth: 0,
-                  display: { xs: 'grid', sm: 'flex' },
-                  alignItems: 'baseline',
-                  columnGap: 0.875,
-                  rowGap: 0.125,
-                  lineHeight: 1.25,
-                }}
-              >
+          <Box
+            sx={{
+              gridColumn: { xs: asChanges ? 'auto' : '1 / -1', sm: 'auto' },
+              justifySelf: 'stretch',
+              minWidth: 0,
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr)',
+              rowGap: 0.625,
+            }}
+          >
+            {isOnlyFirst ? (
+              <Box sx={{ fontSize: 13, color: 'text.secondary' }}>
                 <Box
                   component="span"
-                  sx={(theme) => ({
-                    color: who ? laneColor(theme, who) : undefined,
-                    fontWeight: 600,
-                    fontSize: { xs: 12.5, sm: 13 },
-                    whiteSpace: 'nowrap',
-                  })}
+                  sx={{ color: 'text.primary', fontWeight: 600 }}
                 >
-                  {whoName}
-                </Box>
+                  {t('teamOpt.search.yourRotation', 'Your rotation')}
+                </Box>{' '}
+                {firstChange}
+              </Box>
+            ) : asChanges ? (
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'auto minmax(0, 1fr)',
+                  columnGap: 1,
+                  alignItems: 'center',
+                }}
+              >
+                {who ? <MemberAvatar characterKey={who} size={23} /> : <span />}
                 <Box
-                  component="span"
                   sx={{
                     minWidth: 0,
-                    fontSize: { xs: 11.5, sm: 12.5 },
-                    color: 'text.secondary',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: { xs: 'normal', sm: 'nowrap' },
-                    display: { xs: '-webkit-box', sm: 'block' },
-                    WebkitLineClamp: { xs: 2 },
-                    WebkitBoxOrient: 'vertical',
+                    display: { xs: 'grid', sm: 'flex' },
+                    alignItems: 'baseline',
+                    columnGap: 0.875,
+                    rowGap: 0.125,
+                    lineHeight: 1.25,
                   }}
                 >
-                  {changes.text}
+                  <Box
+                    component="span"
+                    sx={(theme) => ({
+                      color: who ? laneColor(theme, who) : undefined,
+                      fontWeight: 600,
+                      fontSize: { xs: 12.5, sm: 13 },
+                      whiteSpace: 'nowrap',
+                    })}
+                  >
+                    {whoName}
+                  </Box>
+                  <Box
+                    component="span"
+                    sx={{
+                      minWidth: 0,
+                      fontSize: { xs: 11.5, sm: 12.5 },
+                      color: 'text.secondary',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: { xs: 'normal', sm: 'nowrap' },
+                      display: { xs: '-webkit-box', sm: 'block' },
+                      WebkitLineClamp: { xs: 2 },
+                      WebkitBoxOrient: 'vertical',
+                    }}
+                  >
+                    {changes.text}
+                  </Box>
                 </Box>
               </Box>
-            </Box>
-          ) : (
-            <Box
-              sx={{
-                gridColumn: { xs: '1 / -1', sm: 'auto' },
-                justifySelf: 'stretch',
-                minWidth: 0,
-              }}
-            >
+            ) : (
               <RotationView
                 steps={steps}
                 from={few ? yourSteps : undefined}
                 compact
               />
-            </Box>
-          )}
+            )}
+            {first && (!asChanges || isOtherFirst) && (
+              <FirstRotation
+                first={first}
+                changes={isOnlyFirst || (asChanges && isOtherFirst)}
+              />
+            )}
+          </Box>
           <Box
             component="span"
             sx={{
@@ -323,7 +399,19 @@ export const CandidateRow = memo(function CandidateRow({
           >
             {seconds}
           </Box>
-          <Tooltip arrow title={tip} placement="top" enterDelay={300}>
+          <Tooltip
+            arrow
+            title={
+              team
+                ? t(
+                    'teamOpt.search.teamCheckedTip',
+                    'With builds of its own from your inventory'
+                  )
+                : t('teamOpt.search.checkedTip', 'With KQM builds of its own')
+            }
+            placement="top"
+            enterDelay={300}
+          >
             <Box
               component="span"
               sx={{
@@ -375,15 +463,14 @@ export const CandidateRow = memo(function CandidateRow({
               fontWeight: 650,
               fontSize: { xs: 12.5, sm: 13.5 },
               color: yours
-                ? gain >= 0
+                ? isGain
                   ? 'success.main'
                   : 'warning.main'
                 : 'text.secondary',
               whiteSpace: 'nowrap',
             }}
           >
-            {(yours || gain < -5e-4) &&
-              `${gain >= 0 ? '+' : '−'}${Math.abs(gain * 100).toFixed(1)}%`}
+            {(yours || gain < -5e-4) && gainText}
           </Box>
           <ExpandMoreRoundedIcon
             sx={{
@@ -401,8 +488,9 @@ export const CandidateRow = memo(function CandidateRow({
             sx={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 0.5,
-              minWidth: 48,
+              justifyContent: 'center',
+              gap: 0.375,
+              minWidth: USE_WIDTH,
               height: { xs: 34, sm: 29 },
               mr: { xs: 0.75, sm: 1.25 },
               fontSize: 12.5,
@@ -419,12 +507,19 @@ export const CandidateRow = memo(function CandidateRow({
             solid={open}
             label={t('teamOpt.search.useRow', {
               defaultValue: 'Use {{name}} · {{change}}, {{dps}} DPS',
-              name: whoName,
-              change: asChanges ? changes.text : wordsRotationText(steps),
+              name: isOnlyFirst
+                ? t('teamOpt.search.yourRotation', 'Your rotation')
+                : whoName,
+              change: isOnlyFirst
+                ? firstChange
+                : asChanges
+                  ? changes.text
+                  : wordsRotationText(steps),
               dps: dpsText,
             })}
             tip={useTip}
-            onClick={() => onUse(text, opener)}
+            using={using}
+            onClick={() => onUse(rotation)}
           />
         )}
       </Box>
@@ -432,13 +527,23 @@ export const CandidateRow = memo(function CandidateRow({
         <Box
           sx={{
             px: { xs: 1, sm: 1.5 },
-            pb: 1.5,
+            pb: 1.25,
             pt: 0.25,
             display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr)',
             gap: 1,
           }}
         >
-          {asChanges && <RotationView steps={steps} from={yourSteps} compact />}
+          {(asChanges || isOnlyFirst) && (
+            <RotationView
+              steps={steps}
+              from={asChanges ? yourSteps : undefined}
+              compact
+            />
+          )}
+          {asChanges && first && !isOtherFirst && (
+            <FirstRotation first={first} />
+          )}
           <Box
             sx={{
               ...type.label,
@@ -463,21 +568,14 @@ export const CandidateRow = memo(function CandidateRow({
                     })}
               </span>
             )}
-            <ErLine
-              er={play.er}
-              names={names}
-              funded={funded}
-              team={team}
-              checked={checked}
-              allowed={yours?.play.er}
-            />
+            <ErLine er={play.er} names={names} />
             {clear !== undefined && (
               <span>
-                {yourClear !== undefined
+                {yours?.clear !== undefined
                   ? t('teamOpt.search.clearVs', {
                       defaultValue: '{{seconds}} s clear ({{change}} s)',
                       seconds: clear.toFixed(1),
-                      change: `${clear <= yourClear ? '−' : '+'}${Math.abs(clear - yourClear).toFixed(1)}`,
+                      change: `${clear <= yours.clear ? '−' : '+'}${Math.abs(clear - yours.clear).toFixed(1)}`,
                     })
                   : t('teamOpt.search.clear', {
                       defaultValue: '{{seconds}} s clear',
@@ -485,35 +583,39 @@ export const CandidateRow = memo(function CandidateRow({
                     })}
               </span>
             )}
-          </Box>
-          {few && (changes.more || !asChanges) && (
-            <ChangeTags tags={changes.tags} />
-          )}
-          {openerSteps && opener && (
-            <Box
-              sx={{ display: 'grid', gap: 0.75, pt: 1, borderTop: hairline }}
+            <Tooltip
+              arrow
+              title={t(
+                'teamOpt.search.openWriterTip',
+                'See how it plays, or change it, before you use it'
+              )}
+              placement="top"
+              enterDelay={400}
             >
-              <Typography sx={{ ...type.label, ...numSx }}>
-                {opener.turnsCounted
-                  ? t('teamOpt.search.firstFoundTurns', {
-                      defaultValue:
-                        'A better first rotation for it (+{{gain}}%), counted as rotation 1 (Use turns on Opener counted):',
-                      gain: (opener.gain * 100).toFixed(1),
-                    })
-                  : opener.counted
-                    ? t('teamOpt.search.firstFound', {
-                        defaultValue:
-                          'A better first rotation for it (+{{gain}}%), used as your counted opener:',
-                        gain: (opener.gain * 100).toFixed(1),
-                      })
-                    : t('teamOpt.search.openerFound', {
-                        defaultValue:
-                          'A better opener for it (+{{gain}}%), used with it:',
-                        gain: (opener.gain * 100).toFixed(1),
-                      })}
-              </Typography>
-              <RotationView steps={openerSteps} compact />
-            </Box>
+              <Box component="span" sx={{ ml: 'auto', mr: -0.625 }}>
+                <Button
+                  size="small"
+                  color="inherit"
+                  disabled={!!using}
+                  onClick={() => onWrite(rotation)}
+                  startIcon={
+                    <EditRoundedIcon sx={{ fontSize: '15px !important' }} />
+                  }
+                  sx={{
+                    ...focusSx,
+                    fontSize: 12.5,
+                    whiteSpace: 'nowrap',
+                    color: 'text.secondary',
+                    '&:hover': { color: 'text.primary' },
+                  }}
+                >
+                  {t('teamOpt.search.openWriter', 'Open in the writer')}
+                </Button>
+              </Box>
+            </Tooltip>
+          </Box>
+          {few && (changes.more || !asChanges || isOtherFirst) && (
+            <ChangeTags tags={tags} />
           )}
         </Box>
       </Fold>

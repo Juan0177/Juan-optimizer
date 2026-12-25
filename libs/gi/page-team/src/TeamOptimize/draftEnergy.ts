@@ -1,4 +1,5 @@
 import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import { kqmAutomaticCalculator } from '@genshin-optimizer/engine/optimizers/kqm'
 import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   FrameData,
@@ -20,10 +21,7 @@ import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { kqmEnergyEstimate } from './energyEstimate'
-import {
-  kqmAutomaticCalculator,
-  kqmRotationEnergyInBackground,
-} from './kqmEnergy'
+import { kqmRotationEnergyInBackground } from './kqmEnergy'
 import { enemyPrint, teamRotationEnergyAsync } from './rotationReplay'
 import {
   editedByHand,

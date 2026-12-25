@@ -1,704 +1,1040 @@
 import type {
+  ClimbThread,
   ErPrice,
   FightScore,
+  FightStart,
+  OpenerPlay,
+  PlayedAtSwaps,
   RotationCandidate,
   RotationEditKinds,
   RotationScore,
   RotationSearchPlayer,
+  RotationSearchPool,
   RotationSearchResult,
   RotationSearchSetup,
   TriedRotation,
-  WrittenRotation,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import {
-  allRotationEdits,
-  CHECKED_OFFSETS,
-  energyFits,
-  erCaps,
+  automaticOpener,
   erCostOf,
+  fromItsSetup,
   handSetCadence,
   heldWeapons,
   loopKey,
   mainMember,
+  plainOpener,
+  planKey,
   plansFirst,
+  playedAtSwaps,
   rotationParts,
   samePlay,
-  searchOpeners,
+  searchFirstRotation,
   searchRotations,
   startRotations,
-  withFewerBursts,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { searchReach } from './rotationSearchReach'
 import type {
   FindBuilds,
   FoundBuilds,
+  FoundRun,
+  RotationPlayed,
   RotationSearchSource,
 } from './rotationSearchSource'
+import type {
+  CheckedNow,
+  FoundRotation,
+  SearchOutcome,
+  SearchStage,
+  SearchView,
+  TriedNow,
+} from './rotationSearchView'
+import { gainOver, NO_GAIN } from './rotationSearchView'
 
-/** The best rotations a search finds that get builds of their own at its end */
-export const CONFIRMED = 3
-/** Builds take about this share of a search's time at most */
-const BUILDS_SHARE = 0.45
-/** …and some take this much longer than the others did */
-const BUILDS_ROOM = 1.2
-/** Each part after the first starts from this many of the last one's best, of different plans */
-const CARRIED_ON = 12
 /** First rotations tried until builds are found for one */
 const FIRST_TRIES = 3
-/** The share of a search's time its opener search gets, at least so long (ms) */
-const OPENER_SHARE = 0.1
-const OPENER_MS = 3_000
-/** A rotation expected this far behind the best gets no builds: they would not bring it in front */
+/** Rotations are tried for this long before the best one gets builds (ms) */
+const LOOK_MS = 2_000
+/** One expected to beat the best by this much gets builds next… */
+const LIKELY = 1.002
+/** …else one of a plan that has none yet, unless it is expected this far behind */
 const BEHIND = 0.03
-/** At most this many more rotations are tried after a part, in place of those no builds can fund */
-const MORE_TRIES = 3
-/** Where no builds had the Energy Recharge a rotation needs, others may need this share of it */
-const LESS_ER = 0.9
-/** A gain below this share of the DPS is none */
-const NO_GAIN = 1e-4
-/** What it found is told at most this often while it plays rotations (ms) */
+/** What builds came to beside what was expected: the last few tell what to expect next */
+const REMEMBERED = 3
+/** The search goes on with better builds once they are worth this much more… */
+const BETTER = 0.005
+/** …after this share of its time with those before (at least so long, ms)… */
+const LEAST_SHARE = 0.2
+const LEAST_MS = 6_000
+/** …while there is this share of it left */
+const LEFT_SHARE = 0.25
+/** It then starts from this many of the best so far, of different plans */
+const CARRIED_ON = 12
+/**
+ * The end of its time is kept for the best one's builds: this many times what they took so far, and
+ * the moment in which those of another are let go for them
+ */
+const LAST_BUILDS = 1.5
+const LAST_MS = 1_000
+const LAST_SHARE = 0.25
+/** The share of its time one rotation's first round may take to find, at least so long (ms) */
+const FIRST_SHARE = 0.08
+const FIRST_MS = 3_000
+/** Where nothing else goes on while builds are found, the search then has this many times as long */
+const REST = 1.2
+/** What it is at is told at most this often (ms) */
 const SHOWN_MS = 100
-
-/** An opener found for a rotation (`text`), better than the one written by `gain` */
-export interface FoundOpener {
-  text: string
-  opener: string
-  gain: number
-  /** Counted as the first rotation (`openerPlan`) */
-  counted: boolean
-  /** Counted where the one written is a setup: using it turns the opener counted */
-  turnsCounted?: boolean
-}
-
-/** An opener search that kept the one written: the openers it played, and whether it is counted */
-export interface KeptOpener {
-  counted: boolean
-  played: number
-}
-
-/** A rotation as a search found it */
-export interface FoundRotation {
-  text: string
-  /** Its DPS with builds of its own (`checked`), else about what it would be with them */
-  dps: number
-  checked: boolean
-  /** Its play: its length and Energy needs with its own builds, else with those the search had… */
-  play: RotationCandidate
-  /** …and the Energy Recharge the search's have (%) */
-  funded: Partial<Record<CharacterKey, number>>
-}
-
-/** What a search is at */
-export interface SearchStage {
-  phase: 'firstBuilds' | 'starting' | 'search' | 'check' | 'builds' | 'opener'
-  /** Of the builds being found */
-  done?: number
-  total?: number
-}
-
-/** What a search has found, while it runs and at its end */
-export interface SearchView {
-  /** Those with builds of their own first, best first; without yours */
-  found: FoundRotation[]
-  /** The rotation written, with its builds: only of a search that started from it */
-  yours?: FoundRotation
-  played: number
-}
-
-export interface SearchOutcome extends SearchView {
-  ended: RotationSearchResult['ended']
-  opener?: FoundOpener
-  openerKept?: KeptOpener
-}
-
-/** Those a search lists: with one of yours, only what beats it */
-export const listedRotations = (
-  { found, yours }: Pick<SearchView, 'found' | 'yours'>,
-  most: number
-): FoundRotation[] =>
-  found
-    .filter((r) => !yours || r.dps > yours.dps * (1 + NO_GAIN))
-    .slice(0, most)
+/** As the tab plays a rotation with no opener written */
+const NO_OPENER: OpenerPlay = { text: '' }
 
 /** No builds meet the tab's requirements for any first rotation */
 export class NoFirstBuilds extends Error {}
 
-/** A part of a search: its share of the time rotations are played for, and the builds after it */
-interface SearchPart {
-  share: number
-  builds: number
+/** The builds a search begins with, and the rotation they are for */
+type FirstBuilds = RotationPlayed & {
+  source: RotationSearchSource
+  er?: FoundBuilds['er']
+  run?: FoundRun
 }
 
-const PARTS: readonly {
-  /** The builds its time has room for, at least, and its length (s) */
-  room: number
-  seconds: number
-  parts: readonly SearchPart[]
-}[] = [
-  {
-    room: 7,
-    seconds: 240,
-    parts: [
-      { share: 0.25, builds: 2 },
-      { share: 0.3, builds: 2 },
-      { share: 0.45, builds: CONFIRMED },
-    ],
-  },
-  {
-    room: 5,
-    seconds: 0,
-    parts: [
-      { share: 0.4, builds: 2 },
-      { share: 0.6, builds: CONFIRMED },
-    ],
-  },
-  {
-    room: 3,
-    seconds: 0,
-    parts: [
-      { share: 0.4, builds: 1 },
-      { share: 0.6, builds: 2 },
-    ],
-  },
-]
-
-/**
- * How a search spends its time (s), builds taking it so long (s): in parts, as the builds found for
- * the best rotations of one are better to play the next one's with
- */
-export function searchParts(
-  seconds: number,
-  buildSeconds: number
-): readonly SearchPart[] {
-  const room = (seconds * BUILDS_SHARE) / Math.max(buildSeconds, 0.01)
-  return (
-    PARTS.find((p) => room >= p.room && seconds >= p.seconds)?.parts ?? [
-      { share: 1, builds: Math.min(CONFIRMED, Math.max(1, Math.floor(room))) },
-    ]
-  )
-}
-
-const average = (values: readonly number[]) =>
-  values.reduce((sum, v) => sum + v, 0) / values.length
-
-const total = (parts: readonly SearchPart[], key: keyof SearchPart) =>
-  parts.reduce((sum, part) => sum + part[key], 0)
-
-/**
- * A tab's rotation search. It needs nothing but the team and its main DPS: with no builds to play
- * rotations with (`source`), it first finds some for the rotation written, or for the likeliest one
- * its kits and templates give, with fewer Bursts where no builds have the Energy Recharge for all
- * of them. It then searches in parts (`searchParts`, `searchRotations`), from
- * the rotation written, where the main DPS plays it, and from those of the kits and templates;
- * after each part the best few of different plans get builds of their own, and the next plays with
- * the best one's. `only`: nothing but such changes of the rotation written.
- */
-export async function runRotationSearch({
-  playerWith,
-  names,
-  main,
-  written,
-  only,
-  source,
-  buildSeconds = 0,
-  findBuilds,
-  fight,
-  openers,
-  seconds,
-  pause,
-  isCancelled,
-  onStage,
-  onStarted,
-  onView,
-  onTried,
-  onThreads,
-  onOpenerTrying,
-}: {
-  /** Plays rotations with the builds of a setup (`rotationSearchPlayer`) */
-  playerWith: (setup: RotationSearchSetup) => RotationSearchPlayer
+export interface RotationSearchRun {
+  /** Plays rotations: its workers go on, warm, from one set of builds to the next */
+  pool: Pick<RotationSearchPool, 'player' | 'limit'>
+  /** Works out what to play next */
+  thread: ClimbThread
   names: RotationMember[]
   main: CharacterKey
-  written?: string
+  /** The rotation written, and its first rotation (an empty one: none) */
+  written?: { text: string; opener: OpenerPlay }
   only?: RotationEditKinds
+  /** How the tab's fight begins, and how long it lasts (s) */
+  start: FightStart
+  fightSeconds: number
   /** The builds of the tab's last run, found for the rotation written */
   source?: RotationSearchSource
   /** How long that run took */
   buildSeconds?: number
   findBuilds: FindBuilds
+  /** The pool's threads that go on while builds are found; `letGo`: the others end meanwhile */
+  beside: { threads: number; letGo?: boolean }
   /** The fight against the tab's enemy: rotations are ranked by their clear time */
   fight?: (score: RotationScore) => FightScore | undefined
-  /** Its best rotation's opener is searched for too, played so (`openerPlan`) */
-  openers?: { counted: boolean; fromLoop: boolean }
   /** How long it may take, from when it has builds to play with */
   seconds: number
   /** Lets the page paint and take input */
   pause: () => Promise<void>
+  /** Told to stop: only the best one's builds are waited for… */
+  isStopped?: () => boolean
+  /** …or not even those */
   isCancelled: () => boolean
   onStage?: (stage: SearchStage) => void
   /** It has builds: its time runs from now */
   onStarted?: () => void
   onView?: (view: SearchView) => void
-  /** The rotations just played, newest first, with their DPS as `FoundRotation` counts it */
-  onTried?: (tried: TriedRotation[]) => void
-  onThreads?: (threads: number) => void
-  /** Each opener it plays, and its DPS so */
-  onOpenerTrying?: (opener: string, dps?: number) => void
-}): Promise<SearchOutcome> {
-  const own =
-    written && mainMember(rotationWords(written, names)) === main
-      ? wordsRotationText(rotationWords(written, names))
-      : undefined
-  const runs = new Map<string, FoundBuilds>()
-  const failed = new Set<string>()
-  /** Whose Energy Recharge needs no builds met, of those that failed for that… */
-  const short = new Map<string, readonly CharacterKey[]>()
-  /** …and the most others may need of them (%) */
-  const limits = new Map<CharacterKey, number>()
-  const checked = new Map<string, FoundRotation>()
-  let mine: WrittenRotation | undefined
-  let playedWith = source
-  let buildMs = buildSeconds * 1000
+  /** The rotations just played, newest first */
+  onTried?: (tried: TriedNow[]) => void
+}
+
+/** A rotation with builds of its own, as the search goes by it */
+interface Built {
+  row: FoundRotation
+  /**
+   * What it is ranked by: its DPS over its exact time (its row's is over the tab's, rounded), or
+   * what its clear time is worth where the fight is scored (`FightScore.dps`)
+   */
+  worth: number
+  source: RotationSearchSource
+}
+
+/** What rotations are tried with: builds, and the rotation they are for as they play it */
+interface Tries {
+  base: Built
+  player: RotationSearchPlayer
+  prices: Partial<Record<CharacterKey, ErPrice>>
+  reference: PlayedAtSwaps
+  /** The rotations builds were looked for, as it plays them */
+  known: Known[]
+}
+
+type Known = { loop: string } & Pick<RotationCandidate, 'time' | 'estimate'>
+
+/** A rotation with the first rotation it begins best with, and its play */
+type Begun = RotationPlayed & { play: RotationCandidate }
+
+/** One that is to get builds of its own */
+interface Waiting {
+  loop: string
+  /** What it would be worth with them, about */
+  hoped: number
+  /** What a climb found… */
+  candidate?: RotationCandidate
+  /** …or the first builds' own rotation, begun better */
+  begun?: Begun
+}
+
+/** Rotations tried with one set of builds, from a few on to whatever gains the most */
+interface Climb extends Tries {
+  began: number
+  /** The builds that had fallen short when it began (`searchReach`) */
+  misses: number
+  /** Its best so far, best first */
+  top: readonly RotationCandidate[]
+  ended?: RotationSearchResult['ended']
+  error?: unknown
+  stop: () => void
+}
+
+const average = (values: readonly number[]) =>
+  values.reduce((sum, v) => sum + v, 0) / values.length
+
+/** Lets one wait for the next thing to happen */
+class Signal {
+  private fired = () => {}
+  private waiting?: Promise<void>
+
+  next() {
+    this.waiting ??= new Promise((resolve) => {
+      this.fired = resolve
+    })
+    return this.waiting
+  }
+
+  readonly fire = () => {
+    this.waiting = undefined
+    this.fired()
+  }
+}
+
+/** A figure worked out per rotation, kept */
+function perText<T>(work: (text: string) => T) {
+  const kept = new Map<string, T>()
+  return (text: string): T => {
+    if (!kept.has(text)) kept.set(text, work(text))
+    return kept.get(text)!
+  }
+}
+
+class RotationSearch {
+  private readonly wordsOf
+  /** A rotation's loop: the same one written from another visit is no other rotation */
+  private readonly loopOf
+  private readonly planOf
+  /** The rotation written, where the main DPS plays it */
+  private readonly own
+  /** Only yours is changed, and it has a first rotation: all are played with that */
+  private readonly keptOpener
+  private readonly objective
+  private readonly reach
+
+  /** Those with builds of their own, one of each loop… */
+  private readonly built = new Map<string, Built>()
+  /** …and yours as it is written */
+  private mine?: Built
+  /** What those tried are changes of: yours, or with `only` what its first builds are for */
+  private written?: Tries
+  /** The loops there is nothing more to find out about, and the plans that have builds */
+  private readonly done = new Set<string>()
+  private readonly plans = new Set<string>()
+  /** The first builds' own rotation, while it has none for the first rotation it begins better with */
+  private begun?: Waiting
+  /** What the last builds came to beside what was expected of them */
+  private readonly cameTo: number[] = []
+  private readonly news = new Signal()
+  private readonly players = new Set<RotationSearchPlayer>()
+  private phase?: SearchStage['phase']
+  private checking?: CheckedNow
+  private played = 0
+  /** How long one takes to get its first rotation and builds */
+  private checkMs: number
+  /** Until when rotations are tried before the next builds, where nothing went on beside the last */
+  private restUntil = 0
+  private deadline = Number.POSITIVE_INFINITY
+
+  constructor(private readonly args: RotationSearchRun) {
+    const { names, main, written, only, fight, buildSeconds = 0 } = args
+    this.wordsOf = perText((text) => rotationWords(text, names))
+    this.loopOf = perText((text) => loopKey(this.wordsOf(text)))
+    this.planOf = perText((text) => planKey(this.wordsOf(text), main))
+    this.own =
+      written && mainMember(this.wordsOf(written.text)) === main
+        ? written
+        : undefined
+    this.keptOpener =
+      only && this.own?.opener.text.trim() ? this.own.opener : undefined
+    this.objective = fight && ((score: RotationScore) => fight(score)?.dps)
+    this.reach = searchReach(names, !only || only.cadence)
+    this.checkMs = buildSeconds * 1000
+  }
+
+  async run(): Promise<SearchOutcome> {
+    const first = await this.firstBuilds()
+    this.checking = undefined
+    if (!first || this.isCancelled()) {
+      if (!this.isOver()) throw new NoFirstBuilds()
+      return { found: [], played: 0, ended: 'cancelled' }
+    }
+    this.args.onStarted?.()
+    this.stage('starting')
+    this.deadline = Date.now() + this.args.seconds * 1000
+    let ended: SearchOutcome['ended'] = 'time'
+    try {
+      ended = await this.search(first)
+    } catch (error) {
+      // (cancelled, nothing plays any more: what was under way may fail)
+      if (!this.isCancelled()) throw error
+    } finally {
+      for (const player of [...this.players]) player.release()
+      this.checking = undefined
+    }
+    return { ...this.view(), ended: this.isStopped() ? 'cancelled' : ended }
+  }
+
+  private async search(first: FirstBuilds): Promise<SearchOutcome['ended']> {
+    let climb = this.climbFrom(await this.begin(first), {
+      fromKits: !this.args.only,
+    })
+    try {
+      this.stage('search')
+      await this.beginBetter(climb)
+      while (!this.isCancelled()) {
+        if (climb.error) throw climb.error
+        const next = this.goesOnFrom(climb)
+        if (next) {
+          climb = await this.goOnFrom(next, climb)
+          continue
+        }
+        const isEnding = !!climb.ended || this.isOver()
+        const waiting = this.nextOf(climb)
+        // (nothing is started once its time is up)
+        if (isEnding && (!waiting || this.left() <= 0)) break
+        if (isEnding) this.stage('finishing')
+        if (!waiting) {
+          await this.news.next()
+          continue
+        }
+        const isThrough = await this.checkOne(climb, waiting)
+        this.check()
+        if (isThrough && this.isStopped()) break
+      }
+    } finally {
+      climb.stop()
+    }
+    return climb.ended === 'converged' ? 'converged' : 'time'
+  }
+
+  private isCancelled() {
+    return this.args.isCancelled()
+  }
+
+  private isStopped() {
+    return this.isCancelled() || !!this.args.isStopped?.()
+  }
+
+  private left() {
+    return this.deadline - Date.now()
+  }
+
+  private isOver() {
+    return this.isStopped() || this.left() <= 0
+  }
+
+  /** The time kept at the end for the best one's builds */
+  private reserve() {
+    return Math.min(
+      this.args.seconds * 1000 * LAST_SHARE,
+      this.checkMs * LAST_BUILDS + LAST_MS
+    )
+  }
+
+  /** Told to stop, or with its time as good as up: only the best one still gets builds */
+  private isLast() {
+    return this.isStopped() || this.left() <= Math.min(LAST_MS, this.reserve())
+  }
+
+  private best(): Built {
+    return [...(this.mine ? [this.mine] : []), ...this.built.values()].reduce(
+      (a, b) => (b.worth > a.worth ? b : a)
+    )
+  }
+
+  private view(): SearchView {
+    return {
+      found: [...this.built.values()]
+        .map((b) => b.row)
+        .sort((a, b) => gainOver(b, a)),
+      yours: this.mine?.row,
+      played: this.played,
+      ...(this.checking && { checking: this.checking }),
+    }
+  }
+
+  private show() {
+    this.args.onView?.(this.view())
+  }
+
+  private check(now?: CheckedNow) {
+    this.checking = now
+    this.show()
+  }
+
+  private stage(phase: SearchStage['phase']) {
+    if (phase === this.phase) return
+    this.phase = phase
+    this.args.onStage?.({ phase })
+  }
+
+  /** A player that plays nothing more once it is released or the search cancelled */
+  private playerWith(setup: RotationSearchSetup): RotationSearchPlayer {
+    const player = this.args.pool.player(setup)
+    const { players } = this
+    const own: RotationSearchPlayer = {
+      ...player,
+      play: async (play) =>
+        players.has(own) && !this.isCancelled() ? player.play(play) : undefined,
+      release: () => {
+        if (players.delete(own)) player.release()
+      },
+    }
+    players.add(own)
+    return own
+  }
 
   /**
-   * A tab's builds as a search takes them: with less Energy Recharge than their rotation needs only
-   * for the one written, as the KQM tab shows them too, and for others that need no more than it
+   * The tab's builds for a rotation, unless it is `late` first; else who has too little Energy
+   * Recharge for it. Builds with less than it needs count for the one written, as the KQM tab shows
+   * them too, and for others that need no more than it.
    */
-  const taken = (text: string, found: Awaited<ReturnType<FindBuilds>>) => {
-    if (!found || !('short' in found)) return found
-    const missed = Object.entries(found.short) as [
-      CharacterKey,
-      { needs: number; reached: number },
-    ][]
-    const asWritten = missed.every(
-      ([k, { needs }]) => needs <= (mine?.score.er[k] ?? 0) + 1
-    )
-    if (found.nearest && (text === own || asWritten)) return found.nearest
-    short.set(
-      text,
-      missed.map(([k]) => k)
-    )
-    for (const [k, { needs, reached }] of missed)
-      limits.set(
-        k,
-        Math.min(
-          limits.get(k) ?? Number.POSITIVE_INFINITY,
-          Math.max(reached, needs * LESS_ER)
-        )
-      )
-    return undefined
-  }
-  /** The most Energy Recharge a rotation may need of a member that fell short once */
-  const mostEr = (k: CharacterKey) =>
-    Math.max(
-      limits.get(k) ?? Number.POSITIVE_INFINITY,
-      ...[...runs.values()].map((run) => run.next.funded[k] ?? 0)
-    )
-  /** The members a rotation needs more of than that */
-  const outOfReach = ({ er }: RotationScore) =>
-    [...limits.keys()].filter((k) => (er[k] ?? 0) > mostEr(k))
-  const withinReach = (score: RotationScore) => !outOfReach(score).length
-  /** A rotation with fewer Bursts of members short of Energy, if it may have them and has any */
-  const eased = (text: string, members: readonly CharacterKey[]) => {
-    const steps =
-      (!only || only.cadence) &&
-      withFewerBursts(rotationWords(text, names), members)
-    return steps ? wordsRotationText(steps) : undefined
-  }
-
-  /** The tab's builds for a rotation, kept, unless it is `late` first; whether any were found */
-  const build = async (text: string, late: () => boolean) => {
+  private async build(
+    rotation: RotationPlayed,
+    late: () => boolean,
+    /** Builds to begin at, where rotations are tried beside it */
+    from?: RotationSearchSource
+  ): Promise<{ found?: FoundBuilds; short?: CharacterKey[] }> {
+    const { pool, beside, findBuilds } = this.args
+    const isAlone = !from || beside.threads === 0
     const began = Date.now()
     let abort: (() => void) | undefined
     const timer = setInterval(() => late() && abort?.(), 100)
-    const found = await (playedWith?.confirm ?? findBuilds)(
-      text,
-      late,
-      (next) => {
-        abort = next
-      }
-    )
-      .catch((error) => {
-        if (!late()) console.error(error)
-        return undefined
+    pool.limit(beside.threads, beside.letGo)
+    let found: Awaited<ReturnType<FindBuilds>>
+    try {
+      found = await findBuilds(rotation, {
+        isCancelled: late,
+        isAlone,
+        from,
+        onAbort: (next) => {
+          abort = next
+        },
       })
-      .finally(() => clearInterval(timer))
-    const run = taken(text, found)
-    if (!run) {
-      if (!late()) failed.add(text)
-      return false
+    } catch (error) {
+      if (!late()) console.error(error)
+    } finally {
+      clearInterval(timer)
+      pool.limit()
+      if (from && isAlone)
+        this.restUntil = Date.now() + (Date.now() - began) * REST
     }
-    const took = Date.now() - began
-    buildMs = buildMs ? (buildMs + took) / 2 : took
-    runs.set(text, run)
-    return true
+    if (!found) return {}
+    if (!('short' in found)) {
+      this.reach.reached(found.next.funded)
+      return { found }
+    }
+    const short = Object.entries(found.short) as [
+      CharacterKey,
+      { needs: number },
+    ][]
+    const yourEr = this.mine && this.written?.reference.score.er
+    const asYours =
+      rotation.text === this.own?.text ||
+      short.every(([k, { needs }]) => needs <= (yourEr?.[k] ?? 0) + 1)
+    if (found.nearest && asYours) {
+      this.reach.reached(found.nearest.next.funded)
+      this.reach.reached(
+        Object.fromEntries(short.map(([k, { needs }]) => [k, needs]))
+      )
+      return { found: found.nearest }
+    }
+    this.reach.missed(found.short)
+    return { short: short.map(([k]) => k) }
   }
 
-  let from: string | undefined
-  if (source && own) {
-    from = own
-    runs.set(own, { dps: source.dps, next: source })
-  } else {
-    onStage?.({ phase: 'firstBuilds' })
+  /** The builds it begins with, and the rotation they are for */
+  private async firstBuilds(): Promise<FirstBuilds | undefined> {
+    const { source, pause, only, names, main, start } = this.args
+    if (source && this.own) {
+      this.reach.reached(source.funded)
+      return { ...this.own, source }
+    }
+    this.stage('firstBuilds')
     await pause()
-    playedWith = undefined
+    const played = (text: string): RotationPlayed => ({
+      text,
+      opener: this.keptOpener ?? plainOpener(this.wordsOf(text), start),
+    })
     const likeliest = only
       ? []
-      : startRotations(rotationParts(names, main))
-          .slice(0, FIRST_TRIES)
-          .map(wordsRotationText)
-    for (const first of [...(own ? [own] : []), ...likeliest]) {
-      let text: string | undefined = first
-      while (text && !from && !isCancelled()) {
+      : startRotations(rotationParts(names, main)).slice(0, FIRST_TRIES)
+    const tried = new Set<string>()
+    for (const first of [
+      ...(this.own ? [this.own] : []),
+      ...likeliest.map((steps) => played(wordsRotationText(steps))),
+    ]) {
+      let next: RotationPlayed | undefined = first
+      while (next && !tried.has(next.text)) {
+        if (this.isOver()) return undefined
+        tried.add(next.text)
+        this.check({ ...next, step: 'builds' })
+        const began = Date.now()
         // (nothing can be played without builds: these don't count against its time)
-        if (!failed.has(text) && (await build(text, isCancelled))) from = text
-        else text = eased(text, short.get(text) ?? [])
+        const { found, short } = await this.build(next, () => this.isOver())
+        if (found) {
+          this.checkMs = Date.now() - began
+          const { next: source, er, run } = found
+          return { ...next, source, er, run }
+        }
+        const eased: string | undefined = this.reach.eased(
+          next.text,
+          short ?? []
+        )
+        next = eased === undefined ? undefined : played(eased)
       }
     }
-  }
-  if (!from) {
-    if (!isCancelled()) throw new NoFirstBuilds()
-    return { found: [], played: 0, ended: 'cancelled' }
+    return undefined
   }
 
-  onStarted?.()
-  const deadline = Date.now() + seconds * 1000
-  const left = () => deadline - Date.now()
-  const over = () => isCancelled() || left() <= 0
-  const openerMs = openers
-    ? Math.max(OPENER_MS, seconds * 1e3 * OPENER_SHARE)
-    : 0
-  const parts = searchParts(seconds, buildMs / 1000)
-  /** The rotation it had builds for first, when it is not yours: listed while none is better */
-  let first: FoundRotation | undefined
-  let yours: FoundRotation | undefined
-  let current: FoundRotation[] = []
-  let played = 0
-  let ended: RotationSearchResult['ended'] = 'time'
-  let opener: FoundOpener | undefined
-  let openerKept: KeptOpener | undefined
-
-  const loops = new Map<string, string>()
-  /** The loops of rotations: the same one written from another visit is no other rotation */
-  const loopsOf = (texts: Iterable<string>) => new Set([...texts].map(loopOf))
-  const loopOf = (text: string) => {
-    let loop = loops.get(text)
-    if (loop === undefined) {
-      loop = loopKey(rotationWords(text, names))
-      loops.set(text, loop)
-    }
-    return loop
+  /** Rotations can be tried with the first builds: what they are for is the first one it knows */
+  private async begin({
+    source,
+    er,
+    run,
+    ...rotation
+  }: FirstBuilds): Promise<Tries> {
+    const { text, opener } = rotation
+    const tries = await this.triesWith(source, rotation)
+    const { play } = tries.reference
+    const { dps, time } = source.shown
+    const base = await this.builtWith(source, tries.player, {
+      text,
+      opener,
+      dps,
+      time,
+      play: { ...play, time, er: { ...play.er, ...er } },
+      run,
+    })
+    const own = { ...tries, base }
+    const isYours = text === this.own?.text
+    if (isYours) this.mine = base
+    else this.built.set(this.loopOf(text), base)
+    if (isYours || this.args.only) this.written = own
+    this.done.add(this.loopOf(text))
+    this.plans.add(this.planOf(text))
+    this.show()
+    return own
   }
 
-  const view = (): SearchView => {
-    const best = [...checked.values()].sort((a, b) => b.dps - a.dps)
-    const had = loopsOf([
-      ...(own ? [own] : []),
-      ...(first ? [first.text] : []),
-      ...checked.keys(),
-      ...failed,
-    ])
-    const others = [
-      ...best,
-      ...current.filter(
-        ({ text, play }) => !had.has(loopOf(text)) && withinReach(play)
-      ),
-    ]
-    const unbeaten = first && others.every(({ dps }) => dps <= first!.dps)
-    return { found: unbeaten ? [first!, ...others] : others, yours, played }
-  }
-  const show = () => onView?.(view())
-  /** The best of rotations, of different plans while there are that many */
-  const ofPlans = (rotations: readonly FoundRotation[], most: number) =>
-    plansFirst(
-      rotations.map((r) => r.play),
-      most,
-      names
-    ).map((play) => rotations.find((r) => r.play === play)!)
-
-  /** One found as a next part starts from it: with fewer Bursts where no builds would fund it */
-  const within = ({ text, play }: FoundRotation) =>
-    eased(text, outOfReach(play)) ?? text
-
-  /** What Energy Recharge costs builds, up to the most a rotation may need */
-  const withLimits = (prices: Partial<Record<CharacterKey, ErPrice>>) =>
-    Object.fromEntries(
-      Object.entries(prices).map(([k, price]) => [
-        k,
-        limits.has(k as CharacterKey)
-          ? {
-              ...price,
-              cap: Math.min(
-                price.cap ?? Number.POSITIVE_INFINITY,
-                mostEr(k as CharacterKey)
-              ),
-            }
-          : price,
-      ])
-    )
-
-  /** The player of `from`'s builds, and that rotation as they play it */
-  const playerOf = async (text: string) => {
-    const { next: builds, dps } = runs.get(text)!
-    playedWith = builds
-    onStage?.({ phase: 'starting' })
-    const prices = await builds.prices(pause).catch(() => ({}))
-    const player = playerWith(
-      fight ? { ...builds.setup, fight: true } : builds.setup
-    )
-    onThreads?.(player.threads())
-    const reference = await playedAt(player, text, fight)
-    played += CHECKED_OFFSETS.length
+  /** A rotation with its builds, `player`'s: how soon they defeat the tab's enemy, if that counts */
+  private async builtWith(
+    source: RotationSearchSource,
+    player: RotationSearchPlayer | undefined,
+    row: FoundRotation
+  ): Promise<Built> {
+    const { fight } = this.args
+    const { text, opener = NO_OPENER } = row
+    const score = fight && (await player?.play({ text, opener }))
+    const fought = score && fight?.(score)
     return {
+      source,
+      worth: fought?.dps ?? source.dps,
+      row: { ...row, clear: fought?.seconds },
+    }
+  }
+
+  private async triesWith(
+    source: RotationSearchSource,
+    { text, opener = NO_OPENER }: RotationPlayed
+  ): Promise<Omit<Tries, 'base'>> {
+    const { pause, fight } = this.args
+    const prices = await source.prices(pause).catch(() => ({}))
+    const player = this.playerWith({
+      ...source.setup,
+      ...(!this.keptOpener && { automaticOpeners: true }),
+      ...(fight && { fight: true }),
+    })
+    const reference = await playedAtSwaps(
+      player,
+      { text, opener },
+      this.objective
+    )
+    if (!reference) throw new Error('The rotation could not be played.')
+    const { time, estimate } = reference.play
+    const known = [{ loop: this.loopOf(text), time, estimate }]
+    return { player, prices, reference, known }
+  }
+
+  private climbFrom(
+    { base, player, prices, reference, known }: Tries,
+    { more = [], fromKits }: { more?: string[]; fromKits?: boolean }
+  ): Climb {
+    const { names, main, only, thread, onTried } = this.args
+    const { setup, funded } = base.source
+    const { written } = this
+    let stopped = false
+    let count = 0
+    let toldAt = 0
+    const climb: Climb = {
+      base,
       player,
       prices,
       reference,
-      builds,
-      /** A play's DPS with builds of its own, about: `text`'s, and what the play gains over it */
-      expected: (estimate: number) =>
-        reference ? (dps * estimate) / reference.play.estimate : 0,
-      release: () => {
-        player.release()
-        onThreads?.(0)
+      known,
+      began: Date.now(),
+      misses: this.reach.misses,
+      top: [],
+      stop: () => {
+        stopped = true
       },
     }
+    const counted = (plays: number) => {
+      this.played += plays - count
+      count = plays
+    }
+    void searchRotations({
+      job: {
+        members: names,
+        main,
+        starts: [...new Set([base.row.text, ...more])],
+        fromKits,
+        base: reference.score,
+        written: written && {
+          text: written.base.row.text,
+          ...written.reference,
+        },
+        only,
+        prices: this.reach.priced(prices),
+        funded,
+        fixedCadence: handSetCadence(setup),
+        weapons: heldWeapons(setup),
+        constellations: setup.constellations,
+      },
+      player,
+      thread,
+      objective: this.objective,
+      deadline: () => this.deadline - this.reserve(),
+      isCancelled: () => stopped || this.isStopped(),
+      onProgress: ({ played, top, recent }) => {
+        counted(played)
+        climb.top = top
+        const now = Date.now()
+        if (now - toldAt >= SHOWN_MS && !stopped) {
+          toldAt = now
+          this.show()
+          onTried?.(recent.map((tried) => this.triedNow(climb, tried)))
+        }
+        this.news.fire()
+      },
+    })
+      .then(({ best, played, ended }) => {
+        counted(played)
+        climb.top = best
+        climb.ended = ended
+      })
+      .catch((error) => {
+        climb.error = error
+      })
+      .finally(this.news.fire)
+    return climb
   }
 
-  for (const [index, { share, builds: wanted }] of parts.entries()) {
-    if (over()) break
-    const rest = parts.slice(index)
-    const with_ = await playerOf(from)
-    const { player, prices, reference, builds, expected } = with_
-    let search: RotationSearchResult
-    try {
-      if (!reference) throw new Error('The rotation could not be played.')
-      const known: FoundRotation = {
-        text: from,
-        dps: runs.get(from)!.dps,
-        checked: true,
-        play: reference.play,
-        funded: builds.funded,
-      }
-      if (from === own) {
-        mine ??= { text: own, ...reference }
-        yours ??= known
-      } else if (!index) first = known
-      show()
-      onStage?.({ phase: 'search' })
-      const forBuilds = Math.min(
-        BUILDS_SHARE * left(),
-        BUILDS_ROOM * buildMs * total(rest, 'builds')
+  /** What a rotation a climb tried would be worth with builds of its own, about */
+  private expected(climb: Climb, estimate: number) {
+    const { cameTo } = this
+    return this.gained(climb, estimate) * (cameTo.length ? average(cameTo) : 1)
+  }
+
+  private gained({ base, reference }: Climb, estimate: number) {
+    return (base.worth * estimate) / reference.play.estimate
+  }
+
+  /** What a rotation played at every swap time comes to, as a climb's `estimate` counts it */
+  private estimateOf(
+    { prices, reference }: Tries,
+    { score, play }: PlayedAtSwaps
+  ) {
+    const cost = erCostOf(prices)
+    const base = reference.score
+    return play.estimate + cost(base, base) - cost(score, base)
+  }
+
+  /** The first rotation one is tried with */
+  private triedWith(text: string) {
+    return (
+      this.keptOpener ?? automaticOpener(this.wordsOf(text), this.args.start)
+    )
+  }
+
+  private triedNow(
+    climb: Climb,
+    { text, estimate, low }: TriedRotation
+  ): TriedNow {
+    const as =
+      estimate === undefined
+        ? low
+          ? 'low'
+          : 'out'
+        : this.expected(climb, estimate) > this.best().worth
+          ? 'better'
+          : 'behind'
+    return { text, opener: this.triedWith(text), as }
+  }
+
+  /** Whether one plays out as another one builds were looked for, written differently */
+  private isKnown({ known }: Tries, one: Known) {
+    return known.some((own) => own.loop !== one.loop && samePlay(own, one))
+  }
+
+  /** What a climb found that nothing more is known of yet, best first */
+  private openOf(climb: Climb) {
+    return climb.top.filter((own) => {
+      const loop = this.loopOf(own.text)
+      return (
+        !this.done.has(loop) &&
+        !this.reach.outOfReach(own).length &&
+        !this.isKnown(climb, { ...own, loop })
       )
-      const before = played
-      /**
-       * Those it found, the same objects while nothing about them changes; without those that play
-       * out as the one it plays from does
-       */
-      const foundOf = (plays: readonly RotationCandidate[]) => {
-        const had = new Map(current.map((c) => [c.text, c]))
-        return plays.flatMap((play): FoundRotation[] => {
-          if (play.text !== known.text && samePlay(play, known.play)) return []
-          const dps = expected(play.estimate)
-          const own = had.get(play.text)
-          return own?.dps === dps
-            ? [own]
-            : [
-                {
-                  text: play.text,
-                  dps,
-                  checked: false,
-                  play,
-                  funded: builds.funded,
-                },
-              ]
-        })
-      }
-      let shownAt = 0
-      let listed: readonly RotationCandidate[] | undefined
-      let checking = false
-      search = await searchRotations({
-        job: {
+    })
+  }
+
+  /** What would be the best with builds of its own, about */
+  private leadOf(climb: Climb): Waiting | undefined {
+    const { begun } = this
+    const most = this.best().worth * LIKELY
+    const lead = this.waitingOf(climb, (hoped) => hoped > most)
+    return begun && begun.hoped > most && begun.hoped >= (lead?.hoped ?? 0)
+      ? begun
+      : lead
+  }
+
+  /** The first one a climb found that is worth so much, about */
+  private waitingOf(
+    climb: Climb,
+    isWorth: (hoped: number, text: string) => boolean
+  ): Waiting | undefined {
+    for (const candidate of this.openOf(climb)) {
+      const { text, estimate } = candidate
+      const hoped = this.expected(climb, estimate)
+      if (isWorth(hoped, text))
+        return { loop: this.loopOf(text), hoped, candidate }
+    }
+    return undefined
+  }
+
+  /** What gets builds next: what would be the best, else one of a plan that has none yet */
+  private nextOf(climb: Climb): Waiting | undefined {
+    const isLast = this.isLast()
+    const now = Date.now()
+    if (
+      !climb.ended &&
+      !isLast &&
+      (now < this.restUntil || now - climb.began < LOOK_MS)
+    )
+      return undefined
+    const lead = this.leadOf(climb)
+    if (lead || isLast) return lead
+    const least = this.best().worth * (1 - BEHIND)
+    return this.waitingOf(
+      climb,
+      (hoped, text) => hoped > least && !this.plans.has(this.planOf(text))
+    )
+  }
+
+  /**
+   * Whether to let go of one being checked: told to stop or with its time as good as up, unless it
+   * is the best to come. Once the time is up nothing else is started: it is finished if it may be
+   * the best.
+   */
+  private isLate(climb: Climb, { loop, hoped }: Waiting) {
+    if (this.isCancelled()) return true
+    if (!this.isLast()) return false
+    if (hoped <= this.best().worth) return true
+    const lead = this.left() > 0 ? this.leadOf(climb) : undefined
+    return !!lead && lead.loop !== loop && lead.hoped > hoped * LIKELY
+  }
+
+  /**
+   * The first rotation and the builds of one waiting for them. False: it was let go, or it is none
+   * (`withFirst`): another may get them
+   */
+  private async checkOne(climb: Climb, waiting: Waiting): Promise<boolean> {
+    const { loop, candidate, begun } = waiting
+    const began = Date.now()
+    const late = () => this.isLate(climb, waiting)
+    const rotation =
+      begun ??
+      (candidate && (await this.withFirst(climb, waiting, candidate, late)))
+    if (!rotation || late()) return false
+    const own = await this.list(rotation, climb, late)
+    if (!own && late()) return false
+    if (begun) this.begun = undefined
+    this.done.add(loop)
+    if (!own) return true
+    if (candidate) {
+      this.cameTo.push(own.worth / this.gained(climb, candidate.estimate))
+      if (this.cameTo.length > REMEMBERED) this.cameTo.shift()
+    }
+    this.checkMs = average([
+      ...(this.checkMs ? [this.checkMs] : []),
+      Date.now() - began,
+    ])
+    return true
+  }
+
+  /**
+   * One a climb found, with the first rotation it begins best with. Undefined: it was `late`, or it
+   * is none: it only wins by a frame, or plays out as another one builds were looked for
+   */
+  private async withFirst(
+    climb: Climb,
+    { loop, hoped }: Waiting,
+    candidate: RotationCandidate,
+    late: () => boolean
+  ): Promise<Begun | undefined> {
+    const { names, main } = this.args
+    const { player, known } = climb
+    const { keptOpener, objective } = this
+    this.check({
+      text: candidate.text,
+      opener: this.triedWith(candidate.text),
+      step: 'first',
+    })
+    // (changes of a rotation written keep its start)
+    const text = this.written
+      ? candidate.text
+      : await fromItsSetup(candidate.text, {
           members: names,
           main,
-          starts: index ? [...new Set([from, ...current.map(within)])] : [from],
-          fromKits: !index && !only,
-          base: reference.score,
-          written: mine,
-          only,
-          prices: withLimits(prices),
-          funded: builds.funded,
-          fixedCadence: handSetCadence(builds.setup),
-          weapons: heldWeapons(builds.setup),
-          constellations: builds.setup.constellations,
-        },
-        player,
-        deadline:
-          Date.now() +
-          ((left() - forBuilds - openerMs) * share) / total(rest, 'share'),
-        objective: fight && ((score) => fight(score)?.dps),
-        isCancelled,
-        onProgress: (p) => {
-          played = before + p.played
-          if (p.stage === 'check' && !checking) onStage?.({ phase: 'check' })
-          checking = p.stage === 'check'
-          const now = Date.now()
-          if (now - shownAt < SHOWN_MS) return
-          shownAt = now
-          if (listed !== p.top) current = foundOf(p.top)
-          listed = p.top
-          show()
-          onTried?.(
-            p.recent.map(({ estimate, ...tried }) => ({
-              ...tried,
-              estimate: estimate && expected(estimate),
-            }))
-          )
-          onThreads?.(player.threads())
-        },
-      })
-      played = before + search.played
-      ended = search.ended
-      current = foundOf(search.best)
-    } finally {
-      with_.release()
-    }
-    const playedFrom = from
-    const estimates = current
-    /** The estimates as far off as those that have builds of their own by now turned out to be */
-    const corrected = () => {
-      const became = estimates.flatMap(({ text, dps }) => {
-        const run = text !== playedFrom && runs.get(text)
-        return run ? [run.dps / dps] : []
-      })
-      return became.length
-        ? estimates.map((r) => ({ ...r, dps: r.dps * average(became) }))
-        : estimates
-    }
-    current = corrected()
-    show()
-    const isLast = index === parts.length - 1
-    const most = Math.max(
-      1,
-      Math.min(wanted, Math.floor(left() / Math.max(1, buildMs)))
-    )
-    // (the best few of different plans that builds may fund, as many as there is time for)
-    const built: FoundRotation[] = []
-    for (let i = 0; built.length < most && i < most + MORE_TRIES; i++) {
-      const had = loopsOf([...runs.keys(), ...failed])
-      const open = current.filter(
-        ({ text, play }) => !had.has(loopOf(text)) && withinReach(play)
-      )
-      const best = Math.max(
-        ...[...runs.values()].map((run) => run.dps),
-        open[0]?.dps ?? 0
-      )
-      const near = open.filter(({ dps }) => dps > best * (1 - BEHIND))
-      const rotation = ofPlans([...built, ...near], built.length + 1)[
-        built.length
-      ]
-      // (the best one's at the end are waited for: without them it is only an estimate)
-      const late =
-        isLast && !built.length && rotation?.dps >= best ? isCancelled : over
-      if (!rotation || late()) break
-      const { text } = rotation
-      onStage?.({
-        phase: 'builds',
-        done: built.length,
-        total: Math.min(most, built.length + near.length),
-      })
-      if (await build(text, late)) {
-        const { dps, time, er } = runs.get(text)!
-        built.push(rotation)
-        checked.set(text, {
-          ...rotation,
-          dps,
-          checked: true,
-          play: {
-            ...rotation.play,
-            ...(time && { time }),
-            er: { ...rotation.play.er, ...er },
-          },
+          player,
+          objective,
         })
-        current = corrected()
-      }
-      show()
-    }
-    const [top] = [...runs].sort(([, a], [, b]) => b.dps - a.dps)
-    from = top[0]
-    // (the next part's starts: of different plans, not thirty of one)
-    if (!isLast) current = ofPlans(current, CARRIED_ON)
-  }
-
-  if (openers && !over()) {
-    const with_ = await playerOf(from)
-    const { player, prices, reference, builds, expected } = with_
-    try {
-      if (reference) {
-        onStage?.({ phase: 'opener' })
-        const cost = erCostOf(prices)
-        const worth = (score: RotationScore) =>
-          (fight?.(score)?.dps ?? score.dps) - cost(score, reference.score)
-        const opened = await searchOpeners({
-          text: from,
-          opener: builds.setup.opener,
-          ...openers,
-          members: names,
-          score: player.score,
-          estimate: worth,
-          fits: energyFits(reference.score, 20, builds.funded, erCaps(prices)),
-          kinds: only ?? allRotationEdits,
-          constellations: builds.setup.constellations,
-          deadline: Math.min(deadline, Date.now() + openerMs),
-          isCancelled,
-          onTrying: (text, score) =>
-            onOpenerTrying?.(
-              text,
-              score && score.dps > 0 ? expected(worth(score)) : undefined
-            ),
-        }).catch(() => undefined)
-        played += opened?.played ?? 0
-        if (opened && opened.gain > NO_GAIN)
-          opener = {
-            text: from,
-            opener: opened.best,
-            gain: opened.gain,
-            counted: opened.bestCounted,
-            turnsCounted: opened.bestCounted && !openers.counted,
-          }
-        else if (opened)
-          openerKept = { counted: openers.counted, played: opened.played }
-      }
-    } finally {
-      with_.release()
-    }
-  }
-  return {
-    ...view(),
-    ended: isCancelled() ? 'cancelled' : ended,
-    ...(opener && { opener }),
-    ...(openerKept && { openerKept }),
-  }
-}
-
-/** A rotation played at every swap time a search checks: its average, and all it warns of */
-async function playedAt(
-  player: RotationSearchPlayer,
-  text: string,
-  fight: ((score: RotationScore) => FightScore | undefined) | undefined
-) {
-  const plays = await Promise.all(
-    CHECKED_OFFSETS.map((swapOffset) =>
-      player.play({ text, swapOffset, samples: 1 })
+    const at = await playedAtSwaps(
+      player,
+      { text, opener: keptOpener },
+      objective
     )
-  )
-  const [score] = plays
-  if (!score || !(score.dps > 0)) return undefined
-  const good = plays.flatMap((s) => (s && s.dps > 0 ? [s] : []))
-  const worth = (s: RotationScore) => fight?.(s)?.dps ?? s.dps
-  return {
-    score: fight ? { ...score, objective: fight(score)?.dps } : score,
-    warnings: [...new Set(good.flatMap((s) => s.warnings))],
-    play: { ...score, text, estimate: average(good.map(worth)) },
+    if (late()) return undefined
+    const own = at && {
+      loop,
+      time: at.play.time,
+      estimate: this.estimateOf(climb, at),
+    }
+    const most = this.best().worth
+    if (
+      !own ||
+      this.isKnown(climb, own) ||
+      (hoped > most && this.expected(climb, own.estimate) <= most)
+    ) {
+      this.done.add(loop)
+      return undefined
+    }
+    known.push(own)
+    if (keptOpener) return { text, opener: keptOpener, play: at.play }
+    const { opener, best } = await this.firstRotationOf(
+      text,
+      climb,
+      at.score,
+      late
+    )
+    return { text, opener, play: best ?? at.play }
+  }
+
+  /**
+   * The first rotation the first builds' own rotation begins best with: where it is worth more with
+   * that than as it was played, builds are looked for with it (`begun`)
+   */
+  private async beginBetter(climb: Climb) {
+    if (this.keptOpener) return
+    const { start } = this.args
+    const { text, opener } = climb.base.row
+    this.check({ text, opener, step: 'first' })
+    const { opener: found, best } = await this.firstRotationOf(
+      text,
+      climb,
+      climb.reference.score,
+      // (the end of its time is for the best one's builds)
+      () => this.isOver() || this.left() <= this.reserve()
+    )
+    this.check()
+    const words = this.wordsOf(text)
+    // (none written: the tab plays its first round without its Bursts where they have no Energy)
+    const had = opener?.text.trim()
+      ? opener
+      : automaticOpener(words, start)
+        ? undefined
+        : plainOpener(words, start)
+    if (!best || this.openerKey(found) === this.openerKey(had)) return
+    // (at the pace it keeps its worth has the fight's beginning in it, which the tab's DPS has not)
+    const paced = start.zeroEnergy && !start.counted
+    const hoped = this.gained(
+      climb,
+      paced ? (this.objective?.(best) ?? best.dps) : best.estimate
+    )
+    this.begun = {
+      loop: this.loopOf(text),
+      hoped,
+      begun: { text, opener: found, play: best },
+    }
+  }
+
+  private openerKey(opener: OpenerPlay | undefined) {
+    const steps = this.wordsOf(opener?.text ?? '').filter((s) => s.words.length)
+    return steps.length
+      ? `${!!opener?.counted} ${wordsRotationText(steps)}`
+      : ''
+  }
+
+  /** The first rotation one begins best with, shown as they are tried */
+  private async firstRotationOf(
+    text: string,
+    { base, player, prices }: Tries,
+    score: RotationScore,
+    late: () => boolean
+  ) {
+    const { names, main, start, thread, fightSeconds, seconds } = this.args
+    const { setup, funded } = base.source
+    let shownAt = 0
+    const found = await searchFirstRotation({
+      job: {
+        members: names,
+        main,
+        text,
+        start,
+        base: score,
+        given: text === this.own?.text ? this.yourFirst() : undefined,
+        prices: this.reach.priced(prices),
+        funded,
+        weapons: heldWeapons(setup),
+        constellations: setup.constellations,
+      },
+      player,
+      thread,
+      fightSeconds,
+      objective: this.objective,
+      deadline: Date.now() + Math.max(FIRST_MS, FIRST_SHARE * seconds * 1000),
+      isCancelled: late,
+      onTrying: (tried) => {
+        const now = Date.now()
+        if (now - shownAt < SHOWN_MS) return
+        shownAt = now
+        this.check({
+          text,
+          opener: { text: tried, counted: start.counted },
+          step: 'first',
+        })
+      },
+    })
+    this.played += found.played
+    return found
+  }
+
+  /** Your own first rotation, counted as those tried are: a setup with the whole rotation after it */
+  private yourFirst() {
+    const { own } = this
+    if (!own?.opener.text.trim()) return undefined
+    const { text, counted } = own.opener
+    return [
+      this.args.start.counted && !counted
+        ? wordsRotationText([...this.wordsOf(text), ...this.wordsOf(own.text)])
+        : text,
+    ]
+  }
+
+  /** Builds for a rotation, listed with them; undefined: none, or it was `late` */
+  private async list(
+    { text, opener, play }: Begun,
+    { base }: Tries,
+    late: () => boolean
+  ): Promise<Built | undefined> {
+    this.check({ text, opener, step: 'builds' })
+    const { found } = await this.build({ text, opener }, late, base.source)
+    if (!found) return undefined
+    const { next: source, er, run } = found
+    const { dps, time } = source.shown
+    const player =
+      this.args.fight && this.playerWith({ ...source.setup, fight: true })
+    const own = await this.builtWith(source, player, {
+      text,
+      opener,
+      dps,
+      time,
+      play: { ...play, text, time, er: { ...play.er, ...er } },
+      run,
+    })
+    player?.release()
+    const loop = this.loopOf(text)
+    const had = this.built.get(loop)
+    if (!had || own.worth > had.worth) this.built.set(loop, own)
+    this.plans.add(this.planOf(text))
+    return own
+  }
+
+  /**
+   * What to go on from: better builds, or the same where a rotation needed more than any have and
+   * what it finds is of that sort
+   */
+  private goesOnFrom(climb: Climb): Built | undefined {
+    const { ended, began, base, misses, top } = climb
+    if (this.isOver() || (ended && ended !== 'converged')) return undefined
+    const all = this.args.seconds * 1000
+    if (this.left() <= (ended ? 2 * this.reserve() : all * LEFT_SHARE))
+      return undefined
+    const isTime =
+      ended || Date.now() - began > Math.max(LEAST_MS, all * LEAST_SHARE)
+    const next = this.best()
+    const gain = next.worth / base.worth - 1
+    if (isTime && gain > (ended ? NO_GAIN : BETTER)) return next
+    const isStuck =
+      this.reach.misses > misses &&
+      top.some((own) => this.reach.outOfReach(own).length) &&
+      !this.leadOf(climb)
+    return isStuck ? base : undefined
+  }
+
+  private async goOnFrom(next: Built, climb: Climb): Promise<Climb> {
+    const more = () =>
+      plansFirst(climb.top, CARRIED_ON, this.args.names).map(
+        (own) =>
+          this.reach.eased(own.text, this.reach.outOfReach(own)) ?? own.text
+      )
+    this.stage('search')
+    if (next === climb.base) {
+      climb.stop()
+      return this.climbFrom(climb, { more: more() })
+    }
+    // (a long step: rotations are tried with the builds before meanwhile)
+    await next.source.prices(this.args.pause).catch(() => ({}))
+    if (this.isOver()) return climb
+    climb.stop()
+    const tries = await this.triesWith(next.source, next.row)
+    // (told to stop meanwhile: what was found before may still have the best one)
+    if (this.isOver()) {
+      tries.player.release()
+      return climb
+    }
+    climb.player.release()
+    return this.climbFrom({ ...tries, base: next }, { more: more() })
   }
 }
+
+/**
+ * A tab's rotation search. It needs nothing but the team and its main DPS: with no builds to play
+ * rotations with (`source`), it first finds some for the rotation written, or for the likeliest one
+ * its kits and templates give, with fewer Bursts where no builds have the Energy Recharge for all
+ * of them. It tries rotations with those (`searchRotations`); beside that the best of them get a
+ * first rotation (`searchFirstRotation`) and builds of their own, and only those are listed: what
+ * they deal is what the tab shows once they are used. It goes on with the best one's builds.
+ * `only`: nothing but such changes of the rotation written.
+ */
+export const runRotationSearch = (
+  args: RotationSearchRun
+): Promise<SearchOutcome> => new RotationSearch(args).run()

@@ -1,6 +1,6 @@
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import { expect, it } from 'vitest'
-import { kqmExactDps } from './rotationConfirm'
+import { kqmExactDps } from './kqmDps'
 
 it("a KQM result's DPS: its exact time, else its rounded one, else the team's rotation time", () => {
   const of = (played: KqmResult['played']) =>

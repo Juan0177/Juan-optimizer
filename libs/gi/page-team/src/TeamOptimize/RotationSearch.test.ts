@@ -1,8 +1,10 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import { kqmSets } from '@genshin-optimizer/engine/optimizers/kqm'
+import { kqmRunner, kqmSets } from '@genshin-optimizer/engine/optimizers/kqm'
+import type { OpenerPlay } from '@genshin-optimizer/engine/optimizers/rotation'
 import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { TeamOptWorkerReply } from '@genshin-optimizer/engine/optimizers/team'
 import { disposeTeamOptWorkerPool } from '@genshin-optimizer/engine/optimizers/team'
+import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
 import {
   parseFrameData,
   parseTiming,
@@ -11,8 +13,9 @@ import {
 import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
-import { createInstance } from 'i18next'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { kqmResultDps } from './kqmDps'
+import type { FindBuilds, FoundBuilds } from './rotationSearchSource'
 import { kqmBuilds, teamBuilds, teamRotationRun } from './rotationSearchSource'
 import { likelyMain, searchSettings } from './useRotationSearch'
 
@@ -56,29 +59,23 @@ const makeTeam = () => {
   return { database, teamId, names, saved }
 }
 
-describe('how a rotation plays with the builds a tab finds for it', () => {
+describe('the builds a tab finds for a rotation', () => {
   const text = 'Shenhe E Q -> Ayaka E Q N2 CA'
-  const args = (teamOpt: TeamOpt) => ({
-    ...makeTeam(),
-    gender: 'F' as const,
-    teamOpt,
-    attackStates: () => undefined,
-  })
-
-  it('the KQM tab: the length and Energy needs of its run', async () => {
-    const weapons = ['AmenomaKageuchi', 'FavoniusLance']
-    const sets = ['BlizzardStrayer', 'NoblesseOblige']
-    const teamOpt = searchSettings('kqm', initTeamOpt())
-    const i18n = createInstance()
-    await i18n.init({
-      lng: 'en',
-      resources: {
-        en: { charNames_gen: { KamisatoAyaka: 'Ayaka', Shenhe: 'Shenhe' } },
-      },
-    })
-    const find = (energySource: 'calculator' | 'manual') =>
-      kqmBuilds({
-        ...args({
+  const isCancelled = () => false
+  type Source = 'calculator' | 'manual'
+  const tabs = {
+    kqm: (energySource: Source, timing?: RotationTimingSettings) => {
+      const { saved, ...team } = makeTeam()
+      const teamOpt = searchSettings('kqm', initTeamOpt())
+      const weapons = ['AmenomaKageuchi', 'FavoniusLance']
+      const sets = ['BlizzardStrayer', 'NoblesseOblige']
+      const runner = kqmRunner(team.database)
+      onTestFinished(runner.release)
+      return kqmBuilds({
+        ...team,
+        runner,
+        gender: 'F',
+        teamOpt: {
           ...teamOpt,
           kqm: {
             ...teamOpt.kqm!,
@@ -86,36 +83,115 @@ describe('how a rotation plays with the builds a tab finds for it', () => {
             excludedWeapons: allWeaponKeys.filter((k) => !weapons.includes(k)),
             excludedSets: kqmSets().filter((k) => !sets.includes(k)),
           },
-        }),
-        i18n,
-      })(text, () => false)
-    const { time, er, next } = (await find('calculator'))!
-    expect(time).toBeGreaterThan(5)
-    // (above 100%: two Cryo members share few particles; its builds have what it needs)
-    expect(er!.KamisatoAyaka).toBeGreaterThan(100)
-    expect(er!.Shenhe).toBeGreaterThan(100)
-    expect(next.funded.KamisatoAyaka).toBeGreaterThan(er!.KamisatoAyaka! - 1)
-    expect(next.funded.Shenhe).toBeGreaterThan(er!.Shenhe! - 1)
-    // (typed in, they say nothing about the rotation)
-    expect((await find('manual'))!.er).toBeUndefined()
-  })
-
-  it('Team optimize: its length, and what the ER calculator asks of the weapons found', async () => {
-    const find = (energySource: 'calculator' | 'manual') =>
-      teamBuilds({
-        ...args({
+        },
+        saved: { ...saved, timing: timing ?? saved.timing },
+        attackStates: () => undefined,
+      })
+    },
+    team: (energySource: Source, timing?: RotationTimingSettings) => {
+      const { saved, ...team } = makeTeam()
+      return teamBuilds({
+        ...team,
+        gender: 'F',
+        teamOpt: {
           ...initTeamOpt(),
           energySource,
           keep: ['KamisatoAyaka', 'Shenhe'],
-        }),
+        },
+        saved: { ...saved, timing: timing ?? saved.timing },
+        attackStates: () => undefined,
         rankingBonusStats: () => undefined,
-        maxWorkers: 1,
-      })(text, () => false)
-    const { time, er } = (await find('calculator'))!
-    expect(time).toBeGreaterThan(5)
+        maxWorkers: { alone: 1, beside: 1 },
+      })
+    },
+  }
+  const found = async (run: ReturnType<FindBuilds>): Promise<FoundBuilds> => {
+    const builds = await run
+    if (!builds || 'short' in builds) throw new Error('no builds')
+    return builds
+  }
+
+  it('the KQM tab’s: what the rotation needs, and the figures its result shows', async () => {
+    const { er, next, run } = await found(
+      tabs.kqm('calculator')({ text }, { isCancelled })
+    )
+    // (above 100%: two Cryo members share few particles; its builds have what it needs)
+    for (const k of ['KamisatoAyaka', 'Shenhe'] as const) {
+      expect(er![k]).toBeGreaterThan(100)
+      expect(next.funded[k]).toBeGreaterThan(er![k]! - 1)
+    }
+    if (run.tab !== 'kqm') throw new Error('another tab’s run')
+    expect(next.shown.dps).toBe(kqmResultDps(run.result))
+    expect(next.shown.dps).toBeGreaterThan(0)
+    expect(next.shown.time).toBe(run.result.played!.rotationTime)
+    expect(next.shown.time).toBeGreaterThan(5)
+    // (the settings to use with it: its own Automatic ER)
+    expect(run.measured).toBeDefined()
+    expect(run.teamOpt.kqm!.energyCalculator).toEqual(run.measured!.calculator)
+    expect(next.manualEr).toBe(false)
+  })
+
+  it('Team optimize’s: what the ER calculator asks of the weapons found, and its team’s DPS', async () => {
+    const { er, next, run } = await found(
+      tabs.team('calculator')({ text }, { isCancelled })
+    )
     expect(er!.KamisatoAyaka).toBeGreaterThan(100)
     expect(er!.Shenhe).toBeGreaterThan(100)
-    expect((await find('manual'))!.er).toBeUndefined()
+    if (run.tab !== 'team') throw new Error('another tab’s run')
+    const { rotationTime, attacks, energyCalculator } = run.teamOpt
+    expect(rotationTime).toBeGreaterThan(5)
+    expect(next.shown.time).toBe(rotationTime)
+    expect(next.shown.dps).toBe(run.result.after.total / rotationTime!)
+    expect(next.warmStart).toEqual({
+      builds: run.result.builds,
+      weapons: run.result.weapons,
+    })
+    // (the settings to use with it: the rotation's attacks and Automatic ER)
+    expect(Object.keys(attacks).length).toBeGreaterThan(0)
+    expect(run.measured).toBeDefined()
+    expect(energyCalculator).toBeDefined()
+    expect(next.manualEr).toBe(false)
+  })
+
+  it('Energy Recharge typed in says nothing about the rotation', async () => {
+    for (const tab of ['kqm', 'team'] as const) {
+      const { er, next, run } = await found(
+        tabs[tab]('manual')({ text }, { isCancelled })
+      )
+      expect(er).toBeUndefined()
+      expect(run.measured).toBeUndefined()
+      expect(next.manualEr).toBe(true)
+      expect(await next.prices(async () => undefined)).toEqual({})
+    }
+  })
+
+  it.each([
+    'kqm',
+    'team',
+  ] as const)('the first rotation is counted, or not, as the search says: not as the tab is set (%s)', async (tab) => {
+    const before: RotationTimingSettings = { edits: {}, rotations: 1 }
+    const counted: RotationTimingSettings = { ...before, countOpener: true }
+    const shown = async (timing: RotationTimingSettings, opener: OpenerPlay) =>
+      (
+        await found(
+          tabs[tab]('manual', timing)({ text, opener }, { isCancelled })
+        )
+      ).next.shown
+    const opener = 'Shenhe E -> Ayaka E N3'
+    const asSetup = await shown(before, { text: opener })
+    const asFirst = await shown(counted, { text: opener, counted: true })
+    expect(asFirst.dps).not.toBeCloseTo(asSetup.dps, 0)
+    expect(await shown(counted, { text: opener })).toEqual(asSetup)
+    expect(await shown(before, { text: opener, counted: true })).toEqual(
+      asFirst
+    )
+  })
+
+  it('cancelled, it finds none', async () => {
+    for (const tab of ['kqm', 'team'] as const)
+      expect(
+        await tabs[tab]('manual')({ text }, { isCancelled: () => true })
+      ).toBeUndefined()
   })
 })
 
@@ -200,8 +276,9 @@ describe('Team optimize’s builds for a rotation a search found', () => {
       isCancelled: () => false,
       onAbort: (fn) => aborts.push(fn),
     })
-    expect(run?.result.after.total).toBeGreaterThan(0)
-    expect(run?.teamOpt.rotationTime).toBeGreaterThan(0)
+    if (!run || !('teamOpt' in run)) throw new Error('no builds')
+    expect(run.result.after.total).toBeGreaterThan(0)
+    expect(run.teamOpt.rotationTime).toBeGreaterThan(0)
     expect(typeof aborts[0]).toBe('function')
     expect(aborts.at(-1)).toBeUndefined()
   })

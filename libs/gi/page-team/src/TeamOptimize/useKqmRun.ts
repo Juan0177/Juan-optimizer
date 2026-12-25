@@ -516,6 +516,101 @@ export function kqmBackgroundReplayOf(
   return rotation && backgroundKqmReplay(rotation, shareBuilders)
 }
 
+/** What a run with `teamOpt` starts with */
+const runStart = (
+  database: ArtCharDatabase,
+  teamId: string,
+  teamOpt: TeamOpt
+): KqmRunStart => ({
+  settings: kqmSharedKey(database, teamId),
+  rotation: runPlayedRotationKey(database, teamId),
+  setupKey: kqmSetupKey(database, teamId, teamOpt),
+})
+
+/** A run's result as the tab keeps it */
+function doneRun({
+  result,
+  teamOpt,
+  start,
+  ...run
+}: Pick<
+  KqmDoneRun,
+  'result' | 'teamOpt' | 'roster' | 'enemy' | 'seconds' | 'startTime'
+> & { start: KqmRunStart }): KqmDoneRun {
+  const { played } = result
+  return {
+    ...run,
+    type: 'done',
+    result,
+    teamOpt,
+    runTeamOpt: played
+      ? {
+          ...teamOpt,
+          attacks: played.attacks,
+          rotationTime: played.rotationTime ?? teamOpt.rotationTime,
+        }
+      : teamOpt,
+    rotation: played ? 'played' : 'entered',
+    rotationKey: played ? start.rotation : undefined,
+    stalls: played?.stalls,
+    setupKey: start.setupKey,
+  }
+}
+
+/** The enemy a run's damage is for, as it is now */
+const runEnemyNow = (database: ArtCharDatabase, teamId: string) => {
+  const team = database.teams.get(teamId)
+  return team && runEnemyOf(kqmEnemyTeam(team))
+}
+
+/**
+ * Makes a run done elsewhere (a rotation search's) the team's last one, as if the tab had run it
+ * now: its rotation is the one written since. Gives back what puts the one before back.
+ */
+export function adoptKqmRun(
+  database: ArtCharDatabase,
+  teamId: string,
+  { result, seconds }: Pick<KqmDoneRun, 'result' | 'seconds'>
+): () => void {
+  const key = teamRunKey(database, teamId)
+  const runs = database.teamKqmResults
+  const before = {
+    shown: lastRun(database, teamId),
+    run: runs.getRun(teamId),
+    summary: runs.getSummary(teamId),
+  }
+  const job = jobs.get(key)
+  if (job) {
+    cancelJob(job)
+    jobs.delete(key)
+    markRunning(database, teamId)
+  }
+  const teamOpt = kqmRunTeamOpt(database.teams.get(teamId)?.teamOpt)
+  const start = runStart(database, teamId, teamOpt)
+  keep(
+    database,
+    teamId,
+    doneRun({
+      result,
+      teamOpt,
+      start,
+      seconds,
+      roster: teamRoster(database, teamId),
+      enemy: runEnemyNow(database, teamId),
+      startTime: performance.now(),
+    }),
+    start
+  )
+  notifyRun(key)
+  return () => {
+    if (before.shown.type === 'idle') delete lastRuns[key]
+    else lastRuns[key] = before.shown
+    runs.setRun(teamId, before.run)
+    runs.setSummary(teamId, before.summary)
+    notifyRun(key)
+  }
+}
+
 /** Runs KQM theorycrafting for a team, in the background of whichever page is shown */
 export async function startKqmRun(
   database: ArtCharDatabase,
@@ -528,11 +623,7 @@ export async function startKqmRun(
 ) {
   const key = teamRunKey(database, teamId)
   const roster = teamRoster(database, teamId)
-  const start: KqmRunStart = {
-    settings: kqmSharedKey(database, teamId),
-    rotation: runPlayedRotationKey(database, teamId),
-    setupKey: kqmSetupKey(database, teamId, teamOpt),
-  }
+  const start = runStart(database, teamId, teamOpt)
   // (a run already going for the team is replaced)
   cancelJob(jobs.get(key))
   const startTime = performance.now()
@@ -557,32 +648,17 @@ export async function startKqmRun(
     jobs.delete(key)
     notifyRun(key)
   }
-  // (the enemy its damage is for, as it is now)
-  const team = database.teams.get(teamId)
-  const enemy = team && runEnemyOf(kqmEnemyTeam(team))
-  const doneOf = (result: KqmResult): KqmDoneRun => {
-    const { played } = result
-    return {
-      type: 'done',
-      roster,
+  const enemy = runEnemyNow(database, teamId)
+  const doneOf = (result: KqmResult) =>
+    doneRun({
       result,
-      seconds: (performance.now() - job.state.startTime) / 1000,
       teamOpt,
-      ...(enemy ? { enemy } : {}),
-      runTeamOpt: played
-        ? {
-            ...teamOpt,
-            attacks: played.attacks,
-            rotationTime: played.rotationTime ?? teamOpt.rotationTime,
-          }
-        : teamOpt,
-      rotation: played ? 'played' : 'entered',
-      rotationKey: played ? start.rotation : undefined,
-      stalls: played?.stalls,
+      start,
+      roster,
+      enemy,
+      seconds: (performance.now() - job.state.startTime) / 1000,
       startTime: job.state.startTime,
-      setupKey: start.setupKey,
-    }
-  }
+    })
   // (the running state paints before the first problem is built; a hidden page goes on at once)
   await nextPaint()
   try {

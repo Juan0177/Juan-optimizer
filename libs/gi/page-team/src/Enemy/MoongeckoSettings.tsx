@@ -172,28 +172,35 @@ function Row({
   label,
   hint,
   inline,
+  stacked,
   children,
 }: {
   label: string
   hint?: string
   /** Beside another row (no label column to line up with) */
   inline?: boolean
+  /** In a narrow column: its name above, its field as wide as the column */
+  stacked?: boolean
   children: ReactNode
 }) {
   return (
     <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        columnGap: 1,
-        rowGap: 0.5,
-      }}
+      sx={
+        stacked
+          ? { display: 'grid', gap: 0.75 }
+          : {
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              columnGap: 1,
+              rowGap: 0.5,
+            }
+      }
     >
       <Typography
         sx={{
           ...type.label,
-          minWidth: inline ? 0 : 108,
+          minWidth: inline || stacked ? 0 : 108,
           mr: inline ? 0.25 : 0,
         }}
       >
@@ -453,11 +460,13 @@ export function GameModeSetting({
   team,
   disabled,
   inline,
+  stacked,
 }: {
   teamId: string
   team: Team
   disabled?: boolean
   inline?: boolean
+  stacked?: boolean
 }) {
   const { t } = useTranslation('page_team')
   const scope = useContext(EnemyScopeContext)
@@ -482,16 +491,23 @@ export function GameModeSetting({
     setEnemy((enemy) => setGameModeEnergy(enemy, value))
   }
   return (
-    <Row label={t('enemy.gameMode', 'Game mode')} inline={inline}>
+    <Row
+      label={t('enemy.gameMode', 'Game mode')}
+      inline={inline}
+      stacked={stacked}
+    >
       <Segmented
         size="small"
+        fullWidth={stacked}
         value={stygian ? 'stygian' : 'abyss'}
         onChange={set}
         aria-label={t('enemy.gameMode', 'Game mode')}
         options={[
           {
             value: 'abyss',
-            label: t('enemy.gameModeAbyss', 'Spiral Abyss'),
+            label: stacked
+              ? t('enemy.gameModeAbyssShort', 'Abyss')
+              : t('enemy.gameModeAbyss', 'Spiral Abyss'),
             tip: t(
               'enemy.gameModeAbyssTip',
               'Enemies drop Energy particles: 9 over the clear time in the ER calculator.'
@@ -500,7 +516,9 @@ export function GameModeSetting({
           },
           {
             value: 'stygian',
-            label: t('enemy.gameModeStygian', 'Stygian Onslaught'),
+            label: stacked
+              ? t('enemy.gameModeStygianShort', 'Stygian')
+              : t('enemy.gameModeStygian', 'Stygian Onslaught'),
             tip: t(
               'enemy.gameModeStygianTip',
               'The boss drops no Energy particles: 0 in the ER calculator.'
@@ -519,11 +537,13 @@ export function StartEnergySetting({
   team,
   disabled,
   inline,
+  stacked,
 }: {
   teamId: string
   team: Team
   disabled?: boolean
   inline?: boolean
+  stacked?: boolean
 }) {
   const { t } = useTranslation('page_team')
   const setEnemy = useSetEnemy(teamId)
@@ -533,9 +553,14 @@ export function StartEnergySetting({
       team.fightSettings = { ...team.fightSettings, fullEnergy }
     })
   return (
-    <Row inline={inline} label={t('enemy.startEnergy', 'Energy at the start')}>
+    <Row
+      inline={inline}
+      stacked={stacked}
+      label={t('enemy.startEnergy', 'Energy at the start')}
+    >
       <Segmented
         size="small"
+        fullWidth={stacked}
         value={full ? 'full' : 'empty'}
         onChange={(v) => set(v === 'full')}
         aria-label={t('enemy.startEnergy', 'Energy at the start')}

@@ -1,225 +1,189 @@
-import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
+import { CardThemed, Fold, ModalWrapper } from '@genshin-optimizer/common/ui'
 import type { RotationEditKinds } from '@genshin-optimizer/engine/optimizers/rotation'
+import type {
+  RotationMember,
+  RotationWordStep,
+} from '@genshin-optimizer/engine/sim'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import HourglassEmptyRoundedIcon from '@mui/icons-material/HourglassEmptyRounded'
 import StopCircleOutlinedIcon from '@mui/icons-material/StopCircleOutlined'
-import { Alert, Box, ButtonBase, Typography } from '@mui/material'
+import { Alert, Box, Typography } from '@mui/material'
 import type { TFunction } from 'i18next'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EnemyScopeContext } from '../Enemy/enemyScope'
 import { formatDamage } from './format'
 import { DialogHead } from './OptionTile'
 import { CandidateRow, candidateListSx } from './RotationCandidateRow'
+import { SearchNow } from './RotationSearchNow'
 import { SearchSettingsPane, SearchSetup } from './RotationSearchPanes'
 import {
-  RecentTried,
+  FirstRotation,
+  firstTold,
+  playedKey,
   RotationView,
+  reducedMotion,
   useListMotion,
-  YourOpenerFound,
 } from './RotationSearchRows'
 import {
   Clock,
-  GroupHead,
+  FoundHead,
   StaleNote,
   searchStatusText,
   TimeBar,
 } from './RotationSearchStatus'
-import {
-  CONFIRMED,
-  type FoundOpener,
-  type FoundRotation,
-  listedRotations,
-} from './rotationSearchRun'
-import { focusSx, hairline, insetSx, numSx, tokens, type } from './ui'
+import type { RotationPlayed } from './rotationSearchSource'
+import type { FoundRotation, SearchOutcome } from './rotationSearchView'
+import { listedRotations } from './rotationSearchView'
+import { hairline, insetSx, numSx, type } from './ui'
 import {
   BUDGETS,
   type RotationSearchInput,
+  type UsedRotation,
   useRotationSearch,
 } from './useRotationSearch'
 
-/** Rotations shown after a search */
+/** Rotations shown of a search */
 const SHOWN = 25
+
+export interface RotationSearchActions {
+  /** Makes a rotation the tab's own; true once the tab has it */
+  onUse: (used: UsedRotation) => Promise<boolean>
+  /** Opens a rotation in the writer */
+  onWrite: (rotation: RotationPlayed) => void
+}
+
+type SearchDialogProps = RotationSearchInput &
+  RotationSearchActions & { onClose: () => void }
 
 /**
  * A tab's rotation search: with nothing but the team and its main DPS, or from the rotation
- * written, it looks for the best one the team can play (`runRotationSearch`), offered to use
+ * written, it looks for the best one the team can play (`runRotationSearch`), offered to use with
+ * the builds found for it
  */
-export function RotationSearchDialog({
+export function RotationSearchDialog(props: SearchDialogProps) {
+  return (
+    <EnemyScopeContext.Provider value={props.tab}>
+      <SearchDialog {...props} />
+    </EnemyScopeContext.Provider>
+  )
+}
+
+function SearchDialog({
   onClose,
   onUse,
+  onWrite,
   ...input
-}: RotationSearchInput & {
-  onClose: () => void
-  onUse: (text: string, opener?: FoundOpener) => void
-}) {
+}: SearchDialogProps) {
   const { t } = useTranslation('page_team')
-  const { tab, text, names } = input
+  const { tab, teamId, text, names } = input
   const team = tab === 'team'
   const search = useRotationSearch(input)
-  const { settings, source, openers, opener, start, stop } = search
-  const { run, running, stage, threads, recent, view, ended, error } = search
-  const { searched, found, kept, fightScore, stale, staleFrom } = search
-  /** The estimates after the checked ones, unfolded */
-  const [showMore, setShowMore] = useState(false)
+  const { settings, source, fightStart, cancel, inUse, usedOf } = search
+  const { run, running, stage, recent, view, ended, error } = search
+  const { searched, stale, staleFrom } = search
   const written = !!text.trim()
   const yourWords = useMemo(() => rotationWords(text, names), [text, names])
-  const openerWords = useMemo(
-    () => (opener.trim() ? rotationWords(opener, names) : undefined),
-    [opener, names]
-  )
   const kindList = useMemo(() => editKinds(t), [t])
-  const latestUse = useRef(onUse)
-  latestUse.current = onUse
-  const onUseRow = useCallback(
-    (chosen: string, own?: FoundOpener) => latestUse.current(chosen, own),
-    []
-  )
-
   const yours = view?.yours
+  const tweaks = searched?.scope === 'yours'
   const listed = useMemo(
     () => (view ? listedRotations(view, SHOWN) : []),
     [view]
   )
-  const checkedRows = listed.filter((r) => r.checked)
-  const estimates = listed.filter((r) => !r.checked)
-  const folded = !running && !!checkedRows.length && !!estimates.length
-  const checkedList = useRef<HTMLDivElement>(null)
-  useListMotion(checkedList, checkedRows.map((r) => r.text).join('\n'))
-  const estimateList = useRef<HTMLDivElement>(null)
-  useListMotion(
-    estimateList,
-    folded && !showMore ? '' : estimates.map((r) => r.text).join('\n')
+  const list = useRef<HTMLDivElement>(null)
+  useListMotion(list, listed.map(playedKey).join('\n'))
+
+  /** The rotation being used (`playedKey`), until the tab has it */
+  const [using, setUsing] = useState<string>()
+  const isShown = useRef(true)
+  useEffect(() => {
+    isShown.current = true
+    return () => {
+      isShown.current = false
+    }
+  }, [])
+  const latest = useRef({ onClose, onUse, onWrite, usedOf })
+  latest.current = { onClose, onUse, onWrite, usedOf }
+  const useRow = useCallback(
+    async (rotation: FoundRotation) => {
+      const used = latest.current.usedOf(rotation)
+      cancel()
+      setUsing(playedKey(rotation))
+      let isUsed = false
+      try {
+        isUsed = await latest.current.onUse(used)
+      } finally {
+        if (!isUsed && isShown.current) setUsing(undefined)
+      }
+      if (isUsed && isShown.current) latest.current.onClose()
+    },
+    [cancel]
   )
-  const best = Math.max(
-    0,
-    ...(checkedRows.length ? checkedRows : listed).map((r) => r.dps)
-  )
-  const row = (r: FoundRotation, isFirst: boolean) => (
-    <CandidateRow
-      key={r.text}
-      rotation={r}
-      yours={yours}
-      tweaks={searched?.scope === 'yours'}
-      best={best}
-      names={names}
-      team={team}
-      fightScore={fightScore}
-      opener={found?.text === r.text ? found : undefined}
-      defaultOpen={isFirst && !running}
-      running={running}
-      inUse={stale === 'used' && r.text === text}
-      onUse={onUseRow}
-    />
-  )
-  const versus = yours
-    ? t('teamOpt.search.vsYours', {
-        defaultValue: 'vs {{dps}} DPS · yours',
-        dps: formatDamage(yours.dps, true),
-      })
-    : ''
-  const statusText = searchStatusText(t, {
-    stage: running ? stage : undefined,
-    played: view?.played ?? 0,
-    ended: running ? undefined : ended,
-    team,
-    written: written && settings.canKeep,
-    counted: !!(openers?.counted || openers?.fromLoop),
-  })
-  const playing = stage?.phase === 'search' || stage?.phase === 'opener'
+  const writeRow = useCallback(({ text, opener }: FoundRotation) => {
+    latest.current.onWrite({ text, opener })
+    latest.current.onClose()
+  }, [])
+
   return (
     <ModalWrapper
       open
       // (a click beside it doesn't close it: Escape and its close button do)
       onClose={(_, reason) => reason !== 'backdropClick' && onClose()}
-      containerProps={{ maxWidth: 'md' }}
+      containerProps={{
+        maxWidth: false,
+        sx: { p: { xs: 1 }, maxWidth: 1080 },
+      }}
       aria-label={t('teamOpt.search.rotations', 'Search rotations')}
     >
-      <CardThemed>
+      <CardThemed
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          maxHeight: 'calc(100dvh - 16px)',
+          '& > :first-of-type': { flexShrink: 0 },
+        }}
+      >
         <DialogHead
           title={t('teamOpt.search.rotations', 'Search rotations')}
           info={
             team
               ? t(
-                  'teamOpt.search.teamHowItWorks',
-                  'Pick who your main DPS is and search: nothing has to be written or optimized before. It starts from your rotation if there is one, the team’s templates and what each kit can do, and goes on from whatever gains the most. Your main DPS stays on the field most of the time, and no rotation may need more Energy Recharge than your artifacts can give: needing more costs it damage stats, needing less gains them. On the way, the best ones get builds from your own artifacts and weapons (a run of Team optimize with your settings and requirements as they are), and the search goes on with the best one’s.'
+                  'teamOpt.search.teamHowExact',
+                  'Pick who your main DPS is and search: nothing has to be written or optimized before. It starts from your rotation if there is one, the team’s templates and what each kit can do, and goes on from whatever gains the most. Your main DPS stays on the field most of the time, and no rotation may need more Energy Recharge than your artifacts can give: needing more costs it damage stats, needing less gains them. The good ones get a first rotation of their own (a Skill used before it where that pays off; in a fight that starts with no Energy, no Burst that can’t be ready yet) and builds from your own artifacts and weapons, found as Team optimize finds them with your settings and requirements. Only those are listed, with their exact DPS: once you use one, the tab shows the same.'
                 )
               : t(
-                  'teamOpt.search.howItWorks',
-                  'Pick who your main DPS is and search: nothing has to be written or generated before. It starts from your rotation if there is one, the team’s templates and what each kit can do, and goes on from whatever gains the most. Your main DPS stays on the field most of the time, and no rotation may need more Energy Recharge than KQM builds can reach: needing more costs it damage stats, needing less gains them. On the way, the best ones get KQM builds of their own, and the search goes on with the best one’s.'
+                  'teamOpt.search.kqmHowExact',
+                  'Pick who your main DPS is and search: nothing has to be written or generated before. It starts from your rotation if there is one, the team’s templates and what each kit can do, and goes on from whatever gains the most. Your main DPS stays on the field most of the time, and no rotation may need more Energy Recharge than KQM builds can reach: needing more costs it damage stats, needing less gains them. The good ones get a first rotation of their own (a Skill used before it where that pays off; in a fight that starts with no Energy, no Burst that can’t be ready yet) and KQM builds of their own. Only those are listed, with their exact DPS: once you use one, the tab shows the same.'
                 )
           }
           onClose={onClose}
         />
         {written && (
-          <Box
-            sx={{
-              px: { xs: 1.5, sm: 2.5 },
-              py: 1.5,
-              borderBottom: hairline,
-              display: 'grid',
-              gap: 0.75,
-            }}
-          >
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'baseline',
-                flexWrap: 'wrap',
-                columnGap: 1,
-              }}
-            >
-              <Typography sx={{ ...type.label, flexGrow: 1 }}>
-                {t('teamOpt.search.yourRotation', 'Your rotation')}
-              </Typography>
-              {yours && !stale && (
-                <Typography sx={{ ...type.label, ...numSx }}>
-                  {yours.play.time.toFixed(1)} s ·{' '}
-                  <Box
-                    component="span"
-                    sx={{ color: 'text.primary', fontWeight: 700 }}
-                  >
-                    {formatDamage(yours.dps, true)} DPS
-                  </Box>
-                </Typography>
-              )}
-            </Box>
-            <RotationView steps={yourWords} />
-            {openerWords && (
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  columnGap: 1,
-                  rowGap: 0.5,
-                }}
-              >
-                <Typography sx={type.label}>
-                  {openers?.counted
-                    ? t(
-                        'teamOpt.search.yourFirstShort',
-                        'First rotation, counted'
-                      )
-                    : t('teamOpt.search.yourSetupShort', 'Opener')}
-                </Typography>
-                <RotationView steps={openerWords} compact />
-              </Box>
-            )}
-          </Box>
+          <YourRotation
+            words={yourWords}
+            opener={search.opener}
+            names={names}
+            shown={yours && !stale ? yours : source?.shown}
+          />
         )}
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '236px minmax(0, 1fr)' },
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1fr)',
+              md: '236px minmax(0, 1fr)',
+            },
             gridTemplateRows: { md: 'minmax(0, 1fr)' },
-            height: { md: 'min(560px, 62vh)' },
-            maxHeight: { xs: 'calc(100dvh - 230px)', md: 'none' },
+            flex: { xs: '0 1 auto', md: '0 1 680px' },
+            minHeight: 0,
+            overflowX: 'hidden',
             overflowY: { xs: 'auto', md: 'hidden' },
           }}
         >
           <SearchSettingsPane
+            teamId={teamId}
             names={names}
             main={settings.main}
             onMain={search.setMain}
@@ -233,9 +197,11 @@ export function RotationSearchDialog({
             kindList={kindList}
             onKinds={search.setKinds}
             running={running}
+            finishing={stage?.phase === 'finishing'}
+            disabled={!!using}
             searched={!!ended}
-            onStart={start}
-            onStop={stop}
+            onStart={search.start}
+            onStop={search.stop}
           />
           <Box
             sx={{
@@ -263,24 +229,23 @@ export function RotationSearchDialog({
                 main={settings.main}
                 written={written && settings.canKeep}
                 funded={settings.canKeep ? source?.funded : undefined}
-                opener={openerWords}
-                openerCounted={!!openers?.counted}
                 team={team}
-                runDps={source?.dps}
-                confirmed={CONFIRMED}
+                runDps={source?.shown.dps}
+                zeroEnergy={fightStart.zeroEnergy}
               />
             ) : (
               <>
                 {stale && <StaleNote reason={stale} searchedFrom={staleFrom} />}
                 {(running || !error) && (
-                  <Box sx={{ display: 'grid', gap: 0.75 }}>
+                  <Box>
                     <Box
                       sx={{
                         ...numSx,
                         display: 'flex',
                         alignItems: 'center',
                         gap: 1,
-                        minHeight: 22,
+                        minHeight: { xs: 38, sm: 22 },
+                        mb: 0.75,
                       }}
                     >
                       <StatusIcon running={running} ended={ended} />
@@ -291,32 +256,18 @@ export function RotationSearchDialog({
                           minWidth: 0,
                           fontSize: 13.5,
                           fontWeight: 600,
+                          lineHeight: 1.35,
                         }}
                       >
-                        {statusText}
+                        {searchStatusText(t, {
+                          stage: running ? stage : undefined,
+                          played: view?.played ?? 0,
+                          built: view?.found.length ?? 0,
+                          ended: running ? undefined : ended,
+                          written: written && settings.canKeep,
+                        })}
                       </Box>
-                      <Box
-                        component="span"
-                        sx={{
-                          ...type.label,
-                          display: 'flex',
-                          gap: 1,
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {playing && threads > 0 && (
-                          <Box
-                            component="span"
-                            sx={{ display: { xs: 'none', sm: 'inline' } }}
-                          >
-                            {threads === 1
-                              ? t('teamOpt.search.oneThread', '1 thread')
-                              : t('teamOpt.search.threads', {
-                                  defaultValue: '{{threads}} threads',
-                                  threads,
-                                })}
-                          </Box>
-                        )}
+                      <Box component="span" sx={type.label}>
                         <Clock run={run} running={running} />
                       </Box>
                     </Box>
@@ -325,15 +276,23 @@ export function RotationSearchDialog({
                       running={running}
                       stopped={ended === 'cancelled'}
                     />
+                    <Fold
+                      in={running}
+                      timeout={reducedMotion() ? 0 : undefined}
+                      unmountOnExit
+                    >
+                      <Box sx={{ pt: 1.5 }}>
+                        <SearchNow
+                          phase={stage?.phase}
+                          checking={view?.checking}
+                          recent={recent}
+                          names={names}
+                          team={team}
+                          from={tweaks ? yourWords : undefined}
+                        />
+                      </Box>
+                    </Fold>
                   </Box>
-                )}
-                {running && playing && !!recent.length && (
-                  <RecentTried
-                    recent={recent}
-                    names={names}
-                    from={searched?.scope === 'yours' ? yourWords : undefined}
-                    yours={yours?.dps}
-                  />
                 )}
                 {error && (
                   <Alert severity={error === 'noBuilds' ? 'warning' : 'error'}>
@@ -341,188 +300,90 @@ export function RotationSearchDialog({
                       ? error.message
                       : team
                         ? t(
-                            'teamOpt.search.teamNoBuilds',
-                            'No builds from your inventory meet your requirements for a first rotation. Lower a requirement, free a set or weapon you require, or add artifacts, then search again.'
+                            'teamOpt.search.teamNoStart',
+                            'No builds from your inventory meet your requirements for a rotation to start with. Lower a requirement, free a set or weapon you require, or add artifacts, then search again.'
                           )
                         : t(
-                            'teamOpt.search.kqmNoBuilds',
-                            'No KQM builds meet your requirements for a first rotation. Lower a requirement or free a set or weapon you locked, then search again.'
+                            'teamOpt.search.kqmNoStart',
+                            'No KQM builds meet your requirements for a rotation to start with. Lower a requirement or free a set or weapon you locked, then search again.'
                           )}
                   </Alert>
                 )}
                 {!!listed.length && (
-                  <Box sx={{ display: 'grid' }}>
-                    {!!checkedRows.length && (
-                      <>
-                        <GroupHead
-                          checked
-                          title={
-                            team
-                              ? t(
-                                  'teamOpt.search.withTeamBuilds',
-                                  'With their own builds from your inventory'
-                                )
-                              : t(
-                                  'teamOpt.search.withKqmBuilds',
-                                  'With their own KQM builds'
-                                )
-                          }
-                          note={versus}
-                        />
-                        <Box ref={checkedList} sx={candidateListSx}>
-                          {checkedRows.map((r, i) => row(r, i === 0))}
-                        </Box>
-                      </>
-                    )}
-                    {folded && (
-                      <ButtonBase
-                        onClick={() => setShowMore((v) => !v)}
-                        aria-expanded={showMore}
-                        sx={{
-                          ...focusSx,
-                          justifyContent: 'flex-start',
-                          gap: 0.75,
-                          minHeight: 44,
-                          px: 0.5,
-                          mt: 0.5,
-                          borderTop: hairline,
-                          fontSize: 12.5,
-                          color: showMore ? 'text.primary' : 'text.secondary',
-                          '&:hover': { color: 'text.primary' },
-                        }}
-                      >
-                        <ExpandMoreRoundedIcon
-                          sx={{
-                            fontSize: 18,
-                            transition: `transform 180ms ${tokens.ease}`,
-                            transform: showMore ? 'none' : 'rotate(-90deg)',
-                          }}
-                        />
-                        {t('teamOpt.search.moreFound', {
-                          defaultValue_one: '{{count}} more rotation',
-                          defaultValue_other: '{{count}} more rotations',
-                          count: estimates.length,
-                        })}
-                        <Box
-                          component="span"
-                          sx={{ ml: 'auto', fontSize: 12, fontWeight: 400 }}
-                        >
-                          {t('teamOpt.search.noOwnBuilds', 'Estimated DPS')}
-                        </Box>
-                      </ButtonBase>
-                    )}
-                    {!!estimates.length && (!folded || showMore) && (
-                      <>
-                        <GroupHead
-                          title={
-                            running
-                              ? t('teamOpt.search.bestSoFar', 'Best so far')
-                              : t(
-                                  'teamOpt.search.estimated',
-                                  'Estimated, not checked with builds of their own'
-                                )
-                          }
-                          note={versus}
-                          divided={folded}
-                        />
-                        <Box ref={estimateList} sx={candidateListSx}>
-                          {estimates.map((r, i) =>
-                            row(r, !checkedRows.length && i === 0)
-                          )}
-                        </Box>
-                      </>
-                    )}
-                  </Box>
-                )}
-                {!listed.length && running && (
-                  <Box
-                    sx={{
-                      flexGrow: 1,
-                      minHeight: 120,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 0.5,
-                      color: 'text.secondary',
-                      textAlign: 'center',
-                    }}
-                  >
-                    <HourglassEmptyRoundedIcon
-                      sx={{ fontSize: 20, opacity: 0.7 }}
-                    />
-                    <Typography sx={{ fontSize: 13 }}>
-                      {yours
-                        ? t(
-                            'teamOpt.search.appearHere',
-                            'Better rotations appear here as they’re found.'
-                          )
-                        : t(
-                            'teamOpt.search.bestAppearHere',
-                            'The best rotations appear here as they’re found.'
-                          )}
-                    </Typography>
-                  </Box>
-                )}
-                {!listed.length && !running && ended && (
-                  <Box
-                    sx={{
-                      ...insetSx,
-                      p: 1.5,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 1,
-                      color: 'text.secondary',
-                    }}
-                  >
-                    {ended === 'cancelled' ? (
-                      <HourglassEmptyRoundedIcon sx={{ fontSize: 18 }} />
-                    ) : (
-                      <CheckCircleRoundedIcon
-                        sx={{ fontSize: 18, color: 'success.main' }}
-                      />
-                    )}
-                    <Typography sx={{ fontSize: 13.5 }}>
-                      {!yours
-                        ? t(
-                            'teamOpt.search.stoppedEmpty',
-                            'Stopped before it found a rotation.'
-                          )
-                        : ended === 'cancelled'
+                  <Box sx={{ display: 'grid', gridTemplateColumns: '100%' }}>
+                    <FoundHead
+                      title={
+                        team
                           ? t(
-                              'teamOpt.search.noneStopped',
-                              'Stopped before it found a better rotation. Yours is unchanged.'
+                              'teamOpt.search.withTeamBuilds',
+                              'With their own builds from your inventory'
                             )
                           : t(
-                              'teamOpt.search.noneBetter',
-                              'None of them beats yours.'
-                            )}
-                    </Typography>
+                              'teamOpt.search.withKqmBuilds',
+                              'With their own KQM builds'
+                            )
+                      }
+                      note={
+                        yours
+                          ? [
+                              stale === 'used' || stale === 'rotation'
+                                ? t('teamOpt.search.vsBefore', {
+                                    defaultValue:
+                                      'vs {{dps}} DPS · yours before',
+                                    dps: formatDamage(yours.dps, true),
+                                  })
+                                : t('teamOpt.search.vsYours', {
+                                    defaultValue: 'vs {{dps}} DPS · yours',
+                                    dps: formatDamage(yours.dps, true),
+                                  }),
+                              yours.clear !== undefined &&
+                                t('teamOpt.search.clear', {
+                                  defaultValue: '{{seconds}} s clear',
+                                  seconds: yours.clear.toFixed(1),
+                                }),
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')
+                          : ''
+                      }
+                    />
+                    <Box ref={list} sx={candidateListSx}>
+                      {listed.map((r, i) => {
+                        const key = playedKey(r)
+                        return (
+                          <CandidateRow
+                            key={key}
+                            rotation={r}
+                            yours={yours}
+                            tweaks={tweaks}
+                            against={yours ?? listed[0]}
+                            names={names}
+                            team={team}
+                            defaultOpen={i === 0 && !running && !using}
+                            running={running}
+                            inUse={inUse(r)}
+                            withBuilds={usedOf(r).withBuilds}
+                            using={
+                              using === undefined
+                                ? undefined
+                                : using === key
+                                  ? 'this'
+                                  : 'other'
+                            }
+                            onUse={useRow}
+                            onWrite={writeRow}
+                          />
+                        )
+                      })}
+                    </Box>
                   </Box>
                 )}
-                {!running &&
-                  found &&
-                  !listed.some((r) => r.text === found.text) && (
-                    <YourOpenerFound
-                      opener={found}
-                      names={names}
-                      onUse={onUse}
-                    />
-                  )}
-                {!running && kept && (
-                  <Typography sx={{ ...type.label, ...numSx }}>
-                    {kept.counted
-                      ? t('teamOpt.search.firstKept', {
-                          defaultValue:
-                            'First rotation: none of the {{played}} first rotations tried beats yours.',
-                          played: kept.played.toLocaleString(),
-                        })
-                      : t('teamOpt.search.openerKept', {
-                          defaultValue:
-                            'Opener: none of the {{played}} openers tried beats yours.',
-                          played: kept.played.toLocaleString(),
-                        })}
-                  </Typography>
+                {!listed.length && (running || ended) && (
+                  <NoneFound
+                    running={running}
+                    ended={ended}
+                    yours={!!yours || (running && settings.canKeep)}
+                  />
                 )}
               </>
             )}
@@ -533,13 +394,145 @@ export function RotationSearchDialog({
   )
 }
 
+/** The rotation written with its first rotation, and what it does with the tab's builds */
+function YourRotation({
+  words,
+  opener,
+  names,
+  shown,
+}: {
+  words: readonly RotationWordStep[]
+  opener: string
+  names: readonly RotationMember[]
+  shown?: { dps: number; time: number }
+}) {
+  const { t } = useTranslation('page_team')
+  const first = useMemo(
+    () => firstTold(opener, words, names),
+    [opener, words, names]
+  )
+  return (
+    <Box
+      sx={{
+        px: { xs: 1.5, sm: 2.5 },
+        py: 1.5,
+        borderBottom: hairline,
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gap: 0.75,
+        flexShrink: 0,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'baseline',
+          flexWrap: 'wrap',
+          columnGap: 1,
+        }}
+      >
+        <Typography sx={{ ...type.label, flexGrow: 1 }}>
+          {t('teamOpt.search.yourRotation', 'Your rotation')}
+        </Typography>
+        {shown && (
+          <Typography sx={{ ...type.label, ...numSx }}>
+            {shown.time.toFixed(1)} s ·{' '}
+            <Box
+              component="span"
+              sx={{ color: 'text.primary', fontWeight: 700 }}
+            >
+              {formatDamage(shown.dps, true)} DPS
+            </Box>
+          </Typography>
+        )}
+      </Box>
+      <RotationView steps={words} />
+      {first && <FirstRotation first={first} />}
+    </Box>
+  )
+}
+
+/** Where the rotations found go, with none yet or none at the end */
+function NoneFound({
+  running,
+  ended,
+  yours,
+}: {
+  running: boolean
+  ended?: SearchOutcome['ended']
+  /** It compares them with yours */
+  yours: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  if (running)
+    return (
+      <Box
+        sx={{
+          flexGrow: 1,
+          minHeight: 120,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 0.5,
+          color: 'text.secondary',
+          textAlign: 'center',
+        }}
+      >
+        <HourglassEmptyRoundedIcon sx={{ fontSize: 20, opacity: 0.7 }} />
+        <Typography sx={{ fontSize: 13 }}>
+          {yours
+            ? t(
+                'teamOpt.search.appearHere',
+                'Better rotations appear here as they’re found.'
+              )
+            : t(
+                'teamOpt.search.bestAppearHere',
+                'The best rotations appear here as they’re found.'
+              )}
+        </Typography>
+      </Box>
+    )
+  return (
+    <Box
+      sx={{
+        ...insetSx,
+        p: 1.5,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1,
+        color: 'text.secondary',
+      }}
+    >
+      {ended === 'cancelled' ? (
+        <HourglassEmptyRoundedIcon sx={{ fontSize: 18 }} />
+      ) : (
+        <CheckCircleRoundedIcon sx={{ fontSize: 18, color: 'success.main' }} />
+      )}
+      <Typography sx={{ fontSize: 13.5 }}>
+        {!yours
+          ? t(
+              'teamOpt.search.stoppedEmpty',
+              'Stopped before it found a rotation.'
+            )
+          : ended === 'cancelled'
+            ? t(
+                'teamOpt.search.noneStopped',
+                'Stopped before it found a better rotation. Yours is unchanged.'
+              )
+            : t('teamOpt.search.noneBetter', 'None of them beats yours.')}
+      </Typography>
+    </Box>
+  )
+}
+
 /** A search running (a dot that breathes), stopped by hand, or done */
 function StatusIcon({
   running,
   ended,
 }: {
   running: boolean
-  ended?: 'converged' | 'time' | 'cancelled'
+  ended?: SearchOutcome['ended']
 }) {
   if (running)
     return (

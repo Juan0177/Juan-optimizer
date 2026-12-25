@@ -3,9 +3,11 @@ import { resMultiplier } from '@genshin-optimizer/engine/fight'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
 import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
+import { firstRotations } from '@genshin-optimizer/engine/sim'
 import type {
   BonusStats,
   FightApplications,
+  PlayedAttacks,
   PlayedHits,
   TeamOptMember,
 } from '@genshin-optimizer/engine/team'
@@ -17,6 +19,7 @@ import {
   simulateWrittenAsync,
   stellarAttack,
   teamOptMembers,
+  writtenSeconds,
 } from '@genshin-optimizer/engine/team'
 import type {
   CharacterKey,
@@ -132,25 +135,24 @@ export function useRotationApplications(
       } = inputsRef.current
       void (async () => {
         try {
-          const played = await simulateWrittenAsync(
-            {
-              kqm: isKqm,
-              text: applied,
-              opener,
-              timing: activeTiming,
-              frameData: activeFrameData,
-              team: activeTeam,
-              names: activeNames,
-              members: activeMembers,
-              database,
-              teamId,
-              gender,
-              openerWarning: (warning) => warning,
-              // (applications only: a few samples are enough)
-              samples: 4,
-            },
-            () => cancelled
-          )
+          const play = {
+            kqm: isKqm,
+            text: applied,
+            opener,
+            timing: activeTiming,
+            frameData: activeFrameData,
+            team: activeTeam,
+            names: activeNames,
+            members: activeMembers,
+            database,
+            teamId,
+            gender,
+            openerWarning: (warning: string) => warning,
+            // (applications only: a few samples are enough)
+            samples: 4,
+          }
+          const isCancelled = () => cancelled
+          const played = await simulateWrittenAsync(play, isCancelled)
           if (cancelled) return
           const sim = played?.sim
           if (!sim || sim.frames <= 0) {
@@ -168,40 +170,48 @@ export function useRotationApplications(
             nextTimer = setTimeout(resolve, 0)
           })
           if (cancelled) return
+          const timing = { ...activeTiming, rotations: 0 }
           const opening = await simulateWrittenAsync(
             {
-              kqm: isKqm,
-              text: applied,
-              opener,
-              timing: { ...activeTiming, rotations: 0 },
-              frameData: activeFrameData,
-              team: activeTeam,
-              names: activeNames,
-              members: activeMembers,
-              database,
-              teamId,
-              gender,
-              openerWarning: (warning) => warning,
-              samples: 4,
+              ...play,
+              timing,
               repeats: 1,
               keep: 'all',
               startingEmpty: 'first',
             },
-            () => cancelled
+            isCancelled
           )
           if (cancelled) return
+          const isFromStart = firstRotations(activeTiming) !== undefined
+          const steady = isFromStart
+            ? await simulateWrittenAsync({ ...play, timing }, isCancelled)
+            : undefined
+          if (cancelled) return
           const span = opening?.sim && opening.sim.start + opening.sim.frames
-          const next =
-            opening?.attacks && span && span > 0
-              ? {
-                  ...base,
-                  opening: {
-                    attacks: opening.attacks,
-                    seconds: span / 60,
-                    hits: playedHits(opening.sim?.hits ?? [], 0, span),
-                  },
-                }
-              : base
+          const next: FightApplications = {
+            ...base,
+            ...(opening?.attacks &&
+              span &&
+              span > 0 && {
+                opening: {
+                  attacks: opening.attacks,
+                  seconds: span / 60,
+                  hits: playedHits(opening.sim?.hits ?? [], 0, span),
+                },
+              }),
+            ...(steady?.sim &&
+              steady.sim.frames > 0 && {
+                steady: {
+                  attacks: steady.attacks,
+                  seconds: writtenSeconds(steady) ?? steady.sim.frames / 60,
+                  hits: playedHits(
+                    steady.sim.hits,
+                    steady.sim.start,
+                    steady.sim.frames
+                  ),
+                },
+              }),
+          }
           startTransition(() => setApplications(next))
         } catch (e) {
           // (a rotation that cannot be played: no applications counted)
@@ -292,7 +302,46 @@ export function fightTeamOf({
   cocoon?: CocoonEvaluations
 }): FightTeam | undefined {
   if (!evaluation || !rotationTime || !teamData) return undefined
-  const dps = dpsByElement(members, evaluation, attacks, teamData, rotationTime)
+  const shown = dpsByElement(
+    members,
+    evaluation,
+    attacks,
+    teamData,
+    rotationTime
+  )
+  const base =
+    cocoon?.base &&
+    dpsByElement(members, cocoon.base, attacks, teamData, rotationTime)
+  /**
+   * Another play's DPS: each element's as its evaluation changes it from the rotation's own (the
+   * damage shown may be a run's, found with its own settings)
+   */
+  const playedDps = (
+    played: PlayedAttacks | undefined,
+    of: TeamOptEvaluation | undefined
+  ): Partial<Record<ElementWithPhyKey, number>> | undefined => {
+    if (!played || !of || !base) return undefined
+    const own = dpsByElement(
+      members,
+      of,
+      played.attacks,
+      teamData,
+      played.seconds
+    )
+    return Object.fromEntries(
+      allElementWithPhyKeys.map((el) => {
+        const from = base[el] ?? 0
+        const to = own[el] ?? 0
+        return [el, from > 0 ? ((shown[el] ?? 0) * to) / from : to]
+      })
+    )
+  }
+  // the first rotation from no energy, then (counted from the start, the damage shown has that one
+  // in it) the steady pace's
+  const open = applications?.opening
+  const opening = playedDps(open, cocoon?.opening)
+  const steady = opening && playedDps(applications?.steady, cocoon?.steady)
+  const dps = steady ?? shown
   // (its Electro hits per rotation, Stellar Glimmer DMG and the others; its Stellar Glimmer DMG)
   let stellarHits = 0
   let electroHits = 0
@@ -357,10 +406,7 @@ export function fightTeamOf({
     })
   ) as Record<ElementWithPhyKey, number>
   // its DPS in the cocoon and Disentangled: each element's, as their evaluation changes it from
-  // the same one without them (the damage shown may be a run's, found with its own settings)
-  const base =
-    cocoon?.base &&
-    dpsByElement(members, cocoon.base, attacks, teamData, rotationTime)
+  // the same one without them
   const variant = (e: TeamOptEvaluation | undefined) => {
     if (!e || !base) return undefined
     const changed = dpsByElement(members, e, attacks, teamData, rotationTime)
@@ -374,34 +420,13 @@ export function fightTeamOf({
   }
   const cocooned = variant(cocoon?.cocooned)
   const disentangled = variant(cocoon?.disentangled)
-  // the first rotation from no energy: its own attacks and length, as its evaluation changes
-  // each element's DPS from the rotation's
-  const open = applications?.opening
-  const opening =
-    open && cocoon?.opening && base
-      ? (() => {
-          const own = dpsByElement(
-            members,
-            cocoon.opening!,
-            open.attacks,
-            teamData,
-            open.seconds
-          )
-          return Object.fromEntries(
-            allElementWithPhyKeys.map((el) => {
-              const from = base[el] ?? 0
-              const to = own[el] ?? 0
-              return [el, from > 0 ? ((dps[el] ?? 0) * to) / from : to]
-            })
-          ) as Partial<Record<ElementWithPhyKey, number>>
-        })()
-      : undefined
-  const rotationTimes = damageTimesOf(
-    members,
-    evaluation,
-    attacks,
-    applications?.played
-  )
+  const after = steady && applications?.steady
+  const rotationTimes = after
+    ? damageTimesOf(members, cocoon?.steady, after.attacks, {
+        seconds: after.seconds,
+        hits: after.hits ?? [],
+      })
+    : damageTimesOf(members, evaluation, attacks, applications?.played)
   const openingTimes =
     open?.hits &&
     damageTimesOf(members, cocoon?.opening, open.attacks, {
@@ -525,6 +550,8 @@ export interface CocoonEvaluations {
   disentangled?: TeamOptEvaluation
   /** The first rotation from no energy (`FightApplications.opening`'s attacks) */
   opening?: TeamOptEvaluation
+  /** What follows it, where the damage shown has it in it (`FightApplications.steady`'s) */
+  steady?: TeamOptEvaluation
   /**
    * The rotation against every RES `RES_PROBE` lower: what each element's RES really is under
    * the rotation's own shred (its buffs, not the members' resting stats)
@@ -548,11 +575,14 @@ export function useCocoonEvaluations(
   {
     cocoon = true,
     opening,
+    steady,
   }: {
     /** The Moongecko's cocoon and Disentangled too (another boss: the opening only) */
     cocoon?: boolean
     /** The first rotation from no energy: its attacks */
-    opening?: Partial<Record<CharacterKey, TeamOptAttack[]>>
+    opening?: PlayedAttacks['attacks']
+    /** …and those of the rotations after it (`FightApplications.steady`) */
+    steady?: PlayedAttacks['attacks']
   } = {}
 ): CocoonEvaluations | undefined {
   const database = useDatabase()
@@ -587,7 +617,7 @@ export function useCocoonEvaluations(
         })
       )
     }
-    // Yield between evaluations so up to five full team-rotation runs never freeze the main thread.
+    // Yield between evaluations so up to six full team-rotation runs never freeze the main thread.
     schedule(() => {
       try {
         const members = teamOptMembers(database, teamId).map(
@@ -631,6 +661,13 @@ export function useCocoonEvaluations(
                 },
               ]
             : []),
+          ...(opening && steady
+            ? [
+                () => {
+                  value.steady = withBonus(undefined, steady)
+                },
+              ]
+            : []),
           () => {
             value.shifted = withBonus(undefined, undefined, shiftedEnemy())
           },
@@ -657,7 +694,7 @@ export function useCocoonEvaluations(
       cancelled = true
       if (timer !== undefined) clearTimeout(timer)
     }
-  }, [database, teamId, gender, deferred, cocoon, opening])
+  }, [database, teamId, gender, deferred, cocoon, opening, steady])
   // (only for the settings asked: an older team's stay out)
   return settings && out?.settings === settings ? out.value : undefined
 }
