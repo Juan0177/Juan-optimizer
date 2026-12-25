@@ -188,6 +188,91 @@ export function useTimelineFigures(
   }, [mapped, evaluated, seenEvaluation])
 }
 
+/** Attacks' damage per hit, by member and `attackKey` (undefined: it has none) */
+export type AttackFigures = Partial<
+  Record<CharacterKey, ReadonlyMap<string, number | undefined>>
+>
+
+/**
+ * What `attacks` (by member and key) deal per hit with a result's builds (`overrides`), worked out
+ * in the background. One worked out before keeps its figure while the builds are the same: Energy
+ * hidden and shown again, or another play of the rotation, has it at once.
+ */
+export function useAttackFigures(
+  teamId: string,
+  attacks:
+    | Partial<Record<CharacterKey, ReadonlyMap<string, TeamOptAttack>>>
+    | undefined,
+  overrides: TeamDataOverrides | undefined,
+  onField: CharacterKey | undefined
+): AttackFigures | undefined {
+  const database = useDatabase()
+  const { gender } = useDBMeta()
+  const basis = [database, teamId, gender, overrides, onField]
+  const [known, setKnown] = useState<{
+    basis: unknown[]
+    figures: AttackFigures
+  }>()
+  const figures =
+    known && basis.every((x, i) => x === known.basis[i])
+      ? known.figures
+      : undefined
+  useEffect(() => {
+    if (!attacks || !overrides) return undefined
+    const missing = (
+      Object.entries(attacks) as [
+        CharacterKey,
+        ReadonlyMap<string, TeamOptAttack>,
+      ][]
+    ).flatMap(([ck, list]) => {
+      const left = [...list].filter(([key]) => !figures?.[ck]?.has(key))
+      return left.length ? [[ck, left] as const] : []
+    })
+    if (!missing.length) return undefined
+    let cancelled = false
+    void previewEvaluation(
+      database,
+      teamId,
+      gender,
+      {
+        arts: {},
+        attacks: Object.fromEntries(
+          missing.map(([ck, list]) => [ck, list.map(([, attack]) => attack)])
+        ),
+        onField,
+      },
+      () => cancelled,
+      overrides
+    )
+      .catch(() => undefined)
+      .then((evaluation) => {
+        if (cancelled || !evaluation) return
+        const next: AttackFigures = { ...figures }
+        for (const [ck, list] of missing) {
+          const map = new Map(next[ck])
+          for (const [i, [key, { hits }]] of list.entries()) {
+            const total = evaluation.attacks[ck]?.[i]
+            map.set(
+              key,
+              total !== undefined && hits > 0 ? total / hits : undefined
+            )
+          }
+          next[ck] = map
+        }
+        startTransition(() =>
+          setKnown({
+            basis: [database, teamId, gender, overrides, onField],
+            figures: next,
+          })
+        )
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [attacks, database, teamId, gender, overrides, onField, figures])
+  return figures
+}
+
 /** The stats a member's card lists at a moment, in this order */
 const MOMENT_STATS = [
   'hp',
