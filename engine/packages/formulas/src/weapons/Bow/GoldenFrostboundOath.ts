@@ -1,11 +1,13 @@
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 import {
   equal,
+  equalStr,
   infoMut,
   input,
   subscript,
   target,
   unequal,
+  unequalStr,
 } from '@genshin-optimizer/gi/wr'
 import { cond } from '../../sheetUtil'
 import { dataObjForWeaponSheet } from '../dataUtil'
@@ -32,10 +34,16 @@ export const team_geo_dmg_disp = equal(
   'on',
   equal(condMoondrift, 'on', subscript(input.weapon.refinement, teamDmg_arr))
 )
+// (whose Mischief counts is the receiver's: a wielder never gives itself any)
+const nonstackWrite = unequalStr(
+  input.charKey,
+  target.charKey,
+  equalStr(condSkillOrLc, 'on', equalStr(condMoondrift, 'on', input.charKey))
+)
 export const team_geo_dmg_ = unequal(
   input.charKey,
   target.charKey,
-  team_geo_dmg_disp
+  equal(target.nonStacking.frostFaeMischief, input.charKey, team_geo_dmg_disp)
 )
 export const team_lunarcrystallize_dmg_ = { ...team_geo_dmg_ }
 
@@ -49,6 +57,9 @@ export const data = dataObjForWeaponSheet(key, {
     premod: {
       geo_dmg_: team_geo_dmg_,
       lunarcrystallize_dmg_: team_lunarcrystallize_dmg_,
+    },
+    nonStacking: {
+      frostFaeMischief: nonstackWrite,
     },
   },
 })

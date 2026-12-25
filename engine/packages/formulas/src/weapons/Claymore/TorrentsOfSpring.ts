@@ -1,6 +1,7 @@
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 import {
   equal,
+  equalStr,
   infoMut,
   input,
   lookup,
@@ -10,7 +11,7 @@ import {
   sum,
   target,
 } from '@genshin-optimizer/gi/wr'
-import { cond } from '../../sheetUtil'
+import { cond, nonStackBuff } from '../../sheetUtil'
 import { dataObjForWeaponSheet } from '../dataUtil'
 
 // 7.3 beta weapon
@@ -50,10 +51,17 @@ export const decree_stellarconduct_dmg_disp = infoMut(
   { path: 'stellarconduct_dmg_', isTeamBuff: true }
 )
 // Stellar-Conduct DMG dealt by the active (on-field) character, the wielder included
+// (one order counts on them, and one completed order's extra)
+const decree_dmg_ = subscript(input.weapon.refinement, stellarconduct_dmg_arr, {
+  unit: '%',
+})
 const decree_stellarconduct_dmg_ = equal(
   input.activeCharKey,
   target.charKey,
-  decree_stellarconduct_dmg_disp
+  sum(
+    nonStackBuff('decree', 'stellarconduct_dmg_', decree_dmg_)[0],
+    nonStackBuff('decreeComplete', 'stellarconduct_dmg_', decree_dmg_)[0]
+  )
 )
 
 export const data = dataObjForWeaponSheet(key, {
@@ -63,6 +71,14 @@ export const data = dataObjForWeaponSheet(key, {
   teamBuff: {
     premod: {
       stellarconduct_dmg_: decree_stellarconduct_dmg_,
+    },
+    nonStacking: {
+      decree: lookup(
+        condDecree,
+        { decree: input.charKey, complete: input.charKey },
+        undefined
+      ),
+      decreeComplete: equalStr(condDecree, 'complete', input.charKey),
     },
   },
 })

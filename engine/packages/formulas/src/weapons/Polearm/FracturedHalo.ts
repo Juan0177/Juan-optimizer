@@ -1,6 +1,6 @@
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
-import { equal, input, subscript } from '@genshin-optimizer/gi/wr'
-import { cond } from '../../sheetUtil'
+import { equal, equalStr, input, subscript } from '@genshin-optimizer/gi/wr'
+import { cond, nonStackBuff } from '../../sheetUtil'
 import { dataObjForWeaponSheet } from '../dataUtil'
 
 export const key = 'FracturedHalo' satisfies WeaponKey
@@ -19,9 +19,10 @@ export const afterSkillBurst_atk_ = equal(
   'on',
   subscript(input.weapon.refinement, atk_arr, { unit: '%' })
 )
-export const afterShield_lc_dmg_ = equal(
-  condAfterShield,
-  'on',
+const nonstackWrite = equalStr(condAfterShield, 'on', input.charKey)
+export const [afterShield_lc_dmg_, afterShield_lc_dmg_inactive] = nonStackBuff(
+  'fracturedHalo',
+  'lunarcharged_dmg_',
   subscript(input.weapon.refinement, lc_dmg_arr, { unit: '%' })
 )
 
@@ -32,6 +33,9 @@ export const data = dataObjForWeaponSheet(key, {
   teamBuff: {
     premod: {
       lunarcharged_dmg_: afterShield_lc_dmg_,
+    },
+    nonStacking: {
+      fracturedHalo: nonstackWrite,
     },
   },
 })
