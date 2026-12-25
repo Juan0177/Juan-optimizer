@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.116.15",
+    "date": "2026-12-25",
+    "improved": [
+      "The home page opens faster, and switching between Characters, Weapons, Artifacts and Teams is much quicker.",
+      "After an update the site opens faster: only what changed is downloaded again."
+    ]
+  },
+  {
     "version": "1.116.14",
     "date": "2026-12-25",
     "new": [

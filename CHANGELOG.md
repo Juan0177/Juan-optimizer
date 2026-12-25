@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.15](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.15) (2026-12-25)
+
+### Improved
+
+- The home page opens faster, and switching between Characters, Weapons, Artifacts and Teams is much quicker.
+- After an update the site opens faster: only what changed is downloaded again.
+
 ## [v1.116.14](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.14) (2026-12-25)
 
 ### New
