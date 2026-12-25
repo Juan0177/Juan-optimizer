@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
-import type { RotationScore } from './rotationSearch'
+import type { RotationScore } from './rotationCandidate'
 import type { ErPrice } from './rotationSearchEr'
 import { erNeedCost } from './rotationSearchEr'
 

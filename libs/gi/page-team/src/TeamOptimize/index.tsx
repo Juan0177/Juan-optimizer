@@ -145,6 +145,7 @@ import {
   useSimTeam,
   useTimedSetEffects,
 } from './rotationReplay'
+import type { FoundOpener } from './rotationSearchRun'
 import type { RotationSearchBase } from './rotationSearchSource'
 import {
   changedMembers,
@@ -808,8 +809,20 @@ export default function TeamBuildWorkspace({
   const shownTotal = teamShown ? teamShown.after.total : evaluation?.total
   const searchBase = mode === 'kqm' ? kqmSearchBase : teamSearchBase
   const searchBaseStale = mode === 'kqm' ? kqmBaseStale : teamBaseStale
+  const searchInput = useMemo(
+    () => ({
+      tab: mode === 'kqm' ? ('kqm' as const) : ('team' as const),
+      teamId,
+      base: searchBaseStale ? undefined : searchBase,
+      teamOpt,
+      attackStates: attackStatesNow,
+      rankingBonusStats: fightBuffsNow,
+      fight: searchFightNow,
+    }),
+    [mode, teamId, searchBase, searchBaseStale, teamOpt]
+  )
   const searchButton = useCallback<SearchButton>(
-    ({ text, names, setText, setOpener, saved, close }) => (
+    ({ text, names, setText, setOpener, saved }) => (
       <>
         <RotationCompareButton
           tab={mode === 'kqm' ? 'kqm' : 'team'}
@@ -826,27 +839,14 @@ export default function TeamBuildWorkspace({
           onApplied={setText}
         />
         <RotationSearchButton
-          tab={mode === 'kqm' ? 'kqm' : 'team'}
-          teamId={teamId}
+          {...searchInput}
           text={text}
           names={names}
-          base={searchBase}
-          teamOpt={teamOpt}
-          attackStates={attackStatesNow}
-          fight={searchFightNow}
           savedOverride={saved}
           onUse={(chosen, opener) => {
             setText(chosen)
             if (opener) setOpener(opener.opener, opener.counted)
           }}
-          onSetup={
-            mode === 'inventory' && attackCount
-              ? () => {
-                  close()
-                  setRunDialog(true)
-                }
-              : undefined
-          }
         />
       </>
     ),
@@ -856,8 +856,8 @@ export default function TeamBuildWorkspace({
       setTeamOpt,
       searchBase,
       searchBaseStale,
+      searchInput,
       mode,
-      attackCount,
     ]
   )
   // the rotation written as text (inline), and its writer dialog with Undo
@@ -872,6 +872,19 @@ export default function TeamBuildWorkspace({
     kqmOverrides: mode === 'kqm' ? kqmOverrides : undefined,
     searchButton,
   })
+  /** A rotation a search found, in the writer: to be played there and used */
+  const writeFound = (chosen: string, opener?: FoundOpener) => {
+    const rid = rotationIdOf(teamId, mode === 'kqm')
+    setRotationDraft(database, rid, chosen)
+    if (opener) {
+      setOpenerDraft(database, rid, opener.opener)
+      // (no opener is saved: counting one changes nothing until this one is used)
+      const timing = savedTimingOf(database, rid)
+      if (opener.counted && !timing.countOpener)
+        saveRotationTiming(database, rid, { ...timing, countOpener: true })
+    }
+    writer.openWriter()
+  }
   // (the rotation's time: at the end of the written rotation's line; without one, attacks entered by
   // hand, in the row below)
   // attacks entered by hand: who is on the field for them, by default
@@ -1326,6 +1339,16 @@ export default function TeamBuildWorkspace({
           // the first visit: how to start (write the rotation, or enter attacks by hand)
           <TeamOptimizeStart
             members={members.map((m) => m.characterKey)}
+            search={(tile) => (
+              <RotationSearchButton
+                {...searchInput}
+                text=""
+                names={memberNames}
+                onUse={writeFound}
+              >
+                {tile}
+              </RotationSearchButton>
+            )}
             onWrite={writer.openWriter}
             onTemplate={writer.openTemplate}
             onStarter={() => {
@@ -1400,35 +1423,11 @@ export default function TeamBuildWorkspace({
                   />
                   <RotationSearchButton
                     compact
-                    tab={mode === 'kqm' ? 'kqm' : 'team'}
-                    teamId={teamId}
+                    {...searchInput}
                     text={writtenRotation}
                     names={memberNames}
-                    base={searchBase}
-                    teamOpt={teamOpt}
-                    attackStates={attackStatesNow}
-                    fight={searchFightNow}
                     disabled={running}
-                    onSetup={
-                      mode === 'inventory' && attackCount
-                        ? () => setRunDialog(true)
-                        : undefined
-                    }
-                    onUse={(chosen, opener) => {
-                      const rid = rotationIdOf(teamId, mode === 'kqm')
-                      setRotationDraft(database, rid, chosen)
-                      if (opener) {
-                        setOpenerDraft(database, rid, opener.opener)
-                        // (no opener is saved: counting one changes nothing until this one is used)
-                        const timing = savedTimingOf(database, rid)
-                        if (opener.counted && !timing.countOpener)
-                          saveRotationTiming(database, rid, {
-                            ...timing,
-                            countOpener: true,
-                          })
-                      }
-                      writer.openWriter()
-                    }}
+                    onUse={writeFound}
                   />
                   <Box
                     aria-hidden

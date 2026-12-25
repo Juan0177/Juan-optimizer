@@ -3,17 +3,8 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { RotationCandidate, RotationScore } from '../rotationCandidate'
 import { rotationDiagnostics } from '../rotationDiagnostics'
-import {
-  diverseBeam,
-  rotationChanges,
-  rotationPlan,
-  simplestFirst,
-} from '../rotationDiversity'
-import {
-  allRotationEdits,
-  type RotationEditKinds,
-  rotationEdits,
-} from '../rotationEdits'
+import { plansFirst, rotationChanges, rotationPlan } from '../rotationDiversity'
+import { allRotationEdits, rotationEdits } from '../rotationEdits'
 import {
   buffOrderMove,
   cadenceMoves,
@@ -21,8 +12,6 @@ import {
   stallMoves,
 } from '../rotationMacroEdits'
 import type { RotationProfile } from '../rotationProfile'
-import type { RotationSearchProgress } from '../rotationSearch'
-import { searchRotations } from '../rotationSearch'
 
 const names = (keys: CharacterKey[]) =>
   keys.map((characterKey) => ({ characterKey, name: characterKey }))
@@ -201,7 +190,7 @@ describe('a kit’s two-action word', () => {
   })
 })
 
-describe('plans, and the rotations a round climbs from', () => {
+describe('a rotation’s plan', () => {
   const candidate = (text: string, estimate: number): RotationCandidate => ({
     text,
     estimate,
@@ -210,7 +199,6 @@ describe('plans, and the rotations a round climbs from', () => {
     er: {},
     warnings: [],
   })
-  const planOf = (c: RotationCandidate) => rotationPlan(words(c.text))
   it('a plan is the order and each member’s Burst cadence', () => {
     expect(
       rotationPlan(words('Bennett E Q -> HuTao E N2 CA Q -> Bennett'))
@@ -219,27 +207,18 @@ describe('plans, and the rotations a round climbs from', () => {
       rotationPlan(words('Bennett E Q -> HuTao E N2 CA Q'))
     )
   })
-  it('at most a few of one plan, the rest of the best when there are fewer plans', () => {
+  it('the best of each plan first, the rest of the best when there are fewer plans', () => {
     const pool = [
       candidate('Bennett E Q -> HuTao E N2 CA Q', 110),
       candidate('Bennett Q E -> HuTao E N2 CA Q', 109),
       candidate('Bennett E Q -> HuTao E N1 CA Q', 108),
       candidate('HuTao E N2 CA Q -> Bennett E Q', 100),
     ]
-    expect(diverseBeam(pool, 3, 2, planOf).map((c) => c.estimate)).toEqual([
-      110, 109, 100,
-    ])
-    expect(diverseBeam(pool, 4, 1, planOf).map((c) => c.estimate)).toEqual([
-      110, 100, 109, 108,
-    ])
-  })
-  it('of rotations tied with the best, the simplest first', () => {
-    const ranked = [
-      candidate('Bennett E Q -> HuTao E 3[N2 CA] N1 Q', 100.1),
-      candidate('Bennett E Q -> HuTao E 3[N2 CA] Q', 100),
-      candidate('Bennett E -> HuTao Q', 90),
-    ]
-    expect(simplestFirst(ranked, (c) => words(c.text))[0]).toBe(ranked[1])
+    const first = (count: number) =>
+      plansFirst(pool, count, team).map((c) => c.estimate)
+    expect(first(1)).toEqual([110])
+    expect(first(2)).toEqual([110, 100])
+    expect(first(3)).toEqual([110, 100, 109])
   })
   it('what a rotation changes from yours', () => {
     const changes = rotationChanges(
@@ -258,86 +237,5 @@ describe('plans, and the rotations a round climbs from', () => {
       { kind: 'attacks', characterKey: 'HuTao' },
       { kind: 'er', characterKey: 'Bennett', from: 180, to: 140 },
     ])
-  })
-})
-
-describe('the first round: the starts and the diagnosed moves', () => {
-  const members = names(['Bennett', 'HuTao'])
-  // (Bennett's Burst every 2nd frees time: 104; the start given is better still: 110)
-  const score = async (list: string[]) =>
-    list.map((text): RotationScore => {
-      const optional = /Bennett[^>]*Q\?/.test(text)
-      return {
-        dps: text.includes('4[N2 CA]') ? 110 : optional ? 104 : 100,
-        time: 20,
-        er: { Bennett: optional ? 120 : 180 },
-        warnings: [],
-        profile: profile({
-          field: { Bennett: 2, HuTao: 18 },
-          damage: { Bennett: 0.02, HuTao: 0.98 },
-          bursts: { Bennett: { seconds: 1.5, damage: 0.01 } },
-          buffs: { Bennett: 12 },
-          catches: {},
-        }),
-      }
-    })
-  it('plays them first, and the climb goes on from them', async () => {
-    const reports: RotationSearchProgress[] = []
-    const result = await searchRotations({
-      seed: 'Bennett E Q -> HuTao E 3[N2 CA] Q',
-      starts: ['Bennett E Q -> HuTao E 4[N2 CA] Q'],
-      members,
-      score,
-      deadline: Date.now() + 60_000,
-      maxRounds: 1,
-      onProgress: (p) => reports.push(p),
-    })
-    const first = reports.filter((p) => p.round === 1)
-    expect(first.every((p) => p.stage === 'macro')).toBe(true)
-    const played = first.at(-1)!.top.map((c) => c.text)
-    expect(played).toContain('Bennett E Q -> HuTao E 4[N2 CA] Q')
-    expect(played).toContain('Bennett E Q? -> HuTao E 3[N2 CA] Q')
-    expect(result.best[0].dps).toBe(110)
-    expect(reports.some((p) => p.stage === 'climb')).toBe(true)
-  })
-
-  it('plays only the starts that change what the search may change', async () => {
-    const played = async (kinds: Partial<RotationEditKinds>) => {
-      const texts = new Set<string>()
-      await searchRotations({
-        seed: 'Bennett E Q -> HuTao E 3[N2 CA] Q',
-        starts: [
-          'HuTao E 3[N2 CA] Q -> Bennett E Q',
-          'Bennett E Q -> HuTao E 4[N2 CA] Q',
-          'Bennett E Q -> HuTao E 3[N2 CA] Q -> Bennett E',
-          'Bennett Q -> HuTao E 3[N2 CA] Q',
-        ],
-        members,
-        score: async (list) => {
-          for (const t of list) texts.add(t)
-          return score(list)
-        },
-        deadline: Date.now() + 60_000,
-        maxRounds: 1,
-        kinds: { ...allRotationEdits, ...kinds },
-      })
-      return texts
-    }
-    // (player report: Order switched off, the search still offered another order)
-    const noOrder = await played({ order: false, visits: false })
-    expect(noOrder).not.toContain('HuTao E 3[N2 CA] Q -> Bennett E Q')
-    expect(noOrder).not.toContain(
-      'Bennett E Q -> HuTao E 3[N2 CA] Q -> Bennett E'
-    )
-    expect(noOrder).toContain('Bennett E Q -> HuTao E 4[N2 CA] Q')
-    const onlyOrder = await played({
-      visits: false,
-      attacks: false,
-      actions: false,
-      cadence: false,
-    })
-    expect(onlyOrder).toContain('HuTao E 3[N2 CA] Q -> Bennett E Q')
-    expect(onlyOrder).not.toContain('Bennett E Q -> HuTao E 4[N2 CA] Q')
-    expect(onlyOrder).not.toContain('Bennett Q -> HuTao E 3[N2 CA] Q')
   })
 })

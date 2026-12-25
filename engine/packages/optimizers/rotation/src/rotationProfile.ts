@@ -59,7 +59,7 @@ function elementShares(
 
 /**
  * A played rotation's profile: from its counted play (`rotations` of them), its field time, its
- * damage by member, talent and attack (`rotationDamage`'s, of `attacks`) and its Energy as the
+ * damage by member, talent and attack (`buildDamage`'s, of `attacks`) and its Energy as the
  * calculator reads it; for a fight (`fight`), its damage by element and what it does to the enemy
  */
 export function rotationProfile(

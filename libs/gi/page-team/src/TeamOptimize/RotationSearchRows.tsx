@@ -2,7 +2,6 @@ import type {
   FightScore,
   RotationCandidate,
   RotationScore,
-  TriedRotation,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   RotationMember,
@@ -20,10 +19,11 @@ import {
   useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { Arrow, mono } from './RotationInline'
 import { laneColor } from './RotationTimeline'
-import type { FoundOpener } from './rotationSearchFull'
+import type { FoundOpener } from './rotationSearchRun'
 import { focusSx, insetSx, numSx, tokens, type } from './ui'
 
 /** A rotation's fight against the tab's enemy (`fightObjective`) */
@@ -178,24 +178,34 @@ export function YourOpenerFound({
   )
 }
 
-/** A rotation (or first rotation) a search just played: its estimate's gain over yours */
-export type RecentTry = TriedRotation & { first: boolean }
+/** A rotation (or opener: `first`) a search just played */
+export interface RecentTry {
+  text: string
+  /** Its DPS, as the rotations found count it; undefined: it can't be kept */
+  dps?: number
+  /** …or its play ended early, too far behind the best */
+  low?: true
+  first?: boolean
+}
 
-/** How often a running search's lists refresh at most (ms) */
 /** The tries a phone shows (the rest on a wider screen) */
 const RECENT_PHONE = 3
-
+/** How often a running search's lists refresh at most (ms) */
 export const RECENT_MS = 100
 
-/** The rotations a search just played, newest first: their changes from yours and their gains */
+/** The rotations a search just played, newest first: with one of yours, their gains over it */
 export function RecentTried({
   recent,
   names,
+  from,
   yours,
 }: {
   recent: readonly RecentTry[]
   names: RotationMember[]
-  yours: readonly RotationWordStep[]
+  /** The rotation they change: what they change is marked */
+  from?: readonly RotationWordStep[]
+  /** Your rotation's DPS; undefined: there is none to compare with */
+  yours?: number
 }) {
   const { t } = useTranslation('page_team')
   return (
@@ -210,6 +220,7 @@ export function RecentTried({
           key={`${i}:${r.text}`}
           tried={r}
           names={names}
+          from={from}
           yours={yours}
           wide={i >= RECENT_PHONE}
         />
@@ -221,12 +232,14 @@ export function RecentTried({
 function RecentRow({
   tried,
   names,
+  from,
   yours,
   wide,
 }: {
   tried: RecentTry
   names: RotationMember[]
-  yours: readonly RotationWordStep[]
+  from?: readonly RotationWordStep[]
+  yours?: number
   /** Shown only on a wider screen */
   wide: boolean
 }) {
@@ -235,7 +248,8 @@ function RecentRow({
     () => rotationWords(tried.text, names),
     [tried.text, names]
   )
-  const { gain, kept } = tried
+  const { dps, low, first } = tried
+  const gain = yours && dps ? dps / yours - 1 : undefined
   return (
     <Box
       sx={{
@@ -245,10 +259,10 @@ function RecentRow({
         minWidth: 0,
       }}
     >
-      <Box sx={{ flex: 1, minWidth: 0, opacity: kept ? 0.9 : 0.5 }}>
+      <Box sx={{ flex: 1, minWidth: 0, opacity: dps ? 0.9 : 0.5 }}>
         <RotationView
           steps={steps}
-          from={tried.first ? undefined : yours}
+          from={first ? undefined : from}
           oneLine
           compact
         />
@@ -258,18 +272,19 @@ function RecentRow({
           ...type.label,
           ...numSx,
           whiteSpace: 'nowrap',
-          color:
-            gain === undefined || !kept
-              ? 'text.disabled'
-              : gain > 1e-4
-                ? 'success.main'
-                : 'text.secondary',
+          color: !dps
+            ? 'text.disabled'
+            : gain !== undefined && gain > 1e-4
+              ? 'success.main'
+              : 'text.secondary',
         }}
       >
-        {gain === undefined
-          ? t('teamOpt.search.triedNotPlayed', "didn't play")
-          : !kept
-            ? t('teamOpt.search.triedNotKept', "doesn't fit")
+        {!dps
+          ? low
+            ? t('teamOpt.search.triedLower', 'lower DPS')
+            : t('teamOpt.search.triedNotKept', "doesn't fit")
+          : gain === undefined
+            ? formatDamage(dps, true)
             : `${gain > 0 ? '+' : gain < 0 ? '−' : ''}${Math.abs(gain * 100).toFixed(1)}%`}
       </Typography>
     </Box>

@@ -65,6 +65,9 @@ export function writtenTeamReplay({
         | 'onPlay'
         | 'recordMeters'
         | 'burstEvery'
+        | 'samples'
+        | 'wantsEnergy'
+        | 'critContexts'
       > & {
         constellations?: Partial<Record<CharacterKey, number>>
       }
@@ -81,6 +84,9 @@ export function writtenTeamReplay({
     onPlay,
     recordMeters = !!onPlay,
     burstEvery = savedBurstEvery,
+    samples,
+    wantsEnergy,
+    critContexts,
   }) => {
     const teamConstellations = constellations
       ? { ...own.constellations, ...constellations }
@@ -101,6 +107,8 @@ export function writtenTeamReplay({
       calculate,
       burstEvery,
       recordMeters,
+      samples,
+      critContexts,
     }
     const { played, play } = includeEnergy
       ? simulateWrittenWithPlay(playArgs)
@@ -120,20 +128,9 @@ export function writtenTeamReplay({
         ? (teamOpt.attacks[k] ?? [])
         : (played.attacks[k] ?? [])
     const stalls = rotationWaits(sim, rotations).filter((s) => s.seconds >= 0.3)
-    const energyPlay =
-      includeEnergy &&
-      own.members.some((key) => isSacrificialWeapon(gear[key]?.weapon))
-        ? simulateWrittenWithPlay({
-            ...playArgs,
-            sacrificial: false,
-            timelineOnly: true,
-          })
-        : undefined
-    const energySim =
-      energyPlay?.played?.counted?.sim ?? energyPlay?.played?.sim
     const exactTime = sim.frames / 60 / rotations
     const field = fieldFrames(sim, own.members)
-    return {
+    const result = {
       attacks,
       rotationTime: Math.round(exactTime * 10) / 10,
       exactTime,
@@ -141,19 +138,32 @@ export function writtenTeamReplay({
       fieldTime: Object.fromEntries(
         own.members.map((k) => [k, (field.get(k) ?? 0) / 60 / rotations])
       ),
-      ...(includeEnergy && {
-        energy: writtenEnergy(
-          energySim ?? sim,
-          rotations,
-          playArgs,
-          played.fromStart === undefined,
-          tabStartsWithoutEnergy(database, teamId),
-          energyPlay ? energyPlay.play : play
-        ),
-        ...(energySim && {
-          energyRotationTime:
-            Math.round((energySim.frames / 60 / rotations) * 10) / 10,
-        }),
+    }
+    if (!includeEnergy || (wantsEnergy && !wantsEnergy(result))) return result
+    const energyPlay = own.members.some((key) =>
+      isSacrificialWeapon(gear[key]?.weapon)
+    )
+      ? simulateWrittenWithPlay({
+          ...playArgs,
+          sacrificial: false,
+          timelineOnly: true,
+        })
+      : undefined
+    const energySim =
+      energyPlay?.played?.counted?.sim ?? energyPlay?.played?.sim
+    return {
+      ...result,
+      energy: writtenEnergy(
+        energySim ?? sim,
+        rotations,
+        playArgs,
+        played.fromStart === undefined,
+        tabStartsWithoutEnergy(database, teamId),
+        energyPlay ? energyPlay.play : play
+      ),
+      ...(energySim && {
+        energyRotationTime:
+          Math.round((energySim.frames / 60 / rotations) * 10) / 10,
       }),
     }
   }

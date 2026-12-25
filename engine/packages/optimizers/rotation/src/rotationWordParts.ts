@@ -52,6 +52,42 @@ export function repeatOf(word: string, characterKey?: CharacterKey) {
   return { times: node.count, motif, inner: motif.join(' ') }
 }
 
+/** Words with their repeats played out: "CA CA" and "2[CA]" read the same */
+export const playedOut = (words: readonly string[]): string[] =>
+  words.flatMap((word) => {
+    const repeat = repeatOf(word)
+    if (!repeat) return [word]
+    const motif = playedOut(repeat.motif)
+    return Array.from({ length: repeat.times }, () => motif).flat()
+  })
+
+/** About how long an action takes, seconds, by the start of its word */
+const ROUGH_SECONDS: readonly [RegExp, number][] = [
+  [/^(CA|C\d*F?|[HL]?P)(?![a-z])/i, 0.8],
+  [/^J(?![a-z])/i, 0.5],
+  [/^D(?![a-z])/i, 0.35],
+  [/^[th]?E(?![a-z])/i, 0.8],
+  [/^Q(?![a-z])/i, 1.6],
+]
+
+/**
+ * About how long words take, seconds: only to write a turn about as long as another, or to repeat
+ * a combo about as long as the one it replaces (a search tries once more and once less too)
+ */
+export function roughSeconds(words: readonly string[]): number {
+  let seconds = 0
+  for (const word of words) {
+    const repeat = repeatOf(word)
+    const normal = /^N([1-6])/i.exec(word)
+    seconds += repeat
+      ? repeat.times * roughSeconds(repeat.motif)
+      : normal
+        ? 0.35 * Number(normal[1])
+        : (ROUGH_SECONDS.find(([start]) => start.test(word))?.[1] ?? 0)
+  }
+  return seconds
+}
+
 /** What words play, as the parser reads them (repeats played out, groups' actions included) */
 export const wordActions = (
   words: readonly string[],

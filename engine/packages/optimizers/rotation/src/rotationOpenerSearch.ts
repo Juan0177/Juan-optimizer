@@ -13,7 +13,7 @@ import type { RotationScore } from './rotationCandidate'
 import type { RotationEditKinds } from './rotationEdits'
 import { rotationEdits, rotationVocabulary } from './rotationEdits'
 import { rewriteBurstWord } from './rotationScenarios'
-import type { RotationScorer } from './rotationSearch'
+import type { RotationScorer } from './rotationSearchPool'
 
 /** Rounds an opener search climbs, at most, and the openers it climbs from each round */
 const OPENER_ROUNDS = 3
@@ -118,8 +118,7 @@ export async function searchOpeners({
   const loopSteps = rotationWords(text, members)
   const firstPlay = withoutLoopBack(loopSteps)
   const written = opener.trim() ? rotationWords(opener, members) : undefined
-  const fromSteps =
-    written ?? (fromLoop ? firstPlay : withoutBursts(loopSteps))
+  const fromSteps = written ?? (fromLoop ? firstPlay : withoutBursts(loopSteps))
   if (!fromSteps.length || stop()) return undefined
   const from = wordsRotationText(fromSteps)
   type Opener = { text: string; counted: boolean }
@@ -138,7 +137,7 @@ export async function searchOpeners({
     (
       await Promise.all(
         openers.map((o) =>
-          score([text], undefined, stop, o).then((s) => {
+          score([text], stop, o).then((s) => {
             onTrying?.(o.text, s[0])
             return s
           })

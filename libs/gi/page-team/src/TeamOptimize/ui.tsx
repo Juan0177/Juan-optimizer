@@ -702,7 +702,13 @@ export function Segmented<T extends string | number>({
           </ButtonBase>
         )
         return o.tip ? (
-          <SuspenseTooltip key={String(o.value)} arrow title={o.tip}>
+          // (it would keep the pointer off what it covers)
+          <SuspenseTooltip
+            key={String(o.value)}
+            arrow
+            disableInteractive
+            title={o.tip}
+          >
             <span style={{ display: 'grid' }}>{button}</span>
           </SuspenseTooltip>
         ) : (

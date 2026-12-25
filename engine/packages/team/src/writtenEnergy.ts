@@ -46,7 +46,8 @@ export function writtenEnergy(
   play?: SimulationResult
 ): RotationEnergy {
   const { members, constellations } = args.team
-  const crit = writtenAttackReader(args)
+  const crit =
+    args.critContexts === false ? undefined : writtenAttackReader(args)
   // A finite encounter can spend energy in an uncounted opener before the first counted loop. The
   // steady pace is checked on the whole run, Burst to Burst (see `trackEnergyRecharge`).
   let full = sim

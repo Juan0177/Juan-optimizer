@@ -1,0 +1,338 @@
+import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { describe, expect, it } from 'vitest'
+import type { RotationScore } from '../rotationCandidate'
+import { fieldHits, memberWords } from '../rotationEdits'
+import type { RotationProfile } from '../rotationProfile'
+import type { RotationSearchJob, WrittenRotation } from '../rotationRules'
+import { searchRules } from '../rotationRules'
+import {
+  mainCombo,
+  mainTurn,
+  partMoves,
+  rotationParts,
+  startRotations,
+  withFewerBursts,
+  withTurnOf,
+} from '../rotationStarts'
+import { rotationWorth } from '../rotationWorth'
+import { searchWith } from './searchWith'
+
+const names = (keys: readonly CharacterKey[]) =>
+  keys.map((characterKey) => ({ characterKey, name: characterKey }))
+const played = (
+  dps: number,
+  more: Partial<RotationScore> = {}
+): RotationScore => ({ dps, time: 20, er: {}, warnings: [], ...more })
+
+describe('what a search may write', () => {
+  const members = names(['HuTao', 'Bennett', 'Xingqiu'])
+  const text = 'Bennett E Q -> Xingqiu E Q -> HuTao E 4[N2 CA D] Q -> Bennett'
+  const steps = (own: string) => rotationWords(own, members)
+  const rules = (job: Partial<RotationSearchJob> = {}) =>
+    searchRules({
+      members,
+      main: 'HuTao',
+      starts: [text],
+      base: played(100),
+      ...job,
+    }).rules
+  const written = (own = text, score = played(100)): WrittenRotation => ({
+    text: own,
+    score,
+  })
+
+  it('everyone plays, and the main DPS attacks', () => {
+    const { allowed } = rules()
+    expect(allowed(steps(text))).toBe(true)
+    expect(allowed(steps('Bennett E Q -> HuTao E 4[N2 CA D] Q'))).toBe(false)
+    expect(allowed(steps('Bennett E Q -> Xingqiu E Q -> HuTao E Q'))).toBe(
+      false
+    )
+  })
+
+  it('a member a rotation was written without needn’t play', () => {
+    const own = 'Bennett E Q -> HuTao E 4[N2 CA D] Q'
+    const { allowed } = rules({ starts: [own], written: written(own) })
+    expect(allowed(steps('HuTao E 5[N2 CA D] Q -> Bennett E Q'))).toBe(true)
+  })
+
+  it('supports are on the field briefly, or as long as the rotation written has them', () => {
+    const long = 'Bennett E Q 4[N5] -> Xingqiu E Q -> HuTao E 4[N2 CA D] Q'
+    expect(fieldHits(memberWords(steps(long), 'Bennett'))).toBe(20)
+    expect(rules().allowed(steps(long))).toBe(false)
+    expect(rules().allowed(steps(text.replace('E Q ->', 'E Q N3 ->')))).toBe(
+      true
+    )
+    expect(
+      rules({ starts: [long], written: written(long) }).allowed(steps(long))
+    ).toBe(true)
+  })
+
+  const profile = (field: Partial<Record<CharacterKey, number>>) =>
+    ({
+      field,
+      damage: {},
+      bursts: {},
+      buffs: {},
+      catches: {},
+    }) as RotationProfile
+  it('the main DPS is the one on the field', () => {
+    const { value } = rules()
+    const own = (field: Partial<Record<CharacterKey, number>>) =>
+      value(played(100, { profile: profile(field) }), steps(text), false)
+    expect(own({ HuTao: 12, Bennett: 3, Xingqiu: 3 })).toBeGreaterThan(0)
+    // (under two fifths of the time, then with someone else on it for longer)
+    expect(own({ HuTao: 7, Bennett: 6, Xingqiu: 7 })).toBeUndefined()
+    expect(own({ HuTao: 9, Bennett: 10, Xingqiu: 1 })).toBeUndefined()
+    // (another swap time of one kept: its role was looked at)
+    expect(
+      value(
+        played(100, { profile: profile({ HuTao: 7, Bennett: 13 }) }),
+        steps(text),
+        true
+      )
+    ).toBeGreaterThan(0)
+  })
+
+  it('a rotation written with a main DPS seldom on the field may keep it so', () => {
+    const field = { HuTao: 5, Bennett: 9, Xingqiu: 6 }
+    const { value } = rules({
+      written: written(text, played(100, { profile: profile(field) })),
+    })
+    expect(
+      value(played(100, { profile: profile(field) }), steps(text), false)
+    ).toBeGreaterThan(0)
+    expect(
+      value(
+        played(100, { profile: profile({ ...field, HuTao: 3 }) }),
+        steps(text),
+        false
+      )
+    ).toBeUndefined()
+  })
+
+  it('no warnings but those the rotation written has', () => {
+    const warned = played(100, { warnings: ['a'] })
+    expect(rules().value(warned, steps(text), false)).toBeUndefined()
+    const { value } = rules({ written: { ...written(), warnings: ['a'] } })
+    expect(value(warned, steps(text), false)).toBeGreaterThan(0)
+    expect(
+      value(played(100, { warnings: ['a', 'b'] }), steps(text), false)
+    ).toBeUndefined()
+  })
+
+  it('the field is not handed to a support, however much that would deal', async () => {
+    const handed = (own: string) => /Bennett[^>]*N\d/.test(own)
+    const { best, plays } = await searchWith(
+      (play) =>
+        played(handed(play.text) ? 200 : 100 + play.text.length / 100, {
+          profile: profile(
+            handed(play.text)
+              ? { HuTao: 4, Bennett: 14, Xingqiu: 2 }
+              : { HuTao: 14, Bennett: 4, Xingqiu: 2 }
+          ),
+        }),
+      { job: { members, main: 'HuTao', starts: [text] } }
+    )
+    expect(plays.some((p) => handed(p.text))).toBe(true)
+    expect(best.length).toBeGreaterThan(1)
+    expect(best.some((c) => handed(c.text))).toBe(false)
+  })
+})
+
+describe('a search that may change only some things of the rotation written', () => {
+  const members = names(['HuTao', 'Bennett', 'Xingqiu'])
+  const text = 'Bennett E Q -> Xingqiu E Q -> HuTao E 4[N2 CA D] Q -> Bennett'
+  const none = {
+    order: false,
+    visits: false,
+    cadence: false,
+    attacks: false,
+    actions: false,
+  }
+  const search = (only: Partial<typeof none>, starts: string[] = []) =>
+    searchWith(() => played(100), {
+      job: {
+        members,
+        main: 'HuTao',
+        starts: [text, ...starts],
+        written: { text, score: played(100) },
+        only: { ...none, ...only },
+      },
+    })
+  const order = (own: string) =>
+    rotationWords(own, members).map((s) => s.characterKey)
+  const words = (own: string) =>
+    members.map(({ characterKey }) =>
+      memberWords(rotationWords(own, members), characterKey).join(' ')
+    )
+
+  it('its order: everyone plays the same as before', async () => {
+    const { plays } = await search({ order: true })
+    expect(new Set(plays.map((p) => p.text)).size).toBeGreaterThan(1)
+    for (const play of plays) expect(words(play.text)).toEqual(words(text))
+  })
+
+  it('its attacks: everyone plays in the same order', async () => {
+    const reordered = 'Xingqiu E Q -> Bennett E Q -> HuTao E 4[N2 CA D] Q'
+    const { plays } = await search({ attacks: true }, [reordered])
+    expect(new Set(plays.map((p) => p.text)).size).toBeGreaterThan(5)
+    for (const play of plays) expect(order(play.text)).toEqual(order(text))
+  })
+
+  it('its visits: a member may come back, with what it has', async () => {
+    const { plays } = await search({ visits: true })
+    const texts = new Set(plays.map((p) => p.text))
+    expect(texts).toContain(
+      'Bennett E Q -> Xingqiu E Q -> Bennett E -> HuTao E 4[N2 CA D] Q -> Bennett'
+    )
+    for (const own of texts)
+      expect(own.match(/\d*\[.*?\]|N\d|CA/g)).toEqual(['4[N2 CA D]'])
+  })
+
+  it('its Burst cadences: only how a Burst is used', async () => {
+    const { plays } = await search({ cadence: true })
+    const texts = new Set(plays.map((p) => p.text))
+    expect(texts.size).toBeGreaterThan(1)
+    // ("Q?", or none at all)
+    const without = (own: string) => own.replace(/ Q\??/g, '')
+    for (const own of texts) expect(without(own)).toBe(without(text))
+  })
+
+  it('nothing: only the rotation itself is played', async () => {
+    const { plays } = await search({})
+    expect([...new Set(plays.map((p) => p.text))]).toEqual([text])
+  })
+})
+
+describe('what a rotation is worth', () => {
+  const members = names(['HuTao', 'Bennett'])
+  const steps = (own: string) => rotationWords(own, members)
+  const short = steps('Bennett E Q -> HuTao E 4[N2 CA D] Q')
+
+  it('its DPS, a little less for each visit and word', () => {
+    const worth = rotationWorth(played(100), {})
+    expect(worth.dps(played(100))).toBe(100)
+    const own = worth.of(played(100), short)
+    const longer = worth.of(
+      played(100),
+      steps('Bennett E -> HuTao E 4[N2 CA D] -> Bennett Q -> HuTao Q')
+    )
+    expect(own).toBeLessThan(100)
+    expect(own).toBeGreaterThan(99.5)
+    expect(longer).toBeLessThan(own)
+    // (never enough to hide a better rotation)
+    expect(worth.of(played(101), short)).toBeGreaterThan(100)
+  })
+
+  it('less for an Energy need no build reaches, the further off the less', () => {
+    const worth = rotationWorth(played(100), { funded: { Bennett: 200 } })
+    const needs = (Bennett: number) => played(100, { er: { Bennett } })
+    expect(worth.short(needs(200))).toEqual({})
+    const [near, far] = [worth.short(needs(230)), worth.short(needs(300))]
+    expect(near.Bennett).toBeGreaterThan(0)
+    expect(far.Bennett).toBeGreaterThan(near.Bennett!)
+    expect(worth.dps(needs(300))).toBeLessThan(worth.dps(needs(230)))
+    // (one the rotation written has too is no reason against another)
+    const alike = rotationWorth(played(100), {
+      funded: { Bennett: 200 },
+      needs: { Bennett: 300 },
+    })
+    expect(alike.short(needs(300))).toEqual({})
+  })
+
+  it('what a play must deal at least is below what it must be worth', () => {
+    const worth = rotationWorth(played(100), {})
+    expect(worth.of(played(worth.least(90) - 1), short)).toBeLessThan(90)
+  })
+})
+
+describe('the rotations a team’s kits give', () => {
+  const members = names(['HuTao', 'Bennett', 'Xingqiu', 'Zhongli'])
+  const parts = rotationParts(members, 'HuTao')
+  const starts = startRotations(parts)
+
+  it('each has everyone, loops, and has the main DPS on the field the most', () => {
+    expect(starts.length).toBeGreaterThan(20)
+    expect(new Set(starts.map(wordsRotationText)).size).toBe(starts.length)
+    for (const steps of starts) {
+      for (const { characterKey } of members)
+        expect(memberWords(steps, characterKey).length).toBeGreaterThan(0)
+      expect(steps.at(-1)!.words).toEqual([])
+      expect(steps.at(-1)!.characterKey).toBe(steps[0].characterKey)
+      const hits = members.map((m) =>
+        fieldHits(memberWords(steps, m.characterKey))
+      )
+      expect(Math.max(...hits)).toBe(hits[0])
+    }
+  })
+
+  it('are the same whichever way the team is listed, whoever its main DPS', () => {
+    for (const main of ['Bennett', 'Xingqiu', 'Zhongli'] as const)
+      for (const steps of startRotations(rotationParts(members, main)))
+        expect(fieldHits(memberWords(steps, main))).toBeGreaterThan(0)
+  })
+
+  it('with fewer Bursts for members short of Energy: when ready, then none', () => {
+    const fewer = (text: string, short: readonly CharacterKey[]) => {
+      const steps = withFewerBursts(rotationWords(text, members), short)
+      return steps && wordsRotationText(steps)
+    }
+    const text =
+      'Bennett Q -> Xingqiu E Q -> Zhongli hE -> HuTao E Q/N1 8[N1 CA] -> Bennett'
+    const ready =
+      'Bennett Q? -> Xingqiu E Q? -> Zhongli hE -> HuTao E Q/N1 8[N1 CA] -> Bennett'
+    const without =
+      'Bennett E -> Xingqiu E -> Zhongli hE -> HuTao E Q/N1 8[N1 CA] -> Bennett'
+    expect(fewer(text, ['Bennett', 'Xingqiu'])).toBe(ready)
+    expect(fewer(ready, ['Bennett', 'Xingqiu'])).toBe(without)
+    expect(fewer(without, ['Bennett', 'Xingqiu', 'Zhongli'])).toBeUndefined()
+    // (one with a fallback of its own plays that)
+    expect(fewer(without, ['HuTao'])).toBe(
+      without.replace('Q/N1 8[N1 CA]', 'N1 8[N1 CA]')
+    )
+    // (a visit that was only a Burst goes where the member has another; its neighbours are joined)
+    expect(
+      fewer('Bennett E -> HuTao E N1 -> Bennett Q? -> HuTao 3[N1 CA]', [
+        'Bennett',
+      ])
+    ).toBe('Bennett E -> HuTao E N1 3[N1 CA]')
+  })
+
+  it('a whole visit is changed at once: a support’s, or the main DPS’s combo', () => {
+    const steps = rotationWords(
+      'Zhongli hE -> Bennett E Q -> Xingqiu E Q -> HuTao E 8[N1 CA] Q -> Zhongli',
+      members
+    )
+    const moves = partMoves(steps, parts)
+    const sorts = new Set(moves.map((m) => m.sort))
+    for (const sort of ['visit', 'combo', 'lead', 'repeats'])
+      expect(sorts).toContain(sort)
+    const texts = moves.map((m) => wordsRotationText(m.steps))
+    expect(texts).toContain(
+      'Zhongli hE -> Bennett Q E -> Xingqiu E Q -> HuTao E 8[N1 CA] Q -> Zhongli'
+    )
+    expect(texts).toContain(
+      'Zhongli hE -> Bennett E Q -> Xingqiu E Q -> HuTao E 10[N1 CA] Q -> Zhongli'
+    )
+  })
+
+  it('the main DPS’s turn is its visit with the most hits, and may be another rotation’s', () => {
+    const own = rotationWords(
+      'HuTao E -> Bennett E Q -> Xingqiu E Q -> HuTao 8[N1 CA] -> Zhongli E',
+      members
+    )
+    const other = rotationWords(
+      'Bennett E Q -> Xingqiu E Q -> Zhongli E -> HuTao E Q 6[N2 CA D]',
+      members
+    )
+    expect(mainTurn(own, 'HuTao')).toBe(3)
+    expect(mainCombo(own, 'HuTao')).toBe('N1 CA')
+    expect(mainCombo(other, 'HuTao')).toBe('N2 CA')
+    expect(withTurnOf(own, other, 'HuTao').map(wordsRotationText)).toEqual([
+      'HuTao E -> Bennett E Q -> Xingqiu E Q -> HuTao E Q 6[N2 CA D] -> Zhongli E',
+      'HuTao E -> Bennett E Q -> Xingqiu E Q -> HuTao 6[N2 CA D] -> Zhongli E',
+    ])
+  })
+})

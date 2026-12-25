@@ -116,6 +116,9 @@ export function writtenKqmReplay({
     recordMeters = !!onPlay,
     burstEvery = savedBurstEvery,
     part,
+    samples = KQM_SAMPLES,
+    wantsEnergy,
+    critContexts,
   }) => {
     const worn = WornGear.of(gear)
     const playArgs = {
@@ -131,8 +134,9 @@ export function writtenKqmReplay({
       freezeImmune,
       innateAura,
       zeroEnergy,
-      samples: KQM_SAMPLES,
+      samples,
       recordMeters,
+      critContexts,
     }
     // (written but nothing to play: an error, not the attacks Team optimize played)
     const playWritten = (args: typeof playArgs & Partial<WrittenOptions>) => {
@@ -202,11 +206,13 @@ export function writtenKqmReplay({
             ...a,
             hits: a.hits / counted,
           }))
+    const result = { attacks, ...kqmPlayTimes(played.sim, counted, keys) }
+    if (wantsEnergy && !wantsEnergy(result))
+      return { ...result, ...whole.asked() }
     const { start, frames, swaps, actions, stalls, stallSpans, resetsCame } =
       played.sim
     return {
-      attacks,
-      ...kqmPlayTimes(played.sim, counted, keys),
+      ...result,
       ...(halved && {
         half: {
           buffs: attackBuffs(played.sim, played.own, played.explicitGear),
