@@ -147,6 +147,27 @@ describe('service worker', () => {
       [text, { body: 'text', type: 'application/json' }],
     ])
 
+  it('asks once more for a file that failed to come', async () => {
+    const live = site()
+    const get = live.get.bind(live)
+    let fails = 1
+    live.get = (path) => (fails-- > 0 ? undefined : get(path))
+    const sw = worker(browser(), live)
+    expect(await sw.file(app)).toBe('app')
+    expect(sw.asked).toEqual([app, app])
+    fails = 2
+    await expect(sw.file(team)).rejects.toThrow('offline')
+    expect(await sw.file(team)).toBe('team')
+  })
+
+  it('asks the network when the cache can not be read', async () => {
+    const user = browser()
+    user.caches.open = async () => {
+      throw new Error('no cache')
+    }
+    expect(await worker(user, site()).file(app)).toBe('app')
+  })
+
   it('asks once for a file that never changes, over several deploys', async () => {
     const user = browser()
     const live = site()

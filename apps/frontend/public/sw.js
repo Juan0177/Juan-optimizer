@@ -69,11 +69,20 @@ function fetchAndStore(cache, req, event, request = fetch(req), stamps = {}) {
   return response
 }
 
+/** Asked for once more when it fails: a page that misses one of its scripts doesn't start */
+const fetchTwice = (req) => fetch(req).catch(() => fetch(req))
+
 async function cacheFirst(req, event) {
-  const files = await caches.open(FILES)
-  // (or in the cache of an earlier build, not moved yet: see `tidy`)
-  const hit = (await files.match(req)) ?? (await caches.match(req))
-  if (!hit) return fetchAndStore(files, req, event)
+  let files
+  let hit
+  try {
+    files = await caches.open(FILES)
+    // (or in the cache of an earlier build, not moved yet: see `tidy`)
+    hit = (await files.match(req)) ?? (await caches.match(req))
+  } catch {
+    return fetchTwice(req)
+  }
+  if (!hit) return fetchAndStore(files, req, event, fetchTwice(req))
   // A text fetched while a deploy was being published may be the one before, under the new version:
   // asked for once more, at its second use
   if (isText(new URL(req.url)) && !hit.headers.has(CHECKED)) {
