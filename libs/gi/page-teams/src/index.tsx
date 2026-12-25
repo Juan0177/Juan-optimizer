@@ -83,6 +83,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import type { TeamGroup } from './TeamOrder'
 import { groupTeams, moveTeam, savedTeamOrder } from './TeamOrder'
 import { sortTeamIds, teamFilterConfigs } from './TeamSort'
+import { useCurrentDps } from './useCurrentDps'
 import { useTeamDrag } from './useTeamDrag'
 
 const NO_MEMBERS = [undefined, undefined, undefined, undefined]
@@ -217,7 +218,10 @@ export default function PageTeams() {
     return { visibleBaseIds: visible, hiddenVersionCount: hidden }
   }, [teamsDirty, database, showVersions])
   const totalTeamNum = visibleBaseIds.length
+  const currentDps = useCurrentDps(visibleBaseIds, sortType === 'currentDps')
   const groups = useMemo((): TeamGroup[] => {
+    // (the DPS worked out meanwhile are read from it too: once all are there)
+    void currentDps.settled
     const ids =
       // (the player's own order is read from the database: again once it changes)
       teamOrder &&
@@ -244,6 +248,7 @@ export default function PageTeams() {
     ascending,
     teamOrder,
     groupByOnField,
+    currentDps.settled,
   ])
   const lists = useMemo(() => groups.map(({ ids }) => ids), [groups])
   const filteredTeamIds = useMemo(() => lists.flat(), [lists])
@@ -304,6 +309,9 @@ export default function PageTeams() {
           bgt="light"
           row={listView}
           showCost={sortType === 'teamCost'}
+          showCurrentDps={
+            sortType === 'currentDps' && (currentDps.working ? 'working' : true)
+          }
           handle={
             ownOrder && (
               <MoveHandle
@@ -328,6 +336,8 @@ export default function PageTeams() {
       sortType,
       ownOrder,
       handleProps,
+      currentDps.found,
+      currentDps.working,
     ]
   )
 

@@ -378,6 +378,7 @@ export class TeamDataManager extends DataManager<
     const removed = super.remove(key, notify)
     if (removed) {
       this.database.teamOptResults?.setRun(key, undefined)
+      this.database.teamOptResults?.setCurrent(key, undefined)
       this.database.teamKqmResults?.setRun(key, undefined)
       this.database.teamKqmResults?.setSummary(key, undefined)
       // (its versions stay, as teams of their own)

@@ -55,6 +55,7 @@
     "main": "ATK",
     "sub": "Secondary stat",
     "teamOptDps": "Team optimize DPS",
+    "currentDps": "Current builds’ DPS",
     "teamCost": "Team cost",
     "custom": "Your order"
   },

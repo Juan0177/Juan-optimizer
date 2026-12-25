@@ -17,9 +17,19 @@ function setup() {
       talent: { auto: 9, skill: 9, burst: 9 },
       constellation: 0,
     })
-  const add = (name: string, keys = members) =>
+  const add = (name: string, keys = members, attacks = 1) =>
     database.teams.new({
       name,
+      teamOpt: {
+        ...initTeamOpt(),
+        attacks: {
+          [members[0]]: Array.from({ length: attacks }, () => ({
+            path: ['skill', 'dmg'],
+            hits: 1,
+            hitMode: 'avgHit',
+          })),
+        },
+      },
       loadoutData: keys.map((k) => ({
         teamCharId: database.teamChars.new(k),
       })) as LoadoutDatum[],
@@ -40,7 +50,10 @@ function setup() {
         after: { total },
       },
     } as never)
-  const names = (sortType: 'name' | 'lastEdit' | 'teamOptDps', asc = false) =>
+  const names = (
+    sortType: 'name' | 'lastEdit' | 'teamOptDps' | 'currentDps',
+    asc = false
+  ) =>
     sortTeamIds(database, database.teams.keys, sortType, asc).map(
       (id) => database.teams.get(id)!.name
     )
@@ -95,6 +108,30 @@ describe('Teams page: sort by Team optimize’s last result', () => {
     expect(names('teamOptDps')).toEqual(['one', 'two'])
     database.teamOptResults.setRun(one, undefined)
     expect(names('teamOptDps', true)).toEqual(['two', 'one'])
+  })
+
+  it('sorts by the current builds’ DPS on its own, teams without one last', () => {
+    const { database, add, run, names } = setup()
+    const current = (id: string, total: number, keys = members, time = 20) =>
+      database.teamOptResults.setCurrent(id, {
+        total,
+        rotationTime: time,
+        members: keys,
+      })
+    const low = add('low')
+    const high = add('high')
+    current(low, 2_000_000)
+    current(high, 3_000_000)
+    current(add('short'), 2_500_000, members, 10)
+    current(add('other members'), 9_000_000, ['Mitya', 'Danica'])
+    run(add('only a result'), 9_000_000)
+    run(low, 9_000_000)
+    // (its rotation is gone since)
+    current(add('no rotation', members, 0), 9_000_000)
+    const rest = ['no rotation', 'only a result', 'other members']
+    expect(names('currentDps')).toEqual(['short', 'high', 'low', ...rest])
+    expect(names('currentDps', true)).toEqual(['low', 'high', 'short', ...rest])
+    expect(names('teamOptDps').slice(0, 2)).toEqual(['low', 'only a result'])
   })
 
   it('leaves the given list as it was', () => {

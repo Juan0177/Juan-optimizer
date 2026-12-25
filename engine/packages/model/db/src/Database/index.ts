@@ -6,6 +6,7 @@ export type {
   DBImportOptions,
   ITeamKqmResultsEntry,
   ITeamOptResultsEntry,
+  TeamCurrentDps,
   TeamKqmRunSummary,
   TeamKqmSavedRun,
   TeamOptSavedRun,

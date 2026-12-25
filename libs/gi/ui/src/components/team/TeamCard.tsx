@@ -57,6 +57,7 @@ import {
 import { defaultLoadoutNumber, LoadoutName } from '../character/LoadoutName'
 import { CharacterName } from '../character/Trans'
 import { WeaponName } from '../weapon/WeaponTrans'
+import { hasRotation } from './currentDps'
 import { TeamOptimizeIcon, TheorycraftIcon } from './icons'
 import {
   darkChip,
@@ -97,14 +98,15 @@ const sameMembers = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && [...a].sort().join() === [...b].sort().join()
 
 /**
- * A team's DPS as its last Team optimize result and its last KQM run found it, each while the
- * team still has the members it ran with (a run without a rotation's length: none)
+ * A team's DPS as its last Team optimize result and its last KQM run found it, and with the builds
+ * it had when it was last open; each while the team still has the members it was found with (a
+ * rotation without a length: none)
  */
 export function teamDps(
   database: ReturnType<typeof useDatabase>,
   teamId: string,
   members: readonly string[]
-): { teamOpt?: number; kqm?: number } {
+): { teamOpt?: number; kqm?: number; current?: number } {
   const dpsOf = (
     summary:
       | { total: number; rotationTime?: number; members: readonly string[] }
@@ -116,6 +118,9 @@ export function teamDps(
   return {
     teamOpt: dpsOf(database.teamOptResults.getSummary(teamId)),
     kqm: dpsOf(database.teamKqmResults.getSummary(teamId)),
+    current: hasRotation(database, teamId)
+      ? dpsOf(database.teamOptResults.getCurrent(teamId))
+      : undefined,
   }
 }
 
@@ -265,6 +270,7 @@ export function TeamCard({
   bgt,
   row = false,
   showCost = false,
+  showCurrentDps = false,
   handle,
   onMoveMembers,
 }: {
@@ -274,6 +280,8 @@ export function TeamCard({
   row?: boolean
   /** What it costs in limited 5★ copies, beside its name */
   showCost?: boolean
+  /** Its DPS with its current builds beside its name (`working`: about to be, where it has none) */
+  showCurrentDps?: boolean | 'working'
   /** Before the name: what moves the card in a list */
   handle?: ReactNode
   /** Its members can be moved: they are now in this order (false: they can't be) */
@@ -418,6 +426,13 @@ export function TeamCard({
                     </Box>
                   </Tooltip>
                 )}
+                {showCurrentDps && !!memberKeys.length && (
+                  <CurrentDps
+                    dps={dps.current}
+                    rotation={hasRotation(database, teamId)}
+                    working={showCurrentDps === 'working'}
+                  />
+                )}
                 {cost && (
                   <BootstrapTooltip
                     placement="top"
@@ -543,6 +558,49 @@ export function TeamCard({
         )}
       </Box>
     </CardThemed>
+  )
+}
+
+/** A team's DPS with its current builds, or why there is none */
+function CurrentDps({
+  dps,
+  rotation,
+  working,
+}: {
+  dps: number | undefined
+  rotation: boolean
+  working: boolean
+}) {
+  const { t } = useTranslation('page_teams')
+  if (dps === undefined && rotation && !working) return null
+  const [text, tip] =
+    dps !== undefined
+      ? [
+          t('card.currentDps', {
+            defaultValue: 'Current {{dps}}',
+            dps: compactDps(dps),
+          }),
+          t('card.currentDpsTip', 'DPS with the builds the team has now'),
+        ]
+      : rotation
+        ? [t('card.currentDpsWorking', 'Current …'), undefined]
+        : [
+            t('card.noRotation', 'No rotation'),
+            t(
+              'card.noRotationTip',
+              'Write its rotation in Team optimize to see its DPS'
+            ),
+          ]
+  return (
+    <Tooltip placement="top" title={tip}>
+      <Box
+        component="span"
+        data-team-current-dps=""
+        sx={{ ...chipSx, ...(dps !== undefined && { color: 'text.primary' }) }}
+      >
+        {text}
+      </Box>
+    </Tooltip>
   )
 }
 

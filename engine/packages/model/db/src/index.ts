@@ -64,6 +64,7 @@ export type {
   TeamEnergyTimeline,
   TeamEnergyTrace,
   TeamFightSettings,
+  TeamCurrentDps,
   TeamKqmRunSummary,
   TeamKqmSavedRun,
   TeamOpt,

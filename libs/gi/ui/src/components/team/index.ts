@@ -1,3 +1,4 @@
+export * from './currentDps'
 export * from './icons'
 export * from './MoveGrip'
 export * from './TeamCard'

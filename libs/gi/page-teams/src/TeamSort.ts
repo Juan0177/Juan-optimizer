@@ -15,16 +15,22 @@ const teamSortMap: Record<Exclude<TeamSortKey, 'custom'>, SortValueKey[]> = {
   name: ['name', 'lastEdit'],
   lastEdit: ['lastEdit'],
   teamOptDps: ['hasFigure', 'figure', 'name'],
+  currentDps: ['hasFigure', 'figure', 'name'],
   teamCost: ['hasFigure', 'figure', 'name'],
 }
+type FigureSort = 'teamOptDps' | 'currentDps' | 'teamCost'
+const isFigureSort = (sortType: TeamSortKey): sortType is FigureSort =>
+  sortType === 'teamOptDps' ||
+  sortType === 'currentDps' ||
+  sortType === 'teamCost'
 /** Kept in the same order whether the list goes up or down: teams without a figure stay last */
 const fixedOrder: SortValueKey[] = ['hasFigure', 'name']
 
-/** What a team is sorted by: its DPS where Team optimize has one, its cost once it has members */
+/** What a team is sorted by: its DPS where it has one, its cost once it has members */
 function figureOf(
   database: ArtCharDatabase,
   teamId: string,
-  sortType: 'teamOptDps' | 'teamCost'
+  sortType: FigureSort
 ): number | undefined {
   const members = teamMemberKeys(
     database,
@@ -32,6 +38,8 @@ function figureOf(
   )
   if (sortType === 'teamOptDps')
     return teamDps(database, teamId, members).teamOpt
+  if (sortType === 'currentDps')
+    return teamDps(database, teamId, members).current
   return members.length ? teamCost(database, teamId).total : undefined
 }
 
@@ -46,7 +54,7 @@ export function sortTeamIds(
     const listed = new Set(teamIds)
     return savedTeamOrder(database).filter((id) => listed.has(id))
   }
-  const byFigure = sortType === 'teamOptDps' || sortType === 'teamCost'
+  const byFigure = isFigureSort(sortType)
   const figures = new Map<string, number>()
   if (byFigure)
     for (const id of teamIds) {
