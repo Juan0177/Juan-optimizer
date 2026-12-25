@@ -4,20 +4,21 @@ import type { ButtonBaseProps } from '@mui/material'
 import { ButtonBase, Tooltip } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
+export const draggedMemberStyles = {
+  position: 'relative',
+  zIndex: 2,
+  cursor: 'grabbing',
+  transition: 'none',
+  borderColor: giTokens.hairlineStrong,
+  boxShadow: '0 12px 28px rgba(0, 0, 0, 0.55)',
+  // (nothing in it is under the pointer: no tooltip lies over the others)
+  '& > *': { pointerEvents: 'none' },
+  // (the press would stay lit all the way)
+  '& > .MuiTouchRipple-root': { display: 'none' },
+} as const
 /** How the members of a party with `useMemberDrag`'s props look while one is dragged */
 export const partyMoveSx = {
-  '&& > [data-dragged]': {
-    position: 'relative',
-    zIndex: 2,
-    cursor: 'grabbing',
-    transition: 'none',
-    borderColor: giTokens.hairlineStrong,
-    boxShadow: '0 12px 28px rgba(0, 0, 0, 0.55)',
-    // (nothing in it is under the pointer: no tooltip lies over the others)
-    '& > *': { pointerEvents: 'none' },
-    // (the press would stay lit all the way)
-    '& > .MuiTouchRipple-root': { display: 'none' },
-  },
+  '&& > [data-dragged]': draggedMemberStyles,
 } as const
 
 /** What moves a team or a member in its list: dragged, or with the arrow keys while in focus */
