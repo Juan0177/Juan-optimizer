@@ -192,9 +192,12 @@ function withoutBurstLoops(steps: RotationStep[]): RotationStep[] {
 
 /**
  * The first rotation from no Energy: the steps without their Bursts, a member with nothing else to do
- * left out
+ * left out (juanlab, `loops`: and without the "{while …}" blocks that need them, `withoutBurstLoops`)
  */
-function withoutOpeningBursts(steps: RotationStep[]): RotationStep[] {
+function withoutOpeningBursts(
+  steps: RotationStep[],
+  loops = false
+): RotationStep[] {
   const strip = (actions: RotationAction[]): RotationAction[] => {
     const omittedGroups = new Set<number>()
     return actions.flatMap((a) => {
@@ -224,7 +227,7 @@ function withoutOpeningBursts(steps: RotationStep[]): RotationStep[] {
       ]
     })
   }
-  return withoutBurstLoops(steps).flatMap((step) => {
+  return (loops ? withoutBurstLoops(steps) : steps).flatMap((step) => {
     if (!step.actions.length) return [step]
     const actions = strip(step.actions)
     return actions.length ? [{ ...step, actions }] : []
@@ -262,6 +265,7 @@ function prepareWritten({
   burstEvery,
   withoutBursts,
   startingEmpty,
+  stygianOpening,
   timelineOnly,
   recordMeters,
   sacrificial = true,
@@ -275,11 +279,13 @@ function prepareWritten({
   kqm?: boolean
   /** Its Bursts left out (a fight that starts with no energy: its first rotation) */
   withoutBursts?: boolean
+  /** Prep a non-burst opener if none was written. Check the first loop too when estimating ER. */
+  startingEmpty?: 'first' | 'checks'
   /**
-   * Prep a non-burst opener if none was written. Check the first loop too when estimating ER.
-   * 'replay' (juanlab): only that opener, for a play that follows the Energy itself
+   * juanlab: the first rotation of the Stygian Onslaught page's fights: from no Energy a written
+   * opener loses its Bursts too, and a "{while …}" that needs one is left out (only that page)
    */
-  startingEmpty?: 'first' | 'checks' | 'replay'
+  stygianOpening?: boolean
   /** Only shown on a timeline: no attacks worked out */
   timelineOnly?: boolean
   recordMeters?: boolean
@@ -360,12 +366,12 @@ function prepareWritten({
   const emptyStart =
     zeroEnergy ??
     (!!startingEmpty || tabStartsWithoutEnergy(database, teamId, kqm))
-  // (juanlab: from no Energy the first rotation never has its Bursts, a written one's either:
-  // nobody waits for them)
-  if (emptyStart && rotation.opener?.length)
-    rotation.opener = withoutOpeningBursts(rotation.opener)
+  // (juanlab, Stygian Onslaught page only: from no Energy the first rotation never has its Bursts, a
+  // written one's either: nobody waits for them)
+  if (stygianOpening && emptyStart && rotation.opener?.length)
+    rotation.opener = withoutOpeningBursts(rotation.opener, true)
   if (startingEmpty && !rotation.opener?.length)
-    rotation.opener = withoutOpeningBursts(rotation.steps)
+    rotation.opener = withoutOpeningBursts(rotation.steps, stygianOpening)
   if (
     !rotation.steps.length ||
     (startingEmpty === 'first' && !rotation.opener?.length)
@@ -382,9 +388,7 @@ function prepareWritten({
   const openerCounted =
     !!rotation.opener?.length &&
     (startingEmpty === 'first' ||
-      ((startingEmpty === 'checks' || startingEmpty === 'replay') &&
-        !!first &&
-        !opener.trim()) ||
+      (startingEmpty === 'checks' && !!first && !opener.trim()) ||
       openerIsCounted(timing))
   // (a Burst every Nth rotation: written rotations played as copies, timing edits kept per copy,
   // each copy a rotation: the steady pace's 4, the last 2 counted, a Burst every 3rd or rarer
@@ -490,9 +494,7 @@ function prepareWritten({
       nth && { countCopies: true, keepLast: paceCounted }),
     // (the first few from no Energy: only the opener can't afford an optional Burst)
     skipOptionalBursts:
-      startingEmpty === 'replay' || (startingEmpty === 'checks' && first)
-        ? 'opener'
-        : !!startingEmpty,
+      startingEmpty === 'checks' && first ? 'opener' : !!startingEmpty,
     auraTimeline,
     recordMeters,
     sacrificial,

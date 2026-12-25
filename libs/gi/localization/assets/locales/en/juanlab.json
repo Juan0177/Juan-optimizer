@@ -170,6 +170,7 @@
           {
             "kind": "juanlab",
             "items": [
+              "The **first rotation without Bursts** from no Energy only applies on the **Stygian Onslaught** page. Team optimize, the Team tab, the Energy Recharge asked for and the Energy timeline count the first rotation's Bursts again, and both pages show the same DPS.",
               "The **side menu** uses Stellar's new, faster menu, and the pages' column takes its width into account.",
               "The **Stygian Onslaught** page stays among the site's pages with the new page loading.",
               "7 new texts translated into Italian (sorting by current DPS and the notice for browsers that are too old)."

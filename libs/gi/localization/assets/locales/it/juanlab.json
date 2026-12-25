@@ -170,6 +170,7 @@
           {
             "kind": "juanlab",
             "items": [
+              "La **prima rotazione senza Tripudi** quando si parte senza Energia vale solo nella pagina del **Regno oscuro**. Ottimizza squadra, la scheda Squadra, la Ricarica energia richiesta e la linea del tempo dell'Energia contano di nuovo i Tripudi della prima rotazione, e le due pagine mostrano lo stesso DPS.",
               "Il **menu laterale** usa il nuovo menu più veloce di Stellar, e la colonna delle pagine tiene conto della sua larghezza.",
               "La pagina del **Regno oscuro** resta tra le pagine del sito con il nuovo caricamento delle pagine.",
               "7 nuovi testi tradotti in italiano (ordinamento per DPS attuale e avviso per i browser troppo vecchi)."

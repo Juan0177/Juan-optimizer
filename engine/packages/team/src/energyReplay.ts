@@ -63,7 +63,6 @@ export interface EnergyReplay {
  * the Energy), up to `SKILLS_AGAIN` times, when that Skill gives Energy. A steady play from a full
  * gauge holds only the Bursts of its counted rotations, the ones the ER calculator checks. An
  * optional Burst ("Q?") short of Energy, in any rotation, is left out instead, as one not ready.
- * From no Energy the first rotation has no Bursts at all.
  */
 export async function replayWithEnergy(
   args: WrittenOptions,
@@ -116,8 +115,6 @@ export async function replayWithEnergy(
         energySkills: skills,
         energySkips: skips,
         zeroEnergy: energy.empty,
-        // (juanlab: the first rotation without its Bursts, not waiting for them)
-        ...(energy.empty && { startingEmpty: 'replay' as const }),
       },
       isCancelled
     )

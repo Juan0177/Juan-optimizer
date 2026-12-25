@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-25 20:10 +00:00 · pending · team: the first rotation without Bursts from no Energy (a written opener's, the "while" that waits for one) is the Stygian Onslaught page's only (`stygianOpening`, `playedApplications(…, stygian)`), as is the Wolf's `FightCycle.opening`; `replayWithEnergy` no longer plays it (`startingEmpty: 'replay'` is gone), so Team optimize and the Team tab show the same Team DPS (teamDps.test).
 - 2026-12-25 16:13 +00:00 · pending · team: from no Energy the first rotation never has a Burst nor waits for one, a written opener's too (`withoutOpeningBursts`): a "while" waiting for a Burst is left out, and the Energy timeline starts with that rotation.
 - 2026-12-25 16:13 +00:00 · pending · fight: the Glacial Wolf's ward counts the first rotation's own Swirls (`FightCycle.opening`), the loop from its end.
 - 2026-12-25 15:43 +00:00 · pending · fight: the Battle-Hardened Glacial Wolf's fight (`bosses/wolf.ts`): its spirit's ward, worn down by the rotation's Pyro and Electro Swirls (`FightCycle.swirls`), its backlash and paralysis.

@@ -73,16 +73,20 @@ export type ApplicationsArgs = Pick<
 /**
  * `useRotationApplications` outside a page: the rotation played at its steady pace and, after
  * `pause`, its first one from no energy. Nothing to play, or cancelled: undefined. Throws when it
- * cannot be played
+ * cannot be played. juanlab, `stygian` (the Stygian Onslaught page only): the first rotation from no
+ * Energy loses a written opener's Bursts too (`stygianOpening`), and its own Swirls count against
+ * the Glacial Wolf's ward (`FightCycle.opening`)
  */
 export async function playedApplications(
   args: ApplicationsArgs,
   isCancelled: () => boolean,
-  pause?: () => Promise<void>
+  pause?: () => Promise<void>,
+  stygian = false
 ): Promise<FightApplications | undefined> {
   const played = await simulateWrittenAsync(
     {
       ...args,
+      stygianOpening: stygian,
       openerWarning: (warning) => warning,
       // (applications only: a few samples are enough)
       samples: 4,
@@ -110,6 +114,7 @@ export async function playedApplications(
       repeats: 1,
       keep: 'all',
       startingEmpty: 'first',
+      stygianOpening: stygian,
     },
     isCancelled
   )
@@ -119,7 +124,8 @@ export async function playedApplications(
   const { cycle } = applicationsOf(opening.sim.hits, span, 0, opening.sim)
   return {
     ...base,
-    ...(base.cycle &&
+    ...(stygian &&
+      base.cycle &&
       cycle && {
         cycle: {
           ...base.cycle,

@@ -1,6 +1,5 @@
 /**
- * From no Energy the first rotation has no Bursts, an automatic opener's or (juanlab) a written one's:
- * nobody waits for them
+ * An automatic opener omits Bursts. A written opener can require a Burst at a particular time.
  */
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import {
@@ -136,6 +135,18 @@ describe('the first rotation from no energy', () => {
     ).toBe(true)
     expect(opening.sim!.actions.some((a) => a.text === 'Q')).toBe(false)
   })
+  it('plays the explicit zero-Energy opener instead of stripping its required Burst', () => {
+    const opening = simulateWritten({
+      ...playArgs,
+      text: 'Bennett N1 W10',
+      opener: 'Bennett E W2 Q',
+      startingEmpty: 'first',
+      repeats: 1,
+    })
+    expect(opening?.sim?.actions.map((a) => a.text)).toEqual(['E', 'Q'])
+  })
+
+  // juanlab: the Stygian Onslaught page's fights (`stygianOpening`) only
   const written = (opener: string, team: CharacterKey[] = MEMBERS) => {
     const names = team.map((characterKey) => ({
       characterKey,
@@ -154,6 +165,7 @@ describe('the first rotation from no energy', () => {
       text: `${team[0]} N1`,
       opener,
       startingEmpty: 'first',
+      stygianOpening: true,
       repeats: 1,
       keep: 'all',
     })!.sim!
@@ -161,14 +173,14 @@ describe('the first rotation from no energy', () => {
   const actionsOf = (sim: ReturnType<typeof written>) =>
     sim.actions.map((a) => `${a.characterKey} ${a.text}`)
 
-  it('leaves the Bursts of a written opener out too, and passes on to the next member', () => {
+  it('on the Stygian Onslaught page, leaves the Bursts of a written opener out too, and passes on to the next member', () => {
     const sim = written('Bennett E Q N1 -> Sucrose Q -> Bennett N1')
     expect(actionsOf(sim)).toEqual(['Bennett E', 'Bennett N1', 'Bennett N1'])
     // (nothing waited for)
     expect(sim.stalls ?? {}).toEqual({})
   })
 
-  it('does not go round a "while" that waits for a Burst', () => {
+  it('on the Stygian Onslaught page, does not go round a "while" that waits for a Burst', () => {
     const sim = written(
       'Bennett E -> {while !.bennett.burst.ready: Bennett N1} -> Bennett Q -> Sucrose N1'
     )
@@ -203,25 +215,49 @@ describe('the first rotation from no energy', () => {
   it.each([
     'average',
     'timed',
-  ] as const)('asks no %s ER for a Burst of the first rotation', (method) => {
+  ] as const)('raises %s ER to the opener requirement for a custom enemy', (method) => {
+    // (two Skills' particles before its Burst: 470.6%, which a build can have)
     const text = 'Bennett E W6 E W6 E W2 Q W12 -> Sucrose N1'
     const startFull = estimate('Bennett E W6 E W2 Q', true, method, text)
-    // (its Skills' particles go to the next rotation's Burst)
     const startEmpty = estimate('Bennett E W6 E W2 Q', false, method, text)
     expect(startFull.opening).toBeUndefined()
     expect(startEmpty.waiting).toBeUndefined()
-    expect(startEmpty.targets.Bennett).toBe(startFull.targets.Bennett)
-    const tooEarly = estimate('Bennett E Q', false, method)
-    expect(tooEarly.waiting).toBeUndefined()
-    expect(solverEnergyTargets(tooEarly).Bennett).toBe(tooEarly.targets.Bennett)
+    expect(startEmpty.opening?.Bennett?.castTime).toBeGreaterThan(2)
+    expect(startEmpty.opening?.Bennett?.required).toBeGreaterThan(
+      startFull.targets.Bennett!
+    )
+    expect(startEmpty.targets.Bennett).toBeGreaterThan(
+      startFull.targets.Bennett!
+    )
+    // (one Skill's: more than any build has, so it waits and the ER is for the Bursts after it)
+    const oneSkill = estimate('Bennett E W2 Q', false, method)
+    expect(oneSkill.waiting?.Bennett?.castTime).toBeGreaterThan(2)
+    expect(oneSkill.targets.Bennett).toBe(
+      estimate('Bennett E W2 Q', true, method).targets.Bennett
+    )
   })
 
   it.each([
-    ['a written', 'Bennett E Q'],
-    ['no written', ''],
-  ])('has no Burst in the first rotation on the timeline, nor waits for one, with %s opener', async (_, opener) => {
+    'average',
+    'timed',
+  ] as const)('has a Burst no particles reach in time wait for them, and supports the alternative action with %s ER', (method) => {
+    // (its Skill's particles land after it: it waits for them, as a player would, and the ER is
+    // for the Bursts after it)
+    const tooEarly = estimate('Bennett E Q', false, method)
+    expect(tooEarly.waiting?.Bennett?.castTime).toBeLessThan(1)
+    expect(tooEarly.opening?.Bennett?.required).toBeCloseTo(313.7, 0)
+    expect(tooEarly.targets.Bennett).toBe(470.6)
+    expect(solverEnergyTargets(tooEarly).Bennett).toBe(470.6)
+    const fallback = estimate('Bennett E Q/N1 W2', false, method)
+    expect(fallback.targets.Bennett).toBeGreaterThanOrEqual(100)
+  })
+
+  it('has a Burst with no Energy on its way use the Skill again first on the timeline, not wait 30 s', async () => {
+    // (a player report: Alyosha's first Q from 0 Energy stood idle 30 s on the timeline; a player
+    // uses E again. Bennett's opener Q right after his E: 2.25 particles on their way)
     database.teams.set(teamId, { fightSettings: { fullEnergy: false } })
     const text = 'Bennett E W6 E W2 Q W12 -> Sucrose N1'
+    const opener = 'Bennett E Q'
     const replay = teamRotationEnergy({
       ...playArgs,
       text,
@@ -236,18 +272,27 @@ describe('the first rotation from no energy', () => {
       MEMBERS,
       replay.energy
     )
-    const played = (await replayWithEnergy(
-      { ...playArgs, text, opener },
-      { settings, er: { Bennett: 5, Sucrose: 1 }, empty: true },
-      () => false
-    ))!
-    const sim = played.played.sim!
-    const first = sim.actions.filter((a) => a.openerIndex !== undefined)
-    expect(first.some((a) => a.text === 'E')).toBe(true)
-    expect(first.some((a) => a.text === 'Q')).toBe(false)
-    expect(sim.actions.some((a) => a.text === 'Q')).toBe(true)
+    const timeline = (er: number) =>
+      replayWithEnergy(
+        { ...playArgs, text, opener },
+        { settings, er: { Bennett: er, Sucrose: 1 }, empty: true },
+        () => false
+      )
+    const played = (await timeline(3.5))!
+    const actions = played.played.sim!.actions.filter(
+      (a) => a.characterKey === 'Bennett'
+    )
+    const firstQ = actions.find((a) => a.text === 'Q')!
+    const extra = actions.filter(
+      (a) =>
+        a.text === 'E' && a.index === undefined && a.openerIndex === undefined
+    )
+    // (22.3 Energy each at 350% ER with safe particle RNG: the one on its way and two more for 60)
+    expect(extra.filter((a) => a.start < firstQ.start)).toHaveLength(2)
     expect(played.never).toEqual([])
-    expect(played.waits).toEqual({})
+    expect(played.played.sim!.notes).toContain(
+      'Bennett used E again while Q waited for Energy.'
+    )
   })
 
   it('plays a warm-up Burst before the counted rotations short at the Min ER, instead of holding the counted ones back', async () => {
