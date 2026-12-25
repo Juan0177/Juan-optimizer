@@ -133,6 +133,7 @@ it('the Shellspinner, with 80 to 130% RES for most of the fight: the set that lo
     difficulty: 'fearless',
     isCancelled: () => false,
     elapsed: () => performance.now() / 1000,
+    isEnd: () => false,
   })
   const run = (await runs.full(CHASCA, 0, taken))!
   const { weapon, sets } = run.row.result.builds.Chasca!

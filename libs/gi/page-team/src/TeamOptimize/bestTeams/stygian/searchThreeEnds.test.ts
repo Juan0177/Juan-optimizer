@@ -12,6 +12,7 @@ import {
   BOSSES,
   fullsOf,
   linesOf,
+  oneRes,
   own,
   searching,
   shortsOf,
@@ -542,7 +543,11 @@ describe('how it ends', () => {
     expect(out).toMatchObject({ budgetCut: true, total: 460 })
   })
 
-  it('leaves the time of the full runs', async () => {
+  it.each([
+    ['', BOSSES.map(oneRes), 12],
+    // (and 6 s of each for the choice of its build: 84 s left)
+    [' and of the choice of their builds', BOSSES, 9],
+  ])('leaves the time of the full runs%s', async (_, bosses, estimates) => {
     // estimates of 10 s: a full run is taken to last 60, six of them 360
     const names =
       'Thoma Xinyan Amber Lisa Dori Noelle Razor Beidou Barbara Ningguang'
@@ -556,10 +561,10 @@ describe('how it ends', () => {
           team(`HuTao Yelan Zhongli ${k}`, Array(3).fill(70 - i))
         ),
     ]
-    const { args, run } = searching(world)
+    const { args, run } = searching(world, { bosses })
     const out = await findThreeTeams({ ...args, ...slowRuns(run, 10) })
     // (120 s left for the estimates)
-    expect(shortsOf(run)).toHaveLength(12)
+    expect(shortsOf(run)).toHaveLength(estimates)
     expect(out.budgetCut).toBe(true)
   })
 

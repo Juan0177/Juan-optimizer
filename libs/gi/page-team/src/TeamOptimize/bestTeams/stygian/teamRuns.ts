@@ -9,7 +9,7 @@ import type { CandidateTeam, SearchSetting } from '../candidateTeam'
 import type { Stage } from '../searchClock'
 import type { BestTeamRow } from '../searchRows'
 import type { Candidate, createTeamRunner, RunOutcome } from '../teamRunner'
-import { fastestBuild } from './fastestBuild'
+import { fastestBuild, resMatters } from './fastestBuild'
 import type { PlayClass } from './season'
 import { bossEnemy, canFreeze, neutralEnemy, playClasses } from './season'
 import { timedTeam, unownedOf } from './sharing'
@@ -52,8 +52,11 @@ export const calculatedTeam = (
   )
 }
 
-const mean = (xs: readonly number[]) =>
-  xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0
+/** Seconds the choice of a full run's build takes, until a search has made one */
+export const CHOICE_SECONDS = 6
+
+const mean = (xs: readonly number[], none: number) =>
+  xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : none
 
 /** The runs of a search. Each throws `SearchStopped` when cancelled */
 export function createTeamRuns({
@@ -66,6 +69,7 @@ export function createTeamRuns({
   difficulty,
   isCancelled,
   elapsed,
+  isEnd,
 }: {
   runner: ReturnType<typeof createTeamRunner>
   secondsOf: typeof rowSeconds
@@ -79,6 +83,8 @@ export function createTeamRuns({
   isCancelled: () => boolean
   /** The search's clock, seconds */
   elapsed: () => number
+  /** Whether no more is to be begun */
+  isEnd: () => boolean
 }) {
   const classes = playClasses(bosses)
   // (whether it can be frozen does not matter to a team that cannot freeze)
@@ -102,8 +108,10 @@ export function createTeamRuns({
     }
     return setting
   }
-  /** Seconds after each run, by its stage: timing it and, a full one, choosing its build */
-  const after: Record<Stage, number[]> = { estimate: [], full: [] }
+  /** Seconds each run took to time, by its stage, and each choice of a build (`fastestBuild`) */
+  const timings: Record<Stage, number[]> = { estimate: [], full: [] }
+  const choices: number[] = []
+  const mayChoose = bosses.some(resMatters)
   /** What a run gave; undefined: no figure, or given up as it took too long */
   const madeBy = (made: RunOutcome) => {
     if (isCancelled()) throw new SearchStopped()
@@ -134,10 +142,13 @@ export function createTeamRuns({
 
   return {
     /**
-     * Seconds a full run takes after what the clock has of it: timing it and choosing its build. Until
-     * one was made: those of an estimate
+     * Seconds a full run takes after what the clock has of it: timing it and, if a boss of the search
+     * asks for that, choosing its build (as if every one did).
+     * Until one was made: an estimate's timing, and `CHOICE_SECONDS`
      */
-    afterFull: () => mean(after.full.length ? after.full : after.estimate),
+    afterFull: () =>
+      mean(timings.full.length ? timings.full : timings.estimate, 0) +
+      (mayChoose ? mean(choices, CHOICE_SECONDS) : 0),
 
     /**
      * A short run against no boss for each play class the team needs, timed against the bosses of it.
@@ -157,7 +168,7 @@ export function createTeamRuns({
         const from = elapsed()
         const against = c.bosses.map((i) => bosses[i]!)
         const times = await timesOf(setting, run, against, false)
-        after.estimate.push(elapsed() - from)
+        timings.estimate.push(elapsed() - from)
         const { row, unowned } = run
         runs.push({ row, unowned })
         c.bosses.forEach((boss, i) => {
@@ -179,7 +190,7 @@ export function createTeamRuns({
 
     /**
      * A full run against a boss, its TC builds without the weapons `taken`, with the fastest of the
-     * sets it ranked (`fastestBuild`). Undefined: no figure
+     * sets it ranked where that can matter (`fastestBuild`). Undefined: no figure
      */
     async full(
       candidate: Candidate,
@@ -195,15 +206,23 @@ export function createTeamRuns({
       const against = [bosses[boss]!]
       const run = madeBy(await runner.calculate(setting, candidate, 'full'))
       if (!run) return undefined
-      const from = elapsed()
       const timed = async (made: Omit<FullRun, 'seconds'>) => {
         const [seconds] = await timesOf(setting, made, against, true)
         return { ...made, seconds }
       }
+      let from = elapsed()
+      const made = await timed(run)
+      timings.full.push(elapsed() - from)
+      if (!resMatters(against[0]!)) return made
       const { team } = run
-      const chosen = await fastestBuild(await timed(run), {
-        time: async (row) =>
-          (await timesOf(setting, { row, team }, against, false))[0],
+      let isChoice = false
+      from = elapsed()
+      const chosen = await fastestBuild(made, {
+        isEnd,
+        time: async (row) => {
+          isChoice = true
+          return (await timesOf(setting, { row, team }, against, false))[0]
+        },
         confirm: async (characterKey, sets) => {
           const picked = madeBy(
             await runner.pick(setting, run, characterKey, sets)
@@ -211,7 +230,8 @@ export function createTeamRuns({
           return picked && timed(picked)
         },
       })
-      after.full.push(elapsed() - from)
+      // (one with no other set to look at says nothing of the others)
+      if (isChoice) choices.push(elapsed() - from)
       return chosen
     },
   }

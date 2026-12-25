@@ -185,6 +185,7 @@ export async function findThreeTeams({
       isOver = true
     }
   }
+  const isEnd = () => clock.elapsed() >= THREE_END
   /** (one takes less than a short run: the same limit) */
   const compareInTime: typeof compareTeamKqm = (args) => {
     const until = Math.min(THREE_END, clock.elapsed() + RUN_LIMIT.estimate)
@@ -218,6 +219,7 @@ export async function findThreeTeams({
     difficulty,
     isCancelled,
     elapsed: clock.elapsed,
+    isEnd,
   })
 
   const tried = createTriedTeams(bosses, snapshot.weapons.values, worn)
@@ -333,7 +335,6 @@ export async function findThreeTeams({
     estimatesFrom = clock.elapsed()
   }
 
-  const isEnd = () => clock.elapsed() >= THREE_END
   /** Late, once each boss has a team: the time left is for the full runs */
   const isSeeded = () =>
     clock.elapsed() >= THREE_BUDGET.seconds &&

@@ -9,9 +9,9 @@ import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BestTeamRow } from '../searchRows'
 import { mocked, resultOf } from '../testRuns'
-import { fastestBuild, SETS_TIMED } from './fastestBuild'
-import { findThreeTeams } from './searchThree'
-import { APART, searching } from './searchThreeKit'
+import { fastestBuild, resMatters, SETS_TIMED } from './fastestBuild'
+import { findThreeTeams, THREE_END } from './searchThree'
+import { APART, BOSSES, oneRes, searching, team } from './searchThreeKit'
 import type { FullRun } from './teamRuns'
 
 beforeEach(() => localStorage.clear())
@@ -78,7 +78,7 @@ function choosing(
       return made
     }
   )
-  return { time, confirm }
+  return { time, confirm, isEnd: () => false }
 }
 const VV = 'ViridescentVenerer'
 const OWN = { TenacityOfTheMillelith: 100 }
@@ -205,12 +205,42 @@ describe('the fastest of the sets a full run ranked', () => {
   })
 })
 
+describe('where the time is over', () => {
+  const sets = [option('NoblesseOblige', 99), option(VV, 98)]
+  it.each([
+    ['before it starts', 0],
+    ['between two sets', 2],
+    ['before the confirm', 3],
+  ])('%s: the run as it was', async (_, timings) => {
+    const run = runOf(sets)
+    const of = choosing({ ...OWN, NoblesseOblige: 90, [VV]: 80 })
+    const isEnd = () => of.time.mock.calls.length >= timings
+    expect(await fastestBuild(run, { ...of, isEnd })).toBe(run)
+    expect(of.time).toHaveBeenCalledTimes(timings)
+    expect(of.confirm).not.toHaveBeenCalled()
+  })
+})
+
+describe('bosses it can matter for', () => {
+  const [shellspinner, snow, wolf] = BOSSES
+  it('those with another RES in a phase their time is worked out with', () => {
+    expect(resMatters(shellspinner!)).toBe(true)
+    expect(resMatters(snow!)).toBe(true)
+    // (its time is its HP ÷ DPS, all at one RES)
+    expect(resMatters(wolf!)).toBe(false)
+    expect(resMatters(oneRes(shellspinner!))).toBe(false)
+  })
+})
+
 describe('in a search', () => {
   const setOn = (result: KqmResult, k: CharacterKey) =>
     Object.keys(result.builds[k]?.sets ?? {})[0]
   /** Hu Tao is on no build, and Venerer on her makes the Shellspinner 20 s faster than the set chosen */
-  function searchCase(over: Parameters<typeof searching>[1] = {}) {
-    const { args, secondsOf } = searching(APART, over)
+  function searchCase(
+    over: Parameters<typeof searching>[1] = {},
+    world = APART
+  ) {
+    const { args, secondsOf } = searching(world, over)
     const run = mocked(async (a) => {
       const result = resultOf(a, 50000)
       const mine = result.builds.HuTao
@@ -265,6 +295,65 @@ describe('in a search', () => {
       a.row.stage === 'full' && !a.hpBonuses ? [a.bosses.map((b) => b.id)] : []
     )
     expect(looks).toEqual([[1014061], [1014061]])
+  })
+
+  it('a boss of one RES: nothing is looked at', async () => {
+    const { args, compare, timed } = searchCase({
+      bosses: [oneRes(BOSSES[0]!), BOSSES[1]!, BOSSES[2]!],
+    })
+    const out = await findThreeTeams(args)
+    expect(out).toMatchObject({ total: 240, interrupted: false })
+    expect(compare).not.toHaveBeenCalled()
+    expect(
+      timed.mock.calls.filter(([a]) => a.row.stage === 'full' && !a.hpBonuses)
+    ).toEqual([])
+  })
+
+  it('a full run is taken to last as long as the choices made, not as the runs without one', async () => {
+    // (the third is slower than hoped: a fourth would be made)
+    const { args } = searchCase({}, [
+      ...APART.slice(0, 2),
+      team('Neuvillette Furina Nahida Fischl', [100, 90, 80], {
+        full: [100, 90, 300],
+      }),
+      team('Neuvillette Furina Nahida Barbara', [105, 95, 85]),
+    ])
+    let ms = 0
+    let fulls = 0
+    const out = await findThreeTeams({
+      ...args,
+      now: () => ms,
+      run: async (a) => {
+        if (!a.skipRankings) fulls++
+        ms += 1000
+        return args.run(a)
+      },
+      secondsOf: async (a) => {
+        // (two are looked at: 300 s, of the one full run with another set)
+        if (a.row.stage === 'full' && !a.hpBonuses) ms += 150_000
+        return args.secondsOf(a)
+      },
+    })
+    expect(fulls).toBe(3)
+    expect(out).toMatchObject({ budgetCut: true, total: 60 + 80 + 300 })
+  })
+
+  it('not once the search is at its end', async () => {
+    const { args, compare } = searchCase()
+    let ms = 0
+    const out = await findThreeTeams({
+      ...args,
+      now: () => ms,
+      run: mocked(async (a) => {
+        // (the first full run is the last)
+        if (!a.skipRankings) ms = THREE_END * 1000
+        return args.run(a)
+      }),
+    })
+    expect(compare).not.toHaveBeenCalled()
+    expect(out.interrupted).toBe(false)
+    // (that run is kept as it was)
+    expect(out.rows[0]).toMatchObject({ settled: true, seconds: 80 })
   })
 
   it('a team of real builds: nothing to choose', async () => {

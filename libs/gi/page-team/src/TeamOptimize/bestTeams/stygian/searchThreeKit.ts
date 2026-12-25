@@ -17,6 +17,11 @@ import type { rowSeconds } from './teamFight'
 export const BOSSES: StygianBoss[] = [1014061, 1012063, 1009061].map(
   (id) => stygianBosses.find((b) => b.id === id)!
 )
+/** The boss with its main phase alone */
+export const oneRes = (boss: StygianBoss): StygianBoss => ({
+  ...boss,
+  phases: boss.phases.filter((p) => p.key === boss.main),
+})
 export type Times = (number | undefined)[]
 
 /** A team that can be found, the main first, with its seconds against the three bosses */
@@ -83,7 +88,7 @@ export function searching(
     return bosses.map((b) => {
       const { freezeImmune } = hpBonuses ? b : setting.enemy!
       const times = (hpBonuses && full) || (!freezeImmune && frozen) || seconds
-      return times[BOSSES.indexOf(b)]
+      return times[BOSSES.findIndex((x) => x.id === b.id)]
     })
   }) as typeof rowSeconds)
   const args = {
