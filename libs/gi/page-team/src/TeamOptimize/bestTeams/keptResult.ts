@@ -115,7 +115,8 @@ export function dataStamp(database: ArtCharDatabase, teamId: string): string {
         }),
         writtenRotationOf(database, teamId),
         readStored(database, manualAttacksKey(teamId)),
-        readStored(database, frameDataKey),
+        // (a tab stores an empty one when it is opened: as none)
+        readStored(database, frameDataKey) ?? '{}',
       ],
       (key, value) =>
         key === 'lastEdit' || key === 'lock' || RECORDED.includes(key)

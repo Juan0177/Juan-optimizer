@@ -1,5 +1,6 @@
 // juanlab: three teams for Stygian Onslaught, the content of their page: the season's bosses, the choices, the search
 
+import { useBottomBar } from '@genshin-optimizer/common/ui'
 import type { StygianBoss } from '@genshin-optimizer/engine/fight'
 import { stygianDifficulties } from '@genshin-optimizer/engine/fight'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -71,6 +72,8 @@ function PageContent({
   footer: ReactNode
   children: ReactNode
 }) {
+  // (Feedback and the like stay above it)
+  const bar = useBottomBar<HTMLDivElement>()
   return (
     <>
       <Box
@@ -84,6 +87,7 @@ function PageContent({
         {children}
       </Box>
       <Box
+        ref={bar}
         sx={(theme) => ({
           position: 'sticky',
           bottom: 0,

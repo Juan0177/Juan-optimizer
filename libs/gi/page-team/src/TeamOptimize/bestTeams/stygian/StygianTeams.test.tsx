@@ -9,6 +9,7 @@ import {
   within,
 } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { frameDataKey, writeStored } from '../../rotationStore'
 import {
   button,
   Dialog,
@@ -457,6 +458,20 @@ describe('the search', () => {
     render(<Page />)
     expect(rows()).toHaveLength(3)
     expect(screen.getByText(/^Stopped: the best teams/)).toBeTruthy()
+  })
+
+  it('a team’s tab opened meanwhile is no change', async () => {
+    const run = held()
+    const view = await openStygian()
+    fireEvent.click(button('Search'))
+    await run.started()
+    view.unmount()
+    // (what a tab stores by itself)
+    writeStored(database, frameDataKey, '{}')
+    await run.end(three())
+    render(<Page />)
+    expect(stale()).toBeNull()
+    writeStored(database, frameDataKey, null)
   })
 
   it('data changed while it was left: marked', async () => {
