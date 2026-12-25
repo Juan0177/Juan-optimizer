@@ -156,6 +156,19 @@
       },
       {
         "date": "2026-12-25",
+        "title": "Find the best teams no longer drops valid teams",
+        "summary": "Since the update to Stellar 1.116.12, some teams with real builds went missing from the results.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Find the best teams**: since the update to Stellar 1.116.12, some teams with a character on its own real build failed while being calculated and went missing from the results. They now stay."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Update to Stellar Optimizer 1.116.12",
         "summary": "Stellar Optimizer 1.116.12 is here: KQM Theorycrafting runs in a worker of its own and leaves the page free, the Talents page is redesigned and the investment comparison no longer marks upgrades down for a requirement the team already misses.",
         "sections": [
