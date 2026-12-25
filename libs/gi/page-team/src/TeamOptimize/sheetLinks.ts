@@ -124,3 +124,26 @@ export function linkedFields(
     }))
   })
 }
+
+/**
+ * Whether the whole team gets something by the conditional at `path` that the sheet shows apart
+ * from it, and shows now (Frostglow is the Traveler's own until its C6)
+ */
+export const givesTeam = (
+  sections: readonly SheetSectionAt[],
+  path: readonly string[],
+  data: UIData
+) =>
+  sections.some(
+    ({ section }) =>
+      section.teamBuff &&
+      !isConditional(section) &&
+      'fields' in section &&
+      (!section.canShow || !!data.get(section.canShow).value) &&
+      section.fields.some(
+        (field) =>
+          'node' in field &&
+          typeof field.node !== 'function' &&
+          conditionalsRead(field.node).has(path.join('.'))
+      )
+  )
