@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.5) (2026-12-25)
+
+### Fixed
+
+- The rotation timeline under the results shows each hit's own damage in the first rotations too, before the counted ones. Hits with other buffs there showed the attack's average. Downloaded hit lists are fixed as well; Team DPS and results don't change.
+- KQM Theorycrafting: the damage and DPS in the Write rotation window read too high once a result was shown, because weapon and set effects counted even while they were down. They now match the result, which was right.
+
 ## [v1.116.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.4) (2026-12-25)
 
 ### Fixed
