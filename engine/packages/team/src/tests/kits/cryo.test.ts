@@ -413,7 +413,13 @@ describe('Anastasya', () => {
           conditional: { Anastasya: { blessing: 'honor', accolades } },
         })
         const teamId = db.teams.new({
-          loadoutData: [{ teamCharId: id }] as LoadoutDatum[],
+          loadoutData: [
+            { teamCharId: id },
+            ...(['Danica', 'Odette', 'Mitya'] as const).map((key) => {
+              db.chars.getWithInitWeapon(key)
+              return { teamCharId: db.teamChars.new(key) }
+            }),
+          ] as LoadoutDatum[],
         })
         return uiDataForTeam(
           getTeamDataWith(db, teamId, {})! as never,
@@ -425,6 +431,114 @@ describe('Anastasya', () => {
         3 * 0.12 * 1.3,
         5
       )
+    })
+  })
+
+  // The game divides a Sealed member's Accolades equally among the members who are not Sealed: base +
+  // base × Sealed / unsealed, over the members the party has (kqmsim's a1 and c1 the same)
+  describe('Anastasya: Accolades are shared out over the members there are', () => {
+    const allies = ['Ganyu', 'Fischl', 'Diona'] as const
+    const partyOf = (size: number, constellation: number, state: string) => {
+      const db = new ArtCharDatabase(1, new SandboxStorage())
+      const keys = ['Anastasya', ...allies.slice(0, size - 1)] as const
+      const loadoutData = keys.map((key) => {
+        db.chars.set(key, {
+          ...db.chars.getWithInitWeapon(key),
+          level: 90,
+          ascension: 6,
+          constellation: key === 'Anastasya' ? constellation : 0,
+        })
+        return {
+          teamCharId: db.teamChars.new(
+            key,
+            key === 'Anastasya' && state
+              ? {
+                  conditional: {
+                    Anastasya: {
+                      blessing: state === 'honorSeal' ? 'honor' : 'love',
+                      accolades: state,
+                    },
+                  },
+                }
+              : {}
+          ),
+        }
+      })
+      const teamId = db.teams.new({
+        loadoutData: loadoutData as LoadoutDatum[],
+      })
+      return (member: CharacterKey) => {
+        const { target } = uiDataForTeam(
+          getTeamDataWith(db, teamId, {})! as never,
+          'F',
+          member
+        )[member]!
+        return {
+          critDMG: target.get(input.total.critDMG_).value,
+          atk: target.get(input.total.atk_).value,
+          eleMas: target.get(input.total.eleMas).value,
+        }
+      }
+    }
+    /** What the Accolades add to a member, against the same team without them */
+    const gain = (
+      size: number,
+      constellation: number,
+      state: string,
+      member: CharacterKey
+    ) => {
+      const on = partyOf(size, constellation, state)(member)
+      const off = partyOf(size, constellation, '')(member)
+      return {
+        units: (on.critDMG - off.critDMG) / 0.12,
+        atk: (on.atk - off.atk) / 0.15,
+        eleMas: (on.eleMas - off.eleMas) / 60,
+      }
+    }
+    it.each([2, 3, 4])('a party of %i', (size) => {
+      const others = size - 1
+      for (const member of ['Anastasya', ...allies.slice(0, others)] as const) {
+        const self = member === 'Anastasya'
+        for (const constellation of [0, 1]) {
+          const units = (state: string) =>
+            gain(size, constellation, state, member).units
+          expect(units('on')).toBeCloseTo(1, 6)
+          expect(units('loveSeal')).toBeCloseTo(
+            self ? constellation : 1 + (constellation ? 3 : 1) / others,
+            6
+          )
+          expect(units('honorSeal')).toBeCloseTo(
+            self ? 1 + others : constellation,
+            6
+          )
+        }
+      }
+    })
+    it.each([2, 3, 4])('C1’s ATK and EM copies in a party of %i', (size) => {
+      const others = size - 1
+      const love = gain(size, 1, 'loveSeal', 'Ganyu')
+      // (Ganyu and Diona are Cryo, Fischl is not)
+      expect(love.atk).toBeCloseTo(1 + 3 / others, 6)
+      expect(love.eleMas).toBeCloseTo(0, 6)
+      if (size > 2) {
+        const fischl = gain(size, 1, 'loveSeal', 'Fischl')
+        expect(fischl.atk).toBeCloseTo(3 / others, 6)
+        expect(fischl.eleMas).toBeCloseTo(1, 6)
+      }
+      const honor = gain(size, 1, 'honorSeal', 'Anastasya')
+      expect(honor.atk).toBeCloseTo([1, 2, 2, 3][others], 6)
+      expect(honor.eleMas).toBeCloseTo([0, 0, 1, 1][others], 6)
+    })
+    it('alone, she has only her own', () => {
+      for (const constellation of [0, 1]) {
+        const units = (state: string) =>
+          gain(1, constellation, state, 'Anastasya')
+        expect(units('on').units).toBeCloseTo(1, 6)
+        expect(units('honorSeal').units).toBeCloseTo(1, 6)
+        expect(units('loveSeal').units).toBeCloseTo(constellation, 6)
+        expect(units('honorSeal').atk).toBeCloseTo(constellation, 6)
+        expect(units('honorSeal').eleMas).toBeCloseTo(0, 6)
+      }
     })
   })
 
