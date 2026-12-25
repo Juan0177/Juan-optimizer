@@ -1,4 +1,4 @@
-import { CardColumns } from '@genshin-optimizer/common/ui'
+import { CardColumns, InfoTooltipInline } from '@genshin-optimizer/common/ui'
 import { range } from '@genshin-optimizer/common/util'
 import { maxConstellationCount } from '@genshin-optimizer/gi/consts'
 import { CharacterContext, useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -8,30 +8,20 @@ import {
   getCharSheet,
   type TalentSheetElementKey,
 } from '@genshin-optimizer/gi/sheets'
+import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
   DataContext,
   DocumentDisplay,
   denseFieldsSx,
-  HitModeToggle,
-  ReactionToggle,
   TalentDropdown,
   TalentIcon,
 } from '@genshin-optimizer/gi/ui'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
-import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import LockRoundedIcon from '@mui/icons-material/LockRounded'
-import { Box, ButtonBase, Typography, useMediaQuery } from '@mui/material'
-import { useContext, useState } from 'react'
+import { alpha, Box, Typography, useMediaQuery } from '@mui/material'
+import { type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  focusSx,
-  hairline,
-  Panel,
-  quickSx,
-  Segmented,
-  tokens,
-  type,
-} from '../../TeamOptimize/ui'
+import { hairline, Panel, Segmented, tokens, type } from '../../TeamOptimize/ui'
 import { useSetLevels } from '../../useSetLevels'
 import { Beside } from '../Beside'
 
@@ -70,25 +60,7 @@ export default function TabTalent() {
         alignItems: 'start',
       }}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1.5,
-          minWidth: 0,
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: { xs: 'flex-start', sm: 'flex-end' },
-            flexWrap: 'wrap',
-            gap: 1,
-          }}
-        >
-          <HitModeToggle size="small" />
-          <ReactionToggle size="small" />
-        </Box>
+      <Box sx={{ minWidth: 0 }}>
         <CardColumns columns={wide ? 3 : { xs: 1, sm: 2 }} spacing={1.5}>
           {(['auto', 'skill', 'burst'] as const).map((key) => (
             <TalentPanel
@@ -129,7 +101,42 @@ const repeatsTitle =
     )
   }
 
-/** What a talent does: its text (a click shows it all), figures and switches */
+/** What kind of talent a card is about, by colour: the same on every character */
+const kindColors = {
+  auto: '#d3a45f',
+  skill: '#5fa8e0',
+  burst: '#e0718f',
+  constellation: '#a594ea',
+  passive: '#a9aeb8',
+} as const
+type Kind = keyof typeof kindColors
+const kindOf = (key: TalentSheetElementKey): Kind =>
+  key === 'auto' || key === 'skill' || key === 'burst' ? key : 'passive'
+
+const isText = (section: DocumentSection) => 'text' in section
+
+/** A Skill or Burst has its figures first: its text can take the height of a screen */
+function figuresFirst(sections: DocumentSection[]) {
+  const first = sections.findIndex((section) => !isText(section))
+  return first > 0
+    ? [...sections.slice(first), ...sections.slice(0, first)]
+    : sections
+}
+
+/** The story at the end of a talent's text (the Archive has it) */
+const story = '.MuiTypography-root:has(> i)'
+
+const sectionsSx = {
+  ...denseFieldsSx,
+  '& .sheet-text .MuiTypography-root': { fontSize: 14, lineHeight: '20px' },
+  '& .sheet-text > :last-child': { mb: 0 },
+  [`& .sheet-text ${story}, & .sheet-text ${story} ~ .MuiTypography-root`]: {
+    display: 'none',
+  },
+  '& .sheet-text ul': { my: 0, pl: 2.25 },
+} as const
+
+/** What a talent does: its text, figures and the state its buffs are in */
 function TalentSections({ talentKey }: { talentKey: TalentSheetElementKey }) {
   const {
     character: { key: characterKey },
@@ -139,24 +146,98 @@ function TalentSections({ talentKey }: { talentKey: TalentSheetElementKey }) {
     talentKey
   )?.sections
   if (!sections) return null
+  const figures = talentKey === 'skill' || talentKey === 'burst'
   return (
     <Box
-      sx={{
-        ...denseFieldsSx,
-        '& .MuiCollapse-root .MuiTypography-root': {
-          fontSize: 14,
-          lineHeight: '20px',
+      sx={[
+        sectionsSx,
+        // (the parts of a card: Normal, Charged and Plunging Attack, or its figures and its text)
+        (talentKey === 'auto' || figures) && {
+          '& * + .sheet-text': { borderTop: hairline, pt: 1.25, mt: 0.5 },
         },
-      }}
+      ]}
     >
       <DocumentDisplay
-        sections={sections}
+        sections={figures ? figuresFirst(sections) : sections}
         hideDesc
         hideHeader={repeatsTitle(talentKey)}
-        collapse
         flat
         compact
       />
+    </Box>
+  )
+}
+
+/** A card with its kind's colour in a strip across the top */
+function KindPanel({
+  kind,
+  header,
+  children,
+}: {
+  kind: Kind
+  header: ReactNode
+  children: ReactNode
+}) {
+  const color = kindColors[kind]
+  return (
+    <Panel
+      sx={{
+        p: { xs: 0, sm: 0 },
+        overflow: 'hidden',
+        borderTop: `3px solid ${color}`,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.25,
+          px: tokens.pad,
+          py: 1.25,
+          bgcolor: alpha(color, 0.12),
+          borderBottom: `1px solid ${alpha(color, 0.28)}`,
+        }}
+      >
+        {header}
+      </Box>
+      <Box sx={{ p: tokens.pad }}>{children}</Box>
+    </Panel>
+  )
+}
+
+function KindTitle({
+  kind,
+  label,
+  locked = false,
+  children,
+}: {
+  kind: Kind
+  label: ReactNode
+  locked?: boolean
+  children: ReactNode
+}) {
+  return (
+    <Box sx={{ flex: 1, minWidth: 0 }}>
+      <Typography
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.5,
+          fontSize: 13,
+          fontWeight: 650,
+          lineHeight: 1.35,
+          color: kindColors[kind],
+        }}
+      >
+        {locked && <LockRoundedIcon sx={{ fontSize: 13 }} />}
+        {label}
+      </Typography>
+      <Typography
+        component="h3"
+        sx={{ ...type.title, lineHeight: 1.25, overflowWrap: 'anywhere' }}
+      >
+        {children}
+      </Typography>
     </Box>
   )
 }
@@ -179,49 +260,38 @@ function TalentPanel({
   const { setTalent } = useSetLevels()
   const talent = getCharSheet(characterKey, gender).getTalentOfKey(talentKey)
   if (!talent) return null
+  const kind = kindOf(talentKey)
   return (
-    <Panel>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
-        <TalentIcon src={talent.img} locked={locked} size={44} />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            component="h3"
-            sx={{ ...type.title, lineHeight: 1.25, overflowWrap: 'anywhere' }}
-          >
+    <KindPanel
+      kind={kind}
+      header={
+        <>
+          <TalentIcon src={talent.img} locked={locked} size={44} />
+          <KindTitle kind={kind} label={subtitle} locked={locked}>
             {talent.name}
-          </Typography>
-          <Typography
-            sx={{
-              ...type.label,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.5,
-            }}
-          >
-            {locked && <LockRoundedIcon sx={{ fontSize: 13 }} />}
-            {subtitle}
-          </Typography>
-        </Box>
-        {isTalentKey(talentKey) && (
-          <TalentDropdown
-            talentKey={talentKey}
-            setTalent={(level) => setTalent(talentKey, level)}
-            title={(level) =>
-              `${t('teamOpt.result.levelShort', 'Lv.')} ${level}`
-            }
-            dropDownButtonProps={{
-              fullWidth: false,
-              size: 'small',
-              variant: 'outlined',
-              sx: { flexShrink: 0, minWidth: 0, whiteSpace: 'nowrap' },
-            }}
-          />
-        )}
-      </Box>
+          </KindTitle>
+          {isTalentKey(talentKey) && (
+            <TalentDropdown
+              talentKey={talentKey}
+              setTalent={(level) => setTalent(talentKey, level)}
+              title={(level) =>
+                `${t('teamOpt.result.levelShort', 'Lv.')} ${level}`
+              }
+              dropDownButtonProps={{
+                fullWidth: false,
+                size: 'small',
+                variant: 'outlined',
+                sx: { flexShrink: 0, minWidth: 0, whiteSpace: 'nowrap' },
+              }}
+            />
+          )}
+        </>
+      }
+    >
       <Box sx={{ opacity: locked ? 0.6 : 1 }}>
         <TalentSections talentKey={talentKey} />
       </Box>
-    </Panel>
+    </KindPanel>
   )
 }
 
@@ -231,23 +301,38 @@ function ConstellationsPanel() {
   const constellation = data.get(input.constellation).value
   const { ofBuild, setConstellation } = useSetLevels()
   return (
-    <Panel
-      title={t('page_character:constellations.title')}
-      info={
-        ofBuild
-          ? t(
-              'talents.ofBuild',
-              'This build has a constellation and talent levels of its own.'
-            )
-          : undefined
-      }
-      actions={
-        <Typography sx={type.label}>
-          {t('page_character:constellations.level', {
-            level: constellation,
-            max: maxConstellationCount,
-          })}
-        </Typography>
+    <KindPanel
+      kind="constellation"
+      header={
+        <>
+          <Typography
+            component="h3"
+            sx={{
+              ...type.title,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.5,
+              flex: 1,
+              color: kindColors.constellation,
+            }}
+          >
+            {t('page_character:constellations.title')}
+            {ofBuild && (
+              <InfoTooltipInline
+                title={t(
+                  'talents.ofBuild',
+                  'This build has a constellation and talent levels of its own.'
+                )}
+              />
+            )}
+          </Typography>
+          <Typography sx={type.label}>
+            {t('page_character:constellations.level', {
+              level: constellation,
+              max: maxConstellationCount,
+            })}
+          </Typography>
+        </>
       }
     >
       <Segmented
@@ -262,7 +347,7 @@ function ConstellationsPanel() {
         }))}
         onChange={setConstellation}
       />
-      <Box sx={{ mt: 1.25 }}>
+      <Box sx={{ mt: 0.5 }}>
         {range(1, maxConstellationCount).map((level) => (
           <ConstellationRow
             key={level}
@@ -271,11 +356,11 @@ function ConstellationsPanel() {
           />
         ))}
       </Box>
-    </Panel>
+    </KindPanel>
   )
 }
 
-/** A constellation: what it does shows once it is unlocked, or on a click */
+/** A constellation and what it does; one the character doesn't have is dimmed */
 function ConstellationRow({
   level,
   unlocked,
@@ -288,64 +373,59 @@ function ConstellationRow({
     character: { key: characterKey },
   } = useContext(CharacterContext)
   const { gender } = useDBMeta()
-  const [open, setOpen] = useState(false)
   const talentKey = `constellation${level}` as TalentSheetElementKey
   const talent = getCharSheet(characterKey, gender).getTalentOfKey(talentKey)
   if (!talent) return null
-  const shown = unlocked || open
+  const color = kindColors.constellation
   return (
-    <Box sx={{ py: 0.75, borderTop: hairline, '&:last-of-type': { pb: 0 } }}>
-      <ButtonBase
-        disabled={unlocked}
-        onClick={() => setOpen((open) => !open)}
-        aria-expanded={shown}
+    <Box
+      sx={{
+        py: 1.25,
+        borderTop: level > 1 ? hairline : undefined,
+        '&:last-of-type': { pb: 0 },
+      }}
+    >
+      <Box
         sx={{
-          width: '100%',
-          minHeight: 44,
-          gap: 1.25,
-          justifyContent: 'flex-start',
-          textAlign: 'left',
-          borderRadius: tokens.radius.control,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          mb: 0.75,
           color: unlocked ? 'text.primary' : 'text.secondary',
-          ...quickSx,
-          ...focusSx,
-          '&:hover': { color: 'text.primary' },
         }}
       >
         <TalentIcon src={talent.img} locked={!unlocked} size={36} />
-        <Typography
+        <Box
           component="span"
-          sx={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 600 }}
+          sx={{
+            px: 0.75,
+            borderRadius: '4px',
+            fontSize: 12.5,
+            fontWeight: 700,
+            lineHeight: '20px',
+            ...(unlocked
+              ? { bgcolor: color, color: giTokens.panelDark }
+              : { border: hairline }),
+          }}
         >
-          <Box
-            component="span"
-            sx={{ mr: 0.75, color: 'text.secondary', fontWeight: 650 }}
-          >
-            C{level}
-          </Box>
+          C{level}
+        </Box>
+        <Typography
+          component="h4"
+          sx={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 650 }}
+        >
           {talent.name}
         </Typography>
         {!unlocked && (
-          <>
-            <LockRoundedIcon
-              titleAccess={t('constellations.locked')}
-              sx={{ fontSize: 15, opacity: 0.7 }}
-            />
-            <ExpandMoreRoundedIcon
-              sx={{
-                fontSize: 18,
-                transition: 'transform .2s',
-                transform: open ? 'rotate(180deg)' : 'none',
-              }}
-            />
-          </>
+          <LockRoundedIcon
+            titleAccess={t('constellations.locked')}
+            sx={{ fontSize: 15, opacity: 0.7 }}
+          />
         )}
-      </ButtonBase>
-      {shown && (
-        <Box sx={{ pt: 0.5, pb: 0.75, opacity: unlocked ? 1 : 0.75 }}>
-          <TalentSections talentKey={talentKey} />
-        </Box>
-      )}
+      </Box>
+      <Box sx={{ opacity: unlocked ? 1 : 0.65 }}>
+        <TalentSections talentKey={talentKey} />
+      </Box>
     </Box>
   )
 }

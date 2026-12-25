@@ -95,6 +95,7 @@ export function BuffStateText({
           alignItems: 'baseline',
           gap: 0.75,
           minWidth: 0,
+          flexShrink: several ? 1 : 0,
           fontSize: 12.5,
           fontWeight: 600,
           lineHeight: 1.4,

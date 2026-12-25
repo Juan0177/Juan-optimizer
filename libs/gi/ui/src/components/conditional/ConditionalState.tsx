@@ -73,7 +73,8 @@ function StateRow({
     <Box
       sx={{
         display: 'flex',
-        flexWrap: 'wrap',
+        // (On or Off stays beside its condition; a named state can take a line of its own)
+        flexWrap: options.length > 1 ? 'wrap' : 'nowrap',
         alignItems: 'baseline',
         justifyContent: 'space-between',
         columnGap: 1.5,
