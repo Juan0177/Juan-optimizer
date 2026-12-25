@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.7](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.7) (2026-12-25)
+
+### Fixed
+
+- Long lists such as Teams, Artifacts and Weapons no longer jump back up while you scroll when animations are turned off in your system or browser.
+
 ## [v1.116.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.5) (2026-12-25)
 
 ### Fixed

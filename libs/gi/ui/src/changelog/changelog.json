@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.116.7",
+    "date": "2026-12-25",
+    "fixed": [
+      "Long lists such as Teams, Artifacts and Weapons no longer jump back up while you scroll when animations are turned off in your system or browser."
+    ]
+  },
+  {
     "version": "1.116.6",
     "date": "2026-12-25"
   },
