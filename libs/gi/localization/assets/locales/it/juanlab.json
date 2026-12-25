@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Trova i team migliori non scarta più team validi",
+        "summary": "Dopo l'aggiornamento a Stellar 1.116.12 qualche team con build vere spariva dai risultati.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Trova i team migliori**: dopo l'aggiornamento a Stellar 1.116.12, qualche team con un personaggio che gioca con la sua build vera andava in errore durante il calcolo e spariva dai risultati. Ora resta."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Aggiornamento a Stellar Optimizer 1.116.12",
         "summary": "Arriva la versione 1.116.12 di Stellar Optimizer: KQM Theorycrafting gira in un worker tutto suo e lascia la pagina libera, la pagina Talenti è ridisegnata e il confronto degli investimenti non penalizza più i potenziamenti per un requisito che la squadra manca già.",
         "sections": [
