@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.117.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.117.3) (2026-12-26)
+
+### Fixed
+
+- When your browser translates the page (Yandex Browser, for example), it no longer crashes, and its numbers keep updating.
+
 ## [v1.117.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.117.0) (2026-12-25)
 
 ### New
