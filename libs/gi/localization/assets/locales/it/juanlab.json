@@ -141,6 +141,21 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Regno oscuro: tre team per i tre boss",
+        "summary": "Trova i team migliori cerca anche tre team per la Battaglia nel regno oscuro, uno per ogni boss della stagione.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Trova i team migliori**, scheda **Regno oscuro**: scegli da 3 a 6 personaggi in campo e la difficoltà (Intrepida o Spietata) e ottieni tre team, uno per ogni boss della stagione. Nessun personaggio e nessuna tua arma o manufatto è in due team. Si salvano tutti e tre insieme.",
+              "Per ogni boss c'è il tempo stimato per batterlo, e se sta entro i 2 minuti. Sono stime, non garanzie.",
+              "**PS ÷ DPS** accanto a un tempo vuol dire che è solo i PS del boss divisi per il DPS del team: le meccaniche di quel boss non sono simulate, quindi il tempo vero può essere più lungo."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Trova i team migliori non scarta più team validi",
         "summary": "Dopo l'aggiornamento a Stellar 1.116.12 qualche team con build vere spariva dai risultati.",
         "sections": [
@@ -2720,6 +2735,49 @@
     "autoTeam": "Creato in automatico da “Trova i team migliori”.",
     "autoAdded_one": "Aggiunto ai personaggi perché non c'era: {{names}}.",
     "autoAdded_other": "Aggiunti ai personaggi perché non c'erano: {{names}}.",
-    "autoLoadout": "Personaggio aggiunto in automatico da “Trova i team migliori” perché non c'era."
+    "autoLoadout": "Personaggio aggiunto in automatico da “Trova i team migliori” perché non c'era.",
+    "stygian": {
+      "modes": "Modalità",
+      "modeOne": "Un team",
+      "mode": "Regno oscuro",
+      "titleTip": "Tre team da usare insieme, uno per ogni boss della stagione: nessun personaggio e nessuna tua arma o manufatto è in due team. Chi ha un’arma e 5 manufatti entra con la build che indossa, che non cambia; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e di solito dura fino a circa 9 minuti.",
+      "bosses": "Boss",
+      "noSeason": "Nessuna stagione di Battaglia nel regno oscuro in corso o in arrivo",
+      "likeMain": "Come il main",
+      "fewCharacters": "Per tre team servono {{needed}} personaggi: qui sono {{n}}",
+      "trying": "In prova: {{names}}",
+      "hpOverDps": "PS ÷ DPS",
+      "hpOverDpsTip": "Meccaniche non simulate: il tempo è PS del boss ÷ DPS del team, quello vero può essere più lungo",
+      "mains": "In campo (da 3 a 6)",
+      "addMain": "Aggiungi un personaggio in campo",
+      "removeMain": "Togli {{name}}",
+      "needMains": "Scegli almeno {{n}} personaggi",
+      "mainsFull": "Al massimo {{n}} personaggi",
+      "results": "I tre team",
+      "covered": "Team per {{n}} boss su {{of}}",
+      "within": "entro 2:00",
+      "over": "{{n}} s di troppo",
+      "estimate": "stima rapida",
+      "full": "calcolo completo",
+      "notGuaranteed": "Stima, non una garanzia",
+      "total": "Totale",
+      "noTeamCut": "Nessun team trovato prima della fine della ricerca",
+      "noTeamTried": "Team provati: {{n}}. Nessuno trovato che lo batta entro 10 minuti",
+      "noTeamLeft": "Team provati: {{n}}. Nessuno trovato che lo batta entro 10 minuti con i personaggi e i pezzi rimasti",
+      "searching": "Ricerca in corso",
+      "unowned": "{{name}}: arma non posseduta ({{weapon}})",
+      "unownedAny": "arma non posseduta",
+      "alternatives": "Alternative",
+      "without": "Nessun team possibile per: {{names}}",
+      "stopped": "Interrotta: i migliori team trovati fino a quel momento",
+      "budgetCut": "Team provati nel tempo previsto: {{n}}",
+      "save": "Salva i {{n}} team",
+      "saveOne": "Salva il team",
+      "saveEstimate": "Si salvano solo i calcoli completi",
+      "saveFailed": "Team non salvati. Riprova.",
+      "otherSeason": "Boss di un’altra stagione",
+      "savedTeams": "Salvati come nuovi team",
+      "openTeam": "Apri il team"
+    }
   }
 }

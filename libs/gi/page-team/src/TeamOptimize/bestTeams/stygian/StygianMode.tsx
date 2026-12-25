@@ -1,0 +1,424 @@
+// juanlab: three teams for Stygian Onslaught, the mode of the dialog: the season's bosses, the choices, the search
+
+import type { StygianBoss } from '@genshin-optimizer/engine/fight'
+import { stygianDifficulties } from '@genshin-optimizer/engine/fight'
+import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { stygianBossTitle } from '@genshin-optimizer/gi/ui'
+import { Alert, Box, Button, Skeleton, Typography } from '@mui/material'
+import type { ReactNode } from 'react'
+import { useEffect, useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useRunFinish } from '../../motion'
+import {
+  EmptyLine,
+  FieldLabel,
+  hairline,
+  insetSx,
+  Segmented,
+  type,
+} from '../../ui'
+import { CharacterPicker } from '../CharacterPicker'
+import { PoolButtons } from '../ChoiceFields'
+import { characterName } from '../characterName'
+import { DialogContent } from '../DialogShell'
+import { PoolSection } from '../PoolSection'
+import { RollsSelect } from '../RollsSelect'
+import { SearchFooter, useSearchFocus } from '../SearchFooter'
+import type { StoredPrefs } from '../useChoice'
+import { difficultyName } from './difficultyName'
+import { HpOverDpsTag } from './HpOverDpsTag'
+import { savedThree, saveThreeOnce } from './keptThree'
+import { MainsPicker } from './MainsPicker'
+import { MIN_MAINS } from './mainsChoice'
+import { useSave } from './saveAll'
+import type { Season } from './season'
+import { seasonShown } from './season'
+import { TrioFoot } from './TrioFoot'
+import { BossIcon, TrioResults } from './TrioResults'
+import type { ThreeOutcome } from './types'
+import { useThreeChoice } from './useThreeChoice'
+import type { useThreeTeams } from './useThreeTeams'
+import { threeChoiceKey } from './useThreeTeams'
+
+/** Three teams of four */
+const CHARACTERS = 12
+/** The part of a search its short runs take: about 0.8 with three mains, 0.87 with six (measured) */
+const ESTIMATES = 0.85
+const NO_ROWS: ThreeOutcome['rows'] = []
+
+interface Props {
+  /** Else it renders nothing, and keeps what it has */
+  shown: boolean
+  stored: StoredPrefs
+  search: ReturnType<typeof useThreeTeams>
+  onClose: () => void
+  /** Saves the teams of the outcome shown: gives their ids; without it there is no Save */
+  onSave?: (outcome: ThreeOutcome) => Promise<string[]>
+  onOpenTeam?: (teamId: string) => void
+}
+
+type Shown = NonNullable<ReturnType<typeof seasonShown>>
+
+export function StygianMode(props: Props) {
+  const { t } = useTranslation('juanlab')
+  const [season] = useState(() => seasonShown())
+  if (season) return <SeasonMode {...props} season={season} />
+  return props.shown ? (
+    <DialogContent
+      footer={
+        <Button color="inherit" onClick={props.onClose} sx={{ ml: 'auto' }}>
+          {t('bestTeams.cancel')}
+        </Button>
+      }
+    >
+      <EmptyLine>{t('bestTeams.stygian.noSeason')}</EmptyLine>
+    </DialogContent>
+  ) : null
+}
+
+function SeasonMode({
+  shown,
+  stored,
+  search: { state, start, stop },
+  season: { season, bosses, upcoming },
+  onClose,
+  onSave,
+  onOpenTeam,
+}: Props & { season: Shown }) {
+  const { t } = useTranslation(['juanlab', 'charNames_gen', 'page_team'])
+  const { gender } = useDBMeta()
+  const chosen = useThreeChoice(stored, bosses)
+  const { mains, choice, library } = chosen
+  const running = state.kind === 'running' ? state : undefined
+  const progress = running?.progress
+  const done = state.kind === 'done' ? state : undefined
+  const outcome = done?.outcome
+  const rows = outcome?.rows ?? progress?.rows ?? []
+  /** (kept from before a new season) */
+  const otherSeason = !!outcome?.rows.some(
+    ({ boss }) => !bosses.some((b) => b.id === boss.id)
+  )
+  const stale =
+    !!done &&
+    (done.changed ||
+      otherSeason ||
+      // (too few mains is another choice; not read yet, it is not known)
+      (!!mains && (!choice || threeChoiceKey(choice) !== done.choice)))
+  const finished = useRunFinish(
+    !!running,
+    done && rows.length ? done.at : undefined
+  )
+  const [unfolded, setUnfolded] = useState(false)
+  const { results, ...buttons } = useSearchFocus(!!running)
+  // the results come into view as a search starts: the choices above fill a phone's screen
+  const isRunning = !!running
+  useEffect(() => {
+    if (isRunning) results.current?.scrollIntoView?.({ block: 'start' })
+  }, [isRunning, results])
+  const saving = useSaved(outcome, onSave, done?.save)
+  const fewId = useId()
+  if (!shown) return null
+
+  const canSearch =
+    !!choice && library !== undefined && !chosen.failed && !running
+  const few = !!mains && mains.length < MIN_MAINS
+  // (one reason at a time)
+  const tooFew =
+    !few && chosen.available !== undefined && chosen.available < CHARACTERS
+  const hasTeams = !!done && rows.some((r) => r.row)
+  return (
+    <DialogContent
+      footer={
+        <SearchFooter
+          running={
+            running && {
+              ...running,
+              // (its rows are shown by the results)
+              progress: progress && { ...progress, rows: [] },
+            }
+          }
+          estimates={ESTIMATES}
+          trying={
+            progress?.members &&
+            t('bestTeams.stygian.trying', {
+              names: progress.members
+                .map((k) => characterName(t, k, gender))
+                .join(', '),
+            })
+          }
+          idle={state.kind === 'idle'}
+          note={
+            <>
+              {tooFew ? (
+                <Box sx={{ color: 'warning.main', mb: hasTeams ? 0.5 : 0 }}>
+                  {t('bestTeams.stygian.fewCharacters', {
+                    n: chosen.available,
+                    needed: CHARACTERS,
+                  })}
+                </Box>
+              ) : (
+                !hasTeams &&
+                !chosen.failed &&
+                !mains && <Skeleton width="70%" />
+              )}
+              {hasTeams && (
+                <TrioFoot
+                  rows={rows}
+                  total={outcome?.total}
+                  stale={stale}
+                  changed={!!done?.changed}
+                  saving={onSave && saving}
+                />
+              )}
+            </>
+          }
+          warning={false}
+          low={hasTeams}
+          finished={finished}
+          canSearch={canSearch}
+          describedBy={few && !running ? fewId : undefined}
+          {...buttons}
+          onStop={stop}
+          onSearch={() => {
+            if (!choice || library === undefined) return
+            setUnfolded(false)
+            void start(choice, library)
+          }}
+          onClose={onClose}
+        />
+      }
+    >
+      <SeasonBosses season={season} bosses={bosses} upcoming={upcoming} />
+      {chosen.failed ? (
+        <Alert
+          severity="error"
+          action={
+            <Button color="inherit" size="small" onClick={chosen.retry}>
+              {t('bestTeams.retry')}
+            </Button>
+          }
+        >
+          {t('bestTeams.failedLoad')}
+        </Alert>
+      ) : (
+        <>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                sm: 'minmax(0, 1fr) auto',
+              },
+              columnGap: 2,
+              rowGap: 0.5,
+              flexShrink: 0,
+            }}
+          >
+            <MainsPicker
+              mains={mains ?? []}
+              characters={chosen.characters}
+              constellations={chosen.constellations}
+              disabled={!!running}
+              noteId={fewId}
+              onChange={chosen.setMains}
+              onConstellation={chosen.setConstellation}
+            />
+            <Box sx={{ display: 'grid', alignContent: 'start', rowGap: 1.25 }}>
+              <Labelled label={t('page_team:enemy.difficulty', 'Difficulty')}>
+                <Segmented
+                  fullWidth
+                  value={chosen.difficulty}
+                  onChange={chosen.setDifficulty}
+                  aria-label={t('page_team:enemy.difficulty', 'Difficulty')}
+                  options={stygianDifficulties.map(({ key }) => ({
+                    value: key,
+                    disabled: !!running,
+                    label: difficultyName(t, key),
+                  }))}
+                />
+              </Labelled>
+              <Labelled label={t('bestTeams.tcRolls')}>
+                <RollsSelect
+                  plainMain
+                  choice={chosen.roll}
+                  disabled={!!running}
+                  onChange={chosen.setRoll}
+                />
+              </Labelled>
+            </Box>
+          </Box>
+          <PoolSection
+            folds={state.kind !== 'idle'}
+            open={unfolded}
+            running={!!running}
+            count={mains && chosen.pool.companions.length}
+            buttons={
+              <PoolButtons
+                disabled={!!running || !chosen.companions}
+                onChoose={chosen.setPool}
+              />
+            }
+            onToggle={() => setUnfolded((s) => !s)}
+          >
+            <CharacterPicker
+              characters={chosen.companions}
+              pool={chosen.pool}
+              onToggle={chosen.toggle}
+              constellations={chosen.constellations}
+              onConstellation={chosen.setConstellation}
+            />
+          </PoolSection>
+        </>
+      )}
+
+      {state.kind === 'failed' && (
+        <Alert severity="error">{t('bestTeams.failedSearch')}</Alert>
+      )}
+      {(running || done) && (
+        <Box
+          ref={results}
+          tabIndex={-1}
+          sx={{ outline: 'none', scrollMarginTop: 12 }}
+        >
+          <TrioResults
+            rows={rows}
+            running={!!running}
+            interrupted={outcome?.interrupted}
+            budgetCut={outcome?.budgetCut}
+            tried={outcome?.tried}
+            difficulty={outcome?.difficulty}
+            without={outcome?.without}
+            stale={stale}
+            otherSeason={otherSeason}
+            changed={!!done?.changed}
+            ids={saving.ids}
+            onOpenTeam={onOpenTeam}
+          />
+        </Box>
+      )}
+    </DialogContent>
+  )
+}
+
+/** (`Field` without the line under it) */
+function Labelled({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      <FieldLabel sx={{ mb: 0.5 }}>{label}</FieldLabel>
+      {children}
+    </Box>
+  )
+}
+
+/** Saving an outcome's teams, once (`saveThreeOnce`), and those it was saved as, also before a closing */
+function useSaved(
+  outcome: ThreeOutcome | undefined,
+  onSave: Props['onSave'],
+  /** Of a save from before a closing */
+  before: 'saving' | 'failed' | undefined
+): ReturnType<typeof useSave> {
+  const database = useDatabase()
+  const ids = outcome && savedThree(database, outcome)
+  const { save, state } = useSave(
+    outcome?.rows ?? NO_ROWS,
+    async () =>
+      outcome && onSave ? saveThreeOnce(database, outcome, onSave) : [],
+    ids
+  )
+  // (saved, then all of them deleted: to be saved again)
+  const now = state === 'saved' && !ids ? undefined : (state ?? before)
+  return { save, state: now, ids }
+}
+
+/** The season and its three bosses, each with what its time will be */
+function SeasonBosses({
+  season,
+  bosses,
+  upcoming,
+}: {
+  season: Season
+  bosses: readonly StygianBoss[]
+  upcoming: boolean
+}) {
+  const { t, i18n } = useTranslation(['juanlab', 'page_team', 'stygian'])
+  const name = t(`stygian:season.${season.id}`, '')
+  const from = new Date(`${season.start}T00:00:00`).toLocaleDateString(
+    i18n.language,
+    { month: 'short', day: 'numeric' }
+  )
+  return (
+    <Box sx={{ flexShrink: 0 }}>
+      <Typography sx={{ ...type.label, mb: 0.5 }}>
+        {upcoming
+          ? [
+              t('page_team:enemy.nextSeason', {
+                defaultValue: 'Next season · {{season}}',
+                season: name,
+              }),
+              t('page_team:enemy.from', {
+                defaultValue: 'from {{date}}',
+                date: from,
+              }),
+            ].join(' · ')
+          : t('page_team:enemy.thisSeason', {
+              defaultValue: 'This season · {{season}}',
+              season: name,
+            })}
+      </Typography>
+      <Box
+        component="ul"
+        aria-label={t('bestTeams.stygian.bosses')}
+        sx={{
+          ...insetSx,
+          m: 0,
+          p: 0,
+          listStyle: 'none',
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            sm: 'repeat(3, minmax(0, 1fr))',
+          },
+        }}
+      >
+        {bosses.map(({ id }) => (
+          <Box
+            component="li"
+            key={id}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1,
+              minWidth: 0,
+              px: 1.25,
+              py: 0.75,
+              '& + &': {
+                borderTop: { xs: hairline, sm: 'none' },
+                borderLeft: { xs: 'none', sm: hairline },
+              },
+            }}
+          >
+            <BossIcon id={id} size={28} />
+            <Box
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                columnGap: 1,
+                rowGap: 0.25,
+                minWidth: 0,
+              }}
+            >
+              <Typography
+                component="span"
+                sx={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.3 }}
+              >
+                {stygianBossTitle(t, id).name}
+              </Typography>
+              <HpOverDpsTag bossIds={[id]} />
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  )
+}

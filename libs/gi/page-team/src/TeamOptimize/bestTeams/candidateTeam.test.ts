@@ -1,12 +1,19 @@
+import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  allElementWithPhyKeys,
+} from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CandidateTeam, SearchSetting } from './candidateTeam'
+import { candidateSettings, prepareTeam, searchSnapshot } from './candidateTeam'
 import { savedLoadout } from './savedLoadout'
 import type { FindBestTeamsArgs } from './search'
 import { findBestTeams } from './search'
+import { bossEnemy, neutralEnemy, seasonShown } from './stygian/season'
 import {
   A,
   byTable,
@@ -257,5 +264,117 @@ describe('the loadout a real member’s switches come from', () => {
 
   it('then none', () => {
     expect(from()).toBeUndefined()
+  })
+})
+
+describe('a search with no open team', () => {
+  const members: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Zhongli']
+  const boss = seasonShown('2026-12-24')!.bosses[0]!
+  const settingOf = (over: Partial<SearchSetting> = {}): SearchSetting => {
+    const snapshot = searchSnapshot(database, '', false)
+    return {
+      snapshot,
+      work: snapshot.clone() as ArtCharDatabase,
+      openTeamId: '',
+      kqmTab: false,
+      standard: args.standard,
+      gender: args.gender,
+      i18n: args.i18n,
+      ...over,
+    }
+  }
+  const prepared = async (setting: SearchSetting) => {
+    const team = await prepareTeam(setting, members, {
+      kind: 'library',
+      text: text('HuTao', members.slice(1)),
+      opener: '',
+    })
+    expect(team).toBeTypeOf('object')
+    return team as CandidateTeam
+  }
+
+  it('no open team: the enemy given', async () => {
+    const before = stored(database)
+    const enemy = bossEnemy(boss, 'dire')
+    const setting = settingOf({ enemy })
+    const team = await prepared(setting)
+    const made = setting.work.teams.get(team.teamId)!
+    expect(made.enemyPreset).toBe(enemy.enemyPreset)
+    expect(made.enemyOverride).toMatchObject(enemy.enemyOverride)
+    expect(team.teamOpt.kqm!.enemy).toMatchObject(enemy)
+    expect(team.own).toEqual(['HuTao', 'Yelan', 'Xingqiu'])
+    for (const k of team.own)
+      expect(team.sources[k]).toMatchObject({ kind: 'own', from: 'equipped' })
+    expect(team.tc).toEqual(['Zhongli'])
+    expect(team.timing).toBe('')
+    expect(stored(database)).toBe(before)
+  })
+
+  it('no open team, no enemy: the default enemy', async () => {
+    const setting = settingOf()
+    const team = await prepared(setting)
+    const made = setting.work.teams.get(team.teamId)!
+    expect(made.enemyPreset).toBeUndefined()
+    const enemyOverride = {
+      enemyLevel: 100,
+      enemyDefRed_: 0,
+      enemyDefIgn_: 0,
+      ...Object.fromEntries(
+        allElementWithPhyKeys.map((e) => [`${e}_enemyRes_`, 10])
+      ),
+    }
+    expect(made.enemyOverride).toEqual(enemyOverride)
+    expect(made.conditional).toEqual({ resonance: {}, reaction: {} })
+    const kqm = team.teamOpt.kqm!
+    expect(kqm.enemy).toEqual({ enemyOverride })
+    expect(kqm.teamConditional).toEqual({ resonance: {}, reaction: {} })
+    expect(startsWithoutEnergy(made)).toBe(false)
+    expect(startsWithoutEnergy(kqm.enemy)).toBe(false)
+  })
+
+  it('an enemy given in part has every stat: the damage is worked out from it', async () => {
+    const setting = settingOf({ enemy: neutralEnemy('fearless', true) })
+    const team = await prepared(setting)
+    expect(team.teamOpt.kqm!.enemy).toEqual({
+      enemyOverride: setting.work.teams.get(team.teamId)!.enemyOverride,
+      fightSettings: { fullEnergy: false },
+      freezeImmune: true,
+    })
+    expect(team.teamOpt.kqm!.enemy!.enemyOverride).toMatchObject({
+      enemyLevel: 105,
+      pyro_enemyRes_: 10,
+    })
+  })
+
+  it('the enemy given wins over the open tab’s, whose own is left as it is', () => {
+    const enemy = bossEnemy(boss, 'dire')
+    const setting = settingOf({ enemy, openTeamId: args.openTeamId })
+    const before = stored(setting.snapshot)
+    const settings = candidateSettings(setting, {}, 'HuTao', false)
+    expect(settings.kqm!.enemy!.enemyPreset).toBe(enemy.enemyPreset)
+    expect(stored(setting.snapshot)).toBe(before)
+  })
+
+  it('a taken weapon is dealt to no TC member', async () => {
+    database.chars.getWithInitWeapon('Zhongli')
+    const lance = (key: 'FavoniusLance' | 'BlackTassel') =>
+      database.weapons.new({
+        key,
+        level: 90,
+        ascension: 6,
+        refinement: 2,
+        location: '',
+        lock: false,
+      })
+    const taken = new Set([lance('FavoniusLance')])
+    lance('BlackTassel')
+    const dealt = async (over: Partial<SearchSetting>) =>
+      (
+        await prepared(settingOf(over))
+      ).teamOpt.kqm!.lockedWeapons!.Zhongli!.map((w) => w.key)
+    expect(await dealt({})).toContain('FavoniusLance')
+    const without = await dealt({ taken })
+    expect(without).toContain('BlackTassel')
+    expect(without).not.toContain('FavoniusLance')
   })
 })

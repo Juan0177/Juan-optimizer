@@ -263,20 +263,25 @@ function deal(
   }
 }
 
-/** KQM settings for the TC members of a team: constellations, and owned weapons as `lockedWeapons` */
+/**
+ * KQM settings for the TC members of a team: constellations, and owned weapons as `lockedWeapons`.
+ * `taken`: weapon ids that are neither free nor dealt, as those another team uses
+ */
 export function tcKqmSettings(
   database: ArtCharDatabase,
   sources: Sources,
-  kqm: TeamOptKqm
+  kqm: TeamOptKqm,
+  taken: ReadonlySet<string> = new Set()
 ): Pick<
   TeamOptKqm,
   'constellations' | 'lockedWeapons' | 'excludedWeaponMembers' | 'signature'
 > {
   const entries = Object.entries(sources) as [CharacterKey, MemberSource][]
-  const held = new Set(
-    entries.flatMap(([, s]) => (s.kind === 'own' ? [s.weaponId] : []))
-  )
-  // the refinements of the copies no own member holds, the highest first
+  const held = new Set([
+    ...taken,
+    ...entries.flatMap(([, s]) => (s.kind === 'own' ? [s.weaponId] : [])),
+  ])
+  // the refinements of the copies neither taken nor held by an own member, the highest first
   const free = new Map<WeaponKey, number[]>()
   for (const { id, key, refinement } of database.weapons.values)
     if (!held.has(id)) free.set(key, [...(free.get(key) ?? []), refinement])
@@ -307,11 +312,11 @@ export function tcKqmSettings(
     excluded[key] = [...new Set([...(excluded[key] ?? []), characterKey])]
   }
   // each copy dealt takes the next refinement, in team order
-  const taken = new Map<WeaponKey, number>()
+  const dealt = new Map<WeaponKey, number>()
   for (const { characterKey, tiers, keys } of hands) {
     const locks: TeamOptLockedWeapon[] = keys.map((key) => {
-      const used = taken.get(key) ?? 0
-      taken.set(key, used + 1)
+      const used = dealt.get(key) ?? 0
+      dealt.set(key, used + 1)
       return { key, refinement: free.get(key)![used] }
     })
     for (const key of tiers[0]!)
@@ -328,7 +333,7 @@ export function tcKqmSettings(
       fits.filter(
         (key) =>
           ownedKeys.has(key) &&
-          (taken.get(key) ?? 0) >= (free.get(key)?.length ?? 0)
+          (dealt.get(key) ?? 0) >= (free.get(key)?.length ?? 0)
       )
     )
     for (const key of gone) exclude(key, characterKey)

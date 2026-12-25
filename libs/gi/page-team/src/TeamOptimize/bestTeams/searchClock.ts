@@ -22,9 +22,19 @@ const median = (xs: readonly number[]) => {
   return mean(sorted.slice(Math.ceil(half) - 1, Math.floor(half) + 1))
 }
 
-/** `now`: milliseconds. The clock starts here */
-export function createSearchClock(now: () => number) {
+/**
+ * `now`: milliseconds. The clock starts here. `budget`: what `fits` keeps to (`sizes` plans for
+ * `SEARCH_BUDGET_SECONDS` whatever it is)
+ */
+export function createSearchClock(
+  now: () => number,
+  budget: { seconds: number; overrun: number } = {
+    seconds: SEARCH_BUDGET_SECONDS,
+    overrun: OVERRUN_SECONDS,
+  }
+) {
   const start = now()
+  /** Seconds since the start */
   const elapsed = () => (now() - start) / 1000
   const taken: Record<Stage, number[]> = { estimate: [], full: [] }
   /** Seconds the next run may take; until this machine has made one, the reference's (a full
@@ -37,6 +47,8 @@ export function createSearchClock(now: () => number) {
           (taken.estimate.length ? mean(taken.estimate) : MEASURED.estimate)
         : MEASURED.estimate
   return {
+    elapsed,
+    expected,
     /** Notes a run's time, from here to the call of what it gives */
     run(stage: Stage) {
       const from = elapsed()
@@ -63,8 +75,8 @@ export function createSearchClock(now: () => number) {
       const last = taken.full.slice(-RECENT)
       const runs = last.length ? last : [expected('full')]
       return (
-        elapsed() + median(runs) <= SEARCH_BUDGET_SECONDS &&
-        elapsed() + Math.max(...runs) <= OVERRUN_SECONDS
+        elapsed() + median(runs) <= budget.seconds &&
+        elapsed() + Math.max(...runs) <= budget.overrun
       )
     },
   }

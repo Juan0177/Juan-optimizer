@@ -16,17 +16,21 @@ const sideSx = {
   px: { xs: 1.5, sm: `max(20px, calc(50% - ${WIDTH / 2}px))` },
 } as const
 
-/** The window: its title, a body that scrolls and a foot that stays. Full screen on small machines */
+/** The window and its title; in it, a `DialogContent`. Full screen on small machines */
 export function DialogShell({
   onClose,
   keepOpen,
-  footer,
+  tip,
+  header,
   children,
 }: {
   onClose: () => void
   /** A click outside does not close it (a slip must not stop the search) */
   keepOpen: boolean
-  footer: ReactNode
+  /** What the title's ⓘ says */
+  tip: ReactNode
+  /** Beside the title, under it on a phone */
+  header?: ReactNode
   children: ReactNode
 }) {
   const { t } = useTranslation('juanlab')
@@ -61,6 +65,7 @@ export function DialogShell({
           sx={{
             display: 'flex',
             alignItems: 'center',
+            flexWrap: 'wrap',
             gap: 1,
             pl: sideSx.px,
             pr: 1,
@@ -76,7 +81,20 @@ export function DialogShell({
           >
             {t('bestTeams.title')}
           </Typography>
-          <InfoTooltipInline title={t('bestTeams.titleTip')} />
+          <InfoTooltipInline title={tip} />
+          {header && (
+            <Box
+              sx={{
+                order: { xs: 1, sm: 0 },
+                width: { xs: '100%', sm: 'auto' },
+                ml: { sm: 1 },
+                pr: { xs: 0.5, sm: 0 },
+                pb: { xs: 1, sm: 0 },
+              }}
+            >
+              {header}
+            </Box>
+          )}
           <IconButton
             onClick={onClose}
             aria-label={t('bestTeams.close')}
@@ -85,39 +103,54 @@ export function DialogShell({
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>
-        <Box
-          sx={{
-            flex: 1,
-            minHeight: 0,
-            overflowY: 'auto',
-            ...sideSx,
-            py: { xs: 1.5, sm: 2 },
-            display: 'flex',
-            flexDirection: 'column',
-            gap: { xs: 1.25, sm: 1.5 },
-          }}
-        >
-          {children}
-        </Box>
-        <Box
-          sx={{
-            position: 'relative',
-            isolation: 'isolate',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            ...sideSx,
-            py: 1,
-            // (narrow: two lines while it searches)
-            minHeight: { xs: 78, sm: 60 },
-            flexShrink: 0,
-            borderTop: hairline,
-            bgcolor: tokens.raised,
-          }}
-        >
-          {footer}
-        </Box>
+        {children}
       </CardThemed>
     </ModalWrapper>
+  )
+}
+
+/** A body that scrolls and a foot that stays */
+export function DialogContent({
+  footer,
+  children,
+}: {
+  footer: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <>
+      <Box
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          ...sideSx,
+          py: { xs: 1.5, sm: 2 },
+          display: 'flex',
+          flexDirection: 'column',
+          gap: { xs: 1.25, sm: 1.5 },
+        }}
+      >
+        {children}
+      </Box>
+      <Box
+        sx={{
+          position: 'relative',
+          isolation: 'isolate',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          ...sideSx,
+          py: 1,
+          // (narrow: two lines while it searches)
+          minHeight: { xs: 78, sm: 60 },
+          flexShrink: 0,
+          borderTop: hairline,
+          bgcolor: tokens.raised,
+        }}
+      >
+        {footer}
+      </Box>
+    </>
   )
 }

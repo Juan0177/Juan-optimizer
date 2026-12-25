@@ -1,24 +1,37 @@
-// juanlab: find the best teams, the dialog: the choices, the search and its top 5
+// juanlab: find the best teams, the dialog: one team or three for Stygian Onslaught, the choices, the search
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import { giCtaSx } from '@genshin-optimizer/gi/theme'
-import { Alert, Box, Button, Skeleton, Typography } from '@mui/material'
-import { visuallyHidden } from '@mui/utils'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Alert, Box, Button, Skeleton } from '@mui/material'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FinishLight, ProgressBeam, useRunFinish } from '../motion'
-import { Disclosure, numSx, type } from '../ui'
+import { useRunFinish } from '../motion'
+import { Segmented } from '../ui'
 import { BestTeamsResults } from './BestTeamsResults'
 import { CharacterPicker } from './CharacterPicker'
 import { MainField, PoolButtons } from './ChoiceFields'
-import { Field, Progress, shareDone } from './DialogParts'
-import { DialogShell } from './DialogShell'
-import { DataChanged, saveKeepingResult } from './keptResult'
+import { Field } from './DialogParts'
+import { DialogContent, DialogShell } from './DialogShell'
+import type { MadeFrom } from './keptResult'
+import {
+  DataChanged,
+  dataStamp,
+  keptResult,
+  saveKeepingResult,
+} from './keptResult'
+import { PoolSection } from './PoolSection'
+import type { BestTeamsMode } from './prefs'
 import { RollsSelect } from './RollsSelect'
 import type { SaveRow } from './SaveButton'
+import { SearchFooter, useSearchFocus } from './SearchFooter'
 import { ShareTeamsButton } from './ShareTeamsButton'
 import type { BestTeamRow } from './searchRows'
+import { keptThree } from './stygian/keptThree'
+import { StygianMode } from './stygian/StygianMode'
+import type { ThreeOutcome } from './stygian/types'
+import { NO_TEAM, useThreeTeams } from './stygian/useThreeTeams'
 import { choiceKey, useSearch } from './useBestTeams'
-import { useChoice } from './useChoice'
+import type { StoredPrefs } from './useChoice'
+import { useChoice, usePrefs } from './useChoice'
 
 interface Props {
   onClose: () => void
@@ -29,6 +42,8 @@ interface Props {
   onSave?: SaveRow
   /** The team a row was saved as, while it is there */
   savedAs?: (row: BestTeamRow) => string | undefined
+  /** Saves the three teams for Stygian Onslaught: gives their ids; without it there is no Save */
+  onSaveThree?: (outcome: ThreeOutcome) => Promise<string[]>
   /** Opens a saved team */
   onOpenTeam?: (teamId: string) => void
 }
@@ -43,18 +58,170 @@ export function BestTeamsDialog({ open, ...props }: Props & { open: boolean }) {
   )
 }
 
-function OpenDialog({
+/** A save, after which the other results that were current still are: it is no change to them */
+async function keepingCurrent<T>(
+  database: ArtCharDatabase,
+  /** With the open team their data was read from */
+  others: readonly { made?: MadeFrom; teamId: string }[],
+  save: () => T | Promise<T>
+): Promise<T> {
+  const current = others.flatMap(({ made, teamId }) =>
+    made && made.data === dataStamp(database, teamId) ? [{ made, teamId }] : []
+  )
+  const saved = await save()
+  for (const { made, teamId } of current)
+    made.data = dataStamp(database, teamId)
+  return saved
+}
+
+/** The window, and the two modes: one is shown, the other keeps what it has once it was */
+function OpenDialog({ onSave, onSaveThree, ...props }: Props) {
+  const { onClose, teamId, kqm, onOpenTeam } = props
+  const { t, i18n } = useTranslation('juanlab')
+  const database = useDatabase()
+  const stored = usePrefs()
+  const mode = stored.prefs.mode ?? 'one'
+  // (one never shown reads and works out nothing)
+  const [opened, setOpened] = useState<readonly BestTeamsMode[]>([mode])
+  const one = useSearch(teamId, kqm)
+  const three = useThreeTeams()
+  const running = [one, three].some(({ state }) => state.kind === 'running')
+  /** Three teams' results: those shown and, after a stopped search, the kept ones before them */
+  const threeMade = () => [
+    { made: madeOf(three), teamId: NO_TEAM },
+    { made: keptThree(database, i18n.language)?.made, teamId: NO_TEAM },
+  ]
+  const madeOf = ({ state }: typeof one | typeof three) =>
+    state.kind === 'done' ? state.made : undefined
+
+  return (
+    <DialogShell
+      onClose={onClose}
+      keepOpen={running}
+      tip={t(
+        mode === 'one' ? 'bestTeams.titleTip' : 'bestTeams.stygian.titleTip'
+      )}
+      header={
+        <Segmented
+          size="small"
+          fullWidth
+          aria-label={t('bestTeams.stygian.modes')}
+          value={mode}
+          onChange={(next) => {
+            stored.change({ ...stored.prefs, mode: next })
+            setOpened((modes) =>
+              modes.includes(next) ? modes : [...modes, next]
+            )
+          }}
+          options={[
+            {
+              value: 'one',
+              label: t('bestTeams.stygian.modeOne'),
+              disabled: running,
+            },
+            {
+              value: 'stygian',
+              label: t('bestTeams.stygian.mode'),
+              disabled: running,
+            },
+          ]}
+        />
+      }
+    >
+      {opened.includes('one') && (
+        <OneTeam
+          {...props}
+          shown={mode === 'one'}
+          stored={stored}
+          search={one}
+          onSave={
+            onSave &&
+            ((row) => keepingCurrent(database, threeMade(), () => onSave(row)))
+          }
+        />
+      )}
+      {opened.includes('stygian') && (
+        // (its texts may still be loading: the window must not go)
+        <Suspense
+          fallback={
+            mode === 'stygian' && (
+              <DialogContent footer={null}>
+                <Skeleton variant="rounded" height={260} />
+              </DialogContent>
+            )
+          }
+        >
+          <StygianMode
+            shown={mode === 'stygian'}
+            stored={stored}
+            search={three}
+            onClose={onClose}
+            onOpenTeam={onOpenTeam}
+            onSave={
+              onSaveThree &&
+              (async (outcome) => {
+                const made = madeOf(three)
+                if (!made) throw new Error('No results to save.')
+                try {
+                  return await saveKeepingResult(
+                    database,
+                    NO_TEAM,
+                    false,
+                    i18n.language,
+                    made,
+                    () =>
+                      keepingCurrent(
+                        database,
+                        [
+                          { made: madeOf(one), teamId },
+                          // (after a stopped search, the kept one is another)
+                          {
+                            made: keptResult(
+                              database,
+                              teamId,
+                              kqm,
+                              i18n.language
+                            )?.made,
+                            teamId,
+                          },
+                          ...threeMade(),
+                        ],
+                        () => onSaveThree(outcome)
+                      )
+                  )
+                } catch (e) {
+                  if (e instanceof DataChanged) three.markChanged()
+                  throw e
+                }
+              })
+            }
+          />
+        </Suspense>
+      )}
+    </DialogShell>
+  )
+}
+
+/** The best team for a main, against the enemy of the tab it was opened from */
+function OneTeam({
+  shown,
+  stored,
+  search: { state, start, stop, before, markChanged },
   onClose,
   teamId,
   kqm,
   onSave,
   savedAs,
   onOpenTeam,
-}: Props) {
+}: Omit<Props, 'onSaveThree'> & {
+  /** Else it renders nothing, and keeps what it has */
+  shown: boolean
+  stored: StoredPrefs
+  search: ReturnType<typeof useSearch>
+}) {
   const { t, i18n } = useTranslation('juanlab')
   const database = useDatabase()
-  const { state, start, stop, before, markChanged } = useSearch(teamId, kqm)
-  const chosen = useChoice(teamId, kqm, before?.used.main)
+  const chosen = useChoice(teamId, kqm, before?.used.main, stored)
   const { main, pool, choice, library } = chosen
   const running = state.kind === 'running'
   const done = state.kind === 'done' ? state : undefined
@@ -75,7 +242,6 @@ function OpenDialog({
   // the characters fold away when a search starts: its results take their place
   const folds = state.kind !== 'idle'
   const [unfolded, setUnfolded] = useState(false)
-  const showPool = unfolded && !running
   const canSearch = !!choice && !chosen.failed && pool.enough && !running
   const search = () => {
     if (!choice || library === undefined) return
@@ -83,113 +249,33 @@ function OpenDialog({
     void start(choice, library)
   }
 
-  // Stop goes when the search ends: the focus it had goes to the results, or to Search to try again
-  const results = useRef<HTMLDivElement>(null)
-  const stopButton = useRef<HTMLButtonElement>(null)
-  const searchButton = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    if (!running) return undefined
-    stopButton.current?.focus()
-    return () => {
-      // (on Stop's going the page or the dialog around it takes the focus)
-      const { activeElement } = document
-      const lost =
-        !activeElement ||
-        (activeElement !== searchButton.current &&
-          activeElement.contains(searchButton.current))
-      if (lost)
-        (results.current ?? searchButton.current)?.focus({
-          preventScroll: true,
-        })
-    }
-  }, [running])
+  const { results, ...buttons } = useSearchFocus(running)
+  if (!shown) return null
 
-  const poolButtons = (
-    <PoolButtons
-      disabled={running || !chosen.companions}
-      onChoose={chosen.setPool}
-    />
-  )
-  const picker = (
-    <CharacterPicker
-      characters={chosen.companions}
-      pool={pool}
-      onToggle={chosen.toggle}
-      onLock={chosen.lock}
-      constellations={chosen.constellations}
-      onConstellation={chosen.setConstellation}
-    />
-  )
   return (
-    <DialogShell
-      onClose={onClose}
-      keepOpen={running}
+    <DialogContent
       footer={
-        <>
-          {/* (the stages for a screen reader, not each count; the results say the end) */}
-          <Box role="status" sx={visuallyHidden}>
-            {running &&
-              t(
-                !state.progress
-                  ? 'bestTeams.searchStarted'
-                  : state.progress.stage === 'full'
-                    ? 'bestTeams.stageFull'
-                    : 'bestTeams.stageEstimate'
-              )}
-          </Box>
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            {running ? (
-              <Progress progress={state.progress} />
+        <SearchFooter
+          running={state.kind === 'running' ? state : undefined}
+          idle={state.kind === 'idle'}
+          note={
+            chosen.failed ? null : !chosen.companions ||
+              chosen.ready === undefined ? (
+              <Skeleton width="70%" />
+            ) : pool.enough ? (
+              t('bestTeams.ready', { n: chosen.ready })
             ) : (
-              <Typography
-                component="div"
-                sx={{
-                  ...type.label,
-                  ...numSx,
-                  ...(chosen.companions &&
-                    !pool.enough && { color: 'warning.main' }),
-                }}
-              >
-                {chosen.failed ? null : !chosen.companions ||
-                  chosen.ready === undefined ? (
-                  <Skeleton width="70%" />
-                ) : pool.enough ? (
-                  t('bestTeams.ready', { n: chosen.ready })
-                ) : (
-                  t('bestTeams.needThree')
-                )}
-              </Typography>
-            )}
-          </Box>
-          {running && (
-            <Button
-              key="stop"
-              ref={stopButton}
-              variant="contained"
-              color="secondary"
-              disabled={state.stopping}
-              onClick={stop}
-            >
-              {t('bestTeams.stop')}
-            </Button>
-          )}
-          {state.kind === 'idle' && (
-            <Button key="cancel" color="inherit" onClick={onClose}>
-              {t('bestTeams.cancel')}
-            </Button>
-          )}
-          <Button
-            ref={searchButton}
-            variant="contained"
-            disabled={!canSearch}
-            onClick={search}
-            sx={{ minWidth: 88, ...(canSearch && giCtaSx) }}
-          >
-            {t('bestTeams.search')}
-          </Button>
-          {running && <ProgressBeam value={shareDone(state.progress)} />}
-          {finished !== undefined && <FinishLight />}
-        </>
+              t('bestTeams.needThree')
+            )
+          }
+          warning={!!chosen.companions && !pool.enough}
+          finished={finished}
+          canSearch={canSearch}
+          {...buttons}
+          onStop={stop}
+          onSearch={search}
+          onClose={onClose}
+        />
       }
     >
       {chosen.failed ? (
@@ -236,47 +322,28 @@ function OpenDialog({
             </Field>
           </Box>
 
-          {folds ? (
-            <Disclosure
-              label={t('bestTeams.pool')}
-              count={pool.companions.length}
-              open={showPool}
-              disabled={running}
-              onToggle={() => setUnfolded((s) => !s)}
-              action={showPool && poolButtons}
-              sx={{ flexShrink: 0, ...(running && { opacity: 0.6 }) }}
-            >
-              <Box sx={{ height: 300, display: 'flex' }}>{picker}</Box>
-            </Disclosure>
-          ) : (
-            <Box
-              sx={{
-                flex: 1,
-                minHeight: 260,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 0.75,
-              }}
-            >
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  columnGap: 1,
-                }}
-              >
-                <Typography component="h3" sx={{ ...type.title, fontSize: 14 }}>
-                  {t('bestTeams.pool')}
-                </Typography>
-                <Typography sx={{ ...type.label, ...numSx }}>
-                  {chosen.companions && pool.companions.length}
-                </Typography>
-                <Box sx={{ ml: 'auto' }}>{poolButtons}</Box>
-              </Box>
-              {picker}
-            </Box>
-          )}
+          <PoolSection
+            folds={folds}
+            open={unfolded}
+            running={running}
+            count={chosen.companions && pool.companions.length}
+            buttons={
+              <PoolButtons
+                disabled={running || !chosen.companions}
+                onChoose={chosen.setPool}
+              />
+            }
+            onToggle={() => setUnfolded((s) => !s)}
+          >
+            <CharacterPicker
+              characters={chosen.companions}
+              pool={pool}
+              onToggle={chosen.toggle}
+              onLock={chosen.lock}
+              constellations={chosen.constellations}
+              onConstellation={chosen.setConstellation}
+            />
+          </PoolSection>
         </>
       )}
 
@@ -325,6 +392,6 @@ function OpenDialog({
           />
         </Box>
       )}
-    </DialogShell>
+    </DialogContent>
   )
 }

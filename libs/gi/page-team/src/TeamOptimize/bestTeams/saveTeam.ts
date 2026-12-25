@@ -7,19 +7,30 @@ import {
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
 import { ENLIGHTENED_CHARACTERS } from '@genshin-optimizer/engine/sim'
+import { parseFrameData } from '@genshin-optimizer/engine/team'
 import type {
   CharacterKey,
   GenderKey,
   TravelerKey,
 } from '@genshin-optimizer/gi/consts'
 import { allTravelerKeys } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  TeamEnemy,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import { uniqueName } from '../../buildNames'
 import { kqmBuildTc } from '../kqmBuildTc'
 import { applySavedRotationAsync } from '../rotationReplay'
-import { rotationIdOf, setWrittenRotation } from '../rotationStore'
+import {
+  frameDataKey,
+  readStored,
+  rotationIdOf,
+  setWrittenRotation,
+  writeStored,
+} from '../rotationStore'
 import {
   addMember,
   candidateSettings,
@@ -31,6 +42,7 @@ import { DataChanged } from './keptResult'
 import type { MemberSource } from './memberSource'
 import { memberConstellation, teamSources } from './memberSource'
 import { markAdded } from './ownedCharacters'
+import { ADDED_KEY, readAddedBySave, writeAddedBySave } from './prefs'
 import { savedLoadout } from './savedLoadout'
 import type { BestTeamRow, RowSource } from './searchRows'
 
@@ -39,9 +51,16 @@ export interface SaveOptions {
   name: string
   i18n: i18n
   gender: GenderKey
+  /** '': no open team */
   openTeamId: string
   /** The search was opened from KQM Theorycrafting: its enemy, switches and extra buffs */
   kqm: boolean
+  /** The enemy it was run against, over the open tab's */
+  enemy?: TeamEnemy
+  /** Weapons (ids) its TC members were not dealt */
+  taken?: ReadonlySet<string>
+  /** What else its description says, after that it was made automatically */
+  note?: string
 }
 
 type EnergySettings = Pick<TeamOpt, 'energySource' | 'energyCalculator'>
@@ -87,8 +106,36 @@ function measuredEnergy(
 export async function saveBestTeam(
   database: ArtCharDatabase,
   row: BestTeamRow,
-  { name: wanted, i18n, gender, openTeamId, kqm }: SaveOptions
+  options: SaveOptions
 ): Promise<string> {
+  return (await saveRow(database, row, options)).teamId
+}
+
+/** A row saved as a team (`saveBestTeam`) */
+export interface SavedRow {
+  teamId: string
+  /**
+   * Takes back all that was made for it, but a character it added that was changed since: that one is
+   * the user's from then on, with the weapon it wears. Never throws
+   */
+  undo: () => void
+}
+
+/** `saveBestTeam`, to be taken back should another save made with it fail */
+export async function saveRow(
+  database: ArtCharDatabase,
+  row: BestTeamRow,
+  {
+    name: wanted,
+    i18n,
+    gender,
+    openTeamId,
+    kqm,
+    enemy,
+    taken,
+    note,
+  }: SaveOptions
+): Promise<SavedRow> {
   const { result, standard } = row
   // (its TC members at the constellations it was played at, maybe chosen for the search)
   const sources = teamSources(
@@ -127,7 +174,7 @@ export async function saveBestTeam(
   const { isOpen, order, onField } = teamOrder(tab, row.members)
   const written = isOpen && row.rotation.kind === 'written'
   const settings = candidateSettings(
-    { ...tab, standard },
+    { ...tab, standard, enemy, taken },
     sources,
     onField,
     written
@@ -160,8 +207,19 @@ export async function saveBestTeam(
           }),
         ]
       : []),
+    ...(note ? [note] : []),
   ].join(' ')
-  const undo: (() => void)[] = []
+  const madeSince = newSince(database)
+  const frameData = readStored(database, frameDataKey)
+  const marks = readStored(database, ADDED_KEY)
+  let made: Made | undefined
+  let changed: (() => CharacterKey[]) | undefined
+  const undo = () => {
+    const kept = changed?.() ?? []
+    takeBack(database, made ?? madeSince(), kept)
+    attempt(() => putBackFrameData(database, frameData))
+    attempt(() => putBackMarks(database, marks, added, kept))
+  }
   try {
     const loadoutData = order.map((k) => {
       const source = row.sources[k]!
@@ -174,9 +232,7 @@ export async function saveBestTeam(
           : undefined
       )
       const { teamCharId } = member
-      undo.push(() => database.teamChars.remove(teamCharId))
       if (added.includes(k)) {
-        undo.push(() => removeCharacter(database, k))
         // (for the reader: the text is theirs to change)
         const description = i18n.t('juanlab:bestTeams.autoLoadout')
         database.teamChars.set(teamCharId, { description })
@@ -200,7 +256,6 @@ export async function saveBestTeam(
         srcTeamCharId: teamCharId,
       })
       if (!buildTcId) throw new Error(`${k}'s build could not be saved.`)
-      undo.push(() => database.buildTcs.remove(buildTcId))
       // (KQM's own switches, which a TC member is played with in place of its loadout's)
       const switches = deepClone(saved.passives?.[k] ?? {})
       if (ENLIGHTENED_CHARACTERS.includes(k))
@@ -231,9 +286,11 @@ export async function saveBestTeam(
       lastEdit: Date.now(),
     })
     if (!teamId) throw new Error('The team could not be made.')
-    undo.push(() => database.teams.remove(teamId))
     for (const buildTcId of loadoutData.map((d) => d.buildTcId))
       if (buildTcId) database.buildTcs.set(buildTcId, { srcTeamId: teamId })
+    // (all in one go up to here: what appears from now on is not of this save)
+    made = madeSince()
+    changed = changedSince(database, made)
 
     for (const kqm of [false, true]) {
       setWrittenRotation(database, rotationIdOf(teamId, kqm), {
@@ -252,9 +309,9 @@ export async function saveBestTeam(
         throw new Error('The rotation could not be played.')
     }
     markAdded(database, added)
-    return teamId
+    return { teamId, undo }
   } catch (e) {
-    for (const step of undo.reverse()) step()
+    undo()
     throw e
   }
 }
@@ -270,12 +327,165 @@ const sharesTravelerGear = (
   allTravelerKeys.includes(characterKey as TravelerKey) &&
   allTravelerKeys.some((k) => k !== characterKey && !!database.chars.get(k))
 
-/** Takes back a character just added, with the weapon it was given */
-function removeCharacter(
+/** A step of an undo: when it throws, the others are still made and the error that led here stays */
+export function attempt(step: () => void): void {
+  try {
+    step()
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+/** The ids of what a save made */
+interface Made {
+  teams: string[]
+  buildTcs: string[]
+  teamChars: string[]
+  optConfigs: string[]
+  chars: CharacterKey[]
+  weapons: string[]
+}
+
+/** Gives, when asked, the ids of all that was made since */
+function newSince(database: ArtCharDatabase): () => Made {
+  const newIn = <K extends string>(manager: {
+    readonly keys: readonly K[]
+  }) => {
+    const before = new Set(manager.keys)
+    return () => manager.keys.filter((id) => !before.has(id))
+  }
+  const teams = newIn(database.teams)
+  const buildTcs = newIn(database.buildTcs)
+  const teamChars = newIn(database.teamChars)
+  const optConfigs = newIn(database.optConfigs)
+  const chars = newIn(database.chars)
+  const weapons = newIn(database.weapons)
+  return () => ({
+    teams: teams(),
+    buildTcs: buildTcs(),
+    teamChars: teamChars(),
+    optConfigs: optConfigs(),
+    chars: chars(),
+    weapons: weapons(),
+  })
+}
+
+/**
+ * Gives, when asked, the characters made that were changed since: levels, constellation or talents,
+ * its gear (but for a Traveler who wears another's), a loadout or a build the save did not make
+ */
+function changedSince(
   database: ArtCharDatabase,
-  characterKey: CharacterKey
+  made: Made
+): () => CharacterKey[] {
+  const { chars, weapons, builds, buildTcs, teamChars } = database
+  const ownGear = new Set(
+    made.chars.filter((k) =>
+      made.weapons.includes(chars.get(k)?.equippedWeapon ?? '')
+    )
+  )
+  const stateOf = (k: CharacterKey) => {
+    const char = chars.get(k)
+    if (!char) return undefined
+    const { equippedWeapon, equippedArtifacts, ...levels } = char
+    return JSON.stringify([
+      levels,
+      ownGear.has(k) && [equippedArtifacts, weapons.get(equippedWeapon)],
+      builds.entries.flatMap(([id, b]) => (b.characterKey === k ? id : [])),
+      buildTcs.entries.flatMap(([id, b]) =>
+        b.characterKey === k && !made.buildTcs.includes(id) ? id : []
+      ),
+      teamChars.entries.flatMap(([id, c]) =>
+        c.key === k && !made.teamChars.includes(id) ? id : []
+      ),
+    ])
+  }
+  const before = new Map(made.chars.map((k) => [k, stateOf(k)]))
+  return () =>
+    made.chars.filter((k) => {
+      const now = stateOf(k)
+      return now !== undefined && now !== before.get(k)
+    })
+}
+
+/** Removes what was made, and only that, but for the characters `kept`. Never throws */
+function takeBack(
+  database: ArtCharDatabase,
+  made: Made,
+  kept: readonly CharacterKey[]
+): void {
+  // each before those that what is in it hangs on. (A character's loadouts go with it; a weapon still
+  // worn stays, `WeaponDataManager.remove`: a character's kept, not one's just removed)
+  const removals = [
+    ...made.teams.map((id) => () => database.teams.remove(id)),
+    ...made.buildTcs.map((id) => () => database.buildTcs.remove(id)),
+    ...made.teamChars.map((id) => () => database.teamChars.remove(id)),
+    ...made.optConfigs.map((id) => () => database.optConfigs.remove(id)),
+    ...made.chars.flatMap((k) =>
+      kept.includes(k) ? [] : [() => database.chars.remove(k)]
+    ),
+    ...made.weapons.map((id) => () => database.weapons.remove(id)),
+  ]
+  // (twice: one that follows the database may throw halfway through a removal. What is gone already
+  // is passed over)
+  for (let i = 0; i < 2; i++) for (const remove of removals) attempt(remove)
+}
+
+/**
+ * The frame data edits as they were stored: a rotation played writes them again, in its own words
+ * (none: `{}`), which would count as another data for the results shown (`dataStamp`)
+ */
+function putBackFrameData(database: ArtCharDatabase, before: string | null) {
+  const now = readStored(database, frameDataKey)
+  const edits = (raw: string | null) => JSON.stringify(parseFrameData(raw))
+  if (now !== before && edits(now) === edits(before))
+    writeStored(database, frameDataKey, before)
+}
+
+/**
+ * The marks as they were stored, word for word, when they say the same but for the characters this
+ * save added; else only theirs go. A character `kept` is the user's: it has none
+ */
+function putBackMarks(
+  database: ArtCharDatabase,
+  before: string | null,
+  added: readonly CharacterKey[],
+  kept: readonly CharacterKey[]
 ) {
-  const weapon = database.chars.get(characterKey)?.equippedWeapon
-  database.chars.remove(characterKey)
-  if (weapon) database.weapons.remove(weapon)
+  const { dbIndex, chars } = database
+  const marks = readAddedBySave(dbIndex)
+  const gone = added.filter(
+    (k) => marks[k] && (kept.includes(k) || !chars.get(k))
+  )
+  if (gone.length) {
+    for (const k of gone) delete marks[k]
+    writeAddedBySave(dbIndex, marks)
+  }
+  const now = readStored(database, ADDED_KEY)
+  const ofSave = new Set<string>(added.map((k) => `${dbIndex} ${k}`))
+  const others = (raw: string | null) =>
+    marksIn(raw)
+      .filter(([of]) => !ofSave.has(of))
+      .sort()
+      .join('|')
+  const isStale = marksIn(before).some(([of]) =>
+    kept.some((k) => of === `${dbIndex} ${k}`)
+  )
+  if (now !== before && !isStale && others(now) === others(before))
+    writeStored(database, ADDED_KEY, before)
+}
+
+/** The marks of a stored text: the slot and the character, and what is kept of it. Unreadable: none */
+function marksIn(raw: string | null): [of: string, mark: string][] {
+  try {
+    const slots = Object.entries(JSON.parse(raw ?? '{}') ?? {})
+    return slots.flatMap(([slot, marks]) =>
+      Object.entries(marks ?? {}).map(([k, mark]): [string, string] => [
+        `${slot} ${k}`,
+        JSON.stringify(mark),
+      ])
+    )
+  } catch {
+    return []
+  }
 }

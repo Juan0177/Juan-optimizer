@@ -5,10 +5,10 @@ import {
   charKeyToLocCharKey,
   type SubstatKey,
 } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { initTeamOpt } from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { searchMainRolls } from './mainRolls'
+import { neutralEnemy } from './stygian/season'
 import {
   entry,
   libraryOf,
@@ -173,5 +173,54 @@ describe('searchMainRolls', () => {
 
   it('a main without a complete build has none', async () => {
     expect(await rollsOf(team(['Yelan', 'Diona']), 'Yelan')).toBeUndefined()
+  })
+
+  it('no open team: the rolls of the gear worn', async () => {
+    const before = stored(database)
+    const found = await searchMainRolls({
+      database,
+      openTeamId: '',
+      kqmTab: false,
+      main: 'HuTao',
+      library,
+      ...testNames(),
+    })
+    expect(found!.useful).toContain('critRate_')
+    expect(found!.useful).not.toContain('def')
+    // (two rolls of CRIT Rate a piece)
+    expect(found!.raw).toBeGreaterThanOrEqual(9.9)
+    expect(stored(database)).toBe(before)
+  })
+
+  it('an enemy given: the run is made against it', async () => {
+    const against = async (enemy?: ReturnType<typeof neutralEnemy>) => {
+      // (the copies the search makes: its teams are in the last)
+      const clone = vi.spyOn(ArtCharDatabase.prototype, 'clone')
+      const found = await searchMainRolls({
+        database,
+        openTeamId: '',
+        kqmTab: false,
+        main: 'HuTao',
+        library,
+        enemy,
+        ...testNames(),
+      })
+      expect(found!.useful).toContain('critRate_')
+      const made = clone.mock.results.flatMap(
+        ({ value }) => (value as ArtCharDatabase).teams.values
+      )
+      clone.mockRestore()
+      expect(made).toHaveLength(1)
+      return [made[0]!, made[0]!.teamOpt!.kqm!.enemy!]
+    }
+    for (const made of await against(neutralEnemy('fearless', true))) {
+      expect(made.fightSettings?.fullEnergy).toBe(false)
+      expect(made.enemyOverride.enemyLevel).toBe(105)
+      expect(made.freezeImmune).toBe(true)
+    }
+    for (const made of await against()) {
+      expect(made.fightSettings).toBeUndefined()
+      expect(made.enemyOverride.enemyLevel).toBe(100)
+    }
   })
 })

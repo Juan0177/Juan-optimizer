@@ -1,6 +1,7 @@
 // juanlab: find the best teams, how many rolls the generated TC builds get
 import type { KqmStandardKey } from '@genshin-optimizer/gi/consts'
 import { kqmCustomRollRange } from '@genshin-optimizer/gi/consts'
+import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
 import { Box, MenuItem, TextField } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,21 +16,26 @@ const CUSTOM = 'custom'
 const { min, max } = kqmCustomRollRange
 const inRange = (rolls: number) => Math.min(max, Math.max(min, rolls))
 
-/** "Same as the main" (when its rolls are known), KQM TC's own standards, or a number */
+/** "Same as the main" (when its rolls are known, or `plainMain`), KQM TC's own standards, or a number */
 export function RollsSelect({
   choice,
   mainRolls,
+  plainMain,
   disabled,
   onChange,
 }: {
   choice: RollChoice
-  mainRolls: MainRolls | undefined
+  mainRolls?: MainRolls
+  /** Several mains, each team by its own's rolls: "Same as the main" has no number */
+  plainMain?: boolean
   disabled?: boolean
   onChange: (choice: RollChoice) => void
 }) {
   const { t } = useTranslation('juanlab')
   const { t: tPage } = useTranslation('page_team')
-  const likeMain = mainRolls && t('bestTeams.likeMain', { n: mainRolls.rolls })
+  const likeMain = plainMain
+    ? t('bestTeams.stygian.likeMain')
+    : mainRolls && t('bestTeams.likeMain', { n: mainRolls.rolls })
   const pick = (value: string) => {
     if (value === MAIN) onChange({ kind: 'main' })
     else if (value === CUSTOM)
@@ -38,7 +44,10 @@ export function RollsSelect({
         kind: 'custom',
         rolls: inRange(
           standardRolls(
-            rollChoiceStandard(choice, mainRolls),
+            // (as a search does for a main whose rolls are not known)
+            choice.kind === 'main' && !mainRolls
+              ? kqmStandardOf('good')
+              : rollChoiceStandard(choice, mainRolls),
             mainRolls?.useful.length ?? 0
           )
         ),

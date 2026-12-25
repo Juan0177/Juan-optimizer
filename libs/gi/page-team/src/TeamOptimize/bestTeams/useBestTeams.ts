@@ -28,7 +28,7 @@ let last: Promise<unknown> = Promise.resolve()
  * One at a time, also across a dialog closed and opened again: each ends by letting the engine's
  * workers go, which the next would be using
  */
-function inTurn<T>(job: () => Promise<T>): Promise<T> {
+export function inTurn<T>(job: () => Promise<T>): Promise<T> {
   const next = last.then(job)
   last = next.catch(() => undefined)
   return next

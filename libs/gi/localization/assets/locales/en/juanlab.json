@@ -141,6 +141,21 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Stygian Onslaught: three teams for the three bosses",
+        "summary": "Find the best teams also looks for three teams for Stygian Onslaught, one for each of the season's bosses.",
+        "sections": [
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Find the best teams**, **Stygian Onslaught** tab: choose 3 to 6 on-field characters and the difficulty (Fearless or Dire) and get three teams, one for each of the season's bosses. No character and none of your weapons or artifacts is in two of them. All three are saved together.",
+              "Each boss has the estimated time to beat it, and whether it is within 2 minutes. These are estimates, not guarantees.",
+              "**HP ÷ DPS** next to a time means it is only the boss's HP divided by the team's DPS: that boss's mechanics are not simulated, so the real time can be longer."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Find the best teams no longer drops valid teams",
         "summary": "Since the update to Stellar 1.116.12, some teams with real builds went missing from the results.",
         "sections": [
@@ -2720,6 +2735,49 @@
     "autoTeam": "Made automatically by “Find the best teams”.",
     "autoAdded_one": "Added to the characters because it was not there: {{names}}.",
     "autoAdded_other": "Added to the characters because they were not there: {{names}}.",
-    "autoLoadout": "Character added automatically by “Find the best teams” because it was not there."
+    "autoLoadout": "Character added automatically by “Find the best teams” because it was not there.",
+    "stygian": {
+      "modes": "Mode",
+      "modeOne": "One team",
+      "mode": "Stygian Onslaught",
+      "titleTip": "Three teams to use together, one for each of the season's bosses: no character and none of your weapons or artifacts is in two of them. Characters with a weapon and 5 artifacts join with the build they wear, unchanged; the others get a TC build. The search changes none of your data and usually takes up to about 9 minutes.",
+      "bosses": "Bosses",
+      "noSeason": "No Stygian Onslaught season under way or coming",
+      "likeMain": "Same as the main",
+      "fewCharacters": "Three teams take {{needed}} characters: there are {{n}} here",
+      "trying": "Trying: {{names}}",
+      "hpOverDps": "HP ÷ DPS",
+      "hpOverDpsTip": "Mechanics not simulated: the time is the boss's HP ÷ the team's DPS, the real one can be longer",
+      "mains": "On field (3 to 6)",
+      "addMain": "Add an on-field character",
+      "removeMain": "Remove {{name}}",
+      "needMains": "Choose at least {{n}} characters",
+      "mainsFull": "At most {{n}} characters",
+      "results": "The three teams",
+      "covered": "Teams for {{n}} of {{of}} bosses",
+      "within": "within 2:00",
+      "over": "{{n}} s over",
+      "estimate": "quick estimate",
+      "full": "full calculation",
+      "notGuaranteed": "An estimate, not a guarantee",
+      "total": "Total",
+      "noTeamCut": "No team found before the search ended",
+      "noTeamTried": "Teams tried: {{n}}. None found that beats it within 10 minutes",
+      "noTeamLeft": "Teams tried: {{n}}. None found that beats it within 10 minutes with the characters and gear left",
+      "searching": "Still searching",
+      "unowned": "{{name}}: weapon not owned ({{weapon}})",
+      "unownedAny": "weapon not owned",
+      "alternatives": "Alternatives",
+      "without": "No team possible for: {{names}}",
+      "stopped": "Stopped: the best teams found until then",
+      "budgetCut": "Teams tried in the time planned: {{n}}",
+      "save": "Save the {{n}} teams",
+      "saveOne": "Save the team",
+      "saveEstimate": "Only full calculations can be saved",
+      "saveFailed": "Teams not saved. Try again.",
+      "otherSeason": "Another season's bosses",
+      "savedTeams": "Saved as new teams",
+      "openTeam": "Open the team"
+    }
   }
 }

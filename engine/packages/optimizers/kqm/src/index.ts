@@ -17,7 +17,8 @@ export {
   planInvestments,
 } from './investmentPlan'
 export { investmentWeapon } from './investmentWeapon'
-export { optimizeTeamKqm } from './kqm'
+// (juanlab: `compareTeamKqm` too, for the search of the best teams)
+export { compareTeamKqm, optimizeTeamKqm } from './kqm'
 export {
   kqmArtData,
   kqmArtifactStats,
