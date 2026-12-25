@@ -3,12 +3,12 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
-- 2026-12-25 19:31 +05:30 · pending · common/util: sorting works out each item's value once per sort key (`remembered` in `sortFilters.ts`), not at every comparison.
-- 2026-12-25 19:31 +05:30 · pending · model/util, model/db: a substat's possible rolls are worked out once per value (`substatRolls`), for the cached artifact and for its rating.
-- 2026-12-25 19:31 +05:30 · pending · data/stats: `weaponHasRefinement` reads the core stats, so asking it no longer loads the full game data.
-- 2026-12-25 19:31 +05:30 · pending · model/db: a database opens without reading its teams' Team Optimize settings (`teamText.ts`): they stand last in a team's text between two marks (`teamOptFrom`, `teamOptTo`) and are read on first use. The text stays plain JSON that older versions read; texts without marks get them while the page is idle.
-- 2026-12-25 19:31 +05:30 · pending · model/db: saved artifacts and weapons open with a quick check of their fields (`savedItems.ts`); only one that fails it goes through the full validation.
-- 2026-12-25 19:31 +05:30 · pending · common/database: `DataManagerBase.hold` takes in an entry already known to be good, and `DBCachedStorage.rewrite` replaces an entry's text without marking the data as edited.
+- 2026-12-25 19:31 +05:30 · 1fe9ce98 · common/util: sorting works out each item's value once per sort key (`remembered` in `sortFilters.ts`), not at every comparison.
+- 2026-12-25 19:31 +05:30 · 1fe9ce98 · model/util, model/db: a substat's possible rolls are worked out once per value (`substatRolls`), for the cached artifact and for its rating.
+- 2026-12-25 19:31 +05:30 · 1fe9ce98 · data/stats: `weaponHasRefinement` reads the core stats, so asking it no longer loads the full game data.
+- 2026-12-25 19:31 +05:30 · 1fe9ce98 · model/db: a database opens without reading its teams' Team Optimize settings (`teamText.ts`): they stand last in a team's text between two marks (`teamOptFrom`, `teamOptTo`) and are read on first use. The text stays plain JSON that older versions read; texts without marks get them while the page is idle.
+- 2026-12-25 19:31 +05:30 · 1fe9ce98 · model/db: saved artifacts and weapons open with a quick check of their fields (`savedItems.ts`); only one that fails it goes through the full validation.
+- 2026-12-25 19:31 +05:30 · 1fe9ce98 · common/database: `DataManagerBase.hold` takes in an entry already known to be good, and `DBCachedStorage.rewrite` replaces an entry's text without marking the data as edited.
 - 2026-12-25 19:05 +05:30 · 9a4b6021 · model/db: `teamOptResults.setCurrent`/`getCurrent` keep each team's damage with its current builds, with a key of what it was worked out from; the Teams page can sort by it (`currentDps`).
 - 2026-12-25 17:28 +05:30 · b13a25f8 · optimizers/kqm: teammates are settled for a Favonius holder's own CRIT with any of its sets (`affectedBy`), not only with another weapon: a set that gave the team more was left out as short of Energy where a teammate had to add a roll.
 - 2026-12-25 17:28 +05:30 · b13a25f8 · optimizers/kqm: the member who hands a team set to a teammate tries its other best weapons too, where the hand-over alone comes within 2.5% (`NEAR_GIVEN`): the two only win together.
