@@ -1,9 +1,8 @@
 // juanlab: the three teams of Stygian Onslaught, saved together or not at all
 import type { StygianBoss } from '@genshin-optimizer/engine/fight'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { markAdded } from '../ownedCharacters'
 import type { SavedRow, SaveOptions } from '../saveTeam'
-import { saveRow } from '../saveTeam'
+import { attempt, saveRow } from '../saveTeam'
 import type { BestTeamRow } from '../searchRows'
 import { bossEnemy } from './season'
 import type { ThreeOutcome, TrioRow } from './types'
@@ -11,7 +10,8 @@ import type { ThreeOutcome, TrioRow } from './types'
 /**
  * A new team for each settled row, against its boss at the outcome's difficulty, its TC members dealt
  * none of the weapons that the other rows' teams use, as it was run. Returns their ids, in the order
- * of the rows. When one cannot be saved, none is: the database is as before, and it throws
+ * of the rows. When one cannot be saved, none is, and it throws: the database is as before, but
+ * for what the user did meanwhile (a character added and changed since stays, `SavedRow.undo`)
  */
 export async function saveThreeTeams(
   database: ArtCharDatabase,
@@ -46,17 +46,13 @@ export async function saveThreeTeams(
           ]),
         })
       )
-    markAdded(
-      database,
-      saved.flatMap(({ added }) => added)
-    )
     return saved.map(({ teamId }) => teamId)
   } catch (e) {
-    for (const { undo } of saved.reverse()) undo()
+    for (const { undo } of saved.reverse()) attempt(undo)
     // (nor was it edited, unless something else has changed meanwhile)
     const now = contentsOf(database)
     if (now.length === before.length && now.every((x, i) => x === before[i]))
-      database.dbMeta.set({ lastEdit })
+      attempt(() => database.dbMeta.set({ lastEdit }))
     throw e
   }
 }

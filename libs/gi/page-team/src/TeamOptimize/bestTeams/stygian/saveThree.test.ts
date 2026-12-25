@@ -13,6 +13,7 @@ import type { SearchSetting } from '../candidateTeam'
 import { searchSnapshot } from '../candidateTeam'
 import { DataChanged } from '../keptResult'
 import { isOwned } from '../ownedCharacters'
+import { readAddedBySave, writeAddedBySave } from '../prefs'
 import { createTeamRunner } from '../teamRunner'
 import type { RunArgs } from '../testRuns'
 import { built, mocked, resultOf, text } from '../testRuns'
@@ -37,6 +38,9 @@ const TEAMS: [number, CharacterKey[]][] = [
   [BLADE, FURINA],
   [WOLF, BENNETT],
 ]
+
+/** Where the marks of the characters that a save added are, in the browser's storage */
+const MARKS = 'juanlabBestTeams.added'
 
 let database: ArtCharDatabase
 /** An owned copy that Hu Tao's Xingqiu uses */
@@ -167,6 +171,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+const marked = () => Object.keys(readAddedBySave(database.dbIndex)).sort()
+
 const membersIn = (id: string) =>
   database.teams
     .get(id)!
@@ -235,6 +241,25 @@ describe('three teams saved', () => {
     const ids = await save({ rows: [one!, { ...two!, settled: false }, last!] })
     expect(ids.map(membersIn)).toEqual([HU_TAO, BENNETT])
     expect(database.chars.get('Shenhe')).toBeUndefined()
+  })
+
+  it('its characters are marked as added as soon as a team is made', async () => {
+    const [one, two, last] = outcome.rows
+    let marks: ReturnType<typeof marked> | undefined
+    const stop = database.teams.followAny(() => {
+      if (database.teams.keys.length === 2) marks ??= marked()
+    })
+    await save({ rows: [two!, one!, last!] })
+    stop()
+    expect(marks).toEqual(['Mona', 'Shenhe', 'TravelerAnemo'])
+    expect(marked()).toEqual([
+      'Citlali',
+      'Diluc',
+      'Escoffier',
+      'Mona',
+      'Shenhe',
+      'TravelerAnemo',
+    ])
   })
 
   it('none settled: it says so', async () => {
@@ -316,6 +341,9 @@ describe('a save that fails on the third team leaves nothing', () => {
         undoing ||= reason === 'remove'
         if (undoing) failed()
       })
+    database.dbMeta.follow(() => {
+      if (undoing) failed()
+    })
     await leavesNothing(
       third({ rotation: { ...rotation, text: '???' } }),
       new Error('The rotation could not be played.')
@@ -323,34 +351,138 @@ describe('a save that fails on the third team leaves nothing', () => {
     expect(failed).toHaveBeenCalled()
   })
 
-  it('but what the user did meanwhile, a weapon given to a character just added included', async () => {
-    const mine = loose('AquilaFavonia')
-    const spear = loose('SkywardSpine')
+  it('and the page fails to follow what is put back in the browser', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
     const { rotation } = outcome.rows[2]!.row!
-    const teams = new Set<string>()
-    const stop = database.teams.followAny((id) => {
-      if (teams.size === 3) return
-      teams.add(id)
-      if (teams.size !== 3) return
-      // (Shenhe and Escoffier came with the save)
-      for (const [weapon, location] of [
-        [mine, 'Xingqiu'],
-        [spear, 'Shenhe'],
-      ] as const)
-        database.weapons.set(weapon, { location })
+    let undoing = false
+    database.teams.followAny((_, reason) => {
+      undoing ||= reason === 'remove'
     })
-    const before = database.weapons.keys
+    const send = window.dispatchEvent.bind(window)
+    const failed = vi.fn(boom)
+    vi.spyOn(window, 'dispatchEvent').mockImplementation((event) =>
+      undoing ? failed() : send(event)
+    )
+    // (the first to write there is one that added characters)
+    const [one, two, last] = third({
+      rotation: { ...rotation, text: '???' },
+    }).rows!
+    await leavesNothing(
+      { rows: [two!, one!, last!] },
+      new Error('The rotation could not be played.')
+    )
+    expect(failed).toHaveBeenCalled()
+  })
+
+  it('marks of before stay word for word, an old one of a character it added too', async () => {
+    const { rotation } = outcome.rows[2]!.row!
+    const mark = (weapon: string) => `{"weapon":"${weapon}","constellation":0}`
+    localStorage.setItem(
+      MARKS,
+      `{ "2": {"Xiao":${mark('w1')}}, "1": {"Shenhe":${mark('w2')}, "Albedo":${mark('w3')}} }`
+    )
+    await leavesNothing(third({ rotation: { ...rotation, text: '???' } }))
+  })
+})
+
+describe('a save that fails keeps what the user did meanwhile', () => {
+  /** The third team fails, after this is done while its rotation is played */
+  async function failsAfter(act: () => void) {
+    const { rotation } = outcome.rows[2]!.row!
+    let done = false
+    const stop = database.teams.followAny((_, __, team) => {
+      if (done || database.teams.keys.length < 3 || !team?.rotationDocuments)
+        return
+      done = true
+      act()
+    })
     database.dbMeta.set({ lastEdit: 1 })
     await expect(
       save(third({ rotation: { ...rotation, text: '???' } }))
     ).rejects.toThrow('The rotation could not be played.')
     stop()
-    expect(database.weapons.keys).toEqual(before)
-    expect(database.weapons.get(mine)!.location).toBe('Xingqiu')
-    expect(database.weapons.get(spear)!.location).toBe('')
+    expect(done).toBe(true)
     expect(database.teams.keys).toEqual([])
-    expect(database.chars.get('Shenhe')).toBeUndefined()
+    expect(database.buildTcs.keys).toEqual([])
     // (the database was edited)
     expect(database.dbMeta.get().lastEdit).toBeGreaterThan(1)
+  }
+  const isTheUsers = (key: CharacterKey) => {
+    expect(database.chars.get(key), key).toBeTruthy()
+    expect(marked()).not.toContain(key)
+    expect(isOwned(database, key)).toBe(true)
+  }
+
+  it('a weapon given to a character of theirs, and to one it added', async () => {
+    const mine = loose('AquilaFavonia')
+    const spear = loose('SkywardSpine')
+    const before = database.weapons.keys
+    await failsAfter(() => {
+      database.weapons.set(mine, { location: 'Xingqiu' })
+      database.weapons.set(spear, { location: 'Shenhe' })
+    })
+    // (hers when she was added is not left)
+    expect(database.weapons.keys).toEqual(before)
+    expect(database.weapons.get(mine)!.location).toBe('Xingqiu')
+    expect(database.weapons.get(spear)!.location).toBe('Shenhe')
+    isTheUsers('Shenhe')
+    expect(database.chars.keys).toHaveLength(8)
+    expect(marked()).toEqual([])
+  })
+
+  it('levels, talents, a loadout, a build or an artifact of characters it added', async () => {
+    const chars = database.chars.keys
+    const loadouts = database.teamChars.keys
+    let loadout = ''
+    await failsAfter(() => {
+      database.chars.set('Shenhe', { level: 80 })
+      database.chars.set('Diluc', { talent: { auto: 10, skill: 9, burst: 9 } })
+      loadout = database.teamChars.new('Mona', { name: 'Mine' })
+      database.builds.new({ characterKey: 'Citlali', name: 'Mine' })
+      const [id, piece] = database.arts.entries[0]!
+      database.arts.set(id, { ...piece, location: 'Escoffier' })
+    })
+    const kept = ['Shenhe', 'Mona', 'Citlali', 'Escoffier', 'Diluc'] as const
+    expect([...database.chars.keys].sort()).toEqual([...chars, ...kept].sort())
+    for (const key of kept) {
+      isTheUsers(key)
+      const { equippedWeapon } = database.chars.get(key)!
+      expect(database.weapons.get(equippedWeapon)).toBeTruthy()
+    }
+    expect(database.chars.get('Shenhe')!.level).toBe(80)
+    // (its own loadouts are not left)
+    expect(database.teamChars.keys).toEqual([...loadouts, loadout])
+    expect(database.optConfigs.keys).toEqual([
+      database.teamChars.get(loadout)!.optConfigId,
+    ])
+    expect(marked()).toEqual([])
+  })
+
+  it('the Travelers’ gear, which keeps none it added', async () => {
+    const sword = loose('SkywardBlade')
+    await failsAfter(() =>
+      database.weapons.set(sword, { location: 'Traveler' })
+    )
+    expect(database.chars.get('TravelerAnemo')).toBeUndefined()
+    expect(database.chars.get('TravelerGeo')!.equippedWeapon).toBe(sword)
+    expect(database.weapons.get(sword)!.location).toBe('Traveler')
+  })
+
+  it('a mark made by something else, and none of a character that is theirs now', async () => {
+    const mark = { weapon: 'weapon_99', constellation: 0 }
+    await failsAfter(() => {
+      const marks = readAddedBySave(database.dbIndex)
+      writeAddedBySave(database.dbIndex, { ...marks, Xiao: mark })
+      database.chars.set('Shenhe', { level: 80 })
+    })
+    expect(readAddedBySave(database.dbIndex)).toEqual({ Xiao: mark })
+    isTheUsers('Shenhe')
+  })
+
+  it('and an old mark of a character that is theirs now is not put back', async () => {
+    const mark = { weapon: 'weapon_99', constellation: 0 }
+    writeAddedBySave(database.dbIndex, { Shenhe: mark, Xiao: mark })
+    await failsAfter(() => database.chars.set('Shenhe', { level: 80 }))
+    expect(readAddedBySave(database.dbIndex)).toEqual({ Xiao: mark })
   })
 })

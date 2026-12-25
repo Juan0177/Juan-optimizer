@@ -360,7 +360,6 @@ it('the time Team optimize shows', async () => {
   for (const [i, id] of ids.entries()) {
     const { boss, seconds } = outcome.rows[i]!
     const { plain, shown } = await shownSeconds(database, id)
-    console.info(boss.id, 'row', seconds, 'Team optimize', shown, plain)
     expect
       .soft(Math.abs(seconds! / shown! - 1), `${boss.id}`)
       .toBeLessThan(5e-3)
