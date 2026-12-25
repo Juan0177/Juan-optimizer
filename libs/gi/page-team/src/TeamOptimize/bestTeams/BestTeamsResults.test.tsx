@@ -302,6 +302,7 @@ describe('the results', () => {
           conflicts: 2,
           failed: 1,
           noWeapon: 3,
+          noPieces: 2,
           notTried: 5000,
           outOfTime: 9,
         },
@@ -311,7 +312,7 @@ describe('the results', () => {
     await search()
     expect(
       screen.getByText(
-        'Only 1 valid teams: 4 with no rotation, 2 sharing pieces, 1 not calculated, 3 with no usable weapon'
+        'Only 1 valid teams: 4 with no rotation, 2 sharing pieces, 1 not calculated, 3 with no usable weapon, 2 without enough free pieces'
       )
     ).toBeTruthy()
     expect(screen.getByText('Out of time: 9 teams not tried')).toBeTruthy()

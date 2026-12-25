@@ -1,32 +1,25 @@
 // juanlab: find the best teams, the picture's content from the results and what they were made with
-import { artifactDefIcon, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import type {
-  BestTeamsCardData,
-  BestTeamsCardMember,
-} from '@genshin-optimizer/gi/ui'
-import {
-  BETA_LABEL,
-  compareChartArt,
-  kqmCardFace,
-} from '@genshin-optimizer/gi/ui'
+import type { BestTeamsCardData } from '@genshin-optimizer/gi/ui'
+import { BETA_LABEL } from '@genshin-optimizer/gi/ui'
 import type { TFunction } from 'i18next'
 import { formatGain, formatRateFull } from '../format'
 import { kqmStandardName } from '../KqmStandard'
 import { betaOf, shareStamp } from '../kqmTeamCard'
+import {
+  cardConsidered,
+  cardMembers,
+  constellationFilter,
+  modeFilters,
+} from './cardParts'
 import { characterName } from './characterName'
-import { memberGear } from './memberGear'
+import { isMine } from './memberSource'
 import { standardRolls } from './rollChoice'
 import type { BestTeamsOutcome } from './search'
-import type { BestTeamRow } from './searchRows'
 import { TOP } from './searchSizes'
 import { shownRows } from './shownRows'
 import type { SearchUsed } from './useBestTeams'
-
-/** The elements in the game's order */
-const ELEMENTS = ['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo']
-const elementOrder = (element: string) => ELEMENTS.indexOf(element)
 
 export function teamsCardData({
   t,
@@ -55,82 +48,32 @@ export function teamsCardData({
   /** The data is no longer that of the results: the real builds' gear is not known */
   changed: boolean
 }): BestTeamsCardData {
-  const { main, pool, locked, standard, rollKey, constellations = {} } = used
+  const { main, pool, locked, standard, rollKey, mode, weapons } = used
   const nameOf = (k: CharacterKey) => characterName(t, k, gender)
   const rows = shownRows(outcome.rows).flatMap(({ row, place }) =>
     place ? [row] : []
   )
   const best = rows[0]
-  const gears = new Map(
-    rows.map((row) => [
-      row,
-      new Map(
-        row.members.map((k) => [
-          k,
-          changed && row.sources[k]?.kind === 'own'
-            ? undefined
-            : memberGear(database, row, k, openTeamId),
-        ])
-      ),
-    ])
+  const cards = rows.map((row) =>
+    cardMembers({ t, database, gender, openTeamId, row, changed })
   )
-  const memberOf = (row: BestTeamRow, k: CharacterKey): BestTeamsCardMember => {
-    const source = row.sources[k]
-    const gear = gears.get(row)?.get(k)
-    return {
-      ...kqmCardFace(k, gender),
-      ...compareChartArt(k, gender),
-      name: nameOf(k),
-      constellation: row.result.constellations[k],
-      own: source?.kind === 'own',
-      build:
-        source?.kind === 'tc'
-          ? t('bestTeams.tcOf', {
-              rolls: Math.round(source.rolls),
-              asked: Math.round(source.asked),
-            })
-          : t(
-              source?.from === 'tc' ? 'bestTeams.savedTc' : 'bestTeams.ownBuild'
-            ),
-      weapon: gear && {
-        icon: weaponAsset(gear.weapon.key, true),
-        refinement: gear.weapon.refinement,
-      },
-      sets: (gear?.sets ?? []).map(([key, n]) => ({
-        icon: artifactDefIcon(key),
-        pieces: n >= 4 ? 4 : 2,
-      })),
-    }
-  }
-
-  const inTeams = new Set(rows.flatMap((r) => r.members))
-  const considered = [main, ...pool.filter((k) => k !== main)]
-    .map((k) => ({
-      ...kqmCardFace(k, gender),
-      constellation: used.playedAt[k] ?? 0,
-      chosen: constellations[k] !== undefined,
-      // (the main is in every team too)
-      locked: k === main || locked.includes(k),
-      shown: inTeams.has(k),
-    }))
-    .sort((a, b) => elementOrder(a.element) - elementOrder(b.element))
-  const chosen = considered.filter((c) => c.chosen).length
-  const beta = betaOf([
-    main,
-    ...pool,
-    ...[...gears.values()].flatMap((members) =>
-      [...members.values()].flatMap((gear) =>
-        gear ? [gear.weapon.key, ...gear.sets.map(([key]) => key)] : []
-      )
-    ),
-  ])
+  const characters = [main, ...pool.filter((k) => k !== main)]
+  const considered = cardConsidered(characters, {
+    gender,
+    rows,
+    playedAt: used.playedAt,
+    constellations: used.constellations,
+    // (the main is in every team too)
+    locked: [main, ...locked],
+  })
+  const beta = betaOf([...characters, ...cards.flatMap((c) => c.keys)])
   return {
     title: t('bestTeams.card.title', { n: rows.length, name: nameOf(main) }),
     subtitle: [
       t('bestTeams.bestOfTried', { n: outcome.tried }),
       t(kqm ? 'bestTeams.card.kqm' : 'bestTeams.card.optimize'),
     ].join(' · '),
-    teams: rows.map((row) => {
+    teams: rows.map((row, i) => {
       const short = !!row.erShort.length
       return {
         dps: formatRateFull(row.dps, undefined, language),
@@ -150,29 +93,30 @@ export function teamsCardData({
                 : 'bestTeams.readyRotation'
             ),
         warning: short,
-        members: row.members.map((k) => memberOf(row, k)),
+        members: cards[i]!.members,
       }
     }),
     filters: [
       { label: t('bestTeams.onField'), value: nameOf(main) },
-      {
-        label: t('bestTeams.tcRolls'),
-        value: rollKey.startsWith('main:')
-          ? t('bestTeams.likeMain', { n: standardRolls(standard, 0) })
-          : kqmStandardName(tPage, standard),
-      },
+      ...modeFilters(t, mode, weapons),
+      // (no TC build is made of rolls there)
+      ...(isMine(mode)
+        ? []
+        : [
+            {
+              label: t('bestTeams.tcRolls'),
+              value: rollKey.startsWith('main:')
+                ? t('bestTeams.likeMain', { n: standardRolls(standard, 0) })
+                : kqmStandardName(tPage, standard),
+            },
+          ]),
       {
         label: t('bestTeams.lock'),
         value: locked.length
           ? locked.map(nameOf).join(', ')
           : t('bestTeams.card.nobody'),
       },
-      {
-        label: t('bestTeams.card.constellations'),
-        value: chosen
-          ? t('bestTeams.card.chosenCount', { n: chosen })
-          : t('bestTeams.card.default'),
-      },
+      constellationFilter(t, considered),
       { label: t('bestTeams.card.tried'), value: `${outcome.tried}` },
     ],
     considered,

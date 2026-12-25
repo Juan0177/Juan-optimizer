@@ -49,6 +49,8 @@ interface Props {
   /** The teams these very `rows` were saved as (`useSave`): one per row with a team, in their order */
   ids?: readonly string[]
   onOpenTeam?: (teamId: string) => void
+  /** The control to share them, once found */
+  share?: ReactNode
 }
 
 /** (one per boss) */
@@ -79,6 +81,7 @@ function Results({
   changed = false,
   ids,
   onOpenTeam,
+  share,
 }: Props) {
   const { t } = useTranslation(['juanlab', 'charNames_gen', 'page_team'])
   const { gender } = useDBMeta()
@@ -135,6 +138,7 @@ function Results({
             {t('bestTeams.stale')}
           </Mark>
         )}
+        {share && <Box sx={{ ml: 'auto' }}>{share}</Box>}
       </Box>
       <div role="status">
         {!running && !rows.length && (

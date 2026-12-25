@@ -180,6 +180,28 @@
       },
       {
         "date": "2026-12-25",
+        "title": "Scegli con quali build cercare i team, e nuove immagini da condividere",
+        "summary": "In Trova i team migliori e Regno oscuro scegli tra solo i tuoi item, solo TC o misto, e quali armi possono avere le TC build nuove.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Modalità**: **Solo miei item** usa solo le build vere, **Solo TC** solo TC build (quelle salvate, altrimenti nuove), **Misto** è la ricerca di prima.",
+              "In **Solo miei item** puoi attivare **Crea la build con i pezzi liberi**: chi non ha una build completa ne riceve una vera, fatta con le armi e i manufatti che nessuno indossa. La ricerca diventa molto più lenta. Salvando il team, la build viene salvata ma non equipaggiata.",
+              "**Impostazioni armi**: scegli quali armi può avere una TC build nuova e a che raffinamento. In Trova i team migliori sono quelle di KQM Theorycrafting del team aperto; il Regno oscuro ha le sue, ricordate dal browser.",
+              "**Regno oscuro**: **Condividi immagine** crea una card con i tre team, i boss e i tempi, e in basso i filtri e i personaggi considerati."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Le card dei team hanno gli stessi 14 temi della condivisione dell'optimize, e mostrano anche la modalità e le armi usate."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "La ricerca dei team usa le tue TC build salvate",
         "summary": "Chi non ha una build vera ma ha una TC build salvata entra con quella, senza che ne venga creata un'altra.",
         "sections": [
@@ -2788,11 +2810,12 @@
       "filters": "Filtri",
       "considered": "Personaggi considerati ({{n}})",
       "shown": "nella top {{n}}",
-      "chosen": "costellazione scelta"
+      "chosen": "costellazione scelta",
+      "leftOut": "fuori"
     },
     "ownBuild": "build vera",
     "title": "Trova i team migliori",
-    "titleTip": "Chi ha un’arma e 5 manufatti entra con la sua build, che non cambia; chi non li ha ma ha una TC build salvata usa quella; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e può durare fino a circa 6 minuti.",
+    "titleTip": "Scegli in alto con che build si formano i team. La ricerca non modifica i tuoi dati e può durare fino a circa 6 minuti.",
     "close": "Chiudi",
     "onField": "In campo",
     "mainRolls": "{{n}} roll utili (build equipaggiata)",
@@ -2869,7 +2892,7 @@
       "mode": "Regno oscuro",
       "link": "Regno oscuro: tre team",
       "underWay": "È in corso la ricerca del Regno oscuro: qui si può cercare quando finisce.",
-      "titleTip": "Tre team da usare insieme, uno per ogni boss della stagione: nessun personaggio e nessuna tua arma o manufatto è in due team. Chi ha un’arma e 5 manufatti entra con la build che indossa, che non cambia; chi non li ha ma ha una TC build salvata usa quella; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e di solito dura fino a circa 9 minuti. Prosegue anche se cambi pagina.",
+      "titleTip": "Tre team da usare insieme, uno per ogni boss della stagione: nessun personaggio e nessuna tua arma o manufatto è in due team. Scegli sotto i boss con che build si formano i team. La ricerca non modifica i tuoi dati e di solito dura fino a circa 9 minuti. Prosegue anche se cambi pagina.",
       "bosses": "Boss",
       "noSeason": "Nessuna stagione di Battaglia nel regno oscuro in corso o in arrivo",
       "likeMain": "Come il main",
@@ -2906,10 +2929,43 @@
       "saveFailed": "Team non salvati. Riprova.",
       "otherSeason": "Boss di un’altra stagione",
       "savedTeams": "Salvati come nuovi team",
-      "openTeam": "Apri il team"
+      "openTeam": "Apri il team",
+      "card": {
+        "noTeam": "Nessun team trovato",
+        "shown": "in uno dei tre team"
+      }
     },
     "savedTc": "TC salvata",
     "savedTcTip": "La TC build che hai salvato, non modificata",
-    "mainRollsTc": "{{n}} roll utili (TC salvata)"
+    "mainRollsTc": "{{n}} roll utili (TC salvata)",
+    "mode": {
+      "label": "Modalità",
+      "mine": "Solo miei item",
+      "tc": "Solo TC",
+      "mixed": "Misto",
+      "mineNote": "Solo build vere: un’arma e 5 manufatti tuoi",
+      "tcNote": "Tutti con la TC build salvata, altrimenti con una nuova",
+      "mixedNote": "La build vera, altrimenti la TC salvata, altrimenti una TC nuova",
+      "unbuilt": "Chi non ha una build completa",
+      "fill": "Crea la build con i pezzi liberi",
+      "fillOff": "Resta fuori dalla ricerca",
+      "fillSlow": "La ricerca è molto più lenta: ogni team può richiedere diversi secondi in più, quindi ne prova meno"
+    },
+    "weapons": {
+      "label": "Armi delle nuove TC build",
+      "open": "Impostazioni armi",
+      "on": "{{n}} attive",
+      "title": "Armi delle nuove TC build",
+      "refinement": "Raffinamento di {{name}}: R{{r}}",
+      "tip": "Quali armi può avere una TC build nuova, e a che raffinamento. In Misto prima vengono usate quelle che possiedi. Le build vere e le TC salvate tengono la loro arma."
+    },
+    "made": "pezzi liberi",
+    "madeTip": "Build vera creata per questo team con le armi e i manufatti che nessuno indossa",
+    "noBuild": "senza build",
+    "noBuildTip": "Non ha un’arma e 5 manufatti: in questa modalità resta fuori",
+    "mainOut": "Non ha una build completa: scegline un altro o cambia modalità",
+    "mainOutOwned": "Non ha una build completa: creala con i pezzi liberi o cambia modalità",
+    "mainMade": "Build creata con i pezzi liberi",
+    "noPieces": "{{n}} senza abbastanza pezzi liberi"
   }
 }

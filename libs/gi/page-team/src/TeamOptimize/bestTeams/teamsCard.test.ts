@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import type { BestTeamsCardConsidered } from '@genshin-optimizer/gi/ui'
+import type { TeamsCardConsidered } from '@genshin-optimizer/gi/ui'
 import { consideredLayout } from '@genshin-optimizer/gi/ui'
 import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
@@ -115,6 +115,8 @@ describe('the picture of the best teams', () => {
     const card = cardOf(owned(), [row(900)])
     expect(card.filters.map((f) => f.value)).toEqual([
       expect.any(String),
+      'bestTeams.mode.mixed',
+      'bestTeams.card.default',
       'bestTeams.likeMain {"n":28}',
       expect.any(String),
       'bestTeams.card.chosenCount {"n":1}',
@@ -144,7 +146,7 @@ describe('the characters considered', () => {
   const of = (element: string, n: number) =>
     Array.from(
       { length: n },
-      () => ({ element, elementColor: '#fff' }) as BestTeamsCardConsidered
+      () => ({ element, elementColor: '#fff' }) as TeamsCardConsidered
     )
 
   it('each element starts with its symbol, never alone at a line’s end', () => {

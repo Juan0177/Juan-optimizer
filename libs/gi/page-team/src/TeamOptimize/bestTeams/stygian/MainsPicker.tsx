@@ -58,7 +58,10 @@ export function MainsPicker({
   const list = useRef<HTMLDivElement>(null)
   const label = t('bestTeams.stygian.mains')
   const full = mains.length >= MAX_MAINS
-  const few = !!characters && mains.length < MIN_MAINS
+  // (one that cannot join does not count)
+  const isOut = (key: CharacterKey) =>
+    characters?.find((c) => c.characterKey === key)?.made === false
+  const few = !!characters && mains.filter((k) => !isOut(k)).length < MIN_MAINS
   const remove = (key: CharacterKey) => {
     // (the button goes with the character: the focus goes to the one before, else to Add)
     const buttons = [
@@ -116,7 +119,11 @@ export function MainsPicker({
                 <OneLineName characterKey={key} name={name} />
                 {of &&
                   (of.built || !onConstellation ? (
-                    <SourceChip own={of.built} saved={of.savedTc} />
+                    <SourceChip
+                      own={of.built}
+                      saved={of.savedTc}
+                      made={of.made}
+                    />
                   ) : (
                     <ConstellationButton
                       name={name}

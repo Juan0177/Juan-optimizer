@@ -53,11 +53,15 @@ export function memberGear(
       mains: [sands.statKey, goblet.statKey, circlet.statKey],
     }
   }
-  const real = memberSource(
-    database,
-    characterKey,
-    source?.from === 'team' ? openTeamId : undefined
-  )
+  // (one made of the free pieces is in the row only)
+  const own = source?.from === 'free' ? gear[characterKey] : undefined
+  const real = own
+    ? { kind: 'own' as const, ...own }
+    : memberSource(
+        database,
+        characterKey,
+        source?.from === 'team' ? openTeamId : undefined
+      )
   const weapon =
     real.kind === 'own' ? database.weapons.get(real.weaponId) : undefined
   if (real.kind !== 'own' || !weapon) return undefined

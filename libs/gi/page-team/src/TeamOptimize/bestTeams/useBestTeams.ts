@@ -9,10 +9,10 @@ import { comboMainMember } from '../kqmVersionCombos'
 import { yieldToPage } from '../yieldToPage'
 import { searchSnapshot } from './candidateTeam'
 import type { KeptResult, MadeFrom } from './keptResult'
-import { dataStamp, keepResult, keptResult } from './keptResult'
+import { dataStamp, isChanged, keepResult, keptResult } from './keptResult'
 import { searchMainRolls } from './mainRolls'
 import type { MemberSource } from './memberSource'
-import { memberConstellation, memberSource } from './memberSource'
+import { isMine, memberConstellation, memberSource } from './memberSource'
 import type { RotationLibrary } from './rotationLibrary'
 import { loadRotationLibrary } from './rotationLibrary'
 import type {
@@ -22,6 +22,7 @@ import type {
 } from './search'
 import { findBestTeams } from './search'
 import type { MainRolls } from './usefulRolls'
+import { weaponSettingsKey } from './weaponSettings'
 
 let last: Promise<unknown> = Promise.resolve()
 /**
@@ -143,7 +144,14 @@ export function useMainRolls(args: {
 
 export type SearchChoice = Pick<
   FindBestTeamsArgs,
-  'main' | 'pool' | 'locked' | 'standard' | 'rollKey' | 'constellations'
+  | 'main'
+  | 'pool'
+  | 'locked'
+  | 'standard'
+  | 'rollKey'
+  | 'constellations'
+  | 'mode'
+  | 'weapons'
 >
 
 /** What results were made with, to tell when they are not of the current choice */
@@ -153,12 +161,16 @@ export const choiceKey = ({
   locked,
   rollKey,
   constellations = {},
+  mode = 'mixed',
+  weapons,
 }: SearchChoice) =>
   [
     main,
     [...pool].sort().join(),
     [...locked].sort().join(),
-    rollKey,
+    mode,
+    // (neither changes anything where no TC build is made)
+    ...(isMine(mode) ? [] : [rollKey, weaponSettingsKey(weapons)]),
     // (one of a character left out changes nothing)
     [main, ...pool]
       .flatMap((k) =>
@@ -184,7 +196,8 @@ const usedOf = (
   playedAt: Object.fromEntries(
     [choice.main, ...choice.pool].map((k) => [
       k,
-      choice.constellations?.[k] ?? memberConstellation(database, k, teamId),
+      choice.constellations?.[k] ??
+        memberConstellation(database, k, teamId, choice.mode),
     ])
   ),
 })
@@ -213,6 +226,7 @@ const notStarted = (rollKey: string): BestTeamsOutcome => ({
     conflicts: 0,
     failed: 0,
     noWeapon: 0,
+    noPieces: 0,
     notTried: 0,
     outOfTime: 0,
   },
@@ -242,7 +256,7 @@ export function useSearch(teamId: string, kqm: boolean) {
           used: before.used,
           at: before.at,
           made: before.made,
-          changed: before.made.data !== dataStamp(database, teamId),
+          changed: isChanged(database, teamId, before.made),
         }
       : { kind: 'idle' }
   )
@@ -271,7 +285,7 @@ export function useSearch(teamId: string, kqm: boolean) {
             library ?? (own.cancelled ? {} : await loadRotationLibrary())
           // (stopped while it waited: not even a copy of the database is made)
           if (own.cancelled) return undefined
-          const data = dataStamp(database, teamId)
+          const data = dataStamp(database, teamId, choice.mode)
           const used = usedOf(database, choice, teamId)
           const outcome = await findBestTeams({
             ...choice,
@@ -293,7 +307,7 @@ export function useSearch(teamId: string, kqm: boolean) {
           used: found?.used ?? usedOf(database, choice, teamId),
           at: performance.now(),
           // (stopped before it started: it has no rows)
-          made: { data: found?.data ?? '' },
+          made: { data: found?.data ?? '', mode: choice.mode },
         }
         if (found && !found.outcome.interrupted && !own.gone)
           keepResult(database, teamId, kqm, {
@@ -303,7 +317,7 @@ export function useSearch(teamId: string, kqm: boolean) {
         set({
           kind: 'done',
           ...result,
-          changed: !!found && found.data !== dataStamp(database, teamId),
+          changed: !!found && isChanged(database, teamId, result.made),
         })
       } catch (e) {
         if (!own.gone) console.error(e)

@@ -20,16 +20,21 @@ import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import { constant, optimize, precompute, sum } from '@genshin-optimizer/gi/wr'
 import type { CandidateTeam } from './candidateTeam'
+import type { MemberSource, SourceMode } from './memberSource'
 import { standardRolls } from './rollChoice'
 import type { ChosenRotation } from './rotationFor'
 import { mayLoseAttacks } from './storedAttacks'
+import type { WeaponSettings } from './weaponSettings'
+
+type OwnFrom = Extract<MemberSource, { kind: 'own' }>['from']
 
 export type RowSource =
   /**
-   * `from`: the build chosen in the open team, the gear worn, or a TC build saved by the user. `team`: the name of the team its
+   * `from`: the build chosen in the open team, the gear worn, a TC build saved by the user, or one made of the
+   * free pieces. `team`: the name of the team its
    * switches and bonus stats are from, when not the open one
    */
-  | { kind: 'own'; from: 'team' | 'equipped' | 'tc'; team?: string }
+  | { kind: 'own'; from: OwnFrom; team?: string }
   /** The rolls it holds on stats it uses, of those the standard gives */
   | { kind: 'tc'; rolls: number; asked: number }
 
@@ -86,6 +91,9 @@ export interface BestTeamRow {
   current: boolean
   /** What its TC builds were made with */
   standard: KqmStandard
+  /** The search's, absent when it had none (`SearchSetting`) */
+  mode?: SourceMode
+  weapons?: WeaponSettings
   result: KqmResult
 }
 
@@ -198,7 +206,10 @@ export function rowOf(
   gender: GenderKey,
   standard: KqmStandard,
   result: KqmResult,
-  row: Pick<BestTeamRow, 'members' | 'rotation' | 'stage' | 'current'>
+  row: Pick<
+    BestTeamRow,
+    'members' | 'rotation' | 'stage' | 'current' | 'mode' | 'weapons'
+  >
 ): BestTeamRow | undefined {
   const seconds = result.played?.rotationTime
   const { total } = result.after
@@ -223,6 +234,7 @@ export function rowOf(
                 }),
               }
             : {
+                // (none is left to be built)
                 kind: 'tc',
                 ...tcRolls(database, team, gender, standard, result, k),
               },

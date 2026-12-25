@@ -5,11 +5,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { yieldToPage } from '../../yieldToPage'
 import type { MadeFrom } from '../keptResult'
-import { dataStamp } from '../keptResult'
+import { dataStamp, isChanged } from '../keptResult'
+import { isMine, memberConstellation } from '../memberSource'
 import { rollChoiceKey } from '../rollChoice'
 import type { RotationLibrary } from '../rotationLibrary'
 import { loadRotationLibrary } from '../rotationLibrary'
 import { inTurn } from '../useBestTeams'
+import { weaponSettingsKey } from '../weaponSettings'
 import { keepThree, keptThree, savingThree } from './keptThree'
 import type { FindThreeTeamsArgs } from './searchThree'
 import { findThreeTeams } from './searchThree'
@@ -21,14 +23,21 @@ import {
   setThree,
   stopThree,
 } from './threeRun'
-import type { ThreeOutcome, ThreeProgress } from './types'
+import type { ThreeOutcome, ThreeProgress, ThreeUsed } from './types'
 
 /** The mode has no open team: what a team is made from does not depend on where it was opened */
 export const NO_TEAM = ''
 
 export type ThreeChoice = Pick<
   FindThreeTeamsArgs,
-  'mains' | 'pool' | 'bosses' | 'difficulty' | 'roll' | 'constellations'
+  | 'mains'
+  | 'pool'
+  | 'bosses'
+  | 'difficulty'
+  | 'roll'
+  | 'constellations'
+  | 'mode'
+  | 'weapons'
 >
 
 /** What results were made with, to tell when they are not of the current choice */
@@ -39,13 +48,22 @@ export const threeChoiceKey = ({
   difficulty,
   roll,
   constellations = {},
+  mode = 'mixed',
+  weapons,
 }: ThreeChoice) =>
   [
     [...mains].sort().join(),
     [...pool].sort().join(),
     bosses.map((b) => b.id).join(),
     difficulty,
-    roll.kind === 'main' ? 'main' : rollChoiceKey(roll, undefined),
+    mode,
+    // (neither changes anything where no TC build is made)
+    ...(isMine(mode)
+      ? []
+      : [
+          roll.kind === 'main' ? 'main' : rollChoiceKey(roll, undefined),
+          weaponSettingsKey(weapons),
+        ]),
     // (one of a character left out changes nothing)
     [...mains, ...pool]
       .flatMap((k) =>
@@ -67,6 +85,8 @@ export type ThreeState =
       /** When it ended (`performance.now()`) */
       at: number
       made: MadeFrom
+      /** Absent: stopped before it could start */
+      used?: ThreeUsed
       /** The data it was made from is no longer the same */
       changed: boolean
       /** Its save from before the page was left: still under way, or failed since */
@@ -74,6 +94,24 @@ export type ThreeState =
     }
 
 const IDLE: ThreeState = { kind: 'idle' }
+
+const usedOf = (
+  database: ArtCharDatabase,
+  { mains, pool, roll, constellations, mode, weapons }: ThreeChoice
+): ThreeUsed => ({
+  mains,
+  pool,
+  roll,
+  constellations,
+  mode,
+  weapons,
+  playedAt: Object.fromEntries(
+    [...mains, ...pool].map((k) => [
+      k,
+      constellations?.[k] ?? memberConstellation(database, k, NO_TEAM, mode),
+    ])
+  ),
+})
 
 /** Stopped before it could start */
 const notStarted = (difficulty: ThreeChoice['difficulty']): ThreeOutcome => ({
@@ -103,7 +141,7 @@ function stateAtOpening(
       ? own.state
       : keptThree(database, language)
   if (!before) return own?.state.kind === 'failed' ? own.state : IDLE
-  const { outcome, choice, at, made } = before
+  const { outcome, choice, at, made, used } = before
   const saving = !!savingThree(outcome)
   return {
     kind: 'done',
@@ -111,10 +149,11 @@ function stateAtOpening(
     choice,
     at,
     made,
+    used,
     // (what a save has written so far is no change: known once it ends)
     changed:
       // (stopped before it started: it has no rows)
-      !!made.data && !saving && made.data !== dataStamp(database, NO_TEAM),
+      !!made.data && !saving && isChanged(database, NO_TEAM, made),
     ...(saving && { save: 'saving' }),
   }
 }
@@ -170,7 +209,7 @@ export function useThreeTeams() {
     let gone = false
     const end = (save?: 'failed') => {
       if (gone) return
-      const changed = made.data !== dataStamp(database, NO_TEAM)
+      const changed = isChanged(database, NO_TEAM, made)
       setState((s) =>
         s.kind === 'done' && s.outcome === outcome ? { ...s, changed, save } : s
       )
@@ -200,6 +239,7 @@ export function useThreeTeams() {
         state: { kind: 'running' },
       }
       beginThree(own)
+      let used: ThreeUsed | undefined
       try {
         await yieldToPage()
         const outcome = await inTurn(async () => {
@@ -208,7 +248,11 @@ export function useThreeTeams() {
             library ?? (own.cancelled ? {} : await loadRotationLibrary())
           // (stopped while it waited: not even a copy of the database is made)
           if (own.cancelled) return undefined
-          own.made = { data: dataStamp(database, NO_TEAM) }
+          own.made = {
+            data: dataStamp(database, NO_TEAM, choice.mode),
+            mode: choice.mode,
+          }
+          used = usedOf(database, choice)
           return findThreeTeams({
             ...choice,
             database,
@@ -230,14 +274,14 @@ export function useThreeTeams() {
           at: performance.now(),
           // (stopped before it started: it has no rows)
           made: own.made ?? { data: '' },
+          used,
         }
         if (outcome && !outcome.interrupted)
           keepThree(database, { ...result, language })
         setThree(own, {
           kind: 'done',
           ...result,
-          changed:
-            !!outcome && result.made.data !== dataStamp(database, NO_TEAM),
+          changed: !!outcome && isChanged(database, NO_TEAM, result.made),
         } satisfies DoneState)
       } catch (e) {
         console.error(e)

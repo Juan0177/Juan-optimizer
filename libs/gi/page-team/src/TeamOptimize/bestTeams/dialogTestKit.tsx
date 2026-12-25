@@ -271,6 +271,7 @@ export function outcome(
       conflicts: 0,
       failed: 0,
       noWeapon: 0,
+      noPieces: 0,
       notTried: 0,
       outOfTime: 0,
     },

@@ -180,6 +180,28 @@
       },
       {
         "date": "2026-12-25",
+        "title": "Choose which builds teams are searched with, and new pictures to share",
+        "summary": "In Find the best teams and Stygian Onslaught, choose between your items only, TC only or mixed, and which weapons new TC builds may have.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Mode**: **My items only** uses real builds only, **TC only** uses TC builds only (saved ones, else new ones), **Mixed** is the search as it was.",
+              "In **My items only** you can turn on **Build them from the free pieces**: characters without a complete build get a real one, made of the weapons and artifacts no one wears. The search becomes much slower. Saving the team saves the build without equipping it.",
+              "**Weapon settings**: choose which weapons a new TC build may have, and at which refinement. In Find the best teams they are the open team's KQM Theorycrafting ones; Stygian Onslaught has its own, remembered by the browser.",
+              "**Stygian Onslaught**: **Share image** makes a card with the three teams, the bosses and the times, and at the foot the filters and the characters considered."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "The team cards have the same 14 themes as the optimize pictures, and also show the mode and the weapons used."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "The team search uses your saved TC builds",
         "summary": "A character with no real build but a TC build you saved joins with that one, and no other is made.",
         "sections": [
@@ -2788,11 +2810,12 @@
       "filters": "Filters",
       "considered": "Characters considered ({{n}})",
       "shown": "in the top {{n}}",
-      "chosen": "constellation chosen"
+      "chosen": "constellation chosen",
+      "leftOut": "left out"
     },
     "ownBuild": "own build",
     "title": "Find the best teams",
-    "titleTip": "Characters with a weapon and 5 artifacts join with their own build, unchanged; those without but with a TC build you saved use that one; the others get a TC build. The search changes none of your data and can take up to about 6 minutes.",
+    "titleTip": "Choose above which builds the teams are made of. The search changes none of your data and may take up to about 6 minutes.",
     "close": "Close",
     "onField": "On field",
     "mainRolls": "{{n}} useful rolls (equipped build)",
@@ -2869,7 +2892,7 @@
       "mode": "Stygian Onslaught",
       "link": "Stygian Onslaught: three teams",
       "underWay": "The Stygian Onslaught search is under way: you can search here once it ends.",
-      "titleTip": "Three teams to use together, one for each of the season's bosses: no character and none of your weapons or artifacts is in two of them. Characters with a weapon and 5 artifacts join with the build they wear, unchanged; those without but with a TC build you saved use that one; the others get a TC build. The search changes none of your data and usually takes up to about 9 minutes. It goes on if you leave the page.",
+      "titleTip": "Three teams to use together, one for each boss of the season: no character and none of your weapons or artifacts is in two teams. Choose under the bosses which builds the teams are made of. The search changes none of your data and usually takes up to about 9 minutes. It goes on when you change page.",
       "bosses": "Bosses",
       "noSeason": "No Stygian Onslaught season under way or coming",
       "likeMain": "Same as the main",
@@ -2906,10 +2929,43 @@
       "saveFailed": "Teams not saved. Try again.",
       "otherSeason": "Another season's bosses",
       "savedTeams": "Saved as new teams",
-      "openTeam": "Open the team"
+      "openTeam": "Open the team",
+      "card": {
+        "noTeam": "No team found",
+        "shown": "in one of the three teams"
+      }
     },
     "savedTc": "saved TC",
     "savedTcTip": "The TC build you saved, unchanged",
-    "mainRollsTc": "{{n}} useful rolls (saved TC)"
+    "mainRollsTc": "{{n}} useful rolls (saved TC)",
+    "mode": {
+      "label": "Mode",
+      "mine": "My items only",
+      "tc": "TC only",
+      "mixed": "Mixed",
+      "mineNote": "Real builds only: a weapon and 5 artifacts of yours",
+      "tcNote": "Everyone on a saved TC build, else on a new one",
+      "mixedNote": "The real build, else the saved TC one, else a new TC one",
+      "unbuilt": "Those without a complete build",
+      "fill": "Build them from the free pieces",
+      "fillOff": "Left out of the search",
+      "fillSlow": "The search is much slower: each team may take several more seconds, so fewer are tried"
+    },
+    "weapons": {
+      "label": "Weapons of new TC builds",
+      "open": "Weapon settings",
+      "on": "{{n}} on",
+      "title": "Weapons of new TC builds",
+      "refinement": "Refinement of {{name}}: R{{r}}",
+      "tip": "Which weapons a new TC build may have, and at which refinement. In Mixed the ones you own are used first. Real builds and saved TC builds keep their weapon."
+    },
+    "made": "free pieces",
+    "madeTip": "A real build made for this team of the weapons and artifacts no one wears",
+    "noBuild": "no build",
+    "noBuildTip": "It has no weapon and 5 artifacts: this mode leaves it out",
+    "mainOut": "It has no complete build: pick another or change mode",
+    "mainOutOwned": "It has no complete build: build it from the free pieces or change mode",
+    "mainMade": "Built from the free pieces",
+    "noPieces": "{{n}} without enough free pieces"
   }
 }

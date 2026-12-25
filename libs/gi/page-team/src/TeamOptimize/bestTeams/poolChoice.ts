@@ -18,6 +18,8 @@ export interface Pool {
 export interface CharacterLists {
   owned: readonly CharacterKey[]
   all: readonly CharacterKey[]
+  /** Those that cannot join as the search's mode is: chosen or not, they are left out */
+  out?: readonly CharacterKey[]
 }
 
 const baseOf = (base: PoolBase, { owned, all }: CharacterLists) =>
@@ -28,7 +30,7 @@ const considered = (
   lists: CharacterLists
 ) =>
   [...new Set([...baseOf(base, lists), ...added])].filter(
-    (k) => !ignored.includes(k)
+    (k) => !ignored.includes(k) && !lists.out?.includes(k)
   )
 
 export const sameCharacter = (a: CharacterKey, b: CharacterKey) =>

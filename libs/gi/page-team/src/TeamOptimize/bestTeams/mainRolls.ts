@@ -154,7 +154,7 @@ export async function searchMainRolls({
 }): Promise<MainRolls | undefined> {
   const snapshot = searchSnapshot(database, openTeamId, kqmTab)
   const source = memberSource(snapshot, main, openTeamId)
-  if (source.kind === 'tc') return undefined
+  if (source.kind !== 'own') return undefined
   const { buildTcId } = source
   // (stat totals typed in hold no rolls to count)
   if (buildTcId && snapshot.buildTcs.get(buildTcId)?.directStats)
