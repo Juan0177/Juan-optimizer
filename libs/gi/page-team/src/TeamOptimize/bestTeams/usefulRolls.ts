@@ -31,6 +31,24 @@ export interface MainRolls {
   useful: SubstatKey[]
 }
 
+/** The substats of a TC build, all its pieces' together */
+export const tcSubstats = (
+  database: ArtCharDatabase,
+  buildTcId: string
+): ICachedArtifact['substats'] =>
+  allSubstatKeys.flatMap((key) => {
+    const value = database.buildTcs.get(buildTcId)?.artifact.substats.stats[key]
+    return value
+      ? [
+          {
+            key,
+            value,
+            accurateValue: value,
+          } as ICachedArtifact['substats'][number],
+        ]
+      : []
+  })
+
 /** A roll's value as bonus stats and artifacts hold it (percent stats in percent) */
 const rollValue = (key: SubstatKey) =>
   KQM_SUBSTAT_ROLLS[key] * (key.endsWith('_') ? 100 : 1)
@@ -64,11 +82,14 @@ export function usefulSubstats(
     })?.members[main]
   const base = damage()
   if (base === undefined || !(base > 0)) return undefined
-  // (none for a theorycraft build)
-  const pieces = Object.values(
-    teamOptMembers(database, teamId).find((m) => m.characterKey === main)
-      ?.artifactIds ?? {}
-  ).flatMap((id) => database.arts.get(id)?.substats ?? [])
+  const member = teamOptMembers(database, teamId).find(
+    (m) => m.characterKey === main
+  )
+  const pieces = member?.isTc
+    ? tcSubstats(database, member.loadoutDatum.buildTcId)
+    : Object.values(member?.artifactIds ?? {}).flatMap(
+        (id) => database.arts.get(id)?.substats ?? []
+      )
   const differs = (more: number, less: number) => more - less > 1e-9 * base
   // Energy Recharge counts by what the rotation needs, not by damage (`mainUsefulRolls`)
   return allSubstatKeys.filter((key) => {

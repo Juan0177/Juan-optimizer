@@ -115,16 +115,23 @@ export async function playedApplications(
   )
   if (isCancelled()) return undefined
   const span = opening?.sim && opening.sim.start + opening.sim.frames
-  return opening?.attacks && span && span > 0
-    ? {
-        ...base,
-        opening: {
-          attacks: opening.attacks,
-          seconds: span / 60,
-          hits: playedHits(opening.sim?.hits ?? [], 0, span),
+  if (!opening?.sim || !opening.attacks || !span || span <= 0) return base
+  const { cycle } = applicationsOf(opening.sim.hits, span, 0, opening.sim)
+  return {
+    ...base,
+    ...(base.cycle &&
+      cycle && {
+        cycle: {
+          ...base.cycle,
+          opening: { seconds: cycle.seconds, swirls: cycle.swirls },
         },
-      }
-    : base
+      }),
+    opening: {
+      attacks: opening.attacks,
+      seconds: span / 60,
+      hits: playedHits(opening.sim.hits, 0, span),
+    },
+  }
 }
 
 /**

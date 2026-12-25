@@ -3,6 +3,8 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-25 16:13 +00:00 · pending · team: from no Energy the first rotation never has a Burst nor waits for one, a written opener's too (`withoutOpeningBursts`): a "while" waiting for a Burst is left out, and the Energy timeline starts with that rotation.
+- 2026-12-25 16:13 +00:00 · pending · fight: the Glacial Wolf's ward counts the first rotation's own Swirls (`FightCycle.opening`), the loop from its end.
 - 2026-12-25 15:43 +00:00 · pending · fight: the Battle-Hardened Glacial Wolf's fight (`bosses/wolf.ts`): its spirit's ward, worn down by the rotation's Pyro and Electro Swirls (`FightCycle.swirls`), its backlash and paralysis.
 - 2026-12-25 15:43 +00:00 · pending · sim: a Swirl's marker carries the durability it spreads (`SimHit.spread`), once per 0.1 s and element.
 - 2026-12-25 17:28 +05:30 · b13a25f8 · optimizers/kqm: teammates are settled for a Favonius holder's own CRIT with any of its sets (`affectedBy`), not only with another weapon: a set that gave the team more was left out as short of Energy where a teammate had to add a roll.

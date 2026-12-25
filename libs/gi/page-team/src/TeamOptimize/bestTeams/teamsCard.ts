@@ -89,7 +89,9 @@ export function teamsCardData({
               rolls: Math.round(source.rolls),
               asked: Math.round(source.asked),
             })
-          : t('bestTeams.ownBuild'),
+          : t(
+              source?.from === 'tc' ? 'bestTeams.savedTc' : 'bestTeams.ownBuild'
+            ),
       weapon: gear && {
         icon: weaponAsset(gear.weapon.key, true),
         refinement: gear.weapon.refinement,

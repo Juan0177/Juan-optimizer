@@ -33,6 +33,7 @@ import {
 } from '../rotationStore'
 import {
   addMember,
+  buildTcOf,
   candidateSettings,
   tabTeamOpt,
   teamOrder,
@@ -44,6 +45,7 @@ import { memberConstellation, teamSources } from './memberSource'
 import { markAdded } from './ownedCharacters'
 import { ADDED_KEY, readAddedBySave, writeAddedBySave } from './prefs'
 import { savedLoadout } from './savedLoadout'
+import { autoTcName } from './savedTc'
 import type { BestTeamRow, RowSource } from './searchRows'
 
 export interface SaveOptions {
@@ -164,6 +166,7 @@ export async function saveRow(
       : then.kind === 'own' &&
         now.from === then.from &&
         row.gear[k]?.weaponId === now.weaponId &&
+        row.gear[k]?.buildTcId === now.buildTcId &&
         row.gear[k]?.artifactIds.join() === now.artifactIds.join()
   if (
     !sources ||
@@ -226,9 +229,10 @@ export async function saveRow(
       const member = addMember(
         tab,
         k,
-        source,
+        sources[k]!,
         source.kind === 'own'
-          ? savedLoadout(database, k, openTeamId)?.teamChar
+          ? savedLoadout(database, k, openTeamId, buildTcOf(sources[k]))
+              ?.teamChar
           : undefined
       )
       const { teamCharId } = member
@@ -251,7 +255,7 @@ export async function saveRow(
         ...kqmBuildTc(k, build, {
           constellation,
           talent: kqmTalentLevel(saved),
-          name: `${name} (TC ${source.rolls})`,
+          name: autoTcName(name, source.rolls),
         }),
         srcTeamCharId: teamCharId,
       })

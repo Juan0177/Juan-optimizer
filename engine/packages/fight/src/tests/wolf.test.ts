@@ -78,6 +78,19 @@ describe('Battle-Hardened Glacial Wolf: Glacial Soul (the game files’ Fearless
     expect(fight.timeline.segments[2]).toMatchObject({ start: 5, end: 41 })
   })
 
+  it('counts the first rotation from no Energy with its own Swirls, the loop from its end', () => {
+    const looped = team({ cryo: 1e5 }, swirls(20, 'pyro'))
+    const from = (first: Swirls) =>
+      fightOf({
+        ...looped,
+        opening: { dps: { cryo: 5e4 }, seconds: 8 },
+        cycle: { ...looped.cycle!, opening: { seconds: 8, swirls: first } },
+      }).timeline.segments.find((s) => s.state === 'weakened')?.start
+    // (none before 8 s; 2 at 6 and 7 s)
+    expect(from([])).toBe(13)
+    expect(from(swirls(2, 'pyro', 6))).toBe(11)
+  })
+
   it('its backlash: 60% of the Pyro and Anemo DMG, 10% of the rest, at most 40% of its HP', () => {
     const backlash = (dps: FightTeam['dps']) =>
       fightOf(team(dps, swirls(20, 'pyro'))).timeline.events[0].hp *
