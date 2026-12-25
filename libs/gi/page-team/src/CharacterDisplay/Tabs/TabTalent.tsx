@@ -12,13 +12,13 @@ import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
   DataContext,
   DocumentDisplay,
-  denseFieldsSx,
   TalentDropdown,
   TalentIcon,
 } from '@genshin-optimizer/gi/ui'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
 import LockRoundedIcon from '@mui/icons-material/LockRounded'
 import { alpha, Box, Typography, useMediaQuery } from '@mui/material'
+import type { SxProps, Theme } from '@mui/material/styles'
 import { type ReactNode, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hairline, Panel, Segmented, tokens, type } from '../../TeamOptimize/ui'
@@ -34,19 +34,15 @@ export default function TabTalent() {
     character: { key: characterKey },
   } = useContext(CharacterContext)
   const { gender } = useDBMeta()
-  const { data } = useContext(DataContext)
   // (three columns of panels beside the constellations)
   const wide = useMediaQuery('(min-width: 1400px)')
   const sheet = getCharSheet(characterKey, gender)
-  const ascension = data.get(input.asc).value
   const has = (key: TalentSheetElementKey) => !!sheet.getTalentOfKey(key)
-  const passives: [key: TalentSheetElementKey, label: string, asc: number][] = [
-    ['sprint', t('sheet_gen:talents.altSprint'), 0],
-    ['passive1', t('sheet_gen:unlockPassive1'), 1],
-    ['passive2', t('sheet_gen:unlockPassive2'), 4],
-    ['passive3', t('sheet_gen:unlockPassive3'), 0],
-    ['passive', t('talents.passive', 'Passive'), 0],
-    ['lockedPassive', t('sheet_gen:unlockLockedPassive'), 0],
+  const passives: [key: TalentSheetElementKey, label: string][] = [
+    ['sprint', t('sheet_gen:talents.altSprint')],
+    ['passive3', t('sheet_gen:unlockPassive3')],
+    ['passive', t('talents.passive', 'Passive')],
+    ['lockedPassive', t('sheet_gen:unlockLockedPassive')],
   ]
   return (
     <Box
@@ -69,15 +65,11 @@ export default function TabTalent() {
               subtitle={t(`sheet_gen:talents.${key}`)}
             />
           ))}
+          <AscensionPanel />
           {passives
             .filter(([key]) => has(key))
-            .map(([key, label, asc]) => (
-              <TalentPanel
-                key={key}
-                talentKey={key}
-                subtitle={label}
-                locked={ascension < asc}
-              />
+            .map(([key, label]) => (
+              <TalentPanel key={key} talentKey={key} subtitle={label} />
             ))}
         </CardColumns>
       </Box>
@@ -106,6 +98,7 @@ const kindColors = {
   auto: '#d3a45f',
   skill: '#5fa8e0',
   burst: '#e0718f',
+  ascension: '#62c4a0',
   constellation: '#a594ea',
   passive: '#a9aeb8',
 } as const
@@ -113,27 +106,90 @@ type Kind = keyof typeof kindColors
 const kindOf = (key: TalentSheetElementKey): Kind =>
   key === 'auto' || key === 'skill' || key === 'burst' ? key : 'passive'
 
-const isText = (section: DocumentSection) => 'text' in section
-
-/** A Skill or Burst has its figures first: its text can take the height of a screen */
-function figuresFirst(sections: DocumentSection[]) {
-  const first = sections.findIndex((section) => !isText(section))
-  return first > 0
-    ? [...sections.slice(first), ...sections.slice(0, first)]
-    : sections
-}
-
 /** The story at the end of a talent's text (the Archive has it) */
 const story = '.MuiTypography-root:has(> i)'
 
+const badgeSx = (color: string) => ({
+  bgcolor: alpha(color, 0.18),
+  color,
+  fontWeight: 700,
+})
+
+/** A talent's texts, and its figures in tables: each with the buff or passive they come from on top */
 const sectionsSx = {
-  ...denseFieldsSx,
   '& .sheet-text .MuiTypography-root': { fontSize: 14, lineHeight: '20px' },
   '& .sheet-text > :last-child': { mb: 0 },
   [`& .sheet-text ${story}, & .sheet-text ${story} ~ .MuiTypography-root`]: {
     display: 'none',
   },
   '& .sheet-text ul': { my: 0, pl: 2.25 },
+
+  '& .sheet-group': {
+    border: hairline,
+    borderRadius: tokens.radius.inset,
+    bgcolor: tokens.inset,
+    overflow: 'hidden',
+    '&:not(:has(.MuiListItem-root, .sheet-state, .MuiDivider-root, .MuiTypography-root))':
+      { display: 'none' },
+    '& > .MuiBox-root': { gap: 0 },
+    '& > .MuiDivider-root': { borderColor: tokens.hairline },
+    // (the passive or constellation the figures come from)
+    '& > .MuiBox-root:has(> .MuiTypography-subtitle2)': {
+      gap: 1,
+      px: 1.25,
+      py: 0.75,
+      bgcolor: tokens.raised,
+      '& > .MuiTypography-subtitle2': {
+        fontSize: 13.5,
+        fontWeight: 650,
+        lineHeight: '20px',
+      },
+    },
+    '& [data-talent^="passive"]': badgeSx(kindColors.ascension),
+    '& [data-talent^="constellation"]': badgeSx(kindColors.constellation),
+  },
+  '& .sheet-states': { gap: 0 },
+  '& .sheet-state': { px: 1.25, py: 0.75, bgcolor: tokens.raised },
+  '& .sheet-state + .sheet-state, & .MuiDivider-root + .MuiBox-root > .sheet-state':
+    { borderTop: hairline },
+  '& .sheet-state + .MuiList-root, & .sheet-states + .MuiList-root': {
+    borderTop: hairline,
+  },
+  '& .MuiList-root': {
+    p: 0,
+    borderRadius: 0,
+    bgcolor: 'transparent',
+  },
+  '& .sheet-group .MuiList-root > .MuiListItem-root': {
+    minHeight: 31,
+    px: 1.25,
+    py: 0.5,
+    gap: 0.75,
+    bgcolor: 'transparent',
+    color: 'text.secondary',
+    '& + .MuiListItem-root': { borderTop: hairline },
+    '& > .MuiTypography-root': { fontSize: 13.5, lineHeight: '20px', mr: 0 },
+    '& > .MuiTypography-root > .MuiSvgIcon-root': { fontSize: 17 },
+    // the figure: at the right edge of every row
+    '& > p.MuiTypography-root:last-of-type': {
+      order: 2,
+      ml: 'auto',
+      flexShrink: 0,
+      flexWrap: 'nowrap',
+      whiteSpace: 'nowrap',
+      color: 'text.primary',
+      fontWeight: 600,
+      fontVariantNumeric: 'tabular-nums',
+    },
+    // how it is worked out: beside its name
+    '& > .MuiSvgIcon-root': {
+      order: 1,
+      flexShrink: 0,
+      fontSize: 14,
+      opacity: 0.45,
+      '&:hover': { opacity: 1 },
+    },
+  },
 } as const
 
 /** What a talent does: its text, figures and the state its buffs are in */
@@ -146,19 +202,18 @@ function TalentSections({ talentKey }: { talentKey: TalentSheetElementKey }) {
     talentKey
   )?.sections
   if (!sections) return null
-  const figures = talentKey === 'skill' || talentKey === 'burst'
   return (
     <Box
       sx={[
         sectionsSx,
-        // (the parts of a card: Normal, Charged and Plunging Attack, or its figures and its text)
-        (talentKey === 'auto' || figures) && {
+        // (the parts of a card: Normal, Charged and Plunging Attack)
+        talentKey === 'auto' && {
           '& * + .sheet-text': { borderTop: hairline, pt: 1.25, mt: 0.5 },
         },
       ]}
     >
       <DocumentDisplay
-        sections={figures ? figuresFirst(sections) : sections}
+        sections={sections}
         hideDesc
         hideHeader={repeatsTitle(talentKey)}
         flat
@@ -168,7 +223,7 @@ function TalentSections({ talentKey }: { talentKey: TalentSheetElementKey }) {
   )
 }
 
-/** A card with its kind's colour in a strip across the top */
+/** A card with its kind's colour behind its heading */
 function KindPanel({
   kind,
   header,
@@ -184,7 +239,6 @@ function KindPanel({
       sx={{
         p: { xs: 0, sm: 0 },
         overflow: 'hidden',
-        borderTop: `3px solid ${color}`,
       }}
     >
       <Box
@@ -194,7 +248,7 @@ function KindPanel({
           gap: 1.25,
           px: tokens.pad,
           py: 1.25,
-          bgcolor: alpha(color, 0.12),
+          bgcolor: alpha(color, 0.15),
           borderBottom: `1px solid ${alpha(color, 0.28)}`,
         }}
       >
@@ -208,28 +262,22 @@ function KindPanel({
 function KindTitle({
   kind,
   label,
-  locked = false,
   children,
 }: {
   kind: Kind
   label: ReactNode
-  locked?: boolean
   children: ReactNode
 }) {
   return (
     <Box sx={{ flex: 1, minWidth: 0 }}>
       <Typography
         sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 0.5,
           fontSize: 13,
           fontWeight: 650,
           lineHeight: 1.35,
           color: kindColors[kind],
         }}
       >
-        {locked && <LockRoundedIcon sx={{ fontSize: 13 }} />}
         {label}
       </Typography>
       <Typography
@@ -245,12 +293,9 @@ function KindTitle({
 function TalentPanel({
   talentKey,
   subtitle,
-  locked = false,
 }: {
   talentKey: TalentSheetElementKey
   subtitle: string
-  /** Not unlocked at the character's ascension */
-  locked?: boolean
 }) {
   const { t } = useTranslation('page_team')
   const {
@@ -266,8 +311,8 @@ function TalentPanel({
       kind={kind}
       header={
         <>
-          <TalentIcon src={talent.img} locked={locked} size={44} />
-          <KindTitle kind={kind} label={subtitle} locked={locked}>
+          <TalentIcon src={talent.img} size={44} />
+          <KindTitle kind={kind} label={subtitle}>
             {talent.name}
           </KindTitle>
           {isTalentKey(talentKey) && (
@@ -288,9 +333,51 @@ function TalentPanel({
         </>
       }
     >
-      <Box sx={{ opacity: locked ? 0.6 : 1 }}>
-        <TalentSections talentKey={talentKey} />
-      </Box>
+      <TalentSections talentKey={talentKey} />
+    </KindPanel>
+  )
+}
+
+/** The two passives a character's ascension unlocks */
+function AscensionPanel() {
+  const { t } = useTranslation('page_team')
+  const { data } = useContext(DataContext)
+  const {
+    character: { key: characterKey },
+  } = useContext(CharacterContext)
+  const { gender } = useDBMeta()
+  const sheet = getCharSheet(characterKey, gender)
+  const ascension = data.get(input.asc).value
+  const rows = (
+    [
+      ['passive1', 1],
+      ['passive2', 4],
+    ] as const
+  ).filter(([key]) => sheet.getTalentOfKey(key))
+  if (!rows.length) return null
+  return (
+    <KindPanel
+      kind="ascension"
+      header={
+        <Typography
+          component="h3"
+          sx={{ ...type.title, color: kindColors.ascension }}
+        >
+          {t('talents.ascension', 'Ascension passives')}
+        </Typography>
+      }
+    >
+      <Rows>
+        {rows.map(([key, phase]) => (
+          <UnlockRow
+            key={key}
+            kind="ascension"
+            talentKey={key}
+            tag={`A${phase}`}
+            unlocked={ascension >= phase}
+          />
+        ))}
+      </Rows>
     </KindPanel>
   )
 }
@@ -347,25 +434,53 @@ function ConstellationsPanel() {
         }))}
         onChange={setConstellation}
       />
-      <Box sx={{ mt: 0.5 }}>
+      <Rows sx={{ mt: 1.75 }}>
         {range(1, maxConstellationCount).map((level) => (
-          <ConstellationRow
+          <UnlockRow
             key={level}
-            level={level}
+            kind="constellation"
+            talentKey={`constellation${level}` as TalentSheetElementKey}
+            tag={`C${level}`}
             unlocked={constellation >= level}
           />
         ))}
-      </Box>
+      </Rows>
     </KindPanel>
   )
 }
 
-/** A constellation and what it does; one the character doesn't have is dimmed */
-function ConstellationRow({
-  level,
+const Rows = ({
+  sx,
+  children,
+}: {
+  sx?: SxProps<Theme>
+  children: ReactNode
+}) => (
+  <Box
+    sx={[
+      {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 1.5,
+        '& > * + *': { borderTop: hairline, pt: 1.5 },
+      },
+      ...(Array.isArray(sx) ? sx : [sx]),
+    ]}
+  >
+    {children}
+  </Box>
+)
+
+/** A constellation or ascension passive and what it does; one not unlocked is dimmed */
+function UnlockRow({
+  kind,
+  talentKey,
+  tag,
   unlocked,
 }: {
-  level: number
+  kind: Kind
+  talentKey: TalentSheetElementKey
+  tag: string
   unlocked: boolean
 }) {
   const { t } = useTranslation('page_character')
@@ -373,18 +488,10 @@ function ConstellationRow({
     character: { key: characterKey },
   } = useContext(CharacterContext)
   const { gender } = useDBMeta()
-  const talentKey = `constellation${level}` as TalentSheetElementKey
   const talent = getCharSheet(characterKey, gender).getTalentOfKey(talentKey)
   if (!talent) return null
-  const color = kindColors.constellation
   return (
-    <Box
-      sx={{
-        py: 1.25,
-        borderTop: level > 1 ? hairline : undefined,
-        '&:last-of-type': { pb: 0 },
-      }}
-    >
+    <Box>
       <Box
         sx={{
           display: 'flex',
@@ -404,11 +511,11 @@ function ConstellationRow({
             fontWeight: 700,
             lineHeight: '20px',
             ...(unlocked
-              ? { bgcolor: color, color: giTokens.panelDark }
+              ? { bgcolor: kindColors[kind], color: giTokens.panelDark }
               : { border: hairline }),
           }}
         >
-          C{level}
+          {tag}
         </Box>
         <Typography
           component="h4"

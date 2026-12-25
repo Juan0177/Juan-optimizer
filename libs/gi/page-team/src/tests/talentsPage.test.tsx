@@ -26,7 +26,6 @@ const card = (name: string) =>
   [...document.querySelectorAll('h3')]
     .find((el) => el.textContent === name)!
     .closest('section')!
-const times = (of: Element, words: RegExp) => text(of).match(words)?.length ?? 0
 
 describe('the Talents page', () => {
   it('shows every text in full, those of constellations not unlocked too', async () => {
@@ -38,38 +37,52 @@ describe('the Talents page', () => {
     expect(control('Full text')).toBeUndefined()
   })
 
-  it('has the figures of a Skill and a Burst before their text, and an attack’s after its own', async () => {
-    await openTeam(team(), 'Sucrose/talent')
-    const order = (name: string, ...parts: string[]) => {
-      const says = text(card(name))
-      return parts.map((part) => says.indexOf(part))
+  it('has the text of a talent before its figures', async () => {
+    await openTeam(team(6), 'Sucrose/talent')
+    const inOrder = (of: Element, ...parts: string[]) => {
+      const places = parts.map((part) => text(of).indexOf(part))
+      expect(places).not.toContain(-1)
+      expect(places).toEqual([...places].sort((a, b) => a - b))
     }
-    const skill = order(
-      'Astable Anemohypostasis Creation - 6308',
-      'Skill DMG',
-      'Creates a small Wind Spirit'
+    inOrder(
+      card('Astable Anemohypostasis Creation - 6308'),
+      'Creates a small Wind Spirit',
+      'Skill DMG'
     )
-    const burst = order(
-      'Forbidden Creation - Isomer 75 / Type II',
+    inOrder(
+      card('Forbidden Creation - Isomer 75 / Type II'),
+      'Sucrose hurls',
       'Energy Cost',
-      'Sucrose hurls'
+      'Chaotic Entropy'
     )
-    const normal = order(
-      'Wind Spirit Creation',
+    inOrder(
+      card('Wind Spirit Creation'),
       'Performs up to 4',
       '1-Hit DMG',
       'Consumes a certain amount',
       'Charged Attack DMG'
     )
-    for (const places of [skill, burst, normal]) {
-      expect(places).not.toContain(-1)
-      expect(places).toEqual([...places].sort((a, b) => a - b))
-    }
   })
 
-  it('lists what a passive gives once', async () => {
+  it('has both ascension passives in a card of their own, each figure listed once', async () => {
     await openTeam(team(), 'Sucrose/talent')
-    expect(times(card('Mollis Favonius'), /Elemental Mastery\s*\d/g)).toBe(1)
+    const ascension = panel('Ascension passives')
+    expect(
+      [...ascension.querySelectorAll('h4')].map((el) => el.textContent)
+    ).toEqual(['Catalyst Conversion', 'Mollis Favonius'])
+    expect(text(ascension)).toMatch(/A1.*A4/)
+    expect(text(ascension)).not.toContain('Astable Invention')
+    const a4 = text(ascension).split('Mollis Favonius')[1]
+    expect(a4.match(/Elemental Mastery\s*\d/g)).toHaveLength(1)
+  })
+
+  it('dims the ascension passives not unlocked yet', async () => {
+    const early = team()
+    early.database.chars.set('Sucrose', { ascension: 1, level: 40 })
+    await openTeam(early, 'Sucrose/talent')
+    expect(
+      panel('Ascension passives').querySelectorAll('svg title')
+    ).toHaveLength(1)
   })
 
   it('has no hit type or reaction to pick, which the Overview tab has', async () => {

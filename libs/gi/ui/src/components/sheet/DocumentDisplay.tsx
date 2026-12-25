@@ -148,7 +148,7 @@ function FieldsSectionDisplay({
     </>
   )
   return flat ? (
-    <Box>{content}</Box>
+    <Box className="sheet-group">{content}</Box>
   ) : (
     <CardThemed bgt={bgt}>{content}</CardThemed>
   )
