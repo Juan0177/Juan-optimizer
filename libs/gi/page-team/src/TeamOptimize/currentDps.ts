@@ -9,6 +9,7 @@ import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { hasRotation } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
+import { refreshAutomaticEnergy } from './automaticEnergy'
 import { refreshSavedRotation } from './rotationReplay'
 
 /** What a team's DPS is worked out from, as it is now: another key, maybe another DPS */
@@ -28,6 +29,7 @@ export async function currentDamage(
   if (!hasRotation(database, teamId)) return undefined
   const { dbIndex, entries } = databaseSnapshot(database, { teamId })
   const copy = new ArtCharDatabase(dbIndex, new SandboxStorage({ ...entries }))
+  await refreshAutomaticEnergy(copy, teamId, settings, cancelled, database)
   await refreshSavedRotation(copy, teamId, settings)
   const team = copy.teams.get(teamId)
   if (cancelled() || !team?.teamOpt) return undefined

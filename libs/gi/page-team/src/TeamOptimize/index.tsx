@@ -87,6 +87,7 @@ import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { kqmTheorycraftingEnabled } from '../featureFlags'
 import { MemberDialog } from '../Members/MemberDialog'
 import { useRoster } from '../Members/useRoster'
+import { changedMembers as membersToEquip } from './apply'
 import {
   buffsForAttacker,
   useKqmSwitchBuffs,
@@ -378,7 +379,7 @@ export default function TeamBuildWorkspace({
     sessionOf,
     rankEquipment,
   } = useTeamOptRun(teamId)
-  const [evaluation, evaluationSettings] = useCurrentEvaluation(
+  const [evaluation, evaluationSettings, evaluationTime] = useCurrentEvaluation(
     teamId,
     teamOpt,
     // (not with new gear and the old one's effects, for the moment its writer takes to play it)
@@ -807,6 +808,16 @@ export default function TeamBuildWorkspace({
       : undefined
   const teamShownTime = teamShown ? shownResultTime : rotationTime
   const shownTotal = teamShown ? teamShown.after.total : evaluation?.total
+  // the DPS the Team page shows, beside a result's that differs from it: "Team DPS" is always the
+  // gear the team has now
+  const wornDps =
+    evaluation &&
+    formatRateFull(evaluation.total, evaluationTime ?? defaultRotationTime)
+  const notWorn =
+    !!teamShown &&
+    (wornDps === undefined
+      ? membersToEquip(database, teamId, teamShown).length > 0
+      : wornDps !== formatRateFull(teamShown.after.total, teamShownTime))
   const searchBase = mode === 'kqm' ? kqmSearchBase : teamSearchBase
   const searchBaseStale = mode === 'kqm' ? kqmBaseStale : teamBaseStale
   const searchInput = useMemo(
@@ -1293,14 +1304,10 @@ export default function TeamBuildWorkspace({
                 total={shownTotal}
                 rotationTime={teamShownTime}
                 source={
-                  teamShown
-                    ? hasPicks
-                      ? 'picked'
-                      : 'optimized'
-                    : result && teamBaseStale
-                      ? 'currentStale'
-                      : 'current'
+                  teamShown ? (hasPicks ? 'picked' : 'optimized') : 'current'
                 }
+                notWorn={notWorn}
+                wornDps={wornDps}
               />
             ) : (
               kqmShown && (
@@ -2067,6 +2074,7 @@ export default function TeamBuildWorkspace({
             onDiscard={clear}
             teamData={teamData}
             stale={gearChanged ? 'gear' : teamBaseStale}
+            notWorn={notWorn}
             enemy={resultEnemy}
             enemyNow={
               !refreshed && enemyChanged(result.enemy) ? team : undefined
@@ -2438,16 +2446,62 @@ const copyRotationSx = {
   '& .MuiButton-startIcon svg': { fontSize: 15 },
 } as const
 
-/** The rotation's Team DPS and total damage, blended inline into the Rotation header */
+/** A quieter figure of the header and its label */
+const headerFigureSx = {
+  display: 'inline-flex',
+  alignItems: 'baseline',
+  gap: 0.5,
+  whiteSpace: 'nowrap',
+  lineHeight: 1,
+  '& > :first-of-type': {
+    ...numSx,
+    fontSize: 13.5,
+    fontWeight: 600,
+    letterSpacing: '-0.015em',
+    color: alpha(giTokens.parchment, 0.78),
+  },
+  '& > :last-of-type': {
+    fontSize: 12,
+    fontWeight: 500,
+    color: 'text.secondary',
+    opacity: 0.85,
+  },
+} as const
+
+function HeaderDot({ wideOnly }: { wideOnly?: boolean }) {
+  return (
+    <Box
+      component="span"
+      aria-hidden
+      sx={{
+        ...(wideOnly && { display: { xs: 'none', sm: 'inline' } }),
+        color: 'text.secondary',
+        opacity: 0.35,
+        fontSize: 13,
+        lineHeight: 1,
+        userSelect: 'none',
+      }}
+    >
+      ·
+    </Box>
+  )
+}
+
+/** The rotation's DPS and total damage, blended inline into the Rotation header */
 function HeaderStats({
   total,
   rotationTime,
   source = 'current',
+  notWorn,
+  wornDps,
 }: {
   total: number | undefined
   rotationTime: number
   /** Which builds the figures represent (always the active builds on screen, never stale equipped) */
-  source?: 'optimized' | 'picked' | 'current' | 'currentStale'
+  source?: 'optimized' | 'picked' | 'current'
+  /** Those are not the team's own yet: they say so, with the DPS of its own (`wornDps`) beside */
+  notWorn?: boolean
+  wornDps?: string
 }) {
   const { t } = useTranslation('page_team')
   // (the same builds' damage changing: other builds shown is not a change)
@@ -2520,28 +2574,18 @@ function HeaderStats({
               }),
             }}
           >
-            {source === 'currentStale'
-              ? t('teamOpt.header.currentDps', 'Current DPS')
-              : t('teamOpt.header.teamDps', 'Team DPS')}
+            {!notWorn
+              ? t('teamOpt.header.teamDps', 'Team DPS')
+              : source === 'picked'
+                ? t('teamOpt.header.pickedDps', 'DPS with your picks')
+                : t('teamOpt.header.foundDps', 'DPS found')}
           </Box>
           {delta && (
             <DeltaFlash key={`flash-${delta.id}`} delta={delta.value} />
           )}
         </Box>
       </Box>
-      <Box
-        component="span"
-        aria-hidden
-        sx={{
-          color: 'text.secondary',
-          opacity: 0.35,
-          fontSize: 13,
-          lineHeight: 1,
-          userSelect: 'none',
-        }}
-      >
-        ·
-      </Box>
+      <HeaderDot />
       <Box
         component="span"
         sx={{
@@ -2582,6 +2626,24 @@ function HeaderStats({
           {t('teamOpt.header.dmgShort', 'DMG')}
         </Box>
       </Box>
+      {notWorn && wornDps && (
+        <>
+          {/* (on a phone it has a line of its own) */}
+          <HeaderDot wideOnly />
+          <Tooltip
+            arrow
+            title={t(
+              'teamOpt.header.wornTip',
+              'With the gear the team has now, as on its Team page'
+            )}
+          >
+            <Box component="span" sx={headerFigureSx} data-worn-dps>
+              <span>{wornDps}</span>
+              <span>{t('teamOpt.header.teamDps', 'Team DPS')}</span>
+            </Box>
+          </Tooltip>
+        </>
+      )}
     </Box>
   )
 }
