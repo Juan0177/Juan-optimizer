@@ -150,8 +150,10 @@ export function gearState({
     { offSince?: number; onSince?: number; activeSince?: number }
   >()
   for (const m of members)
-    if (jade(m))
+    if (jade(m)) {
       jadeStates.set(m, m === onField ? { onSince: 0 } : { offSince: 0 })
+      window(m, ['SacrificialJade', 'offField'], 'on', 0, 0)
+    }
   const closeJade = (
     k: CharacterKey,
     s: { activeSince?: number },
