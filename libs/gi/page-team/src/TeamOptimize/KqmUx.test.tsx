@@ -472,8 +472,23 @@ vi.mock('./TeamOptResults', () => ({
   ),
 }))
 vi.mock('./MemberStatsDialog', () => ({
-  MemberStatsDialog: ({ characterKey }: { characterKey?: string }) =>
-    characterKey ? <div role="dialog">{`Stats of ${characterKey}`}</div> : null,
+  MemberStatsDialog: ({
+    characterKey,
+    members,
+    characterOf,
+  }: {
+    characterKey?: string
+    members: { characterKey: string }[]
+    characterOf: (m?: object) => { level: number; constellation: number }
+  }) => {
+    if (!characterKey) return null
+    const at = characterOf(members.find((m) => m.characterKey === characterKey))
+    return (
+      <div role="dialog">
+        {`Stats of ${characterKey}, Lv. ${at.level} C${at.constellation}`}
+      </div>
+    )
+  },
 }))
 
 const keys = ['KamisatoAyaka', 'Shenhe', 'KaedeharaKazuha', 'Bennett'] as const
@@ -1458,7 +1473,29 @@ describe('KQM focused results', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(screen.getAllByRole('button', { name: 'View stats' })[0])
     expect(screen.getByRole('dialog').textContent).toBe(
-      'Stats of KamisatoAyaka'
+      'Stats of KamisatoAyaka, Lv. 90 C0'
+    )
+  })
+  it('shows the stats window at the level and constellation the run was made with', () => {
+    const result = sampleResult()
+    render(
+      <KqmResults
+        teamId="ui"
+        runSettings={initial()}
+        members={members}
+        result={{
+          ...result,
+          constellations: { ...result.constellations, KamisatoAyaka: 2 },
+        }}
+        seconds={1}
+        rotationTime={20}
+        onDiscard={vi.fn()}
+      />,
+      { wrapper: wrap }
+    )
+    fireEvent.click(screen.getAllByRole('button', { name: 'View stats' })[0])
+    expect(screen.getByRole('dialog').textContent).toBe(
+      'Stats of KamisatoAyaka, Lv. 90 C2'
     )
   })
   it('replaces four repeated stat cards with compact member selection and one artifact view', () => {

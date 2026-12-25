@@ -185,7 +185,7 @@ export function writtenKqmReplay({
           Math.round((energySim.frames / 60 / counted) * 10) / 10,
       }),
       gearAnswers: worn.answers,
-      ...(tracked && { readsStats: true }),
+      ...(tracked && { readsStats: true, statsRead: calculate.inputs?.() }),
     }
   }
 }

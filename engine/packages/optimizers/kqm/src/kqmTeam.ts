@@ -351,6 +351,7 @@ export const withoutTriedHits = (
 ): KqmPlayed | undefined =>
   played && {
     ...played,
+    statsRead: undefined,
     attacks: Object.fromEntries(
       Object.entries(played.attacks).map(([ck, list]) => {
         const build = builds[ck as CharacterKey]

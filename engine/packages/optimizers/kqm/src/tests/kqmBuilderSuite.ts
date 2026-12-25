@@ -10,7 +10,12 @@ import type { ICachedWeapon, TeamOpt } from '@genshin-optimizer/gi/db'
 import { kqmProblem, scoreOf } from '@genshin-optimizer/gi/solver'
 import { describe, expect, it, vi } from 'vitest'
 import { kqmArtData } from '../kqmArtifacts'
-import { buildKqmProblem, createKqmBuilder } from '../kqmBuild'
+import {
+  buildKqmProblem,
+  createKqmBuilder,
+  formulasRequired,
+  withErRequired,
+} from '../kqmBuild'
 import { kqmOwnSettings } from '../kqmTeam'
 import { kqmWeaponData, kqmWeapons } from '../kqmWeapons'
 import type { PlayedTeam } from './playedTeams'
@@ -95,6 +100,20 @@ export function kqmBuilderSuite(list: PlayedTeam[]) {
             expect(built.mins).toEqual(expected.mins)
             expect(built.paths).toEqual(expected.paths)
             expect(built.members).toEqual(expected.members)
+            // (another requirement of the same kind: these formulas, not built again)
+            const other = {
+              [dyn]: { [ER]: [{ value: 1.7, disabled: false }] },
+            }
+            expect(formulasRequired(other)).toBe(
+              formulasRequired(problem.statFilters)
+            )
+            const asked = withErRequired(built, other)
+            const { graph, ...rest } = build(together, {
+              ...problem,
+              statFilters: other,
+            })!
+            expect(asked).toEqual({ ...rest, graph: built.graph })
+            expect(graph).toEqual(built.graph)
             const a = kqmProblem(built)
             const b = kqmProblem(expected)
             const stats = [...new Set([...built.scales, ...expected.scales])]

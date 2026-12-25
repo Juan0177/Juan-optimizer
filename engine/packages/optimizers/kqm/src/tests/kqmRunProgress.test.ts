@@ -20,11 +20,10 @@ function expectForward(steps: readonly Report[]) {
 
 describe('createKqmRunProgress', () => {
   const follow = (
-    setting: { full?: boolean; ranks?: boolean; settling?: () => boolean } = {}
+    setting: { ranks?: boolean; settling?: () => boolean } = {}
   ) => {
     const steps: Report[] = []
     const progress = createKqmRunProgress({
-      full: false,
       ranks: true,
       members: 4,
       ...setting,
@@ -41,16 +40,18 @@ describe('createKqmRunProgress', () => {
     }
     progress.begin('improve', 8)
     progress.report()
-    const [a, b, , d, improve] = steps
+    progress.begin('rank', 1)
+    progress.report()
+    const [a, b, , d, improve, rank] = steps
     for (const { covers } of [b, d]) expect(covers).toBeCloseTo(a.covers)
     expect(d.progress + d.covers).toBeCloseTo(improve.progress)
     // (more rounds may follow: a round leaves room for them)
-    expect(improve.covers).toBeLessThan(a.covers)
+    expect(improve.progress + improve.covers).toBeLessThan(rank.progress)
     expectForward(steps)
   })
 
   it('goes on in its last stage when rounds and rankings follow the first ones', () => {
-    const { steps, progress } = follow({ full: true })
+    const { steps, progress } = follow()
     for (const stage of ['find', 'improve', 'rank', 'check'] as const) {
       expect(progress.checking()).toBe(false)
       progress.begin(stage, 2)
@@ -66,9 +67,9 @@ describe('createKqmRunProgress', () => {
     expectForward(steps)
   })
 
-  it('only improves builds while a full run settles on its contenders, whatever it ranks then', () => {
+  it('only improves builds while the run settles on its contenders, whatever it ranks then', () => {
     let settling = true
-    const { steps, progress } = follow({ full: true, settling: () => settling })
+    const { steps, progress } = follow({ settling: () => settling })
     const pass = () => {
       for (let i = 0; i < 4; i++) {
         progress.begin('improve', 8 - i)

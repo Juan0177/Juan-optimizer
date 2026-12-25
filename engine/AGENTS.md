@@ -18,7 +18,7 @@ know goes here. What changed goes in `CHANGELOG.md`.
 | `packages/fight` | `@genshin-optimizer/engine/fight` | Stygian bosses, enemy presets, fight-time model |
 | `packages/team` | `@genshin-optimizer/engine/team` | Team members and their calc data, item and rule conditionals, weapon candidates, the written rotation played on a team, rotation damage nodes |
 | `packages/optimizers/team` | `@genshin-optimizer/engine/optimizers/team` | Team optimize: gear search, prefilter, runs, workers, sensitivity, result display data |
-| `packages/optimizers/kqm` | `@genshin-optimizer/engine/optimizers/kqm` | KQM standard builds (`runKqm` in `kqm.ts` over its layers: `kqmRunSettings`, `kqmRunProblems`, `kqmRunSearches`, `kqmRunRounds`, `kqmRunAdoption`), investment, weapon sources, build workers |
+| `packages/optimizers/kqm` | `@genshin-optimizer/engine/optimizers/kqm` | KQM standard builds (`runKqm` in `kqm.ts` over its layers: `kqmRunSettings`, `kqmRunProblems`, `kqmRunSearches`, `kqmRunSettling`, `kqmRunRounds`, `kqmRunAdoption`), investment, weapon sources, build workers |
 | `packages/optimizers/rotation` | `@genshin-optimizer/engine/optimizers/rotation` | Rotation search, burst scenarios, constellation rotation hints |
 | `packages/optimizers/character` | `@genshin-optimizer/gi/solver` | The character build optimizer (CPU workers and WebGPU) and the KQM tier search |
 | `packages/optimizers/theorycraft` | `@genshin-optimizer/gi/solver-tc` | The theorycraft substat optimizer |

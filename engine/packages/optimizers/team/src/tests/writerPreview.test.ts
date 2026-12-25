@@ -275,7 +275,7 @@ it('measures Automatic ER without Sacrificial resets and gives the time with the
     sacrificialRotationTime: Math.round(withResets * 10) / 10,
   })
   expect(await previewMeasurement(sac.measured, undefined, keep)).toMatchObject(
-    { rotationTime: 29.3, sacrificialRotationTime: 19 }
+    { rotationTime: 29.3, sacrificialRotationTime: 19.1 }
   )
 
   const widsith = mizukiInput('TheWidsith', RESET_E)

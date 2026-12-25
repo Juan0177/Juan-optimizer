@@ -38,6 +38,7 @@ import {
 /** The artifacts' part of the members' data (`artifactData`) */
 export type ArtifactData = Partial<Record<CharacterKey, Data>>
 type States = Parameters<RotationCalculation>[2]
+const NO_STATES: States = []
 
 /** An artifact stat (`art.hp`, `artSet.NoblesseOblige`), and whose */
 interface ArtifactStat {
@@ -191,6 +192,11 @@ export const artifactData = (
     })
   )
 
+/** A build given as its artifact stats' amounts alone (KQM's) */
+const isArtifactData = (build: Data) =>
+  !!build.art &&
+  Object.keys(build).every((key) => key === 'art' || key === 'artSet')
+
 /** An artifact stat's amount in the members' data: its pieces' sum, in their order */
 function amountIn(
   worn: ArtifactData,
@@ -214,6 +220,11 @@ export type ArtifactAmounts = readonly {
 export const hasAmounts = (worn: ArtifactData, amounts: ArtifactAmounts) =>
   amounts.every(({ stat, amount }) => amountIn(worn, stat) === amount)
 
+/** One that may tell what the builds gave to the stats it read so far (`rotationCalculation`) */
+export type ReadsCalculation = RotationCalculation & {
+  inputs?: () => ArtifactAmounts | undefined
+}
+
 /**
  * Evaluate a heal or stat in the timeline's buff context, without changing the saved build.
  * `shared`: what these reads keep for other builds of the same team, all else in `overrides` the
@@ -232,15 +243,23 @@ export function rotationCalculation(
   inputs: () => ArtifactAmounts | undefined
 } {
   const { arts, weapons, mainStatAssumptionLevel } = overrides
-  // (builds given as data, KQM's or a theorycraft one, are part of the team's)
-  const pieces = Object.fromEntries(
-    Object.entries(arts ?? {}).filter(([, build]) => Array.isArray(build))
-  )
-  const fixed = Object.keys(arts ?? {}).length > Object.keys(pieces).length
+  const pieces: TeamDataOverrides['arts'] = {}
+  const amounts: ArtifactData = {}
+  for (const [member, build] of Object.entries(arts ?? {}) as [
+    CharacterKey,
+    ICachedArtifact[] | Data,
+  ][])
+    if (Array.isArray(build)) pieces[member] = build
+    else if (isArtifactData(build)) amounts[member] = build
+  const worn = {
+    ...artifactData(pieces, mainStatAssumptionLevel),
+    ...amounts,
+  }
+  // (a build whose data has more than artifact stats, a theorycraft one, is part of the team's)
+  const fixed = Object.keys(arts ?? {}).length > Object.keys(worn).length
   const { teams } = fixed ? new StatReadsKept() : shared
-  const worn = artifactData(pieces, mainStatAssumptionLevel)
   const teamKey = JSON.stringify([
-    Object.keys(pieces).sort(),
+    Object.keys(worn).sort(),
     Object.entries(weapons ?? {}).map(([member, weapon]) => [
       member,
       weapon && [weapon.key, weapon.level, weapon.ascension, weapon.refinement],
@@ -268,6 +287,14 @@ export function rotationCalculation(
     }
     return found.key
   }
+  /**
+   * The stats told so far by the very list of states, as long as they read no more: a play has one
+   * list for the same states, and asks for the same few stats thousands of times
+   */
+  const told = new Map<
+    Inputs,
+    { inputs: number; values: WeakMap<States, unknown> }
+  >()
   /** A value of `of`'s, by what it depends on (`own`: what else it does), else `readAnew` */
   const kept = <V>(
     of: Map<string, Reads<V>>,
@@ -282,20 +309,31 @@ export function rotationCalculation(
       of.set(id, reads)
     }
     const { sheets, pieces, values } = reads
-    // Team switches shadow a member's whole sheet, even when only one switch changed.
-    const keyOf = () =>
-      `${sheets.size ? JSON.stringify(statesOf(sheets)) : ''}#${piecesKey(reads)}#${own}`
-    let key = keyOf()
-    if (values.has(key)) return values.get(key)
     const before = sheets.size + pieces.size
-    const value = readAnew(reads)
-    // A newly taken branch can read more. Old keys omit those inputs.
-    if (sheets.size + pieces.size !== before) {
-      values.clear()
-      key = keyOf()
+    let mine = told.get(reads)
+    if (mine?.inputs !== before) {
+      mine = { inputs: before, values: new WeakMap() }
+      told.set(reads, mine)
     }
-    values.set(key, value)
-    shared.kept += id.length + key.length
+    const states = sheets.size ? statesOf(sheets) : NO_STATES
+    if (!own && mine.values.has(states))
+      return mine.values.get(states) as V | undefined
+    // Team switches shadow a member's whole sheet, even when only one switch changed.
+    const keyOf = (states: States) =>
+      `${states.length ? JSON.stringify(states) : ''}#${piecesKey(reads)}#${own}`
+    let key = keyOf(states)
+    let value = values.get(key)
+    if (value === undefined && !values.has(key)) {
+      value = readAnew(reads)
+      // A newly taken branch can read more. Old keys omit those inputs.
+      if (sheets.size + pieces.size !== before) {
+        values.clear()
+        key = keyOf(sheets.size ? statesOf(sheets) : NO_STATES)
+      }
+      values.set(key, value)
+      shared.kept += id.length + key.length
+    }
+    if (!own) mine.values.set(states, value)
     return value
   }
   const readStat: NonNullable<RotationCalculation['read']> = (
@@ -308,7 +346,7 @@ export function rotationCalculation(
     const { stats, evaluate } = team
     return kept(
       stats,
-      JSON.stringify([onField, characterKey, path]),
+      `${onField}|${characterKey}|${path.join('.')}`,
       statesOf,
       '',
       (reads) => {

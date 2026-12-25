@@ -5,9 +5,19 @@ import { sacrificialPassive } from './sacrificial'
 import { CUTTING_SET, type WornGear } from './wornGear'
 
 /** Picks one of several outcomes by their chances (they sum to 1): its index */
-export type PickOutcome = (chances: readonly number[]) => number
+export type PickOutcome = (
+  chances: readonly number[],
+  asked: PickedReset
+) => number
 
-export const likeliest: PickOutcome = (chances) =>
+/** Whose resets a pick is of, and when: its frame and written rotation (-1: the opener) */
+export interface PickedReset {
+  member: string
+  rotation: number
+  t: number
+}
+
+export const likeliest = (chances: readonly number[]) =>
   chances.indexOf(Math.max(...chances))
 
 /** One way a member's resets may have fallen: its chance, its cooldowns and its weapon's own */
@@ -36,7 +46,7 @@ export class TeamCooldowns {
 
   constructor(
     private capacity: (key: string) => number,
-    private pick: PickOutcome,
+    private pick: (chances: readonly number[], member: string) => number,
     private gear: WornGear
   ) {}
 
@@ -91,7 +101,7 @@ export class TeamCooldowns {
     const chances = answers.map(([, same]) =>
       same.reduce((sum, { chance }) => sum + chance, 0)
     )
-    const picked = this.pick(chances)
+    const picked = this.pick(chances, member)
     const [answer, left] = answers[picked]
     this.byMember.set(
       member,

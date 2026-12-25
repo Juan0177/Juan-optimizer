@@ -51,6 +51,10 @@ const chongyunNormals: NormalHit[] = [
   },
 ]
 
+/** The default enemy's HP (the reference sims'), and the share of it that any rotation leaves */
+const ENEMY_HP = 999999999
+const ENEMY_HP_LEFT = 0.9
+
 interface ChongyunState {
   /** Cast frame of the latest Layered Frost: an older field's expiry blade does not fire */
   src?: number
@@ -59,8 +63,10 @@ interface ChongyunState {
   fieldEnd: number
   linger: number
   snapshot?: SimSnapshot
+  /** The damage of the hits that were evaluated, how many those are, and how many landed */
   enemyDamage: number
-  enemyHit: boolean
+  evaluated: number
+  landed: number
   /** C4: its Energy's 2 s ICD ends (Chongyun's clock) */
   c4Ready: number
   /** Accord: the coordinated Spirit Blades' 3 s cooldown ends */
@@ -157,7 +163,8 @@ export const kit = defineKit({
     fieldEnd: -1e9,
     linger: 180,
     enemyDamage: 0,
-    enemyHit: false,
+    evaluated: 0,
+    landed: 0,
     c4Ready: -1,
     bladeReady: -1,
     bladeUntil: -1,
@@ -216,8 +223,13 @@ export const kit = defineKit({
       // matches the fixed-build reference; outcomes close to this threshold
       // still require a joint HP/crit distribution rather than a mean.
       const enemyRatio = ctx.damageTracked
-        ? Math.max(0, 1 - s.enemyDamage / (ctx.target.maxHp ?? 999999999))
-        : s.enemyHit
+        ? Math.max(
+            0,
+            1 -
+              (s.enemyDamage * (s.landed / Math.max(1, s.evaluated))) /
+                (ctx.target.maxHp ?? ENEMY_HP)
+          )
+        : s.landed
           ? 1 - Number.EPSILON
           : 1
       hit.states = [
@@ -229,16 +241,19 @@ export const kit = defineKit({
         },
       ]
     }
-    s.enemyHit = true
+    s.landed++
   },
-  // (the default enemy, of no set HP, is below his full HP from its first damage on: each hit's
-  // damage evaluated after it changes nothing and costs a team calculation per hit)
-  observesDamage: (ctx, s: ChongyunState) =>
-    ctx.constellation('Chongyun') >= 6 &&
-    (s.enemyDamage <= 0 ||
-      ctx.target.maxHp !== undefined ||
-      (ctx.hpRatio('Chongyun') ?? 1) < 1),
+  // (the default enemy, of no set HP, is below his full HP from its first damage on, and never
+  // below what he has left once drained: each hit's damage evaluated then changes nothing and
+  // costs a team calculation per hit)
+  observesDamage(ctx, s: ChongyunState) {
+    if (ctx.constellation('Chongyun') < 6) return false
+    if (s.enemyDamage <= 0 || ctx.target.maxHp !== undefined) return true
+    const ratio = ctx.hpRatio('Chongyun') ?? 1
+    return ratio < 1 && ratio > ENEMY_HP_LEFT
+  },
   onDamage(_ctx, s: ChongyunState, _hit, outcomes) {
+    s.evaluated++
     s.enemyDamage += (outcomes ?? []).reduce(
       (sum, o) => sum + o.damage * o.probability,
       0

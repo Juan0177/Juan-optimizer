@@ -51,27 +51,21 @@ async function runMisled() {
   return { early, result }
 }
 
+const ranked = (r: KqmResult) =>
+  new Set(r.rankings[ayaka]!.weapons.map((o) => o.weapon.key))
+
 describe('a run', () => {
   it('finds a weapon that its first round left behind', async () => {
     const { early, result } = await runMisled()
     // (Elemental Mastery is worth nothing in the first play and all there is in the next ones)
-    expect(early[0].screenedOut?.[ayaka]?.weapons).toContainEqual(
-      expect.objectContaining({ key: 'IronSting' })
-    )
+    expect(ranked(early[0])).not.toContain('IronSting')
     expect(result.builds[ayaka]!.weapon.key).toBe('IronSting')
     expect(result.after.total).toBeGreaterThan(early[0].after.total)
   }, 120_000)
 
   it('ranks every weapon at the end, its contenders alone until then', async () => {
     const { early, result } = await runMisled()
-    const ranked = (r: KqmResult) =>
-      new Set(r.rankings[ayaka]!.weapons.map((o) => o.weapon.key))
-    expect(result.screenedOut).toBeUndefined()
     expect(ranked(result)).toEqual(new Set(SWORDS))
-    const [first] = early
-    expect(ranked(first).size).toBeLessThan(SWORDS.length)
-    expect(ranked(first).size + first.screenedOut![ayaka]!.weapons.length).toBe(
-      SWORDS.length
-    )
+    expect(ranked(early[0]).size).toBeLessThan(SWORDS.length)
   }, 120_000)
 })

@@ -3,7 +3,7 @@ import { st, stg } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
-const { condState, condStatePath, data, key, set2, set4 } =
+const { condState, condStatePath, data, key, set2, set4, set4Inactive } =
   artifactFormulas.MaidenBeloved
 
 const setHeader = setHeaderTemplate(key)
@@ -23,6 +23,9 @@ const sheet: SetEffectSheet = {
             fields: [
               {
                 node: set4,
+              },
+              {
+                node: set4Inactive,
               },
               {
                 text: stg('duration'),

@@ -241,7 +241,8 @@ describe("a saved result's session", () => {
       for (const ck of ['Faruzan', 'Anastasya'] as const)
         for (const id of Object.values(result.builds[ck]!))
           expect(ids).not.toContain(id)
-      if (i) expect(value).toBeLessThanOrEqual(same[i - 1].value)
+      // (two builds can be worth the same, up to a float's last digit)
+      if (i) expect(value / same[i - 1].value).toBeLessThanOrEqual(1 + 1e-12)
       for (const id of ids) used.add(id)
     }
     expect(spares.some((id) => used.has(id))).toBe(true)

@@ -70,6 +70,7 @@ import {
 import { WeaponThumb } from './WeaponThumb'
 
 type Tab = 'stats' | 'damage'
+type MemberAt = { level: number; constellation: number }
 
 /**
  * A member's stats and damage with the result, in a modal over the tiles: its art and figures at
@@ -91,6 +92,7 @@ export function MemberStatsDialog({
   onField,
   gear,
   buildOf,
+  characterOf,
   damage = true,
 }: {
   /** Whose stats are shown; none: closed */
@@ -110,6 +112,8 @@ export function MemberStatsDialog({
   gear?: MemberGear
   /** A member's build, as another tab has it (KQM's): instead of the result's pieces */
   buildOf?: (member: TeamOptMember) => ReactNode
+  /** The level and constellation its stats are at, where they aren't the member's own (KQM's) */
+  characterOf?: (member: TeamOptMember) => MemberAt
   /** Its Damage tab (off: the stats alone, where the attacks' damage is shown elsewhere) */
   damage?: boolean
 }) {
@@ -190,6 +194,7 @@ export function MemberStatsDialog({
         result={result}
         details={details}
         rotationTime={rotationTime}
+        at={characterOf?.(member)}
         titleId={titleId}
         onClose={onClose}
       />
@@ -310,6 +315,7 @@ function Header({
   result,
   details,
   rotationTime,
+  at,
   titleId,
   onClose,
 }: {
@@ -317,6 +323,7 @@ function Header({
   result: TeamOptResult
   details: ResultDetailsData | undefined
   rotationTime?: number
+  at?: MemberAt
   titleId: string
   onClose: () => void
 }) {
@@ -324,8 +331,10 @@ function Header({
   const database = useDatabase()
   const { gender } = useDBMeta()
   const { characterKey, isTc } = member
-  const constellation = memberCharacter(database, member)?.constellation
-  const level = memberLevel(database, member)
+  const { level, constellation } = at ?? {
+    level: memberLevel(database, member)?.level,
+    constellation: memberCharacter(database, member)?.constellation,
+  }
   const er = details?.after[characterKey]?.find(([k]) => k === 'enerRech_')?.[1]
   const damage = result.after.members[characterKey] ?? 0
   const share = result.after.total > 0 ? damage / result.after.total : 0
@@ -410,9 +419,9 @@ function Header({
             gap: 0.625,
           }}
         >
-          {level && (
+          {level !== undefined && (
             <LevelBadge
-              level={level.level}
+              level={level}
               prefix={t('teamOpt.result.levelShort', 'Lv.')}
             />
           )}

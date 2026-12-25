@@ -78,7 +78,7 @@ import { ArtifactSetAutocomplete } from '../ArtifactSetAutocomplete'
 import { ArtifactStatWithUnit } from '../ArtifactStatKeyDisplay'
 import { ArtifactSetName, ArtifactSetSlotName } from '../ArtifactTrans'
 import { PercentBadge } from '../PercentBadge'
-import { artifactReducer } from './ArtifactReducer'
+import { artifactReducer, mergeScannedInitialValues } from './ArtifactReducer'
 import { textsFromImage } from './ScanningUtil'
 import { ScreenshotScan } from './ScreenshotScan'
 import { SubstatInput } from './SubstatInput'
@@ -103,6 +103,12 @@ export type ArtifactEditorProps = {
   fixedSlotKey?: ArtifactSlotKey
 }
 
+/** (artifacts saved by earlier versions carry empty lines there: none of theirs is locked) */
+const withoutEmptyUnactivated = (artifact: IArtifact): IArtifact =>
+  artifact.unactivatedSubstats?.some(({ key }) => key)
+    ? artifact
+    : { ...artifact, unactivatedSubstats: undefined }
+
 /** An artifact's set, stats and rolls: to change one, or to add one by hand or from a screenshot */
 export function ArtifactEditor(props: ArtifactEditorProps) {
   const opened = useOpenedOnce(!!props.artifactIdToEdit)
@@ -124,7 +130,6 @@ function Editor({
   const { t } = useTranslation(['artifact', 'ui'])
   const titleId = useId()
   const footer = useBottomBar<HTMLDivElement>()
-  const [isUnactivatedSubstat, setIsUnactivatedSubstat] = useState(false)
 
   const database = useDatabase()
   const deleteGear = useDeleteGear()
@@ -187,7 +192,6 @@ function Editor({
   const artStat = artifact && getArtSetStat(artifact.setKey)
   const reset = useCallback(() => {
     cancelEdit()
-    setIsUnactivatedSubstat(false)
     artifactDispatch({ type: 'reset' })
     setScannedData(undefined)
   }, [cancelEdit, artifactDispatch])
@@ -322,7 +326,7 @@ function Editor({
       setShow(true)
       artifactDispatch({
         type: 'overwrite',
-        artifact: deepClone(databaseArtifact),
+        artifact: withoutEmptyUnactivated(deepClone(databaseArtifact)),
       })
     }
   }, [artifactIdToEdit, database, artValuesDirty])
@@ -336,9 +340,14 @@ function Editor({
     setScannedData(rest)
     artifactDispatch({
       type: 'overwrite',
-      artifact: scannedArt,
+      // (one already in the inventory, or this one before its upgrade: its first rolls are kept)
+      artifact: mergeScannedInitialValues(
+        scannedArt,
+        database.arts,
+        artifactIdToEdit
+      ),
     })
-  }, [queue, processedNum, scannedData])
+  }, [queue, processedNum, scannedData, database, artifactIdToEdit])
 
   useEffect(() => {
     const pasteFunc = (e: Event) => {
@@ -367,16 +376,6 @@ function Editor({
     }
   }, [queue])
 
-  useEffect(() => {
-    if (level >= 4) {
-      setIsUnactivatedSubstat(false)
-    }
-
-    if (artifactIdToEdit && artifact?.unactivatedSubstats?.[0]?.key) {
-      setIsUnactivatedSubstat(true)
-    }
-  }, [artifact?.unactivatedSubstats, artifactIdToEdit, level])
-
   const added = (id: string) => {
     showUndoToast({
       message: t('editor.addedToast', 'Artifact added'),
@@ -388,14 +387,6 @@ function Editor({
   const isEdit = oldType === 'edit'
   // (another artifact already in the inventory: the same one, or this one before its upgrade)
   const known = !isEdit && old
-  const changeSubstat = (
-    index: number,
-    substat: ISubstat,
-    unactivated: boolean
-  ) => {
-    setIsUnactivatedSubstat(unactivated)
-    setSubstat(index, substat, unactivated)
-  }
   const hasSubstat = artifact?.substats.some((s) => s.key)
 
   return (
@@ -651,8 +642,7 @@ function Editor({
                 artifact={cArtifact}
                 setSubstat={setSubstat}
                 setInitialSubstatValue={setInitialSubstatValue}
-                onChange={changeSubstat}
-                isUnactivatedSubstat={isUnactivatedSubstat}
+                onChange={setSubstat}
               />
             ))}
             <Box

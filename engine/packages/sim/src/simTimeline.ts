@@ -1,5 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { windowKey } from './buffWindows'
+import { refKey } from './buffWindows'
 import type { Health } from './health'
 import type { RotationAction } from './parse'
 import { elementalReactions } from './reactions'
@@ -39,6 +39,8 @@ const isNightsoul = (name = '') => {
 /** What the simulation's steps share while it runs */
 export interface SimLive {
   now: number
+  /** The written rotation being played, its repeats and copies counted on (-1: the opener) */
+  rotation: number
   onField: CharacterKey
   /** The action being played (its actor and start), for triggered hitlag that lengthens it */
   currentAction:
@@ -116,6 +118,7 @@ export function createSimTimeline({
 }) {
   const live: SimLive = {
     now: 0,
+    rotation: -1,
     onField:
       rotation.opener?.[0]?.characterKey ??
       rotation.steps[0]?.characterKey ??
@@ -186,7 +189,7 @@ export function createSimTimeline({
   const named = new Map<string, SimBuffWindow[]>()
   const addWindow = (w: SimBuffWindow) => {
     windows.push(w)
-    const key = windowKey(w)
+    const key = refKey(w)
     const own = windowsByRef.get(key)
     if (own) own.push(w)
     else windowsByRef.set(key, [w])
@@ -229,7 +232,7 @@ export function createSimTimeline({
     value: string,
     snapshot?: readonly SimBuffSnapshot[]
   ) => {
-    const key = `${owner}.${path.join('.')}`
+    const key = refKey({ owner, path })
     const previous = liveStates.get(key)
     if (previous?.value === value) return
     if (previous) previous.end = t
@@ -346,7 +349,8 @@ export function createSimTimeline({
         )[action] ?? 1
       )
     },
-    pickReset,
+    (chances, member) =>
+      pickReset(chances, { member, rotation: live.rotation, t: live.now }),
     gear
   )
   const constructs: { end: number; kind?: string }[] = []

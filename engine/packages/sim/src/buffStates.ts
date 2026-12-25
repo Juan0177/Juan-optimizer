@@ -1,9 +1,9 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   extendHitlagEnd,
+  isHitlag,
   refKey,
   type WindowEnd,
-  windowKey,
   windowReader,
   windowsValueAt,
 } from './buffWindows'
@@ -24,17 +24,18 @@ export function collectBuffRefs(
   refs: BuffRef[],
   known: Set<string>
 ) {
-  const add = (b: BuffRef, key: string) => {
+  const add = (b: BuffRef) => {
+    const key = refKey(b)
     if (known.has(key)) return
     known.add(key)
     refs.push({ owner: b.owner, path: b.path })
   }
   const isModelled = (b: BuffRef) => !b.path[1]?.startsWith('_')
-  for (const b of sim.simOnlyBuffs ?? []) if (isModelled(b)) add(b, refKey(b))
-  for (const b of sim.buffWindows) if (isModelled(b)) add(b, windowKey(b))
-  for (const b of sim.countedBuffs) if (isModelled(b)) add(b, refKey(b))
+  for (const b of sim.simOnlyBuffs ?? []) if (isModelled(b)) add(b)
+  for (const b of sim.buffWindows) if (isModelled(b)) add(b)
+  for (const b of sim.countedBuffs) if (isModelled(b)) add(b)
   for (const h of sim.hits)
-    for (const b of h.states ?? []) if (isModelled(b)) add(b, refKey(b))
+    for (const b of h.states ?? []) if (isModelled(b)) add(b)
 }
 
 /** Buffs' states by their places */
@@ -158,9 +159,7 @@ export function buffStates(
     endAt?: WindowEnd
   } = {}
 ) {
-  const pauses =
-    sim.hitlagEvents ??
-    sim.hits.filter((h) => h.path.join('.') === '_marker.hitlag')
+  const pauses = sim.hitlagEvents ?? sim.hits.filter(isHitlag)
   const ends = new Map<SimBuffWindow, Map<CharacterKey, number>>()
   const lengthenedEnd: WindowEnd = (window, character) => {
     if (!window.hitlag) return window.end
@@ -182,7 +181,7 @@ export function buffStates(
   const placeOf = new Map(keys.map((key, place) => [key, place]))
   const windowsOf = new Map<string, SimBuffWindow[]>()
   for (const w of sim.buffWindows) {
-    const key = windowKey(w)
+    const key = refKey(w)
     const own = windowsOf.get(key)
     if (own) own.push(w)
     else windowsOf.set(key, [w])
@@ -267,7 +266,7 @@ export function buffStates(
         t < endAt(w, character) &&
         (!w.recipient || w.recipient === character)
       )
-        late.add(placeOf.get(windowKey(w)) ?? -1)
+        late.add(placeOf.get(refKey(w)) ?? -1)
     late.delete(-1)
     return late
   }

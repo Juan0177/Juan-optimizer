@@ -1,6 +1,7 @@
 import type { BuffContext } from './data'
 import { buffContextKey } from './data'
 import type { BuffRef } from './members'
+import type { SwitchValues } from './teamDataSelect'
 import type { SharedTeam } from './teamSources'
 
 /** A buff context of a play, one object for those alike */
@@ -9,8 +10,7 @@ export interface PlannedContext extends BuffContext {
   id: number
   /** What the switches are in it, by their number and which of their gear counts (-1: not told) */
   known: Int16Array
-  /** What they are when all gear counts, by their key */
-  told?: (key: string) => number | undefined
+  values?: SwitchValues
 }
 
 /** What counts in a problem: not the buffs of gear that nobody in it can have */
@@ -25,7 +25,9 @@ export interface CountingBuffs {
   ) => void
 }
 
-/** A switch hangs on two gears at most: that of a member's own buff, and the team's */
+/** Which gear of a switch counts: that of the member's own buff, and the team's */
+const OWN = 1
+const TEAM = 2
 const WAYS = 4
 
 /** A team's buffs as switches: what each is in a play's buff context is worked out once */
@@ -43,28 +45,20 @@ export function buffSwitches({
       gearNumbers.set(key, (number = gears.push(buff) - 1))
     return number
   }
-  const switches = [...buffsOf].map(([key, buffs]) => ({
+  const switches = [...buffsOf].map(([key, [own, team]]) => ({
     key,
-    gear: [...new Set(buffs.map(gearOf))],
+    own: gearOf(own),
+    team: team && gearOf(team),
   }))
   const numbers = new Map(switches.map(({ key }, i) => [key, i]))
 
-  /** What a switch is where only some of its gear counts (`way`: a bit each) */
+  /** What a switch is where only some of its gear counts (`way`) */
   const valueIn = (context: PlannedContext, number: number, way: number) => {
-    const { key, gear } = switches[number]
-    const { excluded, states } = context
-    let told = context.told
-    if (!told || way !== (1 << gear.length) - 1) {
-      const counting = states.filter((state) => {
-        const i = gear.indexOf(gearOf(state))
-        return i < 0 || way & (1 << i)
-      })
-      told = values({ excluded, states: counting })
-      if (!told)
-        throw new Error(`Buff context not prepared: ${buffContextKey(context)}`)
-      if (counting.length === states.length) context.told = told
-    }
-    return told(key) ?? 0
+    context.values ??= values(context)
+    if (!context.values)
+      throw new Error(`Buff context not prepared: ${buffContextKey(context)}`)
+    const { key } = switches[number]
+    return context.values(key, !!(way & OWN), !!(way & TEAM)) ?? 0
   }
 
   return {
@@ -89,8 +83,10 @@ export function buffSwitches({
     where(keep: (buff: BuffRef) => boolean): CountingBuffs {
       const counting: boolean[] = []
       const counts = (gear: number) => (counting[gear] ??= keep(gears[gear]))
-      const ways = switches.map(({ gear }) =>
-        gear.reduce((way, g, i) => way | (counts(g) ? 1 << i : 0), 0)
+      const ways = switches.map(
+        ({ own, team }) =>
+          (counts(own) ? OWN : 0) |
+          (team !== undefined && counts(team) ? TEAM : 0)
       )
       return {
         counts,
