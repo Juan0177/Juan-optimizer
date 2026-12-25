@@ -6,67 +6,87 @@ import {
   SandboxStorage,
   type StorageType,
 } from '@genshin-optimizer/common/database'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+
+type Slot = 1 | 2 | 3 | 4
+type OpenDatabase<DB> = new (dbIndex: Slot, dbStorage: DBStorage) => DB
+
+/** Opens the database of a slot that is not the active one, from its saved copy */
+export function openSavedSlot<DB extends Database>(
+  DatabaseClass: OpenDatabase<DB>,
+  slot: Slot,
+  storageType?: StorageType
+) {
+  const name = `${storageType ? `${storageType}_` : ''}extraDatabase_${slot}`
+  return new DatabaseClass(
+    slot,
+    new SandboxStorage(loadJsonOrB64GzipFromStorage(name), storageType)
+  )
+}
+
+/**
+ * The slots with another database at `index`, opened when it is first asked for: only the settings
+ * page needs the ones that are not active. (`[...slots]` asks for them all: change one with this)
+ */
+export function withSlot<DB>(slots: DB[], index: number, open: () => DB): DB[] {
+  let database: DB | undefined
+  const next: DB[] = Object.defineProperties(
+    [],
+    Object.getOwnPropertyDescriptors(slots) as unknown as PropertyDescriptorMap
+  )
+  return Object.defineProperty(next, index, {
+    configurable: true,
+    enumerable: true,
+    get: () => (database ??= open()),
+  })
+}
 
 export function useDatabases<DB extends Database>(
-  DatabaseClass: new (dbIndex: 1 | 2 | 3 | 4, dbStorage: DBStorage) => DB,
+  DatabaseClass: OpenDatabase<DB>,
   dbIndex: number,
   storageType?: StorageType
 ) {
   // (opening tells the other tabs nothing: the storage tells them as it saves)
   const state = useState(() =>
-    ([1, 2, 3, 4] as const).map((index) => {
-      // the active database works on the app's storage (IndexedDB, or localStorage before it)
-      if (index === dbIndex) return new DatabaseClass(index, getAppStorage())
-      const dbName = `${storageType ? `${storageType}_` : ''}extraDatabase_${index}`
-      const dbObj = loadJsonOrB64GzipFromStorage(dbName)
-      return new DatabaseClass(index, new SandboxStorage(dbObj, storageType))
-    })
+    ([1, 2, 3, 4] as const).reduce(
+      (slots, slot) =>
+        withSlot(slots, slot - 1, () =>
+          // the active database works on the app's storage (IndexedDB, or localStorage before it)
+          slot === dbIndex
+            ? new DatabaseClass(slot, getAppStorage())
+            : openSavedSlot(DatabaseClass, slot, storageType)
+        ),
+      [] as DB[]
+    )
   )
 
-  // Refresh the compressed per-slot copies (`extraDatabase_N`, which also persists migrations of
-  // the other slots) once the page is idle instead of before the first render: serializing and
-  // gzipping a whole database takes ~100 ms on a desktop and several times that on a phone.
-  // A database that was replaced in the meantime (import, swap) is skipped, so a stale object
-  // can never overwrite newer data.
-  const latest = useRef(state[0])
-  latest.current = state[0]
+  const active = state[0][dbIndex - 1]
   useEffect(() => {
-    const initial = latest.current
-    let cancelled = false
     let cancelIdle = () => {}
-    const queue = [...initial]
     const next = () => {
-      if (cancelled) return
-      const db = queue.shift()
-      if (!db) return
-      if (!latest.current.includes(db)) {
-        cancelIdle = whenIdle(next)
-        return
-      }
-      void db
-        .toExtraLocalDBAsync()
-        .catch(() => undefined)
-        .finally(() => {
-          if (!cancelled) cancelIdle = whenIdle(next)
-        })
+      if (active.tidy()) cancelIdle = whenIdle(next)
     }
-    cancelIdle = whenIdle(next)
+    const timer = setTimeout(() => {
+      cancelIdle = whenIdle(next)
+    }, TIDY_AFTER_MS)
     return () => {
-      cancelled = true
+      clearTimeout(timer)
       cancelIdle()
     }
-  }, [])
+  }, [active])
 
   return state
 }
 
-/** Run `fn` when the browser is idle (at most ~2 s later). Returns a cancel function. */
+/** The page has settled by then, its other pages fetched */
+const TIDY_AFTER_MS = 8000
+
+/** Runs `fn` once the browser is idle, however long that takes. Returns a cancel function. */
 function whenIdle(fn: () => void): () => void {
   if (typeof requestIdleCallback === 'function') {
-    const id = requestIdleCallback(fn, { timeout: 2000 })
+    const id = requestIdleCallback(fn)
     return () => cancelIdleCallback(id)
   }
-  const id = setTimeout(fn, 200)
+  const id = setTimeout(fn, 500)
   return () => clearTimeout(id)
 }

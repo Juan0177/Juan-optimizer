@@ -34,6 +34,3 @@ export function getArtSetStat(setKey: ArtifactSetKey) {
 export function getWeaponStat(weaponKey: WeaponKey) {
   return allStats.weapon.data[weaponKey]
 }
-export function weaponHasRefinement(weaponKey: WeaponKey) {
-  return getWeaponStat(weaponKey).rarity > 2
-}

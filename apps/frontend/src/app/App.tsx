@@ -1,3 +1,4 @@
+import { lazyPart } from '@genshin-optimizer/common/react-util'
 import {
   NavigationProgress,
   ScrollTop,
@@ -9,7 +10,7 @@ import {
   preloadNamespaces,
   teamPageNamespaces,
 } from '@genshin-optimizer/gi/i18n' // also initializes translations
-import PageHome from '@genshin-optimizer/gi/page-home'
+import PageHome, { preloadRecentTeams } from '@genshin-optimizer/gi/page-home'
 import { theme } from '@genshin-optimizer/gi/theme'
 import {
   BusySignal,
@@ -26,9 +27,8 @@ import {
   StyledEngineProvider,
   ThemeProvider,
 } from '@mui/material'
-import type { ComponentType, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import {
-  lazy,
   Suspense,
   useCallback,
   useEffect,
@@ -42,8 +42,9 @@ import {
   DBCachedStorage,
   flushAppStorage,
   getAppStorage,
+  hasStoredData,
 } from '@genshin-optimizer/common/database'
-import { useDatabases } from '@genshin-optimizer/common/database-ui'
+import { useDatabases, withSlot } from '@genshin-optimizer/common/database-ui'
 import ErrorBoundary from './ErrorBoundary'
 import { FeedbackButton } from './Feedback'
 import Footer from './Footer'
@@ -53,53 +54,25 @@ import Snow from './Snow'
 import { UpdateBanner } from './UpdateBanner'
 import { useRemoteSaves } from './useRemoteSaves'
 
-type PageModule = { default: ComponentType<any> }
-/**
- * `lazy()` for a route page, plus `preload()` to fetch it before it is navigated to.
- * Once loaded, the page renders without suspending (no skeleton flash when switching tabs).
- */
-function lazyPage(load: () => Promise<unknown>) {
-  let loaded: PageModule | undefined
-  let loading: Promise<PageModule> | undefined
-  const preload = () =>
-    (loading ??= (load() as Promise<PageModule>).then(
-      (mod) => (loaded = mod),
-      (error) => {
-        loading = undefined // allow a retry, e.g. after a network hiccup
-        throw error
-      }
-    ))
-  const Page = lazy(() => {
-    const mod = loaded
-    if (!mod) return preload()
-    // A thenable that resolves synchronously: React renders the page without suspending.
-    return {
-      // biome-ignore lint/suspicious/noThenProperty: a sync thenable is the point here (see above)
-      then: (resolve: (m: PageModule) => void) => resolve(mod),
-    } as unknown as Promise<PageModule>
-  })
-  return Object.assign(Page, { preload })
-}
-
-const PageArtifacts = lazyPage(
+const PageArtifacts = lazyPart(
   () => import('@genshin-optimizer/gi/page-artifacts')
 )
-const PageTools = lazyPage(() => import('@genshin-optimizer/gi/page-tools'))
-const PageSettings = lazyPage(
+const PageTools = lazyPart(() => import('@genshin-optimizer/gi/page-tools'))
+const PageSettings = lazyPart(
   () => import('@genshin-optimizer/gi/page-settings')
 )
-const PageWeapons = lazyPage(() => import('@genshin-optimizer/gi/page-weapons'))
-const PageArchive = lazyPage(() => import('@genshin-optimizer/gi/page-archive'))
-const PageDocumentation = lazyPage(
+const PageWeapons = lazyPart(() => import('@genshin-optimizer/gi/page-weapons'))
+const PageArchive = lazyPart(() => import('@genshin-optimizer/gi/page-archive'))
+const PageDocumentation = lazyPart(
   () => import('@genshin-optimizer/gi/page-doc')
 )
-const PageScanner = lazyPage(() => import('@genshin-optimizer/gi/page-scanner'))
-const PageCharacters = lazyPage(
+const PageScanner = lazyPart(() => import('@genshin-optimizer/gi/page-scanner'))
+const PageCharacters = lazyPart(
   () => import('@genshin-optimizer/gi/page-characters')
 )
-const PageTeams = lazyPage(() => import('@genshin-optimizer/gi/page-teams'))
-const PageTeam = lazyPage(() => import('@genshin-optimizer/gi/page-team'))
-const PageTeamImport = lazyPage(
+const PageTeams = lazyPart(() => import('@genshin-optimizer/gi/page-teams'))
+const PageTeam = lazyPart(() => import('@genshin-optimizer/gi/page-team'))
+const PageTeamImport = lazyPart(
   () => import('@genshin-optimizer/gi/page-team/import')
 )
 
@@ -169,7 +142,7 @@ export function preloadInitialRoute() {
     preloadNamespaces(['charNames_gen'])
   } else if (path.startsWith('/scanner')) {
     void PageScanner.preload()
-  }
+  } else if (path === '/' && hasStoredData()) preloadRecentTeams()
 }
 
 // Most visited first. Prefetched one at a time while the browser is idle (see usePrefetchPages).
@@ -279,12 +252,9 @@ function App() {
   // (another tab's saves: the databases are built again from them, no reload)
   useRemoteSaves(dbIndex, databases, setDatabases)
   const setDatabase = useCallback(
-    (index: number, db: ArtCharDatabase) => {
-      const dbs = [...databases]
-      dbs[index] = db
-      setDatabases(dbs)
-    },
-    [databases, setDatabases]
+    (index: number, db: ArtCharDatabase) =>
+      setDatabases((databases) => withSlot(databases, index, () => db)),
+    [setDatabases]
   )
 
   const database = databases[dbIndex - 1]
@@ -292,9 +262,10 @@ function App() {
     const storage = getAppStorage()
     const { migrated, destinations } = database.teams.migrateLocalRotations(
       localStorage,
-      databases
-        .filter((candidate) => candidate !== database)
-        .map((candidate) => candidate.teams)
+      () =>
+        databases
+          .filter((candidate) => candidate !== database)
+          .map((candidate) => candidate.teams)
     )
     if (!migrated.length) return
     const commit = async () => {

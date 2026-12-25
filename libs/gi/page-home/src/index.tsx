@@ -2,18 +2,29 @@ import {
   useDataManagerKeys,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
+import { lazyPart } from '@genshin-optimizer/common/react-util'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
 import { Box, Skeleton } from '@mui/material'
-import { lazy, Suspense, useMemo } from 'react'
+import { Suspense, useMemo } from 'react'
 import GettingStartedCard from './GettingStartedCard'
 import InventoryCard from './InventoryCard'
 import WhatsNewCard from './WhatsNewCard'
 
 // (its pictures and team cards are only needed once there is a team: a first visit loads none)
-const RecentTeams = lazy(() =>
+const RecentTeams = lazyPart(() =>
   import('./RecentTeams.js').then((m) => ({ default: m.RecentTeams }))
 )
+/** For a visitor who has data here: they load while the data does, not after it */
+export function preloadRecentTeams() {
+  RecentTeams.preload().catch(() => undefined)
+  preloadNamespaces([
+    'page_team',
+    'page_teams',
+    'charNames_gen',
+    'elementalResonance_gen',
+  ])
+}
 
 /** The latest team, then the ones before it */
 const SHOWN = 5
@@ -24,13 +35,7 @@ const SHOWN = 5
  */
 export default function PageHome() {
   const teamIds = useRecentTeams()
-  if (teamIds.length)
-    preloadNamespaces([
-      'page_team',
-      'page_teams',
-      'charNames_gen',
-      'elementalResonance_gen',
-    ])
+  if (teamIds.length) preloadRecentTeams()
   return (
     <Box
       sx={{
