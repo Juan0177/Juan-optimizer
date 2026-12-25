@@ -1,6 +1,9 @@
-// juanlab: three teams for Stygian Onslaught, what the tests of the mode share: the season's day, the teams, the dialog on it
+// juanlab: three teams for Stygian Onslaught, what the tests of the mode share: the season's day, the teams, the page
 import { stygianBosses } from '@genshin-optimizer/engine/fight'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import { ThemeProvider } from '@mui/material'
+import type { RenderResult } from '@testing-library/react'
 import {
   act,
   fireEvent,
@@ -9,18 +12,20 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
+import { StrictMode } from 'react'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import {
   button,
-  Dialog,
   database,
   findThreeTeams,
   loadRotationLibrary,
   row,
+  theme,
 } from '../dialogTestKit'
 import { markAdded } from '../ownedCharacters'
 import type { BestTeamRow } from '../searchRows'
 import { entry, libraryOf, libraryTeam, TEXT } from '../testTeams'
+import { StygianContent } from './StygianPage'
 import type { FindThreeTeamsArgs } from './searchThree'
 import type { ThreeOutcome, TrioRow } from './types'
 
@@ -103,14 +108,25 @@ export function three(over: Partial<ThreeOutcome> = {}): ThreeOutcome {
 
 export const mode = (name: string) =>
   screen.getByRole('radio', { name }) as HTMLButtonElement
-export const toStygian = () => fireEvent.click(mode('Stygian Onslaught'))
-export const toOne = () => fireEvent.click(mode('One team'))
 export const ready = () =>
   waitFor(() => expect(button('Search').disabled).toBe(false))
-/** Opens the dialog on this mode, its data read */
-export async function openStygian(props: Parameters<typeof Dialog>[0] = {}) {
-  const view = render(<Dialog {...props} />)
-  toStygian()
+/** The page, on the tests' database */
+export const Page = (props: Parameters<typeof StygianContent>[0]) => (
+  <StrictMode>
+    <ThemeProvider theme={theme}>
+      <DatabaseContext.Provider
+        value={{ databases: [database], setDatabase: () => {}, database }}
+      >
+        <StygianContent {...props} />
+      </DatabaseContext.Provider>
+    </ThemeProvider>
+  </StrictMode>
+)
+/** Opens it, its data read */
+export async function openStygian(
+  props: Parameters<typeof Page>[0] = {}
+): Promise<RenderResult> {
+  const view = render(<Page {...props} />)
   await ready()
   return view
 }

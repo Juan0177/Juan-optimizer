@@ -69,6 +69,14 @@ export const keptResult = (
     ? kept
     : undefined
 
+/** The data of the kept result, whichever team and tab it is of */
+export const keptOne = (
+  database: ArtCharDatabase
+): { made: MadeFrom; teamId: string } | undefined =>
+  kept?.database.deref() === database
+    ? { made: kept.made, teamId: kept.teamId }
+    : undefined
+
 /** What a tab records of a rotation by itself, when it is opened or played */
 const RECORDED = ['Played', 'Copied']
 
@@ -166,4 +174,20 @@ export function saveKeepingResult<T>(
   })
   last = next.catch(() => undefined)
   return next
+}
+
+/** A save, after which the other results that were current still are: it is no change to them */
+export async function keepingCurrent<T>(
+  database: ArtCharDatabase,
+  /** With the open team their data was read from */
+  others: readonly { made: MadeFrom; teamId: string }[],
+  save: () => T | Promise<T>
+): Promise<T> {
+  const current = others.flatMap(({ made, teamId }) =>
+    made.data === dataStamp(database, teamId) ? [{ made, teamId }] : []
+  )
+  const saved = await save()
+  for (const { made, teamId } of current)
+    made.data = dataStamp(database, teamId)
+  return saved
 }

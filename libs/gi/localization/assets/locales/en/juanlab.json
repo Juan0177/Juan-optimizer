@@ -141,6 +141,25 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Stygian Onslaught has its own page",
+        "summary": "The three teams for Stygian Onslaught's bosses are searched from an entry of the main bar, and the search goes on while you use the rest of the site.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Stygian Onslaught** is an entry of the main bar, after **Teams**: a full-width page with the season's bosses, the choices and the three teams. It was inside **Find the best teams**, which now links to it."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "The search for the three teams no longer stops when you leave the page: a dot beside **Stygian Onslaught** says it is under way, and its results are there when you come back, those of a stopped search too."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Update to Stellar Optimizer 1.116.13",
         "summary": "KQM Theorycrafting is faster for some teams and finds better builds for others, and its time against bosses is more accurate.",
         "sections": [
@@ -2757,10 +2776,10 @@
     "autoAdded_other": "Added to the characters because they were not there: {{names}}.",
     "autoLoadout": "Character added automatically by “Find the best teams” because it was not there.",
     "stygian": {
-      "modes": "Mode",
-      "modeOne": "One team",
       "mode": "Stygian Onslaught",
-      "titleTip": "Three teams to use together, one for each of the season's bosses: no character and none of your weapons or artifacts is in two of them. Characters with a weapon and 5 artifacts join with the build they wear, unchanged; the others get a TC build. The search changes none of your data and usually takes up to about 9 minutes.",
+      "link": "Stygian Onslaught: three teams",
+      "underWay": "The Stygian Onslaught search is under way: you can search here once it ends.",
+      "titleTip": "Three teams to use together, one for each of the season's bosses: no character and none of your weapons or artifacts is in two of them. Characters with a weapon and 5 artifacts join with the build they wear, unchanged; the others get a TC build. The search changes none of your data and usually takes up to about 9 minutes. It goes on if you leave the page.",
       "bosses": "Bosses",
       "noSeason": "No Stygian Onslaught season under way or coming",
       "likeMain": "Same as the main",

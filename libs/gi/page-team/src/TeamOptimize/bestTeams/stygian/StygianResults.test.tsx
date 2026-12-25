@@ -12,6 +12,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import {
@@ -19,10 +20,7 @@ import {
   choose,
   Dialog,
   database,
-  findBestTeams,
   findThreeTeams,
-  onClose,
-  outcome as oneOutcome,
   rows as oneRows,
   open,
   search,
@@ -33,6 +31,7 @@ import {
 } from '../dialogTestKit'
 import { markAdded } from '../ownedCharacters'
 import { readPrefs } from '../prefs'
+import StygianPage from './StygianPage'
 import {
   BLADE,
   bosses,
@@ -46,6 +45,7 @@ import {
   off,
   onDay,
   openStygian,
+  Page,
   ready,
   results,
   rowAt,
@@ -56,8 +56,6 @@ import {
   stale,
   three,
   threeRows,
-  toOne,
-  toStygian,
   trioRow,
   WOLF,
 } from './stygianTestKit'
@@ -126,8 +124,8 @@ describe('results of another choice', () => {
 
   it('made from data changed during the search: marked, not to be saved', async () => {
     const run = held()
-    const onSaveThree = makesTeams()
-    await openStygian({ onSaveThree })
+    const onSave = makesTeams()
+    await openStygian({ onSave })
     fireEvent.click(button('Search'))
     await run.started()
     act(() => {
@@ -137,19 +135,19 @@ describe('results of another choice', () => {
     expect(stale()).toBeTruthy()
     expect(described(saveButton())).toMatch(/^Recalculate before saving/)
     fireEvent.click(saveButton())
-    expect(onSaveThree).not.toHaveBeenCalled()
+    expect(onSave).not.toHaveBeenCalled()
   })
 
   it('whose data changed after is not saved: it reads as out of date, not as a failure', async () => {
-    const onSaveThree = makesTeams()
-    await openStygian({ onSaveThree })
+    const onSave = makesTeams()
+    await openStygian({ onSave })
     await searchThree()
     act(() => {
       database.chars.set('Yelan', { constellation: 6 })
     })
     fireEvent.click(saveButton())
     await waitFor(() => expect(stale()).toBeTruthy())
-    expect(onSaveThree).not.toHaveBeenCalled()
+    expect(onSave).not.toHaveBeenCalled()
     expect(off(saveButton())).toBe(true)
     expect(screen.queryByText('Teams not saved. Try again.')).toBeNull()
   })
@@ -157,31 +155,32 @@ describe('results of another choice', () => {
 
 describe('Save', () => {
   it('saves once, then offers to open each team', async () => {
-    const onSaveThree = makesTeams()
+    const onSave = makesTeams()
     const onOpenTeam = vi.fn()
-    await openStygian({ onSaveThree, onOpenTeam })
+    const props = { onSave, onOpenTeam }
+    const view = await openStygian(props)
     await searchThree()
     fireEvent.click(saveButton())
     fireEvent.click(saveButton())
     await screen.findByRole('button', { name: 'Saved' })
-    expect(onSaveThree).toHaveBeenCalledTimes(1)
-    expect(onSaveThree).toHaveBeenCalledWith(
+    expect(onSave).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ difficulty: 'fearless', tried: 40 })
     )
-    const ids = await onSaveThree.mock.results[0]!.value
+    const ids = await onSave.mock.results[0]!.value
     fireEvent.click(rowAt(1).getByRole('button', { name: 'Open the team' }))
     expect(onOpenTeam).toHaveBeenLastCalledWith(ids[1])
-    // (the other mode in between)
-    toOne()
-    toStygian()
+    // (another page in between)
+    view.unmount()
+    render(<Page {...props} />)
     fireEvent.click(rowAt(2).getByRole('button', { name: 'Open the team' }))
     expect(onOpenTeam).toHaveBeenLastCalledWith(ids[2])
     expect(off(button('Saved'))).toBe(true)
   })
 
   it('three teams saved, then three others: those are to be saved', async () => {
-    const onSaveThree = makesTeams()
-    await openStygian({ onSaveThree, onOpenTeam: () => {} })
+    const onSave = makesTeams()
+    await openStygian({ onSave, onOpenTeam: () => {} })
     await searchThree()
     fireEvent.click(saveButton())
     await screen.findByRole('button', { name: 'Saved' })
@@ -203,48 +202,33 @@ describe('Save', () => {
     expect(screen.queryByRole('button', { name: 'Open the team' })).toBeNull()
     fireEvent.click(saveButton())
     await screen.findByRole('button', { name: 'Saved' })
-    expect(onSaveThree).toHaveBeenCalledTimes(2)
-  })
-
-  it('a save under way is not made twice by going to the other mode and back', async () => {
-    let end!: (ids: string[]) => void
-    const onSaveThree = vi.fn(
-      () => new Promise<string[]>((resolve) => (end = resolve))
-    )
-    await openStygian({ onSaveThree })
-    await searchThree()
-    fireEvent.click(saveButton())
-    await waitFor(() => expect(onSaveThree).toHaveBeenCalled())
-    toOne()
-    toStygian()
-    fireEvent.click(saveButton())
-    await act(async () => end(['a', 'b', 'c']))
-    expect(onSaveThree).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenCalledTimes(2)
   })
 
   it('once the teams are all gone they can be saved again', async () => {
-    const onSaveThree = makesTeams()
-    await openStygian({ onSaveThree, onOpenTeam: () => {} })
+    const onSave = makesTeams()
+    const props = { onSave, onOpenTeam: () => {} }
+    const view = await openStygian(props)
     await searchThree()
     fireEvent.click(saveButton())
     await screen.findByRole('button', { name: 'Saved' })
-    const ids = await onSaveThree.mock.results[0]!.value
-    toOne()
+    const ids = await onSave.mock.results[0]!.value
+    view.unmount()
     act(() => {
       database.teams.remove(ids[0]!)
     })
-    toStygian()
+    const again = render(<Page {...props} />)
     expect(off(button('Saved'))).toBe(true)
     expect(rowAt(0).queryByRole('button', { name: 'Open the team' })).toBeNull()
     expect(rowAt(1).getByRole('button', { name: 'Open the team' })).toBeTruthy()
-    toOne()
+    again.unmount()
     act(() => {
       for (const id of ids.slice(1)) database.teams.remove(id)
     })
-    toStygian()
+    render(<Page {...props} />)
     fireEvent.click(saveButton())
     await screen.findByRole('button', { name: 'Saved' })
-    expect(onSaveThree).toHaveBeenCalledTimes(2)
+    expect(onSave).toHaveBeenCalledTimes(2)
   })
 
   it('a boss with no team: the others are saved, each opens its own', async () => {
@@ -254,114 +238,84 @@ describe('Save', () => {
     const onOpenTeam = vi.fn()
     const make = () => database.teams.new({ name: 'saved' } as never)
     const ids = [make(), make()]
-    await openStygian({ onSaveThree: async () => ids, onOpenTeam })
+    const props = { onSave: async () => ids, onOpenTeam }
+    const view = await openStygian(props)
     await searchThree()
     fireEvent.click(saveButton('Save the 2 teams'))
     await screen.findByRole('button', { name: 'Saved' })
-    toOne()
-    toStygian()
+    view.unmount()
+    render(<Page {...props} />)
     fireEvent.click(rowAt(2).getByRole('button', { name: 'Open the team' }))
     expect(onOpenTeam).toHaveBeenLastCalledWith(ids[1])
   })
 
-  it('what it adds leaves both modes’ results current', async () => {
-    const onSaveThree = makesTeams(['Layla'])
-    const view = await open({ onSave: () => {}, onSaveThree })
+  it('what it adds leaves “One team”’s results current, and the other way round', async () => {
+    const onSave = () => {
+      database.chars.getWithInitWeapon('Mona')
+      markAdded(database, ['Mona'])
+    }
+    let dialog = await open()
     await search()
-    toStygian()
-    await ready()
+    dialog.unmount()
+    const page = await openStygian({ onSave: makesTeams(['Layla']) })
     await searchThree()
     fireEvent.click(saveButton())
     await screen.findByRole('button', { name: 'Saved' })
     expect(database.chars.get('Layla')).toBeTruthy()
     expect(stale()).toBeNull()
-    toOne()
+    page.unmount()
+    dialog = render(<Dialog onSave={onSave} />)
+    expect(oneRows()).toHaveLength(3)
+    expect(stale()).toBeNull()
     fireEvent.click(
       within(oneRows()[0]!).getByRole('button', { name: 'Save as a new team' })
     )
     await within(oneRows()[0]!).findByText('Saved as a new team')
-    expect(stale()).toBeNull()
-    view.unmount()
-    // (the kept one too)
-    render(<Dialog />)
-    toOne()
-    expect(oneRows()).toHaveLength(3)
+    expect(database.chars.get('Mona')).toBeTruthy()
+    dialog.unmount()
+    render(<Page />)
+    expect(rows()).toHaveLength(3)
     expect(stale()).toBeNull()
   })
 
-  it('what it adds leaves a stopped “One team” search’s results current, and the finished ones before it', async () => {
-    const view = await open({
-      onSave: () => {},
-      onSaveThree: makesTeams(['Layla']),
-    })
+  it('a “One team” row saved while the search goes on is no change to its data', async () => {
+    let dialog = await open()
     await search()
-    const all = oneOutcome()
-    findBestTeams.mockResolvedValue({
-      ...all,
-      rows: all.rows.slice(0, 2),
-      interrupted: true,
-    })
+    dialog.unmount()
+    const run = held()
+    const page = await openStygian()
     fireEvent.click(button('Search'))
-    await waitFor(() => expect(oneRows()).toHaveLength(2))
-    toStygian()
-    await ready()
-    await searchThree()
-    fireEvent.click(saveButton())
-    await screen.findByRole('button', { name: 'Saved' })
-    toOne()
-    expect(oneRows()).toHaveLength(2)
+    await run.started()
+    page.unmount()
+    dialog = render(
+      <Dialog
+        onSave={() => {
+          database.chars.getWithInitWeapon('Layla')
+          markAdded(database, ['Layla'])
+        }}
+      />
+    )
     fireEvent.click(
       within(oneRows()[0]!).getByRole('button', { name: 'Save as a new team' })
     )
     await within(oneRows()[0]!).findByText('Saved as a new team')
+    dialog.unmount()
+    await run.end(three())
+    render(<Page />)
+    expect(rows()).toHaveLength(3)
     expect(stale()).toBeNull()
-    view.unmount()
-    render(<Dialog />)
-    toOne()
-    expect(oneRows()).toHaveLength(3)
-    expect(stale()).toBeNull()
-  })
-
-  it('nor does what “One team” saves make these out of date', async () => {
-    const onSaveThree = makesTeams()
-    await open({
-      onSave: () => {
-        database.chars.getWithInitWeapon('Layla')
-        markAdded(database, ['Layla'])
-      },
-      onSaveThree,
-    })
-    await search()
-    toStygian()
-    await ready()
-    await searchThree()
-    toOne()
-    fireEvent.click(
-      within(oneRows()[0]!).getByRole('button', { name: 'Save as a new team' })
-    )
-    await within(oneRows()[0]!).findByText('Saved as a new team')
-    toStygian()
-    fireEvent.click(saveButton())
-    await screen.findByRole('button', { name: 'Saved' })
-    expect(onSaveThree).toHaveBeenCalledTimes(1)
   })
 })
 
-describe('the results, once the dialog closes', () => {
-  /** Closes it as Escape does, then opens it again */
-  const reopen = async (
+describe('the results, once the page is left', () => {
+  const reopen = (
     view: Awaited<ReturnType<typeof openStygian>>,
-    props: Parameters<typeof Dialog>[0] = {},
+    props: Parameters<typeof Page>[0] = {},
     meanwhile = () => {}
   ) => {
-    onClose.mockImplementationOnce(() =>
-      view.rerender(<Dialog {...props} open={false} />)
-    )
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    view.unmount()
     meanwhile()
-    view.rerender(<Dialog {...props} />)
-    await screen.findByRole('dialog')
+    render(<Page {...props} />)
   }
 
   it('are there when it opens again, with their difficulty', async () => {
@@ -371,7 +325,7 @@ describe('the results, once the dialog closes', () => {
     const view = await openStygian()
     fireEvent.click(mode('Dire · Lv. 110'))
     await searchThree()
-    await reopen(view)
+    reopen(view)
     expect(rows()).toHaveLength(3)
     expect(within(results()).getByText('Dire · Lv. 110')).toBeTruthy()
     expect(screen.getByText('5:35')).toBeTruthy()
@@ -386,41 +340,41 @@ describe('the results, once the dialog closes', () => {
     expect(findThreeTeams).toHaveBeenCalledTimes(1)
   })
 
-  it('saved, one opened: the others can be opened, from the opened team too', async () => {
-    const onSaveThree = makesTeams(['Layla'])
+  it('saved, one opened: the others can be opened', async () => {
+    const onSave = makesTeams(['Layla'])
     const onOpenTeam = vi.fn()
-    const props = { onSaveThree, onOpenTeam }
+    const props = { onSave, onOpenTeam }
     const view = await openStygian(props)
     await searchThree()
     fireEvent.click(saveButton())
     await screen.findByRole('button', { name: 'Saved' })
-    const ids = await onSaveThree.mock.results[0]!.value
+    const ids = await onSave.mock.results[0]!.value
     fireEvent.click(rowAt(0).getByRole('button', { name: 'Open the team' }))
     expect(onOpenTeam).toHaveBeenLastCalledWith(ids[0])
     view.unmount()
-    render(<Dialog {...props} team={ids[0]} kqm={false} />)
+    render(<Page {...props} />)
     fireEvent.click(rowAt(1).getByRole('button', { name: 'Open the team' }))
     expect(onOpenTeam).toHaveBeenLastCalledWith(ids[1])
     await ready()
     expect(stale()).toBeNull()
     expect(off(button('Saved'))).toBe(true)
-    expect(onSaveThree).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenCalledTimes(1)
   })
 
   it('a save that ends once it is closed is known when it opens again', async () => {
     let end!: () => void
     const make = makesTeams()
-    const onSaveThree = vi.fn(async () => {
+    const onSave = vi.fn(async () => {
       await new Promise<void>((resolve) => (end = resolve))
       return make()
     })
-    const view = await openStygian({ onSaveThree })
+    const view = await openStygian({ onSave })
     await searchThree()
     fireEvent.click(saveButton())
-    await waitFor(() => expect(onSaveThree).toHaveBeenCalled())
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
     view.unmount()
     await act(async () => end())
-    render(<Dialog onSaveThree={onSaveThree} />)
+    render(<Page onSave={onSave} />)
     expect(off(button('Saved'))).toBe(true)
     expect(stale()).toBeNull()
   })
@@ -433,7 +387,7 @@ describe('the results, once the dialog closes', () => {
     let end!: () => void
     let fail!: (e: Error) => void
     const make = makesTeams()
-    const onSaveThree = vi.fn(async () => {
+    const onSave = vi.fn(async () => {
       database.chars.getWithInitWeapon('Layla')
       markAdded(database, ['Layla'])
       try {
@@ -452,13 +406,13 @@ describe('the results, once the dialog closes', () => {
       }
       return make()
     })
-    const props = { onSaveThree, onOpenTeam: () => {} }
+    const props = { onSave, onOpenTeam: () => {} }
     const view = await openStygian(props)
     await searchThree()
     fireEvent.click(saveButton())
     await waitFor(() => expect(database.chars.get('Layla')).toBeTruthy())
     view.unmount()
-    render(<Dialog {...props} />)
+    render(<Page {...props} />)
     expect(stale()).toBeNull()
     expect(off(saveButton())).toBe(true)
     if (how === 'ends') {
@@ -476,23 +430,23 @@ describe('the results, once the dialog closes', () => {
       expect(off(saveButton())).toBe(false)
     }
     expect(stale()).toBeNull()
-    expect(onSaveThree).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenCalledTimes(1)
     errors.mockRestore()
   })
 
   it('data changed by hand during a save that then fails: marked', async () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
     let fail!: (e: Error) => void
-    const onSaveThree = vi.fn(
+    const onSave = vi.fn(
       () => new Promise<string[]>((_, reject) => (fail = reject))
     )
-    const view = await openStygian({ onSaveThree })
+    const view = await openStygian({ onSave })
     await searchThree()
     fireEvent.click(saveButton())
-    await waitFor(() => expect(onSaveThree).toHaveBeenCalled())
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
     view.unmount()
     database.chars.set('Yelan', { constellation: 6 })
-    render(<Dialog onSaveThree={onSaveThree} />)
+    render(<Page onSave={onSave} />)
     await act(async () => fail(new Error('full')))
     expect(stale()).toBeTruthy()
     expect(described(saveButton())).toMatch(/^Recalculate before saving/)
@@ -502,34 +456,34 @@ describe('the results, once the dialog closes', () => {
   it('a save under way is not made twice by closing and opening again', async () => {
     let end!: () => void
     const make = makesTeams()
-    const onSaveThree = vi.fn(async () => {
+    const onSave = vi.fn(async () => {
       await new Promise<void>((resolve) => (end = resolve))
       return make()
     })
-    const view = await openStygian({ onSaveThree })
+    const view = await openStygian({ onSave })
     await searchThree()
     fireEvent.click(saveButton())
-    await waitFor(() => expect(onSaveThree).toHaveBeenCalled())
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
     view.unmount()
-    render(<Dialog onSaveThree={onSaveThree} />)
+    render(<Page onSave={onSave} />)
     fireEvent.click(saveButton())
     await act(async () => end())
     await screen.findByRole('button', { name: 'Saved' })
-    expect(onSaveThree).toHaveBeenCalledTimes(1)
+    expect(onSave).toHaveBeenCalledTimes(1)
   })
 
   it('are marked, and not to be saved, when the data changed while it was closed', async () => {
-    const onSaveThree = makesTeams()
-    const view = await openStygian({ onSaveThree })
+    const onSave = makesTeams()
+    const view = await openStygian({ onSave })
     await searchThree()
-    await reopen(view, { onSaveThree }, () =>
+    reopen(view, { onSave }, () =>
       database.chars.set('Yelan', { constellation: 6 })
     )
     expect(rows()).toHaveLength(3)
     expect(stale()).toBeTruthy()
     expect(described(saveButton())).toMatch(/^Recalculate before saving/)
     fireEvent.click(saveButton())
-    expect(onSaveThree).not.toHaveBeenCalled()
+    expect(onSave).not.toHaveBeenCalled()
   })
 
   it('are marked as another season’s once it changed', async () => {
@@ -538,16 +492,16 @@ describe('the results, once the dialog closes', () => {
     expect(screen.queryByText("Another season's bosses")).toBeNull()
     view.unmount()
     onDay('2020-01-01')
-    render(<Dialog />)
+    render(<Page />)
     expect(rowAt(0).getByText('Chimeric Shellspinner')).toBeTruthy()
     expect(within(bosses()).queryByText('Chimeric Shellspinner')).toBeNull()
     expect(stale()).toBeTruthy()
     expect(within(results()).getByText("Another season's bosses")).toBeTruthy()
   })
 
-  it('a stopped search is not kept, the finished one before it is, with what is saved since', async () => {
-    const onSaveThree = makesTeams(['Layla'])
-    const view = await openStygian({ onSaveThree })
+  it('those of a stopped search too, saved or not', async () => {
+    const onSave = makesTeams(['Layla'])
+    const view = await openStygian({ onSave })
     await searchThree()
     findThreeTeams.mockResolvedValue(
       three({ interrupted: true, difficulty: 'dire' })
@@ -556,26 +510,10 @@ describe('the results, once the dialog closes', () => {
     await screen.findByText(/^Stopped: /)
     fireEvent.click(saveButton())
     await screen.findByRole('button', { name: 'Saved' })
-    view.unmount()
-    render(<Dialog onSaveThree={onSaveThree} />)
-    expect(rows()).toHaveLength(3)
-    expect(within(results()).getByText('Fearless · Lv. 105')).toBeTruthy()
-    expect(screen.queryByText(/^Stopped: /)).toBeNull()
-    expect(stale()).toBeNull()
-    // (it was the stopped one's teams that were saved)
-    expect(off(saveButton())).toBe(false)
-  })
-
-  it('a search cancelled by closing leaves nothing', async () => {
-    const run = held()
-    const view = await openStygian()
-    fireEvent.click(button('Search'))
-    await run.started()
-    view.unmount()
-    await run.end(three())
-    render(<Dialog />)
-    await ready()
-    noResults()
+    reopen(view, { onSave })
+    expect(within(results()).getByText('Dire · Lv. 110')).toBeTruthy()
+    expect(screen.getByText(/^Stopped: /)).toBeTruthy()
+    expect(off(button('Saved'))).toBe(true)
   })
 
   it('are not those of another language', async () => {
@@ -583,26 +521,25 @@ describe('the results, once the dialog closes', () => {
     await searchThree()
     view.unmount()
     setLanguage('it')
-    const other = render(<Dialog />)
+    const other = render(<Page />)
     await ready()
     noResults()
     other.unmount()
     setLanguage('en')
-    render(<Dialog />)
+    render(<Page />)
     expect(rows()).toHaveLength(3)
   })
 })
 
 describe('what the browser remembers', () => {
-  it('the mode, the on-field characters and the difficulty come back', async () => {
+  it('the on-field characters and the difficulty come back', async () => {
     const view = await openStygian()
     fireEvent.click(mode('Dire · Lv. 110'))
     fireEvent.click(button('Add an on-field character'))
     fireEvent.click(button('pick Furina'))
     view.unmount()
-    render(<Dialog />)
+    render(<Page />)
     await ready()
-    expect(mode('Stygian Onslaught').getAttribute('aria-checked')).toBe('true')
     expect(mode('Dire · Lv. 110').getAttribute('aria-checked')).toBe('true')
     // (in the order they were chosen in)
     expect(
@@ -651,39 +588,38 @@ describe('what the browser remembers', () => {
     expect(readPrefs().mains).toEqual(read)
   })
 
-  it('a mode or a difficulty it does not know is none', () => {
+  it('a difficulty it does not know, and the mode of before, are none', () => {
     localStorage.setItem(
       KEY,
-      JSON.stringify({ mode: 'abyss', difficulty: 'menacing' })
+      JSON.stringify({ mode: 'stygian', difficulty: 'menacing' })
     )
     expect(readPrefs()).not.toHaveProperty('mode')
     expect(readPrefs()).not.toHaveProperty('difficulty')
   })
 })
 
-describe('from the button of the tabs', () => {
+describe('on the user’s database', () => {
   const Where = () => <output>{useLocation().pathname}</output>
-
-  it('saves the three with their names and opens one in Team optimize', async () => {
-    const make = makesTeams()
-    saveThreeTeams.mockImplementation(make)
+  const site = (path: string, children: ReactNode) =>
     render(
       <MemoryRouter
-        initialEntries={['/teams/open/kqm']}
+        initialEntries={[path]}
         // (the ways of its next version, or it warns of each)
         future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         <ThemeProvider theme={theme}>
           <DatabaseContext.Provider value={{ database } as never}>
-            <TheButton teamId={teamId} kqm />
+            {children}
             <Where />
           </DatabaseContext.Provider>
         </ThemeProvider>
       </MemoryRouter>
     )
-    fireEvent.click(button('Find the best teams'))
-    await screen.findByRole('dialog', {}, { timeout: 20_000 })
-    toStygian()
+
+  it('saves the three with their names and opens one in Team optimize', async () => {
+    const make = makesTeams()
+    saveThreeTeams.mockImplementation(make)
+    site('/stygian', <StygianPage />)
     await ready()
     await searchThree()
     fireEvent.click(saveButton())
@@ -698,17 +634,14 @@ describe('from the button of the tabs', () => {
     const ids = await make.mock.results[0]!.value
     fireEvent.click(rowAt(0).getByRole('button', { name: 'Open the team' }))
     expect(await screen.findByText(`/teams/${ids[0]}/optimize`)).toBeTruthy()
+  })
+
+  it('the dialog of the tabs leads to its page', async () => {
+    site('/teams/open/kqm', <TheButton teamId={teamId} kqm />)
+    fireEvent.click(button('Find the best teams'))
+    await screen.findByRole('dialog', {}, { timeout: 20_000 })
+    fireEvent.click(button('Stygian Onslaught: three teams'))
+    expect(await screen.findByText('/stygian')).toBeTruthy()
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
-})
-
-it('Escape or Close ends the dialog, a click outside not while it runs', async () => {
-  const run = held()
-  await openStygian()
-  fireEvent.click(button('Search'))
-  await run.started()
-  fireEvent.click(document.querySelector('.MuiBackdrop-root')!)
-  expect(onClose).not.toHaveBeenCalled()
-  fireEvent.click(button('Close'))
-  expect(onClose).toHaveBeenCalledTimes(1)
 })

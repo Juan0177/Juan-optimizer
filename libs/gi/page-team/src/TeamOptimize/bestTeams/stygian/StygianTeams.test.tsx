@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// juanlab: three teams for Stygian Onslaught, tests of the mode in the dialog (the search itself is mocked)
+// juanlab: three teams for Stygian Onslaught, tests of its page (the search itself is mocked)
 import {
   act,
   fireEvent,
@@ -13,15 +13,10 @@ import {
   button,
   Dialog,
   database,
-  findBestTeams,
   findThreeTeams,
-  heldSearch,
   loadRotationLibrary,
-  outcome as oneOutcome,
-  rows as oneRows,
   open,
   rollSelect,
-  search,
   searchMainRolls,
 } from '../dialogTestKit'
 import { readPrefs } from '../prefs'
@@ -35,11 +30,11 @@ import {
   MAINS,
   makesTeams,
   mode,
-  noResults,
   noTeam,
   off,
   onDay,
   openStygian,
+  Page,
   ready,
   results,
   rowAt,
@@ -52,78 +47,10 @@ import {
   TEAMS,
   three,
   threeRows,
-  toOne,
-  toStygian,
   trioRow,
   WOLF,
 } from './stygianTestKit'
 
-describe('the selector', () => {
-  it('One team | Stygian Onslaught, the first at the first opening', async () => {
-    await open()
-    const group = screen.getByRole('radiogroup', { name: 'Mode' })
-    expect(
-      within(group)
-        .getAllByRole('radio')
-        .map((r) => r.textContent)
-    ).toEqual(['One team', 'Stygian Onslaught'])
-    expect(mode('One team').getAttribute('aria-checked')).toBe('true')
-    expect(screen.queryByRole('list', { name: 'Bosses' })).toBeNull()
-    toStygian()
-    await ready()
-    expect(mode('Stygian Onslaught').getAttribute('aria-checked')).toBe('true')
-    expect(bosses()).toBeTruthy()
-    // (nothing of the other is left, but what both have)
-    expect(screen.queryByRole('button', { name: /^On field:/ })).toBeNull()
-    expect(screen.getAllByRole('button', { name: 'Search' })).toHaveLength(1)
-  })
-
-  it('opened on this mode, the other works out nothing', async () => {
-    const view = await openStygian()
-    view.unmount()
-    searchMainRolls.mockClear()
-    render(<Dialog />)
-    expect(await screen.findByRole('list', { name: 'Bosses' })).toBeTruthy()
-    await ready()
-    expect(searchMainRolls).not.toHaveBeenCalled()
-  })
-
-  it('is off while either runs', async () => {
-    const one = heldSearch()
-    await open()
-    fireEvent.click(button('Search'))
-    await waitFor(() => expect(findBestTeams).toHaveBeenCalled())
-    expect(mode('Stygian Onslaught').disabled).toBe(true)
-    await one.end({ ...oneOutcome(), interrupted: true })
-    expect(mode('Stygian Onslaught').disabled).toBe(false)
-    toStygian()
-    await ready()
-    const other = held()
-    fireEvent.click(button('Search'))
-    await other.started()
-    expect(mode('One team').disabled).toBe(true)
-    await other.end(three())
-    expect(mode('One team').disabled).toBe(false)
-  })
-
-  it('going to the other mode and back keeps both results', async () => {
-    await open()
-    await search()
-    toStygian()
-    noResults()
-    await ready()
-    await searchThree()
-    expect(rows()).toHaveLength(3)
-    toOne()
-    noResults()
-    expect(oneRows()).toHaveLength(3)
-    toStygian()
-    expect(rows()).toHaveLength(3)
-    expect(stale()).toBeNull()
-    expect(findBestTeams).toHaveBeenCalledTimes(1)
-    expect(findThreeTeams).toHaveBeenCalledTimes(1)
-  })
-})
 describe('before the search', () => {
   it('the season’s three bosses, HP ÷ DPS beside the only one not simulated', async () => {
     await openStygian()
@@ -150,15 +77,12 @@ describe('before the search', () => {
 
   it('with no season, a message and no Search', async () => {
     onDay('2040-01-01')
-    render(<Dialog />)
-    toStygian()
+    render(<Page />)
     expect(
       await screen.findByText('No Stygian Onslaught season under way or coming')
     ).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
     expect(screen.queryByRole('list', { name: 'Bosses' })).toBeNull()
-    toOne()
-    await ready()
   })
 
   it('with 2 on-field characters Search is off, and says why', async () => {
@@ -181,8 +105,7 @@ describe('before the search', () => {
         entry(['Furina', 'Yelan', 'Xingqiu', 'Zhongli'], TEXT)
       )
     )
-    render(<Dialog />)
-    toStygian()
+    render(<Page />)
     await screen.findByRole('button', { name: 'Remove Hu Tao' })
     expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(1)
     expect(described(button('Search'))).toBe('Choose at least 3 characters')
@@ -209,25 +132,25 @@ describe('before the search', () => {
     ).toBe('true')
   })
 
-  it('the characters and their constellations are the other mode’s too', async () => {
-    await open()
+  it('the characters and their constellations are “One team”’s too', async () => {
+    const dialog = await open()
     fireEvent.click(button('Zhongli, TC'))
-    toStygian()
-    await ready()
+    dialog.unmount()
+    const view = await openStygian()
     expect(button('Zhongli, TC').getAttribute('aria-pressed')).toBe('false')
     fireEvent.click(await screen.findByRole('button', { name: 'Furina, TC' }))
     fireEvent.click(button(/^Constellation: Furina, /))
     fireEvent.click(await screen.findByRole('menuitem', { name: /^C2/ }))
     fireEvent.click(button('Remove Yelan'))
-    toOne()
+    view.unmount()
+    await open()
     expect(button('Zhongli, TC').getAttribute('aria-pressed')).toBe('false')
     const furina = await screen.findByRole('button', { name: 'Furina, TC' })
     expect(furina.getAttribute('aria-pressed')).toBe('true')
     expect(button('Constellation: Furina, C2')).toBeTruthy()
-    // (and what this mode writes keeps what the other wrote)
+    // (and what the dialog writes keeps what the page wrote)
     fireEvent.click(button('Zhongli, TC'))
     expect(readPrefs()).toMatchObject({
-      mode: 'one',
       mains: ['HuTao', 'Xingqiu'],
       constellations: { Furina: 2 },
       ignored: [],
@@ -284,7 +207,7 @@ describe('before the search', () => {
   })
 
   it('says it above Save, which stays in line with Search', async () => {
-    await openStygian({ onSaveThree: makesTeams() })
+    await openStygian({ onSave: makesTeams() })
     await searchThree()
     expect(
       screen
@@ -304,12 +227,11 @@ describe('before the search', () => {
   })
 
   it('data that cannot be read says so and can be read again', async () => {
-    await open()
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
     const clone = vi.spyOn(database, 'clone').mockImplementation(() => {
       throw new Error('broken')
     })
-    toStygian()
+    render(<Page />)
     expect(
       await screen.findByText('The team and the characters could not be read.')
     ).toBeTruthy()
@@ -402,8 +324,8 @@ describe('the search', () => {
 
   it('stopped: what was found stays, Save is off', async () => {
     const run = held()
-    const onSaveThree = makesTeams()
-    await openStygian({ onSaveThree })
+    const onSave = makesTeams()
+    await openStygian({ onSave })
     fireEvent.click(button('Search'))
     await run.started()
     fireEvent.click(button('Stop'))
@@ -423,19 +345,19 @@ describe('the search', () => {
     expect(screen.getByText(/^Stopped: the best teams/)).toBeTruthy()
     expect(off(saveButton())).toBe(true)
     fireEvent.click(saveButton())
-    expect(onSaveThree).not.toHaveBeenCalled()
+    expect(onSave).not.toHaveBeenCalled()
     expect(button('Search').disabled).toBe(false)
   })
 
-  it('waits for what the other mode is working out', async () => {
+  it('waits for what “One team” is working out', async () => {
     let free!: (rolls: undefined) => void
     searchMainRolls.mockImplementation(
       () => new Promise((resolve) => (free = resolve))
     )
-    render(<Dialog />)
+    const dialog = render(<Dialog />)
     await waitFor(() => expect(searchMainRolls).toHaveBeenCalled())
-    toStygian()
-    await ready()
+    dialog.unmount()
+    await openStygian()
     fireEvent.click(button('Search'))
     // (long enough to have started)
     await act(() => new Promise((resolve) => setTimeout(resolve, 300)))
@@ -449,10 +371,10 @@ describe('the search', () => {
     searchMainRolls.mockImplementation(
       () => new Promise((resolve) => (free = resolve))
     )
-    render(<Dialog />)
+    const dialog = render(<Dialog />)
     await waitFor(() => expect(searchMainRolls).toHaveBeenCalled())
-    toStygian()
-    await ready()
+    dialog.unmount()
+    await openStygian()
     fireEvent.click(button('Search'))
     fireEvent.click(button('Stop'))
     await act(async () => free(undefined))
@@ -491,17 +413,80 @@ describe('the search', () => {
     expect(screen.queryByText(/The search failed/)).toBeNull()
   })
 
-  it('closing cancels it', async () => {
+  it('goes on with the page left, and is found there again', async () => {
     const run = held()
     const view = await openStygian()
     fireEvent.click(button('Search'))
     await run.started()
     view.unmount()
-    expect(run.args().isCancelled!()).toBe(true)
+    expect(run.args().isCancelled!()).toBe(false)
+    act(() =>
+      run.args().onProgress!({
+        stage: 'full',
+        done: 1,
+        total: 3,
+        rows: threeRows(),
+      })
+    )
+    const again = render(<Page />)
+    expect(button('Stop').disabled).toBe(false)
+    expect(within(results()).getByText('1:32')).toBeTruthy()
+    // (one at a time)
+    expect(button('Search').disabled).toBe(true)
+    again.unmount()
     await run.end(three())
-    render(<Dialog />)
+    render(<Page />)
+    expect(rows()).toHaveLength(3)
+    expect(stale()).toBeNull()
     await ready()
-    noResults()
+    expect(stale()).toBeNull()
+    expect(findThreeTeams).toHaveBeenCalledTimes(1)
+  })
+
+  it('can be stopped from the page opened again; what was found stays', async () => {
+    const run = held()
+    const view = await openStygian()
+    fireEvent.click(button('Search'))
+    await run.started()
+    view.unmount()
+    const again = render(<Page />)
+    fireEvent.click(button('Stop'))
+    expect(run.args().isCancelled!()).toBe(true)
+    await run.end(three({ interrupted: true }))
+    again.unmount()
+    render(<Page />)
+    expect(rows()).toHaveLength(3)
+    expect(screen.getByText(/^Stopped: the best teams/)).toBeTruthy()
+  })
+
+  it('data changed while it was left: marked', async () => {
+    const run = held()
+    const view = await openStygian()
+    fireEvent.click(button('Search'))
+    await run.started()
+    view.unmount()
+    database.chars.set('Yelan', { constellation: 6 })
+    await run.end(three())
+    render(<Page />)
+    expect(stale()).toBeTruthy()
+  })
+
+  it('meanwhile “One team” says why it waits, and can stop it', async () => {
+    const run = held()
+    const view = await openStygian()
+    fireEvent.click(button('Search'))
+    await run.started()
+    view.unmount()
+    render(<Dialog />)
+    expect(
+      await screen.findByText(/^The Stygian Onslaught search is under way/)
+    ).toBeTruthy()
+    expect(button('Search').disabled).toBe(true)
+    fireEvent.click(button('Stop'))
+    expect(run.args().isCancelled!()).toBe(true)
+    await run.end(three({ interrupted: true }))
+    expect(screen.queryByText(/^The Stygian Onslaught search/)).toBeNull()
+    await ready()
   })
 
   it('the total is the sum of the times shown', async () => {

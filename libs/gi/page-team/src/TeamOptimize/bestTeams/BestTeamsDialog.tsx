@@ -1,34 +1,24 @@
-// juanlab: find the best teams, the dialog: one team or three for Stygian Onslaught, the choices, the search
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+// juanlab: find the best teams, the dialog: the choices, the search
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { Alert, Box, Button, Skeleton } from '@mui/material'
 import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRunFinish } from '../motion'
-import { Segmented } from '../ui'
 import { BestTeamsResults } from './BestTeamsResults'
 import { CharacterPicker } from './CharacterPicker'
 import { MainField, PoolButtons } from './ChoiceFields'
 import { Field } from './DialogParts'
 import { DialogContent, DialogShell } from './DialogShell'
-import type { MadeFrom } from './keptResult'
-import {
-  DataChanged,
-  dataStamp,
-  keptResult,
-  saveKeepingResult,
-} from './keptResult'
+import { DataChanged, keepingCurrent, saveKeepingResult } from './keptResult'
 import { PoolSection } from './PoolSection'
-import type { BestTeamsMode } from './prefs'
 import { RollsSelect } from './RollsSelect'
 import type { SaveRow } from './SaveButton'
 import { SearchFooter, useSearchFocus } from './SearchFooter'
 import { ShareTeamsButton } from './ShareTeamsButton'
 import type { BestTeamRow } from './searchRows'
-import { keptThree } from './stygian/keptThree'
-import { StygianMode } from './stygian/StygianMode'
-import type { ThreeOutcome } from './stygian/types'
-import { NO_TEAM, useThreeTeams } from './stygian/useThreeTeams'
+import { stopThree, useThreeRunning } from './stygian/threeRun'
+import { NO_TEAM, threeMade } from './stygian/useThreeTeams'
 import { choiceKey, useSearch } from './useBestTeams'
 import type { StoredPrefs } from './useChoice'
 import { useChoice, usePrefs } from './useChoice'
@@ -42,8 +32,8 @@ interface Props {
   onSave?: SaveRow
   /** The team a row was saved as, while it is there */
   savedAs?: (row: BestTeamRow) => string | undefined
-  /** Saves the three teams for Stygian Onslaught: gives their ids; without it there is no Save */
-  onSaveThree?: (outcome: ThreeOutcome) => Promise<string[]>
+  /** Opens Stygian Onslaught's page; without it there is no link */
+  onOpenStygian?: () => void
   /** Opens a saved team */
   onOpenTeam?: (teamId: string) => void
 }
@@ -58,153 +48,60 @@ export function BestTeamsDialog({ open, ...props }: Props & { open: boolean }) {
   )
 }
 
-/** A save, after which the other results that were current still are: it is no change to them */
-async function keepingCurrent<T>(
-  database: ArtCharDatabase,
-  /** With the open team their data was read from */
-  others: readonly { made?: MadeFrom; teamId: string }[],
-  save: () => T | Promise<T>
-): Promise<T> {
-  const current = others.flatMap(({ made, teamId }) =>
-    made && made.data === dataStamp(database, teamId) ? [{ made, teamId }] : []
-  )
-  const saved = await save()
-  for (const { made, teamId } of current)
-    made.data = dataStamp(database, teamId)
-  return saved
-}
-
-/** The window, and the two modes: one is shown, the other keeps what it has once it was */
-function OpenDialog({ onSave, onSaveThree, ...props }: Props) {
-  const { onClose, teamId, kqm, onOpenTeam } = props
+/** The window; Stygian Onslaught's three teams have a page of their own */
+function OpenDialog({ onSave, onOpenStygian, ...props }: Props) {
+  const { onClose, teamId, kqm } = props
   const { t, i18n } = useTranslation('juanlab')
   const database = useDatabase()
   const stored = usePrefs()
-  const mode = stored.prefs.mode ?? 'one'
-  // (one never shown reads and works out nothing)
-  const [opened, setOpened] = useState<readonly BestTeamsMode[]>([mode])
   const one = useSearch(teamId, kqm)
-  const three = useThreeTeams()
-  const running = [one, three].some(({ state }) => state.kind === 'running')
-  /** Three teams' results: those shown and, after a stopped search, the kept ones before them */
-  const threeMade = () => [
-    { made: madeOf(three), teamId: NO_TEAM },
-    { made: keptThree(database, i18n.language)?.made, teamId: NO_TEAM },
-  ]
-  const madeOf = ({ state }: typeof one | typeof three) =>
-    state.kind === 'done' ? state.made : undefined
+  const running = one.state.kind === 'running'
+  const threeRunning = useThreeRunning()
 
   return (
     <DialogShell
       onClose={onClose}
       keepOpen={running}
-      tip={t(
-        mode === 'one' ? 'bestTeams.titleTip' : 'bestTeams.stygian.titleTip'
-      )}
+      tip={t('bestTeams.titleTip')}
       header={
-        <Segmented
-          size="small"
-          fullWidth
-          aria-label={t('bestTeams.stygian.modes')}
-          value={mode}
-          onChange={(next) => {
-            stored.change({ ...stored.prefs, mode: next })
-            setOpened((modes) =>
-              modes.includes(next) ? modes : [...modes, next]
-            )
-          }}
-          options={[
-            {
-              value: 'one',
-              label: t('bestTeams.stygian.modeOne'),
-              disabled: running,
-            },
-            {
-              value: 'stygian',
-              label: t('bestTeams.stygian.mode'),
-              disabled: running,
-            },
-          ]}
-        />
+        onOpenStygian && (
+          <Button
+            size="small"
+            variant="outlined"
+            color="inherit"
+            disabled={running}
+            endIcon={<ChevronRightIcon />}
+            onClick={onOpenStygian}
+          >
+            {t('bestTeams.stygian.link')}
+          </Button>
+        )
       }
     >
-      {opened.includes('one') && (
-        <OneTeam
-          {...props}
-          shown={mode === 'one'}
-          stored={stored}
-          search={one}
-          onSave={
-            onSave &&
-            ((row) => keepingCurrent(database, threeMade(), () => onSave(row)))
-          }
-        />
-      )}
-      {opened.includes('stygian') && (
-        // (its texts may still be loading: the window must not go)
-        <Suspense
-          fallback={
-            mode === 'stygian' && (
-              <DialogContent footer={null}>
-                <Skeleton variant="rounded" height={260} />
-              </DialogContent>
-            )
-          }
-        >
-          <StygianMode
-            shown={mode === 'stygian'}
-            stored={stored}
-            search={three}
-            onClose={onClose}
-            onOpenTeam={onOpenTeam}
-            onSave={
-              onSaveThree &&
-              (async (outcome) => {
-                const made = madeOf(three)
-                if (!made) throw new Error('No results to save.')
-                try {
-                  return await saveKeepingResult(
-                    database,
-                    NO_TEAM,
-                    false,
-                    i18n.language,
-                    made,
-                    () =>
-                      keepingCurrent(
-                        database,
-                        [
-                          { made: madeOf(one), teamId },
-                          // (after a stopped search, the kept one is another)
-                          {
-                            made: keptResult(
-                              database,
-                              teamId,
-                              kqm,
-                              i18n.language
-                            )?.made,
-                            teamId,
-                          },
-                          ...threeMade(),
-                        ],
-                        () => onSaveThree(outcome)
-                      )
-                  )
-                } catch (e) {
-                  if (e instanceof DataChanged) three.markChanged()
-                  throw e
-                }
-              })
-            }
-          />
-        </Suspense>
-      )}
+      <OneTeam
+        {...props}
+        stored={stored}
+        search={one}
+        threeRunning={threeRunning}
+        onSave={
+          onSave &&
+          ((row) =>
+            keepingCurrent(
+              database,
+              threeMade(database, i18n.language).map((made) => ({
+                made,
+                teamId: NO_TEAM,
+              })),
+              () => onSave(row)
+            ))
+        }
+      />
     </DialogShell>
   )
 }
 
 /** The best team for a main, against the enemy of the tab it was opened from */
 function OneTeam({
-  shown,
   stored,
   search: { state, start, stop, before, markChanged },
   onClose,
@@ -213,9 +110,10 @@ function OneTeam({
   onSave,
   savedAs,
   onOpenTeam,
-}: Omit<Props, 'onSaveThree'> & {
-  /** Else it renders nothing, and keeps what it has */
-  shown: boolean
+  threeRunning,
+}: Omit<Props, 'onOpenStygian'> & {
+  /** Stygian Onslaught's search is under way: this one works out nothing until it ends */
+  threeRunning: boolean
   stored: StoredPrefs
   search: ReturnType<typeof useSearch>
 }) {
@@ -242,7 +140,8 @@ function OneTeam({
   // the characters fold away when a search starts: its results take their place
   const folds = state.kind !== 'idle'
   const [unfolded, setUnfolded] = useState(false)
-  const canSearch = !!choice && !chosen.failed && pool.enough && !running
+  const canSearch =
+    !!choice && !chosen.failed && pool.enough && !running && !threeRunning
   const search = () => {
     if (!choice || library === undefined) return
     setUnfolded(false)
@@ -250,14 +149,12 @@ function OneTeam({
   }
 
   const { results, ...buttons } = useSearchFocus(running)
-  if (!shown) return null
-
   return (
     <DialogContent
       footer={
         <SearchFooter
           running={state.kind === 'running' ? state : undefined}
-          idle={state.kind === 'idle'}
+          onCancel={state.kind === 'idle' ? onClose : undefined}
           note={
             chosen.failed ? null : !chosen.companions ||
               chosen.ready === undefined ? (
@@ -274,10 +171,21 @@ function OneTeam({
           {...buttons}
           onStop={stop}
           onSearch={search}
-          onClose={onClose}
         />
       }
     >
+      {threeRunning && !running && (
+        <Alert
+          severity="info"
+          action={
+            <Button color="inherit" size="small" onClick={stopThree}>
+              {t('bestTeams.stop')}
+            </Button>
+          }
+        >
+          {t('bestTeams.stygian.underWay')}
+        </Alert>
+      )}
       {chosen.failed ? (
         <Alert
           severity="error"

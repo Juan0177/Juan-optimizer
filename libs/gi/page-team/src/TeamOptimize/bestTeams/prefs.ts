@@ -1,4 +1,4 @@
-// juanlab: find the best teams, what the dialog remembers in the browser
+// juanlab: find the best teams, what the dialog and Stygian Onslaught's page remember in the browser
 import type { StygianDifficultyKey } from '@genshin-optimizer/engine/fight'
 import { stygianDifficulties } from '@genshin-optimizer/engine/fight'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -16,10 +16,6 @@ import { addMain } from './stygian/mainsChoice'
 const bases = ['mine', 'all', 'none'] as const
 export type PoolBase = (typeof bases)[number]
 
-/** What the dialog looks for: the best team, or three for Stygian Onslaught's bosses */
-const modes = ['one', 'stygian'] as const
-export type BestTeamsMode = (typeof modes)[number]
-
 export interface BestTeamsPrefs {
   /** Not the characters themselves: those obtained later are in it too */
   base: PoolBase
@@ -33,8 +29,6 @@ export interface BestTeamsPrefs {
   roll?: RollChoice
   /** Those chosen, for characters without a real build; absent: their own */
   constellations?: ChosenConstellations
-  /** Absent: one team */
-  mode?: BestTeamsMode
   /** Stygian Onslaught's on-field characters, in the player's order; absent: never chosen */
   mains?: CharacterKey[]
   /** Stygian Onslaught's; absent: the first */
@@ -95,7 +89,6 @@ export function readPrefs(): BestTeamsPrefs {
   }
   const roll = rollChoiceOf(saved['roll'])
   const constellations = constellationsOf(saved['constellations'])
-  const mode = modes.find((m) => m === saved['mode'])
   const mains = mainsOf(saved['mains'])
   const difficulty = stygianDifficulties.find(
     ({ key }) => key === saved['difficulty']
@@ -110,7 +103,6 @@ export function readPrefs(): BestTeamsPrefs {
     locked,
     ...(roll && { roll }),
     ...(Object.keys(constellations).length && { constellations }),
-    ...(mode && { mode }),
     ...(mains && { mains }),
     ...(difficulty && { difficulty }),
   }
