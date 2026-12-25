@@ -22,7 +22,15 @@ import {
   Typography,
 } from '@mui/material'
 import type { ComponentProps, MouseEvent } from 'react'
-import { Suspense, useContext, useEffect, useMemo, useState } from 'react'
+import {
+  Suspense,
+  startTransition,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 import { BuildPill } from '../BuildSwitcher'
@@ -156,21 +164,36 @@ export function CharacterHeader({ tab }: { tab?: string }) {
   )
 }
 
-/** Its level, constellation and talents, and the dialog they open (which renders only these again) */
+/** How long the levels dialog stays ready once nobody is at the badges and it is closed (ms) */
+const KEEP_READY = 5000
+
+/**
+ * Its level, constellation and talents, and the dialog they open: made as the pointer comes to them,
+ * so that a click only shows it
+ */
 function EditableBadges(
   props: Pick<ComponentProps<typeof MemberBadges>, 'member' | 'data'>
 ) {
   const [editing, setEditing] = useState(false)
+  const close = useCallback(() => setEditing(false), [])
+  // (counts up with each approach: the wait starts anew)
+  const [near, setNear] = useState(0)
+  useEffect(() => {
+    if (!near || editing) return undefined
+    const timer = setTimeout(() => setNear(0), KEEP_READY)
+    return () => clearTimeout(timer)
+  }, [near, editing])
   return (
     <>
       <MemberBadges
         {...props}
         editing={editing}
+        onNear={() => startTransition(() => setNear((n) => n + 1))}
         onClick={() => setEditing(true)}
       />
-      {editing && (
+      {(editing || !!near) && (
         <Suspense fallback={null}>
-          <LevelsDialog onClose={() => setEditing(false)} />
+          <LevelsDialog open={editing} onClose={close} />
         </Suspense>
       )}
     </>

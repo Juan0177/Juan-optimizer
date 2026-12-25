@@ -20,6 +20,7 @@ export function MemberBadges({
   member,
   data,
   onClick,
+  onNear,
   label: given,
   editing,
   disabled,
@@ -28,6 +29,8 @@ export function MemberBadges({
   member: TeamOptMember
   data: UIData | undefined
   onClick: () => void
+  /** The pointer or the focus has come to them: a click may follow */
+  onNear?: () => void
   /** What a click opens (its levels, if not said) */
   label?: string
   /** Their editor is open: no tooltip over it */
@@ -56,6 +59,8 @@ export function MemberBadges({
           e.stopPropagation()
           onClick()
         }}
+        onPointerEnter={onNear}
+        onFocus={onNear}
         disabled={disabled}
         aria-label={label}
         sx={[
