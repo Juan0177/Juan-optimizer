@@ -250,7 +250,8 @@ describe('which teams', () => {
     const lines = linesOf(run)
     const fifth = lines.indexOf('short RaidenShogun Bennett Xiangling Amber')
     // (every team but it was tried before: its own ask had nothing more to give)
-    expect(lines.slice(0, fifth).sort()).toEqual(
+    const before = lines.slice(0, fifth).filter((l) => l.startsWith('short'))
+    expect(before.sort()).toEqual(
       [APART[0]!, ...raiden.slice(0, 4), APART[2]!]
         .map((t) => `short ${t.members.join(' ')}`)
         .sort()
@@ -335,6 +336,28 @@ describe('which teams', () => {
     expect(out.total).toBe(50 + 100 + 80)
   })
 
+  it('two Travelers as mains: one team of theirs', async () => {
+    const { args } = searching(
+      [
+        team('TravelerAnemo Yelan Zhongli Thoma', [70, 90, 100]),
+        team('TravelerElectro Rosaria Chevreuse Lisa', [100, 65, 100]),
+        ...APART.slice(1),
+        team('HuTao Amber Xinyan Dori', [95, 95, 110]),
+      ],
+      { mains: ['TravelerAnemo', 'TravelerElectro', ...MAINS] }
+    )
+    const out = await findThreeTeams(args)
+    // (70 + 65 + 80 with both)
+    expect(out.rows.map((r) => r.row!.members[0])).toEqual([
+      'TravelerAnemo',
+      'RaidenShogun',
+      'Neuvillette',
+    ])
+    expect(out.total).toBe(230)
+    expect(out.without).toEqual([])
+    expect(out.rows.every((r) => r.settled)).toBe(true)
+  })
+
   it('a full run slower than its estimate lets another team in', async () => {
     const { args, run } = searching([
       team('HuTao Yelan Zhongli Thoma', [80, 90, 100], {
@@ -353,7 +376,7 @@ describe('which teams', () => {
     ])
   })
 
-  it('a team whose full run fails is out for every boss', async () => {
+  it('a team whose full run fails is out for that boss', async () => {
     const { args, run } = searching([
       team('HuTao Yelan Zhongli Thoma', [80, 90, 100]),
       team('HuTao Yelan Zhongli Xinyan', [85, 95, 105]),

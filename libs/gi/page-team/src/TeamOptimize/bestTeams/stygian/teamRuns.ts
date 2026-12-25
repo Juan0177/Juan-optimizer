@@ -35,18 +35,20 @@ export interface Estimate {
   made: (Made | undefined)[]
 }
 
-/** The team after a full run against a boss: this time for that boss only, the rest as this run has it */
-export const withFullRun = (
-  team: TimedTeam,
+/** A team as a full run against a boss has it: that time alone */
+export const calculatedTeam = (
+  bosses: number,
   boss: number,
   { row, seconds, unowned }: FullRun
-): TimedTeam =>
-  timedTeam(
+): TimedTeam => {
+  const each = Array.from({ length: bosses }, (_, i) => i === boss)
+  return timedTeam(
     row,
-    team.seconds.map((s, i) => (i === boss ? seconds : s)),
-    team.full.map((f, i) => f || i === boss),
+    each.map((its) => (its ? seconds : undefined)),
+    each,
     unowned.length > 0
   )
+}
 
 /** The runs of a search. Each throws `SearchStopped` when cancelled */
 export function createTeamRuns({

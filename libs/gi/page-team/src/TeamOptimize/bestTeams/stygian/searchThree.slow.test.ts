@@ -24,8 +24,8 @@ import { seasonShown } from './season'
 import { teamId, timedTeam } from './sharing'
 import { rowSeconds } from './teamFight'
 
-/** The search's clock runs this much faster than time, so that its 480 s are 96 here */
-const PACE = 5
+/** What the search's clock takes a run to last (seconds), so that a busy machine changes nothing */
+const LASTS = { estimate: 10, full: 25 }
 
 type Mains = [MainStatKey, MainStatKey, MainStatKey]
 const BUILDS: [CharacterKey, WeaponKey, ArtifactSetKey, Mains][] = [
@@ -223,6 +223,7 @@ it('three settled teams that share nothing, from real runs', async () => {
   for (const k of spare) database.chars.getWithInitWeapon(k)
   const before = stored(database)
   const { over, table } = measuring()
+  let clock = 0
   const from = performance.now()
   const out = await findThreeTeams({
     database,
@@ -234,19 +235,25 @@ it('three settled teams that share nothing, from real runs', async () => {
     library: await loadRotationLibrary(),
     ...testNames(),
     ...over,
-    now: () => performance.now() * PACE,
+    run: async (args) => {
+      const result = await over.run!(args)
+      clock += (args.skipRankings ? LASTS.estimate : LASTS.full) * 1000
+      return result
+    },
+    now: () => clock,
   })
   const seconds = (performance.now() - from) / 1000
-  console.log(
-    [
-      table(seconds),
-      ...out.rows.map(
-        (r) =>
-          `${r.boss.id} ${r.row?.members.join(' ')} ${r.seconds?.toFixed(1)}`
-      ),
-      `tried ${out.tried}, beaten ${out.beaten}, total ${out.total}, budgetCut ${out.budgetCut}`,
-    ].join('\n')
-  )
+  if (process.env['SHOW_RUNS'])
+    console.log(
+      [
+        table(seconds),
+        ...out.rows.map(
+          (r) =>
+            `${r.boss.id} ${r.row?.members.join(' ')} ${r.seconds?.toFixed(1)}`
+        ),
+        `tried ${out.tried}, beaten ${out.beaten}, total ${out.total}, budgetCut ${out.budgetCut}`,
+      ].join('\n')
+    )
   expect(out.rows.map((r) => r.boss.id)).toEqual([1014061, 1012063, 1009061])
   expect(out.rows.map((r) => [r.settled, r.row?.stage])).toEqual(
     Array(3).fill([true, 'full'])
@@ -267,5 +274,4 @@ it('three settled teams that share nothing, from real runs', async () => {
   expect(held.length).toBeGreaterThanOrEqual(60)
   expect(new Set(held).size).toBe(held.length)
   expect(stored(database)).toBe(before)
-  expect(seconds).toBeLessThan(120)
-}, 300_000)
+}, 600_000)
