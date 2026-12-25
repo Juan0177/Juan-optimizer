@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.116.3",
+    "date": "2026-12-25",
+    "improved": [
+      "KQM Theorycrafting can take about half as long and need a third less memory for teams that count on a Sacrificial weapon to reset a skill in every rotation. The resets are also averaged more exactly, so the DPS of such teams can go down by up to 1%."
+    ],
+    "fixed": [
+      "Team buffs that don't stack in the game now count once when two members' weapons or artifact sets both give them, so some teams' DPS goes down.",
+      "A claymore's timed buff no longer counts for the whole rotation, so its wielder's DPS goes down a little.",
+      "KQM Theorycrafting: a member's stats window shows the level its builds are made with."
+    ]
+  },
+  {
     "version": "1.116.2",
     "date": "2026-12-25"
   },

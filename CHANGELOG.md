@@ -4,6 +4,18 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.3) (2026-12-25)
+
+### Improved
+
+- KQM Theorycrafting can take about half as long and need a third less memory for teams that count on a Sacrificial weapon to reset a skill in every rotation. The resets are also averaged more exactly, so the DPS of such teams can go down by up to 1%.
+
+### Fixed
+
+- Team buffs that don't stack in the game now count once when two members' weapons or artifact sets both give them, so some teams' DPS goes down.
+- A claymore's timed buff no longer counts for the whole rotation, so its wielder's DPS goes down a little.
+- KQM Theorycrafting: a member's stats window shows the level its builds are made with.
+
 ## [v1.116.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.0) (2026-12-25)
 
 ### New
