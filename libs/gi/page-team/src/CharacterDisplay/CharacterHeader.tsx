@@ -21,7 +21,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import type { MouseEvent } from 'react'
+import type { ComponentProps, MouseEvent } from 'react'
 import { Suspense, useContext, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
@@ -59,7 +59,6 @@ export function CharacterHeader({ tab }: { tab?: string }) {
     // (its character, build and gear are read from the data)
     [database, teamId, characterKey, loadoutDatum, data]
   )
-  const [editing, setEditing] = useState(false)
   const rotation = useRotationTarget()
   const request = rotation?.request
   useEffect(() => request?.(), [request])
@@ -109,11 +108,7 @@ export function CharacterHeader({ tab }: { tab?: string }) {
           >
             <CharacterName characterKey={characterKey} gender={gender} />
           </Typography>
-          <MemberBadges
-            member={member}
-            data={data}
-            onClick={() => setEditing(true)}
-          />
+          <EditableBadges member={member} data={data} />
         </Box>
         {rotation?.hasRotation && (
           <MemberDps
@@ -157,12 +152,28 @@ export function CharacterHeader({ tab }: { tab?: string }) {
         </Box>
       </Box>
       <MemberTabs tab={tab} isTc={member.isTc} />
+    </Box>
+  )
+}
+
+/** Its level, constellation and talents, and the dialog they open (which renders only these again) */
+function EditableBadges(
+  props: Pick<ComponentProps<typeof MemberBadges>, 'member' | 'data'>
+) {
+  const [editing, setEditing] = useState(false)
+  return (
+    <>
+      <MemberBadges
+        {...props}
+        editing={editing}
+        onClick={() => setEditing(true)}
+      />
       {editing && (
         <Suspense fallback={null}>
           <LevelsDialog onClose={() => setEditing(false)} />
         </Suspense>
       )}
-    </Box>
+    </>
   )
 }
 

@@ -21,6 +21,7 @@ export function MemberBadges({
   data,
   onClick,
   label: given,
+  editing,
   disabled,
   sx,
 }: {
@@ -29,6 +30,8 @@ export function MemberBadges({
   onClick: () => void
   /** What a click opens (its levels, if not said) */
   label?: string
+  /** Their editor is open: no tooltip over it */
+  editing?: boolean
   disabled?: boolean
   sx?: SxProps<Theme>
 }) {
@@ -47,7 +50,7 @@ export function MemberBadges({
     given ??
     t('teamPage.editCharacter', 'Edit level, constellation and talents')
   return (
-    <Tooltip arrow title={disabled ? '' : label}>
+    <Tooltip arrow title={disabled || editing ? '' : label}>
       <ButtonBase
         onClick={(e) => {
           e.stopPropagation()
