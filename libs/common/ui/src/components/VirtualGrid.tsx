@@ -1,9 +1,11 @@
 import { Box } from '@mui/material'
 import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import {
+  createContext,
   memo,
   startTransition,
   useCallback,
+  useContext,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -16,18 +18,23 @@ const OVERSCAN = 600
 const READY = 350
 /** After the last move of a scroll (ms), the cards feel the pointer again */
 const SETTLED = 120
+/** The width of the page's column (px), known before anything in it is laid out */
+export const PageWidth = createContext<number | undefined>(undefined)
 
 /**
  * A grid of cards of one height that holds only the rows near the screen: a list of thousands
  * opens, sorts and scrolls like a short one, and the scrollbar shows its true length. `children`
  * renders one card (a stable callback: a card is then not rendered again by scrolling).
  * `rowHeight` by the cards' width: a row still grows with a card that needs more (large text).
+ * With `fillsPage` its first cards are drawn along with the page (also ahead of time, out of
+ * sight), not once the grid is measured.
  */
 export function VirtualGrid({
   ids,
   minWidth,
   rowHeight,
   gap = 12,
+  fillsPage = false,
   moving,
   children,
 }: {
@@ -36,14 +43,17 @@ export function VirtualGrid({
   minWidth: number
   rowHeight: number | ((cardWidth: number) => number)
   gap?: number
+  /** As wide as the page's column, near its top */
+  fillsPage?: boolean
   /** The card being dragged, and the order the list would have if it were let go now */
   moving?: { id: string; order: readonly string[] }
   children: (id: string) => ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const shield = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState<number>()
-  const [{ first, last }, setRows] = useState({ first: 0, last: 0 })
+  const pageWidth = useContext(PageWidth)
+  const [width, setWidth] = useState(fillsPage ? pageWidth : undefined)
+  const measured = useRef(width)
   const layout = useCallback(
     (width: number) => {
       const columns = Math.max(1, Math.floor((width + gap) / (minWidth + gap)))
@@ -56,6 +66,10 @@ export function VirtualGrid({
     [gap, minWidth, rowHeight]
   )
   const { columns, height, step } = layout(width ?? 0)
+  const [{ first, last }, setRows] = useState(() => ({
+    first: 0,
+    last: width ? Math.ceil(window.innerHeight / step) : 0,
+  }))
   const rowCount = Math.ceil(ids.length / columns)
   const count = useRef(ids.length)
   count.current = ids.length
@@ -65,43 +79,49 @@ export function VirtualGrid({
     drawn.current = { first, last }
   })
 
-  const update = useCallback(() => {
-    const el = ref.current
-    if (!el) return
-    setWidth(el.clientWidth)
-    const { columns, step } = layout(el.clientWidth)
-    const { top } = el.getBoundingClientRect()
-    const rowsWithin = (margin: number) => ({
-      above: Math.max(0, Math.floor((-top - margin) / step)),
-      below: Math.ceil((window.innerHeight - top + margin) / step),
-    })
-    const { above, below } = rowsWithin(OVERSCAN)
-    // (one of several grids, all of it above the screen: none of its rows)
-    const first = above * columns < count.current ? above : 0
-    const last = first < above ? 0 : Math.max(first, below)
-    const draw = () =>
-      setRows((rows) =>
-        rows.first === first && rows.last === last ? rows : { first, last }
+  /** Draws the rows `around` the screen: at once if some within `margin` of it are missing */
+  const update = useCallback(
+    (margin: number, around: number) => {
+      const el = ref.current
+      if (!el) return
+      const width = el.clientWidth
+      if (width !== measured.current) setWidth(width)
+      measured.current = width
+      const { columns, step } = layout(width)
+      const { top } = el.getBoundingClientRect()
+      const rowsWithin = (margin: number) => {
+        const above = Math.max(0, Math.floor((-top - margin) / step))
+        const below = Math.ceil((window.innerHeight - top + margin) / step)
+        // (one of several grids, all of it above the screen: none of its rows)
+        const first = above * columns < count.current ? above : 0
+        return { first, last: first < above ? 0 : Math.max(first, below) }
+      }
+      const { first, last } = rowsWithin(around)
+      const draw = () =>
+        setRows((rows) =>
+          rows.first === first && rows.last === last ? rows : { first, last }
+        )
+      const need = rowsWithin(margin)
+      const rowCount = Math.ceil(count.current / columns)
+      if (
+        drawn.current.first > need.first ||
+        drawn.current.last < Math.min(need.last, rowCount)
       )
-    const need = rowsWithin(READY)
-    const rowCount = Math.ceil(count.current / columns)
-    if (
-      drawn.current.first <= need.above &&
-      drawn.current.last >= Math.min(need.below, rowCount)
-    )
-      startTransition(draw)
-    else draw()
-  }, [layout])
+        draw()
+      else if (around > margin) startTransition(draw)
+    },
+    [layout]
+  )
 
   useLayoutEffect(() => {
-    update()
     // (cards that pass under a resting pointer would each light up and open their tooltips)
     let settled: ReturnType<typeof setTimeout> | undefined
     const cover = (on: boolean) => {
       if (shield.current) shield.current.style.display = on ? 'block' : 'none'
     }
+    const follow = () => update(READY, OVERSCAN)
     const onScroll = () => {
-      update()
+      follow()
       cover(true)
       clearTimeout(settled)
       settled = setTimeout(cover, SETTLED, false)
@@ -111,19 +131,30 @@ export function VirtualGrid({
       passive: true,
       capture: true,
     })
-    window.addEventListener('resize', update)
-    // (what is above it may grow or shrink too)
+    window.addEventListener('resize', follow)
+    // What is on screen comes first. The rest follows the first word of the observer: that comes
+    // just before the paint, so what it starts runs after it
+    let opened = true
+    const start = () => update(0, OVERSCAN)
     const observer =
       typeof ResizeObserver === 'undefined'
         ? undefined
-        : new ResizeObserver(update)
-    if (ref.current) observer?.observe(ref.current)
-    observer?.observe(document.body)
+        : new ResizeObserver(() => {
+            // (later: what is above the grid may grow or shrink too)
+            if (opened) start()
+            else follow()
+            opened = false
+          })
+    if (observer && ref.current) {
+      update(0, 0)
+      observer.observe(ref.current)
+      observer.observe(document.body)
+    } else start()
     return () => {
       clearTimeout(settled)
       cover(false)
       document.removeEventListener('scroll', onScroll, { capture: true })
-      window.removeEventListener('resize', update)
+      window.removeEventListener('resize', follow)
       observer?.disconnect()
     }
   }, [update])

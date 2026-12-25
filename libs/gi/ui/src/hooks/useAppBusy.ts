@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 
 /* How many things are working now (a page loading, a run): the header's logo shows it */
 let busy = 0
@@ -20,7 +26,8 @@ export const followAppBusy = subscribe
 
 /** While `active`, the app counts as busy (the header logo's ring shows a light orbiting it) */
 export function useBusySignal(active = true) {
-  useEffect(() => {
+  // (not while a page is drawn ahead, out of sight)
+  useLayoutEffect(() => {
     if (!active) return undefined
     busy++
     emit()

@@ -599,7 +599,7 @@ export default function PageTeams() {
         }}
       >
         <DraggedTeam.Provider value={dragId}>
-          {groups.map(({ key, ids }) => (
+          {groups.map(({ key, ids }, i) => (
             <Group
               key={key ?? ''}
               titled={groupByOnField}
@@ -611,6 +611,7 @@ export default function PageTeams() {
                 minWidth={listView ? Number.POSITIVE_INFINITY : 520}
                 rowHeight={listView ? teamRowHeight : teamCardHeight}
                 gap={listView ? 10 : 16}
+                fillsPage={i === 0}
                 moving={
                   heldId && ids.includes(heldId)
                     ? {
