@@ -41,6 +41,14 @@ export const MAINS: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu']
 export const onDay = (day: string) =>
   vi.setSystemTime(new Date(`${day}T12:00:00`))
 beforeEach(() => {
+  // (jsdom has none: the page's bottom bar is measured)
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  )
   vi.useFakeTimers({ toFake: ['Date'] })
   onDay(TODAY)
   // (each of the built ones has a team as main, Hu Tao the best)
@@ -55,6 +63,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
 export const bossOf = (id: number) => stygianBosses.find((b) => b.id === id)!
