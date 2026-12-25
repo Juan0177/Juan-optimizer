@@ -44,6 +44,7 @@ import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
 import {
   CharacterName,
+  partyMoveSx,
   runEnemyOf,
   sameRunEnemy,
   showUndoToast,
@@ -51,6 +52,8 @@ import {
   teamLinkUseImported,
   teamLinkUseOwnGear,
   useBusySignal,
+  useMemberDrag,
+  useMoveMembers,
 } from '@genshin-optimizer/gi/ui'
 import CloseIcon from '@mui/icons-material/Close'
 import GroupsIcon from '@mui/icons-material/Groups'
@@ -390,6 +393,15 @@ export default function TeamBuildWorkspace({
   const kqmRunning = kqm.state.type === 'running'
   // either run in progress: the settings stay as they are
   const running = state.type === 'running' || kqmRunning
+  const { moveMembers, said } = useMoveMembers()
+  const onMove = useCallback(
+    (ids: string[]) => moveMembers(teamId, ids),
+    [moveMembers, teamId]
+  )
+  const { partyProps, headProps } = useMemberDrag({
+    ids: members.map((m) => m.teamCharId),
+    onMove: running ? undefined : onMove,
+  })
   const rotationTitleId = useId()
   const rotationBodyId = useId()
   // (as set for this team, else the default: damage is also shown per second)
@@ -1140,6 +1152,7 @@ export default function TeamBuildWorkspace({
       }}
     >
       {lineup.dialogs}
+      {said}
       {edited && (
         <MemberDialog
           teamId={teamId}
@@ -1520,7 +1533,9 @@ export default function TeamBuildWorkspace({
             >
               <Box
                 id={rotationBodyId}
+                {...partyProps}
                 sx={{
+                  ...partyMoveSx,
                   minWidth: 0,
                   display: 'grid',
                   gap: '1px',
@@ -1587,6 +1602,7 @@ export default function TeamBuildWorkspace({
                         ? () => setEditing(member.teamCharId)
                         : undefined
                     }
+                    head={headProps(member.teamCharId)}
                   />
                 ))}
               </Box>
@@ -1710,6 +1726,7 @@ export default function TeamBuildWorkspace({
             })
           }
           running={running}
+          onMove={running ? undefined : onMove}
           ownGear={ownGear}
           onBuilds={(own) =>
             own
@@ -1753,6 +1770,7 @@ export default function TeamBuildWorkspace({
             teamOpt={teamOpt}
             setTeamOpt={setTeamOpt}
             fight={fightNow}
+            onMove={onMove}
           />
         </Box>
       )}

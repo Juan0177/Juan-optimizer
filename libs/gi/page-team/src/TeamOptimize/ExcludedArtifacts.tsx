@@ -37,9 +37,11 @@ import {
 } from '@mui/material'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { excludeArts, restoreExcludedArts } from './excludedArts'
 import {
   DialogHead,
   floatSx,
+  OptionTile,
   stackedBackdrop,
   TileAction,
   TileLines,
@@ -81,14 +83,14 @@ export function ExcludedArtsTile({
     return [...new Set(ids)].filter((id) => database.arts.get(id))
   }, [database, members, teamOpt.excludedArts, teamOpt.useExcludedArts])
 
+  const off = !!teamOpt.excludedArtsOff
   const setExcludedArts = (excludedArts: string[]) =>
     setTeamOpt((o) => {
       o.excludedArts = excludedArts
     })
   const exclude = (ids: string[]) => {
-    const before = teamOpt.excludedArts
-    setExcludedArts([...new Set([...before, ...ids])])
-    return () => setExcludedArts(before)
+    setTeamOpt((o) => excludeArts(o, ids))
+    return () => setTeamOpt((o) => restoreExcludedArts(o, teamOpt))
   }
 
   /** Put it back: off the team's list and the members' lists */
@@ -113,32 +115,64 @@ export function ExcludedArtsTile({
     }
   }
 
+  const title = t('teamOpt.pool.excluded', 'Excluded artifacts')
+  const count = t('teamOpt.pool.excludedCount', {
+    defaultValue_one: '{{count}} artifact',
+    defaultValue_other: '{{count}} artifacts',
+    count: excluded.length,
+  })
   return (
     <>
-      <ButtonBase
-        onClick={onOpen}
-        disabled={disabled}
-        aria-haspopup="dialog"
-        sx={[tileSx, { opacity: disabled ? 0.55 : 1 }]}
-      >
-        {/* what a click does reads as a button; the count under it */}
-        <TileLines
-          title={t('teamOpt.pool.excluded', 'Excluded artifacts')}
-          end={
-            <TileAction as="span">{t('teamOpt.pool.edit', 'Edit')}</TileAction>
+      {excluded.length ? (
+        <OptionTile
+          label={title}
+          checked={!off}
+          disabled={disabled}
+          onChange={() =>
+            setTeamOpt((o) => {
+              if (off) delete o.excludedArtsOff
+              else o.excludedArtsOff = true
+            })
           }
+          action={
+            <TileAction
+              tone="warning"
+              disabled={disabled}
+              aria-label={t('teamOpt.pool.excludedEdit', {
+                defaultValue: 'Edit excluded artifacts: {{count}}',
+                count: excluded.length,
+              })}
+              onClick={(e) => {
+                // (not the tile's toggle)
+                e.preventDefault()
+                onOpen()
+              }}
+            >
+              {count}
+            </TileAction>
+          }
+          offNote={count}
+        />
+      ) : (
+        <ButtonBase
+          onClick={onOpen}
+          disabled={disabled}
+          aria-haspopup="dialog"
+          sx={[tileSx, { opacity: disabled ? 0.55 : 1 }]}
         >
-          <TileNote tone={excluded.length ? 'warning' : undefined}>
-            {excluded.length
-              ? t('teamOpt.pool.excludedCount', {
-                  defaultValue_one: '{{count}} artifact',
-                  defaultValue_other: '{{count}} artifacts',
-                  count: excluded.length,
-                })
-              : t('teamOpt.pool.excludedNone', 'None')}
-          </TileNote>
-        </TileLines>
-      </ButtonBase>
+          {/* what a click does reads as a button */}
+          <TileLines
+            title={title}
+            end={
+              <TileAction as="span">
+                {t('teamOpt.pool.edit', 'Edit')}
+              </TileAction>
+            }
+          >
+            <TileNote>{t('teamOpt.pool.excludedNone', 'None')}</TileNote>
+          </TileLines>
+        </ButtonBase>
+      )}
 
       <ExcludedArtsDialog
         open={show}

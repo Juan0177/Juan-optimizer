@@ -124,6 +124,7 @@ export function OptionTile({
   onChange,
   disabled,
   action,
+  offNote,
 }: {
   label: ReactNode
   checked: boolean
@@ -131,6 +132,8 @@ export function OptionTile({
   disabled?: boolean
   /** A button of its own (e.g. Choose), under its name while on */
   action?: ReactNode
+  /** Under its name while off, after "Off" */
+  offNote?: ReactNode
 }) {
   const { t } = useTranslation('page_team')
   return (
@@ -170,7 +173,14 @@ export function OptionTile({
           />
         }
       >
-        {checked ? action : <TileNote>{t('teamOpt.pool.off', 'Off')}</TileNote>}
+        {checked ? (
+          action
+        ) : (
+          <TileNote>
+            {t('teamOpt.pool.off', 'Off')}
+            {offNote && <> · {offNote}</>}
+          </TileNote>
+        )}
       </TileLines>
     </Box>
   )

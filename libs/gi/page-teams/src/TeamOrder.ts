@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { onFieldByHand } from '@genshin-optimizer/gi/db'
 import { teamMemberKeys } from '@genshin-optimizer/gi/ui'
 
 /** Every team in the player's own order; the ones made since come after it, as they were added */
@@ -35,7 +36,7 @@ export function moveTeam(
 
 /**
  * Who a team's on-field DPS is: the member with the most field time in its rotation (without one,
- * its first member)
+ * who is on the field for its attacks entered by hand, else its first member)
  */
 export function onFielder(
   database: ArtCharDatabase,
@@ -45,12 +46,11 @@ export function onFielder(
   if (!team) return undefined
   const times = team.teamOpt?.energyCalculator?.members
   const timeOf = (key: CharacterKey) => times?.[key]?.fieldTime ?? 0
-  return teamMemberKeys(database, team.loadoutData).reduce<
-    CharacterKey | undefined
-  >(
+  const keys = teamMemberKeys(database, team.loadoutData)
+  return keys.reduce<CharacterKey | undefined>(
     (best, key) =>
       best === undefined || timeOf(key) > timeOf(best) ? key : best,
-    undefined
+    team.teamOpt && onFieldByHand(team.teamOpt, keys)
   )
 }
 

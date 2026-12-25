@@ -140,6 +140,35 @@
     },
     "entries": [
       {
+        "date": "2026-12-25",
+        "title": "Aggiornamento a Stellar Optimizer 1.116.1",
+        "summary": "Arriva la versione 1.116.1 di Stellar Optimizer: i membri di una squadra si riordinano trascinandoli, i manufatti esclusi si spengono per un'esecuzione e il caricamento del database può tenere l'equipaggiamento.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Si possono trascinare i membri di una squadra in un altro ordine nella pagina Squadre, nella pagina della squadra, in Ottimizza squadra e in KQM Theorycrafting. Sul telefono si usano i puntini accanto al nome del membro; nella pagina Squadre si scorre il membro di lato. I risultati della squadra restano come sono.",
+              "I manufatti esclusi hanno un interruttore in Ottimizza l'equipaggiamento, così un'esecuzione può usarli senza svuotare l'elenco.",
+              "Le armi si modificano direttamente in Armi tra cui scegliere, e passandoci sopra se ne vedono i dettagli.",
+              "Il caricamento del database può tenere l'equipaggiamento che i personaggi hanno qui, e la pagina ricorda le opzioni scelte. Cliccando un numero del riepilogo si vede quali personaggi, armi o manufatti conta."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Simulazione: la Rivelazione di Mizuki segue i tempi del gioco, e il suo ultimo attacco conta nella sua rotazione."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Nel caricamento del database restano l'import da UID (Enka/Akasha) e il riquadro di gc-web, e una build arrivata da gc-web continua a non cancellare il resto dell'inventario, anche con le nuove opzioni ricordate.",
+              "Tradotti in italiano i 9 nuovi testi arrivati da Stellar."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-24",
         "title": "Costellazioni predefinite in Trova i team migliori",
         "summary": "Chi non ha una build completa ed è salvato a C0 parte dalla costellazione standard di KQM.",

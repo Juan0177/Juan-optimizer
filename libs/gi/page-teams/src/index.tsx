@@ -34,6 +34,7 @@ import {
   CharacterName,
   encodeTeamLink,
   iconAsset,
+  MoveGrip,
   newTeamOf,
   TEAM_LINK_PARAM,
   TEAM_LINK_PATH,
@@ -41,10 +42,10 @@ import {
   teamCardHeight,
   teamLinkFromText,
   teamRowHeight,
+  useMoveMembers,
 } from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
 import CallSplitRoundedIcon from '@mui/icons-material/CallSplitRounded'
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
 import FileOpenIcon from '@mui/icons-material/FileOpen'
 import GroupsIcon from '@mui/icons-material/Groups'
 import PersonIcon from '@mui/icons-material/Person'
@@ -56,7 +57,6 @@ import {
   alpha,
   Box,
   Button,
-  ButtonBase,
   CardContent,
   CardHeader,
   Divider,
@@ -289,6 +289,7 @@ export default function PageTeams() {
       )
     },
   })
+  const { moveMembers, said } = useMoveMembers()
   const clearFilters = () => {
     setSearchTerm('')
     database.displayTeam.set({ searchTerm: '', charKeys: [] })
@@ -312,12 +313,22 @@ export default function PageTeams() {
               />
             )
           }
+          onMoveMembers={(members) => moveMembers(teamId, members)}
           onClick={(characterKey) => openTeam(teamId, characterKey)}
         />
       </Suspense>
     ),
     // (teamsDirty: a card counts its team's versions)
-    [openTeam, teamsDirty, database, listView, sortType, ownOrder, handleProps]
+    [
+      openTeam,
+      moveMembers,
+      teamsDirty,
+      database,
+      listView,
+      sortType,
+      ownOrder,
+      handleProps,
+    ]
   )
 
   return (
@@ -608,6 +619,7 @@ export default function PageTeams() {
       <Box role="status" sx={visuallyHidden}>
         {moved}
       </Box>
+      {said}
     </Box>
   )
 }
@@ -662,43 +674,14 @@ function MoveHandle({
   ...props
 }: { teamId: string; name: string } & ButtonBaseProps) {
   const { t } = useTranslation('page_teams')
-  const dragging = useContext(DraggedTeam) === teamId
   return (
-    <Tooltip
-      title={
-        dragging
-          ? ''
-          : t('card.moveTip', 'Drag to move, or press the arrow keys')
-      }
-      describeChild
-    >
-      <ButtonBase
-        {...props}
-        disableRipple
-        data-team-handle=""
-        aria-label={t('card.move', { defaultValue: 'Move {{name}}', name })}
-        sx={{
-          width: 32,
-          height: 30,
-          ml: -1.25,
-          flexShrink: 0,
-          borderRadius: 1,
-          color: dragging ? giTokens.goldLight : 'text.secondary',
-          cursor: dragging ? 'grabbing' : 'grab',
-          touchAction: 'none',
-          // easier to get hold of than its icon
-          '&::after': {
-            content: '""',
-            position: 'absolute',
-            inset: '-8px -4px',
-          },
-          '&:hover': { color: giTokens.goldLight },
-          '&.Mui-focusVisible': { outline: `2px solid ${giTokens.gold}` },
-        }}
-      >
-        <DragIndicatorIcon />
-      </ButtonBase>
-    </Tooltip>
+    <MoveGrip
+      {...props}
+      data-team-handle=""
+      label={t('card.move', { defaultValue: 'Move {{name}}', name })}
+      held={useContext(DraggedTeam) === teamId}
+      sx={{ ml: -1.25 }}
+    />
   )
 }
 

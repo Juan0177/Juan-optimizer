@@ -248,6 +248,7 @@ const teamOptSchema = z.object({
     .catch(undefined),
   topN: z.number().int().min(2).max(5).optional().catch(undefined),
   shareWeapons: z.boolean().optional().catch(undefined),
+  excludedArtsOff: z.boolean().optional().catch(undefined),
   energySource: z.enum(['manual', 'calculator']).optional().catch(undefined),
   energyCalculator: energyCalculatorSchema.optional().catch(undefined),
   energyRotation: z.string().optional().catch(undefined),

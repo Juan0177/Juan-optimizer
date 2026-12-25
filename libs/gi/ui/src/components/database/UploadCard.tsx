@@ -1,6 +1,7 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import type {
   ArtCharDatabase,
+  DBImportOptions,
   ImportProgress,
   ImportProgressStage,
   ImportResult,
@@ -125,6 +126,9 @@ function removed(result: ImportResult): Removals {
   }
 }
 
+/** Of a file not looked at yet: it has most of the gear and of the characters */
+const wholeFile = { gear: false, chars: false }
+
 /** Gear kinds of which the file lacks more than half of the database: a partial inventory */
 function partialKinds(result: ImportResult, missing: Removals) {
   return (['weapons', 'artifacts'] as const).filter(
@@ -184,16 +188,28 @@ export function UploadCard({
   const [committing, setCommitting] = useState<WorkProgress | null>(null)
   const [commitError, setCommitError] = useState('')
 
-  /** The player's choice for this file; until then it follows the file (`partialFile`) */
-  const [delWepArtiChoice, setDelWepArtiChoice] = useState<boolean>()
-  const [partialFile, setPartialFile] = useState(false)
+  /** The options as last used on this database */
+  const [remembered] = useState(() => database.dbMeta.get().importOptions ?? {})
+  /**
+   * The player's choice for this file; until then it follows the file (`partialFile`). Only a
+   * choice to keep is remembered: a partial file must never delete for what was chosen for another
+   */
+  const rememberedDelWepArti = remembered.keepGear ? false : undefined
+  const [delWepArtiChoice, setDelWepArtiChoice] = useState<boolean | undefined>(
+    rememberedDelWepArti
+  )
+  const [partialFile, setPartialFile] = useState(wholeFile)
   const autoWepArti = delWepArtiChoice === undefined
   // juanlab: una build da gc-web non cancella il resto dell'inventario (finché non si sceglie)
   const keepWepArtiNotInImport = autoWepArti
-    ? partialFile || !!initialData
+    ? partialFile.gear || !!initialData
     : !delWepArtiChoice
-  const [keepCharNotInImport, setKeepCharNotInImport] = useState(true)
-  const [ignoreDups, setIgnoreDups] = useState(false)
+  /** The player's choice; until then the one remembered, if the file has most characters */
+  const [delCharChoice, setDelCharChoice] = useState<boolean>()
+  const autoDelChar = delCharChoice === undefined && !!remembered.deleteChars
+  const keepCharNotInImport = autoDelChar ? partialFile.chars : !delCharChoice
+  const [ignoreDups, setIgnoreDups] = useState(!!remembered.ignoreDups)
+  const [keepEquipped, setKeepEquipped] = useState(!!remembered.keepEquipped)
 
   const fileReadIdRef = useRef(0)
   const activeReaderRef = useRef<FileReader | null>(null)
@@ -276,8 +292,8 @@ export function UploadCard({
           return
         }
         if (!cancelled) {
-          setDelWepArtiChoice(undefined)
-          setPartialFile(false)
+          setDelWepArtiChoice(rememberedDelWepArti)
+          setPartialFile(wholeFile)
           setParseState({
             parsing: false,
             parsed: parsed as Parameters<ArtCharDatabase['importGOOD']>[0],
@@ -290,7 +306,7 @@ export function UploadCard({
       cancelled = true
       clearTimeout(timer)
     }
-  }, [rawText, source, t])
+  }, [rawText, source, rememberedDelWepArti, t])
 
   // Stage 2: run chunked async GOOD import whenever parsed JSON or merge toggles change.
   const parsedGood = parseState.parsed
@@ -345,7 +361,7 @@ export function UploadCard({
           keepWepArtiNotInImport,
           keepCharNotInImport,
           ignoreDups,
-          { signal, onProgress }
+          { signal, onProgress, keepEquipped }
         )
         if (cancelled || signal.aborted) return
         if (!importResult) {
@@ -356,13 +372,18 @@ export function UploadCard({
           })
           return
         }
-        if (autoWepArti) {
-          const partial =
-            partialKinds(importResult, notInFile(importResult)).length > 0
-          if ((partial || !!initialData) !== keepWepArtiNotInImport) {
-            setPartialFile(partial)
-            return
-          }
+        const missing = notInFile(importResult)
+        const partial = {
+          gear: partialKinds(importResult, missing).length > 0,
+          chars: missing.characters * 2 > importResult.characters.beforeMerge,
+        }
+        if (
+          (autoWepArti &&
+            (partial.gear || !!initialData) !== keepWepArtiNotInImport) ||
+          (autoDelChar && partial.chars !== keepCharNotInImport)
+        ) {
+          setPartialFile(partial)
+          return
         }
         setImportState({
           importResult,
@@ -389,9 +410,11 @@ export function UploadCard({
     database,
     autoWepArti,
     initialData,
+    autoDelChar,
     keepWepArtiNotInImport,
     keepCharNotInImport,
     ignoreDups,
+    keepEquipped,
     isCommitting,
     t,
   ])
@@ -715,6 +738,26 @@ export function UploadCard({
               onChange={(checked) => setIgnoreDups(!checked)}
             />
             <ImportOption
+              label={t(
+                'uploadCard.buttons.keepEquipped',
+                'Keep what is equipped here'
+              )}
+              tooltip={
+                keepEquipped
+                  ? t(
+                      'uploadCard.tooltip.keepEquipped',
+                      'Your characters keep the gear they wear here. New gear comes unequipped, except on characters this file adds.'
+                    )
+                  : t(
+                      'uploadCard.tooltip.equipAsInFile',
+                      'Gear is equipped as in this file.'
+                    )
+              }
+              checked={keepEquipped}
+              disabled={isBusy}
+              onChange={setKeepEquipped}
+            />
+            <ImportOption
               label={t('uploadCard.buttons.delWepArtiNotInImport')}
               tooltip={
                 keepWepArtiNotInImport
@@ -736,7 +779,7 @@ export function UploadCard({
               checked={!keepCharNotInImport}
               destructive
               disabled={isBusy}
-              onChange={(checked) => setKeepCharNotInImport(!checked)}
+              onChange={setDelCharChoice}
             />
           </Box>
         )}
@@ -822,6 +865,14 @@ export function UploadCard({
         index={index}
         importedDatabase={importedDatabase}
         removals={importResult && removed(importResult)}
+        options={{
+          ...(ignoreDups && { ignoreDups }),
+          ...(delWepArtiChoice === false && { keepGear: true }),
+          ...((delCharChoice ?? remembered.deleteChars) && {
+            deleteChars: true,
+          }),
+          ...(keepEquipped && { keepEquipped }),
+        }}
         committing={Boolean(committing)}
         disabled={isProcessing || !importState.ready || !importedDatabase}
         onCommitProgress={setCommitting}
@@ -956,6 +1007,7 @@ function GOUploadAction({
   index,
   importedDatabase,
   removals,
+  options,
   committing,
   disabled,
   onCommitProgress,
@@ -965,6 +1017,8 @@ function GOUploadAction({
   index: number
   importedDatabase?: ArtCharDatabase
   removals?: Removals
+  /** Remembered with the database for its next upload */
+  options: DBImportOptions
   committing: boolean
   disabled: boolean
   onCommitProgress: (progress: WorkProgress | null) => void
@@ -997,6 +1051,8 @@ function GOUploadAction({
     )
   const latestDbRef = useRef(database)
   latestDbRef.current = database
+  const optionsRef = useRef(options)
+  optionsRef.current = options
   const mountedRef = useRef(true)
   useEffect(
     () => () => {
@@ -1018,6 +1074,7 @@ function GOUploadAction({
       return
     }
     try {
+      importedDatabase.dbMeta.set({ importOptions: optionsRef.current })
       importedDatabase.takeStorageFrom(database)
       setDatabase(index, importedDatabase)
     } catch (err) {

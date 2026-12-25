@@ -16,6 +16,7 @@ import type {
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { createTheme, ThemeProvider } from '@mui/material'
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -132,8 +133,14 @@ vi.mock('@genshin-optimizer/gi/ui', async (importOriginal) => ({
       </button>
     ) : null
   },
-  WeaponEditor: ({ onClose }: { onClose: () => void }) => (
-    <button type="button" onClick={onClose}>
+  WeaponEditor: ({
+    weaponId,
+    onClose,
+  }: {
+    weaponId: string
+    onClose: () => void
+  }) => (
+    <button type="button" onClick={onClose} data-editing={weaponId}>
       Close editor
     </button>
   ),
@@ -718,6 +725,80 @@ describe('Team optimize weapons dialog: search and quick picks', () => {
     await waitFor(() => expect(card('w_dull')).toBeTruthy())
     for (const id of ['w_flute', 'w_hod', 'w_cool', 'w_dull'])
       expect(ticked(id)).toBe(false)
+  })
+
+  // (what the editor saves)
+  const save = (id: string, change: object) =>
+    act(() => {
+      mocks.inventory = mocks.inventory.map((w) =>
+        (w as { id: string }).id === id ? { ...(w as object), ...change } : w
+      )
+      for (const listener of mocks.listeners) listener()
+    })
+  const edit = (id: string) =>
+    fireEvent.click(
+      within(card(id)!).getByRole('button', { name: 'Edit weapon' })
+    )
+  const editor = () => document.querySelector<HTMLElement>('[data-editing]')
+  const closeEditor = () => fireEvent.click(editor()!)
+
+  it('edits a weapon from its card: a ticked one stays ticked and in the list below level 70', async () => {
+    Element.prototype.scrollIntoView = () => {}
+    await open()
+    edit('w_fav')
+    expect(editor()!.dataset['editing']).toBe('w_fav')
+    save('w_fav', { level: 60 })
+    // (off the list while below level 70 and not ticked for it: its editor stays open)
+    expect(editor()).toBeTruthy()
+    closeEditor()
+    expect(editor()).toBeNull()
+    await waitFor(() => expect(card('w_fav')).toBeTruthy())
+    expect(ticked('w_fav')).toBe(true)
+    expect(card('w_fav')!.textContent).toContain('Lv. 60')
+  })
+
+  it('leaves an unticked weapon unticked after an edit, and nothing changes when the editor is only looked at', async () => {
+    Element.prototype.scrollIntoView = () => {}
+    await open({ excludedWeapons: ['w_fav'] })
+    const looks = card('w_azure')!.className
+    edit('w_azure')
+    closeEditor()
+    expect(card('w_azure')!.className).toBe(looks)
+    edit('w_fav')
+    save('w_fav', { refinement: 5 })
+    closeEditor()
+    expect(ticked('w_fav')).toBe(false)
+    expect(card('w_fav')!.textContent).toContain('R5')
+  })
+
+  it('takes a weapon deleted in its editor off the list', async () => {
+    await open()
+    edit('w_fav')
+    act(() => {
+      mocks.inventory = mocks.inventory.filter(
+        (w) => (w as { id: string }).id !== 'w_fav'
+      )
+      for (const listener of mocks.listeners) listener()
+    })
+    closeEditor()
+    expect(editor()).toBeNull()
+    expect(card('w_fav')).toBeNull()
+    expect(card('w_azure')).toBeTruthy()
+  })
+
+  it('shows all about a weapon over its picture or name', async () => {
+    await open()
+    // (jsdom has no PointerEvent: its pointerType set by hand)
+    fireEvent(
+      within(card('w_fav')!).getByText('FavoniusSword'),
+      Object.assign(new MouseEvent('pointerover', { bubbles: true }), {
+        pointerType: 'mouse',
+      })
+    )
+    const tip = await screen.findByRole('tooltip')
+    // juanlab: "Lv." è tradotto (ui:levelShort) nei dettagli dell'arma: si controlla il livello
+    expect(tip.textContent).toContain('90/90')
+    expect(tip.textContent).toContain('FavoniusSword')
   })
 
   it('adds a weapon from a group: its picker is drawn once opened, and the new one (a 3★ here) shows ticked, in view and lit', async () => {
