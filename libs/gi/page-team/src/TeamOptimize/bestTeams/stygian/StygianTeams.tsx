@@ -1,12 +1,13 @@
-// juanlab: three teams for Stygian Onslaught, the mode of the dialog: the season's bosses, the choices, the search
+// juanlab: three teams for Stygian Onslaught, the content of their page: the season's bosses, the choices, the search
 
+import { useBottomBar } from '@genshin-optimizer/common/ui'
 import type { StygianBoss } from '@genshin-optimizer/engine/fight'
 import { stygianDifficulties } from '@genshin-optimizer/engine/fight'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { stygianBossTitle } from '@genshin-optimizer/gi/ui'
 import { Alert, Box, Button, Skeleton, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRunFinish } from '../../motion'
 import {
@@ -15,12 +16,12 @@ import {
   hairline,
   insetSx,
   Segmented,
+  tokens,
   type,
 } from '../../ui'
 import { CharacterPicker } from '../CharacterPicker'
 import { PoolButtons } from '../ChoiceFields'
 import { characterName } from '../characterName'
-import { DialogContent } from '../DialogShell'
 import { PoolSection } from '../PoolSection'
 import { RollsSelect } from '../RollsSelect'
 import { SearchFooter, useSearchFocus } from '../SearchFooter'
@@ -47,11 +48,8 @@ const ESTIMATES = 0.85
 const NO_ROWS: ThreeOutcome['rows'] = []
 
 interface Props {
-  /** Else it renders nothing, and keeps what it has */
-  shown: boolean
   stored: StoredPrefs
   search: ReturnType<typeof useThreeTeams>
-  onClose: () => void
   /** Saves the teams of the outcome shown: gives their ids; without it there is no Save */
   onSave?: (outcome: ThreeOutcome) => Promise<string[]>
   onOpenTeam?: (teamId: string) => void
@@ -59,29 +57,65 @@ interface Props {
 
 type Shown = NonNullable<ReturnType<typeof seasonShown>>
 
-export function StygianMode(props: Props) {
+export function StygianTeams(props: Props) {
   const { t } = useTranslation('juanlab')
   const [season] = useState(() => seasonShown())
   if (season) return <SeasonMode {...props} season={season} />
-  return props.shown ? (
-    <DialogContent
-      footer={
-        <Button color="inherit" onClick={props.onClose} sx={{ ml: 'auto' }}>
-          {t('bestTeams.cancel')}
-        </Button>
-      }
-    >
-      <EmptyLine>{t('bestTeams.stygian.noSeason')}</EmptyLine>
-    </DialogContent>
-  ) : null
+  return <EmptyLine>{t('bestTeams.stygian.noSeason')}</EmptyLine>
+}
+
+/** What the search does and its buttons stay in sight, at the window's bottom */
+function PageContent({
+  footer,
+  children,
+}: {
+  footer: ReactNode
+  children: ReactNode
+}) {
+  // (Feedback and the like stay above it)
+  const bar = useBottomBar<HTMLDivElement>()
+  return (
+    <>
+      <Box
+        sx={{
+          py: { xs: 1, sm: 1.5 },
+          display: 'flex',
+          flexDirection: 'column',
+          gap: { xs: 1.25, sm: 1.5 },
+        }}
+      >
+        {children}
+      </Box>
+      <Box
+        ref={bar}
+        sx={(theme) => ({
+          position: 'sticky',
+          bottom: 0,
+          zIndex: theme.zIndex.appBar - 1,
+          isolation: 'isolate',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          px: { xs: 1.25, sm: 2 },
+          py: 1,
+          // (narrow: two lines while it searches)
+          minHeight: { xs: 78, sm: 60 },
+          border: hairline,
+          borderRadius: 1,
+          overflow: 'clip',
+          bgcolor: tokens.raised,
+        })}
+      >
+        {footer}
+      </Box>
+    </>
+  )
 }
 
 function SeasonMode({
-  shown,
   stored,
   search: { state, start, stop },
   season: { season, bosses, upcoming },
-  onClose,
   onSave,
   onOpenTeam,
 }: Props & { season: Shown }) {
@@ -112,12 +146,15 @@ function SeasonMode({
   const { results, ...buttons } = useSearchFocus(!!running)
   // the results come into view as a search starts: the choices above fill a phone's screen
   const isRunning = !!running
+  const wasRunning = useRef(isRunning)
   useEffect(() => {
-    if (isRunning) results.current?.scrollIntoView?.({ block: 'start' })
+    // (not where the page opens on a search that goes on)
+    if (isRunning && !wasRunning.current)
+      results.current?.scrollIntoView?.({ block: 'start' })
+    wasRunning.current = isRunning
   }, [isRunning, results])
   const saving = useSaved(outcome, onSave, done?.save)
   const fewId = useId()
-  if (!shown) return null
 
   const canSearch =
     !!choice && library !== undefined && !chosen.failed && !running
@@ -127,7 +164,7 @@ function SeasonMode({
     !few && chosen.available !== undefined && chosen.available < CHARACTERS
   const hasTeams = !!done && rows.some((r) => r.row)
   return (
-    <DialogContent
+    <PageContent
       footer={
         <SearchFooter
           running={
@@ -146,7 +183,6 @@ function SeasonMode({
                 .join(', '),
             })
           }
-          idle={state.kind === 'idle'}
           note={
             <>
               {tooFew ? (
@@ -184,7 +220,6 @@ function SeasonMode({
             setUnfolded(false)
             void start(choice, library)
           }}
-          onClose={onClose}
         />
       }
     >
@@ -278,7 +313,10 @@ function SeasonMode({
         <Box
           ref={results}
           tabIndex={-1}
-          sx={{ outline: 'none', scrollMarginTop: 12 }}
+          sx={{
+            outline: 'none',
+            scrollMarginTop: 'calc(var(--site-header, 57px) + 12px)',
+          }}
         >
           <TrioResults
             rows={rows}
@@ -296,7 +334,7 @@ function SeasonMode({
           />
         </Box>
       )}
-    </DialogContent>
+    </PageContent>
   )
 }
 
@@ -314,7 +352,7 @@ function Labelled({ label, children }: { label: string; children: ReactNode }) {
 function useSaved(
   outcome: ThreeOutcome | undefined,
   onSave: Props['onSave'],
-  /** Of a save from before a closing */
+  /** Of a save from before the page was left */
   before: 'saving' | 'failed' | undefined
 ): ReturnType<typeof useSave> {
   const database = useDatabase()

@@ -20,7 +20,6 @@ import { BestTeamsButton } from './BestTeamsButton'
 import { BestTeamsDialog } from './BestTeamsDialog'
 import type { BestTeamsOutcome, FindBestTeamsArgs } from './search'
 import type { BestTeamRow } from './searchRows'
-import type { ThreeOutcome } from './stygian/types'
 import { built } from './testRuns'
 import { entry, libraryOf, libraryTeam, TEXT, testDatabase } from './testTeams'
 
@@ -307,14 +306,14 @@ export function Dialog({
   onSave,
   team = teamId,
   kqm = true,
-  onSaveThree,
+  onOpenStygian,
   onOpenTeam,
 }: {
   open?: boolean
   team?: string
   kqm?: boolean
   onSave?: (row: BestTeamRow) => void | Promise<void>
-  onSaveThree?: (outcome: ThreeOutcome) => Promise<string[]>
+  onOpenStygian?: () => void
   onOpenTeam?: (teamId: string) => void
 }) {
   return (
@@ -329,7 +328,7 @@ export function Dialog({
             teamId={team}
             kqm={kqm}
             onSave={onSave}
-            onSaveThree={onSaveThree}
+            onOpenStygian={onOpenStygian}
             onOpenTeam={onOpenTeam}
           />
         </DatabaseContext.Provider>

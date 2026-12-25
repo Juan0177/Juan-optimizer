@@ -13,7 +13,7 @@ import type {
   StrNode,
   StrPrioNode,
 } from './type'
-import { constant } from './utils'
+import { constant, customRead } from './utils'
 
 /**
  * Replace nodes with known values with appropriate constants,
@@ -238,7 +238,14 @@ export function constantFolder(
       }
       case 'lookup': {
         const { table, operands } = formula
-        result = perOutcome(foldStr(operands[0], context), ({ value }) => {
+        const index = foldStr(operands[0], context)
+        if (index.operation === 'read') {
+          const constants = (node: AnyNode | undefined) =>
+            node && (map(node, context) as Outcome).value
+          result = timesKey(index.path, table, constants, operands[1])
+          break
+        }
+        result = perOutcome(index, ({ value }) => {
           const selected = table[value!] ?? operands[1]
           if (!selected)
             throw new Error(`Unsupported ${operation} node while folding`)
@@ -434,6 +441,32 @@ function perOutcome(
     return result
   }
   return visit(choice)
+}
+
+/**
+ * A table looked up by a number that is still open (a read): each entry has to be its key times
+ * one factor, and what no entry is for 0. So it is that product, whatever the number will be.
+ */
+function timesKey(
+  path: readonly string[],
+  table: Record<string, AnyNode>,
+  told: (node: AnyNode | undefined) => string | number | undefined,
+  otherwise: AnyNode | undefined
+): OptNode {
+  const values = Object.entries(table).map(
+    ([key, node]) => [Number(key), told(node)] as const
+  )
+  const some = values.find(([key]) => key)
+  const factor = some ? Number(some[1]) / some[0] : 0
+  if (
+    values.some(([key, value]) => key * factor !== value) ||
+    told(otherwise) !== 0
+  )
+    throw new Error(`Not its key times a factor: ${path.join('.')}`)
+  const number = customRead(path)
+  return factor === 1
+    ? number
+    : { operation: 'mul', operands: [number, constant(factor)] }
 }
 
 /** `perOutcome` of several numbers' choices at once (a talent level is a sum of them) */

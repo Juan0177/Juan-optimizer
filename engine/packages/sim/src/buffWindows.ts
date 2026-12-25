@@ -136,6 +136,11 @@ export function windowReader(
 /** A hitlag window's end so far, and the enemy's pause read last (`extendHitlagEnd`) */
 export type HitlagEnd = { end: number; enemyPauseEnd: number }
 
+type Pause = Pick<
+  SimHit,
+  'characterKey' | 't' | 'animationPause' | 'enemyAnimationPause'
+>
+
 /**
  * A hitlag window's end for a character: lengthened by the pauses in it, read in order from the
  * `from`th (the character's own, or the enemy's for an enemy window). Updates `at` and returns it
@@ -143,15 +148,15 @@ export type HitlagEnd = { end: number; enemyPauseEnd: number }
 export function extendHitlagEnd(
   window: SimBuffWindow,
   character: CharacterKey,
-  pauses: readonly Pick<
-    SimHit,
-    'characterKey' | 't' | 'animationPause' | 'enemyAnimationPause'
-  >[],
+  pauses: readonly Pause[],
   from: number,
-  at: HitlagEnd
+  at: HitlagEnd,
+  /** The pauses are in time order: none after the end counts */
+  inOrder = false
 ) {
   for (let i = from; i < pauses.length; i++) {
     const pause = pauses[i]
+    if (inOrder && pause.t >= at.end) break
     if (
       (window.hitlag === 'enemy' || pause.characterKey === character) &&
       pause.t >= window.start &&
@@ -166,4 +171,35 @@ export function extendHitlagEnd(
     }
   }
   return at
+}
+
+/** A play's hitlag windows' ends, once all its pauses are known (`extendHitlagEnd`) */
+export function lengthenedEnds(pauses: readonly Pause[]): WindowEnd {
+  const inOrder = pauses.every((p, i) => !i || pauses[i - 1].t <= p.t)
+  /** The first pause a window can take */
+  const firstIn = ({ start }: SimBuffWindow) => {
+    if (!inOrder) return 0
+    let from = 0
+    let to = pauses.length
+    while (from < to) {
+      const mid = (from + to) >>> 1
+      if (pauses[mid].t < start) from = mid + 1
+      else to = mid
+    }
+    return from
+  }
+  const ends = new Map<SimBuffWindow, Map<CharacterKey, number>>()
+  return (window, character) => {
+    if (!window.hitlag) return window.end
+    let byCharacter = ends.get(window)
+    if (!byCharacter) ends.set(window, (byCharacter = new Map()))
+    let end = byCharacter.get(character)
+    if (end === undefined) {
+      const at = { end: window.end, enemyPauseEnd: -1 }
+      const from = firstIn(window)
+      end = extendHitlagEnd(window, character, pauses, from, at, inOrder).end
+      byCharacter.set(character, end)
+    }
+    return end
+  }
 }

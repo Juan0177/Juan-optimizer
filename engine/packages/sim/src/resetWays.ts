@@ -2,7 +2,13 @@ import { simulateRotation } from './simulate'
 import type { SimulationResult } from './simulationTypes'
 import { likeliest } from './skillResets'
 
-export type RotationSampleOptions = Parameters<typeof simulateRotation>[0]
+export type RotationSampleOptions = Parameters<typeof simulateRotation>[0] & {
+  /**
+   * Of a random kit's samples with a Sacrificial weapon, only these: the first ones or as many
+   * again (another worker plays the others; the first tell whether they count, `resetsCame`)
+   */
+  batch?: 0 | 1
+}
 
 export type RotationSample = NonNullable<SimulationResult['samples']>[number]
 

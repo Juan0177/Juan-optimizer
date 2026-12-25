@@ -933,6 +933,7 @@ export default function TeamBuildWorkspace({
     dataEnemy: team?.enemyOverride,
     kqm: mode === 'kqm' ? (teamOpt.kqm ?? defaultTeamOptKqm) : undefined,
     kqmBuilds: mode === 'kqm' ? kqmShown?.builds : undefined,
+    kqmOverrides,
     evaluation: mode === 'kqm' ? kqmShown?.after : evaluation,
     settings: shownSettings,
     attacks: mode === 'kqm' ? kqmAttacks : teamOpt.attacks,

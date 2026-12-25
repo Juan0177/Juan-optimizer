@@ -1,5 +1,10 @@
 export { actionFrameDefaults, FRAME_ACTIONS } from './actionFrames'
 export {
+  type AttackPart,
+  attackBuffs,
+  joinedAttacks,
+} from './attackParts'
+export {
   chargeFollows,
   leadCharges,
   type UnledCharge,

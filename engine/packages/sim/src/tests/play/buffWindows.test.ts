@@ -1,7 +1,9 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { expect, it } from 'vitest'
 import {
+  extendHitlagEnd,
   isHitlag,
+  lengthenedEnds,
   refKey,
   windowReader,
   windowsValue,
@@ -74,4 +76,44 @@ it('tells a pause from other marks and attacks', () => {
     ['normal', 'hitlag'],
   ])
     expect(isHitlag({ path })).toBe(false)
+})
+
+it('lengthens a hitlag window by the pauses in it, whatever order they come in', () => {
+  const pauses = Array.from({ length: 60 }, (_, i) => ({
+    characterKey: (i % 3 ? 'Varka' : 'Nicole') as CharacterKey,
+    t: i * 2,
+    animationPause: i % 4,
+    enemyAnimationPause: i % 5,
+  }))
+  const mixed = pauses.map((_, i) => pauses[(i * 7) % pauses.length])
+  const windows = (['recipient', 'enemy', undefined] as const).flatMap(
+    (hitlag) =>
+      [-3, 0, 11, 40, 117, 130].map(
+        (start): SimBuffWindow => ({
+          owner: 'team',
+          path: ['team', 'stacks'],
+          start,
+          end: start + 20,
+          value: '1',
+          ...(hitlag && { hitlag }),
+        })
+      )
+  )
+  let longer = 0
+  for (const list of [pauses, mixed]) {
+    const endAt = lengthenedEnds(list)
+    for (const window of windows)
+      for (const key of ['Varka', 'Nicole'] as const) {
+        const { end } = window.hitlag
+          ? extendHitlagEnd(window, key, list, 0, {
+              end: window.end,
+              enemyPauseEnd: -1,
+            })
+          : window
+        expect(endAt(window, key)).toBe(end)
+        expect(endAt(window, key)).toBe(end)
+        if (end > window.end) longer++
+      }
+  }
+  expect(longer).toBeGreaterThan(10)
 })

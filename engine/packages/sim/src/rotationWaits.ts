@@ -10,7 +10,10 @@ export interface RotationWait {
 
 /** What each of the `rotations` a play counts waits for, the longest first */
 export function rotationWaits(
-  { stalls = {}, stallSpans = [] }: SimulationResult,
+  {
+    stalls = {},
+    stallSpans = [],
+  }: Pick<SimulationResult, 'stalls' | 'stallSpans'>,
   rotations: number
 ): RotationWait[] {
   const forStamina = new Map<string, number>()

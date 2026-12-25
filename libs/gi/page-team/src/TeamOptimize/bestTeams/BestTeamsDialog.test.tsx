@@ -20,9 +20,12 @@ import {
   Dialog,
   database,
   findBestTeams,
+  heldSearch,
   loadRotationLibrary,
   MAIN_ROLLS,
+  onClose,
   open,
+  outcome,
   rollSelect,
   rows,
   search,
@@ -429,4 +432,16 @@ it('every control has a name, and the dialog too', async () => {
   for (const details of screen.getAllByRole('button', { name: 'Details' }))
     fireEvent.click(details)
   named()
+})
+
+it('Close ends the dialog, a click outside not while it runs', async () => {
+  const run = heldSearch()
+  await open()
+  fireEvent.click(button('Search'))
+  await waitFor(() => expect(findBestTeams).toHaveBeenCalled())
+  fireEvent.click(document.querySelector('.MuiBackdrop-root')!)
+  expect(onClose).not.toHaveBeenCalled()
+  fireEvent.click(button('Close'))
+  expect(onClose).toHaveBeenCalledTimes(1)
+  await run.end(outcome())
 })

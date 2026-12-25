@@ -312,6 +312,23 @@ describe('the teammates settled for a build', () => {
     expect(searched).toEqual([mate, mate])
   })
 
+  it('are searched again for the CRIT of a holder who keeps its weapon', async () => {
+    const { builds, searched, settling } = teamOf(worn, {})
+    const settledFor = async (critRate_: number) => {
+      const rolls = { critRate_, enerRech_: 0, atk_: 20 - critRate_ }
+      const build = { ...builds[holder]!, rolls }
+      const settled = await settling.settleTeammates(holder, build, builds)
+      return settled?.team[mate]?.rolls.enerRech_
+    }
+    expect(await settledFor(4)).toBeUndefined()
+    expect(searched).toEqual([])
+    expect(await settledFor(3)).toBe(3)
+    // (without a Favonius its CRIT gives nobody Energy)
+    builds[holder]!.weapon = { key: 'IronSting', refinement: 5 }
+    expect(await settledFor(3)).toBeUndefined()
+    expect(searched).toEqual([mate])
+  })
+
   it('are searched again for sets that change the rotation, a little too where it is played with them', async () => {
     const { builds, searched, settling } = teamOf(worn, { slowed: 2 })
     // (no weapon that has to do with Energy)

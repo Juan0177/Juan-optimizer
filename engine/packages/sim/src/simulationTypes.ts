@@ -51,6 +51,8 @@ export interface RotationReactions {
 export interface SimulationResult {
   /** Independent complete runs; hits/actions above describe the first sample. */
   samples?: { probability: number; result: SimulationResult }[]
+  /** A Sacrificial weapon had a chance to reset a Skill in one of the samples (random kits') */
+  resetsCame?: true
   /** The steady-state rotation's hits (the middle of three back-to-back runs), in time order */
   hits: SimHit[]
   /** The extra hits its members' candidate gear would deal (`SimHit.tried`), in no order */

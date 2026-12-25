@@ -10,6 +10,7 @@ import {
   useDBMeta,
   useTeamCounts,
 } from '@genshin-optimizer/gi/db-ui'
+import { useThreeRunning } from '@genshin-optimizer/gi/page-team/stygian-run' // juanlab
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { SIDEBAR_WIDTH, useNavLayout } from '@genshin-optimizer/gi/ui' // juanlab
@@ -17,6 +18,7 @@ import ArticleIcon from '@mui/icons-material/Article'
 import BookIcon from '@mui/icons-material/Book'
 import ConstructionIcon from '@mui/icons-material/Construction'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import Filter3Icon from '@mui/icons-material/Filter3'
 import GroupsIcon from '@mui/icons-material/Groups'
 import MenuIcon from '@mui/icons-material/Menu'
 import PeopleIcon from '@mui/icons-material/People'
@@ -86,6 +88,14 @@ const primaryNav: NavEntry[] = [
     to: '/teams',
     value: 'teams',
     count: <TeamCount />,
+  },
+  // juanlab: i tre team del Regno oscuro
+  {
+    i18Key: 'tabs.stygian',
+    icon: <Filter3Icon />,
+    to: '/stygian',
+    value: 'stygian',
+    count: <StygianSearch />,
   },
 ]
 // reference pages: in the Settings menu on desktop, after the inventory in the mobile drawer
@@ -163,6 +173,33 @@ function TeamCount() {
 function WeaponCount() {
   const database = useDatabase()
   return <NavCount count={useDataManagerKeys(database.weapons).length} />
+}
+
+/** juanlab: un punto finché cerca i tre team, da qualunque pagina */
+function StygianSearch() {
+  // (i testi di juanlab si caricano solo allora: la barra non li aspetta)
+  return useThreeRunning() ? (
+    <Suspense fallback={null}>
+      <SearchDot />
+    </Suspense>
+  ) : null
+}
+function SearchDot() {
+  const { t } = useTranslation('juanlab')
+  return (
+    <Box
+      component="span"
+      role="img"
+      aria-label={t('bestTeams.stygian.searching')}
+      sx={{
+        width: 8,
+        height: 8,
+        flexShrink: 0,
+        borderRadius: '50%',
+        bgcolor: gold,
+      }}
+    />
+  )
 }
 
 function DBChip() {

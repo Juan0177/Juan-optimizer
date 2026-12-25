@@ -1,4 +1,4 @@
-// juanlab: find the best teams, the foot of the dialog's modes: what the search is doing, Stop and Search
+// juanlab: find the best teams, the foot of the dialog and of Stygian Onslaught's page: what the search is doing, Stop and Search
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import { Box, Button, Typography } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
@@ -40,7 +40,7 @@ export function SearchFooter({
   running,
   estimates,
   trying,
-  idle,
+  onCancel,
   note,
   warning,
   finished,
@@ -51,7 +51,6 @@ export function SearchFooter({
   searchButton,
   onStop,
   onSearch,
-  onClose,
 }: {
   /** The search that goes on, if any */
   running?: { progress?: BestTeamsProgress; stopping?: boolean }
@@ -59,8 +58,8 @@ export function SearchFooter({
   estimates?: number
   /** The team it is trying, for a screen reader */
   trying?: string
-  /** Nothing searched yet: the dialog can be left from here too */
-  idle: boolean
+  /** Closes the dialog, while nothing is searched yet */
+  onCancel?: () => void
   /** While nothing runs */
   note: ReactNode
   warning: boolean
@@ -75,7 +74,6 @@ export function SearchFooter({
   searchButton: RefObject<HTMLButtonElement>
   onStop: () => void
   onSearch: () => void
-  onClose: () => void
 }) {
   const { t } = useTranslation('juanlab')
   return (
@@ -136,8 +134,8 @@ export function SearchFooter({
             {t('bestTeams.stop')}
           </Button>
         )}
-        {idle && (
-          <Button key="cancel" color="inherit" onClick={onClose}>
+        {onCancel && (
+          <Button key="cancel" color="inherit" onClick={onCancel}>
             {t('bestTeams.cancel')}
           </Button>
         )}

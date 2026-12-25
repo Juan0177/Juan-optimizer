@@ -1,4 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { createAuraStates } from './auraStates'
+import { sameRef } from './buffWindows'
 import { coreReach } from './coreReach'
 import { createDendroCores } from './dendroCores'
 import { createMoondriftReactions } from './moondriftReactions'
@@ -90,6 +92,7 @@ export function elementalReactions({
     { bountiful }
   )
   const { stellarSwirl, stellarSwirlEnd } = createStellarSwirl(core)
+  const auraStates = createAuraStates(core)
   const { alive, forcedHarmony, tryLunarCrystallize } =
     createMoondriftReactions(core, { elements, members })
 
@@ -663,84 +666,23 @@ export function elementalReactions({
       // reacts (enemy.attack runs after ApplyAttackMods), so the hit itself sees the aura it lands
       // on: a hit that Swirls or melts the Cryo away still counts it, one that freezes the enemy
       // does not count it Frozen yet. Later hits see the aura after the reaction.
-      const auraValues = () => {
-        const frozen = aura('frozen') > ZERO
-        const cryo = aura('cryo') > ZERO || frozen
-        const opens = (set: string) => ctx.opens(hit.characterKey, set)
-        return {
-          cryo: cryo ? 'on' : '',
-          strayer: frozen ? 'frozen' : cryo ? 'cryo' : '',
-          hasStrayer: opens('BlizzardStrayer'),
-          // Lavawalker / Thundersoother (gcsim AuraContains): the enemy affected by Pyro (or
-          // Burning) / Electro
-          lavawalker: opens('Lavawalker')
-            ? aura('pyro') > ZERO || aura('burning') > ZERO
-              ? 'on'
-              : ''
-            : undefined,
-          thundersoother: opens('Thundersoother')
-            ? aura('electro') > ZERO
-              ? 'on'
-              : ''
-            : undefined,
-        }
-      }
+      const own = auraStates.ofHit(ctx, hit)
+      // These attack modifiers belong to this damage event, not the last aura state later
+      // in the frame (ordinary attachments are deferred until damage callbacks).
+      hit.states = [
+        ...(hit.states ?? []).filter((s) => !own.some((a) => sameRef(a, s))),
+        ...own,
+      ]
       // the team's state from now on (after this hit's reaction)
-      const auraStates = () => {
-        const v = auraValues()
-        ctx.state('team', ['resonance', 'ShatteringIce'], v.cryo)
-        if (v.hasStrayer)
-          ctx.state(hit.characterKey, ['BlizzardStrayer', 'state'], v.strayer)
-      }
-      // this hit's own attack modifiers: the aura before its reaction
-      {
-        const v = auraValues()
-        const states: NonNullable<SimHit['states']> = [
-          {
-            owner: 'team',
-            path: ['resonance', 'ShatteringIce'],
-            value: v.cryo,
-          },
-        ]
-        if (v.hasStrayer)
-          states.push({
-            owner: hit.characterKey,
-            path: ['BlizzardStrayer', 'state'],
-            value: v.strayer,
-          })
-        if (v.lavawalker !== undefined)
-          states.push({
-            owner: hit.characterKey,
-            path: ['Lavawalker', 'state'],
-            value: v.lavawalker,
-          })
-        if (v.thundersoother !== undefined)
-          states.push({
-            owner: hit.characterKey,
-            path: ['Thundersoother', 'state'],
-            value: v.thundersoother,
-          })
-        // These attack modifiers belong to this damage event, not the last aura state later
-        // in the frame (ordinary attachments are deferred until damage callbacks).
-        hit.states = [
-          ...(hit.states ?? []).filter(
-            (s) =>
-              !states.some(
-                (a) =>
-                  a.owner === s.owner && a.path.join('.') === s.path.join('.')
-              )
-          ),
-          ...states,
-        ]
-      }
+      const keepStates = () => auraStates.update(ctx, hit.characterKey)
       if (lunarCrystallize && hit.triggersHarmony)
         forcedHarmony(ctx, hit.characterKey)
       shatterCheck(ctx, hit)
-      if (!hit.applies) return auraStates()
+      if (!hit.applies) return keepStates()
       // Physical hits with durability count in their ICD tag too (gcsim), but don't react
       if (hit.element === 'physical') {
         if ((hit.durability ?? 25) > 0) passesIcd(hit)
-        return auraStates()
+        return keepStates()
       }
       const a: Attack = {
         hit,
@@ -748,9 +690,9 @@ export function elementalReactions({
         dur: hit.durability ?? 25,
         reacted: false,
       }
-      if (a.dur <= 0) return auraStates()
+      if (a.dur <= 0) return keepStates()
       hitCores(ctx, a.element, hit.characterKey, coreReach(hit))
-      if (!passesIcd(hit)) return auraStates()
+      if (!passesIcd(hit)) return keepStates()
       // the Polestar Field's stacks: Cryo/Electro applications (0.1 s ICD per member)
       if (
         hit.t < polestarFieldEnd() &&
@@ -765,7 +707,7 @@ export function elementalReactions({
       react(ctx, a)
       // (amplifying and additive reactions flag the hit itself; kits still see them as marks)
       if (hit.reaction) mark(ctx, hit.characterKey, hit.reaction)
-      auraStates()
+      keepStates()
       const application = (before: Record<string, number>) => {
         attachOrRefill(a)
         // (gcsim logs the application before its delay-0 quicken-bloom task runs)

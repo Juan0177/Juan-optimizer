@@ -183,7 +183,7 @@ export function createKqmRunEnergyMoves(
   /** A member's best ranked weapons other than `excluded` that it may take, for a hand-over */
   const otherWeapons = (
     from: CharacterKey,
-    excluded: (key: WeaponKey) => boolean,
+    excluded: (key: WeaponKey, unmet: boolean) => boolean,
     limit = HANDOFF_WEAPONS
   ) => {
     const allowed = weaponsFor(from, builds)
@@ -194,7 +194,7 @@ export function createKqmRunEnergyMoves(
           .filter(
             (o) =>
               !o.compare &&
-              !excluded(o.weapon.key) &&
+              !excluded(o.weapon.key, !!o.unmet) &&
               allowed.some((w) => w.key === o.weapon.key)
           )
           .map((o) => [weaponId(o.weapon), o.weapon])

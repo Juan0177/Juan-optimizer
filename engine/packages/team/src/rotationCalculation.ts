@@ -10,19 +10,18 @@ import type {
   ICachedArtifact,
   TeamOptAttack,
 } from '@genshin-optimizer/gi/db'
-import { UIData, uiDataForTeam } from '@genshin-optimizer/gi/uidata'
-import type { Data, NumNode, ReadNode } from '@genshin-optimizer/gi/wr'
+import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
+import type { Data, NumNode } from '@genshin-optimizer/gi/wr'
 import {
   constant,
-  data as dataNode,
   dataObjForArtifact,
   mergeData,
-  read,
 } from '@genshin-optimizer/gi/wr'
 import { attackSegments } from './attackSegments'
 import { getTeamDataInStates, type TeamDataOverrides } from './data'
 import type { TeamOptMember } from './members'
 import { memberCharacter } from './members'
+import { StatValues } from './statValues'
 import {
   attackDamageOutcomes,
   critRolls,
@@ -72,7 +71,7 @@ interface TeamReads {
     states: States,
     onField: CharacterKey,
     worn: ArtifactData,
-    evaluate: (member: UIData, own: Data) => V
+    evaluate: (member: StatValues, own: Data) => V
   ) => V | undefined
 }
 
@@ -96,8 +95,8 @@ function teamReads(
 ): TeamReads {
   const team = getTeamDataInStates(database, teamId, overrides)
   const { teamData = {}, conditionals } = team ?? {}
-  // By who is on the field: each member's layers of data, its own first
-  const fields = new Map<CharacterKey, Map<CharacterKey, Data[]>>()
+  // By who is on the field
+  const fields = new Map<CharacterKey, Field>()
   const fieldOf = (onField: CharacterKey) => {
     let field = fields.get(onField)
     if (!field) {
@@ -110,12 +109,13 @@ function teamReads(
             true
           )
         : {}
-      field = new Map(
+      const layers = new Map(
         Object.entries(targets).map(([key, { target }]) => [
           key as CharacterKey,
           target.data,
         ])
       )
+      field = { layers, stats: fieldStats(layers) }
       fields.set(onField, field)
     }
     return field
@@ -124,57 +124,76 @@ function teamReads(
     stats: new Map(),
     hits: new Map(),
     evaluate(inputs, characterKey, states, onField, worn, evaluate) {
-      const field = fieldOf(onField)
-      const layers = field.get(characterKey)
-      if (!layers || !conditionals) return undefined
+      const { layers, stats } = fieldOf(onField)
+      const own = layers.get(characterKey)
+      if (!own || !conditionals) return undefined
       // The formulas hold the members' data by reference: these builds and states are put in it
       const now = conditionals(states)
-      const owners = new Map<Data, CharacterKey>()
-      for (const [member, [own]] of field) {
-        owners.set(own, member)
-        Object.assign(own, { conditional: now[member] }, worn[member])
-      }
-      const origin = new UIData(undefined, undefined)
-      const value = evaluate(
-        layers.reduceRight((parent, data) => parent.child(data), origin),
-        layers[0]
-      )
-      collectInputs(origin, owners, inputs)
-      return value
+      for (const [member, [data]] of layers)
+        Object.assign(data, { conditional: now[member] }, worn[member])
+      return evaluate(stats.begin(inputs, own), own[0])
     },
   }
 }
 
-/** What a read went through: missing switches, branch tests and other members' buffs too */
-function collectInputs(
-  data: UIData,
-  owners: Map<Data, CharacterKey>,
-  inputs: Inputs
-) {
-  for (const { operation, path } of data.nodes.keys() as Iterable<
-    ReadNode<number>
-  >) {
-    if (operation !== 'read') continue
-    if (path[0] === 'conditional') inputs.sheets.add(path[1])
-    else if (path[0] === 'art' || path[0] === 'artSet')
-      for (const layer of data.data) {
+/** The team with one member on the field */
+interface Field {
+  /** Each member's layers of data, its own first */
+  layers: ReadonlyMap<CharacterKey, Data[]>
+  stats: ReturnType<typeof fieldStats>
+}
+/** Its members' stats, in one reading after another */
+function fieldStats(layers: Field['layers']) {
+  const owners = new Map([...layers].map(([member, [own]]) => [own, member]))
+  let inputs: Inputs | undefined
+  // (all it goes through: missing switches, branch tests and other members' buffs too)
+  const origin = StatValues.origin((path, below) => {
+    if (path[0] === 'conditional') inputs?.sheets.add(path[1])
+    else
+      for (const layer of below) {
         const member = owners.get(layer)
         if (member)
-          inputs.pieces.set(`${member}|${path.join('.')}`, { member, path })
+          inputs?.pieces.set(`${member}|${path.join('.')}`, { member, path })
       }
+  })
+  return {
+    /** A member's stats in the data as it is now; what is read of its inputs goes to `reads` */
+    begin(reads: Inputs, own: readonly Data[]) {
+      inputs = reads
+      origin.next()
+      return own.reduceRight((under, data) => under.child(data), origin)
+    },
   }
-  for (const child of data.children.values())
-    collectInputs(child, owners, inputs)
 }
 
 /** The snapshots' amounts (`snapshotAdjustments` from stats already worked out: sums of numbers) */
-const amountsOf = ({ premod, total }: SnapshotAdjustments) =>
-  [premod, total].map((level) =>
-    Object.entries(level).map(([stat, node]) => [
-      stat,
-      node && new UIData(undefined, undefined).get(node).value,
-    ])
+const amountsOf = ({ premod, total }: SnapshotAdjustments) => {
+  const sums = StatValues.origin(() => {})
+  return [premod, total].map((level) =>
+    Object.entries(level).map(([stat, node]) => [stat, node && sums.get(node)])
   )
+}
+
+/** `attackLayer` with its stats worked out */
+function attackNumbers(
+  attack: TeamOptAttack,
+  snapshots: SnapshotAdjustments
+): Data {
+  const { premod, total, ...layer } = attackLayer(attack, 'hit', snapshots)
+  const sums = StatValues.origin(() => {})
+  const numbers = (stats: Data['premod']) =>
+    Object.fromEntries(
+      Object.entries(stats ?? {}).map(([stat, node]) => [
+        stat,
+        constant(sums.get(node as NumNode)),
+      ])
+    )
+  return {
+    ...layer,
+    premod: numbers(premod),
+    ...(total && { total: numbers(total) }),
+  }
+}
 
 /** The artifacts' part of the members' data, as a team calculation merges it */
 export const artifactData = (
@@ -356,7 +375,7 @@ export function rotationCalculation(
           statesOf(),
           onField,
           worn,
-          (member) => member.get({ ...read(), path }).value
+          (member) => member.first(path)
         )
         return typeof value === 'number' && Number.isFinite(value)
           ? value
@@ -418,14 +437,18 @@ export function rotationCalculation(
           worn,
           (member, { display }) => {
             const formula = attackFormula(display, attack)
-            const damage = (hitMode: TeamOptAttack['hitMode']) =>
-              formula &&
-              member.get(
-                dataNode(
-                  formula,
-                  attackLayer({ ...attack, hitMode }, hitMode, snapshots)
+            const layer = attackNumbers(attack, snapshots)
+            const damage = (hitMode: 'hit' | 'critHit' | 'avgHit') => {
+              const hit = { ...layer.hit, hitMode: constant(hitMode) }
+              const own = { ...layer, hit }
+              // (one of the rotation's own heals is a formula of this attack alone)
+              return (
+                formula &&
+                (healing?.length ? member.child(own) : member.attack(own)).get(
+                  formula
                 )
-              ).value
+              )
+            }
             return critRolls(damage('hit'), damage('critHit'), damage('avgHit'))
           }
         )

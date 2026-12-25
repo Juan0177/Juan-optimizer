@@ -137,6 +137,8 @@ export interface WeaponApi {
 export interface WeaponHandlers {
   /** Declare the conditionals it windows (they are off outside its windows) */
   declare?(): void
+  /** Whether `onHit` can be about a member's hits of this kind (default: all; see `hitKind`) */
+  hears?(kind: string, by: CharacterKey): boolean
   onHit?(ctx: SimContext, hit: SimHit): void
   onAction?(ctx: SimContext, actor: CharacterKey, action: RotationAction): void
   onSwap?(
@@ -220,6 +222,28 @@ export function clearedShareState(share: number, own: number) {
   return percent >= 100 ? 'max' : percent <= 0 ? '' : `${percent}`
 }
 
+/** What `hitTriggers` tells hits apart by first: damage is one kind, the marks by what they are */
+const hitKind = ({ path }: SimHit) => (path[0].startsWith('_') ? path[0] : '')
+const HEARD: Partial<Record<WeaponTrigger['kind'], string>> = {
+  hit: '',
+  reaction: '_reaction',
+  healed: '_heal',
+  heals: '_heal',
+  hpChange: '_marker',
+}
+/** What the `triggers` of a weapon's holders can be about (`hitTriggers`) */
+const hearsFor =
+  (
+    triggers: readonly WeaponTrigger[],
+    holders: readonly CharacterKey[]
+  ): WeaponHandlers['hears'] =>
+  (kind, by) =>
+    triggers.some(
+      (trigger) =>
+        HEARD[trigger.kind] === kind &&
+        (trigger.kind === 'healed' || holders.includes(by))
+    )
+
 /** Whether `hit` is one of `trigger`'s events for wielder `k` */
 export function hitTriggers(
   trigger: WeaponTrigger,
@@ -281,7 +305,7 @@ export function weaponEffects(
     stack: WeaponApi['stack']
     ready: WeaponApi['ready']
   }
-): Required<WeaponHandlers> {
+): Required<Omit<WeaponHandlers, 'hears'>> {
   const fieldLog: [number, CharacterKey][] = [[0, start]]
   // (asked about now, but for the first frame: the latest swaps first)
   const onFieldAt = (t: number) => {
@@ -347,9 +371,25 @@ export function weaponEffects(
         })
       )
   }
+  /** The handlers for a member's hits of a kind, in their order */
+  const hearing = new Map<string, WeaponHandlers[]>()
+  const handlersOf = (hit: SimHit) => {
+    const kind = hitKind(hit)
+    const key = `${kind} ${hit.characterKey}`
+    let own = hearing.get(key)
+    if (!own) {
+      own = handlers.filter(
+        (h) => h.onHit && (!h.hears || h.hears(kind, hit.characterKey))
+      )
+      hearing.set(key, own)
+    }
+    return own
+  }
   return {
     declare: () => handlers.forEach((h) => h.declare?.()),
-    onHit: (ctx, hit) => handlers.forEach((h) => h.onHit?.(ctx, hit)),
+    onHit: (ctx, hit) => {
+      for (const h of handlersOf(hit)) h.onHit?.(ctx, hit)
+    },
     onAction: (ctx, actor, action) =>
       handlers.forEach((h) => h.onAction?.(ctx, actor, action)),
     onSwap: (t, from, to, ctx) => {
@@ -424,6 +464,7 @@ function timedHandlers(
     declare: () => {
       for (const k of holders) window(k, path, timed.stacks ? '1' : value, 0, 0)
     },
+    hears: hearsFor(timed.on, holders),
     onHit: (ctx, hit) => {
       for (const k of holders)
         if (
@@ -496,6 +537,7 @@ function procHandlers(
       })
   }
   return {
+    hears: hearsFor(proc.on, wielders),
     onHit: (ctx, hit) => {
       for (const k of wielders)
         if (

@@ -1,4 +1,5 @@
-// juanlab: three teams for Stygian Onslaught, the search as the dialog runs it: started, stopped, its results
+// juanlab: three teams for Stygian Onslaught, the search as its page runs it: started, stopped, its results
+import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +13,14 @@ import { inTurn } from '../useBestTeams'
 import { keepThree, keptThree, savingThree } from './keptThree'
 import type { FindThreeTeamsArgs } from './searchThree'
 import { findThreeTeams } from './searchThree'
+import type { ThreeRun } from './threeRun'
+import {
+  beginThree,
+  latestThree,
+  onThree,
+  setThree,
+  stopThree,
+} from './threeRun'
 import type { ThreeOutcome, ThreeProgress } from './types'
 
 /** The mode has no open team: what a team is made from does not depend on where it was opened */
@@ -60,9 +69,11 @@ export type ThreeState =
       made: MadeFrom
       /** The data it was made from is no longer the same */
       changed: boolean
-      /** Its save from before the dialog closed: still under way, or failed since */
+      /** Its save from before the page was left: still under way, or failed since */
       save?: 'saving' | 'failed'
     }
+
+const IDLE: ThreeState = { kind: 'idle' }
 
 /** Stopped before it could start */
 const notStarted = (difficulty: ThreeChoice['difficulty']): ThreeOutcome => ({
@@ -77,30 +88,78 @@ const notStarted = (difficulty: ThreeChoice['difficulty']): ThreeOutcome => ({
   without: [],
 })
 
+type DoneState = Extract<ThreeState, { kind: 'done' }>
+
+/** The latest search's state, else the last finished one's: as a page just opened finds them */
+function stateAtOpening(
+  database: ArtCharDatabase,
+  language: string
+): ThreeState {
+  const run = latestThree()
+  const own = run?.database.deref() === database ? run : undefined
+  if (own?.state.kind === 'running') return own.state
+  const before =
+    own?.state.kind === 'done' && own.language === language
+      ? own.state
+      : keptThree(database, language)
+  if (!before) return own?.state.kind === 'failed' ? own.state : IDLE
+  const { outcome, choice, at, made } = before
+  const saving = !!savingThree(outcome)
+  return {
+    kind: 'done',
+    outcome,
+    choice,
+    at,
+    made,
+    // (what a save has written so far is no change: known once it ends)
+    changed:
+      // (stopped before it started: it has no rows)
+      !!made.data && !saving && made.data !== dataStamp(database, NO_TEAM),
+    ...(saving && { save: 'saving' }),
+  }
+}
+
+/** The data of every result there is for this database, shown or not, and of a search under way */
+export const threeMade = (
+  database: ArtCharDatabase,
+  language: string
+): MadeFrom[] => {
+  const run = latestThree()
+  const kept = keptThree(database, language)?.made
+  return [
+    ...new Set([
+      ...(run?.made && run.database.deref() === database ? [run.made] : []),
+      ...(kept ? [kept] : []),
+    ]),
+  ]
+}
+
 /**
- * One search at a time, with "One team"'s too (`inTurn`); closing the dialog cancels it. A finished one
- * is kept (`keptThree`) and shown again at the next opening
+ * One search at a time, with "One team"'s too (`inTurn`); it goes on with its page left (`threeRun`),
+ * and is shown again at the next opening, as is the last finished one (`keptThree`)
  */
 export function useThreeTeams() {
   const database = useDatabase()
   const { gender } = useDBMeta()
   const { i18n } = useTranslation('charNames_gen')
+  const { language } = i18n
+  /** The latest search's state as last shown */
+  const seen = useRef<ThreeState>()
   const [state, setState] = useState<ThreeState>(() => {
-    const before = keptThree(database, i18n.language)
-    const saving = !!before && !!savingThree(before.outcome)
-    return before
-      ? {
-          kind: 'done',
-          outcome: before.outcome,
-          choice: before.choice,
-          at: before.at,
-          made: before.made,
-          // (what a save has written so far is no change: known once it ends)
-          changed: !saving && before.made.data !== dataStamp(database, NO_TEAM),
-          ...(saving && { save: 'saving' }),
-        }
-      : { kind: 'idle' }
+    seen.current = latestThree()?.state
+    return stateAtOpening(database, language)
   })
+  useEffect(() => {
+    const show = () => {
+      const run = latestThree()
+      if (!run || run.state === seen.current) return
+      seen.current = run.state
+      if (run.database.deref() === database) setState(run.state)
+    }
+    // (it may have gone on between the first drawing and now)
+    show()
+    return onThree(show)
+  }, [database])
   /** The results whose save was under way at opening */
   const [reopened] = useState(() =>
     state.kind === 'done' && state.save ? state : undefined
@@ -125,33 +184,32 @@ export function useThreeTeams() {
       gone = true
     }
   }, [reopened, database])
-  const run = useRef<{ cancelled: boolean; gone: boolean }>()
-  useEffect(
-    () => () => {
-      if (run.current) run.current.cancelled = run.current.gone = true
-    },
-    []
-  )
   const start = useCallback(
     async (choice: ThreeChoice, library: RotationLibrary | null) => {
-      if (run.current && !run.current.gone) return
-      const own = { cancelled: false, gone: false }
-      const { language } = i18n
-      run.current = own
-      const set = (next: ThreeState) => {
-        if (!own.gone) setState(next)
+      const before = latestThree()
+      // (another database's is stopped, or this one would wait for it)
+      if (
+        before?.state.kind === 'running' &&
+        before.database.deref() === database
+      )
+        return
+      const own: ThreeRun = {
+        database: new WeakRef(database),
+        language,
+        cancelled: false,
+        state: { kind: 'running' },
       }
-      set({ kind: 'running' })
+      beginThree(own)
       try {
         await yieldToPage()
-        const found = await inTurn(async () => {
+        const outcome = await inTurn(async () => {
           // (not loaded at opening: tried again)
           const rotations =
             library ?? (own.cancelled ? {} : await loadRotationLibrary())
           // (stopped while it waited: not even a copy of the database is made)
           if (own.cancelled) return undefined
-          const data = dataStamp(database, NO_TEAM)
-          const outcome = await findThreeTeams({
+          own.made = { data: dataStamp(database, NO_TEAM) }
+          return findThreeTeams({
             ...choice,
             database,
             library: rotations,
@@ -159,40 +217,39 @@ export function useThreeTeams() {
             i18n,
             isCancelled: () => own.cancelled,
             onProgress: (progress) =>
-              set({ kind: 'running', progress, stopping: own.cancelled }),
+              setThree(own, {
+                kind: 'running',
+                progress,
+                stopping: own.cancelled,
+              }),
           })
-          return { data, outcome }
         })
         const result = {
-          outcome: found?.outcome ?? notStarted(choice.difficulty),
+          outcome: outcome ?? notStarted(choice.difficulty),
           choice: threeChoiceKey(choice),
           at: performance.now(),
           // (stopped before it started: it has no rows)
-          made: { data: found?.data ?? '' },
+          made: own.made ?? { data: '' },
         }
-        if (found && !found.outcome.interrupted && !own.gone)
+        if (outcome && !outcome.interrupted)
           keepThree(database, { ...result, language })
-        set({
+        setThree(own, {
           kind: 'done',
           ...result,
-          changed: !!found && found.data !== dataStamp(database, NO_TEAM),
-        })
+          changed:
+            !!outcome && result.made.data !== dataStamp(database, NO_TEAM),
+        } satisfies DoneState)
       } catch (e) {
-        if (!own.gone) console.error(e)
-        set({ kind: 'failed' })
+        console.error(e)
+        setThree(own, { kind: 'failed' })
       }
-      own.gone = true
     },
-    [database, gender, i18n]
+    [database, gender, i18n, language]
   )
-  const stop = useCallback(() => {
-    if (run.current) run.current.cancelled = true
-    setState((s) => (s.kind === 'running' ? { ...s, stopping: true } : s))
-  }, [])
   /** The data is found changed since, by a save */
   const markChanged = useCallback(
     () => setState((s) => (s.kind === 'done' ? { ...s, changed: true } : s)),
     []
   )
-  return { state, start, stop, markChanged }
+  return { state, start, stop: stopThree, markChanged }
 }

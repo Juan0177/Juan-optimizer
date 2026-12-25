@@ -101,6 +101,10 @@ const PageCharacters = lazyPage(
 )
 const PageTeams = lazyPage(() => import('@genshin-optimizer/gi/page-teams'))
 const PageTeam = lazyPage(() => import('@genshin-optimizer/gi/page-team'))
+// juanlab: i tre team del Regno oscuro
+const PageStygian = lazyPage(
+  () => import('@genshin-optimizer/gi/page-team/stygian')
+)
 const PageTeamImport = lazyPage(
   () => import('@genshin-optimizer/gi/page-team/import')
 )
@@ -127,6 +131,15 @@ export function preloadInitialRoute() {
       'charNames_gen',
       'statKey_gen',
       'elementalResonance_gen',
+      'keymap',
+    ])
+  } else if (path.startsWith('/stygian')) {
+    void PageStygian.preload()
+    preloadNamespaces([
+      'juanlab',
+      'page_team',
+      'charNames_gen',
+      'stygian',
       'keymap',
     ])
   } else if (path.startsWith('/characters')) {
@@ -179,6 +192,7 @@ const prefetchOrder = [
   PageCharacters,
   PageTeams,
   PageTeam,
+  PageStygian,
   PageArtifacts,
   PageWeapons,
   PageSettings,
@@ -480,6 +494,14 @@ function Content() {
                   }
                 />
               </Route>
+              <Route
+                path="/stygian"
+                element={
+                  <WithGameNamespaces>
+                    <PageStygian />
+                  </WithGameNamespaces>
+                }
+              />
               <Route
                 path="/archive/*"
                 element={

@@ -1,10 +1,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
-  extendHitlagEnd,
   isHitlag,
+  lengthenedEnds,
   refKey,
   type WindowEnd,
   windowReader,
+  windowsValue,
   windowsValueAt,
 } from './buffWindows'
 import { ownerSnapshots } from './ownerSnapshots'
@@ -42,7 +43,7 @@ export function collectBuffRefs(
 export type BuffChanges = ReadonlyMap<number, string>
 
 /** Lists of buffs' states as one object for each distinct one, with its number */
-class ValueLists {
+export class ValueLists {
   private readonly known = new Map<
     BuffValues,
     { number: number; hash: number }
@@ -150,6 +151,7 @@ export function buffStates(
     current,
     allDeclared,
     endAt: knownEnd,
+    values: shared,
   }: {
     /** The members' own states (`SimBuffWindow.offOnly` buffs count only where one is saved) */
     current?: (owner: SimBuffOwner, path: string[]) => string | undefined
@@ -157,24 +159,12 @@ export function buffStates(
     allDeclared?: boolean
     /** A window's end for a member with its hitlag, where the running simulation knows it */
     endAt?: WindowEnd
+    /** The lists of values the other samples have, of the same buffs (`allDeclared`) */
+    values?: ValueLists
   } = {}
 ) {
-  const pauses = sim.hitlagEvents ?? sim.hits.filter(isHitlag)
-  const ends = new Map<SimBuffWindow, Map<CharacterKey, number>>()
-  const lengthenedEnd: WindowEnd = (window, character) => {
-    if (!window.hitlag) return window.end
-    let byCharacter = ends.get(window)
-    if (!byCharacter) ends.set(window, (byCharacter = new Map()))
-    const cached = byCharacter.get(character)
-    if (cached !== undefined) return cached
-    const { end } = extendHitlagEnd(window, character, pauses, 0, {
-      end: window.end,
-      enemyPauseEnd: -1,
-    })
-    byCharacter.set(character, end)
-    return end
-  }
-  const endAt = knownEnd ?? lengthenedEnd
+  const endAt =
+    knownEnd ?? lengthenedEnds(sim.hitlagEvents ?? sim.hits.filter(isHitlag))
   const refs = [...declared]
   if (!allDeclared) collectBuffRefs(sim, refs, new Set(declared.map(refKey)))
   const keys = refs.map(refKey)
@@ -190,7 +180,7 @@ export function buffStates(
   const blank = refs.map(
     (ref, place) => offOnly[place] && !current?.(ref.owner, ref.path)
   )
-  const lists = new ValueLists(refs.length)
+  const lists = shared ?? new ValueLists(refs.length)
 
   /** Buffs that cover a number of hits: their states by the hit's index, the first one's */
   const countedAt = new Map<number, Map<number, string>>()
@@ -222,20 +212,30 @@ export function buffStates(
     { place, windows, read }: (typeof timed)[number],
     member: CharacterKey
   ) => {
-    const frames: number[] = []
+    const on: [start: number, end: number, window: SimBuffWindow][] = []
     for (const w of windows) {
       if (w.recipient && w.recipient !== member) continue
       const end = endAt(w, member)
-      if (end > w.start) frames.push(w.start, end)
+      if (end > w.start) on.push([w.start, end, w])
     }
-    frames.sort((a, b) => a - b)
     const changes: BuffChange[] = []
     let value = ''
-    for (const [i, t] of frames.entries()) {
-      if (t === frames[i - 1]) continue
-      const next = read({ t, characterKey: member })
+    const change = (t: number, next: string) => {
       if (next !== value) changes.push({ t, place, value: (value = next) })
     }
+    // (one after the other: each alone)
+    if (on.every(([start], i) => !i || on[i - 1][1] <= start)) {
+      on.forEach(([start, end, w], i) => {
+        change(start, windowsValue(refs[place].path, [w]))
+        if (on[i + 1]?.[0] !== end) change(end, '')
+      })
+      return changes
+    }
+    const frames: number[] = []
+    for (const [start, end] of on) frames.push(start, end)
+    frames.sort((a, b) => a - b)
+    for (const [i, t] of frames.entries())
+      if (t !== frames[i - 1]) change(t, read({ t, characterKey: member }))
     return changes
   }
   const inOrder = (changes: BuffChange[]) => changes.sort((a, b) => a.t - b.t)

@@ -1,14 +1,21 @@
 import type { RotationEnergy } from '@genshin-optimizer/engine/energy'
-import { fieldFrames } from '@genshin-optimizer/engine/energy'
 import type {
   FrameData,
   RotationMember,
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
-import { rotationWaits, WornGear } from '@genshin-optimizer/engine/sim'
+import { attackBuffs, WornGear } from '@genshin-optimizer/engine/sim'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { TeamDataOverrides } from './data'
+import {
+  energyPlaysApart,
+  KQM_SAMPLES,
+  type KqmPlayed,
+  type KqmReplayInput,
+  kqmPlayParts,
+  kqmPlayTimes,
+} from './kqmPlayed'
 import type { TeamOptMember } from './members'
 import { rotationCalculation, StatReadsKept } from './rotationCalculation'
 import {
@@ -17,7 +24,7 @@ import {
   tabStartsWithoutEnergy,
 } from './teamEnemy'
 import { writtenEnergy } from './writtenEnergy'
-import type { KqmPlayed, KqmReplayInput } from './writtenRotation'
+import type { WrittenOptions } from './writtenRotation'
 import {
   kqmBurstEvery,
   simTeamOf,
@@ -108,7 +115,8 @@ export function writtenKqmReplay({
     onPlay,
     recordMeters = !!onPlay,
     burstEvery = savedBurstEvery,
-    samples = 8,
+    part,
+    samples = KQM_SAMPLES,
   }) => {
     const worn = WornGear.of(gear)
     const playArgs = {
@@ -124,21 +132,68 @@ export function writtenKqmReplay({
       freezeImmune,
       innateAura,
       zeroEnergy,
-      // (builds are compared over the same samples: few tell them apart)
       samples,
       recordMeters,
     }
-    const { played, play, tracked } = simulateWrittenWithPlay(playArgs)
     // (written but nothing to play: an error, not the attacks Team optimize played)
-    if (!played?.sim || !played.attacks)
-      throw new Error(
-        'The written rotation has no actions to play. Check the rotation text.'
+    const playWritten = (args: typeof playArgs & Partial<WrittenOptions>) => {
+      const { played, play, tracked } = simulateWrittenWithPlay(args)
+      if (!played?.sim || !played.attacks)
+        throw new Error(
+          'The written rotation has no actions to play. Check the rotation text.'
+        )
+      return {
+        played,
+        play,
+        counted: played.fromStart ?? played.countedRotations ?? KQM_COUNTED,
+        /** What was asked of the builds so far */
+        asked: () => ({
+          gearAnswers: worn.answers,
+          ...(tracked && {
+            readsStats: true,
+            statsRead: calculate.inputs?.(),
+          }),
+        }),
+      }
+    }
+    type Played = ReturnType<typeof playWritten>
+    // (the ER calculator's inputs as this rotation plays them)
+    const energyOf = ({ played, play, counted }: Played) =>
+      writtenEnergy(
+        played.sim!,
+        counted,
+        playArgs,
+        played.fromStart === undefined,
+        zeroEnergy,
+        play
       )
+    const playEnergy = () => {
+      const own = playWritten({
+        ...playArgs,
+        sacrificial: false,
+        timelineOnly: true,
+      })
+      const seconds = own.played.sim!.frames / 60 / own.counted
+      return {
+        energy: energyOf(own),
+        energyRotationTime: Math.round(seconds * 10) / 10,
+        ...own.asked(),
+      }
+    }
+    if (part === 'energy') return { attacks: {}, ...playEnergy() }
+    // (half of a random kit's samples, where another worker plays the others)
+    const halved =
+      !!part &&
+      kqmPlayParts({ constellations, gear, samples }, keys).includes('again')
+    const whole = playWritten({
+      ...playArgs,
+      ...(halved && { batch: part === 'again' ? 1 : 0 }),
+    })
+    const { played, play, counted } = whole
     warnings?.push(...played.rotation.warnings, ...played.sim.warnings)
     // (per rotation: the hits and time of the 2 counted, averaged, each of them `loops` written
     // rotations, or of those counted from the start; members the simulation has no kit for keep
     // the attacks entered for them)
-    const counted = played.fromStart ?? played.countedRotations ?? KQM_COUNTED
     onPlay?.(played.sim, counted)
     // Keep only current team members' attacks (drops stale ex-members carried from imported teams).
     const attacks: TeamOpt['attacks'] = {}
@@ -149,43 +204,31 @@ export function writtenKqmReplay({
             ...a,
             hits: a.hits / counted,
           }))
-    const stalls = rotationWaits(played.sim, counted).filter(
-      (s) => s.seconds >= 0.3
-    )
-    const energyPlay =
-      !play && keys.some((key) => worn.sacrificial(key))
-        ? simulateWrittenWithPlay({
-            ...playArgs,
-            sacrificial: false,
-            timelineOnly: true,
-          })
-        : { played, play }
-    const energySim = energyPlay.played?.sim ?? played.sim
-    const exactTime = played.sim.frames / 60 / counted
-    const field = fieldFrames(played.sim, keys)
+    const { start, frames, swaps, actions, stalls, stallSpans, resetsCame } =
+      played.sim
     return {
       attacks,
-      rotationTime: Math.round(exactTime * 10) / 10,
-      exactTime,
-      stalls,
-      fieldTime: Object.fromEntries(
-        keys.map((k) => [k, (field.get(k) ?? 0) / 60 / counted])
-      ),
-      // (the ER calculator's inputs as this rotation plays them)
-      energy: writtenEnergy(
-        energySim,
-        counted,
-        playArgs,
-        played.fromStart === undefined,
-        zeroEnergy,
-        energyPlay.play
-      ),
-      ...(energySim !== played.sim && {
-        energyRotationTime:
-          Math.round((energySim.frames / 60 / counted) * 10) / 10,
+      ...kqmPlayTimes(played.sim, counted, keys),
+      ...(halved && {
+        half: {
+          buffs: attackBuffs(played.sim, played.own, played.explicitGear),
+          rotations: counted,
+          sim: {
+            start,
+            frames,
+            swaps,
+            actions,
+            stalls,
+            stallSpans,
+            resetsCame,
+          },
+        },
       }),
-      gearAnswers: worn.answers,
-      ...(tracked && { readsStats: true, statsRead: calculate.inputs?.() }),
+      ...(play || !energyPlaysApart(gear)
+        ? { energy: energyOf(whole), ...whole.asked() }
+        : part
+          ? whole.asked()
+          : playEnergy()),
     }
   }
 }

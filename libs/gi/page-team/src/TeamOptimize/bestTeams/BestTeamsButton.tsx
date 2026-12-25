@@ -1,7 +1,6 @@
 // juanlab: find the best teams, the button in both tabs, its dialog and what saving a row does
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { stygianBossTitle } from '@genshin-optimizer/gi/ui'
 import { Button } from '@mui/material'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -109,15 +108,9 @@ function SavingDialog({
         })
       }
       savedAs={(row) => savedAs(database, row)}
-      onSaveThree={async (outcome) => {
-        const { saveThreeTeams } = await import('./stygian/saveThree.js')
-        return saveThreeTeams(database, outcome, {
-          // (the dialog has the bosses' names loaded)
-          nameOf: (boss, row) =>
-            `${stygianBossTitle(t, boss.id).name}: ${namesOf(row)}`,
-          i18n,
-          gender,
-        })
+      onOpenStygian={() => {
+        onClose()
+        navigate('/stygian')
       }}
       onOpenTeam={(id) => {
         onClose()

@@ -8,7 +8,11 @@ import type {
   TeamSetup,
   writtenKqmReplay,
 } from '@genshin-optimizer/engine/team'
-import { databaseSnapshot } from '@genshin-optimizer/engine/team'
+import {
+  databaseSnapshot,
+  joinedKqmPlay,
+  kqmPlayParts,
+} from '@genshin-optimizer/engine/team'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import {
@@ -442,26 +446,39 @@ export function pooledKqmReplay(
     artifacts: 'team',
     omitTeamAttacks: true,
   })
+  const members = setup.names.map(({ characterKey }) => characterKey)
   let closed = false
   return {
     replay(input: KqmReplayInput) {
       if (closed) return Promise.reject(new TeamOptCancelled())
       if (input.calculate || input.onPlay) return fallback(input)
-      return new Promise<KqmPlayed | undefined>((resolve, reject) => {
-        queue.push({
-          kind: 'play',
-          id: nextId++,
-          runId,
-          snapshot,
-          setup,
-          input,
-          fallback: () => fallback(input),
-          isCancelled: () => closed,
-          resolve,
-          reject,
+      const play = (input: PlayInput) =>
+        new Promise<KqmPlayed | undefined>((resolve, reject) => {
+          queue.push({
+            kind: 'play',
+            id: nextId++,
+            runId,
+            snapshot,
+            setup,
+            input,
+            fallback: () => fallback(input),
+            isCancelled: () => closed,
+            resolve,
+            reject,
+          })
+          schedule(poolSize())
         })
-        schedule(poolSize())
-      })
+      // (side by side: a run often waits for one play alone)
+      const parts = kqmPlayParts(input, members)
+      if (!parts.length) return play(input)
+      return Promise.all(parts.map((part) => play({ ...input, part }))).then(
+        (played) => {
+          const known = played.filter((p) => p !== undefined)
+          return known.length === played.length
+            ? joinedKqmPlay(known)
+            : undefined
+        }
+      )
     },
     close() {
       if (closed) return
