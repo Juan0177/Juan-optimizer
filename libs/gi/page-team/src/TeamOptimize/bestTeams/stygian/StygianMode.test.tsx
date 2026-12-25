@@ -272,6 +272,13 @@ describe('before the search', () => {
     expect(
       screen.getByText(/^Three teams take 12 characters: there are 4/)
     ).toBeTruthy()
+    // (with too few on-field ones, that comes first)
+    fireEvent.click(button('Remove Yelan'))
+    expect(screen.getByText('Choose at least 3 characters')).toBeTruthy()
+    expect(screen.queryByText(/^Three teams take/)).toBeNull()
+    fireEvent.click(button('Add an on-field character'))
+    fireEvent.click(button('pick Yelan'))
+    expect(screen.getByText(/^Three teams take/)).toBeTruthy()
     fireEvent.click(button('All'))
     expect(screen.queryByText(/^Three teams take/)).toBeNull()
   })
@@ -336,9 +343,11 @@ describe('the search', () => {
       })
     )
     expect(screen.getByText('Estimating 3 of 40')).toBeTruthy()
-    expect(
-      screen.getByText('Trying: Chasca, Bennett, Furina, Ororon')
-    ).toBeTruthy()
+    // (the avatars show it, their names are for a screen reader)
+    const names = screen.getByText('Trying: Chasca, Bennett, Furina, Ororon')
+    expect(names.style.position).toBe('absolute')
+    // (the short runs take most of the time: 0.85 × 3 ÷ 40)
+    expect(document.title).toMatch(/^6% · /)
     const time = rowAt(2).getByText('2:15')
     expect(within(time.parentElement!).getByText(TAG)).toBeTruthy()
     expect(rowAt(0).queryByText(TAG)).toBeNull()
@@ -346,6 +355,16 @@ describe('the search', () => {
     // (what it was given cannot be changed under it)
     expect(button('Remove Yelan').disabled).toBe(true)
     expect(mode('Dire · Lv. 110').disabled).toBe(true)
+    act(() =>
+      run.args().onProgress!({
+        stage: 'full',
+        done: 1,
+        total: 3,
+        rows: threeRows(),
+      })
+    )
+    expect(document.title).toMatch(/^90% · /)
+    expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull()
     await run.end(three())
     expect(screen.queryByText(/^Trying/)).toBeNull()
   })

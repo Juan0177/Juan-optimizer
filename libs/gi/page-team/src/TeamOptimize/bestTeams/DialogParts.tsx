@@ -1,5 +1,6 @@
 // juanlab: find the best teams, the dialog's small parts: a labelled control, the progress line
 import { Box, Typography } from '@mui/material'
+import { visuallyHidden } from '@mui/utils'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTitlePrefix } from '../motion'
@@ -40,19 +41,34 @@ export function Field({
 }
 
 /**
- * The whole search's progress: each stage is planned to take half of the time (a full run among the
- * estimates is of their half)
+ * The whole search's progress: the estimates are planned to take this part of the time, half unless
+ * told otherwise (a full run among them is of their part)
  */
-export const shareDone = (p: BestTeamsProgress | undefined) => {
+export const shareDone = (
+  p: BestTeamsProgress | undefined,
+  estimates = 0.5
+) => {
   if (!p?.total) return undefined
   const { done, total } = p.among ?? p
-  return (p.stage === 'full' && !p.among ? 0.5 : 0) + (0.5 * done) / total
+  return p.stage === 'full' && !p.among
+    ? estimates + ((1 - estimates) * done) / total
+    : (estimates * done) / total
 }
 
 /** What the search is doing, and the team it is trying */
-export function Progress({ progress }: { progress?: BestTeamsProgress }) {
+export function Progress({
+  progress,
+  estimates,
+  trying,
+}: {
+  progress?: BestTeamsProgress
+  /** Their part of the time (`shareDone`) */
+  estimates?: number
+  /** The team it is trying, for a screen reader */
+  trying?: string
+}) {
   const { t } = useTranslation('juanlab')
-  const share = shareDone(progress)
+  const share = shareDone(progress, estimates)
   useTitlePrefix(share === undefined ? '…' : `${Math.floor(share * 100)}%`)
   return (
     <Box
@@ -83,6 +99,7 @@ export function Progress({ progress }: { progress?: BestTeamsProgress }) {
           }))}
         />
       )}
+      {trying && <span style={visuallyHidden}>{trying}</span>}
     </Box>
   )
 }

@@ -9,6 +9,7 @@ import { rollChoiceKey } from '../rollChoice'
 import type { RotationLibrary } from '../rotationLibrary'
 import { loadRotationLibrary } from '../rotationLibrary'
 import { inTurn } from '../useBestTeams'
+import { keepThree, keptThree } from './keptThree'
 import type { FindThreeTeamsArgs } from './searchThree'
 import { findThreeTeams } from './searchThree'
 import type { ThreeOutcome, ThreeProgress } from './types'
@@ -74,12 +75,27 @@ const notStarted = (difficulty: ThreeChoice['difficulty']): ThreeOutcome => ({
   without: [],
 })
 
-/** One search at a time, with "One team"'s too (`inTurn`); closing the dialog cancels it */
+/**
+ * One search at a time, with "One team"'s too (`inTurn`); closing the dialog cancels it. A finished one
+ * is kept (`keptThree`) and shown again at the next opening
+ */
 export function useThreeTeams() {
   const database = useDatabase()
   const { gender } = useDBMeta()
   const { i18n } = useTranslation('charNames_gen')
-  const [state, setState] = useState<ThreeState>({ kind: 'idle' })
+  const [state, setState] = useState<ThreeState>(() => {
+    const before = keptThree(database, i18n.language)
+    return before
+      ? {
+          kind: 'done',
+          outcome: before.outcome,
+          choice: before.choice,
+          at: before.at,
+          made: before.made,
+          changed: before.made.data !== dataStamp(database, NO_TEAM),
+        }
+      : { kind: 'idle' }
+  })
   const run = useRef<{ cancelled: boolean; gone: boolean }>()
   useEffect(
     () => () => {
@@ -91,6 +107,7 @@ export function useThreeTeams() {
     async (choice: ThreeChoice, library: RotationLibrary | null) => {
       if (run.current && !run.current.gone) return
       const own = { cancelled: false, gone: false }
+      const { language } = i18n
       run.current = own
       const set = (next: ThreeState) => {
         if (!own.gone) setState(next)
@@ -117,13 +134,18 @@ export function useThreeTeams() {
           })
           return { data, outcome }
         })
-        set({
-          kind: 'done',
+        const result = {
           outcome: found?.outcome ?? notStarted(choice.difficulty),
           choice: threeChoiceKey(choice),
           at: performance.now(),
           // (stopped before it started: it has no rows)
           made: { data: found?.data ?? '' },
+        }
+        if (found && !found.outcome.interrupted && !own.gone)
+          keepThree(database, { ...result, language })
+        set({
+          kind: 'done',
+          ...result,
           changed: !!found && found.data !== dataStamp(database, NO_TEAM),
         })
       } catch (e) {

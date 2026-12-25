@@ -33,7 +33,10 @@ import { useMainRolls, useSearchData } from './useBestTeams'
 
 const noPool: Pool = { companions: [], locked: [], enough: false }
 
-/** What the browser remembers, one for both modes of the dialog: each changes only its own part */
+/**
+ * What the browser remembers, one copy for both modes of the dialog: what they share (the characters,
+ * their constellations, the rolls, and the locks a character takes with it) either may change
+ */
 export function usePrefs() {
   const [prefs, setPrefs] = useState(readPrefs)
   const change = (next: BestTeamsPrefs) => {

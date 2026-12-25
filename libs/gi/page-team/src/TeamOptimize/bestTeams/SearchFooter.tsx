@@ -38,11 +38,14 @@ export function useSearchFocus(running: boolean) {
 
 export function SearchFooter({
   running,
+  estimates,
+  trying,
   idle,
   note,
   warning,
   finished,
   canSearch,
+  low = false,
   describedBy,
   stopButton,
   searchButton,
@@ -52,6 +55,10 @@ export function SearchFooter({
 }: {
   /** The search that goes on, if any */
   running?: { progress?: BestTeamsProgress; stopping?: boolean }
+  /** The estimates' part of the time, if not half */
+  estimates?: number
+  /** The team it is trying, for a screen reader */
+  trying?: string
   /** Nothing searched yet: the dialog can be left from here too */
   idle: boolean
   /** While nothing runs */
@@ -60,6 +67,8 @@ export function SearchFooter({
   /** `useRunFinish` */
   finished: number | undefined
   canSearch: boolean
+  /** The buttons are in line with the note's last line (it has a button of its own) */
+  low?: boolean
   /** The id of what says why it cannot */
   describedBy?: string
   stopButton: RefObject<HTMLButtonElement>
@@ -82,50 +91,73 @@ export function SearchFooter({
                 : 'bestTeams.stageEstimate'
           )}
       </Box>
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        {running ? (
-          <Progress progress={running.progress} />
-        ) : (
-          <Typography
-            component="div"
-            sx={{
-              ...type.label,
-              ...numSx,
-              ...(warning && { color: 'warning.main' }),
-            }}
+      <Box
+        sx={
+          low
+            ? {
+                display: 'flex',
+                flex: 1,
+                minWidth: 0,
+                alignItems: 'flex-end',
+                gap: 1,
+              }
+            : { display: 'contents' }
+        }
+      >
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          {running ? (
+            <Progress
+              progress={running.progress}
+              estimates={estimates}
+              trying={trying}
+            />
+          ) : (
+            <Typography
+              component="div"
+              sx={{
+                ...type.label,
+                ...numSx,
+                ...(warning && { color: 'warning.main' }),
+              }}
+            >
+              {note}
+            </Typography>
+          )}
+        </Box>
+        {running && (
+          <Button
+            key="stop"
+            ref={stopButton}
+            variant="contained"
+            color="secondary"
+            disabled={running.stopping}
+            onClick={onStop}
           >
-            {note}
-          </Typography>
+            {t('bestTeams.stop')}
+          </Button>
         )}
+        {idle && (
+          <Button key="cancel" color="inherit" onClick={onClose}>
+            {t('bestTeams.cancel')}
+          </Button>
+        )}
+        <Button
+          ref={searchButton}
+          variant="contained"
+          disabled={!canSearch}
+          aria-describedby={describedBy}
+          onClick={onSearch}
+          sx={{
+            minWidth: 88,
+            ...(canSearch && giCtaSx),
+          }}
+        >
+          {t('bestTeams.search')}
+        </Button>
       </Box>
       {running && (
-        <Button
-          key="stop"
-          ref={stopButton}
-          variant="contained"
-          color="secondary"
-          disabled={running.stopping}
-          onClick={onStop}
-        >
-          {t('bestTeams.stop')}
-        </Button>
+        <ProgressBeam value={shareDone(running.progress, estimates)} />
       )}
-      {idle && (
-        <Button key="cancel" color="inherit" onClick={onClose}>
-          {t('bestTeams.cancel')}
-        </Button>
-      )}
-      <Button
-        ref={searchButton}
-        variant="contained"
-        disabled={!canSearch}
-        aria-describedby={describedBy}
-        onClick={onSearch}
-        sx={{ minWidth: 88, ...(canSearch && giCtaSx) }}
-      >
-        {t('bestTeams.search')}
-      </Button>
-      {running && <ProgressBeam value={shareDone(running.progress)} />}
       {finished !== undefined && <FinishLight />}
     </>
   )

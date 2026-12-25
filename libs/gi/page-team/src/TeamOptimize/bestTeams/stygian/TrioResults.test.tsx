@@ -12,7 +12,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useState } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { InApp, standInForBrowser } from '../../../tests/openTeam'
@@ -20,6 +20,8 @@ import { DataChanged } from '../keptResult'
 import type { BestTeamRow } from '../searchRows'
 import { TEXT, testDatabase } from '../testTeams'
 import { MainsPicker } from './MainsPicker'
+import { useSave } from './saveAll'
+import { TrioFoot } from './TrioFoot'
 import { TrioResults } from './TrioResults'
 import type { TimedTeam, TrioRow } from './types'
 
@@ -46,6 +48,35 @@ afterEach(cleanup)
 
 const { database } = testDatabase()
 const show = (ui: ReactNode) => render(<InApp database={database}>{ui}</InApp>)
+
+/** The results and, once the search has ended, their foot, as the dialog has them */
+function Trio({
+  total,
+  onSave,
+  saved,
+  ...props
+}: Omit<ComponentProps<typeof TrioResults>, 'ids'> & {
+  total: number | undefined
+  onSave?: () => Promise<string[]>
+  saved?: readonly string[]
+}) {
+  const { rows, running, stale, changed } = props
+  const saving = useSave(rows, onSave, saved)
+  return (
+    <>
+      <TrioResults {...props} ids={saving.ids} />
+      {!running && rows.some((r) => r.row) && (
+        <TrioFoot
+          rows={rows}
+          total={total}
+          stale={stale}
+          changed={changed}
+          saving={onSave && saving}
+        />
+      )}
+    </>
+  )
+}
 
 /** Modelled, modelled, only HP ÷ DPS */
 const SHELL = 1014061
@@ -156,7 +187,7 @@ const described = (el: HTMLElement) =>
 
 describe('a time that is only HP ÷ DPS', () => {
   it('has its tag beside it, in the row and in the total; the modelled ones have none', () => {
-    show(<TrioResults rows={three()} total={335} running={false} />)
+    show(<Trio rows={three()} total={335} running={false} />)
     expect(rows()).toHaveLength(3)
     expect(rowAt(0).queryByText(TAG)).toBeNull()
     expect(rowAt(1).queryByText(TAG)).toBeNull()
@@ -168,13 +199,13 @@ describe('a time that is only HP ÷ DPS', () => {
   })
 
   it('says what it means to the keyboard and to a screen reader too', async () => {
-    show(<TrioResults rows={three()} total={335} running={false} />)
+    show(<Trio rows={three()} total={335} running={false} />)
     const tag = rowAt(2).getByText(TAG).closest<HTMLElement>('[tabindex="0"]')!
     expect(tag.getAttribute('title')).toMatch(/^Mechanics not simulated: /)
   })
 
   it('the Tab key reaches it and shows what it means', async () => {
-    show(<TrioResults rows={three()} total={335} running={false} />)
+    show(<Trio rows={three()} total={335} running={false} />)
     const tag = rowAt(2).getByText(TAG).closest<HTMLElement>('[tabindex="0"]')!
     expect(screen.queryByRole('tooltip')).toBeNull()
     fireEvent.keyDown(document.body, { key: 'Tab' })
@@ -187,7 +218,7 @@ describe('a time that is only HP ÷ DPS', () => {
 
   it('a total of modelled bosses has no tag', () => {
     show(
-      <TrioResults
+      <Trio
         rows={[trioRow(SHELL, 92), trioRow(BLADE, 108)]}
         total={200}
         running={false}
@@ -216,7 +247,7 @@ describe('a time that is only HP ÷ DPS', () => {
         ],
       }),
     ]
-    show(<TrioResults rows={found} total={335} running />)
+    show(<Trio rows={found} total={335} running />)
     expect(rowAt(2).getAllByText(TAG)).toHaveLength(1)
     fireEvent.click(rowAt(2).getByRole('button', { name: 'Details' }))
     const list = within(
@@ -239,7 +270,7 @@ describe('a time that is only HP ÷ DPS', () => {
 
 describe('a boss’s row', () => {
   it('names the boss and its members, and says whether it is beaten in time', () => {
-    show(<TrioResults rows={three()} total={335} running={false} />)
+    show(<Trio rows={three()} total={335} running={false} />)
     expect(
       rowAt(0).getByRole('heading', { name: /^Chimeric Shellspinner/ })
     ).toBeTruthy()
@@ -256,20 +287,20 @@ describe('a boss’s row', () => {
       trioRow(BLADE, 108, { settled: false }),
       trioRow(WOLF, 135),
     ]
-    show(<TrioResults rows={found} total={335} running={false} />)
+    show(<Trio rows={found} total={335} running={false} />)
     expect(rowAt(0).getByText('full calculation')).toBeTruthy()
     expect(rowAt(0).queryByText('quick estimate')).toBeNull()
     expect(rowAt(1).getByText('quick estimate')).toBeTruthy()
     expect(rowAt(1).queryByText('full calculation')).toBeNull()
     expect(totalLine().getByText('quick estimate')).toBeTruthy()
     cleanup()
-    show(<TrioResults rows={three()} total={335} running={false} />)
+    show(<Trio rows={three()} total={335} running={false} />)
     expect(screen.queryByText('quick estimate')).toBeNull()
   })
 
   it('with no team it says so, and there is no total', () => {
     show(
-      <TrioResults
+      <Trio
         rows={[trioRow(SHELL, 92), trioRow(BLADE, 108), without(WOLF)]}
         total={200}
         running={false}
@@ -290,7 +321,7 @@ describe('a boss’s row', () => {
     [{ budgetCut: true }],
   ])('with no team when the search did not end (%o), it is no verdict', (cut) => {
     show(
-      <TrioResults
+      <Trio
         rows={[trioRow(SHELL, 92), without(BLADE), without(WOLF)]}
         total={undefined}
         running={false}
@@ -307,7 +338,7 @@ describe('a boss’s row', () => {
 
   it('the total is the sum of the times shown', () => {
     show(
-      <TrioResults
+      <Trio
         rows={[SHELL, BLADE, WOLF].map((id) => trioRow(id, 120.1))}
         total={360.3}
         running={false}
@@ -319,7 +350,7 @@ describe('a boss’s row', () => {
 
   it('while it runs, one with no team yet is still searched for', () => {
     show(
-      <TrioResults
+      <Trio
         rows={[trioRow(SHELL, 92), trioRow(BLADE, 108), without(WOLF)]}
         total={undefined}
         running
@@ -332,7 +363,7 @@ describe('a boss’s row', () => {
 
   it('an unknown time is a dash with no verdict, and there is no total', () => {
     show(
-      <TrioResults
+      <Trio
         rows={[trioRow(SHELL, 92), trioRow(BLADE, undefined)]}
         total={undefined}
         running={false}
@@ -347,12 +378,7 @@ describe('a boss’s row', () => {
     const found = three()
     found[1] = trioRow(BLADE, 108, { unowned: ['Bennett', 'Furina'] })
     show(
-      <TrioResults
-        rows={found}
-        total={335}
-        running={false}
-        onSave={async () => []}
-      />
+      <Trio rows={found} total={335} running={false} onSave={async () => []} />
     )
     expect(
       rowAt(1).getByText('Bennett: weapon not owned (Favonius Lance)')
@@ -378,7 +404,7 @@ describe('a boss’s row', () => {
         } as BestTeamRow['rotation'],
       }),
     })
-    show(<TrioResults rows={found} total={335} running={false} />)
+    show(<Trio rows={found} total={335} running={false} />)
     expect(rowAt(0).getByText('adapted rotation')).toBeTruthy()
     expect(
       rowAt(0).getByText('Yelan is below the Energy Recharge needed')
@@ -387,7 +413,7 @@ describe('a boss’s row', () => {
   })
 
   it('details: each member’s gear', async () => {
-    show(<TrioResults rows={three()} total={335} running={false} />)
+    show(<Trio rows={three()} total={335} running={false} />)
     const details = rowAt(0).getByRole('button', { name: 'Details' })
     expect(details.getAttribute('aria-expanded')).toBe('false')
     // (three alike: each with its boss)
@@ -401,26 +427,32 @@ describe('a boss’s row', () => {
 describe('what is said of the search', () => {
   it('always that it is an estimate', () => {
     const line = 'An estimate, not a guarantee'
-    show(<TrioResults rows={three()} total={335} running={false} />)
+    show(<Trio rows={three()} total={335} running={false} />)
     expect(screen.getByText(line)).toBeTruthy()
     cleanup()
-    show(<TrioResults rows={[]} total={undefined} running />)
+    show(<Trio rows={[]} total={undefined} running />)
     expect(screen.getByText(line)).toBeTruthy()
+  })
+
+  it('the difficulty they were made for', () => {
+    show(<Trio rows={three()} total={335} running={false} difficulty="dire" />)
+    expect(screen.getByText('Dire · Lv. 110')).toBeTruthy()
   })
 
   it('stopped, out of time, and the mains no team could be made for', () => {
     show(
-      <TrioResults
+      <Trio
         rows={three()}
         total={335}
         running={false}
         interrupted
         budgetCut
+        tried={52}
         without={['HuTao', 'TravelerGeo']}
       />
     )
     expect(screen.getByText(/^Stopped: /)).toBeTruthy()
-    expect(screen.getByText(/^Out of time: /)).toBeTruthy()
+    expect(screen.getByText('Teams tried in the time planned: 52')).toBeTruthy()
     expect(
       screen.getByText('No team possible for: Hu Tao, Lumine · Geo')
     ).toBeTruthy()
@@ -429,7 +461,7 @@ describe('what is said of the search', () => {
   it('the notes come in a status there from the start, and are not put again', () => {
     const at = (running: boolean) => (
       <InApp database={database}>
-        <TrioResults
+        <Trio
           rows={three()}
           total={335}
           running={running}
@@ -444,7 +476,7 @@ describe('what is said of the search', () => {
     view.rerender(at(false))
     const notes = [
       /^Stopped: /,
-      /^Out of time: /,
+      /^Teams tried in the time planned: /,
       'No team possible for: Hu Tao',
     ].map((text) => screen.getByText(text))
     const region = notes[0]!.closest<HTMLElement>('[role="status"]')!
@@ -465,7 +497,7 @@ describe('what is said of the search', () => {
   })
 
   it('no boss covered at all, out of time: no verdict either', () => {
-    show(<TrioResults rows={[]} total={undefined} running={false} budgetCut />)
+    show(<Trio rows={[]} total={undefined} running={false} budgetCut />)
     expect(
       screen.getByText('No team found before the search ended')
     ).toBeTruthy()
@@ -474,7 +506,7 @@ describe('what is said of the search', () => {
 
   it('no boss covered at all: one line, and nothing to save', () => {
     show(
-      <TrioResults
+      <Trio
         rows={[]}
         total={undefined}
         running={false}
@@ -487,27 +519,20 @@ describe('what is said of the search', () => {
 })
 
 describe('Save the 3 teams', () => {
-  it('is off with its reason while a team shown is not settled, and while it runs', () => {
+  it('is off with its reason while a team shown is not settled, and once the builds changed', () => {
     const onSave = vi.fn(async () => [])
     const found = [
       trioRow(SHELL, 92),
       trioRow(BLADE, 108),
       trioRow(WOLF, 135, { settled: false }),
     ]
-    show(
-      <TrioResults rows={found} total={335} running={false} onSave={onSave} />
-    )
+    show(<Trio rows={found} total={335} running={false} onSave={onSave} />)
     expect(off(saveButton())).toBe(true)
     expect(described(saveButton())).toBe('Only full calculations can be saved')
     fireEvent.click(saveButton())
     cleanup()
-    show(<TrioResults rows={three()} total={335} running onSave={onSave} />)
-    expect(off(saveButton())).toBe(true)
-    expect(described(saveButton())).toBe('Can be saved once the search ends')
-    fireEvent.click(saveButton())
-    cleanup()
     show(
-      <TrioResults
+      <Trio
         rows={three()}
         total={335}
         running={false}
@@ -520,8 +545,34 @@ describe('Save the 3 teams', () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
+  it('out of date is said beside it too, once', () => {
+    const at = (over: Partial<ComponentProps<typeof Trio>>) =>
+      show(
+        <Trio
+          rows={three()}
+          total={335}
+          running={false}
+          stale
+          onSave={async () => []}
+          {...over}
+        />
+      )
+    const beside = () =>
+      within(saveButton().parentElement!.parentElement!).queryByText(
+        'Recalculate'
+      )
+    at({})
+    expect(beside()).toBeTruthy()
+    expect(off(saveButton())).toBe(false)
+    cleanup()
+    // (its reason to be off says it)
+    at({ changed: true })
+    expect(beside()).toBeNull()
+    expect(described(saveButton())).toMatch(/^Recalculate before saving/)
+  })
+
   it('is not there without a way to save', () => {
-    show(<TrioResults rows={three()} total={335} running={false} />)
+    show(<Trio rows={three()} total={335} running={false} />)
     expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull()
   })
 
@@ -531,7 +582,7 @@ describe('Save the 3 teams', () => {
     // (a boss without a team has none saved)
     const found = [trioRow(SHELL, 92), without(BLADE), trioRow(WOLF, 135)]
     show(
-      <TrioResults
+      <Trio
         rows={found}
         total={undefined}
         running={false}
@@ -560,7 +611,7 @@ describe('Save the 3 teams', () => {
 
   it('saved before: it opens them, and cannot save them again', () => {
     show(
-      <TrioResults
+      <Trio
         rows={three()}
         total={335}
         running={false}
@@ -581,7 +632,7 @@ describe('Save the 3 teams', () => {
     ['none', []],
   ])('ids that are not one per team (%s) are not these teams’', (_, saved) => {
     show(
-      <TrioResults
+      <Trio
         rows={three()}
         total={335}
         running={false}
@@ -597,18 +648,13 @@ describe('Save the 3 teams', () => {
   it('a new search’s teams are not the ones saved', async () => {
     const onSave = vi.fn(async () => ['a', 'b', 'c'])
     const view = show(
-      <TrioResults rows={three()} total={335} running={false} onSave={onSave} />
+      <Trio rows={three()} total={335} running={false} onSave={onSave} />
     )
     fireEvent.click(saveButton())
     await screen.findByRole('button', { name: 'Saved' })
     view.rerender(
       <InApp database={database}>
-        <TrioResults
-          rows={three()}
-          total={335}
-          running={false}
-          onSave={onSave}
-        />
+        <Trio rows={three()} total={335} running={false} onSave={onSave} />
       </InApp>
     )
     expect(off(saveButton())).toBe(false)
@@ -621,9 +667,7 @@ describe('Save the 3 teams', () => {
       .mockRejectedValueOnce(new Error('full'))
       .mockRejectedValueOnce(new DataChanged())
       .mockResolvedValue(['a', 'b', 'c'])
-    show(
-      <TrioResults rows={three()} total={335} running={false} onSave={onSave} />
-    )
+    show(<Trio rows={three()} total={335} running={false} onSave={onSave} />)
     fireEvent.click(saveButton())
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Teams not saved. Try again.'

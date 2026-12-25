@@ -2640,12 +2640,12 @@
       "alternatives": "Alternative",
       "without": "Nessun team possibile per: {{names}}",
       "stopped": "Interrotta: i migliori team trovati fino a quel momento",
-      "budgetCut": "Tempo esaurito: non tutti i team sono stati provati",
+      "budgetCut": "Team provati nel tempo previsto: {{n}}",
       "save": "Salva i {{n}} team",
       "saveOne": "Salva il team",
-      "saveRunning": "Si salva a ricerca finita",
       "saveEstimate": "Si salvano solo i calcoli completi",
       "saveFailed": "Team non salvati. Riprova.",
+      "otherSeason": "Boss di un’altra stagione",
       "savedTeams": "Salvati come nuovi team",
       "openTeam": "Apri il team"
     }

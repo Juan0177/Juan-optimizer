@@ -154,7 +154,8 @@ export const off = (el: HTMLElement) =>
 export const described = (el: HTMLElement) =>
   document.getElementById(el.getAttribute('aria-describedby') ?? '')
     ?.textContent
-export const stale = () => screen.queryByText('Recalculate')
+/** Said by the results; near Save too, in the foot */
+export const stale = () => screen.queryAllByText('Recalculate')[0] ?? null
 export const bosses = () => screen.getByRole('list', { name: 'Bosses' })
 /** Teams as a save makes them, each with a character that was not there */
 export const makesTeams = (added: CharacterKey[] = []) =>

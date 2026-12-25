@@ -25,6 +25,7 @@ import type { SaveRow } from './SaveButton'
 import { SearchFooter, useSearchFocus } from './SearchFooter'
 import { ShareTeamsButton } from './ShareTeamsButton'
 import type { BestTeamRow } from './searchRows'
+import { keptThree } from './stygian/keptThree'
 import { StygianMode } from './stygian/StygianMode'
 import type { ThreeOutcome } from './stygian/types'
 import { NO_TEAM, useThreeTeams } from './stygian/useThreeTeams'
@@ -47,7 +48,7 @@ interface Props {
   onOpenTeam?: (teamId: string) => void
 }
 
-/** Closing it cancels a running search; a finished one is shown again at the next opening ("One team"'s) */
+/** Closing it cancels a running search; a finished one is shown again at the next opening */
 export function BestTeamsDialog({ open, ...props }: Props & { open: boolean }) {
   if (!open) return null
   return (
@@ -57,19 +58,19 @@ export function BestTeamsDialog({ open, ...props }: Props & { open: boolean }) {
   )
 }
 
-/** A save, after which the results of the other mode that were current still are: it is no change to them */
+/** A save, after which the other results that were current still are: it is no change to them */
 async function keepingCurrent<T>(
   database: ArtCharDatabase,
-  teamId: string,
-  others: readonly (MadeFrom | undefined)[],
+  /** With the open team their data was read from */
+  others: readonly { made?: MadeFrom; teamId: string }[],
   save: () => T | Promise<T>
 ): Promise<T> {
-  if (!others.some((made) => made)) return save()
-  const before = dataStamp(database, teamId)
-  const current = others.filter((made) => made?.data === before)
+  const current = others.flatMap(({ made, teamId }) =>
+    made && made.data === dataStamp(database, teamId) ? [{ made, teamId }] : []
+  )
   const saved = await save()
-  const after = dataStamp(database, teamId)
-  for (const made of current) if (made) made.data = after
+  for (const { made, teamId } of current)
+    made.data = dataStamp(database, teamId)
   return saved
 }
 
@@ -85,6 +86,11 @@ function OpenDialog({ onSave, onSaveThree, ...props }: Props) {
   const one = useSearch(teamId, kqm)
   const three = useThreeTeams()
   const running = [one, three].some(({ state }) => state.kind === 'running')
+  /** Three teams' results: those shown and, after a stopped search, the kept ones before them */
+  const threeMade = () => [
+    { made: madeOf(three), teamId: NO_TEAM },
+    { made: keptThree(database, i18n.language)?.made, teamId: NO_TEAM },
+  ]
   const madeOf = ({ state }: typeof one | typeof three) =>
     state.kind === 'done' ? state.made : undefined
 
@@ -130,10 +136,7 @@ function OpenDialog({ onSave, onSaveThree, ...props }: Props) {
           search={one}
           onSave={
             onSave &&
-            ((row) =>
-              keepingCurrent(database, NO_TEAM, [madeOf(three)], () =>
-                onSave(row)
-              ))
+            ((row) => keepingCurrent(database, threeMade(), () => onSave(row)))
           }
         />
       )}
@@ -169,12 +172,19 @@ function OpenDialog({ onSave, onSaveThree, ...props }: Props) {
                     () =>
                       keepingCurrent(
                         database,
-                        teamId,
                         [
-                          madeOf(one),
+                          { made: madeOf(one), teamId },
                           // (after a stopped search, the kept one is another)
-                          keptResult(database, teamId, kqm, i18n.language)
-                            ?.made,
+                          {
+                            made: keptResult(
+                              database,
+                              teamId,
+                              kqm,
+                              i18n.language
+                            )?.made,
+                            teamId,
+                          },
+                          ...threeMade(),
                         ],
                         () => onSaveThree(outcome)
                       )

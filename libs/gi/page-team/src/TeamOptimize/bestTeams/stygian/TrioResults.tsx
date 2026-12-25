@@ -1,7 +1,10 @@
 // juanlab: three teams for Stygian Onslaught, the results: a boss, its team and its time in each row
 
 import { Fold } from '@genshin-optimizer/common/ui'
-import type { StygianBoss } from '@genshin-optimizer/engine/fight'
+import type {
+  StygianBoss,
+  StygianDifficultyKey,
+} from '@genshin-optimizer/engine/fight'
 import { stygianBossIcons } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -20,33 +23,31 @@ import { BestTeamDetails } from '../BestTeamDetails'
 import { Member } from '../BestTeamRowItem'
 import { characterName } from '../characterName'
 import { Mark, RotationMark, Warnings } from '../RowMarks'
+import { difficultyName } from './difficultyName'
 import { BossTime, HpOverDpsTag } from './HpOverDpsTag'
-import { SaveAll, useSave } from './saveAll'
-import { totalText } from './timeText'
 import type { TrioRow } from './types'
 
 interface Props {
   /** A boss each, in the season's order */
   rows: readonly TrioRow[]
-  /** Undefined: a boss has none. (What is shown is the sum of the times as the rows show them) */
-  total: number | undefined
   /** The search goes on: the rows are those found so far */
   running: boolean
   interrupted?: boolean
   budgetCut?: boolean
+  /** The teams it tried */
+  tried?: number
+  /** The one they were made for, once found: maybe no longer the one chosen */
+  difficulty?: StygianDifficultyKey
   /** Mains no team could be made for */
   without?: readonly CharacterKey[]
   /** Made with another choice than the one shown now, or from data changed since */
   stale?: boolean
+  /** Their bosses are another season's */
+  otherSeason?: boolean
   /** The builds the teams were made from are no longer the same */
   changed?: boolean
-  /** Saves the teams shown: gives their ids, in the rows' order; without it there is no Save */
-  onSave?: () => Promise<string[]>
-  /**
-   * The teams these very `rows` were saved as before (the ids `onSave` gave), and no other search's:
-   * one per row with a team, in the rows' order, else ignored; '' for one no longer there
-   */
-  saved?: readonly string[]
+  /** The teams these very `rows` were saved as (`useSave`): one per row with a team, in their order */
+  ids?: readonly string[]
   onOpenTeam?: (teamId: string) => void
 }
 
@@ -67,26 +68,26 @@ export function TrioResults(props: Props) {
 
 function Results({
   rows,
-  total,
   running,
   interrupted,
   budgetCut,
+  tried = 0,
+  difficulty,
   without = [],
   stale = false,
+  otherSeason = false,
   changed = false,
-  onSave,
-  saved,
+  ids,
   onOpenTeam,
 }: Props) {
-  const { t } = useTranslation(['juanlab', 'charNames_gen'])
+  const { t } = useTranslation(['juanlab', 'charNames_gen', 'page_team'])
   const { gender } = useDBMeta()
-  const saving = useSave(rows, onSave, saved)
   const shown = rows.filter((r) => r.row)
   const notes = running
     ? []
     : [
         interrupted && t('bestTeams.stygian.stopped'),
-        budgetCut && t('bestTeams.stygian.budgetCut'),
+        budgetCut && t('bestTeams.stygian.budgetCut', { n: tried }),
         without.length > 0 &&
           t('bestTeams.stygian.without', {
             names: without.map((k) => characterName(t, k, gender)).join(', '),
@@ -108,6 +109,11 @@ function Results({
         <Typography component="h3" sx={type.title}>
           {t('bestTeams.stygian.results')}
         </Typography>
+        {difficulty && (
+          <Typography component="span" sx={{ ...type.label, ...numSx }}>
+            {difficultyName(t, difficulty)}
+          </Typography>
+        )}
         {/* (there from the start: a screen reader then says what the search ends with) */}
         <Box role="status" sx={{ ...type.label, ...numSx }}>
           {!running &&
@@ -117,6 +123,9 @@ function Results({
               of: rows.length,
             })}
         </Box>
+        {otherSeason && (
+          <Mark tone="warning">{t('bestTeams.stygian.otherSeason')}</Mark>
+        )}
         {stale && (
           <Mark tone="warning" icon={<ReplayRoundedIcon />}>
             {t('bestTeams.stale')}
@@ -143,7 +152,7 @@ function Results({
           sx={{ ...insetSx, m: 0, p: 0, listStyle: 'none', overflow: 'hidden' }}
         >
           {rows.map((r) => {
-            const teamId = r.row && saving.ids?.[shown.indexOf(r)]
+            const teamId = r.row && ids?.[shown.indexOf(r)]
             return (
               <BossRow
                 key={r.boss.id}
@@ -157,28 +166,6 @@ function Results({
               />
             )
           })}
-        </Box>
-      )}
-      {!!shown.length && (
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            columnGap: 2,
-            rowGap: 1,
-            mt: 1.25,
-          }}
-        >
-          <Total rows={rows} total={total} />
-          {onSave && (
-            <SaveAll
-              teams={shown}
-              running={running}
-              changed={changed}
-              saving={saving}
-            />
-          )}
         </Box>
       )}
       <Typography sx={noteSx}>
@@ -456,7 +443,7 @@ function BossName({ boss, id }: { boss: StygianBoss; id: string }) {
 }
 
 /** Whether a time is a full run's against that boss, in words */
-function Certainty({ settled }: { settled: boolean }) {
+export function Certainty({ settled }: { settled: boolean }) {
   const { t } = useTranslation('juanlab')
   return (
     <Mark tone={settled ? 'plain' : 'adapted'}>
@@ -548,42 +535,6 @@ function Alternatives({
           </Box>
         ))}
       </Box>
-    </Box>
-  )
-}
-
-/* ---------- the three together ---------- */
-
-/** The sum of the times, when every boss has one: labelled as the least certain of them */
-function Total({
-  rows,
-  total,
-}: {
-  rows: readonly TrioRow[]
-  total: number | undefined
-}) {
-  const { t } = useTranslation('juanlab')
-  const text = totalText(rows.map((r) => (r.row ? r.seconds : undefined)))
-  if (total === undefined || text === '—') return null
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        columnGap: 1,
-        rowGap: 0.5,
-        ...numSx,
-      }}
-    >
-      <Typography component="span" sx={type.label}>
-        {t('bestTeams.stygian.total')}
-      </Typography>
-      <Typography component="span" sx={type.stat}>
-        {text}
-      </Typography>
-      <HpOverDpsTag bossIds={rows.map((r) => r.boss.id)} />
-      {rows.some((r) => !r.settled) && <Certainty settled={false} />}
     </Box>
   )
 }

@@ -6,7 +6,7 @@ import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { stygianBossTitle } from '@genshin-optimizer/gi/ui'
 import { Alert, Box, Button, Skeleton, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRunFinish } from '../../motion'
 import {
@@ -25,11 +25,15 @@ import { PoolSection } from '../PoolSection'
 import { RollsSelect } from '../RollsSelect'
 import { SearchFooter, useSearchFocus } from '../SearchFooter'
 import type { StoredPrefs } from '../useChoice'
+import { difficultyName } from './difficultyName'
 import { HpOverDpsTag } from './HpOverDpsTag'
+import { savedThree, saveThreeOnce } from './keptThree'
 import { MainsPicker } from './MainsPicker'
 import { MIN_MAINS } from './mainsChoice'
+import { useSave } from './saveAll'
 import type { Season } from './season'
 import { seasonShown } from './season'
+import { TrioFoot } from './TrioFoot'
 import { BossIcon, TrioResults } from './TrioResults'
 import type { ThreeOutcome } from './types'
 import { useThreeChoice } from './useThreeChoice'
@@ -38,6 +42,9 @@ import { threeChoiceKey } from './useThreeTeams'
 
 /** Three teams of four */
 const CHARACTERS = 12
+/** The part of a search its short runs take: about 0.8 with three mains, 0.87 with six (measured) */
+const ESTIMATES = 0.85
+const NO_ROWS: ThreeOutcome['rows'] = []
 
 interface Props {
   /** Else it renders nothing, and keeps what it has */
@@ -87,9 +94,14 @@ function SeasonMode({
   const done = state.kind === 'done' ? state : undefined
   const outcome = done?.outcome
   const rows = outcome?.rows ?? progress?.rows ?? []
+  /** (kept from before a new season) */
+  const otherSeason = !!outcome?.rows.some(
+    ({ boss }) => !bosses.some((b) => b.id === boss.id)
+  )
   const stale =
     !!done &&
     (done.changed ||
+      otherSeason ||
       // (too few mains is another choice; not read yet, it is not known)
       (!!mains && (!choice || threeChoiceKey(choice) !== done.choice)))
   const finished = useRunFinish(
@@ -103,14 +115,17 @@ function SeasonMode({
   useEffect(() => {
     if (isRunning) results.current?.scrollIntoView?.({ block: 'start' })
   }, [isRunning, results])
-  const { save, saved } = useSaved(outcome, onSave)
+  const saving = useSaved(outcome, onSave)
   const fewId = useId()
   if (!shown) return null
 
   const canSearch =
     !!choice && library !== undefined && !chosen.failed && !running
   const few = !!mains && mains.length < MIN_MAINS
-  const tooFew = chosen.available !== undefined && chosen.available < CHARACTERS
+  // (one reason at a time)
+  const tooFew =
+    !few && chosen.available !== undefined && chosen.available < CHARACTERS
+  const hasTeams = !!done && rows.some((r) => r.row)
   return (
     <DialogContent
       footer={
@@ -122,19 +137,43 @@ function SeasonMode({
               progress: progress && { ...progress, rows: [] },
             }
           }
+          estimates={ESTIMATES}
+          trying={
+            progress?.members &&
+            t('bestTeams.stygian.trying', {
+              names: progress.members
+                .map((k) => characterName(t, k, gender))
+                .join(', '),
+            })
+          }
           idle={state.kind === 'idle'}
           note={
-            chosen.failed ? null : chosen.available === undefined ? (
-              <Skeleton width="70%" />
-            ) : (
-              tooFew &&
-              t('bestTeams.stygian.fewCharacters', {
-                n: chosen.available,
-                needed: CHARACTERS,
-              })
-            )
+            <>
+              {hasTeams && (
+                <TrioFoot
+                  rows={rows}
+                  total={outcome?.total}
+                  stale={stale}
+                  changed={!!done?.changed}
+                  saving={onSave && saving}
+                />
+              )}
+              {tooFew ? (
+                <Box sx={{ color: 'warning.main' }}>
+                  {t('bestTeams.stygian.fewCharacters', {
+                    n: chosen.available,
+                    needed: CHARACTERS,
+                  })}
+                </Box>
+              ) : (
+                !hasTeams &&
+                !chosen.failed &&
+                !mains && <Skeleton width="70%" />
+              )}
+            </>
           }
-          warning={tooFew}
+          warning={false}
+          low={hasTeams}
           finished={finished}
           canSearch={canSearch}
           describedBy={few && !running ? fewId : undefined}
@@ -191,19 +230,10 @@ function SeasonMode({
                   value={chosen.difficulty}
                   onChange={chosen.setDifficulty}
                   aria-label={t('page_team:enemy.difficulty', 'Difficulty')}
-                  options={stygianDifficulties.map(({ key, level }) => ({
+                  options={stygianDifficulties.map(({ key }) => ({
                     value: key,
                     disabled: !!running,
-                    label:
-                      key === 'fearless'
-                        ? t('page_team:enemy.fearless', {
-                            defaultValue: 'Fearless · Lv. {{level}}',
-                            level,
-                          })
-                        : t('page_team:enemy.dire', {
-                            defaultValue: 'Dire · Lv. {{level}}',
-                            level,
-                          }),
+                    label: difficultyName(t, key),
                   }))}
                 />
               </Labelled>
@@ -250,30 +280,18 @@ function SeasonMode({
           tabIndex={-1}
           sx={{ outline: 'none', scrollMarginTop: 12 }}
         >
-          {running && (
-            // (its room from the start: the names may take two lines on a phone)
-            <Typography
-              sx={{ ...type.label, minHeight: { xs: 38, sm: 19 }, mb: 0.75 }}
-            >
-              {progress?.members &&
-                t('bestTeams.stygian.trying', {
-                  names: progress.members
-                    .map((k) => characterName(t, k, gender))
-                    .join(', '),
-                })}
-            </Typography>
-          )}
           <TrioResults
             rows={rows}
-            total={outcome?.total}
             running={!!running}
             interrupted={outcome?.interrupted}
             budgetCut={outcome?.budgetCut}
+            tried={outcome?.tried}
+            difficulty={outcome?.difficulty}
             without={outcome?.without}
             stale={stale}
+            otherSeason={otherSeason}
             changed={!!done?.changed}
-            saved={saved}
-            onSave={onSave && save}
+            ids={saving.ids}
             onOpenTeam={onOpenTeam}
           />
         </Box>
@@ -292,35 +310,21 @@ function Labelled({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/**
- * The teams an outcome was saved as, also after a look at the other mode; another outcome has none.
- * One save at a time, and another only once all its teams are gone
- */
-function useSaved(outcome: ThreeOutcome | undefined, onSave: Props['onSave']) {
+/** Saving an outcome's teams, once (`saveThreeOnce`), and those it was saved as, also before a closing */
+function useSaved(
+  outcome: ThreeOutcome | undefined,
+  onSave: Props['onSave']
+): ReturnType<typeof useSave> {
   const database = useDatabase()
-  const [last, setLast] = useState<{ outcome: ThreeOutcome; ids: string[] }>()
-  const pending = useRef(new WeakMap<ThreeOutcome, Promise<string[]>>())
-  const ids =
-    last?.outcome === outcome
-      ? last?.ids.map((id) => (database.teams.get(id) ? id : ''))
-      : undefined
-  const saved = ids?.some((id) => id) ? ids : undefined
-  const save = async () => {
-    if (!outcome || !onSave) return []
-    if (saved) return saved
-    let made = pending.current.get(outcome)
-    if (!made) {
-      made = onSave(outcome)
-        .then((ids) => {
-          setLast({ outcome, ids })
-          return ids
-        })
-        .finally(() => pending.current.delete(outcome))
-      pending.current.set(outcome, made)
-    }
-    return made
-  }
-  return { save, saved }
+  const ids = outcome && savedThree(database, outcome)
+  const { save, state } = useSave(
+    outcome?.rows ?? NO_ROWS,
+    async () =>
+      outcome && onSave ? saveThreeOnce(database, outcome, onSave) : [],
+    ids
+  )
+  // (saved, then all of them deleted: to be saved again)
+  return { save, state: state === 'saved' && !ids ? undefined : state, ids }
 }
 
 /** The season and its three bosses, each with what its time will be */

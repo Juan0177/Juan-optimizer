@@ -55,15 +55,13 @@ export function useSave(
   }
 }
 
-/** All the teams shown, once, when each is settled; else it says why not, in words */
+/** All the teams found, once, when each is settled; else it says why not, in words */
 export function SaveAll({
   teams,
-  running,
   changed,
   saving: { save, state },
 }: {
   teams: readonly TrioRow[]
-  running: boolean
   changed: boolean
   saving: ReturnType<typeof useSave>
 }) {
@@ -72,13 +70,11 @@ export function SaveAll({
   const saved = state === 'saved'
   const why = saved
     ? undefined
-    : running
-      ? t('bestTeams.stygian.saveRunning')
-      : changed
-        ? t('bestTeams.saveStale')
-        : teams.some((r) => !r.settled)
-          ? t('bestTeams.stygian.saveEstimate')
-          : undefined
+    : changed
+      ? t('bestTeams.saveStale')
+      : teams.some((r) => !r.settled)
+        ? t('bestTeams.stygian.saveEstimate')
+        : undefined
   // (never `disabled`: it may have the focus)
   const off = !!why || saved || state === 'saving'
   return (
