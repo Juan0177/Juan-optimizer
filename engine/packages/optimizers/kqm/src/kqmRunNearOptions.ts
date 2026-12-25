@@ -29,7 +29,7 @@ type Team = Partial<Record<CharacterKey, KqmBuild>>
  * best or above it. Their rows then say what they really do.
  */
 export function createKqmRunNearOptions(
-  { builds, rankedMembers, weaponsFor }: KqmRunProblems,
+  { builds, ownBuilds = {}, rankedMembers, weaponsFor }: KqmRunProblems,
   { effort, ownPlays, rankings, searchArtifacts }: KqmRunSearches,
   { settleTeammates, teamScore }: KqmRunSettling,
   { withCatchUp }: KqmRunCatchUp,
@@ -46,7 +46,10 @@ export function createKqmRunNearOptions(
     // (the replay that follows when it is taken: the same play, mostly)
     await ownPlays.of(next, { itself: 'build', toStay: true })
     const changed = changedIn(next)
-    const members = Object.keys(next) as CharacterKey[]
+    // (juanlab: an own member keeps its gear, there is nothing to search)
+    const members = (Object.keys(next) as CharacterKey[]).filter(
+      (k) => !ownBuilds[k]
+    )
     let score: Score | undefined
     for (const ck of [
       ...changed,
