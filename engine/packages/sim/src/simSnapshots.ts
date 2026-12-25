@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { HitlagEnd, WindowEnd } from './buffWindows'
-import { extendHitlagEnd, refKey, windowKey, windowsValue } from './buffWindows'
+import { extendHitlagEnd, refKey, windowsValue } from './buffWindows'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import type {
@@ -27,6 +27,8 @@ type SnapshotRef = {
   windows: SnapshotWindow[]
   /** Its states so far, by value: every snapshot shares them */
   states: Map<string, SharedState>
+  /** Its state while no window is on */
+  off?: SharedState
 }
 type SharedState = { state: BuffState; id: number }
 type SnapshotWindow = {
@@ -35,6 +37,8 @@ type SnapshotWindow = {
   from: number
   /** A hitlag window's end for each character so far (`characterIds`), and the pauses read for it */
   ends: (HitlagEnd & { base: number; read: number; settled: number })[]
+  /** The buff's state while no other window is on */
+  alone?: SharedState
 }
 type BuffState = NonNullable<SimSnapshot['states']>[number]
 
@@ -98,10 +102,12 @@ export function createSimSnapshots(
   }
   let windowsIndexed = 0
   let hitsIndexed = 0
-  const indexStates = (hit: SimHit) => {
-    for (const s of hit.states ?? [])
-      if (!s.path[1]?.startsWith('_')) refOf(refKey(s), s)
+  const indexStates = (states: SimHit['states'] = []) => {
+    for (const s of states) if (!s.path[1]?.startsWith('_')) refOf(refKey(s), s)
   }
+  /** The last hit's states as they were read, and how many */
+  let landing: SimHit['states']
+  let landingRead = 0
   let stateIds = 0
   const stateOf = (ref: SnapshotRef, value: string) => {
     let known = ref.states.get(value)
@@ -208,10 +214,10 @@ export function createSimSnapshots(
     for (; windowsIndexed < windows.length; windowsIndexed++) {
       const w = windows[windowsIndexed]
       if (w.path[1]?.startsWith('_')) continue
-      const ref = refOf(windowKey(w), w)
+      const ref = refOf(refKey(w), w)
       let from = outOfOrder ? 0 : hits.length
       while (from > 0 && hits[from - 1].t >= w.start) from--
-      const added = { window: w, from, ends: [] }
+      const added: SnapshotWindow = { window: w, from, ends: [] }
       ref.all.push(added)
       ref.windows.push(added)
       byWindow.set(w, added)
@@ -229,6 +235,23 @@ export function createSimSnapshots(
           enemyPauseEnd: -1,
         }).end
   }
+  /** The buffs of the sheets that a stat reads, as long as there are no more of either */
+  const bySheets = new WeakMap<
+    ReadonlySet<string>,
+    { sheets: number; buffs: number; refs: SnapshotRef[] }
+  >()
+  const refsOf = (sheets: ReadonlySet<string>) => {
+    let own = bySheets.get(sheets)
+    if (own?.sheets !== sheets.size || own.buffs !== refs.length) {
+      own = {
+        sheets: sheets.size,
+        buffs: refs.length,
+        refs: refs.filter(({ path }) => sheets.has(path[0])),
+      }
+      bySheets.set(sheets, own)
+    }
+    return own.refs
+  }
   /** `sheets`: only these sheets' states; `own`: states that no window tells */
   const snapshotAt = (
     t: number,
@@ -241,23 +264,36 @@ export function createSimSnapshots(
     update()
     const id = idOf(member)
     // (the last hit may still be landing: the kits give it states as it lands, read again)
-    for (; hitsIndexed < hits.length - 1; hitsIndexed++)
-      indexStates(hits[hitsIndexed])
-    if (hits.length) indexStates(hits[hits.length - 1])
+    for (; hitsIndexed < hits.length - 1; hitsIndexed++) {
+      indexStates(hits[hitsIndexed].states)
+      landing = undefined
+    }
+    const last = hits.at(-1)?.states
+    if (last && (last !== landing || last.length !== landingRead)) {
+      indexStates(last)
+      landing = last
+      landingRead = last.length
+    }
     const known: SharedState[] = []
     // (an earlier frame than the windows left out)
     const everything = t < overUntil
-    for (const ref of refs) {
-      if (sheets && !sheets.has(ref.path[0])) continue
-      let on: SimBuffWindow[] | undefined
+    for (const ref of sheets ? refsOf(sheets) : refs) {
+      let on: SnapshotWindow | undefined
+      let several: SimBuffWindow[] | undefined
       let over = false
       for (const w of everything ? ref.all : ref.windows)
         if (isOn(w, member, id, t)) {
-          if (on) on.push(w.window)
-          else on = [w.window]
+          if (several) several.push(w.window)
+          else if (on) several = [on.window, w.window]
+          else on = w
         } else if (!everything && isOver(w, t)) over = true
       if (over) ref.windows = ref.windows.filter((w) => !isOver(w, t))
-      known.push(stateOf(ref, on ? windowsValue(ref.path, on) : ''))
+      if (several) known.push(stateOf(ref, windowsValue(ref.path, several)))
+      else if (on)
+        known.push(
+          (on.alone ??= stateOf(ref, windowsValue(ref.path, [on.window])))
+        )
+      else known.push((ref.off ??= stateOf(ref, '')))
     }
     for (const state of own ?? []) {
       const ref = refOf(refKey(state), state)

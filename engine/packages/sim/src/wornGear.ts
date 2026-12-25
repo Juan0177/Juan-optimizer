@@ -20,6 +20,19 @@ export type GearAnswers = Partial<
 
 const SETS: ReadonlySet<string> = new Set(allArtifactSetKeys)
 
+/** The questions of one kind, by item: every hit asks some, and there are a few hundred */
+const questionsOf = (ending: string) => {
+  const made = new Map<string, string>()
+  return (item: string) => {
+    let question = made.get(item)
+    if (!question) made.set(item, (question = `${item}${ending}`))
+    return question
+  }
+}
+const fourOf = questionsOf('#4')
+const hitsOf = questionsOf('!')
+const refinementsOf = questionsOf('@')
+
 const refinementOf = (gear: SimGear | undefined) =>
   Math.min(5, Math.max(1, gear?.refinement ?? 1))
 
@@ -102,10 +115,13 @@ export class WornGear {
     return (own[question] ??= answer())
   }
   private ask(member: CharacterKey, question: string) {
-    return this.record(
-      member,
-      question,
-      () => answerOf(this.gear[member], question) === true
+    return (
+      this.answers[member]?.[question] ??
+      this.record(
+        member,
+        question,
+        () => answerOf(this.gear[member], question) === true
+      )
     )
   }
 
@@ -114,7 +130,8 @@ export class WornGear {
     return this.ask(member, weapon) === true
   }
   wearsSet(member: CharacterKey, set: string, pieces = 4) {
-    return this.ask(member, `${set}#${pieces}`) === true
+    const question = pieces === 4 ? fourOf(set) : `${set}#${pieces}`
+    return this.ask(member, question) === true
   }
   /**
    * `wears` (`<set>#<pieces>`: `wearsSet`) not noted: for an effect that is followed both ways and
@@ -138,12 +155,12 @@ export class WornGear {
       : undefined
   }
   strikes(member: CharacterKey, item: string) {
-    return this.ask(member, `${item}!`) === true
+    return this.ask(member, hitsOf(item)) === true
   }
   /** The refinement the weapon is played at: the one held, or the candidate's */
   refinement(member: CharacterKey, weapon: string) {
     const own = this.gear[member]
-    return this.record(member, `${weapon}@`, () =>
+    return this.record(member, refinementsOf(weapon), () =>
       own?.weapon === weapon
         ? refinementOf(own)
         : (own?.candidates?.refinements?.[weapon] ?? refinementOf(own))

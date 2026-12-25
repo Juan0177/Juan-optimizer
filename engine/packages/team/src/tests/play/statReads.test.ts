@@ -23,7 +23,8 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
-import { read } from '@genshin-optimizer/gi/wr'
+import type { Data } from '@genshin-optimizer/gi/wr'
+import { percent, read } from '@genshin-optimizer/gi/wr'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TeamDataOverrides } from '../../data'
 import { getTeamDataWith } from '../../data'
@@ -132,9 +133,10 @@ describe("a play's stat reads", () => {
   }
 
   it.each([
-    ['the same weapons', false],
-    ['another weapon in between', true],
-  ])('are those of each set of builds: %s', (_, weapons) => {
+    ['the same weapons', false, false],
+    ['another weapon in between', true, false],
+    ["given as their stats' amounts", true, true],
+  ])('are those of each set of builds: %s', (_, weapons, amounts) => {
     const shared = new StatReadsKept()
     const sets = [builds(), builds(), builds()]
     // (one member's build in common with the first)
@@ -151,7 +153,7 @@ describe("a play's stat reads", () => {
     )!
     for (const [i, at] of [0, 1, 0, 2, 3, 1, 0].entries()) {
       const overrides: TeamDataOverrides = {
-        arts: sets[at],
+        arts: amounts ? artifactData(sets[at]) : sets[at],
         mainStatAssumptionLevel: 0,
         weapons: weapons && i % 2 ? { HuTao: other } : {},
       }
@@ -167,6 +169,36 @@ describe("a play's stat reads", () => {
           expect(calculate(stat[0], stat[1], stat[2], onField)).toBe(
             anew(overrides, stat, onField)
           )
+    }
+  })
+
+  it('are those of the buffs on, asked with one list for the same buffs, as a play does', () => {
+    const lists = new Map<string, States>()
+    const listOf = (states: States) => {
+      const key = JSON.stringify(states)
+      return lists.get(key) ?? lists.set(key, states).get(key)!
+    }
+    const shared = new StatReadsKept()
+    for (const arts of [builds(), builds()]) {
+      const overrides = { arts, mainStatAssumptionLevel: 0 }
+      const calculate = rotationCalculation(
+        database,
+        teamId,
+        'F',
+        overrides,
+        shared
+      )
+      const values = new Map(
+        reads.map((stat) => [stat, anew(overrides, stat, 'HuTao')])
+      )
+      for (const stat of [...reads, ...[...reads].reverse(), ...reads]) {
+        const [member, path, states] = stat
+        const statesOf = (sheets?: ReadonlySet<string>) =>
+          listOf(states.filter((s) => !sheets || sheets.has(s.path[0])))
+        expect(calculate.read!(member, path, statesOf, 'HuTao')).toBe(
+          values.get(stat)
+        )
+      }
     }
   })
 
@@ -280,9 +312,22 @@ describe("a play's stat reads", () => {
   })
 
   it('may depend on more in a build given as data', () => {
-    const calculate = rotationCalculation(database, teamId, 'F', {
-      arts: { HuTao: {} },
-    })
-    expect(calculate.inputs()).toBeUndefined()
+    const arts = artifactData(builds())
+    const inputsWith = (HuTao: Data) => {
+      const calculate = rotationCalculation(database, teamId, 'F', {
+        arts: { ...arts, HuTao },
+      })
+      calculate('HuTao', ['total', 'hp'], [], 'HuTao')
+      return calculate.inputs()
+    }
+    expect(inputsWith({})).toBeUndefined()
+    expect(
+      inputsWith({ ...arts.HuTao, premod: { hp_: percent(0.2) } })
+    ).toBeUndefined()
+    // (its stats' amounts alone: as pieces are)
+    expect(hasAmounts(arts, inputsWith(arts.HuTao!)!)).toBe(true)
+    expect(hasAmounts({ ...arts, HuTao: {} }, inputsWith(arts.HuTao!)!)).toBe(
+      false
+    )
   })
 })

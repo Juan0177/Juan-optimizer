@@ -2,9 +2,8 @@ import type { KqmStage, KqmStep } from './kqmTypes'
 
 const STAGES: readonly KqmStage[] = ['find', 'improve', 'rank', 'check']
 const IMPROVE = STAGES.indexOf('improve')
-/** Where each stage starts on a run's line, then the end: as Quick and Full runs spend their time */
-const QUICK = [0, 0.45, 0.67, 0.71, 0.98]
-const FULL = [0, 0.2, 0.7, 0.87, 0.98]
+/** Where each stage starts on a run's line, then the end: as runs spend their time */
+const STARTS = [0, 0.2, 0.7, 0.87, 0.98]
 /** A run that ranks nothing: its rounds only */
 const ROUNDS_ONLY = [0, 0.6, 0.98, 0.98, 0.98]
 
@@ -13,18 +12,16 @@ const ROUNDS_ONLY = [0, 0.6, 0.98, 0.98, 0.98]
  * each part covers a share of what is left of its stage, and a stage once left never comes back.
  */
 export function createKqmRunProgress({
-  full,
   ranks,
   members,
   settling = () => false,
   onStep,
 }: {
-  full: boolean
   ranks: boolean
   /** How many get a build in a round */
   members: number
   /**
-   * Whether a full run is still settling on its contenders: what it ranks and checks then only
+   * Whether the run is still settling on its contenders: what it ranks and checks then only
    * improves the builds, it ranks everything after that
    */
   settling?: () => boolean
@@ -32,12 +29,12 @@ export function createKqmRunProgress({
     step: Omit<KqmStep, 'tried' | 'best'>
   ) => void | Promise<void> | undefined
 }) {
-  const starts = ranks ? (full ? FULL : QUICK) : ROUNDS_ONLY
+  const starts = ranks ? STARTS : ROUNDS_ONLY
   let at = 0
   let from = 0
   let to = 0
   let shown = 0
-  /** Parts still to come while a full run settles: a ranking, its check and a round with everything */
+  /** Parts still to come while the run settles: a ranking, its check and a round with everything */
   const toSettle = (stage: KqmStage, expected: number) =>
     stage === 'rank'
       ? 4

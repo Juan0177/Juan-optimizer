@@ -219,7 +219,7 @@ describe('buff contexts', () => {
     }
   })
 
-  it('tells the switches as without the states of gear that does not count', () => {
+  it('tells the switches as without the buffs of gear that does not count', () => {
     const all = contexts.map(([, context]) => context)
     const select = getTeamDataSelect(
       db,
@@ -243,7 +243,10 @@ describe('buff contexts', () => {
       const { tell } = buffs.where(keep)
       for (const { excluded, states } of all) {
         tell(contextOf({ excluded, states }), numbers, told)
-        const left = select.values({ excluded, states: states.filter(keep) })!
+        const left = select.values({
+          excluded: excluded.filter(keep),
+          states: states.filter(keep),
+        })!
         expect([...told]).toEqual(keys.map((key) => left(key)))
       }
     }

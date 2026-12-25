@@ -17,8 +17,27 @@ const sameNumbers = (a: Int16Array, b: Int16Array) => {
   return true
 }
 
-/** More than there are formulas in a play, or settings (two of them make one number) */
-const MANY = 2 ** 20
+/** The parts that some formulas take of their contexts alone (not `nested`), numbered */
+function partsOf(all: readonly FormulasInContexts[]) {
+  const steps: number[] = []
+  const numbers = new Map<number, number>()
+  const byList = new Map<readonly FormulaPart[], number[]>()
+  for (const { parts } of all) {
+    if (byList.has(parts)) continue
+    const own = parts.map(({ step, nested }) => {
+      if (nested) return -1
+      let number = numbers.get(step)
+      if (number === undefined)
+        numbers.set(step, (number = steps.push(step) - 1))
+      return number
+    })
+    byList.set(parts, own)
+  }
+  return {
+    steps,
+    numbersOf: (parts: readonly FormulaPart[]) => byList.get(parts)!,
+  }
+}
 
 /**
  * Formulas in buff contexts, as steps of `to`: the buffs' switches filled in, and the parts an
@@ -91,9 +110,8 @@ export function contextFiller(
     filler.enter(steps)
   }
   const copy = (formula: number) => filler.copy(formulas[formula])
-  /** The settings' places in an order that has those nearly alike one after another */
-  const placesOf = () => {
-    const places: number[] = []
+  /** The settings in an order that has those nearly alike one after another */
+  const inOrder = () =>
     settings
       .map((_, i) => i)
       .sort((a, b) => {
@@ -102,44 +120,47 @@ export function contextFiller(
           if (own[i] !== other[i]) return own[i] - other[i]
         return 0
       })
-      .forEach((setting, i) => {
-        places[setting] = i
-      })
-    return places
-  }
   return {
     settingOf,
     /** These in their settings, with their parts filled in (little is copied twice) */
     copy(all: readonly FormulasInContexts[]): number[][] {
-      const places = placesOf()
-      const inOrder = <T>(list: readonly T[], settingOf: (of: T) => number) => {
-        const byPlace: T[][] = places.map(() => [])
-        for (const one of list) byPlace[places[settingOf(one)]].push(one)
-        return byPlace.flat()
-      }
-      const parts = new Map<number, number>()
-      for (const { parts: own, settings } of all)
-        for (const { step, slot, nested } of own)
-          if (!nested) parts.set(settings[slot] * MANY + step, -1)
-      const settingOfPart = (key: number) => Math.floor(key / MANY)
-      for (const key of inOrder([...parts.keys()], settingOfPart)) {
-        enter(settingOfPart(key))
-        parts.set(key, copy(key % MANY))
-      }
-      const copied = new Map<FormulasInContexts, number[]>()
-      for (const attack of inOrder(all, ({ settings }) => settings[0])) {
-        const { settings } = attack
-        const own: number[] = []
-        for (const { step, slot, nested } of attack.parts) {
-          if (nested) enter(settings[slot], own)
-          own.push(
-            nested ? copy(step) : parts.get(settings[slot] * MANY + step)!
-          )
+      const order = inOrder()
+      const { steps: partSteps, numbersOf } = partsOf(all)
+      const count = partSteps.length
+      /** By setting and part: its copy there and 1 (0: not wanted, -1: wanted) */
+      const parts = new Int32Array(settings.length * count)
+      const bySetting: number[][] = settings.map(() => [])
+      all.forEach(({ parts: own, settings }, i) => {
+        bySetting[settings[0]].push(i)
+        const numbers = numbersOf(own)
+        for (let j = 0; j < own.length; j++)
+          if (numbers[j] >= 0)
+            parts[settings[own[j].slot] * count + numbers[j]] = -1
+      })
+      for (const setting of order)
+        for (let i = 0; i < count; i++) {
+          if (!parts[setting * count + i]) continue
+          enter(setting)
+          parts[setting * count + i] = copy(partSteps[i]) + 1
         }
-        enter(settings[0], own)
-        copied.set(attack, attack.formulas.map(copy))
-      }
-      return all.map((attack) => copied.get(attack)!)
+      const copied: number[][] = []
+      for (const setting of order)
+        for (const i of bySetting[setting]) {
+          const { formulas, parts: own, settings } = all[i]
+          const numbers = numbersOf(own)
+          const filled: number[] = []
+          own.forEach(({ step, slot, nested }, j) => {
+            if (nested) enter(settings[slot], filled)
+            filled.push(
+              nested
+                ? copy(step)
+                : parts[settings[slot] * count + numbers[j]] - 1
+            )
+          })
+          enter(setting, filled)
+          copied[i] = formulas.map(copy)
+        }
+      return copied
     },
   }
 }

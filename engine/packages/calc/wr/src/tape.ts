@@ -365,6 +365,9 @@ function sortFirst(numbers: Int32Array, count: number) {
   }
 }
 
+/** Which of two numbers has the bit of the `i`-th */
+const half = (i: number) => (i >> 5) & 1
+
 /**
  * Copies formulas from one tape to another with reads filled in. What was copied stays for as long
  * as the reads it takes become the same: only what a change reaches is copied again.
@@ -383,7 +386,7 @@ export class TapeFiller {
   /** How much of `from` it has gone through: its steps and columns */
   private known = 0
   private columns = 0
-  /** By step of `from`: the changing columns it takes, a bit each (from the 33rd on, shared) */
+  /** By step of `from`: the changing columns it takes, two numbers' bits (from the 65th on, shared) */
   private takes = new Int32Array(0)
   /** By step: its copy, and the last round it is known to be right in (-1: none yet) */
   private copied = new Int32Array(0)
@@ -392,7 +395,7 @@ export class TapeFiller {
   private rounds = new Int32Array(0)
   private round = 0
   /** By round: the columns that differ from the current one (as `takes`), and when that was told */
-  private differs = new Int32Array(256)
+  private differs = new Int32Array(512)
   private toldIn = new Int32Array(256)
   private stack = new Int32Array(1024)
   private top = 0
@@ -450,40 +453,48 @@ export class TapeFiller {
       else this.fillColumn(this.columns)
     }
     this.copied = grown(this.copied, from.size)
-    this.takes = grown(this.takes, from.size)
+    this.takes = grown(this.takes, from.size * 2)
     this.rightIn = grown(this.rightIn, from.size)
     this.rightIn.fill(-1, this.known, from.size)
     for (let id = this.known; id < from.size; id++) {
       const start = from.starts[id]
       const end = from.starts[id + 1]
-      let takes = 0
+      const { takes } = this
       if (from.ops[id] === READ) {
         const change = this.changeOf[from.args[start]]
-        if (change >= 0) takes = 1 << (change & 31)
+        if (change >= 0) takes[id * 2 + half(change)] = 1 << (change & 31)
       } else if (from.ops[id] !== CONST)
-        for (let i = start; i < end; i++) takes |= this.takes[from.args[i]]
-      this.takes[id] = takes
+        for (let i = start; i < end; i++) {
+          takes[id * 2] |= takes[from.args[i] * 2]
+          takes[id * 2 + 1] |= takes[from.args[i] * 2 + 1]
+        }
     }
     this.known = from.size
   }
 
-  /** The changing columns that became something else in a round than in the current one */
-  private differsIn(round: number): number {
-    const { round: now, rounds } = this
+  /** Whether a changing column that a step takes became something else than it was in a round */
+  private isChanged(id: number, round: number): boolean {
+    const { round: now, rounds, takes } = this
+    if (!takes[id * 2] && !takes[id * 2 + 1]) return false
     if (this.toldIn.length <= now) {
-      this.differs = grown(this.differs, now + 1)
+      this.differs = grown(this.differs, (now + 1) * 2)
       this.toldIn = grown(this.toldIn, now + 1)
     }
-    if (this.toldIn[round] === now) return this.differs[round]
-    const count = this.changes.length
-    const then = round * count
-    const current = now * count
-    let differs = 0
-    for (let i = 0; i < count; i++)
-      if (rounds[then + i] !== rounds[current + i]) differs |= 1 << (i & 31)
-    this.differs[round] = differs
-    this.toldIn[round] = now
-    return differs
+    const { differs } = this
+    if (this.toldIn[round] !== now) {
+      const count = this.changes.length
+      const then = round * count
+      const current = now * count
+      differs[round * 2] = differs[round * 2 + 1] = 0
+      for (let i = 0; i < count; i++)
+        if (rounds[then + i] !== rounds[current + i])
+          differs[round * 2 + half(i)] |= 1 << (i & 31)
+      this.toldIn[round] = now
+    }
+    return !!(
+      (takes[id * 2] & differs[round * 2]) |
+      (takes[id * 2 + 1] & differs[round * 2 + 1])
+    )
   }
 
   /** A step of `from` in the other tape, with the values given */
@@ -495,12 +506,9 @@ export class TapeFiller {
     const { from, to, copied, rightIn, round: now } = this
     const right = rightIn[id]
     if (right === now) return copied[id]
-    if (right >= 0) {
-      const takes = this.takes[id]
-      if (!takes || !(takes & this.differsIn(right))) {
-        rightIn[id] = now
-        return copied[id]
-      }
+    if (right >= 0 && !this.isChanged(id, right)) {
+      rightIn[id] = now
+      return copied[id]
     }
     const code = from.ops[id]
     let result: number

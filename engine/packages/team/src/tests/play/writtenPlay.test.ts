@@ -7,6 +7,7 @@ import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import type { TeamDataOverrides } from '../../data'
 import { writtenKqmReplay } from '../../kqmReplay'
+import { artifactData, hasAmounts } from '../../rotationCalculation'
 import { simulateWritten, simulateWrittenWithPlay } from '../../writtenRotation'
 import {
   data,
@@ -118,6 +119,18 @@ describe('a written rotation played once for its damage and its energy', () => {
     const settings = { ...args, teamOpt: initTeamOpt() }
     const replay = writtenKqmReplay(settings)!
     const [plain, healthy] = [wearing('critDMG_', 7), wearing('hp_', 25)]
+    const alone = (overrides: TeamDataOverrides) =>
+      writtenKqmReplay(settings)!({ constellations: {}, gear: {}, overrides })
+    // (it says what it read: builds with the same of it play alike)
+    const { statsRead, ...first } = alone(plain)
+    for (const [other, alike] of [
+      [wearing('critRate_', 9), true],
+      [healthy, false],
+    ] as const) {
+      const { statsRead: _, ...play } = alone(other)
+      expect(hasAmounts(artifactData(other.arts), statsRead!)).toBe(alike)
+      expect(JSON.stringify(play) === JSON.stringify(first)).toBe(alike)
+    }
     const plays = [
       plain,
       healthy,
@@ -125,10 +138,13 @@ describe('a written rotation played once for its damage and its energy', () => {
       { ...healthy, bonusStats: { Bennett: { heal_: -0.6 } } },
       healthy,
     ].map((overrides) => {
-      const input = { constellations: {}, gear: {}, overrides }
-      const played = replay(input)
+      const { statsRead: _, ...played } = replay({
+        constellations: {},
+        gear: {},
+        overrides,
+      })
       expect(played.readsStats).toBe(true)
-      expect(played).toEqual(writtenKqmReplay(settings)!(input))
+      expect(played).toEqual({ ...alone(overrides), statsRead: undefined })
       return JSON.stringify(played)
     })
     expect(plays[0]).toBe(plays[2])

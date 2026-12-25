@@ -1,6 +1,12 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { expect, it } from 'vitest'
-import { windowReader, windowsValue, windowsValueAt } from '../../buffWindows'
+import {
+  isHitlag,
+  refKey,
+  windowReader,
+  windowsValue,
+  windowsValueAt,
+} from '../../buffWindows'
 import type { SimBuffWindow, SimHit } from '../../types'
 
 it('matches a scan at snapshot frames, ties, stack caps and recipient hitlag boundaries', () => {
@@ -43,4 +49,29 @@ it('matches a scan at snapshot frames, ties, stack caps and recipient hitlag bou
         expect(windowsValueAt(base.path, list, end, at)).toBe(value)
       }
   }
+})
+
+it("gives a buff's key by its owner and path, also past the keys it keeps", () => {
+  const wrong: string[] = []
+  for (const owner of ['Varka', 'Nicole'])
+    for (let i = 0; i < 6000; i++) {
+      const key = refKey({ owner, path: ['sheet', `${i % 5500}`] })
+      if (key !== `${owner}|sheet.${i % 5500}`) wrong.push(key)
+    }
+  expect(wrong).toEqual([])
+  expect(refKey({ owner: 'Varka', path: ['sheet'] })).toBe('Varka|sheet')
+  expect(refKey({ owner: 'Varka', path: ['sheet', '1', '2'] })).toBe(
+    'Varka|sheet.1.2'
+  )
+})
+
+it('tells a pause from other marks and attacks', () => {
+  expect(isHitlag({ path: ['_marker', 'hitlag'] })).toBe(true)
+  for (const path of [
+    ['_marker'],
+    ['_marker', 'healed'],
+    ['_marker', 'hitlag', '1'],
+    ['normal', 'hitlag'],
+  ])
+    expect(isHitlag({ path })).toBe(false)
 })

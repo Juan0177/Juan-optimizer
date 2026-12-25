@@ -17,12 +17,18 @@ export interface TeamDataSelect {
    * What the switches (reads under `dyn`, by their key there) are in a context: one of those given,
    * or any other whose buffs are only in states these have; undefined for one with another state
    */
-  values: (
-    context: BuffContext
-  ) => ((switchKey: string) => number | undefined) | undefined
+  values: (context: BuffContext) => SwitchValues | undefined
   /** The switches, each with the buffs whose states in a context decide what it is there */
-  switches: ReadonlyMap<string, readonly BuffRef[]>
+  switches: ReadonlyMap<string, SwitchedBuffs>
 }
+/** `own`, `team`: whether the context counts for those of the switch's buffs (else as saved) */
+export type SwitchValues = (
+  switchKey: string,
+  own?: boolean,
+  team?: boolean
+) => number | undefined
+/** A member's own buff, and the team's: the switch is that one where a context has its sheet */
+export type SwitchedBuffs = readonly [own: BuffRef, team?: BuffRef]
 
 type State = string | undefined
 type Tree = Record<string, unknown>
@@ -106,15 +112,22 @@ export function getTeamDataSelect(
   // the team's sheets come over the members', whatever is left in them: the ones only some
   // contexts add
   const added = new Set(given.flatMap(({ sheets }) => [...sheets]))
-  for (const buff of buffs.values())
-    for (const { states } of given)
-      buff.states.add(states.has(buff.id) ? states.get(buff.id) : buff.saved)
-
-  const switches = new Map<string, Switch>()
   const stateIn = ({ states }: ContextStates, { id, saved }: Buff) =>
     states.has(id) ? states.get(id) : saved
-  const switchState = (at: ContextStates, { own, team, sheet }: Switch) =>
-    stateIn(at, sheet !== undefined && at.sheets.has(sheet) ? team! : own)
+  for (const buff of buffs.values())
+    for (const at of given) buff.states.add(stateIn(at, buff))
+
+  const switches = new Map<string, Switch>()
+  const switchState = (
+    at: ContextStates,
+    { own, team, sheet }: Switch,
+    ownCounts = true,
+    teamCounts = true
+  ) => {
+    if (teamCounts && sheet !== undefined && at.sheets.has(sheet))
+      return stateIn(at, team!)
+    return ownCounts ? stateIn(at, own) : own.saved
+  }
   const teamData: TeamDataSelect['teamData'] = {}
   for (const { characterKey, arts, conditional, build } of members) {
     const universal = changing<object>({ ...conditional, ...teamConditional })
@@ -132,17 +145,18 @@ export function getTeamDataSelect(
       const key = `§${characterKey}§${path.join('.')}`
       const read = customRead(['dyn', key])
       // 0: no state (the conditional is absent); i: the i-th state
-      const distinct = [...states].filter((s) => s !== undefined)
-      let node: StrNode = constant(undefined)
-      distinct.forEach((value, i) => {
-        node = threshold(read, i + 1, constant(value), node)
-        numbers.set(value, i + 1)
-      })
-      numbers.set(undefined, 0)
+      states.delete(undefined)
+      const byNumber = [undefined, ...states]
+      byNumber.forEach((state, i) => numbers.set(state, i))
+      const among = (from: number, to: number): StrNode => {
+        if (from === to) return constant(byNumber[from])
+        const half = Math.ceil((from + to) / 2)
+        return threshold(read, half, among(half, to), among(from, half - 1))
+      }
       switches.set(key, own)
       // (a placeholder: the data is built with a state there, then given the switch)
-      universal.set(path, distinct[0])
-      switched.push({ path, node })
+      universal.set(path, byNumber[1])
+      switched.push({ path, node: among(0, states.size) })
     }
     for (const buff of [...buffs.values()]) {
       const { owner, path } = buff
@@ -179,9 +193,12 @@ export function getTeamDataSelect(
     }
     teamData[characterKey] = sheetData
   }
+  /** (a buff that none of the contexts sets is as saved) */
+  const has = ({ saved, states }: Buff, state: State) =>
+    states.size ? states.has(state) : state === saved
   const isGiven = ({ states, sheets }: ContextStates) => {
     for (const [id, state] of states)
-      if (!buffs.get(id)!.states.has(state)) return false
+      if (!has(buffs.get(id)!, state)) return false
     for (const sheet of sheets) if (!added.has(sheet)) return false
     return true
   }
@@ -197,26 +214,23 @@ export function getTeamDataSelect(
         allGiven.set(states, all)
       }
       return all
-        ? excluded.every((buff) => buffOf(buff).states.has(undefined))
+        ? excluded.every((buff) => has(buffOf(buff), undefined))
         : isGiven(statesOf(context))
     },
     values: (context) => {
       const at = statesOf(context)
       if (!isGiven(at)) return undefined
-      return (key) => {
-        const own = switches.get(key)
-        if (!own) return undefined
-        const number = own.numbers.get(switchState(at, own))
+      return (key, own, team) => {
+        const of = switches.get(key)
+        if (!of) return undefined
+        const number = of.numbers.get(switchState(at, of, own, team))
         if (number === undefined)
           throw new Error(`Buff state not prepared: ${key}`)
         return number
       }
     },
     switches: new Map(
-      [...switches].map(([key, { own, team }]) => [
-        key,
-        team ? [own, team] : [own],
-      ])
+      [...switches].map(([key, { own, team }]) => [key, [own, team]])
     ),
   }
 }

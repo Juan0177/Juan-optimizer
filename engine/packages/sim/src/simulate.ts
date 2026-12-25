@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { InnateAura } from '@genshin-optimizer/gi/db'
+import { isHitlag } from './buffWindows'
 import { createEnergyPlan } from './energyWait'
 import { ENLIGHTENED_CHARACTERS } from './enlightened'
 import { Health } from './health'
@@ -530,7 +531,7 @@ function simulateWith(
     ],
     nightsoulSpans,
     ...(keptResources.length > 0 && { resources: keptResources }),
-    hitlagEvents: all.filter((h) => h.path.join('.') === '_marker.hitlag'),
+    hitlagEvents: all.filter(isHitlag),
     notes: [...notes],
     warnings,
     ...(keep === 'play' && failedAt.length && { failedAt }),

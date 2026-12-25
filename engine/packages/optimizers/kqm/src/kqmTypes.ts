@@ -116,13 +116,6 @@ export interface KqmResult {
    * team's attacks were used as they are (nothing written)
    */
   played?: KqmPlayed
-  /**
-   * A quick search's (not `TeamOptKqm.fullSearch`) per member: the weapons and sets left out after the first
-   * round, as far behind its best (not ranked)
-   */
-  screenedOut?: Partial<
-    Record<CharacterKey, { weapons: KqmWeapon[]; sets: ArtifactSetKey[] }>
-  >
 }
 
 /**
@@ -246,8 +239,6 @@ export interface KqmRunArgs {
    * or extra Skill casts) are priced accurately into team DPS.
    */
   baseEr?: Partial<Record<CharacterKey, number>>
-  /** Optional screened-out weapons/sets from a base KQM run for unchanged teammates (only used when !fullSearch). */
-  seedScreenedOut?: KqmResult['screenedOut']
   /**
    * Per-member search space override when starting from `from` (used by fast scenario comparisons):
    * - `'keep'`: keep the member's `from` build untouched (0 problems compiled)

@@ -283,10 +283,11 @@ export function weaponEffects(
   }
 ): Required<WeaponHandlers> {
   const fieldLog: [number, CharacterKey][] = [[0, start]]
+  // (asked about now, but for the first frame: the latest swaps first)
   const onFieldAt = (t: number) => {
-    let who = start
-    for (const [from, k] of fieldLog) if (from <= t) who = k
-    return who
+    for (let i = fieldLog.length - 1; i >= 0; i--)
+      if (fieldLog[i][0] <= t) return fieldLog[i][1]
+    return start
   }
   const handlers: WeaponHandlers[] = []
   for (const module of modules) {

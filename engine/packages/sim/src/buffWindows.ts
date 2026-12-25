@@ -1,17 +1,35 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { SimBuffWindow, SimHit } from './types'
 
-/** A buff's key: its owner and path (`sameRef` as one string) */
-export const refKey = (a: { owner: string; path: string[] }) =>
-  `${a.owner}|${a.path.join('.')}`
+type KeyNode = { key?: string; parts?: Map<string, KeyNode> }
+const KEYS_KEPT = 10_000
+/** The keys made so far, by owner and then path */
+const keys: { root: KeyNode; count: number } = { root: {}, count: 0 }
 
-const windowKeys = new WeakMap<SimBuffWindow, string>()
-/** `refKey` of a window, made once: a play reads each of its thousands several times */
-export const windowKey = (window: SimBuffWindow) => {
-  let key = windowKeys.get(window)
-  if (key === undefined) windowKeys.set(window, (key = refKey(window)))
-  return key
+const partOf = (node: KeyNode, part: string) => {
+  node.parts ??= new Map()
+  let child = node.parts.get(part)
+  if (!child) node.parts.set(part, (child = {}))
+  return child
 }
+
+/**
+ * A buff's key: its owner and path (`sameRef` as one string). A play has a few hundred buffs and
+ * asks for their keys tens of thousands of times: each is made once.
+ */
+export const refKey = ({ owner, path }: { owner: string; path: string[] }) => {
+  let node = partOf(keys.root, owner)
+  for (const part of path) node = partOf(node, part)
+  if (node.key === undefined) {
+    if (++keys.count > KEYS_KEPT) Object.assign(keys, { root: {}, count: 0 })
+    node.key = `${owner}|${path.join('.')}`
+  }
+  return node.key
+}
+
+/** A pause: no attack, no element, and no hit for what counts hits */
+export const isHitlag = ({ path }: Pick<SimHit, 'path'>) =>
+  path[0] === '_marker' && path[1] === 'hitlag' && path.length === 2
 
 /** The same buff: its owner and path */
 export const sameRef = (

@@ -141,6 +141,38 @@ export function tapeFormulaIR(
   return graph
 }
 
+const appended = <T extends Uint8Array | Uint32Array | Int32Array>(
+  to: T,
+  value: number
+): T => {
+  const longer = new (to.constructor as new (length: number) => T)(
+    to.length + 1
+  )
+  longer.set(to)
+  longer[to.length] = value
+  return longer
+}
+
+/** `ir` with one more output: the amount of a stat that the artifacts give */
+export function withStatOutput(ir: KqmFormulaIR, key: string): KqmFormulaIR {
+  const read = operations.indexOf('read')
+  const known = ir.columns.indexOf(key)
+  const column = known < 0 ? ir.columns.length : known
+  let step = ir.ops.findIndex(
+    (op, i) => op === read && ir.args[ir.starts[i]] === column
+  )
+  if (step >= 0) return { ...ir, outputs: appended(ir.outputs, step) }
+  step = ir.ops.length
+  return {
+    ...ir,
+    ops: appended(ir.ops, read),
+    starts: appended(ir.starts, ir.args.length + 1),
+    args: appended(ir.args, column),
+    outputs: appended(ir.outputs, step),
+    columns: known < 0 ? [...ir.columns, key] : ir.columns,
+  }
+}
+
 function operands<T>(ir: KqmFormulaIR, i: number, ref: (id: number) => T): T[] {
   const result: T[] = []
   for (let j = ir.starts[i]; j < ir.starts[i + 1]; j++)

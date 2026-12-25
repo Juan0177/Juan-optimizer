@@ -15,10 +15,10 @@ import {
   screenedSets,
 } from './kqmScreen'
 import {
+  CONTENDER_FOUR,
+  CONTENDER_TWO_CLASSES,
+  CONTENDER_WEAPONS,
   contendersOf,
-  QUICK_FOUR,
-  QUICK_TWO_CLASSES,
-  QUICK_WEAPONS,
   teamSet,
   teamWeapon,
   twoPieceClasses,
@@ -27,10 +27,10 @@ import type { KqmWeapon } from './kqmTypes'
 
 /**
  * What the members may use: after the first round their contenders alone (`narrowToContenders`),
- * then, in a full run, all their settings allow again (`widen`)
+ * then all their settings allow again (`widen`)
  */
 export function createKqmRunContenders(
-  { kqm, optimized }: KqmRunSettings,
+  { optimized }: KqmRunSettings,
   { builds, spaces, wholeSpaces }: KqmRunProblems,
   {
     effort,
@@ -38,7 +38,6 @@ export function createKqmRunContenders(
     ownPlays,
     problemFor,
     problemsBySets,
-    screenedOut,
     settled,
     weaponScreens,
   }: KqmRunSearches
@@ -64,7 +63,7 @@ export function createKqmRunContenders(
                   item: weaponId(s.weapon),
                   score: s.score,
                 })),
-                QUICK_WEAPONS
+                CONTENDER_WEAPONS
               ),
               weaponId(build.weapon),
               ...space.weapons
@@ -96,7 +95,7 @@ export function createKqmRunContenders(
       )
         .map(({ sets, score: { total, deficit } }) => {
           const [item] = Object.keys(sets) as ArtifactSetKey[]
-          const factor = ownPlays.factor(ck, { sets }) ?? 1
+          const factor = ownPlays.factor(ck, { sets }, builds) ?? 1
           return { item, score: { total: total * factor, deficit } }
         })
         .sort(
@@ -125,7 +124,7 @@ export function createKqmRunContenders(
       )
       const shared = [...space.four, ...space.two].filter(teamSet)
       const keptFour = new Set<ArtifactSetKey>([
-        ...contendersOf(four, QUICK_FOUR),
+        ...contendersOf(four, CONTENDER_FOUR),
         ...held,
         ...shared,
         ...space.four.filter((k) => k === 'TheExile'),
@@ -133,35 +132,29 @@ export function createKqmRunContenders(
       ])
       const keptTwo = new Set([
         ...classes
-          .slice(0, QUICK_TWO_CLASSES)
+          .slice(0, CONTENDER_TWO_CLASSES)
           .flatMap((c) => c.sets.slice(0, 2)),
         ...held,
         ...shared,
       ])
-      if (kqm.fullSearch) wholeSpaces.set(ck, space)
+      wholeSpaces.set(ck, space)
       spaces.set(ck, {
         ...space,
         weapons: space.weapons.filter((w) => keptWeapons.has(weaponId(w))),
         four: space.four.filter((k) => keptFour.has(k)),
         two: space.two.filter((k) => keptTwo.has(k)),
       })
-      screenedOut[ck] = {
-        weapons: space.weapons.filter((w) => !keptWeapons.has(weaponId(w))),
-        sets: [...new Set([...space.four, ...space.two])].filter(
-          (k) => !keptFour.has(k) && !keptTwo.has(k)
-        ),
-      }
     }
     await Promise.all(optimized.map((m) => narrow(m.characterKey)))
   }
 
   /**
-   * A full run that has settled as a quick one: from now on with every weapon and set its settings
+   * A run that has settled on its contenders: from now on with every weapon and set its settings
    * allow and proven rolls, every member open again. False when it searched like that already.
    */
   const widen = () => {
-    if (!kqm.fullSearch || !effort.quick) return false
-    effort.quick = false
+    if (!effort.settling) return false
+    effort.settling = false
     for (const [ck, space] of wholeSpaces) spaces.set(ck, space)
     wholeSpaces.clear()
     narrowed.value = false
