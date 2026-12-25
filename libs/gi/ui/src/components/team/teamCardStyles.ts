@@ -464,7 +464,9 @@ export const teamCardStyles = (theme: Theme) =>
       fontSize: '0.7rem',
       fontWeight: 600,
       flexShrink: 0,
-      '&[data-team-cost]': { color: theme.palette.text.primary },
+      '&[data-team-cost], &[data-team-current-dps="found"]': {
+        color: theme.palette.text.primary,
+      },
       '& > svg': { fontSize: 12 },
     },
     '& .team-card-description': {

@@ -52,13 +52,13 @@ import { WeaponName } from '../weapon/WeaponTrans'
 import { hasRotation } from './currentDps'
 import { TeamOptimizeIcon, TheorycraftIcon } from './icons'
 import { tileRadius } from './itemTile'
-import { type TeamCostPart, teamCost } from './teamCost'
 import {
   ROW_WIDTH,
   teamCardStyles,
   teamLinksStyles,
   teamResonanceStyles,
 } from './teamCardStyles'
+import { type TeamCostPart, teamCost } from './teamCost'
 import { useMemberDrag } from './useMemberDrag'
 
 const TeamDelModal = lazy(() =>
@@ -107,9 +107,12 @@ export function teamDps(
   return {
     teamOpt: dpsOf(database.teamOptResults.getSummary(teamId)),
     kqm: dpsOf(database.teamKqmResults.getSummary(teamId)),
-    current: hasRotation(database, teamId)
-      ? dpsOf(database.teamOptResults.getCurrent(teamId))
-      : undefined,
+    // (reads the team's settings, which are left packed until needed)
+    get current() {
+      return hasRotation(database, teamId)
+        ? dpsOf(database.teamOptResults.getCurrent(teamId))
+        : undefined
+    },
   }
 }
 
@@ -421,13 +424,12 @@ function CurrentDps({
           ]
   return (
     <Tooltip placement="top" title={tip}>
-      <Box
-        component="span"
-        data-team-current-dps=""
-        sx={{ ...chipSx, ...(dps !== undefined && { color: 'text.primary' }) }}
+      <span
+        className="team-card-chip"
+        data-team-current-dps={dps === undefined ? '' : 'found'}
       >
         {text}
-      </Box>
+      </span>
     </Tooltip>
   )
 }

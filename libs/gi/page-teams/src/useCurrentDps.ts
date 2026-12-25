@@ -6,7 +6,7 @@ import {
   teamDps,
   teamMemberKeys,
 } from '@genshin-optimizer/gi/ui'
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const lacksDps = (database: ArtCharDatabase, teamId: string) =>
@@ -29,7 +29,8 @@ export function useCurrentDps(teamIds: readonly string[], wanted: boolean) {
   const [found, setFound] = useState(0)
   const [settled, setSettled] = useState(0)
   const [working, setWorking] = useState(false)
-  useEffect(() => {
+  // (a layout effect: it stops while the page is kept out of sight, and starts with it in sight)
+  useLayoutEffect(() => {
     if (!wanted) return undefined
     let cancelled = false
     const run = async () => {
@@ -67,12 +68,15 @@ export function useCurrentDps(teamIds: readonly string[], wanted: boolean) {
       setWorking(false)
       if (any) setSettled((n) => n + 1)
     }
-    setWorking(teamIds.some((id) => lacksDps(database, id)))
-    void run().catch(() => {
-      if (!cancelled) setWorking(false)
-    })
+    const start = setTimeout(() => {
+      setWorking(teamIds.some((id) => lacksDps(database, id)))
+      void run().catch(() => {
+        if (!cancelled) setWorking(false)
+      })
+    }, 0)
     return () => {
       cancelled = true
+      clearTimeout(start)
     }
   }, [database, gender, i18n, teamIds, wanted])
   return { found, settled, working: wanted && working }
