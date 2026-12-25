@@ -23,15 +23,20 @@ export interface FightApplications {
   reactions?: Partial<Record<string, number>>
   /** One rotation's hits as played, and how long it takes (its damage over time) */
   played?: PlayedHits
+  /** Its first rotation from no energy: played once from the start */
+  opening?: PlayedAttacks
   /**
-   * Its first rotation from no energy: played once from the start, its
-   * attacks and how long it takes
+   * One rotation at its steady pace, what follows `opening`: only where the timing counts
+   * rotations from the start (the damage shown then has the first one in it)
    */
-  opening?: {
-    attacks: Partial<Record<CharacterKey, TeamOptAttack[]>>
-    seconds: number
-    hits?: PlayedHit[]
-  }
+  steady?: PlayedAttacks
+}
+
+/** A play's attacks, how long it takes and its hits */
+export interface PlayedAttacks {
+  attacks: Partial<Record<CharacterKey, TeamOptAttack[]>>
+  seconds: number
+  hits?: PlayedHit[]
 }
 
 /** A played hit: seconds from its rotation's start, whose, its sheet node and weight */

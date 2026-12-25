@@ -14,6 +14,8 @@ export interface RotationScore {
   er: Partial<Record<CharacterKey, number>>
   /** The parser's and the simulation's warnings */
   warnings: string[]
+  /** Whose first Burst no Energy Recharge charges by its time, the fight starting with none */
+  waiting?: CharacterKey[]
   /** What each rotation waits for to be ready, seconds */
   waits?: RotationWait[]
   /** How it spends its time and damage, member by member */

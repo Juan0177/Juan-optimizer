@@ -1,16 +1,19 @@
 import type { ClimbCommand, ClimbReply } from './rotationClimbHost'
-import { ClimbSession } from './rotationClimbSession'
+import { climbSession } from './rotationClimbJobs'
 
-/* A rotation search's climb in a thread of its own (see `rotationClimbHost`) */
-let session: ClimbSession | undefined
+/* A rotation search's climbs in a thread of their own (see `rotationClimbHost`) */
+const sessions = new Map<number, ReturnType<typeof climbSession>>()
 
 const post = (reply: ClimbReply) => self.postMessage(reply)
 
 self.onmessage = ({ data }: MessageEvent<ClimbCommand>) => {
+  const { id } = data
   try {
-    if (data.type === 'start') session = new ClimbSession(data.job, data.line)
-    else post({ type: 'answer', answer: session!.turn(data.turn) })
+    if (data.type === 'start')
+      sessions.set(id, climbSession(data.job, data.line))
+    else if (data.type === 'end') sessions.delete(id)
+    else post({ type: 'answer', id, answer: sessions.get(id)!.turn(data.turn) })
   } catch (e) {
-    post({ type: 'error', message: String((e as Error)?.message ?? e) })
+    post({ type: 'error', id, message: String((e as Error)?.message ?? e) })
   }
 }

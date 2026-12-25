@@ -155,6 +155,40 @@ describe('a Burst cadence the ER calculator measures, as the tab plays it', () =
     expect(other.dps).not.toBeCloseTo(plain.dps, 0)
   })
 
+  it('counted from the start, an empty opener is none written, not the tab’s own', () => {
+    const own = 'Xiangling E N3 -> Bennett E Q'
+    const scorerAt = (opener: string, fullEnergy: boolean) => {
+      const { kqm: settings, ...teamOpt } = kqm('manual')
+      const enemy = { enemyOverride: {}, fightSettings: { fullEnergy } }
+      return rotationScorer(
+        database,
+        kqmRotationSearchSetup(
+          database,
+          teamId,
+          'F',
+          names,
+          { ...teamOpt, kqm: { ...settings!, enemy } },
+          result,
+          {
+            ...saved,
+            opener,
+            timing: { edits: {}, rotations: 2, countOpener: true },
+          }
+        )
+      )
+    }
+    for (const fullEnergy of [true, false]) {
+      const score = scorerAt(own, fullEnergy)
+      const none = scorerAt('', fullEnergy)(every)!
+      expect(score(every, { opener: { text: '' } })).toEqual(none)
+      expect(score(every)!.dps).not.toBeCloseTo(none.dps, 0)
+    }
+    // (with no Energy: as on the tab, a first rotation without its Bursts)
+    const empty = scorerAt('', false)
+    const opener = { text: 'Bennett E -> Xiangling E 9[N4 D]', counted: true }
+    expect(empty(every, { opener })!.dps).toBe(empty(every)!.dps)
+  })
+
   it('profiles the play: field time, damage shares and the Bursts', () => {
     const { profile } = scorer(kqm('calculator'))(every)!
     expect(profile).toBeDefined()

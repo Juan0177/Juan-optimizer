@@ -24,9 +24,14 @@ export interface FightScore {
  * `profile.elements`) and what it does to the enemy (`profile.applications`: its gauge, Electro
  * hits, ward and cycle). Its score is the enemy's HP over its clear time, in the units of its DPS:
  * a faster clear ranks higher. Undefined without the enemy's HP, or for a play not profiled for
- * a fight (`RotationSearchSetup.fight`).
+ * a fight (`RotationSearchSetup.fight`). `fromStart`: its DPS counts rotations from the fight's
+ * start, the first one with no energy among them (no opening of its own before it).
  */
-export function fightObjective(enemy: FightEnemy, team: FightTeam) {
+export function fightObjective(
+  enemy: FightEnemy,
+  team: FightTeam,
+  fromStart = false
+) {
   const hp = enemyHpOf(enemy)
   if (!hp) return undefined
   const slowest = hp / FIGHT_LIMIT
@@ -50,15 +55,16 @@ export function fightObjective(enemy: FightEnemy, team: FightTeam) {
         })
       )
     // (the damage over time is the shown rotation's: this one's, unknown, is taken as even)
-    const { damageTimes: _, ...shown } = team
+    const { damageTimes: _, opening, ...shown } = team
     const fight = enemyFight(enemy, {
       ...shown,
       dps,
       cocooned: scaled(team.cocooned),
       disentangled: scaled(team.disentangled),
-      ...(team.opening && {
-        opening: { ...team.opening, dps: scaled(team.opening.dps) ?? {} },
-      }),
+      ...(opening &&
+        !fromStart && {
+          opening: { ...opening, dps: scaled(opening.dps) ?? {} },
+        }),
       gauge: applications.gauge,
       electroHits: applications.electroHits,
       wardSeconds: applications.wardSeconds,

@@ -1,6 +1,7 @@
 import type { RotationCandidate, RotationScore } from './rotationCandidate'
 import type { ClimbPlay } from './rotationClimb'
-import { startClimb } from './rotationClimbHost'
+import type { ClimbHost, ClimbThread } from './rotationClimbHost'
+import { climbThread } from './rotationClimbHost'
 import type { ClimbTurn } from './rotationClimbSession'
 import type { RotationSearchJob } from './rotationRules'
 import type { RotationSearchPlayer } from './rotationSearchPool'
@@ -38,57 +39,49 @@ export interface RotationSearchResult {
 
 /** Plays out beyond those the threads are at, so none waits for the climb */
 const AHEAD = 4
+export const playsOut = (player: Pick<RotationSearchPlayer, 'threads'>) =>
+  player.threads() + AHEAD
 /** How often its best rotations are asked for (ms) */
 const REPORTED_MS = 200
 
-/**
- * Searches rotations for a team from the ones of `job`, until `deadline` (or `plays` of them): each
- * play goes to the change that promises most (`RotationClimb`), and is judged by its DPS with
- * builds that fund the Energy it needs. The best few are played at other swap times at the end, so
- * none wins by a frame.
- */
-export async function searchRotations({
-  job,
-  player,
-  deadline,
-  plays = Number.POSITIVE_INFINITY,
-  objective,
-  onProgress,
-  isCancelled = () => false,
-}: {
-  job: RotationSearchJob
-  player: Pick<RotationSearchPlayer, 'play' | 'threads'>
-  deadline: number
+export interface ClimbOptions {
+  /** When it stops trying more, looked at as it goes: a search beside it may move it */
+  deadline: number | (() => number)
   plays?: number
-  /** What a play is worth instead of its DPS (`fightObjective`); undefined: its DPS */
-  objective?: (score: RotationScore) => number | undefined
   onProgress?: (progress: RotationSearchProgress) => void
   isCancelled?: () => boolean
+}
+
+/** Plays what a climb asks for, until nothing promises more or it is out of time */
+export async function runClimb({
+  climb,
+  play,
+  line,
+  deadline,
+  plays = Number.POSITIVE_INFINITY,
+  onProgress,
+  isCancelled = () => false,
+}: ClimbOptions & {
+  climb: ClimbHost
+  play: (play: ClimbPlay) => Promise<RotationScore | undefined>
+  /** How many plays to keep out at once now */
+  line: () => number
 }): Promise<RotationSearchResult> {
-  const climb = startClimb(
-    { ...job, objective: !!objective },
-    player.threads() + AHEAD
-  )
   interface Out {
     play: ClimbPlay
     done?: boolean
     score?: RotationScore
     got: Promise<void>
   }
+  const until = typeof deadline === 'function' ? deadline : () => deadline
   const out: Out[] = []
-  const send = (play: ClimbPlay) => {
-    const { text, swapOffset, least } = play
+  const send = (asked: ClimbPlay) => {
     const own: Out = {
-      play,
-      got: player
-        .play({ text, swapOffset, least, samples: 1 })
-        .then((score) => {
-          own.done = true
-          own.score = score && {
-            ...score,
-            ...(objective && !score.low && { objective: objective(score) }),
-          }
-        }),
+      play: asked,
+      got: play(asked).then((score) => {
+        own.done = true
+        own.score = score
+      }),
     }
     out.push(own)
   }
@@ -101,13 +94,14 @@ export async function searchRotations({
   try {
     while (!isCancelled()) {
       const now = Date.now()
-      if (now > deadline || played >= plays) ended ??= 'time'
+      if (now > until() || played >= plays) ended ??= 'time'
       const best = !!ended || now - reported >= REPORTED_MS
       if (best) reported = now
       const answer = await climb.turn({
         played: turn,
         last: !!ended,
         best,
+        line: line(),
       })
       if (answer.best) top = answer.best
       const tried = turn.flatMap(({ play, score }, i) =>
@@ -122,13 +116,8 @@ export async function searchRotations({
             ]
       )
       recent = [...tried.reverse(), ...recent].slice(0, RECENT_SHOWN)
-      for (const play of answer.plays) send(play)
-      onProgress?.({
-        stage: ended ? 'check' : 'climb',
-        played,
-        top,
-        recent,
-      })
+      for (const asked of answer.plays) send(asked)
+      onProgress?.({ stage: ended ? 'check' : 'climb', played, top, recent })
       if (!out.length) {
         if (ended) break
         ended = 'converged'
@@ -147,4 +136,48 @@ export async function searchRotations({
     climb.release()
   }
   return { best: top, played, ended: isCancelled() ? 'cancelled' : ended! }
+}
+
+/**
+ * Searches rotations for a team from the ones of `job`, until `deadline` (or `plays` of them): each
+ * play goes to the change that promises most (`RotationClimb`), and is judged by its DPS with
+ * builds that fund the Energy it needs. The best few are played at other swap times at the end, so
+ * none wins by a frame.
+ */
+export async function searchRotations({
+  job,
+  player,
+  objective,
+  thread,
+  ...options
+}: ClimbOptions & {
+  job: RotationSearchJob
+  player: Pick<RotationSearchPlayer, 'play' | 'threads'>
+  /** What a play is worth instead of its DPS (`fightObjective`); undefined: its DPS */
+  objective?: (score: RotationScore) => number | undefined
+  /** Where it climbs (default: a thread of its own) */
+  thread?: ClimbThread
+}): Promise<RotationSearchResult> {
+  const own = thread ?? climbThread()
+  try {
+    return await runClimb({
+      ...options,
+      climb: own.start(
+        { rotations: { ...job, objective: !!objective } },
+        playsOut(player)
+      ),
+      line: () => playsOut(player),
+      play: async ({ text, swapOffset, least }) => {
+        const score = await player.play({ text, swapOffset, least, samples: 1 })
+        return (
+          score && {
+            ...score,
+            ...(objective && !score.low && { objective: objective(score) }),
+          }
+        )
+      },
+    })
+  } finally {
+    if (!thread) own.release()
+  }
 }

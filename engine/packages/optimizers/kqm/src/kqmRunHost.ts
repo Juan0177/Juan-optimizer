@@ -1,11 +1,13 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import type { Snapshot } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { compareTeamKqm, optimizeTeamKqm } from './kqm'
 import { giveKqmBuildThreads, kqmBuildWorkers } from './kqmBuildPool'
 import { backgroundKqmReplay } from './kqmReplayClient'
 import type { KqmWorkerReply, KqmWorkerRequest } from './kqmRunClient'
+import { triedKqmRun } from './kqmTriedRun'
 import type { KqmResult, KqmStep } from './kqmTypes'
 
 /** Steps are posted this far apart at least (ms): the page draws no faster */
@@ -20,6 +22,14 @@ export function createKqmRunHost(post: (reply: KqmWorkerReply) => void) {
   const results = new Map<number, KqmResult>()
   const picked: number[] = []
   let count = 0
+  /** The database of the rotations tried one after another: the same for all of them */
+  let copy: { key: string; database: ArtCharDatabase } | undefined
+  const databaseOf = ({ key, dbIndex, entries }: Snapshot, keep: boolean) => {
+    if (copy?.key === key) return copy.database
+    const database = new ArtCharDatabase(dbIndex, new SandboxStorage(entries))
+    if (keep) copy = { key, database }
+    return database
+  }
 
   /** Posts a run's latest step, and the last one of a burst too */
   const stepPoster = (id: number) => {
@@ -43,7 +53,7 @@ export function createKqmRunHost(post: (reply: KqmWorkerReply) => void) {
 
   return async function handle(request: KqmWorkerRequest) {
     if ('cancel' in request) return void running.delete(request.cancel)
-    const { id, snapshot, pick, buildThreads } = request
+    const { id, snapshot, pick, tried, buildThreads } = request
     const { rotation, ...job } = request.job
     running.add(id)
     const isCancelled = () => !running.has(id)
@@ -60,10 +70,18 @@ export function createKqmRunHost(post: (reply: KqmWorkerReply) => void) {
     let player: ReturnType<typeof backgroundKqmReplay> | undefined
     try {
       giveKqmBuildThreads(buildThreads)
-      const database = new ArtCharDatabase(
-        snapshot.dbIndex,
-        new SandboxStorage(snapshot.entries)
-      )
+      const database = databaseOf(snapshot, !!tried)
+      if (tried && rotation) {
+        const run = await triedKqmRun({
+          ...job,
+          ...tried,
+          database,
+          rotation: { ...rotation, database },
+          isCancelled,
+        })
+        if (!isCancelled()) post({ type: 'result', id, ...run, last: true })
+        return
+      }
       const members = teamOptMembers(database, job.teamId)
       player =
         rotation &&

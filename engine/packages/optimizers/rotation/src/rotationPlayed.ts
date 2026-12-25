@@ -1,0 +1,86 @@
+import type { RotationMember } from '@genshin-optimizer/engine/sim'
+import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { RotationCandidate, RotationScore } from './rotationCandidate'
+import { CHECKED_OFFSETS } from './rotationClimb'
+import type { OpenerPlay } from './rotationFirst'
+import { setupFirst } from './rotationLoop'
+import type { RotationSearchPlayer } from './rotationSearchPool'
+
+/** Written from its setup, a rotation is the same one if it is worth this share of it at least */
+const SAME = 0.997
+
+/** What a play is worth instead of its DPS (`fightObjective`) */
+export type RotationObjective = (score: RotationScore) => number | undefined
+
+/** A rotation played at every swap time a search checks (`CHECKED_OFFSETS`) */
+export interface PlayedAtSwaps {
+  /** Its play at the tab's own swap time */
+  score: RotationScore
+  /** All that its plays warn of */
+  warnings: string[]
+  /** …with its average over them (`estimate`) */
+  play: RotationCandidate
+}
+
+/** Undefined: it can't be played, or its player ended */
+export async function playedAtSwaps(
+  player: Pick<RotationSearchPlayer, 'play'>,
+  { text, opener }: { text: string; opener?: OpenerPlay },
+  objective: RotationObjective = () => undefined
+): Promise<PlayedAtSwaps | undefined> {
+  const plays = await Promise.all(
+    CHECKED_OFFSETS.map((swapOffset) =>
+      player.play({ text, opener, swapOffset, samples: 1 })
+    )
+  )
+  const [first] = plays
+  if (!first || !(first.dps > 0)) return undefined
+  const good = plays.flatMap((s) => (s && s.dps > 0 ? [s] : []))
+  const worth = (s: RotationScore) => objective(s) ?? s.dps
+  const own = objective(first)
+  return {
+    score: own === undefined ? first : { ...first, objective: own },
+    warnings: [...new Set(good.flatMap((s) => s.warnings))],
+    play: {
+      ...first,
+      text,
+      estimate: good.reduce((sum, s) => sum + worth(s), 0) / good.length,
+    },
+  }
+}
+
+/**
+ * A rotation of `main`'s written from its setup, its longest turn last, where it plays about the
+ * same so and warns of nothing new; else as it is
+ */
+export async function fromItsSetup(
+  text: string,
+  {
+    members,
+    main,
+    player,
+    objective,
+  }: {
+    members: readonly RotationMember[]
+    main: CharacterKey
+    player: Pick<RotationSearchPlayer, 'play'>
+    objective?: RotationObjective
+  }
+): Promise<string> {
+  const written = wordsRotationText(
+    setupFirst(rotationWords(text, members), main)
+  )
+  if (written === text) return text
+  const [as, own] = await Promise.all(
+    [text, written].map((each) =>
+      playedAtSwaps(player, { text: each }, objective)
+    )
+  )
+  return as &&
+    own &&
+    own.play.estimate >= as.play.estimate * SAME &&
+    own.warnings.every((warning) => as.warnings.includes(warning))
+    ? written
+    : text
+}

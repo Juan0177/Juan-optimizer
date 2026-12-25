@@ -16,6 +16,7 @@ import type {
 import {
   DEFAULT_SWAP_FRAMES,
   parseRotation,
+  rotationWords,
 } from '@genshin-optimizer/engine/sim'
 import type {
   KqmPlayed,
@@ -26,6 +27,7 @@ import {
   buildDamage,
   measuredEnergy,
   rotationCalculation,
+  tabStartsWithoutEnergy,
   teamOptMembers,
   withAttackStates,
   writtenKqmReplay,
@@ -38,6 +40,8 @@ import type {
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import type { RotationScore } from './rotationCandidate'
+import type { OpenerPlay } from './rotationFirst'
+import { automaticOpener, fightStart } from './rotationFirst'
 import { rotationProfile } from './rotationProfile'
 import { burstUses } from './rotationWordParts'
 
@@ -57,6 +61,8 @@ export interface RotationSearchSetup {
   names: RotationMember[]
   teamOpt: TeamOpt
   opener: string
+  /** Every rotation is played with an opener of its own (`automaticOpener`) instead of `opener` */
+  automaticOpeners?: boolean
   timing: RotationTimingSettings
   frameData: FrameData
   constellations: Partial<Record<CharacterKey, number>>
@@ -75,16 +81,6 @@ export interface RotationSearchSetup {
     gear: Partial<Record<CharacterKey, SimGear>>
     overrides: TeamDataOverrides
   }
-}
-
-/**
- * An opener played instead of the setup's: its text, and whether it is counted as the first of the
- * rotations counted from the start (`RotationTimingSettings.countOpener`) rather than played before
- * them
- */
-export interface OpenerPlay {
-  text: string
-  counted?: boolean
 }
 
 /**
@@ -134,7 +130,10 @@ export function handSetCadence(setup: RotationSearchSetup): CharacterKey[] {
 export interface RotationPlayOptions {
   /** Swaps this many frames longer (shorter) */
   swapOffset?: number
+  /** Played before it instead of the setup's; an empty one is none */
   opener?: OpenerPlay
+  /** Only its first rotations, counted from the start (`RotationTimingSettings.rotations`) */
+  rotations?: number
   /**
    * The DPS a rotation is worth anything from: one below it is given without its Energy and
    * profile (`RotationScore.low`), which take a good part of a play
@@ -183,6 +182,10 @@ export function rotationScorer(
   const handSet = Object.fromEntries(
     handSetCadence(setup).map((k) => [k, savedCalc?.members[k]?.burstEvery])
   ) as Cadence
+  const start = fightStart(
+    setup.timing,
+    tabStartsWithoutEnergy(database, teamId, setup.play !== 'team', teamOpt)
+  )
   const calculation = () =>
     rotationCalculation(database, teamId, gender, sim.overrides)
   const damageWithBuilds = () =>
@@ -194,21 +197,33 @@ export function rotationScorer(
   let damageOf = damageWithBuilds()
   return (
     text: string,
-    { swapOffset = 0, opener: play, least, samples }: RotationPlayOptions = {}
+    {
+      swapOffset = 0,
+      opener: given,
+      rotations,
+      least,
+      samples,
+    }: RotationPlayOptions = {}
   ): RotationScore | undefined => {
     if (damageOf.kept() + calculate.kept() > kept) {
       calculate = calculation()
       damageOf = damageWithBuilds()
     }
+    const play =
+      given ??
+      (setup.automaticOpeners
+        ? (automaticOpener(rotationWords(text, names), start) ?? { text: '' })
+        : undefined)
     const timing: RotationTimingSettings = {
       ...setup.timing,
+      ...(rotations !== undefined && { rotations }),
       ...(swapOffset && {
         swapFrames: Math.max(
           1,
           (setup.timing.swapFrames ?? DEFAULT_SWAP_FRAMES) + swapOffset
         ),
       }),
-      ...(play?.counted && { countOpener: true }),
+      ...(play && { countOpener: !!play.counted }),
     }
     const warnings: string[] = []
     const replay = (
@@ -297,22 +312,25 @@ export function rotationScorer(
       waits: played.stalls,
     }
     if (tooLow) return { ...score, er: {}, low: true }
-    const er = played.energy
-      ? rotationErNeeds(
-          calculateEnergyRecharge(
-            keys,
-            calculatorOf(played),
-            weapons as never,
-            refinements as never,
-            sets as never
-          )
-        )
-      : {}
+    const needs =
+      played.energy &&
+      calculateEnergyRecharge(
+        keys,
+        calculatorOf(played),
+        weapons as never,
+        refinements as never,
+        sets as never
+      )
+    const waiting = keys.filter((k) => needs?.waiting?.[k])
     return {
       ...score,
       er: Object.fromEntries(
-        Object.entries(er).map(([k, v]) => [k, Math.round(v as number)])
+        Object.entries(needs ? rotationErNeeds(needs) : {}).map(([k, v]) => [
+          k,
+          Math.round(v as number),
+        ])
       ),
+      ...(waiting.length && { waiting }),
       ...(played.counted &&
         damage && {
           profile: rotationProfile(

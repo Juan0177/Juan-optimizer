@@ -10,6 +10,7 @@ import {
   memberWords,
   type RotationEditKinds,
 } from './rotationEdits'
+import { setupFirst } from './rotationLoop'
 import { anyBurst, burstUses, wordActions } from './rotationWordParts'
 
 /** How a member uses its Burst in a rotation: every time, when ready ("Q?"), or not at all */
@@ -34,6 +35,12 @@ export function rotationPlan(steps: readonly RotationWordStep[]) {
     .join(',')
   return `${order}|${bursts}`
 }
+
+/** A rotation's plan, whichever visit it is written from */
+export const planKey = (
+  steps: readonly RotationWordStep[],
+  main: CharacterKey
+) => rotationPlan(setupFirst(steps, main))
 
 /**
  * The best `count` of ranked rotations, one of each plan while there are that many (the rest of

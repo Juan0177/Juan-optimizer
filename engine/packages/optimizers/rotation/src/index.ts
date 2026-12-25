@@ -17,9 +17,10 @@ export {
 } from './curatedConsHints'
 export type { RotationCandidate, RotationScore } from './rotationCandidate'
 export { samePlay } from './rotationCandidate'
-export { CHECKED_OFFSETS } from './rotationClimb'
+export type { ClimbThread } from './rotationClimbHost'
+export { climbThread } from './rotationClimbHost'
 export type { RotationChange } from './rotationDiversity'
-export { plansFirst, rotationChanges } from './rotationDiversity'
+export { planKey, plansFirst, rotationChanges } from './rotationDiversity'
 export type { RotationEditKinds } from './rotationEdits'
 export {
   allRotationEdits,
@@ -28,9 +29,19 @@ export {
 } from './rotationEdits'
 export type { FightScore } from './rotationFightObjective'
 export { fightObjective } from './rotationFightObjective'
+export type { FightStart, OpenerParts, OpenerPlay } from './rotationFirst'
+export {
+  automaticOpener,
+  fightStart,
+  openerParts,
+  openerTiming,
+  plainOpener,
+} from './rotationFirst'
+export type { FirstRotation } from './rotationFirstSearch'
+export { searchFirstRotation } from './rotationFirstSearch'
 export { loopKey } from './rotationLoop'
-export type { OpenerSearchResult } from './rotationOpenerSearch'
-export { openerPlan, searchOpeners } from './rotationOpenerSearch'
+export type { PlayedAtSwaps, RotationObjective } from './rotationPlayed'
+export { fromItsSetup, playedAtSwaps } from './rotationPlayed'
 export type { RotationProfile } from './rotationProfile'
 export type { RotationSearchJob, WrittenRotation } from './rotationRules'
 export type {
@@ -62,12 +73,15 @@ export {
   kqmErPrices,
   teamErPrices,
 } from './rotationSearchEr'
-export type { RotationSearchPlayer } from './rotationSearchPool'
+export type {
+  RotationSearchPlayer,
+  RotationSearchPool,
+} from './rotationSearchPool'
 export {
   kqmRotationSearchSetup,
-  rotationSearchPlayer,
+  rotationSearchPool,
 } from './rotationSearchPool'
-export type { OpenerPlay, RotationSearchSetup } from './rotationSearchScore'
+export type { RotationSearchSetup } from './rotationSearchScore'
 export {
   handSetCadence,
   heldWeapons,

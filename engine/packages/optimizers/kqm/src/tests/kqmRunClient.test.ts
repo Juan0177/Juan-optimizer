@@ -1,9 +1,11 @@
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { compareTeamKqm, optimizeTeamKqm } from '../kqm'
 import { kqmSets } from '../kqmArtifacts'
 import type { KqmWorkerReply, KqmWorkerRequest } from '../kqmRunClient'
 import { createKqmRunHost } from '../kqmRunHost'
+import { triedKqmRun } from '../kqmTriedRun'
 import type { KqmResult, KqmStep } from '../kqmTypes'
 import { setup } from './kqmTestTeam'
 
@@ -122,6 +124,76 @@ describe('a KQM run in a worker of its own', () => {
     )
     expect(LocalWorker.made).toHaveLength(2)
     expect(worker.terminated).toBe(true)
+  })
+
+  it('runs rotations tried one after another in one worker, each with its own Automatic ER', async () => {
+    const run = args()
+    const { database, teamId, gender } = run
+    const before = await client.runTeamKqm(run)
+    const { teamOpt } = run
+    teamOpt.kqm!.energySource = 'calculator'
+    const names = Object.keys(teamOpt.attacks).map((k) => ({
+      characterKey: k as CharacterKey,
+      name: k,
+    }))
+    const rotation = (text: string) => ({
+      database,
+      teamId,
+      gender,
+      names,
+      teamOpt,
+      text,
+      opener: '',
+      timing: { edits: {} },
+      frameData: {},
+    })
+    const first = 'KamisatoAyaka E N3 CA'
+    const texts = [first, `${first} Q`]
+    const { made } = LocalWorker
+    const runner = client.kqmRunner(database)
+    const found = []
+    for (const text of texts)
+      found.push(await runner.run({ ...run, rotation: rotation(text) }))
+    // (the page's idle run worker makes room, and theirs stays)
+    expect(before).toBeDefined()
+    expect(made).toHaveLength(2)
+    expect(made[0].terminated).toBe(true)
+    expect(made[1].posted).toHaveLength(2)
+    for (const [i, own] of found.entries()) {
+      const onPage = await triedKqmRun({ ...run, rotation: rotation(texts[i]) })
+      expect(own!.result).toEqual(onPage!.result)
+      expect(own!.measured).toEqual(onPage!.measured)
+      expect(own!.teamOpt.kqm!.energyCalculator).toEqual(
+        onPage!.measured!.calculator
+      )
+    }
+    expect(found[1]!.measured).not.toEqual(found[0]!.measured)
+    // (one that is stopped leaves the worker to the next)
+    let stopped = false
+    const cancelled = runner.run({
+      ...run,
+      rotation: rotation(first),
+      isCancelled: () => stopped,
+    })
+    stopped = true
+    expect(await cancelled).toBeUndefined()
+    expect(await runner.run({ ...run, rotation: rotation(first) })).toEqual(
+      found[0]
+    )
+    expect(made).toHaveLength(2)
+    // a pick on what it found, written since, is worked out by a run's worker of its own
+    runner.release()
+    expect(made[1].terminated).toBe(true)
+    const pick = {
+      ...run,
+      teamOpt: found[0]!.teamOpt,
+      ...pickOf(found[0]!.result),
+    }
+    expect(await client.pickTeamKqm(pick)).toEqual(await compareTeamKqm(pick))
+    expect(made).toHaveLength(3)
+    expect(await runner.run({ ...run, rotation: rotation(first) })).toBe(
+      undefined
+    )
   })
 
   it('keeps the results of its run and of the latest picks', async () => {

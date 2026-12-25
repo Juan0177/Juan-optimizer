@@ -9,7 +9,13 @@ import { constant } from '@genshin-optimizer/gi/wr'
 import { attackSegments } from './attackSegments'
 import { countStates } from './countedBuffs'
 import type { BuffContext } from './data'
-import { buffContextKey, excludedKey, membersData, statesKey } from './data'
+import {
+  buffContextKey,
+  excludedKey,
+  GEAR_KEYS,
+  membersData,
+  statesKey,
+} from './data'
 import type { BuffRef } from './members'
 import { buffNumber, teamOptMembers } from './members'
 import type { TeamRotationSettings } from './objective'
@@ -84,17 +90,22 @@ export function buildDamage(
     return own
   }
 
+  let worn: ReturnType<typeof wornItems> | undefined
   const damageOf = (
     attacks: TeamOpt['attacks']
   ): RotationDamage | undefined => {
     if (!defaultActive) return undefined
-    const extraConditionals = withRules(
+    const ruled = withRules(
       database,
       teamId,
       attacks,
       settings.ownBuild,
       settings.extraConditionals
     )
+    const extraConditionals =
+      settings.ownBuild === false
+        ? ruled
+        : effectsOf((worn ??= wornItems(database, teamId, settings)), ruled)
     const rules =
       settings.ownBuild === false ? '' : JSON.stringify(extraConditionals)
     const runs: {
@@ -162,6 +173,47 @@ export function buildDamage(
   }
   return Object.assign(damageOf, { kept: () => known.size * HIT_KEPT })
 }
+
+/** The weapon and the sets each member wears (one without a build given: its own) */
+function wornItems(
+  database: ArtCharDatabase,
+  teamId: string,
+  settings: BuildSettings
+): ByMember<ReadonlySet<string>> {
+  const worn: ByMember<ReadonlySet<string>> = {}
+  for (const { characterKey, arts, weapon } of membersData(
+    database,
+    teamId,
+    settings
+  )?.members ?? [])
+    worn[characterKey] = new Set([
+      weapon.key,
+      ...(Array.isArray(arts)
+        ? arts.map((piece) => piece.setKey)
+        : Object.keys(arts['artSet'] ?? {})),
+    ])
+  return worn
+}
+
+/**
+ * The gear effects of what is worn: the rules decide those of every weapon and set by the attacks,
+ * and one that nobody wears would tell rotations apart that deal the same
+ */
+const effectsOf = (
+  worn: ByMember<ReadonlySet<string>>,
+  effects: BuildSettings['extraConditionals'] = {}
+): BuildSettings['extraConditionals'] =>
+  Object.fromEntries(
+    Object.entries(effects).map(([ck, items]) => [
+      ck,
+      Object.fromEntries(
+        Object.entries(items ?? {}).filter(
+          ([item]) =>
+            !GEAR_KEYS.has(item) || worn[ck as CharacterKey]?.has(item)
+        )
+      ),
+    ])
+  )
 
 /** What tells one hit of an attack from another's: all but how many there are of it */
 function hitKey({
