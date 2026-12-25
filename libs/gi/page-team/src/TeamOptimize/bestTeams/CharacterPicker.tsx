@@ -88,7 +88,8 @@ export function CharacterPicker({
   characters: readonly PickerCharacter[] | undefined
   pool: Pool
   onToggle: (key: CharacterKey) => void
-  onLock: (key: CharacterKey) => void
+  /** Absent: no lock control */
+  onLock?: (key: CharacterKey) => void
   /** Those chosen, over the characters' own */
   constellations: ChosenConstellations
   onConstellation: (key: CharacterKey, constellation: number) => void
@@ -116,7 +117,7 @@ export function CharacterPicker({
     []
   )
   const lock = useCallback(
-    (key: CharacterKey) => latest.current.onLock(key),
+    (key: CharacterKey) => latest.current.onLock?.(key),
     []
   )
   const setConstellation = useCallback(
@@ -217,7 +218,7 @@ export function CharacterPicker({
                         : undefined
                     }
                     onToggle={toggle}
-                    onLock={lock}
+                    onLock={onLock && lock}
                     chosen={constellations[c.characterKey]}
                     onConstellation={setConstellation}
                   />
@@ -271,7 +272,7 @@ function moveFocus(event: KeyboardEvent<HTMLElement>) {
   to()?.focus()
 }
 
-/** A tap considers or ignores the character; its lock keeps it in every team */
+/** A tap considers or ignores the character; its lock, if any, keeps it in every team */
 const Tile = memo(function Tile({
   characterKey,
   name,
@@ -295,7 +296,7 @@ const Tile = memo(function Tile({
   chosen: number | undefined
   onConstellation: (key: CharacterKey, constellation: number) => void
   onToggle: (key: CharacterKey) => void
-  onLock: (key: CharacterKey) => void
+  onLock?: (key: CharacterKey) => void
 }) {
   const { t } = useTranslation('juanlab')
   const lockLabel = t('bestTeams.lock')
@@ -419,33 +420,35 @@ const Tile = memo(function Tile({
           </ConstellationButton>
         </Box>
       )}
-      <ButtonBase
-        data-key={characterKey}
-        data-part="lock"
-        tabIndex={atLock ? 0 : -1}
-        aria-pressed={locked}
-        aria-label={`${lockLabel}: ${name}`}
-        title={lockLabel}
-        disabled={!lockable}
-        onClick={() => onLock(characterKey)}
-        sx={{
-          ...quickSx,
-          ...pressSx,
-          ...insideFocusSx,
-          width: { xs: 34, sm: 40 },
-          flexShrink: 0,
-          borderRadius: tokens.radius.control,
-          color: locked ? 'primary.main' : 'text.secondary',
-          '&:hover': { color: locked ? 'primary.main' : 'text.primary' },
-          '&.Mui-disabled': { opacity: 0.3 },
-        }}
-      >
-        {locked ? (
-          <LockRoundedIcon sx={{ fontSize: 18 }} />
-        ) : (
-          <LockOpenRoundedIcon sx={{ fontSize: 18, opacity: 0.6 }} />
-        )}
-      </ButtonBase>
+      {onLock && (
+        <ButtonBase
+          data-key={characterKey}
+          data-part="lock"
+          tabIndex={atLock ? 0 : -1}
+          aria-pressed={locked}
+          aria-label={`${lockLabel}: ${name}`}
+          title={lockLabel}
+          disabled={!lockable}
+          onClick={() => onLock(characterKey)}
+          sx={{
+            ...quickSx,
+            ...pressSx,
+            ...insideFocusSx,
+            width: { xs: 34, sm: 40 },
+            flexShrink: 0,
+            borderRadius: tokens.radius.control,
+            color: locked ? 'primary.main' : 'text.secondary',
+            '&:hover': { color: locked ? 'primary.main' : 'text.primary' },
+            '&.Mui-disabled': { opacity: 0.3 },
+          }}
+        >
+          {locked ? (
+            <LockRoundedIcon sx={{ fontSize: 18 }} />
+          ) : (
+            <LockOpenRoundedIcon sx={{ fontSize: 18, opacity: 0.6 }} />
+          )}
+        </ButtonBase>
+      )}
     </Box>
   )
 })

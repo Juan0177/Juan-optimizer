@@ -28,31 +28,30 @@ import {
   rollChoiceStandard,
 } from './rollChoice'
 import { rotationsOfMain } from './rotationFor'
-import type { SearchChoice } from './useBestTeams'
+import type { SearchChoice, SearchData } from './useBestTeams'
 import { useMainRolls, useSearchData } from './useBestTeams'
 
 const noPool: Pool = { companions: [], locked: [], enough: false }
 
-/** `mainBefore`: the main of the results shown at opening */
-export function useChoice(
-  teamId: string,
-  kqm: boolean,
-  mainBefore: CharacterKey | undefined
-) {
-  const { t, i18n } = useTranslation(['juanlab', 'charNames_gen'])
-  const database = useDatabase()
-  const { gender } = useDBMeta()
+/** What the browser remembers, one for both modes of the dialog: each changes only its own part */
+export function usePrefs() {
   const [prefs, setPrefs] = useState(readPrefs)
   const change = (next: BestTeamsPrefs) => {
     setPrefs(next)
     writePrefs(next)
   }
-  const { data, library, failed, retry } = useSearchData(teamId, kqm)
-  const [picked, setMain] = useState(mainBefore)
-  const main = picked ?? data?.main
-  const found = useMainRolls({ teamId, kqm, main, library })
-  const mainRolls = found?.rolls
+  return { prefs, change }
+}
+export type StoredPrefs = ReturnType<typeof usePrefs>
 
+/** Every character once the data is read, and the constellations chosen for them */
+export function useCharacters(
+  data: SearchData | undefined,
+  teamId: string,
+  { prefs, change }: StoredPrefs
+) {
+  const { t } = useTranslation(['juanlab', 'charNames_gen'])
+  const { gender } = useDBMeta()
   // every character, the owned first
   const characters = useMemo(
     () =>
@@ -93,6 +92,43 @@ export function useChoice(
       all: characters?.map((c) => c.characterKey) ?? [],
     }),
     [characters]
+  )
+  return {
+    characters,
+    lists,
+    constellations,
+    setConstellation: (key: CharacterKey, constellation: number) => {
+      const { [key]: _, ...others } = prefs.constellations ?? {}
+      const own = characters?.find((c) => c.characterKey === key)?.constellation
+      change({
+        ...prefs,
+        constellations:
+          constellation === own ? others : { ...others, [key]: constellation },
+      })
+    },
+  }
+}
+
+/** `mainBefore`: the main of the results shown at opening */
+export function useChoice(
+  teamId: string,
+  kqm: boolean,
+  mainBefore: CharacterKey | undefined,
+  stored: StoredPrefs
+) {
+  const { i18n } = useTranslation(['juanlab', 'charNames_gen'])
+  const database = useDatabase()
+  const { gender } = useDBMeta()
+  const { prefs, change } = stored
+  const { data, library, failed, retry } = useSearchData(teamId, kqm)
+  const [picked, setMain] = useState(mainBefore)
+  const main = picked ?? data?.main
+  const found = useMainRolls({ teamId, kqm, main, library })
+  const mainRolls = found?.rolls
+  const { characters, lists, constellations, setConstellation } = useCharacters(
+    data,
+    teamId,
+    stored
   )
   const pool = useMemo(
     () => (main ? poolOf(prefs, lists, main) : noPool),
@@ -160,15 +196,7 @@ export function useChoice(
     /** The main among the characters: its build, its own constellation */
     mainCharacter: characters?.find((c) => c.characterKey === main),
     constellations,
-    setConstellation: (key: CharacterKey, constellation: number) => {
-      const { [key]: _, ...others } = prefs.constellations ?? {}
-      const own = characters?.find((c) => c.characterKey === key)?.constellation
-      change({
-        ...prefs,
-        constellations:
-          constellation === own ? others : { ...others, [key]: constellation },
-      })
-    },
+    setConstellation,
     library,
     companions,
     pool,

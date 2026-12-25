@@ -42,7 +42,7 @@ import { DataChanged } from './keptResult'
 import type { MemberSource } from './memberSource'
 import { memberConstellation, teamSources } from './memberSource'
 import { markAdded } from './ownedCharacters'
-import { readAddedBySave, writeAddedBySave } from './prefs'
+import { ADDED_KEY, readAddedBySave, writeAddedBySave } from './prefs'
 import { savedLoadout } from './savedLoadout'
 import type { BestTeamRow, RowSource } from './searchRows'
 
@@ -199,7 +199,7 @@ export async function saveRow(
   ].join(' ')
   const madeSince = newSince(database)
   const frameData = readStored(database, frameDataKey)
-  const marks = readStored(database, MARKS_KEY)
+  const marks = readStored(database, ADDED_KEY)
   let made: Made | undefined
   let changed: (() => CharacterKey[]) | undefined
   const undo = () => {
@@ -430,9 +430,6 @@ function putBackFrameData(database: ArtCharDatabase, before: string | null) {
     writeStored(database, frameDataKey, before)
 }
 
-/** Where `writeAddedBySave` keeps the marks (`ADDED_KEY` of `prefs.ts`) */
-const MARKS_KEY = 'juanlabBestTeams.added'
-
 /**
  * The marks as they were stored, word for word, when they say the same but for the characters this
  * save added; else only theirs go. A character `kept` is the user's: it has none
@@ -452,7 +449,7 @@ function putBackMarks(
     for (const k of gone) delete marks[k]
     writeAddedBySave(dbIndex, marks)
   }
-  const now = readStored(database, MARKS_KEY)
+  const now = readStored(database, ADDED_KEY)
   const ofSave = new Set<string>(added.map((k) => `${dbIndex} ${k}`))
   const others = (raw: string | null) =>
     marksIn(raw)
@@ -463,7 +460,7 @@ function putBackMarks(
     kept.some((k) => of === `${dbIndex} ${k}`)
   )
   if (now !== before && !isStale && others(now) === others(before))
-    writeStored(database, MARKS_KEY, before)
+    writeStored(database, ADDED_KEY, before)
 }
 
 /** The marks of a stored text: the slot and the character, and what is kept of it. Unreadable: none */

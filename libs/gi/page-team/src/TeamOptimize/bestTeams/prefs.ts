@@ -1,4 +1,6 @@
 // juanlab: find the best teams, what the dialog remembers in the browser
+import type { StygianDifficultyKey } from '@genshin-optimizer/engine/fight'
+import { stygianDifficulties } from '@genshin-optimizer/engine/fight'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   allCharacterKeys,
@@ -8,10 +10,15 @@ import {
 import type { ChosenConstellations } from './memberSource'
 import { canLock } from './poolChoice'
 import type { RollChoice } from './rollChoice'
+import { addMain } from './stygian/mainsChoice'
 
 /** The characters considered to begin with: the owned ones, every one, or none */
 const bases = ['mine', 'all', 'none'] as const
 export type PoolBase = (typeof bases)[number]
+
+/** What the dialog looks for: the best team, or three for Stygian Onslaught's bosses */
+const modes = ['one', 'stygian'] as const
+export type BestTeamsMode = (typeof modes)[number]
 
 export interface BestTeamsPrefs {
   /** Not the characters themselves: those obtained later are in it too */
@@ -26,6 +33,12 @@ export interface BestTeamsPrefs {
   roll?: RollChoice
   /** Those chosen, for characters without a real build; absent: their own */
   constellations?: ChosenConstellations
+  /** Absent: one team */
+  mode?: BestTeamsMode
+  /** Stygian Onslaught's on-field characters, in the player's order; absent: never chosen */
+  mains?: CharacterKey[]
+  /** Stygian Onslaught's; absent: the first */
+  difficulty?: StygianDifficultyKey
 }
 
 export const allConstellations = [0, 1, 2, 3, 4, 5, 6] as const
@@ -62,6 +75,17 @@ function constellationsOf(value: unknown): ChosenConstellations {
   )
 }
 
+/** None of those saved is there any more: as never chosen. One Traveler, six at most (`addMain`) */
+function mainsOf(value: unknown): CharacterKey[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const there = value.flatMap(
+    (saved) => allCharacterKeys.find((k) => k === saved) ?? []
+  )
+  return there.length || !value.length
+    ? there.reduce<CharacterKey[]>((mains, k) => addMain(mains, k), [])
+    : undefined
+}
+
 export function readPrefs(): BestTeamsPrefs {
   let saved: Record<string, unknown> = {}
   try {
@@ -71,6 +95,11 @@ export function readPrefs(): BestTeamsPrefs {
   }
   const roll = rollChoiceOf(saved['roll'])
   const constellations = constellationsOf(saved['constellations'])
+  const mode = modes.find((m) => m === saved['mode'])
+  const mains = mainsOf(saved['mains'])
+  const difficulty = stygianDifficulties.find(
+    ({ key }) => key === saved['difficulty']
+  )?.key
   const locked: CharacterKey[] = []
   for (const key of characters(saved['locked']))
     if (canLock({ locked }, key)) locked.push(key)
@@ -81,6 +110,9 @@ export function readPrefs(): BestTeamsPrefs {
     locked,
     ...(roll && { roll }),
     ...(Object.keys(constellations).length && { constellations }),
+    ...(mode && { mode }),
+    ...(mains && { mains }),
+    ...(difficulty && { difficulty }),
   }
 }
 
@@ -97,7 +129,8 @@ export type AddedBySave = Partial<
   Record<CharacterKey, { weapon: string; constellation: number }>
 >
 
-const ADDED_KEY = 'juanlabBestTeams.added'
+/** Where `writeAddedBySave` keeps them */
+export const ADDED_KEY = 'juanlabBestTeams.added'
 
 /** By database slot */
 function readAllAdded(): Record<string, unknown> {

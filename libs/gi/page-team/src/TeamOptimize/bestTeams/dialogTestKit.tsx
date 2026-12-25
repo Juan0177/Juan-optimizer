@@ -20,16 +20,21 @@ import { BestTeamsButton } from './BestTeamsButton'
 import { BestTeamsDialog } from './BestTeamsDialog'
 import type { BestTeamsOutcome, FindBestTeamsArgs } from './search'
 import type { BestTeamRow } from './searchRows'
+import type { ThreeOutcome } from './stygian/types'
 import { built } from './testRuns'
 import { entry, libraryOf, libraryTeam, TEXT, testDatabase } from './testTeams'
 
 const mocks = vi.hoisted(() => ({
   findBestTeams: vi.fn(),
+  findThreeTeams: vi.fn(),
   searchMainRolls: vi.fn(),
   loadRotationLibrary: vi.fn(),
   language: { now: 'en' },
 }))
 vi.mock('./search', () => ({ findBestTeams: mocks.findBestTeams }))
+vi.mock('./stygian/searchThree', () => ({
+  findThreeTeams: mocks.findThreeTeams,
+}))
 vi.mock('./mainRolls', () => ({ searchMainRolls: mocks.searchMainRolls }))
 vi.mock('./rotationLibrary', () => ({
   loadRotationLibrary: mocks.loadRotationLibrary,
@@ -45,6 +50,10 @@ vi.mock('react-i18next', async (importOriginal) => {
     page_team: read('localization/assets/locales/en/page_team.json'),
     charNames_gen: read('dm-localization/assets/locales/en/charNames_gen.json'),
     sheet_gen: read('dm-localization/assets/locales/en/sheet_gen.json'),
+    stygian: read('localization/assets/locales/en/stygian.json'),
+    weaponNames_gen: read(
+      'dm-localization/assets/locales/en/weaponNames_gen.json'
+    ),
   }
   const at = (ns: string, key: string) =>
     key
@@ -130,7 +139,12 @@ configure({ asyncUtilTimeout: 10_000 })
 // (from here: a test file's own import would come before the mock)
 export const TheButton = BestTeamsButton
 export const useTexts = (ns: string) => useTranslation(ns)
-export const { findBestTeams, searchMainRolls, loadRotationLibrary } = mocks
+export const {
+  findBestTeams,
+  findThreeTeams,
+  searchMainRolls,
+  loadRotationLibrary,
+} = mocks
 /** (the texts stay English) */
 export const setLanguage = (language: string) => {
   mocks.language.now = language
@@ -293,11 +307,15 @@ export function Dialog({
   onSave,
   team = teamId,
   kqm = true,
+  onSaveThree,
+  onOpenTeam,
 }: {
   open?: boolean
   team?: string
   kqm?: boolean
   onSave?: (row: BestTeamRow) => void | Promise<void>
+  onSaveThree?: (outcome: ThreeOutcome) => Promise<string[]>
+  onOpenTeam?: (teamId: string) => void
 }) {
   return (
     <StrictMode>
@@ -311,6 +329,8 @@ export function Dialog({
             teamId={team}
             kqm={kqm}
             onSave={onSave}
+            onSaveThree={onSaveThree}
+            onOpenTeam={onOpenTeam}
           />
         </DatabaseContext.Provider>
       </ThemeProvider>

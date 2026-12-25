@@ -7,6 +7,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { stygianBossName, stygianBossTitle } from '@genshin-optimizer/gi/ui'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import { Box, Button, Skeleton, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
@@ -35,6 +36,8 @@ interface Props {
   budgetCut?: boolean
   /** Mains no team could be made for */
   without?: readonly CharacterKey[]
+  /** Made with another choice than the one shown now, or from data changed since */
+  stale?: boolean
   /** The builds the teams were made from are no longer the same */
   changed?: boolean
   /** Saves the teams shown: gives their ids, in the rows' order; without it there is no Save */
@@ -69,6 +72,7 @@ function Results({
   interrupted,
   budgetCut,
   without = [],
+  stale = false,
   changed = false,
   onSave,
   saved,
@@ -113,6 +117,11 @@ function Results({
               of: rows.length,
             })}
         </Box>
+        {stale && (
+          <Mark tone="warning" icon={<ReplayRoundedIcon />}>
+            {t('bestTeams.stale')}
+          </Mark>
+        )}
       </Box>
       <div role="status">
         {!running && !rows.length && (
@@ -396,14 +405,15 @@ function BossRow({
   )
 }
 
-function BossIcon({ id }: { id: number }) {
+export function BossIcon({ id, size = 40 }: { id: number; size?: number }) {
   const src = stygianBossIcons[id]
   return (
     <Box
       sx={{
         gridArea: 'icon',
-        width: 40,
-        height: 40,
+        width: size,
+        height: size,
+        flexShrink: 0,
         borderRadius: tokens.radius.control,
         overflow: 'hidden',
         bgcolor: tokens.raised,

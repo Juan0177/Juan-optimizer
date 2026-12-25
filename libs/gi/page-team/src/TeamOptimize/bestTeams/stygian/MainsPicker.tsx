@@ -10,8 +10,10 @@ import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from '../../MemberAvatar'
 import { focusSx, hairline, quickSx, tokens } from '../../ui'
 import type { PickerCharacter } from '../CharacterPicker'
+import { ConstellationButton } from '../ConstellationButton'
 import { characterName, OneLineName } from '../characterName'
 import { Field } from '../DialogParts'
+import type { ChosenConstellations } from '../memberSource'
 import { SourceChip } from '../SourceChip'
 import { addMain, MAX_MAINS, MIN_MAINS } from './mainsChoice'
 
@@ -32,14 +34,23 @@ const buttonSx = {
 export function MainsPicker({
   mains,
   characters,
+  constellations = {},
   disabled,
+  noteId,
   onChange,
+  onConstellation,
 }: {
   mains: readonly CharacterKey[]
   /** Every character, with whether it joins with its real build */
   characters: readonly PickerCharacter[] | undefined
+  /** Those chosen, over the characters' own */
+  constellations?: ChosenConstellations
   disabled: boolean
+  /** The id of the line that says what is missing, for the control it holds off */
+  noteId?: string
   onChange: (mains: CharacterKey[]) => void
+  /** Of one without a real build; absent: not to be chosen here */
+  onConstellation?: (key: CharacterKey, constellation: number) => void
 }) {
   const { t } = useTranslation(['juanlab', 'charNames_gen'])
   const { gender } = useDBMeta()
@@ -62,9 +73,13 @@ export function MainsPicker({
       label={label}
       warning={few}
       note={
-        few
-          ? t('bestTeams.stygian.needMains', { n: MIN_MAINS })
-          : full && t('bestTeams.stygian.mainsFull', { n: MAX_MAINS })
+        few ? (
+          <span id={noteId}>
+            {t('bestTeams.stygian.needMains', { n: MIN_MAINS })}
+          </span>
+        ) : (
+          full && t('bestTeams.stygian.mainsFull', { n: MAX_MAINS })
+        )
       }
     >
       <Box
@@ -77,7 +92,7 @@ export function MainsPicker({
         {characters ? (
           mains.map((key) => {
             const name = characterName(t, key, gender)
-            const built = characters.find((c) => c.characterKey === key)?.built
+            const of = characters.find((c) => c.characterKey === key)
             return (
               <Box
                 key={key}
@@ -99,7 +114,32 @@ export function MainsPicker({
               >
                 <MemberAvatar characterKey={key} size={24} />
                 <OneLineName characterKey={key} name={name} />
-                {built !== undefined && <SourceChip own={built} />}
+                {of &&
+                  (of.built || !onConstellation ? (
+                    <SourceChip own={of.built} />
+                  ) : (
+                    <ConstellationButton
+                      name={name}
+                      own={of.constellation}
+                      value={constellations[key] ?? of.constellation}
+                      disabled={disabled}
+                      onChange={(c) => onConstellation(key, c)}
+                      sx={[
+                        focusSx,
+                        {
+                          height: 28,
+                          flexShrink: 0,
+                          borderRadius: tokens.radius.control,
+                        },
+                      ]}
+                    >
+                      <SourceChip
+                        own={false}
+                        constellation={constellations[key] ?? of.constellation}
+                        chosen={constellations[key] !== undefined}
+                      />
+                    </ConstellationButton>
+                  ))}
                 <ButtonBase
                   disabled={disabled}
                   aria-label={t('bestTeams.stygian.removeMain', { name })}

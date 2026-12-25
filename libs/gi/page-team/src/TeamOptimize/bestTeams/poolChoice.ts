@@ -6,7 +6,7 @@ import type { BestTeamsPrefs, PoolBase } from './prefs'
 const COMPANIONS = 3
 
 export interface Pool {
-  /** Considered, without the main (nor another element of a Traveler main) */
+  /** Considered, without the main, if one is given (nor another element of a Traveler main) */
   companions: CharacterKey[]
   /** Of them, those always in the team */
   locked: CharacterKey[]
@@ -37,10 +37,10 @@ export const sameCharacter = (a: CharacterKey, b: CharacterKey) =>
 export function poolOf(
   prefs: BestTeamsPrefs,
   lists: CharacterLists,
-  main: CharacterKey
+  main?: CharacterKey
 ): Pool {
   const companions = considered(prefs, lists).filter(
-    (k) => !sameCharacter(k, main)
+    (k) => !main || !sameCharacter(k, main)
   )
   return {
     companions,
@@ -58,7 +58,7 @@ export const canLock = ({ locked }: Pick<Pool, 'locked'>, key: CharacterKey) =>
 export function toggleConsidered(
   prefs: BestTeamsPrefs,
   lists: CharacterLists,
-  main: CharacterKey,
+  main: CharacterKey | undefined,
   key: CharacterKey
 ): BestTeamsPrefs {
   const without = (keys: CharacterKey[]) => keys.filter((k) => k !== key)
