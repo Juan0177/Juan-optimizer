@@ -432,7 +432,9 @@ export function createKqmRunAdoption(
     const play = withoutTriedHits(played.value, state)
     const finalSettings = {
       arts,
-      attacks: attacksNow(),
+      // (juanlab: the attacks the result keeps, without the hits of gear only tried: `after.attacks`
+      // is read by their places)
+      attacks: play?.attacks ?? attacksNow(),
       statFilters: filtersFor(state),
       weapons,
       extraConditionals: extra,

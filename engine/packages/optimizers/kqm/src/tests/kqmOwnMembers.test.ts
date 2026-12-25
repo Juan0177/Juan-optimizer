@@ -279,6 +279,36 @@ describe('KQM with members that keep their own build', () => {
     expect(settings.bonusStats![ayaka]).toEqual({ critDMG_: 20 })
   })
 
+  it('gives each played attack its own damage: the hits of gear that nobody holds are in neither list', async () => {
+    const skill = teamOpt.attacks[shenhe]!
+    const played: KqmPlayed = {
+      attacks: {
+        ...teamOpt.attacks,
+        // (a hit of a weapon that Shenhe does not hold, ahead of her own)
+        [shenhe]: [
+          { path: ['weapon:CrescentPike', 'dmg'], hits: 5, hitMode: 'avgHit' },
+          ...skill,
+        ],
+      },
+      rotationTime: 20,
+    }
+    const result = await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      own: [shenhe],
+      replay: () => played,
+      maxRounds: 1,
+    })
+    const { after, played: kept } = result!
+    expect(kept!.attacks[shenhe]).toEqual(skill)
+    expect(after.attacks[shenhe]).toHaveLength(skill.length)
+    expect(after.attacks[shenhe]![0]).toBeGreaterThan(0)
+    const listed = Object.values(after.attacks).flat() as number[]
+    expect(listed.reduce((a, b) => a + b, 0) / after.total).toBeCloseTo(1, 9)
+  })
+
   it('searches beside an own member with the program the problems share', async () => {
     const counted = await countedKqm()
     const result = await counted.optimizeTeamKqm({

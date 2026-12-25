@@ -86,8 +86,8 @@ async function playRow({
       database: work,
       teamId,
       gender,
-      // (as the run played it: KQM Theorycrafting leaves them out here, and its first rotation
-      // counts effects as on that Team optimize times: up to 1.2% too fast)
+      // (as the run played it: without them the first rotation counts effects as on that Team
+      // optimize times, up to 1.2% too fast)
       calculation: overrides,
       buildConditionals: overrides,
     },
@@ -130,8 +130,7 @@ async function playRow({
     }
     return fightTeamOf({
       members: keys,
-      // (not the run's own figures, `result.after`: those are listed with the hits of gear it only
-      // tried, which `played` leaves out, so one list's places are not the other's)
+      // (against this enemy, with these states: not the run's own figures, `result.after`)
       evaluation: value.base,
       attacks: played.attacks,
       // (a played attack carries its element, and the RES probe says what the shred leaves)

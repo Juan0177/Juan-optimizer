@@ -7,6 +7,7 @@ import type {
   BonusStats,
   FightApplications,
   PlayedHits,
+  TeamDataOverrides,
   TeamOptMember,
   WrittenOptions,
 } from '@genshin-optimizer/engine/team'
@@ -136,7 +137,12 @@ export function useRotationApplications(
   members: TeamOptMember[],
   enabled: boolean,
   kqm?: TeamOptKqm,
-  kqmBuilds?: Partial<Record<CharacterKey, KqmBuild>>
+  kqmBuilds?: Partial<Record<CharacterKey, KqmBuild>>,
+  /**
+   * juanlab: what the KQM builds' damage is worked out with, for the first rotation's attacks to
+   * carry what differs from it (one object while the builds stay)
+   */
+  kqmOverrides?: TeamDataOverrides
 ) {
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -228,6 +234,8 @@ export function useRotationApplications(
               database,
               teamId,
               gender,
+              calculation: kqmOverrides,
+              buildConditionals: kqmOverrides,
             },
             () => cancelled,
             () =>
@@ -250,7 +258,7 @@ export function useRotationApplications(
       clearTimeout(timer)
       if (nextTimer !== undefined) clearTimeout(nextTimer)
     }
-  }, [simKey, isKqm, applied, opener, database, teamId, gender])
+  }, [simKey, isKqm, applied, opener, database, teamId, gender, kqmOverrides])
   return simKey ? applications : undefined
 }
 

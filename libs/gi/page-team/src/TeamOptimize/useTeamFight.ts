@@ -12,6 +12,7 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   RunAttackState,
+  TeamDataOverrides,
   TeamOptMember,
 } from '@genshin-optimizer/engine/team'
 import { enemyHpStates } from '@genshin-optimizer/engine/team'
@@ -37,6 +38,7 @@ export function useTeamFight({
   dataEnemy,
   kqm,
   kqmBuilds,
+  kqmOverrides,
   evaluation,
   settings,
   attacks,
@@ -50,6 +52,8 @@ export function useTeamFight({
   dataEnemy: Partial<Record<string, number>> | undefined
   kqm?: TeamOptKqm
   kqmBuilds?: Partial<Record<CharacterKey, KqmBuild>>
+  /** What those builds' damage is worked out with */
+  kqmOverrides?: TeamDataOverrides
   /** The damage shown, and what it was found with */
   evaluation: TeamOptEvaluation | undefined
   settings: EvaluationSettings | undefined
@@ -64,7 +68,8 @@ export function useTeamFight({
     members,
     !!stygian || !!enemy?.enemyHp,
     kqm,
-    kqmBuilds
+    kqmBuilds,
+    kqmOverrides
   )
   // the Moongecko's Radiant Cocoon and Disentangled: the damage shown evaluated in them too
   const opening = startsWithoutEnergy(enemy)
