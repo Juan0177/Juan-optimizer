@@ -6,6 +6,7 @@ import App, { preloadInitialRoute } from './app/App'
 import NewTab from './app/NewTab'
 import StorageError from './app/StorageError'
 import { openStorage } from './app/storage'
+import { keepTranslatedPageWorking } from './app/translatedPage'
 import { startUpdateCheck } from './app/updateCheck'
 import './index.css'
 
@@ -49,6 +50,7 @@ if ('serviceWorker' in navigator && !isDev && location.protocol === 'https:') {
     20_000
   )
 }
+keepTranslatedPageWorking()
 if (!isDev) startUpdateCheck()
 preloadInitialRoute()
 let mode: 'main' | 'newtab' = 'main'
