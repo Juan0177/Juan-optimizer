@@ -595,40 +595,6 @@ export function rotationEdits(
 }
 
 /**
- * The rotation's steps in every other order, one of each that only loops from another step
- * (those play alike): for rotations of at most `most` steps, the loop back kept last
- */
-export function stepOrders(
-  steps: readonly RotationWordStep[],
-  most = 6
-): RotationWordStep[][] {
-  const loops = !steps[steps.length - 1]?.words.length
-  const movable = steps.slice(0, loops ? -1 : undefined)
-  const tail = steps.slice(movable.length)
-  if (movable.length < 3 || movable.length > most) return []
-  // (each order from the first step's place: the others are its loops)
-  const [first, ...rest] = movable
-  const orders: RotationWordStep[][] = []
-  const permute = (left: RotationWordStep[], done: RotationWordStep[]) => {
-    if (!left.length) {
-      orders.push([first, ...done])
-      return
-    }
-    left.forEach((step, i) =>
-      permute([...left.slice(0, i), ...left.slice(i + 1)], [...done, step])
-    )
-  }
-  permute(rest, [])
-  // (looping back to the first member, as `rotationEdits`' do)
-  const back = tail.map(() => ({
-    characterKey: first.characterKey,
-    name: first.name,
-    words: [],
-  }))
-  return orders.slice(1).map((order) => [...order, ...back])
-}
-
-/**
  * Words kits play for their buff, particles or Nightsoul beyond their role's (game files and
  * kqmsim's rotations): Xilonen's N2 fills Nightsoul and triggers her Source Samples, Faruzan's
  * (before C6), Sara's (before C2) and Yelan's Charged Attacks, Childe's walk and Wanderer's

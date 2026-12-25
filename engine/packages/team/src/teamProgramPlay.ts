@@ -417,6 +417,70 @@ export interface CritPlan {
   contexts: number[]
 }
 
+/** One hit of an attack: its formula, its parts and buff contexts (`CritPlan`) */
+export interface HitPlan {
+  formula: number
+  parts: FormulaPart[]
+  contexts: number[]
+}
+
+/**
+ * One hit of each of these attacks as a formula, by member and attack (undefined: nothing to work
+ * out), with all gear's buffs counted (`stepOf`, `known`: as in `planPlay`)
+ */
+export function planHits(
+  shared: SharedTeam,
+  { playContexts }: BuffSwitches,
+  members: readonly TeamOptMember[],
+  defaultActive: CharacterKey,
+  attacks: TeamOpt['attacks'],
+  stepOf: (formula: OptNode) => number,
+  known: KnownFormulas
+): {
+  steps: number[]
+  contexts: PlayContexts
+  plans: Partial<Record<CharacterKey, (HitPlan | undefined)[]>>
+} {
+  const { steps, use } = usedSteps()
+  const all = playContexts()
+  const memberKeys = members.map((m) => m.characterKey)
+  const plans: Partial<Record<CharacterKey, (HitPlan | undefined)[]>> = {}
+  for (const { characterKey, teamChar } of members)
+    plans[characterKey] = (attacks[characterKey] ?? []).map((attack) => {
+      const active =
+        attack.onField && memberKeys.includes(attack.onField)
+          ? attack.onField
+          : defaultActive
+      if (!shared.teamOn(active)?.[characterKey]?.target.data[0])
+        return undefined
+      const { formula, captured, slotOf, offs } = openAttack(attack)
+      const { hitMode } = teamChar
+      const id = `${JSON.stringify([characterKey, active, hitMode, formula])}|${excludedKey(offs)}`
+      let made = known.get(id)
+      if (!made)
+        known.set(
+          id,
+          (made = attackFormulas(
+            shared,
+            characterKey,
+            active,
+            withOff(formula, offs),
+            hitMode,
+            slotOf,
+            stepOf
+          ))
+        )
+      const { parts, formulas } = use(made)
+      const [{ excluded }] = attackSegments({ ...attack, hits: 1 })
+      const contexts = [
+        { excluded, states: attack.states ?? [] },
+        ...captured.map((states) => ({ excluded: NONE, states })),
+      ].map(all.numberOf)
+      return { formula: formulas[0], parts, contexts }
+    })
+  return { steps, contexts: all, plans }
+}
+
 /** What Favonius hits' CRIT chances are told by, as formulas (`stepOf`, `known`: as in `planPlay`) */
 export function planCrits(
   shared: SharedTeam,

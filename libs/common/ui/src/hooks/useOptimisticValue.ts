@@ -1,4 +1,10 @@
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 
 /*
  * Navigation renders in a transition (the app's router sets `v7_startTransition`): the current page
@@ -75,13 +81,16 @@ export function useOptimisticValue<T>(
   // the route has moved since the click (to the clicked value, or elsewhere): it wins again
   const stale = clicked !== undefined && !Object.is(clicked.route, routeValue)
   if (stale) setClicked(undefined)
-  const select = useCallback(
-    (value: T) => {
-      setClicked({ value, route: routeValue })
-      if (navigates && !Object.is(value, routeValue)) notePendingNavigation()
-    },
-    [routeValue, navigates]
-  )
+  // (`select` stays the same function: what is given it is not drawn again for a new route)
+  const latest = useRef({ route: routeValue, navigates })
+  useLayoutEffect(() => {
+    latest.current = { route: routeValue, navigates }
+  }, [routeValue, navigates])
+  const select = useCallback((value: T) => {
+    const { route, navigates } = latest.current
+    setClicked({ value, route })
+    if (navigates && !Object.is(value, route)) notePendingNavigation()
+  }, [])
   return [clicked && !stale ? clicked.value : routeValue, select] as const
 }
 

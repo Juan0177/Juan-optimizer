@@ -7,7 +7,7 @@ import {
   withHitlag,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { searchRotations } from '../rotationSearch'
+import { searchWith } from './searchWith'
 
 const run = (
   text: string,
@@ -83,26 +83,25 @@ it.each([
 
 it('does not try putting a Skill between N1 and Charged Attack', async () => {
   const invalid = 'Vesna E N1 E C'
-  const tried = new Set<string>()
-  const result = await searchRotations({
-    seed: 'Vesna E N1 C E',
-    members: [{ characterKey: 'Vesna', name: 'Vesna' }],
-    deadline: Date.now() + 60_000,
-    maxRounds: 1,
-    score: async (texts) =>
-      texts.map((text) => {
-        tried.add(text)
-        return {
-          dps: text === invalid ? 100 : 1,
-          time: 1,
-          er: {},
-          warnings: run(text).warnings,
-        }
-      }),
-  })
-  expect(tried.size).toBeGreaterThan(10)
-  expect(tried.has(invalid)).toBe(false)
-  expect(result.best.every(({ warnings }) => !warnings.length)).toBe(true)
+  const { best, plays } = await searchWith(
+    ({ text }) => ({
+      dps: text === invalid ? 100 : 1,
+      time: 1,
+      er: {},
+      warnings: run(text).warnings,
+    }),
+    {
+      job: {
+        members: [{ characterKey: 'Vesna', name: 'Vesna' }],
+        main: 'Vesna',
+        starts: ['Vesna E N1 C E'],
+      },
+      plays: 60,
+    }
+  )
+  expect(plays.length).toBeGreaterThan(10)
+  expect(plays.map(({ text }) => text)).not.toContain(invalid)
+  expect(best.every(({ warnings }) => !warnings.length)).toBe(true)
 })
 
 it('keeps a Burst’s Sword Essence for her next Skill, and caps Sword Essence at 3', () => {

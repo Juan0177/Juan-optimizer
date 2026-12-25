@@ -1,7 +1,7 @@
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataEntry } from '../DataEntry'
 import type { Team } from '../DataManagers/Team'
-import type { TeamOpt } from '../DataManagers/TeamOpt'
+import type { TeamOpt, TeamOptAttack } from '../DataManagers/TeamOpt'
 import { validateTeamOpt } from '../DataManagers/teamOptSchema'
 import { isPackedKqmRun, packKqmRun, unpackKqmRun } from './packKqmRun'
 
@@ -51,6 +51,14 @@ export interface TeamOptRunSummary {
   members: string[]
 }
 
+/** A team's damage with its own builds, what it was worked out from and with */
+export interface TeamCurrentDps extends TeamOptRunSummary {
+  /** A print of the team, its builds and its settings then: another one now, another damage */
+  key?: string
+  /** The bonuses on the enemy's HP, for the share of the fight they are on */
+  states?: NonNullable<TeamOptAttack['states']>
+}
+
 /**
  * A team's saved result in the entry: when, its sensitivity and its summary (the result is under
  * its own key)
@@ -89,6 +97,11 @@ const validSummary = (v: unknown): TeamOptRunSummary | undefined =>
     ? (v as unknown as TeamOptRunSummary)
     : undefined
 
+const validStates = (v: TeamCurrentDps) =>
+  v.states === undefined ||
+  (Array.isArray(v.states) &&
+    v.states.every((s) => isObject(s) && Array.isArray(s['path'])))
+
 /**
  * Per team (id), its last result's index. (One field, replaced whole: `set` merges top-level
  * keys.) Each result itself is packed under its own storage key (`runStorageKey`), so loading the
@@ -96,11 +109,14 @@ const validSummary = (v: unknown): TeamOptRunSummary | undefined =>
  */
 export interface ITeamOptResultsEntry {
   runs: Record<string, TeamOptRunIndex>
+  /** Per team (id), its rotation's damage with its own builds */
+  current?: Record<string, TeamCurrentDps>
 }
 
 /** As the browser's storage keeps the entry (older versions kept each result inside it) */
 export interface ITeamOptResultsStored {
   runs: Record<string, TeamOptRunIndex | TeamOptSavedRun>
+  current?: Record<string, TeamCurrentDps>
 }
 
 /** The storage key of a team's packed result */
@@ -237,7 +253,17 @@ export class TeamOptResultsEntry extends DataEntry<
         ...(summary ? { summary } : {}),
       }
     }
-    return { runs }
+    const current = Object.fromEntries(
+      Object.entries(isObject(obj['current']) ? obj['current'] : {}).flatMap(
+        ([teamId, saved]) => {
+          const summary = validSummary(saved)
+          return summary && validStates(summary)
+            ? [[teamId, summary]]
+            : []
+        }
+      )
+    )
+    return { runs, ...(Object.keys(current).length ? { current } : {}) }
   }
   override toCache(stored: ITeamOptResultsStored): ITeamOptResultsEntry {
     // (`validate` has moved the results to their keys: the index alone)
@@ -366,6 +392,17 @@ export class TeamOptResultsEntry extends DataEntry<
     }
     return this.derived.get(key)
   }
+  /** The team's damage with its own builds, as last worked out (`setCurrent`) */
+  getCurrent(teamId: string): TeamCurrentDps | undefined {
+    return this.get().current?.[teamId]
+  }
+  /** Saves (or with `undefined`, forgets) it; one that is the same writes nothing */
+  setCurrent(teamId: string, summary: TeamCurrentDps | undefined) {
+    const saved = this.getCurrent(teamId)
+    if (JSON.stringify(saved) === JSON.stringify(summary)) return
+    const { [teamId]: _, ...others } = this.get().current ?? {}
+    this.write({ current: summary ? { ...others, [teamId]: summary } : others })
+  }
   /** Summaries worked out from results saved without one (by team and the result's time) */
   private declare derivedSummaries?: Map<string, TeamOptRunSummary | undefined>
   private get derived() {
@@ -388,8 +425,11 @@ export class TeamOptResultsEntry extends DataEntry<
     this.database.storage.remove(runStorageKey(teamId))
   }
   private writeIndex(runs: ITeamOptResultsEntry['runs']) {
+    this.write({ runs })
+  }
+  private write(value: Partial<ITeamOptResultsEntry>) {
     try {
-      this.set({ runs })
+      this.set(value)
     } catch (e) {
       if (!(e instanceof DOMException)) throw e
     }

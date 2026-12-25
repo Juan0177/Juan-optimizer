@@ -10,7 +10,9 @@ import type { RunAttackState } from '@genshin-optimizer/engine/team'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
+import { saveCurrentDps } from '@genshin-optimizer/gi/ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { currentDpsKey } from './currentDps'
 
 /** The rotation's damage with the members' current builds, recomputed shortly after a change */
 export function useCurrentEvaluation(
@@ -62,6 +64,7 @@ export function useCurrentEvaluation(
         teamOpt,
         attackStates
       )
+      const key = currentDpsKey(database, teamId)
       void previewEvaluation(
         database,
         teamId,
@@ -69,7 +72,24 @@ export function useCurrentEvaluation(
         settings,
         () => cancelled
       )
-        .catch(() => undefined)
+        .then(
+          (evaluation) => {
+            // (kept for the Teams page)
+            if (!cancelled)
+              saveCurrentDps(
+                database,
+                teamId,
+                key,
+                evaluation && {
+                  total: evaluation.total,
+                  rotationTime: teamOpt.rotationTime,
+                  states: attackStates && [...attackStates],
+                }
+              )
+            return evaluation
+          },
+          () => undefined
+        )
         .then((evaluation) => {
           if (!cancelled)
             setCurrent({

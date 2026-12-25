@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMatch } from 'react-router-dom'
 
@@ -10,7 +10,8 @@ export function useTitle(title?: string) {
   const homeTitle = t('homeTitle', { defaultValue: pageTitle })
   const displayTitle =
     title ?? (match?.params.page && t(`tabs.${match?.params.page}`))
-  useEffect(() => {
+  // (a page drawn ahead: once it is shown)
+  useLayoutEffect(() => {
     if (displayTitle) document.title = `${displayTitle} - ${pageTitle}`
     else document.title = homeTitle
   }, [t, pageTitle, homeTitle, displayTitle])

@@ -1,5 +1,7 @@
+import { lazyPart } from '@genshin-optimizer/common/react-util'
 import {
   NavigationProgress,
+  PageWidth,
   ScrollTop,
   useTitle,
 } from '@genshin-optimizer/common/ui'
@@ -28,14 +30,15 @@ import {
   StyledEngineProvider,
   ThemeProvider,
 } from '@mui/material'
-import type { ComponentType, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import {
-  lazy,
   Suspense,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
+  useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
@@ -45,67 +48,42 @@ import {
   flushAppStorage,
   getAppStorage,
 } from '@genshin-optimizer/common/database'
-import { useDatabases } from '@genshin-optimizer/common/database-ui'
+import { useDatabases, withSlot } from '@genshin-optimizer/common/database-ui'
 import ErrorBoundary from './ErrorBoundary'
 import { FeedbackButton } from './Feedback'
 import Footer from './Footer'
 import Header from './Header'
+import type { AheadPage } from './PagesAhead'
+import { PagesAhead } from './PagesAhead'
 import { SaveErrorNotice } from './SaveErrorNotice'
 import Snow from './Snow'
 import { UpdateBanner } from './UpdateBanner'
 import { useRemoteSaves } from './useRemoteSaves'
+import { whenIdle } from './whenIdle'
 
-type PageModule = { default: ComponentType<any> }
-/**
- * `lazy()` for a route page, plus `preload()` to fetch it before it is navigated to.
- * Once loaded, the page renders without suspending (no skeleton flash when switching tabs).
- */
-function lazyPage(load: () => Promise<unknown>) {
-  let loaded: PageModule | undefined
-  let loading: Promise<PageModule> | undefined
-  const preload = () =>
-    (loading ??= (load() as Promise<PageModule>).then(
-      (mod) => (loaded = mod),
-      (error) => {
-        loading = undefined // allow a retry, e.g. after a network hiccup
-        throw error
-      }
-    ))
-  const Page = lazy(() => {
-    const mod = loaded
-    if (!mod) return preload()
-    // A thenable that resolves synchronously: React renders the page without suspending.
-    return {
-      // biome-ignore lint/suspicious/noThenProperty: a sync thenable is the point here (see above)
-      then: (resolve: (m: PageModule) => void) => resolve(mod),
-    } as unknown as Promise<PageModule>
-  })
-  return Object.assign(Page, { preload })
-}
-
-const PageArtifacts = lazyPage(
+const PageArtifacts = lazyPart(
   () => import('@genshin-optimizer/gi/page-artifacts')
 )
-const PageTools = lazyPage(() => import('@genshin-optimizer/gi/page-tools'))
-const PageSettings = lazyPage(
+const PageTools = lazyPart(() => import('@genshin-optimizer/gi/page-tools'))
+const PageSettings = lazyPart(
   () => import('@genshin-optimizer/gi/page-settings')
 )
-const PageWeapons = lazyPage(() => import('@genshin-optimizer/gi/page-weapons'))
-const PageArchive = lazyPage(() => import('@genshin-optimizer/gi/page-archive'))
-const PageDocumentation = lazyPage(
+const PageWeapons = lazyPart(() => import('@genshin-optimizer/gi/page-weapons'))
+const PageArchive = lazyPart(() => import('@genshin-optimizer/gi/page-archive'))
+const PageDocumentation = lazyPart(
   () => import('@genshin-optimizer/gi/page-doc')
 )
-const PageScanner = lazyPage(() => import('@genshin-optimizer/gi/page-scanner'))
-const PageCharacters = lazyPage(
+const PageScanner = lazyPart(() => import('@genshin-optimizer/gi/page-scanner'))
+const PageCharacters = lazyPart(
   () => import('@genshin-optimizer/gi/page-characters')
 )
-const PageTeams = lazyPage(() => import('@genshin-optimizer/gi/page-teams'))
-const PageTeam = lazyPage(() => import('@genshin-optimizer/gi/page-team'))
+const PageTeams = lazyPart(() => import('@genshin-optimizer/gi/page-teams'))
+const PageTeam = lazyPart(() => import('@genshin-optimizer/gi/page-team'))
 // juanlab: i tre team del Regno oscuro
-const PageStygian = lazyPage(
+const PageStygian = lazyPart(
   () => import('@genshin-optimizer/gi/page-team/stygian')
 )
-const PageTeamImport = lazyPage(
+const PageTeamImport = lazyPart(
   () => import('@genshin-optimizer/gi/page-team/import')
 )
 
@@ -185,6 +163,7 @@ export function preloadInitialRoute() {
   } else if (path.startsWith('/scanner')) {
     void PageScanner.preload()
   }
+  // juanlab: la nostra home non ha i team recenti di Stellar, niente da caricare prima
 }
 
 // Most visited first. Prefetched one at a time while the browser is idle (see usePrefetchPages).
@@ -229,8 +208,27 @@ const prefetchNamespaces = [
   'page_error',
 ]
 
-/** After the first page has loaded, fetch the other pages in the background so tab switches are instant. */
+/** The menu's pages: a copy of each is drawn ahead too, the most visited first (see PagesAhead) */
+const menuPages: readonly AheadPage[] = [
+  {
+    path: '/characters',
+    pattern: '/characters/*',
+    load: PageCharacters.preload,
+  },
+  { path: '/teams', load: PageTeams.preload },
+  { path: '/artifacts', load: PageArtifacts.preload },
+  { path: '/weapons', load: PageWeapons.preload },
+  { path: '/' },
+]
+/** With little memory (GB), only the page on screen is kept */
+const LITTLE_MEMORY = 2
+
+/**
+ * After the first page has loaded, fetch the other pages in the background so tab switches are
+ * instant. Returns whether pages may be drawn ahead by now.
+ */
 function usePrefetchPages() {
+  const [started, setStarted] = useState(false)
   useEffect(() => {
     const connection = (
       navigator as Navigator & {
@@ -258,6 +256,8 @@ function usePrefetchPages() {
     const start = () => {
       if (!cancelled && navigator.onLine) preloadNamespaces(prefetchNamespaces)
       next()
+      const { deviceMemory = 8 } = navigator as { deviceMemory?: number }
+      if (!cancelled) setStarted(deviceMemory > LITTLE_MEMORY)
     }
     // Give the current page a head start (and wait for the initial load event) before using
     // network/CPU for the other pages.
@@ -277,15 +277,7 @@ function usePrefetchPages() {
       cancelIdle()
     }
   }, [])
-}
-
-function whenIdle(fn: () => void): () => void {
-  if (typeof requestIdleCallback === 'function') {
-    const id = requestIdleCallback(fn, { timeout: 3000 })
-    return () => cancelIdleCallback(id)
-  }
-  const id = setTimeout(fn, 50)
-  return () => clearTimeout(id)
+  return started
 }
 
 function App() {
@@ -295,12 +287,9 @@ function App() {
   // (another tab's saves: the databases are built again from them, no reload)
   useRemoteSaves(dbIndex, databases, setDatabases)
   const setDatabase = useCallback(
-    (index: number, db: ArtCharDatabase) => {
-      const dbs = [...databases]
-      dbs[index] = db
-      setDatabases(dbs)
-    },
-    [databases, setDatabases]
+    (index: number, db: ArtCharDatabase) =>
+      setDatabases((databases) => withSlot(databases, index, () => db)),
+    [setDatabases]
   )
 
   const database = databases[dbIndex - 1]
@@ -308,9 +297,10 @@ function App() {
     const storage = getAppStorage()
     const { migrated, destinations } = database.teams.migrateLocalRotations(
       localStorage,
-      databases
-        .filter((candidate) => candidate !== database)
-        .map((candidate) => candidate.teams)
+      () =>
+        databases
+          .filter((candidate) => candidate !== database)
+          .map((candidate) => candidate.teams)
     )
     if (!migrated.length) return
     const commit = async () => {
@@ -341,7 +331,6 @@ function App() {
     [databases, setDatabases, database, setDatabase]
   )
   const SnowContextObj = useSnow()
-  usePrefetchPages()
   return (
     <StyledEngineProvider injectFirst>
       {/* https://mui.com/guides/interoperability/#css-injection-order-2 */}
@@ -380,12 +369,13 @@ function App() {
  */
 const listPage = /^\/(characters|artifacts|weapons|teams)(\/|$)/
 const teamPage = /^\/teams\/[^/]+/
-function useContentMaxWidth() {
-  const { pathname } = useLocation()
+function columnMaxWidth(pathname: string) {
   if (teamPage.test(pathname)) return 2240
   // `/teams` is the team list; `/characters/<key>` is the list + editor
   return listPage.test(pathname) ? 1920 : 1600
 }
+/** Keeps the column off the window's edges: 8px on phones up to 48px on large screens */
+const columnGutter = { xs: 1, sm: 2, md: 3, lg: 4, xl: 6 }
 
 /**
  * Ensures namespaces used by imperative helpers (`statName` → `keymap`, `CharacterSort` →
@@ -397,10 +387,151 @@ function WithGameNamespaces({ children }: { children: ReactNode }) {
   return children
 }
 
-function Content() {
-  useTitle()
+const routes = (
+  <Routes>
+    <Route index element={<PageHome />} />
+    <Route
+      path="/artifacts"
+      element={
+        <WithGameNamespaces>
+          <PageArtifacts />
+        </WithGameNamespaces>
+      }
+    />
+    <Route
+      path="/weapons"
+      element={
+        <WithGameNamespaces>
+          <PageWeapons />
+        </WithGameNamespaces>
+      }
+    />
+    <Route
+      path="/characters/*"
+      element={
+        <WithGameNamespaces>
+          <PageCharacters />
+        </WithGameNamespaces>
+      }
+    />
+    <Route path="/teams/*">
+      <Route
+        index
+        element={
+          <WithGameNamespaces>
+            <PageTeams />
+          </WithGameNamespaces>
+        }
+      />
+      <Route
+        path="import"
+        element={
+          <WithGameNamespaces>
+            <PageTeamImport />
+          </WithGameNamespaces>
+        }
+      />
+      <Route
+        path=":teamId/*"
+        element={
+          <WithGameNamespaces>
+            <PageTeam />
+          </WithGameNamespaces>
+        }
+      />
+    </Route>
+    <Route
+      path="/stygian"
+      element={
+        <WithGameNamespaces>
+          <PageStygian />
+        </WithGameNamespaces>
+      }
+    />
+    <Route
+      path="/archive/*"
+      element={
+        <WithGameNamespaces>
+          <PageArchive />
+        </WithGameNamespaces>
+      }
+    />
+    <Route path="/tools" element={<PageTools />} />
+    <Route path="/setting" element={<PageSettings />} />
+    <Route path="/doc/*" element={<PageDocumentation />} />
+    <Route path="/scanner" element={<PageScanner />} />
+  </Routes>
+)
+const waiting = (
+  <>
+    <BusySignal />
+    <Skeleton variant="rectangular" sx={{ width: '100%', height: 1000 }} />
+  </>
+)
+
+function Column({
+  pathname,
+  children,
+}: {
+  pathname: string
+  children: ReactNode
+}) {
+  const maxWidth = columnMaxWidth(pathname)
   const navLayout = useNavLayout() // juanlab
-  const contentMaxWidth = useContentMaxWidth()
+  const width = useMemo(
+    () => columnWidth(maxWidth, navLayout === 'side'),
+    [maxWidth, navLayout]
+  )
+  return (
+    <PageWidth.Provider value={width}>
+      <Container
+        maxWidth={false}
+        sx={{ px: columnGutter, flexGrow: 1, mx: 0, maxWidth }}
+      >
+        {children}
+      </Container>
+    </PageWidth.Provider>
+  )
+}
+/** What the column leaves for the page, as laid out in this window */
+function columnWidth(maxWidth: number, sidebar: boolean) {
+  const { keys, values } = theme.breakpoints
+  // juanlab: la barra laterale (solo su schermi larghi) toglie la sua larghezza alla colonna
+  const clientWidth =
+    document.documentElement.clientWidth -
+    (sidebar && window.innerWidth >= values.md ? SIDEBAR_WIDTH : 0)
+  const size = [...keys]
+    .reverse()
+    .find((key) => window.innerWidth >= values[key])
+  const gutter = Number.parseFloat(theme.spacing(columnGutter[size ?? 'xs']))
+  return Math.min(clientWidth, maxWidth) - 2 * gutter
+}
+const inColumn = (
+  pathname: string,
+  content: (page: ReactNode) => ReactNode
+) => <Column pathname={pathname}>{content(routes)}</Column>
+
+/** The page of the address, and the copies of the menu's pages drawn ahead */
+function Pages() {
+  const { pathname } = useLocation()
+  const { database } = useContext(DatabaseContext)
+  const on = usePrefetchPages()
+  return (
+    <Suspense fallback={<Column pathname={pathname}>{waiting}</Column>}>
+      <PagesAhead pages={menuPages} on={on} data={database} waiting={waiting}>
+        {inColumn}
+      </PagesAhead>
+    </Suspense>
+  )
+}
+
+function PageTitle() {
+  useTitle()
+  return null
+}
+
+function Content() {
+  const navLayout = useNavLayout() // juanlab
   return (
     <Box
       display="flex"
@@ -416,107 +547,12 @@ function Content() {
         },
       })}
     >
+      <PageTitle />
       <Header anchor="back-to-top-anchor" />
       <UpdateBanner />
       {/* Main content */}
       <Box display="flex" justifyContent="center" alignItems="flex-start">
-        {/* Content: see useContentMaxWidth for the width; the side padding keeps it off the
-            window edges (8px on phones up to 48px on large screens) */}
-        <Container
-          maxWidth={false}
-          sx={{
-            px: { xs: 1, sm: 2, md: 3, lg: 4, xl: 6 },
-            flexGrow: 1,
-            mx: 0,
-            maxWidth: contentMaxWidth,
-          }}
-        >
-          <Suspense
-            fallback={
-              <>
-                <BusySignal />
-                <Skeleton
-                  variant="rectangular"
-                  sx={{ width: '100%', height: 1000 }}
-                />
-              </>
-            }
-          >
-            <Routes>
-              <Route index element={<PageHome />} />
-              <Route
-                path="/artifacts"
-                element={
-                  <WithGameNamespaces>
-                    <PageArtifacts />
-                  </WithGameNamespaces>
-                }
-              />
-              <Route
-                path="/weapons"
-                element={
-                  <WithGameNamespaces>
-                    <PageWeapons />
-                  </WithGameNamespaces>
-                }
-              />
-              <Route
-                path="/characters/*"
-                element={
-                  <WithGameNamespaces>
-                    <PageCharacters />
-                  </WithGameNamespaces>
-                }
-              />
-              <Route path="/teams/*">
-                <Route
-                  index
-                  element={
-                    <WithGameNamespaces>
-                      <PageTeams />
-                    </WithGameNamespaces>
-                  }
-                />
-                <Route
-                  path="import"
-                  element={
-                    <WithGameNamespaces>
-                      <PageTeamImport />
-                    </WithGameNamespaces>
-                  }
-                />
-                <Route
-                  path=":teamId/*"
-                  element={
-                    <WithGameNamespaces>
-                      <PageTeam />
-                    </WithGameNamespaces>
-                  }
-                />
-              </Route>
-              <Route
-                path="/stygian"
-                element={
-                  <WithGameNamespaces>
-                    <PageStygian />
-                  </WithGameNamespaces>
-                }
-              />
-              <Route
-                path="/archive/*"
-                element={
-                  <WithGameNamespaces>
-                    <PageArchive />
-                  </WithGameNamespaces>
-                }
-              />
-              <Route path="/tools" element={<PageTools />} />
-              <Route path="/setting" element={<PageSettings />} />
-              <Route path="/doc/*" element={<PageDocumentation />} />
-              <Route path="/scanner" element={<PageScanner />} />
-            </Routes>
-          </Suspense>
-        </Container>
+        <Pages />
       </Box>
 
       {/* make sure footer is always at bottom */}

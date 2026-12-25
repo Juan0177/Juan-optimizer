@@ -222,8 +222,8 @@ export class OptConfigDataManager extends DataManager<
     } = data
 
     // Business logic: filter artExclusion to only IDs that exist in database
-    artExclusion = [...new Set(artExclusion)].filter((id) =>
-      this.database.arts.keys.includes(id)
+    artExclusion = [...new Set(artExclusion)].filter(
+      (id) => !!this.database.arts.get(id)
     )
 
     // Business logic: filter excludedLocations to valid chars, exclude self

@@ -603,7 +603,6 @@ export type SearchButton = (rotation: {
   setText: (text: string) => void
   /** The opener written, and with `counted` counted as the first rotation */
   setOpener: (opener: string, counted?: boolean) => void
-  close: () => void
   saved: {
     opener: string
     timing: RotationTimingSettings
@@ -1713,7 +1712,6 @@ function WriterModal({
                                     countOpener: true,
                                   })
                               },
-                              close: onClose,
                               saved: {
                                 opener: openerShown ? openerText : '',
                                 timing,

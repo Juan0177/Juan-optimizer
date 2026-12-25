@@ -8,13 +8,14 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { beforeAll, describe, expect, it } from 'vitest'
-import type { RotationScore } from '../rotationSearch'
-import { energyFits, samePlay, searchRotations } from '../rotationSearch'
+import type { RotationScore } from '../rotationCandidate'
 import type { ErPrice } from '../rotationSearchEr'
-import { erCostOf, erNeedCost, kqmErPrices } from '../rotationSearchEr'
-
-const names = (keys: CharacterKey[]) =>
-  keys.map((characterKey) => ({ characterKey, name: characterKey }))
+import {
+  energyFits,
+  erCostOf,
+  erNeedCost,
+  kqmErPrices,
+} from '../rotationSearchEr'
 
 const score = (
   er: RotationScore['er'],
@@ -52,6 +53,19 @@ describe('what an Energy Recharge need costs a build', () => {
     expect(at(140)).toBeCloseTo(0.3 * (30 / 5) * 3)
     expect(at(125)).toBeCloseTo(0.65 * (45 / 5) * 3)
   })
+  it('one roll of a damage stat for each roll a lower need frees, part of it from an inventory', () => {
+    const cost = (saveScale?: number) =>
+      erCostOf({ Neuvillette: { roll: 3, er: 5, floor: 110, saveScale } })
+    const base = score({ Neuvillette: 140 })
+    const change = (need: number, saveScale?: number) =>
+      cost(saveScale)(score({ Neuvillette: need }), base) -
+      cost(saveScale)(base, base)
+    expect(change(100)).toBeCloseTo((-30 / 5) * 3)
+    expect(change(160)).toBeCloseTo((20 / 5) * 3)
+    // (what a higher need takes is paid in full)
+    expect(change(160, 0.3)).toBeCloseTo((20 / 5) * 3)
+    expect(change(120, 0.3)).toBeCloseTo((-20 / 5) * 3 * 0.3)
+  })
 })
 
 describe('the Energy Recharge a search lets a rotation need', () => {
@@ -63,64 +77,16 @@ describe('the Energy Recharge a search lets a rotation need', () => {
     // (Xianyun's reach is not known: the seed's need and the slack)
     expect(fits(score({ Xianyun: 121 }))).toBe(false)
   })
+  it('up to what the builds have, or its start’s need and a slack', () => {
+    const fits = energyFits(seed, 20, { Furina: 200 })
+    expect(fits(score({ Furina: 200, Xianyun: 120 }))).toBe(true)
+    expect(fits(score({ Furina: 201, Xianyun: 100 }))).toBe(false)
+    expect(fits(score({ Furina: 150, Xianyun: 121 }))).toBe(false)
+  })
   it('never less than the rotation it starts from needs', () => {
     const fits = energyFits(seed, 20, {}, { Furina: 140 })
     expect(fits(score({ Furina: 150 }))).toBe(true)
     expect(fits(score({ Furina: 151 }))).toBe(false)
-  })
-})
-
-describe('rotations that play the same', () => {
-  it('have the same DPS, time and Energy Recharge needs', () => {
-    expect(samePlay(score({ Xiangling: 150 }), score({ Xiangling: 150 }))).toBe(
-      true
-    )
-    // (a support moved before the member who catches its particles: the same damage, less ER)
-    expect(samePlay(score({ Xiangling: 150 }), score({ Xiangling: 130 }))).toBe(
-      false
-    )
-  })
-})
-
-describe('the jitter warnings of the rotation a search measures from', () => {
-  const members = names(['Furina', 'Neuvillette'])
-  const seed = 'Furina E Q -> Neuvillette Q E N1 CA'
-  const dps = (text: string) => (/Neuvillette[^->]*N2/.test(text) ? 105 : 100)
-  const search = (jitterWarnings?: string[]) =>
-    searchRotations({
-      seed,
-      members,
-      score: async (texts) =>
-        texts.map((text) => ({
-          dps: dps(text),
-          time: 20,
-          er: {},
-          warnings: [],
-        })),
-      // (every rotation, the reference too, waits at one of the offsets)
-      verify: async (texts) =>
-        texts.map((text) => [
-          { dps: dps(text), time: 20, er: {}, warnings: ['waits'] },
-        ]),
-      reference: {
-        text: seed,
-        dps: 100,
-        time: 20,
-        er: {},
-        warnings: [],
-        robustEstimate: 100,
-        jitterWarnings,
-      },
-      deadline: Date.now() + 60_000,
-      maxRounds: 2,
-    })
-  it('do not make a rotation whose offsets warn of them too fragile', async () => {
-    const result = await search(['waits'])
-    expect(result.best[0].text).toMatch(/Neuvillette[^->]*N2/)
-  })
-  it('(unknown to it, the same rotation is taken for fragile)', async () => {
-    const result = await search()
-    expect(result.best[0].text).not.toMatch(/Neuvillette[^->]*N2/)
   })
 })
 

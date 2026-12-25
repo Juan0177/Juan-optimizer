@@ -23,8 +23,14 @@ import { critChance } from './favoniusCrit'
 import type { BuffRef } from './members'
 import { teamOptMembers } from './members'
 import type { TeamRotationSettings } from './objective'
-import type { KnownFormulas, PlannedPlay } from './teamProgramPlay'
-import { attackContexts, isPart, planCrits, planPlay } from './teamProgramPlay'
+import type { HitPlan, KnownFormulas, PlannedPlay } from './teamProgramPlay'
+import {
+  attackContexts,
+  isPart,
+  planCrits,
+  planHits,
+  planPlay,
+} from './teamProgramPlay'
 import { isSwitch, sharedTeam } from './teamSources'
 
 /** What stays the same for all the problems of a program */
@@ -305,6 +311,74 @@ export function createTeamProgram(
         tape,
         terms: [...hitsOf].map(([step, hits]) => ({ step, hits })),
         constraints: wanted.map((c, i) => ({ ...c, step: constraints[i] })),
+      }
+    },
+
+    /** With this gear, one hit's damage of attacks, by member and attack: `teamRotationNodes`' terms */
+    hitDamage(gear: ProgramGear) {
+      const given = numbersOf(gear)
+      const geared = new FormulaTape()
+      const withGear = new TapeFiller(whole, geared)
+      withGear.fill((name) =>
+        (isSwitch(name) && !name.startsWith(HELD)) || isPart(name)
+          ? undefined
+          : (given.get(name) ?? 0)
+      )
+      const { columnIn } = buffs.where(() => true)
+      return (
+        attacks: TeamOpt['attacks']
+      ): Partial<Record<CharacterKey, number[]>> => {
+        const {
+          steps,
+          contexts: all,
+          plans,
+        } = planHits(
+          shared,
+          buffs,
+          members,
+          defaultActive,
+          attacks,
+          stepOf,
+          attackFormulas
+        )
+        const tape = new FormulaTape()
+        const contexts = contextFiller(
+          geared,
+          tape,
+          steps.map((step) => withGear.copy(step)),
+          buffs.numberOf,
+          (number) => columnIn(all, number),
+          all.settingsBy
+        )
+        const copied = contexts.copy(
+          Object.values(plans).flatMap((own) =>
+            own.flatMap((plan) =>
+              plan
+                ? [
+                    {
+                      formulas: [plan.formula],
+                      parts: plan.parts,
+                      settings: plan.contexts.map(contexts.settingOf),
+                    },
+                  ]
+                : []
+            )
+          )
+        )
+        let at = 0
+        const damage: Partial<Record<CharacterKey, number[]>> = {}
+        for (const [ck, own] of Object.entries(plans) as [
+          CharacterKey,
+          (HitPlan | undefined)[],
+        ][])
+          damage[ck] = own.map((plan) => {
+            if (!plan) return 0
+            const [step] = copied[at++]
+            if (!tape.isConstant(step))
+              throw new Error('A formula reads more than gear and buffs')
+            return tape.values[step]
+          })
+        return damage
       }
     },
 

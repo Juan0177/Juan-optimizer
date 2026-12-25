@@ -239,6 +239,7 @@ export default function PageArtifact() {
         ids={artIds}
         minWidth={GEAR_CARD_WIDTH}
         rowHeight={ARTIFACT_CARD_HEIGHT}
+        fillsPage
       >
         {card}
       </VirtualGrid>

@@ -82,12 +82,16 @@ export function legacyRotationMembers(
   return members
 }
 
-/** Stage old rotations and report which source entries are ready to delete after saving. */
+/**
+ * Stage old rotations and report which source entries are ready to delete after saving. The other
+ * slots' teams (`others`) are asked for only when there are some.
+ */
 export function migrateLegacyRotations(
   storage: Storage,
-  managers: readonly [TeamDataManager, ...TeamDataManager[]]
+  active: TeamDataManager,
+  others: () => readonly TeamDataManager[]
 ) {
-  const { database } = managers[0]
+  const { database } = active
   type Entry = NonNullable<ReturnType<typeof legacyRotationKey>> & {
     key: string
     raw: string
@@ -114,6 +118,7 @@ export function migrateLegacyRotations(
 
   const migrated: Entry[] = []
   const destinations = new Set<TeamDataManager>()
+  const managers = groups.size ? [active, ...others()] : []
   for (const [id, group] of groups) {
     const teamId = group[0]!.teamId
     const members = legacyRotationMembers(group)

@@ -202,6 +202,7 @@ export default function PageWeapon() {
         ids={weaponIds}
         minWidth={GEAR_CARD_WIDTH}
         rowHeight={WEAPON_CARD_HEIGHT}
+        fillsPage
       >
         {card}
       </VirtualGrid>

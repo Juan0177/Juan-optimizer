@@ -26,7 +26,7 @@ import type {
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { kqmRollCaps, kqmTier } from '@genshin-optimizer/gi/solver'
 import { uiInput } from '@genshin-optimizer/gi/wr'
-import type { RotationScore } from './rotationSearch'
+import type { RotationScore } from './rotationCandidate'
 
 /** The substats a build puts the rolls Energy Recharge does not need into */
 const DAMAGE_SUBSTATS: readonly SubstatKey[] = [
@@ -105,6 +105,33 @@ export const erCaps = (
       p?.cap === undefined ? [] : [[k, p.cap]]
     )
   )
+
+/**
+ * Whether a rotation's Energy Recharge needs can be funded: each member's at most the most its
+ * builds can reach (`caps`, `erCaps`) or, where that is not known, what its build has (`funded`)
+ * or `slack` points over what the rotation the search starts from needs (or over 100%); never less
+ * than that rotation needs. The simulation plays every Burst whatever the energy, so without it a
+ * search adds Bursts the team cannot fund.
+ */
+export function energyFits(
+  seed: RotationScore,
+  slack = 20,
+  funded: Partial<Record<CharacterKey, number>> = {},
+  caps: Partial<Record<CharacterKey, number>> = {}
+) {
+  return (score: RotationScore) =>
+    Object.entries(score.er).every(([key, need]) => {
+      const k = key as CharacterKey
+      const seedNeed = seed.er[k] ?? 100
+      const cap = caps[k]
+      return (
+        (need ?? 0) <=
+        (cap === undefined
+          ? Math.max(funded[k] ?? 0, Math.max(seedNeed, 100) + slack)
+          : Math.max(cap, seedNeed))
+      )
+    })
+}
 
 /**
  * What a KQM result's builds pay for Energy Recharge, member by member (`kqmTeamSensitivity`): a

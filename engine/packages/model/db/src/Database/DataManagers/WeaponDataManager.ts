@@ -24,6 +24,7 @@ import type { IGO, ImportResult } from '../exim'
 import { GOSource } from '../exim'
 import { importWearers } from '../importWearer'
 import { initialCharacter } from './CharacterDataManager'
+import { isSavedWeapon } from './savedItems'
 
 export class WeaponDataManager extends DataManager<
   string,
@@ -35,8 +36,14 @@ export class WeaponDataManager extends DataManager<
   constructor(database: ArtCharDatabase) {
     super(database, 'weapons')
     for (const key of this.database.storage.keys)
-      if (key.startsWith('weapon_') && !this.set(key, {}))
+      if (key.startsWith('weapon_') && !this.open(key))
         this.database.storage.remove(key)
+  }
+  private open(key: string): boolean {
+    const saved = this.getStorage(key)
+    if (!isSavedWeapon(saved)) return this.set(key, {})
+    this.hold(key, Object.freeze(this.toCache(saved, key)!))
+    return true
   }
   ensureEquipments() {
     const weaponIds = new Set(this.keys)

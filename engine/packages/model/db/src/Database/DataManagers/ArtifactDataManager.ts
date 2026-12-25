@@ -1,4 +1,4 @@
-import { clamp } from '@genshin-optimizer/common/util'
+import { clamp, deepFreeze } from '@genshin-optimizer/common/util'
 import type {
   ArtifactRarity,
   MainStatKey,
@@ -17,15 +17,15 @@ import { coreStats } from '@genshin-optimizer/gi/stats'
 import {
   getMainStatDisplayValue,
   getSubstatRange,
-  getSubstatRolls,
-  getSubstatRollsByInitial,
   getSubstatValue,
+  substatRolls,
 } from '@genshin-optimizer/gi/util'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { IGO, ImportResult } from '../exim'
 import { GOSource } from '../exim'
 import { importWearers } from '../importWearer'
+import { isSavedArtifact } from './savedItems'
 
 export interface ICachedArtifact extends IArtifact {
   id: string
@@ -64,8 +64,18 @@ export class ArtifactDataManager extends DataManager<
   constructor(database: ArtCharDatabase) {
     super(database, 'artifacts')
     for (const key of this.database.storage.keys)
-      if (key.startsWith('artifact_') && !this.set(key, {}))
+      if (key.startsWith('artifact_') && !this.open(key))
         this.database.storage.remove(key)
+  }
+  private open(key: string): boolean {
+    const saved = this.getStorage(key)
+    if (!isSavedArtifact(saved)) return this.set(key, {})
+    const artifact = this.toCache(saved, key)!
+    for (const line of artifact.substats) Object.freeze(line)
+    Object.freeze(artifact.substats)
+    deepFreeze(artifact.unactivatedSubstats, 3)
+    this.hold(key, Object.freeze(artifact))
+    return true
   }
   override validate(obj: unknown): IArtifact | undefined {
     return validateArtifact(obj)
@@ -489,50 +499,24 @@ export function cachedArtifact(
         substat.value = 0
         return
       }
-      substat.efficiency = efficiency(value, key)
-
-      let possibleRolls = getSubstatRolls(key, value, rarity)
-      // The recorded first roll first, where the value can start with it (while it is being edited
-      // it may not fit yet)
-      if (substat.initialValue !== undefined && possibleRolls.length) {
-        const matching = getSubstatRollsByInitial(
-          key,
-          value,
-          rarity,
-          substat.initialValue
-        )
-        if (matching.length) possibleRolls = matching
-      }
-
-      if (possibleRolls.length) {
-        // Valid Substat
-        const possibleLengths = new Set(
-          possibleRolls.map((roll) => roll.length)
-        )
-
+      const { possible, isAmbiguous, fewest } = substatRolls(
+        key,
+        value,
+        rarity,
+        substat.initialValue
+      )
+      if (fewest) {
         // (an unactivated line has not taken any of the artifact's rolls)
         if (countRolls) {
-          if (possibleLengths.size !== 1) {
-            // Ambiguous Rolls
-            allPossibleRolls.push({ index, substatRolls: possibleRolls })
-          } else {
-            // Unambiguous Rolls
-            totalUnambiguousRolls += possibleRolls[0].length
-          }
+          if (isAmbiguous)
+            allPossibleRolls.push({ index, substatRolls: possible })
+          else totalUnambiguousRolls += fewest.length
         }
-
-        substat.rolls = possibleRolls.reduce((best, current) =>
-          best.length < current.length ? best : current
-        )
-        substat.efficiency = efficiency(
-          substat.rolls.reduce((a: number, b: number) => a + b, 0),
-          key
-        )
-        substat.accurateValue = substat.rolls.reduce(
-          (a: number, b: number) => a + b,
-          0
-        )
+        substat.rolls = fewest
+        substat.accurateValue = fewest.reduce((a, b) => a + b, 0)
+        substat.efficiency = efficiency(substat.accurateValue, key)
       } else {
+        substat.efficiency = efficiency(value, key)
         // Invalid Substat
         substat.rolls = []
         errors.push(

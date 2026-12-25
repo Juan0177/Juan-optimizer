@@ -14,6 +14,7 @@ export const teamSortKeys = [
   'name',
   'lastEdit',
   'teamOptDps',
+  'currentDps',
   'teamCost',
   'custom',
 ] as const

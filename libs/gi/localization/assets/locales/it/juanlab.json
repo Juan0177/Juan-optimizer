@@ -141,6 +141,45 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Aggiornamento a Stellar Optimizer 1.117.2",
+        "summary": "Cerca rotazioni parte da zero: scegli il DPS principale e trova le rotazioni migliori per la squadra. Il sito si apre e cambia pagina più in fretta, e la pagina Squadre si ordina per il DPS delle build attuali.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Cerca rotazioni** funziona da zero: scegli il DPS principale e trova le rotazioni migliori per la squadra, con le build per le prime. Non serve più scrivere una rotazione o eseguire prima un ottimizzatore.",
+              "**Squadre**: si può ordinare per **DPS delle build attuali**, il DPS di ogni squadra con l'equipaggiamento che ha adesso, mostrato accanto al nome."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "La ricerca delle rotazioni trova rotazioni migliori prima: circa 10 secondi fanno quello che prima ne richiedeva 20. Le rotazioni proposte reggono anche se un cambio arriva un po' prima o dopo, e tengono conto della Ricarica energia che le tue build possono raggiungere.",
+              "La home si apre più in fretta e il passaggio tra Personaggi, Armi, Manufatti e Squadre è molto più rapido.",
+              "Dopo un aggiornamento il sito si apre prima: si scarica di nuovo solo quello che è cambiato."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ottimizza squadra**: il DPS di una rotazione trovata conta i Tripudi elementali usati solo quando sono pronti tutte le volte che arrivano davvero, e i cambi di PS durante la rotazione.",
+              "La scheda Squadra e Ottimizza squadra mostrano lo stesso DPS della squadra.",
+              "Un file che non si carica al primo tentativo viene richiesto di nuovo."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "La **prima rotazione senza Tripudi** quando si parte senza Energia vale solo nella pagina del **Regno oscuro**. Ottimizza squadra, la scheda Squadra, la Ricarica energia richiesta e la linea del tempo dell'Energia contano di nuovo i Tripudi della prima rotazione, e le due pagine mostrano lo stesso DPS.",
+              "Il **menu laterale** usa il nuovo menu più veloce di Stellar, e la colonna delle pagine tiene conto della sua larghezza.",
+              "La pagina del **Regno oscuro** resta tra le pagine del sito con il nuovo caricamento delle pagine.",
+              "7 nuovi testi tradotti in italiano (ordinamento per DPS attuale e avviso per i browser troppo vecchi)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Scegli con quali build cercare i team, e nuove immagini da condividere",
         "summary": "In Trova i team migliori e Regno oscuro scegli tra solo i tuoi item, solo TC o misto, e quali armi possono avere le TC build nuove.",
         "sections": [

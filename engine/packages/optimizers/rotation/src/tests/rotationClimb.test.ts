@@ -1,0 +1,267 @@
+import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { describe, expect, it } from 'vitest'
+import type { RotationScore } from '../rotationCandidate'
+import type { ClimbPlay, ClimbRules } from '../rotationClimb'
+import { CHECKED_OFFSETS, RotationClimb } from '../rotationClimb'
+import { fieldHits, rotationEdits } from '../rotationEdits'
+import { expectedGain, Promises, SortGains } from '../rotationGains'
+import { loopKey, setupFirst } from '../rotationLoop'
+import { changesTo, mergeRotations, withVisitOf } from '../rotationMerge'
+
+const members = (['Bennett', 'Xingqiu', 'HuTao'] as const).map(
+  (characterKey) => ({ characterKey, name: characterKey })
+)
+const words = (text: string) => rotationWords(text, members)
+const loop = 'Bennett E Q -> Xingqiu E Q -> HuTao E 3[N2 CA] Q -> Bennett'
+
+describe('two changes of a rotation put together', () => {
+  const merged = (a: string, b: string, base = loop) => {
+    const steps = mergeRotations(words(base), words(a), words(b))
+    return steps && wordsRotationText(steps)
+  }
+  it('are the fewest that make one list of the other', () => {
+    expect(changesTo([...'abcd'], [...'abxd'])).toEqual([
+      { from: 2, to: 3, as: ['x'] },
+    ])
+    expect(changesTo([...'ab'], [...'yab'])).toEqual([
+      { from: 0, to: 0, as: ['y'] },
+    ])
+    expect(changesTo([...'abc'], [...'abc'])).toEqual([])
+  })
+  it('in different visits, or at different places of one', () => {
+    expect(
+      merged(
+        'Bennett Q E -> Xingqiu E Q -> HuTao E 3[N2 CA] Q -> Bennett',
+        'Bennett E Q -> Xingqiu E Q -> HuTao E 4[N2 CA] Q -> Bennett'
+      )
+    ).toBe('Bennett Q E -> Xingqiu E Q -> HuTao E 4[N2 CA] Q -> Bennett')
+    expect(
+      merged(
+        'Bennett E Q -> Xingqiu N1 E Q -> HuTao E 3[N2 CA] Q -> Bennett',
+        'Bennett E Q -> Xingqiu E Q N1 -> HuTao E 3[N2 CA] Q -> Bennett'
+      )
+    ).toBe('Bennett E Q -> Xingqiu N1 E Q N1 -> HuTao E 3[N2 CA] Q -> Bennett')
+  })
+  it('a visit moved takes the change of its words along, and the loop goes back to who is first', () => {
+    expect(
+      merged(
+        'Xingqiu E Q -> Bennett E Q -> HuTao E 3[N2 CA] Q -> Xingqiu',
+        'Bennett E Q -> Xingqiu E Q N1 -> HuTao E 3[N2 CA] Q -> Bennett'
+      )
+    ).toBe('Xingqiu E Q N1 -> Bennett E Q -> HuTao E 3[N2 CA] Q -> Xingqiu')
+  })
+  it('not when they change the same thing', () => {
+    expect(
+      merged(
+        'Bennett E Q -> Xingqiu E Q -> HuTao E 4[N2 CA] Q -> Bennett',
+        'Bennett E Q -> Xingqiu E Q -> HuTao E 2[N2 CA] Q -> Bennett'
+      )
+    ).toBeUndefined()
+  })
+  it('a visit played another way in place of one changed since', () => {
+    const steps = withVisitOf(
+      words(loop),
+      words('Bennett E Q -> Xingqiu E Q -> HuTao E 5[N2 CA] Q -> Bennett'),
+      words('Bennett E Q -> Xingqiu E Q -> HuTao Q E 9[N1 CA] -> Bennett')
+    )
+    expect(steps && wordsRotationText(steps)).toBe(
+      'Bennett E Q -> Xingqiu E Q -> HuTao Q E 9[N1 CA] -> Bennett'
+    )
+  })
+})
+
+describe('a loop, whichever visit it is written from', () => {
+  it('is written from its setup: the main DPS’s longest turn last', () => {
+    const first = (text: string) =>
+      wordsRotationText(setupFirst(words(text), 'HuTao'))
+    expect(
+      first('HuTao E 3[N2 CA] Q -> Bennett E Q -> Xingqiu E Q -> HuTao')
+    ).toBe(loop)
+    expect(first(loop)).toBe(loop)
+    expect(
+      first(
+        'HuTao N1 -> Bennett E Q -> HuTao E 3[N2 CA] Q -> Xingqiu E Q -> HuTao'
+      )
+    ).toBe(
+      'Xingqiu E Q -> HuTao N1 -> Bennett E Q -> HuTao E 3[N2 CA] Q -> Xingqiu'
+    )
+    // (one that doesn't loop back starts where it starts)
+    const once = 'HuTao E 3[N2 CA] Q -> Bennett E Q'
+    expect(first(once)).toBe(once)
+  })
+  it('is one and the same', () => {
+    const turned = 'Xingqiu E Q -> HuTao E 3[N2 CA] Q -> Bennett E Q -> Xingqiu'
+    expect(loopKey(words(turned))).toBe(loopKey(words(loop)))
+    // (its repeats written out, or in other groups)
+    for (const same of ['N2 CA N2 CA N2 CA', '2[N2 CA] N2 CA'])
+      expect(loopKey(words(turned.replace('3[N2 CA]', same)))).toBe(
+        loopKey(words(loop))
+      )
+    expect(loopKey(words(turned.replace('3[', '4[')))).not.toBe(
+      loopKey(words(loop))
+    )
+  })
+})
+
+describe('what a change is expected to gain', () => {
+  it('the mean of a guess and its spread, losses counted as 0', () => {
+    const summed = (gain: number, spread: number) => {
+      let sum = 0
+      const step = spread / 200
+      for (
+        let x = Math.max(0, gain - 8 * spread);
+        x < gain + 8 * spread;
+        x += step
+      )
+        sum +=
+          (x * step * Math.exp(-0.5 * ((x - gain) / spread) ** 2)) /
+          (spread * Math.sqrt(2 * Math.PI))
+      return sum
+    }
+    for (const [gain, spread] of [
+      [0.01, 0.01],
+      [-0.02, 0.01],
+      [0.03, 0.004],
+      [0, 0.05],
+    ])
+      expect(expectedGain(gain, spread)).toBeCloseTo(summed(gain, spread), 5)
+  })
+  it('of a sort: what it gained so far, more so for the member and place it did', () => {
+    const gains = new SortGains()
+    const move = (sort: string, place: string) => ({ steps: [], sort, place })
+    const before = gains.of(move('order', 'Bennett'))
+    for (let i = 0; i < 20; i++) {
+      gains.add(move('order', 'Bennett'), 0.02)
+      gains.add(move('split', 'Xingqiu'), -0.1)
+    }
+    expect(gains.of(move('order', 'Bennett'))).toBeGreaterThan(before)
+    expect(gains.of(move('order', 'Bennett'))).toBeGreaterThan(
+      gains.of(move('order', 'HuTao'))
+    )
+    expect(gains.of(move('split', 'Xingqiu'))).toBeLessThan(
+      gains.of(move('order', 'HuTao')) / 4
+    )
+  })
+  it('of one that may mend an unmet Energy need: what that costs', () => {
+    const gains = new SortGains()
+    const lone = { steps: [], sort: 'support Q', place: 'Xingqiu E' }
+    expect(gains.of({ ...lone, short: 0.2 })).toBeGreaterThan(
+      5 * gains.of(lone)
+    )
+  })
+  it('of what was promised, the share that came true', () => {
+    const promises = new Promises()
+    expect(promises.kept('carried')).toBe(1)
+    for (let i = 0; i < 30; i++) promises.add('carried', 0.01, 0.01, 0.002)
+    expect(promises.kept('carried')).toBeLessThan(0.35)
+    expect(promises.kept('together')).toBe(1)
+    const sure = promises.off('together')
+    for (let i = 0; i < 30; i++) promises.add('together', 0.01, 0.01, -0.04)
+    expect(promises.off('together')).toBeGreaterThan(3 * sure)
+  })
+})
+
+describe('a climb', () => {
+  const scoreOf = (dps: number): RotationScore => ({
+    dps,
+    time: 20,
+    er: {},
+    warnings: [],
+  })
+  const vocabulary: Partial<Record<CharacterKey, string[]>> = {
+    Bennett: ['N1', 'E', 'Q'],
+    Xingqiu: ['N1', 'E', 'Q'],
+    HuTao: ['N1', 'N2', 'CA', 'Q', 'D'],
+  }
+  const rules: ClimbRules = {
+    members,
+    main: 'HuTao',
+    moves: (steps) =>
+      rotationEdits(steps, vocabulary).map((next) => ({
+        steps: next,
+        sort: 'word',
+      })),
+    allowed: () => true,
+    value: ({ dps }) => dps,
+  }
+  /** Plays a climb with a made-up DPS, four rotations out at once */
+  const climbed = (
+    dpsOf: (text: string, swapOffset: number) => number,
+    plays: number,
+    starts = [loop]
+  ) => {
+    const climb = new RotationClimb(rules, starts.map(words))
+    const given: ClimbPlay[] = []
+    const out: ClimbPlay[] = []
+    for (let i = 0; i < plays; i++) {
+      while (out.length < 4) {
+        const play = climb.next()
+        if (!play) break
+        given.push(play)
+        out.push(play)
+      }
+      const play = out.shift()
+      if (!play) break
+      climb.add(play, scoreOf(dpsOf(play.text, play.swapOffset)))
+    }
+    return { climb, given }
+  }
+  const hits = (text: string) =>
+    fieldHits(words(text).flatMap((s) => (s.name === 'HuTao' ? s.words : [])))
+  const dps = (text: string) =>
+    100 +
+    Math.min(20, hits(text)) -
+    0.3 * words(text).flatMap((s) => s.words).length
+
+  it('plays nothing twice, but at another swap time', () => {
+    const { given } = climbed(dps, 400)
+    const seen = given.map((p) => `${p.text}|${p.swapOffset}`)
+    expect(new Set(seen).size).toBe(seen.length)
+    const texts = given.filter((p) => !p.check).map((p) => p.text)
+    expect(new Set(texts).size).toBe(texts.length)
+    for (const { swapOffset } of given)
+      expect(CHECKED_OFFSETS).toContain(swapOffset)
+  })
+
+  it('goes on from what gained, and gives the best once checked', () => {
+    const { climb } = climbed(dps, 400)
+    const [best] = climb.best(1)
+    expect(best.value).toBeGreaterThan(dps(loop) + 5)
+    expect(best.value).toBeCloseTo(dps(best.text))
+    for (const check of climb.checksOf(climb.best(3)))
+      climb.add(check, scoreOf(dps(check.text)))
+    expect(climb.checksOf(climb.best(3))).toEqual([])
+  })
+
+  it('plays a loop from one visit only: from another it would do about the same', () => {
+    const turned = [
+      'Bennett E Q -> HuTao E 3[N2 CA] Q -> Xingqiu E Q -> Bennett',
+      'HuTao E 3[N2 CA] Q -> Xingqiu E Q -> Bennett E Q -> HuTao',
+      'Xingqiu E Q -> Bennett E Q -> HuTao E 3[N2 CA] Q -> Xingqiu',
+    ]
+    const climb = new RotationClimb(
+      {
+        ...rules,
+        moves: (steps) =>
+          wordsRotationText(steps) === loop
+            ? turned.map((text) => ({ steps: words(text), sort: 'order' }))
+            : [],
+      },
+      [words(loop)]
+    )
+    const played: string[] = []
+    for (let play = climb.next(); play; play = climb.next()) {
+      if (!play.check) played.push(play.text)
+      climb.add(play, scoreOf(play.text === loop ? 100 : 90))
+    }
+    expect(played).toHaveLength(2)
+    expect(turned).toContain(played[1])
+  })
+
+  it('climbs from every start, more from the better ones', () => {
+    const far = 'HuTao Q -> Xingqiu Q -> Bennett Q -> HuTao'
+    const { given } = climbed(dps, 300, [loop, far])
+    expect(given.slice(0, 2).map((p) => p.text)).toEqual([loop, far])
+  })
+})

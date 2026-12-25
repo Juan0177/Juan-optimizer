@@ -63,6 +63,42 @@ function useRefreshedRotation(
   )
 }
 
+/**
+ * How often each Burst is used, measured again in the background as Team optimize does while open
+ * (`refreshAutomaticEnergy`): a change is played by `useRefreshedRotation`. `ready`: once there are
+ * figures to show, which are not kept waiting for it
+ */
+function useMeasuredBursts(
+  teamId: string,
+  teamData: TeamData | undefined,
+  ready: boolean
+) {
+  const database = useDatabase()
+  const { gender } = useDBMeta()
+  const { i18n } = useTranslation('charNames_gen')
+  const team = useTeam(teamId)
+  useEffect(() => {
+    if (!ready) return undefined
+    let cancelled = false
+    const id = setTimeout(
+      () =>
+        void import('./automaticEnergy.js').then(({ refreshAutomaticEnergy }) =>
+          refreshAutomaticEnergy(
+            database,
+            teamId,
+            { i18n, gender },
+            () => cancelled
+          )
+        ),
+      0
+    )
+    return () => {
+      cancelled = true
+      clearTimeout(id)
+    }
+  }, [ready, database, teamId, i18n, gender, team, teamData])
+}
+
 /** Whether a member has a bonus on the enemy's HP (Wolf's Gravestone, Brave Heart, Eula's C4 …) */
 function readsEnemyHp(teamData: TeamData) {
   const owners = ENEMY_HP_CONDITIONS.filter((c) => c.character).map(
@@ -128,6 +164,7 @@ export function useTeamFigures(
     inputsKey,
     attackStates
   )
+  useMeasuredBursts(teamId, teamData, enabled && !replaying && !!evaluation)
   const rotationTime = teamOpt.rotationTime ?? defaultRotationTime
   const evaluatedTime = evaluation
     ? (evaluationTime ?? defaultRotationTime)

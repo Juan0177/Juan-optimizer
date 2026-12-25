@@ -13,18 +13,19 @@ import type {
   SimGear,
   SimulationResult,
 } from '@genshin-optimizer/engine/sim'
-import { DEFAULT_SWAP_FRAMES } from '@genshin-optimizer/engine/sim'
+import {
+  DEFAULT_SWAP_FRAMES,
+  parseRotation,
+} from '@genshin-optimizer/engine/sim'
 import type {
+  KqmPlayed,
   RunAttackState,
   TeamDataOverrides,
 } from '@genshin-optimizer/engine/team'
 import {
-  burstEveryMeasured,
-  kqmBurstEvery,
+  buildDamage,
+  measuredEnergy,
   rotationCalculation,
-  rotationDamage,
-  samePlayedCadence,
-  teamBurstEvery,
   teamOptMembers,
   withAttackStates,
   writtenKqmReplay,
@@ -36,9 +37,12 @@ import type {
   TeamOpt,
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
-import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import type { RotationScore } from './rotationCandidate'
 import { rotationProfile } from './rotationProfile'
-import type { RotationScore } from './rotationSearch'
+import { burstUses } from './rotationWordParts'
+
+/** How many rotations each member's Burst comes back in */
+type Cadence = Partial<Record<CharacterKey, number>>
 
 /**
  * What a rotation search plays its rotations with: the tab's saved opener, timing and frame data,
@@ -88,45 +92,6 @@ export interface OpenerPlay {
  * keys (a player of a full search, one of eight in the tab, would fill the tab's memory)
  */
 const KEPT_CHARS = 40_000_000
-/** What an attack's damage kept counts as, in characters: its hashed key and the entry */
-const DAMAGE_ENTRY = 100
-
-/** A 128-bit hash of a string (cyrb128) */
-function hash128(text: string) {
-  let h1 = 1779033703
-  let h2 = 3144134277
-  let h3 = 1013904242
-  let h4 = 2773480762
-  for (let i = 0; i < text.length; i++) {
-    const k = text.charCodeAt(i)
-    h1 = h2 ^ Math.imul(h1 ^ k, 597399067)
-    h2 = h3 ^ Math.imul(h2 ^ k, 2869860233)
-    h3 = h4 ^ Math.imul(h3 ^ k, 951274213)
-    h4 = h1 ^ Math.imul(h4 ^ k, 2716044179)
-  }
-  h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067)
-  h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233)
-  h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213)
-  h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179)
-  h1 ^= h2 ^ h3 ^ h4
-  return `${(h1 >>> 0).toString(36)}.${((h2 ^ h1) >>> 0).toString(36)}.${((h3 ^ h1) >>> 0).toString(36)}.${((h4 ^ h1) >>> 0).toString(36)}`
-}
-
-/**
- * Damage by attack, kept by a hash of its key: the key has the attack's states, kilobytes with
- * many, and a search plays tens of thousands
- */
-class DamageKept extends Map<string, number> {
-  override get(key: string) {
-    return super.get(hash128(key))
-  }
-  override has(key: string) {
-    return super.has(hash128(key))
-  }
-  override set(key: string, value: number) {
-    return super.set(hash128(key), value)
-  }
-}
 
 /**
  * Whether the tab works its Energy Recharge out from the rotation (its calculator, "Automatic"),
@@ -165,25 +130,25 @@ export function handSetCadence(setup: RotationSearchSetup): CharacterKey[] {
   ).flatMap(([k, m]) => (m?.edited?.includes('burstEvery') ? [k] : []))
 }
 
-/** The tab's settings with its ER calculator replaced, as the tab saves it once a rotation is used */
-const withCalculator = (
-  setup: RotationSearchSetup,
-  energyCalculator: TeamOptEnergyCalculator
-): TeamOpt =>
-  setup.play === 'team'
-    ? { ...setup.teamOpt, energySource: 'calculator', energyCalculator }
-    : {
-        ...setup.teamOpt,
-        kqm: {
-          ...(setup.teamOpt.kqm ?? defaultTeamOptKqm),
-          energySource: 'calculator',
-          energyCalculator,
-        },
-      }
+/** How a rotation is played: as the setup does, but for these */
+export interface RotationPlayOptions {
+  /** Swaps this many frames longer (shorter) */
+  swapOffset?: number
+  opener?: OpenerPlay
+  /**
+   * The DPS a rotation is worth anything from: one below it is given without its Energy and
+   * profile (`RotationScore.low`), which take a good part of a play
+   */
+  least?: number
+  /** Samples of members with random effects, at most (default: the tab's own number) */
+  samples?: number
+}
 
-/** The Burst cadences a tab's settings play (`teamBurstEvery`, `kqmBurstEvery`) */
-const playedCadence = (setup: RotationSearchSetup, teamOpt: TeamOpt) =>
-  setup.play === 'team' ? teamBurstEvery(teamOpt) : kqmBurstEvery(teamOpt.kqm)
+/** Whether a rotation has a Burst used only when ready: its play measures how often that is */
+const hasOptionalBurst = (text: string, names: readonly RotationMember[]) =>
+  parseRotation(text, names).steps.some((s) =>
+    burstUses(s.actions).some((b) => b.optional)
+  )
 
 /**
  * A rotation search's player: a written rotation played as the KQM tab plays it, with the
@@ -215,67 +180,87 @@ export function rotationScorer(
       ? teamOpt.energyCalculator
       : teamOpt.kqm?.energyCalculator
   const cadenceFromCalculator = fromCalculator(setup)
-  const savedCadence = playedCadence(setup, teamOpt)
-  let calculate = rotationCalculation(database, teamId, gender, sim.overrides)
-  let damage = new DamageKept()
+  const handSet = Object.fromEntries(
+    handSetCadence(setup).map((k) => [k, savedCalc?.members[k]?.burstEvery])
+  ) as Cadence
+  const calculation = () =>
+    rotationCalculation(database, teamId, gender, sim.overrides)
+  const damageWithBuilds = () =>
+    buildDamage(database, teamId, gender, {
+      ...overrides,
+      arts: overrides.arts ?? {},
+    })
+  let calculate = calculation()
+  let damageOf = damageWithBuilds()
   return (
     text: string,
-    swapOffset = 0,
-    openerPlay?: OpenerPlay
+    { swapOffset = 0, opener: play, least, samples }: RotationPlayOptions = {}
   ): RotationScore | undefined => {
-    if (damage.size * DAMAGE_ENTRY + calculate.kept() > kept) {
-      calculate = rotationCalculation(database, teamId, gender, sim.overrides)
-      damage = new DamageKept()
+    if (damageOf.kept() + calculate.kept() > kept) {
+      calculate = calculation()
+      damageOf = damageWithBuilds()
     }
-    const opener = openerPlay?.text ?? setup.opener
-    const timing =
-      swapOffset || openerPlay?.counted
-        ? {
-            ...setup.timing,
-            ...(swapOffset
-              ? {
-                  swapFrames: Math.max(
-                    1,
-                    (setup.timing.swapFrames ?? DEFAULT_SWAP_FRAMES) +
-                      swapOffset
-                  ),
-                }
-              : {}),
-            ...(openerPlay?.counted ? { countOpener: true } : {}),
-          }
-        : setup.timing
+    const timing: RotationTimingSettings = {
+      ...setup.timing,
+      ...(swapOffset && {
+        swapFrames: Math.max(
+          1,
+          (setup.timing.swapFrames ?? DEFAULT_SWAP_FRAMES) + swapOffset
+        ),
+      }),
+      ...(play?.counted && { countOpener: true }),
+    }
     const warnings: string[] = []
-    let counted: { sim: SimulationResult; rotations: number } | undefined
-    const play = (
-      settings: TeamOpt,
-      burstEvery?: Partial<Record<CharacterKey, number>>
-    ) => {
-      warnings.length = 0
-      return (setup.play === 'team' ? writtenTeamReplay : writtenKqmReplay)({
-        database,
-        teamId,
-        members,
-        gender,
-        names,
-        teamOpt: settings,
-        text,
-        opener,
-        timing,
-        frameData: setup.frameData,
-        warnings,
-      })?.({
+    const replay = (
+      setup.play === 'team' ? writtenTeamReplay : writtenKqmReplay
+    )({
+      database,
+      teamId,
+      members,
+      gender,
+      names,
+      teamOpt,
+      text,
+      opener: play?.text ?? setup.opener,
+      timing,
+      frameData: setup.frameData,
+      warnings,
+    })
+    if (!replay) return undefined
+    const deal = ({ attacks, exactTime }: Omit<KqmPlayed, 'energy'>) => {
+      const own = withAttackStates(attacks, setup.attackStates)
+      const damage = damageOf(own)
+      const low =
+        least !== undefined &&
+        !!exactTime &&
+        (damage?.total ?? 0) / exactTime < least
+      return { attacks: own, damage, low }
+    }
+    /** One play, at a Burst cadence (undefined: the tab's); `scored`: this is the one to score */
+    const playAt = (burstEvery: Cadence | undefined, scored: boolean) => {
+      const own: {
+        counted?: { sim: SimulationResult; rotations: number }
+        dealt?: ReturnType<typeof deal>
+      } = {}
+      const played = replay({
         constellations: setup.constellations,
         gear: sim.gear,
         overrides: sim.overrides,
         calculate,
         recordMeters: false,
+        critContexts: !!savedCalc?.favoniusCrit,
+        samples,
         ...(burstEvery !== undefined && { burstEvery }),
-        onPlay: (played, rotations) => {
-          counted = { sim: played, rotations }
+        ...(scored && {
+          wantsEnergy: (played) => !(own.dealt = deal(played)).low,
+        }),
+        onPlay: (sim, rotations) => {
+          own.counted = { sim, rotations }
         },
       })
+      return { ...played, ...own, warnings: warnings.splice(0) }
     }
-    const calculatorOf = (played: NonNullable<ReturnType<typeof play>>) => {
+    const calculatorOf = (played: ReturnType<typeof playAt>) => {
       const time = played.rotationTime ?? 0
       const energyTime = played.energyRotationTime ?? time
       return {
@@ -295,67 +280,46 @@ export function rotationScorer(
         rotationTime: energyTime,
       }
     }
-    let played = play(teamOpt)
-    let calculator = played?.energy ? calculatorOf(played) : undefined
-    if (played && calculator && cadenceFromCalculator) {
-      const measured = withCalculator(setup, calculator)
-      const inferred = burstEveryMeasured(keys, played.energy)
-      const handSet = Object.fromEntries(
-        Object.entries(calculator.members).flatMap(([k, m]) =>
-          m?.edited?.includes('burstEvery') ? [[k, m.burstEvery] as const] : []
-        )
-      ) as Partial<Record<CharacterKey, number>>
-      const combined = Object.fromEntries(
-        keys.map((k) => [k, handSet[k] ?? inferred?.[k] ?? 1])
-      ) as Partial<Record<CharacterKey, number>>
-      const nextCadence = Object.values(combined).some((n) => n !== 1)
-        ? combined
-        : undefined
-      if (!samePlayedCadence(keys, nextCadence, savedCadence)) {
-        played = play(measured, nextCadence ?? {})
-        calculator = played?.energy ? calculatorOf(played) : undefined
-      }
-    }
+    // (only an optional Burst has a cadence to measure, any other rotation is played as set: which
+    // of its plays is kept is known by their Energy)
+    const played =
+      cadenceFromCalculator && hasOptionalBurst(text, names)
+        ? measuredEnergy(keys, (at) => playAt(at ?? {}, false), handSet)
+        : playAt(cadenceFromCalculator ? handSet : undefined, true)
     const time = played?.rotationTime
     const exactTime = played?.exactTime ?? time
     if (!played || !time || !exactTime) return undefined
-    const attacks = withAttackStates(played.attacks, setup.attackStates)
-    const dealt = rotationDamage(
-      database,
-      teamId,
-      gender,
-      {
-        ...overrides,
-        arts: overrides.arts ?? {},
-        attacks,
-      },
-      damage
-    )
-    const result = calculator
-      ? calculateEnergyRecharge(
-          keys,
-          calculator,
-          weapons as never,
-          refinements as never,
-          sets as never
-        )
-      : undefined
-    const er = result ? rotationErNeeds(result) : {}
-    return {
-      dps: (dealt?.total ?? 0) / exactTime,
+    const { attacks, damage, low: tooLow } = played.dealt ?? deal(played)
+    const score = {
+      dps: (damage?.total ?? 0) / exactTime,
       time,
+      warnings: [...new Set(played.warnings)],
+      waits: played.stalls,
+    }
+    if (tooLow) return { ...score, er: {}, low: true }
+    const er = played.energy
+      ? rotationErNeeds(
+          calculateEnergyRecharge(
+            keys,
+            calculatorOf(played),
+            weapons as never,
+            refinements as never,
+            sets as never
+          )
+        )
+      : {}
+    return {
+      ...score,
       er: Object.fromEntries(
         Object.entries(er).map(([k, v]) => [k, Math.round(v as number)])
       ),
-      warnings: [...new Set(warnings)],
-      waits: played.stalls,
-      ...(counted &&
-        dealt && {
+      ...(played.counted &&
+        damage && {
           profile: rotationProfile(
-            counted.sim,
-            counted.rotations,
+            played.counted.sim,
+            played.counted.rotations,
             played.fieldTime ?? {},
-            dealt,
+            damage,
             attacks,
             played.energy,
             setup.fight

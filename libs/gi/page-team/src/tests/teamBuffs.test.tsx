@@ -85,6 +85,10 @@ function played(optimizationTarget: readonly string[]) {
       lock: false,
     })
   team.apply()
+  // (Automatic ER would play the rotation again while a page is open: its DPS is then another)
+  team.setTeamOpt((teamOpt) => {
+    teamOpt.energySource = 'manual'
+  })
   optimizeFor(team, 'Sucrose', optimizationTarget)
   return {
     ...team,

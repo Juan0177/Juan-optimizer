@@ -132,7 +132,11 @@ describe('the members’ order', () => {
     'optimize',
     'kqm',
   ])('is changed by their grips at “%s”, and nothing else is', async (path) => {
-    const { database, teamId } = played()
+    const { database, teamId, setTeamOpt } = played()
+    // (Automatic ER would play the rotation again while the page is open)
+    setTeamOpt((teamOpt) => {
+      teamOpt.energySource = 'manual'
+    })
     await openTeam({ database, teamId }, path)
     const { teamOpt, lastEdit } = database.teams.get(teamId)!
     const grip = moving(path)!

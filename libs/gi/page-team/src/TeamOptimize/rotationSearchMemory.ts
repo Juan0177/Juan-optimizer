@@ -12,7 +12,7 @@ export interface SearchFrom {
   opener: string
   /** The rotation's timing and frame settings, as JSON */
   settings: string
-  /** The builds it played with (`searchBuildsKey`) */
+  /** The builds it played with (`searchBuildsKey`); empty: it found its own */
   builds: string
 }
 
@@ -25,6 +25,8 @@ export interface SearchMemory<V> {
   /** The open dialog's own state, kept in step with `values` */
   setters: { [K in keyof V]?: (next: () => V[K] | undefined) => void }
   from?: SearchFrom
+  /** The last search started: it is told to stop here, and only it still writes */
+  token?: { cancelled: boolean }
 }
 
 const memories = new Map<string, SearchMemory<object>>()

@@ -8,7 +8,11 @@ import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
-import { kqmRotationEnergyInBackground, teamCalculator } from './kqmEnergy'
+import { handSetCadences } from './draftEnergy'
+import {
+  kqmAutomaticCalculator,
+  kqmRotationEnergyInBackground,
+} from './kqmEnergy'
 import { kqmBackgroundReplayOf } from './useKqmRun'
 
 /** A KQM result's team DPS, as the KQM tab shows it */
@@ -65,7 +69,8 @@ export async function kqmRotationRun({
       teamId,
       teamOpt,
       members,
-      text
+      text,
+      handSetCadences(kqm.energyCalculator)
     ).result
     if (isCancelled?.()) return undefined
     if (energy)
@@ -73,14 +78,15 @@ export async function kqmRotationRun({
         ...teamOpt,
         kqm: {
           ...kqm,
-          energyCalculator: {
-            ...teamCalculator(members, teamOpt, kqm.energyCalculator, energy),
-            rotationTime:
-              rotationTime ??
-              kqm.energyCalculator?.rotationTime ??
-              teamOpt.rotationTime ??
-              20,
-          },
+          energyCalculator: kqmAutomaticCalculator(
+            members,
+            teamOpt,
+            energy,
+            rotationTime ||
+              kqm.energyCalculator?.rotationTime ||
+              teamOpt.rotationTime ||
+              20
+          ),
         },
       }
   }

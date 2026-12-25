@@ -250,6 +250,7 @@ export default function PageCharacter() {
         ids={shownKeys}
         minWidth={276}
         rowHeight={CHARACTER_CARD_HEIGHT}
+        fillsPage
       >
         {card}
       </VirtualGrid>

@@ -21,8 +21,16 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import type { MouseEvent } from 'react'
-import { Suspense, useContext, useEffect, useMemo, useState } from 'react'
+import type { ComponentProps, MouseEvent } from 'react'
+import {
+  Suspense,
+  startTransition,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 import { BuildPill } from '../BuildSwitcher'
@@ -59,7 +67,6 @@ export function CharacterHeader({ tab }: { tab?: string }) {
     // (its character, build and gear are read from the data)
     [database, teamId, characterKey, loadoutDatum, data]
   )
-  const [editing, setEditing] = useState(false)
   const rotation = useRotationTarget()
   const request = rotation?.request
   useEffect(() => request?.(), [request])
@@ -109,11 +116,7 @@ export function CharacterHeader({ tab }: { tab?: string }) {
           >
             <CharacterName characterKey={characterKey} gender={gender} />
           </Typography>
-          <MemberBadges
-            member={member}
-            data={data}
-            onClick={() => setEditing(true)}
-          />
+          <EditableBadges member={member} data={data} />
         </Box>
         {rotation?.hasRotation && (
           <MemberDps
@@ -157,12 +160,43 @@ export function CharacterHeader({ tab }: { tab?: string }) {
         </Box>
       </Box>
       <MemberTabs tab={tab} isTc={member.isTc} />
-      {editing && (
+    </Box>
+  )
+}
+
+/** How long the levels dialog stays ready once nobody is at the badges and it is closed (ms) */
+const KEEP_READY = 5000
+
+/**
+ * Its level, constellation and talents, and the dialog they open: made as the pointer comes to them,
+ * so that a click only shows it
+ */
+function EditableBadges(
+  props: Pick<ComponentProps<typeof MemberBadges>, 'member' | 'data'>
+) {
+  const [editing, setEditing] = useState(false)
+  const close = useCallback(() => setEditing(false), [])
+  // (counts up with each approach: the wait starts anew)
+  const [near, setNear] = useState(0)
+  useEffect(() => {
+    if (!near || editing) return undefined
+    const timer = setTimeout(() => setNear(0), KEEP_READY)
+    return () => clearTimeout(timer)
+  }, [near, editing])
+  return (
+    <>
+      <MemberBadges
+        {...props}
+        editing={editing}
+        onNear={() => startTransition(() => setNear((n) => n + 1))}
+        onClick={() => setEditing(true)}
+      />
+      {(editing || !!near) && (
         <Suspense fallback={null}>
-          <LevelsDialog onClose={() => setEditing(false)} />
+          <LevelsDialog open={editing} onClose={close} />
         </Suspense>
       )}
-    </Box>
+    </>
   )
 }
 

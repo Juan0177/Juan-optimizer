@@ -225,6 +225,8 @@ export type CharacterOverride = Partial<
 interface MemberData {
   characterKey: CharacterKey
   arts: ICachedArtifact[] | Data
+  /** The one it holds (`weaponChoices` aside) */
+  weapon: ICachedWeapon
   /** Its own conditionals before any buff context's: the rules' under them, the overrides on top */
   conditional: object
   /** Its data with these conditionals (its own and the team's) */
@@ -288,6 +290,8 @@ export function membersData(
           : (Object.values(
               database.teams.getLoadoutArtifacts(loadoutDatum)
             ).filter(notEmpty) as ICachedArtifact[]))
+      const weapon =
+        weapons[characterKey] ?? database.teams.getLoadoutWeapon(loadoutDatum)
       const build = (conditional: object) =>
         charData(
           database.gender,
@@ -313,15 +317,14 @@ export function membersData(
             hitMode,
             reaction,
           },
-          weaponChoices[characterKey] ??
-            weapons[characterKey] ??
-            database.teams.getLoadoutWeapon(loadoutDatum),
+          weaponChoices[characterKey] ?? weapon,
           memberArts
         )
       return [
         {
           characterKey,
           arts: memberArts,
+          weapon,
           conditional: withOverrides(
             withoutOff(
               mergeConditionals(

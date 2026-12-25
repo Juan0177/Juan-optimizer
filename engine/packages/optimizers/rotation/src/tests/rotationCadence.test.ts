@@ -110,6 +110,19 @@ describe('a Burst cadence the ER calculator measures, as the tab plays it', () =
     expect(forced.er.Bennett!).toBeCloseTo(always.er.Bennett!, 6)
   })
 
+  it('one that deals too little on the way to its cadence is judged by the play it is kept at', () => {
+    const score = scorer(kqm('calculator'))
+    // (its Burst: only where its Skill is not ready, which every 2nd rotation without one changes)
+    const text = 'Bennett E -> Xiangling [E? : N1 Q] 3[N4 D]'
+    const { dps } = score(text)!
+    const reached = score(text, { least: dps * 0.99 })!
+    expect(reached.low).toBeUndefined()
+    expect(reached.dps).toBe(dps)
+    const missed = score(text, { least: dps * 1.01 })!
+    expect(missed.low).toBe(true)
+    expect(missed.dps).toBe(dps)
+  })
+
   it('with Energy Recharge typed in, a "Q?" ready every rotation is played every rotation', () => {
     const score = scorer(kqm('manual'))
     expect(score(optional)!.dps).toBeCloseTo(score(every)!.dps, 6)
@@ -130,16 +143,14 @@ describe('a Burst cadence the ER calculator measures, as the tab plays it', () =
     )
     const loop = 'Bennett E Q -> Xiangling Q E 9[N4 D]'
     const plain = firstTwo(`${loop} -> Bennett`)!
-    const opened = firstTwo(`${loop} -> Bennett`, 0, {
-      text: loop,
-      counted: true,
+    const opened = firstTwo(`${loop} -> Bennett`, {
+      opener: { text: loop, counted: true },
     })!
     expect(opened.dps).toBeCloseTo(plain.dps, 6)
     expect(opened.time).toBe(plain.time)
     // (another first rotation: its own damage)
-    const other = firstTwo(`${loop} -> Bennett`, 0, {
-      text: 'Xiangling E N3 -> Bennett E Q',
-      counted: true,
+    const other = firstTwo(`${loop} -> Bennett`, {
+      opener: { text: 'Xiangling E N3 -> Bennett E Q', counted: true },
     })!
     expect(other.dps).not.toBeCloseTo(plain.dps, 0)
   })

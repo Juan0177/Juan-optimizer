@@ -210,8 +210,8 @@ export function useChangeSummary(
   text: string
   characterKey?: CharacterKey
   more: boolean
-  /** Every change, each with its member's name */
-  tags: { text: string; freed?: boolean }[]
+  /** Every change, each with its member's name (`er`: an Energy Recharge need that moved) */
+  tags: { text: string; er?: true; freed?: boolean }[]
 } {
   const { t } = useTranslation('page_team')
   return useMemo(() => {
@@ -247,6 +247,7 @@ export function useChangeSummary(
       more: items.length > shown.length,
       tags: items.map((i) => ({
         text: i.characterKey ? `${nameOf(i.characterKey)}: ${i.text}` : i.text,
+        er: i.er,
         freed: i.freed,
       })),
     }

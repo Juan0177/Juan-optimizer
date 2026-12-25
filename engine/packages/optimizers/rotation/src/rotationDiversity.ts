@@ -5,16 +5,12 @@ import type {
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationCandidate } from './rotationCandidate'
-import { candidateRank } from './rotationCandidate'
 import {
   fieldAttacks,
   memberWords,
   type RotationEditKinds,
 } from './rotationEdits'
 import { anyBurst, burstUses, wordActions } from './rotationWordParts'
-
-/** Rotations this close to the best one's rank are a tie: the simplest of them goes first */
-const TIE = 0.0015
 
 /** How a member uses its Burst in a rotation: every time, when ready ("Q?"), or not at all */
 const burstMode = (words: readonly string[]) => {
@@ -40,66 +36,25 @@ export function rotationPlan(steps: readonly RotationWordStep[]) {
 }
 
 /**
- * The best `width` rotations of a pool (best first), at most `perPlan` of one plan (`planOf`);
- * with fewer plans than that takes, the rest of the best fill it
- */
-export function diverseBeam(
-  pool: readonly RotationCandidate[],
-  width: number,
-  perPlan: number,
-  planOf: (c: RotationCandidate) => string
-): RotationCandidate[] {
-  const chosen: RotationCandidate[] = []
-  const passed: RotationCandidate[] = []
-  const count = new Map<string, number>()
-  for (const c of pool) {
-    if (chosen.length >= width) break
-    const plan = planOf(c)
-    const n = count.get(plan) ?? 0
-    if (n >= perPlan) {
-      passed.push(c)
-      continue
-    }
-    count.set(plan, n + 1)
-    chosen.push(c)
-  }
-  return [...chosen, ...passed.slice(0, width - chosen.length)]
-}
-
-/**
  * The best `count` of ranked rotations, one of each plan while there are that many (the rest of
  * the best after): the rotations that get builds of their own are different plans, not copies of
  * one
  */
-export const plansFirst = (
+export function plansFirst(
   ranked: readonly RotationCandidate[],
   count: number,
   members: readonly RotationMember[]
-) =>
-  diverseBeam(ranked, count, 1, (c) =>
-    rotationPlan(rotationWords(c.text, members))
-  )
-
-/** How much a rotation has to write: its steps, then its words */
-const size = (steps: readonly RotationWordStep[]) =>
-  steps.length * 1000 + steps.reduce((n, s) => n + s.words.length, 0)
-
-/**
- * A ranked list with the simplest rotation of those tied with the best (within `TIE` of its rank)
- * first: fewer steps, then fewer words
- */
-export function simplestFirst(
-  ranked: readonly RotationCandidate[],
-  stepsOf: (c: RotationCandidate) => readonly RotationWordStep[]
 ): RotationCandidate[] {
-  if (ranked.length < 2) return [...ranked]
-  const bar = candidateRank(ranked[0]) * (1 - TIE)
-  let simplest = 0
-  for (let i = 1; i < ranked.length && candidateRank(ranked[i]) >= bar; i++)
-    if (size(stepsOf(ranked[i])) < size(stepsOf(ranked[simplest]))) simplest = i
-  return simplest
-    ? [ranked[simplest], ...ranked.filter((_, i) => i !== simplest)]
-    : [...ranked]
+  const plans = new Set<string>()
+  const others: RotationCandidate[] = []
+  const first = ranked.filter((candidate) => {
+    const plan = rotationPlan(rotationWords(candidate.text, members))
+    if (plans.has(plan)) others.push(candidate)
+    const isNew = !plans.has(plan)
+    plans.add(plan)
+    return isNew
+  })
+  return [...first, ...others].slice(0, count)
 }
 
 /** What a rotation changes from another, for a player to read */
@@ -162,30 +117,39 @@ export function rotationChanges(
   return changes
 }
 
+/** Whether the shorter of two lists of words is the longer one with some left out */
+function partOf(a: readonly string[], b: readonly string[]) {
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a]
+  let at = 0
+  for (const word of long) if (word === short[at]) at++
+  return at === short.length
+}
+
 /**
  * Whether `next` changes from `from` only in what a search may change (`kinds`): its order, visits,
- * Burst cadence, attacks and, member by member, its other actions
+ * Burst cadence, attacks and, member by member, its other actions and when it plays them
  */
 export function withinKinds(
   from: readonly RotationWordStep[],
   next: readonly RotationWordStep[],
   kinds: RotationEditKinds
 ) {
-  if (
-    rotationChanges({ steps: from }, { steps: next }).some(
-      (c) => c.kind !== 'er' && !kinds[c.kind]
-    )
-  )
-    return false
+  const changes = rotationChanges({ steps: from }, { steps: next })
+  if (changes.some((c) => c.kind !== 'er' && !kinds[c.kind])) return false
   if (kinds.actions) return true
-  const others = (steps: readonly RotationWordStep[]) =>
-    [...new Set(steps.map((s) => s.characterKey))]
-      .sort()
-      .map((k) =>
-        memberWords(steps, k)
-          .filter((w) => !fieldAttacks([w]) && !anyBurst(wordActions([w])))
-          .join(' ')
+  return [...new Set(from.map((s) => s.characterKey))].every((key) => {
+    const changed = (kind: 'visits' | 'cadence') =>
+      changes.some((c) => c.kind === kind && c.characterKey === key)
+    const cadence = changed('cadence')
+    const [was, now] = [from, next].map((steps) =>
+      memberWords(steps, key).filter(
+        (word) =>
+          !(kinds.attacks && fieldAttacks([word])) &&
+          !(cadence && anyBurst(wordActions([word])))
       )
-      .join('|')
-  return others(from) === others(next)
+    )
+    return changed('visits')
+      ? partOf(was, now)
+      : was.join(' ') === now.join(' ')
+  })
 }

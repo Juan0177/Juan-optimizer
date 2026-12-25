@@ -1,4 +1,5 @@
 import {
+  createMockStorage,
   DBLocalStorage,
   SandboxStorage,
 } from '@genshin-optimizer/common/database'
@@ -138,6 +139,9 @@ describe('export and import test', () => {
     localStorage.setItem('teamOptRotationText_team_0_kqm', 'Bennett Q')
     localStorage.setItem('teamOptRotationOpener_team_0_kqm', 'Bennett E')
     localStorage.setItem('teamOptRotationText_team_9', 'Deleted team')
+    const others = vi.fn(() => [])
+    database.teams.migrateLocalRotations(createMockStorage(), others)
+    expect(others).not.toHaveBeenCalled()
     const migration = database.teams.migrateLocalRotations(localStorage)
     expect(migration.migrated.map(({ key }) => key)).toContain(
       'teamOptRotationText_team_0'
@@ -209,7 +213,7 @@ describe('export and import test', () => {
     localStorage.setItem(textKey, 'Xiangling E')
     localStorage.setItem(ambiguousKey, '{"edits":{}}')
 
-    const migration = database.teams.migrateLocalRotations(localStorage, [
+    const migration = database.teams.migrateLocalRotations(localStorage, () => [
       backup.teams,
     ])
     expect(migration.migrated.map(({ key }) => key).sort()).toEqual(

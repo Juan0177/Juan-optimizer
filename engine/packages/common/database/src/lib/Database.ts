@@ -5,6 +5,10 @@ export class Database {
   constructor(storage: DBStorage) {
     this.storage = storage
   }
+  /** A step of housekeeping, for when the page is idle; false: nothing is left to do */
+  tidy(): boolean {
+    return false
+  }
   toExtraLocalDB() {}
   toExtraLocalDBAsync(): Promise<void> {
     this.toExtraLocalDB()

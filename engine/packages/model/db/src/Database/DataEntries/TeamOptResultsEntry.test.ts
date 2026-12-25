@@ -71,6 +71,55 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
     expect(second.teamOptResults.getSummary('team_2')).toBeUndefined()
   })
 
+  it('keeps a team’s damage with its current builds beside its result, across a reload', () => {
+    const storage = new SandboxStorage()
+    const first = new ArtCharDatabase(1, storage)
+    const teamId = first.teams.new()
+    const current = { total: 9, rotationTime: 20, members: ['Mitya'] }
+    first.teamOptResults.setCurrent(teamId, current)
+    // (a result saved, or forgotten, leaves it)
+    first.teamOptResults.setRun(teamId, run())
+    const second = new ArtCharDatabase(1, storage)
+    expect(second.teamOptResults.getCurrent(teamId)).toEqual(current)
+    expect(second.teamOptResults.getSummary(teamId)?.total).toBe(2)
+    second.teamOptResults.setRun(teamId, undefined)
+    expect(second.teamOptResults.getCurrent(teamId)).toEqual(current)
+    // (the same again saves nothing)
+    let saves = 0
+    second.teamOptResults.follow(() => saves++)
+    second.teamOptResults.setCurrent(teamId, { ...current })
+    second.teamOptResults.setCurrent('team_other', undefined)
+    expect(saves).toBe(0)
+    second.teams.remove(teamId)
+    expect(second.teamOptResults.getCurrent(teamId)).toBeUndefined()
+    const third = new ArtCharDatabase(1, storage)
+    expect(third.teamOptResults.get()).toEqual({ runs: {} })
+  })
+
+  it('drops a current damage that is not one', () => {
+    const kept = {
+      total: 5,
+      members: [],
+      key: 'k',
+      states: [{ path: ['WolfsGravestone', 'WolfishTracker'], value: 'on' }],
+    }
+    const storage = new SandboxStorage()
+    storage.set('teamOptResults', {
+      runs: {},
+      current: {
+        a: { total: 'x', members: [] },
+        b: { total: 5, members: [] },
+        c: { total: 5, members: [], states: [{ path: 'x' }] },
+        d: kept,
+      },
+    })
+    const { teamOptResults } = new ArtCharDatabase(1, storage)
+    expect(teamOptResults.get().current).toEqual({
+      b: { total: 5, members: [] },
+      d: kept,
+    })
+  })
+
   it('works out the summary of a result saved before summaries were kept, without writing', () => {
     const storage = new SandboxStorage()
     const first = new ArtCharDatabase(1, storage)

@@ -19,16 +19,15 @@ import { yieldTask } from '@genshin-optimizer/gi/solver'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { ConsRotationHint } from './curatedConsHints'
 import { constellationHintOf, isAutoAdaptableHint } from './curatedConsHints'
+import type { RotationScore } from './rotationCandidate'
 import {
   hasBurst,
   memberWords,
   rotationEdits,
   rotationVocabulary,
 } from './rotationEdits'
-import type { RotationScore } from './rotationSearch'
-import { energyFits } from './rotationSearch'
 import type { ErPrice } from './rotationSearchEr'
-import { erCostOf } from './rotationSearchEr'
+import { energyFits, erCostOf } from './rotationSearchEr'
 
 /**
  * Sentinel stored in `ConsRotationTexts[cons]` when the user explicitly pins a constellation to

@@ -4,7 +4,10 @@ import {
   updateEnergyCalcMember,
 } from '@genshin-optimizer/engine/energy'
 import { optimizeTeamKqm } from '@genshin-optimizer/engine/optimizers/kqm'
-import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  evaluateTeamRotation,
+  teamOptResultGear,
+} from '@genshin-optimizer/engine/optimizers/team'
 import {
   parseFrameData,
   parseTiming,
@@ -12,7 +15,11 @@ import {
   teamOptMembers,
   writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  artSlotMainKeys,
+} from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
@@ -23,6 +30,12 @@ import { teamRotationSearchSetup } from '../rotationSearchTeam'
 
 const ayaka: CharacterKey = 'KamisatoAyaka'
 const shenhe: CharacterKey = 'Shenhe'
+
+/** Without the last digits: they depend on the order damage was added up in */
+const rounded = <T>(score: T): T =>
+  JSON.parse(JSON.stringify(score), (_, value) =>
+    typeof value === 'number' ? Number(value.toPrecision(12)) : value
+  )
 
 describe('a rotation search’s player', () => {
   it('scores the same when what it keeps starts over before every rotation', async () => {
@@ -83,7 +96,7 @@ describe('a rotation search’s player', () => {
     for (const text of texts) {
       const score = kept(text)
       expect(score?.dps).toBeGreaterThan(0)
-      expect(anew(text)).toEqual(score)
+      expect(rounded(anew(text))).toEqual(rounded(score))
     }
 
     // (the tab's timing plays every candidate: how it's played, and the swap time its ping sets;
@@ -120,7 +133,24 @@ describe('a rotation search’s player', () => {
         lock: false,
       })
     }
-    // (the build's weapon, not the one Ayaka holds)
+    const pieces = (setKey: ArtifactSetKey, location: '' | 'Shenhe') =>
+      allArtifactSlotKeys.map((slotKey) =>
+        database.arts.new({
+          setKey,
+          slotKey,
+          level: 20,
+          rarity: 5,
+          mainStatKey: artSlotMainKeys[slotKey][0],
+          location,
+          lock: false,
+          substats: [
+            { key: 'critRate_', value: 7.8 },
+            { key: 'critDMG_', value: 15.5 },
+            { key: 'atk_', value: 5.8 },
+          ],
+        })
+      )
+    // (the build's weapon and pieces, not the ones Ayaka has)
     const mistsplitter = database.weapons.get(
       database.weapons.new({
         key: 'MistsplitterReforged',
@@ -147,7 +177,14 @@ describe('a rotation search’s player', () => {
       timing: parseTiming(null),
       frameData: parseFrameData(null),
     }
-    const overrides = { arts: {}, weapons: { [ayaka]: mistsplitter } }
+    const overrides = teamOptResultGear(database, teamId, {
+      builds: {
+        [ayaka]: pieces('BlizzardStrayer', ''),
+        [shenhe]: pieces('NoblesseOblige', 'Shenhe'),
+      } as never,
+      weapons: { [ayaka]: mistsplitter.id },
+    })
+    expect(overrides.arts[ayaka]).toHaveLength(5)
     const score = rotationScorer(
       database,
       teamRotationSearchSetup(
@@ -157,7 +194,13 @@ describe('a rotation search’s player', () => {
         names,
         teamOpt,
         overrides,
-        { [ayaka]: { weapon: 'MistsplitterReforged', refinement: 1 } },
+        {
+          [ayaka]: {
+            weapon: 'MistsplitterReforged',
+            refinement: 1,
+            sets: { BlizzardStrayer: 5 },
+          },
+        },
         saved
       )
     )
@@ -176,7 +219,10 @@ describe('a rotation search’s player', () => {
       gear: {
         [ayaka]: {
           ...simTeamOf(members, database).gear[ayaka],
-          candidates: { sets: [], weapons: ['MistsplitterReforged'] },
+          candidates: {
+            sets: ['BlizzardStrayer'],
+            weapons: ['MistsplitterReforged'],
+          },
         },
         [shenhe]: {
           ...simTeamOf(members, database).gear[shenhe],
@@ -194,7 +240,7 @@ describe('a rotation search’s player', () => {
     expect(played.exactTime).toBeGreaterThan(0)
     expect(scored.dps).toBeCloseTo(total / played.exactTime!, 6)
     // Offset plays shift swapFrames without corrupting nominal cached results
-    const shifted = score(text, 4)!
+    const shifted = score(text, { swapOffset: 4 })!
     expect(shifted.dps).toBeGreaterThan(0)
     expect(shifted.time).toBeGreaterThanOrEqual(scored.time)
     expect(score(text)).toEqual(scored)

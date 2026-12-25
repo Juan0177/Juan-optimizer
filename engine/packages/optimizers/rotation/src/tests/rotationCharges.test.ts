@@ -12,7 +12,7 @@ import {
   rotationEdits,
   rotationVocabulary,
 } from '../rotationEdits'
-import { searchRotations } from '../rotationSearch'
+import { searchWith } from './searchWith'
 
 const names = (keys: readonly CharacterKey[]) =>
   keys.map((characterKey) => ({ characterKey, name: characterKey }))
@@ -116,23 +116,25 @@ describe('Charged Attacks a search offers', () => {
 
   it('are never among a search’s best without it, however much they would add', async () => {
     const keys: CharacterKey[] = ['Keqing', 'Bennett']
-    const tried: string[] = []
-    const { best } = await searchRotations({
-      seed: 'Keqing E N1 E Q N4 -> Bennett E Q',
-      members: names(keys),
-      deadline: Number.POSITIVE_INFINITY,
-      maxRounds: 2,
-      score: async (texts) =>
-        texts.map((text) => {
-          const { warnings, hits, frames } = played(text, keys)
-          tried.push(text)
-          const charged = hits.filter((h) => h.tag === 'charged').length
-          const dps = 1 + charged
-          return { dps, time: frames / 60, er: {}, warnings }
-        }),
-    })
+    const { best, plays } = await searchWith(
+      ({ text }) => {
+        const { warnings, hits, frames } = played(text, keys)
+        const charged = hits.filter((h) => h.tag === 'charged').length
+        return { dps: 1 + charged, time: frames / 60, er: {}, warnings }
+      },
+      {
+        job: {
+          members: names(keys),
+          main: 'Keqing',
+          starts: [
+            'Keqing E N1 E Q N4 -> Bennett E Q',
+            'Keqing E N1 E Q N5 CA -> Bennett E Q',
+          ],
+        },
+      }
+    )
     // (the string's last hit before it: only its play tells)
-    expect(tried.some((t) => /N5 CA/.test(t))).toBe(true)
+    expect(plays.some((p) => /N5 CA/.test(p.text))).toBe(true)
     expect(best[0].text).toMatch(/CA/)
     for (const { text } of best)
       expect(played(text, keys).unledCharges).toBeUndefined()

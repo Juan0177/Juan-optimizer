@@ -141,6 +141,45 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Update to Stellar Optimizer 1.117.2",
+        "summary": "Search rotations starts from nothing: pick your main DPS and it finds the best rotations for the team. The site opens and switches pages faster, and the Teams page sorts by the current builds' DPS.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Search rotations** works from nothing: pick your main DPS and it finds the best rotations for the team, with builds for the best few. You no longer have to write a rotation or run an optimizer first.",
+              "**Teams**: sort by **Current builds’ DPS**, the DPS each team does with the gear it has now, shown beside its name."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "The rotation search finds better rotations sooner: about 10 seconds now do what used to take 20. Its rotations still work when a swap comes a little early or late, and take into account how much Energy Recharge your builds can reach.",
+              "The home page opens faster, and switching between Characters, Weapons, Artifacts and Teams is much quicker.",
+              "After an update the site opens faster: only what changed is downloaded again."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Team optimize**: the DPS of a found rotation counts Bursts used only when ready as often as they really come up, and HP changes during the rotation.",
+              "The Team tab and Team optimize show the same Team DPS.",
+              "A file that fails to load once is asked for again."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The **first rotation without Bursts** from no Energy only applies on the **Stygian Onslaught** page. Team optimize, the Team tab, the Energy Recharge asked for and the Energy timeline count the first rotation's Bursts again, and both pages show the same DPS.",
+              "The **side menu** uses Stellar's new, faster menu, and the pages' column takes its width into account.",
+              "The **Stygian Onslaught** page stays among the site's pages with the new page loading.",
+              "7 new texts translated into Italian (sorting by current DPS and the notice for browsers that are too old)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Choose which builds teams are searched with, and new pictures to share",
         "summary": "In Find the best teams and Stygian Onslaught, choose between your items only, TC only or mixed, and which weapons new TC builds may have.",
         "sections": [

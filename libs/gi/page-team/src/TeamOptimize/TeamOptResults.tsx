@@ -232,6 +232,7 @@ export function TeamOptResults({
   onDiscard,
   teamData,
   stale: staleReason,
+  notWorn,
   onRunAgain,
   timeline,
   enemy,
@@ -296,6 +297,8 @@ export function TeamOptResults({
   /** The team's data now: what names the members' requirements */
   teamData: TeamData | undefined
   stale?: boolean | 'gear'
+  /** The team's own DPS is another one: these are not its builds yet */
+  notWorn?: boolean
   onRunAgain?: () => void
   /** The written rotation as these builds play it (its timeline), under the members */
   timeline?: ReactNode
@@ -637,7 +640,11 @@ export function TeamOptResults({
               <Box sx={{ gridArea: 'head', minWidth: 0 }}>
                 <Typography component="p" sx={smallLabelSx}>
                   {rotationTime
-                    ? t('teamOpt.result.dps', 'Team DPS')
+                    ? picked
+                      ? t('teamOpt.header.pickedDps', 'DPS with your picks')
+                      : notWorn || stale
+                        ? t('teamOpt.header.foundDps', 'DPS found')
+                        : t('teamOpt.result.dps', 'Team DPS')
                     : t('teamOpt.result.total', 'Rotation damage')}
                 </Typography>
                 {/* the figure, then what to know about it as pills on its row (no extra lines: the

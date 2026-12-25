@@ -47,7 +47,14 @@ import {
   useTheme,
 } from '@mui/material'
 import type { ReactNode } from 'react'
-import { createContext, Suspense, useContext, useState } from 'react'
+import {
+  createContext,
+  memo,
+  Suspense,
+  useCallback,
+  useContext,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useMatch } from 'react-router-dom'
 import juanLogo from './juan_logo.png' // juanlab: il logo di JuanLab
@@ -136,6 +143,8 @@ const { gold, goldLight, parchment, hairline, hairlineStrong } = giTokens
  * in the navigation's transition.
  */
 const SelectNavContext = createContext<(value: string) => void>(() => {})
+/** The current page's nav entry: only the entries it changes are drawn again */
+const CurrentTabContext = createContext('')
 
 /** Inventory size next to a nav item: a quiet pill, so the labels stay the first thing you read. */
 function NavCount({ count }: { count: number }) {
@@ -252,22 +261,26 @@ function navItemSx(active: boolean) {
   } as const
 }
 
-function NavItem({
+type NavItemProps = {
+  entry: NavEntry
+  showLabel: boolean
+  onClick?: () => void
+  suffix?: ReactNode
+  /** full-width, left-aligned (the mobile drawer) */
+  block?: boolean
+}
+function NavItem(props: NavItemProps) {
+  const active = useContext(CurrentTabContext) === props.entry.value
+  return <NavLink {...props} active={active} />
+}
+const NavLink = memo(function NavLink({
   entry,
   active,
   showLabel,
   onClick,
   suffix,
   block = false,
-}: {
-  entry: NavEntry
-  active: boolean
-  showLabel: boolean
-  onClick?: () => void
-  suffix?: ReactNode
-  /** full-width, left-aligned (the mobile drawer) */
-  block?: boolean
-}) {
+}: NavItemProps & { active: boolean }) {
   const { t } = useTranslation('ui')
   const select = useContext(SelectNavContext)
   const label = t(entry.i18Key)
@@ -295,16 +308,24 @@ function NavItem({
     </Button>
   )
   return showLabel ? link : <Tooltip title={label}>{link}</Tooltip>
-}
+})
 
 /**
  * The end of the desktop bar: one Settings pill that opens a menu with the active database, Settings
  * and the reference pages. Gold while any of those pages is open.
  */
-function SettingsMenu({
+function SettingsMenu({ showLabel }: { showLabel: boolean }) {
+  const currentTab = useContext(CurrentTabContext)
+  const own = menuNav.some(({ value }) => value === currentTab)
+  return (
+    <SettingsPill currentTab={own ? currentTab : ''} showLabel={showLabel} />
+  )
+}
+const SettingsPill = memo(function SettingsPill({
   currentTab,
   showLabel,
 }: {
+  /** One of the menu's pages, if it is the current one */
   currentTab: string
   showLabel: boolean
 }) {
@@ -316,7 +337,7 @@ function SettingsMenu({
   const [hintOpen, setHintOpen] = useState(false)
   const open = !!anchorEl
   const close = () => setAnchorEl(null)
-  const active = menuNav.some(({ value }) => value === currentTab)
+  const active = !!currentTab
   const label = t(settingsNav.i18Key)
   const item = (entry: NavEntry) => {
     const current = currentTab === entry.value
@@ -433,7 +454,7 @@ function SettingsMenu({
       </Menu>
     </>
   )
-}
+})
 
 function Brand({
   onClick,
@@ -530,35 +551,24 @@ function HeaderContent({ anchor }: { anchor: string }) {
   const navLayout = useNavLayout()
   return (
     <SelectNavContext.Provider value={select}>
-      {isMobile ? (
-        <MobileHeader anchor={anchor} currentTab={currentTab} />
-      ) : navLayout === 'side' ? (
-        <SideHeader anchor={anchor} currentTab={currentTab} />
-      ) : (
-        <DesktopHeader anchor={anchor} currentTab={currentTab} />
-      )}
+      <CurrentTabContext.Provider value={currentTab}>
+        {isMobile ? (
+          <MobileHeader anchor={anchor} />
+        ) : navLayout === 'side' ? (
+          <SideHeader anchor={anchor} />
+        ) : (
+          <DesktopHeader anchor={anchor} />
+        )}
+      </CurrentTabContext.Provider>
     </SelectNavContext.Provider>
   )
 }
 
 /** juanlab: menu fisso a sinistra, con tutte le pagine e il database attivo in fondo */
-function SideHeader({
-  anchor,
-  currentTab,
-}: {
-  anchor: string
-  currentTab: string
-}) {
+const SideHeader = memo(function SideHeader({ anchor }: { anchor: string }) {
   const { t } = useTranslation('ui')
   const item = (entry: NavEntry, suffix?: ReactNode) => (
-    <NavItem
-      key={entry.value}
-      entry={entry}
-      active={currentTab === entry.value}
-      showLabel
-      block
-      suffix={suffix}
-    />
+    <NavItem key={entry.value} entry={entry} showLabel block suffix={suffix} />
   )
   return (
     <>
@@ -600,14 +610,12 @@ function SideHeader({
       <Box id={anchor} />
     </>
   )
-}
+})
 
-function DesktopHeader({
+const DesktopHeader = memo(function DesktopHeader({
   anchor,
-  currentTab,
 }: {
   anchor: string
-  currentTab: string
 }) {
   const { t } = useTranslation('ui')
   // the labels fit from ~1200px; below that the items are icons with tooltips
@@ -626,29 +634,23 @@ function DesktopHeader({
           sx={{ mx: 1.5, my: 1.5, borderColor: hairline }}
         />
         {primaryNav.map((entry) => (
-          <NavItem
-            key={entry.value}
-            entry={entry}
-            active={currentTab === entry.value}
-            showLabel={showLabels}
-          />
+          <NavItem key={entry.value} entry={entry} showLabel={showLabels} />
         ))}
         <Box sx={{ flexGrow: 1 }} />
-        <SettingsMenu currentTab={currentTab} showLabel={showLabels} />
+        <SettingsMenu showLabel={showLabels} />
       </Toolbar>
     </AppBar>
   )
-}
+})
 
-function MobileHeader({
+const dbChip = <DBChip />
+const MobileHeader = memo(function MobileHeader({
   anchor,
-  currentTab,
 }: {
   anchor: string
-  currentTab: string
 }) {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const toggle = () => setMobileOpen((open) => !open)
+  const toggle = useCallback(() => setMobileOpen((open) => !open), [])
   const { t } = useTranslation('ui')
   return (
     <>
@@ -681,11 +683,10 @@ function MobileHeader({
               <NavItem
                 key={entry.value}
                 entry={entry}
-                active={currentTab === entry.value}
                 showLabel
                 block
                 onClick={toggle}
-                suffix={entry === settingsNav ? <DBChip /> : undefined}
+                suffix={entry === settingsNav ? dbChip : undefined}
               />
             ))}
           </Box>
@@ -713,4 +714,4 @@ function MobileHeader({
       <Toolbar id={anchor} sx={{ minHeight: '56px !important' }} />
     </>
   )
-}
+})

@@ -200,4 +200,59 @@ describe('DBCachedStorage (the data in memory, saved in the background)', () => 
       entries: [['d', '1']],
     })
   })
+
+  describe('an entry’s text in another form that says the same (`rewrite`)', () => {
+    const rewriting = (saved: [string, string][]) => {
+      const b = backend()
+      const store = new Map(saved)
+      const replace = vi.fn(async (key: string, from: string, to: string) => {
+        if (store.get(key) === from) store.set(key, to)
+      })
+      const storage = new DBCachedStorage(saved, { write: b.write, replace })
+      return { b, store, replace, storage }
+    }
+
+    it('takes the place of the text it was, with nothing to save', () => {
+      const { b, store, storage } = rewriting([['a', '1']])
+      storage.rewrite('a', '1.0')
+      expect(storage.getString('a')).toBe('1.0')
+      expect(store.get('a')).toBe('1.0')
+      expect(storage.unsaved).toBe(false)
+      expect(b.batches).toEqual([])
+    })
+
+    it('is not written over a change of another tab', () => {
+      const { store, storage } = rewriting([['a', '1']])
+      store.set('a', '2')
+      storage.rewrite('a', '1.0')
+      expect(store.get('a')).toBe('2')
+    })
+
+    it('waits for nothing: not while a change is unsaved, nor after `stop`', async () => {
+      const { b, replace, storage } = rewriting([
+        ['a', '1'],
+        ['b', '1'],
+      ])
+      storage.setString('b', '2')
+      storage.rewrite('a', '1.0')
+      await vi.advanceTimersByTimeAsync(0)
+      storage.rewrite('a', '1.0')
+      await b.release()
+      await storage.stop()
+      storage.rewrite('a', '1.0')
+      storage.rewrite('missing', '1.0')
+      expect(replace).not.toHaveBeenCalled()
+      expect(storage.getString('a')).toBe('1')
+    })
+
+    it('keeps a change made right after it', async () => {
+      const { b, storage } = rewriting([['a', '1']])
+      storage.rewrite('a', '1.0')
+      storage.setString('a', '3')
+      await vi.advanceTimersByTimeAsync(0)
+      await b.release()
+      expect(storage.getString('a')).toBe('3')
+      expect(b.saved.get('a')).toBe('3')
+    })
+  })
 })

@@ -1,7 +1,7 @@
 import { artifactDefIcon, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
-import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
+import { coreStats, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { alpha, Box } from '@mui/material'
 import type { ReactNode } from 'react'
@@ -87,7 +87,7 @@ export function WeaponThumb({
 }: {
   weapon: Pick<ICachedWeapon, 'key' | 'ascension' | 'refinement'>
 }) {
-  const rarity = getWeaponStat(weapon.key)?.rarity ?? 1
+  const rarity = coreStats.weapon.data[weapon.key]?.rarity ?? 1
   return (
     <Box
       className="tm-weapon"

@@ -3,6 +3,7 @@ import type {
   CharacterSheetKey,
   ElementKey,
   NonTravelerCharacterKey,
+  WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import { coreStats } from './data'
@@ -25,4 +26,8 @@ export function getCharEle(ck: CharacterSheetKey | CharacterKey): ElementKey {
   else if (ck.startsWith('TravelerPyro')) return 'pyro'
   else if (ck.startsWith('TravelerCryo')) return 'cryo'
   else return coreStats.char.data[ck as NonTravelerCharacterKey].ele!
+}
+
+export function weaponHasRefinement(weaponKey: WeaponKey) {
+  return coreStats.weapon.data[weaponKey].rarity > 2
 }

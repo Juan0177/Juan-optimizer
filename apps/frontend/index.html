@@ -596,5 +596,11 @@
         </noscript>
       </main>
     </div>
+    <script>
+      // Gli script si trovano a vicenda con una import map, che i browser vecchi non leggono
+      if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('importmap'))
+        document.querySelector('.boot-tag').textContent =
+          'Questo browser è troppo vecchio per aprire il sito: servono Safari 16.4, Chrome 111, Firefox 114 o più recenti.'
+    </script>
   </body>
 </html>

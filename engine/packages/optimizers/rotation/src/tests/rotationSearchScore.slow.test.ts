@@ -153,7 +153,9 @@ it('matches full-state scores, jitter profiles, builds and pull ladders', async 
     expect(original.replay).toHaveBeenCalled()
     expect(base.profile).toBeDefined()
     expect(score(text)).toStrictEqual(base)
-    expect(score(text, 4)).toStrictEqual(expected(text, 4))
+    expect(score(text, { swapOffset: 4 })).toStrictEqual(
+      expected(text, { swapOffset: 4 })
+    )
 
     const plan = (run: typeof runInvestmentJob) =>
       planInvestments({

@@ -92,7 +92,9 @@ async function playRow({
       buildConditionals: overrides,
     },
     isCancelled,
-    yieldToPage
+    yieldToPage,
+    // juanlab: the first rotation without Bursts from no Energy, only on this page
+    true
   )
   if (!applications || isCancelled()) return undefined
 
