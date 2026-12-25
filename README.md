@@ -104,7 +104,7 @@ Ogni modifica propria del fork porta il commento `juanlab`, così si ritrova con
   `KqmRunArgs.own` (membri che tengono la loro build, `engine/packages/optimizers/kqm/src/kqmOwnMembers.ts`). Le rotazioni
   pronte sono in `rotationLibrary.json`, generato dal database di KQM con lo strumento in `tools/rotation-library/`.
   La modalità **Regno oscuro** (`bestTeams/stygian/`) cerca invece tre team per i tre boss della stagione della Battaglia
-  nel regno oscuro, a difficoltà Intrepida o Spietata: nessun personaggio, arma o manufatto è in due team. Ogni boss ha il
+  nel regno oscuro, a difficoltà Intrepida o Spietata: nessun personaggio, arma posseduta o manufatto è in due team. Ogni boss ha il
   tempo stimato per batterlo, che non è una garanzia; `PS ÷ DPS` accanto a un tempo vuol dire che è solo i PS del boss
   divisi per il DPS del team, perché le sue meccaniche non sono simulate.
 - **Barra di navigazione in alto o laterale** (`libs/gi/ui/src/juanlab/navLayout.tsx`, scelta in Impostazioni e

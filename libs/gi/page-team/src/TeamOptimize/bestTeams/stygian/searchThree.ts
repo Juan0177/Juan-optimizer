@@ -91,12 +91,11 @@ export interface FindThreeTeamsArgs {
 }
 
 /**
- * The best three teams for the bosses, one each, that share no character, weapon or artifact: most
- * bosses beaten in time first, then the lowest sum of times. All of it on copies of the database,
+ * The best three teams for the bosses, one each, that share no character, owned weapon or artifact, in
+ * the order of `bestTrio`. All of it on copies of the database,
  * taken now: the user's is never written, and may change meanwhile. Keeps to `THREE_BUDGET`, but for
- * the first teams of each main and the full runs of the first trio, which `THREE_END` stops: when
- * some are possible, it ends
- * with three teams calculated together, though a better trio may be hoped for (its teams are then
+ * the first teams of each main and the full runs of the first trio, which `THREE_END` stops: when some
+ * are possible, it ends with three teams calculated together, though a better trio may be hoped for (its teams are then
  * among the alternatives). Never throws for a team that cannot be calculated
  */
 export async function findThreeTeams({

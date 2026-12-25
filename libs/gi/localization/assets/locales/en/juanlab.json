@@ -147,7 +147,7 @@
           {
             "kind": "juanlab",
             "items": [
-              "**Find the best teams**, **Stygian Onslaught** tab: choose 3 to 6 on-field characters and the difficulty (Fearless or Dire) and get three teams, one for each of the season's bosses. No character, weapon or artifact is in two of them. All three are saved together.",
+              "**Find the best teams**, **Stygian Onslaught** tab: choose 3 to 6 on-field characters and the difficulty (Fearless or Dire) and get three teams, one for each of the season's bosses. No character and none of your weapons or artifacts is in two of them. All three are saved together.",
               "Each boss has the estimated time to beat it, and whether it is within 2 minutes. These are estimates, not guarantees.",
               "**HP ÷ DPS** next to a time means it is only the boss's HP divided by the team's DPS: that boss's mechanics are not simulated, so the real time can be longer."
             ]
@@ -2626,7 +2626,7 @@
       "modes": "Mode",
       "modeOne": "One team",
       "mode": "Stygian Onslaught",
-      "titleTip": "Three teams to use together, one for each of the season's bosses: no character, weapon or artifact is in two of them. Characters with a weapon and 5 artifacts join with the build they wear, unchanged; the others get a TC build. The search changes none of your data and can take up to about 9 minutes.",
+      "titleTip": "Three teams to use together, one for each of the season's bosses: no character and none of your weapons or artifacts is in two of them. Characters with a weapon and 5 artifacts join with the build they wear, unchanged; the others get a TC build. The search changes none of your data and usually takes up to about 9 minutes.",
       "bosses": "Bosses",
       "noSeason": "No Stygian Onslaught season under way or coming",
       "likeMain": "Same as the main",
@@ -2647,7 +2647,6 @@
       "full": "full calculation",
       "notGuaranteed": "An estimate, not a guarantee",
       "total": "Total",
-      "noTeam": "No team found that beats it within 10 minutes",
       "noTeamCut": "No team found before the search ended",
       "noTeamTried": "Teams tried: {{n}}. None found that beats it within 10 minutes",
       "noTeamLeft": "Teams tried: {{n}}. None found that beats it within 10 minutes with the characters and gear left",

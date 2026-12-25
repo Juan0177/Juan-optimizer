@@ -304,36 +304,15 @@ describe('a boss’s row', () => {
         rows={[trioRow(SHELL, 92), trioRow(BLADE, 108), without(WOLF)]}
         total={200}
         running={false}
+        tried={12}
       />
     )
-    expect(
-      rowAt(2).getByText('No team found that beats it within 10 minutes')
-    ).toBeTruthy()
+    expect(rowAt(2).getByText(/^Teams tried: 12\. None found/)).toBeTruthy()
     // (it was looked for by HP ÷ DPS)
     expect(rowAt(2).getByText(TAG)).toBeTruthy()
     expect(rowAt(2).queryByRole('button', { name: 'Details' })).toBeNull()
     expect(screen.queryByText('Total')).toBeNull()
     expect(screen.getByText('Teams for 2 of 3 bosses')).toBeTruthy()
-  })
-
-  it.each([
-    [{ interrupted: true }],
-    [{ budgetCut: true }],
-  ])('with no team when the search did not end (%o), it is no verdict', (cut) => {
-    show(
-      <Trio
-        rows={[trioRow(SHELL, 92), without(BLADE), without(WOLF)]}
-        total={undefined}
-        running={false}
-        {...cut}
-      />
-    )
-    const text = 'No team found before the search ended'
-    expect(rowAt(1).getByText(text)).toBeTruthy()
-    expect(rowAt(1).queryByText(TAG)).toBeNull()
-    const line = rowAt(2).getByText(text)
-    expect(within(line.parentElement!).getByText(TAG)).toBeTruthy()
-    expect(screen.queryByText(/within 10 minutes/)).toBeNull()
   })
 
   it.each([
@@ -390,7 +369,7 @@ describe('a boss’s row', () => {
     )
     const searching = rowAt(2).getByText('Still searching')
     expect(within(searching.parentElement!).getByText(TAG)).toBeTruthy()
-    expect(screen.queryByText(/^No team found/)).toBeNull()
+    expect(screen.queryByText(/None found/)).toBeNull()
   })
 
   it('an unknown time is a dash with no verdict, and there is no total', () => {

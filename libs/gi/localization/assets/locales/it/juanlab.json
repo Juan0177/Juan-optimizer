@@ -147,7 +147,7 @@
           {
             "kind": "juanlab",
             "items": [
-              "**Trova i team migliori**, scheda **Regno oscuro**: scegli da 3 a 6 personaggi in campo e la difficoltà (Intrepida o Spietata) e ottieni tre team, uno per ogni boss della stagione. Nessun personaggio, arma o manufatto è in due team. Si salvano tutti e tre insieme.",
+              "**Trova i team migliori**, scheda **Regno oscuro**: scegli da 3 a 6 personaggi in campo e la difficoltà (Intrepida o Spietata) e ottieni tre team, uno per ogni boss della stagione. Nessun personaggio e nessuna tua arma o manufatto è in due team. Si salvano tutti e tre insieme.",
               "Per ogni boss c'è il tempo stimato per batterlo, e se sta entro i 2 minuti. Sono stime, non garanzie.",
               "**PS ÷ DPS** accanto a un tempo vuol dire che è solo i PS del boss divisi per il DPS del team: le meccaniche di quel boss non sono simulate, quindi il tempo vero può essere più lungo."
             ]
@@ -2626,7 +2626,7 @@
       "modes": "Modalità",
       "modeOne": "Un team",
       "mode": "Regno oscuro",
-      "titleTip": "Tre team da usare insieme, uno per ogni boss della stagione: nessun personaggio, arma o manufatto è in due team. Chi ha un’arma e 5 manufatti entra con la build che indossa, che non cambia; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e può durare fino a circa 9 minuti.",
+      "titleTip": "Tre team da usare insieme, uno per ogni boss della stagione: nessun personaggio e nessuna tua arma o manufatto è in due team. Chi ha un’arma e 5 manufatti entra con la build che indossa, che non cambia; agli altri viene creata una TC build. La ricerca non modifica i tuoi dati e di solito dura fino a circa 9 minuti.",
       "bosses": "Boss",
       "noSeason": "Nessuna stagione di Battaglia nel regno oscuro in corso o in arrivo",
       "likeMain": "Come il main",
@@ -2647,7 +2647,6 @@
       "full": "calcolo completo",
       "notGuaranteed": "Stima, non una garanzia",
       "total": "Totale",
-      "noTeam": "Nessun team trovato che lo batta entro 10 minuti",
       "noTeamCut": "Nessun team trovato prima della fine della ricerca",
       "noTeamTried": "Team provati: {{n}}. Nessuno trovato che lo batta entro 10 minuti",
       "noTeamLeft": "Team provati: {{n}}. Nessuno trovato che lo batta entro 10 minuti con i personaggi e i pezzi rimasti",

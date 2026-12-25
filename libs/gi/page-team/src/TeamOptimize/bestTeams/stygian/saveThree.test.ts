@@ -205,6 +205,15 @@ describe('three teams saved', () => {
     expect(isOwned(database, 'Xingqiu')).toBe(true)
   })
 
+  it('only that of the boss whose time is HP ÷ DPS says so in its description', async () => {
+    const ids = await save()
+    const said = 'bestTeams.stygian.hpOverDps. bestTeams.stygian.hpOverDpsTip.'
+    const says = ids.map((id) =>
+      database.teams.get(id)!.description.endsWith(said)
+    )
+    expect(says).toEqual([false, false, true])
+  })
+
   it('without the weapons the others hold: real ones, copies and the mains’', async () => {
     // (Shenhe and Escoffier are owned: they are dealt what is free)
     for (const k of ['Shenhe', 'Escoffier', 'Mona'] as const)

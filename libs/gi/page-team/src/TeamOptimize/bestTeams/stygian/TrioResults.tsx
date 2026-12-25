@@ -93,16 +93,11 @@ function Results({
             names: without.map((k) => characterName(t, k, gender)).join(', '),
           }),
       ].filter((note) => note !== false && note !== undefined)
-  const cut = !!(interrupted || budgetCut)
   // (rows come with the first team tried. One that beats a boss may be missing from its row: it can
   // share characters or gear with the other teams)
-  const noTeam = tried
-    ? shown.length
-      ? 'bestTeams.stygian.noTeamLeft'
-      : 'bestTeams.stygian.noTeamTried'
-    : cut
-      ? 'bestTeams.stygian.noTeamCut'
-      : 'bestTeams.stygian.noTeam'
+  const noTeam = shown.length
+    ? 'bestTeams.stygian.noTeamLeft'
+    : 'bestTeams.stygian.noTeamTried'
   return (
     <Box component="section" aria-label={t('bestTeams.stygian.results')}>
       <Box

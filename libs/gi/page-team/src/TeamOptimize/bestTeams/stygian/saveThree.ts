@@ -4,14 +4,15 @@ import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type { SavedRow, SaveOptions } from '../saveTeam'
 import { attempt, saveRow } from '../saveTeam'
 import type { BestTeamRow } from '../searchRows'
-import { bossEnemy } from './season'
+import { bossEnemy, hpOverDps } from './season'
 import type { ThreeOutcome, TrioRow } from './types'
 
 /**
  * A new team for each settled row, against its boss at the outcome's difficulty, its TC members dealt
- * none of the weapons that the other rows' teams use, as it was run. Returns their ids, in the order
- * of the rows. When one cannot be saved, none is, and it throws: the database is as before, but
- * for what the user did meanwhile (a character added and changed since stays, `SavedRow.undo`)
+ * none of the weapons that the other rows' teams use, as it was run. Its description says when its time
+ * is only HP ÷ DPS. Returns their ids, in the order of the rows. When one cannot be saved, none is, and
+ * it throws: the database is as before, but for what the user did meanwhile (a character added and
+ * changed since stays, `SavedRow.undo`)
  */
 export async function saveThreeTeams(
   database: ArtCharDatabase,
@@ -27,6 +28,7 @@ export async function saveThreeTeams(
     of.settled && of.row ? [{ of, row: of.row }] : []
   )
   if (!settled.length) throw new Error('Nothing to save.')
+  const { t } = options.i18n
   const { lastEdit } = database.dbMeta.get()
   const before = contentsOf(database)
   const saved: SavedRow[] = []
@@ -39,6 +41,9 @@ export async function saveThreeTeams(
           name: nameOf(of.boss, row),
           openTeamId: '',
           kqm: false,
+          ...(hpOverDps(of.boss.id) && {
+            note: `${t('juanlab:bestTeams.stygian.hpOverDps')}. ${t('juanlab:bestTeams.stygian.hpOverDpsTip')}.`,
+          }),
           enemy: bossEnemy(of.boss, difficulty),
           taken: new Set([
             ...worn,

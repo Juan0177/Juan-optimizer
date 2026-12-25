@@ -59,6 +59,8 @@ export interface SaveOptions {
   enemy?: TeamEnemy
   /** Weapons (ids) its TC members were not dealt */
   taken?: ReadonlySet<string>
+  /** What else its description says, after that it was made automatically */
+  note?: string
 }
 
 type EnergySettings = Pick<TeamOpt, 'energySource' | 'energyCalculator'>
@@ -123,7 +125,16 @@ export interface SavedRow {
 export async function saveRow(
   database: ArtCharDatabase,
   row: BestTeamRow,
-  { name: wanted, i18n, gender, openTeamId, kqm, enemy, taken }: SaveOptions
+  {
+    name: wanted,
+    i18n,
+    gender,
+    openTeamId,
+    kqm,
+    enemy,
+    taken,
+    note,
+  }: SaveOptions
 ): Promise<SavedRow> {
   const { result, standard } = row
   // (its TC members at the constellations it was played at, maybe chosen for the search)
@@ -196,6 +207,7 @@ export async function saveRow(
           }),
         ]
       : []),
+    ...(note ? [note] : []),
   ].join(' ')
   const madeSince = newSince(database)
   const frameData = readStored(database, frameDataKey)
