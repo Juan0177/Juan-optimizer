@@ -149,7 +149,7 @@ import { LiveTotal } from './LiveTotal'
 import { type Live, useLive, useNewLive, useWhenCalm } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberStatsDialog } from './MemberStatsDialog'
-import { ConsBadge, erPillSx } from './memberBadges'
+import { ConsBadge, erPillSx, KQM_LEVEL } from './memberBadges'
 import {
   AnimatedNumber,
   DrawnCheck,
@@ -3108,6 +3108,12 @@ export function KqmResults({
         buffs={[]}
         onField={runSettings.onField}
         damage={false}
+        characterOf={(m) => ({
+          level: KQM_LEVEL,
+          constellation:
+            view.constellations[m.characterKey] ??
+            kqmMemberConstellation(m.characterKey, runSettings.kqm),
+        })}
         buildOf={(m) => {
           const build = view.builds[m.characterKey]
           return build ? (

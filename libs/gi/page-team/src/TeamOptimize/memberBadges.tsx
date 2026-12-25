@@ -9,6 +9,9 @@ import type { ReactNode } from 'react'
 
 export { ConsBadge, LevelBadge, TalentBadge } from '@genshin-optimizer/gi/ui'
 
+/** The level of every member in KQM's builds */
+export const KQM_LEVEL = 90
+
 /** A member's level, and the most its ascension allows (its own or its TC build's) */
 export function memberLevel(database: ArtCharDatabase, member: TeamOptMember) {
   const character = memberCharacter(database, member)
