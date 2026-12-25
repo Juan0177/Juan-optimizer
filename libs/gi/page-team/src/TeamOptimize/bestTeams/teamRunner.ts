@@ -5,6 +5,7 @@ import type {
   optimizeTeamKqm,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
+  compareTeamKqm,
   kqmBuildWorkers,
   kqmWeapons,
 } from '@genshin-optimizer/engine/optimizers/kqm'
@@ -24,8 +25,13 @@ export type Candidate = Awaited<
   ReturnType<typeof candidateTeams>
 >['candidates'][number]
 
+interface MadeRow {
+  kind: 'row'
+  row: BestTeamRow
+  team: CandidateTeam
+}
 export type RunOutcome =
-  | { kind: 'row'; row: BestTeamRow; team: CandidateTeam }
+  | MadeRow
   | { kind: 'dropped'; why: NoTeam | 'failed' }
   | { kind: 'cancelled' }
 
@@ -44,11 +50,14 @@ export const tcCacheKey = (
  */
 export function createTeamRunner({
   run,
+  compare = compareTeamKqm,
   isCancelled,
   isOpen,
   clock,
 }: {
   run: typeof optimizeTeamKqm
+  /** What makes `pick`'s runs */
+  compare?: typeof compareTeamKqm
   isCancelled: () => boolean
   /** Whether it is the open team */
   isOpen: (candidate: Pick<Candidate, 'members'>) => boolean
@@ -134,6 +143,53 @@ export function createTeamRunner({
           if (build) cache.set(cacheKeyOf(setting, team, k), build)
         }
         return { kind: 'row', row, team }
+      } catch (e) {
+        if (e instanceof TeamOptCancelled || isCancelled())
+          return { kind: 'cancelled' }
+        console.error(e)
+        return { kind: 'dropped', why: 'failed' }
+      } finally {
+        player?.close()
+      }
+    },
+
+    /**
+     * A full run's team with other sets on a TC member, its weapon and the others' kept: main stats
+     * and rolls chosen again, the rotation played again, its row as the run's own. Right after that
+     * run it takes the engine 0.2 to 5 s, which still holds the run's work. The builds the next short
+     * runs start from stay the run's
+     */
+    async pick(
+      { work, gender, standard }: SearchSetting,
+      { row: { result, ...row }, team }: Pick<MadeRow, 'row' | 'team'>,
+      characterKey: CharacterKey,
+      sets: KqmBuild['sets']
+    ): Promise<RunOutcome> {
+      if (isCancelled()) return { kind: 'cancelled' }
+      let player: ReturnType<CandidateTeam['player']> | undefined
+      try {
+        player = team.player('full')
+        const compared = await compare({
+          builders: kqmBuildWorkers,
+          database: work,
+          teamId: team.teamId,
+          gender,
+          teamOpt: team.teamOpt,
+          own: team.own,
+          replay: player.replay,
+          isCancelled,
+          result,
+          characterKey,
+          weapon: result.builds[characterKey]!.weapon,
+          sets,
+          skipRankings: true,
+          keepWorkers: true,
+        })
+        const picked =
+          compared && rowOf(work, team, gender, standard, compared, row)
+        return picked
+          ? { kind: 'row', row: picked, team }
+          : { kind: 'dropped', why: 'failed' }
       } catch (e) {
         if (e instanceof TeamOptCancelled || isCancelled())
           return { kind: 'cancelled' }

@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RunArgs } from '../testRuns'
 import { built, membersOf, mocked } from '../testRuns'
 import { stored, testDatabase } from '../testTeams'
-import { findThreeTeams, SEED, THREE_END } from './searchThree'
+import { FULLS_MAX, findThreeTeams, SEED, THREE_END } from './searchThree'
 import {
   APART,
   BOSSES,
@@ -70,6 +70,22 @@ describe('how it ends', () => {
       { full: Array(3).fill(500 + i) }
     ),
   ])
+  it('late with the last of the full runs: the time is to blame', async () => {
+    const { args, run } = searching(SLOWER)
+    let ms = 0
+    const out = await findThreeTeams({
+      ...args,
+      now: () => ms,
+      run: mocked(async (a) => {
+        ms += (fullsOf(run).length === FULLS_MAX - 1 ? 500 : 1) * 1000
+        return run(a)
+      }),
+    })
+    expect(fullsOf(run)).toHaveLength(FULLS_MAX)
+    expect(out.rows.every((r) => r.settled)).toBe(true)
+    expect(out.budgetCut).toBe(true)
+  })
+
   it('full runs that are always slower: the last ones complete a trio, the time is not to blame', async () => {
     const { args, run } = searching(SLOWER)
     const out = await findThreeTeams(args)
@@ -504,6 +520,26 @@ describe('how it ends', () => {
     expect(out.rows[2]!.alternatives.map((a) => a.row.stage)).toEqual([
       'estimate',
     ])
+  })
+
+  it('the choice of the builds counts in what a full run takes', async () => {
+    const { args, run, secondsOf } = searching(SLIPS)
+    let ms = 0
+    const out = await findThreeTeams({
+      ...args,
+      now: () => ms,
+      run: mocked(async (a) => {
+        ms += 1000
+        return run(a)
+      }),
+      secondsOf: async (a) => {
+        if (a.row.stage === 'full') ms += 145_000
+        return secondsOf(a)
+      },
+    })
+    // (after 442 s a fourth, of 1 s by the clock's own figure, would end at 588)
+    expect(fullsOf(run)).toHaveLength(3)
+    expect(out).toMatchObject({ budgetCut: true, total: 460 })
   })
 
   it('leaves the time of the full runs', async () => {

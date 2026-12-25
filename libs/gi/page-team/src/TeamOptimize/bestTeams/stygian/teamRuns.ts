@@ -6,8 +6,10 @@ import type {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import type { CandidateTeam, SearchSetting } from '../candidateTeam'
+import type { Stage } from '../searchClock'
 import type { BestTeamRow } from '../searchRows'
-import type { Candidate, createTeamRunner } from '../teamRunner'
+import type { Candidate, createTeamRunner, RunOutcome } from '../teamRunner'
+import { fastestBuild } from './fastestBuild'
 import type { PlayClass } from './season'
 import { bossEnemy, canFreeze, neutralEnemy, playClasses } from './season'
 import { timedTeam, unownedOf } from './sharing'
@@ -49,6 +51,9 @@ export const calculatedTeam = (
     unowned.length > 0
   )
 }
+
+const mean = (xs: readonly number[]) =>
+  xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0
 
 /** The runs of a search. Each throws `SearchStopped` when cancelled */
 export function createTeamRuns({
@@ -97,40 +102,42 @@ export function createTeamRuns({
     }
     return setting
   }
-  const timing = { runs: 0, seconds: 0 }
-  /** A run with its seconds against some bosses (indexes); undefined: it gave no figure, in time */
-  const runOf = async (
-    setting: SearchSetting,
-    candidate: Candidate,
-    stage: 'estimate' | 'full',
-    against: readonly number[]
-  ) => {
-    const made = await runner.calculate(setting, candidate, stage)
+  /** Seconds after each run, by its stage: timing it and, a full one, choosing its build */
+  const after: Record<Stage, number[]> = { estimate: [], full: [] }
+  /** What a run gave; undefined: no figure, or given up as it took too long */
+  const madeBy = (made: RunOutcome) => {
     if (isCancelled()) throw new SearchStopped()
-    // (cancelled with the search going on: given up, as it took too long)
     if (made.kind !== 'row') return undefined
     const { row, team } = made
-    const from = elapsed()
+    return { row, team, unowned: unownedOf(team, row) }
+  }
+  /** `hpBonuses`: for a run that is shown, a boss at a time */
+  const timesOf = async (
+    setting: SearchSetting,
+    { row, team }: Pick<FullRun, 'row' | 'team'>,
+    against: readonly StygianBoss[],
+    hpBonuses: boolean
+  ) => {
     const seconds = await secondsOf({
       setting,
       team,
       row,
-      bosses: against.map((i) => bosses[i]!),
+      bosses: against,
       difficulty,
       isCancelled,
-      // (a boss at a time: for the runs that are shown)
-      ...(stage === 'full' && { hpBonuses: true }),
+      ...(hpBonuses && { hpBonuses }),
     })
     // (cancelled: its times are unknown only for that)
     if (isCancelled()) throw new SearchStopped()
-    timing.runs++
-    timing.seconds += elapsed() - from
-    return { row, team, unowned: unownedOf(team, row), seconds }
+    return seconds
   }
 
   return {
-    /** Seconds it takes to time a run against its bosses, which the clock's own do not have */
-    timing: () => (timing.runs ? timing.seconds / timing.runs : 0),
+    /**
+     * Seconds a full run takes after what the clock has of it: timing it and choosing its build. Until
+     * one was made: those of an estimate
+     */
+    afterFull: () => mean(after.full.length ? after.full : after.estimate),
 
     /**
      * A short run against no boss for each play class the team needs, timed against the bosses of it.
@@ -143,12 +150,18 @@ export function createTeamRuns({
       const runs: Made[] = []
       for (const c of canFreeze(candidate.members) ? classes : anyBoss) {
         const setting = neutralSetting(main, c)
-        const run = await runOf(setting, candidate, 'estimate', c.bosses)
+        const run = madeBy(
+          await runner.calculate(setting, candidate, 'estimate')
+        )
         if (!run) continue
+        const from = elapsed()
+        const against = c.bosses.map((i) => bosses[i]!)
+        const times = await timesOf(setting, run, against, false)
+        after.estimate.push(elapsed() - from)
         const { row, unowned } = run
         runs.push({ row, unowned })
         c.bosses.forEach((boss, i) => {
-          seconds[boss] = run.seconds[i]
+          seconds[boss] = times[i]
           made[boss] = runs.at(-1)
         })
       }
@@ -164,7 +177,10 @@ export function createTeamRuns({
       }
     },
 
-    /** A full run against a boss, its TC builds without the weapons `taken`. Undefined: no figure */
+    /**
+     * A full run against a boss, its TC builds without the weapons `taken`, with the fastest of the
+     * sets it ranked (`fastestBuild`). Undefined: no figure
+     */
     async full(
       candidate: Candidate,
       boss: number,
@@ -176,8 +192,27 @@ export function createTeamRuns({
         enemy: bossEnemy(bosses[boss]!, difficulty),
         taken,
       }
-      const run = await runOf(setting, candidate, 'full', [boss])
-      return run && { ...run, seconds: run.seconds[0] }
+      const against = [bosses[boss]!]
+      const run = madeBy(await runner.calculate(setting, candidate, 'full'))
+      if (!run) return undefined
+      const from = elapsed()
+      const timed = async (made: Omit<FullRun, 'seconds'>) => {
+        const [seconds] = await timesOf(setting, made, against, true)
+        return { ...made, seconds }
+      }
+      const { team } = run
+      const chosen = await fastestBuild(await timed(run), {
+        time: async (row) =>
+          (await timesOf(setting, { row, team }, against, false))[0],
+        confirm: async (characterKey, sets) => {
+          const picked = madeBy(
+            await runner.pick(setting, run, characterKey, sets)
+          )
+          return picked && timed(picked)
+        },
+      })
+      after.full.push(elapsed() - from)
+      return chosen
     },
   }
 }

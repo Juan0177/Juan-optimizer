@@ -4,6 +4,7 @@ import type {
   StygianDifficultyKey,
 } from '@genshin-optimizer/engine/fight'
 import {
+  compareTeamKqm,
   optimizeTeamKqm,
   releaseKqmBuilders,
 } from '@genshin-optimizer/engine/optimizers/kqm'
@@ -82,6 +83,7 @@ export interface FindThreeTeamsArgs {
   isCancelled?: () => boolean
   /** Tests: what to call instead of the real ones, and the clock (milliseconds) */
   run?: typeof optimizeTeamKqm
+  compare?: typeof compareTeamKqm
   choose?: typeof candidateTeams
   rollsOf?: typeof searchMainRolls
   secondsOf?: typeof rowSeconds
@@ -111,6 +113,7 @@ export async function findThreeTeams({
   onProgress,
   isCancelled = () => false,
   run = optimizeTeamKqm,
+  compare = compareTeamKqm,
   choose = candidateTeams,
   rollsOf = searchMainRolls,
   secondsOf = rowSeconds,
@@ -182,10 +185,19 @@ export async function findThreeTeams({
       isOver = true
     }
   }
+  /** (one takes less than a short run: the same limit) */
+  const compareInTime: typeof compareTeamKqm = (args) => {
+    const until = Math.min(THREE_END, clock.elapsed() + RUN_LIMIT.estimate)
+    return compare({
+      ...args,
+      isCancelled: () => clock.elapsed() > until || isCancelled(),
+    })
+  }
   const standards = new Map<CharacterKey, KqmStandard>()
   const runs = createTeamRuns({
     runner: createTeamRunner({
       run: runInTime,
+      compare: compareInTime,
       isCancelled,
       isOpen: () => false,
       clock,
@@ -268,11 +280,11 @@ export async function findThreeTeams({
   /** Full runs made */
   let fulls = 0
   let estimatesFrom = 0
-  /** Seconds left for the short runs, the full ones and their timing kept */
+  /** Seconds a full run takes, with its timing and the choice of its build */
+  const fullTakes = () => clock.expected('full') + runs.afterFull()
+  /** Seconds left for the short runs, those of the full ones kept */
   const timeLeft = () =>
-    THREE_BUDGET.seconds -
-    clock.elapsed() -
-    FULLS_KEPT * (clock.expected('full') + runs.timing())
+    THREE_BUDGET.seconds - clock.elapsed() - FULLS_KEPT * fullTakes()
   const estimate = async (team: KnownTeam) => {
     const done = tried.count()
     // (with all that goes with a run: choosing, timing)
@@ -397,14 +409,15 @@ export async function findThreeTeams({
     for (;;) {
       const hoped = tried.best()
       if (!hoped || !tried.unsettled(hoped).length) return
-      const isLate = !clock.fits()
+      const isLate =
+        !clock.fits() || clock.elapsed() + fullTakes() > THREE_BUDGET.overrun
       let trio = hoped
       if (tried.bestSettled(hoped.covered)) {
-        if (fulls >= most) return
         if (isLate) {
           budgetCut = true
           return
         }
+        if (fulls >= most) return
       } else {
         if (isEnd()) {
           budgetCut = true

@@ -1,9 +1,11 @@
 // juanlab: find the best teams, one team's run under more than one setting
+import type { compareTeamKqm } from '@genshin-optimizer/engine/optimizers/kqm'
+import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SearchSetting } from './candidateTeam'
 import { searchSnapshot } from './candidateTeam'
 import { bossEnemy, seasonShown } from './stygian/season'
@@ -130,5 +132,96 @@ describe('a team run under several settings', () => {
       Array(2).fill(estimate.team.teamId)
     )
     expect(base.work.teams.keys).toHaveLength(before + 1)
+  })
+})
+
+describe('another set for one member', () => {
+  const sets = { NoblesseOblige: 4 } as const
+
+  /** A full run of the team, and a runner whose comparisons do this */
+  async function pickCase(compare: typeof compareTeamKqm) {
+    const compared = vi.fn(compare)
+    const run = mocked(async (a) => resultOf(a, 100))
+    let isStopped = false
+    const runner = createTeamRunner({
+      run,
+      compare: compared,
+      isCancelled: () => isStopped,
+      isOpen: () => true,
+    })
+    const made = rowOf(await runner.calculate(base, candidate, 'full'))
+    return {
+      run,
+      runner,
+      compared,
+      made,
+      stop: () => {
+        isStopped = true
+      },
+      pick: () => runner.pick(base, made, 'Zhongli', sets),
+    }
+  }
+  const withSets: typeof compareTeamKqm = async ({ result }) => ({
+    ...result,
+    after: { ...result.after, total: result.after.total * 0.9 },
+    builds: { Zhongli: { ...result.builds.Zhongli!, sets } },
+  })
+
+  it('compared in the run it was found in, and its row is that comparison’s', async () => {
+    const { run, compared, made, pick } = await pickCase(withSets)
+    const picked = rowOf(await pick())
+    const [asked] = compared.mock.lastCall!
+    const [ran] = run.mock.lastCall!
+    expect(asked).toMatchObject({
+      characterKey: 'Zhongli',
+      sets,
+      weapon: made.row.result.builds.Zhongli!.weapon,
+      own: made.team.own,
+      teamId: made.team.teamId,
+      // (its own rankings are of no use)
+      skipRankings: true,
+    })
+    expect(asked.result).toBe(made.row.result)
+    expect([asked.database, asked.teamOpt]).toEqual([ran.database, ran.teamOpt])
+    expect(asked.replay).toBeTypeOf('function')
+    expect(picked.team).toBe(made.team)
+    expect(picked.row.result).toBe(await compared.mock.results[0]!.value)
+    expect(picked.row.dps).toBeCloseTo(made.row.dps * 0.9)
+    expect(picked.row).toMatchObject({
+      members,
+      stage: 'full',
+      current: true,
+      rotation: candidate.rotation,
+      standard: base.standard,
+    })
+    // (the build it had is left as it was)
+    expect(made.row.result.builds.Zhongli!.sets).not.toEqual(sets)
+  })
+
+  it('is not what the next short runs start from', async () => {
+    const { run, runner, made, pick } = await pickCase(withSets)
+    rowOf(await pick())
+    await runner.calculate(base, candidate, 'estimate')
+    expect(run.mock.lastCall![0].from).toEqual(made.row.result.builds)
+  })
+
+  it('stopped, or one that cannot be made', async () => {
+    const stopped = await pickCase(async () => {
+      throw new TeamOptCancelled()
+    })
+    expect(await stopped.pick()).toEqual({ kind: 'cancelled' })
+    const late = await pickCase(async () => undefined)
+    late.stop()
+    expect(await late.pick()).toEqual({ kind: 'cancelled' })
+    expect(late.compared).not.toHaveBeenCalled()
+    const none = await pickCase(async () => undefined)
+    expect(await none.pick()).toEqual({ kind: 'dropped', why: 'failed' })
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const failing = await pickCase(async () => {
+      throw new Error('This artifact set is not allowed by the run settings.')
+    })
+    expect(await failing.pick()).toEqual({ kind: 'dropped', why: 'failed' })
+    expect(error).toHaveBeenCalledTimes(1)
+    error.mockRestore()
   })
 })
