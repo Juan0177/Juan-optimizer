@@ -301,6 +301,70 @@ describe('Investment comparison ER accuracy (R1 & constellations)', () => {
     )
   }, 60_000)
 
+  it('names the member who is short, not the upgraded one, in a summary', async () => {
+    // Baizhu bursts first with one Skill a rotation and no Energy weapon: no build reaches his ER.
+    const names = [
+      { characterKey: 'RaidenShogun', name: 'Raiden' },
+      { characterKey: 'KaedeharaKazuha', name: 'Kazuha' },
+      { characterKey: 'YaeMiko', name: 'Yae' },
+      { characterKey: 'Baizhu', name: 'Baizhu' },
+    ] satisfies { characterKey: CharacterKey; name: string }[]
+    const weapons = [
+      ['RaidenShogun', 'TheCatch'],
+      ['KaedeharaKazuha', 'FavoniusSword'],
+      ['YaeMiko', 'KagurasVerity'],
+      ['Baizhu', 'ThrillingTalesOfDragonSlayers'],
+    ] satisfies [CharacterKey, WeaponKey][]
+    const { database, teamId, teamOpt, rotation, replay } = buildTeamDb(
+      weapons,
+      'Raiden E -> Baizhu Q -> Yae E E E -> Kazuha tE P Q -> Yae Q E E E -> Baizhu E -> Raiden Q N3C N3C N3C N1C',
+      names,
+      {
+        constellations: { YaeMiko: 3 },
+        lockedWeapons: Object.fromEntries(
+          weapons.map(([ck, key]) => [ck, [{ key }]])
+        ),
+      }
+    )
+    const base = await optimizeTeamKqm({
+      database,
+      teamId,
+      teamOpt,
+      gender: 'F',
+      replay,
+      inline: true,
+      skipRankings: true,
+    })
+    const { value, minimum } = base!.energyRecharge.Baizhu!
+    expect(value).toBeLessThan(minimum)
+    const evaluate = investmentEvaluator(database, {
+      mode: 'kqm',
+      teamId,
+      gender: 'F',
+      setup: teamOpt,
+      from: base!.builds,
+      played: base!.played,
+      attackStates: playedAttackStates(base!.played),
+      baseEr: Object.fromEntries(
+        Object.entries(base!.energyRecharge).map(([ck, er]) => [ck, er.minimum])
+      ),
+      cons: {},
+      rotation,
+    })
+    const cons = { YaeMiko: 4 }
+    const summary = await evaluate({ cons, summaryOnly: true })
+    const full = await evaluate({ cons, summaryOnly: false })
+    expect(full!.unmetMembers).toEqual(['Baizhu'])
+    expect(summary!.unmetMembers).toEqual(['Baizhu'])
+    expect(summary!.team).toBeGreaterThan(base!.after.total * 1.05)
+    const own = await evaluate({
+      cons: {},
+      signatures: { Baizhu: 1 },
+      summaryOnly: true,
+    })
+    expect(own!.unmet).toBe(false)
+  }, 60_000)
+
   it('refits teammates when dropping Favonius for R1 raises their ER requirements', async () => {
     // Double Hydro + Kazuha (20s rotation): Xingqiu holds Favonius Sword so both Yelan and Kazuha
     // have reachable ER after Yelan drops Favonius Warbow for R1 Aqua Simulacra; Kazuha's ER jumps

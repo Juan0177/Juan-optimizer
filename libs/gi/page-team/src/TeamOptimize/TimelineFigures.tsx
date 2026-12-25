@@ -13,6 +13,7 @@ import {
   momentTargets,
   teamOptExtraBuffs,
   teamOptMembers,
+  writtenAttackReader,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
@@ -44,7 +45,7 @@ interface Mapped {
 export function useTimelineFigures(
   teamId: string,
   sim: SimulationResult | undefined,
-  own:
+  playedStates:
     | ((owner: SimBuffOwner, path: string[]) => string | undefined)
     | undefined,
   enabled: boolean,
@@ -56,6 +57,22 @@ export function useTimelineFigures(
   const { gender } = useDBMeta()
   const [teamOpt] = useTeamOpt(teamId)
   const explicitGear = !overrides
+  // (with `overrides`, what those builds count unless told otherwise: weapon and set effects by
+  // rule, which a hit has to turn off when the play has them off)
+  const own = useMemo(
+    () =>
+      overrides
+        ? writtenAttackReader({
+            buildConditionals: overrides,
+            current: undefined,
+            kqm: true,
+            database,
+            teamId,
+            members: teamOptMembers(database, teamId),
+          }).current
+        : playedStates,
+    [overrides, playedStates, database, teamId]
+  )
   // (each play shown before keeps its figures while the builds are the same: a timeline going back
   // to one, Energy hidden and shown again, has them at once)
   const known = useRef<{
@@ -186,6 +203,91 @@ export function useTimelineFigures(
       },
     }
   }, [mapped, evaluated, seenEvaluation])
+}
+
+/** Attacks' damage per hit, by member and `attackKey` (undefined: it has none) */
+export type AttackFigures = Partial<
+  Record<CharacterKey, ReadonlyMap<string, number | undefined>>
+>
+
+/**
+ * What `attacks` (by member and key) deal per hit with a result's builds (`overrides`), worked out
+ * in the background. One worked out before keeps its figure while the builds are the same: Energy
+ * hidden and shown again, or another play of the rotation, has it at once.
+ */
+export function useAttackFigures(
+  teamId: string,
+  attacks:
+    | Partial<Record<CharacterKey, ReadonlyMap<string, TeamOptAttack>>>
+    | undefined,
+  overrides: TeamDataOverrides | undefined,
+  onField: CharacterKey | undefined
+): AttackFigures | undefined {
+  const database = useDatabase()
+  const { gender } = useDBMeta()
+  const basis = [database, teamId, gender, overrides, onField]
+  const [known, setKnown] = useState<{
+    basis: unknown[]
+    figures: AttackFigures
+  }>()
+  const figures =
+    known && basis.every((x, i) => x === known.basis[i])
+      ? known.figures
+      : undefined
+  useEffect(() => {
+    if (!attacks || !overrides) return undefined
+    const missing = (
+      Object.entries(attacks) as [
+        CharacterKey,
+        ReadonlyMap<string, TeamOptAttack>,
+      ][]
+    ).flatMap(([ck, list]) => {
+      const left = [...list].filter(([key]) => !figures?.[ck]?.has(key))
+      return left.length ? [[ck, left] as const] : []
+    })
+    if (!missing.length) return undefined
+    let cancelled = false
+    void previewEvaluation(
+      database,
+      teamId,
+      gender,
+      {
+        arts: {},
+        attacks: Object.fromEntries(
+          missing.map(([ck, list]) => [ck, list.map(([, attack]) => attack)])
+        ),
+        onField,
+      },
+      () => cancelled,
+      overrides
+    )
+      .catch(() => undefined)
+      .then((evaluation) => {
+        if (cancelled || !evaluation) return
+        const next: AttackFigures = { ...figures }
+        for (const [ck, list] of missing) {
+          const map = new Map(next[ck])
+          for (const [i, [key, { hits }]] of list.entries()) {
+            const total = evaluation.attacks[ck]?.[i]
+            map.set(
+              key,
+              total !== undefined && hits > 0 ? total / hits : undefined
+            )
+          }
+          next[ck] = map
+        }
+        startTransition(() =>
+          setKnown({
+            basis: [database, teamId, gender, overrides, onField],
+            figures: next,
+          })
+        )
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [attacks, database, teamId, gender, overrides, onField, figures])
+  return figures
 }
 
 /** The stats a member's card lists at a moment, in this order */

@@ -84,7 +84,9 @@ export function ConditionalDisplay({
     </>
   )
   return flat ? (
-    <Box sx={sx}>{content}</Box>
+    <Box className="sheet-group" sx={sx}>
+      {content}
+    </Box>
   ) : (
     <CardThemed bgt={bgt} sx={sx}>
       {content}

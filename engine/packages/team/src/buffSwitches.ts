@@ -1,40 +1,60 @@
 import type { BuffContext } from './data'
-import { buffContextKey } from './data'
 import type { BuffRef } from './members'
-import type { SwitchValues } from './teamDataSelect'
+import type { SwitchColumns } from './teamDataSelect'
 import type { SharedTeam } from './teamSources'
 
-/** A buff context of a play, one object for those alike */
-export interface PlannedContext extends BuffContext {
-  /** Its number in the play */
+/** What a switch is in each of a play's contexts */
+export interface SwitchColumn {
+  /** Tells it apart from the others of the play */
   id: number
-  /** What the switches are in it, by their number and which of their gear counts (-1: not told) */
-  known: Int16Array
-  values?: SwitchValues
+  /** By context; a number: in all of them */
+  values: Int16Array | number
+  most: number
+}
+
+/** A play's contexts by what some switches are in them */
+export interface ContextSettings {
+  /** By context: a number for those alike in all of the switches */
+  settingOf: Uint16Array | Uint32Array
+  /** One context of each */
+  contexts: number[]
+}
+/** `ContextSettings`, and those with one switch more (by its `id`) */
+interface SettingsNode extends ContextSettings {
+  more: Map<number, SettingsNode>
+}
+
+/** A play's buff contexts by number, one for those alike */
+export interface PlayContexts {
+  /** (alike lists are one object in a play) */
+  numberOf: (context: BuffContext) => number
+  /** What a switch is in them where only some of its gear counts (`way`) */
+  column: (number: number, way: number) => SwitchColumn
+  settingsBy: (columns: readonly SwitchColumn[]) => ContextSettings
 }
 
 /** What counts in a problem: not the buffs of gear that nobody in it can have */
 export interface CountingBuffs {
   /** Whether a gear's buffs count, by its number (`gearOf`) */
   counts: (gear: number) => boolean
-  /** What some switches are in a context (all by number, `numberOf`) */
-  tell: (
-    context: PlannedContext,
-    switches: readonly number[],
-    into: Int16Array
-  ) => void
+  /** What a switch (by number, `numberOf`) is in a play's contexts */
+  columnIn: (contexts: PlayContexts, number: number) => SwitchColumn
 }
 
 /** Which gear of a switch counts: that of the member's own buff, and the team's */
 const OWN = 1
 const TEAM = 2
 const WAYS = 4
+/** More than a play has lists of buffs */
+const MOST_LISTS = 2 ** 26
+/** A play's settings by some switches that are kept: its problems mostly go by the same ones */
+const SETTINGS_KEPT = 400
 
-/** A team's buffs as switches: what each is in a play's buff context is worked out once */
+/** A team's buffs as switches: what each is in a play's buff contexts is worked out once */
 export function buffSwitches({
   switches: buffsOf,
-  values,
-}: Pick<SharedTeam, 'switches' | 'values'>) {
+  columns: columnsOf,
+}: Pick<SharedTeam, 'switches' | 'columns'>) {
   /** The gear (or kits) that buffs are of, each by one of its buffs */
   const gears: BuffRef[] = []
   const gearNumbers = new Map<string, number>()
@@ -52,56 +72,132 @@ export function buffSwitches({
   }))
   const numbers = new Map(switches.map(({ key }, i) => [key, i]))
 
-  /** What a switch is where only some of its gear counts (`way`) */
-  const valueIn = (context: PlannedContext, number: number, way: number) => {
-    context.values ??= values(context)
-    if (!context.values)
-      throw new Error(`Buff context not prepared: ${buffContextKey(context)}`)
-    const { key } = switches[number]
-    return context.values(key, !!(way & OWN), !!(way & TEAM)) ?? 0
-  }
-
   return {
     gearOf,
-    /** A play's buff contexts, one object for those alike */
-    contextPool() {
-      const contexts = new Map<string, PlannedContext>()
-      return ({ excluded, states }: BuffContext): PlannedContext => {
-        const key = buffContextKey({ excluded, states })
-        let context = contexts.get(key)
-        if (!context) {
-          const known = new Int16Array(switches.length * WAYS).fill(-1)
-          context = { id: contexts.size, excluded, states, known }
-          contexts.set(key, context)
+    playContexts: () =>
+      playContexts((contexts) => {
+        const told = columnsOf(contexts)
+        return (id) => {
+          const { key } = switches[Math.floor(id / WAYS)]
+          return told(key, !!(id & OWN), !!(id & TEAM))!
         }
-        return context
-      }
-    },
+      }),
     /** A read's number among the switches (undefined: it is none) */
     numberOf: (name: string) => numbers.get(name),
     /** For a problem in which only the buffs that `keep` tells of count */
     where(keep: (buff: BuffRef) => boolean): CountingBuffs {
       const counting: boolean[] = []
       const counts = (gear: number) => (counting[gear] ??= keep(gears[gear]))
-      const ways = switches.map(
-        ({ own, team }) =>
-          (counts(own) ? OWN : 0) |
-          (team !== undefined && counts(team) ? TEAM : 0)
-      )
       return {
         counts,
-        tell(context, switches, into) {
-          const { known } = context
-          for (let i = 0; i < switches.length; i++) {
-            const number = switches[i]
-            const at = number * WAYS + ways[number]
-            if (known[at] < 0)
-              known[at] = valueIn(context, number, ways[number])
-            into[i] = known[at]
-          }
+        columnIn(contexts, number) {
+          const { own, team } = switches[number]
+          const way =
+            (counts(own) ? OWN : 0) |
+            (team !== undefined && counts(team) ? TEAM : 0)
+          return contexts.column(number, way)
         },
       }
     },
   }
 }
 export type BuffSwitches = ReturnType<typeof buffSwitches>
+
+/** `valuesIn`: what each switch is in contexts, by its number and which of its gear counts */
+function playContexts(
+  valuesIn: (
+    contexts: readonly BuffContext[]
+  ) => (id: number) => ReturnType<SwitchColumns> & {}
+): PlayContexts {
+  const contexts: BuffContext[] = []
+  const known = new Map<number, number>()
+  const lists = new Map<object, number>()
+  const listNumber = (list: readonly unknown[]) => {
+    if (!list.length) return 0
+    let number = lists.get(list)
+    if (number === undefined) lists.set(list, (number = lists.size + 1))
+    return number
+  }
+  let told: ReturnType<typeof valuesIn> | undefined
+  let columns: SwitchColumn[] = []
+  let all: SettingsNode | undefined
+  let kept = 0
+  const withMore = (node: SettingsNode, column: SwitchColumn) => {
+    let more = node.more.get(column.id)
+    if (!more) {
+      more = { ...splitBy(node, column), more: new Map() }
+      node.more.set(column.id, more)
+      kept++
+    }
+    return more
+  }
+  return {
+    numberOf(context) {
+      const { states, excluded } = context
+      const key = listNumber(states) * MOST_LISTS + listNumber(excluded)
+      let number = known.get(key)
+      if (number === undefined) {
+        known.set(key, (number = contexts.push(context) - 1))
+        told = all = undefined
+        columns = []
+      }
+      return number
+    },
+    column(number, way) {
+      const id = number * WAYS + way
+      let column = columns[id]
+      if (!column) {
+        told ??= valuesIn(contexts)
+        columns[id] = column = columnOf(id, told(id))
+      }
+      return column
+    },
+    settingsBy(columns) {
+      if (!all || kept > SETTINGS_KEPT) {
+        all = { ...unsplit(contexts.length), more: new Map() }
+        kept = 0
+      }
+      return [...columns].sort((a, b) => a.id - b.id).reduce(withMore, all)
+    },
+  }
+}
+
+function columnOf(id: number, values: Int16Array | number): SwitchColumn {
+  if (typeof values === 'number') return { id, values, most: values }
+  const [first] = values
+  let most = first
+  let alike = true
+  for (const value of values) {
+    if (value > most) most = value
+    if (value !== first) alike = false
+  }
+  return { id, values: alike ? first : values, most }
+}
+
+const numbersOf = (count: number) =>
+  count < 2 ** 16 ? new Uint16Array(count) : new Uint32Array(count)
+
+const unsplit = (count: number): ContextSettings => ({
+  settingOf: numbersOf(count),
+  contexts: [0],
+})
+
+/** `ContextSettings` by one switch more */
+function splitBy(
+  { settingOf, contexts }: ContextSettings,
+  { values, most }: SwitchColumn
+): ContextSettings {
+  if (typeof values === 'number') return { settingOf, contexts }
+  const width = most + 1
+  const next = new Int32Array(contexts.length * width).fill(-1)
+  const split = {
+    settingOf: numbersOf(settingOf.length),
+    contexts: [] as number[],
+  }
+  for (let i = 0; i < settingOf.length; i++) {
+    const at = settingOf[i] * width + values[i]
+    if (next[at] < 0) next[at] = split.contexts.push(i) - 1
+    split.settingOf[i] = next[at]
+  }
+  return split
+}

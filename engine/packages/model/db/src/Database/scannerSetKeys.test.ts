@@ -46,4 +46,33 @@ describe('GOOD artifact set keys', () => {
       result?.artifacts.invalid.map((a) => (a as { setKey: string }).setKey)
     ).toEqual(['NotASetYet'])
   })
+
+  it('exports the official names, which come back as the same pieces', () => {
+    const from = (artifacts: object[]) => {
+      const database = new ArtCharDatabase(1, createTestDBStorage('go'))
+      const file = { format: 'GOOD', source: 'Scanner', version: 2, artifacts }
+      database.importGOOD(file as never, false, false, false)
+      return database
+    }
+    const database = from([
+      piece('LegacyOfTheFirstChronicle', 'flower'),
+      piece('PreludeOfTheKingfisherCanopy', 'plume'),
+      piece('GladiatorsFinale', 'plume'),
+    ])
+    const good = JSON.parse(JSON.stringify(database.exportGOOD()))
+    expect(good.artifacts.map((a: { setKey: string }) => a.setKey)).toEqual([
+      'EpochalAdvent',
+      'EmpyreanSojourn',
+      'GladiatorsFinale',
+    ])
+    const result = database.importGOOD(good, false, false, false)
+    expect(result.artifacts.unchanged).toHaveLength(3)
+    expect(result.artifacts.invalid).toHaveLength(0)
+    const other = new ArtCharDatabase(2, createTestDBStorage('go'))
+    other.importGOOD(good, false, false, false)
+    expect(other.arts.values.map((a) => a.setKey)).toEqual(
+      database.arts.values.map((a) => a.setKey)
+    )
+    expect(other.arts.keys).toEqual(database.arts.keys)
+  })
 })

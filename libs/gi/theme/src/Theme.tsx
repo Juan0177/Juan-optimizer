@@ -637,7 +637,8 @@ const components: ThemeOptions['components'] = {
         '*, *::before, *::after': {
           animationDuration: '0.01ms !important',
           animationIterationCount: '1 !important',
-          transitionDuration: '0.01ms !important',
+          // (not a duration: what has no transition would get one, of every property, a frame late)
+          transition: 'none !important',
           scrollBehavior: 'auto !important',
         },
       },

@@ -382,8 +382,9 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
       }))
     ),
   ],
-  compareTeamKqm: mocks.compare,
+  pickTeamKqm: mocks.compare,
   optimizeTeamKqm: mocks.optimize,
+  runTeamKqm: mocks.optimize,
 }))
 vi.mock('@genshin-optimizer/engine/optimizers/rotation', () => ({
   allRotationEdits: { order: true, visits: true, attacks: true, actions: true },
@@ -2025,8 +2026,9 @@ describe('KQM results on another database (KQM Compare’s team B)', () => {
       )
       fireEvent.click(screen.getByRole('button', { name: /TheBlackSword/ }))
       await waitFor(() => expect(mocks.compare).toHaveBeenCalled())
-      // (B's rotation played: a replay, though nothing of the team's was read)
-      expect(mocks.compare.mock.calls[0][0].replay).toBeTypeOf('function')
+      // (B's rotation played, though nothing of the team's was read; the pick plays it in the
+      // worker, from the rotation it is given)
+      expect(mocks.compare.mock.calls[0][0].rotation).toMatchObject(rotationB)
       const read = getItem.mock.calls.map(([key]) => String(key))
       expect(read.filter((key) => key.endsWith('_ui-b-rot'))).toEqual([])
     } finally {

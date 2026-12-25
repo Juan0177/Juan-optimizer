@@ -2971,7 +2971,9 @@
       "noWeapon": "Nessuna arma",
       "signature": "Signature",
       "upToRefinement": "Raffinamento massimo",
-      "upToR": "Fino a R{{r}}"
+      "upToR": "Fino a R{{r}}",
+      "baseUnmet": "La squadra di partenza non raggiunge già un requisito",
+      "erUnmetBeforeTip": "Anche la squadra di partenza non raggiunge questo obiettivo di ER o di statistiche, quindi non conta contro questo potenziamento."
     },
     "directStats": {
       "setPieces": "Pezzi del set",
@@ -3742,7 +3744,8 @@
   },
   "talents": {
     "ofBuild": "Questa build ha una costellazione e livelli dei talenti propri.",
-    "passive": "Passiva"
+    "passive": "Passiva",
+    "passives": "Passive"
   },
   "tc": {
     "artifacts": "Manufatti",

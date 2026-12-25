@@ -158,7 +158,11 @@ const talentHeader = (
   return {
     title: tr(`${talentKey}.name`),
     icon: <ImgIcon size={2} src={img} />,
-    action: <SqBadge color="success">{st(`talents.${talentKey}`)}</SqBadge>,
+    action: (
+      <SqBadge color="success" data-talent={talentKey}>
+        {st(`talents.${talentKey}`)}
+      </SqBadge>
+    ),
     description: (data) =>
       upgradedTextCondition && data.get(upgradedTextCondition).value
         ? tr(`${talentKey}.upgradedDescription`)

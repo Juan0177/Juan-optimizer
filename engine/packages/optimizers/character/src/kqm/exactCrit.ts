@@ -1,3 +1,5 @@
+import type { CritOptim } from './critLine.js'
+import { bestSplit, critTriesOf, splitsCanBeat } from './critLine.js'
 import type { KqmProblem, KqmScore } from './problem.js'
 import { betterScore, DEFICIT_TOL, scoreAt } from './problem.js'
 
@@ -16,18 +18,6 @@ export const canBeat = (ub: KqmScore, inc: KqmScore) =>
 const strictlyBetter = (a: KqmScore, b: KqmScore) =>
   a.deficit < b.deficit - DEFICIT_TOL ||
   (a.deficit <= b.deficit + DEFICIT_TOL && a.total > b.total)
-
-export interface CritOptim {
-  crCol: number
-  cdCol: number
-  crStep: number
-  cdStep: number
-  maxCr: number
-  maxCd: number
-  concave: boolean
-  /** Warm hint: last `rCr` that beat the incumbent, probed first to speed up passing boxes. */
-  lastHitCr?: number
-}
 
 function evalCritPair(
   problem: KqmProblem,
@@ -64,6 +54,11 @@ export function bestCritSplit(
   const loCr = Math.max(minCr, total - crit.maxCd)
   const hiCr = Math.min(total, maxCr)
   if (loCr > hiCr) return undefined
+  const tries = crMono ? critTriesOf(problem, crit) : undefined
+  if (tries) {
+    const line = { baseStats, stats, total, loCr, hiCr }
+    return bestSplit(tries, crit, line, isCrOk, minThreshold)
+  }
 
   const evalAt = (rCr: number): KqmScore =>
     evalCritPair(problem, baseStats, stats, crit, rCr, total - rCr)
@@ -231,6 +226,11 @@ export function critCanBeat(
     const loCr = Math.max(minCr, cMax - crit.maxCd)
     const hiCr = Math.min(cMax, maxCr)
     if (loCr > hiCr) return false
+    const tries = critTriesOf(problem, crit)
+    if (tries) {
+      const line = { baseStats, stats, total: cMax, loCr, hiCr }
+      return splitsCanBeat(tries, crit, line, incumbent)
+    }
 
     let skipHint = -1
     if (crit.lastHitCr !== undefined) {

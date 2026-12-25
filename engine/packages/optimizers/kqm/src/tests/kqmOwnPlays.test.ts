@@ -111,6 +111,51 @@ describe('own plays', () => {
     expect(played).toHaveLength(1)
   })
 
+  it('are told apart by what the gear gives to the stats they went by', () => {
+    const { own, state, worn } = setup({ readsStats: true })
+    const fischl = worn.Fischl!
+    const kindOf = (gear: Partial<KqmBuild>) =>
+      own.kindOfPlay('Fischl', { ...fischl, ...gear })
+    const bow = { key: 'Slingshot', refinement: 5 } as const
+    // (an extra hit is one, whatever it went by)
+    const noHit = kindOf({ weapon: bow })
+    expect(noHit).toBeDefined()
+
+    state.now = {
+      ...state.now!,
+      statsRead: [
+        ['art', 'hp'],
+        ['art', 'hp_'],
+        ['artSet', 'TenacityOfTheMillelith'],
+      ].map((path) => ({
+        stat: { member: 'Fischl', path },
+        amount: undefined,
+      })),
+    } as KqmPlayed
+    expect(kindOf({ weapon: bow })).toBe(noHit)
+    expect(kindOf({ rolls: { hp_: 10 } })).toBeUndefined()
+    expect(kindOf({ sets: { NoblesseOblige: 4 } })).toBeUndefined()
+    const two = kindOf({
+      sets: { TenacityOfTheMillelith: 2, NoblesseOblige: 2 },
+    })
+    expect(two).toBeDefined()
+    expect(
+      kindOf({ sets: { TenacityOfTheMillelith: 2, GoldenTroupe: 2 } })
+    ).toBe(two)
+    const others = [
+      kindOf({ sets: { TenacityOfTheMillelith: 4 } }),
+      kindOf({ mains: { ...fischl.mains, sands: 'hp_' } }),
+      // (its flower has less HP)
+      kindOf({
+        sets: { Instructor: 4 },
+        mains: { ...fischl.mains, off: 'goblet' },
+      }),
+      // (a weapon with HP)
+      kindOf({ weapon: { key: 'RecurveBow', refinement: 5 } }),
+    ]
+    expect(new Set([undefined, noHit, two, ...others]).size).toBe(7)
+  })
+
   it('read everyone’s stats before any gear is worn too', async () => {
     const { own, played, wearing, worn } = setup({ firstRound: true })
     const bow = { ...build('SacrificialBow'), rolls: { atk_: 10 } }

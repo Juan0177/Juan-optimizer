@@ -37,6 +37,15 @@ export const teamSet = (k: string) =>
   !!artifactData(k as ArtifactSetKey)?.teamBuff
 
 export const teamWeapon = (k: string) => !!weaponData(k as WeaponKey)?.teamBuff
+/** The stats a weapon raises, its wielder's or its teammates' */
+export function weaponStats(k: string): ReadonlySet<string> {
+  const { premod, total, teamBuff } = weaponData(k as WeaponKey) ?? {}
+  return new Set(
+    [premod, total, teamBuff?.premod, teamBuff?.total].flatMap((stats) =>
+      Object.keys(stats ?? {})
+    )
+  )
+}
 /** A weapon that raises the Energy Recharge of its wielder's teammates */
 export const sharesEnergyRecharge = (k: string) => {
   const { premod, total } = weaponData(k as WeaponKey)?.teamBuff ?? {}
@@ -185,6 +194,15 @@ export const CRIT_TUNES = 3
 /** The ranked options so near the team's best, or above it, that they are played themselves */
 export const NEAR_SHARE = 0.006
 export const NEAR_OPTIONS = 8
+/**
+ * …and the kinds of gear this near that play otherwise (other Max HP, heals or an extra hit): the
+ * best option of each is played itself, and the others of its kind count as it does. A play that
+ * tells about this many others pays off further behind.
+ */
+export const NEAR_KIND = 0.016
+export const NEAR_ALIKE = 4
+export const NEAR_ALIKE_KIND = 0.06
+export const NEAR_KINDS = 8
 /** The sets handed to a teammate that come as near, played themselves */
 export const NEAR_HAND_OVERS = 2
 /** The better teams of one kind played themselves at most, until one of them holds */

@@ -141,6 +141,46 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Aggiornamento a Stellar Optimizer 1.116.12",
+        "summary": "Arriva la versione 1.116.12 di Stellar Optimizer: KQM Theorycrafting gira in un worker tutto suo e lascia la pagina libera, la pagina Talenti è ridisegnata e il confronto degli investimenti non penalizza più i potenziamenti per un requisito che la squadra manca già.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Pagina Talenti ridisegnata: niente più sezioni da aprire, un colore per ogni tipo di talento, tabelle dei numeri più pulite, tutte le passive in una sola scheda (quelle delle ascensioni con la loro fase) e le costellazioni si scelgono cliccando sul nome."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "KQM Theorycrafting gira in un worker tutto suo: la pagina resta reattiva durante la ricerca, le secondarie migliori si dimostrano più in fretta e l'equipaggiamento che cambia la rotazione si confronta con la sua giocata.",
+              "Squadre, Manufatti, Armi e Personaggi scorrono in modo più fluido, soprattutto Squadre con una squadra per riga. Le schede non si illuminano più e non aprono suggerimenti mentre passano sotto il mouse."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Confronto degli investimenti: quando la squadra di partenza manca già un requisito di ricarica energia o di statistiche, i potenziamenti non finiscono più in fondo per questo. Ora dice anche chi manca il requisito e le barre mostrano quanto vale ogni guadagno.",
+              "La lettura di un manufatto da uno screenshot riconosce i set Epochal Advent ed Empyrean Sojourn, che venivano scambiati per un altro set. I file esportati usano i loro nomi ufficiali; quelli con i nomi vecchi si importano ancora.",
+              "Le liste lunghe come Squadre, Manufatti e Armi non tornano più in cima mentre scorri quando le animazioni sono disattivate nel sistema o nel browser.",
+              "La timeline della rotazione sotto i risultati mostra il danno di ogni colpo anche nelle prime rotazioni, prima di quelle contate. Il DPS della squadra e i risultati non cambiano.",
+              "KQM Theorycrafting: il danno e il DPS nella finestra Scrivi rotazione non sono più troppo alti dopo un risultato, perché gli effetti di armi e set contavano anche quando non erano attivi.",
+              "Pagina Talenti: scegliere una costellazione dal nome non fa più saltare la pagina."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Le versioni di una squadra che tengono l'equipaggiamento dei compagni continuano a funzionare anche ora che KQM Theorycrafting gira nel suo worker: si cercano solo i membri cambiati.",
+              "In Confronta KQM la squadra B continua a usare la propria rotazione, anche con il nuovo worker.",
+              "Nella nuova pagina Talenti i talenti e le passive non ancora sbloccati restano leggibili (contrasto WCAG AA).",
+              "Tradotti in italiano i 3 testi nuovi di Stellar (la scheda delle passive e gli avvisi sui requisiti nel confronto degli investimenti)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Aggiornamento a Stellar Optimizer 1.116.4",
         "summary": "Arriva la versione 1.116.4 di Stellar Optimizer: KQM Theorycrafting è più veloce con le armi Sacrificali, i buff di squadra che nel gioco non si sommano contano una volta sola e l'editor dei manufatti gestisce meglio la 4ª secondaria e il primo roll.",
         "sections": [

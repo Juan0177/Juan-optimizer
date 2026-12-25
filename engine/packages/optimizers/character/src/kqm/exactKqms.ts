@@ -1,5 +1,5 @@
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
-import { analyzeKqmFormula } from './analyze.js'
+import { analyzeFormula } from './analyze.js'
 import type { CritOptim } from './exactShared.js'
 import {
   bestCritSplit,
@@ -44,16 +44,13 @@ export function solveKqmsExact(
     baseStats,
     keys: allActive,
   } = plan
-  const dag = problem.dag?.()
-  const analysis = dag
-    ? analyzeKqmFormula(dag, baseStats, rollVals, problem.graph)
-    : undefined
+  const analysis = analyzeFormula(problem, baseStats, rollVals)
 
   const nonMonoMask = analysis
     ? analysis.nonMonoMask
     : (1 << allSubstatKeys.length) - 1
   const crMono = (nonMonoMask & CR_BIT) === 0
-  const outerMono = (nonMonoMask & ~CR_BIT) === 0
+  const cdMono = (nonMonoMask & CD_BIT) === 0
   const erMono = (nonMonoMask & ER_BIT) === 0
   const damageMask = analysis
     ? analysis.damageMask
@@ -97,7 +94,7 @@ export function solveKqmsExact(
 
   const flatDom = analysis?.flatDominatedBy ?? {}
   const useInnerCrit =
-    outerMono &&
+    cdMono &&
     activeSubs.includes(CR_IDX) &&
     activeSubs.includes(CD_IDX) &&
     !(constraintMask & (CR_BIT | CD_BIT))
@@ -124,6 +121,8 @@ export function solveKqmsExact(
     flatIdx: number
     capPct: number
     capTotal: number
+    /** More of it never lowers a score: the most of a range bounds all of it */
+    mono: boolean
   }[] = []
   for (const j of activeSubs) {
     if (consumed.has(j)) continue
@@ -141,7 +140,15 @@ export function solveKqmsExact(
     consumed.add(j)
     const capPct = caps[key]
     const capFlat = flatIdx >= 0 ? caps[allSubstatKeys[flatIdx]] : 0
-    groups.push({ pctIdx: j, flatIdx, capPct, capTotal: capPct + capFlat })
+    const bits = (1 << j) | (flatIdx >= 0 ? 1 << flatIdx : 0)
+    const mono = !(nonMonoMask & bits)
+    groups.push({
+      pctIdx: j,
+      flatIdx,
+      capPct,
+      capTotal: capPct + capFlat,
+      mono,
+    })
   }
 
   const g = groups.length
@@ -169,9 +176,10 @@ export function solveKqmsExact(
     if (cF >= 0) evalStats[cF] = workBase[cF] + rFlat * gSteps[idx][1]
   }
 
-  const canBranchKqms = outerMono && (crMono || useInnerCrit)
+  const allMono = groups.every(({ mono }) => mono)
+  const canBranchKqms = !!critOpt || groups.some(({ mono }) => mono)
 
-  if (cutoff && canBranchKqms) {
+  if (cutoff && canBranchKqms && allMono) {
     for (let i = 0; i < g; i++)
       setGroup(i, Math.min(groups[i].capTotal, targetSum))
     const rootOk = critOpt
@@ -259,13 +267,18 @@ export function solveKqmsExact(
       let sumLo = 0
       let widest = -1
       let maxSpan = 0
+      // (those not proven to only help are told apart first: nothing bounds a range of them)
+      let isBound = true
       for (let i = 0; i < g; i++) {
         sumLo += lo[i]
         const span = hi[i] - lo[i]
-        if (span > maxSpan) {
+        if (!span) continue
+        const { mono } = groups[i]
+        if (mono ? isBound && span > maxSpan : isBound || span > maxSpan) {
           maxSpan = span
           widest = i
         }
+        if (!mono) isBound = false
       }
       if (widest === -1) {
         for (let i = 0; i < g; i++) {
@@ -275,19 +288,21 @@ export function solveKqmsExact(
         evalLeaf(sumLo)
         return
       }
-      for (let i = 0; i < g; i++) setGroup(i, hi[i])
-      const ok = critOpt
-        ? critCanBeat(
-            problem,
-            workBase,
-            evalStats,
-            critOpt,
-            targetSum - sumLo,
-            crMono,
-            incumbent
-          )
-        : canBeat(scoreAt(problem, evalStats), incumbent)
-      if (!ok) return
+      if (isBound) {
+        for (let i = 0; i < g; i++) setGroup(i, hi[i])
+        const ok = critOpt
+          ? critCanBeat(
+              problem,
+              workBase,
+              evalStats,
+              critOpt,
+              targetSum - sumLo,
+              crMono,
+              incumbent
+            )
+          : canBeat(scoreAt(problem, evalStats), incumbent)
+        if (!ok) return
+      }
 
       const mid = (lo[widest] + hi[widest]) >> 1
       const lLo = new Int32Array(lo)

@@ -2273,7 +2273,13 @@ function KqmPreliminary({
       {final ? (
         <DrawnCheck size={18} />
       ) : (
-        <CircularProgress size={14} thickness={5} sx={{ color: tone }} />
+        // (turning only: its shrinking arc would draw the page on every frame of a run)
+        <CircularProgress
+          disableShrink
+          size={14}
+          thickness={5}
+          sx={{ color: tone }}
+        />
       )}
       <Typography sx={{ ...type.body, fontWeight: 600, color: tone }}>
         {final

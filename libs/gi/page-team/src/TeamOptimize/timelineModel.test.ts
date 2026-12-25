@@ -6,6 +6,7 @@ import type { TimelineTrack } from './timelineModel'
 import {
   amplifiedBy,
   appliedElement,
+  attackDamages,
   attackKey,
   coveredRotations,
   groupArrivals,
@@ -17,6 +18,7 @@ import {
   timelineTracks,
   trackTextAt,
   trackValueAt,
+  unlistedAttacks,
 } from './timelineModel'
 
 const hit = (
@@ -478,6 +480,92 @@ describe('attackKey', () => {
     const off = played([kit], [{ ...sucroseA4, states: [kit, moon('')] }])
     expect(attackKey(on, held)).not.toBe(attackKey(off, held))
     expect(attackKey(on, held, true)).toBe(attackKey(off, held, true))
+  })
+})
+
+describe('attackDamages', () => {
+  const held = { HuTao: { weapon: 'StaffOfHoma' } }
+  const charged = (
+    umbra: string,
+    { homa = 'on', hits = 1 }: { homa?: string; hits?: number } = {}
+  ): TeamOptAttack => ({
+    path: ['charged', 'dmg'],
+    hits,
+    hitMode: 'avgHit',
+    states: [
+      { owner: 'HuTao', path: ['HuTao', 'c1Umbra'], value: umbra },
+      {
+        owner: 'HuTao',
+        path: ['StaffOfHoma', 'RecklessCinnabar'],
+        value: homa,
+      },
+      { owner: 'HuTao', path: ['HuTao', 'a4Below75'], value: homa },
+    ],
+  })
+  const normal: TeamOptAttack = { ...charged(''), path: ['normal', '0'] }
+  // (counted: 3 Charged Attacks with 4 stacks, 4 with none, over two rotations)
+  const listed = [charged('4', { hits: 1.5 }), charged('', { hits: 4 })]
+  const run = { listed, damage: [1.5 * 800, 4 * 300], held }
+
+  it('gives a counted hit what the run’s same attack deals, per hit', () => {
+    expect(attackDamages([charged('4'), charged('')], run)).toEqual([800, 300])
+    expect(unlistedAttacks([charged('4'), charged('')], run)).toEqual(new Map())
+  })
+
+  // (a player report: the first rotations' Charged Attacks, above half HP, all read the same)
+  it('tells the hits of a rotation before the counted ones apart, by their own damage', () => {
+    const early = [charged('4', { homa: '' }), charged('', { homa: '' })]
+    const own = unlistedAttacks(early, run)
+    expect([...own.values()]).toEqual(early)
+    const worked = new Map(
+      [...own.keys()].map((key, i) => [key, [700, 250][i]])
+    )
+    expect(attackDamages(early, { ...run, worked })).toEqual([700, 250])
+    // (the counted ones keep the run's)
+    expect(attackDamages([listed[0], early[1]], { ...run, worked })).toEqual([
+      800, 250,
+    ])
+  })
+
+  it('works out an attack once, however often it lands', () => {
+    const early = charged('4', { homa: '' })
+    const again = charged('4', { homa: '', hits: 2 })
+    expect(unlistedAttacks([early, again, listed[0]], run).size).toBe(1)
+  })
+
+  it('works out a hit under another state of the held gear, whose other buffs the run has', () => {
+    const lowHp = charged('4')
+    lowHp.states = lowHp.states!.map((s) =>
+      s.path[0] === 'StaffOfHoma' ? { ...s, value: '' } : s
+    )
+    const own = unlistedAttacks([lowHp], run)
+    expect(own.size).toBe(1)
+    // (until it is known: the run's attack under the same buffs but gear's)
+    expect(attackDamages([lowHp], run)).toEqual([800])
+    const worked = new Map([[[...own.keys()][0], 740]])
+    expect(attackDamages([lowHp], { ...run, worked })).toEqual([740])
+  })
+
+  it('reads the run’s average hit of that name until its own is worked out', () => {
+    const early = [charged('4', { homa: '' }), charged('', { homa: '' })]
+    const average = (1.5 * 800 + 4 * 300) / 5.5
+    expect(attackDamages(early, run)).toEqual([average, average])
+  })
+
+  it('knows nothing of an attack the run never had, until it is worked out', () => {
+    expect(attackDamages([normal], run)).toEqual([undefined])
+    const own = unlistedAttacks([normal], run)
+    const worked = new Map([[[...own.keys()][0], 90]])
+    expect(attackDamages([normal], { ...run, worked })).toEqual([90])
+  })
+
+  it('has no figure for a run’s attack without its damage', () => {
+    expect(attackDamages([charged('')], { ...run, damage: [1200] })).toEqual([
+      undefined,
+    ])
+    expect(attackDamages([charged('')], { listed: [], held })).toEqual([
+      undefined,
+    ])
   })
 })
 

@@ -213,7 +213,7 @@ function* rotationNodeSteps(
   const groups = new Map<
     string,
     {
-      excluded: BuffRef[]
+      excluded: readonly BuffRef[]
       states: BuffState[]
       byActive: Map<CharacterKey, Item[]>
     }
@@ -231,7 +231,7 @@ function* rotationNodeSteps(
     }
     return `${excludedKey(excluded)}#${half}`
   }
-  const groupFor = (excluded: BuffRef[], states: BuffState[]) => {
+  const groupFor = (excluded: readonly BuffRef[], states: BuffState[]) => {
     const key = keyOf(excluded, states)
     let group = groups.get(key)
     if (!group) {

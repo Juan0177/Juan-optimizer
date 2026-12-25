@@ -149,6 +149,18 @@ export function artifactSetKeyOf(written: string): ArtifactSetKey | undefined {
   return allArtifactSetKeys.find((setKey) => setKey === key)
 }
 
+/** Every key a set is written as: ours, and its official name where that is another one */
+export const writtenSetKeysOf = (setKey: ArtifactSetKey): string[] => [
+  setKey,
+  ...Object.keys(SET_KEY_ALIASES).filter(
+    (written) => SET_KEY_ALIASES[written] === setKey
+  ),
+]
+
+/** The set's official English name as a key, which other tools read */
+export const officialSetKeyOf = (setKey: ArtifactSetKey): string =>
+  writtenSetKeysOf(setKey).at(-1)!
+
 export const allArtifactSlotKeys = [
   'flower',
   'plume',

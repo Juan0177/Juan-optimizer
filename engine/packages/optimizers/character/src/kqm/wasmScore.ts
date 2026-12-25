@@ -17,7 +17,8 @@ import { countUses, NOTHING, valueWriter } from './wasmValues.js'
 /*
  * A problem's score as WebAssembly, in two functions over one memory. A search tries substats: all
  * that does not hang on them (the sets, the main stats' bonuses) is calculated once for them
- * (`f`), and `s` scores many tries from it, two at a time where the browser can.
+ * (`f`), and `s` scores many tries from it, two at a time where the browser can. A proof tries CRIT
+ * stats alone, with the other substats in what is calculated once.
  */
 
 /** Where things are in the memory, in numbers: each substat's tries, the results, what is fixed */
@@ -115,14 +116,17 @@ function compile(
   nTerms: number,
   mins: readonly number[],
   math: WasmMath,
-  size: number
+  size: number,
+  tried: readonly string[]
 ) {
   const { ops, starts, args, constants, outputs, columns } = graph
   const wide = math === twoAtATime
   const damage = Array.from(outputs.subarray(0, nTerms))
   const requirements = Array.from(outputs.subarray(nTerms))
   const rows = columns.map((key) =>
-    (allSubstatKeys as readonly string[]).indexOf(key)
+    tried.includes(key)
+      ? (allSubstatKeys as readonly string[]).indexOf(key)
+      : -1
   )
   /** Each fixed column's place */
   const places = new Int32Array(columns.length)
@@ -347,32 +351,34 @@ function compileValues(graph: KqmFormulaIR) {
   )
 }
 
-// One memory per thread for every problem's scorer: a Chrome tab keeps only ~125 Wasm memories
-// alive across the page and its workers, and a run compiles hundreds of problems.
-let shared:
-  | {
-      memory: WebAssembly.Memory
-      values: Float64Array
-      totals: Float64Array
-      deficits: Float64Array
-      plain: Float64Array
-      /** The problem whose constants and fixed part it holds */
-      holds?: object
-    }
-  | undefined
-function sharedMemory() {
-  if (!shared) {
+interface SharedMemory {
+  memory: WebAssembly.Memory
+  values: Float64Array
+  totals: Float64Array
+  deficits: Float64Array
+  plain: Float64Array
+  /** The problem whose constants and fixed part it holds */
+  holds?: object
+}
+// Two memories per thread for every problem's scorers (all substats, CRIT alone: a proof asks both
+// by turns): a Chrome tab keeps only ~125 Wasm memories alive across the page and its workers, and
+// a run compiles hundreds of problems.
+const shared = new Map<readonly string[], SharedMemory>()
+function sharedMemory(tried: readonly string[] = allSubstatKeys) {
+  let own = shared.get(tried)
+  if (!own) {
     const memory = new WebAssembly.Memory({ initial: PAGES + PLAIN_PAGES })
     const values = new Float64Array(memory.buffer, 0, PLAIN)
-    shared = {
+    own = {
       memory,
       values,
       totals: values.subarray(TOTALS, TOTALS + TRIES),
       deficits: values.subarray(DEFICITS, DEFICITS + TRIES),
       plain: new Float64Array(memory.buffer).subarray(PLAIN),
     }
+    shared.set(tried, own)
   }
-  return shared
+  return own
 }
 
 /** A problem's two functions, ready to score tries: two at a time (`wide`), or one */
@@ -380,16 +386,18 @@ function scorerOf(
   graph: KqmFormulaIR,
   nTerms: number,
   mins: readonly number[],
-  wide: boolean
+  wide: boolean,
+  tried: readonly string[]
 ): Pick<KqmTries, 'fix' | 'score'> | undefined {
-  const on = sharedMemory()
+  const on = sharedMemory(tried)
   const { values } = on
   const compiled = compile(
     graph,
     nTerms,
     mins,
     wide ? twoAtATime : oneAtATime,
-    values.length
+    values.length,
+    tried
   )
   if (!compiled) return undefined
   const { module, numbers } = compiled
@@ -397,7 +405,7 @@ function scorerOf(
     e: { m: on.memory },
   }).exports as { f: () => void; s: (bytes: number) => void }
   const fixedColumns = graph.columns.flatMap((key, i) =>
-    (allSubstatKeys as readonly string[]).includes(key) ? [] : [i]
+    tried.includes(key) ? [] : [i]
   )
   const self = {}
   return {
@@ -426,21 +434,24 @@ function scorerOf(
 const ONES = 2000
 
 /**
- * The problem's tries scored by WebAssembly (undefined: this browser cannot). A term that is no
- * number makes the result none too.
+ * The problem's tries scored by WebAssembly (undefined: this browser cannot), which differ in the
+ * substats of `tried` alone. A term that is no number makes the result none too.
  */
 export function wasmTries(
   graph: KqmFormulaIR,
   nTerms: number,
-  mins: readonly number[]
+  mins: readonly number[],
+  tried: readonly string[] = allSubstatKeys
 ): KqmTries | undefined {
   if (typeof WebAssembly === 'undefined') return undefined
   try {
-    const { values, totals, deficits } = sharedMemory()
+    const { values, totals, deficits } = sharedMemory(tried)
     const wide = canGoWide()
-    const many = scorerOf(graph, nTerms, mins, wide)
+    const many = scorerOf(graph, nTerms, mins, wide, tried)
     if (!many) return undefined
-    const rows = allSubstatKeys.map((key) => graph.columns.indexOf(key))
+    const rows = allSubstatKeys.map((key) =>
+      tried.includes(key) ? graph.columns.indexOf(key) : -1
+    )
     const first = { rows, values }
     let ones = many
     let left = wide ? ONES : 0
@@ -451,7 +462,8 @@ export function wasmTries(
       totals,
       deficits,
       one(stats) {
-        if (left && !--left) ones = scorerOf(graph, nTerms, mins, false) ?? many
+        if (left && !--left)
+          ones = scorerOf(graph, nTerms, mins, false, tried) ?? many
         ones.fix(stats)
         setFirstTry(first, stats)
         ones.score(1)

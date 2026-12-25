@@ -3,7 +3,10 @@ import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import { addLinTerm, createCanonicalizer, finalizeLin } from './analyzeCanon.js'
 import type { DagArg as Arg, FoldedNode as Folded } from './analyzeConvex.js'
 import { createDominanceProver, resolveConvexAdd } from './analyzeConvex.js'
+import type { KqmFormulaAnalysis } from './analyzeQuick.js'
+import { analyzeQuickly, FLAT_PAIRS } from './analyzeQuick.js'
 import type { KqmFormulaDag } from './formulaDag.js'
+import { isMainOnly } from './formulaDag.js'
 import type { KqmFormulaIR } from './formulaIR.js'
 import { graphOfDag } from './formulaIR.js'
 import { statsRead, throughRes } from './statsRead.js'
@@ -11,29 +14,9 @@ import { statsRead, throughRes } from './statsRead.js'
 const CR_IDX = allSubstatKeys.indexOf('critRate_')
 const CD_IDX = allSubstatKeys.indexOf('critDMG_')
 const bitOf = (key: SubstatKey) => 1 << allSubstatKeys.indexOf(key)
+const isSubstat = (key: string) => allSubstatKeys.some((k) => k === key)
 const CR_BIT = 1 << CR_IDX
 const CD_BIT = 1 << CD_IDX
-
-export interface KqmFormulaAnalysis {
-  /** Bitmask (in `allSubstatKeys` order) of substats affecting any damage term. */
-  damageMask: number
-  /** Bitmask (in `allSubstatKeys` order) of substats affecting any constraint. */
-  constraintMask: number
-  /** Bitmask of substats NOT proven monotone non-decreasing across all outputs (`0` = all monotone). */
-  nonMonoMask: number
-  /** True iff every substat is proven monotone non-decreasing across all outputs. */
-  monotone: boolean
-  /** Proven strict dominance: flat key -> percent key that strictly dominates it per roll. */
-  flatDominatedBy: Partial<Record<SubstatKey, SubstatKey>>
-  /** True iff fixing all non-crit stats leaves total damage proven concave in `critRate_`. */
-  critConcave: boolean
-}
-
-const FLAT_PAIRS: readonly [SubstatKey, SubstatKey][] = [
-  ['atk', 'atk_'],
-  ['hp', 'hp_'],
-  ['def', 'def_'],
-]
 
 const rangeOf = (f: Folded): [number, number] =>
   f.kind === 'const' ? [f.value, f.value] : [f.lo, f.hi]
@@ -52,7 +35,7 @@ interface KnownAnalyses {
     analysis: KqmFormulaAnalysis
   }
 }
-const analysisCache = new WeakMap<KqmFormulaDag, KnownAnalyses>()
+const analysisCache = new WeakMap<object, KnownAnalyses>()
 const ANALYSES_KEPT = 64
 
 const sameNumbers = (a: readonly number[], b: readonly number[]) =>
@@ -88,35 +71,44 @@ function withSets(
   }
 }
 
+/** A problem's formula: as a graph, or as steps where there is none */
+export interface AnalyzedFormula {
+  graph?: KqmFormulaIR
+  /** (undefined for a formula that nothing can be proven of) */
+  dag?: () => KqmFormulaDag | undefined
+  nTerms: number
+}
+
 /**
  * Proves exact structural properties of a formula, for all substats, main stats and sets of 0 or
  * more: what is proven there holds for each set and main stat choice, so that one proof serves
  * them all. (With a stat under 0 it is proven for these stats alone.)
  */
-export function analyzeKqmFormula(
-  dag: KqmFormulaDag,
+export function analyzeFormula(
+  formula: AnalyzedFormula,
   baseStats: Float64Array,
-  rollValue: readonly number[],
-  /** The same formula as a graph, where there is one */
-  graph?: KqmFormulaIR
-): KqmFormulaAnalysis {
-  const { colSubBit, mainOnly } = dag
-  let known = analysisCache.get(dag)
+  rollValue: readonly number[]
+): KqmFormulaAnalysis | undefined {
+  const { nTerms } = formula
+  const steps = formula.graph ? undefined : formula.dag?.()
+  const from = formula.graph ?? steps
+  if (!from) return undefined
+  let known = analysisCache.get(from)
   if (!known) {
-    const sets = mainOnly.flatMap((main, j) => (main || colSubBit[j] ? [] : j))
-    known = {
-      graph: graph ?? graphOfDag(dag),
-      sets,
-      bySets: new Map(),
-      forAny: new Map(),
-    }
-    analysisCache.set(dag, known)
+    const graph = formula.graph ?? graphOfDag(steps!)
+    const sets = graph.columns.flatMap((key, j) =>
+      isSubstat(key) || isMainOnly(key) ? [] : j
+    )
+    known = { graph, sets, bySets: new Map(), forAny: new Map() }
+    analysisCache.set(from, known)
   }
-  for (let j = 0; j < colSubBit.length; j++)
-    if (baseStats[j] < 0)
-      return analyzeKqmFormulaCore(dag, baseStats, rollValue)
+  const inFull = (stats: Float64Array, any?: boolean) => {
+    const dag = steps ?? formula.dag?.()
+    return dag && analyzeKqmFormulaCore(dag, stats, rollValue, any)
+  }
+  if (baseStats.some((value) => value < 0)) return inFull(baseStats)
   const sets = known.sets.map((j) => baseStats[j])
-  const { last, bySets, forAny } = known
+  const { graph, last, bySets, forAny } = known
   if (
     last &&
     sameNumbers(last.sets, sets) &&
@@ -127,13 +119,13 @@ export function analyzeKqmFormula(
   const key = `${sets}|${rolls}`
   let analysis = bySets.get(key)
   if (!analysis) {
-    let proven = forAny.get(rolls)
-    if (!proven) {
-      const least = new Float64Array(baseStats.length)
-      proven = analyzeKqmFormulaCore(dag, least, rollValue, true)
-      forAny.set(rolls, proven)
-    }
-    analysis = withSets(proven, statsRead(known.graph, dag.nTerms, baseStats))
+    const proven =
+      forAny.get(rolls) ??
+      analyzeQuickly(graph, nTerms, rollValue) ??
+      inFull(new Float64Array(baseStats.length), true)
+    if (!proven) return undefined
+    forAny.set(rolls, proven)
+    analysis = withSets(proven, statsRead(graph, nTerms, baseStats))
     if (bySets.size >= ANALYSES_KEPT) bySets.clear()
     bySets.set(key, analysis)
   }
@@ -141,7 +133,8 @@ export function analyzeKqmFormula(
   return analysis
 }
 
-function analyzeKqmFormulaCore(
+/** The proof through every sum, with what cancels out (`analyzeQuickly` proves most without) */
+export function analyzeKqmFormulaCore(
   dag: KqmFormulaDag,
   baseStats: Float64Array,
   rollValue: readonly number[],

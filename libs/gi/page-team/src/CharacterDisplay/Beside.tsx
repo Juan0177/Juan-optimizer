@@ -3,6 +3,15 @@ import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
 
+const setHeight = (el: HTMLElement) =>
+  el.style.setProperty('--beside-height', `${el.offsetHeight}px`)
+
+/** Places the column `inside` is in for the height it has now, ahead of its observer */
+export const fitBeside = (inside: HTMLElement) => {
+  const column = inside.closest<HTMLElement>('[data-beside]')
+  if (column) setHeight(column)
+}
+
 /**
  * A column beside a tab's main one that stays in view from `lg`: a short one at the top of the
  * screen, one taller than the screen once its end is in view. It can go on scrolling with the
@@ -19,15 +28,14 @@ export function Beside({
   useEffect(() => {
     const el = ref.current
     if (!el || typeof ResizeObserver === 'undefined') return undefined
-    const observer = new ResizeObserver(() =>
-      el.style.setProperty('--beside-height', `${el.offsetHeight}px`)
-    )
+    const observer = new ResizeObserver(() => setHeight(el))
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
   return (
     <Box
       ref={ref}
+      data-beside
       sx={[
         {
           position: { lg: 'sticky' },

@@ -1,5 +1,5 @@
 import { isFavonius } from '@genshin-optimizer/engine/energy'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allSubstatKeys, type CharacterKey } from '@genshin-optimizer/gi/consts'
 import { DEFICIT_TOL, scoreOf } from '@genshin-optimizer/gi/solver'
 import { estimateKqmCatchUp, kqmValues, optionOrder } from './kqmArtifacts'
 import type { KqmRunProblems } from './kqmRunProblems'
@@ -43,13 +43,18 @@ export function createKqmRunCatchUp(
       // (its own play can make more or less of it than its problem does)
       const factor =
         row.total / (scoreOf(problem, kqmValues(row)).total || row.total)
-      row.behind = estimateKqmCatchUp(row, best.total, (values) => {
-        const score = scoreOf(problem, values)
-        return {
-          total: score.total * factor,
-          valid: score.deficit <= deficit + DEFICIT_TOL,
-        }
-      })
+      row.behind = estimateKqmCatchUp(
+        row,
+        best.total,
+        (values) => {
+          const score = scoreOf(problem, values)
+          return {
+            total: score.total * factor,
+            valid: score.deficit <= deficit + DEFICIT_TOL,
+          }
+        },
+        allSubstatKeys.filter((key) => problem.columns.includes(key))
+      )
     }
     return rows
   }

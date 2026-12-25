@@ -46,7 +46,7 @@ const hiddenOf = (name: RegExp) =>
   screen
     .getByRole('button', { name })
     .querySelector<HTMLElement>('.rank-bar')!
-    .style.clipPath.match(/inset\(0 ([\d.]+)%/)?.[1]
+    .style.transform.match(/translateX\(-([\d.]+)%/)?.[1]
 
 describe('RankList', () => {
   it('draws each bar as long as its share of the best', async () => {

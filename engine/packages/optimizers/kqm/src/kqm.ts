@@ -7,6 +7,7 @@ import {
   prepareKqmWorkers,
   releaseKqmWorkers,
 } from '@genshin-optimizer/gi/solver'
+import { kqmValues } from './kqmArtifacts'
 import { createKqmRunAdoption } from './kqmRunAdoption'
 import { createKqmRunCatchUp } from './kqmRunCatchUp'
 import type { Missed } from './kqmRunEnergyMoves'
@@ -509,8 +510,14 @@ async function runKqm({
   if (summaryOnly && refitted && calculator.value && descent.lastDescendScore) {
     const unmetMap: Partial<Record<CharacterKey, number[]>> = {}
     if (descent.lastDescendScore.deficit > DEFICIT_TOL) {
+      const { problem, build } = descent.lastDescendOf ?? {}
+      const reached = build && problem?.run(kqmValues(build)).cons
+      problem?.mins.forEach((min, j) => {
+        if (!(reached![j] >= min)) unmetMap[problem.members[j]] = [0]
+      })
       const firstRaised = [...refitted][0]
-      if (firstRaised) unmetMap[firstRaised] = [0]
+      if (firstRaised && !Object.keys(unmetMap).length)
+        unmetMap[firstRaised] = [0]
     }
     return {
       builds: { ...builds },

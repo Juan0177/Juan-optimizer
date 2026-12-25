@@ -1,3 +1,4 @@
+import type { SubstatKey } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import type { KqmFormulaDag } from './formulaDag.js'
 import { parseFormulaDag } from './formulaDag.js'
@@ -37,8 +38,12 @@ export interface KqmProblem {
   valuesAt: (stats: Float64Array) => Float64Array
   /** The requirements' values alone */
   requirementsAt: (stats: Float64Array) => Float64Array
+  /** A build's score, from its stats in `columns` order */
+  scoreAt: (stats: Float64Array) => KqmScore
   /** Its score, for many builds that differ in their substats at a time: what searches use */
   tries: KqmTries
+  /** The same for tries that differ in CRIT Rate and CRIT DMG alone (undefined: no such code) */
+  critTries?: KqmTries
   /** The stats the formulas read, in the order of `valuesAt`'s array */
   columns: readonly string[]
   /** A stat's place in that array (-1: nothing reads it) */
@@ -172,6 +177,8 @@ function valuesOfGraph(
   }
 }
 
+const CRIT_STATS: readonly SubstatKey[] = ['critRate_', 'critDMG_']
+
 /** `inParts` controls the JS evaluator. Use 'auto' for repeated worker searches. */
 export function kqmProblem(
   spec: Omit<KqmProblemSpec, 'id'>,
@@ -205,6 +212,7 @@ export function kqmProblem(
     }
   }
   let tries: KqmTries | undefined
+  let critTries: KqmTries | undefined
   return {
     run: (v) => {
       const o = valuesAt(statsOf(v))
@@ -217,6 +225,11 @@ export function kqmProblem(
     requirementsAt: graph
       ? graphValues(graph, graph.outputs.subarray(nTerms))
       : (stats) => valuesAt(stats).slice(nTerms),
+    scoreAt(stats) {
+      if (!tries) return scoreOne(stats)
+      tries.one(stats)
+      return { total: tries.totals[0], deficit: tries.deficits[0] }
+    },
     // (compiled for the searches that try rolls: others only ask for values)
     get tries() {
       if (!tries) {
@@ -226,6 +239,13 @@ export function kqmProblem(
           : triesOf(columns, scoreOne)
       }
       return tries
+    },
+    get critTries() {
+      if (!critTries && compiles) {
+        const wasm = wasmTries(graph, nTerms, mins, CRIT_STATS)
+        critTries = wasm && checked(wasm, columns, scoreOne)
+      }
+      return critTries
     },
     columns,
     columnOf: (key) => index.get(key) ?? -1,
@@ -352,9 +372,8 @@ export function scoreOf(
 }
 
 /** `scoreOf` from the stats as an array (`problem.columns` order) */
-export function scoreAt({ tries }: KqmProblem, stats: Float64Array): KqmScore {
-  tries.one(stats)
-  return { total: tries.totals[0], deficit: tries.deficits[0] }
+export function scoreAt(problem: KqmProblem, stats: Float64Array): KqmScore {
+  return problem.scoreAt(stats)
 }
 
 /** The score of the formulas' values: the damage terms' sum, and how far the requirements are */

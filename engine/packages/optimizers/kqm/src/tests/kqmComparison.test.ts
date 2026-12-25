@@ -15,6 +15,7 @@ import {
   kqmSets,
   kqmSetsId,
   kqmValues,
+  leastShare,
 } from '../kqmArtifacts'
 import type { KqmBuild, KqmResult } from '../kqmTypes'
 import { kqmWeapons } from '../kqmWeapons'
@@ -64,6 +65,41 @@ describe('KQM artifact totals and catch-up estimates', () => {
     expect(gap.total).toBeCloseTo(target, 3)
     expect(build).toEqual(original)
     expect(Object.values(build.rolls).reduce((a, n) => a + n!, 0)).toBe(20)
+  })
+
+  it('finds the same least share as halving does, in far fewer tries', () => {
+    const curves: ((x: number) => number)[] = [
+      (x) => x,
+      (x) => (1 + x) ** 2,
+      (x) => Math.sqrt(x),
+      (x) => Math.max(0, x - 0.7),
+      (x) => Math.min(x, 0.2) + (x > 0.6 ? 1 : 0),
+      (x) => x ** 9,
+      () => 1,
+    ]
+    let most = 0
+    for (const curve of curves)
+      for (const goal of [0, 1e-9, 0.1, 0.35, 0.9999, 1]) {
+        const [none, all] = [curve(0), curve(1)]
+        const target = none + goal * (all - none)
+        let lo = 0
+        let hi = 1
+        for (let j = 0; j < 24; j++) {
+          const mid = (lo + hi) / 2
+          if (curve(mid) >= target) hi = mid
+          else lo = mid
+        }
+        let tries = 0
+        const share = leastShare(target, none, all, (x) => {
+          tries++
+          return { total: curve(x), isEnough: curve(x) >= target }
+        })
+        expect(share).toBe(hi)
+        if (curve === curves[0] || curve === curves[1])
+          most = Math.max(most, tries)
+        expect(tries).toBeLessThan(60)
+      }
+    expect(most).toBeLessThan(13)
   })
 
   it('respects stat caps and does not claim a match when useful stats saturate', () => {
