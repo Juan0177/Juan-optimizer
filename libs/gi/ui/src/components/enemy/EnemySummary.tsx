@@ -575,6 +575,14 @@ export function FightBreakdown({
           rate: Math.round(part.rate),
           backfires: part.backfires,
         })
+      case 'spiritWards':
+        return t('enemyEditor.fight.spiritWards', {
+          defaultValue:
+            '{{count}} Ancestral Wolf Spirits (24U ward; its HP untouched): {{broken}} broken by the team’s Pyro and Electro Swirls, ≈ {{seconds}} s each',
+          count: part.count,
+          broken: part.broken,
+          seconds: Math.round(part.seconds),
+        })
       case 'wardBacklash':
         return t('enemyEditor.fight.wardBacklash', {
           defaultValue:

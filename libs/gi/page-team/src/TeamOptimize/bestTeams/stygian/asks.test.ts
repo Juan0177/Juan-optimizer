@@ -57,6 +57,16 @@ describe('asks', () => {
     expect(first[0]!.without).toEqual(without)
   })
 
+  it('for a boss only some teams can beat, apart from the same ask for another', () => {
+    const trio = bestTrio([huTao([100, undefined, undefined])])!
+    const bosses = (isPicky?: (boss: number) => boolean) =>
+      asks(trio, ['Chasca'], [], isPicky).flatMap((a) =>
+        a.main === 'Chasca' && a.without.length === 4 ? [a.boss] : []
+      )
+    expect(bosses()).toHaveLength(1)
+    expect(bosses((boss) => boss === 2).sort()).toEqual([1, 2])
+  })
+
   it('then the longest over the limit, then the longest; its own main first', () => {
     const trio = bestTrio([
       huTao([110, 500, 500]),

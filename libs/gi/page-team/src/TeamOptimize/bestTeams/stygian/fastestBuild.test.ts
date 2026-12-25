@@ -222,12 +222,12 @@ describe('where the time is over', () => {
 })
 
 describe('bosses it can matter for', () => {
-  const [shellspinner, snow, wolf] = BOSSES
+  const [shellspinner, snow, plain] = BOSSES
   it('those with another RES in a phase their time is worked out with', () => {
     expect(resMatters(shellspinner!)).toBe(true)
     expect(resMatters(snow!)).toBe(true)
     // (its time is its HP ÷ DPS, all at one RES)
-    expect(resMatters(wolf!)).toBe(false)
+    expect(resMatters(plain!)).toBe(false)
     expect(resMatters(oneRes(shellspinner!))).toBe(false)
   })
 })

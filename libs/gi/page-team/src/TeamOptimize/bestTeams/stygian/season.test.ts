@@ -7,7 +7,9 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import {
+  asksForTeam,
   bossEnemy,
+  canBeat,
   canFreeze,
   hpOverDps,
   levelOf,
@@ -98,6 +100,19 @@ describe('the play classes', () => {
 })
 
 it('hpOverDps: the bosses whose fight is not modelled', () => {
-  expect(hpOverDps(1009061)).toBe(true)
+  expect(hpOverDps(1004062)).toBe(true)
+  expect(hpOverDps(1009061)).toBe(false)
   expect(hpOverDps(1014061)).toBe(false)
+})
+
+it.each<[boolean, CharacterKey[]]>([
+  [true, ['HuTao', 'KaedeharaKazuha', 'Xingqiu', 'Zhongli']],
+  [true, ['Wanderer', 'Faruzan', 'Fischl', 'Zhongli']],
+  [false, ['HuTao', 'RaidenShogun', 'Xingqiu', 'Zhongli']],
+  [false, ['Wanderer', 'Faruzan', 'Layla', 'Mona']],
+])('the Glacial Wolf takes Anemo with Pyro or Electro: %s, %s', (expected, members) => {
+  expect(asksForTeam(1009061)).toBe(true)
+  expect(canBeat(1009061, members)).toBe(expected)
+  expect(asksForTeam(1014061)).toBe(false)
+  expect(canBeat(1014061, members)).toBe(true)
 })

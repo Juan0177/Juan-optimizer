@@ -105,6 +105,19 @@ describe('candidateTeams', () => {
     })
   })
 
+  it('only the teams that suit, when asked', async () => {
+    const out = await candidateTeams({
+      ...base,
+      pool: eightWithBothTravelers,
+      suits: ([main, ...others]) =>
+        main === 'HuTao' && others.includes('Layla'),
+    })
+    // (C(7,2) = 21, minus the pair of Travelers)
+    expect(out.possible).toBe(20)
+    expect(out.candidates.length).toBeGreaterThan(0)
+    for (const { members } of out.candidates) expect(members).toContain('Layla')
+  })
+
   it('fewer than three companions gives nothing', async () => {
     expect(
       await candidateTeams({ ...base, pool: ['Yelan', 'Xingqiu'] })

@@ -15,17 +15,17 @@ import {
   HU_TAO_TEAM,
   IKTOMISAURUS,
   IMMUNE,
+  PLAIN,
   releaseRuns,
   teamCase,
   times,
-  WOLF,
 } from './testFights'
 
 afterAll(releaseRuns)
 
 describe('a team’s time', () => {
   it('a run against the neutral enemy times a boss as a run against that boss does', async () => {
-    const bosses = [...IMMUNE, WOLF, IKTOMISAURUS]
+    const bosses = [...IMMUNE, PLAIN, IKTOMISAURUS]
     const { estimate } = HU_TAO_TEAM
     const neutral = await estimate(neutralEnemy('fearless', true))
     for (const list of Object.values(neutral.row.result.played!.attacks))
@@ -45,18 +45,18 @@ describe('a team’s time', () => {
     const { estimate } = teamCase(AYAKA_MEMBERS, AYAKA_TEXT, {
       KamisatoAyaka: AYAKA,
     })
-    const onWolf = async (enemy: TeamEnemy) =>
-      (await times(await estimate(enemy), [WOLF]))[0]
-    const wolf = await onWolf(against(WOLF))
-    const frozen = await onWolf(neutralEnemy('fearless', false))
-    const immune = await onWolf(neutralEnemy('fearless', true))
-    expect(gap(frozen, wolf)).toBeLessThan(0.01)
-    expect(gap(immune, wolf)).toBeGreaterThan(0.1)
+    const onPlain = async (enemy: TeamEnemy) =>
+      (await times(await estimate(enemy), [PLAIN]))[0]
+    const plain = await onPlain(against(PLAIN))
+    const frozen = await onPlain(neutralEnemy('fearless', false))
+    const immune = await onPlain(neutralEnemy('fearless', true))
+    expect(gap(frozen, plain)).toBeLessThan(0.01)
+    expect(gap(immune, plain)).toBeGreaterThan(0.1)
   })
 })
 
 it('a run from full Energy: no time against a boss, said once', async () => {
-  const { team, ...ran } = await HU_TAO_TEAM.estimate(against(WOLF))
+  const { team, ...ran } = await HU_TAO_TEAM.estimate(against(PLAIN))
   const { teamOpt } = team
   const enemy = {
     ...teamOpt.kqm!.enemy!,
@@ -68,11 +68,11 @@ it('a run from full Energy: no time against a boss, said once', async () => {
   }
   const error = vi.spyOn(console, 'error').mockImplementation(() => {})
   try {
-    expect(await times(full, [WOLF, WOLF])).toEqual([undefined, undefined])
+    expect(await times(full, [PLAIN, PLAIN])).toEqual([undefined, undefined])
     expect(error).toHaveBeenCalledTimes(1)
     const fight = await rowFightTeam(full)
     expect(teamDps(fight!)).toBeGreaterThan(0)
-    expect(bossSeconds(fight!, WOLF, 'fearless')).toBeUndefined()
+    expect(bossSeconds(fight!, PLAIN, 'fearless')).toBeUndefined()
     expect(error).toHaveBeenCalledTimes(2)
   } finally {
     error.mockRestore()
@@ -88,10 +88,10 @@ describe('a boss of another RES than the run’s enemy', () => {
       await times(ran, bosses, { isCancelled })
       return isCancelled.mock.calls.length
     }
-    const one = await asked(neutral, [WOLF])
-    // (Anemo 50%, Cryo -30%, none: a team of Hydro and Pyro)
-    expect(await asked(neutral, [WOLF, ...IMMUNE])).toBe(one)
-    expect(await asked(neutral, [WOLF, IKTOMISAURUS])).toBeGreaterThan(one)
+    const one = await asked(neutral, [PLAIN])
+    // (Cryo -30%, or none: a team of Hydro and Pyro)
+    expect(await asked(neutral, [PLAIN, ...IMMUNE])).toBe(one)
+    expect(await asked(neutral, [PLAIN, IKTOMISAURUS])).toBeGreaterThan(one)
     // (already on its boss)
     const own = await HU_TAO_TEAM.estimate(against(IKTOMISAURUS))
     expect(await asked(own, [IKTOMISAURUS])).toBe(one)

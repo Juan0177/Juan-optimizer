@@ -11,6 +11,7 @@ import {
   stygianEnemy,
   stygianFightModelled,
   stygianPresetKey,
+  WOLF_BOSS,
 } from '@genshin-optimizer/engine/fight'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamEnemy } from '@genshin-optimizer/gi/db'
@@ -84,6 +85,25 @@ export const playClasses = (bosses: readonly StygianBoss[]): PlayClass[] =>
 export function canFreeze(members: readonly CharacterKey[]): boolean {
   const elements = members.map(getCharEle)
   return elements.includes('hydro') && elements.includes('cryo')
+}
+
+/**
+ * Whether only some teams can beat the boss (`canBeat`): the Glacial Wolf takes no damage until Pyro
+ * or Electro Swirls break its spirit's ward
+ */
+export const asksForTeam = (bossId: number): boolean => bossId === WOLF_BOSS
+
+/** Whether the team has the elements the boss cannot be beaten without */
+export function canBeat(
+  bossId: number,
+  members: readonly CharacterKey[]
+): boolean {
+  if (!asksForTeam(bossId)) return true
+  const elements = members.map(getCharEle)
+  return (
+    elements.includes('anemo') &&
+    (elements.includes('pyro') || elements.includes('electro'))
+  )
 }
 
 /** Whether a boss's time is only its HP ÷ the team's DPS: its mechanics are not simulated */

@@ -54,7 +54,8 @@ import type { ThreeOutcome, TrioRow } from './types'
 
 const DIFFICULTY = 'fearless'
 /** Battle-Hardened Glacial Wolf: its time is only its HP ÷ the team's DPS */
-const WOLF = 1009061
+/** Of another season: its time is HP ÷ DPS */
+const PLAIN = 1011062
 
 interface Gear {
   weapon: WeaponKey
@@ -105,7 +106,7 @@ const TEAMS: {
     },
   },
   {
-    boss: WOLF,
+    boss: PLAIN,
     members: ['Diluc', 'Escoffier', 'Citlali', 'Bennett'],
     text: 'Escoffier E -> Bennett E D Q N1 -> Citlali E Q -> Diluc E E N4 E N2 Q -> Bennett E -> Diluc E N1 E N1 E -> Escoffier',
     // (both with a bonus on the enemy's HP)
@@ -364,7 +365,7 @@ it('the time Team optimize shows', async () => {
       .soft(Math.abs(seconds! / shown! - 1), `${boss.id}`)
       .toBeLessThan(5e-3)
     // (Wolf's Gravestone and Diluc's C1 count)
-    if (boss.id === WOLF) expect(1 - shown! / plain!).toBeGreaterThan(0.01)
+    if (boss.id === PLAIN) expect(1 - shown! / plain!).toBeGreaterThan(0.01)
   }
 })
 
@@ -436,5 +437,5 @@ it('a row not settled is not saved', async () => {
   expect(copy.teams.keys).toEqual(made)
   expect(
     made.map((id) => appliedStygianPreset(copy.teams.get(id)!)!.boss.id)
-  ).toEqual([1014061, WOLF])
+  ).toEqual([1014061, PLAIN])
 })

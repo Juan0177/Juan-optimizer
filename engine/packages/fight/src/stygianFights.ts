@@ -12,6 +12,7 @@ import { OVERSEER_BOSS, overseer } from './bosses/overseer'
 import { SCULPTOR_BOSS, sculptor } from './bosses/sculptor'
 import { SHELLSPINNER_BOSS, shellspinner } from './bosses/shellspinner'
 import { wavebinder } from './bosses/wavebinder'
+import { WOLF_BOSS, wolf } from './bosses/wolf'
 import { FIGHT_LIMIT, openingOf, plain } from './fightModel'
 import type {
   FightEstimate,
@@ -46,6 +47,7 @@ const models: Partial<
   [LION_BOSS]: lion,
   [LYSIS_BOSS]: lysis,
   [SHELLSPINNER_BOSS]: shellspinner,
+  [WOLF_BOSS]: wolf,
 }
 
 /** The fight at a difficulty: its mechanics where they are known, else HP ÷ DPS at `phase` */

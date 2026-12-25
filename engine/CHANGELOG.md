@@ -3,6 +3,8 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-25 15:43 +00:00 · pending · fight: the Battle-Hardened Glacial Wolf's fight (`bosses/wolf.ts`): its spirit's ward, worn down by the rotation's Pyro and Electro Swirls (`FightCycle.swirls`), its backlash and paralysis.
+- 2026-12-25 15:43 +00:00 · pending · sim: a Swirl's marker carries the durability it spreads (`SimHit.spread`), once per 0.1 s and element.
 - 2026-12-25 17:28 +05:30 · b13a25f8 · optimizers/kqm: teammates are settled for a Favonius holder's own CRIT with any of its sets (`affectedBy`), not only with another weapon: a set that gave the team more was left out as short of Energy where a teammate had to add a roll.
 - 2026-12-25 17:28 +05:30 · b13a25f8 · optimizers/kqm: the member who hands a team set to a teammate tries its other best weapons too, where the hand-over alone comes within 2.5% (`NEAR_GIVEN`): the two only win together.
 - 2026-12-25 17:28 +05:30 · b13a25f8 · optimizers/kqm: the hand-overs of a one-copy weapon (`rankOneCopy`) and the near set hand-overs run side by side, their results taken in the same order as before.

@@ -86,6 +86,8 @@ export interface FightCycle {
   nightsoulEntries?: number[]
   /** [seconds, instances] */
   cryoHits: [number, number][]
+  /** Its Pyro and Electro Swirls: [seconds, element, the durability each spreads around the enemy] */
+  swirls?: [number, 'pyro' | 'electro', number][]
 }
 
 /** A played rotation's damage over its time (`FightTeam.damageTimes`) */
@@ -194,6 +196,11 @@ export type FightPart =
       /** Shockwaves turned on it by Radiance (400 each) */
       backfires: number
     }
+  /**
+   * The Glacial Wolf's Ancestral Wolf Spirits: their number, how many wards the team's Swirls broke
+   * and each's time on average
+   */
+  | { key: 'spiritWards'; count: number; broken: number; seconds: number }
   /** A ward or shield broken: its backlash in all, the share of what it took and its cap */
   | {
       key: 'wardBacklash'

@@ -24,6 +24,10 @@ const DECAYING_MODS: readonly Mod[] = [
 /** The auras Burning's fuel speeds up */
 const DENDRO_MODS: readonly Mod[] = ['dendro', 'quicken']
 /** What Anemo and Geo react with, in this order */
+/** The durability a Swirl spreads around the enemy (gcsim's calcSwirlAtkDurability) */
+const swirlDurability = (consumed: number, source: number) =>
+  1.25 * ((consumed < source ? 0.5 * consumed : source) - 1) + 25
+
 const SWIRLED = ['electro', 'pyro', 'hydro', 'cryo', 'frozen'] as const
 const CRYSTALLIZED = ['electro', 'hydro', 'cryo', 'pyro', 'frozen'] as const
 
@@ -492,18 +496,21 @@ export function elementalReactions({
       return
     }
     const element = m === 'frozen' ? 'cryo' : MOD_ELEMENT[m]
+    const source = a.dur
     const rd = reduce(MOD_ELEMENT[m], a.dur, 0.5)
     a.dur -= rd
     a.reacted = true
     if (m === 'pyro') burningCheck()
+    const spreads = offGcd(`swirl${element}`, a.hit.t, 6)
     mark(
       ctx,
       a.hit.characterKey,
       `${element}Swirl`,
       element as SimHit['element'],
-      a.hit
+      a.hit,
+      spreads ? { spread: swirlDurability(rd, source) } : undefined
     )
-    if (offGcd(`swirl${element}`, a.hit.t, 6)) {
+    if (spreads) {
       const owner = a.hit.characterKey
       transformative(
         ctx,

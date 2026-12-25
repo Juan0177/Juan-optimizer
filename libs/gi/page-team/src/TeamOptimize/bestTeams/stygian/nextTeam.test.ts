@@ -207,6 +207,13 @@ describe('guessTeam', () => {
     ])
   })
 
+  it('a boss it cannot beat: no time guessed, whatever its main’s teams give', () => {
+    const tried = [triedOf(['HuTao', 'Yelan'], [100, 100, 100], 2)]
+    const waiting = waitingOf(['HuTao', 'Xingqiu'], 1)
+    const { seconds } = guess({ ...waiting, beats: [true, true, false] }, tried)
+    expect(seconds.map((s) => s !== undefined)).toEqual([true, true, false])
+  })
+
   it('a time of 0 or less is no time', () => {
     const tried = [
       triedOf(['HuTao', 'Yelan'], [0, -5, 100], 9),

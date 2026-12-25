@@ -1,5 +1,6 @@
 export { DRIFTING_SNOW_BOSS } from './bosses/driftingSnow'
 export { MOONGECKO, MOONGECKO_BOSS } from './bosses/moongecko'
+export { WOLF_BOSS } from './bosses/wolf'
 export { FIGHT_LIMIT, resMultiplier } from './fightModel'
 export type {
   DamageTimes,
