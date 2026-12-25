@@ -228,26 +228,48 @@ describe('buff contexts', () => {
       byKey(all)
     )!
     const buffs = buffSwitches(select)
-    const contextOf = buffs.contextPool()
+    const play = buffs.playContexts()
+    const places = all.map(play.numberOf)
+    expect(all.map(play.numberOf)).toEqual(places)
     const keys = [...select.switches.keys()]
     const numbers = keys.map((key) => buffs.numberOf(key)!)
     const gearOf = ({ owner, path }: BuffRef) => `${owner}|${path[0]}`
     const gear = [...new Set(all.flatMap(({ states }) => states.map(gearOf)))]
     expect(gear.length).toBeGreaterThan(2)
-    const told = new Int16Array(numbers.length)
     for (let some = 0; some < 2 ** gear.length; some++) {
       const keep = (buff: BuffRef) => {
         const i = gear.indexOf(gearOf(buff))
         return i < 0 || !!(some & (1 << i))
       }
-      const { tell } = buffs.where(keep)
-      for (const { excluded, states } of all) {
-        tell(contextOf({ excluded, states }), numbers, told)
+      const { columnIn } = buffs.where(keep)
+      const columns = numbers.map((number) => columnIn(play, number))
+      for (const [i, { excluded, states }] of all.entries()) {
         const left = select.values({
           excluded: excluded.filter(keep),
           states: states.filter(keep),
         })!
-        expect([...told]).toEqual(keys.map((key) => left(key)))
+        expect(
+          columns.map(({ values }) =>
+            typeof values === 'number' ? values : values[places[i]]
+          )
+        ).toEqual(keys.map((key) => left(key)))
+      }
+      const told = (at: number) =>
+        columns.map(({ values }) =>
+          typeof values === 'number' ? values : values[at]
+        )
+      expect(columns.map(({ most }) => most)).toEqual(
+        columns.map((_, i) => Math.max(...places.map((at) => told(at)[i])))
+      )
+      const { settingOf, contexts: one } = play.settingsBy(columns)
+      const settings = new Map(
+        places.map((at) => [told(at).join(), settingOf[at]])
+      )
+      expect(new Set(settings.values()).size).toBe(settings.size)
+      expect(one).toHaveLength(settings.size)
+      for (const at of places) {
+        expect(settings.get(told(at).join())).toBe(settingOf[at])
+        expect(told(one[settingOf[at]])).toEqual(told(at))
       }
     }
   })

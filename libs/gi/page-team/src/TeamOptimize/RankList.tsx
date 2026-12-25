@@ -198,7 +198,7 @@ const wideColumns = '28px minmax(0, 1fr) minmax(220px, 1fr) 84px'
 
 /**
  * How much of #1's damage an option deals, from nothing to all of it: a bar as long as the share
- * beside it says. It slides to a new length (drawn over, nothing is laid out again).
+ * beside it says. It slides to a new length (its transform alone: nothing is drawn again).
  */
 function ShareBar({
   share,
@@ -224,18 +224,19 @@ function ShareBar({
     >
       <Box
         className="rank-bar"
-        style={{ clipPath: `inset(0 ${hidden} 0 0 round 5px)` }}
+        style={{ transform: `translateX(-${hidden})` }}
         sx={(theme) => ({
           height: '100%',
+          borderRadius: '5px',
           bgcolor:
             tone === 'unmet'
               ? alpha(theme.palette.warning.main, 0.42)
               : alpha(giTokens.parchment, tone === 'best' ? 0.72 : 0.36),
           '@keyframes rankBarGrow': {
-            from: { clipPath: 'inset(0 100% 0 0 round 5px)' },
+            from: { transform: 'translateX(-100%)' },
           },
           animation: `rankBarGrow .5s ${ease.silk} ${Math.min(rank, 8) * 25}ms backwards`,
-          transition: `clip-path ${MOVE_MS}ms ${ease.silk}, background-color .15s`,
+          transition: `transform ${MOVE_MS}ms ${ease.silk}, background-color .15s`,
           [reducedMotion]: { animation: 'none', transition: 'none' },
         })}
       />

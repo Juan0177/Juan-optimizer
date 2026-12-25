@@ -17,7 +17,7 @@ export {
   planInvestments,
 } from './investmentPlan'
 export { investmentWeapon } from './investmentWeapon'
-export { compareTeamKqm, optimizeTeamKqm } from './kqm'
+export { optimizeTeamKqm } from './kqm'
 export {
   kqmArtData,
   kqmArtifactStats,
@@ -44,6 +44,7 @@ export {
   setKqmBuildThreads,
 } from './kqmBuildPool'
 export { backgroundKqmReplay, backgroundTeamReplay } from './kqmReplayClient'
+export { pickTeamKqm, runTeamKqm } from './kqmRunClient'
 export { kqmTeamSensitivity } from './kqmSensitivity'
 export {
   KQM_ER_DEFAULT,

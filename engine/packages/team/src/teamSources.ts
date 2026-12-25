@@ -194,7 +194,7 @@ const finishShared = (all: OptNode[]) =>
 
 /** One team calculation for many buff contexts (`sharedTeam`) */
 export interface SharedTeam
-  extends Pick<TeamDataSelect, 'covers' | 'switches' | 'values'> {
+  extends Pick<TeamDataSelect, 'covers' | 'switches' | 'values' | 'columns'> {
   /** The team with `active` on the field; a conditional that contexts change is a switch in it */
   teamOn: (active: CharacterKey) => Team | undefined
   /** `nodes` read in `data`, folded with one memory: variables and switches stay */
@@ -245,6 +245,7 @@ export function sharedTeam(
     nodes: new WeakMap(),
     covers: select.covers,
     values: select.values,
+    columns: select.columns,
     switches: select.switches,
   }
 }

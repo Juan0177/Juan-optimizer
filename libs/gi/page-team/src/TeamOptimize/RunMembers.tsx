@@ -2,6 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import { alpha, Box, type Theme, useTheme } from '@mui/material'
+import { useState } from 'react'
 import { MemberAvatar } from './MemberAvatar'
 import { DrawnCheck, ease, reducedMotion } from './motion'
 
@@ -28,27 +29,43 @@ export function useElementColor(characterKey: CharacterKey | undefined) {
   return characterKey ? elementColor(theme, characterKey) : giTokens.parchment
 }
 
-/** The searched member's colour, glowing in from the bar's edge (it fades into the next one's) */
+const GLOW_SHAPE =
+  'radial-gradient(90% 160% at 0% 50%, #000, rgba(0, 0, 0, 0) 60%)'
+
+/**
+ * The searched member's colour, glowing in from the bar's edge as the last one's goes out (their
+ * opacity alone: a colour that changes would be drawn on every frame of a run)
+ */
 export function RunGlow({ color }: { color: string }) {
-  const shape =
-    'radial-gradient(90% 160% at 0% 50%, #000, rgba(0, 0, 0, 0) 60%)'
+  const [glow, setGlow] = useState<{ color: string; last?: string }>({ color })
+  if (glow.color !== color) setGlow({ color, last: glow.color })
   return (
-    <Box
-      aria-hidden
-      sx={{
-        position: 'absolute',
-        inset: 0,
-        zIndex: -1,
-        pointerEvents: 'none',
-        WebkitMask: shape,
-        mask: shape,
-        bgcolor: alpha(color, 0.13),
-        transition: 'background-color .6s',
-        '@keyframes runGlowIn': { from: { opacity: 0 }, to: { opacity: 1 } },
-        animation: 'runGlowIn .6s ease both',
-        [reducedMotion]: { animation: 'none', transition: 'none' },
-      }}
-    />
+    <>
+      {[glow.last, color].map(
+        (tone, i) =>
+          tone && (
+            <Box
+              key={`${tone}${i}`}
+              aria-hidden
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: -1,
+                pointerEvents: 'none',
+                WebkitMask: GLOW_SHAPE,
+                mask: GLOW_SHAPE,
+                bgcolor: alpha(tone, 0.13),
+                '@keyframes runGlowIn': { from: { opacity: 0 } },
+                '@keyframes runGlowOut': { to: { opacity: 0 } },
+                animation: `${i ? 'runGlowIn' : 'runGlowOut'} .6s ease both`,
+                [reducedMotion]: i
+                  ? { animation: 'none' }
+                  : { display: 'none' },
+              }}
+            />
+          )
+      )}
+    </>
   )
 }
 

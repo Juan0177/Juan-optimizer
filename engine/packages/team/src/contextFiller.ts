@@ -1,6 +1,6 @@
 import type { FormulaTape } from '@genshin-optimizer/gi/wr'
-import { grown, TapeFiller } from '@genshin-optimizer/gi/wr'
-import type { CountingBuffs, PlannedContext } from './buffSwitches'
+import { TapeFiller } from '@genshin-optimizer/gi/wr'
+import type { PlayContexts, SwitchColumn } from './buffSwitches'
 import type { FormulaPart } from './teamProgramPlay'
 import { isPart } from './teamProgramPlay'
 
@@ -10,11 +10,6 @@ export interface FormulasInContexts {
   parts: readonly FormulaPart[]
   /** The setting of each context they are in, by its slot (`settingOf`) */
   settings: readonly number[]
-}
-
-const sameNumbers = (a: Int16Array, b: Int16Array) => {
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
-  return true
 }
 
 /** The parts that some formulas take of their contexts alone (not `nested`), numbered */
@@ -48,60 +43,49 @@ export function contextFiller(
   from: FormulaTape,
   to: FormulaTape,
   formulas: ArrayLike<number>,
-  /** The buffs' switches by name (undefined: another read), and what they are in a context */
+  /** The buffs' switches by name (undefined: another read), and what they are in the contexts */
   numberOf: (name: string) => number | undefined,
-  tell: CountingBuffs['tell'],
+  columnOf: (number: number) => SwitchColumn,
+  settingsBy: PlayContexts['settingsBy'],
   /** What the reads that stay are called in `to` */
   rename?: (name: string) => string
 ) {
-  const switches: number[] = []
-  /** Where the switches and the parts are among the reads that change */
+  /** The switches that are not the same in all contexts */
+  const switches: SwitchColumn[] = []
+  /** Where they and the parts are among the reads that change */
   const switchesAt: number[] = []
   const partsAt: number[] = []
   let changing = 0
   const filler = new TapeFiller(from, to, (name) => {
     const number = numberOf(name)
     if (number !== undefined) {
-      switches.push(number)
+      const column = columnOf(number)
+      if (typeof column.values === 'number') return false
+      switches.push(column)
       switchesAt.push(changing++)
     } else if (isPart(name)) partsAt[Number(name.slice(1))] = changing++
     else return false
     return true
   })
+  filler.fill((name) => {
+    const number = numberOf(name)
+    const values = number === undefined ? undefined : columnOf(number).values
+    return typeof values === 'number' ? values : undefined
+  })
   if (rename) filler.rename(rename)
 
-  /** What the switches are in some contexts: alike in all of them */
-  const settings: Int16Array[] = []
-  const byHash = new Map<number, number[]>()
-  /** By context: its setting and 1 (0: not told yet) */
-  let settingOfContext = new Int32Array(256)
-  const values = new Int16Array(switches.length)
-  const settingOf = (context: PlannedContext): number => {
-    if (context.id >= settingOfContext.length)
-      settingOfContext = grown(settingOfContext, context.id + 1)
-    const known = settingOfContext[context.id]
-    if (known) return known - 1
-    tell(context, switches, values)
-    let hash = 0
-    for (let i = 0; i < values.length; i++) {
-      hash = Math.imul(hash ^ values[i], 0x9e3779b1)
-      hash ^= hash >>> 15
-    }
-    const alike = byHash.get(hash) ?? []
-    let setting = alike.find((i) => sameNumbers(settings[i], values))
-    if (setting === undefined) {
-      setting = settings.push(values.slice()) - 1
-      alike.push(setting)
-      byHash.set(hash, alike)
-    }
-    settingOfContext[context.id] = setting + 1
-    return setting
-  }
+  const { settingOf, contexts } = settingsBy(switches)
+  /** What the switches are in each setting (told as it is needed) */
+  const told: Int16Array[] = []
+  const settingValues = (setting: number) =>
+    (told[setting] ??= Int16Array.from(switches, ({ values }) =>
+      typeof values === 'number' ? values : values[contexts[setting]]
+    ))
 
   const constants: number[] = []
   const steps = new Int32Array(changing)
   const enter = (setting: number, parts: readonly number[] = []) => {
-    const own = settings[setting]
+    const own = settingValues(setting)
     steps.fill(-1)
     for (let i = 0; i < own.length; i++)
       steps[switchesAt[i]] = constants[own[i]] ??= to.constant(own[i])
@@ -110,28 +94,27 @@ export function contextFiller(
     filler.enter(steps)
   }
   const copy = (formula: number) => filler.copy(formulas[formula])
-  /** The settings in an order that has those nearly alike one after another */
-  const inOrder = () =>
-    settings
-      .map((_, i) => i)
-      .sort((a, b) => {
-        const [own, other] = [settings[a], settings[b]]
-        for (let i = 0; i < own.length; i++)
-          if (own[i] !== other[i]) return own[i] - other[i]
-        return 0
-      })
+  /** These settings in an order that has those nearly alike one after another */
+  const inOrder = (settings: Iterable<number>) =>
+    [...settings].sort((a, b) => {
+      const [own, other] = [settingValues(a), settingValues(b)]
+      for (let i = 0; i < own.length; i++)
+        if (own[i] !== other[i]) return own[i] - other[i]
+      return 0
+    })
   return {
-    settingOf,
+    settingOf: (context: number) => settingOf[context],
     /** These in their settings, with their parts filled in (little is copied twice) */
     copy(all: readonly FormulasInContexts[]): number[][] {
-      const order = inOrder()
+      const order = inOrder(new Set(all.flatMap(({ settings }) => settings)))
       const { steps: partSteps, numbersOf } = partsOf(all)
       const count = partSteps.length
       /** By setting and part: its copy there and 1 (0: not wanted, -1: wanted) */
-      const parts = new Int32Array(settings.length * count)
-      const bySetting: number[][] = settings.map(() => [])
+      const parts = new Int32Array(contexts.length * count)
+      const bySetting: number[][] = []
       all.forEach(({ parts: own, settings }, i) => {
-        bySetting[settings[0]].push(i)
+        const alike = (bySetting[settings[0]] ??= [])
+        alike.push(i)
         const numbers = numbersOf(own)
         for (let j = 0; j < own.length; j++)
           if (numbers[j] >= 0)
@@ -145,7 +128,7 @@ export function contextFiller(
         }
       const copied: number[][] = []
       for (const setting of order)
-        for (const i of bySetting[setting]) {
+        for (const i of bySetting[setting] ?? []) {
           const { formulas, parts: own, settings } = all[i]
           const numbers = numbersOf(own)
           const filled: number[] = []

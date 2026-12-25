@@ -461,9 +461,15 @@ export interface BuffContext {
   states: readonly (BuffRef & { value: string })[]
 }
 const inOrder = (numbers: number[]) => numbers.sort((a, b) => a - b).join()
+const excludedKeys = new WeakMap<BuffContext['excluded'], string>()
 /** `buffContextKey`'s first half: the buffs that are off */
-export const excludedKey = (excluded: BuffContext['excluded']) =>
-  inOrder(excluded.map(buffNumber))
+export function excludedKey(excluded: BuffContext['excluded']): string {
+  if (!excluded.length) return ''
+  let key = excludedKeys.get(excluded)
+  if (key === undefined)
+    excludedKeys.set(excluded, (key = inOrder(excluded.map(buffNumber))))
+  return key
+}
 const stateKeys = new WeakMap<BuffContext['states'], string>()
 /** `buffContextKey`'s second half: the buffs in another state */
 export function statesKey(states: BuffContext['states']): string {

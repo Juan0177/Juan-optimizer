@@ -17,7 +17,7 @@ import {
 } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
 import { MAIN_VALUES, pick, rng } from '../tests/customRollsOracle.js'
-import { analyzeKqmFormula } from './analyze.js'
+import { analyzeKqmFormula } from '../tests/proofs.js'
 import type { KqmMains, KqmSets } from './pieces.js'
 import { kqmStatValues } from './pieces.js'
 import { kqmProblem, scoreAt } from './problem.js'

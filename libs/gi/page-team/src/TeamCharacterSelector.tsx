@@ -343,7 +343,11 @@ function KqmTabIcon({
           defaultValue: 'KQM builds running: {{percent}}%',
           percent,
         })}
-        sx={{ color: 'primary.main' }}
+        sx={{
+          color: 'primary.main',
+          // (1% a step: easing each would draw the page on every frame of a run)
+          '& .MuiCircularProgress-circleDeterminate': { transition: 'none' },
+        }}
       />
     </Box>
   )

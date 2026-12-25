@@ -4,9 +4,8 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   backgroundKqmReplay,
-  kqmBuildWorkers,
   kqmResultStandardChanged,
-  optimizeTeamKqm,
+  runTeamKqm,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   createLiveProgress,
@@ -216,13 +215,11 @@ interface KqmJob {
   state: Extract<KqmRunState, { type: 'running' }>
   cancelled: boolean
   line: ReturnType<typeof followProgress>
-  closeReplay?: () => void
 }
 const cancelJob = (job: KqmJob | undefined) => {
   if (!job) return
   job.cancelled = true
   job.line.stop()
-  job.closeReplay?.()
 }
 const jobs = new Map<string, KqmJob>()
 const runListeners = new Map<string, Set<() => void>>()
@@ -463,7 +460,8 @@ function kqmReplayArgs(
   }
 }
 
-export function kqmBackgroundReplayOf(
+/** The team's written rotation as its KQM builds play it; nothing written: undefined */
+export function kqmWrittenRotation(
   database: ArtCharDatabase,
   gender: GenderKey,
   i18n: i18n,
@@ -475,8 +473,7 @@ export function kqmBackgroundReplayOf(
     | Pick<
         ReturnType<typeof kqmRotationReplayOptions>,
         'text' | 'opener' | 'timing' | 'frameData'
-      >,
-  shareBuilders = false
+      >
 ) {
   try {
     const options = {
@@ -492,13 +489,31 @@ export function kqmBackgroundReplayOf(
       ),
       ...(typeof draft === 'object' && draft),
     }
-    return options.text.trim()
-      ? backgroundKqmReplay(options, shareBuilders)
-      : undefined
+    return options.text.trim() ? options : undefined
   } catch (e) {
     console.error(e)
     return undefined
   }
+}
+
+export function kqmBackgroundReplayOf(
+  database: ArtCharDatabase,
+  gender: GenderKey,
+  i18n: i18n,
+  teamId: string,
+  teamOpt: TeamOpt,
+  draft?: Parameters<typeof kqmWrittenRotation>[5],
+  shareBuilders = false
+) {
+  const rotation = kqmWrittenRotation(
+    database,
+    gender,
+    i18n,
+    teamId,
+    teamOpt,
+    draft
+  )
+  return rotation && backgroundKqmReplay(rotation, shareBuilders)
 }
 
 /** Runs KQM theorycrafting for a team, in the background of whichever page is shown */
@@ -570,27 +585,15 @@ export async function startKqmRun(
   }
   // (the running state paints before the first problem is built; a hidden page goes on at once)
   await nextPaint()
-  let player: ReturnType<typeof kqmBackgroundReplayOf>
   try {
     if (isCancelled()) return end()
-    player = kqmBackgroundReplayOf(
-      database,
-      gender,
-      i18n,
-      teamId,
-      teamOpt,
-      undefined,
-      true
-    )
-    job.closeReplay = player?.close
-    const result = await optimizeTeamKqm({
-      builders: kqmBuildWorkers,
+    const result = await runTeamKqm({
       database,
       teamId,
       gender,
       teamOpt,
-      replay: player?.replay,
       attackStates,
+      rotation: kqmWrittenRotation(database, gender, i18n, teamId, teamOpt),
       isCancelled,
       onStep: job.line.onStep,
       onEarly: (early) => {
@@ -610,8 +613,6 @@ export async function startKqmRun(
     if (e instanceof TeamOptCancelled) return end()
     console.error(e)
     end({ type: 'error', message: String((e as Error)?.message ?? e) })
-  } finally {
-    player?.close()
   }
 }
 
@@ -763,7 +764,7 @@ export function useKqmRunning(teamId: string) {
   return useSyncExternalStore(subscribe, () => jobs.has(key))
 }
 
-/** A KQM mode run of the team (`optimizeTeamKqm`): its state, start, cancel and discard */
+/** A KQM mode run of the team (`runTeamKqm`): its state, start, cancel and discard */
 export function useKqmRun(teamId: string) {
   const database = useDatabase()
   const key = teamRunKey(database, teamId)

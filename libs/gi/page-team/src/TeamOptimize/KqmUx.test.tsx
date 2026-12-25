@@ -348,8 +348,9 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
       }))
     ),
   ],
-  compareTeamKqm: mocks.compare,
+  pickTeamKqm: mocks.compare,
   optimizeTeamKqm: mocks.optimize,
+  runTeamKqm: mocks.optimize,
 }))
 vi.mock('@genshin-optimizer/engine/optimizers/rotation', () => ({
   allRotationEdits: { order: true, visits: true, attacks: true, actions: true },

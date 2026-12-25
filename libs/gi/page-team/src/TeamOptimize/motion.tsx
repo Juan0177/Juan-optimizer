@@ -1,7 +1,7 @@
 /**
  * Motion shared by the Team optimize and KQM tabs (see DESIGN.md): the curves, the press, the
  * pointer's light on a tile, numbers that roll to their new value, and the run's progress beam.
- * CSS and requestAnimationFrame only: frames write to the DOM directly, never through React state.
+ * CSS, and figures written to the DOM directly: never through React state.
  */
 import { giTokens, isHolidaySeason } from '@genshin-optimizer/gi/theme'
 import { alpha, Box } from '@mui/material'
@@ -127,8 +127,34 @@ export const workingSx = {
 } as const
 
 /**
+ * Rolling figures are written together, this often: each time the page is laid out and drawn again,
+ * and while a run goes on (they roll all the time then) its work waits for that
+ */
+const FIGURES_MS = 60
+const rolling = new Set<(now: number) => void>()
+let writing: ReturnType<typeof setTimeout> | undefined
+function writeFigures() {
+  writing = undefined
+  const now = performance.now()
+  for (const write of [...rolling]) write(now)
+  if (rolling.size) writing = setTimeout(writeFigures, FIGURES_MS)
+}
+/** Calls `write` with the other figures' until it is stopped */
+function roll(write: (now: number) => void) {
+  rolling.add(write)
+  writing ??= setTimeout(writeFigures, FIGURES_MS)
+  return () => {
+    rolling.delete(write)
+  }
+}
+/** (the same text again would lay the page out for nothing) */
+const setText = (el: HTMLElement, text: string) => {
+  if (el.textContent !== text) el.textContent = text
+}
+
+/**
  * `value`, formatted, rolling from the value it showed before (or from `from` the first time) to
- * the new one. The frames write the text directly: nothing re-renders while it rolls.
+ * the new one. Its text is written directly: nothing re-renders while it rolls.
  */
 export function AnimatedNumber({
   value,
@@ -167,20 +193,18 @@ export function AnimatedNumber({
       return undefined
     }
     const began = performance.now()
-    let frame = 0
-    const step = (now: number) => {
-      // (a frame may be from before the change)
-      const k = Math.max(0, Math.min(1, (now - began) / duration))
+    const stop = roll((now) => {
+      const k = Math.min(1, (now - began) / duration)
       const v = start + (value - start) * (1 - (1 - k) ** 3)
       shown.current = v
-      el.textContent = latestFormat.current(k < 1 ? v : value)
-      if (k < 1) frame = requestAnimationFrame(step)
-      else if (ghost.current) ghost.current.textContent = ''
-    }
-    el.textContent = latestFormat.current(start)
-    if (ghost.current) ghost.current.textContent = latestFormat.current(start)
-    frame = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(frame)
+      setText(el, latestFormat.current(k < 1 ? v : value))
+      if (k < 1) return
+      if (ghost.current) setText(ghost.current, '')
+      stop()
+    })
+    setText(el, latestFormat.current(start))
+    if (ghost.current) setText(ghost.current, latestFormat.current(start))
+    return stop
   }, [value, duration])
   const text = format(value)
   if (!reserve) return <span ref={ref}>{text}</span>
@@ -382,7 +406,7 @@ export function Elapsed({
   useEffect(() => {
     const timer = setInterval(() => {
       if (ref.current)
-        ref.current.textContent = latestFormat.current(seconds(startTime))
+        setText(ref.current, latestFormat.current(seconds(startTime)))
     }, 250)
     return () => clearInterval(timer)
   }, [startTime])
@@ -390,8 +414,8 @@ export function Elapsed({
 }
 
 /**
- * The run's progress along the foot of its bar: `value` (0 to 1) eased in on every frame towards
- * the latest figure, a light running along what is done; without a value, a light sweeping across
+ * The run's progress along the foot of its bar: `value` (0 to 1) eased in towards the latest
+ * figure, a light running along what is done; without a value, a light sweeping across
  */
 export function ProgressBeam({
   value,
@@ -400,35 +424,7 @@ export function ProgressBeam({
   value?: number
   color?: string
 }) {
-  const bar = useRef<HTMLDivElement>(null)
-  const target = useRef(value ?? 0)
-  const current = useRef(value ?? 0)
-  const frame = useRef(0)
-  target.current = Math.max(0, Math.min(1, value ?? 0))
-  const determinate = value !== undefined
-  useEffect(() => {
-    if (!determinate) return undefined
-    const paint = () => {
-      const el = bar.current
-      if (el) el.style.transform = `scaleX(${current.current})`
-    }
-    if (prefersReducedMotion()) {
-      current.current = target.current
-      paint()
-      return undefined
-    }
-    const tick = () => {
-      const gap = target.current - current.current
-      current.current =
-        Math.abs(gap) < 0.0005 ? target.current : current.current + gap * 0.12
-      paint()
-      frame.current =
-        current.current === target.current ? 0 : requestAnimationFrame(tick)
-    }
-    if (!frame.current) frame.current = requestAnimationFrame(tick)
-    return undefined
-  })
-  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+  const share = Math.max(0, Math.min(1, value ?? 0))
   return (
     <Box
       aria-hidden
@@ -443,10 +439,9 @@ export function ProgressBeam({
         pointerEvents: 'none',
       }}
     >
-      {determinate ? (
+      {value !== undefined ? (
         <Box
-          ref={bar}
-          style={{ transform: `scaleX(${current.current})` }}
+          style={{ transform: `scaleX(${share})` }}
           sx={{
             position: 'absolute',
             inset: 0,
@@ -454,7 +449,8 @@ export function ProgressBeam({
             transformOrigin: 'left',
             bgcolor: alpha(color, 0.85),
             boxShadow: `0 0 10px ${alpha(color, 0.6)}`,
-            transition: 'background-color .4s',
+            // (its transform alone: that moves smoothly however busy the page is)
+            transition: `transform .5s ${ease.silk}`,
             // the light running along what is done
             '&::after': {
               content: '""',
@@ -469,7 +465,10 @@ export function ProgressBeam({
               from: { transform: 'translateX(-100%)' },
               to: { transform: 'translateX(340%)' },
             },
-            [reducedMotion]: { '&::after': { display: 'none' } },
+            [reducedMotion]: {
+              transition: 'none',
+              '&::after': { display: 'none' },
+            },
           }}
         />
       ) : (
