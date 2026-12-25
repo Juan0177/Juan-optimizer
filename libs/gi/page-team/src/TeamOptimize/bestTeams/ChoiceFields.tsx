@@ -35,9 +35,11 @@ export function MainField({
     return clamped
       ? t('bestTeams.mainRollsClamped', { n, raw: Math.round(raw) })
       : t(
-          mainBuild === 'team'
-            ? 'bestTeams.mainRollsTeam'
-            : 'bestTeams.mainRolls',
+          mainBuild === 'tc'
+            ? 'bestTeams.mainRollsTc'
+            : mainBuild === 'team'
+              ? 'bestTeams.mainRollsTeam'
+              : 'bestTeams.mainRolls',
           { n }
         )
   }

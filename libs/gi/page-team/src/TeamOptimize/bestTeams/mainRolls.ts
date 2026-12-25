@@ -9,7 +9,11 @@ import {
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamEnemy } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  ICachedArtifact,
+  TeamEnemy,
+} from '@genshin-optimizer/gi/db'
 import { releaseKqmWorkers } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import type { SearchSetting } from './candidateTeam'
@@ -24,7 +28,7 @@ import {
 } from './rotationFor'
 import type { RotationLibrary } from './rotationLibrary'
 import type { MainRolls } from './usefulRolls'
-import { mainUsefulRolls, usefulSubstats } from './usefulRolls'
+import { mainUsefulRolls, tcSubstats, usefulSubstats } from './usefulRolls'
 
 /** How many of the main's own rotations are tried for one that gives it damage */
 const ROTATIONS_TRIED = 3
@@ -121,8 +125,8 @@ function* bestRotations(
 }
 
 /**
- * The main's useful rolls for a search opened from this team and tab, on the real build the search
- * gives it (`memberSource`): what counts by its damage in the open team's rotation, Energy
+ * The main's useful rolls for a search opened from this team and tab, on the build of its own (real,
+ * or a TC one saved) the search gives it (`memberSource`): what counts by its damage in the open team's rotation, Energy
  * Recharge up to what it needs there; where the open team tells nothing, by the main's best
  * rotation. Undefined when it has no complete build, or no rotation gives it damage: the selector
  * then has no "as the main" to offer.
@@ -151,7 +155,21 @@ export async function searchMainRolls({
   const snapshot = searchSnapshot(database, openTeamId, kqmTab)
   const source = memberSource(snapshot, main, openTeamId)
   if (source.kind === 'tc') return undefined
-  const arts = source.artifactIds.map((id) => snapshot.arts.get(id))
+  const { buildTcId } = source
+  // (stat totals typed in hold no rolls to count)
+  if (buildTcId && snapshot.buildTcs.get(buildTcId)?.directStats)
+    return undefined
+  // (a TC build's substats are the whole build's: on one piece)
+  const arts = buildTcId
+    ? [
+        {
+          slotKey: 'flower',
+          mainStatKey: 'hp',
+          rarity: 5,
+          substats: tcSubstats(snapshot, buildTcId),
+        } as unknown as ICachedArtifact,
+      ]
+    : source.artifactIds.map((id) => snapshot.arts.get(id))
   const artifacts = objKeyMap(allArtifactSlotKeys, (slot) =>
     arts.find((a) => a?.slotKey === slot)
   )
@@ -203,12 +221,16 @@ function enteredUse(
 ): MainUse {
   const teamOpt = tabTeamOpt(work, openTeamId, kqmTab)
   // (the build the search gives it: the gear worn where a TC build is chosen)
-  if (memberSource(work, main, openTeamId).kind === 'own')
+  const source = memberSource(work, main, openTeamId)
+  if (source.kind === 'own')
     work.teams.set(openTeamId, (team) => {
       const datum = team.loadoutData.find(
         (d) => d && work.teamChars.get(d.teamCharId)?.key === main
       )
-      if (datum?.buildType === 'tc') datum.buildType = 'equipped'
+      if (datum && source.buildTcId) {
+        datum.buildType = 'tc'
+        datum.buildTcId = source.buildTcId
+      } else if (datum?.buildType === 'tc') datum.buildType = 'equipped'
     })
   return { useful: usefulSubstats(work, openTeamId, gender, teamOpt, main) }
 }

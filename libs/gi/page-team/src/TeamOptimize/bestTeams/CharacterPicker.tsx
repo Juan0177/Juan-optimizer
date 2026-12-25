@@ -45,8 +45,10 @@ import { SourceChip } from './SourceChip'
 export interface PickerCharacter {
   characterKey: CharacterKey
   name: string
-  /** It joins with its real build; else it gets a TC build */
+  /** It joins with a build of its own; else it gets a TC build */
   built: boolean
+  /** That build is a TC one the user has saved */
+  savedTc?: boolean
   /** Its own, or KQM's when not owned */
   constellation: number
 }
@@ -277,6 +279,7 @@ const Tile = memo(function Tile({
   characterKey,
   name,
   built,
+  savedTc,
   on,
   locked,
   lockable,
@@ -336,7 +339,7 @@ const Tile = memo(function Tile({
         data-part="tile"
         tabIndex={stop && !atLock && !atConstellation ? 0 : -1}
         aria-pressed={on}
-        aria-label={`${name}, ${t(built ? 'bestTeams.build' : 'bestTeams.tc')}`}
+        aria-label={`${name}, ${t(savedTc ? 'bestTeams.savedTc' : built ? 'bestTeams.build' : 'bestTeams.tc')}`}
         onClick={() => onToggle(characterKey)}
         sx={{
           ...quickSx,
@@ -372,7 +375,7 @@ const Tile = memo(function Tile({
             {built && (
               <>
                 {element}
-                <SourceChip own />
+                <SourceChip own saved={savedTc} />
                 <Box
                   component="span"
                   sx={{ fontSize: 11, color: 'text.secondary', ...numSx }}

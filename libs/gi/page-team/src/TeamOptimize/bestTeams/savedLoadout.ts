@@ -7,8 +7,14 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamCharacter } from '@genshin-optimizer/gi/db'
 
-/** Whether a member's build is the gear its character wears */
-function onWornGear(database: ArtCharDatabase, member: TeamOptMember) {
+/** Whether a member's build is the gear its character wears, or the TC build it plays with */
+function onWornGear(
+  database: ArtCharDatabase,
+  member: TeamOptMember,
+  buildTcId: string | undefined
+) {
+  if (buildTcId)
+    return member.isTc && member.loadoutDatum.buildTcId === buildTcId
   const char = database.chars.get(member.characterKey)
   return (
     !!char &&
@@ -31,7 +37,9 @@ function onWornGear(database: ArtCharDatabase, member: TeamOptMember) {
 export function savedLoadout(
   database: ArtCharDatabase,
   characterKey: CharacterKey,
-  openTeamId: string
+  openTeamId: string,
+  /** Of a member that plays with a TC build the user has saved: a loadout on that build first */
+  buildTcId?: string
 ): { teamChar: TeamCharacter; team?: string } | undefined {
   const memberIn = (teamId: string) =>
     teamOptMembers(database, teamId).find(
@@ -51,7 +59,8 @@ export function savedLoadout(
       return member ? [{ member, team: database.teams.get(id)?.name }] : []
     })
   const found =
-    others.find(({ member }) => onWornGear(database, member)) ?? others[0]
+    others.find(({ member }) => onWornGear(database, member, buildTcId)) ??
+    others[0]
   if (found)
     return {
       teamChar: found.member.teamChar,

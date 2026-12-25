@@ -3,6 +3,8 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-25 16:13 +00:00 · pending · team: from no Energy the first rotation never has a Burst nor waits for one, a written opener's too (`withoutOpeningBursts`): a "while" waiting for a Burst is left out, and the Energy timeline starts with that rotation.
+- 2026-12-25 16:13 +00:00 · pending · fight: the Glacial Wolf's ward counts the first rotation's own Swirls (`FightCycle.opening`), the loop from its end.
 - 2026-12-25 15:43 +00:00 · pending · fight: the Battle-Hardened Glacial Wolf's fight (`bosses/wolf.ts`): its spirit's ward, worn down by the rotation's Pyro and Electro Swirls (`FightCycle.swirls`), its backlash and paralysis.
 - 2026-12-25 15:43 +00:00 · pending · sim: a Swirl's marker carries the durability it spreads (`SimHit.spread`), once per 0.1 s and element.
 - 2026-12-25 20:58 +05:30 · a6481290 · optimizers/rotation: a rotation search is one climb from several starts at once (`rotationClimb.ts`): each play goes to the change that promises most, judged by what it did to the rotations its own comes from, by what changes of its sort gained so far and by several put together (`rotationGains.ts`, `rotationMerge.ts`). A loop played from one visit is not played again from another (`rotationLoop.ts`), and a rotation counts only once it holds at other swap times. It was rounds of every kind of change in turn (`rotationVerify.ts` is gone). From the published rotations of 12 teams it gains 5.3% within 10 s on 8 threads and 6.3% within 30 s; it was 3.0% and 6.3%.

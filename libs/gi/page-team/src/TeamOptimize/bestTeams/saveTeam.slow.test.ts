@@ -6,10 +6,16 @@ import {
   evaluateTeamRotation,
   teamOptCurrentSettings,
 } from '@genshin-optimizer/engine/optimizers/team'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import type {
+  ArtifactSetKey,
+  CharacterKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import {
   defaultTeamOptKqm,
+  initCharTC,
   initTeamOpt,
   TEAM_OPT_MAX_ATTACKS,
 } from '@genshin-optimizer/gi/db'
@@ -19,6 +25,8 @@ import { applySavedRotationAsync } from '../rotationReplay'
 import { kqmRotationId } from '../rotationStore'
 import { kqmBackgroundReplayOf } from '../useKqmRun'
 import { tabTeamOpt } from './candidateTeam'
+import { searchMainRolls } from './mainRolls'
+import { memberGear } from './memberGear'
 import { saveBestTeam } from './saveTeam'
 import type { FindBestTeamsArgs } from './search'
 import { findBestTeams } from './search'
@@ -48,7 +56,9 @@ async function searchAndSave(
   real: CharacterKey[],
   kqm = false,
   setUp: (database: ArtCharDatabase, teamId: string) => void = () => {},
-  constellations?: FindBestTeamsArgs['constellations']
+  constellations?: FindBestTeamsArgs['constellations'],
+  /** Those on a TC build the user saved */
+  savedTcs: CharacterKey[] = []
 ) {
   const { database, team } = testDatabase()
   for (const k of real) built(database, k)
@@ -72,7 +82,9 @@ async function searchAndSave(
   })
   const row = rows[0]!
   expect(row.stage).toBe('full')
-  expect(members.filter((k) => row.sources[k]!.kind === 'own')).toEqual(real)
+  expect(members.filter((k) => row.sources[k]!.kind === 'own')).toEqual(
+    members.filter((k) => real.includes(k) || savedTcs.includes(k))
+  )
   const teamId = await saveBestTeam(database, row, {
     name: 'Saved',
     openTeamId,
@@ -98,6 +110,62 @@ async function searchAndSave(
 
 it('with one TC member', async () => {
   await searchAndSave(HU_TAO, TEXT, ['HuTao', 'Yelan', 'Xingqiu'])
+})
+
+it('with TC builds the user saved: used as they are, the main’s rolls counted from its own', async () => {
+  let ids: string[] = []
+  const { database, teamId, row } = await searchAndSave(
+    HU_TAO,
+    TEXT,
+    ['Yelan'],
+    false,
+    (db) => {
+      const save = (
+        key: CharacterKey,
+        weapon: WeaponKey,
+        set: ArtifactSetKey
+      ) => {
+        const tc = initCharTC(key, weapon)
+        tc.weapon = { key: weapon, level: 90, ascension: 6, refinement: 5 }
+        tc.artifact.sets = { [set]: 4 }
+        Object.assign(tc.artifact.substats.stats, {
+          critRate_: 40,
+          critDMG_: 60,
+          enerRech_: 60,
+        })
+        return db.buildTcs.new({ ...tc, name: 'mine' })
+      }
+      ids = [
+        save('HuTao', 'DragonsBane', 'CrimsonWitchOfFlames'),
+        save('Xingqiu', 'SacrificialSword', 'EmblemOfSeveredFate'),
+      ]
+    },
+    undefined,
+    ['HuTao', 'Xingqiu']
+  )
+  const used = teamOptMembers(database, teamId).map((m) => [
+    m.characterKey,
+    m.loadoutDatum.buildType,
+    m.loadoutDatum.buildTcId,
+  ])
+  expect(used).toContainEqual(['HuTao', 'tc', ids[0]])
+  expect(used).toContainEqual(['Xingqiu', 'tc', ids[1]])
+  expect(memberGear(database, row, 'HuTao', '')).toMatchObject({
+    weapon: { key: 'DragonsBane', refinement: 5 },
+    sets: [['CrimsonWitchOfFlames', 4]],
+  })
+  const rolls = await searchMainRolls({
+    database,
+    openTeamId: '',
+    kqmTab: false,
+    main: 'HuTao',
+    library: libraryOf(entry(HU_TAO, TEXT)),
+    ...testNames(),
+  })
+  // (40 / 3.31 + 60 / 6.62 = 21.2 and the Energy Recharge she needs)
+  console.info('main rolls', rolls)
+  expect(rolls!.raw).toBeGreaterThan(20)
+  expect(rolls!.raw).toBeLessThan(33)
 })
 
 it('with three TC members', async () => {

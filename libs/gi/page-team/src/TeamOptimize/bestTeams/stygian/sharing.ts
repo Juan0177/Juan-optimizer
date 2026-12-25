@@ -29,10 +29,10 @@ export const timedTeam = (
   id: teamId(row.members[0]!, row.members),
   main: row.members[0]!,
   characters: row.members.map(charKeyToLocCharKey),
-  gear: Object.values(row.gear).flatMap(({ weaponId, artifactIds }) => [
-    weaponId,
-    ...artifactIds,
-  ]),
+  // (a saved TC build wears nothing)
+  gear: Object.values(row.gear)
+    .flatMap(({ weaponId, artifactIds }) => [weaponId, ...artifactIds])
+    .filter((id) => id),
   seconds,
   full,
   erShort: row.erShort.length > 0,
@@ -48,7 +48,7 @@ export const wornWeapons = (
   ...new Set(
     characters.flatMap((key) => {
       const source = memberSource(database, key)
-      return source.kind === 'own' ? [source.weaponId] : []
+      return source.kind === 'own' && source.weaponId ? [source.weaponId] : []
     })
   ),
 ]

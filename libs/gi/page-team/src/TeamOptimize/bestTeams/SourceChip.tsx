@@ -4,9 +4,10 @@ import { alpha, Box } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { numSx } from '../ui'
 
-/** A real build: a filled chip. A TC build: a dashed outline, with its rolls once it is made */
+/** A real build, or a TC one the user has saved: a filled chip. A TC build: a dashed outline, with its rolls once it is made */
 export function SourceChip({
   own,
+  saved,
   changed,
   rolls,
   constellation,
@@ -14,6 +15,8 @@ export function SourceChip({
   brief,
 }: {
   own: boolean
+  /** Its own is a TC build the user has saved */
+  saved?: boolean
   /** Its build may have changed since: nothing is said of it */
   changed?: boolean
   rolls?: { rolls: number; asked: number }
@@ -36,7 +39,7 @@ export function SourceChip({
         own
           ? changed
             ? undefined
-            : t('bestTeams.buildTip')
+            : t(saved ? 'bestTeams.savedTcTip' : 'bestTeams.buildTip')
           : whole && t('bestTeams.tcOfTip', whole)
       }
       sx={{
@@ -64,7 +67,7 @@ export function SourceChip({
       }}
     >
       {own
-        ? t('bestTeams.build')
+        ? t(saved ? 'bestTeams.savedTc' : 'bestTeams.build')
         : whole
           ? t('bestTeams.tcOf', whole)
           : !brief && t('bestTeams.tc')}

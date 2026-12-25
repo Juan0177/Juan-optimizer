@@ -109,8 +109,12 @@ export function dataStamp(database: ArtCharDatabase, teamId: string): string {
                 key,
                 playedLoadout(
                   key,
-                  savedLoadout(database, key, teamId)?.teamChar
+                  savedLoadout(database, key, teamId, source.buildTcId)
+                    ?.teamChar
                 ),
+                ...(source.buildTcId
+                  ? [source.buildTcId, database.buildTcs.get(source.buildTcId)]
+                  : []),
               ]
         }),
         writtenRotationOf(database, teamId),

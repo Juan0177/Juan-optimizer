@@ -88,6 +88,8 @@ export interface FightCycle {
   cryoHits: [number, number][]
   /** Its Pyro and Electro Swirls: [seconds, element, the durability each spreads around the enemy] */
   swirls?: [number, 'pyro' | 'electro', number][]
+  /** The first rotation from no Energy, before the loop: its length and Swirls */
+  opening?: Pick<FightCycle, 'seconds' | 'swirls'>
 }
 
 /** A played rotation's damage over its time (`FightTeam.damageTimes`) */

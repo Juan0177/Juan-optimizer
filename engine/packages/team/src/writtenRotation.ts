@@ -152,7 +152,48 @@ export type SimTeam = {
   gear: TeamGear
 }
 
-/** Automatic opener when only a repeat was written. */
+/** A gcsim condition that waits for a Burst or for Energy ("!.furina.burst.ready") */
+const WAITS_FOR_BURST = /!\s*\(?\s*\.\w+\.burst\.ready|\.energy\b/
+
+/**
+ * juanlab: the "{while …}" blocks that would never end without the Bursts: one that waits for a Burst
+ * is left out, one with a Burst in it plays a single round
+ */
+function withoutBurstLoops(steps: RotationStep[]): RotationStep[] {
+  const once = new Set<number>()
+  const visit = (a: RotationAction) => {
+    if (a.kind === 'burst')
+      for (const b of a.blocks ?? []) if (b.loop) once.add(b.id)
+    a.otherwise?.forEach(visit)
+  }
+  for (const step of steps) step.actions.forEach(visit)
+  return steps.flatMap((step) => {
+    if (!step.actions.length) return [step]
+    const actions = step.actions.flatMap((a) => {
+      if (
+        a.blocks?.some((b) => b.loop && WAITS_FOR_BURST.test(b.condText ?? ''))
+      )
+        return []
+      if (!a.blocks?.some((b) => once.has(b.id))) return [a]
+      return [
+        {
+          ...a,
+          blocks: a.blocks.map((b) => {
+            if (!once.has(b.id)) return b
+            const { loop: _, ...round } = b
+            return round
+          }),
+        },
+      ]
+    })
+    return actions.length ? [{ ...step, actions }] : []
+  })
+}
+
+/**
+ * The first rotation from no Energy: the steps without their Bursts, a member with nothing else to do
+ * left out
+ */
 function withoutOpeningBursts(steps: RotationStep[]): RotationStep[] {
   const strip = (actions: RotationAction[]): RotationAction[] => {
     const omittedGroups = new Set<number>()
@@ -183,7 +224,7 @@ function withoutOpeningBursts(steps: RotationStep[]): RotationStep[] {
       ]
     })
   }
-  return steps.flatMap((step) => {
+  return withoutBurstLoops(steps).flatMap((step) => {
     if (!step.actions.length) return [step]
     const actions = strip(step.actions)
     return actions.length ? [{ ...step, actions }] : []
@@ -234,8 +275,11 @@ function prepareWritten({
   kqm?: boolean
   /** Its Bursts left out (a fight that starts with no energy: its first rotation) */
   withoutBursts?: boolean
-  /** Prep a non-burst opener if none was written. Check the first loop too when estimating ER. */
-  startingEmpty?: 'first' | 'checks'
+  /**
+   * Prep a non-burst opener if none was written. Check the first loop too when estimating ER.
+   * 'replay' (juanlab): only that opener, for a play that follows the Energy itself
+   */
+  startingEmpty?: 'first' | 'checks' | 'replay'
   /** Only shown on a timeline: no attacks worked out */
   timelineOnly?: boolean
   recordMeters?: boolean
@@ -313,6 +357,13 @@ function prepareWritten({
     rotation.steps = withoutOpeningBursts(rotation.steps)
     if (rotation.opener) rotation.opener = withoutOpeningBursts(rotation.opener)
   }
+  const emptyStart =
+    zeroEnergy ??
+    (!!startingEmpty || tabStartsWithoutEnergy(database, teamId, kqm))
+  // (juanlab: from no Energy the first rotation never has its Bursts, a written one's either:
+  // nobody waits for them)
+  if (emptyStart && rotation.opener?.length)
+    rotation.opener = withoutOpeningBursts(rotation.opener)
   if (startingEmpty && !rotation.opener?.length)
     rotation.opener = withoutOpeningBursts(rotation.steps)
   if (
@@ -331,7 +382,9 @@ function prepareWritten({
   const openerCounted =
     !!rotation.opener?.length &&
     (startingEmpty === 'first' ||
-      (startingEmpty === 'checks' && !!first && !opener.trim()) ||
+      ((startingEmpty === 'checks' || startingEmpty === 'replay') &&
+        !!first &&
+        !opener.trim()) ||
       openerIsCounted(timing))
   // (a Burst every Nth rotation: written rotations played as copies, timing edits kept per copy,
   // each copy a rotation: the steady pace's 4, the last 2 counted, a Burst every 3rd or rarer
@@ -352,9 +405,6 @@ function prepareWritten({
       : countCopies
         ? Math.max(0, pace - STEADY_COUNTED) + paceCounted
         : undefined
-  const emptyStart =
-    zeroEnergy ??
-    (!!startingEmpty || tabStartsWithoutEnergy(database, teamId, kqm))
   const hasOpener = !!rotation.opener?.some((s) => s.actions.length)
   // An opener played before the repeats stands for copy 0 whenever a member started empty (0
   // Energy) or spent its Burst in the opener: copy 0 skips its Burst so Every 2nd never bursts in
@@ -440,7 +490,9 @@ function prepareWritten({
       nth && { countCopies: true, keepLast: paceCounted }),
     // (the first few from no Energy: only the opener can't afford an optional Burst)
     skipOptionalBursts:
-      startingEmpty === 'checks' && first ? 'opener' : !!startingEmpty,
+      startingEmpty === 'replay' || (startingEmpty === 'checks' && first)
+        ? 'opener'
+        : !!startingEmpty,
     auraTimeline,
     recordMeters,
     sacrificial,

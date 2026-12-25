@@ -54,8 +54,11 @@ function estimatedWear({ estimatedGauge: g }: FightTeam) {
   )
 }
 
-/** When a ward up from `start` is worn down (fight time, the rotation looped from 0) */
-function wornAt(team: FightTeam, start: number): number {
+/**
+ * When a ward up from `start` is worn down (fight time, the rotation looped from 0; `opening`: from
+ * the end of its first one from no Energy, whose own Swirls count until then)
+ */
+function wornAt(team: FightTeam, start: number, opening: boolean): number {
   const never = Number.POSITIVE_INFINITY
   const cycle = team.cycle
   if (!cycle) {
@@ -63,10 +66,19 @@ function wornAt(team: FightTeam, start: number): number {
     return wear > 0 ? start + WOLF.ward / wear : never
   }
   const swirls = cycle.swirls ?? []
-  if (!swirls.length || !(cycle.seconds > 0)) return never
   let left: number = WOLF.ward
+  const first = opening ? cycle.opening : undefined
+  for (const [t, element, durability] of first?.swirls ?? []) {
+    if (t < start) continue
+    left -= durability * WOLF.wear[element]
+    if (left <= 1e-9) return t
+  }
+  if (!swirls.length || !(cycle.seconds > 0)) return never
+  const from = first?.seconds ?? 0
   for (
-    let base = Math.floor(start / cycle.seconds) * cycle.seconds;
+    let base =
+      from +
+      Math.max(0, Math.floor((start - from) / cycle.seconds)) * cycle.seconds;
     base < FIGHT_LIMIT;
     base += cycle.seconds
   )
@@ -116,7 +128,7 @@ export function wolf(
   while (run.left > 0 && run.t < FIGHT_LIMIT) {
     wards++
     const start = run.t
-    const breaks = wornAt(team, start)
+    const breaks = wornAt(team, start, run.opening)
     const took = run.hold(
       'warded',
       regular,

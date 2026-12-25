@@ -60,17 +60,21 @@ export function useCharacters(
     () =>
       data &&
       selectableCharacterKeys
-        .map((characterKey) => ({
-          characterKey,
-          name: characterName(t, characterKey, gender),
-          built: data.sources.get(characterKey)?.kind === 'own',
-          constellation: memberConstellation(
-            data.snapshot,
+        .map((characterKey) => {
+          const source = data.sources.get(characterKey)
+          return {
             characterKey,
-            teamId
-          ),
-          owned: isOwned(data.snapshot, characterKey),
-        }))
+            name: characterName(t, characterKey, gender),
+            built: source?.kind === 'own',
+            savedTc: source?.kind === 'own' && source.from === 'tc',
+            constellation: memberConstellation(
+              data.snapshot,
+              characterKey,
+              teamId
+            ),
+            owned: isOwned(data.snapshot, characterKey),
+          }
+        })
         .sort(
           (a, b) =>
             Number(b.owned) - Number(a.owned) || a.name.localeCompare(b.name)

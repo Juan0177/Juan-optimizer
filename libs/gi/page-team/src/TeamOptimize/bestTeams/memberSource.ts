@@ -16,13 +16,16 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { getCharWeaponType, getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { isOwned } from './ownedCharacters'
+import { savedTc } from './savedTc'
 
 export type MemberSource =
   | {
       kind: 'own'
-      from: 'team' | 'equipped'
+      /** 'tc': a TC build the user has saved (`buildTcId`), used as it is; it wears nothing */
+      from: 'team' | 'equipped' | 'tc'
       weaponId: string
       artifactIds: string[]
+      buildTcId?: string
     }
   /** `owned`: not when only a saved row added it (`isOwned`): it plays with KQM's weapons */
   | { kind: 'tc'; owned: boolean; constellation: number }
@@ -79,12 +82,23 @@ export function memberConstellation(
 ): number {
   const source = memberSource(database, characterKey, openTeamId)
   return source.kind === 'own'
-    ? savedConstellation(database, characterKey)
+    ? ownConstellation(database, characterKey, source)
     : source.constellation
 }
 
+/** The constellation a member plays its own build at: a saved TC build's, where it has one */
+export const ownConstellation = (
+  database: ArtCharDatabase,
+  characterKey: CharacterKey,
+  { buildTcId }: { buildTcId?: string }
+): number =>
+  (buildTcId
+    ? database.buildTcs.get(buildTcId)?.character?.constellation
+    : undefined) ?? savedConstellation(database, characterKey)
+
 /**
- * A character's source outside any team: own when it has a weapon and 5 artifacts equipped.
+ * A character's source outside any team: own when it has a weapon and 5 artifacts equipped, else when
+ * the user has saved a TC build of it (`savedTc`).
  * A member of `openTeamId` uses the saved build chosen there, when it is complete.
  */
 export function memberSource(
@@ -121,13 +135,15 @@ export function memberSource(
       char.equippedWeapon,
       char.equippedArtifacts
     )
-  return (
-    equipped || {
-      kind: 'tc',
-      owned,
-      constellation: tcConstellation(database, characterKey),
-    }
-  )
+  if (equipped) return equipped
+  const buildTcId = savedTc(database, characterKey, openTeamId)
+  if (buildTcId)
+    return { kind: 'own', from: 'tc', weaponId: '', artifactIds: [], buildTcId }
+  return {
+    kind: 'tc',
+    owned,
+    constellation: tcConstellation(database, characterKey),
+  }
 }
 
 /** The members wearing a piece or a weapon another member wears too */
@@ -139,7 +155,7 @@ function sharing(sources: Sources): CharacterKey[] {
   ][])
     if (source.kind === 'own')
       for (const id of [source.weaponId, ...source.artifactIds])
-        wearers.set(id, [...(wearers.get(id) ?? []), key])
+        if (id) wearers.set(id, [...(wearers.get(id) ?? []), key])
   return [...new Set([...wearers.values()].filter((w) => w.length > 1).flat())]
 }
 

@@ -39,7 +39,7 @@ import { kqmRunTeamOpt } from '../useTeamOpt'
 import type { ChosenConstellations, MemberSource } from './memberSource'
 import {
   memberSource,
-  savedConstellation,
+  ownConstellation,
   tcKqmSettings,
   teamSources,
 } from './memberSource'
@@ -128,12 +128,13 @@ export function tabTeamOpt(
 
 const loadoutDatum = (
   teamCharId: string,
-  buildId: string | undefined
+  buildId: string | undefined,
+  buildTcId: string | undefined
 ): LoadoutDatum => ({
   teamCharId,
-  buildType: buildId ? 'real' : 'equipped',
+  buildType: buildTcId ? 'tc' : buildId ? 'real' : 'equipped',
   buildId: buildId ?? '',
-  buildTcId: '',
+  buildTcId: buildTcId ?? '',
   compare: false,
   compareType: 'equipped',
   compareBuildId: '',
@@ -148,7 +149,12 @@ export function addMember(
     openTeamId,
   }: Pick<SearchSetting, 'snapshot' | 'work' | 'openTeamId'>,
   characterKey: CharacterKey,
-  source: { kind: 'own'; from: 'team' | 'equipped' } | { kind: 'tc' },
+  source:
+    | Pick<
+        Extract<MemberSource, { kind: 'own' }>,
+        'kind' | 'from' | 'buildTcId'
+      >
+    | { kind: 'tc' },
   saved: TeamCharacter | undefined
 ): LoadoutDatum {
   work.chars.getWithInitWeapon(characterKey)
@@ -161,7 +167,8 @@ export function addMember(
   )?.loadoutDatum.buildId
   return loadoutDatum(
     teamCharId,
-    source.kind === 'own' && source.from === 'team' ? chosen : undefined
+    source.kind === 'own' && source.from === 'team' ? chosen : undefined,
+    source.kind === 'own' ? source.buildTcId : undefined
   )
 }
 
@@ -251,7 +258,7 @@ export function candidateSettings(
     MemberSource,
   ][])
     if (source.kind === 'own')
-      kqm.constellations[k] = savedConstellation(snapshot, k)
+      kqm.constellations[k] = ownConstellation(snapshot, k, source)
   return {
     ...view,
     attacks: {},
@@ -370,6 +377,10 @@ const asWorn = (source: MemberSource): MemberSource =>
     ? source
     : { kind: 'own', from: 'equipped', weaponId: '', artifactIds: [] }
 
+/** The TC build the user has saved that a member plays with */
+export const buildTcOf = (source: MemberSource | undefined) =>
+  source?.kind === 'own' ? source.buildTcId : undefined
+
 /** Why a team cannot be run */
 export type NoTeam = 'conflicts' | 'noWeapon'
 
@@ -400,7 +411,10 @@ export async function prepareTeam(
   if (tc.some((k) => !kqmWeapons(k, teamOpt.kqm).length)) return 'noWeapon'
 
   const loadouts = Object.fromEntries(
-    own.map((k) => [k, savedLoadout(snapshot, k, openTeamId)])
+    own.map((k) => [
+      k,
+      savedLoadout(snapshot, k, openTeamId, buildTcOf(sources[k])),
+    ])
   )
   const loadoutData = order.map((k) =>
     addMember(setting, k, sources[k]!, loadouts[k]?.teamChar)
