@@ -8,11 +8,10 @@ import type {
   KqmResult,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
-  compareTeamKqm,
-  kqmBuildWorkers,
   kqmLockedWeapons,
   kqmSetsId,
   kqmWeaponData,
+  pickTeamKqm,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
@@ -57,7 +56,7 @@ import { DrawnCheck, pressSx, workingSx } from './motion'
 import { behindText, RankList, type RankOption } from './RankList'
 import { WeaponDetails, WeaponThumb } from './TeamOptResults'
 import { focusSx, hairline, numSx, quickSx, smallLabelSx, type } from './ui'
-import { type KqmRotation, kqmBackgroundReplayOf } from './useKqmRun'
+import { type KqmRotation, kqmWrittenRotation } from './useKqmRun'
 
 const cache = new WeakMap<KqmResult, Map<string, KqmResult>>()
 const weaponId = (build: Pick<KqmBuild, 'weapon'>) =>
@@ -196,21 +195,7 @@ export function KqmCompare({
       return
     }
     setPending('figures')
-    const player = kqmBackgroundReplayOf(
-      database,
-      gender,
-      i18n,
-      teamId,
-      runSettings,
-      // (team B's own rotation, what it sets: the rest from the team's written one)
-      rotation && {
-        ...(rotation.text !== undefined && { text: rotation.text }),
-        ...(rotation.opener !== undefined && { opener: rotation.opener }),
-        ...(rotation.timing !== undefined && { timing: rotation.timing }),
-      }
-    )
-    compareTeamKqm({
-      builders: kqmBuildWorkers,
+    pickTeamKqm({
       database,
       teamId,
       gender,
@@ -219,7 +204,19 @@ export function KqmCompare({
       characterKey,
       ...choice,
       // (played again with the picked gear: what its effects change for the whole team)
-      replay: player?.replay,
+      // (juanlab: team B's own rotation, what it sets: the rest from the team's written one)
+      rotation: kqmWrittenRotation(
+        database,
+        gender,
+        i18n,
+        teamId,
+        runSettings,
+        rotation && {
+          ...(rotation.text !== undefined && { text: rotation.text }),
+          ...(rotation.opener !== undefined && { opener: rotation.opener }),
+          ...(rotation.timing !== undefined && { timing: rotation.timing }),
+        }
+      ),
       isCancelled: () => cancelled,
       // (the figures as soon as the pick's build is found; the rankings after)
       onPreview: (preview) => {
@@ -242,10 +239,8 @@ export function KqmCompare({
         setPending(undefined)
         shownTotal.set(undefined)
       })
-      .finally(() => player?.close())
     return () => {
       cancelled = true
-      player?.close()
     }
   }, [
     database,

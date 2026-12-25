@@ -23,7 +23,7 @@ import { kqmRunTeamOpt, sortedJson } from './useTeamOpt'
 vi.mock('@genshin-optimizer/engine/optimizers/kqm', async (original) => ({
   ...(await original<object>()),
   backgroundKqmReplay: () => undefined,
-  optimizeTeamKqm: async ({
+  runTeamKqm: async ({
     database,
     teamId,
     teamOpt,

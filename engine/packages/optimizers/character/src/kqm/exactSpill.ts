@@ -1,6 +1,6 @@
 import type { SubstatKey } from '@genshin-optimizer/gi/consts'
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
-import type { KqmFormulaAnalysis } from './analyze.js'
+import type { KqmFormulaAnalysis } from './analyzeQuick.js'
 import { canBeat, NEG_INF } from './exactCrit.js'
 import type { KqmPiece, KqmRolls } from './pieces.js'
 import type { KqmProblem, KqmScore } from './problem.js'

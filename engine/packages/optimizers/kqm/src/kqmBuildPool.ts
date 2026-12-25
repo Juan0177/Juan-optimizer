@@ -128,7 +128,10 @@ interface Slot {
   plays: Recent<true>
   replayId?: number
   investmentId?: number
-  job?: PoolJob
+  /** The jobs it was sent, in their order (a second one only as in `nextBehind`) */
+  jobs: PoolJob[]
+  /** The last one sent is its rotation's first */
+  first?: boolean
 }
 
 let slots: Slot[] = []
@@ -165,8 +168,14 @@ export function kqmBuildThreadsAuto() {
   return Math.max(1, Math.min(cores() - 2, kqmBuildThreadsMax(), 3))
 }
 const THREADS_KEY = 'kqm_build_threads'
+let givenThreads: number | undefined
+/** The builders chosen on the page, in its run's worker (which has no storage to read them from) */
+export function giveKqmBuildThreads(threads: number | undefined) {
+  givenThreads = threads
+}
 /** The builders chosen on this device (undefined: `kqmBuildThreadsAuto`) */
 export function kqmBuildThreads(): number | undefined {
+  if (givenThreads) return givenThreads
   try {
     const n = Number(globalThis.localStorage?.getItem(THREADS_KEY))
     return Number.isInteger(n) && n > 0 ? n : undefined
@@ -183,7 +192,7 @@ export function setKqmBuildThreads(threads: number | undefined) {
     // (no storage: automatic)
   }
   // (idle ones are replaced at the next run; a run going on keeps its own)
-  if (!queue.length && slots.every((s) => !s.job)) dropBuilders()
+  if (!kqmBuildersBusy()) dropBuilders()
 }
 // Dev only: workers run the code they were started with, so drop them on hot replacement
 // (this library is typed as CommonJS; the app's bundler and the tests load it as a module)
@@ -229,7 +238,7 @@ function dropIdleBuilders() {
 /** Terminate excess idle workers beyond `maxSlots` to immediately reclaim V8 cage memory. */
 function trimIdleBuilders(maxSlots: number) {
   for (let i = slots.length - 1; i >= maxSlots; i--) {
-    if (slots[i].job) continue
+    if (slots[i].jobs.length) continue
     slots[i].worker.terminate()
     slots.splice(i, 1)
   }
@@ -237,7 +246,7 @@ function trimIdleBuilders(maxSlots: number) {
 
 /** Problems are queued or being built */
 export function kqmBuildersBusy() {
-  return queue.length > 0 || slots.some((s) => s.job)
+  return queue.length > 0 || slots.some((s) => s.jobs.length)
 }
 
 /**
@@ -406,7 +415,7 @@ export async function runInvestmentInPool(
  * started while a run's other workers fill the renderer's memory can crash the tab
  */
 const neededBuilders = (limit: number) =>
-  Math.min(limit, slots.filter((s) => s.job).length + queue.length)
+  Math.min(limit, slots.filter((s) => s.jobs.length).length + queue.length)
 
 function schedule(limit: number) {
   clearTimeout(idleTimer)
@@ -469,7 +478,7 @@ function cancelRun(kind: 'play' | 'invest', runId: number) {
     job.reject(new TeamOptCancelled())
   }
   for (const slot of slots.slice()) {
-    const job = slot.job
+    const [job] = slot.jobs
     if (job?.kind !== kind || job.runId !== runId) continue
     slot.worker.terminate()
     slots.splice(slots.indexOf(slot), 1)
@@ -488,6 +497,7 @@ function startBuilders(target: number) {
       ready: false,
       setups: new Recent(SETUPS_SENT),
       plays: new Recent(PLAYS_SENT),
+      jobs: [],
     }
     slots.push(slot)
     slot.worker.onmessage = ({ data }: MessageEvent<KqmBuildReply>) =>
@@ -503,7 +513,7 @@ function startBuilders(target: number) {
 function buildersBroke() {
   if (failed) return
   failed = true
-  const running = slots.flatMap((s) => (s.job ? [s.job] : []))
+  const running = slots.flatMap((s) => s.jobs)
   dropBuilders()
   queue.unshift(...running)
   void runInline()
@@ -541,6 +551,20 @@ function nextJob(slot?: Slot, allowInvest = true): PoolJob | undefined {
   return next
 }
 
+/**
+ * The job to wait behind a builder's own, so that it goes on while the page is busy: a problem of
+ * a rotation it has, like the one before (the first of a rotation takes long), while there is one
+ * more for every builder
+ */
+function nextBehind(slot: Slot): PoolJob | undefined {
+  const [job] = slot.jobs
+  if (queue.length < slots.length || !job || slot.first) return undefined
+  if (job.kind !== 'build' || queue.some(({ kind }) => kind === 'play'))
+    return undefined
+  const index = queue.findIndex((x) => hasPlay(slot, x) && !x.isCancelled())
+  return index < 0 ? undefined : queue.splice(index, 1)[0]
+}
+
 /** Something as it is sent: only its number once the builder has it */
 function sent<T extends object>(has: Recent<true>, value: T): Sent<T> {
   const id = numberOf(value)
@@ -550,7 +574,8 @@ function sent<T extends object>(has: Recent<true>, value: T): Sent<T> {
 }
 
 function send(slot: Slot, job: PoolJob) {
-  slot.job = job
+  slot.jobs.push(job)
+  slot.first = !hasPlay(slot, job)
   if (slot.key !== job.snapshot.key) {
     const { key, dbIndex, entries } = job.snapshot
     slot.worker.postMessage({
@@ -626,22 +651,28 @@ function runJobInline(job: PoolJob) {
 
 function dispatch() {
   const investCap = investPoolSize()
-  let activeInvest = slots.filter((s) => s.job?.kind === 'invest').length
-  for (const slot of slots) {
-    while (slot.ready && !slot.job) {
-      const job = nextJob(slot, activeInvest < investCap)
-      if (!job) break
-      try {
-        send(slot, job)
-        if (job.kind === 'invest') activeInvest++
-      } catch {
-        // A failed clone must not strand later jobs on an idle worker.
-        slot.job = undefined
-        void runJobInline(job)
-      }
+  let activeInvest = slots.filter((s) => s.jobs[0]?.kind === 'invest').length
+  const trySend = (slot: Slot, job: PoolJob) => {
+    try {
+      send(slot, job)
+      if (job.kind === 'invest') activeInvest++
+    } catch {
+      // A failed clone must not strand later jobs on an idle worker.
+      slot.jobs.pop()
+      void runJobInline(job)
     }
   }
-  if (!queue.length && slots.every((s) => !s.job)) {
+  for (const slot of slots)
+    while (slot.ready && !slot.jobs.length) {
+      const job = nextJob(slot, activeInvest < investCap)
+      if (!job) break
+      trySend(slot, job)
+    }
+  for (const slot of slots) {
+    const job = slot.jobs.length === 1 ? nextBehind(slot) : undefined
+    if (job) trySend(slot, job)
+  }
+  if (!kqmBuildersBusy()) {
     clearTimeout(idleTimer)
     idleTimer = setTimeout(dropIdleBuilders, IDLE_MS)
   }
@@ -653,9 +684,9 @@ function onReply(slot: Slot, reply: KqmBuildReply) {
     if (queue.length) dispatch()
     return
   }
-  const job = slot.job
-  if (!job || job.id !== reply.id || !slots.includes(slot)) return
-  slot.job = undefined
+  const index = slot.jobs.findIndex(({ id }) => id === reply.id)
+  if (index < 0 || !slots.includes(slot)) return
+  const [job] = slot.jobs.splice(index, 1)
   switch (reply.type) {
     case 'played':
       if (job.kind === 'play') job.resolve(reply.played)

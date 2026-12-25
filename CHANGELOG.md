@@ -4,6 +4,39 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.10](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.10) (2026-12-25)
+
+### Fixed
+
+- Investment comparison: when your team already misses an Energy Recharge or stat requirement, upgrades are no longer ranked last because of it. An option that lowers your damage could come out on top.
+- Investment comparison now says when the starting team already misses a requirement and who misses it, and its bars show how big each gain is.
+
+## [v1.116.9](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.9) (2026-12-25)
+
+### Fixed
+
+- Reading an artifact from a screenshot knows the Epochal Advent and Empyrean Sojourn sets. They were taken for another set, which also threw off the stars, level and main stat.
+- Exported files write these two sets by their official names, so other tools can read them. Files with the older names still import.
+
+## [v1.116.8](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.8) (2026-12-25)
+
+### Improved
+
+- Teams, Artifacts, Weapons and Characters scroll more smoothly, most of all Teams with one team per row. Cards no longer light up or open tooltips while they pass under the mouse.
+
+## [v1.116.7](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.7) (2026-12-25)
+
+### Fixed
+
+- Long lists such as Teams, Artifacts and Weapons no longer jump back up while you scroll when animations are turned off in your system or browser.
+
+## [v1.116.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.5) (2026-12-25)
+
+### Fixed
+
+- The rotation timeline under the results shows each hit's own damage in the first rotations too, before the counted ones. Hits with other buffs there showed the attack's average. Downloaded hit lists are fixed as well; Team DPS and results don't change.
+- KQM Theorycrafting: the damage and DPS in the Write rotation window read too high once a result was shown, because weapon and set effects counted even while they were down. They now match the result, which was right.
+
 ## [v1.116.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.4) (2026-12-25)
 
 ### Fixed

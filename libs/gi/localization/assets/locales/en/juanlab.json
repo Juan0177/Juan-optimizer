@@ -141,6 +141,46 @@
     "entries": [
       {
         "date": "2026-12-25",
+        "title": "Update to Stellar Optimizer 1.116.12",
+        "summary": "Stellar Optimizer 1.116.12 is here: KQM Theorycrafting runs in a worker of its own and leaves the page free, the Talents page is redesigned and the investment comparison no longer marks upgrades down for a requirement the team already misses.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "A redesigned Talents page: no more folding, a colour for each kind of talent, cleaner number tables, every passive in one card (the ascension ones with their phase) and constellations picked by their name."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "KQM Theorycrafting runs in a worker of its own: the page stays responsive while it searches, the best substats are proven faster and gear that changes the rotation is compared by its own play.",
+              "Teams, Artifacts, Weapons and Characters scroll more smoothly, most of all Teams with one team per row. Cards no longer light up or open tooltips while they pass under the mouse."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Investment comparison: when the starting team already misses an Energy Recharge or stat requirement, upgrades are no longer ranked last because of it. It now also says who misses it, and its bars show how big each gain is.",
+              "Reading an artifact from a screenshot knows the Epochal Advent and Empyrean Sojourn sets, which were taken for another set. Exported files write their official names; files with the older names still import.",
+              "Long lists such as Teams, Artifacts and Weapons no longer jump back up while you scroll when animations are turned off in your system or browser.",
+              "The rotation timeline under the results shows each hit's own damage in the first rotations too, before the counted ones. Team DPS and results don't change.",
+              "KQM Theorycrafting: the damage and DPS in the Write rotation window no longer read too high once a result is shown, as weapon and set effects counted even while they were down.",
+              "Talents page: picking a constellation by its name no longer makes the page jump."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Team versions that keep their teammates' gear still work now that KQM Theorycrafting runs in its own worker: only the changed members are searched.",
+              "In KQM Compare, team B still plays its own rotation, also with the new worker.",
+              "In the new Talents page, talents and passives not unlocked yet stay readable (WCAG AA contrast).",
+              "The 3 new texts from Stellar (the passives card and the requirement notes in the investment comparison) are translated into Italian."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
         "title": "Update to Stellar Optimizer 1.116.4",
         "summary": "Stellar Optimizer 1.116.4 is here: KQM Theorycrafting is faster with Sacrificial weapons, team buffs that don't stack in the game count once and the artifact editor handles the 4th substat and the first roll better.",
         "sections": [

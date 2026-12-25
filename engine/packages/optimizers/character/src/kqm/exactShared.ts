@@ -6,7 +6,8 @@ import { betterScore, DEFICIT_TOL, scoreAt } from './problem.js'
 import type { PieceSpec, TierPacker } from './tierPacking.js'
 import { pieceRolls, SUBSTAT_INDEX, withRandomRolls } from './tierPacking.js'
 
-export type { CritOptim, MixedErPair } from './exactCrit.js'
+export type { CritOptim } from './critLine.js'
+export type { MixedErPair } from './exactCrit.js'
 export {
   bestCritSplit,
   buildMixedErFrontier,

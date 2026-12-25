@@ -22,6 +22,14 @@ import {
 } from '../kqmWeapons'
 import { ayaka, baselineEr, run, setup, shenhe } from './kqmTestTeam'
 
+/** Without the last digits: a sum has others in another order */
+const rounded = (value: unknown) =>
+  JSON.parse(
+    JSON.stringify(value, (_, own) =>
+      typeof own === 'number' ? Number(own.toPrecision(12)) : own
+    )
+  )
+
 describe('KQM Standards builds (slow)', () => {
   it('standards set per member: each member’s builds and rankings are its own standard’s', async () => {
     const { database, teamId, teamOpt } = setup()
@@ -339,7 +347,7 @@ describe('KQM Standards builds (slow)', () => {
     database.chars.set(shenhe, { talent: { auto: 10, skill: 10, burst: 10 } })
     const standard = (await run(database, teamId, teamOpt))!
     expect(standard.after.total).toBeCloseTo(result.after.total, 5)
-    expect(standard.rankings).toEqual(result.rankings)
+    expect(rounded(standard.rankings)).toEqual(rounded(result.rankings))
     // A chosen constellation over the standard one (C3: her burst +3 levels): used for the build,
     // the saved one untouched
     const chosen = (await run(database, teamId, {

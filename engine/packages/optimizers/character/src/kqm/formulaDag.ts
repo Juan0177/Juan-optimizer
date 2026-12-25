@@ -14,8 +14,6 @@ export interface KqmFormulaDag {
   nTerms: number
   columns: readonly string[]
   colSubBit: Int32Array
-  /** The columns of main stats that are no substat (an elemental goblet's) */
-  mainOnly: readonly boolean[]
 }
 
 function parseArg(token: string, index: Map<string, number>): Arg | undefined {
@@ -156,8 +154,9 @@ export function formulaDag(
   const colSubBit = new Int32Array(columns.length)
   for (let j = 0; j < columns.length; j++)
     colSubBit[j] = SUBSTAT_BIT[columns[j]] ?? 0
-  const mainOnly = columns.map(
-    (key, j) => !colSubBit[j] && allMainStatKeys.some((k) => k === key)
-  )
-  return { stmts, outputs, nTerms, columns, colSubBit, mainOnly }
+  return { stmts, outputs, nTerms, columns, colSubBit }
 }
+
+/** Whether a column is a main stat that is no substat (an elemental goblet's) */
+export const isMainOnly = (key: string) =>
+  !SUBSTAT_BIT[key] && allMainStatKeys.some((k) => k === key)

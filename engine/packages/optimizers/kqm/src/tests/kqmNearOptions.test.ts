@@ -2,7 +2,14 @@ import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import { optionOrder } from '../kqmArtifacts'
 import { createKqmRunNearOptions } from '../kqmRunNearOptions'
-import { NEAR_OPTIONS, NEAR_SHARE } from '../kqmSearchSizes'
+import {
+  NEAR_ALIKE,
+  NEAR_ALIKE_KIND,
+  NEAR_KIND,
+  NEAR_KINDS,
+  NEAR_OPTIONS,
+  NEAR_SHARE,
+} from '../kqmSearchSizes'
 import type { KqmBuild, KqmOption, KqmRanking } from '../kqmTypes'
 
 type Parts = Parameters<typeof createKqmRunNearOptions>
@@ -30,10 +37,19 @@ function lookOf(
   weapons: KqmOption[],
   real: Partial<Record<WeaponKey, number>>,
   {
+    kinds = {},
     lost = [],
+    settling = false,
     short = [],
     team,
-  }: { lost?: WeaponKey[]; short?: WeaponKey[]; team?: Team } = {}
+  }: {
+    /** What the weapons do to the rotation that others do alike */
+    kinds?: Partial<Record<WeaponKey, string>>
+    lost?: WeaponKey[]
+    settling?: boolean
+    short?: WeaponKey[]
+    team?: Team
+  } = {}
 ) {
   const builds: Team = { Bennett: buildOf('MistsplitterReforged') }
   const rankings: Partial<Record<CharacterKey, KqmRanking>> = {
@@ -54,8 +70,11 @@ function lookOf(
         [...Object.keys(real), 'MistsplitterReforged'].map((key) => ({ key })),
     } as unknown as Parts[0],
     {
+      effort: { settling },
       rankings,
       ownPlays: {
+        kindOfPlay: (_: CharacterKey, { weapon }: KqmBuild) =>
+          kinds[weapon.key],
         playsOtherwise: (_: CharacterKey, { weapon }: KqmBuild) =>
           weapon.key in real,
         of: async (state: Team, options: unknown) => {
@@ -201,6 +220,112 @@ describe('ranked options near the best on their own play', () => {
     )
     expect(await none.missedNearOption()).toBeUndefined()
     expect(none.played).toEqual([])
+  })
+})
+
+describe('ranked options that change the rotation alike', () => {
+  const ALIKE: WeaponKey[] = [
+    'AquilaFavonia',
+    'SkywardBlade',
+    'PrimordialJadeCutter',
+  ]
+  const HP = Object.fromEntries(ALIKE.map((key) => [key, 'hp']))
+
+  it('count as the best of them does on its own play', async () => {
+    const totals = [985, 982, 975]
+    const { caughtUp, missedNearOption, played, rankings } = lookOf(
+      ALIKE.map((key, i) => optionOf(key, totals[i])),
+      { AquilaFavonia: 985 * 0.98, SkywardBlade: 1, PrimordialJadeCutter: 1 },
+      { kinds: HP }
+    )
+    expect(await missedNearOption()).toBeUndefined()
+    expect(played).toEqual(['AquilaFavonia'])
+    const { weapons } = rankings.Bennett!
+    for (const [i, key] of ALIKE.entries())
+      expect(weapons.find((o) => o.weapon.key === key)!.total, key).toBeCloseTo(
+        totals[i] * 0.98,
+        9
+      )
+    expect(caughtUp).toHaveLength(2)
+  })
+
+  it('are played themselves where that brings them near the best', async () => {
+    const { missedNearOption, played } = lookOf(
+      ALIKE.map((key, i) => optionOf(key, [985, 984, 960][i])),
+      { AquilaFavonia: 1004, SkywardBlade: 1007, PrimordialJadeCutter: 1 },
+      { kinds: HP }
+    )
+    expect(await missedNearOption()).toMatchObject({
+      build: { weapon: { key: 'SkywardBlade' } },
+    })
+    expect(played).toEqual(['AquilaFavonia', 'SkywardBlade'])
+  })
+
+  it('wait for the full search, and for one that is near enough', async () => {
+    const far = 1000 * (1 - NEAR_KIND) - 1
+    const { missedNearOption, played } = lookOf(
+      [optionOf('AquilaFavonia', far), optionOf('SkywardBlade', far - 1)],
+      { AquilaFavonia: 1100, SkywardBlade: 1100 },
+      { kinds: HP }
+    )
+    expect(await missedNearOption()).toBeUndefined()
+    expect(played).toEqual([])
+
+    const early = lookOf(
+      [optionOf('AquilaFavonia', far + 2)],
+      { AquilaFavonia: 1100 },
+      { kinds: HP, settling: true }
+    )
+    expect(await early.missedNearOption()).toBeUndefined()
+    expect(early.played).toEqual([])
+  })
+
+  it('are played further behind where one play tells about many', async () => {
+    const many: WeaponKey[] = [
+      ...ALIKE,
+      'FreedomSworn',
+      'HaranGeppakuFutsu',
+      'SummitShaper',
+      'KeyOfKhajNisut',
+    ].slice(0, NEAR_ALIKE + 1) as WeaponKey[]
+    const total = 1000 * (1 - NEAR_ALIKE_KIND) + 1
+    const { missedNearOption, played, rankings } = lookOf(
+      many.map((key, i) => optionOf(key, total - i)),
+      Object.fromEntries(many.map((key) => [key, total * 1.01])),
+      { kinds: Object.fromEntries(many.map((key) => [key, 'hp'])) }
+    )
+    expect(await missedNearOption()).toBeUndefined()
+    expect(played).toEqual([many[0]])
+    expect(rankings.Bennett!.weapons.at(-1)!.total).toBeCloseTo(
+      (total - many.length + 1) * 1.01,
+      9
+    )
+  })
+
+  it('are played one kind after another, the best first', async () => {
+    const many = (
+      [
+        'AquilaFavonia',
+        'SkywardBlade',
+        'PrimordialJadeCutter',
+        'FreedomSworn',
+        'HaranGeppakuFutsu',
+        'SummitShaper',
+        'KeyOfKhajNisut',
+        'LightOfFoliarIncision',
+        'UrakuMisugiri',
+        'WolfFang',
+        'TheFlute',
+        'TheBlackSword',
+      ] satisfies WeaponKey[]
+    ).slice(0, NEAR_KINDS + 1)
+    const { missedNearOption, played } = lookOf(
+      many.map((key, i) => optionOf(key, 990 - i / 2)),
+      Object.fromEntries(many.map((key) => [key, 900])),
+      { kinds: Object.fromEntries(many.map((key) => [key, key])) }
+    )
+    expect(await missedNearOption()).toBeUndefined()
+    expect(played).toEqual(many.slice(0, NEAR_KINDS))
   })
 })
 

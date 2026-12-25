@@ -32,7 +32,10 @@ export function ConditionalState({
     )
   }
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+    <Box
+      className="sheet-states"
+      sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}
+    >
       {Object.entries(evalIfFunc(conditional.states, data)).map(
         ([value, { name, path }]) => (
           <StateRow
@@ -71,9 +74,11 @@ function StateRow({
   if (!state) return null
   return (
     <Box
+      className="sheet-state"
       sx={{
         display: 'flex',
-        flexWrap: 'wrap',
+        // (On or Off stays beside its condition; a named state can take a line of its own)
+        flexWrap: options.length > 1 ? 'wrap' : 'nowrap',
         alignItems: 'baseline',
         justifyContent: 'space-between',
         columnGap: 1.5,

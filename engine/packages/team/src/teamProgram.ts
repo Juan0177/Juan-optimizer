@@ -252,13 +252,14 @@ export function createTeamProgram(
       // each buff context's formulas
       const own = `${dyn}|`
       const tape = new FormulaTape()
-      const { counts, tell } = buffs.where(keep)
+      const { counts, columnIn } = buffs.where(keep)
       const contexts = contextFiller(
         armed,
         tape,
         filled,
         buffs.numberOf,
-        tell,
+        (number) => columnIn(play.contexts, number),
+        play.contexts.settingsBy,
         (name) => (name.startsWith(own) ? name.slice(own.length) : name)
       )
       const attacks = new Map<number, FormulasInContexts & { hits: number }>()
@@ -311,20 +312,20 @@ export function createTeamProgram(
     crits(
       hits: Iterable<TeamEnergyCritHit>
     ): (gear: ProgramGear) => Record<string, number> {
-      const { steps, plans } = planCrits(
-        shared,
-        buffs,
-        hits,
-        stepOf,
-        critFormulas
-      )
+      const {
+        steps,
+        contexts: all,
+        plans,
+      } = planCrits(shared, buffs, hits, stepOf, critFormulas)
       const tape = new FormulaTape()
+      const { columnIn } = buffs.where(() => true)
       const contexts = contextFiller(
         whole,
         tape,
         steps,
         buffs.numberOf,
-        buffs.where(() => true).tell
+        (number) => columnIn(all, number),
+        all.settingsBy
       )
       const copied = contexts.copy(
         plans.map(({ formulas, parts, contexts: own }) => ({

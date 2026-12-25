@@ -20,6 +20,12 @@ import { TeamInvestment } from './TeamInvestment'
 
 const calls = vi.hoisted(() => vi.fn())
 const started = vi.hoisted(() => vi.fn())
+/** Who an upgrade leaves short of a requirement */
+const shortWith = vi.hoisted(() =>
+  vi.fn(
+    (_signatures: Partial<Record<CharacterKey, number>>): CharacterKey[] => []
+  )
+)
 const rotationFields = new Map<string, string>()
 
 const mockDatabase = {
@@ -124,6 +130,7 @@ vi.mock('./consInvestment', async (importOriginal) => {
               (1 + yelanSig * 0.16) *
               rotBonus
             const total = Math.round(2_000_000 * mult)
+            const unmetMembers = shortWith(signatures ?? {})
             return {
               team: total,
               members: summaryOnly
@@ -136,6 +143,7 @@ vi.mock('./consInvestment', async (importOriginal) => {
               seconds: 20,
               builds: {},
               ...(autoRotation ? { autoRotation } : {}),
+              ...(unmetMembers.length ? { unmet: true, unmetMembers } : {}),
             }
           }
         ),
@@ -238,6 +246,7 @@ beforeEach(() => {
   rotationFields.clear()
   calls.mockClear()
   started.mockClear()
+  shortWith.mockReset().mockReturnValue([])
 })
 
 afterEach(() => {
@@ -310,6 +319,44 @@ describe('TeamInvestment panel', () => {
     expect(Math.max(...evaluated.map((c) => c.cons.Yelan ?? 0))).toBe(6)
     expect(Math.max(...evaluated.map((c) => c.signatures?.Yelan ?? 0))).toBe(2)
     expect(started.mock.lastCall?.[0][7]).toEqual({ Yelan: 'ThunderingPulse' })
+  })
+
+  it('ranks by damage what leaves short only who the starting team does, and says so', async () => {
+    // Only Furina's signature mends Bennett's requirement; Yelan's adds more damage.
+    shortWith.mockImplementation((sig) => (sig.Furina ? [] : ['Bennett']))
+    const result = makeResult()
+    result.after.unmet = { Bennett: [0] }
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamInvestment
+          teamId="team_invest_short"
+          members={[
+            makeMember('Furina'),
+            makeMember('Yelan'),
+            makeMember('Bennett'),
+          ]}
+          mode="inventory"
+          setup={initTeamOpt()}
+          result={result}
+          rotationTime={20}
+        />
+      </ThemeProvider>
+    )
+    expect(
+      screen.getByText(
+        /^The starting team already misses a requirement: .*Bennett$/
+      )
+    ).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '+1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Compare investments' }))
+    const title = await screen.findByText('Top options for +1 pull')
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Stop/ })).toBeNull()
+    )
+    const ranked = title.parentElement!.parentElement!.textContent!
+    expect(ranked).toMatch(/1Yelan.*\+16.*2Furina.*\+14.*3Furina.*\+12/)
+    expect(ranked).toMatch(/ER unmet: .*Bennett/)
+    expect(ranked).not.toContain('No evaluated allocation')
   })
 
   it('shows the unified overview (ladder, ranked paths, and per-member impact) with one-click budget switching', async () => {

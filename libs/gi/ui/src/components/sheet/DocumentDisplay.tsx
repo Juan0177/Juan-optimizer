@@ -2,7 +2,6 @@ import type { CardBackgroundColor } from '@genshin-optimizer/common/ui'
 import {
   CardHeaderCustom,
   CardThemed,
-  Fold,
   InfoTooltipInline,
 } from '@genshin-optimizer/common/ui'
 import { evalIfFunc } from '@genshin-optimizer/common/util'
@@ -12,11 +11,8 @@ import type {
   IDocumentHeader,
   IDocumentText,
 } from '@genshin-optimizer/gi/sheets'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
-import type { SxProps } from '@mui/material'
-import { Box, ButtonBase, Divider, Typography } from '@mui/material'
-import { useContext, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Box, Divider, Typography } from '@mui/material'
+import { useContext } from 'react'
 import { DataContext } from '../../context'
 import { ConditionalDisplay } from '../conditional/ConditionalDisplay'
 import { FieldsDisplay } from './FieldDisplay'
@@ -27,7 +23,6 @@ export function DocumentDisplay({
   hideDesc = false,
   hideHeader = false,
   bgt = 'normal',
-  collapse = false,
   flat = false,
   compact = false,
 }: {
@@ -36,7 +31,6 @@ export function DocumentDisplay({
   hideDesc?: boolean
   hideHeader?: boolean | ((section: DocumentSection) => boolean)
   bgt?: CardBackgroundColor
-  collapse?: boolean
   /** sections without their own card or padding, for a parent card that already frames them */
   flat?: boolean
   /** smaller section headers (narrow columns) */
@@ -57,7 +51,6 @@ export function DocumentDisplay({
           hideDesc={hideDesc}
           hideHeader={hideHeader}
           bgt={bgt}
-          collapse={collapse}
           flat={flat}
           compact={compact}
         />
@@ -77,7 +70,6 @@ function SectionDisplay({
   hideDesc = false,
   hideHeader = false,
   bgt = 'normal',
-  collapse = false,
   flat = false,
   compact = false,
 }: {
@@ -85,7 +77,6 @@ function SectionDisplay({
   hideDesc?: boolean
   hideHeader?: boolean | ((section: DocumentSection) => boolean)
   bgt?: CardBackgroundColor
-  collapse?: boolean
   flat?: boolean
   compact?: boolean
 }) {
@@ -112,11 +103,7 @@ function SectionDisplay({
       />
     )
   } /* if ("text" in section) */ else {
-    return collapse ? (
-      <TextSectionDisplayCollapse section={section} />
-    ) : (
-      <TextSectionDisplay section={section} />
-    )
+    return <TextSectionDisplay section={section} />
   }
 }
 function FieldsSectionDisplay({
@@ -161,79 +148,15 @@ function FieldsSectionDisplay({
     </>
   )
   return flat ? (
-    <Box>{content}</Box>
+    <Box className="sheet-group">{content}</Box>
   ) : (
     <CardThemed bgt={bgt}>{content}</CardThemed>
   )
 }
 
-function TextSectionDisplay({
-  section,
-  sx,
-}: {
-  section: IDocumentText
-  sx?: SxProps
-}) {
+function TextSectionDisplay({ section }: { section: IDocumentText }) {
   const { data } = useContext(DataContext)
-  return <Box sx={sx}>{evalIfFunc(section.text, data)}</Box>
-}
-function TextSectionDisplayCollapse({
-  section,
-  sx,
-}: {
-  section: IDocumentText
-  sx?: SxProps
-}) {
-  const { t } = useTranslation('ui')
-  const { data } = useContext(DataContext)
-  const [expanded, setExpanded] = useState(false)
-  return (
-    <Box
-      onClick={() => setExpanded((e) => !e)}
-      sx={{
-        ...sx,
-        cursor: 'pointer',
-        '& .expand-arrow': { opacity: 0.6 },
-        '&:hover .expand-arrow': { opacity: 1 },
-      }}
-    >
-      <Fold
-        collapsedSize={48}
-        in={expanded}
-        sx={{
-          maskImage: expanded
-            ? undefined
-            : 'linear-gradient(to bottom, black 45%, transparent 100%)',
-        }}
-      >
-        <div>{evalIfFunc(section.text, data)}</div>
-      </Fold>
-      {/* (its click reaches the text's own handler) */}
-      <ButtonBase
-        disableRipple
-        className="expand-arrow"
-        aria-expanded={expanded}
-        aria-label={t('expandText', 'Full text')}
-        sx={{
-          display: 'flex',
-          mx: 'auto',
-          mt: -0.75,
-          mb: -0.5,
-          borderRadius: 1,
-          transition: 'opacity .12s',
-          '&.Mui-focusVisible': { opacity: 1, outline: '2px solid' },
-        }}
-      >
-        <KeyboardArrowDownIcon
-          sx={{
-            fontSize: 20,
-            transition: 'transform .2s',
-            transform: expanded ? 'rotate(180deg)' : 'none',
-          }}
-        />
-      </ButtonBase>
-    </Box>
-  )
+  return <Box className="sheet-text">{evalIfFunc(section.text, data)}</Box>
 }
 
 export function HeaderDisplay({

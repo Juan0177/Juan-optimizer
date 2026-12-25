@@ -179,7 +179,7 @@ function linKey(
 }
 
 /**
- * Exact structural hash-consing for `analyzeKqmFormula`: maps each statement id to the earliest
+ * Exact structural hash-consing for `analyzeKqmFormulaCore`: maps each statement id to the earliest
  * statement id proven identical under the folded constants, so equal sub-expressions subtracted
  * in an `add` cancel cleanly.
  */

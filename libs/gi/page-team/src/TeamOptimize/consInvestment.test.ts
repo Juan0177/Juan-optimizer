@@ -210,6 +210,46 @@ describe('constellation investment', () => {
     expect(plan!.bestByCost[1].dps).toBe(110)
   })
 
+  it('does not hold a requirement the starting team already misses against an upgrade', async () => {
+    // The first member is short from the start and only its own signature mends that, for less damage.
+    // The second's signature leaves it short too.
+    const plan = await planInvestments({
+      baseCons: [0, 0],
+      maxCons: [0, 1],
+      maxSig: [1, 1],
+      baseDps: 100,
+      basePoint: {
+        team: 100,
+        members: {},
+        builds: {},
+        unmet: true,
+        unmetMembers: ['Baizhu'],
+      },
+      maxBudget: 2,
+      topK: 5,
+      evaluate: async ({ cons, sig }) => {
+        const unmetMembers: CharacterKey[] = [
+          ...(sig[0] ? [] : (['Baizhu'] as const)),
+          ...(sig[1] ? (['YaeMiko'] as const) : []),
+        ]
+        return {
+          dps: 100 - sig[0] + cons[1] * 13 + sig[1] * 20,
+          unmet: unmetMembers.length > 0,
+          unmetMembers,
+        }
+      },
+    })
+    expect(
+      plan!.byBudget[1].map(({ dps, newlyUnmet }) => [dps, !!newlyUnmet])
+    ).toEqual([
+      [113, false],
+      [99, false],
+      [120, true],
+    ])
+    expect(plan!.byBudget[1][0].unmetMembers).toEqual(['Baizhu'])
+    expect(plan!.bestByCost.map(({ dps }) => dps)).toEqual([100, 113, 112])
+  })
+
   it('commits identical interaction winners with different pool widths, completion orders and cached extras', async () => {
     const baseCons = [5, 5, 5, 5]
     const maxCons = [6, 6, 6, 6]

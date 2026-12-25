@@ -18,6 +18,8 @@ export interface TeamDataSelect {
    * or any other whose buffs are only in states these have; undefined for one with another state
    */
   values: (context: BuffContext) => SwitchValues | undefined
+  /** `values` for many contexts, a switch at a time (one with a state not given throws) */
+  columns: (contexts: readonly BuffContext[]) => SwitchColumns
   /** The switches, each with the buffs whose states in a context decide what it is there */
   switches: ReadonlyMap<string, SwitchedBuffs>
 }
@@ -27,6 +29,10 @@ export type SwitchValues = (
   own?: boolean,
   team?: boolean
 ) => number | undefined
+/** What a switch is in each of some contexts (`SwitchValues`; a number: in all of them) */
+export type SwitchColumns = (
+  ...of: Required<Parameters<SwitchValues>>
+) => Int16Array | number | undefined
 /** A member's own buff, and the team's: the switch is that one where a context has its sheet */
 export type SwitchedBuffs = readonly [own: BuffRef, team?: BuffRef]
 
@@ -50,6 +56,11 @@ interface Switch {
   /** The team's, which is it in the contexts that have its sheet (`sheet`) */
   team?: Buff
   sheet?: string
+}
+/** A buff's states in many contexts: which each one has (the first: the saved one) */
+interface StateColumn {
+  states: State[]
+  at: Int16Array
 }
 /** The states a context sets, by buff, and the sheets it adds to the team's */
 interface ContextStates {
@@ -227,6 +238,74 @@ export function getTeamDataSelect(
         if (number === undefined)
           throw new Error(`Buff state not prepared: ${key}`)
         return number
+      }
+    },
+    columns(contexts) {
+      const states = new Map<number, StateColumn>()
+      const sheets = new Map<string, Uint8Array>()
+      const columnOf = ({ id, saved }: Buff) => {
+        let column = states.get(id)
+        if (!column) {
+          column = { states: [saved], at: new Int16Array(contexts.length) }
+          states.set(id, column)
+        }
+        return column
+      }
+      const placeOf = ({ states }: StateColumn, state: State) => {
+        const at = states.indexOf(state)
+        return at < 0 ? states.push(state) - 1 : at
+      }
+      /** What a state of the contexts' lists sets (one object there is in many of them) */
+      const setBy = (state: BuffContext['states'][number]) => {
+        const { owner, path, value } = state
+        const column = columnOf(buffOf(state))
+        const place = placeOf(column, value === '' ? undefined : value)
+        const adds =
+          value !== '' && owner === 'team' && !(path[0] in teamConditional)
+        let sheet = adds ? sheets.get(path[0]) : undefined
+        if (adds && !sheet)
+          sheets.set(path[0], (sheet = new Uint8Array(contexts.length)))
+        return { column, place, sheet, average: value === 'avg' }
+      }
+      const known = new Map<object, ReturnType<typeof setBy>>()
+      contexts.forEach((context, i) => {
+        for (const state of context.states) {
+          let set = known.get(state)
+          if (!set) known.set(state, (set = setBy(state)))
+          const { column, place, sheet, average } = set
+          if (!average || !column.states[column.at[i]]) column.at[i] = place
+          if (sheet) sheet[i] = 1
+        }
+        for (const buff of context.excluded) {
+          const column = columnOf(buffOf(buff))
+          column.at[i] = placeOf(column, undefined)
+        }
+      })
+      return (key, ownCounts, teamCounts) => {
+        const of = switches.get(key)
+        if (!of) return undefined
+        const { numbers, own, team, sheet } = of
+        const numberOf = (state: State) => numbers.get(state) ?? -1
+        const added = sheet === undefined ? undefined : sheets.get(sheet)
+        const adds = teamCounts && added
+        if (!adds && !(ownCounts && states.has(own.id))) {
+          const saved = numberOf(own.saved)
+          if (saved >= 0) return saved
+        }
+        const values = new Int16Array(contexts.length)
+        /** The buff's state in each context (`where` it has the team's sheet) */
+        const fill = (buff: Buff, where?: Uint8Array) => {
+          const column = states.get(buff.id)
+          const told = (column?.states ?? [buff.saved]).map(numberOf)
+          for (let i = 0; i < values.length; i++)
+            if (!where || where[i]) values[i] = told[column ? column.at[i] : 0]
+        }
+        if (ownCounts) fill(own)
+        else values.fill(numberOf(own.saved))
+        if (adds) fill(team!, adds)
+        if (values.includes(-1))
+          throw new Error(`Buff state not prepared: ${key}`)
+        return values
       }
     },
     switches: new Map(

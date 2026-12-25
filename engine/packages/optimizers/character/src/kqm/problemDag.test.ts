@@ -181,8 +181,12 @@ describe('a KQM problem', () => {
           scoreAt(js, js.statsOf({ atk_: 0.3 * t, set: i % 5 }))
         )
     }
-    // the two problems' tries, and one's scores one by one
+    // one problem's tries, and its scores one by one (the few of the other need no such code)
+    expect(compiled).toHaveBeenCalledTimes(2)
+    expect(otherProblem.tries).toBeDefined()
     expect(compiled).toHaveBeenCalledTimes(3)
+    expectSame(scoreAt(otherProblem, statsOf(4)), scoreAt(otherJs, statsOf(4)))
+    expectSame(scoreAt(problem, statsOf(4)), scoreAt(js, statsOf(4)))
     compiled.mockRestore()
   })
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import sucroseFixture from '../tests/fixtures/sucrose-good-search98.json' with {
   type: 'json',
 }
-import { analyzeKqmFormula } from './analyze.js'
+import { analyzeKqmFormula } from '../tests/proofs.js'
 import type { KqmMains, KqmMainValues, KqmSets } from './pieces.js'
 import { kqmStatValues } from './pieces.js'
 import type { KqmProblem, KqmProblemSpec, KqmScore } from './problem.js'
@@ -484,13 +484,20 @@ describe('formula DAG canonicalization', () => {
 })
 
 describe('non-monotone fallback budget', () => {
+  /** From how much of a stat on the damage drops, and to what share */
+  const DROPS: Partial<Record<SubstatKey, [number, number]>> = {
+    hp_: [0.15, 0.5],
+    atk_: [0.75, 0.97],
+    eleMas: [260, 0.97],
+  }
+  // Damage that three stats may lower: more than are split up (enumNonMonoUniform / enumNonMonoMixed)
+  const ALL_DROPS: SubstatKey[] = ['hp_', 'atk_', 'eleMas']
   const buildNonMonoProblem = (
     subs: readonly SubstatKey[],
-    standard: KqmStandard
+    standard: KqmStandard,
+    drops = ALL_DROPS
   ) => {
-    // Non-monotone step down on hp_ >= 0.15 forces enumNonMonoUniform / enumNonMonoMixed
     const stmts = subs.map((k, idx) => `x${idx + 1}=${val(k)}`)
-    const hpIdx = subs.indexOf('hp_') + 1
     const crIdx = subs.indexOf('critRate_') + 1
     const cdIdx = subs.indexOf('critDMG_') + 1
     let next = subs.length + 1
@@ -505,8 +512,12 @@ describe('non-monotone fallback budget', () => {
     }
     const baseSum = `x${next++}`
     stmts.push(`${baseSum}=${bonusTerms.join('+')}+1`)
-    const pen = `x${next++}`
-    stmts.push(`${pen}=(x${hpIdx}>=(0.15))?(0.5):(1)`)
+    const pens = drops.map((key) => {
+      const pen = `x${next++}`
+      const [from, share] = DROPS[key]!
+      stmts.push(`${pen}=(x${subs.indexOf(key) + 1}>=(${from}))?(${share}):(1)`)
+      return pen
+    })
     const cr1 = `x${next++}`
     const cr2 = `x${next++}`
     const cr3 = `x${next++}`
@@ -521,7 +532,7 @@ describe('non-monotone fallback budget', () => {
       `${cd1}=x${cdIdx}+0.5`,
       `${prod}=${cr3}*${cd1}`,
       `${mult}=${prod}+1`,
-      `${out}=${baseSum}*${mult}*${pen}`
+      `${out}=${[baseSum, mult, ...pens].join('*')}`
     )
     return kqmProblem({
       source: makeSource(stmts, [out]),
@@ -593,7 +604,7 @@ describe('non-monotone fallback budget', () => {
   })
 
   it('keeps the best layout found before hitting the budget when it beats Quick', () => {
-    // Non-monotone hp_ step forces fallback; delayed eleMas threshold (needs >= 8 rolls) is missed
+    // Non-monotone steps force fallback; delayed eleMas threshold (needs >= 8 rolls) is missed
     // by greedy Quick but reached early by DFS before a small budget expires
     const subs: SubstatKey[] = [
       'hp_',
@@ -618,9 +629,11 @@ describe('non-monotone fallback budget', () => {
         'x12=x5+0.5',
         'x13=x11*x12',
         'x14=x13+1',
-        'x15=x8*x14*x6*x7',
+        'x15=(x2>=(0.75))?(0.97):(1)',
+        'x16=(x3>=(260))?(0.97):(1)',
+        'x17=x8*x14*x6*x7*x15*x16',
       ],
-      ['x15']
+      ['x17']
     )
     const prob = kqmProblem({
       source,
@@ -677,5 +690,13 @@ describe('non-monotone fallback budget', () => {
     expect(exact!.layout).toBeDefined()
     expect(exact!.score.total).toBeGreaterThanOrEqual(quick.score.total - 1e-9)
     expect(elapsedMs).toBeLessThan(2_000)
+    // (two such stats are split up first: nothing is left out)
+    for (const drops of [['hp_'], ['hp_', 'eleMas']] as SubstatKey[][]) {
+      const split = buildNonMonoProblem(subs, 'good', drops)
+      const best = searchSet(split, {}, mains, MAIN_VALUES, undefined, true)!
+      expect(best.inexact).toBeFalsy()
+      const found = searchSet(split, {}, mains, MAIN_VALUES, undefined, false)!
+      expect(best.score.total).toBeGreaterThanOrEqual(found.score.total - 1e-9)
+    }
   })
 })

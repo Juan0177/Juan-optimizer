@@ -33,6 +33,8 @@ export {
   kqmLimitMax,
   kqmOwnRollsMax,
   kqmOwnRollsValue,
+  officialSetKeyOf,
+  writtenSetKeysOf,
 } from './artifact'
 export type {
   CharacterKey,

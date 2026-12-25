@@ -66,7 +66,8 @@ export function restoreProblem({
   paths,
   members,
 }: Pick<Problem, 'spec' | 'paths' | 'members'>): Problem {
-  return { ...kqmProblem(spec), spec, paths, members }
+  // (not spread: that would compile what only its searches need)
+  return Object.assign(kqmProblem(spec), { spec, paths, members })
 }
 
 /** Yields to the page now and then, so a long search keeps it responsive */

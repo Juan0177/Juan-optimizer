@@ -7,7 +7,8 @@ import type {
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import type { KqmSets } from '@genshin-optimizer/gi/solver'
-import { buildId, kqmArtData, kqmSetsId } from './kqmArtifacts'
+import { buildId, kqmArtData, kqmSetsId, kqmValues } from './kqmArtifacts'
+import { weaponStats } from './kqmSearchSizes'
 import type { Score } from './kqmSpace'
 import type { KqmBuild } from './kqmTypes'
 
@@ -169,6 +170,12 @@ export function createOwnPlays({
   /** The play now, if the rotation is played at all */
   playedNow: () => KqmPlayed | undefined
 }) {
+  const weapons = new Map<WeaponKey, ReadonlySet<string>>()
+  const statsOf = (key: WeaponKey) => {
+    let stats = weapons.get(key)
+    if (!stats) weapons.set(key, (stats = weaponStats(key)))
+    return stats
+  }
   const around = new WeakMap<KqmPlayed, AroundPlay>()
   let latest: AroundPlay | undefined
   const wornNow = () =>
@@ -273,6 +280,33 @@ export function createOwnPlays({
     answeredOtherwise(ck, gear).some(
       ([, question, answer]) => question.endsWith('!') && answer === true
     )
+  /**
+   * What a member's gear gives otherwise to the stats that the play now went by: its sets, main
+   * stats and weapon, not what its free rolls add
+   */
+  const givenOtherwise = (ck: CharacterKey, build: KqmBuild) => {
+    const read =
+      playedNow()?.statsRead?.filter(({ stat }) => stat.member === ck) ?? []
+    const worn = lastReplayed.value[ck]
+    if (!read.length || !worn) return []
+    const [now, then] = [worn, build].map((own) => {
+      const values: Partial<Record<string, number>> = kqmValues({
+        ...own,
+        rolls: {},
+      })
+      return read.map(({ stat: { path } }) => values[path[1]] ?? 0)
+    })
+    const gives = (key: WeaponKey) =>
+      read.some(
+        ({ stat: { path } }) => path[0] === 'art' && statsOf(key).has(path[1])
+      )
+    const other = worn.weapon.key !== build.weapon.key
+    return [
+      ...(then.join() === now.join() ? [] : [then]),
+      ...(other && gives(worn.weapon.key) ? [[worn.weapon.key, 0]] : []),
+      ...(other && gives(build.weapon.key) ? [[build.weapon.key, 1]] : []),
+    ]
+  }
   const changing =
     (own: Pick<AroundPlay, 'bare'>) =>
     ([, question]: Difference) =>
@@ -381,6 +415,21 @@ export function createOwnPlays({
     )
   }
 
+  /**
+   * What tells options apart that play otherwise by more than their rolls: the stats their gear
+   * gives (Max HP, healing) and its extra hits. One's own play tells about all that are alike.
+   * Undefined: only their rolls do, if anything.
+   */
+  const kindOfPlay = (ck: CharacterKey, build: KqmBuild) => {
+    const kind = [
+      ...givenOtherwise(ck, build),
+      ...answeredOtherwise(ck, build).filter(([, question]) =>
+        question.endsWith('!')
+      ),
+    ]
+    return kind.length ? JSON.stringify(kind) : undefined
+  }
+
   /** What a play of these builds needs, for `searched` to try its sets on it */
   const neededBy = (state: Builds, searched?: CharacterKey): PlayCandidates =>
     Object.fromEntries(
@@ -465,6 +514,7 @@ export function createOwnPlays({
   }
 
   return {
+    kindOfPlay,
     playsOtherwise,
     sameAs,
     /**

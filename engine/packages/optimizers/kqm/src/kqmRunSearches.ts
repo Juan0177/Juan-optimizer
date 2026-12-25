@@ -163,14 +163,26 @@ export function createKqmRunSearches(
   const setSearches = new Map<string, Promise<KqmSetSearch | undefined>>()
   /** The rolls of a set's search proven, more sets searched with each weapon */
   const inFull = () => !effort.settling
-  const choices = new WeakMap<Problem, KqmMains[]>()
+  /** A member's distinct main stats, by those its problem reads: most problems read the same */
+  const choices = new WeakMap<
+    readonly KqmMains[],
+    { keys: string[]; byRead: Map<string, KqmMains[]> }
+  >()
   function mainsFor(ck: CharacterKey, problem: Problem) {
-    let mains = choices.get(problem)
-    if (!mains) {
-      mains = distinctMains(problem, spaces.get(ck)!.mains)
-      choices.set(problem, mains)
+    const { mains } = spaces.get(ck)!
+    let own = choices.get(mains)
+    if (!own) {
+      const keys = mains.flatMap((m) => [m.sands, m.goblet, m.circlet])
+      choices.set(
+        mains,
+        (own = { keys: [...new Set<string>(keys)], byRead: new Map() })
+      )
     }
-    return mains
+    const read = own.keys.filter((key) => problem.scales.has(key)).join()
+    let distinct = own.byRead.get(read)
+    if (!distinct)
+      own.byRead.set(read, (distinct = distinctMains(problem, mains)))
+    return distinct
   }
   const setSearch = (
     ck: CharacterKey,
@@ -438,6 +450,10 @@ export function createKqmRunSearches(
     rounds: 0,
     changes: 0,
     lastDescendScore: undefined as Score | undefined,
+    /** What `lastDescendScore` is of */
+    lastDescendOf: undefined as
+      | { problem: Problem; build: KqmBuild }
+      | undefined,
   }
   const lastChange: Partial<Record<CharacterKey, number>> = {}
   const settled: Partial<Record<CharacterKey, number>> = {}

@@ -1,5 +1,55 @@
 [
   {
+    "version": "1.116.12",
+    "date": "2026-12-25"
+  },
+  {
+    "version": "1.116.11",
+    "date": "2026-12-25"
+  },
+  {
+    "version": "1.116.10",
+    "date": "2026-12-25",
+    "fixed": [
+      "Investment comparison: when your team already misses an Energy Recharge or stat requirement, upgrades are no longer ranked last because of it. An option that lowers your damage could come out on top.",
+      "Investment comparison now says when the starting team already misses a requirement and who misses it, and its bars show how big each gain is."
+    ]
+  },
+  {
+    "version": "1.116.9",
+    "date": "2026-12-25",
+    "fixed": [
+      "Reading an artifact from a screenshot knows the Epochal Advent and Empyrean Sojourn sets. They were taken for another set, which also threw off the stars, level and main stat.",
+      "Exported files write these two sets by their official names, so other tools can read them. Files with the older names still import."
+    ]
+  },
+  {
+    "version": "1.116.8",
+    "date": "2026-12-25",
+    "improved": [
+      "Teams, Artifacts, Weapons and Characters scroll more smoothly, most of all Teams with one team per row. Cards no longer light up or open tooltips while they pass under the mouse."
+    ]
+  },
+  {
+    "version": "1.116.7",
+    "date": "2026-12-25",
+    "fixed": [
+      "Long lists such as Teams, Artifacts and Weapons no longer jump back up while you scroll when animations are turned off in your system or browser."
+    ]
+  },
+  {
+    "version": "1.116.6",
+    "date": "2026-12-25"
+  },
+  {
+    "version": "1.116.5",
+    "date": "2026-12-25",
+    "fixed": [
+      "The rotation timeline under the results shows each hit's own damage in the first rotations too, before the counted ones. Hits with other buffs there showed the attack's average. Downloaded hit lists are fixed as well; Team DPS and results don't change.",
+      "KQM Theorycrafting: the damage and DPS in the Write rotation window read too high once a result was shown, because weapon and set effects counted even while they were down. They now match the result, which was right."
+    ]
+  },
+  {
     "version": "1.116.4",
     "date": "2026-12-25",
     "fixed": [

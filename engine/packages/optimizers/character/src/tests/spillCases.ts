@@ -14,7 +14,6 @@ import {
   sum,
 } from '@genshin-optimizer/gi/wr'
 import { expect } from 'vitest'
-import { analyzeKqmFormula } from '../kqm/analyze.js'
 import type { KqmMains, KqmSets } from '../kqm/pieces.js'
 import { kqmStatValues } from '../kqm/pieces.js'
 import type { KqmProblem, KqmScore } from '../kqm/problem.js'
@@ -27,6 +26,7 @@ import {
   SUBSTAT_INDEX,
 } from '../kqm/tierPacking.js'
 import { MAIN_VALUES, pick, rng } from './customRollsOracle.js'
+import { analyzeKqmFormula } from './proofs.js'
 
 type Standard = KqmCustomStandard | 'casual'
 const NOT_PLACED: KqmScore = { total: 0, deficit: 0 }

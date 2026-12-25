@@ -249,6 +249,54 @@ export function kqmArtifactStats(
     .filter((stat) => stat.total > 0)
 }
 
+/** A roll's share is found to 1/`SHARES` of it */
+const SHARES = 2 ** 24
+
+/**
+ * The least share of a roll that is enough, as halving it finds it: aimed at between the nearest
+ * that is and that isn't (a roll's damage is almost a line), a handful of tries instead of 24
+ */
+export function leastShare(
+  goal: number,
+  none: number,
+  all: number,
+  at: (share: number) => { total: number; isEnough: boolean }
+): number {
+  let lo = 0
+  let hi = SHARES
+  let below = none
+  let above = all
+  let reach = 1
+  let side = 0
+  let slow = 0
+  while (hi - lo > 1) {
+    const width = hi - lo
+    const part = above > below ? (goal - below) / (above - below) : -1
+    let next = (lo + hi) >> 1
+    // (not a line, seen by two tries that left most of it: halved)
+    if (slow < 2 && part >= 0 && part <= 1) {
+      next = Math.ceil(lo + part * width)
+      // (twice on one side: on past it, further each time)
+      if (side > 0) next = Math.min(next, hi - reach)
+      else if (side < 0) next = Math.max(next, lo + reach)
+      next = Math.min(hi - 1, Math.max(lo + 1, next))
+    }
+    const { total, isEnough } = at(next / SHARES)
+    const now = isEnough ? 1 : -1
+    reach = now === side ? reach * 2 : 1
+    side = now
+    if (isEnough) {
+      hi = next
+      above = total
+    } else {
+      lo = next
+      below = total
+    }
+    slow = hi - lo <= width / 2 ? 0 : slow + 1
+  }
+  return hi / SHARES
+}
+
 /**
  * Greedy damage-equivalent estimate, re-evaluated for each added roll and a fractional last roll.
  * It adds up to 20 hypothetical rolls beyond the artifact standard while respecting its per-stat
@@ -260,7 +308,9 @@ export function estimateKqmCatchUp(
   evaluate: (values: Record<string, number>) => {
     total: number
     valid: boolean
-  }
+  },
+  /** The substats that can change the damage */
+  substats: readonly SubstatKey[] = allSubstatKeys
 ): KqmCatchUp {
   const values = kqmValues(build)
   const rolls: KqmRolls = {}
@@ -281,7 +331,7 @@ export function estimateKqmCatchUp(
   for (let i = 0; i < KQM_ROLLS; i++) {
     let chosen: SubstatKey | undefined
     let chosenTotal = total
-    for (const key of allSubstatKeys) {
+    for (const key of substats) {
       if ((build.rolls[key] ?? 0) + (rolls[key] ?? 0) + 1 > caps[key]) continue
       values[key] += subRoll(key)
       const candidate = evaluate(values)
@@ -294,17 +344,16 @@ export function estimateKqmCatchUp(
     if (!chosen) return result('limit')
     let added = 1
     if (chosenTotal + tolerance >= target) {
-      let lo = 0
-      let hi = 1
-      for (let j = 0; j < 24; j++) {
-        const mid = (lo + hi) / 2
-        values[chosen] += mid * subRoll(chosen)
+      const key = chosen
+      added = leastShare(target - tolerance, total, chosenTotal, (share) => {
+        values[key] += share * subRoll(key)
         const candidate = evaluate(values)
-        values[chosen] -= mid * subRoll(chosen)
-        if (candidate.valid && candidate.total + tolerance >= target) hi = mid
-        else lo = mid
-      }
-      added = hi
+        values[key] -= share * subRoll(key)
+        return {
+          total: candidate.total,
+          isEnough: candidate.valid && candidate.total + tolerance >= target,
+        }
+      })
     }
     rolls[chosen] = (rolls[chosen] ?? 0) + added
     values[chosen] += added * subRoll(chosen)
