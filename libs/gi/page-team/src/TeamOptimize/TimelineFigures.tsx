@@ -13,6 +13,7 @@ import {
   momentTargets,
   teamOptExtraBuffs,
   teamOptMembers,
+  writtenAttackReader,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
@@ -44,7 +45,7 @@ interface Mapped {
 export function useTimelineFigures(
   teamId: string,
   sim: SimulationResult | undefined,
-  own:
+  playedStates:
     | ((owner: SimBuffOwner, path: string[]) => string | undefined)
     | undefined,
   enabled: boolean,
@@ -56,6 +57,22 @@ export function useTimelineFigures(
   const { gender } = useDBMeta()
   const [teamOpt] = useTeamOpt(teamId)
   const explicitGear = !overrides
+  // (with `overrides`, what those builds count unless told otherwise: weapon and set effects by
+  // rule, which a hit has to turn off when the play has them off)
+  const own = useMemo(
+    () =>
+      overrides
+        ? writtenAttackReader({
+            buildConditionals: overrides,
+            current: undefined,
+            kqm: true,
+            database,
+            teamId,
+            members: teamOptMembers(database, teamId),
+          }).current
+        : playedStates,
+    [overrides, playedStates, database, teamId]
+  )
   // (each play shown before keeps its figures while the builds are the same: a timeline going back
   // to one, Energy hidden and shown again, has them at once)
   const known = useRef<{
