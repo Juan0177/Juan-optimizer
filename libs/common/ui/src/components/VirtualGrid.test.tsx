@@ -64,6 +64,18 @@ describe('VirtualGrid', () => {
     expect(shown()).toEqual(['id 4', 'id 5'])
   })
 
+  it('keeps its cards from being what the browser holds the scroll place by', () => {
+    const { container } = render(
+      <VirtualGrid ids={ids} minWidth={240} rowHeight={100}>
+        {(id) => <span>{id}</span>}
+      </VirtualGrid>
+    )
+    const grid = container.firstChild as HTMLElement
+    expect(getComputedStyle(grid).getPropertyValue('overflow-anchor')).toBe(
+      'none'
+    )
+  })
+
   it('has one column for cards of any width', () => {
     const { container } = render(
       <VirtualGrid

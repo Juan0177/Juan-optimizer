@@ -113,7 +113,8 @@ export function VirtualGrid({
   return (
     <Box
       ref={ref}
-      sx={{ position: 'relative' }}
+      // (the rows are placed here: the browser would scroll the page along with a card it holds on to)
+      sx={{ position: 'relative', overflowAnchor: 'none' }}
       style={{ height: Math.max(0, rowCount * step - gap) }}
     >
       {width !== undefined && (
