@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.4) (2026-12-25)
+
+### Fixed
+
+- Artifact editor: changing the main stat no longer clears the artifact when its 4th substat isn't unlocked yet.
+- Artifact editor: marking the 4th substat as unactivated works until the artifact reaches +4, not only at +0.
+- Artifact editor: a substat's first roll can be set at every level, and its rolls always add up to its value.
+- Buffs that are shared out among the team go by the number of members it has, so the DPS of some teams of two or three changes.
+- An attack's list of buffs also shows a teammate's buff that a constellation extends to the whole team.
+
 ## [v1.116.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.3) (2026-12-25)
 
 ### Improved
