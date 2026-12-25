@@ -91,7 +91,18 @@ export interface KqmReplayInput {
   burstEvery?: Partial<Record<CharacterKey, number>>
   /** Only this one of its `kqmPlayParts` (`joinedKqmPlay`) */
   part?: KqmPlayPart
-  samples?: number // juanlab: seeded samples of random effects (default `KQM_SAMPLES`; Team optimize: 32)
+  /** Seeded samples of members with random effects, at most (default: the tab's own number) */
+  samples?: number
+  /**
+   * Asked once the attacks and time are known: no leaves the Energy out (a rotation a search
+   * already knows deals too little)
+   */
+  wantsEnergy?: (played: Omit<KqmPlayed, 'energy'>) => boolean
+  /**
+   * Whether the Energy has its hits' CRIT contexts, for a build's own Favonius chances (default);
+   * without them every Favonius counts the chance the ER calculator assumes
+   */
+  critContexts?: boolean
 }
 
 /** The samples a KQM play has at most: builds are compared over the same ones, few tell them apart */

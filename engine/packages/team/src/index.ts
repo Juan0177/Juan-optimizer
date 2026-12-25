@@ -6,6 +6,8 @@ export {
   pagesRotation,
 } from './assumedRotation'
 export { attackSegments } from './attackSegments'
+export type { BuildDamage, RotationDamage } from './buildDamage'
+export { buildDamage } from './buildDamage'
 export type { CharacterOverride, TeamDataOverrides } from './data'
 export { getTeamDataWith, teamConditionals } from './data'
 export type { Snapshot, SnapshotScope } from './databaseSnapshot'
@@ -79,13 +81,11 @@ export {
   teamOptMembers,
 } from './members'
 export type {
-  RotationDamageCache,
   TeamRotationNodes,
   TeamRotationSettings,
 } from './objective'
 export {
   constValue,
-  rotationDamage,
   teamRotationEngine,
   teamRotationNodes,
   teamRotationNodesAsync,

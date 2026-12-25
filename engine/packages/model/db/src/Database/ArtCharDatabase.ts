@@ -629,6 +629,9 @@ export class ArtCharDatabase extends Database {
     this.storage = targetStorage
     other.storage = new SandboxStorage()
   }
+  override tidy() {
+    return this.teams.tidy()
+  }
   override toExtraLocalDB() {
     const appStorage = getAppStorage()
     const key = `extraDatabase_${this.dbIndex}`

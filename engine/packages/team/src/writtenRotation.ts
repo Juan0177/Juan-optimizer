@@ -257,6 +257,8 @@ function prepareWritten({
   innateAura?: InnateAura | null
   /** The fight starts with no Energy (default: as the tab's enemy is, `tabStartsWithoutEnergy`) */
   zeroEnergy?: boolean
+  /** Whether its Energy has the CRIT contexts Favonius chances come from (`writtenEnergy`) */
+  critContexts?: boolean
   /**
    * Members that use their Burst only every Nth rotation (KQM's ER calculator): the written
    * rotation is played N in a row with their Burst in one of them (`loops` in the result)
@@ -571,7 +573,12 @@ export function simulateWrittenWithPlay(args: WrittenOptions): {
     rotations >= 2 &&
     sampleCount <= ENERGY_SAMPLES_SHARED &&
     sampleCount >=
-      rotationSamples(members, kitModels, ENERGY_SAMPLES, constellations)
+      rotationSamples(
+        members,
+        kitModels,
+        Math.min(ENERGY_SAMPLES, args.samples ?? ENERGY_SAMPLES),
+        constellations
+      )
   if (!shared)
     return {
       played: finish(simulateRotationSamples(options, sampleCount)),

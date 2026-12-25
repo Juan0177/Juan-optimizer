@@ -8,7 +8,7 @@ import {
   searchOpeners,
   withoutBursts,
 } from '../rotationOpenerSearch'
-import type { RotationScorer } from '../rotationSearch'
+import type { RotationScorer } from '../rotationSearchPool'
 import type { OpenerPlay } from '../rotationSearchScore'
 
 const names = (['Bennett', 'Xiangling'] as CharacterKey[]).map(
@@ -19,7 +19,7 @@ const text = 'Bennett E Q -> Xiangling Q E N3 -> Bennett'
 /** (Xiangling's Skill first in the opener funnels her particles: 105; a dash warns) */
 const scorer =
   (plays: OpenerPlay[]): RotationScorer =>
-  async (texts, _progress, _stop, opener) => {
+  async (texts, _stop, opener) => {
     plays.push(opener!)
     return texts.map(
       (): RotationScore => ({
@@ -76,7 +76,7 @@ describe('a rotation’s opener', () => {
   it('counted from the start with a short opener written: it also grows into a whole first rotation', async () => {
     const plays: OpenerPlay[] = []
     // (only a first rotation that plays the loop's turns after the opener scores higher)
-    const score: RotationScorer = async (texts, _progress, _stop, opener) => {
+    const score: RotationScorer = async (texts, _stop, opener) => {
       plays.push(opener!)
       return texts.map(
         (): RotationScore => ({
@@ -106,17 +106,22 @@ describe('a rotation’s opener', () => {
     expect(plays.map((p) => p.text)).toContain(
       'Bennett E -> Bennett E Q -> Xiangling Q E N3'
     )
-    expect(plays.map((p) => p.text)).toContain('Bennett E Q -> Xiangling Q E N3')
+    expect(plays.map((p) => p.text)).toContain(
+      'Bennett E Q -> Xiangling Q E N3'
+    )
     expect(result?.gain).toBeCloseTo(0.1)
     expect(plays.every((p) => p.counted)).toBe(true)
   })
   it('counted from the start with a setup written: it also tries whole first rotations, counted (turning the opener counted)', async () => {
     const plays: OpenerPlay[] = []
-    const score: RotationScorer = async (texts, _progress, _stop, opener) => {
+    const score: RotationScorer = async (texts, _stop, opener) => {
       plays.push(opener!)
       return texts.map(
         (): RotationScore => ({
-          dps: opener!.counted && /Xiangling Q E N3/.test(opener!.text) ? 110 : 100,
+          dps:
+            opener!.counted && /Xiangling Q E N3/.test(opener!.text)
+              ? 110
+              : 100,
           time: 20,
           er: {},
           warnings: [],

@@ -26,7 +26,7 @@ const isSkillWord = (word: string, characterKey: CharacterKey) => {
 }
 
 /** A word that is one plain Burst, its settings kept ("Q", "Q[movement=4]") */
-const plainBurst = (word: string, characterKey: CharacterKey) => {
+export const plainBurst = (word: string, characterKey: CharacterKey) => {
   const actions = wordActions([word], characterKey)
   return (
     actions.length === 1 &&

@@ -2,9 +2,8 @@ import type { DBStorage, KVBatch } from '@genshin-optimizer/common/database'
 import {
   followRemoteSaves,
   getAppStorage,
-  loadJsonOrB64GzipFromStorage,
-  SandboxStorage,
 } from '@genshin-optimizer/common/database'
+import { openSavedSlot, withSlot } from '@genshin-optimizer/common/database-ui'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { followAppBusy, isAppBusy } from '@genshin-optimizer/gi/ui'
 import { useEffect, useRef } from 'react'
@@ -47,21 +46,20 @@ export function useRemoteSaves(
         return
       }
       if (!dirty.size || isAppBusy()) return
-      const next = [...latest.current]
+      let next = latest.current
       for (const slot of dirty) {
+        if (slot !== dbIndex) {
+          next = withSlot(next, slot - 1, () =>
+            openSavedSlot(ArtCharDatabase, slot)
+          )
+          continue
+        }
         const old = next[slot - 1]
-        next[slot - 1] =
-          slot === dbIndex
-            ? new ArtCharDatabase(slot, getAppStorage())
-            : new ArtCharDatabase(
-                slot,
-                new SandboxStorage(
-                  loadJsonOrB64GzipFromStorage(`extraDatabase_${slot}`)
-                )
-              )
+        const database = new ArtCharDatabase(slot, getAppStorage())
+        next = withSlot(next, slot - 1, () => database)
         // (work still holding the old one, e.g. a search ending now, saves as before; this one
         // is built again with it)
-        if (slot === dbIndex && old) old.storage = retired(old.storage, slot)
+        old.storage = retired(old.storage, slot)
       }
       dirty.clear()
       setDatabases(next)

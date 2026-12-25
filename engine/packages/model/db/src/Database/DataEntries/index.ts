@@ -20,6 +20,7 @@ import type {
 import { TEAM_KQM_RUNS_KEPT } from './TeamKqmResultsEntry'
 import type {
   ITeamOptResultsEntry,
+  TeamCurrentDps,
   TeamOptSavedRun,
   TeamOptSavedSensitivity,
 } from './TeamOptResultsEntry'
@@ -32,6 +33,7 @@ export type {
   DBImportOptions,
   ITeamKqmResultsEntry,
   ITeamOptResultsEntry,
+  TeamCurrentDps,
   TeamKqmRunSummary,
   TeamKqmSavedRun,
   TeamOptSavedRun,

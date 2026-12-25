@@ -249,13 +249,17 @@ describe('what is deleted comes back with Undo as it was', () => {
     undo()
     expect(contents(database)).toEqual(before)
 
+    const current = { total: 5, rotationTime: 20, members: ['Bennett'] }
+    database.teamOptResults.setCurrent(teamId, current)
     const undoAll = removeTeamWithUndo(database, teamId, {
       versionIds: [gone, kept],
       loadoutIds: [bennett, furina],
     })
     expect([database.teams.keys, database.teamChars.keys]).toEqual([[], []])
+    expect(database.teamOptResults.getCurrent(teamId)).toBeUndefined()
     undoAll()
     expect(contents(database)).toEqual(before)
+    expect(database.teamOptResults.getCurrent(teamId)).toEqual(current)
   })
 })
 

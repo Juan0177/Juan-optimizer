@@ -54,12 +54,21 @@ import {
 } from './teamFields'
 import {
   fillFirstPlace,
+  followBuild,
   importedLoadoutData,
   isolatedLoadoutData,
+  loadoutArtifactData,
   slotCompare,
   slotPreviousBuild,
 } from './teamLoadouts'
 import { validateTeamOpt, validateTeamOptFrom } from './teamOptSchema'
+import {
+  markNextTeam,
+  openedTeam,
+  parsedJson,
+  splitTeamText,
+  teamText,
+} from './teamText'
 import type { ICachedWeapon } from './WeaponDataManager'
 import { defaultInitialWeapon } from './WeaponDataManager'
 
@@ -73,8 +82,40 @@ export class TeamDataManager extends DataManager<
   constructor(database: ArtCharDatabase) {
     super(database, 'teams')
     for (const key of this.database.storage.keys)
-      if (key.startsWith('team_') && !this.set(key, {}))
+      if (key.startsWith('team_') && !this.open(key))
         this.database.storage.remove(key)
+  }
+  /** Teams with settings that an older version saved, without the marks of `teamText` */
+  private unmarked: string[] = []
+  /** Opens a saved team: its settings are left as text, and one still as it was is not saved again */
+  private open(key: string): boolean {
+    const { fields, settings, isMarked } = splitTeamText(
+      this.database.storage.getString(key) ?? ''
+    )
+    const saved = parsedJson(fields)
+    const team = saved ? this.validate(saved, key) : undefined
+    if (!team) return this.set(key, {})
+    const opened = openedTeam(
+      this.toCache(team, key)!,
+      settings,
+      this.members(team)
+    )
+    this.hold(key, opened)
+    if (JSON.stringify(team) !== fields) this.saveStorageEntry(key, opened)
+    else if (!isMarked) this.unmarked.push(key)
+    return true
+  }
+  /** Gives the next unmarked team its marks (some work: when idle); false: none is left */
+  tidy() {
+    return markNextTeam(this.database.storage, this.unmarked)
+  }
+  override saveStorageEntry(key: string, team: Team) {
+    this.database.storage.setString(this.toStorageKey(key), teamText(team))
+  }
+  private members({ loadoutData }: Pick<Team, 'loadoutData'>) {
+    return loadoutData.flatMap((datum) =>
+      datum ? [this.database.teamChars.get(datum.teamCharId)!.key] : []
+    )
   }
   /** "Team N": the first number from (team count + 1) that no team is named with yet */
   newName() {
@@ -193,9 +234,7 @@ export class TeamDataManager extends DataManager<
       : validateTeamOpt(rawTeamOpt)
     // (a member who left the team takes its attacks along; a team written before its members, as
     // `import` validates it first, keeps them)
-    const members = loadoutData.flatMap((datum) =>
-      datum ? [this.database.teamChars.get(datum.teamCharId)!.key] : []
-    )
+    const members = this.members({ loadoutData })
     const teamOpt =
       settings && members.length
         ? membersAttacksOnly(settings, members)
@@ -304,10 +343,6 @@ export class TeamDataManager extends DataManager<
       !places.every((_, place) => order.includes(place))
     )
       return false
-    const keys = (loadoutData: Team['loadoutData']) =>
-      loadoutData.flatMap((datum) =>
-        datum ? [this.database.teamChars.get(datum.teamCharId)!.key] : []
-      )
     const loadoutData = order.map((place) => places[place])
     fillFirstPlace(loadoutData)
     // (all valid already: the settings stay the same object, with their thousands of attacks)
@@ -315,7 +350,11 @@ export class TeamDataManager extends DataManager<
       ...team!,
       loadoutData,
       ...(team!.teamOpt && {
-        teamOpt: keepOnField(team!.teamOpt, keys(places), keys(loadoutData)),
+        teamOpt: keepOnField(
+          team!.teamOpt,
+          this.members(team!),
+          this.members({ loadoutData })
+        ),
       }),
     })
     return true
@@ -369,15 +408,16 @@ export class TeamDataManager extends DataManager<
   /** Stage old rotations and report which source entries are ready to delete after saving. */
   migrateLocalRotations(
     storage: Storage,
-    extraTeams: readonly TeamDataManager[] = []
+    others: () => readonly TeamDataManager[] = () => []
   ) {
-    return migrateLegacyRotations(storage, [this, ...extraTeams])
+    return migrateLegacyRotations(storage, this, others)
   }
 
   override remove(key: string, notify = true) {
     const removed = super.remove(key, notify)
     if (removed) {
       this.database.teamOptResults?.setRun(key, undefined)
+      this.database.teamOptResults?.setCurrent(key, undefined)
       this.database.teamKqmResults?.setRun(key, undefined)
       this.database.teamKqmResults?.setSummary(key, undefined)
       // (its versions stay, as teams of their own)
@@ -699,85 +739,26 @@ export class TeamDataManager extends DataManager<
     return objMap(artIds, (id) => this.database.arts.get(id))
   }
   getLoadoutArtifactData(loadoutDatum: LoadoutDatum): ArtifactData {
-    const { buildType, buildTcId } = loadoutDatum
-    if (buildType === 'tc') {
-      const buildTc = this.database.buildTcs.get(buildTcId)
-      if (!buildTc) return { setNum: {}, mains: {} }
-      return {
-        setNum: buildTc.artifact.sets,
-        mains: {
-          sands: buildTc.artifact.slots.sands.statKey,
-          goblet: buildTc.artifact.slots.goblet.statKey,
-          circlet: buildTc.artifact.slots.circlet.statKey,
-        },
-      }
-    }
-    const artifacts = this.getLoadoutArtifacts(loadoutDatum)
-    return {
-      setNum: Object.values(artifacts).reduce(
-        (acc, art) => {
-          if (!art) return acc
-          acc[art.setKey] = (acc[art.setKey] ?? 0) + 1
-          return acc
-        },
-        {} as Exclude<ArtifactData['setNum'], undefined>
-      ),
-      mains: {
-        sands: artifacts.sands?.mainStatKey,
-        goblet: artifacts.goblet?.mainStatKey,
-        circlet: artifacts.circlet?.mainStatKey,
-      },
-    }
+    return loadoutArtifactData(this.database, loadoutDatum)
   }
 
   followLoadoutDatum(
     { buildType, buildId, buildTcId }: LoadoutDatum,
     callback: () => void
   ) {
-    if (buildType === 'real') {
-      const build = this.database.builds.get(buildId)
-      if (!build) return () => {}
-      const unfollowBuild = this.database.builds.follow(buildId, callback)
-      const unfollowWeapon = build.weaponId
-        ? this.database.weapons.follow(build.weaponId, callback)
-        : () => {}
-      const unfollowArts = Object.values(build.artifactIds).map((id) =>
-        id ? this.database.arts.follow(id, callback) : () => {}
-      )
-      return () => {
-        unfollowBuild()
-        unfollowWeapon()
-        unfollowArts.forEach((unfollow) => unfollow())
-      }
-    } else if (buildType === 'tc')
-      return this.database.buildTcs.follow(buildTcId, callback)
-    return () => {}
+    return followBuild(this.database, buildType, buildId, buildTcId, callback)
   }
   followLoadoutDatumCompare(
     { compareType, compareBuildId, compareBuildTcId }: LoadoutDatum,
     callback: () => void
   ) {
-    if (compareType === 'real') {
-      const build = this.database.builds.get(compareBuildId)
-      if (!build) return () => {}
-      const unfollowBuild = this.database.builds.follow(
-        compareBuildId,
-        callback
-      )
-      const unfollowWeapon = build.weaponId
-        ? this.database.weapons.follow(build.weaponId, callback)
-        : () => {}
-      const unfollowArts = Object.values(build.artifactIds).map((id) =>
-        id ? this.database.arts.follow(id, callback) : () => {}
-      )
-      return () => {
-        unfollowBuild()
-        unfollowWeapon()
-        unfollowArts.forEach((unfollow) => unfollow())
-      }
-    } else if (compareType === 'tc')
-      return this.database.buildTcs.follow(compareBuildTcId, callback)
-    return () => {}
+    return followBuild(
+      this.database,
+      compareType,
+      compareBuildId,
+      compareBuildTcId,
+      callback
+    )
   }
   getActiveBuildName(
     { buildType, buildId, buildTcId }: LoadoutDatum,

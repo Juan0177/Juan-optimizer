@@ -44,14 +44,16 @@ export function useManualStart(teamId: string, kqm: boolean) {
 const PREVIEW_HEIGHT = { xs: 92, sm: 112 }
 
 /**
- * The rotation before it has anything in it: two ways to start, each a tile with a small picture
- * of what it gives (a written line of the team's actions; the members' attack rows). Writing opens
- * the writer; adding attacks shows the members' attack lists (remembered). Under them, the built-in
- * templates for the team's main DPS (one opens in the writer). `onGcsim`: the writer, importing a
- * gcsim config. `copy`: the other tab's rotation, when it has one. `footer`: Import.
+ * The rotation before it has anything in it: the ways to start, each a tile with a small picture
+ * of what it gives (rotations found and ranked; a written line of the team's actions; the members'
+ * attack rows). Finding one opens the search (`search` draws its tile, given what opens it), writing
+ * opens the writer, and adding attacks shows the members' attack lists (remembered). Under them, the
+ * built-in templates for the team's main DPS (one opens in the writer). `onGcsim`: the writer,
+ * importing a gcsim config. `copy`: the other tab's rotation, when it has one. `footer`: Import.
  */
 export function TeamOptimizeStart({
   members,
+  search,
   onWrite,
   onTemplate,
   onStarter,
@@ -62,6 +64,7 @@ export function TeamOptimizeStart({
   disabled,
 }: {
   members: CharacterKey[]
+  search?: (tile: (open: () => void) => ReactNode) => ReactNode
   onWrite: () => void
   onTemplate: (template: RotationTemplate) => void
   onStarter: () => void
@@ -96,9 +99,23 @@ export function TeamOptimizeStart({
           maxWidth: 620,
         }}
       >
+        {search?.((open) => (
+          <Tile
+            wide
+            delay={0}
+            label={t('teamOpt.start.search', 'Find the best rotation')}
+            note={t(
+              'teamOpt.start.searchNote',
+              'Pick your main DPS. It plays thousands of rotations and finds builds for the best ones.'
+            )}
+            onClick={open}
+            disabled={disabled}
+          >
+            <RankedRotations members={members} />
+          </Tile>
+        ))}
         <Tile
-          main
-          delay={0}
+          delay={search ? 50 : 0}
           label={t('teamOpt.start.write', 'Write rotation')}
           tip={t(
             'teamOpt.start.writeTip',
@@ -110,7 +127,7 @@ export function TeamOptimizeStart({
           <WrittenLine members={members} />
         </Tile>
         <Tile
-          delay={70}
+          delay={search ? 100 : 70}
           label={t('teamOpt.start.manual', 'Add attacks')}
           tip={t(
             'teamOpt.start.manualTip',
@@ -138,26 +155,30 @@ export function TeamOptimizeStart({
 }
 
 function Tile({
-  main,
+  wide,
   delay,
   label,
+  note,
   tip,
   onClick,
   disabled,
   children,
 }: {
-  main?: boolean
+  /** The way to start most teams want: across both columns, in gold */
+  wide?: boolean
   /** It comes in after this long (ms) */
   delay: number
   label: string
-  tip: string
+  /** Under its label */
+  note?: string
+  tip?: string
   onClick: () => void
   disabled?: boolean
   children: ReactNode
 }) {
   const gold = giTokens.gold
   return (
-    <Tooltip arrow title={tip} placement="top" enterDelay={400}>
+    <Tooltip arrow title={tip ?? ''} placement="top" enterDelay={400}>
       <ButtonBase
         onClick={onClick}
         onPointerMove={trackPointer}
@@ -172,20 +193,21 @@ function Tile({
           ...riseInSx(delay),
           transition: `${quickSx.transition}, box-shadow .3s ${ease.silk}`,
           display: 'flex',
-          flexDirection: 'column',
+          flexDirection: wide ? { xs: 'column', sm: 'row' } : 'column',
           alignItems: 'stretch',
           justifyContent: 'flex-start',
+          gridColumn: wide ? '1 / -1' : undefined,
           overflow: 'hidden',
           textAlign: 'left',
           borderRadius: tokens.radius.inset,
           bgcolor: tokens.inset,
           border: hairline,
-          borderColor: main ? alpha(gold, 0.4) : tokens.hairline,
+          borderColor: wide ? alpha(gold, 0.4) : tokens.hairline,
           '&:hover': {
             bgcolor: alpha(giTokens.parchment, 0.025),
-            borderColor: main ? alpha(gold, 0.75) : tokens.hairlineStrong,
+            borderColor: wide ? alpha(gold, 0.75) : tokens.hairlineStrong,
           },
-          '&:hover .tile-arrow': { color: main ? gold : 'text.primary' },
+          '&:hover .tile-arrow': { color: wide ? gold : 'text.primary' },
           [finePointer]: {
             '&:hover::before': { opacity: 1 },
             // (no lift: a tile moving off a pointer on its edge would flicker in and out of hover)
@@ -202,7 +224,11 @@ function Tile({
             display: 'grid',
             placeItems: 'center',
             px: 2,
-            borderBottom: hairline,
+            borderBottom: wide ? { xs: hairline, sm: 'none' } : hairline,
+            ...(wide && {
+              width: { sm: '50%' },
+              borderRight: { sm: hairline },
+            }),
           }}
         >
           {children}
@@ -214,16 +240,24 @@ function Tile({
             gap: 1,
             px: 2,
             py: 1.5,
+            flexGrow: wide ? 1 : undefined,
           }}
         >
-          <Typography sx={{ ...type.title, flexGrow: 1 }}>{label}</Typography>
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Typography sx={type.title}>{label}</Typography>
+            {note && (
+              <Typography sx={{ ...type.label, fontSize: 12.5, mt: 0.25 }}>
+                {note}
+              </Typography>
+            )}
+          </Box>
           <ArrowForwardRoundedIcon
             className="tile-arrow"
             sx={{
               ...quickSx,
               transition: `${quickSx.transition}, transform .3s ${ease.spring}`,
               fontSize: 18,
-              color: main ? gold : 'text.secondary',
+              color: wide ? gold : 'text.secondary',
             }}
           />
         </Box>
@@ -304,6 +338,61 @@ const rowsHoverSx = {
     },
   },
 } as const
+
+/** The ranking's bars growing one after another, on hover */
+const rankedHoverSx = {
+  '@keyframes startBar': { from: { transform: 'scaleX(0)' } },
+  '& .start-bar': { transformOrigin: 'left' },
+  [finePointer]: {
+    '.MuiButtonBase-root:hover & .start-bar': {
+      animation: `startBar .55s ${ease.silk} both`,
+    },
+  },
+  [reducedMotion]: { '& .start-bar': { animation: 'none !important' } },
+} as const
+
+/** The team in a few orders, each with a bar for its DPS, the best first */
+function RankedRotations({ members }: { members: CharacterKey[] }) {
+  const [main, ...others] = members
+  const orders = [
+    [...others, main],
+    [...others.slice(1), ...others.slice(0, 1), main],
+    [main, ...others],
+  ].map((order) => order.filter((key) => key !== undefined))
+  return (
+    <Box
+      sx={{
+        width: '100%',
+        maxWidth: 250,
+        display: 'grid',
+        gap: 1,
+        ...rankedHoverSx,
+      }}
+    >
+      {orders.map((order, i) => (
+        <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          {order.map((key) => (
+            <MemberAvatar key={key} characterKey={key} size={20} />
+          ))}
+          <Box sx={{ flexGrow: 1, ml: 0.75 }}>
+            <Box
+              className="start-bar"
+              style={{ animationDelay: `${i * 70}ms` }}
+              sx={{
+                height: 6,
+                borderRadius: 1.5,
+                width: `${[100, 82, 67][i]}%`,
+                bgcolor: i
+                  ? alpha(giTokens.parchment, [0, 0.2, 0.12][i])
+                  : giTokens.gold,
+              }}
+            />
+          </Box>
+        </Box>
+      ))}
+    </Box>
+  )
+}
 
 /** "Support E Q → Main N2 CA", with the team's own faces, and the writer's caret */
 function WrittenLine({ members }: { members: CharacterKey[] }) {

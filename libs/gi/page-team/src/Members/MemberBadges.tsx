@@ -20,15 +20,21 @@ export function MemberBadges({
   member,
   data,
   onClick,
+  onNear,
   label: given,
+  editing,
   disabled,
   sx,
 }: {
   member: TeamOptMember
   data: UIData | undefined
   onClick: () => void
+  /** The pointer or the focus has come to them: a click may follow */
+  onNear?: () => void
   /** What a click opens (its levels, if not said) */
   label?: string
+  /** Their editor is open: no tooltip over it */
+  editing?: boolean
   disabled?: boolean
   sx?: SxProps<Theme>
 }) {
@@ -47,12 +53,14 @@ export function MemberBadges({
     given ??
     t('teamPage.editCharacter', 'Edit level, constellation and talents')
   return (
-    <Tooltip arrow title={disabled ? '' : label}>
+    <Tooltip arrow title={disabled || editing ? '' : label}>
       <ButtonBase
         onClick={(e) => {
           e.stopPropagation()
           onClick()
         }}
+        onPointerEnter={onNear}
+        onFocus={onNear}
         disabled={disabled}
         aria-label={label}
         sx={[

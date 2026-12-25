@@ -582,6 +582,12 @@ const fieldJson = (value: unknown) => {
     fieldJsonCache.set(value, (json = JSON.stringify(value)))
   return json
 }
+/** `JSON.stringify` of validated (frozen) settings, by what is kept of their fields */
+export const teamOptText = (teamOpt: TeamOpt) =>
+  `{${Object.entries(teamOpt)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `"${key}":${fieldJson(value)}`)
+    .join(',')}}`
 
 /**
  * `validateTeamOpt` of a `teamOpt` written over `previous` (validated): a field the same as there

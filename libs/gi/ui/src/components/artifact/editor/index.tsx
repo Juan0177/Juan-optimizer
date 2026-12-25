@@ -62,6 +62,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useState,
@@ -349,7 +350,8 @@ function Editor({
     })
   }, [queue, processedNum, scannedData, database, artifactIdToEdit])
 
-  useEffect(() => {
+  // (not while the page is drawn ahead, out of sight)
+  useLayoutEffect(() => {
     const pasteFunc = (e: Event) => {
       // Don't handle paste if targetting the edit team modal
       const target = e.target as HTMLElement

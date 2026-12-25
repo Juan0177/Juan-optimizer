@@ -3,7 +3,6 @@ import {
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
-import type { RotationEnergy } from '@genshin-optimizer/engine/energy'
 import {
   automaticEnergyCalculator,
   isCalcEnergyWeapon,
@@ -38,38 +37,24 @@ import CloseIcon from '@mui/icons-material/Close'
 import { Box, Button, Drawer, IconButton, Typography } from '@mui/material'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { WorkedEnergy } from './automaticEnergy'
+import { energyPlayed, energyPlayKey, playEnergy } from './automaticEnergy'
 import { handSetCadences } from './draftEnergy'
 import type { EnergyGear } from './energyEstimate'
 import { energyEstimate } from './energyEstimate'
 import type { EnergyFight } from './KqmEnergyCalculator'
 import { calculatorDrawerZ, KqmEnergyCalculator } from './KqmEnergyCalculator'
+import { useMemberNames, useSimTeam } from './rotationReplay'
 import {
-  teamRotationEnergyAsync,
-  useMemberNames,
-  useSimTeam,
-} from './rotationReplay'
-import { useAppliedRotation, useRotationSettings } from './rotationStore'
+  playedRotationKey,
+  useAppliedRotation,
+  useRotationSettings,
+} from './rotationStore'
 import { settingsJson } from './settingsJson'
 import { focusSx, hairline, quickSx, tokens, type } from './ui'
 import type { SetTeamOpt } from './useTeamOpt'
 
 const ER_PATH = JSON.stringify(['basic', 'enerRech_'])
-/** The last play of each team's written rotation for its ER inputs (by its play key) */
-const playedEnergy = new WeakMap<
-  ReturnType<typeof useDatabase>,
-  Map<string, WorkedEnergy>
->()
-
-/**
- * A play of the written rotation for its ER inputs (`teamRotationEnergyAsync`): its length (s),
- * and the length with Sacrificial Skill resets when they change it (the play has none)
- */
-interface WorkedEnergy {
-  for: string
-  energy?: RotationEnergy
-  rotationTime?: number
-  sacrificialRotationTime?: number
-}
 
 /** How a ticked energy weapon changes a member's Min ER (shown under Min ER in RunDialog) */
 export interface MemberErHint {
@@ -128,13 +113,8 @@ function useTeamEnergyAuto(
   const text = useAppliedRotation(teamId)
   const { opener, timing, frameData } = useRotationSettings(teamId)
   const names = useMemberNames(members)
-  const written = text.trim()
-    ? `${text.trim()}|${JSON.stringify([opener, timing, frameData])}`
-    : ''
-  // (the Burst cadences set by hand on their chips, not the saved measured ones: the play measures
-  // the rest from the rotation, `measuredEnergy`)
-  const handSet = handSetCadences(teamOpt.energyCalculator)
-  const playKey = `${written}|${JSON.stringify([own.constellations, own.gear, zeroEnergy, handSet])}`
+  const written = playedRotationKey(text, opener, timing, frameData)
+  const playKey = energyPlayKey(written, own, useTeam(teamId))
   const [worked, setWorked] = useState<WorkedEnergy>()
   const latest = useRef({ own, names, members, teamOpt })
   latest.current = { own, names, members, teamOpt }
@@ -144,14 +124,15 @@ function useTeamEnergyAuto(
       return
     }
     // (played before with the same inputs: that play at once)
-    const seen = playedEnergy.get(database)?.get(teamId)
-    if (seen?.for === playKey) {
+    const seen = energyPlayed(database, teamId, playKey)
+    if (seen) {
       setWorked(seen)
       return
     }
     let cancelled = false
     const id = setTimeout(() => {
-      void teamRotationEnergyAsync(
+      void playEnergy(
+        playKey,
         {
           database,
           teamId,
@@ -162,21 +143,9 @@ function useTeamEnergyAuto(
           fixed: handSetCadences(latest.current.teamOpt.energyCalculator),
         },
         () => cancelled
-      )
-        .catch(() => undefined)
-        .then((result) => {
-          if (cancelled) return
-          const next = {
-            for: playKey,
-            energy: result?.energy,
-            rotationTime: result?.rotationTime,
-            sacrificialRotationTime: result?.sacrificialRotationTime,
-          }
-          const byTeam = playedEnergy.get(database) ?? new Map()
-          playedEnergy.set(database, byTeam)
-          byTeam.set(teamId, next)
-          setWorked(next)
-        })
+      ).then((next) => {
+        if (next) setWorked(next)
+      })
     }, 0)
     return () => {
       cancelled = true

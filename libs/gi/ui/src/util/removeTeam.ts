@@ -21,6 +21,7 @@ export function removeTeamWithUndo(
           id,
           team,
           run: teamOptResults.getRun(id),
+          current: teamOptResults.getCurrent(id),
           kqmRun: teamKqmResults.getRun(id),
           kqmSummary: teamKqmResults.getSummary(id),
         }
@@ -36,10 +37,11 @@ export function removeTeamWithUndo(
     .map((id) => removeLoadoutWithUndo(database, id))
   return () => {
     for (const undo of undoLoadouts.reverse()) undo()
-    for (const { id, team, run, kqmRun, kqmSummary } of removed) {
+    for (const { id, team, run, current, kqmRun, kqmSummary } of removed) {
       if (teams.get(id)) continue
       teams.set(id, team)
       if (run) teamOptResults.setRun(id, run)
+      if (current) teamOptResults.setCurrent(id, current)
       if (kqmRun) teamKqmResults.setRun(id, kqmRun)
       if (kqmSummary) teamKqmResults.setSummary(id, kqmSummary)
     }

@@ -3,7 +3,7 @@ import {
   defaultEnergyCalculator,
 } from '@genshin-optimizer/engine/energy'
 import { describe, expect, it } from 'vitest'
-import { energyFits } from '../rotationSearch'
+import { energyFits } from '../rotationSearchEr'
 import { rotationErNeeds } from '../rotationSearchScore'
 
 describe('a rotation whose Burst no ER pays for', () => {

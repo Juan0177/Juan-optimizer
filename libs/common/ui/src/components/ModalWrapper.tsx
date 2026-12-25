@@ -18,8 +18,9 @@ const ModalContainer = styled(Container)(() => ({
   },
   // Allow clicking on the Container to exit modal
   pointerEvents: 'none',
-  '& > *': {
-    pointerEvents: 'auto',
+  '& > *': { pointerEvents: 'auto' },
+  // (only while open: one kept mounted rises each time it opens)
+  '&[data-open] > *': {
     // (on the content, not the container the modal focuses: focusing a scaled, taller-than-screen
     // container scrolls to its shifted top, and the dialog opens with its top cut off)
     animation: 'modalWrapperIn .24s cubic-bezier(.2, .8, .2, 1) backwards',
@@ -52,6 +53,7 @@ export function ModalWrapper({
     >
       <ModalContainer
         role="dialog"
+        data-open={props.open || undefined}
         aria-modal
         aria-label={label}
         aria-labelledby={labelledBy}

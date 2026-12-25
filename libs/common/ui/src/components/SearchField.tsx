@@ -2,7 +2,7 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import type { SxProps, Theme } from '@mui/material'
 import { IconButton, InputAdornment, TextField } from '@mui/material'
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /** The search box of a list, with its ✕ once something is typed */
@@ -23,6 +23,12 @@ export function SearchField({
 }) {
   const { t } = useTranslation('ui')
   const input = useRef<HTMLInputElement>(null)
+  const focused = useRef(autoFocus)
+  // (a page drawn ahead: once it is shown)
+  useLayoutEffect(() => {
+    if (focused.current && window.matchMedia?.('(hover: hover)').matches)
+      input.current?.focus()
+  }, [])
   const clear = () => {
     onChange('')
     input.current?.focus()
@@ -38,7 +44,6 @@ export function SearchField({
         clear()
       }}
       placeholder={label}
-      autoFocus={autoFocus && !!window.matchMedia?.('(hover: hover)').matches}
       inputRef={input}
       inputProps={{ 'aria-label': label, autoComplete: 'off' }}
       InputProps={{

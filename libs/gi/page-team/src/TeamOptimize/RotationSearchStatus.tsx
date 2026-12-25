@@ -3,17 +3,92 @@ import { giTokens } from '@genshin-optimizer/gi/theme'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded'
 import { alpha, Box, Typography } from '@mui/material'
+import type { TFunction } from 'i18next'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotationView, reducedMotion } from './RotationSearchRows'
+import type { SearchOutcome, SearchStage } from './rotationSearchRun'
 import type { RotationSearchBase } from './rotationSearchSource'
 import { hairline, insetSx, numSx, tokens, type } from './ui'
 
-/** A search: when it started, its time limit (s) and when it ended */
+/** A search: when its time began, its limit (s; none while it finds first builds) and its end */
 export interface SearchRun {
   start: number
-  budget: number
+  budget?: number
   end?: number
+}
+
+/** What a search is doing, or what it did, in its status line */
+export function searchStatusText(
+  t: TFunction,
+  {
+    stage,
+    played,
+    ended,
+    team,
+    written,
+    counted,
+  }: {
+    /** While it runs */
+    stage?: SearchStage
+    played: number
+    ended?: SearchOutcome['ended']
+    /** Team optimize's builds (from the inventory), not KQM's */
+    team: boolean
+    /** It starts from a rotation of yours */
+    written: boolean
+    /** The openers it tries are counted as the first rotation */
+    counted: boolean
+  }
+): string {
+  const tried = () =>
+    t('teamOpt.search.triedCount', {
+      defaultValue_one: '{{played}} rotation tried',
+      defaultValue_other: '{{played}} rotations tried',
+      count: played,
+      played: played.toLocaleString(),
+    })
+  switch (stage?.phase) {
+    case 'firstBuilds':
+      return written
+        ? t('teamOpt.search.buildsForYours', 'Finding builds for your rotation')
+        : t(
+            'teamOpt.search.buildsForFirst',
+            'Finding builds for a first rotation'
+          )
+    case 'search':
+      return tried()
+    case 'check':
+      return `${t('teamOpt.search.checkingBest', 'Checking the best')} · ${tried()}`
+    case 'builds':
+      return t(
+        team ? 'teamOpt.search.teamChecking' : 'teamOpt.search.checking',
+        {
+          defaultValue_one: team
+            ? 'Finding builds from your inventory for the best one'
+            : 'Finding KQM builds for the best one',
+          defaultValue_other: team
+            ? 'Finding builds from your inventory for the best {{count}} · {{done}} of {{count}}'
+            : 'Finding KQM builds for the best {{count}} · {{done}} of {{count}}',
+          count: stage.total ?? 1,
+          done: (stage.done ?? 0) + 1,
+        }
+      )
+    case 'opener':
+      return counted
+        ? t('teamOpt.search.firstSearching', 'Trying other first rotations…')
+        : t('teamOpt.search.openerSearching', 'Trying other openers…')
+    case 'starting':
+      return played ? tried() : t('teamOpt.search.starting', 'Starting…')
+  }
+  if (!ended) return t('teamOpt.search.starting', 'Starting…')
+  const why =
+    ended === 'converged'
+      ? t('teamOpt.search.nothingBetter', 'nothing more to gain')
+      : ended === 'time'
+        ? t('teamOpt.search.timeUp', 'time up')
+        : t('teamOpt.search.stopped', 'stopped')
+  return `${tried()} · ${why}`
 }
 
 /** The builds a search plays with, as a key: another run, or other builds picked, changes it */
@@ -161,6 +236,23 @@ export function TimeBar({
   useLayoutEffect(() => {
     const el = bar.current
     if (!el || typeof el.animate !== 'function') return undefined
+    if (run.budget === undefined) {
+      // (how long the first builds take isn't known: a part of the line goes along it)
+      el.style.transform = running ? 'scaleX(0)' : ''
+      if (!running || reducedMotion()) return undefined
+      const goes = el.animate(
+        [
+          { transform: 'translateX(-30%) scaleX(0.3)' },
+          { transform: 'translateX(100%) scaleX(0.3)' },
+        ],
+        {
+          duration: 1400,
+          easing: 'ease-in-out',
+          iterations: Number.POSITIVE_INFINITY,
+        }
+      )
+      return () => goes.cancel()
+    }
     if (!running && stopped) {
       const at = Math.min(
         1,
@@ -237,7 +329,7 @@ export function Clock({ run, running }: { run: SearchRun; running: boolean }) {
   return (
     <Box component="span" sx={{ ...numSx, whiteSpace: 'nowrap' }}>
       {clock(taken)}
-      {running && ` / ${clock(run.budget)}`}
+      {running && run.budget !== undefined && ` / ${clock(run.budget)}`}
     </Box>
   )
 }

@@ -166,7 +166,12 @@ export function TeamRunLine({
     gain: run.best.gain,
   }
   const dps = found
-    ? { ...found, label: t('teamOpt.result.dps', 'Team DPS') }
+    ? {
+        ...found,
+        label: found.changed
+          ? t('teamOpt.run.foundDps', 'DPS')
+          : t('teamOpt.result.dps', 'Team DPS'),
+      }
     : best && { ...best, label: t('teamOpt.run.soFar', 'DPS so far') }
   const rate = run?.long ? status.testedPerSecond : 0
   return (

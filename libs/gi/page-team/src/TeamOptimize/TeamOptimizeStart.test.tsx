@@ -44,3 +44,23 @@ it('shows no copy when the other tab has no rotation', () => {
   start()
   expect(screen.queryByRole('button', { name: /Copy from/ })).toBeNull()
 })
+
+it('finding the best rotation comes first, where the tab can search', () => {
+  const open = vi.fn()
+  render(
+    <ThemeProvider theme={createTheme({ palette: { mode: 'dark' } })}>
+      <TeamOptimizeStart
+        members={['Furina', 'Xianyun']}
+        search={(tile) => tile(open)}
+        onWrite={vi.fn()}
+        onTemplate={vi.fn()}
+        onStarter={vi.fn()}
+        onManual={vi.fn()}
+      />
+    </ThemeProvider>
+  )
+  const [first] = screen.getAllByRole('button')
+  expect(first.textContent).toMatch(/Find the best rotation/)
+  fireEvent.click(first)
+  expect(open).toHaveBeenCalledOnce()
+})

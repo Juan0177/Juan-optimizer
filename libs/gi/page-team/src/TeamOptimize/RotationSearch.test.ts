@@ -1,245 +1,164 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import type { RotationCandidate } from '@genshin-optimizer/engine/optimizers/rotation'
-import { teamRotationSearchSetup } from '@genshin-optimizer/engine/optimizers/rotation'
+import { kqmSets } from '@genshin-optimizer/engine/optimizers/kqm'
+import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { TeamOptWorkerReply } from '@genshin-optimizer/engine/optimizers/team'
 import { disposeTeamOptWorkerPool } from '@genshin-optimizer/engine/optimizers/team'
-import { parseFrameData, parseTiming } from '@genshin-optimizer/engine/team'
-import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { betterRotationCandidates, confirmReserveMs } from './RotationSearch'
-import { fullRotationSearch } from './rotationSearchFull'
 import {
-  type RotationSearchSource,
-  teamRotationRun,
-} from './rotationSearchSource'
+  parseFrameData,
+  parseTiming,
+  teamBurstEvery,
+} from '@genshin-optimizer/engine/team'
+import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
+import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
+import { createInstance } from 'i18next'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { kqmBuilds, teamBuilds, teamRotationRun } from './rotationSearchSource'
+import { likelyMain, searchSettings } from './useRotationSearch'
 
-const candidate = (
-  text: string,
-  dps: number,
-  estimate = dps,
-  robustEstimate?: number
-): RotationCandidate => ({
-  text,
-  dps,
-  estimate,
-  ...(robustEstimate !== undefined ? { robustEstimate } : {}),
-  time: 20,
-  er: {},
-  warnings: [],
-})
-
-describe('betterRotationCandidates', () => {
-  const seed = candidate('seed', 690_000)
-
-  it('drops failed confirmations (null) and confirmed rotations below runDps in quick mode', () => {
-    const top = [
-      candidate('failed-er', 710_000),
-      candidate('confirmed-lower', 705_000),
-      candidate('confirmed-higher', 700_000),
-      candidate('unconfirmed-better', 698_000),
-    ]
-    const shown = betterRotationCandidates({
-      top,
-      rowSeed: seed,
-      confirmed: {
-        'failed-er': null,
-        'confirmed-lower': 687_424,
-        'confirmed-higher': 702_000,
-      },
-      fullDone: false,
-      runDps: 693_779,
+const makeTeam = () => {
+  const database = new ArtCharDatabase(1, new SandboxStorage({}))
+  for (const [key, weapon] of [
+    ['KamisatoAyaka', 'AmenomaKageuchi'],
+    ['Shenhe', 'Deathmatch'],
+  ] as const) {
+    database.chars.set(key, {
+      key,
+      level: 90,
+      ascension: 6,
+      talent: { auto: 9, skill: 9, burst: 9 },
+      constellation: 0,
     })
-
-    expect(shown.map((c) => c.text)).toEqual([
-      'confirmed-higher',
-      'unconfirmed-better',
-    ])
-  })
-
-  it('drops failed confirmations (null) even when a full search stops early', () => {
-    const top = [
-      candidate('failed-er', 715_000),
-      candidate('confirmed-winner', 700_000),
-      candidate('unconfirmed-next', 699_000),
-    ]
-    const shown = betterRotationCandidates({
-      top,
-      rowSeed: seed,
-      from: seed,
-      confirmed: {
-        'failed-er': null,
-        'confirmed-winner': 701_000,
-      },
-      fullDone: true,
-      ended: 'time',
-      runDps: 693_779,
+    database.weapons.new({
+      key: weapon,
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      location: key,
+      lock: false,
     })
-
-    expect(shown.map((c) => c.text)).toEqual([
-      'confirmed-winner',
-      'unconfirmed-next',
-    ])
-  })
-
-  it('keeps only confirmed winners when a full search converges', () => {
-    const top = [
-      candidate('confirmed-winner-b', 700_000),
-      candidate('confirmed-winner-a', 699_000),
-      candidate('unconfirmed-high', 720_000),
-    ]
-    const shown = betterRotationCandidates({
-      top,
-      rowSeed: seed,
-      from: seed,
-      confirmed: {
-        'confirmed-winner-b': 698_000,
-        'confirmed-winner-a': 705_000,
-      },
-      fullDone: true,
-      ended: 'converged',
-      runDps: 693_779,
-    })
-
-    expect(shown.map((c) => c.text)).toEqual([
-      'confirmed-winner-a',
-      'confirmed-winner-b',
-    ])
-  })
-
-  it('drops unconfirmed candidates whose robustEstimate fails to beat the seed', () => {
-    const robustSeed = candidate('seed', 700_000, 700_000, 700_000)
-    const top = [
-      candidate('cliff-artifact', 715_000, 715_000, 695_000),
-      candidate('real-gain', 708_000, 708_000, 707_000),
-    ]
-    const shown = betterRotationCandidates({
-      top,
-      rowSeed: robustSeed,
-      confirmed: undefined,
-      fullDone: false,
-      runDps: 700_000,
-    })
-    expect(shown.map((c) => c.text)).toEqual(['real-gain'])
-  })
-})
-
-describe('Quick search confirmation time reserve', () => {
-  it('reserves a bounded slice of the budget so confirmation finishes within the time limit', () => {
-    expect(confirmReserveMs(30)).toBe(10_000)
-    expect(confirmReserveMs(120)).toBe(30_000)
-    expect(confirmReserveMs(300)).toBe(45_000)
-  })
-
-  it('reserves what three runs take where that is longer, up to half of the budget', () => {
-    expect(confirmReserveMs(120, 5)).toBe(30_000)
-    expect(confirmReserveMs(120, 13)).toBe(39_000)
-    expect(confirmReserveMs(30, 7)).toBe(15_000)
-    expect(confirmReserveMs(300, 26)).toBe(78_000)
-  })
-})
-
-describe('fullRotationSearch deadline, threads, and abort handling', () => {
-  const makeTeam = () => {
-    const database = new ArtCharDatabase(1, new SandboxStorage({}))
-    for (const [key, weapon] of [
-      ['KamisatoAyaka', 'AmenomaKageuchi'],
-      ['Shenhe', 'Deathmatch'],
-    ] as const) {
-      database.chars.set(key, {
-        key,
-        level: 90,
-        ascension: 6,
-        talent: { auto: 9, skill: 9, burst: 9 },
-        constellation: 0,
-      })
-      database.weapons.new({
-        key: weapon,
-        level: 90,
-        ascension: 6,
-        refinement: 1,
-        location: key,
-        lock: false,
-      })
-    }
-    const teamId = database.teams.new({
-      loadoutData: [
-        { teamCharId: database.teamChars.new('KamisatoAyaka') },
-        { teamCharId: database.teamChars.new('Shenhe') },
-      ] as LoadoutDatum[],
-    })
-    const names = [
-      { characterKey: 'KamisatoAyaka' as const, name: 'Ayaka' },
-      { characterKey: 'Shenhe' as const, name: 'Shenhe' },
-    ]
-    const saved = {
-      opener: '',
-      timing: parseTiming(null),
-      frameData: parseFrameData(null),
-    }
-    return { database, teamId, names, saved }
   }
+  const teamId = database.teams.new({
+    loadoutData: [
+      { teamCharId: database.teamChars.new('KamisatoAyaka') },
+      { teamCharId: database.teamChars.new('Shenhe') },
+    ] as LoadoutDatum[],
+  })
+  const names = [
+    { characterKey: 'KamisatoAyaka' as const, name: 'Ayaka' },
+    { characterKey: 'Shenhe' as const, name: 'Shenhe' },
+  ]
+  const saved = {
+    opener: '',
+    timing: parseTiming(null),
+    frameData: parseFrameData(null),
+  }
+  return { database, teamId, names, saved }
+}
 
-  it('clears thread count before builds, invokes onAbort on timeout, and does not mark timed-out builds as failed', async () => {
-    const { database, teamId, names, saved } = makeTeam()
-    const setup = teamRotationSearchSetup(
-      database,
-      teamId,
-      'F',
-      names,
-      initTeamOpt(),
-      { arts: {}, weapons: {} },
-      {},
-      saved
-    )
-    const threadHistory: number[] = []
-    let threadsDuringConfirm: number | undefined
-    let abortCalled = false
-    let latestThreads = 0
-    const source: RotationSearchSource = {
-      tab: 'team',
-      setup,
-      funded: { KamisatoAyaka: 200, Shenhe: 200 },
-      dps: 1,
-      prices: async () => ({}),
-      confirm: async (_text, isCancelled, onAbort) =>
-        new Promise((resolve) => {
-          threadsDuringConfirm = latestThreads
-          const timer = setTimeout(() => resolve(undefined), 10_000)
-          onAbort?.(() => {
-            abortCalled = true
-            clearTimeout(timer)
-            resolve(undefined)
-          })
-          if (isCancelled()) {
-            clearTimeout(timer)
-            resolve(undefined)
-          }
-        }),
-    }
-    // Order-only search on 2 members converges quickly, then enters confirm and hits the deadline
-    const res = await fullRotationSearch({
-      database,
-      names,
-      source,
-      seed: 'Ayaka E Q N2 CA -> Shenhe E Q',
-      kinds: { order: true, visits: false, attacks: false, actions: false },
-      deadline: Date.now() + 2_000,
-      isCancelled: () => false,
-      onThreads: (n) => {
-        latestThreads = n
-        threadHistory.push(n)
+describe('how a rotation plays with the builds a tab finds for it', () => {
+  const text = 'Shenhe E Q -> Ayaka E Q N2 CA'
+  const args = (teamOpt: TeamOpt) => ({
+    ...makeTeam(),
+    gender: 'F' as const,
+    teamOpt,
+    attackStates: () => undefined,
+  })
+
+  it('the KQM tab: the length and Energy needs of its run', async () => {
+    const weapons = ['AmenomaKageuchi', 'FavoniusLance']
+    const sets = ['BlizzardStrayer', 'NoblesseOblige']
+    const teamOpt = searchSettings('kqm', initTeamOpt())
+    const i18n = createInstance()
+    await i18n.init({
+      lng: 'en',
+      resources: {
+        en: { charNames_gen: { KamisatoAyaka: 'Ayaka', Shenhe: 'Shenhe' } },
       },
     })
-    // Threads must be cleared to 0 once rotation-search workers are released
-    expect(threadHistory.at(-1)).toBe(0)
-    if (threadsDuringConfirm !== undefined) {
-      expect(threadsDuringConfirm).toBe(0)
-      expect(abortCalled).toBe(true)
-      expect(res.ended).toBe('time')
+    const find = (energySource: 'calculator' | 'manual') =>
+      kqmBuilds({
+        ...args({
+          ...teamOpt,
+          kqm: {
+            ...teamOpt.kqm!,
+            energySource,
+            excludedWeapons: allWeaponKeys.filter((k) => !weapons.includes(k)),
+            excludedSets: kqmSets().filter((k) => !sets.includes(k)),
+          },
+        }),
+        i18n,
+      })(text, () => false)
+    const { time, er, next } = (await find('calculator'))!
+    expect(time).toBeGreaterThan(5)
+    // (above 100%: two Cryo members share few particles; its builds have what it needs)
+    expect(er!.KamisatoAyaka).toBeGreaterThan(100)
+    expect(er!.Shenhe).toBeGreaterThan(100)
+    expect(next.funded.KamisatoAyaka).toBeGreaterThan(er!.KamisatoAyaka! - 1)
+    expect(next.funded.Shenhe).toBeGreaterThan(er!.Shenhe! - 1)
+    // (typed in, they say nothing about the rotation)
+    expect((await find('manual'))!.er).toBeUndefined()
+  })
+
+  it('Team optimize: its length, and what the ER calculator asks of the weapons found', async () => {
+    const find = (energySource: 'calculator' | 'manual') =>
+      teamBuilds({
+        ...args({
+          ...initTeamOpt(),
+          energySource,
+          keep: ['KamisatoAyaka', 'Shenhe'],
+        }),
+        rankingBonusStats: () => undefined,
+        maxWorkers: 1,
+      })(text, () => false)
+    const { time, er } = (await find('calculator'))!
+    expect(time).toBeGreaterThan(5)
+    expect(er!.KamisatoAyaka).toBeGreaterThan(100)
+    expect(er!.Shenhe).toBeGreaterThan(100)
+    expect((await find('manual'))!.er).toBeUndefined()
+  })
+})
+
+describe('Team optimize’s builds for a rotation a search found', () => {
+  it('a Burst used when ready plays as often as Automatic ER counts it, or as set by hand', async () => {
+    const { database, teamId, names, saved } = makeTeam()
+    const teamOpt: TeamOpt = {
+      ...initTeamOpt(),
+      energySource: 'calculator',
+      keep: ['KamisatoAyaka', 'Shenhe'],
     }
-    // No timed-out confirmation should be recorded as `null` (failed requirements)
-    expect(Object.values(res.confirmed)).not.toContain(null)
+    const play = async (text: string, settings = teamOpt) => {
+      const run = await teamRotationRun({
+        database,
+        gender: 'F',
+        teamId,
+        names,
+        teamOpt: settings,
+        text,
+        saved,
+        attackStates: () => undefined,
+        rankingBonusStats: () => undefined,
+        maxWorkers: 1,
+        isCancelled: () => false,
+      })
+      if (!run || !('teamOpt' in run)) throw new Error('no builds')
+      return run.teamOpt
+    }
+    const every = await play('Shenhe E Q -> Ayaka E 3[N3 CA] Q')
+    const ready = await play('Shenhe E Q? -> Ayaka E 3[N3 CA] Q?')
+    expect(teamBurstEvery(every)).toBeUndefined()
+    expect(teamBurstEvery(ready)?.Shenhe).toBe(2)
+    // (a rotation that doesn't wait for the Burst is shorter)
+    expect(ready.rotationTime).toBeLessThan(every.rotationTime! - 0.3)
+
+    const byHand = await play('Shenhe E Q? -> Ayaka E 3[N3 CA] Q?', {
+      ...teamOpt,
+      energyCalculator: withScenarioBurstEvery(ready.energyCalculator!, {
+        Shenhe: 3,
+      }),
+    })
+    expect(teamBurstEvery(byHand)?.Shenhe).toBe(3)
+    expect(byHand.rotationTime).toBeLessThan(ready.rotationTime!)
   })
 
   it('teamRotationRun falls back cleanly without Worker and respects immediate cancellation', async () => {
@@ -340,5 +259,32 @@ describe('fullRotationSearch deadline, threads, and abort handling', () => {
     abortFn?.()
     expect(worker.terminate).toHaveBeenCalledTimes(1)
     expect(await pending).toBeUndefined()
+  })
+})
+
+describe('what a search is set to before anything is picked', () => {
+  const names = (['Bennett', 'HuTao', 'Xingqiu', 'Zhongli'] as const).map(
+    (characterKey) => ({ characterKey, name: characterKey })
+  )
+  it('the main DPS: who is on the field in the rotation written, else in one for the team', () => {
+    expect(likelyMain('HuTao E -> Bennett E Q 3[N5] -> Xingqiu E', names)).toBe(
+      'Bennett'
+    )
+    expect(likelyMain('', names)).toBe('HuTao')
+    // (no template has such a team)
+    expect(likelyMain('', names.slice(3))).toBe('Zhongli')
+  })
+  it('Automatic Energy Recharge where a KQM tab never chose', () => {
+    const teamOpt = initTeamOpt()
+    expect(searchSettings('kqm', teamOpt).kqm?.energySource).toBe('calculator')
+    expect(searchSettings('team', teamOpt)).toBe(teamOpt)
+    const typed = {
+      ...teamOpt,
+      kqm: {
+        ...searchSettings('kqm', teamOpt).kqm!,
+        energySource: 'manual' as const,
+      },
+    }
+    expect(searchSettings('kqm', typed)).toBe(typed)
   })
 })

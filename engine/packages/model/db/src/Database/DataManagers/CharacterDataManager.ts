@@ -1,5 +1,5 @@
 import type { TriggerString } from '@genshin-optimizer/common/database'
-import { deepClone, objKeyMap } from '@genshin-optimizer/common/util'
+import { deepFreeze, objKeyMap } from '@genshin-optimizer/common/util'
 import type {
   ArtifactSlotKey,
   CharacterKey,
@@ -154,6 +154,11 @@ export class CharacterDataManager extends DataManager<
     return super.remove(key)
   }
 
+  /** What a character wears is not saved with it: the items say who wears them */
+  private setWorn(key: CharacterKey, char: ICachedCharacter) {
+    this.hold(key, deepFreeze(char))
+    this.trigger(key, 'update', char)
+  }
   /**
    * **Caution**:
    * This does not update the `location` on artifact
@@ -167,9 +172,10 @@ export class CharacterDataManager extends DataManager<
     const setEq = (k: CharacterKey) => {
       const char = super.get(k)
       if (!char) return
-      const equippedArtifacts = deepClone(char.equippedArtifacts)
-      equippedArtifacts[slotKey] = artid
-      super.setCached(k, { ...char, equippedArtifacts })
+      this.setWorn(k, {
+        ...char,
+        equippedArtifacts: { ...char.equippedArtifacts, [slotKey]: artid },
+      })
     }
     if (key === 'Traveler') allTravelerKeys.forEach((k) => setEq(k))
     else setEq(key)
@@ -187,7 +193,7 @@ export class CharacterDataManager extends DataManager<
     const setEq = (k: CharacterKey) => {
       const char = super.get(k)
       if (!char) return
-      super.setCached(k, { ...char, equippedWeapon })
+      this.setWorn(k, { ...char, equippedWeapon })
     }
     if (key === 'Traveler') allTravelerKeys.forEach((k) => setEq(k))
     else setEq(key)

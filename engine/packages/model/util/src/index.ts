@@ -1,4 +1,9 @@
-export type { ArtifactMeta, RollSize, SubstatMeta } from './artifact'
+export type {
+  ArtifactMeta,
+  RollSize,
+  SubstatMeta,
+  SubstatRolls,
+} from './artifact'
 export {
   artDisplayValue,
   artFigureText,
@@ -22,4 +27,5 @@ export {
   randomizeArtifact,
   setKeysByRarities,
   sortedSubstatRolls,
+  substatRolls,
 } from './artifact'

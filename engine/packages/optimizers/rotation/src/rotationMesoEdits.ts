@@ -9,7 +9,7 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationEditKinds } from './rotationEdits'
 import { fieldHits } from './rotationEdits'
-import { repeatOf } from './rotationWordParts'
+import { repeatOf, roughSeconds } from './rotationWordParts'
 
 const isBurstWord = (word: string) => /^Q(?![a-z])/i.test(word)
 
@@ -29,31 +29,6 @@ const PLUNGE_MOTIF = ['J', 'HP']
 /** Waits tuned by these much: seconds, or frames for a wait written in frames */
 const WAIT_STEPS = [0.2, 0.5, 1]
 const WAIT_FRAME_STEPS = [12, 30, 60]
-
-/**
- * About how long an action takes, seconds: only to repeat another combo about as long as the one
- * it replaces (the search tries once more and once less too)
- */
-function roughSeconds(words: readonly string[]): number {
-  let seconds = 0
-  for (const word of words) {
-    const g = repeatOf(word)
-    if (g) seconds += g.times * roughSeconds(g.motif)
-    else {
-      const normal = /^N([1-6])/i.exec(word)
-      seconds += normal
-        ? 0.35 * Number(normal[1])
-        : /^(CA|C\d*F?|[HL]?P)(?![a-z])/i.test(word)
-          ? 0.8
-          : /^J(?![a-z])/i.test(word)
-            ? 0.5
-            : /^D(?![a-z])/i.test(word)
-              ? 0.35
-              : 0
-    }
-  }
-  return seconds
-}
 
 const group = (times: number, words: readonly string[]) =>
   times === 1 ? [...words] : [`${times}[${words.join(' ')}]`]

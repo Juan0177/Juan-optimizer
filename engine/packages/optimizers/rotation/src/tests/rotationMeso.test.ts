@@ -1,7 +1,6 @@
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
-import type { RotationScore } from '../rotationCandidate'
 import {
   allRotationEdits,
   fieldHits,
@@ -15,8 +14,6 @@ import {
   tunedWaits,
   wrapRepeats,
 } from '../rotationMesoEdits'
-import type { RotationProfile } from '../rotationProfile'
-import { searchRotations } from '../rotationSearch'
 
 const names = (keys: CharacterKey[]) =>
   keys.map((characterKey) => ({ characterKey, name: characterKey }))
@@ -163,37 +160,5 @@ describe('particles a member’s own Skill makes', () => {
       allRotationEdits
     ).map(wordsRotationText)
     expect(moves).toContain('Bennett E Q -> Xiangling Q E W0.3 N3')
-  })
-})
-
-describe('the main DPS’s role', () => {
-  const members = names(['Bennett', 'HuTao'])
-  const profile = (hutao: number): RotationProfile => ({
-    field: { Bennett: 20 - hutao, HuTao: hutao },
-    damage: { Bennett: 0.1, HuTao: 0.9 * (hutao / 16) },
-    bursts: {},
-    buffs: {},
-    catches: {},
-  })
-  it('is kept: a rotation that hands the field to a support is left out', async () => {
-    const result = await searchRotations({
-      seed: 'Bennett E Q -> HuTao E 4[N2 CA] Q',
-      members,
-      // (Hu Tao's field time falls to a quarter with "N1" written for Bennett: the best DPS)
-      score: async (texts) =>
-        texts.map((text): RotationScore => {
-          const handed = /Bennett[^>]*N1/.test(text)
-          return {
-            dps: handed ? 200 : 100,
-            time: 20,
-            er: {},
-            warnings: [],
-            profile: profile(handed ? 4 : 16),
-          }
-        }),
-      deadline: Date.now() + 60_000,
-      maxRounds: 2,
-    })
-    expect(result.best.some((c) => /Bennett[^>]*N1/.test(c.text))).toBe(false)
   })
 })

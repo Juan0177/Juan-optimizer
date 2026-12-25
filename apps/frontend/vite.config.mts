@@ -15,8 +15,8 @@ import { testTier } from '../../engine/tools/testTier.mjs'
 // biome-ignore lint/style/noRestrictedImports: as above
 import * as changelog from '../../libs/gi/ui/src/changelog/types'
 import pkg from '../../package.json' with { type: 'json' }
-import { bootProgressPlugin } from './vite-plugin-boot-progress.mts' // juanlab
 import { missingLocales } from './locales-missing.mts'
+import { bootProgressPlugin } from './vite-plugin-boot-progress.mts' // juanlab
 import {
   betaKeys,
   betaKeyTest,
@@ -76,14 +76,29 @@ function coreStatsPlugin(): Plugin {
   }
 }
 
+const changelogDir = resolve(__dirname, '../../libs/gi/ui/src/changelog')
+const changelogFile = resolve(changelogDir, 'changelog.json')
+/** The releases, without the lines about beta content in the released-only build */
+function readReleases(): changelog.Release[] {
+  const releases = JSON.parse(readFileSync(changelogFile, 'utf8'))
+  if (released) {
+    stripBetaKeys(releases, betaKeyTest(beta))
+    dropLinesNaming(releases, [
+      ...beta.characters,
+      ...beta.leakNames,
+      ...(beta.otherNames ?? []),
+    ])
+  }
+  return releases
+}
+
 /**
  * The footer and home page only need the latest release version and the newest notes, not the full
- * ~125 kB changelog history. Precompute that tiny summary at build time so `changelog.json` is only
+ * ~125 kB changelog history: they are in the page (`pageGlobals`), and `changelog.json` is only
  * downloaded when a user actually opens the Changelog dialog. The dialog itself gets its releases a
  * page at a time: the first inlined, each later page its own chunk.
  */
 function changelogSummaryPlugin(): Plugin {
-  const changelogDir = resolve(__dirname, '../../libs/gi/ui/src/changelog')
   const summaryModule = normalizePath(resolve(changelogDir, 'summary.ts'))
   const pagesModule = normalizePath(resolve(changelogDir, 'pages.ts'))
   const pageId = 'virtual:changelog-page-'
@@ -103,46 +118,28 @@ function changelogSummaryPlugin(): Plugin {
       const path = normalizePath(id)
       const isPage = id.startsWith(`\0${pageId}`)
       if (path !== summaryModule && path !== pagesModule && !isPage) return null
-      const jsonFile = resolve(changelogDir, 'changelog.json')
-      this.addWatchFile(jsonFile)
-      const data = JSON.parse(
-        readFileSync(jsonFile, 'utf8')
-      ) as changelog.Release[]
-      if (released) {
-        stripBetaKeys(data, betaKeyTest(beta))
-        dropLinesNaming(data, [
-          ...beta.characters,
-          ...beta.leakNames,
-          ...(beta.otherNames ?? []),
-        ])
-      }
+      if (path === summaryModule)
+        return `export const { currentRelease, whatsNew, hasEarlierReleases } = ${PAGE_GLOBAL}`
+      this.addWatchFile(changelogFile)
+      const data = readReleases()
       if (isPage) {
         const i = Number(id.slice(`\0${pageId}`.length))
         return `export default JSON.parse(${JSON.stringify(JSON.stringify(page(data, i)))})`
       }
-      if (path === pagesModule) {
-        const count = Math.ceil(
-          data.filter(changelog.hasNotes).length / PAGE_SIZE
-        )
-        const loaders = Array.from({ length: count }, (_, i) =>
-          i === 0
-            ? 'async () => firstPage'
-            : `() => import(${JSON.stringify(`${pageId}${i}`)}).then((m) => m.default)`
-        )
-        return [
-          `export const PAGE_SIZE = ${PAGE_SIZE}`,
-          `export const firstPage = ${JSON.stringify(page(data, 0))}`,
-          `export const pageCount = ${count}`,
-          `const loaders = [${loaders.join(', ')}]`,
-          'export const loadPage = (page) => loaders[page]()',
-        ].join('\n')
-      }
-      const { version, date } = data[0]
-      const hasEarlier = data.filter(changelog.hasNotes).length > 1
+      const count = Math.ceil(
+        data.filter(changelog.hasNotes).length / PAGE_SIZE
+      )
+      const loaders = Array.from({ length: count }, (_, i) =>
+        i === 0
+          ? 'async () => firstPage'
+          : `() => import(${JSON.stringify(`${pageId}${i}`)}).then((m) => m.default)`
+      )
       return [
-        `export const currentRelease = ${JSON.stringify({ version, date })}`,
-        `export const whatsNew = ${JSON.stringify(changelog.newestNotes(data))}`,
-        `export const hasEarlierReleases = ${JSON.stringify(hasEarlier)}`,
+        `export const PAGE_SIZE = ${PAGE_SIZE}`,
+        `export const firstPage = ${JSON.stringify(page(data, 0))}`,
+        `export const pageCount = ${count}`,
+        `const loaders = [${loaders.join(', ')}]`,
+        'export const loadPage = (page) => loaders[page]()',
       ].join('\n')
     },
   }
@@ -249,40 +246,82 @@ function hashLocales() {
 /**
  * This build's id: in the app (__GO_BUILD_ID__), in version.json (what the live site serves, never
  * cached) and in sw.js (a new id makes a new service worker, which takes over when the update
- * notice's Reload asks for it or once the open pages are closed). See src/app/updateCheck.ts.
+ * notice's Reload asks for it or once the open pages are closed; it also gets the list of the
+ * build's scripts, to know which cached ones are still used). See src/app/updateCheck.ts.
  */
 const buildId = Date.now().toString(36)
-/** The release this build is: the newest entry of the changelog (tools/site/release.mjs adds them) */
-const releaseVersion: string = JSON.parse(
-  readFileSync(
-    resolve(__dirname, '../../libs/gi/ui/src/changelog/changelog.json'),
-    'utf8'
+/**
+ * What every deploy changes is in the page, not in the scripts, so a script nobody changed keeps
+ * its file name (and stays in the visitors' caches) from one deploy to the next.
+ */
+const PAGE_GLOBAL = 'globalThis.__GO_BUILD__'
+function pageGlobals() {
+  const releases = readReleases()
+  const { version, date } = releases[0]
+  return {
+    id: buildId,
+    locales: hashLocales(),
+    currentRelease: { version, date },
+    whatsNew: changelog.newestNotes(releases),
+    hasEarlierReleases: releases.filter(changelog.hasNotes).length > 1,
+  }
+}
+/**
+ * stellaroptimizer.com (Cloudflare Pages): files with a content hash in their name never change, so
+ * neither Cloudflare nor the browser asks for them again. Not the rest of assets/ (texts, sounds).
+ */
+const CLOUDFLARE_HEADERS = ['js', 'css', 'webp', 'png', 'svg']
+  .map(
+    (ext) =>
+      `/assets/*.${ext}\n  Cache-Control: public, max-age=31536000, immutable\n`
   )
-)[0].version
+  .join('')
 function buildVersionPlugin(): Plugin {
   return {
     name: 'go-build-version',
     apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'script',
+        children: `${PAGE_GLOBAL}=${JSON.stringify(pageGlobals()).replaceAll('<', '\\u003c')}`,
+        injectTo: 'head',
+      },
+    ],
     generateBundle() {
       this.emitFile({
         type: 'asset',
         fileName: 'version.json',
-        source: JSON.stringify({ build: buildId, version: releaseVersion }),
+        source: JSON.stringify({
+          build: buildId,
+          version: readReleases()[0].version,
+        }),
       })
+      if (released)
+        this.emitFile({
+          type: 'asset',
+          fileName: '_headers',
+          source: CLOUDFLARE_HEADERS,
+        })
     },
-    writeBundle(options) {
+    writeBundle(options, bundle) {
       const sw = resolve(options.dir ?? '', 'sw.js')
       if (!existsSync(sw)) return
+      const code = Object.keys(bundle)
+        .filter((file) => /^assets\/[^/]+\.(js|css)$/.test(file))
+        .map((file) => file.slice('assets/'.length))
       writeFileSync(
         sw,
-        readFileSync(sw, 'utf8').replaceAll('__GO_BUILD_ID__', buildId)
+        readFileSync(sw, 'utf8')
+          .replaceAll('__GO_BUILD_ID__', buildId)
+          .replaceAll('__GO_LOCALES_VERSION__', hashLocales())
+          .replaceAll('__GO_CODE_FILES__', code.join(' '))
       )
     },
   }
 }
 
-export default defineConfig(() => ({
-  base: '',
+export default defineConfig(({ command }) => ({
+  base: './',
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/frontend',
 
@@ -367,11 +406,15 @@ export default defineConfig(() => ({
       )
     ),
     __VERSION__: `"${pkg.version}"`,
-    __GO_LOCALES_VERSION__: JSON.stringify(hashLocales()),
+    __GO_LOCALES_VERSION__:
+      command === 'build'
+        ? `${PAGE_GLOBAL}?.locales`
+        : JSON.stringify(hashLocales()),
     __GO_LOCALES_MISSING__: JSON.stringify(
       missingLocales(localeDirs, released ? betaKeyTest(beta) : undefined)
     ),
-    __GO_BUILD_ID__: JSON.stringify(buildId),
+    __GO_BUILD_ID__:
+      command === 'build' ? `${PAGE_GLOBAL}?.id` : JSON.stringify(buildId),
     // unreleased content's keys and the beta's name, for the mark on share pictures that show it
     // (neither on the released site: no names)
     __GO_BETA_KEYS__: JSON.stringify(released ? [] : betaKeys(beta)),
@@ -395,6 +438,9 @@ export default defineConfig(() => ({
     outDir: released
       ? '../../dist/apps/frontend-released'
       : '../../dist/apps/frontend',
+    // Scripts import each other by names that stay the same, and the page's import map says which
+    // file each one is: a changed script no longer renames every script that uses it.
+    chunkImportMap: true,
     reportCompressedSize: true,
     // The bundled npm packages' licences (they ask for their notices to travel with the
     // code). Not linked from the UI; next to LICENSE.txt (public/) at the site root.

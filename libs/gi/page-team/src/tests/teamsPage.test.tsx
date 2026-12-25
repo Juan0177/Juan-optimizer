@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 /** The Teams list in the player's own order, in groups and by cost */
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { previewEvaluation } from '@genshin-optimizer/engine/optimizers/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import PageTeams from '@genshin-optimizer/gi/page-teams'
 import {
   act,
+  configure,
   fireEvent,
   render,
   screen,
@@ -18,10 +20,23 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { withMemoryLocalStorage } from '../TeamOptimize/tests/replayTeam'
 import { InApp, standInForBrowser } from './openTeam'
 
+// (worked out in a worker, which jsdom does not have)
+vi.mock(
+  '@genshin-optimizer/engine/optimizers/team',
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    previewEvaluation: vi.fn(),
+  })
+)
+const evaluated = vi.mocked(previewEvaluation)
+// (a team's rotation is read on a copy of it first)
+configure({ asyncUtilTimeout: 20_000 })
+
 withMemoryLocalStorage()
 vi.setConfig({ testTimeout: 60_000 })
 beforeAll(standInForBrowser)
 beforeEach(() => {
+  evaluated.mockReset()
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
@@ -140,6 +155,155 @@ it('shows what each team costs while sorted by it', async () => {
     'Cost 2',
     'Cost 0',
   ])
+})
+
+describe('sorted by the DPS of the current builds', () => {
+  const rotation = (key: string, rotationTime?: number) => ({
+    teamOpt: {
+      ...initTeamOpt(),
+      rotationTime,
+      attacks: {
+        [key]: [{ path: ['skill', 'dmg'], hits: 1, hitMode: 'avgHit' }],
+      },
+    },
+  })
+  const chips = () =>
+    [...document.querySelectorAll('[data-team-current-dps]')].map(
+      (el) => el.textContent
+    )
+  const setup = async () => {
+    const page = await teamsPage({
+      Low: ['Xingqiu'],
+      Mid: ['Bennett'],
+      New: ['Xiao'],
+      Strong: ['HuTao', 'Yelan'],
+    })
+    const { teams } = page.database
+    const [low, mid, none, strong] = teams.keys
+    act(() => {
+      teams.set(low, rotation('Xingqiu', 20) as never)
+      teams.set(mid, rotation('Bennett') as never)
+      teams.set(strong, rotation('HuTao', 10) as never)
+    })
+    return { ...page, low, mid, none, strong }
+  }
+
+  it('works out what is missing, one team after the other, and orders the list once', async () => {
+    const page = await setup()
+    const totals = { [page.low]: 1_000_000, [page.mid]: 1_500_000 }
+    const answers: (() => void)[] = []
+    evaluated.mockImplementation(
+      (_db, teamId) =>
+        new Promise((resolve) => {
+          answers.push(() =>
+            resolve({ total: totals[teamId] ?? 2_250_000 } as never)
+          )
+        })
+    )
+    await page.sortBy('Current builds’ DPS')
+    await waitFor(() => expect(answers).toHaveLength(1))
+    expect(page.listed()).toEqual(['Low', 'Mid', 'New', 'Strong'])
+    expect(chips()).toEqual([
+      'Current …',
+      'Current …',
+      'No rotation',
+      'Current …',
+    ])
+    await act(async () => answers[0]())
+    await waitFor(() => expect(answers).toHaveLength(2))
+    expect(page.listed()).toEqual(['Low', 'Mid', 'New', 'Strong'])
+    expect(chips()[0]).toBe('Current 50K')
+    await act(async () => answers[1]())
+    await waitFor(() => expect(answers).toHaveLength(3))
+    await act(async () => answers[2]())
+    await waitFor(() =>
+      expect(page.listed()).toEqual(['Strong', 'Mid', 'Low', 'New'])
+    )
+    // (no length set: 20 s, as Team optimize shows it)
+    expect(chips()).toEqual([
+      'Current 225K',
+      'Current 75K',
+      'Current 50K',
+      'No rotation',
+    ])
+    // (all there: nothing is worked out again)
+    await page.sortBy('Name')
+    expect(chips()).toEqual([])
+    await page.sortBy('Current builds’ DPS')
+    expect(page.listed()).toEqual(['Strong', 'Mid', 'Low', 'New'])
+    expect(answers).toHaveLength(3)
+  })
+
+  it('works out again only the teams whose builds changed since', async () => {
+    const page = await setup()
+    const { database } = page
+    // (kept from the enemy's fight: counted again while the enemy has HP)
+    const states = [
+      { path: ['WolfsGravestone', 'WolfishTracker'], value: 'on' },
+    ]
+    act(() => database.teams.set(page.strong, { enemyHp: 1_000_000 }))
+    evaluated.mockResolvedValue({ total: 1_000_000 } as never)
+    await page.sortBy('Current builds’ DPS')
+    await waitFor(() =>
+      expect(chips()).toEqual([
+        'Current 100K',
+        'Current 50K',
+        'Current 50K',
+        'No rotation',
+      ])
+    )
+    await page.sortBy('Name')
+    const { teamOptResults } = database
+    act(() => {
+      for (const id of [page.low, page.strong])
+        teamOptResults.setCurrent(id, {
+          ...teamOptResults.getCurrent(id)!,
+          states: states as never,
+        })
+      for (const key of ['HuTao', 'Xingqiu'] as const)
+        database.chars.set(key, { constellation: 6 })
+    })
+    evaluated.mockClear()
+    evaluated.mockResolvedValue({ total: 4_000_000 } as never)
+    await page.sortBy('Current builds’ DPS')
+    await waitFor(() =>
+      expect(chips()).toEqual([
+        'Current 400K',
+        'Current 200K',
+        'Current 50K',
+        'No rotation',
+      ])
+    )
+    expect(page.listed()).toEqual(['Strong', 'Low', 'Mid', 'New'])
+    expect(evaluated.mock.calls.map(([, id]) => id)).toEqual([
+      page.low,
+      page.strong,
+    ])
+    const counted = evaluated.mock.calls.map(([, , , settings]) =>
+      JSON.stringify(settings.attacks).includes('WolfishTracker')
+    )
+    expect(counted).toEqual([false, true])
+  })
+
+  it('goes on past a team that fails, and stops once another order is chosen', async () => {
+    const page = await setup()
+    evaluated.mockRejectedValueOnce(new Error('no worker'))
+    evaluated.mockResolvedValueOnce({ total: 1_500_000 } as never)
+    let cancelled: (() => boolean) | undefined
+    evaluated.mockImplementationOnce((_db, _team, _gender, _settings, c) => {
+      cancelled = c
+      return new Promise(() => {})
+    })
+    await page.sortBy('Current builds’ DPS')
+    await waitFor(() => expect(cancelled).toBeDefined())
+    expect(cancelled!()).toBe(false)
+    await page.sortBy('Name')
+    expect(cancelled!()).toBe(true)
+    const { teamOptResults } = page.database
+    expect(teamOptResults.getCurrent(page.low)).toBeUndefined()
+    expect(teamOptResults.getCurrent(page.mid)?.total).toBe(1_500_000)
+    expect(teamOptResults.getCurrent(page.strong)).toBeUndefined()
+  })
 })
 
 describe('a team’s members', () => {

@@ -1,8 +1,6 @@
 import { Fold } from '@genshin-optimizer/common/ui'
-import type { RotationCandidate } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
-import { rotationWords } from '@genshin-optimizer/engine/sim'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
@@ -21,8 +19,11 @@ import { MemberAvatar } from './MemberAvatar'
 import { ChangeTags, useChangeSummary } from './RotationChangeTags'
 import { ErLine, type FightScoreOf, RotationView } from './RotationSearchRows'
 import { laneColor } from './RotationTimeline'
-import type { FoundOpener } from './rotationSearchFull'
+import type { FoundOpener, FoundRotation } from './rotationSearchRun'
 import { focusSx, hairline, numSx, tokens, type } from './ui'
+
+/** What a rotation changes of yours is only told of up to this many things */
+const FEW_CHANGES = 3
 
 /** The better rotations' list: a line each, hairlines between them, the opened one a card */
 export const candidateListSx = {
@@ -90,17 +91,16 @@ function UseButton({
 }
 
 /**
- * A better rotation, as one line: the member it changes first and what changes, its length, DPS
- * and gain, and "Use". Opened: the rotation with its changes marked, how its length and Energy
- * Recharge needs move, and the opener found for it.
+ * A rotation found: the rotation (of a search that only `tweaks` yours, the member it changes first
+ * and what changes), its length and DPS, how that compares, and "Use". Opened: its Energy Recharge
+ * needs, what it changes of yours, and the opener found for it.
  */
 export const CandidateRow = memo(function CandidateRow({
-  candidate,
-  seed,
+  rotation,
+  yours,
+  tweaks,
+  best,
   names,
-  funded,
-  own,
-  runDps,
   team,
   fightScore,
   opener,
@@ -109,14 +109,14 @@ export const CandidateRow = memo(function CandidateRow({
   inUse,
   onUse,
 }: {
-  candidate: RotationCandidate
-  seed: RotationCandidate
+  rotation: FoundRotation
+  /** The rotation written: what it changes of it, and by how much it is better */
+  yours?: FoundRotation
+  /** The search only changed yours: a row is what it changes, not the rotation again */
+  tweaks: boolean
+  /** The best one's DPS: without yours, how far this one is behind it */
+  best: number
   names: RotationMember[]
-  funded: Partial<Record<CharacterKey, number>>
-  /** Its DPS with builds of its own (null: none found; absent: not run) */
-  own?: number | null
-  /** The run's DPS with its builds, for the rotation searched from */
-  runDps: number
   /** Team optimize's builds (from the inventory), not KQM's */
   team: boolean
   /** Its fight against the tab's enemy, when the search scored its clear time */
@@ -134,87 +134,47 @@ export const CandidateRow = memo(function CandidateRow({
   const { t } = useTranslation('page_team')
   const [toggled, setToggled] = useState<boolean>()
   const open = toggled ?? defaultOpen
-  const clear = fightScore?.(candidate)?.seconds
-  const seedClear = fightScore?.(seed)?.seconds
+  const { text, dps, checked, play, funded } = rotation
+  const clear = fightScore?.(play)?.seconds
+  const yourClear = yours && fightScore?.(yours.play)?.seconds
   const openerSteps = useMemo(
     () => (opener ? rotationWords(opener.opener, names) : undefined),
     [opener, names]
   )
-  const steps = useMemo(
-    () => rotationWords(candidate.text, names),
-    [candidate.text, names]
+  const steps = useMemo(() => rotationWords(text, names), [text, names])
+  const yourText = yours?.text
+  const yourSteps = useMemo(
+    () => (yourText ? rotationWords(yourText, names) : undefined),
+    [yourText, names]
   )
-  const seedSteps = useMemo(
-    () => rotationWords(seed.text, names),
-    [seed.text, names]
+  const changes = useChangeSummary(
+    play,
+    steps,
+    yours?.play ?? play,
+    yourSteps ?? steps,
+    names
   )
-  const summary = useChangeSummary(candidate, steps, seed, seedSteps, names)
-  const who = summary.characterKey ?? steps[0]?.characterKey
+  const few = !!yours && changes.tags.filter((c) => !c.er).length <= FEW_CHANGES
+  const asChanges = tweaks && few
+  const who = asChanges
+    ? (changes.characterKey ?? steps[0]?.characterKey)
+    : steps[0]?.characterKey
   const whoName = names.find((n) => n.characterKey === who)?.name ?? who
-  const checked = typeof own === 'number' && runDps > 0
-  // (past what the run's builds have, and past what your rotation already needs)
-  const erOver =
-    !checked &&
-    team &&
-    Object.entries(candidate.er).some(
-      ([k, need]) =>
-        need !== undefined &&
-        need >
-          Math.max(
-            funded[k as CharacterKey] ?? 0,
-            seed.er[k as CharacterKey] ?? 0
-          )
-    )
-  const gain = checked
-    ? own / runDps - 1
-    : candidate.estimate / seed.estimate - 1
-  const estimated = Math.abs(candidate.estimate - candidate.dps) > 0.5
-  const shownDps = checked
-    ? own
-    : estimated
-      ? candidate.estimate
-      : candidate.dps
-  const shorter = seed.time - candidate.time
-  const seconds = `${candidate.time.toFixed(1)} s`
-  const dpsText = `${!checked && estimated ? '≈' : ''}${formatDamage(shownDps, true)}`
-  const tip = checked
-    ? team
-      ? t('teamOpt.search.teamOwnTip', {
-          defaultValue:
-            'With builds of its own from your inventory: {{own}} DPS, against {{run}} for your rotation’s. With your run’s builds it plays {{dps}} DPS.',
-          own: formatDamage(own, true),
-          run: formatDamage(runDps, true),
-          dps: formatDamage(candidate.dps, true),
-        })
-      : t('teamOpt.search.ownTip', {
-          defaultValue:
-            'With its own KQM builds: {{own}} DPS, against {{run}} for your rotation’s. With your run’s builds it plays {{dps}} DPS.',
-          own: formatDamage(own, true),
-          run: formatDamage(runDps, true),
-          dps: formatDamage(candidate.dps, true),
-        })
-    : estimated
-      ? team
-        ? t('teamOpt.search.teamEstimateTip', {
-            defaultValue:
-              'With your run’s builds it plays {{dps}} DPS; builds adjusted for its Energy Recharge needs would have about {{estimate}}.',
-            dps: formatDamage(candidate.dps, true),
-            estimate: formatDamage(candidate.estimate, true),
-          })
-        : t('teamOpt.search.estimateTip', {
-            defaultValue:
-              'With your KQM run’s builds it plays {{dps}} DPS; builds made for its Energy Recharge needs would have about {{estimate}}.',
-            dps: formatDamage(candidate.dps, true),
-            estimate: formatDamage(candidate.estimate, true),
-          })
-      : erOver
-        ? t(
-            'teamOpt.search.teamNeedsErTip',
-            'Played with your run’s builds, which do not meet this rotation’s ER: optimizing builds for it may give lower DPS.'
-          )
-        : team
-          ? t('teamOpt.search.teamPlayedTip', 'Played with your run’s builds.')
-          : t('teamOpt.search.playedTip', 'Played with your KQM run’s builds.')
+  const gain = dps / (yours?.dps ?? best) - 1
+  const shorter = yours ? yours.play.time - play.time : 0
+  const seconds = `${play.time.toFixed(1)} s`
+  const dpsText = `${checked ? '' : '≈'}${formatDamage(dps, true)}`
+  const tip = !checked
+    ? t(
+        'teamOpt.search.estimatedTip',
+        'About what it would have with builds of its own, going by how it plays with the builds of another rotation of this search'
+      )
+    : team
+      ? t(
+          'teamOpt.search.teamCheckedTip',
+          'With builds of its own from your inventory'
+        )
+      : t('teamOpt.search.checkedTip', 'With KQM builds of its own')
   const useTip = checked
     ? running
       ? t(
@@ -233,7 +193,7 @@ export const CandidateRow = memo(function CandidateRow({
         )
   return (
     <Box
-      data-key={candidate.text}
+      data-key={text}
       data-open={open}
       sx={{
         borderRadius: tokens.radius.inset,
@@ -262,75 +222,95 @@ export const CandidateRow = memo(function CandidateRow({
             ...focusSx,
             display: 'grid',
             gridTemplateColumns: {
-              xs: 'minmax(0, 1fr) 72px 48px 14px',
-              sm: 'minmax(0, 1fr) 46px 92px 58px 16px',
+              xs: asChanges
+                ? 'minmax(0, 1fr) 90px 48px 14px'
+                : 'auto auto minmax(0, 1fr)',
+              sm: 'minmax(0, 1fr) 42px 104px 50px 16px',
             },
             columnGap: { xs: 0.75, sm: 1.25 },
+            rowGap: 0.75,
             alignItems: 'center',
             justifyItems: 'end',
             minHeight: { xs: 56, sm: 46 },
             px: { xs: 0.75, sm: 1.25 },
+            py: 0.875,
             textAlign: 'left',
             borderRadius: tokens.radius.inset,
           }}
         >
-          <Box
-            sx={{
-              justifySelf: 'stretch',
-              minWidth: 0,
-              display: 'grid',
-              gridTemplateColumns: 'auto minmax(0, 1fr)',
-              columnGap: 1,
-              alignItems: 'center',
-            }}
-          >
+          {asChanges ? (
             <Box
               sx={{
-                gridRow: { xs: '1 / 3', sm: 'auto' },
-                display: 'flex',
-              }}
-            >
-              {who && <MemberAvatar characterKey={who} size={23} />}
-            </Box>
-            <Box
-              sx={{
+                justifySelf: 'stretch',
                 minWidth: 0,
-                display: { xs: 'grid', sm: 'flex' },
-                alignItems: 'baseline',
-                columnGap: 0.875,
-                rowGap: 0.125,
-                lineHeight: 1.25,
+                display: 'grid',
+                gridTemplateColumns: 'auto minmax(0, 1fr)',
+                columnGap: 1,
+                alignItems: 'center',
               }}
             >
               <Box
-                component="span"
-                sx={(theme) => ({
-                  color: who ? laneColor(theme, who) : undefined,
-                  fontWeight: 600,
-                  fontSize: { xs: 12.5, sm: 13 },
-                  whiteSpace: 'nowrap',
-                })}
-              >
-                {whoName}
-              </Box>
-              <Box
-                component="span"
                 sx={{
-                  minWidth: 0,
-                  fontSize: { xs: 11.5, sm: 12.5 },
-                  color: 'text.secondary',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: { xs: 'normal', sm: 'nowrap' },
-                  display: { xs: '-webkit-box', sm: 'block' },
-                  WebkitLineClamp: { xs: 2 },
-                  WebkitBoxOrient: 'vertical',
+                  gridRow: { xs: '1 / 3', sm: 'auto' },
+                  display: 'flex',
                 }}
               >
-                {summary.text}
+                {who && <MemberAvatar characterKey={who} size={23} />}
+              </Box>
+              <Box
+                sx={{
+                  minWidth: 0,
+                  display: { xs: 'grid', sm: 'flex' },
+                  alignItems: 'baseline',
+                  columnGap: 0.875,
+                  rowGap: 0.125,
+                  lineHeight: 1.25,
+                }}
+              >
+                <Box
+                  component="span"
+                  sx={(theme) => ({
+                    color: who ? laneColor(theme, who) : undefined,
+                    fontWeight: 600,
+                    fontSize: { xs: 12.5, sm: 13 },
+                    whiteSpace: 'nowrap',
+                  })}
+                >
+                  {whoName}
+                </Box>
+                <Box
+                  component="span"
+                  sx={{
+                    minWidth: 0,
+                    fontSize: { xs: 11.5, sm: 12.5 },
+                    color: 'text.secondary',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: { xs: 'normal', sm: 'nowrap' },
+                    display: { xs: '-webkit-box', sm: 'block' },
+                    WebkitLineClamp: { xs: 2 },
+                    WebkitBoxOrient: 'vertical',
+                  }}
+                >
+                  {changes.text}
+                </Box>
               </Box>
             </Box>
-          </Box>
+          ) : (
+            <Box
+              sx={{
+                gridColumn: { xs: '1 / -1', sm: 'auto' },
+                justifySelf: 'stretch',
+                minWidth: 0,
+              }}
+            >
+              <RotationView
+                steps={steps}
+                from={few ? yourSteps : undefined}
+                compact
+              />
+            </Box>
+          )}
           <Box
             component="span"
             sx={{
@@ -348,7 +328,9 @@ export const CandidateRow = memo(function CandidateRow({
               component="span"
               sx={{
                 ...numSx,
-                display: 'grid',
+                display: { xs: asChanges ? 'grid' : 'flex', sm: 'grid' },
+                alignItems: 'baseline',
+                columnGap: 1,
                 justifyItems: 'end',
                 whiteSpace: 'nowrap',
               }}
@@ -358,7 +340,6 @@ export const CandidateRow = memo(function CandidateRow({
                 sx={{
                   fontWeight: 600,
                   fontSize: { xs: 12, sm: 13.5 },
-                  color: erOver ? 'warning.main' : 'text.primary',
                 }}
               >
                 {dpsText}
@@ -380,7 +361,7 @@ export const CandidateRow = memo(function CandidateRow({
                   display: { xs: 'block', sm: 'none' },
                   fontSize: 11,
                   color: 'text.secondary',
-                  mt: 0.25,
+                  mt: asChanges ? 0.25 : 0,
                 }}
               >
                 {seconds}
@@ -393,12 +374,16 @@ export const CandidateRow = memo(function CandidateRow({
               ...numSx,
               fontWeight: 650,
               fontSize: { xs: 12.5, sm: 13.5 },
-              color: gain >= 0 ? 'success.main' : 'warning.main',
+              color: yours
+                ? gain >= 0
+                  ? 'success.main'
+                  : 'warning.main'
+                : 'text.secondary',
               whiteSpace: 'nowrap',
             }}
           >
-            {gain >= 0 ? '+' : '−'}
-            {Math.abs(gain * 100).toFixed(1)}%
+            {(yours || gain < -5e-4) &&
+              `${gain >= 0 ? '+' : '−'}${Math.abs(gain * 100).toFixed(1)}%`}
           </Box>
           <ExpandMoreRoundedIcon
             sx={{
@@ -435,11 +420,11 @@ export const CandidateRow = memo(function CandidateRow({
             label={t('teamOpt.search.useRow', {
               defaultValue: 'Use {{name}} · {{change}}, {{dps}} DPS',
               name: whoName,
-              change: summary.text,
+              change: asChanges ? changes.text : wordsRotationText(steps),
               dps: dpsText,
             })}
             tip={useTip}
-            onClick={() => onUse(candidate.text, opener)}
+            onClick={() => onUse(text, opener)}
           />
         )}
       </Box>
@@ -453,7 +438,7 @@ export const CandidateRow = memo(function CandidateRow({
             gap: 1,
           }}
         >
-          <RotationView steps={steps} from={seedSteps} compact />
+          {asChanges && <RotationView steps={steps} from={yourSteps} compact />}
           <Box
             sx={{
               ...type.label,
@@ -479,20 +464,20 @@ export const CandidateRow = memo(function CandidateRow({
               </span>
             )}
             <ErLine
-              er={candidate.er}
+              er={play.er}
               names={names}
               funded={funded}
               team={team}
               checked={checked}
-              allowed={seed.er}
+              allowed={yours?.play.er}
             />
             {clear !== undefined && (
               <span>
-                {seedClear !== undefined
+                {yourClear !== undefined
                   ? t('teamOpt.search.clearVs', {
                       defaultValue: '{{seconds}} s clear ({{change}} s)',
                       seconds: clear.toFixed(1),
-                      change: `${clear <= seedClear ? '−' : '+'}${Math.abs(clear - seedClear).toFixed(1)}`,
+                      change: `${clear <= yourClear ? '−' : '+'}${Math.abs(clear - yourClear).toFixed(1)}`,
                     })
                   : t('teamOpt.search.clear', {
                       defaultValue: '{{seconds}} s clear',
@@ -501,14 +486,8 @@ export const CandidateRow = memo(function CandidateRow({
               </span>
             )}
           </Box>
-          {summary.more && <ChangeTags tags={summary.tags} />}
-          {erOver && !running && (
-            <Typography sx={{ ...type.label, color: 'warning.main' }}>
-              {t(
-                'teamOpt.search.erShort',
-                'Your run’s builds fall short of its Energy Recharge.'
-              )}
-            </Typography>
+          {few && (changes.more || !asChanges) && (
+            <ChangeTags tags={changes.tags} />
           )}
           {openerSteps && opener && (
             <Box

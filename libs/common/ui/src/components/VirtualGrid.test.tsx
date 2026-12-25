@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { Profiler } from 'react'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { VirtualGrid } from './VirtualGrid'
+import { PageWidth, VirtualGrid } from './VirtualGrid'
 
 const ids = Array.from({ length: 1000 }, (_, i) => `id ${i}`)
 let width = 0
@@ -50,6 +52,69 @@ describe('VirtualGrid', () => {
     card.mockClear()
     scrollTo(11110)
     expect(card).toHaveBeenCalledTimes(4)
+  })
+
+  it('draws the rows on screen first, and those around them once they are painted', () => {
+    let painting = () => {}
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(changed: () => void) {
+          painting = changed
+        }
+        observe() {}
+        disconnect() {}
+      }
+    )
+    const counts: number[] = []
+    render(
+      <Profiler
+        id="grid"
+        onRender={() => counts.push(document.querySelectorAll('li').length)}
+      >
+        <VirtualGrid ids={ids} minWidth={240} rowHeight={100} gap={10}>
+          {(id) => <span>{id}</span>}
+        </VirtualGrid>
+      </Profiler>
+    )
+    // (measured, then 8 rows)
+    expect(counts).toEqual([0, 8 * 4])
+    act(() => painting())
+    expect(counts).toEqual([0, 8 * 4, 13 * 4])
+    // what is above it shrinks: the rows follow
+    act(() => {
+      top = -1000
+      painting()
+    })
+    expect(shown()[0]).toBe(`id ${3 * 4}`)
+  })
+
+  it('has its first cards from the start where it is as wide as the page', () => {
+    const grid = (fillsPage: boolean) => (
+      <PageWidth.Provider value={1000}>
+        <VirtualGrid
+          ids={ids}
+          minWidth={240}
+          rowHeight={100}
+          gap={10}
+          fillsPage={fillsPage}
+        >
+          {(id) => <span>{id}</span>}
+        </VirtualGrid>
+      </PageWidth.Provider>
+    )
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const firstCards = (fillsPage: boolean) =>
+      renderToString(grid(fillsPage)).split('<li').length - 1
+    expect(firstCards(true)).toBe(8 * 4)
+    // (in a dialog the page's width says nothing)
+    expect(firstCards(false)).toBe(0)
+
+    // the width it finds is the one it keeps
+    width = 500
+    const { container } = render(grid(true))
+    expect((container.firstChild as HTMLElement).style.height).toBe('54990px')
+    expect(shown()).toHaveLength(13 * 2)
   })
 
   it('shows the last rows when the list gets shorter than the place it is scrolled to', () => {

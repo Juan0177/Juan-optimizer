@@ -1,0 +1,215 @@
+import type {
+  RotationMember,
+  RotationWordStep,
+} from '@genshin-optimizer/engine/sim'
+import { rotationWords } from '@genshin-optimizer/engine/sim'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { RotationScore } from './rotationCandidate'
+import type { ClimbRules } from './rotationClimb'
+import { withinKinds } from './rotationDiversity'
+import type { RotationEditKinds } from './rotationEdits'
+import {
+  allRotationEdits,
+  fieldHits,
+  memberWords,
+  rotationGuard,
+  rotationVocabulary,
+  teamPlunges,
+} from './rotationEdits'
+import { CLIMB } from './rotationGains'
+import { rotationMoves } from './rotationMoves'
+import type { ErPrice } from './rotationSearchEr'
+import { rotationParts, startRotations } from './rotationStarts'
+import type { RotationWorth } from './rotationWorth'
+import { rotationWorth } from './rotationWorth'
+
+/** A rotation written before the search, as its builds play it */
+export interface WrittenRotation {
+  text: string
+  score: RotationScore
+  /** What its plays at other swap times warn of too */
+  warnings?: readonly string[]
+}
+
+/** What a rotation search works with: plain data, so a worker gets it as it is */
+export interface RotationSearchJob {
+  members: RotationMember[]
+  /** Who plays on the field */
+  main: CharacterKey
+  /** The rotations it starts from… */
+  starts: string[]
+  /** …and those the team's kits and templates give (`startRotations`) */
+  fromKits?: boolean
+  /** A played rotation, the one its builds were found for: what others are worth is against it */
+  base: RotationScore
+  /**
+   * The rotation written, if any: what it does that a search would not (a support's long turn on
+   * the field, a warning, an Energy need its builds don't meet) others may do too
+   */
+  written?: WrittenRotation
+  /** Only the written rotation is changed, only so, and its plan is kept (`rotationGuard`) */
+  only?: RotationEditKinds
+  /** What Energy Recharge costs the builds, and what they have (%) */
+  prices?: Partial<Record<CharacterKey, ErPrice>>
+  funded?: Partial<Record<CharacterKey, number>>
+  /** Rotations are worth something else than their DPS (`RotationScore.objective`) */
+  objective?: boolean
+  /** Members whose Burst cadence is set by hand */
+  fixedCadence?: readonly CharacterKey[]
+  weapons?: Partial<Record<CharacterKey, string>>
+  constellations?: Partial<Record<CharacterKey, number>>
+}
+
+/** The main DPS is on the field at least this share of the time, and longer than anyone else… */
+const MAIN_FIELD = 0.4
+/** …or at least this share of what it has in the rotation written… */
+const WRITTEN_FIELD = 0.8
+/** …and where only that one is changed, at least this share of its field time or damage there */
+const ROLE_FIELD = 0.45
+const ROLE_DAMAGE = 0.6
+/** Field hits a support may have: this many, or this many more than its usual visits have */
+const SUPPORT_HITS = 4
+const MORE_HITS = 2
+/** How many of a support's visits, the usual ones first, count for that */
+const USUAL = 3
+
+const shares = (score: RotationScore | undefined) => {
+  const field = score?.profile?.field ?? {}
+  const total = Object.values(field).reduce((n, s) => n + (s ?? 0), 0)
+  return Object.fromEntries(
+    Object.entries(field).map(([k, s]) => [k, total > 0 ? (s ?? 0) / total : 0])
+  ) as Partial<Record<CharacterKey, number>>
+}
+
+/**
+ * Whether the main DPS plays its role in a rotation: a support does not take the field over.
+ * Unprofiled plays keep it.
+ */
+function roleRule({ main, written, only }: RotationSearchJob) {
+  const was = written?.score.profile
+  if (only && was)
+    return ({ profile: now }: RotationScore) =>
+      !now ||
+      (now.field[main] ?? 0) >= ROLE_FIELD * (was.field[main] ?? 0) ||
+      (now.damage[main] ?? 0) >= ROLE_DAMAGE * (was.damage[main] ?? 0)
+  const own = shares(written?.score)
+  const least = Math.min(
+    MAIN_FIELD,
+    WRITTEN_FIELD * (own[main] ?? Number.POSITIVE_INFINITY)
+  )
+  return (score: RotationScore) => {
+    if (!score.profile) return true
+    const now = shares(score)
+    const mine = now[main] ?? 0
+    return (
+      mine >= least &&
+      (Object.entries(now) as [CharacterKey, number][]).every(
+        ([k, share]) => share <= Math.max(mine, own[k] ?? 0)
+      )
+    )
+  }
+}
+
+/** What a search may write: everyone plays, the main DPS on the field, supports only briefly */
+function writeRule(
+  { members, main, only }: RotationSearchJob,
+  parts: ReturnType<typeof rotationParts>,
+  written: readonly RotationWordStep[] | undefined
+) {
+  if (only && written) {
+    const keepsPlan = rotationGuard(written, { cadence: only.cadence })
+    return (steps: readonly RotationWordStep[]) =>
+      keepsPlan(steps) && withinKinds(written, steps, only)
+  }
+  const plays = (steps: readonly RotationWordStep[], key: CharacterKey) =>
+    steps.some((s) => s.characterKey === key && s.words.length)
+  const needed = members
+    .map((m) => m.characterKey)
+    .filter((key) => !written || plays(written, key))
+  const most = new Map(
+    [...parts.visits].map(([key, visits]) => [
+      key,
+      Math.max(
+        SUPPORT_HITS,
+        MORE_HITS +
+          Math.max(
+            ...visits.slice(0, USUAL).map((visit) => fieldHits(visit.words)),
+            written ? fieldHits(memberWords(written, key)) : 0
+          )
+      ),
+    ])
+  )
+  return (steps: readonly RotationWordStep[]) =>
+    needed.every((key) => plays(steps, key)) &&
+    fieldHits(memberWords(steps, main)) > 0 &&
+    [...most].every(([key, hits]) => fieldHits(memberWords(steps, key)) <= hits)
+}
+
+/**
+ * How a search's climb judges and changes rotations, what they are worth, and the rotations it
+ * starts from
+ */
+export function searchRules(job: RotationSearchJob): {
+  rules: ClimbRules
+  worth: RotationWorth
+  starts: RotationWordStep[][]
+} {
+  const { members, main, base, written, only, prices, funded } = job
+  const parts = rotationParts(members, main)
+  const writtenSteps = written && rotationWords(written.text, members)
+  const given = job.starts.map((text) => rotationWords(text, members))
+  const starts = [
+    ...(only && writtenSteps
+      ? // (a start is a change too: only one within what the search may change)
+        given.filter((steps) => withinKinds(writtenSteps, steps, only))
+      : given),
+    ...(job.fromKits ? startRotations(parts) : []),
+  ]
+  const from = writtenSteps ?? starts[0] ?? []
+  const worth = rotationWorth(base, {
+    prices,
+    funded,
+    needs: written?.score.er,
+  })
+  const known = new Set([
+    ...(written?.score.warnings ?? []),
+    ...(written?.warnings ?? []),
+  ])
+  const keepsRole = roleRule(job)
+  const settings = {
+    members,
+    parts,
+    vocabulary: rotationVocabulary(from, job.constellations, {
+      weapons: job.weapons,
+      fieldShare: only
+        ? shares(written?.score)
+        : { ...shares(written?.score), [main]: 1 },
+    }),
+    kinds: only ?? allRotationEdits,
+    fixedCadence: job.fixedCadence ?? [],
+    plunges: teamPlunges(from),
+    funded,
+    prices,
+    short: worth.short,
+  }
+  return {
+    worth,
+    starts,
+    rules: {
+      members,
+      main,
+      allowed: writeRule(job, parts, writtenSteps),
+      moves: (steps, score) => rotationMoves(steps, score, settings),
+      value: (score, steps, check) =>
+        score.warnings.every((w) => known.has(w)) && (check || keepsRole(score))
+          ? worth.of(score, steps)
+          : undefined,
+      short: (score) =>
+        Object.values(worth.short(score)).reduce((sum, s) => sum + s, 0),
+      // (a rotation a little worse than the one it comes from may still lead further)
+      ...(!job.objective && {
+        least: (value: number) => worth.least(value * (1 - CLIMB.reach)),
+      }),
+    },
+  }
+}
