@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 /** A character's Talents page: everything it says is there without a click */
+import { waitFor } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { withMemoryLocalStorage } from '../TeamOptimize/tests/replayTeam'
-import { control, panel, text } from './onPage'
+import { click, control, panel, text } from './onPage'
 import { openTeam, standInForBrowser } from './openTeam'
 import { testTeam } from './testTeam'
 
@@ -26,6 +27,9 @@ const card = (name: string) =>
   [...document.querySelectorAll('h3')]
     .find((el) => el.textContent === name)!
     .closest('section')!
+
+const names = (of: Element) =>
+  [...of.querySelectorAll('h4')].map((el) => el.textContent)
 
 describe('the Talents page', () => {
   it('shows every text in full, those of constellations not unlocked too', async () => {
@@ -64,25 +68,57 @@ describe('the Talents page', () => {
     )
   })
 
-  it('has both ascension passives in a card of their own, each figure listed once', async () => {
+  it('has every passive in one card, each figure listed once', async () => {
     await openTeam(team(), 'Sucrose/talent')
-    const ascension = panel('Ascension passives')
-    expect(
-      [...ascension.querySelectorAll('h4')].map((el) => el.textContent)
-    ).toEqual(['Catalyst Conversion', 'Mollis Favonius'])
-    expect(text(ascension)).toMatch(/A1.*A4/)
-    expect(text(ascension)).not.toContain('Astable Invention')
-    const a4 = text(ascension).split('Mollis Favonius')[1]
+    const passives = panel('Passives')
+    expect(names(passives)).toEqual([
+      'Catalyst Conversion',
+      'Mollis Favonius',
+      "Witch's Eve Rite: Sevenfold Transmutation",
+      'Astable Invention',
+    ])
+    expect(text(passives)).toMatch(/A1Catalyst.*A4Mollis/)
+    expect(text(passives)).toContain(
+      'Unlocks after completing the prerequisite quests'
+    )
+    const a4 = text(passives).split(/Mollis Favonius|Witch's Eve/)[1]
     expect(a4.match(/Elemental Mastery\s*\d/g)).toHaveLength(1)
+  })
+
+  it('keeps an alternate sprint, which is no passive, in a card of its own', async () => {
+    await openTeam(testTeam([{ key: 'Mona' }]), 'Mona/talent')
+    expect(text(panel('Alternate Sprint'))).toContain('Illusory Torrent')
+    expect(names(panel('Passives'))).not.toContain('Illusory Torrent')
   })
 
   it('dims the ascension passives not unlocked yet', async () => {
     const early = team()
     early.database.chars.set('Sucrose', { ascension: 1, level: 40 })
     await openTeam(early, 'Sucrose/talent')
-    expect(
-      panel('Ascension passives').querySelectorAll('svg title')
-    ).toHaveLength(1)
+    expect(panel('Passives').querySelectorAll('svg title')).toHaveLength(1)
+  })
+
+  it('sets a constellation by a click on its heading', async () => {
+    const t = team(2)
+    await openTeam(t, 'Sucrose/talent')
+    const level = () => t.database.chars.get('Sucrose')!.constellation
+    const heading = (name: RegExp) => control(name, panel('Constellations'))!
+    expect(heading(/Beth: Unbound Form/).getAttribute('aria-pressed')).toBe(
+      'true'
+    )
+    click(/Alchemania/, panel('Constellations'))
+    expect(level()).toBe(4)
+    await waitFor(() =>
+      expect(heading(/Alchemania/).getAttribute('aria-pressed')).toBe('true')
+    )
+    expect(text(panel('Constellations'))).toContain('C4 of 6')
+    // (again: it stays)
+    click(/Alchemania/, panel('Constellations'))
+    expect(level()).toBe(4)
+    click(/Clustered Vacuum Field/, panel('Constellations'))
+    expect(level()).toBe(1)
+    // (a passive is unlocked by ascension: nothing to click)
+    expect(control(/Mollis Favonius/, panel('Passives'))).toBeUndefined()
   })
 
   it('has no hit type or reaction to pick, which the Overview tab has', async () => {

@@ -17,11 +17,25 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
 import LockRoundedIcon from '@mui/icons-material/LockRounded'
-import { alpha, Box, Typography, useMediaQuery } from '@mui/material'
+import {
+  alpha,
+  Box,
+  ButtonBase,
+  Typography,
+  useMediaQuery,
+} from '@mui/material'
 import type { SxProps, Theme } from '@mui/material/styles'
-import { type ReactNode, useContext } from 'react'
+import { type ReactNode, useContext, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { hairline, Panel, Segmented, tokens, type } from '../../TeamOptimize/ui'
+import {
+  focusSx,
+  hairline,
+  Panel,
+  quickSx,
+  Segmented,
+  tokens,
+  type,
+} from '../../TeamOptimize/ui'
 import { useSetLevels } from '../../useSetLevels'
 import { Beside } from '../Beside'
 
@@ -37,13 +51,6 @@ export default function TabTalent() {
   // (three columns of panels beside the constellations)
   const wide = useMediaQuery('(min-width: 1400px)')
   const sheet = getCharSheet(characterKey, gender)
-  const has = (key: TalentSheetElementKey) => !!sheet.getTalentOfKey(key)
-  const passives: [key: TalentSheetElementKey, label: string][] = [
-    ['sprint', t('sheet_gen:talents.altSprint')],
-    ['passive3', t('sheet_gen:unlockPassive3')],
-    ['passive', t('talents.passive', 'Passive')],
-    ['lockedPassive', t('sheet_gen:unlockLockedPassive')],
-  ]
   return (
     <Box
       sx={{
@@ -65,12 +72,13 @@ export default function TabTalent() {
               subtitle={t(`sheet_gen:talents.${key}`)}
             />
           ))}
-          <AscensionPanel />
-          {passives
-            .filter(([key]) => has(key))
-            .map(([key, label]) => (
-              <TalentPanel key={key} talentKey={key} subtitle={label} />
-            ))}
+          <PassivesPanel />
+          {sheet.getTalentOfKey('sprint') && (
+            <TalentPanel
+              talentKey="sprint"
+              subtitle={t('sheet_gen:talents.altSprint')}
+            />
+          )}
         </CardColumns>
       </Box>
       <Beside>
@@ -98,13 +106,13 @@ const kindColors = {
   auto: '#d3a45f',
   skill: '#5fa8e0',
   burst: '#e0718f',
-  ascension: '#62c4a0',
+  passive: '#62c4a0',
   constellation: '#a594ea',
-  passive: '#a9aeb8',
+  sprint: '#a9aeb8',
 } as const
 type Kind = keyof typeof kindColors
 const kindOf = (key: TalentSheetElementKey): Kind =>
-  key === 'auto' || key === 'skill' || key === 'burst' ? key : 'passive'
+  key === 'auto' || key === 'skill' || key === 'burst' ? key : 'sprint'
 
 /** The story at the end of a talent's text (the Archive has it) */
 const story = '.MuiTypography-root:has(> i)'
@@ -145,7 +153,9 @@ const sectionsSx = {
         lineHeight: '20px',
       },
     },
-    '& [data-talent^="passive"]': badgeSx(kindColors.ascension),
+    '& [data-talent^="passive"], & [data-talent="lockedPassive"]': badgeSx(
+      kindColors.passive
+    ),
     '& [data-talent^="constellation"]': badgeSx(kindColors.constellation),
   },
   '& .sheet-states': { gap: 0 },
@@ -338,9 +348,9 @@ function TalentPanel({
   )
 }
 
-/** The two passives a character's ascension unlocks */
-function AscensionPanel() {
-  const { t } = useTranslation('page_team')
+/** Every passive: those of an ascension with its phase */
+function PassivesPanel() {
+  const { t } = useTranslation(['page_team', 'sheet_gen'])
   const { data } = useContext(DataContext)
   const {
     character: { key: characterKey },
@@ -348,33 +358,37 @@ function AscensionPanel() {
   const { gender } = useDBMeta()
   const sheet = getCharSheet(characterKey, gender)
   const ascension = data.get(input.asc).value
-  const rows = (
+  const rows: { key: TalentSheetElementKey; phase?: number; note?: string }[] =
     [
-      ['passive1', 1],
-      ['passive2', 4],
-    ] as const
-  ).filter(([key]) => sheet.getTalentOfKey(key))
-  if (!rows.length) return null
+      { key: 'passive1', phase: 1 },
+      { key: 'passive2', phase: 4 },
+      { key: 'lockedPassive', note: t('sheet_gen:unlockLockedPassive') },
+      { key: 'passive3' },
+      { key: 'passive' },
+    ]
+  const shown = rows.filter(({ key }) => sheet.getTalentOfKey(key))
+  if (!shown.length) return null
   return (
     <KindPanel
-      kind="ascension"
+      kind="passive"
       header={
         <Typography
           component="h3"
-          sx={{ ...type.title, color: kindColors.ascension }}
+          sx={{ ...type.title, color: kindColors.passive }}
         >
-          {t('talents.ascension', 'Ascension passives')}
+          {t('talents.passives', 'Passives')}
         </Typography>
       }
     >
       <Rows>
-        {rows.map(([key, phase]) => (
+        {shown.map(({ key, phase, note }) => (
           <UnlockRow
             key={key}
-            kind="ascension"
+            kind="passive"
             talentKey={key}
-            tag={`A${phase}`}
-            unlocked={ascension >= phase}
+            tag={phase ? `A${phase}` : undefined}
+            note={note}
+            unlocked={!phase || ascension >= phase}
           />
         ))}
       </Rows>
@@ -442,6 +456,8 @@ function ConstellationsPanel() {
             talentKey={`constellation${level}` as TalentSheetElementKey}
             tag={`C${level}`}
             unlocked={constellation >= level}
+            selected={constellation === level}
+            onSelect={() => setConstellation(level)}
           />
         ))}
       </Rows>
@@ -471,37 +487,49 @@ const Rows = ({
   </Box>
 )
 
-/** A constellation or ascension passive and what it does; one not unlocked is dimmed */
+/** A constellation or passive and what it does; one not unlocked is dimmed */
 function UnlockRow({
   kind,
   talentKey,
   tag,
+  note,
   unlocked,
+  selected,
+  onSelect,
 }: {
   kind: Kind
   talentKey: TalentSheetElementKey
-  tag: string
+  tag?: string
+  /** How it is unlocked, under its name */
+  note?: string
   unlocked: boolean
+  selected?: boolean
+  /** Its heading is a button that sets the character to it */
+  onSelect?: () => void
 }) {
   const { t } = useTranslation('page_character')
   const {
     character: { key: characterKey },
   } = useContext(CharacterContext)
   const { gender } = useDBMeta()
+  // (the rows above it grow with what they now give: the one clicked stays where it was)
+  const button = useRef<HTMLButtonElement>(null)
+  const clickedAt = useRef<number>()
+  useLayoutEffect(() => {
+    const from = clickedAt.current
+    clickedAt.current = undefined
+    if (from === undefined || !button.current) return
+    window.scrollBy({
+      top: button.current.getBoundingClientRect().top - from,
+      behavior: 'instant',
+    })
+  }, [selected])
   const talent = getCharSheet(characterKey, gender).getTalentOfKey(talentKey)
   if (!talent) return null
-  return (
-    <Box>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          mb: 0.75,
-          color: unlocked ? 'text.primary' : 'text.secondary',
-        }}
-      >
-        <TalentIcon src={talent.img} locked={!unlocked} size={36} />
+  const heading = (
+    <>
+      <TalentIcon src={talent.img} locked={!unlocked} size={36} />
+      {tag && (
         <Box
           component="span"
           sx={{
@@ -517,19 +545,65 @@ function UnlockRow({
         >
           {tag}
         </Box>
+      )}
+      <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography
-          component="h4"
-          sx={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 650 }}
+          component={onSelect ? 'span' : 'h4'}
+          sx={{ display: 'block', fontSize: 14, fontWeight: 650 }}
         >
           {talent.name}
         </Typography>
-        {!unlocked && (
-          <LockRoundedIcon
-            titleAccess={t('constellations.locked')}
-            sx={{ fontSize: 15, opacity: 0.7 }}
-          />
-        )}
+        {note && <Typography sx={type.label}>{note}</Typography>}
       </Box>
+      {!unlocked && (
+        <LockRoundedIcon
+          titleAccess={t('constellations.locked')}
+          sx={{ fontSize: 15, opacity: 0.7 }}
+        />
+      )}
+    </>
+  )
+  const headingSx = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 1,
+    mb: 0.75,
+    color: unlocked ? 'text.primary' : 'text.secondary',
+  } as const
+  return (
+    <Box>
+      {onSelect ? (
+        <Box component="h4" sx={{ m: 0 }}>
+          <ButtonBase
+            ref={button}
+            onClick={() => {
+              if (selected) return
+              clickedAt.current = button.current?.getBoundingClientRect().top
+              onSelect()
+            }}
+            aria-pressed={selected}
+            sx={{
+              ...headingSx,
+              ...quickSx,
+              ...focusSx,
+              width: '100%',
+              textAlign: 'left',
+              borderRadius: tokens.radius.control,
+              // (its hover reaches a little past the text, which stays in line with the rest)
+              boxShadow: '0 0 0 4px transparent',
+              '&:hover': {
+                color: 'text.primary',
+                bgcolor: tokens.hover,
+                boxShadow: `0 0 0 4px ${tokens.hover}`,
+              },
+            }}
+          >
+            {heading}
+          </ButtonBase>
+        </Box>
+      ) : (
+        <Box sx={headingSx}>{heading}</Box>
+      )}
       <Box sx={{ opacity: unlocked ? 1 : 0.65 }}>
         <TalentSections talentKey={talentKey} />
       </Box>
