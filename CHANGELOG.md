@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.116.8](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.8) (2026-12-25)
+
+### Improved
+
+- Teams, Artifacts, Weapons and Characters scroll more smoothly, most of all Teams with one team per row. Cards no longer light up or open tooltips while they pass under the mouse.
+
 ## [v1.116.7](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.116.7) (2026-12-25)
 
 ### Fixed

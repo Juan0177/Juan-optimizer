@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.116.8",
+    "date": "2026-12-25",
+    "improved": [
+      "Teams, Artifacts, Weapons and Characters scroll more smoothly, most of all Teams with one team per row. Cards no longer light up or open tooltips while they pass under the mouse."
+    ]
+  },
+  {
     "version": "1.116.7",
     "date": "2026-12-25",
     "fixed": [
