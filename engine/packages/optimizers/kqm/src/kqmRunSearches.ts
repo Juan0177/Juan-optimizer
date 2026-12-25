@@ -448,6 +448,10 @@ export function createKqmRunSearches(
     rounds: 0,
     changes: 0,
     lastDescendScore: undefined as Score | undefined,
+    /** What `lastDescendScore` is of */
+    lastDescendOf: undefined as
+      | { problem: Problem; build: KqmBuild }
+      | undefined,
   }
   const lastChange: Partial<Record<CharacterKey, number>> = {}
   const settled: Partial<Record<CharacterKey, number>> = {}

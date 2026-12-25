@@ -363,6 +363,7 @@ export function createKqmRunRounds(
         const score = taken?.score ?? beforeScore
         if (score) {
           descent.lastDescendScore = score
+          descent.lastDescendOf = problem && { problem, build: builds[ck]! }
           noteScore(ck, score)
         }
         if (taken && buildId(taken.build) !== buildId(before)) {

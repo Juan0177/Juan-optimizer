@@ -4,6 +4,7 @@ Newest first. One line per change: `- <local time with offset> · <commit> · <s
 See AGENTS.md for the rules.
 
 - 2026-12-25 14:40 +05:30 · 9c71475b · model/db: a GOOD export writes the artifacts' sets by their official names (`officialSetKeyOf`); both names are read back.
+- 2026-12-25 14:20 +05:30 · pending · optimizers/kqm: the investment comparison no longer ranks an upgrade below the others for a requirement that the starting team misses too (`newlyUnmet`): with a member short of Energy Recharge from the start, the one upgrade that mended it came first even where it lowered the damage. A summary names the members who are short (`lastDescendOf`), where it named the upgraded one. consInvestment.test, investmentEr.slow.test
 - 2026-12-25 14:16 +05:30 · 9c71475b · data/consts: `writtenSetKeysOf` gives every key a set is written as: ours, and the official name of the two 7.3 sets whose key here is another one (`EpochalAdvent`, `EmpyreanSojourn`).
 - 2026-12-25 11:21 +05:30 · bbfb10f0 · optimizers/kqm: the run plays in a worker of its own (`kqmRunClient.ts`, `kqmRunHost.ts`, `kqmRun.worker.ts`): the page only draws. Where the worker can't start, the run stays on the page as before.
 - 2026-12-25 11:21 +05:30 · bbfb10f0 · optimizers/kqm: gear that changes the rotation (Max HP, heals, extra hits) is ranked by kind (`kindOfPlay`, `NEAR_KIND`): the best option of each kind near the team's best is played itself and the others of its kind count as it does. An option whose own artifacts play as the team does now counts on that play.
