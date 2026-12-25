@@ -9,6 +9,7 @@ export {
   followRemoteSaves,
   getAppStorage,
   getAppStorageKind,
+  hasStoredData,
   MOVED_KEY,
   openAppStorage,
   StorageUnavailableError,

@@ -14,6 +14,8 @@ export interface KVBatch {
 /** Where a `DBCachedStorage` saves its data (IndexedDB in the browser) */
 export interface KVBackend {
   write(batch: KVBatch): Promise<void>
+  /** Puts `to` in place of `from` under `key`; nothing where it holds something else by now */
+  replace?(key: string, from: string, to: string): Promise<void>
 }
 
 /** Waits before saving again after a failed save: doubles each time, up to the last */
@@ -92,6 +94,19 @@ export class DBCachedStorage implements DBStorage {
     if (this.map.get(key) === value) return
     this.map.set(key, value)
     this.queue(key, value)
+  }
+  /**
+   * Keeps an entry's text in another form that says the same. Only while nothing waits to be saved,
+   * and only over the text it was: a change made in another tab since stays. It is no change of the
+   * data: the other tabs are not told
+   */
+  rewrite(key: string, text: string): void {
+    const before = this.map.get(key)
+    if (before === undefined || before === text) return
+    if (this.unsaved || this.stopped_ || !this.backend.replace) return
+    this.map.set(key, text)
+    // (not saved: the older form stays there, and is read as well)
+    this.backend.replace(key, before, text).catch(() => undefined)
   }
   remove(key: string): void {
     if (!this.map.has(key)) return

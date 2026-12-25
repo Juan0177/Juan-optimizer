@@ -153,12 +153,17 @@ export class DataManagerBase<
     this.cachedEntries = undefined
   }
   setCached(key: CacheKey, cached: CacheValue) {
-    deepFreeze(cached)
+    this.hold(key, deepFreeze(cached))
+    this.saveStorageEntry(key, cached)
+    this.trigger(key, 'update', cached)
+  }
+  /** Puts a (frozen) entry in the data only: what of it is saved is in the storage already */
+  protected hold(key: CacheKey, cached: CacheValue) {
     // (a new key, notified or not: an import's silent `set` must not leave `keys` stale)
     if (!(key in this.data)) this.cachedKeys = undefined
     this.data[key] = cached
-    this.saveStorageEntry(key, cached)
-    this.trigger(key, 'update', cached)
+    this.cachedValues = undefined
+    this.cachedEntries = undefined
   }
   /** Trigger update event */
   trigger(key: CacheKey, reason: TriggerString, object?: any) {

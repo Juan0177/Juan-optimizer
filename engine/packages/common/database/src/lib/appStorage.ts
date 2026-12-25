@@ -56,6 +56,9 @@ const OPEN_TIMEOUT_MS = 10000
 /** When moving, how long an older tab (told this one opened) has to stop writing to localStorage */
 const OLDER_TAB_MS = 100
 
+/** Whether the app has kept data here before (known before its storage is open) */
+export const hasStoredData = () => readLocal(MOVED_KEY) === MOVED
+
 export type AppStorageKind = 'indexeddb' | 'localStorage'
 
 let appStorage: DBStorage | undefined
@@ -149,7 +152,7 @@ export async function openAppStorage({
   storageType,
 }: OpenAppStorageOptions): Promise<OpenedAppStorage> {
   const hadNewTabKey = newTabKey ? readLocal(newTabKey) !== null : false
-  const moved = readLocal(MOVED_KEY) === MOVED
+  const moved = hasStoredData()
   const newBuild = build !== undefined && readLocal(BUILD_KEY) !== build
   // (the data still in localStorage, or a new build: older tabs stop now, none of them may write
   // while the data move or without telling this one)
@@ -308,6 +311,8 @@ export function announcingBackend(
         )
       return written
     },
+    replace: (key, from, to) =>
+      backend.replace?.(key, from, to) ?? Promise.resolve(),
   }
 }
 
@@ -631,6 +636,16 @@ class IdbBackend implements KVBackend {
     for (const [key, value] of entries)
       if (value === null) kv.delete(key)
       else kv.put(value, key)
+    await completion(tx)
+  }
+  async replace(key: string, from: string, to: string) {
+    const db = await this.connection()
+    const tx = db.transaction(KV, 'readwrite')
+    const kv = tx.objectStore(KV)
+    const saved = kv.get(key)
+    saved.onsuccess = () => {
+      if (saved.result === from) kv.put(to, key)
+    }
     await completion(tx)
   }
   async clearBackup() {
