@@ -5,7 +5,7 @@ import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { generatePoolCombinations } from '../kqmVersionCombos'
 import { yieldToPage } from '../yieldToPage'
-import type { ChosenConstellations } from './memberSource'
+import type { ChosenConstellations, SourceMode } from './memberSource'
 import { memberConstellation, teamSources } from './memberSource'
 import type {
   Choice,
@@ -205,6 +205,7 @@ export async function candidateTeams({
   limit,
   suits = () => true,
   chosen = {},
+  mode,
   check = templateProblems,
   signal,
   ...args
@@ -216,6 +217,8 @@ export async function candidateTeams({
   suits?: (members: readonly CharacterKey[]) => boolean
   /** Constellations of the members with a TC build, over their own */
   chosen?: ChosenConstellations
+  /** What the teams are made of */
+  mode?: SourceMode
   signal?: AbortSignal
 }): Promise<CandidateTeams> {
   signal?.throwIfAborted()
@@ -244,7 +247,9 @@ export async function candidateTeams({
   const known = new Map<CharacterKey, number>()
   const consOf = (k: CharacterKey) => {
     const c =
-      known.get(k) ?? chosen[k] ?? memberConstellation(database, k, openTeamId)
+      known.get(k) ??
+      chosen[k] ??
+      memberConstellation(database, k, openTeamId, mode)
     known.set(k, c)
     return c
   }
@@ -295,7 +300,8 @@ export async function candidateTeams({
   const full = () =>
     out.candidates.length >= limit || checks >= limit * CHECKS_PER_PLACE
   const conflicting = (team: Team) => {
-    if (teamSources(database, [main, ...team.companions], openTeamId))
+    const members = [main, ...team.companions]
+    if (teamSources(database, members, openTeamId, undefined, mode))
       return false
     out.conflicts++
     return true

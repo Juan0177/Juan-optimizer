@@ -3,11 +3,12 @@
 import { useBottomBar } from '@genshin-optimizer/common/ui'
 import type { StygianBoss } from '@genshin-optimizer/engine/fight'
 import { stygianDifficulties } from '@genshin-optimizer/engine/fight'
+import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { stygianBossTitle } from '@genshin-optimizer/gi/ui'
 import { Alert, Box, Button, Skeleton, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRunFinish } from '../../motion'
 import {
@@ -22,15 +23,21 @@ import {
 import { CharacterPicker } from '../CharacterPicker'
 import { PoolButtons } from '../ChoiceFields'
 import { characterName } from '../characterName'
+import { ModeFields } from '../ModeFields'
+import { isMine } from '../memberSource'
 import { PoolSection } from '../PoolSection'
+import { sourceModeOf } from '../prefs'
 import { RollsSelect } from '../RollsSelect'
 import { SearchFooter, useSearchFocus } from '../SearchFooter'
 import type { StoredPrefs } from '../useChoice'
+import { WeaponSettingsButton } from '../WeaponSettingsButton'
+import { withWeaponSettings } from '../weaponSettings'
 import { difficultyName } from './difficultyName'
 import { HpOverDpsTag } from './HpOverDpsTag'
 import { savedThree, saveThreeOnce } from './keptThree'
 import { MainsPicker } from './MainsPicker'
 import { MIN_MAINS } from './mainsChoice'
+import { ShareThreeButton } from './ShareThreeButton'
 import { useSave } from './saveAll'
 import type { Season } from './season'
 import { seasonShown } from './season'
@@ -123,6 +130,11 @@ function SeasonMode({
   const { gender } = useDBMeta()
   const chosen = useThreeChoice(stored, bosses)
   const { mains, choice, library } = chosen
+  const { prefs, change } = stored
+  const kqm = useMemo(
+    () => withWeaponSettings(defaultTeamOptKqm, prefs.weapons ?? {}),
+    [prefs.weapons]
+  )
   const running = state.kind === 'running' ? state : undefined
   const progress = running?.progress
   const done = state.kind === 'done' ? state : undefined
@@ -158,7 +170,7 @@ function SeasonMode({
 
   const canSearch =
     !!choice && library !== undefined && !chosen.failed && !running
-  const few = !!mains && mains.length < MIN_MAINS
+  const few = !!chosen.playable && chosen.playable.length < MIN_MAINS
   // (one reason at a time)
   const tooFew =
     !few && chosen.available !== undefined && chosen.available < CHARACTERS
@@ -237,6 +249,18 @@ function SeasonMode({
         </Alert>
       ) : (
         <>
+          <ModeFields
+            prefs={prefs}
+            disabled={!!running}
+            onChange={(next) => change({ ...prefs, ...next })}
+            weapons={
+              <WeaponSettingsButton
+                kqm={kqm}
+                disabled={!!running}
+                onSave={(weapons) => change({ ...prefs, weapons })}
+              />
+            }
+          />
           <Box
             sx={{
               display: 'grid',
@@ -272,14 +296,16 @@ function SeasonMode({
                   }))}
                 />
               </Labelled>
-              <Labelled label={t('bestTeams.tcRolls')}>
-                <RollsSelect
-                  plainMain
-                  choice={chosen.roll}
-                  disabled={!!running}
-                  onChange={chosen.setRoll}
-                />
-              </Labelled>
+              {!isMine(sourceModeOf(prefs)) && (
+                <Labelled label={t('bestTeams.tcRolls')}>
+                  <RollsSelect
+                    plainMain
+                    choice={chosen.roll}
+                    disabled={!!running}
+                    onChange={chosen.setRoll}
+                  />
+                </Labelled>
+              )}
             </Box>
           </Box>
           <PoolSection
@@ -331,6 +357,16 @@ function SeasonMode({
             changed={!!done?.changed}
             ids={saving.ids}
             onOpenTeam={onOpenTeam}
+            share={
+              done?.used &&
+              rows.some((r) => r.row) && (
+                <ShareThreeButton
+                  outcome={done.outcome}
+                  used={done.used}
+                  changed={done.changed}
+                />
+              )
+            }
           />
         </Box>
       )}

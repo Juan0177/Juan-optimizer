@@ -343,6 +343,7 @@ describe('findBestTeams', () => {
       conflicts: 6,
       failed: 0,
       noWeapon: 0,
+      noPieces: 0,
       notTried: 7,
       outOfTime: 0,
     })

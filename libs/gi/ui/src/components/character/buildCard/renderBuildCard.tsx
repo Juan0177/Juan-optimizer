@@ -177,7 +177,7 @@ function fitText(
   return `${t.trimEnd()}…`
 }
 
-type TextOptions = {
+export type TextOptions = {
   size: number
   weight?: number
   color?: string

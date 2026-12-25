@@ -12,6 +12,7 @@ import type {
   CharacterKey,
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
+import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import {
   defaultTeamOptKqm,
@@ -58,7 +59,9 @@ async function searchAndSave(
   setUp: (database: ArtCharDatabase, teamId: string) => void = () => {},
   constellations?: FindBestTeamsArgs['constellations'],
   /** Those on a TC build the user saved */
-  savedTcs: CharacterKey[] = []
+  savedTcs: CharacterKey[] = [],
+  /** Those built of the free pieces */
+  free: CharacterKey[] = []
 ) {
   const { database, team } = testDatabase()
   for (const k of real) built(database, k)
@@ -77,13 +80,14 @@ async function searchAndSave(
     standard: kqmStandardOf({ rolls: 28 }),
     rollKey: 'custom:28',
     constellations,
+    ...(free.length && { mode: 'fill' as const }),
     library: libraryOf(entry(members, text)),
     ...names,
   })
   const row = rows[0]!
   expect(row.stage).toBe('full')
   expect(members.filter((k) => row.sources[k]!.kind === 'own')).toEqual(
-    members.filter((k) => real.includes(k) || savedTcs.includes(k))
+    members.filter((k) => [...real, ...savedTcs, ...free].includes(k))
   )
   const teamId = await saveBestTeam(database, row, {
     name: 'Saved',
@@ -166,6 +170,59 @@ it('with TC builds the user saved: used as they are, the main’s rolls counted 
   console.info('main rolls', rolls)
   expect(rolls!.raw).toBeGreaterThan(20)
   expect(rolls!.raw).toBeLessThan(33)
+})
+
+it('with a member built of the free pieces: saved as a build of its own, nothing equipped', async () => {
+  const owned = (db: ArtCharDatabase) =>
+    db.arts.values.map((a) => a.location).filter((l) => l === 'Xingqiu').length
+  const { database, teamId, row } = await searchAndSave(
+    HU_TAO,
+    TEXT,
+    ['HuTao', 'Yelan', 'Zhongli'],
+    false,
+    (db) => {
+      db.chars.getWithInitWeapon('Xingqiu')
+      db.weapons.new({
+        key: 'SacrificialSword',
+        level: 90,
+        ascension: 6,
+        refinement: 5,
+        location: '',
+        lock: false,
+      })
+      for (const slotKey of allArtifactSlotKeys)
+        for (const enerRech_ of [5.2, 11])
+          db.arts.new({
+            setKey: 'EmblemOfSeveredFate',
+            slotKey,
+            level: 20,
+            rarity: 5,
+            mainStatKey:
+              slotKey === 'flower'
+                ? 'hp'
+                : slotKey === 'plume'
+                  ? 'atk'
+                  : 'atk_',
+            location: '',
+            lock: false,
+            substats: [
+              { key: 'critRate_', value: 7 },
+              { key: 'enerRech_', value: enerRech_ },
+            ],
+          })
+    },
+    undefined,
+    [],
+    ['Xingqiu']
+  )
+  expect(row.sources.Xingqiu).toMatchObject({ kind: 'own', from: 'free' })
+  const member = teamOptMembers(database, teamId).find(
+    (m) => m.characterKey === 'Xingqiu'
+  )!
+  expect(member.loadoutDatum.buildType).toBe('real')
+  expect(database.weapons.get(member.weaponId)?.key).toBe('SacrificialSword')
+  expect(Object.values(member.artifactIds).filter((id) => id)).toHaveLength(5)
+  expect(owned(database)).toBe(0)
 })
 
 it('with three TC members', async () => {

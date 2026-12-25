@@ -19,6 +19,24 @@ export const teamId = (
   members: readonly CharacterKey[]
 ): string => `${main}:${[...members].sort().join('|')}`
 
+/** The gear (weapon and artifact ids) of a row's real builds, those made of the free pieces apart */
+export function gearIds({
+  gear,
+  sources,
+}: Pick<BestTeamRow, 'gear' | 'sources'>) {
+  const worn: string[] = []
+  const made: string[] = []
+  for (const [k, { weaponId, artifactIds }] of Object.entries(gear)) {
+    const source = sources?.[k as CharacterKey]
+    const isMade = source?.kind === 'own' && source.from === 'free'
+    // (a saved TC build wears nothing)
+    ;(isMade ? made : worn).push(
+      ...[weaponId, ...artifactIds].filter((id) => id)
+    )
+  }
+  return { worn, made }
+}
+
 /** A team found, with its times against the bosses */
 export const timedTeam = (
   row: BestTeamRow,
@@ -29,10 +47,8 @@ export const timedTeam = (
   id: teamId(row.members[0]!, row.members),
   main: row.members[0]!,
   characters: row.members.map(charKeyToLocCharKey),
-  // (a saved TC build wears nothing)
-  gear: Object.values(row.gear)
-    .flatMap(({ weaponId, artifactIds }) => [weaponId, ...artifactIds])
-    .filter((id) => id),
+  // (one made of the free pieces is made again of those the other two teams leave)
+  gear: gearIds(row).worn,
   seconds,
   full,
   erShort: row.erShort.length > 0,

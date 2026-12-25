@@ -23,11 +23,16 @@ export function MainField({
   const { t } = useTranslation(['juanlab', 'charNames_gen'])
   const { gender } = useDBMeta()
   const [picking, setPicking] = useState(false)
-  const { main, choice, mainRolls, mainBuild, mainCharacter } = chosen
+  const { main, choice, mainRolls, mainBuild, mainCharacter, mainOut } = chosen
   // (a real build plays at the character's own)
   const own = mainCharacter?.built === false && mainCharacter.constellation
   const label = t('bestTeams.onField')
   const note = () => {
+    if (mainOut)
+      return t(
+        mainCharacter?.owned ? 'bestTeams.mainOutOwned' : 'bestTeams.mainOut'
+      )
+    if (mainCharacter?.made) return t('bestTeams.mainMade')
     if (!choice) return <Skeleton width={190} />
     if (!mainRolls)
       return t(mainBuild ? 'bestTeams.mainNoRolls' : 'bestTeams.mainUnbuilt')
@@ -44,7 +49,7 @@ export function MainField({
         )
   }
   return (
-    <Field label={label} note={note()}>
+    <Field label={label} note={note()} warning={mainOut}>
       {main ? (
         <Box sx={{ display: 'flex', gap: 0.75 }}>
           <ButtonBase

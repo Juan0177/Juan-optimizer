@@ -1,15 +1,13 @@
 // juanlab: three teams for Stygian Onslaught, which full runs of a trio go together and with which weapons
 import type { BestTeamRow } from '../searchRows'
 import type { OwnedWeapon } from './sharing'
-import { copiesOf } from './sharing'
+import { copiesOf, gearIds } from './sharing'
 import type { FullRun } from './teamRuns'
 
-const realWeapons = ({ gear }: BestTeamRow) =>
-  Object.values(gear).map((g) => g.weaponId)
-
 /**
- * The owned weapons dealt to the TC builds of a trio's full runs, in the bosses' order: of two that
- * want the last copy the first has it. `settled`: its run was made for that boss, and the weapons it
+ * What the builds made for a trio's full runs use, in the bosses' order: the owned weapons dealt to its
+ * TC builds, the free pieces its real ones were made of. Of two that want the last copy, or the same
+ * piece, the first has it. `settled`: its run was made for that boss, and the weapons it
  * used are still there for it beside the other teams' real builds and the copies dealt before
  */
 export function dealCopies(
@@ -24,7 +22,7 @@ export function dealCopies(
 ): {
   settled: boolean[]
   copies: string[][]
-  /** What a full run for that boss may not deal: `worn`, the other teams' real weapons and copies */
+  /** What a full run for that boss may not deal: `worn`, the other teams' real gear and copies */
   takenFor: (boss: number) => Set<string>
 } {
   const settled = trio.map(() => false)
@@ -33,15 +31,17 @@ export function dealCopies(
     new Set([
       ...worn,
       ...trio.flatMap(({ row }, i) =>
-        row && i !== boss ? [...realWeapons(row), ...copies[i]!] : []
+        row && i !== boss ? [...gearIds(row).worn, ...copies[i]!] : []
       ),
     ])
   trio.forEach(({ run }, boss) => {
     if (!run) return
-    const dealt = copiesOf(run.team, run.row, owned, takenFor(boss))
-    if (dealt.missing.length) return
+    const taken = takenFor(boss)
+    const { made } = gearIds(run.row)
+    const dealt = copiesOf(run.team, run.row, owned, taken)
+    if (dealt.missing.length || made.some((id) => taken.has(id))) return
     settled[boss] = true
-    copies[boss] = dealt.copies
+    copies[boss] = [...dealt.copies, ...made]
   })
   return { settled, copies, takenFor }
 }
