@@ -2649,6 +2649,8 @@
       "total": "Totale",
       "noTeam": "Nessun team trovato che lo batta entro 10 minuti",
       "noTeamCut": "Nessun team trovato prima della fine della ricerca",
+      "noTeamTried": "Team provati: {{n}}. Nessuno trovato che lo batta entro 10 minuti",
+      "noTeamLeft": "Team provati: {{n}}. Nessuno trovato che lo batta entro 10 minuti con i personaggi e i pezzi rimasti",
       "searching": "Ricerca in corso",
       "unowned": "{{name}}: arma non posseduta ({{weapon}})",
       "unownedAny": "arma non posseduta",

@@ -2649,6 +2649,8 @@
       "total": "Total",
       "noTeam": "No team found that beats it within 10 minutes",
       "noTeamCut": "No team found before the search ended",
+      "noTeamTried": "Teams tried: {{n}}. None found that beats it within 10 minutes",
+      "noTeamLeft": "Teams tried: {{n}}. None found that beats it within 10 minutes with the characters and gear left",
       "searching": "Still searching",
       "unowned": "{{name}}: weapon not owned ({{weapon}})",
       "unownedAny": "weapon not owned",

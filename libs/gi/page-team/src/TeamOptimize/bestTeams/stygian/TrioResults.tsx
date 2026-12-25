@@ -34,7 +34,7 @@ interface Props {
   running: boolean
   interrupted?: boolean
   budgetCut?: boolean
-  /** The teams it tried */
+  /** The teams it tried that gave a figure (against some boss: not always against each) */
   tried?: number
   /** The one they were made for, once found: maybe no longer the one chosen */
   difficulty?: StygianDifficultyKey
@@ -94,6 +94,15 @@ function Results({
           }),
       ].filter((note) => note !== false && note !== undefined)
   const cut = !!(interrupted || budgetCut)
+  // (rows come with the first team tried. One that beats a boss may be missing from its row: it can
+  // share characters or gear with the other teams)
+  const noTeam = tried
+    ? shown.length
+      ? 'bestTeams.stygian.noTeamLeft'
+      : 'bestTeams.stygian.noTeamTried'
+    : cut
+      ? 'bestTeams.stygian.noTeamCut'
+      : 'bestTeams.stygian.noTeam'
   return (
     <Box component="section" aria-label={t('bestTeams.stygian.results')}>
       <Box
@@ -158,7 +167,7 @@ function Results({
                 key={r.boss.id}
                 shown={r}
                 running={running}
-                cut={cut}
+                noTeam={t(noTeam, { n: tried })}
                 changed={changed}
                 onOpen={
                   teamId && onOpenTeam ? () => onOpenTeam(teamId) : undefined
@@ -235,14 +244,14 @@ const underSx = { gridColumn: { xs: '1 / -1', sm: '2 / -1' }, minWidth: 0 }
 function BossRow({
   shown: { boss, row, seconds, settled, unowned, alternatives },
   running,
-  cut,
+  noTeam,
   changed,
   onOpen,
 }: {
   shown: TrioRow
   running: boolean
-  /** The search ended before trying every team */
-  cut: boolean
+  /** What to say once the search has ended without a team for it */
+  noTeam: string
   changed: boolean
   onOpen?: () => void
 }) {
@@ -280,13 +289,7 @@ function BossRow({
           }}
         >
           <Typography sx={{ ...type.label, fontSize: 13.5 }}>
-            {t(
-              running
-                ? 'bestTeams.stygian.searching'
-                : cut
-                  ? 'bestTeams.stygian.noTeamCut'
-                  : 'bestTeams.stygian.noTeam'
-            )}
+            {running ? t('bestTeams.stygian.searching') : noTeam}
           </Typography>
           <HpOverDpsTag bossIds={[boss.id]} />
         </Box>

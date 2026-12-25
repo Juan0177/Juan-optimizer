@@ -336,6 +336,38 @@ describe('a boss’s row', () => {
     expect(screen.queryByText(/within 10 minutes/)).toBeNull()
   })
 
+  it.each([
+    [{ interrupted: true, tried: 99 }],
+    [{ budgetCut: true, tried: 1 }],
+    [{ tried: 12 }],
+  ])('with teams tried and none for a boss (%o), it says so', (cut) => {
+    const tried = `Teams tried: ${cut.tried}. None found that beats it within 10 minutes`
+    // (one that beats it may be there, but share a character or a piece with the other two)
+    show(
+      <Trio
+        rows={[trioRow(SHELL, 92), trioRow(BLADE, 108), without(WOLF)]}
+        total={undefined}
+        running={false}
+        {...cut}
+      />
+    )
+    const line = rowAt(2).getByText(
+      `${tried} with the characters and gear left`
+    )
+    expect(within(line.parentElement!).getByText(TAG)).toBeTruthy()
+    cleanup()
+    show(
+      <Trio
+        rows={[SHELL, BLADE, WOLF].map(without)}
+        total={undefined}
+        running={false}
+        {...cut}
+      />
+    )
+    expect(screen.getAllByText(tried)).toHaveLength(3)
+    expect(screen.queryByText(/before the search ended/)).toBeNull()
+  })
+
   it('the total is the sum of the times shown', () => {
     show(
       <Trio
