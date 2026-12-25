@@ -250,8 +250,7 @@ describe('which teams', () => {
     const lines = linesOf(run)
     const fifth = lines.indexOf('short RaidenShogun Bennett Xiangling Amber')
     // (every team but it was tried before: its own ask had nothing more to give)
-    const before = lines.slice(0, fifth).filter((l) => l.startsWith('short'))
-    expect(before.sort()).toEqual(
+    expect(lines.slice(0, fifth).sort()).toEqual(
       [APART[0]!, ...raiden.slice(0, 4), APART[2]!]
         .map((t) => `short ${t.members.join(' ')}`)
         .sort()

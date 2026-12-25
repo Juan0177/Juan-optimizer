@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RunArgs } from '../testRuns'
 import { built, membersOf, mocked } from '../testRuns'
 import { stored, testDatabase } from '../testTeams'
-import { findThreeTeams, SEED } from './searchThree'
+import { findThreeTeams, SEED, THREE_END } from './searchThree'
 import {
   APART,
   BOSSES,
@@ -54,24 +54,24 @@ describe('how it ends', () => {
     )
   })
 
+  /** Twelve teams, each losing its place once calculated */
+  const SLOWER = ['Thoma', 'Xinyan', 'Amber', 'Lisa'].flatMap((k, i) => [
+    team(`HuTao Yelan Zhongli ${k}`, Array(3).fill(80 + i), {
+      full: Array(3).fill(500 + i),
+    }),
+    team(
+      `RaidenShogun Bennett Xiangling ${['Sucrose', 'Rosaria', 'Dori', 'Noelle'][i]}`,
+      Array(3).fill(80 + i),
+      { full: Array(3).fill(500 + i) }
+    ),
+    team(
+      `Neuvillette Furina Nahida ${['Fischl', 'Barbara', 'Beidou', 'Razor'][i]}`,
+      Array(3).fill(80 + i),
+      { full: Array(3).fill(500 + i) }
+    ),
+  ])
   it('full runs that are always slower: the last ones complete a trio, the time is not to blame', async () => {
-    // (twelve teams, each losing its place once calculated)
-    const world = ['Thoma', 'Xinyan', 'Amber', 'Lisa'].flatMap((k, i) => [
-      team(`HuTao Yelan Zhongli ${k}`, Array(3).fill(80 + i), {
-        full: Array(3).fill(500 + i),
-      }),
-      team(
-        `RaidenShogun Bennett Xiangling ${['Sucrose', 'Rosaria', 'Dori', 'Noelle'][i]}`,
-        Array(3).fill(80 + i),
-        { full: Array(3).fill(500 + i) }
-      ),
-      team(
-        `Neuvillette Furina Nahida ${['Fischl', 'Barbara', 'Beidou', 'Razor'][i]}`,
-        Array(3).fill(80 + i),
-        { full: Array(3).fill(500 + i) }
-      ),
-    ])
-    const { args, run } = searching(world)
+    const { args, run } = searching(SLOWER)
     const out = await findThreeTeams(args)
     expect(fullsOf(run)).toHaveLength(9)
     expect(out.budgetCut).toBe(false)
@@ -80,6 +80,62 @@ describe('how it ends', () => {
     )
     // (the ones still hoped for)
     expect(out.rows[0]!.alternatives[0]!.row.stage).toBe('estimate')
+  })
+
+  it.each([
+    ['the last full run fails: the trio is completed', [9], 10, true],
+    [
+      'every one fails from the seventh: completed once, no more',
+      [7, 8, 9, 10, 11, 12, 13],
+      11,
+      false,
+    ],
+  ])('%s', async (_, fails, made, settled) => {
+    const { args, run } = searching(SLOWER)
+    let fulls = 0
+    const failing = mocked(async (a) =>
+      !a.skipRankings && fails.includes(++fulls) ? undefined : run(a)
+    )
+    const out = await findThreeTeams({ ...args, run: failing })
+    expect(fulls).toBe(made)
+    expect(out.rows.every((r) => r.settled)).toBe(settled)
+    expect(out.budgetCut).toBe(false)
+  })
+
+  it('late, with full runs that never end: it ends at its last second', async () => {
+    const { args, run } = searching(APART)
+    let ms = 0
+    const stuck = mocked(async (a) => {
+      ms += 100_000
+      if (a.skipRankings) return run(a)
+      while (!a.isCancelled!()) ms += 1000
+      throw new TeamOptCancelled()
+    })
+    const out = await findThreeTeams({ ...args, run: stuck, now: () => ms })
+    expect(ms / 1000).toBe(THREE_END + 1)
+    expect(out).toMatchObject({ budgetCut: true, interrupted: false })
+    expect(out.rows.map((r) => r.settled)).toEqual([false, false, false])
+  })
+
+  it.each([
+    // (three teams that go together are known at 750 s: the full runs are next)
+    ['Bennett', 'Furina', 250, 3],
+    // (all with Bennett: no more is begun after 900)
+    ['Bennett', 'Bennett', 250, 4],
+  ])('a seed that takes too long is cut: %s, %s', async (a, b, seconds, made) => {
+    const { args, run } = searching([
+      ...['Thoma', 'Xinyan'].map((k) =>
+        team(`HuTao Yelan ${b === a ? a : 'Zhongli'} ${k}`, [80, 90, 100])
+      ),
+      ...['Sucrose', 'Rosaria'].map((k) =>
+        team(`RaidenShogun ${a} Xiangling ${k}`, [90, 80, 100])
+      ),
+      ...['Fischl', 'Barbara'].map((k) =>
+        team(`Neuvillette ${b} Nahida ${k}`, [100, 90, 80])
+      ),
+    ])
+    await findThreeTeams({ ...args, ...slowRuns(run, seconds) })
+    expect(shortsOf(run)).toHaveLength(made)
   })
 
   it('two usable mains', async () => {
@@ -237,14 +293,21 @@ describe('how it ends', () => {
       ...APART,
       team('HuTao Yelan Zhongli Xinyan', [85, 95, 105]),
       team('HuTao Yelan Zhongli Amber', [86, 96, 106]),
+      team('RaidenShogun Bennett Xiangling Rosaria', [95, 85, 105]),
     ])
     let ms = 0
+    let given: RunArgs['isCancelled']
     const made: string[] = []
     const stuck = mocked(async (a) => {
       ms += 2000
       made.push(membersOf(a).join(' '))
       if (membersOf(a)[0] !== 'HuTao') return run(a)
-      if (membersOf(a).includes('Xinyan')) return undefined
+      if (membersOf(a).includes('Xinyan')) {
+        // (what was still queued of the one given up looks whether to go on)
+        expect(given!()).toBe(true)
+        return undefined
+      }
+      given = a.isCancelled
       while (!a.isCancelled!()) ms += 1000
       throw new TeamOptCancelled()
     })
@@ -443,66 +506,25 @@ describe('how it ends', () => {
     ])
   })
 
-  /** Forty more teams of Hu Tao's, each better than the one before: always one more to hope for */
-  const MORE = 'Xinyan Amber Lisa Dori Noelle Razor Beidou Barbara'
-    .split(' ')
-    .flatMap((a) =>
-      'Ningguang Gorou Sayu Lynette Kachina'
+  it('leaves the time of the full runs', async () => {
+    // estimates of 10 s: a full run is taken to last 60, six of them 360
+    const names =
+      'Thoma Xinyan Amber Lisa Dori Noelle Razor Beidou Barbara Ningguang'
+    const world = [
+      ...APART,
+      ...names
         .split(' ')
-        .map((b) => `HuTao Yelan ${a} ${b}`)
-    )
-    .map((members, i) => team(members, Array(3).fill(79 - i / 10)))
-  const lasting = (
-    run: ReturnType<typeof mocked>,
-    lasts: { estimate: number; full: number }
-  ) => {
-    let ms = 0
-    return {
-      now: () => ms,
-      run: mocked(async (a) => {
-        ms += (a.skipRankings ? lasts.estimate : lasts.full) * 1000
-        return run(a)
-      }),
-    }
-  }
-  it.each([
-    // 480 s less the seed's four, the full one and six such: 270
-    [{ estimate: 10, full: 25 }, 4 + 27],
-    // (no full run is taken to last less than two estimates: 480 - 45 - 120)
-    [{ estimate: 10, full: 5 }, 4 + 32],
-  ])('one full run after the seed tells the time to leave for them: %j', async (lasts, estimates) => {
-    const { args, run } = searching([...APART, ...MORE])
-    const out = await findThreeTeams({ ...args, ...lasting(run, lasts) })
-    expect(linesOf(run).findIndex((l) => l.startsWith('full'))).toBe(4)
-    expect(shortsOf(run)).toHaveLength(estimates)
+        .slice(1)
+        .map((k, i) =>
+          // (each better than the one before: always one more to hope for)
+          team(`HuTao Yelan Zhongli ${k}`, Array(3).fill(70 - i))
+        ),
+    ]
+    const { args, run } = searching(world)
+    const out = await findThreeTeams({ ...args, ...slowRuns(run, 10) })
+    // (120 s left for the estimates)
+    expect(shortsOf(run)).toHaveLength(12)
     expect(out.budgetCut).toBe(true)
-    expect(out.rows.every((r) => r.settled)).toBe(true)
-  })
-
-  it('that full run is of the trio’s team with the most TC builds, for its boss, and is kept', async () => {
-    const { database } = testDatabase()
-    for (const k of ['HuTao', 'Neuvillette'] as const) built(database, k)
-    const seen: ThreeProgress[] = []
-    const { args, run } = searching(
-      [
-        ...APART,
-        team('HuTao Yelan Zhongli Xinyan', [400, 400, 400]),
-        team('HuTao Yelan Zhongli Amber', [400, 400, 400]),
-      ],
-      { onProgress: (p) => seen.push(p) },
-      database
-    )
-    const out = await findThreeTeams(args)
-    expect(linesOf(run)[4]).toBe('full RaidenShogun Bennett Xiangling Sucrose')
-    expect(out.rows[1]).toMatchObject({ settled: true, seconds: 80 })
-    expect(fullsOf(run)).toHaveLength(3)
-    // (shown as part of the estimates, which it does not add to)
-    expect(seen.slice(3, 6).map((p) => [p.stage, p.done])).toEqual([
-      ['estimate', 3],
-      ['estimate', 4],
-      ['estimate', 4],
-    ])
-    expect(seen.at(-1)).toMatchObject({ stage: 'full', done: 2, total: 3 })
   })
 
   it('leaves the time the full runs’ timing takes', async () => {
@@ -526,9 +548,9 @@ describe('how it ends', () => {
         return secondsOf(a)
       },
     })
-    // the seed's four and a full run, of 42 s each: 210; six more of 4 s and their timing of 40 are
-    // 264. One more (two without the timing of the full runs)
-    expect(shortsOf(run)).toHaveLength(5)
+    // 480 less six full runs of 12 s and their timing of 40: 168 s, the seed's four of 42 each
+    // (408 s without the timing: more would be made)
+    expect(shortsOf(run)).toHaveLength(4)
   })
 
   it('the user’s database is not written', async () => {

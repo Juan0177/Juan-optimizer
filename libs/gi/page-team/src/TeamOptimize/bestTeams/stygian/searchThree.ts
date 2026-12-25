@@ -40,6 +40,8 @@ import type { ThreeOutcome, ThreeProgress, Trio } from './types'
 
 /** Seconds a search may take, and where a full run as long as the longest of late may take it */
 export const THREE_BUDGET = { seconds: 480, overrun: 520 }
+/** No run goes on past these seconds, whatever is missing: for a machine far slower than usual */
+export const THREE_END = 900
 /** Candidates of each main to start from, and when no team known is expected to help */
 export const FIRST_LIMIT = 12
 export const DEEP_LIMIT = 40
@@ -47,13 +49,11 @@ export const DEEP_LIMIT = 40
 export const ASK_LIMIT = 4
 /** How far down the asks' lists a team is looked for, once nothing known helps */
 export const ASK_DEPTHS = [4, 12, 40]
-/** Teams of each main estimated whatever the time */
+/** Teams of each main estimated even when that takes the full runs' time */
 export const SEED = 2
 /** The full runs whose time the estimates leave */
 export const FULLS_KEPT = 6
-/** Once a full run is made, the least the next ones are taken to last: so many estimates */
-export const FULL_OVER_QUICK = 2
-/** The most full runs a search makes */
+/** The most full runs a search makes, but for those that complete a trio when none is */
 export const FULLS_MAX = 9
 /**
  * A run is given up after so many times its usual length, but no sooner than these seconds: a few
@@ -92,7 +92,8 @@ export interface FindThreeTeamsArgs {
  * The best three teams for the bosses, one each, that share no character, weapon or artifact: most
  * bosses beaten in time first, then the lowest sum of times. All of it on copies of the database,
  * taken now: the user's is never written, and may change meanwhile. Keeps to `THREE_BUDGET`, but for
- * the first teams of each main and the full runs of the first trio: when some are possible, it ends
+ * the first teams of each main and the full runs of the first trio, which `THREE_END` stops: when
+ * some are possible, it ends
  * with three teams calculated together, though a better trio may be hoped for (its teams are then
  * among the alternatives). Never throws for a team that cannot be calculated
  */
@@ -152,7 +153,7 @@ export async function findThreeTeams({
   /** Whether a run of the latest estimate was */
   let givenUp = false
   /** (each run with a limit of its own: what is still queued of one given up is never made) */
-  const runInTime: typeof optimizeTeamKqm = (args) => {
+  const runInTime: typeof optimizeTeamKqm = async (args) => {
     const stage = args.skipRankings ? 'estimate' : 'full'
     // (a full run of real builds takes a second: it says nothing of the others)
     const usual =
@@ -162,16 +163,24 @@ export async function findThreeTeams({
             FULL_OVER_ESTIMATE * clock.expected('estimate')
           )
         : clock.expected('estimate')
-    const until =
+    const until = Math.min(
+      THREE_END,
       clock.elapsed() + Math.max(RUN_LIMIT[stage], RUN_LIMIT.times * usual)
-    return run({
-      ...args,
-      isCancelled: () => {
-        const isLate = clock.elapsed() > until
-        givenUp ||= isLate
-        return isLate || isCancelled()
-      },
-    })
+    )
+    let isOver = false
+    try {
+      return await run({
+        ...args,
+        isCancelled: () => {
+          const isLate = clock.elapsed() > until
+          // (what is left of it may still ask while another runs)
+          if (isLate && !isOver) givenUp = true
+          return isLate || isCancelled()
+        },
+      })
+    } finally {
+      isOver = true
+    }
   }
   const standards = new Map<CharacterKey, KqmStandard>()
   const runs = createTeamRuns({
@@ -259,27 +268,18 @@ export async function findThreeTeams({
   /** Full runs made */
   let fulls = 0
   let estimatesFrom = 0
-  /** Seconds a team's estimate takes, with all that goes with it: choosing, timing */
-  const pace = () => {
-    const done = tried.count()
-    return done
-      ? (clock.elapsed() - estimatesFrom) / done
-      : clock.expected('estimate')
-  }
   /** Seconds left for the short runs, the full ones and their timing kept */
-  const timeLeft = () => {
-    // (the one made may have been a quick one)
-    const least = fulls ? FULL_OVER_QUICK * (pace() - runs.timing()) : 0
-    const full = Math.max(clock.expected('full'), least)
-    return (
-      THREE_BUDGET.seconds -
-      clock.elapsed() -
-      FULLS_KEPT * (full + runs.timing())
-    )
-  }
+  const timeLeft = () =>
+    THREE_BUDGET.seconds -
+    clock.elapsed() -
+    FULLS_KEPT * (clock.expected('full') + runs.timing())
   const estimate = async (team: KnownTeam) => {
     const done = tried.count()
-    const more = Math.max(0, Math.floor(timeLeft() / pace()))
+    // (with all that goes with a run: choosing, timing)
+    const pace = done
+      ? (clock.elapsed() - estimatesFrom) / done
+      : clock.expected('estimate')
+    const more = Math.max(0, Math.floor(timeLeft() / pace))
     const planned = Math.max(SEED * mains.length, done + more)
     await report('estimate', done, planned, team.candidate.members)
     givenUp = false
@@ -321,15 +321,21 @@ export async function findThreeTeams({
     estimatesFrom = clock.elapsed()
   }
 
+  const isEnd = () => clock.elapsed() >= THREE_END
+  /** Late, once each boss has a team: the time left is for the full runs */
+  const isSeeded = () =>
+    clock.elapsed() >= THREE_BUDGET.seconds &&
+    tried.best()?.covered === bosses.length
   /**
-   * The first teams of each main, in turns, whatever the time. One that fails is made up for by the
-   * next as long as there is time, unless it was given up: it took long enough
+   * The first teams of each main, in turns, though it takes the full runs' time. One that fails is made
+   * up for by the next as long as there is time, unless it was given up: it took long enough
    */
   const seed = async () => {
     for (let turn = 0; turn < SEED; turn++)
       for (const main of mains)
         for (const team of await known.list(main, [], FIRST_LIMIT)) {
           if (tried.has(team.id)) continue
+          if (isEnd() || isSeeded()) return
           await estimate(team)
           if (tried.hasRow(team.id) || givenUp || timeLeft() <= 0) break
         }
@@ -342,25 +348,6 @@ export async function findThreeTeams({
     const taken = tried.deal(trio).takenFor(boss)
     fulls++
     tried.calculated(id, boss, await runs.full(candidate, boss, taken))
-  }
-  /**
-   * One full run before the other estimates, when there are any: how long it takes tells the time to
-   * leave for the next ones, mostly much less than the estimates let expect. Of the team with the most
-   * TC builds, which takes the longest. It is one of the full runs of the end, unless the trio changes
-   */
-  const probe = async () => {
-    const trio = tried.best()
-    if (!trio || known.all().every((t) => tried.has(t.id))) return
-    const from = clock.elapsed()
-    const builds = tried.tcBuilds(trio)
-    const boss = builds.indexOf(Math.max(...builds))
-    const { candidate } = known.get(trio.teams[boss]!.id)!
-    // (said to be among the estimates: they go on after it)
-    const done = tried.count()
-    const planned = done + Math.max(1, Math.floor(timeLeft() / pace()))
-    await report('estimate', done, planned, candidate.members)
-    await calculate(trio, boss)
-    estimatesFrom += clock.elapsed() - from
   }
 
   /** A team not tried among the best of what is asked for now, further and further down */
@@ -402,23 +389,34 @@ export async function findThreeTeams({
   /**
    * Full runs, each against its own boss and without the weapons the other two teams hold, until the
    * best trio has all of its own. With no time for that, or few runs left, at least a trio for as many
-   * bosses is completed: the one that needs the fewest
+   * bosses is completed: the one that needs the fewest. A full run of it that fails may leave none
+   * at `FULLS_MAX`: one more trio is then completed, once
    */
   const settle = async () => {
-    while (fulls < FULLS_MAX) {
+    let most = FULLS_MAX
+    for (;;) {
       const hoped = tried.best()
       if (!hoped || !tried.unsettled(hoped).length) return
       const isLate = !clock.fits()
       let trio = hoped
       if (tried.bestSettled(hoped.covered)) {
+        if (fulls >= most) return
         if (isLate) {
           budgetCut = true
           return
         }
       } else {
+        if (isEnd()) {
+          budgetCut = true
+          return
+        }
         const soonest = tried.soonestSettled(hoped.covered)!
-        const isLast = fulls + tried.unsettled(soonest).length >= FULLS_MAX
-        if (isLate || isLast) trio = soonest
+        const needed = tried.unsettled(soonest).length
+        if (fulls >= most) {
+          if (most > FULLS_MAX) return
+          most += needed
+        }
+        if (isLate || fulls + needed >= most) trio = soonest
       }
       const left = tried.unsettled(trio)
       const boss = left[0]!
@@ -434,7 +432,6 @@ export async function findThreeTeams({
   try {
     await prepare()
     await seed()
-    await probe()
     await explore()
     await settle()
     return outcome(false)

@@ -25,7 +25,9 @@ import { teamId, timedTeam } from './sharing'
 import { rowSeconds } from './teamFight'
 
 /** What the search's clock takes a run to last (seconds), so that a busy machine changes nothing */
-const LASTS = { estimate: 10, full: 25 }
+const LASTS = { estimate: 7, full: 25 }
+/** That clock leaves time for some 35 short runs, and 12 full ones are the most: past it, it never ends */
+const RUNS_MAX = 50
 
 type Mains = [MainStatKey, MainStatKey, MainStatKey]
 const BUILDS: [CharacterKey, WeaponKey, ArtifactSetKey, Mains][] = [
@@ -224,6 +226,7 @@ it('three settled teams that share nothing, from real runs', async () => {
   const before = stored(database)
   const { over, table } = measuring()
   let clock = 0
+  let runs = 0
   const from = performance.now()
   const out = await findThreeTeams({
     database,
@@ -236,11 +239,13 @@ it('three settled teams that share nothing, from real runs', async () => {
     ...testNames(),
     ...over,
     run: async (args) => {
+      runs++
       const result = await over.run!(args)
       clock += (args.skipRankings ? LASTS.estimate : LASTS.full) * 1000
       return result
     },
     now: () => clock,
+    isCancelled: () => runs > RUNS_MAX,
   })
   const seconds = (performance.now() - from) / 1000
   if (process.env['SHOW_RUNS'])
@@ -254,6 +259,7 @@ it('three settled teams that share nothing, from real runs', async () => {
         `tried ${out.tried}, beaten ${out.beaten}, total ${out.total}, budgetCut ${out.budgetCut}`,
       ].join('\n')
     )
+  expect(out.interrupted).toBe(false)
   expect(out.rows.map((r) => r.boss.id)).toEqual([1014061, 1012063, 1009061])
   expect(out.rows.map((r) => [r.settled, r.row?.stage])).toEqual(
     Array(3).fill([true, 'full'])

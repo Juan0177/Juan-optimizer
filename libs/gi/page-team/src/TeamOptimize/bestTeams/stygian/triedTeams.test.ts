@@ -18,18 +18,26 @@ const idOf = (team: string) => {
   return teamId(members[0]!, members)
 }
 
-function trying(times: Record<string, number[]>, owned = [SWORD]) {
-  const tried = createTriedTeams(BOSSES, owned, [])
+/** `unowned`: by team, the member whose estimate has a weapon the user has not */
+function trying(
+  times: Record<string, number[]>,
+  unowned: Record<string, CharacterKey> = {}
+) {
+  const tried = createTriedTeams(BOSSES, [SWORD], [])
   /** A run whose members `on` have the sword, dealt to them, and `unowned` one the user has not */
   const made = (
     team: string,
-    { on, unowned }: { on?: CharacterKey; unowned?: CharacterKey }
+    {
+      on,
+      unowned,
+      short,
+    }: { on?: CharacterKey; unowned?: CharacterKey; short?: CharacterKey }
   ) => {
     const members = team.split(' ') as CharacterKey[]
     const row = {
       members,
       gear: {},
-      erShort: [],
+      erShort: short ? [short] : [],
       result: { builds: on ? { [on]: { weapon: SWORD } } : {} },
     }
     const run: Made = { row: row as never, unowned: unowned ? [unowned] : [] }
@@ -41,12 +49,12 @@ function trying(times: Record<string, number[]>, owned = [SWORD]) {
     return { ...run, team: set as never }
   }
   for (const [team, seconds] of Object.entries(times)) {
-    const run = made(team, {})
+    const run = made(team, { unowned: unowned[team] })
     const full = [false, false, false]
     tried.estimated(
       { id: idOf(team), candidate: { score: 1 } } as unknown as KnownTeam,
       {
-        team: timedTeam(run.row, seconds, full, false),
+        team: timedTeam(run.row, seconds, full, team in unowned),
         made: Array(3).fill(run),
       }
     )
@@ -83,6 +91,29 @@ describe('the teams tried', () => {
       [[95, none, none], [true, false, false], false],
       [[none, 85, none], [false, true, false], true],
     ])
+  })
+
+  it.each([
+    ['owned', undefined, 'Xingqiu', false],
+    ['not owned', 'Xingqiu', undefined, true],
+  ] as const)('an alternative shows its own run’s mark: a weapon %s, whatever the latest full run’s', (_, estimate, latest, marked) => {
+    const { tried, full } = trying(
+      { ...TIMES, [CLORINDE]: [400, 70, 400] },
+      estimate && { [RAIDEN]: estimate }
+    )
+    full(RAIDEN, 1, 100, { unowned: latest, short: latest })
+    const rows = tried.rowsOf(tried.best(), true)
+    const shown = rows.map((r) =>
+      r.alternatives.find((a) => a.team.main === 'RaidenShogun')
+    )
+    expect(rows.map((r) => r.team!.main)).not.toContain('RaidenShogun')
+    expect(shown.map((a) => a!.team.unowned)).toEqual([marked, !marked, marked])
+    // (the full run that lacks the weapon is short of Energy Recharge too)
+    expect(shown.map((a) => a!.team.erShort)).toEqual([false, !marked, false])
+    expect(shown.map((a) => a!.seconds)).toEqual([90, 100, 100])
+    // (chosen by the latest's)
+    const ranked = tried.teams().find((t) => t.id === idOf(RAIDEN))!
+    expect(ranked.unowned).toBe(!marked)
   })
 
   it('a full run that fails takes only its boss’s time, not an earlier full run’s place in a trio', () => {

@@ -104,12 +104,6 @@ export function createTriedTeams(
   }
 
   return {
-    /** By boss: how many of its team's builds are TC ones; -1: no team */
-    tcBuilds: (trio: Trio) =>
-      trio.teams.map((team, i) => {
-        const row = team && sources.get(team)?.made[i]?.row
-        return row ? row.members.length - Object.keys(row.gear).length : -1
-      }),
     hasRow,
     teams,
     deal,
@@ -210,11 +204,19 @@ export function createTriedTeams(
       const dealt = trio && deal(trio)
       const madeOf = (team: TimedTeam, boss: number) =>
         sources.get(team)!.made[boss]!
-      const shown = (team: TimedTeam, boss: number) => ({
-        team,
-        row: madeOf(team, boss).row,
-        seconds: knownSeconds(team, boss),
-      })
+      /** (with the marks of the run shown: an estimate is ranked by those of the latest full run) */
+      const shown = (team: TimedTeam, boss: number) => {
+        const { row, unowned } = madeOf(team, boss)
+        return {
+          team: {
+            ...team,
+            erShort: row.erShort.length > 0,
+            unowned: unowned.length > 0,
+          },
+          row,
+          seconds: knownSeconds(team, boss),
+        }
+      }
       return bosses.map((boss, i): TrioRow => {
         const team = trio?.teams[i]
         return {
