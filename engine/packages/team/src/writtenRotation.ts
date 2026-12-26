@@ -370,7 +370,11 @@ function prepareWritten({
   // written one's either: nobody waits for them)
   if (stygianOpening && emptyStart && rotation.opener?.length)
     rotation.opener = withoutOpeningBursts(rotation.opener, true)
-  if (startingEmpty && !rotation.opener?.length)
+  // (counted from the start with no Energy, the first rotation has no Bursts to deal damage with
+  // either)
+  const firstEmpty =
+    !startingEmpty && emptyStart && firstRotations(timing) !== undefined
+  if ((startingEmpty || firstEmpty) && !rotation.opener?.length)
     rotation.opener = withoutOpeningBursts(rotation.steps, stygianOpening)
   if (
     !rotation.steps.length ||
@@ -388,7 +392,9 @@ function prepareWritten({
   const openerCounted =
     !!rotation.opener?.length &&
     (startingEmpty === 'first' ||
-      (startingEmpty === 'checks' && !!first && !opener.trim()) ||
+      ((startingEmpty === 'checks' || firstEmpty) &&
+        !!first &&
+        !opener.trim()) ||
       openerIsCounted(timing))
   // (a Burst every Nth rotation: written rotations played as copies, timing edits kept per copy,
   // each copy a rotation: the steady pace's 4, the last 2 counted, a Burst every 3rd or rarer
@@ -494,7 +500,9 @@ function prepareWritten({
       nth && { countCopies: true, keepLast: paceCounted }),
     // (the first few from no Energy: only the opener can't afford an optional Burst)
     skipOptionalBursts:
-      startingEmpty === 'checks' && first ? 'opener' : !!startingEmpty,
+      (startingEmpty === 'checks' && first) || (!startingEmpty && emptyStart)
+        ? 'opener'
+        : !!startingEmpty,
     auraTimeline,
     recordMeters,
     sacrificial,

@@ -201,7 +201,10 @@ export interface TeamDataOverrides {
   enemy?: Team['enemyOverride']
 }
 
-const GEAR_KEYS = new Set<string>([...allWeaponKeys, ...allArtifactSetKeys])
+export const GEAR_KEYS: ReadonlySet<string> = new Set<string>([
+  ...allWeaponKeys,
+  ...allArtifactSetKeys,
+])
 /** A member's own conditionals: its gear's unless `ownBuild` is off, its kit's unless `ownKit` is */
 const ownConditionalOf = <T extends object>(
   conditional: T,

@@ -191,7 +191,7 @@ export function rotationParts(
 }
 
 /** Steps with one member's in a row as one */
-function joined(steps: readonly RotationWordStep[]): RotationWordStep[] {
+export function joined(steps: readonly RotationWordStep[]): RotationWordStep[] {
   const out: RotationWordStep[] = []
   for (const step of steps) {
     const last = out[out.length - 1]
@@ -200,6 +200,20 @@ function joined(steps: readonly RotationWordStep[]): RotationWordStep[] {
     else out.push(step)
   }
   return out
+}
+
+/**
+ * A rotation with a member's visits in a row written as the one visit they play as, its loop back
+ * kept (the same steps when there are none)
+ */
+export function oneVisitEach(steps: RotationWordStep[]): RotationWordStep[] {
+  const last = steps[steps.length - 1]
+  const visits = last?.words.length ? steps : steps.slice(0, -1)
+  const inRow = visits.some(
+    (step, i) => step.characterKey === visits[i - 1]?.characterKey
+  )
+  if (!inRow) return steps
+  return last.words.length ? joined(visits) : [...joined(visits), last]
 }
 
 /** Steps as a rotation that loops back to whoever plays first; one member's in a row are joined */

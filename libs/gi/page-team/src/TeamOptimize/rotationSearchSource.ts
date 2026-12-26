@@ -1,13 +1,19 @@
 import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
-import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
+import type {
+  KqmMeasuredEnergy,
+  KqmResult,
+  KqmRunner,
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import { backgroundTeamReplay } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ErPrice,
+  OpenerPlay,
   RotationSearchSetup,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import {
   kqmErPrices,
   kqmRotationSearchSetup,
+  openerTiming,
   teamErPrices,
   teamRotationSearchSetup,
 } from '@genshin-optimizer/engine/optimizers/rotation'
@@ -42,12 +48,15 @@ import type {
   GenderKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  TeamOpt,
+  TeamOptEnergyCalculator,
+} from '@genshin-optimizer/gi/db'
 import { uiInput } from '@genshin-optimizer/gi/wr'
-import type { i18n } from 'i18next'
 import type { RefObject } from 'react'
 import { handSetCadences } from './draftEnergy'
-import { kqmExactDps, kqmRotationRun } from './rotationConfirm'
+import { kqmExactDps, kqmResultDps } from './kqmDps'
 import { teamRotationEnergyAsync } from './rotationReplay'
 import { initStatus } from './useTeamOptRun'
 import { yieldToPage } from './yieldToPage'
@@ -76,18 +85,24 @@ export type RotationSearchBase =
       >
     }
 
-/**
- * What a rotation search plays rotations with, and how a tab finds builds of its own for one: the
- * KQM tab's (KQM builds) or Team optimize's (builds from the inventory)
- */
+/** A tab's rotation settings: how it plays the rotation it has */
+export interface TabRotation {
+  opener: string
+  timing: RotationTimingSettings
+  frameData: FrameData
+}
+
+/** The builds a rotation search plays with: a KQM result's, or a team build of Team optimize's */
 export interface RotationSearchSource {
   tab: 'kqm' | 'team'
-  /** The builds the search plays every rotation with */
+  /** What the search plays every rotation with */
   setup: RotationSearchSetup
   /** Each member's Energy Recharge with them (%) */
   funded: Partial<Record<CharacterKey, number>>
-  /** The tab's DPS with them, for the rotation they were found for */
+  /** The DPS with them of the rotation they were found for, over its exact time */
   dps: number
+  /** …and as the tab shows it: its DPS and its length (s) */
+  shown: { dps: number; time: number }
   /**
    * Its Energy Recharge requirements are typed in, not worked out from the rotation: the builds
    * found for another rotation meet the same ones, so its needs are not priced
@@ -100,19 +115,35 @@ export interface RotationSearchSource {
   prices: (
     pause: () => Promise<void>
   ) => Promise<Partial<Record<CharacterKey, ErPrice>>>
-  /** The tab's own builds for another rotation */
-  confirm: FindBuilds
+  /** Where Team optimize's run for another rotation may begin */
+  warmStart?: Pick<TeamOptResult, 'builds' | 'weapons'>
 }
+
+/** A run a search did for one rotation: what the tab has once that rotation is used */
+export type FoundRun = {
+  /** How long it took */
+  seconds: number
+  /** The settings it was run with, its own Automatic ER in them */
+  teamOpt: TeamOpt
+} & (
+  | { tab: 'kqm'; result: KqmResult; measured?: KqmMeasuredEnergy }
+  | {
+      tab: 'team'
+      result: TeamOptResult
+      /** Its Automatic ER, worked out before it with the gear the members have */
+      measured?: TeamOptEnergyCalculator
+      /** The bonus stats its builds were ranked with */
+      rankingBonusStats?: Partial<Record<CharacterKey, BonusStats>>
+    }
+)
 
 /** Builds a tab found for a rotation, and how it plays that rotation with them */
 export interface FoundBuilds {
-  dps: number
-  /** The rotation's length (s) */
-  time?: number
   /** The Energy Recharge it needs (%), where that is worked out from the rotation */
   er?: Partial<Record<CharacterKey, number>>
   /** A source with them */
   next: RotationSearchSource
+  run: FoundRun
 }
 
 /** No builds have the Energy Recharge a rotation needs of some members */
@@ -123,15 +154,38 @@ export interface ErOutOfReach {
   nearest?: FoundBuilds
 }
 
+/** A rotation with the first rotation it is played with (none: just the rotation) */
+export interface RotationPlayed {
+  text: string
+  opener?: OpenerPlay
+}
+
 /**
- * A tab's own builds for a rotation, as its run would find them once the rotation is used (nothing
- * saved). Undefined: none found.
+ * A tab's own builds for a rotation, as its run finds them once the rotation is used: played with
+ * its first rotation, as that is meant to be counted (`openerTiming`). Nothing is saved.
+ * Undefined: none found.
  */
 export type FindBuilds = (
-  text: string,
-  isCancelled: () => boolean,
-  onAbort?: (abort: (() => void) | undefined) => void
+  rotation: RotationPlayed,
+  options: {
+    isCancelled: () => boolean
+    /** Nothing else goes on meanwhile: it may have every thread */
+    isAlone?: boolean
+    onAbort?: (abort: (() => void) | undefined) => void
+    /** Builds to begin at */
+    from?: RotationSearchSource
+  }
 ) => Promise<FoundBuilds | ErOutOfReach | undefined>
+
+/** The tab's rotation settings once a rotation is used: its first rotation, counted or not */
+export const usedSettings = (
+  { timing, frameData }: TabRotation,
+  opener: OpenerPlay | undefined
+): TabRotation => ({
+  opener: opener?.text ?? '',
+  timing: openerTiming(timing, opener),
+  frameData,
+})
 
 const rounded = (needs: Partial<Record<CharacterKey, number>>) =>
   Object.fromEntries(
@@ -152,43 +206,60 @@ const teamPrices = new WeakMap<
 interface KqmBuildArgs {
   database: ArtCharDatabase
   gender: GenderKey
-  i18n: i18n
   teamId: string
   names: RotationMember[]
   /** The settings a run has */
   teamOpt: TeamOpt
-  saved: {
-    opener: string
-    timing: RotationTimingSettings
-    frameData: FrameData
-  }
-  /** The states a KQM run gives every attack now */
-  attackStates: () => readonly RunAttackState[] | undefined
+  saved: TabRotation
 }
 
-/** The KQM tab's builds for any rotation, nothing run before */
+/** The KQM tab's builds for any rotation (`runner`: one for a whole search) */
 export const kqmBuilds =
-  (args: KqmBuildArgs): FindBuilds =>
-  async (text, isCancelled) => {
-    const result = await kqmRotationRun({
-      ...args,
-      text,
-      attackStates: args.attackStates(),
+  ({
+    runner,
+    attackStates,
+    ...args
+  }: KqmBuildArgs & {
+    runner: Pick<KqmRunner, 'run'>
+    /** The states a KQM run gives every attack now */
+    attackStates: () => readonly RunAttackState[] | undefined
+  }): FindBuilds =>
+  async ({ text, opener }, { isCancelled }) => {
+    const { database, gender, teamId, names, teamOpt } = args
+    const began = Date.now()
+    const saved = usedSettings(args.saved, opener)
+    const run = await runner.run({
+      teamId,
+      gender,
+      teamOpt,
+      attackStates: attackStates(),
       isCancelled,
+      rotation: { database, teamId, gender, names, teamOpt, text, ...saved },
+      fixed: handSetCadences(teamOpt.kqm?.energyCalculator),
     })
-    if (!result) return undefined
-    const next = kqmSearchSource({ ...args, result })
-    const time = result.played?.rotationTime
-    const dps = kqmExactDps(result)
-    if (next.manualEr) return { dps, time, next }
+    if (!run) return undefined
+    const { result, measured } = run
+    const next = kqmSearchSource({ ...args, ...run, saved })
     const energy = Object.entries(result.energyRecharge)
     const er = rounded(
       Object.fromEntries(energy.map(([k, { minimum }]) => [k, minimum]))
     )
-    const short = energy.flatMap(([k, { minimum: needs, value: reached }]) =>
-      reached + 1e-6 < needs ? [[k, { needs, reached }]] : []
-    )
-    const found = { dps, time, er, next }
+    const found: FoundBuilds = {
+      ...(!next.manualEr && { er }),
+      next,
+      run: {
+        tab: 'kqm',
+        seconds: (Date.now() - began) / 1000,
+        teamOpt: run.teamOpt,
+        result,
+        measured,
+      },
+    }
+    const short = next.manualEr
+      ? []
+      : energy.flatMap(([k, { minimum: needs, value: reached }]) =>
+          reached + 1e-6 < needs ? [[k, { needs, reached }]] : []
+        )
     return short.length
       ? { short: Object.fromEntries(short), nearest: found }
       : found
@@ -196,9 +267,14 @@ export const kqmBuilds =
 
 /** A KQM result's builds, as the KQM tab plays the rotation with them */
 export function kqmSearchSource({
+  database,
+  gender,
+  teamId,
+  names,
+  teamOpt,
+  saved,
   result,
   gains,
-  ...args
 }: KqmBuildArgs & {
   /** Its run's (`teamOpt`: the settings it was run with) */
   result: KqmResult
@@ -207,7 +283,6 @@ export function kqmSearchSource({
     Record<CharacterKey, Partial<Record<SubstatKey, number | null>>>
   >
 }): RotationSearchSource {
-  const { database, gender, teamId, names, teamOpt, saved } = args
   const manualEr = teamOpt.kqm?.energySource !== 'calculator'
   return {
     tab: 'kqm',
@@ -227,6 +302,10 @@ export function kqmSearchSource({
       ])
     ),
     dps: kqmExactDps(result, teamOpt.rotationTime),
+    shown: {
+      dps: kqmResultDps(result),
+      time: result.played?.rotationTime ?? teamOpt.rotationTime ?? 0,
+    },
     manualEr,
     prices: (pause) => {
       if (manualEr) return Promise.resolve({})
@@ -245,7 +324,6 @@ export function kqmSearchSource({
       }
       return prices
     },
-    confirm: kqmBuilds(args),
   }
 }
 
@@ -256,67 +334,83 @@ interface TeamBuildArgs {
   names: RotationMember[]
   /** The settings a run has */
   teamOpt: TeamOpt
-  saved: {
-    opener: string
-    timing: RotationTimingSettings
-    frameData: FrameData
-  }
-  /** What a run adds now: the states every attack gets, and the bonus stats builds are ranked with */
-  attackStates: () => readonly RunAttackState[] | undefined
-  rankingBonusStats: () => Partial<Record<CharacterKey, BonusStats>> | undefined
-  maxWorkers: number
+  saved: TabRotation
 }
 
-/** Team optimize's builds for any rotation: nothing run before, or beginning at a run's (`warmStart`) */
+/** Team optimize's builds for any rotation: nothing run before, or beginning at a run's (`from`) */
 export const teamBuilds =
-  (
-    args: TeamBuildArgs,
-    warmStart?: Pick<TeamOptResult, 'builds' | 'weapons'>
-  ): FindBuilds =>
-  async (text, isCancelled, onAbort) => {
+  ({
+    attackStates,
+    rankingBonusStats,
+    maxWorkers,
+    ...args
+  }: TeamBuildArgs & {
+    /** What a run adds now: the states every attack gets, and the bonus stats builds are ranked with */
+    attackStates: () => readonly RunAttackState[] | undefined
+    rankingBonusStats: () =>
+      | Partial<Record<CharacterKey, BonusStats>>
+      | undefined
+    /** The threads a run has: with nothing beside it, or a search's plays */
+    maxWorkers: { alone: number; beside: number }
+  }): FindBuilds =>
+  async ({ text, opener }, { isCancelled, isAlone, onAbort, from }) => {
+    const { database, teamId } = args
+    const began = Date.now()
+    const saved = usedSettings(args.saved, opener)
+    const ranking = rankingBonusStats()
     const run = await teamRotationRun({
       ...args,
+      attackStates,
+      rankingBonusStats: () => ranking,
+      maxWorkers: isAlone ? maxWorkers.alone : maxWorkers.beside,
+      saved,
       text,
-      warmStart,
+      warmStart: from?.warmStart,
       isCancelled,
       onAbort,
     })
     if (!run || 'short' in run) return run
-    const { database, teamId } = args
-    const time = run.teamOpt.rotationTime ?? 0
     const er = teamCalculatorTargets(
       teamOptMembers(database, teamId).map((m) => m.characterKey),
       teamOptResultGear(database, teamId, run.result).weapons,
       run.teamOpt
     )
     return {
-      dps: time > 0 ? run.result.after.total / time : 0,
-      time,
       ...(er && { er: rounded(er) }),
-      next: teamSearchSource({ ...args, ...run }),
+      next: teamSearchSource({ ...args, ...run, saved }),
+      run: {
+        tab: 'team',
+        seconds: (Date.now() - began) / 1000,
+        rankingBonusStats: ranking,
+        ...run,
+      },
     }
   }
 
 /** A Team optimize result's team build, as the tab plays the rotation with it */
 export function teamSearchSource({
+  database,
+  gender,
+  teamId,
+  names,
+  teamOpt,
+  saved,
   result,
   liveTeamOpt,
-  ...args
 }: TeamBuildArgs & {
   /** The team build of a run with `teamOpt`, its rotation's attacks and time in it */
   result: Pick<TeamOptResult, 'builds' | 'weapons' | 'after' | 'attackStates'>
-  /** The tab's settings now, for the ER calculator and other rotations' builds (else `teamOpt`) */
+  /** The tab's settings now, for the ER calculator (else `teamOpt`) */
   liveTeamOpt?: TeamOpt
 }): RotationSearchSource {
-  const { database, gender, teamId, names, teamOpt, saved } = args
-  const confirmTeamOpt = liveTeamOpt ?? teamOpt
+  const live = liveTeamOpt ?? teamOpt
   const setupTeamOpt: TeamOpt =
-    confirmTeamOpt === teamOpt
+    live === teamOpt
       ? teamOpt
       : {
           ...teamOpt,
-          energySource: confirmTeamOpt.energySource,
-          energyCalculator: confirmTeamOpt.energyCalculator,
+          energySource: live.energySource,
+          energyCalculator: live.energyCalculator,
         }
   const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
   const builds = teamOptResultGear(database, teamId, result)
@@ -333,7 +427,8 @@ export function teamSearchSource({
   }
   const uiData = teamOptUIData(database, teamId, gender, teamOpt, result)
   const time = teamOpt.rotationTime ?? 0
-  const manualEr = confirmTeamOpt.energySource === 'manual'
+  const dps = time > 0 ? result.after.total / time : 0
+  const manualEr = live.energySource === 'manual'
   return {
     tab: 'team',
     setup: teamRotationSearchSetup(
@@ -358,7 +453,8 @@ export function teamSearchSource({
           100,
       ])
     ),
-    dps: time > 0 ? result.after.total / time : 0,
+    dps,
+    shown: { dps, time },
     manualEr,
     prices: (pause) => {
       if (manualEr) return Promise.resolve({})
@@ -376,10 +472,7 @@ export function teamSearchSource({
       }
       return prices
     },
-    confirm: teamBuilds(
-      { ...args, teamOpt: confirmTeamOpt },
-      { builds: result.builds, weapons: result.weapons }
-    ),
+    warmStart: { builds: result.builds, weapons: result.weapons },
   }
 }
 
@@ -412,11 +505,7 @@ export async function teamRotationRun({
   names: RotationMember[]
   teamOpt: TeamOpt
   text: string
-  saved: {
-    opener: string
-    timing: RotationTimingSettings
-    frameData: FrameData
-  }
+  saved: TabRotation
   attackStates: () => readonly RunAttackState[] | undefined
   rankingBonusStats: () => Partial<Record<CharacterKey, BonusStats>> | undefined
   maxWorkers: number
@@ -424,7 +513,13 @@ export async function teamRotationRun({
   isCancelled: () => boolean
   onAbort?: (abort: (() => void) | undefined) => void
 }): Promise<
-  { result: TeamOptResult; teamOpt: TeamOpt } | ErOutOfReach | undefined
+  | {
+      result: TeamOptResult
+      teamOpt: TeamOpt
+      measured?: TeamOptEnergyCalculator
+    }
+  | ErOutOfReach
+  | undefined
 > {
   // (each replay is a long step of its own: the page paints between them)
   await yieldToPage()
@@ -433,6 +528,7 @@ export async function teamRotationRun({
   const keys = members.map((m) => m.characterKey)
   const own = simTeamOf(members, database)
   let nextTeamOpt = teamOpt
+  let measured: TeamOptEnergyCalculator | undefined
   if (teamOpt.energySource !== 'manual') {
     // (before the play: a "Q?" is played as often as Automatic ER counts it)
     const worked = await teamRotationEnergyAsync(
@@ -450,19 +546,21 @@ export async function teamRotationRun({
       isCancelled
     )
     if (isCancelled()) return undefined
-    if (worked?.energy)
+    if (worked?.energy) {
+      measured = automaticEnergyCalculator(
+        keys,
+        teamOpt.energyCalculator,
+        worked.rotationTime || teamOpt.rotationTime || 20,
+        teamOpt.onField ?? keys[0],
+        own.constellations,
+        worked.energy
+      )
       nextTeamOpt = {
         ...teamOpt,
         energySource: 'calculator',
-        energyCalculator: automaticEnergyCalculator(
-          keys,
-          teamOpt.energyCalculator,
-          worked.rotationTime || teamOpt.rotationTime || 20,
-          teamOpt.onField ?? keys[0],
-          own.constellations,
-          worked.energy
-        ),
+        energyCalculator: measured,
       }
+    }
   }
   // (in the replay worker, off the page, where there is one)
   const player = backgroundTeamReplay({
@@ -581,6 +679,7 @@ export async function teamRotationRun({
   const { attacks, rotationTime, refreshedEnergyCalculator } = found
   return {
     result: found,
+    ...(measured && { measured }),
     teamOpt: {
       ...nextTeamOpt,
       ...(attacks && { attacks }),

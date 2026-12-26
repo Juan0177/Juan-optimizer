@@ -1,19 +1,21 @@
+import type { ClimbJob } from './rotationClimbJobs'
+import { climbSession } from './rotationClimbJobs'
 import type { ClimbAnswer, ClimbTurn } from './rotationClimbSession'
-import { ClimbSession } from './rotationClimbSession'
-import type { RotationSearchJob } from './rotationRules'
 
 /*
  * What to play next takes a search's climb 2 to 3 ms a play, and now and then a few tens (all
- * changes of a new best rotation written out): in a worker, so the page stays free. Without one
- * (tests, or one that fails to load) it climbs here.
+ * changes of a new best rotation written out): in a worker, so the page stays free, one for a whole
+ * search with the climb and the first rotations looked for beside it. Without one (tests, or one
+ * that fails to load) they climb here.
  */
 
 export type ClimbCommand =
-  | { type: 'start'; job: RotationSearchJob; line: number }
-  | { type: 'turn'; turn: ClimbTurn }
+  | { type: 'start'; id: number; job: ClimbJob; line: number }
+  | { type: 'turn'; id: number; turn: ClimbTurn }
+  | { type: 'end'; id: number }
 export type ClimbReply =
-  | { type: 'answer'; answer: ClimbAnswer }
-  | { type: 'error'; message: string }
+  | { type: 'answer'; id: number; answer: ClimbAnswer }
+  | { type: 'error'; id: number; message: string }
 
 /** A climb, wherever it runs: one turn at a time */
 export interface ClimbHost {
@@ -21,14 +23,40 @@ export interface ClimbHost {
   release: () => void
 }
 
-/** Starts a search's climb, which keeps `line` plays out at once */
-export function startClimb(job: RotationSearchJob, line: number): ClimbHost {
-  let here: ClimbSession | undefined
-  const playHere = (turn: ClimbTurn) => {
-    here ??= new ClimbSession(job, line)
-    return here.turn(turn)
-  }
+/** The thread climbs run in, several of them side by side */
+export interface ClimbThread {
+  /** Starts a climb, which keeps `line` plays out at once */
+  start: (job: ClimbJob, line: number) => ClimbHost
+  release: () => void
+}
+
+interface Asked {
+  turn: ClimbTurn
+  resolve: (answer: ClimbAnswer) => void
+  reject: (error: Error) => void
+}
+interface Climbing {
+  job: ClimbJob
+  line: number
+  /** It climbs here: no worker, or none that loaded */
+  here?: ReturnType<typeof climbSession>
+  asked?: Asked
+}
+
+export function climbThread(): ClimbThread {
+  const climbs = new Map<number, Climbing>()
+  let nextId = 1
   let worker: Worker | undefined
+  let answered = false
+  const post = (command: ClimbCommand) => worker?.postMessage(command)
+  const playHere = (own: Climbing, turn: ClimbTurn) => {
+    own.here ??= climbSession(own.job, own.line)
+    return own.here.turn(turn)
+  }
+  const stop = () => {
+    worker?.terminate()
+    worker = undefined
+  }
   try {
     worker =
       typeof Worker === 'undefined'
@@ -39,56 +67,58 @@ export function startClimb(job: RotationSearchJob, line: number): ClimbHost {
             { type: 'module' }
           )
   } catch {
-    // (no worker: it climbs here)
-  }
-  let answered = false
-  let asked:
-    | {
-        turn: ClimbTurn
-        resolve: (answer: ClimbAnswer) => void
-        reject: (error: Error) => void
-      }
-    | undefined
-  const stop = () => {
-    worker?.terminate()
-    worker = undefined
+    // (no worker: they climb here)
   }
   if (worker) {
     worker.onmessage = ({ data }: MessageEvent<ClimbReply>) => {
-      const own = asked
-      asked = undefined
+      const own = climbs.get(data.id)
+      const asked = own?.asked
+      if (own) own.asked = undefined
       if (data.type === 'answer') {
         answered = true
-        own?.resolve(data.answer)
-      } else {
-        stop()
-        own?.reject(new Error(data.message))
-      }
+        asked?.resolve(data.answer)
+      } else asked?.reject(new Error(data.message))
     }
     worker.onerror = (e) => {
       e.preventDefault?.()
-      const own = asked
-      asked = undefined
       stop()
-      if (!own) return
-      // (one that never loaded has told nothing yet: the climb starts here instead)
-      if (answered) own.reject(new Error('The search stopped working.'))
-      else own.resolve(playHere(own.turn))
+      for (const own of climbs.values()) {
+        const { asked } = own
+        own.asked = undefined
+        if (!asked) continue
+        // (one that never loaded has told nothing yet: its climbs start here instead)
+        if (answered) asked.reject(new Error('The search stopped working.'))
+        else asked.resolve(playHere(own, asked.turn))
+      }
     }
-    worker.postMessage({ type: 'start', job, line } satisfies ClimbCommand)
   }
   return {
-    turn: (turn) =>
-      worker
-        ? new Promise((resolve, reject) => {
-            asked = { turn, resolve, reject }
-            worker?.postMessage({ type: 'turn', turn } satisfies ClimbCommand)
-          })
-        : Promise.resolve().then(() => playHere(turn)),
+    start: (job, line) => {
+      const id = nextId++
+      const own: Climbing = { job, line }
+      climbs.set(id, own)
+      post({ type: 'start', id, job, line })
+      return {
+        turn: (turn) =>
+          worker && !own.here
+            ? new Promise((resolve, reject) => {
+                own.asked = { turn, resolve, reject }
+                post({ type: 'turn', id, turn })
+              })
+            : Promise.resolve().then(() => playHere(own, turn)),
+        release: () => {
+          climbs.delete(id)
+          post({ type: 'end', id })
+          own.asked?.resolve({ plays: [], values: [] })
+          own.asked = undefined
+        },
+      }
+    },
     release: () => {
       stop()
-      asked?.resolve({ plays: [], values: [] })
-      asked = undefined
+      for (const { asked } of climbs.values())
+        asked?.resolve({ plays: [], values: [] })
+      climbs.clear()
     },
   }
 }

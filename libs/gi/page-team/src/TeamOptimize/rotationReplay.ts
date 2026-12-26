@@ -23,6 +23,7 @@ import type {
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
 import {
+  firstRotations,
   HEXEREI_CHARACTERS,
   rotationAttacks,
   rotationBuffDefaults,
@@ -135,6 +136,11 @@ export function cadenceReplay(
 const tabEnemyOf = (team: Team | undefined, kqm?: boolean) =>
   kqm ? (team?.teamOpt?.kqm?.enemy ?? team) : team
 
+/** A fight that starts with no Energy, in a print */
+const EMPTY_START = 'burstless'
+/** …as printed while rotations counted from the start still had their first one's Bursts */
+const EMPTY_START_BEFORE = 'empty'
+
 /**
  * What a tab's enemy does to its reactions, as a rotation was played on it: whether it can be
  * frozen, its innate aura, and members' HP at the start (only when set, so older prints still match)
@@ -147,14 +153,15 @@ export function enemyPrint(team: Team | undefined, kqm?: boolean) {
     enemyFreezeImmune(enemy),
     enemy?.innateAura ?? null,
     ...(startHp ? [startHp] : []),
-    ...(empty ? ['empty'] : []),
+    ...(empty ? [EMPTY_START] : []),
   ])
 }
 
 /**
  * Whether a tab's saved attacks are to be played again on its enemy as it is now (its freezing or
- * innate aura changed since): "record" for a rotation played before the enemy was saved with it,
- * on an enemy without an innate aura (as every enemy was then)
+ * innate aura changed since, or its first rotation from no Energy was played with Bursts): "record"
+ * for a rotation played before the enemy was saved with it, on an enemy without an innate aura (as
+ * every enemy was then)
  */
 export function enemyReplay(
   database: Database,
@@ -164,9 +171,19 @@ export function enemyReplay(
   const rid = rotationIdOf(teamId, kqm)
   if (!readStored(database, storageKey(rid))?.trim()) return undefined
   const team = database.teams.get(teamId)
+  const enemy = tabEnemyOf(team, kqm)
   const played = readStored(database, enemyKey(rid))
-  if (played === enemyPrint(team, kqm)) return undefined
-  if (played === null && !tabEnemyOf(team, kqm)?.innateAura) return 'record'
+  const print = enemyPrint(team, kqm)
+  if (played === print) return undefined
+  const hadFirstBursts =
+    startsWithoutEnergy(enemy) &&
+    firstRotations(parseTiming(readStored(database, timingKey(rid)))) !==
+      undefined
+  if (!hadFirstBursts) {
+    if (played === null && !enemy?.innateAura) return 'record'
+    if (played === print.replace(EMPTY_START, EMPTY_START_BEFORE))
+      return undefined
+  }
   if (
     readStored(database, manualAttacksKey(rid)) === '1' ||
     editedByHand(database, teamId, kqm)

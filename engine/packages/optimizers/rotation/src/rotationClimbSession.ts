@@ -3,8 +3,8 @@ import type { RotationCandidate, RotationScore } from './rotationCandidate'
 import { samePlay } from './rotationCandidate'
 import type { ClimbPlay, PlayedRotation } from './rotationClimb'
 import { RotationClimb } from './rotationClimb'
-import { rotationPlan } from './rotationDiversity'
-import { loopKey, setupFirst } from './rotationLoop'
+import { planKey } from './rotationDiversity'
+import { loopKey } from './rotationLoop'
 import type { RotationSearchJob } from './rotationRules'
 import { searchRules } from './rotationRules'
 import { SetupFirst } from './rotationSetupFirst'
@@ -23,6 +23,8 @@ export interface ClimbTurn {
   last?: boolean
   /** The best rotations are wanted */
   best?: boolean
+  /** How many plays to keep out at once from now on */
+  line?: number
 }
 
 /** What it answers */
@@ -38,7 +40,7 @@ export interface ClimbAnswer {
 export class ClimbSession {
   private readonly climb: RotationClimb
   private readonly worth: RotationWorth
-  private readonly line: number
+  private line: number
   private readonly main: CharacterKey
   /** Only the rotation written is changed: its plan mostly stays the same */
   private readonly onePlan: boolean
@@ -63,7 +65,8 @@ export class ClimbSession {
     if (!job.written) this.setupFirst = new SetupFirst(rules)
   }
 
-  turn({ played, last, best }: ClimbTurn): ClimbAnswer {
+  turn({ played, last, best, line }: ClimbTurn): ClimbAnswer {
+    if (line !== undefined) this.line = line
     const plays: ClimbPlay[] = []
     const fill = () => {
       while (this.out < this.line) {
@@ -139,7 +142,7 @@ export class ClimbSession {
     if (!own) {
       own = {
         loop: loopKey(steps),
-        plan: rotationPlan(setupFirst(steps, this.main)),
+        plan: planKey(steps, this.main),
       }
       this.keys.set(steps, own)
     }

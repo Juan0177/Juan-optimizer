@@ -1,6 +1,9 @@
 // juanlab: find the best teams, a candidate team set up in the search's copy of the database
 import { deepClone } from '@genshin-optimizer/common/util'
-import { kqmWeapons } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  kqmAutomaticCalculator,
+  kqmWeapons,
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
 import type { BurstEvery, KqmReplayInput } from '@genshin-optimizer/engine/team'
 import {
@@ -30,7 +33,6 @@ import {
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import { enemyOfTeam, scopedEnemyTeam } from '../../Enemy/enemyScope'
-import { kqmAutomaticCalculator } from '../kqmEnergy'
 import { tabBurstEvery } from '../rotationReplay'
 import {
   kqmRotationId,

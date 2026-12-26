@@ -337,10 +337,15 @@ export function FrameSteps({
         )}
         {a.openerIndex !== undefined && (
           <Typography sx={caption}>
-            {t(
-              'teamOpt.frames.opener',
-              'This step belongs to the opener. Edit it in the opener text.'
-            )}
+            {opener[a.openerIndex]
+              ? t(
+                  'teamOpt.frames.opener',
+                  'This step belongs to the opener. Edit it in the opener text.'
+                )
+              : t(
+                  'teamOpt.frames.firstEmpty',
+                  'The fight starts with no Energy: the first rotation goes without its Bursts. Write an opener to play it your way.'
+                )}
           </Typography>
         )}
         <Box sx={{ ...line, flexWrap: 'wrap', mt: 2 }}>

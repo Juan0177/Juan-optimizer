@@ -289,6 +289,15 @@ describe('the rotations a search gives out', () => {
     expect(new Set(estimates).size).toBe(best.length)
   })
 
+  it('have a member’s visits in a row written as the one visit they are', async () => {
+    const { best, plays } = await search(byCharges)
+    for (const { text } of [...plays, ...best]) {
+      const visits = rotationWords(text, members).slice(0, -1)
+      for (const [i, { characterKey }] of visits.entries())
+        expect(characterKey).not.toBe(visits[i + 1]?.characterKey)
+    }
+  })
+
   it('are each another loop, written from the setup where that plays the same', async () => {
     const from = 'Neuvillette Q E N1 CA -> Furina E Q -> KaedeharaKazuha E P'
     const job = { starts: [`${from} -> Neuvillette`] }

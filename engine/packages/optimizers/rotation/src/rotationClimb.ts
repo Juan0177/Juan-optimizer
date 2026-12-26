@@ -6,10 +6,11 @@ import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationMove, RotationScore } from './rotationCandidate'
 import { rotationPlan } from './rotationDiversity'
+import { keepsPlayable } from './rotationEdits'
 import { CLIMB, expectedGain, Promises, SortGains } from './rotationGains'
 import { loopKey, setupFirst } from './rotationLoop'
 import { mergeRotations, withVisitOf } from './rotationMerge'
-import { mainCombo, withTurnOf } from './rotationStarts'
+import { mainCombo, oneVisitEach, withTurnOf } from './rotationStarts'
 
 /*
  * Which rotation a search plays next. It climbs from several starts at once, each play one change
@@ -389,7 +390,8 @@ export class RotationClimb {
   /** A rotation with the main DPS's turn of another start's, as a change of it */
   private cross(node: Node, other: Node) {
     const moves = this.movesOf(node)
-    for (const steps of withTurnOf(node.steps, other.steps, this.rules.main)) {
+    for (const turned of withTurnOf(node.steps, other.steps, this.rules.main)) {
+      const steps = oneVisitEach(turned)
       const text = wordsRotationText(steps)
       const key = `${node.text}|${text}`
       if (text === node.text || this.combined.has(key)) continue
@@ -533,6 +535,7 @@ export class RotationClimb {
           gain = (1 + gain) / Math.max(1, node.value / source.value) - 1
         }
         if (!steps) continue
+        steps = oneVisitEach(steps)
         const text = wordsRotationText(steps)
         if (carried.has(text)) continue
         carried.set(text, {
@@ -561,9 +564,14 @@ export class RotationClimb {
         }),
       })
     }
-    for (const move of this.rules.moves(node.steps, node.score))
-      if (this.rules.allowed(move.steps))
-        add(move, wordsRotationText(move.steps))
+    for (const move of this.rules.moves(node.steps, node.score)) {
+      const steps = oneVisitEach(move.steps)
+      if (
+        this.rules.allowed(steps) &&
+        (steps === move.steps || keepsPlayable(node.steps, steps))
+      )
+        add({ ...move, steps }, wordsRotationText(steps))
+    }
     for (const [text, { steps, sort, place, gain }] of carried)
       if (gain > WORTH_CARRYING && this.rules.allowed(steps))
         add({ steps, sort, place }, text)
@@ -595,7 +603,8 @@ export class RotationClimb {
     let alone = best.gain!
     let count = 1
     for (const move of good) {
-      const steps = mergeRotations(node.steps, all, move.steps)
+      const merged = mergeRotations(node.steps, all, move.steps)
+      const steps = merged && oneVisitEach(merged)
       if (!steps || !this.rules.allowed(steps)) continue
       all = steps
       alone += move.gain!

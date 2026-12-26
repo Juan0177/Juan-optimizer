@@ -107,6 +107,7 @@ import {
   formatGain,
   formatRateFull,
 } from './format'
+import { applyFoundRotation } from './foundRotation'
 import { ImportStrip } from './ImportStrip'
 import { KqmInterrupted, KqmResults, KqmSettings } from './KqmMode'
 import { KqmProgress } from './KqmProgress'
@@ -147,7 +148,6 @@ import {
   useSimTeam,
   useTimedSetEffects,
 } from './rotationReplay'
-import type { FoundOpener } from './rotationSearchRun'
 import type { RotationSearchBase } from './rotationSearchSource'
 import {
   changedMembers,
@@ -156,9 +156,6 @@ import {
   keepRotations,
   noteHandEdit,
   rotationIdOf,
-  savedTimingOf,
-  saveRotationTiming,
-  setOpenerDraft,
   setRotationDraft,
   untimedRotation,
   useAppliedRotation,
@@ -194,6 +191,7 @@ import { useCurrentEvaluation } from './useCurrentEvaluation'
 import { useExtraBuffsOpen } from './useExtraBuffsOpen'
 import type { KqmRunState } from './useKqmRun'
 import { kqmRunCurrent, kqmShownFor, useKqmRun } from './useKqmRun'
+import type { UsedRotation } from './useRotationSearch'
 import { useSettledStates, useTeamFight } from './useTeamFight'
 import {
   clearKqmSwitches,
@@ -371,6 +369,7 @@ export default function TeamBuildWorkspace({
     state,
     status,
     run,
+    adopt,
     cancel,
     clear,
     requirementsKey,
@@ -841,8 +840,42 @@ export default function TeamBuildWorkspace({
     }),
     [mode, teamId, searchBase, searchBaseStale, teamOpt]
   )
+  /** A rotation a search found made the tab's own, its first rotation and its builds with it */
+  const takeFound = useCallback(
+    async ({ rotation, saved, withBuilds }: UsedRotation) => {
+      const undo = await applyFoundRotation({
+        database,
+        gender,
+        i18n: namesI18n,
+        teamId,
+        tab: mode === 'kqm' ? 'kqm' : 'team',
+        rotation,
+        saved,
+        run: withBuilds ? rotation.run : undefined,
+        adoptTeamRun: adopt,
+      })
+      if (!undo) return false
+      showUndoToast({
+        message: withBuilds
+          ? t('teamOpt.search.usedWithBuilds', 'Rotation and its builds in use')
+          : t('teamOpt.search.usedAlone', 'Rotation in use'),
+        detail: withBuilds
+          ? t('teamOpt.search.usedDps', {
+              defaultValue: '{{dps}} DPS, as the search listed it.',
+              dps: formatRateFull(rotation.dps, 1),
+            })
+          : t(
+              'teamOpt.search.usedGenerate',
+              'Generate builds to see its DPS with your settings as they are now.'
+            ),
+        undo,
+      })
+      return true
+    },
+    [database, gender, namesI18n, teamId, mode, adopt, t]
+  )
   const searchButton = useCallback<SearchButton>(
-    ({ text, names, setText, setOpener, saved }) => (
+    ({ text, names, setText, setRotation, saved, close }) => (
       <>
         <RotationCompareButton
           tab={mode === 'kqm' ? 'kqm' : 'team'}
@@ -863,10 +896,15 @@ export default function TeamBuildWorkspace({
           text={text}
           names={names}
           savedOverride={saved}
-          onUse={(chosen, opener) => {
-            setText(chosen)
-            if (opener) setOpener(opener.opener, opener.counted)
+          onUse={async (found) => {
+            const isUsed = await takeFound(found).catch((e: unknown) => {
+              console.error(e)
+              return false
+            })
+            if (isUsed) close()
+            return isUsed
           }}
+          onWrite={setRotation}
         />
       </>
     ),
@@ -877,6 +915,7 @@ export default function TeamBuildWorkspace({
       searchBase,
       searchBaseStale,
       searchInput,
+      takeFound,
       mode,
     ]
   )
@@ -892,19 +931,6 @@ export default function TeamBuildWorkspace({
     kqmOverrides: mode === 'kqm' ? kqmOverrides : undefined,
     searchButton,
   })
-  /** A rotation a search found, in the writer: to be played there and used */
-  const writeFound = (chosen: string, opener?: FoundOpener) => {
-    const rid = rotationIdOf(teamId, mode === 'kqm')
-    setRotationDraft(database, rid, chosen)
-    if (opener) {
-      setOpenerDraft(database, rid, opener.opener)
-      // (no opener is saved: counting one changes nothing until this one is used)
-      const timing = savedTimingOf(database, rid)
-      if (opener.counted && !timing.countOpener)
-        saveRotationTiming(database, rid, { ...timing, countOpener: true })
-    }
-    writer.openWriter()
-  }
   // (the rotation's time: at the end of the written rotation's line; without one, attacks entered by
   // hand, in the row below)
   // attacks entered by hand: who is on the field for them, by default
@@ -1115,6 +1141,7 @@ export default function TeamBuildWorkspace({
       !!resultEnemy &&
       appliedStygianPreset(resultEnemy)?.boss.id === MOONGECKO_BOSS,
     opening: resultOpening ? applications?.opening?.attacks : undefined,
+    steady: resultOpening ? applications?.steady?.attacks : undefined,
   })
   // Reveal only a result that this visit started. Rankings and restored results stay in place.
   const resultTime = result?.savedAt
@@ -1365,7 +1392,8 @@ export default function TeamBuildWorkspace({
                 {...searchInput}
                 text=""
                 names={memberNames}
-                onUse={writeFound}
+                onUse={takeFound}
+                onWrite={writer.openRotation}
               >
                 {tile}
               </RotationSearchButton>
@@ -1448,7 +1476,8 @@ export default function TeamBuildWorkspace({
                     text={writtenRotation}
                     names={memberNames}
                     disabled={running}
-                    onUse={writeFound}
+                    onUse={takeFound}
+                    onWrite={writer.openRotation}
                   />
                   <Box
                     aria-hidden

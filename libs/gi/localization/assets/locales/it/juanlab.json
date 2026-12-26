@@ -140,6 +140,42 @@
     },
     "entries": [
       {
+        "date": "2026-12-26",
+        "title": "Aggiornamento a Stellar Optimizer 1.117.4",
+        "summary": "Cerca rotazioni elenca ogni rotazione con le sue build e la sua prima rotazione, e Usa porta anche le build. La pagina non si blocca più quando il browser la traduce.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Cerca rotazioni** elenca ogni rotazione buona con **build tutte sue** (dall'inventario o KQM) e il suo **DPS esatto**: quando la usi, la scheda mostra lo stesso DPS.",
+              "Ogni rotazione trovata ha una **prima rotazione** tutta sua: un'Abilità usata prima per prepararla, dove conviene, e senza i Tripudi che non possono essere già pronti se il combattimento parte senza Energia.",
+              "Nella ricerca si scelgono la **modalità di gioco** (Abisso o Regno oscuro) e l'Energia iniziale; **Apri nell'editor** porta la rotazione e la sua prima rotazione nell'editor prima di usarla."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "La ricerca delle rotazioni è più rapida: un solo thread per tutte le ricerche, e i worker restano pronti da una build all'altra invece di ripartire ogni volta.",
+              "Il danno di una rotazione si calcola circa il 24% più in fretta."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Quando il browser traduce la pagina (ad esempio Yandex Browser) il sito non si blocca più e i numeri continuano ad aggiornarsi.",
+              "Senza Energia all'inizio e con le rotazioni contate **dall'inizio**, la prima rotazione senza un'apertura scritta non usa più Tripudi per cui nessuno ha l'Energia: il DPS era troppo alto."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Nel **Regno oscuro** resta la nostra regola: dalla prima rotazione senza Energia perde i Tripudi anche un'apertura scritta, e il Lupo glaciale conta i Turbini della prima rotazione. Nelle altre pagine vale la regola di Stellar.",
+              "43 nuovi testi tradotti in italiano (ricerca delle rotazioni e prima rotazione)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-25",
         "title": "Aggiornamento a Stellar Optimizer 1.117.2",
         "summary": "Cerca rotazioni parte da zero: scegli il DPS principale e trova le rotazioni migliori per la squadra. Il sito si apre e cambia pagina più in fretta, e la pagina Squadre si ordina per il DPS delle build attuali.",

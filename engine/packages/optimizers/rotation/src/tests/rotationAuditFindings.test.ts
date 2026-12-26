@@ -23,9 +23,9 @@ import {
   hasBurst,
   rotationEdits,
 } from '../rotationEdits'
+import { withoutBursts } from '../rotationFirst'
 import { cadenceMoves, funnelMoves, stallMoves } from '../rotationMacroEdits'
 import { splitTails, tunedWaits, wrapRepeats } from '../rotationMesoEdits'
-import { withoutBursts } from '../rotationOpenerSearch'
 import type { BurstCadence } from '../rotationScenarios'
 import {
   detectBurstMembers,
