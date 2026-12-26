@@ -5,6 +5,7 @@ import {
   type NormalHit,
   normalString,
   onGadgetTouched,
+  rotationBuffsOf,
   templateJump,
   triggeredHitlag,
   withHitlag,
@@ -117,6 +118,7 @@ export const kit = defineKit({
   characterKey: 'Lynette',
   element: 'anemo',
   source: `${GCSIM}/lynette`,
+  simOnlyBuffs: rotationBuffsOf('Lynette', { burstAbsorb: 0 }),
   init: (): LynetteState => ({
     boxStart: -1,
     boxEnd: -1,

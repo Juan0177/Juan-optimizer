@@ -9,6 +9,7 @@ import {
   type NormalHit,
   normalString,
   pausedBy,
+  rotationBuffsOf,
   templateJump,
   withHitlag,
 } from './common'
@@ -108,6 +109,11 @@ export const kit = defineKit({
   element: 'anemo',
   source: `${KQMSIM}/prune`,
   chargeFollows: 'open',
+  simOnlyBuffs: rotationBuffsOf('Prune', {
+    a4Rally: 0,
+    lockRallyReaction: 0,
+    c6RallyReaction: 6,
+  }),
   init: (): PruneState => ({
     a1Ready: -1,
     c4Ready: -1,

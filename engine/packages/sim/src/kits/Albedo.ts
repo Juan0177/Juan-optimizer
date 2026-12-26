@@ -7,6 +7,7 @@ import {
   KQMSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   statsOf,
   templateJump,
   turretParticles,
@@ -91,6 +92,12 @@ export const kit = defineKit({
   characterKey: 'Albedo',
   element: 'geo',
   source: `${KQMSIM}/albedo`,
+  simOnlyBuffs: rotationBuffsOf('Albedo', {
+    lockCreateSolar: 0,
+    lockCreateSilver: 0,
+    c2Stacks: 2,
+    c6LockAfterDestroy: 6,
+  }),
   init: (): AlbedoState => ({
     hexEnd: -1,
     aureliths: [],

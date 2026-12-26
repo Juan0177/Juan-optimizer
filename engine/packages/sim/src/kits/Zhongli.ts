@@ -7,6 +7,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   shieldMarker,
   templateJump,
   turretParticles,
@@ -236,6 +237,7 @@ export const kit = defineKit({
   characterKey: 'Zhongli',
   element: 'geo',
   source: `${GCSIM}/zhongli`,
+  simOnlyBuffs: rotationBuffsOf('Zhongli', { c1TwoSteles: 1 }),
   init: (): ZhongliState => ({
     steles: [],
     particles: new Map(),

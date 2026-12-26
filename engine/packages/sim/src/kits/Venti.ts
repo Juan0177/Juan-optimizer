@@ -8,6 +8,7 @@ import {
   type NormalHit,
   normalString,
   renewedBuff,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -69,7 +70,11 @@ export const kit = defineKit({
   source: `${GCSIM}/venti`,
   // (the Secret Rite Swirl bonus goes to the member that swirled (hexSwirlRecipient), the Burst's
   // multiplier by tick (burstHexBuff): the sheet's switch would add the bonus again)
-  simOnlyBuffs: () => [['Venti', 'lockBurstSwirl']],
+  simOnlyBuffs: rotationBuffsOf('Venti', {
+    lockBurstSwirl: 0,
+    hexSwirlRecipient: 0,
+    burstAbsorption: 0,
+  }),
   init: (): VentiState => ({
     burstFrom: -1,
     burstEnd: -1,

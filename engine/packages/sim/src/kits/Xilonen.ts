@@ -13,6 +13,7 @@ import {
   normalString,
   particleMarker,
   pressFrames,
+  rotationBuffsOf,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/xilonen, main as of 2026-11-10. */
@@ -338,6 +339,7 @@ export const kit = defineKit({
       hitlag: 'recipient',
     })
   },
+  simOnlyBuffs: rotationBuffsOf('Xilonen', { sourceActive: 0 }),
   init: (): XilonenState => ({
     entered: 0,
     attackUntil: -1,

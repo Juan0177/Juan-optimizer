@@ -6,6 +6,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   shieldMarker,
   templateJump,
   withHitlag,
@@ -85,6 +86,7 @@ export const kit = defineKit({
   characterKey: 'YunJin',
   element: 'geo',
   source: `${GCSIM}/yunjin`,
+  simOnlyBuffs: rotationBuffsOf('YunJin', { c4: 4 }),
   init: (): YunJinState => ({ formationUntil: -1, stacks: new Map() }),
   // C6: a member under the Formation (stacks left) has Normal ATK SPD +12%
   normalAttackSpeed: (ctx, s: YunJinState, attacker) =>

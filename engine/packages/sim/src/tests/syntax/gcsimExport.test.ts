@@ -294,7 +294,9 @@ describe('rotation to gcsim', () => {
     const five = '  linnea skill, skill, skill, skill, skill;'
     expect(lines('Linnea E E E E -> Zibai E')).toContain(five)
     expect(lines('Linnea E E E E E -> Zibai E')).toContain(five)
-    expect(lines('Linnea E E E -> Zibai E')).toContain('  linnea skill, skill, skill;')
+    expect(lines('Linnea E E E -> Zibai E')).toContain(
+      '  linnea skill, skill, skill;'
+    )
   })
 
   it("names gcsim knows: a Traveler by the player's gender", () => {

@@ -7,6 +7,7 @@ import {
   GCSIM,
   type NormalHit,
   particleMarker,
+  rotationBuffsOf,
   templateJump,
   withHitlag,
 } from './common'
@@ -380,6 +381,10 @@ export const kit = defineKit({
         "Her Skill gives 45 (C2: 55) and each absorbed Void Rift 8 (100 at most); it drains 7 a second in the Seven-Phase Flash, which ends when it runs out. Her Burst's hits grow with what is above 50 (12 at most, C2: 22).",
     },
   ],
+  simOnlyBuffs: rotationBuffsOf('Skirk', {
+    burstSerpentOver: 0,
+    a4DeathStacks: 0,
+  }),
   init: (): SkirkState => ({
     ss: 100,
     ssAt: 0,

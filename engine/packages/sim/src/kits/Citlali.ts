@@ -4,6 +4,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   shieldMarker,
   templateJump,
 } from './common'
@@ -175,6 +176,10 @@ export const kit = defineKit({
       max: MAX_POINTS,
     }
   },
+  simOnlyBuffs: rotationBuffsOf('Citlali', {
+    a1NsFreezeMelt: 0,
+    c1BladeConsume: 1,
+  }),
   init: (): CitlaliState => ({
     points: 0,
     pointsAt: 0,

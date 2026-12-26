@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { coreReach } from '../coreReach'
+import { partyHasAccord } from '../enlightened'
 import type { RotationAction } from '../parse'
 import type {
   ActionResult,
@@ -662,3 +663,21 @@ export function particleMarker(
     label,
   })
 }
+
+/**
+ * A kit's `simOnlyBuffs`: its sheet's switches that only its actions turn on, each with the lowest
+ * constellation that has it, and those only a party with Accord has
+ */
+export const rotationBuffsOf =
+  (
+    key: CharacterKey,
+    buffs: Record<string, number>,
+    withAccord: Record<string, number> = {}
+  ) =>
+  (constellation: number, members: readonly CharacterKey[]) =>
+    Object.entries({
+      ...buffs,
+      ...(partyHasAccord(members) && withAccord),
+    })
+      .filter(([, from]) => constellation >= from)
+      .map(([name]) => [key, name])

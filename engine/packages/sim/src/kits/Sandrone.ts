@@ -6,6 +6,7 @@ import {
   type NormalHit,
   normalString,
   particleMarker,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -546,6 +547,7 @@ export const kit = defineKit({
   characterKey: 'Sandrone',
   element: 'cryo',
   source: `${KQMSIM}/sandrone`,
+  simOnlyBuffs: rotationBuffsOf('Sandrone', { c1Decoding: 1, c2Stacks: 2 }),
   init: (): SandroneState => ({
     onField: false,
     particleReady: -1,
