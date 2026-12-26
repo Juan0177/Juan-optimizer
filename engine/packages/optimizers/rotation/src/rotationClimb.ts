@@ -137,7 +137,10 @@ export class RotationClimb {
   private given = 0
   /** Plays when the best rotation of all last got better */
   private risen = 0
+  /** Checks to play next… */
   private queue: ClimbPlay[] = []
+  /** …and the starts not played yet, the likeliest first */
+  private readonly starts: ClimbPlay[] = []
 
   constructor(
     rules: ClimbRules,
@@ -188,7 +191,7 @@ export class RotationClimb {
         steps: rotationWords(text, this.rules.members),
         line,
       })
-      this.queue.push({ text, swapOffset: 0 })
+      this.starts.push({ text, swapOffset: 0 })
     }
     this.lines.push(line)
   }
@@ -215,7 +218,11 @@ export class RotationClimb {
   /** The rotation to play next */
   next(): ClimbPlay | undefined {
     for (;;) {
-      const play = this.queue.shift() ?? this.nextChange()
+      const play =
+        this.queue.shift() ??
+        (this.startIsDue() ? this.starts.shift() : undefined) ??
+        this.nextChange() ??
+        this.starts.shift()
       if (play) {
         this.given++
         return play
@@ -226,6 +233,12 @@ export class RotationClimb {
       this.least = least
       for (const node of this.nodes.values()) node.spent = undefined
     }
+  }
+
+  /** Whether a start comes before the next change: the best one is seldom among the last */
+  private startIsDue(): boolean {
+    const { startsFirst, startEvery } = CLIMB
+    return this.given < startsFirst || this.given % startEvery === 0
   }
 
   /** What a change has to promise once none promises that much any more; undefined: it is over */

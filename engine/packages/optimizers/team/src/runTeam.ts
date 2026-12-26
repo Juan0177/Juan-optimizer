@@ -54,6 +54,7 @@ import type {
   TeamOptSession,
   TeamOptSolver,
 } from './solveTypes'
+import { TeamOptSettingsError } from './solveTypes'
 import { type TeamGearContext, teamOptRunGear } from './teamState'
 
 const ROTATION_CALCULATION_CACHE_CHARS = 4_000_000
@@ -499,12 +500,12 @@ function scoreInventoryGear(
   for (const build of Object.values(from.builds))
     for (const id of Object.values(build ?? {}))
       if (id && !database.arts.get(id))
-        throw new Error(
+        throw new TeamOptSettingsError(
           'An artifact in these builds is missing from your inventory.'
         )
   for (const id of Object.values(from.weapons))
     if (id && !database.weapons.get(id))
-      throw new Error(
+      throw new TeamOptSettingsError(
         'A weapon in these builds is missing from your inventory.'
       )
 

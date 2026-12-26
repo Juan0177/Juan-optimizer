@@ -9,6 +9,7 @@ import {
   loopKey,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import { TeamOptSettingsError } from '@genshin-optimizer/engine/optimizers/team'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
@@ -27,6 +28,7 @@ import type {
   TriedNow,
 } from './rotationSearchView'
 import { listedRotations } from './rotationSearchView'
+import type { RunFailure } from './runFailure'
 
 const names = (['Furina', 'KaedeharaKazuha', 'Neuvillette'] as const).map(
   (characterKey) => ({ characterKey, name: characterKey })
@@ -440,6 +442,23 @@ describe('a rotation search', () => {
     expect(new Set(texts(later)).size).toBeGreaterThan(20)
   })
 
+  it('goes on from builds however little better where nothing else is to get any', async () => {
+    const isBetter = (text: string) =>
+      wordsOf(text, 'Furina').length === wordsOf(written, 'Furina').length + 1
+    const score: ScoreOf = ({ text }) =>
+      scoreOf(text === written ? 1000 : isBetter(text) ? 1003 : 900)
+    const { outcome, log } = await search({
+      score,
+      playMs: 1_000,
+      from: { text: written, built: true },
+      only: nothingBut({ attacks: true }),
+    })
+    // (it had more to try with the builds before)
+    expect(outcome.ended).toBe('time')
+    expect(log.players).toHaveLength(2)
+    expect(isBetter(log.players[1].for)).toBe(true)
+  })
+
   it('one with builds of its own has the length and Energy needs it has with them', async () => {
     const builds = buildsOf(plain, {
       find: (found) => ({
@@ -606,6 +625,7 @@ describe('the Energy Recharge a rotation needs', () => {
           ? found
           : {
               short: { Furina: { needs, reached: 200 } },
+              failure: { type: 'requirements', shortfalls: {} },
               ...(tab === 'kqm' && { nearest: found }),
             }
       },
@@ -643,6 +663,54 @@ describe('the Energy Recharge a rotation needs', () => {
     expect(loopsOf(asked)).toBe(4)
     expect(started).toBeUndefined()
     expect(log.plays).toEqual([])
+  })
+
+  const noStart = async (find: () => Awaited<ReturnType<FindBuilds>>) => {
+    const { error, asked } = await search({
+      builds: buildsOf(plain, { find }),
+      from: { text: written },
+    })
+    if (!(error instanceof NoFirstBuilds)) expect.fail('it found builds')
+    return { failure: error.failure, tried: loopsOf(asked) }
+  }
+
+  it('says what stopped its first builds, and looks no further where no rotation changes it', async () => {
+    const slots: RunFailure = {
+      type: 'slots',
+      slots: { Furina: [{ slotKey: 'goblet', levelLow: 20, levelHigh: 20 }] },
+    }
+    expect(await noStart(() => ({ failure: slots }))).toEqual({
+      failure: slots,
+      tried: 1,
+    })
+    const sets: RunFailure = { type: 'sets', characterKeys: ['Furina'] }
+    expect(await noStart(() => ({ failure: sets }))).toEqual({
+      failure: sets,
+      tried: 4,
+    })
+  })
+
+  it('a run that fails for another reason says that one, not that no builds are found', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const crashed = await noStart(() => {
+      throw new Error('Out of memory')
+    })
+    expect(crashed.failure).toEqual({
+      type: 'broken',
+      why: 'memory',
+      detail: 'Out of memory',
+    })
+    expect(log).toHaveBeenCalled()
+    log.mockClear()
+    const locked = await noStart(() => {
+      throw new TeamOptSettingsError('Select a weapon for Furina.')
+    })
+    expect(locked.failure).toEqual({
+      type: 'settings',
+      message: 'Select a weapon for Furina.',
+    })
+    expect(log).not.toHaveBeenCalled()
+    log.mockRestore()
   })
 
   it('none is listed that needs more than any builds have', async () => {
@@ -856,6 +924,41 @@ describe('the first rotation of what it lists', () => {
       text: 'Neuvillette E',
       counted: false,
     })
+  })
+
+  it('with no Energy only the best one’s is searched at length, others get the likeliest or one like it', async () => {
+    /** Neuvillette's Normal Attack before their first Skill adds 5 %: no likely one has it */
+    const isBegun = ({ opener }: { opener?: OpenerPlay }) =>
+      /Neuvillette N\d E/.test(opener?.text ?? '')
+    /** …and yours is the best, each other one a little worse and of a length of its own */
+    const known = new Map<string, number>()
+    const score: ScoreOf = ({ text, opener }) => {
+      if (!known.has(text)) known.set(text, known.size)
+      const dps = text === written ? 1000 : 993
+      return scoreOf(dps * (isBegun({ opener }) ? 1.05 : 1), {
+        time: 20 + known.get(text)! / 10,
+      })
+    }
+    const { asked, log } = await search({
+      score,
+      playMs: 50,
+      from: { text: written, built: true },
+      only: nothingBut({ attacks: true }),
+      start: { counted: true, zeroEnergy: true },
+    })
+    const openers = (text: string) =>
+      new Set(
+        log.plays.flatMap((p) =>
+          p.text === text && p.opener?.text ? [p.opener.text] : []
+        )
+      ).size
+    const [best, ...others] = asked
+    expect(best.text).toBe(written)
+    expect(isBegun(best)).toBe(true)
+    // (as good as it but for its first rotation, they get builds too)
+    expect(others.some(isBegun)).toBe(true)
+    for (const { text } of others)
+      expect(openers(text)).toBeLessThan(openers(written) / 2)
   })
 })
 
@@ -1094,7 +1197,11 @@ describe('what a search tells as it goes', () => {
         ? scoreOf(dps, { low: true })
         : scoreOf(dps, { warnings: tires(text) ? ['It can’t be done.'] : [] })
     }
-    const { tried } = await search({ score, from: { text: written } })
+    const { tried } = await search({
+      score,
+      from: { text: written },
+      seconds: 60,
+    })
     const told = new Set<TriedNow['as']>()
     for (const { recent, view } of tried) {
       expect(recent.length).toBeLessThanOrEqual(5)

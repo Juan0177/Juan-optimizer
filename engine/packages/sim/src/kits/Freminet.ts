@@ -8,6 +8,7 @@ import {
   type NormalHit,
   particleMarker,
   pressFrames,
+  rotationBuffsOf,
   withHitlag,
 } from './common'
 
@@ -340,6 +341,10 @@ export const kit = defineKit({
         'In Pers Time, from his Burst, each Normal Attack adds 1 (2 while Stalking), 4 at most; Shattering Pressure spends it: his Skill’s follow-up, or at 4 his next Normal Attack.',
     },
   ],
+  simOnlyBuffs: rotationBuffsOf('Freminet', {
+    a4AfterShatter: 0,
+    c4C6Stacks: 4,
+  }),
   init: (): FreminetState => ({
     stacks: 0,
     persOn: false,

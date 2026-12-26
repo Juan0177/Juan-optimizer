@@ -22,7 +22,10 @@ import type {
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import { constant, optimize, precompute, sum } from '@genshin-optimizer/gi/wr'
+import { optimizeTeamKqm } from './kqm'
 import { kqmValues } from './kqmArtifacts'
 import { kqmTeamOverrides } from './kqmTeam'
 import type { KqmResult } from './kqmTypes'
@@ -120,6 +123,45 @@ export function kqmTeamSensitivity(
             })
           ),
         ])
+      )
+    },
+    /**
+     * The rotation's damage with these members' artifacts at `standard`: their weapons and sets
+     * kept, main stats and rolls found again for it, with the run's requirements
+     */
+    async standard(
+      keys: readonly CharacterKey[],
+      standard: KqmStandard
+    ): Promise<number | undefined> {
+      const kqm = runTeamOpt.kqm ?? defaultTeamOptKqm
+      const found = await optimizeTeamKqm({
+        database,
+        teamId,
+        gender,
+        teamOpt: {
+          ...runTeamOpt,
+          attacks,
+          kqm: {
+            ...kqm,
+            memberStandards: {
+              ...kqm.memberStandards,
+              ...Object.fromEntries(keys.map((key) => [key, standard])),
+            },
+          },
+        },
+        from: result.builds,
+        only: keys,
+        ...(result.played && { initialPlayed: result.played }),
+        maxRounds: 1,
+        inline: true,
+        summaryOnly: true,
+      })
+      return (
+        found &&
+        kqmTeamSensitivity(database, teamId, gender, runTeamOpt, {
+          ...result,
+          builds: { ...result.builds, ...found.builds },
+        }).base
       )
     },
     /** The level of `member`'s KQM talent the rows change */

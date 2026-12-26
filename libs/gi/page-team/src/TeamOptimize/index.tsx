@@ -61,7 +61,6 @@ import SyncAltRoundedIcon from '@mui/icons-material/SyncAltRounded'
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import {
-  Alert,
   alpha,
   Box,
   Button,
@@ -87,6 +86,7 @@ import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { kqmTheorycraftingEnabled } from '../featureFlags'
 import { MemberDialog } from '../Members/MemberDialog'
 import { useRoster } from '../Members/useRoster'
+import { useAllowedSets } from './allowedSets'
 import { changedMembers as membersToEquip } from './apply'
 import { BestTeamsButton } from './bestTeams/BestTeamsButton'
 import {
@@ -100,6 +100,7 @@ import { DamageShare } from './DamageShare'
 import { DirectStatsButton } from './DirectStatsButton'
 import { ExtraBuffs } from './ExtraBuffs'
 import { expandStore } from './expandStore'
+import { useFailureText } from './failureText'
 import { useCocoonEvaluations } from './fightTeam'
 import {
   defaultRotationTime,
@@ -129,7 +130,11 @@ import {
 } from './motion'
 import { PickedTeamResults, type TeamPicked } from './PickedTeamResults'
 import { RotationCompareButton } from './RotationCompare'
-import { RotationInline, RotationsSetting } from './RotationInline'
+import {
+  RotationInline,
+  RotationsSetting,
+  useTimingSetting,
+} from './RotationInline'
 import { RotationSearchButton } from './RotationSearch'
 import { RotationTransfer } from './RotationTransfer'
 import {
@@ -138,8 +143,8 @@ import {
   useRotationWriter,
 } from './RotationWriter'
 import { RunDialog } from './RunDialog'
+import { RunProblem } from './RunProblem'
 import { TeamRunLine } from './RunProgress'
-import { RequirementsUnmet, SetRulesUnmet } from './RunUnmet'
 import { useResultSession } from './resultSession'
 import { conditionsKey } from './rotationConditionsStore'
 import {
@@ -164,7 +169,6 @@ import {
 import { starterRotation } from './rotationText'
 import { runInputsChanged, runSettingsChanged } from './runCurrent'
 import { sameBuildRoster, sameRoster, teamRoster } from './runScope'
-import { SlotsUnfilled } from './SlotsUnfilled'
 import { TeamEnergySync } from './TeamEnergy'
 import { TeamInvestment } from './TeamInvestment'
 import { TeamOptInspector } from './TeamOptInspector'
@@ -875,7 +879,7 @@ export default function TeamBuildWorkspace({
     [database, gender, namesI18n, teamId, mode, adopt, t]
   )
   const searchButton = useCallback<SearchButton>(
-    ({ text, names, setText, setRotation, saved, close }) => (
+    ({ text, names, setText, setRotation, setTiming, saved, close }) => (
       <>
         <RotationCompareButton
           tab={mode === 'kqm' ? 'kqm' : 'team'}
@@ -896,11 +900,9 @@ export default function TeamBuildWorkspace({
           text={text}
           names={names}
           savedOverride={saved}
+          onTiming={setTiming}
           onUse={async (found) => {
-            const isUsed = await takeFound(found).catch((e: unknown) => {
-              console.error(e)
-              return false
-            })
+            const isUsed = await takeFound(found)
             if (isUsed) close()
             return isUsed
           }}
@@ -930,6 +932,13 @@ export default function TeamBuildWorkspace({
     kqmBuffs: mode === 'kqm' && kqmRotation ? kqmBuffs : undefined,
     kqmOverrides: mode === 'kqm' ? kqmOverrides : undefined,
     searchButton,
+  })
+  const timingSetting = useTimingSetting({
+    teamId,
+    members,
+    setTeamOpt,
+    writer,
+    kqm: mode === 'kqm' ? (teamOpt.kqm ?? defaultTeamOptKqm) : undefined,
   })
   // (the rotation's time: at the end of the written rotation's line; without one, attacks entered by
   // hand, in the row below)
@@ -1173,7 +1182,17 @@ export default function TeamBuildWorkspace({
     return () => cancelAnimationFrame(frame)
   }, [mode, resultTime, teamId, rotationOpen])
 
+  const allowedSets = useAllowedSets(teamId)
+  const failureText = useFailureText()
+  const kqmStartedHere = useRef<boolean>()
+  const startKqmRun = () => {
+    kqmStartedHere.current = true
+    kqm.run(savedKqmSettings(database.teams.get(teamId)?.teamOpt), enemyStates)
+  }
+  // (what the last run did, for "Try again")
+  const ranSelected = useRef(calculateSelected)
   const startInventoryRun = (useSelectedBuilds = calculateSelected) => {
+    ranSelected.current = useSelectedBuilds
     startedHere.current = {
       previous: resultTime,
       scroll: window.scrollY,
@@ -1392,6 +1411,7 @@ export default function TeamBuildWorkspace({
                 {...searchInput}
                 text=""
                 names={memberNames}
+                onTiming={timingSetting.setTiming}
                 onUse={takeFound}
                 onWrite={writer.openRotation}
               >
@@ -1476,6 +1496,7 @@ export default function TeamBuildWorkspace({
                     text={writtenRotation}
                     names={memberNames}
                     disabled={running}
+                    onTiming={timingSetting.setTiming}
                     onUse={takeFound}
                     onWrite={writer.openRotation}
                   />
@@ -1498,19 +1519,7 @@ export default function TeamBuildWorkspace({
                       minWidth: 0,
                     }}
                   >
-                    <RotationsSetting
-                      compact
-                      teamId={teamId}
-                      members={members}
-                      setTeamOpt={setTeamOpt}
-                      writer={writer}
-                      disabled={running}
-                      kqm={
-                        mode === 'kqm'
-                          ? (teamOpt.kqm ?? defaultTeamOptKqm)
-                          : undefined
-                      }
-                    />
+                    <RotationsSetting {...timingSetting} disabled={running} />
                     {rotationTimeInput(true)}
                   </Box>
                 </>
@@ -1794,12 +1803,7 @@ export default function TeamBuildWorkspace({
             runBuilds={kqmResult?.result.builds}
             disabled={running}
             canRun={!!attackCount}
-            onStart={() =>
-              kqm.run(
-                savedKqmSettings(database.teams.get(teamId)?.teamOpt),
-                enemyStates
-              )
-            }
+            onStart={startKqmRun}
             teamId={teamId}
             members={members}
             teamData={teamData}
@@ -1848,9 +1852,18 @@ export default function TeamBuildWorkspace({
         />
       )}
       {mode === 'kqm' && kqm.state.type === 'error' && (
-        <Alert severity="error" onClose={kqm.clear}>
-          {t('teamOpt.kqm.error', 'KQM builds stopped:')} {kqm.state.message}
-        </Alert>
+        <RunProblem
+          failure={kqm.state.failure}
+          teamData={teamData}
+          teamOpt={teamOpt}
+          setTeamOpt={setTeamOpt}
+          automaticEr={teamEnergyAuto(teamOpt)}
+          allowedSets={allowedSets}
+          teamId={teamId}
+          startedHere={kqmStartedHere}
+          onRetry={startKqmRun}
+          onClose={kqm.clear}
+        />
       )}
       {mode === 'kqm' && kqmResult && (
         // (one run's early builds and its result: the same results, updated in place)
@@ -1929,28 +1942,18 @@ export default function TeamBuildWorkspace({
           </Box>
         )}
       {mode === 'inventory' && state.type === 'error' && (
-        <Alert severity="error" onClose={clear}>
-          {state.setRulesUnmet?.length ? (
-            <SetRulesUnmet
-              characterKeys={state.setRulesUnmet}
-              kept={state.keptBelow}
-              teamData={teamData}
-            />
-          ) : state.slotsUnfilled ? (
-            <SlotsUnfilled slots={state.slotsUnfilled} />
-          ) : state.requirementsUnmet ? (
-            <RequirementsUnmet
-              shortfalls={state.requirementsUnmet}
-              kept={state.keptBelow}
-              teamData={teamData}
-              automaticEr={teamEnergyAuto(teamOpt)}
-            />
-          ) : (
-            <>
-              {t('teamOpt.run.error', 'Team Optimize stopped:')} {state.message}
-            </>
-          )}
-        </Alert>
+        <RunProblem
+          failure={state.failure}
+          teamData={teamData}
+          teamOpt={teamOpt}
+          setTeamOpt={setTeamOpt}
+          automaticEr={teamEnergyAuto(teamOpt)}
+          allowedSets={allowedSets}
+          teamId={teamId}
+          startedHere={startedHere}
+          onRetry={() => startInventoryRun(ranSelected.current)}
+          onClose={clear}
+        />
       )}
       {mode === 'inventory' && result && shown && (
         <Box
@@ -1970,7 +1973,7 @@ export default function TeamBuildWorkspace({
             refreshDps={{
               applied: !!refreshed,
               running: !!refresh.state?.running,
-              error: refresh.state?.error,
+              error: refresh.state?.error && failureText(refresh.state.error),
               onRefresh:
                 refreshInputs && !result.optionsRunning && teamBaseStale
                   ? recalculateDps
@@ -2063,7 +2066,9 @@ export default function TeamBuildWorkspace({
                               done: result.result.rankedMembers?.length ?? 0,
                               total: result.result.optimized.length,
                               running: !!result.optionsRunning,
-                              error: result.optionsError,
+                              error:
+                                result.optionsError &&
+                                failureText(result.optionsError),
                               onStart: () => void rankEquipment(result),
                               onStop: cancel,
                               // (the inspected member not ranked yet: its Equipment rankings

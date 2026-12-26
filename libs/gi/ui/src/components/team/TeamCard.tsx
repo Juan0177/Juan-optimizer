@@ -36,11 +36,20 @@ import AddIcon from '@mui/icons-material/Add'
 import BookmarkRoundedIcon from '@mui/icons-material/BookmarkRounded'
 import CallSplitRoundedIcon from '@mui/icons-material/CallSplitRounded'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
+import DriveFileRenameOutlineRoundedIcon from '@mui/icons-material/DriveFileRenameOutlineRounded'
 import ScienceIcon from '@mui/icons-material/Science'
 import { Box, Skeleton, styled, Tooltip, Typography } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
 import type { HTMLAttributes, ReactNode } from 'react'
-import { Fragment, lazy, Suspense, useMemo, useState } from 'react'
+import {
+  Fragment,
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 import { iconAsset, kqmTheorycraftingEnabled } from '../../util'
@@ -52,6 +61,7 @@ import { WeaponName } from '../weapon/WeaponTrans'
 import { hasRotation } from './currentDps'
 import { TeamOptimizeIcon, TheorycraftIcon } from './icons'
 import { tileRadius } from './itemTile'
+import { RenameField } from './RenameField'
 import {
   ROW_WIDTH,
   teamCardStyles,
@@ -179,6 +189,12 @@ export function TeamCard({
   if (showDel && !delMounted) setDelMounted(true)
   const { t } = useTranslation(['page_team', 'page_teams'])
   const deleteLabel = t('page_team:teamSettings.deleteBtn')
+  const renameLabel = t('page_teams:card.rename', 'Rename')
+  const [rename, setRename] = useState<'open' | 'endedByKey'>()
+  const pen = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (rename === 'endedByKey') pen.current?.focus()
+  }, [rename])
   const memberKeys = teamMemberKeys(database, loadoutData)
   const { partyProps, cardProps, movable } = useMemberDrag({
     ids: loadoutData.map((datum) => datum?.teamCharId),
@@ -210,9 +226,21 @@ export function TeamCard({
         {/* the team's name opens the team; its description after it */}
         <div className="team-card-head">
           {handle}
+          {rename === 'open' && (
+            <RenameField
+              name={name}
+              label={t('page_team:team.name')}
+              onDone={(name, byKey) => {
+                if (name) database.teams.set(teamId, { name })
+                setRename(byKey ? 'endedByKey' : undefined)
+              }}
+              sx={{ fontSize: '1.125rem', fontWeight: 650 }}
+            />
+          )}
           <button
             type="button"
             className="team-card-open"
+            hidden={rename === 'open'}
             onClick={() => onClick()}
           >
             <span className="team-card-title">
@@ -283,9 +311,22 @@ export function TeamCard({
               />
             </Suspense>
           )}
+          {rename !== 'open' && (
+            <button
+              ref={pen}
+              type="button"
+              className="team-card-action"
+              onClick={() => setRename('open')}
+              title={renameLabel}
+              aria-label={renameLabel}
+            >
+              <DriveFileRenameOutlineRoundedIcon />
+            </button>
+          )}
           <button
             type="button"
-            className="team-card-delete"
+            className="team-card-action"
+            data-danger=""
             onClick={onShowDel}
             title={deleteLabel}
             aria-label={deleteLabel}

@@ -7,6 +7,7 @@ import {
   type NormalHit,
   normalString,
   pausedBy,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -80,6 +81,7 @@ export const kit = defineKit({
   characterKey: 'Escoffier',
   element: 'cryo',
   source: `${GCSIM}/escoffier`,
+  simOnlyBuffs: rotationBuffsOf('Escoffier', { c2Stacks: 2 }),
   init: (): EscoffierState => ({
     cast: -1,
     healToken: 0,

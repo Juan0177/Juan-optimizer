@@ -13,7 +13,11 @@ import {
   teamOptMembers,
   teamRotationNodes,
 } from '@genshin-optimizer/engine/team'
-import type { CharacterKey, SubstatKey } from '@genshin-optimizer/gi/consts'
+import type {
+  ArtifactSetKey,
+  CharacterKey,
+  SubstatKey,
+} from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
@@ -103,6 +107,66 @@ describe('what raises team damage, for KQM builds (kqmTeamSensitivity)', () => {
     expect(sensitivity.character(first, { level: 95 })).toBeGreaterThan(
       sensitivity.base!
     )
+  }, 300_000)
+
+  it('reads a member’s, or everyone’s, artifacts at another standard: the same weapon and sets, its rolls placed again', async () => {
+    const { database, teamId, teamOpt } = setup()
+    const run = async (kqm: Partial<NonNullable<TeamOpt['kqm']>> = {}) => {
+      const settings = { ...teamOpt, kqm: { ...teamOpt.kqm!, ...kqm } }
+      const result = (await optimizeTeamKqm({
+        database,
+        teamId,
+        gender: 'F',
+        teamOpt: settings,
+        maxRounds: 2,
+      }))!
+      return {
+        result,
+        sensitivity: kqmTeamSensitivity(
+          database,
+          teamId,
+          'F',
+          settings,
+          result
+        ),
+      }
+    }
+    const { result, sensitivity } = await run()
+    const base = sensitivity.base!
+    // its own standard again: the run's build
+    expect((await sensitivity.standard([ayaka], 'kqms'))! / base).toBeCloseTo(
+      1,
+      3
+    )
+    const good = (await sensitivity.standard([ayaka], 'good'))!
+    const top = (await sensitivity.standard([ayaka], 'top'))!
+    expect(good).toBeGreaterThan(base * 1.02)
+    expect(top).toBeGreaterThan(good * 1.05)
+    expect(await sensitivity.standard([ayaka], 'casual')).toBeLessThan(base)
+    const both = (await sensitivity.standard([ayaka, shenhe], 'good'))!
+    expect(both).toBeGreaterThan(good)
+
+    // as a run at that standard finds them with these weapons and sets locked
+    for (const [keys, total] of [
+      [[ayaka], good],
+      [[ayaka, shenhe], both],
+    ] as const) {
+      const again = await run({
+        memberStandards: Object.fromEntries(keys.map((k) => [k, 'good'])),
+        lockedWeapons: Object.fromEntries(
+          Object.entries(result.builds).map(([k, b]) => [k, [b!.weapon]])
+        ),
+        lockedSets: Object.fromEntries(
+          Object.entries(result.builds).map(([k, b]) => [
+            k,
+            Object.keys(b!.sets) as ArtifactSetKey[],
+          ])
+        ),
+      })
+      for (const key of [ayaka, shenhe])
+        expect(again.result.builds[key]!.sets).toEqual(result.builds[key]!.sets)
+      expect(total / again.sensitivity.base!).toBeCloseTo(1, 3)
+    }
   }, 300_000)
 
   it('values each roll as the team computed again with it (one problem a member, read at each build)', async () => {

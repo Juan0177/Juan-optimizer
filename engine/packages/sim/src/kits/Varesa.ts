@@ -10,6 +10,7 @@ import {
   particleMarker,
   pausedBy,
   pressesWithin,
+  rotationBuffsOf,
   startDelays,
   templateJump,
   warnGroundPlunge,
@@ -409,6 +410,7 @@ export const kit = defineKit({
   onNightsoulBurst(ctx) {
     ctx.buff('Varesa', ['Varesa', 'a4NsBurst'], '1', 1, 720, 2)
   },
+  simOnlyBuffs: rotationBuffsOf('Varesa', { a1Rainbow: 0, c4Diligent: 4 }),
   init: (): VaresaState => ({
     points: 0,
     blessed: false,

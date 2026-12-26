@@ -345,32 +345,34 @@ export function setMemberPageState(
 }
 
 /**
- * Sets buffs by hand for `characterKey`'s Optimize tab only (each undefined: as the rotation has it
- * again)
+ * Sets buffs by hand for the Optimize tab of `characterKeys` only (each undefined: as the rotation
+ * has it again)
  */
 export function setBuffsByHand(
   database: ArtCharDatabase,
   teamId: string,
-  characterKey: CharacterKey,
+  characterKeys: CharacterKey | readonly CharacterKey[],
   changes: readonly { ref: BuffRef; value: string | undefined }[]
 ) {
-  const page = memberPage(database, teamId, characterKey, [])
-  if (!page) return
   const changed = new Set(changes.map(({ ref }) => buffStateKey(ref)))
-  const states = [
-    ...(database.teams.get(teamId)?.buffsByHand?.[characterKey] ?? []).filter(
-      (state) => !changed.has(buffStateKey(state))
-    ),
-    ...changes.flatMap(({ ref, value }) =>
-      value === undefined || value === page.stateOf(ref).value
-        ? []
-        : [{ owner: ref.owner, path: [...ref.path], value }]
-    ),
-  ]
+  const buffsByHand = { ...database.teams.get(teamId)?.buffsByHand }
+  for (const characterKey of [characterKeys].flat() as CharacterKey[]) {
+    const page = memberPage(database, teamId, characterKey, [])
+    if (!page) continue
+    const states = [
+      ...(buffsByHand[characterKey] ?? []).filter(
+        (state) => !changed.has(buffStateKey(state))
+      ),
+      ...changes.flatMap(({ ref, value }) =>
+        value === undefined || value === page.stateOf(ref).value
+          ? []
+          : [{ owner: ref.owner, path: [...ref.path], value }]
+      ),
+    ]
+    if (states.length) buffsByHand[characterKey] = states
+    else delete buffsByHand[characterKey]
+  }
   database.teams.set(teamId, (team) => {
-    const { [characterKey]: _, ...others } = team.buffsByHand ?? {}
-    team.buffsByHand = states.length
-      ? { ...others, [characterKey]: states }
-      : others
+    team.buffsByHand = buffsByHand
   })
 }

@@ -57,7 +57,12 @@ export function ArtifactCardPico({
         component="img"
         loading="lazy"
         className={`grad-${rarity}star`}
-        src={artifactAsset(art.setKey, art.slotKey)}
+        // (a theorycraft build's pieces can be without a set)
+        src={
+          art.setKey
+            ? artifactAsset(art.setKey, art.slotKey)
+            : imgAssets.slot[art.slotKey]
+        }
         maxWidth="100%"
         maxHeight="100%"
       />

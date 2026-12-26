@@ -9,6 +9,7 @@ import {
   layered,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -235,6 +236,7 @@ export const kit = defineKit({
   element: 'pyro',
   source: `${KQMSIM}/klee`,
   charges: () => ({ skill: 2 }),
+  simOnlyBuffs: rotationBuffsOf('Klee', { lockBadge: 0 }),
   init: (): KleeState => ({
     badges: {},
     normalCounter: 0,

@@ -7,6 +7,7 @@ import {
   joined,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
   triggeredHitlag,
 } from './common'
@@ -379,6 +380,7 @@ export const kit = defineKit({
         : 0,
   },
   source: `${GCSIM}/clorinde`,
+  simOnlyBuffs: rotationBuffsOf('Clorinde', { a1Reactions: 0 }),
   init: (): ClorindeState => ({
     shot: 0,
     vigilOn: false,

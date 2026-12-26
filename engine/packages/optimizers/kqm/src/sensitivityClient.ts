@@ -67,6 +67,9 @@ export function sensitivityArgs({
                 played: {
                   attacks: subject.kqm.played.attacks,
                   rotationTime: subject.kqm.played.rotationTime,
+                  exactTime: subject.kqm.played.exactTime,
+                  energy: subject.kqm.played.energy,
+                  energyRotationTime: subject.kqm.played.energyRotationTime,
                 },
               }),
             },

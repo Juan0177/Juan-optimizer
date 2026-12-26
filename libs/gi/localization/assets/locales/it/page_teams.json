@@ -32,7 +32,8 @@
     "optimize": "Ottimizza",
     "teamOptimize": "Ottimizza squadra",
     "moveMember": "Trascina per spostare nella squadra",
-    "membersMoved": "{{team}} ora è {{members}}"
+    "membersMoved": "{{team}} ora è {{members}}",
+    "rename": "Rinomina"
   },
   "empty": {
     "create": "Crea una squadra",

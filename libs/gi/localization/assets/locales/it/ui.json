@@ -51,7 +51,8 @@
     "currentDps": "DPS delle build attuali",
     "teamCost": "Costo della squadra",
     "custom": "Il tuo ordine",
-    "sub": "Statistica secondaria"
+    "sub": "Statistica secondaria",
+    "kqmDps": "DPS KQM"
   },
   "delete": "Elimina",
   "locked": "Bloccato",
@@ -111,7 +112,11 @@
     "zoomOut": "Adatta allo schermo",
     "noArtifacts": "Questa build non ha manufatti tuoi da mostrare su una card",
     "unknownPiece": "Non noto",
-    "unknownSubs": "Statistiche secondarie non note"
+    "unknownSubs": "Statistiche secondarie non note",
+    "copyFailed": "Questo browser non ha permesso al sito di copiare l'immagine. Scaricala invece.",
+    "drawFailed": "Non è stato possibile disegnare l'immagine. Chiudi e riaprila. Se continua a non funzionare, invia un feedback.",
+    "saveFailed": "Non è stato possibile salvare l'immagine. Riprova, oppure copiala.",
+    "shareFailed": "Non è possibile condividere l'immagine da questo browser. Scaricala invece."
   },
   "buyMeACoffee": "Offrimi un caffè",
   "changelog": {

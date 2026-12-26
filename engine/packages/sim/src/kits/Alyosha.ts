@@ -7,6 +7,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -129,6 +130,7 @@ export const kit = defineKit({
   characterKey: 'Alyosha',
   element: 'electro',
   source: `${GCSIM}/alyosha`,
+  simOnlyBuffs: rotationBuffsOf('Alyosha', { a0StellarRadianceSc: 0 }),
   init: (): AlyoshaState => ({
     markUntil: -1,
     precisionUntil: -1,

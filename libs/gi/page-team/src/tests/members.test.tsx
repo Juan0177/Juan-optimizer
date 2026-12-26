@@ -161,7 +161,7 @@ describe('the members’ order', () => {
     )
   })
 
-  it('is changed by dragging a member’s header, whose links and buttons still work', async () => {
+  it('is changed by dragging a member’s header, whose buttons still work', async () => {
     // (jsdom lays nothing out, and has no pointer events)
     HTMLElement.prototype.setPointerCapture = () => {}
     vi.stubGlobal(
@@ -183,21 +183,21 @@ describe('the members’ order', () => {
     const { database, teamId } = played()
     await openTeam({ database, teamId })
     const bennett = cards()[0]
-    const link = bennett.querySelector('a')!
-    fireEvent.pointerDown(link, { clientX: 10 })
-    fireEvent.pointerMove(link, { clientX: 110, buttons: 1 })
+    const name = control('Bennett', bennett)!
+    fireEvent.pointerDown(name, { clientX: 10 })
+    fireEvent.pointerMove(name, { clientX: 110, buttons: 1 })
     expect(bennett.dataset['dragged']).toBe('')
-    fireEvent.pointerUp(link, { clientX: 110 })
-    fireEvent.click(link)
+    fireEvent.pointerUp(name, { clientX: 110 })
+    fireEvent.click(name)
     await waitFor(
       () => expect(lineup(database, teamId)).toEqual(['Sucrose', 'Bennett']),
       settled
     )
-    // (still on the team's own page)
-    expect(cards()).toHaveLength(2)
+    // (which was no click on it)
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
     await act(() => new Promise((done) => setTimeout(done, 150)))
-    click('Edit levels and gear…', bennett)
-    expect(text(dialog())).toContain('Bennett')
+    fireEvent.click(name)
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
   })
 
   it.each([

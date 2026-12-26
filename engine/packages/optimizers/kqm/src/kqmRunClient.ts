@@ -1,4 +1,7 @@
-import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  TeamOptCancelled,
+  TeamOptSettingsError,
+} from '@genshin-optimizer/engine/optimizers/team'
 import type { Snapshot } from '@genshin-optimizer/engine/team'
 import { databaseSnapshot } from '@genshin-optimizer/engine/team'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
@@ -60,7 +63,13 @@ export type KqmWorkerReply =
       /** The Automatic ER worked out for a rotation `tried` (its result is not kept) */
       measured?: KqmMeasuredEnergy
     }
-  | { type: 'error'; id: number; message: string; isCancelled: boolean }
+  | {
+      type: 'error'
+      id: number
+      message: string
+      isCancelled: boolean
+      isSettings?: boolean
+    }
 
 interface Asked {
   resolve: (result: KqmResult | undefined) => void
@@ -173,7 +182,11 @@ class RunWorker {
     if (reply.type === 'step') void asked.onStep?.(reply.step)
     else if (reply.type === 'error')
       this.settle(reply.id)?.reject(
-        reply.isCancelled ? new TeamOptCancelled() : new Error(reply.message)
+        reply.isCancelled
+          ? new TeamOptCancelled()
+          : reply.isSettings
+            ? new TeamOptSettingsError(reply.message)
+            : new Error(reply.message)
       )
     else {
       const { result, number, measured } = reply

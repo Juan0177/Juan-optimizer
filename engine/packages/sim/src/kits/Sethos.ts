@@ -5,6 +5,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -126,6 +127,7 @@ export const kit = defineKit({
   characterKey: 'Sethos',
   element: 'electro',
   source: `${GCSIM}/sethos`,
+  simOnlyBuffs: rotationBuffsOf('Sethos', { a4Sandshade: 0 }),
   init: (): SethosState => ({
     burstEnd: -1,
     c2: { consuming: -1, regaining: -1, burst: -1 },

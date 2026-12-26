@@ -5,6 +5,7 @@ import {
   type NormalHit,
   normalString,
   particleMarker,
+  rotationBuffsOf,
   templateJump,
   withHitlag,
 } from './common'
@@ -152,6 +153,7 @@ export const kit = defineKit({
       },
     ]
   },
+  simOnlyBuffs: rotationBuffsOf('Alhaitham', { excessMirror: 6 }),
   init: (): AlhaithamState => ({
     mirrors: 0,
     nextLoss: 0,

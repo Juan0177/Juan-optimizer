@@ -4,7 +4,10 @@ import {
   upgradeConstellationModes,
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
-import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  TeamOptCancelled,
+  TeamOptSettingsError,
+} from '@genshin-optimizer/engine/optimizers/team'
 import { isSacrificialWeapon } from '@genshin-optimizer/engine/sim'
 import type { KqmPlayed } from '@genshin-optimizer/engine/team'
 import {
@@ -154,11 +157,14 @@ export function createKqmRunSettings({
   }
   if (kqm.energySource === 'calculator') {
     if (!calculator.value)
-      throw new Error(
+      throw new TeamOptSettingsError(
         'Configure the ER calculator before generating KQM builds.'
       )
     const estimate = calculateEnergyRecharge(keys, calculator.value)
-    if (estimate.errors.length) throw new Error(estimate.errors.join(' '))
+    if (estimate.errors.length)
+      throw new TeamOptSettingsError(
+        `In the ER calculator: ${estimate.errors.join(' ')}`
+      )
   }
 
   // KQM Theorycrafting is the KQM standard for the whole team: every member gets a KQM build

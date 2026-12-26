@@ -7,6 +7,7 @@ import {
   KQMSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
   turretParticles,
   turretReady,
@@ -352,7 +353,7 @@ export const kit = defineKit({
   },
   // (her Burst alone gives Glimpse of Mystery: none counted is off on every hit, whatever her
   // loadout's C6 switch says)
-  simOnlyBuffs: (c) => (c >= 6 ? [['Qiqi', 'QiqiC6']] : []),
+  simOnlyBuffs: rotationBuffsOf('Qiqi', { a1Recipient: 0, QiqiC6: 6 }),
   // C6 (Revelation): each Glimpse of Mystery stack adds 600% of Qiqi's ATK to the next direct
   // Stellar-Conduct / Stellar Swirl hit of the active character (not Qiqi), within 12 s
   countedBuffs(hits, c) {

@@ -141,6 +141,48 @@
     "entries": [
       {
         "date": "2026-12-26",
+        "title": "Aggiornamento a Stellar Optimizer 1.119.0",
+        "summary": "Quando una ricerca non trova risultati spiega il perché e come andare avanti. Torna la vecchia scheda Squadra con gli interruttori dei buff, e KQM mostra quanto renderebbe ogni livello di manufatti.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Quando **Ottimizza squadra**, KQM o **Cerca rotazioni** non trovano un risultato, il messaggio dice **esattamente perché**: quali slot di manufatti mancano e a chi, quanti manufatti lasciano fuori le impostazioni e per quale motivo, o quale minimo o regola dei set non si può rispettare. Se la causa è un'impostazione, un pulsante la cambia e cerca di nuovo.",
+              "Torna la **vecchia scheda Squadra**: configurazione, build, equipaggiamento e buff di squadra di ogni membro affiancati, con un interruttore per ogni buff. Gli interruttori valgono nella scheda Ottimizza del singolo personaggio; Ottimizza squadra calcola i tempi dei buff dalla rotazione ed è il modo migliore per ottimizzare una squadra.",
+              "**KQM Theorycrafting**: per ogni membro, quanto aggiungerebbero al danno della squadra manufatti migliori o peggiori (un livello di manufatti alla volta, o tutti insieme).",
+              "Pagina **Squadre**: gruppi di squadre richiudibili, ordinamento per DPS KQM e squadre rinominabili sul posto."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Cerca rotazioni** usa le rotazioni conteggiate e l'abilità del giocatore della scheda, e il menu dice se l'apertura è conteggiata.",
+              "La ricerca trova prima le rotazioni migliori: parte da quelle più probabili e, nei combattimenti senza Energia iniziale, dà la ricerca completa della prima rotazione solo alla migliore.",
+              "La scelta dei personaggi di una squadra parte dai più nuovi, e i buff di squadra ricevuti da ogni membro dicono chi li dà e quali i suoi colpi non usano.",
+              "Confronti, grafici dell'investimento e immagini da condividere che non riescono dicono cosa è andato storto e cosa fare."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Un buff che la rotazione non attiva mai non conta più solo perché il suo interruttore era rimasto acceso (ad esempio uno che richiede un affondo o un attacco caricato che la rotazione non ha): il DPS di alcune squadre scende.",
+              "La ricerca delle rotazioni non dice più che nessuna build rispetta i requisiti quando i manufatti liberi per la squadra sono troppo pochi.",
+              "Le migliori build non elencano più due volte la stessa squadra quando due membri si scambiano armi identiche.",
+              "La scheda Squadra non va più in crash con una build theorycraft senza set di manufatti, e il DPS di una squadra non mostra più per un attimo un valore sbagliato dopo un cambio di rotazione."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "I messaggi di errore che il nostro sito traduce (tutti i membri bloccati in KQM, versione che tiene l'equipaggiamento dei compagni, squadra non calcolabile) restano in italiano anche nei nuovi riquadri degli errori di Stellar.",
+              "La timeline della rotazione mantiene i secondi con la virgola decimale.",
+              "96 testi tradotti in italiano (messaggi di errore delle ricerche, nuova scheda Squadra, ricerca delle rotazioni, sensibilità KQM), di cui 24 rimasti in inglese dai sync precedenti, e uno aggiornato (ER automatica)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Aggiornamento a Stellar Optimizer 1.117.6",
         "summary": "Cerca rotazioni trova build e rotazioni migliori prima, gioca il turno di ogni personaggio e non propone più affondi impossibili da terra.",
         "sections": [

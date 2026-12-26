@@ -9,6 +9,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   statsOf,
   templateJump,
   withHitlag,
@@ -158,6 +159,11 @@ export const kit = defineKit({
   characterKey: 'Chongyun',
   element: 'cryo',
   source: `${GCSIM}/chongyun`,
+  simOnlyBuffs: rotationBuffsOf(
+    'Chongyun',
+    {},
+    { fieldActive: 0, c6AfterCast: 6 }
+  ),
   init: (): ChongyunState => ({
     fieldStart: -1e9,
     fieldEnd: -1e9,

@@ -780,7 +780,10 @@ export interface KitModel<S = unknown> extends ChargeRule<S>, StaminaKit<S> {
    * Its buffs (paths in its sheet) that only its actions turn on: when the rotation never does,
    * they are off for every hit, whatever its loadout's conditionals say
    */
-  simOnlyBuffs?(constellation: number): string[][]
+  simOnlyBuffs?(
+    constellation: number,
+    members: readonly CharacterKey[]
+  ): string[][]
   /** Hits it adds to the counted buffs (Illuga's Songs): run after the timeline */
   countedBuffs?(
     hits: readonly SimHit[],

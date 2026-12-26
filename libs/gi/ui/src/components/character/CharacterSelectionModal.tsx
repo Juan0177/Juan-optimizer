@@ -143,7 +143,8 @@ function CharacterPicker(props: PickerProps) {
     updateSettings,
   } = useCharacterPickerSettings(newFirst ? 'add' : 'team')
   const sort =
-    preferredSort ?? (newFirst || !characters.length ? 'az' : 'highLevel')
+    preferredSort ??
+    (multi ? 'newest' : newFirst || !characters.length ? 'az' : 'highLevel')
   const byRelease = sortOptions[sort].key === 'release'
   // Keep the grid stable during team assembly and preserve release chronology.
   const pinned = multi || byRelease ? [] : team.filter(isSelectableCharacter)
@@ -195,9 +196,9 @@ function CharacterPicker(props: PickerProps) {
       matches(key) &&
       (!favorites || database.charMeta.get(key).favorite)
   )
-  // Prioritize name prefixes unless the user is browsing by release version.
+  // Prioritize name prefixes unless the user chose to browse by release version.
   const query = normalizeCommandSearch(search)
-  if (query && searchFields && !byRelease) {
+  if (query && searchFields && !(preferredSort && byRelease)) {
     const prefixes = new Set(
       keys.filter((key) =>
         searchFields

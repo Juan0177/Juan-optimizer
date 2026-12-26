@@ -2,7 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { InnateAura } from '@genshin-optimizer/gi/db'
 import { isHitlag } from './buffWindows'
 import { createEnergyPlan } from './energyWait'
-import { ENLIGHTENED_CHARACTERS } from './enlightened'
+import { ENLIGHTENED_CHARACTERS, grandAccordSwitches } from './enlightened'
 import { Health } from './health'
 import { sampleKitMeters } from './kitMeters'
 import { kitModels } from './kits'
@@ -524,11 +524,14 @@ function simulateWith(
     countedBuffs,
     simOnlyBuffs: [
       ...members.flatMap((m) =>
-        (kits[m]?.simOnlyBuffs?.(constellations[m] ?? 0) ?? []).map((path) => ({
-          owner: m,
-          path,
-        }))
+        (kits[m]?.simOnlyBuffs?.(constellations[m] ?? 0, members) ?? []).map(
+          (path) => ({
+            owner: m,
+            path,
+          })
+        )
       ),
+      ...grandAccordSwitches(members),
       ...(probing
         ? []
         : kitBuffs(members, constellations, elements, kits, innateAura)),

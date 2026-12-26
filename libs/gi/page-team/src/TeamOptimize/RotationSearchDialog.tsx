@@ -13,6 +13,8 @@ import type { TFunction } from 'i18next'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EnemyScopeContext } from '../Enemy/enemyScope'
+import { useAllowedSets } from './allowedSets'
+import { useFailureText } from './failureText'
 import { formatDamage } from './format'
 import { DialogHead } from './OptionTile'
 import { CandidateRow, candidateListSx } from './RotationCandidateRow'
@@ -33,9 +35,12 @@ import {
   searchStatusText,
   TimeBar,
 } from './RotationSearchStatus'
+import { RunProblem } from './RunProblem'
 import type { RotationPlayed } from './rotationSearchSource'
 import type { FoundRotation, SearchOutcome } from './rotationSearchView'
 import { listedRotations } from './rotationSearchView'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 import { hairline, insetSx, numSx, type } from './ui'
 import {
   BUDGETS,
@@ -43,6 +48,7 @@ import {
   type UsedRotation,
   useRotationSearch,
 } from './useRotationSearch'
+import { useTeamOpt } from './useTeamOpt'
 
 /** Rotations shown of a search */
 const SHOWN = 25
@@ -80,6 +86,8 @@ function SearchDialog({
   const { tab, teamId, text, names } = input
   const team = tab === 'team'
   const search = useRotationSearch(input)
+  const [, setTeamOpt] = useTeamOpt(teamId)
+  const allowedSets = useAllowedSets(teamId)
   const { settings, source, fightStart, cancel, inUse, usedOf } = search
   const { run, running, stage, recent, view, ended, error } = search
   const { searched, stale, staleFrom } = search
@@ -97,6 +105,9 @@ function SearchDialog({
 
   /** The rotation being used (`playedKey`), until the tab has it */
   const [using, setUsing] = useState<string>()
+  /** The last one picked could not be used */
+  const [notUsed, setNotUsed] = useState<{ failure?: RunFailure }>()
+  const failureText = useFailureText()
   const isShown = useRef(true)
   useEffect(() => {
     isShown.current = true
@@ -110,14 +121,20 @@ function SearchDialog({
     async (rotation: FoundRotation) => {
       const used = latest.current.usedOf(rotation)
       cancel()
+      setNotUsed(undefined)
       setUsing(playedKey(rotation))
       let isUsed = false
+      let failure: RunFailure | undefined
       try {
         isUsed = await latest.current.onUse(used)
-      } finally {
-        if (!isUsed && isShown.current) setUsing(undefined)
+      } catch (error) {
+        console.error(error)
+        failure = runFailureOf(error)
       }
-      if (isUsed && isShown.current) latest.current.onClose()
+      if (!isShown.current) return
+      if (isUsed) return latest.current.onClose()
+      setUsing(undefined)
+      setNotUsed({ failure })
     },
     [cancel]
   )
@@ -187,6 +204,10 @@ function SearchDialog({
             names={names}
             main={settings.main}
             onMain={search.setMain}
+            timing={settings.timing}
+            onTiming={search.setTiming}
+            counted={settings.counted}
+            onCounted={search.setCounted}
             scope={settings.scope}
             canKeep={settings.canKeep}
             onScope={search.setScope}
@@ -295,18 +316,28 @@ function SearchDialog({
                   </Box>
                 )}
                 {error && (
-                  <Alert severity={error === 'noBuilds' ? 'warning' : 'error'}>
-                    {error !== 'noBuilds'
-                      ? error.message
-                      : team
-                        ? t(
-                            'teamOpt.search.teamNoStart',
-                            'No builds from your inventory meet your requirements for a rotation to start with. Lower a requirement, free a set or weapon you require, or add artifacts, then search again.'
-                          )
-                        : t(
-                            'teamOpt.search.kqmNoStart',
-                            'No KQM builds meet your requirements for a rotation to start with. Lower a requirement or free a set or weapon you locked, then search again.'
-                          )}
+                  <RunProblem
+                    failure={error}
+                    teamData={undefined}
+                    teamOpt={input.teamOpt}
+                    setTeamOpt={setTeamOpt}
+                    automaticEr={!search.manualEr}
+                    allowedSets={allowedSets}
+                    teamId={teamId}
+                    onRetry={search.start}
+                  />
+                )}
+                {notUsed && (
+                  <Alert
+                    severity={notUsed.failure ? 'error' : 'warning'}
+                    onClose={() => setNotUsed(undefined)}
+                  >
+                    {notUsed.failure
+                      ? failureText(notUsed.failure)
+                      : t(
+                          'teamOpt.search.notUsed',
+                          'With the gear and settings your team has now, nothing in that rotation can be played, so yours is still in use. Open it in the writer to see what stops it, or search again.'
+                        )}
                   </Alert>
                 )}
                 {!!listed.length && (
