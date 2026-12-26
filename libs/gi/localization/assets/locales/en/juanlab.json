@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-26",
+        "title": "Stygian Onslaught: the search no longer stops on one team",
+        "summary": "With “Build them from the free pieces” on, the search could stay on the same estimate for good.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "In **Stygian Onslaught**, with **My items only** and **Build them from the free pieces**, the search could stop on one estimate (for example “Estimating 4 of 313”): a character short of Energy was asked again and again to burst every 2 rotations, and the team was rebuilt each time. Now each try asks for one rotation more, up to one Burst every 4, and the search goes on."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Stygian Onslaught and Find the best teams: more realistic Energy Recharge",
         "summary": "In Stygian Onslaught, who has no Energy skips their Burst and the time takes it into account; adapted rotations play the supports as real rotations do.",
         "sections": [
