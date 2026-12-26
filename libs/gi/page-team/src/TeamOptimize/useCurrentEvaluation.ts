@@ -65,6 +65,9 @@ export function useCurrentEvaluation(
         attackStates
       )
       const key = currentDpsKey(database, teamId)
+      // (settings saved since these were drawn get a figure of their own next: this isn't theirs)
+      const areSaved =
+        database.teams.get(teamId)?.teamOpt?.attacks === teamOpt.attacks
       void previewEvaluation(
         database,
         teamId,
@@ -75,7 +78,7 @@ export function useCurrentEvaluation(
         .then(
           (evaluation) => {
             // (kept for the Teams page)
-            if (!cancelled)
+            if (!cancelled && areSaved)
               saveCurrentDps(
                 database,
                 teamId,
