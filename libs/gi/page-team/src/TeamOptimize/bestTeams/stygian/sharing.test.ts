@@ -50,6 +50,11 @@ describe('timedTeam', () => {
             HuTao: { weaponId: 'w2', artifactIds: ['a3'] },
           },
           erShort: ['HuTao'],
+          result: {
+            energyRecharge: {
+              HuTao: { value: 100, minimum: 200, target: 200 },
+            },
+          } as unknown as BestTeamRow['result'],
         }),
         [90, undefined, 130],
         [true, false, false],

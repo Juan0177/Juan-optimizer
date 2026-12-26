@@ -29,12 +29,11 @@ export const RAREST_BURST = 4
 const NEAR = 1 / 0.9
 
 /** Whether a member lacks more Energy than a moment's wait gives */
-export const farShort = ({
-  erShort,
-  result: { energyRecharge },
-}: Pick<BestTeamRow, 'erShort' | 'result'>): boolean =>
-  erShort.some((k) => {
-    const energy = energyRecharge[k]
+export const farShort = (
+  row: Pick<BestTeamRow, 'erShort' | 'result'>
+): boolean =>
+  row.erShort.some((k) => {
+    const energy = row.result.energyRecharge[k]
     return !energy || energy.minimum > energy.value * NEAR
   })
 
@@ -90,7 +89,7 @@ export function moreSkipped(
   short: readonly CharacterKey[],
   was: SkippedBursts | undefined
 ): SkippedBursts | undefined {
-  if (!short.length || !played?.energy) return undefined
+  if (!short.length || !played?.energy || !played.rotationTime) return undefined
   const keys = [...members]
   const of = <T>(read: (b: NonNullable<(typeof builds)[CharacterKey]>) => T) =>
     Object.fromEntries(
