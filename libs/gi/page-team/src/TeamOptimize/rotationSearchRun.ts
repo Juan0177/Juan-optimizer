@@ -327,10 +327,12 @@ class RotationSearch {
         }
         const isEnding = !!climb.ended || this.isOver()
         const waiting = this.nextOf(climb)
+        const mayBegin =
+          (!waiting || waiting.isNear) && this.mayBeginBetter(climb)
         // (nothing is started once its time is up)
-        if (isEnding && (!waiting || this.left() <= 0)) break
+        if (isEnding && !mayBegin && (!waiting || this.left() <= 0)) break
         if (isEnding) this.stage('finishing')
-        if ((!waiting || waiting.isNear) && this.mayBeginBetter(climb)) {
+        if (mayBegin) {
           await this.beginBetter(climb)
           continue
         }

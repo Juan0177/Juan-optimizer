@@ -73,7 +73,7 @@ const BUILD_MS = 2_000
 const THREADS = 4
 
 /** Players of a made-up score, one play at a time on each of the threads */
-function playersOf(score: ScoreOf) {
+function playersOf(score: ScoreOf, playMs: number) {
   let most = THREADS
   let playing = 0
   const waiting: { player: number; begin: () => void; end: () => void }[] = []
@@ -132,7 +132,7 @@ function playersOf(score: ScoreOf) {
                   playing--
                   resolve(score(play))
                   go()
-                }, PLAY_MS)
+                }, playMs)
               },
             })
             go()
@@ -277,6 +277,7 @@ async function played<T>(search: Promise<T>): Promise<T> {
 /** A search with a made-up score and builds, for 30 seconds of made-up time */
 async function search({
   score = plain,
+  playMs = PLAY_MS,
   builds = buildsOf(score),
   from,
   stop,
@@ -284,6 +285,7 @@ async function search({
   ...options
 }: Partial<Omit<RotationSearchRun, 'pool' | 'source' | 'written'>> & {
   score?: ScoreOf
+  playMs?: number
   builds?: ReturnType<typeof buildsOf>
   /** The rotation written, and whether the tab has builds for it */
   from?: { text: string; opener?: OpenerPlay; built?: boolean }
@@ -291,7 +293,7 @@ async function search({
   stop?: (log: Log) => boolean
   cancel?: (log: Log) => boolean
 } = {}) {
-  const { pool, log } = playersOf(score)
+  const { pool, log } = playersOf(score, playMs)
   const stages: SearchStage['phase'][] = []
   const views: (SearchView & { at: number })[] = []
   const tried: { recent: TriedNow[]; view: SearchView }[] = []
@@ -833,6 +835,27 @@ describe('the first rotation of what it lists', () => {
     const begun = { text: lead.text, opener: setUp }
     expect(beaten.asked.filter((a) => a.opener)).toMatchObject([begun])
     expect(beaten.outcome.found[0]).toMatchObject(begun)
+  })
+
+  it('…also where nothing else is left to try with its builds within a moment', async () => {
+    /** Furina right before Neuvillette adds 3 %, and Neuvillette's Skill before that rotation 5 % */
+    const score: ScoreOf = ({ text, opener }) => {
+      const order = rotationWords(text, names).map((s) => s.characterKey)
+      const isBest = order[order.indexOf('Neuvillette') - 1] === 'Furina'
+      const isBegun = wordsOf(opener?.text ?? '', 'Neuvillette').length > 0
+      return scoreOf(isBest ? (isBegun ? 1080 : 1030) : 1000)
+    }
+    const { outcome } = await search({
+      score,
+      playMs: 10,
+      from: { text: written, built: true },
+      only: nothingBut({ order: true }),
+    })
+    expect(outcome.ended).toBe('converged')
+    expect(outcome.found[0].opener).toEqual({
+      text: 'Neuvillette E',
+      counted: false,
+    })
   })
 })
 
