@@ -5,13 +5,13 @@ import type {
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationScore } from './rotationCandidate'
-import type { ClimbRules } from './rotationClimb'
+import type { ClimbRules, ClimbStart } from './rotationClimb'
 import { withinKinds } from './rotationDiversity'
 import type { RotationEditKinds } from './rotationEdits'
 import {
   allRotationEdits,
   fieldHits,
-  memberWords,
+  memberHits,
   rotationGuard,
   rotationVocabulary,
   teamPlunges,
@@ -134,15 +134,15 @@ function writeRule(
         MORE_HITS +
           Math.max(
             ...visits.slice(0, USUAL).map((visit) => fieldHits(visit.words)),
-            written ? fieldHits(memberWords(written, key)) : 0
+            written ? memberHits(written, key) : 0
           )
       ),
     ])
   )
   return (steps: readonly RotationWordStep[]) =>
     needed.every((key) => plays(steps, key)) &&
-    fieldHits(memberWords(steps, main)) > 0 &&
-    [...most].every(([key, hits]) => fieldHits(memberWords(steps, key)) <= hits)
+    memberHits(steps, main) > 0 &&
+    [...most].every(([key, hits]) => memberHits(steps, key) <= hits)
 }
 
 /**
@@ -152,20 +152,21 @@ function writeRule(
 export function searchRules(job: RotationSearchJob): {
   rules: ClimbRules
   worth: RotationWorth
-  starts: RotationWordStep[][]
+  starts: ClimbStart[]
 } {
   const { members, main, base, written, only, prices, funded } = job
   const parts = rotationParts(members, main)
   const writtenSteps = written && rotationWords(written.text, members)
   const given = job.starts.map((text) => rotationWords(text, members))
-  const starts = [
+  const starts: ClimbStart[] = [
     ...(only && writtenSteps
       ? // (a start is a change too: only one within what the search may change)
         given.filter((steps) => withinKinds(writtenSteps, steps, only))
-      : given),
+      : given
+    ).map((steps) => [steps]),
     ...(job.fromKits ? startRotations(parts) : []),
   ]
-  const from = writtenSteps ?? starts[0] ?? []
+  const from = writtenSteps ?? starts[0]?.[0] ?? []
   const worth = rotationWorth(base, {
     prices,
     funded,

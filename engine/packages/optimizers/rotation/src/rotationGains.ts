@@ -65,7 +65,7 @@ const FIRST_GUESS: readonly [RegExp, number][] = [
   [/^(order|crossed)$/, 1.2],
   [/^(visit more|support ([+]E|E|-Q)|main (E|[+]E))$/, 0.6],
   [/^(main (group|CA)|support Q)$/, 0.4],
-  [/^(turn|lead|combo|repeats|sooner)$/, 0.2],
+  [/^(turn|lead|combo|repeats|sooner|between)$/, 0.2],
   [/^(visit less|(main|support) ([+]CA|[+]Q|-E|-CA|-group)|main -Q)$/, 0.1],
 ]
 

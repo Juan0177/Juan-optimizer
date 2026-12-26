@@ -10,19 +10,26 @@ import {
   rotationWords,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { RotationMove } from './rotationCandidate'
 import {
-  countAdjacentSameMember,
   fieldHits,
   hasBurst,
-  holdsSkill,
   isBurstWord,
+  melee,
   memberWords,
-  normalStringLength,
+  teamPlunges,
 } from './rotationEdits'
+import {
+  holdsSkill,
+  normalStringLength,
+  skillPlunges,
+  skillTurns,
+  TURN_SECONDS,
+  wholeSkills,
+} from './rotationKit'
 import { plainBurst } from './rotationMacroEdits'
 import { rewriteBurstWord } from './rotationScenarios'
-import { repeatOf, roughSeconds } from './rotationWordParts'
+import { repeatOf, roughSeconds, visitText } from './rotationWordParts'
+import { wrapped } from './rotationWriting'
 
 /*
  * The rotations a search starts from with nothing written: each member's usual visits to the field,
@@ -35,8 +42,10 @@ export interface RotationParts {
   members: readonly RotationMember[]
   /** Each support's visits, the usual one first */
   visits: ReadonlyMap<CharacterKey, readonly RotationWordStep[]>
-  /** The main DPS's turns as its templates write them */
+  /** The main DPS's turns as its templates write them, and of plunges in a team for those */
   turns: readonly RotationWordStep[]
+  /** Its turns with its Skill whenever that is ready again, each ended in several ways */
+  skilled: readonly (readonly RotationWordStep[])[]
   /** What else its turn may start with, the usual one first… */
   leads: readonly RotationWordStep[]
   /** …and go on with: its kit's combos, each for about as long */
@@ -49,16 +58,18 @@ const HELD_VISITS = ['hE Q', 'hE']
 /** What the main DPS's turn starts with, before its combo, the usual one first */
 const LEADS = ['E Q', 'Q E', 'E', 'Q']
 const HELD_LEAD = 'hE Q'
-/** A main DPS's turn made of its kit's combos lasts about this long, seconds */
-const TURN_SECONDS = 11
-const MOST_REPEATS = 20
+/** A melee main DPS's combo in a team with a plunger's buff, as Xiao's template writes it */
+const PLUNGE = 'J HP[collision]'
+/** The most times a combo is repeated */
+export const MOST_REPEATS = 20
 
 const isSkill = (word: string) => /^[th]?E(?![a-z])/i.test(word)
-/** A Skill or Burst: what a visit to the field is for */
-const isLead = (word: string) => isSkill(word) || /^Q(?![a-z])/i.test(word)
+/** A visit with its member's Skills played to their end ("E Q": Gaming's "E P Q") */
+const whole = (characterKey: CharacterKey, visit: string) =>
+  wholeSkills(characterKey, visit.split(' ')).join(' ')
 
 const bySteps = (steps: readonly RotationWordStep[]) =>
-  steps.map((s) => `${s.characterKey} ${s.words.join(' ')}`).join(' > ')
+  steps.map(visitText).join(' > ')
 
 /** Things in the order of how many there are of each, the most first (`key`: what tells them apart) */
 function mostCommon<T>(items: readonly T[], key: (item: T) => string): T[] {
@@ -116,15 +127,16 @@ function templateVisits(
 
 /**
  * The combos any kit may repeat on the field: its Normal Attack strings and Charged Attacks, the
- * usual ones first
+ * usual ones first, and its plunges in a team they are worth it in (`plunges`)
  */
-function combos(characterKey: CharacterKey): string[] {
+function combos(characterKey: CharacterKey, plunges: boolean): string[] {
   const length = normalStringLength(characterKey)
   const kit = kitModels[characterKey]
   const strings = (...hits: number[]) => hits.filter((n) => n <= length)
   return [
     ...new Set([
       `N${length} D`,
+      ...(plunges ? [PLUNGE] : []),
       `N${Math.min(3, length)} CA`,
       'N1 CA',
       ...(!kit || chargeFollows(kit) === 'nothing' ? ['CA'] : []),
@@ -160,7 +172,7 @@ export function rotationParts(
         once(
           [
             ...templateVisits(characterKey, templates),
-            ...PLAIN_VISITS,
+            ...PLAIN_VISITS.map((own) => whole(characterKey, own)),
             ...(holdsSkill(characterKey) ? HELD_VISITS : []),
           ].flatMap((words) => visit(characterKey, words))
         )
@@ -171,7 +183,20 @@ export function rotationParts(
       const steps = firstRotation(t)
       return steps[mainTurn(steps, main)] ?? []
     })
-  const left = TURN_SECONDS - roughSeconds(LEADS[0].split(' '))
+  const plunges = teamPlunges(members) && melee(main) && !skillPlunges(main)
+  const own = combos(main, plunges)
+  const team = members.map((m) => m.characterKey)
+  // (its Skill after any attack of its longest string, or after whole combos)
+  const usual = LEADS.map((lead) => whole(main, lead))
+  const skilled = usual
+    .filter((lead) => lead.split(' ').some(isSkill))
+    .flatMap((lead) => [
+      skillTurns(main, team, lead, own[0], true) ?? [],
+      ...own
+        .filter((combo) => !combo.endsWith(' D'))
+        .map((combo) => skillTurns(main, team, lead, combo, false) ?? []),
+    ])
+  const left = TURN_SECONDS - roughSeconds(usual[0].split(' '))
   const repeated = (combo: string) => {
     const times = Math.round(left / roughSeconds(combo.split(' ')))
     return times > 1 ? `${Math.min(MOST_REPEATS, times)}[${combo}]` : combo
@@ -180,13 +205,19 @@ export function rotationParts(
     main,
     members,
     visits,
-    turns: once(written.flatMap((s) => visit(main, s.words))),
+    turns: once([
+      ...written.flatMap((s) => visit(main, s.words)),
+      ...(plunges ? visit(main, `${usual[0]} ${repeated(PLUNGE)}`) : []),
+    ]),
+    skilled: skilled
+      .map((ways) => once(ways.flatMap((words) => visit(main, wrapped(words)))))
+      .filter((ways) => ways.length),
     leads: once(
-      [...LEADS, ...(holdsSkill(main) ? [HELD_LEAD] : [])].flatMap((lead) =>
+      [...usual, ...(holdsSkill(main) ? [HELD_LEAD] : [])].flatMap((lead) =>
         visit(main, lead)
       )
     ),
-    combos: once(combos(main).flatMap((combo) => visit(main, repeated(combo)))),
+    combos: once(own.flatMap((combo) => visit(main, repeated(combo)))),
   }
 }
 
@@ -253,7 +284,7 @@ export function withFewerBursts(
     step.words.length
       ? [step]
       : steps[i].words.length && !memberWords(eased, step.characterKey).length
-        ? [{ ...step, words: ['E'] }]
+        ? [{ ...step, words: wholeSkills(step.characterKey, ['E']) }]
         : []
   )
   return steps[steps.length - 1]?.words.length ? joined(played) : looped(played)
@@ -299,14 +330,15 @@ function asTeamPlays(
 
 /**
  * The rotations a search starts from for a team with nothing written: its main DPS's templates as
- * this team plays them, and its turns after the supports' usual visits: the templates', and each
- * lead with each combo
+ * this team plays them, and its turns after the supports' usual visits: the templates', those with
+ * its Skill whenever it is ready, and each lead with each combo. One that may end in several ways
+ * is one start with all of them, the usual one first.
  */
 export function startRotations(
   parts: RotationParts,
   templates: readonly RotationTemplate[] = rotationTemplates
-): RotationWordStep[][] {
-  const { main, visits, turns, leads, combos } = parts
+): RotationWordStep[][][] {
+  const { main, visits, turns, skilled, leads, combos } = parts
   const supports = [...visits.values()].map(([usual]) => usual)
   const played = leads.flatMap((lead) =>
     combos.map((combo) => ({
@@ -317,18 +349,14 @@ export function startRotations(
   const starts = [
     ...templates
       .filter((t) => t.characterKey === main)
-      .flatMap((t) => asTeamPlays(t, parts)),
-    ...[...turns, ...played].map((turn) => looped([...supports, turn])),
+      .flatMap((t) => asTeamPlays(t, parts).map((steps) => [steps])),
+    ...[
+      ...turns.map((turn) => [turn]),
+      ...skilled,
+      ...played.map((turn) => [turn]),
+    ].map((ways) => ways.map((turn) => looped([...supports, turn]))),
   ]
-  return [...new Map(starts.map((s) => [bySteps(s), s])).values()]
-}
-
-/** A repeated group this many times more or fewer (once more or less is an edit of its own) */
-const REPEAT_STEPS = [-4, -3, -2, 2, 3, 4]
-/** How many Skills and Bursts a visit starts with */
-const leadLength = (words: readonly string[]) => {
-  const at = words.findIndex((word) => !isLead(word))
-  return at < 0 ? words.length : at
+  return [...new Map(starts.map((ways) => [bySteps(ways[0]), ways])).values()]
 }
 
 /** Where the main DPS plays its turn: its visit with the most field hits (-1: it has none) */
@@ -371,145 +399,4 @@ export function mainCombo(
       (combo) => combo
     )[0] ?? ''
   )
-}
-
-/**
- * A rotation with the main DPS's turn of another in place of its own: the whole of it, and only
- * what follows its Skill and Burst
- */
-export function withTurnOf(
-  steps: readonly RotationWordStep[],
-  other: readonly RotationWordStep[],
-  main: CharacterKey
-): RotationWordStep[][] {
-  const [at, from] = [mainTurn(steps, main), mainTurn(other, main)]
-  if (at < 0 || from < 0) return []
-  const [own, turn] = [steps[at].words, other[from].words]
-  return [
-    turn,
-    [...own.slice(0, leadLength(own)), ...turn.slice(leadLength(turn))],
-  ].map((words) => steps.map((s, i) => (i === at ? { ...s, words } : s)))
-}
-
-/**
- * The rotations a whole visit away: a support's played as another of its visits, the main DPS's
- * turn as another of its turns or with another lead or combo, a visit in two (a support's Skill
- * sooner and its Burst later, the main DPS's first Skill before the supports), two of one member's
- * as one, a repeated combo a few times more or fewer
- */
-export function partMoves(
-  steps: readonly RotationWordStep[],
-  { main, visits, turns, leads, combos }: RotationParts
-): RotationMove[] {
-  const loops = !steps[steps.length - 1]?.words.length
-  const movable = steps.slice(0, loops ? -1 : undefined)
-  const moves: RotationMove[] = []
-  const push = (sort: string, place: string, next: RotationWordStep[]) => {
-    const own = loops ? looped(next) : next
-    if (
-      countAdjacentSameMember(own, loops) <=
-      countAdjacentSameMember(steps, loops)
-    )
-      moves.push({ steps: own, sort, place })
-  }
-  const withWords = (i: number, words: string[]) =>
-    movable.map((s, j) => (j === i ? { ...s, words } : s))
-  const longest = mainTurn(movable, main)
-  movable.forEach(({ characterKey, words }, i) => {
-    const elsewhere = hasBurst(
-      movable.flatMap((s, j) =>
-        j !== i && s.characterKey === characterKey ? s.words : []
-      )
-    )
-    const isTurn = i === longest
-    const others =
-      characterKey !== main
-        ? (visits.get(characterKey) ?? [])
-        : isTurn
-          ? turns
-          : []
-    for (const other of others)
-      if (
-        other.words.join(' ') !== words.join(' ') &&
-        !(elsewhere && hasBurst(other.words))
-      )
-        push(isTurn ? 'turn' : 'visit', characterKey, withWords(i, other.words))
-    words.forEach((word, j) => {
-      const group = repeatOf(word)
-      if (!group) return
-      for (const more of REPEAT_STEPS) {
-        const times = group.times + more
-        if (times < 2 || times > MOST_REPEATS) continue
-        push(
-          'repeats',
-          characterKey,
-          withWords(i, [
-            ...words.slice(0, j),
-            `${times}[${group.inner}]`,
-            ...words.slice(j + 1),
-          ])
-        )
-      }
-    })
-  })
-  const without = (i: number) => movable.filter((_, j) => j !== i)
-  if (longest >= 0) {
-    const { words } = movable[longest]
-    const cut = leadLength(words)
-    const usesBurst = hasBurst(
-      movable.flatMap((s, i) =>
-        i !== longest && s.characterKey === main ? s.words : []
-      )
-    )
-    for (const lead of leads)
-      if (!(usesBurst && hasBurst(lead.words)))
-        push(
-          'lead',
-          main,
-          withWords(longest, [...lead.words, ...words.slice(cut)])
-        )
-    for (const combo of combos)
-      push(
-        'combo',
-        main,
-        withWords(longest, [...words.slice(0, cut), ...combo.words])
-      )
-  }
-  movable.forEach((step, i) => {
-    const { characterKey, words } = step
-    // (the main DPS's turn itself stays whole: only its first Skill or Burst is played sooner)
-    const most = characterKey === main ? leadLength(words) : words.length - 1
-    for (let cut = 1; cut <= Math.min(most, words.length - 1); cut++) {
-      const [head, tail] = [words.slice(0, cut), words.slice(cut)]
-      const sort = characterKey === main ? 'sooner' : 'split'
-      if (sort === 'split' && !(head.some(isLead) && tail.some(isLead)))
-        continue
-      for (let at = 0; at <= movable.length; at++) {
-        if (at === i || at === i + 1) continue
-        const sooner = withWords(i, tail)
-        sooner.splice(at, 0, { ...step, words: head })
-        push(sort, characterKey, sooner)
-        if (sort === 'sooner') continue
-        const later = withWords(i, head)
-        later.splice(at, 0, { ...step, words: tail })
-        push(sort, characterKey, later)
-      }
-    }
-    movable.forEach((other, j) => {
-      if (j <= i || other.characterKey !== characterKey) return
-      const joined = [...words, ...other.words]
-      push(
-        'join',
-        characterKey,
-        withWords(j, joined).filter((_, k) => k !== i)
-      )
-      if (characterKey !== main)
-        push(
-          'join',
-          characterKey,
-          without(j).map((s, k) => (k === i ? { ...s, words: joined } : s))
-        )
-    })
-  })
-  return moves
 }

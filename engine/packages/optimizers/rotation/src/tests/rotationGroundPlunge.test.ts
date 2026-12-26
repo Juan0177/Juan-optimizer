@@ -89,6 +89,8 @@ describe('a search with a member that plunges', () => {
     expect(best.filter((c) => grounded(c, members)).map((c) => c.text)).toEqual(
       []
     )
-    expect(plays.some((p) => grounded(p, members))).toBe(true)
+    // (next to none are even played: that would take time from the others)
+    const tried = plays.filter((p) => grounded(p, members))
+    expect(tried.length).toBeLessThan(plays.length / 50)
   })
 })

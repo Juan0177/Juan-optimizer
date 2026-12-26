@@ -1,4 +1,6 @@
 import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
+import { actionWords, repeatOf } from './rotationWordParts'
+import { wrapped } from './rotationWriting'
 
 /*
  * Two changes of one rotation put together: what a search found out about a change is worth trying
@@ -17,6 +19,23 @@ const same = (a: readonly string[], b: readonly string[]) =>
 
 /** The changes that make `b` of `a`, the fewest (by their longest common subsequence) */
 export function changesTo<T>(a: readonly T[], b: readonly T[]): Change<T>[] {
+  // (most differ in a word or two: what they start and end with is quickly told)
+  const most = Math.min(a.length, b.length)
+  let head = 0
+  while (head < most && a[head] === b[head]) head++
+  let tail = 0
+  while (
+    tail < most - head &&
+    a[a.length - 1 - tail] === b[b.length - 1 - tail]
+  )
+    tail++
+  return coreChanges(
+    a.slice(head, a.length - tail),
+    b.slice(head, b.length - tail)
+  ).map(({ from, to, as }) => ({ from: from + head, to: to + head, as }))
+}
+
+function coreChanges<T>(a: readonly T[], b: readonly T[]): Change<T>[] {
   const n = a.length
   const m = b.length
   const common = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1))
@@ -46,16 +65,30 @@ export function changesTo<T>(a: readonly T[], b: readonly T[]): Change<T>[] {
   return changes
 }
 
-/** `base` with what `a` and what `b` change of it; undefined where they change the same place */
+/**
+ * `base` with what `a` and what `b` change of it; undefined where they change the same place,
+ * unless `both` makes one of what each has in place of the same items
+ */
 function mergeLists<T>(
   base: readonly T[],
   a: readonly T[],
-  b: readonly T[]
+  b: readonly T[],
+  both?: (was: T[], a: T[], b: T[]) => T[] | undefined
 ): T[] | undefined {
-  const changes = [
+  const changes: (Change<T> & { by: string })[] = []
+  for (const change of [
     ...changesTo(base, a).map((c) => ({ ...c, by: 'a' })),
     ...changesTo(base, b).map((c) => ({ ...c, by: 'b' })),
-  ].sort((x, y) => x.from - y.from || x.to - y.to)
+  ].sort((x, y) => x.from - y.from || x.to - y.to)) {
+    const { from, to, by } = change
+    const last = changes[changes.length - 1]
+    if (last && last.by !== by && last.from === from && last.to === to) {
+      const [ofA, ofB] = by === 'b' ? [last, change] : [change, last]
+      const as = to > from && both?.(base.slice(from, to), ofA.as, ofB.as)
+      if (!as) return undefined
+      changes[changes.length - 1] = { from, to, as, by: 'both' }
+    } else changes.push(change)
+  }
   const merged: T[] = []
   let at = 0
   let last: (typeof changes)[number] | undefined
@@ -63,12 +96,51 @@ function mergeLists<T>(
     if (change.from < at) return undefined
     // (both put something at the same place: which goes first is anyone's guess)
     if (last && last.by !== change.by && change.from === last.from)
-      if (change.to === last.to || last.from === last.to) return undefined
+      return undefined
     merged.push(...base.slice(at, change.from), ...change.as)
     at = change.to
     last = change
   }
   return [...merged, ...base.slice(at)]
+}
+
+/**
+ * A repeated combo that two changes make something else of: repeated more or less often by one with
+ * the words of the other, else both, copy by copy
+ */
+function mergeGroups(was: string[], a: string[], b: string[]) {
+  const [group, inA, inB] = [was, a, b].map((words) =>
+    words.length === 1 ? repeatOf(words[0]) : undefined
+  )
+  if (group && inA && inB) {
+    const isRepeats = [inA, inB].map((own) => own.inner === group.inner)
+    if (isRepeats.every(Boolean)) return undefined
+    if (isRepeats[0] && inB.times === group.times)
+      return [`${inA.times}[${inB.inner}]`]
+    if (isRepeats[1] && inA.times === group.times)
+      return [`${inB.times}[${inA.inner}]`]
+  }
+  return mergeLists(actionWords(was), actionWords(a), actionWords(b))
+}
+
+/** A visit's words with two changes of them, wherever in a repeated combo they are */
+function mergeWords(
+  base: readonly string[],
+  a: readonly string[],
+  b: readonly string[]
+): string[] | undefined {
+  let clash = false
+  const words =
+    mergeLists(base, a, b, (...parts) => {
+      const both = mergeGroups(...parts)
+      clash ||= !both
+      return both
+    }) ??
+    (clash
+      ? undefined
+      : mergeLists(actionWords(base), actionWords(a), actionWords(b)))
+  const merged = words && wrapped(words)
+  return merged && !same(merged, wrapped(base)) ? merged : undefined
 }
 
 const loopsBack = (steps: readonly RotationWordStep[]) =>
@@ -120,13 +192,13 @@ export function mergeRotations(
       merged.push(own)
       continue
     }
-    const words = same(x.words, step.words)
-      ? y.words
-      : same(y.words, step.words) || same(x.words, y.words)
-        ? x.words
-        : mergeLists(step.words, x.words, y.words)
-    if (!words?.length) return undefined
-    merged.push({ ...step, words })
+    if (same(x.words, step.words)) merged.push(y)
+    else if (same(y.words, step.words) || same(x.words, y.words)) merged.push(x)
+    else {
+      const words = mergeWords(step.words, x.words, y.words)
+      if (!words?.length) return undefined
+      merged.push({ ...step, words })
+    }
   }
   const [{ characterKey, name }] = merged
   return loopsBack(base)

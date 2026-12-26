@@ -15,6 +15,7 @@ import {
   it,
   vi,
 } from 'vitest'
+import type { RotationPlayOptions } from '../rotationSearchScore'
 
 const plays = vi.hoisted(() => [] as Partial<KqmReplayInput>[])
 vi.mock('@genshin-optimizer/engine/team', async (importOriginal) => {
@@ -73,7 +74,7 @@ describe('the plays a rotation search scores a rotation with', () => {
   let teamOpt: TeamOpt
   let teamId = ''
   let result: KqmResult
-  const score = (text: string) =>
+  const score = (text: string, options: RotationPlayOptions = {}) =>
     m.rotationScorer(
       database,
       m.kqmRotationSearchSetup(database, teamId, 'F', names, teamOpt, result, {
@@ -81,7 +82,7 @@ describe('the plays a rotation search scores a rotation with', () => {
         timing: m.parseTiming(null),
         frameData: m.parseFrameData(null),
       })
-    )(text)
+    )(text, options)
   beforeAll(async () => {
     database = new m.ArtCharDatabase(1, new m.SandboxStorage({}))
     teamOpt = kqmSettings()
@@ -128,6 +129,24 @@ describe('the plays a rotation search scores a rotation with', () => {
     )
     expect(plays).toHaveLength(2)
     expect(plays[1].burstEvery).toMatchObject({ Bennett: 2 })
+  })
+
+  it('plays a search’s try with an optional Burst once, at the cadence that comes of it', () => {
+    const text = 'Bennett E Q? -> Xiangling Q E 9[N4 D]'
+    const measured = score(text)
+    plays.length = 0
+    expect(score(text, { likely: true })).toEqual(measured)
+    expect(plays).toHaveLength(1)
+    expect(plays[0].burstEvery).toEqual({ Bennett: 2 })
+  })
+
+  it('…and as any other where another comes of it (too short for its cooldown)', () => {
+    const text = 'Bennett E Q? -> Xiangling E N1'
+    const measured = score(text)
+    const count = plays.length
+    plays.length = 0
+    expect(score(text, { likely: true })).toEqual(measured)
+    expect(plays).toHaveLength(1 + count)
   })
 
   it('leaves out the kits’ meters, which only timelines show', () => {

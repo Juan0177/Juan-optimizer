@@ -25,6 +25,12 @@ const isSkillWord = (word: string, characterKey: CharacterKey) => {
   )
 }
 
+/** What the main DPS may play in place of a Burst it has no Energy for, of the words it may get */
+export const burstFillers = (words: readonly string[]) => [
+  ...words.filter((w) => /^N[1-6]$/i.test(w)),
+  ...(words.includes('CA') ? [1, 2, 3].map((n) => `[N${n} CA]`) : []),
+]
+
 /** A word that is one plain Burst, its settings kept ("Q", "Q[movement=4]") */
 export const plainBurst = (word: string, characterKey: CharacterKey) => {
   const actions = wordActions([word], characterKey)
@@ -71,13 +77,16 @@ function tidy(
 /**
  * Each member's Burst cadence another way: "Q" used only when ready ("Q?", as often as the
  * rotation plays it), left out (a step that was only it with it), "Q?" every rotation, and
- * for the carry "Q?" with its Normal Attack in the rotations without it. Members whose cadence is
- * set by hand (`fixed`) are left as they are: the tab plays theirs whatever is written.
+ * for the carry "Q?" with each of its `fillers` in the rotations without it. Members whose cadence
+ * is set by hand (`fixed`) are left as they are: the tab plays theirs whatever is written.
  */
 export function cadenceMoves(
   steps: readonly RotationWordStep[],
   carry: CharacterKey | undefined,
-  fixed: readonly CharacterKey[] = []
+  fixed: readonly CharacterKey[] = [],
+  fillers: readonly string[] = burstFillers(
+    carry ? memberWords(steps, carry) : []
+  )
 ): RotationWordStep[][] {
   const loops = !steps[steps.length - 1]?.words.length
   const out: RotationWordStep[][] = []
@@ -104,19 +113,16 @@ export function cadenceMoves(
         cadence: 0,
         own: true,
       })
-      if (isOptionalBurst(word)) {
-        push(withWords(replaced(always)))
-        push(withWords(replaced(without)))
-        return
-      }
-      if (plainBurst(word, step.characterKey))
-        push(withWords(replaced([`${word}?`])))
+      const [burst] = always
+      const isPlain =
+        always.length === 1 && plainBurst(burst, step.characterKey)
+      if (isOptionalBurst(word)) push(withWords(replaced(always)))
+      else if (isPlain) push(withWords(replaced([`${burst}?`])))
       push(withWords(replaced(without)))
-      const normal =
-        step.characterKey === carry && plainBurst(word, carry)
-          ? memberWords(steps, carry).find((w) => /^N[1-6]$/i.test(w))
-          : undefined
-      if (normal) push(withWords(replaced([`${word}?/${normal}`])))
+      if (step.characterKey === carry && isPlain)
+        for (const filler of fillers)
+          if (word !== `${burst}?/${filler}`)
+            push(withWords(replaced([`${burst}?/${filler}`])))
     })
   })
   return out
@@ -197,11 +203,16 @@ export function buffOrderMove(
   return tidy(steps, [...sorted, ...steps.slice(movable.length)], loops)
 }
 
-/** A Skill a rotation waits for (`stalls`) used only when ready ("E?") instead */
+/**
+ * A Skill a rotation waits for (`stalls`) used only when ready ("E?"), or in turn with its member's
+ * Burst where that `mayTakeTurns` ("E?/Q": Fischl's Oz comes of either)
+ */
 export function stallMoves(
   steps: readonly RotationWordStep[],
-  stalls: RotationDiagnostics['stalls']
+  stalls: RotationDiagnostics['stalls'],
+  mayTakeTurns = false
 ): RotationWordStep[][] {
+  const loops = !steps[steps.length - 1]?.words.length
   const out: RotationWordStep[][] = []
   for (const { characterKey, action } of stalls.slice(0, DIAGNOSED)) {
     // (one already used only when ready, "E?" or "E!", is not waited for)
@@ -211,17 +222,27 @@ export function stallMoves(
       wordActions([action], characterKey)[0].optional
     )
       continue
+    const isBurst = (word: string) => plainBurst(word, characterKey)
+    const burst = memberWords(steps, characterKey).find(isBurst) ?? 'Q'
     steps.forEach((step, i) => {
       if (step.characterKey !== characterKey) return
       const j = step.words.indexOf(action)
       if (j < 0) return
-      out.push(
+      const withSkill = (as: string) =>
         steps.map((s, k) =>
           k === i
-            ? { ...s, words: s.words.map((w, l) => (l === j ? `${w}?` : w)) }
+            ? { ...s, words: s.words.map((w, l) => (l === j ? as : w)) }
             : s
         )
-      )
+      out.push(withSkill(`${action}?`))
+      if (!mayTakeTurns) return
+      const inTurn = withSkill(`${action}?/${burst}`).flatMap((s) => {
+        if (s.characterKey !== characterKey || !s.words.length) return [s]
+        const words = s.words.filter((w) => !isBurst(w))
+        return words.length ? [{ ...s, words }] : []
+      })
+      const tidied = tidy(steps, inTurn, loops)
+      if (tidied) out.push(tidied)
     })
   }
   return out
@@ -237,12 +258,14 @@ export function macroEdits(
   steps: readonly RotationWordStep[],
   diagnostics: RotationDiagnostics,
   kinds: RotationEditKinds,
-  fixedCadence: readonly CharacterKey[] = []
+  fixedCadence: readonly CharacterKey[] = [],
+  /** What the carry may play in place of its Burst (`burstFillers`) */
+  fillers?: readonly string[]
 ): RotationWordStep[][] {
   const out: RotationWordStep[][] = []
   if (kinds.cadence) {
     const costly = diagnostics.costlyBursts.map((b) => b.characterKey)
-    const moves = cadenceMoves(steps, diagnostics.carry, fixedCadence)
+    const moves = cadenceMoves(steps, diagnostics.carry, fixedCadence, fillers)
     const touchesCostly = (move: readonly RotationWordStep[]) =>
       steps.some(
         (step, i) =>
@@ -259,6 +282,7 @@ export function macroEdits(
     const ordered = buffOrderMove(steps, diagnostics.buffOrder)
     if (ordered) out.push(ordered)
   }
-  if (kinds.actions) out.push(...stallMoves(steps, diagnostics.stalls))
+  if (kinds.actions)
+    out.push(...stallMoves(steps, diagnostics.stalls, kinds.cadence))
   return out
 }

@@ -26,6 +26,7 @@ import type {
 import {
   buildDamage,
   measuredEnergy,
+  measuresItself,
   rotationCalculation,
   tabStartsWithoutEnergy,
   teamOptMembers,
@@ -141,13 +142,35 @@ export interface RotationPlayOptions {
   least?: number
   /** Samples of members with random effects, at most (default: the tab's own number) */
   samples?: number
+  /**
+   * With a Burst used only when ready, it is played at the cadence that most likely comes of it
+   * first, and kept if it agrees: one play instead of two or more (a search's many tries)
+   */
+  likely?: boolean
 }
 
-/** Whether a rotation has a Burst used only when ready: its play measures how often that is */
-const hasOptionalBurst = (text: string, names: readonly RotationMember[]) =>
-  parseRotation(text, names).steps.some((s) =>
-    burstUses(s.actions).some((b) => b.optional)
+/**
+ * The cadence a rotation's play most likely measures, undefined where it has no Burst used only
+ * when ready to measure one of: a member's only Burst, never skipped, counts every 2nd rotation
+ * (`copyBurstCadence`); with others beside it, every one
+ */
+function likelyCadence(
+  text: string,
+  names: readonly RotationMember[]
+): Cadence | undefined {
+  const bursts = new Map<CharacterKey, boolean[]>()
+  for (const { characterKey, actions } of parseRotation(text, names).steps)
+    bursts.set(characterKey, [
+      ...(bursts.get(characterKey) ?? []),
+      ...burstUses(actions).map((b) => b.optional),
+    ])
+  if (![...bursts.values()].flat().includes(true)) return undefined
+  return Object.fromEntries(
+    [...bursts].flatMap(([k, optional]) =>
+      optional.length === 1 && optional[0] ? [[k, 2]] : []
+    )
   )
+}
 
 /**
  * A rotation search's player: a written rotation played as the KQM tab plays it, with the
@@ -203,6 +226,7 @@ export function rotationScorer(
       rotations,
       least,
       samples,
+      likely,
     }: RotationPlayOptions = {}
   ): RotationScore | undefined => {
     if (damageOf.kept() + calculate.kept() > kept) {
@@ -295,12 +319,21 @@ export function rotationScorer(
         rotationTime: energyTime,
       }
     }
+    const expected = cadenceFromCalculator
+      ? likelyCadence(text, names)
+      : undefined
+    const playLikely = (at: Cadence) => {
+      const own = playAt(at, true)
+      return own.dealt?.low || measuresItself(keys, own.energy, at, handSet)
+        ? own
+        : undefined
+    }
     // (only an optional Burst has a cadence to measure, any other rotation is played as set: which
     // of its plays is kept is known by their Energy)
-    const played =
-      cadenceFromCalculator && hasOptionalBurst(text, names)
-        ? measuredEnergy(keys, (at) => playAt(at ?? {}, false), handSet)
-        : playAt(cadenceFromCalculator ? handSet : undefined, true)
+    const played = expected
+      ? ((likely ? playLikely({ ...expected, ...handSet }) : undefined) ??
+        measuredEnergy(keys, (at) => playAt(at ?? {}, false), handSet))
+      : playAt(cadenceFromCalculator ? handSet : undefined, true)
     const time = played?.rotationTime
     const exactTime = played?.exactTime ?? time
     if (!played || !time || !exactTime) return undefined

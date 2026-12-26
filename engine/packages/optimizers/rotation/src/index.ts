@@ -20,13 +20,14 @@ export { samePlay } from './rotationCandidate'
 export type { ClimbThread } from './rotationClimbHost'
 export { climbThread } from './rotationClimbHost'
 export type { RotationChange } from './rotationDiversity'
-export { planKey, plansFirst, rotationChanges } from './rotationDiversity'
-export type { RotationEditKinds } from './rotationEdits'
 export {
-  allRotationEdits,
-  holdsSkill,
-  mainMember,
-} from './rotationEdits'
+  burstModeOf,
+  planKey,
+  plansFirst,
+  rotationChanges,
+} from './rotationDiversity'
+export type { RotationEditKinds } from './rotationEdits'
+export { allRotationEdits, mainMember } from './rotationEdits'
 export type { FightScore } from './rotationFightObjective'
 export { fightObjective } from './rotationFightObjective'
 export type { FightStart, OpenerParts, OpenerPlay } from './rotationFirst'
@@ -39,6 +40,7 @@ export {
 } from './rotationFirst'
 export type { FirstRotation } from './rotationFirstSearch'
 export { searchFirstRotation } from './rotationFirstSearch'
+export { holdsSkill } from './rotationKit'
 export { loopKey } from './rotationLoop'
 export type { PlayedAtSwaps, RotationObjective } from './rotationPlayed'
 export { fromItsSetup, playedAtSwaps } from './rotationPlayed'

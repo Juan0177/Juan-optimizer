@@ -169,6 +169,21 @@ describe('the moves a diagnosis suggests', () => {
       'Bennett E? Q -> Xiangling Q E -> Kazuha E P -> HuTao E 3[N2 CA] Q -> Bennett',
     ])
   })
+  it('…or in turn with its Burst, which it then has nowhere else', () => {
+    const stalls = [
+      { characterKey: 'Bennett' as const, action: 'E', seconds: 1 },
+    ]
+    expect(texts(stallMoves(seed, stalls, true))).toEqual([
+      'Bennett E? Q -> Xiangling Q E -> Kazuha E P -> HuTao E 3[N2 CA] Q -> Bennett',
+      'Bennett E?/Q -> Xiangling Q E -> Kazuha E P -> HuTao E 3[N2 CA] Q -> Bennett',
+    ])
+    const apart = words(
+      'Bennett E -> Xiangling Q E -> Bennett Q -> HuTao E 3[N2 CA] Q -> Bennett'
+    )
+    expect(texts(stallMoves(apart, stalls, true))).toContain(
+      'Bennett E?/Q -> Xiangling Q E -> HuTao E 3[N2 CA] Q -> Bennett'
+    )
+  })
 })
 
 describe('a kit’s two-action word', () => {

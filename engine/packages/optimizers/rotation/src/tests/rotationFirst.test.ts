@@ -42,6 +42,11 @@ describe('a rotation’s first round', () => {
     expect(wordsRotationText(withoutBursts(own, ['Danica']))).toBe(
       'Danica E Q N1 E E -> Bennett E N1'
     )
+    // (…not one its Normal Attacks make ready)
+    const filled = words('Danica E Q N4 E 2[N2 E] -> Bennett E Q -> Danica')
+    expect(wordsRotationText(withoutBursts(filled))).toBe(
+      'Danica E N4 E 2[N2 E] -> Bennett E'
+    )
   })
   it('is worked out for a rotation that needs one, and only then', () => {
     const opener = (text: string, start: Partial<FightStart> = {}) =>

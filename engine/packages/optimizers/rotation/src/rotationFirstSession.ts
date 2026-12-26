@@ -22,8 +22,9 @@ import {
   withoutLoopBack,
 } from './rotationFirst'
 import { moveSort } from './rotationMoves'
+import { partMoves } from './rotationPartMoves'
 import type { ErPrice } from './rotationSearchEr'
-import { partMoves, rotationParts } from './rotationStarts'
+import { rotationParts } from './rotationStarts'
 import { rotationWorth } from './rotationWorth'
 
 /** What a search for a rotation's first round works with: plain data, so a worker gets it as is */
@@ -128,9 +129,9 @@ export class FirstRotationSession {
           ),
         ],
       },
-      firstRotationStarts(this.loop, start, members, given).filter(
-        (steps) => !setupOnly || allowed(steps)
-      )
+      firstRotationStarts(this.loop, start, members, given)
+        .filter((steps) => !setupOnly || allowed(steps))
+        .map((steps) => [steps])
     )
     // (with no Energy the rotation's own Bursts are not there to be played first)
     this.first = start.zeroEnergy ? [] : [{ text: '', swapOffset: 0 }]

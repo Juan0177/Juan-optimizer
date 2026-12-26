@@ -1,8 +1,9 @@
 import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
 import { wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { RotationScore } from './rotationCandidate'
-import type { ClimbPlay, ClimbRules, PlayedRotation } from './rotationClimb'
+import type { ClimbPlay, ClimbRules } from './rotationClimb'
 import { CHECKED_OFFSETS } from './rotationClimb'
+import type { PlayedRotation } from './rotationClimbNodes'
 import { loopKey, setupFirst } from './rotationLoop'
 
 /** Written from its setup, a rotation is the same one if it is worth this share of it at least */

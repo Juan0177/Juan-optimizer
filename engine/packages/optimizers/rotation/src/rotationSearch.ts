@@ -74,7 +74,7 @@ export async function runClimb({
     got: Promise<void>
   }
   const until = typeof deadline === 'function' ? deadline : () => deadline
-  const out: Out[] = []
+  let out: Out[] = []
   const send = (asked: ClimbPlay) => {
     const own: Out = {
       play: asked,
@@ -124,13 +124,13 @@ export async function runClimb({
         turn = []
         continue
       }
-      await out[0].got
-      turn = []
-      while (out[0]?.done) {
-        const { play, score } = out.shift()!
-        turn.push({ play, score })
-        played++
-      }
+      // (as they come: one that takes long would hold up what the others are given next)
+      await Promise.race(out.map(({ got }) => got))
+      turn = out.flatMap(({ play, score, done }) =>
+        done ? [{ play, score }] : []
+      )
+      out = out.filter(({ done }) => !done)
+      played += turn.length
     }
   } finally {
     climb.release()
@@ -142,16 +142,18 @@ export async function runClimb({
  * Searches rotations for a team from the ones of `job`, until `deadline` (or `plays` of them): each
  * play goes to the change that promises most (`RotationClimb`), and is judged by its DPS with
  * builds that fund the Energy it needs. The best few are played at other swap times at the end, so
- * none wins by a frame.
+ * none wins by a frame. `goesOn`: from the search before it on the same `thread`, with other builds.
  */
 export async function searchRotations({
   job,
+  goesOn,
   player,
   objective,
   thread,
   ...options
 }: ClimbOptions & {
   job: RotationSearchJob
+  goesOn?: boolean
   player: Pick<RotationSearchPlayer, 'play' | 'threads'>
   /** What a play is worth instead of its DPS (`fightObjective`); undefined: its DPS */
   objective?: (score: RotationScore) => number | undefined
@@ -163,12 +165,18 @@ export async function searchRotations({
     return await runClimb({
       ...options,
       climb: own.start(
-        { rotations: { ...job, objective: !!objective } },
+        { rotations: { ...job, objective: !!objective }, goesOn },
         playsOut(player)
       ),
       line: () => playsOut(player),
       play: async ({ text, swapOffset, least }) => {
-        const score = await player.play({ text, swapOffset, least, samples: 1 })
+        const score = await player.play({
+          text,
+          swapOffset,
+          least,
+          samples: 1,
+          likely: true,
+        })
         return (
           score && {
             ...score,

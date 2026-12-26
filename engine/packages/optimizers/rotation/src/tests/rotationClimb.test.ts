@@ -2,7 +2,7 @@ import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { RotationScore } from '../rotationCandidate'
-import type { ClimbPlay, ClimbRules } from '../rotationClimb'
+import type { ClimbPlay, ClimbRules, Learned } from '../rotationClimb'
 import { CHECKED_OFFSETS, RotationClimb } from '../rotationClimb'
 import { fieldHits, rotationEdits } from '../rotationEdits'
 import { expectedGain, Promises, SortGains } from '../rotationGains'
@@ -179,58 +179,61 @@ describe('what a change is expected to gain', () => {
   })
 })
 
-describe('a climb', () => {
-  const scoreOf = (dps: number): RotationScore => ({
-    dps,
-    time: 20,
-    er: {},
-    warnings: [],
-  })
-  const vocabulary: Partial<Record<CharacterKey, string[]>> = {
-    Bennett: ['N1', 'E', 'Q'],
-    Xingqiu: ['N1', 'E', 'Q'],
-    HuTao: ['N1', 'N2', 'CA', 'Q', 'D'],
-  }
-  const rules: ClimbRules = {
-    members,
-    main: 'HuTao',
-    moves: (steps) =>
-      rotationEdits(steps, vocabulary).map((next) => ({
-        steps: next,
-        sort: 'word',
-      })),
-    allowed: () => true,
-    value: ({ dps }) => dps,
-  }
-  /** Plays a climb with a made-up DPS, four rotations out at once */
-  const climbed = (
-    dpsOf: (text: string, swapOffset: number) => number,
-    plays: number,
-    starts = [loop]
-  ) => {
-    const climb = new RotationClimb(rules, starts.map(words))
-    const given: ClimbPlay[] = []
-    const out: ClimbPlay[] = []
-    for (let i = 0; i < plays; i++) {
-      while (out.length < 4) {
-        const play = climb.next()
-        if (!play) break
-        given.push(play)
-        out.push(play)
-      }
-      const play = out.shift()
+const scoreOf = (dps: number): RotationScore => ({
+  dps,
+  time: 20,
+  er: {},
+  warnings: [],
+})
+const vocabulary: Partial<Record<CharacterKey, string[]>> = {
+  Bennett: ['N1', 'E', 'Q'],
+  Xingqiu: ['N1', 'E', 'Q'],
+  HuTao: ['N1', 'N2', 'CA', 'Q', 'D'],
+}
+const rules: ClimbRules = {
+  members,
+  main: 'HuTao',
+  moves: (steps) =>
+    rotationEdits(steps, vocabulary).map((next) => ({
+      steps: next,
+      sort: 'word',
+    })),
+  allowed: () => true,
+  value: ({ dps }) => dps,
+}
+/** Plays a climb with a made-up DPS, four rotations out at once */
+const climbed = (
+  dpsOf: (text: string, swapOffset: number) => number,
+  plays: number,
+  starts = [loop]
+) => {
+  const climb = new RotationClimb(
+    rules,
+    starts.map((text) => [words(text)])
+  )
+  const given: ClimbPlay[] = []
+  const out: ClimbPlay[] = []
+  for (let i = 0; i < plays; i++) {
+    while (out.length < 4) {
+      const play = climb.next()
       if (!play) break
-      climb.add(play, scoreOf(dpsOf(play.text, play.swapOffset)))
+      given.push(play)
+      out.push(play)
     }
-    return { climb, given }
+    const play = out.shift()
+    if (!play) break
+    climb.add(play, scoreOf(dpsOf(play.text, play.swapOffset)))
   }
-  const hits = (text: string) =>
-    fieldHits(words(text).flatMap((s) => (s.name === 'HuTao' ? s.words : [])))
-  const dps = (text: string) =>
-    100 +
-    Math.min(20, hits(text)) -
-    0.3 * words(text).flatMap((s) => s.words).length
+  return { climb, given }
+}
+const hits = (text: string) =>
+  fieldHits(words(text).flatMap((s) => (s.name === 'HuTao' ? s.words : [])))
+const dps = (text: string) =>
+  100 +
+  Math.min(20, hits(text)) -
+  0.3 * words(text).flatMap((s) => s.words).length
 
+describe('a climb', () => {
   it('plays nothing twice, but at another swap time', () => {
     const { given } = climbed(dps, 400)
     const seen = given.map((p) => `${p.text}|${p.swapOffset}`)
@@ -265,7 +268,7 @@ describe('a climb', () => {
             ? turned.map((text) => ({ steps: words(text), sort: 'order' }))
             : [],
       },
-      [words(loop)]
+      [[words(loop)]]
     )
     const played: string[] = []
     for (let play = climb.next(); play; play = climb.next()) {
@@ -280,5 +283,90 @@ describe('a climb', () => {
     const far = 'HuTao Q -> Xingqiu Q -> Bennett Q -> HuTao'
     const { given } = climbed(dps, 300, [loop, far])
     expect(given.slice(0, 2).map((p) => p.text)).toEqual([loop, far])
+  })
+
+  it('never makes what can’t be played of changes that can', () => {
+    const team = [
+      { characterKey: 'KaedeharaKazuha' as const, name: 'Kazuha' },
+      ...members,
+    ]
+    const [from, ...changed] = ['E J P', 'J P', 'E P'].map(
+      (own) => `Kazuha ${own} -> HuTao E 3[N2 CA] Q -> Kazuha`
+    )
+    const steps = (text: string) => rotationWords(text, team)
+    const climb = new RotationClimb(
+      {
+        ...rules,
+        members: team,
+        moves: (own) =>
+          wordsRotationText(own) === from
+            ? changed.map((text) => ({ steps: steps(text), sort: 'word' }))
+            : [],
+      },
+      [[steps(from)]]
+    )
+    const played = new Set<string>()
+    for (let play = climb.next(); play; play = climb.next()) {
+      played.add(play.text)
+      climb.add(play, scoreOf(play.text === from ? 100 : 102))
+    }
+    // (both at once would be a plunge from the ground)
+    expect(played).toEqual(new Set([from, ...changed]))
+  })
+})
+
+describe('a climb that goes on from another with other builds', () => {
+  it('does not play again what was clearly worse there', () => {
+    const { climb: before } = climbed(dps, 300)
+    const [best] = before.best(1)
+    const learned = before.learned()
+    const isWorse = ({ text, check }: ClimbPlay) =>
+      !check && (learned.values.get(text) ?? best.value) < 0.98 * best.value
+    const again = (known?: Learned) => {
+      const climb = new RotationClimb(rules, [[words(best.text)]], known)
+      let count = 0
+      for (let played = 0; played < 200; played++) {
+        const play = climb.next()!
+        if (isWorse(play)) count++
+        climb.add(play, scoreOf(1.3 * dps(play.text)))
+      }
+      return count
+    }
+    expect(again()).toBeGreaterThan(0)
+    expect(again(learned)).toBe(0)
+  })
+
+  it('knows what can’t be kept, and tries again what was only too far behind', () => {
+    const barred = 'Bennett Q E -> Xingqiu E Q -> HuTao E 3[N2 CA] Q -> Bennett'
+    const behind = 'Bennett E Q -> Xingqiu Q E -> HuTao E 3[N2 CA] Q -> Bennett'
+    const own: ClimbRules = {
+      ...rules,
+      moves: (steps) =>
+        wordsRotationText(steps) === loop
+          ? [barred, behind].map((text) => ({
+              steps: words(text),
+              sort: 'word',
+            }))
+          : [],
+      value: ({ dps, warnings }) => (warnings.length ? undefined : dps),
+    }
+    const run = (behindIs: Partial<RotationScore>, learned?: Learned) => {
+      const climb = new RotationClimb(own, [[words(loop)]], learned)
+      const played = new Set<string>()
+      for (let play = climb.next(); play; play = climb.next()) {
+        played.add(play.text)
+        climb.add(play, {
+          ...scoreOf(100),
+          ...(play.text === barred && { warnings: ['no'] }),
+          ...(play.text === behind && behindIs),
+        })
+      }
+      return { climb, played }
+    }
+    const first = run({ dps: 70, low: true })
+    expect(first.played).toEqual(new Set([loop, barred, behind]))
+    const next = run({ dps: 120 }, first.climb.learned())
+    expect(next.played).toEqual(new Set([loop, behind]))
+    expect(next.climb.best(1)[0].text).toBe(behind)
   })
 })
