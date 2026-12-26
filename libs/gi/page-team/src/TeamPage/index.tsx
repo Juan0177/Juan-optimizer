@@ -142,7 +142,7 @@ export default function TeamPage({
             title={t('teamSettings.title')}
             info={t(
               'teamPage.membersInfoSwitches',
-              'Below each member is what it gives the team. A switch there is set for every member’s Optimize tab; until you set one, it is as the rotation has it for most of the first member’s hits.'
+              'The buffs each character gives the team are listed below it. Switching one changes it on every member’s Optimize tab. Until you do, it follows your rotation.'
             )}
           >
             {!!changed && (

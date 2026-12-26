@@ -211,7 +211,7 @@ it('have a menu for a buff with several states', async () => {
 it('are behind a word on what they count for, with the way to Team optimize', async () => {
   const { database, teamId } = testTeam([{ key: 'HuTao' }, { key: 'Bennett' }])
   await openTeam({ database, teamId })
-  expect(text()).toContain('only count on a character’s Optimize tab')
+  expect(text()).toContain('only apply to single-character Optimize')
   expect(control('Open Team optimize')!.getAttribute('href')).toBe(
     `/teams/${teamId}/optimize`
   )

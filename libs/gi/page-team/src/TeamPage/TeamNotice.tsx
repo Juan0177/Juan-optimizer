@@ -29,7 +29,7 @@ export function TeamNotice({
       teamId={teamId}
       title={t(
         'teamPage.switchesTitle',
-        'The switches here only count on a character’s Optimize tab'
+        'Buff switches here only apply to single-character Optimize'
       )}
       figure={
         hasRotation && (
@@ -44,7 +44,7 @@ export function TeamNotice({
     >
       {t(
         'teamPage.switchesHint',
-        'Team optimize times every buff by the rotation, so it is the better way to optimize a team.'
+        'Team optimize ignores them and times each buff from your rotation, so its results are more accurate. Use it to gear the whole team.'
       )}
     </TeamOptimizeAdvice>
   )

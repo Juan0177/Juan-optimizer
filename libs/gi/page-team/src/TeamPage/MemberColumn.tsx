@@ -228,7 +228,7 @@ function Place({
   const tip = first
     ? t(
         'teamPage.onFieldTip',
-        'The first member. The switches here show the state its hits have them in, and it takes the field for attacks entered by hand on Team optimize.'
+        'First in the team. The switches here show the buffs as this character has them. For attacks entered by hand on Team optimize, it is the one on the field.'
       )
     : t('teamPage.toFieldTip', 'Changes places with the first member')
   return (
