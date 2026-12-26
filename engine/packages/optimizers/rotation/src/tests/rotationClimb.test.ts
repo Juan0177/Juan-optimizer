@@ -8,12 +8,29 @@ import { fieldHits, rotationEdits } from '../rotationEdits'
 import { expectedGain, Promises, SortGains } from '../rotationGains'
 import { loopKey, setupFirst } from '../rotationLoop'
 import { changesTo, mergeRotations, withVisitOf } from '../rotationMerge'
+import { oneVisitEach } from '../rotationStarts'
 
 const members = (['Bennett', 'Xingqiu', 'HuTao'] as const).map(
   (characterKey) => ({ characterKey, name: characterKey })
 )
 const words = (text: string) => rotationWords(text, members)
 const loop = 'Bennett E Q -> Xingqiu E Q -> HuTao E 3[N2 CA] Q -> Bennett'
+
+describe('a member’s visits in a row', () => {
+  const as = (text: string) => wordsRotationText(oneVisitEach(words(text)))
+  it('are one, wherever they are', () => {
+    expect(
+      as('HuTao E -> HuTao N2 CA -> Xingqiu E -> Xingqiu Q -> HuTao')
+    ).toBe('HuTao E N2 CA -> Xingqiu E Q -> HuTao')
+    expect(as('Xingqiu E -> HuTao E -> HuTao N2')).toBe(
+      'Xingqiu E -> HuTao E N2'
+    )
+  })
+  it('stay two round the loop, which goes back to whoever plays first', () => {
+    const text = 'HuTao E -> Xingqiu E Q -> HuTao N2 CA -> HuTao'
+    expect(as(text)).toBe(text)
+  })
+})
 
 describe('two changes of a rotation put together', () => {
   const merged = (a: string, b: string, base = loop) => {

@@ -1,3 +1,11 @@
+import {
+  defaultEnergyCalculator,
+  withRotationEnergy,
+} from '@genshin-optimizer/engine/energy'
+import type {
+  RotationTimingSettings,
+  SimulationResult,
+} from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, SubstatKey } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
@@ -5,10 +13,13 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
+import { buildDamage } from '../../buildDamage'
 import type { TeamDataOverrides } from '../../data'
+import { replayWithEnergy } from '../../energyReplay'
 import { joinedKqmPlay, kqmPlayParts } from '../../kqmPlayed'
 import { writtenKqmReplay } from '../../kqmReplay'
 import { artifactData, hasAmounts } from '../../rotationCalculation'
+import { writtenTeamReplay } from '../../teamReplay'
 import { simulateWritten, simulateWrittenWithPlay } from '../../writtenRotation'
 import {
   data,
@@ -250,5 +261,157 @@ describe('a written rotation played once for its damage and its energy', () => {
     })
     expect(plays[0]).toBe(plays[2])
     expect(new Set(plays).size).toBe(3)
+  })
+})
+
+describe.each([
+  'team',
+  'kqm',
+] as const)('a written rotation of a fight that starts with no Energy (%s)', (tab) => {
+  const members: CharacterKey[] = ['Bennett', 'Xiangling']
+  const loop = 'Bennett E Q -> Xiangling Q E N3 W10'
+
+  type Written = Partial<Omit<RotationTimingSettings, 'edits'>> & {
+    text?: string
+    opener?: string
+  }
+  /** The tab's play of it, what it deals a second, and the Bursts of each rotation it counts */
+  const counted = (
+    fullEnergy: boolean,
+    { text = loop, opener = '', ...timing }: Written = {}
+  ) => {
+    const args = {
+      ...playArgs(members, text, tab),
+      opener,
+      timing: { edits: {}, ...timing },
+      kqm: tab === 'kqm',
+    }
+    const { database, teamId } = args
+    database.teams.set(teamId, { fightSettings: { fullEnergy } })
+    for (const [location, key] of [
+      ['Bennett', 'AquilaFavonia'],
+      ['Xiangling', 'TheCatch'],
+    ] as const)
+      database.weapons.new({
+        key,
+        location,
+        level: 90,
+        ascension: 6,
+        refinement: 1,
+        lock: false,
+      })
+    let sim!: SimulationResult
+    const { energy, attacks, exactTime } = (
+      tab === 'kqm' ? writtenKqmReplay : writtenTeamReplay
+    )({ ...args, teamOpt: initTeamOpt() })!({
+      constellations: {},
+      gear: {},
+      overrides: {},
+      onPlay: (played) => {
+        sim = played
+      },
+    })
+    const damage = buildDamage(database, teamId, 'F', { arts: {} })(attacks)!
+    const starts = sim.rotationStarts!
+    const inEach = (frames: number[]) =>
+      starts.map(
+        (start, i) =>
+          frames.filter((t) => t >= start && !(t >= starts[i + 1])).length
+      )
+    const casts = sim.actions.filter((a) => a.frameKey?.startsWith('burst'))
+    return {
+      args,
+      sim,
+      casts,
+      energy: energy!,
+      play: { attacks, exactTime },
+      dps: damage.total / exactTime!,
+      bursts: inEach(casts.map((a) => a.start)),
+      burstHits: inEach(
+        sim.hits.filter((h) => h.path[0] === 'burst').map((h) => h.t)
+      ),
+    }
+  }
+
+  it.each([
+    1, 2, 4,
+  ])('its first %i rotations begin with one without Bursts, and deal less for it', (rotations) => {
+    const later = Array(rotations - 1).fill(13)
+    const [empty, full] = [false, true].map((fullEnergy) =>
+      counted(fullEnergy, { rotations })
+    )
+    expect(full.burstHits).toEqual([13, ...later])
+    expect(empty.burstHits).toEqual([0, ...later])
+    expect(empty.dps).toBeLessThan(full.dps)
+    // (as with that round written as its first)
+    const written = counted(true, {
+      rotations,
+      opener: 'Bennett E -> Xiangling E N3 W10',
+      countOpener: true,
+    })
+    expect(empty.play).toEqual(written.play)
+  })
+
+  it.each<[string, Written, number[]]>([
+    ['at its steady pace', {}, [2, 2]],
+    [
+      'at its steady pace after an opener',
+      { opener: 'Bennett E -> Xiangling E Q' },
+      [2, 2],
+    ],
+    [
+      'after an opener',
+      { opener: 'Bennett E -> Xiangling E Q', rotations: 2 },
+      [2, 2],
+    ],
+    [
+      'with its first rotation written',
+      { opener: 'Bennett E -> Xiangling E Q', rotations: 2, countOpener: true },
+      [1, 2],
+    ],
+  ])('plays as from full Energy %s', (_, written, bursts) => {
+    const [empty, full] = [false, true].map((fullEnergy) =>
+      counted(fullEnergy, written)
+    )
+    expect(empty.bursts).toEqual(bursts)
+    expect(empty.play).toEqual(full.play)
+  })
+
+  it('leaves out a Burst its opener uses only when ready, not one after it', () => {
+    const written = {
+      text: 'Bennett E Q? -> Xiangling Q E N3 W10',
+      opener: 'Bennett E Q? -> Xiangling E',
+      rotations: 2,
+      countOpener: true,
+    }
+    // (used in the opener it is on cooldown after it)
+    expect(counted(true, written).bursts).toEqual([1, 1])
+    expect(counted(false, written).bursts).toEqual([0, 2])
+  })
+
+  it('has its damage, Energy and timeline from one play', async () => {
+    const { args, sim, casts, energy, play } = counted(false, { rotations: 2 })
+    const opening = energy.timeline!.opening!
+    expect(opening.frames).toBe(sim.frames)
+    expect(
+      opening.events
+        .filter((e) => e.kind === 'burst')
+        .map((e) => [e.character, e.frame])
+    ).toEqual(casts.map((a) => [a.characterKey, a.start]))
+    const timeline = await replayWithEnergy(
+      args,
+      {
+        settings: withRotationEnergy(
+          defaultEnergyCalculator(members, play.exactTime),
+          members,
+          energy
+        ),
+        er: { Bennett: 10, Xiangling: 10 },
+        empty: true,
+      },
+      () => false
+    )
+    expect(timeline!.played.sim!.actions).toEqual(sim.actions)
+    expect(timeline!.played.sim!.hits).toEqual(sim.hits)
   })
 })

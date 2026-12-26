@@ -10,6 +10,8 @@ import {
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import type { OpenerPlay } from '@genshin-optimizer/engine/optimizers/rotation'
+import { openerTiming } from '@genshin-optimizer/engine/optimizers/rotation'
 import { previewRotation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   FrameData,
@@ -133,6 +135,7 @@ import {
   useMemberNames,
   useSimTeam,
 } from './rotationReplay'
+import type { RotationPlayed } from './rotationSearchSource'
 import type { WriterUndo } from './rotationStore'
 import {
   cadenceKey,
@@ -150,6 +153,8 @@ import {
   rotationIdOf,
   saveDrafts,
   scopeAttacks,
+  setOpenerDraft,
+  setRotationDraft,
   storageKey,
   timingKey,
   untimedRotation,
@@ -532,6 +537,12 @@ export function useRotationWriter({
     openWriter: openStore.open,
     /** Opens the writer with a template in its boxes (used once the player applies it) */
     openTemplate: openStore.openTemplate,
+    /** Opens the writer with a rotation and its opener typed in, as a template */
+    openRotation: ({ text, opener }: RotationPlayed) => {
+      setRotationDraft(database, rid, text)
+      setOpenerDraft(database, rid, opener?.text ?? '')
+      openStore.openOpener(opener)
+    },
     /** Opens the writer importing from gcsim */
     openGcsim: openStore.openGcsim,
     onApplied: setApplied,
@@ -547,6 +558,7 @@ export type RotationWriterHandle = ReturnType<typeof useRotationWriter>
 function writerOpenStore() {
   let open = false
   let template: RotationTemplate | undefined
+  let opener: OpenerPlay | undefined
   let gcsim = false
   const listeners = new Set<() => void>()
   const set = (next: boolean) => {
@@ -572,6 +584,12 @@ function writerOpenStore() {
       gcsim = false
       set(true)
     },
+    openOpener: (next: OpenerPlay | undefined) => {
+      template = undefined
+      opener = next
+      gcsim = false
+      set(true)
+    },
     openGcsim: () => {
       template = undefined
       gcsim = true
@@ -579,10 +597,13 @@ function writerOpenStore() {
     },
     /** The template it was opened with (until it closes) */
     takeTemplate: () => template,
+    /** The opener typed in it as it was opened (until it closes) */
+    takeOpener: () => opener,
     /** Whether it was opened importing from gcsim */
     takeGcsim: () => gcsim,
     close: () => {
       template = undefined
+      opener = undefined
       gcsim = false
       set(false)
     },
@@ -601,13 +622,15 @@ export type SearchButton = (rotation: {
   text: string
   names: RotationMember[]
   setText: (text: string) => void
-  /** The opener written, and with `counted` counted as the first rotation */
-  setOpener: (opener: string, counted?: boolean) => void
+  /** Writes a rotation with its opener (none: without one) */
+  setRotation: (rotation: RotationPlayed) => void
   saved: {
     opener: string
     timing: RotationTimingSettings
     frameData: FrameData
   }
+  /** Closes the writer: the tab has another rotation now */
+  close: () => void
 }) => ReactNode
 
 /** The writer window, drawn while its store says it is open */
@@ -616,13 +639,14 @@ function WriterHost({
   ...props
 }: { store: WriterOpenStore } & Omit<
   Parameters<typeof WriterModal>[0],
-  'onClose' | 'takeTemplate' | 'takeGcsim'
+  'onClose' | 'takeTemplate' | 'takeOpener' | 'takeGcsim'
 >) {
   const open = useSyncExternalStore(store.subscribe, store.get)
   return open ? (
     <WriterModal
       {...props}
       takeTemplate={store.takeTemplate}
+      takeOpener={store.takeOpener}
       takeGcsim={store.takeGcsim}
       onClose={store.close}
     />
@@ -761,6 +785,7 @@ function WriterModal({
   onClose,
   onApplied,
   takeTemplate,
+  takeOpener,
   takeGcsim,
 }: {
   teamId: string
@@ -776,6 +801,8 @@ function WriterModal({
   onApplied: (undo: WriterUndo) => void
   /** The template it opens with, if any */
   takeTemplate?: () => RotationTemplate | undefined
+  /** The opener typed in it as it opens: counted, or played before the rotations counted */
+  takeOpener?: () => OpenerPlay | undefined
   /** Whether it opens importing from gcsim */
   takeGcsim?: () => boolean
 }) {
@@ -903,7 +930,10 @@ function WriterModal({
       })
     }
   const [timing, setTiming] = useState(() =>
-    parseTiming(readStored(database, timingKey(rid)))
+    openerTiming(
+      parseTiming(readStored(database, timingKey(rid))),
+      takeOpener?.()
+    )
   )
   const deferredTiming = useDeferredValue(timing)
   const [frameData, setFrameData] = useState(() =>
@@ -1703,15 +1733,13 @@ function WriterModal({
                               text,
                               names,
                               setText,
-                              setOpener: (value, counted) => {
-                                setOpenerText(value)
-                                setOpenerShown(!!value.trim())
-                                if (counted && !timing.countOpener)
-                                  setTiming({
-                                    ...timing,
-                                    countOpener: true,
-                                  })
+                              setRotation: ({ text, opener }) => {
+                                setText(text)
+                                setOpenerText(opener?.text ?? '')
+                                setOpenerShown(!!opener)
+                                setTiming(openerTiming(timing, opener))
                               },
+                              close: onClose,
                               saved: {
                                 opener: openerShown ? openerText : '',
                                 timing,

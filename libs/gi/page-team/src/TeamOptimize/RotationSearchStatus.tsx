@@ -7,9 +7,9 @@ import type { TFunction } from 'i18next'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotationView, reducedMotion } from './RotationSearchRows'
-import type { SearchOutcome, SearchStage } from './rotationSearchRun'
 import type { RotationSearchBase } from './rotationSearchSource'
-import { hairline, insetSx, numSx, tokens, type } from './ui'
+import type { SearchOutcome, SearchStage } from './rotationSearchView'
+import { insetSx, numSx, tokens, type } from './ui'
 
 /** A search: when its time began, its limit (s; none while it finds first builds) and its end */
 export interface SearchRun {
@@ -24,71 +24,53 @@ export function searchStatusText(
   {
     stage,
     played,
+    built,
     ended,
-    team,
     written,
-    counted,
   }: {
     /** While it runs */
     stage?: SearchStage
     played: number
+    /** The rotations it found builds for */
+    built: number
     ended?: SearchOutcome['ended']
-    /** Team optimize's builds (from the inventory), not KQM's */
-    team: boolean
     /** It starts from a rotation of yours */
     written: boolean
-    /** The openers it tries are counted as the first rotation */
-    counted: boolean
   }
 ): string {
-  const tried = () =>
-    t('teamOpt.search.triedCount', {
-      defaultValue_one: '{{played}} rotation tried',
-      defaultValue_other: '{{played}} rotations tried',
-      count: played,
-      played: played.toLocaleString(),
-    })
-  switch (stage?.phase) {
-    case 'firstBuilds':
-      return written
-        ? t('teamOpt.search.buildsForYours', 'Finding builds for your rotation')
-        : t(
-            'teamOpt.search.buildsForFirst',
-            'Finding builds for a first rotation'
-          )
-    case 'search':
-      return tried()
-    case 'check':
-      return `${t('teamOpt.search.checkingBest', 'Checking the best')} · ${tried()}`
-    case 'builds':
-      return t(
-        team ? 'teamOpt.search.teamChecking' : 'teamOpt.search.checking',
-        {
-          defaultValue_one: team
-            ? 'Finding builds from your inventory for the best one'
-            : 'Finding KQM builds for the best one',
-          defaultValue_other: team
-            ? 'Finding builds from your inventory for the best {{count}} · {{done}} of {{count}}'
-            : 'Finding KQM builds for the best {{count}} · {{done}} of {{count}}',
-          count: stage.total ?? 1,
-          done: (stage.done ?? 0) + 1,
-        }
-      )
-    case 'opener':
-      return counted
-        ? t('teamOpt.search.firstSearching', 'Trying other first rotations…')
-        : t('teamOpt.search.openerSearching', 'Trying other openers…')
-    case 'starting':
-      return played ? tried() : t('teamOpt.search.starting', 'Starting…')
-  }
-  if (!ended) return t('teamOpt.search.starting', 'Starting…')
+  const counts = () =>
+    [
+      t('teamOpt.search.triedCount', {
+        defaultValue_one: '{{played}} rotation tried',
+        defaultValue_other: '{{played}} rotations tried',
+        count: played,
+        played: played.toLocaleString(),
+      }),
+      built &&
+        t('teamOpt.search.builtCount', {
+          defaultValue_one: '{{count}} with builds of its own',
+          defaultValue_other: '{{count}} with builds of their own',
+          count: built,
+        }),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  if (stage?.phase === 'firstBuilds')
+    return written
+      ? t('teamOpt.search.buildsForYours', 'Finding builds for your rotation')
+      : t('teamOpt.search.buildsToStart', 'Finding builds to start with')
+  if (stage?.phase === 'finishing')
+    return t('teamOpt.search.finishingBest', 'Finishing the best one’s builds…')
+  if (stage?.phase === 'search') return counts()
+  if (!ended)
+    return played ? counts() : t('teamOpt.search.starting', 'Starting…')
   const why =
     ended === 'converged'
       ? t('teamOpt.search.nothingBetter', 'nothing more to gain')
       : ended === 'time'
         ? t('teamOpt.search.timeUp', 'time up')
         : t('teamOpt.search.stopped', 'stopped')
-  return `${tried()} · ${why}`
+  return `${counts()} · ${why}`
 }
 
 /** The builds a search plays with, as a key: another run, or other builds picked, changes it */
@@ -100,7 +82,7 @@ export const searchBuildsKey = (base: RotationSearchBase) =>
     'weapons' in base.result ? base.result.weapons : undefined,
   ])
 
-/** Why the search shown is from before: what changed in the tab since */
+/** Why the search shown is from before: what changed in the tab since (`settings`: any of them) */
 export type StaleReason = 'used' | 'rotation' | 'builds' | 'settings'
 
 /** A search kept from before the tab changed: what changed, and that searching again refreshes it */
@@ -146,8 +128,8 @@ export function StaleNote({
                   'From your last search, before the builds changed: its gains are against the earlier builds. Search again to refresh it.'
                 )
               : t(
-                  'teamOpt.search.staleSettings',
-                  'From your last search, before the rotation’s timing settings changed. Search again to refresh it.'
+                  'teamOpt.search.staleTab',
+                  'From your last search, before this tab’s settings changed: its builds and DPS are for the earlier ones. Search again to refresh it.'
                 )}
       </Typography>
       {searchedFrom && (
@@ -162,20 +144,8 @@ export function StaleNote({
   )
 }
 
-/** A group of better rotations: what they are, and what their gains are against */
-export function GroupHead({
-  title,
-  note,
-  checked,
-  divided,
-}: {
-  title: string
-  note: string
-  /** Rotations with builds of their own */
-  checked?: boolean
-  /** Under the fold that opened it */
-  divided?: boolean
-}) {
+/** Over the rotations found: whose builds they have, and what their gains are against */
+export function FoundHead({ title, note }: { title: string; note: string }) {
   return (
     <Box
       sx={{
@@ -183,34 +153,18 @@ export function GroupHead({
         display: 'flex',
         alignItems: 'center',
         gap: 1,
-        minHeight: 38,
+        minHeight: 34,
         px: 0.25,
-        borderTop: divided ? hairline : undefined,
+        fontSize: 13,
+        fontWeight: 500,
+        color: 'text.secondary',
       }}
     >
-      <Box
-        component="span"
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 0.75,
-          flexGrow: 1,
-          fontSize: 13,
-          fontWeight: 500,
-          color: 'text.secondary',
-        }}
-      >
-        {checked && (
-          <CheckCircleRoundedIcon
-            sx={{ fontSize: 15, color: 'success.main' }}
-          />
-        )}
+      <CheckCircleRoundedIcon sx={{ fontSize: 15, color: 'success.main' }} />
+      <Box component="span" sx={{ flexGrow: 1, minWidth: 0 }}>
         {title}
       </Box>
-      <Box
-        component="span"
-        sx={{ fontSize: 12, color: 'text.secondary', whiteSpace: 'nowrap' }}
-      >
+      <Box component="span" sx={{ fontSize: 12, textAlign: 'right' }}>
         {note}
       </Box>
     </Box>

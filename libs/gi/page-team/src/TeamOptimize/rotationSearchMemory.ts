@@ -10,7 +10,7 @@ import {
 export interface SearchFrom {
   seed: string
   opener: string
-  /** The rotation's timing and frame settings, as JSON */
+  /** The settings its builds are found with (`searchSettingsKey`) */
   settings: string
   /** The builds it played with (`searchBuildsKey`); empty: it found its own */
   builds: string
@@ -25,22 +25,50 @@ export interface SearchMemory<V> {
   /** The open dialog's own state, kept in step with `values` */
   setters: { [K in keyof V]?: (next: () => V[K] | undefined) => void }
   from?: SearchFrom
-  /** The last search started: it is told to stop here, and only it still writes */
-  token?: { cancelled: boolean }
+  /** The last search started: it is told to stop here (at once: cancelled), and only it still writes */
+  token?: { stopped: boolean; cancelled: boolean }
 }
 
 const memories = new Map<string, SearchMemory<object>>()
+const keyOf = (tab: 'kqm' | 'team', teamId: string) => `${tab}:${teamId}`
 
-/** The memory of a team tab's searches (`key`: its tab and team) */
-export function useSearchMemory<V extends object>(key: string) {
-  return useMemo(() => {
-    let memory = memories.get(key)
-    if (!memory) {
-      memory = { values: {}, setters: {} }
-      memories.set(key, memory)
-    }
-    return memory as SearchMemory<V>
-  }, [key])
+/** The memory of a team tab's searches */
+export function searchMemory<V extends object>(
+  tab: 'kqm' | 'team',
+  teamId: string
+) {
+  const key = keyOf(tab, teamId)
+  let memory = memories.get(key)
+  if (!memory) {
+    memory = { values: {}, setters: {} }
+    memories.set(key, memory)
+  }
+  return memory as SearchMemory<V>
+}
+
+export const useSearchMemory = <V extends object>(
+  tab: 'kqm' | 'team',
+  teamId: string
+) => useMemo(() => searchMemory<V>(tab, teamId), [tab, teamId])
+
+/**
+ * Using a rotation a search found changes some of the settings its builds are found with (the buffs
+ * the rotation times are switched on): the rest it found is still for the tab as it is now. Gives
+ * back what puts that back.
+ */
+export function keepSearch(
+  tab: 'kqm' | 'team',
+  teamId: string,
+  settings: string
+): () => void {
+  const memory = memories.get(keyOf(tab, teamId))
+  const before = memory?.from
+  if (!memory || !before) return () => undefined
+  const from = { ...before, settings }
+  memory.from = from
+  return () => {
+    if (memory.from === from) memory.from = before
+  }
 }
 
 /** `useState` kept in `memory` too: what it last held when the dialog opens again */

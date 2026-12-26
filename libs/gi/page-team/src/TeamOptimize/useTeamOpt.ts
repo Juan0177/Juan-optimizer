@@ -107,7 +107,7 @@ export function sameRunSettings(
 }
 
 /** The settings without what a written rotation fills in: its attacks and its Energy as played */
-function setByHand(teamOpt: TeamOpt): TeamOpt {
+export function setByHand(teamOpt: TeamOpt): TeamOpt {
   const { energyCalculator, ...settings } = teamOpt
   if (!energyCalculator) return { ...settings, attacks: {} }
   const {

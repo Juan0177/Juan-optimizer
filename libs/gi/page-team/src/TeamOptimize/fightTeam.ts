@@ -3,9 +3,11 @@ import { resMultiplier } from '@genshin-optimizer/engine/fight'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
 import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
+import { firstRotations } from '@genshin-optimizer/engine/sim'
 import type {
   BonusStats,
   FightApplications,
+  PlayedAttacks,
   PlayedHits,
   TeamDataOverrides,
   TeamOptMember,
@@ -19,6 +21,7 @@ import {
   simulateWrittenAsync,
   stellarAttack,
   teamOptMembers,
+  writtenSeconds,
 } from '@genshin-optimizer/engine/team'
 import type {
   CharacterKey,
@@ -119,11 +122,42 @@ export async function playedApplications(
     isCancelled
   )
   if (isCancelled()) return undefined
+  // (counted from the first rotation: one at its steady pace too, for what follows that one)
+  const steady =
+    firstRotations(args.timing) !== undefined
+      ? await simulateWrittenAsync(
+          {
+            ...args,
+            timing: { ...args.timing, rotations: 0 },
+            openerWarning: (warning) => warning,
+            samples: 4,
+            stygianOpening: stygian,
+          },
+          isCancelled
+        )
+      : undefined
+  if (isCancelled()) return undefined
+  const steadyPart: Pick<FightApplications, 'steady'> =
+    steady?.sim && steady.sim.frames > 0
+      ? {
+          steady: {
+            attacks: steady.attacks,
+            seconds: writtenSeconds(steady) ?? steady.sim.frames / 60,
+            hits: playedHits(
+              steady.sim.hits,
+              steady.sim.start,
+              steady.sim.frames
+            ),
+          },
+        }
+      : {}
   const span = opening?.sim && opening.sim.start + opening.sim.frames
-  if (!opening?.sim || !opening.attacks || !span || span <= 0) return base
+  if (!opening?.sim || !opening.attacks || !span || span <= 0)
+    return { ...base, ...steadyPart }
   const { cycle } = applicationsOf(opening.sim.hits, span, 0, opening.sim)
   return {
     ...base,
+    ...steadyPart,
     ...(stygian &&
       base.cycle &&
       cycle && {
@@ -347,7 +381,46 @@ export function fightTeamOf({
   cocoon?: CocoonEvaluations
 }): FightTeam | undefined {
   if (!evaluation || !rotationTime || !teamData) return undefined
-  const dps = dpsByElement(members, evaluation, attacks, teamData, rotationTime)
+  const shown = dpsByElement(
+    members,
+    evaluation,
+    attacks,
+    teamData,
+    rotationTime
+  )
+  const base =
+    cocoon?.base &&
+    dpsByElement(members, cocoon.base, attacks, teamData, rotationTime)
+  /**
+   * Another play's DPS: each element's as its evaluation changes it from the rotation's own (the
+   * damage shown may be a run's, found with its own settings)
+   */
+  const playedDps = (
+    played: PlayedAttacks | undefined,
+    of: TeamOptEvaluation | undefined
+  ): Partial<Record<ElementWithPhyKey, number>> | undefined => {
+    if (!played || !of || !base) return undefined
+    const own = dpsByElement(
+      members,
+      of,
+      played.attacks,
+      teamData,
+      played.seconds
+    )
+    return Object.fromEntries(
+      allElementWithPhyKeys.map((el) => {
+        const from = base[el] ?? 0
+        const to = own[el] ?? 0
+        return [el, from > 0 ? ((shown[el] ?? 0) * to) / from : to]
+      })
+    )
+  }
+  // the first rotation from no energy, then (counted from the start, the damage shown has that one
+  // in it) the steady pace's
+  const open = applications?.opening
+  const opening = playedDps(open, cocoon?.opening)
+  const steady = opening && playedDps(applications?.steady, cocoon?.steady)
+  const dps = steady ?? shown
   // (its Electro hits per rotation, Stellar Glimmer DMG and the others; its Stellar Glimmer DMG)
   let stellarHits = 0
   let electroHits = 0
@@ -412,10 +485,7 @@ export function fightTeamOf({
     })
   ) as Record<ElementWithPhyKey, number>
   // its DPS in the cocoon and Disentangled: each element's, as their evaluation changes it from
-  // the same one without them (the damage shown may be a run's, found with its own settings)
-  const base =
-    cocoon?.base &&
-    dpsByElement(members, cocoon.base, attacks, teamData, rotationTime)
+  // the same one without them
   const variant = (e: TeamOptEvaluation | undefined) => {
     if (!e || !base) return undefined
     const changed = dpsByElement(members, e, attacks, teamData, rotationTime)
@@ -429,34 +499,13 @@ export function fightTeamOf({
   }
   const cocooned = variant(cocoon?.cocooned)
   const disentangled = variant(cocoon?.disentangled)
-  // the first rotation from no energy: its own attacks and length, as its evaluation changes
-  // each element's DPS from the rotation's
-  const open = applications?.opening
-  const opening =
-    open && cocoon?.opening && base
-      ? (() => {
-          const own = dpsByElement(
-            members,
-            cocoon.opening!,
-            open.attacks,
-            teamData,
-            open.seconds
-          )
-          return Object.fromEntries(
-            allElementWithPhyKeys.map((el) => {
-              const from = base[el] ?? 0
-              const to = own[el] ?? 0
-              return [el, from > 0 ? ((dps[el] ?? 0) * to) / from : to]
-            })
-          ) as Partial<Record<ElementWithPhyKey, number>>
-        })()
-      : undefined
-  const rotationTimes = damageTimesOf(
-    members,
-    evaluation,
-    attacks,
-    applications?.played
-  )
+  const after = steady && applications?.steady
+  const rotationTimes = after
+    ? damageTimesOf(members, cocoon?.steady, after.attacks, {
+        seconds: after.seconds,
+        hits: after.hits ?? [],
+      })
+    : damageTimesOf(members, evaluation, attacks, applications?.played)
   const openingTimes =
     open?.hits &&
     damageTimesOf(members, cocoon?.opening, open.attacks, {
@@ -580,6 +629,8 @@ export interface CocoonEvaluations {
   disentangled?: TeamOptEvaluation
   /** The first rotation from no energy (`FightApplications.opening`'s attacks) */
   opening?: TeamOptEvaluation
+  /** What follows it, where the damage shown has it in it (`FightApplications.steady`'s) */
+  steady?: TeamOptEvaluation
   /**
    * The rotation against every RES `RES_PROBE` lower: what each element's RES really is under
    * the rotation's own shred (its buffs, not the members' resting stats)
@@ -596,6 +647,8 @@ type EvaluationOptions = {
   cocoon?: boolean
   /** The first rotation from no energy: its attacks */
   opening?: Partial<Record<CharacterKey, TeamOptAttack[]>>
+  /** …and those of the rotations after it (`FightApplications.steady`) */
+  steady?: Partial<Record<CharacterKey, TeamOptAttack[]>>
 }
 
 /**
@@ -607,7 +660,7 @@ export function fightEvaluationSteps(
   teamId: string,
   gender: GenderKey,
   settings: EvaluationSettings,
-  { cocoon = true, opening }: EvaluationOptions = {}
+  { cocoon = true, opening, steady }: EvaluationOptions = {}
 ): { value: CocoonEvaluations; steps: (() => void)[] } {
   // (every RES `RES_PROBE` lower than the enemy's: the evaluation's own, else the team's)
   const shiftedEnemy = () => {
@@ -664,6 +717,13 @@ export function fightEvaluationSteps(
           },
         ]
       : []),
+    ...(opening && steady
+      ? [
+          () => {
+            value.steady = withBonus(undefined, steady)
+          },
+        ]
+      : []),
     () => {
       value.shifted = withBonus(undefined, undefined, shiftedEnemy())
     },
@@ -689,7 +749,7 @@ export function fightEvaluations(
 export function useCocoonEvaluations(
   teamId: string,
   settings: EvaluationSettings | undefined,
-  { cocoon = true, opening }: EvaluationOptions = {}
+  { cocoon = true, opening, steady }: EvaluationOptions = {}
 ): CocoonEvaluations | undefined {
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -707,7 +767,7 @@ export function useCocoonEvaluations(
         if (!cancelled) fn()
       }, ms)
     }
-    // Yield between evaluations so up to five full team-rotation runs never freeze the main thread.
+    // Yield between evaluations so up to six full team-rotation runs never freeze the main thread.
     schedule(() => {
       try {
         const { value, steps } = fightEvaluationSteps(
@@ -715,7 +775,7 @@ export function useCocoonEvaluations(
           teamId,
           gender,
           deferred,
-          { cocoon, opening }
+          { cocoon, opening, steady }
         )
         let idx = 0
         const runNext = () => {
@@ -739,7 +799,7 @@ export function useCocoonEvaluations(
       cancelled = true
       if (timer !== undefined) clearTimeout(timer)
     }
-  }, [database, teamId, gender, deferred, cocoon, opening])
+  }, [database, teamId, gender, deferred, cocoon, opening, steady])
   // (only for the settings asked: an older team's stay out)
   return settings && out?.settings === settings ? out.value : undefined
 }

@@ -44,8 +44,11 @@ export {
   runInvestmentInPool,
   setKqmBuildThreads,
 } from './kqmBuildPool'
+export type { KqmMeasuredEnergy } from './kqmEnergy'
+export { kqmAutomaticCalculator, kqmEnergyInput } from './kqmEnergy'
 export { backgroundKqmReplay, backgroundTeamReplay } from './kqmReplayClient'
-export { pickTeamKqm, runTeamKqm } from './kqmRunClient'
+export type { KqmRunner, KqmTriedRun } from './kqmRunClient'
+export { kqmRunner, pickTeamKqm, runTeamKqm } from './kqmRunClient'
 export { kqmTeamSensitivity } from './kqmSensitivity'
 export {
   KQM_ER_DEFAULT,

@@ -1,13 +1,16 @@
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
-import type { Snapshot } from '@genshin-optimizer/engine/team'
+import type { BurstEvery, Snapshot } from '@genshin-optimizer/engine/team'
 import { databaseSnapshot } from '@genshin-optimizer/engine/team'
+import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { compareTeamKqm, optimizeTeamKqm } from './kqm'
 import {
   type KqmReplaySetup,
   kqmBuildThreads,
   kqmBuildWorkers,
 } from './kqmBuildPool'
+import { type KqmMeasuredEnergy, withMeasuredEnergy } from './kqmEnergy'
 import { backgroundKqmReplay } from './kqmReplayClient'
+import { type KqmTriedArgs, triedKqmRun } from './kqmTriedRun'
 import type { KqmResult, KqmRunArgs, KqmStep } from './kqmTypes'
 
 // (juanlab: `from`, `only`, `searchOnly` and `own` too, for the versions that keep their
@@ -38,6 +41,8 @@ type Request = {
   buildThreads?: number
   /** Gear to try on a result: one the worker has (its number), or that of another */
   pick?: Pick_ & { result: number | KqmResult }
+  /** A run of a rotation tried, not written (`triedKqmRun`) */
+  tried?: { fixed?: BurstEvery }
 }
 export type KqmWorkerRequest = Request | { cancel: number }
 export type KqmWorkerReply =
@@ -49,9 +54,11 @@ export type KqmWorkerReply =
       type: 'result'
       id: number
       result?: KqmResult
-      number: number
+      number?: number
       dropped?: number
       last: boolean
+      /** The Automatic ER worked out for a rotation `tried` (its result is not kept) */
+      measured?: KqmMeasuredEnergy
     }
   | { type: 'error'; id: number; message: string; isCancelled: boolean }
 
@@ -63,6 +70,7 @@ interface Asked {
   onStep?: KqmRunArgs['onStep']
   /** A result that is not the last one */
   onShown?: (result: KqmResult) => void
+  onMeasured?: (measured: KqmMeasuredEnergy) => void
 }
 
 /** What is asked is cancelled by a function the worker can't call: looked at this often (ms) */
@@ -168,8 +176,10 @@ class RunWorker {
         reply.isCancelled ? new TeamOptCancelled() : new Error(reply.message)
       )
     else {
-      const { result, number } = reply
-      if (result) found.set(result, { worker: this, number })
+      const { result, number, measured } = reply
+      if (measured) asked.onMeasured?.(measured)
+      if (result && number !== undefined)
+        found.set(result, { worker: this, number })
       if (reply.last) this.settle(reply.id)?.resolve(result)
       else if (result) asked.onShown?.(result)
     }
@@ -205,7 +215,8 @@ function endIdleWorkers() {
 const requestOf = (
   { database, teamId }: Pick<KqmRunArgs, 'database' | 'teamId'>,
   job: Omit<Job, 'teamId'>,
-  { rotation }: Written
+  { rotation }: Written,
+  snapshot = databaseSnapshot(database, { teamId, artifacts: 'team' })
 ): Omit<Request, 'id'> => {
   const { database: _, members: __, warnings: ___, ...setup } = rotation ?? {}
   return {
@@ -214,8 +225,93 @@ const requestOf = (
       teamId,
       ...(rotation && { rotation: setup as KqmReplaySetup }),
     },
-    snapshot: databaseSnapshot(database, { teamId, artifacts: 'team' }),
+    snapshot,
     buildThreads: kqmBuildThreads(),
+  }
+}
+
+/** The KQM run of a rotation that is tried, not written */
+export interface KqmTriedRun {
+  result: KqmResult
+  /** The settings it was run with: its own Automatic ER in them */
+  teamOpt: TeamOpt
+  measured?: KqmMeasuredEnergy
+}
+
+export interface KqmRunner {
+  /** Undefined: no builds, or cancelled */
+  run: (
+    args: Omit<KqmTriedArgs, 'database'>
+  ) => Promise<KqmTriedRun | undefined>
+  release: () => void
+}
+
+/**
+ * Runs KQM for one rotation after another in one worker that stays warm between them (a rotation
+ * search's), each with its own Automatic ER; nothing is saved
+ */
+export function kqmRunner(database: ArtCharDatabase): KqmRunner {
+  let worker: RunWorker | undefined
+  let snapshot: Snapshot | undefined
+  let released = false
+  const inOwnWorker = async ({
+    teamId,
+    gender,
+    teamOpt,
+    attackStates,
+    rotation,
+    fixed,
+    isCancelled,
+  }: Omit<KqmTriedArgs, 'database'>) => {
+    if (!worker || worker.closed) {
+      endIdleWorkers()
+      worker = new RunWorker()
+    }
+    snapshot ??= databaseSnapshot(database, { teamId, artifacts: 'team' })
+    let measured: KqmMeasuredEnergy | undefined
+    const result = await worker.ask(
+      {
+        ...requestOf(
+          { database, teamId },
+          { gender, teamOpt, attackStates },
+          { rotation: { ...rotation, members: [] } },
+          snapshot
+        ),
+        tried: { fixed },
+      },
+      {
+        isRun: false,
+        isCancelled,
+        onMeasured: (own) => {
+          measured = own
+        },
+      }
+    )
+    return result && { result, measured }
+  }
+  return {
+    run: async (args) => {
+      if (released) return undefined
+      try {
+        const run = await inWorker(
+          () => inOwnWorker(args),
+          () => triedKqmRun({ ...args, database })
+        )
+        return (
+          run && {
+            ...run,
+            teamOpt: withMeasuredEnergy(args.teamOpt, run.measured),
+          }
+        )
+      } catch (error) {
+        if (error instanceof TeamOptCancelled) return undefined
+        throw error
+      }
+    },
+    release: () => {
+      released = true
+      worker?.end()
+    },
   }
 }
 

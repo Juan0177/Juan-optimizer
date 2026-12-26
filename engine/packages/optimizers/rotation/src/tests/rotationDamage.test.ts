@@ -11,7 +11,11 @@ import {
   rotationAttacks,
   simulateRotation,
 } from '@genshin-optimizer/engine/sim'
-import { buildDamage, teamRotationNodes } from '@genshin-optimizer/engine/team'
+import {
+  buildDamage,
+  teamRotationNodes,
+  teamRuleConditionals,
+} from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSetKey,
   CharacterKey,
@@ -22,7 +26,11 @@ import {
   artSlotMainKeys,
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
-import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  LoadoutDatum,
+  TeamOpt,
+  TeamOptAttack,
+} from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it, vi } from 'vitest'
@@ -65,6 +73,105 @@ const teams: {
     ],
   },
 ]
+
+/** A team with real pieces and weapons, one of them on a theorycraft build; builds given for two */
+function gearedTeam() {
+  const database = new ArtCharDatabase(1, new SandboxStorage({}))
+  const members: [CharacterKey, WeaponKey, ArtifactSetKey][] = [
+    ['HuTao', 'StaffOfHoma', 'CrimsonWitchOfFlames'],
+    ['Xingqiu', 'SacrificialSword', 'NoblesseOblige'],
+    ['Yelan', 'FavoniusWarbow', 'EmblemOfSeveredFate'],
+    ['Zhongli', 'BlackTassel', 'TenacityOfTheMillelith'],
+  ]
+  const piecesOf = (setKey: ArtifactSetKey, location: CharacterKey | '') =>
+    allArtifactSlotKeys.map(
+      (slotKey) =>
+        database.arts.get(
+          database.arts.new({
+            setKey,
+            slotKey,
+            level: 16,
+            rarity: 5,
+            mainStatKey: artSlotMainKeys[slotKey][0],
+            location: location && charKeyToLocCharKey(location),
+            lock: false,
+            substats: [
+              { key: 'critRate_', value: 7.8 },
+              { key: 'critDMG_', value: 15.5 },
+              { key: 'eleMas', value: 40 },
+              { key: 'enerRech_', value: 5.8 },
+            ],
+          })
+        )!
+    )
+  for (const [key, weapon, set] of members) {
+    database.chars.set(key, {
+      key,
+      level: 90,
+      ascension: 6,
+      talent: { auto: 9, skill: 9, burst: 9 },
+      constellation: 0,
+    })
+    database.weapons.new({
+      key: weapon,
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      location: charKeyToLocCharKey(key),
+      lock: false,
+    })
+    piecesOf(set, key)
+  }
+  const buildTcId = database.buildTcs.new({
+    characterKey: 'Zhongli',
+    weapon: {
+      key: 'FavoniusLance',
+      level: 90,
+      ascension: 6,
+      refinement: 5,
+    },
+    artifact: {
+      slots: {},
+      substats: { type: 'max', stats: { hp_: 60, critRate_: 40 }, rarity: 5 },
+      sets: { NoblesseOblige: 4 },
+    },
+  } as never)
+  const teamId = database.teams.new({
+    loadoutData: members.map(([key]) => ({
+      teamCharId: database.teamChars.new(key),
+      ...(key === 'Zhongli' && { buildType: 'tc', buildTcId }),
+    })) as LoadoutDatum[],
+  })
+  // (Hu Tao's build isn't what they wear; Yelan and Zhongli get none)
+  const given = {
+    arts: {
+      HuTao: piecesOf('ShimenawasReminiscence', ''),
+      Xingqiu: database.arts.values.filter((a) => a.location === 'Xingqiu'),
+    },
+    weapons: Object.fromEntries(
+      database.weapons.values
+        .filter((w) => w.location === 'HuTao' || w.location === 'Xingqiu')
+        .map((w) => [w.location, w])
+    ),
+    mainStatAssumptionLevel: 20,
+  }
+  const keys = members.map(([key]) => key)
+  const attacks = rotationAttacks(
+    simulateRotation({
+      rotation: parseRotation(
+        'Zhongli hE Q -> Xingqiu E Q -> Yelan E Q -> HuTao E 5[N1 CA] Q -> Zhongli',
+        keys.map((characterKey) => ({ characterKey, name: characterKey }))
+      ),
+      members: keys,
+      constellations: {},
+      elements: Object.fromEntries(
+        keys.map((key) => [key, getCharEle(key)])
+      ) as never,
+      gear: {},
+    })
+  )
+  return { database, teamId, keys, attacks, given }
+}
 
 describe('a rotation’s damage with one set of builds, each run of hits worked out once', () => {
   for (const { members, texts, cons = {} } of teams)
@@ -158,113 +265,78 @@ describe('a rotation’s damage with one set of builds, each run of hits worked 
     })
 
   it('counts real pieces, a member’s own gear when no build is given and a theorycraft build as the team’s calculation does', () => {
-    const database = new ArtCharDatabase(1, new SandboxStorage({}))
-    const members: [CharacterKey, WeaponKey, ArtifactSetKey][] = [
-      ['HuTao', 'StaffOfHoma', 'CrimsonWitchOfFlames'],
-      ['Xingqiu', 'SacrificialSword', 'NoblesseOblige'],
-      ['Yelan', 'FavoniusWarbow', 'EmblemOfSeveredFate'],
-      ['Zhongli', 'BlackTassel', 'TenacityOfTheMillelith'],
-    ]
-    const piecesOf = (setKey: ArtifactSetKey, location: CharacterKey | '') =>
-      allArtifactSlotKeys.map(
-        (slotKey) =>
-          database.arts.get(
-            database.arts.new({
-              setKey,
-              slotKey,
-              level: 16,
-              rarity: 5,
-              mainStatKey: artSlotMainKeys[slotKey][0],
-              location: location && charKeyToLocCharKey(location),
-              lock: false,
-              substats: [
-                { key: 'critRate_', value: 7.8 },
-                { key: 'critDMG_', value: 15.5 },
-                { key: 'eleMas', value: 40 },
-                { key: 'enerRech_', value: 5.8 },
-              ],
-            })
-          )!
-      )
-    for (const [key, weapon, set] of members) {
-      database.chars.set(key, {
-        key,
-        level: 90,
-        ascension: 6,
-        talent: { auto: 9, skill: 9, burst: 9 },
-        constellation: 0,
-      })
-      database.weapons.new({
-        key: weapon,
-        level: 90,
-        ascension: 6,
-        refinement: 1,
-        location: charKeyToLocCharKey(key),
-        lock: false,
-      })
-      piecesOf(set, key)
-    }
-    const buildTcId = database.buildTcs.new({
-      characterKey: 'Zhongli',
-      weapon: {
-        key: 'FavoniusLance',
-        level: 90,
-        ascension: 6,
-        refinement: 5,
-      },
-      artifact: {
-        slots: {},
-        substats: { type: 'max', stats: { hp_: 60, critRate_: 40 }, rarity: 5 },
-        sets: { NoblesseOblige: 4 },
-      },
-    } as never)
-    const teamId = database.teams.new({
-      loadoutData: members.map(([key]) => ({
-        teamCharId: database.teamChars.new(key),
-        ...(key === 'Zhongli' && { buildType: 'tc', buildTcId }),
-      })) as LoadoutDatum[],
-    })
-    // (Hu Tao's build isn't what they wear; Yelan and Zhongli get none)
-    const settings = {
-      arts: {
-        HuTao: piecesOf('ShimenawasReminiscence', ''),
-        Xingqiu: database.arts.values.filter((a) => a.location === 'Xingqiu'),
-      },
-      weapons: Object.fromEntries(
-        database.weapons.values
-          .filter((w) => w.location === 'HuTao' || w.location === 'Xingqiu')
-          .map((w) => [w.location, w])
-      ),
-      mainStatAssumptionLevel: 20,
-    }
-    const keys = members.map(([key]) => key)
-    const attacks = rotationAttacks(
-      simulateRotation({
-        rotation: parseRotation(
-          'Zhongli hE Q -> Xingqiu E Q -> Yelan E Q -> HuTao E 5[N1 CA] Q -> Zhongli',
-          keys.map((characterKey) => ({ characterKey, name: characterKey }))
-        ),
-        members: keys,
-        constellations: {},
-        elements: Object.fromEntries(
-          keys.map((key) => [key, getCharEle(key)])
-        ) as never,
-        gear: {},
-      })
-    )
+    const { database, teamId, keys, attacks, given } = gearedTeam()
     const expected = evaluateTeamNodes(
       database,
       teamId,
       attacks,
-      teamRotationNodes(database, teamId, 'F', { ...settings, attacks })!
+      teamRotationNodes(database, teamId, 'F', { ...given, attacks })!
     )
     const damage = fromKeptFormulas(
-      buildDamage(database, teamId, 'F', settings),
+      buildDamage(database, teamId, 'F', given),
       attacks
     )
     for (const key of keys) {
       expect(expected.members[key]).toBeGreaterThan(0)
       expect(damage.members[key]! / expected.members[key]!).toBeCloseTo(1, 10)
     }
+  })
+
+  it('leaves out only what nobody wears of the gear effects decided by rule', () => {
+    const { database, teamId, keys, attacks, given } = gearedTeam()
+    const rules = teamRuleConditionals(database, teamId, attacks)
+    const damageOf = (settings: Parameters<typeof buildDamage>[3]) =>
+      buildDamage(database, teamId, 'F', settings)(attacks)!.members
+    for (const [settings, set] of [
+      [given, 'ShimenawasReminiscence'],
+      [{ arts: {} }, 'CrimsonWitchOfFlames'],
+    ] as const) {
+      const damage = damageOf(settings)
+      const all = evaluateTeamNodes(
+        database,
+        teamId,
+        attacks,
+        teamRotationNodes(database, teamId, 'F', { ...settings, attacks })!
+      ).members
+      // (with the members' own switches left out, the effects are those given, every one of them)
+      const alone = { ...settings, ownBuild: false }
+      const allGiven = damageOf({ ...alone, extraConditionals: rules })
+      for (const key of keys) {
+        expect(damage[key]! / all[key]!).toBeCloseTo(1, 10)
+        expect(allGiven[key]! / all[key]!).toBeCloseTo(1, 10)
+      }
+      expect(damageOf(alone).HuTao).toBeLessThan(damage.HuTao!)
+      for (const item of ['StaffOfHoma', set] as const) {
+        const off = Object.fromEntries(
+          Object.keys(rules.HuTao![item]!).map((effect) => [effect, undefined])
+        )
+        const without = { HuTao: { [item]: off } }
+        expect(
+          damageOf({ ...settings, extraConditionals: without }).HuTao
+        ).toBeLessThan(damage.HuTao!)
+      }
+    }
+  })
+
+  it('works out only the new hits of a rotation that changes nothing of the gear worn', () => {
+    const { database, teamId, attacks, given } = gearedTeam()
+    const charged: TeamOptAttack = {
+      path: ['charged', 'dmg1'],
+      hits: 1,
+      hitMode: 'avgHit',
+    }
+    const more = { ...attacks, Xingqiu: [...attacks.Xingqiu!, charged] }
+    const effects = [attacks, more].map(
+      (own) => teamRuleConditionals(database, teamId, own).Xingqiu!
+    )
+    expect(effects[1]).not.toEqual(effects[0])
+    const [damage, alone] = [0, 1].map(() =>
+      buildDamage(database, teamId, 'F', given)
+    )
+    damage(attacks)
+    const kept = damage.kept()
+    damage(more)
+    expect(alone({ Xingqiu: [charged] })!.total).toBeGreaterThan(0)
+    expect(damage.kept() - kept).toBe(alone.kept())
   })
 })

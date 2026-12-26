@@ -244,15 +244,6 @@ vi.mock('@genshin-optimizer/engine/energy', () => ({
       members: Object.fromEntries(keys.map((key) => [key, { fieldTime: 25 }])),
     },
   withRotationEnergy: (settings: object) => settings,
-  // (Automatic ER: the rotation's alone, nothing of the saved members kept)
-  automaticEnergyCalculator: (
-    keys: string[],
-    _saved: object | undefined,
-    rotationTime: number
-  ) => ({
-    rotationTime,
-    members: Object.fromEntries(keys.map((key) => [key, { fieldTime: 25 }])),
-  }),
 }))
 vi.mock('@genshin-optimizer/engine/fight', () => ({
   startsWithoutEnergy: () => false,
@@ -262,6 +253,18 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
   // (juanlab, KQM Compare's B: the rotation played again in the background, nothing played)
   backgroundKqmReplay: () => ({ replay: () => undefined, close: () => {} }),
   kqmTeamOverrides: () => ({}),
+  // (Automatic ER: the rotation's alone, nothing of the saved members kept)
+  kqmAutomaticCalculator: (
+    members: { characterKey: string }[],
+    _teamOpt: object,
+    _energy: object | undefined,
+    rotationTime: number
+  ) => ({
+    rotationTime,
+    members: Object.fromEntries(
+      members.map(({ characterKey }) => [characterKey, { fieldTime: 25 }])
+    ),
+  }),
   kqmConstellation: (key: string) => (key === 'Bennett' ? 6 : 0),
   KQM_TALENT_DEFAULT: 10,
   kqmBuildThreads: () => undefined,

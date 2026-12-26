@@ -1,9 +1,6 @@
 import { Fold } from '@genshin-optimizer/common/ui'
 import type { RotationEditKinds } from '@genshin-optimizer/engine/optimizers/rotation'
-import type {
-  RotationMember,
-  RotationWordStep,
-} from '@genshin-optimizer/engine/sim'
+import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
@@ -21,22 +18,58 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
-import { memo, useEffect, useState } from 'react'
+import { visuallyHidden } from '@mui/utils'
+import { memo, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EnemyScopeContext, useEnemyTeam } from '../Enemy/enemyScope'
+import { calculatorGameMode } from '../Enemy/gameMode'
+import { GameModeSetting, StartEnergySetting } from '../Enemy/MoongeckoSettings'
 import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
-import { RotationView } from './RotationSearchRows'
 import { laneColor } from './RotationTimeline'
 import { focusSx, hairline, numSx, Segmented, tokens, type } from './ui'
 import type { SearchScope } from './useRotationSearch'
 
+/** The fight a search is for, as the tab has it: its game mode, and the Energy it starts with */
+function FightSettings({
+  teamId,
+  disabled,
+}: {
+  teamId: string
+  disabled: boolean
+}) {
+  const team = useEnemyTeam(teamId)
+  if (!team) return null
+  const args = { teamId, team, disabled, stacked: true }
+  return (
+    <>
+      <GameModeSetting {...args} />
+      <StartEnergySetting {...args} />
+    </>
+  )
+}
+
+/** The tab's game mode, in a word */
+function GameModeName({ teamId }: { teamId: string }) {
+  const { t } = useTranslation('page_team')
+  const scope = useContext(EnemyScopeContext)
+  const teamOpt = useEnemyTeam(teamId)?.teamOpt
+  const mode = calculatorGameMode(
+    scope === 'kqm' ? teamOpt?.kqm?.energyCalculator : teamOpt?.energyCalculator
+  )
+  return mode === 'stygian'
+    ? t('enemy.gameModeStygianShort', 'Stygian')
+    : t('enemy.gameModeAbyssShort', 'Abyss')
+}
+
 /**
- * A search's settings, its own column beside what it finds: the main DPS, how long it may take,
- * whether it keeps to a rotation of yours and what it may change of it, and its one button (Search,
- * Stop, Search again). On a phone they fold under one row with that button, folded while a search
- * runs.
+ * A search's settings, its own column beside what it finds: the main DPS, the fight's game mode and
+ * starting Energy (the tab's own: changed here, they change there), how long it may take, whether
+ * it keeps to a rotation of yours and what it may change of it, and its one button (Search, Stop,
+ * Search again). On a phone they fold under one row with that button, folded while a search runs.
  */
 export const SearchSettingsPane = memo(function SearchSettingsPane({
+  teamId,
   names,
   main,
   onMain,
@@ -50,10 +83,13 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   kindList,
   onKinds,
   running,
+  finishing,
+  disabled,
   searched,
   onStart,
   onStop,
 }: {
+  teamId: string
   names: readonly RotationMember[]
   /** Who plays on the field */
   main: CharacterKey
@@ -69,6 +105,10 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   kindList: { key: keyof RotationEditKinds; label: string; tip: string }[]
   onKinds: (kinds: RotationEditKinds) => void
   running: boolean
+  /** Told to stop or out of time, it waits for the best one's builds */
+  finishing?: boolean
+  /** Nothing can be searched or set now: a rotation is being used */
+  disabled?: boolean
   /** A search has run: its button searches again */
   searched: boolean
   onStart: () => void
@@ -82,6 +122,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
     if (running) setOpen(false)
   }, [running])
   const budgetText = (s: number) => (s < 60 ? `${s} s` : `${s / 60} min`)
+  const locked = running || !!disabled
   const anyKind = Object.values(kinds).some(Boolean)
   const mainName = names.find((n) => n.characterKey === main)?.name
   const action = running ? (
@@ -92,13 +133,15 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
       startIcon={<StopRoundedIcon />}
       sx={{ minWidth: 112, borderColor: tokens.hairlineStrong }}
     >
-      {t('teamOpt.search.stop', 'Stop')}
+      {finishing
+        ? t('teamOpt.search.stopNow', 'Stop now')
+        : t('teamOpt.search.stop', 'Stop')}
     </Button>
   ) : (
     <Button
       variant="contained"
       onClick={onStart}
-      disabled={scope === 'yours' && !anyKind}
+      disabled={disabled || (scope === 'yours' && !anyKind)}
       startIcon={<AutoFixHighIcon />}
       sx={[{ minWidth: 112 }, giCtaSx]}
     >
@@ -130,6 +173,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
           </Box>
         </Box>
         <Segmented
+          size="small"
           value={main}
           onChange={onMain}
           aria-label={t('teamOpt.search.mainDps', 'Main DPS')}
@@ -146,10 +190,11 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
               defaultValue: '{{name}} attacks on the field, the others support',
               name,
             }),
-            disabled: running,
+            disabled: locked,
           }))}
         />
       </Box>
+      <FightSettings teamId={teamId} disabled={locked} />
       <Box sx={{ display: 'grid', gap: 0.75 }}>
         <Typography sx={type.label}>
           {t('teamOpt.search.budget', 'Time limit')}
@@ -163,7 +208,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
           options={budgets.map((s) => ({
             value: s,
             label: budgetText(s),
-            disabled: running,
+            disabled: locked,
           }))}
         />
       </Box>
@@ -186,7 +231,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
                   'teamOpt.search.scopeAnyTip',
                   'Whatever the team can play, yours included'
                 ),
-                disabled: running,
+                disabled: locked,
               },
               {
                 value: 'yours' as const,
@@ -195,7 +240,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
                   'teamOpt.search.scopeYoursTip',
                   'Your rotation’s plan stays: only what you tick below changes'
                 ),
-                disabled: running,
+                disabled: locked,
               },
             ]}
           />
@@ -208,7 +253,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
               {t('teamOpt.search.canChange', 'It may change')}
             </Typography>
             <ButtonBase
-              disabled={running}
+              disabled={locked}
               onClick={() =>
                 onKinds(
                   Object.fromEntries(
@@ -222,7 +267,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
                 fontSize: 12,
                 borderRadius: 0.75,
                 px: 0.5,
-                color: running ? 'text.disabled' : 'text.secondary',
+                color: locked ? 'text.disabled' : 'text.secondary',
                 '&:hover': { color: 'text.primary' },
               }}
             >
@@ -234,7 +279,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
           {kindList.map(({ key, label, tip }) => (
             <Tooltip key={key} title={tip} placement="right" arrow>
               <FormControlLabel
-                disabled={running}
+                disabled={locked}
                 control={
                   <Checkbox
                     size="small"
@@ -270,6 +315,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
             sx={{
               ...focusSx,
               flexGrow: 1,
+              minWidth: 0,
               justifyContent: 'flex-start',
               gap: 0.75,
               py: 0.5,
@@ -279,13 +325,21 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
             }}
           >
             <TuneRoundedIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-            {t('teamOpt.search.settings', 'Settings')}
-            <MemberAvatar characterKey={main} size={22} />
+            <Box component="span" sx={visuallyHidden}>
+              {t('teamOpt.search.settings', 'Settings')} · {mainName} ·
+            </Box>
+            <MemberAvatar characterKey={main} size={24} />
             <Box
               component="span"
-              sx={{ ...type.label, ...numSx, whiteSpace: 'nowrap' }}
+              sx={{
+                ...numSx,
+                minWidth: 0,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
             >
-              {budgetText(budget)}
+              <GameModeName teamId={teamId} /> · {budgetText(budget)}
             </Box>
             <ExpandMoreRoundedIcon
               sx={{
@@ -324,18 +378,16 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
 
 /**
  * Before a search: what it starts from (each member's build's Energy Recharge, when the last run's
- * builds are for the rotation written, and the opener it is played with), and what it does.
+ * builds are for the rotation written), and what it does.
  */
 export function SearchSetup({
   names,
   main,
   written,
   funded,
-  opener,
-  openerCounted,
   team,
   runDps,
-  confirmed,
+  zeroEnergy,
 }: {
   names: readonly RotationMember[]
   main: CharacterKey
@@ -343,19 +395,16 @@ export function SearchSetup({
   written: boolean
   /** The Energy Recharge of the last run's builds; undefined: it finds builds first */
   funded?: Partial<Record<CharacterKey, number>>
-  opener?: readonly RotationWordStep[]
-  /** The opener is counted as the first rotation (else a setup played before them) */
-  openerCounted: boolean
   /** Team optimize's builds (from the inventory), not KQM's */
   team: boolean
   /** Your rotation's DPS with those builds */
   runDps?: number
-  /** The best rotations that get builds of their own */
-  confirmed: number
+  /** The fight starts with no Energy */
+  zeroEnergy: boolean
 }) {
   const { t } = useTranslation('page_team')
   const mainName = names.find((n) => n.characterKey === main)?.name ?? main
-  const first = funded
+  const begins = funded
     ? undefined
     : written
       ? team
@@ -371,27 +420,30 @@ export function SearchSetup({
           )
         : t('teamOpt.search.stepKqmFirst', 'Finds KQM builds to start with')
   const steps = [
-    first,
+    begins,
     t('teamOpt.search.stepTries', {
       defaultValue:
         'Plays thousands of rotations with {{name}} on the field, going on from whatever gains the most',
       name: mainName,
     }),
+    zeroEnergy
+      ? t(
+          'teamOpt.search.stepFirstEmpty',
+          'Works out each good one’s first rotation: your fight starts with no Energy, so it leaves out the Bursts that can’t be ready yet, and uses a Skill before it where that pays off'
+        )
+      : t(
+          'teamOpt.search.stepFirst',
+          'Works out each good one’s first rotation: a Skill used before it to set it up, where that pays off'
+        ),
     team
-      ? t('teamOpt.search.stepTeamBuilds', {
-          defaultValue_one:
-            'Finds builds from your inventory for the best one, and ranks it by its DPS with them',
-          defaultValue_other:
-            'Finds builds from your inventory for the best {{count}}, and ranks them by their DPS with those',
-          count: confirmed,
-        })
-      : t('teamOpt.search.stepKqmBuilds', {
-          defaultValue_one:
-            'Finds KQM builds for the best one, and ranks it by its DPS with them',
-          defaultValue_other:
-            'Finds KQM builds for the best {{count}}, and ranks them by their DPS with those',
-          count: confirmed,
-        }),
+      ? t(
+          'teamOpt.search.stepTeamExact',
+          'Meanwhile finds builds from your inventory for the best ones, and lists each with its exact DPS'
+        )
+      : t(
+          'teamOpt.search.stepKqmExact',
+          'Meanwhile finds KQM builds for the best ones, and lists each with its exact DPS'
+        ),
   ].filter((step) => step !== undefined)
   return (
     <Box sx={{ display: 'grid', gap: 2 }}>
@@ -492,22 +544,6 @@ export function SearchSetup({
           </Box>
         ))}
       </Box>
-      {opener && (
-        <Box sx={{ display: 'grid', gap: 0.75, pt: 1.5, borderTop: hairline }}>
-          <Typography sx={type.label}>
-            {openerCounted
-              ? t(
-                  'teamOpt.search.setupFirstCounted',
-                  'First rotation · your opener, counted'
-                )
-              : t(
-                  'teamOpt.search.setupOpener',
-                  'Opener · played before the counted rotations'
-                )}
-          </Typography>
-          <RotationView steps={opener} />
-        </Box>
-      )}
     </Box>
   )
 }

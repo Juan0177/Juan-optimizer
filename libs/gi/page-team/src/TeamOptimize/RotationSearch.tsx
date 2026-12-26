@@ -1,10 +1,12 @@
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import { alpha, Box, Button, ButtonBase, Tooltip } from '@mui/material'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RotationSearchDialog } from './RotationSearchDialog'
-import type { FoundOpener } from './rotationSearchRun'
+import {
+  type RotationSearchActions,
+  RotationSearchDialog,
+} from './RotationSearchDialog'
 import { focusSx, quickSx, tokens } from './ui'
 import type { RotationSearchInput } from './useRotationSearch'
 
@@ -14,20 +16,22 @@ import type { RotationSearchInput } from './useRotationSearch'
  */
 export function RotationSearchButton({
   onUse,
+  onWrite,
   compact,
   disabled,
   children,
   ...input
-}: RotationSearchInput & {
-  onUse: (text: string, opener?: FoundOpener) => void
-  /** On the rotation's line: a pill like its other settings */
-  compact?: boolean
-  disabled?: boolean
-  /** Shown instead of the button */
-  children?: (open: () => void) => ReactNode
-}) {
+}: RotationSearchInput &
+  RotationSearchActions & {
+    /** On the rotation's line: a pill like its other settings */
+    compact?: boolean
+    disabled?: boolean
+    /** Shown instead of the button */
+    children?: (open: () => void) => ReactNode
+  }) {
   const { t } = useTranslation('page_team')
   const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
   const label = t('teamOpt.search.rotations', 'Search rotations')
   const button = {
     disabled,
@@ -45,8 +49,8 @@ export function RotationSearchButton({
                 {t('teamOpt.search.findBest', 'Find the best rotation')}
               </Box>
               {t(
-                'teamOpt.search.findBestTip',
-                'Pick your main DPS: it plays thousands of rotations for the team, yours included, and finds builds for the best few.'
+                'teamOpt.search.findBestExact',
+                'Pick your main DPS: it plays thousands of rotations for the team, yours included, works out how each good one begins, and lists the best with builds of their own and their exact DPS.'
               )}
             </Box>
           }
@@ -100,11 +104,9 @@ export function RotationSearchButton({
       {open && (
         <RotationSearchDialog
           {...input}
-          onClose={() => setOpen(false)}
-          onUse={(text, opener) => {
-            onUse(text, opener)
-            setOpen(false)
-          }}
+          onClose={close}
+          onUse={onUse}
+          onWrite={onWrite}
         />
       )}
     </>

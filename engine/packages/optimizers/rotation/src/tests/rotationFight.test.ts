@@ -55,6 +55,17 @@ describe('a rotation’s fight against the tab’s enemy', () => {
     expect(faster.seconds!).toBeLessThan(slower.seconds!)
     expect(faster.dps).toBeGreaterThan(slower.dps)
   })
+  it('from no Energy, its first rotation comes first, unless its DPS has that one in it', () => {
+    const slowStart = { ...enemy, fightSettings: { fullEnergy: false } }
+    const opened = { ...team, opening: { dps: { pyro: 20_000 }, seconds: 20 } }
+    const steady = fightObjective(slowStart, opened)!(score(100_000))!
+    expect(steady.seconds).toBeCloseTo(20 + (3_000_000 - 400_000) / 100_000, 6)
+    // (twice the damage: its first rotation's too)
+    const faster = fightObjective(slowStart, opened)!(score(200_000))!
+    expect(faster.seconds).toBeCloseTo(20 + (3_000_000 - 800_000) / 200_000, 6)
+    const counted = fightObjective(slowStart, opened, true)!(score(100_000))!
+    expect(counted.seconds).toBeCloseTo(30, 6)
+  })
   it('none for a play not profiled for a fight, nor without the enemy’s HP', () => {
     expect(scoreFight(score(100_000, { elements: undefined }))).toBeUndefined()
     expect(fightObjective({ enemyOverride: {} }, team)).toBeUndefined()

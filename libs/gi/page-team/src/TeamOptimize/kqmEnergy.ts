@@ -1,13 +1,13 @@
 import type { RotationEnergy } from '@genshin-optimizer/engine/energy'
 import {
-  automaticEnergyCalculator,
   syncEnergyCalculator,
   withRotationEnergy,
 } from '@genshin-optimizer/engine/energy'
 import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
 import {
+  kqmAutomaticCalculator,
+  kqmEnergyInput,
   kqmMemberConstellation,
-  kqmWeapons,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { BurstEvery, TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
@@ -39,29 +39,6 @@ export const kqmEnergyRotationKey = (
   written && startsWithoutEnergy(teamOpt.kqm?.enemy ?? team)
     ? `${written}|0 Energy`
     : written
-
-/**
- * KQM's Automatic ER calculator: every member's inputs from the written rotation as KQM plays it
- * (`energy`, at its measured Burst cadence), only the fight's own settings kept from the saved one
- */
-export function kqmAutomaticCalculator(
-  members: TeamOptMember[],
-  teamOpt: TeamOpt,
-  energy: RotationEnergy | undefined,
-  rotationTime: number
-) {
-  const keys = members.map((m) => m.characterKey)
-  return automaticEnergyCalculator(
-    keys,
-    teamOpt.kqm?.energyCalculator,
-    rotationTime,
-    teamOpt.onField ?? keys[0],
-    Object.fromEntries(
-      keys.map((key) => [key, kqmMemberConstellation(key, teamOpt.kqm)])
-    ),
-    energy
-  )
-}
 
 /**
  * The ER calculator's settings for the team as it is now, for Manual ER's calculator: members added
@@ -122,27 +99,6 @@ export function kqmRotationEnergyOf(
     return {}
   }
 }
-
-/** What `kqmRotationEnergyOf` plays the rotation with: each member's KQM constellation and weapons */
-const kqmEnergyInput = (members: TeamOptMember[], teamOpt: TeamOpt) => ({
-  constellations: Object.fromEntries(
-    members.map((m) => [
-      m.characterKey,
-      kqmMemberConstellation(m.characterKey, teamOpt.kqm),
-    ])
-  ),
-  gear: Object.fromEntries(
-    members.map((m) => [
-      m.characterKey,
-      {
-        candidates: {
-          weapons: kqmWeapons(m.characterKey, teamOpt.kqm).map((w) => w.key),
-        },
-      },
-    ])
-  ),
-  overrides: {},
-})
 
 /**
  * `kqmRotationEnergyOf` for the team's written rotation (or a draft of it), played in a background

@@ -140,6 +140,42 @@
     },
     "entries": [
       {
+        "date": "2026-12-26",
+        "title": "Update to Stellar Optimizer 1.117.4",
+        "summary": "Search rotations lists each rotation with its own builds and first rotation, and Use brings the builds too. The page no longer crashes when your browser translates it.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Search rotations** lists each good rotation with **builds of its own** (from your inventory or KQM) and its **exact DPS**: once you use it, the tab shows the same DPS.",
+              "Every rotation found gets a **first rotation** of its own: a Skill used before it to set it up, where that pays off, and none of the Bursts that can't be ready yet when the fight starts with no Energy.",
+              "The search sets the **game mode** (Abyss or Stygian Onslaught) and the starting Energy; **Open in the writer** brings the rotation and its first one into the writer before you use it."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "The rotation search is faster: one thread for all its climbs, and its workers stay warm from one set of builds to the next instead of starting over.",
+              "A rotation's damage is worked out about 24% faster."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "When your browser translates the page (Yandex Browser, for example), it no longer crashes and its numbers keep updating.",
+              "With no Energy at the start and rotations counted **from the start**, the first rotation without a written opener no longer uses Bursts nobody has the Energy for: the DPS was too high."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "On the **Stygian Onslaught** page our rule stays: from no Energy a written opener loses its Bursts too, and the Glacial Wolf counts the first rotation's Swirls. Other pages follow Stellar's rule.",
+              "43 new texts translated into Italian (rotation search and first rotation)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-25",
         "title": "Update to Stellar Optimizer 1.117.2",
         "summary": "Search rotations starts from nothing: pick your main DPS and it finds the best rotations for the team. The site opens and switches pages faster, and the Teams page sorts by the current builds' DPS.",

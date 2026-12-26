@@ -24,6 +24,7 @@ export {
 export { createFavoniusCrit } from './favoniusProgram'
 export type {
   FightApplications,
+  PlayedAttacks,
   PlayedHit,
   PlayedHits,
 } from './fightApplications'
