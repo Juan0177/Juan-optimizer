@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-26 12:54 +05:30 · pending · optimizers/rotation: a quick search for a first rotation (`quick`) tries only what it starts from, and one like that of another rotation it is a change of (`firstRotationLike`). In a fight from no Energy a rotation search gives most rotations a first one so, and only its best the full search: each took as long as several builds. rotationFirst.test, rotationFirstSearch.test
 - 2026-12-26 14:50 +05:30 · 09bac71a · sim: every kit names the buffs only its actions turn on (`rotationBuffsOf`), Grand Accord's switches with them: one a rotation never triggers, and the trial of the kits did not find, took the member's own switch (Xianyun's A1 without her plunge). What follows HP or stats keeps the member's switch. untriggeredBuffs.test.ts
 - 2026-12-26 12:50 +05:30 · 6d8bed75 · team: `setBuffsByHand` takes several members and saves the team once, for a page that sets a buff for all of them. statesByHand.test.ts
 - 2026-12-26 11:17 +05:30 · eaba528e · optimizers/rotation, sim, team: the type check of the tests passes again (a kind of change, the members and an Energy given as their types ask). rotationWoven.test.ts, sampling.test.ts, writtenPlayFromEmpty.test.ts

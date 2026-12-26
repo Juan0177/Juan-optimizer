@@ -13,6 +13,7 @@ import type {
   RotationSearchResult,
   RotationSearchSetup,
   TriedRotation,
+  WrittenRotation,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import {
   automaticOpener,
@@ -159,11 +160,12 @@ interface Built {
   source: RotationSearchSource
 }
 
-/** What rotations are tried with: builds, and the rotation they are for as they play it */
+/** What rotations are tried with: builds, and the rotation they are for */
 interface Tries {
   base: Built
   player: RotationSearchPlayer
   prices: Partial<Record<CharacterKey, ErPrice>>
+  /** That rotation's play, with the first rotation any other is tried with rather than its own */
   reference: PlayedAtSwaps
   /** The rotations builds were looked for, as it plays them */
   known: Known[]
@@ -247,7 +249,7 @@ class RotationSearch {
   /** …and yours as it is written */
   private mine?: Built
   /** What those tried are changes of: yours, or with `only` what its first builds are for */
-  private written?: Tries
+  private written?: WrittenRotation
   /** The loops there is nothing more to find out about, and the plans that have builds */
   private readonly done = new Set<string>()
   private readonly plans = new Set<string>()
@@ -320,13 +322,13 @@ class RotationSearch {
       if (this.mine) await this.beginBetter(climb)
       while (!this.isCancelled()) {
         if (climb.error) throw climb.error
-        const next = this.goesOnFrom(climb)
+        const waiting = this.nextOf(climb)
+        const next = this.goesOnFrom(climb, !waiting)
         if (next) {
           climb = await this.goOnFrom(next, climb)
           continue
         }
         const isEnding = !!climb.ended || this.isOver()
-        const waiting = this.nextOf(climb)
         const mayBegin =
           (!waiting || waiting.isNear) && this.mayBeginBetter(climb)
         // (nothing is started once its time is up)
@@ -471,7 +473,7 @@ class RotationSearch {
       CharacterKey,
       { needs: number },
     ][]
-    const yourEr = this.mine && this.written?.reference.score.er
+    const yourEr = this.mine && this.written?.score.er
     const asYours =
       rotation.text === this.own?.text ||
       short.every(([k, { needs }]) => needs <= (yourEr?.[k] ?? 0) + 1)
@@ -545,8 +547,9 @@ class RotationSearch {
     ...rotation
   }: FirstBuilds): Promise<Tries> {
     const { text, opener } = rotation
-    const tries = await this.triesWith(source, rotation)
-    const { play } = tries.reference
+    const tries = await this.triesWith(source, text)
+    const own = await this.ownPlay(tries, rotation)
+    const { play } = own
     const { dps, time } = source.shown
     const base = await this.builtWith(source, tries.player, {
       text,
@@ -556,16 +559,15 @@ class RotationSearch {
       play: { ...play, time, er: { ...play.er, ...er } },
       run,
     })
-    const own = { ...tries, base }
     const isYours = text === this.own?.text
     if (isYours) this.mine = base
     else this.built.set(this.loopOf(text), base)
-    if (isYours || this.args.only) this.written = own
+    if (isYours || this.args.only) this.written = { text, ...own }
     this.done.add(this.loopOf(text))
     this.plans.add(this.planOf(text))
     this.bursts.add(this.burstsOf(text))
     this.show()
-    return own
+    return { ...tries, base }
   }
 
   /** A rotation with its builds, `player`'s: how soon they defeat the tab's enemy, if that counts */
@@ -587,7 +589,7 @@ class RotationSearch {
 
   private async triesWith(
     source: RotationSearchSource,
-    { text, opener = NO_OPENER }: RotationPlayed
+    text: string
   ): Promise<Omit<Tries, 'base'>> {
     const { pause, fight } = this.args
     const prices = await source.prices(pause).catch(() => ({}))
@@ -598,13 +600,24 @@ class RotationSearch {
     })
     const reference = await playedAtSwaps(
       player,
-      { text, opener },
+      { text, opener: this.keptOpener },
       this.objective
     )
     if (!reference) throw new Error('The rotation could not be played.')
     const { time, estimate } = reference.play
     const known = [{ loop: this.loopOf(text), time, estimate }]
     return { player, prices, reference, known }
+  }
+
+  /** The play of the rotation builds are for with the first rotation it has */
+  private async ownPlay(
+    { player, reference }: Pick<Tries, 'player' | 'reference'>,
+    { text, opener = NO_OPENER }: RotationPlayed
+  ): Promise<PlayedAtSwaps> {
+    if (this.openerKey(opener) === this.openerKey(this.triedWith(text)))
+      return reference
+    const own = await playedAtSwaps(player, { text, opener }, this.objective)
+    return own ?? reference
   }
 
   private climbFrom(
@@ -617,7 +630,6 @@ class RotationSearch {
   ): Climb {
     const { names, main, only, thread, onTried } = this.args
     const { setup, funded } = base.source
-    const { written } = this
     let stopped = false
     let count = 0
     let toldAt = 0
@@ -645,10 +657,7 @@ class RotationSearch {
         starts: [...new Set([base.row.text, ...more])],
         fromKits,
         base: reference.score,
-        written: written && {
-          text: written.base.row.text,
-          ...written.reference,
-        },
+        written: this.written,
         only,
         prices: this.reach.priced(prices),
         funded,
@@ -692,7 +701,10 @@ class RotationSearch {
     return this.gained(climb, estimate) * (cameTo ? average(cameTo) : 1)
   }
 
-  private gained({ base, reference }: Climb, estimate: number) {
+  private gained(
+    { base, reference }: Pick<Tries, 'base' | 'reference'>,
+    estimate: number
+  ) {
     return (base.worth * estimate) / reference.play.estimate
   }
 
@@ -901,12 +913,12 @@ class RotationSearch {
     // (one that begins with its Energy gains little by another: only the best one gets it, later)
     if (keptOpener || !this.args.start.zeroEnergy)
       return { text, opener: this.triedWith(text), play: at.play }
-    this.begins.add(text)
     const { opener, best } = await this.firstRotationOf(
       text,
       climb,
       at.score,
-      late
+      late,
+      true
     )
     return { text, opener, play: best ?? at.play }
   }
@@ -917,10 +929,17 @@ class RotationSearch {
     return (
       !this.begins.has(base.row.text) &&
       this.best() === base &&
+      this.isSettled(climb) &&
       !this.isLooking(climb) &&
       !this.isStopped() &&
       this.left() > this.reserve()
     )
+  }
+
+  /** Whether rotations were tried with its builds for a while */
+  private isSettled({ ended, began }: Climb) {
+    const least = this.args.seconds * 1000 * LEAST_SHARE
+    return !!ended || Date.now() - began > Math.max(LEAST_MS, least)
   }
 
   /**
@@ -929,14 +948,16 @@ class RotationSearch {
    */
   private async beginBetter(climb: Climb) {
     const { start } = this.args
-    const { text, opener } = climb.base.row
+    const { base } = climb
+    const { text, opener } = base.row
     this.begins.add(text)
     if (this.keptOpener) return
     this.check({ text, opener, step: 'first' })
+    const reference = await this.ownPlay(climb, base.row)
     const { opener: found, best } = await this.firstRotationOf(
       text,
       climb,
-      climb.reference.score,
+      reference.score,
       // (the end of its time is for the best one's builds)
       () => this.isOver() || this.left() <= this.reserve()
     )
@@ -952,7 +973,7 @@ class RotationSearch {
     // (at the pace it keeps its worth has the fight's beginning in it, which the tab's DPS has not)
     const paced = start.zeroEnergy && !start.counted
     const hoped = this.gained(
-      climb,
+      { base, reference },
       paced ? (this.objective?.(best) ?? best.dps) : best.estimate
     )
     this.begun = {
@@ -969,15 +990,20 @@ class RotationSearch {
       : ''
   }
 
-  /** The first rotation one begins best with, shown as they are tried */
+  /**
+   * The first rotation one begins best with, shown as they are tried; `quick`: of the likeliest and
+   * one like the best one's
+   */
   private async firstRotationOf(
     text: string,
     { base, player, prices }: Tries,
     score: RotationScore,
-    late: () => boolean
+    late: () => boolean,
+    quick?: boolean
   ) {
     const { names, main, start, thread, fightSeconds, seconds } = this.args
     const { setup, funded } = base.source
+    const { row: best } = this.best()
     let shownAt = 0
     const found = await searchFirstRotation({
       job: {
@@ -987,6 +1013,10 @@ class RotationSearch {
         start,
         base: score,
         given: text === this.own?.text ? this.yourFirst() : undefined,
+        ...(quick && {
+          quick,
+          like: best.opener && { text: best.text, opener: best.opener.text },
+        }),
         prices: this.reach.priced(prices),
         funded,
         weapons: heldWeapons(setup),
@@ -1059,17 +1089,16 @@ class RotationSearch {
    * What to go on from: better builds, or the same where a rotation needed more than any have and
    * what it finds is of that sort
    */
-  private goesOnFrom(climb: Climb): Built | undefined {
-    const { ended, began, base, misses, top } = climb
+  private goesOnFrom(climb: Climb, isIdle: boolean): Built | undefined {
+    const { ended, base, misses, top } = climb
     if (this.isOver() || (ended && ended !== 'converged')) return undefined
     const all = this.args.seconds * 1000
     if (this.left() <= (ended ? 2 * this.reserve() : all * LEFT_SHARE))
       return undefined
-    const isTime =
-      ended || Date.now() - began > Math.max(LEAST_MS, all * LEAST_SHARE)
     const next = this.best()
     const gain = next.worth / base.worth - 1
-    if (isTime && gain > (ended ? NO_GAIN : BETTER)) return next
+    if (this.isSettled(climb) && gain > (ended || isIdle ? NO_GAIN : BETTER))
+      return next
     const isStuck =
       this.reach.misses > misses &&
       top.some((own) => this.reach.outOfReach(own).length) &&
@@ -1092,7 +1121,7 @@ class RotationSearch {
     await next.source.prices(this.args.pause).catch(() => ({}))
     if (this.isOver()) return climb
     climb.stop()
-    const tries = await this.triesWith(next.source, next.row)
+    const tries = await this.triesWith(next.source, next.row.text)
     // (told to stop meanwhile: what was found before may still have the best one)
     if (this.isOver()) {
       tries.player.release()

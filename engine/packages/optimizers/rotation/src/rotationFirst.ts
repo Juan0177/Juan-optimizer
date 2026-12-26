@@ -15,6 +15,7 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { memberWords } from './rotationEdits'
 import { holdsSkill, readySkills, wholeSkills } from './rotationKit'
+import { mergeRotations } from './rotationMerge'
 import { rewriteBurstWord } from './rotationScenarios'
 import { joined } from './rotationStarts'
 import { anyBurst, wordActions } from './rotationWordParts'
@@ -248,6 +249,23 @@ export function firstRotationStarts(
     ...templateSetups(members, templates).map((visits) => before(visits)),
   ].filter((s) => s.length)
   return [...new Map(starts.map((s) => [wordsRotationText(s), s])).values()]
+}
+
+/**
+ * The first rotation, with no Energy, of one that is a change of `other`: what `opener` makes of
+ * that one's first round done to this one's. Undefined where both change the same thing.
+ */
+export function firstRotationLike(
+  steps: readonly RotationWordStep[],
+  other: readonly RotationWordStep[],
+  opener: readonly RotationWordStep[]
+): RotationWordStep[] | undefined {
+  const kept = burstMembers(opener)
+  return mergeRotations(
+    withoutBursts(other, kept),
+    withoutBursts(steps, kept),
+    withoutLoopBack(opener)
+  )
 }
 
 /** An opener read against its rotation */

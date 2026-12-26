@@ -1,9 +1,10 @@
-import { rotationWords } from '@genshin-optimizer/engine/sim'
+import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { RotationScore } from '../rotationCandidate'
 import { climbThread } from '../rotationClimbHost'
 import type { FightStart } from '../rotationFirst'
+import { firstRotationStarts } from '../rotationFirst'
 import { searchFirstRotation } from '../rotationFirstSearch'
 import type { RotationPlay } from '../rotationSearchPool'
 
@@ -162,6 +163,43 @@ describe('the search for a rotation’s first round', () => {
     expect(
       (await search(worth, at, { job: { ...job, given: [] } })).opener?.text
     ).toBe('Bennett E -> Xiangling E N3')
+  })
+  it('quickly, tries only what it starts from, one like another rotation’s with it', async () => {
+    const at = { counted: true, zeroEnergy: true }
+    const starts = firstRotationStarts(
+      rotationWords(text, members),
+      at,
+      members
+    ).map(wordsRotationText)
+    const alike = 'Bennett N1 E -> Xiangling E N3'
+    expect(starts).not.toContain(alike)
+    const quickly = async (like?: { text: string; opener: string }) => {
+      const { opener, plays } = await search(
+        (own) => played(/N1 E/.test(own) ? 110 : 100),
+        at,
+        {
+          job: {
+            members,
+            main: 'Xiangling',
+            text,
+            start: at,
+            base: played(100),
+            quick: true,
+            like,
+          },
+        }
+      )
+      return { opener, tried: new Set(plays.map((p) => p.opener!.text)) }
+    }
+    // (…and two of them in one)
+    const both = 'Bennett E E -> Xiangling Q E N3'
+    expect((await quickly()).tried).toEqual(new Set([both, ...starts]))
+    const { opener, tried } = await quickly({
+      text: 'Bennett E Q -> Xiangling Q E N2 -> Bennett',
+      opener: 'Bennett N1 E -> Xiangling E N2',
+    })
+    expect([...tried]).toEqual(expect.arrayContaining([alike, ...starts]))
+    expect(opener).toEqual({ text: alike, counted: true })
   })
   it('stopped before anything was tried, still writes one out with no Energy', async () => {
     const stopped = { isCancelled: () => true }

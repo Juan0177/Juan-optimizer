@@ -16,6 +16,7 @@ import {
 } from './rotationEdits'
 import type { FightStart } from './rotationFirst'
 import {
+  firstRotationLike,
   firstRotationStarts,
   isSkillSetup,
   learningCost,
@@ -38,6 +39,10 @@ export interface FirstRotationJob {
   base: RotationScore
   /** First rotations it starts from too: the player's own, which they know already */
   given?: string[]
+  /** With no Energy, another rotation and the first one it begins best with: it tries the like */
+  like?: { text: string; opener: string }
+  /** It tries what it starts from, alone and put together: enough to tell a rotation from others */
+  quick?: boolean
   prices?: Partial<Record<CharacterKey, ErPrice>>
   funded?: Partial<Record<CharacterKey, number>>
   weapons?: Partial<Record<CharacterKey, string>>
@@ -80,7 +85,8 @@ export class FirstRotationSession {
   private finals?: { texts: ReadonlySet<string>; plays: ClimbPlay[] }
 
   constructor(job: FirstRotationJob, line: number) {
-    const { members, main, text, start, base, given, prices, funded } = job
+    const { members, main, text, start, base, given, like, prices, funded } =
+      job
     this.line = line
     this.members = members
     this.loop = rotationWords(text, members)
@@ -111,6 +117,9 @@ export class FirstRotationSession {
     const allowed = (steps: readonly RotationWordStep[]) =>
       steps.some((s) => s.words.length) &&
       (setupOnly ? isSkillSetup(steps) : wordsIn(steps) <= most)
+    const words = (own: string) => rotationWords(own, members)
+    const alike =
+      like && firstRotationLike(this.loop, words(like.text), words(like.opener))
     this.climb = new RotationClimb(
       {
         members,
@@ -119,17 +128,23 @@ export class FirstRotationSession {
         value: this.value,
         short: (score) =>
           Object.values(worth.short(score)).reduce((sum, s) => sum + s, 0),
-        moves: (steps) => [
-          ...rotationEdits(steps, vocabulary, kinds).map((next) => ({
-            steps: next,
-            ...moveSort(steps, next, main),
-          })),
-          ...partMoves(steps, parts).filter((move) =>
-            keepsPlayable(steps, move.steps)
-          ),
-        ],
+        moves: (steps) =>
+          job.quick
+            ? []
+            : [
+                ...rotationEdits(steps, vocabulary, kinds).map((next) => ({
+                  steps: next,
+                  ...moveSort(steps, next, main),
+                })),
+                ...partMoves(steps, parts).filter((move) =>
+                  keepsPlayable(steps, move.steps)
+                ),
+              ],
       },
-      firstRotationStarts(this.loop, start, members, given)
+      [
+        ...(alike ? [alike] : []),
+        ...firstRotationStarts(this.loop, start, members, given),
+      ]
         .filter((steps) => !setupOnly || allowed(steps))
         .map((steps) => [steps])
     )

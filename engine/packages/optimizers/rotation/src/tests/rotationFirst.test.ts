@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { FightStart } from '../rotationFirst'
 import {
   automaticOpener,
+  firstRotationLike,
   firstRotationStarts,
   learningCost,
   missingSkills,
@@ -104,6 +105,25 @@ describe('a rotation’s first round', () => {
       'Danica E -> Bennett E Q -> Xiangling Q E N3',
       'Danica E Q -> Bennett E Q -> Xiangling Q E N3',
     ])
+  })
+  it('is like that of the rotation it is a change of, unless both change the same thing', () => {
+    const like = (text: string, opener: string) => {
+      const steps = firstRotationLike(
+        words(text),
+        words(complete),
+        words(opener)
+      )
+      return steps && wordsRotationText(steps)
+    }
+    // (a Normal Attack before Danica's Skill, and Bennett's Burst is there in time)
+    const begun = 'Danica N1 E -> Bennett E Q -> Xiangling E N3'
+    expect(like(complete, begun)).toBe(begun)
+    expect(
+      like('Danica E Q -> Bennett E Q -> Xiangling Q E N4 -> Danica', begun)
+    ).toBe('Danica N1 E -> Bennett E Q -> Xiangling E N4')
+    expect(
+      like('Danica N2 E Q -> Bennett E Q -> Xiangling Q E N3 -> Danica', begun)
+    ).toBeUndefined()
   })
   it('takes a template’s setup, not a whole first rotation of one', () => {
     const template = (opener: string) => ({

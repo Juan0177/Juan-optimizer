@@ -440,6 +440,23 @@ describe('a rotation search', () => {
     expect(new Set(texts(later)).size).toBeGreaterThan(20)
   })
 
+  it('goes on from builds however little better where nothing else is to get any', async () => {
+    const isBetter = (text: string) =>
+      wordsOf(text, 'Furina').length === wordsOf(written, 'Furina').length + 1
+    const score: ScoreOf = ({ text }) =>
+      scoreOf(text === written ? 1000 : isBetter(text) ? 1003 : 900)
+    const { outcome, log } = await search({
+      score,
+      playMs: 1_000,
+      from: { text: written, built: true },
+      only: nothingBut({ attacks: true }),
+    })
+    // (it had more to try with the builds before)
+    expect(outcome.ended).toBe('time')
+    expect(log.players).toHaveLength(2)
+    expect(isBetter(log.players[1].for)).toBe(true)
+  })
+
   it('one with builds of its own has the length and Energy needs it has with them', async () => {
     const builds = buildsOf(plain, {
       find: (found) => ({
@@ -856,6 +873,41 @@ describe('the first rotation of what it lists', () => {
       text: 'Neuvillette E',
       counted: false,
     })
+  })
+
+  it('with no Energy only the best one’s is searched at length, others get the likeliest or one like it', async () => {
+    /** Neuvillette's Normal Attack before their first Skill adds 5 %: no likely one has it */
+    const isBegun = ({ opener }: { opener?: OpenerPlay }) =>
+      /Neuvillette N\d E/.test(opener?.text ?? '')
+    /** …and yours is the best, each other one a little worse and of a length of its own */
+    const known = new Map<string, number>()
+    const score: ScoreOf = ({ text, opener }) => {
+      if (!known.has(text)) known.set(text, known.size)
+      const dps = text === written ? 1000 : 993
+      return scoreOf(dps * (isBegun({ opener }) ? 1.05 : 1), {
+        time: 20 + known.get(text)! / 10,
+      })
+    }
+    const { asked, log } = await search({
+      score,
+      playMs: 50,
+      from: { text: written, built: true },
+      only: nothingBut({ attacks: true }),
+      start: { counted: true, zeroEnergy: true },
+    })
+    const openers = (text: string) =>
+      new Set(
+        log.plays.flatMap((p) =>
+          p.text === text && p.opener?.text ? [p.opener.text] : []
+        )
+      ).size
+    const [best, ...others] = asked
+    expect(best.text).toBe(written)
+    expect(isBegun(best)).toBe(true)
+    // (as good as it but for its first rotation, they get builds too)
+    expect(others.some(isBegun)).toBe(true)
+    for (const { text } of others)
+      expect(openers(text)).toBeLessThan(openers(written) / 2)
   })
 })
 
