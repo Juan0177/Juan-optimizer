@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { writtenEnergy } from '../../writtenEnergy'
 import { simulateWrittenWithPlay } from '../../writtenPlay'
 import type { WrittenOptions } from '../../writtenRotation'
-import { data, playArgs } from './writtenPlayCompare'
+import { playArgs } from './writtenPlayCompare'
 
 /** One of a kit with more samples than the Energy's own play has, and one with an optional Burst */
 const TEMPLATES = [
@@ -43,8 +43,8 @@ const energies = (args: WrittenOptions) => {
   return {
     play,
     opening,
-    shared: data(energy(play, opening)),
-    apart: data(energy()),
+    shared: energy(play, opening),
+    apart: energy(),
   }
 }
 

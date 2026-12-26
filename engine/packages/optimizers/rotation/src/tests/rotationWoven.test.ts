@@ -1,6 +1,7 @@
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
+import { allRotationEdits } from '../rotationEdits'
 import { oneStrings } from '../rotationKit'
 import { burstFillers, cadenceMoves } from '../rotationMacroEdits'
 import { mergeRotations } from '../rotationMerge'
@@ -68,7 +69,7 @@ describe('a change inside a repeated combo', () => {
     wovenEdits(words(text), {
       main: 'Vesna',
       vocabulary: { Vesna: vocabulary },
-      kinds: { actions: true, attacks: true },
+      kinds: allRotationEdits,
     }).map(({ steps, sort }) => `${sort}: ${wordsRotationText(steps)}`)
 
   it('puts a Skill between two of its copies, or in each', () => {
