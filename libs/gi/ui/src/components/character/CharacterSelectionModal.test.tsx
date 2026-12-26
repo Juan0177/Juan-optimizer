@@ -151,8 +151,58 @@ function orderByRelease(direction: 'Newest' | 'Oldest') {
   )
 }
 
+describe('a team’s picker', () => {
+  it('starts with the newest characters, each with its version', () => {
+    renderPicker(true, true)
+    expect(keys().slice(0, 4)).toEqual([
+      'Pingmo',
+      'Qingping',
+      'Anastasya',
+      'Danica',
+    ])
+    expect(cards()[0].textContent).toContain('7.4')
+    expect(cards()).toHaveLength(expectedCharacters.length)
+    expect(screen.getByText('Release version ↓')).toBeTruthy()
+  })
+
+  it('still finds a typed name first, the newest of its matches before the others', () => {
+    const { search } = renderPicker(true)
+    search('ka')
+    const found = keys()
+    expect(found.slice(0, 3)).toEqual(['Kachina', 'Kaveh', 'KamisatoAyato'])
+    // (2.8, with it only inside its name)
+    expect(found.indexOf('ShikanoinHeizou')).toBeGreaterThan(
+      found.indexOf('Kaeya')
+    )
+  })
+
+  it('keeps the order that was picked in it before', () => {
+    localStorage.setItem(
+      'gi.characterPicker.team',
+      JSON.stringify({ sort: 'az', filters: {}, expanded: false })
+    )
+    renderPicker(true, true)
+    expect(keys()[0]).toBe('Aino')
+  })
+
+  it('is newest first with only filters kept from before', () => {
+    localStorage.setItem(
+      'gi.characterPicker.team',
+      JSON.stringify({ filters: { element: ['pyro'] }, expanded: false })
+    )
+    renderPicker(true, true)
+    expect(keys().slice(0, 2)).toEqual(['Nicole', 'Durin'])
+  })
+
+  it('leaves Add character in the order of names', () => {
+    renderPicker()
+    expect(keys()[0]).toBe('Aino')
+  })
+})
+
 it('orders by debut version in either direction and shows each Traveler release', () => {
   const { search } = renderPicker(true)
+  orderByRelease('Oldest')
   orderByRelease('Newest')
   expect(keys().slice(0, 4)).toEqual([
     'Pingmo',
