@@ -12,6 +12,7 @@ import {
   pressesWithin,
   startDelays,
   templateJump,
+  warnGroundPlunge,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/varesa, main as of 2026-11-10. */
@@ -615,6 +616,8 @@ export const kit = defineKit({
       }
       case 'plunge': {
         // a plunge after a charged attack is the High Plunge; otherwise the Low Plunge
+        if (!afterCharged)
+          warnGroundPlunge(ctx, 'Varesa', previous, 'a Charged Attack ("CA P")')
         const variant = afterCharged
           ? fiery
             ? plunges.fieryHigh
@@ -667,6 +670,7 @@ export const kit = defineKit({
     }
   },
   onSwapOut(_ctx, s: VaresaState) {
+    s.lastCharged = false
     // a Fiery Passion plunge already spent her Nightsoul points (kqmsim OnRemoved -> clearNightsoulCB)
     if (s.exitNS) exitBlessing(s)
   },
