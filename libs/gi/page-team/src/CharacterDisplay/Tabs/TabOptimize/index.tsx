@@ -100,8 +100,8 @@ import useCompareData from '../../../useCompareData'
 import { whenIdle } from '../../../whenIdle'
 import {
   RotationBuildFigure,
-  useRotationNote,
   useRotationIssueText,
+  useRotationNote,
   useRotationTarget,
   useRotationTargetName,
 } from '../../RotationTarget'
@@ -122,13 +122,13 @@ import BuildAlert from './Components/BuildAlert'
 import { BuildResult } from './Components/BuildResult'
 import { BuildsHeader } from './Components/BuildsHeader'
 import ChartCard from './Components/ChartCard'
-import { OptTargetButton } from './Components/OptTargetButton'
 import {
   ArtifactPoolCard,
   LevelFilterCard,
   MainStatCard,
   MultiTargetCard,
 } from './Components/OptSettingsCards'
+import { OptTargetButton } from './Components/OptTargetButton'
 import StatFilterCard from './Components/StatFilterCard'
 import TeamBuffsCard from './Components/TeamBuffsCard'
 import { TeamOptimizeAdviceLine } from './Components/TeamOptimizeAdvice'

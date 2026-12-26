@@ -1,35 +1,38 @@
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
-import { teamOptSheetUIData } from '@genshin-optimizer/engine/optimizers/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { initTeamOpt } from '@genshin-optimizer/gi/db'
-import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import {
   partyMoveSx,
+  SheetSwitchesContext,
   useMemberDrag,
   useMoveMembers,
 } from '@genshin-optimizer/gi/ui'
-import type { UIData } from '@genshin-optimizer/gi/uidata'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import Filter4Icon from '@mui/icons-material/Filter4'
 import { alpha, Box, Button, ButtonBase, Typography } from '@mui/material'
-import { startTransition, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { buffEntries } from '../Buffs/entries'
 import { EnemyCard } from '../Enemy/EnemyCard'
 import { MemberDialog } from '../Members/MemberDialog'
 import { useRoster } from '../Members/useRoster'
 import { EquipTeamBuildsButton } from '../TeamOptimize/EquipBuilds'
 import { focusSx, quickSx, tokens, type } from '../TeamOptimize/ui'
 import { useTeamFigures } from '../TeamOptimize/useTeamFigures'
-import { LineupEffects } from './LineupEffects'
-import { MemberCard } from './MemberCard'
-import { TeamStrip } from './TeamStrip'
+import { MemberColumn } from './MemberColumn'
+import { TeamNotice } from './TeamNotice'
+import { TeamWideBuffs } from './TeamWideBuffs'
 import { useFoundDps } from './useFoundDps'
+import { useMemberBuffs } from './useMemberBuffs'
+import { useTeamSwitches } from './useTeamSwitches'
 
-/** A team's own page: its DPS and rotation, its members with their builds, and its enemy */
+/**
+ * A team's own page: what its line-up gives on the left, its enemy and members with what each gives
+ * the team beside it. Its switches count on the members' Optimize tabs. `teamData`: the first
+ * member's page
+ */
 export default function TeamPage({
   teamId,
   teamData,
@@ -40,8 +43,7 @@ export default function TeamPage({
   const { t } = useTranslation('page_team')
   const { t: tk } = useTranslation('teams_gen')
   const database = useDatabase()
-  const team = useTeam(teamId)!
-  const { loadoutData } = team
+  const { loadoutData } = useTeam(teamId)!
   const members = useMemo(
     () => teamOptMembers(database, teamId),
     [database, teamId, loadoutData, teamData]
@@ -53,22 +55,19 @@ export default function TeamPage({
     figures,
     evaluation && evaluation.total / rotationTime
   )
-  const groups = useMemo(
-    () => (teamData ? buffEntries(teamData) : []),
-    [teamData]
-  )
-  const sheets = useSheets(teamId, teamData)
+  const buffs = useMemberBuffs(teamId, teamData)
+  const { switches, changed, reset } = useTeamSwitches(teamId, teamData)
   const roster = useRoster(teamId)
   const [editing, setEditing] = useState<string>()
   const edited = members.find((m) => m.teamCharId === editing)
-  const hasMembers = !!members.length
+  const first = members[0]
   const { moveMembers, said } = useMoveMembers()
   const { partyProps, gripProps, headProps, movable } = useMemberDrag({
     ids: loadoutData.map((datum) => datum?.teamCharId),
     onMove: (ids) => moveMembers(teamId, ids),
   })
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+    <SheetSwitchesContext.Provider value={switches}>
       {roster.dialogs}
       {edited && (
         <MemberDialog
@@ -82,137 +81,175 @@ export default function TeamPage({
           onClose={() => setEditing(undefined)}
         />
       )}
-      {hasMembers && (
-        <TeamStrip
-          teamId={teamId}
-          members={members}
-          hasRotation={hasRotation}
-          total={evaluation?.total}
-          rotationTime={rotationTime}
-          foundDps={foundDps}
-        />
-      )}
+      {said}
       <Box
         sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          columnGap: 1,
-          rowGap: 0.5,
-          minHeight: 34,
-          mt: 0.5,
+          display: 'grid',
+          gap: { xs: 1.5, lg: 2 },
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            lg: '320px minmax(0, 1fr)',
+          },
+          alignItems: 'start',
         }}
       >
+        {first && (
+          <Box sx={{ gridColumn: '1 / -1' }}>
+            <TeamNotice
+              teamId={teamId}
+              hasRotation={hasRotation}
+              total={evaluation?.total}
+              rotationTime={rotationTime}
+              foundDps={foundDps}
+            />
+          </Box>
+        )}
+        {/* (on small screens after the members) */}
         <Box
+          component="aside"
           sx={{
+            order: { xs: 1, lg: 0 },
+            minWidth: 0,
             display: 'flex',
-            alignItems: 'center',
-            gap: 0.75,
-            mr: { xs: 'auto', sm: 1.5 },
+            flexDirection: 'column',
+            gap: 1.5,
           }}
         >
-          <Typography component="h2" sx={type.section}>
-            {t('teamPage.members', 'Members')}
-          </Typography>
-          {hasMembers && (
-            <InfoTooltipInline
-              title={t(
-                'teamPage.membersInfo',
-                'Stats as in the game’s character menu, without the team’s buffs. Those count in the DPS, and on each character’s own page.'
-              )}
+          <SectionHead title={t('teamSettings.buffsTitle')} />
+          {first && teamData ? (
+            <TeamWideBuffs
+              teamId={teamId}
+              characterKey={first.characterKey}
+              teamData={teamData}
             />
+          ) : (
+            <Typography sx={type.label}>
+              {t('teamSettings.buffsEmpty')}
+            </Typography>
           )}
         </Box>
         <Box
+          component="section"
           sx={{
-            mr: { sm: 'auto' },
             minWidth: 0,
-            // (on a phone under the title and its buttons)
-            order: { xs: 1, sm: 0 },
-            flexBasis: { xs: '100%', sm: 'auto' },
-          }}
-        >
-          <LineupEffects groups={groups} />
-        </Box>
-        <EquipTeamBuildsButton teamId={teamId} />
-        <Button
-          size="small"
-          color="inherit"
-          startIcon={<Filter4Icon />}
-          onClick={roster.pickAll}
-          // (the page's main action while the team is empty)
-          sx={hasMembers ? undefined : giCtaSx}
-        >
-          {tk('quickSetup')}
-        </Button>
-      </Box>
-      {said}
-      <Box sx={{ containerType: 'inline-size' }}>
-        <Box
-          {...partyProps}
-          sx={{
-            ...partyMoveSx,
-            display: 'grid',
+            display: 'flex',
+            flexDirection: 'column',
             gap: 1.5,
-            gridTemplateColumns: 'minmax(0, 1fr)',
-            '@container (min-width: 880px)': {
-              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            },
           }}
         >
-          {loadoutData.map((datum, index) => {
-            const member = members.find(
-              (m) => m.teamCharId === datum?.teamCharId
-            )
-            return datum && member ? (
-              <MemberCard
-                key={datum.teamCharId}
-                teamId={teamId}
-                member={member}
-                teamData={teamData}
-                sheet={sheets?.[member.characterKey]}
-                damage={
-                  evaluation && (evaluation.members[member.characterKey] ?? 0)
-                }
-                total={evaluation?.total}
-                rotationTime={rotationTime}
-                hasRotation={hasRotation}
-                actions={roster.actionsOf(datum.teamCharId)}
-                onEdit={() => setEditing(datum.teamCharId)}
-                grip={movable ? gripProps(datum.teamCharId) : undefined}
-                head={headProps(datum.teamCharId)}
-              />
-            ) : (
-              <EmptySlot
-                // biome-ignore lint/suspicious/noArrayIndexKey: empty places have no id
-                key={index}
-                onClick={() => roster.pick(index)}
-                // the first place is filled before the others
-                disabled={!!index && !hasMembers}
-              />
-            )
-          })}
+          <EnemyCard teamId={teamId} />
+          <SectionHead
+            title={t('teamSettings.title')}
+            info={t(
+              'teamPage.membersInfoSwitches',
+              'Below each member is what it gives the team. A switch there is set for every member’s Optimize tab; until you set one, it is as the rotation has it for most of the first member’s hits.'
+            )}
+          >
+            {!!changed && (
+              <Button size="small" color="inherit" onClick={reset}>
+                {t('teamPage.resetSwitches', {
+                  defaultValue: 'Reset {{count}} set by hand',
+                  count: changed,
+                })}
+              </Button>
+            )}
+            <EquipTeamBuildsButton teamId={teamId} />
+            <Button
+              size="small"
+              color="inherit"
+              startIcon={<Filter4Icon />}
+              onClick={roster.pickAll}
+              // (the page's main action while the team is empty)
+              sx={first ? undefined : giCtaSx}
+            >
+              {tk('quickSetup')}
+            </Button>
+          </SectionHead>
+          <Box sx={{ containerType: 'inline-size' }}>
+            <Box
+              {...partyProps}
+              sx={{
+                ...partyMoveSx,
+                display: 'grid',
+                alignItems: 'start',
+                columnGap: 1.5,
+                rowGap: 2.5,
+                gridTemplateColumns: 'minmax(0, 1fr)',
+                '@container (min-width: 520px)': {
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                },
+                '@container (min-width: 1000px)': {
+                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                },
+              }}
+            >
+              {loadoutData.map((datum, index) => {
+                const member = members.find(
+                  (m) => m.teamCharId === datum?.teamCharId
+                )
+                return datum && member ? (
+                  <MemberColumn
+                    key={datum.teamCharId}
+                    teamId={teamId}
+                    member={member}
+                    teamData={teamData}
+                    buffs={
+                      members.length > 1 ? buffs[member.characterKey] : null
+                    }
+                    first={member === first}
+                    actions={roster.actionsOf(datum.teamCharId)}
+                    onEdit={() => setEditing(datum.teamCharId)}
+                    grip={movable ? gripProps(datum.teamCharId) : undefined}
+                    head={headProps(datum.teamCharId)}
+                  />
+                ) : (
+                  <EmptySlot
+                    // biome-ignore lint/suspicious/noArrayIndexKey: empty places have no id
+                    key={index}
+                    onClick={() => roster.pick(index)}
+                    // the first place is filled before the others
+                    disabled={!!index && !first}
+                  />
+                )
+              })}
+            </Box>
+          </Box>
         </Box>
       </Box>
-      {hasMembers && <EnemyCard teamId={teamId} />}
-    </Box>
+    </SheetSwitchesContext.Provider>
   )
 }
 
-/** Each member's own stats, without buffs: worked out after the page paints, the last ones kept */
-function useSheets(teamId: string, teamData: TeamData | undefined) {
-  const database = useDatabase()
-  const { gender } = useDBMeta()
-  const [sheets, setSheets] = useState<Partial<Record<CharacterKey, UIData>>>()
-  useEffect(() => {
-    if (!teamData) return undefined
-    const id = setTimeout(() => {
-      const next = teamOptSheetUIData(database, teamId, gender, initTeamOpt())
-      startTransition(() => setSheets(next))
-    }, 60)
-    return () => clearTimeout(id)
-  }, [database, teamId, gender, teamData])
-  return sheets
+function SectionHead({
+  title,
+  info,
+  children,
+}: {
+  title: ReactNode
+  info?: ReactNode
+  children?: ReactNode
+}) {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 1,
+        minHeight: 34,
+      }}
+    >
+      <Box
+        sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mr: 'auto' }}
+      >
+        <Typography component="h2" sx={type.section}>
+          {title}
+        </Typography>
+        {info && <InfoTooltipInline title={info} />}
+      </Box>
+      {children}
+    </Box>
+  )
 }
 
 function EmptySlot({

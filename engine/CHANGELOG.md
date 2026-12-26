@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-26 12:50 +05:30 · pending · team: `setBuffsByHand` takes several members and saves the team once, for a page that sets a buff for all of them. statesByHand.test.ts
 - 2026-12-26 11:17 +05:30 · eaba528e · optimizers/rotation, sim, team: the type check of the tests passes again (a kind of change, the members and an Energy given as their types ask). rotationWoven.test.ts, sampling.test.ts, writtenPlayFromEmpty.test.ts
 - 2026-12-26 10:12 +05:30 · f3c08ccd · optimizers/rotation: a search of whole rotations goes on once no change promises anything any more, with every change left (`exhaustive`): it ended after a few hundred plays in a row without a gain, up to 2 % below what the rest of its time finds. A search for a first rotation still ends there: it is waited for. rotationClimb.test
 - 2026-12-26 09:03 +05:30 · ba418e61 · optimizers/rotation: no change of its own any more for writing a repeated combo as a group (`wrapRepeats`): every visit a search changes is written so (`wrapped`), and a change that plays the same gains nothing. rotationWoven.test

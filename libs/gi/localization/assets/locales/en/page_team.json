@@ -51,7 +51,7 @@
       "desc": "<strong>Teams</strong> are a container for 4 character loadouts. It provides a way for characters to apply team buffs, and configuration of enemy stats. Loadouts can be shared between teams.",
       "first": "The first character in the team receives any \"active on-field character\" buffs, and cannot be empty."
     },
-    "title": "Team Members",
+    "title": "Team members",
     "exportBtn": "Export team",
     "exportCopy": "Copy to clipboard",
     "exportFile": "Save as file",
@@ -60,8 +60,8 @@
     "dupBtn": "Duplicate team",
     "deleteBtn": "Delete team",
     "addCharBtn": "Add character",
-    "toFieldBtn": "To Field",
-    "onFieldBtn": "On-field Character",
+    "toFieldBtn": "To field",
+    "onFieldBtn": "On-field character",
     "buffsTitle": "Team buffs",
     "buffsEmpty": "Add a character to see the team's resonance, Moonsign, Hexerei and reaction buffs.",
     "noResonance": "No elemental resonance with this lineup.",
@@ -86,7 +86,7 @@
     "openerThenDps": "Opening rotation + remaining HP at steady DPS"
   },
   "teamComponents": {
-    "teamBuffs": "Received Team Buffs",
+    "teamBuffs": "Received team buffs",
     "tcBadge": "TC Build"
   },
   "buildInfo": {

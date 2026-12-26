@@ -153,6 +153,20 @@ function signedValue(value: ReactNode): ReactNode {
   return value
 }
 
+/** The stat a buff raises, by its short name in its element's or reaction's colour */
+export function EffectName({
+  effect,
+}: {
+  effect: Pick<BuffEffect, 'name' | 'variant' | 'stat'>
+}) {
+  const { i18n } = useTranslation('page_team')
+  return (
+    <ColorText color={effect.variant}>
+      {shortStatName(effect.stat, i18n.language ?? 'en') ?? effect.name}
+    </ColorText>
+  )
+}
+
 /** What a buff gives, value first: "+400 ATK", "−30% Electro RES" (else a line of what it does) */
 export function EffectText({
   effect,
@@ -164,7 +178,7 @@ export function EffectText({
   /** A stat the hit does not use (its row's other effects do): faint, and says so */
   unused?: boolean
 }) {
-  const { t, i18n } = useTranslation('page_team')
+  const { t } = useTranslation('page_team')
   if (unused)
     return (
       <Tooltip
@@ -230,9 +244,7 @@ export function EffectText({
           color: 'text.secondary',
         }}
       >
-        <ColorText color={effect.variant}>
-          {shortStatName(effect.stat, i18n.language ?? 'en') ?? effect.name}
-        </ColorText>
+        <EffectName effect={effect} />
       </Box>
     </Box>
   )
