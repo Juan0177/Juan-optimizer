@@ -119,7 +119,13 @@ export function moreSkipped(
         needs(a, energyRecharge[a]?.minimum)
     )
   for (const k of next) {
-    const now = Math.max(1, Math.round(played.energy.cadence?.[k] ?? 1))
+    // (at least the cadence asked for before: a run may report the Bursts as played every rotation
+    // all the same, and asking for it again would never end)
+    const now = Math.max(
+      1,
+      Math.round(played.energy.cadence?.[k] ?? 1),
+      was?.every[k] ?? 1
+    )
     const late = (was?.late ?? []).filter((l) => l !== k)
     if (
       now < 2 &&
@@ -133,6 +139,21 @@ export function moreSkipped(
     return { every: { ...was?.every, [k]: n }, late }
   }
   return undefined
+}
+
+/** Whether two runs leave out the same Bursts */
+export const sameSkipped = (
+  a: SkippedBursts | undefined,
+  b: SkippedBursts | undefined
+): boolean => {
+  const every = (s: SkippedBursts | undefined) =>
+    Object.entries(s?.every ?? {})
+      .filter(([, n]) => (n ?? 1) > 1)
+      .sort(([x], [y]) => x.localeCompare(y))
+      .join()
+  const late = (s: SkippedBursts | undefined) =>
+    [...(s?.late ?? [])].sort().join()
+  return every(a) === every(b) && late(a) === late(b)
 }
 
 /** What is left out, a line for each member; none: [] */

@@ -22,7 +22,7 @@ import type { BestTeamRow } from './searchRows'
 import { rowOf } from './searchRows'
 import { ESTIMATE_RUN, FULL_RUN } from './searchSizes'
 import type { SkippedBursts } from './uncharged'
-import { moreSkipped } from './uncharged'
+import { moreSkipped, RAREST_BURST, sameSkipped } from './uncharged'
 
 export type Candidate = Awaited<
   ReturnType<typeof candidateTeams>
@@ -175,6 +175,7 @@ export function createTeamRunner({
     ): Promise<RunOutcome> {
       const taken = clock?.run(stage)
       let made = await runOnce(setting, candidate, stage)
+      let rounds = 0
       while (made.kind === 'row') {
         const { row, team } = made
         // (a run again starts from these)
@@ -190,7 +191,14 @@ export function createTeamRunner({
           row.erShort,
           team.skipped
         )
-        if (!skipped) break
+        // (each time a member bursts less: what asks for the same again, or more often than a
+        // member can be asked, would never end)
+        if (
+          !skipped ||
+          sameSkipped(skipped, team.skipped) ||
+          ++rounds > candidate.members.length * RAREST_BURST
+        )
+          break
         const again = await runOnce(setting, candidate, stage, skipped)
         if (again.kind === 'cancelled') return again
         // (it cannot be made so: as it was, marked short)
