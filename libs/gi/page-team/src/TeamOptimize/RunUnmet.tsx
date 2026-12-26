@@ -87,19 +87,26 @@ export function RequirementsUnmet({
   )
   return (
     <>
-      {t(
-        'teamOpt.run.requirementsUnmet',
-        'The search did not find a build that meets the minimums for'
-      )}{' '}
-      {Object.keys(shortfalls).map((ck, i) => (
-        <Fragment key={ck}>
-          {i > 0 && ', '}
-          <strong>
-            <CharacterName characterKey={ck as CharacterKey} gender={gender} />
-          </strong>
-        </Fragment>
-      ))}
-      {'.'}
+      {!!Object.keys(shortfalls).length && (
+        <>
+          {t(
+            'teamOpt.run.requirementsUnmet',
+            'The search did not find a build that meets the minimums for'
+          )}{' '}
+          {Object.keys(shortfalls).map((ck, i) => (
+            <Fragment key={ck}>
+              {i > 0 && ', '}
+              <strong>
+                <CharacterName
+                  characterKey={ck as CharacterKey}
+                  gender={gender}
+                />
+              </strong>
+            </Fragment>
+          ))}
+          {'.'}
+        </>
+      )}
       {Object.entries(shortfalls).map(([ck, missed]) => (
         <Box key={ck} sx={{ mt: 0.75 }}>
           {Object.keys(shortfalls).length > 1 && (

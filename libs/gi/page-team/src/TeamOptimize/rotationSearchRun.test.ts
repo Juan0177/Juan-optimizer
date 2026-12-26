@@ -27,7 +27,7 @@ import type {
   SearchView,
   TriedNow,
 } from './rotationSearchView'
-import { listedRotations } from './rotationSearchView'
+import { listedRotations, yoursToBeat } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
 
 const names = (['Furina', 'KaedeharaKazuha', 'Neuvillette'] as const).map(
@@ -397,7 +397,7 @@ describe('a rotation search', () => {
     expect(yours!.dps).toBeCloseTo(dealt(written) * 1.1, 6)
     expect(texts(found)).not.toContain(written)
     // (what builds of its own didn't make better is kept, not listed)
-    const listed = listedRotations(outcome, 30)
+    const listed = listedRotations(found, yours, 30)
     expect(listed.length).toBeGreaterThan(0)
     expect(listed).toEqual(found.filter((r) => r.dps > yours!.dps))
   })
@@ -734,16 +734,96 @@ describe('the Energy Recharge a rotation needs', () => {
     for (const { text } of outcome.found) expect(burstOf(text)).not.toBe('Q')
   })
 
-  it('the KQM builds nearest to its needs count for the rotation written, and those that need no more', async () => {
-    const { needOf, ...short } = shortBuilds(400, 'kqm')
-    const { asked, outcome } = await search({
-      ...short,
-      from: { text: written },
-      seconds: 15,
+  describe('a rotation written that its builds can’t charge', () => {
+    const short = { Furina: { needs: 400, reached: 200 } }
+    const needsOf = (rows: readonly { text: string }[]) => {
+      const { needOf } = shortBuilds(400)
+      return rows.map(({ text }) => needOf(text))
+    }
+
+    it.each([
+      false,
+      true,
+    ])('is shown, but is no reason for others like it (with builds before: %s)', async (built) => {
+      const { needOf: _, ...tab } = shortBuilds(400, 'kqm')
+      const { asked, outcome } = await search({
+        ...tab,
+        builds: built
+          ? {
+              ...tab.builds,
+              sourceOf: (...args) => ({
+                ...tab.builds.sourceOf(...args),
+                short,
+              }),
+            }
+          : tab.builds,
+        from: { text: written, built },
+        seconds: 15,
+      })
+      const { yours, found } = outcome
+      expect(yours).toMatchObject({ text: written })
+      expect(texts(asked).filter((text) => text === written)).toHaveLength(
+        built ? 0 : 1
+      )
+      expect(found.length).toBeGreaterThan(1)
+      expect(texts(found)).not.toContain(written)
+      expect(Math.max(...needsOf(found))).toBeLessThanOrEqual(200)
+      if (!built) return
+      expect(yours!.short).toEqual(short)
+      // (…nor to beat: it deals more, with Bursts nobody has the Energy for)
+      expect(yoursToBeat(yours, false)).toBeUndefined()
+      expect(listedRotations(found, undefined, 30)).toEqual(found)
+      // (none is tried for nothing)
+      expect(needsOf(asked).filter((needs) => needs > 200)).toEqual([])
     })
-    expect(asked[0].text).toBe(written)
-    expect(outcome.yours!.text).toBe(written)
-    expect(texts(outcome.found).some((text) => needOf(text) === 400)).toBe(true)
+
+    it('goes on with the builds of the first that can be played', async () => {
+      const tab = shortBuilds(400)
+      const { log } = await search({
+        score: tab.score,
+        builds: {
+          ...tab.builds,
+          sourceOf: (...args) => ({ ...tab.builds.sourceOf(...args), short }),
+        },
+        from: { text: written, built: true },
+      })
+      const later = log.players.map((p) => p.for).filter((t) => t !== written)
+      expect(later.length).toBeGreaterThan(0)
+    })
+
+    it('is what others are measured by where only it is changed', async () => {
+      const { needOf: _, ...tab } = shortBuilds(400, 'kqm')
+      const { outcome } = await search({
+        ...tab,
+        from: { text: written },
+        only: nothingBut({ attacks: true, order: true }),
+        seconds: 15,
+      })
+      const { yours, found } = outcome
+      expect(yours!.text).toBe(written)
+      expect(needsOf(found)).toContain(400)
+      expect(yoursToBeat({ ...yours!, short }, true)).toBeDefined()
+    })
+
+    it.each([
+      [180, true],
+      [400, false],
+    ])('with Energy Recharge typed in: %s%% for builds with 140%', async (most, counts) => {
+      const { score, needOf } = shortBuilds(most)
+      const builds = buildsOf(score, { source: { funded: { Furina: 140 } } })
+      const { outcome } = await search({
+        score,
+        builds,
+        from: { text: written, built: true },
+      })
+      const { yours, found } = outcome
+      expect(yours!.short).toEqual(
+        counts ? undefined : { Furina: { needs: most, reached: 140 } }
+      )
+      expect(found.length).toBeGreaterThan(0)
+      const needs = found.map(({ text }) => needOf(text))
+      expect(Math.max(...needs)).toBeLessThanOrEqual(counts ? most : 140)
+    })
   })
 
   it('changes to yours only: with fewer Bursts, unless their number stays', async () => {
@@ -1276,7 +1356,7 @@ describe('the rotations a search lists', () => {
     clear,
   })
   const listed = (rows: FoundRotation[], yours?: FoundRotation, most = 10) =>
-    texts(listedRotations({ found: rows, yours }, most))
+    texts(listedRotations(rows, yours, most))
   it('all of them with nothing written, those that beat it with one of yours', () => {
     const rows = [found('a', 120), found('b', 105), found('c', 100)]
     expect(listed(rows)).toEqual(['a', 'b', 'c'])
