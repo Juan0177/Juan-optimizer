@@ -7,6 +7,7 @@ import {
   type NormalHit,
   normalString,
   particleMarker,
+  rotationBuffsOf,
   templateJump,
   turretReady,
 } from './common'
@@ -223,6 +224,11 @@ export const kit = defineKit({
       ctx.now < s.airEnd ? s.stacks : 0,
   },
   source: `${GCSIM}/xianyun`,
+  simOnlyBuffs: rotationBuffsOf(
+    'Xianyun',
+    { a1Stacks: 0, c6SkyladderUses: 6 },
+    { grandAccordRes: 0, c6DefRed: 6 }
+  ),
   init: (): XianyunState => ({
     presses: 0,
     cycleEnd: -1,

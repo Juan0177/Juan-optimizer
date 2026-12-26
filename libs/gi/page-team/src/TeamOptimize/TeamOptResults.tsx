@@ -30,6 +30,7 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
@@ -2435,7 +2436,8 @@ export function Shortfalls({
           {shortfalls.map(({ path, value, min }) => {
             const node = data?.getDisplayAt(path)
             const info = node?.info && resolveInfo(node.info)
-            const percent = info?.unit === '%'
+            const key = path.at(-1) ?? ''
+            const percent = info ? info.unit === '%' : key.endsWith('_')
             // (the user's own figures: 130%, not 130.0000001%)
             const format = (x: number) =>
               percent
@@ -2446,7 +2448,7 @@ export function Shortfalls({
                 key={path.join('.')}
                 sx={{ ...numSx, fontSize: 12.5, lineHeight: 1.5 }}
               >
-                {info?.name ?? path.at(-1)}{' '}
+                {info?.name ?? KeyMap.getStr(key) ?? key}{' '}
                 {t('teamOpt.result.reachesNeeds', {
                   defaultValue: '{{value}}, needs {{min}}',
                   value: format(value),

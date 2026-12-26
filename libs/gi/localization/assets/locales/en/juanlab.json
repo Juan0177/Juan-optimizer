@@ -142,7 +142,7 @@
       {
         "date": "2026-12-26",
         "title": "Stygian Onslaught and Find the best teams: more realistic Energy Recharge",
-        "summary": "Adapted rotations have supports play as they do in real rotations.",
+        "summary": "In Stygian Onslaught, who has no Energy skips their Burst and the time takes it into account; adapted rotations play the supports as real rotations do.",
         "sections": [
           {
             "kind": "fixed",
@@ -154,6 +154,48 @@
             "kind": "improved",
             "items": [
               "In **Stygian Onslaught**, a character without the Energy for their Burst skips it, and the time against the boss takes it into account: it used to be too optimistic. Beside the team you read, for example, “Burst every 2 rotations”. When less than 10% of the Energy Recharge needed is missing, the Burst stays and only the warning is shown."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
+        "title": "Update to Stellar Optimizer 1.119.0",
+        "summary": "When a search finds no result it says why and how to go on. The older Team tab is back with its buff switches, and KQM shows what each artifact tier would add.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "When **Team optimize**, KQM or **Search rotations** can't find a result, the message says **exactly why**: which artifact slots are short and for whom, how many artifacts your settings leave out and for what reason, or which minimum or set rule can't be met. Where a setting is the cause, a button changes it and searches again.",
+              "The **older Team tab** is back: every member's loadout, build, gear and team buffs side by side, with a switch for each buff. The switches count on a character's own Optimize tab; Team optimize times buffs by the rotation and is the better way to optimize a team.",
+              "**KQM Theorycrafting**: for each member, what better or worse artifacts would add to the team's damage (one artifact tier at a time, or all at once).",
+              "**Teams** page: fold groups of teams, sort by KQM DPS and rename a team in place."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Search rotations** uses the tab's rotations counted and player skill, and the dropdown says whether the opener is counted.",
+              "The search finds the best rotations sooner: it starts from the likeliest ones and, in fights from no Energy, gives only the best the full search for a first rotation.",
+              "Picking a team's characters starts with the newest ones, and each member's received team buffs say who gives them and which ones its hits don't use.",
+              "Failed comparisons, investment charts and share pictures say what went wrong and what to do about it."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "A buff a rotation never triggers no longer counts just because its switch was left on (for example one that needs a plunge or a Charged Attack the rotation doesn't have): some teams' DPS goes down.",
+              "The rotation search no longer says no builds meet your requirements when there are too few free artifacts for the team.",
+              "Top builds no longer lists the same team twice when two members trade identical weapons.",
+              "The Team tab no longer crashes with a theorycraft build without an artifact set, and a team's DPS no longer shows a wrong figure for a moment after its rotation changes."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The error messages our site translates (every member kept in KQM, a version keeping its teammates' gear, a team that can't be computed) stay in Italian in Stellar's new error boxes too.",
+              "The rotation timeline keeps its seconds with the site's decimal separator.",
+              "96 texts translated into Italian (search error messages, the new Team tab, rotation search, KQM sensitivity), 24 of them left in English by earlier syncs, and one updated (automatic ER)."
             ]
           }
         ]

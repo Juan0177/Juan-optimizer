@@ -15,6 +15,7 @@ export const teamSortKeys = [
   'lastEdit',
   'teamOptDps',
   'currentDps',
+  'kqmDps',
   'teamCost',
   'custom',
 ] as const
@@ -33,6 +34,8 @@ const displayTeamSchema = z.object({
   /** One team a row, instead of as many as fit */
   listView: zodBoolean(),
   groupByOnField: zodBoolean(),
+  /** The groups folded to their heading, by their on-field DPS (`none`: teams without members) */
+  closedGroups: zodFilteredArray([...allCharacterKeys, 'none'] as const, []),
 })
 export type IDisplayTeamEntry = z.infer<typeof displayTeamSchema>
 

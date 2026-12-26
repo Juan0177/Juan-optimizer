@@ -5,6 +5,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   shieldMarker,
   statsOf,
   templateJump,
@@ -120,6 +121,7 @@ export const kit = defineKit({
   characterKey: 'Sigewinne',
   element: 'hydro',
   source: `${GCSIM}/sigewinne`,
+  simOnlyBuffs: rotationBuffsOf('Sigewinne', { a1Conva: 0 }),
   init: (): SigewinneState => ({
     thornIcdUntil: -1,
     skillSrc: 0,

@@ -15,6 +15,7 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { memberWords } from './rotationEdits'
 import { holdsSkill, readySkills, wholeSkills } from './rotationKit'
+import { mergeRotations } from './rotationMerge'
 import { rewriteBurstWord } from './rotationScenarios'
 import { joined } from './rotationStarts'
 import { anyBurst, wordActions } from './rotationWordParts'
@@ -37,17 +38,20 @@ export interface OpenerPlay {
 
 /** How a fight begins */
 export interface FightStart {
-  /** Its rotations are counted from the first one on, not at the pace they keep */
+  /** Its first rotation is the first of those counted, not played before them */
   counted: boolean
   zeroEnergy: boolean
+  /** The ones counted are its first few, not the pace they keep */
+  fromStart?: boolean
 }
 
 export const fightStart = (
   timing: RotationTimingSettings,
   zeroEnergy: boolean
 ): FightStart => ({
-  counted: firstRotations(timing) !== undefined,
+  counted: openerCounted(timing),
   zeroEnergy,
+  fromStart: firstRotations(timing) !== undefined,
 })
 
 /** A tab's timing with an opener played as it is meant to: counted as the first rotation, or before */
@@ -148,7 +152,9 @@ export function automaticOpener(
   start: FightStart
 ): OpenerPlay | undefined {
   const setup = missingSkills(steps)
-  if (!setup.length) return undefined
+  // (a first round without its Bursts that the tab adds itself is one of those counted)
+  const isApart = start.zeroEnergy && start.fromStart && !start.counted
+  if (!setup.length && !isApart) return undefined
   const [round] = firstRounds(steps, start)
   return {
     text: wordsRotationText(joined([...setup, ...round])),
@@ -248,6 +254,23 @@ export function firstRotationStarts(
     ...templateSetups(members, templates).map((visits) => before(visits)),
   ].filter((s) => s.length)
   return [...new Map(starts.map((s) => [wordsRotationText(s), s])).values()]
+}
+
+/**
+ * The first rotation, with no Energy, of one that is a change of `other`: what `opener` makes of
+ * that one's first round done to this one's. Undefined where both change the same thing.
+ */
+export function firstRotationLike(
+  steps: readonly RotationWordStep[],
+  other: readonly RotationWordStep[],
+  opener: readonly RotationWordStep[]
+): RotationWordStep[] | undefined {
+  const kept = burstMembers(opener)
+  return mergeRotations(
+    withoutBursts(other, kept),
+    withoutBursts(steps, kept),
+    withoutLoopBack(opener)
+  )
 }
 
 /** An opener read against its rotation */

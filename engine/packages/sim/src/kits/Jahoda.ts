@@ -6,6 +6,7 @@ import {
   type NormalHit,
   normalString,
   particleMarker,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -177,6 +178,7 @@ export const kit = defineKit({
   moonsign: 1,
   element: 'anemo',
   source: `${KQMSIM}/jahoda`,
+  simOnlyBuffs: rotationBuffsOf('Jahoda', { c6FlaskFull: 6 }),
   init: (): JahodaState => ({
     meowEnergyReady: -1,
     pursuit: -1,

@@ -1,6 +1,12 @@
 import { defineKit } from '../types'
 
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  GCSIM,
+  type NormalHit,
+  normalString,
+  rotationBuffsOf,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/tighnari, main as of 2026-11-10. */
 
@@ -45,6 +51,7 @@ export const kit = defineKit({
         'Vijnana Suffusion, from his Skill: 3 Wreath Arrows for 12 s, each making his next Charged Attack quick to charge.',
     },
   ],
+  simOnlyBuffs: rotationBuffsOf('Tighnari', { p1AfterWreath: 0 }),
   init: (): TighnariState => ({ suffusionUntil: -1, arrows: 0, burstHit: -1 }),
   // In Vijnana Suffusion his charged attack is the Wreath Arrow (its own frames, a shorter charge)
   variant(ctx, s: TighnariState, action) {

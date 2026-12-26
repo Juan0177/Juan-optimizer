@@ -10,6 +10,7 @@ import {
   normalString,
   pausedBy,
   pressesWithin,
+  rotationBuffsOf,
   templateJump,
   withHitlag,
 } from './common'
@@ -172,6 +173,7 @@ export const kit = defineKit({
   // (C4: her string goes on after other actions in the mode)
   chargesFreely: (ctx, s: ZibaiState) =>
     ctx.constellation('Zibai') >= 4 && s.seq > 0,
+  simOnlyBuffs: rotationBuffsOf('Zibai', { c4Splendor: 4 }),
   init: (): ZibaiState => ({
     modeStart: 0,
     mode: 0,

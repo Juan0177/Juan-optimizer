@@ -27,6 +27,7 @@ import { giTokens } from '@genshin-optimizer/gi/theme'
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded'
 import type { Theme } from '@mui/material'
 import { alpha, styled } from '@mui/material'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { talentBoosts } from '../../util'
 import { iconAsset } from '../../util/iconAsset'
@@ -59,54 +60,20 @@ export function CharacterCard({
   const { favorite } = useCharMeta(characterKey)
   if (!character) return null
   const { level, constellation, talent } = character
-  const element = getCharEle(characterKey)
-  const banner = characterAsset(characterKey, 'banner', gender)
   const boosts = talentBoosts(character, gender)
   const content = (
     <>
-      <span className="c-top">
-        {banner && (
-          <img
-            className="c-banner"
-            src={banner}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-        )}
-        <img
-          className="c-face"
-          src={iconAsset(characterKey, gender)}
-          alt=""
-          loading="lazy"
-          decoding="async"
+      <CharacterBanner characterKey={characterKey}>
+        <LevelBadge level={level} prefix={t('card.level', 'Lv.')} />
+        <ConsBadge value={constellation} />
+        <TalentBadge
+          levels={talentKeys.map((key) => ({
+            talent: key,
+            level: talent[key] + boosts[key],
+            boosted: !!boosts[key],
+          }))}
         />
-        <span className="c-info">
-          <span className="c-name">
-            <ElementIcon
-              ele={element}
-              iconProps={{ sx: { color: `${element}.main` } }}
-            />
-            <span>
-              <CharacterName characterKey={characterKey} gender={gender} />
-            </span>
-          </span>
-          <span className="c-stars" aria-hidden>
-            {'★'.repeat(getCharStat(characterKey).rarity)}
-          </span>
-          <span className="c-badges">
-            <LevelBadge level={level} prefix={t('card.level', 'Lv.')} />
-            <ConsBadge value={constellation} />
-            <TalentBadge
-              levels={talentKeys.map((key) => ({
-                talent: key,
-                level: talent[key] + boosts[key],
-                boosted: !!boosts[key],
-              }))}
-            />
-          </span>
-        </span>
-      </span>
+      </CharacterBanner>
       <CharacterGear characterKey={characterKey} />
     </>
   )
@@ -135,6 +102,54 @@ export function CharacterCard({
         <FavoriteRoundedIcon />
       </button>
     </CharacterCardRoot>
+  )
+}
+
+/** Who it is on its art, with `children` (its level, constellation and talents) under the name */
+export function CharacterBanner({
+  characterKey,
+  children,
+}: {
+  characterKey: CharacterKey
+  children: ReactNode
+}) {
+  const { gender } = useDBMeta()
+  const element = getCharEle(characterKey)
+  const banner = characterAsset(characterKey, 'banner', gender)
+  return (
+    <span className="c-top">
+      {banner && (
+        <img
+          className="c-banner"
+          src={banner}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      )}
+      <img
+        className="c-face"
+        src={iconAsset(characterKey, gender)}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      <span className="c-info">
+        <span className="c-name">
+          <ElementIcon
+            ele={element}
+            iconProps={{ sx: { color: `${element}.main` } }}
+          />
+          <span>
+            <CharacterName characterKey={characterKey} gender={gender} />
+          </span>
+        </span>
+        <span className="c-stars" aria-hidden>
+          {'★'.repeat(getCharStat(characterKey).rarity)}
+        </span>
+        <span className="c-badges">{children}</span>
+      </span>
+    </span>
   )
 }
 
@@ -407,4 +422,7 @@ const characterCardStyles = (theme: Theme) =>
     },
   }) as const
 
-const CharacterCardRoot = styled('div')(oncePerTheme(characterCardStyles))
+/** The card's surface, with the styles of what is in it */
+export const CharacterCardRoot = styled('div')(
+  oncePerTheme(characterCardStyles)
+)

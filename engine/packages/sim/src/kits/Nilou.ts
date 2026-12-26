@@ -13,6 +13,7 @@ import {
   type NormalHit,
   normalString,
   pressFrames,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -293,6 +294,12 @@ export const kit = defineKit({
   characterKey: 'Nilou',
   element: 'hydro',
   source: `${GCSIM}/nilou`,
+  simOnlyBuffs: rotationBuffsOf('Nilou', {
+    a1AfterSkill: 0,
+    a1AfterHit: 0,
+    c2Hydro: 2,
+    c2Dendro: 2,
+  }),
   init: (): NilouState => ({ step: 0, timed: {}, aura: 0 }),
   // In Pirouette (and Lunar Prayer after it) her normal attacks are Sword Dance steps, and in
   // Pirouette her E is a Whirling Steps step: each with its own frames

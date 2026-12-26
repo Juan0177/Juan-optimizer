@@ -1,6 +1,12 @@
 import { defineKit } from '../types'
 
-import { GCSIM, type NormalHit, normalString, templateJump } from './common'
+import {
+  GCSIM,
+  type NormalHit,
+  normalString,
+  rotationBuffsOf,
+  templateJump,
+} from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/ayaka, main as of 2026-11-10. */
 
@@ -60,6 +66,11 @@ export const kit = defineKit({
   characterKey: 'KamisatoAyaka',
   element: 'cryo',
   source: `${GCSIM}/ayaka`,
+  simOnlyBuffs: rotationBuffsOf('KamisatoAyaka', {
+    afterSprint: 0,
+    afterApplySprint: 0,
+    C6: 6,
+  }),
   init: (): AyakaState => ({
     c1Recent: [],
     c1Credit: 0,

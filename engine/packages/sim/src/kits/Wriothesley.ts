@@ -6,6 +6,7 @@ import {
   normalString,
   particleMarker,
   pausedBy,
+  rotationBuffsOf,
   templateJump,
   triggeredHitlag,
 } from './common'
@@ -229,6 +230,7 @@ export const kit = defineKit({
   element: 'cryo',
   source: `${GCSIM}/wriothesley`,
   chargeFollows: 'normal',
+  simOnlyBuffs: rotationBuffsOf('Wriothesley', { c1Luster: 1 }),
   init: (): WriothesleyState => ({
     skillEnd: -1,
     edictStacks: 0,

@@ -52,7 +52,7 @@
       "desc": "<strong>Teams</strong> are a container for 4 character loadouts. It provides a way for characters to apply team buffs, and configuration of enemy stats. Loadouts can be shared between teams.",
       "first": "The first character in the team receives any \"active on-field character\" buffs, and cannot be empty."
     },
-    "title": "Team Members",
+    "title": "Team members",
     "exportBtn": "Export team",
     "exportCopy": "Copy to clipboard",
     "exportFile": "Save as file",
@@ -61,8 +61,8 @@
     "dupBtn": "Duplicate team",
     "deleteBtn": "Delete team",
     "addCharBtn": "Add character",
-    "toFieldBtn": "To Field",
-    "onFieldBtn": "On-field Character",
+    "toFieldBtn": "To field",
+    "onFieldBtn": "On-field character",
     "buffsTitle": "Team buffs",
     "buffsEmpty": "Add a character to see the team's resonance, Moonsign, Hexerei and reaction buffs.",
     "noResonance": "No elemental resonance with this lineup.",
@@ -154,7 +154,7 @@
     }
   },
   "teamComponents": {
-    "teamBuffs": "Received Team Buffs",
+    "teamBuffs": "Received team buffs",
     "tcBadge": "TC Build"
   },
   "buildInfo": {
@@ -501,7 +501,7 @@
       "keepNeedsOriginal": "Run the original first: this version keeps its teammates' gear from the original's result.",
       "requirementsUnmet": "The search did not find a build that meets the minimums for",
       "requirementsUnmetWhy": "The search uses the allowed sets, main stats, artifact levels and weapons. To change a manual minimum, open the member’s Optimize tab.",
-      "automaticErShortfall": "Automatic ER gets its target from the team’s ER calculator: the rotation, each Burst’s cadence and the team’s weapons. To set your own minimums instead, switch ER requirements to Manual in Optimize gear.",
+      "automaticErShortfall": "Automatic ER works out this target from your rotation: what each Burst needs every time it’s used. To lower it, use that Burst every other rotation (written as Q?), add Skills that make more particles, or set ER requirements to Manual in Optimize gear.",
       "keptBelow": "{{name}} keeps its build, below its own minimums:",
       "slotUnfilled": "No {{piece}} {{levels}} for {{name}}.",
       "slotHeld": "Every {{piece}} {{levels}} is in another member’s build: none is left for {{name}}.",
@@ -1352,8 +1352,6 @@
       "fromStart": "From the start",
       "first": "First",
       "rotationsFromStart": "Rotations from the start",
-      "openerCountedTip": "Your “First rotation only” (in the rotation writer). Off (default): played before the start as a setup and not counted; its cooldowns, summons and auras carry into the rotations. On: it is the first rotation, and counted.",
-      "openerCounted": "Opener counted",
       "framesShort": "f",
       "swapCooldown": "Waited {{seconds}} s for the swap cooldown",
       "kind": {
@@ -1390,7 +1388,6 @@
       "default": "default",
       "inSeconds": "{{seconds}} s",
       "firstN": "First {{count}} rotations",
-      "counted": "Counted",
       "defaultFrames": "Default · {{frames}} frames ({{seconds}} s)",
       "draftEdited": "Opener, timing or frame data edited",
       "firstOne": "First rotation",

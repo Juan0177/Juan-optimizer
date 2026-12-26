@@ -6,6 +6,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -156,6 +157,7 @@ export const kit = defineKit({
   characterKey: 'Ningguang',
   element: 'geo',
   source: `${GCSIM}/ningguang`,
+  simOnlyBuffs: rotationBuffsOf('Ningguang', { Ascension4: 0 }),
   init: (): NingguangState => ({
     jades: 0,
     prev: 'left',

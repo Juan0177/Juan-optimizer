@@ -14,6 +14,7 @@ import { runTeamOpt } from './runTeam'
 import {
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
+  TeamOptSettingsError,
   TeamOptSlotsUnfilled,
 } from './solveTypes'
 
@@ -86,19 +87,22 @@ self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
         type: 'requirements',
         shortfalls: error.shortfalls,
         kept: error.kept,
+        pool: error.pool,
       })
     else if (error instanceof TeamOptSetRulesUnmet)
       post({
         type: 'sets',
         characterKeys: error.characterKeys,
         kept: error.kept,
+        pool: error.pool,
       })
     else if (error instanceof TeamOptSlotsUnfilled)
-      post({ type: 'slots', slots: error.slots })
+      post({ type: 'slots', slots: error.slots, pool: error.pool })
     else
       post({
         type: 'error',
         message: error instanceof Error ? error.message : String(error),
+        isSettings: error instanceof TeamOptSettingsError,
       })
   } finally {
     progress.stop()

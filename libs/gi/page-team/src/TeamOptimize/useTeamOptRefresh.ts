@@ -10,6 +10,8 @@ import {
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import { useEffect, useRef, useState } from 'react'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 
 type RefreshJob = TeamOptRunJob & {
   refreshFrom: NonNullable<TeamOptRunJob['refreshFrom']>
@@ -24,7 +26,7 @@ export function useTeamOptRefresh(
     inputs: object
     running?: boolean
     result?: TeamOptResult
-    error?: string
+    error?: RunFailure
   }>()
   const latest = useRef(inputs)
   const stop = useRef<() => void>()
@@ -66,7 +68,7 @@ export function useTeamOptRefresh(
       if (current())
         setState({
           inputs,
-          error: error instanceof Error ? error.message : String(error),
+          error: runFailureOf(error),
         })
     } finally {
       if (current()) stop.current = undefined

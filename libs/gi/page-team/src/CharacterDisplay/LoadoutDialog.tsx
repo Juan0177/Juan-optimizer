@@ -4,7 +4,7 @@ import {
   TextFieldLazy,
 } from '@genshin-optimizer/common/ui'
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
-import { LoadoutName, showUndoToast } from '@genshin-optimizer/gi/ui'
+import { LoadoutName } from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import {
@@ -31,6 +31,7 @@ import {
 } from '../TeamOptimize/ui'
 import BonusStatsModal from './BonusStatsModal'
 import { CustomMultiTargetModal } from './CustomMultiTarget/CustomMultiTargetModal'
+import { useLoadouts } from './useLoadouts'
 
 /** The teams named in the note on a shared loadout, before "and N more" */
 const TEAMS_NAMED = 12
@@ -52,44 +53,10 @@ export function LoadoutDialog({ onClose }: { onClose: () => void }) {
   const [editing, setEditing] = useState<'bonusStats' | 'targets'>()
   const closeEditor = () => setEditing(undefined)
 
-  const teamsWith = (id: string) =>
-    database.teams.entries.filter(([, { loadoutData }]) =>
-      loadoutData.some((datum) => datum?.teamCharId === id)
-    )
-  const others = teamsWith(teamCharId).filter(([id]) => id !== teamId)
-  const loadouts = database.teamChars.entries
-    .filter(([, { key }]) => key === characterKey)
-    .map(([id, { name }]) => ({
-      id,
-      name,
-      teams: teamsWith(id).map(([, team]) => team.name),
-    }))
-    .sort(
-      (a, b) =>
-        b.teams.length - a.teams.length ||
-        a.name.localeCompare(b.name, undefined, { numeric: true })
-    )
-
-  /** Uses another loadout in this team (its build stays: builds are the character's) */
-  const switchTo = (id: string, from = teamCharId) =>
-    database.teams.set(teamId, ({ loadoutData }) => ({
-      loadoutData: loadoutData.map((datum) =>
-        datum?.teamCharId === from ? { ...datum, teamCharId: id } : datum
-      ),
-    }))
-  /** Uses a loadout just made; undone, it is gone again */
-  const switchToNew = (id: string, message: string) => {
-    if (!id) return
-    switchTo(id)
-    showUndoToast({
-      message,
-      undo: () => {
-        switchTo(teamCharId, id)
-        database.teamChars.remove(id)
-      },
-    })
-  }
-
+  const { loadouts, others, switchTo, takeNew, takeCopy } = useLoadouts(
+    teamId,
+    teamCharId
+  )
   const count = (n: number) => (n ? `${n}` : t('loadout.none', 'None'))
   return (
     <>
@@ -170,12 +137,7 @@ export function LoadoutDialog({ onClose }: { onClose: () => void }) {
                   size="small"
                   variant="outlined"
                   color="inherit"
-                  onClick={() =>
-                    switchToNew(
-                      database.teamChars.copy(teamCharId),
-                      t('loadout.ownMade', 'This team now has its own loadout')
-                    )
-                  }
+                  onClick={takeCopy}
                 >
                   {t('loadout.makeOwn', 'Use a copy in this team')}
                 </Button>
@@ -233,12 +195,7 @@ export function LoadoutDialog({ onClose }: { onClose: () => void }) {
               variant="outlined"
               color="inherit"
               startIcon={<AddIcon />}
-              onClick={() =>
-                switchToNew(
-                  database.teamChars.new(characterKey),
-                  t('loadout.newMade', 'This team now has a new, empty loadout')
-                )
-              }
+              onClick={takeNew}
               sx={{ alignSelf: 'flex-start' }}
             >
               {t('loadout.new', 'New loadout')}

@@ -16,12 +16,14 @@ const teamSortMap: Record<Exclude<TeamSortKey, 'custom'>, SortValueKey[]> = {
   lastEdit: ['lastEdit'],
   teamOptDps: ['hasFigure', 'figure', 'name'],
   currentDps: ['hasFigure', 'figure', 'name'],
+  kqmDps: ['hasFigure', 'figure', 'name'],
   teamCost: ['hasFigure', 'figure', 'name'],
 }
-type FigureSort = 'teamOptDps' | 'currentDps' | 'teamCost'
+type FigureSort = 'teamOptDps' | 'currentDps' | 'kqmDps' | 'teamCost'
 const isFigureSort = (sortType: TeamSortKey): sortType is FigureSort =>
   sortType === 'teamOptDps' ||
   sortType === 'currentDps' ||
+  sortType === 'kqmDps' ||
   sortType === 'teamCost'
 /** Kept in the same order whether the list goes up or down: teams without a figure stay last */
 const fixedOrder: SortValueKey[] = ['hasFigure', 'name']
@@ -40,6 +42,7 @@ function figureOf(
     return teamDps(database, teamId, members).teamOpt
   if (sortType === 'currentDps')
     return teamDps(database, teamId, members).current
+  if (sortType === 'kqmDps') return teamDps(database, teamId, members).kqm
   return members.length ? teamCost(database, teamId).total : undefined
 }
 

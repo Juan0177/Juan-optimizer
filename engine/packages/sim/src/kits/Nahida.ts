@@ -4,6 +4,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
   turretParticles,
   turretReady,
@@ -120,6 +121,7 @@ export const kit = defineKit({
   characterKey: 'Nahida',
   element: 'dendro',
   source: `${GCSIM}/nahida`,
+  simOnlyBuffs: rotationBuffsOf('Nahida', { c2QSA: 2 }),
   init: (): NahidaState => ({
     particles: new Map(),
     markedUntil: -1,

@@ -54,7 +54,13 @@ describe("a tab's search kept when its dialog closes", () => {
   it('goes on being for the tab once one of its rotations is used, until that is undone', () => {
     const { result } = renderHook(() => useSearch('kqm'))
     const { memory } = result.current
-    const from = { seed: '', opener: '', settings: 'before', builds: '' }
+    const from = {
+      seed: '',
+      opener: '',
+      settings: 'before',
+      counted: false,
+      builds: '',
+    }
     memory.from = from
     const undo = keepSearch('kqm', 'a', 'after')
     expect(memory.from).toEqual({ ...from, settings: 'after' })

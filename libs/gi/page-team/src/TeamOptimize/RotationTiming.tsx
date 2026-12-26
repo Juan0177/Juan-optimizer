@@ -1,3 +1,4 @@
+import { afterPaint, useOptimisticValue } from '@genshin-optimizer/common/ui'
 import type {
   InputMoment,
   PlayerSkill,
@@ -24,18 +25,26 @@ import {
   Box,
   Button,
   ButtonBase,
-  Checkbox,
   Divider,
   InputBase,
   Menu,
   MenuItem,
+  type MenuItemProps,
   Tooltip,
 } from '@mui/material'
 import i18next from 'i18next'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localizeDecimal } from './format'
-import { focusSx, numSx, quickSx, tokens, type } from './ui'
+import {
+  controlSx,
+  focusSx,
+  numSx,
+  quickSx,
+  Segmented,
+  tokens,
+  type,
+} from './ui'
 
 export {
   DEFAULT_SWAP_FRAMES,
@@ -102,27 +111,290 @@ export function RotationsCountedTip({ steadyLabel }: { steadyLabel: string }) {
   )
 }
 
+/** Shows a choice at once, and makes it once that is on screen: the rotation is played again for it */
+function useChoice<T>(value: T, make: (value: T) => void) {
+  const [shown, show] = useOptimisticValue(value, false)
+  const choose = (next: T) => {
+    if (next === shown) return
+    show(next)
+    afterPaint(() => make(next))
+  }
+  return [shown, choose] as const
+}
+
+/** Where a timing setting is: a pill on the rotation's line, a button in the writer, a column's field */
+type TimingVariant = 'pill' | 'outlined' | 'field'
+
+/** A timing setting's button, which opens its menu */
+function TimingButton({
+  variant,
+  Icon,
+  label,
+  aside,
+  name,
+  edited,
+  accent,
+  open,
+  disabled,
+  onClick,
+}: {
+  variant: TimingVariant
+  Icon: typeof RepeatRoundedIcon
+  label: string
+  /** What else is set, said after it (under it in a field) */
+  aside?: string
+  /** What the setting is called */
+  name: string
+  /** Set otherwise than by default */
+  edited: boolean
+  /** A pill set otherwise than by default is gold */
+  accent?: boolean
+  open: boolean
+  disabled?: boolean
+  onClick: (anchor: HTMLElement) => void
+}) {
+  const button = {
+    disabled,
+    onClick: (e: { currentTarget: HTMLElement }) => onClick(e.currentTarget),
+    'aria-haspopup': 'menu' as const,
+    'aria-expanded': open,
+    'aria-label': `${name}: ${[label, aside].filter(Boolean).join(', ')}`,
+  }
+  const more = aside && (
+    <Box
+      component="span"
+      sx={{
+        color: 'text.secondary',
+        fontWeight: 500,
+        fontSize: 12.5,
+        ...(variant === 'field' && {
+          '&::first-letter': { textTransform: 'uppercase' },
+        }),
+      }}
+    >
+      {variant === 'field' ? aside : `· ${aside}`}
+    </Box>
+  )
+  if (variant === 'outlined')
+    return (
+      <Button
+        {...button}
+        size="small"
+        color="inherit"
+        variant="outlined"
+        startIcon={<Icon fontSize="small" />}
+        endIcon={<ExpandMoreRoundedIcon fontSize="small" />}
+        sx={(theme) => ({
+          borderColor: edited
+            ? alpha(theme.palette.primary.main, 0.6)
+            : 'divider',
+          color: edited ? 'primary.main' : 'text.primary',
+          bgcolor: edited
+            ? alpha(theme.palette.primary.main, 0.1)
+            : 'transparent',
+          whiteSpace: 'nowrap',
+          ...numSx,
+          '& .MuiButton-endIcon': { ml: 0.25 },
+        })}
+      >
+        {label}
+        {more && <>&nbsp;{more}</>}
+      </Button>
+    )
+  const gold = !!accent && edited
+  const icon = (
+    <Icon sx={{ fontSize: 15, color: gold ? tokens.gold : 'text.secondary' }} />
+  )
+  const chevron = (
+    <ExpandMoreRoundedIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
+  )
+  if (variant === 'field')
+    return (
+      <ButtonBase
+        {...button}
+        sx={(theme) => ({
+          ...controlSx(theme),
+          ...quickSx,
+          ...focusSx,
+          ...numSx,
+          width: '100%',
+          height: 'auto',
+          minHeight: 32,
+          px: 1,
+          py: 0.625,
+          gap: 0.75,
+          textAlign: 'left',
+          fontSize: 13,
+          fontWeight: 600,
+          '&:hover': { bgcolor: alpha(giTokens.parchment, 0.07) },
+          '&.Mui-disabled': { opacity: 0.5 },
+        })}
+      >
+        {icon}
+        <Box
+          component="span"
+          sx={{ flexGrow: 1, minWidth: 0, display: 'grid', lineHeight: 1.35 }}
+        >
+          {label}
+          {more}
+        </Box>
+        {chevron}
+      </ButtonBase>
+    )
+  return (
+    <ButtonBase
+      {...button}
+      sx={{
+        ...quickSx,
+        ...focusSx,
+        height: 28,
+        pl: 0.875,
+        pr: 0.5,
+        gap: 0.5,
+        borderRadius: 999,
+        border: '1px solid transparent',
+        fontSize: 13,
+        fontWeight: 600,
+        whiteSpace: 'nowrap',
+        color: gold ? tokens.gold : 'text.primary',
+        '&:hover': {
+          bgcolor: alpha(giTokens.parchment, 0.05),
+          borderColor: tokens.hairlineStrong,
+        },
+        '&.Mui-disabled': { opacity: 0.5 },
+      }}
+    >
+      {icon}
+      {label}
+      {more}
+      {chevron}
+    </ButtonBase>
+  )
+}
+
+/** Over a menu's choices: what they are of, or a word on them */
+function MenuHead({ children }: { children: ReactNode }) {
+  return (
+    <Box
+      component="li"
+      role="presentation"
+      sx={{ ...type.label, px: 2, pt: 0.5, pb: 0.75, whiteSpace: 'normal' }}
+    >
+      {children}
+    </Box>
+  )
+}
+
 /**
- * Dropdown for choosing which rotations are counted: Steady DPS (the repeating pace) or the
- * first 1–6 rotations from the start (with an "Opener counted" toggle when an opener is written).
- * Shared by the rotation line (`pill`) and the Write rotation modal (`outlined`).
+ * One of a menu's choices, with what it means under its name. `selected`: the one the menu opens on;
+ * `checked`: the one chosen in a second group of them.
+ */
+function MenuChoice({
+  selected,
+  checked = selected,
+  name,
+  note,
+  isDefault,
+  ...item
+}: Omit<MenuItemProps, 'children' | 'name'> & {
+  checked?: boolean
+  name: string
+  note?: string
+  isDefault?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <MenuItem
+      {...item}
+      role="menuitemradio"
+      aria-checked={!!checked}
+      selected={checked}
+      sx={{
+        alignItems: note ? 'flex-start' : 'center',
+        gap: 1,
+        py: note ? 0.875 : undefined,
+      }}
+    >
+      <CheckRoundedIcon
+        sx={{
+          fontSize: 16,
+          mt: note ? 0.25 : 0,
+          opacity: checked ? 1 : 0,
+          color: tokens.gold,
+        }}
+      />
+      <Box sx={{ minWidth: 0 }}>
+        <Box sx={{ ...numSx, fontSize: 13.5, fontWeight: note ? 600 : 500 }}>
+          {name}
+          {isDefault && (
+            <Box component="span" sx={{ ...type.label, ml: 1 }}>
+              {t('teamOpt.timing.default', 'default')}
+            </Box>
+          )}
+        </Box>
+        {note && (
+          <Box
+            sx={{
+              ...type.label,
+              whiteSpace: 'normal',
+              lineHeight: 1.35,
+              mt: 0.25,
+            }}
+          >
+            {note}
+          </Box>
+        )}
+      </Box>
+    </MenuItem>
+  )
+}
+
+/** Whether the opener is counted with the rotations counted from the start, and what changes it */
+export interface OpenerChoice {
+  isCounted: boolean
+  onCounted: (isCounted: boolean) => void
+}
+
+/** A timing with its opener counted, or not */
+export function withOpenerCounted(
+  timing: RotationTimingSettings,
+  isCounted: boolean
+): RotationTimingSettings {
+  const { countOpener: _previous, ...rest } = timing
+  return isCounted ? { ...rest, countOpener: true } : rest
+}
+
+/**
+ * Dropdown for choosing which rotations are counted: Steady DPS (the repeating pace) or the first
+ * 1–6 from the start, and whether a first rotation written apart (`opener`) is one of those: its
+ * button says so too.
  */
 export function RotationsDropdown({
   timing,
-  hasOpener,
+  opener,
   onChange,
   disabled,
   variant = 'pill',
 }: {
   timing: RotationTimingSettings
-  hasOpener: boolean
+  /** None: no first rotation is written apart */
+  opener?: OpenerChoice
   onChange: (next: RotationTimingSettings) => void
   disabled?: boolean
-  variant?: 'pill' | 'outlined'
+  variant?: TimingVariant
 }) {
   const { t } = useTranslation('page_team')
   const [menu, setMenu] = useState<HTMLElement | null>(null)
-  const first = firstRotations(timing)
+  const [first, chooseFirst] = useChoice(
+    firstRotations(timing),
+    (rotations) => {
+      const { rotations: _previous, ...rest } = timing
+      onChange(rotations === undefined ? rest : { ...rest, rotations })
+    }
+  )
+  const [isCounted, chooseCounted] = useChoice(!!opener?.isCounted, (counted) =>
+    opener?.onCounted(counted)
+  )
   const steadyLabel = t('teamOpt.timing.steady', {
     defaultValue: 'Steady DPS (rot {{from}}–{{to}})',
     ...STEADY_RANGE,
@@ -134,151 +406,108 @@ export function RotationsDropdown({
           defaultValue: 'First {{count}} rotations',
           count: n,
         })
-  const currentLabel = first === undefined ? steadyLabel : firstLabel(first)
-  const tip = <RotationsCountedTip steadyLabel={steadyLabel} />
-  const choose = (rotations: number | undefined) => {
+  const title = t('teamOpt.timing.rotationsCounted', 'Rotations counted')
+  const pick = (choose: () => void) => () => {
     setMenu(null)
-    if (rotations === first) return
-    const { rotations: _previous, ...rest } = timing
-    onChange(rotations === undefined ? rest : { ...rest, rotations })
+    choose()
   }
-  const toggleOpenerCounted = () => {
-    const { countOpener: _count, ...rest } = timing
-    onChange(timing.countOpener ? rest : { ...rest, countOpener: true })
-  }
-  const check = (on: boolean) => (
-    <CheckRoundedIcon
-      sx={{ fontSize: 16, mr: 1, opacity: on ? 1 : 0, color: tokens.gold }}
-    />
-  )
-  const ariaLabel = `${t('teamOpt.timing.counted', 'Counted')}: ${currentLabel}`
+  const side = variant === 'field' ? 'left' : 'right'
 
   return (
     <>
-      <Tooltip arrow title={menu ? '' : tip} placement="top">
+      <Tooltip
+        arrow
+        title={menu ? '' : <RotationsCountedTip steadyLabel={steadyLabel} />}
+        placement="top"
+      >
         <span>
-          {variant === 'outlined' ? (
-            <Button
-              size="small"
-              color="inherit"
-              variant="outlined"
-              disabled={disabled}
-              onClick={(e) => setMenu(e.currentTarget)}
-              startIcon={<RepeatRoundedIcon fontSize="small" />}
-              endIcon={<ExpandMoreRoundedIcon fontSize="small" />}
-              aria-haspopup="menu"
-              aria-expanded={!!menu}
-              aria-label={ariaLabel}
-              sx={(theme) => ({
-                borderColor:
-                  first !== undefined
-                    ? alpha(theme.palette.primary.main, 0.6)
-                    : 'divider',
-                color: first !== undefined ? 'primary.main' : 'text.primary',
-                bgcolor:
-                  first !== undefined
-                    ? alpha(theme.palette.primary.main, 0.1)
-                    : 'transparent',
-                whiteSpace: 'nowrap',
-                ...numSx,
-                '& .MuiButton-endIcon': { ml: 0.25 },
-              })}
-            >
-              {currentLabel}
-            </Button>
-          ) : (
-            <ButtonBase
-              onClick={(e) => setMenu(e.currentTarget)}
-              disabled={disabled}
-              aria-haspopup="menu"
-              aria-expanded={!!menu}
-              aria-label={ariaLabel}
-              sx={{
-                ...quickSx,
-                ...focusSx,
-                height: 28,
-                pl: 0.875,
-                pr: 0.5,
-                gap: 0.5,
-                borderRadius: 999,
-                border: '1px solid transparent',
-                fontSize: 13,
-                fontWeight: 600,
-                whiteSpace: 'nowrap',
-                color: 'text.primary',
-                '&:hover': {
-                  bgcolor: alpha(giTokens.parchment, 0.05),
-                  borderColor: tokens.hairlineStrong,
-                },
-                '&.Mui-disabled': { opacity: 0.5 },
-              }}
-            >
-              <RepeatRoundedIcon
-                sx={{ fontSize: 15, color: 'text.secondary' }}
-              />
-              {currentLabel}
-              <ExpandMoreRoundedIcon
-                sx={{ fontSize: 16, color: 'text.secondary' }}
-              />
-            </ButtonBase>
-          )}
+          <TimingButton
+            variant={variant}
+            Icon={RepeatRoundedIcon}
+            label={first === undefined ? steadyLabel : firstLabel(first)}
+            aside={
+              first === undefined || !opener
+                ? undefined
+                : isCounted
+                  ? t('teamOpt.timing.withOpener', 'opener counted')
+                  : t('teamOpt.timing.withoutOpener', 'opener not counted')
+            }
+            name={title}
+            edited={first !== undefined}
+            open={!!menu}
+            disabled={disabled}
+            onClick={setMenu}
+          />
         </span>
       </Tooltip>
       <Menu
         anchorEl={menu}
         open={!!menu}
         onClose={() => setMenu(null)}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-        slotProps={{ paper: { sx: { minWidth: 200, mt: 0.5 } } }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: side }}
+        transformOrigin={{ vertical: 'top', horizontal: side }}
+        MenuListProps={{ 'aria-label': title }}
+        slotProps={{ paper: { sx: { width: 300, mt: 0.5 } } }}
       >
-        <MenuItem
+        <MenuHead>{title}</MenuHead>
+        <MenuChoice
           selected={first === undefined}
-          onClick={() => choose(undefined)}
-          sx={{ fontSize: 13.5, ...numSx }}
-        >
-          {check(first === undefined)}
-          {steadyLabel}
-          <Box component="span" sx={{ ...type.label, ml: 1 }}>
-            {t('teamOpt.timing.default', 'default')}
-          </Box>
-        </MenuItem>
-        <Divider sx={{ my: '4px !important' }} />
+          name={steadyLabel}
+          isDefault
+          onClick={pick(() => chooseFirst(undefined))}
+        />
         {FIRST_ROTATIONS.map((n) => (
-          <MenuItem
+          <MenuChoice
             key={n}
             selected={first === n}
-            onClick={() => choose(n)}
-            sx={{ fontSize: 13.5, ...numSx }}
-          >
-            {check(first === n)}
-            {firstLabel(n)}
-          </MenuItem>
+            name={firstLabel(n)}
+            onClick={pick(() => chooseFirst(n))}
+          />
         ))}
-        {first !== undefined &&
-          hasOpener && [
-            <Divider key="divider" />,
-            <Tooltip
-              key="opener"
-              arrow
-              describeChild
-              placement="left"
-              title={t(
-                'teamOpt.timing.openerCountedTip',
-                'Your “First rotation only” (in the rotation writer). Off (default): played before the start as a setup and not counted; its cooldowns, summons and auras carry into the rotations. On: it is the first rotation, and counted.'
-              )}
-            >
-              <MenuItem onClick={toggleOpenerCounted} sx={{ fontSize: 13.5 }}>
-                <Checkbox
-                  size="small"
-                  checked={!!timing.countOpener}
-                  sx={{ p: 0, mr: 1 }}
-                  tabIndex={-1}
-                />
-                {t('teamOpt.timing.openerCounted', 'Opener counted')}
-              </MenuItem>
-            </Tooltip>,
-          ]}
+        {opener && [
+          <Divider key="divider" sx={{ my: '6px !important' }} />,
+          <MenuHead key="opener">
+            {t('teamOpt.timing.opener', 'First rotation only (the opener)')}
+          </MenuHead>,
+          ...(first === undefined
+            ? [
+                <MenuHead key="steady">
+                  {t(
+                    'teamOpt.timing.openerSteady',
+                    'Not counted: played once before them, to set them up.'
+                  )}
+                </MenuHead>,
+              ]
+            : [
+                <MenuChoice
+                  key="counted"
+                  checked={isCounted}
+                  name={t('teamOpt.timing.openerIn', 'Counted')}
+                  note={
+                    first === 1
+                      ? t(
+                          'teamOpt.timing.openerInAlone',
+                          'It is the first rotation: only it counts'
+                        )
+                      : t('teamOpt.timing.openerInTip', {
+                          defaultValue: 'It is the first of the {{count}}',
+                          count: first,
+                        })
+                  }
+                  onClick={pick(() => chooseCounted(true))}
+                />,
+                <MenuChoice
+                  key="before"
+                  checked={!isCounted}
+                  name={t('teamOpt.timing.openerOut', 'Not counted')}
+                  note={t(
+                    'teamOpt.timing.openerOutTip',
+                    'Played before the start as a setup: its cooldowns, summons and auras carry over'
+                  )}
+                  onClick={pick(() => chooseCounted(false))}
+                />,
+              ]),
+        ]}
       </Menu>
     </>
   )
@@ -500,6 +729,64 @@ export function playerSkillLabel(
       : t('teamOpt.timing.skillCasual', 'Casual')
 }
 
+/** What a player skill means for the rotation */
+const playerSkillNote = (
+  t: ReturnType<typeof useTranslation>['t'],
+  skill: PlayerSkill
+) =>
+  skill === 'pro'
+    ? t(
+        'teamOpt.timing.skillProTip',
+        'Every input on its earliest frame, as theorycrafting counts it'
+      )
+    : skill === 'normal'
+      ? t(
+          'teamOpt.timing.skillNormalTip',
+          'A few frames late, mostly when weaving two buttons (N E N E): a tight rotation about 6% longer'
+        )
+      : t(
+          'teamOpt.timing.skillCasualTip',
+          'Relaxed timing, far slower when weaving two buttons: a weaving rotation about 11% longer, a simple one about 3%'
+        )
+
+const usePlayerSkill = (
+  timing: RotationTimingSettings,
+  onChange: (next: RotationTimingSettings) => void
+) =>
+  useChoice<PlayerSkill>(timing.playerSkill ?? 'pro', (playerSkill) => {
+    const { playerSkill: _previous, ...rest } = timing
+    onChange(playerSkill === 'pro' ? rest : { ...rest, playerSkill })
+  })
+
+/** The player skill with its choices side by side, for a settings column */
+export function PlayerSkillChoice({
+  timing,
+  onChange,
+  disabled,
+}: {
+  timing: RotationTimingSettings
+  onChange: (next: RotationTimingSettings) => void
+  disabled?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const [skill, choose] = usePlayerSkill(timing, onChange)
+  return (
+    <Segmented
+      size="small"
+      fullWidth
+      value={skill}
+      onChange={choose}
+      aria-label={t('teamOpt.timing.skill', 'Player skill')}
+      options={PLAYER_SKILLS.map((value) => ({
+        value,
+        label: playerSkillLabel(t, value),
+        tip: playerSkillNote(t, value),
+        disabled,
+      }))}
+    />
+  )
+}
+
 /**
  * How the rotation is played: Pro (every input on its earliest frame, the default) or later as
  * people play (Normal, Casual). A pill on the rotation's line, an outlined button in the writer.
@@ -517,101 +804,28 @@ export function PlayerSkillDropdown({
 }) {
   const { t } = useTranslation('page_team')
   const [menu, setMenu] = useState<HTMLElement | null>(null)
-  const skill = timing.playerSkill ?? 'pro'
-  const edited = skill !== 'pro'
+  const [skill, choose] = usePlayerSkill(timing, onChange)
   const label = playerSkillLabel(t, skill)
   const title = t('teamOpt.timing.skill', 'Player skill')
-  const choose = (next: PlayerSkill) => {
-    setMenu(null)
-    if (next === skill) return
-    const { playerSkill: _previous, ...rest } = timing
-    onChange(next === 'pro' ? rest : { ...rest, playerSkill: next })
-  }
-  const describe = (s: PlayerSkill) =>
-    s === 'pro'
-      ? t(
-          'teamOpt.timing.skillProTip',
-          'Every input on its earliest frame, as theorycrafting counts it'
-        )
-      : s === 'normal'
-        ? t(
-            'teamOpt.timing.skillNormalTip',
-            'A few frames late, mostly when weaving two buttons (N E N E): a tight rotation about 6% longer'
-          )
-        : t(
-            'teamOpt.timing.skillCasualTip',
-            'Relaxed timing, far slower when weaving two buttons: a weaving rotation about 11% longer, a simple one about 3%'
-          )
-  const tip = `${title}: ${label}. ${describe(skill)}.`
-  const icon = (
-    <SportsEsportsRoundedIcon
-      sx={{ fontSize: 15, color: edited ? tokens.gold : 'text.secondary' }}
-    />
-  )
   return (
     <>
-      <Tooltip arrow title={menu ? '' : tip} placement="top">
+      <Tooltip
+        arrow
+        title={menu ? '' : `${title}: ${label}. ${playerSkillNote(t, skill)}.`}
+        placement="top"
+      >
         <span>
-          {variant === 'outlined' ? (
-            <Button
-              size="small"
-              color="inherit"
-              variant="outlined"
-              disabled={disabled}
-              onClick={(e) => setMenu(e.currentTarget)}
-              startIcon={<SportsEsportsRoundedIcon fontSize="small" />}
-              endIcon={<ExpandMoreRoundedIcon fontSize="small" />}
-              aria-haspopup="menu"
-              aria-expanded={!!menu}
-              aria-label={`${title}: ${label}`}
-              sx={(theme) => ({
-                borderColor: edited
-                  ? alpha(theme.palette.primary.main, 0.6)
-                  : 'divider',
-                color: edited ? 'primary.main' : 'text.primary',
-                bgcolor: edited
-                  ? alpha(theme.palette.primary.main, 0.1)
-                  : 'transparent',
-                whiteSpace: 'nowrap',
-                '& .MuiButton-endIcon': { ml: 0.25 },
-              })}
-            >
-              {label}
-            </Button>
-          ) : (
-            <ButtonBase
-              onClick={(e) => setMenu(e.currentTarget)}
-              disabled={disabled}
-              aria-haspopup="menu"
-              aria-expanded={!!menu}
-              aria-label={`${title}: ${label}`}
-              sx={{
-                ...quickSx,
-                ...focusSx,
-                height: 28,
-                pl: 0.875,
-                pr: 0.5,
-                gap: 0.5,
-                borderRadius: 999,
-                border: '1px solid transparent',
-                fontSize: 13,
-                fontWeight: 600,
-                whiteSpace: 'nowrap',
-                color: edited ? tokens.gold : 'text.primary',
-                '&:hover': {
-                  bgcolor: alpha(giTokens.parchment, 0.05),
-                  borderColor: tokens.hairlineStrong,
-                },
-                '&.Mui-disabled': { opacity: 0.5 },
-              }}
-            >
-              {icon}
-              {label}
-              <ExpandMoreRoundedIcon
-                sx={{ fontSize: 16, color: 'text.secondary' }}
-              />
-            </ButtonBase>
-          )}
+          <TimingButton
+            variant={variant}
+            Icon={SportsEsportsRoundedIcon}
+            label={label}
+            name={title}
+            edited={skill !== 'pro'}
+            accent
+            open={!!menu}
+            disabled={disabled}
+            onClick={setMenu}
+          />
         </span>
       </Tooltip>
       <Menu
@@ -623,51 +837,19 @@ export function PlayerSkillDropdown({
         MenuListProps={{ 'aria-label': title }}
         slotProps={{ paper: { sx: { width: 320, mt: 0.5 } } }}
       >
-        <Box
-          component="li"
-          role="presentation"
-          sx={{ ...type.label, px: 2, pt: 0.5, pb: 0.75 }}
-        >
-          {title}
-        </Box>
+        <MenuHead>{title}</MenuHead>
         {PLAYER_SKILLS.map((s) => (
-          <MenuItem
+          <MenuChoice
             key={s}
-            role="menuitemradio"
-            aria-checked={s === skill}
             selected={s === skill}
-            onClick={() => choose(s)}
-            sx={{ alignItems: 'flex-start', gap: 1, py: 0.875 }}
-          >
-            <CheckRoundedIcon
-              sx={{
-                fontSize: 16,
-                mt: 0.25,
-                opacity: s === skill ? 1 : 0,
-                color: tokens.gold,
-              }}
-            />
-            <Box sx={{ minWidth: 0 }}>
-              <Box sx={{ fontSize: 13.5, fontWeight: 600 }}>
-                {playerSkillLabel(t, s)}
-                {s === 'pro' && (
-                  <Box component="span" sx={{ ...type.label, ml: 1 }}>
-                    {t('teamOpt.timing.default', 'default')}
-                  </Box>
-                )}
-              </Box>
-              <Box
-                sx={{
-                  ...type.label,
-                  whiteSpace: 'normal',
-                  lineHeight: 1.35,
-                  mt: 0.25,
-                }}
-              >
-                {describe(s)}
-              </Box>
-            </Box>
-          </MenuItem>
+            name={playerSkillLabel(t, s)}
+            note={playerSkillNote(t, s)}
+            isDefault={s === 'pro'}
+            onClick={() => {
+              setMenu(null)
+              choose(s)
+            }}
+          />
         ))}
         <Divider sx={{ my: '6px !important' }} />
         <Box

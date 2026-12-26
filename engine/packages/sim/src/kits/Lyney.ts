@@ -5,6 +5,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   statsOf,
   templateJump,
 } from './common'
@@ -163,6 +164,7 @@ export const kit = defineKit({
   characterKey: 'Lyney',
   element: 'pyro',
   source: `${GCSIM}/lyney`,
+  simOnlyBuffs: rotationBuffsOf('Lyney', { a1DrainHp: 0 }),
   init: (): LyneyState => ({
     prop: 0,
     hats: [],

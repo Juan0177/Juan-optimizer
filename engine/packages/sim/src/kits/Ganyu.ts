@@ -8,6 +8,7 @@ import {
   type NormalHit,
   normalString,
   renewedBuff,
+  rotationBuffsOf,
   statsOf,
   templateJump,
   turretParticles,
@@ -112,6 +113,11 @@ export const kit = defineKit({
   charges: (cons, members) => ({
     skill: (cons >= 2 ? 2 : 1) + (members && partyHasAccord(members) ? 1 : 0),
   }),
+  simOnlyBuffs: rotationBuffsOf(
+    'Ganyu',
+    { A1: 0, C1: 1, ...(betaKits && { burstRamp: 0 }) },
+    { c2Discernment: 2, c6Crit: 6 }
+  ),
   init: (): GanyuState => ({
     burstMarkedUntil: -1,
     collateralCredit: 0,

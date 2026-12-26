@@ -7,6 +7,7 @@ import {
   type NormalHit,
   normalString,
   particleMarker,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -344,6 +345,7 @@ export const kit = defineKit({
   characterKey: 'Mona',
   element: 'hydro',
   source: `${GCSIM}/mona`,
+  simOnlyBuffs: rotationBuffsOf('Mona', { lockStacks: 0 }),
   init: (): MonaState => ({
     bubbleFrom: -1e9,
     bubbleUntil: -1e9,

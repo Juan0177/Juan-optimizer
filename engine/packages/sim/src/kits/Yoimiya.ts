@@ -5,6 +5,7 @@ import {
   hitParticles,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -126,6 +127,7 @@ export const kit = defineKit({
   characterKey: 'Yoimiya',
   element: 'pyro',
   source: `${GCSIM}/yoimiya`,
+  simOnlyBuffs: rotationBuffsOf('Yoimiya', { a4Stacks: 0 }),
   init: (): YoimiyaState => ({
     a1Stacks: 0,
     a1Until: -1,

@@ -15,6 +15,7 @@ import {
   type NormalHit,
   normalString,
   pausedBy,
+  rotationBuffsOf,
   turretParticles,
 } from './common'
 
@@ -182,6 +183,7 @@ export const kit = defineKit({
   characterKey: 'RaidenShogun',
   element: 'electro',
   source: `${GCSIM}/raiden`,
+  simOnlyBuffs: rotationBuffsOf('RaidenShogun', { skillEyeTeam: 0 }),
   init: (): RaidenState => ({
     restoreIcd: -1,
     restores: 0,

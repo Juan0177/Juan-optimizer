@@ -6,6 +6,7 @@ import {
   type NormalHit,
   normalString,
   particleMarker,
+  rotationBuffsOf,
   templateJump,
   turretParticles,
   withHitlag,
@@ -164,6 +165,10 @@ export const kit = defineKit({
   characterKey: 'Keqing',
   element: 'electro',
   source: `${GCSIM}/keqing`,
+  simOnlyBuffs: rotationBuffsOf('Keqing', {
+    afterReact: 4,
+    ...(betaKits && { c4Thunderbrand: 4 }),
+  }),
   init: (): KeqingState => ({
     stiletto: false,
     stilettoEnd: -1e9,
