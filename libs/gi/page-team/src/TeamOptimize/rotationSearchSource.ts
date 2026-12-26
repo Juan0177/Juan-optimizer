@@ -43,11 +43,7 @@ import {
   teamOptExtraBuffs,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
-import type {
-  CharacterKey,
-  GenderKey,
-  SubstatKey,
-} from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
   TeamOpt,
@@ -274,14 +270,9 @@ export function kqmSearchSource({
   teamOpt,
   saved,
   result,
-  gains,
 }: KqmBuildArgs & {
   /** Its run's (`teamOpt`: the settings it was run with) */
   result: KqmResult
-  /** What a roll adds for its builds, where known */
-  gains?: Partial<
-    Record<CharacterKey, Partial<Record<SubstatKey, number | null>>>
-  >
 }): RotationSearchSource {
   const manualEr = teamOpt.kqm?.energySource !== 'calculator'
   return {
@@ -307,19 +298,13 @@ export function kqmSearchSource({
       time: result.played?.rotationTime ?? teamOpt.rotationTime ?? 0,
     },
     manualEr,
-    prices: (pause) => {
+    prices: () => {
       if (manualEr) return Promise.resolve({})
       let prices = kqmPrices.get(result)
       if (!prices) {
-        prices = kqmErPrices(
-          database,
-          teamId,
-          gender,
-          teamOpt,
-          result,
-          pause,
-          gains
-        ).catch(() => ({}))
+        prices = kqmErPrices(database, teamId, gender, teamOpt, result).catch(
+          () => ({})
+        )
         kqmPrices.set(result, prices)
       }
       return prices

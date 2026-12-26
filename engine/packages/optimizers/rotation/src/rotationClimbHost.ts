@@ -1,6 +1,7 @@
 import type { ClimbJob } from './rotationClimbJobs'
 import { ClimbSessions } from './rotationClimbJobs'
 import type { ClimbAnswer, ClimbTurn } from './rotationClimbSession'
+import type { RotationSearchJob } from './rotationRules'
 
 /*
  * What to play next takes a search's climb 2 to 3 ms a play, and now and then a few tens (all
@@ -124,5 +125,23 @@ export function climbThread(): ClimbThread {
         asked?.resolve({ plays: [], values: [] })
       climbs.clear()
     },
+  }
+}
+
+/**
+ * The likeliest `most` rotations of a team with nothing written (`startRotations`): the thread
+ * plays its members' kits for them, which would hold the page up
+ */
+export async function likelyRotations(
+  thread: ClimbThread,
+  team: Pick<RotationSearchJob, 'members' | 'main'>,
+  most: number
+): Promise<string[]> {
+  const starts = thread.start({ starts: team }, most)
+  try {
+    const { plays } = await starts.turn({ played: [] })
+    return plays.map(({ text }) => text)
+  } finally {
+    starts.release()
   }
 }

@@ -18,7 +18,7 @@ export {
 export type { RotationCandidate, RotationScore } from './rotationCandidate'
 export { samePlay } from './rotationCandidate'
 export type { ClimbThread } from './rotationClimbHost'
-export { climbThread } from './rotationClimbHost'
+export { climbThread, likelyRotations } from './rotationClimbHost'
 export type { RotationChange } from './rotationDiversity'
 export {
   burstModeOf,
@@ -90,8 +90,4 @@ export {
   rotationScorer,
 } from './rotationSearchScore'
 export { teamRotationSearchSetup } from './rotationSearchTeam'
-export {
-  rotationParts,
-  startRotations,
-  withFewerBursts,
-} from './rotationStarts'
+export { withFewerBursts } from './rotationStarts'

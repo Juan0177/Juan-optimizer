@@ -74,7 +74,6 @@ import {
   playedRotationKey,
   useRotationSettings,
 } from './rotationStore'
-import { kqmRollGains } from './TeamSensitivity'
 import { yieldToPage } from './yieldToPage'
 
 /** The fight against the tab's enemy shown: what a search scores rotations' clear times with */
@@ -275,7 +274,6 @@ export function useRotationSearch({
         ...args,
         teamOpt: current.teamOpt,
         result: current.result,
-        gains: kqmRollGains(current.result),
       })
     if (current?.tab === 'team')
       return teamSearchSource({

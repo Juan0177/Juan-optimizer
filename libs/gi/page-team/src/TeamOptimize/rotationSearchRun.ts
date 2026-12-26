@@ -21,17 +21,16 @@ import {
   fromItsSetup,
   handSetCadence,
   heldWeapons,
+  likelyRotations,
   loopKey,
   mainMember,
   plainOpener,
   planKey,
   plansFirst,
   playedAtSwaps,
-  rotationParts,
   samePlay,
   searchFirstRotation,
   searchRotations,
-  startRotations,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
@@ -485,27 +484,34 @@ class RotationSearch {
     return { short: short.map(([k]) => k) }
   }
 
+  /** A rotation before its first round is looked for */
+  private plainly(text: string): RotationPlayed {
+    const { start } = this.args
+    const opener = this.keptOpener ?? plainOpener(this.wordsOf(text), start)
+    return { text, opener }
+  }
+
+  /** What first builds are looked for: the rotation written, else those its team would likely play */
+  private async *firstTries(): AsyncGenerator<RotationPlayed> {
+    const { thread, names: members, main, only } = this.args
+    if (this.own) yield this.own
+    if (only) return
+    const team = { members, main }
+    for (const text of await likelyRotations(thread, team, FIRST_TRIES))
+      yield this.plainly(text)
+  }
+
   /** The builds it begins with, and the rotation they are for */
   private async firstBuilds(): Promise<FirstBuilds | undefined> {
-    const { source, pause, only, names, main, start } = this.args
+    const { source, pause } = this.args
     if (source && this.own) {
       this.reach.reached(source.funded)
       return { ...this.own, source }
     }
     this.stage('firstBuilds')
     await pause()
-    const played = (text: string): RotationPlayed => ({
-      text,
-      opener: this.keptOpener ?? plainOpener(this.wordsOf(text), start),
-    })
-    const likeliest = only
-      ? []
-      : startRotations(rotationParts(names, main)).slice(0, FIRST_TRIES)
     const tried = new Set<string>()
-    for (const first of [
-      ...(this.own ? [this.own] : []),
-      ...likeliest.map(([steps]) => played(wordsRotationText(steps))),
-    ]) {
+    for await (const first of this.firstTries()) {
       let next: RotationPlayed | undefined = first
       while (next && !tried.has(next.text)) {
         if (this.isOver()) return undefined
@@ -523,7 +529,7 @@ class RotationSearch {
           next.text,
           short ?? []
         )
-        next = eased === undefined ? undefined : played(eased)
+        next = eased === undefined ? undefined : this.plainly(eased)
       }
     }
     return undefined
