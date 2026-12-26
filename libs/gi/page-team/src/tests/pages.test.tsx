@@ -118,6 +118,25 @@ describe('the pages of a team', () => {
     for (const word of says) expect(text()).toContain(word)
   })
 
+  it.each([
+    ['no set', {}],
+    ['a set without pieces', { NoblesseOblige: 0 }],
+    ['one piece of a set', { NoblesseOblige: 1 }],
+  ])('open for a theorycraft build with %s', async (_, sets) => {
+    for (const path of ['', 'HuTao', 'optimize', 'kqm']) {
+      const team = vaporize()
+      theorycraft(team, 'HuTao')
+      const [id] = team.database.buildTcs.keys
+      team.database.buildTcs.set(id, (build) => {
+        build.artifact.sets = sets
+        delete build.artifact.pieces
+      })
+      const page = await openTeam(team, path)
+      expect(text()).toContain('Hu Tao')
+      page.unmount()
+    }
+  })
+
   it('open with one member, and with none', async () => {
     const one = await openTeam(testTeam([{ key: 'Furina' }]))
     expect(text()).toContain('Furina')
