@@ -1,6 +1,6 @@
 {
   "name": "genshin-optimizer",
-  "version": "1.119.0",
+  "version": "1.119.1",
   "license": "AGPL-3.0-or-later",
   "private": true,
   "scripts": {

@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.119.1",
+    "date": "2026-12-26",
+    "fixed": [
+      "Search rotations no longer lists rotations that need more Energy Recharge than your builds can have, also when some members keep a build of their own. If your own rotation needs more than its builds have, the search says who is short and by how much."
+    ]
+  },
+  {
     "version": "1.119.0",
     "date": "2026-12-26",
     "improved": [
