@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.118.1",
+    "date": "2026-12-26",
+    "fixed": [
+      "The Team tab no longer crashes when a member uses a theorycraft build without an artifact set."
+    ]
+  },
+  {
     "version": "1.118.0",
     "date": "2026-12-26",
     "new": [
