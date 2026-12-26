@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-26",
+        "title": "Regno oscuro: la ricerca non si ferma più su un team",
+        "summary": "Con «Crea la build con i pezzi liberi» attivo, la ricerca poteva restare per sempre sulla stessa stima.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "Nel **Regno oscuro**, con **Solo miei item** e **Crea la build con i pezzi liberi**, la ricerca poteva fermarsi su una stima (per esempio «Stima 4 di 313»): a un personaggio senza abbastanza Energia veniva chiesto di continuo di usare la Tecnica suprema ogni 2 rotazioni, e il team veniva ricostruito ogni volta. Ora ogni tentativo chiede una rotazione in più, fino a una Tecnica suprema ogni 4, e la ricerca va avanti."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Regno oscuro e Trova i team migliori: Ricarica di energia più realistica",
         "summary": "Nel Regno oscuro chi non ha energia salta l’ulti e il tempo ne tiene conto; le rotazioni adattate fanno giocare i supporti come nelle rotazioni vere.",
         "sections": [
