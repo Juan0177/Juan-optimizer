@@ -912,7 +912,6 @@
     },
     "timing": {
       "action": "Action",
-      "counted": "Counted",
       "default": "default",
       "defaultFrames": "Default · {{frames}} frames ({{seconds}} s)",
       "draftEdited": "Opener, timing or frame data edited",
@@ -941,8 +940,6 @@
         "wait": "Wait",
         "swap": "Swap in"
       },
-      "openerCounted": "Opener counted",
-      "openerCountedTip": "Your “First rotation only” (in the rotation writer). Off (default): played before the start as a setup and not counted; its cooldowns, summons and auras carry into the rotations. On: it is the first rotation, and counted.",
       "resetOne": "Reset to {{frames}} frames",
       "start": "Starts",
       "steady": "Steady DPS (rot {{from}}–{{to}})",

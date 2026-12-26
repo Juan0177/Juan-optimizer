@@ -65,11 +65,15 @@ function open(
       main: 'Neuvillette',
       scope: 'any',
       canKeep: true,
+      timing: saved.timing,
+      counted: false,
       budget: 120,
       kinds: allRotationEdits,
     },
     setMain: vi.fn(),
     setScope: vi.fn(),
+    setTiming: vi.fn(),
+    setCounted: vi.fn(),
     setBudget: vi.fn(),
     setKinds: vi.fn(),
     start: vi.fn(),
@@ -105,6 +109,7 @@ function open(
           text={text}
           names={names}
           teamOpt={{} as never}
+          onTiming={vi.fn()}
           onClose={onClose}
           onUse={onUse}
           onWrite={onWrite}

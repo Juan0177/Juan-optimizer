@@ -128,7 +128,11 @@ import {
 } from './motion'
 import { PickedTeamResults, type TeamPicked } from './PickedTeamResults'
 import { RotationCompareButton } from './RotationCompare'
-import { RotationInline, RotationsSetting } from './RotationInline'
+import {
+  RotationInline,
+  RotationsSetting,
+  useTimingSetting,
+} from './RotationInline'
 import { RotationSearchButton } from './RotationSearch'
 import { RotationTransfer } from './RotationTransfer'
 import {
@@ -866,7 +870,7 @@ export default function TeamBuildWorkspace({
     [database, gender, namesI18n, teamId, mode, adopt, t]
   )
   const searchButton = useCallback<SearchButton>(
-    ({ text, names, setText, setRotation, saved, close }) => (
+    ({ text, names, setText, setRotation, setTiming, saved, close }) => (
       <>
         <RotationCompareButton
           tab={mode === 'kqm' ? 'kqm' : 'team'}
@@ -887,6 +891,7 @@ export default function TeamBuildWorkspace({
           text={text}
           names={names}
           savedOverride={saved}
+          onTiming={setTiming}
           onUse={async (found) => {
             const isUsed = await takeFound(found).catch((e: unknown) => {
               console.error(e)
@@ -921,6 +926,13 @@ export default function TeamBuildWorkspace({
     kqmBuffs: mode === 'kqm' && kqmRotation ? kqmBuffs : undefined,
     kqmOverrides: mode === 'kqm' ? kqmOverrides : undefined,
     searchButton,
+  })
+  const timingSetting = useTimingSetting({
+    teamId,
+    members,
+    setTeamOpt,
+    writer,
+    kqm: mode === 'kqm' ? (teamOpt.kqm ?? defaultTeamOptKqm) : undefined,
   })
   // (the rotation's time: at the end of the written rotation's line; without one, attacks entered by
   // hand, in the row below)
@@ -1378,6 +1390,7 @@ export default function TeamBuildWorkspace({
                 {...searchInput}
                 text=""
                 names={memberNames}
+                onTiming={timingSetting.setTiming}
                 onUse={takeFound}
                 onWrite={writer.openRotation}
               >
@@ -1462,6 +1475,7 @@ export default function TeamBuildWorkspace({
                     text={writtenRotation}
                     names={memberNames}
                     disabled={running}
+                    onTiming={timingSetting.setTiming}
                     onUse={takeFound}
                     onWrite={writer.openRotation}
                   />
@@ -1484,19 +1498,7 @@ export default function TeamBuildWorkspace({
                       minWidth: 0,
                     }}
                   >
-                    <RotationsSetting
-                      compact
-                      teamId={teamId}
-                      members={members}
-                      setTeamOpt={setTeamOpt}
-                      writer={writer}
-                      disabled={running}
-                      kqm={
-                        mode === 'kqm'
-                          ? (teamOpt.kqm ?? defaultTeamOptKqm)
-                          : undefined
-                      }
-                    />
+                    <RotationsSetting {...timingSetting} disabled={running} />
                     {rotationTimeInput(true)}
                   </Box>
                 </>

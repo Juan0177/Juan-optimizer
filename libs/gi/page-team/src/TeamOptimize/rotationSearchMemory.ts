@@ -12,6 +12,8 @@ export interface SearchFrom {
   opener: string
   /** The settings its builds are found with (`searchSettingsKey`) */
   settings: string
+  /** Whether the first rotations it found are counted */
+  counted: boolean
   /** The builds it played with (`searchBuildsKey`); empty: it found its own */
   builds: string
 }

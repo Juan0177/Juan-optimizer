@@ -38,17 +38,20 @@ export interface OpenerPlay {
 
 /** How a fight begins */
 export interface FightStart {
-  /** Its rotations are counted from the first one on, not at the pace they keep */
+  /** Its first rotation is the first of those counted, not played before them */
   counted: boolean
   zeroEnergy: boolean
+  /** The ones counted are its first few, not the pace they keep */
+  fromStart?: boolean
 }
 
 export const fightStart = (
   timing: RotationTimingSettings,
   zeroEnergy: boolean
 ): FightStart => ({
-  counted: firstRotations(timing) !== undefined,
+  counted: openerCounted(timing),
   zeroEnergy,
+  fromStart: firstRotations(timing) !== undefined,
 })
 
 /** A tab's timing with an opener played as it is meant to: counted as the first rotation, or before */
@@ -149,7 +152,9 @@ export function automaticOpener(
   start: FightStart
 ): OpenerPlay | undefined {
   const setup = missingSkills(steps)
-  if (!setup.length) return undefined
+  // (a first round without its Bursts that the tab adds itself is one of those counted)
+  const isApart = start.zeroEnergy && start.fromStart && !start.counted
+  if (!setup.length && !isApart) return undefined
   const [round] = firstRounds(steps, start)
   return {
     text: wordsRotationText(joined([...setup, ...round])),

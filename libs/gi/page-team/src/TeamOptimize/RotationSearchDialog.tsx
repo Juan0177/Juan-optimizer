@@ -187,6 +187,10 @@ function SearchDialog({
             names={names}
             main={settings.main}
             onMain={search.setMain}
+            timing={settings.timing}
+            onTiming={search.setTiming}
+            counted={settings.counted}
+            onCounted={search.setCounted}
             scope={settings.scope}
             canKeep={settings.canKeep}
             onScope={search.setScope}

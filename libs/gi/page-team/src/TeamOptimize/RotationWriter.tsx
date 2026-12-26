@@ -117,9 +117,11 @@ import type { RotationTimingSettings } from './RotationTiming'
 import {
   firstRotations,
   frameOverrides,
+  openerCounted,
   PlayerSkillDropdown,
   RotationsDropdown,
   STEADY_RANGE,
+  withOpenerCounted,
 } from './RotationTiming'
 import { RotationWarnings } from './RotationWarnings'
 import {
@@ -623,6 +625,8 @@ export type SearchButton = (rotation: {
   setText: (text: string) => void
   /** Writes a rotation with its opener (none: without one) */
   setRotation: (rotation: RotationPlayed) => void
+  /** Counts and plays the rotation being written otherwise */
+  setTiming: (timing: RotationTimingSettings) => void
   saved: {
     opener: string
     timing: RotationTimingSettings
@@ -1535,7 +1539,15 @@ function WriterModal({
           </Typography>
           <RotationsDropdown
             timing={timing}
-            hasOpener={openerShown && !!openerText.trim()}
+            opener={
+              openerShown && openerText.trim()
+                ? {
+                    isCounted: openerCounted(timing),
+                    onCounted: (isCounted) =>
+                      setTiming(withOpenerCounted(timing, isCounted)),
+                  }
+                : undefined
+            }
             onChange={setTiming}
             variant="outlined"
           />
@@ -1732,6 +1744,7 @@ function WriterModal({
                                 setOpenerShown(!!opener)
                                 setTiming(openerTiming(timing, opener))
                               },
+                              setTiming,
                               close: onClose,
                               saved: {
                                 opener: openerShown ? openerText : '',
@@ -1798,15 +1811,11 @@ function WriterModal({
                                   <Checkbox
                                     size="small"
                                     checked={!!timing.countOpener}
-                                    onChange={(_, checked) => {
-                                      const { countOpener: _count, ...rest } =
-                                        timing
+                                    onChange={(_, checked) =>
                                       setTiming(
-                                        checked
-                                          ? { ...rest, countOpener: true }
-                                          : rest
+                                        withOpenerCounted(timing, checked)
                                       )
-                                    }}
+                                    }
                                     sx={{ p: 0.5 }}
                                   />
                                   {t('teamOpt.writer.openerCounted', 'Counted')}

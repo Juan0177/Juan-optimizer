@@ -1,6 +1,9 @@
 import { Fold } from '@genshin-optimizer/common/ui'
 import type { RotationEditKinds } from '@genshin-optimizer/engine/optimizers/rotation'
-import type { RotationMember } from '@genshin-optimizer/engine/sim'
+import type {
+  RotationMember,
+  RotationTimingSettings,
+} from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
@@ -19,6 +22,7 @@ import {
   useTheme,
 } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
+import type { ReactNode } from 'react'
 import { memo, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EnemyScopeContext, useEnemyTeam } from '../Enemy/enemyScope'
@@ -27,8 +31,19 @@ import { GameModeSetting, StartEnergySetting } from '../Enemy/MoongeckoSettings'
 import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { laneColor } from './RotationTimeline'
+import { PlayerSkillChoice, RotationsDropdown } from './RotationTiming'
 import { focusSx, hairline, numSx, Segmented, tokens, type } from './ui'
 import type { SearchScope } from './useRotationSearch'
+
+/** A setting: its name over its control */
+function Setting({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Box sx={{ display: 'grid', gap: 0.75 }}>
+      <Typography sx={type.label}>{label}</Typography>
+      {children}
+    </Box>
+  )
+}
 
 /** The fight a search is for, as the tab has it: its game mode, and the Energy it starts with */
 function FightSettings({
@@ -64,15 +79,20 @@ function GameModeName({ teamId }: { teamId: string }) {
 
 /**
  * A search's settings, its own column beside what it finds: the main DPS, the fight's game mode and
- * starting Energy (the tab's own: changed here, they change there), how long it may take, whether
- * it keeps to a rotation of yours and what it may change of it, and its one button (Search, Stop,
- * Search again). On a phone they fold under one row with that button, folded while a search runs.
+ * starting Energy, the rotations counted and how well they are played (the tab's own: changed here,
+ * they change there), how long it may take, whether it keeps to a rotation of yours and what it may
+ * change of it, and its one button (Search, Stop, Search again). On a phone they fold under one row
+ * with that button, folded while a search runs.
  */
 export const SearchSettingsPane = memo(function SearchSettingsPane({
   teamId,
   names,
   main,
   onMain,
+  timing,
+  onTiming,
+  counted,
+  onCounted,
   scope,
   canKeep,
   onScope,
@@ -94,6 +114,11 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   /** Who plays on the field */
   main: CharacterKey
   onMain: (main: CharacterKey) => void
+  timing: RotationTimingSettings
+  onTiming: (timing: RotationTimingSettings) => void
+  /** The first rotation of those it finds is counted */
+  counted: boolean
+  onCounted: (counted: boolean) => void
   scope: SearchScope
   /** A rotation is written that has `main` on the field: a search can keep to it */
   canKeep: boolean
@@ -195,10 +220,25 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
         />
       </Box>
       <FightSettings teamId={teamId} disabled={locked} />
-      <Box sx={{ display: 'grid', gap: 0.75 }}>
-        <Typography sx={type.label}>
-          {t('teamOpt.search.budget', 'Time limit')}
-        </Typography>
+      <Setting
+        label={t('teamOpt.timing.rotationsCounted', 'Rotations counted')}
+      >
+        <RotationsDropdown
+          variant="field"
+          timing={timing}
+          opener={{ isCounted: counted, onCounted }}
+          onChange={onTiming}
+          disabled={locked}
+        />
+      </Setting>
+      <Setting label={t('teamOpt.timing.skill', 'Player skill')}>
+        <PlayerSkillChoice
+          timing={timing}
+          onChange={onTiming}
+          disabled={locked}
+        />
+      </Setting>
+      <Setting label={t('teamOpt.search.budget', 'Time limit')}>
         <Segmented
           size="small"
           value={budget}
@@ -211,12 +251,9 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
             disabled: locked,
           }))}
         />
-      </Box>
+      </Setting>
       {canKeep && (
-        <Box sx={{ display: 'grid', gap: 0.75 }}>
-          <Typography sx={type.label}>
-            {t('teamOpt.search.scope', 'Search')}
-          </Typography>
+        <Setting label={t('teamOpt.search.scope', 'Search')}>
           <Segmented
             size="small"
             value={scope}
@@ -244,7 +281,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
               },
             ]}
           />
-        </Box>
+        </Setting>
       )}
       {scope === 'yours' && (
         <Box sx={{ display: 'grid', gap: 0.25 }}>

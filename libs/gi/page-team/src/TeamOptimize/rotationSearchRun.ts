@@ -1043,16 +1043,10 @@ class RotationSearch {
     return found
   }
 
-  /** Your own first rotation, counted as those tried are: a setup with the whole rotation after it */
+  /** Your own first rotation */
   private yourFirst() {
-    const { own } = this
-    if (!own?.opener.text.trim()) return undefined
-    const { text, counted } = own.opener
-    return [
-      this.args.start.counted && !counted
-        ? wordsRotationText([...this.wordsOf(text), ...this.wordsOf(own.text)])
-        : text,
-    ]
+    const text = this.own?.opener.text
+    return text?.trim() ? [text] : undefined
   }
 
   /** Builds for a rotation, listed with them; undefined: none, or it was `late` */
