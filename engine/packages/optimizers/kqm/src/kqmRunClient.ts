@@ -1,5 +1,5 @@
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
-import type { BurstEvery, Snapshot } from '@genshin-optimizer/engine/team'
+import type { Snapshot } from '@genshin-optimizer/engine/team'
 import { databaseSnapshot } from '@genshin-optimizer/engine/team'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { compareTeamKqm, optimizeTeamKqm } from './kqm'
@@ -30,7 +30,7 @@ type Request = {
   /** Gear to try on a result: one the worker has (its number), or that of another */
   pick?: Pick_ & { result: number | KqmResult }
   /** A run of a rotation tried, not written (`triedKqmRun`) */
-  tried?: { fixed?: BurstEvery }
+  tried?: Pick<KqmTriedArgs, 'fixed' | 'keepWorkers'>
 }
 export type KqmWorkerRequest = Request | { cancel: number }
 export type KqmWorkerReply =
@@ -226,19 +226,23 @@ export interface KqmTriedRun {
   measured?: KqmMeasuredEnergy
 }
 
+type TriedArgs = Omit<KqmTriedArgs, 'database' | 'keepWorkers'>
+
 export interface KqmRunner {
   /** Undefined: no builds, or cancelled */
-  run: (
-    args: Omit<KqmTriedArgs, 'database'>
-  ) => Promise<KqmTriedRun | undefined>
+  run: (args: TriedArgs) => Promise<KqmTriedRun | undefined>
   release: () => void
 }
 
 /**
  * Runs KQM for one rotation after another in one worker that stays warm between them (a rotation
- * search's), each with its own Automatic ER; nothing is saved
+ * search's), each with its own Automatic ER; nothing is saved. `keepWorkers`: the builders and
+ * searches it starts stay warm too, which takes memory from what else goes on.
  */
-export function kqmRunner(database: ArtCharDatabase): KqmRunner {
+export function kqmRunner(
+  database: ArtCharDatabase,
+  keepWorkers = false
+): KqmRunner {
   let worker: RunWorker | undefined
   let snapshot: Snapshot | undefined
   let released = false
@@ -250,7 +254,7 @@ export function kqmRunner(database: ArtCharDatabase): KqmRunner {
     rotation,
     fixed,
     isCancelled,
-  }: Omit<KqmTriedArgs, 'database'>) => {
+  }: TriedArgs) => {
     if (!worker || worker.closed) {
       endIdleWorkers()
       worker = new RunWorker()
@@ -265,7 +269,7 @@ export function kqmRunner(database: ArtCharDatabase): KqmRunner {
           { rotation: { ...rotation, members: [] } },
           snapshot
         ),
-        tried: { fixed },
+        tried: { fixed, keepWorkers },
       },
       {
         isRun: false,

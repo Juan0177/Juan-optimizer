@@ -3,6 +3,7 @@ import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { compareTeamKqm, optimizeTeamKqm } from '../kqm'
 import { kqmSets } from '../kqmArtifacts'
+import { kqmBuildWorkers } from '../kqmBuildPool'
 import type { KqmWorkerReply, KqmWorkerRequest } from '../kqmRunClient'
 import { createKqmRunHost } from '../kqmRunHost'
 import { triedKqmRun } from '../kqmTriedRun'
@@ -60,6 +61,28 @@ function args() {
     (key) => !['BlizzardStrayer', 'NoblesseOblige'].includes(key)
   )
   return { database, teamId, teamOpt, gender: 'F' as const }
+}
+/** A run that works its Energy out from a rotation, and that rotation */
+function triedArgs() {
+  const run = args()
+  const { database, teamId, teamOpt, gender } = run
+  teamOpt.kqm!.energySource = 'calculator'
+  const names = Object.keys(teamOpt.attacks).map((k) => ({
+    characterKey: k as CharacterKey,
+    name: k,
+  }))
+  const rotation = (text: string) => ({
+    database,
+    teamId,
+    gender,
+    names,
+    teamOpt,
+    text,
+    opener: '',
+    timing: { edits: {} },
+    frameData: {},
+  })
+  return { run, rotation }
 }
 const pickOf = (result: KqmResult) => ({
   result,
@@ -127,26 +150,9 @@ describe('a KQM run in a worker of its own', () => {
   })
 
   it('runs rotations tried one after another in one worker, each with its own Automatic ER', async () => {
-    const run = args()
-    const { database, teamId, gender } = run
-    const before = await client.runTeamKqm(run)
-    const { teamOpt } = run
-    teamOpt.kqm!.energySource = 'calculator'
-    const names = Object.keys(teamOpt.attacks).map((k) => ({
-      characterKey: k as CharacterKey,
-      name: k,
-    }))
-    const rotation = (text: string) => ({
-      database,
-      teamId,
-      gender,
-      names,
-      teamOpt,
-      text,
-      opener: '',
-      timing: { edits: {} },
-      frameData: {},
-    })
+    const { run, rotation } = triedArgs()
+    const { database } = run
+    const before = await client.runTeamKqm(args())
     const first = 'KamisatoAyaka E N3 CA'
     const texts = [first, `${first} Q`]
     const { made } = LocalWorker
@@ -194,6 +200,20 @@ describe('a KQM run in a worker of its own', () => {
     expect(await runner.run({ ...run, rotation: rotation(first) })).toBe(
       undefined
     )
+  })
+
+  it.each([
+    false,
+    true,
+  ])('its builders stay for the next rotation where told so: %s', async (keepWorkers) => {
+    const release = vi.spyOn(kqmBuildWorkers, 'release')
+    const { run, rotation } = triedArgs()
+    const runner = client.kqmRunner(run.database, keepWorkers)
+    await runner.run({ ...run, rotation: rotation('KamisatoAyaka E N3 CA') })
+    runner.release()
+    expect(release).toHaveBeenCalledTimes(1)
+    expect(release.mock.calls[0][0]! > 0).toBe(keepWorkers)
+    release.mockRestore()
   })
 
   it('keeps the results of its run and of the latest picks', async () => {
