@@ -418,10 +418,18 @@ describe('a rotation search', () => {
     expect(outcome.found.length).toBeGreaterThan(0)
   })
 
-  it('goes on with better builds, on a player with those', async () => {
+  it('goes on with better builds, on a player with those, from what it found out', async () => {
+    const thread = climbThread()
+    const climbs = vi.spyOn(thread, 'start')
     const { outcome, log } = await search({
       from: { text: written, built: true },
+      thread,
     })
+    const goesOn = climbs.mock.calls.flatMap(([job]) =>
+      'rotations' in job ? [!!job.goesOn] : []
+    )
+    expect(goesOn.length).toBeGreaterThan(1)
+    expect(goesOn).toEqual(goesOn.map((_, i) => i > 0))
     const [first, next] = log.players
     expect(first.for).toBe(written)
     expect(texts(outcome.found)).toContain(next.for)
@@ -468,12 +476,17 @@ describe('a rotation search', () => {
 
   it('it is what one deals at every swap time that counts, not at the tab’s own', async () => {
     const isLucky = (text: string) => wordsOf(text, 'Furina').includes('Q')
-    /** A tenth more at the tab's swap time for some, and `other` as much at the others */
+    /**
+     * A tenth more at the tab's swap time for some, and `other` as much at the others (none
+     * without the main DPS's Burst comes near)
+     */
     const luck =
       (other: number): ScoreOf =>
       ({ text, swapOffset }) =>
         scoreOf(
-          dealt(text) * (isLucky(text) ? 1 + 0.1 * (swapOffset ? other : 1) : 1)
+          dealt(text) *
+            (isLucky(text) ? 1 + 0.1 * (swapOffset ? other : 1) : 1) *
+            (wordsOf(text, 'Neuvillette').includes('Q') ? 1 : 0.5)
         )
     const from = {
       text: written.replace('Furina E Q', 'Furina E'),
@@ -718,9 +731,9 @@ describe('the first rotation of what it lists', () => {
     })
     expect(outcome.yours!.dps).toBeCloseTo(dealt(without) * 1.1, 6)
     expect(outcome.found.length).toBeGreaterThan(1)
-    expect(new Set(played(outcome.found))).toEqual(
-      new Set(['KaedeharaKazuha E'])
-    )
+    // (alone, or with the plunge it leaps to)
+    for (const setup of played(outcome.found))
+      expect(setup).toMatch(/^KaedeharaKazuha E( P)?$/)
     const own = outcome.found.find((r) => r.text === without)!
     expect(own.dps).toBeCloseTo(dealt(without) * 1.1 * 1.05, 6)
   })
@@ -795,6 +808,56 @@ describe('the first rotation of what it lists', () => {
     expect(own.opener).toBeUndefined()
     expect(own.dps).toBeGreaterThan(outcome.yours!.dps)
   })
+
+  it('the best one gets one once nothing it tried is better, others only builds', async () => {
+    /** Neuvillette's Skill before a rotation adds 5 %; the likeliest one is the best, or not */
+    const first = (others: ScoreOf): ScoreOf => {
+      let likeliest: string | undefined
+      return ({ text, opener }) => {
+        likeliest ??= text
+        const { dps } = text === likeliest ? scoreOf(1000) : others({ text })!
+        const isBegun = wordsOf(opener?.text ?? '', 'Neuvillette').length > 0
+        return scoreOf(dps * (isBegun ? 1.05 : 1))
+      }
+    }
+    const setUp = { text: 'Neuvillette E', counted: false }
+    const best = await search({ score: first(() => scoreOf(800)) })
+    const [begins, again] = best.asked
+    expect(again).toMatchObject({ text: begins.text, opener: setUp })
+    expect(again.began).toBeGreaterThanOrEqual(best.started! + 1_000)
+    expect(best.outcome.found[0].opener).toEqual(setUp)
+    const beaten = await search({ score: first(() => scoreOf(1200)) })
+    const [likeliest, lead] = beaten.asked
+    expect(lead.text).not.toBe(likeliest.text)
+    expect(lead.opener).toBeUndefined()
+    const begun = { text: lead.text, opener: setUp }
+    expect(beaten.asked.filter((a) => a.opener)).toMatchObject([begun])
+    expect(beaten.outcome.found[0]).toMatchObject(begun)
+  })
+})
+
+describe('another way to use its Burst', () => {
+  const isWithout = ({ text }: { text: string }) =>
+    !wordsOf(text, 'Neuvillette').includes('Q')
+
+  it('gets builds of its own, though it is behind with those for a Burst every rotation', async () => {
+    const score: ScoreOf = (play) =>
+      scoreOf(dealt(play.text) * (isWithout(play) ? 0.94 : 1))
+    const builds = buildsOf(score, {
+      find: ({ next, run }, rotation) => {
+        const dps = next!.dps * (isWithout(rotation) ? 1.2 : 1)
+        const shown = { dps, time: 20 }
+        return { next: { ...next!, dps, shown }, run }
+      },
+    })
+    const { asked, outcome } = await search({
+      score,
+      builds,
+      from: { text: written, built: true },
+    })
+    expect(asked.map(isWithout).slice(0, 2)).toEqual([false, true])
+    expect(isWithout(outcome.found[0])).toBe(true)
+  })
 })
 
 describe('while builds are found', () => {
@@ -833,6 +896,32 @@ describe('while builds are found', () => {
     const again = views.find((v) => v.checking && v.at > first.ended!)!
     expect(again.at - first.ended!).toBeGreaterThanOrEqual(1.2 * takes)
     expect(again.at).toBeLessThan(next.began)
+  })
+
+  it('one about as good as the best gets them where nothing leads, and makes way for one that does', async () => {
+    const takes = 6_000
+    const near = (leads: (asked: readonly Asked[]) => boolean) => {
+      // (each takes its own time: what plays out alike is the same rotation)
+      const score: ScoreOf = ({ text }) =>
+        scoreOf(leads(builds.asked) ? dealt(text) : 1000, {
+          time: 20 + wordsOf(text).length,
+        })
+      const builds = buildsOf(score, { takes })
+      return search({
+        score,
+        builds,
+        from: { text: written, built: true },
+        only: nothingBut({ attacks: true }),
+      })
+    }
+    const level = await near(() => false)
+    expect(texts(level.outcome.found)).toContain(level.asked[0].text)
+    // (rotations that deal more turn up once builds are looked for)
+    const [other, lead] = (await near((asked) => asked.length > 0)).asked
+    expect(other.aborted).toBe(true)
+    expect(other.ended! - other.began).toBeLessThan(takes / 2)
+    expect(dealt(lead.text)).toBeGreaterThan(1000 * 1.01)
+    expect(lead.aborted).toBeUndefined()
   })
 
   it('a run that fails is told, and the search goes on without that rotation', async () => {
@@ -912,7 +1001,9 @@ describe('the end of a search', () => {
     expect(early.stopped! - early.started!).toBeLessThan(2_000)
     expect(texts(early.outcome.found)).toEqual(texts(early.asked))
     expect(early.asked).toHaveLength(1)
+    // (long enough builds for rotations tried beside them to be better)
     const later = await search({
+      builds: buildsOf(plain, { takes: 8_000 }),
       from: yours,
       stop: (log) => log.players.length > 1,
     })

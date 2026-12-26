@@ -16,6 +16,7 @@ import type {
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import {
   automaticOpener,
+  burstModeOf,
   erCostOf,
   fromItsSetup,
   handSetCadence,
@@ -56,18 +57,29 @@ import { gainOver, NO_GAIN } from './rotationSearchView'
 /** First rotations tried until builds are found for one */
 const FIRST_TRIES = 3
 /** Rotations are tried for this long before the best one gets builds (ms) */
-const LOOK_MS = 2_000
+const LOOK_MS = 1_000
 /** One expected to beat the best by this much gets builds next… */
 const LIKELY = 1.002
-/** …else one of a plan that has none yet, unless it is expected this far behind */
+/** …else one of a plan that has none yet, unless it is expected this far behind… */
 const BEHIND = 0.03
+/** …else the next best, if it is as good but for this much: what builds come to varies as much… */
+const NEAR = 0.015
+/** …until one waits that is expected to beat the best by this much */
+const MUCH = 0.01
+/**
+ * With builds for another way to use its Burst, one is judged by gear that is not made for it: the
+ * main DPS's best of each way gets its own, even this far behind, in turn with those that lead
+ */
+const BURSTS_BEHIND = 0.1
+/** …if it is worth what it looked like once it is played at every swap time, but for this much */
+const LUCKY = 0.02
 /** What builds came to beside what was expected: the last few tell what to expect next */
 const REMEMBERED = 3
 /** The search goes on with better builds once they are worth this much more… */
 const BETTER = 0.005
 /** …after this share of its time with those before (at least so long, ms)… */
-const LEAST_SHARE = 0.2
-const LEAST_MS = 6_000
+const LEAST_SHARE = 0.1
+const LEAST_MS = 3_000
 /** …while there is this share of it left */
 const LEFT_SHARE = 0.25
 /** It then starts from this many of the best so far, of different plans */
@@ -170,8 +182,10 @@ interface Waiting {
   hoped: number
   /** What a climb found… */
   candidate?: RotationCandidate
-  /** …or the first builds' own rotation, begun better */
+  /** …or the best one's rotation, begun better */
   begun?: Begun
+  /** It is only about as good as the best: its builds make way for one that leads */
+  isNear?: true
 }
 
 /** Rotations tried with one set of builds, from a few on to whatever gains the most */
@@ -221,6 +235,7 @@ class RotationSearch {
   /** A rotation's loop: the same one written from another visit is no other rotation */
   private readonly loopOf
   private readonly planOf
+  private readonly burstsOf
   /** The rotation written, where the main DPS plays it */
   private readonly own
   /** Only yours is changed, and it has a first rotation: all are played with that */
@@ -237,10 +252,15 @@ class RotationSearch {
   /** The loops there is nothing more to find out about, and the plans that have builds */
   private readonly done = new Set<string>()
   private readonly plans = new Set<string>()
-  /** The first builds' own rotation, while it has none for the first rotation it begins better with */
+  /** The ways the main DPS uses its Burst that have builds, and whether the last were for a lead */
+  private readonly bursts = new Set<string>()
+  private hasLed = false
+  /** The best one's rotation, while it has no builds for the first rotation it begins better with */
   private begun?: Waiting
-  /** What the last builds came to beside what was expected of them */
-  private readonly cameTo: number[] = []
+  /** Those whose first rotation was looked for */
+  private readonly begins = new Set<string>()
+  /** What the last builds came to beside what was expected of them, by how the Burst is used */
+  private readonly cameTo = new Map<string, number[]>()
   private readonly news = new Signal()
   private readonly players = new Set<RotationSearchPlayer>()
   private phase?: SearchStage['phase']
@@ -257,6 +277,7 @@ class RotationSearch {
     this.wordsOf = perText((text) => rotationWords(text, names))
     this.loopOf = perText((text) => loopKey(this.wordsOf(text)))
     this.planOf = perText((text) => planKey(this.wordsOf(text), main))
+    this.burstsOf = perText((text) => burstModeOf(this.wordsOf(text), main))
     this.own =
       written && mainMember(this.wordsOf(written.text)) === main
         ? written
@@ -297,7 +318,7 @@ class RotationSearch {
     })
     try {
       this.stage('search')
-      await this.beginBetter(climb)
+      if (this.mine) await this.beginBetter(climb)
       while (!this.isCancelled()) {
         if (climb.error) throw climb.error
         const next = this.goesOnFrom(climb)
@@ -310,6 +331,10 @@ class RotationSearch {
         // (nothing is started once its time is up)
         if (isEnding && (!waiting || this.left() <= 0)) break
         if (isEnding) this.stage('finishing')
+        if ((!waiting || waiting.isNear) && this.mayBeginBetter(climb)) {
+          await this.beginBetter(climb)
+          continue
+        }
         if (!waiting) {
           await this.news.next()
           continue
@@ -479,7 +504,7 @@ class RotationSearch {
     const tried = new Set<string>()
     for (const first of [
       ...(this.own ? [this.own] : []),
-      ...likeliest.map((steps) => played(wordsRotationText(steps))),
+      ...likeliest.map(([steps]) => played(wordsRotationText(steps))),
     ]) {
       let next: RotationPlayed | undefined = first
       while (next && !tried.has(next.text)) {
@@ -530,6 +555,7 @@ class RotationSearch {
     if (isYours || this.args.only) this.written = own
     this.done.add(this.loopOf(text))
     this.plans.add(this.planOf(text))
+    this.bursts.add(this.burstsOf(text))
     this.show()
     return own
   }
@@ -575,7 +601,11 @@ class RotationSearch {
 
   private climbFrom(
     { base, player, prices, reference, known }: Tries,
-    { more = [], fromKits }: { more?: string[]; fromKits?: boolean }
+    {
+      more = [],
+      fromKits,
+      goesOn,
+    }: { more?: string[]; fromKits?: boolean; goesOn?: boolean }
   ): Climb {
     const { names, main, only, thread, onTried } = this.args
     const { setup, funded } = base.source
@@ -618,6 +648,7 @@ class RotationSearch {
         weapons: heldWeapons(setup),
         constellations: setup.constellations,
       },
+      goesOn,
       player,
       thread,
       objective: this.objective,
@@ -648,9 +679,9 @@ class RotationSearch {
   }
 
   /** What a rotation a climb tried would be worth with builds of its own, about */
-  private expected(climb: Climb, estimate: number) {
-    const { cameTo } = this
-    return this.gained(climb, estimate) * (cameTo.length ? average(cameTo) : 1)
+  private expected(climb: Climb, text: string, estimate: number) {
+    const cameTo = this.cameTo.get(this.burstsOf(text))
+    return this.gained(climb, estimate) * (cameTo ? average(cameTo) : 1)
   }
 
   private gained({ base, reference }: Climb, estimate: number) {
@@ -683,7 +714,7 @@ class RotationSearch {
         ? low
           ? 'low'
           : 'out'
-        : this.expected(climb, estimate) > this.best().worth
+        : this.expected(climb, text, estimate) > this.best().worth
           ? 'better'
           : 'behind'
     return { text, opener: this.triedWith(text), as }
@@ -723,43 +754,59 @@ class RotationSearch {
   ): Waiting | undefined {
     for (const candidate of this.openOf(climb)) {
       const { text, estimate } = candidate
-      const hoped = this.expected(climb, estimate)
+      const hoped = this.expected(climb, text, estimate)
       if (isWorth(hoped, text))
         return { loop: this.loopOf(text), hoped, candidate }
     }
     return undefined
   }
 
+  /** Too little was tried since a climb began, or since builds were found with nothing beside */
+  private isLooking({ ended, began }: Climb) {
+    const now = Date.now()
+    return !ended && (now < this.restUntil || now - began < LOOK_MS)
+  }
+
   /** What gets builds next: what would be the best, else one of a plan that has none yet */
   private nextOf(climb: Climb): Waiting | undefined {
     const isLast = this.isLast()
-    const now = Date.now()
-    if (
-      !climb.ended &&
-      !isLast &&
-      (now < this.restUntil || now - climb.began < LOOK_MS)
-    )
-      return undefined
+    if (!isLast && this.isLooking(climb)) return undefined
     const lead = this.leadOf(climb)
-    if (lead || isLast) return lead
-    const least = this.best().worth * (1 - BEHIND)
-    return this.waitingOf(
+    if (isLast) return lead
+    const most = this.best().worth
+    const other = this.waitingOf(
       climb,
-      (hoped, text) => hoped > least && !this.plans.has(this.planOf(text))
+      (hoped, text) =>
+        hoped > most * (1 - BURSTS_BEHIND) &&
+        !this.bursts.has(this.burstsOf(text))
     )
+    this.hasLed = !!lead && !(other && this.hasLed)
+    const next =
+      (this.hasLed ? lead : other) ??
+      this.waitingOf(
+        climb,
+        (hoped, text) =>
+          hoped > most * (1 - BEHIND) && !this.plans.has(this.planOf(text))
+      )
+    if (next) return next
+    const near = this.waitingOf(climb, (hoped) => hoped > most * (1 - NEAR))
+    return near && { ...near, isNear: true }
   }
 
   /**
    * Whether to let go of one being checked: told to stop or with its time as good as up, unless it
-   * is the best to come. Once the time is up nothing else is started: it is finished if it may be
-   * the best.
+   * is the best to come, or for one much better. Once the time is up nothing else is started: it is
+   * finished if it may be the best.
    */
-  private isLate(climb: Climb, { loop, hoped }: Waiting) {
+  private isLate(climb: Climb, { loop, hoped, isNear }: Waiting) {
     if (this.isCancelled()) return true
-    if (!this.isLast()) return false
-    if (hoped <= this.best().worth) return true
+    const isLast = this.isLast()
+    if (!isLast && !isNear) return false
+    const most = this.best().worth
+    if (isLast && hoped <= most) return true
     const lead = this.left() > 0 ? this.leadOf(climb) : undefined
-    return !!lead && lead.loop !== loop && lead.hoped > hoped * LIKELY
+    if (!lead || lead.loop === loop) return false
+    return lead.hoped > (isLast ? hoped * LIKELY : most * (1 + MUCH))
   }
 
   /**
@@ -780,8 +827,12 @@ class RotationSearch {
     this.done.add(loop)
     if (!own) return true
     if (candidate) {
-      this.cameTo.push(own.worth / this.gained(climb, candidate.estimate))
-      if (this.cameTo.length > REMEMBERED) this.cameTo.shift()
+      const bursts = this.burstsOf(candidate.text)
+      const came = own.worth / this.gained(climb, candidate.estimate)
+      this.cameTo.set(bursts, [
+        ...(this.cameTo.get(bursts) ?? []).slice(1 - REMEMBERED),
+        came,
+      ])
     }
     this.checkMs = average([
       ...(this.checkMs ? [this.checkMs] : []),
@@ -829,16 +880,20 @@ class RotationSearch {
       estimate: this.estimateOf(climb, at),
     }
     const most = this.best().worth
+    const least = hoped > most ? most : hoped * (1 - LUCKY)
     if (
       !own ||
       this.isKnown(climb, own) ||
-      (hoped > most && this.expected(climb, own.estimate) <= most)
+      this.expected(climb, text, own.estimate) <= least
     ) {
       this.done.add(loop)
       return undefined
     }
     known.push(own)
-    if (keptOpener) return { text, opener: keptOpener, play: at.play }
+    // (one that begins with its Energy gains little by another: only the best one gets it, later)
+    if (keptOpener || !this.args.start.zeroEnergy)
+      return { text, opener: this.triedWith(text), play: at.play }
+    this.begins.add(text)
     const { opener, best } = await this.firstRotationOf(
       text,
       climb,
@@ -848,14 +903,27 @@ class RotationSearch {
     return { text, opener, play: best ?? at.play }
   }
 
+  /** Whether nothing leads the best one, whose first rotation nobody looked for yet */
+  private mayBeginBetter(climb: Climb) {
+    const { base } = climb
+    return (
+      !this.begins.has(base.row.text) &&
+      this.best() === base &&
+      !this.isLooking(climb) &&
+      !this.isStopped() &&
+      this.left() > this.reserve()
+    )
+  }
+
   /**
-   * The first rotation the first builds' own rotation begins best with: where it is worth more with
-   * that than as it was played, builds are looked for with it (`begun`)
+   * The first rotation the best one begins best with: where it is worth more with that than as it
+   * was played, builds are looked for with it (`begun`)
    */
   private async beginBetter(climb: Climb) {
-    if (this.keptOpener) return
     const { start } = this.args
     const { text, opener } = climb.base.row
+    this.begins.add(text)
+    if (this.keptOpener) return
     this.check({ text, opener, step: 'first' })
     const { opener: found, best } = await this.firstRotationOf(
       text,
@@ -975,6 +1043,7 @@ class RotationSearch {
     const had = this.built.get(loop)
     if (!had || own.worth > had.worth) this.built.set(loop, own)
     this.plans.add(this.planOf(text))
+    this.bursts.add(this.burstsOf(text))
     return own
   }
 
@@ -1009,7 +1078,7 @@ class RotationSearch {
     this.stage('search')
     if (next === climb.base) {
       climb.stop()
-      return this.climbFrom(climb, { more: more() })
+      return this.climbFrom(climb, { more: more(), goesOn: true })
     }
     // (a long step: rotations are tried with the builds before meanwhile)
     await next.source.prices(this.args.pause).catch(() => ({}))
@@ -1022,7 +1091,12 @@ class RotationSearch {
       return climb
     }
     climb.player.release()
-    return this.climbFrom({ ...tries, base: next }, { more: more() })
+    // (what others were judged with was other gear)
+    this.cameTo.clear()
+    return this.climbFrom(
+      { ...tries, base: next },
+      { more: more(), goesOn: true }
+    )
   }
 }
 

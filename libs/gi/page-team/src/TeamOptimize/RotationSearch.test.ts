@@ -10,14 +10,16 @@ import {
   parseTiming,
   teamBurstEvery,
 } from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { kqmResultDps } from './kqmDps'
+import { likelyMain } from './likelyMain'
 import type { FindBuilds, FoundBuilds } from './rotationSearchSource'
 import { kqmBuilds, teamBuilds, teamRotationRun } from './rotationSearchSource'
-import { likelyMain, searchSettings } from './useRotationSearch'
+import { searchSettings } from './useRotationSearch'
 
 const makeTeam = () => {
   const database = new ArtCharDatabase(1, new SandboxStorage({}))
@@ -348,8 +350,18 @@ describe('what a search is set to before anything is picked', () => {
       'Bennett'
     )
     expect(likelyMain('', names)).toBe('HuTao')
-    // (no template has such a team)
-    expect(likelyMain('', names.slice(3))).toBe('Zhongli')
+  })
+  it.each<[main: CharacterKey, team: CharacterKey[]]>([
+    ['Danica', ['Danica', 'Alyosha', 'Valeriy', 'Diona']],
+    ['Zhongli', ['Zhongli']],
+    ['Gaming', ['Gaming', 'Xianyun', 'Furina', 'Bennett']],
+    // (the first one is only a support in the templates)
+    ['Klee', ['Bennett', 'Sucrose', 'Klee']],
+    ['Noelle', ['Gorou', 'Noelle', 'Furina', 'Xilonen']],
+    ['Alhaitham', ['Bennett', 'Zhongli', 'Alhaitham']],
+  ])('%s in a team no template is for: %j', (main, team) => {
+    const members = team.map((key) => ({ characterKey: key, name: key }))
+    expect(likelyMain('', members)).toBe(main)
   })
   it('Automatic Energy Recharge where a KQM tab never chose', () => {
     const teamOpt = initTeamOpt()
