@@ -3,6 +3,7 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-26 10:12 +05:30 · pending · optimizers/rotation: a search of whole rotations goes on once no change promises anything any more, with every change left (`exhaustive`): it ended after a few hundred plays in a row without a gain, up to 2 % below what the rest of its time finds. A search for a first rotation still ends there: it is waited for. rotationClimb.test
 - 2026-12-26 09:03 +05:30 · pending · optimizers/rotation: no change of its own any more for writing a repeated combo as a group (`wrapRepeats`): every visit a search changes is written so (`wrapped`), and a change that plays the same gains nothing. rotationWoven.test
 - 2026-12-26 08:57 +05:30 · pending · optimizers/rotation: the rotations a search starts from with nothing written are told by its climbs' thread (`likelyRotations`): kits are played for them, which held the page up for 0.15 s. rotationClimbHost.test
 - 2026-12-26 08:57 +05:30 · pending · optimizers/rotation: what Energy Recharge costs KQM builds comes of one set of team formulas for all members, built in slices (`kqmErPrices`), instead of one each: 0.5 s of page time for every builds a search goes on with became 0.1 s. The known gains it could be given instead are gone, and with them `build` of `kqmTeamSensitivity`. kqmSensitivity.test

@@ -285,6 +285,32 @@ describe('a climb', () => {
     expect(given.slice(0, 2).map((p) => p.text)).toEqual([loop, far])
   })
 
+  it('ends once nothing promises anything any more, or, `exhaustive`, once all was tried', () => {
+    const counts = Array.from({ length: 30 }, (_, i) => i + 1)
+    const changes = counts.flatMap((a) =>
+      counts.map((b) => ({
+        steps: words(
+          `Bennett ${a}[N1] E Q -> Xingqiu ${b}[N1] E Q -> HuTao E 3[N2 CA] Q -> Bennett`
+        ),
+        sort: 'word',
+      }))
+    )
+    const tried = (exhaustive: boolean) => {
+      const climb = new RotationClimb(
+        { ...rules, moves: () => changes, exhaustive },
+        [[words(loop)]]
+      )
+      const played = new Set<string>()
+      for (let play = climb.next(); play; play = climb.next()) {
+        played.add(play.text)
+        climb.add(play, scoreOf(play.text === loop ? 100 : 90))
+      }
+      return played.size
+    }
+    expect(tried(false)).toBeLessThan(changes.length / 2)
+    expect(tried(true)).toBe(changes.length + 1)
+  })
+
   it('never makes what can’t be played of changes that can', () => {
     const team = [
       { characterKey: 'KaedeharaKazuha' as const, name: 'Kazuha' },

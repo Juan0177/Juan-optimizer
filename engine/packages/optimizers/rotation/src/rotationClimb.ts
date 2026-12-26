@@ -58,6 +58,8 @@ export interface ClimbRules {
   short?: (score: RotationScore) => number
   /** The DPS a change of a rotation worth `value` is of no use below, whatever Energy it needs */
   least?: (value: number) => number
+  /** Once nothing promises anything any more it tries whatever is left, instead of ending */
+  exhaustive?: boolean
 }
 
 /** A rotation to play, its swaps `swapOffset` frames longer than the tab's */
@@ -219,11 +221,17 @@ export class RotationClimb {
         return play
       }
       // (what is out may still open something up)
-      if (this.given > this.played || this.least < CLIMB.least / 16)
-        return undefined
-      this.least /= 2
+      const least = this.given > this.played ? undefined : this.lowered()
+      if (least === undefined) return undefined
+      this.least = least
       for (const node of this.nodes.values()) node.spent = undefined
     }
+  }
+
+  /** What a change has to promise once none promises that much any more; undefined: it is over */
+  private lowered(): number | undefined {
+    if (this.least > CLIMB.least / 32) return this.least / 2
+    return this.least && this.rules.exhaustive ? 0 : undefined
   }
 
   private nextChange(): ClimbPlay | undefined {

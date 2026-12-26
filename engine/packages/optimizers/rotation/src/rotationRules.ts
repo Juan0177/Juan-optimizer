@@ -207,6 +207,7 @@ export function searchRules(job: RotationSearchJob): {
           : undefined,
       short: (score) =>
         Object.values(worth.short(score)).reduce((sum, s) => sum + s, 0),
+      exhaustive: true,
       // (a rotation a little worse than the one it comes from may still lead further)
       ...(!job.objective && {
         least: (value: number) => worth.least(value * (1 - CLIMB.reach)),
