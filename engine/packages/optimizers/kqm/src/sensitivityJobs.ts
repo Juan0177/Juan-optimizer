@@ -7,6 +7,7 @@ import { teamSensitivity } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   CharacterKey,
   GenderKey,
+  KqmStandardKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
@@ -24,12 +25,17 @@ export type SensitivityRow =
   | `talentLast:${SensitivityTalent}`
   | `talentLevel:${SensitivityTalent}`
   | `level:${SensitivityLevel}`
+  | `standard:${KqmStandardKey}`
 
-/** One step of the table: rolls of a member's substats, or one more talent level or level */
+/**
+ * One step of the table: rolls of a member's substats, one more talent level or level, or (KQM's
+ * builds) the artifacts of some members at another standard
+ */
 export type SensitivityJob =
   | { member: CharacterKey; substats: SubstatKey[] }
   | { member: CharacterKey; talent: SensitivityTalent }
   | { member: CharacterKey; level: SensitivityLevel }
+  | { members: CharacterKey[]; standard: KqmStandardKey }
 
 export interface SensitivityArgs {
   teamId: string
@@ -69,7 +75,15 @@ export function sensitivityJobs(
     : teamSensitivity(database, teamId, gender, teamOpt, subject.result)
   return {
     base: sensitivity.base,
-    run(job: SensitivityJob): SensitivityTotals {
+    run(job: SensitivityJob): SensitivityTotals | Promise<SensitivityTotals> {
+      if ('standard' in job)
+        return kqm
+          ? (sensitivity as ReturnType<typeof kqmTeamSensitivity>)
+              .standard(job.members, job.standard)
+              // (one that cannot be found leaves its cell empty, the others go on)
+              .catch(() => undefined)
+              .then((total) => ({ [`standard:${job.standard}`]: total }))
+          : {}
       const member = sensitivity.members.find(
         (m) => m.characterKey === job.member
       )

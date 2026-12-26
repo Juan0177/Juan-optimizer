@@ -68,7 +68,7 @@ export function kqmStandardName(t: TFunction, standard: KqmStandard) {
   }
 }
 /** A standard's name in a member's row: KQMS for KQM Standard */
-const kqmStandardShort = (t: TFunction, standard: KqmStandard) =>
+export const kqmStandardShort = (t: TFunction, standard: KqmStandard) =>
   standard === 'kqms'
     ? t('teamOpt.kqm.standard20Short', 'KQMS')
     : kqmStandardName(t, standard)
