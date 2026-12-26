@@ -3,6 +3,10 @@
 Newest first. One line per change: `- <local time with offset> · <commit> · <scope>: <summary>`.
 See AGENTS.md for the rules.
 
+- 2026-12-26 08:21 +05:30 · pending · team: `measuresItself` tells whether a play at a Burst cadence measures that same cadence. measuredCadence.test
+- 2026-12-26 08:21 +05:30 · pending · team: a fight from no Energy counted from its first rotation gives the Energy's play and opening too (`writtenPlay.ts`, moved out of `writtenRotation.ts`), as a steady play did: they were simulated again. writtenPlay.test, writtenPlayFromEmpty.test
+- 2026-12-26 08:21 +05:30 · pending · energy: a member's weapon triggers go by the hits that can be theirs (its reactions, heals, marks or damage) and by the weapons it can hold (`weaponTriggers.ts`), not by every hit for every weapon. weaponSkipped.test
+- 2026-12-26 08:21 +05:30 · pending · sim: a play of random kits can stop at the first of its samples (`firstOnly`): what only reads one played four. sampling.test
 - 2026-12-26 07:07 +05:30 · e9613669 · sim: a plunge with nothing before it that takes its member into the air is warned about for Varesa (a Charged Attack), Gaming and Kazuha (their Skill) and Xiao (a jump; it was a note): it still plays as it did, and a rotation search no longer offers one, as it lets through no warning that the rotation written doesn't have (`warnGroundPlunge`). groundPlunge.test, rotationGroundPlunge.test
 - 2026-12-26 00:22 +05:30 · e8e894d2 · optimizers/rotation: a fight from no Energy counts its first rotation once in the search's clear time when rotations are counted from the start
 - 2026-12-26 00:22 +05:30 · e8e894d2 · team: the fight's applications hold the steady rotation too, for what follows the first one from no Energy

@@ -125,17 +125,17 @@ describe('7.4 beta formulas', () => {
   })
 
   it('Adeptal Melody: 2 Energy per party Normal/Charged/Plunging hit, once per 2 s, counted from the rotation', () => {
-    const members: CharacterKey[] = ['Qingping', 'Bennett']
+    const members: CharacterKey[] = ['Qingping', 'Xiangling']
     const sim = simulateRotation({
       rotation: parseRotation(
-        'Bennett E -> Qingping N3 N3 N3',
+        'Xiangling E -> Qingping N3 N3 N3',
         members.map((characterKey) => ({ characterKey, name: characterKey }))
       ),
       members,
-      elements: { Qingping: 'cryo', Bennett: 'pyro' },
+      elements: { Qingping: 'cryo', Xiangling: 'pyro' },
       constellations: {},
-      gear: { Bennett: { weapon: 'AdeptalMelody', refinement: 1 } },
-      kits: { Qingping: kitModels.Qingping, Bennett: kitModels.Bennett },
+      gear: { Xiangling: { weapon: 'AdeptalMelody', refinement: 1 } },
+      kits: { Qingping: kitModels.Qingping, Xiangling: kitModels.Xiangling },
       repeats: 1,
       keep: 'all',
     })
@@ -144,7 +144,7 @@ describe('7.4 beta formulas', () => {
       .map((h) => h.t)
     let ready = Number.NEGATIVE_INFINITY
     const expected = normals.filter((t) => t >= ready && (ready = t + 120))
-    const triggers = weaponTriggersFromRotation(sim, members).Bennett
+    const triggers = weaponTriggersFromRotation(sim, members).Xiangling
     expect(triggers?.AdeptalMelody).toBe(expected.length)
   })
 })

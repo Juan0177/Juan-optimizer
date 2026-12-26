@@ -67,6 +67,15 @@ describe('sampled plays (random hits and procs)', () => {
     keep: 'all' as const,
   }
 
+  it('plays only the first of the samples when no more is asked for, as it is among all of them', () => {
+    const { samples } = simulateRotationSamples(options, 8)
+    expect(samples).toHaveLength(8)
+    const alone = simulateRotationSamples({ ...options, firstOnly: true }, 8)
+    expect(alone.samples).toBeUndefined()
+    expect(alone.hits).toEqual(samples![0].result.hits)
+    expect(alone.frames).toBe(samples![0].result.frames)
+  })
+
   describe('Sacrificial resets', () => {
     const xingqiu = (text: string, refinement: number, repeats = 1) => ({
       rotation: parseRotation(text, [

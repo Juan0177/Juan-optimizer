@@ -11,13 +11,13 @@ import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import { teamOptMembers } from '../../members'
+import { simulateWrittenWithPlay } from '../../writtenPlay'
 import type { WrittenOptions } from '../../writtenRotation'
 import {
   parseFrameData,
   parseTiming,
   simTeamOf,
   simulateWritten,
-  simulateWrittenWithPlay,
 } from '../../writtenRotation'
 
 const members: CharacterKey[] = ['Bennett', 'Xiangling']

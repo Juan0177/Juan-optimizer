@@ -1,3 +1,4 @@
+import type { SimHit } from '@genshin-optimizer/engine/sim'
 import {
   kitModels,
   parseRotation,
@@ -47,5 +48,48 @@ describe('energy weapon triggers its cooldown leaves out', () => {
       expect(frame).toBeLessThan(ready)
       expect(ready - frame).toBeLessThanOrEqual(240)
     }
+  })
+})
+
+describe('the energy weapons a play triggers', () => {
+  const triggers = (hits: Partial<SimHit>[], key: CharacterKey) =>
+    weaponTriggersFromRotation(
+      {
+        start: 0,
+        frames: 2000,
+        hits: hits.map(
+          (h) => ({ characterKey: key, tag: 'skill', ...h }) as SimHit
+        ),
+      },
+      [key]
+    )[key]
+  const skillHit = (t: number) => ({ t, path: ['skill', 'dmg'] })
+
+  it('are those its wielder can hold', () => {
+    const hits = [skillHit(0), { t: 1, path: ['_heal'] }]
+    const polearms = [
+      'DialoguesOfTheDesertSages',
+      'KitainCrossSpear',
+      'RightfulReward',
+    ]
+    const claymores = ['KatsuragikiriNagamasa']
+    expect(Object.keys(triggers(hits, 'Xiangling')!).sort()).toEqual(polearms)
+    expect(Object.keys(triggers(hits, 'Beidou')!)).toEqual(claymores)
+  })
+
+  it('Whitelake Frostfeather: 3 of its wielder’s Skill hits, 0.1 s apart, in the 8 s before', () => {
+    const count = (skillHits: number[], conduct: number) =>
+      triggers(
+        [
+          ...skillHits.map(skillHit),
+          { t: conduct, path: ['_reaction', 'stellarConduct'] },
+        ],
+        'Bennett'
+      )?.WhitelakeFrostfeather
+    expect(count([0, 6, 12], 12)).toBe(1)
+    expect(count([0, 3, 6], 12)).toBeUndefined()
+    expect(count([0, 6, 12], 11)).toBeUndefined()
+    expect(count([0, 6, 12], 479)).toBe(1)
+    expect(count([0, 6, 12], 480)).toBeUndefined()
   })
 })

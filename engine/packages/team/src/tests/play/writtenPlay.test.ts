@@ -20,7 +20,8 @@ import { joinedKqmPlay, kqmPlayParts } from '../../kqmPlayed'
 import { writtenKqmReplay } from '../../kqmReplay'
 import { artifactData, hasAmounts } from '../../rotationCalculation'
 import { writtenTeamReplay } from '../../teamReplay'
-import { simulateWritten, simulateWrittenWithPlay } from '../../writtenRotation'
+import { simulateWrittenWithPlay } from '../../writtenPlay'
+import { simulateWritten } from '../../writtenRotation'
 import {
   data,
   expectOnePlayMatchesTwo,

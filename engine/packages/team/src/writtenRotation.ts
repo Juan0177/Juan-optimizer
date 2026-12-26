@@ -5,7 +5,6 @@ import {
   type FrameData,
   firstRotations,
   frameOverrides,
-  keptRotations,
   kitModels,
   lastRotation,
   MAX_LOOPS,
@@ -191,10 +190,11 @@ function withoutOpeningBursts(steps: RotationStep[]): RotationStep[] {
 }
 
 /**
- * The written rotation played frame by frame: its steps, the simulation and each member's attacks
- * (only the buff states that differ from the members' own settings go on the attacks)
+ * What the written rotation is played with, frame by frame, and what is read off its play
+ * (`finish`): its steps, the simulation and each member's attacks (only the buff states that differ
+ * from the members' own settings go on the attacks)
  */
-function prepareWritten({
+export function prepareWritten({
   text,
   opener,
   timing,
@@ -229,6 +229,7 @@ function prepareWritten({
   energySkills,
   energySkips,
   batch,
+  firstSample,
 }: {
   /** The KQM tab's: its own switches are the states where no attack sets one (`current` absent) */
   kqm?: boolean
@@ -241,6 +242,8 @@ function prepareWritten({
   recordMeters?: boolean
   /** Half of the samples (`RotationSampleOptions.batch`) */
   batch?: 0 | 1
+  /** Only the first of the samples (`RotationSampleOptions.firstOnly`) */
+  firstSample?: boolean
   /** Replay with Composed disabled for an ER target that does not rely on resets. */
   sacrificial?: boolean
   /** Bursts waiting for their Energy (`SimulationRequest.energyWaits`, `replayWithEnergy`) */
@@ -453,6 +456,7 @@ function prepareWritten({
     recordMeters,
     sacrificial,
     batch,
+    firstOnly: firstSample,
     ...(energyWaits && { energyWaits }),
     ...(energySkills && { energySkills }),
     ...(energySkips && { energySkips }),
@@ -463,7 +467,7 @@ function prepareWritten({
         ? tabEnemyInnateAura(database, teamId, kqm)
         : (innateAura ?? undefined),
   }
-  return { options, sampleCount, finish, tracked }
+  return { options, sampleCount, finish, tracked, rotation }
 
   /**
    * The play's actions and waits by their step in the written rotation (`index`), as the timeline
@@ -545,66 +549,6 @@ export function simulateWritten(args: WrittenOptions) {
   if (prepared.empty) return prepared.empty
   const { options, sampleCount, finish } = prepared
   return finish(simulateRotationSamples(options, sampleCount))
-}
-
-/** The samples `writtenEnergy` plays the whole rotation with, and the most it takes of a play */
-const ENERGY_SAMPLES = 4
-const ENERGY_SAMPLES_SHARED = 8
-
-/**
- * The written rotation played (`simulateWritten`) and, from the same simulation, the whole play
- * `writtenEnergy` tracks its steady pace over (`play`) when the two are one: a steady play (its
- * last two rotations counted) that notices no Sacrificial Skill reset (the energy's play has none)
- * and takes about as many samples as the energy's. Played kept whole and cut to its counted rotations
- * (`keptRotations`), it is the steady play exactly. Otherwise `play` is undefined.
- */
-export function simulateWrittenWithPlay(args: WrittenOptions): {
-  played: ReturnType<typeof simulateWritten>
-  play?: SimulationResult
-  /** Whether it could read the builds' stats (`needsRotationCalculation`) */
-  tracked?: boolean
-} {
-  const prepared = prepareWritten(args)
-  if (!prepared) return { played: undefined }
-  if (prepared.empty) return { played: prepared.empty }
-  const { options, sampleCount, finish, tracked } = prepared
-  const { members, constellations } = args.team
-  const gear = args.worn ?? WornGear.of(args.team.gear)
-  // (the rotations played: each copy one when counted so, `countCopies`)
-  const rotations = options.countCopies
-    ? (options.rotation.copies?.length ?? 1)
-    : (options.repeats ?? 1)
-  const kept = options.keepLast ?? 2
-  const shared =
-    options.keep === 'last2' &&
-    rotations >= kept &&
-    rotations >= 2 &&
-    sampleCount <= ENERGY_SAMPLES_SHARED &&
-    sampleCount >=
-      rotationSamples(
-        members,
-        kitModels,
-        Math.min(ENERGY_SAMPLES, args.samples ?? ENERGY_SAMPLES),
-        constellations
-      )
-  if (!shared)
-    return {
-      played: finish(simulateRotationSamples(options, sampleCount)),
-      tracked,
-    }
-  const play = simulateRotationSamples(
-    { ...options, keep: 'play' },
-    sampleCount
-  )
-  const resets =
-    args.sacrificial !== false &&
-    !!play.samples &&
-    members.some((m) => gear.sacrificial(m))
-  return {
-    played: finish(keptRotations(play, rotations - kept)),
-    play: resets ? undefined : play,
-    tracked,
-  }
 }
 
 export async function simulateWrittenAsync(

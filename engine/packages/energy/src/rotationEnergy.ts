@@ -282,15 +282,11 @@ export function energyFromRotation(
       h.t < sim.start + sim.frames
     )
       for (const k of flatEnergyRecipients(h, keys)) {
-        const amount = (Number(h.path[2]) || 0) / per
-        if (trace)
-          flatAt(
-            h.t,
-            k,
-            amount * per,
-            h.path[4] === 'scaled' ? h.characterKey : undefined
-          )
-        if (h.path[4] === 'scaled') {
+        const given = Number(h.path[2]) || 0
+        const amount = given / per
+        const isScaled = h.path[4] === 'scaled'
+        if (trace) flatAt(h.t, k, given, isScaled ? h.characterKey : undefined)
+        if (isScaled) {
           const by = (scaledEnergy[k] ??= {})
           by[h.characterKey] =
             Math.round(((by[h.characterKey] ?? 0) + amount) * 100) / 100

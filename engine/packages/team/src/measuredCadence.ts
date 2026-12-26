@@ -63,6 +63,20 @@ export const samePlayedCadence = (
   b: BurstEvery | undefined
 ) => playedPrint(keys, a) === playedPrint(keys, b)
 
+/** Whether a play at a cadence measures that same cadence (`fixed`: the members it is set for) */
+export const measuresItself = (
+  keys: readonly CharacterKey[],
+  energy: RotationEnergy | undefined,
+  at: BurstEvery | undefined,
+  fixed?: BurstEvery
+) =>
+  !!energy &&
+  samePlayedCadence(
+    keys,
+    withFixed(burstEveryMeasured(keys, energy), fixed),
+    at
+  )
+
 interface Tried<T> {
   at: BurstEvery | undefined
   result: T
@@ -76,8 +90,7 @@ function nextStep<T extends { energy?: RotationEnergy }>(
 ): { keep: T } | { play: BurstEvery | undefined } {
   const last = tried[tried.length - 1]!
   const next = withFixed(burstEveryMeasured(keys, last.result.energy), fixed)
-  if (playedPrint(keys, next) === playedPrint(keys, last.at))
-    return { keep: last.result }
+  if (samePlayedCadence(keys, next, last.at)) return { keep: last.result }
   const seen = tried.findIndex(
     (t) => playedPrint(keys, t.at) === playedPrint(keys, next)
   )
