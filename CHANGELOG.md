@@ -4,6 +4,42 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.119.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.119.0) (2026-12-26)
+
+### Improved
+
+- When Team optimize, KQM or the rotation search can't find a result, the message now says exactly why: which artifact slots are short and for whom, how many artifacts your settings leave out and for what reason, or which requirement or set rule can't be met. Where a setting is the cause, a button changes it and searches again.
+- Failed comparisons, investment charts and share pictures say what went wrong and what to do about it.
+
+### Fixed
+
+- The rotation search no longer says that no builds meet your requirements when there are too few free artifacts for the team.
+- Top builds no longer lists the same team twice when two members trade identical weapons.
+
+## [v1.118.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.118.1) (2026-12-26)
+
+### Fixed
+
+- The Team tab no longer crashes when a member uses a theorycraft build without an artifact set.
+
+## [v1.118.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.118.0) (2026-12-26)
+
+### New
+
+- A team's Team tab has its older layout back: every member's loadout, build, gear and team buffs side by side, with switches for each buff. The switches count on a character's own Optimize tab; Team optimize times buffs by the rotation and is the better way to optimize a team.
+- KQM Theorycrafting: see what better or worse artifacts would add to the team's damage, for each member.
+- Teams page: fold groups of teams, sort by KQM DPS and rename a team in place.
+
+### Improved
+
+- Picking a team's characters starts with the newest ones.
+- Each member's received team buffs say who gives them and which ones its hits don't use.
+
+### Fixed
+
+- A buff that a rotation never triggers no longer counts because its switch was left on, for example one that needs a plunge or a Charged Attack the rotation doesn't have. Some teams' DPS goes down with this.
+- A team's DPS no longer shows a wrong figure for a moment after its rotation changes.
+
 ## [v1.117.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.117.5) (2026-12-26)
 
 ### Fixed

@@ -34,6 +34,7 @@ import {
   CharacterName,
   encodeTeamLink,
   iconAsset,
+  kqmTheorycraftingEnabled,
   MoveGrip,
   newTeamOf,
   TEAM_LINK_PARAM,
@@ -46,6 +47,7 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import AddIcon from '@mui/icons-material/Add'
 import CallSplitRoundedIcon from '@mui/icons-material/CallSplitRounded'
+import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import FileOpenIcon from '@mui/icons-material/FileOpen'
 import GroupsIcon from '@mui/icons-material/Groups'
 import PersonIcon from '@mui/icons-material/Person'
@@ -57,6 +59,7 @@ import {
   alpha,
   Box,
   Button,
+  ButtonBase,
   CardContent,
   CardHeader,
   Divider,
@@ -89,6 +92,9 @@ import { useTeamDrag } from './useTeamDrag'
 const NO_MEMBERS = [undefined, undefined, undefined, undefined]
 /** The team being dragged (for its handle: the cards are not drawn again) */
 const DraggedTeam = createContext<string | undefined>(undefined)
+const sortKeys = teamSortKeys.filter(
+  (key) => key !== 'kqmDps' || kqmTheorycraftingEnabled
+)
 /** A pressed button of the toolbar */
 const pressedSx = {
   borderColor: alpha(giTokens.gold, 0.55),
@@ -195,6 +201,7 @@ export default function PageTeams() {
     teamOrder,
     listView,
     groupByOnField,
+    closedGroups,
   } = displayTeam
 
   const [searchTerm, setSearchTerm] = useState(displayTeam.searchTerm)
@@ -251,6 +258,19 @@ export default function PageTeams() {
     currentDps.settled,
   ])
   const lists = useMemo(() => groups.map(({ ids }) => ids), [groups])
+  // (a search shows what it finds in folded groups too)
+  const foldable = groupByOnField && !deferredSearchTerm
+  const isClosed = (key: TeamGroup['key']) =>
+    foldable && closedGroups.includes(key ?? 'none')
+  const toggleGroup = (key: TeamGroup['key']) => {
+    const group = key ?? 'none'
+    database.displayTeam.set({
+      closedGroups: closedGroups.includes(group)
+        ? closedGroups.filter((k) => k !== group)
+        : [...closedGroups, group],
+    })
+  }
+  const firstOpen = groups.findIndex(({ key }) => !isClosed(key))
   const filteredTeamIds = useMemo(() => lists.flat(), [lists])
   const chooseSort = (chosen: TeamSortKey) =>
     database.displayTeam.set({
@@ -409,7 +429,7 @@ export default function PageTeams() {
                 }}
               >
                 <SortByButton
-                  sortKeys={[...teamSortKeys]}
+                  sortKeys={sortKeys}
                   value={sortType}
                   onChange={chooseSort}
                   noDirection={ownOrder}
@@ -605,13 +625,15 @@ export default function PageTeams() {
               titled={groupByOnField}
               characterKey={key}
               count={ids.length}
+              closed={isClosed(key)}
+              onToggle={foldable ? () => toggleGroup(key) : undefined}
             >
               <VirtualGrid
                 ids={ids}
                 minWidth={listView ? Number.POSITIVE_INFINITY : 520}
                 rowHeight={listView ? teamRowHeight : teamCardHeight}
                 gap={listView ? 10 : 16}
-                fillsPage={i === 0}
+                fillsPage={i === firstOpen}
                 moving={
                   heldId && ids.includes(heldId)
                     ? {
@@ -696,22 +718,59 @@ function MoveHandle({
   )
 }
 
+const groupHeadSx = {
+  position: 'relative',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 1.25,
+  minHeight: 36,
+  '& > svg': {
+    color: 'text.secondary',
+    transition: 'transform 160ms ease',
+    '&[data-closed="true"]': { transform: 'rotate(-90deg)' },
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
+  '&:hover > svg': { color: 'text.primary' },
+} as const
+const groupToggleSx = {
+  position: 'static',
+  font: 'inherit',
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    inset: '-4px -6px',
+    borderRadius: 2,
+  },
+  '&:hover::after': { bgcolor: alpha(giTokens.parchment, 0.04) },
+  '&:focus-visible::after': { outline: `2px solid ${giTokens.gold}` },
+} as const
+
 /** The teams of one on-field DPS (`characterKey` undefined: those without members), or all */
 function Group({
   titled,
   characterKey,
   count,
+  closed,
+  onToggle,
   children,
 }: {
   titled: boolean
   characterKey: CharacterKey | undefined
   count: number
+  /** Only its heading shows */
+  closed: boolean
+  /** Folds and unfolds it (absent: it stays open) */
+  onToggle?: () => void
   children: ReactNode
 }) {
   const { t } = useTranslation(['page_teams', 'charNames_gen'])
   const { gender } = useDBMeta()
   if (!titled) return <Box>{children}</Box>
-  const nobody = t('order.noMembers', 'No members yet')
+  const name = characterKey ? (
+    <CharacterName characterKey={characterKey} gender={gender} />
+  ) : (
+    t('order.noMembers', 'No members yet')
+  )
   return (
     <Box
       component="section"
@@ -721,10 +780,10 @@ function Group({
               `charNames_gen:${charKeyToLocGenderedCharKey(characterKey, gender)}`,
               characterKey
             )
-          : nobody
+          : t('order.noMembers', 'No members yet')
       }
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
+      <Box sx={{ ...groupHeadSx, ...(!closed && { mb: 1.25 }) }}>
         {characterKey && (
           <Box
             component="img"
@@ -741,10 +800,18 @@ function Group({
           />
         )}
         <Typography component="h2" sx={{ fontSize: 17, fontWeight: 650 }}>
-          {characterKey ? (
-            <CharacterName characterKey={characterKey} gender={gender} />
+          {onToggle ? (
+            // (its area is the whole row)
+            <ButtonBase
+              onClick={onToggle}
+              aria-expanded={!closed}
+              disableRipple
+              sx={groupToggleSx}
+            >
+              {name}
+            </ButtonBase>
           ) : (
-            nobody
+            name
           )}
         </Typography>
         <Typography color="text.secondary" sx={{ fontSize: '0.875rem' }}>
@@ -755,8 +822,9 @@ function Group({
           })}
         </Typography>
         <Box sx={{ flexGrow: 1, height: '1px', bgcolor: giTokens.hairline }} />
+        {onToggle && <ExpandMoreRoundedIcon data-closed={closed} />}
       </Box>
-      {children}
+      {!closed && children}
     </Box>
   )
 }

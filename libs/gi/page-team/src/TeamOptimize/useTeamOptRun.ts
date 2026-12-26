@@ -1,10 +1,8 @@
 import type {
-  TeamOptEmptySlot,
   TeamOptGearComparison,
   TeamOptMemberOptions,
   TeamOptResult,
   TeamOptSession,
-  TeamOptShortfall,
   TeamOptStatus,
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
@@ -13,9 +11,6 @@ import {
   runTeamOpt,
   startTeamOptWorker,
   TeamOptCancelled,
-  TeamOptRequirementsUnmet,
-  TeamOptSetRulesUnmet,
-  TeamOptSlotsUnfilled,
   TeamOptWorkerUnavailable,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
@@ -44,6 +39,8 @@ import { useTranslation } from 'react-i18next'
 import { readAutoRankEquipment } from './autoRankEquipment'
 import { teamRunRotationForRun } from './rotationReplay'
 import { playedRotationKey, runPlayedRotationKey } from './rotationStore'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 import { captureRunGear, useRunGear } from './runGear'
 import {
   runAsPlaced,
@@ -85,22 +82,14 @@ export type TeamOptRunState =
       savedAt?: number
       /** Its members' other builds are being searched (`TeamOptResult.options`) */
       optionsRunning?: true
-      optionsError?: string
+      optionsError?: RunFailure
       rotationKey?: string
       /** Ranking-only buffs for the inspector of a freshly computed result. */
       rankingBonusStats?: Partial<Record<CharacterKey, BonusStats>>
     }
   | {
       type: 'error'
-      message: string
-      /** The members no team build keeps to the allowed sets of (the run gave no result) */
-      setRulesUnmet?: CharacterKey[]
-      /** The members no team build gets to their minimums: each one they miss, and how far */
-      requirementsUnmet?: Partial<Record<CharacterKey, TeamOptShortfall[]>>
-      /** With either: the kept members whose builds miss their own minimums */
-      keptBelow?: Partial<Record<CharacterKey, TeamOptShortfall[]>>
-      /** The members with a slot no artifact they may use fills: each slot, and what fills it */
-      slotsUnfilled?: Partial<Record<CharacterKey, TeamOptEmptySlot[]>>
+      failure: RunFailure
     }
 
 /**
@@ -343,7 +332,7 @@ export function useTeamOptRun(teamId: string) {
       const rankedMembers = new Set<CharacterKey>()
       const settle = (
         found: TeamOptRunState & { type: 'done' },
-        optionsError?: string,
+        optionsError?: RunFailure,
         completed = false
       ) => {
         const { optionsRunning: _, ...done } = found
@@ -520,9 +509,7 @@ export function useTeamOptRun(teamId: string) {
         if (shown) {
           const optionsError =
             !cancelled && !(e instanceof TeamOptCancelled)
-              ? e instanceof Error
-                ? e.message
-                : String(e)
+              ? runFailureOf(e)
               : undefined
           settle(shown, optionsError, false)
           return
@@ -530,37 +517,22 @@ export function useTeamOptRun(teamId: string) {
         if (!mine()) return
         if (cancelled || e instanceof TeamOptCancelled)
           setState(lastRun(database, teamId))
-        else if (e instanceof TeamOptSetRulesUnmet)
-          setState({
-            type: 'error',
-            message: e.message,
-            setRulesUnmet: e.characterKeys,
-            keptBelow: e.kept,
-          })
-        else if (e instanceof TeamOptRequirementsUnmet)
-          setState({
-            type: 'error',
-            message: e.message,
-            requirementsUnmet: e.shortfalls,
-            keptBelow: e.kept,
-          })
-        else if (e instanceof TeamOptSlotsUnfilled)
-          setState({
-            type: 'error',
-            message: e.message,
-            slotsUnfilled: e.slots,
-          })
         else {
-          const message = (e as Error)?.message ?? `${e}`
+          const failure = runFailureOf(e)
+          if (failure.type === 'broken') console.error(e)
           // juanlab: the run's own message in the site's language (it is thrown in English)
           setState({
             type: 'error',
-            message:
-              message === 'The team could not be computed.'
-                ? i18n.t('page_team:teamOpt.run.noTeam', {
-                    defaultValue: message,
-                  })
-                : message,
+            failure:
+              failure.type === 'broken' &&
+              failure.detail === 'The team could not be computed.'
+                ? {
+                    ...failure,
+                    detail: i18n.t('page_team:teamOpt.run.noTeam', {
+                      defaultValue: failure.detail,
+                    }),
+                  }
+                : failure,
           })
         }
       } finally {
@@ -710,7 +682,7 @@ export function useTeamOptRun(teamId: string) {
         onGearComparisons: (gearComparisons: TeamOptGearComparison[]) =>
           publish({ ...found, gearComparisons }),
       }
-      let optionsError: string | undefined
+      let optionsError: RunFailure | undefined
       try {
         try {
           const worker = startTeamOptWorker(database, job, updates)
@@ -736,8 +708,7 @@ export function useTeamOptRun(teamId: string) {
             rankingsComplete: rankedMembers.size === optimized.length,
           }
       } catch (error) {
-        if (!cancelled)
-          optionsError = error instanceof Error ? error.message : String(error)
+        if (!cancelled) optionsError = runFailureOf(error)
       } finally {
         unfollow()
         if (active()) {

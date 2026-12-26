@@ -1406,6 +1406,103 @@ describe('team optimize', () => {
     expect(events).toEqual([ayaka, xingqiu, kaeya, 'weapon comparisons'])
   })
 
+  it.each([
+    ['the same weapon', 1, false],
+    ['two refinements of a weapon', 5, true],
+  ] as const)('has a swap of %s as a build of its own: %s', async (_, refinement, listed) => {
+    const { database, teamId, ayakaId, ids } = setup()
+    const xingqiu = 'Xingqiu'
+    const kaeya = 'Kaeya'
+    const addWeapon = (location: 'Xingqiu' | 'Kaeya' | '', r: 1 | 5) =>
+      database.weapons.new({
+        key: 'FavoniusSword',
+        level: 90,
+        ascension: 6,
+        refinement: r,
+        location,
+        lock: false,
+      })
+    for (const [ck, r] of [
+      [xingqiu, 1],
+      [kaeya, refinement],
+    ] as const) {
+      database.chars.set(ck, {
+        key: ck,
+        level: 90,
+        ascension: 6,
+        talent: { auto: 9, skill: 9, burst: 9 },
+        constellation: 0,
+      })
+      addWeapon(ck, r)
+    }
+    // (a third one nobody holds)
+    addWeapon('', 1)
+    database.teams.set(teamId, {
+      loadoutData: [
+        ayakaId,
+        database.teamChars.new(xingqiu),
+        database.teamChars.new(kaeya),
+      ].map((teamCharId) => ({ teamCharId })),
+    })
+    for (const id of Object.values(ids.crit))
+      database.arts.set(id, { location: '' })
+    const order = [ayaka, xingqiu, kaeya] as const
+    const result = (await optimizeTeam({
+      database,
+      teamId,
+      gender: 'F',
+      solve: bruteForce,
+      teamOpt: {
+        ...initTeamOpt(),
+        optimizeWeapons: true,
+        attacks: {
+          [ayaka]: [attack(['burst', 'cutting'], 19)],
+          [kaeya]: [attack(['normal', '0'], 2)],
+        },
+      },
+      from: {
+        builds: { [ayaka]: ids.crit, [xingqiu]: ids.atk, [kaeya]: ids.weak },
+        weapons: Object.fromEntries(
+          teamOptMembers(database, teamId).map((m) => [
+            m.characterKey,
+            m.weaponId,
+          ])
+        ),
+        optimized: [...order],
+      },
+      maxRounds: 0,
+      onResult: () => {},
+      onGearComparisons: () => {},
+      onOptions: () => {},
+    }))!
+    const gearOf = ({
+      builds,
+      weapons,
+    }: Pick<typeof result, 'builds' | 'weapons'>) =>
+      JSON.stringify(
+        order.map((ck) => {
+          const { key, refinement } = database.weapons.get(weapons[ck]!)!
+          return [key, refinement, Object.values(builds[ck] ?? {}).sort()]
+        })
+      )
+    const rows = result.gearComparisons!
+    const teams = [result, ...rows].map(gearOf)
+    expect(new Set(teams).size).toBe(teams.length)
+    const keyOf = (id: string | undefined) => database.weapons.get(id!)!.key
+    expect(
+      rows.some(
+        ({ weapons }) => keyOf(weapons[ayaka]) !== keyOf(result.weapons[ayaka])
+      )
+    ).toBe(true)
+    expect(
+      rows.some(
+        ({ weapons }) =>
+          weapons[xingqiu] === result.weapons[kaeya] &&
+          weapons[kaeya] === result.weapons[xingqiu]
+      )
+    ).toBe(listed)
+  })
+
   it('weighs a weapon whose play is shorter by damage per second, and shows its damage as played', async () => {
     const { database, teamId } = setup()
     database.weapons.new({

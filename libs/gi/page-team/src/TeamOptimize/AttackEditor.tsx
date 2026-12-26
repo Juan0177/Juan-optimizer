@@ -106,6 +106,7 @@ import { extraStatKeys } from './ExtraBuffs'
 import { formatHits, siteDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { AnimatedNumber, riseInSx } from './motion'
+import { statsUsed } from './statsUsed'
 import type { AuraKey } from './timelineModel'
 import {
   EmptyLine,
@@ -142,35 +143,6 @@ const ImpactScaleContext = createContext(0)
 /** Gains and losses, in the hues of the team's heatmap (What raises team damage) */
 const GAIN = giTokens.signal
 const LOSS = '#fb7185'
-
-/**
- * Every stat in a hit's formula, by its key ("atk_", "electro_critRate_", "eleMas"): inside its
- * parts too (EM in a transformative multiplier, ER in a DMG Bonus that scales with it). A
- * teammate's buff is the stat it raises, not what it is worked out from: its formula reads the
- * teammate's own stats (Kazuha's EM in his DMG Bonus), not the attacker's.
- */
-function statsUsed(
-  hit: CalcResult | undefined,
-  attacker: CharacterKey
-): ReadonlySet<string> | undefined {
-  if (!hit) return undefined
-  const out = new Set<string>()
-  const seen = new Set<CalcResult>()
-  // (a Traveler's source carries its gender: "TravelerGeoF")
-  const own = (source: string | undefined) =>
-    !source ||
-    source === attacker ||
-    (attacker.startsWith('Traveler') && source.startsWith(attacker))
-  const walk = (node: CalcResult) => {
-    if (seen.has(node)) return
-    seen.add(node)
-    if (node.info?.path) out.add(node.info.path)
-    if (node.info?.asConst && !own(node.info.source)) return
-    for (const op of node.meta?.ops ?? []) walk(op)
-  }
-  walk(hit)
-  return out
-}
 
 /** A section's header in the editor: its title (with ⓘ), and on the right a meta line */
 const sectionHeaderSx = {

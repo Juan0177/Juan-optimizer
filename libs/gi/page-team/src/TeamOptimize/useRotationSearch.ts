@@ -14,6 +14,7 @@ import {
   fightObjective,
   fightStart,
   mainMember,
+  openerTiming,
   rotationSearchPool,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
@@ -48,6 +49,7 @@ import {
   type StaleReason,
   searchBuildsKey,
 } from './RotationSearchStatus'
+import { withOpenerCounted } from './RotationTiming'
 import {
   type SearchFrom,
   useRemembered,
@@ -74,6 +76,8 @@ import {
   playedRotationKey,
   useRotationSettings,
 } from './rotationStore'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 import { yieldToPage } from './yieldToPage'
 
 /** The fight against the tab's enemy shown: what a search scores rotations' clear times with */
@@ -107,6 +111,8 @@ export interface RotationSearchInput {
     timing: RotationTimingSettings
     frameData: FrameData
   }
+  /** Counts and plays rotations otherwise, in the tab too (in the writer, when opened from there) */
+  onTiming: (timing: RotationTimingSettings) => void
 }
 
 /** Any rotation for the team, or only changes to the one written */
@@ -138,12 +144,15 @@ interface RememberedSearch {
   stage: SearchStage
   view: SearchView
   ended: RotationSearchResult['ended']
-  error: 'noBuilds' | { message: string }
+  /** Why it found none */
+  error: RunFailure
   /** Who it had on the field, whether only the rotation written was changed, and its settings */
   searched: { main: CharacterKey; scope: SearchScope; saved: TabRotation }
   /** The main DPS and scope picked for the next one */
   main: CharacterKey
   scope: SearchScope
+  /** Where the tab has no first rotation: whether those found are to be counted (as by default) */
+  countsFirst: boolean
 }
 
 /**
@@ -210,6 +219,7 @@ export function useRotationSearch({
   rankingBonusStats,
   fight,
   savedOverride,
+  onTiming,
 }: RotationSearchInput) {
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -221,8 +231,22 @@ export function useRotationSearch({
     () => searchSettings(tab, tabTeamOpt),
     [tab, tabTeamOpt]
   )
+  const memory = useSearchMemory<RememberedSearch>(tab, teamId)
+  const [countsFirst = true, setCountsFirst] = useRemembered(
+    memory,
+    'countsFirst'
+  )
   const stored = useRotationSettings(team ? teamId : kqmRotationId(teamId))
-  const { opener, timing, frameData } = savedOverride ?? stored
+  const { opener, timing: tabTiming, frameData } = savedOverride ?? stored
+  const hasOpener = !!opener.trim()
+  /** The first rotation is counted: as the tab's own is, where it has one */
+  const counted =
+    firstRotations(tabTiming) !== undefined &&
+    (hasOpener ? openerCounted(tabTiming) : countsFirst)
+  const timing = useMemo(
+    () => openerTiming(tabTiming, { text: opener, counted }),
+    [tabTiming, opener, counted]
+  )
   const saved = useMemo<TabRotation>(
     () => ({ opener, timing, frameData }),
     [opener, timing, frameData]
@@ -233,7 +257,6 @@ export function useRotationSearch({
     [timing, zeroEnergy]
   )
 
-  const memory = useSearchMemory<RememberedSearch>(tab, teamId)
   const [run, setRun] = useRemembered(memory, 'run')
   const [running, setRunning] = useRemembered(memory, 'running')
   const [stage, setStage] = useRemembered(memory, 'stage')
@@ -263,7 +286,7 @@ export function useRotationSearch({
   /** The builds shown, when they are for the rotation as it is written now */
   const current =
     base?.rotationKey &&
-    base.rotationKey === playedRotationKey(text, opener, timing, frameData)
+    base.rotationKey === playedRotationKey(text, opener, tabTiming, frameData)
       ? base
       : undefined
   /** The last run's builds, when they are for the rotation written */
@@ -315,6 +338,7 @@ export function useRotationSearch({
     seed: text,
     opener: opener.trim(),
     settings: searchSettingsKey(database, teamId, tab, saved),
+    counted,
     builds: base ? searchBuildsKey(base) : '',
   })
 
@@ -362,7 +386,7 @@ export function useRotationSearch({
       written: text.trim()
         ? {
             text,
-            opener: { text: opener.trim(), counted: openerCounted(timing) },
+            opener: { text: opener.trim(), counted },
           }
         : undefined,
       only: scope === 'yours' ? kinds : undefined,
@@ -408,10 +432,10 @@ export function useRotationSearch({
       )
       .catch(
         live((e: unknown) => {
-          if (e instanceof NoFirstBuilds) setError('noBuilds')
+          if (e instanceof NoFirstBuilds) setError(e.failure)
           else if (!token.cancelled) {
             console.error(e)
-            setError({ message: String((e as Error)?.message ?? e) })
+            setError(runFailureOf(e))
           }
         })
       )
@@ -431,10 +455,10 @@ export function useRotationSearch({
       return (
         r.text === text &&
         own === opener.trim() &&
-        (!own || !!r.opener?.counted === openerCounted(timing))
+        (!own || !!r.opener?.counted === counted)
       )
     },
-    [text, opener, timing]
+    [text, opener, counted]
   )
 
   // (a search kept from before the tab changed: shown, and said to be from before)
@@ -442,7 +466,8 @@ export function useRotationSearch({
   let stale: StaleReason | undefined
   if (run && !running && from) {
     const now = fromNow()
-    if (from.settings !== now.settings) stale = 'settings'
+    if (from.settings !== now.settings || from.counted !== now.counted)
+      stale = 'settings'
     else if (from.seed !== now.seed || from.opener !== now.opener)
       stale = view?.found.some(inUse) ? 'used' : 'rotation'
     else if (from.builds !== now.builds) stale = 'builds'
@@ -472,16 +497,37 @@ export function useRotationSearch({
     lastKinds = next
     setKindsNow(next)
   }, [])
+  const setCounted = (isCounted: boolean) =>
+    hasOpener
+      ? onTiming(withOpenerCounted(tabTiming, isCounted))
+      : setCountsFirst(isCounted)
   // (the settings column stays put while a search reports progress)
-  const latest = useRef(start)
-  latest.current = start
+  const latest = useRef({ start, onTiming, setCounted })
+  latest.current = { start, onTiming, setCounted }
   return {
-    settings: { main, scope, canKeep, budget, kinds },
+    settings: {
+      main,
+      scope,
+      canKeep,
+      timing: tabTiming,
+      counted,
+      budget,
+      kinds,
+    },
     setMain,
     setScope,
+    /** Counts and plays rotations otherwise, in the tab too */
+    setTiming: useCallback(
+      (next: RotationTimingSettings) => latest.current.onTiming(next),
+      []
+    ),
+    setCounted: useCallback(
+      (isCounted: boolean) => latest.current.setCounted(isCounted),
+      []
+    ),
     setBudget,
     setKinds,
-    start: useCallback(() => latest.current(), []),
+    start: useCallback(() => latest.current.start(), []),
     /**
      * Stops the search once the best one's builds are found; again, or with nothing tried yet, at
      * once

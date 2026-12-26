@@ -13,6 +13,8 @@ export interface MemberActions {
   /** To the place before or after its own (undefined: it is the first or last) */
   onMoveBack?: () => void
   onMoveOn?: () => void
+  /** Changes places with the first, who is on the field where nothing says otherwise */
+  onToField?: () => void
 }
 
 /**
@@ -41,6 +43,7 @@ export function useRoster(teamId: string) {
         onRemove: () => slots.remove(at),
         onMoveBack: swapWith(at - 1),
         onMoveOn: swapWith(at + 1),
+        onToField: at > 0 ? () => slots.swap(at, 0) : undefined,
       }
     },
     dialogs: (

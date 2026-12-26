@@ -10,6 +10,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react'
 import { createInstance } from 'i18next'
@@ -56,6 +57,10 @@ describe('the search settings column', () => {
       names,
       main: 'Neuvillette' as const,
       onMain: vi.fn(),
+      timing: { edits: {} },
+      onTiming: vi.fn(),
+      counted: false,
+      onCounted: vi.fn(),
       scope: 'any' as const,
       canKeep: false,
       onScope: vi.fn(),
@@ -155,6 +160,30 @@ describe('the search settings column', () => {
     expect(team().teamOpt?.energyCalculator?.enemyParticles).toBe(0)
     expect(team().fightSettings?.fullEnergy).toBe(false)
   })
+  it('the rotations counted, whether the first one is, and the player’s skill', async () => {
+    const timing = { edits: {}, rotations: 6 }
+    const props = pane({ timing, counted: true })
+    const counted = () =>
+      screen.getByRole('button', { name: /^Rotations counted: / })
+    expect(counted().textContent).toBe('First 6 rotationsopener counted')
+    const choose = (name: RegExp) => {
+      fireEvent.click(counted())
+      fireEvent.click(screen.getByRole('menuitemradio', { name }))
+    }
+    choose(/^Not counted/)
+    await waitFor(() => expect(props.onCounted).toHaveBeenCalledWith(false))
+    choose(/Steady DPS/)
+    await waitFor(() =>
+      expect(props.onTiming).toHaveBeenLastCalledWith({ edits: {} })
+    )
+    fireEvent.click(screen.getByRole('radio', { name: 'Casual' }))
+    await waitFor(() =>
+      expect(props.onTiming).toHaveBeenLastCalledWith({
+        ...timing,
+        playerSkill: 'casual',
+      })
+    )
+  })
   it('while it runs: Stop, and its settings locked', () => {
     const props = pane({
       running: true,
@@ -166,8 +195,11 @@ describe('the search settings column', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
     expect(props.onStop).toHaveBeenCalled()
     expect(isDisabled(screen.getByLabelText('Order'))).toBe(true)
-    for (const name of ['Abyss', 'Stygian', 'Empty', 'Full', '30 s'])
+    for (const name of ['Abyss', 'Stygian', 'Empty', 'Full', 'Pro', '30 s'])
       expect(isDisabled(screen.getByRole('radio', { name }))).toBe(true)
+    expect(
+      isDisabled(screen.getByRole('button', { name: /^Rotations counted/ }))
+    ).toBe(true)
     fireEvent.click(screen.getByRole('radio', { name: 'Furina' }))
     expect(props.onMain).not.toHaveBeenCalled()
   })

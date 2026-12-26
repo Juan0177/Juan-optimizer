@@ -7,6 +7,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
   withHitlag,
 } from './common'
@@ -96,6 +97,7 @@ export const kit = defineKit({
   characterKey: 'Sayu',
   element: 'anemo',
   source: `${GCSIM}/sayu`,
+  simOnlyBuffs: rotationBuffsOf('Sayu', { skillAbsorption: 0 }),
   init: (): SayuState => ({ a1Until: -1 }),
   act(ctx, _s: SayuState, action, previous) {
     switch (action.kind) {

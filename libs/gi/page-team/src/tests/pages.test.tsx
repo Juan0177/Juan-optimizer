@@ -1,11 +1,7 @@
 // @vitest-environment jsdom
 /** A team's pages as the app opens them, on a real database: what they say, and what they change */
 import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
-import {
-  hasTeamAttacks,
-  memberPage,
-  teamOptMembers,
-} from '@genshin-optimizer/engine/team'
+import { memberPage, teamOptMembers } from '@genshin-optimizer/engine/team'
 import type {
   CharacterKey,
   LocationCharacterKey,
@@ -25,6 +21,8 @@ import {
   vi,
 } from 'vitest'
 import {
+  copyRotationFromKqm,
+  keepRotations,
   manualAttacksKey,
   rotationIdOf,
   storageKey,
@@ -108,7 +106,7 @@ const switches = () =>
     .filter((name) => !/compare/i.test(name))
 describe('the pages of a team', () => {
   it.each([
-    ['', ['Members', 'Staff of Homa', 'No rotation yet']],
+    ['', ['Team members', 'Staff of Homa', 'Team Resonance', 'Noblesse']],
     ['HuTao', ['Gear', 'Stats and damage']],
     ['HuTao/talent', ['Normal Attack', 'Skill', 'Burst']],
     ['HuTao/optimize', ['Artifact sets', 'Main stats', 'Generate builds']],
@@ -118,6 +116,25 @@ describe('the pages of a team', () => {
   ])('open at “%s”', async (path, says) => {
     await openTeam(vaporize(), path)
     for (const word of says) expect(text()).toContain(word)
+  })
+
+  it.each([
+    ['no set', {}],
+    ['a set without pieces', { NoblesseOblige: 0 }],
+    ['one piece of a set', { NoblesseOblige: 1 }],
+  ])('open for a theorycraft build with %s', async (_, sets) => {
+    for (const path of ['', 'HuTao', 'optimize', 'kqm']) {
+      const team = vaporize()
+      theorycraft(team, 'HuTao')
+      const [id] = team.database.buildTcs.keys
+      team.database.buildTcs.set(id, (build) => {
+        build.artifact.sets = sets
+        delete build.artifact.pieces
+      })
+      const page = await openTeam(team, path)
+      expect(text()).toContain('Hu Tao')
+      page.unmount()
+    }
   })
 
   it('open with one member, and with none', async () => {
@@ -211,36 +228,10 @@ describe('the Team page', () => {
     await waitFor(() => expect(text()).toContain(shown()), slow)
   })
 
-  it('takes over the team’s KQM rotation in one click, and Undo gives it back', async () => {
-    const team = replayTeam(['Bennett', 'Sucrose'], ROTATION)
-    writeStored(
-      team.database,
-      storageKey(rotationIdOf(team.teamId, true)),
-      ROTATION
-    )
-    team.apply(true)
-    const teamNow = () => team.database.teams.get(team.teamId)!
-    const before = teamNow()
-    await openTeam(team)
-    expect(text()).toContain('KQM rotation')
-    expect(text()).not.toContain('No rotation yet')
-    expect(hasTeamAttacks(teamNow().teamOpt)).toBe(false)
-    click('Use this rotation')
-    await waitFor(() => expect(text()).toMatch(/Team DPS[\d,]+/), slow)
-    // (played with the members' own gear, it says when each buff is on)
-    expect(teamNow().teamOpt!.rotationBuffs?.length).toBeGreaterThan(0)
-    expect(text()).not.toContain('Use this rotation')
-    click('Undo')
-    expect(teamNow().teamOpt).toEqual(before.teamOpt)
-    expect(teamNow().rotationDocuments).toEqual(before.rotationDocuments)
-    click('Use this rotation')
-    await waitFor(
-      () => expect(teamNow().teamOpt!.rotationBuffs?.length).toBeGreaterThan(0),
-      slow
-    )
-  })
-
-  it('shows no damage of one rotation over the length of another', async () => {
+  it.each([
+    ['', 0],
+    [', however late it is drawn', 400],
+  ])('shows no damage of a rotation still to be played%s', async (_, late) => {
     vi.stubGlobal('Worker', undefined)
     const team = replayTeam(['Bennett', 'Sucrose'], ROTATION)
     const hold = holdIn(team.database)
@@ -256,11 +247,24 @@ describe('the Team page', () => {
     team.setTeamOpt((teamOpt) => {
       teamOpt.kqm!.rotationTime = 60
     })
+    if (late) {
+      const { teams } = team.database
+      const follow = teams.follow.bind(teams)
+      vi.spyOn(teams, 'follow').mockImplementation((key, onChange) =>
+        follow(key, (...change) => {
+          setTimeout(() => act(() => onChange(...change)), late)
+        })
+      )
+    }
     const buffs = () =>
       team.database.teams.get(team.teamId)!.teamOpt!.rotationBuffs?.length
     const seen = new Set<string | undefined>()
+    let undo = () => {}
     const use = async () => {
-      click('Use this rotation')
+      act(() => {
+        undo = keepRotations(team.database, team.teamId)
+        copyRotationFromKqm(team.database, team.teamId)
+      })
       const see = () => seen.add(/Team DPS([\d,]+)/.exec(text())?.[1])
       see()
       await waitFor(() => {
@@ -274,26 +278,21 @@ describe('the Team page', () => {
     }
     await openTeam(team)
     await use()
-    click('Undo')
+    act(() => undo())
     await use()
-    await act(() => new Promise((done) => setTimeout(done, 400)))
-    seen.add(/Team DPS([\d,]+)/.exec(text())?.[1])
-    seen.delete(undefined)
-    expect(seen.size).toBe(1)
-    vi.unstubAllGlobals()
-  })
-
-  it('does not offer a KQM rotation with someone who has left the team', async () => {
-    const team = replayTeam(['Bennett', 'Sucrose'], ROTATION)
-    team.apply(true)
-    writeStored(
-      team.database,
-      storageKey(rotationIdOf(team.teamId, true)),
-      `${ROTATION} -> Xiangling E Q`
+    await act(() => new Promise((done) => setTimeout(done, 400 + 2 * late)))
+    const { teamOpt } = team.database.teams.get(team.teamId)!
+    const { total } = evaluateTeamRotation(team.database, team.teamId, 'F', {
+      arts: {},
+      attacks: teamOpt!.attacks,
+    })!
+    const dps = Math.round(total / teamOpt!.rotationTime!).toLocaleString(
+      'en-US'
     )
-    await openTeam(team)
-    expect(text()).toContain('No rotation yet')
-    expect(control('Use this rotation')).toBeUndefined()
+    await waitFor(() => expect(text()).toContain(`Team DPS${dps}`), slow)
+    seen.delete(undefined)
+    expect([...seen]).toEqual([dps])
+    vi.unstubAllGlobals()
   })
 
   it('takes a member out, and Undo brings it back with its attacks', async () => {
@@ -301,7 +300,6 @@ describe('the Team page', () => {
     await openTeam(team)
     const { loadoutData, teamOpt } = team.teamNow()
     expect(teamOpt!.attacks.Bennett!.length).toBeGreaterThan(0)
-    click('Change, move or remove')
     click('Remove from team')
     expect(team.membersNow()).toEqual(['Sucrose'])
     expect(team.teamNow().teamOpt?.attacks.Bennett).toBeUndefined()
@@ -492,7 +490,7 @@ describe('a member’s pages', () => {
     ['no rotation', () => vaporize()],
   ])('have no buff to switch: %s', async (_, make) => {
     const team = make()
-    for (const path of ['', 'Bennett', 'Bennett/talent']) {
+    for (const path of ['Bennett', 'Bennett/talent']) {
       const { unmount } = await openTeam(team, path)
       expect(switches()).toEqual([])
       expect(control(/inside the ability's field/)).toBeUndefined()

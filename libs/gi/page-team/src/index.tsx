@@ -223,18 +223,21 @@ function Page({
       }
     }, [teamId, team, teamCharId, teamChar, loadoutDatum])
 
+  // (the team's own page: as its first member's Optimize tab, which its switches are for)
+  const pageCharId =
+    teamCharId ??
+    (isTeamBuild ? '' : (loadoutData.find((datum) => datum)?.teamCharId ?? ''))
+  const pageKey = characterKey ?? database.teamChars.get(pageCharId)?.key
   const onOptimize = tab === OPTIMIZE_TAB
-  // (the team's own page: as its first member's pages, so that rules and the rotation count)
   const teamData = useTeamDataNoContext(
     teamId,
-    teamCharId ??
-      (isTeamBuild
-        ? ''
-        : (loadoutData.find((datum) => datum)?.teamCharId ?? '')),
+    pageCharId,
     0,
     undefined,
     undefined,
-    onOptimize && !!characterKey && !!team.buffsByHand?.[characterKey]?.length
+    (onOptimize || !teamCharId) &&
+      !!pageKey &&
+      !!team.buffsByHand?.[pageKey]?.length
   )
   const { target: charUIData } =
     (characterKey && teamData?.[characterKey]) ?? {}

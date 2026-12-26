@@ -12,6 +12,7 @@ import {
   joined,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -383,6 +384,10 @@ export const kit = defineKit({
       max: 80,
     }
   },
+  simOnlyBuffs: rotationBuffsOf('Chasca', {
+    a1InMultitarget: 0,
+    c6FatalRounds: 6,
+  }),
   init: (): ChascaState => ({
     blessingEnd: undefined,
     gen: 0,

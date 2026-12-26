@@ -107,6 +107,20 @@ describe('a buff set by hand for a member’s own pages', () => {
     expect(JSON.stringify(database.teamChars.entries)).toBe(switches)
   })
 
+  it('is set for several members in one change, each back to its own', () => {
+    const { database, teamId, page, saved } = setup()
+    const both = ['KamisatoAyaka', 'Bennett'] as const
+    const was = both.map((key) => page(key).stateOf(FIELD).value)
+    const changes: unknown[] = []
+    database.teams.follow(teamId, () => changes.push(saved()))
+    setBuffsByHand(database, teamId, both, [{ ref: FIELD, value: '' }])
+    expect(changes).toHaveLength(1)
+    for (const key of both) expect(page(key).stateOf(FIELD).value).toBe('')
+    setBuffsByHand(database, teamId, both, [{ ref: FIELD, value: undefined }])
+    expect(saved()).toBeUndefined()
+    expect(both.map((key) => page(key).stateOf(FIELD).value)).toEqual(was)
+  })
+
   it('goes over a rule and the member’s own switch, and back to them', () => {
     const { database, teamId, page, set, saved } = setup()
     expect(page().stateOf(EMBLEM)).toMatchObject({ value: '1' })

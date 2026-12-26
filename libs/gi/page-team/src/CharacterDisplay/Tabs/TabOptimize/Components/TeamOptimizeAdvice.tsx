@@ -18,12 +18,14 @@ const toneOf = (severity: Severity) => (theme: Theme) =>
 
 function OpenTeamOptimize({
   severity,
+  teamId: given,
   children,
   sx,
   ...props
-}: ButtonProps & { severity: Severity }) {
+}: ButtonProps & { severity: Severity; teamId?: string }) {
   const { t } = useTranslation('page_character_optimize')
-  const { teamId } = useContext(TeamCharacterContext)
+  const open = useContext(TeamCharacterContext)
+  const teamId = given ?? open.teamId
   const label = t('rotationTarget.openTeamOpt', 'Open Team optimize')
   return (
     <Button
@@ -65,10 +67,16 @@ const AdviceIcon = ({ severity }: { severity: Severity }) =>
 export function TeamOptimizeAdvice({
   severity = 'info',
   title,
+  teamId,
+  figure,
   children,
 }: {
   severity?: Severity
   title?: ReactNode
+  /** (the open member's team, if not said) */
+  teamId?: string
+  /** Shown before the button */
+  figure?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -119,7 +127,12 @@ export function TeamOptimizeAdvice({
           {children}
         </Typography>
       </Box>
-      <OpenTeamOptimize severity={severity} sx={{ ml: { xs: 6, sm: 1 } }} />
+      {figure}
+      <OpenTeamOptimize
+        severity={severity}
+        teamId={teamId}
+        sx={{ ml: { xs: figure ? 'auto' : 6, sm: 1 } }}
+      />
     </Box>
   )
 }

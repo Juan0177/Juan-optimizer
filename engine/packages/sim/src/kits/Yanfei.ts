@@ -6,6 +6,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   shieldMarker,
   templateJump,
   withHitlag,
@@ -282,6 +283,7 @@ export const kit = defineKit({
   characterKey: 'Yanfei',
   element: 'pyro',
   source: `${GCSIM}/yanfei`,
+  simOnlyBuffs: rotationBuffsOf('Yanfei', { p1Seals: 0 }, { sealedVerdict: 0 }),
   init: (): YanfeiState => ({
     seals: 0,
     sealEnd: -1,

@@ -8,14 +8,22 @@ export function CardHeaderCustom({
   title,
   action,
   compact = false,
+  className,
 }: {
   avatar?: ReactNode
   title: ReactNode
   action?: ReactNode
   compact?: boolean
+  className?: string
 }) {
   return (
-    <Box display="flex" gap={1} p={compact ? 1.5 : 2} alignItems="center">
+    <Box
+      className={className}
+      display="flex"
+      gap={1}
+      p={compact ? 1.5 : 2}
+      alignItems="center"
+    >
       {avatar}
       <Typography
         variant={compact ? 'subtitle2' : 'subtitle1'}

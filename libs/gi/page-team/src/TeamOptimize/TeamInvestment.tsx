@@ -128,6 +128,7 @@ import {
   planInvestments,
   startInvestment,
 } from './consInvestment'
+import { useFailureText } from './failureText'
 import { formatGain, formatRateFull } from './format'
 import { InvestmentLimitCells, limitColumns } from './InvestmentMemberLimits'
 import { InvestmentPicture } from './KqmShareMenu'
@@ -140,6 +141,8 @@ import {
   teamRunRotation,
   useMemberNames,
 } from './rotationReplay'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 import {
   focusSx,
   hairline,
@@ -849,7 +852,8 @@ export function TeamInvestment({
   )
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState<InvestmentPlanProgress>()
-  const [error, setError] = useState<string>()
+  const failureText = useFailureText()
+  const [error, setError] = useState<RunFailure>()
   const [selectedBudget, setSelectedBudget] = useState(1)
   const [share, setShare] = useState<{
     preset: boolean
@@ -1222,7 +1226,9 @@ export function TeamInvestment({
       setSelectedBudget(runBudget)
     } catch (e) {
       if (cancelled || e instanceof TeamOptCancelled) return
-      setError(e instanceof Error ? e.message : String(e))
+      const failure = runFailureOf(e)
+      if (failure.type === 'broken') console.error(e)
+      setError(failure)
     } finally {
       run?.close()
       run = undefined
@@ -2437,7 +2443,7 @@ export function TeamInvestment({
       {/* ── Error state */}
       {error && (
         <Typography color="error" role="alert" sx={{ mt: 1.5, fontSize: 13 }}>
-          {error}
+          {failureText(error)}
         </Typography>
       )}
 
@@ -3836,7 +3842,7 @@ export function TeamInvestment({
           combos={combos}
           running={running}
           progress={progressText}
-          error={error}
+          error={error && failureText(error)}
           onGenerate={(chart) => void runComparison({ chart })}
           onEdit={(view) => {
             setShare(undefined)

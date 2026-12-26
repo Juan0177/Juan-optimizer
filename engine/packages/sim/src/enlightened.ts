@@ -107,6 +107,14 @@ export function createGrandAccord(
   }
 }
 
+/** The switches Grand Accord is on: only the members' Skills and Bursts turn them on */
+export const grandAccordSwitches = (members: readonly CharacterKey[]) =>
+  partyHasAccord(members)
+    ? members
+        .filter((m) => isRadiantYang(m) || isProfoundYin(m))
+        .map((owner) => ({ owner, path: [owner, 'grandAccord'] }))
+    : []
+
 /** The party has Grand Accord now (any Enlightened member's switch) */
 export const grandAccordActive = (ctx: SimContext) =>
   ctx.members.some((m) => ctx.hasBuff(m, [m, 'grandAccord']))

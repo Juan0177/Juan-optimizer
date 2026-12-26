@@ -118,7 +118,11 @@ export function TcSubstats({
 }
 
 /** Stats summed over a theorycraft build */
-function TcTotals({ stats }: { stats: Partial<Record<string, number>> }) {
+export function TcTotals({
+  stats,
+}: {
+  stats: Partial<Record<string, number>>
+}) {
   const { t } = useTranslation('page_team')
   return (
     <Box

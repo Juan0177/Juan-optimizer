@@ -4,6 +4,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
   withHitlag,
 } from './common'
@@ -151,6 +152,7 @@ export const kit = defineKit({
   characterKey: 'Eula',
   element: 'cryo',
   source: `${GCSIM}/eula`,
+  simOnlyBuffs: rotationBuffsOf('Eula', { LightfallSword: 0 }),
   init: (): EulaState => ({
     grimheart: 0,
     grimheartUntil: -1,

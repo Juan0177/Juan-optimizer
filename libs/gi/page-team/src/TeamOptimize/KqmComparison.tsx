@@ -47,6 +47,7 @@ import type { ReactNode } from 'react'
 import { startTransition, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PassiveTag, useCountedPassives } from './CountedPassives'
+import { useFailureText } from './failureText'
 import { formatRate, localizeDecimal } from './format'
 import { artifactStatValue, KqmBuildView, SetLines } from './KqmBuildView'
 import { LiveGain, LiveTotal } from './LiveTotal'
@@ -54,6 +55,8 @@ import { createLive, type Live, useLive, useNewLive } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import { DrawnCheck, pressSx, workingSx } from './motion'
 import { behindText, RankList, type RankOption } from './RankList'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 import { WeaponDetails, WeaponThumb } from './TeamOptResults'
 import { focusSx, hairline, numSx, quickSx, smallLabelSx, type } from './ui'
 import { type KqmRotation, kqmWrittenRotation } from './useKqmRun'
@@ -160,7 +163,8 @@ export function KqmCompare({
   const busy = !!pending
   // the rankings last shown: kept while the pick's are worked out (the list stays where it is)
   const [listed, setListed] = useState<KqmRanking>()
-  const [error, setError] = useState('')
+  const failureText = useFailureText()
+  const [error, setError] = useState<RunFailure>()
   // the page's figures follow the picks (back to the run's when every pick is the original);
   // while a pick's team is worked out, they stay as they are
   useEffect(() => {
@@ -182,14 +186,14 @@ export function KqmCompare({
       })
     if (allOriginal) {
       show(result)
-      setError('')
+      setError(undefined)
       return
     }
     const saved = cache.get(base) ?? new Map<string, KqmResult>()
     cache.set(base, saved)
     if (base === result) saved.set(choiceId(characterKey, original), result)
     const hit = saved.get(key)
-    setError('')
+    setError(undefined)
     if (hit) {
       show(hit)
       return
@@ -235,7 +239,9 @@ export function KqmCompare({
       })
       .catch((reason) => {
         if (cancelled) return
-        setError(String(reason?.message ?? reason))
+        const failure = runFailureOf(reason)
+        if (failure.type === 'broken') console.error(reason)
+        setError(failure)
         setPending(undefined)
         shownTotal.set(undefined)
       })
@@ -367,7 +373,7 @@ export function KqmCompare({
           }}
         >
           <ErrorOutlineIcon sx={{ fontSize: 16 }} />
-          {error}
+          {failureText(error)}
         </Box>
       )}
       <Box

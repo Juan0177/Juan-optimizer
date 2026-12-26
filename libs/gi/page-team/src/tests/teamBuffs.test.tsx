@@ -186,7 +186,7 @@ describe('the team buffs of a character’s Optimize tab', () => {
     expect(team.byHand()).toEqual(set)
   })
 
-  it('leave the Team page and the character’s other tabs as they were', async () => {
+  it('leave the team’s DPS and the character’s other tabs as they were', async () => {
     const team = played(['normal', '0'])
     const others = ['Sucrose', 'Sucrose/talent']
     const shown = async () => {

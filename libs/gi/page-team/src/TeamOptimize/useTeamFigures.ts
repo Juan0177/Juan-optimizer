@@ -58,7 +58,9 @@ function useRefreshedRotation(
   }, [wanted, database, teamId, i18n, gender, teamOpt, teamData])
   return (
     wanted &&
-    (changedMembers(database, teamId) ||
+    // (played since these were drawn: the new ones are drawn next)
+    (database.teams.get(teamId)?.teamOpt?.attacks !== teamOpt.attacks ||
+      changedMembers(database, teamId) ||
       (tried !== teamOpt.attacks && untimedRotation(database, teamId)))
   )
 }

@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import type { FightStart } from '../rotationFirst'
 import {
   automaticOpener,
+  fightStart,
+  firstRotationLike,
   firstRotationStarts,
   learningCost,
   missingSkills,
@@ -63,6 +65,17 @@ describe('a rotation’s first round', () => {
       counted: false,
     })
   })
+  it('is written out where the tab would add one with no Energy and count it', () => {
+    const start = fightStart({ edits: {}, rotations: 6 }, true)
+    expect(start).toEqual({ counted: false, zeroEnergy: true, fromStart: true })
+    expect(automaticOpener(words(complete), start)).toEqual({
+      text: 'Danica E -> Bennett E -> Xiangling E N3',
+      counted: false,
+    })
+    // (counted, it is the one the tab adds)
+    const counted = { ...start, counted: true }
+    expect(automaticOpener(words(complete), counted)).toBeUndefined()
+  })
   it('is always written out with no Energy at the start', () => {
     expect(plainOpener(words(complete), steady)).toBeUndefined()
     expect(
@@ -105,6 +118,25 @@ describe('a rotation’s first round', () => {
       'Danica E Q -> Bennett E Q -> Xiangling Q E N3',
     ])
   })
+  it('is like that of the rotation it is a change of, unless both change the same thing', () => {
+    const like = (text: string, opener: string) => {
+      const steps = firstRotationLike(
+        words(text),
+        words(complete),
+        words(opener)
+      )
+      return steps && wordsRotationText(steps)
+    }
+    // (a Normal Attack before Danica's Skill, and Bennett's Burst is there in time)
+    const begun = 'Danica N1 E -> Bennett E Q -> Xiangling E N3'
+    expect(like(complete, begun)).toBe(begun)
+    expect(
+      like('Danica E Q -> Bennett E Q -> Xiangling Q E N4 -> Danica', begun)
+    ).toBe('Danica N1 E -> Bennett E Q -> Xiangling E N4')
+    expect(
+      like('Danica N2 E Q -> Bennett E Q -> Xiangling Q E N3 -> Danica', begun)
+    ).toBeUndefined()
+  })
   it('takes a template’s setup, not a whole first rotation of one', () => {
     const template = (opener: string) => ({
       name: 't',
@@ -119,6 +151,21 @@ describe('a rotation’s first round', () => {
     expect(starts('Xiangling N1 E')).toContain('Xiangling N1 E')
     const long = 'Xiangling E -> Bennett E -> Xiangling N1 -> Danica E'
     expect(starts(long)).not.toContain(long)
+  })
+})
+
+describe('how a fight begins', () => {
+  it('has its first round among those counted only from the start, where the timing counts it', () => {
+    const begins = (timing: object) =>
+      fightStart({ edits: {}, ...timing }, false)
+    expect(begins({})).toEqual({ ...steady, fromStart: false })
+    expect(begins({ countOpener: true })).toEqual(begins({}))
+    expect(begins({ rotations: 6 })).toEqual({ ...steady, fromStart: true })
+    expect(begins({ rotations: 6, countOpener: true })).toEqual({
+      ...steady,
+      counted: true,
+      fromStart: true,
+    })
   })
 })
 

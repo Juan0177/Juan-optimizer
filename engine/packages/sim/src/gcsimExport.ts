@@ -86,7 +86,10 @@ export function rotationToGcsim({
     a: RotationAction
   ): { part: string } | { line: string } | undefined => {
     const who = shownName(key)
-    const moved = a.movement !== undefined ? ([['movement', a.movement]] as [string, number][]) : []
+    const moved =
+      a.movement !== undefined
+        ? ([['movement', a.movement]] as [string, number][])
+        : []
     switch (a.kind) {
       case 'normal': {
         const count = a.count ?? 1
@@ -98,13 +101,18 @@ export function rotationToGcsim({
         const unseal = doomOf.get(a)
         if (unseal !== undefined) return { part: `skill[unseal=${unseal}]` }
         if (a.foresight)
-          note(`${who}: ${a.text}: gcsim has no Subtle Foresight order (a plain Skill)`)
+          note(
+            `${who}: ${a.text}: gcsim has no Subtle Foresight order (a plain Skill)`
+          )
         if (a.assumeReset)
           note(`${who}: ${a.text}: played as a Skill used when ready`)
         if (crushTap.has(a)) return { part: 'skill, skill' }
         return {
           part: `skill${params([
-            ['hold', a.hold && a.stacks === undefined && !a.short ? 1 : undefined],
+            [
+              'hold',
+              a.hold && a.stacks === undefined && !a.short ? 1 : undefined,
+            ],
             ['counter', a.counter ?? a.stacks],
             ['short_hold', a.short ? 1 : undefined],
             ['recast', a.recast ? 1 : undefined],
@@ -114,9 +122,14 @@ export function rotationToGcsim({
       }
       case 'burst':
         if (a.onlyShort) note(`${who}: ${a.text}: played as a full Burst`)
-        return { part: `burst${params([['man_chai_delay', a.manChaiDelay], ...moved])}` }
+        return {
+          part: `burst${params([['man_chai_delay', a.manChaiDelay], ...moved])}`,
+        }
       case 'charged': {
-        if (a.ground) note(`${who}: ${a.text}: gcsim has no ground shot (a plain aimed shot)`)
+        if (a.ground)
+          note(
+            `${who}: ${a.text}: gcsim has no ground shot (a plain aimed shot)`
+          )
         if (getCharStat(key).weaponType === 'bow')
           return {
             part: `aim${params([
@@ -132,7 +145,9 @@ export function rotationToGcsim({
           return {
             part: [
               `charge${spins > 1 ? `:${spins}` : ''}`,
-              ...(a.final ? [...(held ? ['charge[hold=6]'] : []), 'charge[final=1]'] : []),
+              ...(a.final
+                ? [...(held ? ['charge[hold=6]'] : []), 'charge[final=1]']
+                : []),
             ].join(', '),
           }
         }
@@ -168,7 +183,9 @@ export function rotationToGcsim({
       case 'wait': {
         if (a.shard) return { line: `pick_up_crystallize("${a.shard}");` }
         if (a.outOfRange)
-          note(`${who}: ${a.text}: written as a walk (gcsim doesn't track her range)`)
+          note(
+            `${who}: ${a.text}: written as a walk (gcsim doesn't track her range)`
+          )
         const f = frames(a.count ?? 0)
         return a.walk || a.outOfRange
           ? { part: `walk[f=${f}]` }
@@ -195,7 +212,12 @@ export function rotationToGcsim({
     for (const a of step.actions) {
       if (a.kind === 'skill' && a.hold && !burst) honor = true
       else if (a.kind === 'burst' && honor) burst = true
-      else if (a.kind === 'skill' && !a.hold && burst && dooms < unsealed.length)
+      else if (
+        a.kind === 'skill' &&
+        !a.hold &&
+        burst &&
+        dooms < unsealed.length
+      )
         doomOf.set(a, unsealed[dooms++].place)
     }
   }
@@ -265,7 +287,11 @@ export function rotationToGcsim({
     return list
   }
   /** Whether this member is on the field for certain after what a list has */
-  const onField = (list: Stmt[], key: CharacterKey, end = list.length): boolean => {
+  const onField = (
+    list: Stmt[],
+    key: CharacterKey,
+    end = list.length
+  ): boolean => {
     for (let i = end - 1; i >= 0; i--) {
       const s = list[i]
       if (s.kind !== 'line') return s.kind === 'act' && s.who === key
@@ -280,7 +306,8 @@ export function rotationToGcsim({
     if (!got) return
     if ('line' in got) {
       // (a wait or a pickup that opens a member's turn: they swap in first)
-      if (!onField(out, key)) out.push({ kind: 'act', who: key, parts: ['swap'] })
+      if (!onField(out, key))
+        out.push({ kind: 'act', who: key, parts: ['swap'] })
       out.push({ kind: 'line', text: got.line })
       return
     }
@@ -342,7 +369,12 @@ export function rotationToGcsim({
         const parent = d ? open[d - 1].into : root
         const stmt: Stmt = ref.loop
           ? { kind: 'while', cond, body: branch(parent) }
-          : { kind: 'if', cond, body: branch(parent), otherwise: branch(parent) }
+          : {
+              kind: 'if',
+              cond,
+              body: branch(parent),
+              otherwise: branch(parent),
+            }
         parent.push(stmt)
         open.push({
           ref,
@@ -418,8 +450,9 @@ export function rotationToGcsim({
   const loop = build(flat(rotation.steps))
   // (the swap back to the member the rotation loops to: not one on the field, or starting it)
   const starts = rotation.steps[0]?.characterKey
-  const ends = [...rotation.steps].reverse().find((s) => s.actions.length)
-    ?.characterKey
+  const ends = [...rotation.steps]
+    .reverse()
+    .find((s) => s.actions.length)?.characterKey
   if (
     rotation.loopsTo &&
     rotation.loopsTo !== starts &&

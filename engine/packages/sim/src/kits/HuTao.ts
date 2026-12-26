@@ -8,6 +8,7 @@ import {
   hitParticles,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -354,6 +355,7 @@ export const kit = defineKit({
   element: 'pyro',
   source: `${GCSIM}/hutao`,
   plungeHeights: true,
+  simOnlyBuffs: rotationBuffsOf('HuTao', {}, { c1Umbra: 1, c2BloodBlossom: 2 }),
   init: (): HuTaoState => ({
     a1Owed: false,
     bbLive: false,

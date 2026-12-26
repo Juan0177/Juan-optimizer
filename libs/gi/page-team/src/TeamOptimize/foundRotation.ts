@@ -207,12 +207,17 @@ export async function applyFoundRotation({
   writeStored(database, frameDataKey, JSON.stringify(settings.frameData))
   // (before it is played: its Bursts are played as often as this counts them)
   if (run) saveMeasuredEnergy(database, teamId, run)
-  if (
-    !(await applySavedRotationAsync(database, teamId, { kqm, i18n, gender }))
-  ) {
-    putBack()
-    return undefined
+  let isPlayed = false
+  try {
+    isPlayed = await applySavedRotationAsync(database, teamId, {
+      kqm,
+      i18n,
+      gender,
+    })
+  } finally {
+    if (!isPlayed) putBack()
   }
+  if (!isPlayed) return undefined
   const putRunBack =
     run &&
     (run.tab === 'kqm' ? adoptKqmRun(database, teamId, run) : adoptTeamRun(run))

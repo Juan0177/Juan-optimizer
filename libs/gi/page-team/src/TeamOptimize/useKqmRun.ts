@@ -41,6 +41,8 @@ import { keptTeammates, kqmSharedKey } from './kqmVersions'
 import type { RotationTimingSettings } from './RotationTiming'
 import { kqmRotationReplay, kqmRotationReplayOptions } from './rotationReplay'
 import { attacksPrint, runPlayedRotationKey } from './rotationStore'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 import {
   sameBuildRoster,
   sameRoster,
@@ -60,7 +62,7 @@ export type KqmRunState =
       early?: KqmDoneRun
     }
   | KqmDoneRun
-  | { type: 'error'; message: string }
+  | { type: 'error'; failure: RunFailure }
 /** A run's result */
 export interface KqmDoneRun {
   type: 'done'
@@ -727,10 +729,13 @@ export async function startKqmRun(
     if (kept === 'noOriginalRun')
       return end({
         type: 'error',
-        message: i18n.t('page_team:teamOpt.run.keepNeedsOriginal', {
-          defaultValue:
-            "Run the original first: this version keeps its teammates' gear from the original's result.",
-        }),
+        failure: {
+          type: 'settings',
+          message: i18n.t('page_team:teamOpt.run.keepNeedsOriginal', {
+            defaultValue:
+              "Run the original first: this version keeps its teammates' gear from the original's result.",
+          }),
+        },
       })
     const result = await runTeamKqm({
       database,
@@ -752,15 +757,19 @@ export async function startKqmRun(
     if (!result)
       return end({
         type: 'error',
-        message: i18n.t('page_team:teamOpt.run.allMembersKept', {
-          defaultValue: 'Every member is kept: nothing to optimize.',
-        }),
+        failure: {
+          type: 'settings',
+          message: i18n.t('page_team:teamOpt.run.allMembersKept', {
+            defaultValue: 'Every member is kept: nothing to optimize.',
+          }),
+        },
       })
     end(doneOf(result))
   } catch (e) {
     if (e instanceof TeamOptCancelled) return end()
-    console.error(e)
-    end({ type: 'error', message: String((e as Error)?.message ?? e) })
+    const failure = runFailureOf(e)
+    if (failure.type === 'broken') console.error(e)
+    end({ type: 'error', failure })
   }
 }
 

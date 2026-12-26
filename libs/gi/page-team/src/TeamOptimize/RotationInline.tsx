@@ -28,10 +28,8 @@ import {
   Box,
   Button,
   ButtonBase,
-  Checkbox,
   TextField,
   Tooltip,
-  Typography,
 } from '@mui/material'
 import type { ReactNode } from 'react'
 import {
@@ -48,13 +46,12 @@ import { localizeDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { laneColor } from './RotationTimeline'
 import {
-  FIRST_ROTATIONS,
   firstRotations,
   openerCounted,
   PlayerSkillDropdown,
-  RotationsCountedTip,
   RotationsDropdown,
-  STEADY_RANGE,
+  type RotationTimingSettings,
+  withOpenerCounted,
 } from './RotationTiming'
 import { RotationWarnings } from './RotationWarnings'
 import {
@@ -82,17 +79,7 @@ import {
   useRotationSettings,
   useRotationText,
 } from './rotationStore'
-import {
-  FieldLabel,
-  focusSx,
-  hairline,
-  insetSx,
-  numSx,
-  quickSx,
-  Segmented,
-  tokens,
-  type,
-} from './ui'
+import { focusSx, hairline, insetSx, numSx, quickSx, tokens, type } from './ui'
 import type { TeamOptUpdate } from './useTeamOpt'
 
 // (Windows has none of the first three: Consolas or Cascadia Mono there)
@@ -796,30 +783,23 @@ function Step({
 }
 
 /**
- * The rotations a tab counts (Team optimize's, or KQM's own), on the page beside the rotation: the
- * steady pace (the default), or the first 1–6 from the start. Changing it plays the rotation in
- * use again with it (Undo as for using a rotation).
+ * How a tab (Team optimize's, or KQM's own) counts and plays its rotation, and what changes it: the
+ * rotation in use is played again with it (Undo as for using a rotation)
  */
-export function RotationsSetting({
+export function useTimingSetting({
   teamId,
   members,
   setTeamOpt,
   writer,
-  disabled,
   kqm,
-  compact,
 }: {
-  /** KQM theorycrafting's settings, on its tab: its own rotation, at its constellations */
-  kqm?: TeamOptKqm
   teamId: string
   members: TeamOptMember[]
   setTeamOpt: (update: TeamOptUpdate) => void
   writer: RotationWriterHandle
-  disabled?: boolean
-  /** A chip at the end of the rotation's line, its choices in a menu */
-  compact?: boolean
+  /** KQM theorycrafting's settings, on its tab: its own rotation, at its constellations */
+  kqm?: TeamOptKqm
 }) {
-  const { t } = useTranslation('page_team')
   const database = useDatabase()
   const { gender } = useDBMeta()
   const rid = rotationIdOf(teamId, kqm)
@@ -828,19 +808,7 @@ export function RotationsSetting({
   const names = useMemberNames(members)
   // (the tab's: the members' own constellations, or KQM's)
   const ownTeam = useSimTeam(members, kqm)
-  const first = firstRotations(timing)
-  // (undefined: the steady pace)
-  const set = (rotations: number | undefined) => {
-    const { rotations: _previous, ...rest } = timing
-    apply(rotations === undefined ? rest : { ...rest, rotations })
-  }
-  // (counted from the start: the first rotation written apart is a setup played before the start,
-  // not counted, or the first rotation)
-  const setOpenerCounted = (counted: boolean) => {
-    const { countOpener: _count, ...rest } = timing
-    apply(counted ? { ...rest, countOpener: true } : rest)
-  }
-  const apply = (next: typeof timing) => {
+  const setTiming = (next: RotationTimingSettings) => {
     if (applied.trim()) {
       try {
         const result = simulateWritten({
@@ -882,103 +850,40 @@ export function RotationsSetting({
     }
     saveRotationTiming(database, rid, next)
   }
-  if (compact)
-    return (
-      <>
-        <RotationsDropdown
-          timing={timing}
-          hasOpener={!!opener.trim()}
-          onChange={apply}
-          disabled={disabled}
-          variant="pill"
-        />
-        <PlayerSkillDropdown
-          timing={timing}
-          onChange={apply}
-          disabled={disabled}
-          variant="pill"
-        />
-      </>
-    )
-  const steadyLabel = t('teamOpt.timing.steady', {
-    defaultValue: 'Steady DPS (rot {{from}}–{{to}})',
-    ...STEADY_RANGE,
-  })
-  const tip = <RotationsCountedTip steadyLabel={steadyLabel} />
+  return { timing, hasOpener: !!opener.trim(), setTiming }
+}
+
+/**
+ * A tab's timing settings at the end of its rotation's line, their choices in menus: the rotations
+ * counted (the steady pace, or the first 1–6 from the start) and the player's skill
+ */
+export function RotationsSetting({
+  timing,
+  hasOpener,
+  setTiming,
+  disabled,
+}: ReturnType<typeof useTimingSetting> & { disabled?: boolean }) {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-      <FieldLabel tip={tip}>
-        {t('teamOpt.timing.counted', 'Counted')}
-      </FieldLabel>
-      <Segmented
-        size="small"
-        aria-label={t('teamOpt.timing.counted', 'Counted')}
-        value={first === undefined ? 'repeat' : 'start'}
-        onChange={(key) => set(key === 'repeat' ? undefined : (first ?? 1))}
-        options={[
-          {
-            value: 'repeat',
-            label: steadyLabel,
-            disabled,
-          },
-          {
-            value: 'start',
-            label: t('teamOpt.timing.fromStart', 'From the start'),
-            disabled,
-          },
-        ]}
+    <>
+      <RotationsDropdown
+        timing={timing}
+        opener={
+          hasOpener
+            ? {
+                isCounted: openerCounted(timing),
+                onCounted: (isCounted) =>
+                  setTiming(withOpenerCounted(timing, isCounted)),
+              }
+            : undefined
+        }
+        onChange={setTiming}
+        disabled={disabled}
       />
-      {first !== undefined && (
-        <>
-          <Typography component="span" sx={type.label}>
-            {t('teamOpt.timing.first', 'First')}
-          </Typography>
-          <Segmented
-            size="small"
-            aria-label={t(
-              'teamOpt.timing.rotationsFromStart',
-              'Rotations from the start'
-            )}
-            value={String(first)}
-            onChange={(key) => set(Number(key))}
-            options={FIRST_ROTATIONS.map((n) => ({
-              value: String(n),
-              label: String(n),
-              disabled,
-            }))}
-          />
-          {!!opener.trim() && (
-            <Tooltip
-              arrow
-              title={t(
-                'teamOpt.timing.openerCountedTip',
-                'Your “First rotation only” (in the rotation writer). Off (default): played before the start as a setup and not counted; its cooldowns, summons and auras carry into the rotations. On: it is the first rotation, and counted.'
-              )}
-            >
-              <Box
-                component="label"
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 0.25,
-                  cursor: disabled ? 'default' : 'pointer',
-                  whiteSpace: 'nowrap',
-                  ...type.label,
-                }}
-              >
-                <Checkbox
-                  size="small"
-                  checked={!!timing.countOpener}
-                  disabled={disabled}
-                  onChange={(_, checked) => setOpenerCounted(checked)}
-                  sx={{ p: 0.5 }}
-                />
-                {t('teamOpt.timing.openerCounted', 'Opener counted')}
-              </Box>
-            </Tooltip>
-          )}
-        </>
-      )}
-    </Box>
+      <PlayerSkillDropdown
+        timing={timing}
+        onChange={setTiming}
+        disabled={disabled}
+      />
+    </>
   )
 }

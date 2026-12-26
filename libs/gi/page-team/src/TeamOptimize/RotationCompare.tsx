@@ -64,6 +64,7 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useFailureText } from './failureText'
 import { formatGain, formatRateFull } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { DialogHead } from './OptionTile'
@@ -1584,6 +1585,10 @@ function ScenarioRow({
       : choiceEntries
 
   const stalls = result?.stalls ?? preview?.stalls ?? []
+  const failureText = useFailureText()
+  const failed = result?.error ? result : preview
+  const problem = failed?.error
+  const failure = failed?.failure
 
   return (
     <Box
@@ -1937,9 +1942,9 @@ function ScenarioRow({
                 })}
               </Box>
             )}
-            {(result?.error || preview?.error) && (
+            {problem && (
               <Typography sx={{ fontSize: 12, color: 'error.main' }}>
-                {result?.error || preview?.error}
+                {failure ? failureText(failure) : problem}
               </Typography>
             )}
           </Box>

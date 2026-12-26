@@ -301,6 +301,13 @@ export function sessionOf(
     const keys = order.map(({ characterKey }) => characterKey)
     const current = (ck: CharacterKey) =>
       found.weaponIds[ck] ?? memberOf(ck)!.weaponId
+    // (two copies of a weapon at one level and refinement are the same gear: no change)
+    const weaponSpec = (id: string) => {
+      const w = database.weapons.get(id)
+      return w ? `${w.key}:${w.level}:${w.ascension}:${w.refinement}` : id
+    }
+    const isCurrent = (ck: CharacterKey, weaponId: string) =>
+      weaponSpec(weaponId) === weaponSpec(current(ck))
     const fullSet = (ck: CharacterKey) =>
       wearableSets(artsIn(found, ck), optConfigs[ck]!.artSetExclusion)[0]
     const foundSets = new Map(keys.map((ck) => [ck, fullSet(ck)]))
@@ -310,7 +317,7 @@ export function sessionOf(
           if (!option.artifactIds || !Number.isFinite(option.value)) return []
           if (
             weapon
-              ? option.weaponId === current(ck)
+              ? isCurrent(ck, option.weaponId)
               : option.set
                 ? option.set === foundSets.get(ck)
                 : option.setPair?.every(
@@ -351,7 +358,10 @@ export function sessionOf(
       )
         return
       const key = complete
-        .map((pick) => `${pick.ck}:${pick.weaponId}:${teamOptSetKey(pick)}`)
+        .map(
+          (pick) =>
+            `${pick.ck}:${weaponSpec(pick.weaponId)}:${teamOptSetKey(pick)}`
+        )
         .sort()
         .join('|')
       if (!proposals.has(key) || (direct && !proposals.get(key)!.direct))
@@ -393,7 +403,7 @@ export function sessionOf(
       const weapon = database.weapons.get(weaponId)
       if (
         !weapon ||
-        weaponId === current(ck) ||
+        isCurrent(ck, weaponId) ||
         !canWield(ck, weapon) ||
         isWeaponExcludedFor(ck, weapon, teamOpt)
       )

@@ -42,6 +42,7 @@ import { transformativeReactionLevelMultipliers } from '@genshin-optimizer/gi/ke
 import type { OptNode } from '@genshin-optimizer/gi/wr'
 import { precompute } from '@genshin-optimizer/gi/wr'
 import { evaluateTeamRotation, teamOptArtValues } from '../evaluate'
+import { withPoolChange } from '../poolCauses'
 import { createRunFailures } from '../runFailures'
 import { teamSensitivity } from '../sensitivity'
 import { meetsSetRules } from '../setRules'
@@ -53,6 +54,7 @@ import {
   TeamOptSlotsUnfilled,
 } from '../solveTypes'
 import { createTeamSetup } from '../teamSetup'
+import { createTeamSteps } from '../teamSteps'
 import { optimizeAndCheck } from './teamOptCertificate'
 
 const LEVEL_90 = 1446.8535
@@ -950,6 +952,85 @@ describe('hand-checked limits: Fischl alone, Xiangling kept', () => {
     })
   })
 
+  it('counts the pieces its settings leave out, by reason, and says which change of them is enough', async () => {
+    const { database, teamId, piece, settings } = erTeam()
+    settings(fischl, { sands, sets: false })
+    piece('NoblesseOblige', 'sands', 'enerRech_', '', 0, 12)
+    const stopped = await run(database, teamId, teamOpt).catch((e) => e)
+    // (her own DEF% sands and the spare one: a main stat not ticked)
+    expect(stopped.pool).toEqual({
+      worn: 0,
+      level: 1,
+      mainStat: 2,
+      excluded: 0,
+      several: 0,
+      waysOut: [{ levelLow: 0 }],
+    })
+    // one on a character outside the team too: either change does
+    piece('NoblesseOblige', 'sands', 'enerRech_', raiden)
+    const either = await run(database, teamId, teamOpt).catch((e) => e)
+    expect(either.pool).toMatchObject({
+      worn: 1,
+      level: 1,
+      waysOut: [{ everyone: true }, { levelLow: 0 }],
+    })
+    for (const way of either.pool.waysOut) {
+      const changed = withPoolChange(teamOpt, way)
+      const result = await run(database, teamId, changed)
+      expect(result.builds[fischl]?.sands).toBeTruthy()
+    }
+  })
+
+  it('says how many pieces are still missing where no change of its settings is enough', async () => {
+    const { database, teamId, settings } = erTeam()
+    settings(fischl, { sands, sets: false })
+    const { pool } = await run(database, teamId, teamOpt).catch((e) => e)
+    expect(pool).toMatchObject({ mainStat: 2, waysOut: [] })
+    expect(pool.missing).toEqual({ sands: 1 })
+  })
+
+  it('stops before any search when two share one piece, with how many there are', async () => {
+    const { database, teamId, piece, settings } = erTeam()
+    settings(fischl, { sands, sets: false })
+    settings(xiangling, { sands, sets: false })
+    piece('NoblesseOblige', 'sands', 'enerRech_', '')
+    let searches = 0
+    const { pool } = await optimizeTeam({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt: { ...teamOpt, keep: [] },
+      solve: (input) => {
+        searches++
+        return bruteForce(input)
+      },
+    }).catch((e) => e)
+    expect(searches).toBe(0)
+    expect(pool.crowded).toEqual([{ slotKey: 'sands', pieces: 1, members: 2 }])
+  })
+
+  it('names the change that brings her set within reach', async () => {
+    const { database, teamId, piece, set, settings } = erTeam()
+    database.arts.remove(set.circlet)
+    settings(fischl, { sands: ['def_'] })
+    piece('NoblesseOblige', 'circlet', 'hp_', raiden)
+    const { pool } = await run(database, teamId, teamOpt).catch((e) => e)
+    // (its goblet at +12 is the fourth piece too)
+    expect(pool).toMatchObject({
+      worn: 1,
+      level: 1,
+      waysOut: [{ everyone: true }, { levelLow: 0 }],
+    })
+    const result = await run(
+      database,
+      teamId,
+      withPoolChange(teamOpt, { everyone: true })
+    )
+    expect(Object.values(result.builds[fischl]!).filter(Boolean)).toHaveLength(
+      5
+    )
+  })
+
   it('fills every slot when a piece qualifies, and leaves a kept member’s empty slot as it is', async () => {
     const { database, teamId, piece, settings } = erTeam()
     settings(fischl, { sands, sets: false })
@@ -1082,11 +1163,17 @@ describe('hand-checked limits: Sucrose shares her EM, Xiangling kept', () => {
       solve: bruteForce,
       maxRounds: 4,
     })!
-    const { setRuleShortfalls } = createRunFailures(setup, {
-      database,
-      isCancelled: () => false,
-      teamOpt,
-    })
+    const run = { database, isCancelled: () => false, maxRounds: 4, teamOpt }
+    const { setRuleShortfalls } = createRunFailures(
+      setup,
+      createTeamSteps(setup, {
+        ...run,
+        teamId,
+        gender: 'F',
+        onStep: undefined,
+      }),
+      run
+    )
     // (she starts in her Gladiator's Finale: outside her set rules, Xiangling at 207.9 EM)
     const { artsIn, keepsSetRules, order, state } = setup
     expect(keepsSetRules(sucrose, artsIn(state, sucrose))).toBe(false)

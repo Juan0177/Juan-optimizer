@@ -5,6 +5,7 @@ import {
   type NormalHit,
   normalString,
   pausedBy,
+  rotationBuffsOf,
   templateJump,
   turretParticles,
   turretReady,
@@ -177,6 +178,7 @@ export const kit = defineKit({
   characterKey: 'Chiori',
   element: 'geo',
   source: `${GCSIM}/chiori`,
+  simOnlyBuffs: rotationBuffsOf('Chiori', { a4Construct: 0 }),
   init: (): ChioriState => ({
     particles: new Map(),
     windowSeq: 0,

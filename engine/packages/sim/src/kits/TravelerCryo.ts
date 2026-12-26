@@ -6,6 +6,7 @@ import {
   KQMSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   withHitlag,
 } from './common'
 
@@ -82,6 +83,7 @@ export const kit = defineKit({
   characterKey: 'TravelerCryo',
   element: 'cryo',
   source: `${KQMSIM}/traveler/common/cryo`,
+  simOnlyBuffs: rotationBuffsOf('TravelerCryo', { c2ActiveStellar: 2 }),
   init: (): CryoState => ({
     c1Ready: -1,
     frostglow: 0,

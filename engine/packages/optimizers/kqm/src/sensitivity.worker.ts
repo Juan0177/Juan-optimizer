@@ -6,14 +6,15 @@ import type {
 } from './sensitivityClient'
 import { sensitivityJobs } from './sensitivityJobs'
 
-self.onmessage = ({ data }: MessageEvent<SensitivityRequest>) => {
+self.onmessage = async ({ data }: MessageEvent<SensitivityRequest>) => {
   const post = (response: SensitivityResponse) => self.postMessage(response)
   try {
     const { dbIndex, entries } = data.snapshot
     const database = new ArtCharDatabase(dbIndex, new SandboxStorage(entries))
     const table = sensitivityJobs(database, data.args)
     post({ base: table.base })
-    data.jobs.forEach((job, index) => post({ index, totals: table.run(job) }))
+    for (const [index, job] of data.jobs.entries())
+      post({ index, totals: await table.run(job) })
     post({ done: true })
   } catch (error) {
     post({ error: String((error as Error)?.message ?? error) })

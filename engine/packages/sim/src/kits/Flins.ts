@@ -5,6 +5,7 @@ import {
   type NormalHit,
   normalString,
   particleMarker,
+  rotationBuffsOf,
   templateJump,
 } from './common'
 
@@ -78,6 +79,7 @@ export const kit = defineKit({
   moonsign: 1,
   element: 'electro',
   source: `${GCSIM}/flins`,
+  simOnlyBuffs: rotationBuffsOf('Flins', { c2AfterElectro: 2 }),
   init: (): FlinsState => ({
     flame: false,
     flameEnd: -1,

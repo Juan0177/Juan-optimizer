@@ -186,6 +186,7 @@ export function HeaderDisplay({
   return (
     <>
       <CardHeaderCustom
+        className="sheet-header"
         avatar={icon}
         title={displayTitle}
         action={action}

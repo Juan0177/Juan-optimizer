@@ -272,7 +272,8 @@
     "shared_other": "Altre {{count}} squadre usano questa configurazione: ciò che cambi qui cambia anche lì.",
     "title": "Configurazione",
     "unused": "Non usata da nessuna squadra",
-    "used": "Configurazione usata da questa squadra"
+    "used": "Configurazione usata da questa squadra",
+    "settings": "Impostazioni della configurazione…"
   },
   "teamOpt": {
     "kqm": {
@@ -1937,7 +1938,7 @@
       "keepNeedsOriginal": "Esegui prima l'originale: questa versione prende il gear dei compagni dal suo risultato.",
       "requirementsUnmetWhy": "La ricerca usa i set, le statistiche principali, i livelli dei manufatti e le armi ammessi. Per cambiare un minimo manuale, apri la scheda Ottimizza del membro.",
       "requirementsUnmet": "La ricerca non ha trovato una build che rispetti i minimi per",
-      "automaticErShortfall": "L'ER automatica prende l'obiettivo dal calcolatore di ER della squadra: la rotazione, la cadenza di ogni Tripudio e le armi della squadra. Per impostare invece dei minimi tuoi, passa i requisiti di ER a Manuale in Ottimizza l'equipaggiamento.",
+      "automaticErShortfall": "L'ER automatica calcola questo obiettivo dalla tua rotazione: quello che serve a ogni Tripudio ogni volta che lo usi. Per abbassarlo, usa quel Tripudio una rotazione sì e una no (scritto Q?), aggiungi Abilità che generano più particelle, oppure passa i requisiti di ER a Manuale in Ottimizza l'equipaggiamento.",
       "gear": "Ottimizza l'equipaggiamento",
       "resetSetup": "Annulla le modifiche",
       "setupSaved": "Le impostazioni si salvano mentre le modifichi.",
@@ -1968,7 +1969,9 @@
       "soFar": "DPS finora",
       "found": "Migliori build trovate",
       "calculating": "Calcolo del DPS",
-      "calculated": "DPS calcolato"
+      "calculated": "DPS calcolato",
+      "noArtifacts": "Nessun manufatto libero {{levels}} per {{name}}.",
+      "slotCrowded": "{{slots}}: solo {{count}} {{levels}} per {{members}} membri."
     },
     "runDialog": {
       "anyMain": "Qualsiasi",
@@ -2038,7 +2041,10 @@
       "infoKqmStandard": "Ogni cella: il danno della rotazione della squadra con quella sola modifica alla build KQM di quel membro, rispetto alle build qui sopra (stessa rotazione, buff e armi). Un roll è un roll dello standard di manufatti del membro (medio, il più alto per Perfetto; 0,8 su un pezzo 4★); talenti e livelli salgono da quelli di KQM.",
       "substatsKqm": "+1 roll di statistica secondaria KQM",
       "bestLabel": "Il miglior passo successivo",
-      "bestRoll": "+1 roll di {{stat}} su"
+      "bestRoll": "+1 roll di {{stat}} su",
+      "artifactTier": "Livello dei manufatti",
+      "infoKqmStandards": "Ogni cella: il danno della rotazione della squadra con quella sola modifica alla build KQM di quel membro, rispetto alle build qui sopra (stessa rotazione, buff e armi). Un roll è uno dei roll dello standard dei manufatti del membro (uno medio, il più alto per Perfetto; 0,8 di esso su un pezzo da 4★); talenti e livelli salgono da quelli KQM. Un livello dei manufatti mantiene arma e set, con statistiche principali e roll ritrovati a quel livello (i roll vanno prima alla Ricarica energia mancante); «tutti» è ognuno con un livello più basso portato a quello insieme.",
+      "standardAll": "tutti {{gain}}"
     },
     "short": {
       "eleMas": "ME",
@@ -2131,7 +2137,17 @@
         "afterBurst": "Dopo un Tripudio",
         "cue": "Su un tempo di recupero o un indicatore",
         "hold": "Abilità prolungata, più a lungo"
-      }
+      },
+      "opener": "Solo prima rotazione (l'apertura)",
+      "openerIn": "Conteggiata",
+      "openerInAlone": "È la prima rotazione: conta solo lei",
+      "openerInTip": "È la prima delle {{count}}",
+      "openerOut": "Non conteggiata",
+      "openerOutTip": "Giocata prima dell'inizio come preparazione: i suoi tempi di recupero, le evocazioni e le aure restano",
+      "openerSteady": "Non conteggiata: giocata una volta prima di loro, per prepararle.",
+      "rotationsCounted": "Rotazioni conteggiate",
+      "withOpener": "apertura conteggiata",
+      "withoutOpener": "apertura non conteggiata"
     },
     "title": "Ottimizza squadra",
     "transfer": {
@@ -2353,7 +2369,10 @@
       "currentStaleTip": "Con le tue build attuali (il risultato sotto viene da impostazioni precedenti)",
       "teamDps": "DPS della squadra",
       "equippedBaseline": "Equipaggiate: {{dps}} DPS ({{dmg}})",
-      "dmgShort": "DAN"
+      "dmgShort": "DAN",
+      "foundDps": "DPS trovato",
+      "pickedDps": "DPS con le tue scelte",
+      "wornTip": "Con l'equipaggiamento che la squadra ha ora, come nella sua pagina Squadra"
     },
     "hitMode": {
       "avgHit": "Medio",
@@ -2670,7 +2689,29 @@
       "usedDps": "{{dps}} DPS, come li ha elencati la ricerca.",
       "usedGenerate": "Genera le build per vedere il suo DPS con le impostazioni attuali.",
       "usedWithBuilds": "Rotazione e sue build in uso",
-      "vsBefore": "contro {{dps}} DPS · la tua di prima"
+      "vsBefore": "contro {{dps}} DPS · la tua di prima",
+      "bestAppearHere": "Le rotazioni migliori compaiono qui man mano che vengono trovate.",
+      "lastRun": "Ultima ricerca · {{dps}} DPS",
+      "lastRunOnly": "Ultima ricerca",
+      "mainDps": "DPS principale",
+      "mainDpsTip": "{{name}} attacca in campo, gli altri fanno da supporto",
+      "noneBetter": "Nessuna batte la tua.",
+      "notUsed": "Con l'equipaggiamento e le impostazioni che la squadra ha ora, niente di quella rotazione si può giocare, quindi resta in uso la tua. Aprila nell'editor per vedere cosa la blocca, oppure cerca di nuovo.",
+      "scope": "Cerca",
+      "scopeAny": "Qualsiasi rotazione",
+      "scopeAnyTip": "Tutto quello che la squadra può giocare, compresa la tua",
+      "scopeYours": "Ritocca la tua",
+      "scopeYoursTip": "Lo schema della tua rotazione resta: cambia solo quello che spunti qui sotto",
+      "stepKqmFirst": "Trova le build KQM da cui partire",
+      "stepKqmYours": "Trova le build KQM per la tua rotazione",
+      "stepTeamFirst": "Trova le build dal tuo inventario da cui partire",
+      "stepTeamYours": "Trova le build dal tuo inventario per la tua rotazione",
+      "stepTries": "Gioca migliaia di rotazioni con {{name}} in campo, proseguendo da quella che guadagna di più",
+      "stoppedEmpty": "Fermata prima di trovare una rotazione.",
+      "vsYours": "contro {{dps}} DPS · la tua",
+      "whatItDoes": "Cosa fa",
+      "withKqmBuilds": "Con le proprie build KQM",
+      "withTeamBuilds": "Con le proprie build dal tuo inventario"
     },
     "versions": {
       "cancel": "Annulla",
@@ -2821,7 +2862,8 @@
       "teamBuffs": "Buff: {{list}}",
       "memberBuffs": "{{name}}: {{list}}",
       "ping": "Ping {{ms}} ms",
-      "playerSkill": "Abilità del giocatore: {{skill}}"
+      "playerSkill": "Abilità del giocatore: {{skill}}",
+      "rename": "Rinomina"
     },
     "inspect": {
       "byPieces": "Pezzi",
@@ -3200,7 +3242,49 @@
       "energyNote": "Energia mostrata: ogni Tripudio aspetta la sua Energia (calcolatore di ER nel tempo), quindi una rotazione può durare più di quanto scritto."
     },
     "copyKqmRotationStartTip": "Ottimizza squadra usa una rotazione sua. Puoi copiarci la rotazione di KQM Theorycrafting.",
-    "copiedFromKqm": "Rotazione copiata da KQM Theorycrafting"
+    "copiedFromKqm": "Rotazione copiata da KQM Theorycrafting",
+    "problem": {
+      "againWith": "Cerca di nuovo con",
+      "allowedSets": "Consentiti con 4 pezzi: solo {{sets}}.",
+      "anyLevel": "manufatti di qualsiasi livello",
+      "byExclusion": "esclusi",
+      "byLevel": "livello",
+      "byMainStat": "statistica principale",
+      "byWearer": "indossati da altri",
+      "excluded_one": "{{count}} escluso",
+      "excluded_other": "{{count}} esclusi",
+      "feedback": "Invia feedback",
+      "fromLevel": "manufatti da +{{level}}",
+      "leftOut": "Manufatti lasciati fuori: {{reasons}}.",
+      "level": "{{count}} sotto +{{level}}",
+      "levels": "{{count}} non tra +{{low}} e +{{high}}",
+      "load": "Una parte del sito non si è caricata",
+      "loadWhy": "La connessione si è interrotta, oppure il sito è stato aggiornato da quando l'hai aperto. Ricarica la pagina: squadre e impostazioni sono salvate.",
+      "mainStat_one": "{{count}} con una statistica principale non spuntata",
+      "mainStat_other": "{{count}} con una statistica principale non spuntata",
+      "memory": "Il browser ha esaurito la memoria",
+      "memoryWhy": "Chiudi altre schede o programmi, poi riprova.",
+      "missing": "Anche con i manufatti di tutti gli altri personaggi e ogni livello consentito, alla squadra mancano ancora: {{pieces}}.",
+      "missingAdd": "Aggiungi manufatti all'inventario, oppure tieni le build dei membri che non ne hanno bisogno di nuovi.",
+      "missingTick": "Spunta più statistiche principali nelle schede Ottimizza dei membri, usa di nuovo i manufatti esclusi oppure aggiungi manufatti.",
+      "noRotation": "Nessuna rotazione da cui partire",
+      "noRotationWhy": "La ricerca non è riuscita a trovare una prima rotazione per questa squadra. Scrivine una tu, poi cerca di nuovo.",
+      "openMember": "Apri la scheda Ottimizza di {{name}}",
+      "other": "Qualcosa è andato storto da parte nostra",
+      "otherWhy": "Non dipende dai tuoi manufatti o dalle impostazioni. Riprova e, se succede di nuovo, invia un feedback: quello che è successo viene allegato.",
+      "others": "manufatti degli altri personaggi",
+      "reload": "Ricarica la pagina",
+      "requirements": "Un minimo è irraggiungibile",
+      "retry": "Riprova",
+      "sets": "I set consentiti non si possono indossare",
+      "settings": "Un'impostazione va cambiata",
+      "severalFor": "{{count}} per più di un motivo ({{reasons}})",
+      "slots": "Manufatti insufficienti per la squadra",
+      "unplayable": "Questa rotazione non si può giocare",
+      "unplayableWhy": "Nessuna delle sue azioni si è potuta giocare. Guarda gli avvisi sotto la rotazione per sapere cosa correggere.",
+      "worn_one": "{{count}} indossato da personaggi fuori dalla squadra",
+      "worn_other": "{{count}} indossati da personaggi fuori dalla squadra"
+    }
   },
   "tcNoOptimize": {
     "back": "Torna a {{name}}",
@@ -3842,6 +3926,19 @@
     "useKqmHint": "Usala per vedere il DPS della squadra con le build che ha ora.",
     "usesKqm": "La squadra ora gioca la sua rotazione KQM",
     "writeAnother": "Scrivine un'altra",
-    "writeRotation": "Scrivi una rotazione"
+    "writeRotation": "Scrivi una rotazione",
+    "buffFromReaction": "Reazione",
+    "buffFromResonance": "Risonanza elementale",
+    "buffsUnusedTip": "Nessuno dei suoi colpi usa questi:",
+    "everyTalentDmg": "DANNI di attacco normale, caricato, in picchiata, Abilità e Tripudio",
+    "membersInfoSwitches": "I buff che ogni personaggio dà alla squadra sono elencati sotto di lui. Cambiarne uno lo cambia nella scheda Ottimizza di ogni membro. Finché non lo fai, segue la tua rotazione.",
+    "onFieldTip": "Il primo della squadra. Gli interruttori qui mostrano i buff come li ha questo personaggio. Per gli attacchi inseriti a mano in Ottimizza squadra, è quello in campo.",
+    "onlyFor": "Solo per {{names}}",
+    "resetSwitches_one": "Ripristina {{count}} impostato a mano",
+    "resetSwitches_other": "Ripristina {{count}} impostati a mano",
+    "stateDiffers": "Non è uguale per ogni membro",
+    "switchesHint": "Ottimizza squadra li ignora e calcola i tempi di ogni buff dalla tua rotazione, quindi i suoi risultati sono più precisi. Usalo per equipaggiare tutta la squadra.",
+    "switchesTitle": "Gli interruttori dei buff qui valgono solo per Ottimizza del singolo personaggio",
+    "toFieldTip": "Scambia di posto con il primo membro"
   }
 }

@@ -7,6 +7,7 @@ import {
   type NormalHit,
   normalString,
   renewedBuff,
+  rotationBuffsOf,
   templateJump,
   warnGroundPlunge,
   withHitlag,
@@ -118,6 +119,14 @@ export const kit = defineKit({
   characterKey: 'KaedeharaKazuha',
   element: 'anemo',
   source: `${GCSIM}/kazuha`,
+  simOnlyBuffs: rotationBuffsOf('KaedeharaKazuha', {
+    swirlpyro: 0,
+    swirlhydro: 0,
+    swirlelectro: 0,
+    swirlcryo: 0,
+    skillAbsorption: 0,
+    burstAbsorption: 0,
+  }),
   init: (): KazuhaState => ({ skillEpoch: 0 }),
   act(ctx, s: KazuhaState, action, previous) {
     const c = ctx.constellation('KaedeharaKazuha')

@@ -51,7 +51,7 @@ function setup() {
       },
     } as never)
   const names = (
-    sortType: 'name' | 'lastEdit' | 'teamOptDps' | 'currentDps',
+    sortType: 'name' | 'lastEdit' | 'teamOptDps' | 'currentDps' | 'kqmDps',
     asc = false
   ) =>
     sortTeamIds(database, database.teams.keys, sortType, asc).map(
@@ -132,6 +132,32 @@ describe('Teams page: sort by Team optimize’s last result', () => {
     expect(names('currentDps')).toEqual(['short', 'high', 'low', ...rest])
     expect(names('currentDps', true)).toEqual(['low', 'high', 'short', ...rest])
     expect(names('teamOptDps').slice(0, 2)).toEqual(['low', 'only a result'])
+  })
+
+  it('sorts by the last KQM run’s DPS on its own, teams without one last', () => {
+    const { database, add, run, names } = setup()
+    const kqm = (id: string, total: number, keys = members, time?: number) =>
+      database.teamKqmResults.setSummary(id, {
+        savedAt: 1,
+        total,
+        rotationTime: time,
+        members: keys,
+        memberTotals: {},
+        gear: {},
+        settings: '',
+        rotation: '',
+      })
+    const low = add('low')
+    kqm(low, 2_000_000, members, 20)
+    kqm(add('high'), 3_000_000, members, 20)
+    kqm(add('short'), 2_500_000, members, 10)
+    kqm(add('other members'), 9_000_000, ['Mitya', 'Danica'], 20)
+    kqm(add('damage only'), 9_000_000)
+    run(add('only a result'), 9_000_000)
+    run(low, 9_000_000)
+    const rest = ['damage only', 'only a result', 'other members']
+    expect(names('kqmDps')).toEqual(['short', 'high', 'low', ...rest])
+    expect(names('kqmDps', true)).toEqual(['low', 'high', 'short', ...rest])
   })
 
   it('leaves the given list as it was', () => {

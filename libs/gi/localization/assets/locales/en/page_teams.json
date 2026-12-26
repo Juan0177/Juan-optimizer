@@ -19,6 +19,7 @@
   },
   "card": {
     "addMember": "Add a member",
+    "rename": "Rename",
     "openMember": "Open {{name}} in {{team}}",
     "level": "Lv. {{level}}",
     "levelLabel": "Level",
