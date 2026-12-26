@@ -5,6 +5,7 @@ import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type { CandidateTeam } from '../candidateTeam'
 import { memberSource } from '../memberSource'
 import type { BestTeamRow } from '../searchRows'
+import { farShort } from '../uncharged'
 import type { TimedTeam } from './types'
 
 export interface OwnedWeapon {
@@ -51,7 +52,7 @@ export const timedTeam = (
   gear: gearIds(row).worn,
   seconds,
   full,
-  erShort: row.erShort.length > 0,
+  erShort: farShort(row),
   unowned,
 })
 

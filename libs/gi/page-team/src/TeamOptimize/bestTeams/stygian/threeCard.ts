@@ -16,6 +16,7 @@ import {
 import { characterName } from '../characterName'
 import { isMine } from '../memberSource'
 import { rollChoiceStandard } from '../rollChoice'
+import { skippedMembers } from '../uncharged'
 import { difficultyName } from './difficultyName'
 import { hpOverDps } from './season'
 import { overBy, timeText, totalText } from './timeText'
@@ -87,6 +88,13 @@ export function threeCardData({
               : 'bestTeams.readyRotation'
           ),
         ].join(' · '),
+        ...(row.skipped && {
+          skipped: t('bestTeams.card.skipped', {
+            names: skippedMembers(row)
+              .map((k) => characterName(t, k, gender))
+              .join(', '),
+          }),
+        }),
         warning: row.erShort.length
           ? t('bestTeams.card.erShort', {
               names: row.erShort

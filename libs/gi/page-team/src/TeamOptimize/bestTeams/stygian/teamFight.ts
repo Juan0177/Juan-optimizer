@@ -15,6 +15,7 @@ import type { RunAttackState } from '@genshin-optimizer/engine/team'
 import {
   ENEMY_HP_CONDITIONS,
   enemyHpStates,
+  kqmBurstEvery,
   parseFrameData,
   parseTiming,
   teamOptMembers,
@@ -65,7 +66,7 @@ interface PlayedRow {
 async function playRow({
   setting: { work, gender, i18n },
   team: { teamId, teamOpt },
-  row: { result, rotation, timing },
+  row: { result, rotation, timing, skipped },
   isCancelled = () => false,
 }: RowFight): Promise<PlayedRow | undefined> {
   const { played, builds } = result
@@ -90,11 +91,13 @@ async function playRow({
       // optimize times, up to 1.2% too fast)
       calculation: overrides,
       buildConditionals: overrides,
+      ...(skipped && { burstEvery: kqmBurstEvery(teamOpt.kqm) }),
     },
     isCancelled,
     yieldToPage,
     // juanlab: the first rotation without Bursts from no Energy, only on this page
-    true
+    true,
+    skipped?.late
   )
   if (!applications || isCancelled()) return undefined
 

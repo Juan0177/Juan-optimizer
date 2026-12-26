@@ -7,6 +7,7 @@ import {
 import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
 import type { BurstEvery, KqmReplayInput } from '@genshin-optimizer/engine/team'
 import {
+  kqmBurstEvery,
   measuredEnergyAsync,
   parseTiming,
   simTeamOf,
@@ -58,6 +59,8 @@ import {
 import { passAdded } from './ownedCharacters'
 import type { ChosenRotation } from './rotationFor'
 import { playedLoadout, savedLoadout } from './savedLoadout'
+import type { SkippedBursts } from './uncharged'
+import { withoutFirstBursts } from './uncharged'
 import type { WeaponSettings } from './weaponSettings'
 
 /** What every team of a search shares */
@@ -81,6 +84,8 @@ export interface SearchSetting {
   enemy?: TeamEnemy
   /** Weapons (ids) no TC member is dealt, and pieces no build is made of */
   taken?: ReadonlySet<string>
+  /** Whether a member short of Energy leaves its Bursts out rather than being marked (Stygian Onslaught) */
+  skipUncharged?: boolean
   gender: GenderKey
   i18n: i18n
 }
@@ -98,6 +103,8 @@ export interface CandidateTeam {
   switchesFrom: Partial<Record<CharacterKey, string>>
   /** The rotation's saved timing (JSON; '': none), of the written one only */
   timing: string
+  /** The Bursts left out for want of Energy */
+  skipped?: SkippedBursts
   /** Opens a player of its rotation, for one run (`playedSamples`) */
   player: (stage: 'estimate' | 'full') => {
     replay: ReturnType<typeof playerOf>['replay']
@@ -314,7 +321,8 @@ function playerOf(
   teamOpt: TeamOpt,
   rotation: { text: string; opener: string; timing: RotationTimingSettings },
   burstEvery: BurstEvery | undefined,
-  samples: number | undefined
+  samples: number | undefined,
+  late: readonly CharacterKey[] = []
 ) {
   const player = kqmBackgroundReplayOf(
     work,
@@ -331,12 +339,16 @@ function playerOf(
   }
   const { replay } = player
   return {
-    replay: (input: KqmReplayInput) =>
-      replay({
+    replay: async (input: KqmReplayInput) => {
+      const played = await replay({
         ...input,
         ...(burstEvery && { burstEvery }),
         ...(samples && { samples }),
-      }),
+      })
+      return played?.energy && late.length
+        ? { ...played, energy: withoutFirstBursts(played.energy, late) }
+        : played
+    },
     close: () => player.close(),
   }
 }
@@ -437,6 +449,7 @@ export type NoTeam = 'conflicts' | 'noWeapon' | 'noPieces'
  * A candidate team in the copy: its real members on the build `teamSources` picks, its enemy
  * (unless one is given), switches and extra buffs the open tab's, its Energy Recharge worked out from
  * its own rotation. Those to be built of the free pieces are, for this rotation.
+ * `skipped`: the Bursts its members leave out for want of Energy.
  * `allOwn`: everyone as they are, whatever they wear (to read the main's Energy Recharge)
  */
 export async function prepareTeam(
@@ -444,7 +457,8 @@ export async function prepareTeam(
   members: readonly CharacterKey[],
   rotation: Pick<ChosenRotation, 'kind' | 'text' | 'opener'>,
   allOwn = false,
-  isCancelled?: () => boolean
+  isCancelled?: () => boolean,
+  skipped?: SkippedBursts
 ): Promise<CandidateTeam | NoTeam> {
   const { snapshot, work, openTeamId, kqmTab } = setting
   const sources = allOwn
@@ -496,7 +510,7 @@ export async function prepareTeam(
           tabBurstEvery(snapshot, openTeamId, kqmTab)?.[k] ?? 1,
         ])
       )
-    : undefined
+    : skipped?.every
   const played = {
     text: rotation.text,
     opener: rotation.opener,
@@ -509,7 +523,8 @@ export async function prepareTeam(
       teamOpt,
       played,
       undefined,
-      playedSamples(tc, 'estimate')
+      playedSamples(tc, 'estimate'),
+      skipped?.late
     )
     try {
       return await withRotation(
@@ -561,14 +576,17 @@ export async function prepareTeam(
       })
     ),
     timing,
+    ...(skipped && { skipped }),
     player: (stage) =>
       playerOf(
         setting,
         teamId,
         ready,
         played,
-        cadence,
-        playedSamples(tc, stage)
+        // (with some set, the others' as measured: a play is at one cadence for all)
+        skipped ? { ...kqmBurstEvery(ready.kqm), ...skipped.every } : cadence,
+        playedSamples(tc, stage),
+        skipped?.late
       ),
   }
 }

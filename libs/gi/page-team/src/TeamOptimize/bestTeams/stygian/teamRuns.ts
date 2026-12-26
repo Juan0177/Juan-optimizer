@@ -9,6 +9,7 @@ import type { CandidateTeam, SearchSetting } from '../candidateTeam'
 import type { Stage } from '../searchClock'
 import type { BestTeamRow } from '../searchRows'
 import type { Candidate, createTeamRunner, RunOutcome } from '../teamRunner'
+import { farShort } from '../uncharged'
 import { fastestBuild, resMatters } from './fastestBuild'
 import type { PlayClass } from './season'
 import { bossEnemy, canFreeze, neutralEnemy, playClasses } from './season'
@@ -182,7 +183,7 @@ export function createTeamRuns({
       return {
         team: {
           ...timedTeam(runs[0]!.row, seconds, full, unowned),
-          erShort: runs.some((r) => r.row.erShort.length),
+          erShort: runs.some((r) => farShort(r.row)),
         },
         made,
       }

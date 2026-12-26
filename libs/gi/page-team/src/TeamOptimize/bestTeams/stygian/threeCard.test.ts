@@ -77,6 +77,14 @@ describe('the picture of the three teams', () => {
     expect(total?.time).toBe('4:47')
     expect(rows.map((r) => !!r.signal)).toEqual([false, false, true])
     expect(rows[0]!.boss.icon).toBeTruthy()
+    expect(rows[0]!.skipped).toBeUndefined()
+    const { rows: skipping } = cardOf([
+      rowOf(1014061, {
+        row: { ...team, skipped: { every: { Yelan: 2 }, late: ['Zhongli'] } },
+        seconds: 92,
+      }),
+    ])
+    expect(skipping[0]!.skipped).toMatch(/Yelan, .*Zhongli/)
     expect(rows[0]!.note).toContain('stygian.full')
     expect(rows[1]!.note).toContain('stygian.estimate')
     expect(rows[0]!.warning).toContain('Yelan')

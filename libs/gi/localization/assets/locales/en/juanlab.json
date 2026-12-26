@@ -149,6 +149,12 @@
             "items": [
               "In adapted rotations **Xianyun** now plunges too, which is where her particles come from: she used to be asked for up to 660% Energy Recharge, and stays under 300% in our trials now. 20 more characters, Diona, Kokomi, Lisa and Layla among them, now play their usual part instead of a generic one."
             ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "In **Stygian Onslaught**, a character without the Energy for their Burst skips it, and the time against the boss takes it into account: it used to be too optimistic. Beside the team you read, for example, “Burst every 2 rotations”. When less than 10% of the Energy Recharge needed is missing, the Burst stays and only the warning is shown."
+            ]
           }
         ]
       },
@@ -2892,7 +2898,8 @@
       "considered": "Characters considered ({{n}})",
       "shown": "in the top {{n}}",
       "chosen": "constellation chosen",
-      "leftOut": "left out"
+      "leftOut": "left out",
+      "skipped": "Fewer Bursts: {{names}}"
     },
     "ownBuild": "own build",
     "title": "Find the best teams",
@@ -2939,6 +2946,9 @@
     "buildTip": "Its real build, unchanged",
     "erShort": "{{name}} is below the Energy Recharge needed",
     "er": "ER {{value}}% ({{needed}}% needed)",
+    "skipEvery": "{{name}}: Burst every {{n}} rotations",
+    "skipLate": "{{name}}: first Burst from the third rotation",
+    "skipTip": "Not enough Energy to use it sooner: it is skipped and the next character plays",
     "stale": "Recalculate",
     "bestOfTried": "The best of the {{n}} teams tried",
     "fewer": "Only {{n}} valid teams: {{noRotation}} with no rotation, {{conflicts}} sharing pieces, {{failed}} not calculated",

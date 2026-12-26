@@ -238,6 +238,7 @@ export async function findThreeTeams({
       constellations,
       mode,
       weapons,
+      skipUncharged: true,
       gender,
       i18n,
     },
