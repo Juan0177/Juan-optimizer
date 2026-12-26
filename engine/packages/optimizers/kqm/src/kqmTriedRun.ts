@@ -17,6 +17,7 @@ export interface KqmTriedArgs
     | 'teamOpt'
     | 'attackStates'
     | 'isCancelled'
+    | 'keepWorkers'
   > {
   rotation: Omit<Parameters<typeof backgroundKqmReplay>[0], 'members'>
   /** Members whose Burst cadence is set by hand: played so, the rest measured */

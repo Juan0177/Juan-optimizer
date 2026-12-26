@@ -96,7 +96,7 @@ function* rotationSampleRuns(
   let noticed = false
   // (a reset noticed in the first `count`: as many again, until its chances come out)
   const batches = resets ? Math.ceil(RESET_SAMPLES / count) : 1
-  const { batch: only } = options
+  const { batch: only, firstOnly } = options
   for (let batch = 0; batch < batches; batch++) {
     if (only === undefined ? batch && !noticed : batch !== only) continue
     const own = seed + batch * 0x1f123bb5
@@ -110,6 +110,7 @@ function* rotationSampleRuns(
         return pick(chances)
       }
       samples.push(simulateRotation({ ...options, random, pickReset }))
+      if (firstOnly) return [{ probability: 1, result: samples[0] }]
     }
   }
   if (noticed) samples[0] = { ...samples[0], resetsCame: true }

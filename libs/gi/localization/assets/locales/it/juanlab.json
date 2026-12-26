@@ -141,6 +141,38 @@
     "entries": [
       {
         "date": "2026-12-26",
+        "title": "Aggiornamento a Stellar Optimizer 1.117.6",
+        "summary": "Cerca rotazioni trova build e rotazioni migliori prima, gioca il turno di ogni personaggio e non propone più affondi impossibili da terra.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Cerca rotazioni** parte dai turni del DPS principale con la sua **Abilità ogni volta che è di nuovo pronta**, come la gioca il suo kit nella squadra (anche le Abilità che si caricano con i colpi o con l'elemento di un compagno).",
+              "Le Abilità che saltano (Gaming, Kazuha, Xianyun) vengono scritte con il loro **affondo**, e Nilou con i passi della danza; nelle squadre da affondi un DPS da mischia senza modello parte da un turno di affondi.",
+              "La ricerca cambia anche **dentro le combo ripetute** (Abilità o Tripudio in un altro punto, uno in più o in meno, più o meno colpi prima) e tiene la migliore rotazione per ogni modo di usare il Tripudio del DPS principale."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "La ricerca usa **tutto il tempo** che le dai: quando nessun cambio promette più niente prova quelli rimasti (prima si fermava fino al 2% sotto).",
+              "Il costo della Ricarica energia per le build KQM si calcola molto più in fretta (da 0,5 a 0,1 s di pagina bloccata per ogni gruppo di build) e la pagina resta libera mentre la ricerca prepara da dove partire.",
+              "I worker dell'ottimizzatore KQM restano pronti tra una ricerca e l'altra, e i risultati arrivano man mano invece che in ordine: meno calcoli e thread meno fermi.",
+              "Un Tripudio saltato ogni due rotazioni viene sostituito subito con quello che si gioca al suo posto, invece di lasciare il combattimento fermo."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "La ricerca delle rotazioni non propone più **affondi da terra** che nel gioco non si possono fare (Varesa, Gaming, Kazuha, Xiao).",
+              "Il DPS di una squadra nella pagina Squadre vale solo per le impostazioni con cui è stato calcolato.",
+              "L'Abilità facoltativa nel Colpo da maestro di Lohen aspetta che la sua Gioia sia piena, e la sequenza di Attacchi normali di Klee ha la lunghezza giusta."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Aggiornamento a Stellar Optimizer 1.117.4",
         "summary": "Cerca rotazioni elenca ogni rotazione con le sue build e la sua prima rotazione, e Usa porta anche le build. La pagina non si blocca più quando il browser la traduce.",
         "sections": [

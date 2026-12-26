@@ -8,28 +8,14 @@ import { rotationDiagnostics } from './rotationDiagnostics'
 import { withinKinds } from './rotationDiversity'
 import type { RotationEditKinds } from './rotationEdits'
 import { keepsPlayable, rotationEdits } from './rotationEdits'
-import { macroEdits } from './rotationMacroEdits'
+import { burstFillers, macroEdits } from './rotationMacroEdits'
 import { changesTo } from './rotationMerge'
 import { mesoEdits } from './rotationMesoEdits'
+import { partMoves } from './rotationPartMoves'
 import type { ErPrice } from './rotationSearchEr'
 import type { RotationParts } from './rotationStarts'
-import { partMoves } from './rotationStarts'
-import { repeatOf } from './rotationWordParts'
-
-/** What a word plays, to tell sorts of changes apart */
-const WORD_SORTS: readonly [RegExp, string][] = [
-  [/^N\d/i, 'N'],
-  [/^(CA|C\d*F?)(?![a-z])/i, 'CA'],
-  [/^[th]?E(?![a-z])/i, 'E'],
-  [/^Q(?![a-z])/i, 'Q'],
-  [/^[DJ](?![a-z])/i, 'D'],
-  [/^[HL]?P(?![a-z])/i, 'P'],
-  [/^W\d/i, 'W'],
-]
-const wordSort = (word: string) =>
-  repeatOf(word)
-    ? 'group'
-    : (WORD_SORTS.find(([start]) => start.test(word))?.[1] ?? 'other')
+import { wordSort } from './rotationWordParts'
+import { wovenEdits } from './rotationWovenEdits'
 
 const sameWords = (a: RotationWordStep, b: RotationWordStep) =>
   a === b ||
@@ -76,7 +62,7 @@ export function moveSort(
         ? `${whose} +${wordSort(put)}`
         : put === undefined
           ? `${whose} -${wordSort(gone)}`
-          : `${whose} ${wordSort(gone)}`,
+          : `${whose} ${wordSort(/\//.test(put) ? put : gone)}`,
   }
 }
 
@@ -99,8 +85,8 @@ export interface MoveSettings {
 
 /**
  * Every rotation one change away from a played one: a word or a step changed (`rotationEdits`),
- * what its play suggests (`macroEdits`), the main DPS's compound changes (`mesoEdits`) and a whole
- * visit played another way (`partMoves`)
+ * what its play suggests (`macroEdits`), the main DPS's compound changes (`mesoEdits`), what is
+ * changed inside a repeated combo (`wovenEdits`) and a whole visit played another way (`partMoves`)
  */
 export function rotationMoves(
   steps: readonly RotationWordStep[],
@@ -121,7 +107,13 @@ export function rotationMoves(
   const diagnosed = rotationDiagnostics(score, { funded, prices })
   const larger = [
     ...(diagnosed
-      ? macroEdits(steps, { ...diagnosed, carry: main }, kinds, fixedCadence)
+      ? macroEdits(
+          steps,
+          { ...diagnosed, carry: main },
+          kinds,
+          fixedCadence,
+          burstFillers(vocabulary[main] ?? [])
+        )
       : []),
     ...mesoEdits(steps, { carry: main, members, vocabulary, kinds, plunges }),
   ]
@@ -135,6 +127,7 @@ export function rotationMoves(
     ...larger
       .filter((next) => keepsPlayable(steps, next))
       .map((next) => ({ steps: next, ...moveSort(steps, next, main) })),
+    ...wovenEdits(steps, { main, vocabulary, kinds }),
     ...partMoves(steps, parts).filter(
       (move) =>
         keepsPlayable(steps, move.steps) &&

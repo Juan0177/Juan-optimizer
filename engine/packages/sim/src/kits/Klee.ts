@@ -309,6 +309,8 @@ export const kit = defineKit({
           },
           layered(ctx, {
             normalSequence(length, count) {
+              // (she counts her string herself; its length is told all the same)
+              ctx.normalSequence(length, 0)
               s.normalCounter = (first + count) % length
               return first
             },

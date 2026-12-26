@@ -176,6 +176,15 @@ it('gains Joy from both charged attack hits, so N1 CA N1 CA fills it as in kqmsi
   )
 })
 
+it('leaves an optional special skill out until its Joy is full', () => {
+  const sim = run('Lohen E N1 E? N4 E? W1 -> Fischl N1')
+  expect(sim.optionalSkills?.map((skill) => skill.played)).toEqual([
+    false,
+    true,
+  ])
+  expect(sim.warnings).toEqual([])
+})
+
 it('averages the Hexerei trigger probability without creating extra damage instances', () => {
   const sim = run('Fischl E -> Lohen E N4 E N1 W1')
   expect(sim.warnings).toEqual([])

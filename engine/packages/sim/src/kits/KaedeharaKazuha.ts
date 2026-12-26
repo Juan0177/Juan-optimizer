@@ -8,6 +8,7 @@ import {
   normalString,
   renewedBuff,
   templateJump,
+  warnGroundPlunge,
   withHitlag,
 } from './common'
 
@@ -341,6 +342,7 @@ export const kit = defineKit({
             : { frames: 55, framesInto: { dash: 43, jump: 50, swap: 50 } }
         }
         // no Chihayaburu before it: gcsim's low plunge (no collision)
+        warnGroundPlunge(ctx, 'Kazuha', previous, 'his Skill ("E P")')
         ctx.hit(46, {
           path: ['plunging', 'low'],
           tag: 'plunge',

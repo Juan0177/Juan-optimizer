@@ -10,13 +10,13 @@ import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { expect } from 'vitest'
 import { teamOptMembers } from '../../members'
 import { writtenEnergy } from '../../writtenEnergy'
+import { simulateWrittenWithPlay } from '../../writtenPlay'
 import type { WrittenOptions } from '../../writtenRotation'
 import {
   parseFrameData,
   parseTiming,
   simTeamOf,
   simulateWritten,
-  simulateWrittenWithPlay,
 } from '../../writtenRotation'
 
 /** A template's team at level 90, played as KQM (4 in a row, the last 2) or Team optimize plays it */

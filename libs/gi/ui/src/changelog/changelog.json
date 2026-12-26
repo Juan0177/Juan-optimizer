@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.117.6",
+    "date": "2026-12-26"
+  },
+  {
+    "version": "1.117.5",
+    "date": "2026-12-26",
+    "fixed": [
+      "The rotation search no longer suggests some plunges that can't be done in the game."
+    ]
+  },
+  {
     "version": "1.117.4",
     "date": "2026-12-26"
   },

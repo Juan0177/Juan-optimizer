@@ -1,9 +1,10 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationCandidate, RotationScore } from './rotationCandidate'
 import { samePlay } from './rotationCandidate'
-import type { ClimbPlay, PlayedRotation } from './rotationClimb'
+import type { ClimbPlay, Learned } from './rotationClimb'
 import { RotationClimb } from './rotationClimb'
-import { planKey } from './rotationDiversity'
+import type { PlayedRotation } from './rotationClimbNodes'
+import { burstModeOf, planKey } from './rotationDiversity'
 import { loopKey } from './rotationLoop'
 import type { RotationSearchJob } from './rotationRules'
 import { searchRules } from './rotationRules'
@@ -16,7 +17,7 @@ const OF_ONE_PLAN = 3
 /** …and those of them it checks at every swap time before it ends */
 const CHECKED = 8
 
-/** What a climb is told: plays it gave out, in that order, and what they came to */
+/** What a climb is told: which of the plays it gave out are back, and what they came to */
 export interface ClimbTurn {
   played: { play: ClimbPlay; score?: RotationScore }[]
   /** No more changes: only the plays that check its best rotations */
@@ -46,7 +47,7 @@ export class ClimbSession {
   private readonly onePlan: boolean
   private readonly keys = new WeakMap<
     PlayedRotation['steps'],
-    { loop: string; plan: string }
+    { loop: string; plan: string; bursts: string }
   >()
   /** Its best rotations written from their setup; a rotation written before keeps its start */
   private readonly setupFirst?: SetupFirst
@@ -55,9 +56,9 @@ export class ClimbSession {
   /** The best were checked: what is played now is them written from their setup */
   private ending = false
 
-  constructor(job: RotationSearchJob, line: number) {
+  constructor(job: RotationSearchJob, line: number, learned?: Learned) {
     const { rules, worth, starts } = searchRules(job)
-    this.climb = new RotationClimb(rules, starts)
+    this.climb = new RotationClimb(rules, starts, learned)
     this.worth = worth
     this.line = line
     this.main = job.main
@@ -84,6 +85,11 @@ export class ClimbSession {
     })
     fill()
     return { plays, values, ...(best && { best: this.best() }) }
+  }
+
+  /** What a climb that goes on from it may know (`RotationClimb.learned`) */
+  learned() {
+    return this.climb.learned()
   }
 
   private take(play: ClimbPlay, score: RotationScore | undefined) {
@@ -143,14 +149,23 @@ export class ClimbSession {
       own = {
         loop: loopKey(steps),
         plan: planKey(steps, this.main),
+        bursts: burstModeOf(steps, this.main),
       }
       this.keys.set(steps, own)
     }
     return own
   }
 
+  /** …and the best of each way the main DPS may use its Burst, however far behind */
   private best(): RotationCandidate[] {
-    return this.picked(SHOWN).map((rotation) => ({
+    const picked = this.picked(SHOWN)
+    const seen = new Set(picked.map((own) => this.keysOf(own).bursts))
+    for (const own of this.climb.best()) {
+      if (seen.has(this.keysOf(own).bursts) || !this.funded(own)) continue
+      seen.add(this.keysOf(own).bursts)
+      picked.push(own)
+    }
+    return picked.map((rotation) => ({
       ...rotation.score,
       text: rotation.text,
       estimate: this.estimateOf(rotation),

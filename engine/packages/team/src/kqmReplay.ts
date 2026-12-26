@@ -24,12 +24,9 @@ import {
   tabStartsWithoutEnergy,
 } from './teamEnemy'
 import { writtenEnergy } from './writtenEnergy'
+import { simulateWrittenWithPlay } from './writtenPlay'
 import type { WrittenOptions } from './writtenRotation'
-import {
-  kqmBurstEvery,
-  simTeamOf,
-  simulateWrittenWithPlay,
-} from './writtenRotation'
+import { kqmBurstEvery, simTeamOf } from './writtenRotation'
 
 /** Rotations played for KQM builds, and the last ones counted (the steady pace, past the start) */
 export const KQM_REPEATS = 4
@@ -140,7 +137,7 @@ export function writtenKqmReplay({
     }
     // (written but nothing to play: an error, not the attacks Team optimize played)
     const playWritten = (args: typeof playArgs & Partial<WrittenOptions>) => {
-      const { played, play, tracked } = simulateWrittenWithPlay(args)
+      const { played, play, opening, tracked } = simulateWrittenWithPlay(args)
       if (!played?.sim || !played.attacks)
         throw new Error(
           'The written rotation has no actions to play. Check the rotation text.'
@@ -148,6 +145,7 @@ export function writtenKqmReplay({
       return {
         played,
         play,
+        opening,
         counted: played.fromStart ?? played.countedRotations ?? KQM_COUNTED,
         /** What was asked of the builds so far */
         asked: () => ({
@@ -161,14 +159,15 @@ export function writtenKqmReplay({
     }
     type Played = ReturnType<typeof playWritten>
     // (the ER calculator's inputs as this rotation plays them)
-    const energyOf = ({ played, play, counted }: Played) =>
+    const energyOf = ({ played, play, opening, counted }: Played) =>
       writtenEnergy(
         played.sim!,
         counted,
         playArgs,
         played.fromStart === undefined,
         zeroEnergy,
-        play
+        play,
+        opening
       )
     const playEnergy = () => {
       const own = playWritten({

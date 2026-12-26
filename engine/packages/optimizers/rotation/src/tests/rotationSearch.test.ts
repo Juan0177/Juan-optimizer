@@ -2,6 +2,7 @@ import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { RotationScore } from '../rotationCandidate'
+import { climbThread } from '../rotationClimbHost'
 import { rotationPlan } from '../rotationDiversity'
 import { fieldAttacks } from '../rotationEdits'
 import { setupFirst } from '../rotationLoop'
@@ -79,13 +80,35 @@ describe('a rotation search', () => {
         expect(wordsOf(text, characterKey).length).toBeGreaterThan(0)
   })
 
-  it('finds the same with the same plays, whichever threads end first', async () => {
+  it('finds the same where its plays come back the same', async () => {
     const [a, b] = await Promise.all([
       search(byCharges, { plays: 120 }),
       search(byCharges, { plays: 120 }),
     ])
     expect(b.plays).toEqual(a.plays)
     expect(b.best.map((c) => c.text)).toEqual(a.best.map((c) => c.text))
+  })
+
+  it('goes on with what the others found while one play takes long', async () => {
+    let asked = 0
+    let back = 0
+    let meanwhile = 0
+    await search(byCharges, {
+      plays: 100,
+      player: {
+        threads: () => 4,
+        play: async (play) => {
+          if (++asked === 20) {
+            const before = back
+            await new Promise((done) => setTimeout(done, 100))
+            meanwhile = back - before
+          }
+          back++
+          return byCharges(play)
+        },
+      },
+    })
+    expect(meanwhile).toBeGreaterThan(50)
   })
 
   it('tells the best so far, best first, and the last rotations played', async () => {
@@ -118,6 +141,26 @@ describe('a rotation search', () => {
     const low = reports.flatMap((p) => p.recent.filter((r) => r.low))
     expect(low.length).toBeGreaterThan(0)
     for (const { estimate } of low) expect(estimate).toBeUndefined()
+  })
+
+  it('goes on from what the one before it on its thread found out, with other builds', async () => {
+    const thread = climbThread()
+    const barred = ({ text }: RotationPlay) => /Neuvillette[^>]*D/.test(text)
+    const before = await search(
+      (play) => (barred(play) ? undefined : byCharges(play)),
+      { thread, plays: 150 }
+    )
+    expect(before.plays.some(barred)).toBe(true)
+    const known = new Set(before.plays.filter(barred).map((p) => p.text))
+    const next = async (goesOn: boolean) => {
+      const { plays } = await search(
+        (play) => played(2 * byCharges(play).dps),
+        { thread, goesOn, plays: 150 }
+      )
+      return plays.filter((p) => known.has(p.text)).length
+    }
+    expect(await next(true)).toBe(0)
+    expect(await next(false)).toBeGreaterThan(0)
   })
 
   it('goes on past rotations that can’t be played', async () => {
@@ -274,6 +317,17 @@ describe('the rotations a search gives out', () => {
       },
     })
     expect(mostOfOne(yours)).toBeGreaterThan(3)
+  })
+
+  it('have the best of each way the main DPS may use its Burst, however far behind', async () => {
+    const isWithout = ({ text }: { text: string }) =>
+      !wordsOf(text, 'Neuvillette').includes('Q')
+    const { best } = await search(
+      (play) => played(byCharges(play).dps / (isWithout(play) ? 2 : 1)),
+      { job: { starts: [start, start.replace('Q E N1', 'E N1')] } }
+    )
+    expect(best.filter(isWithout)).toEqual([best.at(-1)])
+    expect(best.length).toBeGreaterThan(3)
   })
 
   it('play out differently: of those that play the same, the one with the fewest words', async () => {

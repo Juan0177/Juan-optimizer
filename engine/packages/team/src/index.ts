@@ -57,6 +57,7 @@ export {
   burstEveryMeasured,
   measuredEnergy,
   measuredEnergyAsync,
+  measuresItself,
   samePlayedCadence,
 } from './measuredCadence'
 export type { MemberPage, MemberPageState } from './memberPage'

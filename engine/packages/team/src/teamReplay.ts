@@ -15,12 +15,8 @@ import type { KqmPlayed, KqmReplayInput } from './kqmPlayed'
 import type { TeamOptMember } from './members'
 import { tabStartsWithoutEnergy } from './teamEnemy'
 import { writtenEnergy } from './writtenEnergy'
-import {
-  simTeamOf,
-  simulateWritten,
-  simulateWrittenWithPlay,
-  teamBurstEvery,
-} from './writtenRotation'
+import { simulateWrittenWithPlay } from './writtenPlay'
+import { simTeamOf, simulateWritten, teamBurstEvery } from './writtenRotation'
 
 /**
  * Team optimize's own play of a written rotation with given builds, as "Use this rotation" plays
@@ -110,9 +106,10 @@ export function writtenTeamReplay({
       samples,
       critContexts,
     }
-    const { played, play } = includeEnergy
+    const whole: ReturnType<typeof simulateWrittenWithPlay> = includeEnergy
       ? simulateWrittenWithPlay(playArgs)
-      : { played: simulateWritten(playArgs), play: undefined }
+      : { played: simulateWritten(playArgs) }
+    const { played } = whole
     if (!played?.sim || !played.attacks)
       throw new Error(
         'The written rotation has no actions to play. Check the rotation text.'
@@ -159,7 +156,8 @@ export function writtenTeamReplay({
         playArgs,
         played.fromStart === undefined,
         tabStartsWithoutEnergy(database, teamId),
-        energyPlay ? energyPlay.play : play
+        (energyPlay ?? whole).play,
+        (energyPlay ?? whole).opening
       ),
       ...(energySim && {
         energyRotationTime:

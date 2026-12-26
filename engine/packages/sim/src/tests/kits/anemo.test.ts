@@ -1682,11 +1682,11 @@ describe('Xiao (kqmsim internal/characters/xiao)', () => {
     ])
   })
 
-  it('a plunge with no jump before it is noted: the jump is written (J HP), never implied', () => {
-    const note =
-      'Xiao: write a jump before each plunge (J HP or J LP): a plunge without one is played without the jump’s frames.'
-    expect(play('Xiao Q HP W1', ['Xiao']).notes).toContain(note)
-    expect(play('Xiao Q J HP N1 J LP W1', ['Xiao']).notes).not.toContain(note)
+  it('a plunge with no jump before it is warned about: the jump is written (J HP), never implied', () => {
+    const warning =
+      'Xiao: a Plunging Attack needs a jump right before it ("J HP" or "J LP"): one without it is played without the jump’s frames.'
+    expect(play('Xiao Q HP W1', ['Xiao']).warnings).toContain(warning)
+    expect(play('Xiao Q J HP N1 J LP W1', ['Xiao']).warnings).toEqual([])
   })
 
   it('Charged Attack hitlag: 5 frames, 6 in Bane of All Evil, where N1’s first hit pauses 1 frame (charge.go, xiao.go)', () => {

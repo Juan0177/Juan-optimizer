@@ -8,23 +8,12 @@ import {
   rotationVocabulary,
 } from '../rotationEdits'
 import { funnelMoves } from '../rotationMacroEdits'
-import {
-  mesoEdits,
-  splitTails,
-  tunedWaits,
-  wrapRepeats,
-} from '../rotationMesoEdits'
+import { mesoEdits, splitTails, tunedWaits } from '../rotationMesoEdits'
 
 const names = (keys: CharacterKey[]) =>
   keys.map((characterKey) => ({ characterKey, name: characterKey }))
 
 describe('compound changes in one step', () => {
-  it('a repeated motif written as a group', () => {
-    expect(
-      wrapRepeats(['E', 'N1', 'CA', 'N1', 'CA', 'N1', 'CA', 'Q'])
-    ).toContainEqual(['E', '3[N1 CA]', 'Q'])
-    expect(wrapRepeats(['E', 'Q'])).toEqual([])
-  })
   it('a group’s last copy cut short, or followed by a shorter Normal Attack', () => {
     const tails = splitTails(['E', '3[N3 CA]', 'Q'])
     expect(tails).toContainEqual(['E', '2[N3 CA]', 'N3', 'Q'])

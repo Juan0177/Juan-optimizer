@@ -25,7 +25,6 @@ import {
   firstRotations,
   openerCounted,
   rotationWords,
-  templatesForTeam,
 } from '@genshin-optimizer/engine/sim'
 import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
 import { tabStartsWithoutEnergy } from '@genshin-optimizer/engine/team'
@@ -43,6 +42,7 @@ import {
   useState,
 } from 'react'
 import { searchSettingsKey } from './foundRotation'
+import { likelyMain } from './likelyMain'
 import {
   type SearchRun,
   type StaleReason,
@@ -74,7 +74,6 @@ import {
   playedRotationKey,
   useRotationSettings,
 } from './rotationStore'
-import { kqmRollGains } from './TeamSensitivity'
 import { yieldToPage } from './yieldToPage'
 
 /** The fight against the tab's enemy shown: what a search scores rotations' clear times with */
@@ -146,15 +145,6 @@ interface RememberedSearch {
   main: CharacterKey
   scope: SearchScope
 }
-
-/** Who is on the field in a team's rotation, else in the likeliest one for it */
-export const likelyMain = (
-  text: string,
-  names: readonly RotationMember[]
-): CharacterKey =>
-  mainMember(rotationWords(text, names)) ??
-  templatesForTeam(names.map((n) => n.characterKey))[0]?.characterKey ??
-  names[0].characterKey
 
 /**
  * The settings a tab's builds are found with: a KQM tab that never chose has Automatic ER, which
@@ -284,7 +274,6 @@ export function useRotationSearch({
         ...args,
         teamOpt: current.teamOpt,
         result: current.result,
-        gains: kqmRollGains(current.result),
       })
     if (current?.tab === 'team')
       return teamSearchSource({
@@ -360,7 +349,7 @@ export function useRotationSearch({
       saved,
       attackStates: () => attackStates?.current ?? undefined,
     }
-    const runner = team ? undefined : kqmRunner(database)
+    const runner = team ? undefined : kqmRunner(database, !beside.letGo)
     const shown = fight?.current
     const calculator = team
       ? teamOpt.energyCalculator

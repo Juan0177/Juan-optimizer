@@ -141,6 +141,38 @@
     "entries": [
       {
         "date": "2026-12-26",
+        "title": "Update to Stellar Optimizer 1.117.6",
+        "summary": "Search rotations finds better builds and rotations sooner, plays each member's own turn and no longer suggests plunges from the ground.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Search rotations** starts from turns with the main DPS's **Skill whenever it is ready again**, as their kit plays it in the team (Skills charged by hits or by a teammate's element too).",
+              "Skills that leap (Gaming, Kazuha, Xianyun) are written with their **plunge**, Nilou's with her dance steps; in a plunge team a melee main DPS without a template starts from a turn of plunges.",
+              "The search also changes **inside repeated combos** (the Skill or Burst at another place, one more or one less, more or fewer hits before it) and keeps the best rotation for each way to use the main DPS's Burst."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "The search uses **all of its time**: once no change promises more it tries the rest (it used to stop up to 2% below).",
+              "What Energy Recharge costs KQM builds is worked out much faster (0.5 s down to 0.1 s of page time for each set of builds), and the page stays free while the search works out where to start.",
+              "The KQM optimizer's workers stay warm between runs, and results come in as they finish rather than in order: less computing and fewer idle threads.",
+              "A Burst left out every other rotation is replaced at once by what is played in its place, instead of the fight standing still."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "The rotation search no longer suggests **plunges from the ground** that can't be done in the game (Varesa, Gaming, Kazuha, Xiao).",
+              "A team's DPS on the Teams page only counts for the settings it was worked out from.",
+              "The optional Skill in Lohen's Masterstroke waits for his Joy to be full, and Klee's Normal Attack string has the right length."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Update to Stellar Optimizer 1.117.4",
         "summary": "Search rotations lists each rotation with its own builds and first rotation, and Use brings the builds too. The page no longer crashes when your browser translates it.",
         "sections": [

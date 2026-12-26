@@ -147,7 +147,7 @@ describe('what raises team damage, for KQM builds (kqmTeamSensitivity)', () => {
     }
   }, 300_000)
 
-  it('prices each member’s Energy Recharge in its best damage roll, the same from the table’s gains', async () => {
+  it('prices each member’s Energy Recharge in its best damage roll, as the table has it', async () => {
     const { database, teamId, teamOpt } = setup()
     const result = (await optimizeTeamKqm({
       database,
@@ -156,7 +156,7 @@ describe('what raises team damage, for KQM builds (kqmTeamSensitivity)', () => {
       teamOpt,
       maxRounds: 2,
     }))!
-    const worked = await kqmErPrices(database, teamId, 'F', teamOpt, result)
+    const prices = await kqmErPrices(database, teamId, 'F', teamOpt, result)
     const sensitivity = kqmTeamSensitivity(
       database,
       teamId,
@@ -164,31 +164,21 @@ describe('what raises team damage, for KQM builds (kqmTeamSensitivity)', () => {
       teamOpt,
       result
     )
-    const gains = Object.fromEntries(
-      sensitivity.members.map((m) => [
-        m.characterKey,
-        Object.fromEntries(
-          Object.entries(sensitivity.substats(m)).map(([k, total]) => [
-            k,
-            total! / sensitivity.base! - 1,
-          ])
-        ),
-      ])
-    )
-    const fromTable = await kqmErPrices(
-      database,
-      teamId,
-      'F',
-      teamOpt,
-      result,
-      undefined,
-      gains
-    )
+    const time =
+      result.played?.exactTime ??
+      result.played?.rotationTime ??
+      teamOpt.rotationTime ??
+      20
     for (const key of [ayaka, shenhe]) {
-      expect(worked[key]!.roll).toBeGreaterThan(0)
-      expect(fromTable[key]!.roll).toBeCloseTo(worked[key]!.roll, 3)
-      expect(fromTable[key]!.er).toBeCloseTo(5.51, 2)
-      expect(fromTable[key]!.floor).toBeCloseTo(
+      const member = sensitivity.members.find((m) => m.characterKey === key)!
+      const { enerRech_, ...others } = sensitivity.substats(member)
+      expect(prices[key]!.roll).toBeGreaterThan(0)
+      expect(prices[key]!.roll).toBeCloseTo(
+        (Math.max(...Object.values(others)) - enerRech_!) / time,
+        6
+      )
+      expect(prices[key]!.er).toBeCloseTo(5.51, 2)
+      expect(prices[key]!.floor).toBeCloseTo(
         result.energyRecharge[key]!.value -
           (result.builds[key]!.rolls.enerRech_ ?? 0) * 5.51,
         3
