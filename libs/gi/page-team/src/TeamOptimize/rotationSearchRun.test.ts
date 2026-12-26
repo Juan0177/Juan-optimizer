@@ -1146,7 +1146,11 @@ describe('what a search tells as it goes', () => {
         ? scoreOf(dps, { low: true })
         : scoreOf(dps, { warnings: tires(text) ? ['It can’t be done.'] : [] })
     }
-    const { tried } = await search({ score, from: { text: written } })
+    const { tried } = await search({
+      score,
+      from: { text: written },
+      seconds: 60,
+    })
     const told = new Set<TriedNow['as']>()
     for (const { recent, view } of tried) {
       expect(recent.length).toBeLessThanOrEqual(5)

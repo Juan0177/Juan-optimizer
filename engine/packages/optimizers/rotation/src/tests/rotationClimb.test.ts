@@ -285,6 +285,23 @@ describe('a climb', () => {
     expect(given.slice(0, 2).map((p) => p.text)).toEqual([loop, far])
   })
 
+  it('begins before every start was played: the first few come first, the others in between', () => {
+    const starts = Array.from({ length: 45 }, (_, i) =>
+      wordsRotationText(
+        words(`Bennett ${i + 2}[N1] E Q -> Xingqiu E Q -> HuTao Q -> Bennett`)
+      )
+    )
+    const { given } = climbed(dps, 200, starts)
+    const at = given.flatMap(({ text, check }, i) =>
+      starts.includes(text) && !check ? [i] : []
+    )
+    expect(given.slice(0, 30).map(({ text }) => text)).toEqual(
+      starts.slice(0, 30)
+    )
+    expect(at).toHaveLength(starts.length)
+    for (let i = 30; i < at.length; i++) expect(at[i] % 3).toBe(0)
+  })
+
   it('ends once nothing promises anything any more, or, `exhaustive`, once all was tried', () => {
     const counts = Array.from({ length: 30 }, (_, i) => i + 1)
     const changes = counts.flatMap((a) =>

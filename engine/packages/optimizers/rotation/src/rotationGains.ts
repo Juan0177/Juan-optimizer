@@ -33,6 +33,9 @@ export const CLIMB = {
   hope: 1,
   hopePlays: 15,
   fades: 0.8,
+  /** This many starts are played before any change, the others one every `startEvery`th play */
+  startsFirst: 30,
+  startEvery: 3,
   /** After this many plays half the starts are still climbed from; this few in the end… */
   startPlays: 60,
   fewest: 2,
