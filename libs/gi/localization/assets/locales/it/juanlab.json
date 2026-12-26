@@ -161,6 +161,25 @@
       },
       {
         "date": "2026-12-26",
+        "title": "Aggiornamento a Stellar Optimizer 1.119.1",
+        "summary": "Cerca rotazioni non propone più rotazioni che le build della squadra non riescono a caricare.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Cerca rotazioni** non elenca più rotazioni che richiedono più Ricarica di energia di quella che le tue build possono avere, anche quando alcuni membri tengono una build propria. Se la tua rotazione richiede più di quanto hanno le sue build, la ricerca dice chi è corto e di quanto."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "6 testi tradotti in italiano (i nuovi avvisi di Cerca rotazioni sulla Ricarica di energia)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Aggiornamento a Stellar Optimizer 1.119.0",
         "summary": "Quando una ricerca non trova risultati spiega il perché e come andare avanti. Torna la vecchia scheda Squadra con gli interruttori dei buff, e KQM mostra quanto renderebbe ogni livello di manufatti.",
         "sections": [

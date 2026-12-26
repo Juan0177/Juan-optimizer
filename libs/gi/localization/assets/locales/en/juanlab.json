@@ -161,6 +161,25 @@
       },
       {
         "date": "2026-12-26",
+        "title": "Update to Stellar Optimizer 1.119.1",
+        "summary": "Search rotations no longer suggests rotations the team's builds can't charge.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "**Search rotations** no longer lists rotations that need more Energy Recharge than your builds can have, also when some members keep a build of their own. If your own rotation needs more than its builds have, the search says who is short and by how much."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "6 texts translated into Italian (the new Search rotations notices about Energy Recharge)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Update to Stellar Optimizer 1.119.0",
         "summary": "When a search finds no result it says why and how to go on. The older Team tab is back with its buff switches, and KQM shows what each artifact tier would add.",
         "sections": [

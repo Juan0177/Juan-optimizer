@@ -133,7 +133,10 @@ export function useFailureText() {
         case 'sets':
           return `${title}: ${names(failure.characterKeys)}.`
         case 'requirements':
-          return `${title}. ${Object.entries(failure.shortfalls)
+          return `${title}. ${Object.entries({
+            ...failure.kept,
+            ...failure.shortfalls,
+          })
             .map(
               ([ck, missed]) =>
                 `${characterName(ck as CharacterKey, t, gender)}: ${(missed ?? []).map((s) => shortfallText(s, t)).join(', ')}.`
