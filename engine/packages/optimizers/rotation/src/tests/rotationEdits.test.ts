@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest'
 import {
   allRotationEdits,
   fieldAttacks,
-  holdsSkill,
+  keepsPlayable,
   mainMember,
-  normalStringLength,
   rotationEdits,
   rotationGuard,
   rotationVocabulary,
 } from '../rotationEdits'
+import { holdsSkill, normalStringLength } from '../rotationKit'
 
 const names = (keys: CharacterKey[]) =>
   keys.map((characterKey) => ({ characterKey, name: characterKey }))
@@ -414,6 +414,46 @@ describe('support vocabulary and meaningless cancel pruning', () => {
   })
 })
 
+describe('what a change must not write', () => {
+  const team = names(['KaedeharaKazuha', 'Varesa', 'Xiao'])
+  const isPlayable = (text: string, from = 'Xiao N1') =>
+    keepsPlayable(rotationWords(from, team), rotationWords(text, team))
+  it('a Plunging Attack from the ground: after a jump, or what lifts its member', () => {
+    for (const text of ['Xiao E J P', 'Kazuha E P', 'Varesa E CA P'])
+      expect(isPlayable(text)).toBe(true)
+    for (const text of ['Xiao E P', 'Xiao P', 'Kazuha N2 P', 'Varesa E P'])
+      expect(isPlayable(text)).toBe(false)
+  })
+  it('what can’t follow itself as a repeated group, nor another word before it', () => {
+    for (const text of ['Xiao J 2[P]', 'Xiao 2[N3]', 'Xiao N1 2[N2 CA]'])
+      expect(isPlayable(text)).toBe(false)
+    expect(isPlayable('Xiao 2[J P]')).toBe(true)
+  })
+  it('one that was there may stay, no other takes its place', () => {
+    const from = 'Xiao E P N1'
+    expect(isPlayable('Xiao E P N3', from)).toBe(true)
+    expect(isPlayable('Xiao E P N1 P', from)).toBe(false)
+  })
+})
+
+describe('the plunge of a kit that leaps', () => {
+  const edited = (text: string, main: CharacterKey) => {
+    const steps = rotationWords(text, names([main, 'Bennett']))
+    return rotationEdits(steps, rotationVocabulary(steps))
+      .map(wordsRotationText)
+      .filter((own) => / P\b/.test(own))
+  }
+  it('is added after what leaps, nowhere else', () => {
+    expect(edited('Bennett E -> Chiori E Q N4 D', 'Chiori')).toEqual([
+      'Bennett E -> Chiori E P Q N4 D',
+    ])
+    expect(edited('Bennett E -> Alhaitham hE Q N5 E', 'Alhaitham')).toEqual([
+      'Bennett E -> Alhaitham hE P Q N5 E',
+    ])
+    expect(edited('Bennett E -> Keqing E Q N5', 'Keqing')).toEqual([])
+  })
+})
+
 describe('Normal Attack strings a search offers', () => {
   const edited = (text: string, keys: CharacterKey[]) => {
     const steps = rotationWords(text, names(keys))
@@ -430,10 +470,10 @@ describe('Normal Attack strings a search offers', () => {
           .flatMap((s) => s.match(/N[1-6]/g) ?? [])
       )
     )
-  it('know each kit’s string: 3 hits for Neuvillette, 5 for Raiden, 6 for Hu Tao', () => {
-    expect(normalStringLength('Neuvillette')).toBe(3)
-    expect(normalStringLength('RaidenShogun')).toBe(5)
-    expect(normalStringLength('HuTao')).toBe(6)
+  it('know each kit’s string, one that counts it itself too', () => {
+    const strings = { Neuvillette: 3, RaidenShogun: 5, HuTao: 6, Klee: 3 }
+    for (const [key, length] of Object.entries(strings))
+      expect(normalStringLength(key as CharacterKey), key).toBe(length)
   })
   it('go no longer than the string, in groups and the vocabulary too', () => {
     const texts = edited('Furina E Q -> Neuvillette N2 2[N1 CA] Q', [

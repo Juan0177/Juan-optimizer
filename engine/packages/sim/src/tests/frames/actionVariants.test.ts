@@ -1039,8 +1039,8 @@ describe('a mode or stance’s version of an action (Raiden to Zhongli)', () => 
       member: 'Xiao',
       element: 'anemo',
       party: { Xiao: 'anemo', Xianyun: 'anemo' },
-      text: 'Xiao P Q J -> Xianyun Q -> Xiao J P',
-      keys: ['plunge', 'burst', 'jump@bane', 'jump', 'plunge@airborne'],
+      text: 'Xiao J P Q J -> Xianyun Q -> Xiao J P',
+      keys: ['jump', 'plunge', 'burst', 'jump@bane', 'jump', 'plunge@airborne'],
       versions: {
         'jump@bane': ['High Jump', 'Bane of All Evil'],
         'plunge@airborne': ['Low Plunge', 'Adeptal Assistance'],

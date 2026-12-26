@@ -7,13 +7,9 @@ import type { RotationProfile } from '../rotationProfile'
 import type { RotationSearchJob, WrittenRotation } from '../rotationRules'
 import { searchRules } from '../rotationRules'
 import {
-  mainCombo,
-  mainTurn,
-  partMoves,
   rotationParts,
   startRotations,
   withFewerBursts,
-  withTurnOf,
 } from '../rotationStarts'
 import { rotationWorth } from '../rotationWorth'
 import { searchWith } from './searchWith'
@@ -251,7 +247,7 @@ describe('what a rotation is worth', () => {
 describe('the rotations a team’s kits give', () => {
   const members = names(['HuTao', 'Bennett', 'Xingqiu', 'Zhongli'])
   const parts = rotationParts(members, 'HuTao')
-  const starts = startRotations(parts)
+  const starts = startRotations(parts).flat()
 
   it('each has everyone, loops, and has the main DPS on the field the most', () => {
     expect(starts.length).toBeGreaterThan(20)
@@ -270,7 +266,7 @@ describe('the rotations a team’s kits give', () => {
 
   it('are the same whichever way the team is listed, whoever its main DPS', () => {
     for (const main of ['Bennett', 'Xingqiu', 'Zhongli'] as const)
-      for (const steps of startRotations(rotationParts(members, main)))
+      for (const [steps] of startRotations(rotationParts(members, main)))
         expect(fieldHits(memberWords(steps, main))).toBeGreaterThan(0)
   })
 
@@ -298,41 +294,5 @@ describe('the rotations a team’s kits give', () => {
         'Bennett',
       ])
     ).toBe('Bennett E -> HuTao E N1 3[N1 CA]')
-  })
-
-  it('a whole visit is changed at once: a support’s, or the main DPS’s combo', () => {
-    const steps = rotationWords(
-      'Zhongli hE -> Bennett E Q -> Xingqiu E Q -> HuTao E 8[N1 CA] Q -> Zhongli',
-      members
-    )
-    const moves = partMoves(steps, parts)
-    const sorts = new Set(moves.map((m) => m.sort))
-    for (const sort of ['visit', 'combo', 'lead', 'repeats'])
-      expect(sorts).toContain(sort)
-    const texts = moves.map((m) => wordsRotationText(m.steps))
-    expect(texts).toContain(
-      'Zhongli hE -> Bennett Q E -> Xingqiu E Q -> HuTao E 8[N1 CA] Q -> Zhongli'
-    )
-    expect(texts).toContain(
-      'Zhongli hE -> Bennett E Q -> Xingqiu E Q -> HuTao E 10[N1 CA] Q -> Zhongli'
-    )
-  })
-
-  it('the main DPS’s turn is its visit with the most hits, and may be another rotation’s', () => {
-    const own = rotationWords(
-      'HuTao E -> Bennett E Q -> Xingqiu E Q -> HuTao 8[N1 CA] -> Zhongli E',
-      members
-    )
-    const other = rotationWords(
-      'Bennett E Q -> Xingqiu E Q -> Zhongli E -> HuTao E Q 6[N2 CA D]',
-      members
-    )
-    expect(mainTurn(own, 'HuTao')).toBe(3)
-    expect(mainCombo(own, 'HuTao')).toBe('N1 CA')
-    expect(mainCombo(other, 'HuTao')).toBe('N2 CA')
-    expect(withTurnOf(own, other, 'HuTao').map(wordsRotationText)).toEqual([
-      'HuTao E -> Bennett E Q -> Xingqiu E Q -> HuTao E Q 6[N2 CA D] -> Zhongli E',
-      'HuTao E -> Bennett E Q -> Xingqiu E Q -> HuTao 6[N2 CA D] -> Zhongli E',
-    ])
   })
 })

@@ -39,37 +39,6 @@ const shorter = (word: string) => {
   return n ? `N${Number(n[1]) - 1}` : undefined
 }
 
-/** A step's words with each run of a repeated motif written as a group ("N1 CA N1 CA": "2[N1 CA]") */
-export function wrapRepeats(words: readonly string[]): string[][] {
-  const out: string[][] = []
-  for (let length = 1; length <= 4; length++)
-    for (let at = 0; at + 2 * length <= words.length; at++) {
-      const motif = words.slice(at, at + length)
-      if (
-        !motif.some((w) => fieldHits([w]) > 0) ||
-        motif.some((w) => repeatOf(w))
-      )
-        continue
-      let times = 1
-      // (at most the parser's 20 times: "21[N1]" would be played once)
-      while (
-        times < MOST_REPEATS &&
-        words
-          .slice(at + times * length, at + (times + 1) * length)
-          .join(' ') === motif.join(' ')
-      )
-        times++
-      if (times < 2) continue
-      out.push([
-        ...words.slice(0, at),
-        `${times}[${motif.join(' ')}]`,
-        ...words.slice(at + times * length),
-      ])
-      at += times * length - 1
-    }
-  return out
-}
-
 /**
  * A repeated group's last copy cut short: once less and its motif without its last word or with
  * its Normal Attack a hit shorter ("3[N3 CA]": "2[N3 CA] N3", "2[N3 CA] N2 CA"), and the group
@@ -189,8 +158,8 @@ export function tunedWaits(words: readonly string[]): string[][] {
 /**
  * Compound changes a rotation's single edits can't make, in one step each: the main DPS's
  * (`carry`) turn played as one of its templates plays it (`mainPartSuggestions`) or with its
- * repeated combo swapped for another, repeats wrapped into groups and groups' last copies cut
- * short, jump-plunges and cancelled Charged Attacks as one, and waits tuned
+ * repeated combo swapped for another, groups' last copies cut short, jump-plunges and cancelled
+ * Charged Attacks as one, and waits tuned
  */
 export function mesoEdits(
   steps: readonly RotationWordStep[],
@@ -226,8 +195,7 @@ export function mesoEdits(
     if (!words.length) return
     const own = vocabulary[characterKey] ?? []
     if (kinds.attacks) {
-      for (const next of [...wrapRepeats(words), ...splitTails(words)])
-        out.push(withStep(i, next))
+      for (const next of splitTails(words)) out.push(withStep(i, next))
       if (i === carryStep)
         for (const next of [
           ...motifSwaps(words, own, plunges),

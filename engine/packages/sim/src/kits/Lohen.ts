@@ -80,6 +80,7 @@ interface State {
 }
 const active = (c: SimContext, s: State) =>
   c.onField === 'Lohen' && c.now < s.end
+const canEtch = (s: State) => s.joy >= 100 && s.skills < s.maxSkills
 
 /** Preserve the distribution: clipping E[Will] at 100 gives the wrong expectation. */
 export function lohenWillAfterHit(
@@ -257,6 +258,11 @@ export const kit = defineKit({
         ? 'burst'
         : undefined
   },
+  // (an optional E in Masterstroke is ready with its Joy; one written without it is told so)
+  actionReadyAt: (c, s: State, action) =>
+    action.kind === 'skill' && action.optional && active(c, s) && !canEtch(s)
+      ? c.now + 1
+      : c.now,
   // In Masterstroke his E is Etched Into Bone and Soul (its own frames)
   variant(c, s: State, action) {
     return action.kind === 'skill' && active(c, s)
@@ -273,7 +279,7 @@ export const kit = defineKit({
     switch (action.kind) {
       case 'skill':
         if (active(c, s)) {
-          if (s.joy < 100 || s.skills >= s.maxSkills)
+          if (!canEtch(s))
             return {
               frames: 0,
               failed:

@@ -1,6 +1,7 @@
 import type { ClimbJob } from './rotationClimbJobs'
-import { climbSession } from './rotationClimbJobs'
+import { ClimbSessions } from './rotationClimbJobs'
 import type { ClimbAnswer, ClimbTurn } from './rotationClimbSession'
+import type { RotationSearchJob } from './rotationRules'
 
 /*
  * What to play next takes a search's climb 2 to 3 ms a play, and now and then a few tens (all
@@ -36,22 +37,25 @@ interface Asked {
   reject: (error: Error) => void
 }
 interface Climbing {
+  id: number
   job: ClimbJob
   line: number
   /** It climbs here: no worker, or none that loaded */
-  here?: ReturnType<typeof climbSession>
+  isHere?: boolean
   asked?: Asked
 }
 
 export function climbThread(): ClimbThread {
   const climbs = new Map<number, Climbing>()
+  const here = new ClimbSessions()
   let nextId = 1
   let worker: Worker | undefined
   let answered = false
   const post = (command: ClimbCommand) => worker?.postMessage(command)
   const playHere = (own: Climbing, turn: ClimbTurn) => {
-    own.here ??= climbSession(own.job, own.line)
-    return own.here.turn(turn)
+    if (!own.isHere) here.start(own.id, own.job, own.line)
+    own.isHere = true
+    return here.turn(own.id, turn)
   }
   const stop = () => {
     worker?.terminate()
@@ -95,12 +99,12 @@ export function climbThread(): ClimbThread {
   return {
     start: (job, line) => {
       const id = nextId++
-      const own: Climbing = { job, line }
+      const own: Climbing = { id, job, line }
       climbs.set(id, own)
       post({ type: 'start', id, job, line })
       return {
         turn: (turn) =>
-          worker && !own.here
+          worker && !own.isHere
             ? new Promise((resolve, reject) => {
                 own.asked = { turn, resolve, reject }
                 post({ type: 'turn', id, turn })
@@ -108,6 +112,7 @@ export function climbThread(): ClimbThread {
             : Promise.resolve().then(() => playHere(own, turn)),
         release: () => {
           climbs.delete(id)
+          here.end(id)
           post({ type: 'end', id })
           own.asked?.resolve({ plays: [], values: [] })
           own.asked = undefined
@@ -120,5 +125,23 @@ export function climbThread(): ClimbThread {
         asked?.resolve({ plays: [], values: [] })
       climbs.clear()
     },
+  }
+}
+
+/**
+ * The likeliest `most` rotations of a team with nothing written (`startRotations`): the thread
+ * plays its members' kits for them, which would hold the page up
+ */
+export async function likelyRotations(
+  thread: ClimbThread,
+  team: Pick<RotationSearchJob, 'members' | 'main'>,
+  most: number
+): Promise<string[]> {
+  const starts = thread.start({ starts: team }, most)
+  try {
+    const { plays } = await starts.turn({ played: [] })
+    return plays.map(({ text }) => text)
+  } finally {
+    starts.release()
   }
 }

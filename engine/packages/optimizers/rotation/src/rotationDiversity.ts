@@ -20,6 +20,12 @@ const burstMode = (words: readonly string[]) => {
   return bursts.every((b) => b.optional) ? 'Q?' : 'Q'
 }
 
+/** …one member in a whole rotation: builds for one of these are seldom the best for another */
+export const burstModeOf = (
+  steps: readonly RotationWordStep[],
+  characterKey: CharacterKey
+) => burstMode(memberWords(steps, characterKey))
+
 /**
  * A rotation's plan: who plays in what order, and how often each uses its Burst. Rotations of one
  * plan differ in their attacks and actions only: a search keeps a few of each plan so it does not

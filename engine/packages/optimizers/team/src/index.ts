@@ -80,6 +80,7 @@ export {
   TeamOptSlotsUnfilled,
   teamOptSetKey,
 } from './solveTypes'
+export { damageNode } from './teamFormulas'
 export { teamOptPool, teamOptRunGear } from './teamState'
 export type { EvaluationSettings } from './writerJobs'
 export { teamEnergyOf } from './writerJobs'

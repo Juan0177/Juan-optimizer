@@ -7,7 +7,11 @@ import type { RotationEnergy } from '@genshin-optimizer/engine/energy'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { BurstEvery } from '../../measuredCadence'
-import { measuredEnergy, measuredEnergyAsync } from '../../measuredCadence'
+import {
+  measuredEnergy,
+  measuredEnergyAsync,
+  measuresItself,
+} from '../../measuredCadence'
 
 const keys: CharacterKey[] = ['Columbina', 'Zibai']
 /** A play that measures `measure(played)` for Columbina (Zibai bursts every rotation) */
@@ -69,5 +73,17 @@ describe('a rotation’s measured Burst cadence', () => {
     const kept = await measuredEnergyAsync(keys, async (at) => play(at))
     expect(plays).toEqual([undefined, { Columbina: 2, Zibai: 1 }])
     expect(kept?.played).toBe(2)
+  })
+
+  it('is told of one play: what it measures is what it was played at, set cadences aside', () => {
+    const { play } = player(() => 2.2)
+    const { energy } = play({ Columbina: 2 })
+    expect(measuresItself(keys, energy, { Columbina: 2 })).toBe(true)
+    expect(measuresItself(keys, energy, undefined)).toBe(false)
+    expect(measuresItself(keys, energy, { Columbina: 2, Zibai: 3 })).toBe(false)
+    expect(
+      measuresItself(keys, energy, { Columbina: 2, Zibai: 3 }, { Zibai: 3 })
+    ).toBe(true)
+    expect(measuresItself(keys, undefined, undefined)).toBe(false)
   })
 })

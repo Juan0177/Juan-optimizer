@@ -7,25 +7,29 @@ import {
   kqmBuildRollValue,
   kqmChosenRolls,
   kqmSandsKeys,
-  kqmTeamSensitivity,
+  kqmTeamOverrides,
   kqmValues,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import {
+  damageNode,
   teamOptArtValues,
   teamOptPool,
   teamOptUIData,
   teamSensitivity,
 } from '@genshin-optimizer/engine/optimizers/team'
-import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import {
+  teamOptMembers,
+  teamRotationNodesAsync,
+} from '@genshin-optimizer/engine/team'
 import type {
   CharacterKey,
   GenderKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
-import { kqmRollCaps, kqmTier } from '@genshin-optimizer/gi/solver'
-import { uiInput } from '@genshin-optimizer/gi/wr'
+import { kqmRollCaps, kqmTier, yieldTask } from '@genshin-optimizer/gi/solver'
+import { precompute, uiInput } from '@genshin-optimizer/gi/wr'
 import type { RotationScore } from './rotationCandidate'
 
 /** The substats a build puts the rolls Energy Recharge does not need into */
@@ -134,26 +138,50 @@ export function energyFits(
 }
 
 /**
- * What a KQM result's builds pay for Energy Recharge, member by member (`kqmTeamSensitivity`): a
- * roll of its best damage substat for each roll of ER, less what the ER roll adds, above what the
- * build has without its chosen ER (its rolls and an ER Sands); an ER Sands priced against its best
- * other Sands, and the ER rolls its artifacts can hold
+ * The team's damage in a KQM result's rotation with one member's build as given: its formulas are
+ * worked out once for every member's stats, in slices the page stays free between
+ */
+async function kqmDamageWith(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  runTeamOpt: TeamOpt,
+  result: KqmResult
+) {
+  const overrides = kqmTeamOverrides(database, teamId, runTeamOpt, result)
+  const builds = Object.entries(result.builds) as [CharacterKey, KqmBuild][]
+  const nodes = await teamRotationNodesAsync(database, teamId, gender, {
+    ...overrides,
+    arts: overrides.arts ?? {},
+    dyn: builds.map(([key]) => key),
+    attacks: result.played?.attacks ?? runTeamOpt.attacks,
+    onField: runTeamOpt.onField,
+  })
+  if (!nodes) return undefined
+  await yieldTask()
+  const compute = precompute([damageNode(nodes, 1)], {}, (r) => r.path[1], 1)
+  return (changed: CharacterKey, build: KqmBuild): number => {
+    const stats = builds.flatMap(([key, own]) =>
+      Object.entries(kqmValues(key === changed ? build : own)).map(
+        ([stat, value]) => [`${key}|${stat}`, value]
+      )
+    )
+    return compute([{ values: Object.fromEntries(stats) }])[0]
+  }
+}
+
+/**
+ * What a KQM result's builds pay for Energy Recharge, member by member: a roll of its best damage
+ * substat for each roll of ER, less what the ER roll adds, above what the build has without its
+ * chosen ER (its rolls and an ER Sands); an ER Sands priced against its best other Sands, and the
+ * ER rolls its artifacts can hold
  */
 export async function kqmErPrices(
   database: ArtCharDatabase,
   teamId: string,
   gender: GenderKey,
   runTeamOpt: TeamOpt,
-  result: KqmResult,
-  /** Lets the page take input between evaluations */
-  pause: () => Promise<void> = async () => undefined,
-  /**
-   * What a roll of each substat adds to the team's damage (0.0105 for +1.05%), where known (the
-   * "What raises team damage" table's): the others are worked out
-   */
-  gains: Partial<
-    Record<CharacterKey, Partial<Record<SubstatKey, number | null>>>
-  > = {}
+  result: KqmResult
 ): Promise<Partial<Record<CharacterKey, ErPrice>>> {
   const time =
     result.played?.exactTime ??
@@ -162,51 +190,38 @@ export async function kqmErPrices(
     20
   const prices: Partial<Record<CharacterKey, ErPrice>> = {}
   if (!(time > 0)) return prices
-  await pause()
-  const sensitivity = kqmTeamSensitivity(
+  const damageWith = await kqmDamageWith(
     database,
     teamId,
     gender,
     runTeamOpt,
     result
   )
-  if (sensitivity.base === undefined) return prices
-  const base = sensitivity.base
+  if (!damageWith) return prices
   for (const [key, build] of Object.entries(result.builds) as [
     CharacterKey,
     KqmBuild,
   ][]) {
     const has = result.energyRecharge[key]?.value
-    const member = sensitivity.members.find((m) => m.characterKey === key)
-    if (has === undefined || !member) continue
-    await pause()
-    const known = gains[key]
-    const gainOf = (s: SubstatKey) => {
-      const gain = known?.[s]
-      if (gain !== undefined && gain !== null) return gain * result.after.total
-      const total = sensitivity.substats(member, [s])[s]
-      return total === undefined ? 0 : total - base
+    if (has === undefined) continue
+    const damageOf = (own: KqmBuild) => damageWith(key, own)
+    const base = damageOf(build)
+    const gainOf = (stat: SubstatKey) => {
+      const rolls = { ...build.rolls, [stat]: (build.rolls[stat] ?? 0) + 1 }
+      return damageOf({ ...build, rolls }) - base
     }
     const best = Math.max(0, ...DAMAGE_SUBSTATS.map(gainOf))
     const er = kqmBuildRollValue(build, 'enerRech_') * 100
-    const sands = kqmSandsPrice(build, (b) => sensitivity.build(member, b))
+    const { worn, rolls, ...sands } = kqmSandsPrice(build, damageOf)
     const chosenEr = (kqmChosenRolls(build).enerRech_ ?? 0) * er
-    const floor = has - chosenEr - (sands?.worn ? sands.er : 0)
-    const rolls = sands && {
-      plain: sands.rolls.plain,
-      sands: sands.rolls.sands,
-    }
+    const floor = has - chosenEr - (worn ? sands.er : 0)
     prices[key] = {
       roll: Math.max(0, best - gainOf('enerRech_')) / time,
       er,
       floor,
-      ...(sands && {
-        sands: { er: sands.er, cost: Math.max(0, sands.damage) / time },
-        rolls,
-        cap:
-          floor +
-          Math.max(sands.rolls.plain * er, sands.er + sands.rolls.sands * er),
-      }),
+      sands: { er: sands.er, cost: Math.max(0, sands.damage) / time },
+      rolls,
+      cap: floor + Math.max(rolls.plain * er, sands.er + rolls.sands * er),
     }
   }
   return prices
@@ -216,10 +231,7 @@ export async function kqmErPrices(
  * A KQM build's ER Sands, worn or not: the ER its main stat gives (%), the damage it costs over
  * the best other Sands (`damageOf` a build), and the ER rolls the build can hold without and with it
  */
-function kqmSandsPrice(
-  build: KqmBuild,
-  damageOf: (build: KqmBuild) => number | undefined
-) {
+function kqmSandsPrice(build: KqmBuild, damageOf: (build: KqmBuild) => number) {
   const withSands = (sands: KqmBuild['mains']['sands']): KqmBuild => ({
     ...build,
     mains: { ...build.mains, sands },
@@ -229,7 +241,7 @@ function kqmSandsPrice(
   const best = worn
     ? others.reduce<{ sands: KqmBuild['mains']['sands']; damage: number }>(
         (most, sands) => {
-          const damage = damageOf(withSands(sands)) ?? Number.NEGATIVE_INFINITY
+          const damage = damageOf(withSands(sands))
           return damage > most.damage ? { sands, damage } : most
         },
         { sands: others[0], damage: Number.NEGATIVE_INFINITY }
@@ -237,9 +249,6 @@ function kqmSandsPrice(
     : build.mains.sands
   const plainBuild = withSands(best)
   const erBuild = withSands('enerRech_')
-  const plain = damageOf(plainBuild)
-  const withEr = damageOf(erBuild)
-  if (plain === undefined || withEr === undefined) return undefined
   // (Custom's own rolls are set: none to move onto ER)
   const distributed = kqmTier(build.standard)?.own
     ? 0
@@ -250,7 +259,7 @@ function kqmSandsPrice(
       ((kqmValues(erBuild)['enerRech_'] ?? 0) -
         (kqmValues(plainBuild)['enerRech_'] ?? 0)) *
       100,
-    damage: plain - withEr,
+    damage: damageOf(plainBuild) - damageOf(erBuild),
     rolls: {
       plain: Math.min(
         distributed,

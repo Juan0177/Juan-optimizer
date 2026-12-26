@@ -6,6 +6,7 @@ import {
   type NormalHit,
   normalString,
   templateJump,
+  warnGroundPlunge,
 } from './common'
 
 /* Adapted from gcsim (https://github.com/genshinsim/gcsim, AGPLv3), internal/characters/gaming, main as of 2026-11-10. */
@@ -227,6 +228,7 @@ export const kit = defineKit({
           }
         }
         // not after the skill: a plain Low Plunge (gcsim only allows plunges in its Xianyun-airborne state)
+        warnGroundPlunge(ctx, 'Gaming', previous, 'his Skill ("E P")')
         ctx.hit(43, {
           path: ['plunging', 'low'],
           tag: 'plunge',

@@ -421,8 +421,8 @@ export const kit = defineKit({
         const lead = high && previous?.kind === 'jump' ? s.highLead : 0
         // (a plunge is from a jump: one written without it is played without the jump's frames)
         if (previous?.kind !== 'jump')
-          ctx.note(
-            'Xiao: write a jump before each plunge (J HP or J LP): a plunge without one is played without the jump’s frames.'
+          ctx.warn(
+            'Xiao: a Plunging Attack needs a jump right before it ("J HP" or "J LP"): one without it is played without the jump’s frames.'
           )
         ctx.hit(lead + p.hitmark, {
           path: ['plunging', high ? 'high' : 'low'],

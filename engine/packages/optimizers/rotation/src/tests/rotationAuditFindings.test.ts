@@ -25,7 +25,7 @@ import {
 } from '../rotationEdits'
 import { withoutBursts } from '../rotationFirst'
 import { cadenceMoves, funnelMoves, stallMoves } from '../rotationMacroEdits'
-import { splitTails, tunedWaits, wrapRepeats } from '../rotationMesoEdits'
+import { splitTails, tunedWaits } from '../rotationMesoEdits'
 import type { BurstCadence } from '../rotationScenarios'
 import {
   detectBurstMembers,
@@ -33,6 +33,7 @@ import {
   validateInsteadAction,
 } from '../rotationScenarios'
 import { wordActions } from '../rotationWordParts'
+import { wrapped } from '../rotationWriting'
 
 const team = (...keys: CharacterKey[]): RotationMember[] =>
   keys.map((characterKey) => ({ characterKey, name: characterKey }))
@@ -182,8 +183,8 @@ describe('the rotation search', () => {
     ]).toEqual([2, 6, 7])
     for (const word of ['EQ/E', 'E/EQ', 'tE/Q'])
       expect(hasBurst([word])).toBe(true)
-    for (const wrapped of wrapRepeats(Array(21).fill('N1')))
-      for (const w of wrapped) expect(w).not.toMatch(/^2[1-9]\[|^[3-9]\d\[/)
+    for (const word of wrapped(Array(21).fill('N1')))
+      expect(word).not.toMatch(/^2[1-9]\[|^[3-9]\d\[/)
     expect(tunedWaits(['W.5', 'N1']).length).toBeGreaterThan(0)
   })
   it('RP-46: the opener without Bursts, cadence moves, funnels and plans read Bursts as the parser does', () => {

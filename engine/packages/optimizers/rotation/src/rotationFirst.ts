@@ -13,7 +13,8 @@ import {
   wordsRotationText,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { holdsSkill, memberWords } from './rotationEdits'
+import { memberWords } from './rotationEdits'
+import { holdsSkill, readySkills, wholeSkills } from './rotationKit'
 import { rewriteBurstWord } from './rotationScenarios'
 import { joined } from './rotationStarts'
 import { anyBurst, wordActions } from './rotationWordParts'
@@ -65,32 +66,31 @@ export const withoutLoopBack = (steps: readonly RotationWordStep[]) =>
 
 /**
  * A rotation's first round in a fight that starts with no Energy: without its Bursts, but for those
- * `kept`, a visit that was only one left out. A Skill used again after a Burst left out goes too:
- * the Burst was to make it ready.
+ * `kept`, a visit that was only one left out. A Skill a Burst left out was to make ready goes too.
  */
 export function withoutBursts(
   steps: readonly RotationWordStep[],
   kept: readonly CharacterKey[] = []
 ): RotationWordStep[] {
-  const skilled = new Set<CharacterKey>()
+  const played = new Map<CharacterKey, string[]>()
+  const team = [...new Set(steps.map((s) => s.characterKey))]
   return withoutLoopBack(steps).flatMap((step) => {
     const { characterKey } = step
     if (kept.includes(characterKey)) return [step]
-    let dropped = false
     // (each Burst left out, in groups and fallbacks too, its own fallback in its place: "Q/N4" is N4)
-    const words = step.words.flatMap((w) => {
-      const actions = wordActions([w], characterKey)
-      if (anyBurst(actions)) {
-        dropped = true
-        return rewriteBurstWord(w, characterKey, { cadence: 0, own: true })
-      }
-      const again = skilled.has(characterKey)
-      if (playsSkill(actions)) skilled.add(characterKey)
-      const [only] = actions
-      return dropped && again && actions.length === 1 && only.kind === 'skill'
-        ? []
-        : [w]
-    })
+    const eased = step.words.map((word) =>
+      anyBurst(wordActions([word], characterKey))
+        ? rewriteBurstWord(word, characterKey, { cadence: 0, own: true })
+        : [word]
+    )
+    const before = played.get(characterKey) ?? []
+    const words =
+      eased.some((own, i) => own[0] !== step.words[i]) &&
+      playsSkill(wordActions(eased.flat(), characterKey))
+        ? (readySkills(characterKey, team, before, eased.flat()) ??
+          eased.flat())
+        : eased.flat()
+    played.set(characterKey, [...before, ...words])
     return words.length ? [{ ...step, words }] : []
   })
 }
@@ -124,7 +124,7 @@ export const missingSkills = (
     ([characterKey, name]) => {
       const words = memberWords(steps, characterKey)
       return words.length && !playsSkill(wordActions(words, characterKey))
-        ? [{ characterKey, name, words: ['E'] }]
+        ? [{ characterKey, name, words: wholeSkills(characterKey, ['E']) }]
         : []
     }
   )
@@ -240,7 +240,9 @@ export function firstRotationStarts(
     ...given.map((text) => withoutLoopBack(rotationWords(text, members))),
     ...members.flatMap(({ characterKey, name }) =>
       ['E', ...(holdsSkill(characterKey) ? ['hE'] : [])].map((word) =>
-        before([{ characterKey, name, words: [word] }])
+        before([
+          { characterKey, name, words: wholeSkills(characterKey, [word]) },
+        ])
       )
     ),
     ...templateSetups(members, templates).map((visits) => before(visits)),

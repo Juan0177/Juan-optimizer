@@ -569,6 +569,23 @@ export function warnHeldPress(
 }
 
 /**
+ * A plunge with nothing before it that takes its member into the air: its kit's own leap (`after`),
+ * or a jump in Xianyun's Burst. It still plays, warned about: a rotation search never offers one
+ */
+export function warnGroundPlunge(
+  ctx: SimContext,
+  name: string,
+  previous: RotationAction | undefined,
+  after: string
+) {
+  if (
+    previous?.kind !== 'jump' ||
+    !ctx.hasBuff('Xianyun', ['Xianyun', '_airborne'])
+  )
+    ctx.warn(`${name}: a Plunging Attack needs ${after} right before it.`)
+}
+
+/**
  * A member's chance to CRIT, for Energy that only a CRIT hit restores: its CRIT Rate when the
  * simulation calculates stats, else a typical build's 60%
  */

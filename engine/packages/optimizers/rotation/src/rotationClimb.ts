@@ -5,12 +5,16 @@ import type {
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationMove, RotationScore } from './rotationCandidate'
+import type { Line, Move, Node, PlayedRotation } from './rotationClimbNodes'
+import { average, gainOver, LOST, worthOf } from './rotationClimbNodes'
 import { rotationPlan } from './rotationDiversity'
 import { keepsPlayable } from './rotationEdits'
 import { CLIMB, expectedGain, Promises, SortGains } from './rotationGains'
 import { loopKey, setupFirst } from './rotationLoop'
 import { mergeRotations, withVisitOf } from './rotationMerge'
-import { mainCombo, oneVisitEach, withTurnOf } from './rotationStarts'
+import { withTurnOf } from './rotationPartMoves'
+import { mainCombo, oneVisitEach } from './rotationStarts'
+import { wrappedVisits } from './rotationWriting'
 
 /*
  * Which rotation a search plays next. It climbs from several starts at once, each play one change
@@ -26,6 +30,9 @@ import { mainCombo, oneVisitEach, withTurnOf } from './rotationStarts'
  */
 export const CHECKED_OFFSETS: readonly number[] = [0, -4, 4, -2, 2]
 const CLIMBED = 3
+
+/** A rotation to climb from, or a few it goes on from the best of: ways to end the same turn */
+export type ClimbStart = readonly (readonly RotationWordStep[])[]
 
 /** How a climb judges and changes rotations */
 export interface ClimbRules {
@@ -51,6 +58,8 @@ export interface ClimbRules {
   short?: (score: RotationScore) => number
   /** The DPS a change of a rotation worth `value` is of no use below, whatever Energy it needs */
   least?: (value: number) => number
+  /** Once nothing promises anything any more it tries whatever is left, instead of ending */
+  exhaustive?: boolean
 }
 
 /** A rotation to play, its swaps `swapOffset` frames longer than the tab's */
@@ -63,66 +72,14 @@ export interface ClimbPlay {
   least?: number
 }
 
-interface Move extends RotationMove {
-  text: string
-  /** The share of DPS it gains: played here (`known`), or as it did elsewhere */
-  gain?: number
-  known: boolean
-  /** How far off that may be */
-  spread?: number
-  /**
-   * Why more is known of it than its sort: it did `gain` elsewhere, it is a few known ones, or it
-   * makes a loop played before from another visit (`loopKey`)
-   */
-  how?: 'carried' | 'together' | 'twin'
-}
-
-/** A start and what came of it */
-interface Line {
-  best?: Node
-  /** Rotations that may be better, not checked yet */
-  found: Node[]
-  /**
-   * The best of each plan (`rotationPlan`, and what the main DPS mostly plays), and the plays
-   * spent looking into it
-   */
-  plans: Map<string, Node>
-  looked: Map<string, number>
-  plays: number
-  turn: number
-}
-
-export interface PlayedRotation {
-  text: string
-  steps: readonly RotationWordStep[]
-  /**
-   * What it is worth: the average over its swap times once `checked`; till then read from its
-   * plays against those of the rotation it comes from
-   */
-  value: number
-  checked: boolean
-  /** Its play at the swap time closest to that average */
-  score: RotationScore
-}
-
-interface Node extends PlayedRotation {
-  plan: string
-  line: Line
-  from?: Node
-  /** The change of `from` it is */
-  move?: Move
-  kept: boolean
-  /** None of its changes promises anything */
-  spent?: true
-  values: Map<number, number>
-  scores: Map<number, RotationScore>
-  /** The swap time its changes are played at */
-  offset: number
-  /** Checks asked for and not back yet */
-  asked: number[]
-  /** Changes of it given out */
-  tries: number
-  moves?: Move[]
+/** What a climb found out that holds with other builds too, more or less */
+export interface Learned {
+  /** What the rotations it played are worth, at most where a play ended early… */
+  values: ReadonlyMap<string, number>
+  /** …and those not to be kept */
+  lost: ReadonlySet<string>
+  sorts: SortGains
+  promises: Promises
 }
 
 /** A text's place in an order that has nothing to do with what it says */
@@ -135,8 +92,6 @@ function shuffled(text: string) {
 
 /** A gain below this share of the DPS is none */
 const NONE = 1e-5
-/** A rotation that can't be kept, as a gain */
-const LOST = -0.5
 /** Changes that gain less than this are not all put together */
 const GOOD = 5e-4
 /** The best changes put together one after another */
@@ -152,8 +107,8 @@ const OPEN_KEPT = 48
 
 /**
  * A climb from several starts: `next` gives the rotation to play next (none while it waits for
- * plays given out, or when nothing promises anything any more), `add` takes each play in the order
- * they were given out, so the same plays lead to the same climb
+ * plays given out, or when nothing promises anything any more), `add` takes what came of one: the
+ * same plays in the same order lead to the same climb
  */
 export class RotationClimb {
   played = 0
@@ -171,10 +126,13 @@ export class RotationClimb {
   private readonly checked: Node[] = []
   private readonly open: Node[] = []
   private readonly combined = new Set<string>()
-  /** Rotations that can't be kept */
-  private readonly lost = new Set<string>()
-  private readonly sorts = new SortGains()
-  private readonly promises = new Promises()
+  /** Rotations that can't be kept, and the most those are worth whose plays ended early */
+  private readonly lost: Set<string>
+  private readonly low = new Map<string, number>()
+  private readonly sorts: SortGains
+  private readonly promises: Promises
+  /** What rotations are worth with the builds of the climb it goes on from */
+  private readonly before: Learned['values']
   private least = CLIMB.least
   private given = 0
   /** Plays when the best rotation of all last got better */
@@ -183,16 +141,39 @@ export class RotationClimb {
 
   constructor(
     rules: ClimbRules,
-    starts: readonly (readonly RotationWordStep[])[]
+    starts: readonly ClimbStart[],
+    /** Of the climb it goes on from */
+    learned?: Learned
   ) {
     this.rules = rules
-    for (const steps of starts) this.start(steps)
+    this.before = learned?.values ?? new Map()
+    this.lost = new Set(learned?.lost)
+    this.sorts = learned?.sorts ?? new SortGains()
+    this.promises = learned?.promises ?? new Promises()
+    for (const ways of starts) this.start(ways)
   }
 
-  start(steps: readonly RotationWordStep[]) {
-    const text = wordsRotationText(steps)
-    if (this.nodes.has(text) || this.pending.has(text) || this.lost.has(text))
-      return
+  /** What a climb that goes on from this one with other builds may know */
+  learned(): Learned {
+    const { nodes, before, low, sorts, promises } = this
+    const more = [...nodes.values()].flatMap(({ text, value }) => {
+      const was = before.get(text)
+      return was ? [value / was] : []
+    })
+    // (what it has not played again is worth more by as much as what it has)
+    const values = new Map(
+      more.length
+        ? [...before].map(([text, was]) => [text, was * average(more)])
+        : []
+    )
+    for (const { text, value } of nodes.values()) values.set(text, value)
+    // (too far behind with these builds, one may lead with others)
+    for (const [text, most] of low) values.set(text, most)
+    const lost = new Set([...this.lost].filter((text) => !low.has(text)))
+    return { values, lost, sorts, promises }
+  }
+
+  private start(ways: ClimbStart) {
     const line: Line = {
       found: [],
       plans: new Map(),
@@ -200,12 +181,16 @@ export class RotationClimb {
       plays: 0,
       turn: 0,
     }
+    for (const steps of ways) {
+      const text = wordsRotationText(steps)
+      if (this.pending.has(text)) continue
+      this.pending.set(text, {
+        steps: rotationWords(text, this.rules.members),
+        line,
+      })
+      this.queue.push({ text, swapOffset: 0 })
+    }
     this.lines.push(line)
-    this.pending.set(text, {
-      steps: rotationWords(text, this.rules.members),
-      line,
-    })
-    this.queue.push({ text, swapOffset: 0 })
   }
 
   /** The best rotations so far, best first */
@@ -236,11 +221,17 @@ export class RotationClimb {
         return play
       }
       // (what is out may still open something up)
-      if (this.given > this.played || this.least < CLIMB.least / 16)
-        return undefined
-      this.least /= 2
+      const least = this.given > this.played ? undefined : this.lowered()
+      if (least === undefined) return undefined
+      this.least = least
       for (const node of this.nodes.values()) node.spent = undefined
     }
+  }
+
+  /** What a change has to promise once none promises that much any more; undefined: it is over */
+  private lowered(): number | undefined {
+    if (this.least > CLIMB.least / 32) return this.least / 2
+    return this.least && this.rules.exhaustive ? 0 : undefined
   }
 
   private nextChange(): ClimbPlay | undefined {
@@ -308,6 +299,7 @@ export class RotationClimb {
     if (!score || value === undefined) {
       if (move && from) this.learn(move, LOST)
       this.lost.add(text)
+      if (score?.low && from) this.low.set(text, from.value * (1 - CLIMB.reach))
       return undefined
     }
     const { main } = this.rules
@@ -391,14 +383,19 @@ export class RotationClimb {
   private cross(node: Node, other: Node) {
     const moves = this.movesOf(node)
     for (const turned of withTurnOf(node.steps, other.steps, this.rules.main)) {
-      const steps = oneVisitEach(turned)
+      const steps = wrappedVisits(oneVisitEach(turned), node.steps)
       const text = wordsRotationText(steps)
       const key = `${node.text}|${text}`
       if (text === node.text || this.combined.has(key)) continue
       this.combined.add(key)
-      if (this.rules.allowed(steps))
+      if (this.isAllowed(steps, node))
         moves.push({ steps, sort: 'crossed', text, known: false })
     }
+  }
+
+  /** Whether a rotation put together of others' changes may be played as a change of `from` */
+  private isAllowed(steps: readonly RotationWordStep[], from: Node): boolean {
+    return this.rules.allowed(steps) && keepsPlayable(from.steps, steps)
   }
 
   /** A play from another plan of the line's: the best one's may be at its end, or lead less far */
@@ -472,6 +469,7 @@ export class RotationClimb {
     let most = least
     const kept = {
       carried: this.promises.kept('carried'),
+      before: this.promises.kept('before'),
       together: this.promises.kept('together'),
       twin: this.promises.kept('twin'),
     }
@@ -535,9 +533,9 @@ export class RotationClimb {
           gain = (1 + gain) / Math.max(1, node.value / source.value) - 1
         }
         if (!steps) continue
-        steps = oneVisitEach(steps)
+        steps = wrappedVisits(oneVisitEach(steps), node.steps)
         const text = wordsRotationText(steps)
-        if (carried.has(text)) continue
+        if (carried.has(text) || !keepsPlayable(node.steps, steps)) continue
         carried.set(text, {
           steps,
           sort: move.sort,
@@ -562,15 +560,18 @@ export class RotationClimb {
           spread: known.spread,
           how: 'carried',
         }),
+        ...this.gainedBefore(node.text, text),
       })
     }
     for (const move of this.rules.moves(node.steps, node.score)) {
-      const steps = oneVisitEach(move.steps)
+      const once = oneVisitEach(move.steps)
       if (
-        this.rules.allowed(steps) &&
-        (steps === move.steps || keepsPlayable(node.steps, steps))
+        !this.rules.allowed(once) ||
+        !(once === move.steps || keepsPlayable(node.steps, once))
       )
-        add({ ...move, steps }, wordsRotationText(steps))
+        continue
+      const steps = wrappedVisits(once, node.steps)
+      add({ ...move, steps }, wordsRotationText(steps))
     }
     for (const [text, { steps, sort, place, gain }] of carried)
       if (gain > WORTH_CARRYING && this.rules.allowed(steps))
@@ -591,6 +592,18 @@ export class RotationClimb {
     return all
   }
 
+  /** What a change did with the builds of the climb it goes on from */
+  private gainedBefore(
+    from: string,
+    to: string
+  ): Pick<Move, 'gain' | 'spread' | 'how'> | undefined {
+    const [was, came] = [from, to].map((text) => this.before.get(text))
+    if (!was || !came) return undefined
+    const gain = came / was - 1
+    const spread = CLIMB.carriedSpread + CLIMB.carriedShare * Math.abs(gain)
+    return { gain, spread, how: 'before' }
+  }
+
   /** A rotation's known good changes put together one after another, as changes of it */
   private combine(node: Node) {
     if (!node.moves) return
@@ -604,8 +617,8 @@ export class RotationClimb {
     let count = 1
     for (const move of good) {
       const merged = mergeRotations(node.steps, all, move.steps)
-      const steps = merged && oneVisitEach(merged)
-      if (!steps || !this.rules.allowed(steps)) continue
+      const steps = merged && wrappedVisits(oneVisitEach(merged), node.steps)
+      if (!steps || !this.isAllowed(steps, node)) continue
       all = steps
       alone += move.gain!
       count++
@@ -715,30 +728,4 @@ export class RotationClimb {
     for (const other of this.nodes.values())
       if (other.line === line && other.plan === plan) this.keepPlan(other)
   }
-}
-
-const average = (values: readonly number[]) =>
-  values.reduce((sum, value) => sum + value, 0) / values.length
-
-/** What a rotation not checked yet is worth: read from its plays against those it comes from */
-function worthOf({ values, from }: Node): number {
-  const shares = [...values].flatMap(([offset, value]) => {
-    const was = from?.values.get(offset)
-    return was ? [value / was] : []
-  })
-  return from && shares.length
-    ? from.value * average(shares)
-    : average([...values.values()])
-}
-
-/** The share a rotation gains over another: over their swap times once both are checked */
-function gainOver(node: Node, from: Node): number {
-  if (!node.kept) return LOST
-  const own = node.values.get(from.offset)
-  const was = from.values.get(from.offset)
-  return node.checked && from.checked
-    ? node.value / from.value - 1
-    : own && was
-      ? own / was - 1
-      : node.value / from.value - 1
 }

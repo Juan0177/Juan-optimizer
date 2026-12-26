@@ -8,6 +8,8 @@ export type RotationSampleOptions = Parameters<typeof simulateRotation>[0] & {
    * again (another worker plays the others; the first tell whether they count, `resetsCame`)
    */
   batch?: 0 | 1
+  /** Of a random kit's samples only the first, as it is among all of them */
+  firstOnly?: boolean
 }
 
 export type RotationSample = NonNullable<SimulationResult['samples']>[number]

@@ -10,8 +10,18 @@ import {
   openerCounted as openerIsCounted,
   type SimulationResult,
 } from '@genshin-optimizer/engine/sim'
+import { ENERGY_SAMPLES } from './writtenPlay'
 import type { WrittenOptions } from './writtenRotation'
 import { simulateWritten, writtenAttackReader } from './writtenRotation'
+
+/** The energy's own play is read off one sample, its first */
+const ENERGY_PLAY = {
+  keep: 'play',
+  samples: ENERGY_SAMPLES,
+  firstSample: true,
+  timelineOnly: true,
+  sacrificial: false,
+} as const
 
 /** Play a zero-energy start, including the transition to the repeating rotation. */
 function playOpening(args: WrittenOptions, wholeEncounter: boolean) {
@@ -24,18 +34,15 @@ function playOpening(args: WrittenOptions, wholeEncounter: boolean) {
     startingEmpty: onlyOpening ? 'first' : 'checks',
     zeroEnergy: true,
     repeats: 1,
-    keep: 'play',
-    samples: 4,
-    timelineOnly: true,
-    sacrificial: false,
+    ...ENERGY_PLAY,
   })?.sim
   return sim
 }
 
 /**
- * The calculator's editable prefills and the timed gauge used for the written rotation. `play`:
- * the whole play it tracks the steady pace over, when it was played already
- * (`simulateWrittenWithPlay`).
+ * The calculator's editable prefills and the timed gauge used for the written rotation. Played
+ * already (`simulateWrittenWithPlay`): `play`, the whole play its steady pace, or a fight from no
+ * Energy, is tracked over, and `begun`, how that fight begins.
  */
 export function writtenEnergy(
   sim: SimulationResult,
@@ -43,7 +50,8 @@ export function writtenEnergy(
   args: WrittenOptions,
   repeated: boolean,
   zeroEnergy: boolean,
-  play?: SimulationResult
+  play?: SimulationResult,
+  begun?: SimulationResult
 ): RotationEnergy {
   const { members, constellations } = args.team
   const crit =
@@ -57,16 +65,16 @@ export function writtenEnergy(
         ? simulateWritten({
             ...args,
             repeats: repeated ? args.repeats : 1,
-            keep: 'play',
-            samples: 4,
-            timelineOnly: true,
-            sacrificial: false,
+            ...ENERGY_PLAY,
           })
         : undefined
     full = play ?? played?.counted?.sim ?? played?.sim ?? sim
   }
+  // (a fight from no Energy is tracked from its beginning on, below)
+  const isTracked = repeated || !zeroEnergy
+  const isWhole = !isTracked && play === sim
   const tracked =
-    full === sim
+    full === sim && (isTracked || isWhole)
       ? trackedEnergyFromRotation(
           full,
           members,
@@ -87,16 +95,18 @@ export function writtenEnergy(
             false,
             args.burstEvery
           ),
-          trace: energyTraceFromRotation(
-            full,
-            members,
-            counted,
-            constellations,
-            false,
-            repeated ? counted : undefined,
-            crit,
-            args.burstEvery
-          ),
+          trace: isTracked
+            ? energyTraceFromRotation(
+                full,
+                members,
+                counted,
+                constellations,
+                false,
+                repeated ? counted : undefined,
+                crit,
+                args.burstEvery
+              )
+            : undefined,
         }
   const { energy } = tracked
   const withCadence = (
@@ -135,26 +145,29 @@ export function writtenEnergy(
   }
   let opening: typeof tracked.trace
   if (zeroEnergy) {
-    const first = playOpening(args, false)
+    const first = begun ?? playOpening(args, false)
     if (first)
       energy.opening = openingEnergyFromRotation(first, members, constellations)
     const whole =
-      !repeated && firstRotations(args.timing) ? playOpening(args, true) : first
+      !repeated && firstRotations(args.timing)
+        ? (play ?? playOpening(args, true))
+        : first
     if (whole)
       opening = withCadence(
-        energyTraceFromRotation(
-          whole,
-          members,
-          1,
-          constellations,
-          false,
-          undefined,
-          crit
-        )
+        isWhole
+          ? tracked.trace
+          : energyTraceFromRotation(
+              whole,
+              members,
+              1,
+              constellations,
+              false,
+              undefined,
+              crit
+            )
       )
   }
-  const rotation =
-    zeroEnergy && !repeated ? undefined : withCadence(tracked.trace)
+  const rotation = isTracked ? withCadence(tracked.trace) : undefined
   if (rotation || opening)
     energy.timeline = {
       rotation,
