@@ -1,10 +1,10 @@
 // juanlab: find the best teams, tests of a team's rotation
-import { templateProblems } from '@genshin-optimizer/engine/sim'
+import { supportPart, templateProblems } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it, vi } from 'vitest'
 import { kqmRotationId } from '../rotationStore'
 import type { RotationArgs } from './rotationFor'
-import { rotationFor } from './rotationFor'
+import { companionPart, rotationFor } from './rotationFor'
 import {
   entry,
   libraryOf,
@@ -206,6 +206,44 @@ describe('rotations written at higher constellations', () => {
     expect(text({ Xingqiu: 6 }, six, one, oneToo, none)).toBe(none.text)
     expect(text({}, six, one, oneToo, none)).toBe(oneToo.text)
     expect(text({ HuTao: 6 }, six, one, oneToo, none)).toBe(six.text)
+  })
+})
+
+describe('what a companion plays in an adapted rotation', () => {
+  const withXianyun = (part: string): [CharacterKey[], string] => [
+    ['Xiao', 'Xianyun', 'Faruzan', 'Bennett'],
+    `Bennett E Q -> Xianyun ${part} -> Faruzan E Q -> Xiao E E Q 8[J HP]`,
+  ]
+  const usual = libraryOf(
+    ...['E LP Q', 'E LP Q', 'E LP Q', 'E Q'].map((p) =>
+      entry(...withXianyun(p))
+    )
+  )
+
+  it('is its usual part in the library, where no template has it as a support', () => {
+    expect(companionPart(usual, 'Xianyun')).toBe('E LP Q')
+    // (a template has him: its part stays)
+    expect(companionPart(usual, 'Bennett')).toBe(supportPart('Bennett'))
+  })
+
+  it('is the basic one with too few rotations, or those with conditions of their own', () => {
+    const few = libraryOf(entry(...withXianyun('E LP Q')))
+    expect(companionPart(few, 'Xianyun')).toBe('E Q')
+    const own = libraryOf(
+      ...[1, 2, 3].map(() => entry(...withXianyun('E [Q? : N1]')))
+    )
+    expect(companionPart(own, 'Xianyun')).toBe('E Q')
+  })
+
+  it('gives Xianyun the plunge her particles come from', () => {
+    const library = libraryOf(
+      entry(libraryTeam, TEXT),
+      ...[1, 2, 3].map(() => entry(...withXianyun('E LP Q')))
+    )
+    const members: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Xianyun']
+    expect(rotationFor({ ...base, library, members })?.text).toContain(
+      'Xianyun E LP Q'
+    )
   })
 })
 

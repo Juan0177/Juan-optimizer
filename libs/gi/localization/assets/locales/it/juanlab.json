@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-26",
+        "title": "Regno oscuro e Trova i team migliori: Ricarica di energia più realistica",
+        "summary": "Le rotazioni adattate fanno giocare i supporti come nelle rotazioni vere.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "Nelle rotazioni adattate **Xianyun** ora fa anche il plunge, da cui nascono le sue particelle: prima le veniva chiesta fino al 660% di Ricarica di energia, nelle prove ora resta sotto il 300%. Anche altri 20 personaggi, fra cui Diona, Kokomi, Lisa e Layla, ora giocano la loro parte abituale invece di una generica."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Aggiornamento a Stellar Optimizer 1.117.6",
         "summary": "Cerca rotazioni trova build e rotazioni migliori prima, gioca il turno di ogni personaggio e non propone più affondi impossibili da terra.",
         "sections": [

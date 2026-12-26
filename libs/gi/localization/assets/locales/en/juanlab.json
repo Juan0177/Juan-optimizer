@@ -141,6 +141,19 @@
     "entries": [
       {
         "date": "2026-12-26",
+        "title": "Stygian Onslaught and Find the best teams: more realistic Energy Recharge",
+        "summary": "Adapted rotations have supports play as they do in real rotations.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "In adapted rotations **Xianyun** now plunges too, which is where her particles come from: she used to be asked for up to 660% Energy Recharge, and stays under 300% in our trials now. 20 more characters, Diona, Kokomi, Lisa and Layla among them, now play their usual part instead of a generic one."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Update to Stellar Optimizer 1.117.6",
         "summary": "Search rotations finds better builds and rotations sooner, plays each member's own turn and no longer suggests plunges from the ground.",
         "sections": [

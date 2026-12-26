@@ -2,6 +2,7 @@
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import {
   gcsimFieldLost,
+  memberSteps,
   rotationTemplates,
   supportPart,
   swapRotationMembers,
@@ -75,6 +76,54 @@ export type Choice = Generator<void, ChosenRotation | undefined, void>
 const MAX_DONORS = 5
 /** A donor this many times longer than the shortest at its distance is tried after the others */
 const LONG_DONOR = 1.4
+
+/** How many of the library's rotations have to play a support part for it to be a member's usual one */
+const USUAL_FROM = 3
+/** A part of its own rotation only: a condition, a choice, a wait or an attack's own settings */
+const OWN_ROTATION = /[{}|:[\]]|\bW\d/
+
+const usualParts = new WeakMap<RotationLibrary, Map<CharacterKey, string>>()
+
+/** What the library's rotations have a support play most, in one step; undefined: too few do */
+function usualPart(
+  library: RotationLibrary,
+  characterKey: CharacterKey
+): string | undefined {
+  const parts = new Map<string, number>()
+  for (const teams of Object.values(library))
+    for (const { members, main, text } of Object.values(teams).flat()) {
+      if (main === characterKey || !members.includes(characterKey)) continue
+      const steps = memberSteps(text, keyNames(members), characterKey)
+      const part = steps.length === 1 ? steps[0]?.trim() : undefined
+      if (part && !OWN_ROTATION.test(part))
+        parts.set(part, (parts.get(part) ?? 0) + 1)
+    }
+  const [most] = [...parts].sort((a, b) => b[1] - a[1])
+  return most && most[1] >= USUAL_FROM ? most[0] : undefined
+}
+
+/**
+ * What a companion plays in a rotation adapted to it: its part in the templates; with none of them
+ * having it as a support, its usual one in the library ("E LP Q" for Xianyun, whose Skill gives no
+ * particles without the plunge), and "E Q" only for want of any
+ */
+export function companionPart(
+  library: RotationLibrary,
+  characterKey: CharacterKey
+): string {
+  const inTemplates = rotationTemplates.some(
+    (t) => t.characterKey !== characterKey && t.members.includes(characterKey)
+  )
+  if (inTemplates) return supportPart(characterKey)
+  let known = usualParts.get(library)
+  if (!known) usualParts.set(library, (known = new Map()))
+  let part = known.get(characterKey)
+  if (part === undefined) {
+    part = usualPart(library, characterKey) ?? supportPart(characterKey)
+    known.set(characterKey, part)
+  }
+  return part
+}
 
 const keyNames = (members: readonly CharacterKey[]): RotationMember[] =>
   members.map((characterKey) => ({ characterKey, name: characterKey }))
@@ -252,7 +301,13 @@ export function* adaptedRotation(
   args: RotationArgs,
   rotations = rotationsOfMain(args)
 ): Choice {
-  const { main, members, constellations, check = templateProblems } = args
+  const {
+    main,
+    members,
+    constellations,
+    library,
+    check = templateProblems,
+  } = args
   const donors = rotations
     .map((r) => {
       const kept = r.members.filter((k) => members.includes(k))
@@ -284,7 +339,11 @@ export function* adaptedRotation(
     const text = swapRotationMembers(
       r.text,
       from,
-      swaps.map((s) => ({ from: s.from, name: s.to, part: supportPart(s.to) }))
+      swaps.map((s) => ({
+        from: s.from,
+        name: s.to,
+        part: companionPart(library, s.to),
+      }))
     )
     // (an opener's setup is only left out, as in a KQM version)
     const opener = r.opener?.trim()
