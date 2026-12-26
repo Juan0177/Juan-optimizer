@@ -38,6 +38,7 @@ import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { searchReach } from './rotationSearchReach'
 import type {
+  ErShort,
   FindBuilds,
   FoundBuilds,
   FoundRun,
@@ -52,7 +53,7 @@ import type {
   SearchView,
   TriedNow,
 } from './rotationSearchView'
-import { gainOver, NO_GAIN } from './rotationSearchView'
+import { gainOver, NO_GAIN, yoursToBeat } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
 import { mainFailure, runFailureOf, unknownFailure } from './runFailure'
 
@@ -98,6 +99,11 @@ const FIRST_SHARE = 0.08
 const FIRST_MS = 3_000
 /** Where nothing else goes on while builds are found, the search then has this many times as long */
 const REST = 1.2
+/**
+ * With Energy Recharge typed in, yours may need this much more than its builds have (%), about an ER
+ * Sands: a player who says that is enough may know better, but not by more
+ */
+const TYPED_SHORT = 52
 /** What it is at is told at most this often (ms) */
 const SHOWN_MS = 100
 /** As the tab plays a rotation with no opener written */
@@ -328,7 +334,7 @@ class RotationSearch {
     })
     try {
       this.stage('search')
-      if (this.mine) await this.beginBetter(climb)
+      if (this.mine && this.counts(this.mine)) await this.beginBetter(climb)
       while (!this.isCancelled()) {
         if (climb.error) throw climb.error
         const waiting = this.nextOf(climb)
@@ -390,10 +396,42 @@ class RotationSearch {
     return this.isStopped() || this.left() <= Math.min(LAST_MS, this.reserve())
   }
 
+  /** The best that can be played as it is counted; none yet: yours */
   private best(): Built {
-    return [...(this.mine ? [this.mine] : []), ...this.built.values()].reduce(
-      (a, b) => (b.worth > a.worth ? b : a)
+    const { mine } = this
+    return (
+      [
+        ...(mine && this.counts(mine) ? [mine] : []),
+        ...this.built.values(),
+      ].reduce<Built | undefined>(
+        (a, b) => (a && b.worth <= a.worth ? a : b),
+        undefined
+      ) ?? mine!
     )
+  }
+
+  /** Whether others are measured by it: not where it is yours and its Bursts can't be ready */
+  private counts({ row }: Built) {
+    return !!yoursToBeat(row, !!this.args.only)
+  }
+
+  /** What another has to be worth to be the best */
+  private most() {
+    const best = this.best()
+    return this.counts(best) ? best.worth : 0
+  }
+
+  /** Who has too little Energy Recharge for yours with its builds */
+  private shortOf(
+    { funded, manualEr, short }: RotationSearchSource,
+    er: RotationScore['er']
+  ): ErShort | undefined {
+    if (!manualEr) return short
+    const far = Object.entries(er).flatMap(([k, needs = 0]) => {
+      const reached = Math.max(100, funded[k as CharacterKey] ?? 0)
+      return needs > reached + TYPED_SHORT ? [[k, { needs, reached }]] : []
+    })
+    return far.length ? Object.fromEntries(far) : undefined
   }
 
   private view(): SearchView {
@@ -440,8 +478,8 @@ class RotationSearch {
 
   /**
    * The tab's builds for a rotation, unless it is `late` first; else who has too little Energy
-   * Recharge for it. Builds with less than it needs count for the one written, as the KQM tab shows
-   * them too, and for others that need no more than it.
+   * Recharge for it. Builds with less than it needs count for the one written, as the tab shows them
+   * too, and where only that one is changed, for others that need no more than it.
    */
   private async build(
     rotation: RotationPlayed,
@@ -491,15 +529,18 @@ class RotationSearch {
       CharacterKey,
       { needs: number },
     ][]
-    const yourEr = this.mine && this.written?.score.er
+    const { only } = this.args
+    const yourEr = only && this.mine && this.written?.score.er
     const asYours =
       rotation.text === this.own?.text ||
       short.every(([k, { needs }]) => needs <= (yourEr?.[k] ?? 0) + 1)
     if (found.nearest && asYours) {
       this.reach.reached(found.nearest.next.funded)
-      this.reach.reached(
-        Object.fromEntries(short.map(([k, { needs }]) => [k, needs]))
-      )
+      if (only)
+        this.reach.reached(
+          Object.fromEntries(short.map(([k, { needs }]) => [k, needs]))
+        )
+      else this.reach.missed(found.short)
       return { found: found.nearest }
     }
     this.reach.missed(found.short)
@@ -536,6 +577,7 @@ class RotationSearch {
     const { source, pause } = this.args
     if (source && this.own) {
       this.reach.reached(source.funded)
+      if (source.short && !this.args.only) this.reach.missed(source.short)
       return { ...this.own, source }
     }
     this.stage('firstBuilds')
@@ -597,9 +639,19 @@ class RotationSearch {
       run,
     })
     const isYours = text === this.own?.text
-    if (isYours) this.mine = base
-    else this.built.set(this.loopOf(text), base)
+    if (isYours) {
+      base.row.short = this.shortOf(source, base.row.play.er)
+      this.mine = base
+    } else this.built.set(this.loopOf(text), base)
     if (isYours || this.args.only) this.written = { text, ...own }
+    // (others may need as much Energy as yours, unless nobody can play that)
+    if (this.written && !this.counts(base))
+      this.written.score = {
+        ...own.score,
+        er: Object.fromEntries(
+          Object.entries(own.score.er).filter(([k]) => !(k in base.row.short!))
+        ),
+      }
     this.done.add(this.loopOf(text))
     this.plans.add(this.planOf(text))
     this.bursts.add(this.burstsOf(text))
@@ -771,7 +823,7 @@ class RotationSearch {
         ? low
           ? 'low'
           : 'out'
-        : this.expected(climb, text, estimate) > this.best().worth
+        : this.expected(climb, text, estimate) > this.most()
           ? 'better'
           : 'behind'
     return { text, opener: this.triedWith(text), as }
@@ -797,7 +849,7 @@ class RotationSearch {
   /** What would be the best with builds of its own, about */
   private leadOf(climb: Climb): Waiting | undefined {
     const { begun } = this
-    const most = this.best().worth * LIKELY
+    const most = this.most() * LIKELY
     const lead = this.waitingOf(climb, (hoped) => hoped > most)
     return begun && begun.hoped > most && begun.hoped >= (lead?.hoped ?? 0)
       ? begun
@@ -830,7 +882,7 @@ class RotationSearch {
     if (!isLast && this.isLooking(climb)) return undefined
     const lead = this.leadOf(climb)
     if (isLast) return lead
-    const most = this.best().worth
+    const most = this.most()
     const other = this.waitingOf(
       climb,
       (hoped, text) =>
@@ -859,7 +911,7 @@ class RotationSearch {
     if (this.isCancelled()) return true
     const isLast = this.isLast()
     if (!isLast && !isNear) return false
-    const most = this.best().worth
+    const most = this.most()
     if (isLast && hoped <= most) return true
     const lead = this.left() > 0 ? this.leadOf(climb) : undefined
     if (!lead || lead.loop === loop) return false
@@ -936,7 +988,7 @@ class RotationSearch {
       time: at.play.time,
       estimate: this.estimateOf(climb, at),
     }
-    const most = this.best().worth
+    const most = this.most()
     const least = hoped > most ? most : hoped * (1 - LUCKY)
     if (
       !own ||
@@ -966,6 +1018,7 @@ class RotationSearch {
     return (
       !this.begins.has(base.row.text) &&
       this.best() === base &&
+      this.counts(base) &&
       this.isSettled(climb) &&
       !this.isLooking(climb) &&
       !this.isStopped() &&
@@ -1127,7 +1180,10 @@ class RotationSearch {
     if (this.left() <= (ended ? 2 * this.reserve() : all * LEFT_SHARE))
       return undefined
     const next = this.best()
-    const gain = next.worth / base.worth - 1
+    const gain =
+      next !== base && !this.counts(base)
+        ? Number.POSITIVE_INFINITY
+        : next.worth / base.worth - 1
     if (this.isSettled(climb) && gain > (ended || isIdle ? NO_GAIN : BETTER))
       return next
     const isStuck =

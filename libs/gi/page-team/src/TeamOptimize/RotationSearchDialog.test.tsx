@@ -295,6 +295,51 @@ describe('the rotation search dialog', () => {
     expect(database.teams.get(teamId)!.teamOpt!.useOtherChars).toBe(true)
     await vi.waitFor(() => expect(search.start).toHaveBeenCalledTimes(1))
   })
+  describe('yours needs more Energy Recharge than its builds have', () => {
+    const short: FoundRotation['short'] = {
+      Furina: { needs: 411.6, reached: 170.7 },
+    }
+    const over = { ...found(written, 200), short }
+    const told =
+      /needs more Energy Recharge than its builds have: Furina needs 412% and has 171%\. /
+    const never =
+      /needs more Energy Recharge than its builds have: Furina can’t have a Burst ready in time\. /
+
+    it('says whose, and compares the others with the best of them', () => {
+      open({ view: { found: [best, second], yours: over, played: 10 } })
+      expect(screen.getByText(told).textContent).toMatch(/aren’t compared/)
+      expect(uses()).toHaveLength(2)
+      expect(screen.queryByText('+10.0%')).toBeNull()
+      expect(screen.queryByText(/· yours/)).toBeNull()
+      cleanup()
+      const unreachable = { Furina: { needs: 1_000_000, reached: 170 } }
+      open({
+        view: { found: [], yours: { ...over, short: unreachable }, played: 1 },
+      })
+      expect(screen.getByText(never)).toBeTruthy()
+    })
+    it('changes to yours only are still compared with it', () => {
+      open({
+        view: { found: [found(best.text, 210)], yours: over, played: 10 },
+        searched: { main: 'Neuvillette', scope: 'yours', saved },
+      })
+      expect(screen.getByText(told).textContent).toMatch(/Any rotation finds/)
+      expect(screen.getByText('+5.0%')).toBeTruthy()
+    })
+    it('nothing its builds can charge either', () => {
+      const none = { found: [], yours: over, played: 10 }
+      open({ view: none, running: true, ended: undefined })
+      expect(
+        screen.getByText('The best rotations appear here as they’re found.')
+      ).toBeTruthy()
+      cleanup()
+      open({ view: none })
+      expect(screen.getByText(/^It found no rotation that your/)).toBeTruthy()
+      cleanup()
+      open({ view: none, ended: 'cancelled' })
+      expect(screen.getByText(/^Stopped before it found a rot/)).toBeTruthy()
+    })
+  })
   it('one that can’t be used says so, and yours stays', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const { onClose } = open({}, { onUse: async () => false })

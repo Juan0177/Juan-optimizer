@@ -6,7 +6,7 @@ import { withFewerBursts } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ErOutOfReach } from './rotationSearchSource'
+import type { ErShort } from './rotationSearchSource'
 
 /** Where no builds had the Energy Recharge a rotation needs, others may need this share of it */
 const LESS_ER = 0.9
@@ -41,11 +41,11 @@ export function searchReach(
         had.set(k, Math.max(had.get(k) ?? 0, er))
     },
     /** No builds had what a rotation needs, or not with what else they have to have (`reached` it) */
-    missed(short: ErOutOfReach['short']) {
+    missed(short: ErShort) {
       reach.misses++
-      for (const [k, { needs, reached }] of Object.entries(short) as [
+      for (const [k, { needs, reached, isFixed }] of Object.entries(short) as [
         CharacterKey,
-        { needs: number; reached: number },
+        ErShort[CharacterKey] & object,
       ][]) {
         const below = Math.round(needs) - 1
         const own = had.get(k) ?? 0
@@ -53,7 +53,7 @@ export function searchReach(
         const limit = Math.min(
           limits.get(k) ?? Number.POSITIVE_INFINITY,
           below,
-          Math.max(reached < needs ? reached : 0, needs * LESS_ER)
+          Math.max(reached < needs ? reached : 0, isFixed ? 0 : needs * LESS_ER)
         )
         limits.set(k, Math.max(OWN_ER, limit))
       }

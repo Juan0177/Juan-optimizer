@@ -1,4 +1,8 @@
-import { automaticEnergyCalculator } from '@genshin-optimizer/engine/energy'
+import {
+  automaticEnergyCalculator,
+  calculateEnergyRecharge,
+  solverEnergyTargets,
+} from '@genshin-optimizer/engine/energy'
 import type {
   KqmMeasuredEnergy,
   KqmResult,
@@ -41,10 +45,15 @@ import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
 import {
   simTeamOf,
   teamCalculatorTargets,
+  teamEnergyAuto,
   teamOptExtraBuffs,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import type {
+  CharacterKey,
+  GenderKey,
+  WeaponKey,
+} from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
   TeamOpt,
@@ -114,6 +123,8 @@ export interface RotationSearchSource {
   prices: (
     pause: () => Promise<void>
   ) => Promise<Partial<Record<CharacterKey, ErPrice>>>
+  /** Who has less Energy Recharge with them than that rotation needs, where that is worked out */
+  short?: ErShort
   /** Where Team optimize's run for another rotation may begin */
   warmStart?: Pick<TeamOptResult, 'builds' | 'weapons'>
 }
@@ -150,11 +161,18 @@ export interface NoBuilds {
   failure: RunFailure
 }
 
+/**
+ * What a rotation needs of members whose builds have less, and what those got to (%); `isFixed`: on
+ * a build of their own, so none has more
+ */
+export type ErShort = Partial<
+  Record<CharacterKey, { needs: number; reached: number; isFixed?: true }>
+>
+
 /** No builds have the Energy Recharge a rotation needs of some members */
 export interface ErOutOfReach extends NoBuilds {
-  /** What it needs of them, and what their builds got to (%) */
-  short: Partial<Record<CharacterKey, { needs: number; reached: number }>>
-  /** The KQM tab's builds, which come as near as they can */
+  short: ErShort
+  /** Builds that come as near as they can: the KQM tab's, or those of members on a build of their own */
   nearest?: FoundBuilds
 }
 
@@ -196,12 +214,32 @@ const rounded = (needs: Partial<Record<CharacterKey, number>>) =>
     Object.entries(needs).map(([k, need]) => [k, Math.round(need)])
   ) as Partial<Record<CharacterKey, number>>
 
-/** A member's Energy Recharge (%) below what it needs */
-const erShortfall = (value: number, min: number): TeamOptShortfall => ({
-  path: ['total', 'enerRech_'],
-  value: value / 100,
-  min: min / 100,
-})
+/** Energy Recharge (%) shown the same as what is needed is enough */
+const ROUNDED = 0.5
+/**
+ * A run finds its members builds with what a rotation needs, but for this much, as needs are worked
+ * out again with those (%); only with builds from before, Energy Recharge typed in, is it more
+ */
+const MOVED = 10
+
+const erShortfalls = (short: ErShort) =>
+  Object.fromEntries(
+    Object.entries(short).map(([k, { needs, reached }]) => [
+      k,
+      [
+        {
+          path: ['total', 'enerRech_'],
+          value: reached / 100,
+          min: needs / 100,
+        } satisfies TeamOptShortfall,
+      ],
+    ])
+  )
+
+const shortOf = (
+  members: (readonly [string, ErShort[CharacterKey] & object])[]
+): { short?: ErShort } =>
+  members.length ? { short: Object.fromEntries(members) } : {}
 
 /** Each KQM result's Energy Recharge prices, worked out once */
 const kqmPrices = new WeakMap<
@@ -266,21 +304,12 @@ export const kqmBuilds =
         measured,
       },
     }
-    const short = next.manualEr
-      ? []
-      : energy.flatMap(([k, { minimum: needs, value: reached }]) =>
-          reached + 1e-6 < needs ? [[k, { needs, reached }]] : []
-        )
-    if (!short.length) return found
-    const shortfalls = Object.fromEntries(
-      energy.flatMap(([k, { minimum, value }]) =>
-        value + 1e-6 < minimum ? [[k, [erShortfall(value, minimum)]]] : []
-      )
-    )
+    const { short } = next
+    if (!short) return found
     return {
-      short: Object.fromEntries(short),
+      short,
       nearest: found,
-      failure: { type: 'requirements', shortfalls },
+      failure: { type: 'requirements', shortfalls: erShortfalls(short) },
     }
   }
 
@@ -300,6 +329,13 @@ export function kqmSearchSource({
   const manualEr = teamOpt.kqm?.energySource !== 'calculator'
   return {
     tab: 'kqm',
+    ...(!manualEr &&
+      shortOf(
+        Object.entries(result.energyRecharge).flatMap(
+          ([k, { minimum: needs, value: reached }]) =>
+            reached + 1e-6 < needs ? [[k, { needs, reached }] as const] : []
+        )
+      )),
     setup: kqmRotationSearchSetup(
       database,
       teamId,
@@ -378,14 +414,11 @@ export const teamBuilds =
       onAbort,
     })
     if (!run || 'failure' in run) return run
-    const er = teamCalculatorTargets(
-      teamOptMembers(database, teamId).map((m) => m.characterKey),
-      teamOptResultGear(database, teamId, run.result).weapons,
-      run.teamOpt
-    )
-    return {
+    const er = teamErNeeds(database, teamId, run.result, run.teamOpt)
+    const next = teamSearchSource({ ...args, ...run, saved })
+    const found: FoundBuilds = {
       ...(er && { er: rounded(er) }),
-      next: teamSearchSource({ ...args, ...run, saved }),
+      next,
       run: {
         tab: 'team',
         seconds: (Date.now() - began) / 1000,
@@ -393,7 +426,74 @@ export const teamBuilds =
         ...run,
       },
     }
+    const { short } = next
+    if (!short) return found
+    return {
+      short,
+      nearest: found,
+      failure: {
+        type: 'requirements',
+        shortfalls: {},
+        kept: erShortfalls(short),
+      },
+    }
   }
+
+/** What everyone holds with a Team optimize result's team build, theorycraft builds too */
+function teamResultGear(
+  database: ArtCharDatabase,
+  teamId: string,
+  result: Pick<TeamOptResult, 'builds' | 'weapons'>
+) {
+  const members = teamOptMembers(database, teamId)
+  const builds = teamOptResultGear(database, teamId, result)
+  const own = simTeamOf(members, database).gear
+  const gear: Partial<Record<CharacterKey, SimGear>> = {}
+  for (const { characterKey: k, isTc } of members) {
+    if (isTc) {
+      gear[k] = own[k]
+      continue
+    }
+    const sets: Record<string, number> = {}
+    for (const { setKey } of builds.arts[k] ?? [])
+      sets[setKey] = (sets[setKey] ?? 0) + 1
+    const weapon = builds.weapons[k]
+    gear[k] = { sets, weapon: weapon?.key, refinement: weapon?.refinement }
+  }
+  return { builds, gear }
+}
+
+/**
+ * What a rotation needs of everyone with a Team optimize result's team build (%), by the tab's ER
+ * calculator. Sets that give Energy count for members on a build of their own: a run asks the others
+ * for what they need without, as it can't tell what they will wear.
+ */
+function teamErNeeds(
+  database: ArtCharDatabase,
+  teamId: string,
+  result: Pick<TeamOptResult, 'builds' | 'weapons'>,
+  teamOpt: TeamOpt
+): Partial<Record<CharacterKey, number>> | undefined {
+  const { energyCalculator } = teamOpt
+  if (!teamEnergyAuto(teamOpt) || !energyCalculator) return undefined
+  const members = teamOptMembers(database, teamId)
+  const { gear } = teamResultGear(database, teamId, result)
+  const each = <T>(of: (k: CharacterKey, isFixed: boolean) => T) =>
+    Object.fromEntries(
+      members.map(({ characterKey: k, isTc }) => [
+        k,
+        of(k, isTc || teamOpt.keep.includes(k)),
+      ])
+    ) as Partial<Record<CharacterKey, NonNullable<T>>>
+  const needs = calculateEnergyRecharge(
+    members.map((m) => m.characterKey),
+    energyCalculator,
+    each((k) => gear[k]?.weapon as WeaponKey | undefined),
+    each((k) => gear[k]?.refinement),
+    each((k, isFixed) => (isFixed ? gear[k]?.sets : undefined))
+  )
+  return needs.errors.length ? undefined : solverEnergyTargets(needs)
+}
 
 /** A Team optimize result's team build, as the tab plays the rotation with it */
 export function teamSearchSource({
@@ -420,25 +520,37 @@ export function teamSearchSource({
           energySource: live.energySource,
           energyCalculator: live.energyCalculator,
         }
-  const keys = teamOptMembers(database, teamId).map((m) => m.characterKey)
-  const builds = teamOptResultGear(database, teamId, result)
-  const gear: Partial<Record<CharacterKey, SimGear>> = {}
-  for (const [ck, arts] of Object.entries(builds.arts)) {
-    const sets: Record<string, number> = {}
-    for (const art of arts ?? []) sets[art.setKey] = (sets[art.setKey] ?? 0) + 1
-    const weapon = builds.weapons[ck as CharacterKey]
-    gear[ck as CharacterKey] = {
-      sets,
-      weapon: weapon?.key,
-      refinement: weapon?.refinement,
-    }
-  }
+  const members = teamOptMembers(database, teamId)
+  const keys = members.map((m) => m.characterKey)
+  const { builds, gear } = teamResultGear(database, teamId, result)
   const uiData = teamOptUIData(database, teamId, gender, teamOpt, result)
   const time = teamOpt.rotationTime ?? 0
   const dps = time > 0 ? result.after.total / time : 0
   const manualEr = live.energySource === 'manual'
+  const funded = Object.fromEntries(
+    keys.map((k) => [
+      k,
+      ((uiData?.[k]?.get(uiInput.total.enerRech_).value as number) ?? 0) * 100,
+    ])
+  ) as Record<CharacterKey, number>
+  const needs = teamErNeeds(database, teamId, result, setupTeamOpt)
   return {
     tab: 'team',
+    ...shortOf(
+      members.flatMap(({ characterKey: k, isTc }) => {
+        const need = needs?.[k] ?? 0
+        const reached = funded[k]
+        const isFixed = isTc || teamOpt.keep.includes(k)
+        return need > reached + (isFixed ? ROUNDED : MOVED)
+          ? [
+              [
+                k,
+                { needs: need, reached, ...(isFixed && { isFixed }) },
+              ] as const,
+            ]
+          : []
+      })
+    ),
     setup: teamRotationSearchSetup(
       database,
       teamId,
@@ -454,13 +566,7 @@ export function teamSearchSource({
       saved,
       result.attackStates
     ),
-    funded: Object.fromEntries(
-      keys.map((k) => [
-        k,
-        ((uiData?.[k]?.get(uiInput.total.enerRech_).value as number) ?? 0) *
-          100,
-      ])
-    ),
+    funded,
     dps,
     shown: { dps, time },
     manualEr,

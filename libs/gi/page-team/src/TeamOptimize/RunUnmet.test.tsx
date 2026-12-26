@@ -56,6 +56,20 @@ const er = (value: number, min: number): TeamOptShortfall[] => [
 // (audit: a set error named only the member with set rules, the kept teammates below their own
 // automatic minimums left out)
 describe('a failed run names the kept members below their own minimums', () => {
+  it('on their own, where only they fall short', () => {
+    const { container } = render(
+      <RequirementsUnmet
+        shortfalls={{}}
+        kept={{ Mona: er(1.7, 2.62) }}
+        teamData={undefined}
+        automaticEr
+      />
+    )
+    expect(container.textContent).toMatch(
+      /^Mona keeps its build, below its own minimums:ER 170%, needs 262% \(kept\)Automatic ER works out/
+    )
+  })
+
   it('beside a member’s set rules', () => {
     render(
       <SetRulesUnmet

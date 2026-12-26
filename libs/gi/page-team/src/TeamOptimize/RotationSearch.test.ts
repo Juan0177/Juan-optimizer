@@ -13,12 +13,21 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
-import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
+import {
+  ArtCharDatabase,
+  initCharTC,
+  initTeamOpt,
+} from '@genshin-optimizer/gi/db'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { kqmResultDps } from './kqmDps'
 import { likelyMain } from './likelyMain'
 import type { FindBuilds, FoundBuilds } from './rotationSearchSource'
-import { kqmBuilds, teamBuilds, teamRotationRun } from './rotationSearchSource'
+import {
+  kqmBuilds,
+  teamBuilds,
+  teamRotationRun,
+  teamSearchSource,
+} from './rotationSearchSource'
 import { searchSettings } from './useRotationSearch'
 
 const makeTeam = () => {
@@ -90,8 +99,11 @@ describe('the builds a tab finds for a rotation', () => {
         attackStates: () => undefined,
       })
     },
-    team: (energySource: Source, timing?: RotationTimingSettings) => {
-      const { saved, ...team } = makeTeam()
+    team: (
+      energySource: Source,
+      timing?: RotationTimingSettings,
+      { saved, ...team } = makeTeam()
+    ) => {
       return teamBuilds({
         ...team,
         gender: 'F',
@@ -134,9 +146,9 @@ describe('the builds a tab finds for a rotation', () => {
   })
 
   it('Team optimize’s: what the ER calculator asks of the weapons found, and its team’s DPS', async () => {
-    const { er, next, run } = await found(
-      tabs.team('calculator')({ text }, { isCancelled })
-    )
+    const builds = await tabs.team('calculator')({ text }, { isCancelled })
+    if (!builds || !('nearest' in builds)) throw new Error('no builds')
+    const { er, next, run } = builds.nearest!
     expect(er!.KamisatoAyaka).toBeGreaterThan(100)
     expect(er!.Shenhe).toBeGreaterThan(100)
     if (run.tab !== 'team') throw new Error('another tab’s run')
@@ -153,6 +165,96 @@ describe('the builds a tab finds for a rotation', () => {
     expect(run.measured).toBeDefined()
     expect(energyCalculator).toBeDefined()
     expect(next.manualEr).toBe(false)
+  })
+
+  it('members on a build of their own have to reach what the rotation needs too', async () => {
+    const find = tabs.team('calculator')
+    const builds = await find({ text }, { isCancelled })
+    if (!builds || !('short' in builds)) throw new Error('not told')
+    const { short, nearest, failure } = builds
+    const members = ['KamisatoAyaka', 'Shenhe'] as const
+    expect(Object.keys(short).sort()).toEqual([...members])
+    for (const k of members) {
+      expect(Math.round(short[k]!.needs)).toBe(nearest!.er![k])
+      expect(short[k]!.reached).toBe(nearest!.next.funded[k])
+      expect(short[k]!.reached).toBeLessThan(short[k]!.needs)
+    }
+    if (failure.type !== 'requirements') throw new Error('another reason')
+    expect(failure.shortfalls).toEqual({})
+    expect(Object.keys(failure.kept!).sort()).toEqual([...members])
+
+    // (builds from before Automatic ER are short too, whoever they were found for)
+    const { run, next } = nearest!
+    if (run.tab !== 'team') throw new Error('another tab’s run')
+    const { saved, ...team } = makeTeam()
+    const withOld = (energySource: Source) =>
+      teamSearchSource({
+        ...team,
+        gender: 'F',
+        saved,
+        teamOpt: { ...run.teamOpt, energySource: 'manual', keep: [] },
+        liveTeamOpt: { ...run.teamOpt, energySource, keep: [] },
+        result: run.result,
+      })
+    expect(withOld('manual').short).toBeUndefined()
+    const { reached } = short.Shenhe!
+    expect(withOld('calculator').short!.Shenhe).toEqual({
+      needs: next.short!.Shenhe!.needs,
+      reached,
+    })
+
+    // (one with no Burst needs none)
+    const free = await found(
+      find({ text: 'Shenhe E -> Ayaka E N3' }, { isCancelled })
+    )
+    expect(free.next.shown.dps).toBeGreaterThan(0)
+  })
+
+  it('counts the Energy that the sets and weapons of those builds give', async () => {
+    const needOf = async (own: ReturnType<typeof makeTeam>) => {
+      const builds = await tabs.team(
+        'calculator',
+        undefined,
+        own
+      )({ text }, { isCancelled })
+      const next =
+        builds && ('nearest' in builds ? builds.nearest! : (builds as never))
+      return (next as FoundBuilds).er!
+    }
+    const plain = await needOf(makeTeam())
+
+    const exile = makeTeam()
+    for (const slotKey of ['flower', 'plume', 'sands', 'goblet'] as const)
+      exile.database.arts.new({
+        setKey: 'TheExile',
+        rarity: 4,
+        level: 0,
+        slotKey,
+        mainStatKey:
+          slotKey === 'plume' ? 'atk' : slotKey === 'flower' ? 'hp' : 'atk_',
+        substats: [],
+        location: 'KamisatoAyaka',
+        lock: false,
+      })
+    const fed = await needOf(exile)
+    expect(fed.Shenhe).toBeLessThan(plain.Shenhe! - 5)
+    expect(fed.KamisatoAyaka).toBe(plain.KamisatoAyaka)
+
+    const tc = makeTeam()
+    const { database, teamId } = tc
+    const build = initCharTC('KamisatoAyaka', 'FavoniusSword')
+    build.weapon = { ...build.weapon, level: 90, ascension: 6, refinement: 5 }
+    build.artifact.sets = { TheExile: 4 }
+    build.artifact.substats.stats.critRate_ = 0.6
+    database.teams.setLoadoutDatum(
+      teamId,
+      database.teams.get(teamId)!.loadoutData[0]!.teamCharId,
+      { buildType: 'tc', buildTcId: database.buildTcs.new(build) }
+    )
+    const theirs = await needOf(tc)
+    // (Favonius particles are everyone's)
+    expect(theirs.Shenhe).toBeLessThan(fed.Shenhe! - 5)
+    expect(theirs.KamisatoAyaka).toBeLessThan(plain.KamisatoAyaka! - 5)
   })
 
   it('Energy Recharge typed in says nothing about the rotation', async () => {
