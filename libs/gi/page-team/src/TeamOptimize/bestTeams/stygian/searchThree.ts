@@ -238,6 +238,7 @@ export async function findThreeTeams({
       constellations,
       mode,
       weapons,
+      skipUncharged: true,
       gender,
       i18n,
     },
@@ -309,12 +310,14 @@ export async function findThreeTeams({
 
   /** Full runs made */
   let fulls = 0
+  /** Those whose time the short runs leave */
+  let kept = FULLS_KEPT
   let estimatesFrom = 0
   /** Seconds a full run takes, with its timing and the choice of its build */
   const fullTakes = () => clock.expected('full') + runs.afterFull()
   /** Seconds left for the short runs, those of the full ones kept */
   const timeLeft = () =>
-    THREE_BUDGET.seconds - clock.elapsed() - FULLS_KEPT * fullTakes()
+    THREE_BUDGET.seconds - clock.elapsed() - kept * fullTakes()
   const estimate = async (team: KnownTeam) => {
     const done = tried.count()
     // (with all that goes with a run: choosing, timing)
@@ -476,6 +479,15 @@ export async function findThreeTeams({
     await seed()
     await explore()
     await settle()
+    // (a boss without a team: the time the full runs did not take is for finding it one)
+    if ((tried.best()?.covered ?? 0) < bosses.length) {
+      kept = bosses.length
+      if (timeLeft() > 0) {
+        budgetCut = false
+        await explore()
+        await settle()
+      }
+    }
     return outcome(false)
   } catch (e) {
     if (e instanceof SearchStopped) return outcome(true)

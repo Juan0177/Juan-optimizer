@@ -26,8 +26,11 @@ import { rowSeconds } from './teamFight'
 
 /** What the search's clock takes a run to last (seconds), so that a busy machine changes nothing */
 const LASTS = { estimate: 7, full: 25 }
-/** That clock leaves time for some 35 short runs, and 12 full ones are the most: past it, it never ends */
-const RUNS_MAX = 50
+/**
+ * That clock leaves time for some 35 short runs, 55 when a boss is still without a team after the full
+ * ones, and 12 full ones are the most: past it, it never ends
+ */
+const RUNS_MAX = 70
 
 type Mains = [MainStatKey, MainStatKey, MainStatKey]
 const BUILDS: [CharacterKey, WeaponKey, ArtifactSetKey, Mains][] = [

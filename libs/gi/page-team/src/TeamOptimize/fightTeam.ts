@@ -71,6 +71,7 @@ export type ApplicationsArgs = Pick<
   // out with, so that the first rotation's attacks carry what differs from those)
   | 'calculation'
   | 'buildConditionals'
+  | 'burstEvery'
 >
 
 /**
@@ -78,13 +79,15 @@ export type ApplicationsArgs = Pick<
  * `pause`, its first one from no energy. Nothing to play, or cancelled: undefined. Throws when it
  * cannot be played. juanlab, `stygian` (the Stygian Onslaught page only): the first rotation from no
  * Energy loses a written opener's Bursts too (`stygianOpening`), and its own Swirls count against
- * the Glacial Wolf's ward (`FightCycle.opening`)
+ * the Glacial Wolf's ward (`FightCycle.opening`). `late`: members with no Energy for their Burst in
+ * the second rotation either: the opening is then both
  */
 export async function playedApplications(
   args: ApplicationsArgs,
   isCancelled: () => boolean,
   pause?: () => Promise<void>,
-  stygian = false
+  stygian = false,
+  late: readonly CharacterKey[] = []
 ): Promise<FightApplications | undefined> {
   const played = await simulateWrittenAsync(
     {
@@ -99,8 +102,10 @@ export async function playedApplications(
   if (isCancelled()) return undefined
   const sim = played?.sim
   if (!sim || sim.frames <= 0) return undefined
+  // (a Burst every Nth rotation: what is applied over all those counted, not the last alone)
+  const all = (args.burstEvery && played.counted?.sim) || sim
   const base: FightApplications = {
-    ...applicationsOf(sim.hits, sim.frames, sim.start, sim),
+    ...applicationsOf(all.hits, all.frames, all.start, all),
     played: {
       seconds: sim.frames / 60,
       hits: playedHits(sim.hits, sim.start, sim.frames),
@@ -111,12 +116,24 @@ export async function playedApplications(
   const opening = await simulateWrittenAsync(
     {
       ...args,
-      timing: { ...args.timing, rotations: 0 },
       openerWarning: (warning) => warning,
       samples: 4,
       repeats: 1,
       keep: 'all',
-      startingEmpty: 'first',
+      ...(late.length
+        ? {
+            // (the first rotation, a written opener or not, and the next one without theirs)
+            timing: { ...args.timing, rotations: 2, countOpener: true },
+            zeroEnergy: true,
+            burstEvery: {
+              ...args.burstEvery,
+              ...Object.fromEntries(late.map((k) => [k, 2])),
+            },
+          }
+        : {
+            timing: { ...args.timing, rotations: 0 },
+            startingEmpty: 'first' as const,
+          }),
       stygianOpening: stygian,
     },
     isCancelled

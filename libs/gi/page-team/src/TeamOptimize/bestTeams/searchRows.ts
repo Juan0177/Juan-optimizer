@@ -24,6 +24,7 @@ import type { MemberSource, SourceMode } from './memberSource'
 import { standardRolls } from './rollChoice'
 import type { ChosenRotation } from './rotationFor'
 import { mayLoseAttacks } from './storedAttacks'
+import type { SkippedBursts } from './uncharged'
 import type { WeaponSettings } from './weaponSettings'
 
 type OwnFrom = Extract<MemberSource, { kind: 'own' }>['from']
@@ -82,6 +83,8 @@ export interface BestTeamRow {
   gear: RowGear
   /** Members under the ER the rotation asks (real builds are not changed): ranked after the others */
   erShort: CharacterKey[]
+  /** The Bursts it was played without, for want of Energy (`SearchSetting.skipUncharged`) */
+  skipped?: SkippedBursts
   /**
    * Members expected to have more attacks than Team optimize keeps (`mayLoseAttacks`): it drops the
    * others, so the team shows less damage there than here
@@ -220,6 +223,7 @@ export function rowOf(
     total,
     seconds,
     timing: team.timing,
+    ...(team.skipped && { skipped: team.skipped }),
     sources: Object.fromEntries(
       row.members.map((k): [CharacterKey, RowSource] => {
         const source = team.sources[k]!

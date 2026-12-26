@@ -23,6 +23,8 @@ export type ThreeTeamsCardRow = {
   signal?: string
   /** what else to know of the team, or why there is none */
   note: string
+  /** who bursts less often, for want of Energy */
+  skipped?: string
   warning?: string
   members: TeamsCardMember[]
 }
@@ -188,8 +190,15 @@ export async function renderThreeTeamsCard(
       color: look.muted,
       maxWidth,
     })
+    if (row.skipped)
+      write(row.skipped, x, y + 264, {
+        size: 15,
+        minSize: 11,
+        color: look.muted,
+        maxWidth,
+      })
     if (row.warning)
-      write(row.warning, x, y + 264, {
+      write(row.warning, x, y + (row.skipped ? 290 : 264), {
         size: 15,
         minSize: 11,
         color: look.accent,

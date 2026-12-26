@@ -38,7 +38,12 @@ function trying(
       members,
       gear: {},
       erShort: short ? [short] : [],
-      result: { builds: on ? { [on]: { weapon: SWORD } } : {} },
+      result: {
+        builds: on ? { [on]: { weapon: SWORD } } : {},
+        energyRecharge: short
+          ? { [short]: { value: 100, minimum: 200, target: 200 } }
+          : {},
+      },
     }
     const run: Made = { row: row as never, unowned: unowned ? [unowned] : [] }
     const set = {

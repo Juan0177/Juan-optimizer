@@ -49,6 +49,7 @@ import { ADDED_KEY, readAddedBySave, writeAddedBySave } from './prefs'
 import { savedLoadout } from './savedLoadout'
 import { autoTcName } from './savedTc'
 import type { BestTeamRow, RowSource } from './searchRows'
+import { skippedLines } from './uncharged'
 
 export interface SaveOptions {
   /** The team's; with a number after it when another team has it */
@@ -72,10 +73,10 @@ type EnergySettings = Pick<TeamOpt, 'energySource' | 'energyCalculator'>
 /**
  * Automatic ER as the row was played: what the run measured, with the open tab's fight settings
  * (`candidateSettings`). (Without it the team would show every Burst every rotation until its page has
- * worked it out.) `everyBurst`: held at one every rotation, as a tab without Automatic ER plays it
+ * worked it out.) The Bursts left out for want of Energy stay so. `everyBurst`: held at one every rotation, as a tab without Automatic ER plays it
  */
 function measuredEnergy(
-  { result, seconds }: BestTeamRow,
+  { result, seconds, skipped }: BestTeamRow,
   order: CharacterKey[],
   { onField, kqm }: TeamOpt,
   everyBurst: boolean
@@ -97,7 +98,9 @@ function measuredEnergy(
           energyCalculator,
           Object.fromEntries(order.map((k) => [k, 1]))
         )
-      : energyCalculator,
+      : skipped
+        ? withScenarioBurstEvery(energyCalculator, skipped.every)
+        : energyCalculator,
   }
 }
 
@@ -225,6 +228,9 @@ export async function saveRow(
           }),
         ]
       : []),
+    ...skippedLines(i18n.t, row, (k) => characterName(i18n.t, k, gender)).map(
+      (line) => `${line}.`
+    ),
     ...(note ? [note] : []),
   ].join(' ')
   const madeSince = newSince(database)

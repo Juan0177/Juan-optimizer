@@ -10,6 +10,7 @@ import {
   kqmWeapons,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import { kqmStandardId } from '@genshin-optimizer/gi/solver'
@@ -20,6 +21,8 @@ import type { Stage } from './searchClock'
 import type { BestTeamRow } from './searchRows'
 import { rowOf } from './searchRows'
 import { ESTIMATE_RUN, FULL_RUN } from './searchSizes'
+import type { SkippedBursts } from './uncharged'
+import { moreSkipped } from './uncharged'
 
 export type Candidate = Awaited<
   ReturnType<typeof candidateTeams>
@@ -95,74 +98,113 @@ export function createTeamRunner({
       })
     ) as KqmResult['builds']
 
+  /** One run of a team, set up already or (`skipped`, or none kept) anew */
+  const runOnce = async (
+    setting: SearchSetting,
+    candidate: Candidate,
+    stage: Stage,
+    skipped?: SkippedBursts
+  ): Promise<RunOutcome> => {
+    const { work, gender, standard, mode, weapons } = setting
+    let player: ReturnType<CandidateTeam['player']> | undefined
+    try {
+      const teams = teamsOf(setting)
+      let team = skipped ? undefined : teams.get(candidate)
+      if (!team) {
+        const { members, rotation } = candidate
+        const made = await prepareTeam(
+          setting,
+          members,
+          rotation,
+          false,
+          isCancelled,
+          skipped
+        )
+        if (typeof made === 'string') return { kind: 'dropped', why: made }
+        teams.set(candidate, (team = made))
+      }
+      if (isCancelled()) return { kind: 'cancelled' }
+      player = team.player(stage)
+      const result = await run({
+        builders: kqmBuildWorkers,
+        database: work,
+        teamId: team.teamId,
+        gender,
+        teamOpt: team.teamOpt,
+        own: team.own,
+        replay: player.replay,
+        isCancelled,
+        // (a full run is never started from builds: it would skip its rankings)
+        ...(stage === 'full'
+          ? FULL_RUN
+          : { ...ESTIMATE_RUN, from: knownBuilds(setting, team) }),
+      })
+      const row =
+        result &&
+        rowOf(work, team, gender, standard, result, {
+          members: candidate.members,
+          rotation: candidate.rotation,
+          // (real builds are only scored, as Team optimize does: that is their full run)
+          stage: team.tc.length ? stage : 'full',
+          current: isOpen(candidate),
+          ...(mode && { mode }),
+          ...(weapons && { weapons }),
+        })
+      return row
+        ? { kind: 'row', row, team }
+        : { kind: 'dropped', why: 'failed' }
+    } catch (e) {
+      if (e instanceof TeamOptCancelled || isCancelled())
+        return { kind: 'cancelled' }
+      console.error(e)
+      return { kind: 'dropped', why: 'failed' }
+    } finally {
+      player?.close()
+    }
+  }
+
   return {
-    /** One run of a team */
+    /**
+     * One run of a team; with `skipUncharged`, run again without the Bursts its members have no
+     * Energy for, until everyone has it for those left (a run each, one member at a time)
+     */
     async calculate(
       setting: SearchSetting,
       candidate: Candidate,
       stage: Stage
     ): Promise<RunOutcome> {
-      const { work, gender, standard, mode, weapons } = setting
       const taken = clock?.run(stage)
-      let player: ReturnType<CandidateTeam['player']> | undefined
-      try {
-        const teams = teamsOf(setting)
-        let team = teams.get(candidate)
-        if (!team) {
-          const { members, rotation } = candidate
-          const made = await prepareTeam(
-            setting,
-            members,
-            rotation,
-            false,
-            isCancelled
-          )
-          if (typeof made === 'string') return { kind: 'dropped', why: made }
-          teams.set(candidate, (team = made))
-        }
-        if (isCancelled()) return { kind: 'cancelled' }
-        player = team.player(stage)
-        const result = await run({
-          builders: kqmBuildWorkers,
-          database: work,
-          teamId: team.teamId,
-          gender,
-          teamOpt: team.teamOpt,
-          own: team.own,
-          replay: player.replay,
-          isCancelled,
-          // (a full run is never started from builds: it would skip its rankings)
-          ...(stage === 'full'
-            ? FULL_RUN
-            : { ...ESTIMATE_RUN, from: knownBuilds(setting, team) }),
-        })
-        const row =
-          result &&
-          rowOf(work, team, gender, standard, result, {
-            members: candidate.members,
-            rotation: candidate.rotation,
-            // (real builds are only scored, as Team optimize does: that is their full run)
-            stage: team.tc.length ? stage : 'full',
-            current: isOpen(candidate),
-            ...(mode && { mode }),
-            ...(weapons && { weapons }),
-          })
-        if (!row) return { kind: 'dropped', why: 'failed' }
-        // (building of the free pieces takes most of a run)
-        if (stage === 'full' || team.tc.length || isBuilt(team)) taken?.()
+      let made = await runOnce(setting, candidate, stage)
+      while (made.kind === 'row') {
+        const { row, team } = made
+        // (a run again starts from these)
         for (const k of team.tc) {
           const build = row.result.builds[k]
           if (build) cache.set(cacheKeyOf(setting, team, k), build)
         }
-        return { kind: 'row', row, team }
-      } catch (e) {
-        if (e instanceof TeamOptCancelled || isCancelled())
-          return { kind: 'cancelled' }
-        console.error(e)
-        return { kind: 'dropped', why: 'failed' }
-      } finally {
-        player?.close()
+        if (!setting.skipUncharged) break
+        const skipped = moreSkipped(
+          teamOptMembers(setting.work, team.teamId).map((m) => m.characterKey),
+          team.teamOpt,
+          row.result,
+          row.erShort,
+          team.skipped
+        )
+        if (!skipped) break
+        const again = await runOnce(setting, candidate, stage, skipped)
+        if (again.kind === 'cancelled') return again
+        // (it cannot be made so: as it was, marked short)
+        if (again.kind === 'dropped') {
+          teamsOf(setting).set(candidate, team)
+          break
+        }
+        made = again
       }
+      if (made.kind !== 'row') return made
+      const { team } = made
+      // (building of the free pieces takes most of a run)
+      if (stage === 'full' || team.tc.length || isBuilt(team)) taken?.()
+      return made
     },
 
     /**

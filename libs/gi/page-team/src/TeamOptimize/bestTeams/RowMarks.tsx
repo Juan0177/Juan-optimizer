@@ -1,5 +1,6 @@
 // juanlab: find the best teams, a row's labels: its rotation, its warnings
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import BatteryAlertRoundedIcon from '@mui/icons-material/BatteryAlertRounded'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import SwapHorizRoundedIcon from '@mui/icons-material/SwapHorizRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
@@ -9,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { hairline, numSx, tokens } from '../ui'
 import { energyFigures } from './energyText'
 import type { BestTeamRow } from './searchRows'
+import { skippedLines } from './uncharged'
 
 /** Whether its rotation was made for this team, or adapted from another's */
 export function RotationMark({
@@ -40,6 +42,26 @@ export function RotationMark({
       </span>
     </Tooltip>
   )
+}
+
+/** The Bursts it is played without, for want of Energy */
+export function SkippedBurstMarks({
+  row,
+  nameOf,
+}: {
+  row: BestTeamRow
+  nameOf: (k: CharacterKey) => string
+}) {
+  const { t } = useTranslation('juanlab')
+  return skippedLines(t, row, nameOf).map((line) => (
+    <Tooltip key={line} arrow describeChild title={t('bestTeams.skipTip')}>
+      <span>
+        <Mark tone="plain" icon={<BatteryAlertRoundedIcon />}>
+          {line}
+        </Mark>
+      </span>
+    </Tooltip>
+  ))
 }
 
 /** Who is short of Energy Recharge and by how much, and what Team optimize would not count */

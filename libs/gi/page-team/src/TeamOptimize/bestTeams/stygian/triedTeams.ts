@@ -1,5 +1,6 @@
 // juanlab: three teams for Stygian Onslaught, the teams tried: their times, their runs and the best three of them
 import type { StygianBoss } from '@genshin-optimizer/engine/fight'
+import { farShort } from '../uncharged'
 import type { KnownTeam } from './knownTeams'
 import type { Scored } from './nextTeam'
 import { dealCopies } from './settled'
@@ -210,7 +211,7 @@ export function createTriedTeams(
         return {
           team: {
             ...team,
-            erShort: row.erShort.length > 0,
+            erShort: farShort(row),
             unowned: unowned.length > 0,
           },
           row,

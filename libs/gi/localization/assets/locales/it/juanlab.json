@@ -141,6 +141,26 @@
     "entries": [
       {
         "date": "2026-12-26",
+        "title": "Regno oscuro e Trova i team migliori: Ricarica di energia più realistica",
+        "summary": "Nel Regno oscuro chi non ha energia salta l’ulti e il tempo ne tiene conto; le rotazioni adattate fanno giocare i supporti come nelle rotazioni vere.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "Nelle rotazioni adattate **Xianyun** ora fa anche il plunge, da cui nascono le sue particelle: prima le veniva chiesta fino al 660% di Ricarica di energia, nelle prove ora resta sotto il 300%. Anche altri 20 personaggi, fra cui Diona, Kokomi, Lisa e Layla, ora giocano la loro parte abituale invece di una generica."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Nel **Regno oscuro** chi non ha l’energia per l’ulti la salta, e il tempo contro il boss ne tiene conto: prima era troppo ottimista. Accanto al team leggi per esempio «ulti ogni 2 rotazioni». Se manca meno del 10% della Ricarica richiesta, l’ulti resta e compare solo l’avviso.",
+              "Se dopo i calcoli completi un boss del **Regno oscuro** è ancora senza team e resta tempo, la ricerca continua invece di fermarsi."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Aggiornamento a Stellar Optimizer 1.119.1",
         "summary": "Cerca rotazioni non propone più rotazioni che le build della squadra non riescono a caricare.",
         "sections": [
@@ -2940,7 +2960,8 @@
       "considered": "Personaggi considerati ({{n}})",
       "shown": "nella top {{n}}",
       "chosen": "costellazione scelta",
-      "leftOut": "fuori"
+      "leftOut": "fuori",
+      "skipped": "Ulti meno frequenti: {{names}}"
     },
     "ownBuild": "build vera",
     "title": "Trova i team migliori",
@@ -2987,6 +3008,9 @@
     "buildTip": "La sua build vera, non modificata",
     "erShort": "{{name}} non raggiunge la Ricarica richiesta",
     "er": "ER {{value}}% (richiesta {{needed}}%)",
+    "skipEvery": "{{name}}: ulti ogni {{n}} rotazioni",
+    "skipLate": "{{name}}: prima ulti dalla terza rotazione",
+    "skipTip": "Non ha l’energia per usarla prima: la salta e si passa al prossimo personaggio",
     "stale": "Da ricalcolare",
     "bestOfTried": "I migliori fra i {{n}} team provati",
     "fewer": "Solo {{n}} team validi: {{noRotation}} senza rotazione, {{conflicts}} con pezzi in comune, {{failed}} non calcolati",

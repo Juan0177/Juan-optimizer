@@ -429,6 +429,21 @@ describe('a boss’s row', () => {
     expect(rowAt(1).getByText('ready rotation')).toBeTruthy()
   })
 
+  it('says who skips the Bursts they have no Energy for', () => {
+    const found = three()
+    found[0] = trioRow(SHELL, 92, {
+      row: teamRow(TEAMS[SHELL]!, {
+        skipped: { every: { Yelan: 2 }, late: ['Zhongli'] },
+      }),
+    })
+    show(<Trio rows={found} total={335} running={false} />)
+    expect(rowAt(0).getByText('Yelan: Burst every 2 rotations')).toBeTruthy()
+    expect(
+      rowAt(0).getByText('Zhongli: first Burst from the third rotation')
+    ).toBeTruthy()
+    expect(rowAt(1).queryByText(/Burst every/)).toBeNull()
+  })
+
   it('details: each member’s gear', async () => {
     show(<Trio rows={three()} total={335} running={false} />)
     const details = rowAt(0).getByRole('button', { name: 'Details' })
