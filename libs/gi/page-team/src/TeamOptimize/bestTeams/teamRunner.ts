@@ -175,8 +175,14 @@ export function createTeamRunner({
     ): Promise<RunOutcome> {
       const taken = clock?.run(stage)
       let made = await runOnce(setting, candidate, stage)
-      while (setting.skipUncharged && made.kind === 'row') {
+      while (made.kind === 'row') {
         const { row, team } = made
+        // (a run again starts from these)
+        for (const k of team.tc) {
+          const build = row.result.builds[k]
+          if (build) cache.set(cacheKeyOf(setting, team, k), build)
+        }
+        if (!setting.skipUncharged) break
         const skipped = moreSkipped(
           teamOptMembers(setting.work, team.teamId).map((m) => m.characterKey),
           team.teamOpt,
@@ -195,13 +201,9 @@ export function createTeamRunner({
         made = again
       }
       if (made.kind !== 'row') return made
-      const { row, team } = made
+      const { team } = made
       // (building of the free pieces takes most of a run)
       if (stage === 'full' || team.tc.length || isBuilt(team)) taken?.()
-      for (const k of team.tc) {
-        const build = row.result.builds[k]
-        if (build) cache.set(cacheKeyOf(setting, team, k), build)
-      }
       return made
     },
 

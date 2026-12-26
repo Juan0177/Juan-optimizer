@@ -153,7 +153,8 @@
           {
             "kind": "improved",
             "items": [
-              "In **Stygian Onslaught**, a character without the Energy for their Burst skips it, and the time against the boss takes it into account: it used to be too optimistic. Beside the team you read, for example, “Burst every 2 rotations”. When less than 10% of the Energy Recharge needed is missing, the Burst stays and only the warning is shown."
+              "In **Stygian Onslaught**, a character without the Energy for their Burst skips it, and the time against the boss takes it into account: it used to be too optimistic. Beside the team you read, for example, “Burst every 2 rotations”. When less than 10% of the Energy Recharge needed is missing, the Burst stays and only the warning is shown.",
+              "If a boss of **Stygian Onslaught** still has no team after the full runs and time is left, the search goes on instead of stopping."
             ]
           }
         ]

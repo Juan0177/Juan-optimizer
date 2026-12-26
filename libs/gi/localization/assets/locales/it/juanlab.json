@@ -153,7 +153,8 @@
           {
             "kind": "improved",
             "items": [
-              "Nel **Regno oscuro** chi non ha l’energia per l’ulti la salta, e il tempo contro il boss ne tiene conto: prima era troppo ottimista. Accanto al team leggi per esempio «ulti ogni 2 rotazioni». Se manca meno del 10% della Ricarica richiesta, l’ulti resta e compare solo l’avviso."
+              "Nel **Regno oscuro** chi non ha l’energia per l’ulti la salta, e il tempo contro il boss ne tiene conto: prima era troppo ottimista. Accanto al team leggi per esempio «ulti ogni 2 rotazioni». Se manca meno del 10% della Ricarica richiesta, l’ulti resta e compare solo l’avviso.",
+              "Se dopo i calcoli completi un boss del **Regno oscuro** è ancora senza team e resta tempo, la ricerca continua invece di fermarsi."
             ]
           }
         ]
