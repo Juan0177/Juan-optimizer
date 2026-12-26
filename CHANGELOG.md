@@ -4,6 +4,18 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.119.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.119.0) (2026-12-26)
+
+### Improved
+
+- When Team optimize, KQM or the rotation search can't find a result, the message now says exactly why: which artifact slots are short and for whom, how many artifacts your settings leave out and for what reason, or which requirement or set rule can't be met. Where a setting is the cause, a button changes it and searches again.
+- Failed comparisons, investment charts and share pictures say what went wrong and what to do about it.
+
+### Fixed
+
+- The rotation search no longer says that no builds meet your requirements when there are too few free artifacts for the team.
+- Top builds no longer lists the same team twice when two members trade identical weapons.
+
 ## [v1.118.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.118.1) (2026-12-26)
 
 ### Fixed

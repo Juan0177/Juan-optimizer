@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.119.0",
+    "date": "2026-12-26",
+    "improved": [
+      "When Team optimize, KQM or the rotation search can't find a result, the message now says exactly why: which artifact slots are short and for whom, how many artifacts your settings leave out and for what reason, or which requirement or set rule can't be met. Where a setting is the cause, a button changes it and searches again.",
+      "Failed comparisons, investment charts and share pictures say what went wrong and what to do about it."
+    ],
+    "fixed": [
+      "The rotation search no longer says that no builds meet your requirements when there are too few free artifacts for the team.",
+      "Top builds no longer lists the same team twice when two members trade identical weapons."
+    ]
+  },
+  {
     "version": "1.118.2",
     "date": "2026-12-26"
   },
