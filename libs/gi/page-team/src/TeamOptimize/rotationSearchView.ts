@@ -2,7 +2,7 @@ import type {
   RotationCandidate,
   RotationSearchResult,
 } from '@genshin-optimizer/engine/optimizers/rotation'
-import type { FoundRun, RotationPlayed } from './rotationSearchSource'
+import type { ErShort, FoundRun, RotationPlayed } from './rotationSearchSource'
 
 /* What a rotation search shows of itself, while it runs and once it ended */
 
@@ -20,6 +20,8 @@ export interface FoundRotation extends RotationPlayed {
   clear?: number
   /** The run that found its builds; none: the one the tab shows */
   run?: FoundRun
+  /** Of yours: who has too little Energy Recharge for it, so its DPS counts Bursts that aren't ready */
+  short?: ErShort
 }
 
 /** What a search is at */
@@ -66,9 +68,19 @@ export const gainOver = (
         (own.clear ?? Number.POSITIVE_INFINITY) -
       1
 
-/** Those a search lists: with one of yours, only what beats it */
+/**
+ * The rotation of yours that others have to beat: none where its builds can't charge it, unless
+ * only that one is changed (`tweaks`)
+ */
+export const yoursToBeat = (
+  yours: FoundRotation | undefined,
+  tweaks: boolean
+) => (yours?.short && !tweaks ? undefined : yours)
+
+/** Those a search lists: with one of yours to beat, only what beats it */
 export const listedRotations = (
-  { found, yours }: Pick<SearchView, 'found' | 'yours'>,
+  found: readonly FoundRotation[],
+  toBeat: FoundRotation | undefined,
   most: number
 ): FoundRotation[] =>
-  found.filter((r) => !yours || gainOver(r, yours) > NO_GAIN).slice(0, most)
+  found.filter((r) => !toBeat || gainOver(r, toBeat) > NO_GAIN).slice(0, most)

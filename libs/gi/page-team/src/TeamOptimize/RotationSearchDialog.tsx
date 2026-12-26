@@ -1,4 +1,5 @@
 import { CardThemed, Fold, ModalWrapper } from '@genshin-optimizer/common/ui'
+import { UNREACHABLE_OPENING_ER } from '@genshin-optimizer/engine/energy'
 import type { RotationEditKinds } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   RotationMember,
@@ -36,11 +37,12 @@ import {
   TimeBar,
 } from './RotationSearchStatus'
 import { RunProblem } from './RunProblem'
-import type { RotationPlayed } from './rotationSearchSource'
+import type { ErShort, RotationPlayed } from './rotationSearchSource'
 import type { FoundRotation, SearchOutcome } from './rotationSearchView'
-import { listedRotations } from './rotationSearchView'
+import { listedRotations, yoursToBeat } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
 import { runFailureOf } from './runFailure'
+import { listOf } from './SlotsUnfilled'
 import { hairline, insetSx, numSx, type } from './ui'
 import {
   BUDGETS,
@@ -94,11 +96,12 @@ function SearchDialog({
   const written = !!text.trim()
   const yourWords = useMemo(() => rotationWords(text, names), [text, names])
   const kindList = useMemo(() => editKinds(t), [t])
-  const yours = view?.yours
+  const own = view?.yours
   const tweaks = searched?.scope === 'yours'
+  const yours = yoursToBeat(own, tweaks)
   const listed = useMemo(
-    () => (view ? listedRotations(view, SHOWN) : []),
-    [view]
+    () => (view ? listedRotations(view.found, yours, SHOWN) : []),
+    [view, yours]
   )
   const list = useRef<HTMLDivElement>(null)
   useListMotion(list, listed.map(playedKey).join('\n'))
@@ -182,7 +185,7 @@ function SearchDialog({
             words={yourWords}
             opener={search.opener}
             names={names}
-            shown={yours && !stale ? yours : source?.shown}
+            shown={own && !stale ? own : source?.shown}
           />
         )}
         <Box
@@ -327,6 +330,9 @@ function SearchDialog({
                     onRetry={search.start}
                   />
                 )}
+                {own?.short && (
+                  <YoursShort short={own.short} names={names} tweaks={tweaks} />
+                )}
                 {notUsed && (
                   <Alert
                     severity={notUsed.failure ? 'error' : 'warning'}
@@ -413,7 +419,10 @@ function SearchDialog({
                   <NoneFound
                     running={running}
                     ended={ended}
-                    yours={!!yours || (running && settings.canKeep)}
+                    yours={
+                      !!yours || (running && settings.canKeep && !own?.short)
+                    }
+                    short={!!own?.short}
                   />
                 )}
               </>
@@ -422,6 +431,55 @@ function SearchDialog({
         </Box>
       </CardThemed>
     </ModalWrapper>
+  )
+}
+
+/** Yours can't have its Bursts ready: whose, and what that means for the list */
+function YoursShort({
+  short,
+  names,
+  tweaks,
+}: {
+  short: ErShort
+  names: readonly RotationMember[]
+  tweaks: boolean
+}) {
+  const { t, i18n } = useTranslation('page_team')
+  const members = names.flatMap(({ characterKey, name }) => {
+    const own = short[characterKey]
+    return own
+      ? [
+          own.needs >= UNREACHABLE_OPENING_ER
+            ? t('teamOpt.search.yoursShortNever', {
+                defaultValue: '{{name}} can’t have a Burst ready in time',
+                name,
+              })
+            : t('teamOpt.search.yoursShortMember', {
+                defaultValue: '{{name}} needs {{needs}}% and has {{reached}}%',
+                name,
+                needs: Math.round(own.needs),
+                reached: Math.round(own.reached),
+              }),
+        ]
+      : []
+  })
+  return (
+    <Alert severity="info" variant="outlined" sx={{ py: 0, ...numSx }}>
+      {t('teamOpt.search.yoursShort', {
+        defaultValue:
+          'Your rotation needs more Energy Recharge than its builds have: {{members}}.',
+        members: listOf(members, i18n?.language),
+      })}{' '}
+      {tweaks
+        ? t(
+            'teamOpt.search.yoursShortTweaks',
+            'Its DPS counts Bursts that won’t be ready, and so does that of the changes listed here. Any rotation finds ones your builds can keep up.'
+          )
+        : t(
+            'teamOpt.search.yoursShortAny',
+            'Its DPS counts Bursts that won’t be ready, so the rotations listed here aren’t compared with it.'
+          )}
+    </Alert>
   )
 }
 
@@ -488,11 +546,14 @@ function NoneFound({
   running,
   ended,
   yours,
+  short,
 }: {
   running: boolean
   ended?: SearchOutcome['ended']
   /** It compares them with yours */
   yours: boolean
+  /** Yours can't have its Bursts ready */
+  short: boolean
 }) {
   const { t } = useTranslation('page_team')
   if (running)
@@ -524,6 +585,7 @@ function NoneFound({
         </Typography>
       </Box>
     )
+  const isDry = short && !yours && ended !== 'cancelled'
   return (
     <Box
       sx={{
@@ -535,23 +597,28 @@ function NoneFound({
         color: 'text.secondary',
       }}
     >
-      {ended === 'cancelled' ? (
+      {ended === 'cancelled' || isDry ? (
         <HourglassEmptyRoundedIcon sx={{ fontSize: 18 }} />
       ) : (
         <CheckCircleRoundedIcon sx={{ fontSize: 18, color: 'success.main' }} />
       )}
       <Typography sx={{ fontSize: 13.5 }}>
-        {!yours
+        {isDry
           ? t(
-              'teamOpt.search.stoppedEmpty',
-              'Stopped before it found a rotation.'
+              'teamOpt.search.noneReached',
+              'It found no rotation that your builds have enough Energy Recharge for. Give it more time, or more Energy Recharge to the characters above.'
             )
-          : ended === 'cancelled'
+          : !yours
             ? t(
-                'teamOpt.search.noneStopped',
-                'Stopped before it found a better rotation. Yours is unchanged.'
+                'teamOpt.search.stoppedEmpty',
+                'Stopped before it found a rotation.'
               )
-            : t('teamOpt.search.noneBetter', 'None of them beats yours.')}
+            : ended === 'cancelled'
+              ? t(
+                  'teamOpt.search.noneStopped',
+                  'Stopped before it found a better rotation. Yours is unchanged.'
+                )
+              : t('teamOpt.search.noneBetter', 'None of them beats yours.')}
       </Typography>
     </Box>
   )

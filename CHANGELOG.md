@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.119.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.119.1) (2026-12-26)
+
+### Fixed
+
+- Search rotations no longer lists rotations that need more Energy Recharge than your builds can have, also when some members keep a build of their own. If your own rotation needs more than its builds have, the search says who is short and by how much.
+
 ## [v1.119.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.119.0) (2026-12-26)
 
 ### Improved

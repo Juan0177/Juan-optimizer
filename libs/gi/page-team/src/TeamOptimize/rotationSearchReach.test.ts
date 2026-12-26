@@ -84,6 +84,13 @@ describe('the Energy Recharge a team’s builds can have', () => {
     expect(mostOf(short)).toBe(160)
   })
 
+  it('a member on a build of their own has no more than that', () => {
+    const reach = reachOf()
+    reach.reached({ Furina: 170.6 })
+    reach.missed({ Furina: { needs: 400, reached: 170.6, isFixed: true } })
+    expect(mostOf(reach)).toBe(171)
+  })
+
   it('what everyone has is always in reach', () => {
     const reach = reachOf()
     missed(reach, 104, 104)
