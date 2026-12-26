@@ -22,11 +22,9 @@ import { yieldBetweenSteps } from './pageTurns'
 import { createRunFailures } from './runFailures'
 import { createBestSoFar, createRunProgress, type OnTurn } from './runProgress'
 import { sessionOf } from './session'
-import { setRulesReachable } from './setRules'
 import type {
   TeamOptAlternative,
   TeamOptBuilds,
-  TeamOptEvaluation,
   TeamOptGearComparison,
   TeamOptMemberOptions,
   TeamOptResult,
@@ -35,12 +33,7 @@ import type {
   TeamOptSolver,
   TeamOptStep,
 } from './solveTypes'
-import {
-  TeamOptCancelled,
-  TeamOptRequirementsUnmet,
-  TeamOptSetRulesUnmet,
-  TeamOptSlotsUnfilled,
-} from './solveTypes'
+import { TeamOptCancelled } from './solveTypes'
 import { checkFreeArtifacts } from './teamFinalCheck'
 import { createTeamRounds } from './teamRounds'
 import { createSetSwapStarts } from './teamSetSwaps'
@@ -234,10 +227,8 @@ export async function optimizeTeam({
     ceilingsIn,
     erMayDrop,
     isFull,
-    minimumNotes,
     minimumsIn,
     noteMinimums,
-    outsideSetRules,
     worsened,
   } = steps
   const teamRounds = createTeamRounds(setup, steps, {
@@ -261,18 +252,14 @@ export async function optimizeTeam({
     teamOpt,
   })
   const togetherStarts = createTogetherStarts(setup, { isCancelled, teamOpt })
-  const { emptySlots, setRuleShortfalls } = createRunFailures(setup, {
+  const { stopBefore, stopWithoutResult } = createRunFailures(setup, steps, {
     database,
     isCancelled,
+    maxRounds,
     teamOpt,
   })
 
-  // A slot none of the pieces a member may use fills (the kept members' aside) stops the run before
-  // any search: its builds would leave the slot empty. Not a ranking of given builds (no rounds).
-  if (maxRounds > 0) {
-    const empty = emptySlots(state, false)
-    if (Object.keys(empty).length) throw new TeamOptSlotsUnfilled(empty)
-  }
+  stopBefore.emptySlots()
 
   // Minimums come first. An Energy Recharge minimum no build can reach, whatever the weapon (every
   // stat at its best in each slot, among every piece the member may use), stops the run before any
@@ -349,42 +336,8 @@ export async function optimizeTeam({
     )
     if (missed.length) outOfReach[characterKey] = missed
   }
-  /** The kept members (theorycraft builds too) below their minimums in `evaluation`, but `named` */
-  const keptBelow = (
-    evaluation: TeamOptEvaluation,
-    named: Partial<Record<CharacterKey, unknown>> = {}
-  ): Partial<Record<CharacterKey, TeamOptShortfall[]>> =>
-    Object.fromEntries(
-      members
-        .filter(
-          (m) =>
-            !order.includes(m) &&
-            !named[m.characterKey] &&
-            evaluation.unmet[m.characterKey]?.length
-        )
-        .map(({ characterKey }) => [
-          characterKey,
-          evaluation.shortfalls?.[characterKey] ?? [],
-        ])
-    )
-  if (Object.keys(outOfReach).length)
-    throw new TeamOptRequirementsUnmet(outOfReach, keptBelow(before))
-  // So does a member whose set rules no build of the pieces they may use keeps, all of them free
-  // (a 4-piece set allowed alone, its pieces below the run's levels): no round can find one
-  if (maxRounds > 0) {
-    const unkept = order.filter((member) => {
-      const optConfig = optConfigs[member.characterKey]
-      return (
-        !!optConfig &&
-        !setRulesReachable(poolOf(member), optConfig.artSetExclusion)
-      )
-    })
-    if (unkept.length)
-      throw new TeamOptSetRulesUnmet(
-        unkept.map((m) => m.characterKey),
-        keptBelow(before)
-      )
-  }
+  stopBefore.outOfReach(outOfReach)
+  stopBefore.setRules()
 
   // The provisional takes can leave the team below where it started: a bigger damage dealer's
   // step counts the later members' builds as they were, and those then lose what it took (say
@@ -529,46 +482,7 @@ export async function optimizeTeam({
   if (!after) return undefined
   // (what follows, the alternatives and the session's rankings, with the found builds' effects)
   useContext(state)
-  // A member below its minimums is no result: the run stops, saying how far each one is (the most
-  // a build of its pieces reaches, when that falls short too; else what the run left it with). So is
-  // one left in a build outside its set rules as no build within them meets its minimums (or a
-  // teammate's its build moves): how far the best one within them is. Either way, and when set rules
-  // stop it, the kept members below their own minimums are named too.
-  const outside = outsideSetRules(state)
-  const withinSetRules = await setRuleShortfalls(state, outside)
-  const belowMinimums = members.filter(
-    (m) =>
-      withinSetRules[m.characterKey] ||
-      (order.includes(m) && after.unmet[m.characterKey]?.length)
-  )
-  const kept = keptBelow(after, withinSetRules)
-  if (belowMinimums.length)
-    throw new TeamOptRequirementsUnmet(
-      Object.fromEntries(
-        belowMinimums.map(({ characterKey }) => [
-          characterKey,
-          withinSetRules[characterKey] ??
-            (after.shortfalls?.[characterKey] ?? []).map((shortfall) => {
-              const note = minimumNotes
-                .get(characterKey)
-                ?.get(shortfall.path.join('.'))
-              return note && note.value < note.min ? note : shortfall
-            }),
-        ])
-      ),
-      kept
-    )
-  // no team build keeps every member's set rules: no result (a partial one would break them)
-  if (outside.length)
-    throw new TeamOptSetRulesUnmet(
-      outside.map((m) => m.characterKey),
-      kept
-    )
-  // nor one leaving a slot of a member empty (the pieces that fill it in the others' builds)
-  if (maxRounds > 0) {
-    const empty = emptySlots(state, true)
-    if (Object.keys(empty).length) throw new TeamOptSlotsUnfilled(empty)
-  }
+  await stopWithoutResult(state, after)
 
   // The next best team builds: each optimized member's next best builds (the others as they are,
   // their pieces out of reach), by the team's damage. One member changes at a time; one that

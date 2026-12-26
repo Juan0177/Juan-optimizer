@@ -174,7 +174,14 @@ export function CardImageDialog({
   }>()
   const [busy, setBusy] = useState(true)
   const [exporting, setExporting] = useState(false)
-  const [error, setError] = useState<string | undefined>()
+  /** What failed, and what the browser said of it */
+  const [error, setError] = useState<
+    { step: 'draw' | 'save' | 'share' | 'copy'; detail: string } | undefined
+  >()
+  const failed = (step: 'draw' | 'save' | 'share' | 'copy', e: unknown) => {
+    console.error(e)
+    setError({ step, detail: String((e as Error)?.message ?? e) })
+  }
   const [copied, setCopied] = useState(false)
   const touch = useMediaQuery('(pointer: coarse)')
   const [zoomed, setZoomed] = useState(false)
@@ -242,7 +249,8 @@ export function CardImageDialog({
           })
           .catch((e) => {
             if (cancelled) return
-            setError(String(e?.message ?? e))
+            console.error(e)
+            setError({ step: 'draw', detail: String(e?.message ?? e) })
             setBusy(false)
           }),
       hasRenderedRef.current ? 80 : 0
@@ -273,6 +281,7 @@ export function CardImageDialog({
 
   const download = async () => {
     if (!canvas) return
+    setError(undefined)
     try {
       const blob = await ensureBlob()
       if (!blob) return
@@ -283,7 +292,7 @@ export function CardImageDialog({
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (e) {
-      setError(String((e as Error)?.message ?? e))
+      failed('save', e)
     }
   }
   const shareFile = useMemo(
@@ -304,6 +313,7 @@ export function CardImageDialog({
         }))
   const share = async () => {
     if (!canvas) return
+    setError(undefined)
     try {
       const file =
         shareFile ??
@@ -313,12 +323,12 @@ export function CardImageDialog({
       if (!file) return
       await navigator.share({ files: [file], title })
     } catch (e) {
-      if ((e as Error)?.name !== 'AbortError')
-        setError(String((e as Error)?.message ?? e))
+      if ((e as Error)?.name !== 'AbortError') failed('share', e)
     }
   }
   const copy = async () => {
     if (!canvas) return
+    setError(undefined)
     try {
       const pngPromise =
         format === 'png'
@@ -339,9 +349,30 @@ export function CardImageDialog({
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch (e) {
-      setError(String((e as Error)?.message ?? e))
+      failed('copy', e)
     }
   }
+
+  const problem =
+    error &&
+    {
+      draw: t(
+        'buildCard.drawFailed',
+        'The picture couldn’t be drawn. Close this and open it again. If it keeps failing, send feedback.'
+      ),
+      save: t(
+        'buildCard.saveFailed',
+        'The picture couldn’t be saved. Try again, or copy it instead.'
+      ),
+      share: t(
+        'buildCard.shareFailed',
+        'The picture couldn’t be shared from this browser. Download it instead.'
+      ),
+      copy: t(
+        'buildCard.copyFailed',
+        'This browser didn’t let the site copy the picture. Download it instead.'
+      ),
+    }[error.step]
 
   return (
     <ModalWrapper
@@ -375,8 +406,10 @@ export function CardImageDialog({
         <CardContent>
           {placeholder && !render ? (
             placeholder
-          ) : error ? (
-            <Alert severity="error">{error}</Alert>
+          ) : error?.step === 'draw' ? (
+            <Alert severity="error" title={error.detail}>
+              {problem}
+            </Alert>
           ) : canvas ? (
             <Box sx={{ position: 'relative' }}>
               <Box
@@ -449,6 +482,16 @@ export function CardImageDialog({
           </>
         )}
         <Divider />
+        {error && error.step !== 'draw' && (
+          <Alert
+            severity="error"
+            title={error.detail}
+            onClose={() => setError(undefined)}
+            sx={{ mx: 2, mt: 1.5 }}
+          >
+            {problem}
+          </Alert>
+        )}
         <CardContent
           sx={{
             display: 'flex',

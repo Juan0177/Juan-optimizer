@@ -10,38 +10,74 @@ import {
   artSlotMainKeys,
 } from '@genshin-optimizer/gi/consts'
 import { evaluateNodes } from './evaluate'
+import type { PoolOwners, TeamOptPoolCauses } from './poolCauses'
+import {
+  leftOut,
+  poolWaysOut,
+  poolWith,
+  slotsMissing,
+  withPoolChange,
+} from './poolCauses'
+import { allowedSetCounts, setRulesReachable } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
 import type {
   TeamOptEmptySlot,
+  TeamOptEvaluation,
   TeamOptShortfall,
   TeamOptSolveInput,
 } from './solveTypes'
-import { TeamOptCancelled } from './solveTypes'
+import {
+  TeamOptCancelled,
+  TeamOptRequirementsUnmet,
+  TeamOptSetRulesUnmet,
+  TeamOptSlotsUnfilled,
+} from './solveTypes'
 import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
 import { MIN_GAIN, teamOptPool } from './teamState'
+import type { createTeamSteps } from './teamSteps'
 
-/** Why a run has no result: the slots its members cannot fill, the minimums their set rules leave out of reach */
+type Shortfalls = Partial<Record<CharacterKey, TeamOptShortfall[]>>
+
+/**
+ * Why a run has no result: the slots its members cannot fill, the set rules none of their pieces
+ * keep, the minimums they cannot reach. Each says which artifacts the run's settings leave out, and
+ * which change of them lets it go on.
+ */
 export function createRunFailures(
   setup: TeamSetup,
   {
+    ceilingsIn,
+    minimumNotes,
+    minimumsIn,
+    outsideSetRules,
+  }: Pick<
+    ReturnType<typeof createTeamSteps>,
+    'ceilingsIn' | 'minimumNotes' | 'minimumsIn' | 'outsideSetRules'
+  >,
+  {
     database,
     isCancelled,
+    maxRounds,
     teamOpt,
   }: {
     database: OptimizeTeamRequest['database']
     isCancelled: NonNullable<OptimizeTeamRequest['isCancelled']>
+    /** None: given builds are ranked, and may leave slots empty or break set rules */
+    maxRounds: number
     teamOpt: OptimizeTeamRequest['teamOpt']
   }
 ) {
   const {
     allArts,
+    before,
     mainStatAssumptionLevel,
     members,
     optConfigs,
     order,
     problemIn,
     solve,
+    start,
     teamLocations,
   } = setup
   const inInventory = new Set<ArtifactSlotKey>(allArts.map((a) => a.slotKey))
@@ -53,6 +89,27 @@ export function createRunFailures(
         .flatMap((m) => Object.values(s.builds[m.characterKey] ?? {}))
         .filter(notEmpty)
     )
+
+  /** A slot a member has no piece for, with what its settings take there */
+  const emptySlot = (
+    { characterKey }: TeamOptMember,
+    slotKey: ArtifactSlotKey
+  ): TeamOptEmptySlot => {
+    const mainStatKeys = (
+      optConfigs[characterKey]?.mainStatKeys as
+        | Partial<Record<ArtifactSlotKey, MainStatKey[]>>
+        | undefined
+    )?.[slotKey]
+    const limited =
+      !!mainStatKeys?.length &&
+      mainStatKeys.length < artSlotMainKeys[slotKey].length
+    return {
+      slotKey,
+      ...(limited ? { mainStatKeys: [...mainStatKeys] } : {}),
+      levelLow: teamOpt.levelLow,
+      levelHigh: teamOpt.levelHigh,
+    }
+  }
 
   /**
    * The slots of the optimized members that no piece fills, though the inventory has pieces of
@@ -83,20 +140,10 @@ export function createRunFailures(
             : !pool.some((a) => a.slotKey === slotKey && !held.has(a.id)))
       )
       if (!empty.length) continue
-      const mainStats = optConfig.mainStatKeys as Partial<
-        Record<ArtifactSlotKey, MainStatKey[]>
-      >
       slots[characterKey] = empty.map((slotKey) => {
-        const mainStatKeys = mainStats[slotKey]
         const fits = pool.filter((a) => a.slotKey === slotKey)
-        const limited =
-          !!mainStatKeys?.length &&
-          mainStatKeys.length < artSlotMainKeys[slotKey].length
         return {
-          slotKey,
-          ...(limited ? { mainStatKeys: [...mainStatKeys] } : {}),
-          levelLow: teamOpt.levelLow,
-          levelHigh: teamOpt.levelHigh,
+          ...emptySlot(member, slotKey),
           ...(fits.length && fits.every((a) => held.has(a.id))
             ? { held: true as const }
             : {}),
@@ -119,7 +166,7 @@ export function createRunFailures(
     s: TeamState,
     outside: readonly TeamOptMember[]
   ) => {
-    const shortfalls: Partial<Record<CharacterKey, TeamOptShortfall[]>> = {}
+    const shortfalls: Shortfalls = {}
     const search = async (input: TeamOptSolveInput) => {
       if (isCancelled()) throw new TeamOptCancelled()
       const found = await solve(input)
@@ -181,5 +228,250 @@ export function createRunFailures(
     return shortfalls
   }
 
-  return { emptySlots, setRuleShortfalls }
+  const owners = (
+    who: readonly TeamOptMember[] = order,
+    held?: ReadonlySet<string>
+  ): PoolOwners => ({
+    arts: allArts,
+    members: who,
+    optConfigs,
+    teamLocations,
+    worn: start.builds,
+    held:
+      held ??
+      new Set(
+        members
+          .filter((m) => !order.includes(m))
+          .flatMap((m) => Object.values(start.builds[m.characterKey] ?? {}))
+          .filter(notEmpty)
+      ),
+  })
+
+  const noSlots = (
+    slots: Partial<Record<CharacterKey, TeamOptEmptySlot[]>>
+  ) => {
+    const team = owners()
+    const isEmpty = ({ characterKey }: TeamOptMember, slotKey: string) =>
+      !!slots[characterKey]?.some((s) => s.slotKey === slotKey)
+    const short = slotsMissing(team, teamOpt)
+    const crowded = short.filter(({ members: m, pieces }) => pieces < m)
+    const waysOut = poolWaysOut(
+      teamOpt,
+      (changed) => !slotsMissing(team, changed).length
+    )
+    const still = waysOut.length
+      ? []
+      : slotsMissing(
+          team,
+          withPoolChange(teamOpt, { everyone: true, levelLow: 0 })
+        )
+    return new TeamOptSlotsUnfilled(slots, {
+      ...leftOut(team, teamOpt, (member, art) => isEmpty(member, art.slotKey)),
+      waysOut,
+      ...(crowded.length && {
+        crowded: crowded.map(({ slotKey, pieces, members: m }) => ({
+          slotKey,
+          pieces,
+          members: m,
+        })),
+      }),
+      ...(still.length && {
+        missing: Object.fromEntries(
+          still.map(({ slotKey, left }) => [slotKey, left.length])
+        ),
+      }),
+    })
+  }
+
+  /** `who` keep to their set rules with the pieces not `held`, if the run takes enough */
+  const setRulesPool = (
+    who: readonly TeamOptMember[],
+    held?: ReadonlySet<string>
+  ): TeamOptPoolCauses => {
+    const team = owners(who, held)
+    const exclusion = (m: TeamOptMember) =>
+      optConfigs[m.characterKey]?.artSetExclusion
+    return {
+      ...leftOut(team, teamOpt, (member, { setKey }) =>
+        allowedSetCounts(exclusion(member) ?? {}, setKey).some((n) => n > 1)
+      ),
+      waysOut: poolWaysOut(teamOpt, (changed) =>
+        who.every((m) =>
+          setRulesReachable(poolWith(team, m, changed), exclusion(m))
+        )
+      ),
+    }
+  }
+
+  /**
+   * What more pieces do for the minimums `shortfalls` misses: a change counts where they may then be
+   * reached (every stat at its best in each slot), not that a build does
+   */
+  const minimumsPool = (
+    s: TeamState,
+    shortfalls: Shortfalls
+  ): TeamOptPoolCauses => {
+    const who = order.filter((m) => shortfalls[m.characterKey]?.length)
+    const team = owners(who)
+    const missed = who.map((member) => {
+      const { characterKey } = member
+      const minimums = minimumsIn(s, characterKey)
+      const now = poolWith(team, member, teamOpt)
+      const { most } = ceilingsIn(minimums, now)
+      return { member, minimums, most, size: now.length }
+    })
+    return {
+      ...leftOut(team, teamOpt, () => true),
+      waysOut: poolWaysOut(teamOpt, (changed) =>
+        missed.every(({ member, minimums, most, size }) => {
+          const pool = poolWith(team, member, changed)
+          if (pool.length <= size) return false
+          const { most: then } = ceilingsIn(minimums, pool)
+          return (shortfalls[member.characterKey] ?? []).every(
+            ({ path, min, value }) => {
+              const j = minimums.findIndex(
+                (m) => m.path?.join('.') === path.join('.')
+              )
+              // (`value` is the most with the weapon nearest to it: that much more with these)
+              return (
+                j < 0 ||
+                Math.max(then[j], value + then[j] - most[j]) >=
+                  min - Math.abs(min) * MIN_GAIN
+              )
+            }
+          )
+        })
+      ),
+    }
+  }
+
+  /** The kept members (theorycraft builds too) below their minimums in `evaluation`, but `named` */
+  const keptBelow = (
+    evaluation: TeamOptEvaluation,
+    named: Partial<Record<CharacterKey, unknown>> = {}
+  ): Shortfalls =>
+    Object.fromEntries(
+      members
+        .filter(
+          (m) =>
+            !order.includes(m) &&
+            !named[m.characterKey] &&
+            evaluation.unmet[m.characterKey]?.length
+        )
+        .map(({ characterKey }) => [
+          characterKey,
+          evaluation.shortfalls?.[characterKey] ?? [],
+        ])
+    )
+
+  /** What stops a run before any search */
+  const stopBefore = {
+    /**
+     * A slot that the pieces the members may use (the kept members' aside) don't fill for each of
+     * them: a build would leave it empty
+     */
+    emptySlots() {
+      if (!maxRounds) return
+      const slots = emptySlots(start, false)
+      for (const { slotKey, left } of slotsMissing(owners(), teamOpt))
+        for (const member of left) {
+          const { characterKey } = member
+          if (!slots[characterKey]?.some((s) => s.slotKey === slotKey))
+            (slots[characterKey] ??= []).push({
+              ...emptySlot(member, slotKey),
+              held: true,
+            })
+        }
+      if (Object.keys(slots).length) throw noSlots(slots)
+    },
+    /** Minimums out of reach of every piece the member may use */
+    outOfReach(shortfalls: Shortfalls) {
+      if (Object.keys(shortfalls).length)
+        throw new TeamOptRequirementsUnmet(
+          shortfalls,
+          keptBelow(before),
+          minimumsPool(start, shortfalls)
+        )
+    },
+    /**
+     * Set rules no build of the pieces a member may use keeps, all of them free (a 4-piece set
+     * allowed alone, its pieces below the run's levels): no round can find one
+     */
+    setRules() {
+      if (!maxRounds) return
+      const team = owners(order, new Set())
+      const unkept = order.filter(
+        (m) =>
+          !setRulesReachable(
+            poolWith(team, m, teamOpt),
+            optConfigs[m.characterKey]?.artSetExclusion
+          )
+      )
+      if (unkept.length)
+        throw new TeamOptSetRulesUnmet(
+          unkept.map((m) => m.characterKey),
+          keptBelow(before),
+          setRulesPool(unkept, new Set())
+        )
+    },
+  }
+
+  /**
+   * What the search left is no result with a member below its minimums: the run stops, saying how far
+   * each one is (the most a build of its pieces reaches, when that falls short too; else what the run
+   * left it with). So is one left in a build outside its set rules as no build within them meets its
+   * minimums (or a teammate's its build moves): how far the best one within them is. Either way, and
+   * when set rules stop it, the kept members below their own minimums are named too.
+   */
+  const stopWithoutResult = async (s: TeamState, after: TeamOptEvaluation) => {
+    const outside = outsideSetRules(s)
+    const withinSetRules = await setRuleShortfalls(s, outside)
+    const belowMinimums = members.filter(
+      (m) =>
+        withinSetRules[m.characterKey] ||
+        (order.includes(m) && after.unmet[m.characterKey]?.length)
+    )
+    const kept = keptBelow(after, withinSetRules)
+    if (belowMinimums.length) {
+      const shortfalls: Shortfalls = Object.fromEntries(
+        belowMinimums.map(({ characterKey }) => [
+          characterKey,
+          withinSetRules[characterKey] ??
+            (after.shortfalls?.[characterKey] ?? []).map((shortfall) => {
+              const note = minimumNotes
+                .get(characterKey)
+                ?.get(shortfall.path.join('.'))
+              return note && note.value < note.min ? note : shortfall
+            }),
+        ])
+      )
+      throw new TeamOptRequirementsUnmet(
+        shortfalls,
+        kept,
+        minimumsPool(s, shortfalls)
+      )
+    }
+    // no team build keeps every member's set rules: no result (a partial one would break them)
+    if (outside.length)
+      throw new TeamOptSetRulesUnmet(
+        outside.map((m) => m.characterKey),
+        kept,
+        // (with what the other members have)
+        setRulesPool(
+          outside,
+          new Set(
+            members
+              .filter((m) => !outside.includes(m))
+              .flatMap((m) => Object.values(s.builds[m.characterKey] ?? {}))
+              .filter(notEmpty)
+          )
+        )
+      )
+    // nor one leaving a slot of a member empty (the pieces that fill it in the others' builds)
+    if (!maxRounds) return
+    const slots = emptySlots(s, true)
+    if (Object.keys(slots).length) throw noSlots(slots)
+  }
+
+  return { setRuleShortfalls, stopBefore, stopWithoutResult }
 }

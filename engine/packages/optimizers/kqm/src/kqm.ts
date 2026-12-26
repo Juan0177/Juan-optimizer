@@ -1,3 +1,4 @@
+import { TeamOptSettingsError } from '@genshin-optimizer/engine/optimizers/team'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { KqmSets } from '@genshin-optimizer/gi/solver'
 import {
@@ -293,7 +294,7 @@ async function runKqm({
       const build = builds[characterKey]
       const tier = build && kqmTier(build.standard)
       if (tier && (tier.limits || tier.own) && !build.layout && !comparison)
-        throw new Error(
+        throw new TeamOptSettingsError(
           tier.own
             ? `No artifacts can hold ${characterKey}'s Custom substat rolls with the main stats KQM may use: lower a substat's rolls.`
             : `No artifacts can hold ${characterKey}'s Custom substat rolls: loosen a substat's limit or change the wanted rolls.`
@@ -317,7 +318,9 @@ async function runKqm({
       const { characterKey, weapon, sets } = comparison
       const space = spaces.get(characterKey)
       if (!space || !builds[characterKey])
-        throw new Error('This member has no KQM build to compare.')
+        throw new TeamOptSettingsError(
+          'This member has no KQM build to compare.'
+        )
       // (or one of its weapons at a refinement its rankings show for comparison only)
       if (
         !space.weapons.some(
@@ -329,7 +332,9 @@ async function runKqm({
               ))
         )
       )
-        throw new Error('This weapon is not allowed by the run settings.')
+        throw new TeamOptSettingsError(
+          'This weapon is not allowed by the run settings.'
+        )
       const counts = Object.entries(sets)
       if (
         counts.length > 2 ||
@@ -339,7 +344,9 @@ async function runKqm({
             : n !== 2 || !space.two.includes(key as ArtifactSetKey)
         )
       )
-        throw new Error('This artifact set is not allowed by the run settings.')
+        throw new TeamOptSettingsError(
+          'This artifact set is not allowed by the run settings.'
+        )
       // (a one-copy weapon a teammate holds: the teammate takes its best other weapon, as the
       // ranking's option for it has them)
       const holder = KQM_ONE_COPY.includes(weapon.key)
@@ -356,7 +363,8 @@ async function runKqm({
             o.weapon.key === weapon.key &&
             o.weapon.refinement === weapon.refinement
         )
-        if (!swap?.team) throw new Error('A teammate holds this weapon.')
+        if (!swap?.team)
+          throw new TeamOptSettingsError('A teammate holds this weapon.')
         Object.assign(builds, swap.team)
       }
       // the rotation played again with the picked weapon and sets on (their effects, and what

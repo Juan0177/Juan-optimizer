@@ -28,6 +28,12 @@ export {
   teamOptCurrentSettings,
 } from './memberTarget'
 export { openTeamOptSession } from './pickClient'
+export type {
+  TeamOptPoolCauses,
+  TeamOptPoolChange,
+  TeamOptPoolReason,
+} from './poolCauses'
+export { withPoolChange } from './poolCauses'
 export type { TeamOptWorkerReply } from './runClient'
 export {
   disposeTeamOptWorkerPool,
@@ -77,6 +83,7 @@ export {
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
+  TeamOptSettingsError,
   TeamOptSlotsUnfilled,
   teamOptSetKey,
 } from './solveTypes'

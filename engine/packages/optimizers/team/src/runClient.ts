@@ -2,6 +2,7 @@ import { databaseSnapshot } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type { TeamOptPickReply, TeamOptPickRequest } from './pickClient'
+import type { TeamOptPoolCauses } from './poolCauses'
 import type { TeamOptStatus } from './runSolver'
 import type { TeamOptRunJob, TeamOptRunUpdates } from './runTeam'
 import type {
@@ -15,6 +16,7 @@ import {
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
+  TeamOptSettingsError,
   TeamOptSlotsUnfilled,
 } from './solveTypes'
 
@@ -63,17 +65,20 @@ export type TeamOptWorkerReply =
       type: 'requirements'
       shortfalls: Partial<Record<CharacterKey, TeamOptShortfall[]>>
       kept?: Partial<Record<CharacterKey, TeamOptShortfall[]>>
+      pool?: TeamOptPoolCauses
     }
   | {
       type: 'sets'
       characterKeys: CharacterKey[]
       kept?: Partial<Record<CharacterKey, TeamOptShortfall[]>>
+      pool?: TeamOptPoolCauses
     }
   | {
       type: 'slots'
       slots: Partial<Record<CharacterKey, TeamOptEmptySlot[]>>
+      pool?: TeamOptPoolCauses
     }
-  | { type: 'error'; message: string }
+  | { type: 'error'; message: string; isSettings?: boolean }
 
 /**
  * Posts a run's progress until `stop`: on a timer, and at the run's steps, since a search on the
@@ -290,16 +295,26 @@ export function startTeamOptWorker(
           finish(new TeamOptWorkerUnavailable(data.message))
           break
         case 'requirements':
-          finish(new TeamOptRequirementsUnmet(data.shortfalls, data.kept), true)
+          finish(
+            new TeamOptRequirementsUnmet(data.shortfalls, data.kept, data.pool),
+            true
+          )
           break
         case 'sets':
-          finish(new TeamOptSetRulesUnmet(data.characterKeys, data.kept), true)
+          finish(
+            new TeamOptSetRulesUnmet(data.characterKeys, data.kept, data.pool),
+            true
+          )
           break
         case 'slots':
-          finish(new TeamOptSlotsUnfilled(data.slots), true)
+          finish(new TeamOptSlotsUnfilled(data.slots, data.pool), true)
           break
         case 'error':
-          finish(new Error(data.message))
+          finish(
+            data.isSettings
+              ? new TeamOptSettingsError(data.message)
+              : new Error(data.message)
+          )
           break
       }
     }

@@ -378,7 +378,7 @@
       "setRulesUnmetWhy": "Even with the pieces the other members hold, no build of the artifacts they may use keeps to the sets allowed on their Optimize tab (Requirements → Artifact sets), with their main stats and the inventory settings. Allow more sets, or free up pieces of the sets they need.",
       "requirementsUnmet": "The search did not find a build that meets the minimums for",
       "requirementsUnmetWhy": "The search uses the allowed sets, main stats, artifact levels and weapons. To change a manual minimum, open the member’s Optimize tab.",
-      "automaticErShortfall": "Automatic ER gets its target from the team’s ER calculator: the rotation, each Burst’s cadence and the team’s weapons. To set your own minimums instead, switch ER requirements to Manual in Optimize gear.",
+      "automaticErShortfall": "Automatic ER works out this target from your rotation: what each Burst needs every time it’s used. To lower it, use that Burst every other rotation (written as Q?), add Skills that make more particles, or set ER requirements to Manual in Optimize gear.",
       "keptBelow": "{{name}} keeps its build, below its own minimums:",
       "slotUnfilled": "No {{piece}} {{levels}} for {{name}}.",
       "slotHeld": "Every {{piece}} {{levels}} is in another member’s build: none is left for {{name}}.",

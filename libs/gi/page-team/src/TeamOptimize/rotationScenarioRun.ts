@@ -26,6 +26,7 @@ import type {
 import {
   createLiveProgress,
   optimizeTeam,
+  TeamOptSettingsError,
   teamOptRunGear,
   teamOptUIData,
 } from '@genshin-optimizer/engine/optimizers/team'
@@ -70,6 +71,8 @@ import { kqmResultDps } from './kqmDps'
 import { kqmRotationEnergyInBackground, teamCalculator } from './kqmEnergy'
 import { applyWritten } from './rotationReplay'
 import type { RotationSearchBase } from './rotationSearchSource'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 import { kqmBackgroundReplayOf } from './useKqmRun'
 import type { TeamOptUpdate } from './useTeamOpt'
 import { initStatus, teamOptSolver } from './useTeamOptRun'
@@ -82,6 +85,8 @@ export interface ScenarioPreview {
   stalls: RotationWait[]
   warnings: string[]
   error?: string
+  /** What stopped it, where `error` isn't a text for the player */
+  failure?: RunFailure
 }
 
 /** Comparison optimization mode: fast refits from base builds, full searches every weapon/set anew. */
@@ -120,6 +125,8 @@ export interface ScenarioRunResult {
   /** Winning KQM builds to warm-start subsequent scenarios (skips redundant warm-up passes) */
   kqmSeed?: Partial<Record<CharacterKey, KqmBuild>>
   error?: string
+  /** What stopped it, where `error` isn't a text for the player */
+  failure?: RunFailure
 }
 
 export interface ScenarioRunContext {
@@ -203,7 +210,9 @@ function teamScenarioSettings(
   })
 
   if (!played?.rotationTime)
-    throw new Error('Could not play this rotation scenario.')
+    throw new TeamOptSettingsError(
+      'None of this rotation’s actions could be played.'
+    )
 
   if (scenario.isBaseline)
     return {
@@ -377,6 +386,7 @@ export async function previewRotationScenario(
       stalls: [],
       warnings: [],
       error: e instanceof Error ? e.message : String(e),
+      failure: runFailureOf(e),
     }
   }
 }
@@ -1264,6 +1274,7 @@ export async function runRotationScenario(
       warnings: [],
       elapsedSeconds: (performance.now() - startedAt) / 1000,
       error: e instanceof Error ? e.message : String(e),
+      failure: runFailureOf(e),
     }
   }
 }

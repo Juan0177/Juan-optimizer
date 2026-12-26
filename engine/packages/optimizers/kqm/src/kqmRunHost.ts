@@ -1,5 +1,8 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  TeamOptCancelled,
+  TeamOptSettingsError,
+} from '@genshin-optimizer/engine/optimizers/team'
 import type { Snapshot } from '@genshin-optimizer/engine/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
@@ -120,6 +123,7 @@ export function createKqmRunHost(post: (reply: KqmWorkerReply) => void) {
           id,
           message: error instanceof Error ? error.message : String(error),
           isCancelled: error instanceof TeamOptCancelled,
+          isSettings: error instanceof TeamOptSettingsError,
         })
     } finally {
       steps.stop()

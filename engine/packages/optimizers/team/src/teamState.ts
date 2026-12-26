@@ -19,10 +19,39 @@ import type {
 import { wearableSets } from './setRules'
 import type { TeamOptBuilds, TeamOptSetPair } from './solveTypes'
 
-/**
- * The artifacts a member may use: the team's settings and the member's own optimizer filters
- * (main stats, excluded artifacts), without the ones `taken` by other members.
- */
+/** What keeps an artifact from a member: the team's settings and the member's own optimizer filters */
+export function poolRules(
+  member: TeamOptMember,
+  optConfig: OptConfig,
+  teamOpt: TeamOpt,
+  teamLocations: ReadonlySet<string>
+) {
+  // (characters outside the team whose artifacts are not taken)
+  const notFrom = new Set<string>(teamOpt.excludedLocations ?? [])
+  const excluded = new Set(teamOpt.excludedArtsOff ? [] : teamOpt.excludedArts)
+  if (!teamOpt.excludedArtsOff && !teamOpt.useExcludedArts)
+    for (const id of optConfig.artExclusion) excluded.add(id)
+  const mainStatKeys = optConfig.mainStatKeys as Partial<
+    Record<ArtifactSlotKey, string[]>
+  >
+  return {
+    level: ({ level }: ICachedArtifact) =>
+      level < teamOpt.levelLow || level > teamOpt.levelHigh,
+    mainStat: ({ slotKey, mainStatKey }: ICachedArtifact) => {
+      const mainStats = mainStatKeys[slotKey]
+      return !!mainStats?.length && !mainStats.includes(mainStatKey)
+    },
+    excluded: ({ id }: ICachedArtifact) => excluded.has(id),
+    /** By a character outside the team */
+    worn: ({ location }: ICachedArtifact) =>
+      !!location &&
+      location !== member.location &&
+      !teamLocations.has(location) &&
+      (!teamOpt.useOtherChars || notFrom.has(location)),
+  }
+}
+
+/** The artifacts a member may use (`poolRules`), without the ones `taken` by other members */
 export function teamOptPool(
   arts: readonly ICachedArtifact[],
   member: TeamOptMember,
@@ -31,29 +60,15 @@ export function teamOptPool(
   teamLocations: ReadonlySet<string>,
   taken: ReadonlySet<string>
 ): ICachedArtifact[] {
-  // (characters outside the team whose artifacts are not taken)
-  const notFrom = new Set<string>(teamOpt.excludedLocations ?? [])
-  const excluded = new Set(teamOpt.excludedArtsOff ? [] : teamOpt.excludedArts)
-  if (!teamOpt.excludedArtsOff && !teamOpt.useExcludedArts)
-    for (const id of optConfig.artExclusion) excluded.add(id)
-  return arts.filter((art) => {
-    if (taken.has(art.id)) return false
-    if (art.level < teamOpt.levelLow || art.level > teamOpt.levelHigh)
-      return false
-    const mainStats = (
-      optConfig.mainStatKeys as Partial<Record<ArtifactSlotKey, string[]>>
-    )[art.slotKey]
-    if (mainStats?.length && !mainStats.includes(art.mainStatKey)) return false
-    if (excluded.has(art.id)) return false
-    if (
-      art.location &&
-      art.location !== member.location &&
-      !teamLocations.has(art.location) &&
-      (!teamOpt.useOtherChars || notFrom.has(art.location))
-    )
-      return false
-    return true
-  })
+  const breaks = poolRules(member, optConfig, teamOpt, teamLocations)
+  return arts.filter(
+    (art) =>
+      !taken.has(art.id) &&
+      !breaks.level(art) &&
+      !breaks.mainStat(art) &&
+      !breaks.excluded(art) &&
+      !breaks.worn(art)
+  )
 }
 
 /**

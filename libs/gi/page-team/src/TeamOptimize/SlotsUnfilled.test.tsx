@@ -70,4 +70,44 @@ describe('a run stopped by a slot no artifact fills', () => {
       )
     ).toBeTruthy()
   })
+
+  it('members who share too few pieces: how many there are, on one line', () => {
+    const held = (slotKey: 'sands' | 'goblet') => ({
+      slotKey,
+      levelLow: 20,
+      levelHigh: 20,
+      held: true as const,
+    })
+    render(
+      <SlotsUnfilled
+        slots={{
+          Xilonen: [{ ...held('sands'), mainStatKeys: ['enerRech_'] }],
+          Furina: [held('goblet')],
+          Mona: [held('goblet')],
+        }}
+        crowded={[
+          { slotKey: 'sands', pieces: 1, members: 2 },
+          { slotKey: 'goblet', pieces: 2, members: 4 },
+        ]}
+      />
+    )
+    expect(screen.getByText(/^ER Sands: only 1 at \+20 for 2/)).toBeTruthy()
+    expect(screen.getByText(/^Goblet: only 2 at \+20 for 4/)).toBeTruthy()
+    expect(screen.queryByText(/another member/)).toBeNull()
+  })
+
+  it('members with nothing for any slot: one short line', () => {
+    const nothing = (
+      ['flower', 'plume', 'sands', 'goblet', 'circlet'] as const
+    ).map((slotKey) => ({
+      slotKey,
+      levelLow: 20,
+      levelHigh: 20,
+      ...(slotKey === 'sands' && { mainStatKeys: ['enerRech_' as const] }),
+    }))
+    render(<SlotsUnfilled slots={{ Xilonen: nothing, Mona: nothing }} />)
+    expect(
+      screen.getByText('No free artifacts at +20 for Xilonen and Mona.')
+    ).toBeTruthy()
+  })
 })

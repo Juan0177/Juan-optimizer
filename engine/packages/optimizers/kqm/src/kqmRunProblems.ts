@@ -6,6 +6,7 @@ import {
   solverEnergyTargets,
 } from '@genshin-optimizer/engine/energy'
 import type { IConditionalValues } from '@genshin-optimizer/engine/formulas'
+import { TeamOptSettingsError } from '@genshin-optimizer/engine/optimizers/team'
 import type { KqmPlayed, TeamSetup } from '@genshin-optimizer/engine/team'
 import {
   createFavoniusCrit,
@@ -172,7 +173,7 @@ export function createKqmRunProblems(
 
   for (const m of optimized)
     if (!kqmWeapons(m.characterKey, kqm).length)
-      throw new Error(
+      throw new TeamOptSettingsError(
         `Select at least one weapon for ${m.characterKey} in KQM settings.`
       )
   // (a one-copy weapon that is all a member is locked to is no one else's)
@@ -183,7 +184,7 @@ export function createKqmRunProblems(
     if (!key || !KQM_ONE_COPY.includes(key)) continue
     const other = lockedOnce.get(key)
     if (other)
-      throw new Error(
+      throw new TeamOptSettingsError(
         `${key} is locked for both ${other} and ${ck}, but there is only one.`
       )
     lockedOnce.set(key, ck)
@@ -232,7 +233,7 @@ export function createKqmRunProblems(
   )
   for (const [ck, { weapons }] of spaces)
     if (!weapons.length)
-      throw new Error(
+      throw new TeamOptSettingsError(
         (kqmLockedWeapons(ck, kqm)?.length ?? 0) > 1
           ? `Select another weapon for ${ck} in KQM settings: each one it is locked to is another member’s only one.`
           : `Select another weapon for ${ck} in KQM settings: its only one is locked for another member.`
@@ -547,7 +548,10 @@ export function createKqmRunProblems(
           )
         )
       : undefined
-    if (calculated?.errors.length) throw new Error(calculated.errors.join(' '))
+    if (calculated?.errors.length)
+      throw new TeamOptSettingsError(
+        `In the ER calculator: ${calculated.errors.join(' ')}`
+      )
     const targets = calculated && solverEnergyTargets(calculated)
     const filters = Object.fromEntries(
       Object.entries(baseFilters).map(([ck, f]) => [

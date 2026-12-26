@@ -12,6 +12,7 @@ import type {
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import type { OptNode } from '@genshin-optimizer/gi/wr'
+import type { TeamOptPoolCauses } from './poolCauses'
 import type { TeamOptRunRotation } from './runTeam'
 
 /** What the optimizer of one member is given: the rest of the team is fixed */
@@ -328,12 +329,14 @@ export class TeamOptCancelled extends Error {
 /**
  * No team build meets every optimized member's minimums (their Optimize tab's requirements, the ER
  * calculator's): per member, each one it misses, with the most a build of the artifacts and weapons
- * it may use can reach (`value`); `kept`, the kept members' builds below their own
+ * it may use can reach (`value`); `kept`, the kept members' builds below their own; `pool`, the
+ * artifacts it may not use
  */
 export class TeamOptRequirementsUnmet extends Error {
   constructor(
     readonly shortfalls: Partial<Record<CharacterKey, TeamOptShortfall[]>>,
-    readonly kept: Partial<Record<CharacterKey, TeamOptShortfall[]>> = {}
+    readonly kept: Partial<Record<CharacterKey, TeamOptShortfall[]>> = {},
+    readonly pool?: TeamOptPoolCauses
   ) {
     super(
       `No build of the artifacts they may use meets the minimums of ${Object.keys(shortfalls).join(', ')}`
@@ -349,7 +352,8 @@ export class TeamOptRequirementsUnmet extends Error {
 export class TeamOptSetRulesUnmet extends Error {
   constructor(
     readonly characterKeys: CharacterKey[],
-    readonly kept: Partial<Record<CharacterKey, TeamOptShortfall[]>> = {}
+    readonly kept: Partial<Record<CharacterKey, TeamOptShortfall[]>> = {},
+    readonly pool?: TeamOptPoolCauses
   ) {
     super(
       `No build of the artifacts they may use keeps to the allowed sets of ${characterKeys.join(', ')}`
@@ -375,7 +379,8 @@ export interface TeamOptEmptySlot {
  */
 export class TeamOptSlotsUnfilled extends Error {
   constructor(
-    readonly slots: Partial<Record<CharacterKey, TeamOptEmptySlot[]>>
+    readonly slots: Partial<Record<CharacterKey, TeamOptEmptySlot[]>>,
+    readonly pool?: TeamOptPoolCauses
   ) {
     super(
       `No artifact they may use fills ${Object.entries(slots)
@@ -386,3 +391,6 @@ export class TeamOptSlotsUnfilled extends Error {
     )
   }
 }
+
+/** The settings ask for what no run can do: `message` says which, and what to change */
+export class TeamOptSettingsError extends Error {}

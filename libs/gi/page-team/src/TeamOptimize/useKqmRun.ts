@@ -40,6 +40,8 @@ import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { kqmSharedKey } from './kqmVersions'
 import { kqmRotationReplay, kqmRotationReplayOptions } from './rotationReplay'
 import { attacksPrint, runPlayedRotationKey } from './rotationStore'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 import {
   sameBuildRoster,
   sameRoster,
@@ -59,7 +61,7 @@ export type KqmRunState =
       early?: KqmDoneRun
     }
   | KqmDoneRun
-  | { type: 'error'; message: string }
+  | { type: 'error'; failure: RunFailure }
 /** A run's result */
 export interface KqmDoneRun {
   type: 'done'
@@ -682,13 +684,17 @@ export async function startKqmRun(
     if (!result)
       return end({
         type: 'error',
-        message: 'Every member is kept: nothing to optimize.',
+        failure: {
+          type: 'settings',
+          message: 'Every member is kept: nothing to optimize.',
+        },
       })
     end(doneOf(result))
   } catch (e) {
     if (e instanceof TeamOptCancelled) return end()
-    console.error(e)
-    end({ type: 'error', message: String((e as Error)?.message ?? e) })
+    const failure = runFailureOf(e)
+    if (failure.type === 'broken') console.error(e)
+    end({ type: 'error', failure })
   }
 }
 
