@@ -143,6 +143,108 @@ it('groups the teams by their on-field DPS', async () => {
   ])
 })
 
+describe('groups folded to their heading', () => {
+  const setup = async () => {
+    const page = await teamsPage({
+      Bloom: ['HuTao', 'Xingqiu'],
+      Empty: [],
+      Plunge: ['Xiao'],
+      Vape: ['HuTao', 'Yelan'],
+    })
+    await page.press('Group by on-field DPS')
+    const heading = (name: string) => screen.queryByRole('button', { name })
+    return { ...page, heading }
+  }
+
+  it('keeps which ones the player folded', async () => {
+    const { database, listed, press, heading } = await setup()
+    expect(heading('Hu Tao')?.getAttribute('aria-expanded')).toBe('true')
+    await press('Hu Tao')
+    expect(heading('Hu Tao')?.getAttribute('aria-expanded')).toBe('false')
+    expect(listed()).toEqual(['Plunge', 'Empty'])
+    const folded = screen.getByRole('region', { name: 'Hu Tao' })
+    expect(within(folded).getByText('2 teams')).toBeTruthy()
+    await press('No members yet')
+    expect(listed()).toEqual(['Plunge'])
+    expect(database.displayTeam.get().closedGroups).toEqual(['HuTao', 'none'])
+
+    // (without groups every team shows)
+    await press('Group by on-field DPS')
+    expect(listed()).toEqual(['Bloom', 'Empty', 'Plunge', 'Vape'])
+    await press('Group by on-field DPS')
+    expect(listed()).toEqual(['Plunge'])
+    await press('Hu Tao')
+    expect(listed()).toEqual(['Bloom', 'Vape', 'Plunge'])
+    expect(database.displayTeam.get().closedGroups).toEqual(['none'])
+  })
+
+  it('shows what a search finds in them', async () => {
+    const { database, listed, press, heading } = await setup()
+    await press('Hu Tao')
+    const search = async (value: string) =>
+      act(async () => {
+        fireEvent.change(screen.getByLabelText('Search teams'), {
+          target: { value },
+        })
+      })
+    await search('va')
+    expect(listed()).toEqual(['Vape'])
+    expect(heading('Hu Tao')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Hu Tao' })).toBeTruthy()
+    await search('')
+    expect(listed()).toEqual(['Plunge', 'Empty'])
+    expect(database.displayTeam.get().closedGroups).toEqual(['HuTao'])
+  })
+})
+
+describe('a team renamed on its card', () => {
+  const setup = async () => {
+    const page = await teamsPage({ Bloom: ['HuTao'], Vape: ['HuTao', 'Yelan'] })
+    const pens = () => screen.getAllByRole('button', { name: 'Rename' })
+    const rename = async (typed?: string) => {
+      await act(async () => fireEvent.click(pens()[0]))
+      const field = screen.getByLabelText<HTMLInputElement>('Team name')
+      expect(document.activeElement).toBe(field)
+      if (typed !== undefined)
+        await act(async () => {
+          fireEvent.change(field, { target: { value: typed } })
+        })
+      return field
+    }
+    const key = (field: HTMLElement, key: string) =>
+      act(async () => {
+        fireEvent.keyDown(field, { key })
+      })
+    return { ...page, pens, rename, key }
+  }
+
+  it('keeps what is typed on Enter and once the field is left', async () => {
+    const { listed, pens, rename, key } = await setup()
+    const field = await rename(' Zoom ')
+    expect(field.value).toBe(' Zoom ')
+    await key(field, 'Enter')
+    expect(screen.queryByLabelText('Team name')).toBeNull()
+    expect(listed()).toEqual(['Vape', 'Zoom'])
+    expect(document.activeElement).toBe(pens()[1])
+    const again = await rename('Aggravate')
+    await act(async () => fireEvent.blur(again))
+    expect(screen.queryByLabelText('Team name')).toBeNull()
+    expect(listed()).toEqual(['Aggravate', 'Zoom'])
+  })
+
+  it('leaves the name on Escape, without one, and with the same one', async () => {
+    const { database, listed, rename, key } = await setup()
+    const [id] = database.teams.keys
+    const { lastEdit } = database.teams.get(id)!
+    await key(await rename('Other'), 'Escape')
+    await key(await rename('  '), 'Enter')
+    await key(await rename(), 'Enter')
+    expect(screen.queryByLabelText('Team name')).toBeNull()
+    expect(listed()).toEqual(['Bloom', 'Vape'])
+    expect(database.teams.get(id)!.lastEdit).toBe(lastEdit)
+  })
+})
+
 it('shows what each team costs while sorted by it', async () => {
   const { listed, sortBy } = await teamsPage({
     Free: ['Xingqiu'],

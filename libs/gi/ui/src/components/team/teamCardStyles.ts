@@ -419,6 +419,7 @@ export const teamCardStyles = (theme: Theme) =>
       justifyContent: 'center',
       textAlign: 'left',
       borderRadius: 8,
+      '&[hidden]': { display: 'none' },
       '&:hover .team-card-name': { color: giTokens.goldLight },
       '&:focus-visible': {
         outline: `2px solid ${giTokens.gold}`,
@@ -477,8 +478,8 @@ export const teamCardStyles = (theme: Theme) =>
       lineHeight: 1.5,
       color: secondary(theme),
     },
-    // the delete action only shows where it is wanted (always on touch screens)
-    '& .team-card-delete': {
+    // the actions only show where they are wanted (always on touch screens)
+    '& .team-card-action': {
       ...bareButton,
       display: 'inline-flex',
       alignItems: 'center',
@@ -492,19 +493,21 @@ export const teamCardStyles = (theme: Theme) =>
       transition: 'opacity 120ms ease',
       '& > svg': { fontSize: '1.25rem' },
       '&:hover': {
-        color: theme.palette.error.main,
+        color: theme.palette.text.primary,
         backgroundColor: alpha(
           theme.palette.action.active,
           theme.palette.action.hoverOpacity
         ),
       },
+      '&[data-danger]:hover': { color: theme.palette.error.main },
       '&:focus-visible': { outline: `2px solid ${giTokens.gold}` },
     },
-    '&:hover .team-card-delete, &:focus-within .team-card-delete': {
+    '& .team-card-action + .team-card-action': { marginLeft: -4 },
+    '&:hover .team-card-action, &:focus-within .team-card-action': {
       opacity: 1,
     },
     '@media (hover: none)': {
-      '& .team-card-delete': {
+      '& .team-card-action': {
         opacity: 1,
         '&:hover': { backgroundColor: 'transparent' },
       },

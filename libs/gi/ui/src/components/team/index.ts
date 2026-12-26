@@ -1,6 +1,7 @@
 export * from './currentDps'
 export * from './icons'
 export * from './MoveGrip'
+export * from './RenameField'
 export * from './TeamCard'
 export * from './TeamDelModal'
 export * from './teamCost'

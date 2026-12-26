@@ -34,6 +34,7 @@ import {
   CharacterSingleSelectionModal,
   currentRelease,
   kqmCardFace,
+  RenameField,
   renderVersionsCard,
   SheetThemePicker,
   safeName,
@@ -50,6 +51,7 @@ import ChecklistRoundedIcon from '@mui/icons-material/ChecklistRounded'
 import CloseIcon from '@mui/icons-material/Close'
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
+import DriveFileRenameOutlineRoundedIcon from '@mui/icons-material/DriveFileRenameOutlineRounded'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import GridViewRoundedIcon from '@mui/icons-material/GridViewRounded'
 import IosShareRoundedIcon from '@mui/icons-material/IosShareRounded'
@@ -87,7 +89,7 @@ import {
   useTheme,
 } from '@mui/material'
 import type { TFunction } from 'i18next'
-import type { ReactNode } from 'react'
+import type { ElementType, ReactNode } from 'react'
 import {
   Fragment,
   Suspense,
@@ -1429,6 +1431,10 @@ function VersionLine({
   const progressPct = Math.round(useKqmProgress(row.id).progress * 100)
   const [confirm, setConfirm] = useState(false)
   const [menu, setMenu] = useState<HTMLElement | null>(null)
+  const more = useRef<HTMLButtonElement>(null)
+  const [renaming, setRenaming] = useState(false)
+  // (the menu gives the focus back to its button as it closes: the field comes after that)
+  const renameNext = useRef(false)
   const runningNow = state.type === 'running'
   const canRerun = !runningNow && !queued && row.fresh
   const early = runningNow ? state.early : undefined
@@ -1495,6 +1501,9 @@ function VersionLine({
         })
       : t('page_team:teamOpt.versions.done', 'Up to date'))
 
+  // (a field can't be in a button)
+  const RowBody: ElementType = renaming ? Box : ButtonBase
+
   return (
     <Box
       sx={(theme) => ({
@@ -1558,18 +1567,18 @@ function VersionLine({
             />
           </Box>
         )}
-        <ButtonBase
-          onClick={
-            selecting
+        <RowBody
+          {...(!renaming && {
+            onClick: selecting
               ? original
                 ? undefined
                 : onToggleSelect
               : current
                 ? undefined
-                : onOpen
-          }
-          disabled={selecting ? original : current}
-          aria-label={row.name}
+                : onOpen,
+            disabled: selecting ? original : current,
+            'aria-label': row.name,
+          })}
           sx={{
             ...focusSx,
             flex: 1,
@@ -1652,7 +1661,27 @@ function VersionLine({
                 minWidth: 0,
               }}
             >
-              {usesAutoName ? (
+              {renaming ? (
+                <RenameField
+                  name={row.name}
+                  label={t('page_team:team.name')}
+                  placeholder={original ? undefined : autoName}
+                  onDone={(typed, byKey) => {
+                    // (a variant without a name goes by its members)
+                    const name = typed || (original ? '' : autoName)
+                    if (typed !== undefined && name)
+                      database.teams.set(row.id, { name })
+                    setRenaming(false)
+                    if (byKey) more.current?.focus()
+                  }}
+                  sx={{
+                    // (its text where the name was, in a row as high)
+                    m: '-5px 0 -5px -9px',
+                    fontSize: { xs: 16, sm: 14.5 },
+                    fontWeight: 650,
+                  }}
+                />
+              ) : usesAutoName ? (
                 <Typography
                   noWrap
                   title={row.name}
@@ -1842,7 +1871,7 @@ function VersionLine({
               </Typography>
             )}
           </Box>
-        </ButtonBase>
+        </RowBody>
 
         {/* Compact aligned right actions — hidden while bulk-selecting to keep focus clean */}
         {!selecting && (
@@ -1884,6 +1913,7 @@ function VersionLine({
               </Tooltip>
             )}
             <IconButton
+              ref={more}
               className="ver-row-action"
               size="small"
               onClick={(e) => setMenu(e.currentTarget)}
@@ -1956,9 +1986,26 @@ function VersionLine({
         anchorEl={menu}
         open={!!menu}
         onClose={() => setMenu(null)}
+        TransitionProps={{
+          onExited: () => {
+            if (renameNext.current) setRenaming(true)
+            renameNext.current = false
+          },
+        }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
       >
+        <MenuItem
+          onClick={() => {
+            renameNext.current = true
+            setMenu(null)
+          }}
+        >
+          <ListItemIcon>
+            <DriveFileRenameOutlineRoundedIcon fontSize="small" />
+          </ListItemIcon>
+          {t('page_team:teamOpt.versions.rename', 'Rename')}
+        </MenuItem>
         {canRerun && (
           <MenuItem
             onClick={() => {
