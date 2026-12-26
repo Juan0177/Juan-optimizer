@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.117.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.117.5) (2026-12-26)
+
+### Fixed
+
+- The rotation search no longer suggests some plunges that can't be done in the game.
+
 ## [v1.117.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.117.3) (2026-12-26)
 
 ### Fixed
