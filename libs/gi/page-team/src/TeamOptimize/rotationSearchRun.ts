@@ -53,6 +53,8 @@ import type {
   TriedNow,
 } from './rotationSearchView'
 import { gainOver, NO_GAIN } from './rotationSearchView'
+import type { RunFailure } from './runFailure'
+import { mainFailure, runFailureOf, unknownFailure } from './runFailure'
 
 /** First rotations tried until builds are found for one */
 const FIRST_TRIES = 3
@@ -101,8 +103,12 @@ const SHOWN_MS = 100
 /** As the tab plays a rotation with no opener written */
 const NO_OPENER: OpenerPlay = { text: '' }
 
-/** No builds meet the tab's requirements for any first rotation */
-export class NoFirstBuilds extends Error {}
+/** No first rotation got builds: what stopped them */
+export class NoFirstBuilds extends Error {
+  constructor(readonly failure: RunFailure) {
+    super('No builds for a rotation to start with')
+  }
+}
 
 /** The builds a search begins with, and the rotation they are for */
 type FirstBuilds = RotationPlayed & {
@@ -262,6 +268,9 @@ class RotationSearch {
   private readonly begins = new Set<string>()
   /** What the last builds came to beside what was expected of them, by how the Burst is used */
   private readonly cameTo = new Map<string, number[]>()
+  /** What stopped the first builds of each rotation tried for them */
+  private readonly failures: RunFailure[] = []
+  private hasTried = false
   private readonly news = new Signal()
   private readonly players = new Set<RotationSearchPlayer>()
   private phase?: SearchStage['phase']
@@ -294,7 +303,7 @@ class RotationSearch {
     const first = await this.firstBuilds()
     this.checking = undefined
     if (!first || this.isCancelled()) {
-      if (!this.isOver()) throw new NoFirstBuilds()
+      if (!this.isOver()) throw new NoFirstBuilds(this.whyNone())
       return { found: [], played: 0, ended: 'cancelled' }
     }
     this.args.onStarted?.()
@@ -439,7 +448,11 @@ class RotationSearch {
     late: () => boolean,
     /** Builds to begin at, where rotations are tried beside it */
     from?: RotationSearchSource
-  ): Promise<{ found?: FoundBuilds; short?: CharacterKey[] }> {
+  ): Promise<{
+    found?: FoundBuilds
+    short?: CharacterKey[]
+    failure?: RunFailure
+  }> {
     const { pool, beside, findBuilds } = this.args
     const isAlone = !from || beside.threads === 0
     const began = Date.now()
@@ -457,7 +470,10 @@ class RotationSearch {
         },
       })
     } catch (error) {
-      if (!late()) console.error(error)
+      if (late()) return {}
+      const failure = runFailureOf(error)
+      if (failure.type === 'broken') console.error(error)
+      return { failure }
     } finally {
       clearInterval(timer)
       pool.limit()
@@ -465,10 +481,12 @@ class RotationSearch {
         this.restUntil = Date.now() + (Date.now() - began) * REST
     }
     if (!found) return {}
-    if (!('short' in found)) {
+    if ('next' in found) {
       this.reach.reached(found.next.funded)
       return { found }
     }
+    const { failure } = found
+    if (!('short' in found)) return { failure }
     const short = Object.entries(found.short) as [
       CharacterKey,
       { needs: number },
@@ -485,7 +503,7 @@ class RotationSearch {
       return { found: found.nearest }
     }
     this.reach.missed(found.short)
-    return { short: short.map(([k]) => k) }
+    return { short: short.map(([k]) => k), failure }
   }
 
   /** A rotation before its first round is looked for */
@@ -505,6 +523,14 @@ class RotationSearch {
       yield this.plainly(text)
   }
 
+  private whyNone(): RunFailure {
+    if (!this.hasTried) return { type: 'unplayable' }
+    return (
+      mainFailure(this.failures) ??
+      unknownFailure('No builds were found for a rotation to start with')
+    )
+  }
+
   /** The builds it begins with, and the rotation they are for */
   private async firstBuilds(): Promise<FirstBuilds | undefined> {
     const { source, pause } = this.args
@@ -520,15 +546,26 @@ class RotationSearch {
       while (next && !tried.has(next.text)) {
         if (this.isOver()) return undefined
         tried.add(next.text)
+        this.hasTried = true
         this.check({ ...next, step: 'builds' })
         const began = Date.now()
         // (nothing can be played without builds: these don't count against its time)
-        const { found, short } = await this.build(next, () => this.isOver())
+        const { found, short, failure } = await this.build(next, () =>
+          this.isOver()
+        )
         if (found) {
           this.checkMs = Date.now() - began
           const { next: source, er, run } = found
           return { ...next, source, er, run }
         }
+        if (failure)
+          this.failures.push(
+            failure.type === 'unplayable'
+              ? { ...failure, isWritten: next.text === this.own?.text }
+              : failure
+          )
+        // (the same for any rotation)
+        if (failure?.type === 'slots') return undefined
         const eased: string | undefined = this.reach.eased(
           next.text,
           short ?? []

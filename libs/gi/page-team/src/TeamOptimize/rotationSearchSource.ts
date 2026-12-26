@@ -17,14 +17,15 @@ import {
   teamErPrices,
   teamRotationSearchSetup,
 } from '@genshin-optimizer/engine/optimizers/rotation'
-import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import type {
+  TeamOptResult,
+  TeamOptShortfall,
+} from '@genshin-optimizer/engine/optimizers/team'
 import {
   runTeamOpt,
   startTeamOptWorker,
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
-  TeamOptSetRulesUnmet,
-  TeamOptSlotsUnfilled,
   TeamOptWorkerUnavailable,
   teamOptResultGear,
   teamOptRunGear,
@@ -54,6 +55,8 @@ import type { RefObject } from 'react'
 import { handSetCadences } from './draftEnergy'
 import { kqmExactDps, kqmResultDps } from './kqmDps'
 import { teamRotationEnergyAsync } from './rotationReplay'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 import { initStatus } from './useTeamOptRun'
 import { yieldToPage } from './yieldToPage'
 
@@ -142,8 +145,13 @@ export interface FoundBuilds {
   run: FoundRun
 }
 
+/** A rotation got no builds: what stopped them */
+export interface NoBuilds {
+  failure: RunFailure
+}
+
 /** No builds have the Energy Recharge a rotation needs of some members */
-export interface ErOutOfReach {
+export interface ErOutOfReach extends NoBuilds {
   /** What it needs of them, and what their builds got to (%) */
   short: Partial<Record<CharacterKey, { needs: number; reached: number }>>
   /** The KQM tab's builds, which come as near as they can */
@@ -159,7 +167,7 @@ export interface RotationPlayed {
 /**
  * A tab's own builds for a rotation, as its run finds them once the rotation is used: played with
  * its first rotation, as that is meant to be counted (`openerTiming`). Nothing is saved.
- * Undefined: none found.
+ * Undefined: cancelled.
  */
 export type FindBuilds = (
   rotation: RotationPlayed,
@@ -171,7 +179,7 @@ export type FindBuilds = (
     /** Builds to begin at */
     from?: RotationSearchSource
   }
-) => Promise<FoundBuilds | ErOutOfReach | undefined>
+) => Promise<FoundBuilds | ErOutOfReach | NoBuilds | undefined>
 
 /** The tab's rotation settings once a rotation is used: its first rotation, counted or not */
 export const usedSettings = (
@@ -187,6 +195,13 @@ const rounded = (needs: Partial<Record<CharacterKey, number>>) =>
   Object.fromEntries(
     Object.entries(needs).map(([k, need]) => [k, Math.round(need)])
   ) as Partial<Record<CharacterKey, number>>
+
+/** A member's Energy Recharge (%) below what it needs */
+const erShortfall = (value: number, min: number): TeamOptShortfall => ({
+  path: ['total', 'enerRech_'],
+  value: value / 100,
+  min: min / 100,
+})
 
 /** Each KQM result's Energy Recharge prices, worked out once */
 const kqmPrices = new WeakMap<
@@ -256,9 +271,17 @@ export const kqmBuilds =
       : energy.flatMap(([k, { minimum: needs, value: reached }]) =>
           reached + 1e-6 < needs ? [[k, { needs, reached }]] : []
         )
-    return short.length
-      ? { short: Object.fromEntries(short), nearest: found }
-      : found
+    if (!short.length) return found
+    const shortfalls = Object.fromEntries(
+      energy.flatMap(([k, { minimum, value }]) =>
+        value + 1e-6 < minimum ? [[k, [erShortfall(value, minimum)]]] : []
+      )
+    )
+    return {
+      short: Object.fromEntries(short),
+      nearest: found,
+      failure: { type: 'requirements', shortfalls },
+    }
   }
 
 /** A KQM result's builds, as the KQM tab plays the rotation with them */
@@ -354,7 +377,7 @@ export const teamBuilds =
       isCancelled,
       onAbort,
     })
-    if (!run || 'short' in run) return run
+    if (!run || 'failure' in run) return run
     const er = teamCalculatorTargets(
       teamOptMembers(database, teamId).map((m) => m.characterKey),
       teamOptResultGear(database, teamId, run.result).weapons,
@@ -466,8 +489,8 @@ export function teamSearchSource({
  * used: the rotation played as "Use this rotation" plays it (the members' own constellations and
  * gear) for its attacks and time, the ER calculator, when the requirements come from it, filled
  * from that rotation, and a run on the inventory with the same settings (off the main thread in
- * the pooled worker when available, warm-started from the base result). Nothing is saved. Where no
- * builds meet the requirements, whose Energy Recharge needs they miss, if any.
+ * the pooled worker when available, warm-started from the base result). Nothing is saved. Where
+ * there are no builds: why, and whose Energy Recharge needs they miss, if any.
  */
 export async function teamRotationRun({
   database,
@@ -504,6 +527,7 @@ export async function teamRotationRun({
       measured?: TeamOptEnergyCalculator
     }
   | ErOutOfReach
+  | NoBuilds
   | undefined
 > {
   // (each replay is a long step of its own: the page paints between them)
@@ -567,13 +591,13 @@ export async function teamRotationRun({
   } finally {
     player.close()
   }
-  if (!played?.rotationTime) return undefined
+  if (isCancelled()) return undefined
+  if (!played?.rotationTime) return { failure: { type: 'unplayable' } }
   nextTeamOpt = {
     ...nextTeamOpt,
     attacks: played.attacks,
     rotationTime: played.rotationTime,
   }
-  if (isCancelled()) return undefined
   let found: TeamOptResult | undefined
   let stopWorker: (() => void) | undefined
   let stopSolver: (() => void) | undefined
@@ -630,6 +654,9 @@ export async function teamRotationRun({
       )
     }
   } catch (error) {
+    if (error instanceof TeamOptCancelled) return undefined
+    const failure = runFailureOf(error)
+    if (failure.type === 'broken') throw error
     if (error instanceof TeamOptRequirementsUnmet) {
       const needs = teamCalculatorTargets(
         keys,
@@ -647,15 +674,9 @@ export async function teamRotationRun({
           ? [[k, { needs: needed, reached: er ? er.value * 100 : needed }]]
           : []
       })
-      return short.length ? { short: Object.fromEntries(short) } : undefined
+      if (short.length) return { short: Object.fromEntries(short), failure }
     }
-    if (
-      error instanceof TeamOptCancelled ||
-      error instanceof TeamOptSetRulesUnmet ||
-      error instanceof TeamOptSlotsUnfilled
-    )
-      return undefined
-    throw error
+    return { failure }
   } finally {
     onAbort?.(undefined)
   }

@@ -76,6 +76,8 @@ import {
   playedRotationKey,
   useRotationSettings,
 } from './rotationStore'
+import type { RunFailure } from './runFailure'
+import { runFailureOf } from './runFailure'
 import { yieldToPage } from './yieldToPage'
 
 /** The fight against the tab's enemy shown: what a search scores rotations' clear times with */
@@ -142,7 +144,8 @@ interface RememberedSearch {
   stage: SearchStage
   view: SearchView
   ended: RotationSearchResult['ended']
-  error: 'noBuilds' | { message: string }
+  /** Why it found none */
+  error: RunFailure
   /** Who it had on the field, whether only the rotation written was changed, and its settings */
   searched: { main: CharacterKey; scope: SearchScope; saved: TabRotation }
   /** The main DPS and scope picked for the next one */
@@ -429,10 +432,10 @@ export function useRotationSearch({
       )
       .catch(
         live((e: unknown) => {
-          if (e instanceof NoFirstBuilds) setError('noBuilds')
+          if (e instanceof NoFirstBuilds) setError(e.failure)
           else if (!token.cancelled) {
             console.error(e)
-            setError({ message: String((e as Error)?.message ?? e) })
+            setError(runFailureOf(e))
           }
         })
       )

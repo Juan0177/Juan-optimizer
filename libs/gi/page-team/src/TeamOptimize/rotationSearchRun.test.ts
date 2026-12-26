@@ -9,6 +9,7 @@ import {
   loopKey,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import { TeamOptSettingsError } from '@genshin-optimizer/engine/optimizers/team'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
@@ -27,6 +28,7 @@ import type {
   TriedNow,
 } from './rotationSearchView'
 import { listedRotations } from './rotationSearchView'
+import type { RunFailure } from './runFailure'
 
 const names = (['Furina', 'KaedeharaKazuha', 'Neuvillette'] as const).map(
   (characterKey) => ({ characterKey, name: characterKey })
@@ -623,6 +625,7 @@ describe('the Energy Recharge a rotation needs', () => {
           ? found
           : {
               short: { Furina: { needs, reached: 200 } },
+              failure: { type: 'requirements', shortfalls: {} },
               ...(tab === 'kqm' && { nearest: found }),
             }
       },
@@ -660,6 +663,54 @@ describe('the Energy Recharge a rotation needs', () => {
     expect(loopsOf(asked)).toBe(4)
     expect(started).toBeUndefined()
     expect(log.plays).toEqual([])
+  })
+
+  const noStart = async (find: () => Awaited<ReturnType<FindBuilds>>) => {
+    const { error, asked } = await search({
+      builds: buildsOf(plain, { find }),
+      from: { text: written },
+    })
+    if (!(error instanceof NoFirstBuilds)) expect.fail('it found builds')
+    return { failure: error.failure, tried: loopsOf(asked) }
+  }
+
+  it('says what stopped its first builds, and looks no further where no rotation changes it', async () => {
+    const slots: RunFailure = {
+      type: 'slots',
+      slots: { Furina: [{ slotKey: 'goblet', levelLow: 20, levelHigh: 20 }] },
+    }
+    expect(await noStart(() => ({ failure: slots }))).toEqual({
+      failure: slots,
+      tried: 1,
+    })
+    const sets: RunFailure = { type: 'sets', characterKeys: ['Furina'] }
+    expect(await noStart(() => ({ failure: sets }))).toEqual({
+      failure: sets,
+      tried: 4,
+    })
+  })
+
+  it('a run that fails for another reason says that one, not that no builds are found', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const crashed = await noStart(() => {
+      throw new Error('Out of memory')
+    })
+    expect(crashed.failure).toEqual({
+      type: 'broken',
+      why: 'memory',
+      detail: 'Out of memory',
+    })
+    expect(log).toHaveBeenCalled()
+    log.mockClear()
+    const locked = await noStart(() => {
+      throw new TeamOptSettingsError('Select a weapon for Furina.')
+    })
+    expect(locked.failure).toEqual({
+      type: 'settings',
+      message: 'Select a weapon for Furina.',
+    })
+    expect(log).not.toHaveBeenCalled()
+    log.mockRestore()
   })
 
   it('none is listed that needs more than any builds have', async () => {

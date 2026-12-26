@@ -17,6 +17,7 @@ import { RotationSearchDialog } from './RotationSearchDialog'
 import type { FoundRotation } from './rotationSearchView'
 import { replayTeam } from './tests/replayTeam'
 import type { UsedRotation, useRotationSearch } from './useRotationSearch'
+import { useTeamOpt } from './useTeamOpt'
 
 type Search = ReturnType<typeof useRotationSearch>
 
@@ -45,6 +46,14 @@ const found = (text: string, dps: number, opener?: string): FoundRotation => ({
 const yours = found(written, 100)
 const best = found('Furina E Q -> Neuvillette Q E N1 CA', 110)
 const second = found(written, 105, `Neuvillette hE -> ${written}`)
+
+/** The dialog of a tab, with its settings as they are */
+function Dialog(
+  props: Omit<Parameters<typeof RotationSearchDialog>[0], 'teamOpt'>
+) {
+  const [teamOpt] = useTeamOpt(props.teamId)
+  return <RotationSearchDialog {...props} teamOpt={teamOpt} />
+}
 
 /** The dialog over a search as its hook tells it */
 function open(
@@ -103,12 +112,11 @@ function open(
   const { unmount } = render(
     <DatabaseContext.Provider value={{ database } as never}>
       <ThemeProvider theme={theme}>
-        <RotationSearchDialog
+        <Dialog
           tab={tab}
           teamId={teamId}
           text={text}
           names={names}
-          teamOpt={{} as never}
           onTiming={vi.fn()}
           onClose={onClose}
           onUse={onUse}
@@ -255,6 +263,53 @@ describe('the rotation search dialog', () => {
     expect(screen.getByText('In use')).toBeTruthy()
     expect(uses()).toHaveLength(1)
   })
+  it('too few artifacts: says which, and searches again with more of them', async () => {
+    const { search, database, teamId } = open(
+      {
+        view: undefined,
+        ended: undefined,
+        error: {
+          type: 'slots',
+          slots: {
+            Furina: [{ slotKey: 'goblet', levelLow: 20, levelHigh: 20 }],
+          },
+          pool: {
+            worn: 2,
+            level: 0,
+            mainStat: 0,
+            excluded: 0,
+            several: 0,
+            waysOut: [{ everyone: true }],
+          },
+        },
+      },
+      { tab: 'team' }
+    )
+    expect(screen.getByText('Not enough artifacts for the team')).toBeTruthy()
+    expect(
+      screen.getByText(/2 worn by characters outside the team/)
+    ).toBeTruthy()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'other characters’ artifacts' })
+    )
+    expect(database.teams.get(teamId)!.teamOpt!.useOtherChars).toBe(true)
+    await vi.waitFor(() => expect(search.start).toHaveBeenCalledTimes(1))
+  })
+  it('one that can’t be used says so, and yours stays', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const { onClose } = open({}, { onUse: async () => false })
+    fireEvent.click(uses()[0])
+    expect(await screen.findByText(/yours is still in use/)).toBeTruthy()
+    expect(onClose).not.toHaveBeenCalled()
+    cleanup()
+    open(
+      {},
+      { onUse: async () => Promise.reject(new Error('Failed to fetch')) }
+    )
+    fireEvent.click(uses()[0])
+    expect(await screen.findByText(/Part of the site didn’t load/)).toBeTruthy()
+    log.mockRestore()
+  })
   it('nothing better, nothing found, no builds', () => {
     open({ view: { found: [], yours, played: 10 } })
     expect(screen.getByText('None of them beats yours.')).toBeTruthy()
@@ -262,8 +317,13 @@ describe('the rotation search dialog', () => {
     open({ view: { found: [], played: 0 }, ended: 'cancelled' }, { text: '' })
     expect(screen.getByText('Stopped before it found a rotation.')).toBeTruthy()
     cleanup()
-    open({ view: undefined, ended: undefined, error: 'noBuilds' })
-    expect(screen.getByText(/^No KQM builds meet/)).toBeTruthy()
+    open({
+      view: undefined,
+      ended: undefined,
+      error: { type: 'settings', message: 'Select a weapon for Furina.' },
+    })
+    expect(screen.getByText('A setting needs a change')).toBeTruthy()
+    expect(screen.getByText('Select a weapon for Furina.')).toBeTruthy()
     cleanup()
     open(
       {
