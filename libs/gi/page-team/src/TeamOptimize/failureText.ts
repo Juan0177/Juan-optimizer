@@ -97,7 +97,8 @@ export const characterName = (
   gender: GenderKey
 ): string => t(`charNames_gen:${charKeyToLocGenderedCharKey(key, gender)}`, key)
 
-const shortfallText = (
+/** A minimum that is missed: what is reached of it and what it needs */
+export const shortfallText = (
   { path, value, min }: TeamOptShortfall,
   t: TFunction
 ) => {

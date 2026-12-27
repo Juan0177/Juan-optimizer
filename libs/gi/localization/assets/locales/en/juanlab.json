@@ -140,6 +140,88 @@
     },
     "entries": [
       {
+        "date": "2026-12-27",
+        "title": "Update to Stellar Optimizer 1.126.0",
+        "summary": "Burst scenarios rebuilt, a more realistic player skill, particle travel time you can set, buffs set by hand on all of a character's pages, and a much faster Team optimize.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Burst scenarios** is rebuilt: it shows how often each character should use their Burst (every rotation, every 2nd, every 3rd or never) and the combinations that may be better still. Every way gets its own builds with the Energy Recharge it needs; use one with its builds and the tab shows the same DPS.",
+              "Burst scenarios also shows in which rotations each Burst is used and what changes in the builds and the rotation; pick what is played in a Burst's place, or compare another rotation of your own.",
+              "**Player skill** shows how long your rotation takes at Pro, Normal and Casual, so you can pick the time closest to yours, and says which actions no longer fit because a stance or Burst ends first.",
+              "**Frame data** has a **particle travel time**, for everyone or one member: the Energy Recharge needed, KQM Theorycrafting, Team optimize and the rotation search all follow it (it stays at 100 frames until you change it)."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Team optimize** is much faster, most of all when it chooses weapons too, and finds the same builds as before.",
+              "Normal and Casual are closer to how people really press (attacks stay on time; Skills, Bursts, dashes and swaps come a few frames late) and what comes too late is skipped; Search rotations at these levels finds rotations you can play at that pace. Pro plays as before.",
+              "**Buffs set by hand** (under Team buffs or with the Team tab's switches) count on all of a character's own pages, and Overview and Talents say which buffs their numbers have, with Change buffs beside it.",
+              "A buff only some hits have says for how many it is on; a **Polestar Field** is one for the whole team. Improve has Team buffs among its options.",
+              "Burst scenarios no longer needs a run first, can be stopped and continued, keeps its results when closed and fits phones; a rotation it changes keeps its notes, line breaks and frames set by hand.",
+              "Share pictures name Stygian Onslaught in a small note and leave out the player skill and the swap back to the first character."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Search rotations works for a main DPS whose Skill attacks by itself while they stay on the field.",
+              "Team variants stay up to date when the original gets its first rotation, and Stop keeps the best rotation found so far.",
+              "Team buffs no longer leave out some characters' own buffs (such as being inside a Polestar Field); the rotation's notes say how late a character came for a summon that ran out; with no build reaching enough ER the message says the most a build of yours can have."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The **Detailed view** and the variants' damage per rotation stay in every share picture.",
+              "The seconds in the rotation's wait warnings stay written in the site's language.",
+              "109 new texts translated into Italian (Burst scenarios, particle travel time, player skill, buffs set by hand)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27",
+        "title": "Update to Stellar Optimizer 1.121.1",
+        "summary": "New share pictures with layouts and colors to pick, team variants that find their own rotations, and faster rotation searches.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Share pictures**: the team's and the variants' pictures have layouts and colors picked apart, the team's name on or off, notes you can edit before the picture is made and Stygian Onslaught named on it. In the weapon and set charts any weapon or set can be the 100%.",
+              "Pictures with many variants keep their shape (more columns, the sheet goes on in a second table), the zoom is in the dialog's title bar and a picture stays under 8 megapixels, so a file fits X's 5 MB. The variants' simple layout from before is back beside the new ones.",
+              "**Team variants** find their best rotations by themselves, one or all of them, in a clearer panel that keeps going while you work."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Search rotations** is faster: it lists rotations with quick builds and the KQM tab finishes them, and it tries only once what plays the same however it is written.",
+              "The KQM versions of a team are called **variants** everywhere."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Pictures and sheets include the first rotation too.",
+              "A team run from the variants list stays up to date once its page opens.",
+              "Stellar damage is back on Sandrone's and Odette's own pages."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Keep teammates' gear** stays in the new variants panel, with its tag in the list.",
+              "The **Detailed view** (Normal/Detailed) comes to every new layout, for the team and the variants: under the picture's body, each member's artifact main stats and out-of-combat stats, in the colors picked. The variants' pictures have the **damage per rotation** beside the DPS again.",
+              "The figures on the pictures (damage, DPS, seconds) are written in the site's language, and the best teams' cards keep their themes.",
+              "84 new texts translated into Italian, and \"versioni\" is now \"varianti\" in the Italian texts (35 updated)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-26",
         "title": "Stygian Onslaught: more realistic Bursts, and KeqingMains’ first rotations",
         "summary": "Members only a little short of Energy no longer skip their Bursts, and every team begins with its fastest first rotation.",

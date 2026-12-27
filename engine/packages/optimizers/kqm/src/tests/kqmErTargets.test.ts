@@ -73,6 +73,7 @@ describe('KQM with the ER calculator', () => {
         builders: undefined,
         skipRankings: undefined,
         spaceLimits: undefined,
+        atLeast: undefined,
       }
     )
     const hit = filtersFor(builds)

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** The Team page's switches: set for every member's Optimize tab, and nowhere else */
+/** The Team page's switches: set for every member's own pages, and nowhere else */
 import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
 import { memberPage } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -85,7 +85,7 @@ function played() {
   }
 }
 
-it('count for every member’s Optimize tab, and not for the team’s DPS', async () => {
+it('count on every member’s own pages, and not for the team’s DPS', async () => {
   const team = played()
   const { database, teamId } = team
   const saved = () => {
@@ -112,7 +112,7 @@ it('count for every member’s Optimize tab, and not for the team’s DPS', asyn
   )
   for (const key of ['Bennett', 'Sucrose'] as const) {
     expect(team.stateFor(key)).toBe('')
-    // (its other tabs, and all else)
+    // (what all else goes by)
     expect(team.stateFor(key, [])).toBe('activeInArea')
   }
   expect(saved()).toBe(before)
@@ -120,8 +120,9 @@ it('count for every member’s Optimize tab, and not for the team’s DPS', asyn
   expect(text()).toContain(dps)
   page.unmount()
 
-  await openTeam(team, 'Sucrose/optimize')
-  click('Edit', panel('Team buffs'))
+  await openTeam(team, 'Sucrose')
+  await waitFor(() => expect(text()).toContain('1 set by hand.'), slow)
+  click('Change buffs')
   await waitFor(() => expect(control(FIELD, dialog())).toBeTruthy(), slow)
   expect((control(FIELD, dialog()) as HTMLInputElement).checked).toBe(false)
 })
@@ -158,6 +159,18 @@ it('say who has a buff that is not on for everyone', async () => {
   await waitFor(() => expect(team.stateFor('Bennett')).toBe(''), slow)
   await waitFor(() => expect(text(card('Bennett'))).not.toContain(note), slow)
   expect(team.stateFor('Sucrose')).toBe('')
+
+  // (off for the first of them, whose state the switch shows)
+  act(() => {
+    team.database.teams.set(team.teamId, {
+      buffsByHand: { Bennett: [{ ...FIELD_REF, value: '' }] },
+    })
+  })
+  await waitFor(
+    () => expect(text(card('Bennett'))).toContain('On for Sucrose only'),
+    slow
+  )
+  expect(isOn(FIELD, card('Bennett'))).toBe(false)
 })
 
 it('set the team’s own: a resonance on for everyone', async () => {
@@ -183,22 +196,98 @@ it('set the team’s own: a resonance on for everyone', async () => {
   )
 })
 
+it('put the characters in a Polestar Field that is on', async () => {
+  // (Cryo alone makes none)
+  const team = replayTeam(['Wriothesley', 'Sandrone'], 'Wriothesley E N5 CA')
+  team.apply()
+  const { database, teamId } = team
+  const inside = {
+    owner: 'Wriothesley' as const,
+    path: ['Wriothesley', 'lockStellarRadianceSc'],
+  }
+  const isInside = () =>
+    memberPage(database, teamId, 'Wriothesley')!.stateOf(inside).value
+  await openTeam(team)
+  const opponent = /Opponent inside a Polestar Field/
+  const note = 'Characters count as inside it too.'
+  expect(isOn(opponent)).toBe(false)
+  expect(text()).not.toContain(note)
+  click(opponent)
+  await waitFor(() => expect(isOn(opponent)).toBe(true), slow)
+  await waitFor(() => expect(text()).toContain(note), slow)
+  expect(isInside()).toBe('on')
+  click(opponent)
+  await waitFor(() => expect(isInside()).toBe(''), slow)
+  expect(text()).not.toContain(note)
+})
+
+/** Picks a state in the menu of a buff on a member's card */
+async function pick(name: RegExp, state: string, member: string) {
+  click(name, card(member))
+  const item = await waitFor(() => {
+    const found = [
+      ...document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    ].find((el) => text(el) === state)
+    expect(found).toBeTruthy()
+    return found!
+  }, slow)
+  act(() => item.click())
+}
+
+it('put everyone in a Polestar Field, or out of it, by the switch of one', async () => {
+  const team = replayTeam(['Wriothesley', 'Sandrone'], 'Wriothesley E N5 CA')
+  team.apply()
+  const { database, teamId } = team
+  const inside = () => [
+    memberPage(database, teamId, 'Wriothesley')!.stateOf({
+      owner: 'Wriothesley',
+      path: ['Wriothesley', 'lockStellarRadianceSc'],
+    }).value,
+    memberPage(database, teamId, 'Sandrone')!.stateOf({
+      owner: 'Sandrone',
+      path: ['Sandrone', 'a0StellarRadianceSc'],
+    }).value,
+  ]
+  await openTeam(team)
+  const opponent = /Opponent inside a Polestar Field/
+  const his = /inside a Polestar Field/
+  const note = 'The same for every character.'
+  expect(inside()).toEqual(['', ''])
+  await pick(/Radiance/, 'Character inside a Polestar Field', 'Sandrone')
+  await waitFor(() => expect(inside()).toEqual(['on', 'on']), slow)
+  await waitFor(() => expect(isOn(opponent)).toBe(true), slow)
+  await waitFor(() => expect(isOn(his, card('Wriothesley'))).toBe(true), slow)
+  expect(text(card('Sandrone'))).toContain(note)
+  // (said once, where it was set)
+  expect(text(card('Wriothesley'))).not.toContain(note)
+  click(his, card('Wriothesley'))
+  await waitFor(() => expect(inside()).toEqual(['', '']), slow)
+  await waitFor(() => expect(isOn(his, card('Wriothesley'))).toBe(false), slow)
+})
+
+it('have everyone inside the Polestar Field of a rotation', async () => {
+  const team = replayTeam(
+    ['Sandrone', 'Mitya', 'Odette'],
+    'Mitya E N1 -> Odette E E -> Sandrone E CA Q E CA'
+  )
+  team.apply()
+  await openTeam(team)
+  expect(isOn(/Opponent inside a Polestar Field/)).toBe(true)
+  expect(isOn(/Character inside a Polestar Field/, card('Mitya'))).toBe(true)
+  // (each one's own hits say it, and it is on for all of them)
+  for (const key of ['Sandrone', 'Odette'])
+    expect(text(card(key))).toMatch(
+      /Radiance effect\s*Character inside a Polestar Field(?!\s*Only for)/
+    )
+})
+
 it('have a menu for a buff with several states', async () => {
   const { database, teamId } = testTeam([
     { key: 'HuTao' },
     { key: 'Sucrose', constellation: 6 },
   ])
   await openTeam({ database, teamId })
-  const absorbed = /Elemental Absorption/
-  click(absorbed, card('Sucrose'))
-  const hydro = await waitFor(() => {
-    const found = [
-      ...document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-    ].find((el) => text(el) === 'Hydro')
-    expect(found).toBeTruthy()
-    return found!
-  }, slow)
-  act(() => hydro.click())
+  await pick(/Elemental Absorption/, 'Hydro', 'Sucrose')
   await waitFor(
     () => expect(text(card('Sucrose'))).toMatch(/Hydro DMG Bonus\s*20/),
     slow
@@ -211,7 +300,7 @@ it('have a menu for a buff with several states', async () => {
 it('are behind a word on what they count for, with the way to Team optimize', async () => {
   const { database, teamId } = testTeam([{ key: 'HuTao' }, { key: 'Bennett' }])
   await openTeam({ database, teamId })
-  expect(text()).toContain('only apply to single-character Optimize')
+  expect(text()).toContain('only count on the characters’ own pages')
   expect(control('Open Team optimize')!.getAttribute('href')).toBe(
     `/teams/${teamId}/optimize`
   )

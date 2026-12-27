@@ -2704,16 +2704,19 @@ function KqmResultsView({
   // (decided while rendering: decided in an effect, the note left for a frame and the results
   // jumped up and back)
   const [banner, setBanner] = useState<'improving' | 'final'>()
-  const [wasImproving, setWasImproving] = useState(false)
-  if (!!improving !== wasImproving) {
-    setWasImproving(!!improving)
-    // (juanlab: a run stopped before the end, cancelled or failed: its builds are not said final)
+  const [preliminaryResult, setPreliminaryResult] = useState<KqmResult>()
+  if (improving && preliminaryResult !== result) {
+    setPreliminaryResult(result)
+    setBanner('improving')
+  } else if (!improving && preliminaryResult) {
+    setPreliminaryResult(undefined)
+    // (cancelled, a run may leave its preliminary builds; juanlab: a run stopped before the end,
+    // cancelled or failed: its builds are not said final; a quiet host's run says so by
+    // `unfinished`, its result may stay the same object)
     setBanner(
-      improving
-        ? 'improving'
-        : wasImproving && !unfinished
-          ? 'final'
-          : undefined
+      unfinished || (preliminary !== 'quiet' && preliminaryResult === result)
+        ? undefined
+        : 'final'
     )
   }
   const lastBanner = useRef(banner)

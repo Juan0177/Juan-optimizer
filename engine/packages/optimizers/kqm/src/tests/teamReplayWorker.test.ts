@@ -15,12 +15,13 @@ import {
 } from '@genshin-optimizer/engine/team'
 import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   KqmBuildCommand,
   KqmBuildReply,
   KqmReplaySetup,
 } from '../kqmBuildPool'
+import { backgroundTeamReplay, type KqmReplayRequest } from '../kqmReplayClient'
 import { setup, teams } from './playedTeams'
 
 describe('a team replay on the replay worker’s snapshot', () => {
@@ -174,5 +175,99 @@ describe('a team replay on the replay worker’s snapshot', () => {
     })
     expect(worker.attacks).toEqual(page.attacks)
     expect(worker.energy).toEqual(page.energy)
+  })
+})
+
+describe('a team replay’s worker', () => {
+  class FakeWorker {
+    static made: FakeWorker[] = []
+    onmessage?: (event: { data: unknown }) => void
+    terminate = vi.fn()
+    setups: (string | undefined)[] = []
+    constructor() {
+      FakeWorker.made.push(this)
+    }
+    postMessage(data: KqmReplayRequest) {
+      if (data.type === 'setup') {
+        this.setups.push(data.team?.text)
+        return
+      }
+      const { id } = data
+      const played = { rotationTime: this.setups.length }
+      setTimeout(() => this.onmessage?.({ data: { id, played } }), 10)
+    }
+  }
+  const [team] = teams
+  const { database, teamId } = setup(team)
+  const replayOf = (text: string, keepWorker?: boolean) =>
+    backgroundTeamReplay(
+      {
+        database,
+        teamId,
+        members: teamOptMembers(database, teamId),
+        gender: 'F',
+        teamOpt: initTeamOpt(),
+        names: team.members.map((characterKey) => ({
+          characterKey,
+          name: characterKey,
+        })),
+        text,
+        opener: '',
+        timing: parseTiming(null),
+        frameData: parseFrameData(null),
+      },
+      keepWorker
+    )
+  const input = { gear: {}, overrides: {} }
+  const play = async (text: string, keepWorker?: boolean) => {
+    const { replay, close } = replayOf(text, keepWorker)
+    const played = replay!(input)
+    await vi.advanceTimersByTimeAsync(10)
+    close()
+    return (await played)?.rotationTime
+  }
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers()
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    FakeWorker.made = []
+  })
+  const useFakes = () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('Worker', FakeWorker)
+  }
+
+  it('plays one rotation, and the next ones too where it is kept', async () => {
+    useFakes()
+    await play('A')
+    expect(FakeWorker.made[0].terminate).toHaveBeenCalledOnce()
+    expect(await play('B', true)).toBe(1)
+    expect(await play('C', true)).toBe(2)
+    expect(FakeWorker.made).toHaveLength(2)
+    const [, kept] = FakeWorker.made
+    expect(kept.setups).toEqual(['B', 'C'])
+    // (two at once: one each, and one of them is kept)
+    const both = [play('D', true), play('E', true)]
+    await vi.advanceTimersByTimeAsync(10)
+    await Promise.all(both)
+    expect(FakeWorker.made).toHaveLength(3)
+    const ended = () =>
+      FakeWorker.made.map(({ terminate }) => terminate.mock.calls.length)
+    expect(ended()).toEqual([1, 1, 0])
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(ended()).toEqual([1, 1, 1])
+  })
+
+  it('ends one that still plays: it would hold up the next', async () => {
+    useFakes()
+    const { replay, close } = replayOf('A', true)
+    const played = Promise.resolve(replay!(input))
+    const failed = expect(played).rejects.toThrow()
+    close()
+    await failed
+    expect(FakeWorker.made[0].terminate).toHaveBeenCalledOnce()
+    await play('B', true)
+    expect(FakeWorker.made).toHaveLength(2)
   })
 })

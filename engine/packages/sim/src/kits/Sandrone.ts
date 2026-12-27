@@ -2,6 +2,7 @@ import type { RotationAction } from '../parse'
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  inRadiance,
   KQMSIM,
   type NormalHit,
   normalString,
@@ -235,7 +236,7 @@ function playAction(
   settleDecode(s, ctx.now)
   const swappedIn = !s.onField
   // Idle: her last action's animation has ended (after a wait, or played out to its end)
-  const idle = ctx.characterFrame('Sandrone') > s.animationEnd
+  const idle = ctx.characterFrame('Sandrone') - ctx.late > s.animationEnd
   s.onField = true
   const id = ++s.action
   switch (action.kind) {
@@ -561,6 +562,7 @@ export const kit = defineKit({
     decreased: 0,
     c4Ready: -1,
   }),
+  chargeLetGo: () => true,
   staminaCost: (_ctx, _s: SandroneState, action) =>
     action.kind === 'charged' ? 0 : undefined,
   act(ctx, s: SandroneState, action, previous) {
@@ -581,6 +583,14 @@ export const kit = defineKit({
     settleDecode(s, ctx.now)
     s.onField = false
     s.action++
+  },
+  onBeforeHit(ctx, _s: SandroneState, hit) {
+    inRadiance(
+      hit,
+      'Sandrone',
+      'a0StellarRadianceSc',
+      ctx.radiance === 'conduct' ? 'on' : ctx.radiance === 'swirl' ? 'ss' : ''
+    )
   },
   // C4: her Stellar-Conduct / Stellar Swirl DMG calls a coordinated Prismatic Resonance Cannon
   // (15 frames later, once per 4 s on her clock), counted as that Stellar Glimmer DMG

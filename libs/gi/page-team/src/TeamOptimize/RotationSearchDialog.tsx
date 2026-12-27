@@ -44,6 +44,7 @@ import type { RunFailure } from './runFailure'
 import { runFailureOf } from './runFailure'
 import { listOf } from './SlotsUnfilled'
 import { hairline, insetSx, numSx, type } from './ui'
+import { useKqmRunning } from './useKqmRun'
 import {
   BUDGETS,
   type RotationSearchInput,
@@ -88,6 +89,8 @@ function SearchDialog({
   const { tab, teamId, text, names } = input
   const team = tab === 'team'
   const search = useRotationSearch(input)
+  // (it goes on with the builds of one used before)
+  const isTabRunning = useKqmRunning(teamId) && !team
   const [, setTeamOpt] = useTeamOpt(teamId)
   const allowedSets = useAllowedSets(teamId)
   const { settings, source, fightStart, cancel, inUse, usedOf } = search
@@ -223,6 +226,7 @@ function SearchDialog({
             running={running}
             finishing={stage?.phase === 'finishing'}
             disabled={!!using}
+            waits={isTabRunning}
             searched={!!ended}
             onStart={search.start}
             onStop={search.stop}
@@ -484,16 +488,18 @@ function YoursShort({
 }
 
 /** The rotation written with its first rotation, and what it does with the tab's builds */
-function YourRotation({
+export function YourRotation({
   words,
   opener,
   names,
   shown,
+  format = (dps) => formatDamage(dps, true),
 }: {
   words: readonly RotationWordStep[]
   opener: string
   names: readonly RotationMember[]
   shown?: { dps: number; time: number }
+  format?: (dps: number) => string
 }) {
   const { t } = useTranslation('page_team')
   const first = useMemo(
@@ -530,7 +536,7 @@ function YourRotation({
               component="span"
               sx={{ color: 'text.primary', fontWeight: 700 }}
             >
-              {formatDamage(shown.dps, true)} DPS
+              {format(shown.dps)} DPS
             </Box>
           </Typography>
         )}

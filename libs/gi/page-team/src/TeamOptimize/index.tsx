@@ -88,6 +88,7 @@ import { MemberDialog } from '../Members/MemberDialog'
 import { useRoster } from '../Members/useRoster'
 import { useAllowedSets } from './allowedSets'
 import { changedMembers as membersToEquip } from './apply'
+import { BurstScenarioButton } from './BurstScenarioButton'
 import { BestTeamsButton } from './bestTeams/BestTeamsButton'
 import {
   buffsForAttacker,
@@ -113,7 +114,7 @@ import { ImportStrip } from './ImportStrip'
 import { KqmInterrupted, KqmResults, KqmSettings } from './KqmMode'
 import { KqmProgress } from './KqmProgress'
 import { KqmTimeline } from './KqmTimeline'
-import { VersionNote, VersionsButton, VersionsDrawer } from './KqmVersionList'
+import { VersionsButton, VersionsDrawer } from './KqmVersionList'
 import { kqmOwnSetUp } from './kqmOwn'
 import { followVersionSettings, syncVersion, versionRoot } from './kqmVersions'
 import { MemberAvatar } from './MemberAvatar'
@@ -129,7 +130,6 @@ import {
   useTransientDelta,
 } from './motion'
 import { PickedTeamResults, type TeamPicked } from './PickedTeamResults'
-import { RotationCompareButton } from './RotationCompare'
 import {
   RotationInline,
   RotationsSetting,
@@ -191,8 +191,10 @@ import {
   tokens,
   type,
 } from './ui'
+import type { UsedBurstPlan } from './useBurstScenarios'
 import { useCurrentEvaluation } from './useCurrentEvaluation'
 import { useExtraBuffsOpen } from './useExtraBuffsOpen'
+import { useKqmReveal } from './useKqmReveal'
 import type { KqmRunState } from './useKqmRun'
 import { kqmRunCurrent, kqmShownFor, useKqmRun } from './useKqmRun'
 import type { UsedRotation } from './useRotationSearch'
@@ -211,6 +213,7 @@ import {
 import { useTeamOptRefresh } from './useTeamOptRefresh'
 import type { TeamOptRunState, TeamOptStatus } from './useTeamOptRun'
 import { useTeamOptRun } from './useTeamOptRun'
+import { VersionNote } from './VersionNote'
 
 /** A section of the page: its own panel on the page's ink, as the results are */
 const NO_PICKS: TeamPicked = { picks: {} }
@@ -396,6 +399,8 @@ export default function TeamBuildWorkspace({
   )
   const kqm = useKqmRun(teamId)
   const kqmRunning = kqm.state.type === 'running'
+  // (it goes on from a found rotation's quick builds: another one can be picked meanwhile)
+  const kqmFinishing = kqm.state.type === 'running' && !!kqm.state.isFinishing
   // either run in progress: the settings stay as they are
   const running = state.type === 'running' || kqmRunning
   const { moveMembers, said } = useMoveMembers()
@@ -568,15 +573,7 @@ export default function TeamBuildWorkspace({
     (kqmDone.roster === undefined || sameRoster(kqmDone.roster, roster))
       ? kqmDone
       : undefined
-  // the results shown when they come (a run's early builds, else its result), once a run
-  const revealedRun = useRef<number | undefined>(undefined)
-  useEffect(() => {
-    const shown = kqm.state.type === 'done' ? kqm.state : kqmEarly
-    if (!shown) return
-    if (shown.startTime !== undefined) {
-      if (revealedRun.current === shown.startTime) return
-      revealedRun.current = shown.startTime
-    }
+  const revealKqm = useKqmReveal(kqm.state, () => {
     rotationOpen.set(false)
     if (mode === 'kqm')
       requestAnimationFrame(() =>
@@ -585,7 +582,7 @@ export default function TeamBuildWorkspace({
           block: 'start',
         })
       )
-  }, [kqm.state, kqmEarly, mode, teamId, rotationOpen])
+  })
   // (as the versions list decides; `team` holds what it reads: settings, rotation and enemy)
   const kqmBaseStale = useMemo(
     () => !!kqmResult && !kqmRunCurrent(database, teamId, kqmResult),
@@ -844,9 +841,101 @@ export default function TeamBuildWorkspace({
     }),
     [mode, teamId, searchBase, searchBaseStale, teamOpt]
   )
+  /**
+   * What the tab's Burst scenarios start from: its rotation's last run, whichever of its builds
+   * are looked at
+   */
+  const burstInput = useMemo(() => {
+    let base: RotationSearchBase | undefined
+    if (searchBaseStale) base = undefined
+    else if (mode === 'kqm')
+      base = kqmRotation && {
+        tab: 'kqm',
+        result: kqmRotation.result,
+        teamOpt: kqmRotation.runTeamOpt,
+        rotationKey: kqmRotation.rotationKey,
+      }
+    else if (result) {
+      const { attacks, refreshedEnergyCalculator } = result.result
+      base = {
+        tab: 'team',
+        result: result.result,
+        teamOpt: {
+          ...(result.teamOpt ?? teamOpt),
+          ...(attacks && { attacks }),
+          ...(refreshedEnergyCalculator && {
+            energyCalculator: refreshedEnergyCalculator,
+          }),
+          rotationTime: baseResultTime,
+        },
+        rotationKey: result.rotationKey,
+      }
+    }
+    return {
+      tab: mode === 'kqm' ? ('kqm' as const) : ('team' as const),
+      teamId,
+      base,
+      teamOpt,
+      attackStates: attackStatesNow,
+      rankingBonusStats: fightBuffsNow,
+    }
+  }, [
+    mode,
+    teamId,
+    kqmRotation,
+    result,
+    baseResultTime,
+    searchBaseStale,
+    teamOpt,
+  ])
+  /** A Burst plan made the tab's own: its rotation, its Burst cadences and its builds */
+  const takeBursts = useCallback(
+    async ({
+      rotation,
+      saved,
+      burstEvery,
+      run,
+      dps,
+      isYours,
+    }: UsedBurstPlan) => {
+      revealKqm(mode === 'kqm')
+      const undo = await applyFoundRotation({
+        database,
+        gender,
+        i18n: namesI18n,
+        teamId,
+        tab: mode === 'kqm' ? 'kqm' : 'team',
+        rotation,
+        saved,
+        burstEvery,
+        run,
+        adoptTeamRun: adopt,
+      })
+      if (!undo) {
+        revealKqm(false)
+        return false
+      }
+      showUndoToast({
+        message: isYours
+          ? t('teamOpt.bursts.usedBuilds', 'Builds in use')
+          : t(
+              'teamOpt.search.usedWithBuilds',
+              'Rotation and its builds in use'
+            ),
+        detail: t('teamOpt.bursts.usedDps', {
+          defaultValue: '{{dps}} DPS, as it was listed.',
+          dps: formatRateFull(dps, 1),
+        }),
+        undo,
+      })
+      return true
+    },
+    [database, gender, namesI18n, teamId, mode, adopt, revealKqm, t]
+  )
   /** A rotation a search found made the tab's own, its first rotation and its builds with it */
   const takeFound = useCallback(
     async ({ rotation, saved, withBuilds }: UsedRotation) => {
+      revealKqm(mode === 'kqm' && withBuilds)
       const undo = await applyFoundRotation({
         database,
         gender,
@@ -856,18 +945,30 @@ export default function TeamBuildWorkspace({
         rotation,
         saved,
         run: withBuilds ? rotation.run : undefined,
+        attackStates: attackStatesNow.current,
         adoptTeamRun: adopt,
       })
-      if (!undo) return false
+      if (!undo) {
+        revealKqm(false)
+        return false
+      }
+      const { run } = rotation
+      const dps = formatRateFull(rotation.dps, 1)
       showUndoToast({
         message: withBuilds
           ? t('teamOpt.search.usedWithBuilds', 'Rotation and its builds in use')
           : t('teamOpt.search.usedAlone', 'Rotation in use'),
         detail: withBuilds
-          ? t('teamOpt.search.usedDps', {
-              defaultValue: '{{dps}} DPS, as the search listed it.',
-              dps: formatRateFull(rotation.dps, 1),
-            })
+          ? run?.tab === 'kqm' && run.isUnfinished
+            ? t('teamOpt.search.usedQuick', {
+                defaultValue:
+                  '{{dps}} DPS, as the search listed it. The tab now looks for better builds.',
+                dps,
+              })
+            : t('teamOpt.search.usedDps', {
+                defaultValue: '{{dps}} DPS, as the search listed it.',
+                dps,
+              })
           : t(
               'teamOpt.search.usedGenerate',
               'Generate builds to see its DPS with your settings as they are now.'
@@ -876,24 +977,21 @@ export default function TeamBuildWorkspace({
       })
       return true
     },
-    [database, gender, namesI18n, teamId, mode, adopt, t]
+    [database, gender, namesI18n, teamId, mode, adopt, revealKqm, t]
   )
   const searchButton = useCallback<SearchButton>(
-    ({ text, names, setText, setRotation, setTiming, saved, close }) => (
+    ({ text, names, setRotation, setTiming, saved, close }) => (
       <>
-        <RotationCompareButton
-          tab={mode === 'kqm' ? 'kqm' : 'team'}
-          teamId={teamId}
+        <BurstScenarioButton
+          {...burstInput}
           text={text}
           names={names}
-          teamOpt={teamOpt}
-          setTeamOpt={setTeamOpt}
-          base={searchBase}
-          baseStale={searchBaseStale}
-          attackStates={attackStatesNow}
-          rankingBonusStats={fightBuffsNow}
           savedOverride={saved}
-          onApplied={setText}
+          onUse={async (used) => {
+            const isUsed = await takeBursts(used)
+            if (isUsed) close()
+            return isUsed
+          }}
         />
         <RotationSearchButton
           {...searchInput}
@@ -910,16 +1008,7 @@ export default function TeamBuildWorkspace({
         />
       </>
     ),
-    [
-      teamId,
-      teamOpt,
-      setTeamOpt,
-      searchBase,
-      searchBaseStale,
-      searchInput,
-      takeFound,
-      mode,
-    ]
+    [burstInput, takeBursts, searchInput, takeFound]
   )
   // the rotation written as text (inline), and its writer dialog with Undo
   const writer = useRotationWriter({
@@ -1187,6 +1276,7 @@ export default function TeamBuildWorkspace({
   const kqmStartedHere = useRef<boolean>()
   const startKqmRun = () => {
     kqmStartedHere.current = true
+    revealKqm()
     kqm.run(savedKqmSettings(database.teams.get(teamId)?.teamOpt), enemyStates)
   }
   // (what the last run did, for "Try again")
@@ -1476,26 +1566,20 @@ export default function TeamBuildWorkspace({
             <RotationInline
               trailing={
                 <>
-                  <RotationCompareButton
+                  <BurstScenarioButton
                     compact
-                    tab={mode === 'kqm' ? 'kqm' : 'team'}
-                    teamId={teamId}
+                    {...burstInput}
                     text={writtenRotation}
                     names={memberNames}
-                    teamOpt={teamOpt}
-                    setTeamOpt={setTeamOpt}
-                    base={searchBase}
-                    baseStale={searchBaseStale}
-                    attackStates={attackStatesNow}
-                    rankingBonusStats={fightBuffsNow}
                     disabled={running}
+                    onUse={takeBursts}
                   />
                   <RotationSearchButton
                     compact
                     {...searchInput}
                     text={writtenRotation}
                     names={memberNames}
-                    disabled={running}
+                    disabled={running && !kqmFinishing}
                     onTiming={timingSetting.setTiming}
                     onUse={takeFound}
                     onWrite={writer.openRotation}

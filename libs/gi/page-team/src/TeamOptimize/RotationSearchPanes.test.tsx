@@ -219,6 +219,15 @@ describe('the search settings column', () => {
       true
     )
   })
+  it('nor while the tab still looks for the builds of one used, which the button says', () => {
+    pane({ searched: true, waits: true })
+    expect(
+      isDisabled(screen.getByRole('button', { name: 'Finishing builds…' }))
+    ).toBe(true)
+    expect(isDisabled(screen.getByRole('radio', { name: 'Stygian' }))).toBe(
+      true
+    )
+  })
   it('on a phone: folded under a line with the game mode and time limit', () => {
     vi.stubGlobal('matchMedia', () => ({
       matches: true,

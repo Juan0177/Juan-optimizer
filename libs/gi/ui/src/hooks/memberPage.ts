@@ -6,8 +6,6 @@ import type {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
-import { useContext } from 'react'
-import { BuffsByHandContext } from '../context'
 
 interface MemberPages {
   memberPage: typeof memberPage
@@ -43,19 +41,11 @@ const known = new WeakMap<UIData, { page: MemberPage | undefined }>()
 /** The open member's page, worked out once for its data */
 export function useOpenMemberPage({ teamId, characterKey, data }: OpenMember) {
   const database = useDatabase()
-  const byHand = useContext(BuffsByHandContext)
   let kept = known.get(data)
   if (!kept)
     known.set(
       data,
-      (kept = {
-        page: memberPageOf(
-          database,
-          teamId,
-          characterKey,
-          byHand ? undefined : []
-        ),
-      })
+      (kept = { page: memberPageOf(database, teamId, characterKey) })
     )
   return kept.page
 }

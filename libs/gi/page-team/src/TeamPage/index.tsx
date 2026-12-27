@@ -30,8 +30,7 @@ import { useTeamSwitches } from './useTeamSwitches'
 
 /**
  * A team's own page: what its line-up gives on the left, its enemy and members with what each gives
- * the team beside it. Its switches count on the members' Optimize tabs. `teamData`: the first
- * member's page
+ * the team beside it. Its switches count on the members' own pages. `teamData`: the first member's
  */
 export default function TeamPage({
   teamId,
@@ -142,7 +141,7 @@ export default function TeamPage({
             title={t('teamSettings.title')}
             info={t(
               'teamPage.membersInfoSwitches',
-              'The buffs each character gives the team are listed below it. Switching one changes it on every member’s Optimize tab. Until you do, it follows your rotation.'
+              'The buffs each character gives the team are listed below it. Switching one changes it on every member’s own pages. Until you do, it follows your rotation.'
             )}
           >
             {!!changed && (

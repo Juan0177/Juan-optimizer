@@ -1,7 +1,11 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { crawlObject } from '@genshin-optimizer/common/util'
+import { characterData } from '@genshin-optimizer/engine/formulas'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
+import type { OptNode } from '@genshin-optimizer/gi/wr'
+import { forEachNodes } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
 import {
   assumeRotation,
@@ -11,6 +15,7 @@ import {
 import { WOLFS_GRAVESTONE } from '../lowHpUptime'
 import { memberPage, setMemberPageState } from '../memberPage'
 import type { BuffRef } from '../members'
+import { INSIDE_FIELD, TEAM_BUFF_INSIDE } from '../polestarField'
 import { countedSwitches } from '../rotationBuffs'
 
 const EMBLEM: BuffRef = {
@@ -229,6 +234,350 @@ describe('the buffs a written rotation times, on a member’s own pages', () => 
       timed: true,
     })
     expect(JSON.stringify(database.teamChars.entries)).toBe(before)
+  })
+
+  const FANFARE: BuffRef = {
+    owner: 'Furina',
+    path: ['Furina', 'burstFanfare'],
+  }
+  const ELEMENT: BuffRef = { owner: 'Venti', path: ['Venti', 'c4'] }
+  /** Of `KamisatoAyaka`'s hits as many as `votes` says have `ref` in each state */
+  const voted = (ref: BuffRef, votes: Record<string, number>) => {
+    const { owner, path } = ref
+    const attacks = Object.entries(votes).map(([value, hits]) => ({
+      ...skill,
+      hits,
+      ...(value && { states: [{ owner, path: [...path], value }] }),
+    }))
+    const { page } = setup(
+      { KamisatoAyaka: attacks },
+      [ref],
+      ['KamisatoAyaka', 'Furina', 'Venti']
+    )
+    return page().stateOf(ref).automatic
+  }
+
+  it('are on where at least half have them, of many numbers in the one closest to the average', () => {
+    expect(voted(FANFARE, { '': 3, 9: 2, 120: 1, 300: 1, 80: 1 })).toEqual({
+      value: '80',
+      from: 'rotation',
+      share: 1 / 8,
+      on: 5 / 8,
+    })
+    expect(voted(FANFARE, { '': 5, 300: 3, 120: 1 })).toEqual({
+      value: '',
+      from: 'rotation',
+      share: 5 / 9,
+    })
+    expect(voted(FANFARE, { '': 2, 300: 2 })).toEqual({
+      value: '300',
+      from: 'rotation',
+      share: 1 / 2,
+    })
+  })
+
+  it('and in the one half of them have, or of other states in the most common', () => {
+    expect(voted(FANFARE, { '': 1, 100: 2, 200: 4, 300: 1 })).toEqual({
+      value: '200',
+      from: 'rotation',
+      share: 1 / 2,
+    })
+    expect(voted(ELEMENT, { '': 4, pickup: 2, other: 3 })).toEqual({
+      value: 'other',
+      from: 'rotation',
+      share: 1 / 3,
+    })
+  })
+})
+
+describe('a Polestar Field in the rotation, on its members’ own pages', () => {
+  const POLE: BuffRef = { owner: 'team', path: ['reaction', 'oppInsidePole'] }
+  const STACKS: BuffRef = {
+    owner: 'team',
+    path: ['reaction', 'polestarStacks'],
+  }
+  const own = (owner: CharacterKey, cond: string): BuffRef => ({
+    owner,
+    path: [owner, cond],
+  })
+  const FIELDS = [
+    ['Sandrone', own('Sandrone', 'a0StellarRadianceSc'), 'on'],
+    ['Odette', own('Odette', 'a0StellarRadiance'), 'sc'],
+  ] as const
+  const hits = (
+    count: number,
+    states: readonly (readonly [BuffRef, string])[] = [],
+    off: BuffRef[] = []
+  ): TeamOptAttack => ({
+    ...skill,
+    hits: count,
+    ...(states.length && {
+      states: states.map(([{ owner, path }, value]) => ({
+        owner,
+        path: [...path],
+        value,
+      })),
+    }),
+    ...(off.length && {
+      limits: off.map(({ owner, path }) => ({
+        owner,
+        path: [...path],
+        hits: 0,
+      })),
+    }),
+  })
+  const pageOf = (
+    key: CharacterKey,
+    attacks: TeamOptAttack[],
+    refs: BuffRef[]
+  ) => setup({ [key]: attacks }, refs, [key, 'Mitya', 'Venti']).page()
+
+  it.each(
+    FIELDS
+  )('has %s inside it for the hits that land in it, said by them or not', (key, inside, value) => {
+    const refs = [inside, POLE, STACKS]
+    // (saved before every hit said it: only the Stellar ones do)
+    const page = pageOf(
+      key,
+      [
+        hits(3, [
+          [inside, value],
+          [POLE, 'on'],
+          [STACKS, '9'],
+        ]),
+        hits(4, [
+          [POLE, 'on'],
+          [STACKS, '9'],
+        ]),
+        // (its own switch is on: they turned it off)
+        hits(1, [[POLE, 'on']], [inside]),
+        hits(2, [[STACKS, '6']]),
+        hits(1),
+      ],
+      refs
+    )
+    expect(page.stateOf(inside)).toEqual({
+      value,
+      automatic: { value, from: 'rotation', share: 10 / 11 },
+      byHand: false,
+      timed: true,
+    })
+    expect(page.conditionals[key]?.[key]).toMatchObject({
+      [inside.path[1]]: value,
+    })
+  })
+
+  it.each(
+    FIELDS
+  )('has %s outside where most hits land outside', (key, inside, value) => {
+    const page = pageOf(
+      key,
+      [
+        hits(3, [
+          [inside, value],
+          [POLE, 'on'],
+        ]),
+        hits(4),
+      ],
+      [inside, POLE]
+    )
+    expect(page.stateOf(inside)).toMatchObject({
+      value: '',
+      automatic: { share: 4 / 7 },
+    })
+  })
+
+  it('keeps Stellar Swirl where the hits say it', () => {
+    const [, inside] = FIELDS[0]
+    const page = pageOf(
+      'Sandrone',
+      [
+        hits(4, [
+          [inside, 'ss'],
+          [POLE, 'on'],
+        ]),
+        hits(3, [[POLE, 'on']]),
+      ],
+      [inside, POLE]
+    )
+    expect(page.stateOf(inside).value).toBe('ss')
+  })
+
+  it('has all of them inside it, on each one’s pages, whoever’s hits say so', () => {
+    const [[, sandrone], [, odette]] = FIELDS
+    const mitya = own('Mitya', 'a0StellarRadianceSc')
+    const inField = (count: number, said: BuffRef[]) =>
+      hits(count, [[POLE, 'on'], ...said.map((ref) => [ref, 'on'] as const)])
+    const { page } = setup(
+      {
+        // (each kit says its own; Mitya's is not among the buffs the play timed)
+        Sandrone: [inField(3, [sandrone]), hits(1)],
+        Odette: [inField(1, []), hits(4)],
+        Mitya: [inField(2, [mitya])],
+      },
+      [sandrone, odette, POLE],
+      ['Sandrone', 'Odette', 'Mitya', 'Venti']
+    )
+    for (const [ref, value] of [
+      [sandrone, 'on'],
+      [odette, 'sc'],
+      [mitya, 'on'],
+    ] as const) {
+      expect(page('Sandrone').stateOf(ref)).toEqual({
+        value,
+        automatic: { value, from: 'rotation', share: 3 / 4 },
+        byHand: false,
+        timed: true,
+      })
+      // (most of its hits land outside)
+      expect(page('Odette').stateOf(ref)).toMatchObject({
+        value: '',
+        automatic: { share: 4 / 5 },
+      })
+      // (without a hit of its own it goes by the team's)
+      expect(page('Venti').stateOf(ref).automatic.share).toBe(6 / 11)
+    }
+    expect(page('Sandrone').conditionals.Odette?.['Odette']).toEqual({
+      a0StellarRadiance: 'sc',
+    })
+  })
+
+  it('is there with all it has for a character whose hits are in it, or just after it', () => {
+    const [[, sandrone]] = FIELDS
+    const mitya = own('Mitya', 'a0StellarRadianceSc')
+    const refs = [sandrone, mitya, POLE, STACKS]
+    const shown = (after: number, outside: number) => {
+      const inIt = (count: number, stacks: string) =>
+        hits(count, [
+          [sandrone, 'on'],
+          [POLE, 'on'],
+          [STACKS, stacks],
+        ])
+      const { page: pageFor } = setup(
+        {
+          Sandrone: [
+            inIt(2, '8'),
+            inIt(3, '9'),
+            // (its Radiance outlasts the field)
+            hits(after, [[sandrone, 'on']]),
+            hits(outside),
+          ],
+          Mitya: [],
+        },
+        [sandrone, POLE, STACKS],
+        ['Sandrone', 'Mitya', 'Venti']
+      )
+      const page = pageFor()
+      return refs.map((ref) => {
+        const { value, automatic } = page.stateOf(ref)
+        return [value || 'off', automatic.share]
+      })
+    }
+    expect(shown(2, 6)).toEqual([
+      ['on', 7 / 13],
+      ['on', 7 / 13],
+      ['on', 5 / 13],
+      // (the average of those in it, or just after it)
+      ['8', 2 / 13],
+    ])
+    expect(shown(2, 8)).toEqual([
+      ['off', 8 / 15],
+      ['off', 8 / 15],
+      ['off', 10 / 15],
+      ['off', 10 / 15],
+    ])
+  })
+
+  it('is not there for anyone where most hits land outside, but for what the team has from it', () => {
+    const [[, sandrone]] = FIELDS
+    const mitya = own('Mitya', 'a0StellarRadianceSc')
+    const danica = own('Danica', 'a0StellarRadianceSc')
+    const { page } = setup(
+      {
+        Sandrone: [
+          hits(2, [
+            [sandrone, 'on'],
+            [POLE, 'on'],
+          ]),
+          // (as they were at their own last hits)
+          hits(3, [
+            [mitya, 'on'],
+            [danica, 'on'],
+          ]),
+        ],
+        Mitya: [
+          hits(1, [
+            [mitya, 'on'],
+            [POLE, 'on'],
+          ]),
+        ],
+        Danica: [],
+      },
+      [sandrone, mitya, danica, POLE],
+      ['Sandrone', 'Mitya', 'Danica']
+    )
+    const inside = (key: CharacterKey) =>
+      [sandrone, mitya, danica, POLE].map((ref) => page(key).stateOf(ref).value)
+    expect(inside('Sandrone')).toEqual(['', '', 'on', ''])
+    expect(inside('Mitya')).toEqual(['on', 'on', 'on', 'on'])
+  })
+
+  it('gives the team something from those whose team buffs read it', () => {
+    const readsInside = Object.entries(INSIDE_FIELD).flatMap(
+      ([key, [cond]]) => {
+        const nodes: OptNode[] = []
+        crawlObject(
+          characterData(key as CharacterKey, 'F')?.teamBuff,
+          [],
+          (o) => !!(o as Partial<OptNode> | undefined)?.operation,
+          (node: OptNode) => nodes.push(node)
+        )
+        const read = new Set<string>()
+        forEachNodes(
+          nodes,
+          (node) => {
+            if (node.operation === 'read') read.add(node.path.join('.'))
+          },
+          () => {}
+        )
+        return read.has(`conditional.${key}.${cond}`) ? [key] : []
+      }
+    )
+    expect(readsInside).toEqual([...TEAM_BUFF_INSIDE])
+  })
+
+  it('and none in a rotation without one: a member’s own switch counts', () => {
+    const [[, sandrone]] = FIELDS
+    const { page, set } = setup(
+      { Sandrone: [hits(3)] },
+      [own('Sandrone', 'a1Decoding')],
+      ['Sandrone', 'Mitya', 'Venti']
+    )
+    expect(page('Sandrone').stateOf(sandrone)).toMatchObject({
+      value: '',
+      timed: false,
+    })
+    set(sandrone, 'on')
+    expect(page('Sandrone').stateOf(sandrone)).toMatchObject({
+      value: 'on',
+      byHand: true,
+    })
+  })
+
+  it('leaves the other states as most hits have them', () => {
+    const decoding = own('Sandrone', 'a1Decoding')
+    const page = pageOf(
+      'Sandrone',
+      [
+        hits(2, [
+          [decoding, 'on'],
+          [POLE, 'on'],
+        ]),
+        hits(5, [[POLE, 'on']]),
+      ],
+      [decoding, POLE]
+    )
+    expect(page.stateOf(decoding).value).toBe('')
   })
 })
 

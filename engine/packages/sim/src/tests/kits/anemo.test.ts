@@ -13,7 +13,7 @@ import { lastRotation } from '../../lastRotation'
 import { parseRotation } from '../../parse'
 import { rotationAttacks } from '../../rotationAttacks'
 import { simulateRotation } from '../../simulate'
-import type { RotationReactions } from '../../simulationTypes'
+import type { FrameData, RotationReactions } from '../../simulationTypes'
 import type { HitElement, KitModel } from '../../types'
 import { type Cons, hitFrames, hitsOf, play } from '../kit'
 
@@ -370,8 +370,11 @@ describe('Jean Cons', () => {
   })
 
   it('Jean C2: a teammate’s particles count too, only when they land while she is on the field', () => {
-    const c2 = (text: string) => {
-      const sim = run(text, ['Bennett', 'Jean'], { Jean: 2 })
+    const c2 = (text: string, frameData?: FrameData) => {
+      const sim = play(text, ['Bennett', 'Jean'], {
+        cons: { Jean: 2 },
+        frameData,
+      })
       const press = sim.hits.find(
         (h) => h.characterKey === 'Bennett' && h.path[0] === 'skill'
       )!
@@ -382,6 +385,13 @@ describe('Jean Cons', () => {
     // (Bennett's particles arrive 80 frames after his Skill's hit, gcsim's ParticleDelay)
     expect(c2('Bennett E -> Jean W3')).toEqual([80])
     expect(c2('Bennett E W3 -> Jean W1')).toEqual([])
+    // (a time set by hand is only his own; 5 frames after the hit he is still on the field)
+    const set = (member: CharacterKey, travel: number) => ({
+      [member]: { particles: { travel } },
+    })
+    expect(c2('Bennett E -> Jean W3', set('Bennett', 130))).toEqual([130])
+    expect(c2('Bennett E -> Jean W3', set('Bennett', 5))).toEqual([])
+    expect(c2('Bennett E -> Jean W3', set('Jean', 130))).toEqual([80])
   })
 })
 

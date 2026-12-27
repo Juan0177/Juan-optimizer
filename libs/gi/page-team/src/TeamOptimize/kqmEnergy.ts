@@ -24,7 +24,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
 import { kqmEnergyEstimate } from './energyEstimate'
-import { settingsJson } from './settingsJson'
+import { kqmSettingsJson } from './settingsJson'
 import { kqmBackgroundReplayOf, kqmReplayOf } from './useKqmRun'
 
 /**
@@ -189,7 +189,7 @@ export function kqmEnergyUpdate({
     delete energyCalculator.opening
     delete energyCalculator.timeline
   }
-  const json = settingsJson(energyCalculator)
+  const json = kqmSettingsJson(energyCalculator)
   const estimate = kqmEnergyEstimate(
     members.map((m) => m.characterKey),
     energyCalculator,
@@ -199,8 +199,9 @@ export function kqmEnergyUpdate({
   if (
     source === 'calculator' &&
     !newRotation &&
-    json === settingsJson(kqm?.energyCalculator) &&
-    settingsJson(estimate.targets) === settingsJson(kqm?.energyRecharge ?? {})
+    json === kqmSettingsJson(kqm?.energyCalculator) &&
+    kqmSettingsJson(estimate.targets) ===
+      kqmSettingsJson(kqm?.energyRecharge ?? {})
   )
     return undefined
   return {

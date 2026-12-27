@@ -24,13 +24,14 @@ export type TeamCardMember = {
 
 /** Everything the team card shows, as plain text and image URLs */
 export type TeamCardData = {
+  /** none: '' */
   name: string
   /** the headline figure: the Team DPS (or the rotation's damage when its length is unknown) */
   headline: { label: string; value: string }
   /** the other figures, from the headline leftward (e.g. the rotation's length and damage) */
   figures: { label: string; value: string }[]
   members: TeamCardMember[]
-  /** the enemy, in one line (`enemyDetails`); absent: not known */
+  /** what it was run against, in one line (`enemyDetails`); absent: not known */
   enemy?: string
   labels: { share: string; siteName: string; enemy?: string }
 }
@@ -74,7 +75,7 @@ export async function renderTeamCard(
   // ── the night behind the header and the bands
   ctx.fillStyle = NIGHT
   ctx.fillRect(0, 0, W, H)
-  const rand = seeded(team.name)
+  const rand = seeded(team.name || 'team')
   milkyWay(
     ctx,
     W,
@@ -83,7 +84,8 @@ export async function renderTeamCard(
     team.members[0]?.card.elementColor ?? GOLD
   )
 
-  // ── the header: the team's name, and its damage figures on the right
+  // ── the header: the team's name, and its damage figures on the right (without a name: from the
+  // left)
   text(ctx, team.name, MARGIN, 96, {
     size: 50,
     minSize: 30,
@@ -91,34 +93,37 @@ export async function renderTeamCard(
     family: SERIF,
     maxWidth: 760,
   })
-  let fx = W - MARGIN
+  const [align, way] = team.name
+    ? (['right', -1] as const)
+    : (['left', 1] as const)
+  let fx = team.name ? W - MARGIN : MARGIN
   text(ctx, team.headline.label, fx, 62, {
     size: 14,
     weight: 600,
     color: MUTED,
-    align: 'right',
+    align,
   })
   const heroW = text(ctx, team.headline.value, fx, 114, {
     size: 50,
     weight: 600,
     family: SERIF,
     color: GOLD,
-    align: 'right',
+    align,
   })
-  fx -= heroW + 56
+  fx += way * (heroW + 56)
   for (const f of team.figures) {
     const lw = text(ctx, f.label, fx, 62, {
       size: 13,
       weight: 500,
       color: MUTED,
-      align: 'right',
+      align,
     })
     const vw = text(ctx, f.value, fx, 106, {
       size: 28,
       weight: 700,
-      align: 'right',
+      align,
     })
-    fx -= Math.max(lw, vw) + 44
+    fx += way * (Math.max(lw, vw) + 44)
   }
   if (team.enemy) {
     const lw = text(ctx, team.labels.enemy ?? 'Enemy', MARGIN, 152, {

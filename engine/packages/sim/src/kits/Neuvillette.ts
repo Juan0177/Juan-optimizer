@@ -106,6 +106,7 @@ export const kit = defineKit({
     if (change.kind === 'heal' && change.amount + change.overheal > 0)
       c4Droplet(ctx, s)
   },
+  chargeLetGo: () => true,
   staminaCost: (_ctx, _s: NeuvilletteState, action) =>
     action.kind === 'charged' ? 0 : undefined,
   act(ctx, s: NeuvilletteState, action, previous) {

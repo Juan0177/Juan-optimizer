@@ -12,10 +12,10 @@ import type {
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
 import type { DynMinMax } from '@genshin-optimizer/gi/solver'
-import { nodeRangeEvaluator } from '@genshin-optimizer/gi/solver'
+import { computeNodeRange } from '@genshin-optimizer/gi/solver'
 import type { OptNode } from '@genshin-optimizer/gi/wr'
-import { dynRead, precompute } from '@genshin-optimizer/gi/wr'
-import { teamOptArtValues } from './evaluate'
+import { dynRead } from '@genshin-optimizer/gi/wr'
+import { nodesEvaluator, teamOptArtValues } from './evaluate'
 import { yieldBetweenSteps } from './pageTurns'
 import type { OnTurn } from './runProgress'
 import type { OptimizeTeamRequest } from './solve'
@@ -62,6 +62,7 @@ export function createTeamSteps(
     keepsSetRules,
     mainStatAssumptionLevel,
     members,
+    minimumsWith,
     optConfigs,
     order,
     problemIn,
@@ -112,10 +113,6 @@ export function createTeamSteps(
     poolRanges.set(arts, ranges)
     return ranges
   }
-  const rangeEvaluators = new WeakMap<
-    OptNode,
-    ReturnType<typeof nodeRangeEvaluator>
-  >()
   /**
    * Minimums against the pieces of `arts`: the most each can reach (at most: every stat at its best
    * in each slot at once, as one formula of them), and whether every one can reach what it needs.
@@ -127,12 +124,11 @@ export function createTeamSteps(
   ) => {
     if (!constraints.length) return { most: [], reachable: true }
     const reads = rangeOf(arts)
-    const most = constraints.map(({ value }) => {
-      let evaluate = rangeEvaluators.get(value)
-      if (!evaluate)
-        rangeEvaluators.set(value, (evaluate = nodeRangeEvaluator([value])))
-      return evaluate(reads)[0].max
-    })
+    const ranges = computeNodeRange(
+      constraints.map(({ value }) => value),
+      reads
+    )
+    const most = constraints.map(({ value }) => ranges.get(value)!.max)
     return {
       most,
       reachable: constraints.every(
@@ -140,8 +136,6 @@ export function createTeamSteps(
       ),
     }
   }
-  /** Per member, its minimums at its last step: for each, the weapon that got closest to it */
-  const minimumNotes = new Map<CharacterKey, Map<string, TeamOptShortfall>>()
   /** `notes` with `constraints`' ceilings (`most`) where they come closer to what they need */
   const noteMinimums = (
     notes: Map<string, TeamOptShortfall>,
@@ -171,6 +165,8 @@ export function createTeamSteps(
     weapon?: ICachedWeapon
   ) => {
     const weapons = weaponsIn(s, characterKey, weapon)
+    const known = minimumsWith(s, characterKey, weapons)
+    if (known) return known
     const nodes = teamRotationNodes(database, teamId, gender, {
       dyn: characterKey,
       arts: fixedArtsIn(s, characterKey),
@@ -333,30 +329,25 @@ export function createTeamSteps(
   ) => {
     const problem = problemIn(s, characterKey, weapon)
     if (!problem) return undefined
-    const compute = precompute(
+    const valuesOf = nodesEvaluator(
       [problem.objective, ...problem.constraints.map(({ value }) => value)],
-      {},
-      (r) => r.path[1],
-      allArtifactSlotKeys.length
+      mainStatAssumptionLevel
     )
     return (
       build: Partial<Record<ArtifactSlotKey, string | undefined>>,
       from?: { values: readonly number[] }
     ) => {
-      const [value, ...values] = compute(
+      const [value, ...values] = valuesOf(
         allArtifactSlotKeys.map((slotKey) => {
           const id = build[slotKey]
-          const art = id ? database.arts.get(id) : undefined
-          return {
-            values: art ? teamOptArtValues(art, mainStatAssumptionLevel) : {},
-          }
-        }) as never
+          return id ? database.arts.get(id) : undefined
+        })
       )
       return {
         value,
         ok: problem.constraints.every(({ min }, j) => values[j] >= min),
         /** The requirements' values, in the problem's order */
-        values: values as readonly number[],
+        values,
         /**
          * Whether it misses one of its own requirements, or leaves a teammate's further from what
          * it needs than `from` (`worsened`): no play of the build would change that
@@ -677,7 +668,6 @@ export function createTeamSteps(
     exchangeIn,
     isFull,
     mayUse,
-    minimumNotes,
     minimumsIn,
     noteMinimums,
     outsideSetRules,

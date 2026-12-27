@@ -15,6 +15,8 @@ const KEEP_LOCAL_KEYS = new Set([
   'go_opt_gpu',
   'snow_effect_enabled',
   'snow_intensity',
+  'share_style',
+  // (its key before v1.120: read once more)
   'share_sheet_theme',
   'timeline_energy',
   'notice_timed_er',

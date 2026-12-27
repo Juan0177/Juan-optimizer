@@ -7,16 +7,12 @@ import en from '../../../localization/assets/locales/en/page_team.json'
 import itJuanlab from '../../../localization/assets/locales/it/juanlab.json'
 import itKeymap from '../../../localization/assets/locales/it/keymap.json'
 import it_ from '../../../localization/assets/locales/it/page_team.json'
-import { formatGain, formatRateFull } from './format'
 import {
   KQM_CARD_VIEW_KEY,
-  type KqmTeamCardMember,
   kqmCardDetails,
   kqmCardFileName,
   kqmStandardNote,
-  kqmTeamCardData,
   readKqmCardView,
-  shareStamp,
   writeKqmCardView,
 } from './kqmTeamCard'
 
@@ -35,38 +31,6 @@ const tIn = async (lng: 'en' | 'it') => {
   return i.t.bind(i) as never
 }
 
-const card = async (lng: 'en' | 'it', stats?: (KqmMemberStats | undefined)[]) =>
-  kqmTeamCardData({
-    t: await tIn(lng),
-    gender: 'F',
-    name: 'Team X',
-    members: (
-      [
-        {
-          key: 'Danica' as never,
-          constellation: 0,
-          damage: 1234567,
-          er: 120,
-          fieldTime: 50,
-        },
-        {
-          key: 'Mitya' as never,
-          constellation: 1,
-          damage: 638373,
-          er: 100,
-          fieldTime: 30,
-        },
-      ] as KqmTeamCardMember[]
-    ).map((m, i) => (stats?.[i] ? { ...m, stats: stats[i] } : m)),
-    total: 1872940,
-    rotationTime: 19.4,
-    rotation: [],
-    notes: kqmStandardNote(await tIn(lng), 9),
-    beta: false,
-    siteName: 'stamp',
-    locale: lng,
-  })
-
 describe('kqmStandardNote', () => {
   it('says the artifacts’ rolls beside KQM’s talents, in the reader’s language', async () => {
     expect(kqmStandardNote(await tIn('it'), 10, 'Ottimo')).toBe(
@@ -81,47 +45,6 @@ describe('kqmStandardNote', () => {
     )
   })
 })
-describe('KQM share card language', () => {
-  it('writes the Italian labels and figures when the site is in Italian', async () => {
-    const d = await card('it')
-    expect(d.labels).toMatchObject({
-      team: 'Squadra',
-      damage: 'Danno',
-      dist: 'Quota',
-      field: 'In campo',
-      total: 'Totale',
-      rotation: 'Rotazione',
-      notes: 'Note',
-    })
-    expect(d.total).toBe('1.872.940')
-    expect(d.members[0].damage).toBe('1.234.567')
-    expect(d.seconds).toBe('rotazione da 19,4 s')
-    expect(d.members[0].field).toBe('9,7 s')
-    expect(d.notes).toBe('Standard KQM · Talenti 9/9/9')
-    expect(d.locale).toBe('it')
-    expect(formatGain(0.096, 'it')).toBe('+9,6%')
-    expect(shareStamp('it')).toMatch(/\d{1,2} \w{3,4}\.? 20\d\d$/)
-  })
-  it('keeps English exactly as it was', async () => {
-    const d = await card('en')
-    expect(d.labels).toMatchObject({
-      team: 'Team',
-      damage: 'Damage',
-      dist: 'Share',
-      field: 'Field',
-      total: 'Total',
-      rotation: 'Rotation',
-      notes: 'Notes',
-    })
-    expect(d.total).toBe('1,872,940')
-    expect(d.total).toBe(formatRateFull(1872940, undefined, 'en'))
-    expect(d.seconds).toBe('19.4s rotation')
-    expect(d.members[0].field).toBe('9.7s')
-    expect(d.notes).toBe('KQM Standards · Talents 9/9/9')
-    expect(formatGain(0.096)).toBe('+9.6%')
-  })
-})
-
 /** An Electro member's build out of combat (as `kqmOutOfCombatStats` returns it) */
 const stats: KqmMemberStats = {
   mains: { sands: 'atk_', goblet: 'electro_dmg_', circlet: 'critRate_' },
@@ -199,115 +122,6 @@ describe('KQM card details (the detailed view)', () => {
       { label: 'ATT', value: '2.315', was: '2.100' },
       { label: 'Ricarica di energia', value: '128,0%', was: '111,1%' },
     ])
-  })
-})
-
-describe('KQM team card data with details', () => {
-  it('keeps the normal card exactly as it was without stats', async () => {
-    const d = await card('en')
-    expect(d).toStrictEqual({
-      name: 'Team X',
-      locale: 'en',
-      members: [
-        {
-          element: 'electro',
-          elementColor: '#af8ec1',
-          face: expect.stringContaining('UI_AvatarIcon_Danica'),
-          splash: expect.stringContaining('Danica'),
-          name: 'Danica',
-          constellation: 0,
-          weapon: { name: '–', refinement: 0 },
-          sets: [],
-          damage: '1,234,567',
-          share: 1234567 / 1872940,
-          field: '9.7s',
-          er: '120%',
-        },
-        {
-          element: 'electro',
-          elementColor: '#af8ec1',
-          face: expect.stringContaining('UI_AvatarIcon_Mitya'),
-          splash: expect.stringContaining('Mitya'),
-          name: 'Mitya',
-          constellation: 1,
-          weapon: { name: '–', refinement: 0 },
-          sets: [],
-          damage: '638,373',
-          share: 638373 / 1872940,
-          field: '5.8s',
-          er: '100%',
-        },
-      ],
-      total: '1,872,940',
-      dps: '96,543',
-      seconds: '19.4s rotation',
-      length: '19.4s',
-      rotation: [],
-      notes: 'KQM Standards · Talents 9/9/9',
-      beta: undefined,
-      labels: {
-        team: 'Team',
-        damage: 'Damage',
-        dist: 'Share',
-        field: 'Field',
-        er: 'ER',
-        total: 'Total',
-        dpr: 'DPR',
-        dps: 'DPS',
-        rotation: 'Rotation',
-        enemy: 'Enemy',
-        infusion: 'Infusion',
-        notes: 'Notes',
-        member: 'Member',
-        weapon: 'Weapon',
-        sets: 'Artifacts',
-        teamDps: 'Team DPS',
-        perRotation: 'Per rotation',
-        siteName: 'stamp',
-      },
-    })
-  })
-  it('adds each member’s details from its stats, and nothing else', async () => {
-    const plain = await card('it')
-    // (its ER out of combat as the table's: no note)
-    const same = withEr(stats, 1.2)
-    const detailed = await card('it', [same, undefined])
-    expect(detailed.members[0].details).toStrictEqual(
-      kqmCardDetails(await tIn('it'), same, 'it')
-    )
-    expect('details' in detailed.members[1]).toBe(false)
-    const { details: _, ...rest } = detailed.members[0]
-    expect({ ...detailed, members: [rest, detailed.members[1]] }).toStrictEqual(
-      plain
-    )
-  })
-})
-
-/** `s` with its Energy Recharge out of combat at `er` (a fraction) */
-const withEr = (s: KqmMemberStats, er: number): KqmMemberStats => ({
-  ...s,
-  stats: s.stats.map((x) => (x.key === 'enerRech_' ? { ...x, value: er } : x)),
-})
-
-describe('KQM team card: the ER note (detailed view)', () => {
-  const NOTE = {
-    it: "Statistiche fuori combattimento: senza effetti condizionali né compagni. L'ER nella tabella è quello della rotazione.",
-    en: "Out-of-combat stats: no conditional effects or teammates. The ER in the table is the rotation's.",
-  }
-  it('says so on a line of its own when a member’s ER out of combat is not the table’s', async () => {
-    // (Danica: 128% out of combat, 120% in the table; Mitya: as the table, 100%)
-    const it = await card('it', [stats, withEr(stats, 1)])
-    expect(it.notes).toBe(`Standard KQM · Talenti 9/9/9\n${NOTE.it}`)
-    const en = await card('en', [stats, withEr(stats, 1)])
-    expect(en.notes).toBe(`KQM Standards · Talents 9/9/9\n${NOTE.en}`)
-  })
-  it('compares them as the table writes ER: whole percent', async () => {
-    // (120.4% out of combat: "120%", as the table)
-    const d = await card('en', [withEr(stats, 1.204), withEr(stats, 0.996)])
-    expect(d.notes).toBe('KQM Standards · Talents 9/9/9')
-  })
-  it('has no note in the normal view', async () => {
-    expect((await card('it')).notes).toBe('Standard KQM · Talenti 9/9/9')
   })
 })
 

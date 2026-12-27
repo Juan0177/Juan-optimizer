@@ -57,8 +57,14 @@ export function definedPaths(section: DocumentSection): string[] {
   ).flatMap((state) => (state.path ? [state.path.join('.')] : []))
 }
 
+const UNLOCKS = new Set([
+  'lockEnlightened',
+  'lockHomework',
+  'lockRevelation',
+  'lockedPassive',
+])
 /** A quest or unlock switch, which gates a buff rather than being one */
-export const isUnlock = (key: string) => !!key.split('.')[1]?.startsWith('lock')
+export const isUnlock = (key: string) => UNLOCKS.has(key.split('.')[1])
 const sectionOwners = new WeakMap<object, Set<string>>()
 
 /**

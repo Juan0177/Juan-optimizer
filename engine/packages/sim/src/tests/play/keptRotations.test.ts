@@ -2,7 +2,9 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { keptRotations } from '../../keptRotations'
+import { lastRotation } from '../../lastRotation'
 import { parseRotation } from '../../parse'
+import type { PlayerSkill } from '../../playerSkill'
 import { rotationSamples, simulateRotationSamples } from '../../rotationSamples'
 import { rotationTemplates } from '../../templates'
 
@@ -13,7 +15,11 @@ const play = (
   members: CharacterKey[],
   text: string,
   keep: 'play' | 'last2',
-  more: { opener?: string; auraTimeline?: boolean } = {}
+  more: {
+    opener?: string
+    auraTimeline?: boolean
+    playerSkill?: PlayerSkill
+  } = {}
 ) => {
   const names = members.map((characterKey) => ({
     characterKey,
@@ -32,6 +38,7 @@ const play = (
       repeats: REPEATS,
       keep,
       auraTimeline: more.auraTimeline,
+      playerSkill: more.playerSkill,
     },
     // (a few samples are enough to cut each one as a sampled play is cut)
     rotationSamples(members, undefined, 3)
@@ -68,6 +75,24 @@ describe('a whole play cut to its last two rotations', () => {
     expect(keptRotations(whole, REPEATS - 2)).toEqual(
       play(template.members, template.text, 'last2', more)
     )
+  })
+
+  it('with what a player left out in them', () => {
+    const { members, text } = rotationTemplates.find((t) =>
+      t.id.startsWith('HuTao')
+    )!
+    const more = { playerSkill: 'casual' } as const
+    const whole = play(members, text, 'play', more)
+    const rotations = (sim: typeof whole) => sim.leftOut?.map((o) => o.rotation)
+    expect(rotations(whole)).toEqual([0, 0, 1, 1, 2, 2, 3, 3])
+    const cut = keptRotations(whole, REPEATS - 2)
+    expect(cut).toEqual(play(members, text, 'last2', more))
+    expect(rotations(cut)).toEqual([2, 2, 3, 3])
+    expect(rotations(lastRotation(cut))).toEqual([3, 3])
+    // (one that begins by waiting for a cooldown is shown from its first action to the next one's)
+    const alone = play(['HuTao'], 'HuTao E 8[N2 CA J] N1 Q', 'play', more)
+    expect(rotations(alone)).toEqual([0, 1, 2])
+    expect(rotations(lastRotation(alone))).toEqual([2])
   })
 
   it('leaves out the warnings of actions that failed in the rotations before', () => {

@@ -1,8 +1,18 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ParticleTravel } from './simulationTypes'
 
-/** gcsim's ParticleDelay: frames from the hit that makes a Skill's particles to their arrival */
-export const particleDelay = (key: CharacterKey) =>
-  key === 'Bennett' ? 80 : 100
+/** gcsim's ParticleDelay, a rule of thumb: in the game it changes with distance and ping */
+const PARTICLE_DELAY = 100
+
+/** Frames from the hit that makes a member's particles to their arrival (`travel`: as set) */
+export const particleDelay = (key: CharacterKey, travel?: ParticleTravel) =>
+  travel?.[key] ?? (key === 'Bennett' ? 80 : PARTICLE_DELAY)
+
+/** The same for Electro Resonance's particle, by the member that triggers the reaction */
+export const resonanceDelay = (
+  trigger: CharacterKey,
+  travel?: ParticleTravel
+) => travel?.[trigger] ?? PARTICLE_DELAY
 
 /** The reactions that make Electro resonance's particle (gcsim's, every 5 s at most) */
 export const ELECTRO_RESONANCE_REACTIONS = [

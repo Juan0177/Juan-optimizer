@@ -28,7 +28,7 @@ import {
   teamRotationRun,
   teamSearchSource,
 } from './rotationSearchSource'
-import { searchSettings } from './useRotationSearch'
+import { searchSettings } from './rotationSearchStart'
 
 const makeTeam = () => {
   const database = new ArtCharDatabase(1, new SandboxStorage({}))
@@ -143,6 +143,32 @@ describe('the builds a tab finds for a rotation', () => {
     expect(run.measured).toBeDefined()
     expect(run.teamOpt.kqm!.energyCalculator).toEqual(run.measured!.calculator)
     expect(next.manualEr).toBe(false)
+  })
+
+  it('the KQM tab’s, quickly: about its own from those of another rotation, which its run goes on from', async () => {
+    const builds = tabs.kqm('calculator')
+    const other = { text: `${text} N1` }
+    const { next: from } = await found(builds({ text }, { isCancelled }))
+    const [whole, quick] = [
+      await found(builds(other, { isCancelled, from })),
+      await found(builds(other, { isCancelled, from, way: 'quick' })),
+    ]
+    const share = quick.next.dps / whole.next.dps
+    expect(share).toBeGreaterThan(0.98)
+    expect(share).toBeLessThan(1.01)
+    expect(quick.run).toMatchObject({
+      isUnfinished: true,
+      result: { rankings: {} },
+    })
+    const rest = await found(
+      builds(other, { isCancelled, from: quick.next, way: 'rest' })
+    )
+    expect(rest.next.dps).toBeGreaterThanOrEqual(quick.next.dps)
+    for (const { run } of [whole, rest]) {
+      expect(run).not.toHaveProperty('isUnfinished')
+      if (run.tab !== 'kqm') throw new Error('another tab’s run')
+      expect(Object.keys(run.result.rankings).length).toBeGreaterThan(0)
+    }
   })
 
   it('Team optimize’s: what the ER calculator asks of the weapons found, and its team’s DPS', async () => {
@@ -452,6 +478,17 @@ describe('what a search is set to before anything is picked', () => {
       'Bennett'
     )
     expect(likelyMain('', names)).toBe('HuTao')
+  })
+  it('one whose turn is its Skill and a wait too', () => {
+    const team = (['YumemizukiMizuki', 'Odette', 'Anastasya'] as const).map(
+      (characterKey) => ({ characterKey, name: characterKey })
+    )
+    expect(
+      likelyMain(
+        'Anastasya E Q N1 -> Odette E E -> YumemizukiMizuki N1 E W7.5',
+        team
+      )
+    ).toBe('YumemizukiMizuki')
   })
   it.each<[main: CharacterKey, team: CharacterKey[]]>([
     ['Danica', ['Danica', 'Alyosha', 'Valeriy', 'Diona']],

@@ -8,6 +8,7 @@ import type {
 import {
   isSacrificialWeapon,
   rotationWaits,
+  WornGear,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
@@ -87,12 +88,14 @@ export function writtenTeamReplay({
     const teamConstellations = constellations
       ? { ...own.constellations, ...constellations }
       : own.constellations
+    const worn = WornGear.of(gear)
     const playArgs = {
       text,
       opener,
       timing,
       frameData,
       team: { ...own, constellations: teamConstellations, gear },
+      worn,
       names,
       members,
       database,
@@ -135,6 +138,7 @@ export function writtenTeamReplay({
       fieldTime: Object.fromEntries(
         own.members.map((k) => [k, (field.get(k) ?? 0) / 60 / rotations])
       ),
+      gearAnswers: worn.answers,
     }
     if (!includeEnergy || (wantsEnergy && !wantsEnergy(result))) return result
     const energyPlay = own.members.some((key) =>

@@ -2,7 +2,9 @@ import { notEmpty, objKeyMap } from '@genshin-optimizer/common/util'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   addBonusStats,
+  canWield,
   energyNeedsFromFilters,
+  isWeaponExcludedFor,
   tabStartsWithoutEnergy,
   teamOptBonusStats,
   teamOptMembers,
@@ -22,6 +24,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { withForcedSet } from '@genshin-optimizer/gi/db'
 import { evaluateNodes, evaluateTeamRotation } from './evaluate'
+import { createPlayFormulas } from './playFormulas'
 import { fourPieceSet, meetsSetRules, SET_KEYS, WEAPON_KEYS } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
 import { hash53, PROBLEM_MEMO_SIZE, problemMemo } from './solveMemo'
@@ -279,6 +282,19 @@ export function createTeamSetup({
   /** The length of the rotation `s` plays (seconds) */
   const timeIn = (s: TeamState) =>
     playIn(weaponsIn(s))?.rotationTime ?? teamOpt.rotationTime
+  const withStates = new WeakMap<TeamOpt['attacks'], TeamOpt['attacks']>()
+  /** The attacks played with these weapons (the same object for the same play) */
+  const attacksIn = (
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+    ctx: TeamGearContext = context
+  ): TeamOpt['attacks'] => {
+    const played = playIn(weapons, ctx)?.attacks
+    if (!played) return attacks
+    let own = withStates.get(played)
+    if (!own)
+      withStates.set(played, (own = withAttackStates(played, attackStates)))
+    return own
+  }
   // The states of sets and weapons that `s` gives nobody (the run's candidates, `teamOptRunGear`)
   // count nowhere: dropped, so the hits they split share buff contexts again. `dyn`'s sets stay
   // (its artifacts are the variables).
@@ -310,12 +326,8 @@ export function createTeamSetup({
       const weapon = weapons[owner as CharacterKey]
       return !WEAPON_KEYS.has(key) || !weapon || weapon.key === key
     }
-    const played = playIn(weapons, ctx)
-    const current = played
-      ? withAttackStates(played.attacks, attackStates)
-      : attacks
     return Object.fromEntries(
-      Object.entries(current).map(([ck, list]) => [
+      Object.entries(attacksIn(weapons, ctx)).map(([ck, list]) => [
         ck,
         list?.map((a) => ({
           ...a,
@@ -339,6 +351,44 @@ export function createTeamSetup({
       ])
     ) as TeamOpt['attacks']
   }
+  /** The weapons a member may hold in the run, one of each kind (one more is added when it is met) */
+  const mayHold = ({ characterKey }: TeamOptMember) => {
+    const own = state.weaponIds[characterKey]
+    const weapons = [
+      ...(own ? [database.weapons.get(own)!] : []),
+      ...(teamOpt.optimizeWeapons && !teamOpt.keep.includes(characterKey)
+        ? database.weapons.values.filter(
+            (w) =>
+              canWield(characterKey, w) &&
+              !isWeaponExcludedFor(characterKey, w, teamOpt)
+          )
+        : []),
+    ]
+    return [
+      ...new Map(
+        weapons.map((w) => [
+          `${w.key}|${w.level}|${w.ascension}|${w.refinement}`,
+          w,
+        ])
+      ).values(),
+    ]
+  }
+  const fromPlay = createPlayFormulas({
+    database,
+    teamId,
+    gender,
+    members,
+    settings: {
+      mainStatAssumptionLevel,
+      onField: teamOpt.onField,
+      bonusStats,
+      ownBonusStats,
+    },
+    weapons: Object.fromEntries(
+      members.filter((m) => !m.isTc).map((m) => [m.characterKey, mayHold(m)])
+    ),
+    mainStatAssumptionLevel,
+  })
   // (`rotationForWeapons`: a play per set of weapons, or of builds when a kit reads their stats)
   const formulasOf = createFormulaCache()
   /** The team's formulas in this play */
@@ -346,8 +396,13 @@ export function createTeamSetup({
     weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
     ctx: TeamGearContext = context
   ) => {
-    // (played first: its key is then the one of whatever builds play the same)
-    playIn(weapons, ctx)
+    const formulas = fromPlay({
+      attacks: attacksIn(weapons, ctx),
+      weapons,
+      statFilters: requirementsFor(weapons).filters,
+      scale: timeScaleOf(weapons, ctx),
+    })
+    if (formulas) return formulas
     return formulasOf(
       JSON.stringify([
         members.map((m) => weapons[m.characterKey]?.id),
@@ -380,6 +435,21 @@ export function createTeamSetup({
       }
     )
   }
+  /**
+   * `characterKey`'s own requirements with these weapons, for its artifacts (no play is made for
+   * them); `undefined`: for the caller to calculate
+   */
+  const minimumsWith = (
+    s: TeamState,
+    characterKey: CharacterKey,
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>
+  ) =>
+    fromPlay({
+      attacks,
+      weapons,
+      statFilters: requirementsFor(weapons).filters,
+      scale: 1,
+    })?.minimums?.(fixedArtsIn(s, characterKey), characterKey)
   // (a state is evaluated once: several steps ask for the same one)
   const evaluations = new Map<string, ReturnType<typeof evaluateInRaw>>()
   /** `s`'s damage, its stat-driven effects with `ctx`'s builds (the round's) */
@@ -403,7 +473,10 @@ export function createTeamSetup({
     const weapons = weaponsIn(s)
     const arts = fixedArtsIn(s)
     const evaluation =
-      (shown ? undefined : formulasIn(weapons, ctx))?.evaluate(arts) ??
+      (shown && rankingBonusStats
+        ? undefined
+        : formulasIn(weapons, ctx)
+      )?.evaluate(arts) ??
       evaluateTeamRotation(database, teamId, gender, {
         arts,
         attacks: heldAttacksIn(arts, weapons, undefined, ctx),
@@ -634,6 +707,7 @@ export function createTeamSetup({
     keepsSetRules,
     mainStatAssumptionLevel,
     members,
+    minimumsWith,
     optConfigs,
     order,
     playKeyIn,

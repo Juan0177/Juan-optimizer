@@ -67,6 +67,7 @@ import {
   useState,
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { useBuffsByHand } from '../../../Buffs/useBuffsByHand'
 import { Panel, type } from '../../../TeamOptimize/ui'
 import { Beside } from '../../Beside'
 import {
@@ -84,6 +85,7 @@ import {
   SettingsCardButton,
 } from '../TabOptimize/Components/SettingsCard'
 import StatFilterCard from '../TabOptimize/Components/StatFilterCard'
+import TeamBuffsCard from '../TabOptimize/Components/TeamBuffsCard'
 import {
   CraftingCard,
   ImproveToolbar,
@@ -592,6 +594,7 @@ export default function TabUpopt() {
       )
     )
   }, [])
+  const buffsByHand = useBuffsByHand(teamId, characterKey).length > 0
   /** How many of the options behind "More options" differ from their defaults */
   const moreCount = useMemo(() => {
     const { statFilters, mainStatKeys, artSetExclusion } = optConfig
@@ -603,8 +606,9 @@ export default function TabUpopt() {
       ),
       Object.values(mainStatKeys).some((keys) => keys.length > 0),
       Object.keys(artSetExclusion).length > 0,
+      buffsByHand,
     ].filter(Boolean).length
-  }, [optConfig, upOptReshape, upOptDefine])
+  }, [optConfig, upOptReshape, upOptDefine, buffsByHand])
 
   return (
     <Box display="flex" flexDirection="column" gap={1.5}>
@@ -706,6 +710,9 @@ export default function TabUpopt() {
                       </Box>
                       <Box>
                         <ArtifactSetConfig disabled={false} />
+                      </Box>
+                      <Box>
+                        <TeamBuffsCard disabled={false} />
                       </Box>
                       <Box id="improve-constraints">
                         <StatFilterCard disabled={false} />

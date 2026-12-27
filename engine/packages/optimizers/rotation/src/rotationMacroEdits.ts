@@ -1,5 +1,6 @@
 import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { rewriteBurstWord } from './burstRewrite'
 import type { RotationDiagnostics } from './rotationDiagnostics'
 import type { RotationEditKinds } from './rotationEdits'
 import {
@@ -8,7 +9,6 @@ import {
   isOptionalBurst,
   memberWords,
 } from './rotationEdits'
-import { rewriteBurstWord } from './rotationScenarios'
 import { wordActions } from './rotationWordParts'
 
 /**
@@ -109,10 +109,7 @@ export function cadenceMoves(
       ]
       // (every rotation, left out for its own fallback; or, a plain one, used when ready)
       const always = rewriteBurstWord(word, step.characterKey, { cadence: 1 })
-      const without = rewriteBurstWord(word, step.characterKey, {
-        cadence: 0,
-        own: true,
-      })
+      const without = rewriteBurstWord(word, step.characterKey, { cadence: 0 })
       const [burst] = always
       const isPlain =
         always.length === 1 && plainBurst(burst, step.characterKey)

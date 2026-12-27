@@ -37,7 +37,9 @@ const at = ({ owner, path }: BuffRef, value: string): TeamOptBuffState => ({
 /** Xiangling on the field: half of her hits in Bennett's field, as his play times it */
 function team(
   optimizationTarget: readonly string[],
-  more: readonly (readonly [CharacterKey, WeaponKey])[] = []
+  more: readonly (readonly [CharacterKey, WeaponKey])[] = [],
+  /** What else the play times, for all of them */
+  states: readonly TeamOptBuffState[] = []
 ) {
   const database = new ArtCharDatabase(1, new SandboxStorage({}))
   for (const [key, weapon] of [
@@ -84,7 +86,7 @@ function team(
     path: nado,
     hits: 5,
     hitMode: 'avgHit',
-    states: [timeline, at(recipient, inField)],
+    states: [timeline, at(recipient, inField), ...states],
   })
   const teamId = database.teams.new({
     loadoutData: database.teamChars.keys.map((teamCharId) => ({
@@ -93,10 +95,9 @@ function team(
     teamOpt: {
       ...initTeamOpt(),
       attacks: { [xiangling]: [hit('on'), hit('')] },
-      rotationBuffs: [FIELD, recipient, timeline].map(({ owner, path }) => ({
-        owner,
-        path: [...path],
-      })),
+      rotationBuffs: [FIELD, recipient, timeline, ...states].map(
+        ({ owner, path }) => ({ owner, path: [...path] })
+      ),
     },
   })
   const teamOpt = () => database.teams.get(teamId)!.teamOpt!
@@ -140,6 +141,39 @@ describe('what a member’s target deals with buffs set by hand on its pages', (
       conditional: { reaction: { superconduct: 'on' } } as never,
     })
     expect(worth()).toBe(on)
+  })
+
+  it('has the members in a Polestar Field as its switches are', () => {
+    const { database, teamId, rotation } = team(
+      nado,
+      [
+        ['Odette', 'SacrificialSword'],
+        ['Danica', 'SacrificialGreatsword'],
+      ],
+      [
+        at({ owner: 'Odette', path: ['Odette', 'a0StellarRadiance'] }, 'ss'),
+        at({ owner: 'Danica', path: ['Danica', 'a0StellarRadianceSc'] }, 'on'),
+      ]
+    )
+    const inside = (value: string) => {
+      const field = ['oppInsidePole', 'polestarStacks'].map((cond) =>
+        at({ owner: 'team', path: ['reaction', cond] }, value)
+      )
+      const { conditionalOverrides } = memberTargetSettings(
+        database,
+        teamId,
+        xiangling,
+        field,
+        rotation()
+      )!
+      return [
+        conditionalOverrides?.Odette?.Odette?.['a0StellarRadiance'],
+        conditionalOverrides?.Danica?.Danica?.['a0StellarRadianceSc'],
+      ]
+    }
+    expect(inside('1')).toEqual(['sc', 'on'])
+    // (off is said, over a member's own switch; Stellar Swirl's Radiance is no field's)
+    expect(inside('')).toEqual(['ss', ''])
   })
 
   it('counts a buff for every hit of the rotation, or for none', () => {

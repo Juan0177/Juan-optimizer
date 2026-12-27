@@ -57,7 +57,6 @@ import { CharacterName, Toast } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
-import HourglassBottomRoundedIcon from '@mui/icons-material/HourglassBottomRounded'
 import PlaylistAddCheckRoundedIcon from '@mui/icons-material/PlaylistAddCheckRounded'
 import SyncAltRoundedIcon from '@mui/icons-material/SyncAltRounded'
 import TuneIcon from '@mui/icons-material/Tune'
@@ -106,6 +105,8 @@ import {
   OutsidersNotice,
   useEveryoneNames,
 } from './NewRotationTeam'
+import { LeftOutWarning, WaitsWarning } from './PlayWarnings'
+import { playAtSkill } from './playerSkillPlay'
 import { RotationCode } from './RotationCode'
 import {
   BurstCadenceChip,
@@ -171,7 +172,6 @@ import {
 import { starterRotation, templateText } from './rotationText'
 import { teamQuickTokens, teamSyntaxRows } from './rotationWriterHints'
 import { useSimText } from './simText'
-import { staminaWaitsText } from './staminaWaits'
 import { TimelineDetailDialog } from './TimelineDetailDialog'
 import { useMomentFigures, useTimelineFigures } from './TimelineFigures'
 import type { AuraKey } from './timelineModel'
@@ -625,7 +625,6 @@ export function useWriterOpen(writer: Pick<RotationWriterHandle, 'openStore'>) {
 export type SearchButton = (rotation: {
   text: string
   names: RotationMember[]
-  setText: (text: string) => void
   /** Writes a rotation with its opener (none: without one) */
   setRotation: (rotation: RotationPlayed) => void
   /** Counts and plays the rotation being written otherwise */
@@ -1564,6 +1563,7 @@ function WriterModal({
           <PlayerSkillDropdown
             timing={timing}
             onChange={setTiming}
+            playAt={deferred.trim() ? playAtSkill(playArgs) : undefined}
             variant="outlined"
           />
           <Button
@@ -1763,7 +1763,6 @@ function WriterModal({
                             {searchButton({
                               text,
                               names,
-                              setText,
                               setRotation: ({ text, opener }) => {
                                 setText(text)
                                 setOpenerText(opener?.text ?? '')
@@ -2190,6 +2189,7 @@ function WriterModal({
                     </Box>
                   </Box>
                   {waited && <WaitsWarning waited={waited} />}
+                  <LeftOutWarning sim={result.sim} />
                   {!!sacSummary.length && (
                     <Box sx={{ display: 'grid', gap: 0.5, px: 1.5, py: 0.75 }}>
                       {sacSummary.map(({ key, percent }) => (
@@ -2510,125 +2510,6 @@ export const editorSx = (theme: Theme) => ({
     opacity: 0.55,
   },
 })
-
-/**
- * What the rotation waits for each time it is played (an action not ready when the rotation
- * reaches it, or a swap), as gcsim warns of it: the time per rotation, then each wait
- */
-function WaitsWarning({
-  waited,
-}: {
-  waited: NonNullable<ReturnType<typeof writtenWaits>>
-}) {
-  const { t, i18n } = useTranslation('page_team')
-  // "19.8" in English, "19,8" in Italian
-  const dec1 = (n: number) =>
-    n.toLocaleString(i18n?.language, {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    })
-  const onCooldown = waited.waits.some((w) => !w.stamina)
-  return (
-    <Box
-      role="status"
-      sx={(theme) => ({
-        display: 'flex',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        columnGap: 1.25,
-        rowGap: 0.75,
-        px: 1.5,
-        py: 1,
-        mb: 1.25,
-        borderRadius: tokens.radius.inset,
-        bgcolor: alpha(theme.palette.warning.main, 0.07),
-        border: `1px solid ${alpha(theme.palette.warning.main, 0.22)}`,
-      })}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 0.75,
-          color: 'warning.main',
-        }}
-      >
-        <HourglassBottomRoundedIcon sx={{ fontSize: 18 }} />
-        <Typography
-          sx={{ fontSize: 13.5, fontWeight: 650, color: 'inherit', ...numSx }}
-        >
-          {t('teamOpt.writer.waitsTitle', {
-            defaultValue: 'Waits {{seconds}} s per rotation',
-            seconds: dec1(waited.seconds),
-          })}
-        </Typography>
-      </Box>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-        {waited.waits.map((w) => (
-          <Box
-            key={w.label}
-            component="span"
-            sx={(theme) => ({
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 0.625,
-              pl: 0.375,
-              pr: 0.875,
-              height: 24,
-              borderRadius: tokens.radius.pill,
-              fontSize: 12.5,
-              fontWeight: 600,
-              whiteSpace: 'nowrap',
-              bgcolor: alpha(theme.palette.warning.main, 0.1),
-              boxShadow: `inset 0 0 0 1px ${alpha(theme.palette.warning.main, 0.28)}`,
-            })}
-          >
-            <MemberAvatar characterKey={w.characterKey} size={18} />
-            <Box
-              component="span"
-              sx={{ fontFamily: 'ui-monospace, monospace' }}
-            >
-              {w.action ?? t('teamOpt.writer.waitsSwap', 'swap')}
-            </Box>
-            {w.stamina && (
-              <Box component="span">
-                {t('teamOpt.frames.stamina', 'Stamina')}
-              </Box>
-            )}
-            <Box component="span" sx={{ color: 'text.secondary', ...numSx }}>
-              {dec1(w.seconds)} s
-            </Box>
-          </Box>
-        ))}
-      </Box>
-      <Typography
-        sx={{
-          ...type.label,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 0.5,
-          ml: { sm: 'auto' },
-        }}
-      >
-        {onCooldown
-          ? t('teamOpt.writer.waitsShortHint', 'Not ready in time')
-          : t('teamOpt.writer.waitsStaminaHint', 'Not enough Stamina')}
-        <InfoTooltipInline
-          title={[
-            onCooldown &&
-              t(
-                'teamOpt.writer.waitsTip',
-                'Played back to back, an action can still be on cooldown when the rotation reaches it again (a Burst used late in one rotation and early in the next): the team stands idle until it is ready. The time per rotation includes the waits, so they lower DPS. Use it later in the rotation, make the rotation longer, or write E? / Q? (or Q?/N4) to skip or replace it when not ready. The timeline shows each wait hatched, where it happens.'
-              ),
-            waited.waits.some((w) => w.stamina) && staminaWaitsText(t),
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        />
-      </Typography>
-    </Box>
-  )
-}
 
 /** Before a rotation is written: the timeline's frame, empty */
 function EmptyTimeline({ playing }: { playing?: boolean }) {

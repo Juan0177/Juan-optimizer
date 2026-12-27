@@ -23,7 +23,7 @@ import {
   type SheetRowView,
   SheetSets,
   SheetWeapon,
-  useRotationTurns,
+  useShownRotation,
 } from './ResultSheet'
 
 /**
@@ -61,7 +61,7 @@ export function KqmSheet({
   const { t } = useTranslation('page_team')
   const theme = useTheme()
   const [picture, setPicture] = useState(false)
-  const { turns } = useRotationTurns(teamId, members, 'kqm')
+  const { rotation } = useShownRotation(teamId, members, 'kqm')
   const { total } = view.after
   const field = result.played?.fieldTime
   const hasField = !!rotationTime && !!field
@@ -123,7 +123,7 @@ export function KqmSheet({
         total={total}
         rotationTime={rotationTime}
         hasField={hasField}
-        turns={turns}
+        rotation={rotation}
         notes={
           <>
             <span>

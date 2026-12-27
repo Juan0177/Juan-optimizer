@@ -12,7 +12,10 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
+import {
+  charKeyToLocCharKey,
+  signatureWeapons,
+} from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import type { i18n } from 'i18next'
@@ -29,6 +32,9 @@ import { templateText } from './rotationText'
 
 /** Maximum total characters allowed in the batch combinations pool (original + flex) */
 export const MAX_COMBO_POOL = 8
+
+/** The most variants made at once */
+export const MAX_COMBOS = 100
 
 /** Canonical member-set signature (order-independent) for deduplicating team combinations */
 export function memberSetKey(members: readonly CharacterKey[]): string {
@@ -232,6 +238,125 @@ export function generatePoolCombinations(
     combo.reduce((n, k) => n + (rootSet.has(k) ? 0 : 1), 0)
   results.sort((a, b) => swapCount(a) - swapCount(b))
   return results
+}
+
+/** The constellations and signature weapons to compare each character at (absent: the family's) */
+export interface ComboInvestments {
+  cons: Partial<Record<CharacterKey, number[]>>
+  sig: Partial<Record<CharacterKey, (number | undefined)[]>>
+}
+
+type ByMember = Partial<Record<CharacterKey, number>>
+
+/** A variant that can be made: who is in it, and what is its own */
+export interface VersionCombo {
+  /** Its members at their constellations and weapons (`comboIdentityKey`) */
+  key: string
+  /** Its members (`memberSetKey`) */
+  setKey: string
+  /** By the original's slots */
+  members: CharacterKey[]
+  swaps: VersionSwap[]
+  cons: ByMember
+  sig: ByMember
+}
+
+const sigChoices = ({ sig }: ComboInvestments, k: CharacterKey) =>
+  (signatureWeapons[k] && sig[k]) || [undefined]
+
+/** A team at each of its members' constellations with each of their weapons */
+function* investedTeams(
+  members: readonly CharacterKey[],
+  investments: ComboInvestments,
+  usualCons: (k: CharacterKey) => number
+): Generator<{ cons: ByMember; sig: ByMember }> {
+  const [k, ...rest] = members
+  if (!k) {
+    yield { cons: {}, sig: {} }
+    return
+  }
+  const usual = usualCons(k)
+  for (const c of investments.cons[k] ?? [usual])
+    for (const r of sigChoices(investments, k))
+      for (const { cons, sig } of investedTeams(rest, investments, usualCons))
+        yield {
+          cons: c === usual ? cons : { [k]: c, ...cons },
+          sig: r === undefined ? sig : { [k]: r, ...sig },
+        }
+}
+
+/**
+ * The variants a pool of characters makes: every team of them, at every constellation and with
+ * every weapon ticked. The variants the family has (`existing`) are counted, the first `MAX_COMBOS`
+ * of the rest listed.
+ */
+export function versionCombos({
+  pool,
+  locked,
+  rootMembers,
+  mainDps,
+  investments,
+  usualCons,
+  existing,
+}: {
+  pool: readonly CharacterKey[]
+  locked: readonly CharacterKey[]
+  rootMembers: readonly CharacterKey[]
+  mainDps?: CharacterKey
+  investments: ComboInvestments
+  usualCons: (k: CharacterKey) => number
+  existing: ReadonlySet<string>
+}): { combos: VersionCombo[]; total: number; inFamily: number } {
+  const combos: VersionCombo[] = []
+  let total = 0
+  let inFamily = 0
+  let isOriginalIn = false
+  for (const team of generatePoolCombinations(
+    pool,
+    locked,
+    rootMembers.length,
+    rootMembers
+  )) {
+    total += team.reduce(
+      (n, k) =>
+        n *
+        (investments.cons[k]?.length ?? 1) *
+        sigChoices(investments, k).length,
+      1
+    )
+    if (combos.length >= MAX_COMBOS) continue
+    const swaps = swapsForCombo(rootMembers, team, mainDps)
+    const members = rootMembers.map(
+      (k) => swaps.find((s) => s.from === k)?.to ?? k
+    )
+    for (const { cons, sig } of investedTeams(
+      members,
+      investments,
+      usualCons
+    )) {
+      const key = comboIdentityKey(
+        members,
+        (k) => cons[k] ?? usualCons(k),
+        (k) => sig[k]
+      )
+      if (existing.has(key)) {
+        const isOriginal =
+          !swaps.length && !Object.keys(cons).length && !Object.keys(sig).length
+        if (isOriginal) isOriginalIn = true
+        else inFamily++
+      } else
+        combos.push({
+          key,
+          setKey: memberSetKey(members),
+          members,
+          swaps,
+          cons,
+          sig,
+        })
+      if (combos.length >= MAX_COMBOS) break
+    }
+  }
+  return { combos, total: total - inFamily - Number(isOriginalIn), inFamily }
 }
 
 /**

@@ -12,8 +12,15 @@ import { BuffStateControl } from './BuffStateControl'
 vi.mock('react-i18next', async (original) => ({
   ...(await original<typeof import('react-i18next')>()),
   useTranslation: () => ({
-    t: (key: string, text?: string | { defaultValue?: string }) =>
-      (typeof text === 'string' ? text : text?.defaultValue) ?? key,
+    t: (
+      key: string,
+      text?: string | ({ defaultValue?: string } & Record<string, unknown>)
+    ) =>
+      typeof text === 'string'
+        ? text
+        : (text?.defaultValue?.replace(/{{(\w+)}}/g, (_, name) =>
+            String(text[name])
+          ) ?? key),
   }),
 }))
 afterEach(cleanup)
@@ -67,6 +74,42 @@ describe('the switch of a buff', () => {
     fireEvent.click(screen.getByText('3 stacks'))
     expect(onChange).toHaveBeenLastCalledWith('3')
   })
+
+  it('has a count the sheet does not list in its place in the menu', () => {
+    const points = ['50', '100'].map((value) => ({ value, name: value }))
+    const menu = (value: string, automatic: MemberPageState['automatic']) => {
+      cleanup()
+      const byHand = value !== automatic.value
+      control(points, state({ value, automatic, byHand }))
+      fireEvent.click(screen.getByLabelText(/Burst/))
+      return screen
+        .getAllByRole('menuitem')
+        .map(
+          (item) =>
+            `${item.textContent}${item.classList.contains('Mui-selected') ? ' (now)' : ''}`
+        )
+    }
+    expect(menu('75', { value: '75' })).toEqual([
+      'Off',
+      '50',
+      '75 (now)',
+      '100',
+    ])
+    // (to go back to it)
+    expect(menu('100', { value: '75' })).toEqual([
+      'Off',
+      '50',
+      '75',
+      '100 (now)',
+    ])
+    // (what is automatic has an entry of its own)
+    expect(menu('75', { value: '75', from: 'rule' })).toEqual([
+      'Automatic75 (now)',
+      'Off',
+      '50',
+      '100',
+    ])
+  })
 })
 
 describe('the row of a buff', () => {
@@ -107,17 +150,24 @@ describe('the row of a buff', () => {
 })
 
 describe('the state of a buff the rotation times', () => {
-  const timed = (value: string) =>
+  const timed = (value: string, share = 1) =>
     state({
       value,
-      automatic: { value, from: 'rotation', share: 1 },
+      automatic: { value, from: 'rotation', share },
       timed: true,
     })
-  const text = (options: BuffOption[], value: string) => {
+  const text = (
+    options: BuffOption[],
+    of: string | MemberPageState,
+    share?: number
+  ) => {
     cleanup()
     const { container } = render(
       <ThemeProvider theme={theme}>
-        <BuffStateText options={options} state={timed(value)} />
+        <BuffStateText
+          options={options}
+          state={typeof of === 'string' ? timed(of, share) : of}
+        />
       </ThemeProvider>
     )
     expect(container.querySelector('input, button')).toBeNull()
@@ -130,5 +180,21 @@ describe('the state of a buff the rotation times', () => {
     expect(text(STACKS, '2')).toBe('2 stacks')
     // (a count the sheet does not list)
     expect(text(STACKS, '52')).toBe('52')
+  })
+
+  it('says for how many of the hits, where not for all', () => {
+    expect(text(ON, '', 0.57)).toBe('Off for 57% of hits')
+    expect(text(ON, 'on', 0.832)).toBe('On for 83% of hits')
+    expect(text(STACKS, '2', 0.4)).toBe('2 stacks for 40% of hits')
+    // (no number of stacks that half of them have: their average)
+    const average = timed('2', 0.2)
+    average.automatic.on = 0.7
+    expect(text(STACKS, average)).toBe('2 stacks on average')
+    // (a switch is on for them all, whatever their number)
+    expect(text(ON, average)).toBe('On for 70% of hits')
+    expect(text(ON, 'on', 0.998)).toBe('On')
+    // (set by hand: for all of them)
+    const byHand = { value: '', byHand: true, onPage: true as const }
+    expect(text(ON, { ...timed('on', 0.83), ...byHand })).toBe('Off')
   })
 })

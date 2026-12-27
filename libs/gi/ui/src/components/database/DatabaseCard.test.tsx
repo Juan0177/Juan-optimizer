@@ -88,7 +88,7 @@ const teamsCount = () =>
 afterEach(cleanup)
 
 describe('DatabaseCard team count', () => {
-  it('counts the teams the Teams tab lists and the hidden versions apart', () => {
+  it('counts the teams the Teams tab lists and the hidden variants apart', () => {
     const database = new ArtCharDatabase(1, new SandboxStorage())
     const original = database.teams.new({ name: 'Original' })
     database.teams.new({ name: 'Version', versionOf: original })
@@ -99,15 +99,15 @@ describe('DatabaseCard team count', () => {
     })
     database.teams.new({ name: 'Other' })
     renderCard(database)
-    expect(teamsCount()).toEqual(['3', '+ 1 version'])
+    expect(teamsCount()).toEqual(['3', '+ 1 variant'])
   })
 
-  it('shows no versions part when none are hidden, and follows a version pinned to Teams', () => {
+  it('shows no variants part when none are hidden, and follows a variant pinned to Teams', () => {
     const database = new ArtCharDatabase(1, new SandboxStorage())
     const original = database.teams.new({ name: 'Original' })
     const version = database.teams.new({ name: 'Version', versionOf: original })
     renderCard(database)
-    expect(teamsCount()).toEqual(['1', '+ 1 version'])
+    expect(teamsCount()).toEqual(['1', '+ 1 variant'])
     act(() => {
       database.teams.set(version, { showInTeams: true })
     })

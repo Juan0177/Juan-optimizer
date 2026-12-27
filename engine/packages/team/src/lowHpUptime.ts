@@ -186,6 +186,43 @@ export const wolfsGravestoneStates = (
     value: state,
   }))
 
+/** The attacks with every list of states they have as `change` makes it: a new list each */
+export function changeAttackStates(
+  attacks: TeamOpt['attacks'],
+  change: (
+    own: readonly RunAttackState[],
+    attacker: CharacterKey
+  ) => RunAttackState[]
+): TeamOpt['attacks'] {
+  return Object.fromEntries(
+    (Object.keys(attacks) as CharacterKey[]).map((ck) => [
+      ck,
+      attacks[ck]?.map((attack) => ({
+        ...attack,
+        states: change(attack.states ?? [], ck),
+        // (a snapshot's and a reaction contributor's stats are taken in them too: the fight's
+        // uptime holds at the cast as at the hit, and a snapshot without them takes them away)
+        ...(attack.statSnapshots && {
+          statSnapshots: attack.statSnapshots.map((snapshot) => ({
+            ...snapshot,
+            states: change(snapshot.states ?? [], ck),
+          })),
+        }),
+        ...(attack.reactionContributorStates && {
+          reactionContributorStates: Object.fromEntries(
+            Object.entries(attack.reactionContributorStates).map(
+              ([contributor, captured]) => [
+                contributor,
+                captured && change(captured, ck),
+              ]
+            )
+          ),
+        }),
+      })),
+    ])
+  ) as TeamOpt['attacks']
+}
+
 /** The attacks with these states added to each (replacing its own at the same paths) */
 export function withAttackStates(
   attacks: TeamOpt['attacks'],
@@ -194,37 +231,10 @@ export function withAttackStates(
   if (!states?.length) return attacks
   const same = (a: RunAttackState, b: RunAttackState) =>
     a.owner === b.owner && a.path.join('.') === b.path.join('.')
-  const withStates = (own: readonly RunAttackState[] = []) => [
+  return changeAttackStates(attacks, (own) => [
     ...own.filter((s) => !states.some((x) => same(s, x))),
     ...states,
-  ]
-  return Object.fromEntries(
-    Object.entries(attacks).map(([ck, list]) => [
-      ck,
-      list?.map((attack) => ({
-        ...attack,
-        states: withStates(attack.states),
-        // (a snapshot's and a reaction contributor's stats are taken in them too: the fight's
-        // uptime holds at the cast as at the hit, and a snapshot without them takes them away)
-        ...(attack.statSnapshots && {
-          statSnapshots: attack.statSnapshots.map((snapshot) => ({
-            ...snapshot,
-            states: withStates(snapshot.states),
-          })),
-        }),
-        ...(attack.reactionContributorStates && {
-          reactionContributorStates: Object.fromEntries(
-            Object.entries(attack.reactionContributorStates).map(
-              ([contributor, captured]) => [
-                contributor,
-                captured && withStates(captured),
-              ]
-            )
-          ),
-        }),
-      })),
-    ])
-  ) as TeamOpt['attacks']
+  ])
 }
 
 /** The conditionals a fight's enemy HP sets on every attack of a run */

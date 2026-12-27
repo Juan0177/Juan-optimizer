@@ -5,11 +5,7 @@ import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { yieldBetweenSteps } from './pageTurns'
 import type { OnTurn } from './runProgress'
 import type { OptimizeTeamRequest } from './solve'
-import type {
-  TeamOptShortfall,
-  TeamOptSolveInput,
-  TeamOptTurn,
-} from './solveTypes'
+import type { TeamOptSolveInput, TeamOptTurn } from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
 import type { Problem, TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
@@ -66,9 +62,7 @@ export function createTeamRounds(
     ceilingsIn,
     exchangeIn,
     isFull,
-    minimumNotes,
     minimumsIn,
-    noteMinimums,
     reoptimizeIn,
     repairIn,
   } = steps
@@ -218,7 +212,6 @@ export function createTeamRounds(
           /** Its minimums are within reach of these pieces (else there is nothing to search) */
           reachable: boolean
         }[] = []
-        const notes = new Map<string, TeamOptShortfall>()
         const hasMemberFilters = Object.values(
           statFilters[characterKey] ?? {}
         ).some((list) => list?.some((f) => !f.disabled))
@@ -235,7 +228,6 @@ export function createTeamRounds(
             const mins = minimumsIn(state, characterKey, weapon)
             const fastCeil = ceilingsIn(mins, fastCeilPool)
             if (!fastCeil.reachable) {
-              noteMinimums(notes, mins, fastCeil.most)
               candidates.push({
                 weapon,
                 problem: undefined,
@@ -256,8 +248,6 @@ export function createTeamRounds(
               current = own.value
           }
           const ceilings = problem && ceilingsIn(problem.constraints, arts)
-          if (problem && ceilings)
-            noteMinimums(notes, problem.constraints, ceilings.most)
           candidates.push({
             weapon,
             problem,
@@ -265,7 +255,6 @@ export function createTeamRounds(
             reachable: !!ceilings?.reachable,
           })
         }
-        if (!contextOnly) minimumNotes.set(characterKey, notes)
         const currentOf = (c: (typeof candidates)[number]) =>
           c.current ?? Number.NEGATIVE_INFINITY
         candidates.sort(

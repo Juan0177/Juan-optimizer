@@ -422,8 +422,8 @@ function DataCard({
               extra={
                 numVersions
                   ? t('count.teamVersions', {
-                      defaultValue_one: '+ {{count}} version',
-                      defaultValue_other: '+ {{count}} versions',
+                      defaultValue_one: '+ {{count}} variant',
+                      defaultValue_other: '+ {{count}} variants',
                       count: numVersions,
                     })
                   : undefined

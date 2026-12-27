@@ -44,6 +44,21 @@ timeline (`simTimeline.ts`: the event queue, buff windows and states, cooldowns 
 and the player (`simPlay.ts`: the rotation's actions in order and the Nightsoul poll). It then
 assembles the result. A layer reads only the ones before it.
 
+### Normal and Casual
+
+At a `playerSkill` other than Pro each input comes later than its earliest frame, by how the game
+takes one that comes too early (`playerSkill.ts`: kept, tapped, first after a swap, cutting an
+attack off, weaving). What is then too late for the stance it was written in is left out
+(`simTooLate.ts`), told by the same rotation played at Pro (`playedOnTime`), so a rotation that
+waits or loses its stance at Pro too is played as written. Raise `PLAYER_SKILL_VERSION` when either
+changes. Pro stays byte-identical in the gear characterization.
+
+- `ctx.now` is when the button is pressed, `ctx.late` how long after it could be. A kit that keeps
+  the end of its own last animation compares it to `ctx.now - ctx.late` (Nicole, Mitya, Sandrone):
+  otherwise a late press counts as one from idle and loses or gains a windup.
+- `chargeLetGo` is for a Charged Attack that goes off as its button is let go (bows by default):
+  it is held a little longer than it has to be.
+
 ## What a kit does
 
 `act(ctx, state, action, previous)` is called when the character performs an action from the

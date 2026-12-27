@@ -42,6 +42,7 @@ export function lastRotation(sim: SimulationResult): SimulationResult {
       optionalSkills: first.optionalSkills,
       skippedOptionalBursts: first.skippedOptionalBursts,
       swaps: first.swaps,
+      leftOut: first.leftOut,
       stallSpans: first.stallSpans,
       ...(first.auras && { auras: first.auras }),
       samples,
@@ -57,6 +58,7 @@ export function lastRotation(sim: SimulationResult): SimulationResult {
   if (!starts || starts.length < 2) return sim
   let from = starts[starts.length - 1]
   let end = sim.start + sim.frames
+  let shown = (sim.rotationFrames?.length ?? 0) - 1
   // A rotation that starts by waiting for a cooldown left from the one before (Odette EE alone):
   // shown from its first action, the wait at its end. (The one before it, played the same, from
   // its first action to the last one's.)
@@ -76,6 +78,7 @@ export function lastRotation(sim: SimulationResult): SimulationResult {
   ) {
     from = prevFirst
     end = lastFirst
+    shown--
   }
   const within = (t: number) => t >= from && t < end
   const { hits, index } = hitsWithin(sim.hits, from, end)
@@ -110,6 +113,7 @@ export function lastRotation(sim: SimulationResult): SimulationResult {
       within(s.t)
     ),
     swaps: sim.swaps?.filter((w) => within(w.start)),
+    leftOut: sim.leftOut?.filter((o) => o.rotation === shown),
     stallSpans: sim.stallSpans?.filter((w) => within(w.t)),
     stalls: Object.fromEntries(
       Object.entries(sim.stalls ?? {}).map(([label, frames]) => [

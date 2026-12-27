@@ -3,6 +3,8 @@
 import {
   type FrameData,
   frameOverrides,
+  type ParsedRotation,
+  type PlayerSkill,
   parseRotation,
   type RotationTimingSettings,
   simulateRotation,
@@ -46,25 +48,35 @@ const wrap = (node: ReactNode) => (
 
 afterEach(cleanup)
 
-const team: FrameTeam = {
+const theTeam: FrameTeam = {
   members: ['Anastasya', 'Vodyanitsa', 'Yelan'],
   constellations: {},
   elements: { Anastasya: 'cryo', Vodyanitsa: 'hydro', Yelan: 'hydro' },
 }
-const rotation = parseRotation(
-  'Anastasya hE Q N3 D W1',
-  team.members.map((characterKey) => ({ characterKey, name: characterKey }))
-)
+const written = (text: string, { members }: FrameTeam) =>
+  parseRotation(
+    text,
+    members.map((characterKey) => ({ characterKey, name: characterKey }))
+  )
+const theRotation = written('Anastasya hE Q N3 D W1', theTeam)
 function Inspector({
   timeline = vi.fn(),
   close = vi.fn(),
   initial = {},
   initialTab,
+  team = theTeam,
+  rotation = theRotation,
+  playerSkill,
+  repeats = 1,
 }: {
   timeline?: ReturnType<typeof vi.fn>
   close?: ReturnType<typeof vi.fn>
   initial?: FrameData
   initialTab?: FrameTab
+  team?: FrameTeam
+  rotation?: ParsedRotation
+  playerSkill?: PlayerSkill
+  repeats?: number
 }) {
   const [frameData, setFrameData] = useState<FrameData>(initial)
   const [timing, setTiming] = useState<RotationTimingSettings>({ edits: {} })
@@ -76,7 +88,8 @@ function Inspector({
     frameData,
     frameOverrides: frameOverrides(rotation, timing.edits),
     swapFrames: timing.swapFrames,
-    repeats: 1,
+    playerSkill,
+    repeats,
     keep: 'all',
     recordFrames: true,
   })
@@ -257,5 +270,101 @@ describe('Frame inspector', () => {
     expect(input('Swap time').value).toBe('12')
     fireEvent.keyDown(input('Ping'), { key: 'Escape' })
     expect(document.body.textContent).toContain('W1 waits for 60 frames')
+  })
+
+  describe('at a player skill', () => {
+    const team: FrameTeam = {
+      members: ['HuTao', 'Yelan'],
+      constellations: { HuTao: 1 },
+      elements: { HuTao: 'pyro', Yelan: 'hydro' },
+    }
+    const steps = (text: string, playerSkill?: PlayerSkill, repeats = 1) =>
+      render(
+        wrap(
+          <Inspector
+            initialTab="steps"
+            team={team}
+            rotation={written(text, team)}
+            playerSkill={playerSkill}
+            repeats={repeats}
+          />
+        )
+      )
+
+    it('says how late each button was pressed, and why for the one looked at', () => {
+      const text = 'HuTao E 2[N2 CA D] Q -> Yelan E -> HuTao N1'
+      const locks = () => screen.queryAllByText(/^Remaining animation/).length
+      steps(text)
+      const before = locks()
+      expect(screen.queryByText(/f late/)).toBeNull()
+      cleanup()
+      steps(text, 'casual')
+      expect(locks()).toBe(before)
+      expect(screen.getAllByText('10 f late')).toHaveLength(1)
+      expect(screen.getAllByText('14 f late')).toHaveLength(1)
+      expect(screen.getByText('Swap → Yelan · 5 f late')).toBeTruthy()
+      fireEvent.click(
+        screen.getAllByRole('button', { name: /^HuTao D · \d+ f$/ })[1]
+      )
+      expect(
+        screen.getByText(
+          'Pressed 14 f late: going back and forth between two buttons.'
+        )
+      ).toBeTruthy()
+    })
+
+    it('lists what came too late where it was to be pressed', () => {
+      steps('HuTao E 8[N2 CA J] N2 CA Q', 'casual')
+      expect(
+        screen.getByText(
+          'HuTao: N2 CA J N2 CA skipped, Paramita Papilio ends first'
+        )
+      ).toBeTruthy()
+    })
+
+    it.each(['1', '2'])('…at the end of its own rotation: %s of 2', (nth) => {
+      steps('Yelan E -> HuTao E 9[N2 CA J]', 'casual', 2)
+      fireEvent.click(screen.getByRole('button', { name: nth }))
+      const out = screen.getByText(/skipped, Paramita Papilio ends first$/)
+      const jump = screen
+        .getAllByRole('button', { name: /^HuTao J · \d+ f$/ })
+        .at(-1)!
+      expect(
+        jump.compareDocumentPosition(out) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    })
+  })
+})
+
+describe('Particle travel time', () => {
+  // (the page behind an open popover is hidden from roles)
+  const chip = () => screen.getByText('Particles')
+  const panel = (initial?: FrameData) => {
+    render(wrap(<Inspector initial={initial} />))
+    fireEvent.click(chip())
+  }
+
+  it('sets it for everyone, or one member, and goes back to the default', () => {
+    panel()
+    expect(chip().textContent).toBe('Particles100 f')
+    change('Particles · Everyone', 77)
+    expect(chip().textContent).toBe('Particles77 f')
+    expect(input('Particles · Yelan').value).toBe('77')
+    change('Particles · Yelan', 90)
+    expect(chip().textContent).toBe('Particles77–90 f')
+    expect(input('Particles · Everyone').value).toBe('')
+    fireEvent.click(screen.getByText('Reset to default'))
+    expect(chip().textContent).toBe('Particles100 f')
+    expect(input('Particles · Yelan').value).toBe('100')
+  })
+
+  it('is no edited action, and resetting a character’s actions keeps it', () => {
+    panel({
+      Anastasya: { particles: { travel: 70 }, normal1: { frames: 51 } },
+    })
+    expect(screen.queryByText(/Reset unavailable edit/)).toBeNull()
+    fireEvent.click(screen.getByText('Reset this character'))
+    expect(screen.queryByText('Reset this character')).toBeNull()
+    expect(input('Particles · Anastasya').value).toBe('70')
   })
 })

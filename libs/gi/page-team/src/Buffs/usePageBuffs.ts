@@ -5,10 +5,10 @@ import {
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { BuffRef, MemberPageState } from '@genshin-optimizer/engine/team'
 import {
-  buffStateKey,
   memberPage,
   ownPageState,
   setBuffsByHand,
+  withStateSet,
 } from '@genshin-optimizer/engine/team'
 import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
@@ -29,13 +29,16 @@ import type { BuffEntry } from './entries'
 import { buffEntries } from './entries'
 import { useBuffsByHand } from './useBuffsByHand'
 
-/** A buff to set for a member's Optimize tab, and its state there */
+/** A buff to set for a member's own pages, and its state there */
 export interface PageBuff {
   entry: BuffEntry & { ref: BuffRef }
   state: MemberPageState
 }
 
-/** The buffs the open member's Optimize tab counts, but for its own artifact sets' (under Artifact sets) */
+/**
+ * The buffs the open member's pages count, but for its own artifact sets' (under Artifact sets):
+ * those are among them only once set by hand, as by the Team tab's switches
+ */
 export function usePageBuffs(wanted = true): PageBuff[] {
   const database = useDatabase()
   const {
@@ -50,17 +53,14 @@ export function usePageBuffs(wanted = true): PageBuff[] {
     return buffEntries(teamData).flatMap(({ entries }) =>
       entries.flatMap((entry) => {
         const { ref, owner, item } = entry
+        if (!ref) return []
+        const state = ownPageState(page.stateOf(ref))
         const ownSet =
           owner === characterKey &&
           allArtifactSetKeys.includes(item as ArtifactSetKey)
-        return ref && !ownSet
-          ? [
-              {
-                entry: { ...entry, ref },
-                state: ownPageState(page.stateOf(ref)),
-              },
-            ]
-          : []
+        return ownSet && !state.byHand
+          ? []
+          : [{ entry: { ...entry, ref }, state }]
       })
     )
   }, [database, teamId, characterKey, teamData, wanted])
@@ -87,17 +87,18 @@ export function useResetBuffs() {
   } = useContext(TeamCharacterContext)
   return useCallback(() => {
     const before = database.teams.get(teamId)?.buffsByHand?.[characterKey] ?? []
-    const set = (toValue: (state: TeamOptBuffState) => string | undefined) =>
-      setBuffsByHand(
-        database,
-        teamId,
-        characterKey,
-        before.map((state) => ({ ref: state, value: toValue(state) }))
-      )
-    set(() => undefined)
+    setBuffsByHand(
+      database,
+      teamId,
+      characterKey,
+      before.map((ref) => ({ ref, value: undefined }))
+    )
     showUndoToast({
       message: t('buffs.allReset', 'Team buffs reset'),
-      undo: () => set(({ value }) => value),
+      undo: () =>
+        database.teams.set(teamId, (team) => {
+          team.buffsByHand = { ...team.buffsByHand, [characterKey]: before }
+        }),
     })
   }, [database, teamId, characterKey, t])
 }
@@ -177,17 +178,10 @@ export function useTargetWorth(buffs: readonly PageBuff[]): TargetWorth {
       let shown = performance.now()
       for (const { entry, state } of buffs) {
         if (cancelled) return
-        const { ref } = entry
-        const others = byHand.filter(
-          (other) => buffStateKey(other) !== buffStateKey(ref)
-        )
         const damageIn = async (value: string) =>
           value === state.value
             ? now
-            : damage([
-                ...others,
-                { owner: ref.owner, path: [...ref.path], value },
-              ])
+            : damage(withStateSet(byHand, entry.ref, value))
         const off = await damageIn('')
         const changes: number[] = []
         if (off)

@@ -2,7 +2,7 @@ import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import { rotationVocabulary } from '../rotationEdits'
-import { readySkills, skillTurns } from '../rotationKit'
+import { pressesApart, readySkills, skillTurns } from '../rotationKit'
 import { rotationParts, startRotations } from '../rotationStarts'
 import { actionWords } from '../rotationWordParts'
 import { wrapped } from '../rotationWriting'
@@ -142,6 +142,15 @@ describe('a team for plunges', () => {
       ['Gaming', 'Xianyun', 'Bennett'],
     ] satisfies CharacterKey[][])
       expect(turnsOf(main, ...rest).join(' ')).not.toMatch(PLUNGES)
+  })
+})
+
+describe('a Skill pressed again after leaving the field', () => {
+  it('still counts for some kits, not where it waits for a cooldown or a stance is gone', () => {
+    for (const key of ['Mitya', 'Odette', 'Keqing'] as const)
+      expect(pressesApart(key), key).toBe(true)
+    for (const key of ['Amber', 'Bennett', 'Clorinde', 'Nilou'] as const)
+      expect(pressesApart(key), key).toBe(false)
   })
 })
 

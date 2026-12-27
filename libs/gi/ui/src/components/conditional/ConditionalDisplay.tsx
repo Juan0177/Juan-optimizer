@@ -13,6 +13,7 @@ import { DataContext } from '../../context'
 import { HeaderDisplay } from '../sheet/DocumentDisplay'
 import { FieldsDisplay } from '../sheet/FieldDisplay'
 import { ConditionalState } from './ConditionalState'
+import { stateAt } from './stateAt'
 
 type ConditionalDisplayProps = {
   conditional: DocumentConditional
@@ -24,14 +25,6 @@ type ConditionalDisplayProps = {
   flat?: boolean
   /** a smaller header (narrow columns) */
   compact?: boolean
-}
-
-/** What a state gives (a count the rotation averages can be between two of the sheet's: the lower's) */
-function fieldsAt<T>(states: Record<string, { fields: T[] }>, value: string) {
-  if (states[value] || Number.isNaN(+value)) return states[value]?.fields
-  const counts = Object.keys(states).map(Number)
-  const lower = counts.filter((count) => count <= +value)
-  return states[lower.length ? Math.max(...lower) : Math.min(...counts)]?.fields
 }
 
 export function ConditionalDisplay({
@@ -50,7 +43,8 @@ export function ConditionalDisplay({
   let fields
   if ('path' in conditional) {
     const condVal = data.get(conditional.value).value
-    fields = condVal && fieldsAt(evalIfFunc(conditional.states, data), condVal)
+    fields =
+      condVal && stateAt(evalIfFunc(conditional.states, data), condVal)?.fields
   } /* if ("path" in Object.entries(conditional.states)[0]) */ else {
     const condStates = evalIfFunc(conditional.states, data)
     fields = Object.values(condStates).flatMap((state) => {

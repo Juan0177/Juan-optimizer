@@ -1,5 +1,6 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { teamOptWeaponCandidates } from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSlotKey,
   CharacterKey,
@@ -9,6 +10,7 @@ import {
   allArtifactSlotKeys,
   artSlotMainKeys,
 } from '@genshin-optimizer/gi/consts'
+import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { evaluateNodes } from './evaluate'
 import type { PoolOwners, TeamOptPoolCauses } from './poolCauses'
 import {
@@ -48,12 +50,11 @@ export function createRunFailures(
   setup: TeamSetup,
   {
     ceilingsIn,
-    minimumNotes,
     minimumsIn,
     outsideSetRules,
   }: Pick<
     ReturnType<typeof createTeamSteps>,
-    'ceilingsIn' | 'minimumNotes' | 'minimumsIn' | 'outsideSetRules'
+    'ceilingsIn' | 'minimumsIn' | 'outsideSetRules'
   >,
   {
     database,
@@ -153,18 +154,62 @@ export function createRunFailures(
     return slots
   }
 
+  /** A member's minimums with each weapon it may take (its own alone: `weapon` is absent) */
+  const minimumsByWeapon = (
+    s: TeamState,
+    member: TeamOptMember
+  ): {
+    weapon?: ICachedWeapon
+    minimums: ReturnType<typeof minimumsIn>
+  }[] => {
+    const { characterKey, weaponId } = member
+    const weapons = teamOpt.optimizeWeapons
+      ? teamOptWeaponCandidates(
+          database,
+          member,
+          s.weaponIds[characterKey] ?? weaponId,
+          teamOpt,
+          teamLocations,
+          new Set()
+        )
+      : []
+    return weapons.length
+      ? weapons.map((weapon) => ({
+          weapon,
+          minimums: minimumsIn(s, characterKey, weapon),
+        }))
+      : [{ minimums: minimumsIn(s, characterKey) }]
+  }
+  /** Of those weapons, the one its minimums come closest to being met with, in `arts` */
+  const nearestWeapon = (
+    s: TeamState,
+    member: TeamOptMember,
+    arts: readonly ICachedArtifact[]
+  ) => {
+    if (!teamOpt.optimizeWeapons) return undefined
+    let nearest: { weapon?: ICachedWeapon; by: number } | undefined
+    for (const { weapon, minimums } of minimumsByWeapon(s, member)) {
+      const { most } = ceilingsIn(minimums, arts)
+      const by = Math.min(...minimums.map(({ min }, j) => most[j] / min))
+      if (!nearest || by > nearest.by) nearest = { weapon, by }
+    }
+    return nearest?.weapon
+  }
+
   /**
-   * Of `outside` (members left outside their set rules in `s`), those whose minimums no build within
-   * their set rules meets, among the pieces they may use but the kept members': each minimum such a
-   * build misses, at the most one reaches (the others aside; when each is in reach alone but not all
-   * at once, the ones the best build within them misses), under the member whose minimum it is (a
-   * teammate's its build moves, as a share of its stats). Not a member some build within its set
-   * rules meets its minimums with (the others hold those pieces), nor one whose sets no build keeps
-   * to at all: its set rules are what stops it.
+   * Of `who` (members left outside their set rules or below their minimums in `s`), those whose
+   * minimums no build within their set rules meets, among the pieces they may use but the kept
+   * members' (`beside`: but every other member's): each minimum such a build misses, at the most one
+   * reaches (the others aside; when each is in reach alone but not all at once, the ones the best
+   * build within them misses), under the member whose minimum it is (a teammate's its build moves, as
+   * a share of its stats). Not a member some build within its set rules meets its minimums with (the
+   * others hold those pieces), nor one whose sets no build keeps to at all: its set rules are what
+   * stops it.
    */
   const setRuleShortfalls = async (
     s: TeamState,
-    outside: readonly TeamOptMember[]
+    who: readonly TeamOptMember[],
+    beside = false
   ) => {
     const shortfalls: Shortfalls = {}
     const search = async (input: TeamOptSolveInput) => {
@@ -173,29 +218,29 @@ export function createRunFailures(
       if (isCancelled()) throw new TeamOptCancelled()
       return found
     }
-    for (const member of outside) {
+    for (const member of who) {
       const { characterKey } = member
       const optConfig = optConfigs[characterKey]
-      const problem = optConfig && problemIn(s, characterKey)
-      if (!optConfig || !problem?.constraints.length) continue
+      if (!optConfig) continue
+      const arts = teamOptPool(
+        allArts,
+        member,
+        optConfig,
+        teamOpt,
+        teamLocations,
+        heldIn(s, member, beside)
+      )
+      const problem = problemIn(s, characterKey, nearestWeapon(s, member, arts))
+      if (!problem?.constraints.length) continue
       const input: TeamOptSolveInput = {
         characterKey,
-        arts: teamOptPool(
-          allArts,
-          member,
-          optConfig,
-          teamOpt,
-          teamLocations,
-          heldIn(s, member, false)
-        ),
+        arts,
         objective: problem.objective,
         constraints: problem.constraints,
         exclusion: optConfig.artSetExclusion,
         mainStatAssumptionLevel,
       }
       if (await search(input)) continue
-      const best = await search({ ...input, constraints: [] })
-      if (!best) continue
       const missed: [CharacterKey, TeamOptShortfall][] = []
       for (const {
         characterKey: of,
@@ -212,6 +257,8 @@ export function createRunFailures(
           missed.push([of, { path, min, value: most.value }])
       }
       if (!missed.length) {
+        const best = await search({ ...input, constraints: [] })
+        if (!best) continue
         const values = evaluateNodes(
           problem.constraints.map(({ value }) => value),
           best.artifactIds.map((id) => database.arts.get(id)).filter(notEmpty),
@@ -305,7 +352,7 @@ export function createRunFailures(
 
   /**
    * What more pieces do for the minimums `shortfalls` misses: a change counts where they may then be
-   * reached (every stat at its best in each slot), not that a build does
+   * reached (every stat at its best in each slot, a weapon the member may take), not that a build does
    */
   const minimumsPool = (
     s: TeamState,
@@ -314,31 +361,25 @@ export function createRunFailures(
     const who = order.filter((m) => shortfalls[m.characterKey]?.length)
     const team = owners(who)
     const missed = who.map((member) => {
-      const { characterKey } = member
-      const minimums = minimumsIn(s, characterKey)
-      const now = poolWith(team, member, teamOpt)
-      const { most } = ceilingsIn(minimums, now)
-      return { member, minimums, most, size: now.length }
+      const paths = new Set(
+        shortfalls[member.characterKey]?.map(({ path }) => path.join('.'))
+      )
+      return {
+        member,
+        size: poolWith(team, member, teamOpt).length,
+        ways: minimumsByWeapon(s, member).map(({ minimums }) =>
+          minimums.filter(({ path }) => path && paths.has(path.join('.')))
+        ),
+      }
     })
     return {
       ...leftOut(team, teamOpt, () => true),
       waysOut: poolWaysOut(teamOpt, (changed) =>
-        missed.every(({ member, minimums, most, size }) => {
+        missed.every(({ member, size, ways }) => {
           const pool = poolWith(team, member, changed)
-          if (pool.length <= size) return false
-          const { most: then } = ceilingsIn(minimums, pool)
-          return (shortfalls[member.characterKey] ?? []).every(
-            ({ path, min, value }) => {
-              const j = minimums.findIndex(
-                (m) => m.path?.join('.') === path.join('.')
-              )
-              // (`value` is the most with the weapon nearest to it: that much more with these)
-              return (
-                j < 0 ||
-                Math.max(then[j], value + then[j] - most[j]) >=
-                  min - Math.abs(min) * MIN_GAIN
-              )
-            }
+          return (
+            pool.length > size &&
+            ways.some((minimums) => ceilingsIn(minimums, pool).reachable)
           )
         })
       ),
@@ -418,31 +459,34 @@ export function createRunFailures(
 
   /**
    * What the search left is no result with a member below its minimums: the run stops, saying how far
-   * each one is (the most a build of its pieces reaches, when that falls short too; else what the run
-   * left it with). So is one left in a build outside its set rules as no build within them meets its
-   * minimums (or a teammate's its build moves): how far the best one within them is. Either way, and
-   * when set rules stop it, the kept members below their own minimums are named too.
+   * each one is (the most a build of its pieces reaches, when that falls short too; else the most one
+   * of those the others leave does). So is one left in a build outside its set rules as no build
+   * within them meets its minimums (or a teammate's its build moves): how far the best one within them
+   * is. Either way, and when set rules stop it, the kept members below their own minimums are named
+   * too.
    */
   const stopWithoutResult = async (s: TeamState, after: TeamOptEvaluation) => {
     const outside = outsideSetRules(s)
-    const withinSetRules = await setRuleShortfalls(s, outside)
+    const below = order.filter(
+      (m) => !outside.includes(m) && after.unmet[m.characterKey]?.length
+    )
+    const reached = await setRuleShortfalls(s, [...outside, ...below])
+    const beside = await setRuleShortfalls(
+      s,
+      below.filter((m) => !reached[m.characterKey]),
+      true
+    )
     const belowMinimums = members.filter(
       (m) =>
-        withinSetRules[m.characterKey] ||
+        reached[m.characterKey] ||
         (order.includes(m) && after.unmet[m.characterKey]?.length)
     )
-    const kept = keptBelow(after, withinSetRules)
+    const kept = keptBelow(after, reached)
     if (belowMinimums.length) {
       const shortfalls: Shortfalls = Object.fromEntries(
-        belowMinimums.map(({ characterKey }) => [
-          characterKey,
-          withinSetRules[characterKey] ??
-            (after.shortfalls?.[characterKey] ?? []).map((shortfall) => {
-              const note = minimumNotes
-                .get(characterKey)
-                ?.get(shortfall.path.join('.'))
-              return note && note.value < note.min ? note : shortfall
-            }),
+        belowMinimums.map(({ characterKey: k }) => [
+          k,
+          reached[k] ?? beside[k] ?? after.shortfalls?.[k] ?? [],
         ])
       )
       throw new TeamOptRequirementsUnmet(

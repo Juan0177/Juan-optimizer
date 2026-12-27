@@ -7,13 +7,21 @@ import type {
 import { attackSegments } from './attackSegments'
 import type { BuffRef } from './members'
 import { buffRefKey, buffStateKey } from './members'
+import { isInField, rotationField, TEAM_BUFF_INSIDE } from './polestarField'
+import type { Votes } from './votes'
+import { mostOf, sharesOf, vote } from './votes'
 
 /** What a member's hits meet in the saved rotation (`memberRotation`) */
 export interface MemberRotation {
-  /** Each buff the rotation times, in the state most of them have it in ('' = off) */
+  /**
+   * Each buff the rotation times in the state that stands for them ('' = off, `mostOf`). A Polestar
+   * Field is on or off as a whole
+   */
   states: readonly (TeamOptBuffState & {
     /** The part of the hits that have it so (0 to 1) */
     share: number
+    /** The part that has it on, where the state is only close to the average of theirs */
+    on?: number
   })[]
   /** Who is on the field for most of them (undefined: the team's default) */
   onField: CharacterKey | undefined
@@ -51,22 +59,37 @@ function readRotation(
   rotationBuffs: readonly BuffRef[],
   characterKey: CharacterKey
 ): MemberRotation {
-  const own = attacks[characterKey]?.filter(({ hits }) => hits > 0)
-  const rows = own?.length
-    ? own
-    : Object.values(attacks).flatMap(
-        (list) => list?.filter(({ hits }) => hits > 0) ?? []
-      )
+  const members = Object.keys(attacks) as CharacterKey[]
+  const own = attacks[characterKey]?.some(({ hits }) => hits > 0)
+  const rows = (own ? [characterKey] : members).flatMap((attacker) =>
+    (attacks[attacker] ?? [])
+      .filter(({ hits }) => hits > 0)
+      .map((attack) => ({ attacker, attack }))
+  )
   const timed = new Set(rotationBuffs.map(buffRefKey))
   const refs = new Map<string, BuffRef>(
     rotationBuffs.map((ref) => [buffRefKey(ref), ref])
   )
-  const states = new Map<string, Map<string, number>>()
-  const fields = new Map<CharacterKey, number>()
-  for (const attack of rows) {
-    const cast = own?.length ? castSnapshot(attack, characterKey) : undefined
+  const field = rotationField(rotationBuffs, members)
+  for (const { ref } of field.inside) {
+    const key = buffRefKey(ref)
+    timed.add(key)
+    if (!refs.has(key)) refs.set(key, ref)
+  }
+  const states = new Map<string, Votes>()
+  const count = (key: string, value: string, hits: number) => {
+    let votes = states.get(key)
+    if (!votes) states.set(key, (votes = new Map()))
+    vote(votes, value, hits)
+  }
+  /** The states of the hits in a Polestar Field, or in the Radiance that outlasts it by 2 s */
+  const inField: { now: ReadonlyMap<string, string>; hits: number }[] = []
+  const fields: Votes<CharacterKey> = new Map()
+  let all = 0
+  for (const { attacker, attack } of rows) {
+    const cast = own ? castSnapshot(attack, characterKey) : undefined
     const onField = cast?.onField ?? attack.onField
-    if (onField) addTo(fields, onField, attack.hits)
+    if (onField) vote(fields, onField, attack.hits)
     const values = new Map<string, string>()
     for (const s of [...(attack.states ?? []), ...(cast?.states ?? [])])
       if (s.value) values.set(buffRefKey(s), s.value)
@@ -87,22 +110,54 @@ function readRotation(
         const state = buffStateKey(ref)
         if (!now.get(state)) now.set(state, value)
       }
-      for (const [key, value] of now) {
-        let weights = states.get(key)
-        if (!weights) states.set(key, (weights = new Map()))
-        addTo(weights, value, hits)
+      if (isInField(field, now, attacker)) {
+        for (const { key, value } of field.inside)
+          if (!now.get(key)) now.set(key, value)
+        inField.push({ now, hits })
       }
+      for (const [key, value] of now) count(key, value, hits)
+      all += hits
     }
   }
+
+  const values = new Map(
+    [...states].map(([key, votes]) => [key, mostOf(votes)])
+  )
+  // (the field is there with all it has or not at all: where the character has a state for being
+  // inside, by that)
+  const says = field.inside.find(({ ref }) => ref.owner === characterKey)
+  const fieldHits = inField.reduce((sum, { hits }) => sum + hits, 0)
+  if (says ? values.get(says.key) === says.value : 2 * fieldHits >= all) {
+    for (const key of field.own) {
+      const votes: Votes = new Map()
+      for (const { now, hits } of inField) vote(votes, now.get(key) ?? '', hits)
+      values.set(key, mostOf(votes))
+    }
+    for (const { key, value } of field.inside)
+      if (!values.get(key)) values.set(key, value)
+  } else
+    for (const { ref, key, value } of field.inside)
+      if (values.get(key) === value && !TEAM_BUFF_INSIDE.has(ref.owner))
+        values.set(key, '')
+
   const listed = new Set<string>()
   return {
     states: [...refs.values()].flatMap((ref) => {
       const key = buffStateKey(ref)
-      const most = listed.has(key) ? undefined : mostOf(states.get(key))
+      const votes = states.get(key)
+      if (!votes || listed.has(key)) return []
       listed.add(key)
-      return most ? [{ owner: ref.owner, path: [...ref.path], ...most }] : []
+      const value = values.get(key) ?? ''
+      return [
+        {
+          owner: ref.owner,
+          path: [...ref.path],
+          value,
+          ...sharesOf(votes, value),
+        },
+      ]
     }),
-    onField: mostOf(fields)?.value,
+    onField: mostOf(fields) || undefined,
   }
 }
 
@@ -113,16 +168,3 @@ const castSnapshot = (attack: TeamOptAttack, characterKey: CharacterKey) =>
       s.path[0] === 'total' &&
       (!s.characterKey || s.characterKey === characterKey)
   )
-
-const addTo = <T>(weights: Map<T, number>, value: T, hits: number) =>
-  weights.set(value, (weights.get(value) ?? 0) + hits)
-
-function mostOf<T>(weights: ReadonlyMap<T, number> | undefined) {
-  let most: [T, number] | undefined
-  let total = 0
-  for (const entry of weights ?? []) {
-    total += entry[1]
-    if (!most || entry[1] > most[1]) most = entry
-  }
-  return most && { value: most[0], share: most[1] / total }
-}

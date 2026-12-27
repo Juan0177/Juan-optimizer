@@ -62,9 +62,6 @@ const jeanNormals: NormalHit[] = [
 /** Gale Blade held for this long (frames) when the rotation says hE: gcsim's C1 needs 1 s */
 const HOLD = 60
 
-/** Particles reach the party 100 frames after the hit that makes them (gcsim's ParticleDelay) */
-const PARTICLE_DELAY = 100
-
 interface JeanState {
   /** A1's heal chance accumulated over her Normal Attack hits (the expected heals) */
   a1Chance: number
@@ -160,7 +157,7 @@ export const kit = defineKit({
           label: hold ? 'Gale Blade (held)' : 'Gale Blade',
         })
         // its particles: 2, and 1 more two times in three
-        ctx.hit(hitmark + PARTICLE_DELAY, {
+        ctx.hit(hitmark + ctx.particleDelay('Jean'), {
           path: ['_particle', 'anemo'],
           tag: 'other',
           element: 'anemo',

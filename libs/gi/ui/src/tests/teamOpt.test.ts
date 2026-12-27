@@ -3192,14 +3192,15 @@ describe('team optimize', () => {
 describe('teamOptRunGear', () => {
   it('gives each optimized member the sets its pool can wear four of, and the weapons it may take', () => {
     const { database, teamId, ayakaId, ids } = setup()
-    database.weapons.new({
-      key: 'FavoniusSword',
-      level: 90,
-      ascension: 6,
-      refinement: 1,
-      location: '',
-      lock: false,
-    })
+    for (const refinement of [1, 3])
+      database.weapons.new({
+        key: 'FavoniusSword',
+        level: refinement === 1 ? 90 : 80,
+        ascension: 6,
+        refinement,
+        location: '',
+        lock: false,
+      } as const)
     database.optConfigs.set(database.teamChars.get(ayakaId)!.optConfigId, {
       artSetExclusion: { BlizzardStrayer: [4] },
     })
@@ -3215,7 +3216,7 @@ describe('teamOptRunGear', () => {
     const run = teamOptRunGear(database, teamId, base, gear)
     expect(run[ayaka]).toEqual({
       sets: { NoblesseOblige: 5 },
-      candidates: { sets: ['NoblesseOblige'], weapons: [] },
+      candidates: { sets: ['NoblesseOblige'], weapons: [], refinements: {} },
     })
     expect([...run[shenhe]!.candidates!.sets!].sort()).toEqual([
       'BlizzardStrayer',
@@ -3232,6 +3233,11 @@ describe('teamOptRunGear', () => {
       'FavoniusSword',
       'MistsplitterReforged',
     ])
+    // (each timed at the highest refinement there is of it)
+    expect(kept[ayaka]!.candidates!.refinements).toEqual({
+      FavoniusSword: 3,
+      MistsplitterReforged: 1,
+    })
   })
 })
 

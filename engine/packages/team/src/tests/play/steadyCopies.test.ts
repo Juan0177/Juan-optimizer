@@ -152,7 +152,10 @@ it('round-trips legacy character edits, per-swing hitlag and travel and ignores 
       normal1: { frames: 51, hitDelay: 4, framesInto: { dash: 34 } },
       'normal3@honor': { hitlag: { '0.0': 0, '1.1': 4 } },
     },
-    Vodyanitsa: { 'charged@afterE': { travel: 5 } },
+    Vodyanitsa: {
+      'charged@afterE': { travel: 5 },
+      particles: { travel: 77 },
+    },
   }
   expect(parseFrameData(JSON.stringify(data))).toEqual(data)
   expect(
@@ -164,6 +167,7 @@ it('round-trips legacy character edits, per-swing hitlag and travel and ignores 
             frames: 41,
             hitlag: { '0.0': 80, '3.0': '3', wrong: 1 },
           },
+          particles: { frames: 20, travel: 601 },
         },
       })
     )

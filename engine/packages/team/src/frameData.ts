@@ -3,6 +3,7 @@ import type {
   FrameData,
   FrameKind,
 } from '@genshin-optimizer/engine/sim'
+import { PARTICLE_ROW } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -57,6 +58,12 @@ export function parseFrameData(raw: string | null): FrameData {
   for (const [member, rows] of Object.entries(data)) {
     if (!/^[A-Z][a-zA-Z0-9]*$/.test(member) || !record(rows)) continue
     for (const [key, row] of Object.entries(rows)) {
+      if (key === PARTICLE_ROW) {
+        const travel = readEdit(row)?.travel
+        if (travel !== undefined)
+          (out[member as CharacterKey] ??= {})[key] = { travel }
+        continue
+      }
       if (
         !/^(skill(Hold)?|burst|normal\d+|charged|dash|jump|plunge)(@[\w-]+)?(:[\w-]+)?$/.test(
           key

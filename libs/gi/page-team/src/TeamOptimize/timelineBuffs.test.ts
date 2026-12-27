@@ -196,12 +196,12 @@ describe('linkedFields', () => {
 
   it('puts a section that reads an unlock switch and a buff under the buff only', () => {
     const sections = [
-      toggle('lockQuest'),
+      toggle('lockHomework'),
       toggle('inBurst', 'burst'),
-      shownWith('c4', 'lockQuest', 'inBurst'),
+      shownWith('c4', 'lockHomework', 'inBurst'),
     ]
     expect(keys(sections, 'inBurst')).toBe(1)
-    expect(keys(sections, 'lockQuest')).toBe(0)
+    expect(keys(sections, 'lockHomework')).toBe(0)
   })
 
   it('puts a section that reads two buffs under the one just before it in its talent', () => {

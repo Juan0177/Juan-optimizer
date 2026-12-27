@@ -246,6 +246,8 @@ export const kit = defineKit({
       ? { key: 'flamestrider', label, mode: 'Flamestrider' }
       : undefined
   },
+  // (her Flamestrider's finisher)
+  chargeLetGo: (_s: MavuikaState, action) => !!action.final,
   staminaCost(ctx, state: MavuikaState, action) {
     const s = { ...state }
     settle(s, clock(ctx), ctx.constellation('Mavuika'))

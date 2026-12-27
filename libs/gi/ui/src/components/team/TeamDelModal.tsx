@@ -105,8 +105,8 @@ export function TeamDelModal({
             )}
           >
             {t('teamDelModal.versions', {
-              defaultValue_one: 'Delete its version too',
-              defaultValue_other: 'Delete its {{count}} versions too',
+              defaultValue_one: 'Delete its variant too',
+              defaultValue_other: 'Delete its {{count}} variants too',
               count: versionIds.length,
             })}
           </Also>

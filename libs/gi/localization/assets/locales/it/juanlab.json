@@ -140,6 +140,88 @@
     },
     "entries": [
       {
+        "date": "2026-12-27",
+        "title": "Aggiornamento a Stellar Optimizer 1.126.0",
+        "summary": "Scenari dei Tripudi rifatti da zero, livello di abilità del giocatore più realistico, tempo di volo delle particelle impostabile, buff impostati a mano validi in tutte le pagine di un personaggio e Ottimizza squadra molto più veloce.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Scenari dei Tripudi** rifatti: mostrano ogni quanto ogni personaggio dovrebbe usare il suo Tripudio (ogni rotazione, ogni 2ª, ogni 3ª o mai) e le combinazioni che possono essere ancora migliori. Ogni modo ha build sue con la Ricarica di energia che gli serve; usandone uno con le sue build la scheda mostra lo stesso DPS.",
+              "Gli Scenari dei Tripudi mostrano anche in quali rotazioni si usa ogni Tripudio e cosa cambia nelle build e nella rotazione; si può scegliere cosa giocare al posto di un Tripudio o confrontare un'altra rotazione tua.",
+              "Il **livello di abilità** mostra quanto dura la rotazione a Pro, Normale e Casual, per scegliere il tempo più vicino al tuo, e dice quali azioni non ci stanno più perché una postura o un Tripudio finisce prima.",
+              "Nei **Dati dei frame** c'è il **tempo di volo delle particelle**, per tutti o per un membro: la Ricarica di energia che serve, KQM Theorycrafting, Ottimizza squadra e la ricerca delle rotazioni lo seguono (resta a 100 frame finché non lo cambi)."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Ottimizza squadra** è molto più veloce, soprattutto quando sceglie anche le armi, e trova le stesse build di prima.",
+              "Normale e Casual sono più vicini a come si preme davvero (gli attacchi restano in tempo, abilità, Tripudi, scatti e cambi arrivano qualche frame dopo) e ciò che arriva troppo tardi viene saltato; Cerca rotazioni a questi livelli trova rotazioni giocabili a quel ritmo. Pro resta com'era.",
+              "I **buff impostati a mano** (in Buff della squadra o con gli interruttori della scheda Squadra) valgono in tutte le pagine di un personaggio, e Panoramica e Talenti dicono quali buff hanno i loro numeri, con Cambia i buff accanto.",
+              "Un buff che hanno solo alcuni colpi dice per quanti è attivo; il **Campo della Stella polare** vale per tutta la squadra. Migliora ha i Buff della squadra tra le opzioni.",
+              "Gli Scenari dei Tripudi non richiedono più una run, si possono fermare e riprendere, tengono i risultati alla chiusura e si adattano ai telefoni; una rotazione cambiata da loro tiene note, a capo e frame impostati a mano.",
+              "Nelle immagini da condividere il Regno oscuro è una piccola nota e non ci sono più il livello di abilità e il cambio finale verso il primo personaggio."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Cerca rotazioni funziona per un DPS principale la cui Abilità attacca da sola mentre resta in campo.",
+              "Le varianti di squadra restano aggiornate quando l'originale riceve la sua prima rotazione, e Ferma tiene la rotazione migliore trovata fino a quel momento.",
+              "I Buff della squadra non saltano più alcuni buff dei personaggi (come stare nel Campo della Stella polare); le note della rotazione dicono di quanto si è arrivati tardi per un'evocazione scaduta; senza build con abbastanza ER il messaggio dice il massimo che una tua build può avere."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "La **vista Dettagliata** e il danno per rotazione delle varianti restano in tutte le immagini da condividere.",
+              "I secondi negli avvisi di attesa della rotazione restano scritti nella lingua del sito.",
+              "109 nuovi testi tradotti in italiano (Scenari dei Tripudi, tempo di volo delle particelle, livello di abilità, buff impostati a mano)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27",
+        "title": "Aggiornamento a Stellar Optimizer 1.121.1",
+        "summary": "Nuove immagini da condividere con impaginazione e colori a scelta, varianti di squadra che trovano da sole le loro rotazioni e ricerche delle rotazioni più veloci.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Immagini da condividere**: per le immagini della squadra e delle varianti si scelgono separatamente impaginazione e colori, il nome della squadra si può mostrare o no, le note si possono modificare prima di creare l'immagine e c'è il nome del Regno oscuro. Nei grafici di armi e set qualsiasi arma o set può essere il 100%.",
+              "Le immagini con molte varianti mantengono la loro forma (più colonne, la tabella continua in una seconda), lo zoom è nella barra del titolo della finestra e un'immagine resta sotto gli 8 megapixel, così il file sta nei 5 MB di X. Torna anche l'impaginazione semplice di prima delle varianti, accanto alle nuove.",
+              "Le **varianti di squadra** trovano da sole le loro rotazioni migliori, una o tutte, in un pannello più chiaro che continua mentre lavori."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Cerca rotazioni** è più veloce: elenca le rotazioni con build rapide e la scheda KQM le completa, e prova una volta sola quello che si gioca allo stesso modo comunque sia scritto.",
+              "Le versioni KQM di una squadra si chiamano ovunque **varianti**."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Le immagini e le tabelle comprendono anche la prima rotazione.",
+              "Una squadra eseguita dall'elenco delle varianti resta aggiornata quando si apre la sua pagina.",
+              "Il danno Stellare torna nelle pagine di Sandrone e di Odette."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Tieni fisso il gear dei compagni** resta nel nuovo pannello delle varianti, con la sua etichetta nell'elenco.",
+              "La **vista Dettagliata** (Normale/Dettagliata) arriva in tutte le nuove impaginazioni, per la squadra e per le varianti: sotto il corpo dell'immagine le statistiche principali dei manufatti e le statistiche fuori combattimento di ogni membro, nei colori scelti. Nelle immagini delle varianti torna il **danno per rotazione** accanto al DPS.",
+              "I numeri nelle immagini (danno, DPS, secondi) sono scritti nella lingua del sito, e le card dei team migliori mantengono i loro temi.",
+              "84 nuovi testi tradotti in italiano, e \"versioni\" diventa \"varianti\" nei testi italiani (35 aggiornati)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-26",
         "title": "Regno oscuro: ulti più realistiche e prime rotazioni di KeqingMains",
         "summary": "Chi è solo un po’ sotto di Energia non salta più le ulti, e ogni team parte con la prima rotazione più veloce.",

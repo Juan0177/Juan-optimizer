@@ -385,7 +385,7 @@ function savedRotationPlayback(
 }
 
 /** The members' names as the parser matches them (any language) */
-export function useMemberNames(members: TeamOptMember[]) {
+export function useMemberNames(members: readonly TeamOptMember[]) {
   const { i18n } = useTranslation('charNames_gen')
   const { gender } = useDBMeta()
   const rosterKey = members.map((m) => m.characterKey).join(',')
@@ -1014,7 +1014,7 @@ export function applyWritten({
     Opener: opener,
     Timing: JSON.stringify(timing),
     Cons: JSON.stringify(constellations),
-    Members: kqm ? null : membersPrint(database, teamId),
+    Members: kqm ? null : membersPrint(database, teamId, timing),
     Cadence: cadencePrint(
       playedCadence ?? tabBurstEvery(database, teamId, kqm)
     ),

@@ -39,9 +39,6 @@ export interface SimLive {
   currentAction:
     | {
         actor: CharacterKey
-        kind: RotationAction['kind']
-        /** The actor's own action before it, when it played one just before */
-        before?: RotationAction['kind']
         start: number
         trace?: SimContext['frameTrace']
         /** A written wait after it: when it began */
@@ -74,6 +71,8 @@ export interface SimLive {
   processingT: number | undefined
   /** Frames until the press of a grouped string whose hits are being scheduled (`queueFrom`) */
   queueDelay: number
+  /** Frames the current action was pressed late (`SimContext.late`) */
+  late: number
   /** How long triggered hitlag has held the actions on the field so far */
   held: number
 }
@@ -129,6 +128,7 @@ export function createSimTimeline({
     resourcePolling: true,
     processingT: undefined,
     queueDelay: 0,
+    late: 0,
     held: 0,
   }
   const notes = new Set<string>()

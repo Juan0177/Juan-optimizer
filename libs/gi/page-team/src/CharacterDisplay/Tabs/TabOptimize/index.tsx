@@ -483,10 +483,7 @@ export default function TabBuild() {
         teamId,
         teamCharId,
         mainStatAssumptionLevel,
-        [],
-        undefined,
-        undefined,
-        true
+        []
       )
       if (!teamData) return
       const workerData = uiDataForTeam(

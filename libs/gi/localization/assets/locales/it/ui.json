@@ -392,7 +392,12 @@
     "neon": "Neon",
     "lantern": "Lanterna",
     "breeze": "Brezza",
-    "label": "Tema"
+    "label": "Tema",
+    "elementDark": "Elemento, scuro",
+    "elementLight": "Elemento, chiaro",
+    "forest": "Foresta",
+    "lavender": "Lavanda",
+    "snow": "Neve"
   },
   "frameDataCredit": "Frame: <gcsim>gcsim</gcsim>/<kqmsim>kqmsim</kqmsim>",
   "teammateBadge": {
@@ -423,5 +428,24 @@
   "statsUnchanged": "Nessuna statistica cambia",
   "swap": {
     "current": "Ora"
+  },
+  "sharePicture": {
+    "colors": "Colori",
+    "layout": "Impaginazione",
+    "layouts": {
+      "board": "Tabellone",
+      "cards": "Schede",
+      "compact": "Compatta",
+      "lineup": "Formazione",
+      "ranking": "Classifica",
+      "rows": "Righe",
+      "sheet": "Tabella",
+      "simple": "Semplice",
+      "spotlight": "In primo piano"
+    },
+    "name": "Nome della squadra",
+    "notes": "Note",
+    "notesNone": "Nessuna nell'immagine",
+    "notesReset": "Torna alle note automatiche"
   }
 }
