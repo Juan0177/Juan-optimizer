@@ -20,7 +20,6 @@ import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import type { Data } from '@genshin-optimizer/gi/wr'
 import { getBuildTcArtifactData } from '@genshin-optimizer/gi/wr'
 import { useContext, useDeferredValue, useEffect, useMemo } from 'react'
-import { BuffsByHandContext } from '../context'
 import type { TeamData } from '../type/TeamData'
 import { followMemberPages, memberPageOf } from './memberPage'
 
@@ -38,14 +37,12 @@ export function useTeamData(
 ): TeamData | undefined {
   const { teamId, teamCharId: overrideTeamCharId } =
     useContext(TeamCharacterContext)
-  const byHand = useContext(BuffsByHandContext)
   return useTeamDataNoContext(
     teamId,
     overrideTeamCharId,
     mainStatAssumptionLevel,
     overrideArt,
-    overrideWeapon,
-    byHand
+    overrideWeapon
   )
 }
 export function useTeamDataNoContext(
@@ -53,9 +50,7 @@ export function useTeamDataNoContext(
   overrideTeamCharId: string,
   mainStatAssumptionLevel = 0,
   overrideArt?: ICachedArtifact[] | Data,
-  overrideWeapon?: ICachedWeapon,
-  /** With the buffs set by hand for that member's Optimize tab */
-  byHand = false
+  overrideWeapon?: ICachedWeapon
 ): TeamData | undefined {
   const database = useDatabase()
   const [dbDirty, setDbDirty] = useForceUpdate()
@@ -74,9 +69,7 @@ export function useTeamDataNoContext(
         overrideTeamCharId,
         mainStatAssumptionLevel,
         overrideArt,
-        overrideWeapon,
-        undefined,
-        byHand
+        overrideWeapon
       ),
     [
       dbDirtyDeferred,
@@ -87,7 +80,6 @@ export function useTeamDataNoContext(
       overrideTeamCharId,
       overrideArt,
       overrideWeapon,
-      byHand,
     ]
   )
 
@@ -109,9 +101,7 @@ export function useTeamDataNoContext(
         buffsByHand: _buffsByHand,
         ...data
       } = database.teams.get(teamId) ?? {}
-      const page =
-        openKey &&
-        memberPageOf(database, teamId, openKey, byHand ? undefined : [])
+      const page = openKey && memberPageOf(database, teamId, openKey)
       return JSON.stringify([
         data,
         page && [page.conditionals, page.teamConditional, page.onField],
@@ -131,7 +121,7 @@ export function useTeamDataNoContext(
     return () => {
       for (const stop of unfollow) stop()
     }
-  }, [teamId, overrideTeamCharId, byHand, setDbDirty, database])
+  }, [teamId, overrideTeamCharId, setDbDirty, database])
 
   useEffect(() => {
     if (!dbDirty) return () => {}
@@ -173,7 +163,8 @@ export function getTeamDataCalc(
   overrideArt?: ICachedArtifact[] | Data,
   overrideWeapon?: ICachedWeapon,
   overrideChar?: Omit<ICharacter, 'key'>,
-  byHand = false
+  /** With the buffs set by hand for that member's pages */
+  byHand = true
 ): TeamData | undefined {
   const bundle = getTeamData(
     database,
@@ -206,7 +197,7 @@ export function getTeamData(
   overrideArt?: ICachedArtifact[] | Data,
   overrideWeapon?: ICachedWeapon,
   overrideChar?: Omit<ICharacter, 'key'>,
-  byHand = false
+  byHand = true
 ): TeamDataBundle | undefined {
   if (!teamId) return undefined
   const team = database.teams.get(teamId)

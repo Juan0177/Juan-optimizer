@@ -110,10 +110,19 @@ export function progressReports(
 
 export class TeamOptWorkerUnavailable extends Error {}
 
-/** Keep one finished worker warm across consecutive runs (memo, GPU device, pipelines, solver pool). */
+/** Finished workers stay warm for the next runs (memo, GPU device, pipelines, solver pool) */
 const IDLE_WORKER_MS = 120_000
-let pooledWorker: Worker | undefined
-let pooledTimer: ReturnType<typeof setTimeout> | undefined
+const warmWorkers: Worker[] = []
+let mostWarm = 1
+let warmTimer: ReturnType<typeof setTimeout> | undefined
+/** How many stay warm: as many as there are runs at once */
+export function keepTeamOptWorkers(count: number) {
+  mostWarm = count
+  endWarmWorkers(count)
+}
+function endWarmWorkers(left = 0) {
+  while (warmWorkers.length > left) warmWorkers.shift()?.terminate()
+}
 /** Gives back the worker that works out picks, when it has nothing to do (`pickClient`) */
 let lentWorker: (() => Worker | undefined) | undefined
 export function lendWorker(giveBack: typeof lentWorker) {
@@ -122,13 +131,9 @@ export function lendWorker(giveBack: typeof lentWorker) {
 
 /** The warm worker, else a new one (`forPick`: the one of the picks is asking) */
 export function takeWorker(forPick = false): Worker {
-  clearTimeout(pooledTimer)
-  pooledTimer = undefined
-  if (pooledWorker) {
-    const w = pooledWorker
-    pooledWorker = undefined
-    return w
-  }
+  clearTimeout(warmTimer)
+  const warm = warmWorkers.pop()
+  if (warm) return warm
   const lent = forPick ? undefined : lentWorker?.()
   if (lent) return lent
   // @ts-expect-error TS1470: the app's bundler loads this library as a module.
@@ -141,23 +146,17 @@ export function releaseWorker(worker: Worker) {
   worker.onmessage = null
   worker.onerror = null
   worker.onmessageerror = null
-  if (pooledWorker) pooledWorker.terminate()
-  pooledWorker = worker
-  clearTimeout(pooledTimer)
-  pooledTimer = setTimeout(() => {
-    pooledWorker?.terminate()
-    pooledWorker = undefined
-    pooledTimer = undefined
-  }, IDLE_WORKER_MS)
+  warmWorkers.push(worker)
+  endWarmWorkers(mostWarm)
+  clearTimeout(warmTimer)
+  warmTimer = setTimeout(endWarmWorkers, IDLE_WORKER_MS)
 }
 
 /** Drop any pooled worker immediately (used by tests and hot module replacement). */
 export function disposeTeamOptWorkerPool() {
   lentWorker?.()?.terminate()
-  clearTimeout(pooledTimer)
-  pooledTimer = undefined
-  pooledWorker?.terminate()
-  pooledWorker = undefined
+  clearTimeout(warmTimer)
+  endWarmWorkers()
 }
 // @ts-expect-error TS1470: the app's bundler loads this library as a module.
 ;(import.meta as { hot?: { dispose: (cb: () => void) => void } }).hot?.dispose(

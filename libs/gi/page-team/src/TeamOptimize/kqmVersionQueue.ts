@@ -178,7 +178,7 @@ function notify() {
   if (site) save(site.database, jobs)
   emit()
 }
-function showSearch(next: VersionSearchNow | undefined) {
+function showSearch(next: VersionSearchNow) {
   searching = next
   emit()
 }
@@ -263,6 +263,9 @@ async function runSearch(
   } catch (e) {
     if (!(e instanceof NoFirstBuilds)) console.error(e)
   }
+  const wasStopped = own.stopped
+  // (its run is all that is left: Stop ends that at once)
+  own.stopped = true
   if (!own.cancelled) {
     showNow({ ...searching, phase: 'finishing' })
     // (no rotation found, or its settings changed meanwhile: a run says what it has, or why not)
@@ -270,9 +273,8 @@ async function runSearch(
     // (builds found in a hurry: its run goes on from them)
     await kqmRunEnd(database, id)
   }
-  showSearch(undefined)
   if (!found || own.cancelled) return found
-  if (!own.stopped)
+  if (!wasStopped)
     extraSeconds = Math.max(2, (Date.now() - began) / 1000 - search.seconds)
   const { rotation } = found
   const ids = [...(before?.ids ?? []), id]
@@ -343,6 +345,7 @@ async function workOff() {
     } catch (e) {
       console.error(e)
     }
+    searching = undefined
     done = [...done, job]
   }
   current = undefined
@@ -385,24 +388,32 @@ export function queueVersionJobs(
   void workOff()
 }
 
+const leaveQueue = (ids: readonly string[]) => {
+  for (let i = queue.length - 1; i >= 0; i--)
+    if (ids.includes(queue[i].id)) queue.splice(i, 1)
+}
+
 /**
- * Stops the versions' work: those waiting, and the one under way. A search that has something ends
- * with that; again, or with nothing found yet, at once.
+ * Stops these teams' work (all of it without `ids`): those waiting, and the one under way. A search
+ * that has something ends with that; again, or with nothing found yet, at once. The others go on.
  */
-export function stopVersionJobs() {
-  queue.length = 0
-  const { phase } = searching ?? {}
-  if ((phase === 'search' || phase === 'starting') && !token.stopped) {
-    token.stopped = true
-    isStopping = true
-  } else cancelCurrent()
+export function stopVersionJobs(
+  ids: readonly string[] = work.jobs.map((job) => job.id)
+) {
+  leaveQueue(ids)
+  if (current && ids.includes(current.id)) {
+    const { phase } = searching ?? {}
+    if (phase && phase !== 'firstBuilds' && !token.stopped) {
+      token.stopped = true
+      isStopping = !queue.length
+    } else cancelCurrent()
+  }
   notify()
 }
 
-/** These teams wait for nothing more (deleted, or taken out by hand); the others go on */
+/** These teams wait for nothing more, and are left as they are (deleted, or changed by hand) */
 export function dropVersionJobs(ids: readonly string[]) {
-  for (let i = queue.length - 1; i >= 0; i--)
-    if (ids.includes(queue[i].id)) queue.splice(i, 1)
+  leaveQueue(ids)
   if (current && ids.includes(current.id)) cancelCurrent()
   notify()
 }

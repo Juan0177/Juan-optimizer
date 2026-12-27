@@ -71,8 +71,6 @@ export type CardOpener = {
 /** Everything a team's picture shows, as plain text and image URLs */
 export type KqmCardData = {
   name: string
-  /** the game mode it was run for, when it is not the usual one ("Stygian Onslaught") */
-  mode?: string
   members: KqmCardMember[]
   /** the team's damage per rotation, and per second when the rotation's length is known */
   total: string

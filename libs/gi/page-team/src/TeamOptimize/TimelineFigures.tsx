@@ -19,7 +19,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { basicStats, resolveInfo } from '@genshin-optimizer/gi/ui'
+import { basicStats, resolveInfo, stateAt } from '@genshin-optimizer/gi/ui'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
 import type { BuffEffect } from './buffs'
@@ -492,7 +492,10 @@ export function useMomentFigures(
           buff.value,
           sheets
         )
-        map.set(momentBuffKey(buff), buffEffects(fields?.[buff.value], target))
+        map.set(
+          momentBuffKey(buff),
+          buffEffects(fields && stateAt(fields, buff.value), target)
+        )
       }
       known.current.map = map
       setEffects(map)

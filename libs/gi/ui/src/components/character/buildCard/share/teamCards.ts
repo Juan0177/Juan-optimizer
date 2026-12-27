@@ -34,7 +34,6 @@ function drawCards(k: ShareKit, s: TeamPictureModel): number {
       k,
       {
         title: s.name,
-        mode: s.mode,
         line: s.line,
         figure: s.figure,
         unit: s.unit,

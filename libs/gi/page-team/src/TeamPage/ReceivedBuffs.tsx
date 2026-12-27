@@ -48,7 +48,7 @@ const amount = (value: number, info: MemberBuff['info']) => {
 
 /**
  * What the team gives a member, with who gives it, folded (`buffs` undefined: being worked out). It
- * is as on the member's own Optimize tab
+ * is as on the member's own pages
  */
 export function ReceivedBuffs({ buffs }: { buffs: MemberBuffs | undefined }) {
   const { t } = useTranslation('page_team')

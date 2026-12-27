@@ -8,6 +8,7 @@ import {
   frameBaseKey,
   frameResult,
   openerActions,
+  PARTICLE_ROW,
   type ParsedRotation,
   playedProfile,
   type SimulationResult,
@@ -56,6 +57,12 @@ const cancels: FrameKind[] = [
   'wait',
 ]
 
+/** A member's edited actions (its particles have a setting of their own) */
+function actionEdits(rows: FrameData[CharacterKey]) {
+  const { [PARTICLE_ROW]: _, ...edits } = rows ?? {}
+  return Object.keys(edits).length ? edits : undefined
+}
+
 export function CharacterFrames({
   member,
   team,
@@ -86,7 +93,8 @@ export function CharacterFrames({
   )
   const [kind, setKind] = useState('')
   const [expandedUses, showUses] = useState<string>()
-  const edits = frameData[member]
+  const rowsOf = frameData[member]
+  const edits = useMemo(() => actionEdits(rowsOf), [rowsOf])
   const defaults = useMemo(
     () =>
       actionFrameProfiles(
@@ -128,9 +136,12 @@ export function CharacterFrames({
     const next = { ...edits }
     if (key && edit && Object.keys(edit).length) next[key] = edit
     else if (key) delete next[key]
-    if (key && Object.keys(next).length) data[member] = next
+    const particles = rowsOf?.[PARTICLE_ROW]
+    const kept = particles && { [PARTICLE_ROW]: particles }
+    if (key && Object.keys(next).length) data[member] = { ...next, ...kept }
     else {
-      delete data[member]
+      if (kept) data[member] = kept
+      else delete data[member]
       if (filter === 'edited') {
         setFilter('all')
         setKind('')
@@ -317,7 +328,7 @@ export function CharacterFrames({
             >
               {memberName(t, m, gender)}
             </Box>
-            {frameData[m] && (
+            {actionEdits(frameData[m]) && (
               <Box
                 sx={{
                   position: 'absolute',

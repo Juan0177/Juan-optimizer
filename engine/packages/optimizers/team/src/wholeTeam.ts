@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, TeamOpt } from '@genshin-optimizer/gi/db'
-import { kqmFormulaIR, kqmProblem } from '@genshin-optimizer/gi/solver'
+import { kqmProblem } from '@genshin-optimizer/gi/solver'
 import { teamOptArtValues } from './evaluate'
 import type { Scored } from './searchProblem'
 import { better, missOf } from './searchProblem'
@@ -73,8 +73,8 @@ export function createWholeTeam(
   const whole = formulasIn(weaponsIn(s))?.whole()
   if (!whole) return undefined
   const { columns, columnOf, valuesAt } = kqmProblem({
-    graph: kqmFormulaIR(whole.formulas),
-    nTerms: whole.formulas.length,
+    graph: whole.graph,
+    nTerms: whole.graph.outputs.length,
     mins: [],
     scales: [],
   })

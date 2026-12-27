@@ -1,6 +1,7 @@
 import { SuspenseTooltip } from '@genshin-optimizer/common/ui'
 import type { MemberPageState } from '@genshin-optimizer/engine/team'
 import { giTokens } from '@genshin-optimizer/gi/theme'
+import { stateAt } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { alpha, Box, Divider, Skeleton, Typography } from '@mui/material'
 import type { TFunction } from 'i18next'
@@ -34,7 +35,7 @@ export function effectsOf(
   data: UIData | undefined
 ): BuffEffect[] {
   const seen = new Set<string>()
-  return buffEffects(entry.fields[value], data).filter((effect) => {
+  return buffEffects(stateAt(entry.fields, value), data).filter((effect) => {
     const key = `${nameKey(effect.name)}:${String(effect.value)}`
     if (seen.has(key)) return false
     seen.add(key)

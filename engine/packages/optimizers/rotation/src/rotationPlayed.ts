@@ -4,10 +4,11 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationCandidate, RotationScore } from './rotationCandidate'
 import { CHECKED_OFFSETS } from './rotationClimb'
 import type { OpenerPlay } from './rotationFirst'
+import { withoutActions } from './rotationLeftOut'
 import { setupFirst } from './rotationLoop'
 import type { RotationSearchPlayer } from './rotationSearchPool'
 
-/** Written from its setup, a rotation is the same one if it is worth this share of it at least */
+/** Written another way, a rotation is the same one if it is worth this share of it at least */
 const SAME = 0.997
 
 /** What a play is worth instead of its DPS (`fightObjective`) */
@@ -50,6 +51,30 @@ export async function playedAtSwaps(
   }
 }
 
+/** Whether a rotation written another way plays about the same and warns of nothing new */
+const isSame = (as: PlayedAtSwaps, own: PlayedAtSwaps | undefined) =>
+  !!own &&
+  own.play.estimate >= as.play.estimate * SAME &&
+  own.warnings.every((warning) => as.warnings.includes(warning))
+
+/**
+ * `playedAtSwaps`, the rotation written without what its player leaves out each time for being late
+ * where it plays about the same so
+ */
+export async function playedInTime(
+  player: Pick<RotationSearchPlayer, 'play'>,
+  { text, opener }: { text: string; opener?: OpenerPlay },
+  members: readonly RotationMember[],
+  objective?: RotationObjective
+): Promise<PlayedAtSwaps | undefined> {
+  const as = await playedAtSwaps(player, { text, opener }, objective)
+  const written =
+    as?.score.leftOut && withoutActions(text, as.score.leftOut, members)
+  if (!as || !written) return as
+  const own = await playedAtSwaps(player, { text: written, opener }, objective)
+  return isSame(as, own) ? own : as
+}
+
 /**
  * A rotation of `main`'s written from its setup, its longest turn last, where it plays about the
  * same so and warns of nothing new; else as it is
@@ -77,10 +102,5 @@ export async function fromItsSetup(
       playedAtSwaps(player, { text: each }, objective)
     )
   )
-  return as &&
-    own &&
-    own.play.estimate >= as.play.estimate * SAME &&
-    own.warnings.every((warning) => as.warnings.includes(warning))
-    ? written
-    : text
+  return as && isSame(as, own) ? written : text
 }

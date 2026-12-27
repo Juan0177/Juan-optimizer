@@ -25,6 +25,7 @@ import { applySavedRotation, applySavedRotationAsync } from './rotationReplay'
 import {
   kqmRotationId,
   runPlayedRotationKey,
+  savedTimingText,
   setWrittenRotation,
   writtenRotationOf,
 } from './rotationStore'
@@ -98,6 +99,11 @@ export function versionsOf(database: ArtCharDatabase, rootId: string) {
   )
 }
 
+/** The rotation timing a family shares, as its original's is saved */
+export const familyTiming = (database: ArtCharDatabase, teamId: string) =>
+  writtenRotationOf(database, kqmRotationId(versionRoot(database, teamId)))
+    .timing
+
 /**
  * What a version's run depends on from its original: the shared settings and the rotation's
  * timing (rotations counted, the opener), as JSON. Runs with another are out of date.
@@ -106,7 +112,8 @@ export function kqmSharedKey(
   database: ArtCharDatabase,
   teamId: string,
   /** Shared settings there were once (`kqmSetupKey`) */
-  once: Record<string, unknown> = {}
+  once: Record<string, unknown> = {},
+  timing = familyTiming(database, teamId)
 ) {
   const rootId = versionRoot(database, teamId)
   const rootKqm = database.teams.get(rootId)?.teamOpt?.kqm
@@ -122,7 +129,7 @@ export function kqmSharedKey(
       ...sharedOf(rootKqm, { cons: consFor(database, teamId, rootKqm) }),
       ...once,
     },
-    timing: writtenRotationOf(database, kqmRotationId(rootId)).timing,
+    timing,
     // (its own signature weapon choices and locks)
     ...(Object.keys(sig).length ? { sig } : {}),
     // (its teammates' builds: the original's run it took them from)
@@ -375,9 +382,9 @@ export function syncVersion(
     cons: { ...rootKqm?.constellations, ...ownConsOf(database, teamId) },
   })
   const settingsChanged = sortedJson(target) !== sortedJson(sharedOf(ownKqm))
-  const timing = writtenRotationOf(database, kqmRotationId(rootId)).timing
+  const timing = savedTimingText(database, kqmRotationId(rootId))
   const timingChanged =
-    timing !== writtenRotationOf(database, kqmRotationId(teamId)).timing
+    timing !== savedTimingText(database, kqmRotationId(teamId))
   if (!settingsChanged && !timingChanged) return false
   if (settingsChanged)
     database.teams.set(teamId, (team) => {
@@ -391,11 +398,7 @@ export function syncVersion(
       }
     })
   if (timingChanged)
-    database.teams.setRotationField(
-      kqmRotationId(teamId),
-      'Timing',
-      timing || null
-    )
+    database.teams.setRotationField(kqmRotationId(teamId), 'Timing', timing)
   applySavedRotation(database, teamId, { kqm: true, ...names })
   return true
 }
@@ -436,9 +439,9 @@ export function pushVersionSettings(
     },
   })
   const settingsChanged = sortedJson(pushed) !== sortedJson(sharedOf(rootKqm))
-  const timing = writtenRotationOf(database, kqmRotationId(teamId)).timing
+  const timing = savedTimingText(database, kqmRotationId(teamId))
   const timingChanged =
-    timing !== writtenRotationOf(database, kqmRotationId(rootId)).timing
+    timing !== savedTimingText(database, kqmRotationId(rootId))
   if (ownChanged)
     database.teams.set(teamId, (team) => {
       team.versionCons = ownNow
@@ -456,11 +459,7 @@ export function pushVersionSettings(
       }
     })
   if (timingChanged)
-    database.teams.setRotationField(
-      kqmRotationId(rootId),
-      'Timing',
-      timing || null
-    )
+    database.teams.setRotationField(kqmRotationId(rootId), 'Timing', timing)
   if (replay) replay()
   else applySavedRotation(database, rootId, { kqm: true, ...names })
   return true

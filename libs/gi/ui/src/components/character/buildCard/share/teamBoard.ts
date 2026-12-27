@@ -9,9 +9,8 @@ import {
   type TeamPictureModel,
   weaponName,
 } from './model'
-import { drawMode } from './notes'
 import { mix } from './palettes'
-import { drawFoot, drawRotations } from './parts'
+import { drawFoot, drawLine, drawRotations } from './parts'
 
 const M = 32
 const GAP = 14
@@ -27,7 +26,7 @@ function drawBoard(k: ShareKit, s: TeamPictureModel): number {
   const n = s.members.length
   const cols = n >= 3 ? 2 : 1
   const rows = Math.ceil(n / cols)
-  const tileH = n === 1 ? (s.mode ? 318 : 292) : TILE
+  const tileH = n === 1 ? 292 : TILE
   const H = rows * tileH + (rows - 1) * GAP
   const y0 = M
 
@@ -44,9 +43,8 @@ function drawBoard(k: ShareKit, s: TeamPictureModel): number {
   const size = 74
   const figure = { size, weight: 820, tracking: -size * 0.035 }
   const unit = { size: 26, weight: 700, color: p.muted }
-  const mode = (at: number) =>
-    drawMode(k, s.mode, s.line, x, at, inner, { size: 17 })
-  const under = k.measured(() => mode(0)) + 25
+  const line = (at: number) => drawLine(k, s.line, x, at, inner, { size: 17 })
+  const under = k.measured(() => line(0)) + 25
   const free = barY - (y0 + 24 + th) - size * 0.73 - under
   const base = y0 + 24 + th + size * 0.73 + free * 0.45
   const fw = k.text(s.figure, x - 3, base, {
@@ -55,7 +53,7 @@ function drawBoard(k: ShareKit, s: TeamPictureModel): number {
     min: 44,
   })
   k.text(s.unit, x + fw + 8, base, unit)
-  mode(base + 20)
+  line(base + 20)
   // (one element's second, third… member in another shade of it)
   const inks = s.members.map((m, i) => {
     const ink = k.ink(m.hue)

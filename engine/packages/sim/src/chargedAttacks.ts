@@ -20,6 +20,8 @@ export interface ChargeRule<S> {
   chargesFromWalk?(ctx: SimContext, state: S): boolean
   /** One that doesn't follow what it has to is left out (unset: said, and played all the same) */
   dropsUnledCharge?: true
+  /** Whether it goes off as the button is let go, once charged (unset: for bow users) */
+  chargeLetGo?(state: S, action: RotationAction): boolean
 }
 
 /**

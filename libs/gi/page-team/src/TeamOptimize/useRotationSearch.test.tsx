@@ -42,20 +42,27 @@ afterEach(() => {
   forgetSearches()
 })
 
-const keys: CharacterKey[] = ['Furina', 'Neuvillette']
-const names = keys.map((characterKey) => ({ characterKey, name: characterKey }))
 const first6: RotationTimingSettings = { edits: {}, rotations: 6 }
 
 /** The search of a KQM tab whose rotation has this first one written, and is counted so */
-function open(timing: RotationTimingSettings, opener = '') {
+function open(
+  timing: RotationTimingSettings,
+  opener = '',
+  keys: CharacterKey[] = ['Furina', 'Neuvillette'],
+  text = 'Furina E Q -> Neuvillette Q E CA'
+) {
   const { database, teamId } = replayTeam(keys, '')
+  const names = keys.map((characterKey) => ({
+    characterKey,
+    name: characterKey,
+  }))
   const onTiming = vi.fn()
   const { result } = renderHook(
     () =>
       useRotationSearch({
         tab: 'kqm',
         teamId,
-        text: 'Furina E Q -> Neuvillette Q E CA',
+        text,
         names,
         teamOpt: initTeamOpt(),
         savedOverride: { opener, timing, frameData: {} },
@@ -72,6 +79,7 @@ function open(timing: RotationTimingSettings, opener = '') {
   return {
     onTiming,
     search: () => result.current,
+    pick: (main: CharacterKey) => act(() => result.current.setMain(main)),
     count: (isCounted: boolean) =>
       act(() => result.current.setCounted(isCounted)),
     /** What a search started now is given */
@@ -135,5 +143,33 @@ describe('whether a search counts the first rotations it finds', () => {
     expect(search().stale).toBe('settings')
     count(true)
     expect(search().stale).toBeUndefined()
+  })
+})
+
+describe('whether a search offers to change the rotation written', () => {
+  const wait = 'Anastasya E Q N1 -> YumemizukiMizuki N1 E W8.3'
+  const team: CharacterKey[] = ['Anastasya', 'YumemizukiMizuki']
+
+  it('does for the main DPS it is written for', () => {
+    const { search, pick } = open(first6)
+    expect(search().settings).toMatchObject({
+      main: 'Neuvillette',
+      canKeep: true,
+    })
+    pick('Furina')
+    expect(search().settings).toMatchObject({ main: 'Furina', canKeep: false })
+  })
+
+  it('does for one that waits in its Skill while it attacks', () => {
+    const { search, pick } = open(first6, '', team, wait)
+    expect(search().settings).toMatchObject({
+      main: 'YumemizukiMizuki',
+      canKeep: true,
+    })
+    pick('Anastasya')
+    expect(search().settings).toMatchObject({
+      main: 'Anastasya',
+      canKeep: false,
+    })
   })
 })

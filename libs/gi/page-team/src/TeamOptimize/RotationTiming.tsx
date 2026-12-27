@@ -1,14 +1,14 @@
 import { afterPaint, useOptimisticValue } from '@genshin-optimizer/common/ui'
 import type {
-  InputMoment,
   PlayerSkill,
   RotationAction,
   RotationTimingSettings,
 } from '@genshin-optimizer/engine/sim'
 import {
+  DEFAULT_SWAP_FRAMES,
   FIRST_ROTATIONS,
   firstRotations,
-  PLAYER_LATENESS,
+  latenessRanges,
   PLAYER_SKILLS,
   seconds as plainSeconds,
   STEADY_COUNTED,
@@ -30,12 +30,24 @@ import {
   Menu,
   MenuItem,
   type MenuItemProps,
+  type PopoverActions,
   Tooltip,
 } from '@mui/material'
 import i18next from 'i18next'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localizeDecimal } from './format'
+import {
+  type PlayAtSkill,
+  type SkillPlay,
+  withPlayerSkill,
+} from './playerSkillPlay'
+import {
+  leftOutTitle,
+  playerSkillHow,
+  playerSkillLabel,
+  playerSkillNote,
+} from './playerSkillText'
 import {
   controlSx,
   focusSx,
@@ -294,12 +306,18 @@ function MenuChoice({
   checked = selected,
   name,
   note,
+  aside,
+  caution,
   isDefault,
   ...item
 }: Omit<MenuItemProps, 'children' | 'name'> & {
   checked?: boolean
   name: string
   note?: string
+  /** A figure of it, at the end of its line */
+  aside?: string
+  /** What to know before choosing it, beside the figure */
+  caution?: string
   isDefault?: boolean
 }) {
   const { t } = useTranslation('page_team')
@@ -323,14 +341,33 @@ function MenuChoice({
           color: tokens.gold,
         }}
       />
-      <Box sx={{ minWidth: 0 }}>
-        <Box sx={{ ...numSx, fontSize: 13.5, fontWeight: note ? 600 : 500 }}>
+      <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+        <Box
+          sx={{
+            ...numSx,
+            display: 'flex',
+            alignItems: 'baseline',
+            fontSize: 13.5,
+            fontWeight: note ? 600 : 500,
+          }}
+        >
           {name}
           {isDefault && (
             <Box component="span" sx={{ ...type.label, ml: 1 }}>
               {t('teamOpt.timing.default', 'default')}
             </Box>
           )}
+          <Box component="span" sx={{ ml: 'auto', pl: 1 }}>
+            {caution && (
+              <Box
+                component="span"
+                sx={{ ...type.label, color: 'warning.main', mr: 1 }}
+              >
+                {caution}
+              </Box>
+            )}
+            {aside}
+          </Box>
         </Box>
         {note && (
           <Box
@@ -592,7 +629,8 @@ export function FramesInput({
   unit = 'f',
   tip,
 }: {
-  value: number
+  /** Undefined: several, not the same */
+  value: number | undefined
   defaultValue: number
   min: number
   max?: number
@@ -606,7 +644,7 @@ export function FramesInput({
 }) {
   const { t } = useTranslation('page_team')
   const [draft, setDraft] = useState<string | undefined>(undefined)
-  const edited = value !== defaultValue
+  const edited = value !== undefined && value !== defaultValue
   const commit = () => {
     if (draft === undefined) return
     const n = Math.round(Number(draft))
@@ -616,7 +654,8 @@ export function FramesInput({
   }
   const input = (
     <InputBase
-      value={draft ?? String(value)}
+      value={draft ?? String(value ?? '')}
+      placeholder="–"
       onChange={(e) => setDraft(e.target.value.replace(/[^\d]/g, ''))}
       onBlur={commit}
       onKeyDown={(e) => {
@@ -628,8 +667,9 @@ export function FramesInput({
         if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
           e.preventDefault()
           setDraft(undefined)
+          const from = value ?? defaultValue
           onChange(
-            Math.min(max, Math.max(min, value + (e.key === 'ArrowUp' ? 1 : -1)))
+            Math.min(max, Math.max(min, from + (e.key === 'ArrowUp' ? 1 : -1)))
           )
         }
       }}
@@ -696,67 +736,156 @@ export function FramesInput({
     <Tooltip
       arrow
       placement="left"
-      title={t('teamOpt.timing.inSeconds', {
-        defaultValue: '{{seconds}} s',
-        seconds: seconds(value),
-      })}
+      title={
+        value === undefined
+          ? ''
+          : t('teamOpt.timing.inSeconds', {
+              defaultValue: '{{seconds}} s',
+              seconds: seconds(value),
+            })
+      }
     >
       {input}
     </Tooltip>
   )
 }
 
-const SKILL_MOMENT_ROWS: { moment: InputMoment | 'hold'; label: string }[] = [
-  { moment: 'repeat', label: 'Same button again' },
-  { moment: 'switch', label: 'Another button (E → Q)' },
-  { moment: 'weave', label: 'Weaving (N E N E)' },
-  { moment: 'swap', label: 'Swap' },
-  { moment: 'afterSwap', label: 'First input after a swap' },
-  { moment: 'afterBurst', label: 'After a Burst' },
-  { moment: 'cue', label: 'On a cooldown or gauge' },
-  { moment: 'hold', label: 'Held Skill, longer' },
-]
-
-/** A player skill's name */
-export function playerSkillLabel(
-  t: ReturnType<typeof useTranslation>['t'],
-  skill: PlayerSkill
-) {
-  return skill === 'pro'
-    ? t('teamOpt.timing.skillPro', 'Pro')
-    : skill === 'normal'
-      ? t('teamOpt.timing.skillNormal', 'Normal')
-      : t('teamOpt.timing.skillCasual', 'Casual')
-}
-
-/** What a player skill means for the rotation */
-const playerSkillNote = (
-  t: ReturnType<typeof useTranslation>['t'],
-  skill: PlayerSkill
-) =>
-  skill === 'pro'
-    ? t(
-        'teamOpt.timing.skillProTip',
-        'Every input on its earliest frame, as theorycrafting counts it'
-      )
-    : skill === 'normal'
-      ? t(
-          'teamOpt.timing.skillNormalTip',
-          'A few frames late, mostly when weaving two buttons (N E N E): a tight rotation about 6% longer'
-        )
-      : t(
-          'teamOpt.timing.skillCasualTip',
-          'Relaxed timing, far slower when weaving two buttons: a weaving rotation about 11% longer, a simple one about 3%'
-        )
-
 const usePlayerSkill = (
   timing: RotationTimingSettings,
   onChange: (next: RotationTimingSettings) => void
 ) =>
-  useChoice<PlayerSkill>(timing.playerSkill ?? 'pro', (playerSkill) => {
-    const { playerSkill: _previous, ...rest } = timing
-    onChange(playerSkill === 'pro' ? rest : { ...rest, playerSkill })
-  })
+  useChoice<PlayerSkill>(timing.playerSkill ?? 'pro', (skill) =>
+    onChange(withPlayerSkill(timing, skill))
+  )
+
+/** The rotation played at each player skill while its menu is open, first at the one it has */
+function useSkillPlays(
+  isOpen: boolean,
+  skill: PlayerSkill,
+  playAt: PlayAtSkill | undefined
+) {
+  const [plays, setPlays] = useState<Partial<Record<PlayerSkill, SkillPlay>>>(
+    {}
+  )
+  const latest = useRef({ skill, playAt })
+  latest.current = { skill, playAt }
+  useEffect(() => {
+    const { skill: first, playAt } = latest.current
+    if (!isOpen || !playAt) return
+    let isClosed = false
+    const playAll = async () => {
+      for (const s of new Set([first, ...PLAYER_SKILLS])) {
+        const play = await playAt(s, () => isClosed)
+        if (isClosed) return
+        if (play) setPlays((before) => ({ ...before, [s]: play }))
+      }
+    }
+    playAll().catch(() => {})
+    return () => {
+      isClosed = true
+      setPlays({})
+    }
+  }, [isOpen])
+  return plays
+}
+
+const LATE_ROWS = [
+  { press: 'kept', label: 'Attack (an early press is kept)' },
+  { press: 'tapped', label: 'Skill, Burst, dash or swap' },
+  { press: 'arriving', label: 'First button after a swap' },
+  { press: 'timed', label: 'Cutting an attack short (N1 E)' },
+  { press: 'weaved', label: 'Back and forth (N1 E N1 E)' },
+  { press: 'letGo', label: 'Aimed shot or beam, held longer' },
+  { press: 'held', label: 'Held Skill, held longer' },
+] as const
+
+/** How late Normal and Casual press each kind of button, and what they leave out for it */
+function LatenessTable({
+  skill,
+  swapFrames,
+  plays,
+}: {
+  skill: PlayerSkill
+  swapFrames: number
+  plays: Partial<Record<PlayerSkill, SkillPlay>>
+}) {
+  const { t } = useTranslation('page_team')
+  const levels = (['normal', 'casual'] as const).map((level) => ({
+    level,
+    ranges: latenessRanges(level, swapFrames),
+    color: level === skill ? 'text.primary' : undefined,
+  }))
+  return (
+    <Box
+      component="li"
+      role="presentation"
+      sx={{
+        px: 2,
+        pb: 0.75,
+        display: 'grid',
+        gridTemplateColumns: '1fr auto auto',
+        columnGap: 2,
+        rowGap: 0.25,
+        fontSize: 12,
+        color: 'text.secondary',
+        whiteSpace: 'normal',
+        ...numSx,
+      }}
+    >
+      <Box component="span">
+        {t('teamOpt.timing.skillLateBy', 'Frames late')}
+      </Box>
+      {levels.map(({ level, color }) => (
+        <Box
+          key={level}
+          component="span"
+          sx={{ textAlign: 'right', fontWeight: 600, color }}
+        >
+          {playerSkillLabel(t, level)}
+        </Box>
+      ))}
+      {LATE_ROWS.map(({ press, label }) => [
+        <Box key={`${press}-label`} component="span">
+          {t(`teamOpt.timing.press.${press}`, label)}
+        </Box>,
+        ...levels.map(({ level, ranges, color }) => {
+          const [least, most] = ranges[press]
+          return (
+            <Box
+              key={`${press}-${level}`}
+              component="span"
+              sx={{ textAlign: 'right', color }}
+            >
+              {least === most ? least : `${least}–${most}`}
+            </Box>
+          )
+        }),
+      ])}
+      <Box component="span" sx={{ gridColumn: '1 / -1', mt: 0.75 }}>
+        {t(
+          'teamOpt.timing.skillTooLate',
+          'Pressed later, a stance or Burst can end before its last actions: they don’t fit, so they are skipped.'
+        )}
+      </Box>
+      {levels.map(
+        ({ level }) =>
+          !!plays[level]?.leftOut.count && (
+            <Box
+              key={`${level}-left-out`}
+              component="span"
+              sx={{ gridColumn: '1 / -1', color: 'warning.main' }}
+            >
+              {t('teamOpt.timing.skillSkips', {
+                defaultValue: '{{skill}} skips: {{actions}}',
+                skill: playerSkillLabel(t, level),
+                actions: plays[level].leftOut.text,
+              })}
+            </Box>
+          )
+      )}
+    </Box>
+  )
+}
 
 /** The player skill with its choices side by side, for a settings column */
 export function PlayerSkillChoice({
@@ -794,17 +923,25 @@ export function PlayerSkillChoice({
 export function PlayerSkillDropdown({
   timing,
   onChange,
+  playAt,
   disabled,
   variant = 'pill',
 }: {
   timing: RotationTimingSettings
   onChange: (next: RotationTimingSettings) => void
+  /** Plays the rotation at a player skill, for the menu to tell how long it takes at each */
+  playAt?: PlayAtSkill
   disabled?: boolean
   variant?: 'pill' | 'outlined'
 }) {
   const { t } = useTranslation('page_team')
   const [menu, setMenu] = useState<HTMLElement | null>(null)
+  const [isShown, setShown] = useState(false)
   const [skill, choose] = usePlayerSkill(timing, onChange)
+  const plays = useSkillPlays(isShown, skill, playAt)
+  // (it grows by what is left out: kept on the screen)
+  const popover = useRef<PopoverActions>(null)
+  useEffect(() => popover.current?.updatePosition(), [plays])
   const label = playerSkillLabel(t, skill)
   const title = t('teamOpt.timing.skill', 'Player skill')
   return (
@@ -829,21 +966,40 @@ export function PlayerSkillDropdown({
         </span>
       </Tooltip>
       <Menu
+        action={popover}
         anchorEl={menu}
         open={!!menu}
         onClose={() => setMenu(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         MenuListProps={{ 'aria-label': title }}
-        slotProps={{ paper: { sx: { width: 320, mt: 0.5 } } }}
+        slotProps={{ paper: { sx: { width: 340, mt: 0.5 } } }}
+        TransitionProps={{
+          onEntered: () => setShown(true),
+          onExit: () => setShown(false),
+        }}
       >
-        <MenuHead>{title}</MenuHead>
+        <MenuHead>
+          {title}
+          {playAt &&
+            ` · ${t('teamOpt.timing.skillPick', 'pick the time closest to yours')}`}
+        </MenuHead>
         {PLAYER_SKILLS.map((s) => (
           <MenuChoice
             key={s}
             selected={s === skill}
             name={playerSkillLabel(t, s)}
-            note={playerSkillNote(t, s)}
+            note={(playAt ? playerSkillHow : playerSkillNote)(t, s)}
+            aside={
+              plays[s]?.seconds === undefined
+                ? undefined
+                : `${plays[s].seconds.toFixed(1)} s`
+            }
+            caution={
+              plays[s]?.leftOut.count
+                ? leftOutTitle(t, plays[s].leftOut.count)
+                : undefined
+            }
             isDefault={s === 'pro'}
             onClick={() => {
               setMenu(null)
@@ -852,56 +1008,11 @@ export function PlayerSkillDropdown({
           />
         ))}
         <Divider sx={{ my: '6px !important' }} />
-        <Box
-          component="li"
-          role="presentation"
-          sx={{
-            px: 2,
-            pb: 0.75,
-            display: 'grid',
-            gridTemplateColumns: '1fr auto auto',
-            columnGap: 2,
-            rowGap: 0.25,
-            fontSize: 12,
-            color: 'text.secondary',
-            ...numSx,
-          }}
-        >
-          <Box component="span">
-            {t('teamOpt.timing.skillLateBy', 'Frames late')}
-          </Box>
-          {(['normal', 'casual'] as const).map((s) => (
-            <Box
-              key={s}
-              component="span"
-              sx={{
-                textAlign: 'right',
-                fontWeight: 600,
-                color: s === skill ? 'text.primary' : undefined,
-              }}
-            >
-              {playerSkillLabel(t, s)}
-            </Box>
-          ))}
-          {SKILL_MOMENT_ROWS.map(({ moment, label: row }) => [
-            <Box key={`${moment}-label`} component="span">
-              {t(`teamOpt.timing.skillMoment.${moment}`, row)}
-            </Box>,
-            ...(['normal', 'casual'] as const).map((s) => (
-              <Box
-                key={`${moment}-${s}`}
-                component="span"
-                sx={{
-                  textAlign: 'right',
-                  color: s === skill ? 'text.primary' : undefined,
-                }}
-              >
-                {moment === 'hold' ? '+' : ''}
-                {PLAYER_LATENESS[s][moment]}
-              </Box>
-            )),
-          ])}
-        </Box>
+        <LatenessTable
+          skill={skill}
+          swapFrames={timing.swapFrames ?? DEFAULT_SWAP_FRAMES}
+          plays={plays}
+        />
       </Menu>
     </>
   )

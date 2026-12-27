@@ -44,6 +44,7 @@ import { useTranslation } from 'react-i18next'
 import { handSetCadences } from './draftEnergy'
 import { localizeDecimal } from './format'
 import { MemberAvatar } from './MemberAvatar'
+import { type PlayAtSkill, playAtSkill } from './playerSkillPlay'
 import { laneColor } from './RotationTimeline'
 import {
   firstRotations,
@@ -808,24 +809,25 @@ export function useTimingSetting({
   const names = useMemberNames(members)
   // (the tab's: the members' own constellations, or KQM's)
   const ownTeam = useSimTeam(members, kqm)
+  const playArgs = (timing: RotationTimingSettings) => ({
+    kqm: !!kqm,
+    text: applied,
+    opener,
+    timing,
+    burstEvery: tabBurstEvery(database, teamId, !!kqm),
+    frameData,
+    team: ownTeam,
+    names,
+    members,
+    database,
+    teamId,
+    gender,
+    openerWarning: (warning: string) => warning,
+  })
   const setTiming = (next: RotationTimingSettings) => {
     if (applied.trim()) {
       try {
-        const result = simulateWritten({
-          kqm: !!kqm,
-          text: applied,
-          opener,
-          timing: next,
-          burstEvery: tabBurstEvery(database, teamId, !!kqm),
-          frameData,
-          team: ownTeam,
-          names,
-          members,
-          database,
-          teamId,
-          gender,
-          openerWarning: (warning) => warning,
-        })
+        const result = simulateWritten(playArgs(next))
         if (result?.sim) {
           const undo = applyWritten({
             database,
@@ -850,7 +852,10 @@ export function useTimingSetting({
     }
     saveRotationTiming(database, rid, next)
   }
-  return { timing, hasOpener: !!opener.trim(), setTiming }
+  const playAt: PlayAtSkill | undefined = applied.trim()
+    ? (skill, isCancelled) => playAtSkill(playArgs(timing))(skill, isCancelled)
+    : undefined
+  return { timing, hasOpener: !!opener.trim(), setTiming, playAt }
 }
 
 /**
@@ -861,6 +866,7 @@ export function RotationsSetting({
   timing,
   hasOpener,
   setTiming,
+  playAt,
   disabled,
 }: ReturnType<typeof useTimingSetting> & { disabled?: boolean }) {
   return (
@@ -882,6 +888,7 @@ export function RotationsSetting({
       <PlayerSkillDropdown
         timing={timing}
         onChange={setTiming}
+        playAt={playAt}
         disabled={disabled}
       />
     </>

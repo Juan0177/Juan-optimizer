@@ -257,6 +257,31 @@ describe('what a search keeps to', () => {
   it('the main DPS is the member with the most field attacks', () => {
     expect(mainMember(seed)).toBe('Neuvillette')
   })
+  describe('one that attacks by itself while it waits in its Skill', () => {
+    const team = names(['YumemizukiMizuki', 'Odette', 'Anastasya', 'Faruzan'])
+    const own = (text: string) => rotationWords(text, team)
+    const text =
+      'Anastasya E Q N1 -> Faruzan E Q -> Odette E E -> YumemizukiMizuki N1 E W0.8 OUT0.8 W7.5'
+    it('is on the field for as long as it waits', () => {
+      expect(mainMember(own(text))).toBe('YumemizukiMizuki')
+      expect(mainMember(own(text.replace('W0.8 OUT0.8 W7.5', '')))).toBe(
+        'Anastasya'
+      )
+    })
+    it('a wait before the Skill, or anyone else’s, is only a wait', () => {
+      expect(mainMember(own('Anastasya E Q N1 -> YumemizukiMizuki W9 E'))).toBe(
+        'Anastasya'
+      )
+      expect(
+        mainMember(own('Odette E W9 -> Anastasya N1 -> YumemizukiMizuki E W3'))
+      ).toBe('YumemizukiMizuki')
+    })
+    it('keeps at least half its time in it', () => {
+      const keeps = rotationGuard(own(text))
+      expect(keeps(own(text.replace('W7.5', 'W5')))).toBe(true)
+      expect(keeps(own(text.replace('W0.8 OUT0.8 W7.5', 'W2')))).toBe(false)
+    })
+  })
   it('the main DPS keeps its Burst unless its cadence may change, and half its field hits', () => {
     expect(
       rotationGuard(seed, { cadence: true })(

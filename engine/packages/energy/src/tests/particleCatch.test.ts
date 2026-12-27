@@ -6,7 +6,7 @@
  * not only the main catcher: a member whose particles go to two others caught none of them.
  */
 
-import type { SimulationResult } from '@genshin-optimizer/engine/sim'
+import type { FrameData, SimulationResult } from '@genshin-optimizer/engine/sim'
 import { parseRotation, simulateRotation } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -17,7 +17,9 @@ import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { defaultEnergyCalculator } from '../calculatorSettings'
 import { calculateEnergyRecharge } from '../energyCalc'
+import { trackEnergyRecharge } from '../energyTimeline'
 import { energyFromRotation, withRotationEnergy } from '../rotationEnergy'
+import { energyTraceFromRotation } from '../trackedEnergy'
 import { favoniusFromRotation } from '../weaponTriggers'
 
 const team: CharacterKey[] = ['Xiangling', 'Bennett', 'Xingqiu', 'Sucrose']
@@ -31,7 +33,11 @@ const weapons: Partial<Record<CharacterKey, WeaponKey>> = {
 /** Played 4 times, the last 2 kept (the steady pace) */
 const play = (
   text: string,
-  options: { repeats?: number; keep?: 'last2' | 'all' } = {}
+  options: {
+    repeats?: number
+    keep?: 'last2' | 'all'
+    frameData?: FrameData
+  } = {}
 ) =>
   simulateRotation({
     rotation: parseRotation(
@@ -47,6 +53,7 @@ const play = (
     swapFrames: 12,
     repeats: options.repeats ?? 4,
     keep: options.keep ?? 'last2',
+    frameData: options.frameData,
   })
 /** The calculator filled in from a played rotation (`rotations` kept), no enemy particles */
 const filled = (sim: SimulationResult, rotations = 2) =>
@@ -420,5 +427,94 @@ describe('Favonius on a member that cannot CRIT', () => {
       () => 'SangonomiyaKokomi'
     )
     expect(out.SangonomiyaKokomi?.procs ?? 0).toBe(0)
+  })
+})
+
+describe('a member’s particle time set by hand', () => {
+  const set = (travel: number): FrameData => ({
+    Xiangling: { particles: { travel } },
+  })
+  // (Bennett comes in right after the hit of Xiangling's Skill would be cancelled into a swap)
+  const text = 'Xiangling Q E -> Bennett E Q N2 -> Xingqiu Q E -> Sucrose E N3'
+  const trace = (frameData?: FrameData) =>
+    energyTraceFromRotation(
+      play(text, { frameData }),
+      team,
+      2,
+      constellations,
+      true
+    )!
+  const arrivals = (source: CharacterKey, frameData?: FrameData) => {
+    const { events, active, frames } = trace(frameData)
+    return events.flatMap((e) =>
+      e.kind === 'particle' && e.source === source
+        ? [
+            {
+              frame: e.frame,
+              catcher: e.catcher,
+              onField:
+                active.filter((a) => a.frame <= e.frame % frames).at(-1)
+                  ?.character ?? active[0].character,
+            },
+          ]
+        : []
+    )
+  }
+
+  it('moves only that member’s particles, and whoever is on the field then catches them', () => {
+    const base = arrivals('Xiangling')
+    const late = arrivals('Xiangling', set(160))
+    const { frames } = trace()
+    expect(base.length).toBeGreaterThan(0)
+    expect(late.map((e) => e.frame).sort((a, b) => a - b)).toEqual(
+      base.map((e) => (e.frame + 60) % frames).sort((a, b) => a - b)
+    )
+    for (const e of [...base, ...late]) expect(e.catcher).toBe(e.onField)
+    expect(late.map((e) => e.catcher)).not.toEqual(base.map((e) => e.catcher))
+    expect(arrivals('Bennett', set(160))).toEqual(arrivals('Bennett'))
+  })
+
+  it('gives the default’s energy when set to the default', () => {
+    expect(trace(set(100)).events).toEqual(trace().events)
+    expect(trace().particleTravel).toBeUndefined()
+  })
+
+  it('moves the calculator’s catchers and the tracked need with it', () => {
+    const shares = (frameData?: FrameData) =>
+      energyFromRotation(play(text, { frameData }), team, 2, constellations)
+        .members.Xiangling!.turretCatchShares
+    expect(shares(set(300))).not.toEqual(shares())
+    const need = (frameData?: FrameData) =>
+      trackEnergyRecharge(
+        trace(frameData),
+        {
+          ...defaultEnergyCalculator(team, 20, 'Bennett', constellations),
+          enemyParticles: 0,
+        },
+        {},
+        false
+      )
+    expect(need(set(300)).Xiangling!.required).not.toBeCloseTo(
+      need().Xiangling!.required!,
+      1
+    )
+  })
+
+  it('counts for the member’s Favonius weapon too', () => {
+    const hit = { t: 0, characterKey: 'Xingqiu', onField: 'Xingqiu' }
+    const by = (travel?: number) =>
+      favoniusFromRotation(
+        {
+          start: 0,
+          frames: 1200,
+          hits: [{ ...hit, path: ['normal', 'dmg'] }] as never,
+          ...(travel !== undefined && { particleTravel: { Xingqiu: travel } }),
+        },
+        team,
+        1,
+        (t) => (t < 90 ? 'Xingqiu' : 'Bennett')
+      ).Xingqiu!.catchBy
+    expect(by()).toBe('Bennett')
+    expect(by(70)).toBe('Xingqiu')
   })
 })

@@ -27,6 +27,7 @@ import {
 import type { SxProps, Theme } from '@mui/material/styles'
 import { type ReactNode, useContext, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BuffsFrom } from '../../Buffs/BuffsFrom'
 import {
   focusSx,
   hairline,
@@ -64,6 +65,7 @@ export default function TabTalent() {
       }}
     >
       <Box sx={{ minWidth: 0 }}>
+        <BuffsFrom sx={{ px: 0.25, mb: 1.25 }} />
         <CardColumns columns={wide ? 3 : { xs: 1, sm: 2 }} spacing={1.5}>
           {(['auto', 'skill', 'burst'] as const).map((key) => (
             <TalentPanel

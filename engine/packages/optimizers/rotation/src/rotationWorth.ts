@@ -24,6 +24,8 @@ export interface RotationWorth {
   short: (score: RotationScore) => Partial<Record<CharacterKey, number>>
   /** The DPS a rotation has to have to be worth `value`, if it needs no Energy Recharge at all */
   least: (value: number) => number
+  /** The most Energy Recharge a member's builds are taken to reach (%) */
+  most: (characterKey: CharacterKey) => number
 }
 
 /**
@@ -74,6 +76,7 @@ export function rotationWorth(
     short,
     dps,
     least: (value) => value - paid,
+    most,
     of: (score, steps) => dps(score) * (1 - playedSize(steps)),
   }
 }

@@ -9,8 +9,8 @@ import {
   type TeamPictureModel,
   weaponName,
 } from './model'
-import { drawMode, noteLines } from './notes'
-import { drawStamp, drawTurnLines } from './parts'
+import { noteLines } from './notes'
+import { drawLine, drawStamp, drawTurnLines } from './parts'
 
 const M = 28
 const COL = 184
@@ -44,9 +44,9 @@ function drawSheet(k: ShareKit, s: TeamPictureModel): number {
   }
   const heading = { size: 20, weight: 700 }
 
-  // the team, its DPS (without its name: the game mode and the rotation's length lead)
+  // the team, its DPS (without its name: the rotation's length leads)
   let y = M
-  const title = s.name || [s.mode, s.seconds].filter(Boolean).join(' · ')
+  const title = s.name || s.seconds
   if (title) {
     cell(M, y, tableX - M, TITLE, p.head)
     k.block(title, M + 22, y + 7, tableX - M - 44, TITLE - 14, {
@@ -72,11 +72,10 @@ function drawSheet(k: ShareKit, s: TeamPictureModel): number {
     tracking: -1.4,
     align: 'right',
   })
-  if (s.name) {
-    const aside = (at: number) =>
-      drawMode(k, s.mode, s.seconds ?? '', tableX + 20, at, 230, { size: 20 })
-    aside(y + (TITLE - k.measured(() => aside(0))) / 2)
-  }
+  if (s.name)
+    drawLine(k, s.seconds ?? '', tableX + 20, y + (TITLE - 30) / 2, 230, {
+      size: 20,
+    })
   y += TITLE
 
   // the members: face, weapon, sets

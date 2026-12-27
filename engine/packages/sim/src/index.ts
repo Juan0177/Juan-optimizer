@@ -18,7 +18,12 @@ export {
   grandAccordActive,
   partyHasAccord,
 } from './enlightened'
-export { burstCycle, everyNthBursts, MAX_LOOPS } from './everyNth'
+export {
+  burstCycle,
+  cadenceStart,
+  everyNthBursts,
+  MAX_LOOPS,
+} from './everyNth'
 export {
   actionFrameProfiles,
   type FrameProfile,
@@ -32,11 +37,7 @@ export { GCSIM_ROSTER } from './gcsimRoster'
 export type { GcsimConversion, GcsimNote } from './gcsimRotation'
 export { gcsimRotation } from './gcsimRotation'
 export { looksLikeGcsim } from './gcsimScript'
-export {
-  GEAR_KEYS,
-  playsOwnRotation,
-  rotationWeaponKey,
-} from './gearEffects'
+export { GEAR_KEYS } from './gearEffects'
 export { annulusHitChance, diskIntersection } from './geometry'
 export { HEXEREI_CHARACTERS } from './hexerei'
 export { keptRotations } from './keptRotations'
@@ -68,12 +69,12 @@ export {
   PARTICLE_MARKED,
   particleDelay,
   particlesMarked,
+  resonanceDelay,
 } from './particleSources'
-export type { InputMoment, PlayerSkill } from './playerSkill'
+export type { PlayerSkill, Press } from './playerSkill'
 export {
-  INPUT_MOMENTS,
-  inputLateness,
-  PLAYER_LATENESS,
+  latenessRanges,
+  PLAYER_SKILL_VERSION,
   PLAYER_SKILLS,
 } from './playerSkill'
 export { icdTracker } from './reactionIcd'
@@ -99,6 +100,7 @@ export {
   TALENT_LEVEL_KITS,
 } from './rotationCalculation'
 export { namedCharacters } from './rotationOutsiders'
+export { rewriteRotation } from './rotationRewrite'
 export {
   rotationSamples,
   simulateRotationSamples,
@@ -120,10 +122,15 @@ export type {
   ActionFrameEdit,
   FrameData,
   FrameKind,
+  ParticleTravel,
   RotationReactions,
   SimulationResult,
 } from './simulationTypes'
-export { actionFrameKey } from './simulationTypes'
+export {
+  actionFrameKey,
+  PARTICLE_ROW,
+  particleTravel,
+} from './simulationTypes'
 // juanlab: the checks a listed rotation passes, run by the site when it replays one
 export { templateProblems } from './templateProblems'
 export type { RotationTemplate } from './templates'
@@ -143,6 +150,7 @@ export {
   firstRotations,
   flatActions,
   frameOverrides,
+  movedEdits,
   openerActions,
   openerCounted,
   pingToSwapFrames,

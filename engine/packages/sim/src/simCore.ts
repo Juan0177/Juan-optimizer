@@ -35,6 +35,7 @@ export function createSimCore(
     manualShards,
     members,
     normalStrings,
+    particleTravel,
     random,
     sacrificial,
     sacrificialRandom,
@@ -50,6 +51,7 @@ export function createSimCore(
     kits: NonNullable<SimulationRequest['kits']>
     members: SimulationRequest['members']
     normalStrings: SimulationRequest['normalStrings']
+    particleTravel: ContextSources['particleTravel']
     random: NonNullable<SimulationRequest['random']>
     sacrificial: NonNullable<SimulationRequest['sacrificial']>
     sacrificialRandom: SimulationRequest['sacrificialRandom']
@@ -120,6 +122,20 @@ export function createSimCore(
       )
     )
   }
+  /** When a member's action is off cooldown, as what it is by then (a stance's own version) */
+  const cooldownReadyAt = (
+    characterKey: CharacterKey,
+    action: RotationAction,
+    t: number
+  ) => {
+    const kit = kits[characterKey]
+    const cdKey = kit?.cooldownKey
+      ? kit.cooldownKey(states.get(characterKey), action, t)
+      : action.kind === 'skill' || action.kind === 'burst'
+        ? action.kind
+        : undefined
+    return cdKey ? cooldowns.readyAt(`${characterKey}.${cdKey}`, t) : t
+  }
   /** When a member's action is ready: its cooldown, its kit's resources and the Stamina it takes */
   const actionReadyAt = (
     characterKey: CharacterKey,
@@ -128,14 +144,6 @@ export function createSimCore(
   ) => {
     const kit = kits[characterKey]
     if (!kit) return t
-    const cdKey = kit.cooldownKey
-      ? kit.cooldownKey(states.get(characterKey), action, t)
-      : action.kind === 'skill' || action.kind === 'burst'
-        ? action.kind
-        : undefined
-    const cooldownReady = cdKey
-      ? cooldowns.readyAt(`${characterKey}.${cdKey}`, t)
-      : t
     const resourceReady =
       kit.actionReadyAt?.(
         ctxAt(t, characterKey),
@@ -143,7 +151,7 @@ export function createSimCore(
         action
       ) ?? t
     return Math.max(
-      cooldownReady,
+      cooldownReadyAt(characterKey, action, t),
       resourceReady,
       stamina.readyAt(characterKey, action, t),
       limitedDash(characterKey, action, t)
@@ -266,6 +274,7 @@ export function createSimCore(
     kits,
     members,
     normalStrings,
+    particleTravel,
     random,
     swapFrames,
     target,
@@ -471,6 +480,7 @@ export function createSimCore(
 
   return {
     actionReadyAt,
+    cooldownReadyAt,
     leavesOut,
     ctxAt,
     dashLock,

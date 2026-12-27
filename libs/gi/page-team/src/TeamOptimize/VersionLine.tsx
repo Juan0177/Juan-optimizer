@@ -42,7 +42,7 @@ import {
   tokens,
   type,
 } from './ui'
-import { useKqmProgress, useKqmRun } from './useKqmRun'
+import { useKqmProgress, useKqmRun, useKqmRunning } from './useKqmRun'
 import { RotationLines, VersionFaces, VersionRoster } from './VersionFaces'
 import type { VersionActions } from './VersionLineMenu'
 import { VersionLineMenu } from './VersionLineMenu'
@@ -79,6 +79,7 @@ function useLineStatus(row: VersionRow) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
   const { state } = useKqmRun(row.id)
+  const isGoing = useKqmRunning(row.id)
   const { progress } = useKqmProgress(row.id)
   const { jobs } = useVersionWork()
   const search = useVersionSearch(row.id)
@@ -86,7 +87,8 @@ function useLineStatus(row: VersionRow) {
   const failureText = useFailureText()
   const at = jobs.findIndex((job) => job.id === row.id)
   const job = jobs[at]
-  const isRunning = state.type === 'running'
+  // (`state` ends a little after the run: its page shows the results first)
+  const isRunning = state.type === 'running' && (isGoing || !row.fresh)
   const isWaiting = at > 0 && !job.tries && !isRunning
   const isWorking = !!search || isRunning || at === 0
   const seconds =

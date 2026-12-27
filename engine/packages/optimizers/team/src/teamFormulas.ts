@@ -6,6 +6,8 @@ import type {
   ICachedArtifact,
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
+import type { KqmFormulaIR } from '@genshin-optimizer/gi/solver'
+import { kqmFormulaIR } from '@genshin-optimizer/gi/solver'
 import type { OptNode } from '@genshin-optimizer/gi/wr'
 import {
   assignReads,
@@ -33,7 +35,48 @@ export interface MemberProblem extends Pick<TeamOptSolveInput, 'objective'> {
   unmetOthers: Set<CharacterKey>
 }
 
-type TeamArtifacts = Partial<Record<CharacterKey, readonly ICachedArtifact[]>>
+export type TeamArtifacts = Partial<
+  Record<CharacterKey, readonly ICachedArtifact[]>
+>
+
+/** The team's formulas in one play with one set of weapons, for any builds of its members */
+export interface TeamFormulas {
+  /** The rotation's damage with these builds, not scaled */
+  evaluate: (arts: TeamArtifacts) => TeamOptEvaluation
+  /** `characterKey`'s problem around the others' builds */
+  problem: (arts: TeamArtifacts, characterKey: CharacterKey) => MemberProblem
+  /** `characterKey`'s own requirements around the others' builds (absent: for the caller to make) */
+  minimums?: (
+    arts: TeamArtifacts,
+    characterKey: CharacterKey
+  ) => { value: OptNode; min: number; path: string[] }[]
+  /**
+   * The damage, then each requirement, as formulas of every member's pieces (`member|stat`), with
+   * the requirements' minimums and whose they are
+   */
+  whole: () => {
+    graph: KqmFormulaIR
+    mins: number[]
+    owners: CharacterKey[]
+  }
+}
+
+/** The stats that builds add up to, by `member|stat` */
+export function teamStats(
+  arts: TeamArtifacts,
+  mainStatAssumptionLevel: number
+): Record<string, number> {
+  const stats: Record<string, number> = {}
+  for (const [member, pieces] of Object.entries(arts))
+    for (const piece of pieces ?? [])
+      for (const [stat, value] of Object.entries(
+        teamOptArtValues(piece, mainStatAssumptionLevel)
+      )) {
+        const key = `${member}|${stat}`
+        stats[key] = (stats[key] ?? 0) + value
+      }
+  return stats
+}
 
 const keepVariables = ({ path: [p] }: { path: readonly string[] }) =>
   p !== 'dyn'
@@ -54,7 +97,7 @@ export function damageNode(
 export function memberProblem(
   characterKey: CharacterKey,
   objective: OptNode,
-  constraints: TeamRotationNodes['constraints']
+  constraints: readonly MemberProblem['constraints'][number][]
 ): MemberProblem {
   return {
     objective,
@@ -99,7 +142,7 @@ export function createTeamFormulas({
   nodes: TeamRotationNodes
   scale: number
   mainStatAssumptionLevel: number
-}) {
+}): TeamFormulas {
   const requirements = nodes.constraints.map((c) => c.value)
   const outputs = [...nodes.terms.map((t) => t.node), ...requirements]
   let compute: ReturnType<typeof precompute<1>> | undefined
@@ -130,21 +173,10 @@ export function createTeamFormulas({
     }
     return found
   }
-  const statsOf = (arts: TeamArtifacts) => {
-    const stats: Record<string, number> = {}
-    for (const [member, pieces] of Object.entries(arts))
-      for (const piece of pieces ?? [])
-        for (const [stat, value] of Object.entries(
-          teamOptArtValues(piece, mainStatAssumptionLevel)
-        )) {
-          const key = `${member}|${stat}`
-          stats[key] = (stats[key] ?? 0) + value
-        }
-    return stats
-  }
+  const statsOf = (arts: TeamArtifacts) =>
+    teamStats(arts, mainStatAssumptionLevel)
   return {
-    /** The rotation's damage with these builds, not scaled */
-    evaluate(arts: TeamArtifacts): TeamOptEvaluation {
+    evaluate(arts) {
       compute ??= precompute(outputs, {}, (read) => read.path[1], 1)
       const values = compute([{ values: statsOf(arts) }])
       const byNode = new Map(outputs.map((node, i) => [node, values[i]]))
@@ -156,8 +188,7 @@ export function createTeamFormulas({
         (node) => byNode.get(node)!
       )
     },
-    /** `characterKey`'s problem around the others' builds */
-    problem(arts: TeamArtifacts, characterKey: CharacterKey): MemberProblem {
+    problem(arts, characterKey) {
       const { formulas, holds } = ownOf(characterKey)
       const stats = statsOf({ ...arts, [characterKey]: [] })
       const [damage, ...values] = optimizeFolded(
@@ -174,19 +205,13 @@ export function createTeamFormulas({
         nodes.constraints.map((c, i) => ({ ...c, value: values[i] }))
       )
     },
-    /**
-     * The damage, then each requirement, as formulas of every member's pieces (`member|stat`), with
-     * the requirements' minimums and whose they are
-     */
     whole: () => ({
-      formulas: wholeOf(),
+      graph: kqmFormulaIR(wholeOf()),
       mins: nodes.constraints.map((c) => c.min),
       owners: nodes.constraints.map((c) => c.characterKey),
     }),
   }
 }
-
-export type TeamFormulas = ReturnType<typeof createTeamFormulas>
 
 /** Plays whose formulas are kept (1 to 3 MB each): a weapon search goes back and forth between 20 to 30 */
 const PLAYS_KEPT = 24

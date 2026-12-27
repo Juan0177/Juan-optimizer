@@ -15,8 +15,10 @@ import {
   rotationGuard,
   rotationVocabulary,
   teamPlunges,
+  visitHits,
 } from './rotationEdits'
 import { CLIMB } from './rotationGains'
+import { attacksWaiting } from './rotationKit'
 import { rotationMoves } from './rotationMoves'
 import type { ErPrice } from './rotationSearchEr'
 import { rotationParts, startRotations } from './rotationStarts'
@@ -72,6 +74,22 @@ const SUPPORT_HITS = 4
 const MORE_HITS = 2
 /** How many of a support's visits, the usual ones first, count for that */
 const USUAL = 3
+/** An attack that starts this much later than it is written waits for its member's Skill to end, seconds */
+const OUTWAITED = 1
+
+/**
+ * Whether an attack in a play only starts once its member's Skill is over (`attacksWaiting`): that
+ * time is written as a wait instead, as a player would
+ */
+const outwaits = ({ waits = [] }: RotationScore) =>
+  waits.some(({ label, seconds }) => {
+    const [member, action = ''] = label.split(' ')
+    return (
+      seconds >= OUTWAITED &&
+      attacksWaiting(member as CharacterKey) &&
+      fieldHits([action]) > 0
+    )
+  })
 
 const shares = (score: RotationScore | undefined) => {
   const field = score?.profile?.field ?? {}
@@ -133,7 +151,7 @@ function writeRule(
         SUPPORT_HITS,
         MORE_HITS +
           Math.max(
-            ...visits.slice(0, USUAL).map((visit) => fieldHits(visit.words)),
+            ...visits.slice(0, USUAL).map(visitHits),
             written ? memberHits(written, key) : 0
           )
       ),
@@ -177,6 +195,7 @@ export function searchRules(job: RotationSearchJob): {
     ...(written?.warnings ?? []),
   ])
   const keepsRole = roleRule(job)
+  const mayOutwait = !!written && outwaits(written.score)
   const settings = {
     members,
     parts,
@@ -202,7 +221,9 @@ export function searchRules(job: RotationSearchJob): {
       allowed: writeRule(job, parts, writtenSteps),
       moves: (steps, score) => rotationMoves(steps, score, settings),
       value: (score, steps, check) =>
-        score.warnings.every((w) => known.has(w)) && (check || keepsRole(score))
+        score.warnings.every((w) => known.has(w)) &&
+        (check || keepsRole(score)) &&
+        (mayOutwait || !outwaits(score))
           ? worth.of(score, steps)
           : undefined,
       short: (score) =>

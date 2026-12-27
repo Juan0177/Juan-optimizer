@@ -39,6 +39,7 @@ import {
 import { laneColor } from './laneColors'
 import { MemberAvatar } from './MemberAvatar'
 import { AnimatedNumber } from './motion'
+import { lateText, leftOutText } from './playerSkillText'
 import { actionName, FramesInput, seconds } from './RotationTiming'
 import { focusSx, memberName, numSx, Pill, type } from './ui'
 
@@ -122,11 +123,17 @@ export function FrameSteps({
       }
     setTiming({ ...timing, edits })
   }
+  const lateBy = (frames: number) =>
+    t('teamOpt.frames.lateBy', { defaultValue: '{{frames}} f late', frames })
   const gaps: {
     at: number
     duration: number
     label: string
+    /** Why it was pressed late */
+    why?: string
     wait?: boolean
+    /** Written, but too late to be played */
+    missed?: boolean
   }[] = []
   for (const w of sim.stallSpans ?? [])
     if (within(w.t)) {
@@ -146,19 +153,38 @@ export function FrameSteps({
     }
   for (const s of sim.swaps ?? [])
     if (within(s.start)) {
+      const late = s.late ?? 0
       if (s.cooldown)
         gaps.push({
-          at: s.start - s.cooldown,
+          at: s.start - late - s.cooldown,
           duration: s.cooldown,
           label: t('teamOpt.frames.swapLock', 'Swap cooldown'),
           wait: true,
         })
       gaps.push({
-        at: s.start,
-        duration: s.frames,
-        label: `${s.forced ? t('teamOpt.frames.autoSwap', 'Forced swap') : t('teamOpt.frames.into.swap', 'Swap')} → ${name(s.to)}`,
+        at: s.start - late,
+        duration: s.frames + late,
+        label: [
+          `${s.forced ? t('teamOpt.frames.autoSwap', 'Forced swap') : t('teamOpt.frames.into.swap', 'Swap')} → ${name(s.to)}`,
+          late && lateBy(late),
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        why: lateText(t, s),
       })
     }
+  // (its last ones come as the next rotation begins)
+  const firstKept = (sim.rotationFrames?.length ?? 0) - starts.length
+  const isShown = (played: number) =>
+    bounds.length === 1 || played - firstKept + (setup ? 1 : 0) === current
+  for (const o of sim.leftOut ?? [])
+    if (isShown(o.rotation))
+      gaps.push({
+        at: o.t,
+        duration: 0,
+        label: leftOutText(t, o, name),
+        missed: true,
+      })
   for (const w of sim.optionalSkills ?? [])
     if (!w.played && within(w.t))
       gaps.push({
@@ -202,11 +228,13 @@ export function FrameSteps({
         ...caption,
         px: 1.5,
         py: 0.5,
-        color: g.wait ? 'warning.main' : 'text.secondary',
+        color: g.wait || g.missed ? 'warning.main' : 'text.secondary',
       }}
     >
       {g.wait && <HourglassBottomRoundedIcon sx={{ fontSize: 15 }} />}
-      <Box sx={{ flex: 1 }}>{g.label}</Box>
+      <Tooltip arrow placement="top" title={g.why ?? ''}>
+        <Box sx={{ flex: 1 }}>{g.label}</Box>
+      </Tooltip>
       <Box sx={numSx}>{g.at - from} f</Box>
       {!!g.duration && (
         <Box sx={{ minWidth: 65, textAlign: 'right' }}>+{g.duration} f</Box>
@@ -308,6 +336,11 @@ export function FrameSteps({
             .filter(Boolean)
             .join(' · ')}
         />
+        {!!a.late && (
+          <Typography sx={{ ...caption, mb: 1.5 }}>
+            {lateText(t, a)}.
+          </Typography>
+        )}
         {edited && (
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
             <Button
@@ -560,6 +593,7 @@ export function FrameSteps({
                 const gap =
                   previous &&
                   a.start -
+                    (a.late ?? 0) -
                     previous.start -
                     previous.frames -
                     (previous.trace?.extension ?? 0) -
@@ -625,6 +659,11 @@ export function FrameSteps({
                                 'teamOpt.frames.characterEdit',
                                 'Character edit'
                               )}
+                            </Box>
+                          )}
+                          {!!a.late && (
+                            <Box sx={{ ...caption, fontSize: 11 }}>
+                              {lateBy(a.late)}
                             </Box>
                           )}
                         </Box>

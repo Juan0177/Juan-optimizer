@@ -29,7 +29,7 @@ import type { PageBuff } from './usePageBuffs'
 import { usePageBuffs, useResetBuffs, useTargetWorth } from './usePageBuffs'
 
 /**
- * The team's buffs to set by hand for a character's Optimize tab, as they were set before rotations
+ * The team's buffs to set by hand for a character's own pages, as they were set before rotations
  * timed them: each with what it gives, and what it is worth for the optimization target
  */
 export function TeamBuffsDialog({
@@ -57,7 +57,7 @@ export function TeamBuffsDialog({
           title={<span id={titleId}>{t('teamBuffs.title', 'Team buffs')}</span>}
           info={t(
             'teamBuffs.info',
-            'They start as the team’s rotation has them for most of this character’s hits. One you change counts for every hit, or for none, on this character’s Optimize tab only.'
+            'They start as the team’s rotation has them for most of this character’s hits. One you change counts for every hit, or for none, on this character’s own pages only.'
           )}
           onClose={onClose}
         />

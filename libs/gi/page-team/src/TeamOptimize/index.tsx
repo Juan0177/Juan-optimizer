@@ -88,6 +88,7 @@ import { MemberDialog } from '../Members/MemberDialog'
 import { useRoster } from '../Members/useRoster'
 import { useAllowedSets } from './allowedSets'
 import { changedMembers as membersToEquip } from './apply'
+import { BurstScenarioButton } from './BurstScenarioButton'
 import { BestTeamsButton } from './bestTeams/BestTeamsButton'
 import {
   buffsForAttacker,
@@ -129,7 +130,6 @@ import {
   useTransientDelta,
 } from './motion'
 import { PickedTeamResults, type TeamPicked } from './PickedTeamResults'
-import { RotationCompareButton } from './RotationCompare'
 import {
   RotationInline,
   RotationsSetting,
@@ -191,6 +191,7 @@ import {
   tokens,
   type,
 } from './ui'
+import type { UsedBurstPlan } from './useBurstScenarios'
 import { useCurrentEvaluation } from './useCurrentEvaluation'
 import { useExtraBuffsOpen } from './useExtraBuffsOpen'
 import { useKqmReveal } from './useKqmReveal'
@@ -840,6 +841,97 @@ export default function TeamBuildWorkspace({
     }),
     [mode, teamId, searchBase, searchBaseStale, teamOpt]
   )
+  /**
+   * What the tab's Burst scenarios start from: its rotation's last run, whichever of its builds
+   * are looked at
+   */
+  const burstInput = useMemo(() => {
+    let base: RotationSearchBase | undefined
+    if (searchBaseStale) base = undefined
+    else if (mode === 'kqm')
+      base = kqmRotation && {
+        tab: 'kqm',
+        result: kqmRotation.result,
+        teamOpt: kqmRotation.runTeamOpt,
+        rotationKey: kqmRotation.rotationKey,
+      }
+    else if (result) {
+      const { attacks, refreshedEnergyCalculator } = result.result
+      base = {
+        tab: 'team',
+        result: result.result,
+        teamOpt: {
+          ...(result.teamOpt ?? teamOpt),
+          ...(attacks && { attacks }),
+          ...(refreshedEnergyCalculator && {
+            energyCalculator: refreshedEnergyCalculator,
+          }),
+          rotationTime: baseResultTime,
+        },
+        rotationKey: result.rotationKey,
+      }
+    }
+    return {
+      tab: mode === 'kqm' ? ('kqm' as const) : ('team' as const),
+      teamId,
+      base,
+      teamOpt,
+      attackStates: attackStatesNow,
+      rankingBonusStats: fightBuffsNow,
+    }
+  }, [
+    mode,
+    teamId,
+    kqmRotation,
+    result,
+    baseResultTime,
+    searchBaseStale,
+    teamOpt,
+  ])
+  /** A Burst plan made the tab's own: its rotation, its Burst cadences and its builds */
+  const takeBursts = useCallback(
+    async ({
+      rotation,
+      saved,
+      burstEvery,
+      run,
+      dps,
+      isYours,
+    }: UsedBurstPlan) => {
+      revealKqm(mode === 'kqm')
+      const undo = await applyFoundRotation({
+        database,
+        gender,
+        i18n: namesI18n,
+        teamId,
+        tab: mode === 'kqm' ? 'kqm' : 'team',
+        rotation,
+        saved,
+        burstEvery,
+        run,
+        adoptTeamRun: adopt,
+      })
+      if (!undo) {
+        revealKqm(false)
+        return false
+      }
+      showUndoToast({
+        message: isYours
+          ? t('teamOpt.bursts.usedBuilds', 'Builds in use')
+          : t(
+              'teamOpt.search.usedWithBuilds',
+              'Rotation and its builds in use'
+            ),
+        detail: t('teamOpt.bursts.usedDps', {
+          defaultValue: '{{dps}} DPS, as it was listed.',
+          dps: formatRateFull(dps, 1),
+        }),
+        undo,
+      })
+      return true
+    },
+    [database, gender, namesI18n, teamId, mode, adopt, revealKqm, t]
+  )
   /** A rotation a search found made the tab's own, its first rotation and its builds with it */
   const takeFound = useCallback(
     async ({ rotation, saved, withBuilds }: UsedRotation) => {
@@ -888,21 +980,18 @@ export default function TeamBuildWorkspace({
     [database, gender, namesI18n, teamId, mode, adopt, revealKqm, t]
   )
   const searchButton = useCallback<SearchButton>(
-    ({ text, names, setText, setRotation, setTiming, saved, close }) => (
+    ({ text, names, setRotation, setTiming, saved, close }) => (
       <>
-        <RotationCompareButton
-          tab={mode === 'kqm' ? 'kqm' : 'team'}
-          teamId={teamId}
+        <BurstScenarioButton
+          {...burstInput}
           text={text}
           names={names}
-          teamOpt={teamOpt}
-          setTeamOpt={setTeamOpt}
-          base={searchBase}
-          baseStale={searchBaseStale}
-          attackStates={attackStatesNow}
-          rankingBonusStats={fightBuffsNow}
           savedOverride={saved}
-          onApplied={setText}
+          onUse={async (used) => {
+            const isUsed = await takeBursts(used)
+            if (isUsed) close()
+            return isUsed
+          }}
         />
         <RotationSearchButton
           {...searchInput}
@@ -919,16 +1008,7 @@ export default function TeamBuildWorkspace({
         />
       </>
     ),
-    [
-      teamId,
-      teamOpt,
-      setTeamOpt,
-      searchBase,
-      searchBaseStale,
-      searchInput,
-      takeFound,
-      mode,
-    ]
+    [burstInput, takeBursts, searchInput, takeFound]
   )
   // the rotation written as text (inline), and its writer dialog with Undo
   const writer = useRotationWriter({
@@ -1486,19 +1566,13 @@ export default function TeamBuildWorkspace({
             <RotationInline
               trailing={
                 <>
-                  <RotationCompareButton
+                  <BurstScenarioButton
                     compact
-                    tab={mode === 'kqm' ? 'kqm' : 'team'}
-                    teamId={teamId}
+                    {...burstInput}
                     text={writtenRotation}
                     names={memberNames}
-                    teamOpt={teamOpt}
-                    setTeamOpt={setTeamOpt}
-                    base={searchBase}
-                    baseStale={searchBaseStale}
-                    attackStates={attackStatesNow}
-                    rankingBonusStats={fightBuffsNow}
                     disabled={running}
+                    onUse={takeBursts}
                   />
                   <RotationSearchButton
                     compact

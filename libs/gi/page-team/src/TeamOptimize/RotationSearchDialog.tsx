@@ -488,16 +488,18 @@ function YoursShort({
 }
 
 /** The rotation written with its first rotation, and what it does with the tab's builds */
-function YourRotation({
+export function YourRotation({
   words,
   opener,
   names,
   shown,
+  format = (dps) => formatDamage(dps, true),
 }: {
   words: readonly RotationWordStep[]
   opener: string
   names: readonly RotationMember[]
   shown?: { dps: number; time: number }
+  format?: (dps: number) => string
 }) {
   const { t } = useTranslation('page_team')
   const first = useMemo(
@@ -534,7 +536,7 @@ function YourRotation({
               component="span"
               sx={{ color: 'text.primary', fontWeight: 700 }}
             >
-              {formatDamage(shown.dps, true)} DPS
+              {format(shown.dps)} DPS
             </Box>
           </Typography>
         )}

@@ -1,5 +1,5 @@
 import type { OptNode } from './optimization'
-import { constant } from './utils'
+import { constant, dynRead } from './utils'
 
 /** The steps of a `FormulaTape`, by number */
 export const tapeOperations = [
@@ -212,12 +212,7 @@ export class FormulaTape {
       let node: OptNode
       if (operation === 'const') node = constant(this.values[id])
       else if (operation === 'read')
-        node = {
-          operation,
-          type: 'number',
-          operands: [],
-          path: ['dyn', this.columns[this.args[this.starts[id]]]],
-        } as OptNode
+        node = dynRead(this.columns[this.args[this.starts[id]]]) as OptNode
       else {
         const operands: OptNode[] = []
         for (let i = this.starts[id]; i < this.starts[id + 1]; i++)

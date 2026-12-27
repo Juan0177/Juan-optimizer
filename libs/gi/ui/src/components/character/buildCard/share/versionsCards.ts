@@ -73,7 +73,7 @@ function drawVersionsCards(k: ShareKit, s: VersionsPictureModel): number {
   const items: Items = [tallest(weaponName, WEAPON), tallest(setsName, SETS)]
   const body = bodyHeight(items)
   let y = 28
-  y += drawTitle(k, s, M, y, w)
+  y += drawTitle(k, s.title, M, y, w)
   for (let i = 0; i < n; i += cols) {
     const row = s.teams.slice(i, i + cols)
     // (the cards beside each other are as tall as the one with the longest rotation)

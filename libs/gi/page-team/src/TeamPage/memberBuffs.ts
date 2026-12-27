@@ -176,7 +176,10 @@ export const reactionsOf = (
   ),
 ]
 
-/** What its team gives a member, as its Optimize tab counts it: as most of its hits in the rotation have it, but for what is set by hand */
+/**
+ * What its team gives a member, as the member's own pages count it: as most of its hits in the
+ * rotation have it, but for what is set by hand
+ */
 export function memberBuffs(
   database: ArtCharDatabase,
   teamId: string,
@@ -184,17 +187,9 @@ export function memberBuffs(
   { characterKey, teamCharId }: TeamOptMember,
   members: readonly CharacterKey[]
 ): MemberBuffs | undefined {
-  const data = getTeamDataCalc(
-    database,
-    teamId,
-    gender,
-    teamCharId,
-    0,
-    undefined,
-    undefined,
-    undefined,
-    true
-  )?.[characterKey]?.target
+  const data = getTeamDataCalc(database, teamId, gender, teamCharId)?.[
+    characterKey
+  ]?.target
   if (!data) return undefined
   // (a Traveler's source carries its gender: "TravelerGeoF")
   const giverOf = (source: string): BuffGiver =>

@@ -13,10 +13,10 @@ import {
   wordsRotationText,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { rewriteBurstWord } from './burstRewrite'
 import { memberWords } from './rotationEdits'
 import { holdsSkill, readySkills, wholeSkills } from './rotationKit'
 import { mergeRotations } from './rotationMerge'
-import { rewriteBurstWord } from './rotationScenarios'
 import { joined } from './rotationStarts'
 import { anyBurst, wordActions } from './rotationWordParts'
 
@@ -84,7 +84,7 @@ export function withoutBursts(
     // (each Burst left out, in groups and fallbacks too, its own fallback in its place: "Q/N4" is N4)
     const eased = step.words.map((word) =>
       anyBurst(wordActions([word], characterKey))
-        ? rewriteBurstWord(word, characterKey, { cadence: 0, own: true })
+        ? rewriteBurstWord(word, characterKey, { cadence: 0 })
         : [word]
     )
     const before = played.get(characterKey) ?? []

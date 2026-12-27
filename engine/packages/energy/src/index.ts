@@ -18,7 +18,7 @@ export {
   UNREACHABLE_OPENING_ER,
 } from './energyCalc'
 export type { EnergyGauge, EnergyShortfall } from './energyTimeline'
-export { energyGauges, SHORT_ENERGY } from './energyTimeline'
+export { energyGauges, MAX_BUILD_ER, SHORT_ENERGY } from './energyTimeline'
 export {
   energyWeaponPerBurst,
   isCalcEnergyWeapon,

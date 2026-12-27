@@ -30,6 +30,7 @@ import {
   compareChartHeight,
   currentRelease,
   enemyDetails,
+  joinNotes,
   kqmCardFace,
   readShareStyle,
   renderCompareChart,
@@ -588,7 +589,6 @@ export function TeamPicture({
     }))
     return {
       name: s.teamName,
-      mode: s.mode,
       members: s.keys.map((ck) => {
         const build = result.builds[ck]!
         const damage = result.after.members[ck] ?? 0
@@ -641,7 +641,7 @@ export function TeamPicture({
         s.t('page_team:teamOpt.kqm.share.rotation', 'Rotation')
       ),
       ...(enemy ? { enemy: enemyDetails(s.t, enemy) } : {}),
-      notes: s.standard,
+      notes: joinNotes([s.mode, s.standard]),
       // juanlab: cosa lasciano fuori le statistiche della vista Dettagliata
       ...(stats
         ? { detailsNote: s.t('page_team:teamOpt.card.erNote', ER_NOTE) }

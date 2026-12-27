@@ -175,7 +175,10 @@ function traceEvents(
             source: event.source,
             cause: event.turret
               ? undefined
-              : frame - (event.source ? particleDelay(event.source) : 0),
+              : frame -
+                (event.source
+                  ? particleDelay(event.source, trace.particleTravel)
+                  : 0),
           }
         )
         break
@@ -366,7 +369,7 @@ function favoniusHits(trace: TeamEnergyTrace) {
   for (const event of trace.events) {
     if (event.kind !== 'favonius') continue
     const { character, crit, frame } = event
-    const arrival = frame + particleDelay(character)
+    const arrival = frame + particleDelay(character, trace.particleTravel)
     const hit = { frame, crit, arrival, catcher: catcherAt(trace, arrival) }
     const hits = by.get(character)
     if (hits) hits.push(hit)

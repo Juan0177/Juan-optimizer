@@ -133,7 +133,7 @@ export function useRotationTarget() {
   return useContext(RotationTargetContext)
 }
 
-/** The rotation's damage with the buffs set by hand for a member's Optimize tab (as it is without any) */
+/** The rotation's damage with the buffs set by hand for a member's pages (as it is without any) */
 function useEvaluationByHand(
   teamId: string,
   who: string,
@@ -410,7 +410,7 @@ function RotationOptTarget({ children }: { children: ReactNode }) {
 }
 
 /** The member's name, as the page shows it */
-function useMemberName() {
+export function useMemberName() {
   const { t } = useTranslation('charNames_gen')
   const { gender } = useDBMeta()
   const {

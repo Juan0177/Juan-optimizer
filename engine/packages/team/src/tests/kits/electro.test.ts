@@ -509,16 +509,26 @@ describe('Danica', () => {
     expect(plain.notes.join(' ')).not.toContain('no entry action')
   })
 
-  it('says why her Anchor ran out when a swap-in finds it gone, once per Anchor', () => {
+  it('says how late a swap-in came for an Anchor that had run out, once', () => {
     const expired = (sim: ReturnType<typeof run>) =>
       sim.notes.filter((n) => n.includes('Storm Anchor ran out'))
+    const late = (note: string) =>
+      Number(note.match(/ran out ([\d.]+) s before her next swap-in/)?.[1])
     // no swap-in while it was out
     const away = run('Danica E -> Bennett E W27 -> Danica N1', [
       'Danica',
       'Bennett',
     ])
     expect(expired(away)).toHaveLength(1)
-    expect(expired(away)[0]).toContain('wasn’t swapped in while it was out')
+    const anchor = away.buffWindows.find(
+      (w) => w.path.join('.') === 'Danica.anchor' && w.value
+    )!
+    const back = away.actions.filter((a) => a.characterKey === 'Danica')[1]
+    expect(late(expired(away)[0])).toBeCloseTo(
+      (back.start - (anchor.start + 1500)) / 60,
+      1
+    )
+    expect(expired(away)[0]).not.toContain('at the swap-in before')
     // a swap-in with Will to Cleanse not full (Bennett's Pyro hits don't fill it), then it ran out
     const short = run(
       'Danica E -> Bennett E -> Danica N1 -> Bennett W25 -> Danica N1',
@@ -526,6 +536,15 @@ describe('Danica', () => {
     )
     expect(expired(short)).toHaveLength(1)
     expect(expired(short)[0]).toContain('Will to Cleanse wasn’t full')
+    // late in every rotation: said once, and a swap-only step doesn't say it again
+    const repeated = run(
+      'Danica E -> Bennett E W27 -> Danica -> Bennett N2',
+      ['Danica', 'Bennett'],
+      {},
+      3
+    )
+    expect(expired(repeated)).toHaveLength(1)
+    expect(repeated.notes.join(' ')).not.toContain('no entry action')
     // refreshed in time: nothing to say
     const kept = run('Danica E -> Odette E E -> Danica N1', [
       'Danica',

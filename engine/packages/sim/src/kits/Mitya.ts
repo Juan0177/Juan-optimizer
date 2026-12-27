@@ -237,7 +237,8 @@ export const kit = defineKit({
   act(ctx, s: State, action, previous) {
     sync(ctx, s)
     const idle =
-      s.lastKind === undefined || ctx.characterFrame('Mitya') > s.animationEnd
+      s.lastKind === undefined ||
+      ctx.characterFrame('Mitya') - ctx.late > s.animationEnd
     const result = play(ctx, s, action, previous, idle)
     s.lastKind = action.kind
     s.animationEnd =

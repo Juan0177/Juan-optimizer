@@ -192,6 +192,7 @@ export function FirstRotation({
 export function RotationView({
   steps,
   from,
+  gone,
   oneLine,
   compact,
   small,
@@ -200,6 +201,8 @@ export function RotationView({
   steps: readonly RotationWordStep[]
   /** The rotation it is compared with: its words that differ, marked */
   from?: readonly RotationWordStep[]
+  /** Per step, which of its words are only that one's: struck through */
+  gone?: readonly (readonly boolean[])[]
   /** On one line, as long as it is (its box cuts it: `cutSx`) */
   oneLine?: boolean
   /** Each member by its avatar only (its name as its label) */
@@ -274,7 +277,7 @@ export function RotationView({
               {step.words.map((word, k) => (
                 <Box
                   key={k}
-                  component="span"
+                  component={gone?.[i]?.[k] ? 'del' : 'span'}
                   sx={{
                     fontFamily: mono,
                     fontSize: small ? 12 : 13.5,
@@ -289,6 +292,10 @@ export function RotationView({
                       mx: -0.375,
                       borderRadius: 0.75,
                       bgcolor: alpha(giTokens.gold, 0.14),
+                    }),
+                    ...(gone?.[i]?.[k] && {
+                      color: 'text.secondary',
+                      textDecorationThickness: '1.5px',
                     }),
                   }}
                 >

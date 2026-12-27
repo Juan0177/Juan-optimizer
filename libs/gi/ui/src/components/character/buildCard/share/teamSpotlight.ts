@@ -10,9 +10,8 @@ import {
   type TeamPictureModel,
   weaponName,
 } from './model'
-import { drawMode } from './notes'
 import { fade } from './palettes'
-import { drawFoot, drawRotations } from './parts'
+import { drawFoot, drawLine, drawRotations } from './parts'
 
 const ART = 520
 const FADE = 150
@@ -63,7 +62,7 @@ function drawSpotlight(k: ShareKit, s: TeamPictureModel, height = 0): number {
       weight: 700,
       color: p.muted,
     })
-    const under = drawMode(k, s.mode, s.line, x, base + 26, w)
+    const under = drawLine(k, s.line, x, base + 26, w)
     y = base + 28 + (under && under + 9)
     for (const m of s.members) {
       drawMember(k, s, m, x, y, w)

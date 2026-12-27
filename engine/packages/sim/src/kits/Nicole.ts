@@ -128,9 +128,10 @@ function nicoleAct(
 ): ActionResult {
   // gcsim's state: Idle once her last animation has ended; an action straight at her swap-in is
   // still in the swap's state
+  const pressed = ctx.now - ctx.late
   const idle =
     s.lastKind === undefined ||
-    (s.lastKind === 'swap' ? ctx.now > s.lastEnd : ctx.now >= s.lastEnd)
+    (s.lastKind === 'swap' ? pressed > s.lastEnd : pressed >= s.lastEnd)
   switch (action.kind) {
     case 'normal': {
       // gcsim's state: her own normal or charged attack whose animation is still running

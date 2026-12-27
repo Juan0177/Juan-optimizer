@@ -25,6 +25,7 @@ import type { VersionJob } from './kqmVersionQueue'
 import {
   dropVersionJobs,
   queueVersionJobs,
+  stopVersionJobs,
   useVersionWork,
 } from './kqmVersionQueue'
 import {
@@ -495,7 +496,7 @@ export function KqmVersions({
                   onEditRotation={() =>
                     setEditing((now) => (now === row.id ? undefined : row.id))
                   }
-                  onLeaveQueue={() => dropVersionJobs([row.id])}
+                  onLeaveQueue={() => stopVersionJobs([row.id])}
                   onDuplicate={() => setCreating({ from: row.id })}
                   {...(!isOriginal && {
                     onEditVariant: () => setCreating({ edit: row.id }),

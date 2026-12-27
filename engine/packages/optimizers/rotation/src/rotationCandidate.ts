@@ -18,6 +18,8 @@ export interface RotationScore {
   waiting?: CharacterKey[]
   /** What each rotation waits for to be ready, seconds */
   waits?: RotationWait[]
+  /** What its player leaves out each time for being late (`neverPlayed`) */
+  leftOut?: number[]
   /** How it spends its time and damage, member by member */
   profile?: RotationProfile
   /** It deals too little to matter (`RotationPlayOptions.least`): no Energy needs nor profile */

@@ -259,6 +259,41 @@ describe('the queue of a family’s searches', () => {
     expect(showUndoToast).not.toHaveBeenCalled()
   })
 
+  it('Stop in a search’s last builds keeps what it found, one team’s only that one’s', async () => {
+    const f = family()
+    start(
+      f,
+      [f.c1, f.c2, f.swapped].map((id) => ({ id, search }))
+    )
+    const first = await nextSearch(1)
+    // (nothing found yet: at once)
+    first.options.onView({ phase: 'firstBuilds' })
+    stopVersionJobs([f.c1])
+    expect(first.options.token.cancelled).toBe(true)
+    first.end()
+
+    const second = await nextSearch(2)
+    second.options.onView({ phase: 'finishing', began: Date.now(), dps: 1000 })
+    stopVersionJobs([f.c2])
+    expect(second.options.token).toEqual({ stopped: true, cancelled: false })
+    expect(work()).toMatchObject({
+      isStopping: false,
+      jobs: [{ id: f.c2 }, { id: f.swapped }],
+    })
+    second.end(found(f, f.c2, 'Mavuika Q'))
+
+    const third = await nextSearch(3)
+    expect(searchedFor(f.database, f.c2)).toBe('found')
+    third.options.onView({ phase: 'finishing', began: Date.now(), dps: 1000 })
+    stopVersionJobs([f.swapped])
+    expect(third.options.token).toEqual({ stopped: true, cancelled: false })
+    expect(work().isStopping).toBe(true)
+    third.end(found(f, f.swapped, 'Mavuika Q E'))
+    await isIdle()
+    expect(cancelKqmRun).toHaveBeenCalledTimes(1)
+    expect(searchedFor(f.database, f.swapped)).toBe('found')
+  })
+
   it('Stop during the run after the last search: that is all, nothing is tried with the others', async () => {
     const f = family()
     start(f, [
@@ -299,21 +334,28 @@ describe('the queue of a family’s searches', () => {
     first.end(found(f, f.c1, 'Mavuika Q'))
     await vi.waitFor(() => expect(endRuns).toHaveLength(1))
     expect(kqmRunEnd).toHaveBeenLastCalledWith(f.database, f.c1)
-    const { result, unmount } = renderHook(() => useVersionSearch(f.c1))
-    expect(result.current).toMatchObject({ phase: 'finishing', dps: 1000 })
-    unmount()
+    const shown = () => {
+      const { result, unmount } = renderHook(() => useVersionSearch(f.c1))
+      unmount()
+      return result.current
+    }
+    expect(shown()).toMatchObject({ phase: 'finishing', dps: 1000 })
     expect(searches).toHaveLength(1)
 
-    vi.mocked(kqmRunEnd).mockImplementationOnce(async () => {})
     endRuns[0]()
+    await vi.waitFor(() => expect(endRuns).toHaveLength(2))
+    // (shown until its team is through)
+    expect(shown()).toMatchObject({ phase: 'finishing', dps: 1000 })
+    endRuns[1]()
     const second = await nextSearch(2)
+    expect(shown()).toBeUndefined()
     second.options.onView({ phase: 'search', began: Date.now() })
     second.end(found(f, f.c2, 'Mavuika E'))
-    await vi.waitFor(() => expect(endRuns).toHaveLength(2))
+    await vi.waitFor(() => expect(endRuns).toHaveLength(3))
     stopVersionJobs()
     expect(cancelKqmRun).toHaveBeenCalledWith(f.database, f.c2)
     vi.mocked(kqmRunEnd).mockImplementation(async () => {})
-    endRuns[1]()
+    endRuns[2]()
     await isIdle()
     expect(startVersionRun).not.toHaveBeenCalled()
     expect(tryVersionRotation).not.toHaveBeenCalled()

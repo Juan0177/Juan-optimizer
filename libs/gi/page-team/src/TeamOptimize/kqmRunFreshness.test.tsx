@@ -16,9 +16,14 @@ import {
   kqmRotationEnergyOf,
 } from './kqmEnergy'
 import { startVersionRun } from './kqmVersionRun'
-import { createVersion, syncVersion } from './kqmVersions'
+import { createVersion, pushVersionSettings, syncVersion } from './kqmVersions'
 import { applySavedRotation } from './rotationReplay'
-import { kqmRotationId, savedPlayedRotationKey } from './rotationStore'
+import {
+  kqmRotationId,
+  savedPlayedRotationKey,
+  setWrittenRotation,
+  writtenRotationOf,
+} from './rotationStore'
 import { replayTeam, withMemoryLocalStorage } from './tests/replayTeam'
 import { kqmRunCurrent, kqmSetupKey, kqmSummaryFresh } from './useKqmRun'
 import { kqmRunTeamOpt, sortedJson } from './useTeamOpt'
@@ -227,6 +232,74 @@ describe('a KQM run’s freshness: the variants list and the team’s page decid
     expect(decisions(versionId)).toEqual([false, false])
     syncVersion(database, versionId, names)
     expect(decisions(versionId)).toEqual([false, false])
+  })
+
+  // (a rotation played saves a timing with no settings, where there was none before)
+  it('versions run before their original had a rotation stay current once it plays one', async () => {
+    const { database, teamId: rootId } = replayTeam(MEMBERS, TEXT)
+    database.chars.set('Xiangling', {
+      key: 'Xiangling',
+      level: 90,
+      ascension: 6,
+      talent: { auto: 9, skill: 9, burst: 9 },
+      constellation: 0,
+    })
+    database.teams.set(rootId, (team) => {
+      team.teamOpt = {
+        ...team.teamOpt!,
+        kqm: { ...defaultTeamOptKqm, energySource: 'calculator', attacks: {} },
+      }
+    })
+    const versionId = createVersion(
+      database,
+      rootId,
+      [{ from: 'Bennett', to: 'Xiangling' }],
+      names
+    )
+    const play = (id: string, text: string) => {
+      setWrittenRotation(database, kqmRotationId(id), { text, opener: '' })
+      applySavedRotation(database, id, { kqm: true, ...names })
+    }
+    play(versionId, 'Sucrose E -> Xiangling E N1 -> Sucrose')
+    const timingOf = (id: string) =>
+      writtenRotationOf(database, kqmRotationId(id)).timing
+    expect(timingOf(rootId)).toBe('')
+    expect(timingOf(versionId)).not.toBe('')
+    await startVersionRun(database, names.gender, names.i18n, versionId)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const run = database.teamKqmResults.getRun(versionId)!
+      .run as unknown as Parameters<typeof kqmRunCurrent>[2]
+    const isCurrent = (setupKey = run.setupKey) => [
+      kqmSummaryFresh(database, versionId),
+      kqmRunCurrent(database, versionId, { ...run, setupKey }),
+    ]
+    expect(isCurrent()).toEqual([true, true])
+
+    // (its page opened: nothing of its is the original's to take)
+    expect(syncVersion(database, versionId, names)).toBe(false)
+    expect(pushVersionSettings(database, versionId, names)).toBe(false)
+    expect(isCurrent()).toEqual([true, true])
+
+    play(rootId, TEXT)
+    expect(timingOf(rootId)).not.toBe('')
+    expect(isCurrent()).toEqual([true, true])
+    expect(syncVersion(database, versionId, names)).toBe(false)
+
+    // (and one since, once the original has none again)
+    const since = kqmSetupKey(database, versionId)
+    expect(since).not.toBe(run.setupKey)
+    database.teams.setRotationField(kqmRotationId(rootId), 'Timing', null)
+    expect(isCurrent()).toEqual([true, true])
+    expect(isCurrent(since)).toEqual([true, true])
+
+    database.teams.setRotationField(
+      kqmRotationId(rootId),
+      'Timing',
+      '{"edits":{},"rotations":4}'
+    )
+    expect(isCurrent()).toEqual([false, false])
+    expect(isCurrent(since)).toEqual([false, false])
+    expect(syncVersion(database, versionId, names)).toBe(true)
   })
 
   // (the page plays the rotation in a worker, whose copy of the team has no Team optimize attacks:

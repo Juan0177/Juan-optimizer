@@ -21,6 +21,7 @@ import type {
   RotationReactions,
   SimulationResult,
 } from './simulationTypes'
+import { particleTravel } from './simulationTypes'
 import { likeliest, type PickOutcome } from './skillResets'
 import type {
   HitElement,
@@ -140,6 +141,8 @@ export interface SimulationRequest {
    * each input as people play (`playerSkill.ts`)
    */
   playerSkill?: PlayerSkill
+  /** `playedOnTime` of this request, when several plays share it */
+  onTime?: () => SimulationResult
   target?: { radius: number; distance: number; maxHp?: number }
   /** The members' artifact sets (pieces), for set effects the simulation plays (Thundering Fury) */
   gear?: TeamGear | WornGear
@@ -218,9 +221,32 @@ export function simulateRotation(request: SimulationRequest): SimulationResult {
   return simulateWith(request, false)
 }
 
+/** The same rotation with each input on its earliest frame, played once and only when asked for */
+export function playedOnTime(request: SimulationRequest) {
+  let result: SimulationResult | undefined
+  return () =>
+    (result ??= simulateRotation({
+      ...request,
+      playerSkill: undefined,
+      keep: 'play',
+      reactions: undefined,
+      random: undefined,
+      sacrificialRandom: undefined,
+      pickReset: undefined,
+      normalStrings: undefined,
+      auraTrace: undefined,
+      auraTimeline: undefined,
+      recordFrames: false,
+      recordMeters: false,
+    }))
+}
+
 /** `simulateRotation`, or the kit buff probe's run (`probing`: its kits' buffs are not probed) */
 function simulateWith(
-  {
+  request: SimulationRequest,
+  probing: boolean
+): SimulationResult {
+  const {
     rotation,
     members,
     constellations,
@@ -235,6 +261,7 @@ function simulateWith(
     talents,
     swapFrames = 12,
     playerSkill,
+    onTime = playedOnTime(request),
     target = { radius: 2, distance: 2.4 },
     random = rotationRandom(0),
     sacrificialRandom,
@@ -256,9 +283,7 @@ function simulateWith(
     energyWaits,
     energySkills,
     energySkips,
-  }: SimulationRequest,
-  probing: boolean
-): SimulationResult {
+  } = request
   // (at least one rotation: none would divide by zero)
   const repeats = Math.max(1, Math.floor(repeatsAsked) || 1)
   // (each of `everyNthBursts`' copies a rotation: where each after the first starts)
@@ -317,6 +342,7 @@ function simulateWith(
       (a) =>
         !!a.shard || (!!a.otherwise && hasShard(a.otherwise as typeof actions))
     )
+  const travel = particleTravel(frameData)
   const core = createSimCore(timeline, snapshots, {
     calculate,
     constellations,
@@ -328,6 +354,7 @@ function simulateWith(
     ),
     members,
     normalStrings,
+    particleTravel: travel,
     random,
     sacrificial,
     sacrificialRandom,
@@ -382,6 +409,7 @@ function simulateWith(
     keepLast: lastN,
     kits,
     members,
+    onTime,
     repeats: rotations,
     rotation,
     skipOptionalBursts: (opener) =>
@@ -395,6 +423,7 @@ function simulateWith(
     actions,
     bounds,
     flat,
+    leftOut,
     nightsoulSpans,
     openerFlat,
     optionalSkills,
@@ -510,6 +539,9 @@ function simulateWith(
       : keptLoop
   const keptTo = whole || keep === 'last2' ? rotations : keptLoop + 1
   const keptResources = resources.filter((w) => w.end > start && w.start < end)
+  const keptOut = whole
+    ? leftOut
+    : leftOut.filter((o) => o.rotation >= keptFrom && o.rotation < keptTo)
   return {
     ...(auras && { auras, applications }),
     hits: kept,
@@ -519,6 +551,7 @@ function simulateWith(
     frames: end - start,
     start,
     rotationStarts: bounds.slice(keptFrom, keptTo),
+    ...(travel && { particleTravel: travel }),
     rotationFrames: bounds.slice(1, rotations + 1).map((b, i) => b - bounds[i]),
     buffWindows: windows,
     countedBuffs,
@@ -541,6 +574,7 @@ function simulateWith(
     hitlagEvents: all.filter(isHitlag),
     notes: [...notes],
     warnings,
+    ...(keptOut.length && { leftOut: keptOut }),
     ...(keep === 'play' && failedAt.length && { failedAt }),
     ...(unledCharges.length && { unledCharges }),
     unsupported,

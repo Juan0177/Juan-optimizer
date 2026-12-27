@@ -296,3 +296,76 @@ describe('the rotations a team’s kits give', () => {
     ).toBe('Bennett E -> HuTao E N1 3[N1 CA]')
   })
 })
+
+describe('a main DPS that attacks by itself while it waits in its Skill', () => {
+  const members = names([
+    'YumemizukiMizuki',
+    'Odette',
+    'Anastasya',
+    'TravelerCryo',
+  ])
+  const main = 'YumemizukiMizuki'
+  const starts = startRotations(rotationParts(members, main)).flat()
+  const turns = starts.map((steps) => memberWords(steps, main).join(' '))
+  const text = `Anastasya E Q -> TravelerCryo Q E -> Odette E E -> ${main} E W6 -> Anastasya`
+  const steps = rotationWords(text, members)
+  const rules = (job: Partial<RotationSearchJob> = {}) =>
+    searchRules({ members, main, starts: [text], base: played(100), ...job })
+      .rules
+  const waits = (label: string, seconds: number) =>
+    played(100, { waits: [{ label, seconds }] })
+
+  it('starts from turns that stay in it, for its whole time or part of it', () => {
+    const stays = turns.filter((turn) => /E( Q)? W\d/.test(turn))
+    expect(stays.length).toBeGreaterThan(5)
+    // (without its Skill there is nothing to stay in)
+    expect(turns.filter((turn) => /W\d/.test(turn) && !/E/.test(turn))).toEqual(
+      []
+    )
+  })
+
+  it('may be nothing but its Skill and the wait, and only a turn of a support’s', () => {
+    expect(rules().allowed(steps)).toBe(true)
+    expect(
+      searchRules({
+        members,
+        main: 'Odette',
+        starts: ['Anastasya E Q -> YumemizukiMizuki E Q -> Odette E N4'],
+        base: played(100),
+      }).rules.allowed(
+        rotationWords(
+          'Anastasya E Q -> TravelerCryo Q E -> YumemizukiMizuki E W9 -> Odette E N4',
+          members
+        )
+      )
+    ).toBe(false)
+  })
+
+  it('writes the wait: no attack that only starts once its Skill is over', () => {
+    const { value } = rules()
+    expect(value(waits(`${main} N1`, 9), steps, false)).toBeUndefined()
+    expect(value(waits(`${main} N1`, 0.4), steps, false)).toBeGreaterThan(0)
+    expect(value(waits(`${main} E`, 9), steps, false)).toBeGreaterThan(0)
+    expect(value(waits('Anastasya N1', 9), steps, false)).toBeGreaterThan(0)
+    const own = rules({
+      written: { text, score: waits(`${main} N1`, 9) },
+    }).value
+    expect(own(waits(`${main} N1`, 9), steps, false)).toBeGreaterThan(0)
+  })
+
+  it('finds how long to stay', async () => {
+    const { best } = await searchWith(
+      (play) => {
+        const seconds = Number(
+          /YumemizukiMizuki.*W([\d.]+)/.exec(play.text)?.[1]
+        )
+        return played(
+          100 + (seconds ? 50 - Math.abs(seconds - 9.2) * 5 : 0),
+          {}
+        )
+      },
+      { job: { members, main, starts: [], fromKits: true, base: played(100) } }
+    )
+    expect(best[0].text).toMatch(/YumemizukiMizuki [^>]*W9\.[12]/)
+  })
+})

@@ -1,8 +1,17 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { kqmRunner, kqmSets } from '@genshin-optimizer/engine/optimizers/kqm'
+import type {
+  BurstChoices,
+  BurstEvery,
+} from '@genshin-optimizer/engine/optimizers/rotation'
+import {
+  burstMembers,
+  burstPlan,
+  setBurstCadences,
+} from '@genshin-optimizer/engine/optimizers/rotation'
 import { parseFrameData, teamOptMembers } from '@genshin-optimizer/engine/team'
 import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
-import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
+import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import {
   ArtCharDatabase,
   defaultTeamOptKqm,
@@ -11,7 +20,15 @@ import {
 import { createInstance } from 'i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setGameMode, setGameModeEnergy } from '../Enemy/gameMode'
-import { applyFoundRotation, searchSettingsKey } from './foundRotation'
+import type { BurstEntry } from './burstMemory'
+import { burstStore, forgetBursts } from './burstMemory'
+import { withBurstEvery } from './burstSettings'
+import type { AdoptTeamRun } from './foundRotation'
+import {
+  applyFoundRotation,
+  burstSettingsKey,
+  searchSettingsKey,
+} from './foundRotation'
 import {
   kqmEnergyRotationKey,
   kqmEnergyUpdate,
@@ -21,6 +38,7 @@ import { kqmOwnSetUp } from './kqmOwn'
 import { searchMemory } from './rotationSearchMemory'
 import type {
   FindBuilds,
+  FoundBuilds,
   FoundRun,
   RotationPlayed,
 } from './rotationSearchSource'
@@ -114,10 +132,15 @@ async function found(
   own: Tab,
   tab: 'kqm' | 'team',
   rotation: RotationPlayed,
-  how: Pick<Parameters<FindBuilds>[1], 'from' | 'way'> = {}
+  how: Pick<Parameters<FindBuilds>[1], 'from' | 'way'> = {},
+  burstEvery?: BurstEvery
 ) {
   const { database, teamId, gender } = own
   const stored = database.teams.get(teamId)!.teamOpt
+  const settings = (teamOpt: TeamOpt) =>
+    burstEvery
+      ? withBurstEvery(tab, teamOpt, ['KamisatoAyaka', 'Shenhe'], burstEvery)
+      : teamOpt
   const args = {
     database,
     teamId,
@@ -130,18 +153,18 @@ async function found(
     tab === 'kqm'
       ? kqmBuilds({
           ...args,
-          teamOpt: searchSettings('kqm', kqmRunTeamOpt(stored)),
+          teamOpt: settings(searchSettings('kqm', kqmRunTeamOpt(stored))),
           runner: kqmRunner(database),
         })
       : teamBuilds({
           ...args,
-          teamOpt: stored!,
+          teamOpt: settings(stored!),
           rankingBonusStats: () => undefined,
           maxWorkers: { alone: 1, beside: 1 },
         })
   const builds = await find(rotation, { ...how, isCancelled: () => false })
   if (!builds) throw new Error('no builds')
-  return 'short' in builds ? builds.nearest! : builds
+  return ('short' in builds ? builds.nearest : builds) as FoundBuilds
 }
 
 const use = (
@@ -150,7 +173,8 @@ const use = (
   rotation: RotationPlayed,
   run: FoundRun | undefined,
   saved: ReturnType<typeof savedOf>,
-  adoptTeamRun = () => () => undefined
+  adoptTeamRun: AdoptTeamRun = () => () => undefined,
+  burstEvery?: BurstEvery
 ) =>
   applyFoundRotation({
     database,
@@ -161,6 +185,7 @@ const use = (
     rotation,
     saved,
     run,
+    burstEvery,
     adoptTeamRun,
   })
 
@@ -184,7 +209,10 @@ const kqmRunOf = ({ database, teamId }: Tab) =>
 const dpsOf = ({ result }: Awaited<ReturnType<typeof kqmRunOf>>) =>
   result.after.total / result.played!.rotationTime!
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  forgetBursts()
+})
 
 describe('a rotation a search found, used on the KQM tab', () => {
   it('shows the DPS it was listed with: its run is the tab’s last one, as if run there', async () => {
@@ -371,7 +399,155 @@ describe('a rotation a search found, used on Team optimize', () => {
   })
 })
 
+describe('a Burst plan used', () => {
+  const planOf = (choices: BurstChoices) => {
+    const rotation = { text: TEXT, names }
+    return burstPlan(rotation, burstMembers(rotation), choices)!
+  }
+  const cadencesOf = ({ database, teamId }: Tab, tab: 'kqm' | 'team') => {
+    const teamOpt = database.teams.get(teamId)!.teamOpt!
+    const { energySource, energyCalculator } =
+      tab === 'kqm' ? teamOpt.kqm! : teamOpt
+    return [energySource, setBurstCadences(energyCalculator)]
+  }
+
+  it.each([
+    'calculator',
+    'manual',
+  ] as const)('on the KQM tab, on %s ER: the tab has its cadences and its DPS, as a run there gets it', async (energySource) => {
+    const own = await makeTab()
+    const { database, teamId, i18n, gender } = own
+    database.teams.set(teamId, (team) => {
+      const teamOpt = structuredClone(team.teamOpt!)
+      teamOpt.kqm!.energySource = energySource
+      team.teamOpt = teamOpt
+    })
+    const saved = savedOf(own, 'kqm')
+    const plan = planOf({
+      KamisatoAyaka: { cadence: 2, instead: 'N3' },
+      Shenhe: { cadence: 0 },
+    })
+    const { next, run } = await found(own, 'kqm', plan, {}, plan.burstEvery)
+    const before = savedTeam(own)
+    const key = burstSettingsKey(database, teamId, 'kqm', saved)
+    const store = burstStore('kqm', teamId)
+    store.keep(key, 'one', {} as BurstEntry)
+    const undo = await use(
+      own,
+      'kqm',
+      plan,
+      run,
+      saved,
+      undefined,
+      plan.burstEvery
+    )
+    expect(cadencesOf(own, 'kqm')).toEqual(['calculator', { KamisatoAyaka: 2 }])
+    const kept = await kqmRunOf(own)
+    expect(kqmRunCurrent(database, teamId, kept)).toBe(true)
+    expect(dpsOf(kept)).toBeCloseTo(next.shown.dps, 6)
+    // (the others compared are still for the tab as it is now)
+    expect(store.get().settings).toBe(
+      burstSettingsKey(database, teamId, 'kqm', saved)
+    )
+    expect(store.get().built.size).toBe(1)
+
+    await startKqmRun(
+      database,
+      gender,
+      i18n,
+      teamId,
+      kqmRunTeamOpt(database.teams.get(teamId)!.teamOpt)
+    )
+    await vi.waitFor(async () => {
+      const again = await kqmRunOf(own)
+      expect(again).not.toBe(kept)
+      expect(dpsOf(again)).toBeCloseTo(next.shown.dps, 6)
+    })
+    undo!()
+    expect(savedTeam(own)).toEqual(before)
+    expect(store.get().settings).toBe(key)
+  })
+
+  it.each([
+    'calculator',
+    'manual',
+  ] as const)('on Team optimize, on %s ER: its run is current with its cadences set', async (energySource) => {
+    const own = await makeTab()
+    const { database, teamId } = own
+    database.teams.set(teamId, (team) => {
+      team.teamOpt = { ...team.teamOpt!, energySource }
+    })
+    const saved = savedOf(own, 'team')
+    const plan = planOf({ KamisatoAyaka: { cadence: 3 } })
+    const { next, run } = await found(own, 'team', plan, {}, plan.burstEvery)
+    const before = savedTeam(own)
+    let taken: Parameters<typeof runSettingsChanged>[2] | undefined
+    const undo = await use(
+      own,
+      'team',
+      plan,
+      run,
+      saved,
+      () => {
+        taken = {
+          teamOpt: database.teams.get(teamId)!.teamOpt!,
+          rotationKey: runPlayedRotationKey(database, teamId, false),
+        }
+        return () => undefined
+      },
+      plan.burstEvery
+    )
+    const teamOpt = database.teams.get(teamId)!.teamOpt!
+    expect(cadencesOf(own, 'team')).toEqual([
+      'calculator',
+      { KamisatoAyaka: 3 },
+    ])
+    expect(runSettingsChanged(database, teamId, taken!, teamOpt)).toBe(false)
+    // (found again for the rotation as the tab has it now: the same)
+    const again = await found(own, 'team', plan)
+    expect(again.next.shown.dps).toBeCloseTo(next.shown.dps, 6)
+    undo!()
+    expect(savedTeam(own)).toEqual(before)
+  })
+})
+
 describe('the settings a tab’s builds are found with', () => {
+  it.each([
+    'kqm',
+    'team',
+  ] as const)('on %s are the same for every Burst plan, but not in another game mode', async (tab) => {
+    const own = await makeTab()
+    const { database, teamId } = own
+    const saved = savedOf(own, tab)
+    const key = (timing = saved.timing) =>
+      burstSettingsKey(database, teamId, tab, { ...saved, timing })
+    const now = key()
+    const edit = { characterKey: 'Shenhe', text: 'E', frames: 10 } as const
+    expect(key({ ...saved.timing, edits: { 3: edit } })).toBe(now)
+    expect(key({ ...saved.timing, rotations: 6 })).not.toBe(now)
+    const set = (change: (teamOpt: TeamOpt) => TeamOpt) =>
+      database.teams.set(teamId, (team) => {
+        team.teamOpt = change(structuredClone(team.teamOpt!))
+      })
+    const keys = ['KamisatoAyaka', 'Shenhe'] as const
+    set((teamOpt) => withBurstEvery(tab, teamOpt, keys, { Shenhe: 1 }))
+    const none = key()
+    set((teamOpt) => withBurstEvery(tab, teamOpt, keys, { Shenhe: 3 }))
+    expect(key()).toBe(none)
+    set((teamOpt) => {
+      const manual = { energySource: 'manual' as const }
+      return tab === 'kqm'
+        ? { ...teamOpt, kqm: { ...teamOpt.kqm!, ...manual } }
+        : { ...teamOpt, ...manual }
+    })
+    expect(key()).toBe(none)
+    set((teamOpt) => {
+      setGameMode(teamOpt, tab === 'kqm', [...keys], 'stygian')
+      return teamOpt
+    })
+    expect(key()).not.toBe(none)
+  })
+
   it.each([
     'kqm',
     'team',

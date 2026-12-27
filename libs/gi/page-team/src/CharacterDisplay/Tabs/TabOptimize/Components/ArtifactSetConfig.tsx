@@ -14,7 +14,12 @@ import type {
   MemberPage,
   MemberPageState,
 } from '@genshin-optimizer/engine/team'
-import { memberPage, setMemberPageState } from '@genshin-optimizer/engine/team'
+import {
+  buffStateKey,
+  memberPage,
+  setBuffsByHand,
+  setMemberPageState,
+} from '@genshin-optimizer/engine/team'
 import { artifactDefIcon } from '@genshin-optimizer/gi/assets'
 import type {
   ArtifactSetKey,
@@ -25,7 +30,10 @@ import {
   allArtifactSetKeys,
   allArtifactSlotKeys,
 } from '@genshin-optimizer/gi/consts'
-import type { ArtSetExclusion } from '@genshin-optimizer/gi/db'
+import type {
+  ArtSetExclusion,
+  TeamOptBuffState,
+} from '@genshin-optimizer/gi/db'
 import {
   allArtifactSetExclusionKeys,
   forcedSet,
@@ -85,6 +93,7 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useBuffsByHand } from '../../../../Buffs/useBuffsByHand'
 import {
   DialogHead,
   floatSx,
@@ -137,24 +146,33 @@ const conditionalsBySet = Object.fromEntries(
   configurableSetKeys.map((setKey) => [setKey, getConditionals(setKey)])
 ) as Record<ArtifactSetKey, ReturnType<typeof getConditionals>>
 
+const NOTHING: readonly TeamOptBuffState[] = []
 /** A member's set effects (`[set, condition]`) set by hand to something else than is worked out */
 export const setEffectsByHand = (
   page: MemberPage | undefined,
   characterKey: CharacterKey,
   conditional: object,
   /** Those the rotation times for any set: a switch for one doesn't count */
-  timed?: ReadonlySet<string>
+  timed?: ReadonlySet<string>,
+  /** What is set for its own pages only (`Team.buffsByHand`), its sets' effects among it */
+  forPages: readonly TeamOptBuffState[] = NOTHING
 ) =>
-  allArtifactSetKeys.flatMap((setKey) =>
-    Object.keys(
-      (conditional as Partial<Record<string, object>>)[setKey] ?? {}
-    ).flatMap((cond): [ArtifactSetKey, string][] =>
+  allArtifactSetKeys.flatMap((setKey) => {
+    const conds = new Set([
+      ...Object.keys(
+        (conditional as Partial<Record<string, object>>)[setKey] ?? {}
+      ),
+      ...forPages.flatMap(({ owner, path: [item, cond] }) =>
+        owner === characterKey && item === setKey ? [cond] : []
+      ),
+    ])
+    return [...conds].flatMap((cond): [ArtifactSetKey, string][] =>
       !timed?.has(`${setKey}.${cond}`) &&
       page?.stateOf({ owner: characterKey, path: [setKey, cond] }).byHand
         ? [[setKey, cond]]
         : []
     )
-  )
+  })
 
 /**
  * Which artifact set bonuses the optimizer may use, and the state it counts their effects in. A
@@ -183,14 +201,17 @@ export default function ArtifactSetConfig({
     teamCharId,
   } = useContext(TeamCharacterContext)
   const { data } = dataContext
+  const pageBuffs = useBuffsByHand(teamId, charKey)
+  // (Team optimize counts none of what is set for the character's own pages)
+  const forPages = dialogOnly ? NOTHING : pageBuffs
   // (`conditional`: at once on a click, before the team is worked out again)
   const page = useMemo(
-    () => memberPage(database, teamId, charKey),
-    [database, teamId, charKey, conditional, data]
+    () => memberPage(database, teamId, charKey, forPages),
+    [database, teamId, charKey, forPages, conditional, data]
   )
   const byHand = useMemo(
-    () => setEffectsByHand(page, charKey, conditional, timed),
-    [page, charKey, conditional, timed]
+    () => setEffectsByHand(page, charKey, conditional, timed, forPages),
+    [page, charKey, conditional, timed, forPages]
   )
   const { artSetExclusion } = useOptConfig(optConfigId)!
   const [open, setOpen] = useState(!!dialogOnly)
@@ -305,6 +326,7 @@ export default function ArtifactSetConfig({
               allowed2={allowed2.length}
               allowed4={allowed4.length}
               page={page}
+              forPages={forPages}
               byHand={byHand}
               onClose={onClose}
               database={database}
@@ -331,6 +353,7 @@ function SetConfigDialog({
   allowed2,
   allowed4,
   page,
+  forPages,
   byHand,
   onClose,
   database,
@@ -346,6 +369,8 @@ function SetConfigDialog({
   allowed4: number
   /** The states its effects are counted in */
   page: MemberPage | undefined
+  /** What is set for the character's own pages only */
+  forPages: readonly TeamOptBuffState[]
   /** Those set by hand (`setEffectsByHand`) */
   byHand: readonly [ArtifactSetKey, string][]
   onClose: () => void
@@ -481,22 +506,28 @@ function SetConfigDialog({
   ).length
   const [advanced, setAdvanced] = useState(false)
   const setEffect = useCallback(
-    (path: readonly string[], value?: string) =>
-      setMemberPageState(
-        database,
-        teamId,
-        charKey,
-        { owner: charKey, path: [...path] },
-        value
-      ),
-    [database, teamId, charKey]
+    (path: readonly string[], value?: string) => {
+      const ref = { owner: charKey, path: [...path] }
+      // (one set for its own pages, as by the Team tab's switches, goes over its other state)
+      const onPages = forPages.some(
+        (state) => buffStateKey(state) === buffStateKey(ref)
+      )
+      if (onPages) setBuffsByHand(database, teamId, charKey, [{ ref, value }])
+      if (!onPages || value === undefined)
+        setMemberPageState(database, teamId, charKey, ref, value)
+    },
+    [database, teamId, charKey, forPages]
   )
   const resetByHand = () => {
     const { conditional } = database.teamChars.get(teamCharId)!
+    const { buffsByHand } = database.teams.get(teamId)!
     for (const path of byHand) setEffect(path)
     showUndoToast({
       message: t('artSetConfig.effectsReset', 'Set effects reset'),
-      undo: () => database.teamChars.set(teamCharId, { conditional }),
+      undo: () => {
+        database.teamChars.set(teamCharId, { conditional })
+        database.teams.set(teamId, { buffsByHand })
+      },
     })
   }
 

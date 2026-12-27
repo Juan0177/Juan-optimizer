@@ -311,6 +311,8 @@ export interface SimContext extends StaminaContext {
   hitlagEdit?: Record<string, number>
   /** Frame the current action started */
   readonly now: number
+  /** …this long after it could: pressed late, it goes on from the action before as if in time */
+  readonly late: number
   readonly onField: CharacterKey
   readonly members: readonly CharacterKey[]
   /** Independent draws in [0, 1); injectable for mechanics tests. */
@@ -340,6 +342,9 @@ export interface SimContext extends StaminaContext {
   readonly target: { radius: number; distance: number; maxHp?: number }
   /** A swap's frames (gcsim's swap delay) */
   readonly swapFrames: number
+  /** How long the particles a member's hit makes travel, frames */
+  particleDelay(maker: CharacterKey): number
+  resonanceDelay(trigger: CharacterKey): number
   /**
    * The enemy's current absorbable aura, in Pyro > Hydro > Electro > Cryo priority. With `player`
    * (an absorb whose area covers the player, gcsim's AbsorbCheck), each element in turn from the

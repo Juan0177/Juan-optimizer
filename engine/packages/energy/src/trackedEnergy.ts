@@ -83,6 +83,7 @@ function traceEnergy(
       pendingOptional: collector.pendingOptional,
     }),
     ...(countedFrom !== undefined && { countedFrom }),
+    ...(sim.particleTravel && { particleTravel: sim.particleTravel }),
     repeat,
     ...(contexts?.critHits.length && { critHits: contexts.critHits }),
   }

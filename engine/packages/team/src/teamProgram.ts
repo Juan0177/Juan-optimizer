@@ -23,7 +23,12 @@ import { critChance } from './favoniusCrit'
 import type { BuffRef } from './members'
 import { teamOptMembers } from './members'
 import type { TeamRotationSettings } from './objective'
-import type { HitPlan, KnownFormulas, PlannedPlay } from './teamProgramPlay'
+import type {
+  AttackHits,
+  HitPlan,
+  KnownFormulas,
+  PlannedPlay,
+} from './teamProgramPlay'
 import {
   attackContexts,
   isPart,
@@ -67,6 +72,12 @@ export interface TeamProgramFormulas {
   }[]
 }
 
+/** A rotation as formulas of everyone's artifacts (`member|stat`) and weapons (`held`), all open */
+export interface TeamProgramFormula extends TeamProgramFormulas {
+  /** What each attack adds to the damage: a formula so many times */
+  attacks: (AttackHits & { step: number })[]
+}
+
 const weaponId = (w: ICachedWeapon) =>
   `${w.key}|${w.level}|${w.ascension}|${w.refinement}`
 /** A weapon's switch (marked as all are: `isSwitch`) */
@@ -104,10 +115,12 @@ export function createTeamProgram(
     settings.onField && memberKeys.includes(settings.onField)
       ? settings.onField
       : memberKeys[0]
+  // (a member without weapons to hold keeps its loadout's build: nothing of it is open)
+  const open = memberKeys.filter((ck) => weapons[ck])
   const heldBy = new Map<string, string>()
   const weaponChoices: Partial<Record<CharacterKey, WeaponChoice[]>> = {}
-  for (const ck of memberKeys)
-    weaponChoices[ck] = (weapons[ck] ?? []).map((weapon) => {
+  for (const ck of open)
+    weaponChoices[ck] = weapons[ck]!.map((weapon) => {
       const held = `${HELD}${heldBy.size}`
       heldBy.set(`${ck}|${weaponId(weapon)}`, held)
       return { weapon, held: customRead(['dyn', held]) }
@@ -118,10 +131,10 @@ export function createTeamProgram(
     gender,
     {
       ...settings,
-      arts: Object.fromEntries(memberKeys.map((ck) => [ck, []])),
+      arts: Object.fromEntries(open.map((ck) => [ck, []])),
       weaponChoices,
     },
-    memberKeys,
+    open,
     states
   )
   if (!shared || !defaultActive) return undefined
@@ -169,7 +182,7 @@ export function createTeamProgram(
   /** What the members' gear makes of the variables that are not 0 (all but `except`'s) */
   function numbersOf({ arts, weapons }: ProgramGear, except?: CharacterKey) {
     const given = new Map<string, number>()
-    for (const ck of memberKeys) {
+    for (const ck of open) {
       if (ck === except) continue
       for (const part of [arts[ck]?.['art'], arts[ck]?.['artSet']])
         for (const [stat, node] of Object.entries(part ?? {}))
@@ -185,6 +198,111 @@ export function createTeamProgram(
   }
 
   const buffs = buffSwitches(shared)
+  /** The members' stats that these filters ask for, as steps of `whole` */
+  const requirementsOf = (
+    statFilters: NonNullable<TeamProgramProblem['statFilters']>
+  ): TeamProgramFormulas['constraints'] =>
+    memberKeys.flatMap((ck) => {
+      const data = dataOf(ck)
+      if (!data || !statFilters[ck]) return []
+      return statFilterToNumNode(data, statFilters[ck]).map(
+        ({ value, path, minimum }) => {
+          const key = `${ck}|${path.join('|')}`
+          let step = stats.get(key)
+          if (step === undefined) {
+            step = stepOf(shared.fold([value], data)[0])
+            stats.set(key, step)
+          }
+          return { characterKey: ck, path, min: minimum, step }
+        }
+      )
+    })
+
+  /**
+   * A play in its buff contexts: `filled` are its steps in `from`, then those of the requirements,
+   * which get no buffs
+   */
+  function inContexts(
+    from: FormulaTape,
+    filled: readonly number[],
+    play: PlannedPlay,
+    keep: (buff: BuffRef) => boolean,
+    rename?: (name: string) => string
+  ) {
+    const tape = new FormulaTape()
+    const { counts, columnIn } = buffs.where(keep)
+    const contexts = contextFiller(
+      from,
+      tape,
+      filled,
+      buffs.numberOf,
+      (number) => columnIn(play.contexts, number),
+      play.contexts.settingsBy,
+      rename
+    )
+    const attacks = new Map<
+      number,
+      FormulasInContexts & { hits: number; of: (readonly AttackHits[])[] }
+    >()
+    // the settings of the contexts that attacks captured, and a number for those alike
+    const around: { id: number; settings: number[] }[] = []
+    const alike = new Map<string, number>()
+    play.forProblem(
+      counts,
+      ({ id, parts, step }, hits, context, captured, of) => {
+        const setting = contexts.settingOf(context)
+        let own = around[captured.id]
+        if (!own) {
+          const settings = captured.contexts.map(contexts.settingOf)
+          const key = settings.join()
+          const known = alike.get(key) ?? alike.size
+          alike.set(key, known)
+          around[captured.id] = own = { id: known, settings }
+        }
+        const key = (id * MANY + setting) * MANY + own.id
+        const same = attacks.get(key)
+        if (same) {
+          same.hits += hits
+          same.of.push(of)
+        } else {
+          const settings = [setting, ...own.settings]
+          attacks.set(key, {
+            formulas: [step],
+            parts,
+            settings,
+            hits,
+            of: [of],
+          })
+        }
+      }
+    )
+    const [requirements, ...damage] = contexts.copy([
+      {
+        formulas: filled
+          .slice(play.steps.length)
+          .map((_, i) => play.steps.length + i),
+        parts: [],
+        settings: [contexts.settingOf(play.unbuffed)],
+      },
+      ...attacks.values(),
+    ])
+    const hitsOf = new Map<number, number>()
+    let at = 0
+    for (const { hits } of attacks.values()) {
+      const [step] = damage[at++]
+      hitsOf.set(step, (hitsOf.get(step) ?? 0) + hits)
+    }
+    return {
+      tape,
+      terms: [...hitsOf].map(([step, hits]) => ({ step, hits })),
+      requirements,
+      byAttack: () =>
+        [...attacks.values()].flatMap(({ of }, i) =>
+          of.flat().map((own) => ({ ...own, step: damage[i][0] }))
+        ),
+    }
+  }
+
   const attackFormulas: KnownFormulas = new Map()
   const critFormulas: KnownFormulas = new Map()
   return {
@@ -217,102 +335,66 @@ export function createTeamProgram(
       statFilters = {},
       keep = () => true,
     }: TeamProgramProblem): TeamProgramFormulas {
-      const wanted: Omit<TeamProgramFormulas['constraints'][number], 'step'>[] =
-        []
-      const wantedSteps: number[] = []
-      for (const ck of memberKeys) {
-        const data = dataOf(ck)
-        if (!data || !statFilters[ck]) continue
-        for (const { value, path, minimum } of statFilterToNumNode(
-          data,
-          statFilters[ck]
-        )) {
-          const key = `${ck}|${path.join('|')}`
-          let step = stats.get(key)
-          if (step === undefined) {
-            step = stepOf(shared.fold([value], data)[0])
-            stats.set(key, step)
-          }
-          wanted.push({ characterKey: ck, path, min: minimum })
-          wantedSteps.push(step)
-        }
-      }
-
+      const wanted = requirementsOf(statFilters)
       // the others' builds filled in, then the weapon: small formulas of `dyn`'s stats, with the
       // buffs' switches still open
-      const { tape: open, filler: withOthers } = aroundOf({
+      const { tape: others, filler: withOthers } = aroundOf({
         dyn,
         arts,
         weapons,
       })
       const held = heldOf(dyn, weapons[dyn])
       const armed = new FormulaTape()
-      const withWeapon = new TapeFiller(open, armed)
+      const withWeapon = new TapeFiller(others, armed)
       withWeapon.fill((name) =>
         name.startsWith(HELD) ? (name === held ? 1 : 0) : undefined
       )
-      const filled = [...play.steps, ...wantedSteps]
+      const filled = [...play.steps, ...wanted.map((c) => c.step)]
         .map((step) => withOthers.copy(step))
         .map((step) => withWeapon.copy(step))
-
-      // each buff context's formulas
       const own = `${dyn}|`
-      const tape = new FormulaTape()
-      const { counts, columnIn } = buffs.where(keep)
-      const contexts = contextFiller(
+      const { tape, terms, requirements } = inContexts(
         armed,
-        tape,
         filled,
-        buffs.numberOf,
-        (number) => columnIn(play.contexts, number),
-        play.contexts.settingsBy,
+        play,
+        keep,
         (name) => (name.startsWith(own) ? name.slice(own.length) : name)
       )
-      const attacks = new Map<number, FormulasInContexts & { hits: number }>()
-      // the settings of the contexts that attacks captured, and a number for those alike
-      const around: { id: number; settings: number[] }[] = []
-      const alike = new Map<string, number>()
-      play.forProblem(
-        counts,
-        ({ id, parts, step }, hits, context, captured) => {
-          const setting = contexts.settingOf(context)
-          let own = around[captured.id]
-          if (!own) {
-            const settings = captured.contexts.map(contexts.settingOf)
-            const key = settings.join()
-            const known = alike.get(key) ?? alike.size
-            alike.set(key, known)
-            around[captured.id] = own = { id: known, settings }
-          }
-          const key = (id * MANY + setting) * MANY + own.id
-          const same = attacks.get(key)
-          if (same) same.hits += hits
-          else {
-            const settings = [setting, ...own.settings]
-            attacks.set(key, { formulas: [step], parts, settings, hits })
-          }
-        }
-      )
-      const [constraints, ...damage] = contexts.copy([
-        {
-          formulas: wanted.map((_, i) => play.steps.length + i),
-          parts: [],
-          settings: [contexts.settingOf(play.unbuffed)],
-        },
-        ...attacks.values(),
-      ])
-      const hitsOf = new Map<number, number>()
-      let at = 0
-      for (const { hits } of attacks.values()) {
-        const [step] = damage[at++]
-        hitsOf.set(step, (hitsOf.get(step) ?? 0) + hits)
-      }
       return {
         tape,
-        terms: [...hitsOf].map(([step, hits]) => ({ step, hits })),
-        constraints: wanted.map((c, i) => ({ ...c, step: constraints[i] })),
+        terms,
+        constraints: wanted.map((c, i) => ({ ...c, step: requirements[i] })),
       }
     },
+
+    /** The rotation with everyone's artifacts and weapons open: one for all the gear they may have */
+    everyone({
+      play,
+      statFilters = {},
+    }: Pick<TeamProgramProblem, 'play' | 'statFilters'>): TeamProgramFormula {
+      const wanted = requirementsOf(statFilters)
+      const { tape, terms, requirements, byAttack } = inContexts(
+        whole,
+        [...play.steps, ...wanted.map((c) => c.step)],
+        play,
+        () => true
+      )
+      return {
+        tape,
+        terms,
+        attacks: byAttack(),
+        constraints: wanted.map((c, i) => ({ ...c, step: requirements[i] })),
+      }
+    },
+
+    /** The read that is 1 while a member holds a weapon (one of those it may hold), else 0 */
+    held: heldOf,
+    isHeld: (read: string) => read.startsWith(HELD),
+    /** What these filters ask for, in the order of a problem's `constraints` */
+    requirements: (
+      statFilters: NonNullable<TeamProgramProblem['statFilters']>
+    ): Omit<TeamProgramFormulas['constraints'][number], 'step'>[] =>
+      requirementsOf(statFilters),
 
     /** With this gear, one hit's damage of attacks, by member and attack: `teamRotationNodes`' terms */
     hitDamage(gear: ProgramGear) {

@@ -112,9 +112,18 @@ const PART = '\u00a4'
 export const isPart = (name: string) => name.startsWith(PART)
 const partRead = (i: number) => customRead(['dyn', `${PART}${i}`])
 
+/** So many hits of an attack of the rotation (`attack`: its place in its member's list) */
+export interface AttackHits {
+  characterKey: CharacterKey
+  attack: number
+  hits: number
+}
+
 /** An attack's hits that get the same buffs */
 interface PlannedHits {
   hits: number
+  /** Which attacks' they are */
+  of: AttackHits[]
   /** The number of the gear they are extra hits of */
   ownGear: number | undefined
   /** The plan, by which of its snapshots' buffs are off */
@@ -176,7 +185,8 @@ export interface PlannedPlay {
       plan: AttackPlan,
       hits: number,
       context: number,
-      captured: CapturedContexts
+      captured: CapturedContexts,
+      of: readonly AttackHits[]
     ) => void
   ) => void
 }
@@ -285,7 +295,7 @@ export function planPlay(
   }
   const planned = new Map<string, PlannedHits>()
   for (const { characterKey, teamChar } of members)
-    for (const attack of attacks[characterKey] ?? []) {
+    for (const [index, attack] of (attacks[characterKey] ?? []).entries()) {
       const active =
         attack.onField && memberKeys.includes(attack.onField)
           ? attack.onField
@@ -335,11 +345,15 @@ export function planPlay(
       for (const { hits, excluded } of attackSegments(attack)) {
         const context = contextOf({ excluded, states })
         const key = [plan.id, excludedKey(offs), context, captured.id].join()
+        const own = { characterKey, attack: index, hits }
         const same = planned.get(key)
-        if (same) same.hits += hits
-        else
+        if (same) {
+          same.hits += hits
+          same.of.push(own)
+        } else
           planned.set(key, {
             hits,
+            of: [own],
             ownGear: item
               ? gearOf({ owner: characterKey, path: [item] })
               : undefined,
@@ -381,10 +395,10 @@ export function planPlay(
     forProblem(counts, each) {
       problem++
       for (const planned of list) {
-        const { captured, context, hits, offs, ownGear, plan } = planned
+        const { captured, context, hits, of, offs, ownGear, plan } = planned
         if (ownGear !== undefined && !counts(ownGear)) continue
         const own = offs.length ? planWith(planned, counts) : plan
-        each(own, hits, context, captured)
+        each(own, hits, context, captured, of)
       }
     },
   }

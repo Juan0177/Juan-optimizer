@@ -21,8 +21,6 @@ export type TeamPictureMember = ShareMember &
 export type TeamPictureModel = {
   /** none: '' */
   name: string
-  /** the game mode it was run for, when it is not the usual one */
-  mode?: string
   members: TeamPictureMember[]
   /** the team's figure: its DPS, or its damage per rotation when no rotation's length is known */
   figure: string
@@ -97,8 +95,6 @@ export type VersionPictureTeam = {
 export type VersionsPictureModel = {
   /** none: '' */
   title: string
-  /** the game mode they were run for, when it is not the usual one */
-  mode?: string
   teams: VersionPictureTeam[]
   /** best first: each numbered by its place */
   ranked: boolean

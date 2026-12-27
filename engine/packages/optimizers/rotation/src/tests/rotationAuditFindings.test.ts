@@ -15,6 +15,9 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
+import { burstMembers } from '../burstPlans'
+import type { BurstCadence } from '../burstRewrite'
+import { rewriteBursts, validateInsteadAction } from '../burstRewrite'
 import { rotationPlan } from '../rotationDiversity'
 import {
   allRotationEdits,
@@ -26,12 +29,6 @@ import {
 import { withoutBursts } from '../rotationFirst'
 import { cadenceMoves, funnelMoves, stallMoves } from '../rotationMacroEdits'
 import { splitTails, tunedWaits } from '../rotationMesoEdits'
-import type { BurstCadence } from '../rotationScenarios'
-import {
-  detectBurstMembers,
-  rewriteBurstRotation,
-  validateInsteadAction,
-} from '../rotationScenarios'
 import { wordActions } from '../rotationWordParts'
 import { wrapped } from '../rotationWriting'
 
@@ -51,9 +48,9 @@ const play = (text: string, members = bennett) => {
   }
 }
 const rewrite = (text: string, cadence: BurstCadence, instead?: string) =>
-  rewriteBurstRotation(text, bennett, {
-    Bennett: { cadence, ...(instead !== undefined && { instead }) },
-  })
+  rewriteBursts(text, bennett, { Bennett: { cadence, instead } })
+const bursting = (text: string, names = bennett) =>
+  burstMembers({ text, names }).map((m) => m.characterKey)
 const steps = (text: string, members = bennett) => rotationWords(text, members)
 const texts = (moves: RotationWordStep[][]) => moves.map(wordsRotationText)
 
@@ -70,16 +67,9 @@ describe('Burst scenarios', () => {
       'Bennett [E? N1 : Q]',
       'Bennett [E [Q N1]?/[N2]]?/[N3]',
     ])
-      expect(
-        detectBurstMembers(text, bennett).map((m) => m.characterKey)
-      ).toEqual(['Bennett'])
-    expect(
-      detectBurstMembers('Fischl E[recast]Q', bennett).map(
-        (m) => m.characterKey
-      )
-    ).toEqual(['Fischl'])
-    const beidou = team('Beidou')
-    expect(detectBurstMembers('Beidou hE[stacks=1]Q', beidou)).toHaveLength(1)
+      expect(bursting(text)).toEqual(['Bennett'])
+    expect(bursting('Fischl E[recast]Q')).toEqual(['Fischl'])
+    expect(bursting('Beidou hE[stacks=1]Q', team('Beidou'))).toHaveLength(1)
     // (spaced forms rewrite cleanly)
     expect(play(rewrite('Bennett [Q N1]? / [N2 N3]', 1)).warnings).toEqual([])
     expect(rewrite('Bennett Q? / N2', 1)).toBe('Bennett Q')
@@ -103,7 +93,7 @@ describe('Burst scenarios', () => {
     const itto = team('AratakiItto')
     for (const cadence of [0, 1, 2, 3] as const)
       expect(
-        rewriteBurstRotation('AratakiItto E Q 4[CA]', itto, {
+        rewriteBursts('AratakiItto E Q 4[CA]', itto, {
           AratakiItto: { cadence },
         })
       ).toContain('4[CA]')
@@ -121,13 +111,14 @@ describe('Burst scenarios', () => {
     }
   })
   it("RP-56: a Burst in a Skill's fallback is rewritten in place, its own fallback with it", () => {
-    for (const [cadence, out] of [
+    for (const [cadence, out, instead] of [
       [1, 'Bennett E?/[Q N1]'],
       [2, 'Bennett E?/[Q N1]?/[N2]'],
       [3, 'Bennett E?/[Q N1]?/[N2]'],
-      [0, 'Bennett E?'],
+      [0, 'Bennett E?/N2'],
+      [0, 'Bennett E?', ''],
     ] as const) {
-      const text = rewrite('Bennett E?/[Q N1]?/[N2]', cadence)
+      const text = rewrite('Bennett E?/[Q N1]?/[N2]', cadence, instead)
       expect(text).toBe(out)
       expect(play(text).warnings).toEqual([])
     }
@@ -144,7 +135,9 @@ describe('Burst scenarios', () => {
       .actions
     expect(lead.text).toBe('E?/[Q N1]?/[N2]')
     // (a "/" glued after a group is its own: the Burst there rewritten)
-    expect(rewrite('Bennett [E N1]?/[N2]Q/N2', 0)).toBe('Bennett [E N1]?/[N2]')
+    expect(rewrite('Bennett [E N1]?/[N2]Q/N2', 0, '')).toBe(
+      'Bennett [E N1]?/[N2]'
+    )
   })
 })
 

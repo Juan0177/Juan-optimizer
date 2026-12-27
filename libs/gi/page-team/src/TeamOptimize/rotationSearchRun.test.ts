@@ -10,7 +10,7 @@ import {
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import { TeamOptSettingsError } from '@genshin-optimizer/engine/optimizers/team'
-import { rotationWords } from '@genshin-optimizer/engine/sim'
+import { parseRotation, rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -560,6 +560,61 @@ const nothingBut = (kinds: Partial<RotationEditKinds>): RotationEditKinds => ({
   actions: false,
   cadence: false,
   ...kinds,
+})
+
+describe('where only so much of the main DPS’s turn is in time', () => {
+  const IN_TIME = 6
+  const actionsOf = (text: string) =>
+    parseRotation(text, names).steps.flatMap((s) =>
+      s.actions.map(() => s.characterKey)
+    )
+  const turnOf = (text: string) =>
+    actionsOf(text).filter((key) => key === 'Neuvillette').length
+  /** The rest of it is left out: it deals nothing more */
+  const score: ScoreOf = ({ text }) => {
+    let own = 0
+    const all = actionsOf(text)
+    const leftOut = all.flatMap((key, i) =>
+      key === 'Neuvillette' && ++own > IN_TIME ? [i] : []
+    )
+    const order = rotationWords(text, names).map((s) => s.characterKey)
+    const isLed = order[order.indexOf('Neuvillette') - 1] === 'KaedeharaKazuha'
+    return scoreOf(
+      (1000 + 10 * Math.min(own, IN_TIME) - (all.length - own)) *
+        (isLed ? 1.05 : 1),
+      leftOut.length ? { leftOut } : {}
+    )
+  }
+  const from = {
+    text: 'KaedeharaKazuha E P -> Furina E Q -> Neuvillette Q E 8[CA] -> KaedeharaKazuha',
+    built: true,
+  }
+
+  it('what it lists has no more of it, and yours stays as it is', async () => {
+    const { outcome, asked, log } = await search({
+      score,
+      from,
+      builds: buildsOf(score, { takes: 500 }),
+      seconds: 60,
+    })
+    expect(log.plays.some((p) => turnOf(p.text) > IN_TIME)).toBe(true)
+    expect(outcome.found.length).toBeGreaterThan(1)
+    for (const { text, play } of outcome.found) {
+      expect(turnOf(text)).toBeLessThanOrEqual(IN_TIME)
+      expect(play.leftOut).toBeUndefined()
+    }
+    // (nor are builds looked for again where it is found so later)
+    expect(loopsOf(asked)).toBe(asked.length)
+    expect(outcome.yours!.text).toBe(from.text)
+  })
+
+  it('changes to yours only leave it in', async () => {
+    const only = nothingBut({ order: true })
+    const { outcome } = await search({ score, from, only })
+    expect(outcome.found.length).toBeGreaterThan(0)
+    for (const { text } of outcome.found)
+      expect(wordsOf(text, 'Neuvillette')).toEqual(['Q', 'E', '8[CA]'])
+  })
 })
 
 describe('only changes to the rotation written', () => {

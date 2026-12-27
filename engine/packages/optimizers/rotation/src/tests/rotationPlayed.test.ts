@@ -2,7 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { RotationScore } from '../rotationCandidate'
 import { CHECKED_OFFSETS } from '../rotationClimb'
-import { fromItsSetup, playedAtSwaps } from '../rotationPlayed'
+import { fromItsSetup, playedAtSwaps, playedInTime } from '../rotationPlayed'
 import type { RotationPlay } from '../rotationSearchPool'
 
 const members = (['Bennett', 'HuTao'] as CharacterKey[]).map(
@@ -66,6 +66,44 @@ describe('a rotation played at every swap time', () => {
         at
       )
     ).toBeUndefined()
+  })
+})
+
+describe('a rotation whose player leaves some of it out each time', () => {
+  const text = 'Bennett E -> HuTao E 9[N2 CA] -> Bennett'
+  const short = 'Bennett E -> HuTao E 7[N2 CA] -> Bennett'
+  const late = { leftOut: [16, 17, 18, 19] }
+  const opener = { text: 'HuTao E' }
+  const from = async (
+    score: (play: RotationPlay) => RotationScore | undefined
+  ) => {
+    const plays: RotationPlay[] = []
+    const player = playerOf((play) => {
+      plays.push(play)
+      expect(play.opener).toBe(opener)
+      return score(play)
+    })
+    const own = await playedInTime(player, { text, opener }, members)
+    return { text: own?.play.text, leftOut: own?.score.leftOut, plays }
+  }
+  it('is written without it where it plays about the same so', async () => {
+    const own = await from((p) =>
+      p.text === text ? played(100, late) : played(99.8)
+    )
+    expect([own.text, own.leftOut]).toEqual([short, undefined])
+  })
+  it('stays as it is where that is worse at the other swap times', async () => {
+    const own = await from((p) =>
+      p.text === text ? played(100, late) : played(p.swapOffset ? 98 : 100)
+    )
+    expect([own.text, own.leftOut]).toEqual([text, late.leftOut])
+  })
+  it('is played once where all of it is in time, or it can’t be played', async () => {
+    for (const score of [played(100), undefined]) {
+      const own = await from(() => score)
+      expect(own.text).toBe(score && text)
+      expect(own.plays).toHaveLength(CHECKED_OFFSETS.length)
+    }
   })
 })
 

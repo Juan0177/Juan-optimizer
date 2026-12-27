@@ -14,6 +14,8 @@ export interface BuffOption {
 
 const percent = (share: number) =>
   share > 0 && share < 0.01 ? '<1%' : `${Math.round(share * 100)}%`
+/** From this share on, it is every hit */
+const ALL_HITS = 0.995
 
 /** What has a buff in its state: for one the rotation times, how many of the hits have it so */
 export function buffStateTip(
@@ -23,8 +25,8 @@ export function buffStateTip(
 ) {
   if (byHand && onPage)
     return t(
-      'buffState.setOnPage',
-      'Set by hand under Team buffs on the Optimize tab.'
+      'buffState.setForPages',
+      'Set by hand. Change it under Team buffs.'
     )
   if (byHand || automatic.from === 'teamOpt')
     return t('buffState.setByHand', 'Set by hand on Team optimize.')
@@ -39,12 +41,17 @@ export function buffStateTip(
         'buffState.autoEnemyHp',
         'By the enemy’s HP: give the enemy HP on Team optimize, and it counts for its part of the fight.'
       )
+    case 'field':
+      return t(
+        'buffState.autoField',
+        'Follows the Polestar Field, which is set by hand under Team buffs.'
+      )
     case undefined:
       return t('buffState.noRotation', 'Off: no rotation says when it is on.')
   }
-  const { value, share = 1 } = automatic
+  const { value, share = 1, on } = automatic
   if (!value)
-    return share > 0.995
+    return share > ALL_HITS
       ? t(
           'buffState.autoNever',
           'From the rotation: none of this character’s hits have it.'
@@ -54,6 +61,12 @@ export function buffStateTip(
             'From the rotation: {{share}} of this character’s hits don’t have it.',
           share: percent(share),
         })
+  if (on && several)
+    return t('buffState.autoAverage', {
+      defaultValue:
+        'From the rotation: {{share}} of this character’s hits have it. The number changes from hit to hit: this is about the average.',
+      share: percent(on),
+    })
   return several
     ? t('buffState.autoState', {
         defaultValue:
@@ -63,7 +76,7 @@ export function buffStateTip(
     : t('buffState.autoOn', {
         defaultValue:
           'From the rotation: {{share}} of this character’s hits have it.',
-        share: percent(share),
+        share: percent(on ?? share),
       })
 }
 
@@ -71,7 +84,22 @@ export function buffStateTip(
 export const buffStateName = (options: readonly BuffOption[], value: string) =>
   options.find((o) => o.value === value)?.name ?? value
 
-/** The state a buff is in, and on hover what decides it */
+/** The states to pick from: `options`, and those of `values` that are not among them, counts in order */
+export function withStates(
+  options: readonly BuffOption[],
+  ...values: string[]
+): readonly BuffOption[] {
+  const more = [...new Set(values)].filter(
+    (value) => value && !options.some((o) => o.value === value)
+  )
+  if (!more.length) return options
+  const all = [...options, ...more.map((value) => ({ value, name: value }))]
+  return all.some(({ value }) => Number.isNaN(+value))
+    ? all
+    : all.sort((a, b) => +a.value - +b.value)
+}
+
+/** The state a buff is in, for how many of the hits where not for all, and on hover what decides it */
 export function BuffStateText({
   options,
   state,
@@ -80,8 +108,9 @@ export function BuffStateText({
   state: MemberPageState
 }) {
   const { t } = useTranslation('page_team')
-  const { value } = state
+  const { value, automatic, byHand } = state
   const several = options.length > 1
+  const share = !byHand && automatic.from === 'rotation' && automatic.share
   return (
     <SuspenseTooltip
       arrow
@@ -92,8 +121,9 @@ export function BuffStateText({
         component="span"
         sx={{
           display: 'inline-flex',
+          flexWrap: 'wrap',
           alignItems: 'baseline',
-          gap: 0.75,
+          columnGap: 0.75,
           minWidth: 0,
           flexShrink: several ? 1 : 0,
           fontSize: 12.5,
@@ -108,6 +138,22 @@ export function BuffStateText({
           : several
             ? buffStateName(options, value)
             : t('buffState.on', 'On')}
+        {!!share && share <= ALL_HITS && (
+          <>
+            {' '}
+            <Box
+              component="span"
+              sx={{ fontWeight: 450, color: 'text.secondary' }}
+            >
+              {automatic.on && several
+                ? t('buffState.average', 'on average')
+                : t('buffState.share', {
+                    defaultValue: 'for {{share}} of hits',
+                    share: percent(automatic.on ?? share),
+                  })}
+            </Box>
+          </>
+        )}
       </Box>
     </SuspenseTooltip>
   )

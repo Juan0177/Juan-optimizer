@@ -22,7 +22,7 @@ function drawVersionsLineup(k: ShareKit, s: VersionsPictureModel): number {
   const w = lineupWidth(n) - 2 * M
   const cw = (w - (cols - 1) * GAP) / cols
   let y = 28
-  y += drawTitle(k, s, M, y, w)
+  y += drawTitle(k, s.title, M, y, w)
   s.teams.forEach((team, i) => {
     const x = M + cellX(i, n, cols, cw + GAP)
     const top = y + Math.floor(i / cols) * (ART + BAND + GAP)

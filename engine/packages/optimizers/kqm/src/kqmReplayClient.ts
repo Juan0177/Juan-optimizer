@@ -44,6 +44,40 @@ let replaying = 0
 /** A replay worker is playing a rotation (a run's or a pick's) */
 export const kqmReplaysBusy = () => replaying > 0
 
+/** A kept worker is ended after this long without a replay (ms) */
+const IDLE_MS = 30_000
+let idleWorker: Worker | undefined
+let idleEnd: ReturnType<typeof setTimeout> | undefined
+function endIdleWorker() {
+  clearTimeout(idleEnd)
+  idleWorker?.terminate()
+  idleWorker = undefined
+}
+function keepIdleWorker(worker: Worker) {
+  endIdleWorker()
+  worker.onmessage = null
+  worker.onerror = null
+  idleWorker = worker
+  idleEnd = setTimeout(endIdleWorker, IDLE_MS)
+}
+function replayWorker(): Worker {
+  const kept = idleWorker
+  idleWorker = undefined
+  clearTimeout(idleEnd)
+  return (
+    kept ??
+    // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
+    new Worker(new URL('./kqmReplay.worker.ts', import.meta.url), {
+      type: 'module',
+    })
+  )
+}
+// Dev only: a worker runs the code it was started with, so it is dropped on hot replacement
+// @ts-expect-error TS1470
+;(import.meta as { hot?: { dispose: (cb: () => void) => void } }).hot?.dispose(
+  endIdleWorker
+)
+
 /** `shareBuilders`: a run's builders play the rotation too, where there are several of them */
 export function backgroundKqmReplay(
   options: ReplayOptions,
@@ -82,21 +116,31 @@ export function backgroundKqmReplay(
         close: pool.close,
       }
   }
-  return backgroundReplay(local, database, setup.teamId, { setup }, true)
+  return backgroundReplay(
+    local,
+    database,
+    setup.teamId,
+    { setup },
+    { omitTeamAttacks: true }
+  )
 }
 
 /**
  * Team optimize's replay of a written rotation (`writtenTeamReplay`) in a worker of its own, on a
- * snapshot of the team's part of the database; on the page where workers are missing
+ * snapshot of the team's part of the database; on the page where workers are missing.
+ * `keepWorker`: once closed, its worker waits for the next replay (one of many rotations tried).
  */
-export function backgroundTeamReplay(options: TeamReplayOptions) {
+export function backgroundTeamReplay(
+  options: TeamReplayOptions,
+  keepWorker = false
+) {
   const { database, members: _, warnings: __, ...team } = options
   return backgroundReplay(
     writtenTeamReplay(options),
     database,
     team.teamId,
     { team },
-    false
+    { keepWorker }
   )
 }
 
@@ -108,7 +152,10 @@ function backgroundReplay<
   database: ArtCharDatabase,
   teamId: string,
   setup: { setup?: ReplaySetup; team?: TeamReplaySetup },
-  omitTeamAttacks: boolean
+  {
+    omitTeamAttacks,
+    keepWorker,
+  }: { omitTeamAttacks?: boolean; keepWorker?: boolean }
 ) {
   const fallback = { replay: replayOnPage, close: () => {} }
   if (!replayOnPage || typeof Worker === 'undefined') return fallback
@@ -118,10 +165,7 @@ function backgroundReplay<
   })
   let worker: Worker | undefined
   try {
-    // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
-    worker = new Worker(new URL('./kqmReplay.worker.ts', import.meta.url), {
-      type: 'module',
-    })
+    worker = replayWorker()
     worker.postMessage({
       type: 'setup',
       snapshot,
@@ -184,6 +228,12 @@ function backgroundReplay<
         }
       })
     },
-    close: () => stop(new TeamOptCancelled()),
+    close: () => {
+      if (closed) return
+      // (one that is still playing holds up the next)
+      if (!keepWorker || requests.size) return stop(new TeamOptCancelled())
+      closed = true
+      keepIdleWorker(activeWorker)
+    },
   }
 }

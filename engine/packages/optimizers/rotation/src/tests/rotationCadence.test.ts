@@ -110,6 +110,62 @@ describe('a Burst cadence the ER calculator measures, as the tab plays it', () =
     expect(forced.er.Bennett!).toBeCloseTo(always.er.Bennett!, 6)
   })
 
+  it('plays a rotation at the cadences given with it as if they were set by hand, the others as they are set', () => {
+    const score = scorer(kqm('calculator'))
+    /** The same play (its shares differ in their last digit by the order they are added in) */
+    const same = (a: ReturnType<typeof score>, b: ReturnType<typeof score>) => {
+      expect(a!.dps).toBeCloseTo(b!.dps, 6)
+      expect([a!.er, a!.time, a!.warnings]).toEqual([
+        b!.er,
+        b!.time,
+        b!.warnings,
+      ])
+    }
+    for (const n of [2, 3])
+      same(
+        score(every, { burstEvery: { Bennett: n } }),
+        scorer(handSet(n))(every)
+      )
+    // (every rotation and never are what the text says: nothing stays set)
+    same(
+      scorer(handSet(3))(every, { burstEvery: { Bennett: 1 } }),
+      score(every)
+    )
+    const never = 'Bennett E -> Xiangling Q E 9[N4 D]'
+    same(
+      scorer(handSet(3))(never, { burstEvery: { Bennett: 0 } }),
+      score(never)
+    )
+    // (Xiangling's given, Bennett's own kept)
+    const both = scorer(handSet(2))(every, { burstEvery: { Xiangling: 3 } })!
+    expect(both.er.Bennett).toBeLessThan(score(every)!.er.Bennett!)
+    same(both, score(every, { burstEvery: { Bennett: 2, Xiangling: 3 } }))
+  })
+
+  it('plays a rotation with the frames set by hand for it, not those of the tab’s own', () => {
+    const edits = {
+      1: { characterKey: 'Bennett' as const, text: 'Q', frames: 200 },
+    }
+    const withEdits = (own: typeof edits | undefined) =>
+      rotationScorer(
+        database,
+        kqmRotationSearchSetup(
+          database,
+          teamId,
+          'F',
+          names,
+          kqm('calculator'),
+          result,
+          { ...saved, timing: { ...saved.timing, edits: own ?? {} } }
+        )
+      )
+    const slow = withEdits(edits)(every)!
+    const plain = withEdits(undefined)(every)!
+    expect(slow.time).toBeGreaterThan(plain.time + 1)
+    expect(withEdits(undefined)(every, { edits })).toEqual(slow)
+    expect(withEdits(edits)(every, { edits: {} })).toEqual(plain)
+  })
+
   it('one that deals too little on the way to its cadence is judged by the play it is kept at', () => {
     const score = scorer(kqm('calculator'))
     // (its Burst: only where its Skill is not ready, which every 2nd rotation without one changes)

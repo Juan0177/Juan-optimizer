@@ -98,20 +98,23 @@ export function teamOptRunGear(
       true
     )
     const weapons = teamOpt.optimizeWeapons
-      ? [
-          ...new Set(
-            teamOptWeaponCandidates(
-              database,
-              member,
-              member.weaponId,
-              teamOpt,
-              teamLocations,
-              new Set()
-            ).map((w) => w.key)
-          ),
-        ]
+      ? teamOptWeaponCandidates(
+          database,
+          member,
+          member.weaponId,
+          teamOpt,
+          teamLocations,
+          new Set()
+        )
       : []
-    next[ck] = { ...gear[ck], candidates: { sets, weapons } }
+    // (a weapon in several refinements: its effects are timed at the highest)
+    const refinements: Record<string, number> = {}
+    for (const { key, refinement } of weapons)
+      refinements[key] = Math.max(refinements[key] ?? 1, refinement)
+    next[ck] = {
+      ...gear[ck],
+      candidates: { sets, weapons: Object.keys(refinements), refinements },
+    }
   }
   return next
 }

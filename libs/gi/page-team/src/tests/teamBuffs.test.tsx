@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-/** The team's buffs set by hand on a member's Optimize tab: what follows them, and what does not */
+/** The team's buffs set by hand for a member's own pages: what follows them, and what does not */
 import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
+import { memberPage, setBuffsByHand } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { teamRotationTargets } from '@genshin-optimizer/gi/db'
-import { act, waitFor } from '@testing-library/react'
+import { act, fireEvent, waitFor } from '@testing-library/react'
 import {
   afterEach,
   beforeAll,
@@ -115,7 +116,7 @@ const target = () => {
   return figure && /^([\d,.]+)([+−][\d.]+%)?$/.exec(text(figure))?.slice(1)
 }
 
-describe('the team buffs of a character’s Optimize tab', () => {
+describe('the team buffs of a character’s pages', () => {
   it.each([
     ['a hit', ['normal', '0']],
     ['its part of the rotation', teamRotationTargets.member],
@@ -186,30 +187,65 @@ describe('the team buffs of a character’s Optimize tab', () => {
     expect(team.byHand()).toEqual(set)
   })
 
-  it('leave the team’s DPS and the character’s other tabs as they were', async () => {
+  /** The page of a character once it has its DPS and what loads by itself */
+  const settled = async () => {
+    let last = ''
+    await waitFor(
+      () => {
+        const before = last
+        last = text()
+        expect(last).toMatch(/\d+DPS/)
+        expect(last).toBe(before)
+      },
+      { ...slow, interval: 400 }
+    )
+    return last
+  }
+  const rotationDps = (page: string) => /[\d,]+DPS/.exec(page)![0]
+  const SOURCE = 'With the buffs most of Sucrose’s hits have in your rotation.'
+
+  it('are set from its Overview, for the figures there and back', async () => {
     const team = played(['normal', '0'])
-    const others = ['Sucrose', 'Sucrose/talent']
+    await openTeam(team, 'Sucrose')
+    const before = await settled()
+    const stats = () => panel('Stats and damage')
+    const attack = () => /ATK([\d,]+)/.exec(text(stats()))![1]
+    const inField = attack()
+    expect(text(stats())).toContain(`${SOURCE} Change buffs`)
+    click('Change buffs', stats())
+    await waitFor(() => expect(control(FIELD, dialog())).toBeTruthy(), slow)
+    click(FIELD, dialog())
+    await waitFor(() => expect(team.byHand()).toBeTruthy(), slow)
+    click('Close', dialog())
+    await waitFor(
+      () => expect(text(stats())).toContain(`${SOURCE} 1 set by hand.`),
+      slow
+    )
+    // (the rotation's own stays)
+    expect(rotationDps(await settled())).toBe(rotationDps(before))
+    expect(attack()).not.toBe(inField)
+    const set = team.byHand()
+    click('Reset', stats())
+    expect(team.byHand()).toBeUndefined()
+    await waitFor(
+      () => expect(text(stats())).not.toContain('set by hand'),
+      slow
+    )
+    await waitFor(() => expect(attack()).toBe(inField), slow)
+    click('Undo')
+    expect(team.byHand()).toEqual(set)
+  })
+
+  it('count on its Talents, and not in the team’s DPS', async () => {
+    const team = played(['normal', '0'])
     const shown = async () => {
-      const texts: string[] = []
-      for (const tab of others) {
-        const page = await openTeam(team, tab)
-        // (its DPS and what loads by itself come a little later)
-        let last = ''
-        await waitFor(
-          () => {
-            const before = last
-            last = text()
-            expect(last).toMatch(/\d+DPS/)
-            expect(last).toBe(before)
-          },
-          { ...slow, interval: 400 }
-        )
-        texts.push(last)
-        page.unmount()
-      }
-      return texts
+      const page = await openTeam(team, 'Sucrose/talent')
+      const shown = await settled()
+      page.unmount()
+      return shown
     }
     const before = await shown()
+    expect(before).toContain(SOURCE)
     team.database.teams.set(team.teamId, {
       buffsByHand: {
         Sucrose: [
@@ -217,13 +253,65 @@ describe('the team buffs of a character’s Optimize tab', () => {
         ],
       },
     })
-    const page = await openTeam(team)
+    const after = await shown()
+    expect(after).toContain(`${SOURCE} 1 set by hand.`)
+    const hit = (page: string) => /1-Hit DMG([\d,.]+)/.exec(page)![1]
+    expect(hit(after)).not.toBe(hit(before))
+    expect(rotationDps(after)).toBe(rotationDps(before))
+    await openTeam(team)
     await waitFor(
       () => expect(text()).toContain(`Team DPS${whole(team.dps())}`),
       slow
     )
-    page.unmount()
-    expect(await shown()).toEqual(before)
+  })
+
+  it('have an effect of its own set, set on the Team tab, to change under Artifact sets', async () => {
+    const team = testTeam([
+      { key: 'Bennett', set: 'NoblesseOblige' },
+      { key: 'HuTao' },
+    ])
+    const { database, teamId } = team
+    const ref = {
+      owner: 'Bennett' as const,
+      path: ['NoblesseOblige', 'set4'],
+    }
+    const state = () => memberPage(database, teamId, 'Bennett')!.stateOf(ref)
+    await openTeam(team, 'Bennett/optimize')
+    const { value } = state()
+    expect(value).toBe('on')
+    expect(text(card())).toBe('Team buffsEdit')
+    act(() =>
+      setBuffsByHand(
+        database,
+        teamId,
+        ['Bennett', 'HuTao'],
+        [{ ref, value: '' }]
+      )
+    )
+    await waitFor(() => expect(text(card())).toContain('1 changed'), slow)
+    const sets = () => panel('Artifact sets')
+    expect(text(sets())).toContain('1 by hand')
+    click('Edit', sets())
+    const effect = () =>
+      control(
+        /After using Elemental Burst/,
+        [...dialog().querySelectorAll('[role="listitem"]')].find((row) =>
+          text(row).includes('Noblesse Oblige')
+        )
+      )
+    await waitFor(() => expect(effect()).toBeTruthy(), slow)
+    expect(text(effect())).toContain('By hand')
+    click('Reset 1 effect', dialog())
+    expect(state()).toMatchObject({ value, byHand: false })
+    click('Undo')
+    expect(state()).toMatchObject({ value: '', byHand: true })
+    await waitFor(() => expect(text(effect())).toContain('By hand'), slow)
+    fireEvent.click(effect()!)
+    expect(state()).toMatchObject({ value, byHand: false })
+    // (the others' pages keep it, as the Team tab set it)
+    expect(Object.keys(database.teams.get(teamId)!.buffsByHand!)).toEqual([
+      'HuTao',
+    ])
   })
 })
 

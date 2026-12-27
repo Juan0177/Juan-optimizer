@@ -55,12 +55,17 @@ describe('what a KQM family was run under', () => {
     expect(notes({ talents: 9 })[0]).toBe('KQM Standard · Talents 9/9/9')
   })
 
-  it('leaves Stygian Onslaught to the picture itself, and says a start unlike its empty one', () => {
+  it('says Stygian Onslaught as one note more, and a start unlike its empty one', () => {
     const stygian = {
       energyCalculator: calculator(0),
       enemy: { enemyOverride: {}, fightSettings: { fullEnergy: false } },
     }
-    expect(notes(stygian)).toEqual(notes())
+    expect(notes(stygian)).toEqual([
+      'KQM Standard · Talents 10/10/10',
+      'Steady DPS (rot 3–4)',
+      'Stygian Onslaught',
+      'Enemy Lv. 100',
+    ])
     expect(
       notes({
         ...stygian,
@@ -179,11 +184,8 @@ describe('what a KQM family was run under', () => {
     )
   })
 
-  it('says a player skill other than Pro', () => {
-    expect(notes({}, {}, { edits: {}, playerSkill: 'normal' })).toContain(
-      'Player skill: Normal'
-    )
-    expect(notes({}, {}, { edits: {} }).join()).not.toMatch(/Player skill/)
+  it('leaves the player skill unsaid', () => {
+    expect(notes({}, {}, { edits: {}, playerSkill: 'casual' })).toEqual(notes())
   })
 
   it('says Mixed when the members have standards of their own', () => {

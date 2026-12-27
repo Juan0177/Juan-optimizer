@@ -603,7 +603,7 @@ export const writtenSteps = (
 }
 
 /** Split a block's inside into header prefix ("if …:") and branch texts */
-function splitBlockText(inside: string) {
+export function splitBlockText(inside: string) {
   const headEnd = blockHeaderEnd(inside) ?? 0
   const prefix = inside.slice(0, headEnd)
   const body = inside.slice(headEnd)

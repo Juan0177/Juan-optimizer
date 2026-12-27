@@ -8,7 +8,7 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationEditKinds } from './rotationEdits'
-import { fieldHits } from './rotationEdits'
+import { fieldHits, visitHits } from './rotationEdits'
 import { plungesOf } from './rotationKit'
 import { repeatOf, roughSeconds } from './rotationWordParts'
 
@@ -183,7 +183,7 @@ export function mesoEdits(
     ? steps.reduce<number>(
         (best, s, i) =>
           s.characterKey === carry &&
-          (best < 0 || fieldHits(s.words) > fieldHits(steps[best].words))
+          (best < 0 || visitHits(s) > visitHits(steps[best]))
             ? i
             : best,
         -1

@@ -127,6 +127,8 @@ export interface RotationSearchSource {
   prices: (
     pause: () => Promise<void>
   ) => Promise<Partial<Record<CharacterKey, ErPrice>>>
+  /** The Energy Recharge that rotation needs with them (%), where that is worked out from it */
+  er?: Partial<Record<CharacterKey, number>>
   /** Who has less Energy Recharge with them than that rotation needs, where that is worked out */
   short?: ErShort
   /** Where Team optimize's run for another rotation may begin */
@@ -311,12 +313,8 @@ export const kqmBuilds =
     if (!run) return undefined
     const { result, measured } = run
     const next = kqmSearchSource({ ...args, ...run, saved, quickRun })
-    const energy = Object.entries(result.energyRecharge)
-    const er = rounded(
-      Object.fromEntries(energy.map(([k, { minimum }]) => [k, minimum]))
-    )
     const found: FoundBuilds = {
-      ...(!next.manualEr && { er }),
+      ...(next.er && { er: next.er }),
       next,
       run: {
         tab: 'kqm',
@@ -355,6 +353,16 @@ export function kqmSearchSource({
   const manualEr = teamOpt.kqm?.energySource !== 'calculator'
   return {
     tab: 'kqm',
+    ...(!manualEr && {
+      er: rounded(
+        Object.fromEntries(
+          Object.entries(result.energyRecharge).map(([k, { minimum }]) => [
+            k,
+            minimum,
+          ])
+        )
+      ),
+    }),
     ...(!manualEr &&
       shortOf(
         Object.entries(result.energyRecharge).flatMap(
@@ -425,7 +433,6 @@ export const teamBuilds =
     maxWorkers: { alone: number; beside: number }
   }): FindBuilds =>
   async ({ text, opener }, { isCancelled, isAlone, onAbort, from }) => {
-    const { database, teamId } = args
     const began = Date.now()
     const saved = usedSettings(args.saved, opener)
     const ranking = rankingBonusStats()
@@ -441,10 +448,9 @@ export const teamBuilds =
       onAbort,
     })
     if (!run || 'failure' in run) return run
-    const er = teamErNeeds(database, teamId, run.result, run.teamOpt)
     const next = teamSearchSource({ ...args, ...run, saved })
     const found: FoundBuilds = {
-      ...(er && { er: rounded(er) }),
+      ...(next.er && { er: next.er }),
       next,
       run: {
         tab: 'team',
@@ -522,6 +528,27 @@ function teamErNeeds(
   return needs.errors.length ? undefined : solverEnergyTargets(needs)
 }
 
+/**
+ * Everyone's Energy Recharge with a Team optimize result's team build (%). (A function of its own:
+ * the calculation it reads is large, and `prices` would keep it as long as the source.)
+ */
+function teamFunded(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  teamOpt: TeamOpt,
+  result: Pick<TeamOptResult, 'builds' | 'weapons'>,
+  keys: readonly CharacterKey[]
+): Record<CharacterKey, number> {
+  const uiData = teamOptUIData(database, teamId, gender, teamOpt, result)
+  return Object.fromEntries(
+    keys.map((k) => [
+      k,
+      ((uiData?.[k]?.get(uiInput.total.enerRech_).value as number) ?? 0) * 100,
+    ])
+  ) as Record<CharacterKey, number>
+}
+
 /** A Team optimize result's team build, as the tab plays the rotation with it */
 export function teamSearchSource({
   database,
@@ -550,19 +577,14 @@ export function teamSearchSource({
   const members = teamOptMembers(database, teamId)
   const keys = members.map((m) => m.characterKey)
   const { builds, gear } = teamResultGear(database, teamId, result)
-  const uiData = teamOptUIData(database, teamId, gender, teamOpt, result)
   const time = teamOpt.rotationTime ?? 0
   const dps = time > 0 ? result.after.total / time : 0
   const manualEr = live.energySource === 'manual'
-  const funded = Object.fromEntries(
-    keys.map((k) => [
-      k,
-      ((uiData?.[k]?.get(uiInput.total.enerRech_).value as number) ?? 0) * 100,
-    ])
-  ) as Record<CharacterKey, number>
+  const funded = teamFunded(database, teamId, gender, teamOpt, result, keys)
   const needs = teamErNeeds(database, teamId, result, setupTeamOpt)
   return {
     tab: 'team',
+    ...(needs && { er: rounded(needs) }),
     ...shortOf(
       members.flatMap(({ characterKey: k, isTc }) => {
         const need = needs?.[k] ?? 0
@@ -705,16 +727,19 @@ export async function teamRotationRun({
     }
   }
   // (in the replay worker, off the page, where there is one)
-  const player = backgroundTeamReplay({
-    database,
-    teamId,
-    members,
-    gender,
-    names,
-    teamOpt: nextTeamOpt,
-    text,
-    ...saved,
-  })
+  const player = backgroundTeamReplay(
+    {
+      database,
+      teamId,
+      members,
+      gender,
+      names,
+      teamOpt: nextTeamOpt,
+      text,
+      ...saved,
+    },
+    true
+  )
   let played: Awaited<ReturnType<NonNullable<typeof player.replay>>> | undefined
   try {
     played = await player.replay?.({

@@ -14,6 +14,8 @@ let setupError: string | undefined
 
 self.onmessage = ({ data }: MessageEvent<KqmReplayRequest>) => {
   if (data.type === 'setup') {
+    replay = undefined
+    setupError = undefined
     try {
       const { dbIndex, entries } = data.snapshot
       const database = new ArtCharDatabase(dbIndex, new SandboxStorage(entries))

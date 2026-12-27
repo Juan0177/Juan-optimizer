@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ParsedRotation, RotationAction } from './parse'
+import { playedText } from './parse'
 import type { PlayerSkill } from './playerSkill'
 import { FPS } from './types'
 
@@ -121,6 +122,52 @@ export function frameOverrides(
     if (f && f.characterKey === e.characterKey && f.action.text === e.text)
       out[Number(i)] = e.frames
   }
+  return out
+}
+
+/**
+ * A rotation's frame edits at the places its actions have once it is written otherwise (`to`):
+ * found in order, a Burst or Skill also where it is only used when ready now or has another fallback
+ */
+export function movedEdits(
+  from: ParsedRotation,
+  to: ParsedRotation,
+  edits: Record<number, TimingEdit>
+): Record<number, TimingEdit> {
+  const kept = frameOverrides(from, edits)
+  if (!Object.keys(kept).length) return {}
+  const named = (rotation: ParsedRotation) =>
+    flatActions(rotation).map(
+      ({ characterKey, action }) =>
+        `${characterKey} ${playedText(action).replace(/[?!]$/, '')}`
+    )
+  const before = named(from)
+  const after = named(to)
+  // (the longest common run of the two, by dynamic programming, then walked back)
+  const run = Array.from(
+    { length: before.length + 1 },
+    () => new Uint16Array(after.length + 1)
+  )
+  for (let i = before.length - 1; i >= 0; i--)
+    for (let j = after.length - 1; j >= 0; j--)
+      run[i][j] =
+        before[i] === after[j]
+          ? run[i + 1][j + 1] + 1
+          : Math.max(run[i + 1][j], run[i][j + 1])
+  const next = flatActions(to)
+  const out: Record<number, TimingEdit> = {}
+  for (let i = 0, j = 0; i < before.length && j < after.length; )
+    if (before[i] === after[j]) {
+      if (kept[i] !== undefined)
+        out[j] = {
+          characterKey: next[j].characterKey,
+          text: next[j].action.text,
+          frames: kept[i],
+        }
+      i++
+      j++
+    } else if (run[i + 1][j] >= run[i][j + 1]) i++
+    else j++
   return out
 }
 

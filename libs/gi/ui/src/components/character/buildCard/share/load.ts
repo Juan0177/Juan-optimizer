@@ -62,7 +62,6 @@ export async function teamModel(
   const { labels, total, dps, seconds, enemy, notes } = data
   return {
     name: data.name,
-    mode: data.mode,
     members,
     figure: dps ?? total,
     unit: dps ? labels.dps : labels.dpr,
@@ -104,7 +103,6 @@ export async function versionsModel(
   const best = Math.max(...data.teams.map((team) => team.value), 0) || 1
   return {
     title: data.title,
-    mode: data.mode,
     teams: teams.map((team) => ({
       ...team,
       ratio: team.value / best,

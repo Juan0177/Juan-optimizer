@@ -10,15 +10,17 @@ import {
   rotationWords,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { rewriteBurstWord } from './burstRewrite'
 import {
-  fieldHits,
   hasBurst,
   isBurstWord,
   melee,
   memberWords,
   teamPlunges,
+  visitHits,
 } from './rotationEdits'
 import {
+  attacksWaiting,
   holdsSkill,
   normalStringLength,
   plungesOf,
@@ -28,7 +30,6 @@ import {
   wholeSkills,
 } from './rotationKit'
 import { plainBurst } from './rotationMacroEdits'
-import { rewriteBurstWord } from './rotationScenarios'
 import { repeatOf, roughSeconds, visitText } from './rotationWordParts'
 import { wrapped } from './rotationWriting'
 
@@ -51,6 +52,8 @@ export interface RotationParts {
   leads: readonly RotationWordStep[]
   /** …and go on with: its kit's combos, each for about as long */
   combos: readonly RotationWordStep[]
+  /** …or, after its Skill, with a wait: a Skill that attacks by itself (`attacksWaiting`) */
+  stays: readonly RotationWordStep[]
 }
 
 /** Every support's visits, whatever its templates have */
@@ -62,6 +65,8 @@ const HELD_LEAD = 'hE Q'
 /** A melee main DPS's combo in a team with a plunger's buff, as Xiao's template writes it */
 const jumpPlunge = (characterKey: CharacterKey) =>
   `J ${plungesOf(characterKey).at(-1)}`
+/** A turn that waits in its Skill does for this much of the time a turn has left */
+const STAYS = [1, 0.75, 0.5]
 /** The most times a combo is repeated */
 export const MOST_REPEATS = 20
 
@@ -222,8 +227,22 @@ export function rotationParts(
       )
     ),
     combos: once(own.flatMap((combo) => visit(main, repeated(combo)))),
+    stays: attacksWaiting(main)
+      ? once(
+          STAYS.flatMap((share) =>
+            visit(main, `W${Math.round(left * share * 10) / 10}`)
+          )
+        )
+      : [],
   }
 }
+
+/** What a main DPS's turn may go on with after `lead`: its waits in the Skill first */
+export const combosAfter = (
+  lead: readonly string[],
+  { stays, combos }: Pick<RotationParts, 'stays' | 'combos'>
+): readonly RotationWordStep[] =>
+  stays.length && lead.some(isSkill) ? [...stays, ...combos] : combos
 
 /** Steps with one member's in a row as one */
 export function joined(steps: readonly RotationWordStep[]): RotationWordStep[] {
@@ -277,10 +296,7 @@ export function withFewerBursts(
           plainBurst(word, step.characterKey)
             ? [`${word}?`]
             : isBurstWord(word)
-              ? rewriteBurstWord(word, step.characterKey, {
-                  cadence: 0,
-                  own: true,
-                })
+              ? rewriteBurstWord(word, step.characterKey, { cadence: 0 })
               : [word]
         ),
   }))
@@ -342,10 +358,10 @@ export function startRotations(
   parts: RotationParts,
   templates: readonly RotationTemplate[] = rotationTemplates
 ): RotationWordStep[][][] {
-  const { main, visits, turns, skilled, leads, combos } = parts
+  const { main, visits, turns, skilled, leads } = parts
   const supports = [...visits.values()].map(([usual]) => usual)
   const played = leads.flatMap((lead) =>
-    combos.map((combo) => ({
+    combosAfter(lead.words, parts).map((combo) => ({
       ...combo,
       words: [...lead.words, ...combo.words],
     }))
@@ -371,7 +387,7 @@ export const mainTurn = (
   steps.reduce(
     (best, s, i) =>
       s.characterKey === main &&
-      (best < 0 || fieldHits(s.words) > fieldHits(steps[best].words))
+      (best < 0 || visitHits(s) > visitHits(steps[best]))
         ? i
         : best,
     -1

@@ -1,6 +1,8 @@
 import {
   buffStateKey,
+  isFieldState,
   memberPage,
+  saysInside,
   setBuffsByHand,
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
@@ -13,8 +15,8 @@ import { useTranslation } from 'react-i18next'
 import { memberName } from '../TeamOptimize/ui'
 
 /**
- * The team's buffs as switches for all of its members at once: each is set for every member's
- * Optimize tab. `teamData`: the first member's page, which the states here are of
+ * The team's buffs as switches for all of its members at once: each is set for every member's own
+ * pages. `teamData`: the first member's page, which the states here are of
  */
 export function useTeamSwitches(
   teamId: string,
@@ -36,28 +38,48 @@ export function useTeamSwitches(
       stateOf(ref) {
         const states = pages.map(({ characterKey, page }) => ({
           characterKey,
-          value: page.stateOf(ref).value,
+          ...page.stateOf(ref),
         }))
         const value = states[0]?.value ?? ''
-        if (states.every((state) => state.value === value)) return { value }
+        if (states.every((state) => state.value === value)) {
+          const setsField =
+            states.some((state) => state.byHand) &&
+            saysInside({ owner: ref.owner, path: [...ref.path], value }) !==
+              undefined
+          return {
+            value,
+            note: !setsField
+              ? undefined
+              : isFieldState(ref)
+                ? t(
+                    'teamPage.insideField',
+                    'Characters count as inside it too.'
+                  )
+                : t('teamPage.sameInside', 'The same for every character.'),
+          }
+        }
         const having = states.filter(({ value }) => value)
+        if (having.length === states.length)
+          return {
+            value,
+            note: t('teamPage.stateDiffers', 'Not the same for every member'),
+          }
+        const names = having
+          .map(({ characterKey }) =>
+            memberName(t as unknown as TFunction, characterKey, gender)
+          )
+          .join(', ')
         return {
           value,
-          differs:
-            having.length < states.length
-              ? t('teamPage.onlyFor', {
-                  defaultValue: 'Only for {{names}}',
-                  names: having
-                    .map(({ characterKey }) =>
-                      memberName(
-                        t as unknown as TFunction,
-                        characterKey,
-                        gender
-                      )
-                    )
-                    .join(', '),
-                })
-              : t('teamPage.stateDiffers', 'Not the same for every member'),
+          note: value
+            ? t('teamPage.onlyFor', {
+                defaultValue: 'Only for {{names}}',
+                names,
+              })
+            : t('teamPage.onForOnly', {
+                defaultValue: 'On for {{names}} only',
+                names,
+              }),
         }
       },
       set: (ref, value) =>
@@ -71,7 +93,7 @@ export function useTeamSwitches(
     )
     return {
       switches,
-      /** How many are set by hand, here or on a member's Optimize tab */
+      /** How many are set by hand, here or on a member's pages */
       changed: byHand.size,
       reset() {
         database.teams.set(teamId, { buffsByHand: undefined })
