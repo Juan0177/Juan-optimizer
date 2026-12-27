@@ -1,5 +1,8 @@
 import { GeneralAutocomplete } from '@genshin-optimizer/common/ui'
-import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
+import type {
+  KqmBuild,
+  KqmResult,
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import { kqmTalentLevel } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
@@ -62,8 +65,16 @@ import { cardRotations } from './cardTurns'
 import { type ComparedKind, optionId, usualBase } from './compareBase'
 import type { ConsPoint, InvestmentPlan, MemberPoints } from './consInvestment'
 import { formatRateFull, localizeDecimal, secondsText } from './format'
+import { KqmCardViewPicker, useKqmCardView } from './KqmCardViewPicker'
 import { kqmStandardText } from './KqmStandard'
-import { betaOf, kqmStandardNote, shareStamp } from './kqmTeamCard'
+import {
+  betaOf,
+  ER_NOTE,
+  kqmCardDetails,
+  kqmMembersStats,
+  kqmStandardNote,
+  shareStamp,
+} from './kqmTeamCard'
 import { MemberAvatar } from './MemberAvatar'
 import { shownRotation } from './shownRotation'
 
@@ -543,6 +554,24 @@ export function TeamPicture({
   const database = useDatabase()
   const { result, rotationTime, teamId } = props
   const { setup } = props
+  // juanlab: l'immagine normale o Dettagliata (l'ultima scelta, in questo browser); le statistiche
+  // fuori combattimento come la run aveva ogni membro (costellazione, talenti KQM), calcolate una
+  // volta per vista e risultato; un membro le cui statistiche non si calcolano resta senza blocco
+  const [view, setView] = useKqmCardView()
+  const stats = useMemo(() => {
+    if (view !== 'detailed') return undefined
+    return kqmMembersStats(
+      database,
+      (
+        Object.entries(result.builds) as [CharacterKey, KqmBuild | undefined][]
+      ).map(([key, build]) => ({
+        key,
+        build,
+        constellation: result.constellations[key] ?? 0,
+      })),
+      kqmTalentLevel(setup.kqm)
+    )
+  }, [view, database, result, setup])
   const team = useTeam(teamId)
   const written = team?.rotationDocuments?.kqm
   // (the enemy the run was for: the KQM tab's own as it was set up, else the team's)
@@ -590,6 +619,10 @@ export function TeamPicture({
                   )
                 : undefined,
           er: `${Math.round(result.energyRecharge[ck]?.value ?? 100)}%`,
+          // juanlab: il suo blocco nella vista Dettagliata
+          ...(stats?.[ck]
+            ? { details: kqmCardDetails(s.t, stats[ck], s.locale) }
+            : {}),
         }
       }),
       total: formatRateFull(total, undefined, s.locale),
@@ -609,6 +642,10 @@ export function TeamPicture({
       ),
       ...(enemy ? { enemy: enemyDetails(s.t, enemy) } : {}),
       notes: s.standard,
+      // juanlab: cosa lasciano fuori le statistiche della vista Dettagliata
+      ...(stats
+        ? { detailsNote: s.t('page_team:teamOpt.card.erNote', ER_NOTE) }
+        : {}),
       beta: s.beta.length ? BETA_LABEL : undefined,
       labels: {
         team: s.t('page_team:teamOpt.kqm.share.colTeam', 'Team'),
@@ -627,9 +664,9 @@ export function TeamPicture({
         sets: s.t('page_team:teamOpt.kqm.share.colSets', 'Artifacts'),
       },
     }
-  }, [s, result, rotationTime, written, setup, enemy])
+  }, [s, result, rotationTime, written, setup, enemy, stats])
   const watermark = (named: boolean) =>
-    shareRecord(database, props, s, 'team', s.beta, named)
+    shareRecord(database, props, s, 'team', s.beta, named, { view })
   return (
     <TeamPictureDialog
       title={s.t('page_team:teamOpt.kqm.share.team', 'Team card')}
@@ -641,6 +678,9 @@ export function TeamPicture({
       teamId={teamId}
       data={data}
       watermark={watermark}
+      // juanlab: Normale / Dettagliata
+      view={<KqmCardViewPicker value={view} onChange={setView} />}
+      fileSuffix={view === 'detailed' ? '-detailed' : ''}
       onClose={onClose}
     />
   )

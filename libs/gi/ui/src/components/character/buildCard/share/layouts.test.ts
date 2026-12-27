@@ -448,3 +448,87 @@ describe('the simple layout of versions', () => {
     expect(has('100%')).toBe(false)
   })
 })
+
+// juanlab: la vista Dettagliata in ogni impaginazione, e il danno per rotazione delle varianti
+const DETAILS = {
+  mainsTitle: 'Statistiche principali',
+  statsTitle: 'Statistiche (fuori combattimento)',
+  mains: [
+    { slot: 'Sabbie', stat: 'Ricarica di energia' },
+    { slot: 'Calice', stat: 'Bonus danni Hydro' },
+    { slot: 'Corona', stat: 'Danni CRIT' },
+  ],
+  stats: [
+    { label: 'PS', value: '41.582' },
+    { label: 'ATT', value: '1.204' },
+    { label: 'DIF', value: '812' },
+    { label: 'Maestria elementale', value: '187' },
+    { label: 'Tasso CRIT', value: '71,4%' },
+    { label: 'Danni CRIT', value: '185,2%' },
+    { label: 'Ricarica di energia', value: '151,2%' },
+    { label: 'Bonus danni Hydro', value: '61,6%' },
+  ],
+}
+const NOTE =
+  "Statistiche fuori combattimento: senza effetti condizionali né compagni. L'ER nella tabella è quello della rotazione."
+
+describe.each(
+  Object.entries(TEAM_LAYOUTS)
+)('the %s layout, detailed (juanlab)', (_id, layout) => {
+  it.each([1, 2, 3, 4])('has the stats of a team of %i whole', (n) => {
+    for (const names of [LONG, GERMAN, CJK]) {
+      const model = teamOf(n, names)
+      const detailed = {
+        ...model,
+        members: model.members.map((m) => ({ ...m, details: DETAILS })),
+        detailsNote: NOTE,
+      }
+      const picture = pictured(layout, detailed)
+      expectWhole(picture)
+      for (const value of [
+        DETAILS.mainsTitle,
+        'Bonus danni Hydro',
+        '41.582',
+        NOTE,
+      ])
+        expect(picture.has(value), value).toBe(true)
+      expect(picture.H).toBeGreaterThan(pictured(layout, model).H)
+      // (il timbro resta in fondo, sotto le statistiche)
+      const stamp = picture.drawn.find((t) => t.value === model.stamp)!
+      const last = picture.drawn.filter((t) => t.value === 'Bonus danni Hydro')
+      expect(last).toHaveLength(2 * n)
+      for (const t of last) expect(stamp.y).toBeGreaterThan(t.y)
+    }
+  })
+})
+
+describe.each(
+  Object.entries(VERSIONS_LAYOUTS)
+)('the %s layout of versions, detailed (juanlab)', (_id, layout) => {
+  it.each([1, 2, 4, 8])('has the stats of %i teams whole', (n) => {
+    for (const names of [LONG, GERMAN]) {
+      const model = versionsOf(n, names)
+      const detailed: VersionsPictureModel = {
+        ...model,
+        labels: { ...model.labels, dpr: 'DPR' },
+        detailsNote: NOTE,
+        teams: model.teams.map((team) => ({
+          ...team,
+          dpr: '23,106,837',
+          members: team.members.map((m) => ({ ...m, details: DETAILS })),
+        })),
+      }
+      const picture = pictured(layout, detailed)
+      expectWhole(picture)
+      for (const value of [DETAILS.statsTitle, '41.582', NOTE, '23,106,837'])
+        expect(picture.has(value), value).toBe(true)
+      expect(picture.H).toBeGreaterThan(pictured(layout, model).H)
+    }
+  })
+
+  it('draws as Stellar does without details', () => {
+    const model = versionsOf(4)
+    const { detailsNote: _, ...plain } = { ...model, detailsNote: NOTE }
+    expect(pictured(layout, plain).H).toBe(pictured(layout, model).H)
+  })
+})

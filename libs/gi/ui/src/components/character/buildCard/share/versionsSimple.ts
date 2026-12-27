@@ -1,3 +1,4 @@
+import { drawVersionsDetails } from './details' // juanlab: vista Dettagliata
 import type { ShareKit, ShareLayout } from './kit'
 import {
   refinement,
@@ -99,6 +100,7 @@ function drawVersionsSimple(k: ShareKit, s: VersionsPictureModel): number {
     })
     y += bodyHeight(items) + h + GAP
   }
+  y += drawVersionsDetails(k, s, M, y, w) // juanlab
   y += drawFoot(k, s.foot, s.stamp, s.mark, M, y - 6, w, 18)
   return y + 18
 }

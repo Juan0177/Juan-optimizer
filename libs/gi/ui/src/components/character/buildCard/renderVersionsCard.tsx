@@ -1,4 +1,5 @@
 import type { CardFace, CardGear } from './renderKqmCard'
+import type { KqmCardDetails } from './share/details'
 import { elementHue, GAME_ELEMENT } from './share/elements'
 import { VERSIONS_LAYOUTS } from './share/layouts'
 import { mainOf, versionsModel } from './share/load'
@@ -24,6 +25,8 @@ export type VersionsCardMember = CardFace &
     field?: string
     /** the Energy Recharge it needs ("125%"), when known */
     er?: string
+    /** juanlab: le sue statistiche principali e fuori combattimento (vista Dettagliata) */
+    details?: KqmCardDetails
   }
 
 /** A team on the versions picture: the original or one of its versions */
@@ -34,6 +37,8 @@ export type VersionsCardTeam = {
   value: number
   /** the rotation's length ("20.1 s") */
   seconds?: string
+  /** juanlab: il suo danno per rotazione, accanto al DPS (quando è al secondo) */
+  dpr?: string
   /** the written rotations as they are played: the first one if it is its own, then the one that
    * goes round */
   rotations: ShareRotation[]
@@ -49,6 +54,8 @@ export type VersionsCardData = {
   ranked?: boolean
   /** what they were all run under (`joinNotes`: "KQM Standards · Talents 10/10/10", "First 4"…) */
   notes: string
+  /** juanlab: sotto le fasce della vista Dettagliata */
+  detailsNote?: string
   /** it shows unreleased content: this name over the whole picture */
   beta?: string
   labels: {
@@ -58,6 +65,8 @@ export type VersionsCardData = {
     field: string
     er: string
     stamp: string
+    /** juanlab: l'unità del danno per rotazione ("DPR") */
+    dpr?: string
   }
 }
 

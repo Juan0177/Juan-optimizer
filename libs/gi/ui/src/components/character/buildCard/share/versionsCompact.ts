@@ -1,3 +1,4 @@
+import { drawVersionsDetails } from './details' // juanlab: vista Dettagliata
 import type { ShareKit, ShareLayout } from './kit'
 import { investment, pct, type VersionsPictureModel } from './model'
 import { across, drawFoot, drawPlate, drawTitle } from './parts'
@@ -77,6 +78,7 @@ function drawVersionsCompact(k: ShareKit, s: VersionsPictureModel): number {
     })
   })
   y += Math.ceil(n / cols) * (R.h + GAP) + 6
+  y += drawVersionsDetails(k, s, M, y, w) // juanlab
   y += drawFoot(k, s.foot, s.stamp, s.mark, M, y, w, 16)
   return y + 18
 }

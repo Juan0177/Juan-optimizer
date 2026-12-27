@@ -1,3 +1,4 @@
+import { drawVersionsDetails, teamSeconds } from './details' // juanlab: vista Dettagliata
 import type { ShareKit, ShareLayout } from './kit'
 import {
   investment,
@@ -86,6 +87,7 @@ function drawVersionsCards(k: ShareKit, s: VersionsPictureModel): number {
     y += body + rotations + GAP
   }
   y += 2
+  y += drawVersionsDetails(k, s, M, y, w) // juanlab
   y += drawFoot(k, s.foot, s.stamp, s.mark, M, y, w)
   return y + 24
 }
@@ -174,8 +176,9 @@ function drawTeam(
     weight: 750,
     align: 'right',
   })
-  if (team.seconds)
-    k.text(team.seconds, right - pw - 16, k.middle(cy, 24), {
+  // juanlab: con il danno per rotazione
+  if (teamSeconds(s, team))
+    k.text(teamSeconds(s, team) ?? '', right - pw - 16, k.middle(cy, 24), {
       size: 18,
       weight: 550,
       align: 'right',

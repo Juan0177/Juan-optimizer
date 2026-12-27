@@ -171,6 +171,7 @@
             "kind": "juanlab",
             "items": [
               "**Keep teammates' gear** stays in the new variants panel, with its tag in the list.",
+              "The **Detailed view** (Normal/Detailed) comes to every new layout, for the team and the variants: under the picture's body, each member's artifact main stats and out-of-combat stats, in the colors picked. The variants' pictures have the **damage per rotation** beside the DPS again.",
               "The figures on the pictures (damage, DPS, seconds) are written in the site's language, and the best teams' cards keep their themes.",
               "84 new texts translated into Italian, and \"versioni\" is now \"varianti\" in the Italian texts (35 updated)."
             ]

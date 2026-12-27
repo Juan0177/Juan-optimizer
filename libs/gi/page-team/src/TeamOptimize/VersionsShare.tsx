@@ -1,6 +1,7 @@
 import {
   kqmEnergyRequirement,
   kqmMemberConstellation,
+  kqmTalentLevel,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { artifactDefIcon, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -26,13 +27,21 @@ import { useTranslation } from 'react-i18next'
 import { picturedGameMode } from '../Enemy/gameMode'
 import { cardRotations } from './cardTurns'
 import { formatRateFull, localizeDecimal, secondsText } from './format'
+import { KqmCardViewPicker, useKqmCardView } from './KqmCardViewPicker'
 import { kqmRunNotes } from './kqmRunNotes'
-import { betaOf, shareStamp } from './kqmTeamCard'
+import {
+  betaOf,
+  ER_NOTE,
+  kqmCardDetails,
+  kqmMembersStats,
+  shareStamp,
+} from './kqmTeamCard'
 import {
   kqmRotationId,
   savedTimingOf,
   writtenRotationOf,
 } from './rotationStore'
+import { savedRunOf } from './savedRun'
 import { shownRotation } from './shownRotation'
 import { memberName } from './ui'
 import type { PictureOrder } from './VersionsPicker'
@@ -126,6 +135,10 @@ function useSheet(rows: readonly VersionRow[], rootId: string) {
           }
         }),
         dps: formatRateFull(summary.total, time, locale),
+        // juanlab: il danno per rotazione accanto al DPS
+        dpr: time
+          ? formatRateFull(summary.total, undefined, locale)
+          : undefined,
         value: summary.total / (time || 1),
         // (juanlab: in the site's language, "20,0 s"; English as Stellar writes it)
         seconds:
@@ -168,6 +181,7 @@ function useSheet(rows: readonly VersionRow[], rootId: string) {
         field: t('page_team:teamOpt.kqm.share.colField', 'Field'),
         er: t('page_team:teamOpt.versions.cellEr', 'ER req'),
         stamp: shareStamp(locale),
+        dpr: 'DPR', // juanlab
       },
     }
   }, [])
@@ -252,10 +266,43 @@ function VersionsPicture({
   rootId: string
   onClose: () => void
 }) {
-  const { t } = useTranslation('page_team')
+  const { t, i18n } = useTranslation('page_team')
   const { gender } = useDBMeta()
   const database = useDatabase()
   const sheet = useSheet(rows, rootId)
+  // juanlab: l'immagine normale o Dettagliata; le statistiche fuori combattimento di ogni membro
+  // dalla run salvata di ogni squadra (la stessa che mostra la sua riga), ai talenti KQM
+  // dell'originale; calcolate una volta per apertura e vista
+  const locale = i18n?.language
+  const [view, setView] = useKqmCardView()
+  // biome-ignore lint/correctness/useExhaustiveDependencies: dalle run di quando si apre l'immagine
+  const stats = useMemo(() => {
+    if (view !== 'detailed') return undefined
+    const talent = kqmTalentLevel(database.teams.get(rootId)?.teamOpt?.kqm)
+    return new Map(
+      sheet.entries.map(({ row }) => {
+        const saved = database.teamKqmResults.getRun(row.id)
+        const result =
+          saved && saved.savedAt === row.summary?.savedAt
+            ? savedRunOf(saved).result
+            : undefined
+        return [
+          row.id,
+          result
+            ? kqmMembersStats(
+                database,
+                row.members.map((key) => ({
+                  key,
+                  build: result.builds[key],
+                  constellation: result.constellations?.[key] ?? 0,
+                })),
+                talent
+              )
+            : {},
+        ] as const
+      })
+    )
+  }, [sheet, view])
   const { entries } = sheet
   // the teams' order on it: best first, or as arranged
   const [order, setOrder] = useState<PictureOrder>('dps')
@@ -267,14 +314,34 @@ function VersionsPicture({
     const { entries, ...rest } = sheet
     const byId = new Map(entries.map((e) => [e.row.id, e]))
     const ids = order === 'custom' ? arranged : entries.map((e) => e.row.id)
+    // juanlab: nella vista Dettagliata, il blocco di ogni membro
+    const withDetails = ({ row, team }: (typeof entries)[number]) => {
+      const own = stats?.get(row.id)
+      if (!own) return team
+      return {
+        ...team,
+        members: team.members.map((m, i) => {
+          const ms = own[row.members[i]]
+          return ms
+            ? {
+                ...m,
+                details: kqmCardDetails(t as unknown as TFunction, ms, locale),
+              }
+            : m
+        }),
+      }
+    }
     return {
       ...rest,
+      ...(stats
+        ? { detailsNote: t('page_team:teamOpt.card.erNote', ER_NOTE) }
+        : {}),
       teams: ids
         .filter((id) => !left.includes(id))
-        .map((id) => byId.get(id)!.team),
+        .map((id) => withDetails(byId.get(id)!)),
       ranked: order === 'dps',
     }
-  }, [sheet, order, arranged, left])
+  }, [sheet, order, arranged, left, stats, t, locale])
   return (
     <VersionsPictureDialog
       title={t('teamOpt.versions.teamVariants', 'Team variants')}
@@ -285,12 +352,16 @@ function VersionsPicture({
       kind="variants"
       teamId={rootId}
       data={data}
+      // juanlab: Normale / Dettagliata
+      view={<KqmCardViewPicker value={view} onChange={setView} />}
+      fileSuffix={view === 'detailed' ? '-detailed' : ''}
       watermark={(named) => ({
         app: 'Juan-optimizer',
         version: currentRelease.version,
         generatedAt: new Date().toISOString(),
         site: globalThis.location?.host,
         picture: 'versions',
+        view, // juanlab
         gender,
         settings: database.teams.get(rootId)?.teamOpt?.kqm && {
           ...database.teams.get(rootId)!.teamOpt!.kqm!,

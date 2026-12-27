@@ -8,6 +8,7 @@ import {
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { cardElementColor } from './buildCardData'
+import type { KqmCardDetails } from './share/details'
 import { elementHue, GAME_ELEMENT } from './share/elements'
 import { TEAM_LAYOUTS } from './share/layouts'
 import { mainOf, teamModel } from './share/load'
@@ -15,6 +16,9 @@ import { sharePalette } from './share/palettes'
 import type { ShareRotation } from './share/parts'
 import { drawPicture } from './share/picture'
 import { DEFAULT_SHARE_STYLE, type ShareStyle } from './share/style'
+
+// juanlab: la vista Dettagliata (share/details)
+export type { KqmCardDetails } from './share/details'
 
 /** A member's art and color, for every share picture (`kqmCardFace`) */
 export type CardFace = {
@@ -52,6 +56,8 @@ export type KqmCardMember = CardFace &
     field?: string
     /** its Energy Recharge ("111%") */
     er: string
+    /** juanlab: le sue statistiche principali e fuori combattimento (vista Dettagliata) */
+    details?: KqmCardDetails
   }
 
 /** What a team plays once before its written rotation goes round */
@@ -80,6 +86,8 @@ export type KqmCardData = {
   enemy?: string
   /** what else to know of it (`joinNotes`) */
   notes: string
+  /** juanlab: sotto le fasce della vista Dettagliata (cosa lasciano fuori le statistiche) */
+  detailsNote?: string
   /** it shows unreleased content: this name ("7.3 beta v5") over the whole sheet; absent: none */
   beta?: string
   labels: {

@@ -31,6 +31,10 @@ type PictureDialogProps = {
   teamId: string
   /** a hidden record of how the picture was made (`CardImageDialog`), with the team's name or not */
   watermark?: (named: boolean) => unknown
+  /** juanlab: sopra le parole dell'immagine (la scelta Normale/Dettagliata) */
+  view?: ReactNode
+  /** juanlab: in coda al nome del file ("-detailed" per la vista Dettagliata) */
+  fileSuffix?: string
   onClose: () => void
 }
 
@@ -43,6 +47,8 @@ export function TeamPictureDialog({
   kind,
   teamId,
   watermark,
+  view,
+  fileSuffix = '',
   ...props
 }: PictureDialogProps & {
   /** (kept between renders: a new one is drawn again) */
@@ -67,7 +73,7 @@ export function TeamPictureDialog({
   return (
     <CardImageDialog
       {...props}
-      fileName={`${name ? safeName(data.name) : 'team'}-${kind}`}
+      fileName={`${name ? safeName(data.name) : 'team'}-${kind}${fileSuffix}`}
       watermark={watermark && (() => watermark(name))}
       aspectRatio={KQM_CARD_RATIO}
       render={render}
@@ -81,11 +87,14 @@ export function TeamPictureDialog({
         />
       }
       words={
-        <PictureWords
-          name={name}
-          onName={(name) => setStyle({ ...style, name })}
-          notes={notes}
-        />
+        <>
+          {view}
+          <PictureWords
+            name={name}
+            onName={(name) => setStyle({ ...style, name })}
+            notes={notes}
+          />
+        </>
       }
     />
   )
@@ -97,6 +106,8 @@ export function VersionsPictureDialog({
   kind,
   teamId,
   watermark,
+  view,
+  fileSuffix = '',
   children,
   ...props
 }: PictureDialogProps & {
@@ -124,7 +135,7 @@ export function VersionsPictureDialog({
   return (
     <CardImageDialog
       {...props}
-      fileName={`${name ? safeName(data.title) : 'team'}-${kind}`}
+      fileName={`${name ? safeName(data.title) : 'team'}-${kind}${fileSuffix}`}
       watermark={watermark && (() => watermark(name))}
       aspectRatio={KQM_CARD_RATIO}
       render={render}
@@ -155,11 +166,14 @@ export function VersionsPictureDialog({
         </>
       }
       words={
-        <PictureWords
-          name={name}
-          onName={(name) => setStyle({ ...style, name })}
-          notes={notes}
-        />
+        <>
+          {view}
+          <PictureWords
+            name={name}
+            onName={(name) => setStyle({ ...style, name })}
+            notes={notes}
+          />
+        </>
       }
     />
   )

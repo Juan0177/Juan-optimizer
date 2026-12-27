@@ -1,7 +1,7 @@
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import type { KqmMemberStats } from '@genshin-optimizer/gi/ui'
+import type { KqmCardDetails, KqmMemberStats } from '@genshin-optimizer/gi/ui'
 import {
   BETA_KEYS,
   currentRelease,
@@ -62,18 +62,8 @@ export const kqmStandardNote = (
         talents: `${talents}/${talents}/${talents}`,
       })
 
-/**
- * A member's block on the detailed sheet, under its weapon and sets: its artifacts' main stats and
- * its stats out of combat, as written (the site's language)
- */
-export interface KqmCardDetails {
-  mainsTitle: string
-  statsTitle: string
-  /** sands, goblet, circlet: the slot's name and its main stat */
-  mains: { slot: string; stat: string }[]
-  /** HP … the element's DMG Bonus; `was`: A's value where it differs (drawn "was → value") */
-  stats: { label: string; value: string; was?: string }[]
-}
+// (il blocco di un membro nella vista Dettagliata: il tipo sta in gi/ui, con il disegno)
+export type { KqmCardDetails } from '@genshin-optimizer/gi/ui'
 
 /** Which sheet the KQM cards draw: the usual one, or with each member's stats */
 export type KqmCardView = 'normal' | 'detailed'

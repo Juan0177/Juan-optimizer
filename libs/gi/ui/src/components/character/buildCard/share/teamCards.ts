@@ -1,3 +1,4 @@
+import { drawTeamDetails } from './details' // juanlab: vista Dettagliata
 import type { ShareKit, ShareLayout } from './kit'
 import {
   consLine,
@@ -104,6 +105,7 @@ function drawCards(k: ShareKit, s: TeamPictureModel): number {
   y += H + 22
   const rotations = drawRotations(k, s.rotations, s.members, M, y, w)
   y += rotations ? rotations + 22 : 0
+  y += drawTeamDetails(k, s, M, y, w) // juanlab
   y += drawFoot(k, s.foot, s.stamp, s.mark, M, y, w)
   return y + 28
 }

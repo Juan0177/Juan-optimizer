@@ -77,6 +77,7 @@ export async function teamModel(
     stamp: labels.siteName,
     mark,
     labels,
+    detailsNote: data.detailsNote, // juanlab
   }
 }
 
@@ -114,5 +115,6 @@ export async function versionsModel(
     stamp: data.labels.stamp,
     mark,
     labels: data.labels,
+    detailsNote: data.detailsNote, // juanlab
   }
 }

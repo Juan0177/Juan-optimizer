@@ -1,3 +1,4 @@
+import type { KqmCardDetails } from './details'
 import type { ShareMember, ShareRotation } from './parts'
 
 /** What a member holds */
@@ -12,6 +13,8 @@ export type TeamPictureMember = ShareMember &
     share: number
     field?: string
     er: string
+    /** juanlab: il suo blocco nella vista Dettagliata */
+    details?: KqmCardDetails
   }
 
 /** What a team's layouts draw */
@@ -51,6 +54,8 @@ export type TeamPictureModel = {
   }
   enemy?: string
   notes: string
+  /** juanlab: sotto le fasce della vista Dettagliata (cosa lasciano fuori le statistiche) */
+  detailsNote?: string
 }
 
 export const pct = (share: number) =>
@@ -75,6 +80,8 @@ export type VersionPictureMember = ShareMember &
     share: string
     field?: string
     er?: string
+    /** juanlab: il suo blocco nella vista Dettagliata */
+    details?: KqmCardDetails
   }
 export type VersionPictureTeam = {
   members: VersionPictureMember[]
@@ -82,6 +89,8 @@ export type VersionPictureTeam = {
   /** its figure over the best team's (0…1) */
   ratio: number
   seconds?: string
+  /** juanlab: il suo danno per rotazione, accanto al DPS (quando è al secondo) */
+  dpr?: string
   rotations: ShareRotation[]
 }
 /** What the layouts comparing teams draw */
@@ -96,7 +105,16 @@ export type VersionsPictureModel = {
   foot: string
   stamp: string
   mark?: HTMLImageElement
-  labels: { dps: string; share: string; field: string; er: string }
+  labels: {
+    dps: string
+    share: string
+    field: string
+    er: string
+    /** juanlab: l'unità del danno per rotazione ("DPR") */
+    dpr?: string
+  }
+  /** juanlab: sotto le fasce della vista Dettagliata */
+  detailsNote?: string
 }
 /** "C2", or "C2R1" with its signature weapon */
 export const investment = (m: VersionPictureMember) =>

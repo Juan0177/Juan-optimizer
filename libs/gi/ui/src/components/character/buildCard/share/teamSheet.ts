@@ -1,3 +1,4 @@
+import { drawTeamDetails } from './details' // juanlab: vista Dettagliata
 import type { ShareKit, ShareLayout } from './kit'
 import {
   consName,
@@ -247,6 +248,7 @@ function drawSheet(k: ShareKit, s: TeamPictureModel): number {
     k.ctx.fillRect(l, t, 1, b - t)
     k.ctx.fillRect(r, t, 1, b - t)
   }
+  y += drawTeamDetails(k, s, M, y + 18, w) // juanlab
   drawStamp(k, s.stamp, s.mark, W - M, y + 25, 15)
   return y + 48
 }

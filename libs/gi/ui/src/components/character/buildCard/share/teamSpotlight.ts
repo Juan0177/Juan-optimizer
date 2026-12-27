@@ -1,3 +1,4 @@
+import { drawTeamDetails } from './details' // juanlab: vista Dettagliata
 import type { ShareKit, ShareLayout } from './kit'
 import {
   consLine,
@@ -71,7 +72,11 @@ function drawSpotlight(k: ShareKit, s: TeamPictureModel, height = 0): number {
     k.rule(x, y, w)
     y += 18
     const rotations = drawRotations(k, s.rotations, s.members, x, y, w, 10)
-    return (rotations ? y + rotations : y - 18) - top
+    y = rotations ? y + rotations : y - 18
+    // juanlab: la vista Dettagliata sotto la rotazione
+    const details = drawTeamDetails(k, s, x, y + 22, w)
+    if (details) y += details + 4
+    return y - top
   }
 
   // (a small team's figures stand in the middle of the art's height)

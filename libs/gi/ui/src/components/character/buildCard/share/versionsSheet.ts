@@ -1,3 +1,4 @@
+import { drawVersionsDetails } from './details' // juanlab: vista Dettagliata
 import type { ShareKit, ShareLayout } from './kit'
 import {
   investment,
@@ -113,6 +114,7 @@ function drawVersionsSheet(k: ShareKit, s: VersionsPictureModel): number {
     k.ctx.fillRect(r, t, 1, b - t)
   }
   y += 14
+  y += drawVersionsDetails(k, s, M, y, w) // juanlab
   y += drawFoot(k, s.foot, s.stamp, s.mark, M, y, w)
   return y + 18
 }

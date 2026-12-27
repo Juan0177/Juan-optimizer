@@ -171,6 +171,7 @@
             "kind": "juanlab",
             "items": [
               "**Tieni fisso il gear dei compagni** resta nel nuovo pannello delle varianti, con la sua etichetta nell'elenco.",
+              "La **vista Dettagliata** (Normale/Dettagliata) arriva in tutte le nuove impaginazioni, per la squadra e per le varianti: sotto il corpo dell'immagine le statistiche principali dei manufatti e le statistiche fuori combattimento di ogni membro, nei colori scelti. Nelle immagini delle varianti torna il **danno per rotazione** accanto al DPS.",
               "I numeri nelle immagini (danno, DPS, secondi) sono scritti nella lingua del sito, e le card dei team migliori mantengono i loro temi.",
               "84 nuovi testi tradotti in italiano, e \"versioni\" diventa \"varianti\" nei testi italiani (35 aggiornati)."
             ]
