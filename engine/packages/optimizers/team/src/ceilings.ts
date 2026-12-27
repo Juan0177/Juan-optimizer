@@ -87,10 +87,11 @@ interface Form {
  */
 interface Chance {
   p: number
-  /** The instruction of 1 - p */
-  rest: number
+  /** X's and Y's products, by their factors */
   hits: number[][]
   misses: number[][]
+  /** Y's with their 1 - p */
+  apart: number[][]
 }
 interface Step {
   id: number
@@ -110,47 +111,40 @@ function stepsOf(
   const { ops, starts, args, constants, outputs } = graph
   const argsOf = (id: number) =>
     Array.from(args.subarray(starts[id], starts[id + 1]))
-  const isConst = (id: number, value: number) =>
-    id < 0 && constants[~id] === value
-  /** Per 1 - p, its p */
-  const restOf = new Map<number, number>()
+  /** Per c - c p, its p and c: 1 - p, and what it is multiplied by */
+  const restOf = new Map<number, { p: number; by: number }>()
   for (let id = 0; id < ops.length; id++) {
     if (ops[id] !== ADD) continue
     const sum = argsOf(id)
+    const by = sum.find((i) => i < 0 && constants[~i] > 0)
     const less = sum.find((i) => i >= 0 && ops[i] === MUL)
-    if (
-      sum.length !== 2 ||
-      less === undefined ||
-      !sum.some((i) => isConst(i, 1))
-    )
-      continue
+    if (sum.length !== 2 || by === undefined || less === undefined) continue
     const product = argsOf(less)
     const p = product.find((i) => i >= 0)
     if (
       product.length === 2 &&
       p !== undefined &&
-      product.some((i) => isConst(i, -1))
+      product.some((i) => i < 0 && constants[~i] === -constants[~by])
     )
-      restOf.set(id, p)
+      restOf.set(id, { p, by })
   }
-  const restBy = new Map([...restOf].map(([rest, p]) => [p, rest]))
+  const chanceIds = new Set([...restOf.values()].map(({ p }) => p))
   const chancesOf = (id: number) => {
     const byP = new Map<number, Chance>()
     const inOne = new Map<number, number>()
     for (const i of argsOf(id)) {
       const factors = i >= 0 && ops[i] === MUL ? argsOf(i) : []
-      const at = factors.findIndex((f) => restBy.has(f) || restOf.has(f))
+      const at = factors.findIndex((f) => chanceIds.has(f) || restOf.has(f))
       if (at < 0) continue
-      const p = restOf.get(factors[at]) ?? factors[at]
-      const chance = byP.get(p) ?? {
-        p,
-        rest: restBy.get(p)!,
-        hits: [],
-        misses: [],
-      }
+      const rest = restOf.get(factors[at])
+      const p = rest?.p ?? factors[at]
+      const chance = byP.get(p) ?? { p, hits: [], misses: [], apart: [] }
       byP.set(p, chance)
       const others = factors.filter((_, j) => j !== at)
-      ;(restOf.has(factors[at]) ? chance.misses : chance.hits).push(others)
+      if (rest) {
+        chance.misses.push([...others, rest.by])
+        chance.apart.push(factors)
+      } else chance.hits.push(others)
       inOne.set(i, p)
     }
     const chances = [...byP.values()].filter(
@@ -180,8 +174,8 @@ function stepsOf(
     if (ops[id] === READ) continue
     // (a set's piece count is the bonus' own)
     need.push(...(bonusOf.has(id) ? step.args.slice(2) : step.args))
-    for (const { p, rest, hits, misses } of step.chances ?? [])
-      need.push(p, rest, ...hits.flat(), ...misses.flat())
+    for (const { p, hits, apart } of step.chances ?? [])
+      need.push(p, ...hits.flat(), ...apart.flat())
   }
   return [...steps.values()].sort((a, b) => a.id - b.id)
 }
@@ -538,11 +532,11 @@ export function createCeilings(
         for (let j = 0; j < count; j++) e[j] *= more[j]
       return rising(v, e, lo, hi)
     }
-    const chanceOf = ({ p, rest, hits, misses }: Chance): Form[] => {
+    const chanceOf = ({ p, hits, misses, ...own }: Chance): Form[] => {
       const chance = formOf(p)
       const apart = () => [
         ...hits.map((x) => productOf([...x, p])),
-        ...misses.map((x) => productOf([...x, rest])),
+        ...own.apart.map(productOf),
       ]
       const { line, scale } = chance
       if (

@@ -36,19 +36,39 @@ const refinementsOf = questionsOf('@')
 const refinementOf = (gear: SimGear | undefined) =>
   Math.min(5, Math.max(1, gear?.refinement ?? 1))
 
+interface Asked {
+  item: string
+  /** So many pieces of a set (undefined: a weapon) */
+  pieces: number | undefined
+  isRefinement: boolean
+}
+const asked = new Map<string, Asked>()
+/** A question taken apart, once: a run asks the same few hundred of every candidate's gear */
+function askedIn(question: string): Asked {
+  let parts = asked.get(question)
+  if (!parts) {
+    const [item, pieces] = question.replace(/[@!]$/, '').split('#')
+    parts = {
+      item,
+      pieces: pieces === undefined ? undefined : Number(pieces),
+      isRefinement: question.endsWith('@'),
+    }
+    asked.set(question, parts)
+  }
+  return parts
+}
+
 /** undefined: this gear has nothing to do with it (the refinement of a weapon it doesn't have) */
 function answerOf(
   gear: SimGear | undefined,
   question: string
 ): boolean | number | undefined {
-  const about = question.slice(0, -1)
-  if (question.endsWith('@'))
-    return gear?.weapon === about ? refinementOf(gear) : undefined
-  if (question.endsWith('!')) return answerOf(gear, about)
-  const [item, pieces] = question.split('#')
+  const { item, pieces, isRefinement } = askedIn(question)
+  if (isRefinement)
+    return gear?.weapon === item ? refinementOf(gear) : undefined
   return pieces === undefined
     ? gear?.weapon === item
-    : (gear?.sets?.[item] ?? 0) >= Number(pieces)
+    : (gear?.sets?.[item] ?? 0) >= pieces
 }
 
 /** The set whose wearer's own reactions on the field cut its Skill's cooldown */
@@ -77,8 +97,17 @@ export const otherAnswers = (answers: GearAnswers, gear: TeamGear) =>
   )
 
 /** Whether a play that got these answers is the play of this gear too (its candidates the same) */
-export const playsAs = (answers: GearAnswers, gear: TeamGear) =>
-  !otherAnswers(answers, gear).length
+export function playsAs(answers: GearAnswers, gear: TeamGear) {
+  for (const member in answers) {
+    const own = answers[member as CharacterKey]
+    const worn = gear[member as CharacterKey]
+    for (const question in own) {
+      const other = answerOf(worn, question)
+      if (other !== undefined && other !== own[question]) return false
+    }
+  }
+  return true
+}
 
 /**
  * A team's gear as a play asks about it. Most weapons and sets only open their own buff windows,

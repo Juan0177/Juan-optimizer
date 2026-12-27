@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.126.2",
+    "date": "2026-12-27",
+    "fixed": [
+      "Team optimize: runs that had become slower in the last update are fast again, and the longest ones take about a third less time."
+    ]
+  },
+  {
+    "version": "1.126.1",
+    "date": "2026-12-27"
+  },
+  {
     "version": "1.126.0",
     "date": "2026-12-27",
     "improved": [

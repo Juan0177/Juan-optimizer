@@ -80,7 +80,10 @@ function setup() {
   const next = numbers(7)
   const pick = <T>(list: readonly T[]) => list[Math.floor(next() * list.length)]
   const database = new ArtCharDatabase(1, new SandboxStorage({}))
-  const weapon = (key: WeaponKey, refinement = 1): ICachedWeapon => ({
+  const weapon = (
+    key: WeaponKey,
+    refinement: ICachedWeapon['refinement'] = 1
+  ): ICachedWeapon => ({
     id: `${key}-${refinement}`,
     key,
     level: 90,

@@ -100,12 +100,16 @@ function* builds(formulas: readonly OptNode[], seed: number, inBuild = false) {
 }
 
 const rate = min(1, sum(0.05, r('cr'), threshold(r(blizzard), 4, 0.6, 0)))
+/** Hits that are a CRIT or not, near 100% */
+const critOrNot = (share: number) =>
+  sum(
+    prod(share, rate, atk, sum(1.5, r('cd'))),
+    prod(sum(share, prod(-share, rate)), sum(atk, prod(2, r('em'))))
+  )
 const formulas: Record<string, OptNode> = {
   'team-like damage': damage,
-  'a hit that is a CRIT or not, near 100%': sum(
-    prod(rate, atk, sum(1.5, r('cd'))),
-    prod(sum(1, prod(-1, rate)), sum(atk, prod(2, r('em'))))
-  ),
+  'a hit that is a CRIT or not, near 100%': critOrNot(1),
+  'a share of a hit that is a CRIT or not': critOrNot(0.02),
   'the larger of two hits': max(prod(2, atk), prod(9, r('em')), 700),
   'a stat with a cap': prod(min(atk, 1200), sum(1, r('cd'))),
   'a set bonus taken away': prod(
@@ -169,6 +173,20 @@ describe('ceilings', () => {
         homes++
       }
     expect(homes).toBeGreaterThan(12)
+  })
+
+  it('are as near for a share of a hit that is a CRIT or not as for the hit', () => {
+    let checked = 0
+    for (let seed = 1; seed <= 12; seed++) {
+      const shares = [...builds([critOrNot(0.02)], seed)]
+      for (const [i, { ceiling }] of [
+        ...builds([critOrNot(1)], seed),
+      ].entries()) {
+        expect(shares[i].ceiling - Math.log(0.02)).toBeCloseTo(ceiling, 9)
+        checked++
+      }
+    }
+    expect(checked).toBeGreaterThan(5000)
   })
 
   it('are a requirement itself when it is a sum of stats', () => {

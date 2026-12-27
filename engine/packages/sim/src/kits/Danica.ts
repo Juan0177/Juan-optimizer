@@ -89,6 +89,15 @@ const ON_FIELD_FRAMES = 59
 /** Live 7.3: Purge hit to next Anchor hit ≈60 frames, including the Anchor's 21-frame swing. */
 const ON_FIELD_INTO_NORMAL = ON_FIELD_HITMARK + 60 - 21
 const ANCHOR_DURATION = 1500
+/**
+ * Her Burst's hits (live 7.3 hit logs), and how long each pauses her own timers, off the field too:
+ * what puts those frames later than the game file has them, and the last hit's own. Recorded with
+ * her Burst in it: Will to Protect's cooldown 16.3–16.6 s (16.0 without), the Burst's state
+ * 20.2–20.5 s, the Anchor still out after 25.2 s.
+ */
+const BURST_HITS = [102, 109, 118, 137, 168]
+const BURST_HOLDS = [1, 3, 7, 5, 4]
+const BURST_HELD = BURST_HOLDS.reduce((a, b) => a + b)
 /** Her E's Anchor lands this long after the press (live 7.3; kqmsim 22) */
 const ANCHOR_HITMARK = 23
 /** Entry Skill E2 (Will to Protect) cooldown: 16 s */
@@ -244,6 +253,25 @@ function anchor(c: SimContext, s: State, duration: number) {
   }
   tick(c)
 }
+/** A4: +20% ATK SPD per On-Field Skill E2 (max 3) until Battle Maid ends */
+const a4Speed = (c: SimContext, s: State) =>
+  c.modifyAttackSpeed(
+    'DanicaA4',
+    0.2 * s.a4,
+    Math.max(1, s.anchorEnd - c.now),
+    'Danica'
+  )
+/** A pause of her own holds each of her timers still running */
+function holdTimers(c: SimContext, s: State, frames: number) {
+  for (const timer of [
+    'anchorEnd',
+    'burstEnd',
+    'entryReady',
+    'edictEnd',
+  ] as const)
+    if (s[timer] > c.now) s[timer] += frames
+  if (s.a4) a4Speed(c, s)
+}
 /** Whether the Anchor she had ran out, with none summoned since */
 const ranOut = (s: State, now: number) =>
   now >= s.anchorEnd && s.anchorId > 0 && s.anchorId !== s.purgedId
@@ -283,14 +311,8 @@ function onFieldE2(c: SimContext, s: State, edict = false): ActionResult {
     if (c.constellation('Danica') >= 4) aegisOn(c, s, 'Royal Aegis (C4)')
   }
   s.battleUses++
-  // A4: +20% ATK SPD per On-Field Skill E2 (max 3) until Battle Maid ends.
   s.a4 = Math.min(3, s.a4 + 1)
-  c.modifyAttackSpeed(
-    'DanicaA4',
-    0.2 * s.a4,
-    Math.max(1, s.anchorEnd - c.now),
-    'Danica'
-  )
+  a4Speed(c, s)
   // (entering Cleaner inside a lit Burst window fills Will to Cleanse again: Combat_State)
   syncMaid(c, s)
   const lastPurge = s.battleUses >= 5
@@ -541,8 +563,9 @@ export const kit = defineKit({
         }
       case 'burst':
         // Live 7.3 hit logs: Stellar-Conduct lands alongside the first and last hits.
-        ;[102, 109, 118, 137, 168].forEach((delay, i) =>
+        BURST_HITS.forEach((delay, i) =>
           ctx.at(delay, (c) => {
+            holdTimers(c, s, BURST_HOLDS[i])
             radiance(c)
             if ((i === 0 || i === 4) && c.radiance === 'conduct')
               hit(
@@ -582,7 +605,7 @@ export const kit = defineKit({
           s.noAnchorNoted = true
           ctx.note(NO_ANCHOR)
         }
-        ctx.at(1200, (c) => syncMaid(c, s))
+        ctx.at(1200 + BURST_HELD, (c) => syncMaid(c, s))
         // (the 18 s cooldown starts 0.4 s into the cast: 18.4 s from press to press, tested in game)
         // (live 7.3: the cutscene ends 99 frames after the press; the hit log has the swap at 101,
         // and it shows on screen 12 later)
@@ -719,7 +742,7 @@ export const kit = defineKit({
         ctx.note(
           `Danica: her Storm Anchor ran out ${seconds(Math.max(1, ctx.now - s.anchorEnd))} s before her next swap-in, so she had no Entry Skill (Will to Protect) to refresh it${
             before && ` (at the swap-in before, ${before})`
-          }. The Anchor lasts 25 s: swap her in sooner, or use her E to summon it again.`
+          }. The Anchor lasts 25 s (${(BURST_HELD / 60).toFixed(1)} s longer with her Burst in it): swap her in sooner, or use her E to summon it again.`
         )
       }
       return

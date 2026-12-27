@@ -553,6 +553,51 @@ describe('Danica', () => {
     expect(expired(kept)).toEqual([])
   })
 
+  // (live 7.3 recordings: 25.2 s after Will to Protect the Anchor is still out with her Burst in
+  // it, and the 16 s cooldown takes 16.3–16.6 s)
+  it('her Burst’s hits pause her own timers, off the field too: Anchor, Burst state, cooldown', () => {
+    const members: CharacterKey[] = ['Danica', 'Odette']
+    // her next swap-in `after` frames after her first Will to Protect
+    const back = (visit: string, after: number) => {
+      const play = (wait: number) => {
+        const sim = run(
+          `Danica E -> Odette E E -> ${visit} -> Odette E E W${wait}f -> Danica N1`,
+          members
+        )
+        const own = sim.actions.filter((a) => a.characterKey === 'Danica')
+        const entries = own.filter((a) => a.text === 'Entry')
+        const last = sim.actions.findLastIndex(
+          (a) => a.characterKey === 'Odette'
+        )
+        return {
+          sim,
+          entries,
+          at: sim.actions[last + 1].start - entries[0].start,
+        }
+      }
+      const played = play(after - play(0).at)
+      expect(played.at).toBe(after)
+      return played
+    }
+    const plays = (visit: string, after: number) =>
+      back(visit, after).entries.length === 2
+    expect(plays('Danica', 1499)).toBe(true)
+    expect(plays('Danica', 1500)).toBe(false)
+    expect(plays('Danica Q', 1512)).toBe(true)
+    expect(plays('Danica Q', 1519)).toBe(true)
+    expect(plays('Danica Q', 1520)).toBe(false)
+    expect(plays('Danica', 960)).toBe(true)
+    expect(plays('Danica Q', 979)).toBe(false)
+    expect(plays('Danica Q', 980)).toBe(true)
+
+    const { sim } = back('Danica Q', 1600)
+    const burst = sim.actions.find((a) => a.text === 'Q')!
+    const lit = sim.buffWindows.filter(
+      (w) => w.path.join('.') === 'Danica.burstEnhanced' && w.value === 'on'
+    )
+    expect(lit.at(-1)!.end - burst.start).toBe(1220)
+  })
+
   // (dump Avatar_Danica_Constellation_2: UNIQUE_Danica_C2_EntryReady from entering combat until
   // its Will to Protect)
   it('C2: her first swap-in of the fight plays Will to Protect with no Anchor out or Will to Cleanse, once', () => {

@@ -141,6 +141,26 @@
     "entries": [
       {
         "date": "2026-12-27",
+        "title": "Update to Stellar Optimizer 1.126.2",
+        "summary": "Team optimize is fast again after the last update, and Danica's Burst makes her Storm Anchor last as it does in the game.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Team optimize** is fast again: runs that had become slower in the last update are quick again and the longest ones take about a third less time, with the same builds."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Danica**'s Burst pauses her own timers as in the game, so her Storm Anchor lasts past 25 seconds.",
+              "A **KQM Theorycrafting** run stopped just before it ends counts as stopped and gives its result."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27",
         "title": "Stygian Onslaught: Prydwen’s rotations, more realistic Bursts and first rotations",
         "summary": "180 more rotations from Prydwen’s guides, a member only a little short of Energy no longer skips Bursts, and every team starts with its fastest first rotation.",
         "sections": [

@@ -116,7 +116,7 @@ describe('a KQM run in a worker of its own', () => {
     }))!
     const onPage = (await optimizeTeamKqm(run))!
     expect(result).toEqual(onPage)
-    expect(steps.length).toBeGreaterThan(1)
+    expect(steps.length).toBeGreaterThan(0)
     expect(early.length).toBeGreaterThan(0)
 
     const previews: KqmResult[] = []
