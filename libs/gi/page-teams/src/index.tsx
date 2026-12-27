@@ -393,7 +393,7 @@ export default function PageTeams() {
                 <Tooltip
                   title={t(
                     'page_teams:toolbar.showVersionsTip',
-                    'Variants stay hidden here by default; toggle to include them or pin individual ones from Versions.'
+                    'Variants stay hidden here by default; toggle to include them, or show single ones from their team’s variants.'
                   )}
                 >
                   <Button
@@ -413,7 +413,7 @@ export default function PageTeams() {
                     }}
                   >
                     {t('page_teams:toolbar.versions', {
-                      defaultValue: 'Versions ({{count}})',
+                      defaultValue: 'Variants ({{count}})',
                       count: hiddenVersionCount,
                     })}
                   </Button>

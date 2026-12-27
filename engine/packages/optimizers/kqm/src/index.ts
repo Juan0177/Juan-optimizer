@@ -46,6 +46,8 @@ export {
 } from './kqmBuildPool'
 export type { KqmMeasuredEnergy } from './kqmEnergy'
 export { kqmAutomaticCalculator, kqmEnergyInput } from './kqmEnergy'
+export type { KqmQuickRun } from './kqmQuickRun'
+export { kqmQuickRun } from './kqmQuickRun'
 export { backgroundKqmReplay, backgroundTeamReplay } from './kqmReplayClient'
 export type { KqmRunner, KqmTriedRun } from './kqmRunClient'
 export { kqmRunner, pickTeamKqm, runTeamKqm } from './kqmRunClient'

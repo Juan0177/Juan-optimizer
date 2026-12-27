@@ -6,6 +6,7 @@ import type {
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import type { TFunction } from 'i18next'
 
 export type GameMode = 'abyss' | 'stygian'
 
@@ -16,6 +17,15 @@ const ABYSS_PARTICLES = 9
 export const calculatorGameMode = (
   calculator: TeamOptEnergyCalculator | undefined
 ): GameMode => (calculator?.enemyParticles === 0 ? 'stygian' : 'abyss')
+
+/** The game mode as a picture of a run names it: the Spiral Abyss, the usual one, goes unsaid */
+export const picturedGameMode = (
+  t: TFunction,
+  calculator: TeamOptEnergyCalculator | undefined
+) =>
+  calculatorGameMode(calculator) === 'stygian'
+    ? t('page_team:enemy.gameModeStygian', 'Stygian Onslaught')
+    : undefined
 
 /**
  * Sets the tab's ER calculator (the KQM tab's own with `kqm`) to the game mode's enemy particles,

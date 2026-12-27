@@ -4,6 +4,7 @@ import { optimizeTeamKqm } from './kqm'
 import { kqmBuildWorkers } from './kqmBuildPool'
 import type { KqmMeasuredEnergy } from './kqmEnergy'
 import { kqmMeasuredEnergy, withMeasuredEnergy } from './kqmEnergy'
+import type { KqmQuickRun } from './kqmQuickRun'
 import { backgroundKqmReplay } from './kqmReplayClient'
 import type { KqmResult, KqmRunArgs } from './kqmTypes'
 
@@ -18,6 +19,7 @@ export interface KqmTriedArgs
     | 'attackStates'
     | 'isCancelled'
     | 'keepWorkers'
+    | keyof KqmQuickRun
   > {
   rotation: Omit<Parameters<typeof backgroundKqmReplay>[0], 'members'>
   /** Members whose Burst cadence is set by hand: played so, the rest measured */

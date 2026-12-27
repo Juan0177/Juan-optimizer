@@ -9,12 +9,14 @@ import {
   BETA_LABEL,
   CardImageDialog,
   makeBuildCardData,
+  PictureWords,
   renderTeamBuildsCard,
   rollColorsOf,
   rvKeysOf,
   safeName,
   TEAM_BUILDS_WIDTH,
   teamBuildsHeight,
+  useShareName,
 } from '@genshin-optimizer/gi/ui'
 import { input } from '@genshin-optimizer/gi/wr'
 import { useTheme } from '@mui/material'
@@ -46,6 +48,7 @@ export function TeamBuildsDialog({
   const theme = useTheme()
   const team = useTeam(teamId)
   const teamName = team?.name ?? ''
+  const [named, setNamed] = useShareName()
   // the dialog opens at once (its placeholder), the members' data is built after that frame
   const [opened, setOpened] = useState(false)
   useEffect(() => {
@@ -108,8 +111,10 @@ export function TeamBuildsDialog({
   }, [opened, database, teamId, gender, theme, t, teamName])
 
   const render = useMemo(
-    () => data && (() => renderTeamBuildsCard(data)),
-    [data]
+    () =>
+      data &&
+      (() => renderTeamBuildsCard(named ? data : { ...data, name: '' })),
+    [data, named]
   )
   return (
     <CardImageDialog
@@ -118,9 +123,10 @@ export function TeamBuildsDialog({
         defaultValue: 'The current builds of {{team}}',
         team: teamName,
       })}
-      fileName={`${safeName(teamName)}-builds`}
+      fileName={`${named ? safeName(teamName) : 'team'}-builds`}
       aspectRatio={`${TEAM_BUILDS_WIDTH} / ${teamBuildsHeight(memberCount || 4)}`}
       render={render}
+      header={<PictureWords name={named} onName={setNamed} />}
       format="jpeg"
       onClose={onClose}
     />

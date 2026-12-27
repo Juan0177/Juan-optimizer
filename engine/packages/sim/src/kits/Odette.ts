@@ -2,6 +2,7 @@ import type { ActionResult, SimContext, SimHit } from '../types'
 import { defineKit } from '../types'
 import {
   enemyHitlag,
+  inRadiance,
   KQMSIM,
   type NormalHit,
   normalString,
@@ -448,6 +449,9 @@ export const kit = defineKit({
     ['Odette', 'a1TeamSplendor'],
     ...(cons >= 2 ? [['Odette', 'c2NearOpponent']] : []),
   ],
+  onBeforeHit(ctx, _s: OdetteState, hit) {
+    inRadiance(hit, 'Odette', 'a0StellarRadiance', radianceValue(ctx))
+  },
   onHit(ctx, s: OdetteState, hit) {
     if (hit.path[0].startsWith('_')) return
     const cons = ctx.constellation('Odette')

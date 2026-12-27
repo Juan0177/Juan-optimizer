@@ -9,18 +9,21 @@ import {
   CardImageDialog,
   enemyDetails,
   makeBuildCardData,
+  PictureWords,
   renderTeamCard,
   rollColorsOf,
   rvKeysOf,
   safeName,
   TEAM_CARD_HEIGHT,
   TEAM_CARD_WIDTH,
+  useShareName,
 } from '@genshin-optimizer/gi/ui'
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
 import { Button, useTheme } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { picturedGameMode } from '../Enemy/gameMode'
 import { formatDamage, formatRate } from './format'
 
 /**
@@ -79,6 +82,7 @@ export function TeamCardDialog({
   const theme = useTheme()
   const team = useTeam(teamId)
   const teamName = team?.name ?? ''
+  const [named, setNamed] = useShareName()
   // the dialog opens at once (its placeholder), the members' data is built after that frame
   const [opened, setOpened] = useState(false)
   useEffect(() => {
@@ -166,6 +170,10 @@ export function TeamCardDialog({
           ]
         : [],
       members,
+      mode: picturedGameMode(
+        t as unknown as TFunction,
+        runTeamOpt.energyCalculator
+      ),
       ...(enemy
         ? { enemy: enemyDetails(t as unknown as TFunction, enemy) }
         : {}),
@@ -189,7 +197,10 @@ export function TeamCardDialog({
     teamName,
   ])
 
-  const render = useMemo(() => data && (() => renderTeamCard(data)), [data])
+  const render = useMemo(
+    () => data && (() => renderTeamCard(named ? data : { ...data, name: '' })),
+    [data, named]
+  )
   return (
     <CardImageDialog
       title={t('page_team:teamOpt.card.title', 'Team card')}
@@ -197,9 +208,10 @@ export function TeamCardDialog({
         defaultValue: 'The builds of {{team}}',
         team: teamName,
       })}
-      fileName={`${safeName(teamName)}-team`}
+      fileName={`${named ? `${safeName(teamName)}-` : ''}team`}
       aspectRatio={`${TEAM_CARD_WIDTH} / ${TEAM_CARD_HEIGHT}`}
       render={render}
+      header={<PictureWords name={named} onName={setNamed} />}
       format="jpeg"
       onClose={onClose}
     />

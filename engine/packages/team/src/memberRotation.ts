@@ -19,6 +19,18 @@ export interface MemberRotation {
   onField: CharacterKey | undefined
 }
 
+/**
+ * Kits whose rotations saved up to v1.120 have only their Stellar hits say that they land in a
+ * Polestar Field: the switch of their sheet, and what it is inside one
+ */
+const HITS_INSIDE_FIELD: Partial<Record<CharacterKey, [string, string]>> = {
+  Odette: ['a0StellarRadiance', 'sc'],
+  Sandrone: ['a0StellarRadianceSc', 'on'],
+}
+const FIELD_STATES = ['oppInsidePole', 'polestarStacks'].map((cond) =>
+  buffStateKey({ owner: 'team', path: ['reaction', cond] })
+)
+
 const known = new WeakMap<
   object,
   { buffs: readonly BuffRef[]; members: Map<CharacterKey, MemberRotation> }
@@ -61,6 +73,10 @@ function readRotation(
   const refs = new Map<string, BuffRef>(
     rotationBuffs.map((ref) => [buffRefKey(ref), ref])
   )
+  const [cond, insideValue] =
+    (own?.length && HITS_INSIDE_FIELD[characterKey]) || []
+  const inside =
+    cond && buffStateKey({ owner: characterKey, path: [characterKey, cond] })
   const states = new Map<string, Map<string, number>>()
   const fields = new Map<CharacterKey, number>()
   for (const attack of rows) {
@@ -87,6 +103,13 @@ function readRotation(
         const state = buffStateKey(ref)
         if (!now.get(state)) now.set(state, value)
       }
+      if (
+        inside &&
+        insideValue &&
+        now.get(inside) === '' &&
+        FIELD_STATES.some((key) => now.get(key))
+      )
+        now.set(inside, insideValue)
       for (const [key, value] of now) {
         let weights = states.get(key)
         if (!weights) states.set(key, (weights = new Map()))

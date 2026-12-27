@@ -37,6 +37,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
+import { kqmExactDps } from './kqmDps'
 import { keptTeammates, kqmSharedKey } from './kqmVersions'
 import type { RotationTimingSettings } from './RotationTiming'
 import { kqmRotationReplay, kqmRotationReplayOptions } from './rotationReplay'
@@ -60,6 +61,8 @@ export type KqmRunState =
       startTime: number
       /** The builds found so far, while the run looks for better ones (`onEarly`) */
       early?: KqmDoneRun
+      /** It goes on from a found rotation's quick builds (`finishKqmRun`) */
+      isFinishing?: true
     }
   | KqmDoneRun
   | { type: 'error'; failure: RunFailure }
@@ -244,6 +247,8 @@ interface KqmJob {
   state: Extract<KqmRunState, { type: 'running' }>
   cancelled: boolean
   line: ReturnType<typeof followProgress>
+  /** Starts the same run once more */
+  again: () => void
 }
 const cancelJob = (job: KqmJob | undefined) => {
   if (!job) return
@@ -251,6 +256,16 @@ const cancelJob = (job: KqmJob | undefined) => {
   job.line.stop()
 }
 const jobs = new Map<string, KqmJob>()
+/** Cancels a team's run without waiting for it to notice */
+function dropJob(database: ArtCharDatabase, teamId: string) {
+  const key = teamRunKey(database, teamId)
+  const job = jobs.get(key)
+  if (!job) return undefined
+  cancelJob(job)
+  jobs.delete(key)
+  markRunning(database, teamId)
+  return job
+}
 const runListeners = new Map<string, Set<() => void>>()
 function notifyRun(teamId: string) {
   for (const l of runListeners.get(teamId) ?? []) l()
@@ -639,12 +654,7 @@ export function adoptKqmRun(
     run: runs.getRun(teamId),
     summary: runs.getSummary(teamId),
   }
-  const job = jobs.get(key)
-  if (job) {
-    cancelJob(job)
-    jobs.delete(key)
-    markRunning(database, teamId)
-  }
+  const dropped = dropJob(database, teamId)
   const teamOpt = kqmRunTeamOpt(database.teams.get(teamId)?.teamOpt)
   const start = runStart(database, teamId, teamOpt)
   keep(
@@ -663,13 +673,18 @@ export function adoptKqmRun(
   )
   notifyRun(key)
   return () => {
+    dropJob(database, teamId)
     if (before.shown.type === 'idle') delete lastRuns[key]
     else lastRuns[key] = before.shown
     runs.setRun(teamId, before.run)
     runs.setSummary(teamId, before.summary)
     notifyRun(key)
+    if (dropped?.state.isFinishing) dropped.again()
   }
 }
+
+const dpsOf = ({ result, teamOpt }: KqmDoneRun) =>
+  kqmExactDps(result, teamOpt.rotationTime)
 
 /** Runs KQM theorycrafting for a team, in the background of whichever page is shown */
 export async function startKqmRun(
@@ -679,18 +694,34 @@ export async function startKqmRun(
   teamId: string,
   teamOpt: TeamOpt,
   /** States every played attack gets (e.g. Wolf's Gravestone's uptime against the enemy) */
-  attackStates?: readonly RunAttackState[]
+  attackStates?: readonly RunAttackState[],
+  /** A run with quick builds, which stay unless this one finds better */
+  begun?: KqmDoneRun
 ) {
   const key = teamRunKey(database, teamId)
   const roster = teamRoster(database, teamId)
   const start = runStart(database, teamId, teamOpt)
   // (a run already going for the team is replaced)
   cancelJob(jobs.get(key))
-  const startTime = performance.now()
+  const startTime = begun?.startTime ?? performance.now()
   const job: KqmJob = {
-    state: { type: 'running', startTime },
+    state: {
+      type: 'running',
+      startTime,
+      ...(begun && { early: begun, isFinishing: true }),
+    },
     cancelled: false,
     line: followProgress(key, startTime),
+    again: () =>
+      void startKqmRun(
+        database,
+        gender,
+        i18n,
+        teamId,
+        teamOpt,
+        attackStates,
+        begun
+      ),
   }
   jobs.set(key, job)
   markRunning(database, teamId, Date.now())
@@ -745,11 +776,15 @@ export async function startKqmRun(
       attackStates,
       ...(kept ? { ...kept, searchOnly: true } : {}),
       rotation: kqmWrittenRotation(database, gender, i18n, teamId, teamOpt),
+      atLeast: begun?.result.builds,
       isCancelled,
       onStep: job.line.onStep,
       onEarly: (early) => {
         if (isCancelled() || jobs.get(key) !== job) return
-        job.state = { ...job.state, early: doneOf(early) }
+        const next = doneOf(early)
+        // (it looks on its own: at first it may have less than what it goes on from)
+        if (begun && dpsOf(next) < dpsOf(begun)) return
+        job.state = { ...job.state, early: next }
         notifyRun(key)
       },
     })
@@ -769,8 +804,30 @@ export async function startKqmRun(
     if (e instanceof TeamOptCancelled) return end()
     const failure = runFailureOf(e)
     if (failure.type === 'broken') console.error(e)
-    end({ type: 'error', failure })
+    // (what it went on from stays the last result)
+    end(begun ? undefined : { type: 'error', failure })
   }
+}
+
+/** The run that is left to do where the team's last one found quick builds (`FoundRun.isUnfinished`) */
+export function finishKqmRun(
+  database: ArtCharDatabase,
+  gender: GenderKey,
+  i18n: i18n,
+  teamId: string,
+  attackStates?: readonly RunAttackState[]
+) {
+  const begun = lastRun(database, teamId)
+  if (begun.type !== 'done') return
+  void startKqmRun(
+    database,
+    gender,
+    i18n,
+    teamId,
+    begun.teamOpt,
+    attackStates,
+    begun
+  )
 }
 
 /**
@@ -910,6 +967,18 @@ export function kqmSummaryFresh(
 export function cancelKqmRun(database: ArtCharDatabase, teamId: string) {
   cancelJob(jobs.get(teamRunKey(database, teamId)))
 }
+
+/** Once no KQM run of the team is in progress */
+export const kqmRunEnd = (database: ArtCharDatabase, teamId: string) =>
+  new Promise<void>((resolve) => {
+    const key = teamRunKey(database, teamId)
+    if (!jobs.has(key)) return resolve()
+    const stop = subscribeRun(key, () => {
+      if (jobs.has(key)) return
+      stop()
+      resolve()
+    })
+  })
 
 /** Whether a KQM run of the team is in progress (also while another page is shown) */
 export function useKqmRunning(teamId: string) {

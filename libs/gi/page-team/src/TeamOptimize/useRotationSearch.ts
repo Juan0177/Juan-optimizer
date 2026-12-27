@@ -1,21 +1,12 @@
-import type { FightEnemy, FightTeam } from '@genshin-optimizer/engine/fight'
-import {
-  kqmBuildThreads,
-  kqmBuildThreadsAuto,
-  kqmRunner,
-} from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   RotationEditKinds,
   RotationSearchResult,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import {
   allRotationEdits,
-  climbThread,
-  fightObjective,
   fightStart,
   mainMember,
   openerTiming,
-  rotationSearchPool,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type {
   FrameData,
@@ -30,8 +21,7 @@ import {
 import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
 import { tabStartsWithoutEnergy } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { TeamOpt } from '@genshin-optimizer/gi/db'
-import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { useNumWorkers } from '@genshin-optimizer/gi/ui'
 import {
@@ -52,21 +42,26 @@ import {
 import { withOpenerCounted } from './RotationTiming'
 import {
   type SearchFrom,
+  searchMemory,
   useRemembered,
   useSearchMemory,
 } from './rotationSearchMemory'
-import { NoFirstBuilds, runRotationSearch } from './rotationSearchRun'
+import { NoFirstBuilds } from './rotationSearchRun'
 import {
-  kqmBuilds,
   kqmSearchSource,
   type RotationPlayed,
   type RotationSearchBase,
   type TabRotation,
-  teamBuilds,
   teamSearchSource,
 } from './rotationSearchSource'
+import {
+  type SearchFight,
+  searchSettings,
+  startRotationSearch,
+} from './rotationSearchStart'
 import type {
   FoundRotation,
+  SearchOutcome,
   SearchStage,
   SearchView,
   TriedNow,
@@ -79,12 +74,6 @@ import {
 import type { RunFailure } from './runFailure'
 import { runFailureOf } from './runFailure'
 import { yieldToPage } from './yieldToPage'
-
-/** The fight against the tab's enemy shown: what a search scores rotations' clear times with */
-export interface SearchFight {
-  enemy: FightEnemy
-  team: FightTeam
-}
 
 /** What a search is for: a tab's team, its rotation if one is written, and its last run's builds */
 export interface RotationSearchInput {
@@ -134,9 +123,6 @@ export interface UsedRotation {
 let lastKinds: RotationEditKinds = allRotationEdits
 let lastBudget: (typeof BUDGETS)[number] = 120
 
-/** How long a fight lasts where the tab's ER calculator doesn't say (s), as it starts out */
-const FIGHT_SECONDS = 90
-
 /** A search, as its dialog shows it (kept in `useSearchMemory` when the dialog closes) */
 interface RememberedSearch {
   run: SearchRun
@@ -155,52 +141,45 @@ interface RememberedSearch {
   countsFirst: boolean
 }
 
-/**
- * The settings a tab's builds are found with: a KQM tab that never chose has Automatic ER, which
- * a rotation used there turns on (`kqmEnergyUpdate`)
- */
-export const searchSettings = (
-  tab: RotationSearchBase['tab'],
-  teamOpt: TeamOpt
-): TeamOpt =>
-  tab === 'kqm' && !teamOpt.kqm?.energySource
-    ? {
-        ...teamOpt,
-        kqm: {
-          ...(teamOpt.kqm ?? defaultTeamOptKqm),
-          energySource: 'calculator',
-        },
-      }
-    : teamOpt
-
-/** Cores and memory (GB, as the browser rounds it) it takes to do two things at once */
-const BOTH_CORES = 6
-const BOTH_MEMORY = 8
-/** The threads Team optimize's builds are found with beside a search's plays, at least */
-const TEAM_THREADS = 4
-
-/**
- * How a search's threads are shared while builds are found: the KQM run's few have their own cores,
- * Team optimize's take what `plays` leaves; where there is not room for both, nothing is played
- * meanwhile
- */
-function sharedThreads(
-  tab: RotationSearchBase['tab'],
-  plays: number,
-  most: number
+/** Keeps a KQM search run elsewhere (a version's) as its tab's last one: the dialog shows it there */
+export function rememberSearch(
+  database: ArtCharDatabase,
+  {
+    teamId,
+    text,
+    saved,
+    main,
+    counted,
+    run,
+    outcome: { ended, ...view },
+  }: {
+    teamId: string
+    /** The rotation it started from, `saved` its first rotation and timing */
+    text: string
+    saved: TabRotation
+    main: CharacterKey
+    counted: boolean
+    run: SearchRun
+    outcome: SearchOutcome
+  }
 ) {
-  const { hardwareConcurrency: cores = 4, deviceMemory: memory = BOTH_MEMORY } =
-    navigator as Navigator & { deviceMemory?: number }
-  const free = Math.max(1, cores - 1)
-  if (cores < BOTH_CORES || memory < BOTH_MEMORY)
-    return { beside: { threads: 0, letGo: true }, builds: Math.min(most, free) }
-  const builds =
-    tab === 'kqm'
-      ? (kqmBuildThreads() ?? kqmBuildThreadsAuto())
-      : Math.min(most, Math.max(TEAM_THREADS, free - plays))
-  return {
-    beside: { threads: Math.max(1, Math.min(plays, free - builds)) },
-    builds,
+  const memory = searchMemory<RememberedSearch>('kqm', teamId)
+  if (memory.values.running) return
+  memory.from = {
+    seed: text,
+    opener: saved.opener.trim(),
+    settings: searchSettingsKey(database, teamId, 'kqm', saved),
+    counted,
+    builds: '',
+  }
+  memory.values = {
+    ...memory.values,
+    run,
+    view,
+    ended,
+    main,
+    searched: { main, scope: 'any', saved },
+    error: undefined,
   }
 }
 
@@ -361,56 +340,25 @@ export function useRotationSearch({
     setSearched({ main, scope, saved })
     setRun({ start: Date.now() })
     setRunning(true)
-    const pool = rotationSearchPool(database)
-    const thread = climbThread()
-    const { beside, builds } = sharedThreads(tab, pool.threads(), maxWorkers)
-    const args = {
+    startRotationSearch({
       database,
       gender,
+      tab,
       teamId,
       names,
       teamOpt,
+      text,
+      counted,
       saved,
+      maxWorkers,
       attackStates: () => attackStates?.current ?? undefined,
-    }
-    const runner = team ? undefined : kqmRunner(database, !beside.letGo)
-    const shown = fight?.current
-    const calculator = team
-      ? teamOpt.energyCalculator
-      : teamOpt.kqm?.energyCalculator
-    runRotationSearch({
-      pool,
-      thread,
-      names,
+      rankingBonusStats: () => rankingBonusStats?.current ?? undefined,
+      fight: fight?.current ?? undefined,
       main,
-      written: text.trim()
-        ? {
-            text,
-            opener: { text: opener.trim(), counted },
-          }
-        : undefined,
       only: scope === 'yours' ? kinds : undefined,
-      start: startOf,
-      fightSeconds: calculator?.clearTime ?? FIGHT_SECONDS,
       source,
       buildSeconds: current?.seconds,
-      findBuilds: runner
-        ? kqmBuilds({ ...args, runner })
-        : teamBuilds({
-            ...args,
-            rankingBonusStats: () => rankingBonusStats?.current ?? undefined,
-            maxWorkers: { alone: maxWorkers, beside: builds },
-          }),
-      beside,
-      fight: shown
-        ? fightObjective(
-            shown.enemy,
-            shown.team,
-            firstRotations(timing) !== undefined
-          )
-        : undefined,
       seconds: budget,
-      pause: yieldToPage,
       isStopped: () => token.stopped,
       isCancelled: () => token.cancelled,
       // (told to stop, it only finishes)
@@ -419,11 +367,6 @@ export function useRotationSearch({
       onView: live(setView),
       onTried: live(setRecent),
     })
-      .finally(() => {
-        pool.release()
-        thread.release()
-        runner?.release()
-      })
       .then(
         live(({ ended, ...found }) => {
           setView(found)

@@ -219,6 +219,8 @@ export interface KqmRunArgs {
    * that run. Its result has no rankings.
    */
   from?: Partial<Record<CharacterKey, KqmBuild>>
+  /** Builds that are known already: the run ends with those or with better ones */
+  atLeast?: Partial<Record<CharacterKey, KqmBuild>>
   /**
    * With `from`: the members searched again (one, or several), their weapons and sets kept (main
    * stats and rolls refitted); the others keep their builds. Members at other constellations, for
@@ -255,8 +257,9 @@ export interface KqmRunArgs {
    */
   baseEr?: Partial<Record<CharacterKey, number>>
   /**
-   * Per-member search space override when starting from `from` (used by fast scenario comparisons):
-   * - `'keep'`: keep the member's `from` build untouched (0 problems compiled)
+   * Per-member search space override when starting from `from` or with `atLeast` (used by fast scenario
+   * comparisons and quick runs):
+   * - `'keep'`: keep the member's build untouched (0 problems compiled)
    * - `{ weapons, four, two, ... }`: restrict that member's search to these candidate weapons & sets
    */
   spaceLimits?: Partial<

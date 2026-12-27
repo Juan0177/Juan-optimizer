@@ -19,8 +19,13 @@ import {
 } from './kqmEnergy'
 import { kqmOwnSetUp } from './kqmOwn'
 import { searchMemory } from './rotationSearchMemory'
-import type { FoundRun, RotationPlayed } from './rotationSearchSource'
+import type {
+  FindBuilds,
+  FoundRun,
+  RotationPlayed,
+} from './rotationSearchSource'
 import { kqmBuilds, teamBuilds } from './rotationSearchSource'
+import { searchSettings } from './rotationSearchStart'
 import {
   copyRotationToKqm,
   draftKey,
@@ -36,7 +41,6 @@ import {
 } from './rotationStore'
 import { runSettingsChanged } from './runCurrent'
 import { kqmRunCurrent, startKqmRun } from './useKqmRun'
-import { searchSettings } from './useRotationSearch'
 import { kqmRotationSetUp, kqmRunTeamOpt } from './useTeamOpt'
 
 const WEAPONS = ['AmenomaKageuchi', 'FavoniusLance']
@@ -106,7 +110,12 @@ const savedOf = ({ database, teamId }: Tab, tab: 'kqm' | 'team') => ({
   frameData: parseFrameData(null),
 })
 
-async function found(own: Tab, tab: 'kqm' | 'team', rotation: RotationPlayed) {
+async function found(
+  own: Tab,
+  tab: 'kqm' | 'team',
+  rotation: RotationPlayed,
+  how: Pick<Parameters<FindBuilds>[1], 'from' | 'way'> = {}
+) {
   const { database, teamId, gender } = own
   const stored = database.teams.get(teamId)!.teamOpt
   const args = {
@@ -130,7 +139,7 @@ async function found(own: Tab, tab: 'kqm' | 'team', rotation: RotationPlayed) {
           rankingBonusStats: () => undefined,
           maxWorkers: { alone: 1, beside: 1 },
         })
-  const builds = await find(rotation, { isCancelled: () => false })
+  const builds = await find(rotation, { ...how, isCancelled: () => false })
   if (!builds) throw new Error('no builds')
   return 'short' in builds ? builds.nearest! : builds
 }
@@ -289,6 +298,26 @@ describe('a rotation a search found, used on the KQM tab', () => {
       ...(before[0] as object),
       rotationDocuments: expect.anything(),
     })
+  })
+
+  it('with quick builds it shows those, and goes on from them to what its own run finds', async () => {
+    const own = await makeTab()
+    const { database, teamId } = own
+    const { next: from } = await found(own, 'kqm', { text: TEXT })
+    const rotation = { text: `${TEXT} N1` }
+    const quick = await found(own, 'kqm', rotation, { from, way: 'quick' })
+    await use(own, 'kqm', rotation, quick.run, savedOf(own, 'kqm'))
+    const kept = await kqmRunOf(own)
+    expect(dpsOf(kept)).toBeCloseTo(quick.next.shown.dps, 6)
+    expect(kept.result.rankings).toEqual({})
+
+    const finished = await vi.waitFor(async () => {
+      const last = await kqmRunOf(own)
+      expect(Object.keys(last.result.rankings)).toHaveLength(names.length)
+      return last
+    })
+    expect(dpsOf(finished)).toBeGreaterThanOrEqual(dpsOf(kept))
+    expect(kqmRunCurrent(database, teamId, finished)).toBe(true)
   })
 
   it('without its builds, only the rotation changes; one that does not play changes nothing', async () => {

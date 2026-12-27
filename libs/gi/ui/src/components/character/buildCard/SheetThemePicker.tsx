@@ -7,7 +7,7 @@ import {
   type KqmSheetTheme,
   type KqmSheetThemeId,
 } from './kqmSheetThemes'
-import { GAME_ELEMENT } from './renderKqmCard'
+import { GAME_ELEMENT } from './share/elements'
 
 const storageKey = 'share_sheet_theme'
 /** A swatch's member cells */

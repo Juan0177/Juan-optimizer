@@ -304,6 +304,15 @@ const splashSmall = import.meta.glob<string>('./splash-1024/*.webp', {
   eager: true,
 })
 
+/** The splash art's 1024 px copy, for a picture that draws it small */
+export function charSplashSmall(
+  charKey: CharacterKey,
+  gender: GenderKey
+): string | undefined {
+  const key = charKey.startsWith('Traveler') ? `Traveler${gender}` : charKey
+  return splashSmall[`./splash-1024/${key}.webp`]
+}
+
 /**
  * The splash art as an image's `srcSet`: the 1024 px copy and the full one, for the browser to pick
  * by the size it is drawn at; undefined when there is no splash

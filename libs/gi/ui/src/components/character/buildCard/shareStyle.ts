@@ -49,9 +49,17 @@ const FONT_FILES = [
   },
 ]
 let fontLoading: Promise<void> | undefined
+/** Drawn in the system's font so far: told once the pictures' own is in */
+const waiting = new Set<() => void>()
+export function onLateShareFont(redraw: () => void) {
+  waiting.add(redraw)
+  return () => {
+    waiting.delete(redraw)
+  }
+}
 /**
  * The pictures' font, loaded the first time a picture is drawn (not with the page). Slow or
- * offline (4 s at most): the system's font instead.
+ * offline: the system's font meanwhile, and `onLateShareFont` when it comes after all.
  */
 export function loadShareFont(): Promise<void> {
   fontLoading ??= (async () => {
@@ -64,12 +72,16 @@ export function loadShareFont(): Promise<void> {
             unicodeRange,
           })
       )
+      let late = false
       const loaded = Promise.all(faces.map((f) => f.load())).then(() => {
         for (const f of faces) document.fonts.add(f)
+        if (late) for (const redraw of waiting) redraw()
       })
       await Promise.race([
         loaded,
-        new Promise((resolve) => setTimeout(resolve, 350)),
+        new Promise((resolve) => setTimeout(resolve, 350)).then(() => {
+          late = true
+        }),
       ])
     } catch {
       // (the system's font)
@@ -256,16 +268,17 @@ export function betaMark(
   H: number,
   word: string,
   /** a muted gold: it shows on every tint and still lets the text read */
-  color = 'rgba(176, 132, 44, 0.12)'
+  color = 'rgba(176, 132, 44, 0.12)',
+  size = 30
 ) {
   ctx.save()
-  ctx.font = `700 30px ${FONT}`
+  ctx.font = `700 ${size}px ${FONT}`
   ;(ctx as { letterSpacing?: string }).letterSpacing = '1px'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillStyle = color
-  const stepX = ctx.measureText(word).width + 90
-  const stepY = 92
+  const stepX = ctx.measureText(word).width + size * 3
+  const stepY = Math.round(size * 3.07)
   ctx.translate(W / 2, H / 2)
   ctx.rotate(-Math.PI / 9)
   const R = Math.hypot(W, H) / 2 + stepX

@@ -97,6 +97,7 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { picturedGameMode } from '../Enemy/gameMode'
 import {
   type ComboRotation,
   ComboRotations,
@@ -1379,7 +1380,12 @@ export function TeamInvestment({
       subtitle: t('teamOpt.invest.chartSubtitle', {
         defaultValue: 'Team {{unit}} at each cost · {{standard}}',
         unit: unitLabel,
-        standard,
+        standard: [
+          picturedGameMode(t as never, setup.kqm?.energyCalculator),
+          standard,
+        ]
+          .filter(Boolean)
+          .join(' · '),
       }),
       members: keys.map((k) => ({
         ...kqmCardFace(k, gender),

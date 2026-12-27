@@ -1,13 +1,9 @@
+import { GeneralAutocomplete } from '@genshin-optimizer/common/ui'
 import type {
   KqmBuild,
   KqmResult,
 } from '@genshin-optimizer/engine/optimizers/kqm'
-import {
-  kqmDefaultExcludedWeapons,
-  kqmRefinement,
-  kqmSetsId,
-  kqmTalentLevel,
-} from '@genshin-optimizer/engine/optimizers/kqm'
+import { kqmTalentLevel } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   artifactDefIcon,
@@ -34,16 +30,12 @@ import {
   compareChartHeight,
   currentRelease,
   enemyDetails,
-  KQM_CARD_HEIGHT,
-  KQM_CARD_WIDTH,
   kqmCardFace,
-  kqmCardHeight,
+  readShareStyle,
   renderCompareChart,
   renderInvestmentChart,
-  renderKqmCard,
-  SheetThemePicker,
   safeName,
-  useSheetTheme,
+  TeamPictureDialog,
 } from '@genshin-optimizer/gi/ui'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import IosShareRoundedIcon from '@mui/icons-material/IosShareRounded'
@@ -63,27 +55,28 @@ import {
 import type { TFunction } from 'i18next'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { picturedGameMode } from '../Enemy/gameMode'
 import {
   CONSTELLATIONS,
   type ComboRotation,
   type ConsRotationTexts,
 } from './ConsRotations'
+import { cardRotations } from './cardTurns'
+import { type ComparedKind, optionId, usualBase } from './compareBase'
 import type { ConsPoint, InvestmentPlan, MemberPoints } from './consInvestment'
-import { localizeDecimal } from './format'
+import { formatRateFull, localizeDecimal, secondsText } from './format'
+import { KqmCardViewPicker, useKqmCardView } from './KqmCardViewPicker'
 import { kqmStandardText } from './KqmStandard'
 import {
   betaOf,
-  type KqmCardView,
-  kqmCardFileName,
+  ER_NOTE,
+  kqmCardDetails,
   kqmMembersStats,
   kqmStandardNote,
-  kqmTeamCardData,
-  readKqmCardView,
   shareStamp,
-  writeKqmCardView,
 } from './kqmTeamCard'
 import { MemberAvatar } from './MemberAvatar'
-import { Segmented } from './ui'
+import { shownRotation } from './shownRotation'
 
 type Picture = 'team' | 'weapons' | 'sets' | 'constellations'
 
@@ -160,6 +153,8 @@ export function KqmShareMenu({
         picture === 'constellations' ? result.builds[k] : result.rankings[k]
       )
   const [member, setMember] = useState<CharacterKey>(ck)
+  // the 100% picked for a member's weapons or sets, while the page is open
+  const [bases, setBases] = useState<Partial<Record<string, string>>>({})
   const choose = (picture: Picture) => {
     setAnchor(null)
     if (picture === 'constellations') return onShareConstellations?.()
@@ -241,6 +236,8 @@ export function KqmShareMenu({
             },
           },
           arrow: { sx: { color: 'background.paper' } },
+          // (under any window or panel open over the page)
+          popper: { sx: { zIndex: 'speedDial' } },
         }}
       >
         {/* the results' main action after a run: a gold pill, larger than the rest */}
@@ -347,6 +344,10 @@ export function KqmShareMenu({
           characterKey={member}
           kind={open}
           tabs={tabs}
+          base={bases[`${open} ${member}`]}
+          onBase={(id) =>
+            setBases((all) => ({ ...all, [`${open} ${member}`]: id }))
+          }
           onClose={() => setOpen(undefined)}
         />
       )}
@@ -462,6 +463,10 @@ function useShareText(props: ShareProps) {
       charName,
       weaponName,
       setName,
+      mode: picturedGameMode(
+        t as unknown as TFunction,
+        setup.kqm?.energyCalculator
+      ),
       standard: kqmStandardNote(
         t as unknown as TFunction,
         talents,
@@ -476,14 +481,6 @@ function useShareText(props: ShareProps) {
   }, [t, locale, gender, team?.name, setup, members, result])
 }
 
-/** The written rotation, its members' turns apart */
-export function rotationTurns(text: string | undefined) {
-  return (text ?? '')
-    .split(/\s*(?:->|→|\n)+\s*/)
-    .map((turn) => turn.replace(/^>\s*/, '').trim())
-    .filter(Boolean)
-}
-
 /**
  * The hidden record of how a picture was made (`CardImageDialog`'s watermark; read back with
  * tools/site/read-share-png.mjs): the app's version and build, when, the team's KQM settings,
@@ -496,6 +493,8 @@ function shareRecord(
   s: ReturnType<typeof useShareText>,
   picture: Picture,
   beta: string[],
+  /** with the team's name */
+  named: boolean,
   extra?: Record<string, unknown>
 ) {
   const { teamId, result, setup, members, rotationTime, characterKey } = props
@@ -518,7 +517,7 @@ function shareRecord(
     gender: s.gender,
     team: {
       id: teamId,
-      name: s.teamName,
+      name: named ? s.teamName : undefined,
       members: members.map((m) => m.characterKey),
     },
     rotationTime,
@@ -555,15 +554,10 @@ export function TeamPicture({
   const database = useDatabase()
   const { result, rotationTime, teamId } = props
   const { setup } = props
-  // (the usual sheet, or with each member's stats; the last pick, in this browser)
-  const [view, setViewState] = useState<KqmCardView>(readKqmCardView)
-  const setView = (v: KqmCardView) => {
-    setViewState(v)
-    writeKqmCardView(v)
-  }
-  // (out of combat, as the run had each member: its constellation, the KQM talents; worked out
-  // once per view and result, not again when the language changes; a member whose stats fail to
-  // compute gets no details, the card still opens)
+  // juanlab: l'immagine normale o Dettagliata (l'ultima scelta, in questo browser); le statistiche
+  // fuori combattimento come la run aveva ogni membro (costellazione, talenti KQM), calcolate una
+  // volta per vista e risultato; un membro le cui statistiche non si calcolano resta senza blocco
+  const [view, setView] = useKqmCardView()
   const stats = useMemo(() => {
     if (view !== 'detailed') return undefined
     return kqmMembersStats(
@@ -579,8 +573,7 @@ export function TeamPicture({
     )
   }, [view, database, result, setup])
   const team = useTeam(teamId)
-  const rotation = team?.rotationDocuments?.kqm
-  const rotationText = rotation?.UseAttacks === '1' ? undefined : rotation?.Text
+  const written = team?.rotationDocuments?.kqm
   // (the enemy the run was for: the KQM tab's own as it was set up, else the team's)
   const enemy = setup.kqm?.enemy ?? team
   const data = useMemo((): KqmCardData => {
@@ -588,77 +581,106 @@ export function TeamPicture({
     // calculator's, from the rotation or as typed)
     const calc = setup.kqm?.energyCalculator
     const played = result.played?.fieldTime
-    return kqmTeamCardData({
-      t: s.t,
-      gender: s.gender,
+    const total = result.after.total
+    const names = s.keys.map((ck) => ({
+      characterKey: ck,
+      name: s.charName(ck),
+    }))
+    return {
       name: s.teamName,
-      members: s.keys.map((ck) => ({
-        key: ck,
-        constellation: s.cons(ck),
-        build: result.builds[ck]!,
-        damage: result.after.members[ck] ?? 0,
-        er: result.energyRecharge[ck]?.value,
-        fieldTime: calc?.members[ck]?.fieldTime,
-        playedField: played?.[ck],
-        stats: stats?.[ck],
-      })),
-      total: result.after.total,
-      rotationTime,
-      rotation: rotationTurns(rotationText),
+      mode: s.mode,
+      members: s.keys.map((ck) => {
+        const build = result.builds[ck]!
+        const damage = result.after.members[ck] ?? 0
+        const fieldTime = calc?.members[ck]?.fieldTime
+        const playedField = played?.[ck]
+        return {
+          ...kqmCardFace(ck, s.gender),
+          name: s.charName(ck),
+          constellation: s.cons(ck),
+          weapon: {
+            name: s.weaponName(build.weapon.key),
+            refinement: build.weapon.refinement,
+            icon: weaponAsset(build.weapon.key, true),
+          },
+          sets: Object.keys(build.sets).map((key) => ({
+            name: s.setName(key),
+            icon: artifactDefIcon(key as never),
+          })),
+          damage: formatRateFull(damage, undefined, s.locale),
+          share: total > 0 ? damage / total : 0,
+          field:
+            playedField !== undefined
+              ? secondsText(playedField.toFixed(1), s.locale)
+              : rotationTime && fieldTime !== undefined
+                ? secondsText(
+                    ((fieldTime / 100) * rotationTime).toFixed(1),
+                    s.locale
+                  )
+                : undefined,
+          er: `${Math.round(result.energyRecharge[ck]?.value ?? 100)}%`,
+          // juanlab: il suo blocco nella vista Dettagliata
+          ...(stats?.[ck]
+            ? { details: kqmCardDetails(s.t, stats[ck], s.locale) }
+            : {}),
+        }
+      }),
+      total: formatRateFull(total, undefined, s.locale),
+      dps: rotationTime
+        ? formatRateFull(total, rotationTime, s.locale)
+        : undefined,
+      seconds: rotationTime
+        ? s.t('page_team:teamOpt.kqm.share.seconds', {
+            defaultValue: '{{seconds}}s rotation',
+            seconds: rotationTime,
+          })
+        : undefined,
+      rotations: cardRotations(
+        shownRotation(written, names, s.t),
+        names,
+        s.t('page_team:teamOpt.kqm.share.rotation', 'Rotation')
+      ),
       ...(enemy ? { enemy: enemyDetails(s.t, enemy) } : {}),
       notes: s.standard,
-      beta: s.beta.length > 0,
-      siteName: shareStamp(s.locale),
-      locale: s.locale,
-      ...(enemy ? { enemy: enemyDetails(s.t, enemy) } : {}),
-    })
-  }, [s, result, rotationTime, rotationText, setup, stats, enemy])
-  // (the picture's theme: Stellar's, the same for every share picture; the classic sheet by default)
-  const [theme, setTheme] = useSheetTheme()
-  const render = useMemo(() => () => renderKqmCard(data, theme), [data, theme])
-  const watermark = () =>
-    shareRecord(database, props, s, 'team', s.beta, { view })
-  const viewLabel = s.t('page_team:teamOpt.card.view.label', 'Card view')
+      // juanlab: cosa lasciano fuori le statistiche della vista Dettagliata
+      ...(stats
+        ? { detailsNote: s.t('page_team:teamOpt.card.erNote', ER_NOTE) }
+        : {}),
+      beta: s.beta.length ? BETA_LABEL : undefined,
+      labels: {
+        team: s.t('page_team:teamOpt.kqm.share.colTeam', 'Team'),
+        damage: s.t('page_team:teamOpt.kqm.share.colDamage', 'Damage'),
+        share: s.t('page_team:teamOpt.kqm.share.colShare', 'Share'),
+        field: s.t('page_team:teamOpt.kqm.share.colField', 'Field'),
+        er: 'ER',
+        total: s.t('page_team:teamOpt.kqm.share.total', 'Total'),
+        dpr: 'DPR',
+        dps: 'DPS',
+        enemy: s.t('page_team:teamOpt.kqm.share.enemy', 'Enemy'),
+        notes: s.t('page_team:teamOpt.kqm.share.notes', 'Notes'),
+        siteName: shareStamp(s.locale),
+        member: s.t('page_team:teamOpt.kqm.share.colMember', 'Member'),
+        weapon: s.t('page_team:teamOpt.kqm.share.colWeapon', 'Weapon'),
+        sets: s.t('page_team:teamOpt.kqm.share.colSets', 'Artifacts'),
+      },
+    }
+  }, [s, result, rotationTime, written, setup, enemy, stats])
+  const watermark = (named: boolean) =>
+    shareRecord(database, props, s, 'team', s.beta, named, { view })
   return (
-    <CardImageDialog
+    <TeamPictureDialog
       title={s.t('page_team:teamOpt.kqm.share.team', 'Team card')}
       alt={s.t('page_team:teamOpt.kqm.share.teamAlt', {
         defaultValue: 'The KQM builds of {{team}}',
         team: s.teamName,
       })}
-      fileName={kqmCardFileName(`${safeName(s.teamName)}-kqm`, view)}
-      // (the detailed sheet is taller: its own height; the usual one as ever)
-      aspectRatio={`${KQM_CARD_WIDTH} / ${view === 'detailed' ? kqmCardHeight(data) : KQM_CARD_HEIGHT}`}
-      render={render}
+      kind="kqm"
+      teamId={teamId}
+      data={data}
       watermark={watermark}
-      header={
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: 1,
-          }}
-        >
-          <Segmented<KqmCardView>
-            size="small"
-            value={view}
-            aria-label={viewLabel}
-            options={[
-              {
-                value: 'normal',
-                label: s.t('page_team:teamOpt.card.view.normal', 'Normal'),
-              },
-              {
-                value: 'detailed',
-                label: s.t('page_team:teamOpt.card.view.detailed', 'Detailed'),
-              },
-            ]}
-            onChange={setView}
-          />
-          <SheetThemePicker value={theme} onChange={setTheme} />
-        </Box>
-      }
+      // juanlab: Normale / Dettagliata
+      view={<KqmCardViewPicker value={view} onChange={setView} />}
+      fileSuffix={view === 'detailed' ? '-detailed' : ''}
       onClose={onClose}
     />
   )
@@ -677,19 +699,20 @@ function useCompareChart(
   const beta = useMemo(() => betaOf([...s.beta, ...rowKeys]), [s.beta, rowKeys])
   const data = useMemo((): CompareChartData | undefined => {
     if (!rows?.length) return undefined
+    const standard = [s.mode, s.standard].filter(Boolean).join(' · ')
     return {
       title,
       // (the team's and the member's own: the legend names them)
       subtitle: rows.some((r) => r.personal !== undefined)
-        ? s.standard
+        ? standard
         : rotationTime
           ? s.t('page_team:teamOpt.kqm.share.compareDps', {
               defaultValue: 'Team DPS · {{standard}}',
-              standard: s.standard,
+              standard,
             })
           : s.t('page_team:teamOpt.kqm.share.compareDmg', {
               defaultValue: 'Team damage · {{standard}}',
-              standard: s.standard,
+              standard,
             }),
       rows,
       member: {
@@ -725,75 +748,131 @@ function useCompareChart(
   return { data, beta, s }
 }
 
+/** An option of a comparison, told apart by its id */
+type ComparedOption = CompareRow & { id: string }
+
+/** Which option of a comparison is its 100%: any of them, or the usual one (cleared) */
+function BasePick({
+  options,
+  value,
+  usual,
+  unmetLabel,
+  onChange,
+}: {
+  options: ComparedOption[]
+  value: string
+  usual: string | undefined
+  unmetLabel: string
+  onChange: (id: string | undefined) => void
+}) {
+  const { t } = useTranslation('page_team')
+  const byId = new Map(options.map((o) => [o.id, o]))
+  const base = byId.get(value)?.value || 1
+  return (
+    <GeneralAutocomplete
+      size="small"
+      label={t('teamOpt.kqm.share.base', '100% is')}
+      options={options.map(({ id, label, tag }) => ({
+        key: id,
+        label: tag ? `${label} ${tag}` : label,
+      }))}
+      valueKey={value}
+      onChange={(id) => onChange(id ?? undefined)}
+      disableClearable={value === usual}
+      clearText={t('teamOpt.kqm.share.baseReset', 'Back to the usual one')}
+      toImg={(id) => (
+        <Box component="span" sx={{ display: 'flex', flexShrink: 0 }}>
+          {byId.get(id)?.icons.map(({ src }) => (
+            <Box
+              key={src}
+              component="img"
+              src={src}
+              alt=""
+              sx={{
+                width: 26,
+                height: 26,
+                objectFit: 'contain',
+                '& + &': { ml: -1 },
+              }}
+            />
+          ))}
+        </Box>
+      )}
+      toExItemLabel={(id) => {
+        const { value: own = 0, unmet } = byId.get(id) ?? {}
+        const share = `${((own / base) * 100).toFixed(1)}%`
+        return unmet ? `${unmetLabel} · ${share}` : share
+      }}
+      slotProps={{
+        popper: {
+          placement: 'bottom-end',
+          sx: { minWidth: 'min(400px, calc(100vw - 32px))' },
+        },
+      }}
+    />
+  )
+}
+
 function ComparePicture({
   kind,
   tabs,
+  base: picked,
+  onBase,
   onClose,
   ...props
 }: ShareProps & {
-  kind: 'weapons' | 'sets'
+  kind: ComparedKind
   tabs: ReactNode
+  /** the 100% picked (`optionId`); absent, or not ranked now: the usual one */
+  base?: string
+  onBase: (id: string | undefined) => void
   onClose: () => void
 }) {
   const s = useShareText(props)
   const database = useDatabase()
   const { result, characterKey: ck } = props
   const own = result.builds[ck]
-  const rows = useMemo((): CompareRow[] | undefined => {
+  const options = useMemo((): ComparedOption[] | undefined => {
     const ranking = result.rankings[ck]
     if (!ranking || !own) return undefined
-    if (kind === 'weapons') {
-      // the 100%: the best of KQM's default weapon list (forged, event, Battle Pass, fishing, quest
-      // and standard-wish 4★ weapons) at its default refinement (Battle Pass R1, never an R5
-      // ticked too), one meeting the Energy Recharge target if any does; none in the ranking: the
-      // run's pick
-      const off = new Set<string>(kqmDefaultExcludedWeapons())
-      const listed = ranking.weapons.filter(
-        (o) =>
-          !off.has(o.weapon.key) &&
-          o.weapon.refinement === kqmRefinement(o.weapon.key)
-      )
-      const pool = listed.some((o) => !o.unmet)
-        ? listed.filter((o) => !o.unmet)
-        : listed
-      const base = pool.reduce<(typeof pool)[number] | undefined>(
-        (best, o) => (!best || o.total > best.total ? o : best),
-        undefined
-      )
-      const isOwn = (o: (typeof ranking.weapons)[number]) =>
-        o.weapon.key === own.weapon.key &&
-        o.weapon.refinement === own.weapon.refinement
-      return ranking.weapons.map((o) => ({
-        label: s.weaponName(o.weapon.key),
-        tag: `R${o.weapon.refinement}`,
-        icons: [
-          {
-            src: weaponAsset(o.weapon.key, true),
-            rarity: getWeaponStat(o.weapon.key).rarity,
-          },
-        ],
-        value: o.total,
-        base: base ? o === base : isOwn(o),
-        unmet: o.unmet,
-      }))
-    }
-    return ranking.sets.map((o) => {
+    return ranking[kind].map((o) => {
+      const shown = { id: optionId(kind, o), value: o.total, unmet: o.unmet }
+      if (kind === 'weapons')
+        return {
+          ...shown,
+          label: s.weaponName(o.weapon.key),
+          tag: `R${o.weapon.refinement}`,
+          icons: [
+            {
+              src: weaponAsset(o.weapon.key, true),
+              rarity: getWeaponStat(o.weapon.key).rarity,
+            },
+          ],
+        }
       const sets = Object.entries(o.sets)
       return {
+        ...shown,
         label: sets
           .map(([key, n]) =>
             sets.length > 1 ? `${s.setName(key)}` : `${n}× ${s.setName(key)}`
           )
           .join(' + '),
-        icons: sets.map(([key]) => ({
-          src: artifactDefIcon(key as never),
-        })),
-        value: o.total,
-        base: kqmSetsId(o.sets) === kqmSetsId(own.sets),
-        unmet: o.unmet,
+        icons: sets.map(([key]) => ({ src: artifactDefIcon(key as never) })),
       }
     })
   }, [result, ck, own, kind, s])
+  const usual = useMemo(
+    () => own && usualBase(kind, result.rankings[ck]?.[kind] ?? [], own),
+    [result, ck, own, kind]
+  )
+  const base = options?.some((o) => o.id === picked) ? picked : usual
+  const rows = useMemo(
+    () =>
+      options?.map(
+        ({ id, ...row }): CompareRow => ({ ...row, base: id === base })
+      ),
+    [options, base]
+  )
   const title =
     kind === 'weapons'
       ? s.t('page_team:teamOpt.kqm.share.weaponsTitle', {
@@ -816,7 +895,7 @@ function ComparePicture({
   const { data, beta } = useCompareChart(props, title, rows, rowKeys)
   const render = useMemo(() => data && (() => renderCompareChart(data)), [data])
   const watermark = () =>
-    shareRecord(database, props, s, kind, beta, {
+    shareRecord(database, props, s, kind, beta, readShareStyle().name, {
       rows: rows?.map(({ label, tag, value, base, unmet }) => ({
         label: tag ? `${label} ${tag}` : label,
         value,
@@ -832,7 +911,43 @@ function ComparePicture({
       aspectRatio={`${COMPARE_CHART_WIDTH} / ${compareChartHeight(rows)}`}
       render={render}
       watermark={watermark}
-      header={tabs}
+      header={
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            columnGap: 3,
+            rowGap: 1.5,
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>{tabs}</Box>
+          {options && base && (
+            <Box
+              sx={{
+                flex: { xs: '1 1 100%', md: '0 1 490px' },
+                pt: 0.5,
+                '& .MuiInputBase-input': {
+                  fontSize: { md: 14 },
+                  textOverflow: 'ellipsis',
+                },
+              }}
+            >
+              <BasePick
+                options={options}
+                value={base}
+                usual={usual}
+                unmetLabel={s.t(
+                  'page_team:teamOpt.kqm.share.unmet',
+                  'ER unmet'
+                )}
+                onChange={onBase}
+              />
+            </Box>
+          )}
+        </Box>
+      }
       onClose={onClose}
     />
   )
@@ -940,6 +1055,7 @@ export function InvestmentPicture({
       s,
       'constellations',
       view === 'team' ? s.beta : compare.beta,
+      readShareStyle().name,
       {
         view,
         constellations: points,
@@ -965,7 +1081,7 @@ export function InvestmentPicture({
       alt={title}
       fileName={
         view === 'team'
-          ? `${safeName(s.teamName || 'team')}-constellation-investment`
+          ? `${readShareStyle().name && s.teamName ? safeName(s.teamName) : 'team'}-constellation-investment`
           : `${safeName(s.charName(view))}-constellations`
       }
       aspectRatio={`${COMPARE_CHART_WIDTH} / ${compareChartHeight(memberRows)}`}

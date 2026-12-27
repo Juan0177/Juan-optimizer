@@ -385,7 +385,7 @@ function savedRotationPlayback(
 }
 
 /** The members' names as the parser matches them (any language) */
-export function useMemberNames(members: TeamOptMember[]) {
+export function useMemberNames(members: readonly TeamOptMember[]) {
   const { i18n } = useTranslation('charNames_gen')
   const { gender } = useDBMeta()
   const rosterKey = members.map((m) => m.characterKey).join(',')

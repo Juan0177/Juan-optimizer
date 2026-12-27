@@ -1543,8 +1543,13 @@ describe('KQM focused results', () => {
       expect(screen.getByText('Preliminary builds')).toBeTruthy()
       expect(screen.getByText('still improving')).toBeTruthy()
       expect(screen.getByText('team DPS so far')).toBeTruthy()
-      // the run's result replaces them: final, for a moment
+      // cancelled, the run leaves them: not final
       view.rerender(<KqmResults {...props} />)
+      expect(screen.queryByText('Preliminary builds')).toBeNull()
+      expect(screen.queryByText('Final builds')).toBeNull()
+      // its result replaces them: final, for a moment
+      view.rerender(<KqmResults {...props} running improving />)
+      view.rerender(<KqmResults {...props} result={{ ...result }} />)
       expect(screen.queryByText('Preliminary builds')).toBeNull()
       expect(screen.getByText('Final builds')).toBeTruthy()
       expect(screen.queryByText('team DPS so far')).toBeNull()

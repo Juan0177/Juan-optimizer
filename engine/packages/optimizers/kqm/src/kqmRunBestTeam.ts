@@ -99,6 +99,14 @@ export function createKqmRunBestTeam(
     take(state)
     await replayFor(builds, true)
   }
+  /** The builds make way for `state` where that is better, each on its own play */
+  const takeBetter = async (state: Team) => {
+    const now = await scored()
+    await takeTeam(state)
+    if (wins(await scored(), now)) return true
+    await takeTeam(now.builds)
+    return false
+  }
   let accepted: Settled | undefined
   let adopted: Settled | undefined
   let takenAs: Team[] = []
@@ -148,5 +156,5 @@ export function createKqmRunBestTeam(
     return true
   }
 
-  return { keepBestTeam, noteAdopted, noteTaken, settlePlay }
+  return { keepBestTeam, noteAdopted, noteTaken, settlePlay, takeBetter }
 }

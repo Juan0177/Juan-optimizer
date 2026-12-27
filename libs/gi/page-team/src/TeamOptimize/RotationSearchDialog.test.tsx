@@ -21,15 +21,22 @@ import { useTeamOpt } from './useTeamOpt'
 
 type Search = ReturnType<typeof useRotationSearch>
 
-const hook = vi.hoisted(() => ({ search: {} as unknown }))
+const hook = vi.hoisted(() => ({ search: {} as unknown, tabRuns: false }))
 vi.mock('./useRotationSearch', () => ({
   BUDGETS: [30, 120, 300, 900],
   useRotationSearch: () => hook.search,
 }))
+vi.mock('./useKqmRun', async (original) => ({
+  ...(await original<object>()),
+  useKqmRunning: () => hook.tabRuns,
+}))
 vi.mock('./MemberAvatar', () => ({ MemberAvatar: () => null }))
 vi.mock('./RotationTimeline', () => ({ laneColor: () => '#ddd' }))
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  hook.tabRuns = false
+})
 
 const theme = createTheme({ palette: { mode: 'dark' } })
 const keys: CharacterKey[] = ['Furina', 'Neuvillette']
@@ -177,6 +184,17 @@ describe('the rotation search dialog', () => {
     await settle(true)
     expect(onClose).toHaveBeenCalledTimes(1)
   })
+  it('while the tab finishes the builds of one, others can be used; a search waits', () => {
+    hook.tabRuns = true
+    const waits = () => screen.queryByRole('button', { name: /^Finishing/ })
+    open()
+    expect(waits()).toHaveProperty('disabled', true)
+    for (const use of uses()) expect(use).toHaveProperty('disabled', false)
+    cleanup()
+    open({}, { tab: 'team' })
+    expect(waits()).toBeNull()
+  })
+
   it('one the tab could not take: the buttons come back', async () => {
     const { onUse, settle } = pending()
     const { onClose } = open({}, { onUse })

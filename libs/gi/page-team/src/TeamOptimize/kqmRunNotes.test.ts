@@ -55,13 +55,12 @@ describe('what a KQM family was run under', () => {
     expect(notes({ talents: 9 })[0]).toBe('KQM Standard · Talents 9/9/9')
   })
 
-  it('says Stygian Onslaught, and a start unlike its empty one', () => {
+  it('leaves Stygian Onslaught to the picture itself, and says a start unlike its empty one', () => {
     const stygian = {
       energyCalculator: calculator(0),
       enemy: { enemyOverride: {}, fightSettings: { fullEnergy: false } },
     }
-    expect(notes(stygian)).toContain('Stygian Onslaught')
-    expect(notes(stygian).join()).not.toMatch(/Energy at the start/)
+    expect(notes(stygian)).toEqual(notes())
     expect(
       notes({
         ...stygian,
@@ -76,7 +75,6 @@ describe('what a KQM family was run under', () => {
       enemy: { enemyOverride: {}, fightSettings: { fullEnergy: false } },
     })
     expect(empty).toContain('No Energy at the start')
-    expect(empty).not.toContain('Stygian Onslaught')
     expect(notes({ energyCalculator: calculator(5) })).toContain(
       'Enemy particles 5'
     )

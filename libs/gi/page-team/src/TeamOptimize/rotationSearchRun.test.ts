@@ -17,8 +17,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RotationSearchRun } from './rotationSearchRun'
 import { NoFirstBuilds, runRotationSearch } from './rotationSearchRun'
 import type {
+  BuildsWay,
   FindBuilds,
   FoundBuilds,
+  RotationPlayed,
   RotationSearchSource,
 } from './rotationSearchSource'
 import type {
@@ -29,6 +31,7 @@ import type {
 } from './rotationSearchView'
 import { listedRotations, yoursToBeat } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
+import { unknownFailure } from './runFailure'
 
 const names = (['Furina', 'KaedeharaKazuha', 'Neuvillette'] as const).map(
   (characterKey) => ({ characterKey, name: characterKey })
@@ -73,6 +76,8 @@ const PLAY_MS = 250
 const BUILD_MS = 2_000
 /** The threads a search plays on */
 const THREADS = 4
+/** Asked this often at one moment whether to stop, it goes round in circles */
+const ROUNDS = 10_000
 
 /** Players of a made-up score, one play at a time on each of the threads */
 function playersOf(score: ScoreOf, playMs: number) {
@@ -160,6 +165,7 @@ interface Asked {
   opener?: OpenerPlay
   isAlone?: boolean
   from?: RotationSearchSource
+  way?: BuildsWay
   began: number
   ended?: number
   /** It was let go before it was done */
@@ -168,29 +174,33 @@ interface Asked {
 
 /**
  * A tab's builds for any rotation, found in `takes` each: they add a tenth to what it deals, or
- * come to what `find` says
+ * come to what `find` says. `quick`: how long quick ones take, which come to 1% less
  */
 function buildsOf(
   score: ScoreOf = plain,
   {
     find = (found) => found,
     takes = BUILD_MS,
+    quick,
     source,
   }: {
     find?: (
       found: FoundBuilds,
-      rotation: { text: string; opener?: OpenerPlay }
+      rotation: RotationPlayed & { way?: BuildsWay }
     ) => Awaited<ReturnType<FindBuilds>>
     takes?: number
+    quick?: number
     source?: Partial<RotationSearchSource>
   } = {}
 ) {
   const asked: Asked[] = []
   const sourceOf = (
     text: string,
-    opener?: OpenerPlay
+    opener?: OpenerPlay,
+    way?: BuildsWay
   ): RotationSearchSource => {
     const { dps, time } = score({ text, opener: opener ?? none })!
+    const own = dps * 1.1 * (way === 'quick' ? 0.99 : 1)
     return {
       tab: 'team',
       setup: {
@@ -207,21 +217,23 @@ function buildsOf(
         overrides: { text },
       } as unknown as RotationSearchSource['setup'],
       funded: { Neuvillette: 120 },
-      dps: dps * 1.1,
-      shown: { dps: dps * 1.1, time },
+      dps: own,
+      shown: { dps: own, time },
       manualEr: true,
       prices: async () => ({}),
+      ...(quick && { quickRun: {} }),
       ...source,
     }
   }
   const findBuilds: FindBuilds = async (
     { text, opener },
-    { isCancelled, isAlone, from, onAbort }
+    { isCancelled, isAlone, from, way, onAbort }
   ) => {
-    const own: Asked = { text, opener, isAlone, from, began: Date.now() }
+    const began = Date.now()
+    const own: Asked = { text, opener, isAlone, from, way, began }
     asked.push(own)
     await new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, takes)
+      const timer = setTimeout(resolve, way === 'quick' ? quick : takes)
       onAbort?.(() => {
         own.aborted = true
         clearTimeout(timer)
@@ -232,7 +244,7 @@ function buildsOf(
     own.ended = Date.now()
     if (isCancelled()) return undefined
     const found: FoundBuilds = {
-      next: sourceOf(text, opener),
+      next: sourceOf(text, opener, way),
       run: {
         tab: 'team',
         seconds: takes / 1000,
@@ -240,7 +252,7 @@ function buildsOf(
         result: { of: text } as unknown as TeamOptResult,
       },
     }
-    return find(found, { text, opener })
+    return find(found, { text, opener, way })
   }
   return { asked, findBuilds, sourceOf }
 }
@@ -300,11 +312,15 @@ async function search({
   const views: (SearchView & { at: number })[] = []
   const tried: { recent: TriedNow[]; view: SearchView }[] = []
   const told: { started?: number; stopped?: number; cancelled?: number } = {}
+  let rounds = { at: 0, asks: 0 }
   const isTold = (
     key: 'stopped' | 'cancelled',
     now?: (log: Log) => boolean
   ) => {
-    if (told[key] === undefined && now?.(log)) told[key] = Date.now()
+    const at = Date.now()
+    rounds = { at, asks: rounds.at === at ? rounds.asks + 1 : 1 }
+    if (rounds.asks > ROUNDS) throw new Error('It goes round in circles.')
+    if (told[key] === undefined && now?.(log)) told[key] = at
     return told[key] !== undefined
   }
   const { text, opener = none, built } = from ?? {}
@@ -341,6 +357,7 @@ async function search({
   expect(log.players.filter((p) => !p.released)).toEqual([])
   expect(log.late).toBe(0)
   expect(log.limits.at(-1)?.threads).toBeUndefined()
+  expect(rounds.asks).toBeLessThan(ROUNDS)
   return {
     error: over.error,
     outcome: over.found!,
@@ -1158,6 +1175,187 @@ describe('while builds are found', () => {
       expect(outcome.found.length).toBeGreaterThan(1)
       expect(outcome.found.some((r) => r.text === texts[1])).toBe(false)
     }
+  })
+})
+
+describe('quick builds, where the tab’s own take much longer', () => {
+  const takes = 6_000
+  const quick = 500
+  /** Changes of yours, which has the tab's builds */
+  const yours = {
+    from: { text: written, built: true },
+    buildSeconds: takes / 1000,
+    only: nothingBut({ attacks: true }),
+  }
+  const those = (asked: readonly Asked[], way?: BuildsWay) =>
+    asked.filter((a) => a.way === way)
+  const madeFor = ({ from }: Asked) =>
+    (from!.setup.overrides as unknown as { text: string }).text
+
+  it('are listed at once, and the best one gets the rest of the tab’s run', async () => {
+    const { outcome, views, asked } = await search({
+      builds: buildsOf(plain, { takes, quick }),
+      ...yours,
+      seconds: 120,
+    })
+    const [soon, rest] = [those(asked, 'quick'), those(asked, 'rest')]
+    expect(soon.length).toBeGreaterThan(rest.length)
+    expect(soon.length + rest.length).toBe(asked.length)
+    for (const { text, ended } of soon)
+      expect(views.find((v) => texts(v.found).includes(text))!.at).toBe(ended)
+    for (const own of rest) {
+      expect(madeFor(own)).toBe(own.text)
+      const { found } = views.findLast((v) => v.at < own.began)!
+      expect(found[0].text).toBe(own.text)
+    }
+    const [best, ...others] = outcome.found
+    expect(best.dps).toBeCloseTo(dealt(best.text) * 1.1, 6)
+    expect(texts(rest)).toContain(best.text)
+    for (const { text, dps } of others.filter(
+      (f) => !texts(rest).includes(f.text)
+    ))
+      expect(dps).toBeCloseTo(dealt(text) * 1.1 * 0.99, 6)
+    expect(new Set(texts(outcome.found)).size).toBe(outcome.found.length)
+  })
+
+  it('…which waits until others had their turn, and is not begun without the time for it', async () => {
+    const [long, short] = [120, 20].map((seconds) =>
+      search({ builds: buildsOf(plain, { takes, quick }), ...yours, seconds })
+    )
+    const { asked, started, log } = await long
+    const [first] = those(asked, 'rest')
+    expect(first.began - started!).toBeGreaterThan(3 * takes)
+    expect(asked.some((a) => a.began > first.ended!)).toBe(true)
+    // (with nothing left to finish, rotations are tried to the end)
+    expect(log.plays.at(-1)!.at - started!).toBeGreaterThan(120_000 - takes / 2)
+    const { asked: few, ended, outcome } = await short
+    expect(few.length).toBeGreaterThan(0)
+    expect(those(few, 'quick')).toEqual(few)
+    expect(ended).toBeLessThanOrEqual(few[0].began + 20_000)
+    const [{ text, dps }] = outcome.found
+    expect(dps).toBeCloseTo(dealt(text) * 1.1 * 0.99, 6)
+  })
+
+  it('…and makes way for one that is much better', async () => {
+    /** Others deal a tenth more from when the best one gets the rest */
+    const score: ScoreOf = ({ text }) => {
+      const [rest] = those(builds.asked, 'rest')
+      return scoreOf(dealt(text) * (rest && rest.text !== text ? 1.1 : 1))
+    }
+    const builds = buildsOf(score, { takes, quick })
+    const { asked, outcome } = await search({
+      score,
+      builds,
+      ...yours,
+      seconds: 120,
+    })
+    const at = asked.findIndex((a) => a.way === 'rest')
+    const [rest, lead] = asked.slice(at)
+    expect(rest.aborted).toBe(true)
+    expect(rest.ended! - rest.began).toBeLessThan(takes)
+    expect(lead.way).toBe('quick')
+    expect(lead.aborted).toBeUndefined()
+    expect(lead.text).not.toBe(rest.text)
+    const last = those(asked, 'rest').at(-1)!
+    expect(last.text).toBe(outcome.found[0].text)
+    expect(last.aborted).toBeUndefined()
+  })
+
+  it('told to stop, nobody waits for that rest: the tab goes on with it', async () => {
+    for (const way of ['quick', 'rest'] as const) {
+      const builds = buildsOf(plain, { takes, quick })
+      const { asked, outcome, stopped, ended } = await search({
+        builds,
+        ...yours,
+        seconds: 120,
+        stop: () => those(builds.asked, way).length > 0,
+      })
+      const last = asked.at(-1)!
+      expect(last).toMatchObject({ way, ended })
+      // (quick ones of the best to come are still found)
+      if (way === 'rest') expect(ended - stopped!).toBeLessThanOrEqual(100)
+      else expect(last.text).toBe(outcome.found[0].text)
+      const [best] = outcome.found
+      expect(best.dps).toBeCloseTo(dealt(best.text) * 1.1 * 0.99, 6)
+    }
+  })
+
+  it('once the best is worth much more than what they are chosen for, the next gets the tab’s own', async () => {
+    const worth = (text: string) => dealt(text) ** 4 / 1e9
+    const score: ScoreOf = ({ text }) => scoreOf(worth(text))
+    const { asked, started } = await search({
+      score,
+      builds: buildsOf(score, { takes, quick }),
+      ...yours,
+      seconds: 60,
+    })
+    const whole = those(asked)
+    expect(whole.length).toBeGreaterThan(0)
+    for (const { began } of whole) {
+      const before = asked.filter((a) => !a.aborted && a.ended! <= began)
+      const last = before.findLast((a) => a.way !== 'quick')?.text ?? written
+      const most = Math.max(...before.map(({ text }) => worth(text)))
+      expect(most).toBeGreaterThan(worth(last) * 1.1)
+      // (never with too little time for it)
+      expect(began - started!).toBeLessThan(60_000 - 1.1 * takes)
+    }
+  })
+
+  it('one that uses its Burst another way gets the tab’s own at once', async () => {
+    const isWithout = ({ text }: { text: string }) =>
+      !wordsOf(text, 'Neuvillette').includes('Q')
+    const score: ScoreOf = (play) =>
+      scoreOf(dealt(play.text) * (isWithout(play) ? 0.94 : 1))
+    const { asked } = await search({
+      score,
+      builds: buildsOf(score, { takes, quick }),
+      ...yours,
+      only: undefined,
+      seconds: 60,
+    })
+    expect(asked.find(isWithout)!.way).toBeUndefined()
+    expect(those(asked, 'quick').some((a) => !isWithout(a))).toBe(true)
+  })
+
+  it('that lack the Energy Recharge say nothing: with more to choose from there may be some', async () => {
+    const builds = buildsOf(plain, {
+      takes,
+      quick,
+      find: (found, { way }) =>
+        way === 'quick'
+          ? { short: { Neuvillette: { needs: 180, reached: 150 } } }
+          : found,
+    })
+    const { asked, outcome } = await search({ builds, ...yours })
+    expect(those(asked, 'quick').length).toBeGreaterThan(1)
+    for (const [i, { text, way }] of asked.entries())
+      if (way) expect(asked[i + 1]).toMatchObject({ text, way: undefined })
+    expect(outcome.found.length).toBeGreaterThan(1)
+  })
+
+  it('stay as they are where the rest finds nothing, which is not asked for again', async () => {
+    const builds = buildsOf(plain, {
+      takes,
+      quick,
+      find: (found, { way }) =>
+        way === 'rest' ? { failure: unknownFailure('It failed') } : found,
+    })
+    const { asked, outcome } = await search({ builds, ...yours, seconds: 120 })
+    const rest = texts(those(asked, 'rest'))
+    const [best] = outcome.found
+    expect(rest).toContain(best.text)
+    expect(new Set(rest).size).toBe(rest.length)
+    expect(best.dps).toBeCloseTo(dealt(best.text) * 1.1 * 0.99, 6)
+  })
+
+  it('are none where the tab’s own take little', async () => {
+    const { asked } = await search({
+      builds: buildsOf(plain, { takes: 1_000, quick }),
+      ...yours,
+      buildSeconds: 1,
+    })
+    expect(asked.length).toBeGreaterThan(5)
+    expect(those(asked)).toEqual(asked)
   })
 })
 

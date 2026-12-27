@@ -21,6 +21,7 @@ import {
 import {
   holdsSkill,
   normalStringLength,
+  plungesOf,
   skillPlunges,
   skillTurns,
   TURN_SECONDS,
@@ -59,7 +60,8 @@ const HELD_VISITS = ['hE Q', 'hE']
 const LEADS = ['E Q', 'Q E', 'E', 'Q']
 const HELD_LEAD = 'hE Q'
 /** A melee main DPS's combo in a team with a plunger's buff, as Xiao's template writes it */
-const PLUNGE = 'J HP[collision]'
+const jumpPlunge = (characterKey: CharacterKey) =>
+  `J ${plungesOf(characterKey).at(-1)}`
 /** The most times a combo is repeated */
 export const MOST_REPEATS = 20
 
@@ -136,7 +138,7 @@ function combos(characterKey: CharacterKey, plunges: boolean): string[] {
   return [
     ...new Set([
       `N${length} D`,
-      ...(plunges ? [PLUNGE] : []),
+      ...(plunges ? [jumpPlunge(characterKey)] : []),
       `N${Math.min(3, length)} CA`,
       'N1 CA',
       ...(!kit || chargeFollows(kit) === 'nothing' ? ['CA'] : []),
@@ -207,7 +209,9 @@ export function rotationParts(
     visits,
     turns: once([
       ...written.flatMap((s) => visit(main, s.words)),
-      ...(plunges ? visit(main, `${usual[0]} ${repeated(PLUNGE)}`) : []),
+      ...(plunges
+        ? visit(main, `${usual[0]} ${repeated(jumpPlunge(main))}`)
+        : []),
     ]),
     skilled: skilled
       .map((ways) => once(ways.flatMap((words) => visit(main, wrapped(words)))))

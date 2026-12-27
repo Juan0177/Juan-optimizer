@@ -23,6 +23,7 @@ import { betaMark } from './shareStyle'
 
 /** Everything the team builds picture shows: the members' build cards, as plain text and URLs */
 export type TeamBuildsData = {
+  /** none: '' */
   name: string
   members: BuildCardData[]
   labels: {
@@ -191,20 +192,21 @@ export async function renderTeamBuildsCard(
     ctx.fill()
   }
 
-  // ── the team's name
-  text(ctx, team.name, MARGIN, MARGIN + 40, {
+  // ── the team's name (without it, what the picture is)
+  text(ctx, team.name || team.labels.title, MARGIN, MARGIN + 40, {
     size: 40,
     minSize: 26,
     weight: 600,
     family: SERIF,
     maxWidth: W - 2 * MARGIN - 260,
   })
-  text(ctx, team.labels.title, W - MARGIN, MARGIN + 36, {
-    size: 16,
-    weight: 600,
-    color: GOLD,
-    align: 'right',
-  })
+  if (team.name)
+    text(ctx, team.labels.title, W - MARGIN, MARGIN + 36, {
+      size: 16,
+      weight: 600,
+      color: GOLD,
+      align: 'right',
+    })
   ctx.fillStyle = HAIRLINE
   ctx.fillRect(MARGIN, MARGIN + HEADER_H - 22, W - 2 * MARGIN, 1)
 

@@ -1,8 +1,14 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamEnemy } from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
+import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
-import { calculatorGameMode, setGameMode, setGameModeEnergy } from './gameMode'
+import {
+  calculatorGameMode,
+  picturedGameMode,
+  setGameMode,
+  setGameModeEnergy,
+} from './gameMode'
 
 const keys: CharacterKey[] = ['Anastasya', 'Danica', 'Alyosha', 'Odette']
 
@@ -17,6 +23,19 @@ describe('the game mode: Spiral Abyss or Stygian Onslaught (a player request)', 
     expect(Object.keys(teamOpt.energyCalculator!.members)).toEqual(keys)
     setGameMode(teamOpt, false, keys, 'abyss')
     expect(teamOpt.energyCalculator?.enemyParticles).toBe(9)
+  })
+
+  it('is named on a picture only when it is not the usual one', () => {
+    const t = ((_: string, name: string) => name) as unknown as TFunction
+    const teamOpt = initTeamOpt()
+    expect(picturedGameMode(t, undefined)).toBeUndefined()
+    setGameMode(teamOpt, true, keys, 'stygian')
+    expect(picturedGameMode(t, teamOpt.energyCalculator)).toBeUndefined()
+    expect(picturedGameMode(t, teamOpt.kqm?.energyCalculator)).toBe(
+      'Stygian Onslaught'
+    )
+    setGameMode(teamOpt, true, keys, 'abyss')
+    expect(picturedGameMode(t, teamOpt.kqm?.energyCalculator)).toBeUndefined()
   })
 
   it('changes only the tab’s own calculator, and keeps the rest of it', () => {
