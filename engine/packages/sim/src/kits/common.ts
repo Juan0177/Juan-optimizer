@@ -665,6 +665,29 @@ export function particleMarker(
 }
 
 /**
+ * The radiance a member's own hit lands in, for its sheet's switch `cond` (`value`: '' for none),
+ * unless the hit says one: what most of its hits land in is what the member's own pages show
+ */
+export function inRadiance(
+  hit: SimHit,
+  member: CharacterKey,
+  cond: string,
+  value: string
+) {
+  if (
+    !value ||
+    hit.characterKey !== member ||
+    hit.path[0].startsWith('_') ||
+    hit.states?.some((s) => s.owner === member && s.path[1] === cond)
+  )
+    return
+  hit.states = [
+    ...(hit.states ?? []),
+    { owner: member, path: [member, cond], value },
+  ]
+}
+
+/**
  * A kit's `simOnlyBuffs`: its sheet's switches that only its actions turn on, each with the lowest
  * constellation that has it, and those only a party with Accord has
  */

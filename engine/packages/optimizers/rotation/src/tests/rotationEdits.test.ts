@@ -156,7 +156,7 @@ describe('the members’ order and visits (a player request)', () => {
       'Furina E Q -> Kazuha E P -> Xianyun E -> Neuvillette 3[N3 CA] -> Furina'
     )
     expect(attacks).toContain(
-      'Furina E Q -> Kazuha E HP -> Xianyun E -> Neuvillette 2[N3 CA] -> Furina'
+      'Furina E Q -> Kazuha E -> Xianyun E -> Neuvillette 2[N3 CA] -> Furina'
     )
     expect(attacks).not.toContain(
       'Furina Q -> Kazuha E P -> Xianyun E -> Neuvillette 2[N3 CA] -> Furina'
@@ -208,8 +208,6 @@ describe('a kit’s own ways of writing an action', () => {
     expect(c0).toContain('CA[beams=3]')
     expect(c0.some((w) => /beams=[4-6]/.test(w))).toBe(false)
     expect(vocabulary.Beidou).toContain('hE[stacks=1]')
-    expect(vocabulary.Sandrone).toContain('LP')
-    expect(vocabulary.Xianyun).not.toContain('LP')
   })
   it('are tried in place of the action, in groups too', () => {
     expect(texts).toContain(
@@ -221,7 +219,30 @@ describe('a kit’s own ways of writing an action', () => {
     expect(texts).toContain('Xianyun E -> Beidou E -> Sandrone E 2[CA N1] HP')
     // (Xianyun's Skill has no hold: never written held)
     expect(texts.some((t) => t.startsWith('Xianyun hE'))).toBe(false)
-    expect(texts).toContain('Xianyun E -> Beidou hE -> Sandrone E 2[CA N1] LP')
+  })
+  it('a plunge high, low or with a hit on the way only for a kit that has those', () => {
+    const tried = (text: string, keys: CharacterKey[]) => {
+      const steps = rotationWords(text, names(keys))
+      return rotationEdits(steps, rotationVocabulary(steps)).map(
+        wordsRotationText
+      )
+    }
+    const diluc = tried('Xianyun E -> Diluc E J HP N2', ['Xianyun', 'Diluc'])
+    expect(diluc).toContain('Xianyun E -> Diluc E J LP N2')
+    expect(diluc).toContain('Xianyun E -> Diluc E J HP[collision] N2')
+    expect(diluc).toContain('Xianyun E -> Diluc E J HP N2 J LP')
+    const gaming = tried('Xianyun E -> Gaming Q 2[E P]', ['Xianyun', 'Gaming'])
+    expect(gaming).toContain('Xianyun E -> Gaming Q J P 2[E P]')
+    expect(gaming.filter((t) => /[HL]P/.test(t))).toEqual([])
+  })
+  it('each action in one spelling, whichever the rotation has', () => {
+    const steps = rotationWords('Mavuika hE 2[C D] CF', names(['Mavuika']))
+    const texts = rotationEdits(steps, rotationVocabulary(steps)).map(
+      wordsRotationText
+    )
+    expect(texts).toContain('Mavuika hE 2[C2 D] CF')
+    expect(texts).toContain('Mavuika hE 2[C D] CF CA')
+    expect(texts.filter((t) => /\[CA|C1/.test(t))).toEqual([])
   })
 })
 

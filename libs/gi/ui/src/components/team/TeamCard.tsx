@@ -249,20 +249,23 @@ export function TeamCard({
                 {parentTeam && (
                   <Tooltip
                     title={t('page_teams:card.versionOf', {
-                      defaultValue: 'Version of {{name}}',
+                      defaultValue: 'Variant of {{name}}',
                       name: parentTeam.name,
                     })}
                   >
                     <span className="team-card-chip">
                       <CallSplitRoundedIcon />
-                      {t('page_teams:card.versionBadge', 'Version')}
+                      {t('page_teams:card.versionBadge', 'Variant')}
                     </span>
                   </Tooltip>
                 )}
                 {versionCount > 0 && (
                   <Tooltip
                     title={t('page_teams:card.versionsCount', {
-                      defaultValue: '{{count}} versions in KQM Theorycrafting',
+                      defaultValue_one:
+                        '{{count}} variant in KQM Theorycrafting',
+                      defaultValue_other:
+                        '{{count}} variants in KQM Theorycrafting',
                       count: versionCount,
                     })}
                   >

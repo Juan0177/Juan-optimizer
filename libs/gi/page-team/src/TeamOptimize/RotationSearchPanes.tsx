@@ -22,7 +22,6 @@ import {
   useTheme,
 } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
-import type { ReactNode } from 'react'
 import { memo, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EnemyScopeContext, useEnemyTeam } from '../Enemy/enemyScope'
@@ -32,18 +31,14 @@ import { formatDamage } from './format'
 import { MemberAvatar } from './MemberAvatar'
 import { laneColor } from './RotationTimeline'
 import { PlayerSkillChoice, RotationsDropdown } from './RotationTiming'
+import {
+  budgetText,
+  MainDpsSetting,
+  Setting,
+  TimeLimitSetting,
+} from './SearchSettings'
 import { focusSx, hairline, numSx, Segmented, tokens, type } from './ui'
 import type { SearchScope } from './useRotationSearch'
-
-/** A setting: its name over its control */
-function Setting({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <Box sx={{ display: 'grid', gap: 0.75 }}>
-      <Typography sx={type.label}>{label}</Typography>
-      {children}
-    </Box>
-  )
-}
 
 /** The fight a search is for, as the tab has it: its game mode, and the Energy it starts with */
 function FightSettings({
@@ -104,7 +99,8 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   onKinds,
   running,
   finishing,
-  disabled,
+  disabled: isOff,
+  waits,
   searched,
   onStart,
   onStop,
@@ -134,6 +130,8 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   finishing?: boolean
   /** Nothing can be searched or set now: a rotation is being used */
   disabled?: boolean
+  /** …or the tab still looks for the builds of one used */
+  waits?: boolean
   /** A search has run: its button searches again */
   searched: boolean
   onStart: () => void
@@ -146,7 +144,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   useEffect(() => {
     if (running) setOpen(false)
   }, [running])
-  const budgetText = (s: number) => (s < 60 ? `${s} s` : `${s / 60} min`)
+  const disabled = isOff || waits
   const locked = running || !!disabled
   const anyKind = Object.values(kinds).some(Boolean)
   const mainName = names.find((n) => n.characterKey === main)?.name
@@ -170,55 +168,21 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
       startIcon={<AutoFixHighIcon />}
       sx={[{ minWidth: 112 }, giCtaSx]}
     >
-      {searched
-        ? t('teamOpt.search.again', 'Search again')
-        : t('teamOpt.search.start', 'Search')}
+      {waits
+        ? t('teamOpt.search.waits', 'Finishing builds…')
+        : searched
+          ? t('teamOpt.search.again', 'Search again')
+          : t('teamOpt.search.start', 'Search')}
     </Button>
   )
   const controls = (
     <Box sx={{ display: 'grid', gap: 2 }}>
-      <Box sx={{ display: 'grid', gap: 0.75 }}>
-        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-          <Typography sx={{ ...type.label, flexGrow: 1 }}>
-            {t('teamOpt.search.mainDps', 'Main DPS')}
-          </Typography>
-          <Box
-            component="span"
-            sx={(theme) => ({
-              color: laneColor(theme, main),
-              fontSize: 12.5,
-              fontWeight: 650,
-              minWidth: 0,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            })}
-          >
-            {mainName}
-          </Box>
-        </Box>
-        <Segmented
-          size="small"
-          value={main}
-          onChange={onMain}
-          aria-label={t('teamOpt.search.mainDps', 'Main DPS')}
-          fullWidth
-          options={names.map(({ characterKey, name }) => ({
-            value: characterKey,
-            label: (
-              <Box component="span" sx={{ display: 'inline-flex', py: 0.5 }}>
-                <MemberAvatar characterKey={characterKey} size={30} />
-              </Box>
-            ),
-            ariaLabel: name,
-            tip: t('teamOpt.search.mainDpsTip', {
-              defaultValue: '{{name}} attacks on the field, the others support',
-              name,
-            }),
-            disabled: locked,
-          }))}
-        />
-      </Box>
+      <MainDpsSetting
+        names={names}
+        main={main}
+        onMain={onMain}
+        disabled={locked}
+      />
       <FightSettings teamId={teamId} disabled={locked} />
       <Setting
         label={t('teamOpt.timing.rotationsCounted', 'Rotations counted')}
@@ -238,20 +202,12 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
           disabled={locked}
         />
       </Setting>
-      <Setting label={t('teamOpt.search.budget', 'Time limit')}>
-        <Segmented
-          size="small"
-          value={budget}
-          onChange={onBudget}
-          aria-label={t('teamOpt.search.budget', 'Time limit')}
-          fullWidth
-          options={budgets.map((s) => ({
-            value: s,
-            label: budgetText(s),
-            disabled: locked,
-          }))}
-        />
-      </Setting>
+      <TimeLimitSetting
+        budget={budget}
+        budgets={budgets}
+        onBudget={onBudget}
+        disabled={locked}
+      />
       {canKeep && (
         <Setting label={t('teamOpt.search.scope', 'Search')}>
           <Segmented

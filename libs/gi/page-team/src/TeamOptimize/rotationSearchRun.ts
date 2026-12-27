@@ -38,6 +38,7 @@ import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { searchReach } from './rotationSearchReach'
 import type {
+  BuildsWay,
   ErShort,
   FindBuilds,
   FoundBuilds,
@@ -69,6 +70,20 @@ const BEHIND = 0.03
 const NEAR = 0.015
 /** …until one waits that is expected to beat the best by this much */
 const MUCH = 0.01
+/**
+ * Where the tab's builds take longer than this (ms), rotations get quick ones, chosen from the
+ * weapons and sets that were best for the last one that got the tab's: the next gets those again
+ * once the best one is worth this much more than that one…
+ */
+const QUICK_FROM = 3_000
+const GREW = 0.1
+/**
+ * …and the best one, with quick ones, gets the tab's where nothing leads it: once the others are
+ * tried, and each time others had this many times as long as those take
+ */
+const REST_EVERY = 3
+/** The tab's are not begun with less than this much of what they take left */
+const WHOLE_FITS = 1.1
 /**
  * With builds for another way to use its Burst, one is judged by gear that is not made for it: the
  * main DPS's best of each way gets its own, even this far behind, in turn with those that lead
@@ -170,6 +185,8 @@ interface Built {
    */
   worth: number
   source: RotationSearchSource
+  /** With quick builds: the tab's run, left to do, may find better */
+  isUnfinished?: boolean
 }
 
 /** What rotations are tried with: builds, and the rotation they are for */
@@ -197,6 +214,8 @@ interface Waiting {
   candidate?: RotationCandidate
   /** …or the best one's rotation, begun better */
   begun?: Begun
+  /** …or the best one itself, for the tab's builds instead of its quick ones */
+  rest?: Built
   /** It is only about as good as the best: its builds make way for one that leads */
   isNear?: true
 }
@@ -282,8 +301,13 @@ class RotationSearch {
   private phase?: SearchStage['phase']
   private checking?: CheckedNow
   private played = 0
-  /** How long one takes to get its first rotation and builds */
+  /** How long one takes to get its first rotation and the tab's builds */
   private checkMs: number
+  /** …or quick ones (0: none did yet) */
+  private quickMs = 0
+  /** When those were last looked for, and what the rotation they are for is worth */
+  private builtAt = Date.now()
+  private builtFor = 0
   /** Until when rotations are tried before the next builds, where nothing went on beside the last */
   private restUntil = 0
   private deadline = Number.POSITIVE_INFINITY
@@ -387,7 +411,7 @@ class RotationSearch {
   private reserve() {
     return Math.min(
       this.args.seconds * 1000 * LAST_SHARE,
-      this.checkMs * LAST_BUILDS + LAST_MS
+      (this.quickMs || this.checkMs) * LAST_BUILDS + LAST_MS
     )
   }
 
@@ -477,20 +501,22 @@ class RotationSearch {
   }
 
   /**
-   * The tab's builds for a rotation, unless it is `late` first; else who has too little Energy
-   * Recharge for it. Builds with less than it needs count for the one written, as the tab shows them
-   * too, and where only that one is changed, for others that need no more than it.
+   * The tab's builds for a rotation, or quick ones, unless it is `late` first; else who has too
+   * little Energy Recharge for it. Builds with less than it needs count for the one written, as the
+   * tab shows them too, and where only that one is changed, for others that need no more than it.
    */
   private async build(
     rotation: RotationPlayed,
     late: () => boolean,
     /** Builds to begin at, where rotations are tried beside it */
-    from?: RotationSearchSource
+    from?: RotationSearchSource,
+    way?: BuildsWay
   ): Promise<{
     found?: FoundBuilds
     short?: CharacterKey[]
     failure?: RunFailure
   }> {
+    if (late()) return {}
     const { pool, beside, findBuilds } = this.args
     const isAlone = !from || beside.threads === 0
     const began = Date.now()
@@ -503,6 +529,7 @@ class RotationSearch {
         isCancelled: late,
         isAlone,
         from,
+        way,
         onAbort: (next) => {
           abort = next
         },
@@ -517,6 +544,7 @@ class RotationSearch {
       pool.limit()
       if (from && isAlone)
         this.restUntil = Date.now() + (Date.now() - began) * REST
+      if (way !== 'quick') this.builtAt = Date.now()
     }
     if (!found) return {}
     if ('next' in found) {
@@ -524,7 +552,8 @@ class RotationSearch {
       return { found }
     }
     const { failure } = found
-    if (!('short' in found)) return { failure }
+    // (with all there is to choose from they may not fall short)
+    if (way === 'quick' || !('short' in found)) return { failure }
     const short = Object.entries(found.short) as [
       CharacterKey,
       { needs: number },
@@ -639,6 +668,7 @@ class RotationSearch {
       run,
     })
     const isYours = text === this.own?.text
+    this.builtFor = base.worth
     if (isYours) {
       base.row.short = this.shortOf(source, base.row.play.er)
       this.mine = base
@@ -876,12 +906,38 @@ class RotationSearch {
     return !ended && (now < this.restUntil || now - began < LOOK_MS)
   }
 
-  /** What gets builds next: what would be the best, else one of a plan that has none yet */
+  /** Whether the tab's builds were last found for one worth much less than the best */
+  private hasGrown() {
+    return this.most() > this.builtFor * (1 + GREW)
+  }
+
+  /** Whether the time left is enough for the tab's builds */
+  private isTime() {
+    return !this.isStopped() && this.left() > this.checkMs * WHOLE_FITS
+  }
+
+  /** The best one, where it has quick builds and the tab's are due */
+  private restOf({ ended }: Climb): Waiting | undefined {
+    const best = this.best()
+    const isDue =
+      ended ||
+      this.hasGrown() ||
+      Date.now() - this.builtAt > this.checkMs * REST_EVERY
+    if (!best.isUnfinished || !isDue || !this.isTime()) return undefined
+    const loop = this.loopOf(best.row.text)
+    return { loop, hoped: best.worth, rest: best, isNear: true }
+  }
+
+  /**
+   * What gets builds next: what would be the best, else the best one the tab's instead of quick
+   * ones, else one of a plan that has none yet
+   */
   private nextOf(climb: Climb): Waiting | undefined {
     const isLast = this.isLast()
     if (!isLast && this.isLooking(climb)) return undefined
     const lead = this.leadOf(climb)
-    if (isLast) return lead
+    const rest = lead ? undefined : this.restOf(climb)
+    if (isLast || rest) return lead ?? rest
     const most = this.most()
     const other = this.waitingOf(
       climb,
@@ -905,11 +961,12 @@ class RotationSearch {
   /**
    * Whether to let go of one being checked: told to stop or with its time as good as up, unless it
    * is the best to come, or for one much better. Once the time is up nothing else is started: it is
-   * finished if it may be the best.
+   * finished if it may be the best. For the best one, with quick builds, the tab's are not waited
+   * for once told to stop: the tab finds them where that one is used.
    */
-  private isLate(climb: Climb, { loop, hoped, isNear }: Waiting) {
-    if (this.isCancelled()) return true
-    const isLast = this.isLast()
+  private isLate(climb: Climb, { loop, hoped, isNear, rest }: Waiting) {
+    if (this.isCancelled() || (rest && this.isStopped())) return true
+    const isLast = !rest && this.isLast()
     if (!isLast && !isNear) return false
     const most = this.most()
     if (isLast && hoped <= most) return true
@@ -923,16 +980,18 @@ class RotationSearch {
    * (`withFirst`): another may get them
    */
   private async checkOne(climb: Climb, waiting: Waiting): Promise<boolean> {
-    const { loop, candidate, begun } = waiting
+    const { loop, candidate, begun, rest } = waiting
     const began = Date.now()
     const late = () => this.isLate(climb, waiting)
     const rotation =
+      rest?.row ??
       begun ??
       (candidate && (await this.withFirst(climb, waiting, candidate, late)))
     if (!rotation || late()) return false
-    const own = await this.list(rotation, climb, late)
+    const own = await this.list(rotation, climb, late, rest)
     if (!own && late()) return false
     if (begun) this.begun = undefined
+    if (rest) rest.isUnfinished = false
     this.done.add(loop)
     if (!own) return true
     if (candidate) {
@@ -943,10 +1002,9 @@ class RotationSearch {
         came,
       ])
     }
-    this.checkMs = average([
-      ...(this.checkMs ? [this.checkMs] : []),
-      Date.now() - began,
-    ])
+    const took = Date.now() - began
+    if (own.isUnfinished) this.quickMs = average([this.quickMs || took, took])
+    else this.checkMs = average([this.checkMs || took, took])
     return true
   }
 
@@ -1139,14 +1197,35 @@ class RotationSearch {
     return text?.trim() ? [text] : undefined
   }
 
-  /** Builds for a rotation, listed with them; undefined: none, or it was `late` */
+  /**
+   * Whether quick builds do for one at first: the tab's take long, and what those are chosen from
+   * was found for one about as good that uses its Burst alike, or no time is left for more
+   */
+  private isQuick(text: string) {
+    if (this.checkMs < QUICK_FROM || !this.best().source.quickRun) return false
+    const isAlike = this.bursts.has(this.burstsOf(text)) && !this.hasGrown()
+    return isAlike || !this.isTime()
+  }
+
+  /**
+   * Builds for a rotation, listed with them; undefined: none, or it was `late`. `rest`: it has
+   * quick ones, and gets the tab's
+   */
   private async list(
     { text, opener, play }: Begun,
     { base }: Tries,
-    late: () => boolean
+    late: () => boolean,
+    rest?: Built
   ): Promise<Built | undefined> {
     this.check({ text, opener, step: 'builds' })
-    const { found } = await this.build({ text, opener }, late, base.source)
+    const rotation = { text, opener }
+    const quick =
+      !rest && this.isQuick(text)
+        ? await this.build(rotation, late, this.best().source, 'quick')
+        : {}
+    const { found } = quick.found
+      ? quick
+      : await this.build(rotation, late, (rest ?? base).source, rest && 'rest')
     if (!found) return undefined
     const { next: source, er, run } = found
     const { dps, time } = source.shown
@@ -1161,9 +1240,11 @@ class RotationSearch {
       run,
     })
     player?.release()
+    own.isUnfinished = !!quick.found
+    if (!own.isUnfinished) this.builtFor = own.worth
     const loop = this.loopOf(text)
     const had = this.built.get(loop)
-    if (!had || own.worth > had.worth) this.built.set(loop, own)
+    if (!had || own.worth >= had.worth) this.built.set(loop, own)
     this.plans.add(this.planOf(text))
     this.bursts.add(this.burstsOf(text))
     return own
@@ -1230,7 +1311,8 @@ class RotationSearch {
  * its kits and templates give, with fewer Bursts where no builds have the Energy Recharge for all
  * of them. It tries rotations with those (`searchRotations`); beside that the best of them get a
  * first rotation (`searchFirstRotation`) and builds of their own, and only those are listed: what
- * they deal is what the tab shows once they are used. It goes on with the best one's builds.
+ * they deal is what the tab shows once they are used. Where the tab's builds take long these are
+ * quick ones at first, and the best one gets the tab's. It goes on with the best one's builds.
  * `only`: nothing but such changes of the rotation written.
  */
 export const runRotationSearch = (

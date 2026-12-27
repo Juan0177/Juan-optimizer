@@ -5,10 +5,14 @@ import {
 } from '@genshin-optimizer/engine/energy'
 import type {
   KqmMeasuredEnergy,
+  KqmQuickRun,
   KqmResult,
   KqmRunner,
 } from '@genshin-optimizer/engine/optimizers/kqm'
-import { backgroundTeamReplay } from '@genshin-optimizer/engine/optimizers/kqm'
+import {
+  backgroundTeamReplay,
+  kqmQuickRun,
+} from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ErPrice,
   OpenerPlay,
@@ -127,6 +131,8 @@ export interface RotationSearchSource {
   short?: ErShort
   /** Where Team optimize's run for another rotation may begin */
   warmStart?: Pick<TeamOptResult, 'builds' | 'weapons'>
+  /** What a quick KQM run for another rotation chooses from (`BuildsWay`) */
+  quickRun?: KqmQuickRun
 }
 
 /** A run a search did for one rotation: what the tab has once that rotation is used */
@@ -136,7 +142,13 @@ export type FoundRun = {
   /** The settings it was run with, its own Automatic ER in them */
   teamOpt: TeamOpt
 } & (
-  | { tab: 'kqm'; result: KqmResult; measured?: KqmMeasuredEnergy }
+  | {
+      tab: 'kqm'
+      result: KqmResult
+      measured?: KqmMeasuredEnergy
+      /** Quick builds: the tab's run has to go on from them once the rotation is used */
+      isUnfinished?: true
+    }
   | {
       tab: 'team'
       result: TeamOptResult
@@ -183,6 +195,13 @@ export interface RotationPlayed {
 }
 
 /**
+ * How builds are looked for from those of `from`: `quick`: about the tab's own in a fraction of the
+ * time, with little to choose from and nothing they are compared with; `rest`: what those leave to
+ * do for the same rotation, the tab's own run, which keeps them where it finds none better
+ */
+export type BuildsWay = 'quick' | 'rest'
+
+/**
  * A tab's own builds for a rotation, as its run finds them once the rotation is used: played with
  * its first rotation, as that is meant to be counted (`openerTiming`). Nothing is saved.
  * Undefined: cancelled.
@@ -196,6 +215,7 @@ export type FindBuilds = (
     onAbort?: (abort: (() => void) | undefined) => void
     /** Builds to begin at */
     from?: RotationSearchSource
+    way?: BuildsWay
   }
 ) => Promise<FoundBuilds | ErOutOfReach | NoBuilds | undefined>
 
@@ -273,11 +293,13 @@ export const kqmBuilds =
     /** The states a KQM run gives every attack now */
     attackStates: () => readonly RunAttackState[] | undefined
   }): FindBuilds =>
-  async ({ text, opener }, { isCancelled }) => {
+  async ({ text, opener }, { isCancelled, from, way }) => {
     const { database, gender, teamId, names, teamOpt } = args
     const began = Date.now()
     const saved = usedSettings(args.saved, opener)
+    const quickRun = way && from?.quickRun
     const run = await runner.run({
+      ...(way === 'quick' ? quickRun : { atLeast: quickRun?.atLeast }),
       teamId,
       gender,
       teamOpt,
@@ -288,7 +310,7 @@ export const kqmBuilds =
     })
     if (!run) return undefined
     const { result, measured } = run
-    const next = kqmSearchSource({ ...args, ...run, saved })
+    const next = kqmSearchSource({ ...args, ...run, saved, quickRun })
     const energy = Object.entries(result.energyRecharge)
     const er = rounded(
       Object.fromEntries(energy.map(([k, { minimum }]) => [k, minimum]))
@@ -302,6 +324,7 @@ export const kqmBuilds =
         teamOpt: run.teamOpt,
         result,
         measured,
+        ...(way === 'quick' && { isUnfinished: true }),
       },
     }
     const { short } = next
@@ -322,9 +345,12 @@ export function kqmSearchSource({
   teamOpt,
   saved,
   result,
+  quickRun,
 }: KqmBuildArgs & {
   /** Its run's (`teamOpt`: the settings it was run with) */
   result: KqmResult
+  /** What that run was given: a quick one, or the one after it for the same rotation */
+  quickRun?: KqmQuickRun
 }): RotationSearchSource {
   const manualEr = teamOpt.kqm?.energySource !== 'calculator'
   return {
@@ -368,6 +394,7 @@ export function kqmSearchSource({
       }
       return prices
     },
+    quickRun: kqmQuickRun(result, quickRun),
   }
 }
 

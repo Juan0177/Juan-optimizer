@@ -143,6 +143,36 @@ describe('KQM versions', () => {
     expect(versionRoot(database, id)).toBe(teamId)
   })
 
+  it('a member swapped in plays its part in the first rotation too, where the one it replaces had a step', () => {
+    const { database, teamId } = setup()
+    const rid = kqmRotationId(teamId)
+    const openerOf = (from: CharacterKey) =>
+      writtenRotationOf(
+        database,
+        kqmRotationId(
+          createVersion(
+            database,
+            teamId,
+            [{ from, to: 'KaedeharaKazuha' }],
+            names
+          )
+        )
+      ).opener
+    const part = supportPart('KaedeharaKazuha')
+    expect(part).toMatch(/\bQ\b/)
+    database.teams.setRotationField(rid, 'Opener', 'Rosaria E -> Mavuika E')
+    expect(openerOf('Rosaria')).toBe(`KaedeharaKazuha ${part} -> Mavuika E`)
+    expect(openerOf('Bennett')).toBe('Rosaria E -> Mavuika E')
+
+    // (its Burst only once it is ready, in a fight that starts without Energy)
+    database.teams.set(teamId, (team) => {
+      team.fightSettings = { ...team.fightSettings, fullEnergy: false }
+    })
+    expect(openerOf('Rosaria')).toBe(
+      `KaedeharaKazuha ${part.replace(/\bQ\b/g, 'Q?')} -> Mavuika E`
+    )
+  })
+
   it('two members at once, and a version of a version is the original’s', () => {
     const { database, teamId } = setup()
     const first = createVersion(

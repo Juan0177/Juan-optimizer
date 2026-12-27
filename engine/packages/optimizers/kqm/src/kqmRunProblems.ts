@@ -149,6 +149,7 @@ export function createKqmRunProblems(
     searchOnly,
     skipRankings,
     spaceLimits,
+    atLeast,
     teamId,
     teamOpt,
   }: {
@@ -163,6 +164,7 @@ export function createKqmRunProblems(
     searchOnly?: KqmRunRequest['searchOnly']
     skipRankings: KqmRunRequest['skipRankings']
     spaceLimits: KqmRunRequest['spaceLimits']
+    atLeast: KqmRunRequest['atLeast']
     teamId: KqmRunRequest['teamId']
     teamOpt: KqmRunRequest['teamOpt']
   }
@@ -288,19 +290,20 @@ export function createKqmRunProblems(
   }
   // (juanlab: own members are kept)
   const keptMembers = new Set<CharacterKey>(own)
-  if (from && spaceLimits) {
+  const known = from ?? atLeast
+  if (known && spaceLimits) {
     for (const [k, limit] of Object.entries(spaceLimits) as [
       CharacterKey,
       NonNullable<KqmRunArgs['spaceLimits']>[CharacterKey],
     ][]) {
-      if (!limit || !from[k]) continue
+      if (!limit || !known[k]) continue
       if (limit === 'keep') {
         keptMembers.add(k)
         continue
       }
       const space = spaces.get(k)
       if (!space) continue
-      const build = from[k]!
+      const build = known[k]!
       const buildSets = Object.entries(build.sets) as [ArtifactSetKey, number][]
       let nextWeapons = space.weapons
       if (limit.weapons?.length) {
@@ -429,28 +432,34 @@ export function createKqmRunProblems(
   const ownGear = kqmOwnGear(database, teamId, own)
   // (a one-copy weapon one member starts with: not the next one's start)
   const claimed = new Set<string>()
+  /** Another run's build, while its weapon is allowed here and its standard the same */
+  const ofRun = (ck: CharacterKey, build?: KqmBuild) =>
+    build &&
+    sameKqmStandard(kqmStandardOf(build.standard), standardOf(ck)) &&
+    spaces
+      .get(ck)!
+      .weapons.some(
+        ({ key, refinement }) =>
+          key === build.weapon.key && refinement === build.weapon.refinement
+      )
+      ? structuredClone(build)
+      : undefined
   if (!comparison)
-    for (const m of optimized) {
-      const space = spaces.get(m.characterKey)!
-      const start = from?.[m.characterKey]
-      const standard = standardOf(m.characterKey)
-      // (another run's build, while its weapon is allowed here and its standard the same)
-      const usable =
-        start &&
-        sameKqmStandard(kqmStandardOf(start.standard), standard) &&
-        space.weapons.some(
-          (w) =>
-            w.key === start.weapon.key &&
-            w.refinement === start.weapon.refinement
-        )
-      builds[m.characterKey] = usable
-        ? structuredClone(start)
-        : startBuild(space, standard, claimed)
-      const held = builds[m.characterKey]!.weapon.key
+    for (const { characterKey: ck } of optimized) {
+      const usable = ofRun(ck, from?.[ck])
+      builds[ck] = usable ?? startBuild(spaces.get(ck)!, standardOf(ck), claimed)
+      const held = builds[ck]!.weapon.key
       if (KQM_ONE_COPY.includes(held)) claimed.add(held)
       // (juanlab: one meant to keep its build that has none to keep is searched)
-      if (!usable && refitted && searchOnly) refitted.add(m.characterKey)
+      if (!usable && refitted && searchOnly) refitted.add(ck)
     }
+  const givenBuilds = optimized.map(
+    ({ characterKey: ck }) => [ck, ofRun(ck, atLeast?.[ck])] as const
+  )
+  /** The team to beat, where all of it can be this run's */
+  const given = givenBuilds.every(([, build]) => build)
+    ? (Object.fromEntries(givenBuilds) as Record<CharacterKey, KqmBuild>)
+    : undefined
 
   const gearOf = (
     state: Partial<Record<CharacterKey, KqmBuild>>,
@@ -717,6 +726,7 @@ export function createKqmRunProblems(
     constellations,
     filtersFor,
     gearOf,
+    given,
     keptMembers,
     lockRefitSpace,
     ownBuilds,

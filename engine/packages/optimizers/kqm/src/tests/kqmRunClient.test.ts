@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { compareTeamKqm, optimizeTeamKqm } from '../kqm'
 import { kqmSets } from '../kqmArtifacts'
 import { kqmBuildWorkers } from '../kqmBuildPool'
+import { kqmQuickRun } from '../kqmQuickRun'
 import type { KqmWorkerReply, KqmWorkerRequest } from '../kqmRunClient'
 import { createKqmRunHost } from '../kqmRunHost'
 import { triedKqmRun } from '../kqmTriedRun'
@@ -200,6 +201,24 @@ describe('a KQM run in a worker of its own', () => {
     expect(await runner.run({ ...run, rotation: rotation(first) })).toBe(
       undefined
     )
+  })
+
+  it('does a quick run for a rotation there too', async () => {
+    const { run, rotation } = triedArgs()
+    const runner = client.kqmRunner(run.database)
+    const { result } = (await runner.run({
+      ...run,
+      rotation: rotation('KamisatoAyaka E N3 CA'),
+    }))!
+    const few = kqmQuickRun(result)!
+    const other = { ...run, rotation: rotation('KamisatoAyaka E N3 CA Q') }
+    const quick = (await runner.run({ ...other, ...few }))!
+    expect(LocalWorker.made[0].posted.at(-1)).toMatchObject({ job: few })
+    expect(quick.result).toEqual(
+      (await triedKqmRun({ ...other, ...few }))!.result
+    )
+    expect(quick.result.rankings).toEqual({})
+    runner.release()
   })
 
   it.each([

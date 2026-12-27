@@ -24,7 +24,10 @@ export type TeamCardMember = {
 
 /** Everything the team card shows, as plain text and image URLs */
 export type TeamCardData = {
+  /** none: '' */
   name: string
+  /** the game mode it was run for, when it is not the usual one ("Stygian Onslaught") */
+  mode?: string
   /** the headline figure: the Team DPS (or the rotation's damage when its length is unknown) */
   headline: { label: string; value: string }
   /** the other figures, from the headline leftward (e.g. the rotation's length and damage) */
@@ -41,7 +44,7 @@ export const TEAM_CARD_HEIGHT = 4100
 
 const MARGIN = 40
 const HEADER_H = 150
-/** The header's extra height for the enemy's line under the team's name */
+/** The header's extra height for the game mode and the enemy under the team's name */
 const ENEMY_H = 34
 const BAND_H = 64
 const FOOTER_H = 40
@@ -61,7 +64,7 @@ export async function renderTeamCard(
   for (const { card } of team.members)
     cards.push(await renderBuildCard(card, scale, { credit: false }))
   const heights = cards.map((c) => c.height / scale)
-  const headerH = HEADER_H + (team.enemy ? ENEMY_H : 0)
+  const headerH = HEADER_H + (team.mode || team.enemy ? ENEMY_H : 0)
   const H = headerH + heights.reduce((sum, h) => sum + BAND_H + h, 0) + FOOTER_H
 
   const canvas = offscreen(Math.round(W * scale), Math.round(H * scale))
@@ -74,7 +77,7 @@ export async function renderTeamCard(
   // ── the night behind the header and the bands
   ctx.fillStyle = NIGHT
   ctx.fillRect(0, 0, W, H)
-  const rand = seeded(team.name)
+  const rand = seeded(team.name || 'team')
   milkyWay(
     ctx,
     W,
@@ -83,7 +86,8 @@ export async function renderTeamCard(
     team.members[0]?.card.elementColor ?? GOLD
   )
 
-  // ── the header: the team's name, and its damage figures on the right
+  // ── the header: the team's name, and its damage figures on the right (without a name: from the
+  // left)
   text(ctx, team.name, MARGIN, 96, {
     size: 50,
     minSize: 30,
@@ -91,46 +95,53 @@ export async function renderTeamCard(
     family: SERIF,
     maxWidth: 760,
   })
-  let fx = W - MARGIN
+  const [align, way] = team.name
+    ? (['right', -1] as const)
+    : (['left', 1] as const)
+  let fx = team.name ? W - MARGIN : MARGIN
   text(ctx, team.headline.label, fx, 62, {
     size: 14,
     weight: 600,
     color: MUTED,
-    align: 'right',
+    align,
   })
   const heroW = text(ctx, team.headline.value, fx, 114, {
     size: 50,
     weight: 600,
     family: SERIF,
     color: GOLD,
-    align: 'right',
+    align,
   })
-  fx -= heroW + 56
+  fx += way * (heroW + 56)
   for (const f of team.figures) {
     const lw = text(ctx, f.label, fx, 62, {
       size: 13,
       weight: 500,
       color: MUTED,
-      align: 'right',
+      align,
     })
     const vw = text(ctx, f.value, fx, 106, {
       size: 28,
       weight: 700,
-      align: 'right',
+      align,
     })
-    fx -= Math.max(lw, vw) + 44
+    fx += way * (Math.max(lw, vw) + 44)
   }
+  let ex = MARGIN
+  if (team.mode)
+    ex += text(ctx, team.mode, ex, 152, { size: 18, weight: 700 }) + 28
   if (team.enemy) {
-    const lw = text(ctx, team.labels.enemy ?? 'Enemy', MARGIN, 152, {
-      size: 14,
-      weight: 600,
-      color: MUTED,
-    })
-    text(ctx, team.enemy, MARGIN + lw + 14, 152, {
+    ex +=
+      text(ctx, team.labels.enemy ?? 'Enemy', ex, 152, {
+        size: 14,
+        weight: 600,
+        color: MUTED,
+      }) + 14
+    text(ctx, team.enemy, ex, 152, {
       size: 18,
       minSize: 14,
       weight: 500,
-      maxWidth: W - 2 * MARGIN - lw - 14,
+      maxWidth: W - MARGIN - ex,
     })
   }
 

@@ -2,11 +2,15 @@ import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import { kqmMemberConstellation } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   mainPart,
+  memberSteps,
   parseRotation,
   supportPart,
   swapRotationMembers,
 } from '@genshin-optimizer/engine/sim'
-import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import {
+  tabStartsWithoutEnergy,
+  teamOptMembers,
+} from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { signatureWeapons } from '@genshin-optimizer/gi/consts'
 import type {
@@ -462,10 +466,13 @@ export function pushVersionSettings(
   return true
 }
 
+/** A part in a first rotation that starts without Energy: its Bursts only when they are ready */
+const partWithoutEnergy = (part: string) => part.replace(/\bQ\b(?!\?)/g, 'Q?')
+
 /**
  * A tab's rotation of the original (`rid`) for a version: each one swapped in plays its usual
- * support part (`supportPart`) at the first step of the one it replaces, and is left out of the
- * opener
+ * support part (`supportPart`) at the first step of the one it replaces, in the first rotation too
+ * when that one had a step there
  */
 function swappedRotation(
   database: ArtCharDatabase,
@@ -473,6 +480,8 @@ function swappedRotation(
   members: readonly CharacterKey[],
   swaps: readonly VersionSwap[],
   { i18n, gender }: { i18n: i18n; gender: GenderKey },
+  /** The fight starts without Energy (`tabStartsWithoutEnergy`) */
+  withoutEnergy: boolean,
   partOverrides?: Partial<Record<CharacterKey, string>>
 ) {
   const names = memberNamesOf(
@@ -508,7 +517,14 @@ function swappedRotation(
       ? swapRotationMembers(
           opener,
           names,
-          parts.map(({ from, name }) => ({ from, name }))
+          parts.map(({ part, ...swap }) =>
+            memberSteps(opener, names, swap.from).length
+              ? {
+                  ...swap,
+                  part: withoutEnergy ? partWithoutEnergy(part) : part,
+                }
+              : { from: swap.from, name: swap.name }
+          )
         )
       : '',
   }
@@ -533,6 +549,7 @@ export function versionRotation(
     members,
     swaps,
     names,
+    tabStartsWithoutEnergy(database, rootId, true),
     partOverrides
   )
 }
@@ -823,7 +840,14 @@ export function createVersion(
       rid,
       rotation ??
         (baseId === rootId
-          ? swappedRotation(database, rid, members, swaps, { i18n, gender })
+          ? swappedRotation(
+              database,
+              rid,
+              members,
+              swaps,
+              { i18n, gender },
+              tabStartsWithoutEnergy(database, id, rid !== id)
+            )
           : writtenRotationOf(database, baseRid))
     )
     for (const field of [

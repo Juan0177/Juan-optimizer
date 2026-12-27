@@ -4,6 +4,41 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.121.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.121.1) (2026-12-27)
+
+### Fixed
+
+- Stellar-Conduct and Stellar Swirl damage that was missing on some characters' own pages (Talents, Optimize) is shown again and can be picked as a target.
+
+## [v1.121.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.121.0) (2026-12-27)
+
+### New
+
+- Team variants in KQM Theorycrafting find their rotations for you: a new variant gets its best rotation, first rotation and builds with nothing to write. Search again for one variant, several or all of them; Undo puts the old rotations back.
+
+### Improved
+
+- Team variants has a clearer panel: what each variant changes, its place, its DPS beside the best one's and its rotation, with search, filters and sorting.
+- Combinations: pick members, constellations and signature weapons in one window, and see the teams they make before you create them.
+- Share picture of team variants: pick which teams are on it and in what order.
+
+### Fixed
+
+- A variant run from the list no longer turns out of date when you open its page.
+
+## [v1.120.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.120.0) (2026-12-27)
+
+### New
+
+- Share pictures: pick the layout and the colors separately. A team's picture has seven layouts and the one comparing team variants has five, each in any of 14 color themes. All of them are redrawn to read well when you post them on Discord, Reddit or X.
+- Weapon and artifact set pictures: pick which weapon or set counts as 100%; the others are measured against it.
+- Team and team variants pictures: leave out the team's name if you like, and edit the notes before you copy or download the picture.
+
+### Improved
+
+- Share pictures say Stygian Onslaught when that is the team's game mode.
+- Share pictures and result sheets also show a team's first rotation when it differs from the rest.
+
 ## [v1.119.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.119.1) (2026-12-26)
 
 ### Fixed

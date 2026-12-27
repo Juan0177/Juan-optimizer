@@ -7,14 +7,21 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
-import { holdsSkill, normalStringLength, wholeSkills } from './rotationKit'
+import {
+  holdsSkill,
+  normalStringLength,
+  plungesOf,
+  wholeSkills,
+} from './rotationKit'
 import {
   actionWords,
   anyBurst,
   burstUses,
+  distinctWords,
   hasVisit,
   isCancel,
   perVisit,
+  playOf,
   repeatOf,
   wordActions,
   wordParts,
@@ -473,11 +480,14 @@ export function rotationEdits(
     const bursts = hasBurst(memberWords(steps, characterKey))
     const baseBad = countBadAdjacentWords(words, characterKey)
     const most = normalMost(characterKey, memberWords(steps, characterKey))
+    const own = distinctWords(vocabulary[characterKey] ?? [], characterKey)
     const alternatives = (word: string) => {
       const action = actionOf(word)
       return action
-        ? (vocabulary[characterKey] ?? []).filter(
-            (other) => other !== word && actionOf(other) === action
+        ? own.filter(
+            (other) =>
+              actionOf(other) === action &&
+              playOf(other, characterKey) !== playOf(word, characterKey)
           )
         : []
     }
@@ -535,7 +545,7 @@ export function rotationEdits(
           out.push(withStep(i, swapped))
       }
     })
-    for (const word of vocabulary[characterKey] ?? []) {
+    for (const word of own) {
       // (a Burst again would wait out its cooldown)
       if (!wordKind(word) || (bursts && isBurstWord(word))) continue
       for (let j = 0; j <= words.length; j++) {
@@ -576,7 +586,10 @@ const KIT_WORDS: Partial<
 }
 
 /** The plunges a melee member may add when the team has a plunger's buff (Xianyun's) */
-const TEAM_PLUNGES = ['J HP', 'J LP', 'J HP[collision]']
+function jumpPlunges(characterKey: CharacterKey) {
+  const [usual, ...others] = plungesOf(characterKey)
+  return (others.length ? others : [usual]).map((plunge) => `J ${plunge}`)
+}
 
 /** Members whose kit buffs the team's plunges */
 const PLUNGE_BUFFERS: readonly CharacterKey[] = ['Xianyun']
@@ -625,7 +638,7 @@ export function rotationVocabulary(
     const list = (vocabulary[characterKey] ??= [])
     const most = normalMost(characterKey, memberWords(steps, characterKey))
     const ownPlunges = words.some((w) => actionOf(w) === 'plunge')
-      ? ['P', 'HP', 'LP', 'HP[collision]']
+      ? plungesOf(characterKey)
       : []
     const common = onField.has(characterKey)
       ? FIELD_COMMON_WORDS
@@ -657,7 +670,7 @@ export function rotationVocabulary(
       wholeSkills(characterKey, ['E']).join(' '),
       ...(LEAPS[characterKey] ? ['P'] : []),
       ...(plunges && onField.has(characterKey) && melee(characterKey)
-        ? TEAM_PLUNGES
+        ? jumpPlunges(characterKey)
         : []),
       ...(isSacrificialWeapon(weapon) ? ['E!'] : []),
       ...(weapon === 'PrototypeCrescent' ? ['CA[weakspot]'] : []),

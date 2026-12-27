@@ -28,8 +28,8 @@
     "invalid": "Non validi:",
     "dbTotal": "Totale unito:",
     "notInImport": "Non nell'importazione:",
-    "teamVersions_one": "+ {{count}} versione",
-    "teamVersions_other": "+ {{count}} versioni",
+    "teamVersions_one": "+ {{count}} variante",
+    "teamVersions_other": "+ {{count}} varianti",
     "inFile": "Nel file",
     "kind": "Tipo"
   },

@@ -34,10 +34,10 @@ const ELEMENT_NAME: Record<string, string> = {
 /**
  * What a KQM family's results were run under, a note each (its original's settings, which its
  * versions share): the standard and talents, the rotations counted and the enemy's level; then only
- * what is set otherwise than by default. Stygian Onslaught (the Spiral Abyss goes unsaid), its
- * enemy particles set by hand, the boss or the enemy's own RES and DEF, freezing and its own
- * element set by hand, a start's Energy unlike its game mode's, ER typed in, extra buffs, a ping
- * of its own.
+ * what is set otherwise than by default. Enemy particles set by hand, the boss or the enemy's own
+ * RES and DEF, freezing and its own element set by hand, a start's Energy unlike its game mode's,
+ * ER typed in, extra buffs, a ping of its own. (The game mode is the picture's own:
+ * `picturedGameMode`.)
  */
 export function kqmRunNotes({
   t,
@@ -77,9 +77,8 @@ export function kqmRunNotes({
   ]
   const calculator = kqm?.energyCalculator
   const stygian = calculatorGameMode(calculator) === 'stygian'
-  if (stygian)
-    notes.push(t('page_team:enemy.gameModeStygian', 'Stygian Onslaught'))
-  else if (
+  if (
+    !stygian &&
     kqm?.energySource !== 'manual' &&
     calculator?.enemyParticles !== undefined &&
     calculator.enemyParticles !== ABYSS_PARTICLES

@@ -1,7 +1,11 @@
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  TeamOpt,
+  TeamOptEnergyCalculator,
+} from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
 import { describe, expect, it, vi } from 'vitest'
@@ -223,5 +227,54 @@ describe('a KQM run’s freshness: the variants list and the team’s page decid
     expect(decisions(versionId)).toEqual([false, false])
     syncVersion(database, versionId, names)
     expect(decisions(versionId)).toEqual([false, false])
+  })
+
+  // (the page plays the rotation in a worker, whose copy of the team has no Team optimize attacks:
+  // the weapon effects that are on by rule differ, and with them the keys of its CRIT contexts)
+  it('stays current once the page shows a team that ran from the list', async () => {
+    const { database, teamId } = replayTeam(MEMBERS, TEXT)
+    database.teams.set(teamId, (team) => {
+      team.teamOpt = {
+        ...team.teamOpt!,
+        kqm: { ...defaultTeamOptKqm, energySource: 'calculator' },
+      }
+    })
+    for (const kqm of [false, true]) {
+      database.teams.setRotationField(
+        kqm ? kqmRotationId(teamId) : teamId,
+        'Text',
+        TEXT
+      )
+      applySavedRotation(database, teamId, { kqm, ...names })
+    }
+    await startVersionRun(database, names.gender, names.i18n, teamId)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const calculator = () =>
+      database.teams.get(teamId)!.teamOpt!.kqm!.energyCalculator!
+    const critKeys = (from: TeamOptEnergyCalculator) =>
+      from.timeline!.rotation!.events.map((e) => 'crit' in e && e.crit)
+    const saved = calculator()
+
+    const { attacks } = database.teams.get(teamId)!.teamOpt!
+    const setAttacks = (next: TeamOpt['attacks']) =>
+      database.teams.set(teamId, (team) => {
+        team.teamOpt = { ...team.teamOpt!, attacks: next }
+      })
+    setAttacks({})
+    const { energy } = kqmRotationEnergyOf(
+      database,
+      names.gender,
+      names.i18n,
+      teamId,
+      kqmRunTeamOpt(database.teams.get(teamId)!.teamOpt),
+      teamOptMembers(database, teamId)
+    )
+    expect(critKeys({ ...saved, timeline: energy!.timeline })).not.toEqual(
+      critKeys(saved)
+    )
+    tabEnergySync(database, teamId)
+    setAttacks(attacks)
+    expect(calculator()).toEqual(saved)
+    expect(kqmSummaryFresh(database, teamId)).toBe(true)
   })
 })

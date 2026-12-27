@@ -8,6 +8,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 /** A word (or a visit's words) as the parser reads it, and what is made of that, once asked for */
 interface Read extends ReturnType<typeof stepSyntax> {
   parts?: readonly string[]
+  plays?: string
   repeat?: { times: number; motif: readonly string[]; inner: string } | null
 }
 // (bounded: a search reads the same words over and over)
@@ -163,6 +164,27 @@ export const wordActions = (
   words: readonly string[],
   characterKey?: CharacterKey
 ): RotationAction[] => syntax(words.join(' '), characterKey).actions
+
+/** Words without those that play what one before them does ("CA", "C" and "C1": one Charged Attack) */
+export function distinctWords(
+  words: readonly string[],
+  characterKey: CharacterKey
+): string[] {
+  const seen = new Set<string>()
+  return words.filter((word) => {
+    const plays = playOf(word, characterKey)
+    return !seen.has(plays) && seen.add(plays)
+  })
+}
+
+/** What a word plays, however it is written */
+export function playOf(word: string, characterKey: CharacterKey): string {
+  const own = syntax(word, characterKey)
+  own.plays ??= JSON.stringify(own.actions, (key, value) =>
+    key === 'text' || (key === 'spins' && value === 1) ? undefined : value
+  )
+  return own.plays
+}
 
 /** A Burst among actions, their fallbacks' too ("E?/Q", "EQ/E") */
 export const anyBurst = (actions: readonly RotationAction[]): boolean =>

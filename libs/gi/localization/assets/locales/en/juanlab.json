@@ -140,6 +140,44 @@
     },
     "entries": [
       {
+        "date": "2026-12-27",
+        "title": "Update to Stellar Optimizer 1.121.1",
+        "summary": "New share pictures with layouts and colors to pick, team variants that find their own rotations, and faster rotation searches.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Share pictures**: the team's and the variants' pictures have layouts and colors picked apart, the team's name on or off, notes you can edit before the picture is made and Stygian Onslaught named on it. In the weapon and set charts any weapon or set can be the 100%.",
+              "Pictures with many variants keep their shape (more columns, the sheet goes on in a second table), the zoom is in the dialog's title bar and a picture stays under 8 megapixels, so a file fits X's 5 MB. The variants' simple layout from before is back beside the new ones.",
+              "**Team variants** find their best rotations by themselves, one or all of them, in a clearer panel that keeps going while you work."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Search rotations** is faster: it lists rotations with quick builds and the KQM tab finishes them, and it tries only once what plays the same however it is written.",
+              "The KQM versions of a team are called **variants** everywhere."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Pictures and sheets include the first rotation too.",
+              "A team run from the variants list stays up to date once its page opens.",
+              "Stellar damage is back on Sandrone's and Odette's own pages."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "**Keep teammates' gear** stays in the new variants panel, with its tag in the list.",
+              "The figures on the pictures (damage, DPS, seconds) are written in the site's language, and the best teams' cards keep their themes.",
+              "84 new texts translated into Italian, and \"versioni\" is now \"varianti\" in the Italian texts (35 updated)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-26",
         "title": "Stygian Onslaught: the search no longer stops on one team",
         "summary": "With “Build them from the free pieces” on, the search could stay on the same estimate for good.",

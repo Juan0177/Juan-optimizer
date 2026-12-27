@@ -232,6 +232,136 @@ describe('the buffs a written rotation times, on a member’s own pages', () => 
   })
 })
 
+describe('a Polestar Field in the rotation, on its members’ own pages', () => {
+  const POLE: BuffRef = { owner: 'team', path: ['reaction', 'oppInsidePole'] }
+  const STACKS: BuffRef = {
+    owner: 'team',
+    path: ['reaction', 'polestarStacks'],
+  }
+  const own = (owner: CharacterKey, cond: string): BuffRef => ({
+    owner,
+    path: [owner, cond],
+  })
+  const FIELDS = [
+    ['Sandrone', own('Sandrone', 'a0StellarRadianceSc'), 'on'],
+    ['Odette', own('Odette', 'a0StellarRadiance'), 'sc'],
+  ] as const
+  const hits = (
+    count: number,
+    states: readonly (readonly [BuffRef, string])[] = [],
+    off: BuffRef[] = []
+  ): TeamOptAttack => ({
+    ...skill,
+    hits: count,
+    ...(states.length && {
+      states: states.map(([{ owner, path }, value]) => ({
+        owner,
+        path: [...path],
+        value,
+      })),
+    }),
+    ...(off.length && {
+      limits: off.map(({ owner, path }) => ({
+        owner,
+        path: [...path],
+        hits: 0,
+      })),
+    }),
+  })
+  const pageOf = (
+    key: CharacterKey,
+    attacks: TeamOptAttack[],
+    refs: BuffRef[]
+  ) => setup({ [key]: attacks }, refs, [key, 'Mitya', 'Venti']).page()
+
+  it.each(
+    FIELDS
+  )('has %s inside it for the hits that land in it, said by them or not', (key, inside, value) => {
+    const refs = [inside, POLE, STACKS]
+    // (saved before every hit said it: only the Stellar ones do)
+    const page = pageOf(
+      key,
+      [
+        hits(3, [
+          [inside, value],
+          [POLE, 'on'],
+          [STACKS, '9'],
+        ]),
+        hits(4, [
+          [POLE, 'on'],
+          [STACKS, '9'],
+        ]),
+        // (its own switch is on: they turned it off)
+        hits(1, [[POLE, 'on']], [inside]),
+        hits(2, [[STACKS, '6']]),
+        hits(1),
+      ],
+      refs
+    )
+    expect(page.stateOf(inside)).toEqual({
+      value,
+      automatic: { value, from: 'rotation', share: 10 / 11 },
+      byHand: false,
+      timed: true,
+    })
+    expect(page.conditionals[key]?.[key]).toMatchObject({
+      [inside.path[1]]: value,
+    })
+  })
+
+  it.each(
+    FIELDS
+  )('has %s outside where most hits land outside', (key, inside, value) => {
+    const page = pageOf(
+      key,
+      [
+        hits(3, [
+          [inside, value],
+          [POLE, 'on'],
+        ]),
+        hits(4),
+      ],
+      [inside, POLE]
+    )
+    expect(page.stateOf(inside)).toMatchObject({
+      value: '',
+      automatic: { share: 4 / 7 },
+    })
+  })
+
+  it('keeps Stellar Swirl where the hits say it', () => {
+    const [, inside] = FIELDS[0]
+    const page = pageOf(
+      'Sandrone',
+      [
+        hits(4, [
+          [inside, 'ss'],
+          [POLE, 'on'],
+        ]),
+        hits(3, [[POLE, 'on']]),
+      ],
+      [inside, POLE]
+    )
+    expect(page.stateOf(inside).value).toBe('ss')
+  })
+
+  it('leaves the other states as most hits have them', () => {
+    const decoding = own('Sandrone', 'a1Decoding')
+    const page = pageOf(
+      'Sandrone',
+      [
+        hits(2, [
+          [decoding, 'on'],
+          [POLE, 'on'],
+        ]),
+        hits(5, [[POLE, 'on']]),
+      ],
+      [decoding, POLE]
+    )
+    expect(page.stateOf(decoding).value).toBe('')
+  })
+})
+
 describe('a switch any member’s copy of which counts for the party', () => {
   const PARTY: CharacterKey[] = ['Xiao', 'Xianyun', 'Pingmo']
   const accord = (owner: CharacterKey) => ({

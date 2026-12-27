@@ -171,8 +171,8 @@ export default function InventoryCard() {
         >
           {!!teamCounts.versions &&
             t('inventoryCard.versions', {
-              defaultValue_one: '+ {{count}} version',
-              defaultValue_other: '+ {{count}} versions',
+              defaultValue_one: '+ {{count}} variant',
+              defaultValue_other: '+ {{count}} variants',
               count: teamCounts.versions,
             })}
         </Tile>

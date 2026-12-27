@@ -97,6 +97,12 @@ export const wholeSkills = (
 export const skillPlunges = (characterKey: CharacterKey): boolean =>
   wholeSkills(characterKey, ['E']).includes('P')
 
+/** The ways a member's plunge plays: its usual one, then high, low and with a hit on the way down */
+export const plungesOf = (characterKey: CharacterKey): string[] =>
+  kitModels[characterKey]?.plungeHeights
+    ? ['P', 'HP', 'LP', 'HP[collision]']
+    : ['P']
+
 const normalLength = new Map<CharacterKey, number>()
 
 /**

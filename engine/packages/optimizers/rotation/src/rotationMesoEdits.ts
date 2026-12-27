@@ -9,6 +9,7 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationEditKinds } from './rotationEdits'
 import { fieldHits } from './rotationEdits'
+import { plungesOf } from './rotationKit'
 import { repeatOf, roughSeconds } from './rotationWordParts'
 
 const isBurstWord = (word: string) => /^Q(?![a-z])/i.test(word)
@@ -24,7 +25,6 @@ const CARRY_MOTIFS = [
   ['N4', 'D'],
   ['N5', 'D'],
 ]
-const PLUNGE_MOTIF = ['J', 'HP']
 
 /** Waits tuned by these much: seconds, or frames for a wait written in frames */
 const WAIT_STEPS = [0.2, 0.5, 1]
@@ -72,22 +72,20 @@ export function splitTails(words: readonly string[]): string[][] {
 }
 
 /**
- * The main DPS's combos the search tries in place of its repeated group: the usual motifs (and a
- * plunge when the team has a plunger's buff), each repeated about as long as the group
+ * The main DPS's combos the search tries in place of its repeated group: the usual motifs (and
+ * `plunge` when the team has a plunger's buff), each repeated about as long as the group
  * (`roughSeconds`) and once more or less, of the words its vocabulary has
  */
 function motifSwaps(
   words: readonly string[],
   vocabulary: readonly string[],
-  plunges: boolean
+  plunge: readonly string[] | undefined
 ): string[][] {
   const out: string[][] = []
-  const motifs = [...CARRY_MOTIFS, ...(plunges ? [PLUNGE_MOTIF] : [])].filter(
-    (m) =>
-      m.every(
-        (w) => vocabulary.includes(w) || (plunges && PLUNGE_MOTIF.includes(w))
-      )
-  )
+  const motifs = [
+    ...CARRY_MOTIFS.filter((m) => m.every((w) => vocabulary.includes(w))),
+    ...(plunge ? [plunge] : []),
+  ]
   words.forEach((word, j) => {
     const g = repeatOf(word)
     if (!g) return
@@ -115,13 +113,13 @@ function motifSwaps(
 function atomicPairs(
   words: readonly string[],
   vocabulary: readonly string[],
-  plunges: boolean
+  plunge: readonly string[] | undefined
 ): string[][] {
   const out: string[][] = []
-  if (plunges && !words.includes('HP'))
+  if (plunge && !words.includes(plunge[1]))
     for (let j = 1; j <= words.length; j++)
       if (fieldHits([words[j - 1]]) > 0)
-        out.push([...words.slice(0, j), ...PLUNGE_MOTIF, ...words.slice(j)])
+        out.push([...words.slice(0, j), ...plunge, ...words.slice(j)])
   if (vocabulary.includes('CA[cancel] D'))
     words.forEach((word, j) => {
       if (word === 'CA' && words[j + 1] === 'D')
@@ -191,6 +189,8 @@ export function mesoEdits(
         -1
       )
     : -1
+  const plunge =
+    carry && plunges ? ['J', plungesOf(carry)[1] ?? 'P'] : undefined
   steps.forEach(({ characterKey, words }, i) => {
     if (!words.length) return
     const own = vocabulary[characterKey] ?? []
@@ -198,8 +198,8 @@ export function mesoEdits(
       for (const next of splitTails(words)) out.push(withStep(i, next))
       if (i === carryStep)
         for (const next of [
-          ...motifSwaps(words, own, plunges),
-          ...atomicPairs(words, own, plunges),
+          ...motifSwaps(words, own, plunge),
+          ...atomicPairs(words, own, plunge),
         ])
           out.push(withStep(i, next))
     }

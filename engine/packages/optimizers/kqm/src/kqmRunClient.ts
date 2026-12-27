@@ -12,6 +12,7 @@ import {
   kqmBuildWorkers,
 } from './kqmBuildPool'
 import { type KqmMeasuredEnergy, withMeasuredEnergy } from './kqmEnergy'
+import type { KqmQuickRun } from './kqmQuickRun'
 import { backgroundKqmReplay } from './kqmReplayClient'
 import { type KqmTriedArgs, triedKqmRun } from './kqmTriedRun'
 import type { KqmResult, KqmRunArgs, KqmStep } from './kqmTypes'
@@ -28,6 +29,7 @@ type Job = Pick<
   | 'only'
   | 'searchOnly'
   | 'own'
+  | keyof KqmQuickRun
 >
 type Pick_ = Pick<
   Parameters<typeof compareTeamKqm>[0],
@@ -276,6 +278,9 @@ export function kqmRunner(
     gender,
     teamOpt,
     attackStates,
+    atLeast,
+    spaceLimits,
+    skipRankings,
     rotation,
     fixed,
     isCancelled,
@@ -290,7 +295,14 @@ export function kqmRunner(
       {
         ...requestOf(
           { database, teamId },
-          { gender, teamOpt, attackStates },
+          {
+            gender,
+            teamOpt,
+            attackStates,
+            atLeast,
+            spaceLimits,
+            skipRankings,
+          },
           { rotation: { ...rotation, members: [] } },
           snapshot
         ),

@@ -113,7 +113,7 @@ import { ImportStrip } from './ImportStrip'
 import { KqmInterrupted, KqmResults, KqmSettings } from './KqmMode'
 import { KqmProgress } from './KqmProgress'
 import { KqmTimeline } from './KqmTimeline'
-import { VersionNote, VersionsButton, VersionsDrawer } from './KqmVersionList'
+import { VersionsButton, VersionsDrawer } from './KqmVersionList'
 import { kqmOwnSetUp } from './kqmOwn'
 import { followVersionSettings, syncVersion, versionRoot } from './kqmVersions'
 import { MemberAvatar } from './MemberAvatar'
@@ -193,6 +193,7 @@ import {
 } from './ui'
 import { useCurrentEvaluation } from './useCurrentEvaluation'
 import { useExtraBuffsOpen } from './useExtraBuffsOpen'
+import { useKqmReveal } from './useKqmReveal'
 import type { KqmRunState } from './useKqmRun'
 import { kqmRunCurrent, kqmShownFor, useKqmRun } from './useKqmRun'
 import type { UsedRotation } from './useRotationSearch'
@@ -211,6 +212,7 @@ import {
 import { useTeamOptRefresh } from './useTeamOptRefresh'
 import type { TeamOptRunState, TeamOptStatus } from './useTeamOptRun'
 import { useTeamOptRun } from './useTeamOptRun'
+import { VersionNote } from './VersionNote'
 
 /** A section of the page: its own panel on the page's ink, as the results are */
 const NO_PICKS: TeamPicked = { picks: {} }
@@ -396,6 +398,8 @@ export default function TeamBuildWorkspace({
   )
   const kqm = useKqmRun(teamId)
   const kqmRunning = kqm.state.type === 'running'
+  // (it goes on from a found rotation's quick builds: another one can be picked meanwhile)
+  const kqmFinishing = kqm.state.type === 'running' && !!kqm.state.isFinishing
   // either run in progress: the settings stay as they are
   const running = state.type === 'running' || kqmRunning
   const { moveMembers, said } = useMoveMembers()
@@ -568,15 +572,7 @@ export default function TeamBuildWorkspace({
     (kqmDone.roster === undefined || sameRoster(kqmDone.roster, roster))
       ? kqmDone
       : undefined
-  // the results shown when they come (a run's early builds, else its result), once a run
-  const revealedRun = useRef<number | undefined>(undefined)
-  useEffect(() => {
-    const shown = kqm.state.type === 'done' ? kqm.state : kqmEarly
-    if (!shown) return
-    if (shown.startTime !== undefined) {
-      if (revealedRun.current === shown.startTime) return
-      revealedRun.current = shown.startTime
-    }
+  const revealKqm = useKqmReveal(kqm.state, () => {
     rotationOpen.set(false)
     if (mode === 'kqm')
       requestAnimationFrame(() =>
@@ -585,7 +581,7 @@ export default function TeamBuildWorkspace({
           block: 'start',
         })
       )
-  }, [kqm.state, kqmEarly, mode, teamId, rotationOpen])
+  })
   // (as the versions list decides; `team` holds what it reads: settings, rotation and enemy)
   const kqmBaseStale = useMemo(
     () => !!kqmResult && !kqmRunCurrent(database, teamId, kqmResult),
@@ -847,6 +843,7 @@ export default function TeamBuildWorkspace({
   /** A rotation a search found made the tab's own, its first rotation and its builds with it */
   const takeFound = useCallback(
     async ({ rotation, saved, withBuilds }: UsedRotation) => {
+      revealKqm(mode === 'kqm' && withBuilds)
       const undo = await applyFoundRotation({
         database,
         gender,
@@ -856,18 +853,30 @@ export default function TeamBuildWorkspace({
         rotation,
         saved,
         run: withBuilds ? rotation.run : undefined,
+        attackStates: attackStatesNow.current,
         adoptTeamRun: adopt,
       })
-      if (!undo) return false
+      if (!undo) {
+        revealKqm(false)
+        return false
+      }
+      const { run } = rotation
+      const dps = formatRateFull(rotation.dps, 1)
       showUndoToast({
         message: withBuilds
           ? t('teamOpt.search.usedWithBuilds', 'Rotation and its builds in use')
           : t('teamOpt.search.usedAlone', 'Rotation in use'),
         detail: withBuilds
-          ? t('teamOpt.search.usedDps', {
-              defaultValue: '{{dps}} DPS, as the search listed it.',
-              dps: formatRateFull(rotation.dps, 1),
-            })
+          ? run?.tab === 'kqm' && run.isUnfinished
+            ? t('teamOpt.search.usedQuick', {
+                defaultValue:
+                  '{{dps}} DPS, as the search listed it. The tab now looks for better builds.',
+                dps,
+              })
+            : t('teamOpt.search.usedDps', {
+                defaultValue: '{{dps}} DPS, as the search listed it.',
+                dps,
+              })
           : t(
               'teamOpt.search.usedGenerate',
               'Generate builds to see its DPS with your settings as they are now.'
@@ -876,7 +885,7 @@ export default function TeamBuildWorkspace({
       })
       return true
     },
-    [database, gender, namesI18n, teamId, mode, adopt, t]
+    [database, gender, namesI18n, teamId, mode, adopt, revealKqm, t]
   )
   const searchButton = useCallback<SearchButton>(
     ({ text, names, setText, setRotation, setTiming, saved, close }) => (
@@ -1187,6 +1196,7 @@ export default function TeamBuildWorkspace({
   const kqmStartedHere = useRef<boolean>()
   const startKqmRun = () => {
     kqmStartedHere.current = true
+    revealKqm()
     kqm.run(savedKqmSettings(database.teams.get(teamId)?.teamOpt), enemyStates)
   }
   // (what the last run did, for "Try again")
@@ -1495,7 +1505,7 @@ export default function TeamBuildWorkspace({
                     {...searchInput}
                     text={writtenRotation}
                     names={memberNames}
-                    disabled={running}
+                    disabled={running && !kqmFinishing}
                     onTiming={timingSetting.setTiming}
                     onUse={takeFound}
                     onWrite={writer.openRotation}

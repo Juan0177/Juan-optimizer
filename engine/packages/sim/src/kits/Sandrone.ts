@@ -2,6 +2,7 @@ import type { RotationAction } from '../parse'
 import type { ActionResult, SimContext } from '../types'
 import { defineKit } from '../types'
 import {
+  inRadiance,
   KQMSIM,
   type NormalHit,
   normalString,
@@ -581,6 +582,14 @@ export const kit = defineKit({
     settleDecode(s, ctx.now)
     s.onField = false
     s.action++
+  },
+  onBeforeHit(ctx, _s: SandroneState, hit) {
+    inRadiance(
+      hit,
+      'Sandrone',
+      'a0StellarRadianceSc',
+      ctx.radiance === 'conduct' ? 'on' : ctx.radiance === 'swirl' ? 'ss' : ''
+    )
   },
   // C4: her Stellar-Conduct / Stellar Swirl DMG calls a coordinated Prismatic Resonance Cannon
   // (15 frames later, once per 4 s on her clock), counted as that Stellar Glimmer DMG

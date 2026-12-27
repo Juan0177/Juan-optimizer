@@ -1,23 +1,14 @@
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
-import { artifactDefIcon, weaponAsset } from '@genshin-optimizer/gi/assets'
-import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import type {
-  KqmCardData,
-  KqmCardDetails,
-  KqmMemberStats,
-} from '@genshin-optimizer/gi/ui'
+import type { KqmMemberStats } from '@genshin-optimizer/gi/ui'
 import {
   BETA_KEYS,
-  BETA_LABEL,
   currentRelease,
-  kqmCardFace,
   kqmOutOfCombatStats,
   statName,
 } from '@genshin-optimizer/gi/ui'
 import type { TFunction } from 'i18next'
-import { formatRateFull, localizeDecimal, secondsText } from './format'
 
 /*
  * The KQM sheet's data (KQM Theorycrafting's Share → Team card), shared with KQM Compare's card:
@@ -71,22 +62,17 @@ export const kqmStandardNote = (
         talents: `${talents}/${talents}/${talents}`,
       })
 
-/** A member of the sheet, as a KQM result has it */
-export interface KqmTeamCardMember {
-  key: CharacterKey
-  constellation: number
-  /** Its build; absent: no weapon or sets shown */
-  build?: KqmBuild
-  /** Damage per rotation */
-  damage: number
-  /** The Energy Recharge its build reaches (%); absent: 100% */
-  er?: number
-  /** Its share of the rotation's field time (%), as the ER calculator has it */
-  fieldTime?: number
-  /** Its field time (s) as the run played the rotation; given: shown instead of `fieldTime`'s */
-  playedField?: number
-  /** Its build's stats out of combat (`kqmOutOfCombatStats`); given: the detailed sheet's block */
-  stats?: KqmMemberStats
+/**
+ * A member's block on the detailed sheet, under its weapon and sets: its artifacts' main stats and
+ * its stats out of combat, as written (the site's language)
+ */
+export interface KqmCardDetails {
+  mainsTitle: string
+  statsTitle: string
+  /** sands, goblet, circlet: the slot's name and its main stat */
+  mains: { slot: string; stat: string }[]
+  /** HP … the element's DMG Bonus; `was`: A's value where it differs (drawn "was → value") */
+  stats: { label: string; value: string; was?: string }[]
 }
 
 /** Which sheet the KQM cards draw: the usual one, or with each member's stats */
@@ -228,129 +214,3 @@ export function kqmCardDetails(
 
 export const ER_NOTE =
   "Out-of-combat stats: no conditional effects or teammates. The ER in the table is the rotation's."
-/**
- * A member whose Energy Recharge out of combat (its stats, when given) is not the table's, as the
- * table writes it (whole percent)
- */
-const erDiffers = (m: KqmTeamCardMember) => {
-  const er = m.stats?.stats.find((s) => s.key === 'enerRech_')?.value
-  return er !== undefined && Math.round(er * 100) !== Math.round(m.er ?? 100)
-}
-
-/** The KQM sheet's data: names, icons, figures as the sheet writes them */
-export function kqmTeamCardData({
-  t,
-  gender,
-  name,
-  members,
-  total,
-  rotationTime,
-  rotation,
-  enemy,
-  infusions,
-  notes,
-  beta,
-  siteName,
-  locale,
-}: {
-  /** Loaded for `page_team`, `charNames_gen`, `weaponNames_gen` and `artifactNames_gen` */
-  t: TFunction
-  gender: GenderKey
-  name: string
-  members: KqmTeamCardMember[]
-  /** The team's damage per rotation */
-  total: number
-  /** Seconds per rotation, when known */
-  rotationTime?: number
-  /** The written rotation, its members' turns apart */
-  rotation: string[]
-  /** The enemy, as one line (`enemyDetails`); absent: no row */
-  enemy?: string
-  /** The members' infusions, as one line (`infusionsText`); absent: no row */
-  infusions?: string
-  notes: string
-  /** It shows unreleased content */
-  beta: boolean
-  siteName: string
-  /** The language the numbers are written in (default: English) */
-  locale?: string
-}): KqmCardData {
-  const charName = (ck: CharacterKey) =>
-    t(`charNames_gen:${charKeyToLocGenderedCharKey(ck, gender)}`)
-  return {
-    name,
-    locale,
-    members: members.map((m) => ({
-      ...kqmCardFace(m.key, gender),
-      name: charName(m.key),
-      constellation: m.constellation,
-      weapon: m.build
-        ? {
-            name: t(`weaponNames_gen:${m.build.weapon.key}`),
-            refinement: m.build.weapon.refinement,
-            icon: weaponAsset(m.build.weapon.key, true),
-          }
-        : { name: '–', refinement: 0 },
-      sets: Object.keys(m.build?.sets ?? {}).map((key) => ({
-        name: t(`artifactNames_gen:${key}`),
-        icon: artifactDefIcon(key as never),
-      })),
-      damage: formatRateFull(m.damage, undefined, locale),
-      share: total > 0 ? m.damage / total : 0,
-      // (field time: as the run played the rotation; a result saved before it was kept: the ER
-      // calculator's, from the rotation or as typed)
-      field:
-        m.playedField !== undefined
-          ? secondsText(m.playedField.toFixed(1), locale)
-          : rotationTime && m.fieldTime !== undefined
-            ? secondsText(
-                ((m.fieldTime / 100) * rotationTime).toFixed(1),
-                locale
-              )
-            : undefined,
-      er: `${Math.round(m.er ?? 100)}%`,
-      // (the detailed sheet only: the usual one stays as it was)
-      ...(m.stats ? { details: kqmCardDetails(t, m.stats, locale) } : {}),
-    })),
-    total: formatRateFull(total, undefined, locale),
-    dps: rotationTime ? formatRateFull(total, rotationTime, locale) : undefined,
-    seconds: rotationTime
-      ? t('page_team:teamOpt.kqm.share.seconds', {
-          defaultValue: '{{seconds}}s rotation',
-          seconds: localizeDecimal(`${rotationTime}`, locale),
-        })
-      : undefined,
-    // (the themed sheets' figure: the rotation's length alone)
-    length: rotationTime
-      ? secondsText(localizeDecimal(`${rotationTime}`, locale), locale)
-      : undefined,
-    rotation,
-    ...(enemy ? { enemy } : {}),
-    ...(infusions ? { infusions } : {}),
-    // (the detailed sheet: its ER out of combat not the table's (the rotation's), said under)
-    notes: members.some(erDiffers)
-      ? `${notes}\n${t('page_team:teamOpt.card.erNote', ER_NOTE)}`
-      : notes,
-    beta: beta ? BETA_LABEL : undefined,
-    labels: {
-      team: t('page_team:teamOpt.kqm.share.colTeam', 'Team'),
-      damage: t('page_team:teamOpt.kqm.share.colDamage', 'Damage'),
-      dist: t('page_team:teamOpt.kqm.share.colShare', 'Share'),
-      field: t('page_team:teamOpt.kqm.share.colField', 'Field'),
-      er: 'ER',
-      total: t('page_team:teamOpt.kqm.share.total', 'Total'),
-      dpr: 'DPR',
-      dps: 'DPS',
-      rotation: t('page_team:teamOpt.kqm.share.rotation', 'Rotation'),
-      enemy: t('page_team:teamOpt.kqm.share.enemy', 'Enemy'),
-      infusion: t('page_team:teamOpt.kqm.share.infusion', 'Infusion'),
-      notes: t('page_team:teamOpt.kqm.share.notes', 'Notes'),
-      siteName,
-      member: t('page_team:teamOpt.kqm.share.colMember', 'Member'),
-      weapon: t('page_team:teamOpt.kqm.share.colWeapon', 'Weapon'),
-      sets: t('page_team:teamOpt.kqm.share.colSets', 'Artifacts'),
-      teamDps: t('page_team:teamOpt.kqm.share.teamDps', 'Team DPS'),
-      perRotation: t('page_team:teamOpt.kqm.share.perRotation', 'Per rotation'),
-    },
-  }
-}
