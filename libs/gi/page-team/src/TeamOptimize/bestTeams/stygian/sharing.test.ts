@@ -39,6 +39,11 @@ describe('timedTeam', () => {
     expect(timedTeam(row({}), [], [], false).characters).toEqual(['Traveler'])
   })
 
+  it('is not marked for Bursts that are only late', () => {
+    const late = row({ erShort: ['TravelerGeo'], uncharged: [] })
+    expect(timedTeam(late, [], [], false).erShort).toBe(false)
+  })
+
   it('has the main, the pieces of the real builds and the times', () => {
     const members: CharacterKey[] = ['Yelan', 'HuTao', 'Xingqiu']
     expect(
@@ -50,6 +55,7 @@ describe('timedTeam', () => {
             HuTao: { weaponId: 'w2', artifactIds: ['a3'] },
           },
           erShort: ['HuTao'],
+          uncharged: ['HuTao'],
           result: {
             energyRecharge: {
               HuTao: { value: 100, minimum: 200, target: 200 },

@@ -412,7 +412,8 @@ describe('a boss’s row', () => {
     const found = three()
     found[0] = trioRow(SHELL, 92, {
       row: teamRow(TEAMS[SHELL]!, {
-        erShort: ['Yelan'],
+        erShort: ['Yelan', 'Xingqiu'],
+        uncharged: ['Yelan'],
         rotation: {
           text: TEXT,
           opener: '',
@@ -426,7 +427,26 @@ describe('a boss’s row', () => {
     expect(
       rowAt(0).getByText('Yelan is below the Energy Recharge needed')
     ).toBeTruthy()
+    // (only a little short)
+    expect(rowAt(0).getByText('Xingqiu: some Bursts late')).toBeTruthy()
     expect(rowAt(1).getByText('ready rotation')).toBeTruthy()
+  })
+
+  it('shows the first rotation of KQM’s guides it begins with', () => {
+    const found = three()
+    found[0] = trioRow(SHELL, 92, {
+      row: teamRow(TEAMS[SHELL]!, {
+        rotation: {
+          text: TEXT,
+          opener: `Yelan E -> ${TEXT}`,
+          kind: 'library',
+          first: { start: { text: 'Yelan E', guide: 'yelan' } },
+        } as BestTeamRow['rotation'],
+      }),
+    })
+    show(<Trio rows={found} total={335} running={false} />)
+    expect(rowAt(0).getByText('First rotation: Yelan E')).toBeTruthy()
+    expect(rowAt(1).queryByText(/First rotation/)).toBeNull()
   })
 
   it('says who skips the Bursts they have no Energy for', () => {

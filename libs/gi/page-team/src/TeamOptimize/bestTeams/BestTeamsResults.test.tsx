@@ -182,8 +182,33 @@ describe('the results', () => {
     expect(link.textContent).toContain('KQM database · someone')
   })
 
+  it('links a rotation of Prydwen to its page', async () => {
+    const url = 'https://www.prydwen.gg/genshin-impact/characters/hu-tao'
+    findBestTeams.mockResolvedValue(
+      outcome({
+        rows: [
+          row({
+            rotation: {
+              text: TEXT,
+              opener: '',
+              kind: 'library',
+              source: { name: 'Prydwen', url, author: '' },
+            },
+          }),
+        ],
+      })
+    )
+    await open()
+    await search()
+    fireEvent.click(button('Details'))
+    const link = await within(rows()[0]!).findByRole('link')
+    expect(link.getAttribute('href')).toBe(url)
+    expect(link.textContent).toBe('Prydwen')
+  })
+
   it.each([
     'http://db.kqm.gg/db/a',
+    'https://www.prydwen.gg.evil.example/a',
     'https://db.kqm.gg.evil.example/db/a',
     'https://db.kqm.gg@evil.example/db/a',
     'javascript:alert(1)',

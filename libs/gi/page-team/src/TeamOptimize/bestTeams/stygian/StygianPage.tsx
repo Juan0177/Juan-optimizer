@@ -14,6 +14,7 @@ import {
   saveKeepingResult,
 } from '../keptResult'
 import { usePrefs } from '../useChoice'
+import { ExplainedTag } from './HpOverDpsTag'
 import { StygianTeams } from './StygianTeams'
 import type { ThreeOutcome } from './types'
 import { NO_TEAM, threeMade, useThreeTeams } from './useThreeTeams'
@@ -98,6 +99,12 @@ export function StygianContent({
         title={
           <>
             {t('bestTeams.stygian.mode')}
+            <Box component="span" sx={{ alignSelf: 'center', display: 'flex' }}>
+              <ExplainedTag
+                label={t('bestTeams.stygian.experimental')}
+                tip={t('bestTeams.stygian.experimentalTip')}
+              />
+            </Box>
             <Box component="span" sx={{ alignSelf: 'center', display: 'flex' }}>
               <InfoTooltipInline title={t('bestTeams.stygian.titleTip')} />
             </Box>

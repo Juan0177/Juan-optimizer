@@ -109,17 +109,19 @@ async function both(members: CharacterKey[]) {
 describe('a Burst with no Energy for it is left out', () => {
   it('every other rotation, by who cannot charge it, and saved so', async () => {
     const { database, every, skipping } = await both([
-      'KamisatoAyaka',
-      'Bennett',
-      'Citlali',
-      'Escoffier',
+      'Nahida',
+      'Beidou',
+      'Xingqiu',
+      'Yelan',
     ])
-    expect(every.row.erShort).toEqual(['Bennett'])
+    expect(every.row.erShort).toContain('Beidou')
     expect(every.row.skipped).toBeUndefined()
     const { row, team } = skipping
-    expect(row.skipped).toEqual({ every: { Bennett: 2 }, late: [] })
-    expect(row.erShort).toEqual([])
-    expect(kqmBurstEvery(team.teamOpt.kqm)).toMatchObject({ Bennett: 2 })
+    // (the others are short of a moment's wait)
+    expect(row.erShort).toContain('Nahida')
+    expect(row.skipped).toEqual({ every: { Beidou: 2 }, late: [] })
+    expect(farShort(row)).toBe(false)
+    expect(kqmBurstEvery(team.teamOpt.kqm)).toMatchObject({ Beidou: 2 })
     expect(row.dps).toBeLessThan(every.row.dps)
     expect(skipping.seconds).toBeGreaterThan(every.seconds)
 
@@ -131,37 +133,40 @@ describe('a Burst with no Energy for it is left out', () => {
       enemy: neutralEnemy('fearless', true),
     })
     const saved = database.teams.get(teamId)!
-    expect(kqmBurstEvery(saved.teamOpt!.kqm)).toMatchObject({ Bennett: 2 })
+    expect(kqmBurstEvery(saved.teamOpt!.kqm)).toMatchObject({ Beidou: 2 })
     expect(saved.description).toContain('skipEvery')
   })
 
   it('only the first one, by who can charge the others', async () => {
+    const { every, skipping } = await both([
+      'KamisatoAyaka',
+      'Bennett',
+      'Citlali',
+      'Escoffier',
+    ])
+    const { row, fight } = skipping
+    expect(row.skipped).toEqual({ every: {}, late: ['Bennett'] })
+    expect(farShort(row)).toBe(false)
+    // (the fight opens with two rotations: his is out of both, the others' of the first alone)
+    const second = fight.opening!.seconds - every.fight.opening!.seconds
+    expect(second / row.seconds).toBeGreaterThan(0.85)
+    expect(second / row.seconds).toBeLessThan(1.15)
+    expect(skipping.bursts('Bennett')).toBe(0)
+    expect(every.bursts('Escoffier')).toBe(0)
+    expect(skipping.bursts('Escoffier')).toBeGreaterThan(0)
+  })
+
+  it('none, by who has most of the Energy', async () => {
     const { every, skipping } = await both([
       'Gaming',
       'Xianyun',
       'Bennett',
       'Furina',
     ])
-    const { row, fight } = skipping
-    expect(farShort(every.row)).toBe(true)
-    expect(row.skipped).toEqual({ every: { Furina: 2 }, late: ['Xianyun'] })
-    // (a moment's wait at most is asked of anyone)
-    expect(farShort(row)).toBe(false)
-    // (the fight opens with two rotations: hers is out of both, Bennett's of the first alone)
-    const second = fight.opening!.seconds - every.fight.opening!.seconds
-    expect(second / row.seconds).toBeGreaterThan(0.85)
-    expect(second / row.seconds).toBeLessThan(1.15)
-    expect(skipping.bursts('Xianyun')).toBe(0)
-    expect(skipping.bursts('Furina')).toBe(0)
-    expect(every.bursts('Bennett')).toBe(0)
-    expect(skipping.bursts('Bennett')).toBeGreaterThan(0)
-  })
-
-  it('none, for a moment’s wait', async () => {
-    const { skipping } = await both(['Nahida', 'Beidou', 'Xingqiu', 'Yelan'])
     const { row } = skipping
-    expect(row.erShort).toContain('Nahida')
-    expect(row.skipped?.every.Nahida).toBeUndefined()
+    expect(row.erShort).toEqual(['Xianyun', 'Bennett', 'Furina'])
+    expect(row.skipped).toBeUndefined()
     expect(farShort(row)).toBe(false)
+    expect(skipping.seconds).toBeCloseTo(every.seconds, 6)
   })
 })

@@ -37,6 +37,10 @@ beforeEach(() => {
   localStorage.clear()
 })
 
+/** The estimates made before the first full run */
+const shortsBeforeFull = (run: Parameters<typeof linesOf>[0]) =>
+  linesOf(run).findIndex((l) => l.startsWith('full'))
+
 describe('how it ends', () => {
   it('no known time for any team: the search ends', async () => {
     const none: Times = [undefined, undefined, undefined]
@@ -564,8 +568,10 @@ describe('how it ends', () => {
     const { args, run } = searching(world, { bosses })
     const out = await findThreeTeams({ ...args, ...slowRuns(run, 10) })
     // (120 s left for the estimates)
-    expect(shortsOf(run)).toHaveLength(estimates)
-    expect(out.budgetCut).toBe(true)
+    expect(shortsBeforeFull(run)).toBe(estimates)
+    // (they took less: what is left goes to the others, and none is left out)
+    expect(shortsOf(run)).toHaveLength(world.length)
+    expect(out.budgetCut).toBe(false)
   })
 
   it('leaves the time the full runs’ timing takes', async () => {
@@ -591,7 +597,7 @@ describe('how it ends', () => {
     })
     // 480 less six full runs of 12 s and their timing of 40: 168 s, the seed's four of 42 each
     // (408 s without the timing: more would be made)
-    expect(shortsOf(run)).toHaveLength(4)
+    expect(shortsBeforeFull(run)).toBe(4)
   })
 
   it('the user’s database is not written', async () => {

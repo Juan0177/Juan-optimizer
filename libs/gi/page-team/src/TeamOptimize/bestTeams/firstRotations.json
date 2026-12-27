@@ -1,0 +1,923 @@
+[
+  {
+    "members": ["Beidou", "Sucrose", "Xingqiu", "Ororon"],
+    "start": "Beidou E",
+    "guide": "xingqiu"
+  },
+  {
+    "members": ["Bennett", "Emilie", "Furina", "Xiangling"],
+    "start": "Bennett E -> Emilie E",
+    "guide": "emilie"
+  },
+  {
+    "members": ["Bennett", "Illuga", "Dahlia", "Ningguang"],
+    "start": "Bennett E",
+    "guide": "illuga"
+  },
+  {
+    "members": ["Bennett", "Kachina", "Navia", "Xiangling"],
+    "start": "Bennett E",
+    "guide": "navia"
+  },
+  {
+    "members": ["Bennett", "Xilonen", "Navia", "Xiangling"],
+    "start": "Bennett E",
+    "guide": "xilonen"
+  },
+  {
+    "members": ["Cyno", "Chevreuse", "Mavuika", "Ororon"],
+    "start": "Cyno E",
+    "guide": "ororon"
+  },
+  {
+    "members": ["Cyno", "Nahida", "Emilie", "Thoma"],
+    "start": "Cyno E",
+    "guide": "emilie"
+  },
+  {
+    "members": ["Cyno", "Xilonen", "Furina", "Nahida"],
+    "start": "Cyno E",
+    "guide": "xilonen"
+  },
+  {
+    "members": ["Dehya", "Furina", "Xianyun", "Bennett"],
+    "start": "Dehya E",
+    "guide": "dehya"
+  },
+  {
+    "members": ["Dehya", "Xianyun", "Bennett", "Citlali"],
+    "start": "Dehya E",
+    "guide": "dehya"
+  },
+  {
+    "members": ["Emilie", "Bennett", "Rosaria", "Kaeya"],
+    "start": "Emilie E",
+    "guide": "kaeya"
+  },
+  {
+    "members": ["Emilie", "Dehya", "Bennett", "Kinich"],
+    "start": "Emilie E",
+    "guide": "emilie"
+  },
+  {
+    "members": ["Emilie", "TravelerPyro", "Bennett", "Kinich"],
+    "start": "Emilie E",
+    "guide": "emilie"
+  },
+  {
+    "members": ["Emilie", "Zhongli", "Chiori", "Bennett"],
+    "start": "Emilie E",
+    "guide": "emilie"
+  },
+  {
+    "members": ["Fischl", "Barbara", "TravelerDendro", "Durin"],
+    "start": "Fischl E",
+    "guide": "durin"
+  },
+  {
+    "members": ["Fischl", "Bennett", "Chevreuse", "Yanfei"],
+    "start": "Fischl CA",
+    "guide": "yanfei"
+  },
+  {
+    "members": ["Fischl", "Bennett", "Chevreuse", "Yoimiya"],
+    "start": "Fischl E",
+    "guide": "yoimiya"
+  },
+  {
+    "members": ["Fischl", "Bennett", "Rosaria", "Freminet"],
+    "start": "Fischl E",
+    "guide": "freminet"
+  },
+  {
+    "members": ["Fischl", "Chevreuse", "Bennett", "Yoimiya"],
+    "start": "Fischl CA",
+    "guide": "chevreuse"
+  },
+  {
+    "members": ["Fischl", "Chevreuse", "Durin", "Klee"],
+    "start": "Fischl E",
+    "guide": "durin"
+  },
+  {
+    "members": ["Fischl", "Chevreuse", "Durin", "Varesa"],
+    "start": "Fischl E",
+    "guide": "durin"
+  },
+  {
+    "members": ["Fischl", "Dehya", "Bennett", "Chevreuse"],
+    "start": "Fischl E",
+    "guide": "dehya"
+  },
+  {
+    "members": ["Fischl", "Furina", "Bennett", "Durin"],
+    "start": "Fischl E",
+    "guide": "durin"
+  },
+  {
+    "members": ["Fischl", "Furina", "Bennett", "Klee"],
+    "start": "Fischl E",
+    "guide": "klee"
+  },
+  {
+    "members": ["Fischl", "Furina", "Escoffier", "Freminet"],
+    "start": "Fischl E",
+    "guide": "freminet"
+  },
+  {
+    "members": ["Fischl", "Furina", "Mika", "Freminet"],
+    "start": "Fischl E",
+    "guide": "freminet"
+  },
+  {
+    "members": ["Fischl", "Furina", "Xianyun", "Freminet"],
+    "start": "Fischl E",
+    "guide": "freminet"
+  },
+  {
+    "members": ["Fischl", "Illuga", "Bennett", "Ningguang"],
+    "start": "Fischl E",
+    "guide": "illuga"
+  },
+  {
+    "members": ["Fischl", "Ineffa", "Columbina", "Klee"],
+    "start": "Fischl E",
+    "guide": "klee"
+  },
+  {
+    "members": ["Fischl", "Sucrose", "Kirara", "Sethos"],
+    "start": "Fischl CA",
+    "guide": "sethos"
+  },
+  {
+    "members": ["Fischl", "Xilonen", "Nahida", "Clorinde"],
+    "start": "Fischl E",
+    "guide": "xilonen"
+  },
+  {
+    "members": ["Fischl", "Xilonen", "Nahida", "Keqing"],
+    "start": "Fischl CA",
+    "guide": "keqing"
+  },
+  {
+    "members": ["Fischl", "Xilonen", "Navia", "Bennett"],
+    "start": "Fischl E",
+    "guide": "xilonen"
+  },
+  {
+    "members": ["Fischl", "Xilonen", "YunJin", "Clorinde"],
+    "start": "Fischl Q",
+    "guide": "yunjin"
+  },
+  {
+    "members": ["Fischl", "Xingqiu", "Bennett", "Durin"],
+    "start": "Fischl E",
+    "guide": "durin"
+  },
+  {
+    "members": ["Fischl", "Xingqiu", "Bennett", "Klee"],
+    "start": "Fischl E",
+    "guide": "klee"
+  },
+  {
+    "members": ["Fischl", "Xingqiu", "Diona", "Freminet"],
+    "start": "Fischl E",
+    "guide": "diona"
+  },
+  {
+    "members": ["Fischl", "Xingqiu", "Durin", "LanYan"],
+    "start": "Fischl E",
+    "guide": "durin"
+  },
+  {
+    "members": ["Fischl", "Xingqiu", "Durin", "Sucrose"],
+    "start": "Fischl E",
+    "guide": "durin"
+  },
+  {
+    "members": ["Fischl", "Xingqiu", "Layla", "Freminet"],
+    "start": "Fischl E",
+    "guide": "freminet"
+  },
+  {
+    "members": ["Fischl", "Xingqiu", "Mika", "Freminet"],
+    "start": "Fischl E",
+    "guide": "freminet"
+  },
+  {
+    "members": ["Furina", "KaedeharaKazuha", "SangonomiyaKokomi", "Yelan"],
+    "start": "Furina E D",
+    "guide": "kokomi"
+  },
+  {
+    "members": ["Furina", "Xilonen", "Xingqiu", "Yelan"],
+    "start": "Furina E D",
+    "guide": "xingqiu"
+  },
+  {
+    "members": ["Gaming", "Diona", "Bennett", "Rosaria"],
+    "start": "Gaming E P",
+    "guide": "diona"
+  },
+  {
+    "members": ["Gaming", "Iansan", "Bennett", "Rosaria"],
+    "start": "Gaming E P",
+    "guide": "gaming"
+  },
+  {
+    "members": ["Ganyu", "KaedeharaKazuha", "Layla", "Shenhe"],
+    "start": "Ganyu E",
+    "guide": "layla"
+  },
+  {
+    "members": ["KamisatoAyaka", "KaedeharaKazuha", "Layla", "Mona"],
+    "start": "KamisatoAyaka D",
+    "guide": "layla"
+  },
+  {
+    "members": [
+      "KamisatoAyaka",
+      "KaedeharaKazuha",
+      "Rosaria",
+      "SangonomiyaKokomi"
+    ],
+    "start": "KamisatoAyaka D",
+    "guide": "rosaria"
+  },
+  {
+    "members": ["KamisatoAyaka", "KaedeharaKazuha", "Shenhe", "Charlotte"],
+    "start": "KamisatoAyaka D",
+    "guide": "charlotte"
+  },
+  {
+    "members": ["KamisatoAyaka", "KaedeharaKazuha", "Shenhe", "Layla"],
+    "start": "KamisatoAyaka D",
+    "guide": "layla"
+  },
+  {
+    "members": ["KamisatoAyaka", "KaedeharaKazuha", "Shenhe", "Mona"],
+    "start": "KamisatoAyaka D",
+    "guide": "ayaka"
+  },
+  {
+    "members": [
+      "KamisatoAyaka",
+      "KaedeharaKazuha",
+      "Shenhe",
+      "SangonomiyaKokomi"
+    ],
+    "start": "KamisatoAyaka D",
+    "guide": "ayaka"
+  },
+  {
+    "members": ["KamisatoAyaka", "Lynette", "Shenhe", "SangonomiyaKokomi"],
+    "start": "KamisatoAyaka D",
+    "guide": "lynette"
+  },
+  {
+    "members": ["KamisatoAyaka", "Venti", "Furina", "Charlotte"],
+    "start": "KamisatoAyaka D",
+    "guide": "charlotte"
+  },
+  {
+    "members": ["Keqing", "Chevreuse", "Fischl", "Xiangling"],
+    "start": "Keqing E",
+    "guide": "keqing"
+  },
+  {
+    "members": ["Keqing", "Chevreuse", "Xiangling", "KujouSara"],
+    "start": "Keqing E",
+    "guide": "keqing"
+  },
+  {
+    "members": ["Keqing", "LanYan", "Nahida", "Fischl"],
+    "start": "Keqing E",
+    "guide": "nahida"
+  },
+  {
+    "members": ["Keqing", "Nahida", "KaedeharaKazuha", "Fischl"],
+    "start": "Keqing E",
+    "guide": "keqing"
+  },
+  {
+    "members": ["Klee", "Xilonen", "Furina", "Albedo"],
+    "start": "Klee N1",
+    "guide": "albedo"
+  },
+  {
+    "members": ["Klee", "Xilonen", "Furina", "Nicole"],
+    "start": "Klee N1",
+    "guide": "nicole"
+  },
+  {
+    "members": ["KujouSara", "Xilonen", "Nahida", "Clorinde"],
+    "start": "KujouSara E CA",
+    "guide": "nahida"
+  },
+  {
+    "members": ["KujouSara", "Xilonen", "Nahida", "Keqing"],
+    "start": "KujouSara E CA",
+    "guide": "keqing"
+  },
+  {
+    "members": ["Lauma", "Columbina", "Ineffa", "Aino"],
+    "start": "Lauma N1",
+    "guide": "columbina"
+  },
+  {
+    "members": ["Lauma", "Columbina", "Ineffa", "KamisatoAyato"],
+    "start": "Lauma N1",
+    "guide": "columbina"
+  },
+  {
+    "members": ["Lauma", "Columbina", "Ineffa", "Mona"],
+    "start": "Lauma N1",
+    "guide": "columbina"
+  },
+  {
+    "members": ["Lauma", "Columbina", "Ineffa", "Nilou"],
+    "start": "Lauma N1",
+    "guide": "nilou"
+  },
+  {
+    "members": ["Lauma", "Columbina", "KukiShinobu", "Aino"],
+    "start": "Lauma N1",
+    "guide": "columbina"
+  },
+  {
+    "members": ["Lauma", "Columbina", "Nilou", "Nefer"],
+    "start": "Lauma N1",
+    "guide": "nilou"
+  },
+  {
+    "members": ["Lauma", "Columbina", "Nilou", "Sucrose"],
+    "start": "Lauma N1",
+    "guide": "nilou"
+  },
+  {
+    "members": ["Lauma", "Neuvillette", "Furina", "Ineffa"],
+    "start": "Lauma N1",
+    "guide": "lauma"
+  },
+  {
+    "members": ["Lauma", "Neuvillette", "Furina", "KukiShinobu"],
+    "start": "Lauma N1",
+    "guide": "lauma"
+  },
+  {
+    "members": ["Lauma", "Nilou", "Candace", "Yaoyao"],
+    "start": "Lauma N1",
+    "guide": "candace"
+  },
+  {
+    "members": ["Lauma", "Nilou", "Xingqiu", "Kaveh"],
+    "start": "Lauma N1",
+    "guide": "lauma"
+  },
+  {
+    "members": ["Lauma", "Nilou", "Yaoyao", "Columbina"],
+    "start": "Lauma N1",
+    "guide": "columbina"
+  },
+  {
+    "members": ["Linnea", "Furina", "Columbina", "Navia"],
+    "start": "Linnea E",
+    "guide": "linnea"
+  },
+  {
+    "members": ["Lisa", "Baizhu", "Fischl", "Tighnari"],
+    "start": "Lisa tE",
+    "guide": "baizhu"
+  },
+  {
+    "members": ["Lisa", "KaedeharaKazuha", "Fischl", "Kirara"],
+    "start": "Lisa tE",
+    "guide": "kazuha"
+  },
+  {
+    "members": ["Lisa", "Venti", "Fischl", "Kirara"],
+    "start": "Lisa tE",
+    "guide": "venti"
+  },
+  {
+    "members": ["Lisa", "Yaoyao", "KaedeharaKazuha", "Fischl"],
+    "start": "Lisa tE",
+    "guide": "kazuha"
+  },
+  {
+    "members": ["Lyney", "KaedeharaKazuha", "Dehya", "Bennett"],
+    "start": "Lyney CA",
+    "guide": "dehya"
+  },
+  {
+    "members": ["Lyney", "KaedeharaKazuha", "Yanfei", "Bennett"],
+    "start": "Lyney E",
+    "guide": "yanfei"
+  },
+  {
+    "members": ["Lyney", "Xilonen", "Bennett", "LanYan"],
+    "start": "Lyney CA",
+    "guide": "lan-yan"
+  },
+  {
+    "members": ["Mavuika", "Bennett", "Iansan", "Rosaria"],
+    "start": "Mavuika tE",
+    "guide": "mavuika"
+  },
+  {
+    "members": ["Mavuika", "Kachina", "Bennett", "Rosaria"],
+    "start": "Mavuika tE",
+    "guide": "mavuika"
+  },
+  {
+    "members": ["Mavuika", "Ororon", "Chevreuse", "Bennett"],
+    "start": "Mavuika tE",
+    "guide": "chevreuse"
+  },
+  {
+    "members": ["Mavuika", "Ororon", "Chevreuse", "Iansan"],
+    "start": "Mavuika tE",
+    "guide": "mavuika"
+  },
+  {
+    "members": ["Mualani", "Chiori", "Kachina", "Dehya"],
+    "start": "Mualani N1",
+    "guide": "kachina"
+  },
+  {
+    "members": ["Mualani", "Xilonen", "Emilie", "Dehya"],
+    "start": "Mualani N1",
+    "guide": "dehya"
+  },
+  {
+    "members": ["Mualani", "Xilonen", "Sucrose", "Dehya"],
+    "start": "Mualani N1",
+    "guide": "mualani"
+  },
+  {
+    "members": ["Nahida", "Columbina", "Nilou", "Lauma"],
+    "start": "Nahida N1",
+    "guide": "nilou"
+  },
+  {
+    "members": ["Nahida", "KaedeharaKazuha", "Fischl", "Keqing"],
+    "start": "Nahida E Q -> KaedeharaKazuha tE P Q",
+    "guide": "nahida"
+  },
+  {
+    "members": ["Nahida", "Nilou", "SangonomiyaKokomi", "Xingqiu"],
+    "start": "Nahida E",
+    "guide": "kokomi"
+  },
+  {
+    "members": ["Nahida", "Nilou", "SangonomiyaKokomi", "Yelan"],
+    "start": "Nahida E",
+    "guide": "kokomi"
+  },
+  {
+    "members": ["Nahida", "YaeMiko", "Ineffa", "Tighnari"],
+    "start": "Nahida N1",
+    "guide": "ineffa"
+  },
+  {
+    "members": ["Nefer", "Aino", "Nahida", "Lauma"],
+    "start": "Nefer E",
+    "guide": "lauma"
+  },
+  {
+    "members": ["Nefer", "Columbina", "KukiShinobu", "Lauma"],
+    "start": "Nefer E",
+    "guide": "columbina"
+  },
+  {
+    "members": ["Nefer", "Columbina", "Lauma", "Zhongli"],
+    "start": "Nefer E",
+    "guide": "columbina"
+  },
+  {
+    "members": ["Nefer", "Columbina", "Linnea", "Lauma"],
+    "start": "Nefer N1",
+    "guide": "linnea"
+  },
+  {
+    "members": ["Nefer", "Columbina", "Nahida", "Lauma"],
+    "start": "Nefer E",
+    "guide": "columbina"
+  },
+  {
+    "members": ["Nefer", "Columbina", "Sucrose", "Lauma"],
+    "start": "Nefer E",
+    "guide": "columbina"
+  },
+  {
+    "members": ["RaidenShogun", "Bennett", "Xiangling", "Emilie"],
+    "start": "RaidenShogun E",
+    "guide": "emilie"
+  },
+  {
+    "members": ["RaidenShogun", "Chevreuse", "KujouSara", "TravelerPyro"],
+    "start": "RaidenShogun E",
+    "guide": "pyro-traveler"
+  },
+  {
+    "members": ["RaidenShogun", "Chevreuse", "Xiangling", "Bennett"],
+    "start": "RaidenShogun E",
+    "guide": "chevreuse"
+  },
+  {
+    "members": ["RaidenShogun", "Chevreuse", "Xiangling", "KujouSara"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Columbina", "Ineffa", "Sucrose"],
+    "start": "RaidenShogun E",
+    "guide": "columbina"
+  },
+  {
+    "members": ["RaidenShogun", "Eula", "Layla", "Shenhe"],
+    "start": "RaidenShogun E",
+    "guide": "layla"
+  },
+  {
+    "members": ["RaidenShogun", "Eula", "Layla", "Yelan"],
+    "start": "RaidenShogun E",
+    "guide": "layla"
+  },
+  {
+    "members": ["RaidenShogun", "Furina", "Jean", "Yelan"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Furina", "Mika", "Eula"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Furina", "Qiqi", "Eula"],
+    "start": "RaidenShogun E",
+    "guide": "qiqi"
+  },
+  {
+    "members": ["RaidenShogun", "Furina", "Xingqiu", "Jean"],
+    "start": "RaidenShogun E",
+    "guide": "xingqiu"
+  },
+  {
+    "members": ["RaidenShogun", "KaedeharaKazuha", "KujouSara", "Bennett"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "KaedeharaKazuha", "KujouSara", "Bennett"],
+    "start": "RaidenShogun E -> KaedeharaKazuha hE P",
+    "guide": "bennett"
+  },
+  {
+    "members": ["RaidenShogun", "Kirara", "Xingqiu", "Alhaitham"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "KujouSara", "Bennett", "Chevreuse"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Nahida", "Furina", "Baizhu"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Nahida", "KukiShinobu", "KaedeharaKazuha"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Nahida", "SangonomiyaKokomi", "Furina"],
+    "start": "RaidenShogun E",
+    "guide": "nahida"
+  },
+  {
+    "members": ["RaidenShogun", "Navia", "Xilonen", "KujouSara"],
+    "start": "RaidenShogun E -> Navia E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Sucrose", "Yaoyao", "Fischl"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Xilonen", "Collei", "Fischl"],
+    "start": "RaidenShogun E",
+    "guide": "collei"
+  },
+  {
+    "members": ["RaidenShogun", "Xilonen", "Furina", "KujouSara"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Xilonen", "Furina", "Yelan"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Xilonen", "YaeMiko", "KujouSara"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Xingqiu", "Bennett", "Xiangling"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "YaeMiko", "Sayu", "KujouSara"],
+    "start": "RaidenShogun E",
+    "guide": "raiden"
+  },
+  {
+    "members": ["RaidenShogun", "Yelan", "Bennett", "Chevreuse"],
+    "start": "RaidenShogun E",
+    "guide": "chevreuse"
+  },
+  {
+    "members": ["RaidenShogun", "Yelan", "Bennett", "Xiangling"],
+    "start": "RaidenShogun E",
+    "guide": "yelan"
+  },
+  {
+    "members": ["Razor", "Chevreuse", "Durin", "Bennett"],
+    "start": "Razor tE D",
+    "guide": "durin"
+  },
+  {
+    "members": ["Razor", "Chevreuse", "Nicole", "Bennett"],
+    "start": "Razor E",
+    "guide": "nicole"
+  },
+  {
+    "members": ["Razor", "Fischl", "Chevreuse", "Durin"],
+    "start": "Razor tE D -> Fischl E",
+    "guide": "durin"
+  },
+  {
+    "members": ["Rosaria", "Xingqiu", "Yelan", "Skirk"],
+    "start": "Rosaria E",
+    "guide": "skirk"
+  },
+  {
+    "members": ["Sandrone", "Alyosha", "Charlotte", "Sucrose"],
+    "start": "Sandrone E",
+    "guide": "sandrone"
+  },
+  {
+    "members": ["Sandrone", "Alyosha", "Diona", "Sucrose"],
+    "start": "Sandrone E",
+    "guide": "sandrone"
+  },
+  {
+    "members": ["Skirk", "Furina", "Escoffier", "Mona"],
+    "start": "Skirk tE N1",
+    "guide": "skirk"
+  },
+  {
+    "members": ["Skirk", "Furina", "Escoffier", "Shenhe"],
+    "start": "Skirk tE N1",
+    "guide": "skirk"
+  },
+  {
+    "members": ["Skirk", "Furina", "Escoffier", "Yelan"],
+    "start": "Skirk tE N1",
+    "guide": "skirk"
+  },
+  {
+    "members": ["Varesa", "Chevreuse", "Iansan", "Bennett"],
+    "start": "Varesa E CA P",
+    "guide": "varesa"
+  },
+  {
+    "members": ["Varesa", "Chevreuse", "Iansan", "Bennett"],
+    "start": "Varesa N1",
+    "guide": "bennett"
+  },
+  {
+    "members": ["Varesa", "Chevreuse", "Iansan", "Mavuika"],
+    "start": "Varesa E CA P",
+    "guide": "iansan"
+  },
+  {
+    "members": ["Varesa", "Chevreuse", "Iansan", "Mavuika"],
+    "start": "Varesa N1",
+    "guide": "chevreuse"
+  },
+  {
+    "members": ["Varesa", "Chevreuse", "Nicole", "Durin"],
+    "start": "Varesa E CA P",
+    "guide": "varesa"
+  },
+  {
+    "members": ["Varesa", "Chevreuse", "Ororon", "Mavuika"],
+    "start": "Varesa E CA P",
+    "guide": "varesa"
+  },
+  {
+    "members": ["Varesa", "Chevreuse", "TravelerPyro", "Iansan"],
+    "start": "Varesa E CA P",
+    "guide": "varesa"
+  },
+  {
+    "members": ["Varesa", "Chevreuse", "TravelerPyro", "Iansan"],
+    "start": "Varesa N1",
+    "guide": "pyro-traveler"
+  },
+  {
+    "members": ["Varesa", "Nicole", "Durin", "Iansan"],
+    "start": "Varesa E CA P",
+    "guide": "varesa"
+  },
+  {
+    "members": ["Varesa", "Xilonen", "Durin", "Iansan"],
+    "start": "Varesa E CA P",
+    "guide": "varesa"
+  },
+  {
+    "members": ["Varesa", "Xilonen", "Iansan", "KaedeharaKazuha"],
+    "start": "Varesa E CA P",
+    "guide": "varesa"
+  },
+  {
+    "members": ["Varesa", "Xilonen", "Ororon", "KaedeharaKazuha"],
+    "start": "Varesa E CA P",
+    "guide": "varesa"
+  },
+  {
+    "members": ["Wriothesley", "Chiori", "Xilonen", "Shenhe"],
+    "start": "Wriothesley N1",
+    "guide": "xilonen"
+  },
+  {
+    "members": ["Wriothesley", "Emilie", "Mavuika", "Bennett"],
+    "start": "Wriothesley N1",
+    "guide": "emilie"
+  },
+  {
+    "members": ["Wriothesley", "Nahida", "Mavuika", "Bennett"],
+    "start": "Wriothesley N1",
+    "guide": "nahida"
+  },
+  {
+    "members": ["Wriothesley", "Nahida", "TravelerPyro", "Bennett"],
+    "start": "Wriothesley N1",
+    "guide": "pyro-traveler"
+  },
+  {
+    "members": ["Wriothesley", "Xilonen", "Bennett", "Xiangling"],
+    "start": "Wriothesley N1",
+    "guide": "xilonen"
+  },
+  {
+    "members": ["Wriothesley", "Xilonen", "Chiori", "Rosaria"],
+    "start": "Wriothesley N1",
+    "guide": "rosaria"
+  },
+  {
+    "members": ["Wriothesley", "Xilonen", "Furina", "Ganyu"],
+    "start": "Wriothesley N1",
+    "guide": "ganyu"
+  },
+  {
+    "members": ["Wriothesley", "Xilonen", "Mavuika", "Bennett"],
+    "start": "Wriothesley N1",
+    "guide": "mavuika"
+  },
+  {
+    "members": ["Wriothesley", "Xilonen", "Shenhe", "YunJin"],
+    "start": "Wriothesley N1",
+    "guide": "shenhe"
+  },
+  {
+    "members": ["YaeMiko", "Arlecchino", "Chevreuse", "Thoma"],
+    "start": "YaeMiko E",
+    "guide": "arlecchino"
+  },
+  {
+    "members": ["YaeMiko", "Durin", "Fischl", "Chevreuse"],
+    "start": "YaeMiko E E E",
+    "guide": "yae"
+  },
+  {
+    "members": ["YaeMiko", "Nicole", "Durin", "Chevreuse"],
+    "start": "YaeMiko E E E",
+    "guide": "yae"
+  },
+  {
+    "members": ["Yanfei", "Fischl", "Chevreuse", "Beidou"],
+    "start": "Yanfei N1",
+    "guide": "beidou"
+  },
+  {
+    "members": ["Yanfei", "KaedeharaKazuha", "Bennett", "Xiangling"],
+    "start": "Yanfei N1",
+    "guide": "yanfei"
+  },
+  {
+    "members": ["Anastasya", "Alyosha", "Odette", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Anastasya", "YaeMiko", "Odette", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Anastasya", "YaeMiko", "Qiqi", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Cyno", "Anastasya", "Odette", "Danica"],
+    "start": "Danica E",
+    "guide": "danica",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Cyno", "YaeMiko", "Odette", "Danica"],
+    "start": "Danica E",
+    "guide": "danica",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Nefer", "Lauma", "Columbina", "Valeriy"],
+    "start": "Nefer E",
+    "guide": "valeriy",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Sandrone", "Odette", "Anastasya", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Sandrone", "YaeMiko", "Anastasya", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Sandrone", "YaeMiko", "Odette", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Layla", "Candace", "Xingqiu"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Charlotte", "Furina", "Citlali"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Escoffier", "Furina", "Charlotte"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Charlotte", "Furina", "Layla"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Escoffier", "Furina", "Citlali"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Escoffier", "Mona", "Layla"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["YumemizukiMizuki", "TravelerCryo", "Vodyanitsa", "Odette"],
+    "start": "TravelerCryo E",
+    "guide": "yumemizuki-mizuki",
+    "site": "prydwen"
+  }
+]

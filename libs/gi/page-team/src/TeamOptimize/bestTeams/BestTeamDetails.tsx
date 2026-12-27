@@ -15,15 +15,19 @@ import { RotationReadout } from '../RotationInline'
 import { hairline, numSx, type } from '../ui'
 import { characterName } from './characterName'
 import { energyFigures } from './energyText'
+import { guideSite, guideUrl } from './firstRotations'
 import { memberGear } from './memberGear'
 import type { BestTeamRow } from './searchRows'
 
-/** A source's address, when it is a page of KQM's database; anything else is never a link */
+/** The sites the rotations come from */
+const SOURCE_HOSTS = ['db.kqm.gg', 'www.prydwen.gg']
+
+/** A source's address, when it is a page of KQM's database or of Prydwen; anything else is never a link */
 function sourceLink(url: string | undefined): string | undefined {
   try {
     const { protocol, host, username, password, href } = new URL(url ?? '')
     return protocol === 'https:' &&
-      host === 'db.kqm.gg' &&
+      SOURCE_HOSTS.includes(host) &&
       !username &&
       !password
       ? href
@@ -99,6 +103,23 @@ export function BestTeamDetails({
                   .map(([k, c]) => `${nameOf(k)} C${c}`)
                   .join(', '),
               })}
+            </div>
+          )}
+          {rotation.first?.start && (
+            <div>
+              <Link
+                href={guideUrl(rotation.first.start)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('bestTeams.firstRotation', {
+                  start: rotation.first.start.text,
+                })}
+                {` · ${guideSite(rotation.first.start)}`}
+                <OpenInNewRoundedIcon
+                  sx={{ fontSize: 13, ml: 0.5, verticalAlign: '-2px' }}
+                />
+              </Link>
             </div>
           )}
           {link ? (

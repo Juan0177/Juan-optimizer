@@ -22,7 +22,13 @@ import { EmptyLine, hairline, insetSx, numSx, tokens, type } from '../../ui'
 import { BestTeamDetails } from '../BestTeamDetails'
 import { Member } from '../BestTeamRowItem'
 import { characterName } from '../characterName'
-import { Mark, RotationMark, SkippedBurstMarks, Warnings } from '../RowMarks'
+import {
+  FirstRotationMark,
+  Mark,
+  RotationMark,
+  SkippedBurstMarks,
+  Warnings,
+} from '../RowMarks'
 import { difficultyName } from './difficultyName'
 import { BossTime, HpOverDpsTag } from './HpOverDpsTag'
 import type { TrioRow } from './types'
@@ -320,6 +326,7 @@ function BossRow({
           <Marks sx={{ gridArea: 'marks' }}>
             <Certainty settled={settled} />
             <RotationMark row={row} nameOf={nameOf} />
+            <FirstRotationMark row={row} nameOf={nameOf} />
             <SkippedBurstMarks row={row} nameOf={nameOf} />
             <Warnings row={row} nameOf={nameOf} />
             {unowned.map((k) => {
@@ -528,6 +535,7 @@ function Alternatives({
             <Marks sx={{ mt: 0.5 }}>
               <Certainty settled={false} />
               <RotationMark row={row} nameOf={nameOf} />
+              <FirstRotationMark row={row} nameOf={nameOf} />
               <SkippedBurstMarks row={row} nameOf={nameOf} />
               <Warnings row={row} nameOf={nameOf} />
               {team.unowned && (

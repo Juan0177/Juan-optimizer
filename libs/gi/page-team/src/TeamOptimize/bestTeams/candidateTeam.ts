@@ -442,6 +442,20 @@ export function wearFree(
   datum.buildId = buildId
 }
 
+/** The builds of the free pieces a team was made with */
+const freeOf = (
+  { sources }: Pick<CandidateTeam, 'sources'>,
+  free: readonly CharacterKey[]
+): Partial<Record<CharacterKey, FreeBuild>> =>
+  Object.fromEntries(
+    free.flatMap((k) => {
+      const s = sources[k]
+      return s?.kind === 'own' && s.from === 'free'
+        ? [[k, { weaponId: s.weaponId, artifactIds: s.artifactIds }]]
+        : []
+    })
+  )
+
 /** Why a team cannot be run */
 export type NoTeam = 'conflicts' | 'noWeapon' | 'noPieces'
 
@@ -449,7 +463,8 @@ export type NoTeam = 'conflicts' | 'noWeapon' | 'noPieces'
  * A candidate team in the copy: its real members on the build `teamSources` picks, its enemy
  * (unless one is given), switches and extra buffs the open tab's, its Energy Recharge worked out from
  * its own rotation. Those to be built of the free pieces are, for this rotation.
- * `skipped`: the Bursts its members leave out for want of Energy.
+ * `skipped`: the Bursts its members leave out for want of Energy; `from`: the team it was before
+ * that, whose builds of the free pieces it keeps (made for as much Energy as they can give).
  * `allOwn`: everyone as they are, whatever they wear (to read the main's Energy Recharge)
  */
 export async function prepareTeam(
@@ -458,7 +473,8 @@ export async function prepareTeam(
   rotation: Pick<ChosenRotation, 'kind' | 'text' | 'opener'>,
   allOwn = false,
   isCancelled?: () => boolean,
-  skipped?: SkippedBursts
+  skipped?: SkippedBursts,
+  from?: Pick<CandidateTeam, 'sources'>
 ): Promise<CandidateTeam | NoTeam> {
   const { snapshot, work, openTeamId, kqmTab } = setting
   const sources = allOwn
@@ -513,7 +529,9 @@ export async function prepareTeam(
     : skipped?.every
   const played = {
     text: rotation.text,
-    opener: rotation.opener,
+    // (the Energy of a fight that begins with none and a rotation without Bursts: the loop's own
+    // without them. A written opener has Bursts nobody could pay for)
+    opener: setting.skipUncharged ? '' : rotation.opener,
     timing: parseTiming(timing || null),
   }
   const measured = async () => {
@@ -543,13 +561,15 @@ export async function prepareTeam(
     const used = Object.values(sources).flatMap((s) =>
       s?.kind === 'own' ? [s.weaponId, ...s.artifactIds] : []
     )
-    const builds = await freeBuilds(
-      { ...setting, taken: new Set([...(setting.taken ?? []), ...used]) },
-      { teamId, teamOpt: ready },
-      free,
-      played,
-      isCancelled
-    )
+    const builds = from
+      ? freeOf(from, free)
+      : await freeBuilds(
+          { ...setting, taken: new Set([...(setting.taken ?? []), ...used]) },
+          { teamId, teamOpt: ready },
+          free,
+          played,
+          isCancelled
+        )
     if (!builds) return 'noPieces'
     for (const k of free) {
       const build = builds[k]!

@@ -42,6 +42,7 @@ import {
   simTeamPrint,
   simulateWritten,
   simulateWrittenAsync,
+  tabStartsWithoutEnergy,
   teamBurstEvery,
   writtenSeconds,
   writtenWaits,
@@ -92,6 +93,7 @@ import { HitLabel, useAttackInfo, variantColor } from './AttackName'
 import type { TeamBuff } from './buffs'
 import { buffsForAttacker, useTeamBuffs } from './buffs'
 import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
+import { FirstRotationsButton } from './FirstRotationsButton'
 import { FrameDataPanel, type FrameTab } from './FrameDataPanel'
 import { GcsimImportDialog } from './GcsimImport'
 import { gcsimLinkOf } from './gcsimLink'
@@ -838,6 +840,7 @@ function WriterModal({
     [members]
   )
   const templates = useMemo(() => templatesForTeam(memberKeys), [memberKeys])
+  const startsEmpty = tabStartsWithoutEnergy(database, teamId, !!kqm)
   const [startTemplate] = useState(() => takeTemplate?.())
   const [openerText, setOpenerState] = useState(() =>
     startTemplate
@@ -1727,6 +1730,22 @@ function WriterModal({
                               </Button>
                             )}
                         </ToolbarGroup>
+                        {/* juanlab: KQM's first rotations, before the loop written here */}
+                        {!!text.trim() && (
+                          <ToolbarGroup
+                            label={t('juanlab:firstRotations.button')}
+                          >
+                            <FirstRotationsButton
+                              text={text}
+                              names={names}
+                              startsEmpty={startsEmpty}
+                              onPick={(opener) => {
+                                setOpenerText(opener)
+                                setOpenerShown(true)
+                              }}
+                            />
+                          </ToolbarGroup>
+                        )}
                         {!!text.trim() && (
                           <ToolbarGroup
                             label={t('teamOpt.writer.shareGroup', 'Share')}

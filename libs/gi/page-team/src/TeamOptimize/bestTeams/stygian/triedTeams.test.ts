@@ -38,6 +38,7 @@ function trying(
       members,
       gear: {},
       erShort: short ? [short] : [],
+      uncharged: short ? [short] : [],
       result: {
         builds: on ? { [on]: { weapon: SWORD } } : {},
         energyRecharge: short

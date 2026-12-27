@@ -7,20 +7,15 @@ import { Mark } from '../RowMarks'
 import { hpOverDps } from './season'
 import { overBy, timeText } from './timeText'
 
-/**
- * Beside a boss or a time: its mechanics are not simulated (for a total: at least one boss's).
- * Nothing when all are. Always in words; the Tab key and a tap reach its explanation too
- */
-export function HpOverDpsTag({ bossIds }: { bossIds: readonly number[] }) {
-  const { t } = useTranslation('juanlab')
-  if (!bossIds.some(hpOverDps)) return null
+/** A label in words, with its explanation: the Tab key and a tap reach that too */
+export function ExplainedTag({ label, tip }: { label: string; tip: string }) {
   return (
     <Tooltip
       arrow
       describeChild
       enterTouchDelay={0}
       leaveTouchDelay={6000}
-      title={t('bestTeams.stygian.hpOverDpsTip')}
+      title={tip}
     >
       <Box
         component="span"
@@ -34,9 +29,24 @@ export function HpOverDpsTag({ bossIds }: { bossIds: readonly number[] }) {
           cursor: 'help',
         }}
       >
-        <Mark tone="current">{t('bestTeams.stygian.hpOverDps')}</Mark>
+        <Mark tone="current">{label}</Mark>
       </Box>
     </Tooltip>
+  )
+}
+
+/**
+ * Beside a boss or a time: its mechanics are not simulated (for a total: at least one boss's).
+ * Nothing when all are
+ */
+export function HpOverDpsTag({ bossIds }: { bossIds: readonly number[] }) {
+  const { t } = useTranslation('juanlab')
+  if (!bossIds.some(hpOverDps)) return null
+  return (
+    <ExplainedTag
+      label={t('bestTeams.stygian.hpOverDps')}
+      tip={t('bestTeams.stygian.hpOverDpsTip')}
+    />
   )
 }
 

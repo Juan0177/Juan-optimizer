@@ -79,20 +79,22 @@ export type ApplicationsArgs = Pick<
  * `pause`, its first one from no energy. Nothing to play, or cancelled: undefined. Throws when it
  * cannot be played. juanlab, `stygian` (the Stygian Onslaught page only): the first rotation from no
  * Energy loses a written opener's Bursts too (`stygianOpening`), and its own Swirls count against
- * the Glacial Wolf's ward (`FightCycle.opening`). `late`: members with no Energy for their Burst in
+ * the Glacial Wolf's ward (`FightCycle.opening`); 'asWritten': its opener's are played, only those
+ * that take no Energy are there. `late`: members with no Energy for their Burst in
  * the second rotation either: the opening is then both
  */
 export async function playedApplications(
   args: ApplicationsArgs,
   isCancelled: () => boolean,
   pause?: () => Promise<void>,
-  stygian = false,
+  stygian: boolean | 'asWritten' = false,
   late: readonly CharacterKey[] = []
 ): Promise<FightApplications | undefined> {
+  const stygianOpening = stygian === true
   const played = await simulateWrittenAsync(
     {
       ...args,
-      stygianOpening: stygian,
+      stygianOpening,
       openerWarning: (warning) => warning,
       // (applications only: a few samples are enough)
       samples: 4,
@@ -134,7 +136,7 @@ export async function playedApplications(
             timing: { ...args.timing, rotations: 0 },
             startingEmpty: 'first' as const,
           }),
-      stygianOpening: stygian,
+      stygianOpening,
     },
     isCancelled
   )
@@ -148,7 +150,7 @@ export async function playedApplications(
             timing: { ...args.timing, rotations: 0 },
             openerWarning: (warning) => warning,
             samples: 4,
-            stygianOpening: stygian,
+            stygianOpening,
           },
           isCancelled
         )
@@ -175,7 +177,7 @@ export async function playedApplications(
   return {
     ...base,
     ...steadyPart,
-    ...(stygian &&
+    ...(!!stygian &&
       base.cycle &&
       cycle && {
         cycle: {

@@ -5,12 +5,14 @@ import type {
 } from '@genshin-optimizer/engine/fight'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
+import { memberNamesOf } from '../../memberNames'
 import type { CandidateTeam, SearchSetting } from '../candidateTeam'
 import type { Stage } from '../searchClock'
 import type { BestTeamRow } from '../searchRows'
 import type { Candidate, createTeamRunner, RunOutcome } from '../teamRunner'
 import { farShort } from '../uncharged'
 import { fastestBuild, resMatters } from './fastestBuild'
+import { firstRotationsOf } from './firstRotation'
 import type { PlayClass } from './season'
 import { bossEnemy, canFreeze, neutralEnemy, playClasses } from './season'
 import { timedTeam, unownedOf } from './sharing'
@@ -112,6 +114,8 @@ export function createTeamRuns({
   /** Seconds each run took to time, by its stage, and each choice of a build (`fastestBuild`) */
   const timings: Record<Stage, number[]> = { estimate: [], full: [] }
   const choices: number[] = []
+  /** And each choice of a first rotation */
+  const firsts: number[] = []
   const mayChoose = bosses.some(resMatters)
   /** What a run gave; undefined: no figure, or given up as it took too long */
   const madeBy = (made: RunOutcome) => {
@@ -149,7 +153,8 @@ export function createTeamRuns({
      */
     afterFull: () =>
       mean(timings.full.length ? timings.full : timings.estimate, 0) +
-      (mayChoose ? mean(choices, CHOICE_SECONDS) : 0),
+      (mayChoose ? mean(choices, CHOICE_SECONDS) : 0) +
+      mean(firsts, 0),
 
     /**
      * A short run against no boss for each play class the team needs, timed against the bosses of it.
@@ -211,18 +216,52 @@ export function createTeamRuns({
         const [seconds] = await timesOf(setting, made, against, true)
         return { ...made, seconds }
       }
+      const { team } = run
+      const fastTime = async (row: BestTeamRow) =>
+        (await timesOf(setting, { row, team }, against, false))[0]
+      /** With the fastest of the first rotations it can play */
+      const withFirst = async (made: FullRun): Promise<FullRun> => {
+        const { row } = made
+        const names = memberNamesOf(
+          row.members.map((characterKey) => ({ characterKey })),
+          shared.i18n,
+          shared.gender
+        )
+        const { options, replaces } = firstRotationsOf(row.rotation, names)
+        if (!options.length || made.seconds === undefined || isEnd())
+          return made
+        const from = elapsed()
+        // (without the bonuses on the enemy's HP, all of them: a time each)
+        let best = {
+          row,
+          // (one written with Bursts gives way to the same without)
+          seconds: replaces ? undefined : await fastTime(row),
+        }
+        for (const rotation of options) {
+          const other = { ...row, rotation }
+          const seconds = await fastTime(other)
+          if (
+            seconds !== undefined &&
+            seconds < (best.seconds ?? Number.POSITIVE_INFINITY)
+          )
+            best = { row: other, seconds }
+        }
+        const fastest =
+          best.row === row ? made : await timed({ ...made, row: best.row })
+        firsts.push(elapsed() - from)
+        return fastest
+      }
       let from = elapsed()
       const made = await timed(run)
       timings.full.push(elapsed() - from)
-      if (!resMatters(against[0]!)) return made
-      const { team } = run
+      if (!resMatters(against[0]!)) return withFirst(made)
       let isChoice = false
       from = elapsed()
       const chosen = await fastestBuild(made, {
         isEnd,
-        time: async (row) => {
+        time: (row) => {
           isChoice = true
-          return (await timesOf(setting, { row, team }, against, false))[0]
+          return fastTime(row)
         },
         confirm: async (characterKey, sets) => {
           const picked = madeBy(
@@ -233,7 +272,7 @@ export function createTeamRuns({
       })
       // (one with no other set to look at says nothing of the others)
       if (isChoice) choices.push(elapsed() - from)
-      return chosen
+      return withFirst(chosen)
     },
   }
 }

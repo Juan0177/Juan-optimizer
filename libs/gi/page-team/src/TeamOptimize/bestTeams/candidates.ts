@@ -1,5 +1,4 @@
 // juanlab: find the best teams, the candidate teams and their first screening
-import { templateProblems } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
@@ -7,6 +6,7 @@ import { generatePoolCombinations } from '../kqmVersionCombos'
 import { yieldToPage } from '../yieldToPage'
 import type { ChosenConstellations, SourceMode } from './memberSource'
 import { memberConstellation, teamSources } from './memberSource'
+import { playProblems } from './playCheck'
 import type {
   Choice,
   ChosenRotation,
@@ -206,7 +206,7 @@ export async function candidateTeams({
   suits = () => true,
   chosen = {},
   mode,
-  check = templateProblems,
+  check = playProblems,
   signal,
   ...args
 }: Omit<RotationArgs, 'members' | 'constellations'> & {
