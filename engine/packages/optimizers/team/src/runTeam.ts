@@ -228,6 +228,8 @@ export function teamOptRotationForRun(
       ])
       return {
         next,
+        /** The weapons that may differ from another variant's */
+        held: JSON.stringify(worn),
         stats,
         /** The weapons it reads the stats with */
         weapons: JSON.stringify(stats?.weapons),
@@ -239,6 +241,8 @@ export function teamOptRotationForRun(
       id: string
       weapons: string
       played: ReturnType<typeof replay>
+      /** Whether it is the play of these weapons too, by `held` */
+      plays: Map<string, boolean>
       /** What it read of the builds it was played with: others with the same play the same */
       inputs: (ArtifactAmounts | undefined)[]
     }
@@ -253,6 +257,7 @@ export function teamOptRotationForRun(
         id: first.key,
         weapons: first.weapons,
         played: base,
+        plays: new Map(),
         inputs: [calculate.inputs()],
       },
     ]
@@ -268,13 +273,20 @@ export function teamOptRotationForRun(
       }
       return play
     }
+    const playsFor = (
+      { played: { gearAnswers }, plays }: Play,
+      { held, next }: ReturnType<typeof variant>
+    ) => {
+      let same = plays.get(held)
+      if (same === undefined) {
+        same = !!gearAnswers && playsAs(gearAnswers, next)
+        plays.set(held, same)
+      }
+      return same
+    }
     /** A play already made for it: this one, or one that read nothing these builds change */
-    const madeFor = ({
-      key,
-      next,
-      weapons,
-      stats,
-    }: ReturnType<typeof variant>) => {
+    const madeFor = (wanted: ReturnType<typeof variant>) => {
+      const { key, weapons, stats } = wanted
       const known = found.get(key)
       if (known) return use(key, known)
       const worn =
@@ -282,8 +294,7 @@ export function teamOptRotationForRun(
       const made = plays.find(
         (p) =>
           p.weapons === weapons &&
-          p.played.gearAnswers &&
-          playsAs(p.played.gearAnswers, next) &&
+          playsFor(p, wanted) &&
           (!worn ||
             p.inputs.some((amounts) => amounts && hasAmounts(worn, amounts)))
       )
@@ -311,6 +322,7 @@ export function teamOptRotationForRun(
             id: wanted.key,
             weapons: wanted.weapons,
             played,
+            plays: new Map(),
             inputs: [inputs],
           }
         ).played

@@ -141,6 +141,26 @@
     "entries": [
       {
         "date": "2026-12-27",
+        "title": "Aggiornamento a Stellar Optimizer 1.126.2",
+        "summary": "Ottimizza squadra torna veloce dopo l'ultimo aggiornamento e il Tripudio di Danica fa durare la sua Ancora della tempesta come nel gioco.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Ottimizza squadra** è di nuovo veloce: le ricerche diventate più lente con l'ultimo aggiornamento tornano rapide e le più lunghe richiedono circa un terzo di tempo in meno, con le stesse build."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Il Tripudio di **Danica** mette in pausa i suoi timer come nel gioco, quindi la sua Ancora della tempesta dura anche oltre i 25 secondi.",
+              "Una ricerca di **KQM Theorycrafting** fermata appena prima della fine conta come fermata e dà il suo risultato."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27",
         "title": "Regno oscuro: rotazioni di Prydwen, ulti più realistiche e prime rotazioni",
         "summary": "180 rotazioni in più dalle guide di Prydwen, chi è solo un po’ sotto di Energia non salta più le ulti, e ogni team parte con la prima rotazione più veloce.",
         "sections": [

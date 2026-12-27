@@ -197,7 +197,7 @@ describe('createPlayFormulas', () => {
         const best = (problem: typeof expected) =>
           localSolve({
             characterKey: key,
-            arts: database.arts.values,
+            arts: [...database.arts.values],
             objective: problem.objective,
             constraints: problem.constraints.filter(
               (c) => c.characterKey === key

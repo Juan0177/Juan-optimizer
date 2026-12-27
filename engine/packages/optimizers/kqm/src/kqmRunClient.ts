@@ -179,6 +179,8 @@ class RunWorker {
       return this.end(new WorkerUnavailable(reply.message))
     if (reply.type === 'result' && reply.dropped !== undefined)
       this.dropped.add(reply.dropped)
+    // (a run can be over sooner than it is looked at again)
+    this.dropCancelled()
     const asked = this.asked.get(reply.id)
     if (!asked) return
     if (reply.type === 'step') void asked.onStep?.(reply.step)
