@@ -1,5 +1,6 @@
 import { parseRotation } from '@genshin-optimizer/engine/sim'
 import { describe, expect, it } from 'vitest'
+import { playProblems } from './playCheck'
 import { loadRotationLibrary } from './rotationLibrary'
 
 describe('rotation library (juanlab), every entry', () => {
@@ -18,5 +19,25 @@ describe('rotation library (juanlab), every entry', () => {
               warned.push(r.source.url)
         }
     expect(warned).toEqual([])
+  })
+
+  // (KQM's were played by the tool that writes them)
+  it("plays Prydwen's clean, everyone in them, at the constellations they are for", async () => {
+    const library = await loadRotationLibrary()
+    const unclean: [string, string[]][] = []
+    for (const r of Object.values(library)
+      .flatMap((teams) => Object.values(teams).flat())
+      .filter((r) => r.source.name === 'Prydwen')) {
+      const { members, text, opener, constellations } = r
+      const { problems, fieldFrames } = playProblems({
+        members,
+        text,
+        opener,
+        checked: { constellations },
+      })
+      if (problems.length || members.some((k) => !fieldFrames[k]))
+        unclean.push([text, problems])
+    }
+    expect(unclean).toEqual([])
   })
 })

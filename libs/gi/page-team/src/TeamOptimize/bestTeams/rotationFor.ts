@@ -6,7 +6,6 @@ import {
   rotationTemplates,
   supportPart,
   swapRotationMembers,
-  templateProblems,
 } from '@genshin-optimizer/engine/sim'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
@@ -21,12 +20,14 @@ import {
   writtenRotationOf,
 } from '../rotationStore'
 import { templateText } from '../rotationText'
+import type { FirstRotationStart } from './firstRotations'
+import { playProblems } from './playCheck'
 import type { RotationLibrary } from './rotationLibrary'
 
 export type Constellations = Partial<Record<CharacterKey, number>>
 
 /** Plays a rotation (names: the character keys) at the members' constellations; about 25 ms */
-export type RotationCheck = typeof templateProblems
+export type RotationCheck = typeof playProblems
 
 export interface ChosenRotation {
   /** With the members' names as the page shows them, as is `opener` ('' without one) */
@@ -46,8 +47,13 @@ export interface ChosenRotation {
 
 /** A first rotation as a Stygian fight plays it: from no Energy */
 export interface FirstRotation {
-  /** What it plays before the loop, from KQM's guides (names as the page shows them) */
-  start?: { text: string; guide: string; team?: CharacterKey[] }
+  /** What it plays before the loop, from a guide (names as the page shows them) */
+  start?: {
+    text: string
+    guide: string
+    site?: FirstRotationStart['site']
+    team?: CharacterKey[]
+  }
   /** It has Bursts that take no Energy: played as written, not without its Bursts */
   hasBursts?: boolean
 }
@@ -240,7 +246,7 @@ export function* readyRotation(
 ): Choice {
   const written = writtenRotation(args)
   if (written) return written
-  const { members, constellations, check = templateProblems } = args
+  const { members, constellations, check = playProblems } = args
   const names = namesOf(members, args.names)
   const exact = rotations
     .filter((r) => r.kind !== 'written' && sameMembers(r.members, members))
@@ -311,13 +317,7 @@ export function* adaptedRotation(
   args: RotationArgs,
   rotations = rotationsOfMain(args)
 ): Choice {
-  const {
-    main,
-    members,
-    constellations,
-    library,
-    check = templateProblems,
-  } = args
+  const { main, members, constellations, library, check = playProblems } = args
   const donors = rotations
     .map((r) => {
       const kept = r.members.filter((k) => members.includes(k))

@@ -10,6 +10,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hairline, numSx, tokens } from '../ui'
 import { energyFigures } from './energyText'
+import { guideSite } from './firstRotations'
 import type { BestTeamRow } from './searchRows'
 import { lostBursts, skippedLines } from './uncharged'
 
@@ -45,7 +46,7 @@ export function RotationMark({
   )
 }
 
-/** The first rotation it begins a Stygian fight with, when it is one of KQM's guides */
+/** The first rotation it begins a Stygian fight with, when it is one of a guide */
 export function FirstRotationMark({
   row,
   nameOf,
@@ -63,9 +64,10 @@ export function FirstRotationMark({
       title={
         start.team
           ? t('firstRotations.from', {
+              site: guideSite(start),
               team: start.team.map(nameOf).join(', '),
             })
-          : t('firstRotations.exact')
+          : t('firstRotations.exact', { site: guideSite(start) })
       }
     >
       <span>

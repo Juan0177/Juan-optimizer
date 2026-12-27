@@ -102,7 +102,8 @@ Ogni modifica propria del fork porta il commento `juanlab`, così si ritrova con
   alla costellazione scelta (se non la si cambia, quella che hanno, o quella standard di KQM se non sono posseduti o sono salvati a C0). Un
   risultato si salva come nuovo team; senza salvare, il database non cambia. Nel motore ci sono solo l'aggancio
   `KqmRunArgs.own` (membri che tengono la loro build, `engine/packages/optimizers/kqm/src/kqmOwnMembers.ts`) e `compareTeamKqm` esportata in `index.ts`. Le rotazioni
-  pronte sono in `rotationLibrary.json`, generato dal database di KQM con lo strumento in `tools/rotation-library/`.
+  pronte sono in `rotationLibrary.json`, generato dal database di KQM con lo strumento in `tools/rotation-library/`,
+  e in `prydwenRotations.json`, convertite dalle guide di Prydwen.
   La modalità **Regno oscuro** (`bestTeams/stygian/`) cerca invece tre team per i tre boss della stagione della Battaglia
   nel regno oscuro, a difficoltà Intrepida o Spietata: nessun personaggio, arma posseduta o manufatto è in due team. Ogni boss ha il
   tempo stimato per batterlo, che non è una garanzia; `PS ÷ DPS` accanto a un tempo vuol dire che è solo i PS del boss

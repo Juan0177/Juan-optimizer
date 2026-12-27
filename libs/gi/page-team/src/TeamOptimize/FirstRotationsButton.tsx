@@ -1,4 +1,4 @@
-// juanlab: the first rotations of KQM's guides for the writer's team, in a menu beside the templates
+// juanlab: the first rotations of KQM's and Prydwen's guides for the writer's team, in a menu beside the templates
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -16,7 +16,12 @@ import {
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { characterName } from './bestTeams/characterName'
-import { startsFor, withoutBursts, withStart } from './bestTeams/firstRotations'
+import {
+  guideSite,
+  startsFor,
+  withoutBursts,
+  withStart,
+} from './bestTeams/firstRotations'
 import { templateText } from './rotationText'
 import { type } from './ui'
 
@@ -127,8 +132,9 @@ export function FirstRotationsButton({
             {from && (
               <Typography sx={type.label}>
                 {from.exact
-                  ? t('firstRotations.exact')
+                  ? t('firstRotations.exact', { site: guideSite(from) })
                   : t('firstRotations.from', {
+                      site: guideSite(from),
                       team: from.members.map(nameOf).join(', '),
                     })}
               </Typography>

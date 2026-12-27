@@ -823,5 +823,101 @@
     "members": ["Yanfei", "KaedeharaKazuha", "Bennett", "Xiangling"],
     "start": "Yanfei N1",
     "guide": "yanfei"
+  },
+  {
+    "members": ["Anastasya", "Alyosha", "Odette", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Anastasya", "YaeMiko", "Odette", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Anastasya", "YaeMiko", "Qiqi", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Cyno", "Anastasya", "Odette", "Danica"],
+    "start": "Danica E",
+    "guide": "danica",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Cyno", "YaeMiko", "Odette", "Danica"],
+    "start": "Danica E",
+    "guide": "danica",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Nefer", "Lauma", "Columbina", "Valeriy"],
+    "start": "Nefer E",
+    "guide": "valeriy",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Sandrone", "Odette", "Anastasya", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Sandrone", "YaeMiko", "Anastasya", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Sandrone", "YaeMiko", "Odette", "Danica"],
+    "start": "Danica E",
+    "guide": "anastasya",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Layla", "Candace", "Xingqiu"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Charlotte", "Furina", "Citlali"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Escoffier", "Furina", "Charlotte"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Charlotte", "Furina", "Layla"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Escoffier", "Furina", "Citlali"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["Skirk", "Escoffier", "Mona", "Layla"],
+    "start": "Skirk tE N1",
+    "guide": "skirk",
+    "site": "prydwen"
+  },
+  {
+    "members": ["YumemizukiMizuki", "TravelerCryo", "Vodyanitsa", "Odette"],
+    "start": "TravelerCryo E",
+    "guide": "yumemizuki-mizuki",
+    "site": "prydwen"
   }
 ]

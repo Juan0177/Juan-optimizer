@@ -4,6 +4,8 @@ import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import {
   type FirstRotationStart,
+  guideSite,
+  guideUrl,
   startsFor,
   withoutBursts,
   withStart,
@@ -15,7 +17,7 @@ const namesOf = (members: readonly string[]) =>
 
 const all = starts as FirstRotationStart[]
 
-describe('the first rotations of KQM’s guides', () => {
+describe('the first rotations of the guides', () => {
   it('are of known characters, once each', () => {
     const seen = new Set<string>()
     for (const { members, start, guide } of all) {
@@ -59,6 +61,19 @@ describe('startsFor', () => {
       expect(start).toMatch(/^Varesa /)
     }
     expect(new Set(found.map((s) => s.start)).size).toBe(found.length)
+  })
+
+  it('says whose guide it is, with its page', () => {
+    const [danica] = startsFor(['Sandrone', 'YaeMiko', 'Odette', 'Danica'])
+    expect(danica).toMatchObject({ start: 'Danica E', exact: true })
+    expect(guideSite(danica!)).toBe('Prydwen')
+    expect(guideUrl(danica!)).toBe(
+      'https://www.prydwen.gg/genshin-impact/characters/anastasya'
+    )
+    expect(guideSite({ guide: 'skirk' })).toBe('KQM')
+    expect(guideUrl({ guide: 'skirk' })).toBe(
+      'https://keqingmains.com/q/skirk-quickguide/'
+    )
   })
 
   it('none for who has none', () => {

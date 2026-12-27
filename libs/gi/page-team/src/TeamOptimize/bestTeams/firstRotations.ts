@@ -1,16 +1,18 @@
-// juanlab: the first rotations of KQM's guides, the steps before the loop played only once
+// juanlab: the first rotations of KQM's and Prydwen's guides, the steps before the loop played only once
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { writtenParts } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import firstRotations from './firstRotations.json'
 
-/** What a team of KQM's guides plays before its loop, "First rotation only" there */
+/** What a team of a guide plays before its loop, "First rotation only" there */
 export interface FirstRotationStart {
   members: CharacterKey[]
   /** Its steps, led by the character keys */
   start: string
   /** The guide's page */
   guide: string
+  /** Whose guide, if not KQM's */
+  site?: 'prydwen'
 }
 
 export interface TeamStart extends FirstRotationStart {
@@ -20,8 +22,15 @@ export interface TeamStart extends FirstRotationStart {
 
 const STARTS = firstRotations as FirstRotationStart[]
 
-export const guideUrl = ({ guide }: Pick<FirstRotationStart, 'guide'>) =>
-  `https://keqingmains.com/q/${guide}-quickguide/`
+type Guide = Pick<FirstRotationStart, 'guide' | 'site'>
+
+export const guideUrl = ({ guide, site }: Guide) =>
+  site === 'prydwen'
+    ? `https://www.prydwen.gg/genshin-impact/characters/${guide}`
+    : `https://keqingmains.com/q/${guide}-quickguide/`
+
+export const guideSite = ({ site }: Guide) =>
+  site === 'prydwen' ? 'Prydwen' : 'KQM'
 
 /** The starts offered for a team at most */
 const MAX_STARTS = 4

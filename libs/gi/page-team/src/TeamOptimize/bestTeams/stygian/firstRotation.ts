@@ -29,7 +29,7 @@ function withoutOpenerBursts(
 
 /**
  * The first rotations to try in place of its own (`opener`; '': the loop without its Bursts): the
- * loop with the Bursts that take no Energy, and with the starts of KQM's guides before it, each
+ * loop with the Bursts that take no Energy, and with the starts of the guides before it, each
  * without the Bursts nobody has the Energy for. `replaces`: its own is written with Bursts it does
  * not have, so the first of them is that one without. None: its Bursts are in conditions
  */
@@ -50,22 +50,29 @@ export function firstRotationsOf(
   const options = [
     ...first,
     ...own,
-    ...startsFor(members).flatMap(({ start, guide, exact, members: team }) => {
-      const written = templateText(start, [...names])
-      const text = withoutBursts(written, names)
-      const opener = text && withStart(text, loop, names)
-      if (!opener) return []
-      return [
-        {
-          ...rotation,
-          opener,
-          first: {
-            start: { text, guide, ...(!exact && { team }) },
-            ...(hasBursts && { hasBursts }),
+    ...startsFor(members).flatMap(
+      ({ start, guide, site, exact, members: team }) => {
+        const written = templateText(start, [...names])
+        const text = withoutBursts(written, names)
+        const opener = text && withStart(text, loop, names)
+        if (!opener) return []
+        return [
+          {
+            ...rotation,
+            opener,
+            first: {
+              start: {
+                text,
+                guide,
+                ...(site && { site }),
+                ...(!exact && { team }),
+              },
+              ...(hasBursts && { hasBursts }),
+            },
           },
-        },
-      ]
-    }),
+        ]
+      }
+    ),
   ]
   return { options, replaces }
 }

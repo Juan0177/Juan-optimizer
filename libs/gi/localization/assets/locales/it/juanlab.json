@@ -141,6 +141,36 @@
     "entries": [
       {
         "date": "2026-12-27",
+        "title": "Regno oscuro: rotazioni di Prydwen, ulti più realistiche e prime rotazioni",
+        "summary": "180 rotazioni in più dalle guide di Prydwen, chi è solo un po’ sotto di Energia non salta più le ulti, e ogni team parte con la prima rotazione più veloce.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**180 rotazioni di Prydwen** per 169 team, accanto a quelle del database di KQM, in **Trova i team migliori** e nel **Regno oscuro**. Ci sono le prime per Anastasya, Danica, Kinich, Lohen, Mitya, Nefer, Varesa, Vesna e Mizuki come personaggi in campo. Ogni risultato ha il link alla pagina da cui viene la rotazione.",
+              "**Prime rotazioni**: 179 prime rotazioni prese dalle guide di **KeqingMains** e **Prydwen**, ognuna con la sua squadra e la sua guida. Nel **Regno oscuro** la ricerca le prova e tiene la più veloce; il team mostra quale usa, e resta salvata con lui.",
+              "Le stesse prime rotazioni sono anche nell’editor della rotazione dei tuoi team, dal pulsante **Prime rotazioni** accanto ai modelli. Con **Senza ulti** tolgono le ulti che all’inizio della lotta non sono pronte."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Nel **Regno oscuro** le ulti seguono l’Energia di tutta la lotta, compresa quella messa da parte nella prima rotazione: «ulti ogni 2 rotazioni» compare solo a chi ne perderebbe più di una su quattro. Chi è poco sotto ha «qualche ulti in ritardo».",
+              "L’Energia non conta più le ulti della prima rotazione scritta, che nel Regno oscuro non ci sono: chiedeva più Ricarica del necessario.",
+              "Con **Crea la build con i pezzi liberi**, se la Ricarica piena è irraggiungibile la build ne cerca il più possibile invece di ignorarla.",
+              "La ricerca usa tutto il suo tempo per provare altri team, e non rifà da capo le build a ogni tentativo."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Lohen** funziona nelle ricerche dei team: prima ogni sua rotazione veniva scartata."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27",
         "title": "Aggiornamento a Stellar Optimizer 1.126.0",
         "summary": "Scenari dei Tripudi rifatti da zero, livello di abilità del giocatore più realistico, tempo di volo delle particelle impostabile, buff impostati a mano validi in tutte le pagine di un personaggio e Ottimizza squadra molto più veloce.",
         "sections": [
@@ -217,29 +247,6 @@
               "La **vista Dettagliata** (Normale/Dettagliata) arriva in tutte le nuove impaginazioni, per la squadra e per le varianti: sotto il corpo dell'immagine le statistiche principali dei manufatti e le statistiche fuori combattimento di ogni membro, nei colori scelti. Nelle immagini delle varianti torna il **danno per rotazione** accanto al DPS.",
               "I numeri nelle immagini (danno, DPS, secondi) sono scritti nella lingua del sito, e le card dei team migliori mantengono i loro temi.",
               "84 nuovi testi tradotti in italiano, e \"versioni\" diventa \"varianti\" nei testi italiani (35 aggiornati)."
-            ]
-          }
-        ]
-      },
-      {
-        "date": "2026-12-26",
-        "title": "Regno oscuro: ulti più realistiche e prime rotazioni di KeqingMains",
-        "summary": "Chi è solo un po’ sotto di Energia non salta più le ulti, e ogni team parte con la prima rotazione più veloce.",
-        "sections": [
-          {
-            "kind": "added",
-            "items": [
-              "**Prime rotazioni**: 163 prime rotazioni prese dalle guide di **KeqingMains**, ognuna con la sua squadra e la sua guida. Nel **Regno oscuro** la ricerca le prova e tiene la più veloce; il team mostra quale usa, e resta salvata con lui.",
-              "Le stesse prime rotazioni sono anche nell’editor della rotazione dei tuoi team, dal pulsante **Prime rotazioni** accanto ai modelli. Con **Senza ulti** tolgono le ulti che all’inizio della lotta non sono pronte."
-            ]
-          },
-          {
-            "kind": "improved",
-            "items": [
-              "Nel **Regno oscuro** le ulti seguono l’Energia di tutta la lotta, compresa quella messa da parte nella prima rotazione: «ulti ogni 2 rotazioni» compare solo a chi ne perderebbe più di una su quattro. Chi è poco sotto ha «qualche ulti in ritardo».",
-              "L’Energia non conta più le ulti della prima rotazione scritta, che nel Regno oscuro non ci sono: chiedeva più Ricarica del necessario.",
-              "Con **Crea la build con i pezzi liberi**, se la Ricarica piena è irraggiungibile la build ne cerca il più possibile invece di ignorarla.",
-              "La ricerca usa tutto il suo tempo per provare altri team, e non rifà da capo le build a ogni tentativo."
             ]
           }
         ]
@@ -3258,13 +3265,13 @@
   },
   "firstRotations": {
     "button": "Prime rotazioni",
-    "info": "La prima rotazione, giocata una volta sola: quello che le guide di KeqingMains fanno prima del loop scritto qui.",
+    "info": "La prima rotazione, giocata una volta sola: quello che le guide di KeqingMains e Prydwen fanno prima del loop scritto qui.",
     "empty": "Senza ulti: la lotta parte senza energia (Regno oscuro)",
     "loop": "Il loop senza ulti",
     "start": "Prima {{start}}, poi il loop",
-    "exact": "Guida KQM per questo team",
-    "from": "Guida KQM, dal team {{team}}",
-    "none": "Nessuna prima rotazione di KQM per questo team",
+    "exact": "Guida {{site}} per questo team",
+    "from": "Guida {{site}}, dal team {{team}}",
+    "none": "Nessuna prima rotazione delle guide per questo team",
     "conditions": "In questa rotazione le ulti dipendono da condizioni: toglile a mano"
   }
 }
