@@ -54,6 +54,7 @@ import {
   MemberArt,
   NodeFieldDisplay,
   StatEditorList,
+  stateAt,
   statName,
   TILE,
 } from '@genshin-optimizer/gi/ui'
@@ -1546,7 +1547,7 @@ function BuffList({
       const data = teamData?.[owner]?.target
       const stats = new Set((gains[buff.key] ?? []).map((g) => g.key))
       const state = stateOf(attack, buff.ref) ?? buff.value
-      return buffEffects(buff.fields?.[state], data).some(
+      return buffEffects(buff.fields && stateAt(buff.fields, state), data).some(
         (effect) => !!effect.stat && stats.has(effect.stat)
       )
     }
@@ -1963,9 +1964,10 @@ function BuffRow({
           ? gains.map(gainEffect)
           : data && gains
             ? // (its values are someone else's: only what it does, in words)
-              buffEffects(buff.fields?.[state], data).filter(
-                (effect) => effect.value === undefined
-              )
+              buffEffects(
+                buff.fields && stateAt(buff.fields, state),
+                data
+              ).filter((effect) => effect.value === undefined)
             : undefined,
     [buff, state, data, gains, figures]
   )

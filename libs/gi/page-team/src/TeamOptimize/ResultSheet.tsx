@@ -28,6 +28,7 @@ import {
   CharacterName,
   EnemySummary,
   enemyDetails,
+  joinNotes,
   kqmCardFace,
   quickTooltipProps,
   TeamPictureDialog,
@@ -1123,7 +1124,6 @@ export function SheetPictureDialog({
   const name = new Map(names.map((n) => [n.characterKey, n.name]))
   const data: KqmCardData = {
     name: teamName,
-    mode: picturedGameMode(t as never, runTeamOpt.energyCalculator),
     members: rows.map((row) => ({
       ...kqmCardFace(row.characterKey, gender),
       name: name.get(row.characterKey) ?? row.characterKey,
@@ -1164,12 +1164,15 @@ export function SheetPictureDialog({
       t('page_team:teamOpt.kqm.share.rotation', 'Rotation')
     ),
     ...(enemy ? { enemy: enemyDetails(t as never, enemy) } : {}),
-    notes: optimized
-      ? t(
-          'page_team:teamOpt.sheet.notesOptimized',
-          'Optimized with your artifacts'
-        )
-      : t('page_team:teamOpt.sheet.notesAsIs', 'Builds run as they are'),
+    notes: joinNotes([
+      picturedGameMode(t as never, runTeamOpt.energyCalculator),
+      optimized
+        ? t(
+            'page_team:teamOpt.sheet.notesOptimized',
+            'Optimized with your artifacts'
+          )
+        : t('page_team:teamOpt.sheet.notesAsIs', 'Builds run as they are'),
+    ]),
     beta: betaOf(
       rows.flatMap((row) => [
         row.characterKey,

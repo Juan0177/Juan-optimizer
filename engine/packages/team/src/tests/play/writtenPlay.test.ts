@@ -21,6 +21,7 @@ import { writtenKqmReplay } from '../../kqmReplay'
 import { artifactData, hasAmounts } from '../../rotationCalculation'
 import { writtenTeamReplay } from '../../teamReplay'
 import { simulateWrittenWithPlay } from '../../writtenPlay'
+import type { WrittenOptions } from '../../writtenRotation'
 import { simulateWritten } from '../../writtenRotation'
 import {
   data,
@@ -68,6 +69,25 @@ describe('a written rotation played once for its damage and its energy', () => {
       [false, text.indexOf('CA')],
     ])
     for (const c of sim.unledCharges!) expect(sim.warnings).toContain(c.warning)
+  })
+
+  it('tells what comes too late by where it is written, whichever copy of the rotation it is in', () => {
+    // (with a wait for her Stamina to come back)
+    const text = 'Bennett E Q -> HuTao E 9[N2 CA J] -> Bennett W10'
+    const args = playArgs(['Bennett', 'HuTao'], text, 'team')
+    const lateIn = (burstEvery?: WrittenOptions['burstEvery']) => {
+      const timing = { ...args.timing, rotations: 4, playerSkill: 'casual' }
+      const { sim } = simulateWritten({
+        ...args,
+        burstEvery,
+        timing: timing as RotationTimingSettings,
+      })!
+      expect(sim!.leftOut!.map((o) => o.rotation)).toEqual([0, 1, 2, 3])
+      return sim!.leftOut!.map((o) => o.actions.at(-1))
+    }
+    const last = { text: 'J', index: 29 }
+    expect(lateIn()).toEqual([last, last, last, last])
+    expect(lateIn({ Bennett: 2 })).toEqual([last, last, last, last])
   })
 
   it.each<[CharacterKey[], string, string, string[], number?]>([

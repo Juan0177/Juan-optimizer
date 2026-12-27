@@ -26,14 +26,12 @@ export type TeamCardMember = {
 export type TeamCardData = {
   /** none: '' */
   name: string
-  /** the game mode it was run for, when it is not the usual one ("Stygian Onslaught") */
-  mode?: string
   /** the headline figure: the Team DPS (or the rotation's damage when its length is unknown) */
   headline: { label: string; value: string }
   /** the other figures, from the headline leftward (e.g. the rotation's length and damage) */
   figures: { label: string; value: string }[]
   members: TeamCardMember[]
-  /** the enemy, in one line (`enemyDetails`); absent: not known */
+  /** what it was run against, in one line (`enemyDetails`); absent: not known */
   enemy?: string
   labels: { share: string; siteName: string; enemy?: string }
 }
@@ -44,7 +42,7 @@ export const TEAM_CARD_HEIGHT = 4100
 
 const MARGIN = 40
 const HEADER_H = 150
-/** The header's extra height for the game mode and the enemy under the team's name */
+/** The header's extra height for the enemy's line under the team's name */
 const ENEMY_H = 34
 const BAND_H = 64
 const FOOTER_H = 40
@@ -64,7 +62,7 @@ export async function renderTeamCard(
   for (const { card } of team.members)
     cards.push(await renderBuildCard(card, scale, { credit: false }))
   const heights = cards.map((c) => c.height / scale)
-  const headerH = HEADER_H + (team.mode || team.enemy ? ENEMY_H : 0)
+  const headerH = HEADER_H + (team.enemy ? ENEMY_H : 0)
   const H = headerH + heights.reduce((sum, h) => sum + BAND_H + h, 0) + FOOTER_H
 
   const canvas = offscreen(Math.round(W * scale), Math.round(H * scale))
@@ -127,21 +125,17 @@ export async function renderTeamCard(
     })
     fx += way * (Math.max(lw, vw) + 44)
   }
-  let ex = MARGIN
-  if (team.mode)
-    ex += text(ctx, team.mode, ex, 152, { size: 18, weight: 700 }) + 28
   if (team.enemy) {
-    ex +=
-      text(ctx, team.labels.enemy ?? 'Enemy', ex, 152, {
-        size: 14,
-        weight: 600,
-        color: MUTED,
-      }) + 14
-    text(ctx, team.enemy, ex, 152, {
+    const lw = text(ctx, team.labels.enemy ?? 'Enemy', MARGIN, 152, {
+      size: 14,
+      weight: 600,
+      color: MUTED,
+    })
+    text(ctx, team.enemy, MARGIN + lw + 14, 152, {
       size: 18,
       minSize: 14,
       weight: 500,
-      maxWidth: W - MARGIN - ex,
+      maxWidth: W - 2 * MARGIN - lw - 14,
     })
   }
 

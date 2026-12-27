@@ -2,6 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { UnledCharge } from './chargedAttacks'
 import type { FrameTrace } from './frameTrace'
 import type { RotationAction } from './parse'
+import type { Press } from './playerSkill'
 import type {
   ActionVariant,
   HitElement,
@@ -66,6 +67,8 @@ export interface SimulationResult {
    * ends at `start + frames`. See `lastRotation`.
    */
   rotationStarts?: number[]
+  /** How long the members' particles travel, where a player set it (`FrameData`) */
+  particleTravel?: ParticleTravel
   /** Every played rotation's length, frames: the first from a fresh start, nothing waited for */
   rotationFrames?: number[]
   buffWindows: SimBuffWindow[]
@@ -134,6 +137,10 @@ export interface SimulationResult {
     outOfRange?: true
     /** Frames the player pressed it after it could start (`SimulationRequest.playerSkill`) */
     late?: number
+    /** Why: how it had to be pressed */
+    press?: Press
+    /** Of `late`: how much longer than it had to be the button was held */
+    held?: number
   }[]
   /** The kept rotation's written waits (W1.5), in the same form as `actions` */
   waits?: SimulationResult['actions']
@@ -177,6 +184,20 @@ export interface SimulationResult {
     forced?: boolean
     /** Frames the player pressed it after it could start (`SimulationRequest.playerSkill`) */
     late?: number
+    press?: Press
+  }[]
+  /**
+   * What the player left out for being late (`SimulationRequest.playerSkill`), by a member's time on
+   * the field: what was written for a stance that was over by then (`stance`), or a Skill back on
+   * cooldown
+   */
+  leftOut?: {
+    characterKey: CharacterKey
+    stance?: string
+    actions: { text: string; index?: number; openerIndex?: number }[]
+    /** When the first of them was to be pressed, and in which played rotation (-1: the opener) */
+    t: number
+    rotation: number
   }[]
   /**
    * Time spent waiting for an action (or a swap) to be ready, in the kept rotations, frames: by
@@ -226,7 +247,10 @@ export interface ActionFrameEdit {
   frames?: number
   framesInto?: Partial<Record<FrameKind, number>>
   hitDelay?: number
-  /** Flight time from release for direct projectiles with a known travel time. */
+  /**
+   * Flight time from release for direct projectiles with a known travel time; in a member's
+   * `PARTICLE_ROW`, its particles' from the hit that makes them.
+   */
   travel?: number
   /** Normal string pauses by swing and damage instance (zero-based). */
   hitlag?: Record<string, number>
@@ -235,6 +259,21 @@ export interface ActionFrameEdit {
 export type FrameData = Partial<
   Record<CharacterKey, Record<string, ActionFrameEdit>>
 >
+
+/** The row of a member's frame data that is no action's: how long the particles it makes travel */
+export const PARTICLE_ROW = 'particles'
+
+/** Frames from the hit that makes a member's particles to their arrival, where a player set them */
+export type ParticleTravel = Partial<Record<CharacterKey, number>>
+
+/** The members' set particle times in their frame data (undefined: none is set) */
+export function particleTravel(data: FrameData): ParticleTravel | undefined {
+  const set = Object.entries(data).flatMap(([member, rows]) => {
+    const frames = rows?.[PARTICLE_ROW]?.travel
+    return frames === undefined ? [] : [[member, frames]]
+  })
+  return set.length ? Object.fromEntries(set) : undefined
+}
 
 /**
  * The frame-data key of an action: skill / skillHold / burst / normal1…normal6 / charged / …, and

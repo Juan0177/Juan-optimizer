@@ -3,7 +3,7 @@ import { kitModels } from './kits'
 import { stratifiedRandoms } from './random'
 import type { RotationSample, RotationSampleOptions } from './resetWays'
 import { resetWays } from './resetWays'
-import { simulateRotation } from './simulate'
+import { playedOnTime, simulateRotation } from './simulate'
 import type { SimulationResult } from './simulationTypes'
 import type { PickOutcome } from './skillResets'
 import type { KitModel } from './types'
@@ -71,10 +71,11 @@ export async function simulateRotationSamplesAsync(
 
 /** The samples, one more played at each step */
 function* rotationSampleRuns(
-  options: RotationSampleOptions,
+  asked: RotationSampleOptions,
   count: number,
   seed: number
 ): Generator<undefined, RotationSample[]> {
+  const options = { ...asked, onTime: asked.onTime ?? playedOnTime(asked) }
   if (!Number.isInteger(count) || count < 1 || count > 1024)
     throw new Error('Rotation samples must be an integer between 1 and 1024')
   const { gear = {}, members, sacrificial, sacrificialRandom } = options

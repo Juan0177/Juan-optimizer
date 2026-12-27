@@ -1,7 +1,12 @@
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import { insideStates } from '@genshin-optimizer/engine/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import type { CharacterSheet } from '@genshin-optimizer/gi/sheets'
+import type {
+  CharacterSheet,
+  DocumentSection,
+} from '@genshin-optimizer/gi/sheets'
 import { MoonsignConditionalSection } from '@genshin-optimizer/gi/sheets'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { giTokens } from '@genshin-optimizer/gi/theme'
@@ -40,6 +45,7 @@ import { MemberContexts } from '../Members/MemberContexts'
 import { MemberGrip } from '../Members/MemberGrip'
 import type { MemberActions } from '../Members/useRoster'
 import { finePointer } from '../TeamOptimize/motion'
+import { definedPaths } from '../TeamOptimize/sheetLinks'
 import { focusSx, memberName, quickSx, tokens } from '../TeamOptimize/ui'
 import { ellipsisSx, fieldSx } from './field'
 import { LoadoutPicker } from './LoadoutPicker'
@@ -291,6 +297,17 @@ const longBadgeSx = {
   },
 } as const
 
+/** Whether a character is in the Polestar Field is on every card: some sheets keep it to themselves */
+const withFieldShown = (
+  characterKey: CharacterKey,
+  section: DocumentSection
+): DocumentSection => {
+  const [inside] = insideStates([characterKey])
+  return inside && definedPaths(section).includes(inside.path.join('.'))
+    ? { ...section, teamBuff: true }
+    : section
+}
+
 /** What a member's sets, weapon and kit give the team, with their switches */
 const GivenBuffs = memo(function GivenBuffs({
   member: { characterKey },
@@ -314,9 +331,9 @@ const GivenBuffs = memo(function GivenBuffs({
               characterSheet as CharacterSheet
             ),
           ]),
-      ...Object.values((characterSheet as CharacterSheet).talent).flatMap(
-        ({ sections }) => sections
-      ),
+      ...Object.values((characterSheet as CharacterSheet).talent)
+        .flatMap(({ sections }) => sections)
+        .map((section) => withFieldShown(characterKey, section)),
     ],
     [data, characterKey, weaponSheet, characterSheet]
   )

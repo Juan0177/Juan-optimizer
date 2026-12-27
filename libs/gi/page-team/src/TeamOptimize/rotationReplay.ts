@@ -1014,7 +1014,7 @@ export function applyWritten({
     Opener: opener,
     Timing: JSON.stringify(timing),
     Cons: JSON.stringify(constellations),
-    Members: kqm ? null : membersPrint(database, teamId),
+    Members: kqm ? null : membersPrint(database, teamId, timing),
     Cadence: cadencePrint(
       playedCadence ?? tabBurstEvery(database, teamId, kqm)
     ),

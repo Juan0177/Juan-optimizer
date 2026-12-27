@@ -1,3 +1,4 @@
+import type { BurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
 import {
   hash53,
   type TeamOptResult,
@@ -10,6 +11,8 @@ import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { runEnemyKey } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
+import { keepBursts } from './burstMemory'
+import { withBurstEvery, withoutBursts } from './burstSettings'
 import { kqmEnergyRotationKey, kqmEnergyUpdate } from './kqmEnergy'
 import { applySavedRotationAsync } from './rotationReplay'
 import { keepSearch } from './rotationSearchMemory'
@@ -26,7 +29,6 @@ import {
   rotationIdOf,
   saveDrafts,
   savedPlayedRotationKey,
-  savedTimingOf,
   setWrittenRotation,
   writeStored,
 } from './rotationStore'
@@ -57,7 +59,9 @@ export function searchSettingsKey(
   database: ArtCharDatabase,
   teamId: string,
   tab: 'kqm' | 'team',
-  { timing, frameData }: Pick<TabRotation, 'timing' | 'frameData'>
+  { timing, frameData }: Pick<TabRotation, 'timing' | 'frameData'>,
+  /** The tab's settings as they count here, from those saved */
+  read: (teamOpt: TeamOpt) => TeamOpt = (teamOpt) => teamOpt
 ): string {
   const team = database.teams.get(teamId)
   // (each rotation found says itself whether its first one is counted)
@@ -71,13 +75,13 @@ export function searchSettingsKey(
     return hash53(
       JSON.stringify([
         ...played,
-        teamOptRunKey(setByHand(team?.teamOpt ?? initTeamOpt())),
+        teamOptRunKey(setByHand(read(team?.teamOpt ?? initTeamOpt()))),
         inventoryRequirementsKey(database, teamId),
         damageInputsKey(database, teamId),
         team && runEnemyKey(team),
       ])
     )
-  const teamOpt = kqmRunTeamOpt(team?.teamOpt)
+  const teamOpt = read(kqmRunTeamOpt(team?.teamOpt))
   const {
     energyRotation: _written,
     energyRecharge,
@@ -103,6 +107,38 @@ export function searchSettingsKey(
       team && runEnemyKey(kqmEnemyTeam(team)),
     ])
   )
+}
+
+/**
+ * What a rotation's Burst plans are compared with, as a short key: `searchSettingsKey` without what
+ * each has of its own (its Burst cadences and frames), on Automatic ER whatever the tab has
+ */
+export const burstSettingsKey = (
+  database: ArtCharDatabase,
+  teamId: string,
+  tab: 'kqm' | 'team',
+  { timing, frameData }: Pick<TabRotation, 'timing' | 'frameData'>
+): string =>
+  searchSettingsKey(
+    database,
+    teamId,
+    tab,
+    { timing: { ...timing, edits: {} }, frameData },
+    (teamOpt) => withoutBursts(tab, teamOpt)
+  )
+
+/** Automatic ER with these Burst cadences, saved in the tab's settings (`BurstPlan.burstEvery`) */
+function saveBurstEvery(
+  database: ArtCharDatabase,
+  teamId: string,
+  tab: 'kqm' | 'team',
+  burstEvery: BurstEvery
+) {
+  const members = teamOptMembers(database, teamId).map((m) => m.characterKey)
+  database.teams.initializeSettings(teamId, (team) => {
+    const teamOpt = structuredClone(team.teamOpt ?? initTeamOpt())
+    team.teamOpt = withBurstEvery(tab, teamOpt, members, burstEvery)
+  })
 }
 
 /** The Automatic ER worked out for a rotation, saved as the tab saves it once it is written */
@@ -185,6 +221,7 @@ export async function applyFoundRotation({
   saved,
   run,
   attackStates,
+  burstEvery,
   adoptTeamRun,
 }: {
   database: ArtCharDatabase
@@ -198,21 +235,22 @@ export async function applyFoundRotation({
   run?: FoundRun
   /** The states a KQM run gives every attack */
   attackStates?: readonly RunAttackState[]
+  /** A Burst plan's cadences: set on the tab's ER calculator, which is on Automatic ER from then on */
+  burstEvery?: BurstEvery
   adoptTeamRun: AdoptTeamRun
 }): Promise<(() => void) | undefined> {
   const kqm = tab === 'kqm'
   const putBack = keepTab(database, teamId)
   const settings = usedSettings(saved, opener)
-  const rid = rotationIdOf(teamId, kqm)
-  const timing = JSON.stringify(settings.timing)
-  setWrittenRotation(database, rid, {
+  const burstsKey = burstSettingsKey(database, teamId, tab, settings)
+  setWrittenRotation(database, rotationIdOf(teamId, kqm), {
     text,
     opener: settings.opener,
-    // (left as it is stored where it is the same: a KQM version shares it with its family)
-    ...(timing !== JSON.stringify(savedTimingOf(database, rid)) && { timing }),
+    timing: JSON.stringify(settings.timing),
   })
   writeStored(database, frameDataKey, JSON.stringify(settings.frameData))
   // (before it is played: its Bursts are played as often as this counts them)
+  if (burstEvery) saveBurstEvery(database, teamId, tab, burstEvery)
   if (run) saveMeasuredEnergy(database, teamId, run)
   let isPlayed = false
   try {
@@ -233,9 +271,16 @@ export async function applyFoundRotation({
     keepSearch(tab, teamId, searchSettingsKey(database, teamId, tab, settings))
   if (run?.tab === 'kqm' && run.isUnfinished)
     finishKqmRun(database, gender, i18n, teamId, attackStates)
+  const putBurstsBack = keepBursts(
+    tab,
+    teamId,
+    burstsKey,
+    burstSettingsKey(database, teamId, tab, settings)
+  )
   return () => {
     putBack()
     putRunBack?.()
     putSearchBack?.()
+    putBurstsBack()
   }
 }

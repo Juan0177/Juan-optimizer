@@ -95,8 +95,8 @@ export interface Team {
   /** Team Optimize settings: only stored once the user sets something there */
   teamOpt?: TeamOpt
   /**
-   * Buffs set by hand for a member's Optimize tab, by whose tab it is ('' = off): over what the
-   * rotation says, there only (its other pages, Team optimize and the team's DPS do not read them)
+   * Buffs set by hand for a member's own pages, by whose pages they are ('' = off): over what the
+   * rotation says, there only (Team optimize, KQM and the team's DPS do not read them)
    */
   buffsByHand?: Partial<Record<CharacterKey, TeamOptBuffState[]>>
   /**

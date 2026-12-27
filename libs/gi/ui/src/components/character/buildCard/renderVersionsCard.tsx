@@ -47,8 +47,6 @@ export type VersionsCardTeam = {
 export type VersionsCardData = {
   /** the original team's name */
   title: string
-  /** the game mode they were run for, when it is not the usual one ("Stygian Onslaught") */
-  mode?: string
   teams: VersionsCardTeam[]
   /** best first: each numbered by its place (absent: as arranged, unnumbered) */
   ranked?: boolean

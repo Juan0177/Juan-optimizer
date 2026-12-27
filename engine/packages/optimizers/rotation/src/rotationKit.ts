@@ -1,6 +1,7 @@
 import type {
   RotationAction,
   RotationCalculation,
+  RotationStep,
 } from '@genshin-optimizer/engine/sim'
 import { kitModels, simulateRotation } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -23,19 +24,13 @@ const NO_DAMAGE: RotationCalculation = Object.assign(
   { damage: () => undefined }
 )
 
-/** Actions of one member, whose `team` plays nothing: some kits go by who is in it (Varka's) */
-const alone = (
-  characterKey: CharacterKey,
-  actions: RotationAction[],
-  team: readonly CharacterKey[] = [characterKey],
+const playSteps = (
+  steps: RotationStep[],
+  team: readonly CharacterKey[],
   options: Partial<Parameters<typeof simulateRotation>[0]> = {}
 ) =>
   simulateRotation({
-    rotation: {
-      steps: [{ characterKey, actions }],
-      loopsTo: characterKey,
-      warnings: [],
-    },
+    rotation: { steps, loopsTo: steps[0].characterKey, warnings: [] },
     members: [...team],
     elements: Object.fromEntries(team.map((k) => [k, getCharEle(k)])),
     constellations: {},
@@ -45,6 +40,14 @@ const alone = (
     calculate: NO_DAMAGE,
     ...options,
   })
+
+/** Actions of one member, whose `team` plays nothing: some kits go by who is in it (Varka's) */
+const alone = (
+  characterKey: CharacterKey,
+  actions: RotationAction[],
+  team: readonly CharacterKey[] = [characterKey],
+  options: Partial<Parameters<typeof simulateRotation>[0]> = {}
+) => playSteps([{ characterKey, actions }], team, options)
 
 const heldSkill = new Map<CharacterKey, boolean>()
 
@@ -92,6 +95,13 @@ export const wholeSkills = (
   words.flatMap((word) =>
     word === 'E' ? (WHOLE_SKILLS[characterKey] ?? [word]) : [word]
   )
+
+/**
+ * Whether a member's Skill attacks by itself while it stays on the field, with no other attack until
+ * that ends (Mizuki's Dreamdrifter): a wait is its turn
+ */
+export const attacksWaiting = (characterKey: CharacterKey): boolean =>
+  !!kitModels[characterKey]?.waitDuring
 
 /** Whether a member's Skill leaps to a plunge of its own */
 export const skillPlunges = (characterKey: CharacterKey): boolean =>
@@ -269,6 +279,26 @@ export const skillTurns = perKit(
 
 /** A Skill waited for longer than this isn't ready again, frames */
 const WAITED = 60
+
+/**
+ * Whether a member's Skill may be pressed a second time after it left the field, at no cooldown
+ * (Mitya's core changes its state, Keqing slashes to her stiletto)
+ */
+export const pressesApart = perKit((characterKey): boolean => {
+  const other: CharacterKey = characterKey === 'Amber' ? 'Lisa' : 'Amber'
+  const press = { characterKey, actions: wordActions(['E'], characterKey) }
+  const away = { characterKey: other, actions: wordActions(['N1', 'W1']) }
+  const {
+    actions,
+    skillUses = [],
+    stallSpans = [],
+  } = playSteps([press, away, press], [characterKey, other])
+  return (
+    actions.filter((a) => a.characterKey === characterKey).length === 2 &&
+    skillUses.filter((use) => use.characterKey === characterKey).length === 1 &&
+    stallSpans.every(({ frames }) => frames <= WAITED)
+  )
+})
 
 /**
  * A visit's words without the Skills its member would have to wait for in `team`, played after

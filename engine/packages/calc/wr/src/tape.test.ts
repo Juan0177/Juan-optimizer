@@ -7,6 +7,7 @@ import { collectTerms } from './tapeTerms'
 import {
   constant,
   customRead,
+  dynRead,
   frac,
   max,
   min,
@@ -99,6 +100,12 @@ describe('a formula tape', () => {
       expectSame(worth(tape, steps, at), run(at))
       expectSame(again(at), run(at))
     }
+  })
+
+  it('reads a stat as a sum: one that is missing is 0', () => {
+    const tape = new FormulaTape()
+    const step = tape.addFormula(dynRead('atk') as OptNode, new WeakMap())
+    expect(tape.formulas([step])).toEqual([dynRead('atk')])
   })
 
   it.each([

@@ -1,6 +1,7 @@
 import type { CritContextReader } from '@genshin-optimizer/engine/energy'
 import {
   burstCycle,
+  cadenceStart,
   everyNthBursts,
   type FrameData,
   firstRotations,
@@ -418,23 +419,13 @@ export function prepareWritten({
       : countCopies
         ? Math.max(0, pace - STEADY_COUNTED) + paceCounted
         : undefined
-  const hasOpener = !!rotation.opener?.some((s) => s.actions.length)
-  // An opener played before the repeats stands for copy 0 whenever a member started empty (0
-  // Energy) or spent its Burst in the opener: copy 0 skips its Burst so Every 2nd never bursts in
-  // rotations 1 and 2 back-to-back or after a single rotation from 0 Energy.
-  const fromCopy = !hasOpener
-    ? 0
-    : emptyStart
-      ? 1
-      : Object.fromEntries(
-          rotation.opener!.flatMap((s) =>
-            s.actions.some((a) => a.kind === 'burst')
-              ? [[s.characterKey, 1] as const]
-              : []
-          )
-        )
   const nth = burstEvery
-    ? everyNthBursts(rotation, burstEvery, copies, fromCopy)
+    ? everyNthBursts(
+        rotation,
+        burstEvery,
+        copies,
+        cadenceStart(rotation.opener, emptyStart)
+      )
     : undefined
   const edits = frameOverrides(rotation, timing.edits)
   const loops = nth?.loops ?? 1
@@ -524,8 +515,9 @@ export function prepareWritten({
   return { options, sampleCount, finish, tracked, rotation }
 
   /**
-   * The play's actions and waits by their step in the written rotation (`index`), as the timeline
-   * and the timing edits read them: the copies `everyNthBursts` plays run on past its last step
+   * The play's actions, waits and what it leaves out by their step in the written rotation
+   * (`index`), as the timeline and the timing edits read them: the copies `everyNthBursts` plays
+   * run on past its last step
    */
   function writtenSteps(sim: SimulationResult): SimulationResult {
     if (!nth) return sim
@@ -535,6 +527,12 @@ export function prepareWritten({
       ...sim,
       actions: sim.actions.map(step),
       ...(sim.waits && { waits: sim.waits.map(step) }),
+      ...(sim.leftOut && {
+        leftOut: sim.leftOut.map((o) => ({
+          ...o,
+          actions: o.actions.map(step),
+        })),
+      }),
     }
   }
 

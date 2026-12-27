@@ -1,6 +1,6 @@
 import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { fieldHits } from './rotationEdits'
+import { visitHits } from './rotationEdits'
 import { looped, mainTurn } from './rotationStarts'
 import { playedOut } from './rotationWordParts'
 
@@ -20,8 +20,7 @@ export function setupFirst(
   if (
     steps[steps.length - 1]?.words.length ||
     at < 0 ||
-    (last.characterKey === main &&
-      fieldHits(last.words) >= fieldHits(visits[at].words))
+    (last.characterKey === main && visitHits(last) >= visitHits(visits[at]))
   )
     return [...steps]
   return looped([...visits.slice(at + 1), ...visits.slice(0, at + 1)])

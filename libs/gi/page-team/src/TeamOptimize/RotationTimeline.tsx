@@ -90,6 +90,7 @@ import { hitStateTracks } from './hitStateTracks'
 import { LaneColorContext, laneColor, useLaneColor } from './laneColors'
 import { MemberAvatar } from './MemberAvatar'
 import { ease, reducedMotion, workingSx } from './motion'
+import { lateText } from './playerSkillText'
 import {
   actionName,
   flatActions,
@@ -625,10 +626,13 @@ export const RotationTimeline = memo(function RotationTimeline({
   const swaps = useMemo(() => {
     const byMember = new Map<
       CharacterKey,
-      NonNullable<SimulationResult['swaps']>
+      (NonNullable<SimulationResult['swaps']>[number] & { waited: number })[]
     >()
-    for (const w of sim.swaps ?? [])
-      byMember.set(w.to, [...(byMember.get(w.to) ?? []), w])
+    for (const w of sim.swaps ?? []) {
+      // (the wait for the swap cooldown lasts until it was pressed)
+      const waited = w.cooldown && w.cooldown + (w.late ?? 0)
+      byMember.set(w.to, [...(byMember.get(w.to) ?? []), { ...w, waited }])
+    }
     return byMember
   }, [sim])
   // the hits, with their damage: per member one mark a frame, as its biggest hit there (the one
@@ -862,7 +866,7 @@ export const RotationTimeline = memo(function RotationTimeline({
     for (const [characterKey, list] of stalls)
       for (const w of list) marks.push({ characterKey, ...w })
     for (const w of sim.swaps ?? []) {
-      const t = w.start - w.cooldown
+      const t = w.start - (w.late ?? 0) - w.cooldown
       if (
         w.cooldown >= 6 &&
         t >= start &&
@@ -2124,6 +2128,11 @@ export const RotationTimeline = memo(function RotationTimeline({
                               {seconds(w.start - start)}–
                               {seconds(w.start - start + w.frames)} s ·{' '}
                               {w.frames} {t('teamOpt.timing.framesShort', 'f')}
+                              {!!w.late && (
+                                <Box sx={{ color: 'text.secondary' }}>
+                                  {lateText(t, w)}
+                                </Box>
+                              )}
                               {w.cooldown > 0 && (
                                 <Box sx={{ color: 'text.secondary' }}>
                                   {t('teamOpt.timing.swapCooldown', {
@@ -2143,15 +2152,15 @@ export const RotationTimeline = memo(function RotationTimeline({
                               top: 4,
                               height: laneHeight - 8,
                               // (the wait for the swap cooldown, hatched, then the swap itself)
-                              left: pct(w.start - w.cooldown),
-                              width: `max(4px, calc(${pct(start + w.cooldown + w.frames)} - 1px))`,
+                              left: pct(w.start - w.waited),
+                              width: `max(4px, calc(${pct(start + w.waited + w.frames)} - 1px))`,
                               display: 'flex',
                               justifyContent: 'flex-end',
                               overflow: 'hidden',
                               borderRadius: 1,
                               color: 'text.secondary',
-                              background: w.cooldown
-                                ? `linear-gradient(90deg, transparent 0 ${(w.cooldown / (w.cooldown + w.frames)) * 100}%, ${alpha(theme.palette.text.primary, 0.14)} ${(w.cooldown / (w.cooldown + w.frames)) * 100}%), repeating-linear-gradient(135deg, ${alpha(theme.palette.text.primary, 0.12)} 0 4px, transparent 4px 8px)`
+                              background: w.waited
+                                ? `linear-gradient(90deg, transparent 0 ${(w.waited / (w.waited + w.frames)) * 100}%, ${alpha(theme.palette.text.primary, 0.14)} ${(w.waited / (w.waited + w.frames)) * 100}%), repeating-linear-gradient(135deg, ${alpha(theme.palette.text.primary, 0.12)} 0 4px, transparent 4px 8px)`
                                 : alpha(theme.palette.text.primary, 0.14),
                               boxShadow: `inset 0 0 0 1px ${alpha(theme.palette.text.primary, 0.18)}`,
                               zIndex: 1,
@@ -2161,7 +2170,7 @@ export const RotationTimeline = memo(function RotationTimeline({
                             would not fit */}
                             <Box
                               sx={{
-                                width: `${(w.frames / (w.cooldown + w.frames)) * 100}%`,
+                                width: `${(w.frames / (w.waited + w.frames)) * 100}%`,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -2250,6 +2259,11 @@ export const RotationTimeline = memo(function RotationTimeline({
                             {seconds(a.start - start)}–
                             {seconds(a.start - start + a.frames)} s · {a.frames}{' '}
                             {t('teamOpt.timing.framesShort', 'f')}
+                            {!!a.late && (
+                              <Box sx={{ color: 'text.secondary' }}>
+                                {lateText(t, a)}
+                              </Box>
+                            )}
                             {a.parts && (
                               // (each part: what it is in words, when, how long)
                               <Box

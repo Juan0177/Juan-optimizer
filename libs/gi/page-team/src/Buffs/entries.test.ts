@@ -1,12 +1,18 @@
 /** What the members of a team and its line-up can give it, each switch once */
+import { evalIfFunc } from '@genshin-optimizer/common/util'
 import { memberPage, setMemberPageState } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
+import type { CharacterSheet } from '@genshin-optimizer/gi/sheets'
+import type { ReactNode } from 'react'
 import { isValidElement } from 'react'
 import { describe, expect, it } from 'vitest'
+import { isConditional } from '../TeamOptimize/sheetLinks'
 import type { TestMember } from '../tests/testTeam'
 import { testTeam } from '../tests/testTeam'
 import { effectsOf } from './BuffRow'
 import { buffEntries } from './entries'
+import { kitSections } from './sections'
 
 /** The team's effects with every switch on but those named in `off`, and what each says it gives */
 function rowsOf(members: TestMember[], off = '') {
@@ -46,6 +52,10 @@ function rowsOf(members: TestMember[], off = '') {
       rows.find((r) => r.owner === owner && r.name === name)?.says,
   }
 }
+
+/** The text of a sheet's a name is, by its key */
+const textKey = (name: ReactNode) =>
+  isValidElement<{ key18?: string }>(name) ? name.props.key18 : undefined
 
 const vaporize: TestMember[] = [
   { key: 'HuTao', weapon: 'StaffOfHoma' },
@@ -114,15 +124,32 @@ describe('the effects of a team', () => {
     expect(lunar(rowsOf(members, name).says('Bennett', name))).toBe(false)
   })
 
+  it('says what a count between two of the sheet’s gives', () => {
+    const { database, teamId, dataFor } = testTeam([
+      { key: 'Furina' },
+      { key: 'Bennett' },
+    ])
+    const ref = { owner: 'Furina' as const, path: ['Furina', 'burstFanfare'] }
+    const says = (value: string) => {
+      setMemberPageState(database, teamId, 'Furina', ref, value)
+      const data = dataFor('Furina')
+      const entry = buffEntries(data)
+        .flatMap(({ entries }) => entries)
+        .find(({ ref }) => ref?.path[1] === 'burstFanfare')!
+      return effectsOf(entry, value, data.Furina!.target).map(
+        ({ value, stat }) => `${value} ${stat}`
+      )
+    }
+    // (0.23% DMG and 0.09% healing for each point, at talent 9)
+    expect(says('100')).toEqual(['23% all_dmg_', '9% incHeal_'])
+    expect(says('163')).toEqual(['37.5% all_dmg_', '14.7% incHeal_'])
+  })
+
   it('names the Moonsign level the team has reached', () => {
     const levels = (...keys: CharacterKey[]) =>
       rowsOf(keys.map((key) => ({ key })))
         .rows.filter(({ owner }) => owner === 'team')
-        .map(({ entry: { title } }) =>
-          isValidElement<{ key18?: string }>(title)
-            ? title.props.key18
-            : undefined
-        )
+        .map(({ entry: { title } }) => textKey(title))
         .filter((key) => key?.startsWith('Moonsign.'))
     expect(levels('Bennett', 'Fischl')).toEqual([])
     expect(levels('Flins', 'Bennett')).toEqual(['Moonsign.nascentGleam.name'])
@@ -143,5 +170,76 @@ describe('the effects of a team', () => {
       'oppInsidePole',
       'polestarStacks',
     ])
+  })
+
+  it('has what an unlocked passive gives, not the unlock', () => {
+    const listed = (key: CharacterKey, unlock: string, mate: CharacterKey) => {
+      const { database, teamId, dataFor } = testTeam([{ key }, { key: mate }])
+      setMemberPageState(
+        database,
+        teamId,
+        key,
+        { owner: key, path: [key, unlock] },
+        'on'
+      )
+      return buffEntries(dataFor(key)).flatMap(({ entries }) =>
+        entries.flatMap(({ owner, ref }) =>
+          owner === key && ref?.path[1].startsWith('lock') ? [ref.path[1]] : []
+        )
+      )
+    }
+    expect(listed('Wriothesley', 'lockRevelation', 'Sandrone')).toEqual([
+      'lockStellarRadianceSc',
+    ])
+    expect(listed('Klee', 'lockHomework', 'Durin')).toEqual(['lockBadge'])
+  })
+})
+
+describe('the Polestar Field set by hand', () => {
+  it('has each character in it whose sheet can say so, and changes no other', () => {
+    const field = [
+      {
+        owner: 'team' as const,
+        path: ['reaction', 'oppInsidePole'],
+        value: 'on',
+      },
+    ]
+    const wrong: Record<string, unknown> = {}
+    let inside = 0
+    for (const key of allCharacterKeys) {
+      const { database, teamId, dataFor } = testTeam([{ key }])
+      const { target, characterSheet } = dataFor(key)[key]!
+      const bySheet = kitSections(
+        key,
+        characterSheet as CharacterSheet
+      ).flatMap(({ section }) => {
+        if (!isConditional(section)) return []
+        const states = evalIfFunc(section.states, target) as Record<
+          string,
+          { name?: ReactNode; path?: string[] }
+        >
+        const all = 'path' in section && section.path
+        return Object.entries(states).flatMap(([value, { name, path }]) =>
+          [name, all ? section.name : undefined].some(
+            (text) => textKey(text) === 'elementalReaction.polestar.inside'
+          )
+            ? [`${(all || path!).join('.')}=${value}`]
+            : []
+        )
+      })
+      const states = (byHand: typeof field | []) =>
+        Object.entries(
+          memberPage(database, teamId, key, byHand)!.conditionals[key] ?? {}
+        ).flatMap(([item, conds]) =>
+          Object.entries(conds).map(([cond, v]) => `${item}.${cond}=${v}`)
+        )
+      const before = new Set(states([]))
+      const byRule = states(field).filter((state) => !before.has(state))
+      inside += byRule.length
+      if ([...new Set(bySheet)].join() !== byRule.join())
+        wrong[key] = { bySheet, byRule }
+    }
+    expect(wrong).toEqual({})
+    expect(inside).toBeGreaterThan(12)
   })
 })

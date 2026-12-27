@@ -177,7 +177,17 @@ function useSwitches(
       candidates,
       // (as a member's page counts it: `teamData` has only what is set by hand)
       counted: candidates.length
-        ? getTeamDataCalc(database, teamId, gender, members[0].teamCharId)
+        ? getTeamDataCalc(
+            database,
+            teamId,
+            gender,
+            members[0].teamCharId,
+            0,
+            undefined,
+            undefined,
+            undefined,
+            false
+          )
         : undefined,
     }
   }, [database, teamId, gender, teamOpt, entries, attackStates])

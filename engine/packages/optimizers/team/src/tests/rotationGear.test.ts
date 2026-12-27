@@ -4,7 +4,6 @@ import type { KitModel } from '@genshin-optimizer/engine/sim'
 import {
   parseRotation,
   rotationAttacks,
-  rotationWeaponKey,
   simulateRotation,
   simulateRotationSamples,
 } from '@genshin-optimizer/engine/sim'
@@ -399,27 +398,6 @@ describe('rotation gear activation', () => {
   })
 
   describe('Sacrificial weapons', () => {
-    it('shares candidate-only weapon effects at the same refinement', () => {
-      const candidates = {
-        weapons: [
-          'FavoniusCodex',
-          'TheWidsith',
-          'SacrificialFragments',
-          'PrototypeAmber',
-          'CashflowSupervision',
-        ],
-      }
-      const key = (weapon: string, refinement = 1) =>
-        rotationWeaponKey({ weapon, refinement, candidates })
-      const fallback = key('FavoniusCodex')
-      expect(key('TheWidsith')).toEqual(fallback)
-      expect(key('TheWidsith', 5)).not.toEqual(fallback)
-      expect(key('SacrificialFragments')).not.toEqual(fallback)
-      expect(key('PrototypeAmber')).not.toEqual(fallback)
-      expect(key('CashflowSupervision')).not.toEqual(fallback)
-      expect(rotationWeaponKey({ weapon: 'TheWidsith' })).not.toEqual(fallback)
-    })
-
     it('replays a weapon comparison without carrying over Sacrificial hits', () => {
       const database = new ArtCharDatabase(1, new SandboxStorage({}))
       const teamCharId = database.teamChars.new('Xingqiu')

@@ -60,7 +60,7 @@ export const searchSettings = (
  * Team optimize's take what `plays` leaves; where there is not room for both, nothing is played
  * meanwhile
  */
-function sharedThreads(
+export function sharedThreads(
   tab: RotationSearchBase['tab'],
   plays: number,
   most: number

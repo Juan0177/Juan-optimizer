@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { seconds } from '../timing'
 import type {
   ActionResult,
   SimBuffSnapshot,
@@ -136,8 +137,10 @@ interface State {
   ballReady: number
   /** Why her last swap-in with the Anchor out gave no Will to Protect (none: it did) */
   lastBlock?: string
-  /** The Anchor whose running out a note already explained */
-  expiryNoted: number
+  /** The Anchor her last Purge in Cleaner ended: it did not run out */
+  purgedId: number
+  /** What notes said of Anchors that ran out: her `lastBlock` then ('': none) */
+  expirySaid: string[]
   /** When the Anchor her E threw lands: her Normal Attacks are the Anchor's from the press */
   anchorLands: number
   /** C2: her next swap-in plays Will to Protect (once per fight) */
@@ -241,6 +244,9 @@ function anchor(c: SimContext, s: State, duration: number) {
   }
   tick(c)
 }
+/** Whether the Anchor she had ran out, with none summoned since */
+const ranOut = (s: State, now: number) =>
+  now >= s.anchorEnd && s.anchorId > 0 && s.anchorId !== s.purgedId
 const addExcite = (s: State, amount: number) => {
   s.excite = Math.min(100, s.excite + amount)
 }
@@ -312,7 +318,7 @@ function onFieldE2(c: SimContext, s: State, edict = false): ActionResult {
     if (lastPurge)
       c2.at(1, (after) => {
         s.anchorEnd = after.now
-        s.expiryNoted = ++s.anchorId
+        s.purgedId = ++s.anchorId
         set(after, 'anchor', '')
         s.toast = {}
         endMaid(after, s)
@@ -460,7 +466,8 @@ export const kit = defineKit({
     aegisEnd: -1,
     toast: {},
     ballReady: -1,
-    expiryNoted: 0,
+    purgedId: 0,
+    expirySaid: [],
     anchorLands: -1,
     c2Entry: false,
     edictEnd: -1,
@@ -682,9 +689,12 @@ export const kit = defineKit({
     if (s.maid === 'battle') aegisOff(ctx, s)
     s.edictEnd = -1
   },
+  // (an Anchor that ran out is noted as she comes in: `onSwapIn`)
   noEntryReason: (s: State, now) =>
     now >= s.anchorEnd
-      ? 'her Anchor was not out (her E summons it for 25 s)'
+      ? ranOut(s, now)
+        ? undefined
+        : 'her Anchor was not out (her E summons it for 25 s)'
       : s.maid === 'battle'
         ? 'she was still in Maid: Cleaner'
         : s.excite < 100
@@ -702,15 +712,14 @@ export const kit = defineKit({
       return willToProtect(ctx, s)
     }
     if (ctx.now >= s.anchorEnd) {
-      // an Anchor she had ran out: say why her swap-ins didn't refresh it (once per Anchor)
-      if (s.anchorId && s.expiryNoted !== s.anchorId) {
-        s.expiryNoted = s.anchorId
+      const before = s.lastBlock ?? ''
+      // (a rotation that repeats comes in late every time: said once)
+      if (ranOut(s, ctx.now) && !s.expirySaid.includes(before)) {
+        s.expirySaid.push(before)
         ctx.note(
-          `Danica: her Storm Anchor ran out before a swap-in, so Will to Protect couldn't refresh it${
-            s.lastBlock
-              ? ` (at her swap-in before, ${s.lastBlock})`
-              : ' (she wasn’t swapped in while it was out)'
-          }. Her E summons it again.`
+          `Danica: her Storm Anchor ran out ${seconds(Math.max(1, ctx.now - s.anchorEnd))} s before her next swap-in, so she had no Entry Skill (Will to Protect) to refresh it${
+            before && ` (at the swap-in before, ${before})`
+          }. The Anchor lasts 25 s: swap her in sooner, or use her E to summon it again.`
         )
       }
       return

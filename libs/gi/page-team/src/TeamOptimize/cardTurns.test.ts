@@ -42,7 +42,7 @@ describe('cardTurns', () => {
     ])
   })
 
-  it('has a member alone for the way back to the start', () => {
+  it('has a member alone, a swap in and out, by its name', () => {
     expect(cardTurns(['Mavuika'], members)).toEqual([
       { text: 'Mavuika', member: 0, actions: '' },
     ])
@@ -68,5 +68,39 @@ describe('cardRotations', () => {
   it('has none for a team without a written rotation', () => {
     expect(cardRotations({ turns: [] }, members, 'Rotation')).toEqual([])
     expect(cardRotations({ turns }, members, 'Rotation')).toHaveLength(1)
+  })
+
+  const shown = (turns: string[], opener?: string[]) =>
+    cardRotations(
+      { turns, opener: opener && { label: 'First rotation', turns: opener } },
+      members,
+      'Rotation'
+    ).map((r) => r.turns.map((turn) => turn.text))
+
+  it.each([
+    [[...turns, 'Bennett']],
+    [[...turns, 'Ben']],
+    [[...turns, 'Bennett (loop)']],
+    [[...turns, 'Kaedehara Kazuha']],
+    [['Bennett E Q, Mavuika Q, Bennett']],
+  ])('leaves the swap back for the next one out: %j', (written) => {
+    expect(shown(written)).toEqual([turns])
+    expect(shown(turns, written)).toEqual([turns, turns])
+  })
+
+  it('keeps a swap in and out on the way, and what is done at the end', () => {
+    for (const written of [
+      ['Bennett E', 'Kaedehara Kazuha', 'Mavuika Q'],
+      ['Bennett E', 'Mavuika Q', 'Bennett swap'],
+      ['Bennett E', 'Mavuika Q', 'Bennett E?'],
+      ['Bennett E', 'Mavuika Q', 'Bennett ???'],
+      ['Bennett E', 'Mavuika Q', 'then again'],
+      ['Bennett E', '{Mavuika Q?', 'Mavuika}'],
+    ])
+      expect(shown(written)).toEqual([written])
+  })
+
+  it('has none for a name alone', () => {
+    expect(shown(['Bennett'])).toEqual([])
   })
 })

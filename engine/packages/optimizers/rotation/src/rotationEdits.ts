@@ -1,4 +1,7 @@
-import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
+import type {
+  RotationAction,
+  RotationWordStep,
+} from '@genshin-optimizer/engine/sim'
 import {
   actionVariants,
   chargeFollows,
@@ -8,6 +11,7 @@ import {
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
 import {
+  attacksWaiting,
   holdsSkill,
   normalStringLength,
   plungesOf,
@@ -176,26 +180,49 @@ export const normalMost = (
 ) => Math.max(normalStringLength(characterKey), longestNormal(words))
 
 const FIELD_KINDS = new Set(['normal', 'charged', 'plunge'])
+/** A wait in a Skill that attacks by itself is an attack each so many seconds (`attacksWaiting`) */
+const WAITED_ATTACK = 0.75
 
-/** The field attacks (Normal, Charged and Plunging) a member's words make, a group's repeats counted */
-export function fieldAttacks(words: readonly string[]): number {
-  return wordActions(words).filter((a) => FIELD_KINDS.has(a.kind)).length
+/** `ofAttack` of each field attack (Normal, Charged and Plunging) in a member's words, together */
+function countAttacks(
+  words: readonly string[],
+  characterKey: CharacterKey | undefined,
+  ofAttack: (attack: RotationAction) => number
+): number {
+  const stays = !!characterKey && attacksWaiting(characterKey)
+  let inSkill = false
+  let count = 0
+  for (const action of wordActions(words, characterKey)) {
+    if (action.kind === 'skill') inSkill = true
+    if (FIELD_KINDS.has(action.kind)) count += ofAttack(action)
+    else if (action.kind === 'wait' && stays && inSkill)
+      count += Math.round((action.count ?? 0) / WAITED_ATTACK)
+  }
+  return count
 }
 
 /**
- * The field hits a member's words make: a Normal Attack string's each ("N5" is 5), a Charged or
- * Plunging Attack one, a group's repeats counted
+ * The field attacks a member's words make, a group's repeats counted (with `characterKey`: those
+ * its Skill makes while it waits too)
  */
-export function fieldHits(words: readonly string[]): number {
-  return wordActions(words).reduce(
-    (n, a) =>
-      n +
-      (a.kind === 'normal' ? (a.count ?? 1) : FIELD_KINDS.has(a.kind) ? 1 : 0),
-    0
-  )
-}
+export const fieldAttacks = (
+  words: readonly string[],
+  characterKey?: CharacterKey
+) => countAttacks(words, characterKey, () => 1)
 
-const visitHits = perVisit((step) => fieldHits(step.words))
+/** …and their hits: a Normal Attack string's each ("N5" is 5), any other attack's one */
+export const fieldHits = (
+  words: readonly string[],
+  characterKey?: CharacterKey
+) =>
+  countAttacks(words, characterKey, ({ kind, count }) =>
+    kind === 'normal' ? (count ?? 1) : 1
+  )
+
+/** A visit's field hits */
+export const visitHits = perVisit(({ words, characterKey }) =>
+  fieldHits(words, characterKey)
+)
 
 /** The field hits a member makes in a rotation (`fieldHits`) */
 export const memberHits = (
@@ -223,7 +250,7 @@ export function mainMember(
   let main: CharacterKey | undefined
   let most = 0
   for (const key of new Set(steps.map((s) => s.characterKey))) {
-    const n = fieldAttacks(memberWords(steps, key))
+    const n = fieldAttacks(memberWords(steps, key), key)
     if (n > most) {
       main = key
       most = n
@@ -629,7 +656,7 @@ export function rotationVocabulary(
   // E N2) stay on support vocabulary so they don't get idle dashes, jumps, or multi-hit NA/CA filler.
   for (const { characterKey } of steps)
     if (
-      fieldAttacks(memberWords(steps, characterKey)) >= 3 ||
+      fieldAttacks(memberWords(steps, characterKey), characterKey) >= 3 ||
       (fieldShare[characterKey] ?? 0) >= 0.2
     )
       onField.add(characterKey)
@@ -693,11 +720,11 @@ export function rotationGuard(
   const main = mainMember(seed)
   const mainWords = main ? memberWords(seed, main) : []
   const needBurst = hasBurst(mainWords) && !cadence
-  const needHits = Math.ceil(fieldHits(mainWords) / 2)
+  const needHits = Math.ceil(fieldHits(mainWords, main) / 2)
   const most = new Map(
     [...new Set(seed.map((s) => s.characterKey))].map((k) => [
       k,
-      fieldHits(memberWords(seed, k)) + 2,
+      fieldHits(memberWords(seed, k), k) + 2,
     ])
   )
   return (steps: readonly RotationWordStep[]) => {
@@ -705,8 +732,8 @@ export function rotationGuard(
       const words = memberWords(steps, key)
       if (key === main) {
         if (needBurst && !hasBurst(words)) return false
-        if (fieldHits(words) < needHits) return false
-      } else if (fieldHits(words) > limit) return false
+        if (fieldHits(words, key) < needHits) return false
+      } else if (fieldHits(words, key) > limit) return false
     }
     return true
   }

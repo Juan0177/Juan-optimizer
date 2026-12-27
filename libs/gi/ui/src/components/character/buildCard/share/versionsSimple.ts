@@ -88,7 +88,7 @@ function drawVersionsSimple(k: ShareKit, s: VersionsPictureModel): number {
     )
   const items: Items = [tallest(weaponName, WEAPON), tallest(setsLine, SETS)]
   let y = M
-  y += drawTitle(k, s, M, y - 4, w)
+  y += drawTitle(k, s.title, M, y - 4, w)
   for (let i = 0; i < n; i += cols) {
     const row = s.teams.slice(i, i + cols)
     const turns = row.map((team) => turnsRows(k, team))

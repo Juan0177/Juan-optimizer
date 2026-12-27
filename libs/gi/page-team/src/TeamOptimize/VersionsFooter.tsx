@@ -9,7 +9,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { VersionJob } from './kqmVersionQueue'
 import {
-  dropVersionJobs,
   forgetInterruptedJobs,
   interruptedVersionJobs,
   stopVersionJobs,
@@ -81,8 +80,7 @@ function WorkBar({ ids }: { ids: readonly string[] }) {
   const work = useVersionWork()
   const now = useVersionSearch()
   useTick(true)
-  const { jobs, done, isStopping } = work
-  const mine = jobs.filter((job) => ids.includes(job.id))
+  const { done, isStopping } = work
   const { kind, at, total } = versionStage(work)
   const { left, share } = versionTime(work, now)
   // (a run alone: how long it takes isn't known)
@@ -127,11 +125,7 @@ function WorkBar({ ids }: { ids: readonly string[] }) {
         size="small"
         color="inherit"
         variant="outlined"
-        onClick={() =>
-          mine.length === jobs.length
-            ? stopVersionJobs()
-            : dropVersionJobs(mine.map((job) => job.id))
-        }
+        onClick={() => stopVersionJobs(ids)}
         sx={{ borderColor: tokens.hairlineStrong }}
       >
         {isStopping

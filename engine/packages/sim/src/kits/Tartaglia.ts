@@ -224,6 +224,7 @@ export const kit = defineKit({
   // (his Melee Stance's; out of it, an aimed shot)
   chargeFollows: 'normal',
   chargesFreely: (_ctx, s: TartagliaState) => !s.melee,
+  chargeLetGo: (s: TartagliaState) => !s.melee,
   init: (): TartagliaState => ({
     melee: false,
     eCast: -1,

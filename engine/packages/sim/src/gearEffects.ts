@@ -16,42 +16,12 @@ import {
 import { hpGear } from './gear/hpGear'
 import { shieldedAt, swapEffects, takeShards } from './gear/swapEffects'
 import type { RotationAction } from './parse'
-import { isSacrificialWeapon } from './sacrificial'
-import type { NormalStateStart, SimContext, SimGear, SimHit } from './types'
-import { WEAPON_MODULES } from './weapons'
+import type { NormalStateStart, SimContext, SimHit } from './types'
 
 export const GEAR_KEYS = new Set<string>([
   ...allWeaponKeys,
   ...allArtifactSetKeys,
 ])
-
-// Timed-only effects run for every candidate. Custom effects can inspect what is worn,
-// and damage procs only run for the equipped weapon.
-const equippedWeaponEffects = new Set(
-  WEAPON_MODULES.filter((module) => module.custom || module.procs?.length).map(
-    (module) => module.weapon
-  )
-)
-
-/**
- * A weapon whose play is its own when worn, not only a candidate's buff windows: a Sacrificial
- * one's extra Skill, a damage proc, a custom effect, Prototype Amber's heals
- */
-export const playsOwnRotation = (weapon: string | undefined) =>
-  !!weapon &&
-  (equippedWeaponEffects.has(weapon) ||
-    weapon === 'PrototypeAmber' ||
-    isSacrificialWeapon(weapon))
-
-/** The equipped identity that can change a rotation with a fixed list of candidates. */
-export function rotationWeaponKey(gear?: SimGear) {
-  const weapon = gear?.weapon
-  const equippedMatters =
-    weapon &&
-    (!gear?.candidates?.weapons?.includes(weapon) || playsOwnRotation(weapon))
-  // Candidate passives may read the equipped refinement even when they only create buff windows.
-  return [equippedMatters ? weapon : undefined, gear?.refinement ?? 1] as const
-}
 
 export interface GearEffects {
   /** Every hit and reaction marker that lands, in time order */

@@ -4,6 +4,80 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.126.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.126.0) (2026-12-27)
+
+### Improved
+
+- Team optimize is much faster, most of all when it chooses weapons too. It finds the same builds as before.
+
+## [v1.125.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.125.4) (2026-12-27)
+
+### Fixed
+
+- Search rotations works for a main DPS whose Skill attacks by itself while they stay on the field: they are found as the main DPS, their turn is a stay in the Skill instead of attack combos, and Tweak yours is there for the rotation you wrote.
+
+## [v1.125.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.125.2) (2026-12-27)
+
+### Improved
+
+- Share pictures name Stygian Onslaught in a small note, like the other settings.
+- Share pictures leave out the player skill, and the swap back to the first character at the end of a rotation.
+
+## [v1.125.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.125.1) (2026-12-27)
+
+### Fixed
+
+- Team variants stay up to date when the original team gets its first rotation.
+- Stop in a team variant's rotation search keeps the best rotation found so far, in its last step too.
+
+## [v1.125.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.125.0) (2026-12-27)
+
+### Improved
+
+- Buffs you set by hand, under Team buffs or with the Team tab’s switches, count on all of a character’s own pages: Overview, Talents, Optimize and Improve. Team DPS, Team optimize and KQM still time every buff from your rotation.
+- A character’s Overview and Talents say which buffs their numbers have, and Change buffs beside it sets them.
+- A buff that only part of a character’s hits have says for how many of them it is on or off. One with a number that changes from hit to hit, as many stacks do, counts by its average.
+- A Polestar Field is one for the whole team: set any part of it by hand and every character counts as inside it. The Team tab shows for each of them whether they are.
+- Improve has Team buffs among its options.
+
+### Fixed
+
+- Team buffs left out some characters’ own buffs, as for being inside a Polestar Field.
+- The rotation’s notes say by how much a character came too late for a summon that ran out.
+
+## [v1.124.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.124.0) (2026-12-27)
+
+### New
+
+- Burst scenarios is rebuilt. It shows how often each character should use their Burst: every rotation, every 2nd, every 3rd or never, and the combinations of these that may be better still. Every way gets its own builds with the Energy Recharge it needs. Use one with its builds and the tab shows the same DPS.
+- Burst scenarios also shows in which rotations each Burst is used, and what changes in everyone's builds and in the rotation. Pick what is played in a Burst's place, or compare another rotation of your own.
+
+### Improved
+
+- Burst scenarios no longer needs a run first, can be stopped and continued, keeps its results when you close it, and fits phones.
+- A rotation changed by Burst scenarios keeps its notes, line breaks and the frames you set by hand.
+
+### Fixed
+
+- When no build has enough Energy Recharge, the message says the most a build of yours can have. It could say what was equipped before.
+
+## [v1.123.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.123.0) (2026-12-27)
+
+### New
+
+- Player skill shows how long your rotation takes at Pro, Normal and Casual, so you can pick the time closest to your own. It also says which actions no longer fit at a level because a stance or Burst ends first.
+
+### Improved
+
+- Normal and Casual are closer to how people really press. Attacks mostly stay on time, because the game keeps a press that comes a little early. Skills, Bursts, dashes and swaps come a few frames late, cancels and the first press after a swap later, and going back and forth between two buttons the latest. What then comes too late is skipped. Results at these two levels change; Pro plays as before.
+- Search rotations at Normal or Casual finds rotations you can play at that pace.
+
+## [v1.122.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.122.0) (2026-12-27)
+
+### New
+
+- Frame data in the rotation writer has a Particles setting: how long Energy particles take to reach the character on the field, for everyone or for one member. The Energy Recharge each member needs, KQM Theorycrafting, Team optimize and the rotation search all follow it. It stays at 100 frames until you change it.
+
 ## [v1.121.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.121.1) (2026-12-27)
 
 ### Fixed

@@ -5,6 +5,7 @@ import {
   PARTICLE_MARKED,
   particleDelay,
   particlesMarked,
+  resonanceDelay,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
 import type {
@@ -136,6 +137,7 @@ export function energyFromRotation(
     | 'actions'
     | 'waits'
     | 'rotationStarts'
+    | 'particleTravel'
   >,
   keys: readonly CharacterKey[],
   rotations = 1,
@@ -146,6 +148,7 @@ export function energyFromRotation(
 ): RotationEnergy {
   const start = sim.start
   const end = sim.start + sim.frames
+  const travel = sim.particleTravel
   const per = Math.max(1, rotations)
   const swaps = [...(sim.swaps ?? [])].sort((a, b) => a.start - b.start)
   const first =
@@ -220,12 +223,10 @@ export function energyFromRotation(
       ) {
         last = h.t
         if (!bounded && h.t < start) continue
-        if (!bounded || inWindow(h.t + 100)) procs++
-        trace?.add({
-          kind: 'resonance',
-          frame: h.t + 100,
-          catcher: timelineCatcher(h.t + 100),
-        })
+        const frame = h.t + resonanceDelay(h.characterKey, travel)
+        if (!bounded || inWindow(frame)) procs++
+        const catcher = timelineCatcher(frame)
+        trace?.add({ kind: 'resonance', frame, catcher })
       }
     electroInterval = procs
       ? bounded
@@ -360,7 +361,7 @@ export function energyFromRotation(
     const useIndices = skillUses.flatMap((use, i) => {
       if (!bounded) return [i]
       const made = use.particlesAt ?? skillHits[i]?.t ?? use.t
-      return inWindow(made + particleDelay(key)) ? [i] : []
+      return inWindow(made + particleDelay(key, travel)) ? [i] : []
     })
     const uses = useIndices.map((i) => skillUses[i])
     const firstHits = useIndices.map((i) => skillHits[i])
@@ -499,17 +500,19 @@ export function energyFromRotation(
       for (const h of sim.hits)
         if (
           h.characterKey === key &&
-          (bounded ? inWindow(h.t + particleDelay(key)) : inWindow(h.t)) &&
+          (bounded
+            ? inWindow(h.t + particleDelay(key, travel))
+            : inWindow(h.t)) &&
           h.path[0] === '_marker' &&
           h.path[1] === 'turretParticles'
         ) {
           const count = Number(h.path[2]) || 0
           made += count
-          const who = arrivalAt(h.t + particleDelay(key))
+          const who = arrivalAt(h.t + particleDelay(key, travel))
           caught.set(who, (caught.get(who) ?? 0) + count)
           if (trace)
             particlesAt(
-              h.t + particleDelay(key),
+              h.t + particleDelay(key, travel),
               getCharEle(key),
               count,
               data.skills[member.skillMode!]?.variance ?? 0,
@@ -583,7 +586,7 @@ export function energyFromRotation(
           )
           for (let second = 0; second < duration; second++)
             particlesAt(
-              hit + (second + 1) * 60 + particleDelay(key),
+              hit + (second + 1) * 60 + particleDelay(key, travel),
               element,
               skill.perSecond * Math.min(1, duration - second),
               skill.variance,
@@ -592,7 +595,7 @@ export function energyFromRotation(
             )
         } else if (skill.particles)
           particlesAt(
-            hit + particleDelay(key),
+            hit + particleDelay(key, travel),
             element,
             skill.particles,
             skill.variance,
@@ -609,7 +612,7 @@ export function energyFromRotation(
       uses.forEach((u, i) => {
         const made = u.particlesAt ?? firstHits[i]?.t
         if (made === undefined) return
-        const who = arrivalAt(made + particleDelay(key))
+        const who = arrivalAt(made + particleDelay(key, travel))
         caught.set(who, (caught.get(who) ?? 0) + 1)
       })
       member.catchShares = catchSharesOf(caught)

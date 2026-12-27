@@ -1,5 +1,5 @@
 import type { ShareKit } from './kit'
-import { drawMode, noteLines } from './notes'
+import { noteLines } from './notes'
 
 /** A member as every share picture draws it */
 export type ShareMember = {
@@ -261,14 +261,38 @@ export function drawFoot(
 }
 
 /**
- * The head: the picture's title over its game mode and a line at the left, its figure large at the
- * right; without a title the figure leads. Returns its height.
+ * What is said beside a picture's figure, on one line of `max`; returns its height. `right`: `x` is
+ * its right edge.
+ */
+export function drawLine(
+  k: ShareKit,
+  line: string,
+  x: number,
+  y: number,
+  max: number,
+  { size = 19, right = false }: { size?: number; right?: boolean } = {}
+): number {
+  if (!line) return 0
+  const lead = Math.round(size * 1.5)
+  k.text(line, x, k.middle(y + lead / 2, size), {
+    size,
+    weight: 550,
+    color: k.p.muted,
+    align: right ? 'right' : 'left',
+    max,
+    min: 12,
+  })
+  return lead
+}
+
+/**
+ * The head: the picture's title over a line at the left, its figure large at the right; without a
+ * title the figure leads. Returns its height.
  */
 export function drawHead(
   k: ShareKit,
   o: {
     title: string
-    mode?: string
     line: string
     figure: string
     unit: string
@@ -287,16 +311,14 @@ export function drawHead(
   const figureO = { size, weight: 800, tracking: -size * 0.03 }
   const figureW = k.width(o.figure, figureO)
   const room = w - unitW - figureW - size * 0.12 - 40
-  const underH = k.measured(() => drawMode(k, o.mode, o.line, 0, 0, room))
+  const underH = k.measured(() => drawLine(k, o.line, 0, 0, room))
   const tall = Math.round(size * 1.08)
   if (!o.title) {
     const h = Math.max(tall, underH)
     const base = y + h * 0.5 + size * 0.36
     k.text(o.figure, x - size * 0.03, base, figureO)
     k.text(o.unit, x + figureW + size * 0.12, base, unitO)
-    drawMode(k, o.mode, o.line, x + w, y + (h - underH) / 2, room, {
-      right: true,
-    })
+    drawLine(k, o.line, x + w, y + (h - underH) / 2, room, { right: true })
     return h
   }
   const heavy = { min: 20, weight: 780 } as const
@@ -324,7 +346,7 @@ export function drawHead(
       tracking: -px * 0.012,
     })
   )
-  drawMode(k, o.mode, o.line, x, top + lines.length * lead + 4, room)
+  drawLine(k, o.line, x, top + lines.length * lead + 4, room)
   return h
 }
 
@@ -385,35 +407,21 @@ export const cellX = (i: number, n: number, cols: number, step: number) => {
 }
 
 /**
- * The title of a picture without a figure of its own, its game mode at the right (in the title's
- * place without one); returns its height with the `gap` under it, nothing with neither
+ * The title of a picture without a figure of its own; returns its height with the `gap` under it,
+ * nothing without one
  */
 export function drawTitle(
   k: ShareKit,
-  { title, mode }: { title: string; mode?: string },
+  title: string,
   x: number,
   y: number,
   w: number,
   { size = 34, gap = 16 }: { size?: number; gap?: number } = {}
 ): number {
-  if (!title && !mode) return 0
-  const aside = { size: 20, min: 14, weight: 720 }
-  const asideW =
-    title && mode ? Math.min(w * 0.4, k.width(mode, aside)) + 32 : 0
-  const type = {
-    size: title ? size : Math.round(size * 0.82),
-    min: 20,
-    weight: 780,
-    lines: 2,
-  } as const
-  const { lines, size: px } = k.fit(title || mode!, w - asideW, type)
+  if (!title) return 0
+  const type = { size, min: 20, weight: 780, lines: 2 } as const
+  const { lines, size: px } = k.fit(title, w, type)
   const h = lines.length * px * 1.22
-  k.block(title || mode!, x, y, w - asideW, h, { ...type, size: px })
-  if (asideW)
-    k.text(mode!, x + w, k.middle(y + h / 2, aside.size), {
-      ...aside,
-      align: 'right',
-      max: asideW - 32,
-    })
+  k.block(title, x, y, w, h, { ...type, size: px })
   return h + gap
 }

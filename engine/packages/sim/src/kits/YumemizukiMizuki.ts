@@ -403,7 +403,7 @@ function act(
     case 'charged': {
       // gcsim: the CA's windup (14f) is skipped only when it starts from idle (the previous
       // action's animation, or the swap's, is over)
-      const windup = ctx.now <= s.animEnd ? CA_WINDUP : 0
+      const windup = ctx.now - ctx.late <= s.animEnd ? CA_WINDUP : 0
       ctx.frameTrace?.windups.push({ at: 0, frames: -windup })
       ctx.hit(39 - windup, {
         path: ['charged', 'dmg'],

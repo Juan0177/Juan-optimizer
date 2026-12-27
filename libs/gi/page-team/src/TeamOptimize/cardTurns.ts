@@ -1,5 +1,5 @@
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
-import { rotationWords } from '@genshin-optimizer/engine/sim'
+import { parseRotation, rotationWords } from '@genshin-optimizer/engine/sim'
 import type { ShareRotation, ShareTurn } from '@genshin-optimizer/gi/ui'
 import type { ShownRotation } from './shownRotation'
 
@@ -43,14 +43,18 @@ export function cardTurns(
 }
 
 /** A tab's rotations for a share picture: the first one, if it is its own, then the one that goes
- * round. `members` in the picture's order. */
+ * round, without the swap back at their end (a name alone). `members` in the picture's order. */
 export const cardRotations = (
   { turns, opener }: ShownRotation,
   members: readonly RotationMember[],
   label: string
 ): ShareRotation[] =>
-  [opener, { label, turns }].flatMap((r) =>
-    r?.turns.length
-      ? [{ label: r.label, turns: cardTurns(r.turns, members) }]
-      : []
-  )
+  [opener, { label, turns }].flatMap((r) => {
+    if (!r?.turns.length) return []
+    const loops = (text: string) => !!parseRotation(text, members).loopsTo
+    const shown = cardTurns(r.turns, members)
+    // (a name alone at the end of a block, "{A Q? | B}", is a swap in and out)
+    if (loops(shown[shown.length - 1].text) && loops(r.turns.join(' -> ')))
+      shown.pop()
+    return shown.length ? [{ label: r.label, turns: shown }] : []
+  })

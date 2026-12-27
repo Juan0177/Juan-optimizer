@@ -101,6 +101,25 @@ export function burstCycle(
 }
 
 /**
+ * Each member's place in its Burst cadence when the written rotation starts (`everyNthBursts`'
+ * `fromCopy`). An opener played before it stands for one rotation of the members who burst in it,
+ * and of everyone in a fight from no Energy: a Burst every 2nd rotation never comes in rotations 1
+ * and 2 back-to-back, or after a single rotation from 0 Energy.
+ */
+export function cadenceStart(
+  opener: readonly RotationStep[] | undefined,
+  emptyStart: boolean
+): number | Partial<Record<CharacterKey, number>> {
+  if (!opener?.some((s) => s.actions.length)) return 0
+  if (emptyStart) return 1
+  return Object.fromEntries(
+    opener.flatMap((s) =>
+      s.actions.some((a) => a.kind === 'burst') ? [[s.characterKey, 1]] : []
+    )
+  )
+}
+
+/**
  * The rotation as played when some members use their Elemental Burst only every Nth rotation
  * (KQM's ER calculator, "Burst: Every 2nd"): `loops` written rotations in a row, each such member's
  * Burst kept in one of every N of them (a step left with nothing to do is left out, no swap to
@@ -112,11 +131,7 @@ export function everyNthBursts(
   rotation: ParsedRotation,
   burstEvery: Partial<Record<CharacterKey, number>>,
   copies?: number,
-  /**
-   * The first copy's place in the cadence: 0 when the member enters the copies ready to burst, 1
-   * when an opener played before them emptied its Energy or stood for rotation 1 from an empty
-   * start (one number for every member, or per member)
-   */
+  /** The first copy's place in the cadence, every member's or each one's (`cadenceStart`) */
   fromCopy: number | Partial<Record<CharacterKey, number>> = 0
 ): { rotation: ParsedRotation; loops: number; index: number[] } | undefined {
   const every = everyOf(burstEvery)

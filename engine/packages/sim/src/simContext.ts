@@ -2,10 +2,12 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { refKey } from './buffWindows'
 import type { GearEffects } from './gearEffects'
 import { NORMAL_START_DELAYS } from './normalDelays'
+import { particleDelay, resonanceDelay } from './particleSources'
 import type { SimHealth } from './simHealth'
 import type { SimSnapshots } from './simSnapshots'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
+import type { ParticleTravel } from './simulationTypes'
 import type { PartyStamina } from './stamina'
 import type {
   HitElement,
@@ -33,6 +35,7 @@ export interface ContextSources {
   normalStrings: SimulationRequest['normalStrings']
   random: NonNullable<SimulationRequest['random']>
   swapFrames: NonNullable<SimulationRequest['swapFrames']>
+  particleTravel?: ParticleTravel
   target: NonNullable<SimulationRequest['target']>
   damageTracked: boolean
   gear: WornGear
@@ -78,6 +81,9 @@ class KitContext implements SimContext {
     this.radiance = reactions?.radianceAt?.(now)
   }
 
+  get late() {
+    return this.sim.timeline.live.late
+  }
   get members() {
     return this.sim.members
   }
@@ -92,6 +98,12 @@ class KitContext implements SimContext {
   }
   get swapFrames() {
     return this.sim.swapFrames
+  }
+  particleDelay(maker: CharacterKey) {
+    return particleDelay(maker, this.sim.particleTravel)
+  }
+  resonanceDelay(trigger: CharacterKey) {
+    return resonanceDelay(trigger, this.sim.particleTravel)
   }
   random() {
     return this.sim.random()

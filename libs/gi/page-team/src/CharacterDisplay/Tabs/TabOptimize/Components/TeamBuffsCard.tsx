@@ -16,7 +16,7 @@ import { usePageBuffsByHand } from '../../../../Buffs/usePageBuffs'
 import { focusSx } from '../../../../TeamOptimize/ui'
 import { SettingsCard, SettingsCardButton } from './SettingsCard'
 
-/** The team's buffs for this tab: those changed by hand, and the way to set them */
+/** The team's buffs for this character: those changed by hand, and the way to set them */
 export default function TeamBuffsCard({ disabled }: { disabled: boolean }) {
   const { t } = useTranslation(['page_team', 'common'])
   const [show, onShow, onHide] = useBoolState()
@@ -28,7 +28,7 @@ export default function TeamBuffsCard({ disabled }: { disabled: boolean }) {
         title={t('teamBuffs.title', 'Team buffs')}
         info={t(
           'teamBuffs.cardInfo',
-          'The buffs this character’s target counts, to set yourself. They are used on this Optimize tab only.'
+          'The buffs this character’s target counts, to set yourself. They count on this character’s own pages only.'
         )}
         summary={
           byHand.length

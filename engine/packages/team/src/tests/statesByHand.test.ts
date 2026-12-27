@@ -196,6 +196,312 @@ describe('a buff set by hand for a member’s own pages', () => {
   })
 })
 
+describe('the Polestar Field set by hand', () => {
+  const TEAM: CharacterKey[] = [
+    'Wriothesley',
+    'Odette',
+    'Danica',
+    'KamisatoAyaka',
+  ]
+  const field = (cond: string): BuffRef => ({
+    owner: 'team',
+    path: ['reaction', cond],
+  })
+  const OPPONENT = field('oppInsidePole')
+  const RELEASED = field('polestarStacks')
+  const inside = (owner: CharacterKey, cond: string): BuffRef => ({
+    owner,
+    path: [owner, cond],
+  })
+  const WRIOTHESLEY = inside('Wriothesley', 'lockStellarRadianceSc')
+  const ODETTE = inside('Odette', 'a0StellarRadiance')
+  const DANICA = inside('Danica', 'a0StellarRadianceSc')
+  const valueIn = (
+    page: ReturnType<typeof memberPage> & object,
+    ref: BuffRef
+  ) =>
+    (
+      (ref.owner === 'team'
+        ? page.teamConditional
+        : page.conditionals[ref.owner]) as
+        | Record<string, Record<string, string>>
+        | undefined
+    )?.[ref.path[0]]?.[ref.path[1]]
+  /** What the page says of a buff and what its figures count, which are the same */
+  const shown = (
+    page: ReturnType<typeof memberPage> & object,
+    ref: BuffRef
+  ) => {
+    const state = page.stateOf(ref)
+    expect(valueIn(page, ref) ?? '').toBe(state.value)
+    return state
+  }
+
+  const FIELD_PARTS = [
+    [OPPONENT, 'on'],
+    [RELEASED, '0'],
+    [WRIOTHESLEY, 'on'],
+    [ODETTE, 'sc'],
+    [DANICA, 'on'],
+  ] as const
+  const follows = (value: string) => ({
+    value,
+    automatic: { value, from: 'field' },
+    byHand: false,
+    timed: false,
+  })
+  const valuesOf = (page: ReturnType<typeof memberPage> & object) =>
+    FIELD_PARTS.map(([ref]) => shown(page, ref).value)
+  const IN = FIELD_PARTS.map(([, value]) => value)
+  const OUT = FIELD_PARTS.map(() => '')
+
+  it.each(
+    FIELD_PARTS
+  )('is whole once a part of it is on: %o as %s', (part, value) => {
+    const { page, set, saved } = setup(TEAM, [at(WRIOTHESLEY, '')])
+    expect(shown(page(), WRIOTHESLEY)).toMatchObject({ value: '', timed: true })
+    expect(valuesOf(page())).toEqual(OUT)
+    set(part, value)
+    expect(valuesOf(page())).toEqual(IN)
+    for (const [ref, value] of FIELD_PARTS)
+      if (ref !== part) expect(shown(page(), ref)).toEqual(follows(value))
+    // (what is set by hand is that part alone, and another member’s pages don’t have it)
+    expect(shown(page(), part)).toMatchObject({ byHand: true, onPage: true })
+    expect(saved()).toEqual({ Wriothesley: [at(part, value)] })
+    expect(valuesOf(page('Danica'))).toEqual(OUT)
+    set(part, undefined)
+    expect(saved()).toBeUndefined()
+    expect(valuesOf(page())).toEqual(OUT)
+  })
+
+  it('has what it released in the rotation, where the rotation has it up', () => {
+    const { database, teamId, page, set } = setup(TEAM, [])
+    const attack = (hits: number, released?: string) => ({
+      ...skill,
+      hits,
+      states: released
+        ? [at(OPPONENT, 'on'), at(RELEASED, released), at(WRIOTHESLEY, 'on')]
+        : [],
+    })
+    const play = (
+      attacks: Partial<Record<CharacterKey, ReturnType<typeof attack>[]>>
+    ) =>
+      database.teams.set(teamId, {
+        teamOpt: {
+          ...initTeamOpt(),
+          attacks,
+          rotationBuffs: [OPPONENT, RELEASED, WRIOTHESLEY].map(
+            ({ owner, path }) => ({ owner, path: [...path] })
+          ),
+        },
+      })
+    // (up for 8 of its 18 hits: off on its pages)
+    play({ Wriothesley: [attack(10), attack(5, '4'), attack(3, '7')] })
+    expect(valuesOf(page())).toEqual(OUT)
+    set(OPPONENT, 'on')
+    expect(shown(page(), RELEASED)).toEqual(follows('4'))
+    // (none of its hits in one: as for the others’)
+    play({ Wriothesley: [attack(10)], Danica: [attack(2, '7'), attack(1)] })
+    expect(shown(page(), RELEASED)).toEqual(follows('7'))
+    // (one that is up most of the time stays as it is, and what every hit has says so)
+    play({ Wriothesley: [attack(9, '3'), attack(4, '12')] })
+    set(OPPONENT, undefined)
+    set(DANICA, 'on')
+    expect(shown(page(), RELEASED)).toMatchObject({ value: '3', timed: true })
+    expect(shown(page(), WRIOTHESLEY)).toEqual({
+      value: 'on',
+      automatic: { value: 'on', from: 'rotation', share: 1 },
+      byHand: false,
+      timed: true,
+    })
+    play({ Wriothesley: [attack(9, '3'), attack(4)] })
+    expect(shown(page(), WRIOTHESLEY)).toEqual(follows('on'))
+  })
+
+  it('has every character out of it, and its bonus gone, once one is set to be', () => {
+    const { page, set, saved } = setup(TEAM, [
+      at(OPPONENT, 'on'),
+      at(RELEASED, '6'),
+      at(WRIOTHESLEY, 'on'),
+      at(DANICA, 'on'),
+      at(ODETTE, 'ss'),
+    ])
+    set(DANICA, '')
+    // (the opponent can be in it alone, and Stellar Swirl’s Radiance is no field’s)
+    expect(valuesOf(page())).toEqual(['on', '', '', 'ss', ''])
+    expect(shown(page(), DANICA)).toMatchObject({ value: '', byHand: true })
+    for (const ref of [WRIOTHESLEY, RELEASED])
+      expect(shown(page(), ref)).toEqual(follows(''))
+    expect(saved()).toEqual({ Wriothesley: [at(DANICA, '')] })
+    // (another one in it again is all of them in it: as in the rotation)
+    set(WRIOTHESLEY, 'on')
+    expect(saved()).toBeUndefined()
+    expect(shown(page(), DANICA)).toMatchObject({ value: 'on', timed: true })
+  })
+
+  it('goes by the last part that is set', () => {
+    const { page, set, saved } = setup(TEAM, [at(WRIOTHESLEY, '')])
+    set(OPPONENT, 'on')
+    set(RELEASED, '5')
+    set(ODETTE, '')
+    expect(shown(page(), ODETTE)).toEqual({
+      value: '',
+      automatic: { value: 'sc', from: 'field' },
+      byHand: true,
+      onPage: true,
+      timed: false,
+    })
+    expect(valuesOf(page())).toEqual(['on', '', '', '', ''])
+    expect(saved()).toEqual({
+      Wriothesley: [at(OPPONENT, 'on'), at(ODETTE, '')],
+    })
+    set(RELEASED, '2')
+    expect(valuesOf(page())).toEqual(['on', '2', 'on', 'sc', 'on'])
+    // (one without its bonus, or that the opponent isn’t in)
+    set(RELEASED, '')
+    expect(valuesOf(page())).toEqual(['on', '', 'on', 'sc', 'on'])
+    set(OPPONENT, '')
+    expect(valuesOf(page())).toEqual(OUT)
+    set(DANICA, 'on')
+    expect(valuesOf(page())).toEqual(['on', '', 'on', 'sc', 'on'])
+    set(OPPONENT, '')
+    expect(valuesOf(page())).toEqual(['', '', 'on', 'sc', 'on'])
+  })
+
+  it('is set together with a character out of it, in any order', () => {
+    const field = { ref: OPPONENT, value: 'on' }
+    const out = { ref: WRIOTHESLEY, value: '' }
+    for (const changes of [
+      [field, out],
+      [out, field],
+    ]) {
+      const { database, teamId, page } = setup(TEAM, [at(WRIOTHESLEY, '')])
+      setBuffsByHand(database, teamId, 'Wriothesley', changes)
+      expect(shown(page(), OPPONENT).value).toBe('on')
+      expect(shown(page(), WRIOTHESLEY)).toMatchObject({
+        value: '',
+        byHand: true,
+      })
+    }
+  })
+
+  it('has the characters out once all of it is off, but not out of another Radiance', () => {
+    const { page, set } = setup(TEAM, [
+      at(OPPONENT, 'on'),
+      at(RELEASED, '2'),
+      at(WRIOTHESLEY, 'on'),
+      at(ODETTE, 'ss'),
+      at(DANICA, 'on'),
+    ])
+    // (the opponent can be out of a field that the members are in)
+    set(OPPONENT, '')
+    expect(shown(page(), WRIOTHESLEY)).toMatchObject({
+      value: 'on',
+      timed: true,
+    })
+    set(RELEASED, '')
+    expect(shown(page(), WRIOTHESLEY)).toEqual(follows(''))
+    expect(shown(page(), DANICA).value).toBe('')
+    expect(shown(page(), ODETTE)).toMatchObject({ value: 'ss', timed: true })
+  })
+
+  it('reads states saved for several characters as they are', () => {
+    const { database, teamId, page } = setup(TEAM, [at(WRIOTHESLEY, '')])
+    database.teams.set(teamId, {
+      buffsByHand: { Wriothesley: [at(ODETTE, 'sc'), at(DANICA, '')] },
+    })
+    expect(valuesOf(page())).toEqual(['on', '0', 'on', 'sc', ''])
+    database.teams.set(teamId, {
+      buffsByHand: { Wriothesley: [at(ODETTE, 'ss')] },
+    })
+    expect(valuesOf(page())).toEqual(['', '', '', 'ss', ''])
+  })
+
+  it('is kept for all of several members when one of them has it otherwise', () => {
+    const { database, teamId, page, saved } = setup(TEAM, [at(OPPONENT, 'on')])
+    const others = ['Odette', 'Danica'] as const
+    // (only Wriothesley hits, in the field: the others are taken to have hit out of it)
+    expect(page().stateOf(OPPONENT).value).toBe('on')
+    const all = ['Wriothesley', ...others] as const
+    const lacks = others.some((key) => !page(key).stateOf(OPPONENT).value)
+    setBuffsByHand(database, teamId, all, [{ ref: OPPONENT, value: 'on' }])
+    expect(Object.keys(saved() ?? {}).sort()).toEqual(
+      lacks ? [...all].sort() : []
+    )
+    for (const key of all) expect(page(key).stateOf(OPPONENT).value).toBe('on')
+    expect(page().stateOf(OPPONENT).byHand).toBe(false)
+  })
+
+  it('is on a rotation’s hits with the members in it', () => {
+    const members = TEAM.map((characterKey) => ({ characterKey }))
+    const off = ({ owner, path }: BuffRef) => ({
+      owner,
+      path: [...path],
+      hits: 0,
+    })
+    const out = { ...skill, limits: [off(WRIOTHESLEY), off(EMBLEM)] }
+    const within = {
+      ...skill,
+      states: [at(WRIOTHESLEY, 'on'), at(ODETTE, 'ss')],
+      statSnapshots: [
+        { path: ['total', 'atk'], states: [at(DANICA, 'on')] },
+      ] as never,
+    }
+    const hits = (...byHand: TeamOptBuffState[]) =>
+      withStatesByHand({ Wriothesley: [out, within] }, byHand, members)
+        .Wriothesley!
+    const statesOf = (states: TeamOptBuffState[] = []) =>
+      Object.fromEntries(
+        states.map(({ path, value }) => [path.join('.'), value])
+      )
+    const whole = {
+      'reaction.oppInsidePole': 'on',
+      'reaction.polestarStacks': '0',
+      'Wriothesley.lockStellarRadianceSc': 'on',
+      'Odette.a0StellarRadiance': 'sc',
+      'Danica.a0StellarRadianceSc': 'on',
+    }
+    for (const part of [at(OPPONENT, 'on'), at(ODETTE, 'sc')])
+      for (const hit of hits(part)) {
+        expect(statesOf(hit.states)).toEqual(whole)
+        expect(hit.limits ?? []).toEqual(hit.limits ? [off(EMBLEM)] : [])
+      }
+    // (a hit in the rotation’s field has what that one released, for all of its hits)
+    const inField = {
+      ...skill,
+      states: [at(RELEASED, '6')],
+      limits: [{ ...off(RELEASED), hits: 1 }],
+    }
+    const both = withStatesByHand(
+      { Wriothesley: [out, inField], Danica: [out] },
+      [at(OPPONENT, 'on')],
+      members
+    )
+    for (const hit of [...both.Wriothesley!, ...both.Danica!]) {
+      expect(statesOf(hit.states)['reaction.polestarStacks']).toBe('6')
+      expect(hit.limits?.map(({ path }) => path) ?? []).not.toContainEqual(
+        RELEASED.path
+      )
+    }
+    const [outOf, taken] = hits(at(OPPONENT, ''), at(RELEASED, ''))
+    const none = { 'reaction.oppInsidePole': '', 'reaction.polestarStacks': '' }
+    expect(statesOf(outOf.states)).toEqual(none)
+    expect(outOf.limits).toEqual(out.limits)
+    expect(statesOf(taken.states)).toEqual({
+      ...none,
+      'Wriothesley.lockStellarRadianceSc': '',
+      'Odette.a0StellarRadiance': 'ss',
+    })
+    expect(statesOf(taken.statSnapshots![0].states)).toEqual({
+      ...none,
+      'Danica.a0StellarRadianceSc': '',
+    })
+    for (const { states } of [outOf, taken])
+      for (const state of states!)
+        expect(Object.keys(state).sort()).toEqual(['owner', 'path', 'value'])
+  })
+})
+
 describe('the buffs set by hand, as saved with the team', () => {
   it('leave with a member: those of its pages, and its own on the others’', () => {
     const { database, teamId, set, saved } = setup()

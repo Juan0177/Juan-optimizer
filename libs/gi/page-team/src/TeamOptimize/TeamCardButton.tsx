@@ -170,13 +170,15 @@ export function TeamCardDialog({
           ]
         : [],
       members,
-      mode: picturedGameMode(
-        t as unknown as TFunction,
-        runTeamOpt.energyCalculator
-      ),
-      ...(enemy
-        ? { enemy: enemyDetails(t as unknown as TFunction, enemy) }
-        : {}),
+      enemy: [
+        enemy && enemyDetails(t as unknown as TFunction, enemy),
+        picturedGameMode(
+          t as unknown as TFunction,
+          runTeamOpt.energyCalculator
+        ),
+      ]
+        .filter(Boolean)
+        .join(' · '),
       labels: {
         share: t('page_team:teamOpt.card.share', 'of the damage'),
         siteName: 'Juan-optimizer',

@@ -479,6 +479,17 @@ describe('what a search is set to before anything is picked', () => {
     )
     expect(likelyMain('', names)).toBe('HuTao')
   })
+  it('one whose turn is its Skill and a wait too', () => {
+    const team = (['YumemizukiMizuki', 'Odette', 'Anastasya'] as const).map(
+      (characterKey) => ({ characterKey, name: characterKey })
+    )
+    expect(
+      likelyMain(
+        'Anastasya E Q N1 -> Odette E E -> YumemizukiMizuki N1 E W7.5',
+        team
+      )
+    ).toBe('YumemizukiMizuki')
+  })
   it.each<[main: CharacterKey, team: CharacterKey[]]>([
     ['Danica', ['Danica', 'Alyosha', 'Valeriy', 'Diona']],
     ['Zhongli', ['Zhongli']],

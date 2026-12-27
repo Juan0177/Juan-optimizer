@@ -7,7 +7,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { i18nStub, withMemoryLocalStorage } from './tests/replayTeam'
-import { adoptKqmRun, finishKqmRun, useKqmRun } from './useKqmRun'
+import { adoptKqmRun, finishKqmRun, kqmRunEnd, useKqmRun } from './useKqmRun'
 
 interface Asked {
   atLeast?: KqmResult['builds']
@@ -76,7 +76,7 @@ function setup() {
     waitFor(() =>
       expect(tab.current.state).toMatchObject({ type: 'done', result })
     )
-  return { tab, take, isFinishing, isDone }
+  return { database, teamId, tab, take, isFinishing, isDone }
 }
 
 withMemoryLocalStorage()
@@ -143,5 +143,24 @@ describe('a found rotation’s quick builds, used on the KQM tab', () => {
 
     act(() => first.undo())
     await waitFor(() => expect(tab.current.state.type).toBe('idle'))
+  })
+
+  it('are saved by the time their run has ended', async () => {
+    const { database, teamId, take } = setup()
+    const savedAtEnd = async () => {
+      await kqmRunEnd(database, teamId)
+      return database.teamKqmResults.getSummary(teamId)?.total
+    }
+    const { run } = await take(resultOf(1000))
+    await act(async () => {
+      const saved = savedAtEnd()
+      run.end(resultOf(1010))
+      expect(await saved).toBe(1010)
+    })
+    // (final ones: no run is left to do)
+    await act(async () => {
+      adoptKqmRun(database, teamId, { result: resultOf(1100), seconds: 1 })
+      expect(await savedAtEnd()).toBe(1100)
+    })
   })
 })

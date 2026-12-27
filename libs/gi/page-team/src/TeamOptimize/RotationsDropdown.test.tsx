@@ -26,10 +26,16 @@ vi.mock('react-i18next', async (importOriginal) => {
     useTranslation: () => ({
       t: (
         _key: string,
-        opts?: string | { defaultValue?: string; [k: string]: unknown }
+        opts?:
+          | string
+          | {
+              defaultValue?: string
+              defaultValue_other?: string
+              [k: string]: unknown
+            }
       ) => {
         if (typeof opts === 'string') return opts
-        let out = opts?.defaultValue ?? _key
+        let out = opts?.defaultValue ?? opts?.defaultValue_other ?? _key
         if (opts)
           for (const [k, v] of Object.entries(opts))
             if (k !== 'defaultValue')
@@ -179,8 +185,19 @@ describe('PlayerSkillDropdown', () => {
       )
     )
     fireEvent.click(screen.getByRole('button', { name: /Player skill: Pro/i }))
-    // (the frames late at each input, for Normal and Casual)
-    expect(screen.getByText('After a Burst')).toBeTruthy()
+    // (the frames late of each kind of press, for Normal and Casual)
+    const lates = (label: string) => {
+      const row = screen.getByText(label)
+      return [row, row.nextElementSibling!].map(
+        (e) => e.nextElementSibling?.textContent
+      )
+    }
+    expect(lates('Attack (an early press is kept)')).toEqual(['0', '0'])
+    expect(lates('Skill, Burst, dash or swap')).toEqual(['3', '5'])
+    expect(lates('First button after a swap')).toEqual(['4', '7'])
+    expect(lates('Cutting an attack short (N1 E)')).toEqual(['4–8', '10'])
+    expect(lates('Back and forth (N1 E N1 E)')).toEqual(['5–9', '14'])
+    expect(screen.getByText(/Usually about 11% longer$/)).toBeTruthy()
     fireEvent.click(screen.getByRole('menuitemradio', { name: /Normal/i }))
     await waitFor(() =>
       expect(onChange).toHaveBeenCalledWith({
@@ -189,6 +206,57 @@ describe('PlayerSkillDropdown', () => {
         playerSkill: 'normal',
       })
     )
+  })
+
+  it('tells how long the rotation takes at each while it is open, the one it has first', async () => {
+    const seconds = { pro: 20.04, normal: 21.2, casual: 22.4 }
+    const playAt = vi.fn(async (skill: keyof typeof seconds) => ({
+      seconds: seconds[skill],
+      leftOut:
+        skill === 'casual'
+          ? { count: 2, text: 'Hu Tao J N1' }
+          : { count: 0, text: '' },
+    }))
+    render(
+      wrap(
+        <PlayerSkillDropdown
+          timing={{ edits: {}, playerSkill: 'normal' }}
+          onChange={vi.fn()}
+          playAt={playAt}
+        />
+      )
+    )
+    expect(playAt).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: /Player skill/ }))
+    await screen.findByText('Casual skips: Hu Tao J N1')
+    expect(playAt.mock.calls.map(([skill]) => skill)).toEqual([
+      'normal',
+      'pro',
+      'casual',
+    ])
+    const choice = (name: RegExp) =>
+      screen.getByRole('menuitemradio', { name }).textContent
+    expect(choice(/^Pro/)).toContain('20.0 s')
+    expect(choice(/^Normal/)).toMatch(/^Normal21\.2 s/)
+    expect(choice(/^Casual/)).toMatch(/^Casual2 actions don’t fit22\.4 s/)
+    // (the time is there: no need for what is usual)
+    expect(screen.queryByText(/Usually about/)).toBeNull()
+  })
+
+  it('goes by the swap time: the hand is still on its way after a quick one', () => {
+    render(
+      wrap(
+        <PlayerSkillDropdown
+          timing={{ edits: {}, swapFrames: 4 }}
+          onChange={vi.fn()}
+        />
+      )
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Player skill/ }))
+    expect(
+      screen.getByText('First button after a swap').nextElementSibling
+        ?.textContent
+    ).toBe('12')
   })
 
   it('returns to Pro by clearing the setting', async () => {

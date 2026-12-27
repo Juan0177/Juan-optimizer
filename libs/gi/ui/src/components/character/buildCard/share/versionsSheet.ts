@@ -73,21 +73,14 @@ function drawVersionsSheet(k: ShareKit, s: VersionsPictureModel): number {
     cells.push([x, y, cw, h])
   }
   let y = M
-  if (s.title || s.mode) {
+  if (s.title) {
     cell(M, y, w, HEAD, p.head)
-    const aside = { size: 21, weight: 720 }
-    const asideW = s.title && s.mode ? k.width(s.mode, aside) + 32 : 0
-    k.block(s.title || s.mode!, M + 20, y + 6, w - 40 - asideW, HEAD - 12, {
-      size: s.title ? 31 : 27,
+    k.block(s.title, M + 20, y + 6, w - 40, HEAD - 12, {
+      size: 31,
       min: 18,
       weight: 780,
       lines: 2,
     })
-    if (asideW)
-      k.text(s.mode!, M + w - 20, k.middle(y + HEAD / 2, aside.size), {
-        ...aside,
-        align: 'right',
-      })
     y += HEAD
   }
 

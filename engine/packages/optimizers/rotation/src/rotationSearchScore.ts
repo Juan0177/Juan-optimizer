@@ -15,7 +15,6 @@ import type {
 } from '@genshin-optimizer/engine/sim'
 import {
   DEFAULT_SWAP_FRAMES,
-  parseRotation,
   rotationWords,
 } from '@genshin-optimizer/engine/sim'
 import type {
@@ -35,19 +34,18 @@ import {
   writtenTeamReplay,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import type {
-  ArtCharDatabase,
-  TeamOpt,
-  TeamOptEnergyCalculator,
-} from '@genshin-optimizer/gi/db'
+import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type { BurstEvery } from './burstPlans'
+import {
+  likelyCadence,
+  setBurstCadences,
+  withScenarioBurstEvery,
+} from './burstPlans'
 import type { RotationScore } from './rotationCandidate'
 import type { OpenerPlay } from './rotationFirst'
 import { automaticOpener, fightStart } from './rotationFirst'
+import { neverPlayed } from './rotationLeftOut'
 import { rotationProfile } from './rotationProfile'
-import { burstUses } from './rotationWordParts'
-
-/** How many rotations each member's Burst comes back in */
-type Cadence = Partial<Record<CharacterKey, number>>
 
 /**
  * What a rotation search plays its rotations with: the tab's saved opener, timing and frame data,
@@ -109,23 +107,19 @@ export const heldWeapons = (
     )
   )
 
+const calculatorIn = (setup: RotationSearchSetup) =>
+  setup.play === 'team'
+    ? setup.teamOpt.energyCalculator
+    : setup.teamOpt.kqm?.energyCalculator
+
 /**
  * The members whose Burst cadence the tab's calculator has set by hand: played so whatever a
  * rotation writes, so a search leaves their Bursts as written
  */
-export function handSetCadence(setup: RotationSearchSetup): CharacterKey[] {
-  const calculator =
-    setup.play === 'team'
-      ? setup.teamOpt.energyCalculator
-      : setup.teamOpt.kqm?.energyCalculator
-  if (!calculator || !fromCalculator(setup)) return []
-  return (
-    Object.entries(calculator.members) as [
-      CharacterKey,
-      TeamOptEnergyCalculator['members'][CharacterKey],
-    ][]
-  ).flatMap(([k, m]) => (m?.edited?.includes('burstEvery') ? [k] : []))
-}
+export const handSetCadence = (setup: RotationSearchSetup): CharacterKey[] =>
+  fromCalculator(setup)
+    ? (Object.keys(setBurstCadences(calculatorIn(setup))) as CharacterKey[])
+    : []
 
 /** How a rotation is played: as the setup does, but for these */
 export interface RotationPlayOptions {
@@ -147,29 +141,10 @@ export interface RotationPlayOptions {
    * first, and kept if it agrees: one play instead of two or more (a search's many tries)
    */
   likely?: boolean
-}
-
-/**
- * The cadence a rotation's play most likely measures, undefined where it has no Burst used only
- * when ready to measure one of: a member's only Burst, never skipped, counts every 2nd rotation
- * (`copyBurstCadence`); with others beside it, every one
- */
-function likelyCadence(
-  text: string,
-  names: readonly RotationMember[]
-): Cadence | undefined {
-  const bursts = new Map<CharacterKey, boolean[]>()
-  for (const { characterKey, actions } of parseRotation(text, names).steps)
-    bursts.set(characterKey, [
-      ...(bursts.get(characterKey) ?? []),
-      ...burstUses(actions).map((b) => b.optional),
-    ])
-  if (![...bursts.values()].flat().includes(true)) return undefined
-  return Object.fromEntries(
-    [...bursts].flatMap(([k, optional]) =>
-      optional.length === 1 && optional[0] ? [[k, 2]] : []
-    )
-  )
+  /** Burst cadences set for it on the calculator (`withScenarioBurstEvery`), the others as they are */
+  burstEvery?: BurstEvery
+  /** The frames set by hand for its actions, instead of the setup's */
+  edits?: RotationTimingSettings['edits']
 }
 
 /**
@@ -197,14 +172,8 @@ export function rotationScorer(
     Object.entries(gear).map(([k, g]) => [k, g?.sets])
   )
   const sim = setup.sim ?? { gear, overrides }
-  const savedCalc =
-    setup.play === 'team'
-      ? teamOpt.energyCalculator
-      : teamOpt.kqm?.energyCalculator
+  const tabCalc = calculatorIn(setup)
   const cadenceFromCalculator = fromCalculator(setup)
-  const handSet = Object.fromEntries(
-    handSetCadence(setup).map((k) => [k, savedCalc?.members[k]?.burstEvery])
-  ) as Cadence
   const start = fightStart(
     setup.timing,
     tabStartsWithoutEnergy(database, teamId, setup.play !== 'team', teamOpt)
@@ -227,6 +196,8 @@ export function rotationScorer(
       least,
       samples,
       likely,
+      burstEvery: cadences,
+      edits,
     }: RotationPlayOptions = {}
   ): RotationScore | undefined => {
     if (damageOf.kept() + calculate.kept() > kept) {
@@ -238,8 +209,17 @@ export function rotationScorer(
       (setup.automaticOpeners
         ? (automaticOpener(rotationWords(text, names), start) ?? { text: '' })
         : undefined)
+    const savedCalc = cadences
+      ? withScenarioBurstEvery(
+          tabCalc ?? defaultEnergyCalculator(keys),
+          cadences,
+          false
+        )
+      : tabCalc
+    const handSet = cadenceFromCalculator ? setBurstCadences(savedCalc) : {}
     const timing: RotationTimingSettings = {
       ...setup.timing,
+      ...(edits && { edits }),
       ...(rotations !== undefined && { rotations }),
       ...(swapOffset && {
         swapFrames: Math.max(
@@ -276,7 +256,7 @@ export function rotationScorer(
       return { attacks: own, damage, low }
     }
     /** One play, at a Burst cadence (undefined: the tab's); `scored`: this is the one to score */
-    const playAt = (burstEvery: Cadence | undefined, scored: boolean) => {
+    const playAt = (burstEvery: BurstEvery | undefined, scored: boolean) => {
       const own: {
         counted?: { sim: SimulationResult; rotations: number }
         dealt?: ReturnType<typeof deal>
@@ -322,7 +302,7 @@ export function rotationScorer(
     const expected = cadenceFromCalculator
       ? likelyCadence(text, names)
       : undefined
-    const playLikely = (at: Cadence) => {
+    const playLikely = (at: BurstEvery) => {
       const own = playAt(at, true)
       return own.dealt?.low || measuresItself(keys, own.energy, at, handSet)
         ? own
@@ -338,11 +318,13 @@ export function rotationScorer(
     const exactTime = played?.exactTime ?? time
     if (!played || !time || !exactTime) return undefined
     const { attacks, damage, low: tooLow } = played.dealt ?? deal(played)
+    const leftOut = played.counted ? neverPlayed(played.counted.sim) : []
     const score = {
       dps: (damage?.total ?? 0) / exactTime,
       time,
       warnings: [...new Set(played.warnings)],
       waits: played.stalls,
+      ...(leftOut.length && { leftOut }),
     }
     if (tooLow) return { ...score, er: {}, low: true }
     const needs =

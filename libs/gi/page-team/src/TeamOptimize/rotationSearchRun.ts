@@ -29,6 +29,7 @@ import {
   planKey,
   plansFirst,
   playedAtSwaps,
+  playedInTime,
   samePlay,
   searchFirstRotation,
   searchRotations,
@@ -1018,7 +1019,7 @@ class RotationSearch {
     candidate: RotationCandidate,
     late: () => boolean
   ): Promise<Begun | undefined> {
-    const { names, main } = this.args
+    const { names, main, only } = this.args
     const { player, known } = climb
     const { keptOpener, objective } = this
     this.check({
@@ -1027,7 +1028,7 @@ class RotationSearch {
       step: 'first',
     })
     // (changes of a rotation written keep its start)
-    const text = this.written
+    const written = this.written
       ? candidate.text
       : await fromItsSetup(candidate.text, {
           members: names,
@@ -1035,12 +1036,13 @@ class RotationSearch {
           player,
           objective,
         })
-    const at = await playedAtSwaps(
-      player,
-      { text, opener: keptOpener },
-      objective
-    )
+    const rotation = { text: written, opener: keptOpener }
+    // (where only yours is changed, what is left out of it is yours too)
+    const at = only
+      ? await playedAtSwaps(player, rotation, objective)
+      : await playedInTime(player, rotation, names, objective)
     if (late()) return undefined
+    const text = at?.play.text ?? written
     const own = at && {
       loop,
       time: at.play.time,
@@ -1247,6 +1249,7 @@ class RotationSearch {
     if (!had || own.worth >= had.worth) this.built.set(loop, own)
     this.plans.add(this.planOf(text))
     this.bursts.add(this.burstsOf(text))
+    this.done.add(loop)
     return own
   }
 

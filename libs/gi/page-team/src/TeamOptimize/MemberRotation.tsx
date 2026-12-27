@@ -259,7 +259,7 @@ export function MemberRotation({
     const teamOpt = figures ? database.teams.get(teamId)?.teamOpt : undefined
     const states = memberRotation(teamOpt, characterKey)
       ?.states.filter(({ value }) => value)
-      .map(({ share: _, ...state }) => state)
+      .map(({ owner, path, value }) => ({ owner, path, value }))
     return states?.length ? { ...attack, states } : attack
   }
 

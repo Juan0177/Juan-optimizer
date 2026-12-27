@@ -37,6 +37,7 @@ export { withPoolChange } from './poolCauses'
 export type { TeamOptWorkerReply } from './runClient'
 export {
   disposeTeamOptWorkerPool,
+  keepTeamOptWorkers,
   startTeamOptWorker,
   TeamOptWorkerUnavailable,
 } from './runClient'

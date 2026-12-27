@@ -35,7 +35,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
-const ROTATION = 'Hu Tao E N1C -> Xingqiu E Q'
+const ROTATION = 'Hu Tao E N1C -> Xingqiu E Q -> Hu Tao'
 
 /** An original and a variant for each further DPS (none: it has not run) */
 async function shareWindow(...dps: (number | undefined)[]) {
@@ -144,7 +144,7 @@ it('keeps the order arranged by hand, unnumbered', async () => {
   expect(teams()).toEqual([1500, 1000, 900])
 })
 
-it('says of each its members, shares and rotation, under its first one where that is another', async () => {
+it('says of each its members, shares and rotation without the swap back, under its first one where that is another', async () => {
   const { open, data } = await shareWindow(1000, 1500)
   await open()
   const [best, original] = data().teams

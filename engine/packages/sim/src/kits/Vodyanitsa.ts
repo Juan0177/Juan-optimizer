@@ -261,7 +261,10 @@ const stillDoing = (
   c: SimContext,
   s: State,
   previous: RotationAction | undefined
-) => (c.now <= s.lastEnd && previous?.kind !== 'wait' ? s.lastKind : undefined)
+) =>
+  c.now - c.late <= s.lastEnd && previous?.kind !== 'wait'
+    ? s.lastKind
+    : undefined
 
 /** Her actions; `prev`: her own action whose animation is still running (gcsim's current state) */
 function vodyanitsaAct(

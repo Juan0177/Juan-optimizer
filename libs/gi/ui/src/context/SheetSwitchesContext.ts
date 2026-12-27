@@ -6,8 +6,8 @@ export interface SheetSwitches {
   stateOf: (ref: BuffRef) => {
     /** '' = off */
     value: string
-    /** Who has it, where it is not the same for everyone the switch is for */
-    differs?: ReactNode
+    /** Said under it: who has it where it is not the same for everyone, or what follows it */
+    note?: ReactNode
   }
   set: (ref: BuffRef, value: string) => void
 }

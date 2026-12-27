@@ -193,7 +193,6 @@ const enemy =
   'Battle-Hardened Chimeric Shellspinner Lv. 120 · RES 10% · Pyro 60% · DEF −30%'
 const standard =
   'KQM Standard with 5★ sets, 2 rolls more · Talents 9/13/13 · Kazuha off field'
-const mode = 'Stygian Onslaught'
 /** As long as notes can be: their own lines, a word longer than any line, one without spaces */
 const TYPED = [
   'Two targets for the first ten seconds, then the boss alone: Kokomi heals on the second one',
@@ -305,28 +304,19 @@ describe.each(Object.entries(TEAM_LAYOUTS))('the %s layout', (id, layout) => {
     expect(picture.H).toBeLessThan(pictured(layout, model).H)
   })
 
-  it.each([1, 2, 3, 4])('goes without the name of a team of %i', (n) => {
-    const model = teamOf(n)
-    const named = pictured(layout, model)
-    const picture = pictured(layout, { ...model, name: '' })
-    expectWhole(picture)
-    expect(named.has('A team whose rotation')).toBe(true)
-    expect(picture.has('A team whose rotation')).toBe(false)
-    expect(picture.has(model.figure)).toBe(true)
-    expect(picture.H).toBeLessThanOrEqual(named.H)
-  })
-
   it.each([
     1, 2, 3, 4,
-  ])('says the game mode of a team of %i, with a name or not', (n) => {
-    const model = teamOf(n)
-    expect(pictured(layout, model).has(mode)).toBe(false)
-    for (const over of [{}, { name: '' }, { seconds: undefined, line: '' }]) {
-      const picture = pictured(layout, { ...model, mode, ...over })
+  ])('goes without the name of a team of %i, its time known or not', (n) => {
+    for (const time of [{}, { seconds: undefined, line: '' }]) {
+      const model = { ...teamOf(n), ...time }
+      const named = pictured(layout, model)
+      const picture = pictured(layout, { ...model, name: '' })
+      expectWhole(named)
       expectWhole(picture)
-      expect(picture.drawn.filter((t) => t.value.includes(mode))).toHaveLength(
-        1
-      )
+      expect(named.has('A team whose rotation')).toBe(true)
+      expect(picture.has('A team whose rotation')).toBe(false)
+      expect(picture.has(model.figure)).toBe(true)
+      expect(picture.H).toBeLessThanOrEqual(named.H)
     }
   })
 
@@ -398,22 +388,14 @@ describe.each(
     expect(W / H).toBeLessThan(2.4)
   })
 
-  it('goes without the name, and says the game mode with it or without', () => {
+  it('goes without the name', () => {
     const model = versionsOf(4)
-    const plain = pictured(layout, model)
-    const unnamed = pictured(layout, { ...model, title: '' })
-    expect(plain.has(model.title)).toBe(true)
-    expect(plain.has(mode)).toBe(false)
-    expect(unnamed.has(model.title)).toBe(false)
-    expect(unnamed.H).toBeLessThan(plain.H)
-    for (const picture of [
-      unnamed,
-      pictured(layout, { ...model, mode }),
-      pictured(layout, { ...model, title: '', mode }),
-    ])
-      expectWhole(picture)
-    expect(pictured(layout, { ...model, mode }).has(mode)).toBe(true)
-    expect(pictured(layout, { ...model, title: '', mode }).has(mode)).toBe(true)
+    const named = pictured(layout, model)
+    const picture = pictured(layout, { ...model, title: '' })
+    expectWhole(picture)
+    expect(named.has(model.title)).toBe(true)
+    expect(picture.has(model.title)).toBe(false)
+    expect(picture.H).toBeLessThan(named.H)
   })
 
   it('has long notes whole, and no place for them when there are none', () => {

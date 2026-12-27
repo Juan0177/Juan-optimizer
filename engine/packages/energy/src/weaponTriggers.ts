@@ -300,7 +300,7 @@ export function catchSharesOf(
  * of most of them arrive, and each member's share of them (`catchSharesOf`)
  */
 export function favoniusFromRotation(
-  sim: Pick<SimulationResult, 'start' | 'frames' | 'hits'>,
+  sim: Pick<SimulationResult, 'start' | 'frames' | 'hits' | 'particleTravel'>,
   keys: readonly CharacterKey[],
   rotations = 1,
   onFieldAt: (t: number) => CharacterKey = () => keys[0],
@@ -349,7 +349,7 @@ export function favoniusFromRotation(
       const proc = ready[i] * crit
       ready[i + 1] += ready[i] - proc
       ready[after] += proc
-      const arrival = t + particleDelay(key)
+      const arrival = t + particleDelay(key, sim.particleTravel)
       if (!proc || (bounded ? arrival < start || arrival >= end : t < start))
         return
       procs += proc

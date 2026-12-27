@@ -62,6 +62,7 @@ export {
   compareScores,
   DEFICIT_TOL,
   distinctMains,
+  graphValues,
   KQM_CUSTOM_ROLLS,
   KQM_FIXED_ROLLS,
   KQM_FOUR_STAR_ROLLS_LESS,

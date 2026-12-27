@@ -15,7 +15,7 @@ import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
 import { statName, stygianBossName } from '@genshin-optimizer/gi/ui'
 import type { TFunction } from 'i18next'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
-import { calculatorGameMode } from '../Enemy/gameMode'
+import { picturedGameMode } from '../Enemy/gameMode'
 import { kqmStandardName } from './KqmStandard'
 
 /** The ER calculator's enemy particles in the Spiral Abyss (`setGameMode`'s default) */
@@ -34,10 +34,9 @@ const ELEMENT_NAME: Record<string, string> = {
 /**
  * What a KQM family's results were run under, a note each (its original's settings, which its
  * versions share): the standard and talents, the rotations counted and the enemy's level; then only
- * what is set otherwise than by default. Enemy particles set by hand, the boss or the enemy's own
- * RES and DEF, freezing and its own element set by hand, a start's Energy unlike its game mode's,
- * ER typed in, extra buffs, a ping of its own. (The game mode is the picture's own:
- * `picturedGameMode`.)
+ * what is set otherwise than by default. The game mode or enemy particles set by hand, the boss or
+ * the enemy's own RES and DEF, freezing and its own element set by hand, a start's Energy unlike its
+ * game mode's, ER typed in, extra buffs, a ping of its own. (The player skill is not said.)
  */
 export function kqmRunNotes({
   t,
@@ -76,9 +75,9 @@ export function kqmRunNotes({
         }),
   ]
   const calculator = kqm?.energyCalculator
-  const stygian = calculatorGameMode(calculator) === 'stygian'
-  if (
-    !stygian &&
+  const stygian = picturedGameMode(t, calculator)
+  if (stygian) notes.push(stygian)
+  else if (
     kqm?.energySource !== 'manual' &&
     calculator?.enemyParticles !== undefined &&
     calculator.enemyParticles !== ABYSS_PARTICLES
@@ -169,7 +168,7 @@ export function kqmRunNotes({
     )
   // (a Stygian fight, or a boss, starts empty and the Abyss full: a start set otherwise)
   const full = enemy.fightSettings?.fullEnergy
-  if (full !== undefined && full === (stygian || !!preset))
+  if (full !== undefined && full === !!(stygian || preset))
     notes.push(
       full
         ? t('page_team:teamOpt.versions.startFull', 'Full Energy at the start')
@@ -207,16 +206,6 @@ export function kqmRunNotes({
       t('page_team:teamOpt.versions.ping', {
         defaultValue: 'Ping {{ms}} ms',
         ms: timingPing(timing),
-      })
-    )
-  if (timing.playerSkill && timing.playerSkill !== 'pro')
-    notes.push(
-      t('page_team:teamOpt.versions.playerSkill', {
-        defaultValue: 'Player skill: {{skill}}',
-        skill:
-          timing.playerSkill === 'normal'
-            ? t('page_team:teamOpt.timing.skillNormal', 'Normal')
-            : t('page_team:teamOpt.timing.skillCasual', 'Casual'),
       })
     )
   return notes

@@ -1,5 +1,6 @@
 export type { KqmFormulaIR } from './formulaIR.js'
 export {
+  graphValues,
   kqmFormulaIR,
   operations as kqmOperations,
   tapeFormulaIR,

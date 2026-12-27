@@ -6,6 +6,7 @@ import {
   BuffOnDot,
   buffStateName,
   buffStateTip,
+  withStates,
 } from '@genshin-optimizer/gi/ui'
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
 import type { ButtonBaseProps } from '@mui/material'
@@ -136,6 +137,12 @@ function StateMenu({
   const { t } = useTranslation('page_team')
   const { value, automatic, byHand } = state
   const resets = canReset(state)
+  // (what it is automatically has an entry of its own where it can go back to it)
+  const states = withStates(
+    options,
+    resets && !byHand ? '' : value,
+    resets ? '' : automatic.value
+  )
   const id = useId()
   const off = t('buffState.off', 'Off')
   const stateName = (v: string) => (v ? buffStateName(options, v) : off)
@@ -212,7 +219,7 @@ function StateMenu({
           </MenuItem>
         )}
         {resets && <Divider />}
-        {[{ value: '', name: off }, ...options].map((o) => (
+        {[{ value: '', name: off }, ...states].map((o) => (
           <MenuItem
             key={o.value}
             selected={(byHand || !resets) && value === o.value}

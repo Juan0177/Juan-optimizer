@@ -5,7 +5,6 @@ import type { RotationAction } from './parse'
 import {
   ELECTRO_RESONANCE_REACTIONS,
   PARTICLE_MARKED,
-  particleDelay,
   particlesMarked,
 } from './particleSources'
 import type { SimContext, SimHit } from './types'
@@ -68,7 +67,7 @@ export function watchParticles(
     case '_marker':
       if (hit.path[1] === 'particles')
         arrive(
-          particleDelay(maker),
+          ctx.particleDelay(maker),
           particlesOf(
             options.find((skill) => skill.label === hit.path[2]) ?? options[0]
           )
@@ -76,7 +75,7 @@ export function watchParticles(
       else if (hit.path[1] === 'turretParticles') {
         const owed = (watch.owed[maker] ?? 0) + (Number(hit.path[2]) || 0)
         watch.owed[maker] = owed % 1
-        if (owed >= 1) arrive(particleDelay(maker), Math.floor(owed))
+        if (owed >= 1) arrive(ctx.particleDelay(maker), Math.floor(owed))
       }
       return
     case '_reaction':
@@ -86,7 +85,7 @@ export function watchParticles(
         hit.t - watch.resonance >= 300
       ) {
         watch.resonance = hit.t
-        arrive(100)
+        arrive(ctx.resonanceDelay(maker))
       }
       return
   }
@@ -105,6 +104,7 @@ export function watchParticles(
     ) ?? options[0]
   if (option?.perSecond)
     for (let second = 0; second < option.duration; second++)
-      arrive((second + 1) * 60 + particleDelay(maker))
-  else if (option?.particles) arrive(particleDelay(maker), particlesOf(option))
+      arrive((second + 1) * 60 + ctx.particleDelay(maker))
+  else if (option?.particles)
+    arrive(ctx.particleDelay(maker), particlesOf(option))
 }

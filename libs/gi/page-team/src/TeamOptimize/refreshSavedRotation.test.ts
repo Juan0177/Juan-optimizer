@@ -12,6 +12,8 @@ import {
   changedMembers,
   membersKey,
   noteHandEdit,
+  readStored,
+  saveRotationTiming,
   storageKey,
   writeStored,
 } from './rotationStore'
@@ -206,6 +208,24 @@ describe('refreshing the saved rotation away from its writer', () => {
       team.wear('Sucrose', 'ViridescentVenerer')
       expect(await team.refresh()).toBe(true)
       expect(database.teams.get(teamId)!.lastEdit).toBe(1000)
+    })
+
+    it('plays one at Casual again once when its presses are worked out otherwise', async () => {
+      const team = geared()
+      const { teamId, changed, refresh } = team
+      const database = team.database as never
+      const print = () => readStored(database, membersKey(teamId))!
+      team.apply()
+      const pro = print()
+      saveRotationTiming(database, teamId, { edits: {}, playerSkill: 'casual' })
+      expect(await refresh()).toBe(true)
+      expect(print().startsWith(pro)).toBe(true)
+      expect(changed()).toBe(false)
+      // (saved by the version before)
+      writeStored(database, membersKey(teamId), pro)
+      expect(changed()).toBe(true)
+      expect(await refresh()).toBe(true)
+      expect(await refresh()).toBe(false)
     })
 
     it('tries one that can’t be played only once', async () => {

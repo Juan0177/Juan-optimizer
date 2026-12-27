@@ -18,9 +18,9 @@ import type {
   StatFilters,
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
+import { graphValues, kqmFormulaIR } from '@genshin-optimizer/gi/solver'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
 import type { Data, OptNode } from '@genshin-optimizer/gi/wr'
-import { precompute } from '@genshin-optimizer/gi/wr'
 import type { TeamOptEvaluation } from './solveTypes'
 
 /** An artifact's stats as the solver sees them (see `compactArtifacts`) */
@@ -45,18 +45,33 @@ export function teamOptArtValues(
   return values
 }
 
-export function evaluateNodes(
+/** Formulas of a build's stats, for a build now and then: walked, not compiled */
+export function nodesEvaluator(
   nodes: OptNode[],
-  arts: ICachedArtifact[],
   mainStatAssumptionLevel: number
-) {
-  const compute = precompute(nodes, {}, (r) => r.path[1], arts.length)
-  return compute(
-    arts.map((art) => ({
-      values: teamOptArtValues(art, mainStatAssumptionLevel),
-    })) as never
-  )
+): (arts: readonly (ICachedArtifact | undefined)[]) => Float64Array {
+  const graph = kqmFormulaIR(nodes)
+  const valuesAt = graphValues(graph)
+  const places = new Map(graph.columns.map((stat, i) => [stat, i]))
+  return (arts) => {
+    const stats = new Float64Array(places.size)
+    for (const art of arts) {
+      if (!art) continue
+      const values = teamOptArtValues(art, mainStatAssumptionLevel)
+      for (const stat in values) {
+        const place = places.get(stat)
+        if (place !== undefined) stats[place] += values[stat]
+      }
+    }
+    return valuesAt(stats)
+  }
 }
+
+export const evaluateNodes = (
+  nodes: OptNode[],
+  arts: readonly ICachedArtifact[],
+  mainStatAssumptionLevel: number
+) => nodesEvaluator(nodes, mainStatAssumptionLevel)(arts)
 
 /** The rotation's damage with the given builds (missing members: their loadout's build) */
 export function evaluateTeamRotation(

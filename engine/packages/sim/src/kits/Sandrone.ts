@@ -236,7 +236,7 @@ function playAction(
   settleDecode(s, ctx.now)
   const swappedIn = !s.onField
   // Idle: her last action's animation has ended (after a wait, or played out to its end)
-  const idle = ctx.characterFrame('Sandrone') > s.animationEnd
+  const idle = ctx.characterFrame('Sandrone') - ctx.late > s.animationEnd
   s.onField = true
   const id = ++s.action
   switch (action.kind) {
@@ -562,6 +562,7 @@ export const kit = defineKit({
     decreased: 0,
     c4Ready: -1,
   }),
+  chargeLetGo: () => true,
   staminaCost: (_ctx, _s: SandroneState, action) =>
     action.kind === 'charged' ? 0 : undefined,
   act(ctx, s: SandroneState, action, previous) {

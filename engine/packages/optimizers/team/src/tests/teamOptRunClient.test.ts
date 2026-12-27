@@ -3,6 +3,7 @@ import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   disposeTeamOptWorkerPool,
+  keepTeamOptWorkers,
   optionsReply,
   progressReports,
   startTeamOptWorker,
@@ -163,6 +164,25 @@ describe('Team Optimize worker', () => {
     second.run.stop()
     await expect(second.run.done).rejects.toBeInstanceOf(TeamOptCancelled)
     expect(worker.terminate).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps as many finished workers warm as there are runs at once', async () => {
+    keepTeamOptWorkers(2)
+    const runs = [start(), start(), start()]
+    const workers = runs.map(({ worker }) => worker)
+    expect(new Set(workers).size).toBe(3)
+    const ended = () => workers.map((w) => w.terminate.mock.calls.length)
+    for (const worker of workers) worker.reply({ type: 'done' })
+    await Promise.all(runs.map(({ run }) => run.done))
+    expect(ended()).toEqual([1, 0, 0])
+    // (the next two take those)
+    const next = [start(), start()]
+    expect(StubWorker.current).toBe(workers[2])
+    for (const worker of workers.slice(1)) worker.reply({ type: 'done' })
+    await Promise.all(next.map(({ run }) => run.done))
+    expect(ended()).toEqual([1, 0, 0])
+    keepTeamOptWorkers(1)
+    expect(ended().reduce((a, b) => a + b)).toBe(2)
   })
 
   it('keeps a member’s set rankings in its options when no setOptions carried them', async () => {

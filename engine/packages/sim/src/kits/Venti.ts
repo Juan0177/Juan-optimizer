@@ -52,16 +52,21 @@ const hexerei = (ctx: SimContext) =>
 /**
  * C4: +25% Anemo DMG for 10 s. Hexerei (the sheet's lockC4SkillBurst): Venti and the active
  * member, from the skill's / burst's cast. Otherwise (the sheet's c4 'pickup'): Venti, when he
- * picks up the skill's particles (`pickupDelay`, gcsim's 100-frame particle delay after the hit).
+ * picks up the skill's particles (`hitmark`: the hit that makes them).
  */
-function c4(ctx: SimContext, pickupDelay: number) {
+function c4(ctx: SimContext, hitmark?: number) {
   ctx.buff('Venti', ['Venti', 'lockC4SkillBurst'], 'on', 0, 600, {
     hitlag: 'recipient',
   })
-  if (pickupDelay > 0)
-    ctx.buff('Venti', ['Venti', 'c4'], 'pickup', pickupDelay, 600, {
-      hitlag: 'recipient',
-    })
+  if (hitmark !== undefined)
+    ctx.buff(
+      'Venti',
+      ['Venti', 'c4'],
+      'pickup',
+      hitmark + ctx.particleDelay('Venti'),
+      600,
+      { hitlag: 'recipient' }
+    )
 }
 
 export const kit = defineKit({
@@ -211,7 +216,7 @@ export const kit = defineKit({
             ctx.buff('Venti', ['Venti', 'c2'], 'hit', 74, 600, {
               hitlag: 'enemy',
             })
-          if (c >= 4) c4(ctx, 74 + 100)
+          if (c >= 4) c4(ctx, 74)
           return {
             cooldown: { key: 'skill', frames: 900, delay: 34 },
             frames: 289,
@@ -240,7 +245,7 @@ export const kit = defineKit({
           ctx.buff('Venti', ['Venti', 'c2'], 'hit', 51, 600, {
             hitlag: 'enemy',
           })
-        if (c >= 4) c4(ctx, 51 + 100)
+        if (c >= 4) c4(ctx, 51)
         return {
           cooldown: { key: 'skill', frames: 360, delay: 21 },
           frames: 98,
@@ -265,7 +270,7 @@ export const kit = defineKit({
             s.breezeUntil = at.characterFrame('Venti') + 901
             at.resetCooldown('skill')
           }
-          if (c >= 4) c4(at, 0)
+          if (c >= 4) c4(at)
         })
         const captured = () =>
           snapshot &&

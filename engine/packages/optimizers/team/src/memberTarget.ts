@@ -311,9 +311,9 @@ function ownTargetSettings(
     byHand,
     teamOptMembers(database, teamId)
   )) {
-    if (value || owner === 'team') continue
     const [item, cond] = path
     const own = conditionals[owner]
+    if (value || owner === 'team' || own?.[item]?.[cond]) continue
     conditionals[owner] = { ...own, [item]: { ...own?.[item], [cond]: '' } }
   }
   return {

@@ -533,6 +533,7 @@ describe('team.teamOpt (Team Optimize settings)', () => {
                 },
               ],
               cadence: { KamisatoAyaka: 2 },
+              particleTravel: { KamisatoAyaka: 77 },
             },
           },
           rotationTime: 20,

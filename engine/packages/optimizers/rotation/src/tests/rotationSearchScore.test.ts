@@ -8,6 +8,7 @@ import {
   evaluateTeamRotation,
   teamOptResultGear,
 } from '@genshin-optimizer/engine/optimizers/team'
+import type { PlayerSkill } from '@genshin-optimizer/engine/sim'
 import {
   parseFrameData,
   parseTiming,
@@ -250,6 +251,45 @@ describe('a rotation search’s player', () => {
       attacks: played.attacks,
     })!.total
     expect(total).not.toBeCloseTo(own, 0)
+  })
+
+  it('tells what its player leaves out each time for being late', () => {
+    const members: CharacterKey[] = ['Bennett', 'HuTao']
+    const database = new ArtCharDatabase(1, new SandboxStorage({}))
+    for (const key of members)
+      database.chars.set(key, {
+        key,
+        level: 90,
+        ascension: 6,
+        talent: { auto: 9, skill: 9, burst: 9 },
+        constellation: 0,
+      })
+    const teamId = database.teams.new({
+      loadoutData: members.map((key) => ({
+        teamCharId: database.teamChars.new(key),
+      })) as LoadoutDatum[],
+    })
+    const names = members.map((key) => ({ characterKey: key, name: key }))
+    const leftOutAt = (playerSkill: PlayerSkill) =>
+      rotationScorer(
+        database,
+        teamRotationSearchSetup(
+          database,
+          teamId,
+          'F',
+          names,
+          initTeamOpt(),
+          { arts: {}, weapons: {} },
+          {},
+          {
+            opener: '',
+            timing: { ...parseTiming(null), playerSkill },
+            frameData: parseFrameData(null),
+          }
+        )
+      )('Bennett E Q -> HuTao E 9[N2 CA J] -> Bennett W10')!.leftOut
+    expect(leftOutAt('pro')).toBeUndefined()
+    expect(leftOutAt('casual')).toEqual([24, 25, 26, 27, 28, 29])
   })
 
   it('respects the team’s saved ER calculator settings (enemy particles and burstEvery) instead of defaults', () => {

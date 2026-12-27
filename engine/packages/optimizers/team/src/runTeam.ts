@@ -10,8 +10,7 @@ import type {
 } from '@genshin-optimizer/engine/sim'
 import {
   needsRotationCalculation,
-  playsOwnRotation,
-  rotationWeaponKey,
+  playsAs,
 } from '@genshin-optimizer/engine/sim'
 import {
   type ArtifactAmounts,
@@ -192,15 +191,9 @@ export function teamOptRotationForRun(
         }),
       }
     }
-    // (a weapon whose play is its own when worn, not a candidate's buff windows, is played with
-    // it (a Sacrificial one's extra Skill, a damage proc, a custom effect like Song of Broken
-    // Pines' Normal Attack SPD, Prototype Amber's heals), the others share one play)
+    /** The members whose weapon the run may change */
     const wearers = teamOpt.optimizeWeapons
-      ? keys.filter((key) =>
-          [gear[key]?.weapon, ...(gear[key]?.candidates?.weapons ?? [])].some(
-            playsOwnRotation
-          )
-        )
+      ? keys.filter((key) => gear[key]?.candidates?.weapons?.length)
       : []
     // (a play that reads the team's stats is one per set of builds: the run plays it again with
     // the builds each round starts from, `TeamGearContext`)
@@ -229,12 +222,15 @@ export function teamOptRotationForRun(
         : context
           ? statsOf({ builds: context.builds, weapons: context.weaponIds })
           : fromStats
-      const worn = wearers.map((key) => rotationWeaponKey(next[key]))
+      const worn = wearers.map((key) => [
+        next[key]?.weapon,
+        next[key]?.refinement,
+      ])
       return {
         next,
         stats,
-        /** All its play depends on but the builds */
-        weapons: JSON.stringify([worn, stats?.weapons]),
+        /** The weapons it reads the stats with */
+        weapons: JSON.stringify(stats?.weapons),
         key: JSON.stringify([worn, stats?.key]),
       }
     }
@@ -273,16 +269,24 @@ export function teamOptRotationForRun(
       return play
     }
     /** A play already made for it: this one, or one that read nothing these builds change */
-    const madeFor = ({ key, weapons, stats }: ReturnType<typeof variant>) => {
-      let made = found.get(key)
-      if (!made && stats) {
-        const worn = artifactData(stats.overrides.arts, mainStatAssumptionLevel)
-        made = plays.find(
-          (p) =>
-            p.weapons === weapons &&
-            p.inputs.some((amounts) => amounts && hasAmounts(worn, amounts))
-        )
-      }
+    const madeFor = ({
+      key,
+      next,
+      weapons,
+      stats,
+    }: ReturnType<typeof variant>) => {
+      const known = found.get(key)
+      if (known) return use(key, known)
+      const worn =
+        stats && artifactData(stats.overrides.arts, mainStatAssumptionLevel)
+      const made = plays.find(
+        (p) =>
+          p.weapons === weapons &&
+          p.played.gearAnswers &&
+          playsAs(p.played.gearAnswers, next) &&
+          (!worn ||
+            p.inputs.some((amounts) => amounts && hasAmounts(worn, amounts)))
+      )
       return made && use(key, made)
     }
     const forWeapons = (

@@ -74,6 +74,31 @@ describe('the rotations a whole visit away', () => {
     ])
   })
 
+  it('a Skill’s two presses in two visits, for a kit whose second still counts then', () => {
+    const team = (['Mitya', 'Odette', 'Sucrose'] as const).map(
+      (characterKey) => ({ characterKey, name: characterKey })
+    )
+    const pressed = (own: string) =>
+      partMoves(rotationWords(own, team), rotationParts(team, 'Mitya'))
+        .filter((move) => move.sort === 'presses')
+        .map((move) => wordsRotationText(move.steps))
+    expect(
+      pressed(
+        'Odette E E -> Sucrose E -> Mitya hE CA Q CA -> Sucrose N1 -> Mitya CA -> Odette'
+      )
+    ).toEqual([
+      'Odette E E -> Sucrose E -> Mitya CA Q CA E -> Sucrose N1 -> Mitya E CA -> Odette',
+      'Odette E E -> Sucrose E -> Mitya E CA Q CA -> Sucrose N1 -> Mitya CA E -> Odette',
+    ])
+    expect(pressed('Odette E E -> Sucrose E -> Mitya hE CA Q CA')).toEqual([])
+    expect(
+      moved(
+        'HuTao E 2[N2 CA] -> Xingqiu E Q -> HuTao 2[N2 CA] Q -> HuTao',
+        'presses'
+      )
+    ).toEqual([])
+  })
+
   it('never a member twice in a row, nor on the field for two Bursts', () => {
     for (const one of moved(text)) {
       expect(countAdjacentSameMember(words(one), true)).toBe(0)
