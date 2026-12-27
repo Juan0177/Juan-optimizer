@@ -96,7 +96,7 @@ async function playRow({
     isCancelled,
     yieldToPage,
     // juanlab: the first rotation without Bursts from no Energy, only on this page
-    true,
+    rotation.first?.hasBursts ? 'asWritten' : true,
     skipped?.late
   )
   if (!applications || isCancelled()) return undefined

@@ -141,6 +141,42 @@
     "entries": [
       {
         "date": "2026-12-26",
+        "title": "Regno oscuro: ulti più realistiche e prime rotazioni di KeqingMains",
+        "summary": "Chi è solo un po’ sotto di Energia non salta più le ulti, e ogni team parte con la prima rotazione più veloce.",
+        "sections": [
+          {
+            "kind": "added",
+            "items": [
+              "**Prime rotazioni**: 163 prime rotazioni prese dalle guide di **KeqingMains**, ognuna con la sua squadra e la sua guida. Nel **Regno oscuro** la ricerca le prova e tiene la più veloce; il team mostra quale usa, e resta salvata con lui.",
+              "Le stesse prime rotazioni sono anche nell’editor della rotazione dei tuoi team, dal pulsante **Prime rotazioni** accanto ai modelli. Con **Senza ulti** tolgono le ulti che all’inizio della lotta non sono pronte."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "Nel **Regno oscuro** le ulti seguono l’Energia di tutta la lotta, compresa quella messa da parte nella prima rotazione: «ulti ogni 2 rotazioni» compare solo a chi ne perderebbe più di una su quattro. Chi è poco sotto ha «qualche ulti in ritardo».",
+              "L’Energia non conta più le ulti della prima rotazione scritta, che nel Regno oscuro non ci sono: chiedeva più Ricarica del necessario.",
+              "Con **Crea la build con i pezzi liberi**, se la Ricarica piena è irraggiungibile la build ne cerca il più possibile invece di ignorarla.",
+              "La ricerca usa tutto il suo tempo per provare altri team, e non rifà da capo le build a ogni tentativo."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
+        "title": "Regno oscuro: etichetta «Sperimentale»",
+        "summary": "La pagina dei tre team ora dice che è ancora in via di perfezionamento.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "Accanto al titolo di **Regno oscuro** c’è l’etichetta **Sperimentale**: tempi e team consigliati sono stime e possono cambiare tra una versione e l’altra."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Regno oscuro: la ricerca non si ferma più su un team",
         "summary": "Con «Crea la build con i pezzi liberi» attivo, la ricerca poteva restare per sempre sulla stessa stima.",
         "sections": [
@@ -3013,6 +3049,7 @@
     "calculating": "Calcolo completo {{done}} di {{total}}",
     "results": "Top 5",
     "readyRotation": "rotazione pronta",
+    "firstRotation": "Prima rotazione: {{start}}",
     "adapted": "rotazione adattata",
     "adaptedTip": "Adattata dal team {{team}}: le azioni dei compagni sono sostituite",
     "writtenAt": "Scritta a {{list}}, verificata alle costellazioni usate",
@@ -3020,6 +3057,7 @@
     "tcOfTip": "TC build: {{rolls}} roll utili su {{asked}} richiesti",
     "buildTip": "La sua build vera, non modificata",
     "erShort": "{{name}} non raggiunge la Ricarica richiesta",
+    "erLate": "{{name}}: qualche ulti in ritardo",
     "er": "ER {{value}}% (richiesta {{needed}}%)",
     "skipEvery": "{{name}}: ulti ogni {{n}} rotazioni",
     "skipLate": "{{name}}: prima ulti dalla terza rotazione",
@@ -3056,6 +3094,8 @@
     "autoLoadout": "Personaggio aggiunto in automatico da “Trova i team migliori” perché non c'era.",
     "stygian": {
       "mode": "Regno oscuro",
+      "experimental": "Sperimentale",
+      "experimentalTip": "Funzione nuova, ancora in via di perfezionamento: tempi e team consigliati sono stime e possono cambiare tra una versione e l’altra.",
       "link": "Regno oscuro: tre team",
       "underWay": "È in corso la ricerca del Regno oscuro: qui si può cercare quando finisce.",
       "titleTip": "Tre team da usare insieme, uno per ogni boss della stagione: nessun personaggio e nessuna tua arma o manufatto è in due team. Scegli sotto i boss con che build si formano i team. La ricerca non modifica i tuoi dati e di solito dura fino a circa 9 minuti. Prosegue anche se cambi pagina.",
@@ -3133,5 +3173,16 @@
     "mainOutOwned": "Non ha una build completa: creala con i pezzi liberi o cambia modalità",
     "mainMade": "Build creata con i pezzi liberi",
     "noPieces": "{{n}} senza abbastanza pezzi liberi"
+  },
+  "firstRotations": {
+    "button": "Prime rotazioni",
+    "info": "La prima rotazione, giocata una volta sola: quello che le guide di KeqingMains fanno prima del loop scritto qui.",
+    "empty": "Senza ulti: la lotta parte senza energia (Regno oscuro)",
+    "loop": "Il loop senza ulti",
+    "start": "Prima {{start}}, poi il loop",
+    "exact": "Guida KQM per questo team",
+    "from": "Guida KQM, dal team {{team}}",
+    "none": "Nessuna prima rotazione di KQM per questo team",
+    "conditions": "In questa rotazione le ulti dipendono da condizioni: toglile a mano"
   }
 }

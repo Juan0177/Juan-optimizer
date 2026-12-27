@@ -2,6 +2,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import BatteryAlertRoundedIcon from '@mui/icons-material/BatteryAlertRounded'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
+import FirstPageRoundedIcon from '@mui/icons-material/FirstPageRounded'
 import SwapHorizRoundedIcon from '@mui/icons-material/SwapHorizRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import { Box, Tooltip } from '@mui/material'
@@ -10,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { hairline, numSx, tokens } from '../ui'
 import { energyFigures } from './energyText'
 import type { BestTeamRow } from './searchRows'
-import { skippedLines } from './uncharged'
+import { lostBursts, skippedLines } from './uncharged'
 
 /** Whether its rotation was made for this team, or adapted from another's */
 export function RotationMark({
@@ -44,6 +45,38 @@ export function RotationMark({
   )
 }
 
+/** The first rotation it begins a Stygian fight with, when it is one of KQM's guides */
+export function FirstRotationMark({
+  row,
+  nameOf,
+}: {
+  row: BestTeamRow
+  nameOf: (k: CharacterKey) => string
+}) {
+  const { t } = useTranslation('juanlab')
+  const start = row.rotation.first?.start
+  if (!start) return null
+  return (
+    <Tooltip
+      arrow
+      describeChild
+      title={
+        start.team
+          ? t('firstRotations.from', {
+              team: start.team.map(nameOf).join(', '),
+            })
+          : t('firstRotations.exact')
+      }
+    >
+      <span>
+        <Mark tone="plain" icon={<FirstPageRoundedIcon />}>
+          {t('bestTeams.firstRotation', { start: start.text })}
+        </Mark>
+      </span>
+    </Tooltip>
+  )
+}
+
 /** The Bursts it is played without, for want of Energy */
 export function SkippedBurstMarks({
   row,
@@ -66,7 +99,7 @@ export function SkippedBurstMarks({
 
 /** Who is short of Energy Recharge and by how much, and what Team optimize would not count */
 export function Warnings({
-  row: { erShort, overCap, result },
+  row,
   nameOf,
   short = false,
 }: {
@@ -77,7 +110,10 @@ export function Warnings({
 }) {
   const { t, i18n } = useTranslation('juanlab')
   const icon = <WarningAmberRoundedIcon />
-  const n = erShort.length + (overCap.length ? 1 : 0)
+  const { erShort, overCap, result } = row
+  // (the others only have their Bursts a little late)
+  const lost = lostBursts(row)
+  const n = lost.length + (overCap.length ? 1 : 0)
   if (short)
     return n ? (
       <Mark tone="warning" icon={icon}>
@@ -88,10 +124,19 @@ export function Warnings({
     <>
       {erShort.map((k) => {
         const energy = result.energyRecharge[k]
+        const isLost = lost.includes(k)
         return (
-          <Mark key={k} tone="warning" icon={icon}>
+          <Mark
+            key={k}
+            tone={isLost ? 'warning' : 'plain'}
+            icon={isLost ? icon : <BatteryAlertRoundedIcon />}
+          >
             <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 0.75 }}>
-              <span>{t('bestTeams.erShort', { name: nameOf(k) })}</span>
+              <span>
+                {t(isLost ? 'bestTeams.erShort' : 'bestTeams.erLate', {
+                  name: nameOf(k),
+                })}
+              </span>
               {energy && (
                 <Box component="span" sx={{ ...numSx, whiteSpace: 'nowrap' }}>
                   {t('bestTeams.er', energyFigures(energy, i18n.language))}

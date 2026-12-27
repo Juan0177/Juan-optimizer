@@ -40,6 +40,16 @@ export interface ChosenRotation {
   seconds?: number
   /** Written at higher constellations, but plays clean at the members': theirs there, only those */
   writtenAt?: Constellations
+  /** Its opener is the first rotation the Stygian page chose (`firstRotationsOf`) */
+  first?: FirstRotation
+}
+
+/** A first rotation as a Stygian fight plays it: from no Energy */
+export interface FirstRotation {
+  /** What it plays before the loop, from KQM's guides (names as the page shows them) */
+  start?: { text: string; guide: string; team?: CharacterKey[] }
+  /** It has Bursts that take no Energy: played as written, not without its Bursts */
+  hasBursts?: boolean
 }
 
 export interface RotationArgs {

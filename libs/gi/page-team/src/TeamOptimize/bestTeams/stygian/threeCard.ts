@@ -16,7 +16,7 @@ import {
 import { characterName } from '../characterName'
 import { isMine } from '../memberSource'
 import { rollChoiceStandard } from '../rollChoice'
-import { skippedMembers } from '../uncharged'
+import { lostBursts, skippedMembers } from '../uncharged'
 import { difficultyName } from './difficultyName'
 import { hpOverDps } from './season'
 import { overBy, timeText, totalText } from './timeText'
@@ -95,9 +95,9 @@ export function threeCardData({
               .join(', '),
           }),
         }),
-        warning: row.erShort.length
+        warning: lostBursts(row).length
           ? t('bestTeams.card.erShort', {
-              names: row.erShort
+              names: lostBursts(row)
                 .map((k) => characterName(t, k, gender))
                 .join(', '),
             })

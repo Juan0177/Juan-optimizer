@@ -232,6 +232,11 @@ describe('bosses it can matter for', () => {
   })
 })
 
+// (the first rotations a full run tries after its build are another matter: searchThree.test.ts)
+vi.mock('./firstRotation', () => ({
+  firstRotationsOf: () => ({ options: [], replaces: false }),
+}))
+
 describe('in a search', () => {
   const setOn = (result: KqmResult, k: CharacterKey) =>
     Object.keys(result.builds[k]?.sets ?? {})[0]

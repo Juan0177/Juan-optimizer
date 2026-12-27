@@ -4,12 +4,13 @@ import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
-import type { BestTeamRow } from './searchRows'
 import {
+  enoughEnergy,
   farShort,
   moreSkipped,
   RAREST_BURST,
   sameSkipped,
+  unchargedOf,
   withoutFirstBursts,
 } from './uncharged'
 
@@ -55,18 +56,19 @@ describe('withoutFirstBursts', () => {
 })
 
 describe('farShort', () => {
-  const row = (value: number, minimum: number) =>
-    ({
-      erShort: value < minimum ? ['Bennett'] : [],
-      result: { energyRecharge: { Bennett: { value, minimum, target: 100 } } },
-    }) as unknown as BestTeamRow
+  it('is who loses Bursts, not who only has them late', () => {
+    expect(farShort({ uncharged: ['Bennett'] })).toBe(true)
+    expect(farShort({ uncharged: [] })).toBe(false)
+    expect(farShort({})).toBe(false)
+  })
+})
 
-  it('is more than a tenth of the Energy missing', () => {
-    expect(farShort(row(200, 180))).toBe(false)
-    expect(farShort(row(178, 181))).toBe(false)
-    expect(farShort(row(181, 200))).toBe(false)
-    expect(farShort(row(179, 200))).toBe(true)
-    expect(farShort(row(185.4, 575.1))).toBe(true)
+describe('enoughEnergy', () => {
+  it('is less the longer the rotation: its Energy without Bursts is kept', () => {
+    // (Furina's 203% of the 235% a 21 s rotation takes loses none)
+    expect(enoughEnergy(20.9)).toBeLessThan(203 / 235)
+    expect(enoughEnergy(12)).toBeCloseTo(0.9)
+    expect(enoughEnergy(90)).toBe(0.5)
   })
 })
 
@@ -87,6 +89,9 @@ describe('moreSkipped', () => {
   it('asks for fewer Bursts each time, then stops', () => {
     const first = next(undefined)
     expect(first).toEqual({ every: { Varesa: 2 }, late: [] })
+    expect(unchargedOf(['Varesa'], teamOpt, result, ['Varesa'])).toEqual([
+      'Varesa',
+    ])
     let was = first
     const seen = [was]
     for (let i = 0; i < 10 && was; i++) {
@@ -99,6 +104,49 @@ describe('moreSkipped', () => {
     // (one rotation more each time, up to the rarest)
     expect(seen.map((s) => s?.every.Varesa)).toEqual([2, 3, RAREST_BURST])
     expect(next(was)).toBeUndefined()
+  })
+
+  it('plays the pace nearest to its Energy', () => {
+    const at = (value: number) =>
+      moreSkipped(
+        ['Varesa'],
+        teamOpt,
+        {
+          ...result,
+          energyRecharge: { Varesa: { value, minimum: 240, target: 240 } },
+        } as unknown as KqmResult,
+        ['Varesa'],
+        undefined
+      )?.every.Varesa
+    // (a 20 s rotation: all of its Bursts from 200% on, 3 in 4 at 150%)
+    expect(at(155)).toBeUndefined()
+    expect(at(145)).toBe(2)
+    expect(at(80)).toBe(3)
+    expect(at(40)).toBe(4)
+  })
+
+  it('leaves none out for a little Energy missing', () => {
+    const near = {
+      ...result,
+      energyRecharge: { Varesa: { value: 203, minimum: 235, target: 235 } },
+    } as unknown as KqmResult
+    expect(
+      moreSkipped(['Varesa'], teamOpt, near, ['Varesa'], undefined)
+    ).toBeUndefined()
+    expect(unchargedOf(['Varesa'], teamOpt, near, ['Varesa'])).toEqual([])
+  })
+
+  it('asks nothing of who has only special Bursts: a cadence leaves none out', () => {
+    const special = {
+      ...result,
+      played: {
+        rotationTime: 20,
+        energy: { cadence: { Varesa: 0 }, members: {} },
+      },
+    } as unknown as KqmResult
+    expect(
+      moreSkipped(['Varesa'], teamOpt, special, ['Varesa'], undefined)
+    ).toBeUndefined()
   })
 })
 

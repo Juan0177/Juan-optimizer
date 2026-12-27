@@ -141,6 +141,42 @@
     "entries": [
       {
         "date": "2026-12-26",
+        "title": "Stygian Onslaught: more realistic Bursts, and KeqingMains’ first rotations",
+        "summary": "Members only a little short of Energy no longer skip their Bursts, and every team begins with its fastest first rotation.",
+        "sections": [
+          {
+            "kind": "added",
+            "items": [
+              "**First rotations**: 163 first rotations from **KeqingMains**’ guides, each with its team and its guide. In **Stygian Onslaught** the search tries them and keeps the fastest; the team shows which one it uses, and it is saved with it.",
+              "The same first rotations are in the rotation writer of your own teams, under **First rotations** beside the templates. **Without Bursts** takes out the Bursts that are not ready as the fight begins."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "In **Stygian Onslaught** Bursts follow the Energy of the whole fight, with what the first rotation puts aside: “Burst every 2 rotations” is only for who would lose more than one in four. Who is a little short has “some Bursts late”.",
+              "Energy no longer counts the Bursts of a written first rotation, which Stygian Onslaught does not have: it asked for more Energy Recharge than needed.",
+              "With **Build it from the free pieces**, when the whole Energy Recharge is out of reach the build gets as much as it can instead of ignoring it.",
+              "The search uses all of its time to try more teams, and no longer builds them again at each attempt."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
+        "title": "Stygian Onslaught: “Experimental” label",
+        "summary": "The page of the three teams now says that it is still being refined.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "Beside the title of **Stygian Onslaught** there is an **Experimental** label: the times and the teams suggested are estimates, and may change from one version to the next."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-26",
         "title": "Stygian Onslaught: the search no longer stops on one team",
         "summary": "With “Build them from the free pieces” on, the search could stay on the same estimate for good.",
         "sections": [
@@ -3013,6 +3049,7 @@
     "calculating": "Full calculation {{done}} of {{total}}",
     "results": "Top 5",
     "readyRotation": "ready rotation",
+    "firstRotation": "First rotation: {{start}}",
     "adapted": "adapted rotation",
     "adaptedTip": "Adapted from the team {{team}}: the companions' actions are replaced",
     "writtenAt": "Written at {{list}}, checked at the constellations used",
@@ -3020,6 +3057,7 @@
     "tcOfTip": "TC build: {{rolls}} useful rolls of the {{asked}} asked for",
     "buildTip": "Its real build, unchanged",
     "erShort": "{{name}} is below the Energy Recharge needed",
+    "erLate": "{{name}}: some Bursts late",
     "er": "ER {{value}}% ({{needed}}% needed)",
     "skipEvery": "{{name}}: Burst every {{n}} rotations",
     "skipLate": "{{name}}: first Burst from the third rotation",
@@ -3056,6 +3094,8 @@
     "autoLoadout": "Character added automatically by “Find the best teams” because it was not there.",
     "stygian": {
       "mode": "Stygian Onslaught",
+      "experimental": "Experimental",
+      "experimentalTip": "New and still being refined: the times and the teams suggested are estimates, and may change from one version to the next.",
       "link": "Stygian Onslaught: three teams",
       "underWay": "The Stygian Onslaught search is under way: you can search here once it ends.",
       "titleTip": "Three teams to use together, one for each boss of the season: no character and none of your weapons or artifacts is in two teams. Choose under the bosses which builds the teams are made of. The search changes none of your data and usually takes up to about 9 minutes. It goes on when you change page.",
@@ -3133,5 +3173,16 @@
     "mainOutOwned": "It has no complete build: build it from the free pieces or change mode",
     "mainMade": "Built from the free pieces",
     "noPieces": "{{n}} without enough free pieces"
+  },
+  "firstRotations": {
+    "button": "First rotations",
+    "info": "The first rotation, played only once: what KeqingMains’ guides do before the loop written here.",
+    "empty": "Without Bursts: the fight starts with no Energy (Stygian Onslaught)",
+    "loop": "The loop without Bursts",
+    "start": "{{start}} first, then the loop",
+    "exact": "KQM guide for this team",
+    "from": "KQM guide, from the team {{team}}",
+    "none": "No KQM first rotation for this team",
+    "conditions": "This rotation’s Bursts depend on conditions: take them out by hand"
   }
 }

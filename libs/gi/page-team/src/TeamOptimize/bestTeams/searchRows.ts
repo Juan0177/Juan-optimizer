@@ -85,6 +85,8 @@ export interface BestTeamRow {
   erShort: CharacterKey[]
   /** The Bursts it was played without, for want of Energy (`SearchSetting.skipUncharged`) */
   skipped?: SkippedBursts
+  /** Of `erShort`, who loses Bursts all the same: the others only have them late (`skipUncharged`) */
+  uncharged?: CharacterKey[]
   /**
    * Members expected to have more attacks than Team optimize keeps (`mayLoseAttacks`): it drops the
    * others, so the team shows less damage there than here

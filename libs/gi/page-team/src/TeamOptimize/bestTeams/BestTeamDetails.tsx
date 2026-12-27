@@ -15,6 +15,7 @@ import { RotationReadout } from '../RotationInline'
 import { hairline, numSx, type } from '../ui'
 import { characterName } from './characterName'
 import { energyFigures } from './energyText'
+import { guideUrl } from './firstRotations'
 import { memberGear } from './memberGear'
 import type { BestTeamRow } from './searchRows'
 
@@ -99,6 +100,23 @@ export function BestTeamDetails({
                   .map(([k, c]) => `${nameOf(k)} C${c}`)
                   .join(', '),
               })}
+            </div>
+          )}
+          {rotation.first?.start && (
+            <div>
+              <Link
+                href={guideUrl(rotation.first.start)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('bestTeams.firstRotation', {
+                  start: rotation.first.start.text,
+                })}
+                {' · KQM'}
+                <OpenInNewRoundedIcon
+                  sx={{ fontSize: 13, ml: 0.5, verticalAlign: '-2px' }}
+                />
+              </Link>
             </div>
           )}
           {link ? (

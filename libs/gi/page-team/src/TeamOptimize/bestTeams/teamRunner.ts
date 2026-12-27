@@ -22,7 +22,12 @@ import type { BestTeamRow } from './searchRows'
 import { rowOf } from './searchRows'
 import { ESTIMATE_RUN, FULL_RUN } from './searchSizes'
 import type { SkippedBursts } from './uncharged'
-import { moreSkipped, RAREST_BURST, sameSkipped } from './uncharged'
+import {
+  moreSkipped,
+  RAREST_BURST,
+  sameSkipped,
+  unchargedOf,
+} from './uncharged'
 
 export type Candidate = Awaited<
   ReturnType<typeof candidateTeams>
@@ -103,7 +108,8 @@ export function createTeamRunner({
     setting: SearchSetting,
     candidate: Candidate,
     stage: Stage,
-    skipped?: SkippedBursts
+    skipped?: SkippedBursts,
+    from?: CandidateTeam
   ): Promise<RunOutcome> => {
     const { work, gender, standard, mode, weapons } = setting
     let player: ReturnType<CandidateTeam['player']> | undefined
@@ -118,7 +124,8 @@ export function createTeamRunner({
           rotation,
           false,
           isCancelled,
-          skipped
+          skipped,
+          from
         )
         if (typeof made === 'string') return { kind: 'dropped', why: made }
         teams.set(candidate, (team = made))
@@ -184,8 +191,17 @@ export function createTeamRunner({
           if (build) cache.set(cacheKeyOf(setting, team, k), build)
         }
         if (!setting.skipUncharged) break
+        const members = teamOptMembers(setting.work, team.teamId).map(
+          (m) => m.characterKey
+        )
+        row.uncharged = unchargedOf(
+          members,
+          team.teamOpt,
+          row.result,
+          row.erShort
+        )
         const skipped = moreSkipped(
-          teamOptMembers(setting.work, team.teamId).map((m) => m.characterKey),
+          members,
           team.teamOpt,
           row.result,
           row.erShort,
@@ -199,7 +215,7 @@ export function createTeamRunner({
           ++rounds > candidate.members.length * RAREST_BURST
         )
           break
-        const again = await runOnce(setting, candidate, stage, skipped)
+        const again = await runOnce(setting, candidate, stage, skipped, team)
         if (again.kind === 'cancelled') return again
         // (it cannot be made so: as it was, marked short)
         if (again.kind === 'dropped') {

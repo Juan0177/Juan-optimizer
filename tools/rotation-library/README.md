@@ -20,3 +20,12 @@ all members at C0 and reports how many still play clean.
 For the mains the library lacks, keqingmains.com guides are read by hand, also to correct
 `supportPart` actions; Prydwen is used only from text the user pastes. The tool fetches nothing
 from either.
+
+## First rotations
+
+`libs/gi/page-team/src/TeamOptimize/bestTeams/firstRotations.json` holds what the teams of
+keqingmains.com's quick guides play before their loop ("First rotation only" there): the team, the
+steps, led by the character keys, and the guide (`https://keqingmains.com/q/<guide>-quickguide/`).
+Read from the sample rotations of the guides; the few with another layout by hand. Not in it: guides
+that write a whole other first rotation, or that only change an action of the loop.
+`firstRotations.test.ts` checks that each one is played without a warning.

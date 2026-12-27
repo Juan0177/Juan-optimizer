@@ -57,7 +57,7 @@ export const ASK_DEPTHS = [4, 12, 40]
 export const SEED = 2
 /** The full runs whose time the estimates leave */
 export const FULLS_KEPT = 6
-/** The most full runs a search makes, but for those that complete a trio when none is */
+/** The most full runs a search makes each time it settles its teams, but for those that complete a trio when none is */
 export const FULLS_MAX = 9
 /**
  * A run is given up after so many times its usual length, but no sooner than these seconds: a few
@@ -405,9 +405,10 @@ export async function findThreeTeams({
       }
     return undefined
   }
+  /** Mains whose long list is known */
+  let deep = 0
   /** Short runs of the teams expected to make the trio better, as long as there is time */
   const explore = async () => {
-    let deep = false
     while (timeLeft() > 0) {
       const trio = tried.best()
       for (const ask of asks(trio, mains, tried.teams(), isPicky))
@@ -418,9 +419,9 @@ export async function findThreeTeams({
         trio,
         bosses.length
       )
-      if (id === undefined && !deep) {
-        deep = true
-        for (const main of mains) await listAll(main, DEEP_LIMIT)
+      if (id === undefined && deep < mains.length) {
+        // (a main at a time: each list takes seconds, and one may be enough to go on)
+        await listAll(mains[deep++]!, DEEP_LIMIT)
         continue
       }
       const team = id === undefined ? await fromAsks(trio) : known.get(id)
@@ -437,7 +438,8 @@ export async function findThreeTeams({
    * at `FULLS_MAX`: one more trio is then completed, once
    */
   const settle = async () => {
-    let most = FULLS_MAX
+    const limit = fulls + FULLS_MAX
+    let most = limit
     for (;;) {
       const hoped = tried.best()
       if (!hoped || !tried.unsettled(hoped).length) return
@@ -458,7 +460,7 @@ export async function findThreeTeams({
         const soonest = tried.soonestSettled(hoped.covered)!
         const needed = tried.unsettled(soonest).length
         if (fulls >= most) {
-          if (most > FULLS_MAX) return
+          if (most > limit) return
           most += needed
         }
         if (isLate || fulls + needed >= most) trio = soonest
@@ -479,14 +481,18 @@ export async function findThreeTeams({
     await seed()
     await explore()
     await settle()
-    // (a boss without a team: the time the full runs did not take is for finding it one)
-    if ((tried.best()?.covered ?? 0) < bosses.length) {
-      kept = bosses.length
-      if (timeLeft() > 0) {
-        budgetCut = false
-        await explore()
-        await settle()
-      }
+    // (what a full run takes is only known now, from the short runs it is often thought much longer:
+    // the time those kept for them did not take goes to more teams, also for a boss without one)
+    kept = bosses.length
+    while (
+      (budgetCut || (tried.best()?.covered ?? 0) < bosses.length) &&
+      timeLeft() > 0
+    ) {
+      const before = tried.count()
+      budgetCut = false
+      await explore()
+      await settle()
+      if (tried.count() === before) break
     }
     return outcome(false)
   } catch (e) {

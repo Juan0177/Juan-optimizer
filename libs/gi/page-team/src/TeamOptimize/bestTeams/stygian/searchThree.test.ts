@@ -62,15 +62,34 @@ describe('the runs', () => {
     ).toEqual(BOSSES.map((b, i) => [MAINS[i], stygianPresetKey(b.id, b.main)]))
     // (the bonuses on the boss's HP are for the times that are shown)
     expect(
-      secondsOf.mock.calls.map(([a]) => [
-        a.row.stage,
-        !!a.hpBonuses,
-        a.bosses.length,
-      ])
+      secondsOf.mock.calls
+        // (the first rotations of KQM's guides are tried too: below)
+        .filter(([a]) => a.hpBonuses || a.row.stage === 'estimate')
+        .map(([a]) => [a.row.stage, !!a.hpBonuses, a.bosses.length])
     ).toEqual([
       ...Array(3).fill(['estimate', false, 3]),
       ...Array(3).fill(['full', true, 1]),
     ])
+  })
+
+  it('a full run begins with the fastest of the first rotations', async () => {
+    const { args, secondsOf } = searching(APART)
+    const out = await findThreeTeams({
+      ...args,
+      secondsOf: async (a) => {
+        const times = await secondsOf(a)
+        const isFirst = a.row.rotation.first?.start?.text === 'Fischl E'
+        return times.map((s) => s && s - (isFirst ? 5 : 0))
+      },
+    })
+    const { row, seconds } = out.rows[2]!
+    expect(row!.members[0]).toBe('Neuvillette')
+    expect(seconds).toBe(75)
+    expect(row!.rotation).toMatchObject({
+      opener:
+        'Fischl E -> Furina E -> Nahida E -> Fischl E -> Neuvillette E N1',
+      first: { start: { text: 'Fischl E' } },
+    })
   })
 
   it('a team that can freeze is estimated once per play class', async () => {
