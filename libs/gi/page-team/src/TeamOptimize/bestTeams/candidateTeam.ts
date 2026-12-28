@@ -34,6 +34,8 @@ import {
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import { enemyOfTeam, scopedEnemyTeam } from '../../Enemy/enemyScope'
+import type { GameMode } from '../../Enemy/gameMode'
+import { setGameMode } from '../../Enemy/gameMode'
 import { tabBurstEvery } from '../rotationReplay'
 import {
   kqmRotationId,
@@ -82,6 +84,8 @@ export interface SearchSetting {
   weapons?: WeaponSettings
   /** The enemy every team is made against, over the open tab's */
   enemy?: TeamEnemy
+  /** What the enemies' Energy particles are counted for, over the open tab's: a Stygian boss drops none */
+  gameMode?: GameMode
   /** Weapons (ids) no TC member is dealt, and pieces no build is made of */
   taken?: ReadonlySet<string>
   /** Whether a member short of Energy leaves its Bursts out rather than being marked (Stygian Onslaught) */
@@ -232,11 +236,15 @@ export function candidateSettings(
     kqmTab,
     standard,
     enemy,
+    gameMode,
     taken,
     weapons,
     mode,
   }: TabOf &
-    Pick<SearchSetting, 'standard' | 'enemy' | 'taken' | 'weapons' | 'mode'>,
+    Pick<
+      SearchSetting,
+      'standard' | 'enemy' | 'gameMode' | 'taken' | 'weapons' | 'mode'
+    >,
   sources: CandidateTeam['sources'],
   onField: CharacterKey | undefined,
   /** For the open team's own written rotation: what is set by hand for its Energy goes with it */
@@ -290,7 +298,7 @@ export function candidateSettings(
   ][])
     if (source.kind !== 'tc')
       kqm.constellations[k] = ownConstellation(snapshot, k, source)
-  return {
+  const settings: TeamOpt = {
     ...view,
     attacks: {},
     keep: [],
@@ -300,6 +308,14 @@ export function candidateSettings(
     onField,
     kqm: { ...kqm, energySource: 'calculator' },
   }
+  if (gameMode)
+    setGameMode(
+      settings,
+      true,
+      Object.keys(sources) as CharacterKey[],
+      gameMode
+    )
+  return settings
 }
 
 /** Team optimize's samples of members with random effects, over KQM's 8 */

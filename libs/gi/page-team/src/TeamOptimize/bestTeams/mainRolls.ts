@@ -16,6 +16,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { releaseKqmWorkers } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
+import type { GameMode } from '../../Enemy/gameMode'
 import type { SearchSetting } from './candidateTeam'
 import { prepareTeam, searchSnapshot, tabTeamOpt } from './candidateTeam'
 import { memberConstellation, memberSource } from './memberSource'
@@ -138,6 +139,7 @@ export async function searchMainRolls({
   main,
   library,
   enemy,
+  gameMode,
   gender,
   i18n,
 }: {
@@ -149,6 +151,8 @@ export async function searchMainRolls({
   library: RotationLibrary
   /** The enemy the rotations are played against, over the open tab's (as a search's `enemy`) */
   enemy?: TeamEnemy
+  /** And what their Energy is counted for (as a search's `gameMode`) */
+  gameMode?: GameMode
   gender: GenderKey
   i18n: i18n
 }): Promise<MainRolls | undefined> {
@@ -180,6 +184,7 @@ export async function searchMainRolls({
     kqmTab,
     standard: 'good',
     enemy,
+    gameMode,
     gender,
     i18n,
   }

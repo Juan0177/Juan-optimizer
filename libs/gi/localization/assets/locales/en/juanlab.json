@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-27",
+        "title": "Stygian Onslaught: Energy Recharge corrected",
+        "summary": "Stygian Onslaught’s bosses drop no particles: the search for three teams now takes it into account.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "In **Stygian Onslaught** the search for three teams counted 9 Energy particles dropped by the enemies, as in the Abyss. Its bosses drop none: the **Energy Recharge** asked for is now the real one, usually a little higher. Times, notes on Bursts and the ranking can change: search again.",
+              "Teams saved from the search open with **Stygian Onslaught** already set as the game mode."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27",
         "title": "Update to Stellar Optimizer 1.126.2",
         "summary": "Team optimize is fast again after the last update, and Danica's Burst makes her Storm Anchor last as it does in the game.",
         "sections": [

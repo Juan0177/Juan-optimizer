@@ -6,6 +6,7 @@ import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { kqmStandardOf } from '@genshin-optimizer/gi/solver'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
 import { afterAll, describe, expect, it, vi } from 'vitest'
+import { calculatorGameMode } from '../../../Enemy/gameMode'
 import type { SearchSetting } from '../candidateTeam'
 import { searchSnapshot } from '../candidateTeam'
 import { rotationFor } from '../rotationFor'
@@ -54,12 +55,20 @@ const gearOf = (k: CharacterKey, isMain: boolean): Gear => ({
 })
 
 /** The team on real builds, with every Burst and without those it has no Energy for */
-async function both(members: CharacterKey[]) {
+async function both(
+  members: CharacterKey[],
+  weapons: Partial<Record<CharacterKey, WeaponKey>> = {}
+) {
   const names = testNames()
   const { database } = teamCase(
     members,
     '',
-    Object.fromEntries(members.map((k, i) => [k, gearOf(k, !i)]))
+    Object.fromEntries(
+      members.map((k, i) => {
+        const gear = gearOf(k, !i)
+        return [k, { ...gear, weapon: weapons[k] ?? gear.weapon }]
+      })
+    )
   )
   const rotation = rotationFor({
     database,
@@ -80,6 +89,7 @@ async function both(members: CharacterKey[]) {
       standard: kqmStandardOf({ rolls: 28 }),
       enemy: neutralEnemy('fearless', true),
       skipUncharged,
+      gameMode: 'stygian',
       ...names,
     }
     const made = await createTeamRunner({
@@ -131,19 +141,21 @@ describe('a Burst with no Energy for it is left out', () => {
       openTeamId: '',
       kqm: false,
       enemy: neutralEnemy('fearless', true),
+      gameMode: 'stygian',
     })
     const saved = database.teams.get(teamId)!
     expect(kqmBurstEvery(saved.teamOpt!.kqm)).toMatchObject({ Beidou: 2 })
     expect(saved.description).toContain('skipEvery')
+    // (its page counts no particles of the enemies' either)
+    for (const { energyCalculator } of [saved.teamOpt!, saved.teamOpt!.kqm!])
+      expect(calculatorGameMode(energyCalculator)).toBe('stygian')
   })
 
   it('only the first one, by who can charge the others', async () => {
-    const { every, skipping } = await both([
-      'KamisatoAyaka',
-      'Bennett',
-      'Citlali',
-      'Escoffier',
-    ])
+    const { every, skipping } = await both(
+      ['KamisatoAyaka', 'Bennett', 'Citlali', 'Escoffier'],
+      { Escoffier: 'FavoniusLance' }
+    )
     const { row, fight } = skipping
     expect(row.skipped).toEqual({ every: {}, late: ['Bennett'] })
     expect(farShort(row)).toBe(false)
@@ -164,7 +176,7 @@ describe('a Burst with no Energy for it is left out', () => {
       'Furina',
     ])
     const { row } = skipping
-    expect(row.erShort).toEqual(['Xianyun', 'Bennett', 'Furina'])
+    expect(row.erShort).toEqual(['Gaming', 'Xianyun', 'Bennett', 'Furina'])
     expect(row.skipped).toBeUndefined()
     expect(farShort(row)).toBe(false)
     expect(skipping.seconds).toBeCloseTo(every.seconds, 6)
