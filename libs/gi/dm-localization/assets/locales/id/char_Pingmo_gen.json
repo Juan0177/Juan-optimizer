@@ -1,6 +1,6 @@
 {
   "name": "Pingmo",
-  "title": "",
+  "title": "Moonlight Reflects the Heart",
   "description": "",
   "constellationName": "",
   "auto": {
@@ -59,9 +59,9 @@
       "1": "Durasi Fashioned Field",
       "2": "Bonus DMG Normal/Charged/Plunging Attack",
       "3": "Bonus DMG Elemental Skill atau Elemental Burst Saat Tidak di Medan Pertempuran",
-      "4": "Batas ATK yang Terpakai Dalam Cleansing",
-      "5": "Jeda Terbentuknya Enigma",
-      "6": "Cooldown",
+      "4": "Jeda Terbentuknya Enigma",
+      "5": "Cooldown",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -114,27 +114,27 @@
   "passive1": {
     "name": "Cloudborne Grandeur",
     "description": {
-      "0": "Selain Pingmo, untuk setiap Karakter Liyue yang ada di dalam party, jeda penciptaan semua <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> berkurang 0,4 detik, dan cooldown manifestasinya berkurang 0,4 detik. Efek ini dapat ditumpuk sampai 2 lapis."
+      "0": "Untuk setiap Karakter Liyue yang ada di dalam party selain Pingmo, jeda penciptaan semua <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> berkurang 0,4 detik, dan cooldown manifestasinya berkurang 0,4 detik. Efek ini dapat ditumpuk sampai 2 lapis."
     }
   },
   "passive2": {
     "name": "The Grand View Shines Upon All",
     "description": {
-      "0": "Saat <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> dimanifestasikan, jika ketiga jenis manifestasinya (termasuk manifestasi kali ini) telah terpicu dalam kurun waktu 6 detik terakhir, maka Pingmo juga akan memperoleh efek <strong>Preserved Panorama</strong> selama 10 detik: Elemental DMG Bonus seluruh elemen untuk semua Karakter di sekitar dalam party meningkat 1,6% untuk setiap 100 ATK Pingmo, Elemental DMG Bonus maksimum yang bisa didapatkan dengan cara ini adalah 40%.",
+      "0": "Saat <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> dimanifestasikan, jika ketiga jenis manifestasinya (termasuk manifestasi kali ini) telah terpicu dalam kurun waktu 6 detik terakhir, maka Pingmo juga akan memperoleh efek <strong>Preserved Panorama</strong> selama 10 detik: Setiap 100 poin ATK Pingmo akan meningkatkan Elemental DMG Bonus seluruh elemen semua Karakter di sekitar dalam party sebesar 1,6%, Elemental DMG Bonus maksimum yang bisa didapatkan dengan cara ini adalah 40%.",
       "1": "<br/>",
-      "2": "Selain itu, saat melancarkan Elemental Burst <strong>Threefold Heart-Strings</strong>, Karakter akan dianggap telah memanifestasikan tiga manifestasi yang berbeda, dan membuat Pingmo memperoleh efek <strong>Preserved Panorama</strong> selama 10 detik."
+      "2": "Selain itu, saat melancarkan Elemental Burst <strong>Threefold Heart-Strings</strong>, Pingmo akan dianggap telah memanifestasikan tiga pemandangan yang berbeda, dan memperoleh efek <strong>Preserved Panorama</strong> selama 10 detik."
     }
   },
   "passive3": {
     "name": "Vistas of the Realm",
     "description": {
-      "0": "Saat Pingmo membuat Pemandangan, Bangunan, dan Perabotan Luar Ruangan, ada 100% kemungkinan untuk mendapatkan kembali sebagian Material."
+      "0": "Saat Pingmo membuat Pemandangan, Bangunan, dan Perabotan Luar Ruangan, ada 100% kemungkinan untuk mendapatkan kembali sebagian materialnya."
     }
   },
   "lockedPassive": {
     "name": "Enlightenment: Baneward",
     "description": {
-      "0": "Setelah menyelesaikan quest \"Hikayat Pencerahan: Mengejar Ombak\", Pingmo akan dianggap sebagai Karakter <strong>Radiant Yang</strong> dan <strong>Profound Yin</strong> secara bersamaan.",
+      "0": "Setelah menyelesaikan quest \"Hikayat Pencerahan: Mengejar Ombak\", Pingmo akan dianggap sebagai Karakter <strong>Radiant Yang</strong> sekaligus <strong>Profound Yin</strong>.",
       "1": "<br/>",
       "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Accord</tooltip></strong>: Saat Pingmo memperoleh efek <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong>, Pingmo juga akan memberikan efek <strong>Cleansing</strong> dengan jumlah lapisan yang sama kepada semua Karakter Tercerahkan lain di party.",
       "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grand Accord</tooltip></strong>: ATK Pingmo dan semua Karakter Tercerahkan lain di party meningkat 30%."
@@ -143,7 +143,7 @@
   "constellation1": {
     "name": "Walking the Earth to Map the Heavens",
     "description": {
-      "0": "Batas maksimum efek peningkatan DMG dari <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> meningkat menjadi 3.000 poin.",
+      "0": "Batas maksimum ATK yang diperhitungkan dalam efek peningkatan DMG dari <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> meningkat menjadi 3.000 poin.",
       "1": "Selain itu, saat <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> bermanifestasi, ATK Pingmo juga akan meningkat 10% selama 6 detik. Efek ini dapat ditumpuk sampai tiga lapis, dan setiap jenis pemandangan yang bermanifestasi hanya dapat memberikan Pingmo satu lapis.",
       "2": "Setelah membuka Talenta Ascension <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>The Grand View Shines Upon All</tooltip></strong>, efek <strong>Preserved Panorama</strong> juga akan meningkatkan ATK Pingmo sendiri lagi sebesar 20%."
     }
@@ -151,8 +151,8 @@
   "constellation2": {
     "name": "In Deep Contemplation to Cross the Stars",
     "description": {
-      "0": "Efek peningkatan DMG dari <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> diubah menjadi 150% dari nilai awalnya.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Pingmo mendapatkan <strong>Cleansing</strong>, ia juga akan memberikan <strong>Cleansing</strong> dengan jumlah lapisan yang sama kepada semua Karakter lain di party (bukan hanya Karakter Tercerahkan)."
+      "0": "Efek peningkatan DMG dari <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> berubah menjadi 160% dari nilai aslinya.",
+      "1": "Selain itu, efek Talenta tambahan <tooltip ns=char_Pingmo_gen baseKey18=lockedPassive><strong>Enlightenment: Baneward</strong></tooltip> diperkuat: semua efek yang diberikan kepada Karakter Tercerahkan kini berlaku untuk semua Karakter dalam party."
     }
   },
   "constellation3": {
@@ -178,7 +178,7 @@
   "constellation6": {
     "name": "Sun and Moon Keeping Watch Over Past and Present",
     "description": {
-      "0": "Setelah Karakter dalam party mendapatkan <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong>, CRIT DMG meningkat 100% selama 3 detik. Setelah melancarkan Elemental Burst <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Threefold Heart-Strings</tooltip></strong>, Pingmo akan mendapatkan <hydro>Hydro Infusion</hydro> dan DMG yang diakibatkan Normal Attack terhadap musuh meningkat selama 8 detik, dengan nilai peningkatan setara dengan 360% ATK Pingmo. Setelah Normal Attack Pingmo mengakibatkan DMG terhadap musuh sebanyak 7 kali, efek ini akan dihapus."
+      "0": "Setelah Karakter dalam party mendapatkan <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong>, CRIT DMG meningkat 100% selama 3 detik. Setelah melancarkan Elemental Burst <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Threefold Heart-Strings</tooltip></strong>, Pingmo akan mendapatkan <hydro>Hydro Infusion</hydro> dan DMG yang diakibatkan Normal Attack terhadap musuh meningkat selama 8 detik, dengan nilai peningkatan setara dengan 500% ATK Pingmo. Efek ini akan dihapus setelah Normal Attack Pingmo mengakibatkan DMG terhadap musuh sebanyak 7 kali."
     }
   }
 }

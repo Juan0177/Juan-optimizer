@@ -1,29 +1,44 @@
 {
-  "intro": "<0>Scanners</0><1>Scanners são ferramentas para o Genshin que escaneiam automaticamente as informações do seu jogo a partir de capturas de tela ou lendo diretamente do jogo.</1><2>Abaixo estão diversos scanners que foram testados pelo Stellar Optimizer.</2><3>Para fazer o upload do arquivo exportado, vá às <1>Configurações</1> e vá à seção de <strong>Upload de Base de Dados</strong>.</3>",
-  "ik": {
-    "title": "Inventory Kamera",
-    "p1": "Esse aplicativo leve escaneará todos os seus personagens, armas e artefatos e os adicionará aos seus artefatos. Siga as instruções no app para usá-lo."
-  },
-  "as": {
-    "title": "AdeptiScanner",
-    "p1": "Escaneia todos os artefatos e armas no seu inventário. Possui um modo de escaneamento manual e também é capaz de importar dados de <1>Enka.Network</1>."
-  },
-  "goodeng": "Esse scanner lê apenas o idioma inglês e exporta no formato <1>GOOD</1>.",
-  "tosWarn": "Assim como qualquer outra ferramenta que interage indiretamente com o jogo, apesar de seu uso ser praticamente indetectável, <1>seu uso pode acarretar algum risco.</1> Sua utilização fica a critério do usuário.",
+  "intro": "<0>Scanners</0><1>Scanners são ferramentas de Genshin que escaneiam automaticamente os dados do jogo a partir de capturas de tela ou direto do jogo.</1><2>Abaixo estão vários scanners testados com o Stellar Optimizer.</2><3>Para enviar o arquivo exportado, vá à página <1>Configurações</1> e envie seu arquivo na seção <strong>Envio de banco de dados</strong>.</3>",
+  "tosWarn": "Como em qualquer ferramenta que interage indiretamente com o jogo, embora o uso seja praticamente indetectável, <1>ainda pode haver algum risco em usá-las.</1> O uso fica a seu critério.",
+  "tosStrongWarn": "Scanners de captura de pacotes/rede <1>podem trazer riscos.</1> Use por sua conta.",
+  "addlArtiText": "Lê atributos secundários não ativados e o número de rolls quando possível",
   "tags": {
     "pc": "PC",
     "mobile": "Mobile",
     "ps": "PlayStation",
-    "gameMani": "Controle Automático",
+    "gameMani": "Controle automático",
     "materials": "Materiais",
     "characters": "Personagens",
     "weapons": "Armas",
-    "achievements": "Conquistas"
+    "achievements": "Conquistas",
+    "packetCap": "Captura de pacotes",
+    "addlArti": "Detalhes extras dos artefatos"
   },
   "nb": {
     "title": "Artiscan",
-    "p1": "Esse escaneador localizado no navegador pode obter dados a partir da janela do seu jogo, de uma captura de tela, ou escanear um vídeo.",
-    "p2": "A captura de tela ou vídeo pode ser em tela cheia e não precisa ser recortada."
+    "p1": "Este scanner OCR no navegador pode capturar a janela do jogo ou escanear uma captura de tela ou um vídeo. A captura de tela ou o vídeo pode ser em tela cheia e não precisa ser recortado.",
+    "p2": "Mobile/PlayStation só podem ser escaneados por capturas de tela ou vídeo.",
+    "p3": "Este scanner depende de você para passar de um artefato ao outro."
   },
-  "seelieme": "O aplicativo também pode escanear materiais para o <1>Seelie.me</1>."
+  "ik": {
+    "title": "Inventory Kamera",
+    "p1": "Escaneia por OCR todos os personagens, armas, artefatos e materiais do seu inventário."
+  },
+  "is": {
+    "title": "Irminsul",
+    "p1": "Lê os pacotes de rede para escanear todos os personagens, armas, artefatos e materiais do seu inventário.",
+    "p2": "Este app também escaneia conquistas para <1>Paimon.moe</1> e <3>Seelie.me</3>."
+  },
+  "as": {
+    "title": "AdeptiScanner",
+    "p1": "Escaneia por OCR todos os artefatos e armas do seu inventário. Tem um modo de escaneamento manual e também importa dados de personagens da <1>Enka.Network</1>."
+  },
+  "goodeng": "Este app só escaneia em inglês e exporta no formato <1>GOOD</1>.",
+  "good": "Este app exporta para o formato <1>GOOD</1>.",
+  "seelieme": "Este app também escaneia materiais para o <1>Seelie.me</1>",
+  "download": "Baixar",
+  "open": "Abrir",
+  "upload": "Enviar um escaneamento",
+  "video": "Como usar (vídeo)"
 }

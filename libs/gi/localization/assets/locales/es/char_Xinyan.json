@@ -1,25 +1,25 @@
 {
   "skill": {
     "pyroShield": {
-      "1": "Absorción de Daño Pyro por Escudo Nivel 1",
-      "2": "Absorción de Daño Pyro por Escudo Nivel 2",
-      "3": "Absorción de Daño Pyro por Escudo Nivel 3"
+      "1": "Absorción de Daño Pyro del escudo Niv. 1",
+      "2": "Absorción de Daño Pyro del escudo Niv. 2",
+      "3": "Absorción de Daño Pyro del escudo Niv. 3"
     }
   },
   "p1": {
-    "desc": "Reduce la cantidad de enemigos a golpear con <strong>Desenfreno</strong> en 1"
+    "desc": "Reduce en 1 los golpes que necesita <strong>Desenfreno</strong>"
   },
   "p2": {
-    "activeShield": "Personaje activo escudado por <strong>Desenfreno</strong>"
+    "activeShield": "Personaje protegido por el escudo de <strong>Desenfreno</strong>"
   },
   "c2": {
-    "key_": "Bono de la Prob. CRIT del Daño Físico de <strong>Melodía de la rebelión</strong>",
-    "shield": "Forma un Escudo Nivel 3: Fiesta al lanzar"
+    "key_": "Bono de Prob. CRIT del Daño Físico de <strong>Melodía de la rebelión</strong>",
+    "shield": "Crea un escudo de nivel 3 (Fiesta) al ejecutarse"
   },
   "c4": {
-    "swingHit": "<pyro>Daño de Golpe de espada</pyro> golpea a enemigos"
+    "swingHit": "Enemigo golpeado por el <pyro>daño de golpe de espada</pyro>"
   },
   "c6": {
-    "duringCharge": "Mientras se realiza un Ataque Cargado"
+    "duringCharge": "Al realizar un Ataque Cargado"
   }
 }

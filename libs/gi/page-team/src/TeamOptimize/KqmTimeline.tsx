@@ -1,3 +1,4 @@
+import { section } from '@genshin-optimizer/common/react-util'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import { previewRotation } from '@genshin-optimizer/engine/optimizers/team'
 import type {
@@ -103,7 +104,7 @@ function talentOf(text: string) {
  * builds' weapons and sets, never the members' own; Team optimize's: the members' own, with the
  * result's weapons and sets (`gear`). A bar opens its attack: its damage and the buffs during it.
  */
-export function KqmTimeline({
+export const KqmTimeline = section(function KqmTimeline({
   teamId,
   members,
   teamData,
@@ -155,7 +156,7 @@ export function KqmTimeline({
   const { opener, timing, frameData } = useRotationSettings(rotationId)
   const simTeam = useSimTeam(members, kqm, kqmBuilds)
   // (a Burst every 2nd rotation, as the run plays it: the KQM tab's, or Team optimize's)
-  const tabTeamOpt = useTeam(teamId)?.teamOpt
+  const tabTeamOpt = useTeam(teamId, (team) => team?.teamOpt)
   const burstEveryKey = JSON.stringify(
     (kqm ? kqmBurstEvery(kqm) : teamBurstEvery(tabTeamOpt)) ?? null
   )
@@ -194,7 +195,7 @@ export function KqmTimeline({
   membersRef.current = members
   // Only the team/member conditionals that `ownConditional` reads affect the played timeline
   // (not build swaps from Save/Equip, which leave the result's `gear` and conditionals untouched).
-  const teamConditional = database.teams.get(teamId)?.conditional
+  const teamConditional = useTeam(teamId, (team) => team?.conditional)
   const condsSig = useMemo(
     () =>
       JSON.stringify([
@@ -206,7 +207,7 @@ export function KqmTimeline({
   const simInputsRef = useRef({ team, names, timing, frameData, burstEvery })
   simInputsRef.current = { team, names, timing, frameData, burstEvery }
   // (the tab's enemy as the replay plays on it: freezing, innate aura, members' HP at the start)
-  const enemy = enemyPrint(useTeam(teamId), isKqm)
+  const enemy = useTeam(teamId, (team) => enemyPrint(team, isKqm))
   const simKey = useMemo(
     () =>
       applied.trim()
@@ -283,7 +284,9 @@ export function KqmTimeline({
       })
       .catch(() => {
         if (!cancelled)
-          setPlayed({ args: energyArgs, gear: energyArgs.team.gear })
+          startTransition(() =>
+            setPlayed({ args: energyArgs, gear: energyArgs.team.gear })
+          )
       })
     return () => {
       cancelled = true
@@ -684,7 +687,7 @@ export function KqmTimeline({
         {t('teamOpt.kqm.timeline', 'Rotation timeline')}
       </SubsectionTitle>
       <RotationTimeline
-        members={members.map((m) => m.characterKey)}
+        members={memberKeys}
         rotation={shownRotation}
         sim={shownSim ?? result.sim}
         countedFrom={countedFrom}
@@ -707,7 +710,7 @@ export function KqmTimeline({
         text={applied}
       >
         <RotationTimeline
-          members={members.map((m) => m.characterKey)}
+          members={memberKeys}
           rotation={shownRotation}
           sim={shownSim ?? result.sim}
           countedFrom={countedFrom}
@@ -784,7 +787,7 @@ export function KqmTimeline({
       )}
     </Box>
   )
-}
+})
 
 /** Each hit of a play (its first sample), its attack among the play's own */
 function hitAttacksOf(

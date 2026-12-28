@@ -1,4 +1,6 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { PostedError } from '@genshin-optimizer/common/util'
+import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   KqmPlayed,
@@ -78,7 +80,7 @@ export type KqmBuildReply =
   | { type: 'built'; id: number; built?: KqmBuiltProblem }
   | { type: 'invested'; id: number; result?: InvestResult }
   | { type: 'missing'; id: number }
-  | { type: 'error'; id: number; message: string }
+  | ({ type: 'error'; id: number } & PostedError)
 
 interface BuildJob {
   kind: 'build'
@@ -521,15 +523,19 @@ function startBuilders(target: number) {
       onReply(slot, data)
     slot.worker.onerror = (e) => {
       e.preventDefault?.()
-      if (slots.includes(slot)) buildersBroke()
+      if (slots.includes(slot)) buildersBroke(e)
     }
   }
 }
 
 /** A builder failed (did not load): the work runs here */
-function buildersBroke() {
+function buildersBroke(event?: ErrorEvent) {
   if (failed) return
   failed = true
+  console.warn(
+    'KQM builds without its workers:',
+    errorFrom(workerFailure(event, 'A builder could not start'))
+  )
   const running = slots.flatMap((s) => s.jobs)
   dropBuilders()
   queue.unshift(...running)
@@ -727,7 +733,7 @@ function onReply(slot: Slot, reply: KqmBuildReply) {
     case 'error':
       if (job.kind === 'play') {
         slot.replayId = undefined
-        job.reject(new Error(reply.message))
+        job.reject(errorFrom(reply))
         break
       }
       // (as run here: the same error, or the result when only the worker failed; a cancelled job

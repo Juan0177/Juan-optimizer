@@ -1,3 +1,4 @@
+import { postedError } from '@genshin-optimizer/common/util'
 import type { KqmMains, KqmMainValues } from './pieces.js'
 import type { KqmWorkerCommand, KqmWorkerReply } from './pool.js'
 import type { KqmProblem, KqmProblemSpec } from './problem.js'
@@ -57,7 +58,7 @@ self.onmessage = ({ data }: MessageEvent<KqmWorkerCommand>) => {
           data.exact
         )
       } catch (e) {
-        postMessage({ type: 'error', id: data.id, message: String(e) })
+        postMessage({ type: 'error', id: data.id, ...postedError(e) })
         return
       }
       const took = performance.now() - start

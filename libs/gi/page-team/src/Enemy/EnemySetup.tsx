@@ -1,4 +1,4 @@
-import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { section, useBoolState } from '@genshin-optimizer/common/react-util'
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
 import type {
   FightEstimate,
@@ -71,7 +71,7 @@ const compact = (digits: number) => ({
  * Stygian boss, or an enemy set by hand: its HP and RES), how long they take to defeat it, and its
  * editor
  */
-export function EnemySetup({
+export const EnemySetup = section(function EnemySetup({
   teamId,
   fight,
   disabled,
@@ -356,7 +356,7 @@ export function EnemySetup({
       <EnemyDialog teamId={teamId} open={open} onClose={onClose} />
     </Box>
   )
-}
+})
 
 /** What a boss's mechanics come to in its fight, in a few words (its breakdown: the tooltip's) */
 function mechanicsLine(t: TFunction, estimate: FightEstimate) {
@@ -573,6 +573,7 @@ const enemyTileSx = {
 
 /** A custom enemy's badge beside its name: its level (a Stygian boss shows its icon instead) */
 function LevelEmblem({ level }: { level: number }) {
+  const { t } = useTranslation('page_team')
   return (
     <Box
       aria-hidden
@@ -600,7 +601,7 @@ function LevelEmblem({ level }: { level: number }) {
           color: 'text.secondary',
         }}
       >
-        LV
+        {t('enemy.levelBadge', 'LV')}
       </Typography>
       <Typography
         component="span"

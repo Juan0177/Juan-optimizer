@@ -1,0 +1,20 @@
+{
+  "skill": {
+    "eye": "Hiddetli Yargının Gözünü taşıyor",
+    "partyCost": "Enerji Maliyeti"
+  },
+  "burst": {
+    "active": "<strong>Musou Isshin</strong> durumunda",
+    "burstDmg": "Musou no Hitotachi Hasarı",
+    "resolves": "Kararlılık Kademesi",
+    "resolveInitial_": "<electro>Musou no Hitotachi Hasarı Bonus Ölçeklemesi</electro>",
+    "resolveInfused_": "<electro>Musou Isshin Hasarı Bonus Ölçeklemesi</electro>"
+  },
+  "a4": {
+    "enerRest": "<strong>Musou Isshin</strong> ek Enerji Yenilemesi",
+    "eleDMG": "Elektrik Hasarı Bonusu"
+  },
+  "c4": {
+    "expires": "<strong>Musou Isshin</strong> durumu sona erdikten sonra"
+  }
+}

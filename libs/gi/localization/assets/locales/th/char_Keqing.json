@@ -1,0 +1,12 @@
+{
+  "c1DMG": "ความเสียหาย Thundering Might",
+  "recast": "หลังใช้ <strong>Stellar Restoration</strong> ซ้ำ",
+  "enlightened": {
+    "thunderbrand": "ระยะเวลา Thunderbrand (จาก Lightning Stiletto)",
+    "starslashDmg": "ความเสียหาย Sublime Starslash",
+    "autoMult": "ความเสียหายการโจมตีปกติและชาร์จโจมตี (เทียบกับเดิม)",
+    "skillBurstMult": "ความเสียหายสกิลธาตุและท่าไม้ตาย (เทียบกับเดิม)",
+    "c1Thunderbrand": "หลังมอบ <strong>Thunderbrand</strong> ให้ศัตรู",
+    "c4Thunderbrand": "ตัวละครนอกสนามโจมตีถูกศัตรูที่ติด <strong>Thunderbrand</strong>"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "a1Cond": "<strong>Selenische Ankunft</strong> aktiv",
+  "stride_dmgInc": "Zusätzliche SCH-Erhöhung von „Galopp des Geisterrosses“",
+  "stride_lunarcrystallize_dmg_": "Mond-Kristallisation-SCH-Bonus von „Galopp des Geisterrosses“",
+  "shift_lunarcrystallize_mult_": "Mond-Kristallisation-Mult. von „Wechsel des Mondabschnitts“",
+  "c1Cond": "Erster <strong>Galopp des Geisterrosses</strong> nach dem Wechsel in den Modus <strong>Wechsel des Mondabschnitts</strong>",
+  "c2Cond": "Im Modus <strong>Wechsel des Mondabschnitts</strong>",
+  "c4Cond": "<strong>Pracht des Streumonds</strong> aktiv",
+  "c6Cond": "Über 70 hinaus verbrauchter <strong>Abschnittswechsel-Glanz</strong>"
+}

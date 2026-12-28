@@ -4,6 +4,68 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.133.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.133.0) (2026-12-28)
+
+### Improved
+
+- 7.4 beta 3: the Enlightened characters and the new polearms have the new beta's values and rules, with the latest descriptions in every language.
+- Imported teams and uploaded files are read more strictly: what doesn't belong in them is left out.
+- The screenshot scanner says which pictures it couldn't read.
+
+### Fixed
+
+- Builds that exactly reach a minimum, such as Energy Recharge, are no longer left out.
+- Uploading a file or importing a team no longer mixes up items, teams or builds saved in another database.
+- What you change right before closing the tab is saved, and one damaged entry no longer affects the rest.
+- Another tab's changes no longer reload the page while a search is running.
+- Copying, downloading or switching a database says so when it fails.
+- Cooldowns and durations on the Talents pages are no longer rounded to whole seconds.
+
+## [v1.132.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.132.0) (2026-12-28)
+
+### New
+
+- The whole site is now translated into all 14 languages, with the game's own terms: Team optimize, KQM Theorycrafting, rotations, Energy, share pictures and Settings. Pick yours in Settings; if a text reads wrong, tell us with the Feedback button.
+
+### Improved
+
+- Attack names, simulator messages and exported hit reports are in your language too.
+- On phones, long buttons and constellation rotations are no longer cut off.
+
+### Fixed
+
+- Browsers set to Chinese now get the Chinese texts.
+- Turkish has the names and descriptions of Stygian Onslaught bosses.
+
+## [v1.131.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.131.5) (2026-12-28)
+
+### Fixed
+
+- Deleting a team from its own page no longer ends in an error: you're back at your teams, with Undo.
+- Copying the text report of every hit says when it's copied, and saves a file when the browser doesn't allow it.
+
+## [v1.131.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.131.4) (2026-12-28)
+
+### Fixed
+
+- Team optimize: a run started right after the rotation changed always keeps to the automatic Energy Recharge minimums.
+
+## [v1.131.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.131.2) (2026-12-28)
+
+### Improved
+
+- Using a rotation from Search rotations or Burst scenarios no longer freezes the page, even while the search is still running.
+
+### Fixed
+
+- Auto-rank after optimize also ranks the equipment when you use a rotation with its builds from Search rotations or Burst scenarios.
+
+## [v1.131.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.131.0) (2026-12-28)
+
+### New
+
+- Visits and errors are now counted to help fix problems, without cookies or an ID for you. You can turn this off in Settings.
+
 ## [v1.130.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.130.0) (2026-12-28)
 
 ### New

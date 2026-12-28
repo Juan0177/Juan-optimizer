@@ -1,7 +1,7 @@
 {
-  "giftCondName": "Terpengaruh oleh Prayerful Wind's Benefit",
-  "a4CondName": "Di bawah efek Hurricane Guard",
+  "giftCondName": "Terpengaruh Prayerful Wind's Benefit",
+  "baleCondName": "Musuh terpengaruh Perfidious Wind's Bale",
+  "a4CondName": "Dalam efek Hurricane Guard",
   "c2DurationInc": "Peningkatan Durasi Dazzling Polyhedron",
-  "c6Arrow": "Menerapkan Pressurized Collapse saat mengakibatkan DMG",
-  "baleCondName": "Musuh dipengaruhi oleh Prayerful Wind's Bale"
+  "c6Arrow": "Memberikan Pressurized Collapse saat mengakibatkan DMG"
 }

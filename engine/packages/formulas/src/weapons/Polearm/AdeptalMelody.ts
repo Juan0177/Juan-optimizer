@@ -11,7 +11,7 @@ import {
 import { cond } from '../../sheetUtil'
 import { dataObjForWeaponSheet, wielderFrom } from '../dataUtil'
 
-// 7.4 beta polearm (13518); key and name are provisional
+// 7.4 beta polearm (13518, A Reed to Sing the Seasons)
 export const key = 'AdeptalMelody' satisfies WeaponKey
 
 const atk_arr = [-1, 0.2, 0.25, 0.3, 0.35, 0.4]

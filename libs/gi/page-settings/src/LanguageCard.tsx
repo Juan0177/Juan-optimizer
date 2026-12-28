@@ -1,5 +1,6 @@
 import { DropdownButton } from '@genshin-optimizer/common/ui'
 import { languageCodeList } from '@genshin-optimizer/gi/i18n'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import LanguageIcon from '@mui/icons-material/Language'
 import { MenuItem } from '@mui/material'
 import { Trans, useTranslation } from 'react-i18next'
@@ -23,7 +24,10 @@ const nativeLanguages: Record<string, string> = {
 }
 export default function LanguageCard() {
   const { t, i18n } = useTranslation(['ui', 'settings', 'languages'])
-  const onSetLanguage = (lang: string) => () => i18n.changeLanguage(lang)
+  const onSetLanguage = (lang: string) => () => {
+    countUse('language')
+    void i18n.changeLanguage(lang)
+  }
   const currentLang = i18n.languages[0]
   return (
     <DropdownButton

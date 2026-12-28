@@ -12,6 +12,7 @@ import {
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { htmlLang } from '@genshin-optimizer/gi/i18n'
 import { Box } from '@mui/material'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,7 @@ export const listOf = (
   items: readonly string[],
   language: string | undefined,
   type: 'conjunction' | 'disjunction' = 'conjunction'
-) => new Intl.ListFormat(language || 'en', { type }).format(items)
+) => new Intl.ListFormat(htmlLang(language || 'en'), { type }).format(items)
 
 /** What a piece of the slot must be: "ER Sands" */
 const pieceOf = (

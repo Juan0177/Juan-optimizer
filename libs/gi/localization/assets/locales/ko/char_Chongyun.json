@@ -1,8 +1,12 @@
 {
-  "infusion": "한손검, 양손검, 장병기 캐릭터에 얼음 원소 부여 효과",
+  "infusion": "한손검, 양손검, 장병기 얼음 원소 부여",
   "passive2": "영도 피해",
-  "asc4Cond": "영도에 피격된 적",
+  "asc4Cond": "영도에 명중된 적",
   "constellation1": "얼음 칼날 피해",
-  "constellation6": "적의 HP 백분율이 중운보다 낮음",
-  "blades": "영도 소환 개수"
+  "constellation6": "적의 남은 HP 비율이 더 낮음",
+  "blades": "소환한 영도",
+  "enlightened": {
+    "bladeDmg": "영도 협동 공격 피해",
+    "c6AfterCast": "<strong>영도·중첩의 서리</strong> 또는 <strong>영도·떨어지는 별</strong> 사용 후"
+  }
 }

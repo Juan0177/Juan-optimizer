@@ -1,0 +1,64 @@
+{
+  "buildCard": {
+    "source": "출처: {{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "장착 중 빌드 사본",
+      "nameTc": "장착 빌드 - 복사됨"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "{{name}} 사본",
+      "nameTc": "{{name}} - 복사됨"
+    },
+    "edit": {
+      "label": "빌드 이름",
+      "desc": "빌드 설명"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "{{name}} 사본"
+    }
+  },
+  "equipBuildModal": {
+    "label": "빌드 이름",
+    "newName": "{{currentName}} 사본",
+    "cancel": "취소",
+    "equip": "장착",
+    "done": "장착 중",
+    "after": "변경 후",
+    "change": "이 빌드 변경",
+    "changed": "\"{{name}}\" 변경됨",
+    "keepCopy": "이 빌드의 현재 상태를 사본으로 보관",
+    "now": "현재",
+    "saveCurrent": "현재 장비를 먼저 빌드로 저장",
+    "savedOnly": "이 저장된 빌드만 바뀝니다: 캐릭터 간에 장비가 옮겨지지 않습니다.",
+    "takenFrom": "장비를 내주는 캐릭터",
+    "takenSwap": "교체되는 장비를 대신 받으며, 없으면 아무것도 받지 않습니다.",
+    "titleBuild": "\"{{name}}\" 변경",
+    "titleCharacter": "장착 대상: <2></2>"
+  },
+  "compareBtn": {
+    "compare": "비교",
+    "equipped": "장착 중",
+    "crrBadge": "현재"
+  },
+  "buildDisplay": {
+    "equipped": "장착 중"
+  },
+  "delete": {
+    "asActive": "사용 중",
+    "asCompare": "비교 대상",
+    "asPrevious": "이론 연구에서 돌아가는 링크",
+    "cancel": "취소",
+    "confirm": "삭제",
+    "done": "\"{{name}}\" 삭제됨",
+    "doneTeams_other": "팀 {{count}}개가 장착 중 빌드로 돌아감",
+    "title": "\"{{name}}\" 삭제할까요?",
+    "unused": "사용하는 팀이 없습니다.",
+    "used_other": "팀 {{count}}개에서 사용 중입니다. 장착 중인 빌드로 돌아갑니다."
+  }
+}

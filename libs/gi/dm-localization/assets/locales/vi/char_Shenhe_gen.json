@@ -134,8 +134,8 @@
     "upgradedDescription": {
       "0": "Shenhe sau khi thi triển <strong>Triệu Tướng Dịch Chú</strong>, tất cả nhân vật trong đội gần đó sẽ nhận hiệu ứng sau:",
       "1": [
-        "Nhấn: Sát thương Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ tăng 15%, duy trì 10s;",
-        "Nhấn giữ: Sát thương Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ tăng 15%, duy trì 15s."
+        "Nhấn: Sát thương Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ tăng 35%, duy trì 10s;",
+        "Nhấn giữ: Sát thương Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ tăng 35%, duy trì 15s."
       ]
     }
   },
@@ -150,8 +150,8 @@
     "description": {
       "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Vặn Thừng</strong>, Shenhe sẽ trở thành nhân vật <strong>Khải Huyền - Động Âm</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của nhân vật Khải Huyền gây <hydro>Sát Thương Nguyên Tố Thủy</hydro> lên kẻ địch, cũng sẽ tiêu hao số lần kích hoạt của Băng Linh, đồng thời tăng sát thương gây ra.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Tấn Công của Shenhe tăng 30%."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của nhân vật Khải Huyền gây <hydro>Sát Thương Nguyên Tố Thủy</hydro> lên kẻ địch, cũng sẽ tiêu hao số lần hiệu lực của Băng Linh và tăng sát thương gây ra.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Shenhe tăng 50% Tấn Công."
     }
   },
   "constellation1": {
@@ -170,8 +170,8 @@
       "0": "Thời gian duy trì của <strong>Thần Nữ Khiển Linh Quyết</strong> kéo dài thêm 6s. Nhân vật trong trận hiện tại đang trong vùng ảnh hưởng sẽ tăng 15% sát thương bạo kích của <cryo>Sát Thương Nguyên Tố Băng</cryo>."
     },
     "upgradedDescription": {
-      "0": "Thời gian duy trì Kỹ Năng Nộ <strong>Thần Nữ Khiển Linh Quyết</strong> kéo dài thêm 6s. Nhân vật đang có mặt trên sân trong khu vực Lục Linh được tăng 15% Sát Thương Bạo Kích của Sát Thương Nguyên Tố Băng.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Thiên Phú Đột Phá \"Phược Linh Thông Chân Pháp Ấn\" được cường hóa: Sau khi thi triển Kỹ Năng Nguyên Tố <strong>Triệu Tướng Dịch Chú</strong>, toàn bộ nhân vật ở gần trong đội tăng 60% sát thương gây ra bởi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ. Tùy theo Nhấn hay Nhấn Giữ, hiệu quả này lần lượt kéo dài 10/15s."
+      "0": "Thời gian duy trì Kỹ Năng Nộ <strong>Thần Nữ Khiển Linh Quyết</strong> kéo dài thêm 6s. Nhân vật đang có mặt trên sân trong khu vực Lục Linh được tăng 15% Sát Thương Bạo Kích của <cryo>Sát Thương Nguyên Tố Băng</cryo>.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Thiên Phú Đột Phá \"Phược Linh Thông Chân Pháp Ấn\" được cường hóa: Sau khi thi triển Kỹ Năng Nguyên Tố <strong>Triệu Tướng Dịch Chú</strong>, toàn bộ nhân vật ở gần trong đội tăng 80% sát thương gây ra bởi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ. Tùy theo Nhấn hay Nhấn Giữ, hiệu quả này lần lượt kéo dài 10/15s."
     }
   },
   "constellation3": {
@@ -210,6 +210,10 @@
     "name": "Vong Huyền",
     "description": {
       "0": "Khi nhân vật kích hoạt hiệu quả <strong>\"Băng Linh\"</strong> bằng sát thương tấn công thường và sát thương trọng kích, sẽ không còn giảm số lần kích hoạt \"Băng Linh\" nữa."
+    },
+    "upgradedDescription": {
+      "0": "Sau khi thi triển Kỹ Năng Nguyên Tố <strong>Triệu Tướng Dịch Chú</strong>, tùy theo Nhấn/ Nhấn Giữ, tất cả nhân vật trong đội ở gần sẽ lần lượt nhận được <strong>Lĩnh Hội Vô Hình</strong>, duy trì 10/15s: Dù có hay không có \"Băng Linh\" thì khi thực hiện Tấn Công Thường và Trọng Kích đều có thể kích hoạt hiệu quả Băng Linh, đồng thời không làm giảm số lần hiệu lực của Băng Linh.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi kích hoạt hiệu quả Băng Linh sẽ còn giúp Sát Thương Bạo Kích của đòn tấn công này tăng 80%."
     }
   }
 }

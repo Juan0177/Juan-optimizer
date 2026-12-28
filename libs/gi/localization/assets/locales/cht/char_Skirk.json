@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "消耗超過 50 點的蛇之狡謀",
+  "burstVoidCond": "施放<strong>極惡技·盡</strong>時汲取的虛境裂隙",
+  "a4Cond": "死河渡斷層數",
+  "c2AddlSerpentFactor": "計入的蛇之狡謀上限",
+  "c2Cond": "處於<strong>七相一閃</strong>模式下施放<strong>極惡技·盡</strong>後",
+  "c2Atk_blurb": "上述攻擊力增益不會套用至絲柯克的普通攻擊、元素爆發，以及 6命的元素爆發傷害",
+  "c6BurstDmg": "元素爆發傷害",
+  "c6NormalDmg": "普通攻擊傷害",
+  "c6ChargedDmg": "重擊傷害"
+}

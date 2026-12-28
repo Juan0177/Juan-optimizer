@@ -6,6 +6,7 @@
   },
   "hits_one": "{{count}} colpo",
   "hits_other": "{{count}} colpi",
+  "hits_many": "{{count}} colpi",
   "lessPercentHP": "PS inferiori al {{percent}}%",
   "lessEqPercentHP": "PS inferiori o pari al {{percent}}%",
   "greaterPercentHP": "PS superiori al {{percent}}%",
@@ -19,18 +20,25 @@
   "enemyGreaterEqPercentHP": "PS del nemico superiori o pari al {{percent}}%",
   "stack_one": "{{count}} accumulo",
   "stack_other": "{{count}} accumuli",
+  "stack_many": "{{count}} accumuli",
   "seconds_one": "{{count}} secondo",
   "seconds_other": "{{count}} secondi",
+  "seconds_many": "{{count}} secondi",
   "uses_one": "{{count}} utilizzo",
   "uses_other": "{{count}} utilizzi",
+  "uses_many": "{{count}} usi",
   "opponents_one": "{{count}} avversario",
   "opponents_other": "{{count}} avversari",
+  "opponents_many": "{{count}} avversari",
   "members_one": "{{count}} membro",
   "members_other": "{{count}} membri",
+  "members_many": "{{count}} membri",
   "times_one": "{{count}} volta",
   "times_other": "{{count}} volte",
+  "times_many": "{{count}} volte",
   "points_one": "{{count}} punto",
   "points_other": "{{count}} punti",
+  "points_many": "{{count}} punti",
   "greaterEqPoints": ">= {{count}} punti",
   "level": "Livello {{count}}",
   "afterDefeatEnemy": "Dopo aver sconfitto un avversario",
@@ -224,14 +232,14 @@
       "anastasyaA4": "Anastasya (A4): +2 accumuli per rilascio"
     },
     "team": {
-      "any": "Dopo che un membro del gruppo innesca una reazione elementale",
       "pyro": "Dopo che un membro del gruppo innesca una reazione elementale di <pyro>Pyro</pyro>",
       "lunar": "Dopo che un membro del gruppo innesca una reazione lunare",
       "lunarbloom": "Dopo che un membro del gruppo innesca una reazione di <lunarbloom>Fioritura lunare</lunarbloom>",
       "overload": "Dopo che un membro del gruppo innesca una reazione di <overloaded>Sovraccarico</overloaded>",
       "vaporize": "Dopo che un membro del gruppo innesca una reazione di <vaporize>Vaporizzazione</vaporize>",
-      "melt": "Dopo che un membro del gruppo innesca una reazione di <vaporize>Fusione</vaporize>",
-      "stellarswirl": "Dopo che un membro del gruppo innesca una reazione di <stellarswirl>Turbinio astrale</stellarswirl>"
+      "melt": "Dopo che un membro del gruppo innesca una reazione di <melt>Fusione</melt>",
+      "stellarswirl": "Dopo che un membro del gruppo innesca una reazione di <stellarswirl>Turbinio astrale</stellarswirl>",
+      "any": "Dopo che un membro del gruppo innesca una reazione elementale"
     },
     "nightsoul": {
       "hydro": "Dopo aver innescato una reazione elementale di <hydro>Hydro</hydro> in stato di Grazia dell'Anima della Notte",
@@ -312,10 +320,12 @@
     "accord": "<strong>Patto</strong>: il gruppo ha un personaggio Yang e uno Yin",
     "noAccord": {
       "yang": "Ancora nessun <strong>Patto</strong>: al gruppo serve anche un personaggio Illuminato <strong>Yin</strong>, con attivo il suo interruttore della missione <strong>Annali dell'Illuminazione</strong>",
-      "yin": "Ancora nessun <strong>Patto</strong>: al gruppo serve anche un personaggio Illuminato <strong>Yang</strong>, con attivo il suo interruttore della missione <strong>Annali dell'Illuminazione</strong>"
+      "yin": "Ancora nessun <strong>Patto</strong>: al gruppo serve anche un personaggio Illuminato <strong>Yang</strong>, con attivo il suo interruttore della missione <strong>Annali dell'Illuminazione</strong>",
+      "both": "Ancora nessun <strong>Patto</strong>: alla squadra serve anche un altro personaggio Illuminato, con la sua missione <strong>Annali dell'Illuminazione</strong> attivata"
     },
     "grandAccordCond": "Grande Patto",
     "grandAccordParty": "Un personaggio Yang e uno Yin hanno usato l'abilità o il tripudio elementale a poca distanza: il gruppo ottiene il <strong>Grande Patto</strong>",
     "partyMembers": "Per i membri <strong>Illuminati</strong> del gruppo"
-  }
+  },
+  "protectedByShieldCrystal": "Sotto la protezione di uno scudo creato da Cristallizzazione"
 }

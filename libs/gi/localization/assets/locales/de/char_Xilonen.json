@@ -1,0 +1,10 @@
+{
+  "sourceCond": "Nachtseelenpunkte haben das Maximum erreicht",
+  "sourceActive": "Urtonsampler aktiviert",
+  "geoSourceActive": "<geo>Geo</geo>-Urtonsampler aktiviert",
+  "c4Cond": "„Glorreicher Segen“ aktiv",
+  "c6Cond": "Im Zustand „Segen der unvergänglichen Nacht“",
+  "ns_dmg": "Klingenjägerin: SCH beim Fallen",
+  "ns_low": "Klingenjägerin: SCH beim Fallen aus niedriger Höhe",
+  "ns_high": "Klingenjägerin: SCH beim Fallen aus großer Höhe"
+}

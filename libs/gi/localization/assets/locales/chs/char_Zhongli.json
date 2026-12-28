@@ -5,6 +5,15 @@
     "maxStele": "岩脊数量上限",
     "nearShield": "敌人处于<strong>玉璋护盾</strong>附近"
   },
-  "p1cond": "<strong>玉璋护盾</strong>受到伤害时",
-  "c6heal": "最大单次生命值回复量"
+  "p1cond": "<strong>玉璋护盾</strong>受到伤害后",
+  "c6heal": "生命值恢复上限",
+  "enlightened": {
+    "empyreanDmg": "天极共鸣伤害",
+    "empyreanHit": "敌人被<strong>天极共鸣</strong>命中",
+    "lithicUnity": "当前场上角色拥有<strong>千岩同心</strong>（在岩脊附近）",
+    "c1TwoSteles": "拥有<strong>千岩同心</strong>的角色被2根岩脊影响",
+    "empyreanMult": "天极共鸣伤害（占原本的比例）",
+    "c6SpearDmg": "天遒煌煌岩枪伤害",
+    "lithicUnityFor": "对钟离（后台时也有效）和当前场上角色生效"
+  }
 }

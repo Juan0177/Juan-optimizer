@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "Serpent's Subtlety ที่ใช้ส่วนที่เกิน 50",
+  "burstVoidCond": "รอยแยกมิติที่ดูดซับขณะใช้ <strong>Havoc: Extinction</strong>",
+  "a4Cond": "สแต็ค Death's Crossing",
+  "c2AddlSerpentFactor": "Serpent's Subtlety สูงสุดที่นำมาคิด",
+  "c2Cond": "หลังใช้ <strong>Havoc: Extinction</strong> ขณะอยู่ในโหมด <strong>Seven-Phase Flash</strong>",
+  "c2Atk_blurb": "บัฟพลังโจมตีด้านบนไม่มีผลกับความเสียหายการโจมตีปกติ ท่าไม้ตาย และท่าไม้ตายจาก C6 ของ Skirk",
+  "c6BurstDmg": "ความเสียหายท่าไม้ตาย",
+  "c6NormalDmg": "ความเสียหายการโจมตีปกติ",
+  "c6ChargedDmg": "ความเสียหายชาร์จโจมตี"
+}

@@ -1,11 +1,11 @@
 {
-  "windfavoredState": "While in the <strong>Windfavored</strong> state",
+  "windfavoredState": "處於<strong>優風傾姿</strong>狀態",
   "p1": {
-    "pyroCondName": "<strong>Hanega: Song of the Wind</strong> comes into contact with <pyro>Pyro</pyro>",
-    "cryoCondName": "<strong>Hanega: Song of the Wind</strong> comes into contact with <cryo>Cryo</cryo>"
+    "pyroCondName": "<strong>羽畫·風姿華歌</strong>接觸了<pyro>火元素</pyro>",
+    "cryoCondName": "<strong>羽畫·風姿華歌</strong>接觸了<cryo>冰元素</cryo>"
   },
-  "p2Dmg": "Wind Arrow DMG",
-  "c1BonusKey": "Wind Arrow DMG Bonus Scaling",
-  "c2CondName": "Points of difference between maximum and current Kuugoryoku Points",
-  "c6Key": "Shugen: The Curtains' Melancholic Sway Mult."
+  "p2Dmg": "風矢傷害",
+  "c1BonusKey": "風矢傷害加成倍率",
+  "c2CondName": "空居力上限與目前空居力的差值",
+  "c6Key": "祝言·霞幕傾松風倍率"
 }

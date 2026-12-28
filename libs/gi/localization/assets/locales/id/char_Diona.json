@@ -1,6 +1,8 @@
 {
   "skillDuration": "Durasi per Paw",
-  "holdShield": "DMG Absorpsi Tahan",
-  "a1shielded": "Karakter dilindungi oleh <strong>Icy Paws</strong>",
-  "holdCryoShield": "DMG Tahan Absorpsi Cryo"
+  "pressShield": "Pertahanan Perisai Mode Tekan",
+  "pressCryoShield": "Pertahanan Cryo DMG Perisai Mode Tekan",
+  "holdShield": "Pertahanan Perisai Mode Tahan",
+  "holdCryoShield": "Pertahanan Cryo DMG Perisai Mode Tahan",
+  "a1shielded": "Karakter dilindungi perisai <strong>Icy Paws</strong>"
 }

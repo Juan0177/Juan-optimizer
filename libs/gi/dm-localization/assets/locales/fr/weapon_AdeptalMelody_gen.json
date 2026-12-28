@@ -1,22 +1,32 @@
 {
-  "name": "Arme - Arme d'hast",
+  "name": "Roseau chantant les saisons",
   "description": {},
   "passiveName": "",
   "passiveDescription": {
     "0": {
-      "0": "Lorsque le personnage équipé de l'arme utilise une compétence ou un déchaînement élémentaire, il obtient une mélodie des Adeptes, augmentant son ATQ de 20 % pendant 20 s. De plus, lorsqu'un membre de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, le personnage équipé de l'arme récupère 2 pts d'énergie élémentaire et obtient une cadence des Adeptes qui accorde un bonus de DGT élémentaires de 20 % pendant 4 s, cet effet pouvant être déclenché une fois toutes les 2 s. Si le personnage équipé de l'arme est originaire de Liyue, les personnages de l'équipe à proximité bénéficient également de 100 % des bonus octroyés par la mélodie des Adeptes et la cadence des Adeptes."
+      "0": "Lorsque le personnage équipé de l'arme utilise une compétence élémentaire ou un déchaînement élémentaire, il obtient une mélodie : augmente l'ATQ de 20 % pendant 20 s.",
+      "1": "Lorsqu'un personnage de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, le personnage équipé de l'arme récupère 2 pts d'énergie élémentaire et obtient une harmonie : accorde un bonus de DGT élémentaires de 20 % pendant 4 s, cet effet pouvant être déclenché une fois toutes les 2 s.",
+      "2": "Si le personnage équipé de l'arme vient de Liyue, obtenir une mélodie ou une harmonie accorde l'effet concerné aux autres personnages de l'équipe, ces deux effets ne pouvant pas se cumuler avec eux-mêmes."
     },
     "1": {
-      "0": "Lorsque le personnage équipé de l'arme utilise une compétence ou un déchaînement élémentaire, il obtient une mélodie des Adeptes, augmentant son ATQ de 25 % pendant 20 s. De plus, lorsqu'un membre de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, le personnage équipé de l'arme récupère 2 pts d'énergie élémentaire et obtient une cadence des Adeptes qui accorde un bonus de DGT élémentaires de 27 % pendant 4 s, cet effet pouvant être déclenché une fois toutes les 2 s. Si le personnage équipé de l'arme est originaire de Liyue, les personnages de l'équipe à proximité bénéficient également de 100 % des bonus octroyés par la mélodie des Adeptes et la cadence des Adeptes."
+      "0": "Lorsque le personnage équipé de l'arme utilise une compétence élémentaire ou un déchaînement élémentaire, il obtient une mélodie : augmente l'ATQ de 25 % pendant 20 s.",
+      "1": "Lorsqu'un personnage de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, le personnage équipé de l'arme récupère 2 pts d'énergie élémentaire et obtient une harmonie : accorde un bonus de DGT élémentaires de 27 % pendant 4 s, cet effet pouvant être déclenché une fois toutes les 2 s.",
+      "2": "Si le personnage équipé de l'arme vient de Liyue, obtenir une mélodie ou une harmonie accorde l'effet concerné aux autres personnages de l'équipe, ces deux effets ne pouvant pas se cumuler avec eux-mêmes."
     },
     "2": {
-      "0": "Lorsque le personnage équipé de l'arme utilise une compétence ou un déchaînement élémentaire, il obtient une mélodie des Adeptes, augmentant son ATQ de 30 % pendant 20 s. De plus, lorsqu'un membre de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, le personnage équipé de l'arme récupère 2 pts d'énergie élémentaire et obtient une cadence des Adeptes qui accorde un bonus de DGT élémentaires de 34 % pendant 4 s, cet effet pouvant être déclenché une fois toutes les 2 s. Si le personnage équipé de l'arme est originaire de Liyue, les personnages de l'équipe à proximité bénéficient également de 100 % des bonus octroyés par la mélodie des Adeptes et la cadence des Adeptes."
+      "0": "Lorsque le personnage équipé de l'arme utilise une compétence élémentaire ou un déchaînement élémentaire, il obtient une mélodie : augmente l'ATQ de 30 % pendant 20 s.",
+      "1": "Lorsqu'un personnage de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, le personnage équipé de l'arme récupère 2 pts d'énergie élémentaire et obtient une harmonie : accorde un bonus de DGT élémentaires de 34 % pendant 4 s, cet effet pouvant être déclenché une fois toutes les 2 s.",
+      "2": "Si le personnage équipé de l'arme vient de Liyue, obtenir une mélodie ou une harmonie accorde l'effet concerné aux autres personnages de l'équipe, ces deux effets ne pouvant pas se cumuler avec eux-mêmes."
     },
     "3": {
-      "0": "Lorsque le personnage équipé de l'arme utilise une compétence ou un déchaînement élémentaire, il obtient une mélodie des Adeptes, augmentant son ATQ de 35 % pendant 20 s. De plus, lorsqu'un membre de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, le personnage équipé de l'arme récupère 2 pts d'énergie élémentaire et obtient une cadence des Adeptes qui accorde un bonus de DGT élémentaires de 41 % pendant 4 s, cet effet pouvant être déclenché une fois toutes les 2 s. Si le personnage équipé de l'arme est originaire de Liyue, les personnages de l'équipe à proximité bénéficient également de 100 % des bonus octroyés par la mélodie des Adeptes et la cadence des Adeptes."
+      "0": "Lorsque le personnage équipé de l'arme utilise une compétence élémentaire ou un déchaînement élémentaire, il obtient une mélodie : augmente l'ATQ de 35 % pendant 20 s.",
+      "1": "Lorsqu'un personnage de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, le personnage équipé de l'arme récupère 2 pts d'énergie élémentaire et obtient une harmonie : accorde un bonus de DGT élémentaires de 41 % pendant 4 s, cet effet pouvant être déclenché une fois toutes les 2 s.",
+      "2": "Si le personnage équipé de l'arme vient de Liyue, obtenir une mélodie ou une harmonie accorde l'effet concerné aux autres personnages de l'équipe, ces deux effets ne pouvant pas se cumuler avec eux-mêmes."
     },
     "4": {
-      "0": "Lorsque le personnage équipé de l'arme utilise une compétence ou un déchaînement élémentaire, il obtient une mélodie des Adeptes, augmentant son ATQ de 40 % pendant 20 s. De plus, lorsqu'un membre de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, le personnage équipé de l'arme récupère 2 pts d'énergie élémentaire et obtient une cadence des Adeptes qui accorde un bonus de DGT élémentaires de 48 % pendant 4 s, cet effet pouvant être déclenché une fois toutes les 2 s. Si le personnage équipé de l'arme est originaire de Liyue, les personnages de l'équipe à proximité bénéficient également de 100 % des bonus octroyés par la mélodie des Adeptes et la cadence des Adeptes."
+      "0": "Lorsque le personnage équipé de l'arme utilise une compétence élémentaire ou un déchaînement élémentaire, il obtient une mélodie : augmente l'ATQ de 40 % pendant 20 s.",
+      "1": "Lorsqu'un personnage de l'équipe touche un ennemi avec une attaque normale, chargée ou plongeante, le personnage équipé de l'arme récupère 2 pts d'énergie élémentaire et obtient une harmonie : accorde un bonus de DGT élémentaires de 48 % pendant 4 s, cet effet pouvant être déclenché une fois toutes les 2 s.",
+      "2": "Si le personnage équipé de l'arme vient de Liyue, obtenir une mélodie ou une harmonie accorde l'effet concerné aux autres personnages de l'équipe, ces deux effets ne pouvant pas se cumuler avec eux-mêmes."
     }
   }
 }

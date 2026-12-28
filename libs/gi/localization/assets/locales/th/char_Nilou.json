@@ -1,0 +1,22 @@
+{
+  "skill": {
+    "dance1": "ความเสียหายขั้น 1 ของ Sword Dance",
+    "dance2": "ความเสียหายขั้น 2 ของ Sword Dance",
+    "whirl1": "ความเสียหายขั้น 1 ของ Whirling Steps",
+    "whirl2": "ความเสียหายขั้น 2 ของ Whirling Steps",
+    "illusion": "ความเสียหาย Luminous Illusion",
+    "wheel": "ความเสียหาย Water Wheel"
+  },
+  "passive1": {
+    "underChaliceEffect": "ภายใต้ Golden Chalice's Bounty",
+    "notDendroHydroTeam": "คำแนะนำ: ตั้งทีมให้มีเฉพาะตัวละครธาตุไม้และธาตุน้ำเพื่อดูเงื่อนไขและเอฟเฟกต์เพิ่มเติม",
+    "condName": "หลังได้รับ<dendro>ความเสียหายไม้</dendro>ขณะอยู่ภายใต้ Golden Chalice's Bounty",
+    "bountifulCores": "ปฏิกิริยางอกเงยจะสร้าง Bountiful Core"
+  },
+  "c1": {
+    "illusion_dmg_": "โบนัสความเสียหาย Luminous Illusion"
+  },
+  "c4": {
+    "condName": "หลังท่ารำที่สามของ Pirouette โจมตีถูกศัตรู"
+  }
+}

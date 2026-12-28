@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "ファジオの演算負荷が50を超えている",
+  "prismMult_": "プリズム弾の倍率",
+  "a1TacticsCond": "消費した<strong>改良戦術</strong>",
+  "rayMult_": "エネルギー光線の倍率",
+  "c1Cond": "演算モード中",
+  "beam_critDMG_": "重撃の冷却ビームの会心ダメージ",
+  "c2Cond": "重撃で発射した冷却ビームの数",
+  "c4StellarDmg": "協同攻撃の星電導ダメージ",
+  "c4StellarSwirlDmg": "協同攻撃の星拡散ダメージ",
+  "c6Dmg": "追加ビームのダメージ",
+  "c6StellarDmg": "追加ビームの星電導ダメージ",
+  "c6StellarSwirlDmg": "追加ビームの星拡散ダメージ"
+}

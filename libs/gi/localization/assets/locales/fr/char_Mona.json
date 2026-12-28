@@ -1,8 +1,10 @@
 {
-  "omen": "L'adversaire est affecté par Omen",
+  "omen": "Ennemi affecté par un présage",
   "hitOp": {
-    "affectedByOmen": "Après avoir touché un adversaire affecté par Omen"
+    "affectedByOmen": "Après avoir touché un ennemi affecté par un présage"
   },
   "frozenDuration": "Durée de <shattered>Gel</shattered>",
-  "uponSprint": "Après avoir utilisé Vicissitude"
+  "uponSprint": "Après avoir utilisé Vicissitude",
+  "lockStacksCond": "Cumuls de <strong>lueur astrale de Mercure</strong>",
+  "ca_mult_": "Multiplicateur de DGT d’attaque chargée"
 }

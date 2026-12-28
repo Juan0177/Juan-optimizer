@@ -1,0 +1,17 @@
+{
+  "char": "Personaje",
+  "builds": "Builds",
+  "teammates": "Compañeros",
+  "onField": "En el campo",
+  "optimize": "Generar",
+  "cancel": "Cancelar",
+  "build_one": "{{count}} build",
+  "build_other": "{{count}} builds",
+  "build_many": "{{count}} builds",
+  "buildDropdownDesc": "Generar menos builds acorta el tiempo de cálculo.",
+  "weaponFilter": "Filtro de armas",
+  "stats": "Stats",
+  "other": "Otros",
+  "optTarget": "Objetivo",
+  "filters": "Filtros"
+}

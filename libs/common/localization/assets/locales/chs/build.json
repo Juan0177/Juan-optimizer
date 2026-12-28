@@ -1,0 +1,64 @@
+{
+  "buildCard": {
+    "source": "来源：{{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "已装备的副本",
+      "nameTc": "已装备的配装 - 副本"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "{{name}}的副本",
+      "nameTc": "{{name}} - 副本"
+    },
+    "edit": {
+      "label": "配装名称",
+      "desc": "配装描述"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "{{name}}的副本"
+    }
+  },
+  "equipBuildModal": {
+    "label": "配装名称",
+    "newName": "{{currentName}}的副本",
+    "cancel": "取消",
+    "equip": "装备",
+    "done": "已装备",
+    "after": "更改后",
+    "change": "更改此配装",
+    "changed": "已更改“{{name}}”",
+    "keepCopy": "保留此配装当前状态的副本",
+    "now": "当前",
+    "saveCurrent": "先将当前装备保存为配装",
+    "savedOnly": "只会更改此已保存的配装：不会在角色之间移动圣遗物。",
+    "takenFrom": "从以下角色取用装备",
+    "takenSwap": "他们会获得被替换下来的装备；若没有，则为空。",
+    "titleBuild": "更改“{{name}}”",
+    "titleCharacter": "装备给<2></2>"
+  },
+  "compareBtn": {
+    "compare": "比较",
+    "equipped": "已装备",
+    "crrBadge": "当前"
+  },
+  "buildDisplay": {
+    "equipped": "已装备"
+  },
+  "delete": {
+    "asActive": "使用中",
+    "asCompare": "作为对比对象",
+    "asPrevious": "理论分析的返回链接",
+    "cancel": "取消",
+    "confirm": "删除",
+    "done": "已删除“{{name}}”",
+    "doneTeams_other": "{{count}}支队伍已改回“已装备”",
+    "title": "删除“{{name}}”？",
+    "unused": "没有队伍使用。",
+    "used_other": "{{count}}支队伍正在使用。每支都会改回已装备的配装。"
+  }
+}

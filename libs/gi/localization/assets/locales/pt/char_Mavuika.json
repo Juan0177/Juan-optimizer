@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "Aumento de Dano do Ataque Normal com o Ignimoto",
+  "flameCharged_dmgInc": "Aumento de Dano do Ataque Carregado com o Ignimoto",
+  "flameBurst_dmgInc": "Aumento de Dano do Ataque Carregado com o Ignimoto",
+  "burstCond": "Espírito Lutador consumido",
+  "a4Cond": "Tempo desde o uso do Supremo",
+  "c1Cond": "Depois de ganhar Espírito Lutador",
+  "c2RingCond": "Na forma Anéis das Chamas Esplendorosas",
+  "c2FlameCond": "Na forma Ignimoto",
+  "flamestriderDmg": "Dano do Ignimoto",
+  "c2Exception": "A redução de DEF do inimigo não vale para os golpes do Ignimoto nem do Supremo até a C6"
+}

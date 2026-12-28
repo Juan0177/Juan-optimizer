@@ -1,7 +1,14 @@
 {
-  "blossomCD": "Thời gian chờ Hoa Khoảnh Khắc",
+  "blossomCD": "CD Hoa Khoảnh Khắc",
   "blossomDmg_": "Tăng sát thương của Hoa Khoảnh Khắc",
   "isotomaOnField": "Hoa Mặt Trời ở trên sân",
-  "enerPerBlossom": "Năng lượng hồi mỗi lần sinh ra Hoa Khoảnh Khắc",
-  "c2Stacks": "Số tầng Sinh Tử đã tiêu hao"
+  "enerPerBlossom": "Năng Lượng hồi mỗi Hoa Khoảnh Khắc",
+  "c2Stacks": "Số tầng Sinh Tử đã tiêu hao",
+  "transBlossom_dmgInc": "Lượng tăng sát thương thêm của Hoa Khoảnh Khắc",
+  "a1LockCond": "Đồng Vị Bạc đang trên sân",
+  "createSolar": "Sau khi tạo Hoa Mặt Trời",
+  "createSilver": "Sau khi tạo Đồng Vị Bạc",
+  "c4JumpCond": "Sau khi nhân vật ra trận trong đội nhảy ở gần Đồng Vị Bạc",
+  "fatalBlossom_dmgInc": "Lượng tăng sát thương thêm của Hoa Sinh Tử",
+  "c6Cond": "Sau khi dùng Kỹ Năng Nộ và phá hủy Đồng Vị Bạc"
 }

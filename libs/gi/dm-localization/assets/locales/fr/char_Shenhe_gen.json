@@ -134,8 +134,8 @@
     "upgradedDescription": {
       "0": "Lorsque Shenhe utilise <strong>Invocation d'esprit printanier</strong>, tous les personnages de l'équipe à proximité bénéficient des effets suivants :",
       "1": [
-        " Appui simple : les DGT infligés par les attaques normales, chargées et plongeantes et les compétences et déchaînements élémentaires augmentent de 15 % pendant 10 s.",
-        " Appui long : les DGT infligés par les attaques normales, chargées et plongeantes et les compétences et déchaînements élémentaires augmentent de 15 % pendant 15 s."
+        " Appui simple : les DGT infligés par les attaques normales, chargées et plongeantes et les compétences et déchaînements élémentaires augmentent de 35 % pendant 10 s.",
+        " Appui long : les DGT infligés par les attaques normales, chargées et plongeantes et les compétences et déchaînements élémentaires augmentent de 35 % pendant 15 s."
       ]
     }
   },
@@ -151,7 +151,7 @@
       "0": "Après avoir terminé la <strong>chronique d'illumination « Torsader le cordon »</strong>, Shenhe obtient une <strong>illumination « Yin profond »</strong>.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsqu'un personnage illuminé inflige des <hydro>DGT Hydro</hydro> à un ennemi avec une attaque normale, chargée ou plongeante ou une compétence ou un déchaînement élémentaire, il consomme également une activation de pennage glacé afin d'augmenter les DGT infligés.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : L'ATQ de Shenhe augmente de 30 %."
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : L'ATQ de Shenhe augmente de 50 %."
     }
   },
   "constellation1": {
@@ -170,8 +170,8 @@
       "0": "Prolonge la durée de <strong>Délivrance de la demoiselle divine</strong> de 6 s. De plus, les DGT CRIT des <cryo>DGT Cryo</cryo> du personnage déployé dans le champ augmentent de 15 %."
     },
     "upgradedDescription": {
-      "0": "La durée du déchaînement élémentaire <strong>Délivrance de la demoiselle divine</strong> augmente de 6 s et les DGT CRIT Cryo des personnages déployés à portée d'un esprit talismanique augmentent de 15 %.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : L'aptitude d'élévation « Sceau de communion spirituelle » est renforcée : après l'utilisation de la compétence élémentaire <strong>Invocation d'esprit printanier</strong>, les DGT infligés par les attaques normales, les attaques chargées, les attaques plongeantes, les compétences élémentaires et les déchaînements élémentaires de tous les personnages de l'équipe à proximité augmentent de 60 %, pendant 10 s en cas d'appui simple ou pendant 15 s en cas d'appui long."
+      "0": "La durée du déchaînement élémentaire <strong>Délivrance de la demoiselle divine</strong> augmente de 6 s et les <cryo>DGT CRIT Cryo</cryo> des personnages déployés à portée d'un esprit talismanique augmentent de 15 %.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : L'aptitude d'élévation « Sceau de communion spirituelle » est renforcée : après l'utilisation de la compétence élémentaire <strong>Invocation d'esprit printanier</strong>, les DGT infligés par les attaques normales, les attaques chargées, les attaques plongeantes, les compétences élémentaires et les déchaînements élémentaires de tous les personnages de l'équipe à proximité augmentent de 80 %, pendant 10 s en cas d'appui simple ou pendant 15 s en cas d'appui long."
     }
   },
   "constellation3": {
@@ -210,6 +210,10 @@
     "name": "Abandon mystique",
     "description": {
       "0": "Lorsqu'un personnage déclenche les effets d'un <strong>pennage glacé</strong> avec les DGT d'une attaque normale ou chargée, aucun cumul n'est consommé."
+    },
+    "upgradedDescription": {
+      "0": "Après avoir utilisé la compétence élémentaire <strong>Invocation d'esprit printanier</strong>, tous les personnages de l'équipe à proximité obtiennent l'effet <strong>Grâce immatérielle</strong> pendant 10 ou 15 s, selon le mode de déclenchement : utiliser une attaque normale ou chargée permet d'activer un pennage glacé même sans en posséder un, et ce, sans consommer d'activation de pennage glacé.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Activer un pennage glacé augmente les DGT CRIT de l'attaque concernée de 80 %."
     }
   }
 }

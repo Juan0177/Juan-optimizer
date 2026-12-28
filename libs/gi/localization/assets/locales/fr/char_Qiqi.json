@@ -1,3 +1,5 @@
 {
-  "a1C": "Après avoir déclenché une réaction élémentaire sous les effets de <strong>Arcane d'Adepte : Héraut de givre</strong>"
+  "a1C": "Après avoir déclenché une réaction élémentaire sous l’effet d’<strong>Arcane d’Adepte : Héraut de givre</strong>",
+  "lockCond": "Tant que le Héraut de givre est sur le terrain",
+  "c6Cond": "Personnage déployé consommant un <strong>aperçu de mystère</strong>"
 }

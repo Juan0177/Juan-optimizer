@@ -1,0 +1,20 @@
+{
+  "rebukeDmg": "Azar: Sıçrayan Yumruk Hasarı",
+  "a4Cond": "Kovuşturma Emri",
+  "icicleDmg": "Sarkıt Hasarı",
+  "rebuke_critRate_": "Azar: Sıçrayan Yumruk Kritik Oranı",
+  "rebuke_critDMG_": "Azar: Sıçrayan Yumruk Kritik Hasarı",
+  "rebuke_dmg_": "Azar: Sıçrayan Yumruk Hasarı Bonusu",
+  "hit3AddlMult": "Ürperten Ceza Püskürtücü Yumruk 3 Vuruş Ek Hasar Çarpanı",
+  "hit5AddlMult": "Ürperten Ceza Püskürtücü Yumruk 5 Vuruş Ek Hasar Çarpanı",
+  "lusterDmg": "Parıltı: Sıçrayan Yumruk Hasarı",
+  "lusterAddlMult": "Parıltı: Sıçrayan Yumruk Ek Hasar Çarpanı",
+  "5Hit_stellarconduct_dmg_": "Ürperten Ceza Püskürtücü Yumruk 5 Vuruş Yıldız İletimi Hasarı Bonusu",
+  "luster_stellarconduct_dmg_": "Parıltı: Sıçrayan Yumruk Yıldız İletimi Hasarı Bonusu",
+  "chillingRepellingLuster_critRate_": "Ürperten Ceza Püskürtücü Yumruk ve Parıltı: Sıçrayan Yumruk Kritik Oranı",
+  "chillingRepellingLuster_critDMG_": "Ürperten Ceza Püskürtücü Yumruk ve Parıltı: Sıçrayan Yumruk Kritik Hasarı",
+  "normalAddlMult": "Normal Saldırı Ek Hasar Çarpanı",
+  "chargedAddlMult": "Yüklü Saldırı Ek Hasar Çarpanı",
+  "c1LusterCond": "Parıltı: Sıçrayan Yumruk ile bir düşmana vurduktan sonra",
+  "c15HitCond": "Ürperten Ceza Püskürtücü Yumruğun 5. vuruşu bir düşmana isabet ettikten sonra"
+}

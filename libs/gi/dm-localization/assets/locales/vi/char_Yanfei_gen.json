@@ -137,8 +137,8 @@
     "description": {
       "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Vén Sương</strong>, Yanfei sẽ trở thành nhân vật <strong>Khải Huyền - Hiển Dương</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trọng Kích gây 240% sát thương gốc. Ngoài ra, khi số Đan Hỏa Ấn đang sở hữu đạt giới hạn, Yanfei sẽ nhận hiệu ứng <strong>Đóng Ấn Phán Quyết</strong>: Sát thương do lần Trọng Kích tiếp theo gây ra tăng 20% <pyro>Sát Thương Nguyên Tố Hỏa</pyro>.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Nhận 30% <pyro>tăng Sát Thương Nguyên Tố Hỏa</pyro>."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trọng Kích sẽ gây 240% sát thương gốc. Ngoài ra, khi số Đan Hỏa Ấn đang mang đạt đến giới hạn, Yanfei sẽ nhận hiệu quả <strong>Đóng Ấn Luận Định</strong>: Sát thương Trọng Kích gây ra lần sau sẽ nhận 20% <pyro>Buff Sát Thương Nguyên Tố Hỏa</pyro>.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Nhận 30% <pyro>Buff Sát Thương Nguyên Tố Hỏa</pyro>."
     }
   },
   "constellation1": {

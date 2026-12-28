@@ -4,5 +4,9 @@
   "asc4Cond": "Inimigo foi atingido pela Lâmina do Caçador de Gelo",
   "constellation1": "Dano da Lâmina de Gelo",
   "constellation6": "O inimigo tem uma porcentagem menor de sua Vida Máxima",
-  "blades": "Lâminas Espirituais evocadas"
+  "blades": "Lâminas Espirituais evocadas",
+  "enlightened": {
+    "bladeDmg": "Dano da Lâmina Espiritual coordenada",
+    "c6AfterCast": "Depois de usar <strong>Lâmina Espiritual - Geada de Chongyun</strong> ou <strong>Lâmina Espiritual - Estrela Cadente</strong>"
+  }
 }

@@ -1,3 +1,5 @@
+import { htmlLang } from '@genshin-optimizer/gi/i18n'
+
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['year', 365 * 86400],
   ['month', 30 * 86400],
@@ -6,12 +8,10 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['hour', 3600],
   ['minute', 60],
 ]
-/** The app's names for the languages a browser knows by others */
-const LOCALES: Record<string, string> = { chs: 'zh-Hans', cht: 'zh-Hant' }
 
 /** "2 hours ago", "yesterday", "now", in the reader's language */
 export function timeAgo(at: number, language = 'en', now = Date.now()) {
-  const format = new Intl.RelativeTimeFormat(LOCALES[language] ?? language, {
+  const format = new Intl.RelativeTimeFormat(htmlLang(language), {
     numeric: 'auto',
   })
   const seconds = Math.max(0, (now - at) / 1000)

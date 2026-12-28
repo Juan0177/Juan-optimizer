@@ -1,15 +1,27 @@
 {
   "paramita": {
-    "enter": "Sob o estado de Dança da Borboleta",
-    "end": "Após o estado de Dança da Borboleta acabar"
+    "enter": "No estado de <strong>Dança de Borboleta</strong>",
+    "end": "Após o estado de <strong>Dança de Borboleta</strong> acabar"
   },
   "constellation2": {
-    "applyBloodBlossom": "Aplica o efeito de Pétalas Sangrentas (C2)"
+    "applyBloodBlossom": "Aplica o efeito de <strong>Pétalas Sangrentas</strong>"
   },
   "constellation4": {
-    "condName": "Após derrotar um inimigo afetado por Pétalas Sangrentas"
+    "condName": "Após derrotar um inimigo afetado por <strong>Pétalas Sangrentas</strong>"
   },
   "constellation6": {
     "condName": "Após a Vida cair abaixo de 25% ou sofrer Dano letal"
+  },
+  "enlightened": {
+    "regenSingle": "Regeneração de Vida da Habilidade (um só inimigo)",
+    "lowHpRegenSingle": "Regeneração da Habilidade com Vida baixa (um só inimigo)",
+    "a1Papilio": "Membros Iluminados, com <strong>Dança de Borboleta</strong> ativa",
+    "a4Linger": "O bônus de 44% continua depois que a Vida passa de 50%",
+    "normalMult": "Dano de Ataque Normal na <strong>Dança de Borboleta</strong>",
+    "chargedMult": "Dano de Ataque Carregado na <strong>Dança de Borboleta</strong>",
+    "c1Umbra": "Acúmulos de <strong>Sombra da Borboleta</strong> consumidos pelo Ataque Carregado",
+    "c2BloodBlossom": "Inimigo afetado por <strong>Pétalas Sangrentas</strong>",
+    "c6Threshold": "Aciona quando a Vida cai para",
+    "c6FatalHeal": "Cura ao receber Dano fatal (uma vez a cada 60s)"
   }
 }

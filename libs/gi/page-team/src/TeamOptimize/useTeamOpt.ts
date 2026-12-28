@@ -15,7 +15,7 @@ import {
   teamOptEnergyRotationFields,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
-import { useCallback, useMemo } from 'react'
+import { startTransition, useCallback, useMemo } from 'react'
 
 /** A change to the team's Team Optimize settings: edit the draft in place, or return new ones */
 export type TeamOptUpdate = (draft: TeamOpt) => TeamOpt | void
@@ -46,7 +46,7 @@ export function rotationTimeReadout(
  */
 export function useTeamOpt(teamId: string) {
   const database = useDatabase()
-  const stored = useTeam(teamId)?.teamOpt
+  const stored = useTeam(teamId, (team) => team?.teamOpt)
   const teamOpt = useMemo(
     () =>
       // ("Main stats at +20" is no longer offered: a team that had it on runs without it)
@@ -61,7 +61,9 @@ export function useTeamOpt(teamId: string) {
         const draft = structuredClone(team.teamOpt ?? initTeamOpt())
         team.teamOpt = update(draft) ?? draft
       }
-      if (byItself) database.teams.initializeSettings(teamId, save)
+      // (nobody waits for what the page fills in by itself: it is drawn without blocking)
+      if (byItself)
+        startTransition(() => database.teams.initializeSettings(teamId, save))
       else database.teams.set(teamId, save)
     },
     [database, teamId]

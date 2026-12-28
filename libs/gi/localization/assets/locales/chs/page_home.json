@@ -1,49 +1,94 @@
 {
-  "intro": "Juan-optimizer是<3><i>原神</i></3>的<strong>终极</strong>计算工具，它会记录你的圣遗物/武器/角色背包，并根据你指定的方式生成最佳装备搭配。",
+  "intro": "Juan-optimizer是<3><i>原神</i></3>的<strong>终极</strong>计算器，会记录你的圣遗物、武器和角色背包，并根据你的玩法和现有资源帮你打造最佳配装。",
   "quickLinksCard": {
     "title": "快速链接",
     "buttons": {
       "tyGuide": {
-        "title": "Youtube上的使用指南",
-        "tooltip": "了解如何使用Juan-optimizer"
+        "title": "YouTube指南播放列表",
+        "tooltip": "了解如何使用优化器"
       },
       "scanners": {
         "title": "自动扫描器",
         "tooltip": "自动扫描游戏中圣遗物的第三方程序"
       },
       "kqm": {
-        "title": "KeqingMains",
-        "tooltip": "理论分析与指导社区"
+        "title": "Keqing Mains",
+        "tooltip": "理论分析与攻略社区"
       },
       "devDiscord": {
-        "title": "原神开发Discord",
-        "tooltip": "原神开发者社区"
+        "title": "原神开发者Discord",
+        "tooltip": "原神工具开发者社区"
       },
       "good": {
         "title": "GOOD文档",
         "tooltip": "Genshin Open Object Descriptor文档"
       },
       "patchNotes": {
-        "title": "Juan-optimizer更新日志",
+        "title": "更新日志",
         "tooltip": "所有更新日志"
       }
     }
   },
   "inventoryCard": {
-    "title": "Juan-optimizer仓库"
+    "title": "你的背包",
+    "loadouts_other": "{{count}}个角色配置",
+    "versions_other": "+{{count}}个变体",
+    "recentTeams": "最近的队伍",
+    "allTeams": "所有队伍"
   },
   "vidGuideCard": {
     "title": "视频指南"
   },
   "teamCard": {
-    "title": "开发团队",
+    "title": "认识团队",
     "jobTitle": {
       "leadDev": "开发负责人",
       "dev": "开发者",
-      "mod": "管理员",
       "admin": "管理员",
+      "mod": "版主",
       "translator": "翻译负责人",
-      "TC": "理论分析专员"
+      "TC": "理论分析联络人"
     }
+  },
+  "gettingStarted": {
+    "title": "创建你的第一套配装",
+    "subtitle": "从空背包到优化完成的队伍，只需四步。所有内容都保存在此浏览器中。",
+    "hide": "隐藏",
+    "done": "已完成",
+    "steps": {
+      "characters": {
+        "title": "添加角色",
+        "description": "用UID从游戏内的角色展柜导入，包括其装备的武器和圣遗物。也可手动选择。",
+        "action": "手动添加",
+        "enka": "从Enka导入"
+      },
+      "artifacts": {
+        "title": "导入圣遗物和武器",
+        "description": "从圣遗物扫描器导入GOOD文件，或在“圣遗物”页手动添加。",
+        "action": "导入文件",
+        "scanners": "查找扫描器"
+      },
+      "team": {
+        "title": "组建队伍",
+        "description": "将最多四名角色组成队伍，即可计入队伍增益、元素共鸣和反应。",
+        "action": "创建队伍"
+      },
+      "optimize": {
+        "title": "优化配装",
+        "description": "选择要最大化的伤害数值，让优化器搜索你的圣遗物。",
+        "action": "打开优化器"
+      }
+    }
+  },
+  "hero": {
+    "title": "用现有资源规划配装",
+    "addCharacters": "添加角色",
+    "createTeam": "创建队伍",
+    "openTeams": "打开你的队伍",
+    "importData": "导入数据",
+    "openTeam": "打开队伍"
+  },
+  "recent": {
+    "edited": "编辑于{{ago}}"
   }
 }

@@ -1,0 +1,19 @@
+{
+  "skill": {
+    "stele": "Dikili Taş Hasarı",
+    "resonance": "Rezonans Hasarı",
+    "maxStele": "Maksimum Dikili Taş sayısı",
+    "nearShield": "Düşman <strong>Yeşim Kalkan</strong> yakınında"
+  },
+  "p1cond": "<strong>Yeşim Kalkan</strong> Hasar aldıktan sonra",
+  "c6heal": "Maksimum Can Yenilemesi",
+  "enlightened": {
+    "empyreanDmg": "Göksel Rezonans Hasarı",
+    "empyreanHit": "<strong>Göksel Rezonans</strong> düşmana isabet etti",
+    "lithicUnity": "Aktif karakterde <strong>Taş Birliği</strong> var (bir Dikili Taşın yakınında)",
+    "c1TwoSteles": "<strong>Taş Birliği</strong> olan karakter 2 Dikili Taşın etkisinde",
+    "empyreanMult": "Göksel Rezonans Hasarı (orijinalin yüzdesi)",
+    "c6SpearDmg": "Muhteşem Gökler taş mızrak Hasarı",
+    "lithicUnityFor": "Zhongli (alan dışındayken de) ve aktif karakter için"
+  }
+}

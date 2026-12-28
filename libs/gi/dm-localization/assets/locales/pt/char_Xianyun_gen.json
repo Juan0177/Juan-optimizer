@@ -151,7 +151,7 @@
   "lockedPassive": {
     "name": "Iluminado: Morada Entre Nuvens",
     "description": {
-      "0": "Depois de completar <strong>Crônicas da Iluminação: Convocando as Nuvens</strong>, Shenhe se torna uma personagem <strong>Iluminado: Yin</strong>.",
+      "0": "Depois de completar <strong>Crônicas da Iluminação: Convocando as Nuvens</strong>, Xianyun se torna uma personagem <strong>Iluminado: Yin</strong>.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: prolonga a duração de <strong>As Estrelas se Reúnem no Crepúsculo</strong> em 4s.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: nos 30s após obter esse efeito, quando o ataque do Bambu Estelar atingir um inimigo, reduz a RES Elemental desse inimigo em 40% de acordo com o Tipo Elemental do personagem ativo por 4.5s."
@@ -164,7 +164,7 @@
     },
     "upgradedDescription": {
       "0": "A Habilidade Elemental <strong>Nuvens Brancas na Alvorada</strong> ganha mais 1 Uso.",
-      "1": "O Talento de Ascensão <strong>Perseguição da Pena Gelada</strong> é fortalecido: quando a onda de choque de Xianyun atingir um inimigo e gerar Pena da Tempestade, concede 1 acúmulo dela para todos os membros da equipe próximos. Esse efeito pode ser desencadeado uma vez a cada 0.5s. É necessário desbloquear o Talento de Ascensão <strong>Perseguição da Pena Gelada</strong>."
+      "1": "O Talento de Ascensão <strong>Perseguição da Pena Gelada</strong> é fortalecido: quando as Ondas das Nuvens atingirem um inimigo e gerarem Pena da Tempestade, concede 1 acúmulo dela para todos os membros da equipe próximos. Esse efeito pode ser desencadeado uma vez a cada 0.5s. É necessário desbloquear o Talento de Ascensão <strong>Perseguição da Pena Gelada</strong>."
     }
   },
   "constellation2": {

@@ -156,8 +156,8 @@
     "description": {
       "0": "完成<strong>「啟玄存秘錄·履地」</strong>後，刻晴將成為<strong>啟玄·顯陽</strong>角色。",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素戰技<strong>星斗歸位</strong>的雷楔命中敵人時，還會為敵人施加<strong>雷痕</strong>，持續10秒。元素爆發<strong>天街巡遊</strong>的最後一擊命中敵人時，若敵人處於雷痕影響下，則會對敵人進行一次<strong>玄恩星斬</strong>，造成攻擊力280%的<electro>雷元素傷害</electro>，該傷害視為元素戰技傷害。若敵人不處於雷痕影響下，則會為敵人施加雷痕。",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：刻晴的普通攻擊與重擊造成原本115%的傷害，元素戰技與元素爆發造成原本125%。"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素戰技<strong>星斗歸位</strong>的雷楔命中敵人時，還會為敵人施加<strong>雷痕</strong>，持續10秒。元素爆發<strong>天街巡遊</strong>的最後一擊命中敵人時，若敵人處於雷痕影響下，則會對敵人進行一次<strong>玄恩星斬</strong>，造成攻擊力280%的<electro>雷元素傷害</electro>，該傷害視為元素戰技傷害。若敵人未處於雷痕影響下，則會為敵人施加雷痕。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：刻晴的普通攻擊與重擊造成原本150%的傷害，元素戰技與元素爆發造成原本125%的傷害。"
     }
   },
   "constellation1": {
@@ -167,7 +167,7 @@
     },
     "upgradedDescription": {
       "0": "雷楔存在期間再次施放元素戰技<strong>星斗歸位</strong>時，在刻晴消失與出現的位置造成50%攻擊力的<electro>雷元素範圍傷害</electro>。",
-      "1": "刻晴為敵人施加<strong>雷痕</strong>後，獲得15%<electro>雷元素傷害加成</electro>，持續10秒。"
+      "1": "刻晴為敵人施加<strong>雷痕</strong>後，獲得30%<electro>雷元素傷害加成</electro>，持續10秒。"
     }
   },
   "constellation2": {
@@ -196,7 +196,7 @@
     "upgradedDescription": {
       "0": "刻晴觸發<electro>雷元素相關反應</electro>後的10秒內，攻擊力提升25%。",
       "1": "隊伍中的角色處於後臺時，其攻擊命中處於<strong>雷痕</strong>影響下的敵人後，還會使刻晴的普通攻擊與重擊造成的傷害提升20%，持續10秒。",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：隊伍中所有啟玄角色的元素戰技與元素爆發傷害提升20%。"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：隊伍中的角色處於後臺時，其攻擊命中處於<strong>雷痕</strong>影響下的敵人後，隊伍中所有啟玄角色的元素戰技與元素爆發傷害提升20%，持續10秒。"
     }
   },
   "constellation5": {
@@ -213,7 +213,7 @@
       "1": "由普通攻擊、重擊、元素戰技或元素爆發引起的效果分別獨立存在。"
     },
     "upgradedDescription": {
-      "0": "進行普通攻擊、重擊、施放元素戰技或元素爆發時，刻晴獲得6%<electro>雷元素傷害加成</electro>與6%暴擊傷害提升，持續8秒。",
+      "0": "進行普通攻擊、重擊、施放元素戰技或元素爆發時，刻晴獲得6%<electro>雷元素傷害加成</electro>與12%暴擊傷害提升，持續8秒。",
       "1": "由普通攻擊、重擊、元素戰技或元素爆發引起的效果分別獨立存在。"
     }
   }

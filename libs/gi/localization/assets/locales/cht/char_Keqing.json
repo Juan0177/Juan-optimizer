@@ -1,4 +1,12 @@
 {
-  "c1DMG": "Thundering Might DMG",
-  "recast": "After recasting <strong>Stellar Restoration</strong>"
+  "c1DMG": "雷厲傷害",
+  "recast": "再次施放<strong>星斗歸位</strong>後",
+  "enlightened": {
+    "thunderbrand": "雷痕持續時間（來自雷楔）",
+    "starslashDmg": "玄恩星斬傷害",
+    "autoMult": "普通攻擊與重擊傷害（相對於原本）",
+    "skillBurstMult": "元素戰技與元素爆發傷害（相對於原本）",
+    "c1Thunderbrand": "施加<strong>雷痕</strong>後",
+    "c4Thunderbrand": "後臺角色命中處於<strong>雷痕</strong>影響下的敵人"
+  }
 }

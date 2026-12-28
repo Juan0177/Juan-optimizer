@@ -1,9 +1,10 @@
 {
   "SprawlingGreenery": {
-    "cond2ele": "Sau khi kích hoạt <pyro>Thiêu Đốt</pyro>, <spread>Sinh Trưởng</spread> hoặc <bloom>Sum Suê</bloom>",
-    "cond3ele": "Sau khi kích hoạt <aggravate>Tăng Cường</aggravate>, <spread>Lan Tràn</spread>, <hyperbloom>Nở Rộ</hyperbloom> hoặc <burgeon>Bung Tỏa</burgeon>"
+    "cond2ele": "Sau khi kích hoạt phản ứng <pyro>Thiêu Đốt</pyro>, <spread>Sinh Trưởng</spread>, <bloom>Sum Suê</bloom> hoặc <lunarbloom>Nguyệt-Sum Suê</lunarbloom>",
+    "cond3ele": "Sau khi kích hoạt phản ứng <aggravate>Tăng Cường</aggravate>, <spread>Lan Tràn</spread>, <hyperbloom>Nở Rộ</hyperbloom> hoặc <burgeon>Bung Tỏa</burgeon>"
   },
   "EnduringRock": {
-    "hitCond": "Khi được khiên bảo hộ, gây sát thương cho địch"
+    "baseCond": "Nhân vật được khiên bảo vệ, hoặc khi có Trăng Trôi do <lunarcrystallize>Nguyệt-Kết Tinh</lunarcrystallize> tạo ra ở gần",
+    "hitCond": "Sau khi gây sát thương cho kẻ địch lúc được khiên bảo vệ, hoặc khi có Trăng Trôi do <lunarcrystallize>Nguyệt-Kết Tinh</lunarcrystallize> tạo ra ở gần"
   }
 }

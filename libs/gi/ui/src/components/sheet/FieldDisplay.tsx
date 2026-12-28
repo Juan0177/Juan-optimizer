@@ -102,6 +102,10 @@ function FieldDisplay({
   return <BasicFieldDisplay field={field} component={component} />
 }
 
+/** The decimals a sheet asks for, else the number's own, two at most */
+const numberText = (value: number, fixed?: number) =>
+  fixed === undefined ? `${+value.toFixed(2)}` : value.toFixed(fixed)
+
 export function BasicFieldDisplay({
   field,
   component,
@@ -130,7 +134,7 @@ export function BasicFieldDisplay({
         {suffix}
       </Typography>
       <Typography>
-        {typeof v === 'number' ? v.toFixed?.(field.fixed) : v}
+        {typeof v === 'number' ? numberText(v, field.fixed) : v}
         {field.unit}
       </Typography>
     </Box>

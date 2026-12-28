@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(per Gradient Beacon)",
+  "gradientAll": "DMG Gradient Detonation (Overload, semua Beacon)",
+  "steadyDetonateAll": "DMG Ledakan Core dalam Steady State (semua Beacon)",
+  "coreCond": "Detection Core di medan pertempuran",
+  "steady": "Steady State",
+  "overloaded": "Overloaded",
+  "beaconsCond": "Gradient Beacon yang dimiliki Mitya",
+  "a4Cond": "Gradient Beacon yang diciptakan (15 s terakhir)",
+  "c4Dmg": "DMG Stellar-Conduct Detection Core (per 5 Gradient Beacon yang dikonsumsi)"
+}

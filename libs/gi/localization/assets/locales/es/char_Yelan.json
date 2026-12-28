@@ -1,11 +1,19 @@
 {
   "c2": {
-    "dmg": "Daño de Aprisionamiento Masivo"
+    "dmg": "Daño de Aprisionamiento masivo"
   },
   "c4": {
-    "condName": "Número de oponentes marcados por Atadura Salvavidas"
+    "condName": "Enemigos marcados por Atadura salvavidas"
   },
   "c6": {
-    "dmg": "Daño de Planificación Táctica Flechas Irruptoras"
+    "dmg": "Daño de flecha irruptora de planificación táctica"
+  },
+  "enlightened": {
+    "a4OffField": "Bono de Daño de los miembros fuera del campo",
+    "exquisiteBarb": "Daño de flecha irruptora intrincada",
+    "barbDmg": "Bono de Daño de flecha irruptora / intrincada",
+    "c2A4Stacks": "Golpes de flecha irruptora / intrincada",
+    "c2A4Dmg": "Aumento de la bonificación y del límite de Adaptación maestra",
+    "c6CritDMG": "Daño CRIT de flecha irruptora / intrincada"
   }
 }

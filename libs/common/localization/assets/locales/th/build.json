@@ -1,0 +1,64 @@
+{
+  "buildCard": {
+    "source": "ต้นทาง: {{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "สำเนาของที่สวมใส่อยู่",
+      "nameTc": "บิลด์ที่สวมใส่ - สำเนา"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "สำเนาของ {{name}}",
+      "nameTc": "{{name}} - สำเนา"
+    },
+    "edit": {
+      "label": "ชื่อบิลด์",
+      "desc": "คำอธิบายบิลด์"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "สำเนาของ {{name}}"
+    }
+  },
+  "equipBuildModal": {
+    "label": "ชื่อบิลด์",
+    "newName": "สำเนาของ {{currentName}}",
+    "cancel": "ยกเลิก",
+    "equip": "สวมใส่",
+    "done": "สวมใส่อยู่",
+    "after": "หลัง",
+    "change": "เปลี่ยนบิลด์นี้",
+    "changed": "เปลี่ยน “{{name}}” แล้ว",
+    "keepCopy": "เก็บสำเนาของบิลด์นี้ตามที่เป็นอยู่ตอนนี้",
+    "now": "ตอนนี้",
+    "saveCurrent": "บันทึกอุปกรณ์ปัจจุบันเป็นบิลด์ก่อน",
+    "savedOnly": "เปลี่ยนเฉพาะบิลด์ที่บันทึกนี้: ไม่มีชิ้นใดย้ายระหว่างตัวละคร",
+    "takenFrom": "เอาอุปกรณ์จาก",
+    "takenSwap": "จะได้ชิ้นที่ถูกแทนที่ไป หรือไม่ได้อะไรหากไม่มี",
+    "titleBuild": "เปลี่ยน “{{name}}”",
+    "titleCharacter": "สวมใส่ให้ <2></2>"
+  },
+  "compareBtn": {
+    "compare": "เปรียบเทียบ",
+    "equipped": "สวมใส่อยู่",
+    "crrBadge": "ปัจจุบัน"
+  },
+  "buildDisplay": {
+    "equipped": "สวมใส่อยู่"
+  },
+  "delete": {
+    "asActive": "ใช้อยู่",
+    "asCompare": "ใช้เทียบ",
+    "asPrevious": "ลิงก์กลับจาก Theorycraft",
+    "cancel": "ยกเลิก",
+    "confirm": "ลบ",
+    "done": "ลบ “{{name}}” แล้ว",
+    "doneTeams_other": "{{count}} ทีมกลับไปใช้บิลด์ที่สวมใส่อยู่",
+    "title": "ลบ “{{name}}”?",
+    "unused": "ไม่มีทีมใดใช้",
+    "used_other": "{{count}} ทีมใช้อยู่ และจะกลับไปใช้บิลด์ที่สวมใส่อยู่"
+  }
+}

@@ -28,6 +28,7 @@ import {
   WeaponName,
   weaponSheetNs,
 } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
@@ -56,7 +57,7 @@ import { MemberAvatar } from './MemberAvatar'
 import { DrawnCheck, pressSx, workingSx } from './motion'
 import { behindText, RankList, type RankOption } from './RankList'
 import type { RunFailure } from './runFailure'
-import { runFailureOf } from './runFailure'
+import { loggedFailure } from './runFailure'
 import { WeaponDetails, WeaponThumb } from './TeamOptResults'
 import { focusSx, hairline, numSx, quickSx, smallLabelSx, type } from './ui'
 import { type KqmRotation, kqmWrittenRotation } from './useKqmRun'
@@ -199,38 +200,41 @@ export function KqmCompare({
       return
     }
     setPending('figures')
-    pickTeamKqm({
-      database,
-      teamId,
-      gender,
-      teamOpt: runSettings,
-      result: base,
-      characterKey,
-      ...choice,
-      // (played again with the picked gear: what its effects change for the whole team)
-      // (juanlab: team B's own rotation, what it sets: the rest from the team's written one)
-      rotation: kqmWrittenRotation(
+    countUse('kqm-pick')
+    const pick = async () =>
+      pickTeamKqm({
         database,
-        gender,
-        i18n,
         teamId,
-        runSettings,
-        rotation && {
-          ...(rotation.text !== undefined && { text: rotation.text }),
-          ...(rotation.opener !== undefined && { opener: rotation.opener }),
-          ...(rotation.timing !== undefined && { timing: rotation.timing }),
-        }
-      ),
-      isCancelled: () => cancelled,
-      // (the figures as soon as the pick's build is found; the rankings after)
-      onPreview: (preview) => {
-        if (cancelled) return
-        startTransition(() => {
-          setView(preview)
-          setPending('rankings')
-        })
-      },
-    })
+        gender,
+        teamOpt: runSettings,
+        result: base,
+        characterKey,
+        ...choice,
+        // (played again with the picked gear: what its effects change for the whole team)
+        rotation: kqmWrittenRotation(
+          database,
+          gender,
+          i18n,
+          teamId,
+          runSettings,
+          // (juanlab: team B's own rotation, what it sets: the rest from the team's written one)
+          rotation && {
+            ...(rotation.text !== undefined && { text: rotation.text }),
+            ...(rotation.opener !== undefined && { opener: rotation.opener }),
+            ...(rotation.timing !== undefined && { timing: rotation.timing }),
+          }
+        ),
+        isCancelled: () => cancelled,
+        // (the figures as soon as the pick's build is found; the rankings after)
+        onPreview: (preview) => {
+          if (cancelled) return
+          startTransition(() => {
+            setView(preview)
+            setPending('rankings')
+          })
+        },
+      })
+    pick()
       .then((next) => {
         if (cancelled) return
         if (!next) return setPending(undefined)
@@ -239,9 +243,7 @@ export function KqmCompare({
       })
       .catch((reason) => {
         if (cancelled) return
-        const failure = runFailureOf(reason)
-        if (failure.type === 'broken') console.error(reason)
-        setError(failure)
+        setError(loggedFailure(reason))
         setPending(undefined)
         shownTotal.set(undefined)
       })

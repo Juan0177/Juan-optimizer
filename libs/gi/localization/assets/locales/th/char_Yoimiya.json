@@ -1,4 +1,6 @@
 {
-  "c1": "กำจัดศัตรูที่มีผลของ <strong>Aurous Blaze</strong>",
-  "c2": "<pyro>ความเสียหายไฟ</pyro> ติดคริติคอล"
+  "c1": "หลังกำจัดศัตรูที่ติด <strong>Aurous Blaze</strong>",
+  "c2": "หลังสร้าง<pyro>ความเสียหายไฟที่ติดคริติคอล</pyro>",
+  "normPyroInfus": "<pyro>การเคลือบธาตุไฟของโจมตีปกติ</pyro>",
+  "c6Key_": "ตัวคูณ Blazing Arrow"
 }

@@ -3,6 +3,7 @@ import type { BurstPlan } from '@genshin-optimizer/engine/optimizers/rotation'
 import { burstSchedule } from '@genshin-optimizer/engine/optimizers/rotation'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import { Alert, Box, Typography, useMediaQuery, useTheme } from '@mui/material'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -31,15 +32,15 @@ import { DialogHead } from './OptionTile'
 import { YourRotation } from './RotationSearchDialog'
 import { RunProblem } from './RunProblem'
 import type { RunFailure } from './runFailure'
-import { runFailureOf } from './runFailure'
+import { loggedFailure } from './runFailure'
 import { hairline, numSx, type } from './ui'
 import type { BurstScenarioInput, UsedBurstPlan } from './useBurstScenarios'
 import { useBurstScenarios } from './useBurstScenarios'
 import { useTeamOpt } from './useTeamOpt'
 
 export interface BurstScenarioActions {
-  /** Makes a plan the tab's own, with its builds; true once the tab has it */
-  onUse: (used: UsedBurstPlan) => Promise<boolean>
+  /** Makes a plan the tab's own, with its builds, `onUsed` with what it changes on the page; false: it can't */
+  onUse: (used: UsedBurstPlan, onUsed: () => void) => Promise<boolean>
 }
 
 const dpsText = (dps: number) => formatRateFull(dps, 1)
@@ -65,6 +66,7 @@ export function BurstScenarioDialog(props: ScenarioDialogProps) {
 
 function ScenarioDialog({ onClose, onUse, ...input }: ScenarioDialogProps) {
   const { t } = useTranslation('page_team')
+  useCounted('burst-scenarios')
   const { tab, teamId, text, names, teamOpt } = input
   const isTeam = tab === 'team'
   const database = useDatabase()
@@ -170,13 +172,13 @@ function ScenarioDialog({ onClose, onUse, ...input }: ScenarioDialogProps) {
     let isUsed = false
     let failure: RunFailure | undefined
     try {
-      isUsed = await onUse(used)
+      isUsed = await onUse(used, () => {
+        if (isShown.current) onClose()
+      })
     } catch (error) {
-      console.error(error)
-      failure = runFailureOf(error)
+      failure = loggedFailure(error)
     }
-    if (!isShown.current) return
-    if (isUsed) return onClose()
+    if (isUsed || !isShown.current) return
     setUsing(false)
     setNotUsed({ failure })
   }

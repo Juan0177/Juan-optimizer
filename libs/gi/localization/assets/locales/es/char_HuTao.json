@@ -1,15 +1,27 @@
 {
   "paramita": {
-    "enter": "Entra en estado de Mariposa excelsa",
-    "end": "Cuando el estado de Mariposa excelsa activado por Guía hacia el más allá termina"
+    "enter": "En estado de <strong>mariposa excelsa</strong>",
+    "end": "Tras terminar el estado de <strong>mariposa excelsa</strong>"
   },
   "constellation2": {
-    "applyBloodBlossom": "Aplica el efecto de Pétalos sangrientos (C2)"
+    "applyBloodBlossom": "Aplica el efecto de <strong>pétalos sangrientos</strong>"
   },
   "constellation4": {
-    "condName": "Al derrotar un enemigo afectado por Pétalos sangrientos aplicados por la propia Hu Tao"
+    "condName": "Tras derrotar a un enemigo afectado por <strong>pétalos sangrientos</strong>"
   },
   "constellation6": {
-    "condName": "Vida baja por debajo del 25%, o cuando sufra un golpe mortal"
+    "condName": "Cuando la Vida baja del 25% o tras recibir un golpe letal"
+  },
+  "enlightened": {
+    "regenSingle": "Vida recuperada con la Habilidad (un enemigo)",
+    "lowHpRegenSingle": "Vida recuperada con la Habilidad con poca Vida (un enemigo)",
+    "a1Papilio": "Miembros iluminados, mientras está activa la <strong>mariposa excelsa</strong>",
+    "a4Linger": "La bonificación del 44% se mantiene cuando la Vida supera el 50%",
+    "normalMult": "Daño de Ataque Normal con <strong>mariposa excelsa</strong>",
+    "chargedMult": "Daño de Ataque Cargado con <strong>mariposa excelsa</strong>",
+    "c1Umbra": "Cargas de <strong>sombra de mariposa</strong> consumidas por el Ataque Cargado",
+    "c2BloodBlossom": "Enemigo afectado por <strong>pétalos sangrientos</strong>",
+    "c6Threshold": "Se activa cuando la Vida baja a",
+    "c6FatalHeal": "Curación al recibir daño mortal (una vez cada 60s)"
   }
 }

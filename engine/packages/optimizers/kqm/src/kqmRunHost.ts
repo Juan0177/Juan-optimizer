@@ -1,4 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { postedError } from '@genshin-optimizer/common/util'
 import {
   TeamOptCancelled,
   TeamOptSettingsError,
@@ -121,7 +122,7 @@ export function createKqmRunHost(post: (reply: KqmWorkerReply) => void) {
         post({
           type: 'error',
           id,
-          message: error instanceof Error ? error.message : String(error),
+          ...postedError(error),
           isCancelled: error instanceof TeamOptCancelled,
           isSettings: error instanceof TeamOptSettingsError,
         })

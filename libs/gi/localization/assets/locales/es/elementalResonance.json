@@ -1,6 +1,10 @@
 {
   "SprawlingGreenery": {
-    "cond2ele": "Después de activar <pyro>Quemadura</pyro>, <spread>Aceleración</spread> o <bloom>Florecimiento</bloom>",
-    "cond3ele": "Después de activar <aggravate>Intensificación</aggravate>, <spread>Propagación</spread>, <hyperbloom>Sobreflorecimiento</hyperbloom> o <burgeon>Crepitar</burgeon"
+    "cond2ele": "Tras causar una reacción de <pyro>Quemadura</pyro>, <spread>Aceleración</spread>, <bloom>Florecimiento</bloom> o <lunarbloom>Florecimiento Lunar</lunarbloom>",
+    "cond3ele": "Tras causar una reacción de <aggravate>Intensificación</aggravate>, <spread>Propagación</spread>, <hyperbloom>Sobreflorecimiento</hyperbloom> o <burgeon>Crepitar</burgeon>"
+  },
+  "EnduringRock": {
+    "baseCond": "Personaje protegido por un escudo o con pilares lunares de <lunarcrystallize>Cristalización Lunar</lunarcrystallize> cerca",
+    "hitCond": "Tras infligir daño a un enemigo con la protección de un escudo o con pilares lunares de <lunarcrystallize>Cristalización Lunar</lunarcrystallize> cerca"
   }
 }

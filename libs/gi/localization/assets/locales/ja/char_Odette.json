@@ -1,0 +1,11 @@
+{
+  "codaStellarconductDmg": "払暁のコーダの星電導ダメージ",
+  "codaStellarswirlDmg": "払暁のコーダの星拡散ダメージ",
+  "plumeStellarconductDmg": "「プルームステップ」の星電導ダメージ",
+  "plumeStellarswirlDmg": "「プルームステップ」の星拡散ダメージ",
+  "wingStellarconductDmg": "「ウィングステップ」の星電導ダメージ",
+  "wingStellarswirlDmg": "「ウィングステップ」の星拡散ダメージ",
+  "a1Cond": "付近にいるチームのキャラクターに付与した<strong>春の華</strong>の層数",
+  "c2Cond": "<strong>独舞者のシルエット</strong>の付近にいる敵",
+  "glimmerMult_": "星閃反応のダメージ倍率"
+}

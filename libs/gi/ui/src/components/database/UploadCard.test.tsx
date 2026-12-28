@@ -80,7 +80,7 @@ void i18n.use(initReactI18next).init({
           buildTcs: 'TC Builds:',
           new: 'New:',
           unchanged: 'Unchanged:',
-          upgraded: 'Upgraded:',
+          updated: 'Updated:',
           removed: 'Removed:',
           notInImport: 'Not in Import:',
           dbTotal: 'Merged Total:',
@@ -629,5 +629,50 @@ describe('UploadCard', () => {
     expect(
       await within(screen.getByRole('dialog')).findAllByRole('listitem')
     ).toHaveLength(2)
+  })
+
+  it('tells what became of each kind of the file’s entries, in numbers that add up', async () => {
+    const database = inventory(2, 0)
+    database.teams.new({ name: 'Same' })
+    const changed = database.teams.new({ name: 'Changed since' })
+    database.chars.getWithInitWeapon('Albedo')
+    const file = database.exportGOOD()
+    database.teams.set(changed, { description: 'an edit' })
+    database.chars.set('Albedo', { constellation: 3 })
+    database.teams.remove(database.teams.keys[0])
+    renderUploadCard(database)
+    paste(JSON.stringify(file))
+    await updateWith(/^Update/)
+
+    const labels = screen
+      .getAllByRole('columnheader')
+      .map((header) => header.textContent)
+    const row = (kind: string) => {
+      const header = screen.getByRole('rowheader', { name: kind })
+      const cells = within(header.closest('tr')!).getAllByRole('cell')
+      return Object.fromEntries(
+        cells.map((cell, i) => [labels[i + 1], cell.textContent])
+      )
+    }
+    expect(row('Teams')).toEqual({
+      'In the file': '2',
+      New: '1',
+      Updated: '1',
+      Unchanged: '0',
+      'Merged Total': '1 → 2',
+    })
+    expect(row('Characters')).toMatchObject({ Updated: '1', Unchanged: '0' })
+    expect(row('Weapons')).toMatchObject({ Updated: '0', Unchanged: '3' })
+  })
+
+  it('takes along what was saved after the file was read (a search that ended)', async () => {
+    const database = equipped()
+    const after = await upload(database, swapped, /^Update/, () => {
+      database.teams.new({ name: 'Saved meanwhile' })
+    })
+    expect(after.teams.values.map(({ name }) => name)).toEqual([
+      'Saved meanwhile',
+    ])
+    expect(wielded(after)).toBe('Azurelight')
   })
 })

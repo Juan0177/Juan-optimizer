@@ -1,7 +1,7 @@
 {
-  "burst": "Manto Ceremonial",
+  "burst": "Bajo el efecto de manto ceremonial",
   "c2": "Personajes con un 50% de Vida o menos",
-  "c6": "Tras realizar ataques Normales y Cargados que curan un personaje con un 80% o más de Vida",
-  "c2SkillHeal": "<strong>Juramento de la medusa</strong>Bonificación de Curación",
-  "c2BurstHeal": "<strong>Encarnación de las nereidas</strong>Bonificación de Curación"
+  "c2SkillHeal": "Bono de Curación de <strong>Juramento de la medusa</strong>",
+  "c2BurstHeal": "Bono de Curación de <strong>Encarnación de las nereidas</strong>",
+  "c6": "Después de que un Ataque Normal o Cargado cure a un personaje con un 80% de Vida o más"
 }

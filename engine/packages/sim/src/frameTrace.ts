@@ -27,6 +27,8 @@ export interface FrameTrace {
     id: number
     at: number
     label: string
+    /** Its node in the character's sheet */
+    path?: string[]
     direct: boolean
     travel?: number
     snapshot?: number
@@ -281,6 +283,7 @@ export function actionContext(
             id: trace.hits.length,
             at: c.now - ctx.now + Math.max(0, d),
             label: h.label,
+            ...(!pause && { path: h.path }),
             direct,
             travel:
               scheduledTravel ??

@@ -1,7 +1,7 @@
 {
-  "secondArrow": "(2nd Arrow)",
-  "critRateBonus": "<strong>Fiery Rain</strong> CRIT Rate Bonus",
-  "aoeRangeBonus": "<strong>Fiery Rain</strong> AoE Range Bonus",
-  "manualDetonationDmg": "Manual Detonation DMG",
-  "c6CondName": "After using <strong>Fiery Rain</strong>"
+  "secondArrow": "（第二枚箭矢）",
+  "critRateBonus": "<strong>箭雨</strong>暴擊率加成",
+  "aoeRangeBonus": "<strong>箭雨</strong>範圍加成",
+  "manualDetonationDmg": "主動引爆傷害",
+  "c6CondName": "施放<strong>箭雨</strong>後"
 }

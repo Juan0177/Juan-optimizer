@@ -133,7 +133,7 @@
     },
     "upgradedDescription": {
       "0": "Usar la Habilidad Elemental <strong>Ciclón de viento lemniscático</strong> aumenta en un 15% el daño infligido por los siguientes Ciclones de viento lemniscático durante 7 s. Este efecto puede acumularse un máximo de 3 veces y, cada vez que se obtenga una nueva carga, la duración de este efecto se reiniciará.",
-      "1": "Además, la Habilidad Elemental <strong>Ciclón de viento lemniscático</strong> infligirá un 150% de su daño original."
+      "1": "Además, la Habilidad Elemental <strong>Ciclón de viento lemniscático</strong> infligirá un 180% de su daño original."
     }
   },
   "passive3": {
@@ -146,7 +146,7 @@
   "lockedPassive": {
     "name": "Iluminación: Lazurita",
     "description": {
-      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Escuchando al viento»</strong>, Xiao se convertirá en un <strong>personaje iluminado: yang</strong>",
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Escuchando al viento»</strong>, Xiao se convertirá en un <strong>personaje iluminado: yang radiante</strong>",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
       "3": "El impacto de caída del Ataque Descendente de Xiao inflige un 120% del daño original. Al usar la Habilidad Elemental, <strong>Ciclón de viento lemniscático</strong>, o la Habilidad Definitiva, <strong>Azote de todos los males</strong>, Xiao obtendrá una carga de <strong>pugna emplumada</strong> durante 12 s. Esto podrá acumularse hasta 3 veces. Cuando Xiao golpee a un enemigo con el impacto de caída de un Ataque Descendente de tipo <anemo>Anemo</anemo>, consumirá una carga de <strong>pugna emplumada</strong> e infligirá un golpe de <anemo>Daño Anemo en el AdE</anemo> adicional equivalente al 450% de su ATQ. Esto se considerará daño de Ataque Descendente.",
@@ -162,7 +162,9 @@
     },
     "upgradedDescription": {
       "0": "Aumenta en 1 las cargas de la Habilidad Elemental, <strong>Ciclón de viento lemniscático</strong>.",
-      "1": "Además, al consumir las cargas de <strong>pugna emplumada</strong> del talento de fortalecimiento <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Iluminación: Lazurita</strong></tooltip>, Xiao recuperará 30 pts. de Energía Elemental. Este efecto solo podrá ocurrir una vez cada 15 s."
+      "1": "Además, al consumir las cargas de <strong>pugna emplumada</strong> del talento de fortalecimiento <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Iluminación: Lazurita</strong></tooltip>, Xiao recuperará 30 pts. de Energía Elemental. Este efecto solo podrá ocurrir una vez cada 15 s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
+      "3": "Al obtener <strong>pugna emplumada</strong>, el ATQ de Xiao aumenta en un 50% durante 10 s."
     }
   },
   "constellation2": {
@@ -172,7 +174,7 @@
     },
     "upgradedDescription": {
       "0": "Cuando Xiao está en tu equipo pero no en uso, su Recarga de Energía aumenta en un 25%.",
-      "1": "Cuando esté en uso, cada vez que sufra daño, su Daño CRIT aumentará en un 25% durante 15 s. Esto puede acumularse hasta 3 veces."
+      "1": "Cuando esté en uso, cada vez Xiao que pierda Vida, su Daño CRIT aumentará en un 40% durante 15 s. Esto puede acumularse hasta 3 veces."
     }
   },
   "constellation3": {
@@ -207,7 +209,7 @@
     "upgradedDescription": {
       "0": "Mientras Xiao está bajo los efectos de <strong>Azote de todos los males</strong>, al golpear a 2 o más enemigos con el Ataque Descendente o al activarse el efecto de consumo de <strong>pugna emplumada</strong> del talento de fortalecimiento <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Iluminación: Lazurita</strong></tooltip>, la Habilidad Elemental, <strong>Ciclón de viento lemniscático</strong>, obtendrá 1 carga adicional y eliminará su TdE durante 1 s.",
       "1": "<br/>",
-      "2": "Además, mejora el efecto del talento de fortalecimiento <strong>Iluminación: Lazurita</strong>, de manera que al golpear a un enemigo con el impacto de caída, se consumirán todas las cargas de <strong>pugna emplumada</strong> y, por cada carga, se infligirá un golpe de <anemo>Daño Anemo en el AdE</anemo> adicional equivalente al 180% del ATQ."
+      "2": "Además, mejora el efecto del talento de fortalecimiento <strong>Iluminación: Lazurita</strong>, de manera que al golpear a un enemigo con el impacto de caída, se consumirán todas las cargas de <strong>pugna emplumada</strong> y, por cada carga, se infligirá un golpe de <anemo>Daño Anemo en el AdE</anemo> adicional equivalente al 250% del ATQ."
     }
   }
 }

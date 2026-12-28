@@ -1,5 +1,5 @@
 {
-  "skillCond": "Espada de lluvia se rompe",
-  "burstCond": "Espada arcoíris",
-  "c2Cond": "Enemigo golpeado por Espada de lluvia"
+  "skillCond": "Bajo la protección de las espadas de lluvia",
+  "burstCond": "Bajo el efecto de espada arcoíris",
+  "c2Cond": "Enemigo golpeado por la lluvia de espadas"
 }

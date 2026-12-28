@@ -24,8 +24,10 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { useNumWorkers } from '@genshin-optimizer/gi/ui'
+import { countRun } from '@genshin-optimizer/gi/usage'
 import {
   type RefObject,
+  startTransition,
   useCallback,
   useEffect,
   useMemo,
@@ -72,7 +74,7 @@ import {
   useRotationSettings,
 } from './rotationStore'
 import type { RunFailure } from './runFailure'
-import { runFailureOf } from './runFailure'
+import { loggedFailure, whyOf } from './runFailure'
 import { yieldToPage } from './yieldToPage'
 
 /** What a search is for: a tab's team, its rotation if one is written, and its last run's builds */
@@ -326,11 +328,14 @@ export function useRotationSearch({
     const token = { stopped: false, cancelled: false }
     memory.token = token
     memory.from = fromNow()
-    /** (one that a later search replaced says nothing more) */
+    /**
+     * (one that a later search replaced says nothing more; what one says never holds up what is
+     * pressed or typed meanwhile)
+     */
     const live =
       <T extends unknown[]>(tell: (...args: T) => void) =>
       (...args: T) => {
-        if (memory.token === token) tell(...args)
+        if (memory.token === token) startTransition(() => tell(...args))
       }
     setView(undefined)
     setEnded(undefined)
@@ -340,6 +345,7 @@ export function useRotationSearch({
     setSearched({ main, scope, saved })
     setRun({ start: Date.now() })
     setRunning(true)
+    const endRun = countRun('rotation-search')
     startRotationSearch({
       database,
       gender,
@@ -362,26 +368,30 @@ export function useRotationSearch({
       isStopped: () => token.stopped,
       isCancelled: () => token.cancelled,
       // (told to stop, it only finishes)
-      onStage: live((next) => token.stopped || setStage(next)),
+      onStage: live((next) => {
+        if (!token.stopped) setStage(next)
+      }),
       onStarted: live(() => setRun({ start: Date.now(), budget })),
       onView: live(setView),
       onTried: live(setRecent),
     })
       .then(
         live(({ ended, ...found }) => {
+          endRun(ended === 'cancelled' ? 'stopped' : 'done')
           setView(found)
           setEnded(ended)
         })
       )
       .catch(
         live((e: unknown) => {
-          if (e instanceof NoFirstBuilds) setError(e.failure)
-          else if (!token.cancelled) {
-            console.error(e)
-            setError(runFailureOf(e))
-          }
+          const isKnown = e instanceof NoFirstBuilds
+          if (!isKnown && token.cancelled) return
+          const failure = isKnown ? e.failure : loggedFailure(e)
+          endRun('failed', whyOf(failure))
+          setError(failure)
         })
       )
+      .finally(() => endRun('stopped'))
       .finally(
         live(() => {
           setRun((r) => r && { ...r, end: Date.now() })

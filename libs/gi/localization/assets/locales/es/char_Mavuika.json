@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "Aumento de daño de Ataque Normal con pirociclo",
+  "flameCharged_dmgInc": "Aumento de daño de Ataque Cargado con pirociclo",
+  "flameBurst_dmgInc": "Aumento de daño de Ataque Cargado con pirociclo",
+  "burstCond": "Espíritu de lucha consumido",
+  "a4Cond": "Tiempo desde el uso de la Definitiva",
+  "c1Cond": "Tras obtener espíritu de lucha",
+  "c2RingCond": "En forma de aro incinerador",
+  "c2FlameCond": "En forma de pirociclo",
+  "flamestriderDmg": "Daño del pirociclo",
+  "c2Exception": "La reducción de DEF del enemigo no se aplica a los golpes del pirociclo ni de la Definitiva hasta la C6"
+}

@@ -1,22 +1,22 @@
 {
-  "name": "Geo Contract",
+  "name": "Goldbound Pact",
   "description": {},
-  "passiveName": "Geo Contract",
+  "passiveName": "To Still Wind and Waves",
   "passiveDescription": {
     "0": {
-      "0": "HP is increased by 16%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 0.7% increased DMG, up to 28%. This bonus is increased by 50% if the equipping character is from Liyue."
+      "0": "Max HP is increased by 16%. The equipping character gains Unshakeable Lodestar for 20s after they create a Shield: For every 1,000 Max HP the equipping character has, they and your active character (other than the equipper) deal 0.7% increased DMG, up to 28%. If the equipping character is from Liyue, both the DMG bonus and its cap are increased by 50%, and they regenerate 14 Energy upon gaining Unshakeable Lodestar up to once every 18s."
     },
     "1": {
-      "0": "HP is increased by 20%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 0.875% increased DMG, up to 35%. This bonus is increased by 50% if the equipping character is from Liyue."
+      "0": "Max HP is increased by 20%. The equipping character gains Unshakeable Lodestar for 20s after they create a Shield: For every 1,000 Max HP the equipping character has, they and your active character (other than the equipper) deal 0.9% increased DMG, up to 36%. If the equipping character is from Liyue, both the DMG bonus and its cap are increased by 50%, and they regenerate 15 Energy upon gaining Unshakeable Lodestar up to once every 18s."
     },
     "2": {
-      "0": "HP is increased by 24%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.05% increased DMG, up to 42%. This bonus is increased by 50% if the equipping character is from Liyue."
+      "0": "Max HP is increased by 24%. The equipping character gains Unshakeable Lodestar for 20s after they create a Shield: For every 1,000 Max HP the equipping character has, they and your active character (other than the equipper) deal 1.1% increased DMG, up to 44%. If the equipping character is from Liyue, both the DMG bonus and its cap are increased by 50%, and they regenerate 16 Energy upon gaining Unshakeable Lodestar up to once every 18s."
     },
     "3": {
-      "0": "HP is increased by 28%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.225% increased DMG, up to 49%. This bonus is increased by 50% if the equipping character is from Liyue."
+      "0": "Max HP is increased by 28%. The equipping character gains Unshakeable Lodestar for 20s after they create a Shield: For every 1,000 Max HP the equipping character has, they and your active character (other than the equipper) deal 1.3% increased DMG, up to 52%. If the equipping character is from Liyue, both the DMG bonus and its cap are increased by 50%, and they regenerate 17 Energy upon gaining Unshakeable Lodestar up to once every 18s."
     },
     "4": {
-      "0": "HP is increased by 32%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.4% increased DMG, up to 56%. This bonus is increased by 50% if the equipping character is from Liyue."
+      "0": "Max HP is increased by 32%. The equipping character gains Unshakeable Lodestar for 20s after they create a Shield: For every 1,000 Max HP the equipping character has, they and your active character (other than the equipper) deal 1.5% increased DMG, up to 60%. If the equipping character is from Liyue, both the DMG bonus and its cap are increased by 50%, and they regenerate 18 Energy upon gaining Unshakeable Lodestar up to once every 18s."
     }
   }
 }

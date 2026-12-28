@@ -6,8 +6,8 @@
     "三枚丹火印",
     "四枚丹火印"
   ],
-  "perSeal": "每枚丹火印",
-  "maxSeals": "最大数量的丹火印",
+  "perSeal": "（每枚丹火印）",
+  "maxSeals": "丹火印数量上限",
   "charged": {
     "0": "无丹火印伤害",
     "1": "一枚丹火印伤害",
@@ -16,18 +16,24 @@
     "4": "四枚丹火印伤害"
   },
   "burst": {
-    "grantMax": "赋予最大数量的丹火印"
+    "grantMax": "赋予数量达到上限的丹火印"
   },
   "passive1": {
-    "sealsConsumed": "每枚被重击消耗的丹火印"
+    "sealsConsumed": "重击消耗的丹火印"
   },
   "passive2": {
-    "key": "法兽灼眼伤害"
+    "key": "法兽灼眼伤害",
+    "probabilisticSuffix": "（已计入暴击率）"
   },
   "c1": {
-    "sealChargedStam_": "丹火印降低重击体力消耗"
+    "sealChargedStam_": "重击体力消耗降低"
   },
   "c6": {
-    "maxSealInc": "丹火印最大数量增加"
+    "maxSealInc": "丹火印数量上限提升"
+  },
+  "enlightened": {
+    "chargedMult": "重击伤害（占原本的比例）",
+    "sealedVerdict": "<strong>盖印论定</strong>（丹火印达到上限）",
+    "c6CritRatePerSeal": "每消耗一枚丹火印提升的重击暴击率"
   }
 }

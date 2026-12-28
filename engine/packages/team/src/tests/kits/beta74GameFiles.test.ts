@@ -102,6 +102,102 @@ describe('7.4 beta kits as the game files apply them', () => {
       ).toBeCloseTo(1.25, 9)
   })
 
+  it('7.3.52: what each Enlightened character gains on a hit of its own', () => {
+    const weapons: Partial<Record<CharacterKey, WeaponKey>> = {
+      Ganyu: 'AmosBow',
+      Keqing: 'MistsplitterReforged',
+      HuTao: 'StaffOfHoma',
+      Chongyun: 'WolfsGravestone',
+      Xiao: 'PrimordialJadeWingedSpear',
+      Shenhe: 'FavoniusLance',
+      Yelan: 'AquaSimulacra',
+      Rosaria: 'FavoniusLance',
+    }
+    /** `key` with a partner, both Enlightened; its hits without and with a switch of its own */
+    const pair = (
+      key: CharacterKey,
+      partner: CharacterKey,
+      cons: number,
+      others: CharacterKey[] = []
+    ) => {
+      const t = team(
+        [key, partner, ...others].map((k) => ({
+          key: k,
+          weapon: weapons[k]!,
+          cons: k === key ? cons : 0,
+        }))
+      )
+      const base = [st(key, 'lockEnlightened'), st(partner, 'lockEnlightened')]
+      return (path: string[], switches: ReturnType<typeof st>[] = []) =>
+        hit(t, key, path, [...base, ...switches])
+    }
+    const times = (
+      at: ReturnType<typeof pair>,
+      path: string[],
+      ...switches: ReturnType<typeof st>[]
+    ) => at(path, switches).dmg / at(path).dmg
+    const adds = (
+      at: ReturnType<typeof pair>,
+      stat: string,
+      ...switches: ReturnType<typeof st>[]
+    ) => at(['normal', '0'], switches).stat(stat) - at(['normal', '0']).stat(stat)
+
+    const keqing = pair('Keqing', 'Shenhe', 0)
+    const grand = st('Keqing', 'grandAccord')
+    expect(times(keqing, ['normal', '0'], grand)).toBeCloseTo(1.5, 9)
+    expect(times(keqing, ['charged', 'dmg1'], grand)).toBeCloseTo(1.5, 9)
+
+    // (against the same stance without Accord: her partner is not Enlightened)
+    const huTao = team([
+      { key: 'HuTao', weapon: 'StaffOfHoma' },
+      { key: 'Yelan', weapon: 'AquaSimulacra' },
+    ])
+    const stance = [
+      st('HuTao', 'lockEnlightened'),
+      st('HuTao', 'GuideToAfterlifeVoyage'),
+    ]
+    for (const [path, mult] of [
+      [['normal', '0'], 1.5],
+      [['charged', 'dmg'], 1.05],
+    ] as const)
+      expect(
+        hit(huTao, 'HuTao', [...path], [
+          ...stance,
+          st('Yelan', 'lockEnlightened'),
+        ]).dmg / hit(huTao, 'HuTao', [...path], stance).dmg
+      ).toBeCloseTo(mult, 9)
+
+    const bloom = (at: ReturnType<typeof pair>, name: string) =>
+      at(['lockedPassive', name]).dmg / at(['charged', 'frostflakeBloom']).dmg
+    expect(bloom(pair('Ganyu', 'Yelan', 0), 'lotusBloom')).toBeCloseTo(4, 9)
+    expect(bloom(pair('Ganyu', 'Shenhe', 0), 'codexBloom')).toBeCloseTo(3, 9)
+
+    const shenhe = (cons: number) => pair('Shenhe', 'Keqing', cons)
+    const press = st('Shenhe', 'asc4', 'press')
+    expect(adds(shenhe(0), 'skill_dmg_', press)).toBeCloseTo(0.35, 9)
+    expect(adds(shenhe(0), 'normal_dmg_', press)).toBeCloseTo(0.35, 9)
+    expect(adds(shenhe(2), 'skill_dmg_', press)).toBeCloseTo(0.8, 9)
+    expect(adds(shenhe(0), 'atk_', st('Shenhe', 'grandAccord'))).toBeCloseTo(
+      0.5,
+      9
+    )
+
+    expect(
+      adds(
+        pair('Chongyun', 'Shenhe', 0),
+        'skill_dmg_',
+        st('Chongyun', 'grandAccord')
+      )
+    ).toBeCloseTo(1, 9)
+
+    const xiao = pair('Xiao', 'Shenhe', 2)
+    expect(adds(xiao, 'atk_', st('Xiao', 'c1Feathered'))).toBeCloseTo(0.5, 9)
+    expect(adds(xiao, 'critDMG_', st('Xiao', 'c2CritStack', '3'))).toBeCloseTo(
+      1.2,
+      9
+    )
+  })
+
   it("Yanfei: Accord's 240% on A4's Blazing Eye hit as on her Charged Attacks", () => {
     const t = team([
       { key: 'Yanfei', weapon: 'LostPrayerToTheSacredWinds' },

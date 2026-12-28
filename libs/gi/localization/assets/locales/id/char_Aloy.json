@@ -2,8 +2,8 @@
   "skill": {
     "coil": "Coil",
     "rush": "Rushing Ice",
-    "rushState": "Selama kondisi Rushing Ice (1 lapis / dtk)"
+    "rushState": "Lama berada dalam status Rushing Ice"
   },
-  "a1CondName": "Saat Aloy menerima efek Coil dari <strong>Frozen Wilds</strong>",
-  "normCryoInfus": "<cryo>Normal Atk. Cryo Infusion</cryo>"
+  "a1CondName": "Setelah menerima efek Coil",
+  "normCryoInfus": "<cryo>Cryo Infusion Normal Att.</cryo>"
 }

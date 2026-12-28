@@ -1,6 +1,6 @@
 {
-  "c1": "After defeating an enemy affected by <strong>Aurous Blaze</strong>",
-  "c2": "After dealing CRIT <pyro>Pyro DMG</pyro>",
-  "normPyroInfus": "<pyro>Normal Att. Pyro Infusion</pyro>",
-  "c6Key_": "Blazing Arrow Mult."
+  "c1": "擊敗處於<strong>琉金火光</strong>影響下的敵人後",
+  "c2": "造成<pyro>火元素暴擊傷害</pyro>後",
+  "normPyroInfus": "<pyro>普通攻擊火元素附魔</pyro>",
+  "c6Key_": "熾焰箭倍率"
 }

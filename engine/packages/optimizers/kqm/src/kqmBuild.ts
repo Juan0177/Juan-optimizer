@@ -18,7 +18,12 @@ import {
   tapeFormulaIR,
   withStatOutput,
 } from '@genshin-optimizer/gi/solver'
-import { collectTerms, mergeIdentical, prod } from '@genshin-optimizer/gi/wr'
+import {
+  collectTerms,
+  mergeIdentical,
+  prod,
+  statFilterMinimum,
+} from '@genshin-optimizer/gi/wr'
 import { kqmBuffKeep, kqmProblemAttacks } from './kqmTeam'
 
 /** What a KQM problem is built from: a member's artifacts variable, the rest of the team fixed */
@@ -66,7 +71,9 @@ export function withErRequired(
       ck,
       Object.entries(filters ?? {}).flatMap(([path, settings]) =>
         isErFilter(path)
-          ? settings.filter((s) => !s.disabled).map((s) => s.value / 100)
+          ? settings
+              .filter((s) => !s.disabled)
+              .map((s) => statFilterMinimum(s.value, '%'))
           : []
       ),
     ])

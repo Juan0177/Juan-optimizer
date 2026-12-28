@@ -4,6 +4,7 @@ import { RESIN_RECH_MS } from '@genshin-optimizer/gi/consts'
 import type { TimeZoneKey } from '@genshin-optimizer/gi/db'
 import { timeZones } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { dateLocale } from '@genshin-optimizer/gi/i18n'
 import { Box, ToggleButton, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { clock, serverClock } from './clocks'
@@ -51,10 +52,12 @@ export default function TeyvatTime() {
           }}
         >
           {/* juanlab: ora e data nella lingua scelta nel sito */}
-          {time.toLocaleTimeString(i18n.language, { timeZone: 'UTC' })}
+          {time.toLocaleTimeString(dateLocale(i18n.language), {
+            timeZone: 'UTC',
+          })}
         </Typography>
         <Typography sx={{ mt: 0.5, fontSize: 14, color: 'text.secondary' }}>
-          {time.toLocaleDateString(i18n.language, {
+          {time.toLocaleDateString(dateLocale(i18n.language), {
             timeZone: 'UTC',
             weekday: 'long',
             day: 'numeric',

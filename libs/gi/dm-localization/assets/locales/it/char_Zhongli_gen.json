@@ -71,6 +71,33 @@
       "18": "<br/>",
       "19": "<i>Un vero maestro della pietra sa incidere la giada e plasmare l'oro.</i>"
     },
+    "upgradedDescription": {
+      "0": "Ogni montagna, roccia e centimetro di terra trabocca del potere di Geo, ma coloro che sanno brandire liberamente questo potere sono molto rari.",
+      "1": "<br/>",
+      "2": "<strong>Pressione</strong>",
+      "3": "Comanda il potere della terra per creare una Stele di pietra.",
+      "4": "<br/>",
+      "5": "<strong>Pressione prolungata</strong>",
+      "6": "La vicina energia di Geo esplode, causando i seguenti effetti:",
+      "7": [
+        " crea una Stele di pietra;",
+        " crea uno Scudo di giada. L'assorbimento DAN dello scudo varia in base ai PS max di Zhongli;",
+        " infligge <geo>DAN da Geo ad area</geo>;",
+        " se ci sono avversari vicini con l'<geo>elemento Geo</geo>, assorbirà una quantità ingente di <geo>elemento Geo</geo> da un massimo di 2 di questi bersagli. Questo effetto non infligge DAN."
+      ],
+      "8": "<br/>",
+      "9": "<strong>Stele di pietra</strong>",
+      "10": "Quando viene creata, infligge <geo>DAN da Geo ad area</geo>.",
+      "11": "Inoltre, crea una risonanza a intermittenza con altri <geo>costrutti di Geo</geo> nelle vicinanze, infliggendo <geo>DAN da Geo</geo> agli avversari vicini.",
+      "12": "La Stele di pietra è considerata un <geo>costrutto di Geo</geo> che si può sia scalare che usare per bloccare gli attacchi.",
+      "13": "In un dato momento, può esistere inizialmente una sola Stele creata da Zhongli in persona.",
+      "14": "<br/>",
+      "15": "<strong>Scudo di giada</strong>",
+      "16": "Possiede un 150% di assorbimento DAN contro tutti i DAN fisici ed elementali.",
+      "17": "I personaggi protetti dallo Scudo di giada riducono di un 20% la RES elementale e la RES fisica degli avversari in una piccola area d'effetto. Questo effetto non è cumulabile.",
+      "18": "<br/>",
+      "19": "<i>Un vero maestro della pietra sa incidere la giada e plasmare l'oro.</i>"
+    },
     "skillParams": {
       "0": "DAN da Stele di pietra/risonanza",
       "1": "TdR pressione",
@@ -157,18 +184,18 @@
   "lockedPassive": {
     "name": "Illuminazione: Empireo",
     "description": {
-      "0": "Zhongli viene considerato un personaggio con attributo sia <strong>Yang</strong> che <strong>Ying</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Superare sé stessi\"</strong>.",
+      "0": "Zhongli viene considerato un personaggio con attributo sia <strong>Yang</strong> che <strong>Yin</strong> dopo aver completato <strong>Annali dell'Illuminazione: Superare sé stessi</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: tutte le <strong>Stele di pietra</strong> create da Zhongli vengono potenziate.",
-      "3": "Quando una Stele di pietra viene distrutta da un avversario, in quel punto viene creata una Stele di pietra: Affioramento.",
-      "4": "Una <strong>Stele di pietra: Affioramento</strong> non è considerata un <geo>Costrutto di Geo</geo> e, inoltre, condivide le seguenti caratteristiche con le Stele di pietra:",
-      "5": [
-        " i personaggi attivi nelle vicinanze di una Stele di pietra ottengono l'effetto <strong>Unità litica</strong>;",
-        " quando la Stele di pietra entra in risonanza, i personaggi affetti da <strong>Unità litica</strong> attivano una speciale <strong>Risonanza empirea</strong> una volta, infliggendo agli avversari vicini DAN da Geo ad area pari a un 25,9% dei PS max di Zhongli. Questo effetto può attivarsi una volta ogni 1,8 s. Quando gli attacchi della <strong>Risonanza empirea</strong> colpiscono un avversario, ne riducono anche la RES a tutti gli elementi e la RES fisica di uno 0,25% ogni 1.000 punti dei PS max di Zhongli (fino a un massimo di un 10%) per 6 s."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando nel gruppo ci sono 1/2/3 personaggi di Liyue (oltre a Zhongli), i DAN inflitti da <strong>Pioggia meteoritica</strong> aumentano rispettivamente di un 49%/59%/69% dei PS max di Zhongli. Inoltre, quando Pioggia meteoritica precipita, nel punto in cui atterra si crea una <strong>Stele di pietra</strong>.",
+      "3": "Tutte le <strong>Stele di pietra</strong> create da Zhongli vengono potenziate.",
+      "4": "Quando una Stele di pietra viene distrutta da un avversario, in quel punto viene creata una Stele di pietra: Affioramento.",
+      "5": "Una <strong>Stele di pietra: Affioramento</strong> non è considerata un <geo>Costrutto di Geo</geo>. Inoltre, condivide le stesse caratteristiche delle Stele di pietra.",
+      "6": [
+        " I personaggi attivi nelle vicinanze di una Stele di pietra ottengono l'effetto <strong>Unità litica</strong>.",
+        " Quando la Stele di pietra entra in risonanza, i personaggi affetti da <strong>Unità litica</strong> attivano una speciale <strong>Risonanza empirea</strong> una volta, infliggendo agli avversari vicini <geo>DAN da Geo ad area</geo> pari a un 25,9% dei PS max di Zhongli. Questo effetto può attivarsi una volta ogni 1,8 s. Quando gli attacchi della <strong>Risonanza empirea</strong> colpiscono un avversario, ne riducono anche la RES a tutti gli elementi e la RES fisica di uno 0,5% ogni 1.000 punti dei PS max di Zhongli (fino a un massimo di un 17,5%) per 6 s."
       ],
-      "6": "<br/>",
-      "7": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>",
-      "8": "L'efficacia dello scudo dei personaggi affetti da <strong>Unità litica</strong> aumenta di un 25%."
+      "7": "<br/>",
+      "8": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: i PS max di Zhongli e di tutti gli altri personaggi con attributo Illuminazione nel gruppo aumentano di un 25%."
     }
   },
   "constellation1": {
@@ -177,8 +204,9 @@
       "0": "Aumenta a 2 il numero massimo di Stele di pietra create da <strong>Dominus lapidis</strong> che possono esistere contemporaneamente."
     },
     "upgradedDescription": {
-      "0": "Possono esistere contemporaneamente fino a 2 Stele di pietra create da <strong>Dominus lapidis</strong>. Aumenta di 1 il numero di cariche dell'abilità elementale.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: Quando i personaggi affetti da <strong>Unità litica</strong> sono sotto l'effetto di 2 <strong>Stele di pietra</strong>, la <strong>Risonanza empirea</strong> infligge un 130% dei DAN originali."
+      "0": "Possono esistere contemporaneamente fino a 2 Stele di pietra create dall'abilità elementale <strong>Dominus lapidis</strong>.",
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando l'effetto <strong>Unità litica</strong> è attivo su un personaggio e quest'ultimo è affetto da 2 o più <strong>Stele di pietra</strong>, la <strong>Risonanza empirea</strong> infligge un 139% dei DAN originali."
     }
   },
   "constellation2": {
@@ -188,7 +216,8 @@
     },
     "upgradedDescription": {
       "0": "Quando <strong>Pioggia meteoritica</strong> colpisce, conferisce uno Scudo di giada ai personaggi attivi nelle vicinanze.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: i personaggi protetti dagli Scudi di giada infliggono un 50% di DAN in più agli avversari."
+      "1": "<br/>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando <strong>Pioggia meteoritica</strong> colpisce, viene creata una <strong>Stele di pietra</strong> aggiuntiva. Mentre l'effetto <strong>Unità litica</strong> è attivo, Zhongli e gli altri personaggi affetti da suddetto effetto infliggono un 50% di DAN in più agli avversari."
     }
   },
   "constellation3": {
@@ -222,9 +251,11 @@
       "1": "Non è possibile rigenerare più di un 8% dei PS max alla volta."
     },
     "upgradedDescription": {
-      "0": "Quando gli Scudi di giada subiscono DAN, ripristinano i PS del personaggio attivo di una quantità pari a un 40% dei DAN inflitti.",
+      "0": "Quando uno Scudo di giada subisce DAN, ripristina i PS del personaggio attivo di una quantità pari a un 40% dei DAN inflitti.",
       "1": "Una singola iterazione di guarigione non può ripristinare più di un 8% dei PS max del personaggio.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando una Stele di pietra entra in risonanza, i personaggi affetti da <strong>Unità litica</strong> ottengono l'effetto <strong>Cieli sfolgoranti</strong>: la volta successiva che colpiscono un avversario, questo effetto viene consumato per evocare una lancia di pietra cadente che infligge <strong>DAN da Geo ad area</strong> pari a un 59% dei PS di Zhongli. Può attivarsi una volta ogni 3,8 s."
+      "2": "<br/>",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: l'effetto della costellazione <strong>Pietra, culla della giada</strong> viene potenziato. Mentre l'effetto <strong>Unità litica</strong> è attivo, Zhongli e gli altri personaggi affetti da suddetto effetto infliggono un 50% di DAN in più agli avversari, e ottengono un 80% di DAN da CRIT.",
+      "4": "Quando una Stele di pietra entra in risonanza, i personaggi affetti da <strong>Unità litica</strong> ottengono l'effetto <strong>Cieli sfolgoranti</strong>: la volta successiva che colpiscono un avversario, questo effetto viene consumato per evocare una lancia di pietra che precipita a terra e che infligge <strong>DAN da Geo ad area</strong> pari a un 59% dei PS di Zhongli. Quest'effetto può essere ottenuto una volta ogni 3,8 s."
     }
   }
 }

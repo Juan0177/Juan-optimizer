@@ -45,6 +45,7 @@ import {
   teamRowHeight,
   useMoveMembers,
 } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import AddIcon from '@mui/icons-material/Add'
 import CallSplitRoundedIcon from '@mui/icons-material/CallSplitRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
@@ -177,6 +178,7 @@ export default function PageTeams() {
     try {
       const imported = database.teams.import(dataObj)
       if (imported) {
+        countUse('team-import')
         setData('')
         onHideImport()
         navigate(imported)
@@ -272,7 +274,8 @@ export default function PageTeams() {
   }
   const firstOpen = groups.findIndex(({ key }) => !isClosed(key))
   const filteredTeamIds = useMemo(() => lists.flat(), [lists])
-  const chooseSort = (chosen: TeamSortKey) =>
+  const chooseSort = (chosen: TeamSortKey) => {
+    countUse('team-sort')
     database.displayTeam.set({
       sortType: chosen,
       // the player's own order starts as the one the list had
@@ -286,6 +289,7 @@ export default function PageTeams() {
           ),
         }),
     })
+  }
   const ownOrder = sortType === 'custom'
   /** Said once a team is moved, for who can't see it */
   const [moved, setMoved] = useState('')
@@ -441,11 +445,12 @@ export default function PageTeams() {
                 <ViewToggle
                   label={t('page_teams:toolbar.group', 'Group by on-field DPS')}
                   on={groupByOnField}
-                  onClick={() =>
+                  onClick={() => {
+                    if (!groupByOnField) countUse('team-groups')
                     database.displayTeam.set({
                       groupByOnField: !groupByOnField,
                     })
-                  }
+                  }}
                 >
                   <PersonIcon />
                 </ViewToggle>
@@ -493,14 +498,15 @@ export default function PageTeams() {
           newTeam
           show={adding}
           onHide={onAddClose}
-          onSelect={(chosen) =>
+          onSelect={(chosen) => {
+            countUse('team-new')
             openTeam(
               newTeamOf(
                 database,
                 chosen.flatMap((key) => key || [])
               )
             )
-          }
+          }}
           loadoutData={NO_MEMBERS}
         />
       </Suspense>

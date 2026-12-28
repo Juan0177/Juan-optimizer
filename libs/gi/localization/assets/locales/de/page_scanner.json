@@ -1,27 +1,44 @@
 {
-  "intro": "<0>Scanner</0><1>Scanner sind Tools welche spielbezogene Daten aus Screenshots oder direkt aus dem Spiel auslesen können.</1><2>Unten sind mehrere Scanner aufgelistet welche mit Stellar Optimizer getestet wurden.</2><3>Um die exportierte Datei hochzuladen, gehe auf die Seite <1>Einstellungen</1> und lade dort deine Datei in der Sektion <strong>Datenbank Hochladen</strong> hoch.</3>",
-  "ik": {
-    "title": "Inventory Kamera",
-    "p1": "Diese Anwendung kann alle Charaktere, Waffen und Artefakte auf deinem Account einscannen. Folge den Anweisungen im Programm um alles richtig einzustellen. "
-  },
-  "as": {
-    "title": "AdeptiScanner",
-    "p1": "Scannt alle Artefakte und Waffen in deinem Inventar. Hat einen manuellen Scanmodus und kann zudem Daten von <1>Enka.Network</1> importieren."
-  },
-  "goodeng": "Diese Anwendung kann nur scannen, wenn das Spiel auf Englisch gestellt ist und exportiert Ergebnisse im <1>GOOD</1> Format.",
+  "intro": "<0>Scanner</0><1>Scanner sind Genshin-Tools, die Spieldaten automatisch aus Screenshots oder direkt aus dem Spiel auslesen.</1><2>Hier sind einige Scanner, die mit Stellar Optimizer getestet wurden.</2><3>Um die exportierte Datei hochzuladen, geh auf die Seite <1>Einstellungen</1> und lade sie im Abschnitt <strong>Datenbank hochladen</strong> hoch.</3>",
+  "tosWarn": "Wie bei allen Tools, die indirekt mit dem Spiel zusammenarbeiten, ist ihre Nutzung zwar praktisch nicht erkennbar, <1>ein Risiko kann aber trotzdem bestehen.</1> Nutzung auf eigene Gefahr.",
+  "tosStrongWarn": "Scanner, die Netzwerkpakete mitlesen, <1>können bei der Nutzung ein Risiko darstellen.</1> Nutzung auf eigene Gefahr.",
+  "addlArtiText": "Kann auch nicht aktivierte Substats und, wo möglich, die Zahl der Rolls scannen",
   "tags": {
     "pc": "PC",
     "mobile": "Handy",
     "ps": "PlayStation",
+    "gameMani": "Automatische Steuerung",
     "materials": "Materialien",
-    "characters": "Charaktere",
+    "characters": "Figuren",
     "weapons": "Waffen",
-    "achievements": "Errungenschaften"
+    "achievements": "Errungenschaften",
+    "packetCap": "Netzwerkpakete",
+    "addlArti": "Zusätzliche Artefaktdetails"
   },
   "nb": {
     "title": "Artiscan",
-    "p1": "Dieser Browser-basierte Scanner kann entweder dein Spielefenster erfassen und scannen, oder eine Bildschirmaufnahme (Foto/Video) scannen. Die Bildschirmaufnahme kann im Vollbild aufgenommen sein und muss nicht zugeschnitten werden.",
-    "p2": "Handy/PlayStation Spieler können Artefakte nur per Screenshot oder Videoaufnahme scannen."
+    "p1": "Dieser OCR-Scanner im Browser kann dein Spielfenster erfassen oder aus einem Screenshot oder Video scannen. Die Aufnahme kann im Vollbild sein und muss nicht zugeschnitten werden.",
+    "p2": "Auf Handy/PlayStation geht das Scannen nur mit Screenshots oder Videos.",
+    "p3": "Bei diesem Scanner wechselst du selbst von Artefakt zu Artefakt."
   },
-  "seelieme": "Diese Anwendung kann auch Materialien für <1>Seelie.me</1> einscannen."
+  "ik": {
+    "title": "Inventory Kamera",
+    "p1": "Scannt per OCR alle Figuren, Waffen, Artefakte und Materialien in deinem Inventar."
+  },
+  "is": {
+    "title": "Irminsul",
+    "p1": "Liest Netzwerkpakete mit, um alle Figuren, Waffen, Artefakte und Materialien in deinem Inventar zu scannen.",
+    "p2": "Diese App kann auch Errungenschaften für <1>Paimon.moe</1> und <3>Seelie.me</3> scannen."
+  },
+  "as": {
+    "title": "AdeptiScanner",
+    "p1": "Scannt per OCR alle Artefakte und Waffen in deinem Inventar. Hat einen manuellen Scanmodus und kann auch Figurendaten von <1>Enka.Network</1> importieren."
+  },
+  "goodeng": "Diese App scannt nur auf Englisch und exportiert ins Format <1>GOOD</1>.",
+  "good": "Diese App exportiert ins Format <1>GOOD</1>.",
+  "seelieme": "Diese App kann auch Materialien für <1>Seelie.me</1> scannen",
+  "download": "Herunterladen",
+  "open": "Öffnen",
+  "upload": "Scan hochladen",
+  "video": "So benutzt du ihn (Video)"
 }

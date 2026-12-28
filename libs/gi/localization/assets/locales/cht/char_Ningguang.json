@@ -1,8 +1,8 @@
 {
-  "aoeGems": "Gems do AoE Geo DMG",
-  "starJadeStaminaCost": "50; With Star Jade: 0",
-  "skillReset": "Resets CD on shatter, every 6s",
-  "a4toggle": "After passing through Jade Screen",
-  "c4toggle": "Within 10m of Jade Screen",
-  "c6bonus": "Star Jade gained"
+  "aoeGems": "普通攻擊造成範圍傷害",
+  "starJadeStaminaCost": "凝光擁有星璇時，重擊不消耗體力",
+  "skillReset": "破碎時重置冷卻時間，每 6 秒一次",
+  "a4toggle": "穿過璇璣屏後",
+  "c4toggle": "位於璇璣屏 10 公尺內",
+  "c6bonus": "獲得的星璇"
 }

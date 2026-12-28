@@ -1,5 +1,21 @@
 {
   "burst": {
-    "inBurst": "<strong>Geistervertreibung</strong> aktiv"
+    "lifeDrain_": "LP-Verlust",
+    "currentHPPerSec": "(aktuelle LP/s)",
+    "incJump": "Stark erhöhte Sprunghöhe",
+    "inBurst": "<strong>Geistervertreibung</strong> aktiv",
+    "stack": "Zeit in <strong>Geistervertreibung</strong>"
+  },
+  "skillStack": "Vorherige Einsätze von <strong>Doppeltes Windrad</strong>",
+  "enlightened": {
+    "a1HitStack": "Treffer von Fall oder Fähigkeit in <strong>Geistervertreibung</strong>",
+    "impactMult": "SCH beim Aufkommen (vom ursprünglichen)",
+    "featheredDmg": "SCH von „Schwungfeder“",
+    "featheredStacks": "Max. Stapelungen „Schwungfeder“",
+    "grandAccordEnergy": "Wiederhergestellte Energie (einmal pro Kampf)",
+    "c1Energy": "Wiederhergestellte Energie beim Verbrauchen von „Schwungfeder“",
+    "c2Cond": "Wie oft er auf dem Feld LP verlor",
+    "c6FeatheredDmg": "Zusätzlicher SCH von „Schwungfeder“ (pro verbrauchter Stapelung)",
+    "c1Feathered": "Nach Erhalt von <strong>„Schwungfeder“</strong>"
   }
 }

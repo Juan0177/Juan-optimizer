@@ -1,6 +1,14 @@
 {
+  "soulCompanion": {
+    "1": "DMG Soul Companion Tahap 1",
+    "2": "DMG Soul Companion Tahap 2",
+    "3": "DMG Soul Companion Tahap 3",
+    "4": "DMG Soul Companion Tahap 4"
+  },
   "electroSigil": "Electro Sigil",
-  "electroSigilAbsorbed": "Regenerasi Energi jika Elektro Sigil dibersihkan",
+  "electroSigilAbsorbed": "Energy yang Dipulihkan jika Electro Sigil Dihapus",
   "opHitWithClawAndThunder": "Musuh terkena <strong>Claw and Thunder</strong> (Tekan)",
-  "electroSigilPerProc": "Electro Sigils per Proc"
+  "electroSigilPerProc": "Electro Sigil per Pemicuan",
+  "wolf_dmgInc": "Peningkatan DMG Tambahan <strong>The Wolf Within</strong>",
+  "c6LockCond": "Setelah mengonsumsi Electro Sigil"
 }

@@ -11,7 +11,11 @@ const KEEP_LOCAL_KEYS = new Set([
   'GONewTabDetection',
   'i18nextLng',
   'stellar-notrack',
+  'stellar-usage',
+  'stellar-usage-url',
   'GOGettingStartedHidden',
+  'GOEnkaUid',
+  'artifactSetOrder',
   'go_opt_gpu',
   'snow_effect_enabled',
   'snow_intensity',
@@ -19,6 +23,11 @@ const KEEP_LOCAL_KEYS = new Set([
   // (its key before v1.120: read once more)
   'share_sheet_theme',
   'timeline_energy',
+  'timeline_groups',
+  'timeline_open_learned',
+  'kqm_talents_last',
+  'kqm_share_tip_seen',
+  'kqmVersionSearchSeconds',
   'notice_timed_er',
   'num_opt_workers',
   // (i18next's check that localStorage works: written and removed at once)
@@ -27,10 +36,12 @@ const KEEP_LOCAL_KEYS = new Set([
 const KEEP_LOCAL_PREFIXES = [
   'infoShown_',
   'go_tcFrom_',
+  'gi.characterPicker.',
+  'kqmRunning:',
   'teamOptRotation',
   'teamOpt.',
 ]
-const KEEP_LOCAL_SUFFIXES = ['_filtersOpen']
+const KEEP_LOCAL_SUFFIXES = ['_filtersOpen', '_moreFilters']
 
 export function keepLocal(key: string) {
   return (

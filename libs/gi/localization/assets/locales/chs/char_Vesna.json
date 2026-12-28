@@ -1,0 +1,8 @@
+{
+  "skillArmedCond": "处于<strong>巡风列装</strong>模式下",
+  "a1StacksCond": "<strong>整肃</strong>层数",
+  "spiritMult_": "<strong>灵剑</strong>伤害倍率",
+  "transposeDmg": "翔风剑·变移伤害",
+  "transposeSwordDmg": "翔风剑·变移灵剑伤害",
+  "transposeSwordStellarswirlDmg": "翔风剑·变移灵剑星扩散伤害"
+}

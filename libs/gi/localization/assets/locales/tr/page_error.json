@@ -1,0 +1,44 @@
+{
+  "title": "Beklenmeyen bir hata oluştu",
+  "p1.1": "Stellar Optimizer beklenmeyen bir hatayla karşılaştı. Bu büyük olasılıkla bizim hatamız; sana yardım edebilmemiz için lütfen bize yardım et!",
+  "p1.2": "Sorunu çözmek için deneyebileceklerin:",
+  "fixes": {
+    "1": "Sayfayı yenile",
+    "2": "Tarayıcı uzantılarını kapat ve sayfayı yeniden yükle",
+    "3": "Veritabanlarını aşağıdan indir ve dosyaları sakla. Sonra tüm verileri sil ve onları yeniden yükle"
+  },
+  "p2": "Yukarıdakileri yaptıysan ve yine de buraya geldiysen lütfen GitHub Issues sayfamıza veya Discord’umuzdaki Bug Reports kanalına bir rapor gönder",
+  "report": {
+    "1": "Veritabanlarını aşağıdan indir",
+    "2": "Aşağıdaki kutudan rapor metnini kopyala",
+    "3": "GitHub’da bildirmek için <1>buraya</1> tıkla. Metni açıklamaya yapıştır, hatayı yeniden oluşturma adımlarını doldur ve JSON dosyalarını ekle (adlarını “.txt” ile bitecek şekilde değiştirmen gerekebilir)",
+    "4": "Ya da Discord’da bildirmek için <1>buraya</1> tıkla. #🐛bug-reports kanalını aç, yeni bir başlık oluştur ve metni mesaj kutusuna yapıştır. Hatayı yeniden oluşturma adımlarını doldur ve JSON dosyalarını yükle."
+  },
+  "refresh": "Sayfayı yeniden yükle",
+  "caption": "Sorunu araştıran mühendislerimizin canlı görüntüsü",
+  "confirmNuke": "Tüm veriler silinsin mi? Bu geri alınamaz",
+  "finishNuke": "Tüm veriler silindi. Sayfa yenileniyor.",
+  "nuke": "Tüm verileri sil",
+  "crash": {
+    "again": "Tekrar tekrar oluyorsa",
+    "body": "Devam etmek için sayfayı yeniden yükle. Verilerin bu tarayıcıda kayıtlı kalır.",
+    "copied": "Kopyalandı",
+    "copy": "Kopyala",
+    "deleteDetail": "Dört veritabanının hepsi ve bu tarayıcının ayarları silinir. Bir kopya saklamak için önce veritabanlarını indir.",
+    "details": "Hata ayrıntıları",
+    "home": "Ana sayfayı aç",
+    "update": "Bunu zaten düzeltmiş olabilecek daha yeni bir sürüm çıktı. Verilerin bu tarayıcıda kayıtlı kalır.",
+    "updateButton": "Güncelle ve yeniden yükle"
+  },
+  "crashReport": {
+    "contact": "Yanıt için Discord adı (isteğe bağlı)",
+    "doing": "Bu olduğunda ne yapıyordun? (isteğe bağlı)",
+    "error": "Gönderilemedi. Bağlantını kontrol edip yeniden dene.",
+    "limited": "Şimdilik çok fazla rapor var: daha sonra dene.",
+    "send": "Rapor gönder",
+    "sending": "Gönderiliyor…",
+    "sent": "Gönderildi. Teşekkürler, bunun çok yardımı oluyor.",
+    "title": "Bunu geliştiriciye gönder",
+    "what": "Hatayı, bu sayfanın ayrıntılarını, son birkaç tıklamanı ve kayıtlı verilerinin bir kopyasını gönderir; bunları yalnızca sitenin geliştiricisi okuyabilir."
+  }
+}

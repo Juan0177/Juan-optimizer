@@ -1,8 +1,44 @@
 {
+  "title": "Ein unerwarteter Fehler ist aufgetreten",
+  "p1.1": "In Stellar Optimizer ist ein unerwarteter Fehler aufgetreten. Wahrscheinlich liegt es an uns, also hilf uns bitte, dir zu helfen!",
+  "p1.2": "Das kannst du versuchen, um das Problem zu beheben:",
   "fixes": {
-    "1": "Seite neu laden"
+    "1": "Seite neu laden",
+    "2": "Schalte Browser-Erweiterungen aus und lade neu",
+    "3": "Lade unten deine Datenbanken herunter und behalte die Dateien. Lösche dann alle Daten und lade sie wieder hoch"
   },
-  "refresh": "Seite neu Laden",
-  "confirmNuke": "Bist du sicher, dass du ALLE Stellar Optimizer Daten löschen willst? Dies ist unumkehrbar!",
-  "nuke": "ALLE Stellar Optimizer Daten löschen"
+  "p2": "Wenn du all das getan hast und trotzdem wieder hier landest, melde das Problem bitte auf unserer Issues-Seite bei GitHub oder im Kanal für Fehlerberichte in unserem Discord",
+  "report": {
+    "1": "Lade unten deine Datenbank(en) herunter",
+    "2": "Kopiere den Berichtstext aus dem Feld unten",
+    "3": "Klicke <1>hier</1>, um es auf GitHub zu melden. Füge den Text in die Beschreibung ein, trag die Schritte zum Nachstellen ein und häng deine JSON-Dateien an (vielleicht musst du sie so umbenennen, dass sie auf „.txt“ enden)",
+    "4": "Oder klicke <1>hier</1>, um es auf Discord zu melden. Öffne den Kanal #🐛bug-reports, erstelle einen neuen Thread und füge den Text ins Nachrichtenfeld ein. Trag die Schritte zum Nachstellen ein und lade deine JSON-Dateien hoch."
+  },
+  "refresh": "Seite neu laden",
+  "caption": "Liveaufnahme unserer Techniker bei der Untersuchung des Problems",
+  "confirmNuke": "Alle Daten löschen? Das lässt sich nicht rückgängig machen",
+  "finishNuke": "Alle Daten gelöscht. Die Seite wird neu geladen.",
+  "nuke": "Alle Daten löschen",
+  "crash": {
+    "again": "Wenn es weiter passiert",
+    "body": "Lade die Seite neu, um weiterzumachen. Deine Daten bleiben in diesem Browser gespeichert.",
+    "copied": "Kopiert",
+    "copy": "Kopieren",
+    "deleteDetail": "Alle vier Datenbanken und die Einstellungen dieses Browsers werden gelöscht. Lade die Datenbanken vorher herunter, um eine Kopie zu behalten.",
+    "details": "Fehlerdetails",
+    "home": "Startseite öffnen",
+    "update": "Es gibt eine neuere Version, die das vielleicht schon behebt. Deine Daten bleiben in diesem Browser gespeichert.",
+    "updateButton": "Aktualisieren und neu laden"
+  },
+  "crashReport": {
+    "contact": "Discord-Name für eine Antwort (freiwillig)",
+    "doing": "Was hast du gerade gemacht, als es passierte? (freiwillig)",
+    "error": "Senden fehlgeschlagen. Prüfe die Verbindung und versuch es noch einmal.",
+    "limited": "Gerade zu viele Berichte: Versuch es später.",
+    "send": "Bericht senden",
+    "sending": "Wird gesendet…",
+    "sent": "Gesendet. Danke, das hilft sehr.",
+    "title": "An den Entwickler senden",
+    "what": "Gesendet werden der Fehler, Angaben zu dieser Seite, deine letzten Klicks und eine Kopie deiner gespeicherten Daten, die nur der Entwickler der Seite lesen kann."
+  }
 }

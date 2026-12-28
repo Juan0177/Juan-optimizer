@@ -1,0 +1,19 @@
+{
+  "captureBlackDmg": "Siyah Taş olan düşmana Ele Geçirme Hasarı",
+  "stonesPerCapture": "Ele Geçirme başına Beyaz Taş",
+  "a1DmgCond": "Hassas Öngörü: Hasar kademesi",
+  "a1CritRateCond": "Hassas Öngörü: Kritik Oranı kademesi",
+  "a1EnerRechCond": "Hassas Öngörü: Enerji Yüklemesi kademesi",
+  "a1AvgCond": "Hassas Öngörü: düşürülen Beyaz Taş (ortalama)",
+  "a1Stone_one": "{{count}} taş",
+  "a1Stone_other": "{{count}} taş",
+  "a4DmgInc": "Element Patlamasından sonraki ilk Ele Geçirme: Hasar artışı",
+  "a4CaptureDmg": "Element Patlamasından sonra Ele Geçirme Hasarı",
+  "a4CaptureBlackDmg": "Element Patlamasından sonra, Siyah Taş olan düşmana Ele Geçirme Hasarı",
+  "a1MaxStacks": "Her Hassas Öngörü güçlendirmesinin maksimum kademesi",
+  "grandAccordShare": "Büyük Mutabakat: diğer Aydınlanmış üyeler Hassas Öngörü güçlendirmelerinden bu payı alır",
+  "c1Duration": "Oyun Tahtası süre uzatması",
+  "c1Interval": "Ek Beyaz Taş aralığı",
+  "c2Cond": "Mevcut Oyun Tahtasında tetiklenen Ele Geçirmeler",
+  "c2CaptureDmg": "Ele Geçirme Hasarı Bonusu"
+}

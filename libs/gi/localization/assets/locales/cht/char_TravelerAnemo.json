@@ -1,9 +1,9 @@
 {
-  "p1": "Wind Blade DMG",
-  "c6": "Enemy's been hit by <strong>Gust Surge</strong>",
-  "c4": "Reduces DMG taken while casting",
-  "initialEleDmg": "Initial Cutting Absorption DMG",
-  "maxEleDmg": "Max Cutting Absorption DMG",
-  "stormEleDmg": "Initial Storm Absorption DMG",
-  "stormEleMaxDmg": "Max Storm Absorption DMG"
+  "p1": "風刃傷害",
+  "c4": "施放期間傷害減免",
+  "c6": "敵人已被<strong>風息激盪</strong>命中",
+  "initialEleDmg": "初始切割元素轉化傷害",
+  "maxEleDmg": "最大切割元素轉化傷害",
+  "stormEleDmg": "初始爆風元素轉化傷害",
+  "stormEleMaxDmg": "最大爆風元素轉化傷害"
 }

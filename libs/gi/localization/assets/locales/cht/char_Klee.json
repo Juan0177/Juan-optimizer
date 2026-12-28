@@ -1,6 +1,12 @@
 {
-  "a1CondName": "Carrying an Explosive Spark",
-  "a1CondName2": "Next Charged Attack costs no Stamina",
-  "c2CondName": "Opponent's been hit by <strong>Jumpty Dumpty</strong>'s mines",
-  "c6CondName": "After Sparks 'n' Splash is used"
+  "boomDmg": "砰砰轟擊傷害",
+  "boomStam": "砰砰轟擊體力消耗",
+  "boom_dmg_": "砰砰轟擊傷害加成",
+  "boom_mult_": "砰砰轟擊倍率",
+  "lockedCond": "持有的轟轟勳章",
+  "c1Cond": "召喚火花後",
+  "c2CondName": "敵人已被<strong>蹦蹦炸彈</strong>的詭雷命中",
+  "c6CondName": "施放轟轟火花後",
+  "a1CondName": "持有爆裂火花",
+  "a1CondName2": "下一次重擊不消耗體力。"
 }

@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "任務のボーナス",
+  "bonusCanned": "魔神任務「Ever So Close」で「活性化済み・缶詰知識」を使用した後",
+  "bonusSkirk1": "スカークの伝説任務で、特別訓練のステップ2をクリアした後",
+  "bonusSkirk2": "スカークの伝説任務で、特別訓練のステップ6をクリアした後",
+  "bonusSkirk3": "スカークの伝説任務で、特別訓練のステップ9をクリアした後",
+  "lockedPassiveCond": "魔神任務「True Moon」をクリアした後",
+  "resonance": {
+    "anemo": "<anemo>風元素</anemo>と共鳴済み",
+    "geo": "<geo>岩元素</geo>と共鳴済み",
+    "electro": "<electro>雷元素</electro>と共鳴済み",
+    "dendro": "<dendro>草元素</dendro>と共鳴済み",
+    "hydro": "<hydro>水元素</hydro>と共鳴済み",
+    "pyro": "<pyro>炎元素</pyro>と共鳴済み",
+    "cryo": "<cryo>氷元素</cryo>と共鳴済み"
+  }
+}

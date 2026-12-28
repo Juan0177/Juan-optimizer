@@ -339,6 +339,7 @@ function VersionsPicture({
   }, [sheet, order, arranged, left, stats, t, locale])
   return (
     <VersionsPictureDialog
+      use="picture-variants"
       title={t('teamOpt.versions.teamVariants', 'Team variants')}
       alt={t('teamOpt.versions.shareVariantsAlt', {
         defaultValue: '{{team}} and its variants, compared',

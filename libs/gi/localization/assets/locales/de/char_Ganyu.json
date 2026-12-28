@@ -1,12 +1,22 @@
 {
   "a1": {
-    "condName": "Nach Abschießen eines Frostblütenpfeils",
-    "critRateInc": "Frostblüten-KT Erhöhung"
+    "condName": "Nach dem Abschießen eines Frostblütenpfeils",
+    "critRateInc": "KT-Erhöhung der Frostblütenpfeile"
   },
   "c1": {
-    "condName": "Gegner nimmt Schaden durch einen Phase 2 Frostblütenpfeil oder dem Erblühen eines Frostblütenpfeils"
+    "condName": "Gegner hat Schaden durch einen Frostblütenpfeil oder dessen Erblühen erlitten"
   },
   "c4": {
-    "lingerDuration": "Effekt-Anhaltedauer"
+    "lingerDuration": "Nachwirkdauer des Effekts"
+  },
+  "enlightened": {
+    "rampCond": "„Bändigender Niederschlag“ aktiv (2+ Kryo-Figuren)",
+    "rampMult": "Erhöhung des Talentmultiplikators der Eiszapfen",
+    "a4EleDmg": "Elementar-SCH-Bonus erleuchteter Mitglieder",
+    "lotusBloom": "SCH beim Erblühen des Frostblütenpfeils mit Eislotos (1 Kryo-Figur)",
+    "codexBloom": "SCH beim Erblühen mit Tieffrost-Kanon (2+ Kryo-Figuren)",
+    "codexStacks": "Max. Stapelungen „Tieffrost-Kanon“",
+    "c1BloomDmg": "SCH-Bonus beim Erblühen von Frostblütenpfeilen",
+    "c6Cond": "Erster Frostblütenpfeil nach „Spuren des Qilins“"
   }
 }

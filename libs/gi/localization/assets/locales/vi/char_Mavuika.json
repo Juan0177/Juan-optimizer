@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "Lượng tăng sát thương Tấn Công Thường khi cưỡi Mô Tô Vượt Lửa",
+  "flameCharged_dmgInc": "Lượng tăng sát thương Trọng Kích khi cưỡi Mô Tô Vượt Lửa",
+  "flameBurst_dmgInc": "Lượng tăng sát thương Trọng Kích khi cưỡi Mô Tô Vượt Lửa",
+  "burstCond": "Chiến Ý đã tiêu hao",
+  "a4Cond": "Thời gian từ khi dùng Nộ",
+  "c1Cond": "Sau khi nhận Chiến Ý",
+  "c2RingCond": "Trong hình thái Vòng Hào Quang",
+  "c2FlameCond": "Trong hình thái Mô Tô Vượt Lửa",
+  "flamestriderDmg": "Sát thương Mô Tô Vượt Lửa",
+  "c2Exception": "Giảm Phòng Ngự kẻ địch không áp dụng cho đòn của Mô Tô Vượt Lửa hoặc Nộ cho đến C6"
+}

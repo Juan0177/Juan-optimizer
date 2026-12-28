@@ -1,0 +1,21 @@
+{
+  "a4Cond": "Weidenstern hat Stapelungen „adeptische Unterstützung“",
+  "c4Heal": "Heilung durch „Mysteriöser Hirse-Gourmet“",
+  "wave_critDMG_": "KSCH der Wolkenwelle",
+  "a1Cond": "Feder im Wind",
+  "c6Cond": "Einsätze von „Wolkenleiter“",
+  "enlightened": {
+    "c2OtherAtk": "ANG anderer erleuchteter Mitglieder",
+    "c6DefRed": "Gegner von einer Wolkenwelle getroffen",
+    "grandAccordRes": "Weidenstern-Treffer (Element des aktiven Mitglieds)",
+    "ele": {
+      "anemo": "<anemo>Anemo</anemo>",
+      "geo": "<geo>Geo</geo>",
+      "electro": "<electro>Elektro</electro>",
+      "hydro": "<hydro>Hydro</hydro>",
+      "pyro": "<pyro>Pyro</pyro>",
+      "cryo": "<cryo>Kryo</cryo>",
+      "dendro": "<dendro>Dendro</dendro>"
+    }
+  }
+}

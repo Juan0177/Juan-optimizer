@@ -1,0 +1,7 @@
+{
+  "a4Cond": "Personagem sob o efeito Dança dos Sinos",
+  "lockCond": "Depois que um personagem Mágico sob o efeito Dança dos Sinos desencadeia uma Reação Elemental",
+  "swirl": "Reação de Redemoinho ou Redemoinho Estelar",
+  "nonSwirl": "Reação que não seja Redemoinho",
+  "c6Cond": "Depois que um personagem sob o efeito Dança dos Sinos desencadeia uma Reação Elemental"
+}

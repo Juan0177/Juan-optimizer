@@ -1,5 +1,6 @@
 import { parseRotation } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { useSimText } from '@genshin-optimizer/gi/i18n'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
 import {
@@ -43,6 +44,7 @@ export function ComboPartPill({
   onChange: (part: string) => void
 }) {
   const { t } = useTranslation('page_team')
+  const simText = useSimText()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const warning = useMemo(
     () =>
@@ -192,7 +194,7 @@ export function ComboPartPill({
             if (e.key === 'Enter') setAnchor(null)
           }}
           error={!!warning}
-          helperText={warning}
+          helperText={warning && simText(warning)}
           inputProps={{
             'aria-label': t(
               'teamOpt.versions.actionsOf',

@@ -1,7 +1,7 @@
 {
   "propStacks": "잔여 트릭",
-  "propStacksUsed": "제거된 잔여 트릭",
-  "hatDmgInc": "축포탄 피해량 증가",
-  "a1CondName": "<strong>트릭 화살</strong> 발사를 통해 HP를 소모",
-  "c6Dmg": "축포탄·중주 피해량"
+  "propStacksUsed": "소모한 잔여 트릭",
+  "hatDmgInc": "축포탄 피해 증가",
+  "a1CondName": "<strong>트릭 화살</strong>이 HP를 소모함",
+  "c6Dmg": "축포탄·중주 피해"
 }

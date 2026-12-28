@@ -1,7 +1,10 @@
 {
-  "a1Name": "Disparo Preciso completamente cargado sobre Oz - Daño de Retribución del trueno",
-  "a2Name": "Daño de Retribución del trueno",
-  "c1Name": "Daño de Ataque simultáneo",
+  "a1Name": "Daño de retribución del trueno de disparo cargado",
+  "a2Name": "Daño de retribución del trueno",
+  "c1Name": "Daño de ataque conjunto",
   "c4AoeDmg": "Daño adicional en AdE",
-  "c6OzDmg": "Daño de Ataque con personaje activo"
+  "c6OzDmg": "Daño de ataque coordinado",
+  "lockEcLcCond": "Después de que un miembro del equipo cause una reacción de <electrocharged>Electrocargado</electrocharged> o <lunarcharged>Electrocargado Lunar</lunarcharged>",
+  "c6Cond": "Tras un ataque coordinado de Oz",
+  "c6Text": "Los efectos de <strong>Rito de la noche de brujas: Nocturno fantasmagórico</strong> aumentan"
 }

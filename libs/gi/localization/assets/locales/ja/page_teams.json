@@ -1,3 +1,59 @@
 {
+  "empty": {
+    "title": "チームはまだありません",
+    "description": "チームには最大4人のキャラクターが入り、バフ、元素共鳴、元素反応がすべてのダメージの数値に反映されます。新しく作るか、共有されたチームをインポートしてください。",
+    "create": "チームを作成",
+    "import": "チームをインポート",
+    "noMatches": "該当するチームはありません"
+  },
+  "header": {
+    "create": "チームを作成",
+    "import": "チームをインポート"
+  },
+  "toolbar": {
+    "search": "チームを検索",
+    "group": "出場アタッカー別にまとめる",
+    "list": "1行に1チーム",
+    "members": "チームのキャラクター",
+    "showVersionsTip": "派生チームは、初期設定ではここに表示しません。オンにするとすべて表示し、チームの派生チームから個別に表示することもできます。",
+    "versions_other": "派生チーム（{{count}}）"
+  },
+  "card": {
+    "addMember": "メンバーを追加",
+    "rename": "名前を変更",
+    "openMember": "{{team}}の{{name}}を開く",
+    "level": "Lv.{{level}}",
+    "levelLabel": "レベル",
+    "talents": "天賦",
+    "loadout": "戦闘設定",
+    "build": "ビルド",
+    "teamOptDps": "チーム最適化の前回の結果",
+    "kqmDps": "KQMセオリークラフトの前回の実行",
+    "currentDps": "現在{{dps}}",
+    "currentDpsTip": "チームの現在のビルドでのDPS",
+    "currentDpsWorking": "現在…",
+    "noRotation": "ローテなし",
+    "noRotationTip": "チーム最適化でローテを書くと、DPSが表示されます",
+    "cost": "コスト{{cost}}",
+    "costTip": "限定星5の枚数：キャラクターや武器1つにつき1、2つ目以降の凸や精錬ランク1段階につきさらに1",
+    "move": "{{name}}を移動",
+    "moveTip": "ドラッグか矢印キーで移動",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}}は{{members}}になりました",
+    "moveMember": "ドラッグしてチーム内を移動",
+    "onSaved": "保存済みビルドを使用中",
+    "optimize": "最適化",
+    "teamOptimize": "チーム最適化",
+    "versionBadge": "派生チーム",
+    "versionOf": "{{name}}の派生チーム",
+    "versionsCount_other": "KQMセオリークラフトに派生チーム{{count}}個",
+    "loadoutOf": "{{name}}の戦闘設定"
+  },
+  "order": {
+    "moved": "{{name}}は{{total}}中{{place}}番目になりました",
+    "noMembers": "メンバーなし",
+    "groupCount_other": "{{count}}チーム"
+  },
   "showingNum_other": "{{value}}チーム中 <1>{{count}}</1>チームを表示"
 }

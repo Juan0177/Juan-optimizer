@@ -1,4 +1,7 @@
 {
-  "afterChili": "หลังจากเก็บพริกของ Guoba ขึ้นมา",
-  "afterGuobaHit": "ศัตรูถูก Guoba โจมตี"
+  "afterChili": "หลังเก็บพริกของ Guoba",
+  "explosionDMG": "ความเสียหายการระเบิด",
+  "afterGuobaHit": "ศัตรูถูก Guoba โจมตี",
+  "duringPyronado": "Pyronado ทำงานอยู่",
+  "c6Exception": "ไม่มีผลกับ<pyro>ความเสียหายจากการแกว่งครั้งที่ 1</pyro> <pyro>ความเสียหายจากการแกว่งครั้งที่ 2</pyro> หรือ<pyro>ความเสียหาย Pyronado</pyro>"
 }

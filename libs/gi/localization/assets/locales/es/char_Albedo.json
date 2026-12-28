@@ -1,7 +1,14 @@
 {
-  "blossomCD": "TdE de Flor fugaz",
-  "blossomDmg_": "Bonificación de Daño de Flor fugaz",
-  "isotomaOnField": "Isotoma solar en el área",
-  "enerPerBlossom": "Energía generada por cada Flor fugaz",
-  "c2Stacks": "Cargas de Aritmética fatídica consumidas"
+  "blossomCD": "TdE de flor fugaz",
+  "blossomDmg_": "Bono de Daño de flor fugaz",
+  "isotomaOnField": "Isotoma solar en el campo",
+  "enerPerBlossom": "Energía recuperada por flor fugaz",
+  "c2Stacks": "Cargas de aritmética fatídica consumidas",
+  "transBlossom_dmgInc": "Aumento de daño adicional de flor fugaz",
+  "a1LockCond": "Isotoma argéntea en el campo",
+  "createSolar": "Tras crear una isotoma solar",
+  "createSilver": "Tras generar una isotoma argéntea",
+  "c4JumpCond": "Después de que el personaje en uso cercano salte cerca de una isotoma argéntea",
+  "fatalBlossom_dmgInc": "Aumento de daño adicional de flor de la muerte",
+  "c6Cond": "Tras usar la Habilidad Definitiva y destruir una isotoma argéntea"
 }

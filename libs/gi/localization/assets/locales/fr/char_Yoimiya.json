@@ -1,6 +1,6 @@
 {
-  "c1": "Après avoir vaincu un ennemi affecté par <strong>Saxifrage Ryuukin</strong>",
-  "c2": "Après avoir infligé <pyro>DGT Pyro CRIT</pyro>",
-  "normPyroInfus": "<pyro>Normal Att. Pyro Infusion</pyro>",
-  "c6Key_": "Flèche flamboyante Mult."
+  "c1": "Après avoir vaincu un ennemi affecté par la <strong>Flamme Ryuukin</strong>",
+  "c2": "Après avoir infligé des <pyro>DGT Pyro CRIT</pyro>",
+  "normPyroInfus": "<pyro>Infusion Pyro des attaques normales</pyro>",
+  "c6Key_": "Mult. de flèche enflammée"
 }

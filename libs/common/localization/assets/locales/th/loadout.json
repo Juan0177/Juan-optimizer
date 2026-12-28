@@ -1,0 +1,20 @@
+{
+  "loadoutSettings": {
+    "theorycraftBtn": "Theorycraft บิลด์นี้"
+  },
+  "mTargetEditor": {
+    "noReaction": "ไม่มีปฏิกิริยา"
+  },
+  "mTargetImport": {
+    "label": "ข้อมูล JSON",
+    "import": "นำเข้า",
+    "about": "วางข้อความของเป้าหมายที่มีคนแชร์ หรือจากคู่มือ KQM",
+    "heading": "นำเข้าเป้าหมาย",
+    "importTeam": "นำเข้าเป็นทีม",
+    "isTeam": "นี่คือทีม ไม่ใช่เป้าหมาย",
+    "notTarget": "นี่ไม่ใช่ข้อความของเป้าหมาย"
+  },
+  "showFormulas": {
+    "title": "สูตรและการคำนวณ"
+  }
+}

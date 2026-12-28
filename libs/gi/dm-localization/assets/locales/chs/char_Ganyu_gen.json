@@ -96,8 +96,8 @@
       "0": "凝聚大气中的霜雪，召唤退魔的冰灵珠。",
       "1": "存在期间内，冰灵珠会持续降下冰棱，攻击范围内的敌人，造成<cryo>冰元素伤害</cryo>。",
       "2": "<br/>",
-      "3": "此外，队伍中仅编入一名元素类型为<cryo>冰元素</cryo>的角色时，冰灵珠将会改为降下更为巨大的冰棱：降下冰凌的频率降低，造成的伤害提升。",
-      "4": "队伍中编入至少两名元素类型为<cryo>冰元素</cryo>的角色时，冰灵珠持续期间，每3秒都会使冰凌造成的伤害提升。",
+      "3": "此外，队伍中仅编入一名元素类型为<cryo>冰元素</cryo>的角色时，冰灵珠将会改为降下更为巨大的冰棱：降下冰棱的频率降低，造成的伤害提升。",
+      "4": "队伍中编入至少两名元素类型为<cryo>冰元素</cryo>的角色时，冰灵珠持续期间，每3秒都会使冰棱造成的伤害提升。",
       "5": "<br/>",
       "6": "<i>甘雨当然可以降下清甜之雨。但是对于邪魔外道，这些都会变成寒苦之雪。</i>"
     },
@@ -136,7 +136,7 @@
       "0": "<strong>降众天华</strong>领域内的队伍中当前场上角色获得20%<cryo>冰元素伤害加成</cryo>。"
     },
     "upgradedDescription": {
-      "0": "<strong>降众天华</strong>领域内的队伍中所有角色获得20%<cryo>冰元素伤害加成</cryo>。此外，队伍中所有<strong>启玄</strong>角色获得20%元素伤害加成"
+      "0": "<strong>降众天华</strong>领域内的队伍中所有角色获得20%<cryo>冰元素伤害加成</cryo>。此外，处于上述领域内时，队伍中所有<strong>启玄</strong>角色获得20%元素伤害加成。"
     }
   },
   "passive3": {
@@ -150,7 +150,7 @@
     "description": {
       "0": "完成<strong>「启玄存秘录·接雨」</strong>后，甘雨将成为<strong>启玄·显阳</strong>角色。",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：元素战技<strong>山泽麟迹</strong>的可使用次数增加1次。队伍中仅编入一名元素类型为<cryo>冰元素</cryo>的角色时，发射霜华矢时，如果附近存在元素战技<strong>山泽麟迹</strong>创造的冰莲，则会消耗一朵冰莲，使本次发射霜华矢触发的<strong>霜华绽放</strong>造成原本300%的伤害。队伍中编入至少2名元素类型为<cryo>冰元素</cryo>的角色时，每次施放元素战技<strong>山泽麟迹</strong>时，还会使甘雨获得一层<strong>玄霜章典</strong>，至多叠加2层。下一次发射霜华矢命中敌人时，会消耗一层<strong>玄霜章典</strong>，额外触发一次等同于<strong>霜华绽放</strong>的效果，造成原本200%的伤害。",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：元素战技<strong>山泽麟迹</strong>的可使用次数增加1次。队伍中仅编入一名元素类型为<cryo>冰元素</cryo>的角色时，发射霜华矢时，如果附近存在元素战技<strong>山泽麟迹</strong>创造的冰莲，则会消耗一朵冰莲，使本次发射霜华矢触发的<strong>霜华绽发</strong>造成原本400%的伤害。队伍中编入至少2名元素类型为<cryo>冰元素</cryo>的角色时，每次施放元素战技<strong>山泽麟迹</strong>时，还会使甘雨获得一层<strong>玄霜章典</strong>，至多叠加2层。下一次发射霜华矢命中敌人时，会消耗一层<strong>玄霜章典</strong>，额外触发一次等同于<strong>霜华绽发</strong>的效果，造成原本300%的伤害。",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合仪</strong></tooltip>：甘雨的暴击伤害提升40%。"
     }
   },
@@ -209,7 +209,7 @@
     },
     "upgradedDescription": {
       "0": "施放元素战技<strong>山泽麟迹</strong>后30秒内的第一次霜华矢，无需蓄力即可施放。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：上述第一次霜华矢及其触发的霜华绽放的暴击伤害提升60%。"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：上述第一次霜华矢及其触发的霜华绽发的暴击伤害提升100%。"
     }
   }
 }

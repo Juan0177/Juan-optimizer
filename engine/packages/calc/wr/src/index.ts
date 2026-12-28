@@ -43,6 +43,7 @@ export {
   constantFold,
   constantFolder,
   mergeIdentical,
+  numberText,
   optimize,
   optimizeFolded,
   precompute,
@@ -51,7 +52,7 @@ export {
 } from './optimization'
 export type { StellarVariants } from './reaction'
 export { lunarDmgNode, reactions, stellarDmgNode } from './reaction'
-export { statFilterToNumNode } from './statFilters'
+export { statFilterMinimum, statFilterToNumNode } from './statFilters'
 export {
   FormulaTape,
   grown,

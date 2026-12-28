@@ -1,8 +1,9 @@
-import type {
-  DBStorage,
-  DbIndexKey,
-  DbVersionKey,
-  StorageType,
+import {
+  type DBStorage,
+  type DbIndexKey,
+  type DbVersionKey,
+  type StorageType,
+  setAside,
 } from './DBStorage'
 
 export class DBLocalStorage implements DBStorage {
@@ -33,7 +34,7 @@ export class DBLocalStorage implements DBStorage {
     try {
       return JSON.parse(string)
     } catch {
-      this.storage.removeItem(key)
+      setAside(this, key, string)
       return undefined
     }
   }

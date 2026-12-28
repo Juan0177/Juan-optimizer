@@ -1,0 +1,13 @@
+{
+  "burstForm": "<strong>精質轉變</strong>狀態",
+  "whiteForm": "<strong>白化之是</strong>",
+  "darkForm": "<strong>黑度之否</strong>",
+  "a1Dendro": "隊伍中的角色觸發<pyro>燃燒</pyro>反應，或對處於<pyro>燃燒</pyro>狀態下的敵人造成<pyro>火元素傷害</pyro>或<dendro>草元素傷害</dendro>後",
+  "a1Anemo": "隊伍中的角色觸發<pyro>火元素擴散</pyro>反應後",
+  "a1Geo": "隊伍中的角色觸發<pyro>火元素結晶</pyro>反應後",
+  "burstPeriodic_mult_": "元素爆發持續傷害倍率",
+  "a4Cond": "消耗一層肇象",
+  "c1Cond": "消耗一層<strong>輪變啟迪</strong>",
+  "burst_defIgn_": "元素爆發無視防禦力",
+  "dark_burst_defIgn_": "黑度之否元素爆發無視防禦力"
+}

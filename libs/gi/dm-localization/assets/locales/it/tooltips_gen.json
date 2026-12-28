@@ -740,7 +740,7 @@
   "11420001": {
     "name": "Patto",
     "description": {
-      "0": "I personaggi Illuminati nel gruppo ottengono <strong>Patto</strong> quando nel gruppo è presente almeno un personaggio <strong>Yang</strong> e almeno un personaggio <strong>Yin</strong>. Questo effetto potenzia ulteriormente determinate abilità e talenti."
+      "0": "I personaggi con attributo Illuminazione nel gruppo ottengono <strong>Patto</strong> quando nel gruppo sono presenti almeno due personaggi con attributo Illuminazione, tra cui almeno un personaggio <strong>Yang</strong> e almeno un personaggio <strong>Yin</strong>. Questo effetto potenzia ulteriormente determinate abilità e talenti."
     }
   },
   "11420002": {
@@ -752,13 +752,13 @@
   "11420003": {
     "name": "Enigma",
     "description": {
-      "0": "Modelli speciali per concepire diverse costruzioni mentali. Dopo aver usato l'abilità elementale <strong>Melodie santificatrici</strong> o il Tripudio elementale <strong>Triplice corda del cuore</strong>, Pingmo crea i regni corrispondenti e genera <strong>Enigmi</strong> a intervalli.",
+      "0": "Modelli speciali per concepire diverse costruzioni mentali. Dopo aver usato l'abilità elementale <strong>Melodie santificatrici</strong> o il Tripudio elementale <strong>Triplice corda del cuore</strong>, Pingmo crea i campi speciali corrispondenti e genera al loro interno degli <strong>Enigmi</strong> a intervalli.",
       "1": "<br/>",
-      "2": "Gli <strong>Enigmi</strong> possono manifestarsi sotto forma dei tre scenari descritti di seguito.",
+      "2": "Gli <strong>Enigmi</strong> possono manifestarsi sotto forma di tre scenari diversi.",
       "3": [
-        " <strong>Loto lacustre</strong>: quando il personaggio attivo colpisce un avversario con attacchi normali, caricati o in picchiata, un <strong>Enigma</strong> nelle vicinanze si manifesta sotto forma di <strong>Loto lacustre</strong>. Questo effetto può attivarsi una volta ogni 3 s.",
+        " <strong>Loto lacustre</strong>: quando il personaggio attivo attuale usa un attacco normale o colpisce un avversario con l'attacco caricato o in picchiata, un <strong>Enigma</strong> nelle vicinanze si manifesta sotto forma di <strong>Loto lacustre</strong>. Questo effetto può attivarsi una volta ogni 3 s.",
         " <strong>Padiglione montano</strong>: quando un membro del gruppo colpisce un avversario con la propria abilità elementale o il proprio Tripudio elementale, un <strong>Enigma</strong> nelle vicinanze si manifesta sotto forma di <strong>Padiglione montano</strong>. Questo effetto può attivarsi una volta ogni 4 s.",
-        " <strong>Canzone della zither arborea</strong>: dopo aver usato il suo Tripudio elementale <strong>Triplice corda del cuore</strong>, Pingmo genera un <strong>Enigma</strong> a intervalli, che si manifesta sotto forma di <strong>Canzone della zither arborea</strong>."
+        " <strong>Canzone della zither arborea</strong>: dopo aver usato il suo Tripudio elementale <strong>Triplice corda del cuore</strong>, Pingmo genera un <strong>Enigma</strong> a intervalli, che si manifesta immediatamente sotto forma di <strong>Canzone della zither arborea</strong>."
       ],
       "4": "<br/>",
       "5": "Quando si manifestano, gli <strong>Enigmi</strong> applicano <hydro>Hydro</hydro> agli avversari nelle vicinanze e conferiscono a Pingmo 1 accumulo di <strong>Purificazione</strong>, aumentando i DAN inflitti dagli attacchi normali, caricati e in picchiata quando è in campo, oppure quelli inflitti dalle abilità elementali e dai Tripudi elementali quando è fuori campo."
@@ -775,7 +775,7 @@
   "11420005": {
     "name": "Purificazione",
     "description": {
-      "0": "Quando un personaggio attivo che possiede degli accumuli di <strong>Purificazione</strong> colpisce un avversario con attacchi normali, caricati o in picchiata, oppure quando un personaggio fuori campo colpisce un avversario con la propria abilità elementale o il proprio Tripudio elementale, consuma 1 accumulo di <strong>Purificazione</strong> e aumenta i DAN inflitti in base all'ATT attuale di Pingmo. <strong>Purificazione</strong> dura 20 s e ha un massimo di 5 accumuli. Quando una singola iterazione di DAN colpisce più avversari, consuma un numero di accumuli basato sul numero di avversari colpiti. Il numero di attivazioni dell'effetto viene calcolato separatamente per ogni membro del gruppo che possiede accumuli di <strong>Purificazione</strong>."
+      "0": "Quando un personaggio attivo che possiede degli accumuli di <strong>Purificazione</strong> colpisce un avversario con l'attacco normale o con un attacco caricato o in picchiata, oppure quando un personaggio fuori campo colpisce un avversario con la propria abilità elementale o il proprio Tripudio elementale, consuma 1 accumulo di <strong>Purificazione</strong> e aumenta i DAN inflitti in base all'ATT attuale di Pingmo. <strong>Purificazione</strong> dura 20 s e ha un massimo di 5 accumuli. Quando una singola iterazione di DAN colpisce più avversari, consuma un numero di accumuli basato sul numero di avversari colpiti. Il numero di attivazioni dell'effetto viene calcolato separatamente per ogni membro del gruppo che possiede accumuli di <strong>Purificazione</strong>. L'aumento dei DAN di <strong>Purificazione</strong> considera al massimo 2.500 punti dell'ATT di Pingmo."
     }
   },
   "11440001": {

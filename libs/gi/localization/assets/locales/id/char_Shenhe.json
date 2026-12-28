@@ -1,8 +1,11 @@
 {
-  "quill": "Icy Quills aktif",
-  "c4": "Lapisan Skyfrost Mantra",
-  "pressQuota": "Pemicu Quota Tekan",
-  "holdQuota": "Pemicu Quota Tahan",
-  "pressDuration": "Durasi Tekan",
-  "holdDuration": "Durasi Tahan"
+  "quill": "Icy Quill aktif",
+  "c4": "Skyfrost Mantra yang Dikonsumsi",
+  "pressQuota": "Jumlah Lapisan Mode Tekan",
+  "holdQuota": "Jumlah Lapisan Mode Tahan",
+  "pressDuration": "Durasi Mode Tekan",
+  "holdDuration": "Durasi Mode Tahan",
+  "enlightened": {
+    "quillHydro": "<hydro>Hydro DMG</hydro> anggota Tercerahkan juga memicu <strong>Icy Quill</strong> (dan memakai jumlah lapisannya)"
+  }
 }

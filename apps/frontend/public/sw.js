@@ -39,16 +39,24 @@ self.addEventListener('activate', (event) => {
 const isText = (url) => url.searchParams.has('v')
 const neverChanges = (url) => HASHED.test(url.pathname) || isText(url)
 
+const cachedIn = async (name, req) => (await caches.open(name)).match(req)
+/** (or in the cache of an earlier build: `tidy` has not moved it yet) */
+const cachedAnywhere = async (name, req) =>
+  (await cachedIn(name, req)) ?? caches.match(req)
+/** When the browser's storage is full or damaged, reading a cache fails: the network then answers */
+const unlessRefused = (copy) => copy.catch(() => undefined)
+
 /** Store a copy of a complete (200) response, stamped with the time it was cached. */
-async function store(cache, req, res, stamps) {
+async function store(name, req, res, stamps) {
   if (res.status !== 200 || res.type !== 'basic') return // skip e.g. 206 range responses
   // (a page sent in a script's or a text's place would stay)
   const isPage = res.headers.get('content-type')?.includes('text/html')
   if (isPage && req.mode !== 'navigate') return
   const headers = new Headers(res.headers)
   headers.set(CACHED_AT, String(Date.now()))
-  for (const name in stamps) headers.set(name, stamps[name])
+  for (const stamp in stamps) headers.set(stamp, stamps[stamp])
   const body = await res.blob()
+  const cache = await caches.open(name)
   await cache.put(
     req,
     new Response(body, { status: 200, statusText: res.statusText, headers })
@@ -59,10 +67,10 @@ async function store(cache, req, res, stamps) {
  * Fetch from the network; a copy is stored in the cache in the background.
  * `event.waitUntil` is registered while the response is still pending, as required.
  */
-function fetchAndStore(cache, req, event, request = fetch(req), stamps = {}) {
+function fetchAndStore(name, req, event, request = fetch(req), stamps = {}) {
   let stored = Promise.resolve()
   const response = request.then((res) => {
-    stored = store(cache, req, res.clone(), stamps)
+    stored = store(name, req, res.clone(), stamps)
     return res
   })
   event.waitUntil(response.then(() => stored).catch(() => undefined))
@@ -73,40 +81,28 @@ function fetchAndStore(cache, req, event, request = fetch(req), stamps = {}) {
 const fetchTwice = (req) => fetch(req).catch(() => fetch(req))
 
 async function cacheFirst(req, event) {
-  let files
-  let hit
-  try {
-    files = await caches.open(FILES)
-    // (or in the cache of an earlier build, not moved yet: see `tidy`)
-    hit = (await files.match(req)) ?? (await caches.match(req))
-  } catch {
-    return fetchTwice(req)
-  }
-  if (!hit) return fetchAndStore(files, req, event, fetchTwice(req))
+  const hit = await unlessRefused(cachedAnywhere(FILES, req))
+  if (!hit) return fetchAndStore(FILES, req, event, fetchTwice(req))
   // A text fetched while a deploy was being published may be the one before, under the new version:
   // asked for once more, at its second use
   if (isText(new URL(req.url)) && !hit.headers.has(CHECKED)) {
     const again = fetch(req, { cache: 'no-cache' })
-    fetchAndStore(files, req, event, again, { [CHECKED]: '1' }).catch(() => {})
+    fetchAndStore(FILES, req, event, again, { [CHECKED]: '1' }).catch(() => {})
   }
   return hit
 }
 
 async function staleWhileRevalidate(req, event) {
-  const cache = await caches.open(CACHE)
-  const hit = await cache.match(req)
-  const update = fetchAndStore(cache, req, event)
+  const hit = await unlessRefused(cachedIn(CACHE, req))
+  const update = fetchAndStore(CACHE, req, event)
   return hit ?? update
 }
 
 async function networkFirst(req, event) {
-  const cache = await caches.open(CACHE)
-  const cached = async () =>
-    // (none of this build yet: the page an earlier build's worker stored)
-    (await cache.match(req)) ?? (await caches.match(req))
+  const cached = () => unlessRefused(cachedAnywhere(CACHE, req))
   const preloaded = Promise.resolve(event.preloadResponse)
   const network = fetchAndStore(
-    cache,
+    CACHE,
     req,
     event,
     preloaded.then((res) => res ?? fetch(req))
@@ -178,6 +174,8 @@ self.addEventListener('fetch', (event) => {
   if (req.headers.has('range')) return // let the browser handle partial (media) requests
   // what build the live site is on: always asked of the network (see src/app/updateCheck.ts)
   if (url.pathname.endsWith('/version.json')) return
+  // the site's services (Enka, gcsim...): their answers change
+  if (url.pathname.startsWith('/api/')) return
   if (req.mode === 'navigate') {
     event.respondWith(networkFirst(req, event))
   } else if (neverChanges(url)) {

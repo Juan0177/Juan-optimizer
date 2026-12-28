@@ -1,22 +1,44 @@
 {
-  "title": "Terjadi Kesalahan Tak Terduga",
-  "p1.1": "Stellar Optimizer mengalami kesalahan tak terduga. Ini mungkin kesalahan kami, jadi tolong bantu kami membantumu!",
+  "title": "Terjadi kesalahan tak terduga",
+  "p1.1": "Stellar Optimizer mengalami kesalahan tak terduga. Ini mungkin salah kami, jadi bantu kami membantumu!",
   "p1.2": "Berikut adalah beberapa hal yang dapat kamu coba untuk mengatasi masalah tersebut:",
   "fixes": {
-    "1": "Refresh halaman",
-    "2": "Nonaktifkan ekstensi apa pun dan refresh kembali",
-    "3": "Unduh Datamu dari bawah dan simpan di tempat yang aman. Klik tombol 'Hapus SEMUA Data Stellar Optimizer' dan unggah kembali Datamu"
+    "1": "Muat ulang halaman",
+    "2": "Nonaktifkan ekstensi browser lalu muat ulang",
+    "3": "Unduh database-mu di bawah dan simpan filenya. Lalu hapus semua data dan unggah lagi filenya"
   },
-  "p2": "Jika kamu melakukan hal di atas dan masih kembali ke sini, kirimkan laporan ke halaman GitHub Issues kami, atau ke channel Bug Reports di Discord kami",
+  "p2": "Jika kamu sudah melakukan hal di atas dan masih kembali ke sini, kirim laporan ke halaman GitHub Issues kami, atau ke channel Bug Reports di Discord kami",
   "report": {
-    "1": "Unduh Database kamu dari bawah",
-    "2": "Salin teks laporan dari kotak di bawah ini",
-    "3": "Klik <1>here</1> untuk melaporkan di GitHub. Paste teks dalam deskripsi, isi langkah-langkah reproduksi, dan sertakan file JSON kamu (kamu mungkin perlu mengganti namanya menjadi diakhiri dengan '.txt')",
-    "4": "Atau klik <1>here</1> untuk melaporkan di Discord. Buka channel #🐛bug-reports, create a new thread dan tempel teks di kotak pesan. Isi langkah-langkah reproduksi dan upload file JSON kamu."
+    "1": "Unduh database-mu dari bawah",
+    "2": "Salin teks laporan dari kotak di bawah",
+    "3": "Klik <1>di sini</1> untuk melapor di GitHub. Tempel teksnya di deskripsi, isi langkah-langkah reproduksi, dan sertakan file JSON-mu (kamu mungkin perlu mengganti namanya agar berakhiran '.txt')",
+    "4": "Atau klik <1>di sini</1> untuk melapor di Discord. Buka channel #🐛bug-reports, buat thread baru, dan tempel teksnya di kotak pesan. Isi langkah-langkah reproduksi dan unggah file JSON-mu."
   },
-  "refresh": "Refresh Halaman",
-  "caption": "Live footage dari teknisi kami yang menyelidiki masalah tersebut",
-  "confirmNuke": "Yakin ingin menghapus SEMUA data Stellar Optimizer? Ini tidak dapat diubah!",
-  "finishNuke": "Menghapus semua data Stellar Optimizer. Merefresh Halaman.",
-  "nuke": "Hapus SEMUA Data Stellar Optimizer"
+  "refresh": "Muat ulang halaman",
+  "caption": "Rekaman langsung teknisi kami yang sedang menyelidiki masalahnya",
+  "confirmNuke": "Hapus semua data? Ini tidak bisa dibatalkan",
+  "finishNuke": "Semua data dihapus. Memuat ulang halaman.",
+  "nuke": "Hapus semua data",
+  "crash": {
+    "again": "Jika terus terjadi",
+    "body": "Muat ulang halaman untuk melanjutkan. Datamu tetap tersimpan di browser ini.",
+    "copied": "Disalin",
+    "copy": "Salin",
+    "deleteDetail": "Keempat database dan pengaturan browser ini akan hilang. Unduh dulu database-nya untuk menyimpan salinan.",
+    "details": "Rincian kesalahan",
+    "home": "Buka halaman utama",
+    "update": "Versi yang lebih baru sudah keluar dan mungkin sudah memperbaiki ini. Datamu tetap tersimpan di browser ini.",
+    "updateButton": "Perbarui dan muat ulang"
+  },
+  "crashReport": {
+    "contact": "Nama Discord, untuk balasan (opsional)",
+    "doing": "Apa yang sedang kamu lakukan saat itu terjadi? (opsional)",
+    "error": "Gagal mengirim. Periksa koneksi lalu coba lagi.",
+    "limited": "Terlalu banyak laporan untuk saat ini: coba lagi nanti.",
+    "send": "Kirim laporan",
+    "sending": "Mengirim…",
+    "sent": "Terkirim. Terima kasih, ini sangat membantu.",
+    "title": "Kirim ini ke pengembang",
+    "what": "Yang dikirim: error-nya, detail halaman ini, beberapa klik terakhirmu, dan salinan data tersimpanmu, yang hanya bisa dibaca pengembang situs."
+  }
 }

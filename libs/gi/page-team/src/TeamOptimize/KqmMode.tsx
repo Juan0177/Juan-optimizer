@@ -60,6 +60,7 @@ import {
   useDBMeta,
   useTeam,
 } from '@genshin-optimizer/gi/db-ui'
+import { useSimText } from '@genshin-optimizer/gi/i18n'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
@@ -72,6 +73,7 @@ import {
   sameRunEnemy,
   useMemberDrag,
 } from '@genshin-optimizer/gi/ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import CalculateOutlinedIcon from '@mui/icons-material/CalculateOutlined'
 import CloseIcon from '@mui/icons-material/Close'
@@ -510,6 +512,7 @@ export function KqmSettings({
   setTeamOpt: SetTeamOpt
 }) {
   const { t } = useTranslation('page_team')
+  const simText = useSimText()
   const database = useDatabase()
   const { gender } = useDBMeta()
   const titleId = useId()
@@ -518,6 +521,8 @@ export function KqmSettings({
     onMove: disabled ? undefined : onMove,
   })
   const [tab, setTab] = useState(0)
+  useCounted('kqm-weapons', tab === 1)
+  useCounted('kqm-sets', tab === 2)
   // (a choice shows here at once; the team is saved, and the page around follows, once they pause)
   const [teamOpt, changeTeamOpt, saveChanges] = useAhead(
     savedTeamOpt,
@@ -1546,7 +1551,7 @@ export function KqmSettings({
                   color: 'warning.main',
                 }}
               >
-                {calculatorEstimate.errors[0] ?? ''}
+                {simText(calculatorEstimate.errors[0] ?? '')}
               </Typography>
               {automatic ? (
                 <Button variant="contained" sx={giCtaSx} onClick={closePanel}>
@@ -1711,13 +1716,13 @@ export function KqmSetupSummary({
    */
   const choiceLabel = (custom: boolean) =>
     custom
-      ? t('teamOpt.kqm.customChoice', 'Custom')
+      ? t('teamOpt.kqm.customTier', 'Custom')
       : t('teamOpt.kqm.default', 'Default')
   /** The ER targets: from the ER calculator, or typed in */
   const erLabel = (calculated: boolean) =>
     calculated
       ? t('teamOpt.kqm.erAuto', 'Auto-calculated')
-      : t('teamOpt.kqm.customChoice', 'Custom')
+      : t('teamOpt.kqm.customTier', 'Custom')
   return (
     <Box
       sx={[

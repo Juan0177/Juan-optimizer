@@ -1,6 +1,7 @@
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { Box, Typography } from '@mui/material'
+import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
@@ -82,7 +83,13 @@ export function MainDpsSetting({
   )
 }
 
-export const budgetText = (s: number) => (s < 60 ? `${s} s` : `${s / 60} min`)
+export const budgetText = (t: TFunction, s: number) =>
+  s < 60
+    ? `${s} s`
+    : t('page_team:teamOpt.search.minutes', {
+        defaultValue: '{{n}} min',
+        n: s / 60,
+      })
 
 /** How long a search may take */
 export function TimeLimitSetting({
@@ -110,7 +117,7 @@ export function TimeLimitSetting({
         fullWidth
         options={budgets.map((s) => ({
           value: s,
-          label: budgetText(s),
+          label: budgetText(t, s),
           disabled,
         }))}
       />

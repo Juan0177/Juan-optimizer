@@ -1,4 +1,12 @@
 {
-  "a1CondName": "มี Explosive Spark หนึ่งดอก",
+  "boomDmg": "ความเสียหาย Boom-Boom Strike",
+  "boomStam": "พลังกายที่ Boom-Boom Strike ใช้",
+  "boom_dmg_": "โบนัสความเสียหาย Boom-Boom Strike",
+  "boom_mult_": "ตัวคูณ Boom-Boom Strike",
+  "lockedCond": "จำนวน Boom Badge ที่มี",
+  "c1Cond": "หลังเรียกประกายไฟ",
+  "c2CondName": "ศัตรูถูกทุ่นระเบิดของ <strong>Jumpty Dumpty</strong> โจมตี",
+  "c6CondName": "หลังใช้ Sparks 'n' Splash",
+  "a1CondName": "มี Explosive Spark อยู่",
   "a1CondName2": "การชาร์จโจมตีครั้งต่อไปจะไม่ใช้พลังกาย"
 }

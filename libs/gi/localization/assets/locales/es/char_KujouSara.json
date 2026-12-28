@@ -1,8 +1,8 @@
 {
   "skill": {
-    "ambush": "Maldición Tengu: Emboscada"
+    "ambush": "Bajo el efecto de maldición tengu: emboscada"
   },
   "c6": {
-    "electroCritDmg": "Personajes que han obtenido un aumento de ATQ mediante Maldición Tengu"
+    "electroCritDmg": "Personaje con el ATQ aumentado por maldición tengu"
   }
 }

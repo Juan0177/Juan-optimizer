@@ -1,3 +1,59 @@
 {
+  "empty": {
+    "title": "Chưa có đội nào",
+    "description": "Một đội có tối đa bốn nhân vật, nên buff, cộng hưởng và phản ứng của họ được tính vào mọi con số sát thương. Hãy tạo một đội, hoặc nhập đội ai đó chia sẻ với bạn.",
+    "create": "Tạo một đội",
+    "import": "Nhập một đội",
+    "noMatches": "Không có đội phù hợp"
+  },
+  "header": {
+    "create": "Tạo đội",
+    "import": "Nhập đội"
+  },
+  "toolbar": {
+    "search": "Tìm đội",
+    "group": "Nhóm theo DPS trên sân",
+    "list": "Mỗi hàng một đội",
+    "members": "Nhân vật trong đội",
+    "showVersionsTip": "Biến thể mặc định được ẩn ở đây; bật để hiện cả chúng, hoặc hiện từng cái từ phần biến thể của đội.",
+    "versions_other": "Biến thể ({{count}})"
+  },
+  "card": {
+    "addMember": "Thêm thành viên",
+    "rename": "Đổi tên",
+    "openMember": "Mở {{name}} trong {{team}}",
+    "level": "Lv. {{level}}",
+    "levelLabel": "Cấp",
+    "talents": "Thiên Phú",
+    "loadout": "Loadout",
+    "build": "Build",
+    "teamOptDps": "Kết quả gần nhất của Tối ưu đội",
+    "kqmDps": "Lần chạy gần nhất của Theorycraft KQM",
+    "currentDps": "Hiện tại {{dps}}",
+    "currentDpsTip": "DPS với các build đội đang có",
+    "currentDpsWorking": "Hiện tại …",
+    "noRotation": "Không có rotation",
+    "noRotationTip": "Viết rotation ở Tối ưu đội để xem DPS",
+    "cost": "Chi phí {{cost}}",
+    "costTip": "Số bản 5★ giới hạn: 1 cho mỗi nhân vật hoặc vũ khí, thêm 1 cho mỗi Cung Mệnh hoặc bậc Tinh Luyện trên mức đầu",
+    "move": "Chuyển {{name}}",
+    "moveTip": "Kéo để chuyển, hoặc nhấn phím mũi tên",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}} giờ là {{members}}",
+    "moveMember": "Kéo để chuyển trong đội",
+    "onSaved": "Đang ở build đã lưu",
+    "optimize": "Tối ưu",
+    "teamOptimize": "Tối ưu đội",
+    "versionBadge": "Biến thể",
+    "versionOf": "Biến thể của {{name}}",
+    "versionsCount_other": "{{count}} biến thể trong Theorycraft KQM",
+    "loadoutOf": "Loadout {{name}}"
+  },
+  "order": {
+    "moved": "{{name}} giờ ở vị trí {{place}}/{{total}}",
+    "noMembers": "Chưa có thành viên",
+    "groupCount_other": "{{count}} đội"
+  },
   "showingNum_other": "Đang hiện <1>{{count}}</1> trên tổng số {{value}} Đội"
 }

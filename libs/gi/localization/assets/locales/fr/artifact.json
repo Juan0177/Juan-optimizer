@@ -1,66 +1,75 @@
 {
   "editor": {
     "title": "Éditeur d'artéfacts",
-    "substat": {
-      "substatFormat": "Substat {{value}}",
-      "noSubstat": "Pas de Substat",
-      "selectSub": "Sélectionner une Substat",
-      "error": {
-        "noCalc": "Impossible de calculer les jets de la stat.",
-        "noOverRoll": "Une substat ne peut être tirée plus de {{value}} fois."
-      },
-      "noRoll": "Aucun Jets",
-      "noStat": "Pas de valeur",
-      "eff": "Valeur des jets: <1></1>",
-      "nextRolls": "Prochaines augmentations :",
-      "RollCount_one": "{{count}} Rouleau",
-      "RollCount_other": "{{count}} Rolls"
-    },
     "rarity": "Rareté",
     "level": "Niveau",
-    "unknownPieceName": "Nom de Pièce Inconnu",
-    "curSubEff": "Valeur Actuelle des jets",
-    "curSubEffDesc": "Tous les 4 niveaux d'amélioration d'artéfact, vous obtenez une augmentation d'une substat. <strong>Efficacité de Substat</strong> calcule à quel point cette augmentation est élevée en pourcentage.",
-    "maxSubEff": "Valeur Max. des jets",
-    "maxSubEffDesc": "L'<strong>Valeur Max. du jet de substat</strong> d'un artéfact calcule la valeur des jets si les améliorations restantes donnent leurs valeurs max.",
-    "preview": "Prévisualisation d'artéfact",
+    "unknownPieceName": "Nom de pièce inconnu",
+    "unknownSetName": "Nom de set inconnu",
+    "curSubEff": "Valeur des jets actuelle",
+    "curSubEffDesc": "Tous les 4 niveaux d’amélioration, un artéfact gagne un jet de substat. La <strong>valeur des jets</strong> indique en pourcentage à quel point ces jets sont élevés.",
+    "maxSubEff": "Valeur des jets max",
+    "maxSubEffDesc": "La <strong>valeur des jets max</strong> d’un artéfact suppose que les améliorations restantes donnent toutes leur valeur maximale.",
+    "substat": {
+      "selectSub": "Sélectionner une substat",
+      "error": {
+        "noCalc": "Impossible de calculer les jets de la stat.",
+        "noOverRoll": "Une substat ne peut pas avoir plus de {{value}} jets."
+      },
+      "noRoll": "Aucun jet",
+      "RollCount_one": "{{count}} jet",
+      "RollCount_other": "{{count}} jets",
+      "RollCount_many": "{{count}} jets",
+      "noStat": "Aucune stat",
+      "eff": "Valeur des jets : <1></1>",
+      "noSubstat": "Aucune substat",
+      "substatFormat": "Substat {{value}}",
+      "nextRolls": "Prochaines augmentations :",
+      "initialRoll": "Jet initial"
+    },
+    "preview": "Aperçu de l’artéfact",
     "dupArt": "Doublon d'artéfact détecté.",
     "upArt": "Artéfact amélioré détecté.",
     "beforeEdit": "Avant modification",
-    "btnSave": "Enregistrer l'Artéfact",
+    "btnSave": "Enregistrer l’artéfact",
     "btnAdd": "Ajouter",
     "btnClear": "Effacer",
-    "btnRandom": "Randomiser",
+    "btnRandom": "Aléatoire",
     "btnUpdate": "Mettre à jour l'artéfact",
-    "clearPrompt": "Il y a un artéfact dans l'éditeur. Êtes-vous sûr de vouloir effacer l'éditeur?",
-    "unknownSetName": "Nom de l'ensemble inconnu",
+    "clearPrompt": "Il y a un artéfact dans l’éditeur. Voulez-vous vraiment l’effacer ?",
     "delete": "Supprimer",
-    "confirmDelete": "Êtes-vous sûr de vouloir supprimer cet artéfact ?"
+    "confirmDelete": "Êtes-vous sûr de vouloir supprimer cet artéfact ?",
+    "uploadBtn": "Importer une capture d’écran (ou Ctrl-V)",
+    "unactivated": "Non activée",
+    "addedToast": "Artéfact ajouté",
+    "cleared": "Effacé",
+    "discard": "Abandonner cet artéfact ?",
+    "discardAction": "Abandonner",
+    "discardDetail": "Il n’est pas encore dans votre inventaire.",
+    "inInventory": "Dans votre inventaire",
+    "queueClear": "Arrêter",
+    "queue_one": "Encore {{count}} capture d’écran",
+    "queue_other": "Encore {{count}} captures d’écran",
+    "queue_many": "Encore {{count}} captures d’écran",
+    "scanHelp": {
+      "add": "Collez-la dans l’éditeur avec Ctrl + V, ou importez le fichier. Avec plusieurs fichiers, chacun remplit l’éditeur une fois le précédent ajouté.",
+      "check": "Comparez les valeurs avant d’ajouter l’artéfact : le scan peut en lire une de travers.",
+      "pick": "En jeu, réglé en anglais, ouvrez votre sac sur les artéfacts et sélectionnez-en un.",
+      "scanners": "Pour tout un inventaire, utilisez l’un des <scanners>scanners</scanners>.",
+      "shoot": "Faites une capture d’écran de tout le jeu, ou au moins de la carte de l’artéfact. Sous Windows, Alt + Impr. écran copie la fenêtre.",
+      "title": "Scanner des artéfacts depuis des captures d’écran"
+    },
+    "start": "Choisissez son set, puis saisissez ses stats",
+    "thisOne": "Celui-ci",
+    "titleNew": "Ajouter un artéfact",
+    "updatedToast": "Artéfact mis à jour",
+    "wornBy": "Porté par",
+    "screenshotAlt": "Capture d’écran à analyser",
+    "unreadable_one": "{{names}} n’a pas pu être lu. Les images PNG et JPG fonctionnent.",
+    "unreadable_many": "{{count}} images n’ont pas pu être lues ({{names}}). Les images PNG et JPG fonctionnent.",
+    "unreadable_other": "{{count}} images n’ont pas pu être lues ({{names}}). Les images PNG et JPG fonctionnent."
   },
-  "artifactFilter": "Filtre d'artéfacts",
-  "filterLocation": {
-    "inventory": "Inventaire",
-    "currentlyEquipped": "Actuellement équipé",
-    "location": "Personnages"
-  },
-  "button": {
-    "unequipArtifacts": "Déséquiper les artéfacts",
-    "deleteArtifacts": "Supprimer les artéfacts",
-    "lockArtifacts": "Verrouiller les artéfacts",
-    "unlockrtifacts": "Déverrouiller les artéfacts",
-    "unequipArtifact": "Déséquiper l'artéfact"
-  },
-  "buttonHint": "Note: les boutons rouges ci-dessus ne s'appliquent qu'aux <1>artéfacts filtrés</1>",
-  "tipsOfTheDay": [
-    "L'efficacité maximum d'un artéfact 4 étoiles est environ de 540%.",
-    "L'efficacité maximum d'un artéfact diminuera généralement au fur et à mesure de l'amélioration. C'est parfaitement normal !",
-    "Les substats avec des \"1\" sont les plus difficiles à analyser sur les captures d'écran.",
-    "Si tous vos rolls (6) sont allés dans une seule substat, elle sera violette !",
-    "Cliquez sur \"Détails\" quand vous améliorez vos artéfacts dans le jeu pour les analyser au fur et à mesure que vous les améliorez.",
-    "Vous pouvez maintenant upload plusieurs captures d'écran d'artéfacts à analyser !"
-  ],
-  "mainStat": "Stat principale",
   "slot": "Emplacement",
+  "setEffectNum": "Set {{setNum}}",
   "slotName": {
     "flower": "Fleur de la Vie",
     "plume": "Plume de la Mort",
@@ -69,44 +78,142 @@
     "circlet": "Diadème de Logos"
   },
   "info": {
-    "title": "Édition d'Artéfact / Guide de Gestion",
-    "section1": "<0>Rolls des substats</0><1>Le <1>nombre de rolls</1> qu'une substat a est affiché à gauche de la substat, indiqué par le nombre de barres. Au fur et à mesure que le nombre augmente, la substat devient plus brillante. En plus de ça, chaque barre devient plus colorée :<3></3>.</1><2>Efficacité des rolls</2><3>L'Efficacité des rolls (RV) est un pourcentage de la valeur actuelle par rapport au potentiel maximum de la valeur 5<1></1>. D'après l'image, la valeur maximale d'un roll PV est 5.8%. En RV : <3>5.3/5.8 = 90%.</3></3><4>Efficacité actuelle vs. Efficacité potentielle maximale</4><5>Quand un 5<1></1> a 9 (4+5) rolls au total, avec chacun des rolls ayant la valeur la plus élevée, c'est donc un artéfact efficace à 900%. Cependant, la plupart des artéfacts n'ont pas cette chance. La <3>RV actuelle</3> d'un artéfact est son pourcentage par rapport à ces 900%. La <5>RV maximale</5> est l'efficacité maximale possible qu'un artéfact peut atteindre, si les rolls d'artéfact restants ont les valeurs les plus élevées.</5>",
-    "section2": "<0>Éditeur d'Artéfact</0><1>Un éditeur d'artéfact complet, qui accepte tout Artéfact de 3<1></1> à 5<3></3> . Lorsqu'une substat est saisie, ça peut calculer la valeur exacte des rolls, et à partir de ça, son efficacité. L'éditeur s'assurera également que vous ayez le bon nombre de rolls dans l'artéfact en fonction du niveau, ainsi que d'autres métriques de validation.</1><2>Scan des captures d'écran</2><3>La saisie manuelle n'est pas votre tasse de thé ? Vous pouvez numériser vos artéfacts avec des captures d'écran ! Dans l'éditeur d'artéfact, cliquez sur le bouton <1>Montrez-moi Comment!</1> pour en savoir plus.</3><4>Scanner automatique d'artefacts</4><5>Si vous jouez à Genshin sur PC, vous pouvez télécharger un outil qui scanne automatiquement tous vos artefacts pour vous, et vous pouvez ensuite importer ces données dans <1></1> Paramètres. <3>Cliquez ici</3> pour obtenir une liste des scanners compatibles avec Stellar Optimizer.</5><6>Détecteur d'artéfacts en double / améliorés</6><7>Saviez-vous que Stellar Optimizer peut détecter si vous ajoutez un artéfact <1>dupliqué</1> qui existe dans le système ? Il peut également détecter si l'artéfact actuel dans l'éditeur est une <3>amélioration</3> d'un artéfact existant. Une fois qu'un doublon / un amélioré est détecté, un aperçu vous permettra de comparer les deux artéfacts en question (Voir Image).</7>",
-    "section3": "<0>Inventaire d'Artéfacts</0><1>Tous les artefacts que vous avez ajoutés à Stellar Optimizer sont affichés ici. Les filtres ici vous permettent d'affiner davantage votre vision de vos artéfacts. </1><2>Exemple : Trouver des artéfacts à feed</2><3>En utilisant le filtre d'artéfact et les calculs d'efficacité des artéfacts, vous pouvez rapidement trouver des artéfacts à feed.</3><4>Dans cet exemple, les filtres sont définis ainsi : </4><5><0>Niveau limité à 0-8.</0><1>Artéfacts débloqués dans l'inventaire.</1><2>Suppression de la contribution des PV Flat, DEF Flat et Recharge d'Énergie aux calculs d'efficacité.</2><3>Trié par efficacité maximale croissante.</3></5><6>Cela filtrera l'inventaire d'artéfacts par efficacité d'artéfacts les plus bas, pour les substats souhaitées. </6>"
+    "title": "Guide d’édition et de gestion des artéfacts",
+    "section1": "<0>Jets des substats</0><1>Le <1>nombre de jets</1> d’une substat est indiqué à sa droite par le nombre de barres. Plus il y a de jets, plus la substat est lumineuse. De plus, chaque barre est d’autant plus colorée que la valeur de son jet est élevée :<3></3>.</1><2>Valeur des jets d’une substat</2><3>La valeur des jets (VJ) d’une substat est le pourcentage de sa valeur actuelle par rapport à la valeur maximale en 5<1></1>. Sur l’image, un jet de PV% vaut au maximum 5.8%. En VJ : <3>5.3/5.8 ~ 90%.</3></3><4>Valeur des jets actuelle et maximale</4><5>Un artéfact 5<1></1> qui a 9 jets au total (4 de base + 5 supplémentaires), tous à la valeur la plus élevée, a par définition une VJ de 900%. La plupart des artéfacts n’ont pas cette chance. La <3>VJ actuelle</3> d’un artéfact est un pourcentage par rapport à cet artéfact parfait. La <5>VJ maximale</5> est la plus haute VJ qu’il peut atteindre si tous les jets restants ont la valeur la plus élevée.</5>",
+    "section2": "<0>Éditeur d’artéfacts</0><1>Un éditeur complet, qui accepte tout artéfact de 3<1></1> à 5<3></3>. Quand vous saisissez une substat, la valeur exacte de ses jets est calculée. L’éditeur vérifie aussi que l’artéfact a le bon nombre de jets pour son niveau, entre autres contrôles.</1><2>Scanner des captures d’écran</2><3>La saisie à la main, très peu pour vous ? Vous pouvez scanner vos artéfacts à partir de captures d’écran ! Dans l’éditeur d’artéfacts, cliquez sur le bouton <1>Montrez-moi !</1> pour en savoir plus.</3><4>Scanner automatique d’artéfacts</4><5>Si vous jouez à Genshin sur PC, vous pouvez télécharger un outil qui scanne automatiquement tous vos artéfacts, puis importer ces données dans les <1></1> Paramètres. <3>Cliquez ici</3> pour la liste des scanners compatibles avec Stellar Optimizer.</5><6>Détection des doublons et des améliorations</6><7>Saviez-vous que Stellar Optimizer détecte si vous ajoutez un <1>doublon</1> d’un artéfact déjà présent ? Il détecte aussi si l’artéfact dans l’éditeur est une <3>amélioration</3> d’un artéfact existant. Dans les deux cas, un aperçu vous permet de comparer les deux artéfacts (voir l’image).</7>",
+    "section3": "<0>Inventaire d’artéfacts</0><1>Tous les artéfacts ajoutés à Stellar Optimizer sont affichés ici. Les filtres vous permettent d’affiner cette vue. </1><2>Exemple : trouver des artéfacts à sacrifier</2><3>Avec le filtre d’artéfacts et leur VJ, vous trouvez vite ceux qui peuvent servir à en améliorer d’autres.</3><4>Dans cet exemple, les filtres sont réglés ainsi : </4><5><0><0>Niveau limité à 0-8.</0><1>Artéfacts non verrouillés de l’inventaire.</1><2>PV fixes, DÉF fixe et recharge d’énergie exclus du calcul de la VJ.</2><3>Triés par VJ maximale croissante.</3></0></5><6>L’inventaire affiche alors en premier les artéfacts dont la VJ est la plus basse pour les substats voulues.</6>",
+    "heading": "Guide des artéfacts",
+    "showExample": "Afficher ces artéfacts"
   },
+  "artifactFilter": "Filtre d'artéfacts",
+  "efficiencyFilter": {
+    "title": "Substats prises en compte dans la valeur des jets"
+  },
+  "filterLocation": {
+    "location": "Personnages",
+    "inventory": "Inventaire",
+    "currentlyEquipped": "Actuellement équipé"
+  },
+  "button": {
+    "unequipArtifact": "Retirer l’artéfact",
+    "unequipArtifacts": "Retirer les artéfacts",
+    "deleteArtifacts": "Supprimer les artéfacts",
+    "lockArtifacts": "Verrouiller les artéfacts",
+    "unlockrtifacts": "Déverrouiller les artéfacts"
+  },
+  "buttonHint": "Remarque : les boutons rouges ci-dessus ne s’appliquent qu’aux <1>artéfacts filtrés</1>",
+  "tipsOfTheDay": [
+    "La VJ maximale d’un artéfact 4 étoiles est d’environ 540%.",
+    "La VJ maximale d’un artéfact diminue en général à mesure que vous l’améliorez. C’est parfaitement normal !",
+    "Les substats avec des \"1\" sont les plus difficiles à analyser sur les captures d'écran.",
+    "Si tous les jets (6) sont allés dans une seule substat, elle sera violette !",
+    "Cliquez sur \"Détails\" quand vous améliorez vos artéfacts dans le jeu pour les analyser au fur et à mesure que vous les améliorez.",
+    "Vous pouvez maintenant importer plusieurs captures d’écran d’artéfacts à analyser !"
+  ],
   "sortMap": {
     "level": "Niveau",
-    "efficiency": "Efficacité des rolls actuelle",
-    "mefficiency": "Efficacité des rolls maximum"
+    "efficiency": "Valeur des jets actuelle",
+    "mefficiency": "Valeur des jets maximale"
   },
-  "efficiencyFilter": {
-    "title": "Substats à utiliser dans le calcul de l'efficacité"
-  },
+  "mainStat": "Stat principale",
+  "showingNum_one": "<1>{{count}}</1> artéfact affiché sur {{value}}",
+  "showingNum_other": "<1>{{count}}</1> artéfacts affichés sur {{value}}",
+  "showingNum_many": "<1>{{count}}</1> artéfacts affichés sur {{value}}",
   "resetFilters": "Réinitialiser les filtres",
-  "setEffectNum": "Set {{setNum}}",
-  "edit": "Modifier l'artefact",
+  "edit": "Modifier l’artéfact",
   "autocompleteLabels": {
-    "sets": "Jeux d'artefacts",
-    "mainStats": "Main Stats",
-    "substats": "Sous-stats",
-    "set": "Ensemble d'artefacts"
+    "sets": "Sets d’artéfacts",
+    "mainStats": "Stats principales",
+    "substats": "Substats",
+    "set": "Set d’artéfacts"
   },
-  "addNew": "Ajouter un nouvel artefact",
-  "cantDeleteLock": "Impossible de supprimer l'artefact car il est verrouillé",
-  "equippedArt": "Tous les artefacts équipés",
-  "artInInv": "Tous les artefacts non équipés",
-  "locationsTooltip": "Désactiver \"Tous les artefacts équipés\" pour filtrer par personnages spécifiques",
-  "showDup": "Afficher les doublons",
-  "noDupAlert": "Il n'y a pas d'artefacts en double dans votre inventaire.",
-  "showingNum_one": "Afficher <1>{{count}}</1> sur {{value}} Artéfact",
-  "showingNum_other": "Montre <1>{{count}}</1> / {{value}} Artéfacts",
   "substat_one": "{{count}} substat",
   "substat_other": "{{count}} substats",
+  "substat_many": "{{count}} substats",
   "sub_one": "{{count}} sub",
   "sub_other": "{{count}} subs",
-  "noArtifacts": "Il semblerait que vous n'ayez pas encore ajouté d'artéfacts. Des <1>scanners automatiques</1> sont à disposition pour accélérer le processus d'import!",
+  "sub_many": "{{count}} subs",
+  "addNew": "Ajouter un nouvel artéfact",
+  "showDup": "Afficher les doublons",
+  "noDupAlert": "Il n’y a pas d’artéfacts en double dans votre inventaire.",
+  "cantDeleteLock": "Impossible de supprimer l’artéfact car il est verrouillé",
+  "equippedArt": "Tous les artéfacts équipés",
+  "artInInv": "Tous les artéfacts non équipés",
+  "locationsTooltip": "Désactivez « Tous les artéfacts équipés » pour filtrer par personnage",
+  "noArtifacts": "Vous n’avez pas encore ajouté d’artéfacts. Des <1>scanners automatiques</1> peuvent accélérer l’importation !",
   "subheadings": {
     "general": "Général",
-    "inventory": "Inventaire"
-  }
+    "inventory": "Inventaire",
+    "rollvalue": "Valeur des jets"
+  },
+  "levelSliderTitle": "Niveau",
+  "rvSliderBtn": {
+    "maximum": "VJ max",
+    "current": "VJ"
+  },
+  "builds_one": "{{count}} build",
+  "builds_other": "{{count}} builds",
+  "builds_many": "{{count}} builds",
+  "artifactUsage": "Cet artéfact est utilisé dans les builds suivants : ",
+  "header": {
+    "guide": "Guide",
+    "duplicates": "Afficher les doublons",
+    "add": "Ajouter un artéfact"
+  },
+  "filters": {
+    "title": "Filtres",
+    "active_one": "{{count}} actif",
+    "active_other": "{{count}} actifs",
+    "active_many": "{{count}} actifs",
+    "groups": {
+      "artifact": "Artéfact",
+      "stats": "Stats"
+    },
+    "unequipped": "Non équipés",
+    "equipped": "Équipés",
+    "rvType": "Type de valeur des jets",
+    "rvCurrent": "Actuelle",
+    "rvMax": "Max"
+  },
+  "bulk": {
+    "title": "Actions groupées",
+    "hint_one": "S’applique au {{count}} artéfact qui correspond à vos filtres.",
+    "hint_other": "S’applique aux {{count}} artéfacts qui correspondent à vos filtres.",
+    "hint_many": "S’applique aux {{count}} artéfacts qui correspondent à vos filtres.",
+    "unequip": "Retirer aux personnages",
+    "lock": "Verrouiller",
+    "unlock": "Déverrouiller",
+    "delete": "Supprimer les artéfacts non verrouillés",
+    "deleteAction": "Supprimer",
+    "deleteDetail": "Tous ceux qui correspondent à vos filtres sont supprimés, même équipés ; ceux qui sont verrouillés restent.",
+    "deleteTitle_one": "Supprimer {{count}} artéfact ?",
+    "deleteTitle_other": "Supprimer {{count}} artéfacts ?",
+    "deleteTitle_many": "Supprimer {{count}} artéfacts ?",
+    "locked_one": "{{count}} artéfact verrouillé",
+    "locked_other": "{{count}} artéfacts verrouillés",
+    "locked_many": "{{count}} artéfacts verrouillés",
+    "unequipped_one": "{{count}} artéfact retiré",
+    "unequipped_other": "{{count}} artéfacts retirés",
+    "unequipped_many": "{{count}} artéfacts retirés",
+    "unlocked_one": "{{count}} artéfact déverrouillé",
+    "unlocked_other": "{{count}} artéfacts déverrouillés",
+    "unlocked_many": "{{count}} artéfacts déverrouillés"
+  },
+  "delete": "Supprimer",
+  "card": {
+    "allSubstats": "Toutes les substats",
+    "rollValue": "VJ"
+  },
+  "empty": {
+    "add": "Ajouter à la main",
+    "noMatches": "Aucun artéfact correspondant",
+    "title": "Aucun artéfact pour l’instant",
+    "upload": "Importer un fichier"
+  },
+  "setOrder": {
+    "label": "Ordre des sets",
+    "name": "A–Z",
+    "release": "Plus récents d’abord"
+  },
+  "setSearch": "Rechercher un set d’artéfacts"
 }

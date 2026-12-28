@@ -1,58 +1,255 @@
 {
-  "addNew": "添加新角色",
+  "addNew": "添加角色",
   "tabs": {
     "overview": "概览",
     "talent": "天赋",
     "optimize": "优化",
-    "theorycraft": "理论分析"
+    "theorycraft": "理论分析",
+    "upopt": "提升"
   },
   "formulas": "公式",
+  "allFormulas": "所有公式",
   "calculations": "计算",
   "selectCharacter": "选择角色",
-  "removeCharacter": "你确定要移除{{value}}吗？",
+  "removeCharacter": "确定要移除{{value}}吗？其配置、多重优化目标等所有数据也会一并移除，该角色还会从所在的所有队伍中移除。",
   "delete": "删除角色",
   "teammates": "队友",
+  "showingNum_other": "显示<1>{{count}}</1>/{{value}}名角色",
   "hitmode": {
-    "hit": "非暴击伤害",
+    "hit": "未暴击命中伤害",
     "avgHit": "平均伤害",
-    "critHit": "暴击伤害"
+    "critHit": "暴击命中伤害",
+    "global": "跟随全局设置"
   },
+  "noReaction": "无反应",
   "tabEquip": {
-    "swapWeapon": "交换武器",
-    "swapArt": "交换圣遗物",
-    "compare": "与当前搭配对比",
-    "unequipArts": "卸下所有圣遗物"
+    "swapWeapon": "更换武器",
+    "swapArt": "更换圣遗物",
+    "compare": "与当前配装比较",
+    "unequipArts": "卸下所有圣遗物",
+    "change": "更换"
   },
   "characterName": "角色名称",
-  "teammate": "队友 {{count}}",
-  "noReaction": "无反应",
+  "picker": {
+    "search": "按名称、国家、元素或武器搜索",
+    "shortSearch": "名称、元素或武器",
+    "clearSearch": "清除搜索",
+    "element": "元素",
+    "nation": "国家",
+    "allNations": "所有国家",
+    "release": "上线版本",
+    "newest": "从新到旧",
+    "oldest": "从旧到新",
+    "nations": {
+      "mondstadt": "蒙德",
+      "liyue": "璃月",
+      "inazuma": "稻妻",
+      "sumeru": "须弥",
+      "fontaine": "枫丹",
+      "natlan": "纳塔",
+      "snezhnaya": "至冬",
+      "khaenriah": "坎瑞亚",
+      "nodKrai": "挪德卡莱",
+      "other": "其他"
+    },
+    "favorite": "收藏{{name}}",
+    "favorites": "收藏",
+    "rarity": "{{count}}星",
+    "clear": "清除筛选",
+    "added": "已添加",
+    "noResults": "未找到角色",
+    "reset": "清除搜索和筛选",
+    "selectTeam": "选择角色",
+    "pickTeam": "选择队伍",
+    "count_other": "{{count}}名角色"
+  },
+  "teammate": "队友{{count}}",
   "multiTarget": {
     "title": "多重优化目标配置",
-    "addNewTarget": "添加新的自定义目标",
-    "addNewMTarget": "添加新的自定义多重目标",
-    "info1": "说明：社区创建的自定义多重优化目标可以在<1>KQM多重优化指南</1>找到，不过我们不保证这些配置的有效性。",
-    "info2": "用户有责任自行判断其准确性。",
+    "info1": "注意：社区创建的多重优化目标可在<1>KQM的多重优化指南</1>中找到，但无法保证这些配置的有效性。",
+    "info2": "用户需自行确保配置准确反映其使用场景。",
+    "addNewTarget": "添加目标",
+    "addNewMTarget": "创建多重优化",
     "description": "描述",
-    "duplicate": "复制"
+    "duplicate": "复制",
+    "target_other": "<0>{{count}}</0>个目标"
   },
   "addStats": {
-    "title": "怪物配置与增益状态",
-    "info": "你可以使用这些选项来添加Stellar Optimizer没有直接支持的buff/debuff，比如食物buff，深渊卡片，或者超导，具体数值请参考<1>原神wiki</1>。"
+    "title": "额外属性",
+    "info": "可在这些栏位中添加Stellar Optimizer未直接支持的增益或减益，例如料理增益、深渊祝福或超导。具体数值请参考<1>原神Wiki</1>。",
+    "label": "新增额外属性",
+    "main": "主要属性",
+    "other": "其他属性",
+    "misc": "杂项属性",
+    "special": "<0>突破属性：</0>"
   },
   "tabTheorycraft": {
-    "substatType": {
-      "min": "使用最低副词条数值",
-      "max": "使用最高副词条数值",
-      "mid": "使用中等副词条数值"
+    "distribute": "分配",
+    "compareToggle": {
+      "equipped": "与已装备的对比"
     },
-    "maxTotalRolls": "一套“有效”配置最多只能有45条副词条。",
-    "maxRolls": "这个副词条最多只能有30条。",
-    "maxRollsMain": "因为至少一项主词条具有相同属性，这项副词条最多只能有{{value}}条。",
-    "noDistributionAlert": "没有满足属性筛选的分配：副词条保持不变",
-    "noDistributionTip": "降低属性筛选，或分配更多词条数"
+    "copyDialog": {
+      "title": "从已装备的圣遗物和武器复制数据？"
+    },
+    "kqmsDialog": {
+      "kqmsBtn": "使用KQM标准",
+      "title": "使用KQM标准？"
+    },
+    "gcsimDialog": {
+      "title": "导出到gcsim",
+      "content": "复制下方代码，即可将此配装导入<2>gcsim</2>。",
+      "copied": "已将gcsim配置复制到剪贴板。",
+      "copiedShort": "已复制",
+      "copy": "复制"
+    },
+    "all": {
+      "rolls": "全部词条",
+      "max": "全部最大"
+    },
+    "substat": {
+      "max": "最大"
+    },
+    "substatType": {
+      "min": "最小词条数值",
+      "max": "最大词条数值",
+      "mid": "中位词条数值"
+    },
+    "maxTotalRolls": "当前配装最多只能有<strong>{{value}}</strong>条。",
+    "maxRolls": "此副词条最多可有30条。",
+    "maxRollsMain": "由于至少有一个主词条为相同属性，此副词条最多可有{{value}}条。",
+    "feasibilityAlert": "当前的副词条分配至少需要<strong>{{minSubLines}}</strong>行副词条。需要将<strong>{{minOtherRolls}}</strong>条分配给其他副词条，此方案才可行。",
+    "noDistributionAlert": "没有满足属性下限的分配方案：保留原有副词条",
+    "noDistributionTip": "请降低属性下限，或分配更多词条",
+    "optAlert": {
+      "feasibilty": "可能还有剩余的副词条，应分配给不影响目标的属性，以确保方案可行。"
+    },
+    "whatIf": "用于假设的配装副本：可随意更改，不会装备任何物品。",
+    "back": "返回{{name}}",
+    "equipped": "已装备",
+    "distTitle": "最佳词条分配",
+    "distInfo": "在限制条件和每种副词条的条数上限内，为优化目标找出此配装额外副词条的最佳分配，并将其加入副词条。",
+    "distRolls": "条额外词条",
+    "cancel": "取消",
+    "distUsed": "这些圣遗物可容纳{{max}}条，已使用约{{used}}条",
+    "fineTune": "滑块与上限",
+    "fineTuneHint": "滑块、所有副词条行，以及每种副词条的条数上限（“最佳词条分配”可添加的数量）",
+    "columnTotal": "总计",
+    "columnRolls": "词条数",
+    "directStatsWhatIf": "手动填写或从Enka读取的属性总值：不会装备任何物品。",
+    "distributed_other": "已分配{{count}}条",
+    "kqmsDone": "副词条已设为KQM标准",
+    "kqmsLeft_other": "每种2条。“分配”会安排其余{{count}}条。",
+    "oneRoll": "每条：{{value}}。",
+    "rollsGoTo": "词条分配给",
+    "rollsHeld": "这些圣遗物最多可容纳{{value}}条",
+    "rollsOf": "{{stat}}词条数",
+    "rollsUsed": "{{rolls}}条 · 评分{{rv}}%",
+    "substats": "副词条",
+    "substatsInfo": "五件圣遗物的副词条合计。可输入总值，或增减词条数。",
+    "tried": "{{seconds}}秒内尝试了{{tried}}种分配",
+    "trying": "正在尝试各种分配…"
   },
   "tabTeambuff": {
     "team_reso": "队伍共鸣",
-    "resonance_tip": "为了使元素共鸣生效，队伍中必须有4名角色。"
+    "resonance_tip": "队伍必须满4名角色，元素共鸣才会生效。"
+  },
+  "charContentModal": {
+    "allTeams_other": "显示全部{{count}}支队伍",
+    "buildNoTeams": "没有队伍使用",
+    "buildTeams_other": "{{count}}支队伍正在使用",
+    "builds": "已保存的配装",
+    "duplicate": "复制",
+    "equipBuild": "装备此配装",
+    "loadoutDelete": "删除此配置？",
+    "loadoutDeleteTeams_other": "{{count}}支队伍正在使用（{{names}}）：该角色会离开这些队伍。",
+    "loadoutDeleted": "已删除配置",
+    "loadoutTeam": "用它新建队伍",
+    "loadouts": "配置",
+    "newTeam": "新建队伍",
+    "noTeams": "尚未加入任何队伍。队伍会执行其循环，并据此找出最佳配装。",
+    "rename": "重命名",
+    "teams": "队伍"
+  },
+  "empty": {
+    "title": "尚无角色",
+    "description": "用UID从游戏内的角色展柜导入，或手动添加并设置等级、天赋、命之座和装备。在此添加的角色可用于任意队伍。",
+    "add": "手动添加",
+    "noMatches": "没有匹配的角色"
+  },
+  "multiSelect": {
+    "remove": "将{{name}}从{{slot}}号位移除",
+    "first": "1号位初始在场。",
+    "full": "移除一名已选角色即可更换。",
+    "count_other": "已选择{{count}}/4名角色",
+    "done": "完成"
+  },
+  "header": {
+    "add": "添加角色"
+  },
+  "constellations": {
+    "title": "命之座",
+    "level": "{{level}}/{{max}}命",
+    "setLevel": "命之座层数",
+    "active": "已激活",
+    "locked": "未激活",
+    "tc": "理论分析"
+  },
+  "card": {
+    "favorite": "添加到收藏",
+    "level": "Lv.",
+    "noArtifacts": "无圣遗物",
+    "noSet": "无套装效果",
+    "unfavorite": "取消收藏"
+  },
+  "customTargets": {
+    "about": "将多次命中按各自的权重合为一个数值进行优化。若要计算完整循环的伤害，请改用队伍循环作为目标。",
+    "addHit": "添加命中",
+    "bonusFor": "仅对此命中生效的额外属性",
+    "bonusStats_other": "{{count}}项额外属性",
+    "changeHit": "更改命中",
+    "copied": "已复制",
+    "copy": "复制为文本，用于分享或导入",
+    "copyName": "{{name}}（副本）",
+    "delete": "删除",
+    "deleted": "已删除“{{name}}”",
+    "dmg": "伤害",
+    "edit": "编辑目标",
+    "gone": "不是该角色的命中",
+    "hitRemoved": "已移除命中",
+    "hitsTitle": "命中",
+    "hits_other": "{{count}}次命中",
+    "import": "导入",
+    "infusion": "附魔",
+    "moveDown": "下移",
+    "moveUp": "上移",
+    "name": "名称",
+    "new": "新目标",
+    "noHits": "尚无命中",
+    "notCopied": "无法复制到剪贴板",
+    "note": "备注",
+    "pastedHere": "这似乎是目标的文本：请关闭此窗口，然后使用“导入”。",
+    "reaction": "反应",
+    "removeHit": "移除此命中",
+    "times": "次数",
+    "total": "总计"
+  },
+  "deleteAsk": {
+    "detail_other": "会离开所在的{{count}}支队伍，其配置也会删除。武器和圣遗物保留在你的背包中。",
+    "done": "已删除{{name}}",
+    "title": "删除{{name}}？"
+  },
+  "gearTitle": "装备",
+  "statsTitle": "属性",
+  "talents": {
+    "title": "天赋"
+  },
+  "toolbar": {
+    "search": "搜索角色"
+  },
+  "unequipArtifacts": "卸下圣遗物",
+  "unequipArtifactsDone_other": "已卸下{{count}}件圣遗物",
+  "unequipArtifactsTip": "将该角色佩戴的所有圣遗物移回背包，例如为其他队伍配装时。武器会保留：角色必须始终持有武器。",
+  "bonusStats": {
+    "info": "用于游戏数据中没有的增益，例如料理或深渊祝福：其数值可在<2>原神Wiki</2>查到。会计入该角色的页面和全队优化。"
   }
 }

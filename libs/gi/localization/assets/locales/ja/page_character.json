@@ -5,66 +5,94 @@
     "talent": "天賦",
     "optimize": "最適化",
     "theorycraft": "セオリークラフト",
-    "upopt": "聖遺物アップグレーダー"
+    "upopt": "強化"
   },
   "formulas": "計算式",
-  "calculations": "数値",
+  "allFormulas": "すべての計算式",
+  "calculations": "計算過程",
   "selectCharacter": "キャラクターを選択",
-  "removeCharacter": "{{value}}を削除してもよろしいですか？ このキャラクターの「戦闘設定」や「複合的な最適化設定」などのすべてのデータも削除され、割り当てられているすべてのチームからこのキャラクターが削除されます。",
+  "removeCharacter": "{{value}}を削除してもよろしいですか？戦闘設定やマルチターゲットなどのデータもすべて削除され、所属するすべてのチームからも外れます。",
   "delete": "キャラクター削除",
-  "teammates": "チーム",
+  "teammates": "チームメイト",
+  "showingNum_other": "{{value}}人中 <1>{{count}}</1>人のキャラクターを表示",
   "hitmode": {
     "hit": "非会心ダメージ",
     "avgHit": "平均ダメージ",
     "critHit": "会心ダメージ",
-    "global": "グローバル標準"
+    "global": "全体設定に従う"
   },
+  "noReaction": "元素反応なし",
   "tabEquip": {
     "swapWeapon": "武器を変更",
     "swapArt": "聖遺物を変更",
-    "compare": "現在の装備と比較する",
-    "unequipArts": "全ての聖遺物を外す"
+    "compare": "現在のビルドと比較",
+    "unequipArts": "全ての聖遺物を外す",
+    "change": "変更"
   },
   "characterName": "キャラクター名",
-  "teammate": "チームメンバー{{count}}",
-  "noReaction": "元素反応なし",
+  "picker": {
+    "search": "名前、国、元素、武器で検索",
+    "shortSearch": "名前、元素、武器",
+    "clearSearch": "検索をクリア",
+    "element": "元素",
+    "nation": "国",
+    "allNations": "すべての国",
+    "release": "実装バージョン",
+    "newest": "新しい順",
+    "oldest": "古い順",
+    "nations": {
+      "mondstadt": "モンド",
+      "liyue": "璃月",
+      "inazuma": "稲妻",
+      "sumeru": "スメール",
+      "fontaine": "フォンテーヌ",
+      "natlan": "ナタ",
+      "snezhnaya": "スネージナヤ",
+      "khaenriah": "カーンルイア",
+      "nodKrai": "ナド・クライ",
+      "other": "その他"
+    },
+    "favorite": "{{name}}をお気に入りに追加",
+    "favorites": "お気に入り",
+    "rarity": "星{{count}}",
+    "clear": "フィルターをクリア",
+    "added": "追加済み",
+    "noResults": "キャラクターが見つかりません",
+    "reset": "検索とフィルターをクリア",
+    "selectTeam": "キャラクターを選択",
+    "pickTeam": "チームを選ぶ",
+    "count_other": "キャラクター{{count}}人"
+  },
+  "teammate": "チームメイト{{count}}",
   "multiTarget": {
-    "title": "複合的な攻撃手段の設定",
-    "addNewTarget": "攻撃手段を追加",
-    "addNewMTarget": "最適化設定を作成",
-    "info1": "注：複数の攻撃手段を考慮した最適化 (原文：Multi-Optimization Targets) はコミュニティによって考案され、KQMの <1>Multi-Optimization Guide</1> で詳細を知ることができます。 ただし、このような設定の有効性を保証するものではありません。",
+    "title": "マルチターゲットの設定",
+    "info1": "注：コミュニティが作成したマルチターゲットは、<1>KQMのMulti-Optimization Guide</1>にあります。ただし、その設定の有効性は保証できません。",
     "info2": "設定が実使用に即したものであるかは、自己の責任において確認してください。",
-    "description": "最適化設定の説明",
-    "duplicate": "最適化設定を複製",
+    "addNewTarget": "ターゲットを追加",
+    "addNewMTarget": "マルチターゲットを作成",
+    "description": "説明",
+    "duplicate": "複製",
     "target_other": "<0>{{count}}</0>個のターゲット",
     "jsonDescWarning": "最適化設定のデータが貼り付けられましたが、適切な場所ではありません。 設定をインポートするにはこのウィンドウを閉じ、「<strong>最適化設定をインポート</strong>」ボタンを押してください。"
   },
   "addStats": {
-    "title": "バフ・デバフの設定",
-    "info": "食べ物・オイル、螺旋の深秘降福、超伝導の物理耐性デバフなどの設定をこちらで追加できます。具体的な数値については <1>原神 Wiki</1> を参照してください。",
-    "label": "バフ・デバフを追加"
+    "title": "ボーナスステータス",
+    "info": "料理、深境螺旋の祝福、超電導など、Stellar Optimizerが直接対応していないバフ/デバフを、ここで追加できます。具体的な数値は<1>原神Wiki</1>を参照してください。",
+    "label": "ボーナスステータスを追加",
+    "main": "メインステータス",
+    "other": "その他のステータス",
+    "misc": "各種ステータス",
+    "special": "<0>特殊：</0>"
   },
   "tabTheorycraft": {
-    "substatType": {
-      "min": "伸び幅：最小値",
-      "max": "伸び幅：最大値",
-      "mid": "伸び幅：平均値"
-    },
-    "maxTotalRolls": "現在の装備には最大<strong>{{value}}</strong>回まで割り当て可能です",
-    "maxRolls": "このサブステータスは最大30回まで割り当て可能です。",
-    "maxRollsMain": "同じ種類のメインステータスを指定しているため、このサブステータスは最大{{value}}回まで割り当て可能です。",
-    "distribute": "最適に割り振る",
+    "distribute": "配分",
     "compareToggle": {
       "equipped": "装備中の聖遺物と比較",
       "tc": "セオリークラフトステータスを表示"
     },
-    "resetDialog": {
-      "title": "セオリークラフトビルド設定をリセットしますか？",
-      "content": "今設定されているセオリークラフトビルドが削除されます。"
-    },
     "copyDialog": {
-      "copyBtn": "装備中のをコピー",
       "title": "データを装備中の聖遺物・武器からコピーしますか？",
+      "copyBtn": "装備中のをコピー",
       "content": "今設定されているセオリークラフトビルドが装備中のビルドに換えます。"
     },
     "kqmsDialog": {
@@ -74,8 +102,10 @@
     },
     "gcsimDialog": {
       "title": "gcsim 向けにエクスポート",
-      "content": "下記のコードをコピーして、現在の構成を <2>gcsim</2> にインポートできます。",
-      "copied": "クリップボードにコピーしました。"
+      "content": "下のコードをコピーすると、このビルドを<2>gcsim</2>にインポートできます。",
+      "copied": "クリップボードにコピーしました。",
+      "copiedShort": "コピーしました",
+      "copy": "コピー"
     },
     "all": {
       "rolls": "均等に割り当て：",
@@ -84,20 +114,155 @@
     "substat": {
       "max": "割り当て上限："
     },
-    "feasibilityAlert": "現在の装備には最低<strong>{{minSubLines}}回</strong>以上サブステータスを割り振る必要があります。必要な割り当て回数まで残り<strong>{{minOtherRolls}}回</strong>です。",
-    "optAlert": {
-      "scalesWith": "ステータスの下限値を満たしつつ、最適化したい項目を伸ばすために必要な割り当て先は次の通りです： ",
-      "distribute": "。 「最適に割り振る」を押すと、残りの割り当て回数をこれらのサブステータスに最適な比率で割り振ります。",
-      "feasibilty": " 割り当て回数を最低限満たすために、最適化したい項目と関係のないサブステータスに割り振られる場合があります。"
+    "substatType": {
+      "min": "伸び幅：最小値",
+      "max": "伸び幅：最大値",
+      "mid": "伸び幅：平均値"
     },
+    "maxTotalRolls": "現在のビルドには、最大<strong>{{value}}</strong>回分まで割り当てられます。",
+    "maxRolls": "このサブステータスは最大30回まで割り当て可能です。",
+    "maxRollsMain": "同じ種類のメインステータスを指定しているため、このサブステータスは最大{{value}}回まで割り当て可能です。",
+    "feasibilityAlert": "現在のサブステータスの配分には、サブステータスが最低<strong>{{minSubLines}}</strong>項目必要です。実現するには、他のサブステータスにあと<strong>{{minOtherRolls}}</strong>回分を割り当ててください。",
     "noDistributionAlert": "ステータスフィルターを満たす配分がありません：サブステータスはそのままです",
-    "noDistributionTip": "ステータスフィルターを下げるか、配分する回数を増やしてください"
+    "noDistributionTip": "ステータスフィルターを下げるか、配分する回数を増やしてください",
+    "optAlert": {
+      "feasibilty": "実現可能な配分にするため、余った分が、ターゲットに影響しないサブステータスに割り振られる場合があります。",
+      "scalesWith": "ステータスの下限値を満たしつつ、最適化したい項目を伸ばすために必要な割り当て先は次の通りです： ",
+      "distribute": "。 「最適に割り振る」を押すと、残りの割り当て回数をこれらのサブステータスに最適な比率で割り振ります。"
+    },
+    "whatIf": "ビルドの試算用コピーです：何を変えても、実際の装備は変わりません。",
+    "back": "{{name}}に戻る",
+    "equipped": "装備中",
+    "distTitle": "最適な伸びの配分",
+    "distInfo": "制約と、各サブステータスに付けられる回数の範囲内で、このビルドの最適化ターゲットに最も有利な追加の伸びの配分を探し、サブステータスに加えます。",
+    "distRolls": "追加の伸び",
+    "cancel": "キャンセル",
+    "distUsed": "この聖遺物で可能な{{max}}回分のうち、約{{used}}回分を使用中",
+    "fineTune": "スライダーと上限",
+    "fineTuneHint": "スライダー、全サブステータスの行、各サブステータスの回数の上限（「最適な伸びの配分」で加えられる量）",
+    "columnTotal": "合計",
+    "columnRolls": "伸び",
+    "directStatsWhatIf": "入力したか、Enkaから読み取ったステータスの合計です：実際の装備は変わりません。",
+    "distributed_other": "{{count}}回分を配分しました",
+    "kqmsDone": "サブステータスをKQMスタンダードに設定しました",
+    "kqmsLeft_other": "それぞれ2回分です。「配分」で残りの{{count}}回分を割り当てます。",
+    "oneRoll": "1回分：{{value}}。",
+    "rollsGoTo": "伸びの配分先",
+    "rollsHeld": "この聖遺物では{{value}}回分までです",
+    "rollsOf": "{{stat}}の伸び",
+    "rollsUsed": "{{rolls}}回分・スコア{{rv}}%",
+    "substats": "サブステータス",
+    "substatsInfo": "聖遺物5つのサブステータスの合計です。合計を入力するか、伸びを増減してください。",
+    "tried": "{{seconds}}秒で{{tried}}通りの配分を試しました",
+    "trying": "配分を試行中…",
+    "resetDialog": {
+      "title": "セオリークラフトビルド設定をリセットしますか？",
+      "content": "今設定されているセオリークラフトビルドが削除されます。"
+    }
   },
   "tabTeambuff": {
     "team_reso": "元素共鳴",
     "resonance_tip": "元素共鳴の効果を発揮するためには、チームメンバーが4人揃っている必要があります。"
   },
-  "showingNum_other": "{{value}}人中 <1>{{count}}</1>人のキャラクターを表示",
+  "charContentModal": {
+    "allTeams_other": "{{count}}チームすべて表示",
+    "buildNoTeams": "使用中のチームなし",
+    "buildTeams_other": "{{count}}チームで使用中",
+    "builds": "保存済みビルド",
+    "duplicate": "複製",
+    "equipBuild": "このビルドを装備",
+    "loadoutDelete": "この戦闘設定を削除しますか？",
+    "loadoutDeleteTeams_other": "{{count}}チーム（{{names}}）で使用中です：キャラクターはそのチームから外れます。",
+    "loadoutDeleted": "戦闘設定を削除しました",
+    "loadoutTeam": "これで新しいチーム",
+    "loadouts": "戦闘設定",
+    "newTeam": "新しいチーム",
+    "noTeams": "まだどのチームにもいません。チームではローテを再生し、それに最適なビルドを検索します。",
+    "rename": "名前を変更",
+    "teams": "チーム"
+  },
+  "empty": {
+    "title": "キャラクターはまだいません",
+    "description": "UIDを使ってゲーム内のキャラクターラインナップからインポートするか、手動で追加してレベル、天賦、凸数、装備を設定してください。ここに追加したキャラクターは、どのチームでも使えます。",
+    "add": "手動で追加",
+    "noMatches": "該当するキャラクターはいません"
+  },
+  "multiSelect": {
+    "remove": "{{name}}を{{slot}}枠目から外す",
+    "first": "1枠目が最初に出場します。",
+    "full": "入れ替えるには、選んだキャラクターを外してください。",
+    "count_other": "キャラクターを4人中{{count}}人選択",
+    "done": "完了"
+  },
+  "header": {
+    "add": "キャラクターを追加"
+  },
+  "constellations": {
+    "title": "命ノ星座",
+    "level": "{{max}}凸中{{level}}凸",
+    "setLevel": "凸数",
+    "active": "有効",
+    "locked": "未解放",
+    "tc": "セオリークラフト"
+  },
+  "card": {
+    "favorite": "お気に入りに追加",
+    "level": "Lv.",
+    "noArtifacts": "聖遺物なし",
+    "noSet": "セット効果なし",
+    "unfavorite": "お気に入りから外す"
+  },
+  "customTargets": {
+    "about": "複数のヒットにそれぞれ重みを付け、1つの数値として最適化します。ローテ全体のダメージには、代わりにチームのローテをターゲットにしてください。",
+    "addHit": "ヒットを追加",
+    "bonusFor": "このヒットだけのボーナスステータス",
+    "bonusStats_other": "ボーナスステータス{{count}}個",
+    "changeHit": "ヒットを変更",
+    "copied": "コピーしました",
+    "copy": "共有やインポート用にテキストでコピー",
+    "copyName": "{{name}}（コピー）",
+    "delete": "削除",
+    "deleted": "「{{name}}」を削除しました",
+    "dmg": "ダメージ",
+    "edit": "ターゲットを編集",
+    "gone": "このキャラクターのヒットではありません",
+    "hitRemoved": "ヒットを外しました",
+    "hitsTitle": "ヒット",
+    "hits_other": "{{count}}ヒット",
+    "import": "インポート",
+    "infusion": "元素付与",
+    "moveDown": "下へ移動",
+    "moveUp": "上へ移動",
+    "name": "名前",
+    "new": "新しいターゲット",
+    "noHits": "ヒットはまだありません",
+    "notCopied": "クリップボードにコピーできませんでした",
+    "note": "メモ",
+    "pastedHere": "これはターゲットのテキストのようです：これを閉じて、「インポート」を使ってください。",
+    "reaction": "元素反応",
+    "removeHit": "このヒットを外す",
+    "times": "回数",
+    "total": "合計"
+  },
+  "deleteAsk": {
+    "detail_other": "所属する{{count}}チームから、戦闘設定ごと外れます。武器と聖遺物はインベントリーに残ります。",
+    "done": "{{name}}を削除しました",
+    "title": "{{name}}を削除しますか？"
+  },
+  "gearTitle": "装備",
+  "statsTitle": "ステータス",
+  "talents": {
+    "title": "天賦"
+  },
+  "toolbar": {
+    "search": "キャラクターを検索"
+  },
+  "unequipArtifacts": "聖遺物を外す",
+  "unequipArtifactsDone_other": "聖遺物を{{count}}個外しました",
+  "unequipArtifactsTip": "別のチームの装備をそろえるときのように、このキャラクターが装備中の聖遺物をすべてインベントリーに戻します。武器は残ります：キャラクターは必ず武器を持ちます。",
+  "bonusStats": {
+    "info": "料理や深境螺旋の祝福など、ゲームデータにないバフ用です：数値は<2>Genshin Impact Wiki</2>にあります。このキャラクターのページとチーム最適化で数えます。"
+  },
   "noLoadout": "このキャラクターの戦闘設定 / チームはまだ追加されていないようです。<strong>装備を作成</strong>、<strong>セオリークラフト</strong>、または<strong>最適化</strong>するには、このキャラクターの戦闘設定とチームを作成する必要があります。",
   "teammateUsing": {
     "weapon": "同じ武器をチームメンバーの<strong><1></1></strong>も装備しています。",

@@ -1,8 +1,8 @@
 {
   "name": "Pingmo",
-  "title": "",
+  "title": "La Iluminadora de Corazones",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Vas Ambrosiae",
   "auto": {
     "name": "Recitación purificadora",
     "fields": {
@@ -59,9 +59,9 @@
       "1": "Duración del campo dimensional",
       "2": "Aumento de daño de ATQ Normal/Cargado/Descendente",
       "3": "Aumento de daño de Habilidad Elemental/Definitiva estando en el equipo pero no en uso",
-      "4": "Límite de ATQ aprovechable de purificación",
-      "5": "Intervalo de creación de vacío arcano",
-      "6": "TdE",
+      "4": "Intervalo de creación de vacío arcano",
+      "5": "TdE",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -134,7 +134,7 @@
   "lockedPassive": {
     "name": "Iluminación: Protección contra el mal",
     "description": {
-      "0": "Tras completar la misión «Compendio de la iluminación: Persiguiendo las olas», Pingmo se considerará al mismo tiempo un personaje <strong>yang</strong> y uno <strong>yin</strong>.",
+      "0": "Tras completar la misión «Compendio de la iluminación: Persiguiendo las olas», Pingmo se considerará al mismo tiempo un personaje de <strong>yang radiante</strong> y de <strong>yin profundo</strong>.",
       "1": "<br/>",
       "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Avenencia</tooltip></strong>: cuando Pingmo obtenga el efecto de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>, aplicará la misma cantidad de cargas de dicho efecto a los demás personajes iluminados del equipo.",
       "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Gran avenencia</tooltip></strong>: el ATQ de Pingmo y de los demás personajes iluminados del equipo aumenta en un 30%."
@@ -143,7 +143,7 @@
   "constellation1": {
     "name": "Errando en la tierra para cartografiar los cielos",
     "description": {
-      "0": "Aumenta a 3000 pts. el límite máximo del efecto de aumento de daño de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>.",
+      "0": "Aumenta a 3000 pts. el límite máximo de la cantidad de ATQ utilizado por el efecto de aumento de daño de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>.",
       "1": "Además, cuando un <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>vacío arcano</tooltip></strong> se transforme, también aumentará el ATQ de Pingmo en un 10% durante 6 s. Este efecto puede acumularse hasta 3 veces y cada tipo de paisaje transformado otorga como máximo una carga a Pingmo.",
       "2": "Tras desbloquear el talento de ascensión <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>Nueve confines iluminados</tooltip></strong>, el efecto de <strong>paisaje preservado</strong> también hará que el ATQ de Pingmo aumente en un 20% adicional."
     }
@@ -151,8 +151,8 @@
   "constellation2": {
     "name": "Contemplando en profundidad para cruzar las estrellas",
     "description": {
-      "0": "El aumento de daño de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong> pasa a ser el 150% del efecto original.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>: cuando Pingmo obtenga el efecto de <strong>purificación</strong>, también aplicará a todos los demás personajes del equipo (y no solo a los personajes iluminados) la misma cantidad de cargas de <strong>purificación</strong>."
+      "0": "El aumento de daño de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong> pasa a ser el 160% del efecto original.",
+      "1": "Además, se mejora el efecto del talento adicional <tooltip ns=char_Pingmo_gen baseKey18=lockedPassive><strong>Iluminación: Protección contra el mal</strong></tooltip>: todos los efectos otorgados a los personajes iluminados pasan a aplicarse a todos los personajes del equipo."
     }
   },
   "constellation3": {
@@ -178,7 +178,7 @@
   "constellation6": {
     "name": "El sol y la luna velan por el pasado y el presente",
     "description": {
-      "0": "Cuando un personaje del equipo obtiene el efecto de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>, su Daño CRIT aumenta en un 100% durante 3 s. Durante 8 s tras usar la Habilidad Definitiva, <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cuerdas de la triple serenidad</tooltip></strong>, Pingmo se <hydro>imbuye del elemento Hydro</hydro> y el daño que inflige a los enemigos con sus Ataques Normales aumenta en una cantidad equivalente al 360% de su ATQ. Este efecto se elimina después de que Pingmo inflija daño a los enemigos 7 veces con su Ataque Normal."
+      "0": "Cuando un personaje del equipo obtiene el efecto de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purificación</tooltip></strong>, su Daño CRIT aumenta en un 100% durante 3 s. Durante 8 s tras usar la Habilidad Definitiva, <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cuerdas de la triple serenidad</tooltip></strong>, Pingmo se <hydro>imbuye del elemento Hydro</hydro> y el daño que inflige a los enemigos con sus Ataques Normales aumenta en una cantidad equivalente al 500% de su ATQ. Este efecto se elimina después de que Pingmo inflija daño a los enemigos 7 veces con su Ataque Normal."
     }
   }
 }

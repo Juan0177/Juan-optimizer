@@ -1,6 +1,6 @@
 {
-  "c2MultiplierKey_": "Multiplicateur de Franchise spéciale",
-  "c2DmgKey": "DGT de Franchise spéciale",
-  "c4ConnectedBelowHp": "Personnage relié au djinn et sous 50% PV",
-  "c4ConnectedBelowEner": "Personnage relié au djinn et sous 50% d'énergie"
+  "c2MultiplierKey_": "Multiplicateur de tir djinn",
+  "c2DmgKey": "DGT de tir djinn",
+  "c4ConnectedBelowHp": "Personnage relié au djinn avec moins de 50% de ses PV",
+  "c4ConnectedBelowEner": "Personnage relié au djinn avec moins de 50% de son énergie"
 }

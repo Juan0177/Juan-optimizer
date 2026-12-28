@@ -1,0 +1,10 @@
+{
+  "a1Name": "Yüklü Atış Uğultulu İntikam Hasarı",
+  "a2Name": "Uğultulu İntikam Hasarı",
+  "c1Name": "Ortak Saldırı Hasarı",
+  "c4AoeDmg": "Ek Alan Hasarı",
+  "c6OzDmg": "Eş Zamanlı Saldırı Hasarı",
+  "lockEcLcCond": "Bir grup üyesi <electrocharged>Elektrik Yüklü</electrocharged> veya <lunarcharged>Ay Yüklü</lunarcharged> tepkimesi tetikledikten sonra",
+  "c6Cond": "Oz bir ortak saldırı yaptıktan sonra",
+  "c6Text": "<strong>Cadının Gece Ayini: Hayali Noktürn</strong> etkileri artar"
+}

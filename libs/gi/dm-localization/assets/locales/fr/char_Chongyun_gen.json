@@ -129,7 +129,7 @@
       "0": "Après avoir terminé la <strong>chronique d'illumination « Sonder l'étrange »</strong>, Chongyun obtient une <strong>illumination « Yang radieux »</strong>.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsqu'une zone condensée par la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong> est active, toucher un ennemi avec une attaque normale ou chargée permet à Chongyun d'invoquer une <strong>lame d'esprit</strong> pour effectuer une attaque coordonnée sur les ennemis proches, infligeant des <cryo>DGT Cryo de zone</cryo> supplémentaires d'une valeur équivalant à 40 % des DGT de l'explosion Cryo de la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong>. Cet effet peut être déclenché une fois toutes les 3 s et l'aptitude d'élévation <strong>« Lame du chasseur de glace »</strong> doit être déjà débloquée.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Lorsqu'une zone condensée par la compétence élémentaire <strong>Lame de l'esprit : Givre superposé</strong> est active, les DGT des compétences élémentaires de Chongyun augmentent de 100 %."
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Les DGT des compétences élémentaires de Chongyun augmentent de 100 %."
     }
   },
   "constellation1": {

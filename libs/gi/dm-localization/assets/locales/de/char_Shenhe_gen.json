@@ -134,8 +134,8 @@
     "upgradedDescription": {
       "0": "Verleiht nach Anwendung von <strong>Mantra der Geisterbeschwörung</strong> durch Shenhe allen Truppenmitgliedern in der Nähe folgende Effekte:",
       "1": [
-        " Drücken: Erhöht den mit Standardangriffen, heftigen Schlägen, Angriffen aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden 10 s lang um 15 %.",
-        " Gedrückt halten: Erhöht den mit Standardangriffen, heftigen Schlägen, Angriffen aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden 15 s lang um 15 %."
+        " Drücken: Erhöht den mit Standardangriffen, heftigen Schlägen, Angriffen aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden 10 s lang um 35 %.",
+        " Gedrückt halten: Erhöht den mit Standardangriffen, heftigen Schlägen, Angriffen aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden 15 s lang um 35 %."
       ]
     }
   },
@@ -151,7 +151,7 @@
       "0": "Verwandelt Shenhe nach dem Abschluss von <strong>Annalen der Erleuchtung – Seildrehen</strong> in eine <strong>„Erleuchtung – Dongyin“</strong>-Figur.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verbraucht, wenn Standardangriffe, heftige Schläge, Angriffe aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten von erleuchteten Figuren Gegnern <hydro>Hydro-SCH</hydro> zufügen, zudem die Auslösemöglichkeiten von „Eisfeder“ und erhöht den verursachten Schaden.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>: Erhöht Shenhes ANG um 30 %."
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>: Erhöht Shenhes ANG um 50 %."
     }
   },
   "constellation1": {
@@ -170,8 +170,8 @@
       "0": "Verlängert die Wirkungsdauer von <strong>Geisterbefehligung der göttlichen Jungfrau</strong> um 6 s. Erhöht KSCH des <cryo>Kryo-Schadens</cryo> aktueller Figuren im Wirkungsbereich um 15 %."
     },
     "upgradedDescription": {
-      "0": "Verlängert die Dauer der Spezialfähigkeit <strong>Geisterbefehligung der göttlichen Jungfrau</strong> um 6 s. Erhöht den kritischen Schaden von Kryo-Schaden der aktuellen Figur im Feld des Talismangeists um 15 %.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verstärkt das Aufstiegstalent „Siegel der Geisterbindung“: Erhöht nach dem Anwenden der Elementarfähigkeit <strong>Mantra der Geisterbeschwörung</strong> den durch Standardangriffe, heftige Schläge, Angriffe aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden aller Truppenmitglieder in der Nähe um 60 %. Dieser Effekt hält bei Drücken 10, bei Gedrückthalten 15 s an."
+      "0": "Verlängert die Dauer der Spezialfähigkeit <strong>Geisterbefehligung der göttlichen Jungfrau</strong> um 6 s. Erhöht den kritischen Schaden von <cryo>Kryo-Schaden</cryo> der aktuellen Figur im Feld des Talismangeists um 15 %.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verstärkt das Aufstiegstalent „Siegel der Geisterbindung“: Erhöht nach dem Anwenden der Elementarfähigkeit <strong>Mantra der Geisterbeschwörung</strong> den durch Standardangriffe, heftige Schläge, Angriffe aus dem Fall, Elementarfähigkeiten und Spezialfähigkeiten verursachten Schaden aller Truppenmitglieder in der Nähe um 80 %. Dieser Effekt hält bei Drücken 10 s, bei Gedrückthalten 15 s an."
     }
   },
   "constellation3": {
@@ -210,6 +210,10 @@
     "name": "Mystische Verlassenheit",
     "description": {
       "0": "Verringert beim Auslösen von <strong>Eisfeder</strong> mit dem Schaden von Standardangriffen und heftigen Schlägen von Figuren keine Stapelungen von Eisfeder mehr."
+    },
+    "upgradedDescription": {
+      "0": "Verleiht nach dem Anwenden der Elementarfähigkeit <strong>Mantra der Geisterbeschwörung</strong> abhängig vom Drücken/Gedrückthalten allen Truppenmitgliedern in der Nähe 10/15 s lang <strong>Formloses Empfangen</strong>: Löst bei Standardangriffen und heftigen Schlägen unabhängig davon, ob man im Besitz einer „Eisfeder“ ist, den Effekt der „Eisfeder“ aus, ohne die Anzahl ihrer verbleibenden Wirkungen zu verringern.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht beim Auslösen des Effekts der „Eisfeder“ außerdem den Kritischen Schaden des jeweiligen Angriffs um 80 %."
     }
   }
 }

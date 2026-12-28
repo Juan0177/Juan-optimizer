@@ -79,7 +79,7 @@ describe('Pingmo formulas', () => {
     expect(onField('Xiao')).toBeCloseTo(expected, 6)
     expect(onField('Xiao', [])).toBe(0)
     expect(onField('Bennett')).toBe(0)
-    // off the field: the Skill / Burst share; C2 reaches Bennett and multiplies by 1.5
+    // off the field: the Skill / Burst share; C2 reaches Bennett and multiplies by 1.6
     const c2 = team(2)
     const bennettSkill = read(
       c2,
@@ -94,12 +94,12 @@ describe('Pingmo formulas', () => {
       'skill_dmgInc'
     )
     expect(bennettSkill).toBeCloseTo(
-      skill[3][9] * Math.min(atk(c2), skill[6][0]) * 1.5,
+      skill[3][9] * Math.min(atk(c2), skill[6][0]) * 1.6,
       6
     )
   })
 
-  it('Preserved Panorama: 1.6% Elemental DMG per 100 of her ATK to the party; Grand Accord +30% ATK to Enlightened members', () => {
+  it('Preserved Panorama: 1.6% Elemental DMG per 100 of her ATK to the party; Grand Accord +30% ATK to Enlightened members (C2: to all)', () => {
     const t = team(0)
     const attack: TeamOptAttack = {
       path: ['normal', '0'],
@@ -118,6 +118,7 @@ describe('Pingmo formulas', () => {
     )
     expect(read(t, 'Xiao', attack, 'atk_')).toBeCloseTo(0.3, 6)
     expect(read(t, 'Bennett', attack, 'atk_')).toBe(0)
+    expect(read(team(2), 'Bennett', attack, 'atk_')).toBeCloseTo(0.3, 6)
     // (all seven elements, not Physical)
     expect(read(t, 'Bennett', attack, 'physical_dmg_')).toBe(0)
   })

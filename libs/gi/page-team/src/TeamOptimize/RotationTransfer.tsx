@@ -12,6 +12,7 @@ import { parseTeamRotation, teamRotationExport } from '@genshin-optimizer/gi/db'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import { CharacterName } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import CloseIcon from '@mui/icons-material/Close'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import FileUploadIcon from '@mui/icons-material/FileUpload'
@@ -88,6 +89,7 @@ export function RotationTransfer({
   const [downloadFallback, setDownloadFallback] = useState<string>()
   useEffect(() => setDownloadFallback(undefined), [teamOpt])
   const copy = async () => {
+    countUse('export-attacks')
     const json = JSON.stringify(teamRotationExport(teamOpt, keys))
     try {
       await navigator.clipboard.writeText(json)
@@ -368,6 +370,7 @@ function ImportModal({
               sx={usable ? giCtaSx : undefined}
               onClick={() => {
                 if (!rotation) return
+                countUse('export-attacks')
                 onImport(rotation)
                 onClose()
               }}

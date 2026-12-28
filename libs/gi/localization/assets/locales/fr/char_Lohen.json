@@ -1,0 +1,10 @@
+{
+  "willConsumed": "<strong>Détermination</strong> consommée",
+  "a4Cond": "Après qu’un membre de l’équipe à proximité a déclenché une <cryo>réaction Cryo</cryo> pendant l’état <strong>Coup de maître</strong>",
+  "a0Cond": "Sous l’effet Esprit exalté",
+  "lockBuffCond": "<strong>Détermination</strong> à 50% ou plus après la compétence élémentaire spéciale ou le déchaînement élémentaire",
+  "c1Text": "Augmentation de la limite de <strong>détermination</strong>",
+  "c2Cond": "Lame purificatrice déclenchée",
+  "etch_critDMG_": "DGT CRIT de Gravé dans les os et l’âme",
+  "c6Cond": "État <strong>Coup de maître</strong> actif lors du déchaînement élémentaire"
+}

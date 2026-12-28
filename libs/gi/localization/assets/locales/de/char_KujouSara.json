@@ -1,5 +1,8 @@
 {
   "skill": {
-    "ambush": "Tengu Juurai - Hinterhalt aktiv"
+    "ambush": "„Tengu Juurai – Hinterhalt“ aktiv"
+  },
+  "c6": {
+    "electroCritDmg": "ANG der Figur durch Tengu Juurai erhöht"
   }
 }

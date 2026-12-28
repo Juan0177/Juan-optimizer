@@ -7,6 +7,7 @@
   "a1AvgCond": "Cogliere i primi segni: Pietre bianche cadute (media)",
   "a1Stone_one": "{{count}} pietra",
   "a1Stone_other": "{{count}} pietre",
+  "a1Stone_many": "{{count}} pietre",
   "a4DmgInc": "Prossima Cattura dopo il tripudio elementale: aumento DAN",
   "a4CaptureDmg": "DAN Cattura dopo il tripudio elementale",
   "a4CaptureBlackDmg": "DAN Cattura dopo il tripudio elementale, su un avversario con una Pietra nera",

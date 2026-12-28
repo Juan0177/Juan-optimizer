@@ -1,8 +1,8 @@
 {
   "passive1": {
-    "cond": "อยู่ภายใต้สถานะ <strong>Let the Show Begin♪</strong>"
+    "cond": "อยู่ในวงเมโลดี้ของ <strong>Let the Show Begin♪</strong>"
   },
   "constellation2": {
-    "cond": "อยู่ภายใต้สถานะ <strong>Let the Show Begin♪</strong>"
+    "cond": "ระหว่าง <strong>Let the Show Begin♪</strong>"
   }
 }

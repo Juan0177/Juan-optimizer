@@ -1,9 +1,10 @@
 {
   "SprawlingGreenery": {
-    "cond2ele": "触发燃烧、原激化、绽放反应后",
-    "cond3ele": "触发超激化、蔓激化、超绽放、烈绽放反应后"
+    "cond2ele": "触发<pyro>燃烧</pyro>、<spread>原激化</spread>、<bloom>绽放</bloom>或<lunarbloom>月绽放</lunarbloom>反应后",
+    "cond3ele": "触发<aggravate>超激化</aggravate>、<spread>蔓激化</spread>、<hyperbloom>超绽放</hyperbloom>或<burgeon>烈绽放</burgeon>反应后"
   },
   "EnduringRock": {
-    "hitCond": "处于护盾保护下的角色对敌人造成伤害后"
+    "baseCond": "角色处于护盾庇护下，或附近存在因<lunarcrystallize>月结晶</lunarcrystallize>形成的月笼时",
+    "hitCond": "处于护盾庇护下，或附近存在<lunarcrystallize>月结晶</lunarcrystallize>产生的月笼时，对敌人造成伤害后"
   }
 }

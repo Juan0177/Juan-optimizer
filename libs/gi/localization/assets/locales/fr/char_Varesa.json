@@ -1,0 +1,12 @@
+{
+  "fpLow": "DGT de chute basse en Passion ardente",
+  "fpHigh": "DGT de chute élevée en Passion ardente",
+  "fpImpact_dmgInc": "Augmentation des DGT d’impact plongeant en Passion ardente",
+  "a1RainbowCond": "Sous l’effet Effondrement d’arc-en-ciel",
+  "a1FpCond": "En état Passion ardente",
+  "c1Text": "Aptitude passive « Le triple saut en tag team ! » renforcée",
+  "c1Effect": "L’augmentation des DGT d’impact plongeant en Passion ardente du passif 1 s’applique aussi aux DGT d’effondrement volcanique",
+  "c4DiligentCond": "Sous l’effet Affinage diligent",
+  "c4FpApexCond": "En état Passion ardente ou Transmission extrême",
+  "volcanoDmg_": "Bonus de DGT d’effondrement volcanique"
+}

@@ -1,8 +1,8 @@
 {
-  "aoeGems": "DMG Batu yang melakukan AoE Geo",
-  "starJadeStaminaCost": "50; Dengan Star Jade: 0",
-  "skillReset": "Reset CD saat pecah, setiap 6dtk",
+  "aoeGems": "Normal Attack mengakibatkan DMG Area",
+  "starJadeStaminaCost": "Charged Attack tidak mengonsumsi Stamina saat Ningguang memiliki Star Jade",
+  "skillReset": "CD di-reset saat pecah, setiap 6 s",
   "a4toggle": "Setelah melewati Jade Screen",
-  "c4toggle": "Dalam jarak 10m dari Jade Screen",
-  "c6bonus": "Mendapat Star Jade"
+  "c4toggle": "Dalam jarak 10 m dari Jade Screen",
+  "c6bonus": "Star Jade yang didapat"
 }

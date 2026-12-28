@@ -12,6 +12,7 @@ import {
   useOptConfig,
 } from '@genshin-optimizer/gi/db-ui'
 import { DataContext, resolveInfo } from '@genshin-optimizer/gi/ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import { Box, Button, Typography } from '@mui/material'
 import { memo, useContext, useId } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -40,6 +41,7 @@ export function TeamBuffsDialog({
   onClose: () => void
 }) {
   const { t } = useTranslation('page_team')
+  useCounted('buffs', open)
   const { teamData } = useContext(DataContext)
   const titleId = useId()
   // (a card for each member beside each other)

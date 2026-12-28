@@ -58,7 +58,7 @@ const inCopy = (a: RotationAction, k: number): RotationAction =>
 /**
  * Whether a copy's step plays anything: not when only Bursts left out remain, with the groups
  * they lead ("[Q E N1]?" with no fallback); a member's with a short Burst may still play it
- * ("Varesa Q": her Volcanic Kablam, decided where it is played)
+ * ("Varesa Q": her Volcano Kablam, decided where it is played)
  */
 function stepPlays(
   characterKey: CharacterKey,

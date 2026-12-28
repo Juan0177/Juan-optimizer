@@ -4,9 +4,19 @@
     "critRateInc": "Augmentation du taux CRIT des zones de givre"
   },
   "c1": {
-    "condName": "L'adversaire a subi les DMG d'une Flèche de givre ou d'une Zone de givre"
+    "condName": "L’ennemi a subi les DGT d’une flèche de givre ou d’une zone de givre"
   },
   "c4": {
     "lingerDuration": "Durée supplémentaire de l'effet"
+  },
+  "enlightened": {
+    "rampCond": "Baptême céleste actif (2 personnages Cryo ou plus)",
+    "rampMult": "Augmentation du multiplicateur d’aptitude des éclats de glace",
+    "a4EleDmg": "Bonus de DGT élémentaires des membres illuminés",
+    "lotusBloom": "DGT de zone de givre du Lotus de glace (1 personnage Cryo)",
+    "codexBloom": "DGT de floraison du codex de givre sage (2 personnages Cryo ou plus)",
+    "codexStacks": "Cumuls max du codex de givre sage",
+    "c1BloomDmg": "Bonus de DGT de zone de givre (flèche de givre)",
+    "c6Cond": "Première flèche de givre après Trace de Qilin"
   }
 }

@@ -6,8 +6,8 @@
     "3 ấn",
     "4 ấn"
   ],
-  "perSeal": "(với mỗi ấn)",
-  "maxSeals": "Giới hạn Đan Ấn Hỏa tăng thêm",
+  "perSeal": "(mỗi ấn)",
+  "maxSeals": "Số Đan Hỏa Ấn tối đa",
   "charged": {
     "0": "Sát thương với 0 ấn",
     "1": "Sát thương với 1 ấn",
@@ -16,18 +16,24 @@
     "4": "Sát thương với 4 ấn"
   },
   "burst": {
-    "grantMax": "Nhận tối đa số lượng Đan Hỏa Ấn có thể sở hữu"
+    "grantMax": "Nhận số Đan Hỏa Ấn tối đa"
   },
   "passive1": {
-    "sealsConsumed": "Số ấn trọng kích tiêu hao"
+    "sealsConsumed": "Số ấn Trọng Kích tiêu hao"
   },
   "passive2": {
-    "key": "Sát thương của Pháp Thú Chước Nhãn"
+    "key": "Sát thương của Pháp Thú Chước Nhãn",
+    "probabilisticSuffix": "(đã tính Tỷ Lệ Bạo Kích)"
   },
   "c1": {
-    "sealChargedStam_": "Giảm thể lực trọng kích tiêu hao"
+    "sealChargedStam_": "Giảm tiêu hao thể lực của Trọng Kích"
   },
   "c6": {
-    "maxSealInc": "Số lượng Đan Hỏa Ấn tối đa"
+    "maxSealInc": "Tăng số Đan Hỏa Ấn tối đa"
+  },
+  "enlightened": {
+    "chargedMult": "Sát thương Trọng Kích (so với mức gốc)",
+    "sealedVerdict": "<strong>Đóng Ấn Phán Quyết</strong> (đã đạt số Đan Hỏa Ấn tối đa)",
+    "c6CritRatePerSeal": "Tỷ Lệ Bạo Kích của Trọng Kích cho mỗi Đan Hỏa Ấn tiêu hao"
   }
 }

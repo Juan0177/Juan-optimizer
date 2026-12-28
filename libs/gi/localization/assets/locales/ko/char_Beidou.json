@@ -1,8 +1,8 @@
 {
-  "skillOneHit": "1회 피격시",
-  "skillTwoHit": "2회 피격시",
-  "duringBurst": "작뢰가 지속되는 동안",
-  "tidecallerMaxDmg": "최대 피해 보너스를 가진 파도잡이 발동",
-  "a4charge": "강공격에 필요한 준비 시간 감소",
-  "c4dmg": "추가 번개 원소 피해"
+  "skillOneHit": "1회 피격 시 피해",
+  "skillTwoHit": "2회 피격 시 피해",
+  "duringBurst": "작뢰 지속 중",
+  "tidecallerMaxDmg": "최대 피해 보너스로 파도잡이 발동 후",
+  "a4charge": "강공격 발동 전 지연 감소",
+  "c4dmg": "별을 따라 찾은 고향의 땅 번개 원소 피해"
 }

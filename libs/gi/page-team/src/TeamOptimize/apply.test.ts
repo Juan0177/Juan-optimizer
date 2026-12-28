@@ -9,7 +9,7 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
 import {
-  DEFAULT_BUILD_NAME_FORMAT,
+  defaultBuildNameFormat,
   equipChanges,
   equipTeamResult,
   formatSavedBuildName,
@@ -144,7 +144,7 @@ describe('Team Optimize Equip recovery', () => {
   })
 
   it('expands and infers reusable saved build name formats with {team}', () => {
-    expect(formatSavedBuildName(DEFAULT_BUILD_NAME_FORMAT, 'Rational')).toBe(
+    expect(formatSavedBuildName(defaultBuildNameFormat(), 'Rational')).toBe(
       'Rational (team optimized)'
     )
     expect(formatSavedBuildName('{team} - Abyss 12', 'Rational')).toBe(

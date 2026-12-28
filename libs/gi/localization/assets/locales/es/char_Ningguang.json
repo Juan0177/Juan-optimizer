@@ -1,8 +1,8 @@
 {
-  "aoeGems": "Gemas infligen Daño Geo en el AdE",
-  "starJadeStaminaCost": "50; Con Jade estelar: 0",
-  "skillReset": "Reinicia su TdE al romperse, cada 6s",
-  "a4toggle": "Pasando a través de la Pantalla de jade",
-  "c4toggle": "Aliados a menos de 10m de la Pantalla de jade",
-  "c6bonus": "Jade estelar obtenido"
+  "aoeGems": "Los Ataques Normales infligen daño en el AdE",
+  "starJadeStaminaCost": "Los Ataques Cargados no consumen Aguante cuando Ningguang tiene jades estelares",
+  "skillReset": "El TdE se reinicia al romperse, cada 6s",
+  "a4toggle": "Tras atravesar la pantalla de jade",
+  "c4toggle": "A menos de 10m de la pantalla de jade",
+  "c6bonus": "Jades estelares obtenidos"
 }

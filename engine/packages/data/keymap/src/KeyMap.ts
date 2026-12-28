@@ -254,6 +254,8 @@ crittableTransformativeReactions.forEach((reaction) => {
   statMap[`${reaction}_critDMG_`] =
     `${transformativeReactions[reaction].name} CRIT DMG`
 })
+type StellarSwirlAnemoCritDMGKey = 'stellarswirlAnemo_critDMG_'
+statMap.stellarswirlAnemo_critDMG_ = 'Stellar Swirl (Anemo) CRIT DMG'
 
 const crystallizeElements = ['cryo', 'hydro', 'pyro', 'electro'] as const
 export type CrystallizeKey =
@@ -289,6 +291,7 @@ export type StatKey =
   | TransformativeReactionsDmgIncKey
   | TransformativeReactionsCritRateKey
   | TransformativeReactionsCritDMGKey
+  | StellarSwirlAnemoCritDMGKey
   | LunarReactionsBaseDmgKey
   | LunarReactionsSpecialDmgKey
   | LunarReactionsReactionDmgIncKey

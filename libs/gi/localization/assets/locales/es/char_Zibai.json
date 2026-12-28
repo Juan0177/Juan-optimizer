@@ -1,0 +1,10 @@
+{
+  "a1Cond": "Bajo el efecto de <strong>descenso lunar</strong>",
+  "stride_dmgInc": "Aumento de daño adicional de Pisotón yeguaespiritual",
+  "stride_lunarcrystallize_dmg_": "Bono de Daño de Cristalización Lunar de Pisotón yeguaespiritual",
+  "shift_lunarcrystallize_mult_": "Mult. de Cristalización Lunar de intersticio faselunar",
+  "c1Cond": "Primer <strong>Pisotón yeguaespiritual</strong> tras entrar en modo de <strong>intersticio faselunar</strong>",
+  "c2Cond": "En modo de <strong>intersticio faselunar</strong>",
+  "c4Cond": "Bajo el efecto de <strong>esplendor disipalunas</strong>",
+  "c6Cond": "<strong>Fulgor intersticial</strong> consumido por encima de 70"
+}

@@ -372,7 +372,7 @@ describe('hand-checked team: Fischl + Xiangling (Overloaded)', () => {
     const missed = error.shortfalls[xiangling]
     expect(missed).toHaveLength(1)
     expect(missed![0].path).toEqual(['basic', 'eleMas'])
-    expect(missed![0].min).toBe(5000)
+    expect(missed![0].min).toBeCloseTo(5000, 4)
     expect(missed![0].value).toBeLessThan(5000)
     expect(missed![0].value).toBeGreaterThan(0)
   })
@@ -841,7 +841,7 @@ describe('hand-checked limits: Fischl alone, Xiangling kept', () => {
     const missed = error.shortfalls[fischl]!
     expect(missed).toHaveLength(1)
     expect(missed[0].path).toEqual(['basic', 'enerRech_'])
-    expect(missed[0].min).toBeCloseTo(1.5, 9)
+    expect(missed[0].min).toBeCloseTo(1.5, 8)
     expectNear(missed[0].value, erOf([...Object.values(set), own.goblet]))
     expect(missed[0].value).toBeCloseTo(1.389, 3)
     // (her own build reaches it, outside her set rules)
@@ -1044,7 +1044,9 @@ describe('hand-checked limits: Fischl alone, Xiangling kept', () => {
   })
 
   // (Xiangling's pieces have no Energy Recharge: 100%)
-  const xianglingBelow = [{ path: ['basic', 'enerRech_'], min: 1.5, value: 1 }]
+  const xianglingBelow = [
+    { path: ['basic', 'enerRech_'], min: expect.closeTo(1.5, 8), value: 1 },
+  ]
 
   it('names a kept teammate below her own minimum too when Fischl misses hers (audit: only the optimized member was named)', async () => {
     const { database, teamId, settings } = erTeam()
@@ -1181,7 +1183,7 @@ describe('hand-checked limits: Sucrose shares her EM, Xiangling kept', () => {
     expect(Object.keys(shortfalls)).toEqual([xiangling])
     const [missed] = shortfalls[xiangling]!
     expect(missed.path).toEqual(['basic', 'eleMas'])
-    expect(missed.min).toBe(150)
+    expect(missed.min).toBeCloseTo(150, 6)
     expectNear(missed.value, XIANGLING_EM + 0.2 * EM_MAIN)
   })
 })

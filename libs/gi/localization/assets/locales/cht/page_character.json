@@ -3,56 +3,253 @@
   "tabs": {
     "overview": "總覽",
     "talent": "天賦",
-    "optimize": "Optimize",
-    "theorycraft": "理論分析"
+    "optimize": "最佳化",
+    "theorycraft": "理論分析",
+    "upopt": "提升"
   },
-  "formulas": "Formulas",
-  "calculations": "Calculations",
-  "selectCharacter": "選擇一個角色",
-  "removeCharacter": "Are you sure you want to remove {{value}}?",
+  "formulas": "公式",
+  "allFormulas": "所有公式",
+  "calculations": "計算",
+  "selectCharacter": "選擇角色",
+  "removeCharacter": "確定要移除{{value}}嗎？這也會移除配置與多目標等所有資料，並將此角色從所在的隊伍中移除。",
   "delete": "刪除角色",
-  "teammates": "Teammates",
+  "teammates": "隊友",
+  "showingNum_other": "顯示 <1>{{count}}</1>/{{value}} 位角色",
   "hitmode": {
-    "hit": "無暴擊傷害",
+    "hit": "未暴擊傷害",
     "avgHit": "平均傷害",
-    "critHit": "暴擊傷害"
+    "critHit": "暴擊傷害",
+    "global": "跟隨全域設定"
   },
+  "noReaction": "無反應",
   "tabEquip": {
     "swapWeapon": "替換武器",
     "swapArt": "替換聖遺物",
-    "compare": "Compare with current Build",
-    "unequipArts": "卸下所有聖遺物"
+    "compare": "與目前配裝比較",
+    "unequipArts": "卸下所有聖遺物",
+    "change": "變更"
   },
   "characterName": "角色名稱",
+  "picker": {
+    "search": "依名稱、國家、元素或武器搜尋",
+    "shortSearch": "名稱、元素或武器",
+    "clearSearch": "清除搜尋",
+    "element": "元素",
+    "nation": "國家",
+    "allNations": "所有國家",
+    "release": "推出版本",
+    "newest": "最新優先",
+    "oldest": "最舊優先",
+    "nations": {
+      "mondstadt": "蒙德",
+      "liyue": "璃月",
+      "inazuma": "稻妻",
+      "sumeru": "須彌",
+      "fontaine": "楓丹",
+      "natlan": "納塔",
+      "snezhnaya": "至冬",
+      "khaenriah": "坎瑞亞",
+      "nodKrai": "挪德卡萊",
+      "other": "其他"
+    },
+    "favorite": "將{{name}}加入最愛",
+    "favorites": "最愛",
+    "rarity": "{{count}}★",
+    "clear": "清除篩選",
+    "added": "已加入",
+    "noResults": "找不到角色",
+    "reset": "清除搜尋與篩選",
+    "selectTeam": "選擇角色",
+    "pickTeam": "選擇隊伍",
+    "count_other": "{{count}} 位角色"
+  },
   "teammate": "隊友 {{count}}",
-  "noReaction": "No Reactions",
   "multiTarget": {
-    "title": "Multi-Optimization Target Config",
-    "addNewTarget": "Add New Custom target",
-    "addNewMTarget": "Add New Custom Multi-target",
-    "info1": "Note: Community created custom Multi-Optimization Targets can be found in the <1>KQM Multi-Opt Guide</1>, however the validity of such configurations cannot be guaranteed.",
-    "info2": "It is the responsibility of the user to confirm the accuracy for their own use case.",
-    "description": "Description",
-    "duplicate": "Duplicate"
+    "title": "多目標最佳化設定",
+    "info1": "注意：社群製作的多目標最佳化設定可在 <1>KQM 的多目標最佳化指南</1>中找到，但無法保證其正確性。",
+    "info2": "使用者有責任確認設定符合自己的使用情境。",
+    "addNewTarget": "新增目標",
+    "addNewMTarget": "建立多目標",
+    "description": "說明",
+    "duplicate": "建立複本",
+    "target_other": "<0>{{count}}</0> 個目標"
   },
   "addStats": {
-    "title": "Enemy Config + Bonus Stats",
-    "info": "You can use these fields to add buffs/debuffs not directly supported in Stellar Optimizer, such as food buffs, abyss cards, or Superconduct. Please refer to the <1>Genshin Impact wiki</1> for specific values."
+    "title": "額外屬性",
+    "info": "你可以用這些欄位加入 Stellar Optimizer 未直接支援的增益或減益，例如料理增益、深境螺旋卡片或超導。具體數值請參閱<1>原神 Wiki</1>。",
+    "label": "新增額外屬性",
+    "main": "主要屬性",
+    "other": "其他屬性",
+    "misc": "雜項屬性",
+    "special": "<0>特殊：</0>"
   },
   "tabTheorycraft": {
-    "substatType": {
-      "min": "Use minimum substat rolls",
-      "max": "Use maximum substat rolls",
-      "mid": "Use median substat rolls"
+    "distribute": "分配",
+    "compareToggle": {
+      "equipped": "與已裝備比較"
     },
-    "maxTotalRolls": "A \"valid\" build can only have a maximum of 45 rolls.",
-    "maxRolls": "This substat can have a maximum of 30 rolls.",
-    "maxRollsMain": "Because at least one mainstat has the same stat, this substat can have a maximum of {{value}} rolls.",
+    "copyDialog": {
+      "title": "要複製已裝備的聖遺物與武器資料嗎？"
+    },
+    "kqmsDialog": {
+      "kqmsBtn": "使用 KQMS",
+      "title": "要使用 KQMS 嗎？"
+    },
+    "gcsimDialog": {
+      "title": "gcsim 匯出",
+      "content": "複製下方代碼，即可將此配裝匯入 <2>gcsim</2>。",
+      "copied": "已將 gcsim 設定複製到剪貼簿。",
+      "copiedShort": "已複製",
+      "copy": "複製"
+    },
+    "all": {
+      "rolls": "所有詞條",
+      "max": "全部最高"
+    },
+    "substat": {
+      "max": "最高"
+    },
+    "substatType": {
+      "min": "最低副詞條數值",
+      "max": "最高副詞條數值",
+      "mid": "中位副詞條數值"
+    },
+    "maxTotalRolls": "目前配裝最多只能有 <strong>{{value}}</strong> 條詞條。",
+    "maxRolls": "此副詞條最多可有 30 條。",
+    "maxRollsMain": "由於至少有一個主詞條為相同屬性，此副詞條最多可有 {{value}} 條。",
+    "feasibilityAlert": "目前的副詞條分配至少需要 <strong>{{minSubLines}}</strong> 個副詞條欄位。需要將 <strong>{{minOtherRolls}}</strong> 條分配至其他副詞條，此方案才可行。",
     "noDistributionAlert": "沒有滿足屬性篩選的分配：副詞條保持不變",
-    "noDistributionTip": "降低屬性篩選，或分配更多詞條數"
+    "noDistributionTip": "降低屬性篩選，或分配更多詞條數",
+    "optAlert": {
+      "feasibilty": "可能還有剩餘的副詞條，應分配至沒有加成的屬性，以確保此方案可行。"
+    },
+    "whatIf": "配裝的假設副本：可任意變更，不會實際裝備。",
+    "back": "返回{{name}}",
+    "equipped": "已裝備",
+    "distTitle": "最佳詞條分配",
+    "distInfo": "在限制與各副詞條可容納的條數內，為最佳化目標找出此配裝額外副詞條的最佳分配方式，並加入副詞條中。",
+    "distRolls": "額外詞條",
+    "cancel": "取消",
+    "distUsed": "這些聖遺物可容納 {{max}} 條詞條，約已使用 {{used}} 條",
+    "fineTune": "滑桿與上限",
+    "fineTuneHint": "滑桿、全部副詞條列，以及各副詞條的條數上限（「最佳詞條分配」可增加的數量）",
+    "columnTotal": "合計",
+    "columnRolls": "詞條",
+    "directStatsWhatIf": "手動輸入或從 Enka 讀取的屬性合計：不會實際裝備。",
+    "distributed_other": "已分配 {{count}} 條詞條",
+    "kqmsDone": "副詞條已設為 KQM 標準",
+    "kqmsLeft_other": "每種 2 條。其餘 {{count}} 條由「分配」配置。",
+    "oneRoll": "一條：{{value}}。",
+    "rollsGoTo": "詞條分配至",
+    "rollsHeld": "這些聖遺物最多可容納 {{value}} 條詞條",
+    "rollsOf": "{{stat}}詞條",
+    "rollsUsed": "{{rolls}} 條 · RV {{rv}}%",
+    "substats": "副詞條",
+    "substatsInfo": "五件聖遺物的副詞條合計。可輸入合計值，或增減詞條。",
+    "tried": "{{seconds}} 秒內嘗試了 {{tried}} 種分配",
+    "trying": "正在嘗試各種分配…"
   },
   "tabTeambuff": {
     "team_reso": "元素共鳴",
     "resonance_tip": "隊伍中需要有 4 位角色才能觸發元素共鳴。"
+  },
+  "charContentModal": {
+    "allTeams_other": "顯示全部 {{count}} 支隊伍",
+    "buildNoTeams": "沒有隊伍使用",
+    "buildTeams_other": "{{count}} 支隊伍使用中",
+    "builds": "已儲存的配裝",
+    "duplicate": "建立複本",
+    "equipBuild": "裝備此配裝",
+    "loadoutDelete": "要刪除此配置嗎？",
+    "loadoutDeleteTeams_other": "{{count}} 支隊伍正在使用（{{names}}）：角色將離開這些隊伍。",
+    "loadoutDeleted": "已刪除配置",
+    "loadoutTeam": "以此建立新隊伍",
+    "loadouts": "配置",
+    "newTeam": "新隊伍",
+    "noTeams": "尚未加入任何隊伍。隊伍會執行循環，並為其尋找最佳配裝。",
+    "rename": "重新命名",
+    "teams": "隊伍"
+  },
+  "empty": {
+    "title": "尚無角色",
+    "description": "以 UID 從遊戲中的「角色展示櫃」匯入，或手動新增並設定等級、天賦、命之座與裝備。在此新增的角色可用於任何隊伍。",
+    "add": "手動新增",
+    "noMatches": "沒有符合的角色"
+  },
+  "multiSelect": {
+    "remove": "將{{name}}從 {{slot}} 號位移除",
+    "first": "1 號位率先上場。",
+    "full": "移除已選角色即可替換。",
+    "count_other": "已選 {{count}}/4 位角色",
+    "done": "完成"
+  },
+  "header": {
+    "add": "新增角色"
+  },
+  "constellations": {
+    "title": "命之座",
+    "level": "{{level}}命，共 {{max}} 層",
+    "setLevel": "命之座層數",
+    "active": "已啟用",
+    "locked": "未解鎖",
+    "tc": "理論分析"
+  },
+  "card": {
+    "favorite": "加入最愛",
+    "level": "Lv.",
+    "noArtifacts": "無聖遺物",
+    "noSet": "無套裝效果",
+    "unfavorite": "從最愛移除"
+  },
+  "customTargets": {
+    "about": "將多次命中各自加權，合併為單一數值進行最佳化。若要計算整個循環的傷害，請改以隊伍的循環為目標。",
+    "addHit": "新增命中",
+    "bonusFor": "只用於此命中的額外屬性",
+    "bonusStats_other": "{{count}} 個額外屬性",
+    "changeHit": "變更命中",
+    "copied": "已複製",
+    "copy": "複製為文字，供分享或匯入",
+    "copyName": "{{name}}（副本）",
+    "delete": "刪除",
+    "deleted": "已刪除「{{name}}」",
+    "dmg": "傷害",
+    "edit": "編輯目標",
+    "gone": "不是此角色的命中",
+    "hitRemoved": "已移除命中",
+    "hitsTitle": "命中",
+    "hits_other": "{{count}} 次命中",
+    "import": "匯入",
+    "infusion": "元素附魔",
+    "moveDown": "下移",
+    "moveUp": "上移",
+    "name": "名稱",
+    "new": "新目標",
+    "noHits": "尚無命中",
+    "notCopied": "無法複製到剪貼簿",
+    "note": "備註",
+    "pastedHere": "這似乎是目標的文字：請關閉此視窗，然後使用「匯入」。",
+    "reaction": "反應",
+    "removeHit": "移除此命中",
+    "times": "次數",
+    "total": "合計"
+  },
+  "deleteAsk": {
+    "detail_other": "將離開所在的 {{count}} 支隊伍，並移除其配置。武器與聖遺物會留在庫存中。",
+    "done": "已刪除{{name}}",
+    "title": "要刪除{{name}}嗎？"
+  },
+  "gearTitle": "裝備",
+  "statsTitle": "屬性",
+  "talents": {
+    "title": "天賦"
+  },
+  "toolbar": {
+    "search": "搜尋角色"
+  },
+  "unequipArtifacts": "卸下聖遺物",
+  "unequipArtifactsDone_other": "已卸下 {{count}} 件聖遺物",
+  "unequipArtifactsTip": "將此角色裝備的所有聖遺物移至庫存，適合為其他隊伍配裝時使用。武器會保留：角色一定會持有一把武器。",
+  "bonusStats": {
+    "info": "用於遊戲資料未收錄的增益，例如料理或深境螺旋的祝福：其數值請參閱<2>原神 Wiki</2>。會計入此角色的頁面與隊伍最佳化。"
   }
 }

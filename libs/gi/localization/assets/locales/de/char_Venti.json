@@ -1,12 +1,14 @@
 {
-  "addAimed": "Zusätzlicher Schaden durch gezielte Schüsse",
-  "addFullAimed": "Zusätzlicher Schaden durch voll aufgeladene gezielte Schüsse",
+  "addAimed": "SCH des zusätzlichen gezielten Schusses",
+  "addFullAimed": "SCH des zusätzlichen voll aufgeladenen gezielten Schusses",
   "upcurrentDuration": "Dauer der Luftströmung",
-  "regenEner": "Stellt Venti nach Ende des Effekts 15 Elementarenergie wieder her",
-  "c6": "Ziele, denen mit <strong>Ode vom Anemo-Archon</strong> Schaden zugefügt wird",
-  "q": "Stellt allen Figuren 15 Elementarenergie wieder her",
+  "regenEner": "Stellt Venti nach Ende des Effekts 15 Energie wieder her",
+  "c6": "Gegner von <strong>Ode vom Anemo-Archon</strong> getroffen",
+  "q": "Stellt allen Figuren im Team mit dem umgewandelten Element 15 Energie wieder her.",
   "c2": {
-    "hit": "getroffene Gegner",
-    "launched": "weggeschleuderte Gegner"
-  }
+    "hit": "Gegner getroffen",
+    "launched": "Gegner hochgeschleudert"
+  },
+  "lockCond": "Zentrum des Sturms aktiv, und eine aktive Figur in der Nähe löst eine Verwirbelung aus",
+  "stormeye_mult_": "SCH-Mult. von „Zentrum des Sturms“"
 }

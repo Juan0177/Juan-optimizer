@@ -1,5 +1,8 @@
+import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import type { PostedFailure } from './postedFailure'
+import { failureFrom } from './postedFailure'
 import {
   lendWorker,
   type TeamOptWorkerMessage,
@@ -59,7 +62,7 @@ export type TeamOptPickReply =
   | { type: 'pickFigures'; id: number; view: TeamOptPickView }
   | { type: 'picked'; id: number; picked?: Picked }
   | { type: 'pickRanked'; id: number; rankings?: TeamOptMemberOptions }
-  | { type: 'pickError'; id: number; message: string }
+  | { type: 'pickError'; id: number; failure: PostedFailure }
 
 interface Asked {
   resolve: (reply: TeamOptWorkerReply | undefined) => void
@@ -94,7 +97,9 @@ class PickWorker {
       this.answer(data)
     worker.onerror = (event) => {
       event.preventDefault()
-      this.end(new Error(event.message || 'The worker of the picks failed'))
+      this.end(
+        errorFrom(workerFailure(event, 'The worker of the picks failed'))
+      )
     }
     worker.onmessageerror = () =>
       this.end(new Error('Could not read what a pick gives'))
@@ -159,7 +164,7 @@ class PickWorker {
       const asked = this.asked.get(reply.id)
       if (!asked?.isCancelled?.()) asked?.onFigures?.(reply.view)
     } else if (reply.type === 'pickError')
-      this.settle(reply.id)?.reject(new Error(reply.message))
+      this.settle(reply.id)?.reject(failureFrom(reply.failure))
     else this.settle(reply.id)?.resolve(reply)
   }
 
@@ -256,6 +261,7 @@ export async function openTeamOptSession(
       return await use((await open()).picks)
     } catch (error) {
       if (!(error instanceof PickWorkerUnavailable)) throw error
+      console.warn('Picks are worked out on the page:', error)
       return otherwise(await here())
     }
   }
@@ -265,6 +271,7 @@ export async function openTeamOptSession(
     best = (await open()).best
   } catch (error) {
     if (!(error instanceof PickWorkerUnavailable)) throw error
+    console.warn('Picks are worked out on the page:', error)
     return here()
   }
   if (best === undefined) return undefined

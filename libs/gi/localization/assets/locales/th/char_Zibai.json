@@ -1,0 +1,10 @@
+{
+  "a1Cond": "ภายใต้เอฟเฟกต์ <strong>Selenic Descent</strong>",
+  "stride_dmgInc": "เพิ่มความเสียหายเพิ่มเติมของ Spirit Steed's Stride",
+  "stride_lunarcrystallize_dmg_": "โบนัสความเสียหายตกผลึกจันทราของ Spirit Steed's Stride",
+  "shift_lunarcrystallize_mult_": "ตัวคูณตกผลึกจันทราของ Lunar Phase Shift",
+  "c1Cond": "<strong>Spirit Steed's Stride</strong> ครั้งแรกหลังเปลี่ยนเป็นโหมด <strong>Lunar Phase Shift</strong>",
+  "c2Cond": "อยู่ในโหมด <strong>Lunar Phase Shift</strong>",
+  "c4Cond": "ภายใต้เอฟเฟกต์ <strong>Scattermoon Splendor</strong>",
+  "c6Cond": "<strong>Phase Shift Radiance</strong> ที่ใช้ส่วนที่เกิน 70"
+}

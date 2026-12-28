@@ -1,0 +1,12 @@
+{
+  "skillSongCond": "處於<strong>遙久之歌</strong>狀態",
+  "a1Cond": "創造或引爆流蕩風旋後",
+  "a4LeadVocalCond": "消耗一層<strong>領唱</strong>",
+  "a4ChorusCond": "消耗一層<strong>重唱</strong>",
+  "c1Cond": "觸發<strong>遙久之歌</strong>的治療效果後",
+  "c2Cond": "黑與白的雙音狀態",
+  "c2VoiceCond": "<strong>喚春角笛</strong>命中敵人後",
+  "c2VortexCond": "<strong>喚春角笛</strong>命中敵人後，且流蕩風旋存在或剛被引爆",
+  "c4HealMult_": "遙久之歌治療倍率",
+  "c4AboveCond_other": "生命值大於或等於 40%（{{count}} 層）"
+}

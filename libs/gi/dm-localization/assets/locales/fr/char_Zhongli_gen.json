@@ -71,6 +71,33 @@
       "18": "<br/>",
       "19": "<i>Un vrai maître de la roche doit savoir sculpter le jade et l'or.</i>"
     },
+    "upgradedDescription": {
+      "0": "Le pouvoir Géo est présent dans les montagnes, sur la terre comme dans les profondeurs, et jusque dans les fissures rocailleuses. Mais rares sont ceux capables de maîtriser une telle puissance.",
+      "1": "<br/>",
+      "2": "<strong>Appui simple</strong>",
+      "3": "Zhongli matérialise une Dorsale rocheuse.",
+      "4": "<br/>",
+      "5": "<strong>Appui long</strong>",
+      "6": "Zhongli fait exploser l'élément Géo contenu dans les environs, entraînant les effets suivants :",
+      "7": [
+        " Une Dorsale rocheuse est créée.",
+        " Un bouclier de jade capable d'absorber une quantité de DGT proportionnelle aux PV max de Zhongli est généré.",
+        " Inflige des <geo>DGT Géo de zone</geo>.",
+        " Absorbe l'<geo>élément Géo</geo> des cibles proches affectées par l'<geo>élément Géo</geo> (jusqu'à 2 cibles maximum). Cet effet n'inflige pas de DGT."
+      ],
+      "8": "<br/>",
+      "9": "<strong>Dorsale rocheuse</strong>",
+      "10": "Une Dorsale rocheuse inflige des <geo>DGT Géo de zone</geo> lorsqu'elle est matérialisée.",
+      "11": "La Dorsale entre en résonance avec les autres <geo>constructions Géo</geo> présentes.",
+      "12": "L'amas rocheux libère l'écho de la pierre originelle de façon intermittente, infligeant des <geo>DGT Géo</geo> aux ennemis proches.",
+      "13": "La Dorsale rocheuse est une <geo>construction Géo</geo> qui bloque les attaques et peut être escaladée. Il ne peut exister qu'une seule dorsale à la fois.",
+      "14": "<br/>",
+      "15": "<strong>Bouclier de jade</strong>",
+      "16": "Le bouclier de jade est efficace à 150 % contre les DGT élémentaires et physiques.",
+      "17": "Lorsqu'un bouclier de jade protège un personnage, les RÉS élémentaires et physique des ennemis proches diminuent de 20 %. Cet effet est non cumulable.",
+      "18": "<br/>",
+      "19": "<i>Un vrai maître de la roche doit savoir sculpter le jade et l'or.</i>"
+    },
     "skillParams": {
       "0": "DGT dorsale/résonance",
       "1": "TdR appui simple",
@@ -159,14 +186,16 @@
     "description": {
       "0": "Après avoir terminé la <strong>chronique d'illumination « Se dépasser soi-même »</strong>, Zhongli obtient à la fois un <strong>yang radieux</strong> et un <strong>yin profond</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Toutes les <strong>dorsales rocheuses</strong> créées par Zhongli sont renforcées :",
-      "3": [
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : ",
+      "3": "Lorsqu'il y a 1/2/3 personnages de Liyue (hors Zhongli), augmente les DGT de <strong>Chute de météore</strong> d'une valeur équivalant à 49 %/59 %/69 % des PV max de Zhongli. De plus, une dorsale rocheuse est créée à l'emplacement d'atterrissage de la chute de météore.",
+      "4": "Toutes les <strong>dorsales rocheuses</strong> créées par Zhongli sont renforcées :",
+      "5": [
         " Lorsqu'une dorsale rocheuse est détruite par un ennemi, une <strong>dorsale rocheuse « Affleurement »</strong> est créée à cet emplacement. Les dorsales rocheuses « Affleurement » ne sont pas considérées comme des <geo>constructions Géo</geo>, mais partagent les caractéristiques suivantes avec les dorsales rocheuses :",
         " Les personnages déployés à proximité d'une dorsale rocheuse bénéficient d'une <strong>unité lithique</strong>.",
-        " Lorsqu'une dorsale rocheuse entre en résonance, les personnages affectés par une <strong>unité lithique</strong> déclenchent une fois une <strong>résonance empyréenne</strong> spéciale qui inflige des <geo>DGT Géo de zone</geo> d'une valeur équivalant à 25.9 % des PV max de Zhongli aux ennemis proches, cet effet pouvant être déclenché une fois toutes les 1,8 s. Lorsque l'attaque d'une <strong>résonance empyréenne</strong> touche un ennemi, chaque tranche de 1 000 PV max de Zhongli diminue également les RÉS élémentaires et physique de l'ennemi de 0,25 % pendant 6 s, jusqu'à 10 %."
+        " Lorsqu'une dorsale rocheuse entre en résonance, les personnages affectés par une <strong>unité lithique</strong> déclenchent une fois une <strong>résonance empyréenne</strong> spéciale qui inflige des <geo>DGT Géo de zone</geo> d'une valeur équivalant à 25.9 % des PV max de Zhongli aux ennemis proches, cet effet pouvant être déclenché une fois toutes les 1,8 s. Lorsque l'attaque d'une <strong>résonance empyréenne</strong> touche un ennemi, chaque tranche de 1 000 PV max de Zhongli diminue également les RÉS élémentaires et physique de l'ennemi de 0,5 % pendant 6 s, jusqu'à 17,5 %."
       ],
-      "4": "<br/>",
-      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : La force du bouclier des personnages affectés par une <strong>unité lithique</strong> augmente de 25 %."
+      "6": "<br/>",
+      "7": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Les PV de Zhongli et de tous les autres personnages illuminés augmentent de 25 %."
     }
   },
   "constellation1": {
@@ -175,8 +204,8 @@
       "0": "2 Dorsales de <strong>Dominus Lapidis</strong> peuvent exister en même temps."
     },
     "upgradedDescription": {
-      "0": "La compétence élémentaire <strong>Dominus Lapidis</strong> peut créer jusqu'à 2 dorsales rocheuses en même temps et elle obtient une utilisation supplémentaire.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsqu'un personnage bénéficiant d'une <strong>unité lithique</strong> est affecté par au moins 2 <strong>dorsales rocheuses</strong>, la <strong>résonance empyréenne</strong> inflige 130 % des DGT d'origine."
+      "0": "La compétence élémentaire <strong>Dominus Lapidis</strong> peut créer jusqu'à 2 dorsales rocheuses en même temps.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsqu'un personnage bénéficiant d'une <strong>unité lithique</strong> est affecté par au moins 2 <strong>dorsales rocheuses</strong>, la <strong>résonance empyréenne</strong> inflige 139 % des DGT d'origine."
     }
   },
   "constellation2": {
@@ -186,7 +215,7 @@
     },
     "upgradedDescription": {
       "0": "Les personnages déployés à proximité sont protégés par un bouclier de jade lors du déchaînement élémentaire <strong>Chute de météore</strong>.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Les DGT infligés aux ennemis par les personnages protégés par un bouclier de jade augmentent de 50 %."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lors du déchaînement élémentaire <strong>Chute de météore</strong>, crée une <strong>dorsale rocheuse</strong> supplémentaire. Pendant l'effet <strong>Unité lithique</strong>, les DGT infligés aux ennemis par Zhongli et les personnages affectés par l'effet augmentent de 50 %."
     }
   },
   "constellation3": {
@@ -223,7 +252,7 @@
     "upgradedDescription": {
       "0": "Lorsqu'un bouclier de jade subit des DGT, 40 % des DGT subis sont convertis en PV pour le personnage déployé.",
       "1": "La quantité de PV restaurés en une fois ne peut pas dépasser 8 % des PV max du personnage.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsqu'une dorsale rocheuse résonne, les personnages bénéficiant d'une <strong>unité lithique</strong> obtiennent un <strong>ciel resplendissant</strong> : cet effet est consommé la prochaine fois qu'un ennemi est touché afin de faire tomber une lance de pierre qui inflige des <strong>DGT Géo de zone</strong> d'une valeur équivalant à 59 % des PV de Zhongli, cet effet pouvant être déclenché une fois toutes les 3,8 s."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : L'effet de <strong>Pierre, le berceau du jade</strong> est renforcé : Pendant l'effet <strong>Unité lithique</strong>, les DGT infligés aux ennemis par Zhongli et les personnages affectés par l'effet augmentent de 50 % et leurs DGT CRIT de 80 %. Lorsqu'une dorsale rocheuse résonne, les personnages bénéficiant d'une <strong>unité lithique</strong> obtiennent un <strong>ciel resplendissant</strong> : cet effet est consommé la prochaine fois qu'un ennemi est touché afin de faire tomber une lance de pierre qui inflige des <strong>DGT Géo de zone</strong> d'une valeur équivalant à 59 % des PV de Zhongli, cet effet pouvant être déclenché une fois toutes les 3,8 s."
     }
   }
 }

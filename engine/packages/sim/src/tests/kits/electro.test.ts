@@ -845,7 +845,7 @@ describe('Varesa', () => {
       expect(pinned(kick, 'c4FpApex')).toBe('')
       const plunge = hits.find((h) => h.label === 'Fiery Passion High Plunge')!
       expect(pinned(plunge, 'c4Diligent')).toBe('on')
-      const kablam = hits.find((h) => h.label === 'Volcanic Kablam')!
+      const kablam = hits.find((h) => h.label === 'Volcano Kablam')!
       expect(pinned(kablam, 'c4Diligent')).toBe('')
       expect(pinned(kablam, 'c4FpApex')).toBe('on')
     })
@@ -855,7 +855,7 @@ describe('Varesa', () => {
     const notes = (text: string) => run(text).notes.join(' ')
     it('says nothing when the Q after a Fiery Passion plunge is the Kablam', () => {
       const sim = run('Varesa E CA P E CA P Q')
-      expect(sim.actions.at(-1)?.variant?.label).toBe('Volcanic Kablam')
+      expect(sim.actions.at(-1)?.variant?.label).toBe('Volcano Kablam')
       expect(sim.notes.join(' ')).not.toMatch(/Flying Kick|Rush charge/)
     })
     it('says a Rush after the plunge ended Apex Drive, when the Q is a full Flying Kick', () => {

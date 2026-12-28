@@ -1,12 +1,14 @@
 {
-  "addAimed": "Additional Aimed Shot DMG",
-  "addFullAimed": "Additional Fully-Charged Aimed Shot DMG",
-  "upcurrentDuration": "Upcurrent Duration",
-  "regenEner": "Regens 15 Energy to Venti after effect ends",
-  "c6": "Enemy's been hit by <strong>Wind's Grand Ode</strong>",
-  "q": "Regens 15 Energy to all characters of the absorbed element in the party.",
+  "addAimed": "額外瞄準射擊傷害",
+  "addFullAimed": "額外滿蓄力瞄準射擊傷害",
+  "upcurrentDuration": "上升氣流持續時間",
+  "regenEner": "效果結束後為溫迪恢復 15 點元素能量",
+  "c6": "敵人已被<strong>風神之詩</strong>命中",
+  "q": "為隊伍中所有對應轉化元素的角色恢復 15 點元素能量。",
   "c2": {
-    "hit": "Opponent hit",
-    "launched": "Opponent launched"
-  }
+    "hit": "敵人被命中",
+    "launched": "敵人被擊飛"
+  },
+  "lockCond": "暴風之眼存在，且附近的場上角色觸發擴散反應",
+  "stormeye_mult_": "暴風之眼傷害倍率"
 }

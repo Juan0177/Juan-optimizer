@@ -1,5 +1,6 @@
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { showUndoToast } from '@genshin-optimizer/gi/ui'
+import { countRun } from '@genshin-optimizer/gi/usage'
 import { useSyncExternalStore } from 'react'
 import { memberSetKey } from './kqmVersionCombos'
 import { startVersionRun } from './kqmVersionRun'
@@ -19,6 +20,7 @@ import { versionRoot, versionsOf } from './kqmVersions'
 import { NoFirstBuilds } from './rotationSearchRun'
 import type { RotationPlayed } from './rotationSearchSource'
 import { kqmRotationId, writtenRotationOf } from './rotationStore'
+import { loggedFailure } from './runFailure'
 import { cancelKqmRun, kqmRunEnd, kqmSummaryFresh } from './useKqmRun'
 
 /*
@@ -261,7 +263,7 @@ async function runSearch(
       onView: showNow,
     })
   } catch (e) {
-    if (!(e instanceof NoFirstBuilds)) console.error(e)
+    if (!(e instanceof NoFirstBuilds)) loggedFailure(e)
   }
   const wasStopped = own.stopped
   // (its run is all that is left: Stop ends that at once)
@@ -324,6 +326,7 @@ function tellFound({ database, i18n }: VersionSite, ids: readonly string[]) {
 
 async function workOff() {
   const { database } = site!
+  const endRun = countRun('variants')
   const lineups: Lineups = new Map()
   const ids = new Set<string>()
   while (queue.length && site!.database === database) {
@@ -343,13 +346,14 @@ async function workOff() {
         await kqmRunEnd(database, job.id)
       }
     } catch (e) {
-      console.error(e)
+      loggedFailure(e)
     }
     searching = undefined
     done = [...done, job]
   }
   current = undefined
   done = []
+  endRun(token.stopped || token.cancelled ? 'stopped' : 'done')
   // (another database's by now)
   if (queue.length) return workOff()
   isWorking = false

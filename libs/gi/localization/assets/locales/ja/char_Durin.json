@@ -1,0 +1,13 @@
+{
+  "burstForm": "<strong>本質変転</strong>状態",
+  "whiteForm": "<strong>純白の正</strong>",
+  "darkForm": "<strong>漆黒の否</strong>",
+  "a1Dendro": "チームのキャラクターが<pyro>燃焼</pyro>反応を起こすか、<pyro>燃焼</pyro>状態の敵に<pyro>炎元素ダメージ</pyro>か<dendro>草元素ダメージ</dendro>を与えた後",
+  "a1Anemo": "チームのキャラクターが<pyro>炎元素の拡散</pyro>反応を起こした後",
+  "a1Geo": "チームのキャラクターが<pyro>炎元素の結晶</pyro>反応を起こした後",
+  "burstPeriodic_mult_": "元素爆発の継続ダメージ倍率",
+  "a4Cond": "原象を1層消費",
+  "c1Cond": "<strong>輪廻啓発</strong>を1層消費",
+  "burst_defIgn_": "元素爆発の防御無視",
+  "dark_burst_defIgn_": "漆黒の否の元素爆発の防御無視"
+}

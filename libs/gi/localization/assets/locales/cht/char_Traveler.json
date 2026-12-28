@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "任務加成",
+  "bonusCanned": "在魔神任務「Ever So Close」中使用「已啟動·罐裝知識」後",
+  "bonusSkirk1": "完成絲柯克傳說任務中「特別訓練」的第 2 步後",
+  "bonusSkirk2": "完成絲柯克傳說任務中「特別訓練」的第 6 步後",
+  "bonusSkirk3": "完成絲柯克傳說任務中「特別訓練」的第 9 步後",
+  "lockedPassiveCond": "完成魔神任務「True Moon」後",
+  "resonance": {
+    "anemo": "已與<anemo>風元素</anemo>共鳴",
+    "geo": "已與<geo>岩元素</geo>共鳴",
+    "electro": "已與<electro>雷元素</electro>共鳴",
+    "dendro": "已與<dendro>草元素</dendro>共鳴",
+    "hydro": "已與<hydro>水元素</hydro>共鳴",
+    "pyro": "已與<pyro>火元素</pyro>共鳴",
+    "cryo": "已與<cryo>冰元素</cryo>共鳴"
+  }
+}

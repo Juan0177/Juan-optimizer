@@ -118,6 +118,7 @@ export function TeamBuildsDialog({
   )
   return (
     <CardImageDialog
+      use="picture-team-builds"
       title={t('page_team:teamBuilds.title', 'Team builds')}
       alt={t('page_team:teamBuilds.alt', {
         defaultValue: 'The current builds of {{team}}',

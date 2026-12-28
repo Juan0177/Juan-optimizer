@@ -1,0 +1,18 @@
+{
+  "captureBlackDmg": "Sát thương Ăn Quân lên kẻ địch có Quân Đen",
+  "stonesPerCapture": "Số Quân Trắng mỗi lần Ăn Quân",
+  "a1DmgCond": "Biết Rõ: tầng sát thương",
+  "a1CritRateCond": "Biết Rõ: tầng Tỷ Lệ Bạo Kích",
+  "a1EnerRechCond": "Biết Rõ: tầng Hiệu Quả Nạp Nguyên Tố",
+  "a1AvgCond": "Biết Rõ: số Quân Trắng đã đặt (trung bình)",
+  "a1Stone_other": "{{count}} quân",
+  "a4DmgInc": "Lần Ăn Quân tiếp theo sau Kỹ Năng Nộ: lượng tăng sát thương",
+  "a4CaptureDmg": "Sát thương Ăn Quân sau Kỹ Năng Nộ",
+  "a4CaptureBlackDmg": "Sát thương Ăn Quân sau Kỹ Năng Nộ, lên kẻ địch có Quân Đen",
+  "a1MaxStacks": "Số tầng tối đa của mỗi buff Biết Rõ",
+  "grandAccordShare": "Đại Hợp Nghi: các thành viên Khải Huyền khác nhận phần này của buff Biết Rõ",
+  "c1Duration": "Thời gian Bàn Cờ kéo dài thêm",
+  "c1Interval": "Khoảng cách giữa các Quân Trắng thêm",
+  "c2Cond": "Số lần Ăn Quân đã kích hoạt trên Bàn Cờ hiện tại",
+  "c2CaptureDmg": "Tăng sát thương Ăn Quân"
+}

@@ -1,8 +1,8 @@
 {
   "name": "Pingmo",
-  "title": "",
+  "title": "Clair de lune reflétant le cœur",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Vas Ambrosiae",
   "auto": {
     "name": "Murmures purificateurs",
     "fields": {
@@ -59,9 +59,9 @@
       "1": "Durée de champ façonné",
       "2": "Bonus ATQ normale/chargée/plongeante",
       "3": "Bonus de DGT de compétence et déchaînement élémentaire (non déployé)",
-      "4": "Limite d'ATQ utilisée par purification",
-      "5": "Intervalle de création d'énigmes",
-      "6": "Temps de recharge",
+      "4": "Intervalle de création d'énigmes",
+      "5": "Temps de recharge",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -120,7 +120,7 @@
   "passive2": {
     "name": "La vue grandiose brille sur tous",
     "description": {
-      "0": "Lorsqu'une <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>énigme</tooltip></strong> se manifeste, Pingmo obtient un <strong>panorama préservé</strong> de 10 s si les 2 autres types de manifestation se sont déclenchés lors des 6 s précédentes : chaque tranche de 100 pts d'ATQ de Pingmo accorde alors un bonus de DGT élémentaires de 1,6 % à tous les personnage de l'équipe à proximité, le bonus de DGT élémentaires pouvant atteindre un maximum de 40 % de cette manière.",
+      "0": "Lorsqu'une <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>énigme</tooltip></strong> se manifeste, Pingmo obtient un <strong>panorama préservé</strong> de 10 s si les 2 autres types de manifestation se sont déclenchés lors des 6 s précédentes : chaque tranche de 100 pts d'ATQ de Pingmo augmente le bonus de DGT élémentaires de tous les personnage de l'équipe à proximité de 1,6 %, le bonus de DGT élémentaires pouvant atteindre un maximum de 40 % de cette manière.",
       "1": "<br/>",
       "2": "De plus, utiliser le déchaînement élémentaire <strong>Corde sensible triple</strong> est considéré comme déclencher les 3 types de manifestation, ce qui accorde un <strong>panorama préservé</strong> de 10 s à Pingmo."
     }
@@ -143,7 +143,7 @@
   "constellation1": {
     "name": "Parcourir la terre pour cartographier les cieux",
     "description": {
-      "0": "La limite d'augmentation des DGT de la <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong> passe à 3 000 pts.",
+      "0": "La limite d'ATQ pour l'augmentation des DGT de la <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong> passe à 3 000 pts.",
       "1": "De plus, l'ATQ de Pingmo augmente de 10 % pendant 6 s lorsqu'une <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>énigme</tooltip></strong> se manifeste. Cet effet peut se cumuler 3 fois maximum, un type de manifestation ne pouvant accorder qu'un seul cumul.",
       "2": "Après avoir débloqué l'aptitude d'élévation <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>« La vue grandiose brille sur tous »</tooltip></strong>, le <strong>panorama préservé</strong> augmente l'ATQ de Pingmo de 20 % supplémentaires."
     }
@@ -151,8 +151,8 @@
   "constellation2": {
     "name": "En profonde contemplation pour traverser les étoiles",
     "description": {
-      "0": "L'augmentation des DGT de la <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong> passe à 150 % de sa valeur d'origine.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsque Pingmo obtient des cumuls de <strong>purification</strong>, tous les personnages de l'équipe (et pas uniquement ceux illuminé) obtiennent également le même nombre de cumuls de <strong>purification</strong>."
+      "0": "L'augmentation des DGT de la <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong> passe à 160 % de sa valeur d'origine.",
+      "1": "De plus, l'effet de l'aptitude supplémentaire <tooltip ns=char_Pingmo_gen baseKey18=lockedPassive><strong>Illumination : Talisman de fléau</strong></tooltip> est amélioré : tous les effets accordés aux personnages illuminés s'appliquent désormais à tous les personnages de l'équipe."
     }
   },
   "constellation3": {
@@ -178,7 +178,7 @@
   "constellation6": {
     "name": "Le soleil et la lune veillent sur le passé et le présent",
     "description": {
-      "0": "Lorsqu'un personnage de l'équipe obtient une <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong>, ses DGT CRIT augmentent de 100 % pendant 3 s. Pendant 8 s après avoir utilisé son déchaînement élémentaire <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Corde sensible triple</tooltip></strong>, Pingmo obtient un <hydro>enchantement Hydro</hydro> et les DGT de ses attaques normales augmentent d'une valeur équivalant à 360 % de son ATQ, effet qui s'annule lorsqu'elle a infligé 7 fois des DGT aux ennemis avec ses attaques normales."
+      "0": "Lorsqu'un personnage de l'équipe obtient une <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>purification</tooltip></strong>, ses DGT CRIT augmentent de 100 % pendant 3 s. Pendant 8 s après avoir utilisé son déchaînement élémentaire <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Corde sensible triple</tooltip></strong>, Pingmo obtient un <hydro>enchantement Hydro</hydro> et les DGT de ses attaques normales augmentent d'une valeur équivalant à 500 % de son ATQ, effet qui s'annule lorsqu'elle a infligé 7 fois des DGT aux ennemis avec ses attaques normales."
     }
   }
 }

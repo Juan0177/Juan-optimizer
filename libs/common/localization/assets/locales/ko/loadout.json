@@ -1,0 +1,20 @@
+{
+  "loadoutSettings": {
+    "theorycraftBtn": "이 빌드로 이론 연구"
+  },
+  "mTargetEditor": {
+    "noReaction": "반응 없음"
+  },
+  "mTargetImport": {
+    "label": "JSON 데이터",
+    "import": "가져오기",
+    "about": "공유받은 목표나 KQM 가이드에 있는 목표의 텍스트를 붙여넣으세요.",
+    "heading": "목표 가져오기",
+    "importTeam": "팀으로 가져오기",
+    "isTeam": "목표가 아니라 팀입니다.",
+    "notTarget": "목표의 텍스트가 아닙니다."
+  },
+  "showFormulas": {
+    "title": "계산식 및 계산 과정"
+  }
+}

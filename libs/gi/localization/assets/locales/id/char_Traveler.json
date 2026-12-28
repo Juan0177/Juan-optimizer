@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "Bonus Quest",
+  "bonusCanned": "Setelah memakai Kapsul Pengetahuan: Aktif di Quest Archon “Ever So Close”",
+  "bonusSkirk1": "Setelah menyelesaikan langkah 2 Special Training di Quest Story Skirk",
+  "bonusSkirk2": "Setelah menyelesaikan langkah 6 Special Training di Quest Story Skirk",
+  "bonusSkirk3": "Setelah menyelesaikan langkah 9 Special Training di Quest Story Skirk",
+  "lockedPassiveCond": "Setelah menyelesaikan Quest Archon “True Moon”",
+  "resonance": {
+    "anemo": "Sudah beresonansi dengan <anemo>Anemo</anemo>",
+    "geo": "Sudah beresonansi dengan <geo>Geo</geo>",
+    "electro": "Sudah beresonansi dengan <electro>Electro</electro>",
+    "dendro": "Sudah beresonansi dengan <dendro>Dendro</dendro>",
+    "hydro": "Sudah beresonansi dengan <hydro>Hydro</hydro>",
+    "pyro": "Sudah beresonansi dengan <pyro>Pyro</pyro>",
+    "cryo": "Sudah beresonansi dengan <cryo>Cryo</cryo>"
+  }
+}

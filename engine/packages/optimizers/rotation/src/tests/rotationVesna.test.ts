@@ -32,20 +32,20 @@ it('advances Windborne levels using Sword Essence and ends Armed after three max
   const sim = run('Vesna E E E Q E N6 E N6 E N1 W1')
   expect(sim.warnings).toEqual([])
   expect(
-    sim.hits.filter((h) => h.label === 'Windborne Blade Lv. 1')
+    sim.hits.filter((h) => h.label === 'Windborne Sword Lv. 1')
   ).toHaveLength(1)
   expect(
-    sim.hits.filter((h) => h.label === 'Windborne Blade Lv. 2')
+    sim.hits.filter((h) => h.label === 'Windborne Sword Lv. 2')
   ).toHaveLength(1)
   expect(
-    sim.hits.filter((h) => h.label === 'Windborne Blade Lv. 2 Spirit Blade')
+    sim.hits.filter((h) => h.label === 'Windborne Sword Lv. 2 Spirit Blade')
   ).toHaveLength(1)
   expect(
-    sim.hits.filter((h) => h.label === 'Windborne Blade Lv. 3 Spirit Blade')
+    sim.hits.filter((h) => h.label === 'Windborne Sword Lv. 3 Spirit Blade')
   ).toHaveLength(12)
   expect(
     sim.hits.filter(
-      (h) => h.label === 'Windborne Blade Lv. 3 Spirit Blade Final'
+      (h) => h.label === 'Windborne Sword Lv. 3 Spirit Blade Final'
     )
   ).toHaveLength(3)
   expect(sim.hits.filter((h) => h.tag === 'normal').at(-1)?.element).toBe(
@@ -107,7 +107,7 @@ it('does not try putting a Skill between N1 and Charged Attack', async () => {
 it('keeps a Burst’s Sword Essence for her next Skill, and caps Sword Essence at 3', () => {
   const lv3 = (text: string) =>
     run(text).hits.filter(
-      (h) => h.label === 'Windborne Blade Lv. 3 Spirit Blade Final'
+      (h) => h.label === 'Windborne Sword Lv. 3 Spirit Blade Final'
     ).length
   // Q (+1) then E (+2): Lv. 1, 2 and 3 with no normal attacks in between
   const opener = run('Vesna Q E E E E W1')
@@ -149,10 +149,10 @@ it('chooses the Spirit Blade variant when the delayed character task executes', 
   const sim = run('Vesna E E E W2', {
     reactions: { onHit() {}, stellarSwirlAt: (t) => t >= 80 },
   })
-  expect(sim.hits.find((h) => h.label === 'Windborne Blade Lv. 2')?.t).toBe(69)
+  expect(sim.hits.find((h) => h.label === 'Windborne Sword Lv. 2')?.t).toBe(69)
   expect(
     sim.hits.find(
-      (h) => h.label === 'Windborne Blade Lv. 2 Spirit Blade (Stellar Swirl)'
+      (h) => h.label === 'Windborne Sword Lv. 2 Spirit Blade (Stellar Swirl)'
     )?.t
   ).toBe(99)
 })

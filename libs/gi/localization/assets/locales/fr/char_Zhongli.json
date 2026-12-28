@@ -1,10 +1,19 @@
 {
   "skill": {
-    "stele": "Stèle en pierre DMG",
-    "resonance": "Résonance DMG",
-    "maxStele": "Nombre maximal de stèles",
-    "nearShield": "L'ennemi est près du <strong>Bouclier de Jade</strong>"
+    "stele": "DGT de dorsale rocheuse",
+    "resonance": "DGT de résonance",
+    "maxStele": "Nombre maximal de dorsales rocheuses",
+    "nearShield": "Ennemi à proximité du <strong>Bouclier de jade</strong>"
   },
-  "p1cond": "Après que le <strong>Bouclier de Jade</strong> a pris des DMG",
-  "c6heal": "Régénération maximale de la santé"
+  "p1cond": "Après que le <strong>Bouclier de jade</strong> a subi des DGT",
+  "c6heal": "Régénération de PV maximale",
+  "enlightened": {
+    "empyreanDmg": "DGT de Résonance d’Empyrée",
+    "empyreanHit": "Ennemi touché par la <strong>Résonance d’Empyrée</strong>",
+    "lithicUnity": "Le personnage déployé a une <strong>unité lithique</strong> (près d’une dorsale rocheuse)",
+    "c1TwoSteles": "Un personnage avec une <strong>unité lithique</strong> est affecté par 2 dorsales rocheuses",
+    "empyreanMult": "DGT de Résonance d’Empyrée (de l’original)",
+    "c6SpearDmg": "DGT de la lance de pierre de Ciel resplendissant",
+    "lithicUnityFor": "Pour Zhongli, même non déployé, et le personnage déployé"
+  }
 }

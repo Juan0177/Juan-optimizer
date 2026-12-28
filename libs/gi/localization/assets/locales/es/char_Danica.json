@@ -1,0 +1,13 @@
+{
+  "anchorCond": "El ancla truenopreciso está presente",
+  "maidCond": "Forma de sirvienta",
+  "defenseMaid": "Sirvienta: guardia imperial (tras Voluntad protectora)",
+  "battleMaid": "Sirvienta: purgadora (tras Voluntad aniquiladora)",
+  "burstEnhCond": "Definitiva usada con esplendor: Superconductor Estelar (forma de sirvienta potenciada)",
+  "hit1ScDmg": "Daño de Superconductor Estelar del 1er golpe (esplendor)",
+  "hit5ScDmg": "Daño de Superconductor Estelar del 5.º golpe (esplendor)",
+  "a4Cond": "Usos de Voluntad aniquiladora como sirvienta: purgadora (cargas de Vel. de Ataque)",
+  "c2ToastCond": "Carga de himno celebrativo consumida por una reacción de Superconductor Estelar",
+  "c2SelfToastCond": "Cargas de himno celebrativo que consume Dánica con su golpe de Superconductor Estelar (sirvienta: purgadora, hasta 2)",
+  "c2DecreeDmg": "Voluntad aniquiladora con edicto de limpieza (no se repite mientras dura el ancla truenopreciso, 150%)"
+}

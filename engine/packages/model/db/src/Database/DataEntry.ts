@@ -1,6 +1,7 @@
 import { DataEntryBase } from '@genshin-optimizer/common/database'
 import type { IGOOD } from '@genshin-optimizer/gi/good'
 import type { IGO, ImportResult } from './exim'
+import { withIds } from './importIds'
 
 export class DataEntry<
   Key extends string,
@@ -13,9 +14,9 @@ export class DataEntry<
   }
   importGOOD(
     go: IGO & IGOOD & { [k in GOkey]?: Partial<StorageValue> | never },
-    _result: ImportResult
+    { ids }: ImportResult
   ) {
     const data = go[this.dataKey]
-    if (data) this.set(data)
+    if (data) this.set(withIds(data, ids))
   }
 }

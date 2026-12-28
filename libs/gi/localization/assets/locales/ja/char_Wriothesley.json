@@ -2,7 +2,19 @@
   "rebukeDmg": "誅罰・ヴォールティングアッパーのダメージ",
   "a4Cond": "抵罪の赦免",
   "icicleDmg": "氷柱ダメージ",
-  "rebuke_critRate_": "ヴォールティングアッパーの会心率",
-  "rebuke_critDMG_": "ヴォールティングアッパーの会心ダメージ",
-  "rebuke_dmg_": "ヴォールティングアッパーのダメージボーナス"
+  "rebuke_critRate_": "誅罰・ヴォールティングアッパーの会心率",
+  "rebuke_critDMG_": "誅罰・ヴォールティングアッパーの会心ダメージ",
+  "rebuke_dmg_": "誅罰・ヴォールティングアッパーのダメージボーナス",
+  "hit3AddlMult": "烈霜の懲戒・リペルブロー3段目の追加ダメージ倍率",
+  "hit5AddlMult": "烈霜の懲戒・リペルブロー5段目の追加ダメージ倍率",
+  "lusterDmg": "天輝・ヴォールティングアッパーダメージ",
+  "lusterAddlMult": "天輝・ヴォールティングアッパーの追加ダメージ倍率",
+  "5Hit_stellarconduct_dmg_": "烈霜の懲戒・リペルブロー5段目の星電導ダメージボーナス",
+  "luster_stellarconduct_dmg_": "天輝・ヴォールティングアッパーの星電導ダメージボーナス",
+  "chillingRepellingLuster_critRate_": "烈霜の懲戒・リペルブローと天輝・ヴォールティングアッパーの会心率",
+  "chillingRepellingLuster_critDMG_": "烈霜の懲戒・リペルブローと天輝・ヴォールティングアッパーの会心ダメージ",
+  "normalAddlMult": "通常攻撃の追加ダメージ倍率",
+  "chargedAddlMult": "重撃の追加ダメージ倍率",
+  "c1LusterCond": "天輝・ヴォールティングアッパーが敵に命中した後",
+  "c15HitCond": "烈霜の懲戒・リペルブロー5段目が敵に命中した後"
 }

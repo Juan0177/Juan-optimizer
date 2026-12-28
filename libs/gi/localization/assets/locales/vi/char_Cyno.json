@@ -1,9 +1,13 @@
 {
-  "p1Dmg": "Sát thương Tia Sét Xuyên Thấu",
-  "judication": "Kích hoạt hiệu quả Phán Quyết",
-  "burstNormalDmgInc": "Lượng tăng ST Tấn Công Thường từ Sứ Giả Dẫn Lối",
-  "boltDmgInc": "Lượng tăng sát thương Tia Sét Xuyên Thấu",
   "duringBurst": "Trong trạng thái <strong>Sứ Giả Dẫn Lối</strong>",
+  "p1Dmg": "Sát thương Tia Sét Xuyên Thấu",
+  "p1StellarDmg": "Sát thương Tia Sét Xuyên Thấu - Sao Bay",
+  "judication": "Kích hoạt hiệu quả Phán Quyết",
   "afterBurstOrJudication": "Sau khi thi triển <strong>Nghi Thức Thần Thánh - Nhanh Như Sói</strong> hoặc kích hoạt hiệu quả Phán Quyết",
-  "a1soulfarer_dmg_": "Tăng sát thương Dẫn Hồn Đáy Vực"
+  "burstNormalDmgInc": "Lượng tăng sát thương Tấn Công Thường của Sứ Giả Dẫn Lối",
+  "boltDmgInc": "Lượng tăng sát thương Tia Sét Xuyên Thấu",
+  "boltStellarDmgInc": "Lượng tăng sát thương Tia Sét Xuyên Thấu - Sao Bay",
+  "a1soulfarer_dmg_": "Tăng sát thương Dẫn Hồn Đáy Vực",
+  "c1Cond": "Nhân vật đang có hiệu quả <strong>Đồng Hành Vươn Lên</strong>",
+  "c2Cond": "Sau khi đánh trúng kẻ địch bằng Tấn Công Thường hoặc Trọng Kích lúc đang có hiệu quả <strong>Đồng Hành Vươn Lên</strong>"
 }

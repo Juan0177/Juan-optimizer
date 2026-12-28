@@ -1,10 +1,10 @@
 {
   "name": "萍末",
-  "title": "",
+  "title": "璘光照心",
   "description": "",
-  "constellationName": "",
+  "constellationName": "甘露瓶座",
   "auto": {
-    "name": "塵を払う歩虚の声",
+    "name": "洗塵歩虚の音",
     "fields": {
       "normal": {
         "0": "<strong>通常攻撃</strong>",
@@ -43,23 +43,23 @@
     }
   },
   "skill": {
-    "name": "筝を奏で、穢れを祓う",
+    "name": "穢れ払いし琴の音",
     "description": {
-      "0": "仙家の秘法により、周囲の一定範囲の空間を、現在フィールド上のキャラクターと共に移動する<strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>外景</tooltip></strong>の領域として画定する。継続期間中、さらに定期的に敵の付近へ、異なる心象を構築するための<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>を創出する。",
+      "0": "仙人の秘法により、周囲の一定範囲をフィールド上キャラクターと共に移動する<strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>外景</tooltip></strong>領域とする。継続期間中、一定時間ごとに異なる心象を構築するための<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>を敵の付近に生成する。",
       "1": "<br/>",
       "2": "<strong>元虚</strong>",
-      "3": "・チーム内の現在フィールド上のキャラクターが通常攻撃、重撃、落下攻撃で敵に命中すると、付近の<strong>元虚</strong>1つを<strong>池中荷</strong>として顕現させる。この効果は3秒に1回まで発動する。",
-      "4": "・チーム内のキャラクターが元素スキルまたは元素爆発を発動して敵に命中すると、付近の<strong>元虚</strong>1つを<strong>山中亭</strong>として顕現させる。この効果は4秒に1回まで発動する。",
-      "5": "・<strong>元虚</strong>が顕現する時、付近の敵に<hydro>水元素付着</hydro>を付与し、萍末は<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>を1層獲得する。"
+      "3": "・フィールド上にいるチーム内キャラクターの通常攻撃、重撃、落下攻撃が敵に命中したとき、付近の<strong>元虚</strong>は1つ<strong>池中蓮</strong>として顕現する。この効果は3秒に1回まで発動可能。",
+      "4": "・チーム内キャラクターの元素スキルまたは元素爆発が敵に命中すると、付近の<strong>元虚</strong>は1つ<strong>山中亭</strong>として顕現する。この効果は4秒ごとに1回まで発動可能。",
+      "5": "・<strong>元虚</strong>は顕現する時、付近の敵に<hydro>水元素</hydro>を付着させ、萍末に<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>洗塵</tooltip></strong>を1層付与する。"
     },
     "skillParams": {
       "0": "スキルダメージ",
       "1": "造景領域継続時間",
-      "2": "通常攻撃/重撃/落下攻撃ダメージアップ",
-      "3": "待機中の元素スキルまたは元素爆発ダメージアップ",
-      "4": "滌塵が利用する攻撃力上限",
-      "5": "元虚生成間隔",
-      "6": "クールタイム",
+      "2": "通常攻撃、重撃、落下攻撃ダメージアップ",
+      "3": "待機中キャラの元素スキルや元素爆発ダメージアップ",
+      "4": "元虚生成間隔",
+      "5": "クールタイム",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -78,18 +78,18 @@
   "burst": {
     "name": "琴心三畳",
     "description": {
-      "0": "琴の音で立円の法の全貌を示し、周囲の一定範囲の空間を、フィールド上にいる現在のキャラクターと共に移動する<strong>外景縁覚</strong>の域として画定し、<hydro>水元素範囲ダメージ</hydro>を与える。さらに、萍末は<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>を3層獲得する。フィールド上に萍末自身が画定した<strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>外景</tooltip></strong>の域がすでに存在する場合、代わりにその域を<strong>外景縁覚</strong>の域へ昇格させ、継続時間を更新する。",
+      "0": "琴の音で立円法の全貌を示す。周囲の一定範囲をフィールド上キャラクターと共に移動する<strong>外景縁覚</strong>領域とし、<hydro>水元素範囲ダメージ</hydro>を与える。さらに、萍末は<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>洗塵</tooltip></strong>を3層獲得する。フィールド上に萍末の<strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>外景</tooltip></strong>領域がすでに存在する場合、代わりにその領域を<strong>外景縁覚</strong>へ昇格させ、継続時間を更新する。",
       "1": "<br/>",
-      "2": "<strong>外景縁覚</strong>の域は<strong>外景</strong>の域のすべての特性を持ち、さらに以下の追加特性を持つ。",
-      "3": "・周期的に敵の近くに追加の<strong>元虚</strong>を1つ生成し、それを<strong>樹下琴</strong>として顕現させる。",
-      "4": "・<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>が顕現する時、代わりに近くの敵に<hydro>水元素範囲ダメージ</hydro>を与え、萍末は<strong>滌塵</strong>を1層獲得する。"
+      "2": "<strong>外景縁覚</strong>領域は<strong>外景</strong>領域のすべての特性だけでなく、以下の追加特性も持っている。",
+      "3": "・一定時間ごとに追加の<strong>元虚</strong>を1つ敵の近くに生成し、それを<strong>樹下琴</strong>として顕現させる。",
+      "4": "・<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>は顕現する時、近くの敵に<hydro>水元素範囲ダメージ</hydro>を与えるようになり、萍末に<strong>洗塵</strong>を1層付与する。"
     },
     "skillParams": {
       "0": "スキルダメージ",
-      "1": "池中荷ダメージ",
+      "1": "池中蓮ダメージ",
       "2": "山中亭ダメージ",
-      "3": "樹下のジンのダメージ",
-      "4": "樹下のジン生成間隔",
+      "3": "樹下琴ダメージ",
+      "4": "樹下琴の生成間隔",
       "5": "クールタイム",
       "6": "元素エネルギー",
       "7": "",
@@ -108,13 +108,13 @@
     }
   },
   "passive1": {
-    "name": "霄間を出でて華を採る ",
+    "name": "霄間を出でて華を摘む",
     "description": {
-      "0": "萍末を除き、チームに璃月キャラクターを1名編成するごとに、すべての<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>の生成間隔が0.4秒短縮され、顕現を発動するクールタイムが0.4秒短縮される。この効果は最大2層まで重ね掛けできる。"
+      "0": "チームに萍末以外の璃月キャラクターを1名編成するごとに、すべての<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>の生成間隔-0.4秒、顕現の発動クールタイム-0.4秒。この効果は最大2層まで重ね掛けできる。"
     }
   },
   "passive2": {
-    "name": "御景、九隅を照らす",
+    "name": "御景九隅を照らす",
     "description": {
       "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>が顕現した時、今回の顕現を含め、直前6秒以内に3種類すべての異なる景色が顕現していた場合、萍末はさらに10秒間持続する<strong>存服真景</strong>効果を獲得する。この効果により、チーム内の付近にいるすべてのキャラクターの全元素ダメージアップ効果が上昇する。上昇値は萍末自身の攻撃力に基づき、攻撃力100につき、すべてのキャラクターの元素ダメージアップ効果が1.6%上昇する。この方法で獲得できる元素ダメージアップ効果は最大40%まで。",
       "1": "<br/>",
@@ -130,16 +130,16 @@
   "lockedPassive": {
     "name": "啓導・直符避凶",
     "description": {
-      "0": "任務「啓導玄奥秘録・追瀾」をクリアすると、萍末は<strong>顕陽</strong>と<strong>洞陰</strong>の両方の役割を兼ねるようになる。",
+      "0": "任務「啓導玄奥秘録・追瀾」をクリアすると、萍末はは同時に<strong>顕陽</strong>キャラクターと<strong>洞陰</strong>キャラクターとして扱われるようになる。",
       "1": "<br/>",
-      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>小合儀</tooltip></strong>の効果で、萍末が<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>を獲得した時、チーム内の他のすべての啓導キャラクターにも同じ層数の<strong>滌塵</strong>を付与する。",
-      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>大合儀</tooltip></strong>の効果で、萍末とチーム内の他のすべての啓導キャラクターの攻撃力が30%アップする。"
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>小合儀</tooltip></strong>：萍末が<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>洗塵</tooltip></strong>を獲得した時、チーム内の他のすべての啓導キャラクターにも同じ層数の<strong>洗塵</strong>を付与する。",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>大合儀</tooltip></strong>：萍末とチーム内のその他啓導キャラクター全員の攻撃力+30%。"
     }
   },
   "constellation1": {
     "name": "浪跡の浮塵、天を歩む歌",
     "description": {
-      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>のダメージ上昇効果の上限が3000ポイントまで上がる。",
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>洗塵</tooltip></strong>のダメージ上昇に利用する攻撃力の上限が3000ポイントまで上がる。",
       "1": "さらに、<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>が顕現すると、萍末の攻撃力が10%上昇し、6秒間持続する。この効果は最大3層まで重ね掛けできる。顕現した景色の種類ごとに、萍末が獲得できるのは最大1層までとなる。",
       "2": "固有天賦<strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>御景照九隅</tooltip></strong>を解放すると、<strong>存服真景</strong>の効果により、萍末自身の攻撃力も追加で20%上昇する。"
     }
@@ -147,34 +147,34 @@
   "constellation2": {
     "name": "凝神存思越霊川",
     "description": {
-      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>のダメージアップ効果が本来の150%に変更される。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：萍末が<strong>滌塵</strong>を獲得した際、チーム内のその他のすべてのキャラクター（啓導キャラクターに限らず）にも同じ層数の<strong>滌塵</strong>を付与する。"
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>洗塵</tooltip></strong>のダメージアップ効果が本来の160%に変更される。",
+      "1": "さらに、追加の天賦<tooltip ns=char_Pingmo_gen baseKey18=lockedPassive><strong>啓導・直符避凶</strong></tooltip>の効果が強化される。啓導キャラクターに付与されるすべての効果が、チーム内のすべてのキャラクターに適用されるようになる。"
     }
   },
   "constellation3": {
-    "name": "雲帰りて花間の客を知らず",
+    "name": "花間の者知らぬ帰雲",
     "description": {
       "0": "元素スキル<strong><tooltip ns=char_Pingmo_gen baseKey18=skill>箏を鳴らし穢れを祓う</tooltip></strong>のスキルLv.+3。",
       "1": "最大Lv.15まで。"
     }
   },
   "constellation4": {
-    "name": "風は青萍に起こり、水の上に泡沫を浮かべる",
+    "name": "青萍の風に生まれる漣",
     "description": {
       "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虚</tooltip></strong>が顕現した時、付近の敵の防御力を30%低下させる。効果時間は6秒。"
     }
   },
   "constellation5": {
-    "name": "星移斗転華胥の夢",
+    "name": "移ろう星々と桃源の夢",
     "description": {
       "0": "元素爆発<strong><tooltip ns=char_Pingmo_gen baseKey18=burst>琴心三畳</tooltip></strong>のスキルLv.+3。",
       "1": "最大Lv.15まで。"
     }
   },
   "constellation6": {
-    "name": "郁儀結璘、古今を照らす",
+    "name": "古今を照らす日月",
     "description": {
-      "0": "チーム内のキャラクターが<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>除塵</tooltip></strong>を獲得してから3秒間、会心ダメージが100%アップ。元素爆発<strong><tooltip ns=char_Pingmo_gen baseKey18=burst>琴心三畳</tooltip></strong>を発動してから8秒間、萍末は<hydro>水元素付与</hydro>を獲得し、通常攻撃が敵に与えるダメージがアップする。アップ量は萍末の攻撃力の360%に相当する。萍末が通常攻撃で敵に7回ダメージを与えると、この効果は削除される。"
+      "0": "チーム内のキャラクターが<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>除塵</tooltip></strong>を獲得してから3秒間、会心ダメージが100%アップ。元素爆発<strong><tooltip ns=char_Pingmo_gen baseKey18=burst>琴心三畳</tooltip></strong>を発動してから8秒間、萍末は<hydro>水元素付与</hydro>を獲得し、通常攻撃が敵に与えるダメージがアップする。アップ量は萍末の攻撃力の500%に相当する。萍末が通常攻撃で敵に7回ダメージを与えると、この効果は削除される。"
     }
   }
 }

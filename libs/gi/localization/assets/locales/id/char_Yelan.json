@@ -3,9 +3,17 @@
     "dmg": "DMG Taking All Comers"
   },
   "c4": {
-    "condName": "Jumlah musuh yang ditandai dengan Lifeline"
+    "condName": "Musuh yang ditandai Lifeline"
   },
   "c6": {
     "dmg": "DMG Mastermind Breakthrough Barb"
+  },
+  "enlightened": {
+    "a4OffField": "Bonus DMG anggota di luar medan pertempuran",
+    "exquisiteBarb": "DMG Exquisite Breakthrough Barb",
+    "barbDmg": "Bonus DMG Breakthrough Barb / Exquisite Breakthrough Barb",
+    "c2A4Stacks": "Hit Breakthrough / Exquisite Breakthrough Barb",
+    "c2A4Dmg": "Peningkatan bonus dan batas Adapt With Ease",
+    "c6CritDMG": "CRIT DMG Breakthrough Barb / Exquisite Breakthrough Barb"
   }
 }

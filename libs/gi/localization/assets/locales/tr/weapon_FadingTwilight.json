@@ -1,0 +1,8 @@
+{
+  "states": {
+    "evengleam": "Parıltı",
+    "afterglow": "Gün Batımı",
+    "dawnblaze": "Şafak Işığı"
+  },
+  "condName": "Mevcut durum"
+}

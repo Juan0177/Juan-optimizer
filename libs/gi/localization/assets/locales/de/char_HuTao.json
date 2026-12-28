@@ -1,0 +1,27 @@
+{
+  "paramita": {
+    "enter": "Im Zustand <strong>Paramita-Schmetterlingstanz</strong>",
+    "end": "Nach dem Ende von <strong>Paramita-Schmetterlingstanz</strong>"
+  },
+  "constellation2": {
+    "applyBloodBlossom": "Wendet <strong>Blutblüten</strong> an"
+  },
+  "constellation4": {
+    "condName": "Nach dem Besiegen eines von <strong>Blutblüten</strong> betroffenen Gegners"
+  },
+  "constellation6": {
+    "condName": "Wenn die LP unter 25% fallen oder nach einem tödlichen Treffer"
+  },
+  "enlightened": {
+    "regenSingle": "LP-Heilung durch die Fähigkeit (ein Gegner)",
+    "lowHpRegenSingle": "Heilung bei geringen LP (ein Gegner)",
+    "a1Papilio": "Erleuchtete Mitglieder, während <strong>Paramita-Schmetterlingstanz</strong> aktiv ist",
+    "a4Linger": "Der Bonus von 44% bleibt, wenn die LP über 50% steigen",
+    "normalMult": "SCH der Standardangriffe in <strong>Paramita-Schmetterlingstanz</strong>",
+    "chargedMult": "SCH heftiger Schläge in <strong>Paramita-Schmetterlingstanz</strong>",
+    "c1Umbra": "Vom heftigen Schlag verbrauchte Stapelungen <strong>Schmetterlingsschatten</strong>",
+    "c2BloodBlossom": "Gegner von <strong>Blutblüten</strong> betroffen",
+    "c6Threshold": "Wird ausgelöst, wenn die LP fallen auf",
+    "c6FatalHeal": "Heilung bei tödlichem SCH (einmal alle 60 s)"
+  }
+}

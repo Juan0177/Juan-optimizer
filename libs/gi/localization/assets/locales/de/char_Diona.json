@@ -1,3 +1,8 @@
 {
-  "skillDuration": "Dauer pro Tatze"
+  "skillDuration": "Dauer pro Tatze",
+  "pressShield": "Schildstärke bei Drücken",
+  "pressCryoShield": "Schildstärke gegen Kryo bei Drücken",
+  "holdShield": "Schildstärke bei Gedrückthalten",
+  "holdCryoShield": "Schildstärke gegen Kryo bei Gedrückthalten",
+  "a1shielded": "Figur wird vom Schild der <strong>Eistatzen</strong> geschützt"
 }

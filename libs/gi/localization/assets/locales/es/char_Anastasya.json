@@ -1,0 +1,57 @@
+{
+  "blessingCond": "Bendición actual",
+  "love": "Bendición del amor (pulsar)",
+  "honor": "Bendición de la gloria (mantener)",
+  "burstCond": "Para el nuevo mundo activo (bendición del amor)",
+  "accoladesCond": "Condecoración (tras la Habilidad Elemental)",
+  "accoladesNormal": "Nadie con sello",
+  "accoladesLoveSeal": "Anastasia con sello (Definitiva del amor)",
+  "accoladesHonorSeal": "Compañeros con sello (Definitiva de la gloria)",
+  "crownSc": "Daño de Superconductor Estelar de sacrocorona de la Estrella Albina (esplendor)",
+  "crownSs": "Daño de Torbellino Estelar de sacrocorona de la Estrella Albina (esplendor)",
+  "burstCrownSc": "Daño de Superconductor Estelar adicional de sacrocorona de la Estrella Albina (Para el nuevo mundo)",
+  "burstCrownSs": "Daño de Torbellino Estelar adicional de sacrocorona de la Estrella Albina (Para el nuevo mundo)",
+  "triumphSc": "Daño de Superconductor Estelar de Edicto Estrellalbina: Triunfo",
+  "triumphSs": "Daño de Torbellino Estelar de Edicto Estrellalbina: Triunfo",
+  "evernightSc": "Daño de Superconductor Estelar de Amanecer de la noche eterna",
+  "evernightSs": "Daño de Torbellino Estelar de Amanecer de la noche eterna",
+  "honorSc": {
+    "0": "Daño de Superconductor Estelar del 1er golpe de Lanza Bendita (esplendor)",
+    "1": "Daño de Superconductor Estelar del 2.º golpe de Lanza Bendita (esplendor)",
+    "2": "Daño de Superconductor Estelar del 3er golpe de Lanza Bendita (esplendor)",
+    "3": "Daño de Superconductor Estelar del 4.º golpe de Lanza Bendita (esplendor)",
+    "4": "Daño de Superconductor Estelar del 5.º golpe de Lanza Bendita (esplendor)"
+  },
+  "honorSs": {
+    "0": "Daño de Torbellino Estelar del 1er golpe de Lanza Bendita (esplendor)",
+    "1": "Daño de Torbellino Estelar del 2.º golpe de Lanza Bendita (esplendor)",
+    "2": "Daño de Torbellino Estelar del 3er golpe de Lanza Bendita (esplendor)",
+    "3": "Daño de Torbellino Estelar del 4.º golpe de Lanza Bendita (esplendor)",
+    "4": "Daño de Torbellino Estelar del 5.º golpe de Lanza Bendita (esplendor)"
+  },
+  "doomSc": {
+    "0": "Daño de Superconductor Estelar del 1er golpe de Edicto Estrellalbina: Condena",
+    "1": "Daño de Superconductor Estelar del 2.º golpe de Edicto Estrellalbina: Condena",
+    "2": "Daño de Superconductor Estelar del 3er golpe de Edicto Estrellalbina: Condena"
+  },
+  "doomSs": {
+    "0": "Daño de Torbellino Estelar del 1er golpe de Edicto Estrellalbina: Condena",
+    "1": "Daño de Torbellino Estelar del 2.º golpe de Edicto Estrellalbina: Condena",
+    "2": "Daño de Torbellino Estelar del 3er golpe de Edicto Estrellalbina: Condena"
+  },
+  "a4ScNote": "Campo estrellapolar: +1 carga por liberación.",
+  "c6TriumphSc": "C6: daño de Superconductor Estelar de Triunfo (al cambiar)",
+  "c6TriumphSs": "C6: daño de Torbellino Estelar de Triunfo (al cambiar)",
+  "c6DoomSc": "C6: daño de Superconductor Estelar del 3er golpe de Condena (al pulsar)",
+  "c6DoomSs": "C6: daño de Torbellino Estelar del 3er golpe de Condena (al pulsar)",
+  "accoladesHint": "Sigue a \"Condecoración (tras la Habilidad Elemental)\", en la sección Habilidad Elemental. Anastasia con sello: su parte se reparte por igual entre sus compañeros (en un equipo de 4, cada uno 12% → 16%; con C1 la parte repartida es ×3 → 24%) y ella solo conserva la suya con C1. Compañeros con sello: Anastasia recibe todas las partes (48% en un equipo de 4) y los compañeros con sello solo conservan la suya con C1.",
+  "c1Hint": "Mediante la condecoración. Cada copia conserva el tipo del personaje del que vino: copia Cryo = +15% de ATQ, copia no Cryo = +60 de ME. Amor (Anastasia con sello): su copia se reparte entre los aliados y la parte repartida es x3 (en un equipo de 4, una copia completa para cada uno). Gloria (aliados con sello): Anastasia recoge la copia de cada aliado.",
+  "c4Hint": "Todas las bonificaciones de la condecoración (Daño CRIT, ATQ y ME de la C1) se multiplican por 1.3.",
+  "dispCdSelf": "Daño CRIT — Anastasia",
+  "dispCdOthers": "Daño CRIT — cada aliado",
+  "dispAtkSelf": "ATQ — Anastasia (C1)",
+  "dispAtkCryo": "ATQ — cada aliado Cryo (C1)",
+  "dispEmOthers": "Maestría Elemental — cada aliado no Cryo (C1)",
+  "dispEmSelf": "Maestría Elemental — Anastasia (C1)",
+  "dispAtkNonCryo": "ATQ — cada aliado no Cryo (C1)"
+}

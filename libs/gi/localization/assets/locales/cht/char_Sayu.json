@@ -1,10 +1,10 @@
 {
-  "burstHits": "Number of Muji-Muji Daruma Activations",
-  "p2Heal": "Nearby character healing",
-  "c1Text": "Muji-Muji Daruma will ignore HP limits and can simultaneously attack nearby opponents and heal characters",
-  "c2KickPressDmg_": "Fuufuu Whirlwind Kick Press DMG Bonus",
-  "c2KickDmg_": "Fuufuu Whirlwind Kick DMG Bonus",
-  "c2Cond": "Time spent in the <strong>Fuufuu Windwheel</strong> state",
-  "c6DarumaDmgInc": "Muji-Muji Daruma DMG Inc.",
-  "c6DarumaHealInc": "Muji-Muji Daruma Heal Inc."
+  "burstHits": "不倒貉貉觸發次數",
+  "p2Heal": "附近角色治療量",
+  "c1Text": "不倒貉貉無視生命值限制，能同時攻擊附近的敵人並治療角色",
+  "c2KickPressDmg_": "風風輪舞踢點按傷害加成",
+  "c2KickDmg_": "風風輪舞踢傷害加成",
+  "c2Cond": "處於<strong>風風輪</strong>狀態的時間",
+  "c6DarumaDmgInc": "不倒貉貉傷害提升",
+  "c6DarumaHealInc": "不倒貉貉治療量提升"
 }

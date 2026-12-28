@@ -1,0 +1,8 @@
+{
+  "passive1": {
+    "cond": "Im Singenden Kreis von <strong>Die Darbietung beginnt ♪</strong>"
+  },
+  "constellation2": {
+    "cond": "Während <strong>Die Darbietung beginnt ♪</strong>"
+  }
+}

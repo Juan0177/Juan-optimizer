@@ -1,0 +1,64 @@
+{
+  "buildCard": {
+    "source": "Sumber: {{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "Duplikat dari Terpasang",
+      "nameTc": "Build Terpasang - Disalin"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "Duplikat dari {{name}}",
+      "nameTc": "{{name}} - Disalin"
+    },
+    "edit": {
+      "label": "Nama build",
+      "desc": "Deskripsi build"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "Duplikat dari {{name}}"
+    }
+  },
+  "equipBuildModal": {
+    "label": "Nama build",
+    "newName": "Duplikat dari {{currentName}}",
+    "cancel": "Batal",
+    "equip": "Pasang",
+    "done": "Terpasang",
+    "after": "Sesudah",
+    "change": "Ubah build ini",
+    "changed": "“{{name}}” diubah",
+    "keepCopy": "Simpan salinan build ini seperti sekarang",
+    "now": "Sekarang",
+    "saveCurrent": "Simpan gear saat ini sebagai build dulu",
+    "savedOnly": "Hanya build tersimpan ini yang berubah: tidak ada bagian yang berpindah antar-karakter.",
+    "takenFrom": "Mengambil gear dari",
+    "takenSwap": "Mereka mendapat bagian yang digantikan, atau tidak ada jika memang kosong.",
+    "titleBuild": "Ubah “{{name}}”",
+    "titleCharacter": "Pasang ke <2></2>"
+  },
+  "compareBtn": {
+    "compare": "Bandingkan",
+    "equipped": "Terpasang",
+    "crrBadge": "Saat ini"
+  },
+  "buildDisplay": {
+    "equipped": "Terpasang"
+  },
+  "delete": {
+    "asActive": "dipakai",
+    "asCompare": "pembanding",
+    "asPrevious": "tautan kembali dari theorycraft",
+    "cancel": "Batal",
+    "confirm": "Hapus",
+    "done": "“{{name}}” dihapus",
+    "doneTeams_other": "{{count}} tim kembali ke Terpasang",
+    "title": "Hapus “{{name}}”?",
+    "unused": "Tidak ada tim yang memakainya.",
+    "used_other": "Dipakai oleh {{count}} tim. Masing-masing kembali ke build yang terpasang."
+  }
+}

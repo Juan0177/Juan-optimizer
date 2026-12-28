@@ -1,0 +1,57 @@
+{
+  "blessingCond": "Chúc Phúc hiện tại",
+  "love": "Chúc Phúc \"Yêu Thương\" (nhấn)",
+  "honor": "Chúc Phúc \"Vinh Quang\" (nhấn giữ)",
+  "burstCond": "Gửi Đến Thế Giới Mới đang hiệu lực (Chúc Phúc \"Yêu Thương\")",
+  "accoladesCond": "Công Trạng (sau Kỹ Năng Nguyên Tố)",
+  "accoladesNormal": "Không ai bị Phong Ấn",
+  "accoladesLoveSeal": "Anastasya bị Phong Ấn (Nộ Yêu Thương)",
+  "accoladesHonorSeal": "Đồng đội bị Phong Ấn (Nộ Vinh Quang)",
+  "crownSc": "Sát thương Tinh-Siêu Dẫn từ Vương Miện Sao Nhạt (Tỏa Sáng)",
+  "crownSs": "Sát thương Tinh-Khuếch Tán từ Vương Miện Sao Nhạt (Tỏa Sáng)",
+  "burstCrownSc": "Sát thương Tinh-Siêu Dẫn thêm từ Vương Miện Sao Nhạt (Gửi Đến Thế Giới Mới)",
+  "burstCrownSs": "Sát thương Tinh-Khuếch Tán thêm từ Vương Miện Sao Nhạt (Gửi Đến Thế Giới Mới)",
+  "triumphSc": "Sát thương Tinh-Siêu Dẫn từ Sắc Lệnh Sao Nhạt - Khải Hoàn",
+  "triumphSs": "Sát thương Tinh-Khuếch Tán từ Sắc Lệnh Sao Nhạt - Khải Hoàn",
+  "evernightSc": "Sát thương Tinh-Siêu Dẫn từ Đêm Vĩnh Hằng Sắp Sáng",
+  "evernightSs": "Sát thương Tinh-Khuếch Tán từ Đêm Vĩnh Hằng Sắp Sáng",
+  "honorSc": {
+    "0": "Sát thương Tinh-Siêu Dẫn từ Thương Thần Thánh đòn 1 (Tỏa Sáng)",
+    "1": "Sát thương Tinh-Siêu Dẫn từ Thương Thần Thánh đòn 2 (Tỏa Sáng)",
+    "2": "Sát thương Tinh-Siêu Dẫn từ Thương Thần Thánh đòn 3 (Tỏa Sáng)",
+    "3": "Sát thương Tinh-Siêu Dẫn từ Thương Thần Thánh đòn 4 (Tỏa Sáng)",
+    "4": "Sát thương Tinh-Siêu Dẫn từ Thương Thần Thánh đòn 5 (Tỏa Sáng)"
+  },
+  "honorSs": {
+    "0": "Sát thương Tinh-Khuếch Tán từ Thương Thần Thánh đòn 1 (Tỏa Sáng)",
+    "1": "Sát thương Tinh-Khuếch Tán từ Thương Thần Thánh đòn 2 (Tỏa Sáng)",
+    "2": "Sát thương Tinh-Khuếch Tán từ Thương Thần Thánh đòn 3 (Tỏa Sáng)",
+    "3": "Sát thương Tinh-Khuếch Tán từ Thương Thần Thánh đòn 4 (Tỏa Sáng)",
+    "4": "Sát thương Tinh-Khuếch Tán từ Thương Thần Thánh đòn 5 (Tỏa Sáng)"
+  },
+  "doomSc": {
+    "0": "Sát thương Tinh-Siêu Dẫn từ Sắc Lệnh Sao Nhạt - Hủy Diệt đòn 1",
+    "1": "Sát thương Tinh-Siêu Dẫn từ Sắc Lệnh Sao Nhạt - Hủy Diệt đòn 2",
+    "2": "Sát thương Tinh-Siêu Dẫn từ Sắc Lệnh Sao Nhạt - Hủy Diệt đòn 3"
+  },
+  "doomSs": {
+    "0": "Sát thương Tinh-Khuếch Tán từ Sắc Lệnh Sao Nhạt - Hủy Diệt đòn 1",
+    "1": "Sát thương Tinh-Khuếch Tán từ Sắc Lệnh Sao Nhạt - Hủy Diệt đòn 2",
+    "2": "Sát thương Tinh-Khuếch Tán từ Sắc Lệnh Sao Nhạt - Hủy Diệt đòn 3"
+  },
+  "a4ScNote": "Vùng Trục Sao: +1 tầng mỗi lần giải phóng.",
+  "c6TriumphSc": "C6: Sát thương Tinh-Siêu Dẫn từ Khải Hoàn (khi đổi người)",
+  "c6TriumphSs": "C6: Sát thương Tinh-Khuếch Tán từ Khải Hoàn (khi đổi người)",
+  "c6DoomSc": "C6: Sát thương Tinh-Siêu Dẫn từ Hủy Diệt đòn 3 (khi nhấn)",
+  "c6DoomSs": "C6: Sát thương Tinh-Khuếch Tán từ Hủy Diệt đòn 3 (khi nhấn)",
+  "accoladesHint": "Theo \"Công Trạng (sau Kỹ Năng Nguyên Tố)\" ở phần Kỹ Năng Nguyên Tố. Anastasya bị Phong Ấn: phần của cô ấy được chia đều cho đồng đội (trong đội 4 người, mỗi người 12% → 16%; ở C1 phần chia sẻ ×3 → 24%), cô ấy chỉ giữ phần mình ở C1. Đồng đội bị Phong Ấn: Anastasya nhận mọi phần (48% trong đội 4 người), đồng đội bị Phong Ấn chỉ giữ phần mình ở C1.",
+  "c1Hint": "Thông qua Công Trạng. Mỗi bản giữ loại của nhân vật tạo ra nó: bản từ nhân vật Băng = +15% Tấn Công, bản từ nhân vật khác Băng = +60 TTNT. Yêu Thương (Anastasya bị Phong Ấn): bản của cô ấy được chia cho đồng đội và phần chia sẻ x3 (trong đội 4 người, mỗi người một bản đầy đủ). Vinh Quang (đồng đội bị Phong Ấn): Anastasya thu bản của mọi đồng đội.",
+  "c4Hint": "Mọi hiệu quả tăng của Công Trạng (ST Bạo Kích, Tấn Công và TTNT của C1) được nhân với 1.3.",
+  "dispCdSelf": "ST Bạo Kích — Anastasya",
+  "dispCdOthers": "ST Bạo Kích — mỗi đồng đội",
+  "dispAtkSelf": "Tấn Công — Anastasya (C1)",
+  "dispAtkCryo": "Tấn Công — mỗi đồng đội Băng (C1)",
+  "dispEmOthers": "Tinh Thông Nguyên Tố — mỗi đồng đội khác Băng (C1)",
+  "dispEmSelf": "Tinh Thông Nguyên Tố — Anastasya (C1)",
+  "dispAtkNonCryo": "Tấn Công — mỗi đồng đội khác Băng (C1)"
+}

@@ -1,15 +1,15 @@
 {
   "a1": {
-    "name": "Consecutive Arataki Kesagiri uses"
+    "name": "荒瀧逆袈裟連斬連續使用次數"
   },
   "a4": {
-    "dmgInc": "Arataki Kesagiri DMG increase"
+    "dmgInc": "荒瀧逆袈裟連斬傷害提升"
   },
   "c1": {
-    "initialGain": "Stacks of Superlative Superstrength gained",
-    "timedGain": "After 1s, stacks of Superlative Superstrength gained every 0.5s for 1.5s"
+    "initialGain": "獲得的亂神之怪力層數",
+    "timedGain": "1 秒後，1.5 秒內每 0.5 秒獲得的亂神之怪力層數"
   },
   "c4": {
-    "name": "After the Raging Oni King state ends"
+    "name": "怒目鬼王狀態結束後"
   }
 }

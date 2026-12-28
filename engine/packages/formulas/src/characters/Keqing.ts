@@ -81,7 +81,7 @@ export const dm = {
   lockedPassive: {
     thunderbrandDuration: 10,
     starslashDmg: 2.8,
-    autoMult: 1.15,
+    autoMult: 1.5,
     skillBurstMult: 1.25,
   },
   constellation1: {
@@ -103,7 +103,7 @@ export const dm = {
   },
 } as const
 
-/** Grand Accord: Normal and Charged Attacks deal 115% of their original DMG, Skill and Burst 125% */
+/** Grand Accord: Normal and Charged Attacks deal 150% of their original DMG, Skill and Burst 125% */
 const grandAccord = equal(en.isEnlightened, 1, en.grandAccord)
 const autoMult = compareEq(grandAccord, 1, dm.lockedPassive.autoMult, 1)
 const skillBurstMult = compareEq(
@@ -203,7 +203,7 @@ export const afterBurstEleMas = greaterEq(
   )
 )
 
-// Enlightened C1: +15% Electro DMG for 10 s after she applies Thunderbrand
+// Enlightened C1: +30% Electro DMG for 10 s after she applies Thunderbrand
 export const [condC1ThunderbrandPath, condC1Thunderbrand] = cond(
   key,
   'c1Thunderbrand'

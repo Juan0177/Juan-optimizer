@@ -1,4 +1,8 @@
 {
   "c4": "Inimigo foi atingido pelos raios de <strong>Sesshou Sakura</strong>",
-  "c6": "Ignoração de DEF da Sesshou Sakura"
+  "c6": "DEF do inimigo ignorada por Sesshou Sakura",
+  "c2Cond": "Nível da Sesshou Sakura",
+  "a1Dmg": "Dano do Golpe de Relâmpago",
+  "a1StellarDmg": "Dano de Supercondutor Estelar do Golpe de Relâmpago",
+  "lockStellarDmg": "Dano adicional de Supercondutor Estelar"
 }

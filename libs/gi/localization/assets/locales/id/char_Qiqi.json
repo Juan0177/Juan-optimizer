@@ -1,3 +1,5 @@
 {
-  "a1C": "Setelah memicu reaksi elemental ketika berada di bawah pengaruh <strong>Adeptus Art: Herald of Frost</strong>"
+  "a1C": "Setelah memicu Reaksi Elemental dalam efek <strong>Adeptus Art: Herald of Frost</strong>",
+  "lockCond": "Saat Herald of Frost berada di medan pertempuran",
+  "c6Cond": "Karakter aktif mengonsumsi <strong>Glimpse of Mystery</strong>"
 }

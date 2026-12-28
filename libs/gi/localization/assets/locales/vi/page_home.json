@@ -1,36 +1,40 @@
 {
-  "intro": "Nhân danh trang tính toán <strong>tối thượng</strong> cho <3><i>Genshin Impact</i></3>, Juan-optimizer sẽ note lại túi đồ thánh di vật/vũ khí/nhân vật của bạn, từ đó giúp bạn tạo ra build tối ưu nhất dựa vào cách bạn chơi chỉ với những thứ mà bạn đã có sẵn.",
+  "intro": "Là công cụ tính toán <strong>tối thượng</strong> cho <3><i>Genshin Impact</i></3>, Juan-optimizer ghi lại Thánh Di Vật, vũ khí và nhân vật trong túi của bạn, và giúp bạn tạo build tốt nhất theo cách bạn chơi, với những gì bạn có.",
   "quickLinksCard": {
-    "title": "Danh sách liên kết",
+    "title": "Liên kết nhanh",
     "buttons": {
       "tyGuide": {
-        "title": "Danh sách phát Youtube hướng dẫn",
-        "tooltip": "Học cách dùng Juan-optimizer"
+        "title": "Danh sách video hướng dẫn trên YouTube",
+        "tooltip": "Học cách dùng trình tối ưu"
       },
       "scanners": {
-        "title": "Tự động nhập dữ liệu",
-        "tooltip": "Phần mềm từ phía thứ 3 cho phép thực hiện lấy dữ liệu thánh di vật tự động từ trong game"
+        "title": "Trình quét tự động",
+        "tooltip": "Chương trình của bên thứ ba tự động quét Thánh Di Vật từ game"
       },
       "kqm": {
         "title": "Keqing Mains",
-        "tooltip": "Cộng đồng theorycraft & làm guide"
+        "tooltip": "Cộng đồng theorycraft và viết hướng dẫn"
       },
       "devDiscord": {
-        "title": "Discord của nhà phát triển Genshin",
-        "tooltip": "Cộng đồng các nhà phát triển dành cho Genshin"
+        "title": "Discord Genshin Dev",
+        "tooltip": "Cộng đồng các nhà phát triển công cụ cho Genshin"
       },
       "good": {
-        "title": "Tài liệu về \"GOOD\"",
-        "tooltip": "Genshin Open Object Descriptor Documentation"
+        "title": "Tài liệu GOOD",
+        "tooltip": "Tài liệu về Genshin Open Object Descriptor"
       },
       "patchNotes": {
-        "title": "Chi tiết cập nhật",
-        "tooltip": "Tất cả chi tiết cập nhật của Juan-optimizer"
+        "title": "Ghi chú cập nhật",
+        "tooltip": "Mọi ghi chú cập nhật"
       }
     }
   },
   "inventoryCard": {
-    "title": "Túi đồ Juan-optimizer"
+    "title": "Túi của bạn",
+    "loadouts_other": "{{count}} loadout nhân vật",
+    "versions_other": "+ {{count}} biến thể",
+    "recentTeams": "Đội gần đây",
+    "allTeams": "Mọi đội"
   },
   "vidGuideCard": {
     "title": "Video hướng dẫn"
@@ -40,10 +44,51 @@
     "jobTitle": {
       "leadDev": "Trưởng nhóm phát triển",
       "dev": "Nhà phát triển",
+      "admin": "Quản trị viên",
       "mod": "Điều phối viên",
-      "admin": "Quản Trị Viên",
       "translator": "Quản lý dịch thuật",
       "TC": "Phụ trách Theorycraft"
     }
+  },
+  "gettingStarted": {
+    "title": "Thiết lập build đầu tiên của bạn",
+    "subtitle": "Bốn bước từ túi trống đến một đội đã tối ưu. Mọi thứ được lưu trong trình duyệt này.",
+    "hide": "Ẩn",
+    "done": "Xong",
+    "steps": {
+      "characters": {
+        "title": "Thêm nhân vật của bạn",
+        "description": "Nhập họ từ Tủ Trưng Bày Nhân Vật trong game bằng UID của bạn, kèm vũ khí và Thánh Di Vật họ đang mang. Hoặc tự chọn.",
+        "action": "Tự thêm",
+        "enka": "Nhập từ Enka"
+      },
+      "artifacts": {
+        "title": "Đưa Thánh Di Vật và vũ khí vào",
+        "description": "Nhập tệp GOOD từ một trình quét Thánh Di Vật, hoặc tự thêm Thánh Di Vật ở trang Thánh Di Vật.",
+        "action": "Nhập tệp",
+        "scanners": "Tìm trình quét"
+      },
+      "team": {
+        "title": "Lập một đội",
+        "description": "Ghép tối đa bốn nhân vật để buff đội, cộng hưởng và phản ứng được tính.",
+        "action": "Tạo một đội"
+      },
+      "optimize": {
+        "title": "Tối ưu một build",
+        "description": "Chọn con số sát thương cần tối đa và để trình tối ưu tìm trong Thánh Di Vật của bạn.",
+        "action": "Mở trình tối ưu"
+      }
+    }
+  },
+  "hero": {
+    "title": "Lên kế hoạch build với những gì bạn có",
+    "addCharacters": "Thêm nhân vật",
+    "createTeam": "Tạo một đội",
+    "openTeams": "Mở các đội của bạn",
+    "importData": "Nhập dữ liệu",
+    "openTeam": "Mở đội"
+  },
+  "recent": {
+    "edited": "Đã sửa {{ago}}"
   }
 }

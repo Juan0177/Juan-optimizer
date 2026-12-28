@@ -1,0 +1,5 @@
+{
+  "skillCond": "En état Flotte-rêves",
+  "a4Cond": "En état Flotte-rêves, quand des membres de l’équipe à proximité touchent des ennemis avec des attaques <pyro>Pyro</pyro>, <hydro>Hydro</hydro>, <cryo>Cryo</cryo> ou <electro>Électro</electro>",
+  "c1Cond": "Ennemi sous l’effet Attente de 23 nuits"
+}

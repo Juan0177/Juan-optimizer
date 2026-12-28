@@ -1,0 +1,14 @@
+{
+  "addAimed": "Ek Hedefli Atış Hasarı",
+  "addFullAimed": "Ek Tam Yüklü Hedefli Atış Hasarı",
+  "upcurrentDuration": "Yükselen Rüzgar Süresi",
+  "regenEner": "Etki bittikten sonra Venti 15 Enerji yeniler",
+  "c6": "<strong>Rüzgarın Büyük Kasidesi</strong> düşmana isabet etti",
+  "q": "Gruptaki, emilen elementten tüm karakterlere 15 Enerji yeniler.",
+  "c2": {
+    "hit": "Düşmana isabet etti",
+    "launched": "Düşman havaya fırlatıldı"
+  },
+  "lockCond": "Fırtına Gözü etkin ve yakındaki aktif karakter bir Girdap tepkimesi tetikliyor",
+  "stormeye_mult_": "Fırtına Gözü Hasar Çarpanı"
+}

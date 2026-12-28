@@ -1,0 +1,21 @@
+{
+  "burst": {
+    "lifeDrain_": "เสียพลังชีวิต",
+    "currentHPPerSec": "(พลังชีวิตปัจจุบัน/วิ)",
+    "incJump": "เพิ่มความสูงในการกระโดดอย่างมาก",
+    "inBurst": "ภายใต้เอฟเฟกต์ <strong>Bane of All Evil</strong>",
+    "stack": "เวลาที่อยู่ใน <strong>Bane of All Evil</strong>"
+  },
+  "skillStack": "จำนวนครั้งที่ใช้ <strong>Lemniscatic Wind Cycling</strong> ก่อนหน้า",
+  "enlightened": {
+    "a1HitStack": "จำนวนฮิตพุ่งลงหรือสกิลใน <strong>Bane of All Evil</strong>",
+    "impactMult": "ความเสียหายพุ่งถึงพื้น (เทียบกับเดิม)",
+    "featheredDmg": "ความเสียหาย Feathered Fight",
+    "featheredStacks": "สแต็คสูงสุดของ Feathered Fight",
+    "grandAccordEnergy": "พลังงานที่ฟื้นฟู (หนึ่งครั้งต่อการต่อสู้)",
+    "c1Energy": "พลังงานที่ฟื้นฟูเมื่อใช้ Feathered Fight",
+    "c2Cond": "จำนวนครั้งที่เสีย HP ขณะอยู่ในสนาม",
+    "c6FeatheredDmg": "ความเสียหายเพิ่มเติมของ Feathered Fight (ต่อสแต็คที่ใช้)",
+    "c1Feathered": "หลังได้รับ <strong>Feathered Fight</strong>"
+  }
+}

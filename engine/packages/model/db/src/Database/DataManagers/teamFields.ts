@@ -2,6 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
 import type { Team } from './Team'
 import { parseOffOrBuffStateList } from './teamOptAttackSchema'
+import { teamOptText } from './teamOptSchema'
 
 /** A team link's source, as saved: its texts in their limits, a positive figure or none */
 export function validateImportedFrom(
@@ -97,7 +98,7 @@ export function hasTeamContentChanged(
     beforeTeamOpt === afterTeamOpt ||
     (beforeTeamOpt !== undefined &&
       afterTeamOpt !== undefined &&
-      JSON.stringify(beforeTeamOpt) === JSON.stringify(afterTeamOpt))
+      teamOptText(beforeTeamOpt) === teamOptText(afterTeamOpt))
   return (
     !sameTeamOpt || JSON.stringify(beforeRest) !== JSON.stringify(afterRest)
   )

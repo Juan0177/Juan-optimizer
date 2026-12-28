@@ -1,61 +1,69 @@
 {
   "editor": {
     "title": "聖遺物編輯器",
-    "substat": {
-      "substatFormat": "副詞條 {{value}}",
-      "noSubstat": "無副詞條",
-      "selectSub": "選擇一個副詞條",
-      "error": {
-        "noCalc": "無法計算詞條數",
-        "noOverRoll": "副詞條不可超過 {{value}} 個"
-      },
-      "noRoll": "沒有詞條",
-      "noStat": "沒有數值",
-      "eff": "估值：<1></1>",
-      "nextRolls": "下次提升："
-    },
     "rarity": "稀有度",
     "level": "等級",
-    "unknownPieceName": "未知的道具名稱",
+    "unknownPieceName": "未知的部件名稱",
+    "unknownSetName": "未知的套裝名稱",
     "curSubEff": "目前估值",
-    "curSubEffDesc": "聖遺物每升級 4 次，就會得到一次副詞條的追加提升。<strong>估值</strong>會計算單一副詞條的提升比例。",
+    "curSubEffDesc": "聖遺物每強化 4 級，就會獲得一次副詞條強化。<strong>估值</strong>以百分比表示副詞條強化數值的高低。",
     "maxSubEff": "最高估值",
-    "maxSubEffDesc": "聖遺物的<strong>最高副詞條估值</strong>指計算持續提升副詞條至最高數值的估計值。",
+    "maxSubEffDesc": "聖遺物的<strong>最高副詞條估值</strong>，是假設剩餘強化皆為最高數值時計算出的估值。",
+    "substat": {
+      "selectSub": "選擇屬性",
+      "error": {
+        "noCalc": "無法計算詞條數",
+        "noOverRoll": "副詞條的強化次數不可超過 {{value}} 次。"
+      },
+      "noRoll": "沒有詞條",
+      "RollCount_other": "{{count}} 條",
+      "noStat": "沒有數值",
+      "eff": "估值：<1></1>",
+      "noSubstat": "空",
+      "substatFormat": "副詞條 {{value}}",
+      "nextRolls": "下次強化：",
+      "initialRoll": "初始詞條"
+    },
     "preview": "聖遺物預覽",
     "dupArt": "偵測到重複的聖遺物",
     "upArt": "偵測到已升級的聖遺物",
     "beforeEdit": "編輯前",
-    "btnSave": "鋤存聖遺物",
+    "btnSave": "儲存聖遺物",
     "btnAdd": "新增聖遺物",
     "btnClear": "清除",
     "btnRandom": "隨機化",
     "btnUpdate": "更新聖遺物",
-    "clearPrompt": "目前編輯器裡有一個聖遺物。您確定要清除編輯器嗎？",
-    "unknownSetName": "未知的套裝名稱"
+    "clearPrompt": "有一件聖遺物正在編輯。確定要清空編輯器嗎？",
+    "delete": "刪除",
+    "confirmDelete": "確定要刪除此聖遺物嗎？",
+    "uploadBtn": "上傳螢幕截圖（或按 Ctrl-V）",
+    "unactivated": "未啟用",
+    "addedToast": "已新增聖遺物",
+    "cleared": "已清除",
+    "discard": "要捨棄此聖遺物嗎？",
+    "discardAction": "捨棄",
+    "discardDetail": "尚未加入你的庫存。",
+    "inInventory": "在你的庫存中",
+    "queueClear": "停止",
+    "queue_other": "還剩 {{count}} 張螢幕截圖",
+    "scanHelp": {
+      "add": "在編輯器中按 Ctrl + V 貼上，或上傳檔案。若有多個檔案，新增前一件後，下一件會自動填入編輯器。",
+      "check": "新增聖遺物前請核對數值：掃描可能會誤讀。",
+      "pick": "將遊戲設為英文，開啟背包的聖遺物頁面並選取一件。",
+      "scanners": "若要掃描完整庫存，請使用其中一款<scanners>掃描工具</scanners>。",
+      "shoot": "擷取整個遊戲畫面，或至少包含聖遺物的卡片。在 Windows 上，Alt + Print Screen 可複製目前視窗。",
+      "title": "從螢幕截圖掃描聖遺物"
+    },
+    "start": "選擇套裝，然後輸入屬性",
+    "thisOne": "這一件",
+    "titleNew": "新增聖遺物",
+    "updatedToast": "已更新聖遺物",
+    "wornBy": "裝備者",
+    "screenshotAlt": "用於辨識聖遺物數值的螢幕截圖",
+    "unreadable_other": "有 {{count}} 張圖片無法讀取（{{names}}）。可以使用 PNG 和 JPG 圖片。"
   },
-  "artifactFilter": "聖遺物篩選",
-  "filterLocation": {
-    "inventory": "背包",
-    "currentlyEquipped": "當前裝備",
-    "location": "位置"
-  },
-  "button": {
-    "unequipArtifacts": "卸除聖遺物",
-    "deleteArtifacts": "刪除聖遺物",
-    "lockArtifacts": "Lock Artifacts",
-    "unlockrtifacts": "Unlock Artifacts"
-  },
-  "buttonHint": "注意：紅色選項僅用於<1>篩選後的聖遺物</1>",
-  "tipsOfTheDay": [
-    "4 星聖遺物的最高估值為 60% 左右。",
-    "聖遺物的最高估值一般隨著你對它的升級而降低。這很正常！",
-    "含有「1」的副詞條較難通過截圖掃描識別。",
-    "如果你的 6 次副詞條升級，強化了同一個副詞條，它會呈現紫色！",
-    "點選「詳情」以了解如何添加在遊戲內升級後的聖遺物。",
-    "現在您可以上傳多張聖遺物截圖進行識別！"
-  ],
-  "mainStat": "主詞條",
-  "slot": "欄位",
+  "slot": "部位",
+  "setEffectNum": "{{setNum}} 件套",
   "slotName": {
     "flower": "生之花",
     "plume": "死之羽",
@@ -65,20 +73,45 @@
   },
   "info": {
     "title": "聖遺物編輯／管理指南",
-    "section1": "<0>副詞條升級次數</0><1> <1>副詞條升級次數</1>顯示在副詞條左側. 次數越多，副詞條顏色越深:<3></3>. </1><2>副詞條評分</2><3>副詞條評分指副詞條當前數值佔5<1></1>最高數值的比例. 如圖所示, 暴擊傷害最高升級值一次爲7.8%，在評分中： <3>5.8/7.8 = 69.2%.</3></3><4>當前評分 vs. 最高期望評分</4><5>當一個五<1></1>聖遺物經過 9 (4+5) 次總升級，且每次升級都是最大數值升級，此時被認爲是100%評分的聖遺物. 然而，大部分聖遺物沒有這麼幸運. 3>當前副詞條評分</3> 是該聖遺物與100%評分聖遺物相較的結果. <5>最高副詞條評分</5> 是一個聖遺物接下來的升級都獲得最高數值時，能獲得的評分. </5><6>鎖定聖遺物</6><7>通過鎖定聖遺物 <1></1>，該聖遺物不會被配裝生成器選入計算中. 同樣，已經被裝備的聖遺物是默認被排除的. </7>",
-    "section2": "<0>聖遺物編輯器</0><1>支持任意3<1></1> 到 5<3></3>聖遺物的全功能編輯器. 輸入副詞條後，能自動計算升級次數並評分. 同時編輯器會確保你的升級次數與聖遺物等級匹配. </1><2>截圖掃描</2><3>如果你不想手動輸入聖遺物，可以通過截圖掃描的方式識別輸入聖遺物. 在聖遺物編輯器界面，點擊 <1>Show Me How!</1> 可見使用方法. </3><4>自動聖遺物掃描儀</4><5>如果你在PC上玩原神，你可以下載使用聖遺物掃描工具來爲你掃描所有的聖遺物，並導入Stellar Optimizer的 <1></1> 數據庫內. <3>點此</3> 獲取與 Stellar Optimizer 兼容的掃描器列表.</5><6>重複/升級後聖遺物檢測</6><7> Stellar Optimizer可以檢測出你導入的<1>重複</1> 聖遺物哦！原先擁有的聖遺物<3>升級後</3> 也會被檢測出來. 一旦檢測到重複/升級的聖遺物，會出現預覽界面允許你比較這些聖遺物 (見圖片).</7>",
-    "section3": "<0>聖遺物背包</0><1>這裡會顯示所有被加到 Stellar Optimizer 的聖遺物。篩選器可以協助您更精簡地瀏覽目前擁有的聖遺物。</1><2>例如：尋找可消耗的聖遺物。</2><3>利用聖遺物篩選器及估值，您可以快速找到可以消耗的聖遺物。</3><4>在這個例子中，篩選器可以這樣設定：</4><5><0>限制聖遺物等級為 0-8 等。</0><1>背包內未鎖定的聖遺物。</1><2>固定生命值、固定防禦力及元素充能效率不納入估值計算當中。</2><3>依照最大估值進行升序排列。</3></0></5><6>這樣，聖遺物背包就能依照指定的詞條，由低到高篩出最低估值的聖遺物。</6>"
+    "section1": "<0>副詞條強化次數</0><1>副詞條的<1>強化次數</1>顯示在副詞條右側，以橫條數量表示。強化次數越多，副詞條越亮。此外，單次強化的數值越高，對應橫條的顏色越鮮豔：<3></3>。</1><2>副詞條估值</2><3>副詞條的估值（RV）是目前數值佔 5<1></1> 最高可能數值的百分比。如圖所示，生命值% 單次強化的最高數值為 5.8%。以 RV 表示：<3>5.3/5.8 ~ 90%。</3></3><4>目前估值與最高估值</4><5>若一件 5<1></1> 聖遺物共有 9 條詞條（4 條初始 + 5 條強化），且每條都是最高數值，則定義為 900% RV 的聖遺物。不過，大部分聖遺物沒有這麼幸運。聖遺物的<3>目前估值</3>是相對於該最高數值聖遺物的百分比。<5>最高估值</5>則是剩餘強化皆為最高數值時，聖遺物可達到的最高 RV。</5>",
+    "section2": "<0>聖遺物編輯器</0><1>功能完整的聖遺物編輯器，支援任何 3<1></1> 至 5<3></3> 聖遺物。輸入副詞條後，會計算確切的詞條數值，並依等級確認聖遺物的詞條數是否正確，同時驗證其他項目。</1><2>掃描螢幕截圖</2><3>不想手動輸入？你可以用螢幕截圖掃描聖遺物！在聖遺物編輯器中點選 <1>Show Me How!</1> 按鈕即可了解詳情。</3><4>自動聖遺物掃描工具</4><5>若你在電腦上玩原神，可以下載自動掃描所有聖遺物的工具，再於 <1></1> 設定中匯入資料。<3>點選這裡</3>查看與 Stellar Optimizer 相容的掃描工具清單。</5><6>偵測重複／升級的聖遺物</6><7>你知道嗎？Stellar Optimizer 可以偵測你新增的聖遺物是否與現有聖遺物<1>重複</1>，也能偵測編輯器中的聖遺物是否為現有聖遺物的<3>升級</3>。偵測到重複或升級時，會顯示預覽，讓你比較這兩件聖遺物（見圖片）。</7>",
+    "section3": "<0>聖遺物庫存</0><1>你新增到 Stellar Optimizer 的所有聖遺物都會顯示在這裡。你可以用篩選進一步縮小顯示範圍。</1><2>範例：尋找可當作素材的聖遺物</2><3>利用聖遺物篩選與聖遺物 RV，可以快速找出能當作強化素材的聖遺物。</3><4>在此範例中，篩選設定如下：</4><5><0><0>將等級限制為 0-8。</0><1>庫存中未鎖定的聖遺物。</1><2>RV 計算不計入固定生命值、固定防禦力與元素充能效率。</2><3>依最高估值遞增排序。</3></0></5><6>這樣就會依想要的副詞條，在聖遺物庫存中篩選出 RV 最低的聖遺物。</6>",
+    "heading": "聖遺物指南",
+    "showExample": "顯示這些聖遺物"
   },
+  "artifactFilter": "聖遺物篩選",
+  "efficiencyFilter": {
+    "title": "用於估值計算的副詞條"
+  },
+  "filterLocation": {
+    "location": "角色",
+    "inventory": "庫存",
+    "currentlyEquipped": "目前裝備"
+  },
+  "button": {
+    "unequipArtifact": "卸下聖遺物",
+    "unequipArtifacts": "卸下聖遺物",
+    "deleteArtifacts": "刪除聖遺物",
+    "lockArtifacts": "鎖定聖遺物",
+    "unlockrtifacts": "解鎖聖遺物"
+  },
+  "buttonHint": "注意：上方的紅色按鈕只會套用至<1>篩選後的聖遺物</1>",
+  "tipsOfTheDay": [
+    "4★ 聖遺物的最高 RV 約為 540%。",
+    "聖遺物的最高 RV 通常會隨著強化而降低。這很正常！",
+    "螢幕截圖中，含有「1」的副詞條最難掃描。",
+    "若所有強化（6 次）都集中在同一個副詞條，它會呈現紫色！",
+    "在遊戲中強化聖遺物時點選「詳情」，即可邊強化邊掃描。",
+    "現在可以上傳多張聖遺物螢幕截圖進行掃描！"
+  ],
   "sortMap": {
     "level": "等級",
     "efficiency": "目前估值",
     "mefficiency": "最高估值"
   },
-  "efficiencyFilter": {
-    "title": "用於估值計算的副詞條"
-  },
-  "resetFilters": "重設過濾器",
-  "setEffectNum": "{{setNum}} 件套裝",
+  "mainStat": "主詞條",
+  "showingNum_other": "顯示 <1>{{count}}</1>/{{value}} 件聖遺物",
+  "resetFilters": "重設篩選",
   "edit": "編輯聖遺物",
   "autocompleteLabels": {
     "sets": "聖遺物套裝",
@@ -86,11 +119,75 @@
     "substats": "副詞條",
     "set": "聖遺物套裝"
   },
-  "addNew": "新增新的聖遺物",
-  "cantDeleteLock": "Cannot delete artifact because it is locked",
-  "equippedArt": "All Equipped Artifacts",
-  "artInInv": "All Unequipped Artifacts",
-  "locationsTooltip": "Disable \"All Equipped Artifacts\" to filter by specific characters",
-  "showDup": "顯示重複",
-  "noDupAlert": "在您的背包中沒有發現任何重複的聖遺物。"
+  "substat_other": "{{count}} 種副詞條",
+  "sub_other": "{{count}} 種副詞條",
+  "addNew": "新增聖遺物",
+  "showDup": "顯示重複項目",
+  "noDupAlert": "你的庫存中沒有重複的聖遺物。",
+  "cantDeleteLock": "聖遺物已鎖定，無法刪除",
+  "equippedArt": "所有已裝備的聖遺物",
+  "artInInv": "所有未裝備的聖遺物",
+  "locationsTooltip": "關閉「已裝備」即可依特定角色篩選",
+  "noArtifacts": "你似乎尚未新增任何聖遺物。可以使用<1>自動掃描工具</1>加快匯入！",
+  "subheadings": {
+    "general": "一般",
+    "inventory": "庫存",
+    "rollvalue": "估值"
+  },
+  "levelSliderTitle": "等級",
+  "rvSliderBtn": {
+    "maximum": "最高 RV",
+    "current": "RV"
+  },
+  "builds_other": "{{count}} 套配裝",
+  "artifactUsage": "以下角色配裝使用此聖遺物：",
+  "header": {
+    "guide": "指南",
+    "duplicates": "顯示重複項目",
+    "add": "新增聖遺物"
+  },
+  "filters": {
+    "title": "篩選",
+    "active_other": "{{count}} 個啟用中",
+    "groups": {
+      "artifact": "聖遺物",
+      "stats": "屬性"
+    },
+    "unequipped": "未裝備",
+    "equipped": "已裝備",
+    "rvType": "估值類型",
+    "rvCurrent": "目前",
+    "rvMax": "最高"
+  },
+  "bulk": {
+    "title": "批次操作",
+    "hint_other": "套用至符合篩選的 {{count}} 件聖遺物。",
+    "unequip": "從角色卸下",
+    "lock": "鎖定",
+    "unlock": "解鎖",
+    "delete": "刪除未鎖定的聖遺物",
+    "deleteAction": "刪除",
+    "deleteDetail": "符合篩選的聖遺物都會刪除，包含已裝備的；已鎖定的會保留。",
+    "deleteTitle_other": "要刪除 {{count}} 件聖遺物嗎？",
+    "locked_other": "已鎖定 {{count}} 件聖遺物",
+    "unequipped_other": "已卸下 {{count}} 件聖遺物",
+    "unlocked_other": "已解鎖 {{count}} 件聖遺物"
+  },
+  "delete": "刪除",
+  "card": {
+    "allSubstats": "所有副詞條",
+    "rollValue": "RV"
+  },
+  "empty": {
+    "add": "手動新增",
+    "noMatches": "沒有符合的聖遺物",
+    "title": "尚無聖遺物",
+    "upload": "上傳檔案"
+  },
+  "setOrder": {
+    "label": "套裝排序",
+    "name": "A–Z",
+    "release": "最新優先"
+  },
+  "setSearch": "搜尋聖遺物套裝"
 }

@@ -4,7 +4,12 @@ import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { Box, Skeleton, Typography } from '@mui/material'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { basicStats, mainStatCaption, resolveInfo, statName } from '../../util'
+import {
+  basicStats,
+  mainStatCaption,
+  resolveInfo,
+  statNameNoBonus,
+} from '../../util'
 
 const numSx = { fontVariantNumeric: 'tabular-nums' } as const
 
@@ -75,7 +80,7 @@ export function SheetStats({
         name: SHORT_NAMES.includes(key)
           ? mainStatCaption(key, t)
           : /_dmg_$/.test(key)
-            ? statName(key).replace(/ Bonus$/, '')
+            ? statNameNoBonus(key)
             : name,
         short: /^crit|_dmg_$/.test(key) ? mainStatCaption(key, t) : undefined,
         value: show(calc.value, unit),

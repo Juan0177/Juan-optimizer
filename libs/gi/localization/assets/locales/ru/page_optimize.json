@@ -1,0 +1,18 @@
+{
+  "char": "Персонаж",
+  "builds": "Билды",
+  "teammates": "Другие участники",
+  "onField": "На поле",
+  "optimize": "Создать",
+  "cancel": "Отмена",
+  "build_one": "{{count}} билд",
+  "build_few": "{{count}} билда",
+  "build_many": "{{count}} билдов",
+  "build_other": "{{count}} билда",
+  "buildDropdownDesc": "Чем меньше создаваемых билдов, тем быстрее расчёт.",
+  "weaponFilter": "Фильтр оружия",
+  "stats": "Статы",
+  "other": "Прочее",
+  "optTarget": "Цель",
+  "filters": "Фильтры"
+}

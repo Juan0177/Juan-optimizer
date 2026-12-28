@@ -1,21 +1,22 @@
 {
-  "title": "Neuer Optimizer Tab Erkannt",
-  "p1": "Es scheint so, als ob du Genshin in einem anderen Tab geöffnet hast 💞. Stellar Optimizer ist nicht für das Nutzen in mehreren Tabs ausgelegt📵! Dies trotzdem zu tun kann zu folgenden Problemen führen:",
+  "title": "Stellar Optimizer ist in einem anderen Tab geöffnet",
+  "p1": "Anscheinend hast du Stellar Optimizer in einem anderen Tab geöffnet 💞. Es ist nicht für mehrere Tabs gedacht 📵! Das kann zu Folgendem führen:",
   "symptom": {
-    "1": "Desynchronisation von Daten zwischen Tabs🙃",
-    "2": "Datenbankkorruption 💔",
-    "3": "Bauchschmerzen🤰 und frustrierte Stellar Optimizer Entwickler😡",
-    "4": "In seltenen Fällen, TOD☠️"
+    "1": "Unterschiedliche Daten in den Tabs 🙃",
+    "2": "Beschädigte Datenbank 💔",
+    "3": "Bauchschmerzen 🤰 und frustrierte Entwickler von Stellar Optimizer 😡",
+    "4": "In seltenen Fällen TOD ☠️"
   },
-  "p2": "Wir haben dies verhindert, indem wir diese Nachricht angezeigt haben 📝. Du hast nun die Wahl, du kannst nun entweder:",
+  "p2": "Wir haben das verhindert, indem wir dir diese Nachricht zeigen 📝. Du hast jetzt die Wahl:",
   "choice": {
-    "1": "Diesen Tab schließen 🔪, und den neuen Tab nutzen 🆕",
-    "2": "Den neuen Tab schließen ↩️, und nur dann wenn du auch WIRKLICH sicher bist, dass dies hier der EINZIGE offene Tab ist 🔂, diese Seite neu laden🔄"
+    "1": "Diesen Tab schließen 🔪 und den neuen nutzen 🆕",
+    "2": "Den neuen Tab schließen ↩️ und diese Seite neu laden 🔄, sobald du sicher bist, dass dies der EINZIGE offene Tab ist 🔂"
   },
-  "refresh": "Seite neu Laden",
+  "refresh": "Seite neu laden",
   "storageError": {
     "title": "Deine Daten konnten nicht geöffnet werden",
     "body": "Die Datenbank des Browsers ließ sich nicht öffnen. Deine Daten bleiben in diesem Browser gespeichert.",
     "reload": "Neu laden"
-  }
+  },
+  "otherVersion": "Dort läuft eine andere Version der Seite, darum speichert dieser Tab nicht mehr. Was du hier bisher geändert hast, ist gespeichert: Lade neu, um in diesem Tab weiterzumachen."
 }

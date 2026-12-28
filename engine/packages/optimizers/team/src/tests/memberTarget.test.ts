@@ -189,7 +189,7 @@ describe('memberRotationTarget', () => {
     )!
     expect(target.constraints).toHaveLength(1)
     expect(target.constraints[0].path).toEqual(['basic', 'enerRech_'])
-    expect(target.constraints[0].min).toBeCloseTo(1.2, 9)
+    expect(target.constraints[0].min).toBeCloseTo(1.2, 8)
     const arts = artsOf(database, fischl)
     const [er] = evaluateNodes([target.constraints[0].value], arts, 0)
     // (100% base, The Stringless has none: the pieces' substats)

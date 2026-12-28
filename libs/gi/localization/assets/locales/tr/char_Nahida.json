@@ -1,0 +1,14 @@
+{
+  "karmaDmg_": "Üç Karma Arınması Hasarı Bonusu",
+  "karmaCritRate_": "Üç Karma Arınması Kritik Oranı Bonusu",
+  "karmaIntervalDec": "Üç Karma Arınması Tetiklenme Aralığı Azaltımı",
+  "noBurstEffect": "İpucu: Etkin Patlama etkisi yok. C1’i aç ve/veya <pyro>Ateş</pyro>, <electro>Elektrik</electro> ve/veya <hydro>Su</hydro> takım arkadaşları ekle",
+  "partyInBurst": "Grup alanın içinde",
+  "c1Key": "<strong>Maya Tapınağı</strong> bonusu için ek <pyro>Ateş</pyro>, <electro>Elektrik</electro> ve <hydro>Su</hydro> üyeleri",
+  "c2": {
+    "bloomCondName": "Düşman <strong>Skandha Tohumu</strong> ile işaretli",
+    "qasCondName": "Skandha Tohumu ile işaretli düşman üzerinde <spread>Hızlanma</spread>, <aggravate>Şiddetlenme</aggravate> veya <spread>Yayılma</spread> tetikledikten sonra"
+  },
+  "c4CondName": "<strong>Skandha Tohumu</strong> etkisindeki düşmanlar",
+  "c6KarmicDmg": "Karmik Yok Oluş Hasarı"
+}

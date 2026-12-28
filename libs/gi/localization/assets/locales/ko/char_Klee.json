@@ -1,6 +1,12 @@
 {
-  "a1CondName": "폭렬 불꽃 획득",
-  "a1CondName2": "다음 강공격이 스태미나를 소모하지 않음",
-  "c2CondName": "<strong>통통폭탄</strong>의 부비트랩에 적이 명중",
-  "c6CondName": "쾅쾅 불꽃 발동"
+  "boomDmg": "펑펑 폭격 피해",
+  "boomStam": "펑펑 폭격 스태미나 소모",
+  "boom_dmg_": "펑펑 폭격 피해 보너스",
+  "boom_mult_": "펑펑 폭격 계수",
+  "lockedCond": "보유한 쾅쾅 훈장",
+  "c1Cond": "불꽃 소환 후",
+  "c2CondName": "<strong>통통폭탄</strong>의 지뢰에 명중된 적",
+  "c6CondName": "쾅쾅 불꽃 사용 후",
+  "a1CondName": "폭렬 불꽃 보유",
+  "a1CondName2": "다음 강공격이 스태미나를 소모하지 않습니다."
 }

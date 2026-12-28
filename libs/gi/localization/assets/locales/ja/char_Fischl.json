@@ -3,5 +3,8 @@
   "a2Name": "聖裁の雷ダメージ",
   "c1Name": "共同攻撃ダメージ",
   "c4AoeDmg": "追加の範囲ダメージ",
-  "c6OzDmg": "連携攻撃ダメージ"
+  "c6OzDmg": "連携攻撃ダメージ",
+  "lockEcLcCond": "チームのキャラクターが<electrocharged>感電</electrocharged>か<lunarcharged>月感電</lunarcharged>反応を起こした後",
+  "c6Cond": "オズが連携攻撃を行った後",
+  "c6Text": "<strong>魔女からの贈り物・終宵の幻奏</strong>の効果アップ"
 }

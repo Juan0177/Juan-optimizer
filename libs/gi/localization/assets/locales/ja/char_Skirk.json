@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "50を超えて消費した蛇の狡智",
+  "burstVoidCond": "<strong>極悪技・尽</strong>で吸収した虚境の裂け目",
+  "a4Cond": "死川渡りの層数",
+  "c2AddlSerpentFactor": "計算に入る蛇の狡智の上限",
+  "c2Cond": "<strong>七相一閃</strong>モードで<strong>極悪技・尽</strong>を発動した後",
+  "c2Atk_blurb": "上の攻撃力バフは、スカークの通常攻撃、元素爆発、6凸の元素爆発ダメージには適用されません",
+  "c6BurstDmg": "元素爆発ダメージ",
+  "c6NormalDmg": "通常攻撃ダメージ",
+  "c6ChargedDmg": "重撃ダメージ"
+}

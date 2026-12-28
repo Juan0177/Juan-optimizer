@@ -9,5 +9,6 @@
   "c2VortexCond": "Dopo aver colpito un avversario con il <strong>Richiamo della Cornucopia</strong> mentre un Vortice errante è presente o è appena esploso",
   "c4HealMult_": "Molt. guarigione Canzone di ere passate",
   "c4AboveCond_one": "PS maggiori o uguali al 40% ({{count}} accumulo)",
-  "c4AboveCond_other": "PS maggiori o uguali al 40% ({{count}} accumuli)"
+  "c4AboveCond_other": "PS maggiori o uguali al 40% ({{count}} accumuli)",
+  "c4AboveCond_many": "PS superiori o pari al 40% ({{count}} accumuli)"
 }

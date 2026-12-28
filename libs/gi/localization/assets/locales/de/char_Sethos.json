@@ -1,3 +1,6 @@
 {
-  "a4Cond": "Sengender Sandschatten aktiv"
+  "shadow_dmgInc": "SCH-Erh. des Schattenbohrerpfeils",
+  "shadow_critRate_": "KT des Schattenbohrerpfeils",
+  "a4Cond": "„Sengender Sandschatten“ aktiv",
+  "c4Cond": "Nachdem <strong>Schattenbohrerpfeil</strong> oder <strong>Dämmerungspfeil</strong> 2 oder mehr Gegner getroffen hat"
 }

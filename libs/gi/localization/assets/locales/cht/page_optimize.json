@@ -1,0 +1,15 @@
+{
+  "char": "角色",
+  "builds": "配裝",
+  "teammates": "隊友",
+  "onField": "站場",
+  "optimize": "產生",
+  "cancel": "取消",
+  "build_other": "{{count}} 套配裝",
+  "buildDropdownDesc": "減少產生的配裝數可縮短計算時間。",
+  "weaponFilter": "武器篩選",
+  "stats": "屬性",
+  "other": "其他",
+  "optTarget": "目標",
+  "filters": "篩選"
+}

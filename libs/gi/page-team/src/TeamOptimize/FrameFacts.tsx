@@ -5,10 +5,12 @@ import type {
   SimulationResult,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { i18n } from '@genshin-optimizer/gi/i18n'
 import { alpha, Box, Tooltip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { caption, FrameDisclosure, line } from './FrameLayout'
+import type { HitLabel } from './hitLabel'
 import { laneColor } from './laneColors'
 import { actionName } from './RotationTiming'
 import {
@@ -55,6 +57,7 @@ export function FrameFacts({
   edited,
   waitAt,
   walkAt,
+  hitLabel,
   children,
 }: {
   member: CharacterKey
@@ -64,6 +67,7 @@ export function FrameFacts({
   edited?: boolean
   waitAt?: number
   walkAt?: number
+  hitLabel?: HitLabel
   children?: ReactNode
 }) {
   const { t } = useTranslation('page_team')
@@ -75,9 +79,13 @@ export function FrameFacts({
     windups,
     lastNormal,
   } = trace
-  const hits = damageTimes(trace)
+  const hits = damageTimes(trace).map((h) => ({
+    ...h,
+    label: hitLabel?.({ ...h, characterKey: member }) ?? h.label,
+  }))
   const pauses = trace.hits
     .filter((h) => h.pause !== undefined)
+    .map((h) => (i18n.language === 'en' ? h : { ...h, label: '' }))
     .sort((a, b) => a.at - b.at)
   const end = step?.defaultFrames ?? frames
   const last = starts?.at(-1)

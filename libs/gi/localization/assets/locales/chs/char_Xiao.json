@@ -2,9 +2,20 @@
   "burst": {
     "lifeDrain_": "生命流失",
     "currentHPPerSec": "（当前生命值/秒）",
-    "incJump": "大幅提升跳跃能力",
-    "inBurst": "处于<strong>夜叉傩面</strong>状态下",
-    "stack": "<strong>夜叉傩面</strong>持续时间"
+    "incJump": "大幅提升跳跃高度",
+    "inBurst": "处于<strong>靖妖傩舞</strong>效果影响下",
+    "stack": "处于<strong>靖妖傩舞</strong>的时间"
   },
-  "skillStack": "<strong>风轮两立</strong>可使用次数"
+  "skillStack": "此前施放<strong>风轮两立</strong>的次数",
+  "enlightened": {
+    "a1HitStack": "<strong>靖妖傩舞</strong>期间下落攻击或元素战技命中次数",
+    "impactMult": "下落攻击坠地冲击伤害（占原本的比例）",
+    "featheredDmg": "奋羽伤害",
+    "featheredStacks": "奋羽层数上限",
+    "grandAccordEnergy": "恢复的元素能量（每场战斗一次）",
+    "c1Energy": "消耗奋羽时恢复的元素能量",
+    "c2Cond": "在场上损失生命值的次数",
+    "c6FeatheredDmg": "奋羽额外伤害（每消耗一层）",
+    "c1Feathered": "获得<strong>奋羽</strong>后"
+  }
 }

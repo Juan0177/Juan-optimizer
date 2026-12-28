@@ -1,0 +1,47 @@
+{
+  "social": {
+    "paypal": "PayPal",
+    "patreon": "Patreon",
+    "discord": "Discord"
+  },
+  "unselect": "取消選取",
+  "inventory": "庫存",
+  "ascending": "遞增",
+  "descending": "遞減",
+  "sortBy": "排序依據：",
+  "loading": "載入中…",
+  "edit": "編輯",
+  "error": "錯誤",
+  "reset": "重設",
+  "info": "資訊",
+  "close": "關閉",
+  "delete": "刪除",
+  "clear": "清除",
+  "locked": "已鎖定",
+  "unlocked": "未鎖定",
+  "excluded": "已排除",
+  "included": "已納入",
+  "selectlevel": "選擇等級",
+  "gender": {
+    "F": "女",
+    "M": "男"
+  },
+  "storage": {
+    "title": "儲存空間用量",
+    "info": "本機儲存空間上限共 5 MB，由此網站上的所有應用程式共用。每個已儲存的資料庫都會佔用一些空間，使用中的資料庫還會佔用額外空間。\n\n若接近儲存空間上限，資料可能無法儲存，或在未警告的情況下遭到清除。",
+    "infoIndexedDb": "已儲存在此瀏覽器的資料庫中",
+    "warning": "本機儲存空間接近上限，資料可能無法儲存，或在未警告的情況下遭到清除。",
+    "category": "類別",
+    "size": "已使用空間",
+    "activeGo": "使用中的資料庫",
+    "goDb1": "資料庫 1",
+    "goDb2": "資料庫 2",
+    "goDb3": "資料庫 3",
+    "goDb4": "資料庫 4",
+    "notSaved": "變更尚未儲存：重試中"
+  },
+  "autocomplete": {
+    "open": "開啟",
+    "none": "沒有選項"
+  }
+}

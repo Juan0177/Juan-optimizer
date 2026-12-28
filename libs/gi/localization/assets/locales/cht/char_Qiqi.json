@@ -1,3 +1,5 @@
 {
-  "a1C": "After triggering an elemental reaction while under the effects of <strong>Adeptus Art: Herald of Frost</strong>"
+  "a1C": "處於<strong>仙法·寒病鬼差</strong>效果下觸發元素反應後",
+  "lockCond": "「寒病鬼差」在場時",
+  "c6Cond": "場上角色消耗<strong>洞玄</strong>"
 }

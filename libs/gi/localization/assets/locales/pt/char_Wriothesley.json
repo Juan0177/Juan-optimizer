@@ -4,5 +4,17 @@
   "icicleDmg": "Dano da Estalactite",
   "rebuke_critRate_": "Taxa Crítica do Salto Gelado",
   "rebuke_critDMG_": "Dano Crítico do Salto Gelado",
-  "rebuke_dmg_": "Bônus de Dano do Salto Gelado"
+  "rebuke_dmg_": "Bônus de Dano do Salto Gelado",
+  "hit3AddlMult": "Mult. de Dano adicional do 3° Golpe do Soco Repulsor em Julgamento do Gelo Feroz",
+  "hit5AddlMult": "Mult. de Dano adicional do 5° Golpe do Soco Repulsor em Julgamento do Gelo Feroz",
+  "lusterDmg": "Dano do Brilho Celestial: Soco do Salto Gelado",
+  "lusterAddlMult": "Mult. de Dano adicional do Brilho Celestial: Soco do Salto Gelado",
+  "5Hit_stellarconduct_dmg_": "Bônus de Dano de Supercondutor Estelar do 5° Golpe do Soco Repulsor em Julgamento do Gelo Feroz",
+  "luster_stellarconduct_dmg_": "Bônus de Dano de Supercondutor Estelar do Brilho Celestial: Soco do Salto Gelado",
+  "chillingRepellingLuster_critRate_": "Taxa Crítica do Soco Repulsor em Julgamento do Gelo Feroz e do Brilho Celestial: Soco do Salto Gelado",
+  "chillingRepellingLuster_critDMG_": "Dano Crítico do Soco Repulsor em Julgamento do Gelo Feroz e do Brilho Celestial: Soco do Salto Gelado",
+  "normalAddlMult": "Mult. de Dano adicional do Ataque Normal",
+  "chargedAddlMult": "Mult. de Dano adicional do Ataque Carregado",
+  "c1LusterCond": "Depois de atingir um inimigo com Brilho Celestial: Soco do Salto Gelado",
+  "c15HitCond": "Depois de atingir um inimigo com o 5° Golpe do Soco Repulsor em Julgamento do Gelo Feroz"
 }

@@ -3,6 +3,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { prewarmSolver, setGpuPageVisible } from '@genshin-optimizer/gi/solver'
 import { createPickHost } from './pickWorker'
+import { postedFailure } from './postedFailure'
 import {
   optionsReply,
   progressReports,
@@ -11,12 +12,6 @@ import {
 } from './runClient'
 import { initStatus } from './runSolver'
 import { runTeamOpt } from './runTeam'
-import {
-  TeamOptRequirementsUnmet,
-  TeamOptSetRulesUnmet,
-  TeamOptSettingsError,
-  TeamOptSlotsUnfilled,
-} from './solveTypes'
 
 const post = (reply: TeamOptWorkerReply) => self.postMessage(reply)
 const picks = createPickHost(post)
@@ -82,28 +77,7 @@ self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
     })
     post({ type: 'done' })
   } catch (error) {
-    if (error instanceof TeamOptRequirementsUnmet)
-      post({
-        type: 'requirements',
-        shortfalls: error.shortfalls,
-        kept: error.kept,
-        pool: error.pool,
-      })
-    else if (error instanceof TeamOptSetRulesUnmet)
-      post({
-        type: 'sets',
-        characterKeys: error.characterKeys,
-        kept: error.kept,
-        pool: error.pool,
-      })
-    else if (error instanceof TeamOptSlotsUnfilled)
-      post({ type: 'slots', slots: error.slots, pool: error.pool })
-    else
-      post({
-        type: 'error',
-        message: error instanceof Error ? error.message : String(error),
-        isSettings: error instanceof TeamOptSettingsError,
-      })
+    post(postedFailure(error))
   } finally {
     progress.stop()
   }

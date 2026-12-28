@@ -17,6 +17,7 @@ import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { GeneratedBuildList } from './GeneratedBuildListDataManager'
+import { parsedJson } from './teamText'
 
 export const maxBuildsToShowList = [1, 2, 3, 4, 5, 8, 10] as const
 export const maxBuildsToShowDefault = 5
@@ -114,9 +115,18 @@ const statFilterSettingSchema = z.object({
 })
 export type StatFilterSetting = z.infer<typeof statFilterSettingSchema>
 
+/** What a stat filter is saved under: its stat's path, as JSON text */
+const isPathText = (key: string) =>
+  z.array(z.string()).safeParse(parsedJson(key)).success
+
 const statFiltersSchema = z
   .record(z.string(), z.array(statFilterSettingSchema))
   .catch({})
+  .transform((filters) =>
+    Object.fromEntries(
+      Object.entries(filters).filter(([key]) => isPathText(key))
+    )
+  )
 export type StatFilters = z.infer<typeof statFiltersSchema>
 
 const artSetExclusionSchema = z.preprocess(
@@ -226,15 +236,10 @@ export class OptConfigDataManager extends DataManager<
       (id) => !!this.database.arts.get(id)
     )
 
-    // Business logic: filter excludedLocations to valid chars, exclude self
-    excludedLocations = excludedLocations
-      .filter((k) => k !== key) // Remove self from list
-      .filter(
-        (lk) =>
-          this.database.chars.get(
-            this.database.chars.LocationToCharacterKey(lk)
-          ) // Remove characters who do not exist in the DB
-      )
+    // Business logic: only characters who are here
+    excludedLocations = excludedLocations.filter((lk) =>
+      this.database.chars.get(this.database.chars.LocationToCharacterKey(lk))
+    )
 
     // Business logic: validate generatedBuildListId exists in database
     if (
@@ -342,8 +347,9 @@ export function handleArtSetExclusion(
   else if (!setExclusion.includes(num))
     artSetExclusion[setKey] = [...setExclusion, num]
   else {
-    artSetExclusion[setKey] = setExclusion.filter((n: 2 | 4) => n !== num)
-    if (!setExclusion.length) delete artSetExclusion[setKey]
+    const left = setExclusion.filter((n) => n !== num)
+    if (left.length) artSetExclusion[setKey] = left
+    else delete artSetExclusion[setKey]
   }
   return artSetExclusion
 }

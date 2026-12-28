@@ -1,65 +1,69 @@
 {
   "editor": {
-    "title": "Trình chỉnh sửa Thánh Di Vật",
+    "title": "Trình sửa Thánh Di Vật",
+    "rarity": "Độ hiếm",
+    "level": "Cấp",
+    "unknownPieceName": "Không rõ tên món",
+    "unknownSetName": "Không rõ tên bộ",
+    "curSubEff": "Giá trị roll hiện tại",
+    "curSubEffDesc": "Mỗi 4 lần cường hóa Thánh Di Vật, bạn nhận một roll dòng phụ. <strong>Giá trị roll</strong> cho biết dòng phụ đã roll cao đến đâu, tính bằng phần trăm.",
+    "maxSubEff": "Giá trị roll tối đa",
+    "maxSubEffDesc": "<strong>Giá trị roll tối đa của dòng phụ</strong> là RV của Thánh Di Vật nếu các lần cường hóa còn lại đều roll mức cao nhất.",
     "substat": {
-      "substatFormat": "Chỉ số phụ {{value}}",
-      "noSubstat": "Trống",
-      "selectSub": "Chọn chỉ số phụ",
+      "selectSub": "Chọn một chỉ số",
       "error": {
-        "noCalc": "Không thể tính được chỉ số roll.",
-        "noOverRoll": "Chỉ số phụ không thể roll nhiều hơn {{value}} lần"
+        "noCalc": "Không tính được số roll.",
+        "noOverRoll": "Dòng phụ không thể roll quá {{value}} lần."
       },
       "noRoll": "Không có roll",
+      "RollCount_other": "{{count}} roll",
       "noStat": "Không có giá trị",
       "eff": "RV: <1></1>",
-      "nextRolls": "Lượt UP tiếp theo:",
-      "RollCount_other": "{{count}} Roll"
+      "noSubstat": "Trống",
+      "substatFormat": "Dòng phụ {{value}}",
+      "nextRolls": "Roll tiếp theo:",
+      "initialRoll": "Roll ban đầu"
     },
-    "rarity": "Phẩm chất",
-    "level": "Cấp độ",
-    "unknownPieceName": "Tên món TDV không rõ",
-    "curSubEff": "RV hiện tại",
-    "curSubEffDesc": "Mỗi 4 cấp thánh di vật sẽ có thêm 1 lần nhảy dòng phụ. <strong>Roll Value</strong> ở đây thể hiện mức độ cao thấp của các lần nhảy dưới dạng phần trăm.",
-    "maxSubEff": "Roll Value tối đa",
-    "maxSubEffDesc": "<strong>Roll Value dòng phụ tối đa</strong> của một thánh di vật được tính theo giá trị tối đa của những lần nâng cấp còn lại.",
     "preview": "Xem trước Thánh Di Vật",
-    "dupArt": "Phát hiện thánh di vật trùng lặp",
-    "upArt": "Phát hiện thánh di vật được nâng cấp",
+    "dupArt": "Phát hiện Thánh Di Vật trùng lặp",
+    "upArt": "Phát hiện Thánh Di Vật được nâng cấp",
     "beforeEdit": "Trước khi sửa",
     "btnSave": "Lưu Thánh Di Vật",
     "btnAdd": "Thêm Thánh Di Vật",
     "btnClear": "Xóa",
     "btnRandom": "Ngẫu nhiên",
-    "btnUpdate": "Nâng cấp thánh di vật",
-    "clearPrompt": "Đang có thánh di vật trong trình chỉnh sửa. Bạn có chắc chắn muốn xóa không?",
-    "unknownSetName": "Tên bộ không rõ",
+    "btnUpdate": "Cập nhật Thánh Di Vật",
+    "clearPrompt": "Đang có một Thánh Di Vật được chỉnh sửa. Bạn có chắc muốn xóa trống trình sửa?",
     "delete": "Xóa",
-    "confirmDelete": "Xác nhận xóa món thánh di vật này?"
+    "confirmDelete": "Bạn có chắc muốn xóa Thánh Di Vật này?",
+    "uploadBtn": "Tải ảnh chụp màn hình lên (hoặc Ctrl-V)",
+    "unactivated": "Chưa kích hoạt",
+    "addedToast": "Đã thêm Thánh Di Vật",
+    "cleared": "Đã xóa",
+    "discard": "Bỏ Thánh Di Vật này?",
+    "discardAction": "Bỏ",
+    "discardDetail": "Nó chưa có trong túi của bạn.",
+    "inInventory": "Trong túi của bạn",
+    "queueClear": "Dừng",
+    "queue_other": "Còn {{count}} ảnh chụp màn hình",
+    "scanHelp": {
+      "add": "Dán vào trình sửa bằng Ctrl + V, hoặc tải tệp lên. Với nhiều tệp, mỗi tệp được điền vào trình sửa sau khi tệp trước đã được thêm.",
+      "check": "Hãy đối chiếu các giá trị trước khi thêm Thánh Di Vật: việc quét có thể đọc nhầm.",
+      "pick": "Trong game, đặt ngôn ngữ tiếng Anh, mở túi ở mục Thánh Di Vật và chọn một món.",
+      "scanners": "Với cả túi, hãy dùng một trong các <scanners>trình quét</scanners>.",
+      "shoot": "Chụp màn hình toàn bộ game, hoặc ít nhất là thẻ của Thánh Di Vật. Trên Windows, Alt + Print Screen sẽ sao chép cửa sổ.",
+      "title": "Quét Thánh Di Vật từ ảnh chụp màn hình"
+    },
+    "start": "Chọn bộ, rồi nhập chỉ số",
+    "thisOne": "Món này",
+    "titleNew": "Thêm một Thánh Di Vật",
+    "updatedToast": "Đã cập nhật Thánh Di Vật",
+    "wornBy": "Người đang mang",
+    "screenshotAlt": "Ảnh chụp màn hình để đọc giá trị Thánh Di Vật",
+    "unreadable_other": "Không thể đọc {{count}} ảnh ({{names}}). Có thể dùng ảnh PNG và JPG."
   },
-  "artifactFilter": "Bộ lọc Thánh Di Vật",
-  "filterLocation": {
-    "inventory": "Túi",
-    "currentlyEquipped": "Đang trang bị",
-    "location": "Nhân vật"
-  },
-  "button": {
-    "unequipArtifacts": "Gỡ Thánh Di Vật",
-    "deleteArtifacts": "Xóa Thánh Di Vật",
-    "lockArtifacts": "Khoá Thánh di vật",
-    "unlockrtifacts": "Mở khoá Thánh di vật",
-    "unequipArtifact": "Tháo Thánh Di Vật"
-  },
-  "buttonHint": "Ghi chú: Các nút màu đỏ ở trên chỉ áp dụng cho các <1>thánh di vật đã lọc</1>",
-  "tipsOfTheDay": [
-    "RV tối đa của một Thánh Di Vật 4 sao rơi vào khoảng 540%.",
-    "RV tối đa của một Thánh Di Vật thường sẽ giảm đi khi bạn nâng nó lên: Đây là chuyện bình thường!",
-    "Các dòng phụ có số \"1\" là những món khó quét nhất trong ảnh chụp.",
-    "Nếu tất cả số lần nhảy chỉ số (6 lần) đều vào một dòng, nó sẽ có màu tím!",
-    "Nhấn vào \"Chi Tiết\" khi bạn đang nâng thánh di vật trong game để có thể đồng thời vừa nâng vừa quét.",
-    "Giờ bạn có thể tải lên nhiều ảnh chụp thánh di vật để quét!"
-  ],
-  "mainStat": "Chỉ số chính",
-  "slot": "Vị Trí",
+  "slot": "Vị trí",
+  "setEffectNum": "{{setNum}} món",
   "slotName": {
     "flower": "Hoa Sự Sống",
     "plume": "Lông Vũ Tử Vong",
@@ -68,41 +72,122 @@
     "circlet": "Nón Lý Trí"
   },
   "info": {
-    "title": "Hướng dẫn Chỉnh sửa/Quản lý Thánh Di Vật",
-    "section1": "<0>Số lần nhảy dòng phụ</0><1><1>Số lần nhảy</1> chỉ số của một dòng phụ có thể được thấy ở bên phải dòng đó, mỗi cột là một lần nhảy. Dòng nào nhảy càng nhiều thì chữ sẽ càng sáng. Ngoài ra, nếu giá trị của lần nhảy càng cao thì màu của cột sẽ càng rực rỡ: <3></3>.</1><2>Roll Value dòng phụ</2><3>Roll Value (RV) của một dòng phụ được biểu hiện bằng phần trăm của giá trị lần nhảy hiện tại so với giá trị cao nhất có thể đạt được trên món 5<1></1>. Trong ảnh, giá trị một lần nhảy cao nhất của thuộc tính Tỷ Lệ HP là 5,8%. Quy đổi qua RV: <3>5,3/5,8 ~ 90%.</3></3><4>RV hiện tại và RV tối đa</4><5>Khi một món 5<1></1> có 9 (4 có sẵn + 5 nâng cấp) lần nhảy, giả sử cả 9 lần nhảy đều cho giá trị cao nhất thì RV của nó sẽ là 900%. Tuy nhiên đây là điều gần như không thể.<3>RV hiện tại</3> của một thánh di vật là phần trăm so với trường hợp giả sử như trên. <5>RV tối đa</5> là giá trị RV cao nhất món thánh di vật đó có thể đạt được trong trường hợp những lần nhảy còn lại đều cho ra giá trị cao nhất.</5>",
-    "section2": "<0>Trình chỉnh sửa thánh di vật</0><1>Trình chỉnh sửa có đầy đủ chức năng, có thể chấp nhận thánh di vật từ 3<1></1> tới 5<3></3>. Khi một chỉ số phụ được nhập, nó có thể tính toán chính xác giá trị của rolls và hiệu suất. Nó cũng có thể đưa ra con số chính xác về mỗi roll của thánh di vật đó, cùng với các số liệu xác thực khác.</1><2>Quét hình ảnh</2><3>Bạn lười phải nhập chỉ số bằng tay? Bạn có thể quét thánh di vật bằng hình ảnh! Ở trang Trình chỉnh sửa thánh di vật, bấm vào <1>Cách chụp hình chính xác!</1> để có thể biết thêm chi tiết.</3><4>Phát hiện thánh di vật bị trùng lặp/ đã được nâng cấp</4><5>Bạn có biết Stellar Optimizer có thể phát hiện ra thánh di vật bị <1>trùng lặp</1> cái mà đã có trong hệ thống? Nó cũng có thể phát hiện nếu thánh di vật trong trình chỉnh sửa là phiên bản <3>nâng cấp</3> của thánh di vật có sẵn. Một khi phát hiện trùng lặp hoặc đã nâng cấp bạn có thể xem trước để so sánh hai thánh di vật này(Xem hình).</5>",
-    "section3": "<0>Túi thánh di vật</0><1>Tất cả những thánh di vật đã thêm vào của bạn được hiển thị ở đây. Bộ lọc ở đây cho phép bạn tìm kiếm thánh di vật dễ hơn. </1><2>Ví dụ: Tìm Thánh Di vật làm nguyên liệu cường hoá</2><3>Bằng bộ lọc bạn có thể tìm kiếm thánh di vật làm nguyên liệu cường hoá nhanh hơn.</3><4>Ở ví dụ này, bộ được thiết lập như này: </4><5><0>Thánh Di Vật không khóa trong túi.</0><1>Với chỉ số phụ: Tấn công và phòng ngự.</1><2>Xếp theo thứ tự hiệu suất tối đa tăng dần</2></5><6>Một khi thánh di vật đã được đem làm nguyên liệu cường hoá, bấm vào <1>Xóa thánh di vật</1> để xóa thánh di vật vừa được lọc.</6>"
+    "title": "Hướng dẫn chỉnh sửa/quản lý Thánh Di Vật",
+    "section1": "<0>Roll dòng phụ</0><1><1>Số roll</1> của một dòng phụ được hiện ở bên phải dòng đó, bằng số vạch. Số roll càng nhiều thì dòng phụ càng sáng. Ngoài ra, mỗi vạch càng rực rỡ khi giá trị roll của nó càng cao:<3></3>.</1><2>Giá trị roll của dòng phụ</2><3>Giá trị roll (RV) của một dòng phụ là phần trăm của giá trị hiện tại so với giá trị cao nhất có thể ở 5<1></1>. Trong ảnh, giá trị roll cao nhất của HP% là 5.8%. Tính bằng RV: <3>5.3/5.8 ~ 90%.</3></3><4>Giá trị roll hiện tại và giá trị roll tối đa</4><5>Khi một món 5<1></1> có tổng cộng 9 roll (4 ban đầu + 5 thêm), mỗi roll đều có giá trị cao nhất, đó là Thánh Di Vật 900% RV. Tuy nhiên, phần lớn Thánh Di Vật không may mắn như vậy. <3>RV hiện tại</3> của một Thánh Di Vật là phần trăm so với món có giá trị cao nhất đó. <5>RV tối đa</5> là RV cao nhất mà một Thánh Di Vật có thể đạt, nếu các roll còn lại khi cường hóa đều có giá trị cao nhất.</5>",
+    "section2": "<0>Trình sửa Thánh Di Vật</0><1>Một trình sửa Thánh Di Vật đầy đủ tính năng, nhận mọi Thánh Di Vật từ 3<1></1> đến 5<3></3>. Khi nhập một dòng phụ, giá trị roll chính xác sẽ được tính. Nó cũng đảm bảo số roll của Thánh Di Vật đúng với cấp, và kiểm tra các số liệu khác.</1><2>Quét ảnh chụp màn hình</2><3>Không thích nhập tay? Bạn có thể quét Thánh Di Vật bằng ảnh chụp màn hình! Trong trình sửa Thánh Di Vật, nhấp nút <1>Chỉ tôi cách làm!</1> để tìm hiểu thêm.</3><4>Trình quét Thánh Di Vật tự động</4><5>Nếu chơi Genshin trên PC, bạn có thể tải một công cụ tự động quét mọi Thánh Di Vật giúp bạn, rồi nhập dữ liệu đó ở <1></1> Cài đặt. <3>Nhấp vào đây</3> để xem danh sách trình quét tương thích với Stellar Optimizer.</5><6>Phát hiện Thánh Di Vật trùng lặp/được nâng cấp</6><7>Bạn có biết Stellar Optimizer có thể phát hiện khi bạn thêm một Thánh Di Vật <1>trùng lặp</1> đã có trong hệ thống? Nó cũng phát hiện được khi Thánh Di Vật trong trình sửa là bản <3>nâng cấp</3> của một món đã có. Khi phát hiện trùng lặp/nâng cấp, phần xem trước cho phép bạn so sánh hai món đó (xem ảnh).</7>",
+    "section3": "<0>Túi Thánh Di Vật</0><1>Mọi Thánh Di Vật bạn đã thêm vào Stellar Optimizer được hiện ở đây. Các bộ lọc giúp bạn thu hẹp những món được hiện. </1><2>Ví dụ: Tìm Thánh Di Vật làm nguyên liệu</2><3>Bằng bộ lọc Thánh Di Vật và RV, bạn có thể nhanh chóng tìm những món để làm nguyên liệu cường hóa.</3><4>Trong ví dụ này, bộ lọc được đặt như sau: </4><5><0><0>Giới hạn cấp 0-8.</0><1>Thánh Di Vật chưa khóa trong túi.</1><2>Bỏ phần đóng góp của HP, Phòng Ngự dạng điểm và Hiệu Quả Nạp Nguyên Tố khỏi phép tính RV.</2><3>Sắp xếp theo giá trị roll tối đa tăng dần.</3></0></5><6>Như vậy túi Thánh Di Vật được lọc theo những món có RV thấp nhất, với các dòng phụ mong muốn.</6>",
+    "heading": "Hướng dẫn Thánh Di Vật",
+    "showExample": "Hiện các Thánh Di Vật này"
   },
+  "artifactFilter": "Bộ lọc Thánh Di Vật",
+  "efficiencyFilter": {
+    "title": "Dòng phụ dùng để tính giá trị roll"
+  },
+  "filterLocation": {
+    "location": "Nhân vật",
+    "inventory": "Túi",
+    "currentlyEquipped": "Đang trang bị"
+  },
+  "button": {
+    "unequipArtifact": "Gỡ Thánh Di Vật",
+    "unequipArtifacts": "Gỡ Thánh Di Vật",
+    "deleteArtifacts": "Xóa Thánh Di Vật",
+    "lockArtifacts": "Khóa Thánh Di Vật",
+    "unlockrtifacts": "Mở khóa Thánh Di Vật"
+  },
+  "buttonHint": "Lưu ý: các nút đỏ ở trên chỉ áp dụng cho <1>Thánh Di Vật đã lọc</1>",
+  "tipsOfTheDay": [
+    "RV tối đa của một Thánh Di Vật 4 sao khoảng 540%.",
+    "RV tối đa của một Thánh Di Vật thường giảm khi bạn cường hóa. Điều đó hoàn toàn bình thường!",
+    "Dòng phụ có số \"1\" là khó quét nhất trong ảnh chụp màn hình.",
+    "Nếu mọi roll (6) của bạn đều vào một dòng phụ, nó sẽ có màu tím!",
+    "Nhấp \"Chi Tiết\" khi cường hóa Thánh Di Vật trong game để quét trong lúc cường hóa.",
+    "Giờ bạn có thể tải lên nhiều ảnh chụp Thánh Di Vật để quét!"
+  ],
   "sortMap": {
     "level": "Cấp",
-    "efficiency": "RV hiện tại",
-    "mefficiency": "RV tối đa"
+    "efficiency": "Giá trị roll hiện tại",
+    "mefficiency": "Giá trị roll tối đa"
   },
-  "efficiencyFilter": {
-    "title": "Chỉ số phụ để dùng ở công thức tính RV"
-  },
+  "mainStat": "Dòng chính",
+  "showingNum_other": "Đang hiện <1>{{count}}</1>/{{value}} Thánh Di Vật",
   "resetFilters": "Đặt lại bộ lọc",
-  "setEffectNum": "Bộ {{setNum}} món",
-  "edit": "Sửa thánh di vật",
+  "edit": "Sửa Thánh Di Vật",
   "autocompleteLabels": {
     "sets": "Bộ Thánh Di Vật",
-    "mainStats": "Chỉ số chính",
-    "substats": "Chỉ số phụ",
+    "mainStats": "Dòng chính",
+    "substats": "Dòng phụ",
     "set": "Bộ Thánh Di Vật"
   },
-  "addNew": "Thêm thánh di vật mới",
-  "cantDeleteLock": "Không thể xóa thánh di vật do đã bị khóa",
-  "equippedArt": "Tất cả Thánh Di Vật đã trang bị",
-  "artInInv": "Tất cả Thánh Di Vật chưa trang bị",
-  "showDup": "Hiện trùng lặp",
-  "noDupAlert": "Trong túi không có thánh di vật nào trùng lặp.",
-  "showingNum_other": "Đang hiện <1>{{count}}</1> trên tổng số {{value}} Thánh Di Vật",
   "substat_other": "{{count}} dòng phụ",
-  "sub_other": "{{count}} dòng",
-  "noArtifacts": "Có vẻ như bạn vẫn chưa thêm thánh di vật nào cả. Nếu bạn muốn thì có một vài <1>scanner tự động</1> có thể giúp bạn đẩy nhanh tiến trình nhập đấy!",
+  "sub_other": "{{count}} dòng phụ",
+  "addNew": "Thêm Thánh Di Vật mới",
+  "showDup": "Hiện món trùng lặp",
+  "noDupAlert": "Không có Thánh Di Vật trùng lặp trong túi của bạn.",
+  "cantDeleteLock": "Không thể xóa Thánh Di Vật vì nó đang bị khóa",
+  "equippedArt": "Mọi Thánh Di Vật đang trang bị",
+  "artInInv": "Mọi Thánh Di Vật chưa trang bị",
+  "locationsTooltip": "Tắt \"Đang trang bị\" để lọc theo nhân vật cụ thể",
+  "noArtifacts": "Có vẻ bạn chưa thêm Thánh Di Vật nào. Nếu muốn, có những <1>trình quét tự động</1> giúp nhập nhanh hơn!",
   "subheadings": {
-    "general": "Tổng Quan",
+    "general": "Chung",
     "inventory": "Túi",
-    "rollvalue": "Roll Value"
-  }
+    "rollvalue": "Giá trị roll"
+  },
+  "levelSliderTitle": "Cấp",
+  "rvSliderBtn": {
+    "maximum": "RV tối đa",
+    "current": "RV"
+  },
+  "builds_other": "{{count}} build",
+  "artifactUsage": "Thánh Di Vật được dùng trong các build nhân vật sau:",
+  "header": {
+    "guide": "Hướng dẫn",
+    "duplicates": "Hiện món trùng lặp",
+    "add": "Thêm Thánh Di Vật"
+  },
+  "filters": {
+    "title": "Bộ lọc",
+    "active_other": "{{count}} đang bật",
+    "groups": {
+      "artifact": "Thánh Di Vật",
+      "stats": "Chỉ số"
+    },
+    "unequipped": "Chưa trang bị",
+    "equipped": "Đang trang bị",
+    "rvType": "Loại giá trị roll",
+    "rvCurrent": "Hiện tại",
+    "rvMax": "Tối đa"
+  },
+  "bulk": {
+    "title": "Thao tác hàng loạt",
+    "hint_other": "Áp dụng cho {{count}} Thánh Di Vật khớp bộ lọc của bạn.",
+    "unequip": "Gỡ khỏi nhân vật",
+    "lock": "Khóa",
+    "unlock": "Mở khóa",
+    "delete": "Xóa Thánh Di Vật không khóa",
+    "deleteAction": "Xóa",
+    "deleteDetail": "Mọi món khớp bộ lọc sẽ bị xóa, cả món đang trang bị; món đã khóa được giữ lại.",
+    "deleteTitle_other": "Xóa {{count}} Thánh Di Vật?",
+    "locked_other": "Đã khóa {{count}} Thánh Di Vật",
+    "unequipped_other": "Đã gỡ {{count}} Thánh Di Vật",
+    "unlocked_other": "Đã mở khóa {{count}} Thánh Di Vật"
+  },
+  "delete": "Xóa",
+  "card": {
+    "allSubstats": "Mọi dòng phụ",
+    "rollValue": "RV"
+  },
+  "empty": {
+    "add": "Tự thêm",
+    "noMatches": "Không có Thánh Di Vật phù hợp",
+    "title": "Chưa có Thánh Di Vật",
+    "upload": "Tải tệp lên"
+  },
+  "setOrder": {
+    "label": "Sắp xếp các bộ",
+    "name": "A–Z",
+    "release": "Mới nhất trước"
+  },
+  "setSearch": "Tìm bộ Thánh Di Vật"
 }

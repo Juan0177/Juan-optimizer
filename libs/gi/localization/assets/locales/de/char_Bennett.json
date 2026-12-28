@@ -1,3 +1,8 @@
 {
-  "c4DMG": "Fantastische Reise-SCH"
+  "skill": {
+    "lvl1CD": "Abklingzeit bei Aufladung (Phase 1)",
+    "lvl2CD": "Abklingzeit bei Aufladung (Phase 2)"
+  },
+  "c4DMG": "SCH von „Unerschütterlichkeit“",
+  "c6PyroInfusion": "<pyro>Verleiht Einhändern, Zweihändern und Stangenwaffen Pyro</pyro>"
 }

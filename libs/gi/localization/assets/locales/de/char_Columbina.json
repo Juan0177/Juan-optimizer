@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "<strong>Mondstrahlung</strong> aktiv",
+  "c2lunarchargedCond": "<strong>Gravitations-Interferenz</strong> hat Mond unter Strom ausgelöst",
+  "c2lunarbloomCond": "<strong>Gravitations-Interferenz</strong> hat Mondspross ausgelöst",
+  "c2lunarcrystallizeCond": "<strong>Gravitations-Interferenz</strong> hat Mond-Kristallisation ausgelöst",
+  "c4Cond": "Buff der Gravitations-Interferenz aktiv",
+  "c6lunarchargedCond": "Nachdem ein Teammitglied im <strong>Mondgebiet</strong> <lunarcharged>Mond unter Strom</lunarcharged> ausgelöst hat",
+  "c6lunarbloomCond": "Nachdem ein Teammitglied im <strong>Mondgebiet</strong> <lunarbloom>Mondspross</lunarbloom> ausgelöst hat",
+  "c6lunarcrystallizeCond": "Nachdem ein Teammitglied im <strong>Mondgebiet</strong> <lunarcrystallize>Mond-Kristallisation</lunarcrystallize> ausgelöst hat"
+}

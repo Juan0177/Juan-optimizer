@@ -1,70 +1,98 @@
 {
-  "addNew": "새 캐릭터 추가",
+  "addNew": "캐릭터 추가",
   "tabs": {
-    "overview": "기본정보",
-    "talent": "특성 및 돌파",
+    "overview": "개요",
+    "talent": "특성",
     "optimize": "최적화",
-    "theorycraft": "이론 연구실",
-    "upopt": "성유물 업그레이드"
+    "theorycraft": "이론 연구",
+    "upopt": "개선"
   },
-  "formulas": "식",
+  "formulas": "계산식",
+  "allFormulas": "모든 계산식",
   "calculations": "계산",
   "selectCharacter": "캐릭터 선택",
-  "removeCharacter": "{{value}}을/를 정말 제거하시겠습니까? 현재 구성이나 다중 목표 등이 모두 지워지며 모든 팀에서 이 캐릭터가 제거됩니다.",
+  "removeCharacter": "정말 제거하시겠습니까: {{value}}? 구성과 복합 목표 등 모든 데이터가 함께 삭제되며, 이 캐릭터가 속한 모든 팀에서 제외됩니다.",
   "delete": "캐릭터 삭제",
   "teammates": "파티원",
+  "showingNum_other": "캐릭터 {{value}}명 중 <1>{{count}}</1>명 표시 중",
   "hitmode": {
-    "hit": "최소 피해(치명X)",
+    "hit": "치명타 미발동 피해",
     "avgHit": "평균 피해",
-    "critHit": "최대 피해(치명O)",
+    "critHit": "치명타 발동 피해",
     "global": "전역 설정에 따름"
   },
+  "noReaction": "반응 없음",
   "tabEquip": {
-    "swapWeapon": "무기 교환",
-    "swapArt": "성유물 교환",
-    "compare": "현재 조합과 비교",
-    "unequipArts": "성유물 모두 해제"
+    "swapWeapon": "무기 교체",
+    "swapArt": "성유물 교체",
+    "compare": "현재 빌드와 비교",
+    "unequipArts": "모든 성유물 해제",
+    "change": "변경"
   },
   "characterName": "캐릭터 이름",
+  "picker": {
+    "search": "이름, 국가, 원소 또는 무기로 검색",
+    "shortSearch": "이름, 원소 또는 무기",
+    "clearSearch": "검색어 지우기",
+    "element": "원소",
+    "nation": "국가",
+    "allNations": "모든 국가",
+    "release": "출시 버전",
+    "newest": "최신순",
+    "oldest": "오래된순",
+    "nations": {
+      "mondstadt": "몬드",
+      "liyue": "리월",
+      "inazuma": "이나즈마",
+      "sumeru": "수메르",
+      "fontaine": "폰타인",
+      "natlan": "나타",
+      "snezhnaya": "스네즈나야",
+      "khaenriah": "켄리아",
+      "nodKrai": "노드크라이",
+      "other": "기타"
+    },
+    "favorite": "{{name}} 즐겨찾기",
+    "favorites": "즐겨찾기",
+    "rarity": "{{count}}성",
+    "clear": "필터 지우기",
+    "added": "이미 추가됨",
+    "noResults": "캐릭터를 찾을 수 없습니다",
+    "reset": "검색어와 필터 지우기",
+    "selectTeam": "캐릭터 선택",
+    "pickTeam": "팀 선택",
+    "count_other": "캐릭터 {{count}}명"
+  },
   "teammate": "파티원 {{count}}",
-  "noReaction": "원소 반응 없음",
   "multiTarget": {
-    "title": "다중 최적화 목표 설정",
-    "addNewTarget": "새로운 타겟 추가",
-    "addNewMTarget": "새로운 다중 최적화 목표 추가",
-    "info1": "참고: <1>KQM Multi-Opt Guide</1>에서 사용자들이 만든 다중 최적화 목표들을 찾을 수 있습니다. 다만 그 설정들이 올바른지는 보장하지 않습니다.",
-    "info2": "자신의 상황에 부합하는지 확인 하는 것은 사용자의 몫입니다.",
+    "title": "복합 최적화 목표 설정",
+    "info1": "참고: 커뮤니티에서 만든 복합 최적화 목표는 <1>KQM의 복합 최적화 가이드</1>에서 찾을 수 있습니다. 다만 그 설정이 올바른지는 보장할 수 없습니다.",
+    "info2": "설정이 자신의 사용 상황을 정확히 나타내는지는 직접 확인해야 합니다.",
+    "addNewTarget": "목표 추가",
+    "addNewMTarget": "복합 목표 만들기",
     "description": "설명",
     "duplicate": "복제",
-    "target_other": "<0>{{count}}</0> 타겟",
+    "target_other": "목표 <0>{{count}}</0>개",
     "jsonDescWarning": "다중 목표 설정을 넣은 것 같습니다. 여기는 설정을 입력하는 곳이 아닙니다. 돌아가서 <strong>import Multi-Opt</strong>을 사용하세요."
   },
   "addStats": {
-    "title": "적 설정 및 스탯 조정",
-    "info": "음식, 나선 카드, 초전도 같은 Stellar Optimizer에서 지원하지 않는 버프/디버프를 추가할 수 있습니다. 정확한 값은 <1>Genshin Impact wiki</1>를 참고하세요.",
-    "label": "새 보너스 스탯"
+    "title": "보너스 스탯",
+    "info": "음식 버프, 나선 비경 카드, 초전도처럼 Stellar Optimizer가 직접 지원하지 않는 버프/디버프를 추가할 수 있습니다. 정확한 수치는 <1>원신 위키</1>를 참고하세요.",
+    "label": "새 보너스 스탯",
+    "main": "주요 스탯",
+    "other": "기타 스탯",
+    "misc": "그 외 스탯",
+    "special": "<0>특수:</0>"
   },
   "tabTheorycraft": {
-    "substatType": {
-      "min": "부옵션 최소값 사용",
-      "max": "부옵션 최대값 사용",
-      "mid": "부옵션 중간값 사용"
-    },
-    "maxTotalRolls": "\"정상적인\" 조합은 최대 45회 강화만 가질 수 있습니다.",
-    "maxRolls": "부옵션은 최대 30회 붙을 수 있습니다.",
-    "maxRollsMain": "하나 이상의 주옵션이 같은 항목을 가지기 때문에, 이 부옵션은 최대 {{value}}회만 가능합니다.",
     "distribute": "분배",
     "compareToggle": {
-      "equipped": "착용 상태와 비교",
+      "equipped": "장착 중과 비교",
       "tc": "절댓값 표시"
     },
-    "resetDialog": {
-      "title": "이론 연구실의 값을 초기화 하시겠습니까?",
-      "content": "현재 설정된 값을 모두 초기화 합니다."
-    },
     "copyDialog": {
+      "title": "장착 중인 성유물과 무기의 데이터를 복사하시겠습니까?",
       "copyBtn": "착용 상태 복사",
-      "title": "착용 중인 성유물과 무기를 복사해 오시겠습니까?",
       "content": "현재 이론 연구실의 설정 값을 착용 중인 데이터로 변경합니다."
     },
     "kqmsDialog": {
@@ -74,30 +102,167 @@
     },
     "gcsimDialog": {
       "title": "gcsim으로 내보내기",
-      "content": "아래의 내용을 <2>gcsim</2>에 붙여넣기 하세요.",
-      "copied": "gcsim 설정이 클립보드에 복사되었습니다."
+      "content": "아래 코드를 복사해 이 빌드를 <2>gcsim</2>으로 가져오세요.",
+      "copied": "gcsim 설정을 클립보드에 복사했습니다.",
+      "copiedShort": "복사됨",
+      "copy": "복사"
     },
     "all": {
-      "rolls": "총 부옵",
-      "max": "총 최대치"
+      "rolls": "모든 롤",
+      "max": "모두 최대"
     },
     "substat": {
       "max": "최대"
     },
-    "feasibilityAlert": "최소 <strong>{{minSubLines}}</strong>줄의 부옵션이 추가되어야 합니다. 이를 위해선 다른 부옵션에 <strong>{{minOtherRolls}}</strong>회 강화가 추가되어야 합니다.",
-    "optAlert": {
-      "scalesWith": "선택된 최적화 대상과 제한 조건은 다음과 같습니다: ",
-      "distribute": ". 계산은 해당 부옵션에만 분배합니다.",
-      "feasibilty": "가능한 조합을 위해 퍼센트가 아닌 깡 옵션에 분배 될 수 있습니다."
+    "substatType": {
+      "min": "최소 부옵션 롤",
+      "max": "최대 부옵션 롤",
+      "mid": "중간 부옵션 롤"
     },
+    "maxTotalRolls": "현재 빌드는 최대 <strong>{{value}}</strong>롤까지만 가질 수 있습니다.",
+    "maxRolls": "이 부옵션은 최대 30롤까지 가질 수 있습니다.",
+    "maxRollsMain": "같은 스탯의 주옵션이 하나 이상 있어, 이 부옵션은 최대 {{value}}롤까지 가질 수 있습니다.",
+    "feasibilityAlert": "현재 부옵션 분배에는 부옵션이 최소 <strong>{{minSubLines}}</strong>줄 필요합니다. 실제로 가능한 분배가 되려면 다른 부옵션에 <strong>{{minOtherRolls}}</strong>롤을 배정해야 합니다.",
     "noDistributionAlert": "스탯 필터를 만족하는 분배가 없습니다: 부옵션 유지",
-    "noDistributionTip": "스탯 필터를 낮추거나 더 많은 롤을 분배하세요"
+    "noDistributionTip": "스탯 필터를 낮추거나 더 많은 롤을 분배하세요",
+    "optAlert": {
+      "feasibilty": "실제로 가능한 분배가 되도록, 영향을 주지 않는 스탯에 나눠야 할 부옵션이 더 남아 있을 수 있습니다.",
+      "scalesWith": "선택된 최적화 대상과 제한 조건은 다음과 같습니다: ",
+      "distribute": ". 계산은 해당 부옵션에만 분배합니다."
+    },
+    "whatIf": "빌드의 가상 사본입니다: 무엇을 바꿔도 장착되지 않습니다.",
+    "back": "{{name}} 빌드로 돌아가기",
+    "equipped": "장착 중",
+    "distTitle": "최적의 롤 분배",
+    "distInfo": "제한 조건과 부옵션별 최대 롤 수 안에서, 최적화 목표를 위해 이 빌드에 추가 부옵션 롤을 쓰는 가장 좋은 방법을 찾아 부옵션에 더합니다.",
+    "distRolls": "추가 롤",
+    "cancel": "취소",
+    "distUsed": "이 성유물이 담을 수 있는 {{max}}롤 중 약 {{used}}롤 사용",
+    "fineTune": "슬라이더와 한도",
+    "fineTuneHint": "슬라이더, 모든 부옵션 행, 부옵션별 롤 한도(\"최적의 롤 분배\"가 추가할 수 있는 양)",
+    "columnTotal": "합계",
+    "columnRolls": "롤",
+    "directStatsWhatIf": "직접 입력했거나 Enka에서 읽은 스탯 합계입니다: 아무것도 장착되지 않습니다.",
+    "distributed_other": "{{count}}롤 분배됨",
+    "kqmsDone": "부옵션을 KQM 표준으로 설정함",
+    "kqmsLeft_other": "각각 2롤입니다. \"분배\"는 나머지 {{count}}롤을 배치합니다.",
+    "oneRoll": "1롤: {{value}}.",
+    "rollsGoTo": "롤을 받을 부옵션",
+    "rollsHeld": "이 성유물은 최대 {{value}}롤까지 담을 수 있습니다",
+    "rollsOf": "{{stat}} 롤",
+    "rollsUsed": "{{rolls}}롤 · RV {{rv}}%",
+    "substats": "부옵션",
+    "substatsInfo": "성유물 다섯 개의 부옵션 합계입니다. 합계를 입력하거나 롤을 더하고 빼세요.",
+    "tried": "{{seconds}}초 동안 분배 {{tried}}가지 시도",
+    "trying": "분배 시도 중…",
+    "resetDialog": {
+      "title": "이론 연구실의 값을 초기화 하시겠습니까?",
+      "content": "현재 설정된 값을 모두 초기화 합니다."
+    }
   },
   "tabTeambuff": {
-    "team_reso": "파티 원소 공명",
-    "resonance_tip": "원소 공명을 받기 위해선 파티가 4명으로 가득 차야 합니다."
+    "team_reso": "팀 공명",
+    "resonance_tip": "원소 공명이 적용되려면 파티가 캐릭터 4명으로 가득 차야 합니다."
   },
-  "showingNum_other": "총 {{value}} 캐릭터 중 <1>{{count}}</1> 명 표시 중",
+  "charContentModal": {
+    "allTeams_other": "팀 {{count}}개 모두 표시",
+    "buildNoTeams": "사용하는 팀 없음",
+    "buildTeams_other": "팀 {{count}}개에서 사용 중",
+    "builds": "저장된 빌드",
+    "duplicate": "복제",
+    "equipBuild": "이 빌드 장착",
+    "loadoutDelete": "이 구성 삭제할까요?",
+    "loadoutDeleteTeams_other": "팀 {{count}}개({{names}})가 사용 중입니다: 캐릭터가 그 팀에서 빠집니다.",
+    "loadoutDeleted": "구성 삭제됨",
+    "loadoutTeam": "이 구성으로 새 팀",
+    "loadouts": "구성",
+    "newTeam": "새 팀",
+    "noTeams": "아직 속한 팀이 없습니다. 팀은 로테이션을 실행하고 그에 가장 좋은 빌드를 찾습니다.",
+    "rename": "이름 변경",
+    "teams": "팀"
+  },
+  "empty": {
+    "title": "아직 캐릭터가 없습니다",
+    "description": "UID로 게임 내 캐릭터 진열장에서 가져오거나, 직접 추가해 레벨, 특성, 운명의 자리, 장비를 설정하세요. 여기에 추가한 캐릭터는 모든 팀에서 사용할 수 있습니다.",
+    "add": "직접 추가",
+    "noMatches": "맞는 캐릭터가 없습니다"
+  },
+  "multiSelect": {
+    "remove": "{{slot}}번 자리에서 {{name}} 제거",
+    "first": "1번 자리가 필드에서 시작합니다.",
+    "full": "바꾸려면 선택한 캐릭터를 제거하세요.",
+    "count_other": "캐릭터 4명 중 {{count}}명 선택됨",
+    "done": "완료"
+  },
+  "header": {
+    "add": "캐릭터 추가"
+  },
+  "constellations": {
+    "title": "운명의 자리",
+    "level": "C{{level}}, 최대 {{max}}",
+    "setLevel": "운명의 자리 단계",
+    "active": "활성화",
+    "locked": "미개방",
+    "tc": "이론 연구"
+  },
+  "card": {
+    "favorite": "즐겨찾기에 추가",
+    "level": "Lv.",
+    "noArtifacts": "성유물 없음",
+    "noSet": "세트 효과 없음",
+    "unfavorite": "즐겨찾기에서 제거"
+  },
+  "customTargets": {
+    "about": "각각 가중치가 있는 여러 타격을 하나의 수치로 최적화합니다. 로테이션 전체의 피해를 원하면 팀의 로테이션을 목표로 사용하세요.",
+    "addHit": "타격 추가",
+    "bonusFor": "이 타격에만 적용되는 보너스 스탯",
+    "bonusStats_other": "보너스 스탯 {{count}}개",
+    "changeHit": "타격 변경",
+    "copied": "복사됨",
+    "copy": "텍스트로 복사해 공유하거나 가져오기",
+    "copyName": "{{name}} (사본)",
+    "delete": "삭제",
+    "deleted": "\"{{name}}\" 삭제됨",
+    "dmg": "피해",
+    "edit": "목표 편집",
+    "gone": "이 캐릭터의 타격이 아닙니다",
+    "hitRemoved": "타격 제거됨",
+    "hitsTitle": "타격",
+    "hits_other": "{{count}}타",
+    "import": "가져오기",
+    "infusion": "원소 부여",
+    "moveDown": "아래로 이동",
+    "moveUp": "위로 이동",
+    "name": "이름",
+    "new": "새 목표",
+    "noHits": "아직 타격 없음",
+    "notCopied": "클립보드에 복사하지 못했습니다",
+    "note": "메모",
+    "pastedHere": "목표의 텍스트로 보입니다: 이 창을 닫고 \"가져오기\"를 사용하세요.",
+    "reaction": "반응",
+    "removeHit": "이 타격 제거",
+    "times": "횟수",
+    "total": "합계"
+  },
+  "deleteAsk": {
+    "detail_other": "속한 팀 {{count}}개에서 구성과 함께 빠집니다. 무기와 성유물은 보관함에 남습니다.",
+    "done": "{{name}} 삭제됨",
+    "title": "{{name}} 삭제할까요?"
+  },
+  "gearTitle": "장비",
+  "statsTitle": "스탯",
+  "talents": {
+    "title": "특성"
+  },
+  "toolbar": {
+    "search": "캐릭터 검색"
+  },
+  "unequipArtifacts": "성유물 해제",
+  "unequipArtifactsDone_other": "성유물 {{count}}개 해제됨",
+  "unequipArtifactsTip": "이 캐릭터가 착용한 모든 성유물을 보관함으로 옮깁니다. 다른 팀의 장비를 맞출 때 유용합니다. 무기는 남습니다: 캐릭터는 항상 무기를 하나 들고 있어야 합니다.",
+  "bonusStats": {
+    "info": "음식이나 나선 비경 축복처럼 게임 데이터에 없는 버프를 위한 것입니다: 수치는 <2>원신 위키</2>에 있습니다. 이 캐릭터의 페이지와 팀 최적화에 반영됩니다."
+  },
   "noLoadout": "이 캐릭터는 어떤 구성이나 팀에 추가되지 않았습니다. <strong>빌드 생성</strong>, <strong>연구실</strong> 혹은 최적화를 하기 위해선 새로운 구성과 팀을 만들어야 합니다.",
   "teammateUsing": {
     "weapon": "팀원 <strong><1></1></strong>이/가 이 무기를 사용중입니다.",

@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "A Capacidade da Resolução de Fagio é maior que 50",
+  "prismMult_": "Mult. do Projétil Cristalino",
+  "a1TacticsCond": "<strong>Melhoria Tática</strong> consumida",
+  "rayMult_": "Mult. do Raio de Luz Energético",
+  "c1Cond": "No modo Resolução",
+  "beam_critDMG_": "Dano Crítico do Raio Congelante do Ataque Carregado",
+  "c2Cond": "Raios Congelantes disparados no Ataque Carregado",
+  "c4StellarDmg": "Dano Coordenado de Supercondutor Estelar",
+  "c4StellarSwirlDmg": "Dano Coordenado de Redemoinho Estelar",
+  "c6Dmg": "Dano do Raio adicional",
+  "c6StellarDmg": "Dano de Supercondutor Estelar do Raio adicional",
+  "c6StellarSwirlDmg": "Dano de Redemoinho Estelar do Raio adicional"
+}

@@ -1,0 +1,14 @@
+{
+  "cleansingCond": "Consomme un cumul de purification sur ce coup",
+  "cleansingReceivers": "Purification : les cumuls de Pingmo ; avec Accord, les membres illuminés de l’équipe obtiennent les mêmes (C2 : tous les membres). Les attaques normales, chargées et plongeantes du personnage déployé, ou la compétence et le déchaînement élémentaires d’un personnage non déployé, en consomment un par coup.",
+  "lotusCd": "TdR de déclenchement du lotus lacustre",
+  "pavilionCd": "TdR de déclenchement du refuge montagnard",
+  "a1Stacks": "Autres membres de Liyue dans l’équipe (max 2)",
+  "a4Cond": "Panorama préservé",
+  "accordCleansing": "Chaque cumul de purification qu’obtient Pingmo est aussi accordé aux autres membres illuminés de l’équipe",
+  "c1Cond": "Manifestations d’énigmes ces 6 dernières s (un cumul par paysage)",
+  "c4Cond": "Ennemi à proximité d’une énigme manifestée",
+  "c6CritCond": "A obtenu une purification ces 3 dernières s",
+  "c6Hits": "Instances de DGT d’attaque normale",
+  "cleansingAtk": "ATQ utilisée pour la purification"
+}

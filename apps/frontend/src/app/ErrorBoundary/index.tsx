@@ -1,4 +1,5 @@
 import { isDev } from '@genshin-optimizer/common/util'
+import { reportProblem } from '@genshin-optimizer/gi/usage'
 import type { ErrorInfo, ReactNode } from 'react'
 import { Component, lazy, Suspense } from 'react'
 
@@ -79,6 +80,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   public override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    reportProblem('crash', error, errorInfo.componentStack ?? undefined)
     console.error('Uncaught error:', error, errorInfo)
     // in the report: the components it happened in (the error's own stack is only React's internals
     // for errors React throws, e.g. #185 "Maximum update depth exceeded")

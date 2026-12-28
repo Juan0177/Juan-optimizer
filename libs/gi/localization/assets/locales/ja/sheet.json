@@ -1,58 +1,97 @@
 {
   "dmg": "ダメージ",
+  "otherDmg": {
+    "stellarconduct": "星電導ダメージ",
+    "stellarswirl": "星拡散ダメージ"
+  },
+  "hits_other": "{{count}}ヒット",
   "lessPercentHP": "HPが{{percent}}%より小さい",
+  "lessEqPercentHP": "HPが{{percent}}%以下",
+  "greaterPercentHP": "HPが{{percent}}%より大きい",
+  "greaterEqPercentHP": "HPが{{percent}}%以上",
+  "percentCurrentHP": "現在HP%",
+  "percentMaxHP": "最大HP%",
+  "lessPercentEnergy": "元素エネルギーが{{percent}}%より小さい",
+  "enemyLessPercentHP": "敵のHPが{{percent}}%より小さい",
+  "enemyLessEqPercentHP": "敵のHPが{{percent}}%以下",
+  "enemyGreaterPercentHP": "敵のHPが{{percent}}%より大きい",
+  "enemyGreaterEqPercentHP": "敵のHPが{{percent}}%以上",
+  "stack_other": "{{count}}層",
+  "seconds_other": "{{count}}秒",
+  "uses_other": "{{count}}回使用",
+  "opponents_other": "{{count}}体の敵",
+  "members_other": "{{count}}人のチームメンバー",
+  "times_other": "{{count}}回",
+  "points_other": "{{count}}ポイント",
+  "greaterEqPoints": "{{count}}ポイント以上",
+  "level": "レベル{{count}}",
+  "afterDefeatEnemy": "敵を倒した",
   "hitOp": {
+    "none": "攻撃が敵にヒットした",
     "normal": "通常攻撃が敵にヒットした",
     "charged": "重撃が敵にヒットした",
+    "normalOrCharged": "通常攻撃/重撃が敵にヒットした",
     "plunging": "落下攻撃が敵にヒットした",
+    "normalChargedOrPlunging": "通常攻撃/重撃/落下攻撃が敵にヒットした",
+    "normalChargedSkillBurst": "通常攻撃/重撃/元素スキル/元素爆発が敵にヒットした",
+    "normalEle": "通常攻撃で元素ダメージを与えた",
     "skill": "元素スキルが敵にヒットした",
     "burst": "元素爆発が敵にヒットした",
+    "skillOrBurst": "元素スキル/元素爆発が敵にヒットした",
+    "ele": "元素ダメージを与えた",
     "geo": "<geo>岩元素ダメージ</geo>を与えた",
     "anemo": "<anemo>風元素ダメージ</anemo>を与えた",
     "hydro": "<hydro>水元素ダメージ</hydro>を与えた",
-    "cryo": " <cryo>氷元素ダメージ</cryo>を与えた",
+    "cryo": "<cryo>氷元素ダメージ</cryo>を与えた",
     "pyro": "<pyro>炎元素ダメージ</pyro>を与えた",
     "electro": "<electro>雷元素ダメージ</electro>を与えた",
-    "none": "攻撃が敵にヒットした",
-    "normalOrCharged": "通常攻撃/重撃が敵にヒットした",
-    "skillOrBurst": "元素スキル/元素爆発が敵にヒットした",
+    "dendro": "<hydro>水元素ダメージ</hydro>または<dendro>草元素ダメージ</dendro>を与えた",
+    "lunarbloom": "<lunarbloom>月開花ダメージ</lunarbloom>を与えた後",
     "crit": "会心攻撃を与えた",
-    "normalChargedOrPlunging": "通常攻撃/重撃/落下攻撃が敵にヒットした",
-    "dendro": "<dendro>草元素ダメージ</dendro>を与えた",
-    "normalEle": "通常攻撃で元素ダメージを与えた",
-    "ele": "元素ダメージを与えた",
     "weakSpot": "狙い撃ちで敵の弱点に命中した",
-    "normalChargedSkillBurst": "通常攻撃/重撃/元素スキル/元素爆発が敵にヒットした",
-    "self": "敵に攻撃された"
+    "self": "敵に攻撃された",
+    "offField": "待機中に敵に攻撃を命中させた後"
   },
-  "eleAbsor": "元素変化",
-  "absorDot": "拡散DoT",
+  "teamHitOp": {
+    "geo": "付近のチーム内キャラクターが<geo>岩元素ダメージ</geo>を与えた",
+    "electroReaction": "付近のチーム内キャラクターが<electro>雷元素関連反応</electro>を起こした"
+  },
   "afterUse": {
     "skill": "元素スキルを発動した",
     "burst": "元素爆発を発動した",
     "skillOrBurst": "元素スキルまたは元素爆発を発動した",
-    "skillPress": "元素スキル(単押し)使用後",
-    "skillHold": "元素スキル(長押し)使用後"
+    "skillPress": "元素スキル（一回押し）使用後",
+    "skillHold": "元素スキル（長押し）使用後",
+    "sprint": "ダッシュ、またはダッシュの代わりに発動する能力を使用した後"
   },
-  "lessEqPercentHP": "HPが{{percent}}%以下",
-  "greaterPercentHP": "HPが{{percent}}%より大きい",
-  "greaterEqPercentHP": "HPが{{percent}}%以上",
-  "lessPercentEnergy": "元素エネルギーが{{percent}}%より小さい",
-  "enemyLessPercentHP": "敵のHPが{{percent}}%以下",
-  "enemyLessEqPercentHP": "敵のHPが{{percent}}%以下",
-  "enemyGreaterPercentHP": "敵のHPが{{percent}}%より大きい",
-  "enemyGreaterEqPercentHP": "敵のHPが{{percent}}%以上",
-  "afterDefeatEnemy": "敵を倒した",
+  "otherTeamAfterUse": {
+    "skill": "付近にいるチームの他のキャラクターが元素スキルを発動した後"
+  },
+  "reactionOp": {
+    "overload": "<overloaded>過負荷反応</overloaded>を発動後"
+  },
   "afterSprint": "ダッシュ後",
-  "skillCDRed": "元素スキルクールダウン減少",
-  "burstCDRed": "元素爆発クールダウン減少",
-  "triggerCD": "反応クールダウン",
+  "afterReaction": "元素反応を発動後",
+  "skillCDRed": "元素スキルのクールタイム短縮",
+  "burstCDRed": "元素爆発のクールタイム短縮",
+  "triggerCD": "発動クールタイム",
+  "eleAbsor": "元素変化",
+  "absorDot": "元素変化の継続ダメージ",
+  "enerRegenPerHit": "ヒットごとの元素エネルギー回復量",
+  "interval": "間隔",
   "incInterRes": "中断耐性が増加",
-  "charges": "チャージ",
-  "cooldown": "クールダウン",
+  "immuneToElectroCharged": "<electrocharged>感電</electrocharged>無効",
+  "charges": "使用可能回数",
+  "cooldown": "クールタイム",
+  "addlCharge": "スキル使用回数が追加",
   "addlCharges": "スキル使用回数が追加",
+  "charOnField": "キャラクターがフィールドにいる",
+  "timeOnField": "フィールドにいる時間",
+  "activeChar": "フィールド上のキャラクター",
+  "charOffField": "キャラクターが待機中",
   "activeCharField": "キャラクターが能力の範囲内にいる",
   "opponentsField": "敵が能力の範囲内にいる",
+  "numOpponentsField": "能力の領域内にいる敵の数",
   "takeDmg": "ダメージを受けた",
   "infusion": {
     "pyro": "炎元素付与",
@@ -73,10 +112,17 @@
     "geo": "岩元素の影響 継続時間"
   },
   "durationInc": "継続時間の増加",
+  "aoeInc": "範囲増加",
+  "attackAoeInc": "攻撃範囲が拡大",
   "base": "基礎",
-  "stacks": "スタック",
+  "conditional": "条件",
+  "stacks": "層数",
+  "teamBuff": "チームバフ",
+  "maxStacks": "最大層数",
   "protectedByShield": "シールドに守られている",
-  "protectedByShieldCrystal": "結晶シールドに守られている",
+  "protectedByShieldCrystalOrLunar": "結晶によるシールドに守られているか、月結晶反応による月籠が付近にある時",
+  "notProtectedByShield": "シールドに守られていない時",
+  "creatingShield": "シールドを生成した後",
   "staminaDec_": "スタミナ消費量減少",
   "dmgAbsorption": {
     "pyro": "シールドの炎元素ダメージ吸収量",
@@ -94,22 +140,21 @@
       "dendro": "シールドの草元素ダメージ最大吸収量"
     }
   },
-  "addlCharge": "スキル使用回数が追加",
-  "conditional": "条件",
-  "maxStacks": "最大スタック",
   "1set": "1セット",
   "2set": "2セット",
   "4set": "4セット",
   "activationStam": "発動時のスタミナ消費量",
   "stamDrain": "継続中のスタミナ消費量",
+  "stamRestored": "スタミナ回復量",
   "talents": {
-    "auto": "オート",
+    "auto": "通常攻撃",
     "skill": "元素スキル",
     "burst": "元素爆発",
     "passive": "固有天賦",
     "passive1": "固有天賦1",
     "passive2": "固有天賦2",
     "passive3": "固有天賦3",
+    "lockedPassive": "未解放の固有天賦",
     "sprint": "ダッシュ",
     "constellation1": "1凸",
     "constellation2": "2凸",
@@ -118,81 +163,152 @@
     "constellation5": "5凸",
     "constellation6": "6凸"
   },
+  "talentEnhance": {
+    "auto": "通常攻撃強化",
+    "skill": "スキル強化",
+    "burst": "元素爆発強化",
+    "passive1": "固有天賦1強化",
+    "passive2": "固有天賦2強化",
+    "constellation": {
+      "1": "命ノ星座第1重強化",
+      "2": "命ノ星座第2重強化",
+      "3": "命ノ星座第3重強化",
+      "4": "命ノ星座第4重強化",
+      "5": "命ノ星座第5重強化",
+      "6": "命ノ星座第6重強化"
+    }
+  },
   "swirlReaction": {
     "hydro": "<hydro>水元素</hydro>拡散反応後",
     "pyro": "<pyro>炎元素</pyro>拡散反応後",
     "electro": "<electro>雷元素</electro>拡散反応後",
-    "cryo": "<cryo>氷元素</cryo>拡散反応後"
+    "cryo": "<cryo>氷元素</cryo>拡散反応後",
+    "base": "<anemo>拡散</anemo>反応を起こした後"
   },
-  "afterReaction": "元素反応を発動後",
-  "aoeInc": "範囲増加",
   "elementalReaction": {
+    "name": "元素反応",
     "hydro": "<hydro>水元素関連</hydro>反応を起こした",
     "electro": "<electro>雷元素関連</electro>反応を起こした",
-    "shatter": "<shattered>粉砕</shattered>反応を起こした",
-    "cryo": "</cryo>氷元素関連</cryo>反応を起こした"
+    "cryo": "<cryo>氷元素関連</cryo>反応を起こした",
+    "pyro": "<pyro>炎元素関連</pyro>の元素反応を起こした後",
+    "dendro": "<dendro>草元素関連</dendro>の元素反応を起こした後",
+    "anemo": "<anemo>風元素関連</anemo>の元素反応を起こした後",
+    "geo": "<geo>岩元素関連</geo>の元素反応を起こした後",
+    "shatter": "<shattered>氷砕き</shattered>反応を起こした",
+    "cryoOrHydro": "<cryo>氷元素</cryo>または<hydro>水元素</hydro>関連の元素反応を起こした後",
+    "crystallizeOrLunar": "<geo>結晶</geo>または<lunarcrystallize>月結晶</lunarcrystallize>反応を起こした後",
+    "moondriftTrigger": "月籠の共鳴を発動した後",
+    "moondriftNearby": "付近に月籠あり",
+    "lunarcharged": "<lunarcharged>月感電</lunarcharged>反応を起こした後",
+    "superconductOrStellarconduct": "<superconduct>超電導</superconduct>か<stellarconduct>星電導</stellarconduct>反応を起こすか、<stellarconduct>星電導</stellarconduct>ダメージを与えた後",
+    "stellarswirl": "<stellarswirl>星拡散</stellarswirl>反応を起こした後",
+    "stellarglimmer": "星閃反応を起こした後",
+    "stellar": {
+      "radiance": "輝映効果",
+      "gainRadianceSc": "キャラクターが<strong>輝映・星電導</strong>効果を獲得",
+      "gainRadianceSs": "キャラクターが<strong>輝映・星拡散</strong>効果を獲得",
+      "triggerOrHit": "キャラクターが星閃反応を起こすか、星閃反応ダメージを与える"
+    },
+    "polestar": {
+      "inside": "極星フィールド内のキャラクター",
+      "oppInside": "極星フィールド内の敵",
+      "cond": "極星フィールドが放出した元素エネルギー",
+      "anastasyaA4": "アナスターシャ（固有天賦2）：放出ごとに+1層"
+    },
+    "team": {
+      "pyro": "チームのキャラクターが<pyro>炎元素関連</pyro>の元素反応を起こした後",
+      "lunar": "チームのキャラクターが月反応を起こした後",
+      "lunarbloom": "チームのキャラクターが<lunarbloom>月開花</lunarbloom>反応を起こした後",
+      "overload": "チームのキャラクターが<overloaded>過負荷</overloaded>反応を起こした後",
+      "vaporize": "チームのキャラクターが<vaporize>蒸発</vaporize>反応を起こした後",
+      "melt": "チームのキャラクターが<melt>溶解</melt>反応を起こした後",
+      "stellarswirl": "チームのキャラクターが<stellarswirl>星拡散</stellarswirl>反応を起こした後"
+    },
+    "nightsoul": {
+      "hydro": "夜魂の加護状態で<hydro>水元素関連</hydro>の元素反応を起こした後",
+      "electro": "夜魂の加護状態で<electro>雷元素関連</electro>の元素反応を起こした後",
+      "cryo": "夜魂の加護状態で<cryo>氷元素関連</cryo>の元素反応を起こした後",
+      "pyro": "夜魂の加護状態で<pyro>炎元素関連</pyro>の元素反応を起こした後",
+      "dendro": "夜魂の加護状態で<dendro>草元素関連</dendro>の元素反応を起こした後",
+      "anemo": "夜魂の加護状態で<anemo>風元素関連</anemo>の元素反応を起こした後",
+      "geo": "夜魂の加護状態で<geo>岩元素関連</geo>の元素反応を起こした後"
+    }
   },
   "bonusScaling": {
     "skill_": "元素スキルボーナス倍率",
     "atkInc": "攻撃力増加ボーナス倍率",
     "value": "{{value}}%"
   },
-  "energy": "元素エネルギー",
-  "teamBuff": "チームバフ",
   "dmgMult": {
     "normal": "通常攻撃ダメージ倍率",
     "charged": "重撃ダメージ倍率",
-    "skill": "元素スキルダメージ倍率"
+    "skill": "元素スキルダメージ倍率",
+    "burst": "元素爆発ダメージ倍率"
   },
-  "stamRestored": "スタミナ回復量",
-  "triggerQuota": "効果発動可能回数",
+  "energy": "元素エネルギー",
+  "triggerQuota": "発動回数",
   "enemyAffected": {
-    "burningOrPyro": "敵は<pyro>燃焼</pyro>、または<pyro>炎元素</pyro>の影響を受けている時",
-    "frozenOrCryo": "敵は<cryo>凍結</cryo>、または<cryo>氷元素</cryo>の影響を受けている時",
     "pyroOrElectro": "敵が<pyro>炎元素</pyro>、または<electro>雷元素</electro>の影響を受けた時",
     "hydroOrCryo": "敵が<hydro>水元素</hydro>、または<cryo>氷元素</cryo>の影響を受けた時",
     "hydroOrPyro": "敵が<hydro>水元素</hydro>、または<pyro>炎元素</pyro>の影響を受けた時",
     "hydroOrElectro": "敵が<hydro>水元素</hydro>、または<electro>雷元素</electro>の影響を受けた時",
-    "electro": "敵は<electro>雷元素</electro>の影響を受けた時",
+    "burningOrPyro": "敵が<pyro>燃焼</pyro>、または<pyro>炎元素</pyro>の影響を受けている時",
+    "electro": "敵が<electro>雷元素</electro>の影響を受けた時",
     "cryo": "敵が<cryo>氷元素</cryo>の影響を受けた時",
-    "pyro": "敵が<pyro>炎元素</pyro>の影響を受けている"
+    "frozenOrCryo": "敵が<cryo>凍結</cryo>、または<cryo>氷元素</cryo>の影響を受けている時",
+    "pyro": "敵が<pyro>炎元素</pyro>の影響を受けている",
+    "superconduct": "敵が<superconduct>超電導</superconduct>の影響を受けている",
+    "superconductOrStellarconduct": "敵が<superconduct>超電導</superconduct>または<stellarconduct>星電導</stellarconduct>の影響を受けている",
+    "burning": "敵が<pyro>燃焼</pyro>状態",
+    "quicken": "敵が<spread>原激化</spread>状態"
+  },
+  "enemyState": {
+    "burning": "敵が<pyro>燃焼</pyro>状態"
   },
   "getElementalOrbParticle": "元素粒子/オーブを拾った",
-  "notProtectedByShield": "シールドに守られていない時",
-  "percentCurrentHP": "現在HP%",
-  "enerRegenPerHit": "ヒットごとの元素エネルギー回復量",
-  "interval": "間隔",
-  "immuneToElectroCharged": "<electrocharged>感電</electrocharged>耐性",
-  "charOffField": "キャラクターが待機中",
-  "attackAoeInc": "攻撃範囲が拡大",
-  "charOnField": "キャラクターがフィールドにいる",
-  "timeOnField": "フィールドにいる時間",
   "hpChange": "HPが増減した",
-  "afterHeal": "回復した",
-  "hits_other": "{{count}}ヒット",
-  "percentMaxHP": "最大HP%",
-  "stack_other": "{{count}}層",
-  "seconds_other": "{{count}}秒",
-  "uses_other": "{{count}}回使用",
-  "opponents_other": "{{count}}体の敵",
-  "members_other": "{{count}}人のチームメンバー",
-  "times_other": "{{count}}回",
-  "activeChar": "フィールド上のキャラクター",
   "otherHpChange": "チームメンバーのHPが増減した",
-  "reactionOp": {
-    "overload": "<overloaded>過負荷反応</overloaded>を発動後"
-  },
+  "afterHeal": "回復した",
   "afterOverflow": "回復上限を超えた",
-  "level": "レベル{{count}}",
-  "teamHitOp": {
-    "geo": "付近のチーム内キャラクターが<geo>岩元素ダメージ</geo>を与えた",
-    "electroReaction": "付近のチーム内キャラクターが<electro>雷元素関連反応</electro>を起こした"
-  },
   "afterPerformHeal": "治療を行った",
   "bond": {
     "current": "命の契約の現在値",
     "changes": "命の契約の数値が増減した",
     "increases": "命の契約の数値が増加した",
-    "percentOf": "% of Bond of Life"
-  }
+    "percentOf": "命の契約の割合"
+  },
+  "nightsoul": {
+    "partyBurst": "付近にいるチームのキャラクターが夜魂バーストを起こした後",
+    "blessing": "夜魂の加護状態の時",
+    "consuming": "夜魂値を消費した後",
+    "consumed": "消費した夜魂値",
+    "current": "現在の夜魂値"
+  },
+  "hexerei": {
+    "homeworkDone": "<strong>魔女の課題</strong>をクリアした後",
+    "becomeHexerei": "{{val}}が<strong>魔導</strong>キャラクターになる",
+    "talentEnhance": "天賦が強化される"
+  },
+  "revelation": {
+    "done": "<strong>魔女の啓示</strong>をクリアした後"
+  },
+  "enlightened": {
+    "questDone": "任務<strong>玄奥秘伝録</strong>をクリアした後",
+    "become": {
+      "yang": "{{val}}が<strong>啓玄・顕陽</strong>キャラクターになる",
+      "yin": "{{val}}が<strong>啓玄・洞陰</strong>キャラクターになる",
+      "both": "{{val}}を<strong>顕陽</strong>と<strong>洞陰</strong>の両方として数える"
+    },
+    "talentEnhance": "天賦が強化される",
+    "accord": "<strong>小合儀</strong>：チームに啓導のキャラクターが2人以上いて、その中に顕陽と洞陰の両方がいる",
+    "noAccord": {
+      "yang": "<strong>小合儀</strong>なし：啓導の<strong>洞陰</strong>キャラクターも必要です。そのメンバー自身の任務<strong>玄奥秘伝録</strong>のスイッチもオンにしてください",
+      "yin": "<strong>小合儀</strong>なし：啓導の<strong>顕陽</strong>キャラクターも必要です。そのメンバー自身の任務<strong>玄奥秘伝録</strong>のスイッチもオンにしてください",
+      "both": "<strong>小合儀</strong>なし：啓導のキャラクターがもう1人必要です。そのメンバー自身の任務<strong>玄奥秘伝録</strong>のスイッチもオンにしてください"
+    },
+    "grandAccordCond": "大合儀",
+    "grandAccordParty": "顕陽キャラクターと洞陰キャラクターが、短時間に続けて元素スキルか元素爆発を発動：チームが<strong>大合儀</strong>を獲得",
+    "partyMembers": "<strong>啓導</strong>のチームメンバーのみ"
+  },
+  "protectedByShieldCrystal": "結晶シールドに守られている"
 }

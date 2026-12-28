@@ -1,3 +1,14 @@
 {
-  "electroSigil": "Elektro-Siegel"
+  "soulCompanion": {
+    "1": "Tierische Seele: SCH Phase 1",
+    "2": "Tierische Seele: SCH Phase 2",
+    "3": "Tierische Seele: SCH Phase 3",
+    "4": "Tierische Seele: SCH Phase 4"
+  },
+  "electroSigil": "Elektro-Siegel",
+  "electroSigilAbsorbed": "Energie beim Entfernen der Elektro-Siegel",
+  "opHitWithClawAndThunder": "Gegner von <strong>Klauen und Donner</strong> (Drücken) getroffen",
+  "electroSigilPerProc": "Elektro-Siegel pro Auslösung",
+  "wolf_dmgInc": "Zusätzliche SCH-Erhöhung von <strong>Blitzwolf</strong>",
+  "c6LockCond": "Nach dem Verbrauchen von Elektro-Siegeln"
 }

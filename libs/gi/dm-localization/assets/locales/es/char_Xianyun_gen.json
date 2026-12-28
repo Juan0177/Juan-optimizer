@@ -153,7 +153,7 @@
   "lockedPassive": {
     "name": "Iluminación: Reposo nebuloso",
     "description": {
-      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Convocando las nubes»</strong>, Xianyun se convertirá en un <strong>personaje iluminado: yin</strong>",
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Convocando las nubes»</strong>, Xianyun se convertirá en un <strong>personaje iluminado: yin profundo</strong>",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
       "3": "Aumenta la duración de <strong>Estrellas del crepúsculo</strong> en 4 s.",

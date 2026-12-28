@@ -1205,6 +1205,7 @@ export function SheetPictureDialog({
   const shown = useMemo(() => data, [key])
   return (
     <TeamPictureDialog
+      use="picture-team"
       title={t('page_team:teamOpt.sheet.pictureTitle', 'Team sheet')}
       alt={t('page_team:teamOpt.sheet.pictureAlt', {
         defaultValue: 'The builds and rotation of {{team}}',

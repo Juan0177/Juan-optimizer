@@ -1,22 +1,90 @@
 {
-  "edit": "Editar Arma",
-  "weaponName": "Nome da Arma",
+  "showingNum_one": "Mostrando <1>{{count}}</1> de {{value}} arma",
+  "showingNum_other": "Mostrando <1>{{count}}</1> de {{value}} armas",
+  "showingNum_many": "Mostrando <1>{{count}}</1> de {{value}} armas",
+  "edit": "Editar arma",
+  "weaponName": "Nome da arma",
   "removeWeapon": "Tem certeza de que quer excluir {{value}}?",
-  "addWeapon": "Adicionar Arma",
-  "showingNum_one": "Mostrando <1>{{count}}</1> de {{value}} Arma",
-  "showingNum_other": "Mostrando <1>{{count}}</1> de {{value}} Armas",
+  "addWeapon": "Adicionar arma",
   "cantDeleteLock": "Não é possível excluir a arma, pois ela está trancada",
   "button": {
-    "deleteWeapons": "Excluir Armas",
-    "lockWeapons": "Bloquear Armas",
-    "unlockWeapons": "Desbloquear Armas"
+    "deleteWeapons": "Excluir armas",
+    "lockWeapons": "Trancar armas",
+    "unlockWeapons": "Destrancar armas"
   },
-  "buttonHint": "Nota: os botões vermelhos acima apenas se aplicam para <1>armas filtradas<1>",
-  "equippedWeapon": "Todas as Armas Equipadas",
-  "weaponInInv": "Todas as Armas Desequipadas",
-  "locationsTooltip": "Desabilite \"Todas as Armas Equipadas\" para filtrar por personagens específicos",
+  "buttonHint": "Nota: os botões vermelhos acima só se aplicam às <1>armas filtradas</1>",
+  "equippedWeapon": "Todas as armas equipadas",
+  "weaponInInv": "Todas as armas não equipadas",
+  "locationsTooltip": "Desative \"Equipadas\" para filtrar por personagens específicos",
   "subheadings": {
     "general": "Geral",
     "inventory": "Inventário"
+  },
+  "refinement": "Refinamento <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "Espada",
+    "claymore": "Espadão",
+    "polearm": "Lança",
+    "bow": "Arco",
+    "catalyst": "Catalisador"
+  },
+  "header": {
+    "add": "Adicionar arma"
+  },
+  "empty": {
+    "title": "Nenhuma arma ainda",
+    "description": "Importe os seus personagens com as armas que usam pela Enka, envie um arquivo de scanner ou de backup em Configurações ou adicione armas à mão.",
+    "upload": "Enviar um arquivo",
+    "add": "Adicionar à mão",
+    "noMatches": "Nenhuma arma encontrada",
+    "noMatchesDesc": "Tente outro nome ou limpe os filtros.",
+    "clear": "Limpar filtros"
+  },
+  "filters": {
+    "title": "Filtros",
+    "active_one": "{{count}} ativo",
+    "active_other": "{{count}} ativos",
+    "active_many": "{{count}} ativos",
+    "groups": {
+      "weapon": "Arma"
+    },
+    "unequipped": "Não equipadas",
+    "equipped": "Equipadas"
+  },
+  "bulk": {
+    "title": "Ações em massa",
+    "hint_one": "Vale para a {{count}} arma que corresponde aos seus filtros.",
+    "hint_other": "Vale para as {{count}} armas que correspondem aos seus filtros.",
+    "hint_many": "Vale para as {{count}} armas que correspondem aos seus filtros.",
+    "lock": "Trancar",
+    "unlock": "Destrancar",
+    "levelMax": "Subir para o nível 90 (1★–2★ para 70)",
+    "delete": "Excluir armas destrancadas e não equipadas",
+    "deleteAction": "Excluir",
+    "deleteDetail": "Todas as que correspondem aos seus filtros são excluídas, exceto as trancadas e as equipadas.",
+    "deleteTitle_one": "Excluir {{count}} arma?",
+    "deleteTitle_other": "Excluir {{count}} armas?",
+    "deleteTitle_many": "Excluir {{count}} armas?",
+    "levelled_one": "{{count}} arma no nível máximo",
+    "levelled_other": "{{count}} armas no nível máximo",
+    "levelled_many": "{{count}} armas no nível máximo",
+    "locked_one": "{{count}} arma trancada",
+    "locked_other": "{{count}} armas trancadas",
+    "locked_many": "{{count}} armas trancadas",
+    "unlocked_one": "{{count}} arma destrancada",
+    "unlocked_other": "{{count}} armas destrancadas",
+    "unlocked_many": "{{count}} armas destrancadas"
+  },
+  "delete": "Excluir",
+  "cantDeleteUsed": "Uma arma que alguém usa não pode ser excluída",
+  "editor": {
+    "changeKey": "Transformar em outra arma",
+    "refinement": "Refinamento"
+  },
+  "picker": {
+    "title": "Escolha uma arma"
+  },
+  "toolbar": {
+    "search": "Buscar armas"
   }
 }

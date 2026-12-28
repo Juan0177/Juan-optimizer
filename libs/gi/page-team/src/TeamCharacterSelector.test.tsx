@@ -23,7 +23,11 @@ vi.mock('./TeamActions', () => ({ TeamActions: () => null }))
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDatabase: () => ({ teamChars: { get: () => undefined } }),
   useDBMeta: () => ({ gender: 'F' }),
-  useTeam: () => ({ name: 'Team', loadoutData: [{ teamCharId: 'x' }] }),
+  // (as the page's: a pick of the team, when one is given)
+  useTeam: (_: string, pick?: (team: unknown) => unknown) => {
+    const team = { name: 'Team', loadoutData: [{ teamCharId: 'x' }] }
+    return pick ? pick(team) : team
+  },
 }))
 
 const renderTabs = () =>

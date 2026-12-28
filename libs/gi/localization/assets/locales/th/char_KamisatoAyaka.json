@@ -1,5 +1,6 @@
 {
-  "afterSprintCryo": "แปะธาตุ <cryo> น้ำแข็ง </cryo> หลังการเคลื่อนที่แบบพิเศษ",
-  "snowflakeDMG": "ความเสียหายการฟันขนาดเล็ก",
-  "dmgBySnowflake": "ศัตรูได้รับความเสียหายจาก <strong>Kamisato Art: Soumetsu</strong>"
+  "afterSprintCryo": "หลังติดสถานะ<cryo>ธาตุน้ำแข็ง</cryo>จากการวิ่ง",
+  "snowflakeDMG": "ความเสียหาย Snowflake",
+  "dmgBySnowflake": "ศัตรูถูก <strong>Frostflake Seki no To</strong> โจมตี",
+  "c6Active": "ภายใต้เอฟเฟกต์ Usurahi Butou"
 }

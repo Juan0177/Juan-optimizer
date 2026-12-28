@@ -1,6 +1,11 @@
 {
   "quill": "Eisfeder ist aktiv",
-  "c4": "Frosthimmelmantra ausgelöst",
+  "c4": "„Frosthimmelmantra“ verbraucht",
   "pressQuota": "Stapelungen bei Drücken",
-  "holdQuota": "Stapelungen bei Gedrückthalten"
+  "holdQuota": "Stapelungen bei Gedrückthalten",
+  "pressDuration": "Dauer bei Drücken",
+  "holdDuration": "Dauer bei Gedrückthalten",
+  "enlightened": {
+    "quillHydro": "Auch der <hydro>Hydro-SCH</hydro> erleuchteter Mitglieder löst <strong>Eisfeder</strong> aus (und verbraucht deren Stapelungen)"
+  }
 }

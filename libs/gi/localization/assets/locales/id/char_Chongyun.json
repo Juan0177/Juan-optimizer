@@ -1,8 +1,12 @@
 {
-  "infusion": "Sword, Claymore and Polearm Cryo Infusion",
+  "infusion": "Cryo Infusion Sword, Claymore, dan Polearm",
   "passive2": "DMG Pedang yang Dipanggil",
   "asc4Cond": "Musuh terkena Rimechaser Blade",
   "constellation1": "DMG Ice Blade",
-  "constellation6": "Musuh memiliki persentase lebih rendah dari sisa Max HP mereka",
-  "blades": "Saat Spirit Blades Tersummon"
+  "constellation6": "Musuh memiliki persentase sisa Max HP lebih rendah",
+  "blades": "Spirit Blade yang dipanggil",
+  "enlightened": {
+    "bladeDmg": "DMG Spirit Blade Terkoordinasi",
+    "c6AfterCast": "Setelah melancarkan <strong>Spirit Blade: Chonghua's Layered Frost</strong> atau <strong>Spirit Blade: Cloud-Parting Star</strong>"
+  }
 }

@@ -157,10 +157,10 @@
   "lockedPassive": {
     "name": "Iluminación: Flor diseminada",
     "description": {
-      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Contemplando mariposas»</strong>, Hu Tao se convertirá en un <strong>personaje iluminado: yang</strong>",
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Contemplando mariposas»</strong>, Hu Tao se convertirá en un <strong>personaje iluminado: yang radiante</strong>",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "3": "Mientras el estado de <strong>mariposa excelsa</strong> de la Habilidad Elemental, <strong>Guía hacia el más allá</strong> esté activo, los Ataques Normales y los Ataques Cargados de Hu Tao infligirán un 175% y un 110% del daño original respectivamente.",
+      "3": "Mientras el estado de <strong>mariposa excelsa</strong> de la Habilidad Elemental, <strong>Guía hacia el más allá</strong> esté activo, los Ataques Normales y los Ataques Cargados de Hu Tao infligirán un 150% y un 105% del daño original respectivamente.",
       "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
       "5": "El Daño CRIT de Hu Tao aumenta en un 40%."
     }
@@ -173,7 +173,7 @@
     "upgradedDescription": {
       "0": "Al estar bajo los efectos de <strong>mariposa excelsa</strong> aplicados por la Habilidad Elemental, <strong>Guía hacia el más allá</strong>, el Ataque Cargado de Hu Tao no consumirá Aguante.",
       "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "2": "Mientras <strong>mariposa excelsa</strong> esté activa, el daño infligido por los Ataques Normales y Cargados de Hu Tao aumentarán en un 33%. Además, cada vez que realice un Ataque Normal, obtendrá una carga de <strong>sombra de mariposa</strong>, de manera que, al realizar un Ataque Cargado, se consumirán todas las cargas de <strong>sombra de mariposa</strong> y, por cada carga consumida, el daño de dicho Ataque Cargado aumentará en una cantidad adicional equivalente al 30% de su ATQ. Si el Ataque Cargado consume al menos 4 cargas de <strong>sombra de mariposa</strong>, dicho Ataque Cargado infligirá un daño adicional equivalente al 380% de su ATQ. Este efecto puede acumularse hasta 4 veces. Tras realizar 3 Ataques Cargados mientras <strong>mariposa excelsa</strong> esté activa, Hu Tao no podrá volver a obtener <strong>sombra de mariposa</strong>."
+      "2": "Mientras <strong>mariposa excelsa</strong> esté activa, el daño infligido por los Ataques Normales y Cargados de Hu Tao aumentarán en un 20%. Además, cada vez que realice un Ataque Normal, obtendrá una carga de <strong>sombra de mariposa</strong>, de manera que, al realizar un Ataque Cargado, se consumirán todas las cargas de <strong>sombra de mariposa</strong> y, por cada carga consumida, el daño de dicho Ataque Cargado aumentará en una cantidad adicional equivalente al 30% de su ATQ. Si el Ataque Cargado consume al menos 3 cargas de <strong>sombra de mariposa</strong>, dicho Ataque Cargado infligirá un daño adicional equivalente al 310% de su ATQ. Este efecto puede acumularse hasta 3 veces. Tras realizar 3 Ataques Cargados mientras <strong>mariposa excelsa</strong> esté activa, Hu Tao no podrá volver a obtener <strong>sombra de mariposa</strong>."
     }
   },
   "constellation2": {

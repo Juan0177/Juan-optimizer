@@ -1,0 +1,11 @@
+{
+  "codaStellarconductDmg": "여명의 춤 별 초전도 피해",
+  "codaStellarswirlDmg": "여명의 춤 별 확산 피해",
+  "plumeStellarconductDmg": "비상 스텝 별 초전도 피해",
+  "plumeStellarswirlDmg": "비상 스텝 별 확산 피해",
+  "wingStellarconductDmg": "회전 스텝 별 초전도 피해",
+  "wingStellarswirlDmg": "회전 스텝 별 확산 피해",
+  "a1Cond": "주변 파티원에게 부여한 <strong>광채</strong> 스택",
+  "c2Cond": "<strong>눈 그림자</strong> 근처의 적",
+  "glimmerMult_": "별빛 반응 피해 계수"
+}

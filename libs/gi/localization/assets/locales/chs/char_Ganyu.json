@@ -1,6 +1,6 @@
 {
   "a1": {
-    "condName": "霜华矢发射后",
+    "condName": "发射霜华矢后",
     "critRateInc": "霜华矢暴击率提高"
   },
   "c1": {
@@ -8,5 +8,15 @@
   },
   "c4": {
     "lingerDuration": "离开领域后效果持续时间"
+  },
+  "enlightened": {
+    "rampCond": "降众天华生效中（2名及以上冰元素角色）",
+    "rampMult": "冰棱天赋倍率提升",
+    "a4EleDmg": "启玄角色的元素伤害加成",
+    "lotusBloom": "冰莲霜华矢·霜华绽发伤害（1名冰元素角色）",
+    "codexBloom": "玄霜章典霜华绽发伤害（2名及以上冰元素角色）",
+    "codexStacks": "玄霜章典层数上限",
+    "c1BloomDmg": "霜华矢·霜华绽发伤害加成",
+    "c6Cond": "施放山泽麟迹后的首支霜华矢"
   }
 }

@@ -19,6 +19,7 @@ import {
   sameKqmStandard,
 } from '@genshin-optimizer/gi/solver'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
 import RemoveIcon from '@mui/icons-material/Remove'
@@ -397,6 +398,7 @@ function KqmCustomEditor({
   onClose: () => void
 }) {
   const { t } = useTranslation('page_team')
+  useCounted('kqm-artifacts')
   const [presetMenu, setPresetMenu] = useState<HTMLElement | null>(null)
   const own = kqmOwnOf(standard)
   const fromRun = build ? kqmBuildRollTotals(build) : undefined

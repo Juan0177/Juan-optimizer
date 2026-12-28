@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "Bonificaciones de misiones",
+  "bonusCanned": "Tras usar Conocimiento encapsulado activado en la Misión de Arconte “Al alcance de la mano”",
+  "bonusSkirk1": "Tras completar el paso 2 del entrenamiento especial en la misión legendaria de Skirk",
+  "bonusSkirk2": "Tras completar el paso 6 del entrenamiento especial en la misión legendaria de Skirk",
+  "bonusSkirk3": "Tras completar el paso 9 del entrenamiento especial en la misión legendaria de Skirk",
+  "lockedPassiveCond": "Tras completar la Misión de Arconte “La verdadera luna”",
+  "resonance": {
+    "anemo": "En resonancia con <anemo>Anemo</anemo>",
+    "geo": "En resonancia con <geo>Geo</geo>",
+    "electro": "En resonancia con <electro>Electro</electro>",
+    "dendro": "En resonancia con <dendro>Dendro</dendro>",
+    "hydro": "En resonancia con <hydro>Hydro</hydro>",
+    "pyro": "En resonancia con <pyro>Pyro</pyro>",
+    "cryo": "En resonancia con <cryo>Cryo</cryo>"
+  }
+}

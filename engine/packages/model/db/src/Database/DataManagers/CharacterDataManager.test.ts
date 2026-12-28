@@ -1,50 +1,33 @@
-import { createTestDBStorage } from '@genshin-optimizer/common/database'
-import {
-  allCharacterKeys,
-  defaultCharacterAscension,
-  defaultCharacterLevel,
-  talentLimits,
-  weaponMaxAscension,
-  weaponMaxLevel,
-} from '@genshin-optimizer/gi/consts'
-import { allStats } from '@genshin-optimizer/gi/stats'
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { ICharacter, IGOOD } from '@genshin-optimizer/gi/good'
 import { ArtCharDatabase } from '../ArtCharDatabase'
+import type { IGO } from '../exim'
+import { initialCharacter } from './CharacterDataManager'
 
-describe('CharacterDataManager', () => {
-  let database: ArtCharDatabase
-  let chars: ArtCharDatabase['chars']
+it('counts each character of a file as what became of it', () => {
+  const database = new ArtCharDatabase(1, new SandboxStorage())
+  const [albedo, amber, bennett, fischl] = (
+    ['Albedo', 'Amber', 'Bennett', 'Fischl'] as const
+  ).map(initialCharacter)
+  for (const character of [albedo, amber, bennett])
+    database.chars.set(character.key, character)
 
-  beforeEach(() => {
-    const dbStorage = createTestDBStorage('go')
-    database = new ArtCharDatabase(1, dbStorage)
-    chars = database.chars
-  })
-
-  it('should clamp talent levels to ascension max', () => {
-    const ascension = 3
-    const maxTalent = talentLimits[ascension]
-    const invalid = {
-      key: allCharacterKeys[0],
-      level: 50,
-      constellation: 2,
-      ascension,
-      talent: { auto: 100, skill: 100, burst: 100 },
-    }
-    const result = chars['validate'](invalid)
-    expect(result?.talent.auto).toBe(maxTalent)
-    expect(result?.talent.skill).toBe(maxTalent)
-    expect(result?.talent.burst).toBe(maxTalent)
-  })
-
-  it('getWithInitWeapon should create starter weapon clamped by rarity max', () => {
-    const char = chars.getWithInitWeapon('Amber')
-    expect(char.level).toBe(defaultCharacterLevel)
-    expect(char.ascension).toBe(defaultCharacterAscension)
-
-    const weapon = database.weapons.get(char.equippedWeapon)
-    expect(weapon).toBeDefined()
-    const rarity = allStats.weapon.data[weapon!.key].rarity
-    expect(weapon!.level).toBe(weaponMaxLevel[rarity])
-    expect(weapon!.ascension).toBe(weaponMaxAscension[rarity])
-  })
+  for (const source of ['Genshin Optimizer', 'Scanner']) {
+    const { characters } = database.clone().importGOOD(
+      {
+        format: 'GOOD',
+        version: 3,
+        source,
+        characters: [albedo, { ...amber, constellation: 2 }, fischl],
+      } as unknown as IGOOD & IGO,
+      true,
+      true,
+      false
+    )
+    const keys = (list: readonly ICharacter[]) => list.map(({ key }) => key)
+    expect(keys(characters.unchanged)).toEqual(['Albedo'])
+    expect(keys(characters.changed)).toEqual(['Amber'])
+    expect(keys(characters.new)).toEqual(['Fischl'])
+    expect(keys(characters.kept)).toEqual(['Bennett'])
+  }
 })

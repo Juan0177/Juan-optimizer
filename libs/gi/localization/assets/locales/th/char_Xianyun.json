@@ -1,0 +1,21 @@
+{
+  "a4Cond": "Starwicker มีสแต็คการเสริมพลังเซียน",
+  "c4Heal": "การรักษาของ Mystery Millet Gourmet",
+  "wave_critDMG_": "ความแรงคริของ Driftcloud Wave",
+  "a1Cond": "Storm Pinion",
+  "c6Cond": "จำนวนครั้งที่ใช้บันไดสุราลัย",
+  "enlightened": {
+    "c2OtherAtk": "พลังโจมตีของสมาชิกไขศาสตร์ลับคนอื่น",
+    "c6DefRed": "ศัตรูถูก Driftcloud Wave โจมตี",
+    "grandAccordRes": "ฮิตของ Starwicker (ธาตุของตัวละครในสนาม)",
+    "ele": {
+      "anemo": "<anemo>ธาตุลม</anemo>",
+      "geo": "<geo>ธาตุหิน</geo>",
+      "electro": "<electro>ธาตุไฟฟ้า</electro>",
+      "hydro": "<hydro>ธาตุน้ำ</hydro>",
+      "pyro": "<pyro>ธาตุไฟ</pyro>",
+      "cryo": "<cryo>ธาตุน้ำแข็ง</cryo>",
+      "dendro": "<dendro>ธาตุไม้</dendro>"
+    }
+  }
+}

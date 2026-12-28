@@ -1,0 +1,19 @@
+{
+  "skill": {
+    "stele": "ความเสียหาย Stone Stele",
+    "resonance": "ความเสียหายสั่นพ้อง",
+    "maxStele": "จำนวน Stone Stele สูงสุด",
+    "nearShield": "ศัตรูอยู่ใกล้ <strong>Jade Shield</strong>"
+  },
+  "p1cond": "หลัง <strong>Jade Shield</strong> ได้รับความเสียหาย",
+  "c6heal": "การฟื้นฟูพลังชีวิตสูงสุด",
+  "enlightened": {
+    "empyreanDmg": "ความเสียหายการสั่นพ้องแห่งนภาสูง",
+    "empyreanHit": "ศัตรูถูก<strong>การสั่นพ้องแห่งนภาสูง</strong>โจมตี",
+    "lithicUnity": "ตัวละครในสนามมี <strong>Lithic Unity</strong> (อยู่ใกล้ Stone Stele)",
+    "c1TwoSteles": "ตัวละครที่มี <strong>Lithic Unity</strong> ได้รับผลจาก Stone Stele 2 แท่ง",
+    "empyreanMult": "ความเสียหายการสั่นพ้องแห่งนภาสูง (เทียบกับเดิม)",
+    "c6SpearDmg": "ความเสียหายหอกหินของ Splendorous Heavens",
+    "lithicUnityFor": "สำหรับ Zhongli (รวมถึงตอนอยู่นอกสนาม) และตัวละครในสนาม"
+  }
+}

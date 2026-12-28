@@ -1,0 +1,27 @@
+{
+  "paramita": {
+    "enter": "<strong>Ölüm Kelebeğinin Dansı</strong> durumunda",
+    "end": "<strong>Ölüm Kelebeğinin Dansı</strong> durumu bittikten sonra"
+  },
+  "constellation2": {
+    "applyBloodBlossom": "<strong>Kan Çiçeği</strong> etkisi uygular"
+  },
+  "constellation4": {
+    "condName": "<strong>Kan Çiçeği</strong> etkisindeki bir düşmanı yendikten sonra"
+  },
+  "constellation6": {
+    "condName": "Can %25’in altına düştükten veya ölümcül bir darbe aldıktan sonra"
+  },
+  "enlightened": {
+    "regenSingle": "Becerinin Can Yenilemesi (tek düşman)",
+    "lowHpRegenSingle": "Becerinin Düşük Can Yenilemesi (tek düşman)",
+    "a1Papilio": "<strong>Ölüm Kelebeğinin Dansı</strong> etkinken Aydınlanmış üyeler",
+    "a4Linger": "%44 bonus, Can %50’nin üzerine çıktıktan sonra da sürer",
+    "normalMult": "<strong>Ölüm Kelebeğinin Dansı</strong> sırasında Normal Saldırı Hasarı",
+    "chargedMult": "<strong>Ölüm Kelebeğinin Dansı</strong> sırasında Yüklü Saldırı Hasarı",
+    "c1Umbra": "Yüklü Saldırının tükettiği <strong>Gölge Kelebeği</strong> kademesi",
+    "c2BloodBlossom": "Düşman <strong>Kan Çiçeği</strong> etkisinde",
+    "c6Threshold": "Tetiklendiği Can",
+    "c6FatalHeal": "Ölümcül Hasarda iyileştirme (60 sn’de bir)"
+  }
+}

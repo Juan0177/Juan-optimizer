@@ -176,6 +176,16 @@ function same(a: unknown, b: unknown) {
   )
 }
 
+test('text where a number goes is refused, not run', () => {
+  const text = '0),(globalThis.textRan=true),(0' as unknown as number
+  const d = data(rng(3), [1, 1, 1, 1, 1])
+  for (const node of [constant(text), sum(dynRead('s0'), constant(text))])
+    expect(() =>
+      compileKernel(specOf([node as OptNode], 0, d, false, false))
+    ).toThrow(TypeError)
+  expect(globalThis).not.toHaveProperty('textRan')
+})
+
 describe('live statements', () => {
   test('are those an output reads, directly, through others, or from another group', () => {
     const line = (name: string, expr: string) => ({

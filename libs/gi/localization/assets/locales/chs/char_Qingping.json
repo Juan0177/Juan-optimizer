@@ -1,0 +1,18 @@
+{
+  "captureBlackDmg": "对附有黑子的敌人造成的提子伤害",
+  "stonesPerCapture": "每次提子的白子数",
+  "a1DmgCond": "知几：伤害层数",
+  "a1CritRateCond": "知几：暴击率层数",
+  "a1EnerRechCond": "知几：元素充能效率层数",
+  "a1AvgCond": "知几：落下的白子（平均）",
+  "a1Stone_other": "{{count}}枚",
+  "a4DmgInc": "元素爆发后的下一次提子：伤害提升",
+  "a4CaptureDmg": "元素爆发后的提子伤害",
+  "a4CaptureBlackDmg": "元素爆发后对附有黑子的敌人造成的提子伤害",
+  "a1MaxStacks": "知几每种增益的层数上限",
+  "grandAccordShare": "大合仪：其他启玄角色获得知几增益的此比例",
+  "c1Duration": "楸枰持续时间延长",
+  "c1Interval": "额外白子间隔",
+  "c2Cond": "当前楸枰上触发的提子次数",
+  "c2CaptureDmg": "提子伤害加成"
+}

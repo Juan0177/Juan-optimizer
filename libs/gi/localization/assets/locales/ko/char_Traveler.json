@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "임무 보너스",
+  "bonusCanned": "마신 임무 \"Ever So Close\"에서 활성화 완료·항아리 지식 사용 후",
+  "bonusSkirk1": "스커크 전설 임무의 특별 훈련 2단계 완료 후",
+  "bonusSkirk2": "스커크 전설 임무의 특별 훈련 6단계 완료 후",
+  "bonusSkirk3": "스커크 전설 임무의 특별 훈련 9단계 완료 후",
+  "lockedPassiveCond": "마신 임무 \"True Moon\" 완료 후",
+  "resonance": {
+    "anemo": "<anemo>바람 원소</anemo>와 공명",
+    "geo": "<geo>바위 원소</geo>와 공명",
+    "electro": "<electro>번개 원소</electro>와 공명",
+    "dendro": "<dendro>풀 원소</dendro>와 공명",
+    "hydro": "<hydro>물 원소</hydro>와 공명",
+    "pyro": "<pyro>불 원소</pyro>와 공명",
+    "cryo": "<cryo>얼음 원소</cryo>와 공명"
+  }
+}

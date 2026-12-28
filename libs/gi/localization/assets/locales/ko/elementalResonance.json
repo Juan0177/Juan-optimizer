@@ -1,9 +1,10 @@
 {
   "SprawlingGreenery": {
-    "cond2ele": "연소, 활성, 개화 반응 발동",
-    "cond3ele": "촉진, 발산, 만개, 발화 반응 발동"
+    "cond2ele": "<pyro>연소</pyro>, <spread>활성</spread>, <bloom>개화</bloom> 또는 <lunarbloom>달 개화</lunarbloom> 반응 발동 후",
+    "cond3ele": "<aggravate>촉진</aggravate>, <spread>발산</spread>, <hyperbloom>만개</hyperbloom> 또는 <burgeon>발화</burgeon> 반응 발동 후"
   },
   "EnduringRock": {
-    "hitCond": "보호막이 존재하는 동안 적에게 피해를 가함"
+    "baseCond": "캐릭터가 보호막의 보호를 받거나, <lunarcrystallize>달 결정</lunarcrystallize> 반응으로 생성된 달빛 조각이 주변에 있을 때",
+    "hitCond": "보호막의 보호를 받거나 <lunarcrystallize>달 결정</lunarcrystallize>으로 생성된 달빛 조각이 주변에 있을 때 적에게 피해를 준 후"
   }
 }

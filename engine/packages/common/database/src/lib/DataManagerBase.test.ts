@@ -13,7 +13,7 @@ const manager = () =>
   >(new Database(new SandboxStorage()), 'things')
 
 describe('a data manager’s cached keys, values and entries', () => {
-  it('follow a new key and a removal made without notifying (an import’s changeId)', () => {
+  it('follow a new key and a removal made without notifying', () => {
     const things = manager()
     things.set('a', { n: 1 })
     expect(things.keys).toEqual(['a'])
@@ -24,13 +24,38 @@ describe('a data manager’s cached keys, values and entries', () => {
     expect(things.values.map((x) => x.n)).toEqual([2])
     expect(things.entries.map(([k]) => k)).toEqual(['b'])
   })
+})
 
-  it('a changeId leaves only the new key', () => {
+describe('the ids of new entries', () => {
+  it('are never used again, here or in another database, and keep their order', () => {
+    const things = manager()
+    const others = manager()
+    const ids = Array.from({ length: 50 }, () => {
+      const id = things.generateKey()
+      things.set(id, { n: 1 })
+      things.remove(id)
+      return [id, others.generateKey()]
+    }).flat()
+    expect(new Set(ids).size).toBe(100)
+    expect([...ids].sort()).toEqual(ids)
+    expect(ids.filter((id) => !/^thing_[a-z][a-z0-9]{14}$/.test(id))).toEqual(
+      []
+    )
+  })
+})
+
+describe('who follows an entry', () => {
+  it('still does after it was removed and put back (Undo)', () => {
     const things = manager()
     things.set('a', { n: 1 })
-    expect(things.keys).toEqual(['a'])
-    expect(things.changeId('a', 'z')).toBe(true)
-    expect(things.keys).toEqual(['z'])
-    expect(things.get('z')?.n).toBe(1)
+    const seen: string[] = []
+    const unfollow = things.follow('a', (_, reason) => seen.push(reason))
+    things.remove('a')
+    things.set('a', { n: 1 })
+    things.set('a', { n: 2 })
+    expect(seen).toEqual(['remove', 'update', 'new', 'update'])
+    unfollow()
+    things.set('a', { n: 3 })
+    expect(seen).toHaveLength(4)
   })
 })

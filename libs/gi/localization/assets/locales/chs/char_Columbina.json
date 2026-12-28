@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "处于<strong>皎辉</strong>效果影响下",
+  "c2lunarchargedCond": "<strong>引力干涉</strong>触发月感电",
+  "c2lunarbloomCond": "<strong>引力干涉</strong>触发月绽放",
+  "c2lunarcrystallizeCond": "<strong>引力干涉</strong>触发月结晶",
+  "c4Cond": "引力干涉增益生效中",
+  "c6lunarchargedCond": "队伍中的角色在<strong>月之领域</strong>内触发<lunarcharged>月感电</lunarcharged>反应后",
+  "c6lunarbloomCond": "队伍中的角色在<strong>月之领域</strong>内触发<lunarbloom>月绽放</lunarbloom>反应后",
+  "c6lunarcrystallizeCond": "队伍中的角色在<strong>月之领域</strong>内触发<lunarcrystallize>月结晶</lunarcrystallize>反应后"
+}

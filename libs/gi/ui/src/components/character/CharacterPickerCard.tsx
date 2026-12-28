@@ -18,6 +18,7 @@ import { alpha, Box, ButtonBase, IconButton, Tooltip } from '@mui/material'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { iconAsset } from '../../util/iconAsset'
+import { levelText } from '../../util/statName'
 import { CharacterCard } from './CharacterCard'
 import { pickerNation } from './characterNation'
 
@@ -82,7 +83,7 @@ export const CharacterPickerCard = memo(function CharacterPickerCard({
   const weapon = t(`page_weapon:weaponType.${weaponType}`)
   const level =
     character &&
-    `${t('ui:levelShort')} ${getCharLevelString(character.level, character.ascension)} C${character.constellation}`
+    `${levelText(getCharLevelString(character.level, character.ascension))} C${character.constellation}`
   const selected = slot !== -1
   const disabled = full && !selected
   const details = [

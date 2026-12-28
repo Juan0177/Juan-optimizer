@@ -1,0 +1,13 @@
+{
+  "duringBurst": "<strong>Sadık Öncü</strong> durumunda",
+  "p1Dmg": "Yaban Yıldırımı Hasarı",
+  "p1StellarDmg": "Yaban Yıldırımı - Yıldız Eşi Hasarı",
+  "judication": "Hakim etkisini tetikliyor",
+  "afterBurstOrJudication": "<strong>Kutsal Ayin: Kurt Çevikliği</strong> kullandıktan veya Hakim etkisini tetikledikten sonra",
+  "burstNormalDmgInc": "Sadık Öncü Normal Saldırı Hasarı Artışı",
+  "boltDmgInc": "Yaban Yıldırımı Hasarı Artışı",
+  "boltStellarDmgInc": "Yaban Yıldırımı - Yıldız Eşi Hasarı Artışı",
+  "a1soulfarer_dmg_": "Ahir Rehberi Hasarı Bonusu",
+  "c1Cond": "Karakter <strong>Birlikte Yükseliyoruz</strong> etkisi altında",
+  "c2Cond": "<strong>Birlikte Yükseliyoruz</strong> etkisi altındayken bir düşmana Normal veya Yüklü Saldırı ile vurduktan sonra"
+}

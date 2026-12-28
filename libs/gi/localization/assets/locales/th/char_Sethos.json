@@ -1,3 +1,6 @@
 {
-  "a4Cond": "อยู่ภายใต้เอฟเฟกต์ Scorching Sandshade"
+  "shadow_dmgInc": "เพิ่มความเสียหายศรทะลวงเงา",
+  "shadow_critRate_": "อัตราคริของศรทะลวงเงา",
+  "a4Cond": "ภายใต้เอฟเฟกต์ Scorching Sandshade",
+  "c4Cond": "หลัง<strong>ศรทะลวงเงา</strong>หรือ<strong>ศรสนธยา</strong>ถูกศัตรูตั้งแต่ 2 ตัวขึ้นไป"
 }

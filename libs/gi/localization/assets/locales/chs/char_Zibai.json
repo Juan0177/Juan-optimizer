@@ -1,0 +1,10 @@
+{
+  "a1Cond": "处于<strong>太阴降</strong>效果影响下",
+  "stride_dmgInc": "灵驹飞踏额外伤害提升",
+  "stride_lunarcrystallize_dmg_": "灵驹飞踏月结晶伤害加成",
+  "shift_lunarcrystallize_mult_": "月转时隙月结晶倍率",
+  "c1Cond": "切换至<strong>月转时隙</strong>模式后的首次<strong>灵驹飞踏</strong>",
+  "c2Cond": "处于<strong>月转时隙</strong>模式下",
+  "c4Cond": "处于<strong>月涣华</strong>效果影响下",
+  "c6Cond": "消耗的<strong>时隙浮光</strong>超过70的部分"
+}

@@ -1,0 +1,12 @@
+{
+  "skillSongCond": "Dalam status <strong>Song of Ages Past</strong>",
+  "a1Cond": "Setelah menciptakan atau meledakkan Wandering Vortex",
+  "a4LeadVocalCond": "Mengonsumsi satu lapis <strong>Lead Vocal</strong>",
+  "a4ChorusCond": "Mengonsumsi satu lapis <strong>Chorus</strong>",
+  "c1Cond": "Setelah memicu efek pemulihan HP <strong>Song of Ages Past</strong>",
+  "c2Cond": "Status Two Voices in Black and White",
+  "c2VoiceCond": "Setelah <strong>Horn of Spring's Call</strong> mengenai musuh",
+  "c2VortexCond": "Setelah <strong>Horn of Spring's Call</strong> mengenai musuh dan ada Wandering Vortex di medan pertempuran atau yang baru meledak",
+  "c4HealMult_": "Pengali Pemulihan HP Song of Ages Past",
+  "c4AboveCond_other": "HP 40% atau lebih ({{count}} lapis)"
+}

@@ -1,3 +1,5 @@
 {
-  "a4CondName": "หลังจากยิง Overcharged Ball"
+  "notPyroElectroTeam": "คำแนะนำ: ตั้งทีมให้มีเฉพาะตัวละคร<pyro>ธาตุไฟ</pyro>และ<electro>ธาตุไฟฟ้า</electro>เพื่อดูเงื่อนไขและเอฟเฟกต์",
+  "a4CondName": "หลังยิง Overcharged Ball",
+  "c6CondName": "หลังได้รับการรักษาจาก Short-Range Rapid Interdiction Fire"
 }

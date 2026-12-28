@@ -196,7 +196,7 @@ export const DamageShare = memo(function DamageShare({
   return (
     <Box
       component="section"
-      aria-label={t('teamOpt.kqm.shareTitle', 'Damage share')}
+      aria-label={t('teamOpt.kqm.damageShare', 'Damage share')}
       sx={{
         height: '100%',
         display: 'flex',
@@ -210,7 +210,7 @@ export const DamageShare = memo(function DamageShare({
           'How the team’s damage splits: by who deals it, and by the element it deals (a reaction’s damage counts as its element; Stellar and Lunar damage are apart from their element’s other damage, and Stellar Swirl’s vortex detonations apart from both).'
         )}
       >
-        {t('teamOpt.kqm.shareTitle', 'Damage share')}
+        {t('teamOpt.kqm.damageShare', 'Damage share')}
       </SubsectionTitle>
       <Box
         sx={{

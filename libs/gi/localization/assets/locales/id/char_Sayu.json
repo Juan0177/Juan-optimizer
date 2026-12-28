@@ -1,10 +1,10 @@
 {
-  "burstHits": "Aktivasi Jumlah Muji-Muji Daruma",
-  "p2Heal": "Healing karakter terdekat",
-  "c1Text": "Muji-Muji Daruma akan mengabaikan batas HP dan dapat secara bersamaan menyerang musuh terdekat dan heal karakter",
-  "c2KickPressDmg_": "DMG Bonus Tekan Fuufuu Whirlwind Kick",
-  "c2KickDmg_": "DMG Bonus Fuufuu Whirlwind Kick",
-  "c2Cond": "Waktu yang dihabiskan dalam kondisi <strong>Fuufuu Windwheel</strong>",
+  "burstHits": "Jumlah Aktivasi Muji-Muji Daruma",
+  "p2Heal": "Pemulihan HP Karakter di Sekitar",
+  "c1Text": "Muji-Muji Daruma mengabaikan batas HP dan bisa sekaligus menyerang musuh serta memulihkan karakter di sekitar",
+  "c2KickPressDmg_": "Bonus DMG Fuufuu Whirlwind Kick Mode Tekan",
+  "c2KickDmg_": "Bonus DMG Fuufuu Whirlwind Kick",
+  "c2Cond": "Lama berada dalam status <strong>Fuufuu Windwheel</strong>",
   "c6DarumaDmgInc": "Peningkatan DMG Muji-Muji Daruma",
-  "c6DarumaHealInc": "Peningkatan Heal Muji-Muji Daruma"
+  "c6DarumaHealInc": "Peningkatan Pemulihan HP Muji-Muji Daruma"
 }

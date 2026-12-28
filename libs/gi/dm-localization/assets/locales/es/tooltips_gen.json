@@ -744,13 +744,13 @@
   "11420001": {
     "name": "Avenencia",
     "description": {
-      "0": "Si en el equipo hay al menos un personaje <strong>yang</strong> y uno <strong>yin</strong> al mismo tiempo, los personajes iluminados del equipo obtendrán el efecto de <strong>avenencia</strong>, el cual fortalecerá adicionalmente algunas de sus habilidades y talentos."
+      "0": "Si en el equipo hay al menos dos personajes iluminados, y entre ellos al menos uno de <strong>yang radiante</strong> y uno de <strong>yin profundo</strong>, los personajes iluminados del equipo obtendrán el efecto de <strong>avenencia</strong>, el cual fortalecerá adicionalmente algunas de sus habilidades y talentos."
     }
   },
   "11420002": {
     "name": "Gran avenencia",
     "description": {
-      "0": "Cuando un personaje <strong>yang</strong> o <strong>yin</strong> usa una Habilidad Elemental o Definitiva, si en los 8 s anteriores otro personaje con la iluminación opuesta también usó una Habilidad Elemental o Definitiva, los personajes del equipo obtendrán el efecto de <strong>gran avenencia</strong> durante 30 s, el cual fortalecerá adicionalmente algunas de sus habilidades y talentos. Este efecto solo se puede activar una vez cada 18 s."
+      "0": "Cuando un personaje de <strong>yang radiante</strong> o <strong>yin profundo</strong> usa una Habilidad Elemental o Definitiva, si en los 8 s anteriores otro personaje con la iluminación opuesta también usó una Habilidad Elemental o Definitiva, los personajes del equipo obtendrán el efecto de <strong>gran avenencia</strong> durante 30 s, el cual fortalecerá adicionalmente algunas de sus habilidades y talentos. Este efecto solo se puede activar una vez cada 18 s."
     }
   },
   "11420003": {
@@ -760,7 +760,7 @@
       "1": "<br/>",
       "2": "Los <strong>vacíos arcanos</strong> pueden transformarse en tres paisajes distintos:",
       "3": [
-        "<strong>Loto de estanque</strong>: cuando el personaje en uso del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, transformará un <strong>vacío arcano</strong> cercano en un <strong>loto de estanque</strong>. Este efecto solo puede ocurrir una vez cada 3 s.",
+        "<strong>Loto de estanque</strong>: cuando el personaje en uso del equipo golpee a un enemigo con un Ataque Normal o usando un Ataque Cargado o Descendente, transformará un <strong>vacío arcano</strong> cercano en un <strong>loto de estanque</strong>. Este efecto solo puede ocurrir una vez cada 3 s.",
         "<strong>Pabellón de montaña</strong>: cuando un personaje del equipo golpee a un enemigo con su Habilidad Elemental o Definitiva, transformará un <strong>vacío arcano</strong> cercano en un <strong>pabellón de montaña</strong>. Este efecto solo puede ocurrir una vez cada 4 s.",
         "<strong>Cítara bajo el árbol</strong>: tras usar su Habilidad Definitiva, <strong>Cuerdas de la triple serenidad</strong>, Pingmo creará cada cierto tiempo un <strong>vacío arcano</strong> que se transformará de inmediato en una <strong>cítara bajo el árbol</strong>."
       ],
@@ -779,7 +779,7 @@
   "11420005": {
     "name": "Purificación",
     "description": {
-      "0": "Cuando un personaje en uso que esté bajo los efectos de <strong>purificación</strong> golpee a un enemigo con un Ataque Normal, Cargado o Descendente, o cuando un personaje que esté en el equipo pero no en uso golpee a un enemigo con su Habilidad Elemental o Definitiva, se consumirá una carga de <strong>purificación</strong> y el daño infligido aumentará en función del ATQ actual de Pingmo. El efecto de <strong>purificación</strong> dura 20 s y puede acumularse hasta 5 veces. Al infligir daño a varios enemigos a la vez con un golpe, se consumirán cargas según el número de enemigos golpeados. Las cargas de los personajes del equipo que estén bajo los efectos de <strong>purificación</strong> se calculan de manera independiente."
+      "0": "Cuando un personaje en uso que esté bajo los efectos de <strong>purificación</strong> golpee a un enemigo con un Ataque Normal o usando un Ataque Cargado o Descendente, o cuando un personaje que esté en el equipo pero no en uso golpee a un enemigo con su Habilidad Elemental o Definitiva, se consumirá una carga de <strong>purificación</strong> y el daño infligido aumentará en función del ATQ actual de Pingmo. El efecto de <strong>purificación</strong> dura 20 s y puede acumularse hasta 5 veces. Al infligir daño a varios enemigos a la vez con un golpe, se consumirán cargas según el número de enemigos golpeados. Las cargas de los personajes del equipo que estén bajo los efectos de <strong>purificación</strong> se calculan de manera independiente. El aumento de daño de <strong>purificación</strong> utiliza como máximo 2500 pts. del ATQ de Pingmo."
     }
   },
   "11440001": {

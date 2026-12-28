@@ -1,7 +1,7 @@
 {
-  "inFieldAndTakeDmg": "Após um personagem levar dano dentro do campo da Espada Incinerante",
-  "field_dmg_": "Bônus de Dano do campo",
+  "inFieldAndTakeDmg": "Após um personagem ativo levar Dano dentro do campo da Prisão Flamejante",
+  "field_dmg_": "Bônus de Dano da Prisão Flamejante",
   "initialHeal": "Cura Inicial",
-  "dotHeal": "Cura Contínua",
+  "dotHeal": "Cura Adicional",
   "critHitDuringBurst": "Após um Golpe do Rugido infligir Dano Crítico"
 }

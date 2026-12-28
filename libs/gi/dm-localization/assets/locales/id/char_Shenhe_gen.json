@@ -134,8 +134,8 @@
     "upgradedDescription": {
       "0": "Setelah Shenhe melancarkan <strong>Spring Spirit Summoning</strong>, anggota party di sekitar akan mendapatkan efek berikut:",
       "1": [
-        "Mode Tekan: Meningkatkan 15% DMG Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, dan Elemental Burst selama 10 detik.",
-        "Mode Tahan: Meningkatkan 15% DMG Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, dan Elemental Burst selama 15 detik."
+        "Mode Tekan: Meningkatkan 35% DMG Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, dan Elemental Burst selama 10 detik.",
+        "Mode Tahan: Meningkatkan 35% DMG Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, dan Elemental Burst selama 15 detik."
       ]
     }
   },
@@ -150,8 +150,8 @@
     "description": {
       "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Memilin Tali</strong>, Shenhe akan menjadi Karakter <strong>Tercerahkan: Profound Yin</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, atau Elemental Burst Karakter Tercerahkan mengakibatkan <hydro>Hydro DMG</hydro> terhadap musuh, kuota terpicunya Icy Quill juga akan dikonsumsi untuk meningkatkan DMG.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: ATK Shenhe meningkat 30%."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, atau Elemental Burst Karakter Tercerahkan mengakibatkan <hydro>Hydro DMG</hydro> terhadap musuh, jumlah penggunaan Icy Quill juga akan terkonsumsi untuk meningkatkan DMG serangannya.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: ATK Shenhe meningkat 50%."
     }
   },
   "constellation1": {
@@ -170,8 +170,8 @@
       "0": "Durasi <strong>Divine Maiden's Deliverance</strong> diperpanjang 6 detik. CRIT DMG dari <cryo>Cryo DMG</cryo> untuk Karakter aktif yang berada di dalam area meningkat 15%."
     },
     "upgradedDescription": {
-      "0": "Durasi Elemental Burst <strong>Divine Maiden's Deliverance</strong> diperpanjang 6 detik. CRIT DMG Cryo DMG Karakter aktif di dalam area Talisman Spirit meningkat 15%.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Talenta Ascension \"Spirit Communion Seal\" diperkuat: Setelah melancarkan Elemental Skill <strong>Spring Spirit Summoning</strong>, DMG Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, dan Elemental Burst seluruh Karakter dalam party di sekitar meningkat 60%. Efek ini berlangsung selama 10/15 detik saat skill ditekan/ditahan."
+      "0": "Durasi Elemental Burst <strong>Divine Maiden's Deliverance</strong> diperpanjang 6 detik. CRIT DMG dari <cryo>Cryo DMG</cryo> Karakter aktif di dalam area Talisman Spirit meningkat 15%.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Talenta Ascension \"Spirit Communion Seal\" diperkuat: Setelah melancarkan Elemental Skill <strong>Spring Spirit Summoning</strong>, DMG Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, dan Elemental Burst seluruh Karakter dalam party di sekitar meningkat 80%. Efek ini berlangsung selama 10/15 detik saat skill ditekan/ditahan."
     }
   },
   "constellation3": {
@@ -210,6 +210,10 @@
     "name": "Mystical Abandon",
     "description": {
       "0": "Saat Karakter memicu efek <strong>Icy Quill</strong> melalui DMG Normal Attack dan Charged Attack, jumlah lapisan Icy Quill tidak akan berkurang."
+    },
+    "upgradedDescription": {
+      "0": "Setelah Elemental Skill <strong>Spring Spirit Summoning</strong> ditekan/ditahan, seluruh Karakter dalam party di sekitar akan memperoleh efek <strong>Formless Grace</strong> selama 10/15 detik: Baik memiliki Icy Quill maupun tidak, Normal Attack dan Charged Attack dapat memicu efek Icy Quill tanpa mengurangi jumlah pemicuan efeknya.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat memicu efek Icy Quill, CRIT DMG serangan tersebut juga meningkat 80%."
     }
   }
 }

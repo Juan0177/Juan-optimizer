@@ -1,8 +1,8 @@
 {
   "passive1": {
-    "cond": "<strong>공련, 시작♪</strong>의 노래의 고리안에 있을시"
+    "cond": "<strong>공연, 시작♪</strong>의 멜로디 범위 안에 있을 때"
   },
   "constellation2": {
-    "cond": "<strong>공련, 시작♪</strong> 지속중"
+    "cond": "<strong>공연, 시작♪</strong> 지속 중"
   }
 }

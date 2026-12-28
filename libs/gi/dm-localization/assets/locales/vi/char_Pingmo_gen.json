@@ -1,8 +1,8 @@
 {
   "name": "Pingmo",
-  "title": "",
+  "title": "Ánh Trăng Tỏ Lòng",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Cung Cam Lộ Bình",
   "auto": {
     "name": "Hư Âm Bước Tẩy Trần",
     "fields": {
@@ -59,9 +59,9 @@
       "1": "Thời Gian Duy Trì Khu Vực Tạo Cảnh",
       "2": "Tăng ST Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp",
       "3": "Tăng sát thương Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ ngoài sân",
-      "4": "Giới hạn Tấn Công Tẩy Trần sử dụng",
-      "5": "Khoảng cách tạo Nguyên Hư",
-      "6": "CD",
+      "4": "Khoảng cách tạo Nguyên Hư",
+      "5": "CD",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -132,7 +132,7 @@
     }
   },
   "lockedPassive": {
-    "name": "Khải Huyền - Phù Văn Tránh Hung",
+    "name": "Khải Huyền - Trực Phù Tị Hung",
     "description": {
       "0": "Sau khi hoàn thành nhiệm vụ Khải Huyền Bí Lục - Đuổi Sóng, Pingmo sẽ đồng thời được xem là nhân vật <strong>Hiển Dương</strong> và <strong>Động Âm</strong>.",
       "1": "<br/>",
@@ -143,7 +143,7 @@
   "constellation1": {
     "name": "Lãng Tích Phù Trần Bộ Thiên Ca",
     "description": {
-      "0": "Giới hạn hiệu quả tăng sát thương của <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong> tăng đến 3000 điểm.",
+      "0": "Giới hạn Tấn Công được tận dụng tăng sát thương của <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong> tăng đến 3000 điểm.",
       "1": "Ngoài ra, khi hiện hóa <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Nguyên Hư</tooltip></strong>, sẽ còn tăng 10% Tấn Công của Pingmo trong 6s. Hiệu quả này tối đa cộng dồn 3 tầng, mỗi loại cảnh sắc được hiện hóa sẽ chỉ giúp Pingmo nhận được một tầng.",
       "2": "Sau khi mở khóa Thiên Phú Đột Phá <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>Ngự Cảnh Chiếu Chín Góc</tooltip></strong>, hiệu ứng <strong>Tồn Phục Chân Cảnh</strong> sẽ còn giúp bản thân Pingmo tăng thêm 20% Tấn Công."
     }
@@ -151,8 +151,8 @@
   "constellation2": {
     "name": "Ngưng Thần Tồn Tư Việt Linh Hà",
     "description": {
-      "0": "Hiệu quả tăng sát thương của <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong> đổi thành 150% mức gốc.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi Pingmo nhận <strong>Tẩy Trần</strong>, cũng sẽ ban cho tất cả nhân vật khác trong đội (không chỉ riêng nhân vật Khải Huyền) số tầng <strong>Tẩy Trần</strong> tương đương."
+      "0": "Hiệu quả tăng sát thương của <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong> đổi thành 160% mức gốc.",
+      "1": "Ngoài ra, hiệu quả của thiên phú bổ sung <tooltip ns=char_Pingmo_gen baseKey18=lockedPassive><strong>Khải Huyền - Trực Phù Tị Hung</strong></tooltip> được tăng cường: tất cả hiệu quả ban cho nhân vật Khải Huyền sẽ có hiệu lực với tất cả nhân vật trong đội."
     }
   },
   "constellation3": {
@@ -178,7 +178,7 @@
   "constellation6": {
     "name": "Úc Nghi Kết Lân Chiếu Cổ Kim",
     "description": {
-      "0": "Trong 3s sau khi nhân vật trong đội nhận <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong>, Sát Thương Bạo Kích tăng 100%. Trong 8s sau khi thi triển Kỹ Năng Nộ <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cầm Tâm Tam Điệp</tooltip></strong>, Pingmo sẽ nhận <hydro>gán ấn Nguyên Tố Thủy</hydro>, đồng thời tăng sát thương Tấn Công Thường gây ra cho kẻ địch, mức tăng tương đương 360% Tấn Công của Pingmo. Sau khi Pingmo dùng Tấn Công Thường để gây 7 lần sát thương lên kẻ địch, hiệu quả này sẽ bị xóa."
+      "0": "Trong 3s sau khi nhân vật trong đội nhận <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Tẩy Trần</tooltip></strong>, Sát Thương Bạo Kích tăng 100%. Trong 8s sau khi thi triển Kỹ Năng Nộ <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cầm Tâm Tam Điệp</tooltip></strong>, Pingmo sẽ nhận <hydro>gán ấn Nguyên Tố Thủy</hydro>, đồng thời tăng sát thương Tấn Công Thường gây ra cho kẻ địch, mức tăng tương đương 500% Tấn Công của Pingmo. Sau khi Pingmo dùng Tấn Công Thường để gây 7 lần sát thương lên kẻ địch, hiệu quả này sẽ bị xóa."
     }
   }
 }

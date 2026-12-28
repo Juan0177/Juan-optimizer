@@ -201,7 +201,7 @@
     },
     "upgradedDescription": {
       "0": "Using the Elemental Skill <strong>Lemniscatic Wind Cycling</strong> increases the DMG of subsequent uses of Lemniscatic Wind Cycling by 15%; this effect lasts for 7s, and has a maximum of 3 stacks. Gaining a new stack refreshes the effect's duration.",
-      "1": "Additionally, the Elemental Skill <strong>Lemniscatic Wind Cycling</strong> deals 150% of its original DMG."
+      "1": "Additionally, the Elemental Skill <strong>Lemniscatic Wind Cycling</strong> deals 180% of its original DMG."
     }
   },
   "passive3": {
@@ -227,8 +227,9 @@
       "0": "Increases <strong>Lemniscatic Wind Cycling</strong>'s charges by 1."
     },
     "upgradedDescription": {
-      "0": "The Elemental Skill <strong>Lemniscatic Wind Cycling</strong> gains 1 usage.",
-      "1": "Additionally, Xiao will also restore 30 Energy when consuming <strong>Feathered Fight</strong> stacks from the enhanced Talent <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Enlightenment: Lazuli</strong></tooltip>. This effect can be triggered once every 15s."
+      "0": "The Elemental Skill <strong>Lemniscatic Wind Cycling</strong> gains 1 additional charge.",
+      "1": "Additionally, Xiao will also restore 30 Energy when consuming <strong>Feathered Fight</strong> stacks from the enhanced Talent <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Enlightenment: Lazuli</strong></tooltip>. This effect can be triggered once every 15s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When Xiao gains <strong>Feathered Fight</strong>, Xiao's ATK is increased by 50% for 10s."
     }
   },
   "constellation2": {
@@ -238,7 +239,7 @@
     },
     "upgradedDescription": {
       "0": "When in the party and not on the field, Xiao's Energy Recharge is increased by 25%.",
-      "1": "When on the field, Xiao will gain 25% CRIT DMG for 15s every time he takes DMG. Max 3 stacks."
+      "1": "When on the field, Xiao will gain 40% CRIT DMG for 15s every time he loses HP. Max 3 stacks."
     }
   },
   "constellation3": {
@@ -273,7 +274,7 @@
     "upgradedDescription": {
       "0": "While under the effects of <strong>Bane of All Evil</strong>, hitting at least 2 opponents with Xiao's Plunging Attack or upon triggering the consumption of <strong>Feathered Fight</strong> from his enhanced Talent <strong>Enlightenment: Lazuli</strong> will immediately grant him 1 charge of <strong>Lemniscatic Wind Cycling</strong>, and for the next 1s, he may use Lemniscatic Wind Cycling while ignoring its CD.",
       "1": "<br/>",
-      "2": "Additionally, the enhanced Talent <strong>Enlightenment: Lazuli</strong> is further enhanced: Plunging Attack ground impacts will consume all <strong>Feathered Fight</strong> stacks upon hitting an opponent instead. Each stack consumed will deal an additional 180% of ATK as <anemo>AoE Anemo DMG</anemo>."
+      "2": "Additionally, the enhanced Talent <strong>Enlightenment: Lazuli</strong> is further enhanced: Plunging Attack ground impacts will consume all <strong>Feathered Fight</strong> stacks upon hitting an opponent instead. Each stack consumed will deal an additional 250% of ATK as <anemo>AoE Anemo DMG</anemo>."
     }
   }
 }

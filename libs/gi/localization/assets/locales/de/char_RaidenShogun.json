@@ -1,13 +1,20 @@
 {
   "skill": {
-    "eye": "Unheilvolles Auge der Blitzstrafe aktiv",
+    "eye": "„Unheilvolles Auge der Blitzstrafe“ aktiv",
     "partyCost": "Energiekosten"
   },
   "burst": {
+    "active": "Im Zustand <strong>Musou Isshin</strong>",
+    "burstDmg": "SCH von Musou no Hitotachi",
     "resolves": "Stapelungen von Entschlusskraft",
-    "burstDmg": "Musou no Hitotachi-SCH"
+    "resolveInitial_": "<electro>SCH-Bonus-Skalierung von Musou no Hitotachi</electro>",
+    "resolveInfused_": "<electro>SCH-Bonus-Skalierung von Musou Isshin</electro>"
   },
   "a4": {
+    "enerRest": "Zusätzliche Energie-Wiederherstellung von <strong>Musou Isshin</strong>",
     "eleDMG": "Elektro-SCH-Bonus"
+  },
+  "c4": {
+    "expires": "Nach dem Ende des Zustands <strong>Musou Isshin</strong>"
   }
 }

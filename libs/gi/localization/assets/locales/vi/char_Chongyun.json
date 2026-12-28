@@ -1,8 +1,12 @@
 {
   "infusion": "Đính kèm nguyên tố Băng cho Kiếm Đơn, Trọng Kiếm và Vũ Khí Cán Dài",
-  "passive2": "Sát thương của Linh Đao gọi thêm",
-  "asc4Cond": "Địch đã chịu đòn của Truy Băng Kiếm Quyết",
+  "passive2": "Sát thương Linh Đao được triệu hồi",
+  "asc4Cond": "Kẻ địch đã chịu đòn của Truy Băng Kiếm Quyết",
   "constellation1": "Sát thương của Đao Băng",
-  "constellation6": "Địch có phần trăm HP hiện tại thấp hơn Chongyun",
-  "blades": "Số linh kiếm triệu hồi"
+  "constellation6": "Kẻ địch có phần trăm HP còn lại thấp hơn",
+  "blades": "Số Linh Đao đã triệu hồi",
+  "enlightened": {
+    "bladeDmg": "Sát thương Linh Đao hợp sức tấn công",
+    "c6AfterCast": "Sau khi dùng <strong>Linh Đao - Sương Bạc Trùng Điệp</strong> hoặc <strong>Linh Đao - Vân Khai Tinh Lạc</strong>"
+  }
 }

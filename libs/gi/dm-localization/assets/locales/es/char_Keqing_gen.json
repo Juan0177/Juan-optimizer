@@ -155,12 +155,12 @@
   "lockedPassive": {
     "name": "Iluminación: Alba de jade",
     "description": {
-      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Pisando la tierra»</strong>, Keching se convertirá en un <strong>personaje iluminado: yang</strong>",
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Pisando la tierra»</strong>, Keching se convertirá en un <strong>personaje iluminado: yang radiante</strong>",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
       "3": "Al golpear con la cuña relámpago de la Habilidad Elemental <strong>Retorno estelar</strong> a un enemigo, se le aplicará al mismo una <strong>marca del trueno</strong> durante 10 s. Al golpear a un enemigo con el último ataque de su Habilidad Definitiva, <strong>Paseo celestial</strong>, si el enemigo está afectado por la marca del trueno, Keching realizará contra el mismo un <strong>tajo estelar del favor enigmático</strong>, que inflige un 280% de su ATQ como <electro>Daño Electro</electro>. Esto se considerará daño de Habilidad Elemental. Si el enemigo no está afectado por una marca del trueno, se le aplicará dicho efecto al mismo.",
       "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
-      "5": "Los Ataques Normales y Ataques Cargados de Keching infligen un 115% del daño original. Además, la Habilidad Elemental y la Habilidad Definitiva infligen un 125% del daño original."
+      "5": "Los Ataques Normales y Ataques Cargados de Keching infligen un 150% del daño original. Además, la Habilidad Elemental y la Habilidad Definitiva infligen un 125% del daño original."
     }
   },
   "constellation1": {
@@ -170,7 +170,7 @@
     },
     "upgradedDescription": {
       "0": "Usar de nuevo la Habilidad Elemental, <strong>Retorno estelar</strong>, mientras está presente una cuña relámpago hace que Keching inflija un 50% de su ATQ como <electro>Daño Electro en el AdE</electro> en el punto de inicio y de reaparición.",
-      "1": "Tras aplicar una <strong>marca del trueno</strong> contra un enemigo, Keching obtiene un 15% de <electro>Bono de Daño Electro</electro> durante 10 s."
+      "1": "Tras aplicar una <strong>marca del trueno</strong> contra un enemigo, Keching obtiene un 30% de <electro>Bono de Daño Electro</electro> durante 10 s."
     }
   },
   "constellation2": {
@@ -200,7 +200,7 @@
       "0": "Cuando Keching causa una <electro>Reacción Elemental Electro</electro>, su ATQ aumenta en un 25% durante 10 s.",
       "1": "Cuando un personaje en tu equipo pero no en uso golpee a un enemigo afectado por una <strong>marca del trueno</strong>, el daño infligido por los Ataques Normales y Cargados de Keching aumentará en un 20% durante 10 s.",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "3": "Aumenta en un 20% el daño de la Habilidad Elemental y la Habilidad Definitiva de todos los personajes iluminados del equipo."
+      "3": "Cuando un personaje que esté en tu equipo pero no en uso golpee a un enemigo afectado por la <strong>marca del trueno</strong>, el daño de la Habilidad Elemental y la Habilidad Definitiva de todos los personajes iluminados del equipo aumentará en un 20% durante 10 s."
     }
   },
   "constellation5": {
@@ -217,7 +217,7 @@
       "1": "Los efectos activados por Ataques Normales, Ataques Cargados, Habilidades Elementales y Habilidades Definitivas serán independientes unos de otros."
     },
     "upgradedDescription": {
-      "0": "Al realizar un Ataque Normal, un Ataque Cargado, una Habilidad Elemental o una Habilidad Definitiva, Keching obtiene un 6% de <electro>Bono de Daño Electro</electro> y un 6% de Daño CRIT durante 8 s.",
+      "0": "Al realizar un Ataque Normal, un Ataque Cargado, una Habilidad Elemental o una Habilidad Definitiva, Keching obtiene un 6% de <electro>Bono de Daño Electro</electro> y un 12% de Daño CRIT durante 8 s.",
       "1": "Los efectos activados por Ataques Normales, Ataques Cargados, Habilidades Elementales y Habilidades Definitivas serán independientes unos de otros."
     }
   }

@@ -1475,8 +1475,7 @@
         "ready": "Only when ready: left out, not waited for",
         "entry": "Swap in only: the member's swap-in effect (a name alone mid-rotation is the same)",
         "notes": "Ignored · the first one is played",
-        "loop": "End with the first member: where the rotation loops",
-        "credit": "Automatic entry skills are included; actions not modelled are listed in the notes. Frame data: gcsim and kqmsim (AGPLv3)."
+        "loop": "End with the first member: where the rotation loops"
       }
     },
     "timeline": {

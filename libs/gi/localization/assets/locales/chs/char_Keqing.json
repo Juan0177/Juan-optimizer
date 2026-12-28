@@ -1,4 +1,12 @@
 {
-  "c1DMG": "雷厉（一命）伤害",
-  "recast": "再次施放<strong>星斗归位</strong>后"
+  "c1DMG": "雷厉伤害",
+  "recast": "再次施放<strong>星斗归位</strong>后",
+  "enlightened": {
+    "thunderbrand": "雷痕持续时间（来自雷楔）",
+    "starslashDmg": "玄恩星斩伤害",
+    "autoMult": "普通攻击与重击伤害（占原本的比例）",
+    "skillBurstMult": "元素战技与元素爆发伤害（占原本的比例）",
+    "c1Thunderbrand": "施加<strong>雷痕</strong>后",
+    "c4Thunderbrand": "后台角色命中处于<strong>雷痕</strong>影响下的敌人"
+  }
 }

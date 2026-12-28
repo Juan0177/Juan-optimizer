@@ -1,8 +1,8 @@
 {
-  "withMirrors": "En possession de miroirs à lumière ciselée",
-  "debateStacks": "Après avoir généré des miroirs à lumière de ciseau",
-  "mirrorsConsumed": "Miroirs consommés après avoir déclenché <strong>Particular Field : Entraves des phénomènes</strong>",
-  "projectionAttack_dmg_": "Attaque par projection Bonus DMG",
-  "excessMirror": "Après avoir généré un Chisel-Light Mirror lorsque leur montant a atteint sa limite",
-  "projectionDmg": "Attaque par projection DMG"
+  "withMirrors": "En possession de miroirs de diffraction",
+  "debateStacks": "Après avoir généré des miroirs de diffraction",
+  "mirrorsConsumed": "Miroirs consommés après <strong>Champ particulier : Liens de phénomène</strong>",
+  "projectionDmg": "DGT d’attaque de rayonnement",
+  "projectionAttack_dmg_": "Bonus de DGT d’attaque de rayonnement",
+  "excessMirror": "Après avoir généré un miroir de diffraction alors que leur nombre est au maximum"
 }

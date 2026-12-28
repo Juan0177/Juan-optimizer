@@ -1,0 +1,8 @@
+{
+  "burstCond": "สแต็ค Frostglow ที่ใช้ไป",
+  "a1Cond": "เมื่อ<strong>ดาวยะเยือก</strong>อยู่ในสนาม",
+  "caDmg": "ชาร์จโจมตี: ความเสียหาย Freezing Ice",
+  "caScDmg": "ชาร์จโจมตี: ความเสียหายนำไฟฟ้าดาราของ Freezing Ice",
+  "caSsDmg": "ชาร์จโจมตี: ความเสียหายกระจายดาราของ Freezing Ice",
+  "c2CrystalCond": "หลังผลึกน้ำแข็งโจมตีถูกศัตรู"
+}

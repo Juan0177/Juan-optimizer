@@ -1,8 +1,11 @@
 {
-  "quill": "Pluma glacial",
-  "c4": "Carga de Mantra de la escarcha",
-  "pressQuota": "Cargas al pulsar una vez",
-  "holdQuota": "Cargas al mantener pulsado",
-  "pressDuration": "Duración al pulsar una vez",
-  "holdDuration": "Duración al mantener pulsado"
+  "quill": "La pluma glacial está activa",
+  "c4": "Mantra de la escarcha consumido",
+  "pressQuota": "Límite de activaciones (pulsar)",
+  "holdQuota": "Límite de activaciones (mantener)",
+  "pressDuration": "Duración (pulsar)",
+  "holdDuration": "Duración (mantener)",
+  "enlightened": {
+    "quillHydro": "El <hydro>Daño Hydro</hydro> de los miembros iluminados también activa la <strong>pluma glacial</strong> (y gasta sus usos)"
+  }
 }

@@ -38,12 +38,11 @@ import {
   substatTypeKeys,
   validateWeaponLevelAsc,
 } from '@genshin-optimizer/gi/consts'
-import type { IGOOD } from '@genshin-optimizer/gi/good'
 import { coreStats, getCharWeaponType } from '@genshin-optimizer/gi/stats'
 import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
-import type { IGO, ImportResult } from '../exim'
+import type { ImportResult } from '../exim'
 import { cachedArtifact, type ICachedArtifact } from './ArtifactDataManager'
 import { sortEntriesBySrcTeamCharId } from './buildUtil'
 import {
@@ -319,24 +318,8 @@ export class BuildTcDataManager extends DataManager<
     if (!this.set(id, data)) return ''
     return id
   }
-  override importGOOD(good: IGOOD & IGO, result: ImportResult): void {
-    result.buildTcs.beforeImport = this.entries.length
-    const buildTcs = good[this.dataKey]
-    if (buildTcs && Array.isArray(buildTcs)) {
-      result.buildTcs.import = buildTcs.length
-    }
-    super.importGOOD(good, result)
-  }
-  override async importGOODAsync(
-    good: IGOOD & IGO,
-    result: ImportResult,
-    onStep?: (done: number, total: number) => Promise<void> | void
-  ): Promise<void> {
-    result.buildTcs.beforeImport = this.entries.length
-    const buildTcs = good[this.dataKey]
-    if (buildTcs && Array.isArray(buildTcs))
-      result.buildTcs.import = buildTcs.length
-    await super.importGOODAsync(good, result, onStep)
+  protected override importCounter(result: ImportResult) {
+    return result.buildTcs
   }
 }
 

@@ -1,7 +1,7 @@
 {
-  "burst": "Lễ Phục Nghi Thức",
-  "c2": "HP nhân vật bằng hoặc thấp hơn 50%",
-  "c6": "Sau khi tấn công thường và trọng kích trị liệu cho nhân vật có HP trên 80%",
+  "burst": "Đang mặc Lễ Phục Nghi Thức",
+  "c2": "Nhân vật có HP từ 50% trở xuống",
   "c2SkillHeal": "Tăng trị liệu <strong>Lời Thề Kurage</strong>",
-  "c2BurstHeal": "Tăng trị liệu <strong>Nghi Lễ Nereid</strong>"
+  "c2BurstHeal": "Tăng trị liệu <strong>Nghi Lễ Nereid</strong>",
+  "c6": "Sau khi Tấn Công Thường và Trọng Kích trị liệu cho nhân vật có HP từ 80% trở lên"
 }

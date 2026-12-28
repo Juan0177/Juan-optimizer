@@ -5,7 +5,7 @@
     "cryoCondName": "<strong>Hanega - Hùng Ca Gió Thoảng</strong> tiếp xúc với <cryo>nguyên tố Băng</cryo>"
   },
   "p2Dmg": "Sát thương mũi tên gió",
-  "c1BonusKey": "Lượng tăng bội số sát thương của mũi tên gió",
-  "c2CondName": "Cách biệt giữa Ngự Không Lực tối đa và hiện tại",
-  "c6Key": "Bội số Lời Chúc - Màn Sương Nghiêng Gió Rừng"
+  "c1BonusKey": "Hệ số tăng sát thương mũi tên gió",
+  "c2CondName": "Chênh lệch giữa Ngự Không Lực tối đa và hiện tại",
+  "c6Key": "Hệ số Lời Chúc - Màn Sương Nghiêng Gió Rừng"
 }

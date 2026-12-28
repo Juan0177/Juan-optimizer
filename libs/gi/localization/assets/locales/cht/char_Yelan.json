@@ -1,11 +1,19 @@
 {
   "c2": {
-    "dmg": "Taking All Comers DMG"
+    "dmg": "「入彀者，多多益善」傷害"
   },
   "c4": {
-    "condName": "Number of opponents marked by Lifeline"
+    "condName": "被絡命絲標記的敵人"
   },
   "c6": {
-    "dmg": "Mastermind Breakthrough Barb DMG"
+    "dmg": "「運籌帷幄」破局矢傷害"
+  },
+  "enlightened": {
+    "a4OffField": "後臺成員的傷害加成",
+    "exquisiteBarb": "玲瓏破局矢傷害",
+    "barbDmg": "破局矢／玲瓏破局矢傷害加成",
+    "c2A4Stacks": "破局矢／玲瓏破局矢命中次數",
+    "c2A4Dmg": "妙轉隨心加成與上限提升",
+    "c6CritDMG": "破局矢／玲瓏破局矢暴擊傷害"
   }
 }

@@ -15,6 +15,7 @@
     "grandAccordEnergy": "Energia ripristinata (una volta per combattimento)",
     "c1Energy": "Energia ripristinata consumando Lotta piumata",
     "c2Cond": "Colpi subiti in campo",
-    "c6FeatheredDmg": "DAN extra di Lotta piumata (per accumulo consumato)"
+    "c6FeatheredDmg": "DAN extra di Lotta piumata (per accumulo consumato)",
+    "c1Feathered": "Dopo aver ottenuto <strong>Lotta piumata</strong>"
   }
 }

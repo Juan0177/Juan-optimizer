@@ -3,6 +3,7 @@ import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { CharacterSingleSelectionModal } from '@genshin-optimizer/gi/ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import {
   Box,
@@ -93,6 +94,7 @@ export function NewVersionDialog({
   onCreate: (version: NewVersion) => boolean
 }) {
   const { t, i18n } = useTranslation('page_team')
+  useCounted('variants', !edit)
   const { gender } = useDBMeta()
   const database = useDatabase()
   const rootKqm = database.teams.get(teamId)?.teamOpt?.kqm

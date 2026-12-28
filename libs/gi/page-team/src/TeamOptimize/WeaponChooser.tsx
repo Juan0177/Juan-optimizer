@@ -75,6 +75,7 @@ import {
   WeaponName,
   WeaponSelectionModal,
 } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import AddIcon from '@mui/icons-material/Add'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import BoltIcon from '@mui/icons-material/Bolt'
@@ -3177,6 +3178,7 @@ function AddWeaponButton({
             onSelect={(key) => {
               setPicking(false)
               setEditing(database.weapons.new(initialWeapon(key)))
+              countUse('add-weapon')
             }}
           />
         </Suspense>

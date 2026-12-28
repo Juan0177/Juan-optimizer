@@ -1,6 +1,12 @@
 {
-  "a1CondName": "Membawa Explosive Spark",
-  "a1CondName2": "Charged Attack Berikutnya tidak mengkonsumsi Stamina",
+  "boomDmg": "DMG Boom-Boom Strike",
+  "boomStam": "Konsumsi Stamina Boom-Boom Strike",
+  "boom_dmg_": "Bonus DMG Boom-Boom Strike",
+  "boom_mult_": "Pengali Boom-Boom Strike",
+  "lockedCond": "Boom Badge yang dimiliki",
+  "c1Cond": "Setelah memanggil spark",
   "c2CondName": "Musuh terkena ranjau <strong>Jumpty Dumpty</strong>",
-  "c6CondName": "Setelah Sparks 'n' Splash digunakan"
+  "c6CondName": "Setelah melancarkan Sparks 'n' Splash",
+  "a1CondName": "Memiliki Explosive Spark",
+  "a1CondName2": "Charged Attack berikutnya tidak mengonsumsi Stamina"
 }

@@ -1,4 +1,12 @@
 {
   "c1DMG": "계뢰 피해",
-  "recast": "<strong>성신 회귀</strong> 재사용시"
+  "recast": "<strong>성신 회귀</strong> 재사용 후",
+  "enlightened": {
+    "thunderbrand": "번개 표식 지속 시간(뇌설로 부여)",
+    "starslashDmg": "신비한 별빛 참격 피해",
+    "autoMult": "일반 공격 및 강공격 피해(기존 대비)",
+    "skillBurstMult": "원소전투 스킬 및 원소폭발 피해(기존 대비)",
+    "c1Thunderbrand": "<strong>번개 표식</strong> 부여 후",
+    "c4Thunderbrand": "대기 상태 캐릭터가 <strong>번개 표식</strong>의 영향을 받은 적에게 명중"
+  }
 }

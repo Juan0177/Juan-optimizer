@@ -1,0 +1,10 @@
+{
+  "a1Cond": "<strong>달빛 강림</strong> 효과 보유 시",
+  "stride_dmgInc": "백마 돌격 추가 피해 증가",
+  "stride_lunarcrystallize_dmg_": "백마 돌격 달 결정 피해 보너스",
+  "shift_lunarcrystallize_mult_": "세월의 틈새 달 결정 계수",
+  "c1Cond": "<strong>세월의 틈새</strong> 모드로 전환 후 첫 번째 <strong>백마 돌격</strong>",
+  "c2Cond": "<strong>세월의 틈새</strong> 모드일 때",
+  "c4Cond": "<strong>월화</strong> 효과 보유 시",
+  "c6Cond": "70을 초과해 소모한 <strong>시간의 빛</strong>"
+}

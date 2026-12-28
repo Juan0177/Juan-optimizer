@@ -16,12 +16,8 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { teamRotationScope } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useSyncExternalStore,
-} from 'react'
+import { createContext, startTransition, useCallback, useContext } from 'react'
+import { useFollowed } from '../TeamOptimize/useFollowed'
 import {
   damageInputsKey,
   inventoryRequirementsKey,
@@ -152,7 +148,10 @@ class UsefulStats {
       if (JSON.stringify(this.shown.get(id)) === JSON.stringify(useful))
         continue
       this.keep(this.shown, id, useful)
-      for (const onChange of [...readers]) onChange()
+      // (it comes on its own, a member at a time: a page being drawn meanwhile isn't begun again)
+      startTransition(() => {
+        for (const onChange of [...readers]) onChange()
+      })
     }
   }
 
@@ -249,7 +248,6 @@ function storeOf(database: ArtCharDatabase, teamId: string) {
 /** A rotation is being played for the team shown, which has none: `useAssumedRotation` */
 export const AssumingRotation = createContext(false)
 
-const none = () => () => {}
 /**
  * The substats that count for a member with the gear it has, or with `gear`. Undefined until they
  * are known (or never, without `wanted`), null without a rotation or a target to count them for.
@@ -264,12 +262,11 @@ export function useUsefulStats(
   const id = gear ? gearId(characterKey, gear) : characterKey
   // biome-ignore lint/correctness/useExhaustiveDependencies: `id` says what `gear` holds
   const read = useCallback(
-    (onChange: () => void) => store.read(id, characterKey, gear, onChange),
-    [store, id]
+    (onChange: () => void) =>
+      wanted ? store.read(id, characterKey, gear, onChange) : () => {},
+    [store, id, wanted]
   )
-  const useful = useSyncExternalStore(wanted ? read : none, () =>
-    store.get(id, characterKey)
-  )
+  const useful = useFollowed(read, () => store.get(id, characterKey))
   // (its own target's give way to the team's damage once that rotation is played)
   const assuming = useContext(AssumingRotation)
   return assuming && (!useful || useful.by === 'target') ? undefined : useful

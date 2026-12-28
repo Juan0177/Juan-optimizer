@@ -38,7 +38,7 @@ import {
   useMediaQuery,
 } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { kqmTheorycraftingEnabled } from './featureFlags'
@@ -46,7 +46,7 @@ import { TeamActions } from './TeamActions'
 import { DrawnCheck } from './TeamOptimize/motion'
 import { BetaBadge } from './TeamOptimize/ui'
 import { useKqmProgress, useKqmRunning } from './TeamOptimize/useKqmRun'
-export default function TeamCharacterSelector({
+export default memo(function TeamCharacterSelector({
   teamId,
   characterKey,
   tab = '',
@@ -66,8 +66,9 @@ export default function TeamCharacterSelector({
   const database = useDatabase()
 
   const { gender } = useDBMeta()
-  const team = useTeam(teamId)!
-  const { loadoutData } = team
+  const name = useTeam(teamId, (team) => team?.name)
+  const description = useTeam(teamId, (team) => team?.description)
+  const loadoutData = useTeam(teamId, (team) => team?.loadoutData) ?? []
   const [showEditor, onShowEditor, onHideEditor] = useBoolState()
   const [selected, select] = useOptimisticValue<string | number>(
     teamBuildMode === 'kqm'
@@ -120,7 +121,7 @@ export default function TeamCharacterSelector({
             minWidth: 0,
           }}
         >
-          {team.name}
+          {name}
         </Typography>
         <Tooltip title={t('team.editNameDesc')}>
           <IconButton
@@ -132,13 +133,13 @@ export default function TeamCharacterSelector({
             <BorderColorIcon fontSize="small" />
           </IconButton>
         </Tooltip>
-        {!!team.description && (
+        {!!description && (
           <Typography
             color="text.secondary"
             noWrap
             sx={{ ml: 1, minWidth: 0, display: { xs: 'none', md: 'block' } }}
           >
-            {team.description}
+            {description}
           </Typography>
         )}
         <Box sx={{ flexGrow: 1 }} />
@@ -263,7 +264,7 @@ export default function TeamCharacterSelector({
       </Tabs>
     </Box>
   )
-}
+})
 
 /**
  * The KQM tab's icon, or while a KQM run of the team is in progress (it goes on on other pages

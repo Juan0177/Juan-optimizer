@@ -1,12 +1,12 @@
 {
   "fanfarePoints": "Fanfare",
-  "memberMult_": "Membres du salon Mult.",
-  "numOffer": "Nombre de personnages ayant offert des HP",
-  "c1Inc": "Augmentation de la fanfare Max",
-  "c1Bonus": "Fanfare sur la distribution",
-  "a4MemberDmg": "Salon Member DMG Bonus",
-  "a4HealInterval": "Intervalle de guérison de la chanteuse aux multiples eaux",
-  "c2Points": "La fanfare au-delà des limites",
-  "c6Healing": "Ousia Guérison continue",
-  "c6Pneuma": "Dans l'alignement des pneumatiques"
+  "memberMult_": "Mult. des membres du salon",
+  "numOffer": "Nombre de personnages ayant offert des PV",
+  "c1Inc": "Augmentation de la limite de fanfare",
+  "c1Bonus": "Fanfare à l’utilisation",
+  "a4MemberDmg": "Bonus de DGT des membres du salon",
+  "a4HealInterval": "Intervalle de soins du chanteur des eaux",
+  "c2Points": "Fanfare au-delà de la limite",
+  "c6Healing": "Soins continus Ousia",
+  "c6Pneuma": "En alignement Pneuma"
 }

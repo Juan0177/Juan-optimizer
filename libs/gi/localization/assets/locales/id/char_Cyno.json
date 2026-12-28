@@ -1,6 +1,13 @@
 {
+  "duringBurst": "Dalam status <strong>Pactsworn Pathclearer</strong>",
   "p1Dmg": "DMG Duststalker Bolt",
+  "p1StellarDmg": "DMG Duststalker Bolt - Starsame",
   "judication": "Memicu efek Judication",
+  "afterBurstOrJudication": "Setelah melancarkan <strong>Sacred Rite: Wolf's Swiftness</strong> atau memicu efek Judication",
   "burstNormalDmgInc": "Peningkatan DMG Normal Attack Pactsworn Pathclearer",
-  "boltDmgInc": "Peningkatan DMG Duststalker Bolt"
+  "boltDmgInc": "Peningkatan DMG Duststalker Bolt",
+  "boltStellarDmgInc": "Peningkatan DMG Duststalker Bolt - Starsame",
+  "a1soulfarer_dmg_": "Bonus DMG Chasmic Soulfarer",
+  "c1Cond": "Karakter dalam efek <strong>Together We Rise</strong>",
+  "c2Cond": "Setelah Normal Attack atau Charged Attack mengenai musuh dalam efek <strong>Together We Rise</strong>"
 }

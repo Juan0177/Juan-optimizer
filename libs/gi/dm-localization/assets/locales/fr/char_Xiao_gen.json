@@ -137,7 +137,7 @@
     },
     "upgradedDescription": {
       "0": "La compétence élémentaire <strong>Cycle du vent lemniscatique</strong> inflige 15 % de DGT en plus lorsqu'elle est relancée dans les 7 s. Cet effet dure 7 s et peut être cumulé 3 fois maximum. Le délai est réinitialisé à chaque nouveau cumul.",
-      "1": "De plus, la compétence élémentaire <strong>Cycle du vent lemniscatique</strong> inflige 150 % de ses DGT d'origine."
+      "1": "De plus, la compétence élémentaire <strong>Cycle du vent lemniscatique</strong> inflige 180 % de ses DGT d'origine."
     }
   },
   "passive3": {
@@ -164,7 +164,8 @@
     },
     "upgradedDescription": {
       "0": "Confère une utilisation supplémentaire de la compétence élémentaire <strong>Cycle du vent lemniscatique</strong>.",
-      "1": "De plus, consommer une <strong>plume combative</strong> de l'aptitude renforcée <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Illumination : Lazuli</strong></tooltip> restaure 30 pts d'énergie élémentaire à Xiao, cet effet pouvant être déclenché une fois toutes les 15 s."
+      "1": "De plus, consommer une <strong>plume combative</strong> de l'aptitude renforcée <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Illumination : Lazuli</strong></tooltip> restaure 30 pts d'énergie élémentaire à Xiao, cet effet pouvant être déclenché une fois toutes les 15 s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Obtenir une <strong>plume combative</strong> augmente l'ATQ de Xiao de 50 % pendant 10 s."
     }
   },
   "constellation2": {
@@ -174,7 +175,7 @@
     },
     "upgradedDescription": {
       "0": "La recharge d'énergie de Xiao augmente de 25 % lorsqu'il fait partie de l'équipe mais n'est pas déployé.",
-      "1": "Lorsqu'il est déployé, ses DGT CRIT augmentent de 25 % pendant 15 s chaque fois qu'il subit des DGT, cet effet pouvant se cumuler 3 fois maximum."
+      "1": "Lorsqu'il est déployé, ses DGT CRIT augmentent de 40 % pendant 15 s chaque fois qu'il perd des PV, cet effet pouvant se cumuler 3 fois maximum."
     }
   },
   "constellation3": {
@@ -209,7 +210,7 @@
     "upgradedDescription": {
       "0": "Pendant la durée du déchaînement élémentaire <strong>Fléau du mal</strong>, toucher au moins 2 ennemis avec son attaque plongeante ou déclencher l'effet d'une <strong>plume combative</strong> de son aptitude renforcée <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Illumination : Lazuli</strong></tooltip> accorde immédiatement à Xiao une utilisation de la compétence élémentaire <strong>Cycle du vent lemniscatique</strong>, qui, pendant la seconde qui suit, peut être déclenchée peu importe son TdR.",
       "1": "<br/>",
-      "2": "De plus, l'aptitude renforcée <strong>Illumination : Lazuli</strong> est améliorée : Lorsque l'impact au sol touche un ennemi, Xiao consomme maintenant toutes les <strong>plumes combatives</strong>, chaque plume consommée infligeant une instance supplémentaire de <anemo>DGT Anémo de zone</anemo> d'une valeur équivalant à 180 % de l'ATQ."
+      "2": "De plus, l'aptitude renforcée <strong>Illumination : Lazuli</strong> est améliorée : Lorsque l'impact au sol touche un ennemi, Xiao consomme maintenant toutes les <strong>plumes combatives</strong>, chaque plume consommée infligeant une instance supplémentaire de <anemo>DGT Anémo de zone</anemo> d'une valeur équivalant à 250 % de l'ATQ."
     }
   }
 }

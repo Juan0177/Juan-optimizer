@@ -4,6 +4,7 @@ import type { CustomMultiTarget } from '@genshin-optimizer/gi/db'
 import { initCustomMultiTarget } from '@genshin-optimizer/gi/db'
 import { DataContext, showUndoToast } from '@genshin-optimizer/gi/ui'
 import { UIData } from '@genshin-optimizer/gi/uidata'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import AddIcon from '@mui/icons-material/Add'
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import FileUploadOutlinedIcon from '@mui/icons-material/FileUploadOutlined'
@@ -34,6 +35,7 @@ export function CustomMultiTargetModal({
   onClose: () => void
 }) {
   const titleId = useId()
+  useCounted('multi-target', open)
   return (
     <ModalWrapper
       open={open}

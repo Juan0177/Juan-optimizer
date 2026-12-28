@@ -35,6 +35,7 @@ export default function PageSettings() {
       </Box>
       <DatabaseCard />
       <LocalStorageUsageCard />
+      {/* juanlab: niente "Conta le mie visite": il conteggio di Stellar non manda niente dal nostro sito */}
     </Box>
   )
 }

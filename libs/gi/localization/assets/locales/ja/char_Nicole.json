@@ -1,0 +1,13 @@
+{
+  "skillCond": "虚己の恵み効果中",
+  "guidanceCond": "フィールド上キャラクターが聖祝の導き効果中",
+  "nicoleGuidanceCond": "ニコが聖祝の導き効果中",
+  "projectionExplain": "影のダメージは、各チームメイトのターゲットにあります",
+  "arcaneProjectionDmg": "ミステリウムの影・合性ダメージ",
+  "graceEnhanced": "虚己の恵み効果強化",
+  "guidanceEnhanced": "聖祝の導き効果強化",
+  "c4Cond": "導きの加護効果中",
+  "projection_dmgInc": "ミステリウムの影の追加ダメージアップ",
+  "guidance": "フィールド上キャラクターの虚己の恵みが聖祝の導きに昇格",
+  "nicoleGuidance": "ニコの虚己の恵みが聖祝の導きに昇格"
+}

@@ -30,7 +30,6 @@ export function RotationWarnings({
   disabled?: boolean
 }) {
   const { t } = useTranslation('page_team')
-  // (shown in the site's language; matched to its Charged Attacks by the simulation's own text)
   const simText = useSimText()
   return warnings.map((warning) => {
     /** The text with the Normal Attacks this warning asks for (`first`: the first rotation's) */

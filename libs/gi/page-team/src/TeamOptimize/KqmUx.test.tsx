@@ -96,7 +96,8 @@ vi.mock('@genshin-optimizer/gi/db-ui', async () => {
     useDatabase: () => useContext(DatabaseContext).database,
     useDBMeta: () => ({ gender: 'F' }),
     // (no team: the setup's enemy shows nothing)
-    useTeam: () => undefined,
+    useTeam: (_: string, pick?: (team: undefined) => unknown) =>
+      pick?.(undefined),
   }
 })
 vi.mock('@genshin-optimizer/gi/db', () => ({
@@ -128,6 +129,8 @@ vi.mock('@genshin-optimizer/gi/assets', () => ({
 }))
 vi.mock('@genshin-optimizer/gi/util', () => ({ getMainStatValue: () => 0.466 }))
 vi.mock('@genshin-optimizer/gi/i18n', () => ({
+  useSimText: () => (message: string) => message,
+  simText: (message: string) => message,
   preloadNamespaces: () => {},
   Translate: () => null,
 }))

@@ -1,0 +1,12 @@
+{
+  "skillSongCond": "Trong trạng thái <strong>Khúc Ca Xa Xưa</strong>",
+  "a1Cond": "Sau khi tạo ra hoặc kích nổ Cụm Gió Phiêu Du",
+  "a4LeadVocalCond": "Tiêu hao một tầng <strong>Hát Dẫn</strong>",
+  "a4ChorusCond": "Tiêu hao một tầng <strong>Hợp Xướng</strong>",
+  "c1Cond": "Sau khi kích hoạt hiệu quả trị liệu của <strong>Khúc Ca Xa Xưa</strong>",
+  "c2Cond": "Trạng thái Âm Đôi Đen Và Trắng",
+  "c2VoiceCond": "Sau khi <strong>Tù Và Gọi Xuân</strong> đánh trúng kẻ địch",
+  "c2VortexCond": "Sau khi <strong>Tù Và Gọi Xuân</strong> đánh trúng kẻ địch và có Cụm Gió Phiêu Du trên sân hoặc vừa phát nổ",
+  "c4HealMult_": "Hệ số trị liệu Khúc Ca Xa Xưa",
+  "c4AboveCond_other": "HP lớn hơn hoặc bằng 40% ({{count}} tầng)"
+}

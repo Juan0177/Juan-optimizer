@@ -35,6 +35,7 @@ import {
   showUndoToast,
   statLabel,
 } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import type { Info } from '@genshin-optimizer/gi/wr'
 import ScienceIcon from '@mui/icons-material/Science'
 import TuneIcon from '@mui/icons-material/Tune'
@@ -164,6 +165,7 @@ export function useOpenTheorycraft() {
     (buildTcId: string | undefined, name: string) => {
       const buildTc = buildTcId && database.buildTcs.get(buildTcId)
       if (!buildTcId || !buildTc) return
+      countUse('theorycraft')
       const others = database.buildTcs
         .entriesForCharacter(characterKey)
         .flatMap(([id, build]) => (id === buildTcId ? [] : build.name))

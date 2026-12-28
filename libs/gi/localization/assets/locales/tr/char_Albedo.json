@@ -1,0 +1,14 @@
+{
+  "blossomCD": "Fani Çiçek BS",
+  "blossomDmg_": "Fani Çiçek Hasarı Bonusu",
+  "isotomaOnField": "Alanda Güneş Çiçeği var",
+  "enerPerBlossom": "Fani Çiçek başına yenilenen Enerji",
+  "c2Stacks": "Tüketilen Ölümcül Hesaplaşma kademesi",
+  "transBlossom_dmgInc": "Fani Çiçek Ek Hasar Artışı",
+  "a1LockCond": "Alanda Gümüş Çiçeği var",
+  "createSolar": "Bir Güneş Çiçeği oluşturduktan sonra",
+  "createSilver": "Bir Gümüş Çiçeği oluşturduktan sonra",
+  "c4JumpCond": "Yakındaki aktif grup üyesi bir Gümüş Çiçeğinin yanında zıpladıktan sonra",
+  "fatalBlossom_dmgInc": "Ölümcül Çiçek Ek Hasar Artışı",
+  "c6Cond": "Element Patlaması kullanıp bir Gümüş Çiçeğini yok ettikten sonra"
+}

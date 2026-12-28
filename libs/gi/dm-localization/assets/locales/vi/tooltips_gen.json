@@ -734,7 +734,7 @@
   "11420001": {
     "name": "Tiểu Hợp Nghi",
     "description": {
-      "0": "Khi đội hình có ít nhất một nhân vật <strong>Hiển Dương</strong> và ít nhất một nhân vật <strong>Động Âm</strong>, các nhân vật Khải Huyền trong đội sẽ nhận hiệu ứng <strong>Tiểu Hợp Nghi</strong>, giúp một số kỹ năng và thiên phú được cường hóa thêm."
+      "0": "Khi đội hình có ít nhất hai nhân vật Khải Huyền, trong đó có ít nhất một nhân vật <strong>Hiển Dương</strong> và ít nhất một nhân vật <strong>Động Âm</strong>, các nhân vật Khải Huyền trong đội sẽ nhận hiệu ứng <strong>Tiểu Hợp Nghi</strong>, giúp một số kỹ năng và thiên phú được cường hóa thêm."
     }
   },
   "11420002": {
@@ -769,7 +769,7 @@
   "11420005": {
     "name": "Tẩy Trần",
     "description": {
-      "0": "Nhân vật trong trận hiện tại sở hữu <strong>Tẩy Trần</strong> khi dùng Tấn Công Thường, Trọng Kích hoặc Tấn Công Khi Đáp đánh trúng kẻ địch, hoặc nhân vật dự bị trong đội khi thi triển Kỹ Năng Nguyên Tố và Kỹ Năng Nộ đánh trúng kẻ địch, sẽ tiêu hao một tầng <strong>Tẩy Trần</strong> để tăng sát thương gây ra dựa trên Tấn Công hiện tại của Pingmo. Hiệu quả <strong>Tẩy Trần</strong> duy trì 20s, cộng dồn tối đa 5 tầng. Khi một lần sát thương đánh trúng nhiều kẻ địch cùng lúc, sẽ tiêu hao số tầng dựa trên số kẻ địch trúng đòn. Nhân vật sở hữu hiệu quả <strong>Tẩy Trần</strong> trong đội sẽ tính riêng số lần hiệu lực."
+      "0": "Nhân vật trong trận hiện tại sở hữu <strong>Tẩy Trần</strong> khi dùng Tấn Công Thường, Trọng Kích hoặc Tấn Công Khi Đáp đánh trúng kẻ địch, hoặc nhân vật dự bị trong đội khi thi triển Kỹ Năng Nguyên Tố và Kỹ Năng Nộ đánh trúng kẻ địch, sẽ tiêu hao một tầng <strong>Tẩy Trần</strong> để tăng sát thương gây ra dựa trên Tấn Công hiện tại của Pingmo. Hiệu quả <strong>Tẩy Trần</strong> duy trì 20s, cộng dồn tối đa 5 tầng. Khi một lần sát thương đánh trúng nhiều kẻ địch cùng lúc, sẽ tiêu hao số tầng dựa trên số kẻ địch trúng đòn. Nhân vật sở hữu hiệu quả <strong>Tẩy Trần</strong> trong đội sẽ tính riêng số lần hiệu lực. Hiệu quả tăng sát thương của <strong>Tẩy Trần</strong> tận dụng tối đa 2500 điểm Tấn Công của Pingmo."
     }
   },
   "11440001": {

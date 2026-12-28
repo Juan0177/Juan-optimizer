@@ -1,4 +1,8 @@
 {
   "aoeGems": "การโจมตีปกติทำให้เกิดความเสียหายวงกว้าง",
-  "a4toggle": "หลังจากผ่าน Jade Screen"
+  "starJadeStaminaCost": "ชาร์จโจมตีไม่ใช้พลังกายเมื่อ Ningguang มี Star Jade",
+  "skillReset": "รีเซ็ตคูลดาวน์เมื่อแตก ทุก 6 วิ",
+  "a4toggle": "หลังผ่าน Jade Screen",
+  "c4toggle": "อยู่ในระยะ 10 ม. จาก Jade Screen",
+  "c6bonus": "Star Jade ที่ได้รับ"
 }

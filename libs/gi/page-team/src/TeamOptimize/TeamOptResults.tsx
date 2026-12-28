@@ -104,7 +104,7 @@ import { GearRatingProvider } from '../Benchmark/GearRatingProvider'
 import { FightTimeline } from '../Enemy/FightTimeline'
 import {
   changedMembers,
-  DEFAULT_BUILD_NAME_FORMAT,
+  defaultBuildNameFormat,
   equipChanges,
   formatSavedBuildName,
   inferBuildNameFormat,
@@ -1038,10 +1038,11 @@ export function TeamOptResults({
                     </Typography>
                   }
                 />
-                {/* on phones: one row, the buttons sharing it (their icons dropped to fit) */}
+                {/* on phones: one row while they fit, the buttons sharing it (their icons dropped) */}
                 <Box
                   sx={{
                     display: 'flex',
+                    flexWrap: { xs: 'wrap', sm: 'nowrap' },
                     alignItems: 'center',
                     gap: 0.875,
                     order: 1,
@@ -1324,7 +1325,7 @@ export function TeamOptResults({
                           }
                           const commitFormat = () => {
                             const clean =
-                              formatDraft.trim() || DEFAULT_BUILD_NAME_FORMAT
+                              formatDraft.trim() || defaultBuildNameFormat()
                             setSavedFormat(clean)
                             setFormatDraft(clean)
                             setSaveName(formatSavedBuildName(clean, teamName))
@@ -1340,7 +1341,7 @@ export function TeamOptResults({
                                 if (editingFormat) {
                                   const clean =
                                     formatDraft.trim() ||
-                                    DEFAULT_BUILD_NAME_FORMAT
+                                    defaultBuildNameFormat()
                                   setSavedFormat(clean)
                                 } else if (rememberFormat && nameChanged) {
                                   setSavedFormat(inferredFormat)
@@ -1535,7 +1536,7 @@ export function TeamOptResults({
                                       'teamOpt.result.defaultFormatLabel',
                                       'Default name format'
                                     )}
-                                    placeholder={DEFAULT_BUILD_NAME_FORMAT}
+                                    placeholder={defaultBuildNameFormat()}
                                     value={formatDraft}
                                     onChange={(e) =>
                                       applyFormatDraft(e.target.value)
@@ -1611,13 +1612,13 @@ export function TeamOptResults({
                                       + {'{team}'}
                                     </ButtonBase>
                                     {formatDraft.trim() !==
-                                      DEFAULT_BUILD_NAME_FORMAT && (
+                                      defaultBuildNameFormat() && (
                                       <Button
                                         size="small"
                                         color="inherit"
                                         onClick={() =>
                                           applyFormatDraft(
-                                            DEFAULT_BUILD_NAME_FORMAT
+                                            defaultBuildNameFormat()
                                           )
                                         }
                                         sx={{
@@ -2167,7 +2168,7 @@ function HeadPill({
 /** What Undo equip can put back now: everything, part of it (pieces moved since), or nothing */
 function useEquipUndo(teamId: string) {
   const database = useDatabase()
-  const undo = useTeam(teamId)?.equipmentUndo
+  const undo = useTeam(teamId, (team) => team?.equipmentUndo)
   const arts = useDataManagerValues(database.arts)
   const weapons = useDataManagerValues(database.weapons)
   const builds = useDataManagerValues(database.builds)
@@ -2265,7 +2266,7 @@ export function TeamEquipUndo({ teamId }: { teamId: string }) {
 export function RestoreTeamBuildsButton({ teamId }: { teamId: string }) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
-  const saved = useTeam(teamId)?.savedOptimization
+  const saved = useTeam(teamId, (team) => team?.savedOptimization)
   const [failed, setFailed] = useState(false)
   if (!saved) return null
   return (

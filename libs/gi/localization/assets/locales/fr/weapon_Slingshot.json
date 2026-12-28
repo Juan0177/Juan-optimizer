@@ -1,5 +1,5 @@
 {
-  "condName": "Attaque normale/chargée Touché",
-  "less": "Dans les 0,3 secondes suivant le tir",
-  "more": "Après 0,3 s de tir"
+  "condName": "Coup d’attaque normale ou chargée",
+  "less": "Dans les 0.3 s suivant le tir",
+  "more": "Plus de 0.3 s après le tir"
 }

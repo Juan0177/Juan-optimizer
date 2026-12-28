@@ -1,0 +1,16 @@
+{
+  "char": "Figur",
+  "builds": "Builds",
+  "teammates": "Teammitglieder",
+  "onField": "Auf dem Feld",
+  "optimize": "Generieren",
+  "cancel": "Abbrechen",
+  "build_one": "{{count}} Build",
+  "build_other": "{{count}} Builds",
+  "buildDropdownDesc": "Weniger generierte Builds verkürzen die Rechenzeit.",
+  "weaponFilter": "Waffenfilter",
+  "stats": "Werte",
+  "other": "Sonstiges",
+  "optTarget": "Ziel",
+  "filters": "Filter"
+}

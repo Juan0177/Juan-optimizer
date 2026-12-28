@@ -1,0 +1,21 @@
+{
+  "a4Cond": "Starwicker memiliki lapisan Adeptal Assistance",
+  "c4Heal": "Pemulihan HP Mystery Millet Gourmet",
+  "wave_critDMG_": "CRIT DMG Driftcloud Wave",
+  "a1Cond": "Storm Pinion",
+  "c6Cond": "Pemakaian Skyladder",
+  "enlightened": {
+    "c2OtherAtk": "ATK anggota Tercerahkan lainnya",
+    "c6DefRed": "Musuh terkena Driftcloud Wave",
+    "grandAccordRes": "Hit Starwicker (elemen anggota aktif)",
+    "ele": {
+      "anemo": "<anemo>Anemo</anemo>",
+      "geo": "<geo>Geo</geo>",
+      "electro": "<electro>Electro</electro>",
+      "hydro": "<hydro>Hydro</hydro>",
+      "pyro": "<pyro>Pyro</pyro>",
+      "cryo": "<cryo>Cryo</cryo>",
+      "dendro": "<dendro>Dendro</dendro>"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "skillSongCond": "<strong>Geçmiş Çağların Şarkısı</strong> durumunda",
+  "a1Cond": "Bir Başıboş Burgaç oluşturduktan veya patlattıktan sonra",
+  "a4LeadVocalCond": "Bir <strong>Ana Vokal</strong> kademesi tüketiliyor",
+  "a4ChorusCond": "Bir <strong>Koro</strong> kademesi tüketiliyor",
+  "c1Cond": "<strong>Geçmiş Çağların Şarkısı</strong> iyileştirme etkisini tetikledikten sonra",
+  "c2Cond": "Siyah ve Beyaz İki Ses durumu",
+  "c2VoiceCond": "<strong>Baharı Müjdeleyen Çalgı</strong> ile bir düşmana vurduktan sonra",
+  "c2VortexCond": "<strong>Baharı Müjdeleyen Çalgı</strong> ile bir düşmana vurduktan sonra, bir Başıboş Burgaç mevcutken veya yakın zamanda patlamışken",
+  "c4HealMult_": "Geçmiş Çağların Şarkısı İyileştirme Çarpanı",
+  "c4AboveCond_one": "Can en az %40 ({{count}} kademe)",
+  "c4AboveCond_other": "Can en az %40 ({{count}} kademe)"
+}

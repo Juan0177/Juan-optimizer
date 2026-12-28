@@ -1,0 +1,12 @@
+{
+  "skillSongCond": "<strong>悠久の歌</strong>効果中",
+  "a1Cond": "流星の嵐を生成または起爆させた後",
+  "a4LeadVocalCond": "<strong>メロディ</strong>を1層消費",
+  "a4ChorusCond": "<strong>コーラス</strong>を1層消費",
+  "c1Cond": "<strong>悠久の歌</strong>の治療効果が発動した後",
+  "c2Cond": "「黒と白のデュエット」効果中",
+  "c2VoiceCond": "<strong>春を呼ぶ角笛</strong>が敵に命中した後",
+  "c2VortexCond": "<strong>春を呼ぶ角笛</strong>が敵に命中した後、流星の嵐が存在するか、起爆した直後",
+  "c4HealMult_": "悠久の歌の治療倍率",
+  "c4AboveCond_other": "HPが40%以上（{{count}}層）"
+}

@@ -1,3 +1,4 @@
+import { postedError } from '@genshin-optimizer/common/util'
 import type { ClimbCommand, ClimbReply } from './rotationClimbHost'
 import { ClimbSessions } from './rotationClimbJobs'
 
@@ -13,6 +14,6 @@ self.onmessage = ({ data }: MessageEvent<ClimbCommand>) => {
     else if (data.type === 'end') climbs.end(id)
     else post({ type: 'answer', id, answer: climbs.turn(id, data.turn) })
   } catch (e) {
-    post({ type: 'error', id, message: String((e as Error)?.message ?? e) })
+    post({ type: 'error', id, ...postedError(e) })
   }
 }

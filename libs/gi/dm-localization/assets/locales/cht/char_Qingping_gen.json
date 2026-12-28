@@ -1,6 +1,6 @@
 {
   "name": "青枰",
-  "title": "",
+  "title": "傾楸決弈",
   "description": "",
   "constellationName": "木野狐座",
   "auto": {
@@ -103,9 +103,9 @@
     "description": {
       "0": "青枰落下<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>時，將隨機獲得以下三種增益效果之一，持續至<tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>楸枰</strong></tooltip>結束：",
       "1": [
-        "造成的傷害提升4%。",
-        "暴擊率提升4%。",
-        "元素充能效率提升4%。"
+        "造成的傷害提升5%。",
+        "暴擊率提升5%。",
+        "元素充能效率提升5%。"
       ],
       "2": "上述三種增益效果分別至多疊加4層。每次落下<strong>白子</strong>時，不會獲得已疊加至上限的增益效果。"
     }
@@ -113,7 +113,7 @@
   "passive2": {
     "name": "擊蒙",
     "description": {
-      "0": "施放元素爆發<strong>鳳翼勢</strong>後，下一次觸發<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>的<strong>提子</strong>效果時，將提升本次攻擊造成的傷害，提升值相當於青枰攻擊力的444%。"
+      "0": "施放元素爆發<strong>鳳翼勢</strong>後，下一次觸發<tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>白子</strong></tooltip>的<strong>提子</strong>效果時，將提升本次攻擊造成的傷害，提升值相當於青枰攻擊力的600%。"
     }
   },
   "passive3": {
@@ -129,7 +129,7 @@
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：突破天賦<strong>知幾</strong>的每種效果的疊加上限提升至6層。",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：持續期間，隊伍中所有其他啟玄角色會獲得青枰擁有的突破天賦<strong>知幾</strong>的增益效果的75%。"
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：持續期間，隊伍中所有其他啟玄角色會獲得青枰擁有的突破天賦<strong>知幾</strong>的增益效果的60%。"
     }
   },
   "constellation1": {

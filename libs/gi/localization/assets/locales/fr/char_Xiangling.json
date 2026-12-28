@@ -1,7 +1,7 @@
 {
-  "afterChili": "Après avoir ramassé le piment de Guoba",
-  "explosionDMG": "DMG d'explosion",
-  "afterGuobaHit": "L'adversaire a été touché par les attaques de Guoba",
-  "duringPyronado": "Pyronado est actif",
-  "c6Exception": "Ceci ne peut pas affecter le DMG du Swing à 1 coup</pyro>, le DMG du Swing à 2 coups</pyro>, ou le DMG de l'Arnaque</pyro>."
+  "afterChili": "Après avoir ramassé le piment de Gooba",
+  "explosionDMG": "DGT d’explosion",
+  "afterGuobaHit": "Ennemi touché par les attaques de Gooba",
+  "duringPyronado": "Pyrotation active",
+  "c6Exception": "N’affecte pas les <pyro>DGT du 1er coup</pyro>, les <pyro>DGT du 2e coup</pyro> ni les <pyro>DGT de Pyrotation</pyro>"
 }

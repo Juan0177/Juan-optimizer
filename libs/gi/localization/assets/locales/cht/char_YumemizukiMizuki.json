@@ -1,0 +1,5 @@
+{
+  "skillCond": "處於夢浮狀態",
+  "a4Cond": "處於夢浮狀態，且隊伍中附近的角色以<pyro>火元素</pyro>、<hydro>水元素</hydro>、<cryo>冰元素</cryo>或<electro>雷元素</electro>攻擊命中敵人",
+  "c1Cond": "敵人處於「二十三夜待」效果下"
+}

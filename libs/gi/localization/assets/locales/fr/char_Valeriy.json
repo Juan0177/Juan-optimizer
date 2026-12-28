@@ -1,0 +1,6 @@
+{
+  "directiveCond": "Ordre d’assaut (après Mortier à tir direct : Bombardement à bout portant)",
+  "momentumCond": "Élan d’impact consommé par le Mortier à tir direct",
+  "c2ExcessCond": "20 d’élan d’impact en excès convertis en bouclier",
+  "c6Cond": "Ennemi touché par le Mortier à tir direct ou des obus foudroyants"
+}

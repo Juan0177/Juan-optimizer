@@ -125,9 +125,11 @@ describe('Pingmo', () => {
 
   it('a Lake Lotus manifests as the active character starts a Normal Attack, so its hit has the Cleansing', () => {
     // (C2: Bennett gains it too)
-    const sim = run('Pingmo E W1 -> Bennett N1', ['Pingmo', 'Bennett'], {
-      Pingmo: 2,
-    })
+    const sim = run(
+      'Pingmo E W1 -> Bennett N1',
+      ['Pingmo', 'Bennett', 'Xiao'],
+      { Pingmo: 2 }
+    )
     const start = sim.actions.find((a) => a.text === 'N1')!.start
     const n1 = sim.hits.find((h) => h.characterKey === 'Bennett')!
     expect(hitFrames(sim, 'Lake Lotus (Hydro)')).toEqual([start + 1])

@@ -1,0 +1,12 @@
+{
+  "skillSongCond": "<strong>아득한 노래</strong> 상태일 때",
+  "a1Cond": "표류 돌풍을 생성하거나 폭발시킨 후",
+  "a4LeadVocalCond": "<strong>선창</strong> 1스택 소모",
+  "a4ChorusCond": "<strong>중창</strong> 1스택 소모",
+  "c1Cond": "<strong>아득한 노래</strong>의 치유 효과 발동 후",
+  "c2Cond": "흑백의 화음 상태",
+  "c2VoiceCond": "<strong>봄빛 호른</strong>이 적에게 명중한 후",
+  "c2VortexCond": "<strong>봄빛 호른</strong>이 적에게 명중했고 표류 돌풍이 존재하거나 최근에 폭발한 후",
+  "c4HealMult_": "아득한 노래 치유 계수",
+  "c4AboveCond_other": "HP 40% 이상({{count}}스택)"
+}

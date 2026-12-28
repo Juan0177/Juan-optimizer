@@ -1,8 +1,20 @@
 {
-  "rebukeDmg": "징벌·도약권 피해량",
-  "a4Cond": "「처벌 칙령」 효과",
-  "icicleDmg": "얼음송곳 피해량",
+  "rebukeDmg": "징벌·도약권 피해",
+  "a4Cond": "처벌 칙령",
+  "icicleDmg": "얼음송곳 피해",
   "rebuke_critRate_": "징벌·도약권 치명타 확률",
   "rebuke_critDMG_": "징벌·도약권 치명타 피해",
-  "rebuke_dmg_": "징벌·도약권 피해량 증가"
+  "rebuke_dmg_": "징벌·도약권 피해 보너스",
+  "hit3AddlMult": "혹한의 징벌 격퇴권 3단 추가 피해 계수",
+  "hit5AddlMult": "혹한의 징벌 격퇴권 5단 추가 피해 계수",
+  "lusterDmg": "광휘·도약권 피해",
+  "lusterAddlMult": "광휘·도약권 추가 피해 계수",
+  "5Hit_stellarconduct_dmg_": "혹한의 징벌 격퇴권 5단 별 초전도 피해 보너스",
+  "luster_stellarconduct_dmg_": "광휘·도약권 별 초전도 피해 보너스",
+  "chillingRepellingLuster_critRate_": "혹한의 징벌 격퇴권 및 광휘·도약권 치명타 확률",
+  "chillingRepellingLuster_critDMG_": "혹한의 징벌 격퇴권 및 광휘·도약권 치명타 피해",
+  "normalAddlMult": "일반 공격 추가 피해 계수",
+  "chargedAddlMult": "강공격 추가 피해 계수",
+  "c1LusterCond": "광휘·도약권이 적에게 명중한 후",
+  "c15HitCond": "혹한의 징벌 격퇴권 5단이 적에게 명중한 후"
 }

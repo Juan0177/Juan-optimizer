@@ -1,0 +1,47 @@
+{
+  "social": {
+    "paypal": "PayPal",
+    "patreon": "Patreon",
+    "discord": "Discord"
+  },
+  "unselect": "Batal pilih",
+  "inventory": "Inventaris",
+  "ascending": "Menaik",
+  "descending": "Menurun",
+  "sortBy": "Urutkan menurut:",
+  "loading": "Memuat...",
+  "edit": "Edit",
+  "error": "Error",
+  "reset": "Reset",
+  "info": "Info",
+  "close": "Tutup",
+  "delete": "Hapus",
+  "clear": "Hapus",
+  "locked": "Terkunci",
+  "unlocked": "Tidak terkunci",
+  "excluded": "Dikecualikan",
+  "included": "Disertakan",
+  "selectlevel": "Pilih level",
+  "gender": {
+    "F": "Perempuan",
+    "M": "Laki-laki"
+  },
+  "storage": {
+    "title": "Pemakaian penyimpanan",
+    "info": "Penyimpanan lokal dibatasi total 5 MB, dan dipakai bersama oleh semua aplikasi di situs ini. Setiap database yang disimpan memakan sebagian ruang, dan database yang sedang aktif memakan ruang tambahan.\n\nJika kamu mendekati batas penyimpanan, data mungkin gagal disimpan atau terhapus tanpa peringatan.",
+    "infoIndexedDb": "Disimpan di database browser ini",
+    "warning": "Kamu mendekati batas penyimpanan lokal, data mungkin gagal disimpan atau terhapus tanpa peringatan.",
+    "category": "Kategori",
+    "size": "Ruang terpakai",
+    "activeGo": "Database aktif",
+    "goDb1": "Database 1",
+    "goDb2": "Database 2",
+    "goDb3": "Database 3",
+    "goDb4": "Database 4",
+    "notSaved": "Perubahan belum tersimpan: mencoba lagi"
+  },
+  "autocomplete": {
+    "open": "Buka",
+    "none": "Tidak ada opsi"
+  }
+}

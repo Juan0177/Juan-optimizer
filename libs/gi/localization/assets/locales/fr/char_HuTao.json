@@ -1,7 +1,7 @@
 {
   "paramita": {
-    "enter": "Dans l'état <strong>Paramita Papilio</strong>.",
-    "end": "Après la fin de l'état de <strong>Paramita Papilio</strong>."
+    "enter": "En état <strong>Paramita Papilio</strong>",
+    "end": "Après la fin de l’état <strong>Paramita Papilio</strong>"
   },
   "constellation2": {
     "applyBloodBlossom": "Applique l'effet <strong>Bourgeon de prune</strong>"
@@ -10,6 +10,18 @@
     "condName": "Après avoir vaincu un ennemi affecté par un <strong>Bourgeon de prune</strong>"
   },
   "constellation6": {
-    "condName": "Après que les PV soient tombés en dessous de 25% ou après avoir subi un coup mortel"
+    "condName": "Après que les PV sont tombés sous 25% ou après un coup mortel"
+  },
+  "enlightened": {
+    "regenSingle": "PV récupérés par le déchaînement (un seul ennemi)",
+    "lowHpRegenSingle": "PV récupérés par le déchaînement si PV faibles (un seul ennemi)",
+    "a1Papilio": "Membres illuminés, tant que <strong>Paramita Papilio</strong> est actif",
+    "a4Linger": "Le bonus de 44% reste actif après que les PV repassent au-dessus de 50%",
+    "normalMult": "DGT d’attaque normale pendant <strong>Paramita Papilio</strong>",
+    "chargedMult": "DGT d’attaque chargée pendant <strong>Paramita Papilio</strong>",
+    "c1Umbra": "Cumuls d’<strong>Umbra Papilionis</strong> consommés par l’attaque chargée",
+    "c2BloodBlossom": "Ennemi affecté par <strong>Bourgeon de prune</strong>",
+    "c6Threshold": "Se déclenche quand les PV tombent à",
+    "c6FatalHeal": "Soins en cas de DGT mortels (une fois toutes les 60 s)"
   }
 }

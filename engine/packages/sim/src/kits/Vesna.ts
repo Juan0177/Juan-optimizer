@@ -132,7 +132,7 @@ function showEssence(c: SimContext, s: State) {
       text: `${s.essence} +${s.normalPoints}/6`,
     }),
     about:
-      'Armed for Action gives 2, her Burst 1. In Armed for Action Normal Attacks 1–5 give 1 point, the 6th 3 and a Charged Attack 2; 6 points make one (3 at most). Each Windborne Blade spends one; leaving Armed for Action loses them all.',
+      'Armed for Action gives 2, her Burst 1. In Armed for Action Normal Attacks 1–5 give 1 point, the 6th 3 and a Charged Attack 2; 6 points make one (3 at most). Each Windborne Sword spends one; leaving Armed for Action loses them all.',
   })
 }
 function stack(c: SimContext, s: State) {
@@ -288,7 +288,7 @@ export const kit = defineKit({
     !freeSword(s)
       ? s.end
       : c.now,
-  // In Armed for Action her E is Windborne Blade Lv. 1, 2 or 3 (each with frames of its own); in
+  // In Armed for Action her E is Windborne Sword Lv. 1, 2 or 3 (each with frames of its own); in
   // C6's window after a Lv. 3 her E or normal attack is Windborne Sword: Transpose
   variant(c, s: State, action) {
     if (action.kind !== 'skill' && action.kind !== 'normal') return undefined
@@ -303,7 +303,7 @@ export const kit = defineKit({
     const level = Math.min(3, s.level)
     return {
       key: `blade${level}`,
-      label: `Windborne Blade Lv. ${level}`,
+      label: `Windborne Sword Lv. ${level}`,
       mode: 'Armed for Action',
     }
   },
@@ -360,7 +360,7 @@ export const kit = defineKit({
         if (s.essence <= 0 && !freeSword(s))
           return {
             frames: 0,
-            failed: 'Vesna: Windborne Blade requires Sword Essence.',
+            failed: 'Vesna: Windborne Sword requires Sword Essence.',
           }
         const level = Math.min(3, s.level)
         stack(c, s)
@@ -377,7 +377,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'skill',
             icdGroup: 'VesnaSkill',
-            label: `Windborne Blade Lv. ${level}`,
+            label: `Windborne Sword Lv. ${level}`,
           })
           if (level === 2)
             spirit(
@@ -385,7 +385,7 @@ export const kit = defineKit({
               s,
               47,
               'sword2Spirit',
-              'Windborne Blade Lv. 2 Spirit Blade'
+              'Windborne Sword Lv. 2 Spirit Blade'
             )
           return level === 1
             ? {
@@ -421,7 +421,7 @@ export const kit = defineKit({
             s,
             t,
             'sword3Spirit',
-            'Windborne Blade Lv. 3 Spirit Blade',
+            'Windborne Sword Lv. 3 Spirit Blade',
             false,
             last
           )
@@ -430,7 +430,7 @@ export const kit = defineKit({
           s,
           70,
           'sword3SpiritFinal',
-          'Windborne Blade Lv. 3 Spirit Blade Final',
+          'Windborne Sword Lv. 3 Spirit Blade Final',
           false,
           last
         )

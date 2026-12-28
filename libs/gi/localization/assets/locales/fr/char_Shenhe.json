@@ -1,8 +1,11 @@
 {
-  "quill": "Icy Quill est actif",
-  "c4": "Mantra de givre consommé",
-  "pressQuota": "Quota de déclenchement",
-  "holdQuota": "Maintenir le quota de déclenchement",
-  "pressDuration": "Durée de la presse",
-  "holdDuration": "Durée de maintien"
+  "quill": "Pennage glacé actif",
+  "c4": "Mantras de givre consommés",
+  "pressQuota": "Quota de déclenchement (appui simple)",
+  "holdQuota": "Quota de déclenchement (appui long)",
+  "pressDuration": "Durée (appui simple)",
+  "holdDuration": "Durée (appui long)",
+  "enlightened": {
+    "quillHydro": "Les <hydro>DGT Hydro</hydro> des membres illuminés déclenchent aussi <strong>Pennage glacé</strong> (et en consomment le quota)"
+  }
 }

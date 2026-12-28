@@ -1,0 +1,10 @@
+{
+  "SprawlingGreenery": {
+    "cond2ele": "<pyro>Yanma</pyro>, <spread>Hızlanma</spread>, <bloom>Çiçeklenme</bloom> veya <lunarbloom>Ay Çiçeklenmesi</lunarbloom> tepkimelerini tetikledikten sonra",
+    "cond3ele": "<aggravate>Şiddetlenme</aggravate>, <spread>Yayılma</spread>, <hyperbloom>Aşırı Çiçeklenme</hyperbloom> veya <burgeon>Filizlenme</burgeon> tepkimelerini tetikledikten sonra"
+  },
+  "EnduringRock": {
+    "baseCond": "Karakter bir kalkan tarafından korunurken veya yakında <lunarcrystallize>Ay Kristalleşmesi</lunarcrystallize> ile oluşan Ay Akıntıları varken",
+    "hitCond": "Bir kalkan tarafından korunurken veya yakında <lunarcrystallize>Ay Kristalleşmesi</lunarcrystallize> kaynaklı Ay Akıntıları varken düşmanlara Hasar verdikten sonra"
+  }
+}

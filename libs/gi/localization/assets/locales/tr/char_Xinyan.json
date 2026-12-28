@@ -1,0 +1,25 @@
+{
+  "skill": {
+    "pyroShield": {
+      "1": "1. Seviye Kalkan Ateş Hasarı Emilimi",
+      "2": "2. Seviye Kalkan Ateş Hasarı Emilimi",
+      "3": "3. Seviye Kalkan Ateş Hasarı Emilimi"
+    }
+  },
+  "p1": {
+    "desc": "<strong>Ver Coşkuyu</strong> için gereken vuruş sayısını 1 azaltır"
+  },
+  "p2": {
+    "activeShield": "Karakter <strong>Ver Coşkuyu</strong> kalkanıyla korunuyor"
+  },
+  "c2": {
+    "key_": "<strong>Melodi Devrimi</strong> Fiziksel Hasar Kritik Oranı Bonusu",
+    "shield": "Kullanıldığında 3. Seviye Kalkan: Parti oluşturur"
+  },
+  "c4": {
+    "swingHit": "<pyro>Savurma Hasarı</pyro> düşmana isabet etti"
+  },
+  "c6": {
+    "duringCharge": "Yüklü Saldırı yaparken"
+  }
+}

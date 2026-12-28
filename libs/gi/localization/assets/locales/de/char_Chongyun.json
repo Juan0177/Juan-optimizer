@@ -1,3 +1,12 @@
 {
-  "constellation1": "Eisklinge-SCH"
+  "infusion": "Verleiht Einhändern, Zweihändern und Stangenwaffen Kryo",
+  "passive2": "SCH des beschworenen Schwerts",
+  "asc4Cond": "Gegner vom Eisjägerschwert getroffen",
+  "constellation1": "SCH der Eisklingen",
+  "constellation6": "Gegner hat prozentual weniger LP übrig",
+  "blades": "Beschworene Seelenklingen",
+  "enlightened": {
+    "bladeDmg": "SCH der abgestimmten Seelenklingen",
+    "c6AfterCast": "Nach <strong>Seelenklinge – Schichtfrost</strong> oder <strong>Seelenklinge – Wolken teilender Stern</strong>"
+  }
 }

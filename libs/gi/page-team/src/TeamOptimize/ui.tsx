@@ -646,13 +646,12 @@ export function Segmented<T extends string | number>({
       aria-label={ariaLabel}
       sx={{
         position: 'relative',
+        // (options too long for one row, in some languages, take a second)
         ...(wrap
           ? { display: 'inline-flex', flexWrap: 'wrap', maxWidth: '100%' }
-          : {
-              display: fullWidth ? 'grid' : 'inline-grid',
-              gridAutoFlow: 'column',
-              gridAutoColumns: fullWidth ? 'minmax(0, 1fr)' : 'auto',
-            }),
+          : fullWidth
+            ? { display: 'flex', flexWrap: 'wrap', '& > *': { flex: '1 1 0' } }
+            : { display: 'inline-grid', gridAutoFlow: 'column' }),
         p: '3px',
         gap: '2px',
         borderRadius: tokens.radius.control,

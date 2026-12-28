@@ -10,8 +10,8 @@ import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { parseRotation } from '@genshin-optimizer/engine/sim'
 import { characterAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { giTokens } from '@genshin-optimizer/gi/theme'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded'
 import AutoFixHighRoundedIcon from '@mui/icons-material/AutoFixHighRounded'
@@ -34,93 +34,13 @@ import {
 } from '@mui/material'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { ComboRotation, ConsRotationTexts } from './consRotationTexts'
+import { CONSTELLATIONS, consRotationOf, raisedOf } from './consRotationTexts'
 import { formatGain } from './format'
 import { RotationReadout } from './RotationInline'
 import { editorSx } from './RotationWriter'
 import { useSimText } from './simText'
 import { focusSx, hairline, insetSx, numSx, quickSx, tokens, type } from './ui'
-
-export const CONSTELLATIONS = [0, 1, 2, 3, 4, 5, 6] as const
-
-/** The rotations written for a member's constellations (one text each; absent: the team's) */
-export type ConsRotationTexts = Partial<Record<number, string>>
-export type ConsRotationScope = 'kqm' | 'inventory'
-
-const rotationDocId = (teamId: string, scope: ConsRotationScope) =>
-  scope === 'kqm' ? `${teamId}_kqm` : teamId
-
-function allConsRotations(
-  database: ArtCharDatabase,
-  teamId: string,
-  scope: ConsRotationScope = 'kqm'
-) {
-  try {
-    const data = JSON.parse(
-      database.teams.getRotationField(
-        rotationDocId(teamId, scope),
-        'ConstellationRotations'
-      ) ?? '{}'
-    )
-    return data && typeof data === 'object' && !Array.isArray(data)
-      ? (data as Partial<Record<CharacterKey, ConsRotationTexts>>)
-      : {}
-  } catch {
-    return {}
-  }
-}
-
-export function readConsRotations(
-  database: ArtCharDatabase,
-  teamId: string,
-  ck: CharacterKey,
-  scope: ConsRotationScope = 'kqm'
-): ConsRotationTexts {
-  const rotations = allConsRotations(database, teamId, scope)[ck]
-  return Object.fromEntries(
-    CONSTELLATIONS.flatMap((cons) => {
-      const text = rotations?.[cons]
-      return typeof text === 'string' ? [[cons, text]] : []
-    })
-  )
-}
-
-export function writeConsRotations(
-  database: ArtCharDatabase,
-  teamId: string,
-  ck: CharacterKey,
-  rotations: ConsRotationTexts,
-  scope: ConsRotationScope = 'kqm'
-) {
-  const all = allConsRotations(database, teamId, scope) ?? {}
-  if (Object.keys(rotations).length) all[ck] = rotations
-  else delete all[ck]
-  database.teams.setRotationField(
-    rotationDocId(teamId, scope),
-    'ConstellationRotations',
-    Object.keys(all).length ? JSON.stringify(all) : null
-  )
-}
-
-/**
- * The rotation a constellation plays: its own, else the nearest lower constellation's own (down to
- * the run's constellation, which plays the team's), else the team's (`text` absent). `from`: the
- * constellation whose own it is. `pinnedBase`: explicitly pinned to the team's base rotation
- * (opting out of inherited or auto-adapted rotations).
- */
-export function consRotationOf(
-  rotations: ConsRotationTexts,
-  cons: number,
-  ran: number
-): { text?: string; from?: number; pinnedBase?: boolean } {
-  for (let k = cons; k >= 0; k--) {
-    if (k === ran) return {}
-    const own = rotations[k]?.trim()
-    if (!own) continue
-    if (own === KEEP_BASE_ROTATION) return { from: k, pinnedBase: true }
-    return { text: own, from: k }
-  }
-  return {}
-}
 
 const shortcut =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -180,8 +100,8 @@ export function ConsRotations({
   onSaveAndRun?: (next: ConsRotationTexts) => void
   onChange: (next: ConsRotationTexts) => void
 }) {
-  const simText = useSimText()
   const { t } = useTranslation('page_team')
+  const simText = useSimText()
   const [editing, setEditing] = useState<number>()
   const [draft, setDraft] = useState('')
   const [finding, setFinding] = useState(false)
@@ -218,6 +138,7 @@ export function ConsRotations({
   useEffect(() => () => findCancelRef.current(), [])
 
   const open = (cons: number) => {
+    countUse('constellation-rotations')
     stopFind()
     setFound(undefined)
     setEditing(cons)
@@ -324,7 +245,8 @@ export function ConsRotations({
         }
       )
       if (!cancelled) setFound(results)
-    } catch {
+    } catch (error) {
+      console.error(error)
       if (!cancelled) setFound([])
     } finally {
       if (!cancelled) {
@@ -440,15 +362,26 @@ export function ConsRotations({
               <Box
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: '30px 104px minmax(0, 1fr)',
+                  gridTemplateColumns: {
+                    xs: '30px minmax(0, 1fr)',
+                    sm: '30px 104px minmax(0, 1fr)',
+                  },
                   columnGap: 1.25,
+                  rowGap: 1,
                   alignItems: 'start',
                   px: 1.75,
                   py: 1.5,
                 }}
               >
                 {head}
-                <Box sx={{ display: 'grid', gap: 1 }}>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gap: 1,
+                    minWidth: 0,
+                    gridColumn: { xs: '1 / -1', sm: 'auto' },
+                  }}
+                >
                   {hint && (
                     <Box
                       sx={{
@@ -473,12 +406,12 @@ export function ConsRotations({
                         >
                           C{cons}:
                         </Box>
-                        {hint.summary}
+                        {simText(hint.summary)}
                         <Box
                           component="span"
                           sx={{ color: 'text.secondary', ml: 0.75 }}
                         >
-                          · {hint.cue}
+                          · {simText(hint.cue)}
                         </Box>
                       </Typography>
                     </Box>
@@ -833,8 +766,12 @@ export function ConsRotations({
                     flex: 1,
                     minWidth: 0,
                     display: 'grid',
-                    gridTemplateColumns: '30px 104px minmax(0, 1fr)',
+                    gridTemplateColumns: {
+                      xs: '30px minmax(0, 1fr)',
+                      sm: '30px 104px minmax(0, 1fr)',
+                    },
                     columnGap: 1.25,
+                    rowGap: 0.5,
                     alignItems: 'center',
                     textAlign: 'left',
                     justifyItems: 'start',
@@ -848,6 +785,7 @@ export function ConsRotations({
                   <Box
                     sx={{
                       minWidth: 0,
+                      gridColumn: { xs: '1 / -1', sm: 'auto' },
                       width: '100%',
                       display: 'grid',
                       gap: 0.375,
@@ -891,7 +829,7 @@ export function ConsRotations({
                               : 'text.secondary',
                           }}
                         >
-                          {hint.summary}
+                          {simText(hint.summary)}
                         </Typography>
                       </Box>
                     )}
@@ -986,84 +924,6 @@ export function ConsRotations({
 }
 
 /**
- * A rotation written for a combination of constellations (several members raised at once: Flins
- * C2 with Danica C1 plays differently from either alone)
- */
-export interface ComboRotation {
-  /** the members raised and to which constellation (at least two) */
-  cons: Partial<Record<CharacterKey, number>>
-  text: string
-}
-export function readComboRotations(
-  database: ArtCharDatabase,
-  teamId: string,
-  scope: ConsRotationScope = 'kqm'
-): ComboRotation[] {
-  try {
-    const saved = JSON.parse(
-      database.teams.getRotationField(
-        rotationDocId(teamId, scope),
-        'CombinationRotations'
-      ) ?? '[]'
-    )
-    return Array.isArray(saved)
-      ? saved.filter(
-          (x): x is ComboRotation =>
-            !!x &&
-            typeof x === 'object' &&
-            typeof x.text === 'string' &&
-            !!x.cons &&
-            typeof x.cons === 'object' &&
-            !Array.isArray(x.cons)
-        )
-      : []
-  } catch {
-    return []
-  }
-}
-export function writeComboRotations(
-  database: ArtCharDatabase,
-  teamId: string,
-  combos: ComboRotation[],
-  scope: ConsRotationScope = 'kqm'
-) {
-  database.teams.setRotationField(
-    rotationDocId(teamId, scope),
-    'CombinationRotations',
-    combos.length ? JSON.stringify(combos) : null
-  )
-}
-/** A combination's members raised above the run's constellations */
-const raisedOf = (
-  combo: ComboRotation,
-  base: Partial<Record<CharacterKey, number>>
-) =>
-  (Object.entries(combo.cons) as [CharacterKey, number][]).filter(
-    ([k, c]) => c > (base[k] ?? 0)
-  )
-/**
- * The rotation written for a combination that the team's constellations include: every member it
- * raises at least that high (Flins C2 + Danica C1 also covers Flins C3 + Danica C1, as a
- * constellation's rotation carries to the higher ones), the one with the most constellations
- * first; none: undefined
- */
-export function comboRotationOf(
-  combos: readonly ComboRotation[],
-  cons: Partial<Record<CharacterKey, number>>,
-  base: Partial<Record<CharacterKey, number>>
-) {
-  let best: { text: string; size: number } | undefined
-  for (const combo of combos) {
-    const raised = raisedOf(combo, base)
-    if (raised.length < 2 || !combo.text.trim()) continue
-    if (!raised.every(([k, c]) => (cons[k] ?? base[k] ?? 0) >= c)) continue
-    const size = raised.reduce((n, [k, c]) => n + c - (base[k] ?? 0), 0)
-    if (!best || size > best.size) best = { text: combo.text.trim(), size }
-  }
-  return best?.text
-}
-
-/**
  * Rotations for combinations of constellations (advanced): each one the members it raises (a
  * constellation each, at least two) and the rotation the team plays with them, used for those
  * constellations and any higher ones in the team's investment chart
@@ -1092,6 +952,7 @@ export function ComboRotations({
   const set = (i: number, next: ComboRotation) =>
     onChange(combos.map((c, j) => (j === i ? next : c)))
   const add = () => {
+    countUse('constellation-rotations')
     onChange([...combos, { cons: {}, text: teamText }])
     setEditing(combos.length)
     setDraft(teamText)

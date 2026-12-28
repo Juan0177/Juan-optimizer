@@ -1,7 +1,21 @@
 {
-  "a4Cond": "Étoiles réunies au crépuscule possède de l'aide adeptale",
-  "c4Heal": "Délectation du millet soin",
-  "wave_critDMG_": "DGT CRIT vague de nuage flottant",
-  "a1Cond": "Penne de Tempête",
-  "c6Cond": "Utilisation de l'échelle céleste"
+  "a4Cond": "L’étoileur d’osier a des cumuls d’aide adeptale",
+  "c4Heal": "Soins de Délectation du millet",
+  "wave_critDMG_": "DGT CRIT de vague de nuage flottant",
+  "a1Cond": "Penne de tempête",
+  "c6Cond": "Utilisations d’échelle céleste",
+  "enlightened": {
+    "c2OtherAtk": "ATQ des autres membres illuminés",
+    "c6DefRed": "Ennemi touché par une vague de nuage flottant",
+    "grandAccordRes": "Coup de l’étoileur d’osier (élément du membre déployé)",
+    "ele": {
+      "anemo": "<anemo>Anémo</anemo>",
+      "geo": "<geo>Géo</geo>",
+      "electro": "<electro>Électro</electro>",
+      "hydro": "<hydro>Hydro</hydro>",
+      "pyro": "<pyro>Pyro</pyro>",
+      "cryo": "<cryo>Cryo</cryo>",
+      "dendro": "<dendro>Dendro</dendro>"
+    }
+  }
 }

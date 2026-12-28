@@ -157,7 +157,7 @@
       "0": "<strong>「각성 비전록·대지 밟기」</strong> 완료 후, 각청은 <strong>각성·양기운</strong> 캐릭터가 된다.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 원소전투 스킬 <strong>성신 회귀</strong>의 뇌설이 적에게 명중하면 적에게 <strong>뇌흔</strong>을 부여한다. 지속 시간: 10초. 원소폭발 <strong>천가 순유</strong>의 마지막 일격이 적에게 명중했을 때 적이 뇌흔의 영향을 받고 있다면, 적에게 <strong>신비한 별빛 참격</strong>을 1회 발동해 공격력의 280%에 해당하는 <electro>번개 원소 피해</electro>를 준다. 해당 피해는 원소전투 스킬 피해로 간주한다. 적이 뇌흔의 영향을 받고 있지 않다면, 적에게 뇌흔을 부여한다.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 각청의 일반 공격과 강공격이 기존의 115%에 해당하는 피해를 주고, 원소전투 스킬과 원소폭발이 기존의 125%에 해당하는 피해를 준다"
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 각청의 일반 공격과 강공격이 기존의 150%에 해당하는 피해를 주고, 원소전투 스킬과 원소폭발이 기존의 125%에 해당하는 피해를 준다"
     }
   },
   "constellation1": {
@@ -167,7 +167,7 @@
     },
     "upgradedDescription": {
       "0": "뇌설이 존재하는 동안 다시 <strong>성신 회귀</strong>를 발동하면, 각청이 사라지고 나타나는 위치에 공격력 50%의 <electro>번개 원소 범위 피해</electro>를 준다.",
-      "1": "각청이 적에게 <strong>번개 표식</strong>을 부여한 후, <electro>번개 원소 피해 보너스</electro>를 15% 획득한다. 지속 시간: 10초"
+      "1": "각청이 적에게 <strong>번개 표식</strong>을 부여한 후, <electro>번개 원소 피해 보너스</electro>를 30% 획득한다. 지속 시간: 10초"
     }
   },
   "constellation2": {
@@ -197,7 +197,7 @@
     "upgradedDescription": {
       "0": "각청이 <electro>번개 원소 관련 반응</electro>을 발동한 뒤 10초 동안 공격력이 25% 증가한다.",
       "1": "파티 내 캐릭터가 대기 상태일 시, 공격이 <strong>뇌흔</strong>의 영향을 받고 있는 적에게 명중하면 각청의 일반 공격과 강공격이 주는 피해가 20% 증가한다. 지속 시간: 10초.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 파티 내 모든 각성 캐릭터의 원소전투 스킬과 원소폭발 피해가 20% 증가한다"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 파티 내 캐릭터가 대기 상태일 시, 공격이 <strong>뇌흔</strong>의 영향을 받고 있는 적에게 명중하면 파티 내 모든 각성 캐릭터의 원소전투 스킬과 원소폭발 피해가 20% 증가한다. 지속 시간: 10초"
     }
   },
   "constellation5": {
@@ -214,7 +214,7 @@
       "1": "일반 공격, 강공격, 원소전투 스킬 혹은 원소폭발로 인한 효과는 각각 따로 존재한다"
     },
     "upgradedDescription": {
-      "0": "일반 공격, 강공격, 원소전투 스킬 혹은 원소폭발 사용 시, 각청은 <electro>번개 원소 피해 보너스</electro>를 6% 획득하고, 치명타 피해가 6% 증가한다. 지속 시간: 8초.",
+      "0": "일반 공격, 강공격, 원소전투 스킬 혹은 원소폭발 사용 시, 각청은 <electro>번개 원소 피해 보너스</electro>를 6% 획득하고, 치명타 피해가 12% 증가한다. 지속 시간: 8초.",
       "1": "일반 공격, 강공격, 원소전투 스킬 혹은 원소폭발로 인한 효과는 각각 따로 존재한다"
     }
   }

@@ -102,6 +102,7 @@ export class DataEntryBase<
   }
 
   trigger(reason: TriggerString, object?: unknown) {
+    this.database.changes++
     this.listeners.forEach((cb) => cb(reason, object as CacheValue))
   }
   follow(callback: Callback<CacheValue>) {

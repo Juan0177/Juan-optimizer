@@ -10,7 +10,7 @@
   },
   "burst": {
     "3rd": "Dano do 3º Relâmpago Poderoso",
-    "thunderCd": "Cooldown do Relâmpago Poderoso"
+    "thunderCd": "Tempo de Recarga do Relâmpago Poderoso"
   },
   "passive2": {
     "enerRech_": "Recarga de Energia adicional do Amuleto da Abundância"

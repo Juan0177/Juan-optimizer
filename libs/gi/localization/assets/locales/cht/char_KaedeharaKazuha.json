@@ -1,8 +1,8 @@
 {
-  "c1": "使用<strong>萬葉之一刀</strong>重設冷卻時間",
-  "c2": "Autumn Whirlwind field active",
+  "c1": "施放<strong>萬葉之一刀</strong>會重置冷卻時間",
+  "c2": "流風秋野領域生效中",
   "c6": {
-    "after": "After using <strong>Chihayaburu</strong> or <strong>Kazuha Slash</strong>"
+    "after": "施放<strong>千早振</strong>或<strong>萬葉之一刀</strong>後"
   },
-  "skillPlunge": "Midare Ranzan"
+  "skillPlunge": "亂嵐撥止"
 }

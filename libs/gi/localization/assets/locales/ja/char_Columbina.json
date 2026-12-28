@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "<strong>明照</strong>効果中",
+  "c2lunarchargedCond": "<strong>引力の干渉</strong>が月感電で発動",
+  "c2lunarbloomCond": "<strong>引力の干渉</strong>が月開花で発動",
+  "c2lunarcrystallizeCond": "<strong>引力の干渉</strong>が月結晶で発動",
+  "c4Cond": "引力の干渉のバフが有効",
+  "c6lunarchargedCond": "<strong>月の領域</strong>内で、チームのキャラクターが<lunarcharged>月感電</lunarcharged>反応を起こした後",
+  "c6lunarbloomCond": "<strong>月の領域</strong>内で、チームのキャラクターが<lunarbloom>月開花</lunarbloom>反応を起こした後",
+  "c6lunarcrystallizeCond": "<strong>月の領域</strong>内で、チームのキャラクターが<lunarcrystallize>月結晶</lunarcrystallize>反応を起こした後"
+}

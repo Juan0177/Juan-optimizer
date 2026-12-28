@@ -31,12 +31,14 @@
   },
   "inventoryCard": {
     "title": "Il tuo inventario",
-    "allTeams": "Tutte le squadre",
     "loadouts_one": "{{count}} configurazione di personaggio",
     "loadouts_other": "{{count}} configurazioni di personaggi",
-    "recentTeams": "Squadre recenti",
+    "loadouts_many": "{{count}} loadout dei personaggi",
     "versions_one": "+ {{count}} variante",
-    "versions_other": "+ {{count}} varianti"
+    "versions_other": "+ {{count}} varianti",
+    "versions_many": "+ {{count}} varianti",
+    "recentTeams": "Squadre recenti",
+    "allTeams": "Tutte le squadre"
   },
   "vidGuideCard": {
     "title": "Video guide"
@@ -83,11 +85,11 @@
     }
   },
   "hero": {
+    "title": "Pianifica le build con quello che possiedi",
     "addCharacters": "Aggiungi personaggi",
     "createTeam": "Crea una squadra",
-    "importData": "Importa dati",
     "openTeams": "Apri le tue squadre",
-    "title": "Pianifica le build con quello che possiedi",
+    "importData": "Importa dati",
     "openTeam": "Apri la squadra"
   },
   "recent": {

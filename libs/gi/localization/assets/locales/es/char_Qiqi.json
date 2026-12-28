@@ -1,3 +1,5 @@
 {
-  "a1C": "Personaje bajo el efecto de <strong>Magia Adeptus: Heraldo de la escarcha</strong> causa una reacción elemental"
+  "a1C": "Tras causar una reacción elemental bajo el efecto de <strong>Magia Adeptus: Heraldo de la escarcha</strong>",
+  "lockCond": "Mientras el Heraldo de la escarcha está en el campo",
+  "c6Cond": "El personaje en uso consume <strong>misticismo</strong>"
 }

@@ -1,8 +1,8 @@
 {
   "skill": {
-    "ambush": "Sob Tengu Juurai: Emboscada"
+    "ambush": "Sob o efeito de Tengu Juurai: Emboscada"
   },
   "c6": {
-    "electroCritDmg": "Personagem teve seu ATQ aumentado pela Tempestade Tengu"
+    "electroCritDmg": "Personagem teve seu ATQ aumentado por Tengu Juurai"
   }
 }

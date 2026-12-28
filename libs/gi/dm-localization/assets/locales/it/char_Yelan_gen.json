@@ -158,7 +158,7 @@
     "upgradedDescription": {
       "0": "Finché un <strong>Dado raffinato</strong> è presente, il tuo personaggio attivo infligge un 1% di DAN in più. I DAN aumentano di un ulteriore 3,5% ogni secondo. L'aumento massimo di DAN inflitti è pari a un 50%.",
       "1": "L'effetto preesistente sarà annullato se usi Dado Chiaroprofondo di nuovo durante la sua durata.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Patto</tooltip>",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Patto</tooltip></strong></tooltip>",
       "3": "Quando non sono in campo, i personaggi ottengono il suddetto effetto, ma con un'efficacia pari a un 60%."
     }
   },
@@ -171,7 +171,7 @@
   "lockedPassive": {
     "name": "Illuminazione: Giadomante",
     "description": {
-      "0": "Yelan viene considerata un personaggio con attributo <strong>Illuminato: Ying</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Infilare l'ago\"</strong>.",
+      "0": "Yelan viene considerata un personaggio con attributo <strong>Illuminazione: Ying</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Infilare l'ago\"</strong>.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando Dado raffinato esegue un attacco coordinato mentre Yelan è nello stato di Squarcio, viene scoccata contro un avversario una Freccia squarciante raffinata e lo Squarcio di Yelan viene consumato. Questa Freccia infligge <hydro>DAN da Hydro ad area</hydro> pari a un 8% dei PS max di Yelan e tali DAN sono considerati DAN da Tripudio elementale.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: i DAN inflitti da Freccia squarciante e Freccia squarciante raffinata aumentano di un 60%."

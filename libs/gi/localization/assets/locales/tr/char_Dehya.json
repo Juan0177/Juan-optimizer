@@ -1,0 +1,7 @@
+{
+  "inFieldAndTakeDmg": "Aktif bir karakter Yakıcı Sığınak alanında hasar aldıktan sonra",
+  "field_dmg_": "Yakıcı Sığınak Hasarı Bonusu",
+  "initialHeal": "İlk İyileştirme",
+  "dotHeal": "Ek İyileştirme",
+  "critHitDuringBurst": "Alevli Yele Yumruğu Kritik Vuruş yaptıktan sonra"
+}

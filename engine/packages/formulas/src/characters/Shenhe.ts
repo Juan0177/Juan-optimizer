@@ -72,9 +72,11 @@ export const dm = {
     durationPress: skillParam_gen.passive2[p2++][0],
     hold_dmg_: skillParam_gen.passive2[p2++][0],
     durationHold: skillParam_gen.passive2[p2++][0],
+    enlightenedPress_dmg_: skillParam_gen.passive2[p2++][0],
+    enlightenedHold_dmg_: skillParam_gen.passive2[p2++][0],
   },
   lockedPassive: {
-    grandAccord_atk_: 0.3,
+    grandAccord_atk_: 0.5,
   },
   constellation1: {
     pressQuota: skillParam_gen.constellation1[0],
@@ -128,30 +130,35 @@ const nodeAsc1 = equal(input.activeCharKey, target.charKey, nodeAsc1Disp)
 
 export const [condAsc4Path, condAsc4] = cond(key, 'asc4')
 export const [condAsc4HoldPath, condAsc4Hold] = cond(key, 'asc4Hold')
-/** C2 Accord: A4's bonus is 60% */
-const asc4Amount = (dmg_: number) =>
+/** Enlightened: A4's bonus is 35%; C2, Accord: 80% */
+const asc4Amount = (dmg_: number, enlightenedDmg_: number) =>
   sum(
     dmg_,
+    equal(en.isEnlightened, 1, enlightenedDmg_ - dmg_),
     greaterEq(
       input.constellation,
       2,
-      equal(en.accord, 1, dm.constellation2.a4Dmg_ - dmg_)
+      equal(en.accord, 1, dm.constellation2.a4Dmg_ - enlightenedDmg_)
     )
   )
+const asc4Press = asc4Amount(
+  dm.passive2.press_dmg_,
+  dm.passive2.enlightenedPress_dmg_
+)
+const asc4Hold = asc4Amount(
+  dm.passive2.hold_dmg_,
+  dm.passive2.enlightenedHold_dmg_
+)
 // Enlightened: press and hold each give all five; the other's (assumed not to stack)
 const nodeAsc4 = greaterEq(
   input.asc,
   4,
   sum(
-    equal(condAsc4, 'press', asc4Amount(dm.passive2.press_dmg_)),
+    equal(condAsc4, 'press', asc4Press),
     equal(
       en.isEnlightened,
       1,
-      unequal(
-        condAsc4,
-        'press',
-        equal(condAsc4Hold, 'hold', asc4Amount(dm.passive2.hold_dmg_))
-      )
+      unequal(condAsc4, 'press', equal(condAsc4Hold, 'hold', asc4Hold))
     )
   )
 )
@@ -161,15 +168,11 @@ const nodeAsc4Hold = greaterEq(
   input.asc,
   4,
   sum(
-    equal(condAsc4Hold, 'hold', asc4Amount(dm.passive2.hold_dmg_)),
+    equal(condAsc4Hold, 'hold', asc4Hold),
     equal(
       en.isEnlightened,
       1,
-      unequal(
-        condAsc4Hold,
-        'hold',
-        equal(condAsc4, 'press', asc4Amount(dm.passive2.press_dmg_))
-      )
+      unequal(condAsc4Hold, 'hold', equal(condAsc4, 'press', asc4Press))
     )
   )
 )
@@ -230,7 +233,7 @@ export const c4CritRate_ = greaterEq(
 
 /** Accord: Enlightened members' Hydro DMG also triggers Icy Quill */
 const quillHydro_dmgInc = targetEnlightened(equal(en.accord, 1, nodeSkill))
-/** C6 Accord: a hit that triggers Icy Quill gets +70% CRIT DMG */
+/** C6 Accord: a hit that triggers Icy Quill gets +80% CRIT DMG */
 export const c6Quill_critDMG_ = greaterEq(
   input.constellation,
   6,

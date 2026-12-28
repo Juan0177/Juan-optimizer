@@ -1,7 +1,14 @@
 {
   "blossomCD": "CD Transient Blossom",
-  "blossomDmg_": "DMG Bonus Transient Blossom",
-  "isotomaOnField": "Solar Isotoma on field",
-  "enerPerBlossom": "Energi dihasilkan per Transient Blossom",
-  "c2Stacks": "Lapisan Fatal Reckoning yang dikonsumsi"
+  "blossomDmg_": "Bonus DMG Transient Blossom",
+  "isotomaOnField": "Solar Isotoma di medan pertempuran",
+  "enerPerBlossom": "Pemulihan Energy per Transient Blossom",
+  "c2Stacks": "Lapisan Fatal Reckoning yang dikonsumsi",
+  "transBlossom_dmgInc": "Peningkatan DMG Tambahan Transient Blossom",
+  "a1LockCond": "Silver Isotoma di medan pertempuran",
+  "createSolar": "Setelah menciptakan Solar Isotoma",
+  "createSilver": "Setelah menghasilkan Silver Isotoma",
+  "c4JumpCond": "Setelah anggota party aktif di sekitar melompat di dekat Silver Isotoma",
+  "fatalBlossom_dmgInc": "Peningkatan DMG Tambahan Fatal Blossom",
+  "c6Cond": "Setelah melancarkan Elemental Burst dan menghancurkan Silver Isotoma"
 }

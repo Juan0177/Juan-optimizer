@@ -1,0 +1,13 @@
+{
+  "anchorCond": "Ancre de tempête présente",
+  "maidCond": "Forme de servante",
+  "defenseMaid": "Domestique « Garde royale » (après Volonté de protection)",
+  "battleMaid": "Domestique « Nettoyeuse » (après Volonté d’épuration)",
+  "burstEnhCond": "Déchaînement élémentaire utilisé sous Radiance « Astroconduction » (forme de servante renforcée)",
+  "hit1ScDmg": "DGT d’Astroconduction du 1er coup (radiance)",
+  "hit5ScDmg": "DGT d’Astroconduction du 5e coup (radiance)",
+  "a4Cond": "Utilisations de Volonté d’épuration en domestique « Nettoyeuse » (cumuls de VIT d’attaque)",
+  "c2ToastCond": "Cumul de chœur de célébration consommé par une réaction d’Astroconduction",
+  "c2SelfToastCond": "Cumuls de chœur de célébration que Danica consomme sur son coup d’Astroconduction (domestique « Nettoyeuse », jusqu’à 2)",
+  "c2DecreeDmg": "Volonté d’épuration avec un édit de purification (pas une nouvelle fois tant que l’ancre de tempête dure, 150%)"
+}

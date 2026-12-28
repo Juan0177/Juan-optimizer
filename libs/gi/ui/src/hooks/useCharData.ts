@@ -74,30 +74,15 @@ export function useCharData(
   )
   return data
 }
-class CharCalcCache {
-  data: Partial<Record<CharacterKey, TeamData>>
-  constructor(database: ArtCharDatabase) {
-    this.data = {}
-    database.chars.followAny((a) => {
-      this.removeData(a)
-    })
-  }
-  getData(ck: CharacterKey) {
-    return this.data[ck]
-  }
-  cacheData(ck: CharacterKey, data: TeamData) {
-    this.data[ck] = data
-  }
-  removeData(ck: CharacterKey) {
-    delete this.data[ck]
-  }
-}
-// cache are mapped per database
-const cacheMap: Map<ArtCharDatabase, CharCalcCache> = new Map()
-const getCache = (database: ArtCharDatabase) => {
-  if (cacheMap.has(database)) return cacheMap.get(database)!
-  const cache = new CharCalcCache(database)
-  cacheMap.set(database, cache)
+/** Each character's data with its own gear, until the character or the Traveler's gender changes */
+type CharCalcCache = Map<CharacterKey, { gender: GenderKey; data: TeamData }>
+const caches = new WeakMap<ArtCharDatabase, CharCalcCache>()
+function cacheOf(database: ArtCharDatabase) {
+  const kept = caches.get(database)
+  if (kept) return kept
+  const cache: CharCalcCache = new Map()
+  database.chars.followAny((key) => cache.delete(key))
+  caches.set(database, cache)
   return cache
 }
 
@@ -111,11 +96,12 @@ function getTeamDataCalc(
 ): TeamData | undefined {
   if (!characterKey) return undefined
 
-  // Retrive from cache
-  if (!mainStatAssumptionLevel && !overrideArt && !overrideWeapon) {
-    const cache = getCache(database).getData(characterKey)
-    if (cache) return cache as TeamData
-  }
+  const cache =
+    mainStatAssumptionLevel || overrideArt || overrideWeapon
+      ? undefined
+      : cacheOf(database)
+  const cached = cache?.get(characterKey)
+  if (cached?.gender === gender) return cached.data
   const { teamData, teamBundle } =
     getTeamDataBundle(
       database,
@@ -132,8 +118,7 @@ function getTeamDataCalc(
     const { data: _, ...rest } = teamBundle[ck]!
     return { ...obj, ...rest }
   })
-  if (!mainStatAssumptionLevel && !overrideArt && !overrideWeapon)
-    getCache(database).cacheData(characterKey, data)
+  cache?.set(characterKey, { gender, data })
   return data
 }
 /**

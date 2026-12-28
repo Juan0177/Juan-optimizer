@@ -10,10 +10,16 @@ import {
   ModalWrapper,
   TextFieldLazy,
 } from '@genshin-optimizer/common/ui'
-import { range, shouldShowDevComponents } from '@genshin-optimizer/common/util'
+import {
+  fileTime,
+  range,
+  shouldShowDevComponents,
+} from '@genshin-optimizer/common/util'
 import { addDevData } from '@genshin-optimizer/gi/db'
 import { DatabaseContext, useTeamCounts } from '@genshin-optimizer/gi/db-ui'
+import { dateLocale } from '@genshin-optimizer/gi/i18n'
 import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import { Delete, Download, ImportExport, Upload } from '@mui/icons-material'
 import CheckIcon from '@mui/icons-material/Check'
 import CheckroomIcon from '@mui/icons-material/Checkroom'
@@ -23,6 +29,7 @@ import PeopleIcon from '@mui/icons-material/People'
 import PersonIcon from '@mui/icons-material/Person'
 import StorageIcon from '@mui/icons-material/Storage'
 import {
+  Alert,
   Box,
   Button,
   type ButtonProps,
@@ -133,6 +140,11 @@ function DataCard({
   const [busyAction, setBusyAction] = useState<
     'delete' | 'download' | 'copy' | null
   >(null)
+  const [failed, setFailed] = useState<'save' | 'download' | 'copy'>()
+  const failedToSave = useCallback((e: unknown) => {
+    console.error(e)
+    setFailed('save')
+  }, [])
   // (the copy button says so for a moment)
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -140,7 +152,7 @@ function DataCard({
     const id = setTimeout(() => setCopied(false), 2500)
     return () => clearTimeout(id)
   }, [copied])
-  const { t } = useTranslation(['settings'])
+  const { t, i18n } = useTranslation(['settings'])
   const numChar = useDataManagerKeys(database.chars).length
   const numArt = useDataManagerKeys(database.arts).length
   const numWeapon = useDataManagerKeys(database.weapons).length
@@ -177,20 +189,23 @@ function DataCard({
       if (!name) return setEmptied((n) => n + 1)
       if (name === database.dbMeta.get().name) return
       database.dbMeta.set({ name })
-      void database.toExtraLocalDBAsync().catch(console.error)
+      void database.toExtraLocalDBAsync().catch(failedToSave)
     },
-    [database]
+    [database, failedToSave]
   )
 
   const copyToClipboard = useCallback(async () => {
     if (anyBusy) return
     setBusyAction('copy')
+    setFailed(undefined)
     await nextPaint()
     try {
       await navigator.clipboard.writeText(JSON.stringify(database.exportGOOD()))
+      countUse('export-data')
       setCopied(true)
     } catch (e) {
       console.error(e)
+      setFailed('copy')
     } finally {
       setBusyAction(null)
     }
@@ -218,6 +233,7 @@ function DataCard({
     )
       return
     setBusyAction('delete')
+    setFailed(undefined)
     await nextPaint()
     if (!mountedRef.current || latestRef.current.database !== database) {
       if (mountedRef.current) setBusyAction(null)
@@ -227,25 +243,30 @@ function DataCard({
       database.clear()
       await database.toExtraLocalDBAsync()
     } catch (e) {
-      console.error('Failed to delete database', e)
+      failedToSave(e)
     } finally {
       setBusyAction(null)
     }
-  }, [anyBusy, database, name, numArt, numChar, numTeams, numWeapon, t])
+  }, [
+    anyBusy,
+    database,
+    failedToSave,
+    name,
+    numArt,
+    numChar,
+    numTeams,
+    numWeapon,
+    t,
+  ])
 
   const download = useCallback(async () => {
     if (anyBusy) return
     setBusyAction('download')
+    setFailed(undefined)
     await nextPaint()
     try {
-      const date = new Date()
-      const dateStr = date
-        .toISOString()
-        .split('.')[0]
-        .replace('T', '_')
-        .replaceAll(':', '-')
       const JSONStr = JSON.stringify(database.exportGOOD())
-      const filename = `${name.trim().replaceAll(' ', '_')}_${dateStr}.json`
+      const filename = `${name.trim().replaceAll(' ', '_')}_${fileTime()}.json`
       const blob = new Blob([JSONStr], {
         type: 'application/json;charset=utf-8',
       })
@@ -255,10 +276,12 @@ function DataCard({
       a.href = url
       document.body.appendChild(a)
       a.click()
+      countUse('export-data')
       document.body.removeChild(a)
       setTimeout(() => URL.revokeObjectURL(url), 60_000)
     } catch (e) {
-      console.error('Failed to download database', e)
+      console.error(e)
+      setFailed('download')
     } finally {
       setBusyAction(null)
     }
@@ -267,6 +290,7 @@ function DataCard({
   const onSwap = useCallback(async () => {
     if (current || anyBusy) return
     setSwappingIndex(index)
+    setFailed(undefined)
     await nextPaint()
     try {
       await mainDB.toExtraLocalDBAsync()
@@ -278,12 +302,22 @@ function DataCard({
         return
       database.swapStorage(mainDB)
       setDatabase(index, database)
+      countUse('switch-database')
     } catch (e) {
-      console.error('Failed to swap database', e)
+      failedToSave(e)
     } finally {
       setSwappingIndex(null)
     }
-  }, [index, setDatabase, mainDB, current, database, anyBusy, setSwappingIndex])
+  }, [
+    index,
+    setDatabase,
+    mainDB,
+    current,
+    database,
+    anyBusy,
+    setSwappingIndex,
+    failedToSave,
+  ])
 
   const onAddDevData = useCallback(() => {
     if (
@@ -513,6 +547,24 @@ function DataCard({
               </Action>
             )}
           </Box>
+          {failed && (
+            <Alert severity="error" onClose={() => setFailed(undefined)}>
+              {failed === 'copy'
+                ? t(
+                    'DatabaseCard.failed.copy',
+                    'The database couldn’t be copied. Try Download instead.'
+                  )
+                : failed === 'download'
+                  ? t(
+                      'DatabaseCard.failed.download',
+                      'The database couldn’t be downloaded. Try Clipboard instead.'
+                    )
+                  : t(
+                      'DatabaseCard.failed.save',
+                      'This couldn’t be saved. Your browser may have no space left for this site.'
+                    )}
+            </Alert>
+          )}
           {!!lastEdit && (
             <Typography
               noWrap
@@ -521,10 +573,13 @@ function DataCard({
             >
               {t('DatabaseCard.edited', {
                 defaultValue: 'Edited {{when}}',
-                when: new Date(lastEdit).toLocaleString(undefined, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                }),
+                when: new Date(lastEdit).toLocaleString(
+                  dateLocale(i18n.language),
+                  {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  }
+                ),
               })}
             </Typography>
           )}

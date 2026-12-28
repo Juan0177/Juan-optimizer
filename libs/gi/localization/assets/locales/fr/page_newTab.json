@@ -4,18 +4,19 @@
   "symptom": {
     "1": "Désynchronisation des données entre les onglets 🙃",
     "2": "Corruption de la base de données 💔",
-    "3": "Mauvais estomac 🤰 et frustration des développeurs de Stellar Optimizer 😡",
+    "3": "Maux de ventre 🤰 et frustration des développeurs de Stellar Optimizer 😡",
     "4": "Dans de rares cas, la mort ☠️"
   },
   "p2": "Nous avons évité cela en vous montrant ce message 📝. Vous avez maintenant le choix entre :",
   "choice": {
     "1": "Fermer cet onglet 🔪, et utiliser le nouvel onglet 🆕",
-    "2": "Fermez le nouvel onglet ️, et une fois que vous êtes sûr que c'est le seul et unique onglet restant 🔂, vous pouvez rafraîchir cette page 🔄."
+    "2": "Fermer l’autre onglet, puis, une fois certain que celui-ci est le seul restant 🔂, actualiser cette page 🔄."
   },
   "refresh": "Actualiser la page",
   "storageError": {
     "title": "Impossible d'ouvrir vos données",
     "body": "La base de données du navigateur ne s'est pas ouverte. Vos données restent enregistrées dans ce navigateur.",
     "reload": "Recharger"
-  }
+  },
+  "otherVersion": "Une autre version du site y est ouverte : cet onglet a donc cessé d’enregistrer. Ce que vous avez changé ici jusqu’à présent est enregistré : rechargez pour continuer dans cet onglet."
 }

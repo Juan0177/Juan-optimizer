@@ -1,15 +1,27 @@
 {
   "paramita": {
-    "enter": "进入彼岸蝶舞状态",
-    "end": "蝶引来生施加的彼岸蝶舞状态结束后"
+    "enter": "处于<strong>彼岸蝶舞</strong>状态",
+    "end": "<strong>彼岸蝶舞</strong>状态结束后"
   },
   "constellation2": {
-    "applyBloodBlossom": "施加二命血梅香效果"
+    "applyBloodBlossom": "施加<strong>血梅香</strong>效果"
   },
   "constellation4": {
-    "condName": "处于胡桃自己施加的血梅香状态影响下的敌人被击败时"
+    "condName": "处于<strong>血梅香</strong>影响下的敌人被击败后"
   },
   "constellation6": {
     "condName": "生命值降至25%以下，或承受致命伤害时"
+  },
+  "enlightened": {
+    "regenSingle": "技能治疗量（单个敌人）",
+    "lowHpRegenSingle": "低血量时技能治疗量（单个敌人）",
+    "a1Papilio": "<strong>彼岸蝶舞</strong>持续期间，启玄角色",
+    "a4Linger": "生命值回升至50%以上后，44%加成仍会保留",
+    "normalMult": "<strong>彼岸蝶舞</strong>期间普通攻击伤害",
+    "chargedMult": "<strong>彼岸蝶舞</strong>期间重击伤害",
+    "c1Umbra": "重击消耗的<strong>蝶影</strong>层数",
+    "c2BloodBlossom": "敌人处于<strong>血梅香</strong>影响下",
+    "c6Threshold": "生命值降至以下比例时触发",
+    "c6FatalHeal": "受到致命伤害时的治疗（每60秒一次）"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "condName": "Mũi tên bắn trúng địch",
-  "less": "0,3s sau khi bắn",
-  "more": "Sau khi bắn được 0,3s"
+  "condName": "Tấn Công Thường/Trọng Kích trúng",
+  "less": "Trong vòng 0.3s sau khi bắn",
+  "more": "Hơn 0.3s sau khi bắn"
 }

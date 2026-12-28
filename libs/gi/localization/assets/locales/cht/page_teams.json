@@ -1,0 +1,58 @@
+{
+  "empty": {
+    "title": "尚無隊伍",
+    "description": "一支隊伍最多四位角色，其增益、共鳴與反應都會反映在所有傷害數值中。建立一支，或匯入他人分享的隊伍。",
+    "create": "建立隊伍",
+    "import": "匯入隊伍",
+    "noMatches": "沒有符合的隊伍"
+  },
+  "header": {
+    "create": "建立隊伍",
+    "import": "匯入隊伍"
+  },
+  "toolbar": {
+    "search": "搜尋隊伍",
+    "group": "依主C分組",
+    "list": "每列一支隊伍",
+    "members": "隊伍中的角色",
+    "showVersionsTip": "變體預設在此隱藏；開啟即可一併顯示，或從其隊伍的變體中個別顯示。",
+    "versions_other": "變體（{{count}}）"
+  },
+  "card": {
+    "addMember": "新增成員",
+    "rename": "重新命名",
+    "openMember": "在{{team}}中開啟{{name}}",
+    "level": "Lv. {{level}}",
+    "levelLabel": "等級",
+    "talents": "天賦",
+    "loadout": "配置",
+    "build": "配裝",
+    "teamOptDps": "隊伍最佳化的上次結果",
+    "kqmDps": "KQM 理論分析的上次執行",
+    "currentDps": "目前 {{dps}}",
+    "currentDpsTip": "以隊伍目前配裝計算的 DPS",
+    "currentDpsWorking": "目前 …",
+    "noRotation": "無循環",
+    "noRotationTip": "在隊伍最佳化編寫循環即可查看 DPS",
+    "cost": "花費 {{cost}}",
+    "costTip": "限定 5★ 數量：每位角色或每把武器計 1，之後每個命之座或精煉再各計 1",
+    "move": "移動{{name}}",
+    "moveTip": "拖曳以移動，或使用方向鍵",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}}現在為{{members}}",
+    "moveMember": "在隊伍中拖曳以移動",
+    "onSaved": "使用已儲存的配裝",
+    "optimize": "最佳化",
+    "teamOptimize": "隊伍最佳化",
+    "versionBadge": "變體",
+    "versionOf": "{{name}}的變體",
+    "versionsCount_other": "KQM 理論分析中有 {{count}} 個變體",
+    "loadoutOf": "{{name}}配置"
+  },
+  "order": {
+    "moved": "{{name}}現在為第 {{place}}/{{total}}",
+    "noMembers": "尚無成員",
+    "groupCount_other": "{{count}} 支隊伍"
+  }
+}

@@ -429,7 +429,7 @@ describe('Hu Tao Enlightened (7.4 beta)', () => {
     expect(windows(sim, 'FlutterBy')).toEqual([[554, 554 + 480]])
   })
 
-  it('A4: 33% at 75% HP or less, 44% below 50%', () => {
+  it('A4: 33% at 75% HP or less, 44% at 50% or less', () => {
     // each Skill drains 30% of her current HP: 90% → 63% → 44.1%
     const sim = run('HuTao E W17 E W1', ['HuTao', 'Yelan'], 0, 0.9)
     const second = sim.actions.filter((a) => a.text === 'E')[1].start
@@ -437,15 +437,18 @@ describe('Hu Tao Enlightened (7.4 beta)', () => {
     expect(windows(sim, 'SanguineRouge')).toEqual([
       [second, Number.MAX_SAFE_INTEGER],
     ])
+    expect(
+      windows(run('HuTao W1', ['HuTao', 'Yelan'], 0, 0.5), 'SanguineRouge')
+    ).toEqual([[0, Number.MAX_SAFE_INTEGER]])
   })
 
-  it('C1 Accord: Normal Attacks in the stance stack Umbra Papilionis (4 at most) for the next charged attack, up to its 3rd charged attack', () => {
+  it('C1 Accord: Normal Attacks in the stance stack Umbra Papilionis (3 at most) for the next charged attack, up to its 3rd charged attack', () => {
     const charged = (text: string) =>
       run(text, ['HuTao', 'Yelan'], 1)
         .hits.filter((h) => h.path.join('.') === 'charged.dmg')
         .map((h) => state(h, 'c1Umbra') ?? '')
     expect(charged('HuTao E N2 CA N1 CA W1')).toEqual(['2', '1'])
-    expect(charged('HuTao E N3 N3 CA W1')).toEqual(['4'])
+    expect(charged('HuTao E N3 N3 CA W1')).toEqual(['3'])
     expect(charged('HuTao E N1 CA N1 CA N1 CA N1 CA W1')).toEqual([
       '1',
       '1',

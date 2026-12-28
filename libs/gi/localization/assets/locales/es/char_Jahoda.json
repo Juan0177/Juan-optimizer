@@ -1,0 +1,6 @@
+{
+  "robotDmg_mult_": "Mult. de daño del coordinador gatuno de asistencia doméstica",
+  "robotHeal_mult_": "Mult. de curación del coordinador gatuno de asistencia doméstica",
+  "a4Cond": "El coordinador gatuno de asistencia doméstica cura al personaje en uso con más del 70% de Vida",
+  "c6Cond": "Después de llenarse el frasco maullisecreto"
+}

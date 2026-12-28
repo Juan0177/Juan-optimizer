@@ -1,0 +1,10 @@
+{
+  "skillTotalShardDmg": "玫瑰晶彈總傷害",
+  "shot_dmg_": "玫瑰晶彈傷害加成",
+  "shot_mult_": "玫瑰晶彈倍率",
+  "shot_critRate_": "玫瑰晶彈暴擊率",
+  "shot_critDMG_": "玫瑰晶彈暴擊傷害",
+  "chargesCond": "消耗的裂晶彈片",
+  "shotsFired": "發射的玫瑰晶彈",
+  "shotsHitCond": "命中的玫瑰晶彈"
+}

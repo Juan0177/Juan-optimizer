@@ -1,5 +1,5 @@
 {
-  "condName": "Normal/Charged Attack Hit",
-  "less": "Within 0.3s of being fired",
-  "more": "After 0.3s of being fired"
+  "condName": "普通攻擊或重擊命中",
+  "less": "發射後 0.3 秒內",
+  "more": "發射 0.3 秒後"
 }

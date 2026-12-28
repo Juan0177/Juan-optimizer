@@ -1,0 +1,13 @@
+{
+  "skillCond": "Sob o efeito Graça de Kenosis",
+  "guidanceCond": "Personagem ativo sob o efeito Orientação de Theosis",
+  "nicoleGuidanceCond": "Nicole sob o efeito Orientação de Theosis",
+  "projectionExplain": "O Dano das projeções está nos alvos de cada membro da equipe",
+  "arcaneProjectionDmg": "Dano da Projeção Arcana: Unidade",
+  "graceEnhanced": "Efeito Graça de Kenosis aprimorado",
+  "guidanceEnhanced": "Efeito Orientação de Theosis aprimorado",
+  "c4Cond": "Sob o efeito Bênção do Guia",
+  "projection_dmgInc": "Aumento de Dano adicional da Projeção Arcana",
+  "guidance": "Graça de Kenosis do personagem ativo elevada a Orientação de Theosis",
+  "nicoleGuidance": "Graça de Kenosis da Nicole elevada a Orientação de Theosis"
+}

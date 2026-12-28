@@ -1,7 +1,7 @@
 {
-  "afterChili": "После подбора перца",
+  "afterChili": "После подбора перца Гобы",
   "explosionDMG": "Урон взрыва",
-  "afterGuobaHit": "Попадание атакой Гобы",
-  "duringPyronado": "Активный Огневихрь",
-  "c6Exception": "Не влияет на <pyro>Урон взмаха 1</pyro>, <pyro>Урон взмаха 2</pyro> или <pyro>Урон огненного вихря</pyro>"
+  "afterGuobaHit": "По противнику попали атаки Гобы",
+  "duringPyronado": "Огневихрь активен",
+  "c6Exception": "Не влияет на <pyro>урон взмаха 1</pyro>, <pyro>урон взмаха 2</pyro> и <pyro>урон Огневихря</pyro>"
 }

@@ -1,25 +1,25 @@
 {
   "skill": {
     "pyroShield": {
-      "1": "Absorpsi Shield Pyro DMG Level 1",
-      "2": "Absorpsi Shield Pyro DMG Level 2",
-      "3": "Absorpsi Shield Pyro DMG Level 3"
+      "1": "Pertahanan Pyro DMG Perisai Level 1",
+      "2": "Pertahanan Pyro DMG Perisai Level 2",
+      "3": "Pertahanan Pyro DMG Perisai Level 3"
     }
   },
   "p1": {
-    "desc": "Mengurangi kuota hit untuk <strong>Sweeping Fervor</strong> sebanyak 1"
+    "desc": "Mengurangi jumlah hit yang dibutuhkan <strong>Sweeping Fervor</strong> sebanyak 1"
   },
   "p2": {
-    "activeShield": "Karakter dilindungi oleh <strong>Sweeping Fervor</strong>"
+    "activeShield": "Karakter dilindungi perisai <strong>Sweeping Fervor</strong>"
   },
   "c2": {
-    "key_": "<strong>Riff Revolution</strong> Physical DMG CRIT Rate Bonus",
-    "shield": "Bentuk Level 3: Rave Shield saat dilemparkan"
+    "key_": "Bonus CRIT Rate Physical DMG <strong>Riff Revolution</strong>",
+    "shield": "Membentuk Shield Level 3: Rave saat dilancarkan"
   },
   "c4": {
-    "swingHit": "Musuh terkena <pyro>Swing DMG</pyro>"
+    "swingHit": "Musuh terkena <pyro>DMG Tebasan</pyro>"
   },
   "c6": {
-    "duringCharge": "Melakukan Charged Attack"
+    "duringCharge": "Saat melancarkan Charged Attack"
   }
 }

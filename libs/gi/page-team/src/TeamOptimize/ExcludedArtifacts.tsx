@@ -25,6 +25,7 @@ import {
   showUndoToast,
   statName,
 } from '@genshin-optimizer/gi/ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import { artifactFilterConfigs } from '@genshin-optimizer/gi/util'
 import {
   alpha,
@@ -211,6 +212,7 @@ export function ExcludedArtsDialog({
   stacked?: boolean
 }) {
   const { t } = useTranslation('page_team')
+  useCounted('exclude-artifacts', open)
   const titleId = useId()
   return (
     <ModalWrapper

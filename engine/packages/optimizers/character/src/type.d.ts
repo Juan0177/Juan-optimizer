@@ -203,4 +203,5 @@ export interface WorkerError {
   resultType: 'err'
   run: number
   message: string
+  stack?: string
 }

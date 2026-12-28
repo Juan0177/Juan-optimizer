@@ -1,7 +1,10 @@
 {
-  "a1Name": "Sát thương của Quả Báo Sấm Sét khi tụ lực ngắm bắn vào Oz",
+  "a1Name": "Sát thương Quả Báo Sấm Sét khi Tụ Lực Ngắm Bắn",
   "a2Name": "Sát thương của Quả Báo Sấm Sét",
-  "c1Name": "Sát thương của đòn hỗ trợ",
+  "c1Name": "Sát thương hợp sức tấn công",
   "c4AoeDmg": "Sát thương phạm vi thêm",
-  "c6OzDmg": "Sát thương đòn tấn công cùng"
+  "c6OzDmg": "Sát thương hợp sức tấn công",
+  "lockEcLcCond": "Sau khi nhân vật trong đội kích hoạt phản ứng <electrocharged>Điện Cảm</electrocharged> hoặc <lunarcharged>Nguyệt-Điện Cảm</lunarcharged>",
+  "c6Cond": "Sau khi Oz hợp sức tấn công",
+  "c6Text": "Tăng hiệu quả <strong>Đêm Lễ Ma Nữ - Huyền Ảo Đêm Sâu</strong>"
 }

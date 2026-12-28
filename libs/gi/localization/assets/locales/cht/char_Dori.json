@@ -1,6 +1,6 @@
 {
-  "c2MultiplierKey_": "Jinni Toop Multiplier",
-  "c2DmgKey": "Jinni Toop DMG",
-  "c4ConnectedBelowHp": "Character connected to Jinni and below 50% HP",
-  "c4ConnectedBelowEner": "Character connected to Jinni and below 50% Energy"
+  "c2MultiplierKey_": "鎮靈炮倍率",
+  "c2DmgKey": "鎮靈炮傷害",
+  "c4ConnectedBelowHp": "與燈中幽精相連的角色生命值低於 50%",
+  "c4ConnectedBelowEner": "與燈中幽精相連的角色元素能量低於 50%"
 }

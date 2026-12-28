@@ -12,6 +12,7 @@ function newMergeCounter<T>(): MergeResultCounter<T> {
     update: [],
     unchanged: [],
     upgraded: [],
+    changed: [],
     remove: [],
     kept: [],
     notInImport: 0,
@@ -22,6 +23,9 @@ function newImportCounter(): ImportResultCounter {
   return {
     import: 0,
     beforeImport: 0,
+    new: 0,
+    changed: 0,
+    unchanged: 0,
   }
 }
 
@@ -45,6 +49,7 @@ export function newImportResult(
     keepWepArtiNotInImport,
     keepCharNotInImport,
     ignoreDups,
+    ids: new Map(),
     ...(charsBefore && { charsBefore }),
   }
 }
@@ -58,6 +63,9 @@ export type IGO = {
 export type ImportResultCounter = {
   import: number // total # in file
   beforeImport: number
+  new: number
+  changed: number // The one here became what the file has
+  unchanged: number
 }
 
 export type MergeResultCounter<T> = {
@@ -66,6 +74,7 @@ export type MergeResultCounter<T> = {
   update: T[] // Use new object
   unchanged: T[] // Use new object
   upgraded: T[]
+  changed: T[] // The one here became what the file has
   remove: T[]
   invalid: T[]
   kept: T[] // Here, not in the file, and not removed for it
@@ -108,6 +117,8 @@ export type ImportResult = {
   keepWepArtiNotInImport: boolean
   keepCharNotInImport: boolean
   ignoreDups: boolean
+  /** The file's entries that go by another id here: the file's id to this one */
+  ids: Map<string, string>
   /** What is equipped here stays: the characters here before the import */
   charsBefore?: ReadonlySet<LocationCharacterKey>
 }

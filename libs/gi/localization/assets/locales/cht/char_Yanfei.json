@@ -1,33 +1,39 @@
 {
   "seals": [
-    "0 seals",
-    "1 seal",
-    "2 seals",
-    "3 seals",
-    "4 seals"
+    "0 枚丹火印",
+    "1 枚丹火印",
+    "2 枚丹火印",
+    "3 枚丹火印",
+    "4 枚丹火印"
   ],
-  "perSeal": "(per seal)",
-  "maxSeals": "Maximum number of Scarlet Seals",
+  "perSeal": "（每枚丹火印）",
+  "maxSeals": "丹火印數量上限",
   "charged": {
-    "0": "0-Seal DMG",
-    "1": "1-Seal DMG",
-    "2": "2-Seal DMG",
-    "3": "3-Seal DMG",
-    "4": "4-Seal DMG"
+    "0": "0 枚丹火印傷害",
+    "1": "1 枚丹火印傷害",
+    "2": "2 枚丹火印傷害",
+    "3": "3 枚丹火印傷害",
+    "4": "4 枚丹火印傷害"
   },
   "burst": {
-    "grantMax": "Grants the maximum number of Scarlet Seals"
+    "grantMax": "賦予最大數量的丹火印"
   },
   "passive1": {
-    "sealsConsumed": "Seals consumed by using a Charged Attack"
+    "sealsConsumed": "重擊消耗的丹火印"
   },
   "passive2": {
-    "key": "Blazing Eye DMG"
+    "key": "法獸灼眼傷害",
+    "probabilisticSuffix": "（已計入暴擊率）"
   },
   "c1": {
-    "sealChargedStam_": "Charged Attack Stamina Consumption Decrease"
+    "sealChargedStam_": "重擊體力消耗降低"
   },
   "c6": {
-    "maxSealInc": "Max number of Scarlet Seals increase"
+    "maxSealInc": "丹火印數量上限提升"
+  },
+  "enlightened": {
+    "chargedMult": "重擊傷害（相對於原本）",
+    "sealedVerdict": "<strong>蓋印論定</strong>（丹火印達到上限）",
+    "c6CritRatePerSeal": "每消耗一枚丹火印的重擊暴擊率"
   }
 }

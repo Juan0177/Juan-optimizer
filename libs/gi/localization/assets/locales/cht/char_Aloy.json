@@ -1,9 +1,9 @@
 {
   "skill": {
-    "coil": "Coil",
-    "rush": "Rushing Ice",
-    "rushState": "During Rushing Ice state (1 stack / s)"
+    "coil": "線圈",
+    "rush": "冰馳",
+    "rushState": "處於冰馳狀態的時間"
   },
-  "a1CondName": "When Aloy receives the Coil effect from <strong>Frozen Wilds</strong>",
-  "normCryoInfus": "<cryo>Normal Att. Cryo Infusion</cryo>"
+  "a1CondName": "獲得線圈效果後",
+  "normCryoInfus": "<cryo>普通攻擊冰元素附魔</cryo>"
 }

@@ -1,0 +1,61 @@
+{
+  "empty": {
+    "title": "Henüz takım yok",
+    "description": "Bir takımda en fazla dört karakter olur; böylece güçlendirmeleri, rezonansları ve tepkimeleri her hasar değerinde görünür. Bir tane oluştur veya birinin seninle paylaştığı takımı içe aktar.",
+    "create": "Takım oluştur",
+    "import": "Takım içe aktar",
+    "noMatches": "Eşleşen takım yok"
+  },
+  "header": {
+    "create": "Takım oluştur",
+    "import": "Takım içe aktar"
+  },
+  "toolbar": {
+    "search": "Takım ara",
+    "group": "Alandaki DPS’e göre grupla",
+    "list": "Satır başına bir takım",
+    "members": "Takımdaki karakterler",
+    "showVersionsTip": "Varyantlar burada varsayılan olarak gizli kalır; eklemek için aç veya tek tek kendi takımının varyantlarından göster.",
+    "versions_one": "Varyantlar ({{count}})",
+    "versions_other": "Varyantlar ({{count}})"
+  },
+  "card": {
+    "addMember": "Üye ekle",
+    "rename": "Yeniden adlandır",
+    "openMember": "{{team}} içinde {{name}} sayfasını aç",
+    "level": "Sv. {{level}}",
+    "levelLabel": "Seviye",
+    "talents": "Yetenekler",
+    "loadout": "Plan",
+    "build": "Dizilim",
+    "teamOptDps": "Takım optimizasyonunun son sonucu",
+    "kqmDps": "KQM Theorycraft’ın son çalıştırması",
+    "currentDps": "Şu an {{dps}}",
+    "currentDpsTip": "Takımın şu anki dizilimleriyle DPS",
+    "currentDpsWorking": "Şu an …",
+    "noRotation": "Rotasyon yok",
+    "noRotationTip": "DPS’ini görmek için rotasyonunu Takım optimizasyonunda yaz",
+    "cost": "Maliyet {{cost}}",
+    "costTip": "Sınırlı 5★ kopyalar: her karakter veya silah için 1, ilkinin üzerindeki her takımyıldız veya saflaştırma için 1 daha",
+    "move": "{{name}} taşı",
+    "moveTip": "Taşımak için sürükle veya ok tuşlarına bas",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}} artık {{members}}",
+    "moveMember": "Takımda taşımak için sürükle",
+    "onSaved": "Kayıtlı bir dizilimde",
+    "optimize": "Optimize et",
+    "teamOptimize": "Takım optimizasyonu",
+    "versionBadge": "Varyant",
+    "versionOf": "{{name}} varyantı",
+    "versionsCount_one": "KQM Theorycraft’ta {{count}} varyant",
+    "versionsCount_other": "KQM Theorycraft’ta {{count}} varyant",
+    "loadoutOf": "{{name}} planı"
+  },
+  "order": {
+    "moved": "{{name}} artık {{place}} / {{total}} sırada",
+    "noMembers": "Henüz üye yok",
+    "groupCount_one": "{{count}} takım",
+    "groupCount_other": "{{count}} takım"
+  }
+}

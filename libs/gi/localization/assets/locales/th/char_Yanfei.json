@@ -1,0 +1,39 @@
+{
+  "seals": [
+    "0 ผนึก",
+    "1 ผนึก",
+    "2 ผนึก",
+    "3 ผนึก",
+    "4 ผนึก"
+  ],
+  "perSeal": "(ต่อผนึก)",
+  "maxSeals": "จำนวน Scarlet Seal สูงสุด",
+  "charged": {
+    "0": "ความเสียหาย 0 ผนึก",
+    "1": "ความเสียหาย 1 ผนึก",
+    "2": "ความเสียหาย 2 ผนึก",
+    "3": "ความเสียหาย 3 ผนึก",
+    "4": "ความเสียหาย 4 ผนึก"
+  },
+  "burst": {
+    "grantMax": "ได้รับ Scarlet Seal เต็มจำนวน"
+  },
+  "passive1": {
+    "sealsConsumed": "ผนึกที่ใช้ไปกับชาร์จโจมตี"
+  },
+  "passive2": {
+    "key": "ความเสียหาย Blazing Eye",
+    "probabilisticSuffix": "(รวมอัตราคริแล้ว)"
+  },
+  "c1": {
+    "sealChargedStam_": "ลดการใช้พลังกายของชาร์จโจมตี"
+  },
+  "c6": {
+    "maxSealInc": "เพิ่มจำนวน Scarlet Seal สูงสุด"
+  },
+  "enlightened": {
+    "chargedMult": "ความเสียหายชาร์จโจมตี (เทียบกับเดิม)",
+    "sealedVerdict": "<strong>Sealed Verdict</strong> (มี Scarlet Seal เต็มจำนวน)",
+    "c6CritRatePerSeal": "อัตราคริของชาร์จโจมตีต่อ Scarlet Seal ที่ใช้ไป"
+  }
+}

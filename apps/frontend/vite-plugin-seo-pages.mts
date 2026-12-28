@@ -958,7 +958,7 @@ function faqPage(opts: Options, all: Character[]) {
     },
     {
       q: 'Where is my data stored?',
-      a: `In your browser's storage on your own device. Your artifacts, weapons and characters are never uploaded, and you can export a backup file at any time. The site counts visits with cookieless Cloudflare Web Analytics.`,
+      a: `In your browser's storage on your own device. Your artifacts, weapons and characters are never uploaded, and you can export a backup file at any time. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings.`,
     },
     {
       q: 'How do I import my artifacts?',

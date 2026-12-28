@@ -1,9 +1,9 @@
 {
   "skill": {
     "coil": "Inducción",
-    "rush": "Hielo Galopante",
-    "rushState": "Durante el estado de Hielo Galopante (1 carga / s)"
+    "rush": "Hielo galopante",
+    "rushState": "Tiempo en el estado de hielo galopante"
   },
-  "a1CondName": "Cuando Aloy recibe el efecto de Inducción por <strong>Campo Gélido</strong>",
-  "normCryoInfus": "<cryo>Infusión de Atq. Normal de Cryo</cryo>"
+  "a1CondName": "Tras recibir el efecto de inducción",
+  "normCryoInfus": "<cryo>Infusión Cryo de At. Normal</cryo>"
 }

@@ -1,3 +1,5 @@
+import type { PostedError } from '@genshin-optimizer/common/util'
+import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
 import { yieldTask } from '../GOSolver/yieldTask.js'
 import type { KqmMains, KqmMainValues, KqmSets } from './pieces.js'
 import type { KqmProblem, KqmProblemSpec } from './problem.js'
@@ -34,7 +36,7 @@ export type KqmWorkerReply =
       took: number
     }
   | { type: 'missing'; id: number }
-  | { type: 'error'; id: number; message: string }
+  | ({ type: 'error'; id: number } & PostedError)
 
 export interface KqmSetTask {
   problem: KqmProblemSpec
@@ -178,15 +180,19 @@ function startWorkers(count: number) {
       onReply(slot, data)
     slot.worker.onerror = (e) => {
       e.preventDefault?.()
-      workersBroke()
+      workersBroke(e)
     }
   }
 }
 
 /** A worker failed (did not load): the searches go on here */
-function workersBroke() {
+function workersBroke(event?: ErrorEvent) {
   if (workersFailed) return
   workersFailed = true
+  console.warn(
+    'KQM searches without its workers:',
+    errorFrom(workerFailure(event, 'A search worker could not start'))
+  )
   const running = slots.flatMap((s) => s.jobs)
   dropWorkers()
   queue.unshift(...running)
@@ -334,7 +340,7 @@ function onReply(slot: Slot, reply: KqmWorkerReply) {
       queue.unshift(job)
       break
     case 'error':
-      job.reject(new Error(reply.message))
+      job.reject(errorFrom(reply))
       break
   }
   dispatch()

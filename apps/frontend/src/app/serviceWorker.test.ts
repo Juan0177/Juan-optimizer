@@ -138,6 +138,7 @@ describe('service worker', () => {
   const team = '/assets/team-BBBBBBBB.js'
   const picture = '/assets/icon-CCCCCCCC.webp'
   const text = '/assets/locales/en/ui.json?v=t1'
+  const icon = '/favicon.png'
   const site = () =>
     new Map<string, Reply>([
       ['/', { body: 'page 1', type: 'text/html' }],
@@ -145,6 +146,7 @@ describe('service worker', () => {
       [team, { body: 'team' }],
       [picture, { body: 'icon', type: 'image/webp' }],
       [text, { body: 'text', type: 'application/json' }],
+      [icon, { body: 'favicon', type: 'image/png' }],
     ])
 
   it('asks once more for a file that failed to come', async () => {
@@ -165,7 +167,29 @@ describe('service worker', () => {
     user.caches.open = async () => {
       throw new Error('no cache')
     }
-    expect(await worker(user, site()).file(app)).toBe('app')
+    const sw = worker(user, site())
+    expect(await sw.file(app)).toBe('app')
+    expect(await sw.file(icon)).toBe('favicon')
+    expect(await sw.page()).toBe('page 1')
+  })
+
+  it('leaves the answers of the site’s services to the network', async () => {
+    const live = site()
+    live.set('/api/enka/1', { body: 'a showcase', type: 'application/json' })
+    const user = browser()
+    const sw = worker(user, live)
+    expect(await sw.file('/api/enka/1')).toBeUndefined()
+    expect(sw.asked).toEqual([])
+    expect(user.names()).toEqual({})
+  })
+
+  it('shows a file without a version from the cache, and fetches it for the next time', async () => {
+    const live = site()
+    const sw = worker(browser(), live)
+    expect(await sw.file(icon)).toBe('favicon')
+    live.set(icon, { body: 'new favicon', type: 'image/png' })
+    expect(await sw.file(icon)).toBe('favicon')
+    expect(await sw.file(icon)).toBe('new favicon')
   })
 
   it('asks once for a file that never changes, over several deploys', async () => {

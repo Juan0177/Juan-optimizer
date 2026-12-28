@@ -1,0 +1,14 @@
+{
+  "cleansingCond": "Bu vuruşta bir Arınma kademesi tüketiliyor",
+  "cleansingReceivers": "Arınma: Pingmo’nun kendi kademeleri; Mutabakat varken Aydınlanmış grup üyeleri de aynı kademeleri alır (C2: her grup üyesi). Aktif karakterin Normal, Yüklü ve Havadan Saldırıları veya alan dışındaki bir karakterin Element Becerisi ve Patlaması, vuruş başına bir kademe tüketir.",
+  "lotusCd": "Gök Nilüferi tetiklenme BS",
+  "pavilionCd": "Dağ Köşkü tetiklenme BS",
+  "a1Stacks": "Diğer Liyue’li grup üyeleri (en fazla 2)",
+  "a4Cond": "Korunan Panorama",
+  "accordCleansing": "Pingmo’nun kazandığı her Arınma kademesi diğer Aydınlanmış grup üyelerine de verilir",
+  "c1Cond": "Son 6 sn’deki Muamma tezahürleri (manzara başına bir kademe)",
+  "c4Cond": "Tezahür eden bir Muammanın yakınındaki düşman",
+  "c6CritCond": "Son 3 sn içinde Arınma kazanıldı",
+  "c6Hits": "Normal Saldırı Hasar sayısı",
+  "cleansingAtk": "Arınma için kullanılan Saldırı"
+}

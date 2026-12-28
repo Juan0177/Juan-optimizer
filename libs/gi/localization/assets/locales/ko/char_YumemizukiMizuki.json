@@ -1,0 +1,5 @@
+{
+  "skillCond": "부유몽 상태일 때",
+  "a4Cond": "부유몽 상태에서 주변 파티원이 <pyro>불 원소</pyro>, <hydro>물 원소</hydro>, <cryo>얼음 원소</cryo> 또는 <electro>번개 원소</electro> 공격으로 적 명중",
+  "c1Cond": "적이 「23일 밤맞이」 효과의 영향을 받음"
+}

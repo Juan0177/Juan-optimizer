@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "Finesse serpentine consommée au-delà de 50",
+  "burstVoidCond": "Failles du néant absorbées en utilisant <strong>Ravage : Extinction</strong>",
+  "a4Cond": "Cumuls de traversée de la mort",
+  "c2AddlSerpentFactor": "Finesse serpentine maximale prise en compte",
+  "c2Cond": "Après avoir utilisé <strong>Ravage : Extinction</strong> en mode <strong>Flash à sept phases</strong>",
+  "c2Atk_blurb": "Le bonus d’ATQ ci-dessus ne s’applique pas à l’attaque normale de Skirk, à son déchaînement élémentaire ni aux DGT de déchaînement de sa C6",
+  "c6BurstDmg": "DGT de déchaînement",
+  "c6NormalDmg": "DGT d’attaque normale",
+  "c6ChargedDmg": "DGT d’attaque chargée"
+}

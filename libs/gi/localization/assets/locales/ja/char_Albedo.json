@@ -1,7 +1,14 @@
 {
-  "blossomCD": "刹那の花クールダウン",
+  "blossomCD": "刹那の花のクールタイム",
   "blossomDmg_": "刹那の花ダメージボーナス",
   "isotomaOnField": "陽華がフィールドに展開",
-  "enerPerBlossom": "刹那の花ごとに再生された元素エネルギー",
-  "c2Stacks": "生滅カウントの消費数"
+  "enerPerBlossom": "刹那の花ごとに回復する元素エネルギー",
+  "c2Stacks": "生滅カウントの消費数",
+  "transBlossom_dmgInc": "刹那の花の追加ダメージアップ",
+  "a1LockCond": "銀華がフィールド上にある",
+  "createSolar": "陽華を創造した後",
+  "createSilver": "銀華を生成した後",
+  "c4JumpCond": "付近のフィールド上キャラクターが銀華の近くでジャンプした後",
+  "fatalBlossom_dmgInc": "生滅の花の追加ダメージアップ",
+  "c6Cond": "元素爆発を発動して銀華を破壊した後"
 }

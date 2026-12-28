@@ -1,0 +1,14 @@
+{
+  "blossomCD": "Abklingzeit der Blüte der Vergänglichkeit",
+  "blossomDmg_": "SCH-Bonus der Blüte der Vergänglichkeit",
+  "isotomaOnField": "Sonnennachbildung auf dem Feld",
+  "enerPerBlossom": "Energie pro Blüte der Vergänglichkeit",
+  "c2Stacks": "Verbrauchte Stapelungen „Tödliche Abrechnung“",
+  "transBlossom_dmgInc": "Zusätzliche SCH-Erhöhung der Blüte der Vergänglichkeit",
+  "a1LockCond": "Prächtiges Silber auf dem Feld",
+  "createSolar": "Nach dem Erschaffen einer Sonnennachbildung",
+  "createSilver": "Nach dem Erschaffen von Prächtigem Silber",
+  "c4JumpCond": "Nachdem ein aktives Teammitglied nahe Prächtigem Silber gesprungen ist",
+  "fatalBlossom_dmgInc": "Zusätzliche SCH-Erhöhung der Blüten der Sterblichkeit",
+  "c6Cond": "Nach der Spezialfähigkeit und der Zerstörung von Prächtigem Silber"
+}

@@ -1,0 +1,11 @@
+{
+  "codaStellarconductDmg": "ความเสียหายนำไฟฟ้าดาราของ Coda at Dawn's Tolling",
+  "codaStellarswirlDmg": "ความเสียหายกระจายดาราของ Coda at Dawn's Tolling",
+  "plumeStellarconductDmg": "ความเสียหายนำไฟฟ้าดาราของท่าสะบัดขนนก",
+  "plumeStellarswirlDmg": "ความเสียหายกระจายดาราของท่าสะบัดขนนก",
+  "wingStellarconductDmg": "ความเสียหายนำไฟฟ้าดาราของท่าปีกหมุนวน",
+  "wingStellarswirlDmg": "ความเสียหายกระจายดาราของท่าปีกหมุนวน",
+  "a1Cond": "สแต็ค <strong>Marvelous Splendor</strong> ที่ให้ตัวละครในทีมที่อยู่ใกล้เคียง",
+  "c2Cond": "ศัตรูที่อยู่ใกล้<strong>เงาระบำเดี่ยว</strong>",
+  "glimmerMult_": "ตัวคูณความเสียหายประกายดาว"
+}

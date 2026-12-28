@@ -151,7 +151,7 @@ function useBuildEr(
 ) {
   const database = useDatabase()
   const { gender } = useDBMeta()
-  const teamOpt = useTeam(teamId)?.teamOpt
+  const teamOpt = useTeam(teamId, (team) => team?.teamOpt)
   const level = teamOpt?.assumeMaxMain ? 20 : 0
   const bonusStats = teamOpt?.bonusStats
   const extraBuffsOff = teamOpt?.extraBuffsOff
@@ -178,16 +178,18 @@ function useBuildEr(
         gender,
         active
       )
-      setEr(
-        Object.fromEntries(
-          keys.flatMap((k) => {
-            const target = ui[k]?.target
-            const value = target
-              ? basicStats(target).find(([key]) => key === 'enerRech_')?.[1]
-                  .value
-              : undefined
-            return typeof value === 'number' ? [[k, value]] : []
-          })
+      startTransition(() =>
+        setEr(
+          Object.fromEntries(
+            keys.flatMap((k) => {
+              const target = ui[k]?.target
+              const value = target
+                ? basicStats(target).find(([key]) => key === 'enerRech_')?.[1]
+                    .value
+                : undefined
+              return typeof value === 'number' ? [[k, value]] : []
+            })
+          )
         )
       )
     }, 60)

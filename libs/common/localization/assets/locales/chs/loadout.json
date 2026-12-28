@@ -1,0 +1,20 @@
+{
+  "loadoutSettings": {
+    "theorycraftBtn": "对此配装进行理论分析"
+  },
+  "mTargetEditor": {
+    "noReaction": "无反应"
+  },
+  "mTargetImport": {
+    "label": "JSON数据",
+    "import": "导入",
+    "about": "粘贴他人分享的目标文本，或KQM攻略中的目标文本。",
+    "heading": "导入目标",
+    "importTeam": "作为队伍导入",
+    "isTeam": "这是队伍，不是目标。",
+    "notTarget": "这不是目标的文本。"
+  },
+  "showFormulas": {
+    "title": "公式与计算"
+  }
+}

@@ -5,7 +5,7 @@ import {
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
-import type { GeneratedBuild } from '@genshin-optimizer/gi/db'
+import type { GeneratedBuild, Team } from '@genshin-optimizer/gi/db'
 import type { CharacterContextObj } from '@genshin-optimizer/gi/db-ui'
 import {
   CharacterContext,
@@ -105,13 +105,7 @@ const fallback = <Skeleton variant="rectangular" width="100%" height={1000} />
 const chartDataAll: Record<string, ChartData> = {}
 const graphBuildAll: Record<string, GeneratedBuild[]> = {}
 
-function Page({
-  teamId,
-  team,
-}: {
-  teamId: string
-  team: NonNullable<ReturnType<typeof useTeam>>
-}) {
+function Page({ teamId, team }: { teamId: string; team: Team }) {
   const database = useDatabase()
   const navigate = useNavigate()
   const { gender } = useDBMeta()

@@ -756,7 +756,26 @@ export function attackKey(
   attack: TeamOptAttack,
   held?: Partial<Record<CharacterKey, SimGear>>,
   anyGear = false
-) {
+): string {
+  let keys = attackKeys.get(attack)
+  if (!keys) attackKeys.set(attack, (keys = new WeakMap()))
+  const gear = anyGear ? ANY_GEAR : (held ?? NO_GEAR)
+  let key = keys.get(gear)
+  if (key === undefined)
+    keys.set(gear, (key = attackKeyOf(attack, held, anyGear)))
+  return key
+}
+
+/** The keys worked out, by the attack and what is held: each draw of a timeline asks again */
+const attackKeys = new WeakMap<TeamOptAttack, WeakMap<object, string>>()
+const ANY_GEAR = {}
+const NO_GEAR = {}
+
+function attackKeyOf(
+  attack: TeamOptAttack,
+  held: Partial<Record<CharacterKey, SimGear>> | undefined,
+  anyGear: boolean
+): string {
   const refs = <T extends GearRef>(list: readonly T[] | undefined) =>
     anyGear
       ? (list ?? []).filter((entry) => !isGearRef(entry))

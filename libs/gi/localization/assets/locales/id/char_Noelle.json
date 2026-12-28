@@ -1,5 +1,6 @@
 {
-  "p4cd": "24 dtk, -1 dtk Setiap 4 hit",
-  "c6duration": "15 dtk, +1 dtk/kill, maks 10 dtk",
+  "p4cd": "24 s, -1 s setiap 4 hit",
+  "c6duration": "15 s, +1 s setiap musuh dikalahkan (maks. 25 s)",
+  "qlarger": "Serangan area yang lebih besar",
   "c4dmg": "DMG Breastplate Pecah"
 }

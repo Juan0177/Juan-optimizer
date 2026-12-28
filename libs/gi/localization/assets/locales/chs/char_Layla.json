@@ -1,8 +1,8 @@
 {
-  "starDmgInc": "流星伤害增加",
-  "c1ShieldBonusKey_": "寐领围垣的加成",
-  "c4CondKey": "在启明的影响下",
-  "starDmg_": "流星加成伤害",
-  "slugDmg_": "星光蛞蝓加成的伤害",
-  "starInterval_": "晚星的间隔"
+  "starDmgInc": "飞星伤害提升",
+  "c1ShieldBonusKey_": "寐领围垣加成",
+  "c4CondKey": "处于「启明」效果影响下",
+  "starDmg_": "飞星伤害加成",
+  "slugDmg_": "星光弹伤害加成",
+  "starInterval_": "晚星产生间隔"
 }

@@ -22,6 +22,7 @@ import { allRarityKeys } from '@genshin-optimizer/gi/consts'
 import { initialWeapon, type WeaponSortKey } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeammateGear } from '@genshin-optimizer/gi/db-ui'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import AddIcon from '@mui/icons-material/Add'
 import { Button } from '@mui/material'
 import {
@@ -86,6 +87,7 @@ function WeaponSwapModalContent({
   const newWeapon = useCallback(
     (weaponKey: WeaponKey) => {
       const id = database.weapons.new(initialWeapon(weaponKey))
+      countUse('add-weapon')
       setEditWeaponId(id)
       setCreatedWeaponId(id)
     },

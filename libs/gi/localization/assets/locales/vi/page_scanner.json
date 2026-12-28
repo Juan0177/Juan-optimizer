@@ -1,29 +1,44 @@
 {
-  "intro": "<0>Scanner</0><1>Scanner là các công cụ Genshin mà có thể tự động scan dữ liệu game từ ảnh chụp hoặc trực tiếp từ trong game.</1><2>Dưới đây là một số scanner đã được thử nghiệm với Stellar Optimizer.</2><3>Để tải lên tập tin lấy được từ scanner, hãy tới trang <1>Cài Đặt</1> và tải tập tin đó lên ở mục <strong>Cơ sở dữ liệu</strong>.</3>",
-  "ik": {
-    "title": "Inventory Kamera",
-    "p1": "Ứng dụng này sẽ quét tất cả các nhân vật, vũ khí, thánh di vật trong túi của bạn. Làm theo hướng dẫn trong ứng dụng để thiết lập. Ứng dụng này chỉ quét bằng ngôn ngữ tiếng Anh."
-  },
-  "as": {
-    "title": "AdeptiScanner",
-    "p1": "Quét tất cả thánh di vật của bạn trong túi. Có chế độ quét thủ công và có thể nhập dữ liệu từ <1>Enka.Network</1>."
-  },
-  "goodeng": "Ứng dụng này chỉ có thể quét ngôn ngữ tiếng Anh và xuất sang định dạng <1>GOOD</1>.",
-  "tosWarn": "Cũng giống với các tool tương tác với game một cách gián tiếp khác, mặc dù việc bị phát hiện là gần như không thể, <1>nó luôn luôn có rủi ro đi kèm</1>. Người dùng nên cân nhắc trước khi sử dụng.",
+  "intro": "<0>Trình quét</0><1>Trình quét là các công cụ Genshin có thể tự động quét dữ liệu game từ ảnh chụp màn hình hoặc trực tiếp từ game.</1><2>Dưới đây là vài trình quét đã được thử nghiệm với Stellar Optimizer.</2><3>Để tải lên tệp đã xuất, hãy đến trang <1>Cài đặt</1> và tải tệp lên ở mục <strong>Tải cơ sở dữ liệu lên</strong>.</3>",
+  "tosWarn": "Như mọi công cụ tương tác gián tiếp với game, dù việc sử dụng gần như không thể bị phát hiện, <1>vẫn có thể có rủi ro khi dùng chúng.</1> Hãy tự cân nhắc trước khi dùng.",
+  "tosStrongWarn": "Trình quét bắt gói tin/mạng, <1>có thể có rủi ro khi sử dụng.</1> Hãy tự cân nhắc trước khi dùng.",
+  "addlArtiText": "Hỗ trợ quét dòng phụ chưa kích hoạt, và số roll khi có thể",
   "tags": {
     "pc": "PC",
     "mobile": "Di động",
     "ps": "PlayStation",
     "gameMani": "Điều khiển tự động",
-    "materials": "Nguyên Liệu",
-    "characters": "Nhân Vật",
-    "weapons": "Vũ Khí",
-    "achievements": "Thành Tựu"
+    "materials": "Nguyên liệu",
+    "characters": "Nhân vật",
+    "weapons": "Vũ khí",
+    "achievements": "Thành tựu",
+    "packetCap": "Bắt gói tin",
+    "addlArti": "Chi tiết Thánh Di Vật bổ sung"
   },
   "nb": {
     "title": "Artiscan",
-    "p1": "Đây là một scanner gốc web có khả năng ghi hình màn hình game của bạn, scan từ ảnh chụp hoặc video. Các ảnh chụp/video cần scan có thể giữ nguyên định dạng toàn màn hình mà không cần phải chỉnh sửa gì thêm.",
-    "p2": "Nền tảng Di động/PlayStation chỉ có thể scan được thông qua hình ảnh hoặc video."
+    "p1": "Trình quét OCR trên web này có thể ghi lại cửa sổ game, quét từ ảnh chụp màn hình hoặc từ video. Ảnh/video có thể là toàn màn hình và không cần cắt.",
+    "p2": "Di động/PlayStation chỉ quét được từ ảnh chụp màn hình hoặc video.",
+    "p3": "Trình quét này cần bạn tự chuyển qua từng Thánh Di Vật."
   },
-  "seelieme": "Ứng dụng này cũng có thể scan nguyên liệu cho <1>Seelie.me</1>"
+  "ik": {
+    "title": "Inventory Kamera",
+    "p1": "Quét OCR mọi nhân vật, vũ khí, Thánh Di Vật và nguyên liệu trong túi của bạn."
+  },
+  "is": {
+    "title": "Irminsul",
+    "p1": "Bắt gói tin mạng để quét mọi nhân vật, vũ khí, Thánh Di Vật và nguyên liệu trong túi của bạn.",
+    "p2": "Ứng dụng này cũng quét được thành tựu cho <1>Paimon.moe</1> và <3>Seelie.me</3>."
+  },
+  "as": {
+    "title": "AdeptiScanner",
+    "p1": "Quét OCR mọi Thánh Di Vật và vũ khí trong túi của bạn. Có chế độ quét thủ công và cũng nhập được dữ liệu nhân vật từ <1>Enka.Network</1>."
+  },
+  "goodeng": "Ứng dụng này chỉ quét bằng tiếng Anh và xuất ra định dạng <1>GOOD</1>.",
+  "good": "Ứng dụng này xuất ra định dạng <1>GOOD</1>.",
+  "seelieme": "Ứng dụng này cũng quét được nguyên liệu cho <1>Seelie.me</1>",
+  "download": "Tải xuống",
+  "open": "Mở",
+  "upload": "Tải tệp quét lên",
+  "video": "Cách sử dụng (video)"
 }

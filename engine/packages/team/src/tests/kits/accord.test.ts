@@ -103,8 +103,8 @@ describe('Accord', () => {
 
 /**
  * Zhongli and Pingmo carry both side tags (FeatureTagGroupExcelConfigData 2002 and 2003 in
- * 7.3.50), so either one alone has Accord. Grand Accord pairs the casts of two different members
- * (ConfigAbility_Team's Lydwt windows skip the caster's own events): alone, neither gets it.
+ * 7.3.50), but Accord needs at least two Enlightened characters (7.3.52's text), as Grand Accord
+ * always did (ConfigAbility_Team's Lydwt windows skip the caster's own events).
  */
 describe('Accord and Grand Accord with a character who is both Radiant Yang and Profound Yin', () => {
   const on = (owner: CharacterKey, condition: string) => ({
@@ -146,7 +146,7 @@ describe('Accord and Grand Accord with a character who is both Radiant Yang and 
       attack: { path: ['normal', '0'], hits: 1, hitMode: 'hit', states },
     })!.target
     const { en } = characterFormulas[reader]
-    return [en.accord, en.canGrandAccord, en.grandAccord].map(
+    return [en.accord, en.noAccord, en.grandAccord].map(
       (n) => data.get(n).value
     )
   }
@@ -154,13 +154,13 @@ describe('Accord and Grand Accord with a character who is both Radiant Yang and 
   it.each([
     'Zhongli',
     'Pingmo',
-  ] as const)('%s alone: Accord, but no Grand Accord, its switch on or not', (key) => {
+  ] as const)('%s alone: no Accord, no Grand Accord, its switch on or not', (key) => {
     expect(
       party([key, 'Bennett'], key, [
         on(key, 'lockEnlightened'),
         on(key, 'grandAccord'),
       ])
-    ).toEqual([1, 0, 0])
+    ).toEqual([0, 1, 0])
   })
 
   it('Zhongli with an Enlightened Radiant Yang character: Grand Accord', () => {
@@ -170,15 +170,25 @@ describe('Accord and Grand Accord with a character who is both Radiant Yang and 
         on('Xiao', 'lockEnlightened'),
         on('Zhongli', 'grandAccord'),
       ])
-    ).toEqual([1, 1, 1])
+    ).toEqual([1, 0, 1])
   })
 
-  it('Zhongli with Xiao not Enlightened: Accord alone, no Grand Accord', () => {
+  it('Zhongli with Pingmo: both on both sides, so Grand Accord', () => {
+    expect(
+      party(['Zhongli', 'Pingmo', 'Bennett'], 'Zhongli', [
+        on('Zhongli', 'lockEnlightened'),
+        on('Pingmo', 'lockEnlightened'),
+        on('Pingmo', 'grandAccord'),
+      ])
+    ).toEqual([1, 0, 1])
+  })
+
+  it('Zhongli with Xiao not Enlightened: neither', () => {
     expect(
       party(['Zhongli', 'Xiao', 'Bennett'], 'Zhongli', [
         on('Zhongli', 'lockEnlightened'),
         on('Zhongli', 'grandAccord'),
       ])
-    ).toEqual([1, 0, 0])
+    ).toEqual([0, 1, 0])
   })
 })

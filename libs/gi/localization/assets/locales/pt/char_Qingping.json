@@ -1,0 +1,20 @@
+{
+  "captureBlackDmg": "Dano de Captura em um inimigo com uma Pedra Preta",
+  "stonesPerCapture": "Pedras Brancas por Captura",
+  "a1DmgCond": "Previsão: acúmulos de Dano",
+  "a1CritRateCond": "Previsão: acúmulos de Taxa Crítica",
+  "a1EnerRechCond": "Previsão: acúmulos de Recarga de Energia",
+  "a1AvgCond": "Previsão: Pedras Brancas colocadas (média)",
+  "a1Stone_one": "{{count}} pedra",
+  "a1Stone_other": "{{count}} pedras",
+  "a1Stone_many": "{{count}} pedras",
+  "a4DmgInc": "Próxima Captura depois do Supremo: aumento de Dano",
+  "a4CaptureDmg": "Dano de Captura depois do Supremo",
+  "a4CaptureBlackDmg": "Dano de Captura depois do Supremo, em um inimigo com uma Pedra Preta",
+  "a1MaxStacks": "Máximo de acúmulos de cada buff de Previsão",
+  "grandAccordShare": "Grande Acordo: os outros membros Iluminados recebem esta parte dos buffs de Previsão",
+  "c1Duration": "Aumento da duração do Tabuleiro de Jogo",
+  "c1Interval": "Intervalo das Pedras Brancas extras",
+  "c2Cond": "Capturas acionadas no Tabuleiro de Jogo atual",
+  "c2CaptureDmg": "Bônus de Dano de Captura"
+}

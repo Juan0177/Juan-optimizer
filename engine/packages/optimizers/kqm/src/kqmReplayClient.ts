@@ -1,3 +1,5 @@
+import type { PostedError } from '@genshin-optimizer/common/util'
+import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
 import { kitModels } from '@genshin-optimizer/engine/sim'
 import type { KqmPlayed, KqmReplayInput } from '@genshin-optimizer/engine/team'
@@ -37,7 +39,7 @@ export type KqmReplayRequest =
     }
 export type KqmReplayResponse =
   | { id: number; played?: KqmPlayed }
-  | { id: number; error: string }
+  | { id: number; error: PostedError }
 
 /** Replays asked of a worker and not answered yet, in every worker */
 let replaying = 0
@@ -201,12 +203,14 @@ function backgroundReplay<
   activeWorker.onmessage = ({ data }: MessageEvent<KqmReplayResponse>) => {
     const request = settled(data.id)
     if (!request) return
-    if ('error' in data) request.reject(new Error(data.error))
+    if ('error' in data) request.reject(errorFrom(data.error))
     else request.resolve(data.played as Played | undefined)
   }
   activeWorker.onerror = (event) => {
     event.preventDefault()
-    stop(new Error(event.message || 'The KQM rotation worker could not load.'))
+    stop(
+      errorFrom(workerFailure(event, 'The KQM rotation worker could not load.'))
+    )
   }
   return {
     replay: (input: Input): Played | Promise<Played | undefined> => {

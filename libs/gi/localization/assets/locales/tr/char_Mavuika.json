@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "Alevgezer Normal Saldırı Hasarı Artışı",
+  "flameCharged_dmgInc": "Alevgezer Yüklü Saldırı Hasarı Artışı",
+  "flameBurst_dmgInc": "Alevgezer Yüklü Saldırı Hasarı Artışı",
+  "burstCond": "Tüketilen Savaşma Ruhu",
+  "a4Cond": "Patlama kullanıldıktan sonra geçen süre",
+  "c1Cond": "Savaşma Ruhu kazandıktan sonra",
+  "c2RingCond": "Yakıcı Işık Halkası formunda",
+  "c2FlameCond": "Alevgezer formunda",
+  "flamestriderDmg": "Alevgezer Hasarı",
+  "c2Exception": "Düşman Savunma Azaltımı, C6’ya kadar Alevgezer veya Patlama vuruşlarına uygulanmaz"
+}

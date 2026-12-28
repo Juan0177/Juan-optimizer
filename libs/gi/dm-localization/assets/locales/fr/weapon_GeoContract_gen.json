@@ -1,22 +1,22 @@
 {
-  "name": "Arme - Arme d'hast",
+  "name": "Pacte scellé par l'or",
   "description": {},
-  "passiveName": "",
+  "passiveName": "Pour apaiser le vent et les vagues",
   "passiveDescription": {
     "0": {
-      "0": "Augmente les PV de 16 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient un contrat Géo pendant 20 s : chaque tranche de 1 000 PV max qu'il possède augmente les DGT qu'il inflige et ceux infligés par votre personnage déployé de 0,7 %, jusqu'à un maximum de 28 %. Ce bonus augmente de 50 % si le personnage équipé de l'arme est originaire de Liyue."
+      "0": "Augmente les PV max de 16 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient une Étoile directrice inébranlable pendant 20 s : chaque tranche de 1 000 PV max qu'il possède augmente les DGT qu'il inflige et ceux infligés par tout autre personnage déployé de 0,7 %, jusqu'à un maximum de 28 %. Ce bonus et sa limite augmentent de 50 % si le personnage équipé de l'arme est originaire de Liyue, et il récupère 14 pts d'énergie élémentaire en obtenant Étoile directrice, cet effet peut être déclenché une fois toutes les 18 s."
     },
     "1": {
-      "0": "Augmente les PV de 20 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient un contrat Géo pendant 20 s : chaque tranche de 1 000 PV max qu'il possède augmente les DGT qu'il inflige et ceux infligés par votre personnage déployé de 0,875 %, jusqu'à un maximum de 35 %. Ce bonus augmente de 50 % si le personnage équipé de l'arme est originaire de Liyue."
+      "0": "Augmente les PV max de 20 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient une Étoile directrice inébranlable pendant 20 s : chaque tranche de 1 000 PV max qu'il possède augmente les DGT qu'il inflige et ceux infligés par tout autre personnage déployé de 0,9 %, jusqu'à un maximum de 36 %. Ce bonus et sa limite augmentent de 50 % si le personnage équipé de l'arme est originaire de Liyue, et il récupère 15 pts d'énergie élémentaire en obtenant Étoile directrice, cet effet peut être déclenché une fois toutes les 18 s."
     },
     "2": {
-      "0": "Augmente les PV de 24 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient un contrat Géo pendant 20 s : chaque tranche de 1 000 PV max qu'il possède augmente les DGT qu'il inflige et ceux infligés par votre personnage déployé de 1,05 %, jusqu'à un maximum de 42 %. Ce bonus augmente de 50 % si le personnage équipé de l'arme est originaire de Liyue."
+      "0": "Augmente les PV max de 24 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient une Étoile directrice inébranlable pendant 20 s : chaque tranche de 1 000 PV max qu'il possède augmente les DGT qu'il inflige et ceux infligés par tout autre personnage déployé de 1,1 %, jusqu'à un maximum de 44 %. Ce bonus et sa limite augmentent de 50 % si le personnage équipé de l'arme est originaire de Liyue, et il récupère 16 pts d'énergie élémentaire en obtenant Étoile directrice, cet effet peut être déclenché une fois toutes les 18 s."
     },
     "3": {
-      "0": "Augmente les PV de 28 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient un contrat Géo pendant 20 s : chaque tranche de 1 000 PV max qu'il possède augmente les DGT qu'il inflige et ceux infligés par votre personnage déployé de 1,225 %, jusqu'à un maximum de 49 %. Ce bonus augmente de 50 % si le personnage équipé de l'arme est originaire de Liyue."
+      "0": "Augmente les PV max de 28 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient une Étoile directrice inébranlable pendant 20 s : chaque tranche de 1 000 PV max qu'il possède augmente les DGT qu'il inflige et ceux infligés par tout autre personnage déployé de 1,3 %, jusqu'à un maximum de 52 %. Ce bonus et sa limite augmentent de 50 % si le personnage équipé de l'arme est originaire de Liyue, et il récupère 17 pts d'énergie élémentaire en obtenant Étoile directrice, cet effet peut être déclenché une fois toutes les 18 s."
     },
     "4": {
-      "0": "Augmente les PV de 32 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient un contrat Géo pendant 20 s : chaque tranche de 1 000 PV max qu'il possède augmente les DGT qu'il inflige et ceux infligés par votre personnage déployé de 1,4 %, jusqu'à un maximum de 56 %. Ce bonus augmente de 50 % si le personnage équipé de l'arme est originaire de Liyue."
+      "0": "Augmente les PV max de 32 %. Après avoir créé un bouclier, le personnage équipé de l'arme obtient une Étoile directrice inébranlable pendant 20 s : chaque tranche de 1 000 PV max qu'il possède augmente les DGT qu'il inflige et ceux infligés par tout autre personnage déployé de 1,5 %, jusqu'à un maximum de 60 %. Ce bonus et sa limite augmentent de 50 % si le personnage équipé de l'arme est originaire de Liyue, et il récupère 18 pts d'énergie élémentaire en obtenant Étoile directrice, cet effet peut être déclenché une fois toutes les 18 s."
     }
   }
 }

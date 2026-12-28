@@ -1,25 +1,25 @@
 {
   "skill": {
     "pyroShield": {
-      "1": "Shield Level 1 Pyro DMG Absorption",
-      "2": "Shield Level 2 Pyro DMG Absorption",
-      "3": "Shield Level 3 Pyro DMG Absorption"
+      "1": "一級護盾火元素傷害吸收量",
+      "2": "二級護盾火元素傷害吸收量",
+      "3": "三級護盾火元素傷害吸收量"
     }
   },
   "p1": {
-    "desc": "Decreases hit quota for <strong>Sweeping Fervor</strong> by 1"
+    "desc": "<strong>熱情拂掃</strong>所需的命中數減少 1"
   },
   "p2": {
-    "activeShield": "Character is shielded by <strong>Sweeping Fervor</strong>"
+    "activeShield": "角色受<strong>熱情拂掃</strong>的護盾庇護"
   },
   "c2": {
-    "key_": "<strong>Riff Revolution</strong> Physical DMG CRIT Rate Bonus",
-    "shield": "Form a Level 3: Rave Shield when cast"
+    "key_": "<strong>燥熱旋律</strong>物理傷害暴擊率加成",
+    "shield": "施放時形成三級護盾·舞遍節拍"
   },
   "c4": {
-    "swingHit": "Opponent's been hit with <pyro>Swing DMG</pyro>"
+    "swingHit": "敵人已被<pyro>揮舞傷害</pyro>命中"
   },
   "c6": {
-    "duringCharge": "Performing a Charged Attack"
+    "duringCharge": "進行重擊時"
   }
 }

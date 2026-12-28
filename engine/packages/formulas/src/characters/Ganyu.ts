@@ -76,8 +76,8 @@ export const dm = {
     ele_dmg_: skillParam_gen.passive2[p2++][0],
   },
   lockedPassive: {
-    lotusBloomMult: 3,
-    codexBloomMult: 2,
+    lotusBloomMult: 4,
+    codexBloomMult: 3,
     codexStacks: 2,
     grandAccord_critDMG_: 0.4,
   },

@@ -39,7 +39,9 @@ fi
 # the site still works but ships ~4x larger PNGs
 command -v cwebp >/dev/null || echo "WARNING: cwebp not found (brew install webp): images will ship as large PNGs"
 rm -rf dist/apps/frontend   # vite does not empty an outDir outside the app root (stale bundles)
-NX_DAEMON=false yarn nx run frontend:build --parallel=1 --skip-nx-cache
+GO_SOURCEMAPS=1 NX_DAEMON=false yarn nx run frontend:build --parallel=1 --skip-nx-cache
+# the source maps stay on this machine: the Errors page of the feedback viewer reads crashes with them
+node tools/site/keep-source-maps.mjs dist/apps/frontend
 # safety scan: abort if tracker/ad code or build-machine environment leaked into the bundle
 if grep -rqlE "googletagmanager|gtag\(|googlesyndication|adsbygoogle|lootbar|CLAUDE_CODE|SSH_AUTH_SOCK|$USER" dist/apps/frontend; then
   echo "ABORT: tracker/ad/env leak found in bundle"; exit 1
@@ -74,8 +76,10 @@ COM_SITE=$HOME/.cache/stellaroptimizer-site
 COM_LIVE=
 cd $REPO_ROOT
 rm -rf dist/apps/frontend-released
-if ! GO_RELEASED=1 NX_DAEMON=false yarn nx run frontend:build --parallel=1 --skip-nx-cache; then
+if ! GO_RELEASED=1 GO_SOURCEMAPS=1 NX_DAEMON=false yarn nx run frontend:build --parallel=1 --skip-nx-cache; then
   echo "WARNING: the released build failed: stellaroptimizer.com not updated"
+elif ! node tools/site/keep-source-maps.mjs dist/apps/frontend-released; then
+  echo "WARNING: the released build's source maps are still in it: stellaroptimizer.com not updated"
 elif grep -rqlE "googletagmanager|gtag\(|googlesyndication|adsbygoogle|lootbar|CLAUDE_CODE|SSH_AUTH_SOCK|$USER" dist/apps/frontend-released; then
   echo "WARNING: tracker/ad/env leak in the released build: stellaroptimizer.com not updated"
 elif ! node tools/site/beta-leak-scan.mjs dist/apps/frontend-released; then

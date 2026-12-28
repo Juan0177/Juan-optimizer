@@ -1,6 +1,6 @@
 {
   "name": "genshin-optimizer",
-  "version": "1.130.0",
+  "version": "1.133.0",
   "license": "AGPL-3.0-or-later",
   "private": true,
   "scripts": {
@@ -89,6 +89,7 @@
     "recharts": "^2.4.3",
     "regenerator-runtime": "0.13.11",
     "tesseract.js": "^5.0.2",
+    "tesseract.js-core": "^5.0.0",
     "tslib": "^2.5.0",
     "zod": "^4.2.1"
   },

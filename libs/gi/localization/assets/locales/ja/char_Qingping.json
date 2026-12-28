@@ -1,0 +1,18 @@
+{
+  "captureBlackDmg": "黒子のある敵への石取りダメージ",
+  "stonesPerCapture": "石取り1回ごとの白子の数",
+  "a1DmgCond": "知幾：ダメージの層数",
+  "a1CritRateCond": "知幾：会心率の層数",
+  "a1EnerRechCond": "知幾：元素チャージ効率の層数",
+  "a1AvgCond": "知幾：置いた白子の数（平均）",
+  "a1Stone_other": "{{count}}個",
+  "a4DmgInc": "元素爆発後の次の石取り：ダメージアップ",
+  "a4CaptureDmg": "元素爆発後の石取りダメージ",
+  "a4CaptureBlackDmg": "元素爆発後、黒子のある敵への石取りダメージ",
+  "a1MaxStacks": "知幾の各バフの最大層数",
+  "grandAccordShare": "大合儀：他の啓導メンバーが、知幾のバフをこの割合で獲得",
+  "c1Duration": "楸枰の継続時間延長",
+  "c1Interval": "追加の白子の間隔",
+  "c2Cond": "現在の楸枰で発動した石取りの回数",
+  "c2CaptureDmg": "石取りのダメージボーナス"
+}

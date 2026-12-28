@@ -1,0 +1,11 @@
+{
+  "codaStellarconductDmg": "破曉終奏星超導傷害",
+  "codaStellarswirlDmg": "破曉終奏星擴散傷害",
+  "plumeStellarconductDmg": "拂羽舞步星超導傷害",
+  "plumeStellarswirlDmg": "拂羽舞步星擴散傷害",
+  "wingStellarconductDmg": "旋翼舞步星超導傷害",
+  "wingStellarswirlDmg": "旋翼舞步星擴散傷害",
+  "a1Cond": "賦予隊伍中附近角色的<strong>華彩</strong>層數",
+  "c2Cond": "位於<strong>獨舞倒影</strong>附近的敵人",
+  "glimmerMult_": "星爍傷害倍率"
+}

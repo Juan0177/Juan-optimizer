@@ -1,18 +1,18 @@
 {
   "skill": {
-    "unableToAuto": "Tidak dapat menggunakan Charged atau Plunging attack",
-    "namisenStacks": "Lapisan Namisen",
+    "unableToAuto": "Tidak bisa melancarkan Charged atau Plunging Attack",
+    "namisenStacks": "Namisen",
     "shun_dmgInc": "<hydro>Peningkatan DMG Shunsuiken</hydro>"
   },
   "passive1": {
-    "afterUse": "Lapisan Namisen diperoleh setelah penggunaan skill",
-    "afterExplode": "Lapisan Namisen diperoleh setelah ilusi air meledak"
+    "afterUse": "Lapisan Namisen yang didapat setelah melancarkan Skill",
+    "afterExplode": "Lapisan Namisen yang didapat setelah ilusi air meledak"
   },
   "c1": {
-    "shun_dmg_": "<hydro>Bonus DMG Shunsuiken</hydro"
+    "shun_dmg_": "<hydro>Bonus DMG Shunsuiken</hydro>"
   },
   "c2": {
-    "addlStacks": "Peningkatan Lapisan Namisen Maks"
+    "addlStacks": "Peningkatan Lapisan Maks. Namisen"
   },
   "c6": {
     "dmg": "DMG Boundless Origin"

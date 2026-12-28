@@ -8,17 +8,12 @@ import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { input } from '@genshin-optimizer/gi/wr'
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { defaultRotationTime } from './format'
 import { changedMembers, untimedRotation } from './rotationStore'
 import { useCurrentEvaluation } from './useCurrentEvaluation'
+import { useFollowed } from './useFollowed'
 import { useSettledStates, useTeamFight } from './useTeamFight'
 import {
   damageInputsKey,
@@ -131,14 +126,14 @@ export function useTeamFigures(
   )
   const enabled = wanted && hasRotation
   const replaying = useRefreshedRotation(teamId, teamData, enabled)
-  const requirementsKey = useSyncExternalStore(
+  const requirementsKey = useFollowed(
     useCallback(
       (onChange) => database.optConfigs.followAny(onChange),
-      [database]
+      [database, teamId, enabled]
     ),
     () => (enabled ? inventoryRequirementsKey(database, teamId) : '')
   )
-  const inputsKey = useSyncExternalStore(
+  const inputsKey = useFollowed(
     useCallback(
       (onChange) => {
         const off = [
@@ -151,7 +146,7 @@ export function useTeamFigures(
           for (const f of off) f()
         }
       },
-      [database, teamId]
+      [database, teamId, enabled]
     ),
     () => (enabled ? damageInputsKey(database, teamId) : '')
   )

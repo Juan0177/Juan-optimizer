@@ -1,0 +1,20 @@
+{
+  "loadoutSettings": {
+    "theorycraftBtn": "Mit diesem Build theorycraften"
+  },
+  "mTargetEditor": {
+    "noReaction": "Keine Reaktionen"
+  },
+  "mTargetImport": {
+    "label": "JSON-Daten",
+    "import": "Importieren",
+    "about": "Füge den Text eines Ziels ein, das jemand geteilt hat, oder eines aus einem KQM-Guide.",
+    "heading": "Ziel importieren",
+    "importTeam": "Als Team importieren",
+    "isTeam": "Das ist ein Team, kein Ziel.",
+    "notTarget": "Das ist nicht der Text eines Ziels."
+  },
+  "showFormulas": {
+    "title": "Formeln & Berechnungen"
+  }
+}

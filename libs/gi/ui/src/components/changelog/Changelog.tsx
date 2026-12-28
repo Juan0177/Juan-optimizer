@@ -1,3 +1,4 @@
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import { lazy, Suspense, useState } from 'react'
 
 export { ReleaseNotes, releaseDate } from './ReleaseNotes'
@@ -16,6 +17,7 @@ export function ChangelogDialog({
   open: boolean
   onClose: () => void
 }) {
+  useCounted('changelog', open)
   // Keep the full changelog history (and modal machinery) off the initial bundle until opened.
   const [mounted, setMounted] = useState(open)
   if (open && !mounted) setMounted(true)

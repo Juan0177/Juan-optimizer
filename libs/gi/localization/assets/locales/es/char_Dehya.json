@@ -1,0 +1,7 @@
+{
+  "inFieldAndTakeDmg": "Después de que el personaje en uso reciba daño dentro del cerco ígneo",
+  "field_dmg_": "Bono de Daño del cerco ígneo",
+  "initialHeal": "Curación inicial",
+  "dotHeal": "Curación adicional",
+  "critHitDuringBurst": "Tras un golpe CRIT del puñetazo leonino"
+}

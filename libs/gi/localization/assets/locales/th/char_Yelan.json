@@ -1,0 +1,19 @@
+{
+  "c2": {
+    "dmg": "ความเสียหาย Taking All Comers"
+  },
+  "c4": {
+    "condName": "ศัตรูที่ถูก Lifeline ทำเครื่องหมาย"
+  },
+  "c6": {
+    "dmg": "ความเสียหาย Breakthrough Barb ในสถานะ Mastermind"
+  },
+  "enlightened": {
+    "a4OffField": "โบนัสความเสียหายของสมาชิกนอกสนาม",
+    "exquisiteBarb": "ความเสียหาย Exquisite Breakthrough Barb",
+    "barbDmg": "โบนัสความเสียหาย Breakthrough Barb / Exquisite Breakthrough Barb",
+    "c2A4Stacks": "จำนวนฮิต Breakthrough Barb / Exquisite Breakthrough Barb",
+    "c2A4Dmg": "เพิ่มโบนัสและขีดจำกัดของ Adapt With Ease",
+    "c6CritDMG": "ความแรงคริของ Breakthrough Barb / Exquisite Breakthrough Barb"
+  }
+}

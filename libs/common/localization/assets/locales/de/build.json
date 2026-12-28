@@ -1,0 +1,66 @@
+{
+  "buildCard": {
+    "source": "Quelle: {{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "Duplikat von „Ausgerüstet“",
+      "nameTc": "Ausgerüsteter Build – kopiert"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "Duplikat von {{name}}",
+      "nameTc": "{{name}} – kopiert"
+    },
+    "edit": {
+      "label": "Name des Builds",
+      "desc": "Beschreibung des Builds"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "Duplikat von {{name}}"
+    }
+  },
+  "equipBuildModal": {
+    "label": "Name des Builds",
+    "newName": "Duplikat von {{currentName}}",
+    "cancel": "Abbrechen",
+    "equip": "Ausrüsten",
+    "done": "Ausgerüstet",
+    "after": "Danach",
+    "change": "Diesen Build ändern",
+    "changed": "„{{name}}“ geändert",
+    "keepCopy": "Eine Kopie dieses Builds behalten, wie er jetzt ist",
+    "now": "Jetzt",
+    "saveCurrent": "Die aktuelle Ausrüstung zuerst als Build speichern",
+    "savedOnly": "Nur dieser gespeicherte Build ändert sich: Zwischen den Figuren wandert nichts.",
+    "takenFrom": "Nimmt Ausrüstung von",
+    "takenSwap": "Sie bekommen die ersetzten Teile oder nichts, falls es keine gibt.",
+    "titleBuild": "„{{name}}“ ändern",
+    "titleCharacter": "Bei <2></2> ausrüsten"
+  },
+  "compareBtn": {
+    "compare": "Vergleichen",
+    "equipped": "Ausgerüstet",
+    "crrBadge": "Aktuell"
+  },
+  "buildDisplay": {
+    "equipped": "Ausgerüstet"
+  },
+  "delete": {
+    "asActive": "in Nutzung",
+    "asCompare": "Vergleichsbuild",
+    "asPrevious": "Rücklink aus dem Theorycraften",
+    "cancel": "Abbrechen",
+    "confirm": "Löschen",
+    "done": "„{{name}}“ gelöscht",
+    "doneTeams_one": "{{count}} Team ist zu „Ausgerüstet“ zurückgekehrt",
+    "doneTeams_other": "{{count}} Teams sind zu „Ausgerüstet“ zurückgekehrt",
+    "title": "„{{name}}“ löschen?",
+    "unused": "Kein Team nutzt ihn.",
+    "used_one": "Von {{count}} Team genutzt. Es kehrt zum ausgerüsteten Build zurück.",
+    "used_other": "Von {{count}} Teams genutzt. Alle kehren zum ausgerüsteten Build zurück."
+  }
+}

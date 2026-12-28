@@ -4,11 +4,11 @@
     "partyCost": "Custo de Energia"
   },
   "burst": {
+    "active": "No estado de <strong>Musou Isshin</strong>",
+    "burstDmg": "Dano do Musou no Hitotachi",
     "resolves": "Acúmulos de Determinação",
     "resolveInitial_": "<electro>Bônus do Multiplicador do Musou no Hitotachi</electro>",
-    "resolveInfused_": "<electro>Bônus do Multiplicador do Musou Isshin</electro>",
-    "burstDmg": "Dano do Musou no Hitotachi",
-    "active": "No estado  de <strong>Musou Isshin</strong>"
+    "resolveInfused_": "<electro>Bônus do Multiplicador do Musou Isshin</electro>"
   },
   "a4": {
     "enerRest": "Regeneração de Energia Adicional do <strong>Musou Isshin</strong>",

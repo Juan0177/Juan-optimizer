@@ -1,0 +1,5 @@
+{
+  "skillCond": "夢浮かみ状態",
+  "a4Cond": "夢浮かみ状態で、付近にいるチームのキャラクターの<pyro>炎元素</pyro>、<hydro>水元素</hydro>、<cryo>氷元素</cryo>、<electro>雷元素</electro>攻撃が敵に命中",
+  "c1Cond": "「二十三夜待ち」効果を受けた敵"
+}

@@ -205,6 +205,7 @@ export function TeamCardDialog({
   )
   return (
     <CardImageDialog
+      use="picture-team"
       title={t('page_team:teamOpt.card.title', 'Team card')}
       alt={t('page_team:teamOpt.card.alt', {
         defaultValue: 'The builds of {{team}}',

@@ -1,0 +1,64 @@
+{
+  "empty": {
+    "title": "Aucune équipe pour l’instant",
+    "description": "Une équipe contient jusqu’à quatre personnages : leurs buffs, leur résonance et leurs réactions comptent alors dans tous les DGT affichés. Créez-en une, ou importez une équipe que quelqu’un a partagée avec vous.",
+    "create": "Créer une équipe",
+    "import": "Importer une équipe",
+    "noMatches": "Aucune équipe correspondante"
+  },
+  "header": {
+    "create": "Créer une équipe",
+    "import": "Importer une équipe"
+  },
+  "toolbar": {
+    "search": "Rechercher une équipe",
+    "group": "Grouper par DPS principal",
+    "list": "Une équipe par ligne",
+    "members": "Personnages de l’équipe",
+    "showVersionsTip": "Les variantes sont masquées ici par défaut ; activez pour les inclure, ou affichez-les une par une depuis les variantes de leur équipe.",
+    "versions_other": "Variantes ({{count}})",
+    "versions_many": "Variantes ({{count}})",
+    "versions_one": "Variantes ({{count}})"
+  },
+  "card": {
+    "addMember": "Ajouter un membre",
+    "rename": "Renommer",
+    "openMember": "Ouvrir {{name}} dans {{team}}",
+    "level": "Niv. {{level}}",
+    "levelLabel": "Niveau",
+    "talents": "Aptitudes",
+    "loadout": "Loadout",
+    "build": "Build",
+    "teamOptDps": "Dernier résultat de l’Optimisation d’équipe",
+    "kqmDps": "Dernière recherche du theorycraft KQM",
+    "currentDps": "Actuel {{dps}}",
+    "currentDpsTip": "DPS avec les builds actuels de l’équipe",
+    "currentDpsWorking": "Actuel …",
+    "noRotation": "Aucune rotation",
+    "noRotationTip": "Écrivez sa rotation dans l’Optimisation d’équipe pour voir son DPS",
+    "cost": "Coût {{cost}}",
+    "costTip": "Copies 5★ limitées : 1 pour chaque personnage ou arme, et 1 de plus pour chaque constellation ou raffinement au-delà du premier",
+    "move": "Déplacer {{name}}",
+    "moveTip": "Glissez pour déplacer, ou utilisez les flèches du clavier",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}} est maintenant {{members}}",
+    "moveMember": "Glissez pour déplacer dans l’équipe",
+    "onSaved": "Sur un build enregistré",
+    "optimize": "Optimiser",
+    "teamOptimize": "Optimisation d’équipe",
+    "versionBadge": "Variante",
+    "versionOf": "Variante de {{name}}",
+    "versionsCount_one": "{{count}} variante dans le theorycraft KQM",
+    "versionsCount_other": "{{count}} variantes dans le theorycraft KQM",
+    "versionsCount_many": "{{count}} variantes dans le theorycraft KQM",
+    "loadoutOf": "Loadout {{name}}"
+  },
+  "order": {
+    "moved": "{{name}} est maintenant {{place}} sur {{total}}",
+    "noMembers": "Aucun membre pour l’instant",
+    "groupCount_one": "{{count}} équipe",
+    "groupCount_other": "{{count}} équipes",
+    "groupCount_many": "{{count}} équipes"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "cleansingCond": "Tiêu hao một tầng Tẩy Trần cho đòn này",
+  "cleansingReceivers": "Tẩy Trần: số tầng của chính Pingmo; khi có Tiểu Hợp Nghi, các thành viên Khải Huyền trong đội nhận số tầng như vậy (C2: mọi nhân vật trong đội). Tấn Công Thường, Trọng Kích và Tấn Công Khi Đáp của nhân vật ra trận, hoặc Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của nhân vật ngoài sân, tiêu hao một tầng mỗi đòn.",
+  "lotusCd": "CD kích hoạt Sen Trong Ao",
+  "pavilionCd": "CD kích hoạt Đình Trong Núi",
+  "a1Stacks": "Nhân vật Liyue khác trong đội (tối đa 2)",
+  "a4Cond": "Tồn Phục Chân Cảnh",
+  "accordCleansing": "Mỗi tầng Tẩy Trần Pingmo nhận được cũng được ban cho các thành viên Khải Huyền khác trong đội",
+  "c1Cond": "Số lần Nguyên Hư hiện hóa trong 6s gần nhất (mỗi cảnh một tầng)",
+  "c4Cond": "Kẻ địch ở gần Nguyên Hư vừa hiện hóa",
+  "c6CritCond": "Đã nhận Tẩy Trần trong 3s gần nhất",
+  "c6Hits": "Số lần gây sát thương Tấn Công Thường",
+  "cleansingAtk": "Tấn Công dùng để tính Tẩy Trần"
+}

@@ -1,0 +1,58 @@
+{
+  "empty": {
+    "title": "尚无队伍",
+    "description": "一支队伍最多四名角色，其增益、元素共鸣和反应都会体现在每个伤害数值中。请创建队伍，或导入别人分享的队伍。",
+    "create": "创建队伍",
+    "import": "导入队伍",
+    "noMatches": "没有匹配的队伍"
+  },
+  "header": {
+    "create": "创建队伍",
+    "import": "导入队伍"
+  },
+  "toolbar": {
+    "search": "搜索队伍",
+    "group": "按站场主C分组",
+    "list": "每行一支队伍",
+    "members": "队伍中的角色",
+    "showVersionsTip": "变体默认不在此显示；开启即可包含，也可在队伍的变体中单独显示。",
+    "versions_other": "变体（{{count}}）"
+  },
+  "card": {
+    "addMember": "添加成员",
+    "rename": "重命名",
+    "openMember": "在{{team}}中打开{{name}}",
+    "level": "Lv. {{level}}",
+    "levelLabel": "等级",
+    "talents": "天赋",
+    "loadout": "配置",
+    "build": "配装",
+    "teamOptDps": "全队优化的上次结果",
+    "kqmDps": "KQM理论分析的上次计算",
+    "currentDps": "当前{{dps}}",
+    "currentDpsTip": "队伍使用当前配装的DPS",
+    "currentDpsWorking": "当前…",
+    "noRotation": "无循环",
+    "noRotationTip": "在全队优化中编写循环，即可查看其DPS",
+    "cost": "花费{{cost}}",
+    "costTip": "限定5★数量：每个角色或武器计1，每多一个命之座或一级精炼再计1",
+    "move": "移动{{name}}",
+    "moveTip": "拖动或按方向键移动",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}}现为{{members}}",
+    "moveMember": "拖动以在队伍中移动",
+    "onSaved": "使用已保存的配装",
+    "optimize": "优化",
+    "teamOptimize": "全队优化",
+    "versionBadge": "变体",
+    "versionOf": "{{name}}的变体",
+    "versionsCount_other": "KQM理论分析中有{{count}}个变体",
+    "loadoutOf": "{{name}}配置"
+  },
+  "order": {
+    "moved": "{{name}}现为第{{place}}/{{total}}",
+    "noMembers": "尚无成员",
+    "groupCount_other": "{{count}}支队伍"
+  }
+}

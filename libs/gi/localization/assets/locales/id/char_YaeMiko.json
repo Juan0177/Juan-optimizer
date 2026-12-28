@@ -1,3 +1,8 @@
 {
-  "c4": "Musuh terkena petir <strong>Sesshou Sakura</strong>"
+  "c4": "Musuh terkena petir <strong>Sesshou Sakura</strong>",
+  "c6": "Pengabaian DEF Musuh Sesshou Sakura",
+  "c2Cond": "Level Sesshou Sakura",
+  "a1Dmg": "DMG Sambaran Petir",
+  "a1StellarDmg": "DMG Stellar-Conduct Sambaran Petir",
+  "lockStellarDmg": "DMG Stellar-Conduct Tambahan"
 }

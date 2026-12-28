@@ -1,0 +1,47 @@
+{
+  "social": {
+    "paypal": "PayPal",
+    "patreon": "Patreon",
+    "discord": "Discord"
+  },
+  "unselect": "取消选择",
+  "inventory": "背包",
+  "ascending": "升序",
+  "descending": "降序",
+  "sortBy": "排序：",
+  "loading": "加载中…",
+  "edit": "编辑",
+  "error": "错误",
+  "reset": "重置",
+  "info": "信息",
+  "close": "关闭",
+  "delete": "删除",
+  "clear": "清除",
+  "locked": "已锁定",
+  "unlocked": "未锁定",
+  "excluded": "已排除",
+  "included": "已包含",
+  "selectlevel": "选择等级",
+  "gender": {
+    "F": "女",
+    "M": "男"
+  },
+  "storage": {
+    "title": "存储空间占用",
+    "info": "本地存储空间上限共5 MB，由本网站的所有应用共用。每个已保存的数据库都会占用空间，当前使用的数据库还会额外占用空间。\n\n接近上限时，数据可能无法保存，或在没有提示的情况下被清除。",
+    "infoIndexedDb": "保存在此浏览器的数据库中",
+    "warning": "本地存储空间即将达到上限，数据可能无法保存，或在没有提示的情况下被清除。",
+    "category": "类别",
+    "size": "已用空间",
+    "activeGo": "当前数据库",
+    "goDb1": "数据库1",
+    "goDb2": "数据库2",
+    "goDb3": "数据库3",
+    "goDb4": "数据库4",
+    "notSaved": "更改尚未保存：正在重试"
+  },
+  "autocomplete": {
+    "open": "打开",
+    "none": "无选项"
+  }
+}

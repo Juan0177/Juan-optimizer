@@ -1,0 +1,13 @@
+{
+  "anchorCond": "Fırtına Çapası mevcut",
+  "maidCond": "Hizmetkar Formu",
+  "defenseMaid": "Hizmetçi: Kraliyet Muhafızı (Koruma İradesinden sonra)",
+  "battleMaid": "Hizmetçi: Temizlikçi (Arındırma İradesinden sonra)",
+  "burstEnhCond": "Element Patlaması Işıltı: Yıldız İletimi durumunda kullanıldı (Hizmetkar Formu güçlendirildi)",
+  "hit1ScDmg": "1 Vuruş Yıldız İletimi Hasarı (Işıltı)",
+  "hit5ScDmg": "5 Vuruş Yıldız İletimi Hasarı (Işıltı)",
+  "a4Cond": "Hizmetçi: Temizlikçi formunda Arındırma İradesi kullanımı (Saldırı Hızı kademesi)",
+  "c2ToastCond": "Bir Yıldız İletimi tepkimesinin tükettiği “Kutlama Şarkısı” kademesi",
+  "c2SelfToastCond": "Danica’nın Yıldız İletimi vuruşunda tükettiği “Kutlama Şarkısı” kademesi (Hizmetçi: Temizlikçi, en fazla 2)",
+  "c2DecreeDmg": "Arınma Fermanı ile Arındırma İradesi (Fırtına Çapası sürerken bir daha olmaz, %150)"
+}

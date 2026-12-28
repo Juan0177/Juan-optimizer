@@ -1,0 +1,32 @@
+# Stellar Optimizer's usage counts and errors: a Cloudflare Worker that takes what the site's pages
+# tell of a visit (libs/gi/usage) and keeps it in D1, one row per visit for 90 days and each day's
+# totals for good. Nothing is readable through it: see the Usage and Errors pages of
+# `node tools/site/feedback-viewer.mjs`, which use your own wrangler login.
+# Local: `npx wrangler@4 d1 migrations apply stellar-usage --local`, then `npx wrangler@4 dev --port 8791`
+# and `localStorage['stellar-usage-url'] = 'http://localhost:8791/api/usage'` on a local page of a build.
+# Deploy: `npx wrangler@4 d1 migrations apply stellar-usage --remote`, then `npx wrangler@4 deploy`.
+name = "stellar-usage"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+# (served on the site's own domain; no workers.dev address)
+workers_dev = false
+routes = [
+  { pattern = "stellaroptimizer.com/api/usage", zone_name = "stellaroptimizer.com" },
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stellar-usage"
+database_id = "b65b6852-dec5-4803-9e4b-8888bb3b3a01"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1103"
+simple = { limit = 30, period = 60 }
+
+[triggers]
+crons = ["17 0 * * *"]
+
+# (off, though new Workers have them: the logs would keep the visitors' addresses for days)
+[observability]
+enabled = false

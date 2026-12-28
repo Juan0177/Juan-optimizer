@@ -30,11 +30,7 @@ import {
   within,
 } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  changedMembers,
-  DEFAULT_BUILD_NAME_FORMAT,
-  equipChanges,
-} from './apply'
+import { changedMembers, defaultBuildNameFormat, equipChanges } from './apply'
 import {
   readAutoRankEquipment,
   setAutoRankEquipment,
@@ -127,7 +123,10 @@ vi.mock('@genshin-optimizer/common/database-ui', () => ({
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDatabase: () => mockDatabase,
   useDBMeta: () => ({ gender: 'F' }),
-  useTeam: () => ({ name: 'Abyss Team' }),
+  useTeam: (_: string, pick?: (team: object) => unknown) => {
+    const team = { name: 'Abyss Team' }
+    return pick ? pick(team) : team
+  },
 }))
 let liveTeamOpt = initTeamOpt()
 const mockSetTeamOpt = vi.fn()
@@ -206,7 +205,7 @@ afterEach(() => {
   liveTeamOpt = initTeamOpt()
   mockSetTeamOpt.mockReset()
   setAutoRankEquipment(false)
-  setSavedBuildNameFormat(DEFAULT_BUILD_NAME_FORMAT)
+  setSavedBuildNameFormat(defaultBuildNameFormat())
 })
 
 const theme = createTheme({ palette: { mode: 'dark' } })

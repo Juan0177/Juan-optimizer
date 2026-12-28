@@ -1,6 +1,7 @@
 import { Fold } from '@genshin-optimizer/common/ui'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { parseRotation } from '@genshin-optimizer/engine/sim'
+import { useSimText } from '@genshin-optimizer/gi/i18n'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import { alpha, Box, Button, InputBase } from '@mui/material'
@@ -26,6 +27,7 @@ export function BurstOtherRotation({
   onAdd: (text: string) => void
 }) {
   const { t } = useTranslation('page_team')
+  const simText = useSimText()
   const [draft, setDraft] = useState<string>()
   const isOpen = draft !== undefined
   const text = draft?.trim() ?? ''
@@ -114,7 +116,7 @@ export function BurstOtherRotation({
                 color: 'text.secondary',
               }}
             >
-              {warnings[0]}
+              {simText(warnings[0] ?? '')}
             </Box>
             <Button
               size="small"

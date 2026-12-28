@@ -1,0 +1,10 @@
+{
+  "willConsumed": "<strong>투쟁심</strong> 소모",
+  "a4Cond": "<strong>기책</strong> 상태에서 주변 파티원이 <cryo>얼음 원소 반응</cryo> 발동 후",
+  "a0Cond": "흥미 효과 보유 시",
+  "lockBuffCond": "특수 원소전투 스킬 또는 원소폭발 발동 후 <strong>투쟁심</strong> 50% 이상",
+  "c1Text": "<strong>투쟁심</strong> 최대치 증가",
+  "c2Cond": "악을 베는 검 발동",
+  "etch_critDMG_": "뼈를 꿰뚫는 창 치명타 피해",
+  "c6Cond": "원소폭발 발동 시 <strong>기책</strong> 상태"
+}

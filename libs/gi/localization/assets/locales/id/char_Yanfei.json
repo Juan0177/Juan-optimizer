@@ -1,13 +1,13 @@
 {
   "seals": [
-    "0 seals",
-    "1 seal",
-    "2 seals",
-    "3 seals",
-    "4 seals"
+    "0 Seal",
+    "1 Seal",
+    "2 Seal",
+    "3 Seal",
+    "4 Seal"
   ],
-  "perSeal": "(per seal)",
-  "maxSeals": "Jumlah maksimum Scarlet Seals",
+  "perSeal": "(per Seal)",
+  "maxSeals": "Jumlah maksimum Scarlet Seal",
   "charged": {
     "0": "DMG 0-Seal",
     "1": "DMG 1-Seal",
@@ -16,18 +16,24 @@
     "4": "DMG 4-Seal"
   },
   "burst": {
-    "grantMax": "Memberikan jumlah maksimum Scarlet Seals"
+    "grantMax": "Memberikan Scarlet Seal hingga jumlah maksimum"
   },
   "passive1": {
-    "sealsConsumed": "Seals dikonsumsi dengan menggunakan Charged Attack"
+    "sealsConsumed": "Seal yang dikonsumsi Charged Attack"
   },
   "passive2": {
-    "key": "DMG Blazing Eye"
+    "key": "DMG Blazing Eye",
+    "probabilisticSuffix": "(dengan CRIT Rate diperhitungkan)"
   },
   "c1": {
-    "sealChargedStam_": "Konsumsi Stamina Charged Attack Menurun"
+    "sealChargedStam_": "Pengurangan Konsumsi Stamina Charged Attack"
   },
   "c6": {
-    "maxSealInc": "Peningkatan Jumlah maks Scarlet Seals"
+    "maxSealInc": "Peningkatan jumlah maksimum Scarlet Seal"
+  },
+  "enlightened": {
+    "chargedMult": "DMG Charged Attack (dari nilai asli)",
+    "sealedVerdict": "<strong>Sealed Verdict</strong> (mencapai Scarlet Seal terbanyak)",
+    "c6CritRatePerSeal": "CRIT Rate Charged Attack per Scarlet Seal yang dikonsumsi"
   }
 }

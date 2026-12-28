@@ -1,8 +1,20 @@
 {
-  "rebukeDmg": "Rebuke : Poing de voûte DMG",
-  "a4Cond": "Édit de poursuite",
-  "icicleDmg": "Icicle DMG",
-  "rebuke_critRate_": "Taux de CRIT pour le poing de voltige",
-  "rebuke_critDMG_": "Poing de voûte CRIT DMG",
-  "rebuke_dmg_": "Bonus DMG du poing de voûte"
+  "rebukeDmg": "DGT du poing bondissant de réprimande",
+  "a4Cond": "Édit d’accusation",
+  "icicleDmg": "DGT de stalactite",
+  "rebuke_critRate_": "Taux CRIT du poing bondissant de réprimande",
+  "rebuke_critDMG_": "DGT CRIT du poing bondissant de réprimande",
+  "rebuke_dmg_": "Bonus de DGT du poing bondissant de réprimande",
+  "hit3AddlMult": "Mult. de DGT suppl. du 3e coup du poing de réprimande renforcé",
+  "hit5AddlMult": "Mult. de DGT suppl. du 5e coup du poing de réprimande renforcé",
+  "lusterDmg": "DGT du poing bondissant de lustre",
+  "lusterAddlMult": "Mult. de DGT suppl. du poing bondissant de lustre",
+  "5Hit_stellarconduct_dmg_": "Bonus de DGT d’Astroconduction du 5e coup du poing de réprimande renforcé",
+  "luster_stellarconduct_dmg_": "Bonus de DGT d’Astroconduction du poing bondissant de lustre",
+  "chillingRepellingLuster_critRate_": "Taux CRIT du poing de réprimande renforcé et du poing bondissant de lustre",
+  "chillingRepellingLuster_critDMG_": "DGT CRIT du poing de réprimande renforcé et du poing bondissant de lustre",
+  "normalAddlMult": "Mult. de DGT suppl. d’attaque normale",
+  "chargedAddlMult": "Mult. de DGT suppl. d’attaque chargée",
+  "c1LusterCond": "Après avoir touché un ennemi avec le poing bondissant de lustre",
+  "c15HitCond": "Après avoir touché un ennemi avec le 5e coup du poing de réprimande renforcé"
 }

@@ -90,6 +90,8 @@ export const dm = {
   constellation1: {
     energy: skillParam_gen.constellation1[0],
     cd: skillParam_gen.constellation1[1],
+    atk_: skillParam_gen.constellation1[2],
+    atkDuration: skillParam_gen.constellation1[3],
   },
   constellation2: {
     enerRech_: skillParam_gen.constellation2[0],
@@ -110,7 +112,7 @@ export const dm = {
   },
 } as const
 
-/** Enlightened A4: Lemniscatic Wind Cycling deals 150% of its original DMG */
+/** Enlightened A4: Lemniscatic Wind Cycling deals 180% of its original DMG */
 const skillMult = compareEq(
   en.isEnlightened,
   1,
@@ -229,6 +231,17 @@ export const skill_dmg_ = greaterEq(
     naught
   )
 )
+/** Enlightened C1, Accord: ATK +50% for 10 s after he gains Feathered Fight */
+export const [condC1FeatheredPath, condC1Feathered] = cond(key, 'c1Feathered')
+export const c1_atk_ = greaterEq(
+  input.constellation,
+  1,
+  equal(
+    en.accord,
+    1,
+    equal(condC1Feathered, 'on', percent(dm.constellation1.atk_))
+  )
+)
 export const [condC2OffFieldPath, condC2OffField] = cond(key, 'offField')
 export const c2_enerRech_ = greaterEq(
   input.constellation,
@@ -243,7 +256,7 @@ export const c4BelowHP_def_ = greaterEq(
   equal('c4BelowHP', condC4BelowHP, dm.constellation4.def_)
 )
 
-/** Enlightened C2: each hit he takes on the field, +25% CRIT DMG for 15 s (3 stacks) */
+/** Enlightened C2: each time he loses HP on the field, +40% CRIT DMG for 15 s (3 stacks) */
 export const [condC2CritStackPath, condC2CritStack] = cond(key, 'c2CritStack')
 export const c2CritStackArr = range(1, dm.constellation2.maxStacks)
 export const c2_critDMG_ = greaterEq(
@@ -296,6 +309,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     plunging_dmg_,
     all_dmg_,
     skill_dmg_,
+    atk_: c1_atk_,
     enerRech_: c2_enerRech_,
     def_: c4BelowHP_def_,
     critDMG_: c2_critDMG_,

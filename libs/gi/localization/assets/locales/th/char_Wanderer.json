@@ -1,0 +1,11 @@
+{
+  "windfavoredState": "อยู่ในสถานะ <strong>Windfavored</strong>",
+  "p1": {
+    "pyroCondName": "<strong>Hanega: Song of the Wind</strong> สัมผัสกับ<pyro>ธาตุไฟ</pyro>",
+    "cryoCondName": "<strong>Hanega: Song of the Wind</strong> สัมผัสกับ<cryo>ธาตุน้ำแข็ง</cryo>"
+  },
+  "p2Dmg": "ความเสียหายลูกศรลม",
+  "c1BonusKey": "อัตราโบนัสความเสียหายลูกศรลม",
+  "c2CondName": "ส่วนต่างระหว่างแต้ม Kuugoryoku สูงสุดกับปัจจุบัน",
+  "c6Key": "ตัวคูณ Shugen: The Curtains' Melancholic Sway"
+}

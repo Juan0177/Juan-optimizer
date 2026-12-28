@@ -1,0 +1,22 @@
+{
+  "title": "Stellar Optimizer başka bir sekmede açık",
+  "p1": "Görünüşe göre Stellar Optimizer’ı başka bir sekmede açtın 💞. Birden çok sekmede çalışmak için tasarlanmadı 📵! Bunu yapmak şunlara yol açabilir:",
+  "symptom": {
+    "1": "Sekmeler arasında veri uyuşmazlığı 🙃",
+    "2": "Veritabanının bozulması 💔",
+    "3": "Mide bulantısı 🤰 ve sinirlenen Stellar Optimizer geliştiricileri 😡",
+    "4": "Nadir durumlarda ÖLÜM ☠️"
+  },
+  "p2": "Sana bu mesajı göstererek bunun olmasını önledik 📝. Şimdi seçim senin:",
+  "choice": {
+    "1": "Bu sekmeyi kapat 🔪 ve yeni sekmeyi kullan 🆕",
+    "2": "Yeni sekmeyi kapat ↩️ ve bunun geriye kalan TEK sekme olduğundan emin olunca 🔂 bu sayfayı yenile 🔄"
+  },
+  "refresh": "Sayfayı yeniden yükle",
+  "storageError": {
+    "title": "Verilerin açılamadı",
+    "body": "Tarayıcının veritabanı açılmadı. Verilerin bu tarayıcıda kayıtlı kalır.",
+    "reload": "Yeniden yükle"
+  },
+  "otherVersion": "Orada sitenin başka bir sürümü çalışıyor, bu yüzden bu sekme kaydetmeyi bıraktı. Burada şimdiye kadar değiştirdiklerin kayıtlı: bu sekmede devam etmek için yenile."
+}

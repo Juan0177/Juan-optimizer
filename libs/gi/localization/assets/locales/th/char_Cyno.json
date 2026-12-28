@@ -1,3 +1,13 @@
 {
-  "a1soulfarer_dmg_": "โบนัสความเสียหายของ Chasmic Soulfarer"
+  "duringBurst": "อยู่ในสถานะ <strong>Pactsworn Pathclearer</strong>",
+  "p1Dmg": "ความเสียหาย Duststalker Bolt",
+  "p1StellarDmg": "ความเสียหาย Duststalker Bolt - Starsame",
+  "judication": "ทำให้เกิดเอฟเฟกต์ Judication",
+  "afterBurstOrJudication": "หลังใช้ <strong>Sacred Rite: Wolf's Swiftness</strong> หรือทำให้เกิดเอฟเฟกต์ Judication",
+  "burstNormalDmgInc": "เพิ่มความเสียหายการโจมตีปกติของ Pactsworn Pathclearer",
+  "boltDmgInc": "เพิ่มความเสียหาย Duststalker Bolt",
+  "boltStellarDmgInc": "เพิ่มความเสียหาย Duststalker Bolt - Starsame",
+  "a1soulfarer_dmg_": "โบนัสความเสียหายของ Chasmic Soulfarer",
+  "c1Cond": "ตัวละครภายใต้เอฟเฟกต์ <strong>Together We Rise</strong>",
+  "c2Cond": "หลังโจมตีปกติหรือชาร์จโจมตีถูกศัตรูขณะอยู่ภายใต้เอฟเฟกต์ <strong>Together We Rise</strong>"
 }

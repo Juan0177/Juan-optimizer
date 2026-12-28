@@ -12,7 +12,7 @@
     "lockWeapons": "Lock Weapons",
     "unlockWeapons": "Unlock Weapons"
   },
-  "buttonHint": "Note: the red buttons above only apply to <1>filtered weapons<1>",
+  "buttonHint": "Note: the red buttons above only apply to <1>filtered weapons</1>",
   "equippedWeapon": "All Equipped Weapons",
   "weaponInInv": "All Unequipped Weapons",
   "locationsTooltip": "Turn off \"Equipped\" to filter by specific characters",

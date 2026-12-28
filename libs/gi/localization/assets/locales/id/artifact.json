@@ -1,61 +1,69 @@
 {
   "editor": {
     "title": "Editor Artefak",
-    "substat": {
-      "substatFormat": "Substat {{value}}",
-      "noSubstat": "Kosong",
-      "selectSub": "Pilih Substat",
-      "error": {
-        "noCalc": "Tidak dapat menghitung roll stat.",
-        "noOverRoll": "Substat tidak dapat diroll lebih dari {{value}} kali."
-      },
-      "noRoll": "Tanpa Roll",
-      "noStat": "Tanpa Nilai",
-      "eff": "RV: <1></1>",
-      "nextRolls": "Roll berikutnya"
-    },
     "rarity": "Kualitas",
     "level": "Level",
     "unknownPieceName": "Nama Bagian Artefak Tidak Diketahui",
-    "curSubEff": "RV Saat Ini",
-    "curSubEffDesc": "Setiap 4 kali upgrade artefak, kamu mendapatkan roll substat. <strong>Roll Value</strong> menghitung seberapa tinggi roll substat tersebut sebagai persentase.",
-    "maxSubEff": "RV Maks.",
-    "maxSubEffDesc": "<strong>Roll Value Substat Maksimum</strong> dari sebuah artefak menghitung efisiensinya jika upgrade yang tersisa mendapat nilai roll maksimum.",
+    "unknownSetName": "Nama Set Tidak diketahui",
+    "curSubEff": "Nilai roll saat ini",
+    "curSubEffDesc": "Setiap 4 kali peningkatan artefak, kamu mendapat satu roll substat. <strong>Nilai roll</strong> menghitung setinggi apa roll substat itu sebagai persentase.",
+    "maxSubEff": "Nilai roll maks.",
+    "maxSubEffDesc": "<strong>Nilai roll substat maksimum</strong> sebuah artefak menghitung RV jika sisa peningkatannya mendapat nilai roll maksimum.",
+    "substat": {
+      "selectSub": "Pilih stat",
+      "error": {
+        "noCalc": "Tidak dapat menghitung roll stat.",
+        "noOverRoll": "Substat tidak bisa mendapat roll lebih dari {{value}} kali."
+      },
+      "noRoll": "Tidak ada roll",
+      "RollCount_other": "{{count}} Roll",
+      "noStat": "Tidak ada nilai",
+      "eff": "RV: <1></1>",
+      "noSubstat": "Kosong",
+      "substatFormat": "Substat {{value}}",
+      "nextRolls": "Roll berikutnya:",
+      "initialRoll": "Roll awal"
+    },
     "preview": "Pratinjau Artefak",
-    "dupArt": "Artefak duplikat terdeteksi.",
-    "upArt": "Artefak terupgrade terdeteksi.",
-    "beforeEdit": "Sebelum Edit",
+    "dupArt": "Artefak duplikat terdeteksi",
+    "upArt": "Artefak yang ditingkatkan terdeteksi",
+    "beforeEdit": "Sebelum diedit",
     "btnSave": "Simpan Artefak",
     "btnAdd": "Tambah Artefak",
-    "btnClear": "Bersihkan",
+    "btnClear": "Hapus",
     "btnRandom": "Acak",
     "btnUpdate": "Perbarui Artefak",
-    "clearPrompt": "Ada artefak di editor. Apa kamu yakin mau membersihkan editor?",
-    "unknownSetName": "Nama Set Tidak diketahui"
+    "clearPrompt": "Ada artefak yang sedang diedit. Yakin ingin mengosongkan editor?",
+    "delete": "Hapus",
+    "confirmDelete": "Yakin ingin menghapus artefak ini?",
+    "uploadBtn": "Unggah tangkapan layar (atau Ctrl-V)",
+    "unactivated": "Belum aktif",
+    "addedToast": "Artefak ditambahkan",
+    "cleared": "Dikosongkan",
+    "discard": "Buang artefak ini?",
+    "discardAction": "Buang",
+    "discardDetail": "Artefak ini belum ada di inventarismu.",
+    "inInventory": "Di inventarismu",
+    "queueClear": "Berhenti",
+    "queue_other": "{{count}} tangkapan layar lagi",
+    "scanHelp": {
+      "add": "Tempel di editor dengan Ctrl + V, atau unggah filenya. Jika ada beberapa file, masing-masing mengisi editor setelah yang sebelumnya ditambahkan.",
+      "check": "Bandingkan nilainya sebelum menambahkan artefak: pemindaian bisa salah membaca.",
+      "pick": "Di game, dengan bahasa Inggris, buka tas di bagian artefak lalu pilih satu.",
+      "scanners": "Untuk seluruh inventaris, pakai salah satu <scanners>pemindai</scanners>.",
+      "shoot": "Ambil tangkapan layar seluruh game, atau setidaknya kartu artefaknya. Di Windows, Alt + Print Screen menyalin jendelanya.",
+      "title": "Pindai artefak dari tangkapan layar"
+    },
+    "start": "Pilih set-nya, lalu masukkan stat-nya",
+    "thisOne": "Yang ini",
+    "titleNew": "Tambah artefak",
+    "updatedToast": "Artefak diperbarui",
+    "wornBy": "Dipakai oleh",
+    "screenshotAlt": "Tangkapan layar untuk membaca nilai artefak",
+    "unreadable_other": "{{count}} gambar tidak bisa dibaca ({{names}}). Gambar PNG dan JPG bisa dipakai."
   },
-  "artifactFilter": "Filter Artefak",
-  "filterLocation": {
-    "inventory": "Inventaris",
-    "currentlyEquipped": "Dikenakan",
-    "location": "Karakter"
-  },
-  "button": {
-    "unequipArtifacts": "Copot Artefak",
-    "deleteArtifacts": "Hapus Artefak",
-    "lockArtifacts": "Kunci Artefak",
-    "unlockrtifacts": "Buka Kunci Artefak"
-  },
-  "buttonHint": "Catatan: tombol merah di atas hanya berlaku untuk <1>artefak terfilter</1>",
-  "tipsOfTheDay": [
-    "Maksimum RV dari artefak bintang 4 adalah sekitar 540%.",
-    "Maksimum RV dari artefak biasanya akan berkurang setelah upgrade. Itu sangat normal!",
-    "Substat dengan angka \"1\" adalah yang tersulit untuk dipindai dalam screenshot.",
-    "Jika seluruh roll(6) masuk ke satu substat, warnanya akan menjadi ungu!",
-    "Klik di \"Rincian/Details\" ketika kamu mengupgrade artefak-mu di dalam game untuk discan sekaligus di-upgrade.",
-    "Kamu bisa upload banyak screenshot artefak untuk dipindai!"
-  ],
-  "mainStat": "Stat Utama",
   "slot": "Slot",
+  "setEffectNum": "{{setNum}}-Set",
   "slotName": {
     "flower": "Flower of Life",
     "plume": "Plume of Death",
@@ -64,31 +72,122 @@
     "circlet": "Circlet of Logos"
   },
   "info": {
-    "title": "Panduan Edit/Manajemen Artefak",
-    "section1": "<0>Roll substat</0><1> <1>Jumlah roll</1> yang dimiliki substat ditampilkan di sebelah kanan substat, ditunjukkan dengan jumlah bar. Selain itu, dengan bertambahnya jumlah roll, substat menjadi lebih terang. Selain itu, setiap bilah individu menjadi lebih berwarna saat roll value meningkat:<3></3>.</1><2>Roll Value Substat</2><3>Roll Value (RV) dari substat adalah persentase nilai saat ini di atas nilai 5<1></1> potensial tertinggi. Dari Gambar tersebut, roll value maksimum HP% adalah 5,8%. Di RV: <3>5,3/5,8 ~ 90%.</3></3><4>Roll Value Saat Ini vs. Roll Value Maksimum</4><5>Bila 5<1></1> memiliki 9 (4 base + 5 tambahan) total roll, dengan masing-masing roll memiliki value tertinggi, yang didefinisikan sebagai artefak RV 900%. Namun, sebagian besar artefak tidak seberuntung ini. <3>RV saat ini</3> dari sebuah artefak adalah persentase dari value maksimal artefak tersebut. <5>RV Maksimum</5> adalah kemungkinan RV maksimum yang dapat dicapai artefak, jika sisa artefak roll dari peningkatan adalah value setinggi mungkin.</5>",
-    "section2": "<0>Editor Artefak</0><1>Editor Artefak dengan fitur lengkap yang bisa menerima semua artefak 3<1></1> hingga 5<3></3>. Ketika substat diinput, editor ini bisa menghitung jumlah roll value yang sesuai. Editor ini juga bisa memastikan bahwa jumlah roll yang didapat artefak sesuai dengan levelnya bersama dengan metrik validasi lainnya.</1><2>Scan Screenshot</2><3>Tidak suka menginput secara manual? Kamu bisa memindai artefakmu dengan screenshot! Dalam Artefak Editor, klik tombol <1>Show Me How!</1> untuk mempelajarinya lebih lanjut.</3><4>Pemindai Artefak Otomatis</4><5>Kalau kamu memainkan Genshin di PC, kamu bisa mengunduh alat yang bisa memindai semua artefakmu secara otomatis, lalu kamu bisa mengimpor data tersebut ke dalam <1></1> Database. <3>Tekan di sini</3> untuk melihat daftar pemindai yang kompatibel dengan Stellar Optimizer.</5><6>Deteksi Artefak Duplikat/Upgrade</6><7>Tahukah kamu kalau Stellar Optimizer bisa mendeteksi jika kamu menambah artefak <1>duplikat</1> yang sudah ada dalam sistem? Editor ini juga bisa mendeteksi apakah artefak yang ditambahkan merupakan <3>upgrade</3> dari artefak yang sudah ada. Ketika duplikasi/upgrade terdeteksi, pratinjau akan muncul agar kamu bisa membandingkan dua artefak tersebut(Lihat Gambar).</7>",
-    "section3": "<0>Tas Artefak</0><1>Semua artefakmu yang telah kamu tambahkan ke Stellar Optimizer ditampilkan di sini. Filter di sini memungkinkan kamu untuk lebih menyempurnakan tampilan artefakmu. </1><2>Contoh: Menentukan Artefak Tumbal</2><3>Dengan memanfaatkan filter artefak, dan perhitungan RV artefak, kamu dapat menentukan artefak untuk dijadikan tumbal dengan cepat.</3><4>Sebagai contoh, filter diatur sebagai berikut: </4><5><0><0>Batasi level hingga 0-8.</0><1>Pastikan artefak dalam tas tidak terkunci.</1><2>Hilangkan kontribusi flat HP, flat DEF, dan Energy Recharge untuk perhitungan RV.</2><3>Urutkan dengan menggunakan urutan meningkat untuk RV Substat Maksimum.</3></0></5><6>Ini akan memfilter Tas artefak dari artefak efisiensi terendah, untuk substat yang diinginkan.</6>"
+    "title": "Panduan Mengedit/Mengelola Artefak",
+    "section1": "<0>Roll substat</0><1><1>Jumlah roll</1> sebuah substat ditampilkan di sebelah kanannya, ditunjukkan dengan jumlah bar. Makin banyak roll-nya, makin terang substat-nya. Selain itu, tiap bar makin berwarna seiring naiknya nilai roll:<3></3>.</1><2>Nilai Roll Substat</2><3>Nilai roll (RV) substat adalah persentase nilai saat ini terhadap nilai 5<1></1> tertinggi yang mungkin. Dari gambar, nilai roll maksimum HP% adalah 5.8%. Dalam RV: <3>5.3/5.8 ~ 90%.</3></3><4>Nilai Roll Saat Ini vs. Nilai Roll Maksimum</4><5>Jika 5<1></1> memiliki total 9 roll (4 awal + 5 tambahan), dan setiap roll bernilai tertinggi, itu disebut artefak 900% RV. Namun, kebanyakan artefak tidak seberuntung itu. <3>RV saat ini</3> sebuah artefak adalah persentase terhadap artefak bernilai maksimum tersebut. <5>RV maksimum</5> adalah RV tertinggi yang bisa dicapai artefak, jika sisa roll dari peningkatannya bernilai setinggi mungkin.</5>",
+    "section2": "<0>Editor Artefak</0><1>Editor artefak lengkap yang menerima semua artefak 3<1></1> sampai 5<3></3>. Saat substat dimasukkan, nilai roll yang tepat dihitung. Editor juga memastikan jumlah roll artefak sesuai dengan levelnya, serta memeriksa hal lainnya.</1><2>Pindai tangkapan layar</2><3>Tidak suka mengetik manual? Kamu bisa memindai artefakmu dengan tangkapan layar! Di Editor Artefak, klik tombol <1>Show Me How!</1> untuk mempelajarinya.</3><4>Pemindai Artefak Otomatis</4><5>Jika kamu bermain Genshin di PC, kamu bisa mengunduh alat yang otomatis memindai semua artefakmu, lalu mengimpor datanya di <1></1> Pengaturan. <3>Klik di sini</3> untuk daftar pemindai yang kompatibel dengan Stellar Optimizer.</5><6>Deteksi artefak duplikat/peningkatan</6><7>Tahukah kamu, Stellar Optimizer bisa mendeteksi jika kamu menambahkan artefak <1>duplikat</1> yang sudah ada di sistem? Aplikasi ini juga bisa mendeteksi apakah artefak di editor adalah <3>peningkatan</3> dari artefak yang sudah ada. Setelah duplikat/peningkatan terdeteksi, pratinjau memungkinkanmu membandingkan kedua artefak itu (lihat gambar).</7>",
+    "section3": "<0>Inventaris Artefak</0><1>Semua artefak yang kamu tambahkan ke Stellar Optimizer ditampilkan di sini. Filter di sini memungkinkanmu mempersempit tampilan artefakmu. </1><2>Contoh: Mencari Artefak Tumbal</2><3>Dengan filter artefak dan RV artefak, kamu bisa cepat menemukan artefak untuk dijadikan tumbal.</3><4>Dalam contoh ini, filternya diatur sebagai berikut: </4><5><0><0>Batasi level ke 0-8.</0><1>Artefak yang tidak terkunci di inventaris.</1><2>Hilangkan kontribusi flat HP, flat DEF, dan Energy Recharge dari perhitungan RV.</2><3>Urutkan menaik menurut nilai roll maksimum.</3></0></5><6>Ini akan memfilter inventaris artefak menurut artefak dengan RV terendah, untuk substat yang diinginkan.</6>",
+    "heading": "Panduan artefak",
+    "showExample": "Tampilkan artefak ini"
   },
+  "artifactFilter": "Filter Artefak",
+  "efficiencyFilter": {
+    "title": "Substat yang dipakai dalam perhitungan nilai roll"
+  },
+  "filterLocation": {
+    "location": "Karakter",
+    "inventory": "Inventaris",
+    "currentlyEquipped": "Saat Ini Terpasang"
+  },
+  "button": {
+    "unequipArtifact": "Lepas artefak",
+    "unequipArtifacts": "Lepas Artefak",
+    "deleteArtifacts": "Hapus Artefak",
+    "lockArtifacts": "Kunci Artefak",
+    "unlockrtifacts": "Buka Kunci Artefak"
+  },
+  "buttonHint": "Catatan: tombol merah di atas hanya berlaku untuk <1>artefak yang difilter</1>",
+  "tipsOfTheDay": [
+    "RV maksimum artefak bintang 4 adalah sekitar 540%.",
+    "RV maksimum artefak biasanya turun saat ditingkatkan. Itu sangat wajar!",
+    "Substat dengan angka “1” adalah yang paling sulit dipindai dari tangkapan layar.",
+    "Jika semua roll (6) masuk ke satu substat, warnanya menjadi ungu!",
+    "Klik “Details” saat kamu meningkatkan artefak di dalam game agar bisa memindai sambil meningkatkannya.",
+    "Sekarang kamu bisa mengunggah beberapa tangkapan layar artefak untuk dipindai!"
+  ],
   "sortMap": {
     "level": "Level",
-    "efficiency": "Roll Value Saat Ini",
-    "mefficiency": "Roll Value Maksimum"
+    "efficiency": "Nilai roll saat ini",
+    "mefficiency": "Nilai roll maksimum"
   },
-  "efficiencyFilter": {
-    "title": "Substat yang dipakai dalam perhitungan Roll Value"
-  },
+  "mainStat": "Main stat",
+  "showingNum_other": "Menampilkan <1>{{count}}</1> dari {{value}} Artefak",
   "resetFilters": "Reset Filter",
-  "setEffectNum": "{{setNum}}-Set",
-  "edit": "Edit Karakter",
+  "edit": "Edit artefak",
   "autocompleteLabels": {
     "sets": "Set Artefak",
-    "mainStats": "Main Stats",
-    "substats": "Sub-Stats",
+    "mainStats": "Main stat",
+    "substats": "Substat",
     "set": "Set Artefak"
   },
-  "addNew": "Tambah Artefak Baru",
-  "cantDeleteLock": "Tidak dapat menghapus artefak karena dikunci",
-  "equippedArt": "Semua Artefak Dipakai",
-  "artInInv": "Semua Artefak yang Tidak Digunakan",
-  "locationsTooltip": "Nonaktifkan \"Semua Artefak yang Dilengkapi\" untuk memfilter menurut karakter tertentu"
+  "substat_other": "{{count}} substat",
+  "sub_other": "{{count}} sub",
+  "addNew": "Tambah artefak baru",
+  "showDup": "Tampilkan duplikat",
+  "noDupAlert": "Tidak ada artefak duplikat di inventarismu.",
+  "cantDeleteLock": "Artefak tidak bisa dihapus karena terkunci",
+  "equippedArt": "Semua Artefak Terpasang",
+  "artInInv": "Semua Artefak yang Tidak Terpasang",
+  "locationsTooltip": "Matikan “Terpasang” untuk memfilter menurut karakter tertentu",
+  "noArtifacts": "Sepertinya kamu belum menambahkan artefak. Jika mau, ada <1>pemindai otomatis</1> yang bisa mempercepat proses impor!",
+  "subheadings": {
+    "general": "Umum",
+    "inventory": "Inventaris",
+    "rollvalue": "Nilai roll"
+  },
+  "levelSliderTitle": "Level",
+  "rvSliderBtn": {
+    "maximum": "RV Maks",
+    "current": "RV"
+  },
+  "builds_other": "{{count}} build",
+  "artifactUsage": "Artefak dipakai di build karakter berikut:",
+  "header": {
+    "guide": "Panduan",
+    "duplicates": "Tampilkan duplikat",
+    "add": "Tambah artefak"
+  },
+  "filters": {
+    "title": "Filter",
+    "active_other": "{{count}} aktif",
+    "groups": {
+      "artifact": "Artefak",
+      "stats": "Stat"
+    },
+    "unequipped": "Tidak terpasang",
+    "equipped": "Terpasang",
+    "rvType": "Jenis nilai roll",
+    "rvCurrent": "Saat ini",
+    "rvMax": "Maks"
+  },
+  "bulk": {
+    "title": "Aksi massal",
+    "hint_other": "Berlaku untuk {{count}} artefak yang cocok dengan filtermu.",
+    "unequip": "Lepas dari karakter",
+    "lock": "Kunci",
+    "unlock": "Buka kunci",
+    "delete": "Hapus artefak yang tidak terkunci",
+    "deleteAction": "Hapus",
+    "deleteDetail": "Semua yang cocok dengan filtermu dihapus, termasuk yang terpasang; yang terkunci tetap ada.",
+    "deleteTitle_other": "Hapus {{count}} artefak?",
+    "locked_other": "{{count}} artefak dikunci",
+    "unequipped_other": "{{count}} artefak dilepas",
+    "unlocked_other": "{{count}} artefak dibuka kuncinya"
+  },
+  "delete": "Hapus",
+  "card": {
+    "allSubstats": "Semua substat",
+    "rollValue": "RV"
+  },
+  "empty": {
+    "add": "Tambah manual",
+    "noMatches": "Tidak ada artefak yang cocok",
+    "title": "Belum ada artefak",
+    "upload": "Unggah file"
+  },
+  "setOrder": {
+    "label": "Urutkan set",
+    "name": "A–Z",
+    "release": "Terbaru dulu"
+  },
+  "setSearch": "Cari set artefak"
 }

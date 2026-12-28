@@ -154,10 +154,10 @@
   "lockedPassive": {
     "name": "Erleuchtung – Jademorgen",
     "description": {
-      "0": "Verwandelt Keqing nach dem Abschluss von <strong>Annalen der Erleuchtung – Schreiten auf Erden</strong> in eine <strong>„Erleuchtung – Xianyang“</strong>-Figur.",
+      "0": "Verwandelt Keqing nach dem Abschluss von <strong>Annalen der Erleuchtung – Schreiten auf Erden</strong> in eine <strong>„Erleuchtung – Strahlendes Yang“</strong>-Figur.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verleiht, wenn der Donnerkeil der Elementarfähigkeit <strong>Rückkehr der Sterne</strong> einen Gegner trifft, diesem zusätzlich 10 s lang ein <strong>Elektro-Mal</strong>. Führt, wenn der letzte Schlag der Spezialfähigkeit <strong>Himmelswanderung</strong> einen Gegner, der unter dem Einfluss eines Elektro-Mals steht, trifft, einmalig einen <strong>Mystischen Sternenhieb</strong> auf den Gegner aus, der <electro>Elektro-Schaden</electro> in Höhe von 280 % des ANG verursacht. Hierdurch verursachter Schaden gilt als Schaden der Elementarfähigkeit. Verleiht dem Gegner, wenn dieser nicht unter dem Einfluss eines Elektro-Mals steht, ein Elektro-Mal.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>: Keqings Standardangriffe und heftige Schläge verursachen 115 % des ursprünglichen Schadens. Die Elementarfähigkeit und Spezialfähigkeit verursachen 125 % des ursprünglichen Schadens."
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>: Keqings Standardangriffe und heftige Schläge verursachen 150 % des ursprünglichen Schadens. Die Elementarfähigkeit und Spezialfähigkeit verursachen 125 % des ursprünglichen Schadens."
     }
   },
   "constellation1": {
@@ -167,7 +167,7 @@
     },
     "upgradedDescription": {
       "0": "Verursacht bei erneuter Anwendung der Elementarfähigkeit <strong>Rückkehr der Sterne</strong> während der Wirkungsdauer eines Donnerkeils an den Stellen des Verschwindens und Auftauchens von Keqing <electro>Elektro-Flächenschaden</electro> in Höhe von 50 % ANG.",
-      "1": "Verleiht Keqing nach dem Anwenden eines <strong>Elektro-Mals</strong> auf Gegner 10 s lang einen <electro>Elektro-SCH-Bonus</electro> von 15 %."
+      "1": "Verleiht Keqing nach dem Anwenden eines <strong>Elektro-Mals</strong> auf Gegner 10 s lang einen <electro>Elektro-SCH-Bonus</electro> von 30 %."
     }
   },
   "constellation2": {
@@ -196,7 +196,7 @@
     "upgradedDescription": {
       "0": "Erhöht nach dem Auslösen einer <electro>Elektro-Reaktion</electro> durch Keqing 10 s lang ihren ANG um 25 %.",
       "1": "Erhöht zudem, wenn der Angriff eines inaktiven Truppenmitglieds einen Gegner trifft, der unter dem Einfluss eines <strong>Elektro-Mals</strong> steht, Keqings durch Standardangriffe und heftige Schläge verursachten Schaden zusätzlich 10 s lang um 20 %.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht den Schaden der Elementarfähigkeiten und Spezialfähigkeiten aller erleuchteten Truppenmitglieder um 20 %."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht, nachdem inaktive Truppenmitglieder Gegner mit ihrem Angriff getroffen haben, die unter dem Einfluss eines <strong>Elektro-Mals</strong> stehen, den Schaden der Elementarfähigkeiten und Spezialfähigkeiten aller erleuchteten Truppenmitglieder 10 s lang um 20 %."
     }
   },
   "constellation5": {
@@ -213,7 +213,7 @@
       "1": "Die Effekte für Standardangriffe, heftige Schläge, Elementarfähigkeiten und Spezialfähigkeit existieren unabhängig voneinander."
     },
     "upgradedDescription": {
-      "0": "Erhöht Keqings <electro>Elektro-Schaden</electro> und Kritischen Schaden bei Anwendung von Standardangriffen, heftigen Schlägen, Elementarfähigkeiten und Spezialfähigkeit 8 s lang um 6 %.",
+      "0": "Erhöht bei Anwendung von Standardangriffen, heftigen Schlägen, Elementarfähigkeiten und Spezialfähigkeit 8 s lang Keqings <electro>Elektro-Schaden</electro> um 6 % und ihren Kritischen Schaden um 12 %.",
       "1": "Die Effekte für Standardangriffe, heftige Schläge, Elementarfähigkeiten und Spezialfähigkeit existieren unabhängig voneinander."
     }
   }

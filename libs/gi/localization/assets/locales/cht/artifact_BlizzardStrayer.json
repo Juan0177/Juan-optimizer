@@ -1,5 +1,5 @@
 {
-  "condName": "Enemy is",
-  "condCryo": "Affected By Cryo",
-  "condFrozen": "Frozen"
+  "condName": "敵人處於",
+  "condCryo": "冰元素附著下",
+  "condFrozen": "凍結狀態"
 }

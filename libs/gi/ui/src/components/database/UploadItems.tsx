@@ -31,7 +31,7 @@ import type { ReactNode } from 'react'
 import { Suspense, useCallback, useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { iconAsset } from '../../util/iconAsset'
-import { statName } from '../../util/statName'
+import { levelText, statName } from '../../util/statName'
 import { ArtifactSetName, ArtifactSlotName } from '../artifact/ArtifactTrans'
 import { CharacterName } from '../character/Trans'
 import { weaponStatTexts } from '../gear/weaponStats'
@@ -354,7 +354,7 @@ function WeaponLine({
         <>
           <img src={imgAssets.weaponTypes[weaponType]} alt="" />
           <span>
-            Lv. {getLevelString(level, ascension)}
+            {levelText(getLevelString(level, ascension))}
             {weaponHasRefinement(key) && ` · R${refinement}`}
           </span>
         </>
@@ -380,7 +380,7 @@ function CharacterLine({
       name={<CharacterName characterKey={key} gender={database.gender} />}
       sub={
         <span>
-          Lv. {level > 90 ? level : getLevelString(level, ascension)} · C
+          {levelText(level > 90 ? level : getLevelString(level, ascension))} · C
           {constellation}
         </span>
       }

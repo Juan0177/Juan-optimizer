@@ -1,0 +1,6 @@
+{
+  "directiveCond": "Chỉ Lệnh Tấn Công (sau Súng Cối Bắn Thẳng - Oanh Tạc Tầm Gần)",
+  "momentumCond": "Thế Năng Xung Kích bị Súng Cối Bắn Thẳng tiêu hao",
+  "c2ExcessCond": "20 Thế Năng Xung Kích dư được chuyển thành khiên",
+  "c6Cond": "Kẻ địch trúng Súng Cối Bắn Thẳng hoặc Lôi Đạn Phân Mảnh"
+}

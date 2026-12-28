@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Errors · Stellar Optimizer</title>
+    <link rel="stylesheet" href="/viewer.css" />
+    <link rel="stylesheet" href="/usage.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <aside>
+        <div class="brand"><i>✦</i>Stellar Optimizer</div>
+        <nav>
+          <a class="f" href="/">Feedback</a>
+          <a class="f" href="/usage">Usage</a>
+          <a class="f on" href="/errors" aria-current="page">Errors</a>
+        </nav>
+        <div class="group"><h4>Status</h4><div id="status"></div></div>
+        <div class="group"><h4>Kind</h4><div id="kind"></div></div>
+        <div class="group"><h4>Site</h4><div id="site"></div></div>
+        <div class="foot" id="foot">Loading…</div>
+      </aside>
+      <section class="list">
+        <div class="bar">
+          <label class="search">
+            <span>⌕</span>
+            <input
+              id="q"
+              placeholder="Search errors, files, pages…"
+              autocomplete="off"
+            />
+          </label>
+          <div class="orders" id="choices"></div>
+          <button class="btn" id="refresh" type="button" title="Read Cloudflare again">
+            ↻ Refresh
+          </button>
+        </div>
+        <div id="err"></div>
+        <div class="cards" id="cards"></div>
+      </section>
+      <section class="detail" id="detail"></section>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script type="module" src="/errors.js"></script>
+  </body>
+</html>

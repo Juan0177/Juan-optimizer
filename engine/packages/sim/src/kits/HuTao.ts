@@ -217,16 +217,16 @@ const A4_MID_PATH = ['HuTao', 'a4Below75']
 const A1_PAPILIO_PATH = ['HuTao', 'a1Papilio']
 const C6_PATH = ['HuTao', 'ButterflysEmbrace']
 /** C1 Accord: Umbra Papilionis stacks, and the stance's charged attacks that still gain them */
-const UMBRA_MAX = 4
+const UMBRA_MAX = 3
 const UMBRA_CHARGED = 3
 
 /**
- * A4 (tracked HP): her Pyro DMG Bonus at 50% HP or less. Enlightened: below 50% (44%, kept 8 s
- * after her HP rises above it), else 75% or less (33%)
+ * A4 (tracked HP): her Pyro DMG Bonus at 50% HP or less. Enlightened: 44%, kept 8 s after her HP
+ * rises above it, else 33% at 75% or less
  */
 function a4State(c: SimContext, s: HuTaoState, ratio: number) {
   if (!betaKits) return c.state('HuTao', A4_PATH, ratio <= 0.5 ? 'on' : '')
-  const low = ratio < 0.5
+  const low = ratio <= 0.5
   c.state('HuTao', A4_PATH, low ? 'on' : '')
   if (s.a4Low && !low)
     c.buff('HuTao', A4_PATH, 'on', 0, 8 * 60, { hitlag: 'recipient' })

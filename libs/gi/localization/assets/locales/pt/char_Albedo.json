@@ -1,7 +1,14 @@
 {
-  "blossomCD": "Cooldown da Flor Transitória",
+  "blossomCD": "Tempo de Recarga da Flor Transitória",
   "blossomDmg_": "Bônus de Dano da Flor Transitória",
   "isotomaOnField": "Radiação Solar está em campo",
   "enerPerBlossom": "Energia gerada por cada Flor Transitória",
-  "c2Stacks": "Acúmulos do Julgamento Fatal consumidos"
+  "c2Stacks": "Acúmulos do Julgamento Fatal consumidos",
+  "transBlossom_dmgInc": "Aumento de Dano adicional da Flor Transitória",
+  "a1LockCond": "Aurelita em campo",
+  "createSolar": "Depois de criar uma Radiação Solar",
+  "createSilver": "Depois de gerar uma Aurelita",
+  "c4JumpCond": "Depois que um membro ativo próximo pula perto de uma Aurelita",
+  "fatalBlossom_dmgInc": "Aumento de Dano adicional do Florescer Fatal",
+  "c6Cond": "Depois de usar o Supremo e destruir uma Aurelita"
 }

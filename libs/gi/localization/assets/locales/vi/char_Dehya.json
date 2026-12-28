@@ -1,7 +1,7 @@
 {
-  "inFieldAndTakeDmg": "Nhân vật đứng sân nhận sát thương trong phạm vi Thánh Địa Sôi Trào",
+  "inFieldAndTakeDmg": "Sau khi nhân vật ra trận chịu sát thương trong phạm vi Thánh Địa Sôi Trào",
   "field_dmg_": "Tăng sát thương Thánh Địa Sôi Trào",
-  "initialHeal": "Lượng trị liệu ban đầu",
-  "dotHeal": "Lượng trị liệu theo sau",
+  "initialHeal": "Trị liệu ban đầu",
+  "dotHeal": "Trị liệu thêm",
   "critHitDuringBurst": "Sau khi Nắm Đấm Lửa gây đòn bạo kích"
 }

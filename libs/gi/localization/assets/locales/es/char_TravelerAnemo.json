@@ -1,5 +1,9 @@
 {
-  "p1": "Daño de Viento Afilado",
-  "c6": "Enemigos siendo golpeados por <strong>Oleada de Ráfagas</strong>",
-  "c4": "Reducción de Daño mientras se está lanzando"
+  "p1": "Daño de viento afilado",
+  "c4": "Reducción del daño recibido durante la ejecución",
+  "c6": "Enemigo golpeado por <strong>Oleada de ráfagas</strong>",
+  "initialEleDmg": "Daño inicial de la ráfaga con elemento absorbido",
+  "maxEleDmg": "Daño máx. de la ráfaga con elemento absorbido",
+  "stormEleDmg": "Daño inicial de la explosión de viento con elemento absorbido",
+  "stormEleMaxDmg": "Daño máx. de la explosión de viento con elemento absorbido"
 }

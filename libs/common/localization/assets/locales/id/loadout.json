@@ -1,0 +1,20 @@
+{
+  "loadoutSettings": {
+    "theorycraftBtn": "Theorycraft build ini"
+  },
+  "mTargetEditor": {
+    "noReaction": "Tanpa reaksi"
+  },
+  "mTargetImport": {
+    "label": "Data JSON",
+    "import": "Impor",
+    "about": "Tempel teks target yang dibagikan seseorang, atau dari panduan KQM.",
+    "heading": "Impor target",
+    "importTeam": "Impor sebagai tim",
+    "isTeam": "Ini tim, bukan target.",
+    "notTarget": "Ini bukan teks sebuah target."
+  },
+  "showFormulas": {
+    "title": "Rumus & perhitungan"
+  }
+}

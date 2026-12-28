@@ -4,6 +4,7 @@ import {
   type CharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
+import type { NumNode } from '@genshin-optimizer/gi/wr'
 import {
   compareEq,
   equal,
@@ -15,6 +16,9 @@ import {
   naught,
   percent,
   prod,
+  subscript,
+  sum,
+  tally,
   target,
 } from '@genshin-optimizer/gi/wr'
 import { cond } from '../sheetUtil'
@@ -28,7 +32,7 @@ import {
   shieldElement,
   shieldNodeTalent,
 } from './dataUtil'
-import { enlightened } from './enlightened'
+import { enlightened, targetEnlightened } from './enlightened'
 
 export const key = 'Zhongli' satisfies CharacterKey
 export const en = enlightened(key, 'both')
@@ -88,10 +92,10 @@ export const dm = {
   lockedPassive: {
     empyreanDmg: 0.259,
     empyreanCd: 1.8,
-    enemyRes_PerKHp: 0.0025,
-    maxEnemyRes_: 0.1,
+    enemyRes_PerKHp: 0.005,
+    maxEnemyRes_: 0.175,
     enemyResDuration: 6,
-    grandAccordShield_: 0.25,
+    grandAccordHp_: 0.25,
   },
   constellation1: {
     twoStelesMult: skillParam_gen.constellation1[0],
@@ -109,6 +113,7 @@ export const dm = {
     hp_: skillParam_gen.constellation6[1],
     spearCd: skillParam_gen.constellation6[2],
     spearDmg: skillParam_gen.constellation6[3],
+    critDMG_: skillParam_gen.constellation6[4],
   },
 } as const
 export const [condSkillPath, condSkill] = cond(key, 'skill')
@@ -117,7 +122,18 @@ export const nodesSkill = objKeyValMap(allElementWithPhyKeys, (k) => [
   equal('on', condSkill, percent(dm.skill.enemyRes_)),
 ])
 
-// Accord: Empyrean Resonance's hits lower every RES by 0.25% per 1,000 of his Max HP (10% at most)
+/** Accord, by the number of other Liyue characters: Planet Befall's DMG + this much of his Max HP */
+const burstHp_ = [0, 0.49, 0.59, 0.69]
+export const accord_burst_dmgInc = equal(
+  en.accord,
+  1,
+  prod(
+    subscript(sum(tally.liyue, -1), burstHp_, { unit: '%' }),
+    input.total.hp
+  )
+)
+
+// Accord: Empyrean Resonance's hits lower every RES by 0.5% per 1,000 of his Max HP (17.5% at most)
 export const [condEmpyreanHitPath, condEmpyreanHit] = cond(key, 'empyreanHit')
 export const nodesEmpyrean = objKeyValMap(allElementWithPhyKeys, (k) => [
   `${k}_enemyRes_`,
@@ -141,24 +157,15 @@ export const nodesEmpyrean = objKeyValMap(allElementWithPhyKeys, (k) => [
   ),
 ])
 
-// Accord: the active character near a Stone Stele has Lithic Unity; Grand Accord: +25% Shield Strength
-export const [condLithicUnityPath, condLithicUnity] = cond(key, 'lithicUnity')
-export const lithicUnity_shield_disp = equal(
-  en.accord,
+/** Grand Accord: Max HP +25% for him and the other Enlightened members */
+export const grandAccord_hp_disp = equal(
+  en.isEnlightened,
   1,
-  equal(
-    en.grandAccord,
-    1,
-    equal('on', condLithicUnity, percent(dm.lockedPassive.grandAccordShield_))
-  )
-)
-const lithicUnity_shield_ = equal(
-  input.activeCharKey,
-  target.charKey,
-  lithicUnity_shield_disp
+  equal(en.grandAccord, 1, percent(dm.lockedPassive.grandAccordHp_)),
+  { path: 'hp_', isTeamBuff: true }
 )
 
-// Enlightened C1, Accord: Empyrean Resonance deals 130% while 2 Stone Steles reach the character
+// Enlightened C1, Accord: Empyrean Resonance deals 139% while 2 Stone Steles reach the character
 export const [condC1TwoStelesPath, condC1TwoSteles] = cond(key, 'c1TwoSteles')
 const empyreanMult = compareEq(
   greaterEq(input.constellation, 1, equal('on', condC1TwoSteles, 1)),
@@ -167,23 +174,32 @@ const empyreanMult = compareEq(
   1
 )
 
-// Enlightened C2, Accord: characters protected by a Jade Shield deal 50% more DMG; the shield is
-// on the active character only (as Xinyan's A4 and Citlali's C2)
-export const c2_all_dmg_disp = greaterEq(
-  input.constellation,
-  2,
-  equal(
-    en.accord,
-    1,
-    equal('on', condSkill, percent(dm.constellation2.all_dmg_))
-  ),
+// Accord: the active character near a Stone Stele has Lithic Unity. Enlightened C2: while it lasts,
+// that character and Zhongli (off the field too) deal 50% more DMG; C6: and have 80% more CRIT DMG
+export const [condLithicUnityPath, condLithicUnity] = cond(key, 'lithicUnity')
+const lithicUnity = (constellation: number, bonus: number) =>
+  greaterEq(
+    input.constellation,
+    constellation,
+    equal(en.accord, 1, equal('on', condLithicUnity, percent(bonus)))
+  )
+export const c2_all_dmg_disp = infoMut(
+  lithicUnity(2, dm.constellation2.all_dmg_),
   { path: 'all_dmg_', isTeamBuff: true }
 )
-export const c2_all_dmg_ = equal(
-  input.activeCharKey,
-  target.charKey,
-  c2_all_dmg_disp
+export const c6_critDMG_disp = infoMut(
+  lithicUnity(6, dm.constellation6.critDMG_),
+  { path: 'critDMG_', isTeamBuff: true }
 )
+const zhongliOrActive = (n: NumNode) =>
+  greaterEq(
+    sum(
+      equal(target.charKey, key, 1),
+      equal(target.charKey, input.activeCharKey, 1)
+    ),
+    1,
+    n
+  )
 
 // Enlightened C4: Planet Befall's DMG +200%; his Max HP +50% for 15 s after it
 export const c4_burst_dmg_ = greaterEq(
@@ -324,18 +340,16 @@ export const data = dataObjForCharacterSheet(
     teamBuff: {
       premod: {
         shield_: nodeP1,
-        all_dmg_: c2_all_dmg_,
+        all_dmg_: zhongliOrActive(c2_all_dmg_disp),
+        critDMG_: zhongliOrActive(c6_critDMG_disp),
+        hp_: targetEnlightened(grandAccord_hp_disp),
         ...nodesSkill,
       },
     },
     flags: en.flags,
   },
   {
-    teamBuff: {
-      premod: {
-        shield_: lithicUnity_shield_,
-        ...nodesEmpyrean,
-      },
-    },
+    premod: { burst_dmgInc: accord_burst_dmgInc },
+    teamBuff: { premod: nodesEmpyrean },
   }
 )

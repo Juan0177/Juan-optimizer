@@ -39,11 +39,9 @@ export const enlightenedTypes = {
  * The Enlightenment nodes of one character:
  * - `isEnlightened`: its Enlightenment quest is done (the `lockEnlightened` switch, on its
  *   lockedPassive); the upgraded talent texts and every Enlightened effect hang on it
- * - `accord`: Enlightened and the party has a Radiant Yang and a Profound Yin character
- * - `noAccord`: Enlightened, but the party lacks one of the two (no Accord, no Grand Accord)
- * - `canGrandAccord`: Enlightened, and two Enlightened members can pair for Grand Accord (a
- *   Radiant Yang and a Profound Yin character between them: Zhongli or Pingmo alone has Accord,
- *   not Grand Accord, as the game pairs casts of two different members)
+ * - `accord`: Enlightened, and the party has at least two Enlightened characters, a Radiant Yang
+ *   and a Profound Yin one between them (Zhongli and Pingmo are both, but not alone)
+ * - `noAccord`: Enlightened, but the party lacks such a pair (no Accord, no Grand Accord)
  * - `grandAccord`: the party has Grand Accord (any Enlightened member's `grandAccord` switch, with
  *   such a pair in the party); lasts 30 s in game
  * - `flags`: for the character's `dataObjForCharacterSheet(..., { flags })`
@@ -56,13 +54,14 @@ export function enlightened(key: CharacterKey, type: EnlightenedType) {
     ? equal(condEnlightened, 'on', 1)
     : constant(0)
   const [condGrandAccordPath, condGrandAccord] = cond(key, 'grandAccord')
-  const yinYang = (n: NumNode) =>
-    greaterEq(tally.radiantYang, 1, greaterEq(tally.profoundYin, 1, n))
-  const accord = equal(isEnlightened, 1, yinYang(constant(1)))
+  const pair = greaterEq(
+    tally.enlightened,
+    2,
+    greaterEq(tally.radiantYang, 1, greaterEq(tally.profoundYin, 1, 1))
+  )
+  const accord = equal(isEnlightened, 1, pair)
   const noAccord = equal(isEnlightened, 1, equal(accord, 0, 1))
-  const pair = (n: NumNode) => greaterEq(tally.enlightened, 2, yinYang(n))
-  const canGrandAccord = equal(isEnlightened, 1, pair(constant(1)))
-  const grandAccord = greaterEq(tally.grandAccord, 1, pair(constant(1)))
+  const grandAccord = greaterEq(tally.grandAccord, 1, pair)
   return {
     condEnlightenedPath,
     condEnlightened,
@@ -71,7 +70,6 @@ export function enlightened(key: CharacterKey, type: EnlightenedType) {
     condGrandAccord,
     accord,
     noAccord,
-    canGrandAccord,
     grandAccord,
     flags: {
       isEnlightened,

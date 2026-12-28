@@ -2,37 +2,103 @@
   "mainStat": {
     "levelAssTooltip": {
       "title": "Asumsi Level Main Stat",
-      "desc": "Mengubah nilai mainstat menjadi setidaknya level tertentu.  Tidak mengubah substat."
+      "desc": "Mengatur nilai main stat setidaknya setara level yang ditentukan. Substat tidak berubah."
     },
     "assumptionLvl": {
-      "no": "Asumsi Tidakada Lv. Main Stat",
-      "lvl": "Asumsikan Main Stat setidaknya Lv. {{lvl}}"
-    }
+      "no": "Tanpa asumsi",
+      "lvl": "Setidaknya Lv. {{lvl}}"
+    },
+    "title": "Filter/Konfigurasi Main Stat"
   },
   "tcGraph": {
-    "vs": "Target Optimisasi Grafik vs.",
+    "vs": "Grafik Target Optimasi vs.",
     "notSel": "Tidak Dipilih",
-    "downloadData": "Download Data",
-    "desc": "Dengan menggunakan data dari pembuat, ini akan menghasilkan grafik untuk memvisualisasikan Target Pengoptimalan vs. Target Grafik yang dipilih. Grafik akan menampilkan nilai Target Pengoptimalan maksimum per 0,01 dari Target Grafik yang dipilih. Mengaktifkannya adalah opsional, dan hal itu akan memperlambat waktu build",
     "showStatThr": "Tampilkan Garis Batas Stat",
+    "downloadData": "Unduh data",
     "generatedBuilds": "Build yang Dihasilkan",
-    "statReqThr": "Garis Batas Persyaratan Stat",
+    "statReqThr": "Garis batas stat",
+    "desc": "Memakai data dari pembuat build, ini menghasilkan grafik Target Optimasi terhadap Target Grafik yang dipilih. Grafik menampilkan nilai Target Optimasi tertinggi untuk setiap 0.01 Target Grafik yang dipilih. Ini opsional, dan mengaktifkannya memperlambat pembuatan build",
     "currentBuild": "Build Saat ini",
     "highlightedBuilds": "Build yang Disorot",
-    "buildAlreadyInList": "Build sudah ada dalam daftar"
+    "buildAlreadyInList": "Build sudah ada dalam daftar",
+    "allData": "Semua build",
+    "minData": "Garis batas"
   },
-  "levelFilter": "Filter Level Artefak",
+  "levelFilter": "Level artefak",
+  "upOptNoResults": "Tampaknya tidak ada artefak untuk ditingkatkan yang bisa memperkuat susunanmu. Filter artefakmu mungkin terlalu ketat. Atau, coba pengoptimal artefak utama untuk mencari build yang lebih baik.",
+  "upOptInfo": "Peningkat Artefak menemukan artefak berpotensi tinggi untuk menaikkan nilai Target Optimasi, dan menunjukkan artefak yang layak dinaikkan levelnya.<br/>Karena hanya menukar satu artefak sekaligus, pakai pengoptimal artefak utama untuk build keseluruhan terbaik.",
+  "upOptEmptyBuild": "Kamu memakai build yang belum lengkap. Karena Peningkat Artefak hanya menukar artefak satu per satu, kecil kemungkinan set bisa lengkap. Sebaiknya mulai dari build dasar, idealnya yang dibuat oleh Pengoptimal utama.",
+  "upOptShowingNum": "Menampilkan {{count}} dari {{value}} artefak",
+  "upOptReshape": {
+    "label": "Reshape",
+    "rolls": "Jumlah roll ke substat yang dijamin:",
+    "rollOption": "{{count}} roll"
+  },
+  "upOptDefine": {
+    "label": "Define",
+    "substats": "Substat yang dipertimbangkan untuk Define:",
+    "sets": "Set yang dipertimbangkan:",
+    "setsEmpty": "Tidak ada set yang dipertimbangkan. Aktifkan Define dengan minimal 2 substat, dan pilih target optimasi.",
+    "setsArbitrary": "Tidak ada set tersedia yang memengaruhi target optimasi di slot ini, jadi satu set sembarang (disorot di atas) dipilih agar hasilnya muncul."
+  },
+  "upOptChart": {
+    "equipped": "Terpasang",
+    "reshape": "Reshape",
+    "reshapeStats": "Dijamin: {{count}} roll ke {{stats}}",
+    "define": "Define",
+    "defineStats": "Dijamin: 2 roll ke {{stats}}",
+    "equip": "Pasang",
+    "legendNow": "Sekarang",
+    "chance": "peluang lebih baik",
+    "edit": "Edit artefak ini",
+    "gain": "rata-rata",
+    "instead": "Menggantikan",
+    "legendAverage": "Rata-rata",
+    "legendBetter": "Lebih baik dari sekarang",
+    "legendUnmet": "Batasan tidak terpenuhi"
+  },
+  "excludeArt": {
+    "title_exclude": "Artefak yang Dikecualikan",
+    "title_tooltip": "Tambahkan artefak ke daftar pengecualian karakter ini. Artefak dalam daftar pengecualian tidak dipertimbangkan saat membuat build.",
+    "button_txt": "Kecualikan artefak",
+    "usingNum": "Memakai <1>{{totalStr}}</1> artefak yang dikecualikan",
+    "excNum_other": "<0>{{count}}</0> artefak dikecualikan",
+    "addExc": "Tambahkan artefak ke daftar pengecualian karakter ini",
+    "selExc": "Pilih artefak untuk ditambahkan ke daftar pengecualian karakter ini",
+    "deSelectExc": "Klik artefak untuk menghapusnya dari daftar pengecualian",
+    "includeArtifactButton": "Sertakan artefak ini dalam optimasi",
+    "info": "Pencarian build karakter ini tidak pernah memakainya, di sini maupun di Optimasi tim."
+  },
+  "excludeChar": {
+    "title": "Pakai artefak yang terpasang",
+    "modal": {
+      "allow_all": "Tambahkan semua karakter yang ditampilkan ke daftar yang diizinkan",
+      "disallow_All": "Hapus semua karakter yang ditampilkan dari daftar yang diizinkan"
+    },
+    "allowEquip": "Izinkan menggunakan artefak dari",
+    "usingNumTot_other": "Memakai <1>{{arts}}</1> artefak dari <3>{{count}}</3> karakter",
+    "chars": "Ambil dari karakter",
+    "artis": "Artefak terpasang",
+    "states": {
+      "unequippedOnly": "Hanya yang tidak terpasang",
+      "customList": "Daftar kustom",
+      "all": "Semua artefak"
+    },
+    "usingState": "Memakai",
+    "info": "Pencarian bisa memakai artefak yang terpasang pada karakter tercentang. Karakter yang mendapat artefak nanti awalnya tercentang.",
+    "noOwners": "Tidak ada karakter lain yang memakainya"
+  },
   "allowPartial": "Izinkan Build Sebagian (<5 artefak)",
   "constraintFilter": {
     "title": "Batasan Build Minimum",
-    "tooltip": "Tetapkan persyaratan minimum tertentu yang harus dipenuhi oleh build yang dihasilkan. misalnya Build yang dihasilkan harus memiliki setidaknya 140% Energy Recharge."
+    "tooltip": "Tetapkan syarat minimum yang harus dipenuhi build yang dihasilkan; misalnya, setidaknya 140% Energy Recharge."
   },
   "artSetConfig": {
     "title": "Konfigurasi Set Artefak",
-    "setEffCond": "Tetapkan Kondisi Efek",
+    "setEffCond": "Efek Set Bersyarat",
     "enabled": "Diaktifkan",
     "allowed": "Diizinkan",
-    "excluded": "Pengecualian",
+    "excluded": "Dikecualikan",
     "selected": "Terpilih",
     "2rainbow": "3-Rainbow",
     "4rainbow": "5-Rainbow",
@@ -40,58 +106,301 @@
     "excludeAll2set": "Kecualikan Semua 2-Set",
     "allowAll4set": "Izinkan Semua 4-Set",
     "excludeAll4set": "Kecualikan Semua 4-Set",
-    "alExRainbow": "<0>Izinkan <1></1></0> / <2>Kecualikan <1></1></2> Rainbow Builds",
+    "alExRainbow": "<0>Izinkan <1></1></0> / <2>Kecualikan <1></1></2> Build Rainbow",
     "modal": {
       "setCond": {
-        "title": "Efek Kondisional Set Artefak",
-        "reset": "Reset Kondisional",
-        "text": "Beberapa efek artefak memberikan statistik kondisional. Jendela ini memungkinkanmu untuk memilih efek tersebut, sehingga dapat menyumbangkan statistik saat build yang memenuhi set efek dihitung selama pengoptimalan."
+        "title": "Efek Bersyarat Set Artefak",
+        "reset": "Reset Efek Bersyarat",
+        "text": "Beberapa efek set artefak memberi stat bersyarat. Jendela ini memungkinkanmu memilih efek tersebut, agar stat-nya ikut dihitung saat build yang memenuhi efek set itu dihitung selama optimasi."
       },
       "ArtSetFilter": {
         "title": "Set Artefak <1>Diizinkan<1></1></1> / <3>Dikecualikan<1></1></3>",
-        "intro": "Kamu dapat mengizinkan/mengecualikan set mana yang ingin dipertimbangkan oleh pembuat. Dalam contoh berikut, <strong>A</strong> sudah on-set, dan <strong>R</strong> adalah rainbow (off-set)",
-        "2set": "<0><0>Mengecualikan<1></1> 2-Set</0></0> akan mengecualikan build 2-Set: <2><0>AA</0>RRR</2> dan < 4><0>AAA</0>RR</4>.",
-        "4set": "<0><0>Mengecualikan<1></1> 4-Set</0></0> akan mengecualikan build 4-Set: <2><0>AAAA</0>R</2> dan < 4><0>AAAAA</0></4>.",
-        "2rain": "<0><0>Mengecualikan<1></1> 3-Rainbow</0></0> akan mengecualikan build 2-Set + 3-Rainbow: <2>AA<1>RRR</1></ 2> dan <4>AAA<1>RR</1></4>.",
+        "intro": "Kamu bisa mengizinkan/mengecualikan set yang dipertimbangkan pembuat build. Dalam contoh berikut, <strong>A</strong> adalah bagian set, dan <strong>R</strong> adalah rainbow (di luar set)",
+        "2set": "<0><0>Mengecualikan<1></1> 2-Set</0></0> akan mengecualikan build 2-Set: <2><0>AA</0>RRR</2> dan <4><0>AAA</0>RR</4>.",
+        "4set": "<0><0>Mengecualikan<1></1> 4-Set</0></0> akan mengecualikan build 4-Set: <2><0>AAAA</0>R</2> dan <4><0>AAAAA</0></4>.",
+        "2rain": "<0><0>Mengecualikan<1></1> 3-Rainbow</0></0> akan mengecualikan build 2-Set + 3-Rainbow: <2>AA<1>RRR</1></2> dan <4>AAA<1>RR</1></4>.",
         "4rain": "<0><0>Mengecualikan<1></1> 5-Rainbow</0></0> akan mengecualikan build 5-Rainbow penuh: <2><0>RRRRR</0></2>."
       }
-    }
+    },
+    "heading": "Set artefak",
+    "edit": "Edit",
+    "summary": {
+      "fourPc": "4 set",
+      "twoPc": "2 set",
+      "effects": "Efek set",
+      "anySet": "Set apa pun",
+      "noSet": "Tidak ada",
+      "onlySet": "Hanya {{name}}",
+      "someSets": "{{count}} dari {{total}} set",
+      "mixedNone": "Tidak diizinkan",
+      "forced": "Setiap build memakai 4 artefak {{name}}",
+      "effectsAuto": "Otomatis",
+      "effectsByHand_other": "{{count}} manual"
+    },
+    "shapes": {
+      "label": "Build boleh berisi",
+      "twoTwo": "2 set + 2 set",
+      "twoTwoTip": "Dua bonus 2 set: build 2+2+1 dan 3+2",
+      "mixed": "Artefak campuran",
+      "mixedTip": "Artefak yang set-nya tidak dimiliki artefak lain: build 2 set + 3 campuran, 3 set + 2 campuran, dan 5 campuran"
+    },
+    "search": "Cari set",
+    "view": {
+      "label": "Set yang ditampilkan",
+      "owned": "Dimiliki",
+      "all": "Semua",
+      "byHand": "Manual"
+    },
+    "bulk": {
+      "label2": "2 set",
+      "label4": "4 set",
+      "all": "Semua",
+      "none": "Tidak ada",
+      "sets": "Set"
+    },
+    "row": {
+      "twoPc": "2-pc",
+      "fourPc": "4-pc",
+      "allow": "Izinkan bonus {{num}} set {{name}}",
+      "pieces_other": "{{count}} artefak",
+      "excludedNote": "tidak dipakai, bonus {{num}} set dikecualikan",
+      "only4": "Pakai set ini saja: setiap build memakai 4 artefaknya",
+      "byHand": "Manual",
+      "effectOff": "Mati",
+      "offTip": "Tidak dihitung. Aktifkan jika rotasimu memilikinya.",
+      "only": "Hanya ini",
+      "only2pc": "Hanya 2-pc",
+      "only4pc": "Hanya 4-pc",
+      "timed": "Dari rotasi",
+      "timedTip": "Optimasi tim mengaktifkan dan mematikannya untuk tiap hit, sesuai pemicu dalam rotasimu",
+      "use": "Pakai {{name}}"
+    },
+    "empty": "Tidak ada set yang cocok.",
+    "footer": {
+      "summary": "Diizinkan: 4 set {{four}} dari {{total}} set, 2 set {{two}} dari {{total}}",
+      "done": "Selesai",
+      "resetByHand_other": "Reset {{count}} efek",
+      "using_other": "Memakai {{count}} dari {{total}} set"
+    },
+    "about": "Pilih bonus set yang boleh dipakai pengoptimal. Efek bersyarat dihitung seperti yang dimiliki timmu; klik untuk mengaturnya manual.",
+    "advanced": "Lanjutan",
+    "advancedTip": "Pilih bonus 2 set dan 4 set secara terpisah",
+    "effectsReset": "Efek set direset"
   },
-  "buildDropdownDesc": "Mengurangi jumlah build yang dihasilkan akan mengurangi waktu perhitungan build untuk build dalam jumlah besar.",
+  "settings": {
+    "ofAllowed": "{{cur}} dari {{tot}} diizinkan",
+    "allAllowed": "Semua {{tot}} diizinkan",
+    "of": "{{cur}} dari {{tot}}",
+    "pool": "Kumpulan artefak",
+    "manage": "Kelola",
+    "useExcluded": "Kecualikan artefak",
+    "excludedSkip_other": "Melewati {{count}} artefak yang dikecualikan",
+    "excludedNone": "Belum ada artefak yang dikecualikan",
+    "teammates": "Pakai artefak rekan tim",
+    "teammatesHint": "Pakai juga artefak dari build aktif rekan tim",
+    "partial": "Izinkan build sebagian",
+    "partialHint": "Build dengan kurang dari 5 artefak",
+    "addConstraint": "Tambah batasan",
+    "constraintOn": "Pakai batasan ini",
+    "deleteConstraint": "Hapus batasan ini",
+    "levelAssumption": "Level main stat",
+    "level": "Level",
+    "mainStats": "Main stat",
+    "multiTargets": "Target multi-optimasi",
+    "targets_other": "{{count}} target",
+    "noTargets": "Tidak ada",
+    "moreTargets": "+{{count}} lagi",
+    "builds": "Build",
+    "buildCount_other": "{{count}} build",
+    "earlierBuildCount_other": "{{count}} build dari proses sebelumnya",
+    "generatedAt": "dibuat {{date}}",
+    "noBuilds": "Belum ada",
+    "noneFound": "Tidak ada build yang memenuhi batasanmu",
+    "clearBuilds": "Hapus",
+    "scalesWith": "Target meningkat dengan",
+    "graph": "Grafik",
+    "graphVs": "Target vs.",
+    "thresholdLine": "Garis batas stat",
+    "gpuUnsupported": "Browser ini tidak punya WebGPU: CPU yang dipakai.",
+    "gpuOnHint": "Pencarian memakai GPU (WebGPU). Klik untuk kembali ke CPU (bawaan).",
+    "gpuOffHint": "Pencarian memakai CPU. Klik untuk memakai GPU (WebGPU): lebih cepat untuk sebagian pencarian, lebih lambat untuk yang lain.",
+    "gpuShort": "GPU",
+    "cpuShort": "CPU"
+  },
+  "bonusStats": {
+    "title": "Stat bonus"
+  },
+  "buildDropdownDesc": "Mengurangi jumlah build yang dihasilkan akan mempersingkat waktu perhitungan jika jumlah build-nya besar.",
   "threadDropdownDesc": "Meningkatkan jumlah thread akan mempercepat waktu build, tetapi akan menggunakan lebih banyak daya CPU.",
-  "noArtis": "Ups! Sepertinya kamu belum menambahkan artefak ke Stellar Optimizer!  Kamu harus membuka halaman <1>Artifacts</1> dan menambahkan beberapa!",
-  "targetSelector": {
-    "selectOptTarget": "Pilih Target Optimisasi",
-    "selectGraphTarget": "Pilih Target Grafik",
-    "invalidTarget": "TARGET TIDAK VALID",
-    "selectBuildTarget": "Pilih Target Build Constraint"
+  "noArtis": "Ups! Sepertinya kamu belum menambahkan artefak ke Stellar Optimizer! Buka halaman <1>Artefak</1> dan tambahkan beberapa!",
+  "build_other": "<0>{{count}}</0> build",
+  "thread_other": "<0>{{count}}</0> thread",
+  "buildAlert": {
+    "noBuild": "Tidak ada build yang memenuhi batasanmu",
+    "unreachable": "Tidak terjangkau dengan artefak yang boleh dipakai proses ini:",
+    "noneMeet": "{{checked}} kombinasi diperiksa · tidak ada yang memenuhi set artefak dan batasan stat sekaligus",
+    "noneCheckable": "Tidak ada kombinasi yang bisa memenuhi set artefak dan batasan stat, jadi tidak ada yang diperiksa",
+    "editConstraints": "Edit batasan",
+    "equippedBest": "Build terpasangmu sudah yang terbaik untuk target ini",
+    "equippedHigher": "Build terpasangmu {{more}}% lebih tinggi, tetapi pengaturan ini tidak menyertakannya:",
+    "equippedLeftOut": "Build terpasangmu sama tingginya, tetapi pengaturan ini tidak menyertakannya:",
+    "equippedMisses": "tidak memenuhi",
+    "equippedOutside_other": "{{count}} artefaknya dikecualikan atau tersaring (main stat, level)",
+    "equippedSets": "set-nya melanggar aturan set",
+    "optimizing": "Mengoptimasi <0/>…",
+    "checkedOf": "{{checked}} dari {{total}}",
+    "preparing": "Menyiapkan…",
+    "skipped": "{{skipped}} dilewati oleh pemangkasan",
+    "rate": "{{rate}} kombinasi/s",
+    "progress": "Progres optimasi",
+    "checkedFor": "{{checked}} kombinasi diperiksa untuk <0/>",
+    "tested": "{{tested}} diuji"
   },
-  "selectTargetFirst": "Pilih Target Optimisasi terlebih dahulu",
+  "targetSelector": {
+    "selectOptTarget": "Pilih target optimasi",
+    "selectGraphTarget": "Pilih target grafik",
+    "selectBuildTarget": "Pilih target batasan build",
+    "invalidTarget": "Target tidak valid"
+  },
+  "selectTargetFirst": "Pilih target optimasi dulu",
+  "emptyTarget": "Target ini totalnya nol: periksa kondisi talentanya",
   "generateButton": {
     "cancel": "Batal",
-    "generateBuilds": "Hasilkan Build"
+    "generateBuilds": "Hasilkan build"
   },
-  "removeBuildButton": "Hapus Build",
+  "removeBuildButton": "Hapus build",
   "theorycraftButton": "Theorycraft",
-  "currentlyEquippedBuild": "Saat ini Digunakan",
+  "currentlyEquippedBuild": "Saat ini terpasang",
+  "activeBuild": "Build aktif",
   "addBuildToList": "Tambahkan build ke daftar",
   "graphBuildLabel": "Grafik #<1>{{count}}</1>",
-  "excludeArt": {
-    "title_exclude": "Kecualikan Artefak",
-    "title_tooltip": "Tambahkan artefak ke daftar pengecualian karakter ini. Artefak dalam daftar pengecualian tidak akan dipertimbangkan untuk pembuatan build.",
-    "addExc": "Tambahkan artefak ke daftar pengecualian karakter ini",
-    "selExc": "Pilih artefak untuk ditambahkan ke daftar pengecualian karakter ini",
-    "deSelectExc": "Klik artefak untuk menghapusnya dari daftar pengecualian"
+  "buildCompleted": "Build selesai",
+  "notifyTooltip": "Putar suara saat build selesai dibuat. Juga menampilkan peringatan saat kamu berada di tab lain.",
+  "compareArtModal": {
+    "newArt": "Artefak baru",
+    "oldArt": "Artefak lama"
   },
-  "excludeChar": {
-    "title": "Izinkan Artefak yang Dilengkapi",
-    "modal": {
-      "allow_all": "Tambahkan semua karakter ke daftar yang diizinkan",
-      "disallow_All": "Hapus semua karakter dari daftar yang diizinkan"
+  "improve": {
+    "theorycraft": "Theorycraft build ini",
+    "search": "Artefak untuk dinaikkan",
+    "moreOptions": "Opsi lainnya",
+    "fewerOptions": "Lebih sedikit opsi",
+    "addArtifact": "Tambah",
+    "crafting": "Reshape & Define",
+    "craftingInfo": "Peringkatkan juga artefak yang bisa kamu Reshape (level 20, butuh data yang diimpor dari Irminsul) atau buat dengan Define.",
+    "reshapeHint": "Nilai artefak level 20 sebagai kandidat Reshape",
+    "defineHint": "Nilai artefak yang bisa kamu buat dengan dua substat pilihan",
+    "countOf": "{{cur}} dari {{tot}} artefak",
+    "countAll": "{{tot}} artefak",
+    "showConstraints": "Tampilkan batasan",
+    "unmetTitle": "Build ini tidak memenuhi batasan build minimumnya",
+    "unmetNeeds": "(butuh {{min}})",
+    "unmetHint": "Peningkatan hanya dihitung jika seluruh build memenuhinya, dan tidak ada satu artefak pun yang membawa build ini ke sana. Turunkan atau matikan batasannya, atau mulai dari build buatan Pengoptimal.",
+    "unfillableTitle": "Tidak ada yang bisa mengisi {{slots}} yang kosong",
+    "unfillableHint": "Tidak ada artefak 5★ untuknya dalam rentang level yang juga lolos main stat dan aturan set, dan tidak ada yang mengalahkan artefak terpasang. Perlebar rentang level atau opsi itu, atau pasang satu dulu.",
+    "openOptimize": "Buka Optimasi",
+    "nothingBetterTitle_other": "Tidak ada dari {{count}} artefak yang dipertimbangkan yang berpeluang mengalahkan yang terpasang",
+    "nothingBetterHint": "Artefak ini sudah bagus untuk target ini. Untuk melangkah lebih jauh, biarkan Pengoptimal mencari build lengkap yang lebih baik, atau pakai Nilai stat di atas untuk melihat stat yang perlu di-farm berikutnya.",
+    "noFiveStar_other": "Peningkat hanya menaikkan artefak 5★, dan tidak ada dari {{count}} artefak dalam rentang yang 5★.",
+    "setRulesTitle": "Semua kandidat melanggar aturan set artefak",
+    "setRulesHint": "Memasukkan salah satu dari {{count}} artefak 5★ dalam rentang ke build ini akan melanggar aturan set di Set artefak. Longgarkan di Opsi lainnya, atau mulai dari build yang sudah memenuhinya.",
+    "mainStatsHint": "Tidak ada dari {{count}} artefak yang tersisa punya main stat yang diizinkan di Main stat. Izinkan lebih banyak di Opsi lainnya.",
+    "sharedNote": "Opsi ini dipakai bersama tab Optimasi: mengubahnya di sini juga mengubahnya di sana. Hanya rentang level di atas yang khusus milik tab Tingkatkan.",
+    "forTeam": "Tingkatkan untuk timmu",
+    "forTeamDone": "DPS tim sekarang menjadi target optimasi",
+    "forTeamMore": "DPS tim menghitung setiap hit rotasi, dengan tiap buff tepat waktu.",
+    "forTeamUse": "Pakai DPS tim",
+    "shared": "Dipakai bersama tab Optimasi"
+  },
+  "substatValue": {
+    "rolls": "Roll tambahan",
+    "noTarget": "Pilih target optimasi untuk melihat substat mana yang paling menaikkannya.",
+    "noScaling": "Target ini tidak bergantung pada substat apa pun.",
+    "noGain": "Tanpa keuntungan",
+    "unused": "Tidak dipakai target ini:",
+    "size": {
+      "max": "maks",
+      "mid": "rata-rata",
+      "min": "min"
     },
-    "allowEquip": "Izinkan menggunakan artefak dari"
+    "unavailable": "Nilai substat tidak tersedia untuk target ini.",
+    "rollsAll": "Roll tambahan, semua substat",
+    "bestNext": "Roll berikutnya terbaik",
+    "bestTotal": "Total terbaik",
+    "capped": "mentok",
+    "colStat": "Substat",
+    "colRolls": "Roll",
+    "colTotal": "Total",
+    "colNext": "Roll berikutnya",
+    "colNextHint": "Tambahan dari satu roll lagi setelah roll yang dipilih, sebagai porsi target pada titik itu",
+    "perRoll": "total +{{value}}",
+    "fewer": "Kurangi roll",
+    "more": "Tambah roll",
+    "basis": "Roll {{rarity}}★ {{size}} · target sekarang {{base}}"
   },
-  "buildCompleted": "Build Selesai",
-  "notifyTooltip": "Mainkan suara saat build selesai dibuat. Juga akan menampilkan prompt alarm saat keluar tab.",
-  "emptyTarget": "Target ini bernilai nol: periksa kondisi talentanya"
+  "statValue": {
+    "title": "Nilai stat",
+    "info": "Keuntungan pasti target optimasi dari stat yang lebih baik pada build ini: beberapa roll tambahan tiap substat, atau main stat lain pada sands, goblet, dan circlet. Pakai untuk memilih apa yang di-farm, dinaikkan levelnya, di-roll, atau di-Reshape.",
+    "mode": "Stat untuk dibandingkan",
+    "substats": "Substat",
+    "mainStats": "Main stat",
+    "emptySlot": "(kosong)",
+    "current": "saat ini"
+  },
+  "farm": {
+    "title": "Yang perlu di-farm",
+    "noTarget": "Pilih target optimasi untuk melihat stat yang perlu di-farm.",
+    "substats": "Substat",
+    "sands": "Sands",
+    "goblet": "Goblet",
+    "circlet": "Circlet",
+    "keep": "tetap {{stat}}",
+    "openImprove": "Buka Tingkatkan",
+    "openOptimize": "Buka Optimasi"
+  },
+  "rotationTarget": {
+    "title": "Rotasi tim",
+    "subtitle": "Rotasi Optimasi tim: setiap hit dengan waktu dan buff-nya, anggota lain dengan build mereka saat ini.",
+    "none": "Tulis rotasi tim di Optimasi tim untuk mengoptimasi {{name}} dengannya: setiap hit dengan waktu dan buff-nya.",
+    "openTeamOpt": "Buka Optimasi tim",
+    "teamDps": "DPS tim",
+    "memberDps": "DPS {{name}}",
+    "teamDetail": "Semua damage tim, jadi buff yang diberikan {{name}} juga dihitung",
+    "memberDetail": "Hanya hit {{name}} sendiri{{share}}",
+    "noAttacks": "Tidak ada serangan {{name}} dalam rotasi",
+    "erNeeded": "Dengan rotasi tim sebagai target, persyaratan Optimasi tim berlaku: {{er}}% Energy Recharge untuk rotasi ini (sekarang {{now}}%).",
+    "noErNeeded": "Dengan rotasi tim sebagai target, persyaratan Optimasi tim berlaku: tanpa minimum Energy Recharge untuk rotasi ini.",
+    "noRotationIssue": "Tim belum punya rotasi: tulis di Optimasi tim untuk mengoptimasi {{name}} dengannya.",
+    "noAttacksIssue": "Tidak ada serangan {{name}} dalam rotasi tim: pilih DPS tim, atau tambahkan di Optimasi tim.",
+    "stale": "Optimasi tim belum menyiapkan rotasi tim ini: buka sekali, dan angka ini akan mengikutinya."
+  },
+  "buildResult": {
+    "allStats": "Semua stat dan damage",
+    "close": "Tutup",
+    "equip": "Pasang",
+    "inBuild": "Di build ini",
+    "look": "Lihat artefak ini",
+    "name": "Build teroptimasi",
+    "nameSets": "Teroptimasi: {{sets}}",
+    "now": "Sekarang",
+    "save": "Simpan",
+    "saved": "Disimpan sebagai “{{name}}”",
+    "savedAs": "Disimpan sebagai",
+    "teammates": "Memakai gear rekan timmu:",
+    "theorycraft": "Theorycraft",
+    "useArtifact": "Pakai artefak ini dalam pencarian",
+    "useGearOf": "Ambil gear dari",
+    "useInBuild": "Pakai di build ini",
+    "weapon": "Senjata",
+    "worn": "Terpasang sekarang"
+  },
+  "noArtifactsBadge": "Tidak ada artefak milikmu",
+  "teamOptAdvice": {
+    "better": "Optimasi tim memberi hasil yang lebih baik.",
+    "hasRotation": "Menghitung seluruh rotasi tim dengan setiap buff tepat waktu, dan mencari gear semua anggota sekaligus.",
+    "open": "Buka",
+    "write": "Tulis rotasi tim di sana: setiap hit dan buff dihitung tepat waktu, dan gear semua anggota dicari sekaligus."
+  },
+  "statValuePlaceholder": "Nilai Stat",
+  "minutesSeconds": "{{m}} mnt {{s}} dtk"
 }

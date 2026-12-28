@@ -1,0 +1,19 @@
+{
+  "c2": {
+    "dmg": "Alayı Gelsin Hasarı"
+  },
+  "c4": {
+    "condName": "Yaşam Hattı ile işaretlenen düşmanlar"
+  },
+  "c6": {
+    "dmg": "Deha Delici Diken Hasarı"
+  },
+  "enlightened": {
+    "a4OffField": "Alan dışındaki üyelerin Hasar Bonusu",
+    "exquisiteBarb": "Seçkin Delici Diken Hasarı",
+    "barbDmg": "Delici Diken / Seçkin Delici Diken Hasarı Bonusu",
+    "c2A4Stacks": "Delici Diken / Seçkin Delici Diken vuruşu",
+    "c2A4Dmg": "Rahat Uyum bonus ve sınır artışı",
+    "c6CritDMG": "Delici Diken / Seçkin Delici Diken Kritik Hasarı"
+  }
+}

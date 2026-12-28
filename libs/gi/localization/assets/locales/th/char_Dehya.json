@@ -1,0 +1,7 @@
+{
+  "inFieldAndTakeDmg": "หลังตัวละครในสนามได้รับความเสียหายในเขต Fiery Sanctum",
+  "field_dmg_": "โบนัสความเสียหาย Fiery Sanctum",
+  "initialHeal": "การรักษาครั้งแรก",
+  "dotHeal": "การรักษาเพิ่มเติม",
+  "critHitDuringBurst": "หลังหมัดราชสีห์ขนเพลิงติดคริติคอล"
+}

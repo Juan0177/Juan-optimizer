@@ -24,9 +24,9 @@ const WRITES = new Set<PropertyKey>([
 
 /**
  * Another tab saved: this tab's databases are built again from its saves, held in the storage
- * already (`followRemoteSaves`), so its pages show them without a reload. Not while a run goes on
- * (it has the database it started with): after it. Another database becoming the active one, or a
- * newer database version, reloads the page once it is shown.
+ * already (`followRemoteSaves`), so its pages show them without a reload. Another database becoming
+ * the active one, or a newer database version, reloads the page. Neither while a run goes on (it has
+ * the database it started with): after it, once the tab is shown.
  */
 export function useRemoteSaves(
   dbIndex: 1 | 2 | 3 | 4,
@@ -41,11 +41,12 @@ export function useRemoteSaves(
     let reload = false
     const rebuild = () => {
       timer = undefined
+      if (isAppBusy() || document.visibilityState !== 'visible') return
       if (reload) {
-        if (document.visibilityState === 'visible') window.location.reload()
+        window.location.reload()
         return
       }
-      if (!dirty.size || isAppBusy()) return
+      if (!dirty.size) return
       let next = latest.current
       for (const slot of dirty) {
         if (slot !== dbIndex) {

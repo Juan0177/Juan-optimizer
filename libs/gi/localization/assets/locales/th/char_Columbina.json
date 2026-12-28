@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "ภายใต้เอฟเฟกต์ <strong>Lunar Brilliance</strong>",
+  "c2lunarchargedCond": "<strong>แรงโน้มถ่วงรบกวน</strong>ทำให้เกิดชาร์จจันทรา",
+  "c2lunarbloomCond": "<strong>แรงโน้มถ่วงรบกวน</strong>ทำให้เกิดงอกเงยจันทรา",
+  "c2lunarcrystallizeCond": "<strong>แรงโน้มถ่วงรบกวน</strong>ทำให้เกิดตกผลึกจันทรา",
+  "c4Cond": "บัฟแรงโน้มถ่วงรบกวนทำงานอยู่",
+  "c6lunarchargedCond": "หลังตัวละครในทีมทำให้เกิดปฏิกิริยา<lunarcharged>ชาร์จจันทรา</lunarcharged>ใน <strong>Lunar Domain</strong>",
+  "c6lunarbloomCond": "หลังตัวละครในทีมทำให้เกิดปฏิกิริยา<lunarbloom>งอกเงยจันทรา</lunarbloom>ใน <strong>Lunar Domain</strong>",
+  "c6lunarcrystallizeCond": "หลังตัวละครในทีมทำให้เกิดปฏิกิริยา<lunarcrystallize>ตกผลึกจันทรา</lunarcrystallize>ใน <strong>Lunar Domain</strong>"
+}

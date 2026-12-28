@@ -88,6 +88,7 @@ function ShareTeamsDialog({
   ])
   return (
     <CardImageDialog
+      use="picture-team"
       title={t('bestTeams.card.share')}
       alt={t('bestTeams.card.alt', {
         name: characterName(t, used.main, gender),

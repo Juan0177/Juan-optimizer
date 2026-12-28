@@ -128,19 +128,19 @@ export const lotusTriggerCd = sum(lotusCd, prod(-1, a1Red))
 export const pavilionTriggerCd = sum(pavilionCd, prod(-1, a1Red))
 export const zitherInterval = sum(dm.burst.zitherInterval, prod(-1, a1Red))
 
-/** Cleansing reaches Pingmo, and with Accord the Enlightened members (C2: every member) */
+/** Whom her Enlightenment's effects reach: the Enlightened members (C2: every member) */
+const enlightenmentReceiver = (n: NumNode) =>
+  greaterEq(
+    sum(greaterEq(input.constellation, 2, 1), targetEnlightened(constant(1))),
+    1,
+    n
+  )
+/** Cleansing reaches Pingmo, and with Accord the other members too */
 const cleansingReceiver = (n: NumNode) =>
   greaterEq(
     sum(
       equal(target.charKey, key, 1),
-      equal(
-        en.accord,
-        1,
-        sum(
-          greaterEq(input.constellation, 2, 1),
-          targetEnlightened(constant(1))
-        )
-      )
+      equal(en.accord, 1, enlightenmentReceiver(constant(1)))
     ),
     1,
     n
@@ -315,7 +315,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
       skill_dmgInc: offField(cleansing_skill_dmgIncDisp),
       burst_dmgInc: offField(cleansing_burst_dmgIncDisp),
       ...a4Ele_dmg_Disp,
-      atk_: targetEnlightened(grandAccordAtk_Disp),
+      atk_: enlightenmentReceiver(grandAccordAtk_Disp),
       enemyDefRed_: c4_enemyDefRed_,
       critDMG_: cleansingReceiver(c6_critDMG_Disp),
     },

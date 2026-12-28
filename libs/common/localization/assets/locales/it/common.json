@@ -4,10 +4,6 @@
     "patreon": "Patreon",
     "discord": "Discord"
   },
-  "link": {
-    "download": "Link per il download",
-    "discord": "Link di invito Discord"
-  },
   "unselect": "Deseleziona",
   "inventory": "Inventario",
   "ascending": "Crescente",
@@ -21,7 +17,6 @@
   "close": "Chiudi",
   "delete": "Elimina",
   "clear": "Svuota",
-  "randomize": "Casuale",
   "locked": "Bloccato",
   "unlocked": "Sbloccato",
   "excluded": "Escluso",
@@ -34,6 +29,7 @@
   "storage": {
     "title": "Spazio di archiviazione",
     "info": "Lo spazio di archiviazione locale è limitato a 5 MB in totale ed è condiviso tra Genshin Optimizer e Zenless Optimizer. Ogni database salvato occupa un po' di spazio, e il database attivo ne occupa altro.\n\nSe ti avvicini al limite, il salvataggio potrebbe non riuscire o i dati potrebbero essere cancellati senza preavviso.",
+    "infoIndexedDb": "Salvato nel database di questo browser",
     "warning": "Sei vicino al limite dello spazio di archiviazione locale: il salvataggio potrebbe non riuscire o i dati potrebbero essere cancellati senza preavviso.",
     "category": "Categoria",
     "size": "Spazio usato",
@@ -42,12 +38,20 @@
     "goDb2": "Database GO 2",
     "goDb3": "Database GO 3",
     "goDb4": "Database GO 4",
+    "notSaved": "Modifiche non ancora salvate: nuovo tentativo in corso",
     "activeZo": "Database ZO attivo",
     "zoDb1": "Database ZO 1",
     "zoDb2": "Database ZO 2",
     "zoDb3": "Database ZO 3",
-    "zoDb4": "Database ZO 4",
-    "infoIndexedDb": "Salvato nel database di questo browser",
-    "notSaved": "Modifiche non ancora salvate: nuovo tentativo in corso"
-  }
+    "zoDb4": "Database ZO 4"
+  },
+  "autocomplete": {
+    "open": "Apri",
+    "none": "Nessuna opzione"
+  },
+  "link": {
+    "download": "Link per il download",
+    "discord": "Link di invito Discord"
+  },
+  "randomize": "Casuale"
 }

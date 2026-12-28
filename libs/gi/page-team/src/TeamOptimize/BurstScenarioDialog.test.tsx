@@ -116,7 +116,10 @@ function open(
     /** The ways asked for, in a comparison of them alone */
     asked?: BurstChoices[]
   } = {},
-  onUse = vi.fn(async (_: UsedBurstPlan) => true)
+  onUse = vi.fn(async (_: UsedBurstPlan, onUsed: () => void) => {
+    onUsed()
+    return true
+  })
 ) {
   const { database, teamId } = replayTeam(keys, '')
   const boards = burstBoards({
@@ -344,7 +347,7 @@ describe('BurstScenarioDialog: what was compared', () => {
     const { onUse, onClose } = open(all)
     expect(screen.getByText('Best')).toBeTruthy()
     await act(async () => void fireEvent.click(button('Use with builds')))
-    expect(onUse).toHaveBeenCalledWith({
+    expect(onUse.mock.calls[0][0]).toEqual({
       burstEvery: { Furina: 2 },
       dps: 110_000,
     })
@@ -386,7 +389,7 @@ describe('BurstScenarioDialog: what was compared', () => {
     expect(screen.getByText('Best of these')).toBeTruthy()
     expect(screen.queryByText('In use')).toBeNull()
     await act(async () => void fireEvent.click(button('Use these builds')))
-    expect(onUse).toHaveBeenCalledWith({ burstEvery: {}, dps: 100_000 })
+    expect(onUse.mock.calls[0][0]).toEqual({ burstEvery: {}, dps: 100_000 })
   })
 
   it('goes on with more combinations, never by a click meant for Stop', () => {

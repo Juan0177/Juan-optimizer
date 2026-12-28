@@ -1,0 +1,12 @@
+{
+  "fpLow": "Ateşli Tutku Alçaktan Dalış Hasarı",
+  "fpHigh": "Ateşli Tutku Yüksekten Dalış Hasarı",
+  "fpImpact_dmgInc": "Ateşli Tutku Dalış Çarpma Hasarı Artışı",
+  "a1RainbowCond": "Gökkuşağı Çarpışması etkisi altında",
+  "a1FpCond": "Ateşli Tutku durumunda",
+  "c1Text": "“Güreş Takımının Üçlü Sıçrayışı!” Pasif Yeteneği güçlendirildi",
+  "c1Effect": "1. Pasiften gelen Ateşli Tutku Dalış Çarpma Hasarı Artışı artık Yanardağ Gümlemesi Hasarına da uygulanır",
+  "c4DiligentCond": "İtinalı Gelişim etkisi altında",
+  "c4FpApexCond": "Ateşli Tutku veya Gücün Zirvesi durumunda",
+  "volcanoDmg_": "Yanardağ Gümlemesi Hasarı Bonusu"
+}

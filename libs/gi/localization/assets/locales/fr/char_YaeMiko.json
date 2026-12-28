@@ -1,4 +1,8 @@
 {
-  "c4": "L'adversaire a été touché par la foudre de <strong>Sesshou Sakura</strong>.",
-  "c6": "Sesshou Sakura Ennemi DEF Ignorer"
+  "c4": "Ennemi touché par l’éclair d’un <strong>sakura dévastateur</strong>",
+  "c6": "DÉF de l’ennemi ignorée par les sakura dévastateurs",
+  "c2Cond": "Niveau des sakura dévastateurs",
+  "a1Dmg": "DGT d’éclair",
+  "a1StellarDmg": "DGT d’Astroconduction d’éclair",
+  "lockStellarDmg": "DGT d’Astroconduction supplémentaires"
 }

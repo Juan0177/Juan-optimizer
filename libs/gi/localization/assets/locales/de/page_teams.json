@@ -1,0 +1,61 @@
+{
+  "empty": {
+    "title": "Noch keine Teams",
+    "description": "Ein Team fasst bis zu vier Figuren, damit ihre Buffs, ihre Resonanz und ihre Reaktionen in jeder Schadenszahl stecken. Erstelle eins oder importiere ein Team, das jemand mit dir geteilt hat.",
+    "create": "Team erstellen",
+    "import": "Team importieren",
+    "noMatches": "Keine passenden Teams"
+  },
+  "header": {
+    "create": "Team erstellen",
+    "import": "Team importieren"
+  },
+  "toolbar": {
+    "search": "Teams suchen",
+    "group": "Nach Haupt-DPS gruppieren",
+    "list": "Ein Team pro Zeile",
+    "members": "Figuren im Team",
+    "showVersionsTip": "Varianten sind hier standardmäßig ausgeblendet; schalte sie ein oder zeige einzelne über die Varianten ihres Teams an.",
+    "versions_one": "Varianten ({{count}})",
+    "versions_other": "Varianten ({{count}})"
+  },
+  "card": {
+    "addMember": "Mitglied hinzufügen",
+    "rename": "Umbenennen",
+    "openMember": "{{name}} in {{team}} öffnen",
+    "level": "St. {{level}}",
+    "levelLabel": "Stufe",
+    "talents": "Talente",
+    "loadout": "Loadout",
+    "build": "Build",
+    "teamOptDps": "Letztes Ergebnis von „Team optimieren“",
+    "kqmDps": "Letzter Lauf von KQM Theorycrafting",
+    "currentDps": "Aktuell {{dps}}",
+    "currentDpsTip": "DPS mit den jetzigen Builds des Teams",
+    "currentDpsWorking": "Aktuell …",
+    "noRotation": "Keine Rotation",
+    "noRotationTip": "Schreib seine Rotation unter „Team optimieren“, um die DPS zu sehen",
+    "cost": "Kosten {{cost}}",
+    "costTip": "Limitierte 5★-Exemplare: je 1 pro Figur oder Waffe und je 1 mehr für jedes Sternbild und jede Verfeinerung über der ersten",
+    "move": "{{name}} verschieben",
+    "moveTip": "Zum Verschieben ziehen oder die Pfeiltasten drücken",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}} besteht jetzt aus {{members}}",
+    "moveMember": "Ziehen, um im Team zu verschieben",
+    "onSaved": "Mit gespeichertem Build",
+    "optimize": "Optimieren",
+    "teamOptimize": "Team optimieren",
+    "versionBadge": "Variante",
+    "versionOf": "Variante von {{name}}",
+    "versionsCount_one": "{{count}} Variante in KQM Theorycrafting",
+    "versionsCount_other": "{{count}} Varianten in KQM Theorycrafting",
+    "loadoutOf": "{{name}}: Loadout"
+  },
+  "order": {
+    "moved": "{{name}} ist jetzt {{place}} von {{total}}",
+    "noMembers": "Noch keine Mitglieder",
+    "groupCount_one": "{{count}} Team",
+    "groupCount_other": "{{count}} Teams"
+  }
+}

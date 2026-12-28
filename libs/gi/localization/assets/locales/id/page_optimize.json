@@ -1,0 +1,15 @@
+{
+  "char": "Karakter",
+  "builds": "Build",
+  "teammates": "Rekan tim",
+  "onField": "Di medan",
+  "optimize": "Buat",
+  "cancel": "Batal",
+  "build_other": "{{count}} Build",
+  "buildDropdownDesc": "Mengurangi jumlah build mempersingkat waktu perhitungan.",
+  "weaponFilter": "Filter Senjata",
+  "stats": "Stat",
+  "other": "Lainnya",
+  "optTarget": "Target",
+  "filters": "Filter"
+}

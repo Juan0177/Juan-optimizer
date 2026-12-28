@@ -1,0 +1,12 @@
+{
+  "boomDmg": "Güm Güm Vuruşu Hasarı",
+  "boomStam": "Güm Güm Vuruşu Dayanıklılık Maliyeti",
+  "boom_dmg_": "Güm Güm Vuruşu Hasarı Bonusu",
+  "boom_mult_": "Güm Güm Vuruşu Çarpanı",
+  "lockedCond": "Sahip olunan Patlama Rozeti",
+  "c1Cond": "Bir kıvılcım çağırdıktan sonra",
+  "c2CondName": "<strong>Zıpzıp Bodur</strong> mayınları düşmana isabet etti",
+  "c6CondName": "Kıvılcımlar ve Patlama kullandıktan sonra",
+  "a1CondName": "Bir Patlayıcı Kıvılcıma sahipken",
+  "a1CondName2": "Sonraki Yüklü Saldırı Dayanıklılık harcamaz."
+}

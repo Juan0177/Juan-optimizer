@@ -1,0 +1,14 @@
+{
+  "cleansingCond": "Consumindo um acúmulo de Purificação neste golpe",
+  "cleansingReceivers": "Purificação: os acúmulos do próprio Pingmo; com Acordo, os membros Iluminados da equipe recebem os mesmos acúmulos (C2: todos os membros). Os Ataques Normais, Carregados e Imersivos do personagem ativo, ou a Habilidade Elemental e o Supremo de um personagem fora de campo, consomem um por golpe.",
+  "lotusCd": "Recarga do acionamento de Lótus do Lago",
+  "pavilionCd": "Recarga do acionamento de Pavilhão da Montanha",
+  "a1Stacks": "Outros membros de Liyue na equipe (máx. 2)",
+  "a4Cond": "Paisagem Preservada",
+  "accordCleansing": "Cada acúmulo de Purificação que Pingmo recebe também é dado aos outros membros Iluminados da equipe",
+  "c1Cond": "Manifestações de Miragem nos últimos 6s (um acúmulo por paisagem)",
+  "c4Cond": "Inimigo perto de uma Miragem que se manifestou",
+  "c6CritCond": "Recebeu Purificação nos últimos 3s",
+  "c6Hits": "Instâncias de Dano de Ataque Normal",
+  "cleansingAtk": "ATQ usado para a Purificação"
+}

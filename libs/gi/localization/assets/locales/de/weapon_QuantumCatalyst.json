@@ -1,5 +1,12 @@
 {
   "name": "Quanten-Katzalysator",
-  "description": "Dieser hochfortgeschrittene Katz-alysator ist mit der Macht der Quantenmechanik ausgestattet und erinnert stark an das Aussehen einer neugierigen Katze mit grünen, leuchtenden, Augen, einem Schwanz der pure Elektro Energie ausstrahlt, und flauschigen Ohren die zwischen denen gelegentlich Blitze hin- und herzischen.",
-  "passiveName": "Miauonen Miaumentum"
+  "description": "Dieser fortschrittliche Katalysator ist von der geheimnisvollen Kraft der Quantenmechanik durchdrungen und gleicht einer neugierigen Katze: mit leuchtend grünen Augen, einem Schwanz, der vor Elektro-Energie flackert, und Funken, die gelegentlich zwischen den Ohren überspringen.",
+  "passiveName": "Miauonen Miaumentum",
+  "passiveDescription": {
+    "0": "Erhöht die Aufladerate um <cryo>18%</cryo>. Erhöht den Schaden von Standardangriffen und heftigen Schlägen um <cryo>6%</cryo> der Elementarkunde. Verleiht beim Auslösen einer <electro>Elektro-Elementarreaktion</electro> 12 Sekunden lang <cryo>10</cryo> Elementarkunde. Dieser Effekt ist 5-fach stapelbar, und die Dauer jeder Stapelung wird unabhängig berechnet.",
+    "1": "Erhöht die Aufladerate um <cryo>22.5%</cryo>. Erhöht den Schaden von Standardangriffen und heftigen Schlägen um <cryo>7.5%</cryo> der Elementarkunde. Verleiht beim Auslösen einer <electro>Elektro-Elementarreaktion</electro> 12 Sekunden lang <cryo>12</cryo> Elementarkunde. Dieser Effekt ist 5-fach stapelbar, und die Dauer jeder Stapelung wird unabhängig berechnet.",
+    "2": "Erhöht die Aufladerate um <cryo>27%</cryo>. Erhöht den Schaden von Standardangriffen und heftigen Schlägen um <cryo>9%</cryo> der Elementarkunde. Verleiht beim Auslösen einer <electro>Elektro-Elementarreaktion</electro> 12 Sekunden lang <cryo>14</cryo> Elementarkunde. Dieser Effekt ist 5-fach stapelbar, und die Dauer jeder Stapelung wird unabhängig berechnet.",
+    "3": "Erhöht die Aufladerate um <cryo>31.5%</cryo>. Erhöht den Schaden von Standardangriffen und heftigen Schlägen um <cryo>10.5%</cryo> der Elementarkunde. Verleiht beim Auslösen einer <electro>Elektro-Elementarreaktion</electro> 12 Sekunden lang <cryo>16</cryo> Elementarkunde. Dieser Effekt ist 5-fach stapelbar, und die Dauer jeder Stapelung wird unabhängig berechnet.",
+    "4": "Erhöht die Aufladerate um <cryo>36%</cryo>. Erhöht den Schaden von Standardangriffen und heftigen Schlägen um <cryo>12%</cryo> der Elementarkunde. Verleiht beim Auslösen einer <electro>Elektro-Elementarreaktion</electro> 12 Sekunden lang <cryo>18</cryo> Elementarkunde. Dieser Effekt ist 5-fach stapelbar, und die Dauer jeder Stapelung wird unabhängig berechnet."
+  }
 }

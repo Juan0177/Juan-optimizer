@@ -236,7 +236,8 @@ export function NewRotationTeamDialog({
         i18n,
         gender,
       })
-    } catch {
+    } catch (error) {
+      console.error(error)
       teamId = ''
     }
     if (!teamId) {

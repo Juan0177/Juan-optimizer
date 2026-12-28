@@ -2,8 +2,8 @@
   "skill": {
     "coil": "线圈",
     "rush": "冰驰",
-    "rushState": "处于冰驰状态下（每秒1层）"
+    "rushState": "处于冰驰状态的时间"
   },
-  "a1CondName": "埃洛伊获得<strong>冰尘雪野</strong>的线圈效果时",
-  "normCryoInfus": "<cryo>普攻冰附魔</cryo>"
+  "a1CondName": "获得线圈效果后",
+  "normCryoInfus": "<cryo>普通攻击冰元素附魔</cryo>"
 }

@@ -1,15 +1,27 @@
 {
   "paramita": {
-    "enter": "เข้าสู่สภาวะ Paramita Papilio",
-    "end": "หลังจากสภาวะ Paramita Papilio ที่เกิดขึ้นโดย Guide to Afterlife สิ้นสุดลง"
+    "enter": "อยู่ในสถานะ <strong>Paramita Papilio</strong>",
+    "end": "หลังสถานะ <strong>Paramita Papilio</strong> สิ้นสุดลง"
   },
   "constellation2": {
-    "applyBloodBlossom": "แปะสถานะ Blood Blossom ที่ศัตรู (C2)"
+    "applyBloodBlossom": "มอบเอฟเฟกต์ <strong>Blood Blossom</strong>"
   },
   "constellation4": {
-    "condName": "เมื่อเอาชนะศัตรูที่ได้รับผลกระทบของ Blood Blossom ได้"
+    "condName": "หลังกำจัดศัตรูที่ติด <strong>Blood Blossom</strong>"
   },
   "constellation6": {
-    "condName": "พลังชีวิตลดต่ำกว่า 25% หรือได้รับความเสียหายจากการโจมตีที่รุนแรงพอที่จะทำให้หมดสติ"
+    "condName": "หลังพลังชีวิตต่ำกว่า 25% หรือได้รับความเสียหายถึงตาย"
+  },
+  "enlightened": {
+    "regenSingle": "การรักษาของสกิล (ศัตรูตัวเดียว)",
+    "lowHpRegenSingle": "การรักษาของสกิลเมื่อ HP ต่ำ (ศัตรูตัวเดียว)",
+    "a1Papilio": "สมาชิกไขศาสตร์ลับ ขณะ <strong>Paramita Papilio</strong> ทำงานอยู่",
+    "a4Linger": "โบนัส 44% ยังคงอยู่หลังพลังชีวิตกลับมาเกิน 50%",
+    "normalMult": "ความเสียหายการโจมตีปกติใน <strong>Paramita Papilio</strong>",
+    "chargedMult": "ความเสียหายชาร์จโจมตีใน <strong>Paramita Papilio</strong>",
+    "c1Umbra": "สแต็ค <strong>Umbra Papilionis</strong> ที่การชาร์จโจมตีใช้ไป",
+    "c2BloodBlossom": "ศัตรูติด <strong>Blood Blossom</strong>",
+    "c6Threshold": "ทำงานเมื่อพลังชีวิตลดถึง",
+    "c6FatalHeal": "รักษาเมื่อได้รับความเสียหายถึงตาย (หนึ่งครั้งต่อ 60 วิ)"
   }
 }

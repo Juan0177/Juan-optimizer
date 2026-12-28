@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "馳輪車普通攻擊傷害提升",
+  "flameCharged_dmgInc": "馳輪車重擊傷害提升",
+  "flameBurst_dmgInc": "馳輪車重擊傷害提升",
+  "burstCond": "消耗的戰意",
+  "a4Cond": "施放元素爆發後經過的時間",
+  "c1Cond": "獲得戰意後",
+  "c2RingCond": "處於焚曜之環形態",
+  "c2FlameCond": "處於馳輪車形態",
+  "flamestriderDmg": "馳輪車傷害",
+  "c2Exception": "6命之前，敵人防禦力降低不會套用至馳輪車或元素爆發的命中"
+}

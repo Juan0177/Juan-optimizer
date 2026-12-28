@@ -19,9 +19,17 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { basicStats, resolveInfo, stateAt } from '@genshin-optimizer/gi/ui'
+import {
+  basicStats,
+  mainStatCaption,
+  resolveInfo,
+  stateAt,
+  statNameNoBonus,
+} from '@genshin-optimizer/gi/ui'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
+import type { TFunction } from 'i18next'
 import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { BuffEffect } from './buffs'
 import { buffEffects, describeTimed } from './buffs'
 import type { MomentStat, TimelineMoment } from './RotationTimeline'
@@ -301,20 +309,10 @@ const MOMENT_STATS = [
   'critDMG_',
 ]
 /** Their short names (a card has two narrow columns) */
-const SHORT_NAMES: Record<string, string> = {
-  hp: 'HP',
-  atk: 'ATK',
-  def: 'DEF',
-  eleMas: 'EM',
-  enerRech_: 'ER',
-  critRate_: 'CRIT Rate',
-  critDMG_: 'CRIT DMG',
-}
-const shortName = (stat: string) =>
-  SHORT_NAMES[stat] ??
-  (stat.endsWith('_dmg_')
-    ? `${stat[0].toUpperCase()}${stat.slice(1, -5)} DMG`
-    : undefined)
+const shortName = (stat: string, t: TFunction) =>
+  stat === 'eleMas' || stat === 'enerRech_'
+    ? mainStatCaption(stat, t)
+    : statNameNoBonus(stat)
 
 /**
  * The team at a moment of the timeline: the buffs the simulation times in the state they are in
@@ -345,6 +343,7 @@ export function useMomentFigures(
 ) {
   const database = useDatabase()
   const { gender } = useDBMeta()
+  const { t } = useTranslation('page_team')
   const [teamOpt] = useTeamOpt(teamId)
   const [stats, setStats] =
     useState<Partial<Record<CharacterKey, MomentStat[]>>>()
@@ -414,11 +413,11 @@ export function useMomentFigures(
                 const calc = found.get(stat)
                 if (!calc || typeof calc.value !== 'number') return []
                 if (stat.endsWith('_dmg_') && !calc.value) return []
-                const { name, unit, fixed, variant } = resolveInfo(calc.info)
+                const { unit, fixed, variant } = resolveInfo(calc.info)
                 return [
                   {
                     key: stat,
-                    name: shortName(stat) ?? name,
+                    name: shortName(stat, t),
                     value: figureText(calc.value, unit, fixed),
                     variant:
                       variant && variant !== 'invalid' ? variant : undefined,

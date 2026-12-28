@@ -1,8 +1,8 @@
 {
   "name": "Pingmo",
-  "title": "",
+  "title": "Im Mondlicht spiegelt sich das Herz",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Vas Ambrosiae",
   "auto": {
     "name": "Reinigendes Flüstern",
     "fields": {
@@ -59,9 +59,9 @@
       "1": "Dauer des Landschaftsfelds",
       "2": "Bonus für Standardangriffe, heftige Schläge und Angriffe aus dem Fall",
       "3": "Bonus für Elementarfähigkeiten oder Spezialfähigkeiten bei Inaktivität",
-      "4": "Obergrenze des Reinigungs-ANG",
-      "5": "Intervall für das Generieren von Gestaltwandler",
-      "6": "Abklingzeit",
+      "4": "Intervall für das Generieren von Gestaltwandler",
+      "5": "Abklingzeit",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -80,7 +80,7 @@
   "burst": {
     "name": "Dreifache Zithersaiten",
     "description": {
-      "0": "Maifestiert mithilfe des Zithernklangs die wahre Form der „Ausrichtung der Sphären“ und bestimmt in der Umgebung ein Feld der <strong>Raumschaffung der Erwachung</strong>, das der aktuellen Figur folgt, <hydro>Hydro-Flächenschaden</hydro> verursacht und Pingmo 3 Stapelungen <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> verleiht. Existiert auf dem Feld bereits ein von Pingmo selbst festgelegtes Feld der <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Raumschaffung</tooltip></strong>, wird dieses stattdessen zu einem Feld der <strong>Raumschaffung der Erwachung</strong> hochgestuft und seine Dauer wird aktualisiert.",
+      "0": "Manifestiert mithilfe des Zithernklangs die wahre Form der „Ausrichtung der Sphären“ und bestimmt in der Umgebung ein Feld der <strong>Raumschaffung der Erwachung</strong>, das der aktuellen Figur folgt, <hydro>Hydro-Flächenschaden</hydro> verursacht und Pingmo 3 Stapelungen <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> verleiht. Existiert auf dem Feld bereits ein von Pingmo selbst festgelegtes Feld der <strong><tooltip ns=tooltips_gen baseKey18=11420004 values=[]>Raumschaffung</tooltip></strong>, wird dieses stattdessen zu einem Feld der <strong>Raumschaffung der Erwachung</strong> hochgestuft und seine Dauer wird aktualisiert.",
       "1": "<br/>",
       "2": "Das Feld der <strong>Raumschaffung der Erwachung</strong> besitzt alle Eigenschaften eines Felds der <strong>Raumschaffung</strong> und dazu die folgenden zusätzlichen Eigenschaften:",
       "3": [
@@ -120,9 +120,9 @@
   "passive2": {
     "name": "Kaiserlicher Anblick erhellt alle Ecken",
     "description": {
-      "0": "Verleiht Pingmo, wenn sich ein <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Gestaltenwandler</tooltip></strong> manifestiert (diese Manifestation eingeschlossen), und innerhalb der letzten 6 s alle drei verschiedenen Szenerien manifestiert wurden, zusätzlich 10 s lang den Effekt <strong>Bewahrte Landschaft</strong>: Verleiht allen Truppenmitgliedern in der Nähe einen Elementar-SCH-Bonus in Höhe von 1,6 % pro 100 Punkte von Pingmos ANG, max. 40 %.",
+      "0": "Verleiht Pingmo, wenn sich ein <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Gestaltwandler</tooltip></strong> manifestiert und (diese Manifestation eingeschlossen) innerhalb der letzten 6 s alle drei verschiedenen Landschaften manifestiert wurden, zusätzlich 10 s lang den Effekt <strong>Bewahrte Landschaft</strong>: Verleiht allen Truppenmitgliedern in der Nähe einen Elementar-SCH-Bonus in Höhe von 1,6 % pro 100 Punkte von Pingmos ANG, max. 40 %.",
       "1": "<br/>",
-      "2": "Außerdem wird das Anwenden der Spezialfähigkeit <strong>Dreifache Zithersaiten</strong> als Manifestation aller drei Szenarien gewertet und Pingmo erhält dann ebenfalls 10 s lang den Effekt <strong>Bewahrte Landschaft</strong>."
+      "2": "Außerdem wird das Anwenden der Spezialfähigkeit <strong>Dreifache Zithersaiten</strong> als Manifestation aller drei Landschaften gewertet und Pingmo erhält dann ebenfalls 10 s lang den Effekt <strong>Bewahrte Landschaft</strong>."
     }
   },
   "passive3": {
@@ -143,7 +143,7 @@
   "constellation1": {
     "name": "Lied von Wanderungen und Himmelspfaden",
     "description": {
-      "0": "Erhöht die Obergrenze des Schadensbonus von <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> auf 3.000 Punkte.",
+      "0": "Erhöht die Wertgrenze von Pingmos ANG, die für den Schadensbonus von <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> gezählt werden kann, auf 3.000 Punkte.",
       "1": "Erhöht zudem, wenn sich ein <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Gestaltwandler</tooltip></strong> manifestiert, Pingmos ANG 6 s lang um 10 %. Dieser Effekt ist bis zu 3-fach stapelbar. Durch jede Art von manifestierter Landschaft kann Pingmo höchstens 1 Stapelung erhalten.",
       "2": "Erhöht nach dem Freischalten des Aufstiegstalents <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>Kaiserlicher Anblick erhellt alle Ecken</tooltip></strong> Pingmos eigenen ANG durch den Effekt <strong>Bewahrte Landschaft</strong> zusätzlich um 20 %."
     }
@@ -151,8 +151,8 @@
   "constellation2": {
     "name": "In tiefer Besinnung, um die Sterne zu überqueren",
     "description": {
-      "0": "Ändert den Schadenserhöhungseffekt von <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> auf 150 % des ursprünglichen Werts.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verleiht, wenn Pingmo <strong>Reinigung</strong> erhält, zudem allen anderen Figuren in der Truppe (anstatt nur erleuchteter Figuren) gleich viele Stapelungen <strong>Reinigung</strong>."
+      "0": "Ändert den Schadenserhöhungseffekt von <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> auf 160 % des ursprünglichen Werts.",
+      "1": "Verstärkt zudem den Effekt des zusätzlichen Talents <tooltip ns=char_Pingmo_gen baseKey18=lockedPassive><strong>Erleuchtung – Schutz vor Unheil</strong></tooltip>: Alle Effekte, die erleuchteten Figuren verliehen werden, gelten nun für alle Truppenmitglieder."
     }
   },
   "constellation3": {
@@ -165,7 +165,7 @@
   "constellation4": {
     "name": "Über üppige Gewässer streichende Winde",
     "description": {
-      "0": "Verringert, wenn sich ein <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Gestaltenwandler</tooltip></strong> manifestiert, zudem 6 s lang die VTD von Gegnern in der Nähe um 30 %."
+      "0": "Verringert, wenn sich ein <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Gestaltwandler</tooltip></strong> manifestiert, zudem 6 s lang die VTD von Gegnern in der Nähe um 30 %."
     }
   },
   "constellation5": {
@@ -178,7 +178,7 @@
   "constellation6": {
     "name": "Sonne und Mond, die durch die Zeiten leuchten",
     "description": {
-      "0": "Erhöht den kritischen Schaden von Truppenmitgliedern nach Erhalt von <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> 3 s lang um 100 %. Verleiht Pingmo nach Anwendung der Spezialfähigkeit <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Dreifache Zithersaiten</tooltip></strong> 8 s lang <hydro>Hydro-Kraft</hydro>. Erhöht den Gegnern durch Standardangriffe zugefügten Schaden um 360 % von Pingmos ANG. Entfernt diesen Effekt, sobald Pingmo Gegnern mit Standardangriffen 7-mal Schaden zufügt."
+      "0": "Erhöht den kritischen Schaden von Truppenmitgliedern nach Erhalt von <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Reinigung</tooltip></strong> 3 s lang um 100 %. Verleiht Pingmo nach Anwendung der Spezialfähigkeit <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Dreifache Zithersaiten</tooltip></strong> 8 s lang <hydro>Hydro-Kraft</hydro>. Erhöht den Gegnern durch Standardangriffe zugefügten Schaden um 500 % von Pingmos ANG. Entfernt diesen Effekt, sobald Pingmo Gegnern mit Standardangriffen 7-mal Schaden zufügt."
     }
   }
 }

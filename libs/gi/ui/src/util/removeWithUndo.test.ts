@@ -151,43 +151,24 @@ describe('what is deleted comes back with Undo as it was', () => {
     expect(contents(database)).toEqual(before)
   })
 
-  it('many weapons, though the plain one a build took has the id of one of them', () => {
-    const { database, spareSword, weapon } = setup()
+  it('many weapons, and the plain one a build took meanwhile if the player changed it', () => {
+    const { database, spareSword, buildId, weapon } = setup()
     const spares = [weapon(), weapon(), spareSword]
     const before = contents(database)
     const { count, undo } = removeGearWithUndo(database, {
       weaponIds: spares,
     })
     expect(count).toBe(3)
-    expect(spares.some((id) => database.weapons.get(id))).toBe(true)
+    expect(spares.filter((id) => database.weapons.get(id))).toEqual([])
+    const plain = database.builds.get(buildId)!.weaponId!
+    database.weapons.set(plain, { lock: true })
     undo()
-    expect(contents(database)).toEqual(before)
-  })
-
-  it('pieces whose ids others have by now, with ids of their own', () => {
-    const { database, artifact, weapon, buildId } = setup()
-    const [flower, sword] = [artifact('flower'), weapon()]
-    database.builds.set(buildId, { weaponId: sword })
-    const { undo } = removeGearWithUndo(database, {
-      artifactIds: [flower],
-      weaponIds: [sword],
-    })
-    expect(artifact('circlet')).toBe(flower)
-    // (the plain one the build took, kept by the player)
-    expect(database.builds.get(buildId)!.weaponId).toBe(sword)
-    database.weapons.set(sword, { lock: true })
-    const known = [...database.arts.keys, ...database.weapons.keys]
-    undo()
-    expect(database.arts.get(flower)!.slotKey).toBe('circlet')
-    expect(database.weapons.get(sword)).toMatchObject({
+    expect(database.weapons.get(plain)).toMatchObject({
       key: 'DullBlade',
       lock: true,
     })
-    const [back] = database.arts.keys.filter((id) => !known.includes(id))
-    expect(database.arts.get(back)!.slotKey).toBe('flower')
-    const { weaponId } = database.builds.get(buildId)!
-    expect(known).not.toContain(weaponId)
-    expect(database.weapons.get(weaponId!)!.key).toBe('SapwoodBlade')
+    database.weapons.remove(plain)
+    expect(contents(database)).toEqual(before)
   })
 
   it('a loadout, in every team it was in', () => {

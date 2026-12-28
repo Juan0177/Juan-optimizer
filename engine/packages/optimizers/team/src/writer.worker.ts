@@ -1,4 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { postedError } from '@genshin-optimizer/common/util'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type { WriterMessage } from './writerJobs'
 import { runWriterJob } from './writerJobs'
@@ -22,7 +23,7 @@ self.onmessage = async ({ data }: MessageEvent<WriterMessage>) => {
     if (!database) throw new Error('Missing writer database')
     const result = await runWriterJob(database, job, () => cancelled)
     self.postMessage(cancelled ? undefined : result)
-  } catch {
-    self.postMessage({ failed: true })
+  } catch (error) {
+    self.postMessage({ failed: postedError(error) })
   }
 }

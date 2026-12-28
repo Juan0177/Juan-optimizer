@@ -1,6 +1,8 @@
 {
-  "skillDuration": "Duración por Zarpazo",
-  "holdShield": "Absorción de Daño por Escudo al mantener pulsado",
-  "a1shielded": "Personaje escudado por <strong>Zarpazo helado</strong>",
-  "holdCryoShield": "Absorción de Daño Cryo del Escudo al Mantener"
+  "skillDuration": "Duración por zarpazo",
+  "pressShield": "Absorción de daño del escudo (pulsar)",
+  "pressCryoShield": "Absorción de Daño Cryo del escudo (pulsar)",
+  "holdShield": "Absorción de daño del escudo (mantener)",
+  "holdCryoShield": "Absorción de Daño Cryo del escudo (mantener)",
+  "a1shielded": "Personaje protegido por el escudo de <strong>Zarpazo helado</strong>"
 }

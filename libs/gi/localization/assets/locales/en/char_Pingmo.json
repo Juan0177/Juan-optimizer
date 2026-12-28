@@ -1,5 +1,6 @@
 {
   "cleansingCond": "Consuming a Cleansing stack on this hit",
+  "cleansingAtk": "ATK used for Cleansing",
   "cleansingReceivers": "Cleansing: Pingmo's own stacks; with Accord, Enlightened party members get the same stacks (C2: every party member). The active character's Normal, Charged and Plunging Attacks or an off-field character's Elemental Skill and Burst consume one per hit.",
   "lotusCd": "Lake Lotus trigger CD",
   "pavilionCd": "Mountain Pavilion trigger CD",

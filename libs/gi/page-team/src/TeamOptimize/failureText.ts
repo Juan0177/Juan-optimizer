@@ -9,6 +9,7 @@ import {
   charKeyToLocGenderedCharKey,
 } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { simText } from '@genshin-optimizer/gi/i18n'
 import { KeyMap } from '@genshin-optimizer/gi/keymap'
 import type { TFunction } from 'i18next'
 import { useCallback } from 'react'
@@ -16,7 +17,7 @@ import { useTranslation } from 'react-i18next'
 import type { RunFailure } from './runFailure'
 import { listOf } from './SlotsUnfilled'
 
-const NAMESPACES = ['page_team', 'charNames_gen', 'weaponNames_gen']
+const NAMESPACES = ['page_team', 'charNames_gen', 'weaponNames_gen', 'simText']
 
 /** What stopped it, in a few words */
 export const failureTitle = (failure: RunFailure, t: TFunction): string => {
@@ -83,7 +84,7 @@ export const withNames = (
   t: TFunction,
   gender: GenderKey
 ): string =>
-  message.replace(/\b[A-Z][A-Za-z]+\b/g, (word) =>
+  simText(message).replace(/\b[A-Z][A-Za-z]+\b/g, (word) =>
     (allCharacterKeys as readonly string[]).includes(word)
       ? characterName(word as CharacterKey, t, gender)
       : (allWeaponKeys as readonly string[]).includes(word)

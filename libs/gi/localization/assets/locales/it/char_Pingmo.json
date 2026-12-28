@@ -9,5 +9,6 @@
   "c1Cond": "Enigmi manifestati negli ultimi 6 s (un accumulo per scenario)",
   "c4Cond": "Avversario vicino a un Enigma che si è manifestato",
   "c6CritCond": "Purificazione ottenuta negli ultimi 3 s",
-  "c6Hits": "Istanze di DAN ATT normale"
+  "c6Hits": "Istanze di DAN ATT normale",
+  "cleansingAtk": "ATT usato per la Purificazione"
 }

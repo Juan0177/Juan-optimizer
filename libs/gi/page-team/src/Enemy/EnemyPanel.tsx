@@ -22,6 +22,7 @@ import {
   MAX_ENEMY_HP,
   restoreCustomEnemy,
 } from '@genshin-optimizer/gi/db'
+import { htmlLang } from '@genshin-optimizer/gi/i18n'
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
@@ -33,6 +34,7 @@ import {
   stygianBossTitle,
   stygianPhaseName,
 } from '@genshin-optimizer/gi/ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
@@ -85,6 +87,7 @@ type Mode = 'custom' | 'stygian'
  */
 export function EnemyPanel({ teamId }: { teamId: string }) {
   const { t } = useTranslation('page_team')
+  useCounted('enemy')
   const team = useEnemyTeam(teamId)
   const applied = team && appliedStygianPreset(team)
   const setEnemy = useSetEnemy(teamId)
@@ -106,7 +109,7 @@ export function EnemyPanel({ teamId }: { teamId: string }) {
           { value: 'custom', label: t('enemy.customMode', 'Custom enemy') },
           {
             value: 'stygian',
-            label: t('enemy.stygian', 'Stygian Onslaught boss'),
+            label: t('enemy.stygianBoss', 'Stygian Onslaught boss'),
           },
         ]}
       />
@@ -526,7 +529,7 @@ function StygianCatalogue({ teamId, team }: { teamId: string; team: Team }) {
     (b) => !season?.bosses.includes(b.id) && !next.includes(b) && shown(b)
   )
   const dayOf = (date: string) =>
-    new Date(`${date}T00:00:00`).toLocaleDateString(i18n.language, {
+    new Date(`${date}T00:00:00`).toLocaleDateString(htmlLang(i18n.language), {
       month: 'short',
       day: 'numeric',
     })

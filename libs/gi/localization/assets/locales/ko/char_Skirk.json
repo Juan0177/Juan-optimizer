@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "50을 초과해 소모한 뱀의 계략",
+  "burstVoidCond": "<strong>극악기·진</strong> 발동 중 흡수한 허계 균열",
+  "a4Cond": "죽음의 강 스택",
+  "c2AddlSerpentFactor": "반영되는 뱀의 계략 최대치",
+  "c2Cond": "<strong>일곱빛 섬광</strong> 모드에서 <strong>극악기·진</strong> 발동 후",
+  "c2Atk_blurb": "위 공격력 버프는 스커크의 일반 공격, 원소폭발, C6 원소폭발 피해에 적용되지 않습니다",
+  "c6BurstDmg": "원소폭발 피해",
+  "c6NormalDmg": "일반 공격 피해",
+  "c6ChargedDmg": "강공격 피해"
+}

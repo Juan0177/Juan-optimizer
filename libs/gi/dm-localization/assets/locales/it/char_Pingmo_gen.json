@@ -1,8 +1,8 @@
 {
   "name": "Pingmo",
-  "title": "",
+  "title": "Riflessi lunari del cuore",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Vas Ambrosiae",
   "auto": {
     "name": "Sussurri purificatori",
     "fields": {
@@ -59,9 +59,9 @@
       "1": "Durata Campo modellato",
       "2": "Bonus DAN da ATT normale/caricato/in picchiata",
       "3": "Aumento DAN abilità elementale o Tripudio elementale fuori campo",
-      "4": "ATT usato nella Purificazione",
-      "5": "Intervallo creazione Enigma",
-      "6": "TdR",
+      "4": "Intervallo creazione Enigma",
+      "5": "TdR",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -134,25 +134,25 @@
   "lockedPassive": {
     "name": "Illuminazione: Protezione dai flagelli",
     "description": {
-      "0": "Dopo aver completato la missione \"Annali dell'Illuminazione: Inseguendo le onde\", Pingmo viene considerata contemporaneamente un personaggio Yang e Yin.",
+      "0": "Dopo aver completato la missione \"Annali dell'Illuminazione: Inseguendo le onde\", Pingmo viene considerata contemporaneamente un personaggio <strong>Yang</strong> e <strong>Yin</strong>.",
       "1": "<br/>",
-      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Patto</tooltip></strong>: quando Pingmo ottiene <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong>, conferisce anche agli altri membri Illuminati del gruppo lo stesso numero di accumuli di <strong>Purificazione</strong>.",
-      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grande Patto</tooltip></strong>: Pingo e tutti i membri Illuminati del gruppo ottengono un ATT aumentato di un 30%."
+      "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Patto</tooltip></strong>: quando Pingmo ottiene <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong>, conferisce anche agli altri membri del gruppo con attributo Illuminazione lo stesso numero di accumuli di <strong>Purificazione</strong>.",
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grande Patto</tooltip></strong>: Pingo e tutti i membri con attributo Illuminazione del gruppo ottengono un ATT aumentato di un 30%."
     }
   },
   "constellation1": {
     "name": "Percorrere la terra per mappare i cieli",
     "description": {
-      "0": "L'aumento massimo dei DAN conferito da <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong> aumenta a 3.000.",
+      "0": "Il valore massimo dell'ATT di Pingmo considerato per calcolare l'aumento dei DAN derivante da <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong> aumenta a 3.000.",
       "1": "Inoltre, la manifestazione di <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> aumenta anche l'ATT di Pingmo di un 10% per 6 s. Massimo 3 accumuli. Ogni scenario manifestato può conferire a Pingmo al massimo 1 accumulo.",
-      "2": "Dopo aver sbloccato il talento d'ascensione <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>La grande veduta risplende su tutto</tooltip></strong>, <strong>Panorama preservato</strong> conferisce inoltre a Pingmo un ulteriore 20% di ATT."
+      "2": "Dopo aver sbloccato il talento d'ascensione <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>La grande veduta risplende su tutto</tooltip></strong>, <strong>Panorama preservato</strong> conferisce a Pingmo un ulteriore 20% di ATT."
     }
   },
   "constellation2": {
     "name": "Contemplazione profonda per attraversare le stelle",
     "description": {
-      "0": "L'effetto di aumento dei DAN di <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong> è ora pari a un 150% dell'originale.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando Pingmo ottiene <strong>Purificazione</strong>, conferisce inoltre a tutti gli altri membri del gruppo (non solo ai personaggi Illuminati) lo stesso numero di accumuli di <strong>Purificazione</strong>."
+      "0": "L'effetto di aumento dei DAN di <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificazione</tooltip></strong> è ora pari a un 160% dell'originale.",
+      "1": "Inoltre, l'effetto del talento aggiuntivo <tooltip ns=char_Pingmo_gen baseKey18=lockedPassive><strong>Illuminazione: Protezione dai flagelli</strong></tooltip> viene potenziato: tutti gli effetti conferiti ai personaggi con attributo Illuminazione si applicano ora a tutti i membri del gruppo."
     }
   },
   "constellation3": {
@@ -178,7 +178,7 @@
   "constellation6": {
     "name": "Sole e luna vegliano sul passato e sul presente",
     "description": {
-      "0": "Entro 3 s dall'ottenimento di <strong>Purificazione</strong> da parte di un membro del gruppo, i suoi DAN da CRIT aumentano di un 100%. Entro 8 s dall'uso del Tripudio elementale <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Triplice corda del cuore</tooltip></strong>, Pingmo ottiene un'<hydro>infusione di Hydro</hydro> e i suoi attacchi normali infliggono agli avversari DAN aumentati pari a un 360% del suo ATT. Questo effetto si dissolve dopo che gli attacchi normali di Pingmo hanno inflitto DAN agli avversari 7 volte."
+      "0": "Entro 3 s dall'ottenimento di <strong>Purificazione</strong> da parte di un membro del gruppo, i suoi DAN da CRIT aumentano di un 100%. Entro 8 s dall'uso del Tripudio elementale <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Triplice corda del cuore</tooltip></strong>, Pingmo ottiene un'<hydro>infusione di Hydro</hydro> e i suoi attacchi normali infliggono agli avversari DAN aumentati pari a un 500% del suo ATT. Questo effetto si dissolve dopo che gli attacchi normali di Pingmo hanno inflitto DAN agli avversari 7 volte."
     }
   }
 }

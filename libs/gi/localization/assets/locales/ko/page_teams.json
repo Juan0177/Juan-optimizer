@@ -1,3 +1,59 @@
 {
+  "empty": {
+    "title": "아직 팀이 없습니다",
+    "description": "팀에는 캐릭터를 4명까지 넣을 수 있으며, 버프, 공명, 반응이 모든 피해 수치에 반영됩니다. 팀을 만들거나 공유받은 팀을 가져오세요.",
+    "create": "팀 만들기",
+    "import": "팀 가져오기",
+    "noMatches": "맞는 팀이 없습니다"
+  },
+  "header": {
+    "create": "팀 만들기",
+    "import": "팀 가져오기"
+  },
+  "toolbar": {
+    "search": "팀 검색",
+    "group": "필드 메인 딜러별로 묶기",
+    "list": "한 줄에 팀 하나",
+    "members": "팀의 캐릭터",
+    "showVersionsTip": "변형은 기본적으로 여기서 숨겨집니다. 전환해서 포함하거나, 팀의 변형에서 하나씩 표시하세요.",
+    "versions_other": "변형({{count}})"
+  },
+  "card": {
+    "addMember": "파티원 추가",
+    "rename": "이름 변경",
+    "openMember": "{{team}}에서 {{name}} 열기",
+    "level": "Lv. {{level}}",
+    "levelLabel": "레벨",
+    "talents": "특성",
+    "loadout": "구성",
+    "build": "빌드",
+    "teamOptDps": "팀 최적화의 마지막 결과",
+    "kqmDps": "KQM 이론 연구의 마지막 실행",
+    "currentDps": "현재 {{dps}}",
+    "currentDpsTip": "팀의 현재 빌드로 계산한 DPS",
+    "currentDpsWorking": "현재 …",
+    "noRotation": "로테이션 없음",
+    "noRotationTip": "DPS를 보려면 팀 최적화에서 로테이션을 작성하세요",
+    "cost": "비용 {{cost}}",
+    "costTip": "한정 5★ 개수: 캐릭터나 무기마다 1개, 첫 획득을 넘는 운명의 자리나 재련마다 1개 추가",
+    "move": "{{name}} 이동",
+    "moveTip": "드래그하거나 방향키를 눌러 이동",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}}: 이제 {{members}}",
+    "moveMember": "드래그해서 팀 안에서 이동",
+    "onSaved": "저장된 빌드 사용 중",
+    "optimize": "최적화",
+    "teamOptimize": "팀 최적화",
+    "versionBadge": "변형",
+    "versionOf": "{{name}}의 변형",
+    "versionsCount_other": "KQM 이론 연구의 변형 {{count}}개",
+    "loadoutOf": "{{name}} 구성"
+  },
+  "order": {
+    "moved": "{{name}}: 이제 {{total}}개 중 {{place}}번째",
+    "noMembers": "아직 파티원 없음",
+    "groupCount_other": "팀 {{count}}개"
+  },
   "showingNum_other": "총 {{value}} 팀 중 <1>{{count}}</1> 표시 중"
 }

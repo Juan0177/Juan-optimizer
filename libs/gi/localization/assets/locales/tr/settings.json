@@ -1,0 +1,137 @@
+{
+  "title": "Ayarlar",
+  "letsnow": "Kar yağsın",
+  "languageCard": {
+    "languageFormat": "Dil: {{language}}"
+  },
+  "count": {
+    "chars": "Karakterler:",
+    "arts": "Yadigarlar:",
+    "weapons": "Silahlar:",
+    "teams": "Takımlar:",
+    "teamVersions_one": "+ {{count}} varyant",
+    "teamVersions_other": "+ {{count}} varyant",
+    "loadouts": "Planlar:",
+    "builds": "Dizilimler:",
+    "buildTcs": "TC dizilimleri:",
+    "total": "Toplam:",
+    "new": "Yeni:",
+    "updated": "Güncellenen:",
+    "removed": "Kaldırılan:",
+    "unchanged": "Değişmeyen:",
+    "upgraded": "Yükseltilen:",
+    "invalid": "Geçersiz:",
+    "dbTotal": "Birleştirilmiş toplam:",
+    "notInImport": "İçe aktarmada yok:",
+    "inFile": "Dosyada",
+    "kind": "Tür"
+  },
+  "DatabaseCard": {
+    "title": "Veritabanı",
+    "button": {
+      "download": "İndir",
+      "copy": "Pano",
+      "delete": "Sil",
+      "upload": "Yükle",
+      "swap": "Değiştir",
+      "copied": "Kopyalandı"
+    },
+    "currentDB": "Şu anki veritabanı",
+    "deleteAsk": {
+      "action": "Veritabanını sil",
+      "detail": "İçinde {{characters}} karakter, {{artifacts}} yadigar, {{weapons}} silah ve {{teams}} takım var. Geri getirilemezler: bir kopya saklamak için önce veritabanını indir.",
+      "title": "{{name}} silinsin mi?"
+    },
+    "edited": "Düzenlendi: {{when}}",
+    "name": "Veritabanı adı",
+    "swapTip": "Bu veritabanını kullan: şu anda kullanılan korunur.",
+    "failed": {
+      "copy": "Veritabanı kopyalanamadı. Bunun yerine İndir’i dene.",
+      "download": "Veritabanı indirilemedi. Bunun yerine Pano’yu dene.",
+      "save": "Bu kaydedilemedi. Tarayıcında bu site için yer kalmamış olabilir."
+    }
+  },
+  "uploadCard": {
+    "title": "Veritabanı yükleme",
+    "replaceDatabase": "Veritabanını güncelle",
+    "replaceAndRemove": "Güncelle ve kaldır: {{items}}",
+    "removeCount": {
+      "weapons_one": "{{count, number}} silah",
+      "weapons_other": "{{count, number}} silah",
+      "artifacts_one": "{{count, number}} yadigar",
+      "artifacts_other": "{{count, number}} yadigar",
+      "characters_one": "{{count, number}} karakter",
+      "characters_other": "{{count, number}} karakter"
+    },
+    "partial": {
+      "title": "Bu dosya envanterinin yalnızca bir bölümü gibi görünüyor",
+      "weapons": "Bu dosyada olmayan silahlar: {{total, number}} silahından {{missing, number}} tanesi (dosyada {{inFile, number}} var).",
+      "artifacts": "Bu dosyada olmayan yadigarlar: {{total, number}} yadigarından {{missing, number}} tanesi (dosyada {{inFile, number}} var).",
+      "kept": "Bunlar korunur. “{{option}}” seçeneğini yalnızca bu dosya envanterinin tamamıysa aç.",
+      "removed": "Güncelleme onları kaldıracak."
+    },
+    "emptyKept": {
+      "weapons": "Bu dosyada silah yok, bu yüzden silahların ({{count, number}}) korunur.",
+      "artifacts": "Bu dosyada yadigar yok, bu yüzden yadigarların ({{count, number}}) korunur.",
+      "characters": "Bu dosyada karakter yok, bu yüzden karakterlerin ({{count, number}}) korunur."
+    },
+    "hint": "JSON dosyanı buraya yükle...",
+    "hintPaste": "...veya verilerini aşağıya yapıştır.",
+    "dbSource": "Veri kaynağı:",
+    "goodUpload": {
+      "title": "<strong>Genshin Open Object Description</strong> (GOOD) biçimi"
+    },
+    "error": {
+      "jsonParse": "JSON dosyası çözümlenemedi.",
+      "unknown": "Bilinmeyen dosya biçimi.",
+      "teamFile": "Bu bir takım dosyası, veritabanı yedeği değil. Takımlar → Takım içe aktar’dan içe aktar.",
+      "monaInvalid": "Geçersiz Mona-Uranai dosya biçimi",
+      "goInvalid": "Geçersiz yedek dosyası biçimi.",
+      "fileRead": "Seçilen dosya okunamadı."
+    },
+    "status": {
+      "reading": "Dosya okunuyor…",
+      "parsing": "JSON çözümleniyor…",
+      "importing": "Veritabanı işleniyor…",
+      "stage": {
+        "characters": "Karakterler içe aktarılıyor…",
+        "weapons": "Silahlar içe aktarılıyor…",
+        "artifacts": "Yadigarlar içe aktarılıyor…",
+        "builds": "Dizilimler ve planlar içe aktarılıyor…",
+        "teams": "Takımlar içe aktarılıyor…",
+        "settings": "Ayarlar tamamlanıyor…"
+      },
+      "updating": "Veritabanı güncelleniyor…",
+      "savingBackup": "Yedek kaydediliyor…"
+    },
+    "pastedData": "Yapıştırılan JSON",
+    "openTeamImport": "Takım içe aktar’da aç",
+    "buttons": {
+      "open": "Aç",
+      "clear": "Temizle",
+      "detectDups": "Güncelleme/kopya algıla",
+      "delWepArtiNotInImport": "İçe aktarmada olmayan silahları/yadigarları sil",
+      "delCharNotInImport": "İçe aktarmada olmayan karakterleri sil",
+      "close": "Kapat",
+      "keepEquipped": "Burada kuşanılanları koru"
+    },
+    "tooltip": {
+      "detectdup": "Envanterindeki yükseltmeleri/kopyaları bulur ve içe aktarmayı onunla birleştirir.",
+      "ignoreDup": "Yükseltmeleri/kopyaları algılamaz. İçe aktarma, mevcut envanterinin üzerine eklenir.",
+      "delWepArtiNotInImport": "İçe aktarmanın silah ve yadigar envanterinin tamamı olduğunu varsayar. Envanterinde olup içe aktarmada olmayan silahlar ve yadigarlar silinir. İçe aktarmada hiç bulunmayan bir tür (hiç silah veya hiç yadigar yoksa) korunur.",
+      "keepWepArtiNotInImport": "İçe aktarmanın silah ve yadigar envanterinin bir bölümü olduğunu varsayar. Hiçbir şey silinmez.",
+      "delCharNotInImport": "İçe aktarmanın karakter envanterinin tamamı olduğunu varsayar. Envanterinde olup içe aktarmada olmayan karakterler silinir.",
+      "keepCharNotInImport": "İçe aktarmanın karakter envanterinin bir bölümü olduğunu varsayar. Hiçbir şey silinmez.",
+      "equipAsInFile": "Ekipman bu dosyadaki gibi kuşanılır.",
+      "keepEquipped": "Karakterlerin burada taktıkları ekipmanı korur. Yeni ekipman, bu dosyanın eklediği karakterler dışında kuşanılmadan gelir."
+    }
+  },
+  "snowHeavy": "Yoğun",
+  "snowIntensity": "Kar yoğunluğu",
+  "snowLight": "Hafif",
+  "snowMedium": "Orta",
+  "usage": {
+    "label": "Ziyaretlerimi say",
+    "detail": "Geliştiriciye hangi sayfa ve özelliklerin kullanıldığını ve düzeltilebilmeleri için oluşan hataları bildirir. Çerez yok, sana ait bir kimlik yok, verilerinden veya yazdıklarından hiçbir şey yok."
+  }
+}

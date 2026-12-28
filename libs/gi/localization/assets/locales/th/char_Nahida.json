@@ -1,0 +1,14 @@
+{
+  "karmaDmg_": "โบนัสความเสียหาย Tri-Karma Purification",
+  "karmaCritRate_": "โบนัสอัตราคริของ Tri-Karma Purification",
+  "karmaIntervalDec": "ลดช่วงห่างการทำงานของ Tri-Karma Purification",
+  "noBurstEffect": "คำแนะนำ: ไม่มีเอฟเฟกต์ท่าไม้ตายทำงานอยู่ เปิด C1 และ/หรือเพิ่มเพื่อนร่วมทีม<pyro>ธาตุไฟ</pyro> <electro>ธาตุไฟฟ้า</electro> และ/หรือ<hydro>ธาตุน้ำ</hydro>",
+  "partyInBurst": "ทีมอยู่ในเขต",
+  "c1Key": "สมาชิก<pyro>ธาตุไฟ</pyro> <electro>ธาตุไฟฟ้า</electro> และ<hydro>ธาตุน้ำ</hydro>เพิ่มเติมสำหรับโบนัสของ <strong>Shrine of Maya</strong>",
+  "c2": {
+    "bloomCondName": "ศัตรูติด <strong>Seed of Skandha</strong>",
+    "qasCondName": "หลังเกิด<spread>ปลุกเร้า</spread> <aggravate>บีบอัด</aggravate> หรือ<spread>แพร่ขยาย</spread>กับศัตรูที่ติด Seed of Skandha"
+  },
+  "c4CondName": "จำนวนศัตรูที่ติด <strong>Seed of Skandha</strong>",
+  "c6KarmicDmg": "ความเสียหาย Karmic Oblivion"
+}

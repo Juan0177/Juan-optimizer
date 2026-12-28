@@ -1,29 +1,44 @@
 {
-  "intro": "<0>Scanners</0><1>Scanners are Genshin tools that can automatically scan game data from screenshots or directly from the game.</1><2>Below are several scanners that have been tested with Stellar Optimizer.</2><3>To upload the exported file, go to <1>Settings</1> page and upload your file in the <strong>Database Upload</strong> section.</3>",
-  "ik": {
-    "title": "Inventory Kamera",
-    "p1": "This light-weight app will scan all the characters, weapons and artifacts in your inventory. Follow the instructions in the app to set it up."
-  },
-  "as": {
-    "title": "AdeptiScanner",
-    "p1": "Scans all artifacts in your inventory. Has a manual scanning mode."
-  },
-  "goodeng": "This app only scans in English and exports to <1>GOOD</1> format.",
-  "tosWarn": "As any tools that indirectly interact with the game, although their usage is virtually undetectable, <1>there could still be risk with using them.</1> User discretion is advised.",
+  "intro": "<0>掃描工具</0><1>掃描工具是可從螢幕截圖或直接從遊戲中自動掃描資料的原神工具。</1><2>以下是已與 Stellar Optimizer 測試過的數款掃描工具。</2><3>若要上傳匯出的檔案，請前往<1>設定</1>頁面，在<strong>上傳資料庫</strong>區段上傳。</3>",
+  "tosWarn": "與任何間接和遊戲互動的工具一樣，雖然使用時幾乎無法被偵測，<1>仍可能有使用風險。</1>請自行斟酌。",
+  "tosStrongWarn": "封包擷取／網路掃描工具<1>可能有使用風險。</1>請自行斟酌。",
+  "addlArtiText": "支援掃描未啟用的副詞條，並在可行時掃描強化次數",
   "tags": {
-    "pc": "桌機",
-    "mobile": "Mobile",
+    "pc": "電腦",
+    "mobile": "行動裝置",
     "ps": "PlayStation",
-    "gameMani": "Automatic Control",
-    "materials": "Materials",
+    "gameMani": "自動控制",
+    "materials": "素材",
     "characters": "角色",
-    "weapons": "Weapons",
-    "achievements": "Achievements"
+    "weapons": "武器",
+    "achievements": "成就",
+    "packetCap": "封包擷取",
+    "addlArti": "額外的聖遺物詳情"
   },
   "nb": {
     "title": "Artiscan",
-    "p1": "這個基於網頁的掃描工具能夠擷取到你的遊戲視窗，並從螢幕截圖或影片中掃描。",
-    "p2": "Mobile/PlayStation can only be scanned from screenshots or video."
+    "p1": "這款網頁版 OCR 掃描工具可以擷取遊戲視窗，或從螢幕截圖、影片掃描。截圖或影片可為全螢幕，不需裁切。",
+    "p2": "行動裝置／PlayStation 只能從螢幕截圖或影片掃描。",
+    "p3": "此掃描工具需由使用者操作來切換聖遺物。"
   },
-  "seelieme": "This app can also scan materials for <1>Seelie.me</1>"
+  "ik": {
+    "title": "Inventory Kamera",
+    "p1": "以 OCR 掃描庫存中的所有角色、武器、聖遺物與素材。"
+  },
+  "is": {
+    "title": "Irminsul",
+    "p1": "擷取網路封包，掃描庫存中的所有角色、武器、聖遺物與素材。",
+    "p2": "此應用程式也能為 <1>Paimon.moe</1> 與 <3>Seelie.me</3> 掃描成就。"
+  },
+  "as": {
+    "title": "AdeptiScanner",
+    "p1": "以 OCR 掃描庫存中的所有聖遺物與武器。具備手動掃描模式，也能從 <1>Enka.Network</1> 匯入角色資料。"
+  },
+  "goodeng": "此應用程式只支援英文掃描，並匯出為 <1>GOOD</1> 格式。",
+  "good": "此應用程式匯出為 <1>GOOD</1> 格式。",
+  "seelieme": "此應用程式也能為 <1>Seelie.me</1> 掃描素材",
+  "download": "下載",
+  "open": "開啟",
+  "upload": "上傳掃描檔案",
+  "video": "使用方式（影片）"
 }

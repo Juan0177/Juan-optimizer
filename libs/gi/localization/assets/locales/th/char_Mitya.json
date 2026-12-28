@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(ต่อ Gradient Beacon)",
+  "gradientAll": "ความเสียหาย Gradient Detonation (เกินพิกัด, ทุก Beacon)",
+  "steadyDetonateAll": "ความเสียหายระเบิดของแกนเสถียร (ทุก Beacon)",
+  "coreCond": "แกนตรวจจับอยู่ในสนาม",
+  "steady": "เสถียร",
+  "overloaded": "เกินพิกัด",
+  "beaconsCond": "Gradient Beacon ที่ Mitya มี",
+  "a4Cond": "Gradient Beacon ที่สร้าง (15 วิล่าสุด)",
+  "c4Dmg": "ความเสียหายนำไฟฟ้าดาราของแกนตรวจจับ (ต่อ Gradient Beacon ที่ใช้ 5 อัน)"
+}

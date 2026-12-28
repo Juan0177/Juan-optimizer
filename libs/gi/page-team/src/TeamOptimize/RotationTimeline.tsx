@@ -1,3 +1,4 @@
+import { section } from '@genshin-optimizer/common/react-util'
 import { SuspenseTooltip } from '@genshin-optimizer/common/ui'
 import type { EnergyGauge, EnergyItem } from '@genshin-optimizer/engine/energy'
 import { SHORT_ENERGY } from '@genshin-optimizer/engine/energy'
@@ -12,6 +13,7 @@ import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import { allCharacterKeys } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { useSimText } from '@genshin-optimizer/gi/i18n'
 import { EnerRechIcon } from '@genshin-optimizer/gi/svgicons'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { CharacterName } from '@genshin-optimizer/gi/ui'
@@ -34,11 +36,10 @@ import {
   useTheme,
 } from '@mui/material'
 import type { Theme } from '@mui/material/styles'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import {
   createContext,
   Fragment,
-  memo,
   Suspense,
   useCallback,
   useContext,
@@ -55,10 +56,12 @@ import {
   coarse,
   GroupToggle,
   IdleRegion,
+  laneVars,
   HEADER as REGION_STRIP,
   Region,
   TapContext,
   TimelineControls,
+  timelineSx,
   touchScreen,
   useDoubleTap,
   useTimelineGroups,
@@ -66,7 +69,7 @@ import {
   WaitRegion,
   Waveform,
 } from './ArrangementLane'
-import { HitLabel, hitColor } from './AttackName'
+import { hitColor } from './AttackName'
 import type { FrameSpan } from './arrangementModel'
 import {
   burstActions,
@@ -86,6 +89,7 @@ import {
   talentLabel,
 } from './buffText'
 import { formatDamage } from './format'
+import { useHitLabel } from './hitLabel'
 import { hitStateTracks } from './hitStateTracks'
 import { LaneColorContext, laneColor, useLaneColor } from './laneColors'
 import { MemberAvatar } from './MemberAvatar'
@@ -104,7 +108,13 @@ import {
   reactionColor,
   reactionName,
 } from './reactions'
-import { stepText } from './simText'
+import {
+  createSharedTips,
+  SharedTip,
+  type SharedTips,
+  SharedTipsContext,
+} from './sharedTips'
+import { stepText as simStepText } from './simText' // juanlab
 import type {
   AuraKey,
   EnergyArrival,
@@ -202,17 +212,23 @@ function TimelineContext({
   size,
   colorOf,
   tap,
+  tips,
   children,
 }: {
   size: Sizes
   colorOf: (theme: Theme, characterKey: CharacterKey) => string
   tap?: ReturnType<typeof useDoubleTap>
+  tips?: SharedTips
   children: ReactNode
 }) {
   return (
     <SizeContext.Provider value={size}>
       <LaneColorContext.Provider value={colorOf}>
-        <TapContext.Provider value={tap}>{children}</TapContext.Provider>
+        <TapContext.Provider value={tap}>
+          <SharedTipsContext.Provider value={tips}>
+            {children}
+          </SharedTipsContext.Provider>
+        </TapContext.Provider>
       </LaneColorContext.Provider>
     </SizeContext.Provider>
   )
@@ -355,10 +371,10 @@ export interface TimelinePin {
  * mark under it (as tall as its damage, when there are figures), on a seconds ruler. Pointing at
  * a moment reads it out (who is on the field, the enemy's auras, stacks, the hit there); a click
  * pins it. The detailed view adds the enemy's auras, every resource, stack and buff the
- * simulation follows, and the damage as it adds up. A block opens its step's timing. Memoized: the
+ * simulation follows, and the damage as it adds up. A block opens its step's timing. A section: the
  * writer re-renders on every key typed, the timeline only once the rotation is played again.
  */
-export const RotationTimeline = memo(function RotationTimeline({
+export const RotationTimeline = section(function RotationTimeline({
   members,
   rotation,
   sim,
@@ -451,6 +467,8 @@ export const RotationTimeline = memo(function RotationTimeline({
   effects?: MomentEffects
 }) {
   const { t } = useTranslation('page_team')
+  const hitLabel = useHitLabel(teamData)
+  const simText = useSimText()
   const { gender } = useDBMeta()
   const short = useMediaQuery(SHORT_SCREEN)
   const phone = useMediaQuery('(max-width: 599.95px)')
@@ -465,6 +483,7 @@ export const RotationTimeline = memo(function RotationTimeline({
       : COMPACT
   const narrow = narrowNames(size)
   const [touch] = useState(touchScreen)
+  const [tips] = useState(() => createSharedTips(touch))
   const theme = useTheme()
   const rows = useRowsEnergy(energy, !!energyToggle?.on)
   const nameColumn = size.names
@@ -846,13 +865,15 @@ export const RotationTimeline = memo(function RotationTimeline({
           ...gap,
           names: hitNames(
             memberHits.filter((h) => h.t >= gap.start && h.t < gap.end),
-            damage
+            damage,
+            undefined,
+            hitLabel
           ),
         }))
       )
     }
     return out
-  }, [members, blocks, stalls, hits, damage, start, length])
+  }, [members, blocks, stalls, hits, damage, start, length, hitLabel])
   // the markers over the ruler: each Burst, and each wait (for an action, Energy or a swap)
   const bursts = useMemo(
     () =>
@@ -945,7 +966,6 @@ export const RotationTimeline = memo(function RotationTimeline({
   const areaRef = useRef<HTMLDivElement>(null)
   // whether the strip goes on past either side of its box (it scrolls sideways)
   const scrollRef = useRef<HTMLDivElement>(null)
-  const [edges, setEdges] = useState({ left: false, right: false })
   const measureEdges = useCallback(() => {
     const el = scrollRef.current
     if (!el) return
@@ -961,17 +981,19 @@ export const RotationTimeline = memo(function RotationTimeline({
     }
     const left = el.scrollLeft > 2
     const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2
-    setEdges((e) =>
-      e.left === left && e.right === right ? e : { left, right }
-    )
+    // (not React's state: the whole timeline would be drawn again)
+    const box = el.parentElement
+    box?.style.setProperty('--more-left', left ? '1' : '0')
+    box?.style.setProperty('--more-right', right ? '1' : '0')
   }, [])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scrollRef.current
     if (!el) return
-    measureEdges()
+    // (it tells their sizes before the first paint too, once the page is laid out: read here, they
+    // would have it laid out twice)
     const observer = new ResizeObserver(measureEdges)
-    observer.observe(el)
-    if (el.firstElementChild) observer.observe(el.firstElementChild)
+    for (const sized of [el, areaRef.current, plotRef.current])
+      if (sized) observer.observe(sized)
     return () => observer.disconnect()
   }, [measureEdges])
   // where the playhead rests: put there with a click, the arrow keys or the end of a playback
@@ -1267,6 +1289,8 @@ export const RotationTimeline = memo(function RotationTimeline({
   )
   // ---- zoom (× the width that shows the whole view) and playback ----
   const [zoom, setZoom] = useState(1)
+  /** The strip's box's, followed while it is zoomed */
+  const [viewWidth, setViewWidth] = useState(0)
   const zoomRef = useRef(zoom)
   zoomRef.current = zoom
   // (the ruler's marks: at most ten in the width shown, so a zoomed strip keeps its seconds)
@@ -1291,6 +1315,7 @@ export const RotationTimeline = memo(function RotationTimeline({
           start + ((el.scrollLeft + x) / Math.max(1, plot.offsetWidth)) * length
         anchor.current = { frame, x }
       }
+      if (el) setViewWidth(el.clientWidth)
       setZoom(
         Math.min(
           ZOOM_STEPS[ZOOM_STEPS.length - 1],
@@ -1494,23 +1519,19 @@ export const RotationTimeline = memo(function RotationTimeline({
   }
   // (another rotation shown: stop)
   useEffect(() => setPlaying(false), [sim])
-  const [viewWidth, setViewWidth] = useState(0)
+  const isZoomed = zoom > 1
   useEffect(() => {
     const el = scrollRef.current
-    if (!el) return undefined
+    if (!el || !isZoomed) return undefined
     const observer = new ResizeObserver(() => setViewWidth(el.clientWidth))
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [isZoomed])
   // (the strip's width changes with the zoom: the regions' names follow the new one)
-  useLayoutEffect(() => measureEdges(), [zoom, viewWidth, measureEdges])
-  const plotWidth =
-    zoom > 1
-      ? Math.max(
-          viewWidth - nameColumn - 12,
-          totalSeconds * MIN_PX_PER_SECOND
-        ) * zoom
-      : undefined
+  const plotWidth = isZoomed
+    ? Math.max(viewWidth - nameColumn - 12, totalSeconds * MIN_PX_PER_SECOND) *
+      zoom
+    : undefined
   const lineTop = MARKER_ROW + 4
   // biome-ignore lint/correctness/useExhaustiveDependencies: `membersKey` stands for `members` (a new array each render)
   useEffect(() => {
@@ -1549,11 +1570,10 @@ export const RotationTimeline = memo(function RotationTimeline({
       {glyphs.map((g) => (
         <Box
           key={`${g.t}${g.key}`}
+          style={{ left: pct(g.t), top: 5 + g.row * 9 }}
           sx={{
             ...glyphSx(g.halves[0], g.halves[1] ?? g.halves[0], g.color, 7, 1),
             position: 'absolute',
-            top: 5 + g.row * 9,
-            left: pct(g.t),
             ml: '-3.5px',
           }}
         />
@@ -1570,12 +1590,14 @@ export const RotationTimeline = memo(function RotationTimeline({
         segments.map((seg) => (
           <Box
             key={`${aura}${seg.start}`}
-            sx={(theme) => ({
-              position: 'absolute',
-              top: 6 + i * 7,
-              height: 5,
+            style={{
               left: pct(seg.start),
               width: span(seg.start, seg.end),
+              top: 6 + i * 7,
+            }}
+            sx={(theme) => ({
+              position: 'absolute',
+              height: 5,
               borderRadius: 999,
               bgcolor: alpha(auraColor(theme, aura), 0.85),
             })}
@@ -1586,7 +1608,8 @@ export const RotationTimeline = memo(function RotationTimeline({
   )
 
   return (
-    <TimelineContext size={size} colorOf={colorOf} tap={tap}>
+    <TimelineContext size={size} colorOf={colorOf} tap={tap} tips={tips}>
+      <SharedTip tips={tips} />
       <Box
         sx={{
           display: 'grid',
@@ -1692,7 +1715,9 @@ export const RotationTimeline = memo(function RotationTimeline({
           <Box
             ref={scrollRef}
             onScroll={measureEdges}
+            {...tips.area}
             sx={(theme) => ({
+              ...timelineSx(theme),
               overflowX: 'auto',
               overflowY: 'hidden',
               // (a pinch zooms the strip, not the page)
@@ -1812,7 +1837,7 @@ export const RotationTimeline = memo(function RotationTimeline({
                           gender={gender}
                         />
                       }
-                      tooltip={
+                      tooltip={() => (
                         <TipCard
                           title={
                             <CharacterName
@@ -1825,11 +1850,11 @@ export const RotationTimeline = memo(function RotationTimeline({
                             {
                               key: 'burst',
                               label: t('teamOpt.timeline.burst', 'Burst'),
-                              value: stepText(t, a.text),
+                              value: simStepText(t, a.text),
                             },
                           ]}
                         />
-                      }
+                      )}
                     />
                   ))}
                   {waitMarks.map((w, i) => (
@@ -1867,7 +1892,7 @@ export const RotationTimeline = memo(function RotationTimeline({
                           })
                         )
                       }
-                      tooltip={stallTip(w.characterKey, w)}
+                      tooltip={() => stallTip(w.characterKey, w)}
                       onPress={() => setPin({ frame: w.t })}
                     />
                   ))}
@@ -1907,11 +1932,13 @@ export const RotationTimeline = memo(function RotationTimeline({
                             ? `${name} · ${t('teamOpt.timeline.countedTag', 'counted')}`
                             : name
                         }
+                        style={{
+                          left: pct(m.t),
+                          maxWidth: `calc(${rotationRoom[i]}% - 4px)`,
+                        }}
                         sx={(theme) => ({
                           position: 'absolute',
-                          left: pct(m.t),
                           top: 3,
-                          maxWidth: `calc(${rotationRoom[i]}% - 4px)`,
                           height: 18,
                           px: 0.75,
                           display: 'inline-flex',
@@ -1945,9 +1972,9 @@ export const RotationTimeline = memo(function RotationTimeline({
                     <Typography
                       key={s}
                       component="span"
+                      style={{ left: pct(start + s * FPS) }}
                       sx={{
                         position: 'absolute',
-                        left: pct(start + s * FPS),
                         bottom: 4,
                         transform: s ? 'translateX(-50%)' : 'none',
                         fontSize: 11,
@@ -2021,7 +2048,10 @@ export const RotationTimeline = memo(function RotationTimeline({
                         </Box>
                       )}
                     </Box>
-                    <Box sx={{ position: 'relative', flex: 1, mr: 1.5 }}>
+                    <Box
+                      style={laneVars(theme, colorOf(theme, characterKey))}
+                      sx={{ position: 'relative', flex: 1, mr: 1.5 }}
+                    >
                       {(idle.get(characterKey) ?? []).map((gap) => (
                         <IdleRegion
                           key={`idle${gap.start}`}
@@ -2056,16 +2086,10 @@ export const RotationTimeline = memo(function RotationTimeline({
                       ))}
                       {/* the second marks, faint */}
                       {marks.map((s) => (
-                        <Box
+                        <span
                           key={s}
-                          sx={(theme) => ({
-                            position: 'absolute',
-                            top: 0,
-                            bottom: 0,
-                            left: pct(start + s * FPS),
-                            width: '1px',
-                            bgcolor: alpha(theme.palette.text.primary, 0.05),
-                          })}
+                          className="tl-second"
+                          style={{ left: pct(start + s * FPS) }}
                         />
                       ))}
                       {(stalls.get(characterKey) ?? []).map((w) => (
@@ -2073,10 +2097,9 @@ export const RotationTimeline = memo(function RotationTimeline({
                           key={`stall-${w.t}`}
                           left={pct(w.t)}
                           width={span(w.t, w.t + w.frames)}
-                          color={colorOf(theme, characterKey)}
                           energy={!!w.energy}
                           ariaLabel={`${t('teamOpt.timing.kind.wait', 'Wait')} ${seconds(w.frames)} s`}
-                          tooltip={stallTip(characterKey, w)}
+                          tooltip={() => stallTip(characterKey, w)}
                           label={
                             <>
                               {w.energy ? (
@@ -2107,11 +2130,19 @@ export const RotationTimeline = memo(function RotationTimeline({
                         </WaitRegion>
                       ))}
                       {(swaps.get(characterKey) ?? []).map((w) => (
-                        <SuspenseTooltip
+                        <div
                           key={`swap-${w.start}`}
-                          arrow
-                          disableInteractive
-                          title={
+                          role="img"
+                          className={w.waited ? 'tl-swap is-waited' : 'tl-swap'}
+                          style={
+                            {
+                              height: laneHeight - 8,
+                              left: pct(w.start - w.waited),
+                              width: `max(4px, calc(${pct(start + w.waited + w.frames)} - 1px))`,
+                              '--waited': `${(w.waited / (w.waited + w.frames)) * 100}%`,
+                            } as CSSProperties
+                          }
+                          {...tips.of(() => (
                             <Box sx={{ fontVariantNumeric: 'tabular-nums' }}>
                               <Box sx={{ fontWeight: 700 }}>
                                 {t('teamOpt.timing.swap', 'Swap')}:{' '}
@@ -2143,48 +2174,13 @@ export const RotationTimeline = memo(function RotationTimeline({
                                 </Box>
                               )}
                             </Box>
-                          }
+                          ))}
+                          aria-label={`${t('teamOpt.timing.swap', 'Swap')} ${seconds(w.start - start)} s`}
                         >
-                          <Box
-                            aria-label={`${t('teamOpt.timing.swap', 'Swap')} ${seconds(w.start - start)} s`}
-                            sx={(theme) => ({
-                              position: 'absolute',
-                              top: 4,
-                              height: laneHeight - 8,
-                              // (the wait for the swap cooldown, hatched, then the swap itself)
-                              left: pct(w.start - w.waited),
-                              width: `max(4px, calc(${pct(start + w.waited + w.frames)} - 1px))`,
-                              display: 'flex',
-                              justifyContent: 'flex-end',
-                              overflow: 'hidden',
-                              borderRadius: 1,
-                              color: 'text.secondary',
-                              background: w.waited
-                                ? `linear-gradient(90deg, transparent 0 ${(w.waited / (w.waited + w.frames)) * 100}%, ${alpha(theme.palette.text.primary, 0.14)} ${(w.waited / (w.waited + w.frames)) * 100}%), repeating-linear-gradient(135deg, ${alpha(theme.palette.text.primary, 0.12)} 0 4px, transparent 4px 8px)`
-                                : alpha(theme.palette.text.primary, 0.14),
-                              boxShadow: `inset 0 0 0 1px ${alpha(theme.palette.text.primary, 0.18)}`,
-                              zIndex: 1,
-                            })}
-                          >
-                            {/* the icon, centred on the swap itself (not its cooldown wait); hidden when it
-                            would not fit */}
-                            <Box
-                              sx={{
-                                width: `${(w.frames / (w.waited + w.frames)) * 100}%`,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                containerType: 'inline-size',
-                                '& svg': { fontSize: 10 },
-                                '@container (max-width: 11px)': {
-                                  '& svg': { display: 'none' },
-                                },
-                              }}
-                            >
-                              <SwapHorizIcon />
-                            </Box>
-                          </Box>
-                        </SuspenseTooltip>
+                          <span>
+                            <SwapHorizIcon />
+                          </span>
+                        </div>
                       ))}
                       {(blocks.get(characterKey) ?? []).map((a) => {
                         const index = a.index
@@ -2217,7 +2213,7 @@ export const RotationTimeline = memo(function RotationTimeline({
                                 ? t('teamOpt.timeline.partWait', {
                                     defaultValue: '{{state}} · wait',
                                     state:
-                                      p.during ??
+                                      (p.during && simText(p.during)) ??
                                       t('teamOpt.timing.kind.wait', 'Wait'),
                                   })
                                 : p.text
@@ -2226,10 +2222,12 @@ export const RotationTimeline = memo(function RotationTimeline({
                           : undefined
                         const own = a.wait
                           ? (rangeLabel ??
-                            a.during ??
+                            (a.during && simText(a.during)) ??
                             t('teamOpt.timing.kind.wait', 'Wait'))
                           : action
-                            ? (a.variant?.label ?? actionName(t, action))
+                            ? a.variant?.label
+                              ? simText(a.variant.label)
+                              : actionName(t, action)
                             : a.energySkill
                               ? t(
                                   'teamOpt.timing.energySkill',
@@ -2237,9 +2235,14 @@ export const RotationTimeline = memo(function RotationTimeline({
                                 )
                               : t('teamOpt.timing.entry', 'Entry (automatic)')
                         // (an action with the state it leaves its member in: named for both)
-                        const state = a.parts?.find((p) => p.during)?.during
+                        const stepText =
+                          a.text === 'Entry'
+                            ? t('teamOpt.timing.entryShort', 'Entry')
+                            : a.text
+                        const during = a.parts?.find((p) => p.during)?.during
+                        const state = during && simText(during)
                         const name = state ? `${own} · ${state}` : own
-                        const tooltip = (
+                        const tooltip = () => (
                           <Box sx={{ fontVariantNumeric: 'tabular-nums' }}>
                             <Box sx={{ fontWeight: 700 }}>
                               {name}
@@ -2252,7 +2255,7 @@ export const RotationTimeline = memo(function RotationTimeline({
                                     opacity: 0.7,
                                   }}
                                 >
-                                  {stepText(t, a.text)}
+                                  {stepText}
                                 </Box>
                               )}
                             </Box>
@@ -2334,19 +2337,18 @@ export const RotationTimeline = memo(function RotationTimeline({
                           if (index !== undefined) onSelect(index, a.start)
                         }
                         const label = a.parts
-                          ? `${stepText(t, a.text)}${state ? ` · ${state}` : ''}`
+                          ? `${stepText}${state ? ` · ${state}` : ''}`
                           : rangeLabel
                             ? 'OUT'
                             : a.during
-                              ? `${a.during} ${stepText(t, a.text)}`
-                              : stepText(t, a.text)
+                              ? `${simText(a.during)} ${stepText}`
+                              : stepText
                         const color = colorOf(theme, characterKey)
                         return (
                           <Region
                             key={`${a.start}-${a.index ?? (a.wait ? 'wait' : 'entry')}`}
                             left={pct(a.start)}
                             width={`max(3px, calc(${pct(start + a.frames)} - 1px))`}
-                            color={color}
                             label={label}
                             short={
                               label
@@ -2380,12 +2382,14 @@ export const RotationTimeline = memo(function RotationTimeline({
                                 <Box
                                   key={`out${p.start}`}
                                   aria-hidden
+                                  style={{
+                                    left: `${((p.start - a.start) / a.frames) * 100}%`,
+                                    width: `${(p.frames / a.frames) * 100}%`,
+                                  }}
                                   sx={(theme) => ({
                                     position: 'absolute',
                                     top: REGION_STRIP,
                                     bottom: 0,
-                                    left: `${((p.start - a.start) / a.frames) * 100}%`,
-                                    width: `${(p.frames / a.frames) * 100}%`,
                                     zIndex: 1,
                                     pointerEvents: 'none',
                                     containerType: 'inline-size',
@@ -2641,13 +2645,15 @@ export const RotationTimeline = memo(function RotationTimeline({
                       ([frame, d]) => (
                         <Box
                           key={`${characterKey}${frame}`}
+                          style={{
+                            left: pct(frame),
+                            height: `max(2px, ${(d / top) * 70}%)`,
+                          }}
                           sx={(theme) => ({
                             position: 'absolute',
                             bottom: 4,
-                            left: pct(frame),
                             width: '3px',
                             ml: '-1px',
-                            height: `max(2px, ${(d / top) * 70}%)`,
                             borderRadius: '2px 2px 0 0',
                             bgcolor: alpha(colorOf(theme, characterKey), 0.85),
                           })}
@@ -2677,11 +2683,11 @@ export const RotationTimeline = memo(function RotationTimeline({
                       <Box
                         key={`rot${m.t}`}
                         aria-hidden
+                        style={{ left: pct(m.t) }}
                         sx={(theme) => ({
                           position: 'absolute',
                           top: lineTop,
                           bottom: 4,
-                          left: pct(m.t),
                           borderLeft: `1px solid ${m.counted ? alpha(tokens.gold, 0.55) : alpha(theme.palette.text.primary, 0.32)}`,
                         })}
                       />
@@ -2695,11 +2701,11 @@ export const RotationTimeline = memo(function RotationTimeline({
                 />
                 {pin && (
                   <Box
+                    style={{ left: pct(pin.frame) }}
                     sx={{
                       position: 'absolute',
                       top: lineTop,
                       bottom: 4,
-                      left: pct(pin.frame),
                       width: '1px',
                       bgcolor: tokens.gold,
                       '&::before': playheadHead(tokens.gold),
@@ -2738,7 +2744,7 @@ export const RotationTimeline = memo(function RotationTimeline({
                 width: 40,
                 pointerEvents: 'none',
                 zIndex: 3,
-                opacity: edges[side] ? 1 : 0,
+                opacity: `var(--more-${side}, 0)`,
                 transition: 'opacity .16s',
                 background: `linear-gradient(to ${side}, ${alpha(theme.palette.contentDark.main, 0)}, ${theme.palette.contentDark.main})`,
               })}
@@ -3069,6 +3075,7 @@ function EnergyRow({
   const { t } = useTranslation('page_team')
   const { gender } = useDBMeta()
   const size = useContext(SizeContext)
+  const tips = useContext(SharedTipsContext)
   // (avatars only beside the lanes: its ER goes on the line above it, as the name's place is gone)
   const narrow = narrowNames(size)
   // its own band under the lane's actions: apart from them, and room under it before the next lane
@@ -3218,12 +3225,39 @@ function EnergyRow({
                     kept: Math.round(kept(a) * 10) / 10,
                   })
             const single = group.length === 1
+            const dot = wasted
+              ? gift
+                ? 5
+                : 4
+              : !lead.caught
+                ? 4
+                : size === ROOMY
+                  ? 7
+                  : 6
             return (
-              <SuspenseTooltip
+              <span
                 key={`${first.frame}-${first.source}-${first.item?.key}-${first.energy}`}
-                arrow
-                disableInteractive
-                title={
+                className={`tl-energy${lead.caught ? ' is-caught' : ''}${lead.flat ? ' is-flat' : ''}`}
+                style={
+                  {
+                    left: pct(first.frame),
+                    top: top(last.after),
+                    width: dot,
+                    height: dot,
+                    margin: `${-dot / 2}px`,
+                    opacity: wasted
+                      ? gift
+                        ? 0.55
+                        : 0.35
+                      : lead.caught
+                        ? 1
+                        : 0.7,
+                    '--of': lead.source
+                      ? colorOf(theme, lead.source)
+                      : theme.palette.text.secondary,
+                  } as CSSProperties
+                }
+                {...tips?.of(() => (
                   <TipCard
                     title={
                       single
@@ -3307,61 +3341,25 @@ function EnergyRow({
                           ]
                     }
                   />
-                }
-              >
-                <Box
-                  sx={(theme) => {
-                    const color = lead.source
-                      ? colorOf(theme, lead.source)
-                      : theme.palette.text.secondary
-                    const surface = theme.palette.contentDark.main
-                    const dot = wasted
-                      ? gift
-                        ? 5
-                        : 4
-                      : !lead.caught
-                        ? 4
-                        : size === ROOMY
-                          ? 7
-                          : 6
-                    return {
-                      position: 'absolute',
-                      left: pct(first.frame),
-                      top: top(last.after),
-                      width: dot,
-                      height: dot,
-                      ml: `${-dot / 2}px`,
-                      mt: `${-dot / 2}px`,
-                      // (flat Energy, from a weapon, set or kit: a diamond)
-                      borderRadius: lead.flat ? '1px' : '50%',
-                      ...(lead.flat && { transform: 'rotate(45deg)' }),
-                      bgcolor: lead.caught ? color : surface,
-                      boxShadow: lead.caught
-                        ? `0 0 0 1.5px ${surface}`
-                        : `inset 0 0 0 1px ${color}, 0 0 0 1px ${surface}`,
-                      opacity: wasted
-                        ? gift
-                          ? 0.55
-                          : 0.35
-                        : lead.caught
-                          ? 1
-                          : 0.7,
-                      zIndex: 1,
-                    }
-                  }}
-                />
-              </SuspenseTooltip>
+                ))}
+              />
             )
           }
         )}
         {skipped
           .filter((w) => inView(w.frame))
           .map((w) => (
-            <Tooltip
+            <span
               key={`skip${w.frame}${w.weapon}`}
-              arrow
-              disableInteractive
-              title={
+              className="tl-energy is-flat is-skipped"
+              style={
+                {
+                  left: pct(w.frame),
+                  top: top(energyAt(gauge, w.frame)),
+                  '--of': colorOf(theme, characterKey),
+                } as CSSProperties
+              }
+              {...tips?.of(() => (
                 <TipCard
                   title={energyItemName(t, { kind: 'weapon', key: w.weapon })}
                   aside={`${seconds(w.frame - start)} s`}
@@ -3380,26 +3378,8 @@ function EnergyRow({
                     'It would have given Energy here, but its cooldown had not ended.'
                   )}
                 />
-              }
-            >
-              <Box
-                sx={(theme) => ({
-                  position: 'absolute',
-                  left: pct(w.frame),
-                  top: top(energyAt(gauge, w.frame)),
-                  width: 6,
-                  height: 6,
-                  ml: '-3px',
-                  mt: '-3px',
-                  borderRadius: '1px',
-                  transform: 'rotate(45deg)',
-                  border: `1px dashed ${colorOf(theme, characterKey)}`,
-                  bgcolor: theme.palette.contentDark.main,
-                  opacity: 0.8,
-                  zIndex: 1,
-                })}
-              />
-            </Tooltip>
+              ))}
+            />
           ))}
         {gauge.casts
           .filter((c) => inView(c.frame))
@@ -3409,11 +3389,15 @@ function EnergyRow({
             const lacking = short && never.includes(c.frame)
             const color = short ? 'error.main' : undefined
             return (
-              <Tooltip
+              <span
                 key={c.frame}
-                arrow
-                disableInteractive
-                title={
+                className={short ? 'tl-cast is-short' : 'tl-cast'}
+                style={{
+                  left: pct(c.frame),
+                  top: band.top,
+                  height: band.height,
+                }}
+                {...tips?.of(() => (
                   <TipCard
                     title={t('teamOpt.timeline.burst', 'Burst')}
                     aside={`${seconds(c.frame - start)} s`}
@@ -3439,41 +3423,12 @@ function EnergyRow({
                           : undefined
                     }
                   />
-                }
+                ))}
               >
-                <Box
-                  component="span"
-                  sx={{
-                    position: 'absolute',
-                    left: pct(c.frame),
-                    top: band.top,
-                    height: band.height,
-                    width: 10,
-                    ml: '-5px',
-                    zIndex: 1,
-                  }}
-                >
-                  <Box
-                    component="span"
-                    sx={{
-                      position: 'absolute',
-                      right: 7,
-                      top: 1,
-                      px: 0.375,
-                      borderRadius: 0.75,
-                      fontSize: 9.5,
-                      fontWeight: 700,
-                      lineHeight: '13px',
-                      whiteSpace: 'nowrap',
-                      ...numSx,
-                      color: color ?? 'text.secondary',
-                      bgcolor: alpha(theme.palette.contentDark.main, 0.85),
-                    }}
-                  >
-                    {energyFigure(c.energy)}/{c.cost}
-                  </Box>
-                </Box>
-              </Tooltip>
+                <span>
+                  {energyFigure(c.energy)}/{c.cost}
+                </span>
+              </span>
             )
           })}
       </Box>
@@ -3891,15 +3846,22 @@ const valueSx = {
 
 /** What a track's name and states are, from its sheet */
 /** What a track's name and states are, from its sheet (`internal`: its sheet does not show it) */
-function trackInfo(track: TimelineTrack, teamData: TeamData | undefined) {
-  if (track.resource)
+function trackInfo(
+  track: TimelineTrack,
+  teamData: TeamData | undefined,
+  simText: (message: string) => string = (message) => message
+) {
+  if (track.resource) {
+    const name = simText(track.resource.name)
+    const about = track.resource.about && simText(track.resource.about)
     return {
-      label: track.resource.name as ReactNode,
-      title: track.resource.about,
-      condition: track.resource.name,
-      source: track.resource.about,
+      label: name as ReactNode,
+      title: about,
+      condition: name,
+      source: about,
       internal: false,
     }
+  }
   const fallback = track.path[track.path.length - 1] as ReactNode
   if (!teamData) return { label: fallback, internal: false }
   const info = describeTimed(
@@ -3943,7 +3905,11 @@ function trackInfo(track: TimelineTrack, teamData: TeamData | undefined) {
 }
 type TrackInfo = ReturnType<typeof trackInfo>
 function useTrackInfo(track: TimelineTrack, teamData: TeamData | undefined) {
-  return useMemo(() => trackInfo(track, teamData), [track, teamData])
+  const simText = useSimText()
+  return useMemo(
+    () => trackInfo(track, teamData, simText),
+    [track, teamData, simText]
+  )
 }
 const stateName = (info: TrackInfo, value: string): ReactNode =>
   info.states?.find((s: { value: string }) => s.value === value)?.name ||
@@ -4032,12 +3998,14 @@ function TrackGroup({
             track.segments.map((seg) => (
               <Box
                 key={`${track.key}${seg.start}`}
-                sx={(theme) => ({
-                  position: 'absolute',
-                  top: 5 + i * 5,
-                  height: 3,
+                style={{
                   left: pct(seg.start),
                   width: span(seg.start, seg.end),
+                  top: 5 + i * 5,
+                }}
+                sx={(theme) => ({
+                  position: 'absolute',
+                  height: 3,
                   borderRadius: 999,
                   bgcolor: alpha(tint(theme, track), 0.7),
                 })}
@@ -4168,12 +4136,14 @@ function TrackRow({
         track.kind === 'steps' ? (
           <Box
             key={seg.start}
-            sx={(theme) => ({
-              position: 'absolute',
-              bottom: 2,
+            style={{
               left: pct(seg.start),
               width: span(seg.start, seg.end),
               height: 2 + (TRACK - 4) * (+seg.value / track.max),
+            }}
+            sx={(theme) => ({
+              position: 'absolute',
+              bottom: 2,
               background: alpha(tint(theme), 0.2), // juanlab: piatto
               borderTop: `1.5px solid ${alpha(tint(theme), 0.95)}`,
               containerType: 'inline-size',
@@ -4203,12 +4173,11 @@ function TrackRow({
         ) : (
           <Box
             key={seg.start}
+            style={{ left: pct(seg.start), width: span(seg.start, seg.end) }}
             sx={(theme) => ({
               position: 'absolute',
               top: TRACK / 2 - 2,
               height: 4,
-              left: pct(seg.start),
-              width: span(seg.start, seg.end),
               borderRadius: 999,
               bgcolor: alpha(tint(theme), track.constant ? 0.3 : 0.75),
             })}
@@ -4307,6 +4276,7 @@ function AuraValue({
   pin: TimelinePin | undefined
   sim: SimulationResult
 }) {
+  const { t } = useTranslation('page_team')
   const frame = useMoment(store)?.frame ?? pin?.frame
   if (frame === undefined) return null
   const auras = aurasAt(sim, frame)
@@ -4320,7 +4290,7 @@ function AuraValue({
             sx={(theme) => ({ color: auraColor(theme, aura) })}
           >
             {i ? ' ' : ''}
-            {AURA_NAME[aura]}
+            {t(`teamOpt.timeline.aura.${aura}`, AURA_NAME[aura])}
           </Box>
         ))
       ) : (
@@ -4557,6 +4527,7 @@ function Readout({
 }) {
   const colorOf = useLaneColor()
   const { t } = useTranslation('page_team')
+  const hitLabel = useHitLabel(teamData)
   const pointed = useMoment(store)
   const stretch = useStretch(stretchStore)
   const moment = pointed ?? (pin ? { frame: pin.frame } : undefined)
@@ -4734,11 +4705,7 @@ function Readout({
                   hitColor(theme, teamData?.[hit.characterKey]?.target, hit),
               }}
             >
-              <HitLabel
-                label={hit.label}
-                data={teamData?.[hit.characterKey]?.target}
-                path={hit.path}
-              />
+              {hitLabel(hit)}
             </Typography>
             <ReactionTag hit={hit} />
           </Box>
@@ -4804,11 +4771,11 @@ function StretchBand({
   // (an edge caught on a rotation's line: drawn firmly on it, the catch seen)
   const edge = (frame: number, snap: boolean | undefined) => (
     <Box
+      style={{ left: `${at(frame)}%` }}
       sx={{
         position: 'absolute',
         top,
         bottom: 4,
-        left: `${at(frame)}%`,
         width: snap ? '2px' : '1px',
         transform: 'translateX(-50%)',
         bgcolor: snap ? tokens.gold : alpha(tokens.gold, 0.75),
@@ -4818,12 +4785,14 @@ function StretchBand({
   return (
     <Box aria-hidden>
       <Box
+        style={{
+          left: `${left}%`,
+          width: `max(1px, ${at(stretch.to) - left}%)`,
+        }}
         sx={{
           position: 'absolute',
           top,
           bottom: 4,
-          left: `${left}%`,
-          width: `max(1px, ${at(stretch.to) - left}%)`,
           bgcolor: alpha(tokens.gold, 0.1),
         }}
       />
@@ -5099,6 +5068,7 @@ function MomentPanel({
 }) {
   const colorOf = useLaneColor()
   const { t } = useTranslation('page_team')
+  const hitLabel = useHitLabel(teamData)
   const { gender } = useDBMeta()
   const onField = hit?.onField ?? onFieldAt(sim, frame)
   const auras = aurasAt(sim, frame)
@@ -5159,15 +5129,8 @@ function MomentPanel({
             }}
           >
             <MemberAvatar characterKey={hit.characterKey} size={22} />
-            <Typography
-              noWrap
-              sx={{ fontSize: 13.5, fontWeight: 650, minWidth: 0 }}
-            >
-              <HitLabel
-                label={hit.label}
-                data={teamData?.[hit.characterKey]?.target}
-                path={hit.path}
-              />
+            <Typography noWrap sx={{ fontSize: 13.5, fontWeight: 650 }}>
+              {hitLabel(hit)}
             </Typography>
             <ReactionTag hit={hit} />
             {d !== undefined && (
@@ -5495,9 +5458,9 @@ function Meter({
         })}
       >
         <Box
+          style={{ width: `${(value / track.max) * 100}%` }}
           sx={(theme) => ({
             height: '100%',
-            width: `${(value / track.max) * 100}%`,
             borderRadius: 999,
             bgcolor: characterKey ? colorOf(theme, characterKey) : tokens.gold,
             transition: `width .18s ${tokens.ease}`,

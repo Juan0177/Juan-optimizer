@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "Augm. des DGT d’attaque normale de flambécane",
+  "flameCharged_dmgInc": "Augm. des DGT d’attaque chargée de flambécane",
+  "flameBurst_dmgInc": "Augm. des DGT d’attaque chargée de flambécane",
+  "burstCond": "Ferveur guerrière consommée",
+  "a4Cond": "Temps écoulé depuis le déchaînement",
+  "c1Cond": "Après avoir obtenu de la ferveur guerrière",
+  "c2RingCond": "En forme anneau de rayonnement brûlant",
+  "c2FlameCond": "En forme flambécane",
+  "flamestriderDmg": "DGT de flambécane",
+  "c2Exception": "La réduction de DÉF de l’ennemi ne s’applique pas aux coups de la flambécane ni du déchaînement avant C6"
+}

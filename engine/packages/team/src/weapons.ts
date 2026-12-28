@@ -286,6 +286,7 @@ export const energyWeaponKeys: readonly WeaponKey[] = [
   'TheDockhandsAssistant',
   'WhitelakeFrostfeather',
   'AdeptalMelody',
+  'GeoContract',
 ]
 export const isEnergyWeapon = (weaponKey: WeaponKey) =>
   energyWeaponKeys.includes(weaponKey)

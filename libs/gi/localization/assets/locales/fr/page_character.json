@@ -2,83 +2,280 @@
   "addNew": "Ajouter un personnage",
   "tabs": {
     "overview": "Vue d'ensemble",
-    "talent": "Talents",
+    "talent": "Aptitudes",
     "optimize": "Optimiser",
-    "theorycraft": "Theorycraft"
+    "theorycraft": "Theorycraft",
+    "upopt": "Améliorer"
   },
   "formulas": "Formules",
+  "allFormulas": "Toutes les formules",
   "calculations": "Calculs",
   "selectCharacter": "Sélectionner un personnage",
   "removeCharacter": "Êtes-vous sûr de vouloir supprimer {{value}} ?",
-  "delete": "Supprimer un caractère",
+  "delete": "Supprimer le personnage",
   "teammates": "Coéquipiers",
+  "showingNum_one": "<1>{{count}}</1> personnage affiché sur {{value}}",
+  "showingNum_other": "<1>{{count}}</1> personnages affichés sur {{value}}",
+  "showingNum_many": "<1>{{count}}</1> personnages affichés sur {{value}}",
   "hitmode": {
-    "hit": "Non-CRIT Hit DMG",
-    "avgHit": "Avg. DMG",
-    "critHit": "CRIT Hit DMG"
+    "hit": "DGT des coups non CRIT",
+    "avgHit": "DGT moyens",
+    "critHit": "DGT des coups CRIT",
+    "global": "Suivre le réglage global"
   },
+  "noReaction": "Aucune réaction",
   "tabEquip": {
-    "swapWeapon": "Échange d'armes",
-    "swapArt": "Échanger un artefact",
-    "compare": "Comparaison avec la construction actuelle",
-    "unequipArts": "Déséquiper tous les artefacts"
+    "swapWeapon": "Changer d’arme",
+    "swapArt": "Changer d’artéfact",
+    "compare": "Comparer au build actuel",
+    "unequipArts": "Retirer tous les artéfacts",
+    "change": "Changer"
   },
   "characterName": "Nom du personnage",
+  "picker": {
+    "search": "Rechercher par nom, nation, élément ou arme",
+    "shortSearch": "Nom, élément ou arme",
+    "clearSearch": "Effacer la recherche",
+    "element": "Élément",
+    "nation": "Nation",
+    "allNations": "Toutes les nations",
+    "release": "Version de sortie",
+    "newest": "Plus récents d’abord",
+    "oldest": "Plus anciens d’abord",
+    "nations": {
+      "mondstadt": "Mondstadt",
+      "liyue": "Liyue",
+      "inazuma": "Inazuma",
+      "sumeru": "Sumeru",
+      "fontaine": "Fontaine",
+      "natlan": "Natlan",
+      "snezhnaya": "Snezhnaya",
+      "khaenriah": "Khaenri’ah",
+      "nodKrai": "Nod-Krai",
+      "other": "Autre"
+    },
+    "favorite": "Mettre {{name}} en favori",
+    "favorites": "Favoris",
+    "rarity": "{{count}} étoiles",
+    "clear": "Effacer les filtres",
+    "added": "Déjà ajouté",
+    "noResults": "Aucun personnage trouvé",
+    "reset": "Effacer la recherche et les filtres",
+    "selectTeam": "Sélectionner des personnages",
+    "pickTeam": "Choisir l’équipe",
+    "count_one": "{{count}} personnage",
+    "count_other": "{{count}} personnages",
+    "count_many": "{{count}} personnages"
+  },
   "teammate": "Coéquipier {{count}}",
-  "noReaction": "Aucune réaction",
   "multiTarget": {
-    "title": "Configuration de la cible d'optimisation multiple",
+    "title": "Configuration des cibles multi-optimisation",
+    "info1": "Remarque : vous trouverez des cibles multi-optimisation créées par la communauté dans le <1>guide de multi-optimisation de KQM</1>, mais leur validité ne peut pas être garantie.",
+    "info2": "C’est à vous de vérifier que la configuration correspond bien à votre cas.",
     "addNewTarget": "Ajouter une cible",
-    "addNewMTarget": "Créer un Multi-Opt",
-    "info1": "Remarque : les cibles de multi-optimisation créées par la communauté peuvent être trouvées dans le <1>KQM's Multi-Optimization Guide</1>, mais la validité de ces configurations ne peut pas être garantie.",
-    "info2": "Il est de la responsabilité de l'utilisateur de s'assurer que les configurations représentent bien son cas d'utilisation.",
+    "addNewMTarget": "Créer une multi-optimisation",
     "description": "Description",
-    "duplicate": "Duplicata",
-    "target_one": "<0>{{count}}</0> Cible",
-    "target_other": "Ajouter une cible"
+    "duplicate": "Dupliquer",
+    "target_one": "<0>{{count}}</0> cible",
+    "target_other": "<0>{{count}}</0> cibles",
+    "target_many": "<0>{{count}}</0> cibles"
   },
   "addStats": {
-    "title": "Configuration de l'ennemi + statistiques bonus",
-    "info": "Vous pouvez utiliser ces champs pour ajouter des buffs/débuffs qui ne sont pas directement pris en charge dans Stellar Optimizer, comme les buffs de nourriture, les cartes Abyss ou Superconduct. Veuillez vous référer au <1>Genshin Impact Wiki</1> pour les valeurs spécifiques.",
-    "label": "Nouvelle Stat Bonus"
+    "title": "Configuration de l’ennemi + stats bonus",
+    "info": "Ces champs servent à ajouter des buffs et affaiblissements que Stellar Optimizer ne gère pas directement, comme les buffs de nourriture, les effets des Abysses ou Supraconduction. Consultez le <1>Genshin Impact Wiki</1> pour les valeurs.",
+    "label": "Nouvelle stat bonus",
+    "main": "Stats principales",
+    "other": "Autres stats",
+    "misc": "Stats diverses",
+    "special": "<0>Spécialité :</0> "
   },
   "tabTheorycraft": {
-    "substatType": {
-      "min": "Jet minimal de substat",
-      "max": "Jet de substat Max",
-      "mid": "Jet médian de substat"
-    },
-    "maxTotalRolls": "Une construction \"valide\" ne peut avoir qu'un maximum de 45 rouleaux.",
-    "maxRolls": "Ce substat peut avoir un maximum de 30 rouleaux.",
-    "maxRollsMain": "Parce qu'au moins une stat principale a le même attribut, cette sous-stat peut avoir un maximum de {{valeur}} rouleaux.",
-    "distribute": "Distribuer",
+    "distribute": "Répartir",
     "compareToggle": {
-      "equipped": "Comparé avec équipé"
+      "equipped": "Comparé à l’équipement porté"
     },
     "copyDialog": {
-      "title": "Copier les données des armes et artefacts équipés ?"
+      "title": "Copier les données de l’arme et des artéfacts équipés ?"
     },
     "kqmsDialog": {
       "kqmsBtn": "Utiliser KQMS",
-      "title": "Utiliser KQMS?"
+      "title": "Utiliser KQMS ?"
     },
     "gcsimDialog": {
       "title": "Export gcsim",
-      "copied": "Copier la config gcsim dans le press-papier."
+      "content": "Importez ce build dans <2>gcsim</2> en copiant le code ci-dessous.",
+      "copied": "Config gcsim copiée dans le presse-papiers.",
+      "copiedShort": "Copié",
+      "copy": "Copier"
+    },
+    "all": {
+      "rolls": "Tous les jets",
+      "max": "Tout au max"
     },
     "substat": {
       "max": "Max"
     },
-    "optAlert": {
-      "feasibilty": "Il peut y avoir des substats supplémentaires qui devraient être distribuées aux statistiques sans scaling pour garantir que la solution est réalisable."
+    "substatType": {
+      "min": "Jets de substat min",
+      "max": "Jets de substat max",
+      "mid": "Jets de substat moyens"
     },
-    "noDistributionAlert": "Aucune répartition ne respecte les filtres de stats : sous-stats conservées",
-    "noDistributionTip": "Abaissez les filtres de stats ou répartissez plus de jets"
+    "maxTotalRolls": "Le build actuel peut avoir au maximum <strong>{{value}}</strong> jets.",
+    "maxRolls": "Cette substat peut avoir au maximum 30 jets.",
+    "maxRollsMain": "Comme au moins une stat principale est la même, cette substat peut avoir au maximum {{value}} jets.",
+    "feasibilityAlert": "La répartition actuelle des substats demande au moins <strong>{{minSubLines}}</strong> lignes de substats. Il faut attribuer <strong>{{minOtherRolls}}</strong> jets à d’autres substats pour que cette solution soit réalisable.",
+    "noDistributionAlert": "Aucune répartition ne respecte les filtres de stats : substats conservées",
+    "noDistributionTip": "Abaissez les filtres de stats ou répartissez plus de jets",
+    "optAlert": {
+      "feasibilty": "Il peut rester des substats à répartir sur des stats sans effet pour que la solution soit réalisable."
+    },
+    "whatIf": "Une copie hypothétique d’un build : changez ce que vous voulez, rien n’est équipé.",
+    "back": "Retour à {{name}}",
+    "equipped": "Équipé",
+    "distTitle": "Meilleure répartition des jets",
+    "distInfo": "Trouve la meilleure façon de dépenser des jets de substats supplémentaires sur ce build pour la cible d’optimisation, dans les contraintes et la limite de jets de chaque substat, puis les ajoute aux substats.",
+    "distRolls": "jets supplémentaires",
+    "cancel": "Annuler",
+    "distUsed": "Environ {{used}} des {{max}} jets que contiennent ces artéfacts sont utilisés",
+    "fineTune": "Curseurs et limites",
+    "fineTuneHint": "Curseurs, ligne de toutes les substats et limite de jets de chaque substat (ce que « Meilleure répartition des jets » peut ajouter)",
+    "columnTotal": "Total",
+    "columnRolls": "Jets",
+    "directStatsWhatIf": "Totaux de stats saisis ou lus depuis Enka : rien n’est équipé.",
+    "distributed_one": "{{count}} jet réparti",
+    "distributed_other": "{{count}} jets répartis",
+    "distributed_many": "{{count}} jets répartis",
+    "kqmsDone": "Substats réglées selon les standards KQM",
+    "kqmsLeft_other": "2 jets de chaque. Répartir place les {{count}} autres.",
+    "kqmsLeft_many": "2 jets de chaque. Répartir place les {{count}} autres.",
+    "kqmsLeft_one": "2 jets de chaque. Répartir place les {{count}} autres.",
+    "oneRoll": "Un jet : {{value}}.",
+    "rollsGoTo": "Les jets vont à",
+    "rollsHeld": "Ces artéfacts contiennent jusqu’à {{value}} jets",
+    "rollsOf": "Jets de {{stat}}",
+    "rollsUsed": "{{rolls}} jets · RV {{rv}}%",
+    "substats": "Substats",
+    "substatsInfo": "Le total des substats des cinq artéfacts. Saisissez un total, ou ajoutez et retirez des jets.",
+    "tried": "{{tried}} répartitions essayées en {{seconds}} s",
+    "trying": "Essai des répartitions…"
   },
   "tabTeambuff": {
     "team_reso": "Résonance de l'équipe",
-    "resonance_tip": "Le groupe doit être composé de 4 personnages pour que la résonance élémentaire prenne effet."
+    "resonance_tip": "L’équipe doit compter 4 personnages pour que la résonance élémentaire prenne effet."
   },
-  "showingNum_one": "Afficher <1>{{count}}</1> sur {{value}} Caractère",
-  "showingNum_other": "Formules"
+  "charContentModal": {
+    "allTeams_other": "Afficher les {{count}} équipes",
+    "allTeams_many": "Afficher les {{count}} équipes",
+    "allTeams_one": "Afficher les {{count}} équipes",
+    "buildNoTeams": "Utilisé par aucune équipe",
+    "buildTeams_one": "Utilisé par {{count}} équipe",
+    "buildTeams_other": "Utilisé par {{count}} équipes",
+    "buildTeams_many": "Utilisé par {{count}} équipes",
+    "builds": "Builds enregistrés",
+    "duplicate": "Dupliquer",
+    "equipBuild": "Équiper ce build",
+    "loadoutDelete": "Supprimer ce loadout ?",
+    "loadoutDeleteTeams_one": "Une équipe l’utilise, {{names}} : le personnage quitte cette équipe.",
+    "loadoutDeleteTeams_other": "{{count}} équipes l’utilisent ({{names}}) : le personnage les quitte.",
+    "loadoutDeleteTeams_many": "{{count}} équipes l’utilisent ({{names}}) : le personnage les quitte.",
+    "loadoutDeleted": "Loadout supprimé",
+    "loadoutTeam": "Nouvelle équipe avec celui-ci",
+    "loadouts": "Loadouts",
+    "newTeam": "Nouvelle équipe",
+    "noTeams": "Dans aucune équipe pour l’instant. Une équipe joue sa rotation et trouve le meilleur build pour elle.",
+    "rename": "Renommer",
+    "teams": "Équipes"
+  },
+  "empty": {
+    "title": "Aucun personnage pour l’instant",
+    "description": "Importez-les depuis la vitrine de personnages de votre profil en jeu grâce à votre UID, ou ajoutez-les à la main et réglez leur niveau, aptitudes, constellation et équipement. Les personnages ajoutés ici peuvent être utilisés dans toutes les équipes.",
+    "add": "Ajouter à la main",
+    "noMatches": "Aucun personnage correspondant"
+  },
+  "multiSelect": {
+    "remove": "Retirer {{name}} de l’emplacement {{slot}}",
+    "first": "L’emplacement 1 commence déployé.",
+    "full": "Retirez un choix pour le remplacer.",
+    "count_one": "{{count}} personnage choisi sur 4",
+    "count_other": "{{count}} personnage choisi sur 4",
+    "count_many": "{{count}} personnage choisi sur 4",
+    "done": "Terminé"
+  },
+  "header": {
+    "add": "Ajouter un personnage"
+  },
+  "constellations": {
+    "title": "Constellations",
+    "level": "C{{level}} sur {{max}}",
+    "setLevel": "Niveau de constellation",
+    "active": "Activée",
+    "locked": "Verrouillée",
+    "tc": "Theorycraft"
+  },
+  "card": {
+    "favorite": "Ajouter aux favoris",
+    "level": "Niv.",
+    "noArtifacts": "Aucun artéfact",
+    "noSet": "Aucun effet de set",
+    "unfavorite": "Retirer des favoris"
+  },
+  "customTargets": {
+    "about": "Plusieurs coups, chacun avec son poids, optimisés comme une seule valeur. Pour les DGT d’une rotation entière, utilisez plutôt la rotation de l’équipe comme cible.",
+    "addHit": "Ajouter un coup",
+    "bonusFor": "Stats bonus pour ce coup seulement",
+    "bonusStats_one": "{{count}} stat bonus",
+    "bonusStats_other": "{{count}} stats bonus",
+    "bonusStats_many": "{{count}} stats bonus",
+    "changeHit": "Changer le coup",
+    "copied": "Copié",
+    "copy": "Copier en texte, pour partager ou importer",
+    "copyName": "{{name}} (copie)",
+    "delete": "Supprimer",
+    "deleted": "« {{name}} » supprimée",
+    "dmg": "DGT",
+    "edit": "Modifier la cible",
+    "gone": "N’est pas un coup de ce personnage",
+    "hitRemoved": "Coup retiré",
+    "hitsTitle": "Coups",
+    "hits_one": "{{count}} coup",
+    "hits_other": "{{count}} coups",
+    "hits_many": "{{count}} coups",
+    "import": "Importer",
+    "infusion": "Infusion",
+    "moveDown": "Descendre",
+    "moveUp": "Monter",
+    "name": "Nom",
+    "new": "Nouvelle cible",
+    "noHits": "Aucun coup pour l’instant",
+    "notCopied": "Impossible de copier dans le presse-papiers",
+    "note": "Note",
+    "pastedHere": "Cela ressemble au texte d’une cible : fermez celle-ci, puis utilisez Importer.",
+    "reaction": "Réaction",
+    "removeHit": "Retirer ce coup",
+    "times": "Fois",
+    "total": "Total"
+  },
+  "deleteAsk": {
+    "detail_one": "Quitte l’équipe dont il fait partie, avec ses loadouts. Son arme et ses artéfacts restent dans votre inventaire.",
+    "detail_other": "Quitte les {{count}} équipes dont il fait partie, avec ses loadouts. Son arme et ses artéfacts restent dans votre inventaire.",
+    "detail_many": "Quitte les {{count}} équipes dont il fait partie, avec ses loadouts. Son arme et ses artéfacts restent dans votre inventaire.",
+    "done": "{{name}} supprimé",
+    "title": "Supprimer {{name}} ?"
+  },
+  "gearTitle": "Équipement",
+  "statsTitle": "Stats",
+  "talents": {
+    "title": "Aptitudes"
+  },
+  "toolbar": {
+    "search": "Rechercher un personnage"
+  },
+  "unequipArtifacts": "Retirer les artéfacts",
+  "unequipArtifactsDone_one": "{{count}} artéfact retiré",
+  "unequipArtifactsDone_other": "{{count}} artéfacts retirés",
+  "unequipArtifactsDone_many": "{{count}} artéfacts retirés",
+  "unequipArtifactsTip": "Remet dans l’inventaire tous les artéfacts que porte ce personnage, comme pour équiper une autre équipe. L’arme reste : un personnage en porte toujours une.",
+  "bonusStats": {
+    "info": "Pour les buffs absents des données du jeu, comme la nourriture ou une bénédiction des Profondeurs : leurs valeurs sont sur le <2>Genshin Impact Wiki</2>. Ils comptent sur les pages de ce personnage et dans l’Optimisation d’équipe."
+  }
 }

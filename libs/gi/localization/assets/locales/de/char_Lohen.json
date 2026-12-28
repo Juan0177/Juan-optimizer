@@ -1,0 +1,10 @@
+{
+  "willConsumed": "<strong>Siegeswille</strong> verbraucht",
+  "a4Cond": "Nachdem ein Teammitglied in der Nähe im Zustand <strong>Geniestreich</strong> eine <cryo>Kryo-Reaktion</cryo> ausgelöst hat",
+  "a0Cond": "„Gute Laune“ aktiv",
+  "lockBuffCond": "<strong>Siegeswille</strong> bei 50% oder mehr nach der besonderen Elementarfähigkeit oder der Spezialfähigkeit",
+  "c1Text": "Höhere Obergrenze für <strong>Siegeswille</strong>",
+  "c2Cond": "„Klinge der Gerechten“ ausgelöst",
+  "etch_critDMG_": "KSCH von „Bis ins Mark“",
+  "c6Cond": "Zustand <strong>Geniestreich</strong> aktiv beim Anwenden der Spezialfähigkeit"
+}

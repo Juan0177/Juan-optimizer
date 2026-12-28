@@ -293,20 +293,25 @@ describe('Zhongli kit', () => {
   /** Frames of the hits with a given label */
 
   it('replaces the newest stele at the maximum, and steles do not resonate with each other', () => {
-    // (Enlightened C1: a second Skill charge, so the second E does not wait)
     const sim = playOnce('Zhongli E W1 E W1 E W4', ['Zhongli'], 1)
-    expect(hitFrames(sim, 'Stone Stele')).toEqual([24, 107, 286])
-    // one tick per standing stele: the first (24) keeps ticking, the second (107) was replaced
+    expect(hitFrames(sim, 'Stone Stele')).toEqual([24, 286, 548])
+    // one tick per standing stele: the first (24) keeps ticking, the second (286) was replaced
     expect(hitFrames(sim, 'Stone Stele (tick)')).toEqual([
-      144, 227, 264, 384, 406, 504,
+      144, 264, 384, 406, 504, 526, 624, 668, 744,
     ])
     expect(hitFrames(sim, 'Stone Stele (resonance)')).toEqual([])
   })
 
-  describe('Enlightened (7.4 beta text and game files; Zhongli alone has Accord)', () => {
+  describe('Enlightened (7.4 beta text and game files), with Yelan for Accord', () => {
+    const accord: CharacterKey[] = ['Zhongli', 'Yelan']
+
     it('a stele’s resonance plays Empyrean Resonance 0.1 s later (0U, no ICD), at most once every 1.8 s, and its 6 s RES shred', () => {
-      const sim = playOnce('Zhongli E W1 E W1 E W4', ['Zhongli'], 1)
-      expect(hitFrames(sim, 'Empyrean Resonance')).toEqual([150, 270, 390, 510])
+      const sim = playOnce('Zhongli E W1 E W3', accord, 1)
+      expect(hitFrames(sim, 'Empyrean Resonance')).toEqual([150, 270, 390])
+      // (alone he has no Accord)
+      expect(
+        hitFrames(playOnce('Zhongli E W5', ['Zhongli'], 1), 'Empyrean Resonance')
+      ).toEqual([])
       const hit = sim.hits.find((h) => h.label === 'Empyrean Resonance')!
       expect([hit.applies ?? false, hit.icd]).toEqual([false, 'none'])
       const shred = sim.buffWindows.filter(
@@ -317,36 +322,70 @@ describe('Zhongli kit', () => {
 
     it('Empyrean Resonance’s cooldown is each active character’s own', () => {
       const sim = playOnce(
-        'Zhongli E W1 E W1 -> Bennett N1 W4',
-        ['Zhongli', 'Bennett'],
+        'Zhongli E W1 E W90f -> Bennett N1 W3',
+        [...accord, 'Bennett'],
         1
       )
-      // ticks at 144 (Zhongli active), 227 (Bennett), 264 (Bennett, on cooldown), 347, 384...
+      // ticks at 144, 264, 384 (Zhongli active), 406 (Bennett), 504 (Bennett, on cooldown), 526
       const n1 = sim.actions.at(-1)!.start
-      expect(n1).toBeGreaterThan(144)
-      expect(n1).toBeLessThan(227)
-      expect(hitFrames(sim, 'Empyrean Resonance').slice(0, 3)).toEqual([
-        150, 233, 353,
+      expect(n1).toBeGreaterThan(384)
+      expect(n1).toBeLessThan(406)
+      expect(hitFrames(sim, 'Empyrean Resonance').slice(0, 5)).toEqual([
+        150, 270, 390, 412, 532,
       ])
     })
 
-    it('C1: 130% with two steles standing', () => {
+    it('Planet Befall leaves a stele as it lands (C2: two), within the most he can have', () => {
+      const steles = (text: string, members: CharacterKey[], cons: number) =>
+        hitFrames(play(text, members, { cons }), 'Stone Stele')
+      expect(steles('Zhongli Q W1', accord, 0)).toEqual([101])
+      expect(steles('Zhongli Q W1', accord, 2)).toEqual([101, 101])
+      expect(steles('Zhongli Q W1', ['Zhongli', 'Bennett'], 2)).toEqual([])
+      const ticks = (cons: number) =>
+        hitFrames(
+          play('Zhongli E Q W2', accord, { cons }),
+          'Stone Stele (tick)'
+        )
+      // the Skill's stele (24) goes as the Burst's (38 + 101) comes; C1: both stand
+      expect(ticks(0)).toEqual([259])
+      expect(ticks(1)).toEqual([144, 259, 264])
+    })
+
+    it('C1: 139% with two steles standing', () => {
       const c1 = (cons: number) =>
-        play('Zhongli E W1 E W4', ['Zhongli'], { cons })
+        play('Zhongli E Q W4', accord, { cons })
           .hits.filter((h) => h.label === 'Empyrean Resonance')
           .map(
             (h) =>
               h.states?.find((s) => s.path[1] === 'c1TwoSteles')?.value ?? ''
           )
-      // (C0: one stele; C1: the second stands from 107, before the first resonance at 144)
-      expect(c1(0)).toEqual(['', '', ''])
-      expect(c1(1)).toEqual(['on', 'on'])
+      // (C0: one stele; C1: the Burst's stands from 139, before the first resonance at 144)
+      expect(c1(0)).toEqual(['', ''])
+      expect(c1(1)).toEqual(['on', 'on', 'on'])
+    })
+
+    it('Lithic Unity lasts as long as a stele stands, from after its first hit', () => {
+      const unity = (members: CharacterKey[]) =>
+        play('Zhongli E W1', members)
+          .buffWindows.filter((w) => w.path.join('.') === 'Zhongli.lithicUnity')
+          .map((w) => [w.start, w.end])
+      expect(unity(accord)).toEqual([[25, 25 + 1860]])
+      expect(unity(['Zhongli', 'Bennett'])).toEqual([])
+    })
+
+    it('a held Skill always leaves a stele, the newest replaced at the most he can have', () => {
+      const sim = play('Zhongli E W5 hE W3', ['Zhongli'])
+      const hold = sim.actions.find((a) => a.text === 'hE')!.start
+      expect(hitFrames(sim, 'Stone Stele')).toEqual([24, hold + 48])
+      expect(
+        hitFrames(sim, 'Stone Stele (tick)').filter((t) => t > hold + 48)
+      ).toEqual([hold + 168])
     })
 
     it('C6: a resonance gives Splendorous Heavens (once every 3.8 s), spent by the active character’s next hit', () => {
       const sim = play(
         'Zhongli E -> Bennett W3 N1 W5 N1 W1',
-        ['Zhongli', 'Bennett'],
+        [...accord, 'Bennett'],
         {
           cons: { Zhongli: 6 },
         }
@@ -363,7 +402,7 @@ describe('Zhongli kit', () => {
     })
 
     it('C6: Splendorous Heavens stays with a character who leaves the field, and Zhongli’s own steles spend his', () => {
-      const members: CharacterKey[] = ['Zhongli', 'Fischl', 'Bennett']
+      const members: CharacterKey[] = [...accord, 'Fischl', 'Bennett']
       const spears = (text: string) => {
         const sim = play(text, members, { cons: { Zhongli: 6 } })
         return { sim, at: hitFrames(sim, 'Splendorous Heavens (C6)') }
@@ -494,8 +533,8 @@ describe('Zibai Kit', () => {
 
 describe("Zhongli's Jade Shield shred", () => {
   /** Each of Zhongli's attacks (path) with the shred's state on it */
-  const shredded = (text: string, cons: number) =>
-    rotationAttacks(play(text, ['Zhongli', 'Bennett'], { cons })).Zhongli!.map(
+  const shredded = (text: string, cons: number, partner: CharacterKey) =>
+    rotationAttacks(play(text, ['Zhongli', partner], { cons })).Zhongli!.map(
       (a) => [
         a.path.join('.'),
         a.states?.find((s) => s.path.join('.') === 'Zhongli.skill')?.value ??
@@ -504,7 +543,7 @@ describe("Zhongli's Jade Shield shred", () => {
     )
 
   it('a held E’s hit and its new stele’s first hit are not shredded, the stele’s ticks are (kqmsim queues the shield after them)', () => {
-    expect(shredded('Zhongli hE W5', 0)).toEqual([
+    expect(shredded('Zhongli hE W5', 0, 'Yelan')).toEqual([
       ['skill.holdDMG', ''],
       ['skill.stele', ''],
       // (the first tick, before the first Empyrean Resonance's RES shred, and the later ones)
@@ -523,7 +562,7 @@ describe("Zhongli's Jade Shield shred", () => {
     ).toEqual([[0, 101 + 1260]])
     expect(hitFrames(sim, 'Planet Befall')).toEqual([101])
     expect(hitFrames(sim, 'Jade Shield (C2)')).toEqual([101])
-    expect(shredded('Zhongli Q N1', 2)).toEqual([
+    expect(shredded('Zhongli Q N1', 2, 'Bennett')).toEqual([
       ['burst.dmg', 'on'],
       ['normal.0', 'on'],
     ])

@@ -1,6 +1,12 @@
 {
-  "a1CondName": "Obteve um Lampejo Explosivo",
-  "a1CondName2": "O próximo Ataque Carregado não consome Stamina",
+  "boomDmg": "Dano de Faíscas Boom Boom",
+  "boomStam": "Custo de Stamina de Faíscas Boom Boom",
+  "boom_dmg_": "Bônus de Dano de Faíscas Boom Boom",
+  "boom_mult_": "Multiplicador de Faíscas Boom Boom",
+  "lockedCond": "Medalhas Boom Boom que tem",
+  "c1Cond": "Depois de invocar um Lampejo Explosivo",
   "c2CondName": "Inimigo foi atingido pelas minas da <strong>Bomba Saltitante</strong>",
-  "c6CondName": "Após usar <strong>Faíscas Explosivas</strong>"
+  "c6CondName": "Após usar Faíscas Explosivas",
+  "a1CondName": "Obteve um Lampejo Explosivo",
+  "a1CondName2": "O próximo Ataque Carregado não consome Stamina"
 }

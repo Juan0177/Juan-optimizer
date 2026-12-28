@@ -883,7 +883,7 @@ describe('Vesna Cons', () => {
       const sim = run('Vesna E E E Q E E N6 E N6 E W1', ['Vesna'], { Vesna: 1 })
       expect(
         sim.hits.filter(
-          (h) => h.label === 'Windborne Blade Lv. 3 Spirit Blade Final'
+          (h) => h.label === 'Windborne Sword Lv. 3 Spirit Blade Final'
         )
       ).toHaveLength(4)
       expect(sim.notes.some((n) => n.includes('Waited'))).toBe(false)
@@ -893,7 +893,7 @@ describe('Vesna Cons', () => {
       const sim = run('Vesna E E E E W1', ['Vesna'], { Vesna: 1 })
       expect(
         sim.hits.filter(
-          (h) => h.label === 'Windborne Blade Lv. 3 Spirit Blade Final'
+          (h) => h.label === 'Windborne Sword Lv. 3 Spirit Blade Final'
         )
       ).toHaveLength(1)
       expect(sim.notes.some((n) => n.includes('Waited'))).toBe(false)
@@ -902,7 +902,7 @@ describe('Vesna Cons', () => {
     it('C1: the last max-level use’s Spirit Blades still count as in Armed for Action', () => {
       const sim = run('Vesna E E E Q E E N6 E N6 E W1', ['Vesna'], { Vesna: 1 })
       const blades = sim.hits.filter((h) =>
-        h.label.startsWith('Windborne Blade Lv. 3 Spirit Blade')
+        h.label.startsWith('Windborne Sword Lv. 3 Spirit Blade')
       )
       expect(blades).toHaveLength(20)
       for (const blade of blades.slice(-5))
@@ -914,7 +914,7 @@ describe('Vesna Cons', () => {
 
     it('C2: maximum Disciplinary Action on entering Armed for Action', () => {
       const sim = run('Vesna E E W1', ['Vesna'], { Vesna: 2 })
-      const blade = sim.hits.find((h) => h.label === 'Windborne Blade Lv. 1')!
+      const blade = sim.hits.find((h) => h.label === 'Windborne Sword Lv. 1')!
       expect(blade).toBeTruthy()
       expect(
         sim.buffWindows.some(
@@ -1003,7 +1003,7 @@ describe('Vesna Cons', () => {
       )
       expect(
         full.hits.filter(
-          (h) => h.label === 'Windborne Blade Lv. 3 Spirit Blade Final'
+          (h) => h.label === 'Windborne Sword Lv. 3 Spirit Blade Final'
         )
       ).toHaveLength(3)
       expect(unused(full.notes)).toEqual([])
@@ -1019,7 +1019,7 @@ describe('Vesna Cons', () => {
         .filter((w) => w.owner === 'Vesna' && w.name === 'Sword Essence')
         .map((w) => [+w.value.toFixed(2), w.text ?? ''])
 
-    it('Armed for Action gives 2, Normal and Charged Attacks points, a Windborne Blade spends one, the mode’s end loses them', () => {
+    it('Armed for Action gives 2, Normal and Charged Attacks points, a Windborne Sword spends one, the mode’s end loses them', () => {
       expect(essence(run('Vesna E N1 CA E W16', ['Vesna']))).toEqual([
         [2, ''],
         [2.17, '2 +1/6'],
@@ -1182,6 +1182,19 @@ describe('Xiao (Enlightened, 7.4 beta game files)', () => {
     expect(plunges('Xiao E W12 Q J LP J LP W1')).toBe(1)
   })
 
+  it('C1, Accord: ATK for 10 s from each Skill and Burst, as they give Feathered Fight', () => {
+    const atk = (members: CharacterKey[], cons: number) =>
+      play('Xiao E Q W12', members, { cons })
+        .buffWindows.filter((w) => w.path.join('.') === 'Xiao.c1Feathered')
+        .map((w) => [w.start, w.end])
+    expect(atk(['Xiao', 'Xianyun'], 1)).toEqual([
+      [0, 600],
+      [24, 624],
+    ])
+    expect(atk(['Xiao', 'Xianyun'], 0)).toEqual([])
+    expect(atk(['Xiao', 'Bennett'], 1)).toEqual([])
+  })
+
   it('A1: his plunge and Skill hits in Bane of All Evil add 5% steps (once every 0.1 s), up to 4', () => {
     const sim = play('Xiao Q E J LP J LP J LP J LP W1', ['Xiao'])
     const steps = sim.buffWindows
@@ -1206,8 +1219,7 @@ describe('Xiao (Enlightened, 7.4 beta game files)', () => {
     expect(c1.map((h) => [h.t, h.path[2]])).toEqual([[lp[0], '30']])
   })
 
-  it("C2: Bane of All Evil's HP drain is DMG he takes, a 25% CRIT DMG stack each drain (up to 3, all for 15 s from the last)", () => {
-    // (a player report: in game the drain gives him the stacks)
+  it("C2: Bane of All Evil's HP drain gives a CRIT DMG stack each time (up to 3, all for 15 s from the last)", () => {
     const sim = play('Xiao Q W2 J LP W25', ['Xiao'], { cons: { Xiao: 2 } })
     const q = sim.actions.find(
       (a) => a.characterKey === 'Xiao' && a.text === 'Q'

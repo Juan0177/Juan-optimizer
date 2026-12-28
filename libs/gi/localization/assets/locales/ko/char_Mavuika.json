@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "바이크 일반 공격 피해 증가",
+  "flameCharged_dmgInc": "바이크 강공격 피해 증가",
+  "flameBurst_dmgInc": "바이크 강공격 피해 증가",
+  "burstCond": "소모한 전의",
+  "a4Cond": "원소폭발 사용 후 경과 시간",
+  "c1Cond": "전의 획득 후",
+  "c2RingCond": "불볕 고리 형태일 때",
+  "c2FlameCond": "바이크 형태일 때",
+  "flamestriderDmg": "바이크 피해",
+  "c2Exception": "C6 전까지 적 방어력 감소는 바이크나 원소폭발 타격에 적용되지 않습니다"
+}

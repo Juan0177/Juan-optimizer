@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(par balise de gradient)",
+  "gradientAll": "DGT de Détonation de gradient (Surchargé, toutes les balises)",
+  "steadyDetonateAll": "DGT d’explosion de noyau stable (toutes les balises)",
+  "coreCond": "Noyau de détection sur le terrain",
+  "steady": "État stable",
+  "overloaded": "Surchargé",
+  "beaconsCond": "Balises de gradient que possède Mitya",
+  "a4Cond": "Balises de gradient générées (15 dernières s)",
+  "c4Dmg": "DGT d’Astroconduction du noyau de détection (par tranche de 5 balises de gradient consommées)"
+}

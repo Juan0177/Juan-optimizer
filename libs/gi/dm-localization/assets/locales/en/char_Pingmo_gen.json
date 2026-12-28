@@ -1,8 +1,8 @@
 {
   "name": "Pingmo",
-  "title": "",
+  "title": "Moonlight Reflects the Heart",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Vas Ambrosiae",
   "auto": {
     "name": "Cleansing Whispers",
     "fields": {
@@ -81,9 +81,9 @@
       "1": "Fashioned Field Duration",
       "2": "Normal/Charged/Plunging Attack DMG Bonus",
       "3": "Off-Field Elemental Skill or Elemental Burst DMG Increase",
-      "4": "ATK Used in Cleansing",
-      "5": "Enigma Creation Interval",
-      "6": "CD",
+      "4": "Enigma Creation Interval",
+      "5": "CD",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -103,9 +103,9 @@
       "1": "{{1, fixed(fixed: 1)}}s",
       "2": "{{2, percent(fixed: 1)}}% ATK",
       "3": "{{3, percent(fixed: 1)}}% ATK",
-      "4": "{{6}}",
-      "5": "{{5, fixed(fixed: 1)}}s",
-      "6": "{{4, fixed(fixed: 1)}}s",
+      "4": "{{5, fixed(fixed: 1)}}s",
+      "5": "{{4, fixed(fixed: 1)}}s",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -203,13 +203,13 @@
       "0": "After completing the quest \"Annals of Enlightenment: Chasing Waves,\" Pingmo will be viewed as both <strong>Radiant Yang</strong> and <strong>Profound Yin</strong> simultaneously.",
       "1": "<br/>",
       "2": "<strong><tooltip ns=tooltips_gen baseKey18=11420001 values=[]>Accord</tooltip></strong>: When Pingmo gains <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong>, she will also grant other Enlightened party members an identical number of <strong>Cleansing</strong> stacks.",
-      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grand Accord</tooltip></strong>: Pingo and all Enlightened party members gain 30% ATK."
+      "3": "<strong><tooltip ns=tooltips_gen baseKey18=11420002 values=[]>Grand Accord</tooltip></strong>: Pingmo and all other Enlightened party members gain 30% ATK."
     }
   },
   "constellation1": {
     "name": "Walking the Earth to Map the Heavens",
     "description": {
-      "0": "The max DMG increase granted by <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> is increased to 3,000.",
+      "0": "The maximum amount of Pingmo's ATK used to calculate the DMG increase from <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> is raised to 3,000.",
       "1": "Additionally, <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Enigma</tooltip></strong> manifestation will also increase Pingmo's ATK by 10% for 6s. Max 3 stacks. Each manifested scenery can grant Pingmo 1 stack at most.",
       "2": "After unlocking the Ascension Talent <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>The Grand View Shines Upon All</tooltip></strong>, <strong>Preserved Panorama</strong> will also grant Pingmo an additional 20% ATK."
     }
@@ -217,8 +217,8 @@
   "constellation2": {
     "name": "In Deep Contemplation to Cross the Stars",
     "description": {
-      "0": "The DMG increase effect of <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> is now 150% of the original.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When Pingmo gains <strong>Cleansing</strong>, she will also grant all other party members (not just Enlightened characters) the same number of <strong>Cleansing</strong> stacks."
+      "0": "The DMG increase from <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Cleansing</tooltip></strong> is changed to 160% of its original value.",
+      "1": "Additionally, the effects of the Extra Talent <tooltip ns=char_Pingmo_gen baseKey18=lockedPassive><strong>Enlightenment: Baneward</strong></tooltip> are enhanced: All effects granted to Enlightened characters now apply to all party members."
     }
   },
   "constellation3": {
@@ -244,7 +244,7 @@
   "constellation6": {
     "name": "Sun and Moon Keeping Watch Over Past and Present",
     "description": {
-      "0": "Within 3s after a party member gains <strong>Cleansing</strong>, their CRIT DMG is increased by 100%. Within 8s after using the Elemental Burst <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Threefold Heart-Strings</tooltip></strong>, Pingmo gains a <hydro>Hydro infusion</hydro> while her Normal Attacks deal increased DMG to opponnets equal to 360% of her ATK. This effect will be dispelled after Pingmo's Normal Attacks deal DMG to opponents 7 times."
+      "0": "Within 3s after a party member gains <strong>Cleansing</strong>, their CRIT DMG is increased by 100%. Within 8s after using the Elemental Burst <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Threefold Heart-Strings</tooltip></strong>, Pingmo gains a <hydro>Hydro infusion</hydro> while her Normal Attacks deal increased DMG to opponents equal to 500% of her ATK. This effect will be dispelled after Pingmo's Normal Attacks deal DMG to opponents 7 times."
     }
   }
 }

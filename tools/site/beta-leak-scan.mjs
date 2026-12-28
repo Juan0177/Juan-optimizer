@@ -16,6 +16,10 @@ const beta = JSON.parse(
     'utf8'
   )
 )
+const names = resolve(
+  import.meta.dirname,
+  '../../libs/gi/dm-localization/assets/locales'
+)
 const words = [
   ...beta.characters,
   ...beta.weapons,
@@ -23,6 +27,13 @@ const words = [
   ...(beta.stygianSeasons ?? []).map(String),
   ...(beta.stygianBosses ?? []).map(String),
   ...beta.leakNames,
+  // (the characters' names in every language)
+  ...readdirSync(names).flatMap((lng) => {
+    const of = JSON.parse(
+      readFileSync(join(names, lng, 'charNames_gen.json'), 'utf8')
+    )
+    return beta.characters.flatMap((key) => of[key] ?? [])
+  }),
 ]
 // keys as whole words (a key inside a longer identifier counts too: "char_Danica_gen")
 const pattern = new RegExp(

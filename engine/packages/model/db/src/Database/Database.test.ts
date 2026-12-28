@@ -495,181 +495,6 @@ describe('Database', () => {
         database.weapons.get(database.builds.get(buildId)!.weaponId)
       ).toBeDefined()
     })
-    test('import again with overlapping artifact ids', () => {
-      const old1 = randomizeArtifact({ slotKey: 'plume' })
-      const old2 = randomizeArtifact({ slotKey: 'flower' })
-      const old3 = randomizeArtifact({ slotKey: 'goblet' })
-      const old4 = randomizeArtifact({ slotKey: 'circlet' })
-
-      const oldId1 = database.arts.new(old1)
-      const oldId2 = database.arts.new(old2)
-      const oldId3 = database.arts.new(old3)
-      const oldId4 = database.arts.new(old4)
-      expect([oldId1, oldId2, oldId3, oldId4]).toEqual([
-        'artifact_0',
-        'artifact_1',
-        'artifact_2',
-        'artifact_3',
-      ])
-
-      const good: IGOOD = {
-        format: 'GOOD',
-        version: 1,
-        source: 'Genshin Optimizer',
-        artifacts: [
-          { ...old1, id: oldId1 } as IArtifact,
-          { ...old2, id: oldId2 } as IArtifact,
-
-          //swap these two
-          { ...old4, id: oldId3 } as IArtifact,
-          { ...old3, id: oldId4 } as IArtifact,
-        ],
-      }
-
-      const importResult = database.importGOOD(
-        good as IGOOD & IGO,
-        true,
-        false,
-        false
-      )
-      expect(importResult.artifacts.notInImport).toEqual(0)
-      expect(importResult.artifacts.unchanged.length).toEqual(4)
-      expect(database.arts.values.length).toEqual(4)
-      // Expect imports to overwrite the id of old
-      expect(database.arts.get(oldId1)?.slotKey).toEqual('plume')
-      expect(database.arts.get(oldId2)?.slotKey).toEqual('flower')
-      expect(database.arts.get(oldId3)?.slotKey).toEqual('circlet')
-      expect(database.arts.get(oldId4)?.slotKey).toEqual('goblet')
-    })
-
-    test('import again with overlapping weapon ids', () => {
-      const old1 = initialWeapon('AmenomaKageuchi')
-      const old2 = initialWeapon('BlackcliffSlasher')
-      const old3 = initialWeapon('CalamityQueller')
-      const old4 = initialWeapon('Deathmatch')
-
-      const oldId1 = database.weapons.new(old1)
-      const oldId2 = database.weapons.new(old2)
-      const oldId3 = database.weapons.new(old3)
-      const oldId4 = database.weapons.new(old4)
-      expect([oldId1, oldId2, oldId3, oldId4]).toEqual([
-        'weapon_0',
-        'weapon_1',
-        'weapon_2',
-        'weapon_3',
-      ])
-
-      const good: IGOOD = {
-        format: 'GOOD',
-        version: 1,
-        source: 'Genshin Optimizer',
-        weapons: [
-          { ...old1, id: oldId1 } as IWeapon,
-          { ...old2, id: oldId2 } as IWeapon,
-
-          //swap these two
-          { ...old4, id: oldId3 } as IWeapon,
-          { ...old3, id: oldId4 } as IWeapon,
-        ],
-      }
-
-      const importResult = database.importGOOD(
-        good as IGOOD & IGO,
-        true,
-        false,
-        false
-      )
-      expect(importResult.weapons.notInImport).toEqual(0)
-      expect(importResult.weapons.unchanged.length).toEqual(4)
-      expect(database.weapons.values.length).toEqual(4)
-      // Expect imports to overwrite the id of old
-      expect(database.weapons.get(oldId1)?.key).toEqual('AmenomaKageuchi')
-      expect(database.weapons.get(oldId2)?.key).toEqual('BlackcliffSlasher')
-      expect(database.weapons.get(oldId3)?.key).toEqual('Deathmatch')
-      expect(database.weapons.get(oldId4)?.key).toEqual('CalamityQueller')
-    })
-  })
-
-  describe('mutial exclusion import with ids', () => {
-    test('import with mutually-exclusive artifact ids', () => {
-      const old1 = randomizeArtifact({ slotKey: 'plume' })
-      const old2 = randomizeArtifact({ slotKey: 'flower' })
-      const new1 = randomizeArtifact({ slotKey: 'goblet' })
-      const new2 = randomizeArtifact({ slotKey: 'circlet' })
-
-      const oldId1 = database.arts.new(old1)
-      const oldId2 = database.arts.new(old2)
-      expect([oldId1, oldId2]).toEqual(['artifact_0', 'artifact_1'])
-
-      const good: IGOOD = {
-        format: 'GOOD',
-        version: 1,
-        source: 'Genshin Optimizer',
-        artifacts: [
-          { ...new1, id: oldId1 } as IArtifact,
-          { ...new2, id: oldId2 } as IArtifact,
-        ],
-      }
-
-      const importResult = database.importGOOD(
-        good as IGOOD & IGO,
-        true,
-        false,
-        false
-      )
-      expect(importResult.artifacts.notInImport).toEqual(2)
-      expect(database.arts.values.length).toEqual(4)
-      // Expect imports to overwrite the id of old
-      expect(database.arts.get(oldId1)?.slotKey).toEqual('goblet')
-      expect(database.arts.get(oldId2)?.slotKey).toEqual('circlet')
-      // Expect old artifacts to have new id
-      expect(
-        database.arts.values.find((a) => a.slotKey === 'plume')?.id
-      ).not.toEqual(oldId1)
-      expect(
-        database.arts.values.find((a) => a.slotKey === 'flower')?.id
-      ).not.toEqual(oldId2)
-    })
-
-    test('import with mutually exclusive weapon ids', () => {
-      const old1 = initialWeapon('AmenomaKageuchi')
-      const old2 = initialWeapon('BlackcliffSlasher')
-      const new1 = initialWeapon('CalamityQueller')
-      const new2 = initialWeapon('Deathmatch')
-
-      const oldId1 = database.weapons.new(old1)
-      const oldId2 = database.weapons.new(old2)
-      expect([oldId1, oldId2]).toEqual(['weapon_0', 'weapon_1'])
-
-      const good: IGOOD = {
-        format: 'GOOD',
-        version: 1,
-        source: 'Genshin Optimizer',
-        weapons: [
-          { ...new1, id: oldId1 } as IWeapon,
-          { ...new2, id: oldId2 } as IWeapon,
-        ],
-      }
-
-      const importResult = database.importGOOD(
-        good as IGOOD & IGO,
-        true,
-        false,
-        false
-      )
-      expect(importResult.weapons.notInImport).toEqual(2)
-      expect(database.weapons.values.length).toEqual(4)
-      // Expect imports to overwrite the id of old
-      expect(database.weapons.get(oldId1)?.key).toEqual('CalamityQueller')
-      expect(database.weapons.get(oldId2)?.key).toEqual('Deathmatch')
-      // Expect old artifacts to have new id
-      expect(
-        database.weapons.values.find((a) => a.key === 'AmenomaKageuchi')?.id
-      ).not.toEqual(oldId1)
-      expect(
-        database.weapons.values.find((a) => a.key === 'BlackcliffSlasher')?.id
-      ).not.toEqual(oldId2)
-    })
   })
 
   describe('Traveler Handling', () => {
@@ -750,38 +575,6 @@ describe('Database', () => {
     })
   })
 
-  describe('DataManager.changeId', () => {
-    test('should changeId for artifacts', () => {
-      const art = randomizeArtifact({ location: 'Albedo', slotKey: 'flower' })
-      const oldId = database.arts.new(art)
-      const newId = 'newTestId'
-      expect(database.arts.changeId(oldId, newId)).toBeTruthy()
-
-      expect(database.arts.get(oldId)).toBeUndefined()
-
-      const cachArt = database.arts.get(newId)
-      expect(cachArt).toBeTruthy()
-      expect(cachArt?.location).toEqual('Albedo')
-      expect(database.chars.get('Albedo')?.equippedArtifacts.flower).toEqual(
-        newId
-      )
-    })
-    test('should changeId for weapons', () => {
-      const weapon = initialWeapon('AmenomaKageuchi')
-      weapon.location = 'Albedo'
-      const oldId = database.weapons.new(weapon)
-      const newId = 'newTestId'
-      database.weapons.changeId(oldId, newId)
-
-      expect(database.weapons.get(oldId)).toBeUndefined()
-
-      const cachWea = database.weapons.get(newId)
-      expect(cachWea).toBeTruthy()
-      expect(cachWea?.location).toEqual('Albedo')
-      expect(database.chars.get('Albedo')?.equippedWeapon).toEqual(newId)
-    })
-  })
-
   test('Test invalid weapon location', () => {
     // Add Character and Artifact
     const albedo = initialCharacter('Albedo')
@@ -851,7 +644,7 @@ describe('Database', () => {
 
   test('importing a team over an existing id replaces it instead of leaking stale optional fields', () => {
     const tcId = database.teamChars.new('Bennett')
-    database.teams.set('team_0', {
+    database.teams.set('team_shared', {
       name: 'Old Team',
       enemyPreset: 'stygian:1013061:regular',
       enemyHp: 2_000_000,
@@ -859,8 +652,8 @@ describe('Database', () => {
       teamOpt: { ...initTeamOpt(), rotationTime: 22 },
       rotationDocuments: { inventory: { Text: 'Bennett E Q' } },
     })
-    expect(database.teams.get('team_0')?.teamOpt).toBeDefined()
-    expect(database.teams.get('team_0')?.enemyPreset).toBe(
+    expect(database.teams.get('team_shared')?.teamOpt).toBeDefined()
+    expect(database.teams.get('team_shared')?.enemyPreset).toBe(
       'stygian:1013061:regular'
     )
 
@@ -871,7 +664,7 @@ describe('Database', () => {
       source: 'Genshin Optimizer',
       teams: [
         {
-          id: 'team_0',
+          id: 'team_shared',
           name: 'Fresh Team',
           description: '',
           enemyOverride: { enemyLevel: 100 },
@@ -882,7 +675,7 @@ describe('Database', () => {
       ],
     } as unknown as IGOOD & IGO
     database.importGOOD(replacement, false, true, false)
-    const team = database.teams.get('team_0')!
+    const team = database.teams.get('team_shared')!
     expect(team.name).toBe('Fresh Team')
     expect(team.teamOpt).toBeUndefined()
     expect(team.enemyPreset).toBeUndefined()

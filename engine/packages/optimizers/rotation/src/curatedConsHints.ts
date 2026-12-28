@@ -34,7 +34,7 @@ const CURATED_CONS_HINTS: Partial<
   Vesna: {
     1: {
       kind: 'extraSkill',
-      summary: 'First Lv. 3 Windborne Blade is free & up to 4 max-level uses',
+      summary: 'First Lv. 3 Windborne Sword is free & up to 4 max-level uses',
       cue: 'Add an extra E in Armed for Action',
     },
     6: {
@@ -165,7 +165,7 @@ const CURATED_CONS_HINTS: Partial<
   Emilie: {
     6: {
       kind: 'combo',
-      summary: 'Grants Dendro infusion & extra Clear Dewdrops after E/Q',
+      summary: 'Grants Dendro infusion & extra Cleardew Cologne after E/Q',
       cue: 'Weave NAs/CAs after E or Q',
     },
   },

@@ -1,12 +1,17 @@
 {
   "burstC": {
-    "name": "Schwert der Brandung",
-    "start5": "Beginnt bei 5 Stapelungen",
-    "addStacks": "50% Wahrscheinlichkeit auf neue Stapelung"
+    "name": "Energiestapelungen des Schwerts des Lichtfalls",
+    "dmg": "Explosions-SCH des Schwerts des Lichtfalls",
+    "start5": "Beginnt mit 5 Energiestapelungen des Schwerts des Lichtfalls",
+    "addStacks": "50% Chance auf zusätzliche Energiestapelungen durch Standardangriffe, Elementar- und Spezialfähigkeit",
+    "bonusScaling": "Bonus-Skalierung des Schwerts des Lichtfalls"
   },
   "c1C": {
-    "name": "Verbraucht Stapelungen von <strong>Kaltes Herz</strong>",
-    "durationStack": "6s + 6s pro Stapelung, bis zu 18s"
+    "name": "Nach dem Verbrauchen von Stapelungen <strong>Kaltes Herz</strong>",
+    "durationStack": "6 s + 6 s pro Stapelung, bis zu 18 s"
   },
-  "passive1": "Schaden von fragmentarischem Schwert des Lichtfalls"
+  "c4C": {
+    "dmgBonus": "Explosions-SCH-Bonus des Schwerts des Lichtfalls"
+  },
+  "passive1": "SCH des fragmentarischen Schwerts des Lichtfalls"
 }

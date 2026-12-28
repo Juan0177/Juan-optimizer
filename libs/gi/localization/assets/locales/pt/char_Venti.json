@@ -1,12 +1,14 @@
 {
-  "addAimed": "Dano Adicional do Tiro com Mira",
-  "addFullAimed": "Dano Adicional do Tiro com Mira Carregado",
+  "addAimed": "Dano Adicional do Disparo com Mira",
+  "addFullAimed": "Dano Adicional do Disparo com Mira totalmente Carregado",
   "upcurrentDuration": "Duração da Corrente de Vento",
-  "regenEner": "Regenera 15 de Energia ao Venti quando os efeitos acabam",
+  "regenEner": "Regenera 15 de Energia de Venti quando o efeito acaba",
   "c6": "Inimigo levou Dano de <strong>Grande Ode do Vento</strong>",
-  "q": "Regenera 15 de Energia a todos os personagens na equipe do elemento absorvido",
+  "q": "Regenera 15 de Energia de todos os personagens da equipe do elemento absorvido.",
   "c2": {
     "hit": "Inimigo atingido",
     "launched": "Inimigo lançado"
-  }
+  },
+  "lockCond": "Olho da Tempestade ativo e um personagem ativo próximo desencadeia uma reação de Redemoinho",
+  "stormeye_mult_": "Mult. de Dano do Olho da Tempestade"
 }

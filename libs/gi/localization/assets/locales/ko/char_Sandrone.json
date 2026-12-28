@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "파지오의 연산량이 50 초과",
+  "prismMult_": "프리즘탄 계수",
+  "a1TacticsCond": "소모한 <strong>전술 개선</strong>",
+  "rayMult_": "부성 온도 광선 계수",
+  "c1Cond": "연산 모드일 때",
+  "beam_critDMG_": "강공격 냉각 광선 치명타 피해",
+  "c2Cond": "발사한 강공격 냉각 광선",
+  "c4StellarDmg": "협동 공격 별 초전도 피해",
+  "c4StellarSwirlDmg": "협동 공격 별 확산 피해",
+  "c6Dmg": "추가 광선 피해",
+  "c6StellarDmg": "추가 광선 별 초전도 피해",
+  "c6StellarSwirlDmg": "추가 광선 별 확산 피해"
+}

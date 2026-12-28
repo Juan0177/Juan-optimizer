@@ -20,8 +20,6 @@ const {
   condC6AfterCast,
   condC6AfterCastPath,
   condC6Path,
-  condFieldActive,
-  condFieldActivePath,
   condSkill,
   condSkillPath,
   data,
@@ -29,7 +27,7 @@ const {
   dmgFormulas,
   elementKey,
   en,
-  fieldActive_skill_dmg_,
+  grandAccord_skill_dmg_,
   key,
   nodeAsc1Disp,
   nodeAsc4,
@@ -229,19 +227,12 @@ const sheet: TalentSheet = {
         },
       ],
     }),
-    ct.condTem('lockedPassive', {
-      path: condFieldActivePath,
-      value: condFieldActive,
+    ct.fieldsTem('lockedPassive', {
       canShow: equal(en.isEnlightened, 1, en.grandAccord),
-      name: ct.ch('enlightened.fieldActive'),
-      states: {
-        on: {
-          fields: [
-            { text: st('enlightened.grandAccordCond') },
-            { node: fieldActive_skill_dmg_ },
-          ],
-        },
-      },
+      fields: [
+        { text: st('enlightened.grandAccordCond') },
+        { node: grandAccord_skill_dmg_ },
+      ],
     }),
   ]),
   constellation1: ct.talentTem('constellation1', [

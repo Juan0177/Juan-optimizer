@@ -1,21 +1,22 @@
 {
-  "title": "Tab Optimizer Baru Terdeteksi",
-  "p1": "Sepertinya kamu sudah membuka Stellar Optimizer di tab lain💞.  Stellar Optimizer tidak dimaksudkan untuk beroperasi pada banyak tab📵, hal itu dapat mengakibatkan:",
+  "title": "Stellar Optimizer terbuka di tab lain",
+  "p1": "Sepertinya kamu sudah membuka Stellar Optimizer di tab lain 💞. Aplikasi ini tidak dirancang untuk berjalan di beberapa tab 📵! Akibatnya bisa berupa:",
   "symptom": {
-    "1": "Data antar tab tidak Sinkron🙃.",
-    "2": "Database corruption💔.",
-    "3": "Sakit perut🤰 dan Stellar Optimizer Devs yang frustrasi😡.",
-    "4": "Dalam kasus yang jarang terjadi, MATI☠️."
+    "1": "Data antar-tab tidak sinkron 🙃",
+    "2": "Database rusak 💔",
+    "3": "Sakit perut 🤰 dan developer Stellar Optimizer yang frustrasi 😡",
+    "4": "Dalam kasus yang jarang, KEMATIAN ☠️"
   },
-  "p2": "Kami telah mencegah hal ini terjadi dengan menampilkan pesan ini📝 kepadamu. Kamu sekarang memiliki pilihan:",
+  "p2": "Kami mencegahnya dengan menampilkan pesan ini 📝. Sekarang kamu bisa memilih:",
   "choice": {
-    "1": "Tutup tab ini🔪, dan gunakan tab baru🆕.",
-    "2": "Tutup tab baru↩️, dan setelah kamu yakin ini adalah satu-satunya tab🔂, kamu dapat merefresh halaman ini🔄."
+    "1": "Tutup tab ini 🔪, dan pakai tab baru 🆕",
+    "2": "Tutup tab baru ↩️, dan setelah kamu yakin hanya tab ini yang tersisa 🔂, muat ulang halaman ini 🔄"
   },
-  "refresh": "Refresh Halaman",
+  "refresh": "Muat ulang halaman",
   "storageError": {
-    "title": "Data Anda tidak dapat dibuka",
-    "body": "Basis data browser tidak dapat dibuka. Data Anda tetap tersimpan di browser ini.",
+    "title": "Datamu tidak bisa dibuka",
+    "body": "Database browser tidak bisa dibuka. Datamu tetap tersimpan di browser ini.",
     "reload": "Muat ulang"
-  }
+  },
+  "otherVersion": "Di sana berjalan versi situs yang berbeda, jadi tab ini berhenti menyimpan. Yang sudah kamu ubah di sini tersimpan: muat ulang untuk melanjutkan di tab ini."
 }

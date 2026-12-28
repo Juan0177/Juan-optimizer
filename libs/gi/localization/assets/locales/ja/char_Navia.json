@@ -5,6 +5,6 @@
   "shot_critRate_": "ロースラ晶弾の会心率",
   "shot_critDMG_": "ロースラ晶弾の会心ダメージ",
   "chargesCond": "裂晶の欠片の消費数",
-  "shotsFired": "ロースラ晶弾を発砲",
+  "shotsFired": "ロースラ晶弾の発射数",
   "shotsHitCond": "ロースラ晶弾の命中数"
 }

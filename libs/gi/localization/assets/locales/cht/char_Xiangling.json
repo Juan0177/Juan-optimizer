@@ -1,7 +1,7 @@
 {
-  "afterChili": "After picking up Guoba's chili pepper",
-  "explosionDMG": "Explosion DMG",
-  "afterGuobaHit": "Opponent's been hit by Guoba's attacks",
-  "duringPyronado": "Pyronado is active",
-  "c6Exception": "This does not affect <pyro>1-Hit Swing DMG</pyro>, <pyro>2-Hit Swing DMG</pyro>, or <pyro>Pyronado DMG</pyro>"
+  "afterChili": "拾取鍋巴的辣椒後",
+  "explosionDMG": "爆炸傷害",
+  "afterGuobaHit": "敵人已被鍋巴的攻擊命中",
+  "duringPyronado": "旋火輪生效中",
+  "c6Exception": "不影響<pyro>一段揮舞傷害</pyro>、<pyro>二段揮舞傷害</pyro>與<pyro>旋火輪傷害</pyro>"
 }

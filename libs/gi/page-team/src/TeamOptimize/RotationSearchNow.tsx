@@ -201,6 +201,13 @@ const LastTried = memo(function LastTried({
   from?: readonly RotationWordStep[]
 }) {
   const { t } = useTranslation('page_team')
+  const seen = new Map<string, number>()
+  const keys = recent.map(({ text, opener }) => {
+    const played = `${opener?.text ?? ''}\n${text}`
+    const again = (seen.get(played) ?? 0) + 1
+    seen.set(played, again)
+    return `${played}\n${again}`
+  })
   return (
     <Box
       sx={{
@@ -227,10 +234,12 @@ const LastTried = memo(function LastTried({
           },
         }}
       >
-        {recent.map((tried, i) => (
+        {recent.map(({ text, opener, as }, i) => (
           <Try
-            key={i}
-            tried={tried}
+            key={keys[i]}
+            text={text}
+            opener={opener?.text}
+            as={as}
             names={names}
             from={from}
             wide={i >= RECENT_PHONE}
@@ -241,21 +250,24 @@ const LastTried = memo(function LastTried({
   )
 })
 
-function Try({
-  tried,
+/** (the ones still there as others come in are not read again) */
+const Try = memo(function Try({
+  text,
+  opener,
+  as,
   names,
   from,
   wide,
 }: {
-  tried: TriedNow
+  text: string
+  opener?: string
+  as: TriedNow['as']
   names: readonly RotationMember[]
   from?: readonly RotationWordStep[]
   /** Shown only on a wider screen */
   wide: boolean
 }) {
   const { t } = useTranslation('page_team')
-  const { text, as } = tried
-  const opener = tried.opener?.text
   const steps = useMemo(() => rotationWords(text, names), [text, names])
   const setup = useMemo(
     () => firstTold(opener, steps, names)?.setup ?? [],
@@ -337,4 +349,4 @@ function Try({
       )}
     </Box>
   )
-}
+})

@@ -7,7 +7,7 @@
   "blades": "Lame spirituali evocate",
   "enlightened": {
     "bladeDmg": "DAN Lama spirituale coordinata",
-    "fieldActive": "Finché dura il campo di <strong>Gelo stratificato</strong>",
-    "c6AfterCast": "Dopo aver usato <strong>Lama spirituale: Gelo stratificato di Chonghua</strong> o <strong>Lama spirituale: Stella squarcianuvole</strong>"
+    "c6AfterCast": "Dopo aver usato <strong>Lama spirituale: Gelo stratificato di Chonghua</strong> o <strong>Lama spirituale: Stella squarcianuvole</strong>",
+    "fieldActive": "Finché dura il campo di <strong>Gelo stratificato</strong>"
   }
 }

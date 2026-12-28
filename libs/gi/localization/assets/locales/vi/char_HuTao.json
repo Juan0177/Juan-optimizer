@@ -11,5 +11,17 @@
   },
   "constellation6": {
     "condName": "Sau khi HP giảm xuống dưới 25% hoặc chịu đòn chí tử"
+  },
+  "enlightened": {
+    "regenSingle": "Kỹ Năng hồi HP (một kẻ địch)",
+    "lowHpRegenSingle": "Kỹ Năng hồi HP khi HP thấp (một kẻ địch)",
+    "a1Papilio": "Các thành viên Khải Huyền, khi <strong>Bỉ Ngạn Điệp Vũ</strong> đang hiệu lực",
+    "a4Linger": "Mức tăng 44% vẫn duy trì sau khi HP vượt 50%",
+    "normalMult": "Sát thương Tấn Công Thường trong <strong>Bỉ Ngạn Điệp Vũ</strong>",
+    "chargedMult": "Sát thương Trọng Kích trong <strong>Bỉ Ngạn Điệp Vũ</strong>",
+    "c1Umbra": "Số tầng <strong>Cánh Bướm</strong> bị Trọng Kích tiêu hao",
+    "c2BloodBlossom": "Kẻ địch đang chịu <strong>Huyết Mai Hương</strong>",
+    "c6Threshold": "Kích hoạt khi HP giảm xuống",
+    "c6FatalHeal": "Trị liệu khi chịu sát thương chí tử (một lần mỗi 60s)"
   }
 }

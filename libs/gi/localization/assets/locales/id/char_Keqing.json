@@ -1,4 +1,12 @@
 {
   "c1DMG": "DMG Thundering Might",
-  "recast": "Setelah menyusun ulang <strong>Stellar Restoration</strong>"
+  "recast": "Setelah melancarkan kembali <strong>Stellar Restoration</strong>",
+  "enlightened": {
+    "thunderbrand": "Durasi Thunderbrand (dari Lightning Stiletto)",
+    "starslashDmg": "DMG Sublime Starslash",
+    "autoMult": "DMG Normal dan Charged Attack (dari nilai asli)",
+    "skillBurstMult": "DMG Elemental Skill dan Burst (dari nilai asli)",
+    "c1Thunderbrand": "Setelah memberikan <strong>Thunderbrand</strong>",
+    "c4Thunderbrand": "Karakter di luar medan pertempuran mengenai musuh yang terpengaruh <strong>Thunderbrand</strong>"
+  }
 }

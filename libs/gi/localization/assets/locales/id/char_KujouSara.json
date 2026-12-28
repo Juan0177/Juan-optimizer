@@ -1,8 +1,8 @@
 {
   "skill": {
-    "ambush": "Di bawah pengaruh Tengu Juurai: Ambush"
+    "ambush": "Dalam efek Tengu Juurai: Ambush"
   },
   "c6": {
-    "electroCritDmg": "ATK karakter yang ditingkatkan oleh Tengu Juurai"
+    "electroCritDmg": "ATK karakter ditingkatkan oleh Tengu Juurai"
   }
 }

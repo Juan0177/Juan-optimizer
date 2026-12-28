@@ -1,0 +1,14 @@
+{
+  "cleansingCond": "Consume una carga de purificación en este golpe",
+  "cleansingReceivers": "Purificación: las cargas propias de Pingmo; con avenencia, los miembros iluminados del equipo reciben las mismas cargas (C2: todos los miembros). Los Ataques Normales, Cargados y Descendentes del personaje en uso, o la Habilidad Elemental y la Definitiva de un personaje fuera del campo, consumen una por golpe.",
+  "lotusCd": "TdE de activación de loto de estanque",
+  "pavilionCd": "TdE de activación de pabellón de montaña",
+  "a1Stacks": "Otros miembros del equipo de Liyue (máx. 2)",
+  "a4Cond": "Paisaje preservado",
+  "accordCleansing": "Cada carga de purificación que obtiene Pingmo se da también a los demás miembros iluminados del equipo",
+  "c1Cond": "Transformaciones de vacío arcano en los últimos 6s (una carga por paisaje)",
+  "c4Cond": "Enemigo cerca de un vacío arcano transformado",
+  "c6CritCond": "Obtuvo purificación en los últimos 3s",
+  "c6Hits": "Golpes de Ataque Normal",
+  "cleansingAtk": "ATQ usado para la purificación"
+}

@@ -6,10 +6,10 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { allLocationCharacterKeys } from '@genshin-optimizer/gi/consts'
 import type { IGOOD } from '@genshin-optimizer/gi/good'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ArtCharDatabase } from './ArtCharDatabase'
 import type { IGO } from './exim'
-import { currentDBVersion, migrateGOOD } from './migrate'
+import { currentDBVersion, migrate, migrateGOOD } from './migrate'
 
 type Lists = Record<string, Record<string, unknown>[] | undefined>
 const lists = (good: object) => good as Lists
@@ -23,6 +23,10 @@ const character = (key: string, extra: object = {}) => ({
   ascension: 6,
   talent: { auto: 9, skill: 9, burst: 9 },
   ...extra,
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
 })
 
 describe('migrateGOOD, step by step', () => {
@@ -191,6 +195,47 @@ describe('migrateGOOD, step by step', () => {
     expect(() => migrated({ dbVersion: currentDBVersion + 1 })).toThrow(
       `Database version ${currentDBVersion + 1} is not supported`
     )
+  })
+})
+
+describe('migrate, on the data this browser has', () => {
+  it('an entry that can’t be read is left out, and the rest of an old database loads', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const storage = new SandboxStorage({})
+    storage.setDBVersion(20)
+    const kinds = [
+      'state',
+      'buildSetting',
+      'char',
+      'team',
+      'teamchar',
+      'buildTc',
+      'build',
+    ]
+    for (const kind of kinds) storage.setString(`${kind}_cut`, '{"key":')
+    storage.set('buildSetting_Bennett', { optimizationTarget: ['heal'] })
+    storage.set(
+      'char_Bennett',
+      character('Bennett', { team: ['Xiangling', '', ''], teamConditional: {} })
+    )
+
+    const database = new ArtCharDatabase(1, storage)
+    expect(storage.getDBVersion()).toBe(currentDBVersion)
+    expect(database.chars.get('Bennett')?.level).toBe(90)
+    expect(database.teams.values.map(({ name }) => name)).toEqual([
+      'Bennett Team',
+    ])
+    for (const kind of kinds)
+      expect(storage.getString(`broken_${kind}_cut`), kind).toBe('{"key":')
+  })
+
+  it('leaves data of a newer version alone', () => {
+    const storage = new SandboxStorage({})
+    storage.setDBVersion(currentDBVersion + 1)
+    expect(() => migrate(storage)).toThrow(
+      `Database version ${currentDBVersion + 1} is not supported`
+    )
+    expect(storage.getDBVersion()).toBe(currentDBVersion + 1)
   })
 })
 

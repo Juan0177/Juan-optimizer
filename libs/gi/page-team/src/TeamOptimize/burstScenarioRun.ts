@@ -18,7 +18,7 @@ import type {
   RotationSearchSource,
 } from './rotationSearchSource'
 import type { RunFailure } from './runFailure'
-import { runFailureOf } from './runFailure'
+import { loggedFailure } from './runFailure'
 
 /** A rotation's Burst plan with builds of its own, or why it has none */
 export type PlanBuilds = {
@@ -125,8 +125,7 @@ export async function planBuilds(
     found = await find()
   } catch (error) {
     // (one plan that fails is no reason to give up the others)
-    console.error(error)
-    return { failure: runFailureOf(error) }
+    return { failure: loggedFailure(error) }
   }
   if (!found) return undefined
   const short = 'short' in found ? found.short : undefined

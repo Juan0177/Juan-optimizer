@@ -57,7 +57,7 @@ import type {
 } from './rotationSearchView'
 import { gainOver, NO_GAIN, yoursToBeat } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
-import { mainFailure, runFailureOf, unknownFailure } from './runFailure'
+import { loggedFailure, mainFailure, unknownFailure } from './runFailure'
 
 /** First rotations tried until builds are found for one */
 const FIRST_TRIES = 3
@@ -537,9 +537,7 @@ class RotationSearch {
       })
     } catch (error) {
       if (late()) return {}
-      const failure = runFailureOf(error)
-      if (failure.type === 'broken') console.error(error)
-      return { failure }
+      return { failure: loggedFailure(error) }
     } finally {
       clearInterval(timer)
       pool.limit()

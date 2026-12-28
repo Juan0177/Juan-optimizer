@@ -1,8 +1,12 @@
 {
-  "infusion": "Infusion cryo pour les épées à une main, les épées à deux mains et les armes d'Hast",
+  "infusion": "Infusion Cryo des épées à une main, épées à deux mains et armes d’hast",
   "passive2": "DGT de la lame invoquée",
-  "asc4Cond": "L'adversaire a été touché par Lame du chasseur de glace",
-  "constellation1": "Dégats de la lame de glace",
-  "constellation6": "L'ennemi a un pourcentage inférieur de ses PV maximum restants.",
-  "blades": "Lames spirituelles invoquées"
+  "asc4Cond": "Ennemi touché par Lame du chasseur de glace",
+  "constellation1": "DGT de lame de glace",
+  "constellation6": "L’ennemi a un plus faible pourcentage de ses PV max restants",
+  "blades": "Lames éthérées invoquées",
+  "enlightened": {
+    "bladeDmg": "DGT de lame éthérée coordonnée",
+    "c6AfterCast": "Après avoir utilisé <strong>Lame de l’esprit : Givre superposé</strong> ou <strong>Lame de l’esprit : Chute d’étoiles</strong>"
+  }
 }

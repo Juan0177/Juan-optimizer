@@ -1,0 +1,8 @@
+{
+  "withMirrors": "Hafif Keski Aynalara sahipken",
+  "debateStacks": "Hafif Keski Aynalar oluşturduktan sonra",
+  "mirrorsConsumed": "<strong>Bağlam Alanı: Görüntü Zinciri</strong> kullanıldıktan sonra tüketilen Ayna sayısı",
+  "projectionDmg": "Yansıma Saldırısı Hasarı",
+  "projectionAttack_dmg_": "Yansıma Saldırısı Hasarı Bonusu",
+  "excessMirror": "Ayna sayısı sınıra ulaşmışken bir Hafif Keski Ayna oluşturduktan sonra"
+}

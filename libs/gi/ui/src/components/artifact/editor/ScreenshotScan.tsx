@@ -1,10 +1,11 @@
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
 import { shouldShowDevComponents } from '@genshin-optimizer/common/util'
-import type { Processed } from '@genshin-optimizer/gi/art-scanner'
+import type { Processed, ScanningData } from '@genshin-optimizer/gi/art-scanner'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded'
 import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded'
 import {
+  Alert,
   Box,
   Button,
   IconButton,
@@ -16,21 +17,18 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UploadExplainationModal } from './UploadExplainationModal'
 
-export type ScanCounts = {
-  processedNum: number
-  outstandingNum: number
-  scanningNum: number
-}
+/** Of more unreadable pictures than this, only the first are named */
+const NAMED = 3
 
 /** Reads artifacts from screenshots: choose or paste them, one after the other fills the form */
 export function ScreenshotScan({
   onFiles,
-  counts: { processedNum, outstandingNum, scanningNum },
+  queue: { processedNum, outstandingNum, scanningNum, unreadable },
   scanned: { fileName, imageURL, debugImgs, texts } = {},
   onClear,
 }: {
   onFiles: (files: FileList | null) => void
-  counts: ScanCounts
+  queue: ScanningData
   /** The one in the form */
   scanned?: Partial<Omit<Processed, 'artifact'>>
   /** Forgets the ones still to come */
@@ -89,7 +87,10 @@ export function ScreenshotScan({
         <Box
           component="img"
           src={imageURL}
-          alt={fileName || 'Screenshot to parse for artifact values'}
+          alt={
+            fileName ||
+            t('editor.screenshotAlt', 'Screenshot to parse for artifact values')
+          }
           sx={{
             alignSelf: 'center',
             width: '100%',
@@ -120,6 +121,24 @@ export function ScreenshotScan({
             </Button>
           </Box>
         </Box>
+      )}
+      {!!unreadable.length && (
+        <Alert
+          variant="outlined"
+          severity="warning"
+          sx={{ overflowWrap: 'anywhere' }}
+        >
+          {t('editor.unreadable', {
+            defaultValue_one:
+              '{{names}} couldn’t be read. PNG and JPG pictures work.',
+            defaultValue_other:
+              '{{count}} pictures couldn’t be read ({{names}}). PNG and JPG pictures work.',
+            count: unreadable.length,
+            names:
+              unreadable.slice(0, NAMED).join(', ') +
+              (unreadable.length > NAMED ? '…' : ''),
+          })}
+        </Alert>
       )}
       {shouldShowDevComponents && texts && (
         <Box sx={{ fontSize: 12.5 }}>

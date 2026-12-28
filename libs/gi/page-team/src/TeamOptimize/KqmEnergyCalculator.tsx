@@ -30,6 +30,7 @@ import { teamOptEnergyRotationFields } from '@genshin-optimizer/gi/db'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { CharacterName, WeaponName } from '@genshin-optimizer/gi/ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import AddIcon from '@mui/icons-material/Add'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
@@ -56,7 +57,7 @@ import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ENERGY_HELP } from './energyCalcHelp'
+import { ENERGY_HELP, energyOptionName } from './energyCalcHelp'
 import type { EnergyGear } from './energyEstimate'
 import { energyEstimate, kqmEnergyGear } from './energyEstimate'
 import { localizeDecimal } from './format'
@@ -164,6 +165,7 @@ export function KqmEnergyCalculator({
   onUseRotationInputs?: () => void
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
+  useCounted('er-calculator')
   const keys = members.map((m) => m.characterKey)
   const setSettings: typeof setSettingsProp = (update) => {
     if (!readOnly) setSettingsProp(update)
@@ -641,8 +643,9 @@ function Section({
 function CharacterTip({ characterKey }: { characterKey: CharacterKey }) {
   const { t } = useTranslation('page_team')
   const { gender } = useDBMeta()
-  const help = ENERGY_HELP[characterKey]
-  if (!help) return null
+  const english = ENERGY_HELP[characterKey]
+  if (!english) return null
+  const help = t(`teamOpt.kqm.calc.help.${characterKey}`, english)
   return (
     <Box
       component="aside"
@@ -1010,7 +1013,7 @@ function EnergyBalance({
         value: n(burstSpend),
       }),
     partialSpend > 0 &&
-      `${short?.label ?? t('teamOpt.kqm.calc.partial', 'Partial Bursts')} ×${localizeDecimal(`${+shortUses.toFixed(2)}`, i18n?.language)} ${localizeDecimal(`${n(partialSpend)}`, i18n?.language)}`,
+      `${short ? energyOptionName(t, short.label) : t('teamOpt.kqm.calc.partial', 'Partial Bursts')} ×${localizeDecimal(`${+shortUses.toFixed(2)}`, i18n?.language)} ${localizeDecimal(`${n(partialSpend)}`, i18n?.language)}`,
   ].filter(Boolean)
   return (
     <Section
@@ -1419,7 +1422,7 @@ export function MemberEnergy({
               component="span"
               sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
             >
-              {skill.label}
+              {energyOptionName(t, skill.label)}
             </Box>
             <Box
               component="span"
@@ -1448,7 +1451,7 @@ export function MemberEnergy({
             value={index}
             sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}
           >
-            <span>{skill.label}</span>
+            <span>{energyOptionName(t, skill.label)}</span>
             <Box
               component="span"
               sx={{ fontSize: 12, color: 'text.secondary', ...numSx }}
@@ -1536,7 +1539,7 @@ export function MemberEnergy({
   const usesText = (mode: number, uses: number) => {
     const skill = data.skills[mode]
     return skill
-      ? `${skill.label} · ${particles(skill)} × ${uses}`
+      ? `${energyOptionName(t, skill.label)} · ${particles(skill)} × ${uses}`
       : `× ${uses}`
   }
 
@@ -1916,10 +1919,10 @@ export function MemberEnergy({
                 tip={t('teamOpt.kqm.calc.shortBurstTip', {
                   defaultValue:
                     '{{name}} per rotation: a Burst that spends 30 Energy.',
-                  name: short.label,
+                  name: energyOptionName(t, short.label),
                 })}
               >
-                {short.label}
+                {energyOptionName(t, short.label)}
               </Label>
               {readOnly ? (
                 <PlayedValue>× {shortUses}</PlayedValue>
@@ -1932,7 +1935,7 @@ export function MemberEnergy({
                       secondaryUses,
                     })
                   }
-                  ariaLabel={`${name}: ${short.label}`}
+                  ariaLabel={`${name}: ${energyOptionName(t, short.label)}`}
                   prefix="×"
                   tip={usesTip}
                 />

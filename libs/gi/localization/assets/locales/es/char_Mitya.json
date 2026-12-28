@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(por baliza de gradiente)",
+  "gradientAll": "Daño de Implosión de gradiente (sobrecalentado, todas las balizas)",
+  "steadyDetonateAll": "Daño de detonación del núcleo estable (todas las balizas)",
+  "coreCond": "Núcleo de detección en el campo",
+  "steady": "Estable",
+  "overloaded": "Sobrecalentado",
+  "beaconsCond": "Balizas de gradiente que tiene Mitya",
+  "a4Cond": "Balizas de gradiente creadas (últimos 15s)",
+  "c4Dmg": "Daño de Superconductor Estelar del núcleo de detección (por cada 5 balizas de gradiente consumidas)"
+}

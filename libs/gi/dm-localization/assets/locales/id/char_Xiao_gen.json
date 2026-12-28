@@ -122,8 +122,8 @@
       "1": "Batas maksimum peningkatan DMG adalah 25%."
     },
     "upgradedDescription": {
-      "0": "Seluruh DMG Xiao meningkat 5% saat berada dalam status <strong>Bane of All Evil</strong>. Selama durasi skill, DMG Xiao akan meningkat 5% setiap 3 detik.",
-      "1": "Selama status <strong>Bane of All Evil</strong> berlangsung, saat Plunging Attack atau Elemental Skill <strong>Lemniscatic Wind Cycling</strong> Xiao mengenai musuh, DMG yang diakibatkan Xiao meningkat 5% lagi. Efek ini dapat terpicu maksimum sekali setiap 0,1 detik.",
+      "0": "Saat berada dalam status <strong>Bane of All Evil</strong>, seluruh DMG yang diakibatkan Xiao meningkat 5%. Selama durasi skill ini, DMG Xiao akan meningkat 5% lagi setiap 3 detik.",
+      "1": "Selama status <strong>Bane of All Evil</strong> berlangsung, serangan Plunging Attack atau Elemental Skill <strong>Lemniscatic Wind Cycling</strong> Xiao yang mengenai musuh akan meningkatkan DMG yang diakibatkan Xiao sebesar 5% lagi. Efek ini dapat terpicu maksimum sekali setiap 0,1 detik.",
       "2": "<br/>",
       "3": "Batas maksimum DMG Bonus yang bisa diperoleh Xiao melalui efek di atas adalah 25%."
     }
@@ -135,8 +135,8 @@
       "1": "Efek dapat ditumpuk hingga 3 lapis. Durasi akan diperbarui setiap mendapat tumpukan baru."
     },
     "upgradedDescription": {
-      "0": "Menggunakan Elemental Skill <strong>Lemniscatic Wind Cycling</strong> akan meningkatkan 15% DMG Lemniscatic Wind Cycling selanjutnya selama 7 detik. Efek berlangsung 7 detik dan dapat ditumpuk hingga 3 lapis. Durasi akan diperbarui setiap mendapat tumpukan baru.",
-      "1": "Selain itu, Elemental Skill <strong>Lemniscatic Wind Cycling</strong> Xiao mengakibatkan 150% dari DMG awalnya."
+      "0": "Menggunakan Elemental Skill <strong>Lemniscatic Wind Cycling</strong> akan meningkatkan 15% DMG Lemniscatic Wind Cycling selanjutnya selama 7 detik. Efek ini berlangsung selama 7 detik dan dapat ditumpuk hingga 3 lapis. Durasi akan diperbarui setiap mendapat tumpukan baru.",
+      "1": "Selain itu, Elemental Skill <strong>Lemniscatic Wind Cycling</strong> Xiao akan mengakibatkan 180% dari DMG aslinya."
     }
   },
   "passive3": {
@@ -151,9 +151,9 @@
     "description": {
       "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Mendengar Angin</strong>, Xiao akan menjadi Karakter <strong>Tercerahkan: Radiant Yang</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Terjangan Plunging Attack Xiao mengakibatkan 120% dari DMG awalnya. Setelah melancarkan Elemental Skill <strong>Lemniscatic Wind Cycling</strong> atau Elemental Burst <strong>Bane of All Evil</strong>, Xiao akan mendapatkan satu lapis <strong>Feathered Fight</strong> selama 12 detik, maksimum 3 lapis. Saat terjangan Plunging Attack Xiao yang mengakibatkan <anemo>Anemo</anemo> DMG mengenai musuh, satu lapis <strong>Feathered Fight</strong> akan dikonsumsi untuk mengakibatkan satu kali <anemo>Anemo DMG Area</anemo> tambahan sebesar 450% ATK. DMG ini dianggap sebagai DMG Plunging Attack.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: DMG Plunging Attack Xiao saat menyentuh tanah mengakibatkan 120% dari DMG awalnya. Setelah melancarkan Elemental Skill <strong>Lemniscatic Wind Cycling</strong> atau Elemental Burst <strong>Bane of All Evil</strong>, Xiao akan mendapatkan satu lapis <strong>Feathered Fight</strong> selama 12 detik, hingga maksimum 3 lapis. Saat Plunging Attack Xiao yang menyentuh tanah dan mengakibatkan <anemo>Anemo</anemo> DMG mengenai musuh, maka satu lapis <strong>Feathered Fight</strong> akan dikonsumsi untuk mengakibatkan satu kali <anemo>Anemo DMG Area</anemo> tambahan sebesar 450% ATK-nya. DMG ini dianggap sebagai DMG Plunging Attack.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Saat mendapatkan efek ini, Xiao juga akan memulihkan 50 poin Energy. Efek ini dapat terpicu sekali setiap kali memasuki kondisi bertempur."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Xiao juga akan memulihkan 50 poin Energy saat mendapatkan efek ini. Efek ini dapat terpicu sekali setiap kali memasuki kondisi bertempur."
     }
   },
   "constellation1": {
@@ -163,7 +163,8 @@
     },
     "upgradedDescription": {
       "0": "Jumlah penggunaan Elemental Skill <strong>Lemniscatic Wind Cycling</strong> bertambah 1 kali.",
-      "1": "Selain itu, saat mengonsumsi <strong>Feathered Fight</strong> dari Talenta Penguatan <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Enlightenment: Lazuli</strong></tooltip>, Xiao juga akan memulihkan 30 poin Energy. Efek ini dapat terpicu sekali setiap 15 detik."
+      "1": "Selain itu, Xiao juga akan memulihkan 30 poin Energy saat mengonsumsi <strong>Feathered Fight</strong> dari Talenta penguatan <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Enlightenment: Lazuli</strong></tooltip>. Efek ini dapat terpicu sekali setiap 15 detik.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat mendapatkan <strong>Feathered Fight</strong>, ATK Xiao akan meningkat 50% selama 10 detik."
     }
   },
   "constellation2": {
@@ -173,7 +174,7 @@
     },
     "upgradedDescription": {
       "0": "Saat berada di dalam party namun sedang tidak berada di medan pertempuran, Energy Recharge Xiao meningkat 25%.",
-      "1": "Saat Xiao berada di medan pertempuran, CRIT DMG-nya akan meningkat 25% setiap kali menerima DMG. Efek ini berlangsung selama 15 detik dan dapat ditumpuk hingga 3 lapis."
+      "1": "Saat Xiao berada di medan pertempuran, CRIT DMG-nya akan meningkat 40% setiap kali kehilangan HP. Efek ini berlangsung selama 15 detik dan dapat ditumpuk hingga 3 lapis."
     }
   },
   "constellation3": {
@@ -189,7 +190,7 @@
       "0": "Saat HP Xiao kurang dari 50%, DEF Xiao meningkat 100%."
     },
     "upgradedDescription": {
-      "0": "Saat HP Xiao kurang dari 50%, DEF Xiao meningkat 100%.",
+      "0": "DEF Xiao meningkat 100% saat HP-nya kurang dari 50%.",
       "1": "Selain itu, saat Xiao berada dalam status <strong>Bane of All Evil</strong>, DMG yang diterima berkurang 50%. Jika HP Xiao kurang dari 50% selama status ini berlangsung, DMG yang diterima akan berkurang 20% lagi."
     }
   },
@@ -206,9 +207,9 @@
       "0": "Selama berada dalam status <strong>Bane of All Evil</strong>, Xiao akan mendapatkan 1 charge <strong>Lemniscatic Wind Cycling</strong> saat menyerang 2 musuh atau lebih dengan Plunging Attack. Selain itu, Xiao bisa menggunakan Lemniscatic Wind Cycling terus-menerus tanpa memedulikan waktu CD selama 1 detik berikutnya."
     },
     "upgradedDescription": {
-      "0": "Selama berada dalam status <strong>Bane of All Evil</strong>, saat Plunging Attack mengenai minimal 2 musuh atau saat efek dari Talenta Penguatan <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Enlightenment: Lazuli</strong></tooltip> yang mengonsumsi <strong>Feathered Fight</strong> terpicu, Xiao akan langsung mendapatkan 1 kali charge Elemental Skill <strong>Lemniscatic Wind Cycling</strong>. Selain itu, Xiao bisa melancarkan Lemniscatic Wind Cycling terus-menerus tanpa memedulikan waktu CD selama 1 detik berikutnya.",
+      "0": "Selama berada dalam status <strong>Bane of All Evil</strong>, saat Plunging Attack mengenai minimal 2 musuh atau saat memicu konsumsi <strong>Feathered Fight</strong> dari Talenta penguatan <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Enlightenment: Lazuli</strong></tooltip>, maka Xiao akan langsung mendapatkan 1 kali jumlah penggunaan Elemental Skill <strong>Lemniscatic Wind Cycling</strong>. Selain itu, Xiao bisa melancarkan Lemniscatic Wind Cycling terus-menerus tanpa memedulikan waktu CD selama 1 detik berikutnya.",
       "1": "<br/>",
-      "2": "Selain itu, efek Talenta Penguatan <strong>Enlightenment: Lazuli</strong> mendapatkan peningkatan: Saat terjangan Plunging Attack mengenai musuh, seluruh lapisan <strong>Feathered Fight</strong> akan dikonsumsi. Setiap lapisan yang dikonsumsi akan mengakibatkan satu kali <anemo>Anemo DMG Area</anemo> tambahan sebesar 180% ATK."
+      "2": "Selain itu, efek Talenta penguatan <strong>Enlightenment: Lazuli</strong> diperkuat: Saat terjangan Plunging Attack mengenai musuh, seluruh lapisan <strong>Feathered Fight</strong> akan dikonsumsi. Setiap lapisan yang dikonsumsi akan mengakibatkan satu kali <anemo>Anemo DMG Area</anemo> tambahan sebesar 250% ATK."
     }
   }
 }

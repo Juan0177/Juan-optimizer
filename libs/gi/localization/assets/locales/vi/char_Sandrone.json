@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "Công Suất Giải Mã của Fagio lớn hơn 50",
+  "prismMult_": "Hệ số Đạn Lăng Kính",
+  "a1TacticsCond": "<strong>Chiến Thuật Cải Tiến</strong> đã tiêu hao",
+  "rayMult_": "Hệ số Chùm Tia Tụ Năng",
+  "c1Cond": "Trong chế độ Giải Mã",
+  "beam_critDMG_": "ST Bạo Kích của Tia Ngưng Tụ Trọng Kích",
+  "c2Cond": "Số Tia Ngưng Tụ Trọng Kích đã bắn",
+  "c4StellarDmg": "Sát thương Tinh-Siêu Dẫn từ hợp sức tấn công",
+  "c4StellarSwirlDmg": "Sát thương Tinh-Khuếch Tán từ hợp sức tấn công",
+  "c6Dmg": "Sát thương tia thêm",
+  "c6StellarDmg": "Sát thương Tinh-Siêu Dẫn từ tia thêm",
+  "c6StellarSwirlDmg": "Sát thương Tinh-Khuếch Tán từ tia thêm"
+}

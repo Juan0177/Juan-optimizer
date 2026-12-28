@@ -1,17 +1,17 @@
 {
   "burstC": {
-    "name": "Lame de fond",
-    "start5": "Commence à 5 stacks",
-    "addStacks": "50% de chance d'obtenir un stack supplémentaire",
-    "dmg": "DGT d'Explosion de Lame de fond",
-    "bonusScaling": "L'échelle des bonus de l'épée des chutes de lumière"
+    "name": "Cumuls d’énergie de l’épée de lumière",
+    "dmg": "DGT d’explosion de l’épée de lumière",
+    "start5": "Commence avec 5 cumuls d’énergie de l’épée de lumière",
+    "addStacks": "50% de chances d’obtenir des cumuls d’énergie supplémentaires avec les attaques normales, la compétence et le déchaînement élémentaires",
+    "bonusScaling": "Bonus par cumul de l’épée de lumière"
   },
   "c1C": {
-    "name": "Consomme les cumuls de <strong>Cœur de glace</strong>",
-    "durationStack": "6s + 6s par stack, jusqu'à 18s"
+    "name": "Après avoir consommé des cumuls de <strong>Cœur de glace</strong>",
+    "durationStack": "6 s + 6 s par cumul, jusqu’à 18 s"
   },
-  "passive1": "DGT épée de lumière",
   "c4C": {
-    "dmgBonus": "Bonus DMG de l'Explosion de l'épée des chutes de lumière"
-  }
+    "dmgBonus": "Bonus de DGT d’explosion de l’épée de lumière"
+  },
+  "passive1": "DGT d’épée de lumière brisée"
 }

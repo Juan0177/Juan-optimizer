@@ -1,0 +1,9 @@
+{
+  "p1": "Rüzgar Kılıcı Hasarı",
+  "c4": "Kullanım sırasında Hasar Azaltımı",
+  "c6": "<strong>Ani Rüzgar Dalgası</strong> düşmana isabet etti",
+  "initialEleDmg": "Başlangıç Kesme Emilim Hasarı",
+  "maxEleDmg": "Maksimum Kesme Emilim Hasarı",
+  "stormEleDmg": "Başlangıç Fırtına Emilim Hasarı",
+  "stormEleMaxDmg": "Maksimum Fırtına Emilim Hasarı"
+}

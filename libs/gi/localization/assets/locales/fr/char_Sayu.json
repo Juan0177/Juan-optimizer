@@ -1,10 +1,10 @@
 {
-  "burstHits": "Nombre d'activations de Daruma Muji-Muji",
-  "p2Heal": "Guérison d'un personnage proche",
-  "c1Text": "Le Daruma Muji-Muji ignore les limites de HP et peut simultanément attaquer les adversaires proches et soigner les personnages.",
-  "c2KickPressDmg_": "DGT de Coup de pied Fuufuu après un appui simple",
-  "c2KickDmg_": "DGT de Coup de pied Fuufuu après un appui long",
-  "c2Cond": "Temps passé dans l'état de <strong>Fuufuu Windwheel</strong>.",
-  "c6DarumaDmgInc": "Muji-Muji Daruma DMG Inc.",
-  "c6DarumaHealInc": "Muji-Muji Daruma Heal Inc."
+  "burstHits": "Nombre d’activations du Daruma Muji-muji",
+  "p2Heal": "Soins des personnages à proximité",
+  "c1Text": "Le Daruma Muji-muji ignore les limites de PV et peut attaquer les ennemis proches et soigner les personnages en même temps",
+  "c2KickPressDmg_": "Bonus de DGT de coup de pied Fuufuu (appui simple)",
+  "c2KickDmg_": "Bonus de DGT de coup de pied Fuufuu",
+  "c2Cond": "Temps passé en état <strong>Tourbillon Fuufuu</strong>",
+  "c6DarumaDmgInc": "Augm. des DGT du Daruma Muji-muji",
+  "c6DarumaHealInc": "Augm. des soins du Daruma Muji-muji"
 }

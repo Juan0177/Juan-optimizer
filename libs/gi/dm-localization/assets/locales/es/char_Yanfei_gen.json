@@ -135,7 +135,7 @@
   "lockedPassive": {
     "name": "Iluminación: Fuego del juramento",
     "description": {
-      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Levantando la niebla»</strong>, Yanfei se convertirá en un <strong>personaje iluminado: yang</strong>",
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Levantando la niebla»</strong>, Yanfei se convertirá en un <strong>personaje iluminado: yang radiante</strong>",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
       "3": "Aumenta el daño del Ataque Cargado en un 240% de la cantidad original.",

@@ -1,0 +1,12 @@
+{
+  "fpLow": "DMG Plunging Attack Rendah Fiery Passion",
+  "fpHigh": "DMG Plunging Attack Tinggi Fiery Passion",
+  "fpImpact_dmgInc": "Peningkatan DMG Hantaman Plunging Attack Fiery Passion",
+  "a1RainbowCond": "Dalam efek Rainbow Crash",
+  "a1FpCond": "Dalam status Fiery Passion",
+  "c1Text": "Talenta Pasif “Tag-Team Triple Jump!” diperkuat",
+  "c1Effect": "Peningkatan DMG Hantaman Plunging Attack Fiery Passion dari Pasif 1 kini berlaku untuk DMG Volcano Kablam",
+  "c4DiligentCond": "Dalam efek Diligent Refinement",
+  "c4FpApexCond": "Dalam status Fiery Passion atau Apex Drive",
+  "volcanoDmg_": "Bonus DMG Volcano Kablam"
+}

@@ -1,7 +1,7 @@
 {
-  "burst": "Donning the Ceremonial Garment",
-  "c2": "Characters with 50% or less HP",
-  "c6": "After Normal and Charged Attacks heal a character with 80% or more HP",
-  "c2SkillHeal": "<strong>Kurage's Oath</strong> Healing Bonus",
-  "c2BurstHeal": "<strong>Nereid's Ascension</strong> Healing Bonus"
+  "burst": "身披儀來羽衣",
+  "c2": "角色生命值低於或等於 50%",
+  "c2SkillHeal": "<strong>海月之誓</strong>治療加成",
+  "c2BurstHeal": "<strong>海人化羽</strong>治療加成",
+  "c6": "普通攻擊與重擊為生命值高於或等於 80% 的角色恢復生命值後"
 }

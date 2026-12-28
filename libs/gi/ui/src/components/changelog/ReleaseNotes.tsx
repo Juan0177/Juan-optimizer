@@ -1,12 +1,13 @@
+import { htmlLang } from '@genshin-optimizer/gi/i18n'
 import { Box, Link, Stack, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import type { Release } from '../../changelog/types'
 import { releaseUrl } from '../../changelog/types'
 
 /** "9 Nov 2026" in the reader's language (the date is a plain YYYY-MM-DD, no time zone shift) */
-export function releaseDate(date: string, language?: string) {
+export function releaseDate(date: string, language = 'en') {
   const [y, m, d] = date.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString(language, {
+  return new Date(y, m - 1, d).toLocaleDateString(htmlLang(language), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

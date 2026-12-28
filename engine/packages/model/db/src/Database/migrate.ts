@@ -338,6 +338,17 @@ export function migrateGOOD(good: IGOOD & IGO): IGOOD & IGO {
   return good
 }
 
+/** The entries under `prefix` that can be read: a damaged one must not keep the rest from loading */
+function* entriesOf<T>(
+  storage: DBStorage,
+  prefix: string
+): Generator<[key: string, entry: T]> {
+  for (const key of storage.keys) {
+    const entry = key.startsWith(prefix) && storage.get(key)
+    if (entry) yield [key, entry]
+  }
+}
+
 /**
  * Migrate parsed data in `storage` in-place to a parsed data of the latest supported DB version.
  *
@@ -404,11 +415,8 @@ export function migrate(storage: DBStorage) {
       storage.remove(from)
       storage.set(to, data)
     }
-    for (const key of storage.keys) {
-      if (key.startsWith('state_')) {
-        const data = storage.get(key)
-        if (data.key) storage.set(key, { ...data, id: data.key })
-      }
+    for (const [key, data] of entriesOf<{ key?: string }>(storage, 'state_')) {
+      if (data.key) storage.set(key, { ...data, id: data.key })
       if (key.startsWith('state_charMeta')) swap(key, key.slice(6))
     }
     swap('state_dbMeta', 'dbMeta')
@@ -420,46 +428,41 @@ export function migrate(storage: DBStorage) {
 
   // 8.28.0 - 9.5.2
   migrateVersion(22, () => {
-    for (const key of storage.keys) {
-      if (key.startsWith('buildSetting_')) {
-        const buildSettings = storage.get(key)
-        const statFilters = buildSettings.statFilters
-        const newStatFilters = Object.fromEntries(
-          Object.entries(statFilters)
-            .filter(([, value]) => !Array.isArray(value))
-            .map(([statKey, value]) => [
-              `["basic","${statKey}"]`,
-              [
-                {
-                  value: value,
-                  disabled: false,
-                },
-              ],
-            ])
-        )
-        storage.set(key, { ...buildSettings, statFilters: newStatFilters })
-      }
+    for (const [key, buildSettings] of entriesOf<{
+      statFilters?: Record<string, unknown>
+    }>(storage, 'buildSetting_')) {
+      const newStatFilters = Object.fromEntries(
+        Object.entries(buildSettings.statFilters ?? {})
+          .filter(([, value]) => !Array.isArray(value))
+          .map(([statKey, value]) => [
+            `["basic","${statKey}"]`,
+            [
+              {
+                value: value,
+                disabled: false,
+              },
+            ],
+          ])
+      )
+      storage.set(key, { ...buildSettings, statFilters: newStatFilters })
     }
   })
 
   // 9.5.3 - 9.22.2
   migrateVersion(23, () => {
-    for (const key of storage.keys) {
-      if (key.startsWith('buildSetting_')) {
-        const b = storage.get(key)
-        const allowLocations: LocationCharacterKey[] = b.allowLocations
-        if (allowLocations) {
-          // Invert the list; should be all location keys that are not in allowLocations
-          // We will remove extra keys later in validation code
-          const excludedLocations = allLocationCharacterKeys.filter(
-            (loc) => !allowLocations.includes(loc)
-          )
-          delete b.allowLocations
-          storage.set(key, {
-            ...b,
-            excludedLocations,
-          })
-        }
+    for (const [key, { allowLocations, ...b }] of entriesOf<{
+      allowLocations?: LocationCharacterKey[]
+    }>(storage, 'buildSetting_')) {
+      if (allowLocations) {
+        // Invert the list; should be all location keys that are not in allowLocations
+        // We will remove extra keys later in validation code
+        const excludedLocations = allLocationCharacterKeys.filter(
+          (loc) => !allowLocations.includes(loc)
+        )
+        storage.set(key, {
+          ...b,
+          excludedLocations,
+        })
       }
     }
   })
@@ -470,109 +473,102 @@ export function migrate(storage: DBStorage) {
     let teamInd = keys.filter((k) => k.startsWith('team_')).length
     let teamCharInd = keys.filter((k) => k.startsWith('teamchar_')).length
     let optConfigInd = keys.filter((k) => k.startsWith('optConfig_')).length
-    for (const key of keys) {
+    for (const [, character] of entriesOf<IGOCharacter>(storage, 'char_')) {
       // convert character to a Team
-      if (key.startsWith('char_')) {
-        const {
-          key: characterKey,
-          hitMode,
-          reaction,
-          conditional,
-          bonusStats,
-          enemyOverride,
-          infusionAura,
-          customMultiTarget,
-          team: charTeam,
-          teamConditional,
-        } = storage.get(key) as IGOCharacter
-        const optConfig = storage.get(`buildSetting_${characterKey}`) ?? {}
-        // Only migrate characters with either a mtarget or an opttarget
-        if (!customMultiTarget?.length && !optConfig.optimizationTarget)
-          continue
-        const optConfigId = `optConfig_${optConfigInd++}`
-        storage.set(optConfigId, optConfig)
+      const {
+        key: characterKey,
+        hitMode,
+        reaction,
+        conditional,
+        bonusStats,
+        enemyOverride,
+        infusionAura,
+        customMultiTarget,
+        team: charTeam,
+        teamConditional,
+      } = character
+      const optConfig = storage.get(`buildSetting_${characterKey}`) ?? {}
+      // Only migrate characters with either a mtarget or an opttarget
+      if (!customMultiTarget?.length && !optConfig.optimizationTarget) continue
+      const optConfigId = `optConfig_${optConfigInd++}`
+      storage.set(optConfigId, optConfig)
 
-        const teamCharIds: string[] = []
+      const teamCharIds: string[] = []
 
-        const teamCharMain: TeamCharacter = {
-          key: characterKey,
-          customMultiTargets: customMultiTarget,
-          conditional,
-          bonusStats,
-          hitMode,
-          reaction,
-          infusionAura,
-          optConfigId,
-        } as TeamCharacter
-        const teamCharMainId = `teamchar_${teamCharInd++}`
-        storage.set(teamCharMainId, teamCharMain)
-        teamCharIds.push(teamCharMainId)
-        if (charTeam) {
-          charTeam.filter(notEmpty).forEach((charK) => {
-            const teamChar: TeamCharacter = {
-              key: charK,
-              conditional: teamConditional[charK] as any,
-              bonusStats,
-              hitMode,
-            } as TeamCharacter
-            const teamCharId = `teamchar_${teamCharInd++}`
-            storage.set(teamCharId, teamChar)
-            teamCharIds.push(teamCharId)
-          })
-        }
-        const team: Omit<Team, 'loadoutData'> & {
-          teamCharIds: Array<string | undefined>
-        } = {
-          name: `${characterKey} Team`,
-          description:
-            'Generated team due to database migration for GO version 10',
-          enemyOverride,
-          teamCharIds,
-          conditional: { resonance: {}, reaction: {} },
-          lastEdit: 0,
-        }
-        storage.set(`team_${teamInd++}`, team)
+      const teamCharMain: TeamCharacter = {
+        key: characterKey,
+        customMultiTargets: customMultiTarget,
+        conditional,
+        bonusStats,
+        hitMode,
+        reaction,
+        infusionAura,
+        optConfigId,
+      } as TeamCharacter
+      const teamCharMainId = `teamchar_${teamCharInd++}`
+      storage.set(teamCharMainId, teamCharMain)
+      teamCharIds.push(teamCharMainId)
+      if (charTeam) {
+        charTeam.filter(notEmpty).forEach((charK) => {
+          const teamChar: TeamCharacter = {
+            key: charK,
+            conditional: teamConditional[charK] as any,
+            bonusStats,
+            hitMode,
+          } as TeamCharacter
+          const teamCharId = `teamchar_${teamCharInd++}`
+          storage.set(teamCharId, teamChar)
+          teamCharIds.push(teamCharId)
+        })
       }
+      const team: Omit<Team, 'loadoutData'> & {
+        teamCharIds: Array<string | undefined>
+      } = {
+        name: `${characterKey} Team`,
+        description:
+          'Generated team due to database migration for GO version 10',
+        enemyOverride,
+        teamCharIds,
+        conditional: { resonance: {}, reaction: {} },
+        lastEdit: 0,
+      }
+      storage.set(`team_${teamInd++}`, team)
     }
   })
 
   // 10.1.0 - present
   migrateVersion(25, () => {
-    const keys = storage.keys
-    for (const key of keys) {
+    for (const [key, team] of entriesOf<
+      Team & { teamCharIds: Array<string | undefined> }
+    >(storage, 'team_')) {
       // migrate teamCharId to loadoutData
-      if (key.startsWith('team_')) {
-        const team = storage.get(key) as Team & {
-          teamCharIds: Array<string | undefined>
-        }
-        const { teamCharIds = [] } = team
-        team.loadoutData = teamCharIds.map((teamCharId) => {
-          if (!teamCharId) return undefined
-          const teamChar = storage.get(teamCharId)
-          if (!teamChar) return undefined
-          const {
-            buildType,
-            buildId,
-            buildTcId,
-            compare,
-            compareType,
-            compareBuildId,
-            compareBuildTcId,
-          } = teamChar
-          return {
-            teamCharId,
-            buildType,
-            buildId,
-            buildTcId,
-            compare,
-            compareType,
-            compareBuildId,
-            compareBuildTcId,
-          } as LoadoutDatum
-        })
+      const { teamCharIds = [] } = team
+      team.loadoutData = teamCharIds.map((teamCharId) => {
+        if (!teamCharId) return undefined
+        const teamChar = storage.get(teamCharId)
+        if (!teamChar) return undefined
+        const {
+          buildType,
+          buildId,
+          buildTcId,
+          compare,
+          compareType,
+          compareBuildId,
+          compareBuildTcId,
+        } = teamChar
+        return {
+          teamCharId,
+          buildType,
+          buildId,
+          buildTcId,
+          compare,
+          compareType,
+          compareBuildId,
+          compareBuildTcId,
+        } as LoadoutDatum
+      })
 
-        storage.set(key, team)
-      }
+      storage.set(key, team)
     }
   })
 
@@ -583,12 +579,9 @@ export function migrate(storage: DBStorage) {
     const buildSrcTeamCharMap = new Map<string, string>()
     const buildTcSrcTeamCharMap = new Map<string, string>()
 
-    for (const key of storage.keys) {
-      if (!key.startsWith('teamchar_')) continue
-      const teamchar = storage.get(key) as TeamCharacter & {
-        buildIds?: string[]
-        buildTcIds?: string[]
-      }
+    for (const [key, teamchar] of entriesOf<
+      TeamCharacter & { buildIds?: string[]; buildTcIds?: string[] }
+    >(storage, 'teamchar_')) {
       if (allCharacterKeys.includes(teamchar.key)) {
         teamchar.buildIds?.forEach((buildId) => {
           buildCharKeyMap.set(buildId, teamchar.key)
@@ -604,30 +597,21 @@ export function migrate(storage: DBStorage) {
       storage.set(key, teamchar)
     }
 
-    for (const key of storage.keys) {
-      if (key.startsWith('buildTc_')) {
-        const buildTc = storage.get(key) as Record<string, unknown>
-        const characterKey = (buildTcCharKeyMap.get(key) ??
-          buildTc['characterKey']) as CharacterKey
-        if (!allCharacterKeys.includes(characterKey)) {
+    function setOwners(
+      prefix: string,
+      characterKeys: Map<string, CharacterKey>,
+      srcTeamCharIds: Map<string, string>
+    ) {
+      for (const [key, build] of entriesOf<{ characterKey?: CharacterKey }>(
+        storage,
+        prefix
+      )) {
+        const characterKey = characterKeys.get(key) ?? build.characterKey
+        if (!characterKey || !allCharacterKeys.includes(characterKey)) {
           storage.remove(key)
           continue
         }
-        const srcTeamCharId = buildTcSrcTeamCharMap.get(key)
-        storage.set(key, {
-          ...buildTc,
-          characterKey,
-          ...(srcTeamCharId ? { srcTeamCharId } : {}),
-        })
-      } else if (key.startsWith('build_')) {
-        const build = storage.get(key) as Record<string, unknown>
-        const characterKey = (buildCharKeyMap.get(key) ??
-          build['characterKey']) as CharacterKey
-        if (!allCharacterKeys.includes(characterKey)) {
-          storage.remove(key)
-          continue
-        }
-        const srcTeamCharId = buildSrcTeamCharMap.get(key)
+        const srcTeamCharId = srcTeamCharIds.get(key)
         storage.set(key, {
           ...build,
           characterKey,
@@ -635,6 +619,8 @@ export function migrate(storage: DBStorage) {
         })
       }
     }
+    setOwners('buildTc_', buildTcCharKeyMap, buildTcSrcTeamCharMap)
+    setOwners('build_', buildCharKeyMap, buildSrcTeamCharMap)
   })
 
   if (version > currentDBVersion)

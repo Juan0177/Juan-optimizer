@@ -8,15 +8,15 @@
     "wheel": "水轮伤害"
   },
   "passive1": {
-    "underChaliceEffect": "金杯的丰馈状态下",
-    "notDendroHydroTeam": "提示：设置队伍中所有角色的元素类型均为草元素与水元素，可以启动额外的效果",
-    "condName": "处于金杯的丰馈状态下的角色受到<dendro>草元素攻击</dendro>后",
-    "bountifulCores": "绽放反应产生丰穰之核"
+    "underChaliceEffect": "处于金杯的丰馈效果影响下",
+    "notDendroHydroTeam": "提示：队伍中仅有草元素与水元素角色时可查看更多条件和效果",
+    "condName": "处于金杯的丰馈效果影响下，受到<dendro>草元素伤害</dendro>后",
+    "bountifulCores": "绽放反应会产生丰穰之核"
   },
   "c1": {
     "illusion_dmg_": "水月伤害加成"
   },
   "c4": {
-    "condName": "<strong>七域舞步</strong>的翩转状态下的第三段舞步命中敌人后"
+    "condName": "翩转状态的第三段舞步命中敌人后"
   }
 }

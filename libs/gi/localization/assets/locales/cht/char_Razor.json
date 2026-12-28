@@ -1,6 +1,14 @@
 {
-  "electroSigil": "Electro Sigil",
-  "electroSigilAbsorbed": "Energy Regenerated if Electro Sigils are Cleared",
-  "opHitWithClawAndThunder": "Opponent's been hit by <strong>Claw and Thunder</strong> (Press)",
-  "electroSigilPerProc": "Electro Sigils per Proc"
+  "soulCompanion": {
+    "1": "狼魂一段傷害",
+    "2": "狼魂二段傷害",
+    "3": "狼魂三段傷害",
+    "4": "狼魂四段傷害"
+  },
+  "electroSigil": "雷之印",
+  "electroSigilAbsorbed": "清除雷之印時恢復的元素能量",
+  "opHitWithClawAndThunder": "敵人已被<strong>利爪與蒼雷</strong>命中（點按）",
+  "electroSigilPerProc": "每次觸發獲得的雷之印",
+  "wolf_dmgInc": "<strong>雷狼</strong>額外傷害提升",
+  "c6LockCond": "消耗雷之印後"
 }

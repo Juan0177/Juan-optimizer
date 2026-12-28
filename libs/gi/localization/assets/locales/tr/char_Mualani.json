@@ -1,0 +1,12 @@
+{
+  "biteDmg": "Camgöz’ün Isırığı Hasarı",
+  "bite_dmgInc": "Camgöz’ün Isırığı Hasarı Artışı",
+  "wave1": "1 Dalga Momentumu Hasarı",
+  "wave2": "2 Dalga Momentumu Hasarı",
+  "surgingDmg": "Camgöz’ün Dev Isırığı Hasarı",
+  "surging_dmgInc": "Camgöz’ün Dev Isırığı Hasarı Artışı",
+  "surging_critRate_": "Camgöz’ün Dev Isırığı Kritik Oranı",
+  "surging_critDMG_": "Camgöz’ün Dev Isırığı Kritik Hasarı",
+  "a4Cond": "Dalga Avcısının Serüveni",
+  "c1FirstSurgingDmg": "İlk Camgöz’ün Dev Isırığı Hasarı"
+}

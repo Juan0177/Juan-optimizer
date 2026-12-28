@@ -9,6 +9,8 @@ import { alpha, Box } from '@mui/material'
  * A member's portrait in a fixed rounded box: sits inside a card's header (the side icons of the
  * team pills poke out above their row).
  */
+import { useTranslation } from 'react-i18next'
+
 export function MemberAvatar({
   characterKey,
   size = 32,
@@ -60,6 +62,7 @@ export function VersionPortrait({
   highlighted?: boolean
 }) {
   const { gender } = useDBMeta()
+  const { t } = useTranslation('page_team')
   const ele = getCharEle(characterKey)
   const radius = size >= 40 ? '10px' : '8px'
   const compact = size < 40
@@ -115,7 +118,7 @@ export function VersionPortrait({
             boxShadow: `0 0 0 1px ${alpha(giTokens.gold, 0.45)}`,
           }}
         >
-          {signature > 0 ? `R${signature}` : 'No sig'}
+          {signature > 0 ? `R${signature}` : t('teamOpt.noSig', 'No sig')}
         </Box>
       )}
       {constellation !== undefined && (

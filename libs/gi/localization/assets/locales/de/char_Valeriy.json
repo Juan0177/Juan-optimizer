@@ -1,0 +1,6 @@
+{
+  "directiveCond": "Angriffsbefehl (nach „Mörserschuss – Schuss aus der Nähe“)",
+  "momentumCond": "Vom Mörserschuss verbrauchte Impulsenergie",
+  "c2ExcessCond": "20 überschüssige Impulsenergie in den Schild umgewandelt",
+  "c6Cond": "Gegner von Mörserschuss oder schweren Blitz-Schrot-Granaten getroffen"
+}

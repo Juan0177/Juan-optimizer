@@ -1,4 +1,4 @@
-import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { section, useBoolState } from '@genshin-optimizer/common/react-util'
 import {
   DropdownButton,
   Fold,
@@ -87,7 +87,7 @@ import {
 } from './ui'
 
 /** One member's rotation: its attacks, what each deals, and the member's share of the team */
-export function MemberRotation({
+export const MemberRotation = section(function MemberRotation({
   teamId,
   member,
   teamData,
@@ -102,6 +102,7 @@ export function MemberRotation({
   footer,
   expanded = true,
   expandStore,
+  isFolding = false,
   onToggle,
   disabled,
   figures = true,
@@ -132,6 +133,8 @@ export function MemberRotation({
   expanded?: boolean
   /** …read from this shared flag instead: flipping it re-renders the header and the fold only */
   expandStore?: ExpandStore
+  /** They are being folded: not drawn open first */
+  isFolding?: boolean
   onToggle?: () => void
   /** A run is going: its attacks can't be edited */
   disabled?: boolean
@@ -491,6 +494,7 @@ export function MemberRotation({
         {onToggle && (
           <FoldButton
             store={expandStore}
+            isFolding={isFolding}
             expanded={expanded}
             name={t(
               `charNames_gen:${charKeyToLocGenderedCharKey(characterKey, gender)}`
@@ -500,7 +504,11 @@ export function MemberRotation({
         )}
       </Box>
 
-      <AttacksFold store={expandStore} expanded={expanded}>
+      <AttacksFold
+        store={expandStore}
+        isFolding={isFolding}
+        expanded={expanded}
+      >
         <Box
           component="fieldset"
           disabled={disabled}
@@ -832,7 +840,7 @@ export function MemberRotation({
       )}
     </Box>
   )
-}
+})
 
 /** The column's quiet text actions (Add attack, From multi-target, Select...) */
 const actionSx = {
@@ -932,29 +940,36 @@ function sameAttack(a: TeamOptAttack, b: TeamOptAttack) {
 
 const noSubscribe = () => () => {}
 /** Whether the member's attacks are shown: the shared flag's, else the prop's */
-function useFoldOpen(store: ExpandStore | undefined, expanded: boolean) {
-  return useSyncExternalStore(
+function useFoldOpen(
+  store: ExpandStore | undefined,
+  expanded: boolean,
+  isFolding: boolean
+) {
+  const open = useSyncExternalStore(
     store?.subscribe ?? noSubscribe,
     store?.get ?? (() => expanded),
     store?.get ?? (() => expanded)
   )
+  return open && !isFolding
 }
 
 /** The member's header: the button that opens and closes the attacks (its content is the card's) */
 function FoldButton({
   store,
+  isFolding,
   expanded,
   name,
   onClick,
 }: {
   store: ExpandStore | undefined
+  isFolding: boolean
   expanded: boolean
   /** Whose attacks it shows */
   name: string
   onClick: () => void
 }) {
   const { t } = useTranslation('page_team')
-  const open = useFoldOpen(store, expanded)
+  const open = useFoldOpen(store, expanded, isFolding)
   return (
     <IconButton
       size="small"
@@ -992,36 +1007,38 @@ function FoldButton({
 }
 
 /**
- * The member's attacks, folded or shown: re-rendered alone when the flag flips. Folded, they
- * mount once the page is idle (they are most of a tab's elements), so a tab opens without them
- * and the first unfold is still instant
+ * The member's attacks, folded or shown: re-rendered alone when the flag flips. Folded, they are
+ * drawn, and drawn again after a change, once the page is idle (they are most of a tab's
+ * elements): a tab opens and a rotation is used without them, and the unfold is still instant
  */
 function AttacksFold({
   store,
+  isFolding,
   expanded,
   children,
 }: {
   store: ExpandStore | undefined
+  isFolding: boolean
   expanded: boolean
   children: ReactNode
 }) {
-  const open = useFoldOpen(store, expanded)
-  const [mounted, setMounted] = useState(open)
+  const open = useFoldOpen(store, expanded, isFolding)
+  const [folded, setFolded] = useState(open ? children : null)
   useEffect(() => {
-    if (mounted) return undefined
+    if (folded === children) return undefined
     if (open) {
-      setMounted(true)
+      setFolded(children)
       return undefined
     }
-    const mount = () => startTransition(() => setMounted(true))
+    const draw = () => startTransition(() => setFolded(children))
     if (typeof requestIdleCallback === 'function') {
-      const id = requestIdleCallback(mount, { timeout: 1500 })
+      const id = requestIdleCallback(draw, { timeout: 1500 })
       return () => cancelIdleCallback(id)
     }
-    const id = setTimeout(mount, 300)
+    const id = setTimeout(draw, 300)
     return () => clearTimeout(id)
-  }, [open, mounted])
-  return <Fold in={open}>{mounted || open ? children : null}</Fold>
+  }, [open, folded, children])
+  return <Fold in={open}>{open ? children : folded}</Fold>
 }
 
 /**

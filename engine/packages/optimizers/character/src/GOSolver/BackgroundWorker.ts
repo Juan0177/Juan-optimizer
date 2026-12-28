@@ -1,4 +1,4 @@
-import { assertUnreachable } from '@genshin-optimizer/common/util'
+import { assertUnreachable, postedError } from '@genshin-optimizer/common/util'
 import { countBuilds } from '../common.js'
 import type { Setup, WorkerCommand, WorkerResult } from '../type.js'
 import { solveLocal } from './local.js'
@@ -142,6 +142,6 @@ self.onmessage = (e: MessageEvent<WorkerCommand>) => {
   try {
     handle(e.data)
   } catch (err) {
-    postMessage({ resultType: 'err', run, message: (err as Error).message })
+    postMessage({ resultType: 'err', run, ...postedError(err) })
   }
 }

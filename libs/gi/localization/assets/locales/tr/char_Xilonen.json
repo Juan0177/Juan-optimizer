@@ -1,0 +1,10 @@
+{
+  "sourceCond": "Gece Ruhu puanı maksimuma ulaştı",
+  "sourceActive": "Örnek Kayıtları etkinleştirildi",
+  "geoSourceActive": "<geo>Toprak</geo> Örnek Kaydı etkinleştirildi",
+  "c4Cond": "Görkem Lütfu etkisi altında",
+  "c6Cond": "Ölümsüz Gece Kutsaması durumunda",
+  "ns_dmg": "Keskin Paten Dalış Hasarı",
+  "ns_low": "Keskin Paten Alçaktan Dalış Hasarı",
+  "ns_high": "Keskin Paten Yüksekten Dalış Hasarı"
+}

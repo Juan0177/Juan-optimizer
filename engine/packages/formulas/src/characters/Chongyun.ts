@@ -95,8 +95,6 @@ export const dm = {
 export const [condAsc4Path, condAsc4] = cond(key, 'asc4')
 export const [condSkillPath, condSkill] = cond(key, 'skill')
 export const [condC6Path, condC6] = cond(key, 'c6')
-// Grand Accord: +100% Elemental Skill DMG while Layered Frost's field lasts
-export const [condFieldActivePath, condFieldActive] = cond(key, 'fieldActive')
 // Enlightened C6, Accord: +60% CRIT DMG for 12 s after his Skill or Burst
 export const [condC6AfterCastPath, condC6AfterCast] = cond(key, 'c6AfterCast')
 
@@ -182,18 +180,10 @@ export const nodeC6 = greaterEq(
   equal(condC6, 'on', dm.constellation6.burst_dmg_)
 )
 
-export const fieldActive_skill_dmg_ = equal(
+export const grandAccord_skill_dmg_ = equal(
   en.isEnlightened,
   1,
-  equal(
-    en.grandAccord,
-    1,
-    equal(
-      'on',
-      condFieldActive,
-      percent(dm.lockedPassive.grandAccord_skill_dmg_)
-    )
-  )
+  equal(en.grandAccord, 1, percent(dm.lockedPassive.grandAccord_skill_dmg_))
 )
 export const c6AfterCast_critDMG_ = greaterEq(
   input.constellation,
@@ -213,7 +203,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     skillBoost: nodeC5,
     burstBoost: nodeC3,
     burst_dmg_: nodeC6,
-    skill_dmg_: fieldActive_skill_dmg_,
+    skill_dmg_: grandAccord_skill_dmg_,
     critDMG_: c6AfterCast_critDMG_,
   },
   teamBuff: {

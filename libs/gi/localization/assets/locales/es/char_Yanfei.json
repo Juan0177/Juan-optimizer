@@ -7,7 +7,7 @@
     "4 sellos"
   ],
   "perSeal": "(por sello)",
-  "maxSeals": "Número máximo de Sellos escarlatas",
+  "maxSeals": "Número máximo de sellos escarlata",
   "charged": {
     "0": "Daño con 0 sellos",
     "1": "Daño con 1 sello",
@@ -16,18 +16,24 @@
     "4": "Daño con 4 sellos"
   },
   "burst": {
-    "grantMax": "Otorga el número máximo de Sellos escarlatas"
+    "grantMax": "Otorga el número máximo de sellos escarlata"
   },
   "passive1": {
-    "sealsConsumed": "Sellos consumidos por uso de Ataque Cargado"
+    "sealsConsumed": "Sellos consumidos por un Ataque Cargado"
   },
   "passive2": {
-    "key": "Daño de Ojos justicieros"
+    "key": "Daño de Ojos justicieros",
+    "probabilisticSuffix": "(contando la Prob. CRIT)"
   },
   "c1": {
-    "sealChargedStam_": "Reducción de coste de Aguante de Ataque Cargado"
+    "sealChargedStam_": "Reducción del consumo de Aguante de Ataques Cargados"
   },
   "c6": {
-    "maxSealInc": "Aumento de número de Sellos escarlatas máximos"
+    "maxSealInc": "Aumento del número máximo de sellos escarlata"
+  },
+  "enlightened": {
+    "chargedMult": "Daño de Ataque Cargado (del original)",
+    "sealedVerdict": "<strong>Dictamen sellado</strong> (máximo de sellos escarlata alcanzado)",
+    "c6CritRatePerSeal": "Prob. CRIT de Ataque Cargado por sello escarlata consumido"
   }
 }

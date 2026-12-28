@@ -1,8 +1,10 @@
 {
-  "omen": "Presagio",
+  "omen": "Enemigo afectado por un presagio",
   "hitOp": {
-    "affectedByOmen": "Cualquier miembro del equipo golpea a un enemigo afectado por un Presagio"
+    "affectedByOmen": "Tras golpear a un enemigo afectado por un presagio"
   },
-  "frozenDuration": "Aumenta la duración de <cryo>Congelado</cryo> en",
-  "uponSprint": "Al entrar en Torrente ilusorio"
+  "frozenDuration": "Duración de <shattered>Congelado</shattered>",
+  "uponSprint": "Tras usar Torrente ilusorio",
+  "lockStacksCond": "Cargas de <strong>resplandor astroacuático</strong>",
+  "ca_mult_": "Multiplicador de daño de Ataque Cargado"
 }

@@ -1,0 +1,57 @@
+{
+  "blessingCond": "Blessing saat ini",
+  "love": "Blessing of Love (Tekan)",
+  "honor": "Blessing of Honor (Tahan)",
+  "burstCond": "To the New World aktif (Blessing of Love)",
+  "accoladesCond": "Accolades (setelah Elemental Skill)",
+  "accoladesNormal": "Tidak ada yang Sealed",
+  "accoladesLoveSeal": "Anastasya Sealed (Burst Love)",
+  "accoladesHonorSeal": "Rekan tim Sealed (Burst Honor)",
+  "crownSc": "DMG Stellar-Conduct Palestar Crown (Radiance)",
+  "crownSs": "DMG Stellar Swirl Palestar Crown (Radiance)",
+  "burstCrownSc": "DMG Stellar-Conduct tambahan Palestar Crown (To the New World)",
+  "burstCrownSs": "DMG Stellar Swirl tambahan Palestar Crown (To the New World)",
+  "triumphSc": "DMG Stellar-Conduct Palestar Edict: Triumph",
+  "triumphSs": "DMG Stellar Swirl Palestar Edict: Triumph",
+  "evernightSc": "DMG Stellar-Conduct The Evernight Yields to Dawn",
+  "evernightSs": "DMG Stellar Swirl The Evernight Yields to Dawn",
+  "honorSc": {
+    "0": "DMG Stellar-Conduct Blessed Spear Tahap 1 (Radiance)",
+    "1": "DMG Stellar-Conduct Blessed Spear Tahap 2 (Radiance)",
+    "2": "DMG Stellar-Conduct Blessed Spear Tahap 3 (Radiance)",
+    "3": "DMG Stellar-Conduct Blessed Spear Tahap 4 (Radiance)",
+    "4": "DMG Stellar-Conduct Blessed Spear Tahap 5 (Radiance)"
+  },
+  "honorSs": {
+    "0": "DMG Stellar Swirl Blessed Spear Tahap 1 (Radiance)",
+    "1": "DMG Stellar Swirl Blessed Spear Tahap 2 (Radiance)",
+    "2": "DMG Stellar Swirl Blessed Spear Tahap 3 (Radiance)",
+    "3": "DMG Stellar Swirl Blessed Spear Tahap 4 (Radiance)",
+    "4": "DMG Stellar Swirl Blessed Spear Tahap 5 (Radiance)"
+  },
+  "doomSc": {
+    "0": "DMG Stellar-Conduct Palestar Edict: Doom Tahap 1",
+    "1": "DMG Stellar-Conduct Palestar Edict: Doom Tahap 2",
+    "2": "DMG Stellar-Conduct Palestar Edict: Doom Tahap 3"
+  },
+  "doomSs": {
+    "0": "DMG Stellar Swirl Palestar Edict: Doom Tahap 1",
+    "1": "DMG Stellar Swirl Palestar Edict: Doom Tahap 2",
+    "2": "DMG Stellar Swirl Palestar Edict: Doom Tahap 3"
+  },
+  "a4ScNote": "Polestar Field: +1 lapis per pelepasan.",
+  "c6TriumphSc": "DMG Stellar-Conduct Triumph C6 (saat ganti karakter)",
+  "c6TriumphSs": "DMG Stellar Swirl Triumph C6 (saat ganti karakter)",
+  "c6DoomSc": "DMG Stellar-Conduct Doom Tahap 3 C6 (saat tekan)",
+  "c6DoomSs": "DMG Stellar Swirl Doom Tahap 3 C6 (saat tekan)",
+  "accoladesHint": "Mengikuti “Accolades (setelah Elemental Skill)” di bagian Elemental Skill. Anastasya Sealed: bagiannya dibagi rata ke rekan timnya (di tim berisi 4, masing-masing 12% → 16%; pada C1 bagian yang dibagi ×3 → 24%), dan dia tetap mendapat bagiannya hanya pada C1. Rekan tim Sealed: Anastasya mendapat semua bagian (48% di tim berisi 4), rekan tim yang Sealed tetap mendapat bagiannya hanya pada C1.",
+  "c1Hint": "Melalui Accolades. Tiap salinan mempertahankan jenis dari karakter asalnya: salinan Cryo = +15% ATK, salinan non-Cryo = +60 EM. Love (Anastasya Sealed): salinannya dibagi ke rekan tim dan bagian yang dibagi x3 (di tim berisi 4, satu salinan penuh untuk masing-masing). Honor (rekan tim Sealed): Anastasya mengumpulkan salinan semua rekan tim.",
+  "c4Hint": "Semua bonus Accolades (CRIT DMG, serta ATK dan EM dari C1) dikalikan 1.3.",
+  "dispCdSelf": "CRIT DMG — Anastasya",
+  "dispCdOthers": "CRIT DMG — tiap rekan tim",
+  "dispAtkSelf": "ATK — Anastasya (C1)",
+  "dispAtkCryo": "ATK — tiap rekan tim Cryo (C1)",
+  "dispEmOthers": "Elemental Mastery — tiap rekan tim non-Cryo (C1)",
+  "dispEmSelf": "Elemental Mastery — Anastasya (C1)",
+  "dispAtkNonCryo": "ATK — tiap rekan tim non-Cryo (C1)"
+}

@@ -1,0 +1,20 @@
+{
+  "rebukeDmg": "Daño de gancho alto disciplinario",
+  "a4Cond": "Decreto punitivo",
+  "icicleDmg": "Daño de carámbano",
+  "rebuke_critRate_": "Prob. CRIT de gancho alto disciplinario",
+  "rebuke_critDMG_": "Daño CRIT de gancho alto disciplinario",
+  "rebuke_dmg_": "Bono de Daño de gancho alto disciplinario",
+  "hit3AddlMult": "Mult. de daño adicional del 3er golpe de puñetazo expeledor con sentencia gélida",
+  "hit5AddlMult": "Mult. de daño adicional del 5.º golpe de puñetazo expeledor con sentencia gélida",
+  "lusterDmg": "Daño de gancho alto cenital",
+  "lusterAddlMult": "Mult. de daño adicional de gancho alto cenital",
+  "5Hit_stellarconduct_dmg_": "Bono de Daño de Superconductor Estelar del 5.º golpe de puñetazo expeledor con sentencia gélida",
+  "luster_stellarconduct_dmg_": "Bono de Daño de Superconductor Estelar de gancho alto cenital",
+  "chillingRepellingLuster_critRate_": "Prob. CRIT de puñetazo expeledor con sentencia gélida y de gancho alto cenital",
+  "chillingRepellingLuster_critDMG_": "Daño CRIT de puñetazo expeledor con sentencia gélida y de gancho alto cenital",
+  "normalAddlMult": "Mult. de daño adicional de Ataque Normal",
+  "chargedAddlMult": "Mult. de daño adicional de Ataque Cargado",
+  "c1LusterCond": "Tras golpear a un enemigo con gancho alto cenital",
+  "c15HitCond": "Tras golpear a un enemigo con el 5.º golpe de puñetazo expeledor con sentencia gélida"
+}

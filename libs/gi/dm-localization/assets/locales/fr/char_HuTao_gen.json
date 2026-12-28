@@ -158,7 +158,7 @@
     "description": {
       "0": "Après avoir terminé la <strong>chronique d'illumination « Observer les papillons »</strong>, Hu Tao obtient une <strong>illumination « Yang radieux »</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Pendant l'état <strong>Paramita Papilio</strong> de la compétence élémentaire <strong>Chaperon de la renaissance</strong>, les attaques normales et chargées de Hu Tao infligent respectivement 175 % et 110 % de leurs DGT d'origine.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Pendant l'état <strong>Paramita Papilio</strong> de la compétence élémentaire <strong>Chaperon de la renaissance</strong>, les attaques normales et chargées de Hu Tao infligent respectivement 150 % et 105 % de leurs DGT d'origine.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Les DGT CRIT de Hu Tao augmentent de 40 %."
     }
   },
@@ -169,7 +169,7 @@
     },
     "upgradedDescription": {
       "0": "Les attaques chargées de Hu Tao ne consomment pas d'endurance lorsqu'elle bénéficie de l'état <strong>Paramita Papilio</strong> de sa compétence élémentaire <strong>Chaperon de la renaissance</strong>.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Pendant la durée de <strong>Paramita Papilio</strong>, les DGT infligés par les attaques normales et chargées de Hu Tao augmentent de 33 % et chaque attaque normale lui accorde 1 cumul d'<strong>Umbra Papilionis</strong>, jusqu'à un maximum de 4 cumuls. Utiliser une attaque chargée consomme tous les cumuls d'<strong>Umbra Papilionis</strong>, chaque cumul permettant à l'attaque chargée d'infliger des DGT supplémentaires d'une valeur équivalant à 30 % de l'ATQ. De plus, si une attaque chargée consomme 4 cumuls d'<strong>Umbra Papilionis</strong>, les DGT qu'elle inflige augmentent davantage d'une valeur équivalant à 380 % de l'ATQ. Chaque état <strong>Paramita Papilio</strong> n'accorde plus d'<strong>Umbra Papilionis</strong> après 3 attaques chargées."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Pendant la durée de <strong>Paramita Papilio</strong>, les DGT infligés par les attaques normales et chargées de Hu Tao augmentent de 20 % et chaque attaque normale lui accorde 1 cumul d'<strong>Umbra Papilionis</strong>, jusqu'à un maximum de 3 cumuls. Utiliser une attaque chargée consomme tous les cumuls d'<strong>Umbra Papilionis</strong>, chaque cumul permettant à l'attaque chargée d'infliger des DGT supplémentaires d'une valeur équivalant à 30 % de l'ATQ. De plus, si une attaque chargée consomme 3 cumuls d'<strong>Umbra Papilionis</strong>, les DGT qu'elle inflige augmentent davantage d'une valeur équivalant à 310 % de l'ATQ. Chaque état <strong>Paramita Papilio</strong> n'accorde plus d'<strong>Umbra Papilionis</strong> après 3 attaques chargées."
     }
   },
   "constellation2": {

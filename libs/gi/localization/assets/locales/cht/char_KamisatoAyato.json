@@ -1,20 +1,20 @@
 {
   "skill": {
-    "unableToAuto": "Unable to use Charged or Plunging attacks",
-    "namisenStacks": "Namisen stacks",
-    "shun_dmgInc": "<hydro>Shunsuiken DMG Increase</hydro>"
+    "unableToAuto": "無法進行重擊或下落攻擊",
+    "namisenStacks": "浪閃",
+    "shun_dmgInc": "<hydro>瞬水劍傷害提升</hydro>"
   },
   "passive1": {
-    "afterUse": "Namisen stacks gained after skill use",
-    "afterExplode": "Namisen stacks gained after the water illusion explodes"
+    "afterUse": "施放元素戰技後獲得的浪閃層數",
+    "afterExplode": "水影破裂後獲得的浪閃層數"
   },
   "c1": {
-    "shun_dmg_": "<hydro>Shunsuiken DMG Bonus</hydro"
+    "shun_dmg_": "<hydro>瞬水劍傷害加成</hydro>"
   },
   "c2": {
-    "addlStacks": "Max Namisen stack increase"
+    "addlStacks": "浪閃層數上限提升"
   },
   "c6": {
-    "dmg": "Boundless Origin DMG"
+    "dmg": "濫觴無底傷害"
   }
 }

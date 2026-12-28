@@ -4,28 +4,48 @@
     "patreon": "Patreon",
     "discord": "Discord"
   },
-  "link": {
-    "download": "Link tải",
-    "discord": "Link mời vào Discord"
-  },
   "unselect": "Bỏ chọn",
   "inventory": "Túi",
   "ascending": "Tăng dần",
   "descending": "Giảm dần",
   "sortBy": "Sắp xếp theo: ",
   "loading": "Đang tải...",
+  "edit": "Sửa",
   "error": "Lỗi",
-  "reset": "Reset",
+  "reset": "Đặt lại",
   "info": "Thông tin",
   "close": "Đóng",
   "delete": "Xóa",
-  "locked": "Khóa",
-  "unlocked": "Mở khóa",
-  "excluded": "Loại trừ",
+  "clear": "Xóa",
+  "locked": "Đã khóa",
+  "unlocked": "Chưa khóa",
+  "excluded": "Bị loại trừ",
   "included": "Bao gồm",
   "selectlevel": "Chọn cấp",
   "gender": {
     "F": "Nữ",
     "M": "Nam"
+  },
+  "storage": {
+    "title": "Dung lượng đã dùng",
+    "info": "Bộ nhớ cục bộ bị giới hạn tổng cộng 5 MB, dùng chung cho mọi ứng dụng trên trang này. Mỗi cơ sở dữ liệu được lưu sẽ chiếm một phần dung lượng, và cơ sở dữ liệu đang dùng sẽ chiếm thêm.\n\nKhi gần chạm giới hạn, dữ liệu có thể không lưu được hoặc bị xóa mà không có cảnh báo.",
+    "infoIndexedDb": "Đã lưu trong cơ sở dữ liệu của trình duyệt này",
+    "warning": "Bạn gần chạm giới hạn bộ nhớ cục bộ, dữ liệu có thể không lưu được hoặc bị xóa mà không có cảnh báo.",
+    "category": "Danh mục",
+    "size": "Dung lượng",
+    "activeGo": "Cơ sở dữ liệu đang dùng",
+    "goDb1": "Cơ sở dữ liệu 1",
+    "goDb2": "Cơ sở dữ liệu 2",
+    "goDb3": "Cơ sở dữ liệu 3",
+    "goDb4": "Cơ sở dữ liệu 4",
+    "notSaved": "Thay đổi chưa được lưu: đang thử lại"
+  },
+  "autocomplete": {
+    "open": "Mở",
+    "none": "Không có lựa chọn"
+  },
+  "link": {
+    "download": "Link tải",
+    "discord": "Link mời vào Discord"
   }
 }

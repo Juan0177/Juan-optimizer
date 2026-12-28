@@ -1,10 +1,21 @@
 {
   "burst": {
     "lifeDrain_": "Pengurangan HP",
-    "currentHPPerSec": "(HP/dtk saat ini)",
-    "incJump": "Kemampuan melompat meningkat",
-    "inBurst": "Di bawah pengaruh <strong>Bane of All Evil</strong>",
-    "stack": "Waktu yang dihabiskan di <strong>Bane of All Evil</strong>"
+    "currentHPPerSec": "(HP saat ini/s)",
+    "incJump": "Kemampuan melompat meningkat drastis",
+    "inBurst": "Dalam efek <strong>Bane of All Evil</strong>",
+    "stack": "Lama berada dalam <strong>Bane of All Evil</strong>"
   },
-  "skillStack": "Penggunaan <strong>Lemniscatic Wind Cycling</strong> sebelumnya"
+  "skillStack": "Penggunaan <strong>Lemniscatic Wind Cycling</strong> sebelumnya",
+  "enlightened": {
+    "a1HitStack": "Hit Plunging Attack atau Skill dalam <strong>Bane of All Evil</strong>",
+    "impactMult": "DMG hantaman tanah Plunging Attack (dari nilai asli)",
+    "featheredDmg": "DMG Feathered Fight",
+    "featheredStacks": "Lapisan maks. Feathered Fight",
+    "grandAccordEnergy": "Energy yang dipulihkan (sekali per pertempuran)",
+    "c1Energy": "Energy yang dipulihkan saat mengonsumsi Feathered Fight",
+    "c2Cond": "Berapa kali HP-nya berkurang di medan pertempuran",
+    "c6FeatheredDmg": "DMG tambahan Feathered Fight (per lapis yang dikonsumsi)",
+    "c1Feathered": "Setelah mendapat <strong>Feathered Fight</strong>"
+  }
 }

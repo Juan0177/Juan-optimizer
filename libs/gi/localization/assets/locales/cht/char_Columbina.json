@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "處於<strong>皎輝</strong>效果下",
+  "c2lunarchargedCond": "<strong>引力干涉</strong>觸發月感電",
+  "c2lunarbloomCond": "<strong>引力干涉</strong>觸發月綻放",
+  "c2lunarcrystallizeCond": "<strong>引力干涉</strong>觸發月結晶",
+  "c4Cond": "引力干涉增益生效中",
+  "c6lunarchargedCond": "隊伍中的角色在<strong>月之領域</strong>內觸發<lunarcharged>月感電</lunarcharged>反應後",
+  "c6lunarbloomCond": "隊伍中的角色在<strong>月之領域</strong>內觸發<lunarbloom>月綻放</lunarbloom>反應後",
+  "c6lunarcrystallizeCond": "隊伍中的角色在<strong>月之領域</strong>內觸發<lunarcrystallize>月結晶</lunarcrystallize>反應後"
+}

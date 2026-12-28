@@ -1,6 +1,90 @@
 {
+  "showingNum_one": "Se muestra <1>{{count}}</1> de {{value}} armas",
+  "showingNum_other": "Se muestran <1>{{count}}</1> de {{value}} armas",
+  "showingNum_many": "Se muestran <1>{{count}}</1> de {{value}} armas",
   "edit": "Editar arma",
   "weaponName": "Nombre del arma",
-  "removeWeapon": "¿Estás seguro que quieres remover {{value}}?",
-  "addWeapon": "Añadir nueva arma"
+  "removeWeapon": "¿Seguro que quieres eliminar {{value}}?",
+  "addWeapon": "Añadir arma nueva",
+  "cantDeleteLock": "No se puede eliminar el arma porque está bloqueada",
+  "button": {
+    "deleteWeapons": "Eliminar armas",
+    "lockWeapons": "Bloquear armas",
+    "unlockWeapons": "Desbloquear armas"
+  },
+  "buttonHint": "Nota: los botones rojos de arriba solo se aplican a las <1>armas filtradas</1>",
+  "equippedWeapon": "Todas las armas equipadas",
+  "weaponInInv": "Todas las armas sin equipar",
+  "locationsTooltip": "Desactiva \"Equipadas\" para filtrar por personajes concretos",
+  "subheadings": {
+    "general": "General",
+    "inventory": "Inventario"
+  },
+  "refinement": "Refinamiento <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "Espada ligera",
+    "claymore": "Mandoble",
+    "polearm": "Lanza",
+    "bow": "Arco",
+    "catalyst": "Catalizador"
+  },
+  "header": {
+    "add": "Añadir arma"
+  },
+  "empty": {
+    "title": "Aún no hay armas",
+    "description": "Importa tus personajes con las armas que llevan desde Enka, sube en Ajustes el archivo de un escáner o una copia de seguridad, o añade armas a mano.",
+    "upload": "Subir un archivo",
+    "add": "Añadir a mano",
+    "noMatches": "Ninguna arma coincide",
+    "noMatchesDesc": "Prueba con otro nombre o borra los filtros.",
+    "clear": "Borrar filtros"
+  },
+  "filters": {
+    "title": "Filtros",
+    "active_one": "{{count}} activo",
+    "active_other": "{{count}} activos",
+    "active_many": "{{count}} activos",
+    "groups": {
+      "weapon": "Arma"
+    },
+    "unequipped": "Sin equipar",
+    "equipped": "Equipadas"
+  },
+  "bulk": {
+    "title": "Acciones en bloque",
+    "hint_one": "Se aplica al arma que coincide con tus filtros ({{count}}).",
+    "hint_other": "Se aplica a las {{count}} armas que coinciden con tus filtros.",
+    "hint_many": "Se aplica a las {{count}} armas que coinciden con tus filtros.",
+    "lock": "Bloquear",
+    "unlock": "Desbloquear",
+    "levelMax": "Subir a nivel 90 (1★–2★ a 70)",
+    "delete": "Eliminar armas desbloqueadas y sin equipar",
+    "deleteAction": "Eliminar",
+    "deleteDetail": "Se eliminan todas las que coinciden con tus filtros, salvo las bloqueadas y las equipadas.",
+    "deleteTitle_one": "¿Eliminar {{count}} arma?",
+    "deleteTitle_other": "¿Eliminar {{count}} armas?",
+    "deleteTitle_many": "¿Eliminar {{count}} armas?",
+    "levelled_one": "{{count}} arma en su nivel máximo",
+    "levelled_other": "{{count}} armas en su nivel máximo",
+    "levelled_many": "{{count}} armas en su nivel máximo",
+    "locked_one": "{{count}} arma bloqueada",
+    "locked_other": "{{count}} armas bloqueadas",
+    "locked_many": "{{count}} armas bloqueadas",
+    "unlocked_one": "{{count}} arma desbloqueada",
+    "unlocked_other": "{{count}} armas desbloqueadas",
+    "unlocked_many": "{{count}} armas desbloqueadas"
+  },
+  "delete": "Eliminar",
+  "cantDeleteUsed": "No se puede eliminar un arma que alguien lleva",
+  "editor": {
+    "changeKey": "Convertirla en otra arma",
+    "refinement": "Refinamiento"
+  },
+  "picker": {
+    "title": "Elegir un arma"
+  },
+  "toolbar": {
+    "search": "Buscar armas"
+  }
 }

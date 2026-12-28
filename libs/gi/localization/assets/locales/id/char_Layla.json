@@ -1,8 +1,8 @@
 {
   "starDmgInc": "Peningkatan DMG Shooting Star",
-  "c1ShieldBonusKey_": "Fortress of Fantasy Bonus",
-  "c4CondKey": "Di bawah efek Dawn Star",
-  "starDmg_": "DMG Bonus Shooting Star",
-  "slugDmg_": "DMG Bonus Starlight Slug",
-  "starInterval_": "Jeda Waktu Penciptaan Night Star"
+  "c1ShieldBonusKey_": "Bonus Fortress of Fantasy",
+  "c4CondKey": "Dalam efek Dawn Star",
+  "starDmg_": "Bonus DMG Shooting Star",
+  "slugDmg_": "Bonus DMG Starlight Slug",
+  "starInterval_": "Jeda Penciptaan Night Star"
 }

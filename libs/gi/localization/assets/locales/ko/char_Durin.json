@@ -1,0 +1,13 @@
+{
+  "burstForm": "<strong>본질 전환</strong> 상태",
+  "whiteForm": "<strong>긍정의 백화</strong>",
+  "darkForm": "<strong>부정의 흑도</strong>",
+  "a1Dendro": "파티원이 <pyro>연소</pyro> 반응을 발동하거나, <pyro>연소</pyro> 상태인 적에게 <pyro>불 원소 피해</pyro> 또는 <dendro>풀 원소 피해</dendro>를 준 후",
+  "a1Anemo": "파티원이 <pyro>불 원소 확산</pyro> 반응 발동 후",
+  "a1Geo": "파티원이 <pyro>불 원소 결정</pyro> 반응 발동 후",
+  "burstPeriodic_mult_": "원소폭발 지속 피해 계수",
+  "a4Cond": "원형 1스택 소모",
+  "c1Cond": "<strong>순환의 계시</strong> 1스택 소모",
+  "burst_defIgn_": "원소폭발 방어력 무시",
+  "dark_burst_defIgn_": "부정의 흑도 원소폭발 방어력 무시"
+}

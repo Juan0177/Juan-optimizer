@@ -1,0 +1,11 @@
+{
+  "windfavoredState": "En el estado de <strong>gracia del viento</strong>",
+  "p1": {
+    "pyroCondName": "<strong>Ilustración emplumada: Balada del viento</strong> entró en contacto con <pyro>Pyro</pyro>",
+    "cryoCondName": "<strong>Ilustración emplumada: Balada del viento</strong> entró en contacto con <cryo>Cryo</cryo>"
+  },
+  "p2Dmg": "Daño de proyectil ventoso",
+  "c1BonusKey": "Escala del Bono de Daño de proyectil ventoso",
+  "c2CondName": "Diferencia entre la persistencia celeste máxima y la actual",
+  "c6Key": "Mult. de Agradecimientos: Telón del Matsukaze"
+}

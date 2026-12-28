@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "<strong>광휘</strong> 효과 보유 시",
+  "c2lunarchargedCond": "<strong>인력 간섭</strong>이 달 감전 발동",
+  "c2lunarbloomCond": "<strong>인력 간섭</strong>이 달 개화 발동",
+  "c2lunarcrystallizeCond": "<strong>인력 간섭</strong>이 달 결정 발동",
+  "c4Cond": "인력 간섭 버프 지속 중",
+  "c6lunarchargedCond": "<strong>달 영역</strong> 내에서 파티원이 <lunarcharged>달 감전</lunarcharged> 반응 발동 후",
+  "c6lunarbloomCond": "<strong>달 영역</strong> 내에서 파티원이 <lunarbloom>달 개화</lunarbloom> 반응 발동 후",
+  "c6lunarcrystallizeCond": "<strong>달 영역</strong> 내에서 파티원이 <lunarcrystallize>달 결정</lunarcrystallize> 반응 발동 후"
+}

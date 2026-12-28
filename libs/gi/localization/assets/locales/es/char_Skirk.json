@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "Astucia serpentina consumida por encima de 50",
+  "burstVoidCond": "Fisuras del vacío absorbidas al usar <strong>Caos: Exterminio</strong>",
+  "a4Cond": "Cargas de vado de la muerte",
+  "c2AddlSerpentFactor": "Astucia serpentina máxima contada",
+  "c2Cond": "Tras usar <strong>Caos: Exterminio</strong> en modo de <strong>distorsión heptafásica</strong>",
+  "c2Atk_blurb": "El buff de ATQ de arriba no se aplica al daño del Ataque Normal, de la Habilidad Definitiva ni de la Definitiva de C6 de Skirk",
+  "c6BurstDmg": "Daño de Definitiva",
+  "c6NormalDmg": "Daño de Ataque Normal",
+  "c6ChargedDmg": "Daño de Ataque Cargado"
+}

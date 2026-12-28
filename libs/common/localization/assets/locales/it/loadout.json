@@ -1,35 +1,35 @@
 {
   "loadoutSettings": {
+    "theorycraftBtn": "Fai theorycraft su questa build",
     "alert": "Le <strong>configurazioni</strong> forniscono i dati di contesto del personaggio, tra cui statistiche bonus, condizionali, multi-obiettivi e impostazioni di ottimizzazione. Una singola <strong>configurazione</strong> può essere usata in più squadre.",
     "builds": "Build",
     "newBuildBtn": "Nuova build",
     "tcBuilds": "Build TC",
     "newTcBuildBtn": "Nuova build TC",
-    "theorycraftBtn": "Fai theorycraft su questa build",
     "theorycraftHint": "Parte da una copia della build attuale, poi la apre nella scheda Theorycraft"
   },
   "mTargetEditor": {
+    "noReaction": "Nessuna reazione",
     "title": "Editor obiettivi",
     "rankMobile": "#",
     "rank": "Posizione #",
-    "desc": "Descrizione obiettivo",
-    "noReaction": "Nessuna reazione"
+    "desc": "Descrizione obiettivo"
   },
   "mTargetImport": {
+    "label": "Dati JSON",
+    "import": "Importa",
+    "about": "Incolla il testo di un obiettivo che qualcuno ha condiviso, o di uno preso da una guida KQM.",
+    "heading": "Importa un obiettivo",
+    "importTeam": "Importalo come squadra",
+    "isTeam": "Questa è una squadra, non un obiettivo.",
+    "notTarget": "Questo non è il testo di un obiettivo.",
     "invalid": "Configurazione multi-ottimizzazione non valida",
     "failed": "Importazione dei dati non riuscita.",
     "team": "Stai cercando di importare una squadra. Vuoi andare alla pagina di importazione delle squadre?",
     "button": "Importa multi-opt",
     "title": "Importa multi-opt",
     "desc": "Importa un multi-opt in formato JSON qui sotto.",
-    "label": "Dati JSON",
-    "placeholder": "Incolla qui il tuo JSON",
-    "import": "Importa",
-    "about": "Incolla il testo di un obiettivo che qualcuno ha condiviso, o di uno preso da una guida KQM.",
-    "heading": "Importa un obiettivo",
-    "importTeam": "Importalo come squadra",
-    "isTeam": "Questa è una squadra, non un obiettivo.",
-    "notTarget": "Questo non è il testo di un obiettivo."
+    "placeholder": "Incolla qui il tuo JSON"
   },
   "showFormulas": {
     "title": "Formule e calcoli"

@@ -8,7 +8,9 @@ import type {
   MergeResultCounter,
 } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import { htmlLang } from '@genshin-optimizer/gi/i18n'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import { Close, FileOpen } from '@mui/icons-material'
 import TextSnippetIcon from '@mui/icons-material/TextSnippet'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
@@ -181,6 +183,8 @@ export function UploadCard({
   const [importState, setImportState] = useState<{
     importResult?: ImportResult
     importedDatabase?: ArtCharDatabase
+    /** `changes` of the database when it was copied for the import */
+    changes?: number
     ready: boolean
     error?: string
     progress: WorkProgress | null
@@ -335,6 +339,7 @@ export function UploadCard({
       await nextPaint()
       if (cancelled || signal.aborted) return
       try {
+        const { changes } = database
         const importedDatabase = database.clone()
         const onProgress = ({
           stage,
@@ -388,6 +393,7 @@ export function UploadCard({
         setImportState({
           importResult,
           importedDatabase,
+          changes,
           ready: true,
           progress: null,
         })
@@ -417,6 +423,32 @@ export function UploadCard({
     keepEquipped,
     isCommitting,
     t,
+  ])
+
+  /** The import, done anew where the database changed since (a search saved its result) */
+  const latestImport = useMemo(() => {
+    const { importedDatabase, changes } = importState
+    if (!parsedGood || !importedDatabase) return undefined
+    return () => {
+      if (changes === database.changes) return importedDatabase
+      const copy = database.clone()
+      copy.importGOOD(
+        parsedGood,
+        keepWepArtiNotInImport,
+        keepCharNotInImport,
+        ignoreDups,
+        keepEquipped
+      )
+      return copy
+    }
+  }, [
+    database,
+    parsedGood,
+    importState,
+    keepWepArtiNotInImport,
+    keepCharNotInImport,
+    ignoreDups,
+    keepEquipped,
   ])
 
   const clearInput = useCallback(() => {
@@ -863,7 +895,7 @@ export function UploadCard({
       </Box>
       <GOUploadAction
         index={index}
-        importedDatabase={importedDatabase}
+        latestImport={latestImport}
         removals={importResult && removed(importResult)}
         options={{
           ...(ignoreDups && { ignoreDups }),
@@ -874,7 +906,7 @@ export function UploadCard({
           ...(keepEquipped && { keepEquipped }),
         }}
         committing={Boolean(committing)}
-        disabled={isProcessing || !importState.ready || !importedDatabase}
+        disabled={isProcessing || !importState.ready || !latestImport}
         onCommitProgress={setCommitting}
         onCommitError={setCommitError}
         reset={reset}
@@ -1005,7 +1037,7 @@ function RemovalNotes({ result }: { result: ImportResult }) {
 
 function GOUploadAction({
   index,
-  importedDatabase,
+  latestImport,
   removals,
   options,
   committing,
@@ -1015,7 +1047,7 @@ function GOUploadAction({
   reset,
 }: {
   index: number
-  importedDatabase?: ArtCharDatabase
+  latestImport?: () => ArtCharDatabase
   removals?: Removals
   /** Remembered with the database for its next upload */
   options: DBImportOptions
@@ -1062,7 +1094,7 @@ function GOUploadAction({
   )
 
   const replaceDB = useCallback(async () => {
-    if (!importedDatabase || committing) return
+    if (!latestImport || committing) return
     onCommitError('')
     onCommitProgress({
       label: t('uploadCard.status.updating', 'Updating database…'),
@@ -1073,10 +1105,13 @@ function GOUploadAction({
       if (mountedRef.current) onCommitProgress(null)
       return
     }
+    let importedDatabase: ArtCharDatabase
     try {
+      importedDatabase = latestImport()
       importedDatabase.dbMeta.set({ importOptions: optionsRef.current })
       importedDatabase.takeStorageFrom(database)
       setDatabase(index, importedDatabase)
+      countUse('import-file')
     } catch (err) {
       console.error('Failed to replace database', err)
       if (mountedRef.current) {
@@ -1105,7 +1140,7 @@ function GOUploadAction({
   }, [
     committing,
     database,
-    importedDatabase,
+    latestImport,
     index,
     onCommitError,
     onCommitProgress,
@@ -1139,7 +1174,7 @@ function GOUploadAction({
       >
         {removedItems.length ? (
           t('uploadCard.replaceAndRemove', 'Update and remove {{items}}', {
-            items: new Intl.ListFormat(i18n.language, {
+            items: new Intl.ListFormat(htmlLang(i18n.language), {
               type: 'conjunction',
             }).format(removedItems),
           })

@@ -1,10 +1,10 @@
 {
-  "skillTotalShardDmg": "Rosula Shardshot Total DMG",
-  "shot_dmg_": "Rosula Shardshot DMG Bonus",
-  "shot_mult_": "Rosula Shardshot Multiplier",
-  "shot_critRate_": "Rosula Shardshot Taux de CRIT",
-  "shot_critDMG_": "Rosula Shardshot CRIT DMG",
-  "chargesCond": "Charges de Crystal Shrapnel consommées",
-  "shotsFired": "Rosula Shardshots tirés",
-  "shotsHitCond": "Rosula Shardshots touché"
+  "skillTotalShardDmg": "DGT totaux de balles cristarosulées",
+  "shot_dmg_": "Bonus de DGT de balle cristarosulée",
+  "shot_mult_": "Multiplicateur de balle cristarosulée",
+  "shot_critRate_": "Taux CRIT de balle cristarosulée",
+  "shot_critDMG_": "DGT CRIT de balle cristarosulée",
+  "chargesCond": "Charges de shrapnel cristallin consommées",
+  "shotsFired": "Balles cristarosulées tirées",
+  "shotsHitCond": "Balles cristarosulées qui touchent"
 }

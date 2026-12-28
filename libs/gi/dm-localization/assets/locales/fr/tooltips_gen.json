@@ -737,7 +737,7 @@
   "11420001": {
     "name": "Accord",
     "description": {
-      "0": "Les personnages illuminés de l'équipe obtiennent un <strong>accord</strong> lorsque l'équipe contient au moins un personnage avec un <strong>yang radieux</strong> et un personnage avec un <strong>yin profond</strong>. Cet effet renforce davantage certaines capacités et certains talents."
+      "0": "Les personnages illuminés de l'équipe obtiennent un <strong>accord</strong> lorsque l'équipe contient au moins deux personnages illuminés, dont au moins un personnage avec un <strong>yang radieux</strong> et un personnage avec un <strong>yin profond</strong>. Cet effet renforce davantage certaines capacités et certains talents."
     }
   },
   "11420002": {
@@ -772,7 +772,7 @@
   "11420005": {
     "name": "Purification",
     "description": {
-      "0": "Lorsqu'un personnage déployé possédant des cumuls de <strong>purification</strong> touche un ennemi avec une attaque normale, chargée ou plongeante, ou lorsqu'un tel personnage non déployé touche un ennemi avec une compétence ou un déchaînement élémentaire, il consomme 1 cumul de <strong>purification</strong> pour augmenter les DGT selon l'ATQ actuelle de Pingmo. La <strong>purification</strong> dure 20 s et peut se cumuler 5 fois. Si une instance de DGT touche plusieurs ennemis, le nombre de cumuls consommés correspond au nombre d'ennemis touchés. Le nombre de déclenchements de l'effet est calculé indépendamment pour chaque personnage de l'équipe possédant des cumuls de <strong>purification</strong>."
+      "0": "Lorsqu'un personnage déployé possédant des cumuls de <strong>purification</strong> touche un ennemi avec une attaque normale, chargée ou plongeante, ou lorsqu'un tel personnage non déployé touche un ennemi avec une compétence ou un déchaînement élémentaire, il consomme 1 cumul de <strong>purification</strong> pour augmenter les DGT selon l'ATQ actuelle de Pingmo. La <strong>purification</strong> dure 20 s et peut se cumuler 5 fois. Si une instance de DGT touche plusieurs ennemis, le nombre de cumuls consommés correspond au nombre d'ennemis touchés. Le nombre de déclenchements de l'effet est calculé indépendamment pour chaque personnage de l'équipe possédant des cumuls de <strong>purification</strong>. L'augmentation des DGT de la <strong>purification</strong> tient compte d'au plus 2 500 pts d'ATQ de Pingmo."
     }
   },
   "11440001": {

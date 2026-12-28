@@ -1,22 +1,22 @@
 {
-  "name": "Vũ Khí - Cán Dài",
+  "name": "Khế Ước Kim Đằng",
   "description": {},
-  "passiveName": "",
+  "passiveName": "Dẹp Yên Sóng Gió",
   "passiveDescription": {
     "0": {
-      "0": "HP tăng 16%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Khế Ước Nham, kéo dài 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật hiện tại trong trận của bản thân trong đội tăng 0.7%, tối đa tăng 28%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên sẽ được tăng thêm 50%."
+      "0": "Giới Hạn HP tăng 16%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Thiên Cực Vĩnh Cửu, duy trì 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật khác ra trận hiện tại trong đội bản thân tăng 0.7%, tối đa tăng 28%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên và giới hạn của hiệu quả này sẽ được tăng thêm 50%, đồng thời khi mục tiêu nhận Thiên Cực Vĩnh Cửu sẽ hồi phục 14 điểm Năng Lượng Nguyên Tố, hiệu quả này mỗi 18s tối đa kích hoạt một lần."
     },
     "1": {
-      "0": "HP tăng 20%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Khế Ước Nham, kéo dài 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật hiện tại trong trận của bản thân trong đội tăng 0.875%, tối đa tăng 35%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên sẽ được tăng thêm 50%."
+      "0": "Giới Hạn HP tăng 20%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Thiên Cực Vĩnh Cửu, duy trì 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật khác ra trận hiện tại trong đội bản thân tăng 0.9%, tối đa tăng 36%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên và giới hạn của hiệu quả này sẽ được tăng thêm 50%, đồng thời khi mục tiêu nhận Thiên Cực Vĩnh Cửu sẽ hồi phục 15 điểm Năng Lượng Nguyên Tố, hiệu quả này mỗi 18s tối đa kích hoạt một lần."
     },
     "2": {
-      "0": "HP tăng 24%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Khế Ước Nham, kéo dài 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật hiện tại trong trận của bản thân trong đội tăng 1.05%, tối đa tăng 42%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên sẽ được tăng thêm 50%."
+      "0": "Giới Hạn HP tăng 24%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Thiên Cực Vĩnh Cửu, duy trì 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật khác ra trận hiện tại trong đội bản thân tăng 1.1%, tối đa tăng 44%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên và giới hạn của hiệu quả này sẽ được tăng thêm 50%, đồng thời khi mục tiêu nhận Thiên Cực Vĩnh Cửu sẽ hồi phục 16 điểm Năng Lượng Nguyên Tố, hiệu quả này mỗi 18s tối đa kích hoạt một lần."
     },
     "3": {
-      "0": "HP tăng 28%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Khế Ước Nham, kéo dài 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật hiện tại trong trận của bản thân trong đội tăng 1.225%, tối đa tăng 49%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên sẽ được tăng thêm 50%."
+      "0": "Giới Hạn HP tăng 28%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Thiên Cực Vĩnh Cửu, duy trì 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật khác ra trận hiện tại trong đội bản thân tăng 1.3%, tối đa tăng 52%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên và giới hạn của hiệu quả này sẽ được tăng thêm 50%, đồng thời khi mục tiêu nhận Thiên Cực Vĩnh Cửu sẽ hồi phục 17 điểm Năng Lượng Nguyên Tố, hiệu quả này mỗi 18s tối đa kích hoạt một lần."
     },
     "4": {
-      "0": "HP tăng 32%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Khế Ước Nham, kéo dài 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật hiện tại trong trận của bản thân trong đội tăng 1.4%, tối đa tăng 56%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên sẽ được tăng thêm 50%."
+      "0": "Giới Hạn HP tăng 32%. Sau khi tạo khiên, người trang bị sẽ nhận hiệu ứng Thiên Cực Vĩnh Cửu, duy trì 20s: Dựa theo Giới Hạn HP của người trang bị, cứ mỗi 1000 điểm Giới Hạn HP sẽ khiến sát thương gây ra của người trang bị và nhân vật khác ra trận hiện tại trong đội bản thân tăng 1.5%, tối đa tăng 60%. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên và giới hạn của hiệu quả này sẽ được tăng thêm 50%, đồng thời khi mục tiêu nhận Thiên Cực Vĩnh Cửu sẽ hồi phục 18 điểm Năng Lượng Nguyên Tố, hiệu quả này mỗi 18s tối đa kích hoạt một lần."
     }
   }
 }

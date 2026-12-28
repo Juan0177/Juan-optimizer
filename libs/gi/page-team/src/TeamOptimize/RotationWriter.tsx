@@ -1,6 +1,7 @@
 import {
   CardThemed,
   InfoTooltipInline,
+  ModalPresence,
   ModalWrapper,
 } from '@genshin-optimizer/common/ui'
 import {
@@ -25,6 +26,7 @@ import {
   kitModels,
   looksLikeGcsim,
   namedCharacters,
+  REACTION_NAMES,
   STEADY_COUNTED,
   STEADY_REPEATS,
 } from '@genshin-optimizer/engine/sim'
@@ -49,10 +51,12 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { i18n } from '@genshin-optimizer/gi/i18n'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { CharacterName, Toast } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import AddIcon from '@mui/icons-material/Add'
 import CloseIcon from '@mui/icons-material/Close'
 import PlaylistAddCheckRoundedIcon from '@mui/icons-material/PlaylistAddCheckRounded'
@@ -82,7 +86,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { AttackEditor } from './AttackEditor'
@@ -95,7 +98,7 @@ import { FrameDataPanel, type FrameTab } from './FrameDataPanel'
 import { GcsimImportDialog } from './GcsimImport'
 import { gcsimLinkOf } from './gcsimLink'
 import { HitsExportButton } from './HitsExport'
-import { attackHitGroup } from './hitLabel'
+import { attackHitGroup, useHitLabel } from './hitLabel'
 import { MemberAvatar } from './MemberAvatar'
 import {
   NewRotationTeamDialog,
@@ -182,6 +185,7 @@ import {
   type,
 } from './ui'
 import { energyShownSim } from './useEnergyTimeline'
+import { useFollowed } from './useFollowed'
 import type { SetTeamOpt, TeamOptUpdate } from './useTeamOpt'
 import { kqmRotationView, sortedJson, useTeamOpt } from './useTeamOpt'
 import { useWriterPreview } from './useWriterPreview'
@@ -561,6 +565,7 @@ function writerOpenStore() {
   const set = (next: boolean) => {
     if (next === open) return
     open = next
+    if (open) countUse('write-rotation')
     for (const l of listeners) l()
   }
   return {
@@ -600,7 +605,7 @@ type WriterOpenStore = ReturnType<typeof writerOpenStore>
 
 /** Whether the writer is open (drawn again when it opens or closes, not the page around it) */
 export function useWriterOpen(writer: Pick<RotationWriterHandle, 'openStore'>) {
-  return useSyncExternalStore(writer.openStore.subscribe, writer.openStore.get)
+  return useFollowed(writer.openStore.subscribe, writer.openStore.get)
 }
 
 /** `useRotationWriter`'s search: its window, drawn from the rotation being written while it is open */
@@ -630,15 +635,19 @@ function WriterHost({
   Parameters<typeof WriterModal>[0],
   'onClose' | 'takeOpener' | 'takeGcsim'
 >) {
-  const open = useSyncExternalStore(store.subscribe, store.get)
-  return open ? (
-    <WriterModal
-      {...props}
-      takeOpener={store.takeOpener}
-      takeGcsim={store.takeGcsim}
-      onClose={store.close}
-    />
-  ) : null
+  const open = useFollowed(store.subscribe, store.get)
+  return (
+    <ModalPresence open={open}>
+      {() => (
+        <WriterModal
+          {...props}
+          takeOpener={store.takeOpener}
+          takeGcsim={store.takeGcsim}
+          onClose={store.close}
+        />
+      )}
+    </ModalPresence>
+  )
 }
 
 // Coalesce keystrokes before sending a new full play and energy replay.
@@ -1879,25 +1888,28 @@ function WriterModal({
                     constellations={ownTeam.constellations}
                   />
                 )}
-                {searching &&
-                  search?.({
-                    text,
-                    names,
-                    setRotation: ({ text, opener }) => {
-                      setText(text)
-                      setOpenerText(opener?.text ?? '')
-                      setOpenerShown(!!opener)
-                      setTiming(openerTiming(timing, opener))
-                    },
-                    setTiming,
-                    saved: {
-                      opener: openerShown ? openerText : '',
-                      timing,
-                      frameData,
-                    },
-                    onClose: () => setSearching(false),
-                    closeWriter: onClose,
-                  })}
+                <ModalPresence open={searching}>
+                  {() =>
+                    search?.({
+                      text,
+                      names,
+                      setRotation: ({ text, opener }) => {
+                        setText(text)
+                        setOpenerText(opener?.text ?? '')
+                        setOpenerShown(!!opener)
+                        setTiming(openerTiming(timing, opener))
+                      },
+                      setTiming,
+                      saved: {
+                        opener: openerShown ? openerText : '',
+                        timing,
+                        frameData,
+                      },
+                      onClose: () => setSearching(false),
+                      closeWriter: onClose,
+                    })
+                  }
+                </ModalPresence>
                 {gcsim && (
                   <GcsimImportDialog
                     names={names}
@@ -2353,6 +2365,7 @@ function WriterModal({
           </Box>
           {frameTab && (
             <FrameDataPanel
+              teamData={teamData}
               team={team}
               rotation={shown?.rotation ?? result?.rotation}
               sim={frameSim}
@@ -2689,6 +2702,29 @@ function HitsSummary({
 }) {
   const { t } = useTranslation('page_team')
   const { gender } = useDBMeta()
+  const hitLabel = useHitLabel(teamData)
+  const nameOf = (
+    characterKey: CharacterKey,
+    { description, path, reaction }: TeamOptAttack
+  ): { name: string; tags: string[] } => {
+    const base = description ?? path.join('.')
+    if (i18n.language !== 'en') {
+      const played = reaction && ` (${REACTION_NAMES[reaction] ?? reaction})`
+      const label = played ? base.replace(played, '') : base
+      const name = hitLabel({ characterKey, path, label })
+      return {
+        // (the game names many Burst rows as the Skill's: "Skill DMG")
+        name:
+          path[0] === 'burst' && name !== label
+            ? `${t('teamOpt.attack.burstPrefix', 'Burst')} · ${name}`
+            : name,
+        tags: reaction ? [t(`teamOpt.timeline.reaction.${reaction}`)] : [],
+      }
+    }
+    // "Wing Dance Move (Stellar-Swirl)": the attack, then what kind of hit it is (juanlab: every
+    // trailing "(…)" a kind, the reaction never twice)
+    return attackHitGroup({ description, path, reaction })
+  }
   return (
     // (columns by the space it has, not the screen: the frame data panel beside it narrows it.
     // Every member in a row when they fit, else two by two, never 3 + 1)
@@ -2710,8 +2746,7 @@ function HitsSummary({
           // each attack once ("Palestar Crown"), its kinds of hit (Cryo, Stellar-Conduct) as its parts
           const groups = new Map<string, HitPart[]>()
           for (const a of attacks?.[characterKey] ?? []) {
-            // "Wing Dance Move (Stellar-Swirl)": the attack, then what kind of hit it is
-            const { name, tags } = attackHitGroup(a)
+            const { name, tags } = nameOf(characterKey, a)
             const parts = groups.get(name) ?? []
             const part = parts.find((p) => p.tags.join('|') === tags.join('|'))
             if (part) part.n += a.hits ?? 1
@@ -2819,12 +2854,12 @@ function RotationNotes({ notes }: { notes: string[] }) {
           lineHeight: 1.5,
         }}
       >
-        {notes.map((note) => {
-          const text = simText(note)
-          const at = text.indexOf(': ')
-          const subject = at > 0 && at < 28 ? text.slice(0, at) : ''
+        {notes.map((english) => {
+          const note = simText(english)
+          const at = note.search(/[:：]\s?/)
+          const subject = at > 0 && at < 28 ? note.slice(0, at) : ''
           return (
-            <Fragment key={note}>
+            <Fragment key={english}>
               <Box
                 component="span"
                 sx={{ fontWeight: 650, whiteSpace: 'nowrap' }}
@@ -2832,7 +2867,7 @@ function RotationNotes({ notes }: { notes: string[] }) {
                 {subject}
               </Box>
               <Box component="span" sx={{ color: 'text.secondary' }}>
-                {subject ? text.slice(at + 2) : text}
+                {subject ? note.slice(at + 1).trimStart() : note}
               </Box>
             </Fragment>
           )

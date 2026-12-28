@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "<strong>Ay Parlaklığı</strong> etkisi altında",
+  "c2lunarchargedCond": "<strong>Yer Çekimi Müdahalesi</strong> Ay Yüklü tetikledi",
+  "c2lunarbloomCond": "<strong>Yer Çekimi Müdahalesi</strong> Ay Çiçeklenmesi tetikledi",
+  "c2lunarcrystallizeCond": "<strong>Yer Çekimi Müdahalesi</strong> Ay Kristalleşmesi tetikledi",
+  "c4Cond": "Yer Çekimi Müdahalesi güçlendirmesi etkin",
+  "c6lunarchargedCond": "Bir grup üyesi <strong>Ay Alanı</strong> içinde <lunarcharged>Ay Yüklü</lunarcharged> tepkimesi tetikledikten sonra",
+  "c6lunarbloomCond": "Bir grup üyesi <strong>Ay Alanı</strong> içinde <lunarbloom>Ay Çiçeklenmesi</lunarbloom> tepkimesi tetikledikten sonra",
+  "c6lunarcrystallizeCond": "Bir grup üyesi <strong>Ay Alanı</strong> içinde <lunarcrystallize>Ay Kristalleşmesi</lunarcrystallize> tepkimesi tetikledikten sonra"
+}

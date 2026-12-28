@@ -1,9 +1,13 @@
 {
+  "duringBurst": "<strong>길을 여는 사자</strong> 상태일 때",
   "p1Dmg": "기근의 번개 피해",
-  "judication": "「판정」 효과를 발동시",
-  "burstNormalDmgInc": "길을 여는 사자 상태에서의 일반 공격 증가",
+  "p1StellarDmg": "기근의 번개·별 피해",
+  "judication": "「판정」 효과 발동",
+  "afterBurstOrJudication": "<strong>성스러운 의식·이리의 질주</strong> 사용 또는 「판정」 효과 발동 후",
+  "burstNormalDmgInc": "길을 여는 사자 일반 공격 피해 증가",
   "boltDmgInc": "기근의 번개 피해 증가",
-  "duringBurst": "<strong>길을 여는 사자</strong> 상태",
-  "afterBurstOrJudication": "<strong>비밀스러운 의식·명계의 인도자</strong> 발동 시 또는 「판정」 효과를 발동한 후",
-  "a1soulfarer_dmg_": "명계의 인도자 피해량 증가"
+  "boltStellarDmgInc": "기근의 번개·별 피해 증가",
+  "a1soulfarer_dmg_": "명계의 인도자 피해 보너스",
+  "c1Cond": "<strong>태양과 함께 뜨는 별</strong> 효과를 보유한 캐릭터",
+  "c2Cond": "<strong>태양과 함께 뜨는 별</strong> 효과 보유 중 일반 공격이나 강공격이 적에게 명중한 후"
 }

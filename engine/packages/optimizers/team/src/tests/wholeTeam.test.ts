@@ -37,20 +37,18 @@ describe('the whole team as one function of its weapons and pieces', () => {
   })
 
   it('counts the Energy of each copy of a weapon that two hold', () => {
-    const weapons = ['FavoniusLance'] as const
     const isLance = ({ key }: ICachedWeapon) => key === 'FavoniusLance'
-    // (each database gives the same names)
-    const lances = smallTeam(1, { weapons }).database.weapons.values.filter(
-      isLance
-    )
-    expect(lances.length).toBe(2)
     const { choices, whole } = smallTeam(1, {
-      weapons,
+      weapons: ['FavoniusLance'],
       configs: { Sucrose: { statFilters: statFilter('enerRech_', 200) } },
-      settings: {
-        weaponEnergy: Object.fromEntries(
-          lances.map(({ id }) => [id, { Sucrose: 20 }])
-        ),
+      settings: ({ weapons }) => {
+        const lances = weapons.values.filter(isLance)
+        expect(lances.length).toBe(2)
+        return {
+          weaponEnergy: Object.fromEntries(
+            lances.map(({ id }) => [id, { Sucrose: 20 }])
+          ),
+        }
       },
     })
     const lance = choices.weapons.findIndex(isLance)

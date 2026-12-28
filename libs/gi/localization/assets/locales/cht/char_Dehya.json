@@ -1,7 +1,7 @@
 {
-  "inFieldAndTakeDmg": "After an active character takes damage within the Fiery Sanctum field",
-  "field_dmg_": "Fiery Sanctum DMG Bonus",
-  "initialHeal": "Initial Healing",
-  "dotHeal": "Additional Healing",
-  "critHitDuringBurst": "After Flame-Mane's Fist deals a CRIT hit"
+  "inFieldAndTakeDmg": "場上角色在淨焰劍獄領域內受到傷害後",
+  "field_dmg_": "淨焰劍獄傷害加成",
+  "initialHeal": "初始治療量",
+  "dotHeal": "額外治療量",
+  "critHitDuringBurst": "熾鬃拳造成暴擊後"
 }

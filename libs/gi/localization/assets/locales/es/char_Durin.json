@@ -1,0 +1,13 @@
+{
+  "burstForm": "Estado de <strong>transmutación esencial</strong>",
+  "whiteForm": "<strong>Confirmación de la pureza</strong>",
+  "darkForm": "<strong>Negación de la oscuridad</strong>",
+  "a1Dendro": "Después de que un miembro del equipo cause <pyro>Quemadura</pyro>, o inflija <pyro>Daño Pyro</pyro> o <dendro>Daño Dendro</dendro> a un enemigo afectado por <pyro>Quemadura</pyro>",
+  "a1Anemo": "Después de que un miembro del equipo cause <pyro>Torbellino Pyro</pyro>",
+  "a1Geo": "Después de que un miembro del equipo cause <pyro>Cristalización Pyro</pyro>",
+  "burstPeriodic_mult_": "Mult. de daño periódico de la Definitiva",
+  "a4Cond": "Consume una carga de fundición primigenia",
+  "c1Cond": "Consume una carga de <strong>iluminación cíclica</strong>",
+  "burst_defIgn_": "DEF ignorada por la Hab. Definitiva",
+  "dark_burst_defIgn_": "DEF ignorada por la Hab. Definitiva con negación de la oscuridad"
+}

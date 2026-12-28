@@ -1,0 +1,8 @@
+{
+  "skillArmedCond": "<strong>바람 무장</strong> 상태일 때",
+  "a1StacksCond": "<strong>엄숙</strong> 스택",
+  "spiritMult_": "<strong>영검</strong> 피해 계수",
+  "transposeDmg": "바람검·변이 피해",
+  "transposeSwordDmg": "바람검·변이 영검 피해",
+  "transposeSwordStellarswirlDmg": "바람검·변이 영검 별 확산 피해"
+}

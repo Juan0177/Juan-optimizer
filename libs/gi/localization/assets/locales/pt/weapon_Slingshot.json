@@ -1,5 +1,5 @@
 {
   "condName": "Ataque Normal ou Carregado atingiu",
-  "less": "Dentro de 0.3s após atirar",
-  "more": "Mais de 0.3s após atirar"
+  "less": "Até 0.3s após ser disparada",
+  "more": "0.3s após ser disparada"
 }

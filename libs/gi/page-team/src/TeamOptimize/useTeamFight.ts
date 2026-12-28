@@ -19,7 +19,7 @@ import { enemyHpStates } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
-import { useEffect, useMemo, useRef } from 'react'
+import { startTransition, useEffect, useMemo, useRef } from 'react'
 import {
   fightTeamOf,
   useCocoonEvaluations,
@@ -142,6 +142,6 @@ export function useSettledStates(
     if (key === seen[seen.length - 1] || key === seen[seen.length - 2]) return
     seen.push(key)
     if (seen.length > 4) seen.shift()
-    apply(states)
+    startTransition(() => apply(states))
   }, [states, apply])
 }

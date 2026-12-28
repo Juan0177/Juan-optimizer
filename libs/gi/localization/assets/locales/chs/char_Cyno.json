@@ -1,6 +1,13 @@
 {
+  "duringBurst": "处于<strong>启途誓使</strong>状态",
   "p1Dmg": "渡荒之雷伤害",
+  "p1StellarDmg": "渡荒之雷·星偕伤害",
   "judication": "触发裁定效果后",
-  "burstNormalDmgInc": "启途誓使普通攻击伤害加成",
-  "boltDmgInc": "渡荒之雷伤害加成"
+  "afterBurstOrJudication": "施放<strong>圣仪·煟煌随狼行</strong>或触发裁定效果后",
+  "burstNormalDmgInc": "启途誓使普通攻击伤害提升",
+  "boltDmgInc": "渡荒之雷伤害提升",
+  "boltStellarDmgInc": "渡荒之雷·星偕伤害提升",
+  "a1soulfarer_dmg_": "律渊渡魂伤害加成",
+  "c1Cond": "角色处于<strong>偕日共升</strong>效果影响下",
+  "c2Cond": "处于<strong>偕日共升</strong>效果影响下，普通攻击或重击命中敌人后"
 }

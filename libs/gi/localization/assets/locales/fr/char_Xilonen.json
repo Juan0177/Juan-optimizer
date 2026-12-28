@@ -1,0 +1,10 @@
+{
+  "sourceCond": "Les points de noctâme ont atteint le maximum",
+  "sourceActive": "Échantillons sources activés",
+  "geoSourceActive": "Échantillon source <geo>Géo</geo> activé",
+  "c4Cond": "Sous l’effet Don fleuri",
+  "c6Cond": "Sous l’effet de la bénédiction de la nuit impérissable",
+  "ns_dmg": "DGT durant la chute (Roulette de patin)",
+  "ns_low": "DGT de chute basse (Roulette de patin)",
+  "ns_high": "DGT de chute élevée (Roulette de patin)"
+}

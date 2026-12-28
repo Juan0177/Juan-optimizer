@@ -1,4 +1,12 @@
 {
+  "fanfarePoints": "Fanfare",
+  "memberMult_": "ตัวคูณ Salon Member",
+  "numOffer": "จำนวนตัวละครที่ให้พลังชีวิต",
+  "c1Inc": "เพิ่ม Fanfare สูงสุด",
+  "c1Bonus": "Fanfare เมื่อใช้ท่า",
   "a4MemberDmg": "โบนัสความเสียหายของ Salon Member",
-  "a4HealInterval": "ความถี่ของเวลาการรักษาตัวละครของ Singer of Many Waters"
+  "a4HealInterval": "ช่วงห่างการรักษาของ Singer of Many Waters",
+  "c2Points": "Fanfare ส่วนที่เกินขีดจำกัด",
+  "c6Healing": "การรักษาต่อเนื่องของพลังสสาร",
+  "c6Pneuma": "อยู่ในสถานะพลังวิญญาณ"
 }

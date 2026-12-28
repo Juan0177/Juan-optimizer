@@ -25,7 +25,7 @@
       "1": "DAN da 2º colpo",
       "2": "DAN da 3º colpo",
       "3": "DAN da 4º colpo",
-      "4": "DAN da ATT caricato ciclico",
+      "4": "DAN da ATT caricato ciclici",
       "5": "DAN da ATT caricato finali",
       "6": "Costo vigore ATT caricato",
       "7": "Durata max",
@@ -126,10 +126,10 @@
   "lockedPassive": {
     "name": "Illuminazione: Squilibrio",
     "description": {
-      "0": "Chongyun viene considerato un personaggio con attributo <strong>Illuminato: Yang</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Sondare l'ignoto\"</strong>.",
+      "0": "Chongyun viene considerato un personaggio con attributo <strong>Illuminazione: Yang</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Sondare l'ignoto\"</strong>.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando il campo di Condensazione creato dall'abilità elementale <strong>Lama spirituale: Gelo stratificato di Chonghua</strong> è attivo, gli attacchi normali e caricati di Chongyun evocano anche delle <strong>Lame spirituali</strong> che eseguono attacchi coordinati contro gli avversari vicini quando colpiscono gli avversari. Queste Lame infliggono DAN aggiuntivi pari a un 40% dei DAN da esplosione di Cryo della sua abilità elementale <strong>Lama spirituale: Gelo stratificato di Chonghua</strong> sotto forma di <cryo>DAN da Cryo ad area</cryo>. Questo effetto può attivarsi una volta ogni 3 s. Richiede il talento d'ascensione <strong>Lama del cacciatore di brina</strong>.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: quando il campo di Condensazione creato dall'abilità elementale <strong>Lama spirituale: Gelo stratificato di Chonghua</strong> è attivo, Chongyun infligge un 100% di DAN da abilità elementale in più."
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: Chongyun infligge un 100% di DAN da abilità elementale in più."
     }
   },
   "constellation1": {

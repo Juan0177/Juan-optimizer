@@ -44,7 +44,8 @@ DATES = {5269015: ('2027-02-03', '2027-03-17')}
 LANGS = {
     'chs': ['CHS'], 'cht': ['CHT'], 'de': ['DE'], 'en': ['EN'], 'es': ['ES'],
     'fr': ['FR'], 'id': ['ID'], 'it': ['IT'], 'ja': ['JP'], 'ko': ['KR'],
-    'pt': ['PT'], 'ru': ['RU'], 'th': ['TH_1', 'TH_2'], 'vi': ['VI'],
+    'pt': ['PT'], 'ru': ['RU'], 'th': ['TH_1', 'TH_2'], 'tr': ['TR'],
+    'vi': ['VI'],
 }
 # the difficulties whose stage (and RES) the presets are: Fearless, Dire
 DIFFICULTIES = {5: 'fearless', 6: 'dire'}

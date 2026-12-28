@@ -4,5 +4,8 @@
   "pressQuota": "Ativações ao Pressionar",
   "holdQuota": "Ativações ao Manter Pressionado",
   "pressDuration": "Duração ao Pressionar",
-  "holdDuration": "Duração ao Manter Pressionado"
+  "holdDuration": "Duração ao Manter Pressionado",
+  "enlightened": {
+    "quillHydro": "O <hydro>Dano Hydro</hydro> dos membros Iluminados também aciona <strong>Pena Gelada</strong> (e gasta a cota dela)"
+  }
 }

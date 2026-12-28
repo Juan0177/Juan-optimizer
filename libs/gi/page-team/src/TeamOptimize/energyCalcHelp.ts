@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { TFunction } from 'i18next'
 
 /**
  * Per character: how to fill the ER calculator for them, shown under their name on their card.
@@ -106,4 +107,9 @@ export const ENERGY_HELP: Partial<Record<CharacterKey, string>> = {
   YumemizukiMizuki: 'Her Skill makes particles only while she is on the field. C4: 5 Energy per Special Snack picked up, up to 20 per Burst, filled into Bonus energy from the written rotation.',
   YunJin: 'A charged Skill is Level 1 or Level 2: pick it as the Skill (the written rotation counts every Skill as Press).',
   Zhongli: 'His pillar’s particles assume every pulse hits; pick Miss pillar if it doesn’t.',
+}
+
+/** A Skill way's name (`energyCalcData.json`'s English label is also its id) in the current language */
+export function energyOptionName(t: TFunction, label: string): string {
+  return t(`teamOpt.kqm.calc.option.${label.replace(/\W+/g, '_')}`, label)
 }

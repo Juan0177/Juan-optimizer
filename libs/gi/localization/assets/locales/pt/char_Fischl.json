@@ -3,5 +3,8 @@
   "a2Name": "Dano da Retribuição Trovejante",
   "c1Name": "Dano do Ataque Consecutivo",
   "c4AoeDmg": "Dano Adicional em AdE",
-  "c6OzDmg": "Dano do Ataque em Conjunto"
+  "c6OzDmg": "Dano do Ataque em Conjunto",
+  "lockEcLcCond": "Depois que um membro da equipe desencadeia uma reação de <electrocharged>Eletricamente Carregado</electrocharged> ou <lunarcharged>Carga Lunar</lunarcharged>",
+  "c6Cond": "Depois que Oz faz um Ataque Coordenado",
+  "c6Text": "Aumento dos efeitos de <strong>Presente da Noite da Bruxa: Concerto da Noite</strong>"
 }

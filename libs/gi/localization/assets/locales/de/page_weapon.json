@@ -1,18 +1,83 @@
 {
+  "showingNum_one": "<1>{{count}}</1> von {{value}} Waffe angezeigt",
+  "showingNum_other": "<1>{{count}}</1> von {{value}} Waffen angezeigt",
   "edit": "Waffe bearbeiten",
   "weaponName": "Waffenname",
-  "addWeapon": "Neue Waffe Hinzufügen",
-  "cantDeleteLock": "Waffe nicht löschbar, da sie gesperrt ist",
+  "removeWeapon": "Willst du {{value}} wirklich entfernen?",
+  "addWeapon": "Neue Waffe hinzufügen",
+  "cantDeleteLock": "Die Waffe ist gesperrt und kann nicht gelöscht werden",
   "button": {
     "deleteWeapons": "Waffen löschen",
     "lockWeapons": "Waffen sperren",
     "unlockWeapons": "Waffen entsperren"
   },
-  "equippedWeapon": "Alle Ausgerüsteten Waffen",
-  "weaponInInv": "Alle unausgerüsteten Waffen",
-  "locationsTooltip": "Schalte \"Alle Ausgerüsteten Waffen\" aus um nach spezifischen Charakteren zu filtern",
+  "buttonHint": "Hinweis: Die roten Knöpfe oben gelten nur für <1>gefilterte Waffen</1>",
+  "equippedWeapon": "Alle ausgerüsteten Waffen",
+  "weaponInInv": "Alle nicht ausgerüsteten Waffen",
+  "locationsTooltip": "Schalte „Ausgerüstet“ aus, um nach bestimmten Figuren zu filtern",
   "subheadings": {
-    "general": "Generell",
+    "general": "Allgemein",
     "inventory": "Inventar"
+  },
+  "refinement": "Verfeinerung <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "Einhänder",
+    "claymore": "Zweihänder",
+    "polearm": "Stangenwaffe",
+    "bow": "Bogen",
+    "catalyst": "Katalysator"
+  },
+  "header": {
+    "add": "Waffe hinzufügen"
+  },
+  "empty": {
+    "title": "Noch keine Waffen",
+    "description": "Importiere deine Figuren samt ihren Waffen von Enka, lade unter „Einstellungen“ eine Scanner- oder Sicherungsdatei hoch oder füge Waffen von Hand hinzu.",
+    "upload": "Datei hochladen",
+    "add": "Von Hand hinzufügen",
+    "noMatches": "Keine passenden Waffen",
+    "noMatchesDesc": "Versuch einen anderen Namen oder lösch die Filter.",
+    "clear": "Filter löschen"
+  },
+  "filters": {
+    "title": "Filter",
+    "active_one": "{{count}} aktiv",
+    "active_other": "{{count}} aktiv",
+    "groups": {
+      "weapon": "Waffe"
+    },
+    "unequipped": "Nicht ausgerüstet",
+    "equipped": "Ausgerüstet"
+  },
+  "bulk": {
+    "title": "Sammelaktionen",
+    "hint_one": "Gilt für die {{count}} Waffe, die zu deinen Filtern passt.",
+    "hint_other": "Gilt für die {{count}} Waffen, die zu deinen Filtern passen.",
+    "lock": "Sperren",
+    "unlock": "Entsperren",
+    "levelMax": "Auf Stufe 90 (1★–2★ auf 70)",
+    "delete": "Entsperrte, nicht ausgerüstete Waffen löschen",
+    "deleteAction": "Löschen",
+    "deleteDetail": "Alle, die zu deinen Filtern passen, werden gelöscht, außer gesperrten und ausgerüsteten.",
+    "deleteTitle_one": "{{count}} Waffe löschen?",
+    "deleteTitle_other": "{{count}} Waffen löschen?",
+    "levelled_one": "{{count}} Waffe auf Höchststufe",
+    "levelled_other": "{{count}} Waffen auf Höchststufe",
+    "locked_one": "{{count}} Waffe gesperrt",
+    "locked_other": "{{count}} Waffen gesperrt",
+    "unlocked_one": "{{count}} Waffe entsperrt",
+    "unlocked_other": "{{count}} Waffen entsperrt"
+  },
+  "delete": "Löschen",
+  "cantDeleteUsed": "Eine Waffe, die jemand trägt, kann nicht gelöscht werden",
+  "editor": {
+    "changeKey": "Zu einer anderen Waffe machen",
+    "refinement": "Verfeinerung"
+  },
+  "picker": {
+    "title": "Waffe wählen"
+  },
+  "toolbar": {
+    "search": "Waffen suchen"
   }
 }

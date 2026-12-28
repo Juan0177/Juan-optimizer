@@ -318,8 +318,7 @@ export function useRotationApplications(
           startTransition(() => setApplications(next))
         } catch (e) {
           // (a rotation that cannot be played: no applications counted)
-          if (process.env['NODE_ENV'] === 'development')
-            console.warn('[fight] rotation applications', e)
+          console.warn('[fight] rotation applications', e)
           if (!cancelled) startTransition(() => setApplications(undefined))
         }
       })()
@@ -814,14 +813,12 @@ export function useCocoonEvaluations(
             if (idx < steps.length) schedule(runNext, 0)
             else startTransition(() => setOut({ settings: deferred, value }))
           } catch (e) {
-            if (process.env['NODE_ENV'] === 'development')
-              console.warn('[fight] cocoon evaluations', e)
+            console.warn('[fight] cocoon evaluations', e)
           }
         }
         runNext()
       } catch (e) {
-        if (process.env['NODE_ENV'] === 'development')
-          console.warn('[fight] cocoon evaluations', e)
+        console.warn('[fight] cocoon evaluations', e)
       }
     }, 150)
     return () => {

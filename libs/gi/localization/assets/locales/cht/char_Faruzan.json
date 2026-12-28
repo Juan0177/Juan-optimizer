@@ -1,7 +1,7 @@
 {
-  "giftCondName": "Affected by Prayerful Wind's Benefit",
-  "a4CondName": "Under the Hurricane Guard effect",
-  "c2DurationInc": "Dazzling Polyhedron duration increase",
-  "c6Arrow": "Applies Pressurized Collapse upon dealing DMG",
-  "baleCondName": "Opponent is affected by Perfidious Wind's Bale"
+  "giftCondName": "處於祈風之賜影響下",
+  "baleCondName": "敵人處於詭風之禍影響下",
+  "a4CondName": "處於烈風護持效果下",
+  "c2DurationInc": "赫耀多面體存在時間延長",
+  "c6Arrow": "造成傷害時施加風壓坍陷"
 }

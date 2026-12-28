@@ -1,4 +1,12 @@
 {
-  "c1DMG": "DMG de Force foudroyante",
-  "recast": "Après avoir relancé <strong>Retour des étoiles</strong>"
+  "c1DMG": "DGT de Force foudroyante",
+  "recast": "Après avoir réutilisé <strong>Retour des étoiles</strong>",
+  "enlightened": {
+    "thunderbrand": "Durée de la marque de tonnerre (de la Lame de foudre)",
+    "starslashDmg": "DGT de sublime entaille stellaire",
+    "autoMult": "DGT des attaques normales et chargées (de l’original)",
+    "skillBurstMult": "DGT de compétence et de déchaînement élémentaires (de l’original)",
+    "c1Thunderbrand": "Après avoir appliqué une <strong>marque de tonnerre</strong>",
+    "c4Thunderbrand": "Un personnage non déployé a touché un ennemi affecté par une <strong>marque de tonnerre</strong>"
+  }
 }

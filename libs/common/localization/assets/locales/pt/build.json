@@ -1,0 +1,68 @@
+{
+  "buildCard": {
+    "source": "Fonte: {{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "Duplicata do Equipado",
+      "nameTc": "Build equipada - Cópia"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "Duplicata de {{name}}",
+      "nameTc": "{{name}} - Cópia"
+    },
+    "edit": {
+      "label": "Nome da build",
+      "desc": "Descrição da build"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "Duplicata de {{name}}"
+    }
+  },
+  "equipBuildModal": {
+    "label": "Nome da build",
+    "newName": "Duplicata de {{currentName}}",
+    "cancel": "Cancelar",
+    "equip": "Equipar",
+    "done": "Equipado",
+    "after": "Depois",
+    "change": "Mudar esta build",
+    "changed": "“{{name}}” mudada",
+    "keepCopy": "Guardar uma cópia desta build como está agora",
+    "now": "Agora",
+    "saveCurrent": "Salvar antes o equipamento atual como build",
+    "savedOnly": "Só esta build salva muda: nenhuma peça passa de um personagem para outro.",
+    "takenFrom": "Tira equipamento de",
+    "takenSwap": "Eles recebem as peças que ela substitui, ou nada se não houver.",
+    "titleBuild": "Mudar “{{name}}”",
+    "titleCharacter": "Equipar em <2></2>"
+  },
+  "compareBtn": {
+    "compare": "Comparar",
+    "equipped": "Equipado ",
+    "crrBadge": "Atual"
+  },
+  "buildDisplay": {
+    "equipped": "Equipado"
+  },
+  "delete": {
+    "asActive": "em uso",
+    "asCompare": "comparada",
+    "asPrevious": "link de volta do theorycraft",
+    "cancel": "Cancelar",
+    "confirm": "Excluir",
+    "done": "“{{name}}” excluída",
+    "doneTeams_one": "{{count}} equipe voltou para Equipado",
+    "doneTeams_other": "{{count}} equipes voltaram para Equipado",
+    "doneTeams_many": "{{count}} equipes voltaram para Equipado",
+    "title": "Excluir “{{name}}”?",
+    "unused": "Nenhuma equipe a usa.",
+    "used_one": "Usada por {{count}} equipe. Ela volta para a build equipada.",
+    "used_other": "Usada por {{count}} equipes. Todas voltam para a build equipada.",
+    "used_many": "Usada por {{count}} equipes. Todas voltam para a build equipada."
+  }
+}

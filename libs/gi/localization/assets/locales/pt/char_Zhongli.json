@@ -1,10 +1,19 @@
 {
   "skill": {
-    "stele": "Dano da Estala de Pedra",
+    "stele": "Dano da Estela de Pedra",
     "resonance": "Dano da Ressonância",
     "maxStele": "Número máximo de Estelas",
     "nearShield": "Inimigos estão perto do <strong>Escudo de Jade</strong>"
   },
   "p1cond": "O <strong>Escudo de Jade</strong> recebeu Dano",
-  "c6heal": "Regeneração Máxima de Vida"
+  "c6heal": "Regeneração Máxima de Vida",
+  "enlightened": {
+    "empyreanDmg": "Dano da Ressonância Empírea",
+    "empyreanHit": "Inimigo atingido pela <strong>Ressonância Empírea</strong>",
+    "lithicUnity": "Personagem ativo com <strong>União Milenar</strong> (perto de uma Estela de Pedra)",
+    "c1TwoSteles": "Personagem com <strong>União Milenar</strong> afetado por 2 Estelas de Pedra",
+    "empyreanMult": "Dano da Ressonância Empírea (em relação ao original)",
+    "c6SpearDmg": "Dano da lança de pedra de Brilho Poderoso Celestial",
+    "lithicUnityFor": "Para Zhongli, também fora de campo, e o personagem ativo"
+  }
 }

@@ -32,10 +32,18 @@ import type {
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { useSimText } from '@genshin-optimizer/gi/i18n'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import CloseIcon from '@mui/icons-material/Close'
 import { Box, Button, Drawer, IconButton, Typography } from '@mui/material'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import type { WorkedEnergy } from './automaticEnergy'
 import { energyPlayed, energyPlayKey, playEnergy } from './automaticEnergy'
@@ -126,7 +134,7 @@ function useTeamEnergyAuto(
     // (played before with the same inputs: that play at once)
     const seen = energyPlayed(database, teamId, playKey)
     if (seen) {
-      setWorked(seen)
+      startTransition(() => setWorked(seen))
       return
     }
     let cancelled = false
@@ -144,7 +152,7 @@ function useTeamEnergyAuto(
         },
         () => cancelled
       ).then((next) => {
-        if (next) setWorked(next)
+        if (next) startTransition(() => setWorked(next))
       })
     }, 0)
     return () => {
@@ -152,9 +160,12 @@ function useTeamEnergyAuto(
       clearTimeout(id)
     }
   }, [database, teamId, gender, written, playKey])
-  const ready = !!written && worked?.for === playKey && !!worked.energy
+  const played = !written || worked?.for === playKey
+  const ready = !!written && played && !!worked?.energy
+  // (a run reads the saved minimums: not up to date until this rotation's are saved)
   const updating =
-    teamOpt.energySource !== 'manual' && !!written && worked?.for !== playKey
+    teamOpt.energySource !== 'manual' &&
+    (!played || (ready && teamOpt.energyRotation !== written))
   const energy = ready ? worked?.energy : undefined
   const playedTime = ready ? worked?.rotationTime : undefined
   const sacrificialRotationTime = ready
@@ -199,7 +210,9 @@ function useTeamEnergyAuto(
         .catch(() => undefined)
         .then((chances) => {
           if (!cancelled)
-            setCrit({ for: [timeline, gearVersion, critInputs], chances })
+            startTransition(() =>
+              setCrit({ for: [timeline, gearVersion, critInputs], chances })
+            )
         })
     }, 0)
     return () => {
@@ -278,7 +291,7 @@ function useTeamEnergyAuto(
     if (source === 'manual') return
     // (not before the rotation's energy is worked out: the typed rotation time would be saved, then
     // the played one, on every visit; nor before its Favonius CRIT chances)
-    if (updating || (timeline && !critReady)) return
+    if (!played || (timeline && !critReady)) return
     const newRotation = ready && teamOpt.energyRotation !== written
     if (source !== 'calculator' && !(ready && !source)) return
     const applied = teamOpt.energyCalculator
@@ -304,7 +317,7 @@ function useTeamEnergyAuto(
   }, [
     teamOpt,
     ready,
-    updating,
+    played,
     written,
     automatic,
     setTeamOpt,
@@ -673,6 +686,7 @@ export function TeamEnergyDrawer({
   energy: TeamEnergy
 }) {
   const { t } = useTranslation('page_team')
+  const simText = useSimText()
   const { draft, updateDraft } = energy
   // (the panel keeps its content while it slides out)
   const shown = useRef(draft)
@@ -788,7 +802,7 @@ export function TeamEnergyDrawer({
             color: 'warning.main',
           }}
         >
-          {energy.draftErrors[0] ?? ''}
+          {simText(energy.draftErrors[0] ?? '')}
         </Typography>
         {energy.calculated ? (
           <Button

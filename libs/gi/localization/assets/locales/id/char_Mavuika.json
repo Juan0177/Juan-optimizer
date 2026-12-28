@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "Peningkatan DMG Normal Attack Flamestrider",
+  "flameCharged_dmgInc": "Peningkatan DMG Charged Attack Flamestrider",
+  "flameBurst_dmgInc": "Peningkatan DMG Charged Attack Flamestrider",
+  "burstCond": "Fighting Spirit yang dikonsumsi",
+  "a4Cond": "Waktu sejak Burst dilancarkan",
+  "c1Cond": "Setelah mendapatkan Fighting Spirit",
+  "c2RingCond": "Dalam wujud Ring of Searing Radiance",
+  "c2FlameCond": "Dalam wujud Flamestrider",
+  "flamestriderDmg": "DMG Flamestrider",
+  "c2Exception": "Pengurangan DEF Musuh tidak berlaku untuk hit Flamestrider atau Burst sampai C6"
+}

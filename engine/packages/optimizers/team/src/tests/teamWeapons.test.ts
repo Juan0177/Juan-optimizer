@@ -1,4 +1,5 @@
 /** Which weapons the members may hold when all are given out at once */
+import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { clearTeamOptSolveMemo } from '../solveMemo'
 import type { SmallTeam } from './smallTeam'
@@ -17,9 +18,13 @@ const keysOf = (
 /** The kind of each weapon, by its key */
 const kindsOf = ({ choices }: SmallTeam) =>
   Object.fromEntries(choices.weapons.map(({ key }, kind) => [key, kind]))
-const excluded = (small: SmallTeam, key: string, by: readonly string[]) => ({
-  [small.database.weapons.values.find((w) => w.key === key)!.id]: by,
-})
+const excluded =
+  (key: string, by: readonly string[]) =>
+  ({ weapons }: ArtCharDatabase): Partial<TeamOpt> => ({
+    excludedWeaponMembers: {
+      [weapons.values.find((w) => w.key === key)!.id]: by,
+    } as TeamOpt['excludedWeaponMembers'],
+  })
 
 beforeEach(() => clearTeamOptSolveMemo())
 
@@ -69,13 +74,10 @@ describe('the weapons of a team', () => {
   })
 
   it('that are not ticked stay with a member only while no ticked one is left', () => {
-    const plain = smallTeam(1, { weapons: ['StaffOfHoma'] })
     const spear = 'PrimordialJadeWingedSpear'
     const small = smallTeam(1, {
       weapons: ['StaffOfHoma'],
-      settings: {
-        excludedWeaponMembers: excluded(plain, spear, ['Flins', 'Ineffa']),
-      } as never,
+      settings: excluded(spear, ['Flins', 'Ineffa']),
     })
     const { choices } = small
     const { [spear]: left, FavoniusLance, StaffOfHoma } = kindsOf(small)
@@ -89,27 +91,25 @@ describe('the weapons of a team', () => {
   })
 
   it('that are not ticked are left for a copy of the same weapon that is', () => {
-    const weapons = ['PrimordialJadeWingedSpear'] as const
-    const own = smallTeam(1, { weapons }).database.weapons.values.find(
-      ({ location }) => location === 'Flins'
-    )!
-    const { choices } = smallTeam(1, {
-      weapons,
-      settings: { excludedWeapons: [own.id] },
+    const ownOf = ({ weapons }: ArtCharDatabase) =>
+      weapons.values.find(({ location }) => location === 'Flins')!
+    const { choices, database } = smallTeam(1, {
+      weapons: ['PrimordialJadeWingedSpear'],
+      settings: (database) => ({ excludedWeapons: [ownOf(database).id] }),
     })
+    const own = ownOf(database)
     const [given] = choices.handOut(choices.start!)!
     expect(given.key).toBe(own.key)
     expect(given.id).not.toBe(own.id)
   })
 
   it('that are not ticked are a choice where the others may take all that are', () => {
-    const plain = smallTeam(1, { weapons: [] })
     const spear = 'PrimordialJadeWingedSpear'
     const small = smallTeam(1, {
-      settings: {
+      settings: (database) => ({
         optimizeWeapons: true,
-        excludedWeaponMembers: excluded(plain, spear, ['Flins', 'Ineffa']),
-      } as never,
+        ...excluded(spear, ['Flins', 'Ineffa'])(database),
+      }),
     })
     const { choices } = small
     const { [spear]: left, FavoniusLance } = kindsOf(small)

@@ -2,7 +2,7 @@
   "withMirrors": "Đang có Trác Quang Kính",
   "debateStacks": "Sau khi sản sinh Trác Quang Kính",
   "mirrorsConsumed": "Số Kính tiêu hao sau khi thi triển <strong>Khu Vực - Xiềng Xích Cảnh Tượng</strong>",
+  "projectionDmg": "Sát thương Ánh Sáng Xung Kích",
   "projectionAttack_dmg_": "Tăng sát thương Ánh Sáng Xung Kích",
-  "excessMirror": "Sinh ra Trác Quang Kính sau khi đạt giới hạn số lượng tồn tại",
-  "projectionDmg": "Sát thương Ánh Sáng Xung Kích"
+  "excessMirror": "Sau khi tạo Trác Quang Kính lúc số lượng đã đạt giới hạn"
 }

@@ -1,5 +1,10 @@
 {
+  "omen": "ศัตรูติดสถานะ Omen",
   "hitOp": {
-    "affectedByOmen": "หลังจากโจมตีศัตรูที่อยู่ภายใต้สถานะ Omen"
-  }
+    "affectedByOmen": "หลังโจมตีถูกศัตรูที่ติด Omen"
+  },
+  "frozenDuration": "ระยะเวลา<shattered>แช่แข็ง</shattered>",
+  "uponSprint": "หลังใช้ Illusory Torrent",
+  "lockStacksCond": "สแต็ค <strong>Astral Glow of Mercury</strong>",
+  "ca_mult_": "ตัวคูณความเสียหายชาร์จโจมตี"
 }

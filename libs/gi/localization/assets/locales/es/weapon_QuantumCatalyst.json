@@ -1,0 +1,12 @@
+{
+  "name": "Gatalizador cuántico",
+  "description": "Este catalizador avanzado está imbuido del misterioso poder de la mecánica cuántica y tiene el aspecto de un gato curioso, con brillantes ojos verdes, una cola que centellea con energía Electro y alguna que otra chispa entre las orejas.",
+  "passiveName": "Miaumento miautrónico",
+  "passiveDescription": {
+    "0": "Aumenta la Recarga de Energía en un <cryo>18%</cryo>. Aumenta el daño de Ataques Normales y Cargados en un <cryo>6%</cryo> de la Maestría Elemental. Al causar una <electro>reacción elemental relacionada con Electro</electro>, otorga <cryo>10</cryo> pts. de Maestría Elemental durante 12 s. Este efecto puede acumularse hasta 5 veces, y la duración de cada carga se cuenta por separado.",
+    "1": "Aumenta la Recarga de Energía en un <cryo>22.5%</cryo>. Aumenta el daño de Ataques Normales y Cargados en un <cryo>7.5%</cryo> de la Maestría Elemental. Al causar una <electro>reacción elemental relacionada con Electro</electro>, otorga <cryo>12</cryo> pts. de Maestría Elemental durante 12 s. Este efecto puede acumularse hasta 5 veces, y la duración de cada carga se cuenta por separado.",
+    "2": "Aumenta la Recarga de Energía en un <cryo>27%</cryo>. Aumenta el daño de Ataques Normales y Cargados en un <cryo>9%</cryo> de la Maestría Elemental. Al causar una <electro>reacción elemental relacionada con Electro</electro>, otorga <cryo>14</cryo> pts. de Maestría Elemental durante 12 s. Este efecto puede acumularse hasta 5 veces, y la duración de cada carga se cuenta por separado.",
+    "3": "Aumenta la Recarga de Energía en un <cryo>31.5%</cryo>. Aumenta el daño de Ataques Normales y Cargados en un <cryo>10.5%</cryo> de la Maestría Elemental. Al causar una <electro>reacción elemental relacionada con Electro</electro>, otorga <cryo>16</cryo> pts. de Maestría Elemental durante 12 s. Este efecto puede acumularse hasta 5 veces, y la duración de cada carga se cuenta por separado.",
+    "4": "Aumenta la Recarga de Energía en un <cryo>36%</cryo>. Aumenta el daño de Ataques Normales y Cargados en un <cryo>12%</cryo> de la Maestría Elemental. Al causar una <electro>reacción elemental relacionada con Electro</electro>, otorga <cryo>18</cryo> pts. de Maestría Elemental durante 12 s. Este efecto puede acumularse hasta 5 veces, y la duración de cada carga se cuenta por separado."
+  }
+}

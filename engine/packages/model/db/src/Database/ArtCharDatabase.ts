@@ -41,6 +41,7 @@ import type {
   ImportResult,
 } from './exim'
 import { GOSource, newImportResult } from './exim'
+import { addNewIds } from './importIds'
 import { currentDBVersion, migrate, migrateGOOD } from './migrate'
 
 const YIELD_BUDGET_MS = 12
@@ -303,7 +304,10 @@ export class ArtCharDatabase extends Database {
     this.suppressLastEdit = true
     this.lastEditDirty = false
     try {
-      this.dataManagers.map((dm) => dm.importGOOD(good, result))
+      const [chars, weapons, arts, ...others] = this.dataManagers
+      for (const dm of [chars, weapons, arts]) dm.importGOOD(good, result)
+      addNewIds(good, this, result.ids)
+      for (const dm of others) dm.importGOOD(good, result)
       this.weapons.ensureEquipments()
       // (a build whose weapon the import replaced: its validator gives it one that exists)
       for (const [id, { weaponId }] of this.builds.entries)
@@ -417,6 +421,7 @@ export class ArtCharDatabase extends Database {
       await this.arts.importGOODAsync(good, result, makeStep('artifacts', 15))
       completedWeight += stageWeights.artifacts
 
+      addNewIds(good, this, result.ids)
       const buildManagers = [
         this.generatedBuildList,
         this.optConfigs,

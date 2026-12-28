@@ -1,0 +1,15 @@
+{
+  "char": "キャラクター",
+  "builds": "ビルド",
+  "teammates": "チームメイト",
+  "onField": "出場中",
+  "optimize": "生成",
+  "cancel": "キャンセル",
+  "build_other": "ビルド{{count}}個",
+  "buildDropdownDesc": "生成するビルドを減らすと、計算時間が短くなります。",
+  "weaponFilter": "武器フィルター",
+  "stats": "ステータス",
+  "other": "その他",
+  "optTarget": "ターゲット",
+  "filters": "フィルター"
+}

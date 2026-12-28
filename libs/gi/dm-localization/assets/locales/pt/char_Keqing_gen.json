@@ -154,8 +154,8 @@
     "description": {
       "0": "Depois de completar <strong>Crônicas da Iluminação: Percorrendo a Terra</strong>, Keqing se tornará uma personagem <strong>Iluminado: Yang</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o Relâmpago Stiletto da Habilidade Elemental <strong>Restauração Estelar</strong> atinge um inimigo, aplica uma <strong>Marca Electro</strong> por 10s. Quando o último golpe do Supremo <strong>Passeio Celestial</strong> atinge um inimigo, se o inimigo estiver afetado por Marca Electro, realiza um <strong>Corte Estelar Gracioso</strong> contra esse inimigo, causando 280% de <electro>Dano Electro</electro>. Esse Dano é considerado Dano de Habilidade Elemental. Se o inimigo não estiver afetado Marca Electro, aplica uma Marca Electro nele.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: o Ataque Normal e Carregado de Keqing causam 115% do Dano original. A Habilidade Elemental e Supremo causam 125% do Dano original."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o Relâmpago Stiletto da Habilidade Elemental <strong>Restauração Estelar</strong> atinge um inimigo, aplica uma <strong>Marca Electro</strong> por 10s. Quando o último golpe do Supremo <strong>Passeio Celestial</strong> atinge um inimigo, se o inimigo estiver afetado por Marca Electro, realiza um <strong>Corte Estelar Gracioso</strong> contra esse inimigo, causando <electro>Dano Electro</electro> igual a 280% do seu ATQ. Esse Dano é considerado Dano de Habilidade Elemental. Se o inimigo não estiver afetado por Marca Electro, aplica uma Marca Electro nele.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: o Ataque Normal e Carregado de Keqing causam 150% do Dano original. A Habilidade Elemental e Supremo causam 125% do Dano original."
     }
   },
   "constellation1": {
@@ -164,8 +164,8 @@
       "0": "Relançar <strong>Restauração Estelar</strong> enquanto um Stiletto de Relâmpago está presente faz com que Keqing cause 50% do seu ATQ como <electro>Dano Electro em uma AdE</electro> na localização inicial e final de seu Teleporte."
     },
     "upgradedDescription": {
-      "0": "Relançar <strong>Restauração Estelar</strong> enquanto um Stiletto de Relâmpago está presente faz com que Keqing cause 50% do seu ATQ como <electro>Dano Electro em uma AdE</electro> na localização inicial e final de seu Teleporte.",
-      "1": "Depois que Keqing aplicar <strong>Marca Electro</strong>, obtém 15% de <electro>Bônus de Dano Electro</electro> por 10s."
+      "0": "Relançar a Habilidade Elemental <strong>Restauração Estelar</strong> enquanto um Relâmpago Stiletto está presente faz com que Keqing cause 50% do seu ATQ como <electro>Dano Electro em uma AdE</electro> na localização inicial e final de seu Teleporte.",
+      "1": "Depois que Keqing aplicar <strong>Marca Electro</strong>, obtém 30% de <electro>Bônus de Dano Electro</electro> por 10s."
     }
   },
   "constellation2": {
@@ -194,7 +194,7 @@
     "upgradedDescription": {
       "0": "Nos 10s após Keqing desencadear uma <electro>reação Electro</electro>, aumenta seu ATQ em 25%.",
       "1": "Quando o personagem da equipe não estiver ativo e seu ataque atingir um inimigo afetado por <strong>Marca Electro</strong>, aumenta o Dano causado pelo Ataque Normal e Carregado de Keqing em 20% por 10s.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta o Dano da Habilidade Elemental e do Supremo de todos os personagens Iluminados em 20%."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando o personagem não estiver ativo e seu ataque atingir um inimigo afetado por <strong>Marca Electro</strong>, o Dano da Habilidade Elemental e do Supremo de todos os personagens Iluminados da equipe aumenta em 20% por 10s."
     }
   },
   "constellation5": {
@@ -211,7 +211,7 @@
       "1": "Efeitos ativados por Ataques Normais, Ataques Carregados, Habilidades Elementais e Supremos são considerados entidades independentes."
     },
     "upgradedDescription": {
-      "0": "Ao realizar um Ataque Normal, Carregado, lançar a Habilidade Elemental ou Supremo, Keqing obtém 6% de <electro>Bônus de Dano Electro</electro> e 6% de aumento de Dano CRIT por 8s.",
+      "0": "Ao realizar um Ataque Normal, Carregado, lançar a Habilidade Elemental ou Supremo, Keqing obtém 6% de <electro>Bônus de Dano Electro</electro> e 12% de aumento de Dano CRIT por 8s.",
       "1": "Os efeitos gerados por Ataque Normal, Carregado, Habilidade Elemental são contados separadamente."
     }
   }

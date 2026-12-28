@@ -1,6 +1,9 @@
 {
   "skill": {
     "coil": "Spule",
-    "rush": "Eisige Eile"
-  }
+    "rush": "Eisige Eile",
+    "rushState": "Zeit im Zustand „Eisige Eile“"
+  },
+  "a1CondName": "Nach dem Erhalten des Effekts „Spule“",
+  "normCryoInfus": "<cryo>Verleiht Standardangriffen Kryo</cryo>"
 }

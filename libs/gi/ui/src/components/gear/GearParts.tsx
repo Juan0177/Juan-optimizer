@@ -29,7 +29,7 @@ import {
 import type { PaletteColor, Theme } from '@mui/material'
 import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
-import { mainStatCaption, statName } from '../../util'
+import { mainStatCaption, statNameNoBonus } from '../../util'
 import { artifactLevelVariant } from '../artifact/util'
 import { weaponStatTexts } from './weaponStats'
 
@@ -168,7 +168,7 @@ export const pieceSx = (theme: Theme) =>
 /** A stat's name in a row: Crit Rate, ER, Hydro DMG */
 export function rowStatName(key: string, t: TFunction) {
   if (key === 'eleMas' || key === 'enerRech_') return mainStatCaption(key, t)
-  return statName(key).replace(/ Bonus$/, '')
+  return statNameNoBonus(key)
 }
 
 /** An artifact's picture, with its level and its main stat on it */

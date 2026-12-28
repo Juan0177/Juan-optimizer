@@ -128,8 +128,8 @@
     "description": {
       "0": "完成<strong>「启玄存秘录·问异」</strong>后，重云将成为<strong>启玄·显阳</strong>角色。",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：元素战技<strong>灵刃·重华叠霜</strong>汇聚的领域持续期间，重云的普通攻击与重击命中敌人时，还会唤出<strong>灵刃</strong>协同攻击附近的敌人，额外造成相当于元素战技<strong>灵刃·重华叠霜</strong>的冰爆40%的<cryo>冰元素范围伤害</cryo>。该效果每3秒至多触发一次，需要解锁突破天赋<strong>追冰剑诀</strong>。",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合仪</strong></tooltip>：元素战技<strong>灵刃·重华叠霜</strong>汇聚的领域持续期间，重云造成的元素战技伤害提升100%。"
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合仪</strong></tooltip>：在元素战技<strong>灵刃·重华叠霜</strong>汇聚的领域范围内，重云的普通攻击与重击命中敌人时，还会唤出<strong>灵刃</strong>协同攻击附近的敌人，额外造成相当于元素战技<strong>灵刃·重华叠霜</strong>的冰爆40%的<cryo>冰元素范围伤害</cryo>。该效果每3秒至多触发一次，需要解锁突破天赋<strong>追冰剑诀</strong>。",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合仪</strong></tooltip>：重云造成的元素战技伤害提升100%。"
     }
   },
   "constellation1": {

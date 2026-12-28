@@ -1,5 +1,8 @@
 {
   "skill": {
-    "ambush": "Tengu Juurai: Ambush"
+    "ambush": "ภายใต้เอฟเฟกต์ Tengu Juurai: Ambush"
+  },
+  "c6": {
+    "electroCritDmg": "ตัวละครได้รับพลังโจมตีเพิ่มจาก Tengu Juurai"
   }
 }

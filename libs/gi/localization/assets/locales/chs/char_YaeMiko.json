@@ -1,3 +1,8 @@
 {
-  "c4": "<strong>杀生樱</strong>的落雷命中敌人后"
+  "c4": "<strong>杀生樱</strong>的落雷命中敌人后",
+  "c6": "杀生樱无视敌人防御力",
+  "c2Cond": "杀生樱位阶",
+  "a1Dmg": "落雷伤害",
+  "a1StellarDmg": "落雷星超导伤害",
+  "lockStellarDmg": "额外星超导伤害"
 }

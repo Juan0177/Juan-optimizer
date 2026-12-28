@@ -1,41 +1,98 @@
 {
-  "addNew": "Figur Hinzufügen",
+  "addNew": "Figur hinzufügen",
   "tabs": {
     "overview": "Übersicht",
     "talent": "Talente",
     "optimize": "Optimieren",
     "theorycraft": "Theorycraften",
-    "upopt": "Artefaktverbesserer"
+    "upopt": "Verbessern"
   },
-  "delete": "Charakter löschen",
+  "formulas": "Formeln",
+  "allFormulas": "Alle Formeln",
+  "calculations": "Berechnungen",
+  "selectCharacter": "Figur auswählen",
+  "removeCharacter": "Willst du {{value}} wirklich entfernen? Damit gehen auch alle Daten wie Loadouts und Mehrfachziele verloren, und die Figur verlässt alle Teams, in denen sie ist.",
+  "delete": "Figur löschen",
+  "teammates": "Teammitglieder",
+  "showingNum_one": "<1>{{count}}</1> von {{value}} Figur angezeigt",
+  "showingNum_other": "<1>{{count}}</1> von {{value}} Figuren angezeigt",
   "hitmode": {
-    "hit": "Nicht-Krit. Treffer",
-    "avgHit": "Durchschn.-SCH",
-    "critHit": "KRIT Treffer-SCH"
+    "hit": "SCH ohne KT",
+    "avgHit": "Durchschn. SCH",
+    "critHit": "SCH bei KT",
+    "global": "Wie global"
   },
+  "noReaction": "Keine Reaktionen",
   "tabEquip": {
-    "swapWeapon": "Waffe Wechseln",
-    "swapArt": "Artefakt Wechseln",
+    "swapWeapon": "Waffe wechseln",
+    "swapArt": "Artefakt wechseln",
     "compare": "Mit aktuellem Build vergleichen",
-    "unequipArts": "Alle Artefakte ablegen"
+    "unequipArts": "Alle Artefakte ablegen",
+    "change": "Ändern"
   },
   "characterName": "Name der Figur",
-  "noReaction": "Keine Reaktion",
+  "picker": {
+    "search": "Nach Name, Nation, Element oder Waffe suchen",
+    "shortSearch": "Name, Element oder Waffe",
+    "clearSearch": "Suche löschen",
+    "element": "Element",
+    "nation": "Nation",
+    "allNations": "Alle Nationen",
+    "release": "Erschienen in Version",
+    "newest": "Neueste zuerst",
+    "oldest": "Älteste zuerst",
+    "nations": {
+      "mondstadt": "Mondstadt",
+      "liyue": "Liyue",
+      "inazuma": "Inazuma",
+      "sumeru": "Sumeru",
+      "fontaine": "Fontaine",
+      "natlan": "Natlan",
+      "snezhnaya": "Snezhnaya",
+      "khaenriah": "Khaenri’ah",
+      "nodKrai": "Nod-Krai",
+      "other": "Sonstige"
+    },
+    "favorite": "{{name}} als Favorit",
+    "favorites": "Favoriten",
+    "rarity": "{{count}} Sterne",
+    "clear": "Filter löschen",
+    "added": "Schon hinzugefügt",
+    "noResults": "Keine Figuren gefunden",
+    "reset": "Suche und Filter löschen",
+    "selectTeam": "Figuren auswählen",
+    "pickTeam": "Team wählen",
+    "count_one": "{{count}} Figur",
+    "count_other": "{{count}} Figuren"
+  },
+  "teammate": "Teammitglied {{count}}",
   "multiTarget": {
-    "title": "Konfiguration Multi-Optimierungsziele",
-    "addNewTarget": "Ziel Hinzufügen",
+    "title": "Mehrfach-Optimierungsziel einrichten",
+    "info1": "Hinweis: Mehrfach-Optimierungsziele aus der Community findest du im <1>Multi-Optimization Guide von KQM</1>; dass solche Konfigurationen stimmen, kann aber nicht garantiert werden.",
+    "info2": "Du bist selbst dafür verantwortlich, dass die Konfigurationen zu deinem Fall passen.",
+    "addNewTarget": "Ziel hinzufügen",
+    "addNewMTarget": "Mehrfachziel erstellen",
     "description": "Beschreibung",
-    "duplicate": "Kopie erstellen"
+    "duplicate": "Duplizieren",
+    "target_one": "<0>{{count}}</0> Ziel",
+    "target_other": "<0>{{count}}</0> Ziele"
   },
   "addStats": {
-    "title": "Zusätzliche Attribute",
-    "label": "Neues Zusatzattribut"
+    "title": "Bonuswerte",
+    "info": "In diesen Feldern kannst du Buffs/Debuffs eintragen, die Stellar Optimizer nicht direkt unterstützt, etwa Essen, Abgrund-Karten oder Supraleiter. Die genauen Werte stehen im <1>Genshin Impact Wiki</1>.",
+    "label": "Neuer Bonuswert",
+    "main": "Mainstats",
+    "other": "Andere Werte",
+    "misc": "Weitere Werte",
+    "special": "<0>Spezial:</0>"
   },
   "tabTheorycraft": {
-    "maxTotalRolls": "Ein \"zulässiger\" Build kann maximal 45 Rolls haben.",
     "distribute": "Verteilen",
     "compareToggle": {
       "equipped": "Vergleich mit Ausgerüstetem"
+    },
+    "copyDialog": {
+      "title": "Daten der ausgerüsteten Artefakte und Waffe übernehmen?"
     },
     "kqmsDialog": {
       "kqmsBtn": "KQMS verwenden",
@@ -43,10 +100,171 @@
       "content": "Dies wird deine aktuellen <strong>Bonusattribute</strong> mit den von den <4>KQM Standards</4> vorgesehenen ersetzen."
     },
     "gcsimDialog": {
-      "title": "gcsim Export"
+      "title": "gcsim-Export",
+      "content": "Importiere diesen Build in <2>gcsim</2>, indem du den Code unten kopierst.",
+      "copied": "gcsim-Config in die Zwischenablage kopiert.",
+      "copiedShort": "Kopiert",
+      "copy": "Kopieren"
     },
-    "noDistributionAlert": "Keine Verteilung erfüllt die Werte-Filter: Nebenwerte bleiben unverändert",
-    "noDistributionTip": "Senke die Werte-Filter oder verteile mehr Rolls"
+    "all": {
+      "rolls": "Alle Rolls",
+      "max": "Alle max."
+    },
+    "substat": {
+      "max": "Max."
+    },
+    "substatType": {
+      "min": "Kleinster Substat-Roll",
+      "max": "Größter Substat-Roll",
+      "mid": "Mittlerer Substat-Roll"
+    },
+    "maxTotalRolls": "Der aktuelle Build kann höchstens <strong>{{value}}</strong> Rolls haben.",
+    "maxRolls": "Dieser Substat kann höchstens 30 Rolls haben.",
+    "maxRollsMain": "Weil mindestens ein Mainstat denselben Wert hat, kann dieser Substat höchstens {{value}} Rolls haben.",
+    "feasibilityAlert": "Die aktuelle Substat-Verteilung braucht mindestens <strong>{{minSubLines}}</strong> Substat-Zeilen. Damit diese Lösung möglich ist, müssen <strong>{{minOtherRolls}}</strong> Rolls auf andere Substats verteilt werden.",
+    "noDistributionAlert": "Keine Verteilung erfüllt die Wertefilter: Substats bleiben unverändert",
+    "noDistributionTip": "Senke die Wertefilter oder verteile mehr Rolls",
+    "optAlert": {
+      "feasibilty": "Vielleicht bleiben Substats übrig, die auf nicht skalierende Werte verteilt werden sollten, damit die Lösung möglich ist."
+    },
+    "whatIf": "Eine Was-wäre-wenn-Kopie eines Builds: Ändere, was du willst, nichts wird ausgerüstet.",
+    "back": "Zurück zu {{name}}",
+    "equipped": "Ausgerüstet",
+    "distTitle": "Beste Roll-Verteilung",
+    "distInfo": "Findet die beste Art, zusätzliche Substat-Rolls bei diesem Build für das Optimierungsziel zu verteilen, innerhalb der Bedingungen und der Roll-Grenze jedes Substats, und fügt sie dann den Substats hinzu.",
+    "distRolls": "zusätzliche Rolls",
+    "cancel": "Abbrechen",
+    "distUsed": "Etwa {{used}} der {{max}} Rolls dieser Artefakte sind genutzt",
+    "fineTune": "Regler & Grenzen",
+    "fineTuneHint": "Regler, die Zeile für alle Substats und die Roll-Grenze jedes Substats (was „Beste Roll-Verteilung“ hinzufügen darf)",
+    "columnTotal": "Summe",
+    "columnRolls": "Rolls",
+    "directStatsWhatIf": "Gesamtwerte, eingetippt oder von Enka gelesen: Nichts wird ausgerüstet.",
+    "distributed_one": "{{count}} Roll verteilt",
+    "distributed_other": "{{count}} Rolls verteilt",
+    "kqmsDone": "Substats auf den KQM-Standard gesetzt",
+    "kqmsLeft_one": "Je 2 Rolls. „Verteilen“ platziert den {{count}} übrigen.",
+    "kqmsLeft_other": "Je 2 Rolls. „Verteilen“ platziert die {{count}} übrigen.",
+    "oneRoll": "Ein Roll: {{value}}.",
+    "rollsGoTo": "Rolls gehen in",
+    "rollsHeld": "Diese Artefakte fassen bis zu {{value}} Rolls",
+    "rollsOf": "Rolls: {{stat}}",
+    "rollsUsed": "{{rolls}} Rolls · RV {{rv}}%",
+    "substats": "Substats",
+    "substatsInfo": "Was die Substats der fünf Artefakte zusammen ergeben. Tipp eine Summe ein oder füge Rolls hinzu und nimm welche weg.",
+    "tried": "{{tried}} Verteilungen in {{seconds}} s probiert",
+    "trying": "Verteilungen werden probiert…"
+  },
+  "tabTeambuff": {
+    "team_reso": "Teamresonanz",
+    "resonance_tip": "Das Team muss mit 4 Figuren voll besetzt sein, damit die Elementarresonanz wirkt."
+  },
+  "charContentModal": {
+    "allTeams_one": "Alle {{count}} Teams anzeigen",
+    "allTeams_other": "Alle {{count}} Teams anzeigen",
+    "buildNoTeams": "Kein Team nutzt es",
+    "buildTeams_one": "Von {{count}} Team genutzt",
+    "buildTeams_other": "Von {{count}} Teams genutzt",
+    "builds": "Gespeicherte Builds",
+    "duplicate": "Duplizieren",
+    "equipBuild": "Diesen Build ausrüsten",
+    "loadoutDelete": "Dieses Loadout löschen?",
+    "loadoutDeleteTeams_one": "Ein Team nutzt es, {{names}}: Die Figur verlässt dieses Team.",
+    "loadoutDeleteTeams_other": "{{count}} Teams nutzen es ({{names}}): Die Figur verlässt sie.",
+    "loadoutDeleted": "Loadout gelöscht",
+    "loadoutTeam": "Neues Team damit",
+    "loadouts": "Loadouts",
+    "newTeam": "Neues Team",
+    "noTeams": "Noch in keinem Team. Ein Team spielt seine Rotation und findet den besten Build dafür.",
+    "rename": "Umbenennen",
+    "teams": "Teams"
+  },
+  "empty": {
+    "title": "Noch keine Figuren",
+    "description": "Importiere sie mit deiner UID aus der Figurenvitrine im Spiel oder füge sie von Hand hinzu und stell Stufe, Talente, Sternbild und Ausrüstung ein. Hier hinzugefügte Figuren kannst du in jedem Team nutzen.",
+    "add": "Von Hand hinzufügen",
+    "noMatches": "Keine passenden Figuren"
+  },
+  "multiSelect": {
+    "remove": "{{name}} von Platz {{slot}} entfernen",
+    "first": "Platz 1 beginnt auf dem Feld.",
+    "full": "Entferne eine Wahl, um sie zu ersetzen.",
+    "count_one": "{{count}} von 4 Figuren gewählt",
+    "count_other": "{{count}} von 4 Figuren gewählt",
+    "done": "Fertig"
+  },
+  "header": {
+    "add": "Figur hinzufügen"
+  },
+  "constellations": {
+    "title": "Sternbilder",
+    "level": "C{{level}} von {{max}}",
+    "setLevel": "Sternbildstufe",
+    "active": "Aktiv",
+    "locked": "Gesperrt",
+    "tc": "Theorycraften"
+  },
+  "card": {
+    "favorite": "Zu Favoriten hinzufügen",
+    "level": "St.",
+    "noArtifacts": "Keine Artefakte",
+    "noSet": "Kein Seteffekt",
+    "unfavorite": "Aus Favoriten entfernen"
+  },
+  "customTargets": {
+    "about": "Mehrere Treffer, jeder mit eigenem Gewicht, als eine Zahl optimiert. Für den Schaden einer ganzen Rotation nimm stattdessen die Rotation des Teams als Ziel.",
+    "addHit": "Treffer hinzufügen",
+    "bonusFor": "Bonuswerte nur für diesen Treffer",
+    "bonusStats_one": "{{count}} Bonuswert",
+    "bonusStats_other": "{{count}} Bonuswerte",
+    "changeHit": "Treffer ändern",
+    "copied": "Kopiert",
+    "copy": "Als Text kopieren, zum Teilen oder Importieren",
+    "copyName": "{{name}} (Kopie)",
+    "delete": "Löschen",
+    "deleted": "„{{name}}“ gelöscht",
+    "dmg": "SCH",
+    "edit": "Ziel bearbeiten",
+    "gone": "Kein Treffer dieser Figur",
+    "hitRemoved": "Treffer entfernt",
+    "hitsTitle": "Treffer",
+    "hits_one": "{{count}} Treffer",
+    "hits_other": "{{count}} Treffer",
+    "import": "Importieren",
+    "infusion": "Verliehenes Element",
+    "moveDown": "Nach unten",
+    "moveUp": "Nach oben",
+    "name": "Name",
+    "new": "Neues Ziel",
+    "noHits": "Noch keine Treffer",
+    "notCopied": "Kopieren in die Zwischenablage fehlgeschlagen",
+    "note": "Notiz",
+    "pastedHere": "Das sieht nach dem Text eines Ziels aus: Schließ dieses und nutze dann „Importieren“.",
+    "reaction": "Reaktion",
+    "removeHit": "Diesen Treffer entfernen",
+    "times": "Anzahl",
+    "total": "Summe"
+  },
+  "deleteAsk": {
+    "detail_one": "Verlässt samt den Loadouts das Team, in dem sie ist. Waffe und Artefakte bleiben in deinem Inventar.",
+    "detail_other": "Verlässt samt den Loadouts die {{count}} Teams, in denen sie ist. Waffe und Artefakte bleiben in deinem Inventar.",
+    "done": "{{name}} gelöscht",
+    "title": "{{name}} löschen?"
+  },
+  "gearTitle": "Ausrüstung",
+  "statsTitle": "Werte",
+  "talents": {
+    "title": "Talente"
+  },
+  "toolbar": {
+    "search": "Figuren suchen"
+  },
+  "unequipArtifacts": "Artefakte ablegen",
+  "unequipArtifactsDone_one": "{{count}} Artefakt abgelegt",
+  "unequipArtifactsDone_other": "{{count}} Artefakte abgelegt",
+  "unequipArtifactsTip": "Legt alle Artefakte dieser Figur ins Inventar, etwa um ein anderes Team auszurüsten. Die Waffe bleibt: Eine Figur hat immer eine.",
+  "bonusStats": {
+    "info": "Für Buffs, die in den Spieldaten fehlen, etwa Essen oder ein Abgrund-Segen: Ihre Werte stehen im <2>Genshin Impact Wiki</2>. Sie zählen auf den Seiten dieser Figur und unter „Team optimieren“."
   },
   "teammateUsing": {
     "weapon": "Truppenmitglied <strong><1></1></strong> benutzt diese Waffe.",

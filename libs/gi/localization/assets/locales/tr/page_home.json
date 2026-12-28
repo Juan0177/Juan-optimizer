@@ -1,0 +1,96 @@
+{
+  "intro": "<strong>En kapsamlı</strong> <3><i>Genshin Impact</i></3> hesaplayıcısı: Juan-optimizer yadigar, silah ve karakter envanterini takip eder; elindekilerle, oynadığın tarza göre en iyi dizilimi oluşturmana yardım eder.",
+  "quickLinksCard": {
+    "title": "Hızlı bağlantılar",
+    "buttons": {
+      "tyGuide": {
+        "title": "Youtube rehber listesi",
+        "tooltip": "Optimize ediciyi kullanmayı öğren"
+      },
+      "scanners": {
+        "title": "Otomatik tarayıcılar",
+        "tooltip": "Yadigarları oyundan otomatik tarayan üçüncü taraf programlar"
+      },
+      "kqm": {
+        "title": "Keqing Mains",
+        "tooltip": "Theorycraft ve rehber topluluğu"
+      },
+      "devDiscord": {
+        "title": "Genshin Dev Discord",
+        "tooltip": "Genshin araçları geliştiricilerinin topluluğu"
+      },
+      "good": {
+        "title": "GOOD belgeleri",
+        "tooltip": "Genshin Open Object Descriptor belgeleri"
+      },
+      "patchNotes": {
+        "title": "Yama notları",
+        "tooltip": "Tüm yama notları"
+      }
+    }
+  },
+  "inventoryCard": {
+    "title": "Envanterin",
+    "loadouts_one": "{{count}} karakter planı",
+    "loadouts_other": "{{count}} karakter planı",
+    "versions_one": "+ {{count}} varyant",
+    "versions_other": "+ {{count}} varyant",
+    "recentTeams": "Son takımlar",
+    "allTeams": "Tüm takımlar"
+  },
+  "vidGuideCard": {
+    "title": "Video rehberler"
+  },
+  "teamCard": {
+    "title": "Ekiple tanış",
+    "jobTitle": {
+      "leadDev": "Baş Geliştirici",
+      "dev": "Geliştirici",
+      "admin": "Yönetici",
+      "mod": "Moderatör",
+      "translator": "Çeviri Yöneticisi",
+      "TC": "TC Temsilcisi"
+    }
+  },
+  "gettingStarted": {
+    "title": "İlk dizilimini hazırla",
+    "subtitle": "Boş bir envanterden optimize edilmiş bir takıma dört adım. Her şey bu tarayıcıda kaydedilir.",
+    "hide": "Gizle",
+    "done": "Tamam",
+    "steps": {
+      "characters": {
+        "title": "Karakterlerini ekle",
+        "description": "Onları UID’nle, taktıkları silah ve yadigarlarla birlikte oyundaki Karakter Galerinden içe aktar. Ya da elle seç.",
+        "action": "Elle ekle",
+        "enka": "Enka’dan içe aktar"
+      },
+      "artifacts": {
+        "title": "Yadigarları ve silahları getir",
+        "description": "Bir yadigar tarayıcısından GOOD dosyası içe aktar veya Yadigarlar sayfasında yadigarları elle ekle.",
+        "action": "Dosya içe aktar",
+        "scanners": "Tarayıcı bul"
+      },
+      "team": {
+        "title": "Takım kur",
+        "description": "Takım güçlendirmeleri, rezonans ve tepkimeler sayılsın diye en fazla dört karakteri bir araya getir.",
+        "action": "Takım oluştur"
+      },
+      "optimize": {
+        "title": "Bir dizilimi optimize et",
+        "description": "En yükseğe çıkarılacak hasar sayısını seç ve optimize edicinin yadigarlarını aramasına izin ver.",
+        "action": "Optimize ediciyi aç"
+      }
+    }
+  },
+  "hero": {
+    "title": "Elindekilerle dizilim planla",
+    "addCharacters": "Karakter ekle",
+    "createTeam": "Takım oluştur",
+    "openTeams": "Takımlarını aç",
+    "importData": "Verileri içe aktar",
+    "openTeam": "Takımı aç"
+  },
+  "recent": {
+    "edited": "Düzenlendi: {{ago}}"
+  }
+}

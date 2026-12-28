@@ -27,7 +27,7 @@
       "charged": {
         "0": "<strong>Charged Attack</strong>",
         "1": "Consumes a certain amount of Stamina to unleash 2 rapid sword strikes.",
-        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Seal of Accord</strong></tooltip>: If an opponent affected by Stormscar is nearby, Keqing will dispel the Stormscar on her target and unleash 1 <strong>Sublime Starslash</strong> against said opponent, dealing <strong>Electro DMG</strong>."
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: If an opponent affected by Thunderbrand is nearby, Keqing will dispel the Thunderbrand on her target and unleash 1 <strong>Sublime Starslash</strong> against said opponent, dealing <strong>Electro DMG</strong>."
       },
       "plunging": {
         "0": "<strong>Plunging Attack</strong>",
@@ -223,7 +223,7 @@
       "0": "Keqing will be considered an <strong>Enlightened: Radiant Yang</strong> character after completing <strong>\"Annals of Enlightenment: Treading the Earth.\"</strong>",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Lightning Stiletto from Keqing's Elemental Skill <strong>Stellar Restoration</strong> also applies <strong>Thunderbrand</strong> for 10s to opponents it hits. When the final strike of her Elemental Burst <strong>Starward Sword</strong> hits an opponent affected by Thunderbrand, she unleashes a <strong>Sublime Starslash</strong> attack against them, dealing <electro>Electro DMG</electro> equal to 280% of her ATK. This DMG is considered Elemental Skill DMG. If the opponent is not affected by Thunderbrand, the final strike applies Thunderbrand to them instead.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Greater Accord</strong></tooltip>: Keqing's Normal and Charged Attacks deal 115% of their original DMG. Her Elemental Skill and Elemental Burst deal 125% of their original DMG."
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Greater Accord</strong></tooltip>: Keqing's Normal and Charged Attacks deal 150% of their original DMG. Her Elemental Skill and Elemental Burst deal 125% of their original DMG."
     }
   },
   "constellation1": {
@@ -233,7 +233,7 @@
     },
     "upgradedDescription": {
       "0": "Recasting the Elemental Skill <strong>Stellar Restoration</strong> while a Lightning Stiletto is present causes Keqing to deal 50% of her ATK as <electro>AoE Electro DMG</electro> at the start point and terminus of her Blink.",
-      "1": "After Keqing applies <strong>Thunderbrand to an opponent</strong>, she gains 15% <electro>Electro DMG Bonus</electro> for 10s."
+      "1": "After Keqing applies <strong>Thunderbrand to an opponent</strong>, she gains 30% <electro>Electro DMG Bonus</electro> for 10s."
     }
   },
   "constellation2": {
@@ -262,7 +262,7 @@
     "upgradedDescription": {
       "0": "Keqing ATK increases by 25% within 10s after she triggers a <electro>Electro-related reaction</electro>.",
       "1": "After an off-field character's attacks hit an opponent affected by <strong>Thunderbrand</strong>, Keqing's Normal and Charged Attack DMG increases by 20% for 10s.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: All Enlightened party members' Elemental Skill and Elemental Burst DMG is increased by 20%."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: All Enlightened party members' Elemental Skill and Elemental Burst DMG is increased by 20% for 10s after an off-field character's attack hits an opponent affected by <strong>Thunderbrand</strong>."
     }
   },
   "constellation5": {
@@ -279,7 +279,7 @@
       "1": "Effects triggered by Normal Attacks, Charged Attacks, Elemental Skills and Elemental Bursts are considered independent entities."
     },
     "upgradedDescription": {
-      "0": "When initiating a Normal Attack, a Charged Attack, Elemental Skill or Elemental Burst, Keqing gains a 6% <electro>Electro DMG Bonus</electro> and 6% CRIT DMG increase for 8s.",
+      "0": "When initiating a Normal Attack, a Charged Attack, Elemental Skill or Elemental Burst, Keqing gains a 6% <electro>Electro DMG Bonus</electro> and 12% CRIT DMG increase for 8s.",
       "1": "Effects triggered by Normal Attacks, Charged Attacks, Elemental Skills and Elemental Bursts are considered independent entities."
     }
   }

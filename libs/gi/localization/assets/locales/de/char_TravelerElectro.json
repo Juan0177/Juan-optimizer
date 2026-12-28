@@ -1,0 +1,21 @@
+{
+  "skill": {
+    "amuletGenAmt": "Zahl der erzeugten Amulette des Überflusses",
+    "absorb": "Nach dem Aufnehmen eines Amuletts des Überflusses",
+    "enerRest": {
+      "none": "Energie pro Amulett",
+      "over35": "Energie pro Amulett (über 35% Energie)",
+      "under35": "Energie pro Amulett (unter 35% Energie)"
+    }
+  },
+  "burst": {
+    "3rd": "SCH des 3. Blitzes",
+    "thunderCd": "Abklingzeit des Blitzes"
+  },
+  "passive2": {
+    "enerRech_": "Zusätzliche Aufladerate durch Amulette des Überflusses"
+  },
+  "c2": {
+    "thunderHit": "Gegner vom <strong>Blitz</strong> getroffen"
+  }
+}

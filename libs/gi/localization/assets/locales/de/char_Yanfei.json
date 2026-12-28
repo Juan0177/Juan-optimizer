@@ -22,12 +22,18 @@
     "sealsConsumed": "Von heftigem Schlag verbrauchte Flammensiegel"
   },
   "passive2": {
-    "key": "Wachsame Argusaugen-SCH"
+    "key": "SCH von „Wachsame Argusaugen“",
+    "probabilisticSuffix": "(KT eingerechnet)"
   },
   "c1": {
     "sealChargedStam_": "Verringerung des Ausdauerverbrauchs heftiger Schläge"
   },
   "c6": {
-    "maxSealInc": "Erhöhung der Höchstzahl an Flammensiegeln"
+    "maxSealInc": "Höhere Höchstzahl an Flammensiegeln"
+  },
+  "enlightened": {
+    "chargedMult": "SCH heftiger Schläge (vom ursprünglichen)",
+    "sealedVerdict": "<strong>Besiegelt</strong> (Höchstzahl an Flammensiegeln erreicht)",
+    "c6CritRatePerSeal": "KT heftiger Schläge pro verbrauchtem Flammensiegel"
   }
 }

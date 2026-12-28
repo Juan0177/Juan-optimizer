@@ -12,6 +12,7 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { simText, useSimText } from '@genshin-optimizer/gi/i18n'
 import HourglassBottomRoundedIcon from '@mui/icons-material/HourglassBottomRounded'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import TimelineRoundedIcon from '@mui/icons-material/TimelineRounded'
@@ -36,6 +37,7 @@ import {
   frameRow,
   line,
 } from './FrameLayout'
+import type { HitLabel } from './hitLabel'
 import { laneColor } from './laneColors'
 import { MemberAvatar } from './MemberAvatar'
 import { AnimatedNumber } from './motion'
@@ -56,7 +58,9 @@ export function FrameSteps({
   onWrite,
   onCharacter,
   energy,
+  hitLabel,
 }: {
+  hitLabel: HitLabel
   rotation: ParsedRotation
   sim: SimulationResult
   timing: RotationTimingSettings
@@ -71,6 +75,7 @@ export function FrameSteps({
   energy?: boolean
 }) {
   const { t } = useTranslation('page_team')
+  const simText = useSimText()
   const { gender } = useDBMeta()
   const flat = flatActions(rotation)
   const opener = openerActions(rotation)
@@ -272,7 +277,7 @@ export function FrameSteps({
     const edited = idx !== undefined && idx in overrides
     const title = a.energySkill
       ? t('teamOpt.frames.extraSkill', 'Skill for Energy')
-      : (variant?.label ??
+      : ((variant?.label && simText(variant.label)) ??
         (action
           ? actionName(t, action)
           : a.text === 'Entry'
@@ -327,7 +332,7 @@ export function FrameSteps({
             .join(' · ')}
           sub={[
             name(a.characterKey),
-            variant?.mode,
+            variant?.mode && simText(variant.mode),
             t('teamOpt.frames.startsAt', {
               defaultValue: 'Starts at {{n}} f',
               n: a.start - from,
@@ -358,6 +363,7 @@ export function FrameSteps({
         )}
         {profile && (
           <FrameFacts
+            hitLabel={hitLabel}
             member={a.characterKey}
             profile={profile}
             frames={characterEdit?.frames ?? profile.trace.frames}
@@ -731,7 +737,7 @@ export function FrameSteps({
                   </summary>
                   {notes.map((n) => (
                     <Box key={n} sx={{ mt: 0.75 }}>
-                      {n}
+                      {simText(n)}
                     </Box>
                   ))}
                   <Button size="small" onClick={onWrite}>
@@ -768,7 +774,7 @@ function waitReason(
       'WK walks for 1 frame by default and restarts the string at N1. Write WK12f to walk for 12 frames.'
     )
   return [
-    step.during,
+    step.during && simText(step.during),
     t(
       'teamOpt.frames.idleWait',
       'W1 waits for 60 frames and keeps the normal string. The next action still has to wait for the previous animation to allow it.'

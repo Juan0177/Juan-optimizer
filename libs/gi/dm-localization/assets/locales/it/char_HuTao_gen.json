@@ -134,7 +134,7 @@
     },
     "upgradedDescription": {
       "0": "Quando termina uno stato <strong>Paramita Papilio</strong> attivato dalla sua abilità elementale <strong>Guida all'aldilà</strong>, il tasso di CRIT di tutti gli altri membri del gruppo aumenta di un 12% per 8 s.",
-      "1": "Tutti i membri Illuminati del gruppo ottengono inoltre l'effetto di cui sopra mentre <strong>Paramita Papilio</strong> è attivo."
+      "1": "Tutti i membri del gruppo con attributo Illuminazione ottengono inoltre l'effetto di cui sopra mentre <strong>Paramita Papilio</strong> è attivo."
     }
   },
   "passive2": {
@@ -156,9 +156,9 @@
   "lockedPassive": {
     "name": "Illuminazione: Fioritura diffusa",
     "description": {
-      "0": "Hu Tao viene considerata un personaggio con attributo <strong>Illuminato: Yang</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Osservare le farfalle\"</strong>.",
+      "0": "Hu Tao viene considerata un personaggio con attributo <strong>Illuminazione: Yang</strong> dopo aver completato <strong>\"Annali dell'Illuminazione: Osservare le farfalle\"</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: mentre la <strong>Paramita Papilio</strong> applicata dall'abilità elementale <strong>Guida all'aldilà</strong> è attiva, gli attacchi normali e gli attacchi caricati di Hu Tao infliggono rispettivamente un 175% e un 110% dei DAN originali.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: mentre la <strong>Paramita Papilio</strong> applicata dall'abilità elementale <strong>Guida all'aldilà</strong> è attiva, gli attacchi normali e gli attacchi caricati di Hu Tao infliggono rispettivamente un 150% e un 105% dei DAN originali.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: i DAN da CRIT di Hu Tao aumentano di un 40%."
     }
   },
@@ -169,7 +169,7 @@
     },
     "upgradedDescription": {
       "0": "Durante lo stato di <strong>Paramita Papilio</strong> applicato dall'abilità elementale <strong>Guida all'aldilà</strong>, gli attacchi caricati di Hu Tao non consumano vigore.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando <strong>Paramita Papilio</strong> è attivo, i DAN inflitti dagli attacchi normali e dagli attacchi caricati di Hu Tao aumentano di un 33%. Inoltre, Hu Tao ottiene 1 accumulo di <strong>Umbra Papilionis</strong> dopo ogni attacco normale. Quando usa un attacco caricato, consuma tutti gli accumuli di <strong>Umbra Papilionis</strong>. Ogni accumulo consumato fa sì che questo attacco caricato infligga DAN aggiuntivi pari a un 30% dell'ATT di Hu Tao. Se consuma 4 accumuli di <strong>Umbra Papilionis</strong>, i DAN di questa iterazione dell'attacco caricato aumentano inoltre di un 380% dell'ATT di Hu Tao. Massimo 4 accumuli. Dopo aver eseguito 3 attacchi caricati durante una singola iterazione di <strong>Paramita Papilio</strong>, Hu Tao non ottiene più accumuli di <strong>Umbra Papilionis</strong>."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: quando <strong>Paramita Papilio</strong> è attivo, i DAN inflitti dagli attacchi normali e dagli attacchi caricati di Hu Tao aumentano di un 20%. Inoltre, Hu Tao ottiene 1 accumulo di <strong>Umbra Papilionis</strong> dopo ogni attacco normale. Quando usa un attacco caricato, consuma tutti gli accumuli di <strong>Umbra Papilionis</strong>. Ogni accumulo consumato fa sì che questo attacco caricato infligga DAN aggiuntivi pari a un 30% dell'ATT di Hu Tao. Se consuma 3 accumuli di <strong>Umbra Papilionis</strong>, i DAN di questa iterazione dell'attacco caricato aumentano inoltre di un 310% dell'ATT di Hu Tao. Massimo 3 accumuli. Dopo aver eseguito 3 attacchi caricati durante una singola iterazione di <strong>Paramita Papilio</strong>, Hu Tao non ottiene più accumuli di <strong>Umbra Papilionis</strong>."
     }
   },
   "constellation2": {

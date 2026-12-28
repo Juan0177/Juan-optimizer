@@ -1,26 +1,31 @@
 {
-  "intro": "<0>¿Qué es Juan-optimizer?</0><1>Juan-optimizer es una página web de código libre hecha por fans del juego RPG de acción gacha <1><strong>Genshin Impact</strong></1>. Está principalmente dirigido a ayudar a los jugadores con un aspecto complejo del juego: la Optimización de Artefactos. Ya que los artefactos son elementos altamente aleatorizados que contribuyen directamente a cómo de efectivos son tus personajes en el juego, Juan-optimizer tratará de encontrar los mejores artefactos para tus personajes basado en tu inventario de artefactos actual.</1><2>Juan-optimizer puede realizar un seguimiento de tus artefactos, permitiendo filtrar/comparar artefactos con más facilidad, sirviendo como herramienta para ayudar a los usuarios a encontrar buenos artefactos en su inventario para subir de nivel, y malos artefactos para usar como relleno.</2><3>Como Juan-optimizer puede replicar las estadísticas exactas de cualquier personaje, junto con los cálculos de todas sus cifras de daño hasta un 1% de precisión, también puede servir como calculadora de Daño, y como herramienta para teorizar.</3>",
+  "intro": "La calculadora <strong>definitiva</strong> de <3><i>Genshin Impact</i></3>: Juan-optimizer lleva la cuenta de tu inventario de artefactos, armas y personajes, y te ayuda a crear la mejor build según cómo juegas y con lo que tienes.",
   "quickLinksCard": {
-    "title": "Enlaces Rápidos",
+    "title": "Enlaces rápidos",
     "buttons": {
       "tyGuide": {
-        "title": "Lista de Reproducción de Guías de Youtube",
-        "tooltip": "Aprende a usar el Optimizador de Genshin"
+        "title": "Lista de guías en YouTube",
+        "tooltip": "Aprende a usar el optimizador"
       },
       "scanners": {
-        "title": "Escáneres Automáticos",
+        "title": "Escáneres automáticos",
         "tooltip": "Programas de terceros que escanean automáticamente artefactos del juego"
       },
       "kqm": {
-        "title": "KeqingMains"
+        "title": "Keqing Mains",
+        "tooltip": "Comunidad de theorycraft y guías"
       },
       "devDiscord": {
-        "title": "Discord de Desarrollo de Genshin",
+        "title": "Discord de desarrollo de Genshin",
         "tooltip": "Comunidad de desarrolladores de herramientas de Genshin"
       },
       "good": {
-        "title": "BUENA Documentación",
-        "tooltip": "Documentación del Descriptor de Objetos Abiertos de Genshin"
+        "title": "Documentación de GOOD",
+        "tooltip": "Documentación de Genshin Open Object Descriptor"
+      },
+      "patchNotes": {
+        "title": "Notas de la versión",
+        "tooltip": "Todas las notas de versiones"
       }
     }
   },
@@ -28,18 +33,25 @@
     "title": "Tu inventario",
     "loadouts_one": "{{count}} loadout de personaje",
     "loadouts_other": "{{count}} loadouts de personajes",
+    "loadouts_many": "{{count}} loadouts de personajes",
+    "versions_one": "+ {{count}} variante",
+    "versions_other": "+ {{count}} variantes",
+    "versions_many": "+ {{count}} variantes",
     "recentTeams": "Equipos recientes",
     "allTeams": "Todos los equipos"
   },
   "vidGuideCard": {
-    "title": "Guías de Video"
+    "title": "Guías en vídeo"
   },
   "teamCard": {
-    "title": "Conoce al Equipo",
+    "title": "Conoce al equipo",
     "jobTitle": {
-      "leadDev": "Desarrollador Principal",
+      "leadDev": "Desarrollador principal",
       "dev": "Desarrollador",
-      "mod": "Moderador"
+      "admin": "Administración",
+      "mod": "Moderador",
+      "translator": "Gestión de traducciones",
+      "TC": "Corresponsal de TC"
     }
   },
   "gettingStarted": {
@@ -50,7 +62,7 @@
     "steps": {
       "characters": {
         "title": "Añade tus personajes",
-        "description": "Impórtalos desde la vitrina de personajes de tu perfil del juego con tu UID, con las armas y artefactos que llevan. O elígelos a mano.",
+        "description": "Impórtalos con tu UID desde tu Exhibición de personajes del juego, con las armas y artefactos que llevan. O elígelos a mano.",
         "action": "Añadir a mano",
         "enka": "Importar desde Enka"
       },
@@ -62,7 +74,7 @@
       },
       "team": {
         "title": "Forma un equipo",
-        "description": "Junta hasta cuatro personajes para que se cuenten los buffs del equipo, la resonancia y las reacciones.",
+        "description": "Junta hasta cuatro personajes para que se cuenten los buffs de equipo, la resonancia y las reacciones.",
         "action": "Crear un equipo"
       },
       "optimize": {
@@ -77,6 +89,10 @@
     "addCharacters": "Añadir personajes",
     "createTeam": "Crear un equipo",
     "openTeams": "Abrir tus equipos",
-    "importData": "Importar datos"
+    "importData": "Importar datos",
+    "openTeam": "Abrir equipo"
+  },
+  "recent": {
+    "edited": "Editado {{ago}}"
   }
 }

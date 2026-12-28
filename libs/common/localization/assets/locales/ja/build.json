@@ -1,0 +1,64 @@
+{
+  "buildCard": {
+    "source": "元：{{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "装備中の複製",
+      "nameTc": "装備中のビルド - コピー"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "{{name}}の複製",
+      "nameTc": "{{name}} - コピー"
+    },
+    "edit": {
+      "label": "ビルド名",
+      "desc": "ビルドの説明"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "{{name}}の複製"
+    }
+  },
+  "equipBuildModal": {
+    "label": "ビルド名",
+    "newName": "{{currentName}}の複製",
+    "cancel": "キャンセル",
+    "equip": "装備",
+    "done": "装備中",
+    "after": "変更後",
+    "change": "このビルドを変更",
+    "changed": "「{{name}}」を変更しました",
+    "keepCopy": "このビルドの現在のコピーを残す",
+    "now": "現在",
+    "saveCurrent": "先に現在の装備をビルドとして保存",
+    "savedOnly": "この保存済みビルドだけが変わります：キャラクター間で聖遺物は移動しません。",
+    "takenFrom": "装備を外す相手",
+    "takenSwap": "入れ替わりの聖遺物が渡されます。なければ空きになります。",
+    "titleBuild": "「{{name}}」を変更",
+    "titleCharacter": "<2></2>に装備"
+  },
+  "compareBtn": {
+    "compare": "比較",
+    "equipped": "装備中",
+    "crrBadge": "現在"
+  },
+  "buildDisplay": {
+    "equipped": "装備中"
+  },
+  "delete": {
+    "asActive": "使用中",
+    "asCompare": "比較対象",
+    "asPrevious": "セオリークラフトからの戻りリンク",
+    "cancel": "キャンセル",
+    "confirm": "削除",
+    "done": "「{{name}}」を削除しました",
+    "doneTeams_other": "{{count}}チームが「装備中」に戻りました",
+    "title": "「{{name}}」を削除しますか？",
+    "unused": "使用中のチームはありません。",
+    "used_other": "{{count}}チームで使用中です。どのチームも装備中のビルドに戻ります。"
+  }
+}

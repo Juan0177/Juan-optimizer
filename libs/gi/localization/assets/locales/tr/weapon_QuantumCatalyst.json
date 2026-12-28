@@ -1,0 +1,12 @@
+{
+  "name": "Kuantum Kedi-lizör",
+  "description": "Bu gelişmiş Katalizör silahı, Kuantum Mekaniğinin gizemli gücüyle doludur. Parlayan yeşil gözleri, Elektrik enerjisiyle titreşen kuyruğu ve kulaklarının arasında ara sıra çakan kıvılcımla meraklı bir kediyi andırır.",
+  "passiveName": "Miyav Miyomentumu",
+  "passiveDescription": {
+    "0": "Enerji Yüklemesini <cryo>%18</cryo> artırır. Normal ve Yüklü Saldırı Hasarını Element Ustalığının <cryo>%6</cryo> kadarı artırır. <electro>Elektrik ile ilgili bir Element Tepkimesi</electro> tetiklendiğinde 12 saniyeliğine <cryo>10</cryo> Element Ustalığı kazanılır. Bu etki en fazla 5 kademe birikebilir ve her kademenin süresi ayrı sayılır.",
+    "1": "Enerji Yüklemesini <cryo>%22.5</cryo> artırır. Normal ve Yüklü Saldırı Hasarını Element Ustalığının <cryo>%7.5</cryo> kadarı artırır. <electro>Elektrik ile ilgili bir Element Tepkimesi</electro> tetiklendiğinde 12 saniyeliğine <cryo>12</cryo> Element Ustalığı kazanılır. Bu etki en fazla 5 kademe birikebilir ve her kademenin süresi ayrı sayılır.",
+    "2": "Enerji Yüklemesini <cryo>%27</cryo> artırır. Normal ve Yüklü Saldırı Hasarını Element Ustalığının <cryo>%9</cryo> kadarı artırır. <electro>Elektrik ile ilgili bir Element Tepkimesi</electro> tetiklendiğinde 12 saniyeliğine <cryo>14</cryo> Element Ustalığı kazanılır. Bu etki en fazla 5 kademe birikebilir ve her kademenin süresi ayrı sayılır.",
+    "3": "Enerji Yüklemesini <cryo>%31.5</cryo> artırır. Normal ve Yüklü Saldırı Hasarını Element Ustalığının <cryo>%10.5</cryo> kadarı artırır. <electro>Elektrik ile ilgili bir Element Tepkimesi</electro> tetiklendiğinde 12 saniyeliğine <cryo>16</cryo> Element Ustalığı kazanılır. Bu etki en fazla 5 kademe birikebilir ve her kademenin süresi ayrı sayılır.",
+    "4": "Enerji Yüklemesini <cryo>%36</cryo> artırır. Normal ve Yüklü Saldırı Hasarını Element Ustalığının <cryo>%12</cryo> kadarı artırır. <electro>Elektrik ile ilgili bir Element Tepkimesi</electro> tetiklendiğinde 12 saniyeliğine <cryo>18</cryo> Element Ustalığı kazanılır. Bu etki en fazla 5 kademe birikebilir ve her kademenin süresi ayrı sayılır."
+  }
+}

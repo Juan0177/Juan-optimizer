@@ -1,6 +1,6 @@
 {
-  "p1Cond": "After firing a <strong>Wreath Arrow</strong>",
-  "c4ReactCond": "After <strong>Tanglevine Shaft</strong> triggers a <dendro>Dendro-based</dendro> reaction",
-  "c6DmgKey": "Additional Clusterbloom Arrow DMG",
-  "c6WreathRed": "<strong>Wreath Arrow</strong> charge time decrease"
+  "p1Cond": "發射<strong>花筥箭</strong>後",
+  "c4ReactCond": "<strong>纏藤箭</strong>觸發反應後",
+  "c6DmgKey": "額外藏蘊花矢傷害",
+  "c6WreathRed": "<strong>花筥箭</strong>蓄力時間縮短"
 }

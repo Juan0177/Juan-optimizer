@@ -1,3 +1,8 @@
 {
-  "c4": "Cuando el rayo de un <strong>Cerezo Kitsune</strong> golpea a enemigos"
+  "c4": "Enemigo golpeado por el rayo de un <strong>cerezo kitsune</strong>",
+  "c6": "DEF ignorada por el cerezo kitsune",
+  "c2Cond": "Nivel del cerezo kitsune",
+  "a1Dmg": "Daño del rayo",
+  "a1StellarDmg": "Daño de Superconductor Estelar del rayo",
+  "lockStellarDmg": "Daño de Superconductor Estelar adicional"
 }

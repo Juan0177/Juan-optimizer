@@ -163,14 +163,15 @@ async function run(
   onStep?: (step: TeamOptStep) => void,
   {
     prepare,
+    team: { database, teamId } = setup(noblesseOn, gladiatorsOn),
     ...request
   }: {
     prepare?: (database: ArtCharDatabase) => void
+    team?: ReturnType<typeof setup>
     solve?: TeamOptSolver
     isCancelled?: () => boolean
   } = {}
 ) {
-  const { database, teamId } = setup(noblesseOn, gladiatorsOn)
   prepare?.(database)
   const result = (await optimizeAndCheck({
     database,
@@ -274,9 +275,10 @@ describe('two members trading the sets they wear', () => {
   }, 120_000)
 
   it('proves nothing again in a second run of the same team, until a piece changes', async () => {
+    const team = setup(ayaka, shenhe)
     const proofsOf = async (prepare?: (database: ArtCharDatabase) => void) => {
       vi.mocked(proof.provenBest).mockClear()
-      const { result } = await run(ayaka, shenhe, undefined, { prepare })
+      const { result } = await run(ayaka, shenhe, undefined, { prepare, team })
       return { result, proofs: vi.mocked(proof.provenBest).mock.calls.length }
     }
     const first = await proofsOf()

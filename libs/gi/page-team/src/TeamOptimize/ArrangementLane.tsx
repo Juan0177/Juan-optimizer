@@ -2,36 +2,307 @@ import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import PauseRoundedIcon from '@mui/icons-material/PauseRounded'
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded'
 import { alpha, Box, ButtonBase, Tooltip } from '@mui/material'
-import type { ReactNode } from 'react'
+import type { Theme } from '@mui/material/styles'
+import type { CSSProperties, ReactNode } from 'react'
 import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Tap } from './arrangementModel'
 import { secondTap } from './arrangementModel'
+import { SharedTipsContext } from './sharedTips'
 import { focusSx, numSx, quickSx, tokens } from './ui'
 
 /** The strip naming a region (an action, a wait, the hits off the field) */
 export const HEADER = 14
 
-/**
- * A region's name kept in view while the strip is scrolled past its start (`--view-left` and
- * `--plot-w`, the strip's, set on the timeline as it scrolls): its padding, from where it sits
- */
-const followView = (left: string) => {
+/** Where a region sits, and how far along that is (its name follows the view: `--at`) */
+const placed = (left: string, width: string) => {
   const fraction = left.endsWith('%')
     ? Number.parseFloat(left) / 100
     : Number.NaN
-  return Number.isFinite(fraction)
-    ? `calc(4px + max(0px, var(--view-left, 0px) - var(--plot-w, 0px) * ${fraction}))`
-    : '4px'
+  return {
+    left,
+    width,
+    ...(Number.isFinite(fraction) && { '--at': fraction }),
+  } as CSSProperties
+}
+const classes = (...names: (string | false | undefined)[]) =>
+  names.filter(Boolean).join(' ')
+
+/** A member's colour for its lane's regions (`timelineSx`), on the lane */
+export const laneVars = (theme: Theme, color: string) =>
+  ({
+    '--lane': color,
+    '--lane-ink': theme.palette.getContrastText(color),
+    '--lane-05': alpha(color, 0.05),
+    '--lane-08': alpha(color, 0.08),
+    '--lane-15': alpha(color, 0.15),
+    '--lane-22': alpha(color, 0.22),
+    '--lane-24': alpha(color, 0.24),
+    '--lane-30': alpha(color, 0.3),
+    '--lane-50': alpha(color, 0.5),
+    '--lane-55': alpha(color, 0.55),
+    '--lane-85': alpha(color, 0.85),
+  }) as CSSProperties
+
+/**
+ * The look of everything there are many of on a timeline, on what holds them: plain elements with a
+ * class, only their place and colour their own. A styled component for each (a few hundred, drawn
+ * again with every rotation used) kept the page busy far longer than the rest of it.
+ */
+export const timelineSx = (theme: Theme) => {
+  const ink = theme.palette.text.primary
+  const faint = theme.palette.text.secondary
+  const radius = +theme.shape.borderRadius
+  const strip = {
+    height: HEADER,
+    // (kept in view while the strip is scrolled past its start: `--view-left` and `--plot-w`, the
+    // strip's, set as it scrolls)
+    paddingLeft:
+      'calc(4px + max(0px, var(--view-left, 0px) - var(--plot-w, 0px) * var(--at, 1)))',
+    paddingRight: '4px',
+    overflow: 'hidden',
+    whiteSpace: 'nowrap',
+    lineHeight: `${HEADER}px`,
+  } as const
+  const box = { position: 'absolute', top: 4, bottom: 4 } as const
+  const drawing = {
+    position: 'absolute',
+    left: 0,
+    top: HEADER,
+    width: '100%',
+    height: `calc(100% - ${HEADER}px)`,
+    overflow: 'visible',
+    pointerEvents: 'none',
+  } as const
+  return {
+    '& .tl-second': {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      width: '1px',
+      backgroundColor: alpha(ink, 0.05),
+    },
+    '& .tl-wave': drawing,
+    '& .tl-wave circle': { stroke: theme.palette.contentDark.main },
+    '& .tl-caret': {
+      position: 'absolute',
+      bottom: 1,
+      width: 6,
+      height: 5,
+      marginLeft: '-3px',
+      clipPath: 'polygon(50% 0, 100% 100%, 0 100%)',
+    },
+    '& .tl-region': {
+      ...box,
+      borderRadius: '4px',
+      overflow: 'hidden',
+      containerType: 'inline-size',
+      containerName: 'region',
+      backgroundColor: 'var(--lane-15)',
+      boxShadow: 'inset 0 0 0 1px var(--lane-50)',
+      zIndex: 1,
+      '&.is-muted': {
+        backgroundColor: 'var(--lane-08)',
+        boxShadow: 'inset 0 0 0 1px var(--lane-30)',
+      },
+      '&.is-strong': { backgroundColor: 'var(--lane-24)' },
+      '&.is-edited': {
+        boxShadow: `inset 0 0 0 2px ${theme.palette.primary.main}`,
+      },
+      '&.is-selected': {
+        boxShadow: `0 0 0 2px ${theme.palette.background.default}, 0 0 0 4px ${theme.palette.primary.main}`,
+        zIndex: 2,
+      },
+    },
+    '& .tl-strip': {
+      ...strip,
+      position: 'absolute',
+      inset: '0 0 auto 0',
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'flex-start',
+      gap: '6px',
+      margin: 0,
+      paddingTop: 0,
+      paddingBottom: 0,
+      border: 0,
+      borderRadius: 0,
+      outline: 0,
+      boxSizing: 'border-box',
+      appearance: 'none',
+      cursor: 'pointer',
+      userSelect: 'none',
+      WebkitTapHighlightColor: 'transparent',
+      fontSize: 10.5,
+      fontWeight: 700,
+      color: 'var(--lane-ink)',
+      backgroundColor: 'var(--lane-55)',
+      containerType: 'inline-size',
+      ...quickSx,
+      '&[data-opens]': { backgroundColor: 'var(--lane-85)' },
+      '&:focus-visible': focusSx['&.Mui-focusVisible, &:focus-visible'],
+      '@container region (max-width: 26px)': {
+        paddingLeft: 0,
+        paddingRight: 0,
+        justifyContent: 'center',
+        fontSize: 9,
+        letterSpacing: '-0.04em',
+      },
+    },
+    '& .is-muted > .tl-strip': {
+      color: faint,
+      backgroundColor: 'var(--lane-22)',
+    },
+    '& .tl-region > .tl-strip[data-opens]:hover': {
+      backgroundColor: 'var(--lane)',
+    },
+    '& .tl-label': {
+      minWidth: 0,
+      overflow: 'hidden',
+      fontFamily: 'ui-monospace, monospace',
+      '@container (max-width: 3px)': { visibility: 'hidden' },
+    },
+    '& .tl-full': { '@container (max-width: 40px)': { display: 'none' } },
+    '& .tl-short': {
+      display: 'none',
+      '@container (max-width: 40px)': { display: 'inline' },
+    },
+    '& .tl-name': {
+      minWidth: 0,
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      fontWeight: 600,
+      opacity: 0.85,
+      '@container (max-width: 150px)': { display: 'none' },
+    },
+    '& .tl-aside': {
+      marginLeft: 'auto',
+      flexShrink: 0,
+      fontWeight: 600,
+      opacity: 0.8,
+      ...numSx,
+      '@container (max-width: 72px)': { display: 'none' },
+    },
+    '& .tl-wait': {
+      ...box,
+      minWidth: 3,
+      borderRadius: '4px',
+      overflow: 'hidden',
+      backgroundColor: alpha(faint, 0.05),
+      boxShadow: `inset 0 0 0 1px ${alpha(faint, 0.35)}`,
+      zIndex: 1,
+      '&.is-energy': {
+        backgroundColor: 'var(--lane-05)',
+        boxShadow: 'inset 0 0 0 1px var(--lane-55)',
+      },
+    },
+    '& .tl-wait-strip': {
+      ...strip,
+      display: 'flex',
+      alignItems: 'center',
+      gap: '3px',
+      fontSize: 10,
+      fontWeight: 700,
+      color: faint,
+      backgroundImage: `repeating-linear-gradient(135deg, ${alpha(faint, 0.2)} 0 4px, transparent 4px 8px)`,
+      ...numSx,
+      '& svg': { fontSize: 11, flexShrink: 0 },
+    },
+    '& .is-energy > .tl-wait-strip': {
+      color: 'var(--lane)',
+      backgroundImage:
+        'repeating-linear-gradient(135deg, var(--lane-30) 0 4px, transparent 4px 8px)',
+    },
+    '& .tl-idle': { ...box, overflow: 'hidden', pointerEvents: 'none' },
+    '& .tl-idle-names': {
+      ...strip,
+      textOverflow: 'ellipsis',
+      fontSize: 10,
+      fontWeight: 500,
+      color: faint,
+      opacity: 0.6,
+    },
+    '& .tl-swap': {
+      position: 'absolute',
+      top: 4,
+      display: 'flex',
+      justifyContent: 'flex-end',
+      overflow: 'hidden',
+      borderRadius: `${radius}px`,
+      color: faint,
+      background: alpha(ink, 0.14),
+      boxShadow: `inset 0 0 0 1px ${alpha(ink, 0.18)}`,
+      zIndex: 1,
+      // (the wait for the swap cooldown, hatched, then the swap itself)
+      '&.is-waited': {
+        background: `linear-gradient(90deg, transparent 0 var(--waited), ${alpha(ink, 0.14)} var(--waited)), repeating-linear-gradient(135deg, ${alpha(ink, 0.12)} 0 4px, transparent 4px 8px)`,
+      },
+      // (the icon, centred on the swap itself; hidden when it would not fit)
+      '& > span': {
+        width: 'calc(100% - var(--waited))',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        containerType: 'inline-size',
+      },
+      '& svg': {
+        fontSize: 10,
+        '@container (max-width: 11px)': { display: 'none' },
+      },
+    },
+    // Energy reaching a gauge: a dot (particles), or a diamond (flat, from a weapon, set or kit)
+    '& .tl-energy': {
+      position: 'absolute',
+      borderRadius: '50%',
+      backgroundColor: theme.palette.contentDark.main,
+      boxShadow: `inset 0 0 0 1px var(--of), 0 0 0 1px ${theme.palette.contentDark.main}`,
+      zIndex: 1,
+      '&.is-caught': {
+        backgroundColor: 'var(--of)',
+        boxShadow: `0 0 0 1.5px ${theme.palette.contentDark.main}`,
+      },
+      '&.is-flat': {
+        borderRadius: '1px',
+        transform: 'rotate(45deg)',
+      },
+      '&.is-skipped': {
+        width: 6,
+        height: 6,
+        margin: '-3px',
+        border: '1px dashed var(--of)',
+        boxShadow: 'none',
+        opacity: 0.8,
+      },
+    },
+    '& .tl-cast': {
+      position: 'absolute',
+      width: 10,
+      marginLeft: '-5px',
+      zIndex: 1,
+      '& > span': {
+        position: 'absolute',
+        right: 7,
+        top: 1,
+        padding: '0 3px',
+        borderRadius: `${0.75 * radius}px`,
+        fontSize: 9.5,
+        fontWeight: 700,
+        lineHeight: '13px',
+        whiteSpace: 'nowrap',
+        ...numSx,
+        color: faint,
+        backgroundColor: alpha(theme.palette.contentDark.main, 0.85),
+      },
+      '&.is-short > span': { color: theme.palette.error.main },
+    },
+  }
 }
 
 export type TimelineGroup = 'team' | 'buffs'
@@ -112,41 +383,6 @@ export const coarse = '@media (pointer: coarse)'
 export const touchScreen = () =>
   typeof window !== 'undefined' &&
   !!window.matchMedia?.('(hover: none)').matches
-
-// (the tooltip a tap opened: the next tap closes it)
-let closeTapTip: (() => void) | undefined
-/**
- * A tooltip a tap opens for a moment on a touch screen, where there is no hover (and a press and
- * hold is not found); a mouse keeps its hover
- */
-export function useTapTip(ms = 2600) {
-  const [touch] = useState(touchScreen)
-  const [open, setOpen] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout>>()
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const show = useCallback(() => {
-    closeTapTip?.()
-    const close = () => {
-      clearTimeout(timer.current)
-      setOpen(false)
-    }
-    closeTapTip = close
-    setOpen(true)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(close, ms)
-  }, [ms])
-  if (!touch) return { tip: {}, show: undefined }
-  return {
-    tip: {
-      open,
-      onClose: () => setOpen(false),
-      disableHoverListener: true,
-      disableFocusListener: true,
-      disableTouchListener: true,
-    },
-    show,
-  }
-}
 
 const controlSx = {
   minHeight: 26,
@@ -251,20 +487,11 @@ export function Waveform({
   const at = (frame: number) => ((frame - start) / length) * 1000
   return (
     <>
-      <Box
-        component="svg"
+      <svg
+        className="tl-wave"
         viewBox="0 0 1000 100"
         preserveAspectRatio="none"
         aria-hidden
-        sx={{
-          position: 'absolute',
-          left: 0,
-          top: HEADER,
-          width: '100%',
-          height: `calc(100% - ${HEADER}px)`,
-          overflow: 'visible',
-          pointerEvents: 'none',
-        }}
       >
         <line
           x1="0"
@@ -294,23 +521,10 @@ export function Waveform({
             />
           )
         })}
-      </Box>
+      </svg>
       {/* (its own drawing, not stretched: the beads stay round) */}
       {marks.some((m) => m[2]) && (
-        <Box
-          component="svg"
-          aria-hidden
-          sx={(theme) => ({
-            position: 'absolute',
-            left: 0,
-            top: HEADER,
-            width: '100%',
-            height: `calc(100% - ${HEADER}px)`,
-            overflow: 'visible',
-            pointerEvents: 'none',
-            '& circle': { stroke: theme.palette.contentDark.main },
-          })}
-        >
+        <svg className="tl-wave" aria-hidden>
           {marks.map(
             ([frame, , applied, , ring]) =>
               applied && (
@@ -325,39 +539,23 @@ export function Waveform({
                 />
               )
           )}
-        </Box>
+        </svg>
       )}
       {/* (its own drawing too: the carets keep their shape) */}
       {!!glyphs?.length && (
-        <Box
-          aria-hidden
-          sx={{
-            position: 'absolute',
-            left: 0,
-            top: HEADER,
-            width: '100%',
-            height: `calc(100% - ${HEADER}px)`,
-            pointerEvents: 'none',
-          }}
-        >
+        <div className="tl-wave" aria-hidden>
           {glyphs.map((g) => (
-            <Box
+            <span
               key={`${g.frame}-${g.key}`}
-              component="span"
-              sx={{
-                position: 'absolute',
+              className="tl-caret"
+              style={{
                 left: `${at(g.frame) / 10}%`,
-                bottom: 1,
-                width: 6,
-                height: 5,
-                ml: '-3px',
-                bgcolor: g.color,
+                backgroundColor: g.color,
                 opacity: g.opacity,
-                clipPath: 'polygon(50% 0, 100% 100%, 0 100%)',
               }}
             />
           ))}
-        </Box>
+        </div>
       )}
     </>
   )
@@ -371,7 +569,6 @@ export function Waveform({
 export function Region({
   left,
   width,
-  color,
   label,
   short,
   name,
@@ -389,7 +586,6 @@ export function Region({
 }: {
   left: string
   width: string
-  color: string
   label: ReactNode
   /** The label where the region is narrow (its text without the brackets) */
   short?: ReactNode
@@ -404,128 +600,57 @@ export function Region({
   edited: boolean
   /** A written wait or a state the member is in, not an action: its strip tinted, not solid */
   muted?: boolean
-  tooltip: ReactNode
+  tooltip: () => ReactNode
   ariaLabel: string
   onPick: () => void
   onOpen: () => void
   children?: ReactNode
 }) {
   const tap = useContext(TapContext)
-  const tapTip = useTapTip()
+  const tips = useContext(SharedTipsContext)
   return (
-    <Box
-      sx={(theme) => ({
-        position: 'absolute',
-        top: 4,
-        bottom: 4,
-        left,
-        width,
-        borderRadius: '4px',
-        overflow: 'hidden',
-        containerType: 'inline-size',
-        containerName: 'region',
-        bgcolor: alpha(color, strong ? 0.24 : muted ? 0.08 : 0.15),
-        boxShadow: selected
-          ? `0 0 0 2px ${theme.palette.background.default}, 0 0 0 4px ${theme.palette.primary.main}`
-          : edited
-            ? `inset 0 0 0 2px ${theme.palette.primary.main}`
-            : `inset 0 0 0 1px ${alpha(color, muted ? 0.3 : 0.5)}`,
-        zIndex: selected ? 2 : 1,
-      })}
+    <div
+      className={classes(
+        'tl-region',
+        strong && 'is-strong',
+        muted && 'is-muted',
+        edited && 'is-edited',
+        selected && 'is-selected'
+      )}
+      style={placed(left, width)}
     >
-      <Tooltip arrow disableInteractive title={tooltip} {...tapTip.tip}>
-        <ButtonBase
-          aria-disabled={!pressable}
-          disableRipple
-          aria-label={ariaLabel}
-          aria-pressed={selected}
-          data-opens={pressable || undefined}
-          onClick={(e) => {
-            if (pressable && tap?.second(e)) return onOpen()
-            onPick()
-            tapTip.show?.()
-          }}
-          onDoubleClick={() => {
-            if (pressable && !tap?.touch()) onOpen()
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== 'Enter' || !pressable) return
-            e.preventDefault()
-            e.stopPropagation()
-            onOpen()
-          }}
-          sx={(theme) => ({
-            position: 'absolute',
-            inset: '0 0 auto 0',
-            height: HEADER,
-            px: 0.5,
-            pl: followView(left),
-            gap: 0.75,
-            justifyContent: 'flex-start',
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            fontSize: 10.5,
-            fontWeight: 700,
-            lineHeight: `${HEADER}px`,
-            color: muted
-              ? 'text.secondary'
-              : theme.palette.getContrastText(color),
-            bgcolor: alpha(color, muted ? 0.22 : pressable ? 0.85 : 0.55),
-            containerType: 'inline-size',
-            ...quickSx,
-            ...focusSx,
-            '&:hover': pressable ? { bgcolor: color } : {},
-            '& .region-label': {
-              minWidth: 0,
-              overflow: 'hidden',
-              fontFamily: 'ui-monospace, monospace',
-            },
-            '& .region-name': {
-              minWidth: 0,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              fontWeight: 600,
-              opacity: 0.85,
-            },
-            '@container (max-width: 150px)': {
-              '& .region-name': { display: 'none' },
-            },
-            '& .region-aside': {
-              ml: 'auto',
-              flexShrink: 0,
-              fontWeight: 600,
-              opacity: 0.8,
-              ...numSx,
-            },
-            '@container (max-width: 72px)': {
-              '& .region-aside': { display: 'none' },
-            },
-            '& .region-short': { display: 'none' },
-            '@container (max-width: 40px)': {
-              '& .region-full': { display: 'none' },
-              '& .region-short': { display: 'inline' },
-            },
-            '@container region (max-width: 26px)': {
-              px: 0,
-              justifyContent: 'center',
-              fontSize: 9,
-              letterSpacing: '-0.04em',
-            },
-            '@container (max-width: 3px)': {
-              '& .region-label': { visibility: 'hidden' },
-            },
-          })}
-        >
-          <span className="region-label">
-            <span className="region-full">{label}</span>
-            <span className="region-short">{short ?? label}</span>
-          </span>
-          {name && <span className="region-name">{name}</span>}
-          {aside && <span className="region-aside">{aside}</span>}
-        </ButtonBase>
-      </Tooltip>
+      <button
+        type="button"
+        className="tl-strip"
+        {...tips?.of(tooltip)}
+        aria-disabled={!pressable}
+        aria-label={ariaLabel}
+        aria-pressed={selected}
+        data-opens={pressable || undefined}
+        onClick={(e) => {
+          if (pressable && tap?.second(e)) return onOpen()
+          onPick()
+          tips?.tap(e)
+        }}
+        onDoubleClick={() => {
+          if (pressable && !tap?.touch()) onOpen()
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || !pressable) return
+          e.preventDefault()
+          e.stopPropagation()
+          onOpen()
+        }}
+      >
+        <span className="tl-label">
+          <span className="tl-full">{label}</span>
+          <span className="tl-short">{short ?? label}</span>
+        </span>
+        {name && <span className="tl-name">{name}</span>}
+        {aside && <span className="tl-aside">{aside}</span>}
+      </button>
       {children}
-    </Box>
+    </div>
   )
 }
 
@@ -536,7 +661,6 @@ export function Region({
 export function WaitRegion({
   left,
   width,
-  color,
   energy,
   label,
   ariaLabel,
@@ -545,57 +669,24 @@ export function WaitRegion({
 }: {
   left: string
   width: string
-  color: string
   energy: boolean
   label: ReactNode
   ariaLabel: string
-  tooltip: ReactNode
+  tooltip: () => ReactNode
   children?: ReactNode
 }) {
-  const tapTip = useTapTip()
+  const tips = useContext(SharedTipsContext)
   return (
-    <Tooltip arrow disableInteractive title={tooltip} {...tapTip.tip}>
-      <Box
-        aria-label={ariaLabel}
-        onClick={tapTip.show}
-        sx={(theme) => {
-          const tint = energy ? color : theme.palette.text.secondary
-          return {
-            position: 'absolute',
-            top: 4,
-            bottom: 4,
-            left,
-            width,
-            minWidth: 3,
-            borderRadius: '4px',
-            overflow: 'hidden',
-            bgcolor: alpha(tint, 0.05),
-            boxShadow: `inset 0 0 0 1px ${alpha(tint, energy ? 0.55 : 0.35)}`,
-            zIndex: 1,
-            '& .wait-strip': {
-              height: HEADER,
-              px: 0.5,
-              pl: followView(left),
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.375,
-              overflow: 'hidden',
-              whiteSpace: 'nowrap',
-              fontSize: 10,
-              fontWeight: 700,
-              lineHeight: `${HEADER}px`,
-              color: energy ? color : 'text.secondary',
-              backgroundImage: `repeating-linear-gradient(135deg, ${alpha(tint, energy ? 0.3 : 0.2)} 0 4px, transparent 4px 8px)`,
-              ...numSx,
-              '& svg': { fontSize: 11, flexShrink: 0 },
-            },
-          }
-        }}
-      >
-        <Box className="wait-strip">{label}</Box>
-        {children}
-      </Box>
-    </Tooltip>
+    <div
+      role="img"
+      className={classes('tl-wait', energy && 'is-energy')}
+      style={placed(left, width)}
+      {...tips?.of(tooltip)}
+      aria-label={ariaLabel}
+    >
+      <div className="tl-wait-strip">{label}</div>
+      {children}
+    </div>
   )
 }
 
@@ -615,36 +706,10 @@ export function IdleRegion({
   children?: ReactNode
 }) {
   return (
-    <Box
-      sx={{
-        position: 'absolute',
-        top: 4,
-        bottom: 4,
-        left,
-        width,
-        overflow: 'hidden',
-        pointerEvents: 'none',
-      }}
-    >
-      <Box
-        sx={{
-          height: HEADER,
-          px: 0.5,
-          pl: followView(left),
-          overflow: 'hidden',
-          whiteSpace: 'nowrap',
-          textOverflow: 'ellipsis',
-          fontSize: 10,
-          fontWeight: 500,
-          lineHeight: `${HEADER}px`,
-          color: 'text.secondary',
-          opacity: 0.6,
-        }}
-      >
-        {label}
-      </Box>
+    <div className="tl-idle" style={placed(left, width)}>
+      <div className="tl-idle-names">{label}</div>
       {children}
-    </Box>
+    </div>
   )
 }
 
@@ -661,43 +726,40 @@ export function BurstMarker({
   room: number
   color: string
   label: ReactNode
-  tooltip: ReactNode
+  tooltip: () => ReactNode
 }) {
-  const tapTip = useTapTip()
+  const tips = useContext(SharedTipsContext)
   return (
-    <Tooltip arrow disableInteractive title={tooltip} {...tapTip.tip}>
-      <Box
-        onClick={tapTip.show}
-        sx={{
-          position: 'absolute',
-          left,
-          top: 2,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 0.75,
-          maxWidth: `calc(${room}% - 4px)`,
-          ml: '-4.5px',
-          overflow: 'hidden',
-          whiteSpace: 'nowrap',
-          fontSize: 10.5,
-          fontWeight: 600,
-          lineHeight: '13px',
-          color: 'text.secondary',
-          cursor: 'default',
-          '&::before': {
-            content: '""',
-            flexShrink: 0,
-            width: 7,
-            height: 7,
-            mx: '1px',
-            transform: 'rotate(45deg)',
-            bgcolor: color,
-          },
-        }}
-      >
-        {label}
-      </Box>
-    </Tooltip>
+    <Box
+      {...tips?.of(tooltip)}
+      style={{ left, maxWidth: `calc(${room}% - 4px)` }}
+      sx={{
+        position: 'absolute',
+        top: 2,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 0.75,
+        ml: '-4.5px',
+        overflow: 'hidden',
+        whiteSpace: 'nowrap',
+        fontSize: 10.5,
+        fontWeight: 600,
+        lineHeight: '13px',
+        color: 'text.secondary',
+        cursor: 'default',
+        '&::before': {
+          content: '""',
+          flexShrink: 0,
+          width: 7,
+          height: 7,
+          mx: '1px',
+          transform: 'rotate(45deg)',
+          bgcolor: color,
+        },
+      }}
+    >
+      {label}
+    </Box>
   )
 }
 
@@ -719,48 +781,46 @@ export function WaitMarker({
   color: string
   energy: boolean
   label: ReactNode
-  tooltip: ReactNode
+  tooltip: () => ReactNode
   onPress: () => void
 }) {
-  const tapTip = useTapTip()
+  const tips = useContext(SharedTipsContext)
   return (
-    <Tooltip arrow disableInteractive title={tooltip} {...tapTip.tip}>
-      <ButtonBase
-        onClick={() => {
-          onPress()
-          tapTip.show?.()
-        }}
-        sx={(theme) => {
-          const tint = energy ? color : theme.palette.text.secondary
-          return {
-            position: 'absolute',
-            left,
-            bottom: 2,
-            maxWidth: `calc(${room}% - 3px)`,
-            minWidth: 6,
-            height: 14,
-            pl: 0.5,
-            pr: 0.75,
-            gap: 0.375,
-            justifyContent: 'flex-start',
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            borderRadius: '0 3px 3px 0',
-            borderLeft: `2px solid ${tint}`,
-            fontSize: 10,
-            fontWeight: 700,
-            lineHeight: '14px',
-            color: energy ? color : 'text.secondary',
-            bgcolor: alpha(tint, energy ? 0.14 : 0.08),
-            ...numSx,
-            ...focusSx,
-            '& svg': { fontSize: 11, flexShrink: 0 },
-          }
-        }}
-      >
-        {label}
-      </ButtonBase>
-    </Tooltip>
+    <ButtonBase
+      {...tips?.of(tooltip)}
+      onClick={(e) => {
+        onPress()
+        tips?.tap(e)
+      }}
+      style={{ left, maxWidth: `calc(${room}% - 3px)` }}
+      sx={(theme) => {
+        const tint = energy ? color : theme.palette.text.secondary
+        return {
+          position: 'absolute',
+          bottom: 2,
+          minWidth: 6,
+          height: 14,
+          pl: 0.5,
+          pr: 0.75,
+          gap: 0.375,
+          justifyContent: 'flex-start',
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+          borderRadius: '0 3px 3px 0',
+          borderLeft: `2px solid ${tint}`,
+          fontSize: 10,
+          fontWeight: 700,
+          lineHeight: '14px',
+          color: energy ? color : 'text.secondary',
+          bgcolor: alpha(tint, energy ? 0.14 : 0.08),
+          ...numSx,
+          ...focusSx,
+          '& svg': { fontSize: 11, flexShrink: 0 },
+        }
+      }}
+    >
+      {label}
+    </ButtonBase>
   )
 }
 

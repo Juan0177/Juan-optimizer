@@ -19,19 +19,6 @@
   "confirmNuke": "Vuoi davvero eliminare TUTTI i dati di GO? L'operazione è irreversibile!",
   "finishNuke": "Tutti i dati di GO sono stati cancellati. Ricaricamento della pagina in corso.",
   "nuke": "Elimina TUTTI i dati di GO",
-  "p2Save": "Se continua a succedere, salva i tuoi dati e i dettagli dell'errore prima di provare qualsiasi altra cosa:",
-  "oldVersion": "Questa pagina usa una versione precedente: ricarica per avere la più recente",
-  "crashReport": {
-    "sent": "Inviato. Grazie, aiuta molto.",
-    "title": "Invialo allo sviluppatore",
-    "doing": "Cosa stavi facendo quando è successo? (facoltativo)",
-    "contact": "Nome Discord, per una risposta (facoltativo)",
-    "sending": "Invio…",
-    "send": "Invia la segnalazione",
-    "error": "Non è stato possibile inviarla. Controlla la connessione e riprova.",
-    "limited": "Troppe segnalazioni per ora: riprova più tardi.",
-    "whatPublic": "Invia l'errore, i dettagli di questa pagina e i tuoi ultimi clic. Quello che scrivi diventa una issue pubblica su GitHub; i dettagli li vede solo chi gestisce il sito."
-  },
   "crash": {
     "again": "Se continua a succedere",
     "body": "Ricarica la pagina per continuare. I tuoi dati restano salvati in questo browser.",
@@ -42,5 +29,19 @@
     "home": "Apri la home",
     "update": "È uscita una versione più recente, che potrebbe già risolvere il problema. I tuoi dati restano salvati in questo browser.",
     "updateButton": "Aggiorna e ricarica"
-  }
+  },
+  "crashReport": {
+    "contact": "Nome Discord, per una risposta (facoltativo)",
+    "doing": "Cosa stavi facendo quando è successo? (facoltativo)",
+    "error": "Non è stato possibile inviarla. Controlla la connessione e riprova.",
+    "limited": "Troppe segnalazioni per ora: riprova più tardi.",
+    "send": "Invia la segnalazione",
+    "sending": "Invio…",
+    "sent": "Inviato. Grazie, aiuta molto.",
+    "title": "Invialo allo sviluppatore",
+    "what": "Invia l'errore, i dettagli di questa pagina, i tuoi ultimi clic e una copia dei tuoi dati salvati, che solo lo sviluppatore del sito può leggere.",
+    "whatPublic": "Invia l'errore, i dettagli di questa pagina e i tuoi ultimi clic. Quello che scrivi diventa una issue pubblica su GitHub; i dettagli li vede solo chi gestisce il sito."
+  },
+  "p2Save": "Se continua a succedere, salva i tuoi dati e i dettagli dell'errore prima di provare qualsiasi altra cosa:",
+  "oldVersion": "Questa pagina usa una versione precedente: ricarica per avere la più recente"
 }

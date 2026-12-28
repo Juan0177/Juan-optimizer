@@ -93,8 +93,8 @@ export const dm = {
     lowDuration: skillParam_gen.passive2[4][0],
   },
   lockedPassive: {
-    normalMult: 1.75,
-    chargedMult: 1.1,
+    normalMult: 1.5,
+    chargedMult: 1.05,
     grandAccord_critDMG_: 0.4,
   },
   constellation1: {
@@ -187,7 +187,7 @@ export const a1Papilio_critRate_disp = greaterEq(
 const a1Papilio_critRate_ = targetEnlightened(a1Papilio_critRate_disp)
 
 export const [condA4Path, condA4] = cond(key, 'SanguineRouge')
-/** Enlightened: HP below 75% (not 50%): 33% */
+/** Enlightened: HP at 75% or less (not 50%): 33% */
 export const [condA4MidPath, condA4Mid] = cond(key, 'a4Below75')
 export const pyro_dmg_ = greaterEq(
   input.asc,

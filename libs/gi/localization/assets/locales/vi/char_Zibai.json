@@ -1,0 +1,10 @@
+{
+  "a1Cond": "Đang có hiệu quả <strong>Thái Âm Giáng</strong>",
+  "stride_dmgInc": "Lượng tăng sát thương thêm của Linh Câu Phi Đạp",
+  "stride_lunarcrystallize_dmg_": "Tăng sát thương Nguyệt-Kết Tinh của Linh Câu Phi Đạp",
+  "shift_lunarcrystallize_mult_": "Hệ số Nguyệt-Kết Tinh của Thời Khắc Nguyệt Chuyển",
+  "c1Cond": "<strong>Linh Câu Phi Đạp</strong> đầu tiên sau khi chuyển sang chế độ <strong>Thời Khắc Nguyệt Chuyển</strong>",
+  "c2Cond": "Trong chế độ <strong>Thời Khắc Nguyệt Chuyển</strong>",
+  "c4Cond": "Đang có hiệu quả <strong>Nguyệt Hoán Hoa</strong>",
+  "c6Cond": "<strong>Ánh Sáng Lưu Chuyển</strong> đã tiêu hao vượt quá 70"
+}

@@ -7,6 +7,8 @@ import type {
   SimulationResult,
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import CloseIcon from '@mui/icons-material/Close'
 import {
   Box,
@@ -23,6 +25,7 @@ import { CharacterFrames } from './CharacterFrames'
 import { caption, line } from './FrameLayout'
 import { FrameSteps } from './FrameSteps'
 import { localizeDecimal } from './format'
+import { useHitLabel } from './hitLabel'
 import { ParticleTimeChip } from './ParticleTimeChip'
 import { SwapTimeChip } from './RotationSettingChip'
 import { focusSx, hairline, quickSx, Segmented, tokens, type } from './ui'
@@ -48,7 +51,10 @@ export function FrameDataPanel({
   onWrite,
   average,
   energy,
+  teamData,
 }: {
+  /** The hits' names in the site's language come from its sheets */
+  teamData?: TeamData
   team: FrameTeam
   rotation?: ParsedRotation
   sim?: SimulationResult
@@ -67,6 +73,8 @@ export function FrameDataPanel({
   energy?: boolean
 }) {
   const { t } = useTranslation('page_team')
+  useCounted('frame-data')
+  const hitLabel = useHitLabel(teamData)
   const theme = useTheme()
   const small = useMediaQuery(theme.breakpoints.down('md'))
   const [tab, setTab] = useState(initialTab)
@@ -188,6 +196,7 @@ export function FrameDataPanel({
       {tab === 'characters' ? (
         member && (
           <CharacterFrames
+            hitLabel={hitLabel}
             member={member}
             team={team}
             select={(m) => {
@@ -208,6 +217,7 @@ export function FrameDataPanel({
         )
       ) : rotation && sim ? (
         <FrameSteps
+          hitLabel={hitLabel}
           rotation={rotation}
           sim={sim}
           timing={timing}

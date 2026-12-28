@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "Phần thưởng nhiệm vụ",
+  "bonusCanned": "Sau khi dùng Hũ Tri Thức - Đã Kích Hoạt trong Nhiệm Vụ Ma Thần \"Ever So Close\"",
+  "bonusSkirk1": "Sau khi hoàn thành bước 2 của buổi huấn luyện đặc biệt trong Nhiệm Vụ Truyền Thuyết của Skirk",
+  "bonusSkirk2": "Sau khi hoàn thành bước 6 của buổi huấn luyện đặc biệt trong Nhiệm Vụ Truyền Thuyết của Skirk",
+  "bonusSkirk3": "Sau khi hoàn thành bước 9 của buổi huấn luyện đặc biệt trong Nhiệm Vụ Truyền Thuyết của Skirk",
+  "lockedPassiveCond": "Sau khi hoàn thành Nhiệm Vụ Ma Thần \"True Moon\"",
+  "resonance": {
+    "anemo": "Đã cộng hưởng với <anemo>Phong</anemo>",
+    "geo": "Đã cộng hưởng với <geo>Nham</geo>",
+    "electro": "Đã cộng hưởng với <electro>Lôi</electro>",
+    "dendro": "Đã cộng hưởng với <dendro>Thảo</dendro>",
+    "hydro": "Đã cộng hưởng với <hydro>Thủy</hydro>",
+    "pyro": "Đã cộng hưởng với <pyro>Hỏa</pyro>",
+    "cryo": "Đã cộng hưởng với <cryo>Băng</cryo>"
+  }
+}

@@ -133,20 +133,23 @@ export function useRotationTarget() {
   return useContext(RotationTargetContext)
 }
 
-/** The rotation's damage with the buffs set by hand for a member's pages (as it is without any) */
+/** The rotation's damage; `failed`: none to be had (it could not be worked out) */
+interface Evaluated {
+  evaluation: TeamOptEvaluation | undefined
+  failed: boolean
+}
+
+/** The rotation's damage with the buffs set by hand for a member's pages (`plain`: without any) */
 function useEvaluationByHand(
   teamId: string,
   who: string,
   byHand: ReturnType<typeof useBuffsByHand>,
-  evaluation: TeamOptEvaluation | undefined,
+  plain: Evaluated,
   settings: EvaluationSettings | undefined
-) {
+): Evaluated {
   const database = useDatabase()
   const { gender } = useDBMeta()
-  const [found, setFound] = useState<{
-    who: string
-    evaluation: TeamOptEvaluation | undefined
-  }>()
+  const [found, setFound] = useState<Evaluated & { who: string }>()
   useEffect(() => {
     if (!settings || !byHand.length) return undefined
     let cancelled = false
@@ -164,16 +167,19 @@ function useEvaluationByHand(
       },
       () => cancelled
     )
-      .catch(() => undefined)
+      .catch((error) => {
+        console.error(error)
+        return undefined
+      })
       .then((evaluation) => {
-        if (!cancelled) setFound({ who, evaluation })
+        if (!cancelled) setFound({ who, evaluation, failed: !evaluation })
       })
     return () => {
       cancelled = true
     }
   }, [database, teamId, gender, who, byHand, settings])
   // (the one before, for the moment the first takes to work out)
-  return byHand.length && found?.who === who ? found.evaluation : evaluation
+  return byHand.length && found?.who === who ? found : plain
 }
 
 /**
@@ -210,13 +216,8 @@ export function RotationTargetProvider({ children }: { children: ReactNode }) {
   } = useTeamFigures(teamId, teamData, !!scope || requests > 0)
   const who = `${teamId}|${characterKey}`
   const byHand = useBuffsByHand(teamId, characterKey)
-  const evaluationByHand = useEvaluationByHand(
-    teamId,
-    who,
-    byHand,
-    evaluation,
-    settings
-  )
+  const plain = useMemo(() => ({ evaluation, failed }), [evaluation, failed])
+  const withByHand = useEvaluationByHand(teamId, who, byHand, plain, settings)
   const attacks = teamOpt.attacks[characterKey]?.length ?? 0
   const buffsFrom = timed
     ? 'rotation'
@@ -317,19 +318,20 @@ export function RotationTargetProvider({ children }: { children: ReactNode }) {
   const target = wanted && shown?.who === who ? shown.target : undefined
   // (none to be had, e.g. the rotation could not be worked out: shown as –, not as loading)
   const [figures, targetFigures] = useMemo(() => {
-    const figuresOf = (
-      found: TeamOptEvaluation | undefined
-    ): RotationFigures | undefined =>
-      found
+    const figuresOf = ({
+      evaluation,
+      failed,
+    }: Evaluated): RotationFigures | undefined =>
+      evaluation
         ? {
-            team: found.total / evaluatedTime,
-            member: (found.members[characterKey] ?? 0) / evaluatedTime,
+            team: evaluation.total / evaluatedTime,
+            member: (evaluation.members[characterKey] ?? 0) / evaluatedTime,
           }
         : failed
           ? { team: Number.NaN, member: Number.NaN }
           : undefined
-    return [figuresOf(evaluation), figuresOf(evaluationByHand)]
-  }, [evaluation, evaluationByHand, evaluatedTime, failed, characterKey])
+    return [figuresOf(plain), figuresOf(withByHand)]
+  }, [plain, withByHand, evaluatedTime, characterKey])
 
   const value = useMemo(
     (): RotationTargetInfo => ({

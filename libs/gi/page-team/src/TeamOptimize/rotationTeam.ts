@@ -2,6 +2,7 @@ import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import type { i18n } from 'i18next'
 import { applySavedRotationAsync } from './rotationReplay'
 import { rotationIdOf, setWrittenRotation } from './rotationStore'
@@ -52,6 +53,7 @@ export async function createRotationTeam(
     for (const d of loadoutData) database.teamChars.remove(d.teamCharId)
     return ''
   }
+  countUse('team-new')
   for (const kqm of [false, true]) {
     setWrittenRotation(database, rotationIdOf(teamId, kqm), {
       text,

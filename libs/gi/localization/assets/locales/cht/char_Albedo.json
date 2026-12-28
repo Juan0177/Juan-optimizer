@@ -1,7 +1,14 @@
 {
-  "blossomCD": "Transient Blossom CD",
-  "blossomDmg_": "Transient Blossom DMG Bonus",
-  "isotomaOnField": "Solar Isotoma on field",
-  "enerPerBlossom": "Energy generated per Transient Blossom",
-  "c2Stacks": "Fatal Reckoning stacks consumed"
+  "blossomCD": "剎那之花冷卻時間",
+  "blossomDmg_": "剎那之花傷害加成",
+  "isotomaOnField": "陽華在場",
+  "enerPerBlossom": "每次剎那之花恢復的元素能量",
+  "c2Stacks": "消耗的生滅計數層數",
+  "transBlossom_dmgInc": "剎那之花額外傷害提升",
+  "a1LockCond": "瑰銀在場",
+  "createSolar": "創造陽華後",
+  "createSilver": "煉成瑰銀後",
+  "c4JumpCond": "隊伍中附近的場上角色在瑰銀附近跳躍後",
+  "fatalBlossom_dmgInc": "生滅之花額外傷害提升",
+  "c6Cond": "施放元素爆發並摧毀瑰銀後"
 }

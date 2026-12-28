@@ -140,7 +140,7 @@
       "0": "Coalesces atmospheric frost and snow to summon a Sacred Cryo Pearl that exorcises evil.",
       "1": "During its ability duration, the Sacred Cryo Pearl will continuously rain down shards of ice, striking opponents within an AoE and dealing <cryo>Cryo DMG</cryo>.",
       "2": "<br/>",
-      "3": "Additionally, when the party contains only 1 <cryo>Cryo</cryo> character, the Sacred Cryo Pearl will rain giant ice shards down instead: The ice shard rain rate is decreased and ice shard DMG is increased.",
+      "3": "Additionally, when the party contains only 1 <cryo>Cryo</cryo> character, the Sacred Cryo Pearl will rain down giant ice shards instead: The ice shard rain rate is decreased and ice shard DMG is increased.",
       "4": "When the party contains at least 2 <cryo>Cryo</cryo> characters, the Sacred Cryo Pearl's ice shard DMG will increase every 3s it is active.",
       "5": "<br/>",
       "6": "<i>Ganyu can bring down sweet rains as a matter of course. But against demons and heretics, they become bitter, freezing snow.</i>"
@@ -214,9 +214,9 @@
   "lockedPassive": {
     "name": "Enlightenment: Dawnhorn",
     "description": {
-      "0": "Ganyu will count as an <strong>Enlightened: Radiant Yang</strong> character after completing <strong>\"Annals of Enlightenment: Catching Rain.\"",
+      "0": "Ganyu will count as an <strong>Enlightened: Radiant Yang</strong> character after completing <strong>Annals of Enlightenment: Catching Rain</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Elemental Skill <strong>Trail of the Qilin</strong> gains 1 charge. When your party has only 1 <cryo>Cryo</cryo> character in it, if you fire a Frostflake Arrow while an Ice Lotus created by <strong>Trail of the Qilin</strong> is nearby, an Ice Lotus will be consumed to cause the <strong>frost-flake burst</strong> of the Frostflake Arrow to deal 300% of its original DMG. When the party contains at least 2 <cryo>Cryo</cryo> characters, Ganyu will also gain 1 stack of <strong>Sagefrost Codex</strong> each time <strong>Trail of the Qilin</strong> is used. Max 2 stacks. The next time a Frostflake Arrow hits an opponent, 1 <strong>Sagefrost Codex</strong> stack will be consumed to additionally trigger an effect equivalent to <strong>Sagefrost Codex</strong>, dealing 200% of its original DMG.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The Elemental Skill <strong>Trail of the Qilin</strong> gains 1 additional charge. When your party has only 1 <cryo>Cryo</cryo> character in it, if you fire a Frostflake Arrow while an Ice Lotus created by <strong>Trail of the Qilin</strong> is nearby, an Ice Lotus will be consumed to cause the <strong>Frostflake Arrow Bloom</strong> of the Frostflake Arrow to deal 400% of its original DMG. When the party contains at least 2 <cryo>Cryo</cryo> characters, Ganyu will also gain 1 stack of <strong>Sagefrost Codex</strong> each time <strong>Trail of the Qilin</strong> is used. Max 2 stacks. The next time a Frostflake Arrow hits an opponent, 1 <strong>Sagefrost Codex</strong> stack will be consumed to additionally trigger an effect equivalent to <strong>Frostflake Arrow Bloom</strong>, dealing 300% of the original DMG.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Ganyu's CRIT DMG is increased by 40%."
     }
   },
@@ -227,7 +227,7 @@
       "1": "A hit also regenerates 2 Energy for Ganyu. This effect can only occur once per Charge Level 2 Frostflake Arrow, regardless if Frostflake Arrow itself or its Bloom hits the target."
     },
     "upgradedDescription": {
-      "0": "Charge Level 2 Frostflake Arrows or Frostflake Arrow Blooms decrease opponents' <cryo>Cryo RES</cryo> by 15% for 6s upon hit. Frost-flake bursts deal 60% increased DMG to opponents within the <strong>Celestial Shower</strong>",
+      "0": "Charge Level 2 Frostflake Arrows or Frostflake Arrow Blooms decrease opponents' <cryo>Cryo RES</cryo> by 15% for 6s upon hit. Frostflake Arrow Blooms deal 60% increased DMG to opponents within the <strong>Celestial Shower</strong>",
       "1": "A hit also regenerates 2 Energy for Ganyu. This effect can only occur once per Charge Level 2 Frostflake Arrow, regardless if Frostflake Arrow itself or its Bloom hits the target."
     }
   },
@@ -275,7 +275,7 @@
     },
     "upgradedDescription": {
       "0": "Using the Elemental Skill <strong>Trail of the Qilin</strong> causes the next Frostflake Arrow shot within 30s to not require charging.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The CRIT DMG of the first aforementioned Frostflake Arrow and the frost-flake burst it triggers is increased by 60%."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The CRIT DMG of that Frostflake Arrow and the Frostflake Arrow Bloom it triggers is increased by 100%."
     }
   }
 }

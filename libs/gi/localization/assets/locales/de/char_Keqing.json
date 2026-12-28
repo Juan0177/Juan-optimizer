@@ -1,0 +1,12 @@
+{
+  "c1DMG": "SCH von „Donnernde Gewalt“",
+  "recast": "Nach erneutem Anwenden von <strong>Rückkehr der Sterne</strong>",
+  "enlightened": {
+    "thunderbrand": "Dauer des Elektro-Mals (durch den Donnerkeil)",
+    "starslashDmg": "SCH von „Mystischer Sternenhieb“",
+    "autoMult": "SCH von Standardangriffen und heftigen Schlägen (vom ursprünglichen)",
+    "skillBurstMult": "SCH von Elementar- und Spezialfähigkeit (vom ursprünglichen)",
+    "c1Thunderbrand": "Nach dem Anwenden des <strong>Elektro-Mals</strong>",
+    "c4Thunderbrand": "Eine inaktive Figur hat einen Gegner mit <strong>Elektro-Mal</strong> getroffen"
+  }
+}
