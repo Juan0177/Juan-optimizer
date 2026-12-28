@@ -1,6 +1,10 @@
 import { assertUnreachable } from '@genshin-optimizer/common/util'
 import type { OptNode } from '@genshin-optimizer/gi/wr'
-import { allOperations, forEachNodes } from '@genshin-optimizer/gi/wr'
+import {
+  allOperations,
+  forEachNodes,
+  MAX_OPERANDS,
+} from '@genshin-optimizer/gi/wr'
 import type {
   ArtifactBuildData,
   ArtifactsBySlot,
@@ -122,9 +126,13 @@ export function nodeRangeEvaluator(
         lines.push(`${l} = C[${consts.length - 1}]; ${h} = ${l}`)
         break
       case 'add':
-        lines.push(
-          `${l} = 0 + ${ops.map(L).join(' + ')}; ${h} = 0 + ${ops.map(H).join(' + ')}`
-        )
+        lines.push(`${l} = 0; ${h} = 0`)
+        for (let k = 0; k < ops.length; k += MAX_OPERANDS) {
+          const some = ops.slice(k, k + MAX_OPERANDS)
+          lines.push(
+            `${l} = ${l} + ${some.map(L).join(' + ')}; ${h} = ${h} + ${some.map(H).join(' + ')}`
+          )
+        }
         break
       case 'min':
       case 'max':

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { beatsInvestResult, type InvestResult } from '../investment'
+import { beatsInvestResult, type InvestResult } from '../investmentResult'
 
 const result = (team: number, unmet?: boolean): InvestResult => ({
   team,

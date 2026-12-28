@@ -93,6 +93,22 @@ describe('PickedTeamResults', () => {
     expect(shown()).toBe('95 picked')
   })
 
+  it('names the run’s own figure as such when a pick can’t be worked out', () => {
+    const { onPage, picking, pick, shown } = setup()
+    pick('a', 90)
+    act(() => picking().onPicks(picksOf('b')))
+    expect(shown()).toBe('90 picked')
+    act(() => picking().onView(undefined, true))
+    expect(shown()).toBe('100')
+    act(() => void vi.advanceTimersByTime(3000))
+    expect(onPage).toHaveBeenLastCalledWith({
+      picks: picksOf('b'),
+      isRunShown: true,
+    })
+    pick('c', 95)
+    expect(shown()).toBe('95 picked')
+  })
+
   it('follows the page when it sets the picks itself, and drops the ones waiting', () => {
     const { onPage, picking, pick, show, shown } = setup()
     pick('a', 90)

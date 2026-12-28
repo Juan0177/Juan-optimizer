@@ -141,6 +141,12 @@ export function numberText(value: number): string {
 }
 
 /**
+ * The most operands in one generated sum or product: Safari reads `a+b+c…` as nested pairs and
+ * gives up with "Out of memory" at 1,000 to 2,000 of them in a worker
+ */
+export const MAX_OPERANDS = 200
+
+/**
  * The body of the function `precompute` makes (its argument is `b`), as text: to compile the
  * same function in another thread (`new Function('b', source)`)
  */
@@ -169,8 +175,15 @@ const x0=0` // making sure `const` has at least one entry
     },
     (f) => {
       const { operation, operands } = f,
-        name = `x${i++}`,
         operandNames = operands.map((x: OptNode) => names.get(x)!)
+      if (operation === 'add' || operation === 'mul')
+        // (from the left, as the whole would be: the same value, bit for bit)
+        while (operandNames.length > MAX_OPERANDS) {
+          const part = `x${i++}`
+          const first = operandNames.splice(0, MAX_OPERANDS, part)
+          body += `,${part}=${first.join(operation === 'add' ? '+' : '*')}\n`
+        }
+      const name = `x${i++}`
       names.set(f, name)
       switch (operation) {
         case 'read': {

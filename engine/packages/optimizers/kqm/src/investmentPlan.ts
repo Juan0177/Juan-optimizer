@@ -1,5 +1,6 @@
+import type { RotationPace } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { InvestResult as ConsPoint } from './investment'
+import type { InvestResult as ConsPoint } from './investmentResult'
 
 const MAX_CONS = 6
 const WAVE = 4
@@ -30,6 +31,7 @@ export const investmentStateKey = ({ cons, sig }: InvestmentState) =>
 export interface InvestmentEval {
   dps: number
   seconds?: number
+  pace?: RotationPace
   rotationLabel?: string
   /** True when the rotation was auto-adapted for a rotation-changing constellation */
   autoAdapted?: boolean
@@ -54,6 +56,7 @@ export interface InvestmentPath extends InvestmentState {
   /** Relative gain per extra pull (gainPct / cost; 0 for cost 0) */
   gainPerPull: number
   seconds?: number
+  pace?: RotationPace
   rotationLabel?: string
   autoAdapted?: boolean
   rotationText?: string
@@ -246,6 +249,7 @@ export async function planInvestments({
       gainPct,
       gainPerPull: cost > 0 ? gainPct / cost : 0,
       seconds: ev.seconds,
+      pace: ev.pace,
       rotationLabel: ev.rotationLabel,
       autoAdapted: ev.autoAdapted,
       rotationText: ev.rotationText,
@@ -259,6 +263,7 @@ export async function planInvestments({
   const baseEval: InvestmentEval = {
     dps: baseDps,
     seconds: baseSeconds,
+    pace: basePoint?.pace,
     point: basePoint,
     unmet: basePoint?.unmet,
     unmetMembers: basePoint?.unmetMembers,

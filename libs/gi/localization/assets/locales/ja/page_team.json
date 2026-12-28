@@ -991,7 +991,8 @@
     "rotationTime": {
       "label": "ローテ時間",
       "info": "1ローテの長さです。DPSの計算に使い、このチームに保存します。",
-      "playedInfo": "再生した1ローテの長さです。DPSの計算に使います。"
+      "playedInfo": "再生した1ローテの長さです。DPSの計算に使います。",
+      "paceInfo": "最初のローテは{{first}}秒、その後のローテは{{loop}}秒です。DPSはすべてのローテで計算します。"
     },
     "sens": {
       "title": "チームダメージの伸ばし方",
@@ -1075,6 +1076,7 @@
       "share": "のダメージ",
       "memberDps": "{{value}} DPS",
       "rotation": "ローテ",
+      "firstRotation": "最初のローテ",
       "seconds": "{{value}}秒",
       "rotationDamage": "1ローテのダメージ",
       "menuHint": "この結果の画像"
@@ -1824,6 +1826,7 @@
         "investTitle": "命ノ星座への投資",
         "notes": "メモ",
         "seconds": "{{seconds}}秒のローテ",
+        "firstSeconds": "最初のローテ {{seconds}}秒",
         "standardTalents": "{{standard}}・天賦{{talents}}",
         "teamDmg": "チームダメージ",
         "tipBody": "チームカードと、武器、聖遺物セット、命ノ星座のグラフを、Discord、Reddit、X向けの画像にします。",
@@ -3191,7 +3194,8 @@
         "xiaoJump": "魈：落下攻撃ごとに、前にジャンプを書いてください。靖妖儺舞の間、Jは高いジャンプになり、HPは高空落下、LPは低空落下です。閑雲の補助仙力の間も同じように書いてください：補助付きのジャンプと落下攻撃を再生します。",
         "xiaoRotation": "魈：スキル2回分、Q、ジャンプ落下攻撃12回：靖妖儺舞の15秒には12回収まり、13回はぎりぎりです。[collision]は落下中のヒットを追加します（[collision=0.5]：半分だけ）。"
       },
-      "syntaxTitle": "書き方"
+      "syntaxTitle": "書き方",
+      "firstLength": "最初は{{seconds}}秒"
     },
     "sheet": {
       "colWeapon": "武器",

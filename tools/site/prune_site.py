@@ -40,8 +40,27 @@ if len(commits) < keep_n:
 REF = re.compile(rb'([A-Za-z0-9_.~-]+\.(?:js|mjs|css|webp|png|jpe?g|svg|gif|woff2?|ttf|otf|mp3|wasm|gz|json|txt))')
 TEXT = ('.js', '.mjs', '.css', '.html', '.json', '.svg')
 
+blobs = subprocess.Popen(['git', '-C', site, 'cat-file', '--batch'],
+                         stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+names_in = {}
+
+def named_in(blob):
+    """File names mentioned in a git blob (most are the same in every deploy: read once)"""
+    if blob not in names_in:
+        blobs.stdin.write(blob.encode() + b'\n')
+        blobs.stdin.flush()
+        size = int(blobs.stdout.readline().split()[2])
+        data = blobs.stdout.read(size + 1)
+        names_in[blob] = {os.path.basename(m.decode()) for m in REF.findall(data)}
+    return names_in[blob]
+
 keep = set(current)
 for c in commits:
+    blob_of = {}
+    for entry in git('ls-tree', '-rz', c).decode().split('\0'):
+        if entry:
+            meta, path = entry.split('\t', 1)
+            blob_of[path] = meta.split()[2]
     seen = set()
     queue = ['index.html']
     while queue:
@@ -51,12 +70,10 @@ for c in commits:
         seen.add(path)
         if not path.endswith(TEXT):
             continue
-        try:
-            data = git('show', f'{c}:{path}')
-        except subprocess.CalledProcessError:
+        if path not in blob_of:
             continue
-        for m in REF.findall(data):
-            for cand in names.get(os.path.basename(m.decode()), ()):
+        for name in named_in(blob_of[path]):
+            for cand in names.get(name, ()):
                 if cand not in seen:
                     queue.append(cand)
     reach = {p for p in seen if p.startswith('assets/')}

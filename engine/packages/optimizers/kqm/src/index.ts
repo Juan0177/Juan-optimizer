@@ -1,7 +1,4 @@
-export type {
-  InvestResult,
-  InvestRotationMeta,
-} from './investment'
+export type { InvestRotationMeta } from './investment'
 export { runInvestmentJob } from './investment'
 export type {
   InvestmentEval,
@@ -16,6 +13,7 @@ export {
   investmentStateKey,
   planInvestments,
 } from './investmentPlan'
+export type { InvestResult } from './investmentResult'
 export { investmentWeapon } from './investmentWeapon'
 // (juanlab: `compareTeamKqm` too, for the search of the best teams)
 export { compareTeamKqm, optimizeTeamKqm } from './kqm'

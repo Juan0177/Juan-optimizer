@@ -44,6 +44,7 @@ import type { TeamOptMember } from './members'
 import { memberCharacter } from './members'
 import { isRotationBuff } from './rotationBuffs'
 import { rotationCalculation, rotationTalents } from './rotationCalculation'
+import { rotationPace } from './rotationPace'
 import { teamRuleConditionals } from './ruleConditionals'
 import {
   tabEnemyFreezeImmune,
@@ -639,14 +640,16 @@ export const writtenSeconds = (result: WrittenRotation) =>
       ? result.sim.frames / 60
       : undefined
 /**
- * What the rotation waits for, per rotation as counted (an action not ready in time, or a swap):
- * each wait (its member, its action unless it is a swap, seconds, whether for Stamina; the longest
- * first) and their sum. Undefined when it waits less than 0.2 s.
+ * What the rotation waits for, per rotation as counted, of those from a fight's start per one
+ * after the first (an action not ready in time, or a swap): each wait (its member, its action
+ * unless it is a swap, seconds, whether for Stamina; the longest first) and their sum. Undefined
+ * when it waits less than 0.2 s.
  */
 export function writtenWaits(result: WrittenRotation) {
   const counted = result.counted
   if (!counted) return undefined
-  const waits = rotationWaits(counted.sim, counted.rotations)
+  const pace = rotationPace(counted.sim, counted.rotations)
+  const waits = (pace?.waits ?? rotationWaits(counted.sim, counted.rotations))
     .filter((w) => w.seconds >= 0.1)
     .map((w) => {
       // (`<member> <action>`, or `swap <member>`)

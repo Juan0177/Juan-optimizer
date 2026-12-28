@@ -25,9 +25,9 @@ import {
 import {
   type InvestChanges,
   type InvestJob,
-  type InvestResult,
   investmentEvaluator,
 } from './investment'
+import type { InvestResult } from './investmentResult'
 import type { KqmBuilder, KqmBuildSettings, KqmBuiltProblem } from './kqmBuild'
 import { createKqmBuilder } from './kqmBuild'
 import type { Sent } from './kqmBuildSent'

@@ -44,6 +44,7 @@ import {
   simulateWrittenAsync,
   tabStartsWithoutEnergy,
   teamBurstEvery,
+  writtenPace,
   writtenSeconds,
   writtenWaits,
 } from '@genshin-optimizer/engine/team'
@@ -126,6 +127,7 @@ import {
   withOpenerCounted,
 } from './RotationTiming'
 import { RotationWarnings } from './RotationWarnings'
+import { firstLength, shownLength } from './rotationLength'
 import {
   applySavedRotationAsync,
   applyWritten,
@@ -1411,6 +1413,8 @@ function WriterModal({
     (!!result &&
       Object.keys(frameOverrides(result.rotation, timing.edits)).length > 0)
   const seconds = result ? writtenSeconds(result) : undefined
+  const pace = result && writtenPace(result)
+  const firstSeconds = firstLength(pace)
   const waited = result ? writtenWaits(result) : undefined
   // (the waits have their own warning, above the timeline)
   const notes = useMemo(
@@ -2050,7 +2054,7 @@ function WriterModal({
                       }}
                     >
                       <Typography sx={type.figure}>
-                        {dec1(seconds)}
+                        {dec1(shownLength(seconds, pace))}
                         <Box
                           component="span"
                           sx={{ fontSize: 15, fontWeight: 500, ml: 0.5 }}
@@ -2074,8 +2078,13 @@ function WriterModal({
                                 : 'visible',
                             }}
                           >
-                            {Math.round(seconds * 60)}{' '}
+                            {Math.round((pace?.loop ?? seconds) * 60)}{' '}
                             {t('teamOpt.writer.frames', 'frames')}
+                            {firstSeconds &&
+                              ` · ${t('teamOpt.writer.firstLength', {
+                                defaultValue: 'first one {{seconds}} s',
+                                seconds: firstSeconds,
+                              })}`}
                           </Box>
                           {draftEnergy.pending && (
                             <Box component="span" sx={{ gridArea: '1 / 1' }}>
@@ -2290,7 +2299,10 @@ function WriterModal({
                   <TimelineDetailDialog
                     open={detailOpen}
                     onClose={() => setDetailOpen(false)}
-                    seconds={seconds ?? result.sim.frames / 60}
+                    seconds={shownLength(
+                      seconds ?? result.sim.frames / 60,
+                      pace
+                    )}
                     text={text}
                   >
                     <RotationTimeline

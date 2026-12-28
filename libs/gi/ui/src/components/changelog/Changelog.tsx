@@ -1,7 +1,7 @@
 import { useCounted } from '@genshin-optimizer/gi/usage'
 import { lazy, Suspense, useState } from 'react'
 
-export { ReleaseNotes, releaseDate } from './ReleaseNotes'
+export { ReleaseNote, ReleaseNotes, releaseDate } from './ReleaseNotes'
 
 const ChangelogDialogContent = lazy(() =>
   import('./ChangelogDialogContent.js').then((m) => ({

@@ -29,7 +29,7 @@ export type PlanBuilds = {
 } & (
   | {
       /** Its DPS and length as the tab shows them once it is used */
-      shown: { dps: number; time: number }
+      shown: RotationSearchSource['shown']
       /** The builds themselves */
       result: RotationSearchBase['result']
       /** …to play other plans with */

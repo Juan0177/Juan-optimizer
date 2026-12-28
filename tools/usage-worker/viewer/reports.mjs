@@ -46,8 +46,15 @@ export function createReports(where) {
   let error
   let loading
 
-  async function read(isNewWanted) {
-    if (!isNewWanted && data && Date.now() - readAt < REFRESH_MS) return
+  /**
+   * What is known already is shown at once, an old one read again meanwhile. `wants`: `refresh` a
+   * new one now, `settled` the one being read.
+   */
+  async function read(wants) {
+    if (wants === 'refresh' || Date.now() - readAt >= REFRESH_MS) start()
+    if (wants || !data) await loading
+  }
+  function start() {
     loading ??= readUsage({
       query,
       cache: where === '--local' ? undefined : cache,
@@ -63,7 +70,6 @@ export function createReports(where) {
       .finally(() => {
         loading = undefined
       })
-    await loading
   }
 
   /** An error's places, kept once they are known: a source map takes a second to read */
@@ -87,15 +93,16 @@ export function createReports(where) {
   }
 
   return {
-    async usage(filters, isNewWanted) {
-      await read(isNewWanted)
+    read,
+    async usage(filters, wants) {
+      await read(wants)
       return {
-        ...{ error, readAt, where },
+        ...{ error, readAt, where, isReading: !!loading },
         numbers: data && usageNumbers(data, filters, languages),
       }
     },
-    async errors(filters, isNewWanted) {
-      await read(isNewWanted)
+    async errors(filters, wants) {
+      await read(wants)
       const reader = placesReader()
       const marks = readJson(marksFile)
       const errors = data && errorList(data, { ...filters, ...reader, marks })
@@ -104,6 +111,7 @@ export function createReports(where) {
         error,
         readAt,
         where,
+        isReading: !!loading,
         errors: errors ?? [],
         kinds: names.problems,
       }

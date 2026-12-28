@@ -27,6 +27,7 @@ import {
   type CharacterOverride,
   favoniusHolders,
   type KqmPlayed,
+  type RotationPace,
   type RunAttackState,
   rotationCalculation,
   simTeamOf,
@@ -56,6 +57,7 @@ import type {
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
+import { beatsInvestResult, type InvestResult } from './investmentResult'
 import {
   type InvestmentPull,
   investmentKqm,
@@ -149,6 +151,7 @@ export interface InventoryInvestJob extends InvestmentPull {
     | 'attackStates'
     | 'attacks'
     | 'rotationTime'
+    | 'pace'
     | 'writtenRotation'
   >
   cons: Partial<Record<CharacterKey, number>>
@@ -160,17 +163,6 @@ export interface InventoryInvestJob extends InvestmentPull {
 }
 
 export type InvestJob = KqmInvestJob | InventoryInvestJob
-
-export interface InvestResult {
-  team: number
-  members: Partial<Record<CharacterKey, number>>
-  seconds?: number
-  builds: Partial<Record<CharacterKey, KqmBuild>>
-  unmet?: boolean
-  /** Who misses a requirement (ER or another stat target) */
-  unmetMembers?: CharacterKey[]
-  autoRotation?: string
-}
 
 export type InvestChanges = Pick<
   InvestJob,
@@ -272,18 +264,6 @@ async function evaluateJob(
       best = { ...candRes, autoRotation: candText }
   }
   return best
-}
-
-/**
- * Whether an auto-adapted rotation's result is adopted over the best so far: it meets the
- * requirements the best misses, or meets them as well and has 0.2% more DPS
- */
-export function beatsInvestResult(candidate: InvestResult, best: InvestResult) {
-  if (candidate.unmet && !best.unmet) return false
-  if (!candidate.unmet && best.unmet) return true
-  if (!candidate.seconds || !best.seconds)
-    return candidate.team > best.team * 1.002
-  return candidate.team / candidate.seconds > (best.team / best.seconds) * 1.002
 }
 
 async function runKqmInvestJob(
@@ -516,6 +496,7 @@ async function runKqmInvestJob(
     members: found.after.members,
     seconds:
       found.played?.rotationTime ?? teamOpt.rotationTime ?? setup.rotationTime,
+    pace: found.played?.pace,
     builds: found.builds,
     unmet,
     ...(unmet && { unmetMembers }),
@@ -659,6 +640,7 @@ function runInventoryInvestJob(
   // (as the result played them over its `rotationTime`: its weapons may play differently)
   let attacks = result.attacks ?? teamOpt.attacks
   let seconds = result.rotationTime ?? teamOpt.rotationTime
+  let pace: RotationPace | undefined = result.pace
   let playedEnergy: RotationEnergy | undefined
   let energyRotationTime: number | undefined
 
@@ -721,7 +703,10 @@ function runInventoryInvestJob(
           constellations: cons,
         })
         attacks = played.attacks
-        if (played.rotationTime) seconds = played.rotationTime
+        if (played.rotationTime) {
+          seconds = played.rotationTime
+          pace = played.pace
+        }
         playedEnergy = played.energy
         energyRotationTime = played.energyRotationTime
       }
@@ -788,6 +773,7 @@ function runInventoryInvestJob(
     team: evaluated.total,
     members: evaluated.members,
     seconds,
+    pace,
     builds: {},
     unmet,
     ...(unmet && { unmetMembers }),

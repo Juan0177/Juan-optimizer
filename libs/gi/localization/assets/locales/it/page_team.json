@@ -1292,7 +1292,8 @@
     "rotationTime": {
       "label": "Tempo di rotazione",
       "info": "Quanto dura una rotazione, per il DPS. Salvato per questa squadra.",
-      "playedInfo": "Quanto dura una rotazione così come è giocata, per il DPS."
+      "playedInfo": "Quanto dura una rotazione così come è giocata, per il DPS.",
+      "paceInfo": "La prima rotazione dura {{first}} s, le successive {{loop}} s. Il DPS le conta tutte."
     },
     "sens": {
       "title": "Cosa aumenta i danni della squadra",
@@ -1412,7 +1413,8 @@
       },
       "mains": "Statistiche principali",
       "outOfCombat": "Statistiche (fuori combattimento)",
-      "erNote": "Statistiche fuori combattimento: senza effetti condizionali né compagni. L'ER nella tabella è quello della rotazione."
+      "erNote": "Statistiche fuori combattimento: senza effetti condizionali né compagni. L'ER nella tabella è quello della rotazione.",
+      "firstRotation": "Prima rotazione"
     },
     "kqm": {
       "progress": {
@@ -2224,7 +2226,8 @@
         "consStop": "Ferma",
         "consFindingStats": "Provate {{count}}{{best}}…",
         "infusion": "Infusione",
-        "perRotation": "Per rotazione"
+        "perRotation": "Per rotazione",
+        "firstSeconds": "Prima rotazione {{seconds}}s"
       },
       "custom": {
         "close": "Chiudi",
@@ -4032,7 +4035,8 @@
       "reactionsTitle": "Riepilogo delle reazioni",
       "reactionsInfo": "Le reazioni nelle rotazioni mostrate dalla cronologia: quante sono, il loro danno e, per Vaporizzazione, Fusione, Propagazione e Accentuazione, quanti colpi di ogni attacco hanno reagito e perché gli altri no. Aprine una per vederlo.",
       "toolsGroup": "Strumenti",
-      "shareGroup": "Condividi"
+      "shareGroup": "Condividi",
+      "firstLength": "la prima {{seconds}} s"
     },
     "sheet": {
       "colWeapon": "Arma",

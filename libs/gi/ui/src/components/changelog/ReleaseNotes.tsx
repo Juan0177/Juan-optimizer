@@ -2,7 +2,7 @@ import { htmlLang } from '@genshin-optimizer/gi/i18n'
 import { Box, Link, Stack, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import type { Release } from '../../changelog/types'
-import { releaseUrl } from '../../changelog/types'
+import { noteParts, releaseUrl } from '../../changelog/types'
 
 /** "9 Nov 2026" in the reader's language (the date is a plain YYYY-MM-DD, no time zone shift) */
 export function releaseDate(date: string, language = 'en') {
@@ -12,6 +12,20 @@ export function releaseDate(date: string, language = 'en') {
     month: 'short',
     year: 'numeric',
   })
+}
+
+/** A note, its subject in bold when it starts with one */
+export function ReleaseNote({ children }: { children: string }) {
+  const { subject, text } = noteParts(children)
+  if (!subject) return text
+  return (
+    <>
+      <Box component="strong" sx={{ fontWeight: 650 }}>
+        {subject}
+      </Box>{' '}
+      {text}
+    </>
+  )
 }
 
 /** One release: version, date and its notes, grouped (new, improved, fixed) */
@@ -38,7 +52,10 @@ export function ReleaseNotes({
           columnGap: 1,
         }}
       >
-        <Typography variant="subtitle1" component={headingLevel}>
+        <Typography
+          variant={release.title ? 'h6' : 'subtitle1'}
+          component={headingLevel}
+        >
           <Link
             href={releaseUrl(release.version)}
             target="_blank"
@@ -55,7 +72,7 @@ export function ReleaseNotes({
         </Typography>
       </Box>
       {release.title && (
-        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
+        <Typography sx={{ mt: 0.25, mb: 1.5, textWrap: 'pretty' }}>
           {release.title}
         </Typography>
       )}
@@ -84,7 +101,7 @@ export function ReleaseNotes({
                 >
                   {items.map((item) => (
                     <Typography component="li" variant="body2" key={item}>
-                      {item}
+                      <ReleaseNote>{item}</ReleaseNote>
                     </Typography>
                   ))}
                 </Box>

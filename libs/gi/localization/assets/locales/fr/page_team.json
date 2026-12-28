@@ -1121,7 +1121,8 @@
     "rotationTime": {
       "label": "Durée de la rotation",
       "info": "La durée d’une rotation, pour le DPS. Enregistrée pour cette équipe.",
-      "playedInfo": "La durée d’une rotation telle qu’elle est jouée, pour le DPS."
+      "playedInfo": "La durée d’une rotation telle qu’elle est jouée, pour le DPS.",
+      "paceInfo": "La première rotation dure {{first}} s, les suivantes {{loop}} s. Le DPS les compte toutes."
     },
     "sens": {
       "title": "Ce qui augmente les DGT de l’équipe",
@@ -1209,6 +1210,7 @@
       "share": "des DGT",
       "memberDps": "{{value}} DPS",
       "rotation": "Rotation",
+      "firstRotation": "Première rotation",
       "seconds": "{{value}} s",
       "rotationDamage": "DGT par rotation",
       "menuHint": "Une image de ce résultat"
@@ -1990,6 +1992,7 @@
         "investTitle": "Investissement en constellations",
         "notes": "Notes",
         "seconds": "Rotation de {{seconds}} s",
+        "firstSeconds": "Première rotation {{seconds}} s",
         "standardTalents": "{{standard}} · Aptitudes {{talents}}",
         "teamDmg": "DGT de l’équipe",
         "tipBody": "Une carte d’équipe et des graphiques d’armes, de sets d’artéfacts et de constellations, en images pour Discord, Reddit ou X.",
@@ -3443,7 +3446,8 @@
         "xiaoJump": "Xiao : écrivez le saut avant chaque attaque plongeante. Pendant Fléau du mal, J est son saut élevé ; HP en retombe avec une chute élevée, LP avec une chute basse. Avec l’aide adeptale de Xianyun, écrivez la même chose : son saut et sa chute assistés sont joués.",
         "xiaoRotation": "Xiao : ses deux charges de compétence, puis Q, puis 12 sauts avec attaque plongeante : 12 tiennent dans les 15 s de Fléau du mal, 13 tout juste. [collision] ajoute le coup porté pendant la chute ([collision=0.5] : une fois sur deux)."
       },
-      "syntaxTitle": "Comment l’écrire"
+      "syntaxTitle": "Comment l’écrire",
+      "firstLength": "la première {{seconds}} s"
     },
     "sheet": {
       "colWeapon": "Arme",

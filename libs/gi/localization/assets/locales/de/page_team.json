@@ -1056,7 +1056,8 @@
     "rotationTime": {
       "label": "Rotationsdauer",
       "info": "Wie lange eine Rotation dauert, für die DPS. Für dieses Team gespeichert.",
-      "playedInfo": "Wie lange eine Rotation gespielt dauert, für die DPS."
+      "playedInfo": "Wie lange eine Rotation gespielt dauert, für die DPS.",
+      "paceInfo": "Die erste Rotation dauert {{first}} s, jede weitere {{loop}} s. Die DPS zählt alle."
     },
     "sens": {
       "title": "Was den Teamschaden erhöht",
@@ -1142,6 +1143,7 @@
       "share": "des Schadens",
       "memberDps": "{{value}} DPS",
       "rotation": "Rotation",
+      "firstRotation": "Erste Rotation",
       "seconds": "{{value}} s",
       "rotationDamage": "Schaden pro Rotation",
       "menuHint": "Ein Bild dieses Ergebnisses"
@@ -1906,6 +1908,7 @@
         "investTitle": "Investition in Sternbilder",
         "notes": "Notizen",
         "seconds": "Rotation von {{seconds}} s",
+        "firstSeconds": "Erste Rotation {{seconds}} s",
         "standardTalents": "{{standard}} · Talente {{talents}}",
         "teamDmg": "Teamschaden",
         "tipBody": "Eine Teamkarte sowie Diagramme zu Waffen, Artefaktsets und Sternbildern als Bilder für Discord, Reddit oder X.",
@@ -3316,7 +3319,8 @@
         "xiaoJump": "Xiao: Schreib vor jeden Fall den Sprung. In Geistervertreibung ist J sein hoher Sprung; HP fällt daraus aus großer, LP aus niedriger Höhe. Unter Xianyuns adeptischer Unterstützung schreibst du dasselbe: Gespielt werden ihr unterstützter Sprung und Fall.",
         "xiaoRotation": "Xiao: beide Ladungen der Fähigkeit, dann Q, dann 12 Sprung-Fälle: 12 passen in die 15 s von Geistervertreibung, 13 nur knapp. [collision] fügt den Treffer auf dem Weg nach unten hinzu ([collision=0.5]: bei der Hälfte)."
       },
-      "syntaxTitle": "So schreibst du es"
+      "syntaxTitle": "So schreibst du es",
+      "firstLength": "die erste {{seconds}} s"
     },
     "sheet": {
       "colWeapon": "Waffe",

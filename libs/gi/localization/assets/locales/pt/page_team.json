@@ -1121,7 +1121,8 @@
     "rotationTime": {
       "label": "Tempo da rotação",
       "info": "Quanto dura uma rotação, para o DPS. Salvo para esta equipe.",
-      "playedInfo": "Quanto dura uma rotação como foi jogada, para o DPS."
+      "playedInfo": "Quanto dura uma rotação como foi jogada, para o DPS.",
+      "paceInfo": "A primeira rotação dura {{first}} s; as seguintes, {{loop}} s. O DPS conta todas."
     },
     "sens": {
       "title": "O que aumenta o dano da equipe",
@@ -1209,6 +1210,7 @@
       "share": "do dano",
       "memberDps": "{{value}} DPS",
       "rotation": "Rotação",
+      "firstRotation": "Primeira rotação",
       "seconds": "{{value}} s",
       "rotationDamage": "Dano por rotação",
       "menuHint": "Uma imagem deste resultado"
@@ -1988,6 +1990,7 @@
         "investTitle": "Investimento em constelações",
         "notes": "Notas",
         "seconds": "Rotação de {{seconds}}s",
+        "firstSeconds": "Primeira rotação {{seconds}}s",
         "standardTalents": "{{standard}} · Talentos {{talents}}",
         "teamDmg": "Dano da equipe",
         "tipBody": "Um cartão da equipe e gráficos de armas, conjuntos de artefatos e constelações, como imagens para Discord, Reddit ou X.",
@@ -3441,7 +3444,8 @@
         "xiaoJump": "Xiao: escreva o pulo antes de cada imersivo. Na Dança Nuo da Conquista do Mal, J é o pulo alto dele; HP mergulha dele como imersivo alto, LP como baixo. Com a Ajuda Adepti da Xianyun, escreva igual: o pulo e o imersivo assistidos dela são jogados.",
         "xiaoRotation": "Xiao: as duas cargas da Habilidade, depois Q, depois 12 pulos com imersivo: 12 cabem nos 15 s da Dança Nuo da Conquista do Mal, 13 só por pouco. [collision] adiciona o golpe da queda ([collision=0.5]: em metade deles)."
       },
-      "syntaxTitle": "Como escrever"
+      "syntaxTitle": "Como escrever",
+      "firstLength": "a primeira {{seconds}} s"
     },
     "sheet": {
       "colWeapon": "Arma",

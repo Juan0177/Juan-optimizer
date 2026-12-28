@@ -2,6 +2,7 @@ import type {
   RotationWait,
   RotationWordStep,
 } from '@genshin-optimizer/engine/sim'
+import type { RotationPace } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationProfile } from './rotationProfile'
 
@@ -10,6 +11,8 @@ export interface RotationScore {
   dps: number
   /** Seconds per rotation */
   time: number
+  /** Its first rotation and the ones after it, when it is counted from the fight's start */
+  pace?: RotationPace
   /** The Energy Recharge each member needs for it (%), as the ER calculator works it out */
   er: Partial<Record<CharacterKey, number>>
   /** The parser's and the simulation's warnings */

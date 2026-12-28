@@ -4,6 +4,54 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.3) (2026-12-28)
+
+### Fixed
+
+- **Top builds.** Team optimize no longer misses close alternatives where one member takes a weapon or artifact set from another, and shows more accurate damage for builds that change several members.
+
+## [v2.0.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.2) (2026-12-28)
+
+### Improved
+
+- **Rotation length.** With the first rotations of a fight counted, the length and field times shown are now those of the rotation you repeat, in share pictures too. The shorter first rotation no longer pulls them down: its length is shown beside it. DPS stays the same.
+
+## [v2.0.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.0) (2026-12-28)
+
+_The biggest update yet: the best rotations found for you, stronger teams in less time, every page rebuilt, and the whole site in 14 languages._
+
+### New
+
+- **Rotations found for you.** Pick your main DPS, and Search rotations finds the best rotations for your team from nothing, with builds for the best few. You no longer have to write one yourself.
+- **Stronger teams, found faster.** Team optimize now chooses everyone's weapons, artifact sets and artifacts together, so each one goes to whoever the team gains most with. It is also several times faster.
+- **Every page rebuilt.** Home, teams, characters, weapons and artifacts have a new design for desktop, tablets and phones. Change gear, levels and the enemy right beside the damage, and undo what you equip, save or delete.
+- **7.4 beta 3 is in.** New values and rules for Pingmo, Qingping, Xiao, Zhongli, Chongyun, Ganyu, Keqing, Hu Tao and Shenhe, the names of both new polearms, and the latest descriptions in every language.
+- **The whole site in 14 languages.** Rotations, Energy, share pictures and every setting are translated, with the game's own terms. Pick yours in Settings.
+- **Share pictures worth posting.** Pick a layout and one of 14 color themes for your team or its variants, and which weapon or artifact set counts as 100%. All of them are redrawn to read well on Discord, Reddit and X.
+- **Burst scenarios.** See how often each character should use their Burst: every rotation, every 2nd, every 3rd or never. Each way gets its own builds and the Energy Recharge it needs.
+- **Team variants.** Compare constellations, signature weapons and teammates in KQM Theorycrafting: every variant finds its own rotation and builds, and one picture shows them side by side.
+- **Rotations at your own pace.** Player skill shows how long your rotation takes at Pro, Normal and Casual, with presses as late as people really make them. Search rotations finds rotations for each.
+- **How good your artifacts are.** Everyone's artifacts are rated from Casual to Top by what they do for the team's damage, and the Improve tab picks the ones to level next for your whole team.
+- **Your teams, your order.** Sort teams by DPS or cost, group them, drag teams and members into place, and pick characters from one screen by name, element, weapon or nation.
+- **Teams travel complete.** A shared or exported team brings its members' levels, constellations, talents and artifacts. Export to gcsim includes the rotation and runs as it is.
+- **The next Stygian Onslaught season.** Battle of Surging Thunder has its three bosses as the enemy, with their HP and RES, and their mechanics counted in the time to defeat them.
+- **A new rule for Grand Accord** in 7.4 beta 3: it needs at least two Enlightened characters, with Radiant Yang and Profound Yin among them, so some teams' DPS changes. In a team with an older rotation, press Replace rotation once.
+
+### Improved
+
+- **KQM Theorycrafting** is about three times faster and finds better builds for some teams. One search tries every weapon and artifact set you allow and ranks them all.
+- **Rotations play closer to the game** for almost every character: when hits land, what an action can be cancelled into, how long buffs last and when Stamina runs out. You can also set how long Energy particles take to arrive.
+- **One DPS everywhere.** The Team page, the character pages and Team optimize show the same number, and it follows as soon as you change gear.
+- **Team buffs side by side.** The Team tab shows every member's gear and buffs with a switch for each, and buffs you set by hand count on all of a character's own pages.
+- **Clear answers when nothing is found.** The message says exactly which artifacts, requirement or setting is the cause, and where it is a setting, a button changes it and searches again.
+- **A faster site.** Pages and lists open, scroll and sort more smoothly, results answer at once, and after an update only what changed is downloaded.
+- **Safer data.** Uploading a file can keep what your characters have equipped, changes made right before closing the tab are saved, and a damaged entry no longer affects the rest.
+- **Visits and errors are counted,** without cookies or an ID for you, so problems are fixed sooner. You can turn this off in Settings.
+
+### Fixed
+
+- **More than 70 fixes** to damage, buffs, Energy, imports and phones. The notes from v1.105.0 on list each of them.
+
 ## [v1.133.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.133.0) (2026-12-28)
 
 ### Improved

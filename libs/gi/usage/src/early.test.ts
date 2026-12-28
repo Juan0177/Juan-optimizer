@@ -4,14 +4,23 @@ import type { UsagePost } from './post'
 
 let posts: UsagePost[]
 let hasImportMaps: boolean
+let reload: ReturnType<typeof vi.fn>
 /** As the page runs it: its text alone, which so has all it needs */
-const run = () => new Function(`(${watchStart})()`)()
+const run = () =>
+  new Function('location', `(${watchStart})()`)({
+    origin: location.origin,
+    hostname: location.hostname,
+    reload,
+  })
 const app = `${location.origin}/assets/index-Ab12.js`
 
 beforeEach(() => {
   vi.useFakeTimers()
   posts = []
   hasImportMaps = true
+  reload = vi.fn()
+  // (most look at the page after its one reload)
+  sessionStorage.setItem('go-start-reload', '1')
   localStorage.setItem('stellar-usage-url', 'http://counts.test')
   Object.assign(HTMLScriptElement, { supports: () => hasImportMaps })
   Object.assign(navigator, {
@@ -23,6 +32,7 @@ afterEach(() => {
   window.__GO_EARLY__?.take()
   window.__GO_EARLY__ = window.__GO_BUILD__ = undefined
   localStorage.clear()
+  sessionStorage.clear()
   vi.useRealTimers()
 })
 
@@ -61,6 +71,26 @@ describe('the watch in the page’s head', () => {
     vi.advanceTimersByTime(10_000)
     expect(posts).toEqual([])
     expect(window.__GO_EARLY__!.take()).toEqual([])
+  })
+
+  it('loads the page anew once when a script is gone, and again only after a start', () => {
+    sessionStorage.clear()
+    run()
+    failScript('https://static.cloudflareinsights.com/beacon.min.js')
+    expect(reload).not.toHaveBeenCalled()
+    failScript()
+    window.dispatchEvent(new Event('pagehide'))
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(posts).toEqual([])
+    window.__GO_EARLY__!.take()
+    sessionStorage.setItem('go-start-reload', '1')
+    run()
+    failScript()
+    expect(reload).toHaveBeenCalledTimes(1)
+    window.__GO_EARLY__!.take()
+    run()
+    failScript()
+    expect(reload).toHaveBeenCalledTimes(2)
   })
 
   it('tells of a script that did not load, once the page has', () => {

@@ -222,8 +222,8 @@ async function sendReport({ pathname, searchParams }, req, res) {
     await reports.mark(key, status)
     return send(res, 200, { ok: true })
   }
-  const { refresh, days, ...choices } = Object.fromEntries(searchParams)
-  const asked = [{ ...choices, days: Number(days) }, !!refresh]
+  const { wants, days, ...choices } = Object.fromEntries(searchParams)
+  const asked = [{ ...choices, days: Number(days) }, wants]
   if (pathname === '/api/usage')
     return send(res, 200, await reports.usage(...asked))
   if (pathname === '/api/errors')
@@ -299,6 +299,7 @@ createServer(async (req, res) => {
   console.log(
     `Feedback, usage and errors: http://127.0.0.1:${PORT}  (${WHERE === '--local' ? 'local stores' : 'Cloudflare'})`
   )
+  void reports.read()
 })
 
 const PAGE = String.raw`<!doctype html>

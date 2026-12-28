@@ -141,6 +141,34 @@
     "entries": [
       {
         "date": "2026-12-28",
+        "title": "Aggiornamento a Stellar Optimizer 2.0.3",
+        "summary": "La durata delle rotazioni mostrata è quella della rotazione che si ripete, le build in classifica di Ottimizza squadra provano anche armi e set passati da un membro all'altro, e un paio di correzioni per Safari e per le pagine rimaste aperte.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Durata della rotazione**: quando si contano le prime rotazioni del combattimento, la durata e il tempo in campo mostrati sono quelli della rotazione che si ripete, anche nelle immagini da condividere. La prima rotazione, più corta, compare accanto (\"la prima 16,6 s\"); il DPS non cambia.",
+              "**Classifica automatica** di Ottimizza squadra include anche le build in cui un compagno prende l'arma o il set che un altro membro lascia, e le modifiche combinate valgono quanto sceglierle a mano."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Si possono provare altri equipaggiamenti su un risultato la cui squadra non rispetta più i minimi o le regole dei set impostati dopo.",
+              "Su Safari le ricerche con somme molto lunghe non si fermano più con \"Out of memory\".",
+              "Una pagina rimasta aperta da prima di un aggiornamento si ricarica da sola quando i suoi script non ci sono più, invece di restare bianca."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Anche la durata della prima rotazione e la sua descrizione usano la virgola per i decimali."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-28",
         "title": "Aggiornamento a Stellar Optimizer 1.133.0",
         "summary": "Arrivano i kit della beta 3 della 7.4, importazioni e salvataggi più sicuri e la traduzione italiana di Stellar per tutto il sito, con i termini ufficiali del gioco.",
         "sections": [

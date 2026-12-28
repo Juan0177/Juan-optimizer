@@ -23,6 +23,7 @@ import { MemberAvatar } from './MemberAvatar'
 import { workingSx } from './motion'
 import { mono } from './RotationInline'
 import { cutSx, RotationView, useListMotion } from './RotationSearchRows'
+import { shownLength } from './rotationLength'
 import { focusSx, hairline, numSx, quickSx, selectedSx, tokens } from './ui'
 
 /** Rows at first; the others with "Show all" */
@@ -481,7 +482,7 @@ function PlanRow({
           component="span"
           sx={{ fontSize: 12, textAlign: 'right', color: 'text.secondary' }}
         >
-          {builds.shown?.time.toFixed(1)} s
+          {shownLength(builds.shown?.time, builds.shown?.pace)?.toFixed(1)} s
         </Box>
       )}
       {isCounted ? (

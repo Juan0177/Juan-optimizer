@@ -1,6 +1,7 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
 import type {
   BonusStats,
+  PlayedPace,
   RunAttackState,
   TeamOptMember,
 } from '@genshin-optimizer/engine/team'
@@ -101,6 +102,7 @@ export interface OptimizeTeamRequest {
     | {
         attacks: TeamOpt['attacks']
         rotationTime?: number
+        pace?: PlayedPace
         fieldTime?: Partial<Record<CharacterKey, number>>
         /** The plays with random hits it is the average of */
         samples?: number
@@ -254,7 +256,7 @@ export async function optimizeTeam({
   // Minimums come first. An Energy Recharge minimum no build can reach, whatever the weapon (every
   // stat at its best in each slot, among every piece the member may use), stops the run before any
   // search, unless the team's energy weapons may lower it (the ER calculator's, or a weapon's Energy
-  // for the member): the run sees those.
+  // for the member): the run sees those. (Without rounds there is no search to stop.)
   const outOfReach: Partial<Record<CharacterKey, TeamOptShortfall[]>> = {}
   /** Every piece `member` may use, whoever holds it */
   const poolOf = (member: TeamOptMember) => {
@@ -294,6 +296,7 @@ export async function optimizeTeam({
     const { characterKey } = member
     const optConfig = optConfigs[characterKey]
     if (
+      !maxRounds ||
       !optConfig ||
       erMayDrop(characterKey) ||
       givesTeamEr.some((m) => m.characterKey !== characterKey) ||
@@ -588,6 +591,7 @@ export async function optimizeTeam({
     ...(played && {
       attacks: played.attacks,
       rotationTime: played.rotationTime,
+      ...(played.pace && { pace: played.pace }),
       ...(played.fieldTime && { fieldTime: played.fieldTime }),
     }),
     energy,

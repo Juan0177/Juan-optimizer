@@ -27,6 +27,7 @@ import { KqmGearIcons } from './KqmBuildView'
 import { MemberAvatar } from './MemberAvatar'
 import { AnimatedNumber, workingSx } from './motion'
 import { RotationView } from './RotationSearchRows'
+import { shownLength } from './rotationLength'
 import { FieldLabel, focusSx, hairline, numSx, type } from './ui'
 
 /** What the plan shown is to the player */
@@ -183,7 +184,7 @@ export function BurstPlanCard({
               </Box>
             )}
             <Box component="span" sx={{ ...type.label, ml: 'auto' }}>
-              {builds.shown.time.toFixed(1)} s
+              {shownLength(builds.shown.time, builds.shown.pace).toFixed(1)} s
             </Box>
           </>
         ) : (

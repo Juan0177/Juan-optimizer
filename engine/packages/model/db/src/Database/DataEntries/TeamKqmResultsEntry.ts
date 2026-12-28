@@ -40,6 +40,8 @@ export interface TeamKqmRunSummary {
   field?: Record<string, number>
   /** The rotation's length (seconds); absent: damage only */
   rotationTime?: number
+  /** Counted from the fight's start: seconds of its first rotation and of the ones after it */
+  pace?: { first: number; loop: number }
   /** Per member, its build's weapon and artifact sets (pieces) */
   gear: Record<
     string,
@@ -104,6 +106,7 @@ function validateSummary(v: unknown): TeamKqmRunSummary | undefined {
       : undefined
   const er = numbers(v['er'])
   const field = numbers(v['field'])
+  const pace = numbers(v['pace'])
   const { settings, rotation, setupKey } = v
   if (
     !isFiniteNumber(savedAt) ||
@@ -135,6 +138,9 @@ function validateSummary(v: unknown): TeamKqmRunSummary | undefined {
     ...(er ? { er } : {}),
     ...(field ? { field } : {}),
     ...(rotationTime !== undefined ? { rotationTime } : {}),
+    ...(pace?.['first'] && pace['loop']
+      ? { pace: { first: pace['first'], loop: pace['loop'] } }
+      : {}),
     gear: builds,
     settings,
     rotation,

@@ -4,6 +4,8 @@
 // GitHub release notes are made from it. Every deploy is a release. Notes list only what users
 // notice in the app (no SEO, deploy or tooling work): a deploy with nothing of that kind is a
 // release without notes, which the app and CHANGELOG.md leave out (GitHub calls it maintenance).
+// A note can start with its subject in bold: "**Team optimize.** Finds better teams." An entry with
+// a `title` (one sentence) is a big release: Home shows its first six notes for a month.
 //
 //   node tools/site/release.mjs draft            next release from the commits since the last tag
 //                                                 (feat → minor, fix/perf → patch, `!:` → major);

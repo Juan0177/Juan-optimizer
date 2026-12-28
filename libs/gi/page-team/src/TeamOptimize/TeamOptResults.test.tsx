@@ -6,6 +6,7 @@ import type {
   TeamOptPicks,
   TeamOptPickView,
   TeamOptResult,
+  TeamOptSession,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type {
@@ -697,6 +698,43 @@ describe('a ranking where only the picked equipment qualifies', () => {
     expect(column('Weapons').getByText('Rainslasher')).toBeTruthy()
     expect(screen.queryByText(ownWeaponOnly)).toBeNull()
     expect(screen.queryByText(noSets)).toBeNull()
+  })
+})
+
+describe('equipment picked that no build can meet the minimums with', () => {
+  const pickWith = async (session: TeamOptSession | undefined) => {
+    const onView = vi.fn()
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamOptInspector
+          characterKey="Sandrone"
+          total={createLive<number | undefined>(undefined)}
+          result={makeResult()}
+          optionsRunning={false}
+          session={async () => session}
+          picks={{ Sandrone: { weaponId: 'w_rain' } }}
+          onPicks={vi.fn()}
+          view={undefined}
+          onView={onView}
+          rotationTime={20}
+        />
+      </ThemeProvider>
+    )
+    await waitFor(() => expect(onView).toHaveBeenCalledWith(undefined, true))
+  }
+  const none: TeamOptSession = {
+    best: 1,
+    pick: async () => undefined,
+    rankings: async () => undefined,
+  }
+
+  it('says so, over the run’s own team', async () => {
+    await pickWith(none)
+    expect(screen.getByText('Requirements unmet')).toBeTruthy()
+  })
+  it('does not when the team could not be opened at all', async () => {
+    await pickWith(undefined)
+    expect(screen.queryByText('Requirements unmet')).toBeNull()
   })
 })
 

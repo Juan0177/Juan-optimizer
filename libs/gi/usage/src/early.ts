@@ -44,14 +44,30 @@ export function watchStart() {
       url = localStorage.getItem('stellar-usage-url') || ''
     } catch {}
 
+  const RELOADED = 'go-start-reload'
+  /** Loads the page anew, once: not again while the app hasn't started since */
+  const reloads = () => {
+    try {
+      if (sessionStorage.getItem(RELOADED)) return false
+      sessionStorage.setItem(RELOADED, '1')
+    } catch {
+      return false
+    }
+    isOver = true
+    location.reload()
+    return true
+  }
+
   const onError = (event: Event) => {
     const { error, message, filename, lineno, colno } = event as ErrorEvent
     const { src, href } = event.target as HTMLScriptElement & HTMLLinkElement
     const file = src || (event.target === window ? '' : href)
     if (message === undefined) {
       // (an ad blocker stops other sites')
-      if (file.indexOf(location.origin) === 0)
-        problems.push({ kind: 'load', value: `Did not load: ${file}` })
+      if (file.indexOf(location.origin) !== 0) return
+      // An older page, kept by the browser, asks for scripts the site no longer has
+      if (src && reloads()) return
+      problems.push({ kind: 'load', value: `Did not load: ${file}` })
     } else
       problems.push({
         kind: 'error',
@@ -127,6 +143,9 @@ export function watchStart() {
       window.removeEventListener('unhandledrejection', onRejection)
       window.removeEventListener('load', onLoad)
       window.removeEventListener('pagehide', onLeave)
+      try {
+        sessionStorage.removeItem(RELOADED)
+      } catch {}
       return problems.splice(0)
     },
   }

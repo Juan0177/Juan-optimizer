@@ -279,6 +279,7 @@ export function comparisonScorer({
     const ev: InvestmentEval = {
       dps: baseSeconds ? dpsOf(point) : point.team,
       seconds: point.seconds,
+      pace: point.pace,
       unmet: point.unmet,
       unmetMembers: point.unmetMembers,
       rotationLabel: auto ? autoLabel(auto.ck, auto.cons) : res.label,
