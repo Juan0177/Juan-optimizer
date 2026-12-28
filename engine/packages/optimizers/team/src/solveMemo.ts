@@ -50,11 +50,8 @@ export type SolveMemo = Map<
   { best?: { value: number; artifactIds: string[] }; below?: number }
 >
 export const solveMemo: SolveMemo = new Map()
-/** The same for the drafts (`fastSearch`): near enough, not proven */
-export const draftMemo: SolveMemo = new Map()
 
 export const SOLVE_MEMO_SIZE = 400
-export const DRAFT_MEMO_SIZE = 2000
 
 /** Keeps an answer as the memo's newest, the oldest forgotten beyond `size` */
 export function remember<T>(
@@ -88,7 +85,6 @@ export const problemMemo = new Map<
 /** Forgets every solve and compiled problem cached across runs (tests; or clean benchmarks). */
 export function clearTeamOptSolveMemo() {
   solveMemo.clear()
-  draftMemo.clear()
   problemMemo.clear()
 }
 

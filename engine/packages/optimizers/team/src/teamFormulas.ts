@@ -50,15 +50,21 @@ export interface TeamFormulas {
     arts: TeamArtifacts,
     characterKey: CharacterKey
   ) => { value: OptNode; min: number; path: string[] }[]
+  /** The damage, then each requirement, as formulas of every member's pieces (`member|stat`) */
+  whole: () => WholeFormula
+}
+
+interface WholeFormula {
   /**
-   * The damage, then each requirement, as formulas of every member's pieces (`member|stat`), with
-   * the requirements' minimums and whose they are
+   * (the same one for every set of weapons the rotation is played the same with, where the weapons
+   * are variables too: `held`)
    */
-  whole: () => {
-    graph: KqmFormulaIR
-    mins: number[]
-    owners: CharacterKey[]
-  }
+  graph: KqmFormulaIR
+  requirements: { characterKey: CharacterKey; path: string[]; min: number }[]
+  /** The variables of the weapons held: 1 each, those of the others 0 */
+  held: ReadonlySet<string>
+  /** What the damage counts times */
+  scale: number
 }
 
 /** The stats that builds add up to, by `member|stat` */
@@ -207,8 +213,9 @@ export function createTeamFormulas({
     },
     whole: () => ({
       graph: kqmFormulaIR(wholeOf()),
-      mins: nodes.constraints.map((c) => c.min),
-      owners: nodes.constraints.map((c) => c.characterKey),
+      requirements: nodes.constraints,
+      held: new Set(),
+      scale: 1,
     }),
   }
 }

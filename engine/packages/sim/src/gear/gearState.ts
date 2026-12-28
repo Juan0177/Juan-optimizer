@@ -516,7 +516,7 @@ export function gearState({
   ) => {
     ctx.hit(0, {
       characterKey: shard.owner,
-      path: ['_marker', 'shield', '906', '', 'crystallize'],
+      path: ['_marker', 'shield', '906', '', 'crystallize', shard.element],
       tag: 'other',
       element: 'physical',
       label: 'Crystallize shield',

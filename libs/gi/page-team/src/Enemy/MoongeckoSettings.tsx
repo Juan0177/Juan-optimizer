@@ -169,7 +169,7 @@ export function MoongeckoSettings({
 }
 
 /** A setting's line: its name, its field and toggle, and where its default comes from */
-function Row({
+export function Row({
   label,
   hint,
   inline,
@@ -217,11 +217,12 @@ function Row({
   )
 }
 
-/** A few seconds, to 0.1 s; emptied: the team's own (its placeholder) */
-function SecondsField({
+/** A few seconds, to 0.1 s (`whole`: a count); emptied: the team's own (its placeholder) */
+export function SecondsField({
   value,
   min,
   max,
+  whole,
   placeholder,
   disabled,
   onChange,
@@ -231,6 +232,7 @@ function SecondsField({
   value: number | undefined
   min: number
   max: number
+  whole?: boolean
   placeholder: string
   disabled?: boolean
   onChange: (value: number | undefined) => void
@@ -249,7 +251,8 @@ function SecondsField({
     if (!trimmed) return value === undefined ? setText('') : onChange(undefined)
     const v = Number(trimmed)
     if (!Number.isFinite(v)) return setText(shown)
-    const next = Math.round(Math.min(max, Math.max(min, v)) * 10) / 10
+    const digits = whole ? 1 : 10
+    const next = Math.round(Math.min(max, Math.max(min, v)) * digits) / digits
     if (next !== value) onChange(next)
     else setText(shown)
   }

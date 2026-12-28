@@ -389,7 +389,6 @@ export function createTeamProgram(
 
     /** The read that is 1 while a member holds a weapon (one of those it may hold), else 0 */
     held: heldOf,
-    isHeld: (read: string) => read.startsWith(HELD),
     /** What these filters ask for, in the order of a problem's `constraints` */
     requirements: (
       statFilters: NonNullable<TeamProgramProblem['statFilters']>

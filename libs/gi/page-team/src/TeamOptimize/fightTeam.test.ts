@@ -336,3 +336,35 @@ describe('the enemy’s RES under the rotation’s own shred', () => {
     ).toBeCloseTo(1.35, 2)
   })
 })
+
+describe('the team a fight is worked out with', () => {
+  const teamOf = (
+    members: string[],
+    applications?: Parameters<typeof fightTeamOf>[0]['applications']
+  ) =>
+    fightTeamOf({
+      members: members as never,
+      evaluation: { attacks: {} } as never,
+      attacks: {},
+      teamData: {} as never,
+      rotationTime: 20,
+      enemyOverride: {},
+      applications,
+    })!
+  it('knows the shields and the Accord its members bring', () => {
+    expect(teamOf(['Zhongli', 'HuTao', 'Yelan', 'Layla'])).toMatchObject({
+      shielder: 'geoElectro',
+      accord: true,
+    })
+    const none = teamOf(['Bennett', 'Xiangling', 'Fischl'])
+    expect(none.shielder).toBeUndefined()
+    expect(none.accord).toBe(false)
+  })
+  it('has the first rotation as played, before the looped one', () => {
+    const applications = applicationsOf([hit(30, { element: 'cryo' })], 600)
+    const team = teamOf(['Mitya'], applications)
+    expect(team.cycle).toBe(applications.cycle)
+    expect(team.firstCycle).toBe(applications.firstCycle)
+    expect(team.firstCycle?.full?.cryoHits).toEqual([[0.5, 1]])
+  })
+})

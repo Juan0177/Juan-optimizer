@@ -1,4 +1,8 @@
 import { notEmpty, objKeyMap } from '@genshin-optimizer/common/util'
+import {
+  isCalcEnergyWeapon,
+  isFavonius,
+} from '@genshin-optimizer/engine/energy'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   addBonusStats,
@@ -69,7 +73,7 @@ export function createTeamSetup({
   | 'teamId'
   | 'teamOpt'
 > & { maxRounds: number }) {
-  const { solve, drafting, drafts, isDrafting } = createTeamSolver(solveRaw)
+  const solve = createTeamSolver(solveRaw)
   const members = teamOptMembers(database, teamId)
   // (one set left on among the sets the inventory has pieces of: its 4 pieces in every build)
   const owned = new Set<string>(database.arts.values.map((a) => a.setKey))
@@ -91,7 +95,10 @@ export function createTeamSetup({
       optConfigs[m.characterKey]?.statFilters ?? {},
     ])
   ) as Partial<Record<CharacterKey, StatFilters>>
-  // The calculator and manual weapon relief depend on the ordered weapons, never artifacts.
+  // The calculator and manual weapon relief depend on the ordered weapons, never artifacts (and
+  // only on those that give Energy).
+  const givesEnergy = ({ id, key }: ICachedWeapon) =>
+    isFavonius(key) || isCalcEnergyWeapon(key) || !!teamOpt.weaponEnergy[id]
   const requirements = new Map<
     string,
     {
@@ -105,7 +112,9 @@ export function createTeamSetup({
     const key = members
       .map(({ characterKey }) => {
         const weapon = weapons[characterKey]
-        return weapon ? `${weapon.id}:${weapon.key}:${weapon.refinement}` : ''
+        return weapon && givesEnergy(weapon)
+          ? `${weapon.id}:${weapon.key}:${weapon.refinement}`
+          : ''
       })
       .join('|')
     let value = requirements.get(key)
@@ -221,6 +230,11 @@ export function createTeamSetup({
     weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
     ctx: TeamGearContext = context
   ) => rotationForWeapons?.(weapons, ctx)
+  /** The plays with random hits this one is the average of: the more, the less it jumps with the builds */
+  const samplesIn = (
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+    ctx: TeamGearContext = context
+  ) => Math.max(1, playIn(weapons, ctx)?.samples ?? 1)
   // (problems and evaluations are kept by the play they score on; a play without a key is taken
   // to be one per set of weapons)
   const playKeyIn = (
@@ -229,6 +243,14 @@ export function createTeamSetup({
   ) => {
     const key = rotationForWeapons?.playKey?.(weapons, ctx)
     return key === undefined ? '' : String(hash53(key))
+  }
+  /** The artifact stats this play read */
+  const statsRead = (
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+    ctx: TeamGearContext = context
+  ) => {
+    playIn(weapons, ctx)
+    return rotationForWeapons?.statsRead?.(weapons, ctx) ?? []
   }
   const artsIn = (s: TeamState, characterKey: CharacterKey) =>
     Object.values(s.builds[characterKey] ?? {})
@@ -280,8 +302,8 @@ export function createTeamSetup({
     return baseTime && time && time !== baseTime ? baseTime / time : 1
   }
   /** The length of the rotation `s` plays (seconds) */
-  const timeIn = (s: TeamState) =>
-    playIn(weaponsIn(s))?.rotationTime ?? teamOpt.rotationTime
+  const timeIn = (s: TeamState, ctx: TeamGearContext = context) =>
+    playIn(weaponsIn(s), ctx)?.rotationTime ?? teamOpt.rotationTime
   const withStates = new WeakMap<TeamOpt['attacks'], TeamOpt['attacks']>()
   /** The attacks played with these weapons (the same object for the same play) */
   const attacksIn = (
@@ -391,17 +413,30 @@ export function createTeamSetup({
   })
   // (`rotationForWeapons`: a play per set of weapons, or of builds when a kit reads their stats)
   const formulasOf = createFormulaCache()
+  /** The rotation as it is played with these weapons */
+  const playedWith = (
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
+    ctx: TeamGearContext = context
+  ) => ({
+    attacks: attacksIn(weapons, ctx),
+    scale: timeScaleOf(weapons, ctx),
+  })
+  /** The team's formulas with these weapons in a rotation played already, with them or others */
+  const formulasPlayed = (
+    play: ReturnType<typeof playedWith>,
+    weapons: Partial<Record<CharacterKey, ICachedWeapon>>
+  ) =>
+    fromPlay({
+      ...play,
+      weapons,
+      statFilters: requirementsFor(weapons).filters,
+    })
   /** The team's formulas in this play */
   const formulasIn = (
     weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
     ctx: TeamGearContext = context
   ) => {
-    const formulas = fromPlay({
-      attacks: attacksIn(weapons, ctx),
-      weapons,
-      statFilters: requirementsFor(weapons).filters,
-      scale: timeScaleOf(weapons, ctx),
-    })
+    const formulas = formulasPlayed(playedWith(weapons, ctx), weapons)
     if (formulas) return formulas
     return formulasOf(
       JSON.stringify([
@@ -452,19 +487,26 @@ export function createTeamSetup({
     })?.minimums?.(fixedArtsIn(s, characterKey), characterKey)
   // (a state is evaluated once: several steps ask for the same one)
   const evaluations = new Map<string, ReturnType<typeof evaluateInRaw>>()
+  const evaluationKey = (s: TeamState, ctx: TeamGearContext) =>
+    JSON.stringify([s.builds, s.weaponIds, playKeyIn(weaponsIn(s), ctx)])
   /** `s`'s damage, its stat-driven effects with `ctx`'s builds (the round's) */
   const evaluateIn = (s: TeamState, ctx: TeamGearContext = context) => {
-    const key = () =>
-      JSON.stringify([s.builds, s.weaponIds, playKeyIn(weaponsIn(s), ctx)])
-    const known = key()
+    const known = evaluationKey(s, ctx)
     if (evaluations.has(known)) return evaluations.get(known)
     const result = evaluateInRaw(s, false, ctx)
     // (its play's key once played: the same as other builds' that play the same)
-    evaluations.set(key(), result)
+    evaluations.set(evaluationKey(s, ctx), result)
     return result
   }
   /** `s`'s damage with its own builds' stat-driven effects, as its replay counts it */
   const settledIn = (s: TeamState) => evaluateIn(s, s)
+  /** `settledIn`, where that takes no new play (none: these builds were not played yet) */
+  const playedIn = (s: TeamState) => {
+    const own = evaluationKey(s, s)
+    return evaluations.has(own) || own === evaluationKey(s, context)
+      ? settledIn(s)
+      : undefined
+  }
   const evaluateInRaw = (
     s: TeamState,
     shown = false,
@@ -698,18 +740,18 @@ export function createTeamSetup({
     ownBonusStats,
     breaksSetRules,
     currentIn,
-    drafting,
-    drafts,
     evaluateIn,
     fixedArtsIn,
     formulasIn,
-    isDrafting,
+    formulasPlayed,
     keepsSetRules,
     mainStatAssumptionLevel,
     members,
     minimumsWith,
     optConfigs,
     order,
+    playedIn,
+    playedWith,
     playKeyIn,
     problemIn,
     requirementsFor,
@@ -720,6 +762,8 @@ export function createTeamSetup({
     start,
     statFilters,
     state,
+    samplesIn,
+    statsRead,
     teamLocations,
     timeIn,
     useContext,

@@ -1,4 +1,4 @@
-import { objMap } from '@genshin-optimizer/common/util'
+import { Heap, objMap } from '@genshin-optimizer/common/util'
 import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ArtSetExclusion } from '@genshin-optimizer/gi/db'
@@ -88,49 +88,21 @@ export function plotConfigFor(setup: Setup): PlotConfig | undefined {
   return { scale, base, len: Math.floor(range.max / scale) - base + 2 }
 }
 
-/** Max-heap of work items by upper bound, so that promising regions are solved first */
-export class WorkHeap {
-  private readonly heap: WorkItem[] = []
+/** The queued work items, those with the highest upper bound first: promising regions are solved first */
+export class WorkHeap extends Heap<WorkItem> {
   /** Builds in the queued items */
   total = 0
-  get size() {
-    return this.heap.length
+  constructor() {
+    super(before)
   }
-  push(item: WorkItem) {
-    const { heap } = this
+  override push(item: WorkItem) {
     this.total += item.count
-    heap.push(item)
-    let i = heap.length - 1
-    while (i > 0) {
-      const parent = (i - 1) >> 1
-      if (!before(heap[i], heap[parent])) break
-      ;[heap[i], heap[parent]] = [heap[parent], heap[i]]
-      i = parent
-    }
+    super.push(item)
   }
-  pop(): WorkItem | undefined {
-    const { heap } = this
-    const top = heap[0]
+  override pop() {
+    const top = super.pop()
     if (top) this.total -= top.count
-    const last = heap.pop()
-    if (heap.length && last) {
-      heap[0] = last
-      let i = 0
-      for (;;) {
-        const l = 2 * i + 1,
-          r = l + 1
-        let best = i
-        if (l < heap.length && before(heap[l], heap[best])) best = l
-        if (r < heap.length && before(heap[r], heap[best])) best = r
-        if (best === i) break
-        ;[heap[i], heap[best]] = [heap[best], heap[i]]
-        i = best
-      }
-    }
     return top
-  }
-  peek(): WorkItem | undefined {
-    return this.heap[0]
   }
 }
 function before(a: WorkItem, b: WorkItem) {

@@ -4,6 +4,55 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v1.130.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.130.0) (2026-12-28)
+
+### New
+
+- The next Stygian Onslaught season, Battle of Surging Thunder: its three bosses as the enemy, with their HP and RES, and their mechanics counted in the time to defeat them.
+
+### Improved
+
+- Stygian Onslaught bosses with modelled mechanics show the RES of all their phases at once. DPS and builds are always for the boss's main phase, and a team set to another one moves to it by itself.
+
+## [v1.129.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.129.0) (2026-12-28)
+
+### Improved
+
+- Search rotations is easier to find: it's next to Write rotation, and first in the rotation window.
+- The rotation window is simpler. Burst scenarios is on the rotation's line in the tab, and Export to gcsim is under Export team.
+- The built-in rotation templates are gone: Search rotations finds rotations for your own team instead.
+
+### Fixed
+
+- Team variants: rotations you change by hand in Combinations are marked as edited.
+- On phones, the buttons in the rotation window are no longer cut off.
+
+## [v1.128.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.128.0) (2026-12-28)
+
+### New
+
+- The Improve tab can pick the artifacts to level for your whole team: one button switches it to Team DPS, which counts every hit of the rotation. A character's menu in Team optimize opens it too.
+
+### Improved
+
+- The progress line of Team optimize and KQM Theorycrafting keeps moving during long runs instead of standing still for seconds.
+
+### Fixed
+
+- The ER calculator's How it works opens in front of the calculator, and closing it leaves the calculator open.
+
+## [v1.127.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.127.0) (2026-12-28)
+
+### Improved
+
+- Team optimize finds better teams. It now chooses everyone's weapons, artifact sets and artifacts together, so a weapon or artifact that several characters want goes to whoever the team gains most with.
+- Team optimize finds a team that meets every minimum in more cases where it said there was none.
+- Team optimize is faster: a typical run that also chooses weapons takes about 40% less time.
+
+### Fixed
+
+- How good a character's artifacts are always counts for the team's damage now, not for the character's own optimization target. The rating was missing for some characters.
+
 ## [v1.126.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v1.126.2) (2026-12-27)
 
 ### Fixed

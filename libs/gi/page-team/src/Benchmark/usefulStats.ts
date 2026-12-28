@@ -252,7 +252,7 @@ export const AssumingRotation = createContext(false)
 const none = () => () => {}
 /**
  * The substats that count for a member with the gear it has, or with `gear`. Undefined until they
- * are known (or never, without `wanted`), null without a target or a rotation to count them for.
+ * are known (or never, without `wanted`), null without a rotation or a target to count them for.
  */
 export function useUsefulStats(
   teamId: string,
@@ -270,6 +270,7 @@ export function useUsefulStats(
   const useful = useSyncExternalStore(wanted ? read : none, () =>
     store.get(id, characterKey)
   )
+  // (its own target's give way to the team's damage once that rotation is played)
   const assuming = useContext(AssumingRotation)
-  return useful === null && assuming ? undefined : useful
+  return assuming && (!useful || useful.by === 'target') ? undefined : useful
 }

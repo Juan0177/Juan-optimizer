@@ -12,7 +12,8 @@ The app theme (`@genshin-optimizer/gi/theme`) already gives tonal buttons and `g
 
 ## Colour
 - Gold marks exactly: the one main action on screen (`giCtaSx`, solid), a selection (`selectedSx`),
-  an edited value (gold text), keyboard focus. Nothing else is gold.
+  an edited value (gold text), keyboard focus, and the rotation search (outlined: its button and its
+  tile, found beside the plain ways to start). Nothing else is gold.
 - Other buttons are tonal (`variant="contained"` with a colour gets the tonal theme style),
   outlined (`color="inherit"`, hairline border) or text buttons.
 - Element hues (theme.palette[element].main) mark character data only.

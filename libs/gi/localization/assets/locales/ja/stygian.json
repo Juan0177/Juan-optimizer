@@ -29,7 +29,9 @@
     "1012061": "百戦錬磨のドモヴォーイの彫刻師（百風）",
     "1012063": "游雪のブレードガーディアン（永遠の余韻）",
     "1013061": "波濤の投錨者（狂嵐の牙）",
-    "1014061": "合成獣・シェルスピナー（硬質キチン）"
+    "1014061": "合成獣・シェルスピナー（硬質キチン）",
+    "1015061": "Primo Geovishap: Flashing Thunderscales",
+    "1015062": "Immortal Construct: Petrified Delusion"
   },
   "lore": {
     "1001061": "水滴が凝縮して産み出された、人の胚子のような姿を持つ魔物。\nこれまで無数の意識が水に溶けてきた。しかし元来、水は宇宙と同様に、誕生を渇望する魂に満ち溢れていた。\n地脈の激しい乱れの影響下で、水底に沈んだ苦痛と怨念はかつて人だった形を歪ませた。哀しき消滅の物語が、再び繰り返されようとしている…",
@@ -61,7 +63,9 @@
     "1012061": "風元素を斧やノミとする、強靭な肉体を持つ真氷彫刻師。\nそのひどい芸術センスが地脈の奔流に更に歪められて再現された結果、この彫刻師は救いようのないほど狂ったインスピレーションに呑まれた。彼は荒れ狂う嵐で骨肉を彫り、壊れぬ真氷で魂を封じ、目の前にいる侵入者を悪夢の展示会の最新作に仕立てあげようと、躍起になっている。",
     "1012063": "雪の精の一族の中でも地位の高い、古の雪の精。かつて「生涯をかけて雪の精の一族を守る」という使命を授かった。\n地脈の奔流の間違った影響を受け、「守る」という空虚な執念のうち、残されたのは殺戮の本能のみとなった。氷の棺の陰に潜んだ彼女は、予測不能な氷剣として、近づくものすべてを引き裂こうとしている。",
     "1013061": "古代文明が水中を自由に探索するという大願を果たすために生まれた、比類なき力を持つ異怪の獣。\n変異した地脈による狂気じみた再現の中で、その体内で深い眠りについていた比類なき血脈が完全に暴走した——その肉体は深海の極限の重圧をものともせず、目に見えない潮流に真っ向から抗うほどの暴虐なる偉力に満ちている。今や理性が燃え尽きたそれは、視界に入るすべてをことごとく微塵に引き裂こうとしている。",
-    "1014061": "硬い外殻を持つ錬金術で作られた合成獣。\n地脈乱象による歪んだ進化の果てに、もとより比類なく堅固だったキチン質の甲殻は、砕きがたい堅牢な鎧へと鍛え上げられた。その重鎧を突き動かすのは、すべてを滅ぼそうとする激しい怒りと憎悪である。"
+    "1014061": "硬い外殻を持つ錬金術で作られた合成獣。\n地脈乱象による歪んだ進化の果てに、もとより比類なく堅固だったキチン質の甲殻は、砕きがたい堅牢な鎧へと鍛え上げられた。その重鎧を突き動かすのは、すべてを滅ぼそうとする激しい怒りと憎悪である。",
+    "1015061": "After many years, the awesomely powerful Primo Geovishaps have grown accustomed to changes in their elemental environment.\nWarped by the chaos within the Ley Lines, the explosive scales it sheds intertwine with raging thunderbolts. Veiled in layer upon layer of illusions, its colossal form grows ever harder to discern...",
+    "1015062": "A mere byproduct, manufactured solely to bring a certain selfish plan to fruition. Its body has long since outlived its usefulness as a vessel, and the creature has been reduced to roaming the wilds like a broken, mindless beast.\nTwisted and remade by the turbulent Ley Lines, the creature now bears its destructive delusions as crystals upon its flesh, which ceaselessly radiate an ever-renewing agony..."
   },
   "mechanics": {
     "1001061": [
@@ -415,6 +419,30 @@
         "name": "激怒状態",
         "text": "この形態では、<color=#FFD780FF>「殻ごもり」で得た追加耐性</color>を失い、さらに氷元素耐性も低下する。その間、「怒り」を消費し続ける。「怒り」が尽きるとこの状態は解除され、強敵は再び殻にこもる。"
       }
+    ],
+    "1015061": [
+      {
+        "name": "Primordial Shower: Electro",
+        "text": "During battle, the Nemesis will draw upon the power of Electro to unleash a Primordial Shower. If this attack hits a character protected by a <color=#FFD780FF>Shield</color>, the Nemesis will take DMG in return. If the Shield's elemental type is <color=#FFD780FF>Geo or Electro</color>, the amount of reflected DMG will be increased."
+      },
+      {
+        "name": "Scales and Claws",
+        "text": "When the battle begins, this Nemesis will scatter explosive scales around itself. After exploding, one of the scales will transform into a Geovishap to aid the Nemesis. While the Geovishap is present on the field, the Nemesis has its All Elemental RES and Physical RES greatly increased. Additionally, when the Nemesis prepares to unleash a Primordial Shower, the Geovishap will self-destruct, dealing massive Electro DMG to nearby characters."
+      },
+      {
+        "name": "Murky Turmoil",
+        "text": "When the Geovishap formed from a scale takes <color=#FFD780FF>DMG from an Enlightened Character who has gained the Grand Accord effect</color> for the first time, its true form will be revealed: It will lose a large amount of HP, and <color=#FFD780FF>its All RES will be greatly decreased</color>. Defeating this Geovishap will cause the Nemesis to take massive reflected DMG."
+      }
+    ],
+    "1015062": [
+      {
+        "name": "Lifeflare: Tenacity",
+        "text": "During battle, the Nemesis will consume its own HP to enter the Lifeflare: Tenacity state and gain multiple layers of restoring shields. While in this state, the Nemesis will restore its own HP whenever it deals DMG. Due to the Ley Line's effects, each time a layer of restoring shields is destroyed, the Nemesis will suffer a powerful impact that interrupts its current skill, causing it to lose a certain amount of HP. If the Nemesis is affected by <color=#FFD780FF>Radiance: Stellar Glimmer</color>, it will gain fewer layers of restoring shields upon entering this state.\nDue to the Ley Line disorder, these shields will be more durable, and the Nemesis will restore less HP while affected by <color=#FFD780FF>Radiance: Stellar Glimmer</color>."
+      },
+      {
+        "name": "Scorching Radiance: Revitalization",
+        "text": "When the number of restoring shield layers falls below a certain threshold or the Nemesis has been in the Lifeflare: Tenacity state for a certain duration, it will attempt to unleash Scorching Radiance: Revitalization, which causes it to perform an AoE attack and exit the Lifeflare: Tenacity state. This attack can only be interrupted by destroying all layers of restoring shields. Due to the Ley Line disorder, the Nemesis will restore a large amount of HP as long as it successfully unleashes Scorching Radiance: Revitalization."
+      }
     ]
   },
   "tags": {
@@ -516,6 +544,12 @@
     "1014061": {
       "good": "{SPRITE_PRESET#11001}元素キャラクター | 星反応キャラクター | ダメージを与える頻度が高いキャラクター",
       "bad": "ダメージを与える頻度が低いキャラクター"
+    },
+    "1015061": {
+      "good": "啓導キャラクター | シールドキャラクター"
+    },
+    "1015062": {
+      "good": "Stellar Glimmer characters  | Shield Characters"
     }
   },
   "season": {
@@ -532,6 +566,7 @@
     "5269011": "星芒の戦い",
     "5269012": "輝星の戦い",
     "5269013": "怒涛の戦い",
-    "5269014": "霜鋒の戦い"
+    "5269014": "霜鋒の戦い",
+    "5269015": "Battle of Surging Thunder"
   }
 }

@@ -1,6 +1,4 @@
 import { Fold } from '@genshin-optimizer/common/ui'
-import type { RotationMember } from '@genshin-optimizer/engine/sim'
-import { rotationTemplateKinds } from '@genshin-optimizer/engine/sim'
 import { characterAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptKqm } from '@genshin-optimizer/gi/db'
@@ -13,7 +11,6 @@ import {
   Box,
   ButtonBase,
   Checkbox,
-  Chip,
   IconButton,
   Tooltip,
   Typography,
@@ -22,11 +19,10 @@ import {
 } from '@mui/material'
 import { memo, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ComboRotationPreview, VersionCombo } from './kqmVersionCombos'
+import type { ComboRotation, VersionCombo } from './kqmVersionCombos'
 import { memberNamesOf } from './memberNames'
 import { OptionPill } from './OptionPill'
 import { RotationFields } from './RotationFields'
-import { templateText } from './rotationText'
 import {
   focusSx,
   hairline,
@@ -38,22 +34,6 @@ import {
 } from './ui'
 import { RotationLines, VersionFaces, VersionRoster } from './VersionFaces'
 import { versionChanges } from './versionRows'
-
-/** A rotation picked or written by hand for one of the teams */
-export interface ComboEdit {
-  text: string
-  opener: string
-  /** The template it is, or the original's swapped: not written by hand */
-  from?: string
-}
-
-/** The rotation a team is made with, by hand or as it comes */
-export const comboRotation = (auto: ComboRotationPreview, edit?: ComboEdit) =>
-  edit ?? {
-    text: auto.text,
-    opener: auto.opener,
-    from: auto.source === 'template' ? auto.template?.id : 'own',
-  }
 
 const Badge = ({ children }: { children: string }) => (
   <Box
@@ -73,82 +53,6 @@ const Badge = ({ children }: { children: string }) => (
   </Box>
 )
 
-/** Its rotation to pick or write: the original's, a template's, or by hand */
-function ComboRotationEditor({
-  auto,
-  edit,
-  names,
-  disabled,
-  onEdit,
-}: {
-  auto: ComboRotationPreview
-  edit?: ComboEdit
-  names: RotationMember[]
-  disabled: boolean
-  onEdit: (edit: ComboEdit) => void
-}) {
-  const { t } = useTranslation('page_team')
-  const rotation = comboRotation(auto, edit)
-  const choice = (
-    from: string,
-    label: string,
-    source: string,
-    made: { text: string; opener: string }
-  ) => {
-    const isOn = rotation.from === from
-    return (
-      <Tooltip key={from} arrow describeChild title={source}>
-        <Chip
-          size="small"
-          label={label}
-          variant={isOn ? 'filled' : 'outlined'}
-          color={isOn ? 'primary' : 'default'}
-          disabled={disabled}
-          onClick={() => onEdit({ ...made, from })}
-        />
-      </Tooltip>
-    )
-  }
-  return (
-    <Box sx={{ px: 1.5, pb: 1.5, pt: 1, borderTop: hairline }}>
-      {auto.exactTemplates.length > 0 && (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mb: 1 }}>
-          {auto.swapped.text.trim() &&
-            choice(
-              'own',
-              t('teamOpt.versions.fromTeam', 'This team’s'),
-              '',
-              auto.swapped
-            )}
-          {auto.exactTemplates.map((tm) =>
-            choice(
-              tm.id,
-              t('teamOpt.versions.template', {
-                defaultValue: 'Template: {{kind}}',
-                kind: t(
-                  `teamOpt.templates.kind.${tm.kind}`,
-                  rotationTemplateKinds[tm.kind]
-                ),
-              }),
-              tm.source.name,
-              {
-                text: templateText(tm.text, names),
-                opener: tm.opener ? templateText(tm.opener, names) : '',
-              }
-            )
-          )}
-        </Box>
-      )}
-      <RotationFields
-        names={names}
-        value={rotation}
-        disabled={disabled}
-        onChange={onEdit}
-      />
-    </Box>
-  )
-}
-
 interface ComboLineProps {
   combo: VersionCombo
   isOn: boolean
@@ -156,15 +60,16 @@ interface ComboLineProps {
   rootMembers: readonly CharacterKey[]
   rootKqm?: TeamOptKqm
   /** Its rotation as it comes; absent: it is looked for */
-  auto?: ComboRotationPreview
-  edit?: ComboEdit
+  auto?: ComboRotation
+  /** Its rotation as changed by hand */
+  edit?: ComboRotation
   showRotation: boolean
   /** Who its search has on the field; absent: the original's main DPS */
   main?: CharacterKey
   disabled: boolean
   onToggle: (key: string) => void
   onOpen: (key: string) => void
-  onEdit: (key: string, edit?: ComboEdit) => void
+  onEdit: (key: string, edit?: ComboRotation) => void
   onMain: (setKey: string, main: CharacterKey) => void
 }
 
@@ -194,7 +99,7 @@ const ComboLine = memo(function ComboLine({
     i18n,
     gender
   )
-  const rotation = auto && comboRotation(auto, edit)
+  const rotation = auto && (edit ?? auto)
   const editLabel = t(
     'page_team:teamOpt.versions.editRotation',
     'Edit its rotation'
@@ -267,11 +172,9 @@ const ComboLine = memo(function ComboLine({
               <VersionRoster row={combo} rootMembers={rootMembers} />
             )}
           </Typography>
-          {rotation && rotation.from !== 'own' && (
+          {auto && edit && (
             <Badge>
-              {rotation.from
-                ? t('page_team:teamOpt.versions.badgeTemplate', 'Template')
-                : t('page_team:teamOpt.versions.badgeEdited', 'Edited')}
+              {t('page_team:teamOpt.versions.badgeEdited', 'Edited')}
             </Badge>
           )}
         </ButtonBase>
@@ -340,14 +243,22 @@ const ComboLine = memo(function ComboLine({
         </Box>
       )}
       <Fold in={isOpen && !!auto} unmountOnExit>
-        {auto && (
-          <ComboRotationEditor
-            auto={auto}
-            edit={edit}
-            names={names}
-            disabled={disabled}
-            onEdit={(next) => onEdit(key, next)}
-          />
+        {rotation && (
+          <Box sx={{ px: 1.5, pb: 1.5, pt: 1, borderTop: hairline }}>
+            <RotationFields
+              names={names}
+              value={rotation}
+              disabled={disabled}
+              onChange={(next) =>
+                onEdit(
+                  key,
+                  next.text === auto.text && next.opener === auto.opener
+                    ? undefined
+                    : next
+                )
+              }
+            />
+          </Box>
         )}
       </Fold>
     </Box>
@@ -366,8 +277,8 @@ export function ComboList({
   combos: readonly VersionCombo[]
   isOn: (key: string) => boolean
   /** A team's rotation as it comes; absent: rotations are looked for */
-  autoOf?: (combo: VersionCombo) => ComboRotationPreview
-  edits: Readonly<Record<string, ComboEdit>>
+  autoOf?: (combo: VersionCombo) => ComboRotation
+  edits: Readonly<Record<string, ComboRotation>>
   mainOf: (combo: VersionCombo) => CharacterKey | undefined
 } & Pick<
   ComboLineProps,

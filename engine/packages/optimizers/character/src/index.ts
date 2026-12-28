@@ -62,6 +62,7 @@ export {
   compareScores,
   DEFICIT_TOL,
   distinctMains,
+  graphReading,
   graphValues,
   KQM_CUSTOM_ROLLS,
   KQM_FIXED_ROLLS,
@@ -109,6 +110,7 @@ export {
   screenSets,
   searchSet,
   tapeFormulaIR,
+  withSlopes,
   withStatOutput,
 } from './kqm/index.js'
 export {

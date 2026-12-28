@@ -17,7 +17,6 @@ import type {
   FrameData,
   RotationAction,
   RotationMember,
-  RotationTemplate,
   SimHit,
 } from '@genshin-optimizer/engine/sim'
 import {
@@ -28,7 +27,6 @@ import {
   namedCharacters,
   STEADY_COUNTED,
   STEADY_REPEATS,
-  templatesForTeam,
 } from '@genshin-optimizer/engine/sim'
 import type {
   TeamDataOverrides,
@@ -87,7 +85,6 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { GcsimDialog } from '../gcsim/GcsimDialog'
 import { AttackEditor } from './AttackEditor'
 import { HitLabel, useAttackInfo, variantColor } from './AttackName'
 import type { TeamBuff } from './buffs'
@@ -113,7 +110,6 @@ import {
   SettingChip,
   SwapTimeChip,
 } from './RotationSettingChip'
-import { TemplatesButton } from './RotationTemplates'
 import type { TimelineMoment } from './RotationTimeline'
 import { laneColor, RotationTimeline, SHORT_SCREEN } from './RotationTimeline'
 import type { RotationTimingSettings } from './RotationTiming'
@@ -169,9 +165,9 @@ import {
   useStored,
   writeStored,
 } from './rotationStore'
-import { starterRotation, templateText } from './rotationText'
 import { teamQuickTokens, teamSyntaxRows } from './rotationWriterHints'
 import { useSimText } from './simText'
+import { SearchTile } from './TeamOptimizeStart'
 import { TimelineDetailDialog } from './TimelineDetailDialog'
 import { useMomentFigures, useTimelineFigures } from './TimelineFigures'
 import type { AuraKey } from './timelineModel'
@@ -190,8 +186,8 @@ import type { SetTeamOpt, TeamOptUpdate } from './useTeamOpt'
 import { kqmRotationView, sortedJson, useTeamOpt } from './useTeamOpt'
 import { useWriterPreview } from './useWriterPreview'
 import {
-  GcsimExportButton,
   GcsimImportButton,
+  RotationSearchButton,
   SyntaxHelpButton,
   ToolbarGroup,
 } from './WriterToolbar'
@@ -216,7 +212,7 @@ export function useRotationWriter({
   kqmBuilds,
   kqmBuffs,
   kqmOverrides,
-  searchButton,
+  search,
 }: {
   teamId: string
   members: TeamOptMember[]
@@ -236,8 +232,8 @@ export function useRotationWriter({
   kqmBuffs?: TeamBuff[]
   /** With KQM: the shown result's builds as team data (what each buff gives on the timeline) */
   kqmOverrides?: TeamDataOverrides
-  /** A rotation search's button beside the rotation box, from its text (it may replace it) */
-  searchButton?: SearchButton
+  /** The tab's rotation search, from the rotation being written (it may replace it) */
+  search?: WriterSearch
 }) {
   const { t, i18n } = useTranslation('page_team')
   const database = useDatabase()
@@ -499,7 +495,7 @@ export function useRotationWriter({
         kqmBuilds={kqmBuilds}
         kqmBuffs={kqmBuffs}
         kqmOverrides={kqmOverrides}
-        searchButton={searchButton}
+        search={search}
         setTeamOpt={setTeamOpt}
         onApplied={setApplied}
       />
@@ -539,9 +535,7 @@ export function useRotationWriter({
     /** Whether the writer is open (`useWriterOpen` to follow it) */
     openStore,
     openWriter: openStore.open,
-    /** Opens the writer with a template in its boxes (used once the player applies it) */
-    openTemplate: openStore.openTemplate,
-    /** Opens the writer with a rotation and its opener typed in, as a template */
+    /** Opens the writer with a rotation and its opener typed in (used once the player applies it) */
     openRotation: ({ text, opener }: RotationPlayed) => {
       setRotationDraft(database, rid, text)
       setOpenerDraft(database, rid, opener?.text ?? '')
@@ -561,7 +555,6 @@ export type RotationWriterHandle = ReturnType<typeof useRotationWriter>
 /** Whether a writer is open, as a store: the page does not draw again when it opens or closes */
 function writerOpenStore() {
   let open = false
-  let template: RotationTemplate | undefined
   let opener: OpenerPlay | undefined
   let gcsim = false
   const listeners = new Set<() => void>()
@@ -579,34 +572,23 @@ function writerOpenStore() {
       }
     },
     open: () => {
-      template = undefined
-      gcsim = false
-      set(true)
-    },
-    openTemplate: (next: RotationTemplate) => {
-      template = next
       gcsim = false
       set(true)
     },
     openOpener: (next: OpenerPlay | undefined) => {
-      template = undefined
       opener = next
       gcsim = false
       set(true)
     },
     openGcsim: () => {
-      template = undefined
       gcsim = true
       set(true)
     },
-    /** The template it was opened with (until it closes) */
-    takeTemplate: () => template,
     /** The opener typed in it as it was opened (until it closes) */
     takeOpener: () => opener,
     /** Whether it was opened importing from gcsim */
     takeGcsim: () => gcsim,
     close: () => {
-      template = undefined
       opener = undefined
       gcsim = false
       set(false)
@@ -621,8 +603,8 @@ export function useWriterOpen(writer: Pick<RotationWriterHandle, 'openStore'>) {
   return useSyncExternalStore(writer.openStore.subscribe, writer.openStore.get)
 }
 
-/** `useRotationWriter`'s search button, drawn from the rotation being written */
-export type SearchButton = (rotation: {
+/** `useRotationWriter`'s search: its window, drawn from the rotation being written while it is open */
+export type WriterSearch = (rotation: {
   text: string
   names: RotationMember[]
   /** Writes a rotation with its opener (none: without one) */
@@ -634,8 +616,10 @@ export type SearchButton = (rotation: {
     timing: RotationTimingSettings
     frameData: FrameData
   }
+  /** Closes the search */
+  onClose: () => void
   /** Closes the writer: the tab has another rotation now */
-  close: () => void
+  closeWriter: () => void
 }) => ReactNode
 
 /** The writer window, drawn while its store says it is open */
@@ -644,13 +628,12 @@ function WriterHost({
   ...props
 }: { store: WriterOpenStore } & Omit<
   Parameters<typeof WriterModal>[0],
-  'onClose' | 'takeTemplate' | 'takeOpener' | 'takeGcsim'
+  'onClose' | 'takeOpener' | 'takeGcsim'
 >) {
   const open = useSyncExternalStore(store.subscribe, store.get)
   return open ? (
     <WriterModal
       {...props}
-      takeTemplate={store.takeTemplate}
       takeOpener={store.takeOpener}
       takeGcsim={store.takeGcsim}
       onClose={store.close}
@@ -785,11 +768,10 @@ function WriterModal({
   kqmBuilds,
   kqmBuffs,
   kqmOverrides,
-  searchButton,
+  search,
   setTeamOpt,
   onClose,
   onApplied,
-  takeTemplate,
   takeOpener,
   takeGcsim,
 }: {
@@ -800,12 +782,10 @@ function WriterModal({
   kqmBuilds: Partial<Record<CharacterKey, KqmBuild>> | undefined
   kqmBuffs: TeamBuff[] | undefined
   kqmOverrides: TeamDataOverrides | undefined
-  searchButton: SearchButton | undefined
+  search: WriterSearch | undefined
   setTeamOpt: (update: TeamOptUpdate) => void
   onClose: () => void
   onApplied: (undo: WriterUndo) => void
-  /** The template it opens with, if any */
-  takeTemplate?: () => RotationTemplate | undefined
   /** The opener typed in it as it opens: counted, or played before the rotations counted */
   takeOpener?: () => OpenerPlay | undefined
   /** Whether it opens importing from gcsim */
@@ -839,15 +819,12 @@ function WriterModal({
     () => members.map((m) => m.characterKey),
     [members]
   )
-  const templates = useMemo(() => templatesForTeam(memberKeys), [memberKeys])
   const startsEmpty = tabStartsWithoutEnergy(database, teamId, !!kqm)
-  const [startTemplate] = useState(() => takeTemplate?.())
-  const [openerText, setOpenerState] = useState(() =>
-    startTemplate
-      ? templateText(startTemplate.opener ?? '', names)
-      : (readStored(database, openerDraftKey(rid)) ??
-        readStored(database, openerKey(rid)) ??
-        '')
+  const [openerText, setOpenerState] = useState(
+    () =>
+      readStored(database, openerDraftKey(rid)) ??
+      readStored(database, openerKey(rid)) ??
+      ''
   )
   const setOpenerText = useCallback(
     (value: string) => {
@@ -890,18 +867,6 @@ function WriterModal({
     setOpenerText(savedOpener)
     setOpenerShown(!!savedOpener.trim())
   }
-  const pickTemplate = (template: RotationTemplate) => {
-    setText(templateText(template.text, names))
-    setOpenerText(templateText(template.opener ?? '', names))
-    setOpenerShown(!!template.opener)
-  }
-  // (a template chosen on the start screen: its rotation is the draft, used once it is applied)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the writer opens with it
-  useEffect(() => {
-    if (!startTemplate) return
-    setText(templateText(startTemplate.text, names))
-    setOpenerText(templateText(startTemplate.opener ?? '', names))
-  }, [])
   // the box the quick row inserts into: the one typed in last
   const [target, setTarget] = useState<'loop' | 'opener'>('loop')
   const insert = (word: string) =>
@@ -909,8 +874,9 @@ function WriterModal({
       ? insertWord(openerRef.current, openerText, word, setOpenerText)
       : insertWord(inputRef.current, text, word, setText)
   const [syntaxOpen, setSyntaxOpen] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const openSearch = useCallback(() => setSearching(true), [])
   // Import from gcsim: its text, and where a paste into a rotation box would have gone
-  const [gcsimExport, setGcsimExport] = useState(false)
   const [gcsim, setGcsim] = useState<
     | {
         text: string
@@ -1681,29 +1647,32 @@ function WriterModal({
                           flexWrap: 'wrap',
                           alignItems: 'center',
                           gap: 0.75,
+                          width: { xs: '100%', sm: 'auto' },
+                          // (on phones the search and "?" share a row, over the ways to start)
+                          '& > span': {
+                            display: 'flex',
+                            flexGrow: { xs: 1, sm: 0 },
+                          },
+                          '& > span > .MuiButton-root': { flexGrow: 1 },
+                          '& > [role="group"]': { order: { xs: 1, sm: 0 } },
                         }}
                       >
+                        {search && (
+                          <RotationSearchButton
+                            onClick={openSearch}
+                            sx={{
+                              height: 32,
+                              borderRadius: '10px',
+                              fontSize: 12.5,
+                            }}
+                          />
+                        )}
                         <ToolbarGroup
                           label={t('teamOpt.writer.startGroup', 'Start from')}
                         >
                           <GcsimImportButton
                             onClick={() => setGcsim({ text: '' })}
                             open={!!gcsim}
-                          />
-                          <TemplatesButton
-                            templates={templates}
-                            team={memberKeys}
-                            onPick={pickTemplate}
-                            onStarter={() => {
-                              setText(
-                                starterRotation(
-                                  names,
-                                  templates[0]?.characterKey
-                                )
-                              )
-                              setOpenerText('')
-                              setOpenerShown(false)
-                            }}
                           />
                           {!text.trim() &&
                             !openerText.trim() &&
@@ -1744,39 +1713,6 @@ function WriterModal({
                                 setOpenerShown(true)
                               }}
                             />
-                          </ToolbarGroup>
-                        )}
-                        {!!text.trim() && (
-                          <ToolbarGroup
-                            label={t('teamOpt.writer.shareGroup', 'Share')}
-                          >
-                            <GcsimExportButton
-                              onClick={() => setGcsimExport(true)}
-                              open={gcsimExport}
-                            />
-                          </ToolbarGroup>
-                        )}
-                        {searchButton && (
-                          <ToolbarGroup
-                            label={t('teamOpt.writer.toolsGroup', 'Tools')}
-                          >
-                            {searchButton({
-                              text,
-                              names,
-                              setRotation: ({ text, opener }) => {
-                                setText(text)
-                                setOpenerText(opener?.text ?? '')
-                                setOpenerShown(!!opener)
-                                setTiming(openerTiming(timing, opener))
-                              },
-                              setTiming,
-                              close: onClose,
-                              saved: {
-                                opener: openerShown ? openerText : '',
-                                timing,
-                                frameData,
-                              },
-                            })}
                           </ToolbarGroup>
                         )}
                         <SyntaxHelpButton
@@ -1943,18 +1879,25 @@ function WriterModal({
                     constellations={ownTeam.constellations}
                   />
                 )}
-                <GcsimDialog
-                  open={gcsimExport}
-                  onClose={() => setGcsimExport(false)}
-                  teamId={teamId}
-                  rotation={{
+                {searching &&
+                  search?.({
                     text,
-                    opener: openerShown ? openerText : '',
                     names,
-                    timing,
-                    kqm: isKqm,
-                  }}
-                />
+                    setRotation: ({ text, opener }) => {
+                      setText(text)
+                      setOpenerText(opener?.text ?? '')
+                      setOpenerShown(!!opener)
+                      setTiming(openerTiming(timing, opener))
+                    },
+                    setTiming,
+                    saved: {
+                      opener: openerShown ? openerText : '',
+                      timing,
+                      frameData,
+                    },
+                    onClose: () => setSearching(false),
+                    closeWriter: onClose,
+                  })}
                 {gcsim && (
                   <GcsimImportDialog
                     names={names}
@@ -2402,6 +2345,8 @@ function WriterModal({
               <WriterSection>
                 <EmptyTimeline
                   playing={preview?.args !== playArgs && !!deferred.trim()}
+                  members={memberKeys}
+                  onSearch={search && openSearch}
                 />
               </WriterSection>
             )}
@@ -2511,29 +2456,44 @@ export const editorSx = (theme: Theme) => ({
   },
 })
 
-/** Before a rotation is written: the timeline's frame, empty */
-function EmptyTimeline({ playing }: { playing?: boolean }) {
+/** Before a rotation plays: the timeline's frame, empty, with the search for a team without one */
+function EmptyTimeline({
+  playing,
+  members,
+  onSearch,
+}: {
+  playing: boolean
+  members: CharacterKey[]
+  onSearch?: () => void
+}) {
   const { t } = useTranslation('page_team')
+  // (a rotation on its first play has the frame alone: its timeline comes in a moment)
+  const [isEmpty, setIsEmpty] = useState(!playing)
+  if (!playing && !isEmpty) setIsEmpty(true)
   return (
     <Box
       sx={(theme) => ({
         mt: 1,
-        height: 150,
+        minHeight: 150,
+        p: { xs: 1.5, sm: 2 },
         borderRadius: 1,
         border: `1px dashed ${alpha(theme.palette.text.primary, 0.14)}`,
         backgroundImage: `repeating-linear-gradient(90deg, transparent 0 59px, ${alpha(theme.palette.text.primary, 0.05)} 59px 60px)`,
-        display: 'grid',
-        placeItems: 'center',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 1.5,
         ...(playing && {
           '@keyframes writerPlaying': {
             from: { opacity: 0.45 },
             to: { opacity: 1 },
           },
-          '& p': {
+          '& > p': {
             animation: 'writerPlaying .8s ease-in-out infinite alternate',
           },
           '@media (prefers-reduced-motion: reduce)': {
-            '& p': { animation: 'none' },
+            '& > p': { animation: 'none' },
           },
         }),
       })}
@@ -2543,6 +2503,11 @@ function EmptyTimeline({ playing }: { playing?: boolean }) {
           ? t('teamOpt.writer.playing', 'Playing the rotation…')
           : t('teamOpt.writer.emptyTimeline', 'The rotation plays out here')}
       </Typography>
+      {onSearch && isEmpty && (
+        <Box sx={{ display: 'grid', width: '100%', maxWidth: 620 }}>
+          <SearchTile members={members} onClick={onSearch} />
+        </Box>
+      )}
     </Box>
   )
 }

@@ -13,13 +13,9 @@ import { constant, dynRead, prod, threshold } from '@genshin-optimizer/gi/wr'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { evaluateTeamNodes } from '../evaluate'
 
+import { teamOptRotationForRun } from '../runRotation'
 import { initStatus } from '../runSolver'
-import {
-  recalculateTeamOpt,
-  runTeamOpt,
-  teamOptRotationForRun,
-  withReplayedPicks,
-} from '../runTeam'
+import { recalculateTeamOpt, runTeamOpt, withReplayedPicks } from '../runTeam'
 import { optimizeTeam } from '../solve'
 import { clearTeamOptSolveMemo } from '../solveMemo'
 import type { TeamOptResult, TeamOptSession } from '../solveTypes'

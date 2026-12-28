@@ -1,8 +1,9 @@
 import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
-import { cycleNext, cycleShare } from './cycles'
+import { cycleNext, cycleShare, windowNext } from './cycles'
 import type {
   ElectroHits,
+  FightCycle,
   FightEstimate,
   FightEvent,
   FightNote,
@@ -161,6 +162,24 @@ export function hpRun(hp: number, team: FightTeam, settings: FightSettings) {
     opening: !!open,
     /** The DPS at a RES now (its opening's in the first rotation) */
     dps: (res: StygianRes) => rateOf(res, run.t < openEnd - 1e-9),
+    /** The damage dealt at a RES until `until` (`from`: now) */
+    deals(res: StygianRes, until: number, from?: number): number {
+      const start = from ?? run.t
+      const opening = Math.max(0, Math.min(until, openEnd) - start)
+      const steady = Math.max(0, until - Math.max(start, openEnd))
+      return opening * rateOf(res, true) + steady * rateOf(res, false)
+    },
+    /** When `amount` of damage at a RES is dealt (`from`: now; never: Infinity) */
+    dealtAt(res: StygianRes, amount: number, from?: number): number {
+      const start = from ?? run.t
+      if (amount <= 0) return start
+      const first = start < openEnd ? run.deals(res, openEnd, start) : 0
+      if (first >= amount) return start + amount / rateOf(res, true)
+      const rate = rateOf(res, false)
+      return rate > 0
+        ? Math.max(start, openEnd) + (amount - first) / rate
+        : Number.POSITIVE_INFINITY
+    },
     /**
      * In `state` at `res` until `until` (the fight's limit at most), its meter at `meter` there and
      * the stretch's other fields: whether it falls in it
@@ -303,6 +322,39 @@ export function radianceOf(team: FightTeam, notes: FightNote[]) {
   }
   if (!notes.includes('noRotation')) notes.push('noRotation')
   return { firstIn: () => undefined, share: 0 }
+}
+
+/**
+ * The written rotation over the whole fight: its first one as played from the start (`firstCycle`),
+ * then its steady one repeated. No written rotation: undefined
+ */
+export function playedCycles(team: FightTeam, settings: FightSettings) {
+  const cycle = team.cycle
+  if (!cycle) return undefined
+  const first = openingOf(team, settings)
+    ? team.firstCycle?.empty
+    : team.firstCycle?.full
+  const firstEnd = first?.seconds ?? 0
+  return {
+    /** The first moment in [from, to] inside one of the windows `of` a cycle */
+    firstIn(
+      of: (cycle: FightCycle) => [number, number][] | undefined,
+      from: number,
+      to: number
+    ): number | undefined {
+      let at =
+        first && from < firstEnd ? windowNext(of(first) ?? [], from) : undefined
+      if (at === undefined) {
+        const steady = cycleNext(
+          of(cycle) ?? [],
+          cycle.seconds,
+          Math.max(0, from - firstEnd)
+        )
+        if (steady !== undefined) at = firstEnd + steady
+      }
+      return at !== undefined && at <= to + 1e-9 ? at : undefined
+    },
+  }
 }
 
 /** The team's gauge units per second by element: its written rotation's, else estimated (noted) */

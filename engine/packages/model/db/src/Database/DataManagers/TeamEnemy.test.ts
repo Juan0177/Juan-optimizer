@@ -85,6 +85,30 @@ describe('the custom enemy while a boss is set', () => {
   })
 })
 
+describe('how a boss’s mechanics are played, as set', () => {
+  it('keeps each choice in its range and drops the rest', () => {
+    expect(
+      validateFightSettings({
+        summonDefeated: false,
+        blastShield: 'geoElectro',
+        hitsTaken: 4,
+      })
+    ).toEqual({
+      summonDefeated: false,
+      blastShield: 'geoElectro',
+      hitsTaken: 4,
+    })
+    expect(validateFightSettings({ hitsTaken: 0 })).toEqual({ hitsTaken: 0 })
+    expect(
+      validateFightSettings({
+        summonDefeated: 'yes',
+        blastShield: 'pyro',
+        hitsTaken: 21,
+      })
+    ).toBeUndefined()
+  })
+})
+
 describe('starting HP in the fight settings', () => {
   it('keeps members’ starting HP between 1% and 99.9% (full is left out) and drops the rest', () => {
     expect(

@@ -29,6 +29,8 @@ import b1012061 from './1012061.webp'
 import b1012063 from './1012063.webp'
 import b1013061 from './1013061.webp'
 import b1014061 from './1014061.webp'
+import b1015061 from './1015061.webp'
+import b1015062 from './1015062.webp'
 
 /** Per boss (its Fearless/Dire stage config id), its icon */
 export const stygianBossIcons: Partial<Record<number, string>> = {
@@ -62,4 +64,6 @@ export const stygianBossIcons: Partial<Record<number, string>> = {
   1012063: b1012063,
   1013061: b1013061,
   1014061: b1014061,
+  1015061: b1015061,
+  1015062: b1015062,
 }

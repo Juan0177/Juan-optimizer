@@ -37,7 +37,6 @@ import type {
   TeamOpt,
   TeamOptAttack,
   TeamOptBuffState,
-  TeamRotationScope,
 } from '@genshin-optimizer/gi/db'
 import { initTeamOpt, teamRotationScope } from '@genshin-optimizer/gi/db'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
@@ -165,17 +164,17 @@ export interface MemberSubstats {
   /** The most of a stat that does something, where only a requirement needs it (0.22: 22% ER) */
   limits: Partial<Record<SubstatKey, number>>
   /**
-   * What for: its own optimization target, the team's damage or its own hits in the rotation, or
-   * the team's damage in the rotation assumed for it (`assumeRotation`)
+   * What for: the team's damage in its rotation, or in the one assumed for it (`assumeRotation`);
+   * its own optimization target where that has nothing to count
    */
-  by: 'target' | TeamRotationScope | 'assumed'
+  by: 'team' | 'assumed' | 'target'
 }
 
 /**
- * The substats that do something for `characterKey` with `gear` (its own when absent): those its
- * optimization target reads (the team's damage while it has none), and those a requirement needs
- * that the main stats do not meet alone. None without a target or a rotation (the team's own, or
- * the one assumed for it).
+ * The substats that do something for `characterKey` with `gear` (its own when absent): those the
+ * team's damage reads, and those a requirement needs that the main stats do not meet alone. Its own
+ * optimization target counts only for a team without a rotation (its own, or one assumed for it), or
+ * where none of its substats change the team's damage. None without either.
  */
 export function memberSubstats(
   database: ArtCharDatabase,
@@ -184,42 +183,52 @@ export function memberSubstats(
   characterKey: CharacterKey,
   gear?: BareGear
 ): MemberSubstats | undefined {
-  const members = teamOptMembers(database, teamId)
-  const member = members.find((m) => m.characterKey === characterKey)
+  const member = teamOptMembers(database, teamId).find(
+    (m) => m.characterKey === characterKey
+  )
   if (!member) return undefined
+  const worn = gear ?? memberBareGear(database, member)
+  const forTeam = substatsFor(database, teamId, gender, member, worn)
+  const own = database.optConfigs.get(
+    member.teamChar.optConfigId
+  )?.optimizationTarget
+  if (forTeam?.inDamage || !own || teamRotationScope(own))
+    return forTeam?.substats
+  const forTarget = substatsFor(database, teamId, gender, member, worn, own)
+  return (forTarget?.inDamage ? forTarget : (forTeam ?? forTarget))?.substats
+}
+
+/**
+ * `memberSubstats` for the team's damage, or for `own`, a target of the member's page; and whether
+ * the damage reads any of them
+ */
+function substatsFor(
+  database: ArtCharDatabase,
+  teamId: string,
+  gender: GenderKey,
+  member: TeamOptMember,
+  { weapon, sets, mains }: BareGear,
+  own?: string[]
+): { substats: MemberSubstats; inDamage: boolean } | undefined {
+  const { characterKey } = member
   const saved = database.teams.get(teamId)
   const teamOpt = {
     ...(saved?.teamOpt ?? initTeamOpt()),
     ...pagesRotation(database, teamId),
   }
-  const own = database.optConfigs.get(
-    member.teamChar.optConfigId
-  )?.optimizationTarget
-  const by = own ? (teamRotationScope(own) ?? 'target') : 'team'
-  if (by !== 'target' && !hasTeamAttacks(teamOpt)) return undefined
-  const { weapon, sets, mains } = gear ?? memberBareGear(database, member)
+  if (!own && !hasTeamAttacks(teamOpt)) return undefined
   const weapons = weapon && { [characterKey]: weapon }
-  const target =
-    by === 'target'
-      ? ownTarget(database, teamId, gender, member, own!, teamOpt, weapons)
-      : memberRotationTarget(
-          database,
-          teamId,
-          gender,
-          characterKey,
-          teamOpt,
-          undefined,
-          {
-            weapons,
-            ...(own && {
-              attacks: withStatesByHand(
-                teamOpt.attacks,
-                saved?.buffsByHand?.[characterKey],
-                members
-              ),
-            }),
-          }
-        )
+  const target = own
+    ? ownTarget(database, teamId, gender, member, own, teamOpt, weapons)
+    : memberRotationTarget(
+        database,
+        teamId,
+        gender,
+        characterKey,
+        teamOpt,
+        undefined,
+        { weapons }
+      )
   if (!target) return undefined
   // (the formulas have every set's effect, for a search among all of them)
   const setCounts = objKeyMap(allArtifactSetKeys, (key) =>
@@ -227,7 +236,7 @@ export function memberSubstats(
   )
   const [damage, ...values] = optimize(
     [
-      by === 'team' ? target.team : target.member,
+      own ? target.member : target.team,
       ...target.constraints.map((c) => c.value),
     ],
     { dyn: setCounts } as Data,
@@ -268,11 +277,14 @@ export function memberSubstats(
     }
   })
   return {
-    keys: allSubstatKeys.filter((key) => keys.has(key)),
-    limits: Object.fromEntries(
-      [...most].filter(([, max]) => Number.isFinite(max))
-    ),
-    by: by === 'team' && !hasTeamAttacks(saved?.teamOpt) ? 'assumed' : by,
+    substats: {
+      keys: allSubstatKeys.filter((key) => keys.has(key)),
+      limits: Object.fromEntries(
+        [...most].filter(([, max]) => Number.isFinite(max))
+      ),
+      by: own ? 'target' : hasTeamAttacks(saved?.teamOpt) ? 'team' : 'assumed',
+    },
+    inDamage: !!inDamage.length,
   }
 }
 

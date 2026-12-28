@@ -10,7 +10,7 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 
-/** Assemble a draft from the current roster using the same parts as the template search. */
+/** A plain rotation of the team: each support's usual steps, then the main DPS's */
 export function starterRotation(
   names: RotationMember[],
   main = names[0]?.characterKey

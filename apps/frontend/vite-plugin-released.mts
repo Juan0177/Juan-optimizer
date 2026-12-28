@@ -37,6 +37,9 @@ export type BetaContent = {
    * `__GO_BETA_KITS__`
    */
   setUpdates?: string[]
+  /** a beta Stygian Onslaught season's id, and those of the bosses first in it */
+  stygianSeasons?: number[]
+  stygianBosses?: number[]
 }
 
 export function readBetaContent(file: string): BetaContent {
@@ -49,12 +52,17 @@ export const betaKeys = (b: BetaContent) => [
   ...b.artifactSets,
 ]
 
+const stygianIds = (b: BetaContent) => [
+  ...(b.stygianSeasons ?? []),
+  ...(b.stygianBosses ?? []),
+]
+
 /**
  * A test for property names that belong to beta content: a beta key ("Danica") or a name that
- * contains one ("anastasyaA4", "char_Danica_gen")
+ * contains one ("anastasyaA4", "char_Danica_gen"), or a beta Stygian season's or boss's id
  */
 export function betaKeyTest(b: BetaContent) {
-  const keys = new Set(betaKeys(b))
+  const keys = new Set([...betaKeys(b), ...stygianIds(b).map(String)])
   const lower = betaKeys(b).map((k) => k.toLowerCase())
   return (name: string) =>
     keys.has(name) || lower.some((k) => name.toLowerCase().includes(k))
@@ -115,6 +123,19 @@ export function stripSetUpdate(
   return true
 }
 
+/** Leaves the beta seasons, and the bosses first in them, out of `stygianSeasons.gen.json` */
+export function stripStygianSeasons(data: unknown, b: BetaContent): boolean {
+  const ids = new Set(stygianIds(b))
+  const out = data as { seasons: { id: number }[]; freezeImmune: number[] }
+  const seasons = out.seasons.filter((s) => !ids.has(s.id))
+  const freezeImmune = out.freezeImmune.filter((id) => !ids.has(id))
+  const changed =
+    seasons.length !== out.seasons.length ||
+    freezeImmune.length !== out.freezeImmune.length
+  Object.assign(out, { seasons, freezeImmune })
+  return changed
+}
+
 /** The changelog's lines that name beta content are left out (the beta site keeps them) */
 export function dropLinesNaming(entries: unknown, words: string[]): boolean {
   if (!Array.isArray(entries)) return false
@@ -142,6 +163,10 @@ export function releasedOnlyPlugin(
   { locales = true }: { locales?: boolean } = {}
 ): Plugin {
   const keys = new Set(betaKeys(beta))
+  const imports = new Set([
+    ...keys,
+    ...(beta.stygianBosses ?? []).map((id) => `b${id}`),
+  ])
   const isBeta = betaKeyTest(beta)
   // the registries list every item the same way: `import Danica from './Danica'`, then `Danica,`
   // (or `'Danica',` in the key lists)
@@ -177,6 +202,8 @@ export function releasedOnlyPlugin(
       if (path.endsWith('.json')) {
         const data = JSON.parse(code)
         let changed = stripBetaKeys(data, isBeta)
+        if (path.endsWith('/stygianSeasons.gen.json'))
+          changed = stripStygianSeasons(data, beta) || changed
         if (path.endsWith('/changelog/changelog.json'))
           changed =
             dropLinesNaming(data, [
@@ -196,7 +223,10 @@ export function releasedOnlyPlugin(
         .split('\n')
         .filter((line) => {
           const m = importLine.exec(line) ?? entryLine.exec(line)
-          if (m && (keys.has(m[1]) || (kitUpdated && BETA_KIT_TEXT.has(m[1]))))
+          if (
+            m &&
+            (imports.has(m[1]) || (kitUpdated && BETA_KIT_TEXT.has(m[1])))
+          )
             return false
           const k = keyedLine.exec(line)
           return !(k && isBeta(k[1]) && balanced(k[2]))

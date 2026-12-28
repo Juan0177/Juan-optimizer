@@ -1,5 +1,5 @@
 import type { FightTeam } from '@genshin-optimizer/engine/fight'
-import { enemyFight } from '@genshin-optimizer/engine/fight'
+import { enemyFight, stygianBosses } from '@genshin-optimizer/engine/fight'
 import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
@@ -65,6 +65,40 @@ describe('a rotation’s fight against the tab’s enemy', () => {
     expect(faster.seconds).toBeCloseTo(20 + (3_000_000 - 800_000) / 200_000, 6)
     const counted = fightObjective(slowStart, opened, true)!(score(100_000))!
     expect(counted.seconds).toBeCloseTo(30, 6)
+  })
+  it('its own shields decide a boss’s fight, not the shown rotation’s', () => {
+    const { res: bossRes } = stygianBosses.find((b) => b.id === 1015061)!
+      .phases[0]
+    const boss = {
+      enemyOverride: {
+        enemyLevel: 105,
+        ...Object.fromEntries(
+          Object.entries(bossRes).map(([e, v]) => [`${e}_enemyRes_`, v])
+        ),
+      } as Record<string, number>,
+      enemyPreset: 'stygian:1015061:regular',
+      fightSettings: { fullEnergy: true },
+    }
+    const cycle = (windows: [number, number][]) => ({
+      seconds: 20,
+      radiance: [],
+      nightsoul: [],
+      cryoHits: [],
+      shields: { any: windows, geoElectro: windows },
+    })
+    const up = cycle([[0, 20]])
+    const shielded = { ...team, cycle: up, firstCycle: { full: up } }
+    const scoreBoss = fightObjective(boss, shielded)!
+    const applied = (own: ReturnType<typeof cycle>) => ({
+      applications: {
+        ...profile().applications!,
+        cycle: own,
+        firstCycle: { full: own },
+      },
+    })
+    const without = scoreBoss(score(100_000, applied(cycle([]))))!
+    const withOne = scoreBoss(score(100_000, applied(up)))!
+    expect(withOne.seconds!).toBeLessThan(without.seconds! - 10)
   })
   it('none for a play not profiled for a fight, nor without the enemy’s HP', () => {
     expect(scoreFight(score(100_000, { elements: undefined }))).toBeUndefined()

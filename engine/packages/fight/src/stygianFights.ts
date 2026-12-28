@@ -1,6 +1,7 @@
 import type { Team } from '@genshin-optimizer/gi/db'
 import { DRIFTING_SNOW_BOSS, driftingSnow } from './bosses/driftingSnow'
 import { emperor } from './bosses/emperor'
+import { immortalConstruct } from './bosses/immortalConstruct'
 import { LION_BOSS, lion } from './bosses/lion'
 import { LYSIS_BOSS, lysis } from './bosses/lysis'
 import {
@@ -9,6 +10,7 @@ import {
   moongecko,
 } from './bosses/moongecko'
 import { OVERSEER_BOSS, overseer } from './bosses/overseer'
+import { primoGeovishap } from './bosses/primoGeovishap'
 import { SCULPTOR_BOSS, sculptor } from './bosses/sculptor'
 import { SHELLSPINNER_BOSS, shellspinner } from './bosses/shellspinner'
 import { wavebinder } from './bosses/wavebinder'
@@ -25,7 +27,11 @@ import type {
   StygianDifficultyKey,
   StygianPhaseKey,
 } from './stygianBosses'
-import { appliedStygianPreset } from './stygianBosses'
+import {
+  appliedStygianPreset,
+  stygianEnemy,
+  stygianPresetKey,
+} from './stygianBosses'
 
 const models: Partial<
   Record<
@@ -48,6 +54,8 @@ const models: Partial<
   [LYSIS_BOSS]: lysis,
   [SHELLSPINNER_BOSS]: shellspinner,
   [WOLF_BOSS]: wolf,
+  1015061: primoGeovishap,
+  1015062: immortalConstruct,
 }
 
 /** The fight at a difficulty: its mechanics where they are known, else HP ÷ DPS at `phase` */
@@ -67,6 +75,26 @@ export function stygianFight(
 
 /** Whether a boss's fight has its mechanics modelled */
 export const stygianFightModelled = (bossId: number) => !!models[bossId]
+
+/**
+ * A modelled boss set at another of its phases, at its main one instead: its fight goes through all
+ * of them, so the team's DPS is at the RES most of its HP is taken at. Undefined: as it should be
+ */
+export function atMainPhase(
+  enemy: Pick<Team, 'enemyOverride' | 'enemyPreset'>
+): Required<Pick<Team, 'enemyOverride' | 'enemyPreset'>> | undefined {
+  const preset = appliedStygianPreset(enemy)
+  if (!preset || !stygianFightModelled(preset.boss.id)) return undefined
+  const { id, main } = preset.boss
+  if (preset.phase.key === main) return undefined
+  return {
+    enemyOverride: {
+      ...enemy.enemyOverride,
+      ...stygianEnemy(id, main, enemy.enemyOverride.enemyLevel ?? 100),
+    },
+    enemyPreset: stygianPresetKey(id, main),
+  }
+}
 
 /** The team's DPS against the enemy as set: all its elements' */
 export const teamDps = (team: FightTeam) =>

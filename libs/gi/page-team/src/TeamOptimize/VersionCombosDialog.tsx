@@ -5,10 +5,9 @@ import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import { Box, Button, Typography } from '@mui/material'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ComboEdit } from './ComboList'
-import { ComboList, comboRotation } from './ComboList'
+import { ComboList } from './ComboList'
 import { ComboPoolGrid } from './ComboPoolGrid'
-import type { ComboRotationPreview, VersionCombo } from './kqmVersionCombos'
+import type { ComboRotation, VersionCombo } from './kqmVersionCombos'
 import {
   comboAutoRotation,
   comboMainMember,
@@ -98,7 +97,7 @@ export function VersionCombosDialog({
   const info = useVersionSearchInfo()
 
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set())
-  const [edits, setEdits] = useState<Record<string, ComboEdit>>({})
+  const [edits, setEdits] = useState<Record<string, ComboRotation>>({})
   const [mains, setMains] = useState<Record<string, CharacterKey>>({})
   const [showRotations, setShowRotations] = useState(false)
   const [showInTeams, setShowInTeams] = useState(false)
@@ -116,7 +115,7 @@ export function VersionCombosDialog({
     []
   )
   const onEdit = useCallback(
-    (key: string, edit?: ComboEdit) =>
+    (key: string, edit?: ComboRotation) =>
       setEdits(({ [key]: _, ...rest }) =>
         edit ? { ...rest, [key]: edit } : rest
       ),
@@ -127,28 +126,21 @@ export function VersionCombosDialog({
       setMains((now) => ({ ...now, [setKey]: main })),
     []
   )
-  /** A team's rotation as it comes from the original's or a template: the same at any investment */
+  /** A team's rotation as it comes from the original's: the same at any investment */
   const autoOf = useMemo(() => {
-    const made = new Map<string, ComboRotationPreview>()
+    const made = new Map<string, ComboRotation>()
     return ({ setKey, swaps }: VersionCombo) => {
       const known = made.get(setKey)
       if (known) return known
-      const auto = comboAutoRotation(
-        database,
-        teamId,
-        rootMembers,
-        swaps,
-        names,
-        {
-          partOverrides: steps,
-          userEditedParts: new Set(Object.keys(parts) as CharacterKey[]),
-          mainDps,
-        }
-      )
+      const auto = comboAutoRotation(database, teamId, swaps, names, {
+        partOverrides: steps,
+        userEditedParts: new Set(Object.keys(parts) as CharacterKey[]),
+        mainDps,
+      })
       made.set(setKey, auto)
       return auto
     }
-  }, [database, teamId, rootMembers, names, steps, parts, mainDps])
+  }, [database, teamId, names, steps, parts, mainDps])
   const mainOf = (combo: VersionCombo) =>
     mains[combo.setKey] ??
     (mainDps && combo.members.includes(mainDps)
@@ -165,13 +157,12 @@ export function VersionCombosDialog({
   const create = () => {
     const jobs: VersionJob[] = []
     const make = (combo: VersionCombo) => {
-      const { text, opener } = comboRotation(autoOf(combo), edits[combo.key])
       const id = createVersion(
         database,
         teamId,
         combo.swaps,
         names,
-        { text, opener },
+        edits[combo.key] ?? autoOf(combo),
         combo.cons,
         versionName(combo.members, combo.cons, names, combo.sig),
         undefined,

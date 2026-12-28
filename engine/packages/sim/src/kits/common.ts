@@ -481,7 +481,8 @@ export const kitFramesInto = (
  * A shield created (kqmsim's Shields.Add, which emits OnShielded) `delay` frames from now, lasting
  * `frames` (its Expires). The creator is the kit's member (kqmsim's ShieldOwner); a party shield
  * (Target -1) protects whoever is on the field, a `target` only that member. A new shield replaces
- * the creator's earlier one of the same `kind` and target, as kqmsim's same Type does. Shield
+ * the creator's earlier one of the same `kind` and target, as kqmsim's same Type does. `element`:
+ * the shield's, where it is not its creator's. Shield
  * gear (Angelos Heptades, Starcaller's Watch, Fractured Halo, the "while protected by a shield"
  * effects) times itself from these markers.
  */
@@ -490,7 +491,7 @@ export function shieldMarker(
   delay: number,
   frames: number,
   label: string,
-  options: { target?: CharacterKey; kind?: string } = {}
+  options: { target?: CharacterKey; kind?: string; element?: string } = {}
 ) {
   ctx.hit(delay, {
     path: [
@@ -499,6 +500,7 @@ export function shieldMarker(
       `${Math.max(0, Math.round(frames))}`,
       options.target ?? '',
       options.kind ?? '',
+      ...(options.element ? [options.element] : []),
     ],
     tag: 'other',
     element: 'physical',

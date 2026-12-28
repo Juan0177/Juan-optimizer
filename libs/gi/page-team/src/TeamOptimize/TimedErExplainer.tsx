@@ -11,7 +11,7 @@ import {
   Slider,
   Typography,
 } from '@mui/material'
-import type { Theme } from '@mui/material/styles'
+import type { SxProps, Theme } from '@mui/material/styles'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -97,11 +97,13 @@ export function TimedErExplainer({
   open,
   onClose,
   onDone,
+  sx,
 }: {
   open: boolean
   onClose: () => void
   /** "Got it" (absent: it closes) */
   onDone?: () => void
+  sx?: SxProps<Theme>
 }) {
   const { t } = useTranslation('page_team')
   const [er, setEr] = useState(100)
@@ -117,6 +119,7 @@ export function TimedErExplainer({
       onClose={onClose}
       maxWidth="md"
       fullWidth
+      sx={sx}
       PaperProps={{
         sx: {
           borderRadius: tokens.radius.panel,

@@ -45,10 +45,10 @@ export interface GearRatingContextObj {
   /** The most of one that counts, as shown (22 for 22%), where only a requirement needs it */
   limits: Partial<Record<SubstatKey, number>>
   /**
-   * What they count for: its optimization target, the team's damage or its own hits in the
-   * rotation, or the team's damage in one assumed for a team without
+   * What they count for: the team's damage in the rotation, or in one assumed for a team without;
+   * its optimization target where that has nothing to count
    */
-  by: 'target' | 'team' | 'member' | 'assumed'
+  by: 'team' | 'assumed' | 'target'
   rate: (
     gear: readonly (ICachedArtifact | undefined)[] | RatedGear
   ) => GearRating

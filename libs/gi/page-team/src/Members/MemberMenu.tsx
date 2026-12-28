@@ -4,6 +4,7 @@ import { Divider, IconButton, Menu, MenuItem, Tooltip } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link as RouterLink } from 'react-router-dom'
 import { useEquipBuilds } from '../TeamOptimize/EquipBuilds'
 import { focusSx, tokens } from '../TeamOptimize/ui'
 import type { MemberActions } from './useRoster'
@@ -78,6 +79,16 @@ export function MemberMenu({
           t('teamPage.changeCharacter', 'Change character…')
         )}
         {item(onEdit, t('member.edit', 'Edit levels and gear…'))}
+        {!member.isTc && (
+          <MenuItem
+            component={RouterLink}
+            to={`/teams/${teamId}/${member.characterKey}/upopt`}
+            // (a tab opens where the last one was scrolled to: here far down the page)
+            onClick={() => window.scrollTo({ top: 0, behavior: 'instant' })}
+          >
+            {t('member.improve', 'Improve artifacts')}
+          </MenuItem>
+        )}
         {item(
           equip.pending ? equip.open : undefined,
           t('teamPage.equipBuild', 'Equip this build…')

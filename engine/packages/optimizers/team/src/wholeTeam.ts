@@ -1,107 +1,127 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, TeamOpt } from '@genshin-optimizer/gi/db'
-import { kqmProblem } from '@genshin-optimizer/gi/solver'
 import { teamOptArtValues } from './evaluate'
+import type { PlayLean } from './playLeans'
+import { amountIn, measureLeans, probesOf, spanOf } from './playLeans'
 import type { Scored } from './searchProblem'
 import { better, missOf } from './searchProblem'
-import { wearableSets } from './setRules'
 import type { TeamSetup } from './teamSetup'
-import type { TeamState } from './teamState'
+import type { TeamGearContext, TeamState } from './teamState'
 import { teamOptPool } from './teamState'
+import type { TeamWeapons } from './teamWeapons'
+import type { WholeFormulas } from './wholeFormulas'
+import { createWholeFormulas } from './wholeFormulas'
 
 /** No piece in a slot */
 export const NONE = -1
 const SLOTS = allArtifactSlotKeys.length
+/** What a climb chooses of a member: a piece in each slot, then the weapon */
+const PLACES = SLOTS + 1
 /** A stat's slope is taken over this share of the most a piece gives */
 const STEP = 0.3
 /** Pieces tried in a slot at each price of the requirements: the best of any set, and of those worn */
 const WIDTH = 5
 /** Prices of the requirements: the share of the damage worth giving up for all of a minimum */
 const PRICES = [0, 0.3, 1, 3]
-/** What a requirement still missed costs each time a climb goes round, then it is met at any cost */
-const ROUND_PRICES = [1, 2, 4, 10]
-const MAX_ROUNDS = 10
+/** What a requirement missed costs each time a climb goes round, then it is met at any cost */
+const ROUND_PRICES = [0.3, 1, 3, 10]
+const MAX_ROUNDS = 20
+/** Of the plays with random hits that a rotation is the average of, those that tell what a stat gains */
+const SAMPLES = 8
 
 /** Per member optimized, the piece in each slot (its place in `pieces`, or `NONE`) */
 export type Team = readonly (readonly number[])[]
-export type FoundTeam = Scored & { team: Team }
+/** The weapons of the members optimized, and what they make of the team's formula */
+export interface Arms extends WholeFormulas {
+  /** The kind each holds (`TeamWeapons`) */
+  kinds: readonly number[]
+  /** The stats no choice of pieces changes: the weapons, and what the kept members wear */
+  fixed: Float64Array
+  /**
+   * The requirements that count, by their place among the values, and which member's they are;
+   * `energyOf`: whose Energy Recharge it is, which the team's weapons change what it asks for
+   */
+  needs: readonly {
+    at: number
+    min: number
+    scale: number
+    by: number
+    energyOf?: CharacterKey
+  }[]
+  /** What the damage counts times */
+  scale: number
+}
+export type FoundTeam = Scored & { team: Team; arms: Arms }
 
 /** A score with what it misses counted at `price` */
-export const pricedAt = ({ value, miss }: Scored, price: number) =>
+const pricedAt = ({ value, miss }: Scored, price: number) =>
   miss > 0 ? value * Math.exp(-price * miss) : value
 
-interface TwoPieceBonus {
-  set: string
-  damage: number
-  need: number
-}
 /** What a member's pieces are worth to the team, by the slopes of its damage at some team */
 interface MemberWeights {
-  team: Team
   /** The prices its pieces are weighed at: only 0 when they move no requirement */
   prices: readonly number[]
   damage: Float64Array
   /** What each adds to the requirements */
   need: Float64Array
-  /** By the sets worn: in each slot, the pieces worth a try */
-  likely: Map<string, readonly (readonly number[])[]>
-  bonuses?: readonly TwoPieceBonus[]
 }
-export type Weights = readonly MemberWeights[]
 
 /**
- * The team's damage as one function of every optimized member's artifacts, the weapons and the play
- * as they are in `s`: any choice of pieces for all of them takes about a microsecond to score.
+ * The team's damage as one function of every optimized member's weapon and artifacts, played as with
+ * the builds in `s`: any choice for all of them takes about a microsecond to score.
  */
 export function createWholeTeam(
   {
     allArts,
     fixedArtsIn,
     formulasIn,
+    formulasPlayed,
     keepsSetRules,
     mainStatAssumptionLevel,
     members,
     optConfigs,
     order,
+    playedWith,
+    requirementsFor,
+    samplesIn,
+    statsRead,
     teamLocations,
     weaponsIn,
   }: TeamSetup,
   s: TeamState,
-  teamOpt: TeamOpt
+  teamOpt: TeamOpt,
+  weapons: TeamWeapons,
+  /** Called before each play of the team with more or less of a stat */
+  onPlay?: () => void
 ) {
-  const whole = formulasIn(weaponsIn(s))?.whole()
-  if (!whole) return undefined
-  const { columns, columnOf, valuesAt } = kqmProblem({
-    graph: whole.graph,
-    nTerms: whole.graph.outputs.length,
-    mins: [],
-    scales: [],
-  })
-  const width = columns.length
+  /** Where each stat of a member (`member|stat`) and each weapon's variable is */
+  const columns = new Map<string, number>()
+  const columnOf = (name: string) => {
+    let k = columns.get(name)
+    if (k === undefined) columns.set(name, (k = columns.size))
+    return k
+  }
   const statsOn = (characterKey: CharacterKey, art: ICachedArtifact) => {
     const at: number[] = []
     const values: number[] = []
     for (const [stat, value] of Object.entries(
       teamOptArtValues(art, mainStatAssumptionLevel)
     )) {
-      const k = columnOf(`${characterKey}|${stat}`)
-      if (k < 0) continue
-      at.push(k)
+      at.push(columnOf(`${characterKey}|${stat}`))
       values.push(value)
     }
     return { at, values }
   }
   // (the kept members' pieces: a part of the stats no choice changes)
-  const fixed = new Float64Array(width)
+  const keptStats: ReturnType<typeof statsOn>[] = []
   const kept = new Set<string>()
   const worn = fixedArtsIn(s)
   for (const member of members)
     if (!order.includes(member))
       for (const art of worn[member.characterKey] ?? []) {
         kept.add(art.id)
-        const { at, values } = statsOn(member.characterKey, art)
-        for (const [j, k] of at.entries()) fixed[k] += values[j]
+        keptStats.push(statsOn(member.characterKey, art))
       }
 
   const pieces: ICachedArtifact[] = []
@@ -122,11 +142,10 @@ export function createWholeTeam(
     )
     // (a set's count is no stat to take a slope of)
     const setColumns = new Map(
-      [...new Set(pool.map((art) => art.setKey))]
-        .map(
-          (set) => [set as string, columnOf(`${characterKey}|${set}`)] as const
-        )
-        .filter(([, k]) => k >= 0)
+      [...new Set<string>(pool.map((art) => art.setKey))].map((set) => [
+        set,
+        columnOf(`${characterKey}|${set}`),
+      ])
     )
     const counts = new Set(setColumns.values())
     const steps = new Map<number, number>()
@@ -144,11 +163,10 @@ export function createWholeTeam(
       gives,
       setColumns,
       steps: [...steps],
-      /** The sets it can wear four of */
-      sets: config ? wearableSets(pool, config.artSetExclusion) : [],
       ruled: Object.values(config?.artSetExclusion ?? {}).some(
         (rule) => rule?.length
       ),
+      rules: config?.artSetExclusion,
     }
   })
   const mayWear = (m: number, i: number) => own[m].gives.has(i)
@@ -159,13 +177,28 @@ export function createWholeTeam(
       build.flatMap((i) => (i >= 0 ? pieces[i] : []))
     )
 
-  const stats = new Float64Array(width)
+  /** Whether a member has a full build within its set rules */
+  const isDressed = (team: Team, m: number) =>
+    !team[m].includes(NONE) && inRules(m, team[m])
+
+  const keepsRules = (
+    m: number,
+    arts: readonly Pick<ICachedArtifact, 'setKey'>[]
+  ) => keepsSetRules(own[m].characterKey, arts as ICachedArtifact[])
+
+  let stats = new Float64Array(columns.size)
+  let rest = new Float64Array(columns.size)
   const put = (m: number, i: number, times = 1) => {
     if (i < 0) return
     const { at, values } = own[m].gives.get(i)!
     for (let j = 0; j < at.length; j++) stats[at[j]] += times * values[j]
   }
-  const wear = (team: Team) => {
+  const wear = (team: Team, { fixed }: Pick<Arms, 'fixed'>) => {
+    if (stats.length < columns.size) {
+      stats = new Float64Array(columns.size)
+      rest = new Float64Array(columns.size)
+    }
+    stats.fill(0, fixed.length)
     stats.set(fixed)
     for (let m = 0; m < team.length; m++) for (const i of team[m]) put(m, i)
   }
@@ -177,38 +210,202 @@ export function createWholeTeam(
       return i !== undefined && mayWear(m, i) ? i : NONE
     })
   )
-  // The requirements that count: the optimized members', and those of the others this team meets
-  wear(from)
-  const first = valuesAt(stats)
-  const needs = whole.mins.flatMap((min, c) =>
-    first[c + 1] >= min || own.some((m) => m.characterKey === whole.owners[c])
-      ? [{ c: c + 1, min, scale: Math.max(Math.abs(min), 1) }]
-      : []
+
+  const { formulasOf, leanOn } = createWholeFormulas(
+    columns,
+    columnOf,
+    own.map(({ steps }) => steps)
   )
-  const scored = (): Scored => {
+  const weaponsNow = weaponsIn(s)
+  type Held = typeof weaponsNow
+  const heldWith = (kinds: readonly (number | undefined)[]): Held => ({
+    ...weaponsNow,
+    ...Object.fromEntries(
+      own.flatMap(({ characterKey }, m) => {
+        const weapon = weapons.weaponOf(kinds, m)
+        return weapon ? [[characterKey, weapon]] : []
+      })
+    ),
+  })
+  /**
+   * By member, the kinds the rotation is played the same with beside the team in `s`: one stands
+   * for them all in every play (most weapons do not change it, and a play takes as long as 50
+   * climbs)
+   */
+  const standIns = own.map(() => new Map<number, number>())
+  const firstWith = own.map(() => new Map<unknown, Map<number, number>>())
+  const standIn = (m: number, kind: number) => {
+    let found = standIns[m].get(kind)
+    if (found === undefined) {
+      const { attacks, scale } = playedWith(
+        heldWith(own.map((_, n) => (n === m ? kind : undefined)))
+      )
+      // (the same hits in less time are another play)
+      let byScale = firstWith[m].get(attacks)
+      if (!byScale) firstWith[m].set(attacks, (byScale = new Map()))
+      found = byScale.get(scale) ?? kind
+      byScale.set(scale, found)
+      standIns[m].set(kind, found)
+    }
+    return found
+  }
+  const plays = new Map<string, ReturnType<typeof playedWith>>()
+  const playOf = (kinds: readonly number[]) => {
+    const played = kinds.map((kind, m) => standIn(m, kind))
+    const key = played.join()
+    let play = plays.get(key)
+    if (!play) plays.set(key, (play = playedWith(heldWith(played))))
+    return play
+  }
+  // (a kept member's requirement that the team in `s` misses counts for none)
+  let missed: ReadonlySet<string> | undefined
+  const armed = new Map<string, Arms | undefined>()
+  /** The team's formula with these weapons on the members optimized (none: it has no such one) */
+  const armsOf = (kinds: readonly number[]): Arms | undefined => {
+    const key = kinds.join()
+    if (armed.has(key)) return armed.get(key)
+    const held = heldWith(kinds)
+    const whole = (
+      formulasPlayed(playOf(kinds), held) ?? formulasIn(held)
+    )?.whole()
+    let arms: Arms | undefined
+    if (whole) {
+      const { graph, requirements, scale } = whole
+      const formulas = formulasOf(graph)
+      const fixed = new Float64Array(columns.size)
+      for (const name of whole.held) fixed[columnOf(name)] = 1
+      for (const { at, values } of keptStats)
+        for (const [j, k] of at.entries()) fixed[k] += values[j]
+      const needs = requirements.map(({ characterKey, min, path }, i) => ({
+        at: i + 1,
+        min,
+        scale: Math.max(Math.abs(min), 1),
+        by: own.findIndex((m) => m.characterKey === characterKey),
+        energyOf: path.at(-1) === 'enerRech_' ? characterKey : undefined,
+        // (whose it is, when not a member's that is optimized)
+        of: own.some((m) => m.characterKey === characterKey)
+          ? undefined
+          : `${characterKey}|${path.join('|')}`,
+      }))
+      arms = { ...formulas, kinds, fixed, scale, needs }
+      if (!missed) {
+        wear(from, arms)
+        const values = arms.valuesAt(stats)
+        missed = new Set(
+          needs.flatMap(({ at, min, of }) =>
+            of !== undefined && !(values[at] >= min) ? [of] : []
+          )
+        )
+      }
+      arms.needs = needs.filter(({ of }) => !of || !missed!.has(of))
+    }
+    armed.set(key, arms)
+    return arms
+  }
+  /** What each requirement of `arms` asks for with these weapons on the members (no play is made) */
+  const minsWith = (
+    { kinds: now, needs }: Arms,
+    kinds: readonly number[]
+  ): readonly number[] => {
+    const had = requirementsFor(heldWith(now)).needs
+    const has = requirementsFor(heldWith(kinds)).needs
+    return needs.map(({ energyOf, min }) =>
+      energyOf ? min + ((has[energyOf] ?? 0) - (had[energyOf] ?? 0)) / 100 : min
+    )
+  }
+  if (weapons.now)
+    for (const [m, kind] of weapons.now.entries()) standIn(m, kind)
+  const armsNow = weapons.now && armsOf(weapons.now)
+  const armsAtStart =
+    weapons.start === weapons.now
+      ? armsNow
+      : weapons.start && armsOf(weapons.start)
+  if (!armsNow || !armsAtStart) return undefined
+  let leans: readonly PlayLean[] = []
+  if (!from.some((build) => build.includes(NONE))) {
+    // (what the rotation itself gains by the builds, played with a little more of what it reads)
+    const context = { builds: s.builds, weaponIds: s.weaponIds }
+    wear(from, armsNow)
+    const probes = probesOf(statsRead(weaponsNow, context), stats, (read) => {
+      const column = columns.get(`${read.member}|${read.stat}`)
+      const steps = own.find((m) => m.characterKey === read.member)?.steps
+      const step = steps?.find(([k]) => k === column)?.[1]
+      return column === undefined || !step
+        ? undefined
+        : { column, most: step / STEP }
+    })
+    // (a few tell it as well as all of them)
+    const samples =
+      samplesIn(weaponsNow, context) > SAMPLES ? SAMPLES : undefined
+    const damageWith = (more?: TeamGearContext['more']) => {
+      onPlay?.()
+      const whole = formulasPlayed(
+        playedWith(weaponsNow, { ...context, more, samples }),
+        weaponsNow
+      )?.whole()
+      if (!whole) return 0
+      const { valuesAt } = formulasOf(whole.graph)
+      wear(from, armsNow)
+      return valuesAt(stats)[0] * whole.scale
+    }
+    const now =
+      samples && probes.length
+        ? damageWith()
+        : armsNow.valuesAt(stats)[0] * armsNow.scale
+    leans = measureLeans(probes, (asked, times) => {
+      const more: NonNullable<TeamGearContext['more']> = {}
+      for (const { member, stat, step } of asked)
+        more[member] = { ...more[member], [stat]: times * step }
+      const damage = damageWith(more)
+      return damage > 0 && now > 0 ? Math.log(damage / now) : 0
+    })
+    leanOn(leans)
+  }
+  const armsBy = new WeakMap<Arms, (readonly Arms[] | undefined)[]>()
+  /** The other weapons `m` may hold, the rest of the team's as they are but for one in trade */
+  const othersFor = (arms: Arms, m: number): readonly Arms[] => {
+    let byMember = armsBy.get(arms)
+    if (!byMember) armsBy.set(arms, (byMember = own.map(() => undefined)))
+    return (byMember[m] ??= weapons.choices[m]
+      .flatMap((kind) => weapons.withKind(arms.kinds, m, kind))
+      .flatMap((kinds) => armsOf(kinds) ?? []))
+  }
+
+  const scored = ({ needs, scale, valuesAt }: Arms): Scored => {
     const values = valuesAt(stats)
     let miss = 0
-    for (const { c, min } of needs) miss += missOf(values[c], min)
-    return { value: values[0], miss }
+    for (const { at, min } of needs) miss += missOf(values[at], min)
+    return { value: values[0] * scale, miss }
   }
-  const scoreOf = (team: Team): FoundTeam => {
-    wear(team)
-    return { team, ...scored() }
+  const scoreOf = (team: Team, arms: Arms): FoundTeam => {
+    wear(team, arms)
+    return { team, arms, ...scored(arms) }
+  }
+  /** What a team has of each stat the play answers to (`leans`), in shares of its table */
+  const amountsOf = ({ arms, team }: Pick<FoundTeam, 'team' | 'arms'>) => {
+    wear(team, arms)
+    return leans.map((lean) => amountIn(lean, stats) / spanOf(lean))
   }
   /** What the values `there` add to the requirements over `here` */
-  const moreNeed = (there: ArrayLike<number>, here: ArrayLike<number>) => {
+  const moreNeed = (
+    { needs }: Arms,
+    there: ArrayLike<number>,
+    here: ArrayLike<number>
+  ) => {
     let need = 0
-    for (const { c, scale } of needs) need += (there[c] - here[c]) / scale
+    for (const { at, scale } of needs) need += (there[at] - here[at]) / scale
     return need
   }
 
-  /** The pieces' weights at `team`; those `known` hold for a member with the same build there */
-  const weigh = (team: Team, known?: Weights): Weights => {
-    wear(team)
-    let here: Float64Array | undefined
-    return own.map(({ gives, steps }, m) => {
-      if (known && known[m].team[m] === team[m]) return known[m]
-      here ??= Float64Array.from(valuesAt(stats))
+  /** What each member's pieces are worth beside `team` */
+  const weigh = ({
+    team,
+    arms,
+  }: Pick<FoundTeam, 'team' | 'arms'>): MemberWeights[] => {
+    const { valuesAt } = arms
+    wear(team, arms)
+    const here = Float64Array.from(valuesAt(stats))
+    return own.map(({ gives, steps }) => {
       const slopes = new Map<number, readonly [number, number]>()
       let priced = false
       for (const [k, step] of steps) {
@@ -216,7 +413,7 @@ export function createWholeTeam(
         stats[k] = at + step
         const there = valuesAt(stats)
         stats[k] = at
-        const need = moreNeed(there, here)
+        const need = moreNeed(arms, there, here)
         slopes.set(k, [(there[0] / here[0] - 1) / step, need / step])
         if (need) priced = true
       }
@@ -229,39 +426,8 @@ export function createWholeTeam(
           damage[i] += slope[0] * values[j]
           need[i] += slope[1] * values[j]
         }
-      return {
-        team,
-        prices: priced ? PRICES : [0],
-        damage,
-        need,
-        likely: new Map(),
-      }
+      return { prices: priced ? PRICES : [0], damage, need }
     })
-  }
-  /** What two pieces of each set give `m` beside their stats, where `weights` were taken */
-  const twoPieceBonuses = (m: number, weights: MemberWeights) => {
-    if (weights.bonuses) return weights.bonuses
-    const { setColumns, slots } = own[m]
-    wear(weights.team)
-    for (const k of setColumns.values()) stats[k] = 0
-    const here = Float64Array.from(valuesAt(stats))
-    weights.bonuses = [...setColumns]
-      .filter(
-        ([set]) =>
-          slots.filter((slot) => slot.some((i) => pieces[i].setKey === set))
-            .length >= 2
-      )
-      .map(([set, k]) => {
-        stats[k] = 2
-        const there = valuesAt(stats)
-        stats[k] = 0
-        return {
-          set,
-          damage: there[0] / here[0] - 1,
-          need: moreNeed(there, here),
-        }
-      })
-    return weights.bonuses
   }
 
   const top = new Int32Array(WIDTH)
@@ -298,58 +464,67 @@ export function createWholeTeam(
     const sets = new Set<string>()
     const once = new Set<string>()
     for (const i of build) {
+      if (i < 0) continue
       const { setKey } = pieces[i]
       if (once.has(setKey)) sets.add(setKey)
       once.add(setKey)
     }
-    const key = [...sets].sort().join()
-    let lists = weights.likely.get(key)
-    if (!lists) {
-      lists = own[m].slots.map((slot) => {
-        const list = new Set<number>()
-        for (const price of weights.prices) {
-          if (sets.size) addBest(slot, weights, price, sets, list)
-          addBest(slot, weights, price, undefined, list)
-        }
-        return [...list]
-      })
-      weights.likely.set(key, lists)
-    }
-    return lists
+    return own[m].slots.map((slot) => {
+      const list = new Set<number>()
+      for (const price of weights.prices) {
+        if (sets.size) addBest(slot, weights, price, sets, list)
+        addBest(slot, weights, price, undefined, list)
+      }
+      return [...list]
+    })
   }
 
   const swapped = (build: readonly number[], slot: number, i: number) =>
     build.map((was, at) => (at === slot ? i : was))
   /**
    * Gives each slot of each member in turn the piece the whole team gains most with, one a teammate
-   * wears traded for its own, until none gains: the likely pieces by `known` weights, or without
-   * them every piece. The slots `held` stay as they are the first time round.
+   * wears traded for its own, then each member its best weapon, until none gains: of the pieces
+   * likeliest by what each stat is worth to the team at first
    */
-  const climb = (
-    start: Team,
-    known?: Weights,
-    held: readonly (readonly [number, number])[] = []
-  ): FoundTeam => {
-    const weights = known && weigh(start, known)
-    const lists = own.map(({ slots }, m) =>
-      weights ? likelyFor(m, start[m], weights[m]) : slots
+  const climb = ({
+    team: start,
+    arms: armsAtStart,
+  }: Pick<FoundTeam, 'team' | 'arms'>): FoundTeam => {
+    let arms = armsAtStart
+    const lists = weigh({ team: start, arms }).map((weights, m) =>
+      likelyFor(m, start[m], weights)
     )
     const team = start.map((build) => [...build])
     const wearer = new Map<number, number>()
     for (const [m, build] of team.entries())
-      for (const i of build) wearer.set(i, m)
-    const rest = new Float64Array(width)
-    wear(team)
-    let now = scored()
-    const places = own.length * SLOTS
+      for (const i of build) if (i >= 0) wearer.set(i, m)
+    wear(team, arms)
+    let now = scored(arms)
+    const places = own.length * PLACES
     let still = 0
     for (let turn = 0; turn < MAX_ROUNDS * places && still < places; turn++) {
       const price = ROUND_PRICES[Math.floor(turn / places)]
-      const m = Math.floor(turn / SLOTS) % own.length
-      const slot = turn % SLOTS
+      const m = Math.floor(turn / PLACES) % own.length
+      const slot = turn % PLACES
       still++
-      if (turn < places && held.some(([n, at]) => n === m && at === slot))
+      const wins = (tried: Scored, best: Scored) =>
+        price
+          ? pricedAt(tried, price) > pricedAt(best, price)
+          : better(tried, best)
+      if (slot === SLOTS) {
+        const held = arms
+        for (const other of othersFor(held, m)) {
+          wear(team, other)
+          const tried = scored(other)
+          if (wins(tried, now)) {
+            now = tried
+            arms = other
+          }
+        }
+        wear(team, arms)
+        if (arms !== held || (price && now.miss > 0)) still = 0
         continue
+      }
       const worn = team[m][slot]
       put(m, worn, -1)
       rest.set(stats)
@@ -358,18 +533,16 @@ export function createWholeTeam(
       for (const i of lists[m][slot]) {
         if (i === worn) continue
         const n = wearer.get(i)
-        if (n !== undefined && !mayWear(n, worn)) continue
+        if (n !== undefined && (worn < 0 || !mayWear(n, worn))) continue
         stats.set(rest)
         put(m, i)
         if (n !== undefined) {
           put(n, i, -1)
           put(n, worn)
         }
-        const tried = scored()
+        const tried = scored(arms)
         if (
-          (price && best.miss > 0
-            ? pricedAt(tried, price) > pricedAt(best, price)
-            : better(tried, best)) &&
+          wins(tried, best) &&
           inRules(m, swapped(team[m], slot, i)) &&
           (n === undefined || inRules(n, swapped(team[n], slot, worn)))
         ) {
@@ -389,21 +562,28 @@ export function createWholeTeam(
         now = best
         still = 0
       } else if (price && now.miss > 0) still = 0
-      wear(team)
+      wear(team, arms)
     }
-    return { team, ...now }
+    return { team, arms, ...now }
   }
 
   return {
+    amountsOf,
+    columns,
+    armsAtStart,
+    armsNow,
+    armsOf,
     climb,
     from,
-    inRules,
-    mayWear,
+    isDressed,
+    /** Whether the team's formula with these weapons is made */
+    isArmed: (kinds: readonly number[]) => armed.has(kinds.join()),
+    keepsRules,
+    leans,
+    minsWith,
     own,
     pieces,
     scoreOf,
-    twoPieceBonuses,
-    weigh,
   }
 }
 

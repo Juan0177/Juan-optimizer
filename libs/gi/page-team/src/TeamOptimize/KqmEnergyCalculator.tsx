@@ -82,8 +82,8 @@ type EnergyCalcEstimate = ReturnType<typeof calculateEnergyRecharge>
 /** The calculator's drawer: over the run window it opens from (`TeamEnergyDrawer`) */
 export const calculatorDrawerZ = (theme: Theme) => theme.zIndex.modal + 10
 
-/** The selects' menus: over the drawer (at the modal layer they opened behind it) */
-const menuProps = {
+/** What opens from the drawer, over it (at the modal layer it opened behind the drawer) */
+const overDrawer = {
   sx: (theme: Theme) => ({ zIndex: calculatorDrawerZ(theme) + 10 }),
 }
 
@@ -348,6 +348,7 @@ export function KqmEnergyCalculator({
           <TimedErExplainer
             open={explainerOpen}
             onClose={() => setExplainerOpen(false)}
+            sx={overDrawer.sx}
           />
           <Box sx={{ width: '100%', maxWidth: 360 }}>
             <Segmented
@@ -805,7 +806,7 @@ function Opponent({
             size="small"
             fullWidth
             disabled={readOnly}
-            MenuProps={menuProps}
+            MenuProps={overDrawer}
             value={settings.rng}
             onChange={(e) =>
               setSettings((s) => ({
@@ -1388,7 +1389,7 @@ export function MemberEnergy({
       size="small"
       fullWidth
       disabled={readOnly}
-      MenuProps={menuProps}
+      MenuProps={overDrawer}
       value={secondary ? member.secondaryMode : member.skillMode}
       onChange={(e) =>
         updateMember(characterKey, {
@@ -1463,7 +1464,7 @@ export function MemberEnergy({
       size="small"
       fullWidth
       disabled={readOnly}
-      MenuProps={menuProps}
+      MenuProps={overDrawer}
       value={
         (favonius ? member.favoniusCatchBy : member.catchBy) ?? characterKey
       }

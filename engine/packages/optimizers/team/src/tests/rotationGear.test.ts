@@ -16,7 +16,8 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { describe, expect, it, vi } from 'vitest'
 import { evaluateTeamRotation } from '../evaluate'
-import { recalculateTeamOpt, teamOptRotationForRun } from '../runTeam'
+import { teamOptRotationForRun } from '../runRotation'
+import { recalculateTeamOpt } from '../runTeam'
 
 function baizhu() {
   const db = new ArtCharDatabase(1, new SandboxStorage({}))

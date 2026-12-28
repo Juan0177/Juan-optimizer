@@ -23,6 +23,8 @@ import type { ReactElement } from 'react'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatCompact } from '../../util/siteNumber'
+import { betaFightText } from './betaFightText'
+import { formatDuration } from './fightTime'
 import {
   StygianResSummary,
   stygianBossName,
@@ -311,45 +313,6 @@ export function EnemyChange({ was, now }: { was: RunEnemy; now: RunEnemy }) {
   )
 }
 
-/** A fight's length: 4:33 (an hour or more: 1:02:05) */
-export function formatFightTime(seconds: number) {
-  if (!Number.isFinite(seconds) || seconds < 0) return '–'
-  const total = Math.round(seconds)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
-}
-
-/**
- * A fight's length in words, not to be misread: 43s, 1m 43s, 10m, 1h 02m (`formatFightTime`'s
- * 0:43 is for a time axis)
- */
-export function formatDuration(t: TFunction, seconds: number) {
-  if (!Number.isFinite(seconds) || seconds < 0) return '–'
-  const total = Math.round(seconds)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  if (h)
-    return t('page_team:enemyEditor.duration.hm', {
-      defaultValue: '{{h}}h {{m}}m',
-      h,
-      m: pad(m),
-    })
-  if (m)
-    return s
-      ? t('page_team:enemyEditor.duration.ms', {
-          defaultValue: '{{m}}m {{s}}s',
-          m,
-          s: pad(s),
-        })
-      : t('page_team:enemyEditor.duration.m', { defaultValue: '{{m}}m', m })
-  return t('page_team:enemyEditor.duration.s', { defaultValue: '{{s}}s', s })
-}
-
 /**
  * A fight without modelled mechanics that starts at 0 Energy: its opening rotation's stretch, then
  * the rest at the steady DPS (none: its opener defeated it). Undefined: no opener in its time
@@ -406,6 +369,8 @@ export function FightBreakdown({
       ]
     : []
   const partLines = estimate.parts.map((part) => {
+    const beta = betaFightText?.part(t, part)
+    if (beta !== undefined) return beta
     switch (part.key) {
       case 'phase':
         return t('enemyEditor.fight.phase', {
@@ -630,6 +595,7 @@ export function FightBreakdown({
     (note) =>
       (
         ({
+          ...betaFightText?.notes(t),
           sip: t(
             'enemyEditor.fight.note.sip',
             'Not counted: after a drink cut short, its next one has a 50% chance to be a sip of 189 Courage (a full drink counted)'

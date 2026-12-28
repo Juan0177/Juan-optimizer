@@ -1,7 +1,7 @@
 import { burstMembers } from '@genshin-optimizer/engine/optimizers/rotation'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import CompareArrowsRoundedIcon from '@mui/icons-material/CompareArrowsRounded'
-import { alpha, Box, Button, ButtonBase, Tooltip } from '@mui/material'
+import { alpha, Box, ButtonBase, Tooltip } from '@mui/material'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,18 +11,15 @@ import {
 import { focusSx, quickSx, tokens } from './ui'
 import type { BurstScenarioInput } from './useBurstScenarios'
 
-/** Opens a tab's Burst scenarios (`BurstScenarioDialog`), whether or not builds were found before */
+/**
+ * Opens a tab's Burst scenarios (`BurstScenarioDialog`), whether or not builds were found before:
+ * on the rotation's line, a pill like its other settings
+ */
 export function BurstScenarioButton({
   onUse,
-  compact,
   disabled,
   ...input
-}: BurstScenarioInput &
-  BurstScenarioActions & {
-    /** On the rotation's line: a pill like its other settings */
-    compact?: boolean
-    disabled?: boolean
-  }) {
+}: BurstScenarioInput & BurstScenarioActions & { disabled?: boolean }) {
   const { t } = useTranslation('page_team')
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
@@ -32,11 +29,6 @@ export function BurstScenarioButton({
     () => isWritten && burstMembers({ text, names }).length > 0,
     [isWritten, text, names]
   )
-  const label = t('teamOpt.bursts.title', 'Burst scenarios')
-  const button = {
-    disabled: disabled || !hasBursts,
-    onClick: () => setOpen(true),
-  }
   return (
     <>
       <Tooltip
@@ -65,52 +57,33 @@ export function BurstScenarioButton({
         }
       >
         <span>
-          {compact ? (
-            <ButtonBase
-              {...button}
-              sx={{
-                ...quickSx,
-                ...focusSx,
-                height: 28,
-                px: 0.875,
-                gap: 0.5,
-                borderRadius: 999,
-                border: '1px solid transparent',
-                fontSize: 13,
-                fontWeight: 600,
-                whiteSpace: 'nowrap',
-                color: 'text.primary',
-                '&:hover': {
-                  bgcolor: alpha(giTokens.parchment, 0.05),
-                  borderColor: tokens.hairlineStrong,
-                },
-                '&.Mui-disabled': { opacity: 0.5 },
-              }}
-            >
-              <CompareArrowsRoundedIcon
-                sx={{ fontSize: 16, color: 'text.secondary' }}
-              />
-              {label}
-            </ButtonBase>
-          ) : (
-            <Button
-              {...button}
-              size="small"
-              color="inherit"
-              startIcon={
-                <CompareArrowsRoundedIcon
-                  sx={{ fontSize: '16px !important' }}
-                />
-              }
-              sx={{
-                fontSize: 12.5,
-                whiteSpace: 'nowrap',
-                color: 'text.secondary',
-              }}
-            >
-              {label}
-            </Button>
-          )}
+          <ButtonBase
+            disabled={disabled || !hasBursts}
+            onClick={() => setOpen(true)}
+            sx={{
+              ...quickSx,
+              ...focusSx,
+              height: 28,
+              px: 0.875,
+              gap: 0.5,
+              borderRadius: 999,
+              border: '1px solid transparent',
+              fontSize: 13,
+              fontWeight: 600,
+              whiteSpace: 'nowrap',
+              color: 'text.primary',
+              '&:hover': {
+                bgcolor: alpha(giTokens.parchment, 0.05),
+                borderColor: tokens.hairlineStrong,
+              },
+              '&.Mui-disabled': { opacity: 0.5 },
+            }}
+          >
+            <CompareArrowsRoundedIcon
+              sx={{ fontSize: 16, color: 'text.secondary' }}
+            />
+            {t('teamOpt.bursts.title', 'Burst scenarios')}
+          </ButtonBase>
         </span>
       </Tooltip>
       {open && <BurstScenarioDialog {...input} onClose={close} onUse={onUse} />}

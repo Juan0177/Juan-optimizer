@@ -1,4 +1,5 @@
 export { DRIFTING_SNOW_BOSS } from './bosses/driftingSnow'
+export { IMMORTAL_CONSTRUCT } from './bosses/immortalConstruct'
 export { MOONGECKO, MOONGECKO_BOSS } from './bosses/moongecko'
 export { WOLF_BOSS } from './bosses/wolf'
 export { FIGHT_LIMIT, resMultiplier } from './fightModel'
@@ -9,7 +10,9 @@ export type {
   FightEstimate,
   FightEvent,
   FightNote,
+  FightPart,
   FightSegment,
+  FightShield,
   FightTeam,
 } from './fightTypes'
 export type {
@@ -32,6 +35,7 @@ export {
 } from './stygianBosses'
 export type { FightEnemy } from './stygianFights'
 export {
+  atMainPhase,
   enemyFight,
   enemyHpOf,
   fightBuffShare,

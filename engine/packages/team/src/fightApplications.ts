@@ -1,13 +1,20 @@
-import type { ElectroHits, FightCycle } from '@genshin-optimizer/engine/fight'
+import type {
+  ElectroHits,
+  FightCycle,
+  FightShield,
+} from '@genshin-optimizer/engine/fight'
 import { MOONGECKO } from '@genshin-optimizer/engine/fight'
 import type { SimHit, SimulationResult } from '@genshin-optimizer/engine/sim'
-import { icdTracker } from '@genshin-optimizer/engine/sim'
+import {
+  ENLIGHTENED_CHARACTERS,
+  icdTracker,
+} from '@genshin-optimizer/engine/sim'
 import type {
   CharacterKey,
   ElementWithPhyKey,
 } from '@genshin-optimizer/gi/consts'
 import type { TeamOptAttack } from '@genshin-optimizer/gi/db'
-import { getCharStat } from '@genshin-optimizer/gi/stats'
+import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 
 /** What the team's written rotation does to the enemy, per second */
 export interface FightApplications {
@@ -19,6 +26,8 @@ export interface FightApplications {
   wardSeconds: number
   /** Its Radiance, active Nightsoul's Blessing and Cryo hits over one rotation */
   cycle?: FightCycle
+  /** Its first rotation as played from the start, from no energy and with full energy */
+  firstCycle?: { empty?: FightCycle; full?: FightCycle }
   /** Its reactions per second, by reaction */
   reactions?: Partial<Record<string, number>>
   /** One rotation's hits as played, and how long it takes (its damage over time) */
@@ -165,6 +174,41 @@ export const PARTY_HEALERS: ReadonlySet<CharacterKey> = new Set<CharacterKey>([
 ])
 
 /**
+ * Members whose kit alone gives whoever is on the field a lasting shield. Not counted: shields only
+ * on themselves (Beidou, Yun Jin, Candace, the Hydro Traveler), a constellation's (Columbina,
+ * Yanfei), Crystallize shards
+ */
+const PARTY_SHIELDERS: ReadonlySet<CharacterKey> = new Set<CharacterKey>([
+  'Baizhu',
+  'Citlali',
+  'Dahlia',
+  'Danica',
+  'Diona',
+  'Ineffa',
+  'Kirara',
+  'LanYan',
+  'Layla',
+  'Nicole',
+  'Noelle',
+  'Thoma',
+  'Valeriy',
+  'Xinyan',
+  'Zhongli',
+])
+const isGeoElectro = (element: string) =>
+  element === 'geo' || element === 'electro'
+/** The best shield a team's kits give, Geo and Electro ones first; none: undefined */
+export function partyShield(
+  members: readonly CharacterKey[]
+): FightShield | undefined {
+  const shielders = members.filter((ck) => PARTY_SHIELDERS.has(ck))
+  if (!shielders.length) return undefined
+  return shielders.some((ck) => isGeoElectro(getCharEle(ck)))
+    ? 'geoElectro'
+    : 'other'
+}
+
+/**
  * A played rotation's hits, per second: the gauge units each element applies through its ICD, and
  * its Electro hits by what each takes off Wavebinder's Courage
  */
@@ -172,11 +216,13 @@ export function applicationsOf(
   hits: readonly SimHit[],
   frames: number,
   start = 0,
-  played?: Pick<SimulationResult, 'buffWindows' | 'actions' | 'nightsoulSpans'>
+  played?: CyclePlay
 ): FightApplications {
+  const full = cycleOf(hits, frames, start, played, true)
   return {
     ...gaugeOf(hits, frames, start),
     cycle: cycleOf(hits, frames, start, played),
+    ...(full ? { firstCycle: { full } } : {}),
     reactions: reactionsOf(hits, frames, start),
   }
 }
@@ -208,15 +254,119 @@ function loopWindows(windows: [number, number][], seconds: number) {
   return merged
 }
 
-/** One played rotation's Radiance, active Nightsoul's Blessing and Cryo hits (`FightCycle`) */
-function cycleOf(
+/** Windows merged and cut at the end of a rotation played once: nothing wraps */
+function onceWindows(windows: [number, number][], seconds: number) {
+  return loopWindows(
+    windows.map(([a, b]) => [Math.max(0, a), Math.min(b, seconds)]),
+    seconds
+  )
+}
+
+/**
+ * When the member on the field is behind a shield (seconds from `start`), from the kits' shield
+ * marks: a party shield covers whoever is on the field, a member's own only them. A new shield ends
+ * the creator's earlier one of the same kind and target. Shields broken by damage are not known
+ */
+function shieldsOf(
+  hits: readonly SimHit[],
+  start: number,
+  end: number,
+  actions: SimulationResult['actions'] | undefined
+) {
+  const marks = hits
+    .filter(
+      (h) =>
+        h.path[0] === '_marker' &&
+        h.path[1] === 'shield' &&
+        h.t >= start &&
+        h.t < end
+    )
+    .sort((a, b) => a.t - b.t)
+  const turns = [...(actions ?? [])].sort((a, b) => a.start - b.start)
+  const onField = (target: string, from: number, to: number) =>
+    turns.flatMap((turn, i): [number, number][] => {
+      if (turn.characterKey !== target) return []
+      const a = Math.max(from, turn.start)
+      const b = Math.min(to, turns[i + 1]?.start ?? to)
+      return b > a ? [[a, b]] : []
+    })
+  const any: [number, number][] = []
+  const geoElectro: [number, number][] = []
+  marks.forEach((mark, i) => {
+    const [, , frames, target = '', kind = '', element] = mark.path
+    const next = marks.find(
+      (m, j) =>
+        j > i &&
+        m.characterKey === mark.characterKey &&
+        (m.path[3] ?? '') === target &&
+        (m.path[4] ?? '') === kind
+    )
+    const until = Math.min(
+      mark.t + Number(frames),
+      next?.t ?? Number.POSITIVE_INFINITY
+    )
+    const spans = target
+      ? onField(target, mark.t, until)
+      : [[mark.t, until] as [number, number]]
+    for (const [a, b] of spans) {
+      const span: [number, number] = [(a - start) / 60, (b - start) / 60]
+      any.push(span)
+      if (
+        isGeoElectro(
+          element ||
+            (kind === 'crystallize' ? '' : getCharEle(mark.characterKey))
+        )
+      )
+        geoElectro.push(span)
+    }
+  })
+  return { any, geoElectro }
+}
+
+/** When an Enlightened member's own DMG lands with Grand Accord up (seconds from `start`) */
+function accordHitsOf(
+  hits: readonly SimHit[],
+  start: number,
+  end: number,
+  buffWindows: SimulationResult['buffWindows'] | undefined
+) {
+  const accord = (buffWindows ?? []).filter(
+    (w) => w.path[1] === 'grandAccord' && w.value === 'on'
+  )
+  if (!accord.length) return []
+  return hits
+    .filter(
+      (h) =>
+        h.t >= start &&
+        h.t < end &&
+        !h.path[0].startsWith('_') &&
+        h.path[0] !== 'reaction' &&
+        ENLIGHTENED_CHARACTERS.includes(h.characterKey) &&
+        accord.some((w) => w.start <= h.t && h.t < w.end)
+    )
+    .map((h) => (h.t - start) / 60)
+    .sort((a, b) => a - b)
+}
+
+type CyclePlay = Pick<
+  SimulationResult,
+  'buffWindows' | 'actions' | 'nightsoulSpans'
+>
+
+/**
+ * One played rotation's Radiance, active Nightsoul's Blessing, Cryo hits, shields and Grand Accord
+ * hits (`FightCycle`), looped; `once`: played from the start, nothing left over from one before
+ */
+export function cycleOf(
   hits: readonly SimHit[],
   frames: number,
   start: number,
-  played?: Pick<SimulationResult, 'buffWindows' | 'actions' | 'nightsoulSpans'>
+  played?: CyclePlay,
+  once = false
 ): FightCycle | undefined {
   const seconds = frames / 60
   if (!(seconds > 0)) return undefined
+  const windowsOf = once ? onceWindows : loopWindows
   const end = start + frames
   const within = (t: number) => t >= start && t < end
   const radiance: [number, number][] = []
@@ -256,14 +406,20 @@ function cycleOf(
     const b = Math.min(span.end, end)
     if (b > a) anyBlessing.push([(a - start) / 60, (b - start) / 60])
   }
+  const shields = shieldsOf(hits, start, end, played?.actions)
   return {
     seconds,
-    radiance: loopWindows(radiance, seconds),
-    nightsoul: loopWindows(blessing, seconds),
-    anyNightsoul: loopWindows(anyBlessing, seconds),
+    radiance: windowsOf(radiance, seconds),
+    nightsoul: windowsOf(blessing, seconds),
+    anyNightsoul: windowsOf(anyBlessing, seconds),
     nightsoulEntries: entries.sort((x, y) => x - y),
     cryoHits: cryoHits.sort((x, y) => x[0] - y[0]),
     swirls: swirls.sort((x, y) => x[0] - y[0]),
+    shields: {
+      any: windowsOf(shields.any, seconds),
+      geoElectro: windowsOf(shields.geoElectro, seconds),
+    },
+    accordHits: accordHitsOf(hits, start, end, played?.buffWindows),
   }
 }
 

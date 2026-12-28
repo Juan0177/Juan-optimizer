@@ -155,7 +155,15 @@
         "radianceAssumed": "Nessuna rotazione scritta: Splendore: Barlume astrale considerato sempre attivo (la squadra infligge DAN da Barlume astrale)",
         "transitionsEstimated": "La durata delle sue trasformazioni e dei cambi di modalità è una stima (non è nei file del gioco)",
         "windowEstimated": "Il momento in cui deve avere Splendore (1–5 s dall'inizio di ogni scultura) è una stima",
-        "mechanicsOpener": "Le sue meccaniche non sono contate"
+        "mechanicsOpener": "Le sue meccaniche non sono contate",
+        "accordAssumed": "Nessuna rotazione scritta: Grande Patto considerato attivo 3 s dopo la comparsa del Geosauro",
+        "attacksEstimated": "Quando arrivano le sue squame e le sue Piogge primordiali è una stima (i tempi di ricarica della sua IA; dipendono anche da quanto è lontana la squadra)",
+        "finisherEstimated": "La durata del suo colpo finale (4 s) è una stima",
+        "hitsAssumed": "Quanti suoi attacchi vanno a segno in ogni stato di Vampa vitale è un'ipotesi (nessuno con una squadra protetta da uno scudo). Puoi impostarli nel box del nemico.",
+        "noAccord": "Nessun colpo con Grande Patto sul Geosauro in tempo: mantiene tutti i suoi PS e la sua RES",
+        "noShield": "Una Pioggia primordiale senza uno scudo attivo non gli toglie nulla",
+        "playSet": "Le sue meccaniche giocate come impostate nel box del nemico",
+        "shieldAssumed": "Nessuna rotazione scritta: lo scudo di un membro considerato sempre attivo"
       },
       "title": "{{hp}} PS, con la rotazione della squadra ripetuta:",
       "source": "PS e meccaniche: stygian.moe, la wiki di Fandom e i file del gioco.",
@@ -192,7 +200,15 @@
       "sweeper": "{{count}} Modalità Pulizia ({{time}} in tutto, 270% RES): fermate dal Cryo per {{stopped}} (30%, Cryo −30%), {{counter}} in Contrattacco forzato (110%); {{cryo}} colpi Cryo/s contro i suoi 5/s di Slancio fluido (3 ciascuno)",
       "vortex": "{{count}} vortici, {{failed}} fatti fallire (Splendore, o colpi Hydro/Pyro/Electro/Cryo sulle sue sfere di Anemo)",
       "opener": "Rotazione d'apertura: {{time}} a {{dps}} DPS ({{hp}} dei suoi PS)",
-      "steady": "Poi i PS rimanenti a {{dps}} DPS stabile: {{time}}"
+      "steady": "Poi i PS rimanenti a {{dps}} DPS stabile: {{time}}",
+      "layerHeals": "In questi stati recupera {{hp}} dei suoi PS: {{hits}} attacchi a segno (3% ciascuno, un terzo sotto Splendore: Barlume astrale), {{finishers}} colpi finali (15%), mai oltre i PS che aveva prima",
+      "layers": "{{count}} stati di Vampa vitale ({{time}} in tutto, +50% RES): {{broken}} strati da 4% dei suoi PS distrutti su {{gained}}; crearli e perderli gli costa {{hp}} dei suoi PS",
+      "layersRadiance": " (2 strati in meno in {{count}} di essi, sotto Splendore: Barlume astrale)",
+      "showers": "{{count}} Piogge primordiali, {{shielded}} su uno scudo ({{geoElectro}} Geo o Electro: 12% dei suoi PS ciascuna, le altre 4%), ognuna poi 6 s a −30% RES: {{hp}} dei suoi PS in tutto",
+      "showersPlain": "{{count}} Piogge primordiali, nessuna su uno scudo",
+      "summon": "Prima il Geosauro delle sue squame (20% dei suoi PS max): a {{revealed}} il colpo con Grande Patto di un personaggio Illuminato gli toglie metà dei PS e ne riduce la RES del 50%, sconfitto a {{time}}: {{hp}} dei PS del boss",
+      "summonKept": "Il Geosauro delle sue squame (20% dei suoi PS max) non viene sconfitto prima di autodistruggersi a {{time}}: la squadra resta sul boss, con tutte le sue RES +200% fino ad allora",
+      "summonPlain": "Prima il Geosauro delle sue squame (20% dei suoi PS max), sconfitto a {{time}} senza Grande Patto: nulla tolto ai PS del boss"
     },
     "customHpTip": "I suoi PS, come impostati.",
     "stygian": {
@@ -2682,7 +2698,7 @@
       "firstSetup": "Preparazione",
       "itemFirst": "Un'altra prima rotazione",
       "itemNoFirst": "Senza la tua apertura",
-      "kqmHowExact": "Scegli chi è il tuo DPS principale e cerca: prima non serve scrivere né generare niente. Parte dalla tua rotazione se c'è, dai modelli della squadra e da quello che sa fare ogni kit, e va avanti da ciò che guadagna di più. Il tuo DPS principale resta in campo per la maggior parte del tempo, e nessuna rotazione può chiedere più Ricarica di energia di quella che le build KQM raggiungono: chiederne di più le costa statistiche di danno, chiederne di meno gliene fa guadagnare. Le buone ricevono una prima rotazione tutta loro (un'Abilità usata prima dove conviene; in un combattimento che parte senza Energia, nessun Tripudio che non può essere già pronto) e build KQM tutte loro. Si elencano solo quelle, con il loro DPS esatto: quando ne usi una, la scheda mostra lo stesso.",
+      "kqmHowExact": "Scegli chi è il tuo DPS principale e cerca: prima non serve scrivere né generare niente. Parte dalla tua rotazione se c'è, dalle rotazioni note per questi personaggi e da quello che sa fare ogni kit, e va avanti da ciò che guadagna di più. Il tuo DPS principale resta in campo per la maggior parte del tempo, e nessuna rotazione può chiedere più Ricarica di energia di quella che le build KQM raggiungono: chiederne di più le costa statistiche di danno, chiederne di meno gliene fa guadagnare. Le buone ricevono una prima rotazione tutta loro (un'Abilità usata prima dove conviene; in un combattimento che parte senza Energia, nessun Tripudio che non può essere già pronto) e build KQM tutte loro. Si elencano solo quelle, con il loro DPS esatto: quando ne usi una, la scheda mostra lo stesso.",
       "kqmNoStart": "Nessuna build KQM rispetta i tuoi requisiti per una rotazione da cui partire. Abbassa un requisito o libera un set o un'arma che hai bloccato, poi cerca di nuovo.",
       "onlyCounted": "con la tua apertura contata come prima rotazione",
       "onlyFirst": "con una prima rotazione migliore",
@@ -2695,7 +2711,7 @@
       "stepKqmExact": "Intanto trova build KQM per le migliori ed elenca ognuna con il suo DPS esatto",
       "stepTeamExact": "Intanto trova build dall'inventario per le migliori ed elenca ognuna con il suo DPS esatto",
       "stopNow": "Ferma adesso",
-      "teamHowExact": "Scegli chi è il tuo DPS principale e cerca: prima non serve scrivere né ottimizzare niente. Parte dalla tua rotazione se c'è, dai modelli della squadra e da quello che sa fare ogni kit, e va avanti da ciò che guadagna di più. Il tuo DPS principale resta in campo per la maggior parte del tempo, e nessuna rotazione può chiedere più Ricarica di energia di quella che i tuoi manufatti possono dare: chiederne di più le costa statistiche di danno, chiederne di meno gliene fa guadagnare. Le buone ricevono una prima rotazione tutta loro (un'Abilità usata prima dove conviene; in un combattimento che parte senza Energia, nessun Tripudio che non può essere già pronto) e build dai tuoi manufatti e dalle tue armi, trovate come le trova Ottimizza squadra con le tue impostazioni e i tuoi requisiti. Si elencano solo quelle, con il loro DPS esatto: quando ne usi una, la scheda mostra lo stesso.",
+      "teamHowExact": "Scegli chi è il tuo DPS principale e cerca: prima non serve scrivere né ottimizzare niente. Parte dalla tua rotazione se c'è, dalle rotazioni note per questi personaggi e da quello che sa fare ogni kit, e va avanti da ciò che guadagna di più. Il tuo DPS principale resta in campo per la maggior parte del tempo, e nessuna rotazione può chiedere più Ricarica di energia di quella che i tuoi manufatti possono dare: chiederne di più le costa statistiche di danno, chiederne di meno gliene fa guadagnare. Le buone ricevono una prima rotazione tutta loro (un'Abilità usata prima dove conviene; in un combattimento che parte senza Energia, nessun Tripudio che non può essere già pronto) e build dai tuoi manufatti e dalle tue armi, trovate come le trova Ottimizza squadra con le tue impostazioni e i tuoi requisiti. Si elencano solo quelle, con il loro DPS esatto: quando ne usi una, la scheda mostra lo stesso.",
       "teamNoStart": "Nessuna build dall'inventario rispetta i tuoi requisiti per una rotazione da cui partire. Abbassa un requisito, libera un set o un'arma che richiedi o aggiungi manufatti, poi cerca di nuovo.",
       "triedBetter": "sembra migliore",
       "useBuildsTip": "Usa questa rotazione con le sue build: la scheda mostra questo DPS.",
@@ -2735,7 +2751,8 @@
       "withKqmBuilds": "Con le proprie build KQM",
       "withTeamBuilds": "Con le proprie build dal tuo inventario",
       "usedQuick": "{{dps}} DPS, come la ricerca l'aveva elencata. Ora la scheda cerca build migliori.",
-      "waits": "Completamento delle build…"
+      "waits": "Completamento delle build…",
+      "findBest": "Trova la rotazione migliore"
     },
     "versions": {
       "cancel": "Annulla",
@@ -3623,7 +3640,18 @@
       "windowLegend": "Danni della squadra ogni 3 s (anche su uno scudo o una barriera)",
       "dpsWindow": "DPS della squadra {{from}}–{{to}} s",
       "dpsWardWindow": "Sulla barriera {{from}}–{{to}} s",
-      "dpsShieldWindow": "Sullo scudo {{from}}–{{to}} s"
+      "dpsShieldWindow": "Sullo scudo {{from}}–{{to}} s",
+      "finisherHealAt": "Il suo colpo finale: +{{hp}}% dei suoi PS recuperati",
+      "hitHealAt": "Un suo attacco va a segno: +{{hp}}% dei suoi PS recuperati",
+      "layerBrokenAt": "Uno strato distrutto: −{{hp}}% dei suoi PS",
+      "layered": "Vampa vitale: Tenacia (strati attivi)",
+      "layers": "Strati di Vampa vitale",
+      "layersCostAt": "Crea i suoi strati: −{{hp}}% dei suoi PS",
+      "showerShieldAt": "La sua Pioggia primordiale su uno scudo: −{{hp}}% dei suoi PS, RES ridotta",
+      "summonDefeatedAt": "Il suo Geosauro sconfitto: −{{hp}}% dei suoi PS",
+      "summonHp": "PS del Geosauro, in %",
+      "summonRevealed": "Sul suo Geosauro, colpito con Grande Patto (−50% RES)",
+      "summoned": "Sul suo Geosauro"
     },
     "moongecko": {
       "wardLater": "Dalla rotazione, quando ci sono build",
@@ -3684,7 +3712,39 @@
     "startHpOf": "PS all’inizio: {{name}}",
     "openerThenDps": "Rotazione d'apertura + PS rimanenti al DPS stabile",
     "gameModeAbyssShort": "Abisso",
-    "gameModeStygianShort": "Regno oscuro"
+    "gameModeStygianShort": "Regno oscuro",
+    "layersLine": "{{broken}} strati distrutti su {{gained}}",
+    "layersNoneLine": "Sconfitto prima dei suoi strati",
+    "mechanicsScopeBeta": "Sono simulate anche le meccaniche del Geosauro primordiale e del Costrutto immortale.",
+    "summonKeptLine": "Il suo Geosauro non sconfitto in tempo",
+    "summonLine": "Il suo Geosauro sconfitto a {{time}}",
+    "construct": {
+      "hits": "Attacchi a segno",
+      "hitsAuto": "Ipotizzati {{count}} quando non c'è uno scudo attivo",
+      "hitsAutoNone": "Nessuno va a segno con questa squadra",
+      "hitsLabel": "Attacchi a segno in ognuno dei suoi stati di Vampa vitale (ognuno lo cura)",
+      "hitsSuffix": "in ogni stato di Vampa vitale"
+    },
+    "geovishap": {
+      "shield": "Scudo alla sua Pioggia",
+      "shieldAuto": "Un altro scudo con questa squadra",
+      "shieldAutoNone": "Nessuno con questa squadra",
+      "shieldAutoStrong": "Uno Geo o Electro con questa squadra",
+      "shieldNone": "Nessuno",
+      "shieldOther": "Un altro",
+      "shieldOtherTip": "Gli toglie il 4% dei PS, poi la sua RES resta ridotta per 6 s.",
+      "shieldStrong": "Geo o Electro",
+      "shieldStrongTip": "Gli toglie il 12% dei PS, poi la sua RES resta ridotta per 6 s.",
+      "summon": "Geosauro sconfitto",
+      "summonAuto": "Sì, a {{time}} con questa squadra",
+      "summonAutoKept": "Non in tempo con questa squadra",
+      "summonNo": "Lasciato stare",
+      "summonYes": "In tempo"
+    },
+    "playAuto": "Auto",
+    "playLater": "Dalla rotazione, quando ci sono le build",
+    "resByPhase": "RES in ogni fase",
+    "resByPhaseNote": "DPS e build sono calcolati con la sua RES della fase «{{phase}}». Il tempo per sconfiggerlo attraversa tutte le fasi."
   },
   "teamLink": {
     "buffs": "Buff extra",
@@ -4050,7 +4110,8 @@
     "change": "Cambia personaggio",
     "edit": "Modifica livelli ed equipaggiamento…",
     "openPage": "Apri la sua pagina",
-    "pick": "Scegli i personaggi"
+    "pick": "Scegli i personaggi",
+    "improve": "Migliora i manufatti"
   },
   "stats": {
     "change": "Cambiali",

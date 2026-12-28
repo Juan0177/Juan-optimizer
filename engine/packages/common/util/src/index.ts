@@ -16,6 +16,7 @@ export {
   compressToB64GzipAsync,
   unzipFromB64Gzip,
 } from './lib/compress'
+export { Heap } from './lib/heap'
 export { isDev, shouldShowDevComponents } from './lib/isDev'
 export { clamp, clamp01, toDecimal, toPercent, within } from './lib/number'
 export type { Unit } from './lib/numDisplay'

@@ -29,7 +29,9 @@
     "1012061": "Escultor Domovói aguerrido - Viento tallador",
     "1012063": "Espadachina Protectora Surcanieves - Reverberación infinita",
     "1013061": "Anclamareas - Devoración tempestuosa",
-    "1014061": "Equinodermo Quimérico Marino - Quitina inmutable"
+    "1014061": "Equinodermo Quimérico Marino - Quitina inmutable",
+    "1015061": "Protodragarto Geo - Escamas relampagueantes",
+    "1015062": "Creación Derivada Inmortal - Obsesión petrificada"
   },
   "lore": {
     "1001061": "Un monstruo con forma humana formado a partir de agua.\nInnumerables voluntades se han disuelto en el agua que, como el universo, estaba originalmente llena de almas ansiosas por nacer.\nInmersos bajo esa agua, y debido a la incipiente perturbación de una línea ley, el sufrimiento y el odio se han entrelazado y retorcido en lo que antes tenía forma humana. Así, esa trágica disolución pronto se repetirá...",
@@ -61,7 +63,9 @@
     "1012061": "Un escultor de hielo supremo con un físico curtido en mil batallas, capaz de transformar el elemento Anemo en un hacha y un cincel.\nBajo un desbordamiento de la línea ley más retorcido y grotesco que su ya deplorable sentido estético, este escultor ha caído en una locura inspiradora sin remedio. Está decidido a tallar carne y hueso con unos vientos aullantes, a sellar almas en un hielo supremo indestructible, y arde en deseos de convertir a todos los intrusos en sus obras maestras más recientes de esta exposición de monstruosidades.",
     "1012063": "Una antigua snegovik que goza de gran prestigio entre los de su raza, y a quien se le encomendó la importante misión de “proteger a los snegovik durante toda su vida”.\nBajo la caótica influencia del torrente de la línea ley, su obsesión vacía de proteger se ha reducido a un mero instinto asesino. Ahora acecha entre las sombras del ataúd helado, lista para transformarse en cualquier momento en una despiadada e impredecible espada de hielo que desgarra a todo ser vivo que ose acercarse.",
     "1013061": "Un volkodlak de fuerza descomunal nacido del gran deseo de una antigua civilización de explorar libremente las profundidades acuáticas.\nBajo las enloquecidas turbulencias de la línea ley distorsionada, el inigualable linaje que dormitaba en su interior se ha desatado por completo, de manera que su cuerpo ya no solo ignora la presión extrema de las profundidades marinas, sino que rebosa de una fuerza brutal capaz de enfrentarse a las invisibles corrientes abisales. Ahora que ha perdido toda su cordura, ha jurado reducir a polvo todo cuanto se cruce en su camino.",
-    "1014061": "Un monstruo quimérico creado con alquimia y protegido por un duro caparazón.\nDebido a las retorcidas turbulencias de la alteración de línea ley, su caparazón de quitina, ya de por sí inigualablemente duro, se ha templado hasta convertirse en una coraza indestructible, y lo que impulsa a esta pesada armadura no es otra cosa que una furia y un odio extremos que ansían destruirlo todo."
+    "1014061": "Un monstruo quimérico creado con alquimia y protegido por un duro caparazón.\nDebido a las retorcidas turbulencias de la alteración de línea ley, su caparazón de quitina, ya de por sí inigualablemente duro, se ha templado hasta convertirse en una coraza indestructible, y lo que impulsa a esta pesada armadura no es otra cosa que una furia y un odio extremos que ansían destruirlo todo.",
+    "1015061": "Los enormes y poderosos Dragartos Geo, que han vivido muchísimos años, pueden adaptarse a los cambios del entorno elemental.\nDebido a las retorcidas turbulencias de la alteración de línea ley, las escamas explosivas que muda se entrelazan con violentos rayos, ocultando su colosal cuerpo entre ilusiones y haciendo cada vez más difícil distinguir lo real de lo ilusorio...",
+    "1015062": "Un subproducto creado para llevar a cabo un plan egoísta. Dado que el cuerpo que servía de receptáculo ya perdió su función, ahora vaga por todas partes como una bestia mutilada y desprovista de razón.\nAlterado y reconstruido por la caótica línea ley, sus delirios de destrucción han quedado cristalizados y solidificados sobre su caparazón, del que emana sin cesar un sufrimiento que jamás se extingue."
   },
   "mechanics": {
     "1001061": [
@@ -415,6 +419,30 @@
         "name": "Estado enfurecido",
         "text": "En este estado, el jefe perderá <color=#FFD780FF>la RES adicional que obtuvo al esconderse en su caparazón</color>, su RES Cryo se reducirá adicionalmente y consumirá furia de forma continua. Cuando esta se agote, el jefe saldrá de este estado y volverá a esconderse en su caparazón."
       }
+    ],
+    "1015061": [
+      {
+        "name": "Lluvia primordial - Electro",
+        "text": "Durante el combate, el jefe absorberá el poder del elemento Electro para realizar el ataque “Lluvia primordial”. Cuando este ataque golpee a un personaje protegido por un <color=#FFD780FF>escudo</color>, el jefe sufrirá daño de contragolpe. Si el tipo elemental del escudo es <color=#FFD780FF>Geo o Electro</color>, el daño de contragolpe será mayor."
+      },
+      {
+        "name": "Escamas y garras",
+        "text": "Al comienzo del combate, el jefe esparcirá unas escamas explosivas a su alrededor y hará que una de ellas adopte la forma de un Dragarto Geo tras explotar, el cual luchará a su lado. Mientras el Dragarto Geo esté en el campo de batalla, todas las RES Elementales y la RES Física del jefe aumentarán considerablemente. Además, cuando se prepare para usar “Lluvia primordial”, el Dragarto Geo se autodestruirá e infligirá una gran cantidad de Daño Electro a los personajes cercanos."
+      },
+      {
+        "name": "Turbidez",
+        "text": "Cuando el Dragarto Geo que se haya transformado a partir de una escama reciba por primera vez <color=#FFD780FF>daño de un personaje iluminado que esté bajo los efectos de avenencia</color>, su verdadera forma quedará expuesta, de manera que perderá una gran cantidad de Vida, <color=#FFD780FF>todas sus RES se reducirán considerablemente</color> y, tras ser eliminado, el jefe sufrirá una gran cantidad de daño de contragolpe."
+      }
+    ],
+    "1015062": [
+      {
+        "name": "Refulgevida: tenacidad",
+        "text": "Durante el combate, el jefe quemará su propia Vida para entrar en el estado de “refulgevida: tenacidad” y obtener múltiples escudos de regeneración. Si inflige daño mientras está en dicho estado, recuperará Vida. Debido a la perturbación de la línea ley, cada vez que se rompa un escudo de regeneración, el jefe sufrirá un poderoso impacto, su habilidad será interrumpida y perderá cierta cantidad de Vida. Si el jefe se encuentra bajo el efecto de <color=#FFD780FF>esplendor: Destello Estelar</color> cuando entre en el estado de refulgevida, obtendrá menos escudos de regeneración y no podrá recuperar Vida mientras dure dicho estado.\nDebido a la perturbación de línea ley, los escudos serán más resistentes y, si el jefe se encuentra bajo el efecto de <color=#FFD780FF>esplendor: Destello Estelar</color>, el efecto de regeneración de Vida será menos eficaz."
+      },
+      {
+        "name": "Resplandor abrasador: Revitalización",
+        "text": "Cuando sus escudos de regeneración caigan por debajo de cierta cantidad o tras haber permanecido durante cierto tiempo en el estado de “refulgevida: tenacidad”, el jefe intentará liberar “Resplandor abrasador: Revitalización”, con lo que realizará un ataque de una gran AdE y saldrá del estado “refulgevida: tenacidad”. Solo podrás interrumpirlo rompiendo todos sus escudos de regeneración. Debido a la perturbación de línea ley, si el jefe logra liberar “Resplandor abrasador: Revitalización”, recuperará una gran cantidad de Vida."
+      }
     ]
   },
   "tags": {
@@ -516,6 +544,12 @@
     "1014061": {
       "good": "Personajes {SPRITE_PRESET#11001}  | Reacciones de Destello Estelar  | Daño de frecuencia alta",
       "bad": "Daño de frecuencia baja"
+    },
+    "1015061": {
+      "good": "Personajes iluminados  | Personajes con escudo"
+    },
+    "1015062": {
+      "good": "Reacciones de Destello Estelar  | Personajes con escudo"
     }
   },
   "season": {
@@ -532,6 +566,7 @@
     "5269011": "Campaña sideral",
     "5269012": "Campaña luminosa",
     "5269013": "Campaña del oleaje",
-    "5269014": "Campaña filogélido"
+    "5269014": "Campaña filogélido",
+    "5269015": "Campaña tronadora"
   }
 }

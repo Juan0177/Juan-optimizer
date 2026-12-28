@@ -176,7 +176,9 @@ describe('KqmProgress', () => {
     }
     expect(shown).toEqual([...shown].sort((a, b) => a - b))
     expect(shown[2]).toBeGreaterThan(shown[1])
-    expect(shown.at(-1)).toBeLessThan(55)
+    // (it goes on past what the step was taken for, ever slower)
+    expect(shown.at(-1)).toBeGreaterThan(shown.at(-2)!)
+    expect(shown.at(-1)).toBeLessThan(75)
 
     await run()
     expect(title()).toBe('Getting ready')

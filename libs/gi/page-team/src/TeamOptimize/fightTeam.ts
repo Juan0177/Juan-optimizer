@@ -3,7 +3,7 @@ import { resMultiplier } from '@genshin-optimizer/engine/fight'
 import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptEvaluation } from '@genshin-optimizer/engine/optimizers/team'
 import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
-import { firstRotations } from '@genshin-optimizer/engine/sim'
+import { firstRotations, partyHasAccord } from '@genshin-optimizer/engine/sim'
 import type {
   BonusStats,
   FightApplications,
@@ -16,7 +16,9 @@ import type {
 import {
   addBonusStats,
   applicationsOf,
+  cycleOf,
   PARTY_HEALERS,
+  partyShield,
   playedHits,
   simulateWrittenAsync,
   stellarAttack,
@@ -174,9 +176,12 @@ export async function playedApplications(
   if (!opening?.sim || !opening.attacks || !span || span <= 0)
     return { ...base, ...steadyPart }
   const { cycle } = applicationsOf(opening.sim.hits, span, 0, opening.sim)
+  // (the first rotation from no Energy as played, nothing left over from one before)
+  const empty = cycleOf(opening.sim.hits, span, 0, opening.sim, true)
   return {
     ...base,
     ...steadyPart,
+    ...(empty && { firstCycle: { ...base.firstCycle, empty } }),
     ...(!!stygian &&
       base.cycle &&
       cycle && {
@@ -547,6 +552,9 @@ export function fightTeamOf({
           electroHits: applications.electroHits,
           wardSeconds: applications.wardSeconds,
           ...(applications.cycle ? { cycle: applications.cycle } : {}),
+          ...(applications.firstCycle
+            ? { firstCycle: applications.firstCycle }
+            : {}),
           ...(applications.reactions
             ? { reactions: applications.reactions }
             : {}),
@@ -581,6 +589,8 @@ export function fightTeamOf({
         }
       : {}),
     healer: members.some((ck) => PARTY_HEALERS.has(ck)),
+    shielder: partyShield(members),
+    accord: partyHasAccord(members),
   }
 }
 

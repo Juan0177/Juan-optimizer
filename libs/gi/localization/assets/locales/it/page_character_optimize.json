@@ -327,7 +327,11 @@
     "unmetHint": "Un potenziamento conta solo se l'intera build li rispetta, e nessun singolo manufatto porta lì questa build. Abbassa o disattiva il requisito, oppure parti da una build creata dall'ottimizzatore.",
     "unmetNeeds": "(servono {{min}})",
     "unmetTitle": "Questa build non rispetta i suoi requisiti minimi",
-    "shared": "In comune con la scheda Ottimizza"
+    "shared": "In comune con la scheda Ottimizza",
+    "forTeam": "Migliora per la tua squadra",
+    "forTeamDone": "Ora l'obiettivo di ottimizzazione è il DPS di squadra",
+    "forTeamMore": "Il DPS di squadra conta ogni colpo della rotazione, con ogni buff al momento giusto.",
+    "forTeamUse": "Usa il DPS di squadra"
   },
   "settings": {
     "addConstraint": "Aggiungi un requisito",

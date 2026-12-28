@@ -25,6 +25,7 @@ import {
 import { ElementIcon } from '@genshin-optimizer/gi/svgicons'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
+  betaFightText,
   formatCompact,
   formatWhole,
   StygianResSummary,
@@ -61,6 +62,7 @@ import {
   tokens,
   type,
 } from '../TeamOptimize/ui'
+import { BossPhases } from './BossPhases'
 import { useEnemyTeam, useSetEnemy } from './enemyScope'
 import { GameText } from './GameText'
 import { formatHp, parseHp } from './hp'
@@ -599,6 +601,7 @@ function StygianCatalogue({ teamId, team }: { teamId: string; team: Team }) {
           'enemy.mechanicsScope',
           'Time to defeat: the mechanics of Wavebinder, the Moongecko, the Domovoy Sculptor, the Guardian Blade, the Winged Lion, the Chimeric Shellspinner and both Secret Source Automatons are modelled, the Emperor’s horns in part; other bosses are their HP ÷ the team’s DPS.'
         )}
+        {betaFightText && ` ${betaFightText.scope(t)}`}
       </Typography>
       {/* the boss set: its details */}
       {applied && (
@@ -880,7 +883,6 @@ function BossDetail({
 }) {
   const { t } = useTranslation(['page_team', 'stygian'])
   const [open, setOpen] = useState(false)
-  const current = boss.phases.find((p) => p.key === phase) ?? boss.phases[0]
   const tags = t(`stygian:tags.${boss.id}`, {
     returnObjects: true,
     defaultValue: {},
@@ -972,38 +974,7 @@ function BossDetail({
         </Box>
       </Box>
 
-      {/* its RES: the phase picked (the one its HP is mostly taken in, first) */}
-      <Box
-        sx={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          columnGap: 1.5,
-          rowGap: 1,
-        }}
-      >
-        {boss.phases.length > 1 && (
-          <Segmented
-            size="small"
-            value={current.key}
-            onChange={onPhase}
-            aria-label={t('enemy.phase', 'Phase')}
-            options={boss.phases.map((p) => ({
-              value: p.key,
-              label: stygianPhaseName(t, p.key),
-            }))}
-          />
-        )}
-        <Typography
-          component="div"
-          sx={{ fontSize: 13.5, ...numSx, display: 'flex', gap: 1 }}
-        >
-          <Box component="span" sx={{ color: 'text.secondary' }}>
-            {t('enemy.res', 'RES')}
-          </Box>
-          <StygianResSummary res={current.res} />
-        </Typography>
-      </Box>
+      <BossPhases boss={boss} phase={phase} onPhase={onPhase} />
 
       {/* the game's own description: its mechanics, then its lore */}
       {(mechanics.length > 0 || lore) && (
