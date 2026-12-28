@@ -29,7 +29,9 @@
     "1012061": "Battle-Hardened Domovoy Sculptor: Gale Hewing",
     "1012063": "Guardian Blade of Drifting Snow: Endless Reverberation",
     "1013061": "Wavebinder: Stormfang",
-    "1014061": "Chimeric Shellspinner: Immutable Chitin"
+    "1014061": "Chimeric Shellspinner: Immutable Chitin",
+    "1015061": "Primo Geovishap: Flashing Thunderscales",
+    "1015062": "Immortal Construct: Petrified Delusion"
   },
   "lore": {
     "1001061": "Monster berbentuk manusia yang terbentuk dari gumpalan air.\nBegitu banyak kehendak yang larut dalam air layaknya alam semesta yang dipenuhi oleh jiwa-jiwa yang ingin dilahirkan.\nDi bawah proyeksi Ley Line yang kacau, rasa sakit dan kebencian yang terbenam di dalam air terjalin dengan wujud manusia asli dalam bentuk yang terganggu, hilangnya seseorang secara tragis akan segera terulang kembali ....",
@@ -61,7 +63,9 @@
     "1012061": "Pemahat patung Prime Ice yang bertubuh kokoh karena hasil tempa ribuan latihan, mampu mengubah Anemo menjadi pahatan kapak.\nDi bawah aliran Ley Line yang jauh lebih buruk dan menyimpang dari selera estetikanya, sang pemahat ini terjerumus ke dalam inspirasi gila yang tak terkendali. Ia bertekad memahat daging dan tulang dengan angin yang menderu, mengabadikan jiwa dalam Prime Ice yang tak tergoyahkan, dan tak sabar untuk mengukir semua penyusup di hadapannya menjadi mahakarya terbaru dalam pameran bencana ini.",
     "1012063": "Snegovik kuno yang memiliki reputasi baik di antara sesama Snegovik, pernah diberi tanggung jawab besar untuk \"menjaga kaum Snegovik seumur hidupnya\".\nDi bawah pengaruh kekacauan arus Ley Line, obsesi kosong bernama \"pertahanan\" yang dimilikinya kini hanya menyisakan naluri membunuh. Ia bersembunyi di balik bayangan peti es, selalu siap berubah menjadi pedang es yang tajam dan tak terduga, merobek seluruh makhluk yang berani mendekatinya.",
     "1013061": "Volkodlak berkekuatan tak tertandingi yang dilahirkan demi mewujudkan cita-cita agung peradaban kuno untuk menjelajahi perairan dengan bebas.\nDi bawah pengaruh gila Ley Line yang bermutasi, garis darah tak tertandingi yang tertidur dalam tubuhnya mengamuk sepenuhnya. Fisiknya bukan cuma mengabaikan batas tekanan laut dalam, tetapi juga dipenuhi kekuatan dahsyat yang mampu melawan arus gelap tak kasat mata. Kini akal sehatnya telah habis terbakar, jadi ia bersumpah untuk merobek segala yang terlihat oleh matanya hingga menjadi debu.",
-    "1014061": "Makhluk buas hasil sintesis alkimia yang dilindungi cangkang keras.\nKarena distorsi gangguan Ley Line, cangkang kitinnya yang sejak awal sudah sangat kuat berubah menjadi zirah tangguh yang hampir tak dapat dihancurkan. Namun, zirah berat itu digerakkan oleh amarah dan kebencian ekstrem yang ingin memusnahkan segalanya."
+    "1014061": "Makhluk buas hasil sintesis alkimia yang dilindungi cangkang keras.\nKarena distorsi gangguan Ley Line, cangkang kitinnya yang sejak awal sudah sangat kuat berubah menjadi zirah tangguh yang hampir tak dapat dihancurkan. Namun, zirah berat itu digerakkan oleh amarah dan kebencian ekstrem yang ingin memusnahkan segalanya.",
+    "1015061": "Setelah hidup selama bertahun-tahun, Geovishap raksasa yang kuat ini bisa beradaptasi dengan perubahan elemen di sekitarnya.\nKarena distorsi gangguan Ley Line, sisik eksplosif yang luruh dari tubuhnya kini berpadu dengan petir yang dahsyat. Tubuhnya yang raksasa terselubung ilusi lapis demi lapis, hingga ia semakin sulit membedakan mana yang nyata dan mana yang semu ....",
+    "1015062": "Hasil sampingan yang diciptakan demi terwujudnya suatu rencana yang dilandasi kepentingan pribadi. Tubuh yang semula berfungsi sebagai wadah kini telah kehilangan kegunaannya, sehingga makhluk ini hanya bisa berkeliaran sebagai binatang buas yang rusak dan tak berakal.\nSetelah terdistorsi dan terbentuk ulang oleh Ley Line yang kacau, obsesi untuk menghancurkan telah mengkristal dan mengeras pada tubuhnya, dan terus memancarkan penderitaan yang tak berkesudahan dan berulang tanpa henti ...."
   },
   "mechanics": {
     "1001061": [
@@ -415,6 +419,30 @@
         "name": "Status Enraged",
         "text": "Dalam status ini, Boss akan kehilangan <color=#FFD780FF>RES tambahan yang diperoleh selama masuk ke cangkang</color>, Cryo RES-nya akan berkurang lagi, juga akan terus mengonsumsi Rage. Setelah Rage habis, musuh akan keluar dari status ini dan kembali masuk ke cangkangnya."
       }
+    ],
+    "1015061": [
+      {
+        "name": "Primordial Shower: Electro",
+        "text": "During battle, the Nemesis will draw upon the power of Electro to unleash a Primordial Shower. If this attack hits a character protected by a <color=#FFD780FF>Shield</color>, the Nemesis will take DMG in return. If the Shield's elemental type is <color=#FFD780FF>Geo or Electro</color>, the amount of reflected DMG will be increased."
+      },
+      {
+        "name": "Sisik dan Cakar",
+        "text": "Saat pertempuran dimulai, Boss akan menyebarkan sisik yang bisa meledak ke sekitarnya. Salah satu sisik ini akan berubah wujud menjadi Geovishap setelah meledak untuk membantu Boss dalam pertempuran. Selama Geovishap berada di medan pertempuran, semua Elemental RES dan Physical RES Boss akan meningkat drastis. Selain itu, saat Boss bersiap melancarkan Primordial Shower, Geovishap akan meledakkan diri dan mengakibatkan Electro DMG kuat terhadap Karakter di sekitar."
+      },
+      {
+        "name": "Gejolak Keruh",
+        "text": "Saat Geovishap yang terbentuk dari sisik menerima <color=#FFD780FF>DMG dari Karakter Tercerahkan yang telah memperoleh efek Grand Accord</color> untuk pertama kalinya, wujud aslinya akan tersingkap: Geovishap akan kehilangan HP dalam jumlah besar dan <color=#FFD780FF>semua RES-nya akan berkurang drastis</color>. Saat dikalahkan, Geovishap juga akan membuat Boss menerima DMG serangan balik dalam jumlah besar."
+      }
+    ],
+    "1015062": [
+      {
+        "name": "Lifeflare: Tenacity",
+        "text": "Selama pertempuran, Boss akan mengorbankan HP-nya untuk memasuki status Lifeflare: Tenacity dan memperoleh beberapa lapis perisai pemulihan dalam status ini. Selama berada dalam status ini, Boss akan memulihkan HP-nya setiap kali mengakibatkan DMG. Setiap lapis perisai pemulihan yang dihancurkan akan membuat Boss terkena benturan kuat yang akan menghentikan skill yang sedang dilancarkannya. Jika Boss berada di bawah pengaruh efek <color=#FFD780FF>Radiance: Stellar Glimmer</color>, jumlah lapisan perisai pemulihan yang diperoleh saat memasuki status ini akan berkurang.\nKarena terpengaruh gangguan Ley Line, Perisai akan menjadi lebih kokoh. Selain itu, saat Boss berada di bawah pengaruh efek <color=#FFD780FF>Radiance: Stellar Glimmer</color>, efek pemulihan HP akan melemah."
+      },
+      {
+        "name": "Scorching Radiance: Revitalization",
+        "text": "Saat jumlah lapisan perisai pemulihan berkurang hingga di bawah batas tertentu atau status Lifeflare: Tenacity telah berlangsung selama durasi tertentu, Boss akan mencoba melancarkan Scorching Radiance: Revitalization, yaitu melancarkan serangan dengan radius luas dan keluar dari status Lifeflare: Tenacity. Serangan ini hanya dapat dihentikan dengan menghancurkan seluruh lapisan perisai pemulihan. Karena terpengaruh gangguan Ley Line, Boss akan memulihkan banyak HP asalkan dia berhasil melancarkan Scorching Radiance: Revitalization."
+      }
     ]
   },
   "tags": {
@@ -516,6 +544,12 @@
     "1014061": {
       "good": "Karakter {SPRITE_PRESET#11001} | Karakter reaksi Stellar Glimmer | Karakter DMG Frekuensi Tinggi",
       "bad": "Karakter DMG Frekuensi Rendah"
+    },
+    "1015061": {
+      "good": "Karakter Tercerahkan |  Karakter Perisai"
+    },
+    "1015062": {
+      "good": "Stellar Glimmer characters  | Shield Characters"
     }
   },
   "season": {
@@ -532,6 +566,7 @@
     "5269011": "Battle of the Starburst",
     "5269012": "Luminous Battlefront",
     "5269013": "Pertempuran Antara Gelombang",
-    "5269014": "Frostblade Clash"
+    "5269014": "Frostblade Clash",
+    "5269015": "Battle of Surging Thunder"
   }
 }

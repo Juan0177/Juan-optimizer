@@ -29,7 +29,9 @@
     "1012061": "Altgedienter Domovoy-Schnitzer – Windträger",
     "1012063": "Wandernde Wächterklinge im Schnee – Verweilende Euphonie",
     "1013061": "Wellenbinder – Reißzahn des Sturms",
-    "1014061": "Chimärische Seesternbestie – Unerbittliches Chitin"
+    "1014061": "Chimärische Seesternbestie – Unerbittliches Chitin",
+    "1015061": "Alte Geo-Drachenechse – Blitzende Donnerschuppen",
+    "1015062": "Unzerstörbares Werk – Versteinerte Täuschung"
   },
   "lore": {
     "1001061": "Ein Monster, welches mittels Kondensation von Wasser eine menschliche Form angenommen hat.\nEinst hat sich der Wille Unzähliger im Wasser aufgelöst, aber ursprünglich verhielt es sich mit dem Wasser wie mit dem Universum; erfüllt von Seelen, denen es danach verlangte, geboren zu werden.\nDas Leid und der Hass, die in diese Gewässer eingeflossen sind, haben das, was einstmals von menschlicher Gestalt war, inmitten des unvollkommenen Chaos des Flusses der Elemente verzerrt. Ein tragisches Ende, das sich schon bald wiederholen soll ...",
@@ -61,7 +63,9 @@
     "1012061": "Ein Bildhauer für Eisskulpturen, dessen Körper durch unzählige Prüfungen gestählt wurde. Er ist in der Lage, „Ureis“ zu formen, indem er die Anemo-Kraft als Hammer und Meißel einsetzt.\nVon der Strömung des Flusses der Elemente völlig in den Bann gezogen, die nebenbei noch entsetzlicher ist als sein eigener künstlerischer Geschmack, ist dieser Bildhauer mittlerweile einem Rausch unbändiger Inspiration verfallen. Nun versucht er, Fleisch und Knochen mithilfe der heulenden Stürme zu meißeln und Seelen in unzerbrechlichem Ureis einzuschließen. Er ist regelrecht begierig darauf, jeden Eindringling, der sich ihm in den Weg stellt, in das neueste Meisterwerk seiner unheiligen Ausstellung zu verwandeln.",
     "1012063": "Als uralte Snegovik, die von ihrem Klan hoch angesehen war, wurde ihr einst die lebenslange Aufgabe zugeteilt, ihr Volk zu beschützen.\nVerzerrt durch die turbulenten Fluten im Fluss der Elemente ist die hohle Illusion, die sie einst „Schutz“ nannte, zu einem reinen Instinkt verkommen; den zu töten! Verborgen im Schatten des eisigen Sarges lauert sie, allzeit bereit, sich in eine blitzschnelle Klinge aus Eis zu verwandeln und alles, was atmet, in Stücke zu zerfetzen.",
     "1013061": "Ein Volkodlak von unvergleichlicher Stärke, erschaffen, um den großen Traum einer alten Zivilisation, ungehindert die Gewässer zu erkunden, zu verwirklichen.\nUnter dem rasenden Einfluss des Flusses der Elemente ist die unvergleichliche Blutlinie, die in ihm schlummerte, völlig außer Kontrolle geraten. Sein Körper trotzt nicht nur dem erdrückenden Druck der Tiefsee, sondern wird nun von einer wilden, überwältigenden Kraft durchströmt, mit der er selbst den unsichtbaren, finsteren Strömungen frontal die Stirn bieten kann. Nun, da er jeglichen Verstandes beraubt wurde, ist er fest entschlossen, alles in seinem Blickfeld in Stücke zu reißen und zu zermalmen.",
-    "1014061": "Ein chimärisches Monster, das durch Alchimie erschaffen wurde und durch einen harten Panzer geschützt ist.\nAufgewühlt von den Strömungen des Flusses der Elemente wurde sein ohnehin schon nahezu undurchdringlicher Chitinpanzer zu einer Rüstung gehärtet, die fast unmöglich zu durchbrechen ist. Und hinter dieser massiven Hülle verbirgt sich eine alles verzehrende Wut und ein Hass, die darauf aus sind, alles zu zerstören, was sich ihm in den Weg stellt ..."
+    "1014061": "Ein chimärisches Monster, das durch Alchimie erschaffen wurde und durch einen harten Panzer geschützt ist.\nAufgewühlt von den Strömungen des Flusses der Elemente wurde sein ohnehin schon nahezu undurchdringlicher Chitinpanzer zu einer Rüstung gehärtet, die fast unmöglich zu durchbrechen ist. Und hinter dieser massiven Hülle verbirgt sich eine alles verzehrende Wut und ein Hass, die darauf aus sind, alles zu zerstören, was sich ihm in den Weg stellt ...",
+    "1015061": "Nach vielen Jahren gewöhnten sich die unglaublich mächtigen alten Geo-Drachenechsen an die Veränderungen in ihrer Elementarumgebung.\nVerzerrt durch das Chaos im Fluss der Elemente verflechten sich die explosiven Schuppen, die sie abwirft, mit tobenden Blitzen. Umhüllt von Schicht um Schicht aus Illusionen wird seine kolossale Gestalt immer schwerer zu erkennen ...",
+    "1015062": "Einfach ein Nebenprodukt, das ausschließlich hergestellt wurde, um einen bestimmten egoistischen Plan in die Tat umzusetzen. Sein Körper hat in seiner Funktion als Gefäß längst ausgedient, und die Kreatur ist dazu verdammt, wie ein gebrochenes, geistloses Tier durch die Wildnis zu streifen.\nVon den turbulenten Energien des Flusses der Elemente verdreht und neu geformt, trägt diese Kreatur nun ihre zerstörerischen Wahnvorstellungen als Kristalle auf ihrem Körper, die unaufhörlich eine sich ständig erneuernde Qual ausstrahlen ..."
   },
   "mechanics": {
     "1001061": [
@@ -415,6 +419,30 @@
         "name": "Extreme Wut",
         "text": "Während sich der starke Gegner in diesem Zustand befindet, <color=#FFD780FF>verliert er den zusätzlichen WDS, den er beim „Zurückziehen“ in seinen Panzer erhalten hat,</color> und verbraucht fortlaufend „Wut“. Gleichzeitig wird sein Kryo-WDS zusätzlich verringert. Sobald seine „Wut“ aufgebraucht ist, verlässt er den Zustand und zieht sich wieder in seinen Panzer zurück."
       }
+    ],
+    "1015061": [
+      {
+        "name": "Felsspeier – Elektro",
+        "text": "Während des Kampfes wird der starker Gegner aus dem Elementartyp Elektro Kraft schöpfen und seinen Angriff „Felsspeier“ vom Stapel lassen. Trifft er mit diesem Figuren, die sich im Schutz von <color=#FFD780FF>Schilden</color> befinden, so wird er als Gegenreaktion ebenfalls Schaden erleiden. Der reflektierte Schaden erhöht sich noch mehr, sollte der Schild dem Elementartyp <color=#FFD780FF>Geo- oder Elektro</color> entsprechen."
+      },
+      {
+        "name": "Schuppen und Klauen",
+        "text": "Zu Beginn des Kampfes wird der starke Gegner explosive Schuppen um sich herum verteilen, von der sich eine nach der Explosion in eine Geo-Drachenechse verwandelt. Während diese auf dem Feld ist, erhöhen sich der WDS gegen alle Elemente und der phys. WDS des starken Gegners erheblich. Sobald der starke Gegner seinen „Felsspeier“ vorbereitet, wird sich die Geo-Drachenechse selbst zerstören und dabei Figuren in der Nähe massiven Elektro-Schaden zufügen."
+      },
+      {
+        "name": "Düstere Unruhen",
+        "text": "Sobald die aus der Schuppe geformte Geo-Drachenechse das erste Mal <color=#FFD780FF>Schaden durch von erleuchteten Figuren ausgelösten großen Harmonie-Effekten</color> erleidet, wird ihre wahre Form enthüllt: Sie verliert eine große Menge LP und außerdem werden <color=#FFD780FF>sämtliche ihrer Widerstände signifikant verringert</color>. Zu guter Letzt erleidet der starke Gegner hohen Rückschlagschaden, sobald die beschworene Geo-Drachenechse vernichtet wird."
+      }
+    ],
+    "1015062": [
+      {
+        "name": "Lebensleuchten – Beharrlichkeit",
+        "text": "Der starke Gegner wird während des Kampfes seine eigenen LP verbrennen, um in den Zustand „Lebensleuchten – Beharrlichkeit“ einzutreten und in diesem mehrere Stapelungen „Wiederherstellungsschild“ zu erhalten. Sollte er in diesem Zustand Schaden verursachen, so stellt er sich selbst LP wieder her. Unter dem Einfluss des Flusses der Elemente wird der starke Gegner immer, wenn eine Stapelung des „Wiederherstellungsschilds“ zerstört wird, einen heftigen Treffer kassieren, der seine aktuelle Fähigkeit unterbricht und ihm eine bestimmte Menge LP abzieht. Sollte er in den Zustand „Lebensleuchten“ eintreten, während er unter dem Einfluss von <color=#FFD780FF>Leuchten – Stellarfunkeln</color> steht, so erhält weniger Stapelungen Wiederherstellungsschild.\nDer Fluss der Elemente hat außerdem dafür gesorgt, dass sein Schild um einiges mehr aushalten kann. Allerdings stellt er sich unter dem Einfluss von <color=#FFD780FF>Leuchten – Stellarfunkeln</color> deutlich weniger LP wieder her."
+      },
+      {
+        "name": "Flammenglut des Feuers – Revitalisierung",
+        "text": "When the number of restoring shield layers falls below a certain threshold or the Nemesis has been in the Lifeflare: Tenacity state for a certain duration, it will attempt to unleash Scorching Radiance: Revitalization, which causes it to perform an AoE attack and exit the Lifeflare: Tenacity state. This attack can only be interrupted by destroying all layers of restoring shields. Due to the Ley Line disorder, the Nemesis will restore a large amount of HP as long as it successfully unleashes Scorching Radiance: Revitalization."
+      }
     ]
   },
   "tags": {
@@ -516,6 +544,12 @@
     "1014061": {
       "good": "{SPRITE_PRESET#11001}-Figuren | Stellarfunkeln-Figuren  | Hochfrequenter SCH",
       "bad": "Niedrigfrequenter SCH"
+    },
+    "1015061": {
+      "good": "Qixuan-Figuren  |  Figuren mit Schild"
+    },
+    "1015062": {
+      "good": "Stellarfunkeln-Figuren | Figuren mit Schild"
     }
   },
   "season": {
@@ -532,6 +566,7 @@
     "5269011": "Krieg des Sternenschimmer",
     "5269012": "Hell erleuchtete Front",
     "5269013": "Kampf inmitten gewaltiger Wellen",
-    "5269014": "Frostgeschmiedete Klingen"
+    "5269014": "Frostgeschmiedete Klingen",
+    "5269015": "Schlacht des tosenden Donners"
   }
 }

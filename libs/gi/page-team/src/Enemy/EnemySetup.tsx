@@ -19,6 +19,7 @@ import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { Team } from '@genshin-optimizer/gi/db'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
+  betaFightText,
   FightBreakdown,
   formatCompact,
   formatDuration,
@@ -37,6 +38,7 @@ import {
   smallLabelSx,
   type,
 } from '../TeamOptimize/ui'
+import { bossPlaySettings } from './bossPlaySettings'
 import { EnemyDialog } from './EnemyDialog'
 import { EnemyHeadline, levelOf, ResGrid } from './EnemyPanel'
 import { useEnemyTeam, useSetEnemy } from './enemyScope'
@@ -85,6 +87,7 @@ export function EnemySetup({
   const [open, onOpen, onClose] = useBoolState()
   if (!team) return null
   const stygian = appliedStygianPreset(team)
+  const PlaySettings = stygian && bossPlaySettings[stygian.boss.id]
   const { enemyOverride } = team
   const level = enemyOverride.enemyLevel ?? 100
   const allTen = allElementWithPhyKeys.every(
@@ -340,6 +343,14 @@ export function EnemySetup({
               disabled={disabled}
             />
           )}
+          {PlaySettings && (
+            <PlaySettings
+              teamId={teamId}
+              team={team}
+              fight={fight}
+              disabled={disabled}
+            />
+          )}
         </Box>
       </Box>
       <EnemyDialog teamId={teamId} open={open} onClose={onClose} />
@@ -350,6 +361,8 @@ export function EnemySetup({
 /** What a boss's mechanics come to in its fight, in a few words (its breakdown: the tooltip's) */
 function mechanicsLine(t: TFunction, estimate: FightEstimate) {
   for (const part of estimate.parts) {
+    const beta = betaFightText?.line(t, part)
+    if (beta) return beta
     if (part.key === 'valiant')
       return t('enemy.valiantLine', {
         defaultValue: '{{count}} Valiant Assaults, ≈ {{time}} each',

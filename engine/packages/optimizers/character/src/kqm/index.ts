@@ -1,5 +1,6 @@
 export type { KqmFormulaIR } from './formulaIR.js'
 export {
+  graphReading,
   graphValues,
   kqmFormulaIR,
   operations as kqmOperations,
@@ -51,6 +52,7 @@ export { kqmTierRolls, kqmWantedRolls, placeRolls } from './rolls.js'
 export { screenSets } from './screenSets.js'
 export type { KqmSetSearch } from './search.js'
 export { distinctMains, searchSet } from './search.js'
+export { withSlopes } from './slopes.js'
 export type { KqmStandard, KqmTier } from './standards.js'
 export {
   KQM_CUSTOM_ROLLS,

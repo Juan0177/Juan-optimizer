@@ -135,12 +135,13 @@ import {
   RotationsSetting,
   useTimingSetting,
 } from './RotationInline'
-import { RotationSearchButton } from './RotationSearch'
+import { RotationSearch } from './RotationSearch'
+import { RotationSearchDialog } from './RotationSearchDialog'
 import { RotationTransfer } from './RotationTransfer'
 import {
   RotationConfigureButton,
-  type SearchButton,
   useRotationWriter,
+  type WriterSearch,
 } from './RotationWriter'
 import { RunDialog } from './RunDialog'
 import { RunProblem } from './RunProblem'
@@ -161,12 +162,10 @@ import {
   keepRotations,
   noteHandEdit,
   rotationIdOf,
-  setRotationDraft,
   untimedRotation,
   useAppliedRotation,
   useSameRotations,
 } from './rotationStore'
-import { starterRotation } from './rotationText'
 import { runInputsChanged, runSettingsChanged } from './runCurrent'
 import { sameBuildRoster, sameRoster, teamRoster } from './runScope'
 import { TeamEnergySync } from './TeamEnergy'
@@ -214,6 +213,7 @@ import { useTeamOptRefresh } from './useTeamOptRefresh'
 import type { TeamOptRunState, TeamOptStatus } from './useTeamOptRun'
 import { useTeamOptRun } from './useTeamOptRun'
 import { VersionNote } from './VersionNote'
+import { RotationSearchButton } from './WriterToolbar'
 
 /** A section of the page: its own panel on the page's ink, as the results are */
 const NO_PICKS: TeamPicked = { picks: {} }
@@ -979,36 +979,24 @@ export default function TeamBuildWorkspace({
     },
     [database, gender, namesI18n, teamId, mode, adopt, revealKqm, t]
   )
-  const searchButton = useCallback<SearchButton>(
-    ({ text, names, setRotation, setTiming, saved, close }) => (
-      <>
-        <BurstScenarioButton
-          {...burstInput}
-          text={text}
-          names={names}
-          savedOverride={saved}
-          onUse={async (used) => {
-            const isUsed = await takeBursts(used)
-            if (isUsed) close()
-            return isUsed
-          }}
-        />
-        <RotationSearchButton
-          {...searchInput}
-          text={text}
-          names={names}
-          savedOverride={saved}
-          onTiming={setTiming}
-          onUse={async (found) => {
-            const isUsed = await takeFound(found)
-            if (isUsed) close()
-            return isUsed
-          }}
-          onWrite={setRotation}
-        />
-      </>
+  const writerSearch = useCallback<WriterSearch>(
+    ({ text, names, setRotation, setTiming, saved, onClose, closeWriter }) => (
+      <RotationSearchDialog
+        {...searchInput}
+        text={text}
+        names={names}
+        savedOverride={saved}
+        onTiming={setTiming}
+        onClose={onClose}
+        onUse={async (found) => {
+          const isUsed = await takeFound(found)
+          if (isUsed) closeWriter()
+          return isUsed
+        }}
+        onWrite={setRotation}
+      />
     ),
-    [burstInput, takeBursts, searchInput, takeFound]
+    [searchInput, takeFound]
   )
   // the rotation written as text (inline), and its writer dialog with Undo
   const writer = useRotationWriter({
@@ -1020,7 +1008,7 @@ export default function TeamBuildWorkspace({
     kqmBuilds: mode === 'kqm' ? kqmShown?.builds : undefined,
     kqmBuffs: mode === 'kqm' && kqmRotation ? kqmBuffs : undefined,
     kqmOverrides: mode === 'kqm' ? kqmOverrides : undefined,
-    searchButton,
+    search: writerSearch,
   })
   const timingSetting = useTimingSetting({
     teamId,
@@ -1393,9 +1381,36 @@ export default function TeamBuildWorkspace({
               />
             </Box>
           )}
-          {/* (the start screen has its own ways in: write, add attacks, import) */}
+          {/* (the start screen has its own ways in: search, write, add attacks, import) */}
           {!showStart && (
-            <RotationConfigureButton writer={writer} disabled={running} />
+            <Box
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 1.25,
+                // (on phones a row of their own, filled)
+                flexBasis: { xs: '100%', sm: 'auto' },
+                '& > span': { display: 'flex', flexGrow: { xs: 1, sm: 0 } },
+                '& .MuiButton-root': { flexGrow: 1 },
+              }}
+            >
+              <RotationConfigureButton writer={writer} disabled={running} />
+              <RotationSearch
+                {...searchInput}
+                text={writtenRotation}
+                names={memberNames}
+                onTiming={timingSetting.setTiming}
+                onUse={takeFound}
+                onWrite={writer.openRotation}
+              >
+                {(open) => (
+                  <RotationSearchButton
+                    onClick={open}
+                    disabled={running && !kqmFinishing}
+                  />
+                )}
+              </RotationSearch>
+            </Box>
           )}
           {!showStart && canCopyInventoryRotation && (
             <Tooltip
@@ -1497,7 +1512,7 @@ export default function TeamBuildWorkspace({
           <TeamOptimizeStart
             members={members.map((m) => m.characterKey)}
             search={(tile) => (
-              <RotationSearchButton
+              <RotationSearch
                 {...searchInput}
                 text=""
                 names={memberNames}
@@ -1506,18 +1521,9 @@ export default function TeamBuildWorkspace({
                 onWrite={writer.openRotation}
               >
                 {tile}
-              </RotationSearchButton>
+              </RotationSearch>
             )}
             onWrite={writer.openWriter}
-            onTemplate={writer.openTemplate}
-            onStarter={() => {
-              setRotationDraft(
-                database,
-                rotationIdOf(teamId, mode === 'kqm'),
-                starterRotation(memberNames)
-              )
-              writer.openWriter()
-            }}
             onManual={chooseManual}
             onGcsim={writer.openGcsim}
             copy={
@@ -1567,26 +1573,17 @@ export default function TeamBuildWorkspace({
               trailing={
                 <>
                   <BurstScenarioButton
-                    compact
                     {...burstInput}
                     text={writtenRotation}
                     names={memberNames}
                     disabled={running}
                     onUse={takeBursts}
                   />
-                  <RotationSearchButton
-                    compact
-                    {...searchInput}
-                    text={writtenRotation}
-                    names={memberNames}
-                    disabled={running && !kqmFinishing}
-                    onTiming={timingSetting.setTiming}
-                    onUse={takeFound}
-                    onWrite={writer.openRotation}
-                  />
                   <Box
                     aria-hidden
                     sx={{
+                      // (on phones what follows it is on the next row)
+                      display: { xs: 'none', sm: 'block' },
                       width: '1px',
                       height: 16,
                       mx: 0.375,

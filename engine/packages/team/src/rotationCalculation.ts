@@ -202,14 +202,40 @@ export const artifactData = (
 ): ArtifactData =>
   Object.fromEntries(
     Object.entries(arts ?? {}).map(([member, pieces]) => {
-      const { art, artSet } = mergeData(
-        (pieces as ICachedArtifact[]).map((piece) =>
-          dataObjForArtifact(piece, mainStatAssumptionLevel)
-        )
-      )
+      const { art, artSet } = Array.isArray(pieces)
+        ? mergeData(
+            (pieces as ICachedArtifact[]).map((piece) =>
+              dataObjForArtifact(piece, mainStatAssumptionLevel)
+            )
+          )
+        : (pieces as Data)
       return [member, { art, artSet }]
     })
   )
+/** `data` with more of some artifact stats */
+export const withArtifactStats = (
+  { art, artSet }: Data,
+  more: Readonly<Record<string, number>>
+): Data => ({
+  artSet,
+  art: {
+    ...art,
+    ...Object.fromEntries(
+      Object.entries(more).map(([stat, amount]) => [
+        stat,
+        constant(
+          amount +
+            Number(
+              amountIn(
+                { own: { art } } as ArtifactData,
+                { member: 'own', path: ['art', stat] } as never
+              ) ?? 0
+            )
+        ),
+      ])
+    ),
+  },
+})
 
 /** A build given as its artifact stats' amounts alone (KQM's) */
 const isArtifactData = (build: Data) =>

@@ -1,5 +1,5 @@
 {
-  "about": "Unreleased content from beta data. The beta site (gi-beta73.github.io) shows it; the released-only build (GO_RELEASED=1, stellaroptimizer.com) leaves it out entirely: its code, data, text and images. When something is released, delete it here (keys as in libs/gi/consts) and redeploy. leakNames: what the leak scan looks for, besides the keys. otherNames: names released content can use too, so the scan skips them, but changelog lines naming them still stay off the released site. kitUpdates and setUpdates: released characters and sets a beta changes, kept at their live versions there. label: the beta's name, marked over share pictures that show beta content (update it with the beta data).",
+  "about": "Unreleased content from beta data. The beta site (gi-beta73.github.io) shows it; the released-only build (GO_RELEASED=1, stellaroptimizer.com) leaves it out entirely: its code, data, text and images. When something is released, delete it here (keys as in libs/gi/consts) and redeploy. leakNames: what the leak scan looks for, besides the keys. otherNames: names released content can use too, so the scan skips them, but changelog lines naming them still stay off the released site. kitUpdates and setUpdates: released characters and sets a beta changes, kept at their live versions there. stygianSeasons and stygianBosses: a beta Stygian Onslaught season and the bosses first in it (their ids). label: the beta's name, marked over share pictures that show beta content (update it with the beta data).",
   "label": "7.4 beta 2",
   "characters": ["Pingmo", "Qingping"],
   "weapons": ["AdeptalMelody", "GeoContract"],
@@ -17,6 +17,8 @@
     "Zhongli"
   ],
   "setUpdates": ["PreludeOfTheKingfisherCanopy"],
+  "stygianSeasons": [5269015],
+  "stygianBosses": [1015061, 1015062],
   "pageSlugs": ["pingmo", "qingping"],
   "leakNames": [
     "萍末",
@@ -29,7 +31,16 @@
     "Annals of Enlightenment",
     "启玄",
     "Sub-Space Creation",
-    "Sanctifying Strains"
+    "Sanctifying Strains",
+    "Flashing Thunderscales",
+    "Immortal Construct",
+    "Petrified Delusion",
+    "Surging Thunder",
+    "Lifeflare",
+    "Primordial Shower",
+    "疾霆幻鳞",
+    "磐化执妄",
+    "腾雷之役"
   ],
   "otherNames": ["Enlightened"]
 }

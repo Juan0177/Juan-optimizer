@@ -5,7 +5,6 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { TeamOptimizeStart } from './TeamOptimizeStart'
 
 vi.mock('./MemberAvatar', () => ({ MemberAvatar: () => null }))
-vi.mock('./RotationTemplates', () => ({ TemplateCards: () => null }))
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDatabase: () => ({}),
   useTeam: () => undefined,
@@ -19,8 +18,6 @@ const start = (copy?: Parameters<typeof TeamOptimizeStart>[0]['copy']) =>
       <TeamOptimizeStart
         members={['Furina', 'Xianyun']}
         onWrite={vi.fn()}
-        onTemplate={vi.fn()}
-        onStarter={vi.fn()}
         onManual={vi.fn()}
         copy={copy}
       />
@@ -53,14 +50,16 @@ it('finding the best rotation comes first, where the tab can search', () => {
         members={['Furina', 'Xianyun']}
         search={(tile) => tile(open)}
         onWrite={vi.fn()}
-        onTemplate={vi.fn()}
-        onStarter={vi.fn()}
         onManual={vi.fn()}
       />
     </ThemeProvider>
   )
-  const [first] = screen.getAllByRole('button')
-  expect(first.textContent).toMatch(/Find the best rotation/)
-  fireEvent.click(first)
+  const ways = screen.getAllByRole('button')
+  expect(ways.map((way) => way.getAttribute('aria-label'))).toEqual([
+    'Find the best rotation',
+    'Write rotation',
+    'Add attacks',
+  ])
+  fireEvent.click(ways[0])
   expect(open).toHaveBeenCalledOnce()
 })

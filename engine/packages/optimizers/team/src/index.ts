@@ -42,14 +42,15 @@ export {
   TeamOptWorkerUnavailable,
 } from './runClient'
 export { createLiveProgress } from './runProgress'
+export type { TeamOptRunRotation } from './runRotation'
+export { teamOptRotationForRun } from './runRotation'
 export type { TeamOptStatus } from './runSolver'
 export { initStatus, teamOptSolver } from './runSolver'
-export type { TeamOptRunJob, TeamOptRunRotation } from './runTeam'
+export type { TeamOptRunJob } from './runTeam'
 export {
   recalculateTeamOpt,
   runTeamOpt,
   teamOptResultSession,
-  teamOptRotationForRun,
   withReplayedPicks,
 } from './runTeam'
 export type { SensitivityLevel, SensitivityTalent } from './sensitivity'

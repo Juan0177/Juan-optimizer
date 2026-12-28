@@ -140,6 +140,45 @@
     },
     "entries": [
       {
+        "date": "2026-12-28",
+        "title": "Aggiornamento a Stellar Optimizer 1.130.0",
+        "summary": "Ottimizza squadra sceglie armi, set e manufatti di tutti insieme, Cerca rotazioni è accanto a Scrivi rotazione e arrivano i due nuovi boss del Regno oscuro della beta 7.4.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Regno oscuro** della beta 7.4: i combattimenti del **Geosauro primordiale** (il Geosauro delle sue squame, Grande Patto, Piogge primordiali su uno scudo) e del **Costrutto immortale** (strati di Vampa vitale, cure, colpi finali) sono simulati. Nel box del nemico si può impostare come li gioca la squadra.",
+              "La scheda **Migliora** propone il **DPS di squadra** come obiettivo, e dal menu di un membro in **Ottimizza squadra** si apre con **Migliora i manufatti**."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Ottimizza squadra** sceglie armi, set e manufatti di tutti i membri insieme, invece di uno alla volta: un'arma non resta più al membro sbagliato. Su 278 squadre salvate, 55 migliorano (fino al 18%) e nessuna peggiora, con meno calcoli.",
+              "**Cerca rotazioni** è accanto a **Scrivi rotazione** e nella finestra della rotazione; la finestra è più semplice, senza i modelli di rotazione.",
+              "Per un boss con le meccaniche simulate le fasi si vedono tutte (RES in ogni fase): DPS e build sono sempre per la sua fase principale, mentre il tempo per sconfiggerlo le attraversa tutte.",
+              "La barra di avanzamento di **Ottimizza squadra** segue il lavoro e non resta mai ferma; le ricerche lunghe giocano la rotazione circa un quinto di volte in meno."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "I manufatti vengono sempre valutati per il danno della squadra, qualunque sia l'obiettivo del singolo membro.",
+              "Il DPS mostrato durante una ricerca è solo quello di squadre giocate con le proprie build, quindi non supera più il risultato finale.",
+              "**Come funziona** del calcolatore di Ricarica di energia si apre davanti al calcolatore, e la scheda **Migliora** si apre dall'inizio."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il pulsante **Prime rotazioni** resta nella barra della nuova finestra della rotazione, e **Tieni fisso il gear dei compagni** resta nella finestra della nuova variante.",
+              "Le percentuali dei nuovi boss sono scritte con la virgola, come nel resto del sito.",
+              "63 testi tradotti in italiano (Geosauro primordiale e Costrutto immortale, Migliora per la squadra, RES per fase, Cerca rotazioni)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-27",
         "title": "Regno oscuro: Ricarica di energia corretta",
         "summary": "I boss del Regno oscuro non lasciano particelle: ora la ricerca dei tre team ne tiene conto.",

@@ -2295,10 +2295,12 @@ describe('team optimize', () => {
     expect(shared.after.total).toBeGreaterThan(alone.after.total)
   })
 
-  it('searches every weapon it may use', async () => {
+  it.each([
+    0, 3, 5,
+  ])('searches every weapon it may use: the best is number %i of the list', async (best) => {
     const { database, teamId } = setup()
-    // Ayaka wields her Mistsplitter; six level-1 swords lie unequipped (explicitly opted in)
-    const extraSwords = (
+    // Ayaka wields her Mistsplitter, left out; six swords lie unequipped (explicitly opted in)
+    const swords = (
       [
         'DullBlade',
         'SilverSword',
@@ -2307,37 +2309,32 @@ describe('team optimize', () => {
         'TravelersHandySword',
         'FilletBlade',
       ] as const
-    ).map((key) =>
+    ).map((key, i) =>
       database.weapons.new({
         key,
-        level: 1,
-        ascension: 0,
+        level: i === best ? 70 : 1,
+        ascension: i === best ? 4 : 0,
         refinement: 1,
         location: '',
         lock: false,
       })
     )
-    const teamOpt: TeamOpt = {
-      ...initTeamOpt(),
-      optimizeWeapons: true,
-      includedWeapons: extraSwords,
-      attacks: { [ayaka]: [attack(['burst', 'cutting'], 19)] },
-    }
-    let searched = 1
     const result = (await optimizeTeam({
       database,
       teamId,
       gender: 'F',
-      teamOpt,
-      solve: bruteForce,
-      onStep: ({ draft, weapons = 1 }) => {
-        if (!draft) searched = Math.max(searched, weapons)
+      teamOpt: {
+        ...initTeamOpt(),
+        optimizeWeapons: true,
+        includedWeapons: swords,
+        excludedWeapons: database.weapons.values
+          .filter((w) => w.key === 'MistsplitterReforged')
+          .map((w) => w.id),
+        attacks: { [ayaka]: [attack(['burst', 'cutting'], 19)] },
       },
+      solve: bruteForce,
     })) as TeamOptResult
-    expect(searched).toBe(1 + extraSwords.length)
-    expect(database.weapons.get(result.weapons[ayaka]!)?.key).toBe(
-      'MistsplitterReforged'
-    )
+    expect(result.weapons[ayaka]).toBe(swords[best])
   })
 
   it('replaces a weapon left out even when the team ends below its own builds, and says why', async () => {

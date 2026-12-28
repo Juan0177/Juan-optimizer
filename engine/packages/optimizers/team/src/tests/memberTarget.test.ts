@@ -239,30 +239,45 @@ describe('memberSubstats', () => {
     return { ...made, set, read }
   }
 
-  it('has what the team’s damage reads while the member has no target', () => {
-    const { read } = nado()
+  const overloaded = ['reaction', 'overloaded']
+
+  it.each([
+    ['none', undefined],
+    ['its own hits in the rotation', [...teamRotationTargets.member]],
+    ['a hit of other stats', overloaded],
+    ['a hit it does not have', ['constellation2', 'dmg']],
+    ['a custom one without hits', ['custom', '0']],
+  ])('has what the team’s damage reads, whatever the member’s own target: %s', (_, optimizationTarget) => {
+    const { set, read } = nado()
+    set(xiangling, { optimizationTarget })
     expect(read()).toEqual({
       keys: ['atk', 'atk_', ...crit],
       limits: {},
       by: 'team',
     })
-    // (no hits of its own, and nothing it gives the others)
-    expect(read(fischl)).toEqual({ keys: [], limits: {}, by: 'team' })
   })
 
-  it('has what the member’s own target reads, with or without a rotation', () => {
+  it('has what the member’s own target reads where its stats change no damage of the team', () => {
+    const { set, read } = nado()
+    // (no hits of its own, and nothing it gives the others)
+    const nothing = { keys: [], limits: {}, by: 'team' }
+    expect(read(fischl)).toEqual(nothing)
+    set(fischl, { optimizationTarget: overloaded })
+    expect(read(fischl)).toEqual({ keys: ['eleMas'], limits: {}, by: 'target' })
+    set(fischl, { optimizationTarget: [...teamRotationTargets.member] })
+    expect(read(fischl)).toEqual(nothing)
+  })
+
+  it('has what the member’s own target reads in a team without a rotation', () => {
     const { set, read, database, teamId } = nado()
-    set(fischl, { optimizationTarget: ['reaction', 'overloaded'] })
-    set(xiangling, { optimizationTarget: [...teamRotationTargets.member] })
-    const overloaded = { keys: ['eleMas'], limits: {}, by: 'target' }
-    expect(read(fischl)).toEqual(overloaded)
-    expect(read()).toMatchObject({
-      keys: ['atk', 'atk_', ...crit],
-      by: 'member',
-    })
     database.teams.set(teamId, { teamOpt: initTeamOpt() })
-    expect(read(fischl)).toEqual(overloaded)
     expect(read()).toBeUndefined()
+    set(xiangling, { optimizationTarget: [...teamRotationTargets.member] })
+    expect(read()).toBeUndefined()
+    set(xiangling, { optimizationTarget: overloaded })
+    expect(read()).toEqual({ keys: ['eleMas'], limits: {}, by: 'target' })
+    set(xiangling, { optimizationTarget: ['constellation2', 'dmg'] })
+    expect(read()).toEqual({ keys: [], limits: {}, by: 'target' })
   })
 
   it('goes by the rotation assumed for a team that has none', () => {
@@ -287,7 +302,8 @@ describe('memberSubstats', () => {
   })
 
   it('reads a target as the member’s page shows it: its reaction, and a custom one’s parts', () => {
-    const { set, read, database, teamCharIds } = nado()
+    const { set, read, database, teamId, teamCharIds } = nado()
+    database.teams.set(teamId, { teamOpt: initTeamOpt() })
     set(xiangling, { optimizationTarget: ['burst', 'dmgNado'] })
     expect(read()?.keys).toEqual(['atk', 'atk_', ...crit])
     database.teamChars.set(teamCharIds[xiangling]!, { reaction: 'melt' })

@@ -5,10 +5,11 @@ import data from './stygianSeasons.gen.json'
 
 /**
  * Stygian Onslaught bosses as enemy presets: the Fearless and Dire stage (Lv. 105 and 110) of
- * every boss of the released seasons, with its RES in each phase of the fight.
+ * every boss of the seasons so far, with its RES in each phase of the fight.
  *
  * - The seasons, bosses and levels come from the game dump (`tools/stygian/gen_stygian.py`, which
- *   also writes the bosses' names in every language: the `stygian` namespace).
+ *   also writes the bosses' names in every language: the `stygian` namespace). A beta season and its
+ *   new bosses are left out of the released-only build (`apps/frontend/beta-content.json`).
  * - The RES per phase is the fight's (its abilities change the monster table's): from
  *   stygian.moe, checked against the dump's monster table and the Fandom wiki's Stygian Onslaught
  *   sections. Where they disagree, two of the three decide (Veteran Wind Operative: Anemo 50%, as
@@ -279,6 +280,12 @@ const fights: Record<number, [StygianPhase[], StygianPhaseKey]> = {
     ],
     'regular',
   ],
+  // Primo Geovishap (+200% RES while its Geovishap is up, −30% after a Shower into a shield)
+  // biome-ignore format: a beta boss, one line so the released-only build drops it
+  1015061: [[phase('regular', res(10, { electro: 30, geo: 50, physical: 30 })), phase('enhanced', res(210, { electro: 230, geo: 250, physical: 230 })), phase('weakened', res(-20, { electro: 0, geo: 20, physical: 0 }))], 'regular'],
+  // Immortal Construct (+50% RES behind its restoring shields)
+  // biome-ignore format: a beta boss, one line so the released-only build drops it
+  1015062: [[phase('regular', res(10, { pyro: 50 })), phase('shielded', res(60, { pyro: 100 }))], 'regular'],
 }
 
 /** Per boss: its HP at Fearless (Lv. 105) and Dire (Lv. 110), stygian.moe's */
@@ -313,6 +320,10 @@ const hps: Record<number, [number, number]> = {
   1012063: [10335048, 21871500], // Guardian Blade of Drifting Snow
   1013061: [15310194, 33517377], // Wavebinder
   1014061: [12780284, 37738913], // Chimeric Shellspinner (alioth.wiki's live HP, 15% under the beta's)
+  // Primo Geovishap, then the Immortal Construct (lunaris.moe's beta HP; no comment on their lines:
+  // the released-only build drops them whole)
+  1015061: [15799184, 33146723],
+  1015062: [10026897, 38414391],
 }
 
 export interface StygianSeason {

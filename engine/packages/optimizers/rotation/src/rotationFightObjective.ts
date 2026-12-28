@@ -69,6 +69,7 @@ export function fightObjective(
       electroHits: applications.electroHits,
       wardSeconds: applications.wardSeconds,
       cycle: applications.cycle,
+      firstCycle: applications.firstCycle,
       reactions: applications.reactions,
     })
     const seconds = fight?.seconds

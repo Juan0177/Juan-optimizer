@@ -24,6 +24,14 @@ export function cycleCovered(
   return total
 }
 
+/** The first moment at or after `t` inside a window (one rotation, not looped); none: undefined */
+export function windowNext(windows: [number, number][], t: number) {
+  const next = windows
+    .filter(([, end]) => end > t)
+    .map(([start]) => Math.max(t, start))
+  return next.length ? Math.min(...next) : undefined
+}
+
 /** The first moment at or after `t` (fight time) inside a window; none: undefined */
 export function cycleNext(
   windows: [number, number][],

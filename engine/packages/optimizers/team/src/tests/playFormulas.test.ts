@@ -213,23 +213,34 @@ describe('createPlayFormulas', () => {
     }
   })
 
-  it("gives the damage and the requirements as one graph of everyone's pieces", () => {
+  it("gives the damage and the requirements as one graph of everyone's pieces and weapons", () => {
+    const graphs = new Set<unknown>()
     for (const weapons of everyWeapon) {
       const formulas = formulasOf(withWeapons(weapons))!
-      const { graph, mins, owners } = formulas.whole()
+      const { graph, held, requirements, scale: times } = formulas.whole()
+      graphs.add(graph)
       const valuesAt = graphValues(graph)
       for (let i = 0; i < 3; i++) {
         const arts = builds()
         const stats = teamStats(arts, 0)
         const [damage, ...values] = valuesAt(
-          Float64Array.from(graph.columns, (column) => stats[column] ?? 0)
+          Float64Array.from(
+            graph.columns,
+            (column) => stats[column] ?? (held.has(column) ? 1 : 0)
+          )
         )
         const found = formulas.evaluate(arts)
-        near(damage, found.total * scale)
-        const unmet = new Set(owners.filter((_, j) => !(values[j] >= mins[j])))
+        near(damage * times, found.total * scale)
+        const unmet = new Set(
+          requirements.flatMap(({ characterKey, min }, j) =>
+            values[j] >= min ? [] : [characterKey]
+          )
+        )
         expect([...unmet].sort()).toEqual(Object.keys(found.unmet).sort())
       }
     }
+    // (one for all the weapons that a rotation is played the same with)
+    expect(graphs.size).toBeLessThan(everyWeapon.length)
   })
 
   it('asks for as much as each set of weapons needs', () => {

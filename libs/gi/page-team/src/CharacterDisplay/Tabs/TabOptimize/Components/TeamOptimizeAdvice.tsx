@@ -16,6 +16,33 @@ type Severity = 'info' | 'warning'
 const toneOf = (severity: Severity) => (theme: Theme) =>
   severity === 'info' ? giTokens.signal : theme.palette.warning.light
 
+const buttonSx = (severity: Severity) => (theme: Theme) => {
+  const tone = toneOf(severity)(theme)
+  return {
+    flexShrink: 0,
+    whiteSpace: 'nowrap',
+    color: tone,
+    borderColor: alpha(tone, 0.45),
+    bgcolor: alpha(tone, 0.08),
+    '&:hover': { borderColor: tone, bgcolor: alpha(tone, 0.18) },
+  }
+}
+
+/** Something to do about an advice right here */
+export function AdviceButton(
+  props: Omit<ButtonProps, 'size' | 'variant' | 'color' | 'sx'>
+) {
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      color="inherit"
+      {...props}
+      sx={buttonSx('info')}
+    />
+  )
+}
+
 function OpenTeamOptimize({
   severity,
   teamId: given,
@@ -36,20 +63,7 @@ function OpenTeamOptimize({
       color="inherit"
       aria-label={label}
       {...props}
-      sx={[
-        (theme) => {
-          const tone = toneOf(severity)(theme)
-          return {
-            flexShrink: 0,
-            whiteSpace: 'nowrap',
-            color: tone,
-            borderColor: alpha(tone, 0.45),
-            bgcolor: alpha(tone, 0.08),
-            '&:hover': { borderColor: tone, bgcolor: alpha(tone, 0.18) },
-          }
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
+      sx={[buttonSx(severity), ...(Array.isArray(sx) ? sx : [sx])]}
     >
       {children ?? label}
     </Button>
@@ -143,10 +157,13 @@ const LINE = 20
 export function TeamOptimizeAdviceLine({
   severity = 'info',
   more,
+  action,
   children,
 }: {
   severity?: Severity
   more?: ReactNode
+  /** (the way to Team optimize, if not said) */
+  action?: ReactNode
   children: ReactNode
 }) {
   const { t } = useTranslation('page_character_optimize')
@@ -194,14 +211,16 @@ export function TeamOptimizeAdviceLine({
           </Box>
         )}
       </Box>
-      <OpenTeamOptimize severity={severity}>
-        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-          {t('rotationTarget.openTeamOpt', 'Open Team optimize')}
-        </Box>
-        <Box component="span" sx={{ display: { sm: 'none' } }}>
-          {t('teamOptAdvice.open', 'Open')}
-        </Box>
-      </OpenTeamOptimize>
+      {action ?? (
+        <OpenTeamOptimize severity={severity}>
+          <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+            {t('rotationTarget.openTeamOpt', 'Open Team optimize')}
+          </Box>
+          <Box component="span" sx={{ display: { sm: 'none' } }}>
+            {t('teamOptAdvice.open', 'Open')}
+          </Box>
+        </OpenTeamOptimize>
+      )}
     </Box>
   )
 }

@@ -57,8 +57,8 @@ const proving = (value: number | null | undefined) =>
                 },
         }
   )
-/** What the fast search finds: a draft, and when it looks carefully */
-const drafted = (value: number, feasible = true, careful = value) =>
+/** What the fast search finds, and when it looks carefully */
+const found = (value: number, feasible = true, careful = value) =>
   vi
     .spyOn(fast, 'fastSearch')
     .mockImplementation(async ({ arts }, _above, carefully) => ({
@@ -71,7 +71,7 @@ const drafted = (value: number, feasible = true, careful = value) =>
 beforeEach(() => {
   vi.clearAllMocks()
   clearTeamOptSolveMemo()
-  drafted(100)
+  found(100)
   proving(undefined)
 })
 afterEach(() => {
@@ -81,14 +81,11 @@ afterEach(() => {
 
 it('answers with what is proven', async () => {
   proving(100.7)
-  const { solve, drafting } = createTeamSolver(solveRaw)
-  // (not while drafting)
-  await drafting(async () => expect((await solve(input()))?.value).toBe(100))
+  const solve = createTeamSolver(solveRaw)
   expect(await solve(input())).toEqual({ value: 100.7, artifactIds: ids })
-  // (remembered, for drafts too, and for what it has to beat)
+  // (remembered, for what it has to beat too)
   expect((await solve(input(100.7)))?.value).toBe(100.7)
   expect(await solve(input(100.8))).toBeUndefined()
-  await drafting(async () => expect((await solve(input()))?.value).toBe(100.7))
   expect(proof.provenBest).toHaveBeenCalledOnce()
   // (a small pool's best is proven as well)
   expect((await solve(input(undefined, 3)))?.value).toBe(100.7)
@@ -97,7 +94,7 @@ it('answers with what is proven', async () => {
 
 it('takes the word of a proof that no build is good enough, down to where it looked', async () => {
   proving(null)
-  const { solve } = createTeamSolver(solveRaw)
+  const solve = createTeamSolver(solveRaw)
   expect(await solve(input(120))).toBeUndefined()
   expect(await solve(input(130))).toBeUndefined()
   expect(proof.provenBest).toHaveBeenCalledOnce()
@@ -107,7 +104,7 @@ it('takes the word of a proof that no build is good enough, down to where it loo
 })
 
 it('sweeps above the best build known when nothing is proven', async () => {
-  const { solve } = createTeamSolver(solveRaw)
+  const solve = createTeamSolver(solveRaw)
   const above = () =>
     vi
       .mocked(solveRaw)
@@ -117,43 +114,24 @@ it('sweeps above the best build known when nothing is proven', async () => {
   expect(above()).toBeCloseTo(100, 6)
   // (nothing above it: it is the best)
   clearTeamOptSolveMemo()
-  drafted(102)
+  found(102)
   expect(await solve(input())).toEqual({ value: 102, artifactIds: ids })
   expect(above()).toBeCloseTo(102, 6)
   clearTeamOptSolveMemo()
-  drafted(100, false)
+  found(100, false)
   expect((await solve(input(90)))?.value).toBe(101)
   expect(above()).toBe(90)
   expect(solveRaw).toHaveBeenCalledTimes(3)
 })
 
-it('answers with drafts only while drafting, and only for large pools', async () => {
-  const { solve, drafting } = createTeamSolver(solveRaw)
-  await drafting(async () => {
-    expect((await solve(input()))?.value).toBe(100)
-    expect(solveRaw).not.toHaveBeenCalled()
-    expect((await solve(input(undefined, 3)))?.value).toBe(101)
-    expect(solveRaw).toHaveBeenCalledOnce()
-  })
-  // (the draft is no proof: the exact search still looks)
-  expect((await solve(input()))?.value).toBe(101)
-  expect(solveRaw).toHaveBeenCalledTimes(2)
-  // (its answer is one for drafts too)
-  await drafting(async () => expect((await solve(input()))?.value).toBe(101))
-  expect(solveRaw).toHaveBeenCalledTimes(2)
-})
-
 it('looks carefully where the proof gives up on too many builds to sweep', async () => {
-  drafted(100, true, 100.5)
-  const { solve, drafting } = createTeamSolver(solveRaw)
-  await drafting(async () =>
-    expect((await solve(input(undefined, MANY)))?.value).toBe(100)
-  )
+  found(100, true, 100.5)
+  const solve = createTeamSolver(solveRaw)
   expect((await solve(input(undefined, MANY)))?.value).toBe(100.5)
-  // (the proof starts from the draft)
+  // (the proof starts from what is found first)
   expect(fast.fastSearch).toHaveBeenCalledTimes(2)
-  expect(vi.mocked(proof.provenBest).mock.lastCall![2]).toEqual({
-    arts: ids.map((id) => expect.objectContaining({ id })),
+  expect(vi.mocked(proof.provenBest).mock.lastCall![2]).toMatchObject({
+    arts: ids.map((id) => ({ id })),
     value: 100,
     feasible: true,
   })
@@ -166,17 +144,16 @@ it('looks carefully where the proof gives up on too many builds to sweep', async
   expect(solveRaw).toHaveBeenCalledOnce()
 })
 
-it('never answers below a draft', async () => {
-  drafted(100, true, 99)
-  const { solve, drafting } = createTeamSolver(solveRaw)
-  await drafting(() => solve(input(undefined, MANY)))
+it('never answers below the build its proof started from', async () => {
+  found(100, true, 99)
+  const solve = createTeamSolver(solveRaw)
   expect((await solve(input(undefined, MANY)))?.value).toBe(100)
   expect(solveRaw).not.toHaveBeenCalled()
 })
 
 it('gives the sweep the last word when no build seems to meet the requirements', async () => {
-  drafted(100, false)
-  const { solve } = createTeamSolver(solveRaw)
+  found(100, false)
+  const solve = createTeamSolver(solveRaw)
   // (above a build that does, there is only nothing better)
   expect(await solve(input(100, MANY))).toBeUndefined()
   expect(solveRaw).not.toHaveBeenCalled()
@@ -188,7 +165,7 @@ it('takes only the likely pieces for several builds when there are too many to s
   const likely = vi
     .spyOn(prefilter, 'likelyPool')
     .mockImplementation(async ({ arts }) => arts.slice(0, 10))
-  const { solve } = createTeamSolver(solveRaw)
+  const solve = createTeamSolver(solveRaw)
   await solve({ ...input(), topN: 3 })
   expect(likely).not.toHaveBeenCalled()
   await solve({ ...input(undefined, MANY), topN: 3 })
@@ -197,49 +174,10 @@ it('takes only the likely pieces for several builds when there are too many to s
   ).toEqual([60, 10])
 })
 
-it('stops drafting when the work fails', async () => {
-  const { drafting, isDrafting } = createTeamSolver(solveRaw)
-  await expect(
-    drafting(async () => {
-      expect(isDrafting()).toBe(true)
-      throw new Error('stopped')
-    })
-  ).rejects.toThrow('stopped')
-  expect(isDrafting()).toBe(false)
-})
-
-it('remembers a draft just below what it had to beat', async () => {
-  const { solve, drafting } = createTeamSolver(solveRaw)
-  await drafting(async () => {
-    expect(await solve(input(100.5))).toBeUndefined()
-    expect((await solve(input(90)))?.value).toBe(100)
-  })
-  expect(fast.fastSearch).toHaveBeenCalledOnce()
-})
-
-it('remembers what a draft did not reach, down to where it looked', async () => {
-  const { solve, drafting } = createTeamSolver(solveRaw)
-  drafted(50)
-  await drafting(async () => {
-    expect(await solve(input(100))).toBeUndefined()
-    expect(await solve(input(99.1))).toBeUndefined()
-    expect(await solve(input(120))).toBeUndefined()
-    expect(fast.fastSearch).toHaveBeenCalledOnce()
-    // (lower than it looked: again)
-    expect((await solve(input(40)))?.value).toBe(50)
-    expect(fast.fastSearch).toHaveBeenCalledTimes(2)
-  })
-})
-
-it('finds nothing in a draft that misses a requirement, and searches without a slope to follow', async () => {
-  const { solve, drafting } = createTeamSolver(solveRaw)
-  drafted(100, false)
-  await drafting(async () => {
-    expect(await solve(input())).toBeUndefined()
-    expect(solveRaw).not.toHaveBeenCalled()
-    clearTeamOptSolveMemo()
-    vi.mocked(fast.fastSearch).mockResolvedValue(undefined)
-    expect((await solve(input()))?.value).toBe(101)
-    expect(solveRaw).toHaveBeenCalledOnce()
-  })
+it('sweeps when the damage has no slope to follow', async () => {
+  vi.mocked(fast.fastSearch).mockResolvedValue(undefined)
+  const solve = createTeamSolver(solveRaw)
+  expect((await solve(input()))?.value).toBe(101)
+  expect((await solve(input(undefined, MANY)))?.value).toBe(101)
+  expect(solveRaw).toHaveBeenCalledTimes(2)
 })

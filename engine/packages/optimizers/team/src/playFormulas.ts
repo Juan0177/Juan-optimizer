@@ -15,6 +15,7 @@ import type {
   StatFilters,
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
+import type { KqmFormulaIR } from '@genshin-optimizer/gi/solver'
 import { tapeFormulaIR } from '@genshin-optimizer/gi/solver'
 import {
   collectTerms,
@@ -78,6 +79,7 @@ export function createPlayFormulas({
     TeamProgram,
     WeakMap<TeamOpt['attacks'], Map<string, TeamProgramFormula>>
   >()
+  const graphs = new WeakMap<TeamProgramFormula, KqmFormulaIR>()
   let failed = false
 
   function setupOf(attacks: TeamOpt['attacks']) {
@@ -111,17 +113,34 @@ export function createPlayFormulas({
     return formula
   }
 
+  /** A play's formula as a graph, everyone's pieces and weapons its variables */
+  function graphOf(formula: TeamProgramFormula) {
+    let graph = graphs.get(formula)
+    if (!graph) {
+      const { tape, terms, constraints } = formula
+      const to = new FormulaTape()
+      const filler = new TapeFiller(tape, to)
+      filler.fill(() => undefined)
+      const damage = terms.map(({ step, hits }) => ({
+        step: filler.copy(step),
+        hits,
+      }))
+      graph = tapeFormulaIR(to, [
+        to.add(...collectTerms(to, damage, () => true)),
+        ...constraints.map((c) => filler.copy(c.step)),
+      ])
+      graphs.set(formula, graph)
+    }
+    return graph
+  }
+
   function formulasWith(play: PlayWith): TeamFormulas | undefined {
     const { attacks, scale, statFilters, weapons } = play
     if (members.some((m) => !m.isTc && !weapons[m.characterKey])) return
     const program = programOf(setupOf(attacks), attacks, weapons)
     if (!program) return
-    const {
-      tape,
-      terms,
-      constraints,
-      attacks: parts,
-    } = formulaOf(program, play)
+    const formula = formulaOf(program, play)
+    const { tape, terms, constraints, attacks: parts } = formula
     const held = new Set(
       members.flatMap((m) =>
         m.isTc ? [] : program.held(m.characterKey, weapons[m.characterKey])
@@ -216,22 +235,12 @@ export function createPlayFormulas({
           .map(({ min, path }, i) => ({ value: values[i], min, path }))
           .filter(({ value }) => value.operation !== 'const')
       },
-      whole() {
-        const to = new FormulaTape()
-        const filler = new TapeFiller(tape, to)
-        filler.fill((name) =>
-          program.isHeld(name) ? (held.has(name) ? 1 : 0) : undefined
-        )
-        const damage = damageOf(to, filler, () => true)
-        return {
-          graph: tapeFormulaIR(to, [
-            damage,
-            ...required.map((r) => filler.copy(r.step)),
-          ]),
-          mins: required.map((r) => r.min),
-          owners: required.map((r) => r.characterKey),
-        }
-      },
+      whole: () => ({
+        graph: graphOf(formula),
+        requirements: required,
+        held,
+        scale,
+      }),
     }
   }
 

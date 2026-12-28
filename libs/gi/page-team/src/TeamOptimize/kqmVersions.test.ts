@@ -6,6 +6,7 @@ import { SandboxStorage } from '@genshin-optimizer/common/database'
 import {
   mainPart,
   mainPartSuggestions,
+  rotationTemplates,
   supportPart,
   supportPartSuggestions,
 } from '@genshin-optimizer/engine/sim'
@@ -1084,7 +1085,6 @@ describe('batch team combinations (up to 8 characters)', () => {
     const auto = comboAutoRotation(
       database,
       teamId,
-      MEMBERS,
       [{ from: 'Rosaria', to: 'Furina' }],
       names,
       {
@@ -1093,9 +1093,37 @@ describe('batch team combinations (up to 8 characters)', () => {
         mainDps: 'Mavuika',
       }
     )
-    expect(auto.source).toBe('swapped')
     expect(auto.text).toContain('Furina E')
     expect(auto.text).toContain('Mavuika Q 6[C2D]')
+
+    // One taking the main DPS's place plays its own main part in the original's order, in a team
+    // with a built-in rotation too, unless its steps were written by hand
+    const built = rotationTemplates.find(
+      (tm) => tm.members.length === 4 && !tm.members.includes('Mavuika')
+    )!
+    const swaps = swapsForCombo(MEMBERS, built.members, 'Mavuika')
+    const main = swaps.find((s) => s.from === 'Mavuika')!.to
+    expect(main).toBe(built.characterKey)
+    const partOverrides = { [main]: 'E' }
+    const usual = comboAutoRotation(database, teamId, swaps, names, {
+      partOverrides,
+      mainDps: 'Mavuika',
+    })
+    expect(usual.text).toContain(`${main} ${mainPart(main)}`)
+    const byHand = comboAutoRotation(database, teamId, swaps, names, {
+      partOverrides,
+      userEditedParts: new Set([main]),
+      mainDps: 'Mavuika',
+    })
+    expect(byHand.text).toContain(`${main} E`)
+    expect(byHand.text).not.toContain(`${main} ${mainPart(main)}`)
+
+    // A team with nothing written gives none
+    for (const field of ['Text', 'Opener'] as const)
+      database.teams.setRotationField(kqmRotationId(teamId), field, '')
+    expect(
+      comboAutoRotation(database, teamId, swaps, names, { mainDps: 'Mavuika' })
+    ).toEqual({ text: '', opener: '' })
 
     // Suggests common teammates for Mavuika not already in the pool
     const suggestions = suggestedPoolAdditions(MEMBERS, 'Mavuika', 6)

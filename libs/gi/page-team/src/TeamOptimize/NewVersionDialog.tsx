@@ -1,8 +1,4 @@
 import { kqmMemberConstellation } from '@genshin-optimizer/engine/optimizers/kqm'
-import {
-  rotationTemplateKinds,
-  templatesForTeam,
-} from '@genshin-optimizer/engine/sim'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -36,7 +32,6 @@ import { memberNamesOf } from './memberNames'
 import { ConstellationPill, SignaturePill } from './memberOptions'
 import { RotationFields } from './RotationFields'
 import { kqmRotationId, writtenRotationOf } from './rotationStore'
-import { templateText } from './rotationText'
 import { MainDpsSetting, TimeLimitSetting } from './SearchSettings'
 import { type } from './ui'
 import { sortedJson } from './useTeamOpt'
@@ -133,8 +128,8 @@ export function NewVersionDialog({
   const [showInTeams, setShowInTeams] = useState(false)
   // (juanlab: its teammates keep the original's builds: only the changed members are searched)
   const [keep, setKeep] = useState(copied?.keep ?? false)
-  // its rotation: found by the search, the copied team's, the original's swapped, or a template's
-  // (none picked: what suits the change); then as edited
+  // its rotation: found by the search, the copied team's, or the original's swapped (none picked:
+  // what suits the change); then as edited
   const [picked, setPicked] = useState<string>()
   const [edited, setEdited] = useState<{ text: string; opener: string }>()
   const setSwaps = (next: VersionSwap[]) => {
@@ -207,69 +202,36 @@ export function NewVersionDialog({
     () => versionRotation(database, teamId, swaps, { i18n, gender }),
     [database, teamId, swaps, i18n, gender]
   )
-  const choices = useMemo(() => {
-    const written = [
-      ...(isCopiedTeam && copied
-        ? [
-            {
-              id: 'copy',
-              label: t('teamOpt.versions.fromCopy', 'Copied'),
-              source: '',
-              ...copied.rotation,
-            },
-          ]
-        : []),
-      // (a copy with the original's members: the copy's alone)
-      ...(copied && !swaps.length
-        ? []
-        : [
-            {
-              id: 'own',
-              label: copied
-                ? t('teamOpt.versions.fromOriginal', 'Original’s')
-                : t('teamOpt.versions.fromTeam', 'This team’s'),
-              source: '',
-              ...own,
-            },
-          ]),
-    ].filter((c) => c.text.trim())
-    const templates = templatesForTeam(names.map((n) => n.characterKey))
-      .filter(
-        (tm) =>
-          tm.members.length === names.length &&
-          tm.members.every((m) => names.some((n) => n.characterKey === m))
-      )
-      .map((tm) => {
-        const kind = t(
-          `teamOpt.templates.kind.${tm.kind}`,
-          rotationTemplateKinds[tm.kind]
-        )
-        return {
-          id: tm.id,
-          label: tm.id.endsWith('-optimized')
-            ? t('teamOpt.versions.templateOptimized', {
-                defaultValue: 'Template: {{kind}}, optimized',
-                kind,
-              })
-            : t('teamOpt.versions.template', {
-                defaultValue: 'Template: {{kind}}',
-                kind,
-              }),
-          source: tm.source.name,
-          text: templateText(tm.text, names),
-          opener: tm.opener ? templateText(tm.opener, names) : '',
-        }
-      })
-    return [...written, ...templates]
-  }, [t, isCopiedTeam, copied, swaps, own, names])
+  const choices = [
+    ...(isCopiedTeam && copied
+      ? [
+          {
+            id: 'copy',
+            label: t('teamOpt.versions.fromCopy', 'Copied'),
+            rotation: copied.rotation,
+          },
+        ]
+      : []),
+    // (a copy with the original's members: the copy's alone)
+    ...(copied && !swaps.length
+      ? []
+      : [
+          {
+            id: 'own',
+            label: copied
+              ? t('teamOpt.versions.fromOriginal', 'Original’s')
+              : t('teamOpt.versions.fromTeam', 'This team’s'),
+            rotation: own,
+          },
+        ]),
+  ].filter((c) => c.rotation.text.trim())
   // (other members need another rotation: the search finds it; else the one there is stays)
   const usual =
     choices.length && (isCopiedTeam || !swaps.length) ? choices[0].id : 'auto'
   const choice =
     picked === 'auto' || choices.some((c) => c.id === picked) ? picked : usual
   const isAuto = choice === 'auto'
-  const chosen = choices.find((c) => c.id === choice)
-  const rotation = edited ?? chosen
+  const rotation = edited ?? choices.find((c) => c.id === choice)?.rotation
   const seed = isCopiedTeam && copied ? copied.rotation : own
 
   const [seconds, setSeconds] = useSearchSeconds()
@@ -445,13 +407,17 @@ export function NewVersionDialog({
                 {
                   id: 'auto',
                   label: t('teamOpt.versions.findAuto', 'Find automatically'),
-                  source: info,
                 },
                 ...choices,
               ].map((c) => {
                 const isOn = c.id === choice
                 return (
-                  <Tooltip key={c.id} arrow describeChild title={c.source}>
+                  <Tooltip
+                    key={c.id}
+                    arrow
+                    describeChild
+                    title={c.id === 'auto' ? info : ''}
+                  >
                     <Chip
                       size="small"
                       icon={

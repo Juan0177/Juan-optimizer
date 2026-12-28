@@ -2,12 +2,14 @@ import { notEmpty } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { yieldBetweenSteps } from './pageTurns'
+import { openIn } from './playLeans'
 import { TeamOptCancelled } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
 import { beatOf, type TeamState, teamOptPool } from './teamState'
 import type { TeamSteps } from './teamSteps'
 
 const MAX_MOVES = 20
+/** What is told to do this much less may do more in its own play (`openIn`): so many are played */
 const PLAY_WITHIN = 0.03
 const PLAY_REPLAYS = 6
 
@@ -27,6 +29,7 @@ export async function checkFreeArtifacts(
     teamLocations,
     artsIn,
     keepsSetRules,
+    samplesIn,
     settledIn,
     useContext,
     playKeyIn,
@@ -43,7 +46,8 @@ export async function checkFreeArtifacts(
     useContext(state)
     const play = playKeyIn(weapons)
     let floor = beatOf(base.total)
-    const near = floor - Math.abs(floor) * PLAY_WITHIN
+    const near =
+      floor - Math.abs(floor) * openIn(PLAY_WITHIN, samplesIn(weapons))
     let best: TeamState | undefined
     for (const [index, member] of order.entries()) {
       const key = member.characterKey

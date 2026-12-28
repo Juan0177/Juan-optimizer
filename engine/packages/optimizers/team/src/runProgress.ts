@@ -2,21 +2,23 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOptStatus } from './runSolver'
 import type { TeamOptStage, TeamOptStep, TeamOptTurn } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
-import type { TeamState } from './teamState'
 
 export type OnTurn = ((turn: TeamOptTurn) => void | Promise<void>) | undefined
 
 const STAGES: readonly TeamOptStage[] = ['find', 'improve', 'swap', 'check']
 /** Where each stage starts among a run's steps, then the end: as runs spend their time */
-const STARTS = [0, 0.39, 0.63, 0.83, 0.98]
+const STARTS = [0, 0.36, 0.47, 0.8, 0.98]
+const CHECK_START = STARTS[STAGES.indexOf('check')]
+/** What each turn takes of what is left while builds found together are checked */
+const CHECK_TURN = 0.08
 /** The part of a turn spent before the first of several weapons is searched (their formulas) */
 const SETUP = 0.5
 
-/** `drafted`: the rounds ran on drafts, so those after them only check the builds */
-const stageOf = (turn: TeamOptTurn, drafted: boolean): TeamOptStage =>
-  (drafted && !turn.draft) || turn.finalCheck || turn.alternatives
+/** `isChecking`: everyone's gear was chosen together, and each build is checked now */
+const stageOf = (turn: TeamOptTurn, isChecking: boolean): TeamOptStage =>
+  isChecking || turn.finalCheck || turn.alternatives
     ? 'check'
-    : turn.exchange || (turn.setSwap && !turn.repair)
+    : turn.exchange
       ? 'swap'
       : turn.round > 1 || turn.repair
         ? 'improve'
@@ -33,18 +35,19 @@ export function createRunProgress() {
   let done: CharacterKey[] = []
   let from = 0
   let share = 0
+  let wasTogether = false
   return (
-    turn: TeamOptTurn,
-    drafted: boolean
+    turn: TeamOptTurn
   ): Pick<TeamOptStep, 'stage' | 'progress' | 'covers' | 'done'> => {
-    const at = Math.max(stage, STAGES.indexOf(stageOf(turn, drafted)))
+    const isChecking = wasTogether && !turn.together
+    wasTogether ||= !!turn.together
+    const at = Math.max(stage, STAGES.indexOf(stageOf(turn, isChecking)))
     const { characterKey, steps, weapon, weapons = 1 } = turn
     const key = JSON.stringify([
       turn.round,
       turn.step,
       turn.exchange,
       turn.repair,
-      turn.setSwap,
       turn.finalCheck,
       turn.alternatives,
     ])
@@ -57,19 +60,26 @@ export function createRunProgress() {
         if (member && !done.includes(member)) done = [...done, member]
       }
       const left = STARTS[at + 1] - from
-      share = at ? left / (steps + 1) : left / Math.max(1, steps - done.length)
+      share = isChecking
+        ? left * CHECK_TURN
+        : left / (at ? steps + 1 : Math.max(1, steps - done.length))
       stage = at
       last = key
       member = characterKey
     }
-    return {
-      stage: STAGES[at],
-      progress:
-        from +
-        share * (weapon ? SETUP + ((1 - SETUP) * (weapon - 1)) / weapons : 0),
-      covers: share * (weapon ? (1 - SETUP) / weapons : SETUP),
-      done,
-    }
+    const { covers, progress } = turn.together
+      ? {
+          progress: CHECK_START * turn.together.progress,
+          covers: CHECK_START * turn.together.covers,
+        }
+      : {
+          progress:
+            from +
+            share *
+              (weapon ? SETUP + ((1 - SETUP) * (weapon - 1)) / weapons : 0),
+          covers: share * (weapon ? (1 - SETUP) / weapons : SETUP),
+        }
+    return { stage: STAGES[at], progress, covers, done }
   }
 }
 
@@ -78,14 +88,39 @@ const START_ROOM = 0.25
 const START_PACE = 1500
 /** What a search, or the time it takes, may fill of the rest of its step (another may follow it) */
 const FILL = 0.8
+/** How soon the line is where the run is (ms) */
+const CATCH_UP = 100
+/** The least a run is taken to have lasted (ms), and to be through, when its length is told from it */
+const LEAST_LASTED = START_PACE
+const LEAST_THROUGH = 0.05
 
 /**
- * A run's progress from its start at `startTime` on: 0 to 1, never going back. Its steps share what
- * its start left of the line (it fills up to `startRoom`). Within a step it follows the search's
- * share of its combinations; without such a count, the time, at the pace of the run so far.
+ * A run's progress from its start at `startTime` on: 0 to 1, never going back or standing still. Its
+ * steps share what its start left of the line (it fills up to `startRoom`). Within a step it follows
+ * the search's share of its combinations; without such a count, the time, at the pace of the run so
+ * far. Past what a step is taken for, it goes on ever slower.
  */
 export function createLiveProgress(startTime: number, startRoom = START_ROOM) {
+  /** How far the run is, and the line drawn */
+  let through = 0
   let shown = 0
+  let movedAt = startTime
+  const move = (now: number) => {
+    const passed = now - movedAt
+    if (passed <= 0) return shown
+    movedAt = now
+    const behind = Math.max(0, through - shown)
+    const left = 1 - through
+    const length =
+      Math.max(LEAST_LASTED, now - startTime) / Math.max(LEAST_THROUGH, through)
+    // (past where the run is: slower by the fourth power of what is left over what there should be)
+    const past = left / (1 - Math.max(shown, through))
+    shown =
+      1 -
+      left / Math.cbrt(past ** 3 + (3 * passed) / (length * left)) -
+      behind * Math.exp(-passed / CATCH_UP)
+    return shown
+  }
   let begun = 0
   let last = ''
   let since = startTime
@@ -105,8 +140,9 @@ export function createLiveProgress(startTime: number, startRoom = START_ROOM) {
     now = performance.now()
   ) => {
     if (!step) {
-      shown = begun = startRoom * (1 - Math.exp((startTime - now) / START_PACE))
-      return shown
+      through = begun =
+        startRoom * (1 - Math.exp((startTime - now) / START_PACE))
+      return move(now)
     }
     const progress = begun + step.progress * (1 - begun)
     const covers = step.covers * (1 - begun)
@@ -122,23 +158,28 @@ export function createLiveProgress(startTime: number, startRoom = START_ROOM) {
         pace = Math.max(1, (now - startTime) / Math.max(0.1, progress))
       last = key
       since = now
-      shown = from = Math.max(shown, progress)
+      through = from = Math.max(through, progress)
     }
     searched = part
     const left = Math.max(0, progress + covers - from)
     const filled =
       part ?? 1 - Math.exp((since - now) / Math.max(1, covers * pace))
-    shown = Math.max(shown, from + left * FILL * filled)
-    return shown
+    through = Math.max(through, from + left * FILL * filled)
+    return move(now)
   }
 }
 
-/** The run's best team so far, as its result would show it (none meets every requirement: none) */
+/**
+ * The run's best team so far, as its result would show it (none meets every requirement: none). A
+ * team whose builds change the rotation counts once it was played with them: what another play
+ * tells of it can be more than the run ends with.
+ */
 export function createBestSoFar({
   artsIn,
   evaluateIn,
   keepsSetRules,
   order,
+  playedIn,
   shownIn,
   state,
   timeIn,
@@ -149,13 +190,15 @@ export function createBestSoFar({
   | 'evaluateIn'
   | 'keepsSetRules'
   | 'order'
+  | 'playedIn'
   | 'shownIn'
   | 'state'
   | 'timeIn'
   | 'worn'
 >) {
   /** Damage per second (over a rotation of no set length: its damage) */
-  const rateIn = (s: TeamState, total: number) => total / (timeIn(s) || 1)
+  const rateOf = (total: number, time: number | undefined) =>
+    total / (time || 1)
   let equipped: number | undefined
   let seen = ''
   let most = Number.NEGATIVE_INFINITY
@@ -163,14 +206,14 @@ export function createBestSoFar({
   return () => {
     if (equipped === undefined) {
       const before = evaluateIn(worn)
-      equipped = before ? rateIn(worn, shownIn(worn, before).total) : 0
+      equipped = before ? rateOf(shownIn(worn, before).total, timeIn(worn)) : 0
     }
     const key = JSON.stringify([state.builds, state.weaponIds])
     if (key === seen) return best
+    const now = playedIn(state)
+    if (!now) return best
     seen = key
-    const now = evaluateIn(state)
     if (
-      !now ||
       now.total <= most ||
       order.some(
         ({ characterKey }) =>
@@ -180,11 +223,12 @@ export function createBestSoFar({
     )
       return best
     most = now.total
-    const { total } = shownIn(state, now)
+    const { total } = shownIn(state, now, state)
+    const rotationTime = timeIn(state, state)
     best = {
       total,
-      rotationTime: timeIn(state),
-      gain: equipped > 0 ? rateIn(state, total) / equipped - 1 : 0,
+      rotationTime,
+      gain: equipped > 0 ? rateOf(total, rotationTime) / equipped - 1 : 0,
     }
     return best
   }

@@ -8,7 +8,7 @@ import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { evaluateTeamRotation } from '../evaluate'
-import { teamOptRotationForRun } from '../runTeam'
+import { teamOptRotationForRun } from '../runRotation'
 import { formulaTeam, members, near } from './formulaTeam'
 
 const typeOf = (key: WeaponKey) => allStats.weapon.data[key].weaponType

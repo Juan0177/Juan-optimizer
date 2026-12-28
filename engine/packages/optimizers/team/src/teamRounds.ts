@@ -76,15 +76,12 @@ export function createTeamRounds(
    */
   let provisional = !skipProvisional
   const runRounds = async ({
-    limit = maxRounds,
     exchangeLimit = maxExchanges,
-    setSwap,
-    stopIf,
+    weapons = teamOpt.optimizeWeapons,
   }: {
-    limit?: number
     exchangeLimit?: number
-    setSwap?: boolean
-    stopIf?: () => boolean
+    /** Whether a member's step tries other weapons too */
+    weapons?: boolean
   } = {}) => {
     const optimizedOnce = new Set<CharacterKey>()
     /**
@@ -95,9 +92,12 @@ export function createTeamRounds(
     const teamNow = () =>
       JSON.stringify([state.builds, state.weaponIds, [...optimizedOnce].sort()])
     let repairRoundTried = false
-    const stepExtra = setSwap ? { setSwap: true } : undefined
-    const totalMax = Math.max(maxRounds, rounds + limit)
-    for (let passRound = 1; passRound <= limit && order.length; passRound++) {
+    const totalMax = rounds + maxRounds
+    for (
+      let passRound = 1;
+      passRound <= maxRounds && order.length;
+      passRound++
+    ) {
       const round = ++rounds
       // (the play's stat-driven effects with the builds the last round left: a round with no
       // change then scores the team as its replay does)
@@ -115,7 +115,6 @@ export function createTeamRounds(
           step: i + 1,
           steps: order.length,
           characterKey,
-          ...stepExtra,
         }
         if (isCancelled()) throw new TeamOptCancelled()
         // (the caller may let the page show the step before the work starts)
@@ -155,7 +154,7 @@ export function createTeamRounds(
         const contextOnly =
           last?.team === teamNow() && last.play !== playKeyIn(weaponsIn(state))
         const rawWeapons =
-          teamOpt.optimizeWeapons && !contextOnly
+          weapons && !contextOnly
             ? teamOptWeaponCandidates(
                 database,
                 member,
@@ -447,13 +446,11 @@ export function createTeamRounds(
         })
       }
       // a member left outside its set rules takes the pieces it needs from the others
-      if (order.length > 1 && (await repairIn(state, round, stepExtra)))
-        changed = true
-      if (stopIf?.()) break
+      if (order.length > 1 && (await repairIn(state, round))) changed = true
       // once the members' own steps settle: the exchanges between members (up to exchangeLimit)
       if (!changed && exchanges < exchangeLimit && order.length > 1) {
         exchanges++
-        changed = await exchangeIn(state, round, stepExtra)
+        changed = await exchangeIn(state, round)
       }
       if (!changed) {
         if (belowMinimumsIn(state).length && !repairRoundTried) {
@@ -462,7 +459,6 @@ export function createTeamRounds(
         }
         break
       }
-      if (stopIf?.()) break
     }
   }
   const rerunWithoutProvisional = async (
@@ -473,13 +469,8 @@ export function createTeamRounds(
     await runRounds(options)
   }
   const roundsRun = () => rounds
-  /** Counts the rounds from here (those on drafts are not the run's) */
-  const countAnew = () => {
-    rounds = 0
-  }
 
   return {
-    countAnew,
     rerunWithoutProvisional,
     roundsRun,
     runRounds,

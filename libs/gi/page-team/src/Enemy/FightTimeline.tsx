@@ -21,6 +21,7 @@ import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import {
+  betaFightText,
   formatCompact,
   formatDuration,
   formatFightTime,
@@ -64,6 +65,12 @@ function stateColor(theme: Theme, state: FightSegment['state']) {
       return alpha(theme.palette.hydro.main, 0.45)
     case 'cocooned':
       return alpha(theme.palette.hydro.main, 0.7)
+    case 'layered':
+      return alpha(theme.palette.hydro.main, 0.7)
+    case 'summoned':
+      return alpha(theme.palette.geo.main, 0.45)
+    case 'summonRevealed':
+      return giTokens.gold
     case 'horns':
     case 'molten':
       return theme.palette.pyro.main
@@ -90,6 +97,13 @@ function stateColor(theme: Theme, state: FightSegment['state']) {
       return alpha(giTokens.parchment, 0.32)
   }
 }
+
+/** Moments in the rock's colour, besides a ward's break and the cannon's */
+const ROCK_EVENTS: ReadonlySet<FightEvent['kind']> = new Set([
+  'summonDefeated',
+  'showerShield',
+  'layerBroken',
+] as const)
 
 /** Time marks: a step giving at most ~8 of them */
 function marks(end: number) {
@@ -160,6 +174,10 @@ export function FightTimeline({
   const { segments, events, meter } = estimate.timeline
   const stateName = (state: FightSegment['state']) => {
     switch (state) {
+      case 'summoned':
+      case 'summonRevealed':
+      case 'layered':
+        return betaFightText?.state(t, state) ?? ''
       case 'horns':
         return t('enemy.fight.hornsState', 'Horns on (+150% RES)')
       case 'drinking':
@@ -205,7 +223,8 @@ export function FightTimeline({
   }
   // each state's RES (a boss's phase; its horns: +150%; its drink: its regular RES; the
   // Moongecko's: its Dull Carapace RES, +60% Geo RES in the cocoon, all RES after a ward kept)
-  const resOf = (state: FightSegment['state']): StygianRes => {
+  const resOf = ({ state, res }: FightSegment): StygianRes => {
+    if (res) return res
     if (!preset) return customRes(enemy)
     const phases = preset.boss.phases
     const regular =
@@ -218,6 +237,8 @@ export function FightTimeline({
         })
       ) as StygianRes
     if (state === 'horns') return plus(regular, () => 150)
+    if (state === 'layered')
+      return phases.find((p) => p.key === 'shielded')?.res ?? regular
     if (
       state === 'drinking' ||
       state === 'warded' ||
@@ -248,7 +269,8 @@ export function FightTimeline({
   const icon = preset && stygianBossIcons[preset.boss.id]
   const states = [...new Set(segments.map((s) => s.state))]
   const meterLabel =
-    meter?.key === 'courage'
+    betaFightText?.meter(t, meter?.key) ??
+    (meter?.key === 'courage'
       ? t('enemy.fight.courage', 'Courage')
       : meter?.key === 'ward'
         ? t('enemy.fight.wardLayers', 'Ward layers')
@@ -262,11 +284,11 @@ export function FightTimeline({
                 ? t('enemy.fight.progress', 'Adaptive Countermeasures')
                 : meter?.key === 'rage'
                   ? t('enemy.fight.rage', 'Rage')
-                  : t('enemy.fight.hornGauge', 'Horn gauge')
+                  : t('enemy.fight.hornGauge', 'Horn gauge'))
   const meterColor =
     meter?.key === 'hornGauge' || meter?.key === 'rage'
       ? theme.palette.pyro.main
-      : meter?.key === 'ward'
+      : meter?.key === 'ward' || meter?.key === 'summonHp'
         ? theme.palette.geo.main
         : meter?.key === 'momentum' || meter?.key === 'wardGauge'
           ? meter.key === 'wardGauge' &&
@@ -764,7 +786,7 @@ function FightChart({
             segments.find((s) => Math.abs(s.end - e.t) < 1e-6)?.hpEnd ?? 0
           return (
             <Box
-              key={`${e.t}`}
+              key={`${e.t}:${e.kind}`}
               aria-hidden
               sx={{
                 position: 'absolute',
@@ -785,9 +807,11 @@ function FightChart({
                         ? theme.palette.geo.main
                         : e.kind === 'statue'
                           ? theme.palette.anemo.main
-                          : e.kind === 'heal'
+                          : e.hp < 0
                             ? theme.palette.dendro.main
-                            : theme.palette.pyro.main,
+                            : ROCK_EVENTS.has(e.kind)
+                              ? theme.palette.geo.main
+                              : theme.palette.pyro.main,
                 border:
                   e.kind === 'blast'
                     ? `2px solid ${theme.palette.pyro.main}`
@@ -952,7 +976,7 @@ function FightScrub({
   maxHp: number
   stateName: (state: FightSegment['state']) => string
   stateColor: (state: FightSegment['state']) => string
-  resOf: (state: FightSegment['state']) => StygianRes
+  resOf: (seg: FightSegment) => StygianRes
   children: ReactNode
 }) {
   const { t } = useTranslation('page_team')
@@ -1180,7 +1204,7 @@ function MomentLine({
   meterLabel: string
   stateName: (state: FightSegment['state']) => string
   stateColor: (state: FightSegment['state']) => string
-  resOf: (state: FightSegment['state']) => StygianRes
+  resOf: (seg: FightSegment) => StygianRes
   pinned: boolean
   onUnpin: () => void
 }) {
@@ -1241,11 +1265,11 @@ function MomentLine({
             / {meter.max}
             {meter.key === 'hornGauge' ? 'U' : ''}
           </span>
-          {!!moment.rate && (
+          {Math.abs(moment.rate ?? 0) >= 0.05 && (
             <span>
               {t('enemy.fight.perSecond', {
                 defaultValue: '({{rate}}/s)',
-                rate: rate(moment.rate),
+                rate: rate(moment.rate ?? 0),
               })}
             </span>
           )}
@@ -1254,7 +1278,7 @@ function MomentLine({
       <Box sx={item}>
         {t('enemy.fight.resAt', 'RES')}
         <Box component="span" sx={{ color: 'text.primary' }}>
-          <StygianResSummary res={resOf(seg.state)} />
+          <StygianResSummary res={resOf(seg)} />
         </Box>
       </Box>
       {seg.dps !== undefined && (
@@ -1318,43 +1342,44 @@ function MomentLine({
       )}
       {moment.event && (
         <Box sx={{ ...item, color: 'text.primary' }}>
-          {moment.event.kind === 'backlash'
-            ? t('enemy.fight.backlashAt', {
-                defaultValue: 'Backlash: −{{hp}}% of its HP',
-                hp: siteDecimal(moment.event.hp * 100),
-              })
-            : moment.event.kind === 'wardBreak'
-              ? t('enemy.fight.wardBreakAt', {
-                  defaultValue: 'Ward broken: −{{hp}}% of its HP',
+          {betaFightText?.event(t, moment.event) ??
+            (moment.event.kind === 'backlash'
+              ? t('enemy.fight.backlashAt', {
+                  defaultValue: 'Backlash: −{{hp}}% of its HP',
                   hp: siteDecimal(moment.event.hp * 100),
                 })
-              : moment.event.kind === 'blast'
-                ? t(
-                    'enemy.fight.blastAt',
-                    'Ward not broken: the Anchor blasts the team (200% ATK Geo DMG)'
-                  )
-                : moment.event.kind === 'statue'
-                  ? t('enemy.fight.statueAt', {
-                      defaultValue:
-                        'Statues explode on it: −{{hp}}% of its HP, its RES down',
-                      hp: siteDecimal(moment.event.hp * 100),
-                    })
-                  : moment.event.kind === 'hpLoss'
-                    ? t('enemy.fight.hpLossAt', {
+              : moment.event.kind === 'wardBreak'
+                ? t('enemy.fight.wardBreakAt', {
+                    defaultValue: 'Ward broken: −{{hp}}% of its HP',
+                    hp: siteDecimal(moment.event.hp * 100),
+                  })
+                : moment.event.kind === 'blast'
+                  ? t(
+                      'enemy.fight.blastAt',
+                      'Ward not broken: the Anchor blasts the team (200% ATK Geo DMG)'
+                    )
+                  : moment.event.kind === 'statue'
+                    ? t('enemy.fight.statueAt', {
                         defaultValue:
-                          'Its cannon interrupted: −{{hp}}% of its HP, paralyzed',
+                          'Statues explode on it: −{{hp}}% of its HP, its RES down',
                         hp: siteDecimal(moment.event.hp * 100),
                       })
-                    : moment.event.kind === 'heal'
-                      ? t('enemy.fight.healAt', {
+                    : moment.event.kind === 'hpLoss'
+                      ? t('enemy.fight.hpLossAt', {
                           defaultValue:
-                            'Its Ice Coffin held: +{{hp}}% of its HP back',
-                          hp: siteDecimal(-moment.event.hp * 100),
-                        })
-                      : t('enemy.fight.hornsBreakAt', {
-                          defaultValue: 'Horns broken: −{{hp}}% of its HP',
+                            'Its cannon interrupted: −{{hp}}% of its HP, paralyzed',
                           hp: siteDecimal(moment.event.hp * 100),
-                        })}
+                        })
+                      : moment.event.kind === 'heal'
+                        ? t('enemy.fight.healAt', {
+                            defaultValue:
+                              'Its Ice Coffin held: +{{hp}}% of its HP back',
+                            hp: siteDecimal(-moment.event.hp * 100),
+                          })
+                        : t('enemy.fight.hornsBreakAt', {
+                            defaultValue: 'Horns broken: −{{hp}}% of its HP',
+                            hp: siteDecimal(moment.event.hp * 100),
+                          }))}
         </Box>
       )}
       {pinned && (

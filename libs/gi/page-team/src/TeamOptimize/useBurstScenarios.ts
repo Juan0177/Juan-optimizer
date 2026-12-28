@@ -93,8 +93,6 @@ export interface BurstScenarioInput {
   rankingBonusStats?: RefObject<
     Partial<Record<CharacterKey, BonusStats>> | undefined
   >
-  /** The writer's own rotation settings, when it is opened from there */
-  savedOverride?: TabRotation
 }
 
 /** A Burst plan as the tab is to use it, with the builds found for it */
@@ -168,16 +166,16 @@ export function useBurstScenarios({
   teamOpt,
   attackStates,
   rankingBonusStats,
-  savedOverride,
 }: BurstScenarioInput) {
   const database = useDatabase()
   const { gender } = useDBMeta()
   const [maxWorkers] = useNumWorkers()
   const team = useTeam(teamId)
-  const stored = useRotationSettings(
-    tab === 'team' ? teamId : kqmRotationId(teamId)
-  )
-  const { opener: first, timing, frameData } = savedOverride ?? stored
+  const {
+    opener: first,
+    timing,
+    frameData,
+  } = useRotationSettings(tab === 'team' ? teamId : kqmRotationId(teamId))
   const saved = useMemo<TabRotation>(
     () => ({ opener: first, timing, frameData }),
     [first, timing, frameData]

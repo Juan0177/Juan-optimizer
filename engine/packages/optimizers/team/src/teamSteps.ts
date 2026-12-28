@@ -19,11 +19,7 @@ import { nodesEvaluator, teamOptArtValues } from './evaluate'
 import { yieldBetweenSteps } from './pageTurns'
 import type { OnTurn } from './runProgress'
 import type { OptimizeTeamRequest } from './solve'
-import type {
-  TeamOptEvaluation,
-  TeamOptShortfall,
-  TeamOptTurn,
-} from './solveTypes'
+import type { TeamOptEvaluation, TeamOptShortfall } from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
@@ -413,11 +409,7 @@ export function createTeamSteps(
    * rules break, so each one leaves fewer members outside them (and, for minimums, no more outside
    * their set rules).
    */
-  const repairIn = async (
-    s: TeamState,
-    round: number,
-    stepExtra?: Pick<TeamOptTurn, 'setSwap'>
-  ) => {
+  const repairIn = async (s: TeamState, round: number) => {
     let repaired = false
     const kept = new Set<string>(
       members
@@ -439,7 +431,6 @@ export function createTeamSteps(
         steps: order.length,
         characterKey,
         repair: true,
-        ...stepExtra,
       })
       if (isCancelled()) throw new TeamOptCancelled()
       const problem = problemIn(s, characterKey)
@@ -489,11 +480,7 @@ export function createTeamSteps(
    * does), then two members swapping the pieces (or weapons) of a slot. Each is kept only if the
    * team's damage grows, and no requirement that was met is broken.
    */
-  const exchangeIn = async (
-    s: TeamState,
-    round: number,
-    stepExtra?: Pick<TeamOptTurn, 'setSwap'>
-  ) => {
+  const exchangeIn = async (s: TeamState, round: number) => {
     let current = evaluateIn(s)
     if (!current) return false
     let improved = false
@@ -531,7 +518,6 @@ export function createTeamSteps(
         steps: order.length,
         characterKey,
         exchange: true,
-        ...stepExtra,
       })
       if (isCancelled()) throw new TeamOptCancelled()
       const problem = problemIn(s, characterKey)

@@ -46,8 +46,6 @@ export function ratedFor(t: TFunction, by: GearRatingContextObj['by']) {
   switch (by) {
     case 'target':
       return t('gearRating.forTarget', 'For its optimization target')
-    case 'member':
-      return t('gearRating.forMember', 'For its own hits in the rotation')
     case 'assumed':
       return t(
         'gearRating.forAssumed',

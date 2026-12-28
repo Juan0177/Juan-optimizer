@@ -4,7 +4,7 @@ import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
-import { warmStartGear } from '../runTeam'
+import { warmStartGear } from '../runRotation'
 import type { TeamOptBuilds } from '../solveTypes'
 
 describe('a warm start\'s gear, as a run\'s "before" counts it', () => {

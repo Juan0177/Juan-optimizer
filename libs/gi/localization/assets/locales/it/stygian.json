@@ -29,7 +29,9 @@
     "1012061": "Scultore Domovoj temprato in battaglia - Intaglio burrascoso",
     "1012063": "Lama guardiana della neve fluttuante - Riverbero infinito",
     "1013061": "Legaonde: Zannatempesta",
-    "1014061": "Tessiguscio chimerico - Chitina immutabile"
+    "1014061": "Tessiguscio chimerico - Chitina immutabile",
+    "1015061": "Geosauro primordiale - Squame fulminanti",
+    "1015062": "Costrutto immortale - Illusione pietrificata"
   },
   "lore": {
     "1001061": "Un mostro umanoide formato dall'agglomerazione di infinite gocce d'acqua.\nInnumerevoli volontà si sono disciolte nell'acqua che, come l'universo, era piena di anime che desideravano nascere.\nSofferenza e odio, intrise in quelle acque, si sono intersecate, deformando quella che un tempo era una forma umana nel caos indistinto delle linee geomantiche. La tragica dissoluzione si ripeterà presto...",
@@ -61,7 +63,9 @@
     "1012061": "Uno scultore di ghiaccio dal corpo temprato da innumerevoli prove, capace di plasmare il Ghiaccio sublime utilizzando l'energia di Anemo come martello e scalpello.\nStravolto da correnti di linee geomantiche ancor più raccapriccianti del suo stesso gusto artistico, lo scultore è preda di una frenesia d'ispirazione incontenibile. Ora brama scolpire carne e ossa con raffiche ululanti e imprigionare anime nel Ghiaccio sublime infrangibile, impaziente di trasformare ogni intruso al suo cospetto nell'ultima opera di questa mostra di calamità.",
     "1012063": "Un'antica Snegovik tenuta in grande considerazione dal suo clan. Un tempo le era stato affidato l'eterno compito di proteggere il suo popolo.\nDistorta dal flusso turbolento nelle linee geomantiche, la vacua illusione che un tempo chiamava \"protezione\" è stata ridotta a un puro istinto per il massacro. Celata nell'ombra della Bara di ghiaccio, giace in agguato, pronta in qualsiasi momento a trasformarsi in un'inafferrabile e affilatissima lama di ghiaccio, per dilaniare qualunque essere vivente osi avvicinarsi.",
     "1013061": "Un Volkodlak dalla potenza ineguagliabile, creato per realizzare il grande sogno di un'antica civiltà: esplorare liberamente le profondità acquatiche.\nSotto l'influsso frenetico delle linee geomantiche distorte, il lignaggio senza pari che dormiva in lui è sfuggito completamente al controllo. Il suo corpo, che sfida i soverchianti limiti della pressione degli abissi marini, ora ribolle anche di una forza brutale e travolgente, capace di opporsi apertamente alle invisibili correnti oscure. Ora, avendo perduto ogni briciolo di ragione, è deciso a ridurre in polvere ogni cosa che gli capiti sotto gli occhi.",
-    "1014061": "Un mostro chimerico creato tramite l'alchimia, protetto da un robusto guscio.\nStravolto dalla turbolenza delle linee geomantiche, il suo carapace chitinoso, già quasi impenetrabile, si è temperato ulteriormente fino a diventare un'armatura quasi impossibile da scalfire. Divorato dalla furia e dall'odio, è deciso a distruggere tutto ciò che incontra sul suo cammino..."
+    "1014061": "Un mostro chimerico creato tramite l'alchimia, protetto da un robusto guscio.\nStravolto dalla turbolenza delle linee geomantiche, il suo carapace chitinoso, già quasi impenetrabile, si è temperato ulteriormente fino a diventare un'armatura quasi impossibile da scalfire. Divorato dalla furia e dall'odio, è deciso a distruggere tutto ciò che incontra sul suo cammino...",
+    "1015061": "Dopo molti anni, lo straordinariamente potente Geosauro primordiale si è abituato ai cambiamenti del suo ambiente elementale.\nAlterate dal caos che serpeggia nelle linee geomantiche, le Squame esplosive che perde si intrecciano con delle saette furiose. Avvolta da strati e strati di illusioni, la sua forma colossale diventa sempre più difficile da distinguere...",
+    "1015062": "Un mero prodotto collaterale, fabbricato al solo scopo di portare a compimento un piano egoistico. Il suo corpo ha ormai da tempo esaurito la propria utilità come involucro, e la creatura è stata ridotta a vagare per le terre selvagge come una bestia malridotta e priva di senno.\nMutata e ricreata dalle turbolente linee geomantiche, la creatura ora porta sulla carne, sotto forma di cristalli, le sue distruttive illusioni, che irradiano incessantemente un'agonia sempre rinnovata..."
   },
   "mechanics": {
     "1001061": [
@@ -415,6 +419,30 @@
         "name": "Stato di Furore",
         "text": "Durante questo stato, la Nemesi perde <color=#FFD780FF>l'aumento della RES ottenuto mentre era rintanata nel suo guscio</color>, la sua RES a Cryo si riduce e consuma gradualmente la Furia. Quando quest'ultima si esaurisce, la Nemesi esce dallo stato e si rintana nuovamente nel suo guscio."
       }
+    ],
+    "1015061": [
+      {
+        "name": "Pioggia primordiale: Electro",
+        "text": "Durante la battaglia, la Nemesi attinge al potere di Electro per scatenare una Pioggia primordiale. Se questo attacco colpisce un personaggio protetto da uno <color=#FFD780FF>scudo</color>, la Nemesi subisce DAN di riflesso. Se il tipo elementale dello <color=#FFD780FF>scudo</color> è Geo o Electro, la quantità di DAN riflessi aumenta."
+      },
+      {
+        "name": "Squame e artigli",
+        "text": "All'inizio della battaglia, la Nemesi disperde intorno a sé delle Squame esplosive. Dopo essere esplose, una delle Squame si trasforma in un Geosauro per aiutare la Nemesi. Finché il Geosauro è in campo, la RES a tutti gli elementi e la RES fisica della Nemesi aumentano notevolmente. Inoltre, quando la Nemesi si prepara a scatenare una Pioggia primordiale, il Geosauro si autodistrugge, infliggendo ingenti DAN da Electro ai personaggi vicini."
+      },
+      {
+        "name": "Torbido tumulto",
+        "text": "Quando il Geosauro formatosi da una scaglia subisce per la prima volta <color=#FFD780FF>DAN da un personaggio Illuminato che ha ottenuto l'effetto Grande Patto</color>, la sua vera forma si rivela: perde una grande quantità di PS e la sua <color=#FFD780FF>RES a tutti gli elementi diminuisce notevolmente</color>. Sconfiggere questo Geosauro fa subire alla Nemesi ingenti DAN riflessi."
+      }
+    ],
+    "1015062": [
+      {
+        "name": "Vampa vitale: Tenacia",
+        "text": "Durante la battaglia, la Nemesi consuma i propri PS per entrare nello stato di Vampa vitale: Tenacia e ottenere diversi strati di scudi rigeneranti. In questo stato, la Nemesi ripristina i propri PS ogni volta che infligge DAN. A causa degli effetti delle linee geomantiche, ogni volta che uno strato di scudi rigeneranti viene distrutto, la Nemesi subisce un potente contraccolpo che interrompe l'abilità in corso e che le fa perdere una certa quantità di PS. Se la Nemesi è affetta da <color=#FFD780FF>Splendore: Barlume astrale</color>, ottiene meno strati di scudi rigeneranti quando entra in questo stato.\nA causa dell'anomalia geomantica, questi scudi sono più resistenti e la Nemesi ripristina meno PS quando è affetta da <color=#FFD780FF>Splendore: Barlume astrale</color>."
+      },
+      {
+        "name": "Radiosità cocente: Rivitalizzazione",
+        "text": "Quando il numero di strati di scudi rigeneranti scende al di sotto di una certa soglia o la Nemesi rimane nello stato di Vampa vitale: Tenacia per un certo periodo di tempo, tenta di scatenare Radiosità cocente: Rivitalizzazione, eseguendo un attacco ad area e uscendo dallo stato di Vampa vitale: Tenacia. Questo attacco può essere interrotto solo distruggendo tutti gli strati di scudi rigeneranti. A causa dell'anomalia geomantica, la Nemesi rigenera una grande quantità di PS quando riesce a scatenare Radiosità cocente: Rivitalizzazione."
+      }
     ]
   },
   "tags": {
@@ -516,6 +544,12 @@
     "1014061": {
       "good": "Personaggi di {SPRITE_PRESET#11001}  | Personaggi con Barlume astrale | Personaggi con DAN ad alta frequenza",
       "bad": "Personaggi con DAN a bassa frequenza"
+    },
+    "1015061": {
+      "good": "Personaggi illuminati | Personaggi con scudo"
+    },
+    "1015062": {
+      "good": "Personaggi con Barlume astrale  | Personaggi con scudo"
     }
   },
   "season": {
@@ -532,6 +566,7 @@
     "5269011": "Battaglia del Tripudio di stelle",
     "5269012": "Fronte di battaglia luminoso",
     "5269013": "Battaglia tra le grandi onde",
-    "5269014": "Scontro di Lame del gelo"
+    "5269014": "Scontro di Lame del gelo",
+    "5269015": "Battaglia del Tuono ruggente"
   }
 }

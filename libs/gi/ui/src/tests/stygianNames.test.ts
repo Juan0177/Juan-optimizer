@@ -21,6 +21,11 @@ const languages = [
   'vi',
 ]
 
+/** Names the beta's own text has not translated yet, so in English until it does */
+const UNTRANSLATED: Partial<Record<string, readonly string[]>> = {
+  ja: ['1015061', '1015062', '5269015'],
+}
+
 describe('Stygian Onslaught names', () => {
   const read = (lang: string) =>
     JSON.parse(readFileSync(join(locales, lang, 'stygian.json'), 'utf8')) as {
@@ -56,7 +61,9 @@ describe('Stygian Onslaught names', () => {
     'th',
   ])('translates every name in %s, none left in English', (lang) => {
     const names = read(lang)
-    for (const [kind, id] of entries)
-      expect(names[kind][id], `${kind} ${id}`).not.toBe(english[kind][id])
+    const same = entries.flatMap(([kind, id]) =>
+      names[kind][id] === english[kind][id] ? [String(id)] : []
+    )
+    expect(same.sort()).toEqual([...(UNTRANSLATED[lang] ?? [])].sort())
   })
 })

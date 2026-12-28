@@ -7,6 +7,7 @@ import {
 } from '../runProgress'
 import { initStatus } from '../runSolver'
 import type { TeamOptEvaluation, TeamOptStep, TeamOptTurn } from '../solveTypes'
+import { createTogetherProgress } from '../togetherProgress'
 
 const members: CharacterKey[] = ['HuTao', 'Yelan', 'Xingqiu', 'Zhongli']
 
@@ -25,9 +26,9 @@ const turn = (
 const round = (round: number, extra?: Partial<TeamOptTurn>) =>
   members.map((_, i) => turn(round, i, extra))
 
-function follow(turns: TeamOptTurn[], drafted: boolean) {
+function follow(turns: TeamOptTurn[]) {
   const progressAt = createRunProgress()
-  return turns.map((t) => ({ ...t, ...progressAt(t, drafted) }))
+  return turns.map((t) => ({ ...t, ...progressAt(t) }))
 }
 
 function expectOnlyForward(steps: TeamOptStep[]) {
@@ -46,42 +47,47 @@ const stagesOf = (steps: TeamOptStep[]) => [
 ]
 
 describe('a run’s progress', () => {
-  it('goes through its stages in order, never back, however many rounds it takes', () => {
-    const draft = { draft: true }
-    const steps = follow(
-      [
-        ...round(1, draft),
-        ...round(2, draft),
-        ...round(3, draft),
-        ...round(3, { ...draft, exchange: true }),
-        // (an exchange that paid: the rounds go on)
-        ...round(4, draft),
-        turn(4, 0, { ...draft, setSwap: true }),
-        turn(4, 2, { ...draft, setSwap: true }),
-        ...round(5, { ...draft, setSwap: true }),
-        ...round(1),
-        ...round(2),
-        ...round(2, { exchange: true }),
-        ...round(2, { finalCheck: true }),
-      ],
-      true
-    )
+  it('goes through its stages in order, never back, however many looks it takes', () => {
+    const progress = createTogetherProgress(members.length)
+    progress.next('setup', 0)
+    const look = (n: number) =>
+      round(n).map((t, m) => {
+        progress.next('options', n > 1 ? undefined : m)
+        return { ...t, together: progress.now() }
+      })
+    const combination = (n: number, m: number) => {
+      progress.next('combination')
+      return turn(n, m, { together: progress.now(), exchange: true })
+    }
+    const steps = follow([
+      ...look(1),
+      ...look(2),
+      ...look(3),
+      combination(3, 1),
+      combination(3, 0),
+      // (a combination that paid: the team is looked at again)
+      ...look(4),
+      combination(4, 2),
+      ...round(1),
+      ...round(2),
+      ...round(2, { exchange: true }),
+      ...round(2, { finalCheck: true }),
+    ])
     expect(stagesOf(steps)).toEqual(['find', 'improve', 'swap', 'check'])
     expectOnlyForward(steps)
-    for (const at of [4, 8, 12, 20, 30])
+    for (const at of [4, 8, 14, 19, 27])
       expect(steps[at].progress).toBeGreaterThan(steps[at - 4].progress)
+    // (once everyone's gear is chosen, what is left only checks it)
+    expect(steps.slice(-16).every((s) => s.stage === 'check')).toBe(true)
   })
 
-  it('checks only its last pieces when it settles without drafts', () => {
-    const steps = follow(
-      [
-        ...round(1),
-        ...round(2),
-        ...round(2, { exchange: true }),
-        ...round(2, { finalCheck: true }),
-      ],
-      false
-    )
+  it('checks only its last pieces when gear is chosen one member at a time', () => {
+    const steps = follow([
+      ...round(1),
+      ...round(2),
+      ...round(2, { exchange: true }),
+      ...round(2, { finalCheck: true }),
+    ])
     expect(steps.map((s) => s.stage)).toEqual(
       ['find', 'improve', 'swap', 'check'].flatMap((s) => Array(4).fill(s))
     )
@@ -92,30 +98,24 @@ describe('a run’s progress', () => {
     const weapons = [1, 2, 3, 4].map((weapon) =>
       turn(1, 0, { weapon, weapons: 4 })
     )
-    const steps = follow([turn(1, 0), ...weapons, turn(1, 1)], false)
+    const steps = follow([turn(1, 0), ...weapons, turn(1, 1)])
     expectOnlyForward(steps)
     const [start, first, , , last, next] = steps
     const whole = next.progress - start.progress
     expect(first.progress - start.progress).toBeCloseTo(whole / 2, 9)
     expect(last.progress + last.covers).toBeCloseTo(next.progress, 9)
     // (the member an energy weapon has search again is part of that weapon's search)
-    const energy = follow(
-      [weapons[1], { ...weapons[1], energyFor: 'Yelan' }],
-      false
-    )
+    const energy = follow([weapons[1], { ...weapons[1], energyFor: 'Yelan' }])
     expect(energy[1].progress).toBe(energy[0].progress)
   })
 
   it('takes a member’s repair for an improvement, not for a swap', () => {
-    const steps = follow(
-      [
-        ...round(1),
-        turn(1, 2, { repair: true }),
-        ...round(2),
-        turn(2, 0, { exchange: true }),
-      ],
-      false
-    )
+    const steps = follow([
+      ...round(1),
+      turn(1, 2, { repair: true }),
+      ...round(2),
+      turn(2, 0, { exchange: true }),
+    ])
     expect(steps.slice(4).map((s) => s.stage)).toEqual([
       ...Array(5).fill('improve'),
       'swap',
@@ -124,10 +124,11 @@ describe('a run’s progress', () => {
   })
 
   it('names the members through with a stage, and forgets none in its later rounds', () => {
-    const steps = follow(
-      [...round(1, { draft: true }), ...round(1), ...round(2)],
-      true
-    )
+    const steps = follow([
+      ...round(1, { together: { progress: 0.1, covers: 0.1 } }),
+      ...round(1),
+      ...round(2),
+    ])
     expect(steps.map((s) => s.done.length)).toEqual([
       0, 1, 2, 3, 0, 1, 2, 3, 4, 4, 4, 4,
     ])
@@ -137,10 +138,12 @@ describe('a run’s progress', () => {
   it('takes a single member’s rounds too', () => {
     const alone = (round: number, extra?: Partial<TeamOptTurn>) =>
       turn(round, 0, { steps: 1, ...extra })
-    const steps = follow(
-      [alone(1), alone(2), alone(3), alone(3, { finalCheck: true })],
-      false
-    )
+    const steps = follow([
+      alone(1),
+      alone(2),
+      alone(3),
+      alone(3, { finalCheck: true }),
+    ])
     expect(stagesOf(steps)).toEqual(['find', 'improve', 'check'])
     expectOnlyForward(steps)
   })
@@ -153,24 +156,37 @@ describe('a run’s progress within its steps', () => {
     step,
     ...(tested !== undefined && { tested, total: 100 }),
   })
-  const [first, second, third] = follow(round(1), false)
-  const last = follow(round(2, { finalCheck: true }), false)[3]
+  const [first, second, third] = follow(round(1))
+  const last = follow(round(2, { finalCheck: true }))[3]
+
+  const isRising = (shown: number[]) =>
+    shown.every((x, i) => !i || x > shown[i - 1])
 
   it('moves from the start, its steps sharing what getting ready left of the line', () => {
     for (const [ms, least, most] of [
-      [0, 0, 0],
-      [600, 0.05, 0.1],
-      [60_000, 0.2, 0.25],
+      [600, 0.05, 0.15],
+      [60_000, 0.25, 0.5],
     ]) {
       const live = createLiveProgress(0)
       const ready = [0, ms / 2, ms].map((now) => live(at(undefined), now))
-      expect(ready).toEqual([...ready].sort((a, b) => a - b))
       expect(ready[0]).toBe(0)
-      expect(ready[2]).toBeGreaterThanOrEqual(least)
-      expect(ready[2]).toBeLessThanOrEqual(most)
-      const [found, checked] = [first, last].map((step) => live(at(step), ms))
-      expect(found).toBeCloseTo(ready[2], 9)
-      expect(checked).toBeCloseTo(found + last.progress * (1 - found), 9)
+      expect(isRising(ready)).toBe(true)
+      expect(ready[2]).toBeGreaterThan(least)
+      expect(ready[2]).toBeLessThan(most)
+      // (a step further on: there within a moment, not at once)
+      const [soon, then] = [50, 500].map((more) => live(at(last), ms + more))
+      expect(soon).toBeLessThan(0.75)
+      expect(then).toBeGreaterThan(0.85)
+    }
+  })
+
+  it('starts at the start, whatever room it has before the first step', () => {
+    for (const room of [0.25, 0.08]) {
+      const live = createLiveProgress(0, room)
+      const shown = [0, 100, 200, 300].map((now) => live(at(undefined), now))
+      expect(isRising(shown)).toBe(true)
+      // (0.3 s of getting ready: not much further than the start's own pace)
+      expect(shown[3]).toBeLessThan(0.05)
     }
   })
 
@@ -186,59 +202,91 @@ describe('a run’s progress within its steps', () => {
       live(at(first, 50), 60_000),
       live(at(first, 100), 80_000),
     ]
-    expect(shown).toEqual([...shown].sort((a, b) => a - b))
-    expect(shown[2] - shown[1]).toBeCloseTo(first.covers * 0.8 * 0.4, 3)
-    expect(shown[6]).toBeGreaterThan(shown[3])
-    expect(shown[6]).toBeLessThan(first.covers)
+    expect(isRising(shown)).toBe(true)
+    expect(shown[3]).toBeGreaterThan(first.covers * 0.8)
   })
 
-  it('creeps on through a step that counts nothing, and never goes back', () => {
+  it('is where the run is a moment after each step starts, past it or not', () => {
     const live = createLiveProgress(0)
     const shown: number[] = []
     for (const [i, step] of [first, second, third].entries())
-      for (const ms of [0, 100, 300, 5_000])
-        shown.push(live(at(step), 1_000 + i * 5_000 + ms))
-    expect(shown).toEqual([...shown].sort((a, b) => a - b))
-    for (const [i, step] of [first, second, third].entries()) {
-      expect(shown[i * 4]).toBeCloseTo(step.progress, 9)
-      expect(shown[i * 4 + 1]).toBeGreaterThan(shown[i * 4])
-      expect(shown[i * 4 + 3]).toBeLessThan(step.progress + step.covers)
-    }
+      for (const ms of [0, 100, 600, 1_000])
+        shown.push(live(at(step), 1_000 + i * 1_000 + ms))
+    expect(isRising(shown.filter((x, i) => !i || x !== shown[i - 1]))).toBe(
+      true
+    )
+    for (const [i, step] of [first, second, third].entries())
+      expect(shown[i * 4 + 2]).toBeGreaterThan(step.progress - 0.005)
+  })
+
+  it('never stands still in a step that takes far longer than it is taken for', () => {
+    const live = createLiveProgress(0)
+    const step = { ...second, progress: 0.7, covers: 0.004 }
+    live(at(first), 500)
+    const shown = Array.from({ length: 300 }, (_, i) =>
+      live(at(step), 1_000 + i * 100)
+    )
+    expect(isRising(shown)).toBe(true)
+    // (ever slower: 30 seconds in a step of a second's run leave some of the line)
+    const gains = [10, 100, 290].map((i) => shown[i] - shown[i - 9])
+    expect(gains).toEqual([...gains].sort((a, b) => b - a))
+    expect(shown[299]).toBeLessThan(0.95)
+  })
+
+  it('goes on from where it was after a while without a reading, never to the end', () => {
+    const live = createLiveProgress(0)
+    live(at(third), 2_000)
+    const back = live(at(third), 600_000)
+    expect(back).toBeGreaterThan(third.progress)
+    expect(back).toBeLessThan(0.9)
+    expect(live(at(third), 600_000)).toBe(back)
   })
 })
 
 describe('the best team so far', () => {
   type Gear = { weaponIds: Record<string, string> }
-  /** A run whose team is worth `total`; `unmet`: with a minimum missed; `time`: its rotation's */
-  function runWith(
-    teams: { total: number; unmet?: boolean; rules?: false; time?: number }[],
-    equipped = 400
-  ) {
+  /** `unmet`: a minimum missed; `time`: its rotation's; `played`: false while only told */
+  type Team = {
+    total: number
+    unmet?: boolean
+    rules?: false
+    time?: number
+    played?: boolean
+  }
+  /** What a run shows once its team is the one at `i` */
+  function runOf(teams: Team[], equipped = 400) {
     const worn = { builds: {}, weaponIds: { HuTao: 'worn' } }
     const state = { builds: {}, weaponIds: {} as Record<string, string> }
     const teamOf = (s: Gear) =>
       s === worn
         ? { total: equipped, unmet: true }
-        : teams[Number(s.weaponIds['HuTao'])]
+        : (teams[Number(s.weaponIds['HuTao'])] as Team)
+    const evaluateIn = (s: Gear) => ({
+      total: teamOf(s).total,
+      members: {},
+      attacks: {},
+      unmet: teamOf(s).unmet ? { HuTao: [0] } : {},
+    })
     const best = createBestSoFar({
       state,
       worn,
       order: [{ characterKey: 'HuTao' }],
       artsIn: () => [],
       keepsSetRules: () => teamOf(state).rules ?? true,
-      evaluateIn: (s: Gear) => ({
-        total: teamOf(s).total,
-        members: {},
-        attacks: {},
-        unmet: teamOf(s).unmet ? { HuTao: [0] } : {},
-      }),
+      evaluateIn,
+      playedIn: (s: Gear) =>
+        teamOf(s).played === false ? undefined : evaluateIn(s),
       shownIn: (_: Gear, ranked: TeamOptEvaluation) => ranked,
       timeIn: (s: Gear) => teamOf(s).time ?? 20,
     } as unknown as Parameters<typeof createBestSoFar>[0])
-    return teams.map((_, i) => {
+    return (i: number) => {
       state.weaponIds = { HuTao: `${i}` }
       return best()
-    })
+    }
+  }
+  const runWith = (teams: Team[], equipped?: number) => {
+    const at = runOf(teams, equipped)
+    return teams.map((_, i) => at(i))
   }
 
   it('never falls, and leaves out teams below a minimum or outside their set rules', () => {
@@ -251,6 +299,14 @@ describe('the best team so far', () => {
         { total: 620 },
       ]).map((best) => best?.total)
     ).toEqual([undefined, 500, 500, 500, 620])
+  })
+
+  it('counts a team once it was played with its own builds', () => {
+    const teams: Team[] = [{ total: 500 }, { total: 700, played: false }]
+    const at = runOf(teams)
+    expect([at(0)?.total, at(1)?.total]).toEqual([500, 500])
+    teams[1].played = true
+    expect(at(1)?.total).toBe(700)
   })
 
   it('gains over the equipped team’s damage per second, whatever that team misses', () => {

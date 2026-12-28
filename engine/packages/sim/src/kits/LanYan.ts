@@ -230,7 +230,9 @@ export const kit = defineKit({
           // the one up)
           c.at(shieldDelay, (c2) => {
             s.shieldUntil = c2.now + shieldFrames
-            shieldMarker(c2, 0, shieldFrames, 'Swallow-Wisp Shield')
+            shieldMarker(c2, 0, shieldFrames, 'Swallow-Wisp Shield', {
+              element: s.absorbed,
+            })
           })
         })
         ctx.at(detectHitmark + leapFrames, () => {
@@ -315,7 +317,8 @@ export const kit = defineKit({
       ctx,
       0,
       s.shieldUntil - hit.t,
-      'Swallow-Wisp Shield (C2 restore)'
+      'Swallow-Wisp Shield (C2 restore)',
+      { element: s.absorbed }
     )
   },
   cooldownKey: (s: LanYanState, action) =>

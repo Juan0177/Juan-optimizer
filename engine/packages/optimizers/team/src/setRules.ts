@@ -48,6 +48,49 @@ export function meetsSetRules(
 }
 
 /**
+ * `meetsSetRules` for builds given as their pieces' sets, each a place in `setKeys` (-1: no piece),
+ * for a search that asks often (none: no rule)
+ */
+export function setRuleOf(
+  setKeys: readonly string[],
+  exclusion: ArtSetExclusion | undefined
+): ((sets: ArrayLike<number>) => boolean) | undefined {
+  if (!exclusion || !Object.values(exclusion).some((rule) => rule?.length))
+    return undefined
+  const may = setKeys.map((setKey) => {
+    const allowed = allowedSetCounts(exclusion, setKey)
+    return Array.from({ length: 6 }, (_, n) => allowed.includes(n))
+  })
+  const mayAlone = Array.from({ length: 6 }, (_, n) =>
+    allowedCounts(exclusion.rainbow).includes(n)
+  )
+  const noPairs = !!exclusion.twoTwo?.length
+  return (sets) => {
+    let alone = 0
+    let most = 0
+    let worn = 0
+    for (let i = 0; i < sets.length; i++) {
+      const set = sets[i]
+      if (set < 0) continue
+      worn++
+      let n = 1
+      let isFirst = true
+      for (let j = 0; j < sets.length; j++)
+        if (j !== i && sets[j] === set) {
+          n++
+          if (j < i) isFirst = false
+        }
+      if (!isFirst) continue
+      if (!may[set][n]) return false
+      if (n === 1) alone++
+      if (n > most) most = n
+    }
+    if (noPairs && worn === 5 && most < 4 && alone < 2) return false
+    return mayAlone[alone]
+  }
+}
+
+/**
  * Whether some build of `arts` (a piece in each slot they have pieces for) keeps to `exclusion`:
  * searched slot by slot, a branch dropped once a set can no longer reach a count it allows or more
  * pieces stay alone than "rainbow" allows; still undecided after `budget` steps, it counts as kept
@@ -90,19 +133,6 @@ export function setRulesReachable(
     return false
   }
   return search(0)
-}
-
-/** `exclusion` with every set of `arts` but `setKey` down to one piece: `setKey`'s 4 pieces in every build */
-export function withOnlySet(
-  exclusion: ArtSetExclusion,
-  setKey: string,
-  arts: readonly Pick<ICachedArtifact, 'setKey'>[]
-): ArtSetExclusion {
-  const only: ArtSetExclusion = { ...exclusion, rainbow: [2, 4] }
-  for (const art of arts)
-    if (art.setKey !== setKey)
-      only[art.setKey as keyof ArtSetExclusion] = [2, 4]
-  return only
 }
 
 /** The set a build has 4 or more pieces of */

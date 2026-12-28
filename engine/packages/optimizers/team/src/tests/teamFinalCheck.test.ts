@@ -18,6 +18,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { type OptimizeTeamRequest, optimizeTeam } from '../solve'
 import { clearTeamOptSolveMemo } from '../solveMemo'
 import { TeamOptRequirementsUnmet, type TeamOptResult } from '../solveTypes'
+import { checkFreeArtifacts } from '../teamFinalCheck'
+import { createTeamSetup } from '../teamSetup'
+import { createTeamSteps } from '../teamSteps'
 import { localSolve, optimizeAndCheck } from './teamOptCertificate'
 
 afterEach(clearTeamOptSolveMemo)
@@ -92,7 +95,8 @@ function setup(roster: [CharacterKey, WeaponKey][]) {
   return { request, database, config, add, pair }
 }
 
-it('rechecks free pieces after the last exchange', async () => {
+/** Three members after the same few goblets, each barred from some of them */
+function threeGoblets() {
   const roster: [CharacterKey, WeaponKey][] = [
     ['Anastasya', 'Silverdawn'],
     ['Fischl', 'SkywardHarp'],
@@ -133,25 +137,25 @@ it('rechecks free pieces after the last exchange', async () => {
       [initTeamOptAttack(['normal', '0'], [86, 63, 86][i])],
     ])
   )
-  const exchanges = new Set<number>()
+  return {
+    ids,
+    keys: roster.map(([key]) => key),
+    request: { ...request, teamOpt: { ...initTeamOpt(), attacks } },
+  }
+}
+
+it('hands the goblets out as the whole team needs them', async () => {
+  const { ids, keys, request } = threeGoblets()
   let published: TeamOptResult | undefined
   const result = await optimizeAndCheck({
     ...request,
-    teamOpt: { ...initTeamOpt(), attacks },
     builds: 2,
     skipRankings: true,
-    // (the rounds alone: the set swaps, or everyone's pieces chosen at once, would find it first)
-    setSwaps: false,
-    onStep: (step) => {
-      if (step.exchange) exchanges.add(step.round)
-    },
     onResult: (r) => {
       published = r
     },
   })
-  expect([...exchanges]).toEqual([2, 4])
-  expect(result?.rounds).toBe(4)
-  expect(roster.map(([key]) => published?.builds[key]?.goblet)).toEqual([
+  expect(keys.map((key) => published?.builds[key]?.goblet)).toEqual([
     ids[2],
     ids[1],
     ids[0],
@@ -160,6 +164,33 @@ it('rechecks free pieces after the last exchange', async () => {
   expect(result?.alternatives?.[0]?.after.total).toBeLessThan(
     result!.after.total
   )
+})
+
+it('takes a better piece nobody wears any more', async () => {
+  const { ids, keys, request } = threeGoblets()
+  const setup = createTeamSetup({ ...request, maxRounds: 4 })!
+  const { state } = setup
+  for (const [i, id] of [ids[2], ids[3], ids[0]].entries())
+    state.builds[keys[i]]!.goblet = id
+  const before = setup.settledIn(state)!.total
+  const limited = await checkFreeArtifacts(
+    setup,
+    createTeamSteps(setup, {
+      ...request,
+      maxRounds: 4,
+      isCancelled: () => false,
+      onStep: undefined,
+    }),
+    request.teamOpt,
+    () => false
+  )
+  expect(limited).toBe(false)
+  expect(keys.map((key) => state.builds[key]?.goblet)).toEqual([
+    ids[2],
+    ids[1],
+    ids[0],
+  ])
+  expect(setup.settledIn(state)!.total).toBeGreaterThan(before)
 })
 
 it('keeps a feasible upgrade when higher scoring pieces miss the CRIT Rate minimum', async () => {
@@ -266,6 +297,39 @@ it('uses each candidate’s own play and leaves a scored starting build alone', 
   expect(result?.attacks?.Anastasya?.[0].hits).toBe(2)
   const replay = await optimizeTeam({ ...job, maxRounds: 0, from: result })
   expect(result?.after).toEqual(replay?.after)
+})
+
+it('shows no more damage on the way than it ends with', async () => {
+  const { request, add } = setup([['Fischl', 'SkywardHarp']])
+  for (const slot of allArtifactSlotKeys) add(slot, { critDMG_: 14 }, 'Fischl')
+  // (the best flower in the rotation as it is, with half the hits in its own)
+  const told = add('flower', { critDMG_: 38.9 })
+  const better = add('flower', { critDMG_: 21 })
+  const attack = initTeamOptAttack(['normal', '0'], 1)
+  const rotation: NonNullable<OptimizeTeamRequest['rotationForWeapons']> = (
+    _,
+    state
+  ) => ({
+    attacks: {
+      Fischl: [
+        { ...attack, hits: state?.builds.Fischl?.flower === told ? 1 : 2 },
+      ],
+    },
+  })
+  rotation.playKey = (_, state) => JSON.stringify(state?.builds.Fischl)
+  const shown = new Set<number>()
+  const result = await optimizeTeam({
+    ...request,
+    teamOpt: { ...initTeamOpt(), attacks: { Fischl: [attack] } },
+    rotationForWeapons: rotation,
+    skipRankings: true,
+    onStep: ({ best }) => {
+      if (best) shown.add(best.total)
+    },
+  })
+  expect(result?.builds.Fischl?.flower).toBe(better)
+  expect(shown.size).toBeGreaterThan(1)
+  expect(Math.max(...shown)).toBeCloseTo(result!.after.total, 6)
 })
 
 it('takes successive free improvements and respects exclusions', async () => {
@@ -408,6 +472,36 @@ it('plays only the best few pieces near the bar whose own play differs, and says
   expect([...played].sort()).toEqual(near.slice(0, 7).sort())
   expect(steps.length).toBeGreaterThan(0)
   expect(new Set(steps)).toEqual(new Set(['Fischl']))
+})
+
+it('plays a piece told to lose only where a single play may jump by as much', async () => {
+  const playedWith = async (samples: number) => {
+    const { request, add } = setup([['Fischl', 'SkywardHarp']])
+    for (const slot of allArtifactSlotKeys)
+      add(slot, { critDMG_: 38.9 }, 'Fischl')
+    const near = add('flower', { critDMG_: 37 })
+    const attack = initTeamOptAttack(['normal', '0'], 1)
+    let plays = 0
+    const rotation: NonNullable<OptimizeTeamRequest['rotationForWeapons']> = (
+      _,
+      state
+    ) => {
+      if (state?.builds.Fischl?.flower === near) plays++
+      return { attacks: { Fischl: [attack] }, samples }
+    }
+    rotation.playKey = (_, state) => JSON.stringify(state?.builds.Fischl)
+    await optimizeTeam({
+      ...request,
+      solve: async () => undefined,
+      teamOpt: { ...initTeamOpt(), attacks: { Fischl: [attack] } },
+      rotationForWeapons: rotation,
+      skipRankings: true,
+    })
+    return plays
+  }
+  expect(await playedWith(1)).toBeGreaterThan(0)
+  // (the average of many with random hits does what it is told to)
+  expect(await playedWith(32)).toBe(0)
 })
 
 const minimum = (path: string[], value: number) => ({

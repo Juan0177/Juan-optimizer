@@ -1,7 +1,3 @@
-import {
-  type RotationTemplate,
-  templatesForTeam,
-} from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { giTokens } from '@genshin-optimizer/gi/theme'
@@ -9,7 +5,7 @@ import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import SyncAltRoundedIcon from '@mui/icons-material/SyncAltRounded'
 import { alpha, Box, ButtonBase, Tooltip, Typography } from '@mui/material'
-import { type ReactNode, useCallback, useMemo } from 'react'
+import { type ReactNode, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberAvatar } from './MemberAvatar'
 import {
@@ -21,7 +17,6 @@ import {
   spotlightSx,
   trackPointer,
 } from './motion'
-import { TemplateCards } from './RotationTemplates'
 import { focusSx, hairline, quickSx, tokens, type } from './ui'
 import { GCSIM_BLUE, GcsimMark } from './WriterToolbar'
 
@@ -47,16 +42,14 @@ const PREVIEW_HEIGHT = { xs: 92, sm: 112 }
  * The rotation before it has anything in it: the ways to start, each a tile with a small picture
  * of what it gives (rotations found and ranked; a written line of the team's actions; the members'
  * attack rows). Finding one opens the search (`search` draws its tile, given what opens it), writing
- * opens the writer, and adding attacks shows the members' attack lists (remembered). Under them, the
- * built-in templates for the team's main DPS (one opens in the writer). `onGcsim`: the writer,
- * importing a gcsim config. `copy`: the other tab's rotation, when it has one. `footer`: Import.
+ * opens the writer, and adding attacks shows the members' attack lists (remembered). `onGcsim`: the
+ * writer, importing a gcsim config. `copy`: the other tab's rotation, when it has one. `footer`:
+ * Import.
  */
 export function TeamOptimizeStart({
   members,
   search,
   onWrite,
-  onTemplate,
-  onStarter,
   onManual,
   onGcsim,
   copy,
@@ -66,8 +59,6 @@ export function TeamOptimizeStart({
   members: CharacterKey[]
   search?: (tile: (open: () => void) => ReactNode) => ReactNode
   onWrite: () => void
-  onTemplate: (template: RotationTemplate) => void
-  onStarter: () => void
   onManual: () => void
   onGcsim?: () => void
   /** The other tab's rotation, copied here */
@@ -76,7 +67,6 @@ export function TeamOptimizeStart({
   disabled?: boolean
 }) {
   const { t } = useTranslation('page_team')
-  const templates = useMemo(() => templatesForTeam(members), [members])
   return (
     <Box
       sx={{
@@ -100,19 +90,7 @@ export function TeamOptimizeStart({
         }}
       >
         {search?.((open) => (
-          <Tile
-            wide
-            delay={0}
-            label={t('teamOpt.start.search', 'Find the best rotation')}
-            note={t(
-              'teamOpt.start.searchNote',
-              'Pick your main DPS. It plays thousands of rotations and finds builds for the best ones.'
-            )}
-            onClick={open}
-            disabled={disabled}
-          >
-            <RankedRotations members={members} />
-          </Tile>
+          <SearchTile members={members} onClick={open} disabled={disabled} />
         ))}
         <Tile
           delay={search ? 50 : 0}
@@ -141,16 +119,36 @@ export function TeamOptimizeStart({
       </Box>
       {copy && <CopyStrip {...copy} disabled={disabled} />}
       {onGcsim && <GcsimStrip onClick={onGcsim} disabled={disabled} />}
-      {!disabled && (
-        <TemplateCards
-          templates={templates}
-          team={members}
-          onPick={onTemplate}
-          onStarter={onStarter}
-        />
-      )}
       {footer && <Box sx={{ mt: 2 }}>{footer}</Box>}
     </Box>
+  )
+}
+
+/** "Find the best rotation": opens the rotation search (here, and in the writer with nothing in it) */
+export function SearchTile({
+  members,
+  onClick,
+  disabled,
+}: {
+  members: CharacterKey[]
+  onClick: () => void
+  disabled?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <Tile
+      wide
+      delay={0}
+      label={t('teamOpt.start.search', 'Find the best rotation')}
+      note={t(
+        'teamOpt.start.searchNote',
+        'Pick your main DPS. It plays thousands of rotations and finds builds for the best ones.'
+      )}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      <RankedRotations members={members} />
+    </Tile>
   )
 }
 

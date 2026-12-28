@@ -1,5 +1,4 @@
 import { kqmMemberConstellation } from '@genshin-optimizer/engine/optimizers/kqm'
-import type { RotationTemplate } from '@genshin-optimizer/engine/sim'
 import {
   mainPart,
   mainPartSuggestions,
@@ -28,7 +27,6 @@ import {
 } from './kqmVersions'
 import { memberNamesOf } from './memberNames'
 import { kqmRotationId, writtenRotationOf } from './rotationStore'
-import { templateText } from './rotationText'
 
 /** Maximum total characters allowed in the batch combinations pool (original + flex) */
 export const MAX_COMBO_POOL = 8
@@ -423,30 +421,20 @@ export function swapsForCombo(
   return swaps
 }
 
-export interface ComboRotationPreview {
+/** A rotation and its first rotation, as they are written */
+export interface ComboRotation {
   text: string
   opener: string
-  /** Whether the auto-filled rotation came from swapping the original or an exact template */
-  source: 'swapped' | 'template'
-  template?: RotationTemplate
-  /** Exact 4-member templates available as 1-click choices for this combination */
-  exactTemplates: RotationTemplate[]
-  /** The smart-swapped version of the original rotation (for switching back from a template) */
-  swapped: { text: string; opener: string }
 }
 
 /**
- * Computes the smart auto-filled rotation for a generated combination:
- * - Preserves the original rotation (swapping only replaced slots with `partOverrides` /
- *   `supportPart` / `mainPart`) when the original main DPS remains in the team.
- * - Prefers an exact matching template when the original main DPS was swapped out (unless the user
- *   explicitly customized the incoming main DPS's part) or when the original has no rotation yet.
- * - Always exposes any exact templates for 1-click switching.
+ * A combination's rotation, from the original's: each one swapped in plays its steps
+ * (`partOverrides`) where the one it replaces did, the original main DPS's replacement its own main
+ * part unless its steps were written by hand (`userEditedParts`)
  */
 export function comboAutoRotation(
   database: ArtCharDatabase,
   rootId: string,
-  rootMembers: readonly CharacterKey[],
   swaps: readonly VersionSwap[],
   names: { i18n: i18n; gender: GenderKey },
   {
@@ -458,57 +446,11 @@ export function comboAutoRotation(
     userEditedParts?: ReadonlySet<CharacterKey>
     mainDps?: CharacterKey
   } = {}
-): ComboRotationPreview {
-  const teamMembers = rootMembers.map(
-    (k) => swaps.find((s) => s.from === k)?.to ?? k
-  )
-  const memberNames = memberNamesOf(
-    teamMembers.map((characterKey) => ({ characterKey })),
-    names.i18n,
-    names.gender
-  )
-  const mainSwap = mainDps ? swaps.find((s) => s.from === mainDps) : undefined
-  const effectiveOverrides: Partial<Record<CharacterKey, string>> = {
-    ...partOverrides,
-  }
-  // When an added character replaces the main DPS and the user hasn't explicitly edited its part,
-  // let `versionRotation` use `mainPart(to)` instead of its default support part.
-  if (mainSwap && !userEditedParts.has(mainSwap.to))
-    delete effectiveOverrides[mainSwap.to]
-  const swapped = versionRotation(
-    database,
-    rootId,
-    swaps,
-    names,
-    effectiveOverrides
-  )
-  const exactTemplates = templatesForTeam(teamMembers).filter(
-    (tm) =>
-      tm.members.length === teamMembers.length &&
-      tm.members.every((m) => teamMembers.includes(m))
-  )
-  const shouldPreferTemplate =
-    exactTemplates.length > 0 &&
-    (!swapped.text.trim() || (!!mainSwap && !userEditedParts.has(mainSwap.to)))
-
-  if (shouldPreferTemplate) {
-    const tm = exactTemplates[0]
-    return {
-      text: templateText(tm.text, memberNames),
-      opener: tm.opener ? templateText(tm.opener, memberNames) : '',
-      source: 'template',
-      template: tm,
-      exactTemplates,
-      swapped,
-    }
-  }
-  return {
-    text: swapped.text,
-    opener: swapped.opener,
-    source: 'swapped',
-    exactTemplates,
-    swapped,
-  }
+): ComboRotation {
+  const mainSwap = swaps.find((s) => s.from === mainDps)
+  const parts = { ...partOverrides }
+  if (mainSwap && !userEditedParts.has(mainSwap.to)) delete parts[mainSwap.to]
+  return versionRotation(database, rootId, swaps, names, parts)
 }
 
 /** Helper to default part for a newly added character in the combinations pool */

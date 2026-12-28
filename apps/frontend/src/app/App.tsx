@@ -58,6 +58,7 @@ import { PagesAhead } from './PagesAhead'
 import { SaveErrorNotice } from './SaveErrorNotice'
 import Snow from './Snow'
 import { UpdateBanner } from './UpdateBanner'
+import { useMainPhaseEnemies } from './useMainPhaseEnemies'
 import { useRemoteSaves } from './useRemoteSaves'
 import { whenIdle } from './whenIdle'
 
@@ -326,6 +327,7 @@ function App() {
       console.error('Could not save migrated rotations', error)
     })
   }, [database, databases])
+  useMainPhaseEnemies(database)
   const dbContextObj = useMemo(
     () => ({ databases, setDatabases, database, setDatabase }),
     [databases, setDatabases, database, setDatabase]

@@ -6,8 +6,10 @@ export * from './changelog'
 export * from './character'
 export * from './conditional'
 export * from './database'
+export * from './enemy/betaFightText'
 export * from './enemy/EnemyEditor'
 export * from './enemy/EnemySummary'
+export * from './enemy/fightTime'
 export * from './enemy/StygianPreset'
 export {
   ARTIFACT_CARD_HEIGHT,

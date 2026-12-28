@@ -24,6 +24,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react'
 import { useState } from 'react'
@@ -73,7 +74,13 @@ const gear: EnergyGear = {
 }
 const theme = createTheme({ palette: { mode: 'dark' } })
 /** The calculator in its drawer, over a run window, as Team optimize opens it */
-function InDrawer({ written = false }: { written?: boolean }) {
+function InDrawer({
+  written = false,
+  onClose,
+}: {
+  written?: boolean
+  onClose?: () => void
+}) {
   const [settings, setSettings] = useState<TeamOptEnergyCalculator>(() => {
     const settings = defaultEnergyCalculator(
       keys,
@@ -108,6 +115,7 @@ function InDrawer({ written = false }: { written?: boolean }) {
       <Drawer
         anchor="right"
         open
+        onClose={onClose}
         sx={(t) => ({ zIndex: calculatorDrawerZ(t) })}
         data-testid="drawer"
       >
@@ -548,5 +556,32 @@ describe('the ER calculator in its drawer', () => {
         before
       )
     })
+  })
+
+  it('opens “How it works” over the drawer, and closing it leaves the calculator open', async () => {
+    const onClose = vi.fn()
+    render(<InDrawer onClose={onClose} />)
+    const drawer = screen.getByTestId('drawer')
+    const title = 'How Energy is calculated'
+    const ways: ((dialog: HTMLElement) => void)[] = [
+      (dialog) =>
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Close' })),
+      (dialog) => fireEvent.keyDown(dialog, { key: 'Escape' }),
+      (dialog) => {
+        const around = dialog.querySelector('.MuiDialog-container')!
+        fireEvent.mouseDown(around)
+        fireEvent.click(around)
+      },
+    ]
+    for (const close of ways) {
+      fireEvent.click(within(drawer).getByText('How it works'))
+      const dialog = screen
+        .getByText(title)
+        .closest<HTMLElement>('.MuiDialog-root')!
+      expect(zIndex(dialog)).toBeGreaterThan(zIndex(drawer))
+      close(dialog)
+      await waitFor(() => expect(screen.queryByText(title)).toBeNull())
+    }
+    expect(onClose).not.toHaveBeenCalled()
   })
 })

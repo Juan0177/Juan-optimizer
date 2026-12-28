@@ -1,11 +1,6 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import { CardThemed, ModalWrapper } from '@genshin-optimizer/common/ui'
-import {
-  GCSIM_ROSTER,
-  type RotationMember,
-  type RotationTimingSettings,
-  rotationToGcsim,
-} from '@genshin-optimizer/engine/sim'
+import { GCSIM_ROSTER, rotationToGcsim } from '@genshin-optimizer/engine/sim'
 import {
   tabEnemy,
   tabEnemyFreezeImmune,
@@ -59,18 +54,6 @@ import {
   gcsimTeamText,
 } from './gcsimConfig'
 
-/** A rotation to export with the builds: the writer's, as it is now */
-export interface GcsimRotation {
-  text: string
-  /** Its first rotation ("First rotation only"), when written */
-  opener?: string
-  names: RotationMember[]
-  /** Its timing (the swap from ping) */
-  timing?: RotationTimingSettings
-  /** The KQM tab's (its own enemy) */
-  kqm?: boolean
-}
-
 /** What the export takes in besides the builds (the last choice, for the next one) */
 let lastWithSettings = true
 let lastWithRotation = true
@@ -78,20 +61,18 @@ let lastWithRotation = true
 /**
  * The team's members (or `teamCharIds` alone) as a gcsim config: each on the build it uses, or
  * another of its builds picked here; the tab's enemy and settings, which gcsim needs to run; and
- * its rotation as gcsim's actions (`rotation`, else the one saved for Team optimize, else KQM's)
+ * its rotation as gcsim's actions (the one saved for Team optimize, else KQM's)
  */
 export function GcsimDialog({
   open,
   onClose,
   teamId,
   teamCharIds,
-  rotation,
 }: {
   open: boolean
   onClose: () => void
   teamId: string
   teamCharIds?: string[]
-  rotation?: GcsimRotation
 }) {
   const { t } = useTranslation('page_team')
   if (!open) return null
@@ -107,7 +88,6 @@ export function GcsimDialog({
         onClose={onClose}
         teamId={teamId}
         teamCharIds={teamCharIds}
-        rotation={rotation}
       />
     </ModalWrapper>
   )
@@ -117,12 +97,10 @@ function GcsimContent({
   onClose,
   teamId,
   teamCharIds,
-  rotation,
 }: {
   onClose: () => void
   teamId: string
   teamCharIds?: string[]
-  rotation?: GcsimRotation
 }) {
   const { t, i18n } = useTranslation(['page_team', 'page_character'])
   const database = useDatabase()
@@ -168,12 +146,11 @@ function GcsimContent({
   })
   const written = useMemo(() => {
     if (single) return undefined
-    if (rotation) return rotation
     const saved = teamRunRotation(database, gender, i18n, teamId)
     if (saved) return saved
     const kqm = kqmRunRotation(database, gender, i18n, teamId)
     return kqm.text.trim() ? { ...kqm, kqm: true } : undefined
-  }, [single, rotation, database, gender, i18n, teamId])
+  }, [single, database, gender, i18n, teamId])
   const kqm = !!(written && 'kqm' in written && written.kqm)
   const actions = useMemo(
     () =>

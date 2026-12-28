@@ -140,6 +140,45 @@
     },
     "entries": [
       {
+        "date": "2026-12-28",
+        "title": "Update to Stellar Optimizer 1.130.0",
+        "summary": "Team optimize chooses everyone's weapons, sets and artifacts together, Search rotations sits beside Write rotation, and the two new Stygian Onslaught bosses of the 7.4 beta arrive.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Stygian Onslaught** of the 7.4 beta: the fights of the **Primo Geovishap** (the Geovishap from its scales, Grand Accord, Primordial Showers into a shield) and of the **Immortal Construct** (Lifeflare layers, heals, finishers) are simulated. The enemy box sets how the team plays them.",
+              "The **Improve** tab offers **Team DPS** as its target, and a member's menu in **Team optimize** opens it with **Improve artifacts**."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Team optimize** chooses all members' weapons, sets and artifacts together instead of one at a time: a weapon no longer stays with the wrong member. On 278 saved teams, 55 are better (up to 18%) and none lower, with less computing.",
+              "**Search rotations** sits beside **Write rotation** and in the rotation window; the window is simpler, without rotation templates.",
+              "A boss with modelled mechanics shows all its phases (RES in each phase): DPS and builds are always at its main phase, while the time to defeat it goes through every phase.",
+              "**Team optimize**'s progress line follows the work and never stands still; long runs play their rotation about a fifth less often."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Artifacts are always graded for the team's damage, whatever a member's own target.",
+              "The DPS shown during a run is only that of teams played with their own builds, so it no longer goes past the final result.",
+              "The Energy Recharge calculator's **How it works** opens in front of the calculator, and the **Improve** tab opens at its top."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The **First rotations** button stays in the new rotation window's toolbar, and **Keep teammates' gear** stays in the new variant window.",
+              "The new bosses' percentages use the site's decimal separator, as everywhere else.",
+              "63 texts translated into Italian (Primo Geovishap and Immortal Construct, Improve for your team, RES by phase, Search rotations)."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-27",
         "title": "Stygian Onslaught: Energy Recharge corrected",
         "summary": "Stygian Onslaught’s bosses drop no particles: the search for three teams now takes it into account.",

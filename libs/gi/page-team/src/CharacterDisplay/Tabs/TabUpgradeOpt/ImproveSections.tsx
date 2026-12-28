@@ -16,6 +16,10 @@ import {
   allArtifactSlotKeys,
   allSubstatKeys,
 } from '@genshin-optimizer/gi/consts'
+import {
+  teamRotationScope,
+  teamRotationTargets,
+} from '@genshin-optimizer/gi/db'
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { SlotIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
@@ -28,6 +32,7 @@ import {
   RangeFilterRow,
   ReactionToggle,
   resolveInfo,
+  showUndoToast,
   statLabel,
 } from '@genshin-optimizer/gi/ui'
 import type { Info } from '@genshin-optimizer/gi/wr'
@@ -47,13 +52,18 @@ import { useCallback, useContext } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { uniqueName } from '../../../buildNames'
-import { numSx, Panel } from '../../../TeamOptimize/ui'
+import { numSx, Panel, tokens } from '../../../TeamOptimize/ui'
+import { useRotationTarget } from '../../RotationTarget'
 import OptimizationTargetSelector from '../TabOptimize/Components/OptimizationTargetSelector'
 import {
   countOf,
   SettingsCard,
   SwitchRow,
 } from '../TabOptimize/Components/SettingsCard'
+import {
+  AdviceButton,
+  TeamOptimizeAdviceLine,
+} from '../TabOptimize/Components/TeamOptimizeAdvice'
 import { tcRollCapacity, tcRollsUsed } from '../TabTheorycraft/tcRolls'
 
 /**
@@ -68,33 +78,76 @@ export function ImproveToolbar({
   setTarget: (target: string[]) => void
 }) {
   return (
-    <Panel
-      sx={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: 1,
-        p: 1,
-      }}
-    >
-      <Box sx={{ flex: '1 1 320px', minWidth: 0, display: 'flex' }}>
-        <OptimizationTargetSelector
-          optimizationTarget={optimizationTarget}
-          setTarget={setTarget}
-          // the first step: the main action until a target is picked
-          buttonProps={{
-            sx: { flexGrow: 1, ...(optimizationTarget ? {} : giCtaSx) },
-          }}
-          targetSelectorModalProps={{
-            excludeSections: ['character', 'bonusStats', 'teamBuff'],
-            rotationTargets: true,
-          }}
-        />
+    <Panel sx={{ p: { xs: 0, sm: 0 }, overflow: 'hidden' }}>
+      <ForTheTeam optimizationTarget={optimizationTarget} />
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 1,
+          p: tokens.pad,
+        }}
+      >
+        <Box sx={{ flex: '1 1 320px', minWidth: 0, display: 'flex' }}>
+          <OptimizationTargetSelector
+            optimizationTarget={optimizationTarget}
+            setTarget={setTarget}
+            // the first step: the main action until a target is picked
+            buttonProps={{
+              sx: { flexGrow: 1, ...(optimizationTarget ? {} : giCtaSx) },
+            }}
+            targetSelectorModalProps={{
+              excludeSections: ['character', 'bonusStats', 'teamBuff'],
+              rotationTargets: true,
+            }}
+          />
+        </Box>
+        <HitModeToggle size="small" />
+        <ReactionToggle size="small" />
+        <TheorycraftButton />
       </Box>
-      <HitModeToggle size="small" />
-      <ReactionToggle size="small" />
-      <TheorycraftButton />
     </Panel>
+  )
+}
+
+/** Another target than the team's rotation, where it has one: the page can count all of it instead */
+function ForTheTeam({ optimizationTarget }: { optimizationTarget?: string[] }) {
+  const { t } = useTranslation('page_character_optimize')
+  const database = useDatabase()
+  const {
+    teamChar: { optConfigId },
+  } = useContext(TeamCharacterContext)
+  const rotation = useRotationTarget()
+  if (!rotation?.hasRotation || teamRotationScope(optimizationTarget))
+    return null
+  const setTarget = (optimizationTarget: string[] | undefined) =>
+    database.optConfigs.set(optConfigId, { optimizationTarget })
+  return (
+    <TeamOptimizeAdviceLine
+      more={t(
+        'improve.forTeamMore',
+        'Team DPS counts every hit of the rotation, with each buff on time.'
+      )}
+      action={
+        <AdviceButton
+          onClick={() => {
+            setTarget([...teamRotationTargets.team])
+            showUndoToast({
+              message: t(
+                'improve.forTeamDone',
+                'Team DPS is now the optimization target'
+              ),
+              undo: () => setTarget(optimizationTarget),
+            })
+          }}
+        >
+          {t('improve.forTeamUse', 'Use Team DPS')}
+        </AdviceButton>
+      }
+    >
+      {t('improve.forTeam', 'Improve for your team')}
+    </TeamOptimizeAdviceLine>
   )
 }
 

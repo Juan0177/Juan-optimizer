@@ -20,6 +20,8 @@ const words = [
   ...beta.characters,
   ...beta.weapons,
   ...beta.artifactSets,
+  ...(beta.stygianSeasons ?? []).map(String),
+  ...(beta.stygianBosses ?? []).map(String),
   ...beta.leakNames,
 ]
 // keys as whole words (a key inside a longer identifier counts too: "char_Danica_gen")

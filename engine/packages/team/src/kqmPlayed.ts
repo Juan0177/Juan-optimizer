@@ -31,6 +31,8 @@ export interface KqmPlayed {
   energyRotationTime?: number
   /** What each rotation waits for to be ready, seconds */
   stalls?: RotationWait[]
+  /** As many plays as this, each as likely, it is the average of (random hits, resets) */
+  samples?: number
   /**
    * What it asked of the gear worn (`playsAs`): with gear that answers the same and the same
    * candidates, conditionals and constellations, this is the play too (unless it `readsStats`)

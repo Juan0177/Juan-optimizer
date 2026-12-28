@@ -3,6 +3,7 @@ import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import type { SearchProblem } from './searchProblem'
 
 export const SLOTS = allArtifactSlotKeys.length
+export const allSlots = Array.from({ length: SLOTS }, (_, s) => s)
 
 /** The set bonuses a build aims for: `n` pieces of set `a` (4, or 2), and 2 of set `b` (-1: no set) */
 export interface SetPlan {
@@ -16,6 +17,8 @@ export const NO_SETS: SetPlan = { a: -1, n: 0, b: -1 }
 export interface Layout {
   a: readonly number[]
   b: readonly number[]
+  /** What each slot holds: any piece (0), one of the first set (1) or of the second (2) */
+  kinds: readonly number[]
   /**
    * Whether a piece of `set` in the free slot `s` makes the build one of another layout too (the
    * first slots with a set's pieces are its own)
@@ -25,11 +28,11 @@ export interface Layout {
 const layout = (a: readonly number[], b: readonly number[] = []): Layout => ({
   a,
   b,
+  kinds: allSlots.map((s) => (a.includes(s) ? 1 : b.includes(s) ? 2 : 0)),
   takes: (plan, set, s) =>
     (set === plan.a && s < a[a.length - 1]) ||
     (set === plan.b && s < b[b.length - 1]),
 })
-export const allSlots = Array.from({ length: SLOTS }, (_, s) => s)
 const pairsOf = (from: readonly number[]) =>
   from.flatMap((x, i) => from.slice(i + 1).map((y) => [x, y]))
 /** Each pair of slots 2 pieces of a set can be in, and for each the pairs that leave them free */

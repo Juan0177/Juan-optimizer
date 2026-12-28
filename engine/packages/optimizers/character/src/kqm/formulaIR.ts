@@ -70,6 +70,22 @@ export function kqmFormulaIR(formulas: OptNode[]): KqmFormulaIR {
   }
 }
 
+/** `graph` for stats in another order: `placeOf` a stat in `columns`, which has all it reads */
+export function graphReading(
+  graph: KqmFormulaIR,
+  columns: string[],
+  placeOf: (column: string) => number
+): KqmFormulaIR {
+  const args = graph.args.slice()
+  const read = operations.indexOf('read')
+  for (const [step, op] of graph.ops.entries())
+    if (op === read) {
+      const at = graph.starts[step]
+      args[at] = placeOf(graph.columns[args[at]])
+    }
+  return { ...graph, args, columns }
+}
+
 /** By a tape's operation: ours (-1: a constant, which is no instruction here) */
 const ofTape = tapeOperations.map((op) =>
   op === 'const' ? -1 : operations.indexOf(op)

@@ -1,7 +1,15 @@
 import { giTokens } from '@genshin-optimizer/gi/theme'
+import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import HelpOutlineRoundedIcon from '@mui/icons-material/HelpOutlineRounded'
 import type { Theme } from '@mui/material'
-import { alpha, Box, ButtonBase, IconButton, Tooltip } from '@mui/material'
+import {
+  alpha,
+  Box,
+  Button,
+  ButtonBase,
+  IconButton,
+  Tooltip,
+} from '@mui/material'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import gcsimIcon from '../CharacterDisplay/Tabs/TabTheorycraft/gcsim.png'
@@ -30,7 +38,7 @@ export function GcsimMark({ size = 20 }: { size?: number }) {
 
 /**
  * Buttons side by side as one control: one outline, a hairline between them, the same height,
- * type and hover (other components' buttons too: Burst scenarios, Search rotations)
+ * type and hover (plain ones too: "Copy from…")
  */
 const groupSx = (theme: Theme) => ({
   display: 'inline-flex',
@@ -80,6 +88,14 @@ const groupSx = (theme: Theme) => ({
     '&:hover': { bgcolor: alpha(GCSIM_BLUE, 0.22), color: '#dbe9fd' },
     '&[aria-pressed="true"]': { bgcolor: alpha(GCSIM_BLUE, 0.26) },
   },
+  // (phones: under one another, side by side their labels are cut)
+  [theme.breakpoints.down('sm')]: {
+    flexDirection: 'column',
+    width: '100%',
+    height: 'auto',
+    '& > * + *': { borderLeft: 0, borderTop: `1px solid ${tokens.hairline}` },
+    '& .MuiButtonBase-root': { width: '100%', height: 32 },
+  },
 })
 
 /** A group of the writer's buttons */
@@ -94,6 +110,73 @@ export function ToolbarGroup({
     <Box role="group" aria-label={label} sx={groupSx}>
       {children}
     </Box>
+  )
+}
+
+/** Opens a rotation search: in gold, so it is found beside the plain buttons around it */
+export function RotationSearchButton({
+  onClick,
+  disabled,
+  sx,
+}: {
+  onClick: () => void
+  disabled?: boolean
+  /** Its size, where its neighbours' is another */
+  sx?: object
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <Tooltip
+      arrow
+      placement="top"
+      title={
+        <Box component="span" sx={{ display: 'block' }}>
+          <Box component="strong" sx={{ display: 'block' }}>
+            {t('teamOpt.search.findBest', 'Find the best rotation')}
+          </Box>
+          {t(
+            'teamOpt.search.findBestExact',
+            'Pick your main DPS: it plays thousands of rotations for the team, yours included, works out how each good one begins, and lists the best with builds of their own and their exact DPS.'
+          )}
+        </Box>
+      }
+    >
+      <span>
+        <Button
+          size="small"
+          variant="outlined"
+          color="inherit"
+          startIcon={<AutoFixHighIcon />}
+          aria-haspopup="dialog"
+          onClick={onClick}
+          disabled={disabled}
+          sx={{
+            height: 30,
+            px: 1.25,
+            fontSize: 13,
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+            color: 'text.primary',
+            borderColor: alpha(giTokens.gold, 0.45),
+            bgcolor: alpha(giTokens.gold, 0.1),
+            ...quickSx,
+            ...focusSx,
+            '&:hover': {
+              borderColor: alpha(giTokens.gold, 0.75),
+              bgcolor: alpha(giTokens.gold, 0.16),
+            },
+            '& .MuiButton-startIcon': { mr: 0.625 },
+            '& .MuiButton-startIcon svg': {
+              fontSize: 16,
+              color: giTokens.gold,
+            },
+            ...sx,
+          }}
+        >
+          {t('teamOpt.search.rotations', 'Search rotations')}
+        </Button>
+      </span>
+    </Tooltip>
   )
 }
 
@@ -118,32 +201,6 @@ export function GcsimImportButton({
       >
         <GcsimMark size={20} />
         {t('teamOpt.gcsim.button', 'Import from gcsim')}
-      </ButtonBase>
-    </span>
-  )
-}
-
-/** Export to gcsim: the rotation as gcsim's actions, with the team's builds; gcsim's blue too */
-export function GcsimExportButton({
-  onClick,
-  open,
-}: {
-  onClick: () => void
-  /** Its window is open */
-  open?: boolean
-}) {
-  const { t } = useTranslation('page_team')
-  return (
-    <span>
-      <ButtonBase
-        className="gcsim-import"
-        aria-haspopup="dialog"
-        aria-pressed={!!open}
-        onClick={onClick}
-        sx={focusSx}
-      >
-        <GcsimMark size={20} />
-        {t('teamOpt.gcsim.exportButton', 'Export to gcsim')}
       </ButtonBase>
     </span>
   )

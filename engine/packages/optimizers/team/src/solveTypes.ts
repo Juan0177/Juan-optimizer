@@ -13,7 +13,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import type { OptNode } from '@genshin-optimizer/gi/wr'
 import type { TeamOptPoolCauses } from './poolCauses'
-import type { TeamOptRunRotation } from './runTeam'
+import type { TeamOptRunRotation } from './runRotation'
 
 /** What the optimizer of one member is given: the rest of the team is fixed */
 export interface TeamOptSolveInput {
@@ -92,14 +92,15 @@ export interface TeamOptTurn {
    * requirement the weapon gives it
    */
   energyFor?: CharacterKey
-  /** Settling the team on drafts (`teamOptDrafts`), before the rounds */
-  draft?: boolean
+  /**
+   * Choosing everyone's gear together (`createTeamAuction`), before each build is checked: how far
+   * that is (0 to 1), and what the rest of the step is taken to add
+   */
+  together?: { progress: number; covers: number }
   /** Trying exchanges with the other members (see `optimizeTeam`) */
   exchange?: boolean
   /** Taking the pieces its set rules or minimums need from the other members */
   repair?: boolean
-  /** Checking whether trading 4-piece sets between members improves the team (Full search) */
-  setSwap?: boolean
   /** Checking the member's free pieces one slot at a time, once the rounds are done */
   finalCheck?: boolean
   /** Finding the next best team builds (`TeamOpt.topN`), once the best one is found */

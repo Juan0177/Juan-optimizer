@@ -135,6 +135,9 @@ export function writtenTeamReplay({
       rotationTime: Math.round(exactTime * 10) / 10,
       exactTime,
       stalls,
+      samples: sim.samples
+        ? 1 / sim.samples.reduce((sum, s) => sum + s.probability ** 2, 0)
+        : 1,
       fieldTime: Object.fromEntries(
         own.members.map((k) => [k, (field.get(k) ?? 0) / 60 / rotations])
       ),

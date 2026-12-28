@@ -24,7 +24,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { expect } from 'vitest'
-import { teamOptRotationForRun } from '../runTeam'
+import { teamOptRotationForRun } from '../runRotation'
 
 export const members: CharacterKey[] = ['Flins', 'Ineffa', 'Aino', 'Sucrose']
 const weapons = {

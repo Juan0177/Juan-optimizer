@@ -60,7 +60,7 @@ function huTao({ assuming = false } = {}) {
 }
 
 describe('the substats that count for a member', () => {
-  it('are none without a target or a rotation, then those of the target, then of the rotation', async () => {
+  it('are none without a target or a rotation, those of a target alone, and of the rotation where there is one', async () => {
     const { shown, change, target, play } = huTao()
     expect(shown()).toBeNull()
 
@@ -69,14 +69,12 @@ describe('the substats that count for a member', () => {
     expect(own.after?.keys).toEqual(expect.arrayContaining(['atk_', ...crit]))
 
     // (what was known stays until the next is)
-    const team = await change(() => {
-      target(undefined)
-      play(burst)
-    })
+    const team = await change(() => play(burst))
     expect(team.before).toBe(own.after)
     expect(team.after?.by).toBe('team')
 
-    expect((await change(() => play({}))).after).toBeNull()
+    expect((await change(() => play({}))).after?.by).toBe('target')
+    expect((await change(() => target(undefined))).after).toBeNull()
   })
 
   it('are those of the rotation its pages assume for a team without one', async () => {
@@ -89,8 +87,11 @@ describe('the substats that count for a member', () => {
     expect(assumed.after?.keys).toEqual(expect.arrayContaining(crit))
   })
 
-  it('are being worked out while that rotation is', () => {
-    expect(huTao({ assuming: true }).shown()).toBeUndefined()
+  it('are being worked out while that rotation is, not those of a target meanwhile', async () => {
+    const { shown, change, target } = huTao({ assuming: true })
+    expect(shown()).toBeUndefined()
+    const own = await change(() => target(['burst', 'dmg']))
+    expect(own.after).toBeUndefined()
   })
 
   it('are drawn anew only once other ones count', async () => {

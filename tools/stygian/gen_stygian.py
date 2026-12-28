@@ -20,8 +20,9 @@ A boss is keyed by its Fearless/Dire stage config id (LeyLineLevelConfig, e.g. 1
 Wavebinder: Stormfang): a boss back in a later season keeps its ids.
 
 Usage (from the repo root):
-  python3 -I tools/stygian/gen_stygian.py [YuanShenResources] [--last-season 5269014]
-A season after --last-season is not released yet (the beta dump's dates are placeholders).
+  python3 -I tools/stygian/gen_stygian.py [YuanShenResources] [--last-season 5269015]
+A season after --last-season is left out. A beta season's dates in the dump are placeholders: its
+real ones are in DATES, and it and its new bosses are listed in apps/frontend/beta-content.json.
 """
 import json
 import os
@@ -32,9 +33,12 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 DUMP = args[0] if args else os.path.join(ROOT, 'YuanShenResources')
-LAST_SEASON = 5269014
+LAST_SEASON = 5269015
 if '--last-season' in sys.argv:
     LAST_SEASON = int(sys.argv[sys.argv.index('--last-season') + 1])
+
+# a beta season's dates (the dump's are placeholders until the game sets them)
+DATES = {5269015: ('2027-02-03', '2027-03-17')}
 
 # app language -> the dump's text map(s)
 LANGS = {
@@ -82,8 +86,8 @@ for c in sorted(challenges, key=lambda c: c['scheduleId']):
         'id': c['scheduleId'],
         'nameHash': c['challengeNameTextMapHash'],
         # server time (Asia, UTC+8); a few hours off elsewhere, which "this season" can bear
-        'start': c['scheduleStartTime'][:10],
-        'end': c['scheduleEndTime'][:10],
+        'start': DATES.get(c['scheduleId'], (c['scheduleStartTime'][:10],))[0],
+        'end': DATES.get(c['scheduleId'], (c['scheduleEndTime'][:10],))[-1],
         'bosses': stage,
     })
 
@@ -178,13 +182,18 @@ def known(text):
 
 
 report = []
+english = text_map('en')
 for lang in LANGS:
-    tm = text_map(lang)
+    # (a beta text map can lack a new entry: the English one until it has it)
+    own = text_map(lang)
+    tm = {**english, **{h: text for h, text in own.items() if known(text)}}
     # each boss's Fearless/Dire stage, named as the game does ("Wavebinder: Stormfang"): the
     # boss's name and its stage's are not split, their separators differ between languages
     names = {str(b): tm.get(str(configs[b]['levelNameTextMapHash']), '') for b in boss_ids}
     missing = [b for b, n in names.items() if not n]
     assert not missing, (lang, missing)
+    report += [f'{lang} {b}: no name yet, the English one' for b in boss_ids
+               if str(configs[b]['levelNameTextMapHash']) not in own]
     if lang in ('en', 'ja', 'es'):
         report += [f'{lang} {b}: {n}' for b, n in list(names.items())[:3]]
     lore, mechanics, tags = {}, {}, {}
@@ -202,13 +211,13 @@ for lang in LANGS:
         if parts:
             mechanics[str(b)] = parts
         # what helps against it, and what does not (the game's Advantage / Disadvantage)
-        own = {}
+        helps = {}
         for kind, h in zip(g.get('tagType', []), g['recommendedLevelMechanicTextMapHash']):
             text = tm.get(str(h), '')
             if kind in ('Advantage', 'Disadvantage') and known(text):
-                own['good' if kind == 'Advantage' else 'bad'] = clean(text)
-        if own:
-            tags[str(b)] = own
+                helps['good' if kind == 'Advantage' else 'bad'] = clean(text)
+        if helps:
+            tags[str(b)] = helps
     out = {
         'boss': names,
         'lore': lore,
@@ -220,6 +229,6 @@ for lang in LANGS:
     with open(os.path.join(folder, 'stygian.json'), 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
         f.write('\n')
-    del tm
+    del tm, own
 print(f'{len(seasons)} seasons, {len(boss_ids)} bosses, levels {level_of}')
 print('\n'.join(report))

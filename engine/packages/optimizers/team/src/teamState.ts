@@ -155,7 +155,12 @@ export interface TeamState {
 }
 
 /** The builds and weapons a run's play reads the team's stats with (a round's, a result's) */
-export type TeamGearContext = Pick<TeamState, 'builds' | 'weaponIds'>
+export type TeamGearContext = Pick<TeamState, 'builds' | 'weaponIds'> & {
+  /** Artifact stats on top of the builds', by member (what a play would be with them) */
+  more?: Partial<Record<CharacterKey, Record<string, number>>>
+  /** The most plays with random hits it is the average of (none: as many as it takes) */
+  samples?: number
+}
 
 export const copyState = ({
   builds,

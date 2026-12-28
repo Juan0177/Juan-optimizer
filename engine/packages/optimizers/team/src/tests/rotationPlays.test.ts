@@ -7,25 +7,16 @@ import {
   type LoadoutDatum,
 } from '@genshin-optimizer/gi/db'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { teamOptRotationForRun } from '../runTeam'
+import { teamOptRotationForRun } from '../runRotation'
 import type { TeamGearContext } from '../teamState'
 
 const MEMBERS = ['Furina', 'Bennett'] as const
+const RANDOM = ['Furina', 'Klee'] as const
 
 describe('the plays of a rotation that reads the builds', () => {
   let database: ArtCharDatabase
-  let teamId: string
   beforeEach(() => {
     database = new ArtCharDatabase(1, new SandboxStorage({}))
-    for (const key of MEMBERS) {
-      database.chars.getWithInitWeapon(key)
-      database.chars.set(key, { level: 90, ascension: 6, constellation: 0 })
-    }
-    teamId = database.teams.new({
-      loadoutData: MEMBERS.map((key) => ({
-        teamCharId: database.teamChars.new(key),
-      })) as LoadoutDatum[],
-    })
   })
 
   const flower = (key: SubstatKey, value = 30) =>
@@ -39,19 +30,32 @@ describe('the plays of a rotation that reads the builds', () => {
       lock: false,
       substats: [{ key, value }],
     })
-  const rotationOf = (text: string) =>
-    teamOptRotationForRun(database, {
+  const rotationOf = (
+    text: string,
+    team: readonly CharacterKey[] = MEMBERS
+  ) => {
+    for (const key of team) {
+      database.chars.getWithInitWeapon(key)
+      database.chars.set(key, { level: 90, ascension: 6, constellation: 0 })
+    }
+    const teamId = database.teams.new({
+      loadoutData: team.map((key) => ({
+        teamCharId: database.teamChars.new(key),
+      })) as LoadoutDatum[],
+    })
+    return teamOptRotationForRun(database, {
       teamId,
       gender: 'F',
       teamOpt: initTeamOpt(),
       rotation: {
-        names: MEMBERS.map((key) => ({ characterKey: key, name: key })),
+        names: team.map((key) => ({ characterKey: key, name: key })),
         text,
         opener: '',
         timing: { rotations: 1, edits: {} },
         frameData: {},
       },
     })!
+  }
   const wearing = (flowers: Partial<Record<CharacterKey, string>>) =>
     ({
       weaponIds: {},
@@ -112,5 +116,25 @@ describe('the plays of a rotation that reads the builds', () => {
     expect(forWeapons!.playKey!({}, high)).toBe(before)
     expect(forWeapons!({}, high)).toBe(play)
     expect(forWeapons!.playKey!({}, high)).toBe(forWeapons!.playKey!({}, low))
+  })
+
+  it('average the random hits of many plays, of a few when asked, each its own', () => {
+    const { forWeapons } = rotationOf('Furina E Q -> Klee E N2 C', RANDOM)
+    const own = wearing({ Furina: flower('hp_') })
+    const few = { ...own, samples: 8 }
+    const play = forWeapons!({}, own)!
+    const short = forWeapons!({}, few)!
+    expect(play.samples).toBeGreaterThan(8)
+    expect(short.samples).toBeCloseTo(8, 9)
+    expect(forWeapons!.playKey!({}, few)).not.toBe(
+      forWeapons!.playKey!({}, own)
+    )
+    expect(forWeapons!({}, own)).toBe(play)
+    expect(forWeapons!({}, few)).toBe(short)
+  })
+
+  it('are of one where nothing is random', () => {
+    const { forWeapons } = rotationOf('Furina E Q -> Bennett E Q N3')
+    expect(forWeapons!({}, wearing({}))!.samples).toBe(1)
   })
 })
