@@ -657,13 +657,13 @@ class RotationSearch {
     const tries = await this.triesWith(source, text)
     const own = await this.ownPlay(tries, rotation)
     const { play } = own
-    const { dps, time } = source.shown
+    const { dps, time, pace } = source.shown
     const base = await this.builtWith(source, tries.player, {
       text,
       opener,
       dps,
       time,
-      play: { ...play, time, er: { ...play.er, ...er } },
+      play: { ...play, time, pace, er: { ...play.er, ...er } },
       run,
     })
     const isYours = text === this.own?.text
@@ -1228,7 +1228,7 @@ class RotationSearch {
       : await this.build(rotation, late, (rest ?? base).source, rest && 'rest')
     if (!found) return undefined
     const { next: source, er, run } = found
-    const { dps, time } = source.shown
+    const { dps, time, pace } = source.shown
     const player =
       this.args.fight && this.playerWith({ ...source.setup, fight: true })
     const own = await this.builtWith(source, player, {
@@ -1236,7 +1236,7 @@ class RotationSearch {
       opener,
       dps,
       time,
-      play: { ...play, text, time, er: { ...play.er, ...er } },
+      play: { ...play, text, time, pace, er: { ...play.er, ...er } },
       run,
     })
     player?.release()

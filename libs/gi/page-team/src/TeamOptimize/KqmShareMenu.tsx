@@ -77,6 +77,12 @@ import {
   shareStamp,
 } from './kqmTeamCard'
 import { MemberAvatar } from './MemberAvatar'
+import {
+  firstRotationNote,
+  shownField,
+  shownLength,
+  usePacedPlay,
+} from './rotationLength'
 import { shownRotation } from './shownRotation'
 
 type Picture = 'team' | 'weapons' | 'sets' | 'constellations'
@@ -540,6 +546,7 @@ function shareRecord(
       played: result.played && {
         attacks: count(result.played.attacks),
         rotationTime: result.played.rotationTime,
+        pace: result.played.pace,
         stalls: result.played.stalls,
       },
     },
@@ -554,6 +561,9 @@ export function TeamPicture({
   const s = useShareText(props)
   const database = useDatabase()
   const { result, rotationTime, teamId } = props
+  const paced = usePacedPlay(result.played)
+  const { pace } = paced
+  const played = shownField(paced)
   const { setup } = props
   // juanlab: l'immagine normale o Dettagliata (l'ultima scelta, in questo browser); le statistiche
   // fuori combattimento come la run aveva ogni membro (costellazione, talenti KQM), calcolate una
@@ -581,7 +591,6 @@ export function TeamPicture({
     // (field time: as the run played the rotation; a result saved before it was kept: the ER
     // calculator's, from the rotation or as typed)
     const calc = setup.kqm?.energyCalculator
-    const played = result.played?.fieldTime
     const total = result.after.total
     const names = s.keys.map((ck) => ({
       characterKey: ck,
@@ -632,7 +641,7 @@ export function TeamPicture({
       seconds: rotationTime
         ? s.t('page_team:teamOpt.kqm.share.seconds', {
             defaultValue: '{{seconds}}s rotation',
-            seconds: rotationTime,
+            seconds: shownLength(rotationTime, pace),
           })
         : undefined,
       rotations: cardRotations(
@@ -641,7 +650,11 @@ export function TeamPicture({
         s.t('page_team:teamOpt.kqm.share.rotation', 'Rotation')
       ),
       ...(enemy ? { enemy: enemyDetails(s.t, enemy) } : {}),
-      notes: joinNotes([s.mode, s.standard]),
+      notes: joinNotes([
+        s.mode,
+        s.standard,
+        rotationTime ? firstRotationNote(s.t, pace) : undefined,
+      ]),
       // juanlab: cosa lasciano fuori le statistiche della vista Dettagliata
       ...(stats
         ? { detailsNote: s.t('page_team:teamOpt.card.erNote', ER_NOTE) }
@@ -664,7 +677,7 @@ export function TeamPicture({
         sets: s.t('page_team:teamOpt.kqm.share.colSets', 'Artifacts'),
       },
     }
-  }, [s, result, rotationTime, written, setup, enemy, stats])
+  }, [s, result, rotationTime, pace, played, written, setup, enemy, stats])
   const watermark = (named: boolean) =>
     shareRecord(database, props, s, 'team', s.beta, named, { view })
   return (

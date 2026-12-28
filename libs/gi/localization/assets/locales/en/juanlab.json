@@ -141,6 +141,34 @@
     "entries": [
       {
         "date": "2026-12-28",
+        "title": "Update to Stellar Optimizer 2.0.3",
+        "summary": "The rotation length shown is that of the rotation you repeat, Team optimize's ranked builds also try weapons and sets passed from one member to another, and a couple of fixes for Safari and for pages left open.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Rotation length**: with the first rotations of a fight counted, the length and field times shown are those of the rotation you repeat, in share pictures too. The shorter first rotation is shown beside it; the DPS stays the same.",
+              "Team optimize's **Auto-rank** also includes builds where a teammate takes the weapon or set another member gives up, and combined changes are worth what picking them by hand gives."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Other gear can be tried on a result whose team misses the minimums or set rules set since.",
+              "On Safari, searches with very long sums no longer stop with \"Out of memory\".",
+              "A page left open from before an update reloads by itself when its scripts are gone, instead of staying blank."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "The first rotation's length and its description use the decimal comma in Italian too."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-28",
         "title": "Update to Stellar Optimizer 1.133.0",
         "summary": "The 7.4 beta 3 kits arrive, imports and saving are safer, and the whole site now uses Stellar's Italian translation, with the game's official terms.",
         "sections": [

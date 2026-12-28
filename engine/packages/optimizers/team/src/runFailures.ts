@@ -463,9 +463,11 @@ export function createRunFailures(
    * of those the others leave does). So is one left in a build outside its set rules as no build
    * within them meets its minimums (or a teammate's its build moves): how far the best one within them
    * is. Either way, and when set rules stop it, the kept members below their own minimums are named
-   * too.
+   * too. Without rounds nothing was searched: a result's team is tried on as it is, whatever was set
+   * since.
    */
   const stopWithoutResult = async (s: TeamState, after: TeamOptEvaluation) => {
+    if (!maxRounds) return
     const outside = outsideSetRules(s)
     const below = order.filter(
       (m) => !outside.includes(m) && after.unmet[m.characterKey]?.length
@@ -512,7 +514,6 @@ export function createRunFailures(
         )
       )
     // nor one leaving a slot of a member empty (the pieces that fill it in the others' builds)
-    if (!maxRounds) return
     const slots = emptySlots(s, true)
     if (Object.keys(slots).length) throw noSlots(slots)
   }

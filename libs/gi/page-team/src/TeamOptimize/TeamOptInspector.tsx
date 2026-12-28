@@ -197,6 +197,8 @@ export function TeamOptInspector({
         : worked.get(session)?.get(key)?.rankings
   )
   const [pending, setPending] = useState<'figures' | 'rankings'>()
+  // (the picks no build of which meets the minimums)
+  const [outOfReach, setOutOfReach] = useState<string>()
   // (the artifact sets, or the builds in the sets shown)
   const [setsView, setSetsView] = useState<'sets' | 'pieces'>('sets')
   // (the picks' figures as soon as found: `view` follows in a transition, a render or more behind)
@@ -206,6 +208,7 @@ export function TeamOptInspector({
   }>()
 
   useEffect(() => {
+    setOutOfReach(undefined)
     if (none) {
       onView(undefined, true)
       startTransition(() => {
@@ -250,12 +253,13 @@ export function TeamOptInspector({
     const failed = () => {
       setPending(undefined)
       shownTeamTotal.set(undefined)
+      onView(undefined, true)
     }
     setPending(hit ? 'rankings' : 'figures')
     if (!hit) countUse('optimize-pick')
     session()
-      .then((s) =>
-        s?.pick(picks, characterKey, {
+      .then(async (s) => {
+        const found = await s?.pick(picks, characterKey, {
           isCancelled: () => cancelled,
           onFigures: (next) => {
             if (cancelled) return
@@ -263,10 +267,11 @@ export function TeamOptInspector({
             present(next, undefined)
           },
         })
-      )
-      .then((found) => {
         if (cancelled) return
-        if (!found) return failed()
+        if (!found) {
+          if (s) setOutOfReach(key)
+          return failed()
+        }
         remember(found)
         present(found, found.rankings)
       })
@@ -428,8 +433,9 @@ export function TeamOptInspector({
     result.rankedMembers.includes(characterKey)
   const weaponsPending = !weaponsRanked && optionsRunning
   const changed = !!picks[characterKey]
-  const shortfalls =
-    (preview ?? view ?? result).after.shortfalls?.[characterKey] ?? []
+  const isUnmet =
+    outOfReach === key ||
+    !!(preview ?? view ?? result).after.shortfalls?.[characterKey]?.length
 
   /** A ranking: each row is the team with that weapon (or set) on this member */
   const column = (kind: 'weapons' | 'sets') => {
@@ -699,7 +705,7 @@ export function TeamOptInspector({
           </Button>
         )}
       </Box>
-      {(!!view?.teammatesEr?.length || !!shortfalls.length) && (
+      {(!!view?.teammatesEr?.length || isUnmet) && (
         <Box sx={{ display: 'grid', gap: 0.75, px: 0.5, mt: -0.75 }}>
           {!!view?.teammatesEr?.length && (
             <Tooltip
@@ -759,7 +765,7 @@ export function TeamOptInspector({
               </Box>
             </Tooltip>
           )}
-          {!!shortfalls.length && (
+          {isUnmet && (
             <Typography
               sx={{
                 display: 'flex',

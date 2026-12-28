@@ -165,8 +165,7 @@ export default function PageTeams() {
     let dataObj: unknown
     try {
       dataObj = JSON.parse(text)
-    } catch (e) {
-      console.error(e)
+    } catch {
       setImportError(
         t(
           'importForm.error.json',

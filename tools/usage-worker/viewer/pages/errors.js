@@ -43,6 +43,7 @@ const ORDERS = {
 let choices = choicesFrom(DEFAULTS)
 let words = ''
 let errors = []
+let isRead = false
 let kinds = {}
 let chosen
 
@@ -53,6 +54,7 @@ async function load(more) {
     (e) => ({ error: String(e) })
   )
   $('refresh').disabled = false
+  isRead = true
   $('err').replaceChildren(
     ...(answer.error
       ? [el('div.err', {}, `Could not read Cloudflare: ${answer.error}`)]
@@ -65,12 +67,13 @@ async function load(more) {
   kinds = answer.kinds ?? kinds
   if (!errors.some((x) => x.key === chosen)) chosen = undefined
   draw()
+  if (answer.isReading) load({ wants: 'settled' })
 }
 
-function choose(more, isRead) {
+function choose(more, isAsked) {
   choices = { ...choices, ...more }
   keepChoices(choices, DEFAULTS)
-  if (isRead) load()
+  if (isAsked) load()
   else draw()
 }
 
@@ -98,7 +101,7 @@ const listed = () =>
     .filter(hasWords)
     .sort(ORDERS[choices.sort])
 
-const facet = (id, options, isRead) =>
+const facet = (id, options, isAsked) =>
   $(id).replaceChildren(
     ...options.map(([value, label, count, level]) =>
       el(
@@ -106,7 +109,7 @@ const facet = (id, options, isRead) =>
         {
           type: 'button',
           class: choices[id] === value ? 'on' : undefined,
-          onclick: () => choose({ [id]: value }, isRead),
+          onclick: () => choose({ [id]: value }, isAsked),
         },
         level && el(`span.dot.${level}`),
         label,
@@ -223,11 +226,17 @@ function visit(x) {
   )
 }
 
+/** Why the list is empty */
+function whyNone() {
+  if (!isRead) return 'Reading the errors from Cloudflare…'
+  if (!errors.length) return 'No errors yet'
+  return choices.status === 'open' && !errors.some(isOpen)
+    ? 'Nothing open: all are marked fixed or ignored'
+    : 'Nothing matches these filters'
+}
+
 function detail(x) {
-  if (!x)
-    return [
-      el('div.empty', {}, errors.length ? 'Select an error' : 'No errors yet'),
-    ]
+  if (!x) return [el('div.empty', {}, errors.length > 0 && 'Select an error')]
   const set = (status) => () => mark(x, status)
   return [
     el(
@@ -371,20 +380,12 @@ function draw() {
   )
   const list = listed()
   $('cards').replaceChildren(
-    ...(list.length
-      ? list.map(card)
-      : [
-          el(
-            'div.empty.none',
-            {},
-            errors.length ? 'Nothing matches these filters' : 'No errors yet'
-          ),
-        ])
+    ...(list.length ? list.map(card) : [el('div.empty.none', {}, whyNone())])
   )
   $('detail').replaceChildren(...detail(errors.find((x) => x.key === chosen)))
 }
 
-$('refresh').onclick = () => load({ refresh: 1 })
+$('refresh').onclick = () => load({ wants: 'refresh' })
 $('q').oninput = (e) => {
   words = e.target.value.trim().toLowerCase()
   draw()

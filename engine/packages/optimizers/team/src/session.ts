@@ -6,11 +6,12 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
+import type { GearChange, RatedChange } from './gearCombos'
+import { findCombos } from './gearCombos'
 import { createSessionSearch } from './sessionSearch'
 import { allowedSetCounts, wearableSets } from './setRules'
 import type { OptimizeTeamRequest } from './solve'
 import type {
-  TeamOptBuilds,
   TeamOptGearComparison,
   TeamOptPick,
   TeamOptPickView,
@@ -22,6 +23,21 @@ import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
 import { bySlot, copyState } from './teamState'
 import type { TeamSteps } from './teamSteps'
+
+/** A member's best other weapons and sets that are combined with its teammates' */
+const COMBINED_WEAPONS = 3
+const COMBINED_SETS = 3
+/** Combinations of a ranking: with a weapon changed, with sets only (theirs comes first) */
+const WEAPON_COMBOS = {
+  pairs: { tried: 40, played: 10 },
+  triples: { tried: 16, played: 3 },
+}
+const SET_COMBOS = {
+  pairs: { tried: 20, played: 4 },
+  triples: { tried: 8, played: 1 },
+}
+/** Combinations listed beside the trades of gear, of two members and of three */
+const LISTED = { 2: 10, 3: 3 }
 
 export interface SessionRequest
   extends Pick<
@@ -77,8 +93,11 @@ export function sessionOf(
   const {
     best,
     breathe,
-    keyOf,
+    keepPicked,
     memberOf,
+    needsIn,
+    picked,
+    pickKeyOf,
     poolIn,
     ranked,
     rankings,
@@ -87,13 +106,36 @@ export function sessionOf(
     teammatesEr,
   } = sessionSearch
 
-  type CompareChoice = TeamOptPick & {
-    ck: CharacterKey
+  type CompareChoice = GearChange & {
     setDonor?: CharacterKey
-    artifactIds?: NonNullable<TeamOptBuilds[CharacterKey]>
     value: number
   }
-  const scoreAssignment = (s: TeamState, choices: CompareChoice[]) => {
+  const weaponSpec = (id: string) => {
+    const w = database.weapons.get(id)
+    return w ? `${w.key}:${w.level}:${w.ascension}:${w.refinement}` : id
+  }
+  /** The member's gear as a list shows it: weapon and set bonuses */
+  const wornBy = (
+    ck: CharacterKey,
+    { builds, weapons }: Pick<TeamOptGearComparison, 'builds' | 'weapons'> = {
+      builds: found.builds,
+      weapons: found.weaponIds,
+    }
+  ) => {
+    const worn = new Map<string, number>()
+    for (const id of Object.values(builds[ck] ?? {})) {
+      const setKey = database.arts.get(id ?? '')?.setKey
+      if (setKey) worn.set(setKey, (worn.get(setKey) ?? 0) + 1)
+    }
+    return [
+      weaponSpec(weapons[ck] ?? ''),
+      ...[...worn]
+        .filter(([, count]) => count >= 2)
+        .map(([setKey, count]) => `${setKey}${count >= 4 ? 4 : 2}`)
+        .sort(),
+    ].join()
+  }
+  const scoreAssignment = (s: TeamState, choices: readonly GearChange[]) => {
     if (
       choices.some(({ ck, set, setPair }) => {
         const pieces: ICachedArtifact[] = artsIn(s, ck)
@@ -129,28 +171,44 @@ export function sessionOf(
     const replay = changedWeapons
       ? rotationForWeapons?.(weaponsIn(s), found)
       : undefined
+    const gear = { builds: s.builds, weapons: s.weaponIds }
+    const er = teammatesEr(s)
     return {
-      changed: choices.map(({ ck }) => ck),
-      builds: s.builds,
-      weapons: s.weaponIds,
+      ...gear,
+      // (a teammate searched again for its Energy may end in other sets)
+      changed: [
+        ...new Set([
+          ...choices.map(({ ck }) => ck),
+          ...order
+            .map(({ characterKey }) => characterKey)
+            .filter((ck) => wornBy(ck, gear) !== wornBy(ck)),
+        ]),
+      ],
       after: shownIn(s, ev),
+      ...(er.length && { teammatesEr: er }),
       ...(replay && {
         rotationTime: replay.rotationTime,
+        pace: replay.pace,
+        fieldTime: replay.fieldTime,
         ...(replay.attacks !== played?.attacks && {
           attacks: replay.attacks,
         }),
       }),
     }
   }
-  const comparisonState = (choices: CompareChoice[]) => {
+  const withWeaponsOf = (changes: readonly GearChange[]) => {
     const s = copyState(found)
-    for (const { ck, weaponId } of choices) s.weaponIds[ck] = weaponId
-    const ids = Object.values(s.weaponIds).filter(notEmpty)
-    if (!teamOpt.shareWeapons && new Set(ids).size !== ids.length)
-      return undefined
+    for (const { ck, weaponId } of changes) s.weaponIds[ck] = weaponId
     return s
   }
-  const seedAssignment = (choices: CompareChoice[]) => {
+  /** No weapon in two hands, unless they are shared */
+  const hasOwnWeapons = (changes: readonly GearChange[]) => {
+    const ids = Object.values(withWeaponsOf(changes).weaponIds).filter(notEmpty)
+    return !!teamOpt.shareWeapons || new Set(ids).size === ids.length
+  }
+  const comparisonState = (choices: readonly GearChange[]) =>
+    hasOwnWeapons(choices) ? withWeaponsOf(choices) : undefined
+  const seedAssignment = (choices: readonly GearChange[]) => {
     const state = comparisonState(choices)!
     for (const { ck, artifactIds } of choices) {
       if (artifactIds) state.builds[ck] = { ...artifactIds }
@@ -247,10 +305,10 @@ export function sessionOf(
     return reserveSets(0) ? state : undefined
   }
   const searchAssignment = async (
-    choices: CompareChoice[],
+    choices: readonly GearChange[],
     seed?: TeamOptGearComparison
   ) => {
-    const searchMember = async (s: TeamState, choice: CompareChoice) => {
+    const searchMember = async (s: TeamState, choice: GearChange) => {
       await breathe()
       if (isCancelled()) return false
       const member = memberOf(choice.ck)
@@ -302,10 +360,6 @@ export function sessionOf(
     const current = (ck: CharacterKey) =>
       found.weaponIds[ck] ?? memberOf(ck)!.weaponId
     // (two copies of a weapon at one level and refinement are the same gear: no change)
-    const weaponSpec = (id: string) => {
-      const w = database.weapons.get(id)
-      return w ? `${w.key}:${w.level}:${w.ascension}:${w.refinement}` : id
-    }
     const isCurrent = (ck: CharacterKey, weaponId: string) =>
       weaponSpec(weaponId) === weaponSpec(current(ck))
     const fullSet = (ck: CharacterKey) =>
@@ -335,6 +389,14 @@ export function sessionOf(
     const weapons = new Map(
       keys.map((ck) => [ck, withWeapons ? alternatives(ck, true) : []])
     )
+    const changesKey = (changes: readonly GearChange[]) =>
+      changes
+        .map(
+          (pick) =>
+            `${pick.ck}:${weaponSpec(pick.weaponId)}:${teamOptSetKey(pick)}`
+        )
+        .sort()
+        .join('|')
     const proposals = new Map<
       string,
       {
@@ -357,13 +419,7 @@ export function sessionOf(
         !comparisonState(complete)
       )
         return
-      const key = complete
-        .map(
-          (pick) =>
-            `${pick.ck}:${weaponSpec(pick.weaponId)}:${teamOptSetKey(pick)}`
-        )
-        .sort()
-        .join('|')
+      const key = changesKey(complete)
       if (!proposals.has(key) || (direct && !proposals.get(key)!.direct))
         proposals.set(key, {
           choices: complete,
@@ -422,17 +478,12 @@ export function sessionOf(
     for (const [i, a] of keys.entries()) {
       for (const [j, b] of keys.entries()) {
         if (j <= i) continue
-        const aSets = sets.get(a)!.slice(0, 3)
-        const bSets = sets.get(b)!.slice(0, 3)
-        const aWeapons = weapons.get(a)!.slice(0, 2)
-        const bWeapons = weapons.get(b)!.slice(0, 2)
+        const [aSet] = sets.get(a)!
+        const [bSet] = sets.get(b)!
         if (!withWeapons) {
           const aTakes = takesSet(a, b)
           const bTakes = takesSet(b, a)
           propose([aTakes, bTakes], true, true)
-          for (const change of aSets) propose([change, bTakes], true)
-          for (const change of bSets) propose([aTakes, change], true)
-          propose([aSets[0], bSets[0]])
         } else {
           const aTakes = takesWeapon(a, b)
           const bTakes = takesWeapon(b, a)
@@ -442,11 +493,8 @@ export function sessionOf(
             true,
             true
           )
-          propose([withSet(aTakes, aSets[0]), bTakes], true)
-          propose([aTakes, withSet(bTakes, bSets[0])], true)
-          for (const x of aWeapons)
-            for (const y of [...bWeapons, bSets[0]]) propose([x, y])
-          for (const y of bWeapons) propose([aSets[0], y])
+          propose([withSet(aTakes, aSet), bTakes], true)
+          propose([aTakes, withSet(bTakes, bSet)], true)
         }
         for (const c of keys.slice(j + 1)) {
           const transfer = withWeapons ? takesWeapon : takesSet
@@ -469,18 +517,6 @@ export function sessionOf(
                 true
               )
           }
-          const cSet = sets.get(c)?.[0]
-          if (withWeapons) {
-            const cWeapon = weapons.get(c)?.[0]
-            propose([aWeapons[0], bWeapons[0], cWeapon ?? cSet])
-            propose([aWeapons[0], bSets[0], cWeapon ?? cSet])
-            propose([aSets[0], bWeapons[0], cWeapon ?? cSet])
-            propose([aSets[0], bSets[0], cWeapon])
-          } else {
-            propose([aSets[0], bSets[0], cSet])
-            propose([aSets[0], takesSet(b, a), cSet], true)
-            propose([takesSet(a, b), bSets[0], cSet], true)
-          }
         }
       }
     }
@@ -489,14 +525,12 @@ export function sessionOf(
     const ordered = [...proposals.values()].sort(
       (a, b) => b.priority - a.priority
     )
-    const rankedSeeds = ordered.filter(({ direct }) => !direct)
     const seeds = [
       ...ordered.filter(({ direct }) => direct),
-      ...rankedSeeds.filter(({ choices }) => choices.length === 2).slice(0, 20),
-      ...rankedSeeds.filter(({ choices }) => choices.length === 3).slice(0, 12),
+      ...ordered.filter(({ direct }) => !direct),
     ]
     const results: {
-      choices: CompareChoice[]
+      choices: GearChange[]
       gear: TeamOptGearComparison
       direct: boolean
     }[] = []
@@ -529,9 +563,10 @@ export function sessionOf(
       )
         repair = seed
     }
+    const dpsOf = ({ after, rotationTime }: TeamOptGearComparison) =>
+      after.total / (rotationTime ?? played?.rotationTime ?? 1)
     const byDamage = (a: TeamOptGearComparison, b: TeamOptGearComparison) =>
-      b.after.total / (b.rotationTime ?? played?.rotationTime ?? 1) -
-      a.after.total / (a.rotationTime ?? played?.rotationTime ?? 1)
+      dpsOf(b) - dpsOf(a)
     if (repair) {
       const gear = await searchAssignment(repair.choices)
       if (gear) results.push({ ...repair, gear })
@@ -542,22 +577,96 @@ export function sessionOf(
       const gear = await searchAssignment(strongest.choices, strongest.gear)
       if (gear) strongest.gear = gear
     }
-    const rankedGear = results.sort((a, b) => byDamage(a.gear, b.gear))
-    const rankedAlternatives = rankedGear.filter(({ direct }) => !direct)
-    const shown = new Set([
-      ...rankedGear.filter(({ direct }) => direct),
-      ...rankedAlternatives
-        .filter(({ choices }) => choices.length === 2)
-        .slice(0, 4),
-      ...rankedAlternatives
-        .filter(({ choices }) => choices.length === 3)
-        .slice(0, 2),
-    ])
-    return rankedGear
-      .filter((entry) => shown.has(entry))
+    const bestDps = shownIn(found, ranked!).total / (played?.rotationTime ?? 1)
+    const changesOf = new Map(
+      keys.map((ck) => [
+        ck,
+        [
+          ...weapons.get(ck)!.slice(0, COMBINED_WEAPONS),
+          ...sets.get(ck)!.slice(0, COMBINED_SETS),
+        ].map(
+          ({ weaponId, set, setPair, artifactIds, value }): RatedChange => ({
+            change: { ck, weaponId, set, setPair, artifactIds },
+            worth: value / best,
+          })
+        ),
+      ])
+    )
+    const needs = needsIn(found)
+    const needsOf = new Map<string, typeof needs>()
+    const needsWith = ({ ck, weaponId }: GearChange) => {
+      const key = `${ck}:${weaponId}`
+      const known = needsOf.get(key)
+      if (known) return known
+      const changed = needsIn(withWeaponsOf([{ ck, weaponId }]))
+      needsOf.set(key, changed)
+      return changed
+    }
+    const rated = (gear: TeamOptGearComparison | undefined) =>
+      gear && { gear, worth: dpsOf(gear) / bestDps }
+    const combos = await findCombos({
+      members: keys,
+      swaps: ordered.flatMap(({ choices, direct }) =>
+        direct && choices.length === 2 && choices.every(({ set }) => !set)
+          ? [choices]
+          : []
+      ),
+      changesOf: (ck) => changesOf.get(ck)!,
+      freedFor: (ck, given) =>
+        [
+          given.weaponId !== current(given.ck)
+            ? takesWeapon(ck, given.ck)
+            : undefined,
+          given.set || given.setPair ? takesSet(ck, given.ck) : undefined,
+        ].filter(notEmpty),
+      makesUpFor: (a, b) => {
+        const [ofA, ofB] = [needsWith(a), needsWith(b)]
+        return keys.some((ck) => {
+          const now = needs[ck] ?? 0
+          return ((ofA[ck] ?? 0) - now) * ((ofB[ck] ?? 0) - now) < 0
+        })
+      },
+      isOpen: (changes) =>
+        withWeapons ===
+          changes.some(({ ck, weaponId }) => weaponId !== current(ck)) &&
+        hasOwnWeapons(changes),
+      keyOf: changesKey,
+      tryOn: async (changes) => {
+        await breathe()
+        return isCancelled()
+          ? undefined
+          : rated(scoreAssignment(seedAssignment(changes), changes))
+      },
+      play: async (changes) => {
+        let state: TeamState | undefined = found
+        for (const { ck, weaponId, set, setPair } of changes) {
+          await breathe()
+          if (isCancelled()) return undefined
+          const pick = { weaponId, set, setPair }
+          state = await withPick(state, ck, pick, isCancelled)
+          if (!state) return undefined
+        }
+        return rated(scoreAssignment(state, changes))
+      },
+      ...(withWeapons ? WEAPON_COMBOS : SET_COMBOS),
+    })
+    if (isCancelled()) return []
+    for (const { changes, gear } of combos)
+      results.push({ choices: changes, gear, direct: false })
+    const size = ({ length }: readonly GearChange[]) => (length > 2 ? 3 : 2)
+    const listed = new Map<string, (typeof results)[number]>()
+    for (const result of results.sort((a, b) => byDamage(a.gear, b.gear))) {
+      const key = keys.map((ck) => wornBy(ck, result.gear)).join('|')
+      const known = listed.get(key)
+      if (!known) listed.set(key, result)
+      else known.direct ||= result.direct
+    }
+    const rows = [...listed.values()]
+    const left = { ...LISTED }
+    return rows
+      .filter(({ choices, direct }) => direct || left[size(choices)]-- > 0)
       .map(({ gear }) => gear)
   }
-  const picked = new Map<string, TeamState>()
   const pending = new Map<
     string,
     {
@@ -595,7 +704,7 @@ export function sessionOf(
       const chosen = isOwn ? s : await withPick(s, ck, pick, cancelled)
       return chosen && (withPieces(chosen, ck, artifactIds) ?? chosen)
     }
-    const key = `${keyOf(s)}#${ck}#${pick.weaponId}#${teamOptSetKey(pick)}`
+    const key = pickKeyOf(s, ck, pick)
     const cached = picked.get(key)
     if (cached) return cached
     const shared = pending.get(key)
@@ -626,8 +735,7 @@ export function sessionOf(
         team.lockedPairs = { ...s.lockedPairs, [ck]: pick.setPair }
       const settled = await settle(team, s, ck, pick, abandoned)
       if (abandoned()) return undefined
-      picked.set(key, settled)
-      if (picked.size > 32) picked.delete(picked.keys().next().value!)
+      keepPicked(key, settled)
       return settled
     })().finally(detach)
     pending.set(key, { listeners, result })
@@ -666,6 +774,8 @@ export function sessionOf(
         ...(played && {
           attacks: played.attacks,
           rotationTime: played.rotationTime,
+          pace: played.pace,
+          fieldTime: played.fieldTime,
         }),
         ...(er.length && { teammatesEr: er }),
       }

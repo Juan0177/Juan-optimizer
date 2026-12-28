@@ -14,6 +14,7 @@ import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import type { KqmPlayed, KqmReplayInput } from './kqmPlayed'
 import type { TeamOptMember } from './members'
+import { rotationPace } from './rotationPace'
 import { tabStartsWithoutEnergy } from './teamEnemy'
 import { writtenEnergy } from './writtenEnergy'
 import { simulateWrittenWithPlay } from './writtenPlay'
@@ -130,10 +131,12 @@ export function writtenTeamReplay({
     const stalls = rotationWaits(sim, rotations).filter((s) => s.seconds >= 0.3)
     const exactTime = sim.frames / 60 / rotations
     const field = fieldFrames(sim, own.members)
+    const pace = rotationPace(sim, rotations, own.members)
     const result = {
       attacks,
       rotationTime: Math.round(exactTime * 10) / 10,
       exactTime,
+      ...(pace && { pace }),
       stalls,
       samples: sim.samples
         ? 1 / sim.samples.reduce((sum, s) => sum + s.probability ** 2, 0)

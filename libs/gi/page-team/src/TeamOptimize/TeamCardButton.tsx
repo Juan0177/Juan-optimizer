@@ -25,6 +25,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { picturedGameMode } from '../Enemy/gameMode'
 import { formatDamage, formatRate } from './format'
+import { firstLength, shownLength, usePacedPlay } from './rotationLength'
 
 /**
  * "Team card": one picture of a Team Optimize result: its damage figures, then every member's
@@ -83,6 +84,7 @@ export function TeamCardDialog({
   const team = useTeam(teamId)
   const teamName = team?.name ?? ''
   const [named, setNamed] = useShareName()
+  const { pace } = usePacedPlay(result)
   // the dialog opens at once (its placeholder), the members' data is built after that frame
   const [opened, setOpened] = useState(false)
   useEffect(() => {
@@ -102,6 +104,12 @@ export function TeamCardDialog({
     if (!uiData) return undefined
     const rollColors = rollColorsOf(theme)
     const { total } = result.after
+    const seconds = (value?: number | string) =>
+      t('page_team:teamOpt.card.seconds', {
+        defaultValue: '{{value}} s',
+        value,
+      })
+    const first = firstLength(pace)
     const members = teamOptMembers(database, teamId).flatMap(
       ({ characterKey, isTc, loadoutDatum }) => {
         const build = uiData[characterKey]
@@ -155,11 +163,19 @@ export function TeamCardDialog({
         ? [
             {
               label: t('page_team:teamOpt.card.rotation', 'Rotation'),
-              value: t('page_team:teamOpt.card.seconds', {
-                defaultValue: '{{value}} s',
-                value: rotationTime,
-              }),
+              value: seconds(shownLength(rotationTime, pace)),
             },
+            ...(first
+              ? [
+                  {
+                    label: t(
+                      'page_team:teamOpt.card.firstRotation',
+                      'First rotation'
+                    ),
+                    value: seconds(first),
+                  },
+                ]
+              : []),
             {
               label: t(
                 'page_team:teamOpt.card.rotationDamage',
@@ -194,6 +210,7 @@ export function TeamCardDialog({
     runTeamOpt,
     result,
     rotationTime,
+    pace,
     theme,
     t,
     teamName,

@@ -5,4 +5,4 @@ export {
   whatsNew,
 } from './summary'
 export type { Release } from './types'
-export { hasNotes, RELEASES_URL, releaseUrl } from './types'
+export { hasNotes, noteParts, RELEASES_URL, releaseUrl } from './types'

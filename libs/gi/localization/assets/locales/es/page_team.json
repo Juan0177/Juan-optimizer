@@ -1121,7 +1121,8 @@
     "rotationTime": {
       "label": "Duración de la rotación",
       "info": "Cuánto dura una rotación, para el DPS. Se guarda para este equipo.",
-      "playedInfo": "Cuánto dura una rotación tal como se jugó, para el DPS."
+      "playedInfo": "Cuánto dura una rotación tal como se jugó, para el DPS.",
+      "paceInfo": "La primera rotación dura {{first}} s; las siguientes, {{loop}} s. El DPS las cuenta todas."
     },
     "sens": {
       "title": "Qué sube el daño del equipo",
@@ -1209,6 +1210,7 @@
       "share": "del daño",
       "memberDps": "{{value}} DPS",
       "rotation": "Rotación",
+      "firstRotation": "Primera rotación",
       "seconds": "{{value}} s",
       "rotationDamage": "Daño por rotación",
       "menuHint": "Una imagen de este resultado"
@@ -1988,6 +1990,7 @@
         "investTitle": "Inversión en constelaciones",
         "notes": "Notas",
         "seconds": "Rotación de {{seconds}}s",
+        "firstSeconds": "Primera rotación {{seconds}}s",
         "standardTalents": "{{standard}} · Talentos {{talents}}",
         "teamDmg": "Daño del equipo",
         "tipBody": "Una tarjeta del equipo y gráficos de armas, conjuntos de artefactos y constelaciones, como imágenes para Discord, Reddit o X.",
@@ -3441,7 +3444,8 @@
         "xiaoJump": "Xiao: escribe el salto antes de cada caída. En Azote de todos los males, J es su salto alto; HP cae desde él como caída alta, LP como baja. Con la potenciación adéptica de Xianyun, escribe lo mismo: se juegan su salto y su caída asistidos.",
         "xiaoRotation": "Xiao: los dos usos de Habilidad, luego Q y luego 12 caídas con salto: caben 12 en los 15 s de Azote de todos los males, 13 muy justas. [collision] añade el golpe durante el descenso ([collision=0.5]: en la mitad)."
       },
-      "syntaxTitle": "Cómo se escribe"
+      "syntaxTitle": "Cómo se escribe",
+      "firstLength": "la primera {{seconds}} s"
     },
     "sheet": {
       "colWeapon": "Arma",

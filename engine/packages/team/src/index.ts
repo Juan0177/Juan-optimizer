@@ -114,6 +114,8 @@ export {
   StatReadsKept,
   withArtifactStats,
 } from './rotationCalculation'
+export type { PlayedPace, RotationPace } from './rotationPace'
+export { rotationPace, writtenPace } from './rotationPace'
 export {
   memberCtx,
   teamRuleConditionals,

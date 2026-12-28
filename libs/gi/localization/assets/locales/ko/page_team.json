@@ -991,7 +991,8 @@
     "rotationTime": {
       "label": "로테이션 시간",
       "info": "DPS 계산에 쓰는 한 로테이션의 시간입니다. 이 팀에 저장됩니다.",
-      "playedInfo": "DPS 계산에 쓰는, 실제로 실행한 한 로테이션의 시간입니다."
+      "playedInfo": "DPS 계산에 쓰는, 실제로 실행한 한 로테이션의 시간입니다.",
+      "paceInfo": "첫 로테이션은 {{first}}초, 그다음부터는 {{loop}}초입니다. DPS는 모든 로테이션을 포함해 계산합니다."
     },
     "sens": {
       "title": "팀 피해를 높이는 요소",
@@ -1075,6 +1076,7 @@
       "share": "(피해 비중)",
       "memberDps": "{{value}} DPS",
       "rotation": "로테이션",
+      "firstRotation": "첫 로테이션",
       "seconds": "{{value}}초",
       "rotationDamage": "로테이션당 피해",
       "menuHint": "이 결과를 그림으로"
@@ -1824,6 +1826,7 @@
         "investTitle": "운명의 자리 투자",
         "notes": "메모",
         "seconds": "{{seconds}}초 로테이션",
+        "firstSeconds": "첫 로테이션 {{seconds}}초",
         "standardTalents": "{{standard}} · 특성 {{talents}}",
         "teamDmg": "팀 피해",
         "tipBody": "팀 카드와 무기, 성유물 세트, 운명의 자리 차트를 Discord, Reddit, X용 이미지로 만듭니다.",
@@ -3191,7 +3194,8 @@
         "xiaoJump": "소: 낙하 공격마다 앞에 점프를 쓰세요. 나자의 춤 상태에서 J는 높은 점프이며, HP는 고공 추락, LP는 저공 추락입니다. 한운의 선력 추진 상태에서도 똑같이 쓰면 강화된 점프와 낙하 공격이 실행됩니다.",
         "xiaoRotation": "소: 스킬 2회, Q, 점프 낙하 공격 12회. 나자의 춤 15초 안에 12회가 들어가며 13회는 아슬아슬합니다. [collision]은 낙하 기간 타격을 추가합니다([collision=0.5]: 절반만)."
       },
-      "syntaxTitle": "작성 방법"
+      "syntaxTitle": "작성 방법",
+      "firstLength": "첫 번째는 {{seconds}}초"
     },
     "sheet": {
       "colWeapon": "무기",

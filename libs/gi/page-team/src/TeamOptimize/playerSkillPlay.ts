@@ -5,9 +5,11 @@ import type {
 import {
   simulateWrittenAsync,
   type WrittenOptions,
+  writtenPace,
   writtenSeconds,
 } from '@genshin-optimizer/engine/team'
 import { leftOutRuns, leftOutSummary } from './playerSkillText'
+import { shownLength } from './rotationLength'
 
 /** A timing played at a player skill */
 export function withPlayerSkill(
@@ -45,7 +47,7 @@ export const playAtSkill =
     if (!played) return undefined
     const { count, runs } = leftOutRuns(played.sim)
     return {
-      seconds: writtenSeconds(played),
+      seconds: shownLength(writtenSeconds(played), writtenPace(played)),
       leftOut: {
         count,
         text: leftOutSummary(

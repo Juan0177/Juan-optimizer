@@ -14,6 +14,7 @@ import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   simulateWritten,
   type WrittenRotation,
+  writtenPace,
   writtenSeconds,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -65,6 +66,7 @@ import {
   WriterQuickRow,
 } from './RotationWriter'
 import { actionCode, writtenWords } from './rotationCodes'
+import { shownLength } from './rotationLength'
 import {
   applyWritten,
   tabBurstEvery,
@@ -469,7 +471,7 @@ export function RotationInline({
             }}
           >
             {result?.sim &&
-              `${localizeDecimal((writtenSeconds(result) ?? 0).toFixed(1), i18n?.language)} s · ${t(
+              `${localizeDecimal(shownLength(writtenSeconds(result) ?? 0, writtenPace(result)).toFixed(1), i18n?.language)} s · ${t(
                 'teamOpt.writer.hitCount',
                 {
                   defaultValue: '{{count}} hits',

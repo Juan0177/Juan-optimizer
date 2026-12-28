@@ -26,6 +26,7 @@ import {
   RotationView,
 } from './RotationSearchRows'
 import { laneColor } from './RotationTimeline'
+import { shownLength } from './rotationLength'
 import type { FoundRotation } from './rotationSearchView'
 import { gainOver } from './rotationSearchView'
 import { focusSx, numSx, tokens, type } from './ui'
@@ -232,8 +233,9 @@ export const CandidateRow = memo(function CandidateRow({
       : Number.isFinite(gain) && gain > -1
         ? `${isGain ? '+' : '−'}${Math.abs(gain * 100).toFixed(1)}%`
         : ''
-  const shorter = yours ? yours.time - time : 0
-  const seconds = `${time.toFixed(1)} s`
+  const length = shownLength(time, play.pace)
+  const shorter = yours ? shownLength(yours.time, yours.play.pace) - length : 0
+  const seconds = `${length.toFixed(1)} s`
   const dpsText = formatDamage(dps, true)
   const firstChange = !first
     ? t('teamOpt.search.onlyNoFirst', 'without your opener')

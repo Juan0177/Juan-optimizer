@@ -18,6 +18,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import type { TeamDataOverrides } from './data'
 import type { ArtifactAmounts, ReadsCalculation } from './rotationCalculation'
+import { joinedPaces, type PlayedPace } from './rotationPace'
 
 /** The written rotation played for KQM builds: each member's attacks per rotation */
 export interface KqmPlayed {
@@ -26,6 +27,8 @@ export interface KqmPlayed {
   rotationTime?: number
   /** Exact seconds per rotation (unrounded, for rotation search DPS without 0.1 s step noise) */
   exactTime?: number
+  /** Counted from the fight's start: how long the first rotation and the ones after it take */
+  pace?: PlayedPace
   energy?: RotationEnergy
   /** The same rotation's pace with Sacrificial resets disabled, when applicable. */
   energyRotationTime?: number
@@ -188,6 +191,7 @@ function joinedHalves(first: KqmPlayed, other: KqmPlayed): KqmPlayed {
     for (const [label, frames] of Object.entries(sim.stalls ?? {}))
       stalls[label] = (stalls[label] ?? 0) + frames / 2
   const sim = { ...a.sim, frames: (a.sim.frames + b.sim.frames) / 2, stalls }
+  const pace = joinedPaces(first.pace, other.pace)
   return {
     ...played,
     attacks: joinedAttacks([
@@ -199,6 +203,7 @@ function joinedHalves(first: KqmPlayed, other: KqmPlayed): KqmPlayed {
       a.rotations,
       Object.keys(first.fieldTime ?? {}) as CharacterKey[]
     ),
+    ...(pace && { pace }),
     ...askedByBoth(first, other),
   }
 }

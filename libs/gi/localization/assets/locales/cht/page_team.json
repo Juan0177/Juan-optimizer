@@ -991,7 +991,8 @@
     "rotationTime": {
       "label": "循環時間",
       "info": "一次循環所需的時間，用於計算 DPS。儲存於此隊伍。",
-      "playedInfo": "一次循環實際執行所需的時間，用於計算 DPS。"
+      "playedInfo": "一次循環實際執行所需的時間，用於計算 DPS。",
+      "paceInfo": "第一次循環需要 {{first}} 秒，之後每次循環 {{loop}} 秒。DPS 以全部循環計算。"
     },
     "sens": {
       "title": "隊伍傷害的提升方式",
@@ -1075,6 +1076,7 @@
       "share": "的傷害",
       "memberDps": "{{value}} DPS",
       "rotation": "循環",
+      "firstRotation": "首次循環",
       "seconds": "{{value}} 秒",
       "rotationDamage": "每循環傷害",
       "menuHint": "此結果的圖片"
@@ -1824,6 +1826,7 @@
         "investTitle": "命之座投資",
         "notes": "備註",
         "seconds": "{{seconds}} 秒循環",
+        "firstSeconds": "首次循環 {{seconds}} 秒",
         "standardTalents": "{{standard}} · 天賦 {{talents}}",
         "teamDmg": "隊伍傷害",
         "tipBody": "隊伍卡片，以及武器、聖遺物套裝與命之座圖表的圖片，可用於 Discord、Reddit 或 X。",
@@ -3191,7 +3194,8 @@
         "xiaoJump": "魈：每次下落攻擊前都要寫跳躍。靖妖儺舞期間，J 為高跳；HP 由此進行高空下落，LP 為低空下落。處於閒雲的仙力助推時寫法相同：會執行輔助的跳躍與下落。",
         "xiaoRotation": "魈：兩次戰技，接著 Q，再 12 次跳躍下落：靖妖儺舞的 15 秒內可打 12 次，13 次則非常勉強。[collision] 加入下墜期間的命中（[collision=0.5] 為其中一半）。"
       },
-      "syntaxTitle": "編寫方式"
+      "syntaxTitle": "編寫方式",
+      "firstLength": "第一次 {{seconds}} 秒"
     },
     "sheet": {
       "colWeapon": "武器",

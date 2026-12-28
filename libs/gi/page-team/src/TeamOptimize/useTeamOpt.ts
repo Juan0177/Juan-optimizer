@@ -1,4 +1,5 @@
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import type { RotationPace } from '@genshin-optimizer/engine/team'
 import { countedSwitches } from '@genshin-optimizer/engine/team'
 import type {
   ArtCharDatabase,
@@ -16,6 +17,7 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { startTransition, useCallback, useMemo } from 'react'
+import { shownLength } from './rotationLength'
 
 /** A change to the team's Team Optimize settings: edit the draft in place, or return new ones */
 export type TeamOptUpdate = (draft: TeamOpt) => TeamOpt | void
@@ -32,12 +34,18 @@ export function rotationTimeReadout(
   inventory:
     | Pick<TeamOptResult, 'writtenRotation' | 'rotationTime'>
     | undefined,
-  kqmPlayedTime?: number
+  kqmPlayedTime?: number,
+  pace?: RotationPace
 ) {
   const seconds =
     kqmPlayedTime ??
     (inventory?.writtenRotation ? inventory.rotationTime : undefined)
-  return { value: seconds ?? saved, played: seconds !== undefined }
+  return {
+    value: shownLength(seconds ?? saved, pace),
+    // (counted from the start it is measured: no length typed in is every rotation's)
+    played: seconds !== undefined || !!pace,
+    pace,
+  }
 }
 
 /**

@@ -1056,7 +1056,8 @@
     "rotationTime": {
       "label": "Rotasyon süresi",
       "info": "DPS için bir rotasyonun ne kadar sürdüğü. Bu takım için kaydedilir.",
-      "playedInfo": "DPS için, oynandığı haliyle bir rotasyonun ne kadar sürdüğü."
+      "playedInfo": "DPS için, oynandığı haliyle bir rotasyonun ne kadar sürdüğü.",
+      "paceInfo": "İlk rotasyon {{first}} sn, sonrakiler {{loop}} sn sürer. DPS hepsini sayar."
     },
     "sens": {
       "title": "Takım hasarını ne artırır",
@@ -1142,6 +1143,7 @@
       "share": "hasarın payı",
       "memberDps": "{{value}} DPS",
       "rotation": "Rotasyon",
+      "firstRotation": "İlk rotasyon",
       "seconds": "{{value}} sn",
       "rotationDamage": "Rotasyon başına hasar",
       "menuHint": "Bu sonucun resmi"
@@ -1906,6 +1908,7 @@
         "investTitle": "Takımyıldız yatırımı",
         "notes": "Notlar",
         "seconds": "{{seconds}} sn’lik rotasyon",
+        "firstSeconds": "İlk rotasyon {{seconds}} sn",
         "standardTalents": "{{standard}} · Yetenekler {{talents}}",
         "teamDmg": "Takım hasarı",
         "tipBody": "Discord, Reddit veya X için resim olarak bir takım kartı ve silah, yadigar seti, takımyıldız grafikleri.",
@@ -3316,7 +3319,8 @@
         "xiaoJump": "Xiao: her havadan saldırıdan önce sıçramayı yaz. Tüm Şerlerin Laneti’nde J onun yüksek sıçramasıdır; HP oradan yüksekten, LP alçaktan havadan saldırır. Xianyun’un Adeptus Yardımı altında da aynısını yaz: destekli sıçraması ve havadan saldırısı oynanır.",
         "xiaoRotation": "Xiao: iki Beceri hakkı, sonra Q, sonra 12 sıçrama ve havadan saldırı: Tüm Şerlerin Laneti’nin 15 sn’sine 12 tane sığar, 13 ucu ucuna. [collision] inerkenki vuruşu ekler ([collision=0.5]: yarısında)."
       },
-      "syntaxTitle": "Nasıl yazılır"
+      "syntaxTitle": "Nasıl yazılır",
+      "firstLength": "ilki {{seconds}} sn"
     },
     "sheet": {
       "colWeapon": "Silah",

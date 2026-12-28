@@ -991,7 +991,8 @@
     "rotationTime": {
       "label": "Waktu rotasi",
       "info": "Lama satu rotasi, untuk DPS. Disimpan untuk tim ini.",
-      "playedInfo": "Lama satu rotasi seperti dimainkan, untuk DPS."
+      "playedInfo": "Lama satu rotasi seperti dimainkan, untuk DPS.",
+      "paceInfo": "Rotasi pertama berlangsung {{first}} s, rotasi berikutnya {{loop}} s. DPS menghitung semuanya."
     },
     "sens": {
       "title": "Yang menaikkan damage tim",
@@ -1075,6 +1076,7 @@
       "share": "dari damage",
       "memberDps": "{{value}} DPS",
       "rotation": "Rotasi",
+      "firstRotation": "Rotasi pertama",
       "seconds": "{{value}} s",
       "rotationDamage": "Damage per rotasi",
       "menuHint": "Gambar hasil ini"
@@ -1824,6 +1826,7 @@
         "investTitle": "Investasi konstelasi",
         "notes": "Catatan",
         "seconds": "Rotasi {{seconds}}s",
+        "firstSeconds": "Rotasi pertama {{seconds}}s",
         "standardTalents": "{{standard}} · Talenta {{talents}}",
         "teamDmg": "Damage tim",
         "tipBody": "Kartu tim, serta grafik senjata, set artefak, dan konstelasi, sebagai gambar untuk Discord, Reddit, atau X.",
@@ -3191,7 +3194,8 @@
         "xiaoJump": "Xiao: tulis lompatan sebelum setiap plunge. Dalam Bane of All Evil, J adalah lompatan tingginya; HP dari sana menjadi plunge tinggi, LP plunge rendah. Dengan Adeptal Assistance Xianyun, tulis sama saja: lompatan dan plunge bantuannya yang dimainkan.",
         "xiaoRotation": "Xiao: kedua charge Skill, lalu Q, lalu 12 jump-plunge: 12 muat dalam 15 s Bane of All Evil, 13 hanya nyaris. [collision] menambah hit saat turun ([collision=0.5]: pada separuhnya)."
       },
-      "syntaxTitle": "Cara menulisnya"
+      "syntaxTitle": "Cara menulisnya",
+      "firstLength": "yang pertama {{seconds}} s"
     },
     "sheet": {
       "colWeapon": "Senjata",

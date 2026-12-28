@@ -27,7 +27,7 @@ import type {
   TeamOptSetRanker,
   TeamOptSolveInput,
 } from './solveTypes'
-import { TeamOptCancelled } from './solveTypes'
+import { TeamOptCancelled, teamOptSetKey } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
 import { bySlot, copyState, teamOptPool } from './teamState'
@@ -37,6 +37,9 @@ import type { TeamSteps } from './teamSteps'
 const MIXED_SET_RANKS = 3
 /** The most builds ranked in the sets a member has: its own and the next ones */
 const SAME_SET_RANKS = 6
+
+/** The most teams with a pick kept: the ranked weapons of a team, and a few picks of each */
+const PICKED_KEPT = 64
 
 /** A set ranker for the searches that need the exact solver: made once one does */
 type RankerSource = () => Promise<TeamOptSetRanker | undefined> | undefined
@@ -80,6 +83,14 @@ export function createSessionSearch(
     JSON.stringify([s.builds, s.weaponIds, s.lockedPairs])
   const memberOf = (ck: CharacterKey) =>
     members.find((m) => m.characterKey === ck)
+  /** The teams picks made (`s` with the pick, its teammates settled) */
+  const picked = new Map<string, TeamState>()
+  const pickKeyOf = (s: TeamState, ck: CharacterKey, pick: TeamOptPick) =>
+    `${keyOf(s)}#${ck}#${pick.weaponId}#${teamOptSetKey(pick)}`
+  const keepPicked = (key: string, team: TeamState) => {
+    picked.set(key, team)
+    if (picked.size > PICKED_KEPT) picked.delete(picked.keys().next().value!)
+  }
   const othersIn = (ck: CharacterKey) =>
     members.filter((m) => m.characterKey !== ck && !m.isTc)
   // (the page between steps: a pick's work never holds it up; workers are already off-thread)
@@ -528,20 +539,18 @@ export function createSessionSearch(
       const searched = await search(s, member, w, pick, true)
       const option = optionOf(unmetNow, w, searched)
       if (!option) return undefined
+      const own = { ...pick, weaponId: w.id }
       // (a weapon that changes a teammate's ER requirement: worth the team with that teammate's
       // artifacts searched again, as the run and the KQM tab count it)
-      if (needsSettle && searched?.found) {
+      if (searched?.found) {
         const team = copyState(s)
         team.builds[ck] = bySlot(database, searched.found.artifactIds)
         team.weaponIds[ck] = w.id
-        const settled = await settle(
-          team,
-          s,
-          ck,
-          { ...pick, weaponId: w.id },
-          cancelled,
-          true
-        )
+        const settled = needsSettle
+          ? await settle(team, s, ck, own, cancelled, true)
+          : team
+        if (!cancelled() && !pick.setPair)
+          keepPicked(pickKeyOf(s, ck, own), settled)
         if (settled !== team) {
           const ev = evaluateIn(settled)
           if (ev) {
@@ -621,7 +630,11 @@ export function createSessionSearch(
     best,
     breathe,
     keyOf,
+    keepPicked,
     memberOf,
+    needsIn,
+    picked,
+    pickKeyOf,
     poolIn,
     ranked,
     rankings,

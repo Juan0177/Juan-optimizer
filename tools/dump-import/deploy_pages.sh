@@ -56,10 +56,11 @@ fi
 rsync -a dist/apps/frontend/ $SITE/
 cd $SITE
 git add -A
-# the assets of the new build and of the last 4 deploys stay (open tabs still load their chunks);
+# the assets of the new build and of the last 12 deploys stay (open tabs, and pages the browser
+# kept, still load their chunks: there can be 8 deploys in a day);
 # older ones go: GitHub Pages timed out publishing ~15.7K files. A failed prune doesn't stop the
 # deploy.
-python3 -I $REPO_ROOT/tools/site/prune_site.py $SITE $REPO_ROOT/dist/apps/frontend 4 --apply ||
+python3 -I $REPO_ROOT/tools/site/prune_site.py $SITE $REPO_ROOT/dist/apps/frontend 12 --apply ||
   echo "WARNING: old builds not pruned (the deploy goes on)"
 git -c user.name="$OWNER" -c user.email="$OWNER@users.noreply.github.com" commit -q -m "Deploy v$VERSION $(date '+%F %T')" || echo "nothing changed"
 git push -q origin $BRANCH
@@ -88,7 +89,7 @@ else
   # sitemap <lastmod>: the deployed date for unchanged pages, today for changed ones; the changed
   # URLs are submitted to IndexNow once the upload is live
   node tools/site/seo-publish.mjs lastmod dist/apps/frontend-released $COM_SITE > /tmp/indexnow-urls.txt
-  if ! node tools/site/keep-builds.mjs dist/apps/frontend-released $COM_SITE 4; then
+  if ! node tools/site/keep-builds.mjs dist/apps/frontend-released $COM_SITE 12; then
     echo "WARNING: too many files to upload: stellaroptimizer.com not updated"
   elif npx --yes wrangler@4 pages deploy $COM_SITE --project-name $CF_PROJECT \
     --branch main --commit-hash $(git rev-parse HEAD) --commit-message "v$VERSION" --commit-dirty=true; then

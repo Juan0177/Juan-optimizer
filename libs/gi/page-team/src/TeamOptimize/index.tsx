@@ -17,6 +17,7 @@ import {
 import type { SimGear } from '@genshin-optimizer/engine/sim'
 import type {
   BonusStats,
+  RotationPace,
   RunAttackState,
   TeamOptMember,
 } from '@genshin-optimizer/engine/team'
@@ -70,6 +71,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
+import type { TFunction } from 'i18next'
 import {
   memo,
   useCallback,
@@ -146,6 +148,7 @@ import { RunDialog } from './RunDialog'
 import { RunProblem } from './RunProblem'
 import { TeamRunLine } from './RunProgress'
 import { useResultSession } from './resultSession'
+import { paceInfo, ResultPace } from './rotationLength'
 import {
   teamRunRotationForRun,
   useMemberNames,
@@ -207,6 +210,7 @@ import {
 import { useTeamOptRefresh } from './useTeamOptRefresh'
 import type { TeamOptRunState, TeamOptStatus } from './useTeamOptRun'
 import { useTeamOptRun } from './useTeamOptRun'
+import { useWrittenPace } from './useWrittenPace'
 import { VersionNote } from './VersionNote'
 import { RotationSearchButton } from './WriterToolbar'
 
@@ -652,7 +656,7 @@ export default memo(function TeamBuildWorkspace({
     result?.savedAt,
     NO_PICKS
   )
-  const { picks, view: pickView } = teamPicked
+  const { picks, view: pickView, isRunShown } = teamPicked
   const [gearComparison, setGearComparison] = useStateOf<
     TeamOptGearComparison | undefined
   >(result?.savedAt, undefined)
@@ -662,7 +666,8 @@ export default memo(function TeamBuildWorkspace({
     result?.result.optimized[0]
   )
   const sessionOfResult = useResultSession(result, sessionOf)
-  const hasPicks = !!gearComparison || Object.keys(picks).length > 0
+  const hasPicks =
+    !!gearComparison || (Object.keys(picks).length > 0 && !isRunShown)
   const shownBase = useMemo(
     () =>
       picked && gearComparison
@@ -701,6 +706,8 @@ export default memo(function TeamBuildWorkspace({
             after: refreshed.after,
             attacks: refreshed.attacks,
             rotationTime: refreshed.rotationTime,
+            pace: refreshed.pace,
+            fieldTime: refreshed.fieldTime,
             beforeRotationTime: refreshed.beforeRotationTime,
             energy: refreshed.energy,
             attackStates: refreshed.attackStates,
@@ -1020,7 +1027,8 @@ export default memo(function TeamBuildWorkspace({
       {...rotationTimeReadout(
         rotationTime,
         teamShown,
-        kqmPlayed ? (kqmRotationTime ?? rotationTime) : undefined
+        kqmPlayed ? (kqmRotationTime ?? rotationTime) : undefined,
+        rotationPace
       )}
       disabled={running}
       onChange={(seconds) =>
@@ -1179,6 +1187,23 @@ export default memo(function TeamBuildWorkspace({
       },
     [shownGear, shownTeamOpt, memberKeys]
   )
+  const isKqmTab = mode === 'kqm'
+  const resultPace = isKqmTab ? kqmShown?.played?.pace : teamShown?.pace
+  const replayedPace = useWrittenPace({
+    teamId,
+    members,
+    kqm: isKqmTab ? (teamOpt.kqm ?? defaultTeamOptKqm) : undefined,
+    kqmBuilds: isKqmTab ? kqmShown?.builds : undefined,
+    gear: teamShown ? shownSimGear : undefined,
+    overrides: isKqmTab ? kqmOverrides : undefined,
+    seconds: isKqmTab ? (kqmRotationTime ?? rotationTime) : teamShownTime,
+    enabled: !running && !resultPace,
+  })
+  const rotationPace = resultPace ?? replayedPace
+  // (a result saved without its pace has the one played again, while it is current)
+  const filledPace = (isKqmTab ? kqmShown : teamShown)
+    ? replayedPace
+    : undefined
   // (a result's views list the buffs of its builds: the weapons and sets it picked are in use)
   const resultBuffs = useTeamOptResultBuffs(
     teamId,
@@ -1295,7 +1320,7 @@ export default memo(function TeamBuildWorkspace({
       </>
     )
 
-  return (
+  const page = (
     // each section is its own panel on the page; KQM's are steps (rotation, setup, builds), further apart
     <Box
       ref={workspaceRef}
@@ -2131,6 +2156,7 @@ export default memo(function TeamBuildWorkspace({
       )}
     </Box>
   )
+  return <ResultPace.Provider value={filledPace}>{page}</ResultPace.Provider>
 })
 
 /** A team without members: they are picked first */
@@ -2201,6 +2227,7 @@ function RotationTimeInput({
   onChange,
   disabled,
   played,
+  pace,
   compact,
 }: {
   value: number
@@ -2208,6 +2235,7 @@ function RotationTimeInput({
   disabled?: boolean
   /** The time the displayed builds took to play the rotation. */
   played?: boolean
+  pace?: RotationPace
   /** A chip at the end of the rotation's line: its icon for the label, the help on hover */
   compact?: boolean
 }) {
@@ -2257,10 +2285,12 @@ function RotationTimeInput({
         {unit}
       </Box>
     )
-    const playedInfo = t(
-      'teamOpt.rotationTime.playedInfo',
-      'How long one rotation takes as played, for the DPS.'
-    )
+    const playedInfo =
+      paceInfo(t as unknown as TFunction, pace) ||
+      t(
+        'teamOpt.rotationTime.playedInfo',
+        'How long one rotation takes as played, for the DPS.'
+      )
     return compact ? (
       <Tooltip arrow title={playedInfo} placement="top">
         {readout}

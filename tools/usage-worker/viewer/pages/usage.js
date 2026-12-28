@@ -53,9 +53,11 @@ async function load(more) {
   if (answer.readAt)
     $('foot').textContent =
       `Read ${ago(answer.readAt)} · ${answer.where === '--local' ? 'local store' : 'Cloudflare'}`
-  if (!answer.numbers) return
-  shown = answer.numbers
-  draw()
+  if (answer.numbers) {
+    shown = answer.numbers
+    draw()
+  } else if (!shown) $('page').replaceChildren()
+  if (answer.isReading) load({ wants: 'settled' })
 }
 
 function choose(more) {
@@ -119,7 +121,7 @@ function drawChoices() {
       {
         type: 'button',
         title: 'Read Cloudflare again',
-        onclick: () => load({ refresh: 1 }),
+        onclick: () => load({ wants: 'refresh' }),
       },
       '↻ Refresh'
     )

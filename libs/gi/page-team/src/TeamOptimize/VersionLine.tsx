@@ -32,6 +32,7 @@ import {
 } from './kqmVersionQueue'
 import { memberNamesOf } from './memberNames'
 import { Clock } from './RotationSearchStatus'
+import { shownLength } from './rotationLength'
 import { kqmRotationId, writtenRotationOf } from './rotationStore'
 import {
   focusSx,
@@ -95,7 +96,10 @@ function useLineStatus(row: VersionRow) {
     row.summary?.rotationTime !== undefined
       ? t('teamOpt.versions.rotation', {
           defaultValue: '{{seconds}} s',
-          seconds: row.summary.rotationTime.toFixed(1),
+          seconds: shownLength(
+            row.summary.rotationTime,
+            row.summary.pace
+          ).toFixed(1),
         })
       : undefined
   const percent = Math.round(progress * 100)

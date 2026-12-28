@@ -1,4 +1,8 @@
-import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
+import type {
+  BonusStats,
+  PlayedPace,
+  RunAttackState,
+} from '@genshin-optimizer/engine/team'
 import type {
   ArtifactSetKey,
   ArtifactSlotKey,
@@ -208,6 +212,8 @@ export interface TeamOptResult {
   attacks?: TeamOpt['attacks']
   /** The written rotation's average length with the result's weapons. */
   rotationTime?: number
+  /** Its first rotation and the ones after it, when it is counted from the fight's start */
+  pace?: PlayedPace
   /** Seconds each member is on the field a rotation, as the rotation plays with the result's weapons */
   fieldTime?: Partial<Record<CharacterKey, number>>
   /** The reference rotation time when evaluating the equipped gear separately. */
@@ -284,6 +290,8 @@ export interface TeamOptPickView {
   after: TeamOptEvaluation
   attacks?: TeamOpt['attacks']
   rotationTime?: number
+  pace?: PlayedPace
+  fieldTime?: TeamOptResult['fieldTime']
   /**
    * The members whose Energy Recharge requirement the picks change (an energy weapon picked or
    * taken away): the run's, and now; their artifacts were searched again for it

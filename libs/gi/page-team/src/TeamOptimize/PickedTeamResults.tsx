@@ -20,6 +20,8 @@ import { TeamOptResults } from './TeamOptResults'
 export interface TeamPicked {
   picks: TeamOptPicks
   view?: TeamOptPickView
+  /** They could not be worked out (no build of theirs meets the minimums): the run's team is shown */
+  isRunShown?: boolean
 }
 
 /** What the inspector and top builds get of the picks: ahead of the page around them */
@@ -97,10 +99,12 @@ export function PickedTeamResults({
   )
   const onView = useCallback(
     (view: TeamOptPickView | undefined, done: boolean) => {
+      const { picks, view: before } = latest.current
+      const isRunShown = done && !view && Object.keys(picks).length > 0
       const next =
-        latest.current.view === view
+        before === view && !isRunShown
           ? latest.current
-          : { picks: latest.current.picks, view }
+          : { picks, view, ...(isRunShown && { isRunShown }) }
       const at = total.get()
       startTransition(() => {
         setLive(next)
@@ -136,7 +140,7 @@ export function PickedTeamResults({
       rotationTime={shownTime}
       total={total}
       totalTime={runTime}
-      picked={hasPicks}
+      picked={hasPicks && !live.isRunShown}
       inspector={inspector(picking)}
       supplement={supplement(picking)}
     />

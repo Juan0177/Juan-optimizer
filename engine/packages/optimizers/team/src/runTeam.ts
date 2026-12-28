@@ -107,6 +107,8 @@ export function withReplayedPicks(
       after: withRunVerdict(selected.evaluation, view.after),
       attacks: selected.attacks,
       rotationTime: selected.rotationTime,
+      pace: selected.played?.pace,
+      fieldTime: selected.played?.fieldTime,
     }
   }
   return {
@@ -315,6 +317,7 @@ export function recalculateTeamOpt(
     rounds: 0,
     attacks: selected.attacks,
     rotationTime: selected.rotationTime,
+    pace: selected.played?.pace,
     ...(selected.played?.fieldTime && {
       fieldTime: selected.played.fieldTime,
     }),
@@ -411,6 +414,7 @@ export async function runTeamOpt(
         after: withRunVerdict(selected.evaluation, result.after),
         attacks: selected.attacks,
         rotationTime: selected.rotationTime,
+        pace: selected.played?.pace,
         fieldTime: selected.played?.fieldTime,
         writtenRotation: job.rotation,
         refreshedEnergyCalculator: selected.energyCalculator || undefined,

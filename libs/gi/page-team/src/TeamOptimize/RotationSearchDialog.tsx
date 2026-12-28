@@ -38,7 +38,8 @@ import {
   TimeBar,
 } from './RotationSearchStatus'
 import { RunProblem } from './RunProblem'
-import type { ErShort, RotationPlayed } from './rotationSearchSource'
+import { shownLength } from './rotationLength'
+import type { ErShort, RotationPlayed, ShownPlay } from './rotationSearchSource'
 import type { FoundRotation, SearchOutcome } from './rotationSearchView'
 import { listedRotations, yoursToBeat } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
@@ -500,7 +501,7 @@ export function YourRotation({
   words: readonly RotationWordStep[]
   opener: string
   names: readonly RotationMember[]
-  shown?: { dps: number; time: number }
+  shown?: ShownPlay
   format?: (dps: number) => string
 }) {
   const { t } = useTranslation('page_team')
@@ -533,7 +534,7 @@ export function YourRotation({
         </Typography>
         {shown && (
           <Typography sx={{ ...type.label, ...numSx }}>
-            {shown.time.toFixed(1)} s ·{' '}
+            {shownLength(shown.time, shown.pace).toFixed(1)} s ·{' '}
             <Box
               component="span"
               sx={{ color: 'text.primary', fontWeight: 700 }}

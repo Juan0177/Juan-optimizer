@@ -322,6 +322,9 @@ export function rotationScorer(
     const score = {
       dps: (damage?.total ?? 0) / exactTime,
       time,
+      ...(played.pace && {
+        pace: { first: played.pace.first, loop: played.pace.loop },
+      }),
       warnings: [...new Set(played.warnings)],
       waits: played.stalls,
       ...(leftOut.length && { leftOut }),

@@ -15,6 +15,7 @@ import {
   kqmBurstEvery,
   teamBurstEvery,
   type WrittenRotation,
+  writtenPace,
   writtenSeconds,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -31,6 +32,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
+import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import {
   startTransition,
@@ -51,6 +53,7 @@ import type { TimelineMoment } from './RotationTimeline'
 import { RotationTimeline } from './RotationTimeline'
 import { STEADY_COUNTED, STEADY_REPEATS } from './RotationTiming'
 import { conditionsKey, publishConditions } from './rotationConditionsStore'
+import { paceInfo, shownLength } from './rotationLength'
 import { enemyPrint, useMemberNames, useSimTeam } from './rotationReplay'
 import {
   rotationIdOf,
@@ -625,9 +628,11 @@ export const KqmTimeline = section(function KqmTimeline({
     )
   if (!result?.sim) return null
   // (one written rotation's length, as the writer shows it)
-  const length =
-    writtenSeconds(result as NonNullable<typeof result>) ??
-    result.sim.frames / 60
+  const pace = writtenPace(result)
+  const length = shownLength(
+    writtenSeconds(result) ?? result.sim.frames / 60,
+    pace
+  )
   const shownRotation = wholeSim && whole ? whole.rotation : result.rotation
   const countedFrom =
     repeating && (energySim || wholeSim)
@@ -639,18 +644,29 @@ export const KqmTimeline = section(function KqmTimeline({
         dense
         actions={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Typography
-              component="span"
-              sx={{ ...type.label, ...numSx, display: 'inline-flex', gap: 0.5 }}
+            <Tooltip
+              arrow
+              title={paceInfo(t as unknown as TFunction, pace) ?? ''}
+              placement="top"
             >
-              {t('teamOpt.kqm.rotationLength', 'Rotation')}
-              <Box
+              <Typography
                 component="span"
-                sx={{ color: 'text.primary', fontWeight: 650 }}
+                sx={{
+                  ...type.label,
+                  ...numSx,
+                  display: 'inline-flex',
+                  gap: 0.5,
+                }}
               >
-                {siteDecimal(length)} s
-              </Box>
-            </Typography>
+                {t('teamOpt.kqm.rotationLength', 'Rotation')}
+                <Box
+                  component="span"
+                  sx={{ color: 'text.primary', fontWeight: 650 }}
+                >
+                  {siteDecimal(length)} s
+                </Box>
+              </Typography>
+            </Tooltip>
             <Tooltip
               arrow
               title={t(

@@ -44,7 +44,11 @@ import type {
   RotationTimingSettings,
   SimGear,
 } from '@genshin-optimizer/engine/sim'
-import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
+import type {
+  BonusStats,
+  RotationPace,
+  RunAttackState,
+} from '@genshin-optimizer/engine/team'
 import {
   simTeamOf,
   teamCalculatorTargets,
@@ -103,6 +107,13 @@ export interface TabRotation {
   frameData: FrameData
 }
 
+/** A rotation's figures as its tab shows them: its DPS, its length (s) and its pace */
+export interface ShownPlay {
+  dps: number
+  time: number
+  pace?: RotationPace
+}
+
 /** The builds a rotation search plays with: a KQM result's, or a team build of Team optimize's */
 export interface RotationSearchSource {
   tab: 'kqm' | 'team'
@@ -113,7 +124,7 @@ export interface RotationSearchSource {
   /** The DPS with them of the rotation they were found for, over its exact time */
   dps: number
   /** …and as the tab shows it: its DPS and its length (s) */
-  shown: { dps: number; time: number }
+  shown: ShownPlay
   /**
    * Its Energy Recharge requirements are typed in, not worked out from the rotation: the builds
    * found for another rotation meet the same ones, so its needs are not priced
@@ -388,6 +399,7 @@ export function kqmSearchSource({
     shown: {
       dps: kqmResultDps(result),
       time: result.played?.rotationTime ?? teamOpt.rotationTime ?? 0,
+      pace: result.played?.pace,
     },
     manualEr,
     prices: () => {
@@ -560,7 +572,10 @@ export function teamSearchSource({
   liveTeamOpt,
 }: TeamBuildArgs & {
   /** The team build of a run with `teamOpt`, its rotation's attacks and time in it */
-  result: Pick<TeamOptResult, 'builds' | 'weapons' | 'after' | 'attackStates'>
+  result: Pick<
+    TeamOptResult,
+    'builds' | 'weapons' | 'after' | 'attackStates' | 'pace'
+  >
   /** The tab's settings now, for the ER calculator (else `teamOpt`) */
   liveTeamOpt?: TeamOpt
 }): RotationSearchSource {
@@ -616,7 +631,7 @@ export function teamSearchSource({
     ),
     funded,
     dps,
-    shown: { dps, time },
+    shown: { dps, time, pace: result.pace },
     manualEr,
     prices: (pause) => {
       if (manualEr) return Promise.resolve({})

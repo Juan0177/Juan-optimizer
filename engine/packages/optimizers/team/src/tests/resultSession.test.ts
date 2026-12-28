@@ -12,9 +12,19 @@ import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { preprocess, solveLocal } from '@genshin-optimizer/gi/solver'
 import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
 import { afterEach, describe, expect, it } from 'vitest'
-import { recalculateTeamOpt, teamOptResultSession } from '../runTeam'
+import { initStatus } from '../runSolver'
+import {
+  recalculateTeamOpt,
+  runTeamOpt,
+  teamOptResultSession,
+} from '../runTeam'
 import { clearTeamOptSolveMemo } from '../solveMemo'
-import type { TeamOptBuilds, TeamOptSolver } from '../solveTypes'
+import type {
+  TeamOptBuilds,
+  TeamOptGearComparison,
+  TeamOptResult,
+  TeamOptSolver,
+} from '../solveTypes'
 
 const localSolve: TeamOptSolver = async ({
   arts,
@@ -165,6 +175,114 @@ describe("a saved result's session", () => {
     expect(picked.weapons.Faruzan).toBe(breezeborne.id)
     // (before, its party buff counted as always on: the result's replay has no window for it)
     expect(Math.abs(estimate / picked.after.total - 1)).toBeLessThan(0.01)
+  })
+
+  const energyMinimum = (value: number) => ({
+    statFilters: {
+      [JSON.stringify(['basic', 'enerRech_'])]: [{ value, disabled: false }],
+    },
+  })
+  it.each([
+    ['a minimum within reach', energyMinimum(215)],
+    ['a minimum out of reach', energyMinimum(900)],
+    ['set rules', { artSetExclusion: { [SETS[0]]: [2, 4] } }],
+  ] as const)('tries gear on a team that misses %s set since the run', async (_, since) => {
+    const { database, job, builds, harp } = stellarTeam()
+    database.arts.new({
+      setKey: SETS[0],
+      slotKey: 'flower',
+      mainStatKey: 'hp',
+      rarity: 5,
+      level: 20,
+      location: '',
+      lock: false,
+      substats: [{ key: 'enerRech_', value: 32.4 }],
+    })
+    const result = recalculateTeamOpt(database, job, {
+      builds,
+      weapons: {},
+      optimized: ['Vesna', 'Faruzan', 'Anastasya'],
+    })
+    const [vesna] = database.teams.get(job.teamId)!.loadoutData
+    database.optConfigs.set(
+      database.teamChars.get(vesna!.teamCharId)!.optConfigId,
+      since as Parameters<typeof database.optConfigs.set>[1]
+    )
+
+    const session = await teamOptResultSession(
+      database,
+      job,
+      result,
+      localSolve
+    )
+    const picked = (await session!.pick(
+      { Anastasya: { weaponId: harp.id } },
+      'Anastasya'
+    ))!
+    expect(picked.weapons.Anastasya).toBe(harp.id)
+    expect(picked.builds.Vesna).toEqual(result.builds.Vesna)
+    expect(picked.after.total).toBeLessThan(result.after.total * 0.99)
+    expect(picked.rankings.weapons.length).toBeGreaterThan(1)
+    expect(!!picked.after.unmet.Vesna?.length).toBe('statFilters' in since)
+  })
+
+  it('lists a teammate taking the weapon a member gives up for another, worth what picking both gives', async () => {
+    const { database, job, builds, harp, breezeborne } = stellarTeam()
+    const optimized: CharacterKey[] = ['Vesna', 'Faruzan', 'Anastasya']
+    let result: TeamOptResult | undefined
+    let rows: TeamOptGearComparison[] = []
+    await runTeamOpt(
+      database,
+      { ...job, rankFrom: { builds, weapons: {}, optimized } },
+      initStatus(),
+      {
+        onResult: (found) => {
+          result = found
+        },
+        onOptions: () => {},
+        onGearComparisons: (found) => {
+          rows = found
+        },
+      }
+    )
+    const session = (await teamOptResultSession(
+      database,
+      job,
+      result!,
+      localSolve
+    ))!
+    const traded = {
+      Faruzan: { weaponId: breezeborne.id },
+      Anastasya: { weaponId: harp.id },
+    }
+    const picked = (await session.pick(
+      { Anastasya: traded.Anastasya, Faruzan: traded.Faruzan },
+      'Faruzan'
+    ))!
+    const row = rows.find(({ weapons }) =>
+      (['Faruzan', 'Anastasya'] as const).every(
+        (ck) => weapons[ck] === traded[ck].weaponId
+      )
+    )!
+    expect(row.changed).toEqual(
+      expect.arrayContaining(['Faruzan', 'Anastasya'])
+    )
+    expect(row.after.total / picked.after.total).toBeGreaterThan(0.998)
+    const setsIn = (build: Record<string, string | undefined>) =>
+      Object.values(build)
+        .map((id) => database.arts.get(id)!.setKey)
+        .sort()
+        .join()
+    for (const { builds, weapons, changed } of rows) {
+      for (const ck of optimized)
+        if (!changed.includes(ck)) {
+          expect(weapons[ck]).toBe(result!.weapons[ck])
+          expect(setsIn(builds[ck]!)).toBe(setsIn(result!.builds[ck]!))
+        }
+      const pieces = Object.values(builds).flatMap((b) => Object.values(b!))
+      expect(new Set(pieces).size).toBe(pieces.length)
+      expect(new Set(Object.values(weapons)).size).toBe(optimized.length)
+    }
   })
 
   /** The team's session, with a second piece of Vesna's set in some slots */

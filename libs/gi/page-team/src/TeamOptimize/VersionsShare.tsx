@@ -35,6 +35,7 @@ import {
   kqmMembersStats,
   shareStamp,
 } from './kqmTeamCard'
+import { shownLength } from './rotationLength'
 import {
   kqmRotationId,
   savedTimingOf,
@@ -142,7 +143,7 @@ function useSheet(rows: readonly VersionRow[], rootId: string) {
         // (juanlab: in the site's language, "20,0 s"; English as Stellar writes it)
         seconds:
           time !== undefined
-            ? `${localizeDecimal(time.toFixed(1), locale)} s`
+            ? `${localizeDecimal(shownLength(time, summary.pace).toFixed(1), locale)} s`
             : undefined,
         rotations: cardRotations(
           shownRotation(

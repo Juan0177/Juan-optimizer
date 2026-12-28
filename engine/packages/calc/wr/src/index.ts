@@ -42,6 +42,7 @@ export {
   assignReads,
   constantFold,
   constantFolder,
+  MAX_OPERANDS,
   mergeIdentical,
   numberText,
   optimize,

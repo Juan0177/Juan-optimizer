@@ -1,6 +1,9 @@
 import { BootstrapTooltip } from '@genshin-optimizer/common/ui'
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
-import type { TeamOptMember } from '@genshin-optimizer/engine/team'
+import type {
+  RotationPace,
+  TeamOptMember,
+} from '@genshin-optimizer/engine/team'
 import { memberCharacter } from '@genshin-optimizer/engine/team'
 import {
   artifactDefIcon,
@@ -62,6 +65,12 @@ import {
 import { betaOf, shareStamp } from './kqmTeamCard'
 import { memberLevel, NewDot } from './memberBadges'
 import type { ResultDetailsData } from './ResultDetails'
+import {
+  firstRotationNote,
+  shownField,
+  shownLength,
+  usePacedPlay,
+} from './rotationLength'
 import { useMemberNames } from './rotationReplay'
 import { type ShownRotation, shownRotation } from './shownRotation'
 import { focusSx, numSx, pieceCaptionSx } from './ui'
@@ -120,6 +129,8 @@ function useSheetData({
   const team = useTeam(teamId)
   const { names, rotation } = useShownRotation(teamId, members, 'inventory')
   const { total } = result.after
+  const paced = usePacedPlay(result)
+  const field = shownField(paced)
   const fieldTimes = runTeamOpt.energyCalculator?.members
   const rows: Row[] = members.map((member) => {
     const { characterKey, isTc, loadoutDatum } = member
@@ -147,7 +158,7 @@ function useSheetData({
       }
     const damage = result.after.members[characterKey] ?? 0
     const fieldTime = fieldTimes?.[characterKey]?.fieldTime
-    const playedField = result.fieldTime?.[characterKey]
+    const playedField = field?.[characterKey]
     const er = details?.after[characterKey]?.find(
       ([k]) => k === 'enerRech_'
     )?.[1]
@@ -182,7 +193,16 @@ function useSheetData({
   })
   const hasField = rows.some((r) => r.field)
   const optimized = result.optimized.length > 0
-  return { team, names, rotation, rows, total, hasField, optimized }
+  return {
+    team,
+    names,
+    rotation,
+    rows,
+    total,
+    hasField,
+    optimized,
+    pace: paced.pace,
+  }
 }
 
 /**
@@ -227,7 +247,7 @@ export function ResultSheet({
 }) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
-  const { rotation, rows, total, hasField, optimized } = useSheetData({
+  const { rotation, rows, total, hasField, optimized, pace } = useSheetData({
     teamId,
     members,
     result,
@@ -275,6 +295,7 @@ export function ResultSheet({
       rows={views}
       total={total}
       rotationTime={rotationTime}
+      pace={pace}
       hasField={hasField}
       rotation={rotation}
       reveal={reveal}
@@ -361,6 +382,7 @@ export function SheetBody({
   rows,
   total,
   rotationTime,
+  pace,
   hasField,
   rotation: { turns, opener },
   notes,
@@ -371,6 +393,7 @@ export function SheetBody({
   rows: SheetRowView[]
   total: number
   rotationTime?: number
+  pace?: RotationPace
   hasField: boolean
   rotation: ShownRotation
   notes?: ReactNode
@@ -654,7 +677,10 @@ export function SheetBody({
               label={t('teamOpt.kqm.share.rotation', 'Rotation')}
               length={
                 rotationTime
-                  ? secondsText(`${rotationTime}`, i18n?.language)
+                  ? secondsText(
+                      `${shownLength(rotationTime, pace)}`,
+                      i18n?.language
+                    )
                   : undefined
               }
               turns={turns}
@@ -1112,7 +1138,7 @@ export function SheetPictureDialog({
     'sheet_gen',
   ])
   const { gender } = useDBMeta()
-  const { team, names, rotation, rows, total, optimized } = useSheetData({
+  const { team, names, rotation, rows, total, optimized, pace } = useSheetData({
     teamId,
     members,
     result,
@@ -1152,7 +1178,7 @@ export function SheetPictureDialog({
     seconds: rotationTime
       ? t('page_team:teamOpt.kqm.share.seconds', {
           defaultValue: '{{seconds}}s rotation',
-          seconds: rotationTime,
+          seconds: shownLength(rotationTime, pace),
         })
       : undefined,
     rotations: cardRotations(
@@ -1172,6 +1198,9 @@ export function SheetPictureDialog({
             'Optimized with your artifacts'
           )
         : t('page_team:teamOpt.sheet.notesAsIs', 'Builds run as they are'),
+      rotationTime
+        ? firstRotationNote(t as unknown as TFunction, pace)
+        : undefined,
     ]),
     beta: betaOf(
       rows.flatMap((row) => [

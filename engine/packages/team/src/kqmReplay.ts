@@ -18,6 +18,7 @@ import {
 } from './kqmPlayed'
 import type { TeamOptMember } from './members'
 import { rotationCalculation, StatReadsKept } from './rotationCalculation'
+import { rotationPace } from './rotationPace'
 import {
   tabEnemyFreezeImmune,
   tabEnemyInnateAura,
@@ -206,7 +207,12 @@ export function writtenKqmReplay({
             ...a,
             hits: a.hits / counted,
           }))
-    const result = { attacks, ...kqmPlayTimes(played.sim, counted, keys) }
+    const pace = rotationPace(played.sim, counted, keys)
+    const result = {
+      attacks,
+      ...kqmPlayTimes(played.sim, counted, keys),
+      ...(pace && { pace }),
+    }
     if (wantsEnergy && !wantsEnergy(result))
       return { ...result, ...whole.asked() }
     const { start, frames, swaps, actions, stalls, stallSpans, resetsCame } =
