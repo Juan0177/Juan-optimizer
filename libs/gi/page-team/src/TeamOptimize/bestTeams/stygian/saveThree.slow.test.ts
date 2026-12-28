@@ -34,6 +34,7 @@ import {
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { kqmStandardOf, releaseKqmWorkers } from '@genshin-optimizer/gi/solver'
 import { afterAll, beforeAll, expect, it } from 'vitest'
+import { calculatorGameMode } from '../../../Enemy/gameMode'
 import {
   fightEvaluations,
   fightTeamOf,
@@ -209,6 +210,7 @@ async function settledTrio(database: ArtCharDatabase): Promise<ThreeOutcome> {
       kqmTab: false,
       standard: kqmStandardOf({ rolls: 28 }),
       enemy: bossEnemy(boss, DIFFICULTY),
+      gameMode: 'stygian',
       taken,
       ...testNames(),
     }
@@ -346,6 +348,9 @@ it('three teams, each against its boss', () => {
   for (const [i, id] of ids.entries()) {
     const team = database.teams.get(id)!
     expect(team.name).toBe(`Against ${TEAMS[i]!.boss}`)
+    // (a Stygian boss drops no Energy: both tabs open so)
+    for (const tab of [team.teamOpt!, team.teamOpt!.kqm!])
+      expect(calculatorGameMode(tab.energyCalculator)).toBe('stygian')
     for (const enemy of [team, team.teamOpt!.kqm!.enemy!]) {
       const applied = appliedStygianPreset(enemy)!
       expect(applied.boss.id).toBe(TEAMS[i]!.boss)

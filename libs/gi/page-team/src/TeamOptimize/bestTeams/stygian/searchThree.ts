@@ -239,6 +239,7 @@ export async function findThreeTeams({
       mode,
       weapons,
       skipUncharged: true,
+      gameMode: 'stygian',
       gender,
       i18n,
     },
@@ -348,6 +349,7 @@ export async function findThreeTeams({
               main,
               library,
               enemy,
+              gameMode: 'stygian',
               gender,
               i18n,
             })

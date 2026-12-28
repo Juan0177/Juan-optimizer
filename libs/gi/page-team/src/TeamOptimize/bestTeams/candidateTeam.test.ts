@@ -1,3 +1,4 @@
+import { calculateEnergyRecharge } from '@genshin-optimizer/engine/energy'
 import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -344,6 +345,38 @@ describe('a search with no open team', () => {
       enemyLevel: 105,
       pyro_enemyRes_: 10,
     })
+  })
+
+  it('a Stygian boss drops no Energy: the Recharge asked for is more', async () => {
+    const abyss = await prepared(settingOf())
+    const stygian = await prepared(settingOf({ gameMode: 'stygian' }))
+    const calculatorOf = ({ teamOpt }: typeof abyss) =>
+      teamOpt.kqm!.energyCalculator!
+    expect(calculatorOf(abyss).enemyParticles).toBe(9)
+    expect(calculatorOf(stygian).enemyParticles).toBe(0)
+    const needs = (of: typeof abyss) =>
+      Object.values(calculateEnergyRecharge(members, calculatorOf(of)).targets)
+    const [most, more] = [needs(abyss), needs(stygian)]
+    expect(more.length).toBe(most.length)
+    for (const [i, need] of more.entries())
+      expect(need).toBeGreaterThanOrEqual(most[i]!)
+    expect(more).not.toEqual(most)
+  })
+
+  it('the game mode given wins over the open tab’s, whose own is left as it is', () => {
+    const setting = settingOf({
+      gameMode: 'stygian',
+      openTeamId: args.openTeamId,
+    })
+    const before = stored(setting.snapshot)
+    const settings = candidateSettings(
+      setting,
+      { HuTao: { kind: 'tc', owned: false, constellation: 0 } },
+      'HuTao',
+      false
+    )
+    expect(settings.kqm!.energyCalculator!.enemyParticles).toBe(0)
+    expect(stored(setting.snapshot)).toBe(before)
   })
 
   it('the enemy given wins over the open tab’s, whose own is left as it is', () => {

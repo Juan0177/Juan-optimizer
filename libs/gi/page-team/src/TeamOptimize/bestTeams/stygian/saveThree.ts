@@ -45,6 +45,7 @@ export async function saveThreeTeams(
             note: `${t('juanlab:bestTeams.stygian.hpOverDps')}. ${t('juanlab:bestTeams.stygian.hpOverDpsTip')}.`,
           }),
           enemy: bossEnemy(of.boss, difficulty),
+          gameMode: 'stygian',
           taken: new Set([
             ...worn,
             ...rows.flatMap((other) => (other === of ? [] : weaponsOf(other))),

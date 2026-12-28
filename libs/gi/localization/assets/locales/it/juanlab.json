@@ -141,6 +141,20 @@
     "entries": [
       {
         "date": "2026-12-27",
+        "title": "Regno oscuro: Ricarica di energia corretta",
+        "summary": "I boss del Regno oscuro non lasciano particelle: ora la ricerca dei tre team ne tiene conto.",
+        "sections": [
+          {
+            "kind": "fixed",
+            "items": [
+              "Nel **Regno oscuro** la ricerca dei tre team contava 9 particelle di energia lasciate dai nemici, come nell’Abisso. I boss non ne lasciano: ora la **Ricarica di energia** richiesta è quella vera, di solito un po’ più alta. Tempi, avvisi sulle ulti e classifica possono cambiare: rifai la ricerca.",
+              "I team salvati dalla ricerca si aprono con la modalità **Regno oscuro** già scelta."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-27",
         "title": "Aggiornamento a Stellar Optimizer 1.126.2",
         "summary": "Ottimizza squadra torna veloce dopo l'ultimo aggiornamento e il Tripudio di Danica fa durare la sua Ancora della tempesta come nel gioco.",
         "sections": [

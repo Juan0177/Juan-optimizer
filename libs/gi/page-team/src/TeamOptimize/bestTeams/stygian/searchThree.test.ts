@@ -190,7 +190,10 @@ describe('the runs', () => {
     await findThreeTeams({ ...args, secondsOf: wrapped })
     // one per main for the estimates, one per full run; none was changed afterwards
     expect(seen.size).toBe(6)
-    for (const [setting, taken] of seen) expect(takenAt(setting)).toBe(taken)
+    for (const [setting, taken] of seen) {
+      expect(takenAt(setting)).toBe(taken)
+      expect(setting.gameMode).toBe('stygian')
+    }
     const fulls = [...seen.keys()].slice(3)
     expect(
       new Set(fulls.map((s) => [...s.taken!].join())).size

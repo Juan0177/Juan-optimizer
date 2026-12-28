@@ -22,6 +22,7 @@ import type {
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import type { i18n } from 'i18next'
 import { uniqueName } from '../../buildNames'
+import type { GameMode } from '../../Enemy/gameMode'
 import { kqmBuildTc } from '../kqmBuildTc'
 import { applySavedRotationAsync } from '../rotationReplay'
 import {
@@ -62,6 +63,8 @@ export interface SaveOptions {
   kqm: boolean
   /** The enemy it was run against, over the open tab's */
   enemy?: TeamEnemy
+  /** The game mode it was run for, over the open tab's */
+  gameMode?: GameMode
   /** Weapons (ids) its TC members were not dealt */
   taken?: ReadonlySet<string>
   /** What else its description says, after that it was made automatically */
@@ -139,6 +142,7 @@ export async function saveRow(
     openTeamId,
     kqm,
     enemy,
+    gameMode,
     taken,
     note,
   }: SaveOptions
@@ -195,7 +199,7 @@ export async function saveRow(
   const { isOpen, order, onField } = teamOrder(tab, row.members)
   const written = isOpen && row.rotation.kind === 'written'
   const settings = candidateSettings(
-    { ...tab, standard, enemy, taken, weapons: row.weapons },
+    { ...tab, standard, enemy, gameMode, taken, weapons: row.weapons },
     sources,
     onField,
     written
