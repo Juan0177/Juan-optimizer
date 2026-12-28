@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
+import { siteDecimal } from './format'
 import {
   firstLength,
   firstRotationNote,
@@ -13,6 +14,8 @@ const t = ((_: string, o: { defaultValue: string }) =>
   o.defaultValue.replace(/\{\{(\w+)\}\}/g, (_m, k) =>
     String((o as Record<string, unknown>)[k])
   )) as unknown as TFunction
+// juanlab: the first rotation's length is written as the site's language writes decimals
+const dec = (text: string) => text.replace('.', siteDecimal(0.5)[1])
 const pace = { first: 16.55, loop: 21.1667, field: { HuTao: 11.2 } }
 
 describe('the length of a rotation counted from the start of the fight', () => {
@@ -23,9 +26,11 @@ describe('the length of a rotation counted from the start of the fight', () => {
     expect(shownLength(undefined)).toBeUndefined()
   })
   it('says how long the first one is, unless it is as long', () => {
-    expect(firstLength(pace)).toBe('16.6')
-    expect(paceInfo(t, pace)).toContain('16.6 s, the ones after it 21.2 s')
-    expect(firstRotationNote(t, pace)).toBe('First rotation 16.6s')
+    expect(firstLength(pace)).toBe(dec('16.6'))
+    expect(paceInfo(t, pace)).toContain(
+      `${dec('16.6')} s, the ones after it ${dec('21.2')} s`
+    )
+    expect(firstRotationNote(t, pace)).toBe(`First rotation ${dec('16.6')}s`)
     const even = { first: 21.17, loop: 21.1667 }
     expect(firstLength(even)).toBeUndefined()
     expect(paceInfo(t, even)).toBeFalsy()
