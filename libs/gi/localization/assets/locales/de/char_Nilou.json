@@ -1,0 +1,22 @@
+{
+  "skill": {
+    "dance1": "SCH Phase 1 der Schwerttanzschritte",
+    "dance2": "SCH Phase 2 der Schwerttanzschritte",
+    "whirl1": "SCH Phase 1 der Wirbeltanzschritte",
+    "whirl2": "SCH Phase 2 der Wirbeltanzschritte",
+    "illusion": "SCH des Wassermonds",
+    "wheel": "SCH des Wasserrads"
+  },
+  "passive1": {
+    "underChaliceEffect": "„Überfluss im goldenen Kelch“ aktiv",
+    "notDendroHydroTeam": "Tipp: Stell dein Team nur aus Dendro- und Hydro-Figuren zusammen, um weitere Bedingungen und Effekte zu sehen",
+    "condName": "Nach erlittenem <dendro>Dendro-SCH</dendro>, während „Überfluss im goldenen Kelch“ aktiv ist",
+    "bountifulCores": "Sprießen erschafft Kerne der Fülle"
+  },
+  "c1": {
+    "illusion_dmg_": "SCH-Bonus des Wassermonds"
+  },
+  "c4": {
+    "condName": "Nachdem der dritte Tanzschritt der Pirouette Gegner getroffen hat"
+  }
+}

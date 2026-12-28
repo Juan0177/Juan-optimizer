@@ -1,0 +1,12 @@
+{
+  "skillSongCond": "อยู่ในสถานะ <strong>Song of Ages Past</strong>",
+  "a1Cond": "หลังสร้างหรือจุดระเบิดพายุหมุนพเนจร",
+  "a4LeadVocalCond": "ใช้ <strong>Lead Vocal</strong> 1 สแต็ค",
+  "a4ChorusCond": "ใช้ <strong>Chorus</strong> 1 สแต็ค",
+  "c1Cond": "หลังเอฟเฟกต์การรักษาของ <strong>Song of Ages Past</strong> ทำงาน",
+  "c2Cond": "สถานะ Two Voices in Black and White",
+  "c2VoiceCond": "หลัง<strong>แตรเพรียกวสันต์</strong>โจมตีถูกศัตรู",
+  "c2VortexCond": "หลัง<strong>แตรเพรียกวสันต์</strong>โจมตีถูกศัตรู และมีพายุหมุนพเนจรอยู่หรือเพิ่งระเบิด",
+  "c4HealMult_": "ตัวคูณการรักษาของ Song of Ages Past",
+  "c4AboveCond_other": "พลังชีวิตตั้งแต่ 40% ขึ้นไป ({{count}} สแต็ค)"
+}

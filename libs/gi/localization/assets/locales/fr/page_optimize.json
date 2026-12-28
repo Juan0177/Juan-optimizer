@@ -1,0 +1,17 @@
+{
+  "char": "Personnage",
+  "builds": "Builds",
+  "teammates": "Coéquipiers",
+  "onField": "Déployé",
+  "optimize": "Générer",
+  "cancel": "Annuler",
+  "build_one": "{{count}} build",
+  "build_other": "{{count}} builds",
+  "build_many": "{{count}} builds",
+  "buildDropdownDesc": "Réduire le nombre de builds générés raccourcit le calcul.",
+  "weaponFilter": "Filtre d’armes",
+  "stats": "Stats",
+  "other": "Autre",
+  "optTarget": "Cible",
+  "filters": "Filtres"
+}

@@ -1,0 +1,13 @@
+{
+  "skillCond": "Sous l’effet Grâce de kénose",
+  "guidanceCond": "Personnage déployé sous l’effet Guidance de théose",
+  "nicoleGuidanceCond": "Nicole sous l’effet Guidance de théose",
+  "projectionExplain": "Les DGT de projection se trouvent dans les cibles de chaque coéquipier",
+  "arcaneProjectionDmg": "DGT de projection arcanique « Unité »",
+  "graceEnhanced": "Effet de grâce de kénose renforcé",
+  "guidanceEnhanced": "Effet de guidance de théose renforcé",
+  "c4Cond": "Sous l’effet Bénédiction de l’éclaireur",
+  "projection_dmgInc": "Augmentation suppl. des DGT de projection arcanique",
+  "guidance": "La grâce de kénose du personnage déployé devient une guidance de théose",
+  "nicoleGuidance": "La grâce de kénose de Nicole devient une guidance de théose"
+}

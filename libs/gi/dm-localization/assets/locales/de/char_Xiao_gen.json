@@ -136,7 +136,7 @@
     },
     "upgradedDescription": {
       "0": "Erhöht den mit der Elementarfähigkeit <strong>Doppeltes Windrad</strong> verursachten Schaden bei erneuter Anwendung von Doppeltes Windrad innerhalb von 7 s um 15 %. Dieser Effekt hält 7 s, 3-fach stapelbar, aktualisiert die Dauer beim Stapeln.",
-      "1": "Zusätzlich verursacht die Elementarfähigkeit <strong>Doppeltes Windrad</strong> 150 % des ursprünglichen Schadens."
+      "1": "Zusätzlich verursacht die Elementarfähigkeit <strong>Doppeltes Windrad</strong> 180 % des ursprünglichen Schadens."
     }
   },
   "passive3": {
@@ -164,7 +164,8 @@
     },
     "upgradedDescription": {
       "0": "Erhöht die Anwendungsmöglichkeiten der Elementarfähigkeit <strong>Doppeltes Windrad</strong> um 1.",
-      "1": "Stellt Xiao beim Verbrauchen von <strong>Schwungfedern</strong> des Verstärkungstalents <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Erleuchtung – Lasurit</strong></tooltip> außerdem 30 Punkte Elementarenergie wieder her, 15 s Abklingzeit."
+      "1": "Stellt Xiao beim Verbrauchen von <strong>Schwungfedern</strong> des Verstärkungstalents <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Erleuchtung – Lasurit</strong></tooltip> außerdem 30 Punkte Elementarenergie wieder her, 15 s Abklingzeit.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht Xiaos ANG beim Erhalten von <strong>Schwungfedern</strong> 10 s lang um 50 %."
     }
   },
   "constellation2": {
@@ -174,7 +175,7 @@
     },
     "upgradedDescription": {
       "0": "Erhöht, solange sich Xiao inaktiv in der Truppe befindet, seine Aufladerate um 25 %.",
-      "1": "Erhöht zudem seinen kritischen Schaden, wenn Xiao aktiv ist und Schaden erleidet, 15 s lang um 25 %, 3-fach stapelbar."
+      "1": "Erhöht zudem seinen kritischen Schaden jedes Mal, wenn Xiao aktiv ist und LP verliert, 15 s lang um 40 %, 3-fach stapelbar."
     }
   },
   "constellation3": {
@@ -207,9 +208,9 @@
       "0": "Ermöglicht beim Treffen von mindestens 2 Gegnern mit einem Angriff aus dem Fall unter Anwendung von <strong>Geistervertreibung</strong> sofort 1 Anwendung von <strong>Doppeltes Windrad</strong>, das innerhalb der folgenden s trotz Abklingzeit angewendet werden kann."
     },
     "upgradedDescription": {
-      "0": "Verleiht, wenn im Zustand <strong>Geistervertreibung</strong> mindestens 2 Gegner mit einem Angriff aus dem Fall getroffen werden oder alle <strong>Schwungfedern</strong> des Verstärkungstalents <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Erleuchtung – Lasurit</strong></tooltip> verbraucht werden, der Elementarfähigkeit <strong>Doppeltes Windrad</strong> sofort 1 Anwendung. Ihre Abklingzeit wird für 1 s ignoriert.",
+      "0": "Verleiht, wenn im Zustand <strong>Geistervertreibung</strong> mindestens 2 Gegner mit einem Angriff aus dem Fall getroffen werden oder <strong>Schwungfedern</strong> des Verstärkungstalents <tooltip ns=char_Xiao_gen baseKey18=lockedPassive><strong>Erleuchtung – Lasurit</strong></tooltip> verbraucht werden, der Elementarfähigkeit <strong>Doppeltes Windrad</strong> sofort 1 Anwendung. Ihre Abklingzeit wird für 1 s ignoriert.",
       "1": "<br/>",
-      "2": "Verbessert zudem den Effekt des Verstärkungstalents <strong>Erleuchtung – Lasurit</strong>: Verbraucht, wenn beim Aufprall Gegner getroffen werden, stattdessen alle <strong>Schwungfedern</strong> und verursacht pro Stapelung 1-mal <anemo>Anemo-Flächenschaden</anemo> in Höhe von 180 % ANG."
+      "2": "Verbessert zudem den Effekt des Verstärkungstalents <strong>Erleuchtung – Lasurit</strong>: Verbraucht, wenn beim Aufprall Gegner getroffen werden, stattdessen alle <strong>Schwungfedern</strong> und verursacht pro Stapelung 1-mal <anemo>Anemo-Flächenschaden</anemo> in Höhe von 250 % ANG."
     }
   }
 }

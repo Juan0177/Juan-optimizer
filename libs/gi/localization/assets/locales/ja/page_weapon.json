@@ -1,21 +1,76 @@
 {
+  "showingNum_other": "{{value}}個中 <1>{{count}}</1>個の武器を表示",
   "edit": "武器を編集",
   "weaponName": "武器の名前で検索",
   "removeWeapon": "{{value}}を削除してよろしいですか？",
   "addWeapon": "武器を追加",
-  "showingNum_other": "{{value}}個中 <1>{{count}}</1>個の武器を表示",
   "cantDeleteLock": "武器がロックされているため削除できません",
   "button": {
     "deleteWeapons": "武器を削除",
     "lockWeapons": "武器をロックする",
     "unlockWeapons": "武器のロックを解除する"
   },
-  "buttonHint": "注：上の赤いボタンは<1>フィルターされた武器</1>のみに適用されます",
+  "buttonHint": "注：上の赤いボタンは、<1>フィルターに合う武器</1>だけに適用されます",
   "equippedWeapon": "装備中のすべての武器",
   "weaponInInv": "未装備のすべての武器",
   "locationsTooltip": "特定のキャラクターでフィルタリングするには「装備中のすべての武器」を無効にしてください",
   "subheadings": {
     "general": "全般",
     "inventory": "インベントリー"
+  },
+  "refinement": "精錬ランク<1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "片手剣",
+    "claymore": "両手剣",
+    "polearm": "長柄武器",
+    "bow": "弓",
+    "catalyst": "法器"
+  },
+  "header": {
+    "add": "武器を追加"
+  },
+  "empty": {
+    "title": "武器はまだありません",
+    "description": "Enkaから装備中の武器ごとキャラクターをインポートするか、「設定」でスキャナーやバックアップのファイルをアップロードするか、手動で武器を追加してください。",
+    "upload": "ファイルをアップロード",
+    "add": "手動で追加",
+    "noMatches": "該当する武器はありません",
+    "noMatchesDesc": "別の名前を試すか、フィルターをクリアしてください。",
+    "clear": "フィルターをクリア"
+  },
+  "filters": {
+    "title": "フィルター",
+    "active_other": "{{count}}個使用中",
+    "groups": {
+      "weapon": "武器"
+    },
+    "unequipped": "未装備",
+    "equipped": "装備中"
+  },
+  "bulk": {
+    "title": "一括操作",
+    "hint_other": "フィルターに合う武器{{count}}個に適用します。",
+    "lock": "ロック",
+    "unlock": "ロック解除",
+    "levelMax": "レベル90にする（星1～2は70）",
+    "delete": "未ロックで未装備の武器を削除",
+    "deleteAction": "削除",
+    "deleteDetail": "フィルターに合うものをすべて削除します（ロック中と装備中のものを除く）。",
+    "deleteTitle_other": "武器を{{count}}個削除しますか？",
+    "levelled_other": "武器{{count}}個を最大レベルにしました",
+    "locked_other": "武器{{count}}個をロックしました",
+    "unlocked_other": "武器{{count}}個のロックを解除しました"
+  },
+  "delete": "削除",
+  "cantDeleteUsed": "装備中の武器は削除できません",
+  "editor": {
+    "changeKey": "別の武器に変更",
+    "refinement": "精錬ランク"
+  },
+  "picker": {
+    "title": "武器を選択"
+  },
+  "toolbar": {
+    "search": "武器を検索"
   }
 }

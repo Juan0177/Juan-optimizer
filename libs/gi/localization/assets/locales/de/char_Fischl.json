@@ -1,0 +1,10 @@
+{
+  "a1Name": "SCH des „Blitzes des heiligen Urteils“ (gezielter Schuss)",
+  "a2Name": "SCH des „Blitzes des heiligen Urteils“",
+  "c1Name": "SCH des gemeinsamen Angriffs",
+  "c4AoeDmg": "Zusätzlicher Flächenschaden",
+  "c6OzDmg": "SCH des abgestimmten Angriffs",
+  "lockEcLcCond": "Nachdem ein Teammitglied <electrocharged>Unter Strom</electrocharged> oder <lunarcharged>Mond unter Strom</lunarcharged> ausgelöst hat",
+  "c6Cond": "Nach einem abgestimmten Angriff von Oz",
+  "c6Text": "Effekte von <strong>Geschenk der Hexennacht – Phantomkonzert</strong> verstärkt"
+}

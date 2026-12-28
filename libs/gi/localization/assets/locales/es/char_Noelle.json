@@ -1,5 +1,6 @@
 {
-  "p4cd": "24s, -1s Cada 4 golpes",
-  "c6duration": "15s, +1s por enemigo derrotado, hasta un máximo de 10s",
-  "c4dmg": "Daño al romperse Guardiana del corazón"
+  "p4cd": "24s, -1s cada 4 golpes",
+  "c6duration": "15s, +1s por enemigo derrotado (máx. 25s)",
+  "qlarger": "Mayor área de ataque",
+  "c4dmg": "Daño de ruptura de Guardiana del corazón"
 }

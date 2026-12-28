@@ -1,6 +1,6 @@
 {
-  "afterSprintCryo": "冲刺后对敌人施加<cryo>冰元素</cryo>附着",
+  "afterSprintCryo": "冲刺施加<cryo>冰元素</cryo>附着后",
   "snowflakeDMG": "霜见雪关扉伤害",
-  "dmgBySnowflake": "敌人受到<strong>神里流-霜灭</strong>的霜见雪关扉伤害后",
-  "c6Active": "「薄冰舞踏」激活"
+  "dmgBySnowflake": "敌人已被<strong>霜见雪关扉</strong>命中",
+  "c6Active": "处于「薄冰舞踏」效果影响下"
 }

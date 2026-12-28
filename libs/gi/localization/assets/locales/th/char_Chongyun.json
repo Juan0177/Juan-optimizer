@@ -1,7 +1,12 @@
 {
-  "infusion": "ดาบ, ดาบใหญ่ และหอกได้รับการเคลือบธาตุน้ำแข็ง",
-  "passive2": "ความเสียหาย Rimechaser Blade",
-  "asc4Cond": "ศัตรูถูกโจมตีด้วย Rimechaser Blade",
+  "infusion": "ดาบ ดาบใหญ่ และหอกได้รับการเคลือบธาตุน้ำแข็ง",
+  "passive2": "ความเสียหายดาบที่เรียกออกมา",
+  "asc4Cond": "ศัตรูถูก Rimechaser Blade โจมตี",
   "constellation1": "ความเสียหายมีดน้ำแข็ง",
-  "constellation6": "ศัตรูเหลือเปอร์เซ็นต์พลังชีวิตต่ำกว่า Chongyun"
+  "constellation6": "ศัตรูเหลือเปอร์เซ็นต์พลังชีวิตน้อยกว่า",
+  "blades": "จำนวนใบมีดวิญญาณที่เรียกออกมา",
+  "enlightened": {
+    "bladeDmg": "ความเสียหายใบมีดวิญญาณจากการช่วยโจมตี",
+    "c6AfterCast": "หลังใช้ <strong>Spirit Blade: Chonghua's Layered Frost</strong> หรือ <strong>Spirit Blade: Cloud-Parting Star</strong>"
+  }
 }

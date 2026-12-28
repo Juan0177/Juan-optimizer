@@ -1,22 +1,32 @@
 {
-  "name": "Arma: Lança",
+  "name": "Juncos das Estações",
   "description": {},
   "passiveName": "",
   "passiveDescription": {
     "0": {
-      "0": "Ao lançar a Habilidade Elemental ou Supremo, o portador obtém o efeito Música Adepti, aumentando o seu ATQ em 20% por 20s. Quando os Ataques Normais/Carregados/Imersivos dos outros personagens atingirem um inimigo, regenera 2 de Energia Elemental para o portador e obtém o efeito Nota Adepti, dando 20% de Bônus de Dano Elemental para o portador por 4s. Esse efeito pode ser desencadeado uma vez a cada 2s. Além disso, se o portador for um personagem de Liyue, Música Adepti e Nota Adepti podem fazer os personagens próximos da equipe obterem 100% do efeito."
+      "0": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém Melodia: aumenta o ATQ em 20% por 20s.",
+      "1": "Quando um personagem da equipe atingir um Ataque Normal, Carregado ou Imersivo no inimigo, regenera 2 de Energia Elemental para o portador e concede Harmonia a ele: aumenta o bônus de todos os Danos Elementais em 20% por 4s. Pode ser desencadeado uma vez a cada 2s.",
+      "2": "Se o portador for um personagem de Liyue e quando ele obter Melodia ou Harmonia, faz os outros personagens obterem o efeito correspondente. Os dois tipos de efeito não podem ser acumulados."
     },
     "1": {
-      "0": "Ao lançar a Habilidade Elemental ou Supremo, o portador obtém o efeito Música Adepti, aumentando o seu ATQ em 25% por 20s. Quando os Ataques Normais/Carregados/Imersivos dos outros personagens atingirem um inimigo, regenera 2 de Energia Elemental para o portador e obtém o efeito Nota Adepti, dando 27% de Bônus de Dano Elemental para o portador por 4s. Esse efeito pode ser desencadeado uma vez a cada 2s. Além disso, se o portador for um personagem de Liyue, Música Adepti e Nota Adepti podem fazer os personagens próximos da equipe obterem 100% do efeito."
+      "0": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém Melodia: aumenta o ATQ em 25% por 20s.",
+      "1": "Quando um personagem da equipe atingir um Ataque Normal, Carregado ou Imersivo no inimigo, regenera 2 de Energia Elemental para o portador e concede Harmonia a ele: aumenta o bônus de todos os Danos Elementais em 27% por 4s. Pode ser desencadeado uma vez a cada 2s.",
+      "2": "Se o portador for um personagem de Liyue e quando ele obter Melodia ou Harmonia, faz os outros personagens obterem o efeito correspondente. Os dois tipos de efeito não podem ser acumulados."
     },
     "2": {
-      "0": "Ao lançar a Habilidade Elemental ou Supremo, o portador obtém o efeito Música Adepti, aumentando o seu ATQ em 30% por 20s. Quando os Ataques Normais/Carregados/Imersivos dos outros personagens atingirem um inimigo, regenera 2 de Energia Elemental para o portador e obtém o efeito Nota Adepti, dando 34% de Bônus de Dano Elemental para o portador por 4s. Esse efeito pode ser desencadeado uma vez a cada 2s. Além disso, se o portador for um personagem de Liyue, Música Adepti e Nota Adepti podem fazer os personagens próximos da equipe obterem 100% do efeito."
+      "0": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém Melodia: aumenta o ATQ em 30% por 20s.",
+      "1": "Quando um personagem da equipe atingir um Ataque Normal, Carregado ou Imersivo no inimigo, regenera 2 de Energia Elemental para o portador e concede Harmonia a ele: aumenta o bônus de todos os Danos Elementais em 34% por 4s. Pode ser desencadeado uma vez a cada 2s.",
+      "2": "Se o portador for um personagem de Liyue e quando ele obter Melodia ou Harmonia, faz os outros personagens obterem o efeito correspondente. Os dois tipos de efeito não podem ser acumulados."
     },
     "3": {
-      "0": "Ao lançar a Habilidade Elemental ou Supremo, o portador obtém o efeito Música Adepti, aumentando o seu ATQ em 35% por 20s. Quando os Ataques Normais/Carregados/Imersivos dos outros personagens atingirem um inimigo, regenera 2 de Energia Elemental para o portador e obtém o efeito Nota Adepti, dando 41% de Bônus de Dano Elemental para o portador por 4s. Esse efeito pode ser desencadeado uma vez a cada 2s. Além disso, se o portador for um personagem de Liyue, Música Adepti e Nota Adepti podem fazer os personagens próximos da equipe obterem 100% do efeito."
+      "0": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém Melodia: aumenta o ATQ em 35% por 20s.",
+      "1": "Quando um personagem da equipe atingir um Ataque Normal, Carregado ou Imersivo no inimigo, regenera 2 de Energia Elemental para o portador e concede Harmonia a ele: aumenta o bônus de todos os Danos Elementais em 41% por 4s. Pode ser desencadeado uma vez a cada 2s.",
+      "2": "Se o portador for um personagem de Liyue e quando ele obter Melodia ou Harmonia, faz os outros personagens obterem o efeito correspondente. Os dois tipos de efeito não podem ser acumulados."
     },
     "4": {
-      "0": "Ao lançar a Habilidade Elemental ou Supremo, o portador obtém o efeito Música Adepti, aumentando o seu ATQ em 40% por 20s. Quando os Ataques Normais/Carregados/Imersivos dos outros personagens atingirem um inimigo, regenera 2 de Energia Elemental para o portador e obtém o efeito Nota Adepti, dando 48% de Bônus de Dano Elemental para o portador por 4s. Esse efeito pode ser desencadeado uma vez a cada 2s. Além disso, se o portador for um personagem de Liyue, Música Adepti e Nota Adepti podem fazer os personagens próximos da equipe obterem 100% do efeito."
+      "0": "Quando o portador lançar a Habilidade Elemental ou o Supremo, obtém Melodia: aumenta o ATQ em 40% por 20s.",
+      "1": "Quando um personagem da equipe atingir um Ataque Normal, Carregado ou Imersivo no inimigo, regenera 2 de Energia Elemental para o portador e concede Harmonia a ele: aumenta o bônus de todos os Danos Elementais em 48% por 4s. Pode ser desencadeado uma vez a cada 2s.",
+      "2": "Se o portador for um personagem de Liyue e quando ele obter Melodia ou Harmonia, faz os outros personagens obterem o efeito correspondente. Os dois tipos de efeito não podem ser acumulados."
     }
   }
 }

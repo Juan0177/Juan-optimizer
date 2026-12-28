@@ -3,9 +3,17 @@
     "dmg": "DGT d'Offert par la maison"
   },
   "c4": {
-    "condName": "Nombre d'ennemis marqués par la ligne vitale"
+    "condName": "Nombre d’ennemis marqués par la ligne vitale"
   },
   "c6": {
-    "dmg": "DGT de flèches perçantes spéciales"
+    "dmg": "DGT de flèche perçante de Stratège"
+  },
+  "enlightened": {
+    "a4OffField": "Bonus de DGT des membres non déployés",
+    "exquisiteBarb": "DGT de flèche perçante exquise",
+    "barbDmg": "Bonus de DGT des flèches perçantes et perçantes exquises",
+    "c2A4Stacks": "Coups de flèches perçantes et perçantes exquises",
+    "c2A4Dmg": "Augmentation du bonus et de la limite d’Adaptation aisée",
+    "c6CritDMG": "DGT CRIT des flèches perçantes et perçantes exquises"
   }
 }

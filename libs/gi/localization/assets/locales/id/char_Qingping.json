@@ -1,0 +1,18 @@
+{
+  "captureBlackDmg": "DMG Capture ke musuh dengan Black Stone",
+  "stonesPerCapture": "White Stone per Capture",
+  "a1DmgCond": "Subtle Foresight: lapisan DMG",
+  "a1CritRateCond": "Subtle Foresight: lapisan CRIT Rate",
+  "a1EnerRechCond": "Subtle Foresight: lapisan Energy Recharge",
+  "a1AvgCond": "Subtle Foresight: White Stone yang dijatuhkan (rata-rata)",
+  "a1Stone_other": "{{count}} Stone",
+  "a4DmgInc": "Capture berikutnya setelah Elemental Burst: peningkatan DMG",
+  "a4CaptureDmg": "DMG Capture setelah Elemental Burst",
+  "a4CaptureBlackDmg": "DMG Capture setelah Elemental Burst, ke musuh dengan Black Stone",
+  "a1MaxStacks": "Lapisan maks. tiap buff Subtle Foresight",
+  "grandAccordShare": "Grand Accord: anggota Tercerahkan lainnya mendapat bagian ini dari buff Subtle Foresight",
+  "c1Duration": "Perpanjangan durasi Game Board",
+  "c1Interval": "Jeda White Stone tambahan",
+  "c2Cond": "Capture yang terpicu di Game Board saat ini",
+  "c2CaptureDmg": "Bonus DMG Capture"
+}

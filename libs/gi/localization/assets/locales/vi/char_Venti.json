@@ -1,12 +1,14 @@
 {
-  "addAimed": "Sát thương mũi tên tăng thêm",
-  "addFullAimed": "Sát thương tụ lực của mũi tên tăng thêm",
+  "addAimed": "Sát thương Ngắm Bắn thêm",
+  "addFullAimed": "Sát thương Tụ Lực Ngắm Bắn thêm",
   "upcurrentDuration": "Thời gian luồng gió duy trì",
-  "regenEner": "Hồi phục 15 điểm Năng lượng nguyên tố cho Venti sau khi kết thúc hiệu ứng",
-  "c6": "Địch đã chịu đòn của <strong>Bài Thơ Thần Gió</strong>",
-  "q": "Hồi phục 15 năng lượng nguyên tố cho tất cả nhân vật trong đội có nguyên tố tương ứng.",
+  "regenEner": "Hồi 15 Năng Lượng cho Venti sau khi hiệu quả kết thúc",
+  "c6": "Kẻ địch đã chịu đòn của <strong>Bài Thơ Thần Gió</strong>",
+  "q": "Hồi 15 Năng Lượng cho mọi nhân vật trong đội thuộc nguyên tố đã chuyển hóa.",
   "c2": {
-    "hit": "Địch bị đánh trúng",
-    "launched": "Địch bị đánh bay"
-  }
+    "hit": "Kẻ địch trúng đòn",
+    "launched": "Kẻ địch bị hất tung"
+  },
+  "lockCond": "Mắt Bão đang hiệu lực và nhân vật ra trận ở gần kích hoạt phản ứng Khuếch Tán",
+  "stormeye_mult_": "Hệ số sát thương Mắt Bão"
 }

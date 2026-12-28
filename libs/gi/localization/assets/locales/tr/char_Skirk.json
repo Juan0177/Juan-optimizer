@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "50’nin üzerinde tüketilen Yılan Kurnazlığı",
+  "burstVoidCond": "<strong>Yıkım: Tükeniş</strong> kullanırken soğurulan Boşluk Yarığı",
+  "a4Cond": "Ölümün Kıyısı kademesi",
+  "c2AddlSerpentFactor": "Hesaba katılan maksimum Yılan Kurnazlığı",
+  "c2Cond": "<strong>Yedi Aşamalı Parıltı</strong> modundayken <strong>Yıkım: Tükeniş</strong> kullandıktan sonra",
+  "c2Atk_blurb": "Yukarıdaki Saldırı güçlendirmesi Skirk’ün Normal Saldırısına, Element Patlamasına ve C6 Patlama Hasarına uygulanmaz",
+  "c6BurstDmg": "Patlama Hasarı",
+  "c6NormalDmg": "Normal Saldırı Hasarı",
+  "c6ChargedDmg": "Yüklü Saldırı Hasarı"
+}

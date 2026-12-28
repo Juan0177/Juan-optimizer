@@ -1,0 +1,13 @@
+{
+  "burstForm": "<strong>精质转变</strong>状态",
+  "whiteForm": "<strong>白化之是</strong>",
+  "darkForm": "<strong>黑度之否</strong>",
+  "a1Dendro": "队伍中的角色触发<pyro>燃烧</pyro>反应，或对处于<pyro>燃烧</pyro>状态的敌人造成<pyro>火元素伤害</pyro>或<dendro>草元素伤害</dendro>后",
+  "a1Anemo": "队伍中的角色触发<pyro>火元素扩散</pyro>反应后",
+  "a1Geo": "队伍中的角色触发<pyro>火元素结晶</pyro>反应后",
+  "burstPeriodic_mult_": "元素爆发间歇性伤害倍率",
+  "a4Cond": "消耗一层「肇象」",
+  "c1Cond": "消耗一层<strong>轮变启迪</strong>",
+  "burst_defIgn_": "元素爆发无视防御力",
+  "dark_burst_defIgn_": "黑度之否元素爆发无视防御力"
+}

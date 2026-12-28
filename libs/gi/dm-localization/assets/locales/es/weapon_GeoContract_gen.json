@@ -1,22 +1,22 @@
 {
-  "name": "Arma - Lanza",
+  "name": "Pacto Áureo",
   "description": {},
-  "passiveName": "",
+  "passiveName": "Calma tras la tormenta",
   "passiveDescription": {
     "0": {
-      "0": "Aumenta la Vida en un 16%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “contrato de la roca”, el cual hace que el daño infligido por el portador y por tu personaje en uso del equipo aumente en un 0.7% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 28%. Si el portador es un personaje de Liyue, el aumento de daño incrementa en un 50% adicional."
+      "0": "Aumenta la Vida Máx. en un 16%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “inquebrantabilidad empírea”, el cual hace que el daño infligido por el portador y por tus demás personajes en uso del equipo aumente en un 0.7% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 28%. Si el portador es un personaje de Liyue, el aumento de daño y su límite máximo incrementarán en un 50% adicional, y al obtener inquebrantabilidad empírea, recuperará 14 pts. de Energía Elemental. Este efecto solo puede activarse una vez cada 18 s."
     },
     "1": {
-      "0": "Aumenta la Vida en un 20%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “contrato de la roca”, el cual hace que el daño infligido por el portador y por tu personaje en uso del equipo aumente en un 0.875% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 35%. Si el portador es un personaje de Liyue, el aumento de daño incrementa en un 50% adicional."
+      "0": "Aumenta la Vida Máx. en un 20%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “inquebrantabilidad empírea”, el cual hace que el daño infligido por el portador y por tus demás personajes en uso del equipo aumente en un 0.9% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 36%. Si el portador es un personaje de Liyue, el aumento de daño y su límite máximo incrementarán en un 50% adicional, y al obtener inquebrantabilidad empírea, recuperará 15 pts. de Energía Elemental. Este efecto solo puede activarse una vez cada 18 s."
     },
     "2": {
-      "0": "Aumenta la Vida en un 24%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “contrato de la roca”, el cual hace que el daño infligido por el portador y por tu personaje en uso del equipo aumente en un 1.05% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 42%. Si el portador es un personaje de Liyue, el aumento de daño incrementa en un 50% adicional."
+      "0": "Aumenta la Vida Máx. en un 24%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “inquebrantabilidad empírea”, el cual hace que el daño infligido por el portador y por tus demás personajes en uso del equipo aumente en un 1.1% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 44%. Si el portador es un personaje de Liyue, el aumento de daño y su límite máximo incrementarán en un 50% adicional, y al obtener inquebrantabilidad empírea, recuperará 16 pts. de Energía Elemental. Este efecto solo puede activarse una vez cada 18 s."
     },
     "3": {
-      "0": "Aumenta la Vida en un 28%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “contrato de la roca”, el cual hace que el daño infligido por el portador y por tu personaje en uso del equipo aumente en un 1.225% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 49%. Si el portador es un personaje de Liyue, el aumento de daño incrementa en un 50% adicional."
+      "0": "Aumenta la Vida Máx. en un 28%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “inquebrantabilidad empírea”, el cual hace que el daño infligido por el portador y por tus demás personajes en uso del equipo aumente en un 1.3% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 52%. Si el portador es un personaje de Liyue, el aumento de daño y su límite máximo incrementarán en un 50% adicional, y al obtener inquebrantabilidad empírea, recuperará 17 pts. de Energía Elemental. Este efecto solo puede activarse una vez cada 18 s."
     },
     "4": {
-      "0": "Aumenta la Vida en un 32%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “contrato de la roca”, el cual hace que el daño infligido por el portador y por tu personaje en uso del equipo aumente en un 1.4% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 56%. Si el portador es un personaje de Liyue, el aumento de daño incrementa en un 50% adicional."
+      "0": "Aumenta la Vida Máx. en un 32%. Después de que el portador de esta arma cree un escudo, obtiene durante 20 s el efecto de “inquebrantabilidad empírea”, el cual hace que el daño infligido por el portador y por tus demás personajes en uso del equipo aumente en un 1.5% por cada 1000 pts. de Vida Máx. que tenga el portador, hasta un máximo de un 60%. Si el portador es un personaje de Liyue, el aumento de daño y su límite máximo incrementarán en un 50% adicional, y al obtener inquebrantabilidad empírea, recuperará 18 pts. de Energía Elemental. Este efecto solo puede activarse una vez cada 18 s."
     }
   }
 }

@@ -1,0 +1,12 @@
+{
+  "c1DMG": "Yıldırım Kudreti Hasarı",
+  "recast": "<strong>Yıldızların Düzeni</strong> yeniden kullanıldıktan sonra",
+  "enlightened": {
+    "thunderbrand": "Yıldırım Damgası süresi (Yıldırım Hançerinden)",
+    "starslashDmg": "Yüce Yıldız Darbesi Hasarı",
+    "autoMult": "Normal ve Yüklü Saldırı Hasarı (orijinalin yüzdesi)",
+    "skillBurstMult": "Element Becerisi ve Patlaması Hasarı (orijinalin yüzdesi)",
+    "c1Thunderbrand": "<strong>Yıldırım Damgası</strong> uyguladıktan sonra",
+    "c4Thunderbrand": "Alan dışındaki bir karakter, <strong>Yıldırım Damgası</strong> etkisindeki bir düşmana vurdu"
+  }
+}

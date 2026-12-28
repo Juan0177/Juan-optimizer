@@ -1,7 +1,14 @@
 {
   "blossomCD": "คูลดาวน์ Transient Blossom",
   "blossomDmg_": "โบนัสความเสียหาย Transient Blossom",
-  "isotomaOnField": "มี Solar Isotoma บนสนาม",
-  "enerPerBlossom": "พลังงานธาตุที่ได้รับเมื่อเกิด Transient Blossom",
-  "c2Stacks": "ใช้งานสแต็ค Fatal Reckoning"
+  "isotomaOnField": "มี Solar Isotoma อยู่ในสนาม",
+  "enerPerBlossom": "พลังงานที่ฟื้นฟูต่อ Transient Blossom",
+  "c2Stacks": "สแต็ค Fatal Reckoning ที่ใช้ไป",
+  "transBlossom_dmgInc": "เพิ่มความเสียหายเพิ่มเติมของ Transient Blossom",
+  "a1LockCond": "มี Silver Isotoma อยู่ในสนาม",
+  "createSolar": "หลังสร้าง Solar Isotoma",
+  "createSilver": "หลังสร้าง Silver Isotoma",
+  "c4JumpCond": "หลังตัวละครในสนามที่อยู่ใกล้เคียงกระโดดใกล้ Silver Isotoma",
+  "fatalBlossom_dmgInc": "เพิ่มความเสียหายเพิ่มเติมของ Fatal Blossom",
+  "c6Cond": "หลังใช้ท่าไม้ตายและทำลาย Silver Isotoma"
 }

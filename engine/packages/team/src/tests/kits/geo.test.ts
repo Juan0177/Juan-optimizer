@@ -200,8 +200,16 @@ describe('Illuga C4', () => {
 })
 
 describe('Zhongli (7.4 beta: Enlightened)', () => {
-  it('C2 Accord: the Jade Shield’s 50% DMG goes to the character it protects, the active one only', () => {
-    const members: CharacterKey[] = ['Zhongli', 'Yelan']
+  const weapons = {
+    Zhongli: 'WhiteTassel',
+    Yelan: 'Slingshot',
+    Xiao: 'WhiteTassel',
+    Bennett: 'DullBlade',
+    Diluc: 'WasterGreatsword',
+  } as const
+  type Member = keyof typeof weapons
+  /** A stat of `who` on a hit of theirs, all Enlightened, with these switches on */
+  const reader = (members: Member[], constellation: number) => {
     const database = new ArtCharDatabase(1, new SandboxStorage({}))
     for (const key of members)
       database.chars.set(key, {
@@ -209,14 +217,11 @@ describe('Zhongli (7.4 beta: Enlightened)', () => {
         level: 90,
         ascension: 6,
         talent: { auto: 9, skill: 9, burst: 9 },
-        constellation: key === 'Zhongli' ? 2 : 0,
+        constellation: key === 'Zhongli' ? constellation : 0,
       })
-    for (const [location, key] of [
-      ['Zhongli', 'WhiteTassel'],
-      ['Yelan', 'Slingshot'],
-    ] as const)
+    for (const location of members)
       database.weapons.new({
-        key,
+        key: weapons[location],
         level: 90,
         ascension: 6,
         refinement: 1,
@@ -228,28 +233,82 @@ describe('Zhongli (7.4 beta: Enlightened)', () => {
         teamCharId: database.teamChars.new(k, {}),
       })) as LoadoutDatum[],
     })
-    const sim = simulateRotation({
-      rotation: parseRotation(
-        'Zhongli hE -> Yelan N1 W1',
-        members.map((characterKey) => ({ characterKey, name: characterKey }))
-      ),
-      members,
-      elements: Object.fromEntries(members.map((k) => [k, getCharEle(k)])),
-      constellations: { Zhongli: 2 },
-      repeats: 1,
-      keep: 'all',
-    })
-    const n1 = rotationAttacks(sim).Yelan!.find(
-      (a) => a.path.join('.') === 'normal.0'
-    )!
-    const allDmg = (onField: CharacterKey) =>
-      attackHitData(database, teamId, 'F', {
-        attack: { ...n1, onField },
-        characterKey: 'Yelan',
+    const enlightened = members.flatMap((owner) =>
+      owner === 'Bennett' || owner === 'Diluc'
+        ? []
+        : [{ owner, path: [owner, 'lockEnlightened'], value: 'on' }]
+    )
+    return (
+      who: Member,
+      onField: Member,
+      switches: string[],
+      path = ['normal', '0']
+    ) => {
+      const { target, hit } = attackHitData(database, teamId, 'F', {
+        characterKey: who,
         onField,
-      })!.target.get(input.total.all_dmg_).value
-    expect(allDmg('Yelan')).toBeCloseTo(0.5)
-    // (off the field, the Jade Shield is not on her)
-    expect(allDmg('Zhongli')).toBe(0)
+        attack: {
+          path,
+          hits: 1,
+          hitMode: 'hit',
+          onField,
+          states: [
+            ...enlightened,
+            ...switches.map((name) => ({
+              owner: 'Zhongli' as const,
+              path: ['Zhongli', name],
+              value: 'on',
+            })),
+          ],
+        },
+      })!
+      return {
+        dmg: hit!.value,
+        of: (stat: 'all_dmg_' | 'critDMG_' | 'hp_' | 'hp' | 'burst_dmgInc') =>
+          target.get(input.total[stat]).value,
+      }
+    }
+  }
+
+  it('C2 and C6, Accord: while Lithic Unity lasts, 50% DMG and 80% CRIT DMG for the active character and for Zhongli, off the field too', () => {
+    const bonus = (constellation: number, who: Member, onField: Member) => {
+      const at = reader(['Zhongli', 'Yelan', 'Bennett'], constellation)
+      const [off, on] = [[], ['lithicUnity']].map((s) => at(who, onField, s))
+      return (['all_dmg_', 'critDMG_'] as const).map(
+        (stat) => Math.round((on.of(stat) - off.of(stat)) * 1e6) / 1e6
+      )
+    }
+    expect(bonus(1, 'Yelan', 'Yelan')).toEqual([0, 0])
+    expect(bonus(2, 'Yelan', 'Yelan')).toEqual([0.5, 0])
+    expect(bonus(6, 'Yelan', 'Yelan')).toEqual([0.5, 0.8])
+    expect(bonus(6, 'Bennett', 'Bennett')).toEqual([0.5, 0.8])
+    expect(bonus(6, 'Yelan', 'Bennett')).toEqual([0, 0])
+    expect(bonus(6, 'Zhongli', 'Zhongli')).toEqual([0.5, 0.8])
+    expect(bonus(6, 'Zhongli', 'Bennett')).toEqual([0.5, 0.8])
+  })
+
+  it('Accord: Planet Befall gains 49/59/69% of his Max HP with 1/2/3 other Liyue characters', () => {
+    const share = (members: Member[]) => {
+      const { of } = reader(members, 0)('Zhongli', 'Zhongli', [], [
+        'burst',
+        'dmg',
+      ])
+      // (A4 gives 33% on its own)
+      return of('burst_dmgInc') / of('hp') - 0.33
+    }
+    expect(share(['Zhongli', 'Yelan', 'Bennett'])).toBeCloseTo(0.49, 6)
+    expect(share(['Zhongli', 'Yelan', 'Xiao', 'Bennett'])).toBeCloseTo(0.59, 6)
+    expect(share(['Zhongli', 'Bennett', 'Diluc'])).toBeCloseTo(0, 6)
+  })
+
+  it('Grand Accord: 25% Max HP for him and the other Enlightened members', () => {
+    const at = reader(['Zhongli', 'Yelan', 'Bennett'], 0)
+    const hp = (who: Member) => at(who, who, ['grandAccord']).of('hp_')
+    expect(hp('Zhongli') - at('Zhongli', 'Zhongli', []).of('hp_')).toBeCloseTo(
+      0.25,
+      6
+    )
+    expect(hp('Yelan') - at('Yelan', 'Yelan', []).of('hp_')).toBeCloseTo(0.25, 6)
+    expect(hp('Bennett')).toBe(at('Bennett', 'Bennett', []).of('hp_'))
   })
 })

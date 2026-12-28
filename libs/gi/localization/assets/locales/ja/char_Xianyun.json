@@ -3,5 +3,19 @@
   "c4Heal": "黍珠割烹の妙の回復量",
   "wave_critDMG_": "閑雲衝撃波の会心ダメージ",
   "a1Cond": "風翎",
-  "c6Cond": "天梯昇り発動数"
+  "c6Cond": "天梯昇り発動数",
+  "enlightened": {
+    "c2OtherAtk": "他の啓導メンバーの攻撃力",
+    "c6DefRed": "閑雲衝撃波が命中した敵",
+    "grandAccordRes": "竹星のヒット（フィールド上キャラクターの元素）",
+    "ele": {
+      "anemo": "<anemo>風元素</anemo>",
+      "geo": "<geo>岩元素</geo>",
+      "electro": "<electro>雷元素</electro>",
+      "hydro": "<hydro>水元素</hydro>",
+      "pyro": "<pyro>炎元素</pyro>",
+      "cryo": "<cryo>氷元素</cryo>",
+      "dendro": "<dendro>草元素</dendro>"
+    }
+  }
 }

@@ -1,7 +1,10 @@
 {
-  "a1Name": "Fully-Charged Aimed Shot on Oz - Thundering Retribution DMG",
-  "a2Name": "Thundering Retribution DMG",
-  "c1Name": "Joint Attack DMG",
-  "c4AoeDmg": "Additional AoE DMG",
-  "c6OzDmg": "Attack with Active Character DMG"
+  "a1Name": "瞄準射擊聖裁之雷傷害",
+  "a2Name": "聖裁之雷傷害",
+  "c1Name": "共同攻擊傷害",
+  "c4AoeDmg": "額外範圍傷害",
+  "c6OzDmg": "協同攻擊傷害",
+  "lockEcLcCond": "隊伍中的角色觸發<electrocharged>感電</electrocharged>或<lunarcharged>月感電</lunarcharged>反應後",
+  "c6Cond": "奧茲進行協同攻擊後",
+  "c6Text": "<strong>魔女的前夜禮·宵世幻奏</strong>效果提升"
 }

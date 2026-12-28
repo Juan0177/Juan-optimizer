@@ -1,0 +1,10 @@
+{
+  "willConsumed": "Tüketilen <strong>Kazanma Arzusu</strong>",
+  "a4Cond": "<strong>Usta Vuruş</strong> modundayken yakındaki bir grup üyesi bir <cryo>Buz Tepkimesi</cryo> tetikledikten sonra",
+  "a0Cond": "Yüksek Moral etkisi altında",
+  "lockBuffCond": "Özel Element Becerisi veya Element Patlaması kullandıktan sonra <strong>Kazanma Arzusu</strong> %50 veya üzerinde",
+  "c1Text": "<strong>Kazanma Arzusu</strong> sınırı artışı",
+  "c2Cond": "Şer Kovan Kılıç tetiklendi",
+  "etch_critDMG_": "İliğe ve Ruha Kazınmış Kritik Hasarı",
+  "c6Cond": "Element Patlaması kullanılırken <strong>Usta Vuruş</strong> modu etkin"
+}

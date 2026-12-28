@@ -1,10 +1,21 @@
 {
   "burst": {
     "lifeDrain_": "Pérdida de Vida",
-    "currentHPPerSec": "(Vida/s Actual)",
-    "incJump": "Mejora la capacidad de salto",
-    "inBurst": "Bajo los efectos de <strong>Azote de todos los males</strong>",
-    "stack": "Tiempo usado en <strong>Azote de todos los males</strong>"
+    "currentHPPerSec": "(Vida actual/s)",
+    "incJump": "Aumenta mucho la altura de salto",
+    "inBurst": "Bajo el efecto de <strong>Azote de todos los males</strong>",
+    "stack": "Tiempo en <strong>Azote de todos los males</strong>"
   },
-  "skillStack": "Usos de <strong>Ciclón de viento lemniscático</strong>"
+  "skillStack": "Usos anteriores de <strong>Ciclón de viento lemniscático</strong>",
+  "enlightened": {
+    "a1HitStack": "Golpes de caída o de Habilidad durante <strong>Azote de todos los males</strong>",
+    "impactMult": "Daño de impacto de caída (del original)",
+    "featheredDmg": "Daño de pugna emplumada",
+    "featheredStacks": "Cargas máx. de pugna emplumada",
+    "grandAccordEnergy": "Energía recuperada (una vez por combate)",
+    "c1Energy": "Energía recuperada al consumir pugna emplumada",
+    "c2Cond": "Veces que perdió Vida en el campo",
+    "c6FeatheredDmg": "Daño extra de pugna emplumada (por carga consumida)",
+    "c1Feathered": "Tras obtener <strong>pugna emplumada</strong>"
+  }
 }

@@ -17,7 +17,7 @@ import {
 import i18next from 'i18next'
 import { useState } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import settings from '../../../../localization/assets/locales/en/settings.json'
 import { DatabaseCard } from './DatabaseCard'
 
@@ -112,6 +112,46 @@ describe('DatabaseCard team count', () => {
       database.teams.set(version, { showInTeams: true })
     })
     expect(teamsCount()).toEqual(['2'])
+  })
+})
+
+describe('an action that fails', () => {
+  it('says so on the card, until it is tried again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const writeText = vi
+      .fn<(text: string) => Promise<void>>()
+      .mockRejectedValueOnce(new Error('not allowed'))
+      .mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    database.chars.set('Amber', { key: 'Amber', level: 20 })
+    renderCard(database)
+    fireEvent.click(button(0, 'Clipboard'))
+    expect((await within(card(0)).findByRole('alert')).textContent).toContain(
+      'couldn’t be copied'
+    )
+    fireEvent.click(button(0, 'Clipboard'))
+    await waitFor(() => expect(button(0, 'Copied')).toBeTruthy())
+    expect(within(card(0)).queryByRole('alert')).toBeNull()
+    vi.restoreAllMocks()
+  })
+
+  it('keeps the database in use when the swap can’t be saved', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    vi.spyOn(database, 'toExtraLocalDBAsync').mockRejectedValue(
+      new Error('no space')
+    )
+    renderCard(database)
+    fireEvent.click(button(2, 'Swap'))
+    expect((await within(card(2)).findByRole('alert')).textContent).toContain(
+      'couldn’t be saved'
+    )
+    expect(within(card(0)).getByText('Current database')).toBeTruthy()
+    vi.restoreAllMocks()
   })
 })
 

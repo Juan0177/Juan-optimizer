@@ -134,8 +134,8 @@
     "upgradedDescription": {
       "0": "Shenhe <strong>Ruha Çağrı</strong> kullandığında yakındaki tüm grup üyelerine aşağıdaki etkileri verir:",
       "1": [
-        "Bas: 10 saniye boyunca Normal Saldırı, Yüklü Saldırı, Havadan Saldırı, Element Becerisi ve Element Patlaması Hasarı %15 artar.",
-        "Basılı Tut: 15 saniye boyunca Normal, Yüklü, Havadan Saldırı, Element Becerisi ve Element Patlaması Hasarı %15 artar."
+        "Bas: 10 saniye boyunca Normal Saldırı, Yüklü Saldırı, Havadan Saldırı, Element Becerisi ve Element Patlaması Hasarı %35 artar.",
+        "Basılı Tut: 15 saniye boyunca Normal Saldırı, Yüklü Saldırı, Havadan Saldırı, Element Becerisi ve Element Patlaması Hasarı %35 artar."
       ]
     }
   },
@@ -148,10 +148,10 @@
   "lockedPassive": {
     "name": "Aydınlanma: Mühür Sözcüsü",
     "description": {
-      "0": "Shenhe, <strong>Aydınlanma Günlükleri: İpleri Bükmek</strong> görevini tamamladığında <strong>Aydınlanma: Derin Yin</strong> karakteri haline gelir.",
+      "0": "Shenhe, <strong>Aydınlanma Günlükleri: İpleri Bükmek</strong> görevini tamamladığında <strong>Aydınlanmış: Derin Yin</strong> karakteri haline gelir.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Buzdan Tüy, Aydınlanmış karakterler Normal Saldırı, Yüklü Saldırı, Element Becerisi veya Element Patlaması ile bir düşmana <hydro>Su Hasarı</hydro> verdiğinde de tetiklenir, verilen Hasar artar ve tetiklenme sınırına eklenir.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Shenhe'nin Saldırısı %30 artar."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Buzdan Tüy, Aydınlanmış karakterler Normal Saldırı, Yüklü Saldırı, Element Becerisi veya Element Patlaması ile bir düşmana <hydro>Su Hasarı</hydro> verdiğinde de tetiklenir, verilen Hasar artar ve tetiklenme sınırına sayılır.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Shenhe'nin Saldırısı %50 artar."
     }
   },
   "constellation1": {
@@ -170,8 +170,8 @@
       "0": "<strong>Kutsal Kadının Hükmü</strong> 6 saniye daha uzun sürer. Beceri alanında bulunan aktif karakterlerin <cryo>Buz</cryo> Kritik Hasarı %15 artar."
     },
     "upgradedDescription": {
-      "0": "<strong>Kutsal Kadının Hükmü</strong> Element Patlamasının süresi 6sn uzar. Tılsım Ruhu alanında bulunan mevcut aktif karakterin verdiği Buz Hasarının Kritik Hasarı %15 artar.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Ruh Birliği Mührü Yükseltme Yeteneği gelişir: Shenhe, <strong>Ruha Çağrı</strong> Element Becerisini kullandıktan sonra yakındaki grup üyelerinin Normal Saldırı, Yüklü Saldırı, Havadan Saldırı, Element Becerisi ve Element Patlaması ile verdiği Hasar %60 artar. Bu etki, Dokunma/Basılı Tutma için sırasıyla 10/15sn boyunca sürer."
+      "0": "<strong>Kutsal Kadının Hükmü</strong> Element Patlamasının süresi 6sn uzar. Tılsım Ruhu alanında bulunan mevcut aktif karakterin verdiği <cryo>Buz Hasarının</cryo> Kritik Hasarı %15 artar.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Ruh Birliği Mührü Yükseltme Yeteneği gelişir: Shenhe, <strong>Ruha Çağrı</strong> Element Becerisini kullandıktan sonra yakındaki grup üyelerinin Normal Saldırı, Yüklü Saldırı, Havadan Saldırı, Element Becerisi ve Element Patlaması ile verdiği Hasar %80 artar. Bu etki, Dokunma/Basılı Tutma için sırasıyla 10/15sn boyunca sürer."
     }
   },
   "constellation3": {
@@ -210,6 +210,10 @@
     "name": "Unutulmuş Gizem",
     "description": {
       "0": "Karakterler Normal veya Yüklü Saldırı Hasarı vererek <strong>Buzdan Tüy</strong> becerisinin etkilerini tetiklerse bu, Tetiklenme Sınırına dahil olmaz."
+    },
+    "upgradedDescription": {
+      "0": "Shenhe, <strong>Ruha Çağrı</strong> Element Becerisini kullandıktan sonra Becerinin Dokunma veya Basılı Tutma durumuna bağlı olarak yakındaki tüm grup üyeleri 10/15 saniyeliğine <strong>Biçimsiz Zarafet</strong> etkisi kazanır. Karakterler bu etki altındayken hiç Buzdan Tüyleri olmasa bile Normal ve Yüklü Saldırılar ile Buzdan Tüyün etkilerini tetikleyebilirler. Etki bu şekilde tetiklendiğinde Tetiklenme Sınırına dahil edilmez.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Buzdan Tüyün etkilerini tetikleyen saldırılar ayrıca %80 Kritik Hasar kazanır."
     }
   }
 }

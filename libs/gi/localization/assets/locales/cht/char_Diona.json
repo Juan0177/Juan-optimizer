@@ -1,6 +1,8 @@
 {
-  "skillDuration": "Duration per Paw",
-  "holdShield": "Hold DMG Absorption",
-  "a1shielded": "Character shielded by <strong>Icy Paws</strong>",
-  "holdCryoShield": "Hold Cryo DMG Absorption"
+  "skillDuration": "每枚貓爪的持續時間",
+  "pressShield": "點按護盾傷害吸收量",
+  "pressCryoShield": "點按護盾冰元素傷害吸收量",
+  "holdShield": "長按護盾傷害吸收量",
+  "holdCryoShield": "長按護盾冰元素傷害吸收量",
+  "a1shielded": "角色受<strong>貓爪凍凍</strong>的護盾庇護"
 }

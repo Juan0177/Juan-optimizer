@@ -60,6 +60,8 @@ import {
 } from '@genshin-optimizer/gi/ui'
 import type { UIData } from '@genshin-optimizer/gi/uidata'
 import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
+import type { EndRun, RunWhy } from '@genshin-optimizer/gi/usage'
+import { countRun } from '@genshin-optimizer/gi/usage'
 import type { NumNode, OptNode } from '@genshin-optimizer/gi/wr'
 import {
   dynamicData,
@@ -167,6 +169,14 @@ function createBuildStatusStore(initial: BuildStatus): BuildStatusStore {
     },
   }
 }
+/** What left a run without builds, as the site's usage counts name it */
+function whyNoBuilds(arts: OptProblemInput['arts'], isUnmet: boolean): RunWhy {
+  if (isUnmet) return 'requirements'
+  return allArtifactSlotKeys.some((slot) => !arts.values[slot].length)
+    ? 'slots'
+    : 'sets'
+}
+
 let audio: HTMLAudioElement | undefined
 
 /**
@@ -464,6 +474,7 @@ export default function TabBuild() {
     })
     publishStatus({ type: 'active', ...status })
     let started = false
+    let endRun: EndRun | undefined
     let finalStatus: BuildStatus | undefined
     try {
       await nextPaint()
@@ -557,6 +568,7 @@ export default function TabBuild() {
       }
       if (isCancelled) throw cancellationError
       started = true
+      endRun = countRun('optimize')
       const solver = new GOSolver(problem, status, maxWorkers)
       cancelled.then(() => solver.cancel(cancellationError))
 
@@ -615,6 +627,8 @@ export default function TabBuild() {
         unmet,
         equipped,
       }
+      if (builds.length) endRun('done')
+      else endRun('failed', whyNoBuilds(split, !!unmet?.length))
       publishStatus(finalStatus)
       await nextPaint()
       const weaponId = database.teams.getLoadoutWeapon(loadoutDatum).id
@@ -688,7 +702,9 @@ export default function TabBuild() {
       }, 100)
     } catch (e) {
       // Worker error, cancelled, printer catches on fire, etc.
-      if (e !== cancellationError) {
+      if (e === cancellationError) endRun?.('stopped')
+      else {
+        endRun?.('failed', 'other')
         console.log('Failed to load worker')
         console.log(e)
         if (e instanceof Error) throwGlobalError(e)

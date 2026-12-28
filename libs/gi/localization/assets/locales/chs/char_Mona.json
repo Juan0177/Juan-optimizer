@@ -1,10 +1,10 @@
 {
-  "omen": "星异",
+  "omen": "敌人处于星异影响下",
   "hitOp": {
-    "affectedByOmen": "队伍中自己的角色攻击命中处于星异状态下的敌人"
+    "affectedByOmen": "命中处于星异影响下的敌人后"
   },
-  "frozenDuration": "<cryo>冻结反应</cryo>的持续时间延长",
-  "uponSprint": "进入虚实流动状态后",
+  "frozenDuration": "<shattered>冻结</shattered>持续时间",
+  "uponSprint": "施放虚实流动后",
   "lockStacksCond": "<strong>「水星天的辉光」</strong>层数",
   "ca_mult_": "重击伤害倍率"
 }

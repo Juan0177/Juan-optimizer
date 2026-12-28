@@ -85,8 +85,10 @@ import {
   writeStored,
   writtenRotationOf,
 } from './rotationStore'
+import { loggedFailure } from './runFailure'
 import type { TeamOptUpdate } from './useTeamOpt'
 import { kqmRotationUpdate } from './useTeamOpt'
+import { yieldToPage } from './yieldToPage'
 
 /**
  * The tab's ER calculator "Burst: Every 2nd / 3rd" (Team optimize's or KQM's), played as its runs
@@ -212,7 +214,8 @@ export function applySavedRotation(
   let result: WrittenRotation | undefined
   try {
     result = simulateWritten(playback.options)
-  } catch {
+  } catch (error) {
+    loggedFailure(error)
     return false
   }
   return playback.apply(result)
@@ -228,23 +231,56 @@ export async function applySavedRotationAsync(
   settings: SavedRotationSettings,
   cancelled: () => boolean = () => false
 ): Promise<boolean> {
-  const playback = savedRotationPlayback(database, teamId, settings)
-  if (!playback) return false
+  const use = await playRotation(
+    settings.kqm,
+    () => savedRotationPlayback(database, teamId, settings),
+    cancelled
+  )
+  return !!use?.()
+}
+
+/**
+ * A rotation played as a tab's saved one (`applySavedRotationAsync`), with nothing saved yet: what
+ * uses it, once its text, settings and Burst cadence are the tab's. Undefined: it does not play
+ */
+export async function playGivenRotation(
+  database: Database,
+  teamId: string,
+  settings: SavedRotationSettings,
+  given: GivenRotation
+): Promise<(() => boolean) | undefined> {
+  // (the page draws between the press, the play and the save: one after the other they would hold it)
+  await yieldToPage()
+  return playRotation(
+    settings.kqm,
+    () => rotationPlayback(database, teamId, settings, given),
+    undefined,
+    yieldToPage
+  )
+}
+
+async function playRotation(
+  kqm: boolean | undefined,
+  playbackNow: () => ReturnType<typeof rotationPlayback>,
+  cancelled: () => boolean = () => false,
+  /** Before what was played is used */
+  pause?: () => Promise<void>
+): Promise<(() => boolean) | undefined> {
+  const playback = playbackNow()
+  if (!playback) return undefined
   let result: WrittenRotation | undefined
   try {
-    result = settings.kqm
+    result = kqm
       ? (await previewRotation(playback.options, cancelled))?.result
       : await simulateWrittenAsync(playback.options, cancelled)
-  } catch {
-    return false
+  } catch (error) {
+    loggedFailure(error)
+    return undefined
   }
-  if (
-    cancelled() ||
-    savedRotationPlayback(database, teamId, settings)?.inputs !==
-      playback.inputs
-  )
-    return false
-  return playback.apply(result)
+  await pause?.()
+  if (!result?.sim || cancelled() || playbackNow()?.inputs !== playback.inputs)
+    return undefined
+  return () => playback.apply(result)
 }
 
 /**
@@ -307,17 +343,39 @@ export async function refreshSavedRotation(
   return played
 }
 
+/** A rotation to play for a tab, its settings as saved, and how often each Burst is used in it */
+interface GivenRotation {
+  text: string
+  opener: string
+  timing: RotationTimingSettings
+  frameData: FrameData
+  burstEvery: Partial<Record<CharacterKey, number>> | undefined
+}
+
 function savedRotationPlayback(
   database: Database,
   teamId: string,
-  { kqm, i18n, gender }: SavedRotationSettings
+  settings: SavedRotationSettings
 ) {
-  const rid = rotationIdOf(teamId, kqm)
-  const { text, opener } = writtenRotationOf(database, rid)
-  if (!text.trim() || readStored(database, manualAttacksKey(rid)) === '1')
-    return undefined
-  const timing = parseTiming(readStored(database, timingKey(rid)))
-  const frameData = parseFrameData(readStored(database, frameDataKey))
+  const rid = rotationIdOf(teamId, settings.kqm)
+  if (readStored(database, manualAttacksKey(rid)) === '1') return undefined
+  const { text, opener, timing } = writtenRotationOf(database, rid)
+  return rotationPlayback(database, teamId, settings, {
+    text,
+    opener,
+    timing: parseTiming(timing),
+    frameData: parseFrameData(readStored(database, frameDataKey)),
+    burstEvery: tabBurstEvery(database, teamId, settings.kqm),
+  })
+}
+
+function rotationPlayback(
+  database: Database,
+  teamId: string,
+  { kqm, i18n, gender }: SavedRotationSettings,
+  { text, opener, timing, frameData, burstEvery }: GivenRotation
+) {
+  if (!text.trim()) return undefined
   const members = teamOptMembers(database, teamId)
   const team = simTeamFor(
     members,
@@ -326,7 +384,6 @@ function savedRotationPlayback(
       ? (database.teams.get(teamId)?.teamOpt?.kqm ?? defaultTeamOptKqm)
       : undefined
   )
-  const burstEvery = tabBurstEvery(database, teamId, kqm)
   return {
     inputs: JSON.stringify([
       text,
@@ -782,13 +839,13 @@ async function playTimedSetEffects(
 }
 
 /**
- * `teamTimedSetEffects`, worked out after the page paints (`now`: for the Optimize gear dialog),
- * or ahead once the page is idle (`idle`: so that the dialog opens on it); undefined until then
+ * `teamTimedSetEffects`, worked out after the page paints (for the Optimize gear dialog, while
+ * `isWanted`); undefined until then
  */
 export function useTimedSetEffects(
   teamId: string,
   teamOpt: TeamOpt,
-  when: 'now' | 'idle' | 'never' = 'now'
+  isWanted: boolean
 ) {
   const database = useDatabase()
   const { gender } = useDBMeta()
@@ -797,29 +854,43 @@ export function useTimedSetEffects(
     timedSetEffects.get(timedKey(teamId, teamOpt))
   )
   useEffect(() => {
-    if (when === 'never') return undefined
+    if (!isWanted) return undefined
     let cancelled = false
-    const start = () => {
+    const id = setTimeout(() => {
       void teamTimedSetEffects(database, gender, i18n, teamId, teamOpt).then(
         (next) => {
           if (!cancelled) setTimed(next)
         }
       )
-    }
-    if (when === 'now' || typeof requestIdleCallback !== 'function') {
-      const id = setTimeout(start, when === 'now' ? 0 : 3000)
-      return () => {
-        cancelled = true
-        clearTimeout(id)
-      }
-    }
-    const id = requestIdleCallback(start, { timeout: 8000 })
+    }, 0)
     return () => {
       cancelled = true
-      cancelIdleCallback(id)
+      clearTimeout(id)
     }
-  }, [database, gender, i18n, teamId, teamOpt, when])
+  }, [database, gender, i18n, teamId, teamOpt, isWanted])
   return timed
+}
+
+/** Works `useTimedSetEffects` out ahead, once the page is idle: the dialog then opens on it */
+export function useTimedSetsAhead(
+  teamId: string,
+  teamOpt: TeamOpt,
+  isWanted: boolean
+) {
+  const database = useDatabase()
+  const { gender } = useDBMeta()
+  const { i18n } = useTranslation('charNames_gen')
+  useEffect(() => {
+    if (!isWanted) return undefined
+    const start = () =>
+      void teamTimedSetEffects(database, gender, i18n, teamId, teamOpt)
+    if (typeof requestIdleCallback !== 'function') {
+      const id = setTimeout(start, 3000)
+      return () => clearTimeout(id)
+    }
+    const id = requestIdleCallback(start, { timeout: 8000 })
+    return () => cancelIdleCallback(id)
+  }, [database, gender, i18n, teamId, teamOpt, isWanted])
 }
 
 /** Each member's set conditions the attacks decide (states and limits) */

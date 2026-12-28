@@ -1,8 +1,8 @@
 {
-  "skillOneHit": "One hit DMG",
-  "skillTwoHit": "Two hit DMG",
-  "duringBurst": "During the duration of Stormbreaker",
-  "tidecallerMaxDmg": "After unleashing Tidecaller with its maximum DMG bonus",
-  "a4charge": "Reduced delay before unleashing Charged Attacks",
-  "c4dmg": "Stunning Revenge Electro DMG"
+  "skillOneHit": "受擊 1 次的傷害",
+  "skillTwoHit": "受擊 2 次的傷害",
+  "duringBurst": "斫雷生效中",
+  "tidecallerMaxDmg": "施放擁有最高傷害加成的捉浪後",
+  "a4charge": "進行重擊前的延遲縮短",
+  "c4dmg": "牽星覓鄉岸雷元素傷害"
 }

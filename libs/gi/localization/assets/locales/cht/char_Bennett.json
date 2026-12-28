@@ -1,8 +1,8 @@
 {
   "skill": {
-    "lvl1CD": "Lvl 1 CD",
-    "lvl2CD": "Lvl 2 CD"
+    "lvl1CD": "一段蓄力冷卻時間",
+    "lvl2CD": "二段蓄力冷卻時間"
   },
-  "c4DMG": "Unexpected Odyssey DMG",
-  "c6PyroInfusion": "<pyro>Sword, Claymore and Polearm Pyro Infusion"
+  "c4DMG": "熱情不滅傷害",
+  "c6PyroInfusion": "<pyro>單手劍、雙手劍與長柄武器的火元素附魔</pyro>"
 }

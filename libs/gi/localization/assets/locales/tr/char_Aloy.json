@@ -1,0 +1,9 @@
+{
+  "skill": {
+    "coil": "Bobin",
+    "rush": "Buz Akımı",
+    "rushState": "Buz Akımı durumunda geçen süre"
+  },
+  "a1CondName": "Bobin etkisi aldıktan sonra",
+  "normCryoInfus": "<cryo>Normal Saldırıda Buz Tesiri</cryo>"
+}

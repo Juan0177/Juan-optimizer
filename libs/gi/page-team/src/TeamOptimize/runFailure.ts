@@ -4,12 +4,15 @@ import type {
   TeamOptShortfall,
 } from '@genshin-optimizer/engine/optimizers/team'
 import {
+  TeamOptCancelled,
   TeamOptRequirementsUnmet,
   TeamOptSetRulesUnmet,
   TeamOptSettingsError,
   TeamOptSlotsUnfilled,
+  TeamOptWorkerUnavailable,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { RunWhy } from '@genshin-optimizer/gi/usage'
 
 export type MemberShortfalls = Partial<Record<CharacterKey, TeamOptShortfall[]>>
 
@@ -42,10 +45,15 @@ export type RunFailure =
   /** Nothing the player set: the site, the connection or the browser */
   | { type: 'broken'; why: 'load' | 'memory' | 'other'; detail: string }
 
+const NOTHING_TO_PLAY = /^The written rotation has no actions to play/
 const NOT_LOADED =
   /dynamically imported module|module script failed|importScripts|failed to fetch|load failed|networkerror|could not load|did not start|worker failed|unable to preload/i
 const NO_MEMORY =
   /out of memory|could not allocate|allocation failed|allocation size overflow|invalid array buffer length|memory access out of bounds/i
+
+/** The same, as the site's usage counts name it */
+export const whyOf = (failure: RunFailure): RunWhy =>
+  failure.type === 'broken' ? failure.why : failure.type
 
 const messageOf = (error: unknown): string => {
   const message = (error as { message?: unknown } | undefined)?.message
@@ -83,6 +91,8 @@ export function runFailureOf(error: unknown): RunFailure {
   const detail = messageOf(error).replace(/^(Uncaught )?(\w*Error: )+/, '')
   if (error instanceof TeamOptSettingsError)
     return { type: 'settings', message: detail }
+  if (NOTHING_TO_PLAY.test(detail))
+    return { type: 'unplayable', isWritten: true }
   return {
     type: 'broken',
     why: NO_MEMORY.test(detail)
@@ -92,6 +102,20 @@ export function runFailureOf(error: unknown): RunFailure {
         : 'other',
     detail,
   }
+}
+
+/** `runFailureOf`, with what broke by itself logged: the site's error counts read the log */
+export function loggedFailure(error: unknown): RunFailure {
+  const failure = runFailureOf(error)
+  if (failure.type === 'broken' && !(error instanceof TeamOptCancelled))
+    console.error(error)
+  return failure
+}
+
+/** Throws the error again, unless a worker is missing: the run then goes on on the page */
+export function needsWorker(error: unknown, isCancelled = false) {
+  if (isCancelled || !(error instanceof TeamOptWorkerUnavailable)) throw error
+  console.warn('Team optimize runs on the page:', error)
 }
 
 /** Which failures say most of why several rotations had no builds: those that stop any of them first */

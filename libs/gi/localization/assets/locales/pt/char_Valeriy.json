@@ -1,0 +1,6 @@
+{
+  "directiveCond": "Ordem de Ataque (depois de Disparo de Morteiro: Bombardeio de Curta Distância)",
+  "momentumCond": "Energia de Choque consumida pelo Disparo de Morteiro",
+  "c2ExcessCond": "20 de Energia de Choque excedente convertidos no escudo",
+  "c6Cond": "Inimigo atingido pelo Disparo de Morteiro ou por Projéteis Pesados Relampejantes"
+}

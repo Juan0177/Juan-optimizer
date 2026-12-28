@@ -1,20 +1,20 @@
 {
   "skill": {
-    "unableToAuto": "Incapaz de usar ataques Cargados o Descendentes",
-    "namisenStacks": "Oleaje Centelleante",
-    "shun_dmgInc": "<hydro>Daño de hidroespada aumentado</hydro>"
+    "unableToAuto": "No puede usar Ataques Cargados ni Descendentes",
+    "namisenStacks": "Oleaje centelleante",
+    "shun_dmgInc": "<hydro>Aumento de daño de hidroespada</hydro>"
   },
   "passive1": {
-    "afterUse": "Cargas de Oleaje Centelleante ganadas despues de usar la habilidad",
-    "afterExplode": "Cargas de oleaje centelleante ganadas despues de que la ilusión de agua explote"
+    "afterUse": "Cargas de oleaje centelleante obtenidas tras usar la Habilidad",
+    "afterExplode": "Cargas de oleaje centelleante obtenidas tras explotar la ilusión de agua"
   },
   "c1": {
-    "shun_dmg_": "<hydro>Bonificación de Daño de Hidroespada</hydro>"
+    "shun_dmg_": "<hydro>Bono de Daño de hidroespada</hydro>"
   },
   "c2": {
-    "addlStacks": "Cargas de Oleaje centelleante aumentadas"
+    "addlStacks": "Aum. de cargas máx. de oleaje centelleante"
   },
   "c6": {
-    "dmg": "Daño de Fuente Infinita"
+    "dmg": "Daño de Fuente infinita"
   }
 }

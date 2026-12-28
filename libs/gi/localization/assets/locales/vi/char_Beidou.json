@@ -1,8 +1,8 @@
 {
-  "skillOneHit": "Sát thương gây ra khi chịu 1 đòn",
-  "skillTwoHit": "Sát thương gây ra khi chịu 2 đòn",
+  "skillOneHit": "Sát thương khi chịu 1 đòn",
+  "skillTwoHit": "Sát thương khi chịu 2 đòn",
   "duringBurst": "Chước Lôi có hiệu lực",
-  "tidecallerMaxDmg": "Kích hoạt phản đòn sau khi đạt buff sát thương cao nhất",
-  "a4charge": "Giảm thời gian tụ lực của trọng kích",
+  "tidecallerMaxDmg": "Sau khi thi triển phản đòn với mức tăng sát thương tối đa",
+  "a4charge": "Giảm độ trễ trước khi tung Trọng Kích",
   "c4dmg": "Sát thương Lôi của Sao Trời Dẫn Lối"
 }

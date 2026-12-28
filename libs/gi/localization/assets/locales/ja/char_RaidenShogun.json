@@ -4,11 +4,11 @@
     "partyCost": "元素エネルギーコスト"
   },
   "burst": {
+    "active": "<strong>夢想の一心</strong>状態",
+    "burstDmg": "夢想の一太刀ダメージ",
     "resolves": "願力の層数",
     "resolveInitial_": "夢想の一太刀ダメージボーナス倍率",
-    "resolveInfused_": "夢想の一心ダメージボーナス倍率",
-    "burstDmg": "夢想の一太刀ダメージ",
-    "active": "<strong>夢想の一心</strong>状態"
+    "resolveInfused_": "<electro>夢想の一心ダメージボーナス倍率</electro>"
   },
   "a4": {
     "enerRest": "<strong>夢想の一心</strong>からの元素エネルギー回復ボーナス",

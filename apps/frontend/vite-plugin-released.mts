@@ -155,6 +155,37 @@ export function dropLinesNaming(entries: unknown, words: string[]): boolean {
 }
 
 /**
+ * The simulator's sentences (simText.json, keyed by their English) that only beta content says: they
+ * name it, or stand in no other source than a beta item's own file
+ */
+export function betaSentences(
+  sentences: string[],
+  b: BetaContent,
+  sources: { file: string; text: string }[]
+): string[] {
+  const keys = new Set(betaKeys(b))
+  const words = [...keys, ...b.leakNames, ...(b.otherNames ?? [])]
+  const own = sources.filter((s) => keys.has(basename(s.file, '.ts')))
+  const others = sources.filter((s) => !own.includes(s))
+  return sentences.filter((sentence) => {
+    if (words.some((w) => sentence.includes(w))) return true
+    const pieces = sentence.split(/\{\{\d+\}\}/).filter((x) => x.trim())
+    const saysIt = (s: { text: string }) =>
+      pieces.every((x) => s.text.includes(x))
+    return own.some(saysIt) && !others.some(saysIt)
+  })
+}
+
+/** The engine's source files, without tests */
+const engineSources = () => {
+  const dir = resolve(import.meta.dirname, '../../engine/packages')
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .map((file) => normalizePath(file))
+    .filter((file) => /\/src\/(?!.*tests?\/).*\.ts$/.test(file))
+    .map((file) => ({ file, text: readFileSync(join(dir, file), 'utf8') }))
+}
+
+/**
  * `locales: false` for the web workers' bundles: they get the same code changes, while the locale
  * folders are cleaned once, by the main build
  */
@@ -270,6 +301,9 @@ export function releasedOnlyPlugin(
         })
         if (ids.length) byId.set(basename(rel), new Set(ids))
       }
+      const sources = files.some((rel) => basename(rel) === 'simText.json')
+        ? engineSources()
+        : []
       for (const rel of files) {
         const file = join(dir, rel)
         if (isBeta(basename(rel, '.json'))) {
@@ -282,7 +316,11 @@ export function releasedOnlyPlugin(
           stripKitUpdate(basename(rel), data, beta.kitUpdates ?? []) || changed
         changed =
           stripSetUpdate(basename(rel), data, beta.setUpdates ?? []) || changed
-        for (const id of byId.get(basename(rel)) ?? [])
+        const beyond =
+          basename(rel) === 'simText.json'
+            ? betaSentences(Object.keys(data), beta, sources)
+            : (byId.get(basename(rel)) ?? [])
+        for (const id of beyond)
           if (id in data) {
             delete data[id]
             changed = true

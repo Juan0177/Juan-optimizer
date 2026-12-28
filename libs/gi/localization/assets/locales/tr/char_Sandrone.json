@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "Fagio’nun Deşifre Gücü 50’den fazla",
+  "prismMult_": "Prizma Atışı Çarpanı",
+  "a1TacticsCond": "Tüketilen <strong>Zarif Taktikler</strong>",
+  "rayMult_": "Konvektif Engelleme Işını Çarpanı",
+  "c1Cond": "Deşifre modunda",
+  "beam_critDMG_": "Yüklü Saldırı Yoğunlaştırılmış Işın Kritik Hasarı",
+  "c2Cond": "Atılan Yüklü Saldırı Yoğunlaştırılmış Işını",
+  "c4StellarDmg": "Ortak Saldırı Yıldız İletimi Hasarı",
+  "c4StellarSwirlDmg": "Ortak Saldırı Yıldız Girdabı Hasarı",
+  "c6Dmg": "Ek Işın Hasarı",
+  "c6StellarDmg": "Ek Işın Yıldız İletimi Hasarı",
+  "c6StellarSwirlDmg": "Ek Işın Yıldız Girdabı Hasarı"
+}

@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "Sutileza da Serpente consumida acima de 50",
+  "burstVoidCond": "Fendas do Vazio absorvidas ao usar <strong>Devastação: Obliteração</strong>",
+  "a4Cond": "Acúmulos de Encruzilhada da Morte",
+  "c2AddlSerpentFactor": "Máximo de Sutileza da Serpente contado",
+  "c2Cond": "Depois de usar <strong>Devastação: Obliteração</strong> no modo <strong>Lampejo de Sete Fases</strong>",
+  "c2Atk_blurb": "O buff de ATQ acima não vale para o Dano do Ataque Normal, do Supremo nem do Supremo da C6 da Skirk",
+  "c6BurstDmg": "Dano do Supremo",
+  "c6NormalDmg": "Dano de Ataque Normal",
+  "c6ChargedDmg": "Dano de Ataque Carregado"
+}

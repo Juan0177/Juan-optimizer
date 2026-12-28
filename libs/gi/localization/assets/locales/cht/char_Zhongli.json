@@ -1,10 +1,19 @@
 {
   "skill": {
-    "stele": "Stone Stele DMG",
-    "resonance": "Resonance DMG",
-    "maxStele": "Maximum number of Steles",
-    "nearShield": "Enemy is near the <strong>Jade Shield</strong>"
+    "stele": "岩脊傷害",
+    "resonance": "共鳴傷害",
+    "maxStele": "岩脊數量上限",
+    "nearShield": "敵人位於<strong>玉璋護盾</strong>附近"
   },
-  "p1cond": "After the <strong>Jade Shield</strong> has taken DMG",
-  "c6heal": "Maximum Health Regen"
+  "p1cond": "<strong>玉璋護盾</strong>受到傷害後",
+  "c6heal": "生命值恢復上限",
+  "enlightened": {
+    "empyreanDmg": "天極共鳴傷害",
+    "empyreanHit": "敵人被<strong>天極共鳴</strong>命中",
+    "lithicUnity": "場上角色擁有<strong>千岩同心</strong>（位於岩脊附近）",
+    "c1TwoSteles": "擁有<strong>千岩同心</strong>的角色受到 2 根岩脊影響",
+    "empyreanMult": "天極共鳴傷害（相對於原本）",
+    "c6SpearDmg": "天遒煌煌岩槍傷害",
+    "lithicUnityFor": "對鍾離（後台時也有效）與場上角色生效"
+  }
 }

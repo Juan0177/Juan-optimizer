@@ -1,0 +1,322 @@
+{
+  "dmg": "Hasar",
+  "otherDmg": {
+    "stellarconduct": "Yıldız İletimi Hasarı",
+    "stellarswirl": "Yıldız Girdabı Hasarı"
+  },
+  "hits_one": "{{count}} Vuruş",
+  "hits_other": "{{count}} Vuruş",
+  "lessPercentHP": "Can %{{percent}} değerinden az",
+  "lessEqPercentHP": "Can en fazla %{{percent}}",
+  "greaterPercentHP": "Can %{{percent}} değerinden fazla",
+  "greaterEqPercentHP": "Can en az %{{percent}}",
+  "percentCurrentHP": "Mevcut Can %’si",
+  "percentMaxHP": "Maks. Can %’si",
+  "lessPercentEnergy": "Enerji %{{percent}} değerinden az",
+  "enemyLessPercentHP": "Düşman Canı %{{percent}} değerinden az",
+  "enemyLessEqPercentHP": "Düşman Canı en fazla %{{percent}}",
+  "enemyGreaterPercentHP": "Düşman Canı %{{percent}} değerinden fazla",
+  "enemyGreaterEqPercentHP": "Düşman Canı en az %{{percent}}",
+  "stack_one": "{{count}} Kademe",
+  "stack_other": "{{count}} Kademe",
+  "seconds_one": "{{count}} Saniye",
+  "seconds_other": "{{count}} Saniye",
+  "uses_one": "{{count}} Kullanım",
+  "uses_other": "{{count}} Kullanım",
+  "opponents_one": "{{count}} Düşman",
+  "opponents_other": "{{count}} Düşman",
+  "members_one": "{{count}} Üye",
+  "members_other": "{{count}} Üye",
+  "times_one": "{{count}} Kez",
+  "times_other": "{{count}} Kez",
+  "points_one": "{{count}} Puan",
+  "points_other": "{{count}} Puan",
+  "greaterEqPoints": ">= {{count}} Puan",
+  "level": "Seviye {{count}}",
+  "afterDefeatEnemy": "Bir düşmanı yendikten sonra",
+  "hitOp": {
+    "none": "Bir düşmana vurduktan sonra",
+    "normal": "Bir düşmana Normal Saldırı ile vurduktan sonra",
+    "charged": "Bir düşmana Yüklü Saldırı ile vurduktan sonra",
+    "normalOrCharged": "Bir düşmana Normal/Yüklü Saldırı ile vurduktan sonra",
+    "plunging": "Bir düşmana Havadan Saldırı ile vurduktan sonra",
+    "normalChargedOrPlunging": "Bir düşmana Normal/Yüklü/Havadan Saldırı ile vurduktan sonra",
+    "normalChargedSkillBurst": "Bir düşmana Normal/Yüklü Saldırı veya Element Becerisi/Patlaması ile vurduktan sonra",
+    "normalEle": "Normal Saldırı ile Element Hasarı verdikten sonra",
+    "skill": "Bir düşmana Element Becerisi ile vurduktan sonra",
+    "burst": "Bir düşmana Element Patlaması ile vurduktan sonra",
+    "skillOrBurst": "Bir düşmana Element Becerisi/Patlaması ile vurduktan sonra",
+    "ele": "Element Hasarı verdikten sonra",
+    "geo": "<geo>Toprak Hasarı</geo> verdikten sonra",
+    "anemo": "<anemo>Rüzgar Hasarı</anemo> verdikten sonra",
+    "hydro": "<hydro>Su Hasarı</hydro> verdikten sonra",
+    "cryo": "<cryo>Buz Hasarı</cryo> verdikten sonra",
+    "pyro": "<pyro>Ateş Hasarı</pyro> verdikten sonra",
+    "electro": "<electro>Elektrik Hasarı</electro> verdikten sonra",
+    "dendro": "<hydro>Su Hasarı</hydro> veya <dendro>Doğa Hasarı</dendro> verdikten sonra",
+    "lunarbloom": "<lunarbloom>Ay Çiçeklenmesi Hasarı</lunarbloom> verdikten sonra",
+    "crit": "Kritik Vuruş yaptıktan sonra",
+    "weakSpot": "Yüklü Atış ile bir düşmanın Zayıf Noktasına vurduktan sonra",
+    "self": "Bir düşmandan darbe aldıktan sonra",
+    "offField": "Alan dışındayken bir düşmana vurduktan sonra"
+  },
+  "teamHitOp": {
+    "geo": "Yakındaki grup üyeleri <geo>Toprak Hasarı</geo> verdikten sonra",
+    "electroReaction": "Yakındaki grup üyeleri bir <electro>Elektrik tepkimesi</electro> tetikledikten sonra"
+  },
+  "afterUse": {
+    "skill": "Element Becerisi kullandıktan sonra",
+    "burst": "Element Patlaması kullandıktan sonra",
+    "skillOrBurst": "Element Becerisi veya Patlaması kullandıktan sonra",
+    "skillPress": "Element Becerisi kullandıktan sonra (Basma)",
+    "skillHold": "Element Becerisi kullandıktan sonra (Basılı tutma)",
+    "sprint": "Depar veya Alternatif Depar kullandıktan sonra"
+  },
+  "otherTeamAfterUse": {
+    "skill": "Yakındaki diğer grup üyeleri Element Becerisi kullandıktan sonra"
+  },
+  "reactionOp": {
+    "overload": "<overloaded>Yüksek Voltaj</overloaded> tepkimesi tetikledikten sonra"
+  },
+  "afterSprint": "Depar attıktan sonra",
+  "afterReaction": "Bir Element Tepkimesi tetikledikten sonra",
+  "skillCDRed": "Element Becerisi BS Azaltımı",
+  "burstCDRed": "Element Patlaması BS Azaltımı",
+  "triggerCD": "Tetiklenme BS",
+  "eleAbsor": "Element Emilimi",
+  "absorDot": "Emilimin sürekli Hasarı",
+  "enerRegenPerHit": "Vuruş Başına Enerji Yenilenmesi",
+  "interval": "Aralık",
+  "incInterRes": "Müdahaleye karşı artan direnç",
+  "immuneToElectroCharged": "<electrocharged>Elektrik Yüklü</electrocharged> bağışıklığı",
+  "charges": "Yük Sayısı",
+  "cooldown": "Bekleme Süresi",
+  "addlCharge": "Ek Beceri Yükü",
+  "addlCharges": "Ek Beceri Yükleri",
+  "charOnField": "Karakter alanda",
+  "timeOnField": "Alanda geçen süre",
+  "activeChar": "Aktif karakter",
+  "charOffField": "Karakter alan dışında",
+  "activeCharField": "Karakter yeteneğin alanı içinde",
+  "opponentsField": "Düşman yeteneğin alanı içinde",
+  "numOpponentsField": "Yeteneğin alanı içindeki düşman sayısı",
+  "takeDmg": "Hasar aldıktan sonra",
+  "infusion": {
+    "pyro": "Ateş Tesiri",
+    "cryo": "Buz Tesiri",
+    "anemo": "Rüzgar Tesiri",
+    "hydro": "Su Tesiri",
+    "electro": "Elektrik Tesiri",
+    "dendro": "Doğa Tesiri",
+    "geo": "Toprak Tesiri"
+  },
+  "effectDuration": {
+    "pyro": "Ateş Etkisi Süresi",
+    "cryo": "Buz Etkisi Süresi",
+    "anemo": "Rüzgar Etkisi Süresi",
+    "hydro": "Su Etkisi Süresi",
+    "electro": "Elektrik Etkisi Süresi",
+    "dendro": "Doğa Etkisi Süresi",
+    "geo": "Toprak Etkisi Süresi"
+  },
+  "durationInc": "Süre artışı",
+  "aoeInc": "Etki Alanı Artışı",
+  "attackAoeInc": "Daha geniş saldırı alanı",
+  "base": "Temel",
+  "conditional": "Koşullu",
+  "stacks": "Kademe",
+  "teamBuff": "Takım Güçlendirmesi",
+  "maxStacks": "Maksimum kademe",
+  "protectedByShield": "Bir kalkan tarafından korunuyor",
+  "protectedByShieldCrystalOrLunar": "Kristalleşme ile oluşan bir kalkan tarafından korunurken veya yakında Ay Kristalleşmesi tepkimeleriyle oluşan Ay Akıntıları varken",
+  "notProtectedByShield": "Bir kalkan tarafından korunmuyorken",
+  "creatingShield": "Bir kalkan oluşturduktan sonra",
+  "staminaDec_": "Dayanıklılık Tüketimi Azaltımı",
+  "dmgAbsorption": {
+    "pyro": "Kalkanın Ateş Hasarı Emilimi",
+    "cryo": "Kalkanın Buz Hasarı Emilimi",
+    "anemo": "Kalkanın Rüzgar Hasarı Emilimi",
+    "hydro": "Kalkanın Su Hasarı Emilimi",
+    "electro": "Kalkanın Elektrik Hasarı Emilimi",
+    "dendro": "Kalkanın Doğa Hasarı Emilimi",
+    "geo": "Kalkanın Toprak Hasarı Emilimi",
+    "none": "Kalkanın Hasar Emilimi",
+    "increase": "Kalkan Emilimi Artışı",
+    "max": {
+      "none": "Kalkanın Maks. Hasar Emilimi",
+      "pyro": "Kalkanın Maks. Ateş Hasarı Emilimi",
+      "dendro": "Kalkanın Maks. Doğa Hasarı Emilimi"
+    }
+  },
+  "1set": "1 Parçalı Set",
+  "2set": "2 Parçalı Set",
+  "4set": "4 Parçalı Set",
+  "activationStam": "Etkinleştirme Dayanıklılık Tüketimi",
+  "stamDrain": "Dayanıklılık Azalışı",
+  "stamRestored": "Yenilenen Dayanıklılık",
+  "talents": {
+    "auto": "Normal",
+    "skill": "Beceri",
+    "burst": "Patlama",
+    "passive": "Pasif",
+    "passive1": "A1",
+    "passive2": "A4",
+    "passive3": "Pasif",
+    "lockedPassive": "Kilitli Pasif",
+    "sprint": "Depar",
+    "constellation1": "C1",
+    "constellation2": "C2",
+    "constellation3": "C3",
+    "constellation4": "C4",
+    "constellation5": "C5",
+    "constellation6": "C6"
+  },
+  "talentEnhance": {
+    "auto": "Normal Saldırı güçlendirildi",
+    "skill": "Beceri güçlendirildi",
+    "burst": "Patlama güçlendirildi",
+    "passive1": "1. Yükseltme Yeteneği güçlendirildi",
+    "passive2": "4. Yükseltme Yeteneği güçlendirildi",
+    "constellation": {
+      "1": "1. Takımyıldız güçlendirildi",
+      "2": "2. Takımyıldız güçlendirildi",
+      "3": "3. Takımyıldız güçlendirildi",
+      "4": "4. Takımyıldız güçlendirildi",
+      "5": "5. Takımyıldız güçlendirildi",
+      "6": "6. Takımyıldız güçlendirildi"
+    }
+  },
+  "swirlReaction": {
+    "hydro": "<hydro>Su</hydro> Girdabı tepkimesi tetikledikten sonra",
+    "pyro": "<pyro>Ateş</pyro> Girdabı tepkimesi tetikledikten sonra",
+    "electro": "<electro>Elektrik</electro> Girdabı tepkimesi tetikledikten sonra",
+    "cryo": "<cryo>Buz</cryo> Girdabı tepkimesi tetikledikten sonra",
+    "base": "<anemo>Girdap</anemo> tepkimesi tetikledikten sonra"
+  },
+  "elementalReaction": {
+    "name": "Element Tepkimeleri",
+    "hydro": "<hydro>Su ile ilgili</hydro> bir Element Tepkimesi tetikledikten sonra",
+    "electro": "<electro>Elektrik ile ilgili</electro> bir Element Tepkimesi tetikledikten sonra",
+    "cryo": "<cryo>Buz ile ilgili</cryo> bir Element Tepkimesi tetikledikten sonra",
+    "pyro": "<pyro>Ateş ile ilgili</pyro> bir Element Tepkimesi tetikledikten sonra",
+    "dendro": "<dendro>Doğa ile ilgili</dendro> bir Element Tepkimesi tetikledikten sonra",
+    "anemo": "<anemo>Rüzgar ile ilgili</anemo> bir Element Tepkimesi tetikledikten sonra",
+    "geo": "<geo>Toprak ile ilgili</geo> bir Element Tepkimesi tetikledikten sonra",
+    "shatter": "<shattered>Tuzla Buz</shattered> Element Tepkimesi tetikledikten sonra",
+    "cryoOrHydro": "<cryo>Buz</cryo> veya <hydro>Su</hydro> ile ilgili bir Element Tepkimesi tetikledikten sonra",
+    "crystallizeOrLunar": "<geo>Kristalleşme</geo> veya <lunarcrystallize>Ay Kristalleşmesi</lunarcrystallize> tepkimesi tetikledikten sonra",
+    "moondriftTrigger": "Ay Akıntısı Ahengi tetikledikten sonra",
+    "moondriftNearby": "Yakında Ay Akıntısı var",
+    "lunarcharged": "<lunarcharged>Ay Yüklü</lunarcharged> tepkimesi tetikledikten sonra",
+    "superconductOrStellarconduct": "<superconduct>Süper İletim</superconduct> veya <stellarconduct>Yıldız İletimi</stellarconduct> tepkimesi tetikledikten ya da <stellarconduct>Yıldız İletimi</stellarconduct> Hasarı verdikten sonra",
+    "stellarswirl": "<stellarswirl>Yıldız Girdabı</stellarswirl> tepkimesi tetikledikten sonra",
+    "stellarglimmer": "Yıldız Parıltısı tepkimesi tetikledikten sonra",
+    "stellar": {
+      "radiance": "Işıltı etkisi",
+      "gainRadianceSc": "Karakter <strong>Işıltı: Yıldız İletimi</strong> etkisi kazanır",
+      "gainRadianceSs": "Karakter <strong>Işıltı: Yıldız Girdabı</strong> etkisi kazanır",
+      "triggerOrHit": "Karakter bir Yıldız Parıltısı tepkimesi tetikler veya Yıldız Parıltısı Tepkimesi Hasarı verir"
+    },
+    "polestar": {
+      "inside": "Karakter bir Kutup Yıldızı Alanı içinde",
+      "oppInside": "Düşman bir Kutup Yıldızı Alanı içinde",
+      "cond": "Kutup Yıldızı Alanının açığa çıkardığı element enerjisi",
+      "anastasyaA4": "Anastasya (A4): her açığa çıkışta +1 kademe"
+    },
+    "team": {
+      "pyro": "Bir grup üyesi <pyro>Ateş ile ilgili</pyro> bir Element Tepkimesi tetikledikten sonra",
+      "lunar": "Bir grup üyesi bir Ay Tepkimesi tetikledikten sonra",
+      "lunarbloom": "Bir grup üyesi <lunarbloom>Ay Çiçeklenmesi</lunarbloom> tepkimesi tetikledikten sonra",
+      "overload": "Bir grup üyesi <overloaded>Yüksek Voltaj</overloaded> tepkimesi tetikledikten sonra",
+      "vaporize": "Bir grup üyesi <vaporize>Buharlaşma</vaporize> tepkimesi tetikledikten sonra",
+      "melt": "Bir grup üyesi <melt>Erime</melt> tepkimesi tetikledikten sonra",
+      "stellarswirl": "Bir grup üyesi <stellarswirl>Yıldız Girdabı</stellarswirl> tepkimesi tetikledikten sonra"
+    },
+    "nightsoul": {
+      "hydro": "Gece Ruhunun Lütfu durumundayken <hydro>Su ile ilgili</hydro> bir Element Tepkimesi tetikledikten sonra",
+      "electro": "Gece Ruhunun Lütfu durumundayken <electro>Elektrik ile ilgili</electro> bir Element Tepkimesi tetikledikten sonra",
+      "cryo": "Gece Ruhunun Lütfu durumundayken <cryo>Buz ile ilgili</cryo> bir Element Tepkimesi tetikledikten sonra",
+      "pyro": "Gece Ruhunun Lütfu durumundayken <pyro>Ateş ile ilgili</pyro> bir Element Tepkimesi tetikledikten sonra",
+      "dendro": "Gece Ruhunun Lütfu durumundayken <dendro>Doğa ile ilgili</dendro> bir Element Tepkimesi tetikledikten sonra",
+      "anemo": "Gece Ruhunun Lütfu durumundayken <anemo>Rüzgar ile ilgili</anemo> bir Element Tepkimesi tetikledikten sonra",
+      "geo": "Gece Ruhunun Lütfu durumundayken <geo>Toprak ile ilgili</geo> bir Element Tepkimesi tetikledikten sonra"
+    }
+  },
+  "bonusScaling": {
+    "skill_": "Element Becerisi Bonus Ölçeklemesi",
+    "atkInc": "Saldırı Artışı Bonus Ölçeklemesi",
+    "value": "%{{value}}"
+  },
+  "dmgMult": {
+    "normal": "Normal Saldırı Hasar Çarpanı",
+    "charged": "Yüklü Saldırı Hasar Çarpanı",
+    "skill": "Beceri Hasar Çarpanı",
+    "burst": "Patlama Hasar Çarpanı"
+  },
+  "energy": "Enerji",
+  "triggerQuota": "Tetiklenme Sınırı",
+  "enemyAffected": {
+    "pyroOrElectro": "Düşman <pyro>Ateş</pyro> veya <electro>Elektrik</electro> etkisinde",
+    "hydroOrCryo": "Düşman <hydro>Su</hydro> veya <cryo>Buz</cryo> etkisinde",
+    "hydroOrPyro": "Düşman <hydro>Su</hydro> veya <pyro>Ateş</pyro> etkisinde",
+    "hydroOrElectro": "Düşman <hydro>Su</hydro> veya <electro>Elektrik</electro> etkisinde",
+    "burningOrPyro": "Düşman <pyro>Yanma</pyro> veya <pyro>Ateş</pyro> etkisinde",
+    "electro": "Düşman <electro>Elektrik</electro> etkisinde",
+    "cryo": "Düşman <cryo>Buz</cryo> etkisinde",
+    "frozenOrCryo": "Düşman <cryo>Donmuş</cryo> veya <cryo>Buz</cryo> etkisinde",
+    "pyro": "Düşman <pyro>Ateş</pyro> etkisinde",
+    "superconduct": "Düşman <superconduct>Süper İletim</superconduct> etkisinde",
+    "superconductOrStellarconduct": "Düşman <superconduct>Süper İletim</superconduct> veya <stellarconduct>Yıldız İletimi</stellarconduct> etkisinde",
+    "burning": "Düşman <pyro>Yanma</pyro> durumunda",
+    "quicken": "Düşman <spread>Hızlanma</spread> durumunda"
+  },
+  "enemyState": {
+    "burning": "Düşman <pyro>Yanma</pyro> durumunda"
+  },
+  "getElementalOrbParticle": "Bir Element Küresi veya Parçacığı topladıktan sonra",
+  "hpChange": "Can değiştikten sonra",
+  "otherHpChange": "Bir takım arkadaşının Canı değiştikten sonra",
+  "afterHeal": "İyileştirildikten sonra",
+  "afterOverflow": "Fazladan iyileştirme oldu",
+  "afterPerformHeal": "İyileştirme yaptıktan sonra",
+  "bond": {
+    "current": "Mevcut Hayat Bağı yüzdesi",
+    "changes": "Hayat Bağının değeri arttıktan veya azaldıktan sonra",
+    "increases": "Hayat Bağının değeri arttıktan sonra",
+    "percentOf": "Hayat Bağı %’si"
+  },
+  "nightsoul": {
+    "partyBurst": "Yakındaki grup üyeleri Gece Ruhu Patlaması tetikledikten sonra",
+    "blessing": "Gece Ruhunun Lütfu durumundayken",
+    "consuming": "Gece Ruhu puanı tükettikten sonra",
+    "consumed": "Tüketilen Gece Ruhu puanı",
+    "current": "Mevcut Gece Ruhu puanı"
+  },
+  "hexerei": {
+    "homeworkDone": "<strong>Cadının Ödevi</strong> tamamlandıktan sonra",
+    "becomeHexerei": "{{val}} bir <strong>Cadılık</strong> karakteri olur",
+    "talentEnhance": "Yetenekler güçlenir"
+  },
+  "revelation": {
+    "done": "<strong>Cadının Kehaneti</strong> tamamlandıktan sonra"
+  },
+  "enlightened": {
+    "questDone": "<strong>Aydınlanma Günlükleri</strong> görevi tamamlandıktan sonra",
+    "become": {
+      "yang": "{{val}} bir <strong>Aydınlanma: Işıltılı Yang</strong> karakteri olur",
+      "yin": "{{val}} bir <strong>Aydınlanma: Derin Yin</strong> karakteri olur",
+      "both": "{{val}} hem <strong>Işıltılı Yang</strong> hem de <strong>Derin Yin</strong> sayılır"
+    },
+    "talentEnhance": "Yetenekler güçlenir",
+    "accord": "<strong>Mutabakat</strong>: grupta en az iki Aydınlanmış karakter var, aralarında bir Işıltılı Yang ve bir Derin Yin",
+    "noAccord": {
+      "yang": "Henüz <strong>Mutabakat</strong> yok: grupta, kendi <strong>Aydınlanma Günlükleri</strong> görevi açık olan Aydınlanmış bir <strong>Derin Yin</strong> karakteri de olmalı",
+      "yin": "Henüz <strong>Mutabakat</strong> yok: grupta, kendi <strong>Aydınlanma Günlükleri</strong> görevi açık olan Aydınlanmış bir <strong>Işıltılı Yang</strong> karakteri de olmalı",
+      "both": "Henüz <strong>Mutabakat</strong> yok: grupta, kendi <strong>Aydınlanma Günlükleri</strong> görevi açık olan bir Aydınlanmış karakter daha olmalı"
+    },
+    "grandAccordCond": "Büyük Mutabakat",
+    "grandAccordParty": "Bir Işıltılı Yang ve bir Derin Yin karakteri Element Becerisini veya Patlamasını kısa arayla kullandı: grup <strong>Büyük Mutabakat</strong> kazanır",
+    "partyMembers": "<strong>Aydınlanmış</strong> grup üyeleri için"
+  },
+  "protectedByShieldCrystal": "Kristalleşme ile oluşan bir kalkan tarafından korunuyor"
+}

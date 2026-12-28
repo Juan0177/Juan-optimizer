@@ -1,4 +1,5 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
+import { section } from '@genshin-optimizer/common/react-util'
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
@@ -81,7 +82,7 @@ export interface OwnGearState {
  * here, kept as it is: its weapon and sets, a piece two members' builds share). Locked while a run
  * is going.
  */
-export function MembersPanel({
+export const MembersPanel = section(function MembersPanel({
   teamId,
   members,
   teamData,
@@ -398,7 +399,7 @@ export function MembersPanel({
       )}
     </Box>
   )
-}
+})
 
 function MemberSetup({
   teamId,

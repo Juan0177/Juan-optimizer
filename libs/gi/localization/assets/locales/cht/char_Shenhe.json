@@ -1,8 +1,11 @@
 {
-  "quill": "Icy Quills active",
-  "c4": "Skyfrost Mantra stack",
-  "pressQuota": "Press Trigger Quota",
-  "holdQuota": "Hold Trigger Quota",
-  "pressDuration": "Press Duration",
-  "holdDuration": "Hold Duration"
+  "quill": "冰翎生效中",
+  "c4": "消耗的霜霄訣",
+  "pressQuota": "點按生效次數",
+  "holdQuota": "長按生效次數",
+  "pressDuration": "點按持續時間",
+  "holdDuration": "長按持續時間",
+  "enlightened": {
+    "quillHydro": "啟玄成員的<hydro>水元素傷害</hydro>也會觸發<strong>冰翎</strong>（並消耗其生效次數）"
+  }
 }

@@ -1,0 +1,7 @@
+{
+  "frostfallStorm_dmgInc": "霜隕風暴傷害提升",
+  "iceStorm_dmgInc": "冰風暴傷害提升",
+  "a1Cond": "伊茲帕帕在場，且隊伍中附近的角色觸發<shattered>凍結</shattered>或<vaporize>融化</vaporize>反應時",
+  "c1Cond": "消耗星刃",
+  "c2Cond": "角色受白曜護盾庇護"
+}

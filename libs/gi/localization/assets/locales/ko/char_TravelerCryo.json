@@ -1,0 +1,8 @@
+{
+  "burstCond": "소모한 차가운 별빛 스택",
+  "a1Cond": "<strong>혹한의 별</strong>이 필드 위에 있을 때",
+  "caDmg": "강공격·응결 피해",
+  "caScDmg": "강공격·응결 별 초전도 피해",
+  "caSsDmg": "강공격·응결 별 확산 피해",
+  "c2CrystalCond": "얼음 결정이 적에게 명중한 후"
+}

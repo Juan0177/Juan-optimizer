@@ -1,10 +1,21 @@
 {
   "burst": {
-    "lifeDrain_": "Drain de vie",
-    "currentHPPerSec": "(HP/s actuels)",
-    "incJump": "Augmentation considérable de la hauteur de saut",
-    "inBurst": "Sous les effets de <strong>Bane of All Evil</strong>",
-    "stack": "Temps passé dans <strong>Bane of All Evil</strong>"
+    "lifeDrain_": "PV consommés",
+    "currentHPPerSec": "(PV actuels/s)",
+    "incJump": "Hauteur de saut fortement augmentée",
+    "inBurst": "Sous l’effet <strong>Fléau du mal</strong>",
+    "stack": "Temps passé en <strong>Fléau du mal</strong>"
   },
-  "skillStack": "Utilisations passées de <strong>Lemniscatic Wind Cycling</strong>."
+  "skillStack": "Utilisations précédentes de <strong>Cycle du vent lemniscatique</strong>",
+  "enlightened": {
+    "a1HitStack": "Coups d’attaque plongeante ou de compétence pendant <strong>Fléau du mal</strong>",
+    "impactMult": "DGT d’impact au sol d’attaque plongeante (de l’original)",
+    "featheredDmg": "DGT de plume combative",
+    "featheredStacks": "Cumuls max de plume combative",
+    "grandAccordEnergy": "Énergie restaurée (une fois par combat)",
+    "c1Energy": "Énergie restaurée en consommant une plume combative",
+    "c2Cond": "Nombre de pertes de PV en étant déployé",
+    "c6FeatheredDmg": "DGT supplémentaires de plume combative (par cumul consommé)",
+    "c1Feathered": "Après avoir obtenu une <strong>plume combative</strong>"
+  }
 }

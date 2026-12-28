@@ -1,0 +1,67 @@
+{
+  "empty": {
+    "title": "Отрядов пока нет",
+    "description": "В отряде до четырёх персонажей, и их баффы, резонанс и реакции видны в каждом числе урона. Создайте отряд или импортируйте тот, которым с вами поделились.",
+    "create": "Создать отряд",
+    "import": "Импортировать отряд",
+    "noMatches": "Нет подходящих отрядов"
+  },
+  "header": {
+    "create": "Создать отряд",
+    "import": "Импорт отряда"
+  },
+  "toolbar": {
+    "search": "Поиск отрядов",
+    "group": "По мейн-дд",
+    "list": "По одному отряду в ряд",
+    "members": "Персонажи в отряде",
+    "showVersionsTip": "Варианты здесь по умолчанию скрыты: включите, чтобы показать их, или показывайте отдельные из вариантов их отряда.",
+    "versions_one": "Варианты ({{count}})",
+    "versions_few": "Варианты ({{count}})",
+    "versions_many": "Варианты ({{count}})",
+    "versions_other": "Варианты ({{count}})"
+  },
+  "card": {
+    "addMember": "Добавить участника",
+    "rename": "Переименовать",
+    "openMember": "Открыть {{name}} в отряде {{team}}",
+    "level": "Ур. {{level}}",
+    "levelLabel": "Уровень",
+    "talents": "Таланты",
+    "loadout": "Пресет",
+    "build": "Билд",
+    "teamOptDps": "Последний результат оптимизации отряда",
+    "kqmDps": "Последний расчёт теорикрафта KQM",
+    "currentDps": "Сейчас {{dps}}",
+    "currentDpsTip": "DPS с текущими билдами отряда",
+    "currentDpsWorking": "Сейчас …",
+    "noRotation": "Нет ротации",
+    "noRotationTip": "Напишите ротацию в оптимизации отряда, чтобы увидеть DPS",
+    "cost": "Стоимость {{cost}}",
+    "costTip": "Копии лимитированных 5★: 1 за каждого персонажа или оружие и ещё по 1 за каждое созвездие или ранг пробуждения выше первого",
+    "move": "Переместить: {{name}}",
+    "moveTip": "Перетащите или используйте клавиши со стрелками",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "Теперь в отряде {{team}}: {{members}}",
+    "moveMember": "Перетащите, чтобы переместить в отряде",
+    "onSaved": "С сохранённым билдом",
+    "optimize": "Оптимизировать",
+    "teamOptimize": "Оптимизация отряда",
+    "versionBadge": "Вариант",
+    "versionOf": "Вариант: {{name}}",
+    "versionsCount_one": "{{count}} вариант в теорикрафте KQM",
+    "versionsCount_few": "{{count}} варианта в теорикрафте KQM",
+    "versionsCount_many": "{{count}} вариантов в теорикрафте KQM",
+    "versionsCount_other": "{{count}} варианта в теорикрафте KQM",
+    "loadoutOf": "{{name}}: пресет"
+  },
+  "order": {
+    "moved": "{{name}}: теперь {{place}} из {{total}}",
+    "noMembers": "Участников пока нет",
+    "groupCount_one": "{{count}} отряд",
+    "groupCount_few": "{{count}} отряда",
+    "groupCount_many": "{{count}} отрядов",
+    "groupCount_other": "{{count}} отряда"
+  }
+}

@@ -121,7 +121,7 @@ describe('a minimum no build reaches', () => {
     const { Fischl, ...others } = await unmet({ keep: ['Xiangling'] })
     expect(others).toEqual({})
     expect(Fischl).toEqual([
-      { path: er, min: 1.3, value: expect.closeTo(1.2, 9) },
+      { path: er, min: expect.closeTo(1.3, 8), value: expect.closeTo(1.2, 9) },
     ])
   })
 
@@ -133,7 +133,11 @@ describe('a minimum no build reaches', () => {
       optimizeWeapons: true,
     })
     expect(Fischl).toEqual([
-      { path: er, min: 1.75, value: expect.closeTo(1.2 + 0.459, 3) },
+      {
+        path: er,
+        min: expect.closeTo(1.75, 8),
+        value: expect.closeTo(1.2 + 0.459, 3),
+      },
     ])
   })
 
@@ -147,7 +151,7 @@ describe('a minimum no build reaches', () => {
     // (one has a pair and the circlet, 126.5 %: the other pair is left, or two pieces of 6.5 %)
     expect(missed).toEqual({
       path: er,
-      min: 1.25,
+      min: expect.closeTo(1.25, 8),
       value: expect.closeTo(1.2, 9),
     })
   })

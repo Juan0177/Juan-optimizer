@@ -1,22 +1,90 @@
 {
+  "showingNum_one": "<1>{{count}}</1> arme affichée sur {{value}}",
+  "showingNum_other": "<1>{{count}}</1> armes affichées sur {{value}}",
+  "showingNum_many": "<1>{{count}}</1> armes affichées sur {{value}}",
   "edit": "Modifier l'arme",
   "weaponName": "Nom de l'arme",
   "removeWeapon": "Êtes-vous sûr de vouloir supprimer {{value}} ?",
   "addWeapon": "Ajouter une nouvelle arme",
-  "showingNum_one": "Afficher <1>{{count}}</1> sur {{value}} Arme",
-  "showingNum_other": "Utiliser les rouleaux de sous-statut médians",
-  "cantDeleteLock": "Impossible de supprimer l'arme car elle est verrouillée",
+  "cantDeleteLock": "Impossible de supprimer cette arme : elle est verrouillée",
   "button": {
     "deleteWeapons": "Supprimer les armes",
-    "lockWeapons": "Verouiller les armes",
-    "unlockWeapons": "Deverouiller les armes"
+    "lockWeapons": "Verrouiller les armes",
+    "unlockWeapons": "Déverrouiller les armes"
   },
-  "buttonHint": "Note: les bouttons rouges ci-dessus ne s'appliquent qu'aux <1>armes filtrées</1>",
+  "buttonHint": "Remarque : les boutons rouges ci-dessus ne s’appliquent qu’aux <1>armes filtrées</1>",
   "equippedWeapon": "Toutes les armes équipées",
   "weaponInInv": "Toutes les armes non équipées",
-  "locationsTooltip": "Désactivez \"Toutes les armes équipées\" pour filtrer par personnages",
+  "locationsTooltip": "Désactivez « Toutes les armes équipées » pour filtrer par personnage",
   "subheadings": {
     "general": "Général",
     "inventory": "Inventaire"
+  },
+  "refinement": "Raffinement <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "Épée à une main",
+    "claymore": "Épée à deux mains",
+    "polearm": "Arme d’hast",
+    "bow": "Arc",
+    "catalyst": "Catalyseur"
+  },
+  "header": {
+    "add": "Ajouter une arme"
+  },
+  "empty": {
+    "title": "Aucune arme pour l’instant",
+    "description": "Importez vos personnages avec les armes qu’ils portent depuis Enka, importez un fichier de scanner ou de sauvegarde dans Paramètres, ou ajoutez des armes à la main.",
+    "upload": "Importer un fichier",
+    "add": "Ajouter à la main",
+    "noMatches": "Aucune arme correspondante",
+    "noMatchesDesc": "Essayez un autre nom ou effacez les filtres.",
+    "clear": "Effacer les filtres"
+  },
+  "filters": {
+    "title": "Filtres",
+    "active_one": "{{count}} actif",
+    "active_other": "{{count}} actif",
+    "active_many": "{{count}} actif",
+    "groups": {
+      "weapon": "Arme"
+    },
+    "unequipped": "Non équipées",
+    "equipped": "Équipées"
+  },
+  "bulk": {
+    "title": "Actions groupées",
+    "hint_one": "S’applique à la {{count}} arme qui correspond à vos filtres.",
+    "hint_other": "S’applique aux {{count}} armes qui correspondent à vos filtres.",
+    "hint_many": "S’applique aux {{count}} armes qui correspondent à vos filtres.",
+    "lock": "Verrouiller",
+    "unlock": "Déverrouiller",
+    "levelMax": "Monter au niveau 90 (1★–2★ : 70)",
+    "delete": "Supprimer les armes non verrouillées et non équipées",
+    "deleteAction": "Supprimer",
+    "deleteDetail": "Toutes celles qui correspondent à vos filtres sont supprimées, sauf celles qui sont verrouillées ou équipées.",
+    "deleteTitle_one": "Supprimer {{count}} arme ?",
+    "deleteTitle_other": "Supprimer {{count}} armes ?",
+    "deleteTitle_many": "Supprimer {{count}} armes ?",
+    "levelled_one": "{{count}} arme à son niveau max",
+    "levelled_other": "{{count}} armes à leur niveau max",
+    "levelled_many": "{{count}} armes à leur niveau max",
+    "locked_one": "{{count}} arme verrouillée",
+    "locked_other": "{{count}} armes verrouillées",
+    "locked_many": "{{count}} armes verrouillées",
+    "unlocked_one": "{{count}} arme déverrouillée",
+    "unlocked_other": "{{count}} armes déverrouillées",
+    "unlocked_many": "{{count}} armes déverrouillées"
+  },
+  "delete": "Supprimer",
+  "cantDeleteUsed": "Impossible de supprimer une arme que quelqu’un porte",
+  "editor": {
+    "changeKey": "En faire une autre arme",
+    "refinement": "Raffinement"
+  },
+  "picker": {
+    "title": "Choisir une arme"
+  },
+  "toolbar": {
+    "search": "Rechercher une arme"
   }
 }

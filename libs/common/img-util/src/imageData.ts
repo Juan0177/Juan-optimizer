@@ -33,18 +33,19 @@ export function crop(srcCanvas: HTMLCanvasElement, options: CropOptions) {
 }
 
 export const fileToURL = (file: File): Promise<string> =>
-  new Promise((resolve) => {
+  new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onloadend = ({ target }) => resolve(target!.result as string)
+    reader.onload = () => resolve(reader.result as string)
+    reader.onerror = () => reject(reader.error)
     reader.readAsDataURL(file)
   })
-export const urlToImageData = (urlFile: string): Promise<ImageData> =>
-  new Promise((resolve) => {
-    const img = new Image()
-    img.onload = ({ target }) =>
-      resolve(imageToImageData(target as HTMLImageElement))
-    img.src = urlFile
-  })
+/** Fails for a picture the browser can't show (cut off, or of a kind it doesn't know) */
+export async function urlToImageData(urlFile: string): Promise<ImageData> {
+  const image = new Image()
+  image.src = urlFile
+  await image.decode()
+  return imageToImageData(image)
+}
 
 function imageToImageData(image: HTMLImageElement): ImageData {
   const canvas = document.createElement('canvas')

@@ -1,0 +1,8 @@
+{
+  "skillArmedCond": "ขณะอยู่ในสถานะ <strong>Armed for Action</strong>",
+  "a1StacksCond": "สแต็ค <strong>Disciplinary Action</strong>",
+  "spiritMult_": "ตัวคูณความเสียหาย<strong>ดาบวิญญาณ</strong>",
+  "transposeDmg": "ความเสียหาย Windborne Sword: Transpose",
+  "transposeSwordDmg": "ความเสียหายดาบวิญญาณของ Windborne Sword: Transpose",
+  "transposeSwordStellarswirlDmg": "ความเสียหายกระจายดาราจากดาบวิญญาณของ Windborne Sword: Transpose"
+}

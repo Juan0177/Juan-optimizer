@@ -1,0 +1,12 @@
+{
+  "name": "Pháp Khí Mèo Lượng Tử",
+  "description": "Món Pháp Khí tiên tiến này chứa đựng sức mạnh bí ẩn của Cơ Học Lượng Tử và mang hình dáng một chú mèo tò mò, với đôi mắt xanh lục phát sáng, chiếc đuôi lập lòe năng lượng Lôi và đôi khi có tia lửa phóng qua lại giữa hai tai.",
+  "passiveName": "Động Lượng Meo Meo",
+  "passiveDescription": {
+    "0": "Tăng <cryo>18%</cryo> Hiệu Quả Nạp Nguyên Tố. Sát thương Tấn Công Thường và Trọng Kích tăng bằng <cryo>6%</cryo> Tinh Thông Nguyên Tố. Khi kích hoạt <electro>Phản Ứng Nguyên Tố liên quan đến Lôi</electro>, nhận <cryo>10</cryo> điểm Tinh Thông Nguyên Tố trong 12 giây. Hiệu quả này cộng dồn tối đa 5 lần, thời gian duy trì của mỗi tầng được tính riêng.",
+    "1": "Tăng <cryo>22.5%</cryo> Hiệu Quả Nạp Nguyên Tố. Sát thương Tấn Công Thường và Trọng Kích tăng bằng <cryo>7.5%</cryo> Tinh Thông Nguyên Tố. Khi kích hoạt <electro>Phản Ứng Nguyên Tố liên quan đến Lôi</electro>, nhận <cryo>12</cryo> điểm Tinh Thông Nguyên Tố trong 12 giây. Hiệu quả này cộng dồn tối đa 5 lần, thời gian duy trì của mỗi tầng được tính riêng.",
+    "2": "Tăng <cryo>27%</cryo> Hiệu Quả Nạp Nguyên Tố. Sát thương Tấn Công Thường và Trọng Kích tăng bằng <cryo>9%</cryo> Tinh Thông Nguyên Tố. Khi kích hoạt <electro>Phản Ứng Nguyên Tố liên quan đến Lôi</electro>, nhận <cryo>14</cryo> điểm Tinh Thông Nguyên Tố trong 12 giây. Hiệu quả này cộng dồn tối đa 5 lần, thời gian duy trì của mỗi tầng được tính riêng.",
+    "3": "Tăng <cryo>31.5%</cryo> Hiệu Quả Nạp Nguyên Tố. Sát thương Tấn Công Thường và Trọng Kích tăng bằng <cryo>10.5%</cryo> Tinh Thông Nguyên Tố. Khi kích hoạt <electro>Phản Ứng Nguyên Tố liên quan đến Lôi</electro>, nhận <cryo>16</cryo> điểm Tinh Thông Nguyên Tố trong 12 giây. Hiệu quả này cộng dồn tối đa 5 lần, thời gian duy trì của mỗi tầng được tính riêng.",
+    "4": "Tăng <cryo>36%</cryo> Hiệu Quả Nạp Nguyên Tố. Sát thương Tấn Công Thường và Trọng Kích tăng bằng <cryo>12%</cryo> Tinh Thông Nguyên Tố. Khi kích hoạt <electro>Phản Ứng Nguyên Tố liên quan đến Lôi</electro>, nhận <cryo>18</cryo> điểm Tinh Thông Nguyên Tố trong 12 giây. Hiệu quả này cộng dồn tối đa 5 lần, thời gian duy trì của mỗi tầng được tính riêng."
+  }
+}

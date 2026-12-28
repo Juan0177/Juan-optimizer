@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(por Sinalizador Alternado)",
+  "gradientAll": "Dano da Explosão Concentrada Alternada (Sobrecarregado, todos os sinalizadores)",
+  "steadyDetonateAll": "Dano da Explosão do Núcleo Estável (todos os sinalizadores)",
+  "coreCond": "Núcleo Detector em campo",
+  "steady": "Estável",
+  "overloaded": "Sobrecarregado",
+  "beaconsCond": "Sinalizadores Alternados que Mitya tem",
+  "a4Cond": "Sinalizadores Alternados criados (últimos 15s)",
+  "c4Dmg": "Dano de Supercondutor Estelar do Núcleo Detector (a cada 5 Sinalizadores Alternados consumidos)"
+}

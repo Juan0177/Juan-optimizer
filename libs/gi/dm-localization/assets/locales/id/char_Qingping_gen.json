@@ -1,6 +1,6 @@
 {
   "name": "Qingping",
-  "title": "",
+  "title": "Decisive Match",
   "description": "",
   "constellationName": "",
   "auto": {
@@ -8,7 +8,7 @@
     "fields": {
       "normal": {
         "0": "<strong>Normal Attack</strong>",
-        "1": "Memadatkan kekuatan Cryo menjadi buah catur, lalu melancarkan hingga 3 serangan yang mengakibatkan <cryo>Cryo DMG</cryo>."
+        "1": "Memadatkan kekuatan Cryo menjadi batu weiqi, lalu melancarkan hingga 3 serangan yang mengakibatkan <cryo>Cryo DMG</cryo>."
       },
       "charged": {
         "0": "<strong>Charged Attack</strong>",
@@ -101,11 +101,11 @@
   "passive1": {
     "name": "Subtle Foresight",
     "description": {
-      "0": "Saat Qingping menjatuhkan <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip>, ia akan memperoleh salah satu dari tiga buff berikut secara acak, yang bertahan hingga durasi <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> berakhir:",
+      "0": "Saat Qingping menjatuhkan <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip>, ia akan memperoleh salah satu dari tiga buff berikut secara acak dan akan bertahan hingga durasi <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> berakhir:",
       "1": [
-        "DMG yang diakibatkan meningkat 4%.",
-        "CRIT Rate meningkat 4%.",
-        "Energy Recharge meningkat 4%."
+        "DMG yang diakibatkan meningkat 5%.",
+        "CRIT Rate meningkat 5%.",
+        "Energy Recharge meningkat 5%."
       ],
       "2": "Ketiga buff di atas masing-masing dapat ditumpuk sampai 4 lapis. Buff yang sudah mencapai batas maksimum tidak akan didapatkan lagi setiap kali <strong>White Stone</strong> dijatuhkan."
     }
@@ -113,7 +113,7 @@
   "passive2": {
     "name": "Wake-Up Call",
     "description": {
-      "0": "Setelah melancarkan Elemental Burst <strong>Phoenix-Wing Formation</strong>, saat efek <strong>Capture</strong> dari <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> terpicu sekali lagi, DMG yang diakibatkan serangan tersebut meningkat sebesar 444% ATK Qingping."
+      "0": "Setelah melancarkan Elemental Burst <strong>Phoenix-Wing Formation</strong>, saat efek <strong>Capture</strong> dari <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> terpicu berikutnya, DMG yang diakibatkan serangan tersebut meningkat sebesar 600% ATK Qingping."
     }
   },
   "passive3": {
@@ -129,20 +129,20 @@
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Batas maksimum setiap buff dari Talenta Ascension <strong>Subtle Foresight</strong> bertambah menjadi 6 lapis.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Selama efek ini berlangsung, semua Karakter Tercerahkan lain dalam party memperoleh 75% dari efek buff Talenta Ascension <strong>Subtle Foresight</strong> yang dimiliki Qingping."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Selama efek ini berlangsung, semua Karakter Tercerahkan lain dalam party memperoleh 60% dari efek buff Talenta Ascension <strong>Subtle Foresight</strong> yang dimiliki Qingping."
     }
   },
   "constellation1": {
     "name": "Precise Perception",
     "description": {
-      "0": "Saat melancarkan Elemental Skill <strong>Battle for the Throne</strong>, durasi <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> diperpanjang 6 detik.",
-      "1": "Selain itu, selama <strong>Game Board</strong> aktif, Qingping juga akan menjatuhkan satu <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> tambahan ke dalamnya setiap 3 detik."
+      "0": "Saat melancarkan Elemental Skill <strong>Battle for the Throne</strong>, durasi <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> akan diperpanjang 6 detik.",
+      "1": "Selain itu, selama <strong>Game Board</strong> aktif, Qingping juga akan menjatuhkan satu <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> tambahan ke atasnya setiap 3 detik."
     }
   },
   "constellation2": {
     "name": "Strategic Superiority",
     "description": {
-      "0": "Saat memicu efek <strong>Capture</strong> dari <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip>, DMG yang diakibatkan meningkat 25%, bertahan hingga <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> berakhir. Setiap kali menciptakan <strong>Game Board</strong>, efek ini dapat ditumpuk sampai 3 lapis."
+      "0": "Saat memicu efek <strong>Capture</strong> dari <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip>, DMG yang diakibatkan meningkat 25%. Efek ini bertahan hingga durasi <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Game Board</strong></tooltip> berakhir. Setiap kali menciptakan <strong>Game Board</strong>, efek ini dapat ditumpuk sampai 3 lapis."
     }
   },
   "constellation3": {
@@ -155,7 +155,7 @@
   "constellation4": {
     "name": "Solid Self-Knowledge",
     "description": {
-      "0": "Saat <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> dijatuhkan, juga akan memulihkan 5 Energy untuk Qingping. Efek ini hanya dapat dipicu sekali setiap 6 detik."
+      "0": "Menjatuhkan <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>White Stone</strong></tooltip> juga akan memulihkan 5 Energy untuk Qingping. Efek ini hanya dapat dipicu sekali setiap 6 detik."
     }
   },
   "constellation5": {
@@ -168,8 +168,8 @@
   "constellation6": {
     "name": "Facts and Fabrications",
     "description": {
-      "0": "Talenta Ascension <strong>Subtle Foresight</strong> diperkuat: semua buff diubah menjadi 150% dari nilai awalnya.",
-      "1": "Perlu membuka Talenta Ascension Subtle Foresight."
+      "0": "Talenta Ascension <strong>Subtle Foresight</strong> diperkuat: Semua buff menjadi 150% dari nilai aslinya.",
+      "1": "Perlu membuka Talenta Ascension Subtle Foresight terlebih dulu."
     }
   }
 }

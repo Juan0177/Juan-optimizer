@@ -99,7 +99,7 @@
       "3": "Eğer grupta yalnızca 1 <cryo>Buz</cryo> karakteri varsa, Kutsal Buz İncisi farklı olarak dev buz parçaları yağdırır, buz parçası yağma sıklığı azalır ve buz parçalarının hasarı artar.",
       "4": "Grupta en az 2 <cryo>Buz</cryo> karakteri varsa, Kutsal Buz İncisinin etkin kaldığı her 3 saniyede bir buz parçalarının hasarı artar.",
       "5": "<br/>",
-      "6": "<i>Ganyu tabii ki yağmurla bereket getirebilir ama iblisleri ve dalalete düşenleri acı, dondurucu bir son bekler.</i>"
+      "6": "<i>Ganyu elbette tatlı bir yağmurla bereket getirebilir ama iblisleri ve dalalete düşenleri acı, dondurucu bir son bekler.</i>"
     },
     "skillParams": {
       "0": "Buz Parçası Hasarı",
@@ -136,7 +136,7 @@
       "0": "<strong>Göklerin Görkemi</strong> Etki Alanındaki aktif grup üyelerine %20 <cryo>Buz Hasarı Bonusu</cryo> verir."
     },
     "upgradedDescription": {
-      "0": "<strong>Göklerin Görkemi</strong> Etki Alanındaki aktif grup üyelerine %20 <cryo>Buz Hasarı Bonusu</cryo> verir. Ayrıca tüm Aydınlanmış karakterler %20 Element Hasarı Bonusu kazanır."
+      "0": "<strong>Göklerin Görkemi</strong> Etki Alanındaki tüm grup üyelerine %20 <cryo>Buz Hasarı Bonusu</cryo> verir. Ayrıca tüm Aydınlanmış karakterler %20 Element Hasarı Bonusu kazanır."
     }
   },
   "passive3": {
@@ -148,9 +148,9 @@
   "lockedPassive": {
     "name": "Aydınlanma: Şafak Boynuzu",
     "description": {
-      "0": "Ganyu, <strong>Aydınlanma Günlükleri: Yağmuru Yakalamak</strong> görevini tamamladığında <strong>Aydınlanma: Işıltılı Yang</strong> karakteri haline gelir.",
+      "0": "Ganyu, <strong>Aydınlanma Günlükleri: Yağmuru Yakalamak</strong> görevini tamamladığında <strong>Aydınlanmış: Işıltılı Yang</strong> karakteri haline gelir.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Qilin'in İzi</strong> Element Becerisi 1 yük kazanır. Grubunda sadece 1 <cryo>Buz</cryo> karakteri varken ve yakında <strong>Qilin'in İzi</strong> ile oluşturulan bir Buz Nilüferi bulunurken bir Buzdan Ok attığında, bir Buz Nilüferi tüketilir ve Buzdan Okun <strong>Buzdan Ok Çiçeği patlaması</strong>, orijinal Hasarının %300'ü kadar Hasar verir. Grupta en az 2 <cryo>Buz</cryo> karakteri varken <strong>Qilin'in İzi</strong> her kullanıldığında 1 <strong>Bilge Ayaz Kanunnamesi</strong> kademesi elde edilir, en fazla 2 kademe birikebilir. Bir Buzdan Ok rakibe isabet ettiğinde, 1 <strong>Bilge Ayaz Kanunnamesi</strong> kademesi tüketilerek <strong>Bilge Ayaz Kanunnamesine</strong> eşdeğer bir etki daha tetiklenir ve orijinal Hasarının %200 kadar Hasar verir.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Qilin'in İzi</strong> Element Becerisi ek 1 yük kazanır. Grubunda sadece 1 <cryo>Buz</cryo> karakteri varken ve yakında <strong>Qilin'in İzi</strong> ile oluşturulan bir Buz Nilüferi bulunurken bir Buzdan Ok attığında, bir Buz Nilüferi tüketilir ve Buzdan Okun tetiklediği <strong>Buzdan Ok Çiçeği</strong>, orijinal Hasarının %400'ü kadar Hasar verir. Grupta en az 2 <cryo>Buz</cryo> karakteri varken <strong>Qilin'in İzi</strong> her kullanıldığında 1 <strong>Bilge Ayaz Kanunnamesi</strong> kademesi elde edilir, en fazla 2 kademe birikebilir. Bir Buzdan Ok düşmana isabet ettiğinde, 1 <strong>Bilge Ayaz Kanunnamesi</strong> kademesi tüketilerek <strong>Buzdan Ok Çiçeğine</strong> eşdeğer bir etki daha tetiklenir ve orijinal Hasarının %300'ü kadar Hasar verir.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Ganyu'nun Kritik Hasarı %40 artar."
     }
   },
@@ -161,8 +161,8 @@
       "1": "İsabet eden oklar, Ganyu için 2 Enerji yeniler. Bu etki her 2. Yük Seviyesindeki Buzdan Ok başına yalnızca bir defa uygulanabilir ve Buzdan Okun veya Çiçeğinin hedefe isabet edip etmemesine göre değişmez."
     },
     "upgradedDescription": {
-      "0": "2. Seviye Yüklü Buzdan Oklar veya Buzdan Ok Çiçekleri düşmana isabet ettiğinde 6 saniye boyunca <cryo>Buz Direncini</cryo> %15 azaltır. Buzdan Ok Çiçeği patlamaları, <strong>Göklerin Görkemi</strong> alanı içindeki düşmanlara %60 daha fazla Hasar verir.",
-      "1": "İsabet eden oklar Ganyu'ya 2 Enerji verir. Bu etki her 2. Seviye Yüklü Buzdan Ok için yalnızca bir defa uygulanabilir ve Buzdan Okun veya Çiçeğinin hedefe isabet edip etmemesine göre değişmez."
+      "0": "2. Seviye Yüklü Buzdan Oklar veya Buzdan Ok Çiçekleri düşmana isabet ettiğinde 6 saniye boyunca <cryo>Buz Direncini</cryo> %15 azaltır. Buzdan Ok Çiçekleri, <strong>Göklerin Görkemi</strong> alanı içindeki düşmanlara %60 daha fazla Hasar verir.",
+      "1": "İsabet eden atışlar Ganyu'ya 2 Enerji verir. Bu etki her 2. Seviye Yüklü Buzdan Ok için yalnızca bir defa uygulanabilir ve Buzdan Okun veya Buzdan Ok Çiçeğinin hedefe isabet edip etmemesine göre değişmez."
     }
   },
   "constellation2": {
@@ -172,7 +172,7 @@
     },
     "upgradedDescription": {
       "0": "<strong>Qilin'in İzi</strong> Element Becerisi 1 yük kazanır.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Ganyu, <strong>Qilin'in İzi</strong> kullandığında <strong>Muhakeme</strong> etkisi kazanır: 10sn boyunca Saldırı %50 artar. Ayrıca gelişen <strong>Aydınlanma: Şafak Boynuzu</strong> Yeteneğinin <strong>Bilge Ayaz Kanunnamesi</strong> etkisi en fazla 3 kademe birikebilir."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Ganyu, <strong>Qilin'in İzi</strong> kullandığında <strong>Muhakeme</strong> etkisi kazanır: 10sn boyunca Saldırısı %50 artar. Ayrıca gelişen <strong>Aydınlanma: Şafak Boynuzu</strong> Yeteneğinin <strong>Bilge Ayaz Kanunnamesi</strong> etkisi en fazla 3 kademe birikebilir."
     }
   },
   "constellation3": {
@@ -192,7 +192,7 @@
     "upgradedDescription": {
       "0": "<strong>Göklerin Görkemi</strong> etki alanındaki düşmanlar daha fazla Hasar alır. Bu etki zamanla güçlenir.",
       "1": "Alınan Hasardaki artış %5 ile başlar, her 3 saniyede %15 artar ve en fazla %50'ye çıkabilir.",
-      "2": "Bu etki, düşman Etki Alanından çıktıktan sonra 3sn daha sürer."
+      "2": "Bu etki, düşman Etki Alanından çıktıktan sonra 3 saniye daha sürer."
     }
   },
   "constellation5": {
@@ -208,8 +208,8 @@
       "0": "<strong>Qilin'in İzi</strong> kullanıldıktan sonraki 30sn içinde atılan Buzdan Okun yüklenmesi gerekmez."
     },
     "upgradedDescription": {
-      "0": "<strong>Qilin'in İzi</strong> Element Becerisi kullanıldıktan sonraki 30 sn içinde atılan Buzdan Okun yüklenmesi gerekmez.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: İlk Buzdan Okun ve tetiklediği buzdan ok patlamasının Kritik Hasarı %60 artar."
+      "0": "<strong>Qilin'in İzi</strong> Element Becerisi kullanıldıktan sonraki 30sn içinde atılan Buzdan Okun yüklenmesi gerekmez.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Söz konusu Buzdan Okun ve tetiklediği Buzdan Ok Çiçeğinin Kritik Hasarı %100 artar."
     }
   }
 }

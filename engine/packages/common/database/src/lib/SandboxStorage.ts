@@ -1,8 +1,9 @@
-import type {
-  DBStorage,
-  DbIndexKey,
-  DbVersionKey,
-  StorageType,
+import {
+  type DBStorage,
+  type DbIndexKey,
+  type DbVersionKey,
+  type StorageType,
+  setAside,
 } from './DBStorage'
 
 export class SandboxStorage implements DBStorage {
@@ -33,7 +34,7 @@ export class SandboxStorage implements DBStorage {
     try {
       return JSON.parse(string)
     } catch {
-      delete this.storage[key]
+      setAside(this, key, string)
       return undefined
     }
   }

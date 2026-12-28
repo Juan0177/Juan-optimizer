@@ -1,3 +1,8 @@
 {
-  "c4": "Opponent's been hit by <strong>Sesshou Sakura</strong>'s lightning"
+  "c4": "敵人已被<strong>殺生櫻</strong>的落雷命中",
+  "c6": "殺生櫻無視敵人防禦力",
+  "c2Cond": "殺生櫻位階",
+  "a1Dmg": "落雷傷害",
+  "a1StellarDmg": "落雷星超導傷害",
+  "lockStellarDmg": "額外星超導傷害"
 }

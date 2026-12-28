@@ -3,7 +3,17 @@
     "stele": "Hügelkamm-SCH",
     "resonance": "Resonanz-SCH",
     "maxStele": "Höchstmenge an Hügelkämmen",
-    "nearShield": "Gegner in der Nähe von <strong>Jadeblock-Schild</strong>"
+    "nearShield": "Gegner in der Nähe des <strong>Jadeblock-Schilds</strong>"
   },
-  "p1cond": "Wenn der <strong>Jadeblock-Schild</strong> Schaden nimmt"
+  "p1cond": "Nachdem der <strong>Jadeblock-Schild</strong> Schaden genommen hat",
+  "c6heal": "Max. LP-Heilung",
+  "enlightened": {
+    "empyreanDmg": "SCH der Himmelspol-Resonanz",
+    "empyreanHit": "Gegner von <strong>Himmelspol-Resonanz</strong> getroffen",
+    "lithicUnity": "Aktive Figur hat <strong>Tausend Felsen im Einklang</strong> (nahe einem Hügelkamm)",
+    "c1TwoSteles": "Figur mit <strong>Tausend Felsen im Einklang</strong> wird von 2 Hügelkämmen beeinflusst",
+    "empyreanMult": "SCH der Himmelspol-Resonanz (vom ursprünglichen)",
+    "c6SpearDmg": "SCH der Geo-Lanze von „Strahlender Himmel“",
+    "lithicUnityFor": "Für Zhongli, auch abseits des Feldes, und die aktive Figur"
+  }
 }

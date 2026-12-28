@@ -1,7 +1,14 @@
 {
-  "blossomCD": "CD des Germes fatals",
-  "blossomDmg_": "Bonus de DGT des Germes fatals",
+  "blossomCD": "TdR de germe éphémère",
+  "blossomDmg_": "Bonus de DGT de germe éphémère",
   "isotomaOnField": "Aura solaire sur le terrain",
-  "enerPerBlossom": "Energie regénérée par les  Germes fatals",
-  "c2Stacks": "Cumuls consommés de Jugement dernier"
+  "enerPerBlossom": "Énergie régénérée par germe éphémère",
+  "c2Stacks": "Cumuls de Jugement fatal consommés",
+  "transBlossom_dmgInc": "Augmentation suppl. des DGT de germe éphémère",
+  "a1LockCond": "Aura argentée sur le terrain",
+  "createSolar": "Après avoir créé une Aura solaire",
+  "createSilver": "Après avoir généré une aura argentée",
+  "c4JumpCond": "Après que le personnage déployé à proximité a sauté près d’une aura argentée",
+  "fatalBlossom_dmgInc": "Augmentation suppl. des DGT de germe fatal",
+  "c6Cond": "Après avoir utilisé le déchaînement élémentaire et détruit une aura argentée"
 }

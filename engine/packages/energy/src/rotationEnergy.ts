@@ -407,7 +407,7 @@ export function energyFromRotation(
         a.start < end &&
         (a.frameKey ?? '').startsWith('burst')
     )
-    // a special Burst that spends only part of the Energy (Varesa's Volcanic Kablam, Flins'
+    // a special Burst that spends only part of the Energy (Varesa's Volcano Kablam, Flins'
     // Thunderous Symphony): its sheet option, -30 a use, not the full Burst
     const short = SHORT_BURSTS[key]
     const shortOption = short

@@ -1,6 +1,6 @@
 {
-  "afterSprintCryo": "After applying <cryo>Cryo</cryo> by Sprinting",
-  "snowflakeDMG": "Snowflake DMG",
-  "dmgBySnowflake": "Enemy's been hit by Frostflake Seki no To",
-  "c6Active": "Under the Usurahi Butou effect"
+  "afterSprintCryo": "衝刺施加<cryo>冰元素</cryo>附著後",
+  "snowflakeDMG": "雪花傷害",
+  "dmgBySnowflake": "敵人已被<strong>霜見雪關扉</strong>命中",
+  "c6Active": "處於薄冰舞踏效果下"
 }

@@ -1,4 +1,12 @@
 {
   "c1DMG": "Sát thương của Sấm Sét Trừng Phạt",
-  "recast": "Sau khi thi triển <strong>Tinh Đẩu Quy Vị</strong> lần nữa"
+  "recast": "Sau khi thi triển <strong>Tinh Đẩu Quy Vị</strong> lần nữa",
+  "enlightened": {
+    "thunderbrand": "Thời gian duy trì Vết Lôi (từ Đá Lôi)",
+    "starslashDmg": "Sát thương Huyền Ân Tinh Trảm",
+    "autoMult": "Sát thương Tấn Công Thường và Trọng Kích (so với mức gốc)",
+    "skillBurstMult": "Sát thương Kỹ Năng Nguyên Tố và Kỹ Năng Nộ (so với mức gốc)",
+    "c1Thunderbrand": "Sau khi gán <strong>Vết Lôi</strong>",
+    "c4Thunderbrand": "Nhân vật ngoài sân đánh trúng kẻ địch đang chịu <strong>Vết Lôi</strong>"
+  }
 }

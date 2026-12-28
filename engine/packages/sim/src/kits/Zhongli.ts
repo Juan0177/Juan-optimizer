@@ -98,11 +98,11 @@ interface ZhongliState {
 }
 
 /**
- * Enlightenment: Empyrean (game files 7.3.51; no reference sim yet). With Accord (Zhongli alone is
- * both a Radiant Yang and a Profound Yin character) the active character near a stele has Lithic
- * Unity, taken as always (every stele is near): a stele's resonance (its tick) plays Empyrean
- * Resonance 0.1 s later, at most once every 1.8 s for each active character, and its hits lower
- * every RES for 6 s
+ * Enlightenment: Empyrean (game files 7.3.51, 7.3.52's text; no reference sim yet). With Accord the
+ * active character near a stele has Lithic Unity, taken as always (every stele is near): a stele's
+ * resonance (its tick) plays Empyrean Resonance 0.1 s later, at most once every 1.8 s for each
+ * active character, and its hits lower every RES for 6 s. Planet Befall leaves a stele where it
+ * lands (C2: two), taken to count towards the most he can have, as the Skill's
  */
 const EMPYREAN_DELAY = 6
 const EMPYREAN_CD = 108
@@ -121,7 +121,7 @@ function empyrean(c: SimContext, s: ZhongliState) {
   if (c.now >= (s.empyreanReady.get(active) ?? 0)) {
     s.empyreanReady.set(active, c.now + EMPYREAN_CD)
     c.at(EMPYREAN_DELAY, (c2) => {
-      // C1: 130% while two steles reach the character (both taken as near)
+      // C1: 139% while two steles reach the character (both taken as near)
       const two =
         cons >= 1 && s.steles.filter((x) => x.expiry > c2.now).length >= 2
       c2.hit(0, {
@@ -181,8 +181,9 @@ function newStele(ctx: SimContext, s: ZhongliState, max: number) {
     kind: 'ZhongliStele',
     replace: standing.length >= max,
   })
+  // (game files: a stele's first hit comes before the Lithic Unity it gives)
   if (accord(ctx))
-    ctx.buff('Zhongli', ['Zhongli', 'lithicUnity'], 'on', 0, STELE_FRAMES)
+    ctx.buff('Zhongli', ['Zhongli', 'lithicUnity'], 'on', 1, STELE_FRAMES)
   s.snap = { t: now, onField: ctx.onField }
   ctx.hit(0, {
     characterKey: 'Zhongli',
@@ -237,7 +238,11 @@ export const kit = defineKit({
   characterKey: 'Zhongli',
   element: 'geo',
   source: `${GCSIM}/zhongli`,
-  simOnlyBuffs: rotationBuffsOf('Zhongli', { c1TwoSteles: 1 }),
+  simOnlyBuffs: rotationBuffsOf(
+    'Zhongli',
+    {},
+    { empyreanHit: 0, c1TwoSteles: 1, lithicUnity: 2 }
+  ),
   init: (): ZhongliState => ({
     steles: [],
     particles: new Map(),
@@ -245,9 +250,6 @@ export const kit = defineKit({
     splendorous: new Set(),
     splendorousReady: -1,
   }),
-  // Enlightened C1: one more Skill charge
-  charges: (cons): Record<string, number> =>
-    betaKits && cons >= 1 ? { skill: 2 } : {},
   // Enlightened C6 (Accord): Splendorous Heavens stays with its holder until their next hit, off the
   // field too (Zhongli's steles count), which calls a stone spear: 59% of Zhongli's Max HP, AoE Geo
   onHit(ctx, s: ZhongliState, hit) {
@@ -305,7 +307,8 @@ export const kit = defineKit({
         }
       case 'skill':
         if (action.hold) {
-          // Stone Stele (Hold): Geo DMG at 48 frames, a stele if there is room, and the Jade Shield
+          // Stone Stele (Hold): Geo DMG at 48 frames, a stele (if there is room, before his
+          // Enlightenment) and the Jade Shield
           ctx.hit(48, {
             path: ['skill', 'holdDMG'],
             tag: 'skill',
@@ -318,7 +321,10 @@ export const kit = defineKit({
             snapshotDelay: 0,
             label: 'Stone Stele (Hold)',
           })
-          if (s.steles.filter((x) => x.expiry > ctx.now + 48).length < maxStele)
+          if (
+            betaKits ||
+            s.steles.filter((x) => x.expiry > ctx.now + 48).length < maxStele
+          )
             ctx.at(48, (c2) => newStele(c2, s, maxStele))
           // (kqmsim queues the hold hit and the stele before the shield: neither is shredded)
           ctx.buff(
@@ -364,6 +370,9 @@ export const kit = defineKit({
           poiseDamage: 500,
           label: 'Planet Befall',
         })
+        if (accord(ctx))
+          for (let k = 0; k < (c >= 2 ? 2 : 1); k++)
+            ctx.at(101, (c2) => newStele(c2, s, maxStele))
         if (c >= 2) {
           // (game files: Debuff_On_GeoOrder shreds every 0.3 s from the cast until the shield's own)
           ctx.buff(

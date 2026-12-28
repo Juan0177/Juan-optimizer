@@ -1,0 +1,10 @@
+{
+  "SprawlingGreenery": {
+    "cond2ele": "Nach dem Auslösen von <pyro>In Flammen</pyro>, <spread>Urwuchs</spread>, <bloom>Sprießen</bloom> oder <lunarbloom>Mondspross</lunarbloom>",
+    "cond3ele": "Nach dem Auslösen von <aggravate>Suprawuchs</aggravate>, <spread>Rankenwuchs</spread>, <hyperbloom>Supraspross</hyperbloom> oder <burgeon>Flammenspross</burgeon>"
+  },
+  "EnduringRock": {
+    "baseCond": "Figur durch einen Schild geschützt oder Mondkäfige durch <lunarcrystallize>Mond-Kristallisation</lunarcrystallize> in der Nähe",
+    "hitCond": "Nach Schaden an Gegnern, während ein Schild schützt oder Mondkäfige durch <lunarcrystallize>Mond-Kristallisation</lunarcrystallize> in der Nähe sind"
+  }
+}

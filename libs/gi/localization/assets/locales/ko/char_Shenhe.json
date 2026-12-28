@@ -1,8 +1,11 @@
 {
-  "quill": "얼음의 깃 활성",
-  "c4": "서리의 주문 스택",
-  "pressQuota": "짧은 터치 발동 횟수",
-  "holdQuota": "홀드 발동 횟수",
+  "quill": "얼음의 깃 지속 중",
+  "c4": "소모한 서리의 주문",
+  "pressQuota": "짧은 터치 최대 발동 횟수",
+  "holdQuota": "홀드 최대 발동 횟수",
   "pressDuration": "짧은 터치 지속 시간",
-  "holdDuration": "홀드 지속 시간"
+  "holdDuration": "홀드 지속 시간",
+  "enlightened": {
+    "quillHydro": "각성 파티원의 <hydro>물 원소 피해</hydro>도 <strong>얼음의 깃</strong>을 발동(해당 발동 횟수 소모)"
+  }
 }

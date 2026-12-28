@@ -1,63 +1,136 @@
 {
-  "title": "Cài Đặt",
+  "title": "Cài đặt",
+  "letsnow": "Cho tuyết rơi",
   "languageCard": {
     "languageFormat": "Ngôn ngữ: {{language}}"
   },
-  "uploadCard": {
-    "title": "Tải lên CSDL",
-    "replaceDatabase": "Cập nhật CSDL",
-    "hint": "Tải tệp JSON của bạn tại đây...",
-    "hintPaste": "...hoặc dán dữ liệu của bạn xuống dưới.",
-    "error": {
-      "jsonParse": "Không thể phân tích tập tin JSON.",
-      "unknown": "Định dạng tập tin không xác định.",
-      "monaInvalid": "Định dạng tập tin Mona-Uranai không hợp lệ",
-      "goInvalid": "Định dạng tập tin sao lưu Stellar Optimizer không hợp lệ."
-    },
-    "dbSource": "Nguồn dữ liệu:",
-    "goodUpload": {
-      "title": "Định dạng <strong>Genshin Open Object Description</strong> (GOOD)"
-    },
-    "buttons": {
-      "open": "Mở",
-      "detectDups": "Phát hiện tăng cấp/trùng lặp",
-      "delNotInImport": "Xóa vật phẩm không có trong bản nhập"
-    },
-    "tooltip": {
-      "detectdup": "Tìm những món đã tăng cấp/trùng lặp trong túi đồ Stellar Optimizer và hợp nhất bản nhập vào Stellar Optimizer.",
-      "ignoreDup": "Không tự phát hiện món tăng cấp/trùng lặp. Bản nhập sẽ được thêm vào túi đồ Stellar Optimizer đang có.",
-      "delNotInImport": "Giả sử rằng bản nhập này bao gồm toàn bộ túi của bạn. Các món trong túi đồ Stellar Optimizer mà không tồn tại trong bản nhập sẽ bị xóa.",
-      "keepNotInImport": "Giả sử rằng bản nhập này chỉ là một phần túi. Sẽ không xóa gì cả."
-    }
-  },
   "count": {
     "chars": "Nhân vật:",
-    "arts": "Thánh di vật:",
+    "arts": "Thánh Di Vật:",
     "weapons": "Vũ khí:",
+    "teams": "Đội:",
+    "teamVersions_other": "+ {{count}} biến thể",
+    "loadouts": "Loadout:",
+    "builds": "Build: ",
+    "buildTcs": "Build TC: ",
     "total": "Tổng cộng:",
     "new": "Mới:",
     "updated": "Đã cập nhật:",
-    "removed": "Đã loại bỏ:",
+    "removed": "Đã xóa:",
     "unchanged": "Không thay đổi:",
-    "invalid": "Không hợp lệ:",
     "upgraded": "Đã tăng cấp:",
-    "dbTotal": "Tổng hợp nhất:",
+    "invalid": "Không hợp lệ:",
+    "dbTotal": "Tổng sau khi gộp:",
     "notInImport": "Không trong bản nhập:",
-    "teams": "Đội:",
-    "loadouts": "Bộ Trang Bị:",
-    "builds": "Build: ",
-    "buildTcs": "Build TC: "
+    "inFile": "Trong tệp",
+    "kind": "Loại"
   },
   "DatabaseCard": {
     "title": "Cơ sở dữ liệu",
     "button": {
       "download": "Tải xuống",
-      "copy": "Lưu vào bộ nhớ tạm",
+      "copy": "Bộ nhớ tạm",
       "delete": "Xóa",
       "upload": "Tải lên",
-      "swap": "Đổi"
+      "swap": "Hoán đổi",
+      "copied": "Đã sao chép"
     },
-    "currentDB": "Cơ sở dữ liệu đã chọn"
+    "currentDB": "Cơ sở dữ liệu hiện tại",
+    "deleteAsk": {
+      "action": "Xóa cơ sở dữ liệu",
+      "detail": "Nó chứa {{characters}} nhân vật, {{artifacts}} Thánh Di Vật, {{weapons}} vũ khí và {{teams}} đội. Không thể lấy lại chúng: hãy tải cơ sở dữ liệu xuống trước để giữ một bản sao.",
+      "title": "Xóa {{name}}?"
+    },
+    "edited": "Đã sửa {{when}}",
+    "name": "Tên cơ sở dữ liệu",
+    "swapTip": "Dùng cơ sở dữ liệu này: cái đang dùng hiện tại vẫn được giữ.",
+    "failed": {
+      "copy": "Không thể sao chép cơ sở dữ liệu. Hãy thử Tải xuống.",
+      "download": "Không thể tải cơ sở dữ liệu xuống. Hãy thử Bộ nhớ tạm.",
+      "save": "Không thể lưu. Có thể trình duyệt không còn dung lượng cho trang này."
+    }
   },
-  "letsnow": "Tuyết rơi"
+  "uploadCard": {
+    "title": "Tải cơ sở dữ liệu lên",
+    "replaceDatabase": "Cập nhật cơ sở dữ liệu",
+    "replaceAndRemove": "Cập nhật và xóa {{items}}",
+    "removeCount": {
+      "weapons_other": "{{count, number}} vũ khí",
+      "artifacts_other": "{{count, number}} Thánh Di Vật",
+      "characters_other": "{{count, number}} nhân vật"
+    },
+    "partial": {
+      "title": "Tệp này có vẻ chỉ là một phần túi của bạn",
+      "weapons": "Vũ khí không có trong tệp này: {{missing, number}} trong {{total, number}} của bạn (tệp có {{inFile, number}}).",
+      "artifacts": "Thánh Di Vật không có trong tệp này: {{missing, number}} trong {{total, number}} của bạn (tệp có {{inFile, number}}).",
+      "kept": "Chúng được giữ lại. Chỉ bật \"{{option}}\" nếu tệp này là toàn bộ túi của bạn.",
+      "removed": "Cập nhật sẽ xóa chúng."
+    },
+    "emptyKept": {
+      "weapons": "Tệp này không có vũ khí, nên vũ khí của bạn ({{count, number}}) được giữ lại.",
+      "artifacts": "Tệp này không có Thánh Di Vật, nên Thánh Di Vật của bạn ({{count, number}}) được giữ lại.",
+      "characters": "Tệp này không có nhân vật, nên nhân vật của bạn ({{count, number}}) được giữ lại."
+    },
+    "hint": "Tải tệp JSON của bạn tại đây...",
+    "hintPaste": "...hoặc dán dữ liệu của bạn vào bên dưới.",
+    "dbSource": "Nguồn dữ liệu:",
+    "goodUpload": {
+      "title": "Định dạng <strong>Genshin Open Object Description</strong> (GOOD)"
+    },
+    "error": {
+      "jsonParse": "Không phân tích được tệp JSON.",
+      "unknown": "Định dạng tệp không xác định.",
+      "teamFile": "Đây là tệp của một đội, không phải bản sao lưu cơ sở dữ liệu. Hãy nhập nó ở Đội → Nhập đội.",
+      "monaInvalid": "Định dạng tệp Mona-Uranai không hợp lệ",
+      "goInvalid": "Định dạng tệp sao lưu không hợp lệ.",
+      "fileRead": "Không đọc được tệp đã chọn."
+    },
+    "status": {
+      "reading": "Đang đọc tệp…",
+      "parsing": "Đang phân tích JSON…",
+      "importing": "Đang xử lý cơ sở dữ liệu…",
+      "stage": {
+        "characters": "Đang nhập nhân vật…",
+        "weapons": "Đang nhập vũ khí…",
+        "artifacts": "Đang nhập Thánh Di Vật…",
+        "builds": "Đang nhập build và loadout…",
+        "teams": "Đang nhập đội…",
+        "settings": "Đang hoàn tất thiết lập…"
+      },
+      "updating": "Đang cập nhật cơ sở dữ liệu…",
+      "savingBackup": "Đang lưu bản sao lưu…"
+    },
+    "pastedData": "JSON đã dán",
+    "openTeamImport": "Mở trong Nhập đội",
+    "buttons": {
+      "open": "Mở",
+      "clear": "Xóa",
+      "detectDups": "Phát hiện nâng cấp/trùng lặp",
+      "delWepArtiNotInImport": "Xóa vũ khí/Thánh Di Vật không có trong bản nhập",
+      "delCharNotInImport": "Xóa nhân vật không có trong bản nhập",
+      "delNotInImport": "Xóa vật phẩm không có trong bản nhập",
+      "close": "Đóng",
+      "keepEquipped": "Giữ những gì đang trang bị ở đây"
+    },
+    "tooltip": {
+      "detectdup": "Tìm những món được nâng cấp/trùng lặp trong túi của bạn và gộp bản nhập vào đó.",
+      "ignoreDup": "Không phát hiện món được nâng cấp/trùng lặp. Bản nhập sẽ được thêm vào bên cạnh túi hiện có của bạn.",
+      "delWepArtiNotInImport": "Coi bản nhập là toàn bộ vũ khí và Thánh Di Vật của bạn. Vũ khí và Thánh Di Vật trong túi mà bản nhập không có sẽ bị xóa. Loại nào bản nhập không có gì cả (không vũ khí, hoặc không Thánh Di Vật) thì được giữ lại.",
+      "keepWepArtiNotInImport": "Coi bản nhập là một phần vũ khí và Thánh Di Vật của bạn. Không gì bị xóa.",
+      "delCharNotInImport": "Coi bản nhập là toàn bộ nhân vật của bạn. Nhân vật trong túi mà bản nhập không có sẽ bị xóa.",
+      "keepCharNotInImport": "Coi bản nhập là một phần nhân vật của bạn. Không gì bị xóa.",
+      "delNotInImport": "Giả sử rằng bản nhập này bao gồm toàn bộ túi của bạn. Các món trong túi đồ Stellar Optimizer mà không tồn tại trong bản nhập sẽ bị xóa.",
+      "keepNotInImport": "Giả sử rằng bản nhập này chỉ là một phần túi. Sẽ không xóa gì cả.",
+      "equipAsInFile": "Trang bị được mang như trong tệp này.",
+      "keepEquipped": "Nhân vật của bạn giữ trang bị đang mang ở đây. Trang bị mới sẽ ở trạng thái chưa trang bị, trừ trên các nhân vật do tệp này thêm vào."
+    }
+  },
+  "snowHeavy": "Dày",
+  "snowIntensity": "Lượng tuyết",
+  "snowLight": "Nhẹ",
+  "snowMedium": "Vừa",
+  "usage": {
+    "label": "Đếm lượt truy cập của tôi",
+    "detail": "Cho nhà phát triển biết trang và tính năng nào được dùng, cùng các lỗi xảy ra để sửa. Không cookie, không mã định danh của bạn, và không có gì trong dữ liệu của bạn hay những gì bạn gõ."
+  }
 }

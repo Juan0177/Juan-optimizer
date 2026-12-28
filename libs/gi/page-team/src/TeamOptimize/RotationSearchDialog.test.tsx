@@ -68,11 +68,14 @@ function open(
   {
     tab = 'kqm',
     text = written,
-    onUse = vi.fn(async (_: UsedRotation) => true),
+    onUse = vi.fn(async (_: UsedRotation, onUsed: () => void) => {
+      onUsed()
+      return true
+    }),
   }: {
     tab?: 'kqm' | 'team'
     text?: string
-    onUse?: (used: UsedRotation) => Promise<boolean>
+    onUse?: (used: UsedRotation, onUsed: () => void) => Promise<boolean>
   } = {}
 ) {
   const { database, teamId } = replayTeam(keys, '')
@@ -142,7 +145,11 @@ function pending() {
     settle = resolve
   })
   return {
-    onUse: () => promise,
+    onUse: async (_: UsedRotation, onUsed: () => void) => {
+      const isUsed = await promise
+      if (isUsed) onUsed()
+      return isUsed
+    },
     settle: (isUsed: boolean) => act(async () => settle(isUsed)),
   }
 }
@@ -172,7 +179,7 @@ describe('the rotation search dialog', () => {
     )
     fireEvent.click(uses()[1])
     expect(search.cancel).toHaveBeenCalled()
-    expect(spy).toHaveBeenCalledWith({
+    expect(spy.mock.calls[0][0]).toEqual({
       rotation: second,
       saved,
       withBuilds: true,

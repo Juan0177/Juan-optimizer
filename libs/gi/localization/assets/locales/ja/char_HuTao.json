@@ -11,5 +11,17 @@
   },
   "constellation6": {
     "condName": "HPが25%以下、または戦闘不能に至るダメージを受けた"
+  },
+  "enlightened": {
+    "regenSingle": "スキルHP回復量（敵1体）",
+    "lowHpRegenSingle": "低HP時のスキルHP回復量（敵1体）",
+    "a1Papilio": "<strong>冥蝶の舞</strong>中の啓導メンバー",
+    "a4Linger": "44%のボーナスは、HPが50%を超えた後も続きます",
+    "normalMult": "<strong>冥蝶の舞</strong>中の通常攻撃ダメージ",
+    "chargedMult": "<strong>冥蝶の舞</strong>中の重撃ダメージ",
+    "c1Umbra": "重撃で消費した<strong>蝶影</strong>の層数",
+    "c2BloodBlossom": "<strong>血梅香</strong>の影響を受けた敵",
+    "c6Threshold": "発動するHPの値",
+    "c6FatalHeal": "致命ダメージを受けた時の治療（60秒に1回）"
   }
 }

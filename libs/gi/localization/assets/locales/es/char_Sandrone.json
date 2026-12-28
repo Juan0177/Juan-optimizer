@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "La capacidad de decodificación de Fagio es superior a 50",
+  "prismMult_": "Mult. de proyectil prismático",
+  "a1TacticsCond": "<strong>Mejora táctica</strong> consumida",
+  "rayMult_": "Mult. de haces de inhibición térmica",
+  "c1Cond": "En modo de decodificación",
+  "beam_critDMG_": "Daño CRIT de los rayos criocondensadores de Ataque Cargado",
+  "c2Cond": "Rayos criocondensadores de Ataque Cargado disparados",
+  "c4StellarDmg": "Daño de Superconductor Estelar del ataque coordinado",
+  "c4StellarSwirlDmg": "Daño de Torbellino Estelar del ataque coordinado",
+  "c6Dmg": "Daño de los rayos adicionales",
+  "c6StellarDmg": "Daño de Superconductor Estelar de los rayos adicionales",
+  "c6StellarSwirlDmg": "Daño de Torbellino Estelar de los rayos adicionales"
+}

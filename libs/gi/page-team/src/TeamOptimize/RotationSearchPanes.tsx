@@ -332,7 +332,7 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
                 whiteSpace: 'nowrap',
               }}
             >
-              <GameModeName teamId={teamId} /> · {budgetText(budget)}
+              <GameModeName teamId={teamId} /> · {budgetText(t, budget)}
             </Box>
             <ExpandMoreRoundedIcon
               sx={{

@@ -1,4 +1,13 @@
 {
+  "perBeacon": "(per Faro a gradiente)",
+  "gradientAll": "DAN da Detonazione a gradiente (sovraccarico, tutti i fari)",
+  "steadyDetonateAll": "DAN da detonazione del Nucleo stabile (tutti i fari)",
+  "coreCond": "Nucleo di rilevamento in campo",
+  "steady": "Stabile",
+  "overloaded": "Sovraccarico",
+  "beaconsCond": "Fari a gradiente di Mitya",
+  "a4Cond": "Fari a gradiente creati (ultimi 15 s)",
+  "c4Dmg": "DAN da Astroconduzione del Nucleo di rilevamento (ogni 5 Fari a gradiente consumati)",
   "skillDetonationCond": "Fari a gradiente consumati",
   "detonationMult_": "Molt. DAN da detonazione Nucleo stabile",
   "a1BeaconsCond": "Nucleo stabile: Fari a gradiente posseduti",
@@ -9,14 +18,5 @@
   "c2CoreTypeCond": "Stato del Nucleo di rilevamento",
   "c2CoreSteady": "Stabile",
   "c2CoreOverloaded": "Sovraccarico",
-  "detectionCoreMult_": "Molt. DAN Nucleo di rilevamento",
-  "a4Cond": "Fari a gradiente creati (ultimi 15 s)",
-  "beaconsCond": "Fari a gradiente posseduti da Mitya",
-  "c4Dmg": "DAN da Astroconduzione del Nucleo di rilevamento (ogni 5 Fari a gradiente consumati)",
-  "coreCond": "Nucleo di rilevamento in campo",
-  "overloaded": "Sovraccarico",
-  "perBeacon": "(per Faro a gradiente)",
-  "steady": "Stabile",
-  "gradientAll": "DAN Detonazione a gradiente (Sovraccarico, tutti i fari)",
-  "steadyDetonateAll": "DAN Detonazione del nucleo stabile (tutti i fari)"
+  "detectionCoreMult_": "Molt. DAN Nucleo di rilevamento"
 }

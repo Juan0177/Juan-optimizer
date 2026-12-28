@@ -1,0 +1,152 @@
+{
+  "pages": {
+    "home": "Home",
+    "characters": "Characters",
+    "character": "A character",
+    "teams": "Teams",
+    "team-link": "Team link opened",
+    "team": "Team",
+    "member": "Member: Overview",
+    "member-talent": "Member: Talents",
+    "member-optimize": "Member: Optimize",
+    "member-upopt": "Member: Improve",
+    "team-optimize": "Team optimize",
+    "team-kqm": "KQM Theorycrafting",
+    "artifacts": "Artifacts",
+    "weapons": "Weapons",
+    "archive": "Archive",
+    "scanner": "Scanners",
+    "tools": "Tools",
+    "doc": "Docs",
+    "setting": "Settings",
+    "other": "Any other address"
+  },
+  "uses": {
+    "Data": {
+      "import-enka": "Import from Enka.Network",
+      "import-file": "Import a file or pasted data",
+      "import-scan": "Scan artifact screenshots",
+      "add-artifact": "Add an artifact",
+      "add-weapon": "Add a weapon",
+      "add-character": "Add a character",
+      "export-data": "Download or copy the database",
+      "switch-database": "Switch to another database"
+    },
+    "Teams": {
+      "team-new": "Make a team",
+      "team-copy": "Copy a team",
+      "team-link-add": "Add a team from a link",
+      "team-import": "Import a team",
+      "team-export": "Export a team",
+      "team-sort": "Sort the teams, or order them by hand",
+      "team-groups": "Group the teams by on-field character"
+    },
+    "Team page": {
+      "buffs": "Team buffs",
+      "enemy": "Enemy settings",
+      "equip-builds": "Equip a run's builds",
+      "save-build": "Save a build",
+      "build-studio": "Build studio",
+      "theorycraft": "Theorycraft a build",
+      "multi-target": "Custom multi-target",
+      "formulas": "Formulas"
+    },
+    "Rotations": {
+      "write-rotation": "Write rotation",
+      "search-rotations": "Search rotations opened",
+      "use-rotation": "Use a found rotation",
+      "burst-scenarios": "Burst scenarios opened",
+      "use-scenario": "Use a Burst scenario",
+      "er-calculator": "ER calculator",
+      "frame-data": "Frame data",
+      "constellation-rotations": "Rotations by constellation",
+      "import-gcsim": "Import from gcsim",
+      "export-gcsim": "Export to gcsim",
+      "export-hits": "Export the hits",
+      "export-attacks": "Export or import the attacks"
+    },
+    "KQM": {
+      "kqm-lock": "Lock weapons, sets or main stats",
+      "kqm-weapons": "Choose weapons",
+      "kqm-sets": "Choose artifact sets",
+      "kqm-artifacts": "Custom artifact standard",
+      "kqm-pick": "Try another weapon or set on a result",
+      "variants": "Add team variants",
+      "variant-combinations": "Variant combinations"
+    },
+    "Team optimize": {
+      "run-window": "Run window",
+      "exclude-artifacts": "Exclude artifacts",
+      "direct-stats": "Enter stats directly",
+      "optimize-pick": "Try another weapon or set on a result"
+    },
+    "Share pictures": {
+      "picture-build": "Build",
+      "picture-team-builds": "Team builds",
+      "picture-team": "Team optimize result",
+      "picture-kqm": "KQM result",
+      "picture-compare": "Weapons or sets compared",
+      "picture-investment": "Constellations and investments",
+      "picture-variants": "Team variants",
+      "picture-taken": "Copied, saved or shared"
+    },
+    "Site": {
+      "language": "Change the language",
+      "snow": "Turn snow on or off",
+      "changelog": "Changelog",
+      "feedback": "Feedback opened",
+      "feedback-sent": "Feedback sent",
+      "crash-report": "Crash report sent",
+      "update": "Reload for a new version",
+      "undo": "Undo"
+    }
+  },
+  "runs": {
+    "optimize": "Optimize a member",
+    "team-optimize": "Team optimize",
+    "team-calculate": "Team optimize: DPS of chosen builds",
+    "kqm": "KQM Theorycrafting",
+    "rotation-search": "Search rotations",
+    "burst-scenarios": "Burst scenarios",
+    "variants": "KQM team variants",
+    "investment": "Investments"
+  },
+  "whys": {
+    "slots": "Slots no artifact fills",
+    "sets": "No build keeps to the allowed sets",
+    "requirements": "Minimums no build reaches",
+    "settings": "Settings no run can follow",
+    "unplayable": "No rotation to play",
+    "load": "A file did not load",
+    "memory": "Out of memory",
+    "other": "Broke"
+  },
+  "problems": {
+    "crash": "Crash screen",
+    "died": "Tab crashed or froze",
+    "start": "Did not start",
+    "storage": "Data did not open or save",
+    "load": "File did not load",
+    "error": "Uncaught error",
+    "rejection": "Unhandled rejection",
+    "logged": "Caught and logged",
+    "warned": "Warning"
+  },
+  "steps": {
+    "data": "Added data",
+    "team": "Made a team",
+    "run": "Ran something",
+    "return": "Came back another day"
+  },
+  "firsts": {
+    "day": "First visit of the day",
+    "week": "First visit of the week",
+    "month": "First visit of the month",
+    "ever": "First visit ever"
+  },
+  "devices": {
+    "phone": "Phone",
+    "tablet": "Tablet",
+    "desktop": "Computer"
+  }
+}

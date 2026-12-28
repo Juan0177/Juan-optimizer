@@ -1,0 +1,10 @@
+{
+  "willConsumed": "消耗的<strong>爭勝</strong>",
+  "a4Cond": "處於<strong>奇謀</strong>狀態下，隊伍中附近的角色觸發<cryo>冰元素反應</cryo>後",
+  "a0Cond": "處於「乘興」效果下",
+  "lockBuffCond": "施放特殊元素戰技或元素爆發後，<strong>爭勝</strong>達 50% 以上",
+  "c1Text": "<strong>爭勝</strong>上限提升",
+  "c2Cond": "觸發破邪之刃",
+  "etch_critDMG_": "鏤骨徹心暴擊傷害",
+  "c6Cond": "施放元素爆發時處於<strong>奇謀</strong>狀態"
+}

@@ -1,6 +1,7 @@
 import { useDataManagerEntries } from '@genshin-optimizer/common/database-ui'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { CharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
@@ -59,6 +60,7 @@ export function CharacterTeams() {
   }, [teamChars, teams, characterKey])
 
   const newTeam = (teamCharId: string) => {
+    countUse('team-new')
     const teamId = database.teams.new()
     database.teams.set(teamId, (team) => {
       team.loadoutData[0] = { teamCharId } as LoadoutDatum

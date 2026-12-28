@@ -189,7 +189,7 @@ describe('energy inputs: Varesa Overload (KQM quick guide)', () => {
     expect(energy.electroInterval!).toBeGreaterThan(6)
     expect(energy.electroInterval!).toBeLessThan(8)
   })
-  it('counts Volcanic Kablams as the sheet’s Kablam option, her 70-cost Burst unused', () => {
+  it('counts Volcano Kablams as the sheet’s Kablam option, her 70-cost Burst unused', () => {
     expect(energy.members.Varesa!.burstEvery).toBe(0)
     expect(energy.members.Varesa!.secondaryUses).toBe(3)
     // (no weapons held: the Favonius triggers filled in count only with one)

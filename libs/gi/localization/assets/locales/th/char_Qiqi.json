@@ -1,3 +1,5 @@
 {
-  "a1C": "หลังจากทำให้เกิดปฏิกิริยาทางธาตุขึ้นเมื่ออยู่ใต้สภาวะ <strong>Adeptus Art: Herald of Frost</strong>"
+  "a1C": "หลังเกิดปฏิกิริยาธาตุขณะอยู่ภายใต้เอฟเฟกต์ <strong>Adeptus Art: Herald of Frost</strong>",
+  "lockCond": "ขณะ Herald of Frost อยู่ในสนาม",
+  "c6Cond": "ตัวละครในสนามใช้ <strong>Glimpse of Mystery</strong>"
 }

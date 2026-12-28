@@ -1,0 +1,57 @@
+{
+  "blessingCond": "Mevcut Lütuf",
+  "love": "Sevgi Lütfu (Dokunma)",
+  "honor": "Onur Lütfu (Basılı tutma)",
+  "burstCond": "Yeni Dünyaya Doğru etkin (Sevgi Lütfu)",
+  "accoladesCond": "Övgüler (Element Becerisinden sonra)",
+  "accoladesNormal": "Kimse Mühürlü değil",
+  "accoladesLoveSeal": "Anastasya Mühürlü (Sevgi Patlaması)",
+  "accoladesHonorSeal": "Takım arkadaşları Mühürlü (Onur Patlaması)",
+  "crownSc": "Soluk Yıldız Tacı Yıldız İletimi Hasarı (Işıltı)",
+  "crownSs": "Soluk Yıldız Tacı Yıldız Girdabı Hasarı (Işıltı)",
+  "burstCrownSc": "Soluk Yıldız Tacı ek Yıldız İletimi Hasarı (Yeni Dünyaya Doğru)",
+  "burstCrownSs": "Soluk Yıldız Tacı ek Yıldız Girdabı Hasarı (Yeni Dünyaya Doğru)",
+  "triumphSc": "Soluk Yıldız Fermanı: Zafer Yıldız İletimi Hasarı",
+  "triumphSs": "Soluk Yıldız Fermanı: Zafer Yıldız Girdabı Hasarı",
+  "evernightSc": "Ebedi Gece Yerini Şafağa Bırakır Yıldız İletimi Hasarı",
+  "evernightSs": "Ebedi Gece Yerini Şafağa Bırakır Yıldız Girdabı Hasarı",
+  "honorSc": {
+    "0": "Kutsanmış Mızrak 1 Vuruş Yıldız İletimi Hasarı (Işıltı)",
+    "1": "Kutsanmış Mızrak 2 Vuruş Yıldız İletimi Hasarı (Işıltı)",
+    "2": "Kutsanmış Mızrak 3 Vuruş Yıldız İletimi Hasarı (Işıltı)",
+    "3": "Kutsanmış Mızrak 4 Vuruş Yıldız İletimi Hasarı (Işıltı)",
+    "4": "Kutsanmış Mızrak 5 Vuruş Yıldız İletimi Hasarı (Işıltı)"
+  },
+  "honorSs": {
+    "0": "Kutsanmış Mızrak 1 Vuruş Yıldız Girdabı Hasarı (Işıltı)",
+    "1": "Kutsanmış Mızrak 2 Vuruş Yıldız Girdabı Hasarı (Işıltı)",
+    "2": "Kutsanmış Mızrak 3 Vuruş Yıldız Girdabı Hasarı (Işıltı)",
+    "3": "Kutsanmış Mızrak 4 Vuruş Yıldız Girdabı Hasarı (Işıltı)",
+    "4": "Kutsanmış Mızrak 5 Vuruş Yıldız Girdabı Hasarı (Işıltı)"
+  },
+  "doomSc": {
+    "0": "Soluk Yıldız Fermanı: Kıyamet 1 Vuruş Yıldız İletimi Hasarı",
+    "1": "Soluk Yıldız Fermanı: Kıyamet 2 Vuruş Yıldız İletimi Hasarı",
+    "2": "Soluk Yıldız Fermanı: Kıyamet 3 Vuruş Yıldız İletimi Hasarı"
+  },
+  "doomSs": {
+    "0": "Soluk Yıldız Fermanı: Kıyamet 1 Vuruş Yıldız Girdabı Hasarı",
+    "1": "Soluk Yıldız Fermanı: Kıyamet 2 Vuruş Yıldız Girdabı Hasarı",
+    "2": "Soluk Yıldız Fermanı: Kıyamet 3 Vuruş Yıldız Girdabı Hasarı"
+  },
+  "a4ScNote": "Kutup Yıldızı Alanı: her açığa çıkışta +1 kademe.",
+  "c6TriumphSc": "C6 Zafer (geçişte) Yıldız İletimi Hasarı",
+  "c6TriumphSs": "C6 Zafer (geçişte) Yıldız Girdabı Hasarı",
+  "c6DoomSc": "C6 Kıyamet 3 Vuruş (dokunmada) Yıldız İletimi Hasarı",
+  "c6DoomSs": "C6 Kıyamet 3 Vuruş (dokunmada) Yıldız Girdabı Hasarı",
+  "accoladesHint": "Element Becerisi bölümündeki “Övgüler (Element Becerisinden sonra)” ayarını izler. Anastasya Mühürlü: onun payı takım arkadaşları arasında eşit bölünür (4 kişilik takımda her biri %12 → %16; C1’de paylaşılan kısım ×3 → %24), kendi payını yalnızca C1’de korur. Takım arkadaşları Mühürlü: Anastasya tüm payları alır (4 kişilik takımda %48), Mühürlü takım arkadaşları kendi paylarını yalnızca C1’de korur.",
+  "c1Hint": "Övgüler aracılığıyla. Her kopya, geldiği karakterin türünü korur: Buz kopyası = +%15 Saldırı, Buz olmayan kopya = +60 EM. Sevgi (Anastasya Mühürlü): onun kopyası takım arkadaşları arasında bölünür ve paylaşılan kısım x3 olur (4 kişilik takımda her birine tam bir kopya). Onur (takım arkadaşları Mühürlü): Anastasya her takım arkadaşının kopyasını toplar.",
+  "c4Hint": "Tüm Övgü bonusları (Kritik Hasar, C1 Saldırı ve EM) 1.3 ile çarpılır.",
+  "dispCdSelf": "Kritik Hasar — Anastasya",
+  "dispCdOthers": "Kritik Hasar — her takım arkadaşı",
+  "dispAtkSelf": "Saldırı — Anastasya (C1)",
+  "dispAtkCryo": "Saldırı — her Buz takım arkadaşı (C1)",
+  "dispEmOthers": "Element Ustalığı — Buz olmayan her takım arkadaşı (C1)",
+  "dispEmSelf": "Element Ustalığı — Anastasya (C1)",
+  "dispAtkNonCryo": "Saldırı — Buz olmayan her takım arkadaşı (C1)"
+}

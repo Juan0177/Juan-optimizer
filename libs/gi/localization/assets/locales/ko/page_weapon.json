@@ -1,21 +1,76 @@
 {
+  "showingNum_other": "무기 {{value}}개 중 <1>{{count}}</1>개 표시 중",
   "edit": "무기 편집",
   "weaponName": "무기 이름",
-  "removeWeapon": "{{value}}을/를 정말 제거하시겠습니까?",
+  "removeWeapon": "정말 제거하시겠습니까: {{value}}?",
   "addWeapon": "새 무기 추가",
-  "showingNum_other": "총 {{value}} 개의 무기 중 <1>{{count}}</1> 개를 표시 중",
-  "cantDeleteLock": "잠금 설정된 무기는 삭제할 수 없습니다.",
+  "cantDeleteLock": "잠긴 무기는 삭제할 수 없습니다",
   "button": {
     "deleteWeapons": "무기 삭제",
     "lockWeapons": "무기 잠금",
     "unlockWeapons": "무기 잠금 해제"
   },
-  "buttonHint": "주의: 상단의 빨간 버튼들은 <1>현재 검색된 무기들<1>에만 적용됩니다.",
-  "equippedWeapon": "착용 중인 무기",
-  "weaponInInv": "착용 중이지 않은 무기",
-  "locationsTooltip": "캐릭터들이 사용 중인 무기를 필터 하려면 \"모든 착용 중인 무기\"를 사용 중지 하세요.",
+  "buttonHint": "참고: 위의 빨간 버튼은 <1>필터된 무기</1>에만 적용됩니다.",
+  "equippedWeapon": "장착 중인 모든 무기",
+  "weaponInInv": "미장착 무기 전체",
+  "locationsTooltip": "특정 캐릭터로 필터하려면 \"장착 중\"을 끄세요",
   "subheadings": {
     "general": "일반",
     "inventory": "보관함"
+  },
+  "refinement": "재련 <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "한손검",
+    "claymore": "양손검",
+    "polearm": "장병기",
+    "bow": "활",
+    "catalyst": "법구"
+  },
+  "header": {
+    "add": "무기 추가"
+  },
+  "empty": {
+    "title": "아직 무기가 없습니다",
+    "description": "Enka에서 캐릭터와 착용 중인 무기를 가져오거나, 설정에서 스캐너 또는 백업 파일을 업로드하거나, 무기를 직접 추가하세요.",
+    "upload": "파일 업로드",
+    "add": "직접 추가",
+    "noMatches": "맞는 무기가 없습니다",
+    "noMatchesDesc": "다른 이름으로 찾거나 필터를 지우세요.",
+    "clear": "필터 지우기"
+  },
+  "filters": {
+    "title": "필터",
+    "active_other": "{{count}}개 적용 중",
+    "groups": {
+      "weapon": "무기"
+    },
+    "unequipped": "미장착",
+    "equipped": "장착 중"
+  },
+  "bulk": {
+    "title": "일괄 작업",
+    "hint_other": "필터에 맞는 무기 {{count}}개에 적용됩니다.",
+    "lock": "잠금",
+    "unlock": "잠금 해제",
+    "levelMax": "90레벨까지 강화(1★~2★는 70)",
+    "delete": "잠기지 않은 미장착 무기 삭제",
+    "deleteAction": "삭제",
+    "deleteDetail": "잠긴 무기와 장착 중인 무기를 제외하고 필터에 맞는 무기가 모두 삭제됩니다.",
+    "deleteTitle_other": "무기 {{count}}개 삭제할까요?",
+    "levelled_other": "무기 {{count}}개 최대 레벨로 강화됨",
+    "locked_other": "무기 {{count}}개 잠김",
+    "unlocked_other": "무기 {{count}}개 잠금 해제됨"
+  },
+  "delete": "삭제",
+  "cantDeleteUsed": "착용 중인 무기는 삭제할 수 없습니다",
+  "editor": {
+    "changeKey": "다른 무기로 바꾸기",
+    "refinement": "재련"
+  },
+  "picker": {
+    "title": "무기 선택"
+  },
+  "toolbar": {
+    "search": "무기 검색"
   }
 }

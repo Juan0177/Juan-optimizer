@@ -1,8 +1,8 @@
 {
-  "a1Cond": "Lumi è in campo",
-  "c1TeamCond": "Consumo di 1 accumulo di Catalogo da campo",
+  "a1Cond": "Lumi è presente in campo",
+  "c1TeamCond": "Consuma 1 accumulo di Catalogo da campo",
   "c1LumiCond": "Catalogo da campo consumato",
-  "c6Text": "Effetti della Costellazione <strong>Classificazione provvisoria</strong> potenziati",
+  "c6Text": "Gli effetti della costellazione <strong>Classificazione provvisoria</strong> sono potenziati",
   "lumiCritDmg_": "DAN da CRIT Polverizzazione devastante",
-  "lumiDmgInc": "Aumento DAN aggiuntivi Polverizzazione devastante"
+  "lumiDmgInc": "Aumento DAN aggiuntivo Polverizzazione devastante"
 }

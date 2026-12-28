@@ -1,8 +1,8 @@
 {
-  "skillOneHit": "Satu hit DMG",
-  "skillTwoHit": "Dua hit DMG",
-  "duringBurst": "Selama Durasi Stormbreaker",
-  "tidecallerMaxDmg": "Setelah melepaskan Tidecaller dengan bonus DMG maksimumnya",
-  "a4charge": "Mengurangi delay sebelum melepaskan Charged Attack",
-  "c4dmg": "DMG Stunning Revenge Electro"
+  "skillOneHit": "DMG dengan 1 hit",
+  "skillTwoHit": "DMG dengan 2 hit",
+  "duringBurst": "Stormbreaker aktif",
+  "tidecallerMaxDmg": "Setelah melancarkan Tidecaller dengan Bonus DMG maksimum",
+  "a4charge": "Mengurangi waktu persiapan Charged Attack",
+  "c4dmg": "Electro DMG Stunning Revenge"
 }

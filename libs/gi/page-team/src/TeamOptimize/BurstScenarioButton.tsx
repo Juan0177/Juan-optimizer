@@ -1,3 +1,4 @@
+import { ModalPresence } from '@genshin-optimizer/common/ui'
 import { burstMembers } from '@genshin-optimizer/engine/optimizers/rotation'
 import { giTokens } from '@genshin-optimizer/gi/theme'
 import CompareArrowsRoundedIcon from '@mui/icons-material/CompareArrowsRounded'
@@ -86,7 +87,9 @@ export function BurstScenarioButton({
           </ButtonBase>
         </span>
       </Tooltip>
-      {open && <BurstScenarioDialog {...input} onClose={close} onUse={onUse} />}
+      <ModalPresence open={open}>
+        {() => <BurstScenarioDialog {...input} onClose={close} onUse={onUse} />}
+      </ModalPresence>
     </>
   )
 }

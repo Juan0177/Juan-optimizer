@@ -1,7 +1,7 @@
 import { leadCharges, type UnledCharge } from '@genshin-optimizer/engine/sim'
+import { useSimText } from '@genshin-optimizer/gi/i18n'
 import { Box, Button, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { useSimText } from './simText'
 import { quickSx } from './ui'
 
 /** A rotation box's text, and how to change it */
@@ -30,7 +30,6 @@ export function RotationWarnings({
   disabled?: boolean
 }) {
   const { t } = useTranslation('page_team')
-  // (shown in the site's language; matched to its Charged Attacks by the simulation's own text)
   const simText = useSimText()
   return warnings.map((warning) => {
     /** The text with the Normal Attacks this warning asks for (`first`: the first rotation's) */

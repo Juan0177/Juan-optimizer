@@ -1,22 +1,32 @@
 {
-  "name": "Arma - Lanza",
+  "name": "Junco de las Estaciones",
   "description": {},
   "passiveName": "",
   "passiveDescription": {
     "0": {
-      "0": "Al usar una Habilidad Elemental o Definitiva, el portador de esta arma obtiene el efecto de “nota adéptica”, el cual aumenta su ATQ en un 20% durante 20 s. Cuando un personaje del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recuperará 2 pts. de Energía Elemental y obtendrá el efecto “melodía adéptica”, el cual le otorgará un 20% de Bono de Daño Elemental durante 4 s. Este efecto solo se puede activar una vez cada 2 s. Además, si el portador es un personaje de Liyue, nota adéptica y melodía adéptica también otorgarán el 100% de sus efectos a los personajes cercanos del equipo."
+      "0": "Cuando el portador de esta arma usa su Habilidad Elemental o Definitiva, obtiene el efecto de “modulación”, el cual aumenta el ATQ en un 20% durante 20 s.",
+      "1": "Cuando un personaje del equipo golpea a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recupera 2 pts. de Energía Elemental y obtiene el efecto de “armonía”, el cual aumenta todos los Bonos de Daño Elemental en un 20% durante 4 s. Esto solo puede ocurrir una vez cada 2 s.",
+      "2": "Si el portador es un personaje de Liyue, al obtener modulación o armonía, los demás personajes del equipo también obtendrán el efecto correspondiente. Estos dos efectos no se pueden acumular."
     },
     "1": {
-      "0": "Al usar una Habilidad Elemental o Definitiva, el portador de esta arma obtiene el efecto de “nota adéptica”, el cual aumenta su ATQ en un 25% durante 20 s. Cuando un personaje del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recuperará 2 pts. de Energía Elemental y obtendrá el efecto “melodía adéptica”, el cual le otorgará un 27% de Bono de Daño Elemental durante 4 s. Este efecto solo se puede activar una vez cada 2 s. Además, si el portador es un personaje de Liyue, nota adéptica y melodía adéptica también otorgarán el 100% de sus efectos a los personajes cercanos del equipo."
+      "0": "Cuando el portador de esta arma usa su Habilidad Elemental o Definitiva, obtiene el efecto de “modulación”, el cual aumenta el ATQ en un 25% durante 20 s.",
+      "1": "Cuando un personaje del equipo golpea a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recupera 2 pts. de Energía Elemental y obtiene el efecto de “armonía”, el cual aumenta todos los Bonos de Daño Elemental en un 27% durante 4 s. Esto solo puede ocurrir una vez cada 2 s.",
+      "2": "Si el portador es un personaje de Liyue, al obtener modulación o armonía, los demás personajes del equipo también obtendrán el efecto correspondiente. Estos dos efectos no se pueden acumular."
     },
     "2": {
-      "0": "Al usar una Habilidad Elemental o Definitiva, el portador de esta arma obtiene el efecto de “nota adéptica”, el cual aumenta su ATQ en un 30% durante 20 s. Cuando un personaje del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recuperará 2 pts. de Energía Elemental y obtendrá el efecto “melodía adéptica”, el cual le otorgará un 34% de Bono de Daño Elemental durante 4 s. Este efecto solo se puede activar una vez cada 2 s. Además, si el portador es un personaje de Liyue, nota adéptica y melodía adéptica también otorgarán el 100% de sus efectos a los personajes cercanos del equipo."
+      "0": "Cuando el portador de esta arma usa su Habilidad Elemental o Definitiva, obtiene el efecto de “modulación”, el cual aumenta el ATQ en un 30% durante 20 s.",
+      "1": "Cuando un personaje del equipo golpea a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recupera 2 pts. de Energía Elemental y obtiene el efecto de “armonía”, el cual aumenta todos los Bonos de Daño Elemental en un 34% durante 4 s. Esto solo puede ocurrir una vez cada 2 s.",
+      "2": "Si el portador es un personaje de Liyue, al obtener modulación o armonía, los demás personajes del equipo también obtendrán el efecto correspondiente. Estos dos efectos no se pueden acumular."
     },
     "3": {
-      "0": "Al usar una Habilidad Elemental o Definitiva, el portador de esta arma obtiene el efecto de “nota adéptica”, el cual aumenta su ATQ en un 35% durante 20 s. Cuando un personaje del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recuperará 2 pts. de Energía Elemental y obtendrá el efecto “melodía adéptica”, el cual le otorgará un 41% de Bono de Daño Elemental durante 4 s. Este efecto solo se puede activar una vez cada 2 s. Además, si el portador es un personaje de Liyue, nota adéptica y melodía adéptica también otorgarán el 100% de sus efectos a los personajes cercanos del equipo."
+      "0": "Cuando el portador de esta arma usa su Habilidad Elemental o Definitiva, obtiene el efecto de “modulación”, el cual aumenta el ATQ en un 35% durante 20 s.",
+      "1": "Cuando un personaje del equipo golpea a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recupera 2 pts. de Energía Elemental y obtiene el efecto de “armonía”, el cual aumenta todos los Bonos de Daño Elemental en un 41% durante 4 s. Esto solo puede ocurrir una vez cada 2 s.",
+      "2": "Si el portador es un personaje de Liyue, al obtener modulación o armonía, los demás personajes del equipo también obtendrán el efecto correspondiente. Estos dos efectos no se pueden acumular."
     },
     "4": {
-      "0": "Al usar una Habilidad Elemental o Definitiva, el portador de esta arma obtiene el efecto de “nota adéptica”, el cual aumenta su ATQ en un 40% durante 20 s. Cuando un personaje del equipo golpee a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recuperará 2 pts. de Energía Elemental y obtendrá el efecto “melodía adéptica”, el cual le otorgará un 48% de Bono de Daño Elemental durante 4 s. Este efecto solo se puede activar una vez cada 2 s. Además, si el portador es un personaje de Liyue, nota adéptica y melodía adéptica también otorgarán el 100% de sus efectos a los personajes cercanos del equipo."
+      "0": "Cuando el portador de esta arma usa su Habilidad Elemental o Definitiva, obtiene el efecto de “modulación”, el cual aumenta el ATQ en un 40% durante 20 s.",
+      "1": "Cuando un personaje del equipo golpea a un enemigo con un Ataque Normal, Cargado o Descendente, el portador recupera 2 pts. de Energía Elemental y obtiene el efecto de “armonía”, el cual aumenta todos los Bonos de Daño Elemental en un 48% durante 4 s. Esto solo puede ocurrir una vez cada 2 s.",
+      "2": "Si el portador es un personaje de Liyue, al obtener modulación o armonía, los demás personajes del equipo también obtendrán el efecto correspondiente. Estos dos efectos no se pueden acumular."
     }
   }
 }

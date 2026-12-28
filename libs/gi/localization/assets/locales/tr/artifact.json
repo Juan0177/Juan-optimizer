@@ -1,0 +1,206 @@
+{
+  "editor": {
+    "title": "Yadigar düzenleyici",
+    "rarity": "Nadirlik",
+    "level": "Seviye",
+    "unknownPieceName": "Bilinmeyen Parça Adı",
+    "unknownSetName": "Bilinmeyen Set Adı",
+    "curSubEff": "Şu anki roll değeri",
+    "curSubEffDesc": "Her 4 yadigar yükseltmesinde bir alt özellik roll’ü alırsın. <strong>Roll değeri</strong>, alt özelliğin ne kadar yüksek geldiğini yüzde olarak hesaplar.",
+    "maxSubEff": "Maks. roll değeri",
+    "maxSubEffDesc": "Bir yadigarın <strong>maksimum alt özellik roll değeri</strong>, kalan yükseltmeler en yüksek değerleri verseydi RV’nin kaç olacağını hesaplar.",
+    "substat": {
+      "selectSub": "Özellik seç",
+      "error": {
+        "noCalc": "Özellik roll’leri hesaplanamıyor.",
+        "noOverRoll": "Alt özellik en fazla {{value}} kez roll alabilir."
+      },
+      "noRoll": "Roll yok",
+      "RollCount_one": "{{count}} roll",
+      "RollCount_other": "{{count}} roll",
+      "noStat": "Değer yok",
+      "eff": "RV: <1></1>",
+      "noSubstat": "Boş",
+      "substatFormat": "Alt özellik {{value}}",
+      "nextRolls": "Sonraki roll’ler:",
+      "initialRoll": "İlk roll"
+    },
+    "preview": "Yadigar önizlemesi",
+    "dupArt": "Aynı yadigar bulundu",
+    "upArt": "Yükseltilmiş yadigar bulundu",
+    "beforeEdit": "Düzenlemeden önce",
+    "btnSave": "Yadigarı kaydet",
+    "btnAdd": "Yadigar ekle",
+    "btnClear": "Temizle",
+    "btnRandom": "Rastgele oluştur",
+    "btnUpdate": "Yadigarı güncelle",
+    "clearPrompt": "Düzenlenmekte olan bir yadigar var. Düzenleyici temizlensin mi?",
+    "delete": "Sil",
+    "confirmDelete": "Bu yadigar silinsin mi?",
+    "uploadBtn": "Ekran görüntüsü yükle (veya Ctrl-V)",
+    "unactivated": "Etkinleşmemiş",
+    "addedToast": "Yadigar eklendi",
+    "cleared": "Temizlendi",
+    "discard": "Bu yadigardan vazgeçilsin mi?",
+    "discardAction": "Vazgeç",
+    "discardDetail": "Henüz envanterinde değil.",
+    "inInventory": "Envanterinde",
+    "queueClear": "Durdur",
+    "queue_one": "{{count}} ekran görüntüsü kaldı",
+    "queue_other": "{{count}} ekran görüntüsü kaldı",
+    "scanHelp": {
+      "add": "Düzenleyiciye Ctrl + V ile yapıştır veya dosyayı yükle. Birden çok dosyada her biri, öncekinin eklenmesinden sonra düzenleyiciye gelir.",
+      "check": "Yadigarı eklemeden önce değerleri karşılaştır: tarama birini yanlış okuyabilir.",
+      "pick": "Dili İngilizce olan oyunda çantanı yadigarlar sekmesinde aç ve birini seç.",
+      "scanners": "Tüm envanter için <scanners>tarayıcılardan</scanners> birini kullan.",
+      "shoot": "Tüm oyunun veya en azından yadigar kartının ekran görüntüsünü al. Windows’ta Alt + Print Screen pencereyi kopyalar.",
+      "title": "Yadigarları ekran görüntüsünden tara"
+    },
+    "start": "Setini seç, sonra özelliklerini gir",
+    "thisOne": "Bu",
+    "titleNew": "Yadigar ekle",
+    "updatedToast": "Yadigar güncellendi",
+    "wornBy": "Takan",
+    "screenshotAlt": "Yadigar değerleri için okunacak ekran görüntüsü",
+    "unreadable_one": "{{names}} okunamadı. PNG ve JPG resimler kullanılabilir.",
+    "unreadable_other": "{{count}} resim okunamadı ({{names}}). PNG ve JPG resimler kullanılabilir."
+  },
+  "slot": "Yuva",
+  "setEffectNum": "{{setNum}} Parçalı Set",
+  "slotName": {
+    "flower": "Yaşam Çiçeği",
+    "plume": "Ölüm Tüyü",
+    "sands": "Kadim Kum Taneleri",
+    "goblet": "Eonotem Kadehi",
+    "circlet": "Logos Tacı"
+  },
+  "info": {
+    "title": "Yadigar Düzenleme/Yönetme Rehberi",
+    "section1": "<0>Alt özellik roll’leri</0><1>Bir alt özelliğin <1>roll sayısı</1>, alt özelliğin sağında çubuk sayısıyla gösterilir. Roll sayısı arttıkça alt özellik de daha parlak olur. Ayrıca roll değeri arttıkça her çubuk daha renkli olur:<3></3>.</1><2>Alt özellik roll değeri</2><3>Bir alt özelliğin roll değeri (RV), şu anki değerin mümkün olan en yüksek 5<1></1> değerine oranıdır. Görselde Can% için en yüksek roll değeri %5.8’dir. RV olarak: <3>5.3/5.8 ~ %90.</3></3><4>Şu anki roll değeri ve maksimum roll değeri</4><5>Bir 5<1></1> toplam 9 roll’e (4 temel + 5 ek) sahipse ve roll’lerin her biri en yüksek değerdeyse bu, %900 RV’li bir yadigar olarak tanımlanır. Ama çoğu yadigar bu kadar şanslı değildir. Bir yadigarın <3>şu anki RV</3> değeri, o maksimum değerli yadigara göre yüzdesidir. <5>Maksimum RV</5> ise yükseltmelerden kalan roll’ler mümkün olan en yüksek değerde gelirse yadigarın ulaşabileceği en yüksek RV’dir.</5>",
+    "section2": "<0>Yadigar düzenleyici</0><1>3<1></1> ile 5<3></3> arasındaki her yadigarı kabul eden, tam özellikli bir yadigar düzenleyici. Bir alt özellik girildiğinde tam roll değerleri hesaplanır. Diğer değerleri doğrulamanın yanı sıra, seviyeye göre yadigarda doğru sayıda roll olduğundan da emin olur.</1><2>Ekran görüntüsü tarama</2><3>Elle girmek sana göre değil mi? Yadigarlarını ekran görüntüleriyle tarayabilirsin! Daha fazlasını öğrenmek için Yadigar düzenleyicide <1>Nasıl yapıldığını göster!</1> düğmesine tıkla.</3><4>Otomatik yadigar tarayıcısı</4><5>Genshin’i PC’de oynuyorsan tüm yadigarlarını senin için otomatik tarayan bir araç indirebilir, sonra o verileri <1></1> Ayarlar’da içe aktarabilirsin. Stellar Optimizer ile uyumlu tarayıcıların listesi için <3>buraya tıkla</3>.</5><6>Aynı/yükseltilmiş yadigar algılama</6><7>Stellar Optimizer’ın, sistemde bulunan bir yadigarın <1>aynısını</1> eklediğini algılayabildiğini biliyor muydun? Düzenleyicideki yadigarın mevcut bir yadigarın <3>yükseltilmiş</3> hâli olduğunu da algılayabilir. Aynı veya yükseltilmiş bir yadigar bulunduğunda, bir önizleme iki yadigarı karşılaştırmanı sağlar (görsele bak).</7>",
+    "section3": "<0>Yadigar envanteri</0><1>Stellar Optimizer’a eklediğin tüm yadigarlar burada gösterilir. Buradaki filtreler, yadigarlarının görünümünü daha da daraltmanı sağlar. </1><2>Örnek: Yem yadigarları bulma</2><3>Yadigar filtresini ve yadigar RV’sini kullanarak yem olarak harcanacak yadigarları hızla bulabilirsin.</3><4>Bu örnekte filtreler şöyle ayarlanmıştır: </4><5><0><0>Seviye 0-8 ile sınırlı.</0><1>Envanterdeki kilitsiz yadigarlar.</1><2>Sabit Can, sabit Savunma ve Enerji Yüklemesinin RV hesabına katkısı çıkarılmış.</2><3>Maks. roll değerine göre artan sırada.</3></0></5><6>Bu, yadigar envanterini istenen alt özelliklere göre en düşük RV’li yadigarlarla filtreler.</6>",
+    "heading": "Yadigar rehberi",
+    "showExample": "Bu yadigarları göster"
+  },
+  "artifactFilter": "Yadigar Filtresi",
+  "efficiencyFilter": {
+    "title": "Roll değeri hesabında kullanılacak alt özellikler"
+  },
+  "filterLocation": {
+    "location": "Karakterler",
+    "inventory": "Envanter",
+    "currentlyEquipped": "Şu an kuşanılan"
+  },
+  "button": {
+    "unequipArtifact": "Yadigarı çıkar",
+    "unequipArtifacts": "Yadigarları çıkar",
+    "deleteArtifacts": "Yadigarları sil",
+    "lockArtifacts": "Yadigarları kilitle",
+    "unlockrtifacts": "Yadigarların kilidini aç"
+  },
+  "buttonHint": "Not: yukarıdaki kırmızı düğmeler yalnızca <1>filtrelenen yadigarlara</1> uygulanır",
+  "tipsOfTheDay": [
+    "4 yıldızlı bir yadigarın maksimum RV’si yaklaşık %540’tır.",
+    "Bir yadigarın maksimum RV’si yükselttikçe genelde düşer. Bu son derece normal!",
+    "Ekran görüntülerinde taranması en zor alt özellikler, içinde “1” olanlardır.",
+    "Tüm roll’lerin (6) tek bir alt özelliğe gittiyse o alt özellik mor olur!",
+    "Yükselttikçe taramak için oyunda yadigarlarını yükseltirken “Ayrıntılar”a tıkla.",
+    "Artık taramak için birden çok yadigar ekran görüntüsü yükleyebilirsin!"
+  ],
+  "sortMap": {
+    "level": "Seviye",
+    "efficiency": "Şu anki roll değeri",
+    "mefficiency": "Maksimum roll değeri"
+  },
+  "mainStat": "Ana özellik",
+  "showingNum_one": "{{value}} yadigardan <1>{{count}}</1> tanesi gösteriliyor",
+  "showingNum_other": "{{value}} yadigardan <1>{{count}}</1> tanesi gösteriliyor",
+  "resetFilters": "Filtreleri sıfırla",
+  "edit": "Yadigarı düzenle",
+  "autocompleteLabels": {
+    "sets": "Yadigar setleri",
+    "mainStats": "Ana özellikler",
+    "substats": "Alt özellikler",
+    "set": "Yadigar seti"
+  },
+  "substat_one": "{{count}} alt özellik",
+  "substat_other": "{{count}} alt özellik",
+  "sub_one": "{{count}} alt",
+  "sub_other": "{{count}} alt",
+  "addNew": "Yeni yadigar ekle",
+  "showDup": "Aynı olanları göster",
+  "noDupAlert": "Envanterinde aynı olan yadigar yok.",
+  "cantDeleteLock": "Yadigar kilitli olduğu için silinemiyor",
+  "equippedArt": "Kuşanılmış tüm yadigarlar",
+  "artInInv": "Kuşanılmamış tüm yadigarlar",
+  "locationsTooltip": "Belirli karakterlere göre filtrelemek için “Kuşanıldı” seçeneğini kapat",
+  "noArtifacts": "Görünüşe göre henüz hiç yadigar eklememişsin. İstersen içe aktarmayı hızlandırabilecek <1>otomatik tarayıcılar</1> var!",
+  "subheadings": {
+    "general": "Genel",
+    "inventory": "Envanter",
+    "rollvalue": "Roll değeri"
+  },
+  "levelSliderTitle": "Seviye",
+  "rvSliderBtn": {
+    "maximum": "Maks. RV",
+    "current": "RV"
+  },
+  "builds_one": "{{count}} dizilim",
+  "builds_other": "{{count}} dizilim",
+  "artifactUsage": "Yadigar şu karakter dizilimlerinde kullanılıyor:",
+  "header": {
+    "guide": "Rehber",
+    "duplicates": "Aynı olanları göster",
+    "add": "Yadigar ekle"
+  },
+  "filters": {
+    "title": "Filtreler",
+    "active_one": "{{count}} etkin",
+    "active_other": "{{count}} etkin",
+    "groups": {
+      "artifact": "Yadigar",
+      "stats": "Özellikler"
+    },
+    "unequipped": "Kuşanılmadı",
+    "equipped": "Kuşanıldı",
+    "rvType": "Roll değeri türü",
+    "rvCurrent": "Şu anki",
+    "rvMax": "Maks."
+  },
+  "bulk": {
+    "title": "Toplu işlemler",
+    "hint_one": "Filtrelerine uyan {{count}} yadigara uygulanır.",
+    "hint_other": "Filtrelerine uyan {{count}} yadigara uygulanır.",
+    "unequip": "Karakterlerden çıkar",
+    "lock": "Kilitle",
+    "unlock": "Kilidi aç",
+    "delete": "Kilitsiz yadigarları sil",
+    "deleteAction": "Sil",
+    "deleteDetail": "Filtrelerine uyanların hepsi silinir, kuşanılmış olanlar da; kilitliler kalır.",
+    "deleteTitle_one": "{{count}} yadigar silinsin mi?",
+    "deleteTitle_other": "{{count}} yadigar silinsin mi?",
+    "locked_one": "{{count}} yadigar kilitlendi",
+    "locked_other": "{{count}} yadigar kilitlendi",
+    "unequipped_one": "{{count}} yadigar çıkarıldı",
+    "unequipped_other": "{{count}} yadigar çıkarıldı",
+    "unlocked_one": "{{count}} yadigarın kilidi açıldı",
+    "unlocked_other": "{{count}} yadigarın kilidi açıldı"
+  },
+  "delete": "Sil",
+  "card": {
+    "allSubstats": "Tüm alt özellikler",
+    "rollValue": "RV"
+  },
+  "empty": {
+    "add": "Elle ekle",
+    "noMatches": "Eşleşen yadigar yok",
+    "title": "Henüz yadigar yok",
+    "upload": "Dosya yükle"
+  },
+  "setOrder": {
+    "label": "Setleri sırala",
+    "name": "A–Z",
+    "release": "Önce en yeni"
+  },
+  "setSearch": "Set ara"
+}

@@ -1,3 +1,4 @@
+import type { UseName } from '@genshin-optimizer/gi/usage'
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback, useMemo } from 'react'
@@ -23,6 +24,8 @@ import {
 } from './share/style'
 
 type PictureDialogProps = {
+  /** which picture it is, for the site's usage counts */
+  use: UseName
   title: string
   alt: string
   /** what it is, for its file's name: "kqm" saves as "Furina-kqm-2026-12-27.png" */

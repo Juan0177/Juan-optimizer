@@ -1,48 +1,29 @@
 {
   "title": "设置",
+  "letsnow": "下雪吧",
   "languageCard": {
     "languageFormat": "语言：{{language}}"
-  },
-  "uploadCard": {
-    "title": "上传数据库",
-    "replaceDatabase": "替换数据库",
-    "hint": "在此加载JSON文件…",
-    "hintPaste": "…或在此粘贴数据",
-    "error": {
-      "jsonParse": "JSON文件解析失败。",
-      "unknown": "未知的文件格式。",
-      "monaInvalid": "不正确的莫娜占卜铺文件格式。",
-      "goInvalid": "不正确的Stellar Optimizer 备份文件格式。"
-    },
-    "dbSource": "数据来源：",
-    "goodUpload": {
-      "title": "<strong>Genshin Open Object Description</strong> (GOOD) 格式"
-    },
-    "buttons": {
-      "open": "打开",
-      "detectDups": "检测更新/重复",
-      "delNotInImport": "删除导入数据中不存在的条目"
-    },
-    "tooltip": {
-      "detectdup": "检测Stellar Optimizer仓库中的更新及重复条目，并将导入数据合并入Stellar Optimizer。",
-      "ignoreDup": "不要检测更新及重复条目，将导入数据直接添加进Stellar Optimizer仓库。",
-      "delNotInImport": "导入的数据是整个仓库，当前仓库与导入数据中不同的部分会被删除。",
-      "keepNotInImport": "导入的数据是仓库的一部分，不删除任何数据。"
-    }
   },
   "count": {
     "chars": "角色：",
     "arts": "圣遗物：",
     "weapons": "武器：",
+    "teams": "队伍：",
+    "teamVersions_other": "+{{count}}个变体",
+    "loadouts": "配置：",
+    "builds": "配装：",
+    "buildTcs": "理论配装：",
     "total": "总计：",
-    "new": "新的：",
-    "updated": "更新的：",
-    "removed": "移除的：",
-    "unchanged": "未改变的：",
-    "invalid": "无效的：",
-    "upgraded": "已升级",
+    "new": "新增：",
+    "updated": "已更新：",
+    "removed": "已移除：",
+    "unchanged": "未改变：",
+    "upgraded": "已升级：",
+    "invalid": "无效：",
     "dbTotal": "合并后的总数：",
-    "notInImport": "不在导入文件中："
+    "notInImport": "不在导入文件中：",
+    "inFile": "文件中",
+    "kind": "类型"
   },
   "DatabaseCard": {
     "title": "数据库",
@@ -51,8 +32,105 @@
       "copy": "剪贴板",
       "delete": "删除",
       "upload": "上传",
-      "swap": "交换"
+      "swap": "切换",
+      "copied": "已复制"
     },
-    "currentDB": "当前数据库"
+    "currentDB": "当前数据库",
+    "deleteAsk": {
+      "action": "删除数据库",
+      "detail": "其中有{{characters}}名角色、{{artifacts}}件圣遗物、{{weapons}}把武器和{{teams}}支队伍。删除后无法恢复：如需保留副本，请先下载数据库。",
+      "title": "删除{{name}}？"
+    },
+    "edited": "编辑于{{when}}",
+    "name": "数据库名称",
+    "swapTip": "使用此数据库：当前使用的数据库会保留。",
+    "failed": {
+      "copy": "无法复制数据库。请改用“下载”。",
+      "download": "无法下载数据库。请改用“剪贴板”。",
+      "save": "无法保存。浏览器可能没有可供此网站使用的空间了。"
+    }
+  },
+  "uploadCard": {
+    "title": "上传数据库",
+    "replaceDatabase": "更新数据库",
+    "replaceAndRemove": "更新并移除{{items}}",
+    "removeCount": {
+      "weapons_other": "{{count, number}}把武器",
+      "artifacts_other": "{{count, number}}件圣遗物",
+      "characters_other": "{{count, number}}名角色"
+    },
+    "partial": {
+      "title": "此文件似乎只包含你的部分背包",
+      "weapons": "此文件中没有的武器：{{missing, number}}/{{total, number}}把（文件中有{{inFile, number}}把）。",
+      "artifacts": "此文件中没有的圣遗物：{{missing, number}}/{{total, number}}件（文件中有{{inFile, number}}件）。",
+      "kept": "它们会保留。仅当此文件是你的完整背包时，才开启“{{option}}”。",
+      "removed": "更新后会将其移除。"
+    },
+    "emptyKept": {
+      "weapons": "此文件中没有武器，因此会保留你的武器（{{count, number}}把）。",
+      "artifacts": "此文件中没有圣遗物，因此会保留你的圣遗物（{{count, number}}件）。",
+      "characters": "此文件中没有角色，因此会保留你的角色（{{count, number}}名）。"
+    },
+    "hint": "在此加载JSON文件…",
+    "hintPaste": "…或在下方粘贴数据。",
+    "dbSource": "数据来源：",
+    "goodUpload": {
+      "title": "<strong>Genshin Open Object Description</strong>（GOOD）格式"
+    },
+    "error": {
+      "jsonParse": "JSON文件解析失败。",
+      "unknown": "未知的文件格式。",
+      "teamFile": "这是队伍文件，不是数据库备份。请在“队伍 → 导入队伍”中导入。",
+      "monaInvalid": "无效的莫娜占卜铺文件格式。",
+      "goInvalid": "无效的备份文件格式。",
+      "fileRead": "无法读取所选文件。"
+    },
+    "status": {
+      "reading": "正在读取文件…",
+      "parsing": "正在解析JSON…",
+      "importing": "正在处理数据库…",
+      "stage": {
+        "characters": "正在导入角色…",
+        "weapons": "正在导入武器…",
+        "artifacts": "正在导入圣遗物…",
+        "builds": "正在导入配装和配置…",
+        "teams": "正在导入队伍…",
+        "settings": "正在完成设置…"
+      },
+      "updating": "正在更新数据库…",
+      "savingBackup": "正在保存备份…"
+    },
+    "pastedData": "粘贴的JSON",
+    "openTeamImport": "在“导入队伍”中打开",
+    "buttons": {
+      "open": "打开",
+      "clear": "清除",
+      "detectDups": "检测更新/重复",
+      "delWepArtiNotInImport": "删除导入中没有的武器/圣遗物",
+      "delCharNotInImport": "删除导入中没有的角色",
+      "delNotInImport": "删除导入数据中不存在的条目",
+      "close": "关闭",
+      "keepEquipped": "保留此处的装备"
+    },
+    "tooltip": {
+      "detectdup": "在你的背包中查找升级和重复的条目，并将导入内容合并进去。",
+      "ignoreDup": "不检测升级和重复的条目。导入内容会直接添加到现有背包中。",
+      "delWepArtiNotInImport": "将导入内容视为你的全部武器和圣遗物。背包中有而导入中没有的武器和圣遗物会被删除。若导入中完全没有某一类（没有武器或没有圣遗物），则该类会保留。",
+      "keepWepArtiNotInImport": "将导入内容视为你的部分武器和圣遗物。不会删除任何内容。",
+      "delCharNotInImport": "将导入内容视为你的全部角色。背包中有而导入中没有的角色会被删除。",
+      "keepCharNotInImport": "将导入内容视为你的部分角色。不会删除任何内容。",
+      "delNotInImport": "导入的数据是整个仓库，当前仓库与导入数据中不同的部分会被删除。",
+      "keepNotInImport": "导入的数据是仓库的一部分，不删除任何数据。",
+      "equipAsInFile": "装备情况与此文件一致。",
+      "keepEquipped": "你的角色会保留在此处的装备。新装备导入后为未装备状态，此文件新增的角色除外。"
+    }
+  },
+  "snowHeavy": "大",
+  "snowIntensity": "雪量",
+  "snowLight": "小",
+  "snowMedium": "中",
+  "usage": {
+    "label": "统计我的访问",
+    "detail": "让开发者了解哪些页面和功能被使用，以及出现了哪些错误，以便修复。不使用Cookie，不记录你的身份标识，也不包含你的任何数据或输入的内容。"
   }
 }

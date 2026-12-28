@@ -1,0 +1,5 @@
+{
+  "skillCond": "No estado Devaneio Onírico",
+  "a4Cond": "No estado Devaneio Onírico, quando membros próximos da equipe atingem inimigos com ataques <pyro>Pyro</pyro>, <hydro>Hydro</hydro>, <cryo>Cryo</cryo> ou <electro>Electro</electro>",
+  "c1Cond": "Inimigo sob o efeito \"Espera de 23 Noites\""
+}

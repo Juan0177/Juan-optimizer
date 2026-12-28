@@ -1,0 +1,11 @@
+{
+  "codaStellarconductDmg": "Daño de Superconductor Estelar de Coda del amanecer",
+  "codaStellarswirlDmg": "Daño de Torbellino Estelar de Coda del amanecer",
+  "plumeStellarconductDmg": "Daño de Superconductor Estelar del paso de baile plumífero",
+  "plumeStellarswirlDmg": "Daño de Torbellino Estelar del paso de baile plumífero",
+  "wingStellarconductDmg": "Daño de Superconductor Estelar del paso de baile alado",
+  "wingStellarswirlDmg": "Daño de Torbellino Estelar del paso de baile alado",
+  "a1Cond": "Cargas de <strong>cadenza</strong> dadas a los miembros cercanos del equipo",
+  "c2Cond": "Enemigos cerca de la <strong>doble bailarina</strong>",
+  "glimmerMult_": "Mult. de daño de Destello Estelar"
+}

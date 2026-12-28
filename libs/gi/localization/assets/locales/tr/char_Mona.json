@@ -1,0 +1,10 @@
+{
+  "omen": "Düşman Alamet etkisinde",
+  "hitOp": {
+    "affectedByOmen": "Alamet etkisindeki bir düşmana vurduktan sonra"
+  },
+  "frozenDuration": "<shattered>Donma</shattered> Süresi",
+  "uponSprint": "Hayali Akıntı kullandıktan sonra",
+  "lockStacksCond": "<strong>Merkürün Kozmik Parıltısı</strong> kademesi",
+  "ca_mult_": "Yüklü Saldırı Hasar Çarpanı"
+}

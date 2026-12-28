@@ -1,0 +1,12 @@
+{
+  "biteDmg": "Sát thương Cá Mập Cắn Xé",
+  "bite_dmgInc": "Lượng tăng sát thương Cá Mập Cắn Xé",
+  "wave1": "Sát thương với 1 Động Lượng Sóng",
+  "wave2": "Sát thương với 2 Động Lượng Sóng",
+  "surgingDmg": "Sát thương Sóng Cá Mập Cắn Xé",
+  "surging_dmgInc": "Lượng tăng sát thương Sóng Cá Mập Cắn Xé",
+  "surging_critRate_": "Tỷ Lệ Bạo Kích của Sóng Cá Mập Cắn Xé",
+  "surging_critDMG_": "ST Bạo Kích của Sóng Cá Mập Cắn Xé",
+  "a4Cond": "Chiến tích của Người Đuổi Theo Sóng",
+  "c1FirstSurgingDmg": "Sát thương Sóng Cá Mập Cắn Xé đầu tiên"
+}

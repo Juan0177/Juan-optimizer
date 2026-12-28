@@ -1,0 +1,13 @@
+{
+  "skillSongCond": "Im Zustand <strong>Lied der Ferne</strong>",
+  "a1Cond": "Nach dem Generieren oder Explodieren eines fließenden Wirbelwinds",
+  "a4LeadVocalCond": "Eine Stapelung <strong>Leitgesang</strong> wird verbraucht",
+  "a4ChorusCond": "Eine Stapelung <strong>Chor</strong> wird verbraucht",
+  "c1Cond": "Nach dem Auslösen der Heilung von <strong>Lied der Ferne</strong>",
+  "c2Cond": "Zustand „Zwei Stimmen in Schwarz und Weiß“",
+  "c2VoiceCond": "Nach dem Treffen eines Gegners mit dem <strong>Frühlingshorn</strong>",
+  "c2VortexCond": "Nach dem Treffen eines Gegners mit dem <strong>Frühlingshorn</strong>, während ein fließender Wirbelwind besteht oder kürzlich explodiert ist",
+  "c4HealMult_": "Heilungsmult. von „Lied der Ferne“",
+  "c4AboveCond_one": "Mindestens 40% LP ({{count}} Stapelung)",
+  "c4AboveCond_other": "Mindestens 40% LP ({{count}} Stapelungen)"
+}

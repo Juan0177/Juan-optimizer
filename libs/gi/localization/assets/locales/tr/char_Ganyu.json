@@ -1,0 +1,22 @@
+{
+  "a1": {
+    "condName": "Bir Buzdan Ok attıktan sonra",
+    "critRateInc": "Buzdan Ok Kritik Oranı Artışı"
+  },
+  "c1": {
+    "condName": "Düşman bir Buzdan Ok veya Buzdan Ok Çiçeğinden Hasar aldı"
+  },
+  "c4": {
+    "lingerDuration": "Etkinin Ek Süresi"
+  },
+  "enlightened": {
+    "rampCond": "Göklerin Görkemi etkin (2+ Buz karakteri)",
+    "rampMult": "Buz kristali yetenek çarpanı artışı",
+    "a4EleDmg": "Aydınlanmış üyelerin Element Hasarı Bonusu",
+    "lotusBloom": "Buz Nilüferi Buzdan Ok Çiçeği Hasarı (1 Buz karakteri)",
+    "codexBloom": "Bilge Ayaz Kanunnamesi Çiçek Hasarı (2+ Buz karakteri)",
+    "codexStacks": "Bilge Ayaz Kanunnamesi maksimum kademe",
+    "c1BloomDmg": "Buzdan Ok Çiçeği Hasarı Bonusu",
+    "c6Cond": "Qilin’in İzinden sonraki ilk Buzdan Ok"
+  }
+}

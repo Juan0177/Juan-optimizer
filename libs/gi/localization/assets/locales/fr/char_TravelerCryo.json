@@ -1,0 +1,8 @@
+{
+  "burstCond": "Cumuls de lueur givrée consommés",
+  "a1Cond": "Quand une <strong>étoile perce-givre</strong> est sur le terrain",
+  "caDmg": "DGT d’attaque chargée « Glace givrante »",
+  "caScDmg": "DGT d’Astroconduction d’attaque chargée « Glace givrante »",
+  "caSsDmg": "DGT d’Astrodispersion d’attaque chargée « Glace givrante »",
+  "c2CrystalCond": "Après avoir touché un ennemi avec un cristal de glace"
+}

@@ -4,17 +4,17 @@
     "partyCost": "Costo energia"
   },
   "burst": {
-    "active": "Nello stato <strong>Musou Isshin</strong>",
+    "active": "Nello stato di <strong>Musou Isshin</strong>",
     "burstDmg": "DAN da Musou no Hitotachi",
     "resolves": "Accumuli di Risoluzione",
-    "resolveInitial_": "<electro>Incremento bonus DAN Musou no Hitotachi</electro",
-    "resolveInfused_": "<electro>Incremento bonus DAN Musou Isshin</electro>"
+    "resolveInitial_": "<electro>Scaling del bonus DAN Musou no Hitotachi</electro>",
+    "resolveInfused_": "<electro>Scaling del bonus DAN Musou Isshin</electro>"
   },
   "a4": {
-    "enerRest": "Ripristino energia aggiuntivo da <strong>Musou Isshin</strong>",
+    "enerRest": "Ripristino di energia bonus da <strong>Musou Isshin</strong>",
     "eleDMG": "Bonus DAN da Electro"
   },
   "c4": {
-    "expires": "Dopo la fine dello stato <strong>Musou Isshin</strong>"
+    "expires": "Dopo la fine dello stato di <strong>Musou Isshin</strong>"
   }
 }

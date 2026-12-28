@@ -1,0 +1,44 @@
+{
+  "intro": "<0>Tarayıcılar</0><1>Tarayıcılar, oyun verilerini ekran görüntülerinden veya doğrudan oyundan otomatik olarak tarayabilen Genshin araçlarıdır.</1><2>Aşağıda Stellar Optimizer ile denenmiş birkaç tarayıcı var.</2><3>Dışa aktarılan dosyayı yüklemek için <1>Ayarlar</1> sayfasına git ve dosyanı <strong>Veritabanı yükleme</strong> bölümünde yükle.</3>",
+  "tosWarn": "Oyunla dolaylı etkileşime giren her araç gibi, kullanımları neredeyse saptanamaz olsa da <1>onları kullanmanın yine de bir riski olabilir.</1> Karar kullanıcıya aittir.",
+  "tosStrongWarn": "Paket yakalama/ağ tarayıcıları: <1>onları kullanmanın bir riski olabilir.</1> Karar kullanıcıya aittir.",
+  "addlArtiText": "Etkinleşmemiş alt özellikleri ve mümkünse roll sayılarını taramayı destekler",
+  "tags": {
+    "pc": "PC",
+    "mobile": "Mobil",
+    "ps": "PlayStation",
+    "gameMani": "Otomatik kontrol",
+    "materials": "Malzemeler",
+    "characters": "Karakterler",
+    "weapons": "Silahlar",
+    "achievements": "Başarımlar",
+    "packetCap": "Paket yakalama",
+    "addlArti": "Ek yadigar ayrıntıları"
+  },
+  "nb": {
+    "title": "Artiscan",
+    "p1": "Bu web tabanlı OCR tarayıcısı oyun pencereni yakalayabilir, bir ekran görüntüsünden veya videodan tarayabilir. Ekran görüntüsü veya video tam ekran olabilir, kırpılması gerekmez.",
+    "p2": "Mobil/PlayStation yalnızca ekran görüntülerinden veya videodan taranabilir.",
+    "p3": "Bu tarayıcıda yadigarlar arasında kullanıcının geçiş yapması gerekir."
+  },
+  "ik": {
+    "title": "Inventory Kamera",
+    "p1": "OCR ile envanterindeki tüm karakterleri, silahları, yadigarları ve malzemeleri tarar."
+  },
+  "is": {
+    "title": "Irminsul",
+    "p1": "Ağ paketlerini dinleyerek envanterindeki tüm karakterleri, silahları, yadigarları ve malzemeleri tarar.",
+    "p2": "Bu uygulama <1>Paimon.moe</1> ve <3>Seelie.me</3> için başarımları da tarayabilir."
+  },
+  "as": {
+    "title": "AdeptiScanner",
+    "p1": "OCR ile envanterindeki tüm yadigarları ve silahları tarar. Elle tarama modu vardır ve <1>Enka.Network</1> üzerinden karakter verilerini de içe aktarabilir."
+  },
+  "goodeng": "Bu uygulama yalnızca İngilizce tarar ve <1>GOOD</1> biçiminde dışa aktarır.",
+  "good": "Bu uygulama <1>GOOD</1> biçiminde dışa aktarır.",
+  "seelieme": "Bu uygulama <1>Seelie.me</1> için malzemeleri de tarayabilir",
+  "download": "İndir",
+  "open": "Aç",
+  "upload": "Tarama yükle",
+  "video": "Nasıl kullanılır (video)"
+}

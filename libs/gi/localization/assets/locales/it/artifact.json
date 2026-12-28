@@ -1,43 +1,72 @@
 {
   "editor": {
-    "title": "Editor manufatti",
+    "title": "Editor dei manufatti",
     "rarity": "Rarità",
     "level": "Livello",
-    "unknownPieceName": "Nome pezzo sconosciuto",
-    "unknownSetName": "Nome set sconosciuto",
+    "unknownPieceName": "Nome del pezzo sconosciuto",
+    "unknownSetName": "Nome del set sconosciuto",
     "curSubEff": "Valore dei roll attuale",
-    "curSubEffDesc": "Ogni 4 potenziamenti del manufatto ottieni un roll di una statistica secondaria. Il <strong>valore dei roll</strong> calcola, in percentuale, quanto è stato alto il roll della statistica secondaria.",
-    "maxSubEff": "Valore dei roll max.",
-    "maxSubEffDesc": "Il <strong>valore massimo dei roll delle statistiche secondarie</strong> di un manufatto calcola l'RV supponendo che i potenziamenti rimanenti ottengano i valori massimi.",
+    "curSubEffDesc": "Ogni 4 potenziamenti di un manufatto ottieni un roll di una substat. Il <strong>valore dei roll</strong> calcola in percentuale quanto è stato alto il roll della substat.",
+    "maxSubEff": "Valore dei roll max",
+    "maxSubEffDesc": "Il <strong>valore massimo dei roll delle substat</strong> di un manufatto calcola il RV se i potenziamenti rimasti dessero i valori massimi.",
     "substat": {
-      "selectSub": "Seleziona valore",
+      "selectSub": "Scegli una stat",
       "error": {
-        "noCalc": "Impossibile calcolare i roll della statistica.",
-        "noOverRoll": "La statistica secondaria non può ricevere più di {{value}} roll."
+        "noCalc": "Impossibile calcolare i roll delle stat.",
+        "noOverRoll": "La substat non può avere più di {{value}} roll."
       },
       "noRoll": "Nessun roll",
       "RollCount_one": "{{count}} roll",
       "RollCount_other": "{{count}} roll",
+      "RollCount_many": "{{count}} roll",
       "noStat": "Nessun valore",
       "eff": "RV: <1></1>",
-      "noSubstat": "Vuota",
-      "substatFormat": "Statistica secondaria {{value}}",
-      "nextRolls": "Roll successivi:",
+      "noSubstat": "Vuoto",
+      "substatFormat": "Substat {{value}}",
+      "nextRolls": "Prossimi roll:",
       "initialRoll": "Roll iniziale"
     },
-    "preview": "Anteprima manufatto",
-    "dupArt": "Rilevato manufatto duplicato",
-    "upArt": "Rilevato manufatto potenziato",
+    "preview": "Anteprima del manufatto",
+    "dupArt": "Trovato un manufatto duplicato",
+    "upArt": "Trovato un manufatto potenziato",
     "beforeEdit": "Prima della modifica",
     "btnSave": "Salva manufatto",
     "btnAdd": "Aggiungi manufatto",
-    "btnClear": "Svuota",
+    "btnClear": "Cancella",
     "btnRandom": "Casuale",
     "btnUpdate": "Aggiorna manufatto",
     "clearPrompt": "C'è un manufatto in modifica. Vuoi davvero svuotare l'editor?",
     "delete": "Elimina",
     "confirmDelete": "Vuoi davvero eliminare questo manufatto?",
     "uploadBtn": "Carica screenshot (o Ctrl-V)",
+    "unactivated": "Non attivata",
+    "addedToast": "Manufatto aggiunto",
+    "cleared": "Svuotato",
+    "discard": "Scartare questo manufatto?",
+    "discardAction": "Scarta",
+    "discardDetail": "Non è ancora nel tuo inventario.",
+    "inInventory": "Nel tuo inventario",
+    "queueClear": "Interrompi",
+    "queue_one": "Resta {{count}} screenshot",
+    "queue_other": "Restano {{count}} screenshot",
+    "queue_many": "Restano {{count}} screenshot",
+    "scanHelp": {
+      "add": "Incollalo nell'editor con Ctrl + V, oppure carica il file. Se i file sono più di uno, ognuno riempie l'editor dopo che hai aggiunto il precedente.",
+      "check": "Confronta i valori prima di aggiungere il manufatto: la scansione può leggerne uno male.",
+      "pick": "Nel gioco, impostato in inglese, apri l'inventario alla sezione dei manufatti e selezionane uno.",
+      "scanners": "Per tutto l'inventario, usa uno degli <scanners>scanner</scanners>.",
+      "shoot": "Fai uno screenshot di tutto il gioco, o almeno della scheda del manufatto. Su Windows, Alt + Stamp copia la finestra.",
+      "title": "Scansiona i manufatti dagli screenshot"
+    },
+    "start": "Scegli il set, poi inserisci le stat",
+    "thisOne": "Questo",
+    "titleNew": "Aggiungi un manufatto",
+    "updatedToast": "Manufatto aggiornato",
+    "wornBy": "Indossato da",
+    "screenshotAlt": "Screenshot da cui leggere i valori del manufatto",
+    "unreadable_one": "Impossibile leggere {{names}}. Vanno bene le immagini PNG e JPG.",
+    "unreadable_many": "Impossibile leggere {{count}} immagini ({{names}}). Vanno bene le immagini PNG e JPG.",
+    "unreadable_other": "Impossibile leggere {{count}} immagini ({{names}}). Vanno bene le immagini PNG e JPG.",
     "uploadExp": {
       "title": "Come caricare gli screenshot da analizzare",
       "alert": "NOTA: al momento la scansione funziona solo con manufatti in <strong>INGLESE</strong>.",
@@ -46,57 +75,35 @@
       "snippetAlt": "porzione dello schermo da catturare",
       "mainAlt": "schermata principale dopo l'importazione delle statistiche"
     },
-    "unactivated": "Non attivata",
     "added": "Manufatto aggiunto all'inventario. Inserisci il prossimo o chiudi l'editor.",
     "queue": "Screenshot in coda:",
-    "clearQueue": "Svuota la coda",
-    "addedToast": "Manufatto aggiunto",
-    "cleared": "Svuotato",
-    "discard": "Scartare questo manufatto?",
-    "discardAction": "Scarta",
-    "discardDetail": "Non è ancora nel tuo inventario.",
-    "inInventory": "Nel tuo inventario",
-    "queueClear": "Interrompi",
-    "scanHelp": {
-      "add": "Incollalo nell’editor con Ctrl + V, oppure carica il file. Con più file, ognuno riempie l’editor dopo che hai aggiunto quello prima.",
-      "check": "Confronta i valori prima di aggiungere il manufatto: la scansione può leggerne male uno.",
-      "pick": "Nel gioco, impostato in inglese, apri lo zaino sui manufatti e selezionane uno.",
-      "shoot": "Fai uno screenshot di tutto il gioco, o almeno della scheda del manufatto. Su Windows, Alt + Stamp copia la finestra.",
-      "title": "Scansiona i manufatti dagli screenshot"
-    },
-    "start": "Scegli il set, poi inserisci le statistiche",
-    "thisOne": "Questo",
-    "titleNew": "Aggiungi un manufatto",
-    "updatedToast": "Manufatto aggiornato",
-    "wornBy": "Indossato da",
-    "queue_one": "{{count}} screenshot da leggere",
-    "queue_other": "{{count}} screenshot da leggere"
+    "clearQueue": "Svuota la coda"
   },
   "slot": "Slot",
-  "setEffectNum": "Set da {{setNum}} pezzi",
+  "setEffectNum": "{{setNum}} pezzi",
   "slotName": {
     "flower": "Fiore della vita",
     "plume": "Piuma della morte",
     "sands": "Sabbie del tempo",
-    "goblet": "Calice di Eonotema",
-    "circlet": "Corona del logos"
+    "goblet": "Calice eonotemo",
+    "circlet": "Corona della ragione"
   },
   "info": {
-    "title": "Guida alla modifica e gestione dei manufatti",
-    "section1": "<0>Roll delle statistiche secondarie</0><1>Il <1>numero di roll</1> di una statistica secondaria è indicato a destra della statistica dal numero di barre. Inoltre, più aumentano i roll, più la statistica diventa luminosa. Ogni singola barra diventa anche più colorata man mano che il valore del roll aumenta:<3></3>.</1><2>Valore dei roll delle statistiche secondarie</2><3>Il valore dei roll (RV) di una statistica secondaria è la percentuale del valore attuale rispetto al valore più alto possibile per un 5<1></1>. Nell'immagine, il valore massimo di un roll di PS% è 5,8%. In RV: <3>5,3/5,8 ~ 90%.</3></3><4>Valore dei roll attuale e valore massimo dei roll</4><5>Quando un 5<1></1> ha 9 roll totali (4 base + 5 aggiuntivi), tutti con il valore più alto, si parla di un manufatto con RV del 900%. La maggior parte dei manufatti però non è così fortunata. L'<3>RV attuale</3> di un manufatto è la percentuale rispetto a quel manufatto dal valore massimo. L'<5>RV massimo</5> è l'RV più alto che un manufatto può raggiungere, se i roll rimanenti dei potenziamenti ottengono il valore più alto possibile.</5>",
+    "title": "Guida alla modifica e alla gestione dei manufatti",
+    "section1": "<0>Roll delle substat</0><1>Il <1>numero di roll</1> di una substat è mostrato alla sua destra, indicato dal numero di barre. Inoltre, più roll ci sono, più la substat è luminosa. In più, ogni barra diventa più colorata all'aumentare del valore di quel roll:<3></3>.</1><2>Valore dei roll di una substat</2><3>Il valore dei roll (RV) di una substat è il rapporto in percentuale tra il valore attuale e il valore più alto possibile da 5<1></1>. Nell'immagine, il valore massimo di un roll di PS% è 5.8%. In RV: <3>5.3/5.8 ~ 90%.</3></3><4>Valore dei roll attuale e massimo</4><5>Quando un manufatto da 5<1></1> ha 9 roll totali (4 di base + 5 aggiuntivi), ciascuno con il valore più alto, lo si definisce un manufatto da 900% RV. La maggior parte dei manufatti, però, non è così fortunata. Il <3>RV attuale</3> di un manufatto è una percentuale di quel manufatto dal valore massimo. Il <5>RV massimo</5> è il RV più alto che un manufatto può raggiungere, se i roll rimasti dei potenziamenti hanno il valore più alto possibile.</5>",
     "section2": "<0>Editor manufatti</0><1>Un editor di manufatti completo, che accetta qualsiasi manufatto da 3<1></1> a 5<3></3>. Quando inserisci una statistica secondaria, vengono calcolati i valori esatti dei roll. Verifica inoltre che il manufatto abbia il numero corretto di roll in base al livello, oltre a convalidare altri parametri.</1><2>Scansione degli screenshot</2><3>Non ti va di inserire i dati a mano? Puoi scansionare i manufatti dagli screenshot! Nell'editor manufatti, clicca sul pulsante <1>Mostrami come!</1> per saperne di più.</3><4>Scanner automatico di manufatti</4><5>Se giochi a Genshin su PC, puoi scaricare uno strumento che scansiona automaticamente tutti i tuoi manufatti e poi importare quei dati in <1></1> Impostazioni. <3>Clicca qui</3> per un elenco di scanner compatibili con GO.</5><6>Rilevamento di manufatti duplicati/potenziati</6><7>Sapevi che GO può rilevare se stai aggiungendo un manufatto <2>duplicato</2> già presente nel sistema? Può anche rilevare se il manufatto nell'editor è un <4>potenziamento</4> di uno esistente. Quando viene rilevato un duplicato/potenziamento, un'anteprima ti permette di confrontare i due manufatti (vedi immagine).</7>",
-    "section3": "<0>Inventario manufatti</0><1>Qui vengono mostrati tutti i manufatti che hai aggiunto a GO. I filtri ti permettono di affinare la visualizzazione dei tuoi manufatti. </1><2>Esempio: trovare manufatti da sacrificare</2><3>Usando il filtro dei manufatti e l'RV, puoi trovare rapidamente i manufatti da usare come materiale di potenziamento.</3><4>In questo esempio i filtri sono impostati così: </4><5><0><0>Livello limitato a 0-8.</0><1>Manufatti sbloccati nell'inventario.</1><2>PS fissi, DIF fissa e Ricarica di energia esclusi dal calcolo dell'RV.</2><3>Ordinamento per valore massimo dei roll crescente.</3></0></5><6>In questo modo l'inventario mostra i manufatti con l'RV più basso per le statistiche secondarie desiderate.</6>",
+    "section3": "<0>Inventario dei manufatti</0><1>Qui sono mostrati tutti i manufatti che hai aggiunto a Stellar Optimizer. I filtri ti permettono di affinare la vista dei tuoi manufatti. </1><2>Esempio: trovare i manufatti da sacrificare</2><3>Con i filtri e il RV dei manufatti puoi trovare rapidamente quelli da usare come materiale di potenziamento.</3><4>In questo esempio, i filtri sono impostati così: </4><5><0><0>Livello limitato a 0-8.</0><1>Manufatti sbloccati nell'inventario.</1><2>Contributo di PS fissi, DIF fissa e Ricarica di energia escluso dal calcolo del RV.</2><3>Ordine crescente per valore dei roll max.</3></0></5><6>In questo modo l'inventario mostra i manufatti con il RV più basso per le substat desiderate.</6>",
     "heading": "Guida ai manufatti",
     "showExample": "Mostra questi manufatti"
   },
   "artifactFilter": "Filtro manufatti",
   "efficiencyFilter": {
-    "title": "Statistiche secondarie da usare nel calcolo del valore dei roll"
+    "title": "Substat da usare nel calcolo del valore dei roll"
   },
   "filterLocation": {
     "location": "Personaggi",
     "inventory": "Inventario",
-    "currentlyEquipped": "Attualmente equipaggiati"
+    "currentlyEquipped": "Equipaggiato"
   },
   "button": {
     "unequipArtifact": "Rimuovi manufatto",
@@ -105,13 +112,13 @@
     "lockArtifacts": "Blocca manufatti",
     "unlockrtifacts": "Sblocca manufatti"
   },
-  "buttonHint": "Nota: i pulsanti rossi qui sopra si applicano solo ai <1>manufatti filtrati</1>",
+  "buttonHint": "Nota: i pulsanti rossi qui sopra valgono solo per i <1>manufatti filtrati</1>",
   "tipsOfTheDay": [
-    "L'RV massimo di un manufatto a 4 stelle è circa 540%.",
-    "L'RV massimo di un manufatto di solito diminuisce man mano che lo potenzi. È del tutto normale!",
-    "Le statistiche secondarie che contengono degli \"1\" sono le più difficili da scansionare negli screenshot.",
-    "Se tutti i roll (6) sono finiti in una sola statistica secondaria, sarà viola!",
-    "Clicca su \"Dettagli\" quando potenzi i manufatti nel gioco per scansionarli durante il potenziamento.",
+    "Il RV massimo di un manufatto a 4 stelle è circa 540%.",
+    "Il RV massimo di un manufatto di solito diminuisce man mano che lo potenzi. È del tutto normale!",
+    "Le substat con degli «1» sono le più difficili da leggere negli screenshot.",
+    "Se tutti i roll (6) finiscono in una sola substat, sarà viola!",
+    "Clicca su «Dettagli» quando potenzi i manufatti nel gioco, per scansionarli man mano.",
     "Ora puoi caricare più screenshot di manufatti da scansionare!"
   ],
   "sortMap": {
@@ -119,29 +126,32 @@
     "efficiency": "Valore dei roll attuale",
     "mefficiency": "Valore massimo dei roll"
   },
-  "mainStat": "Statistica principale",
-  "showingNum_one": "Visualizzato <1>{{count}}</1> manufatto su {{value}}",
-  "showingNum_other": "Visualizzati <1>{{count}}</1> manufatti su {{value}}",
-  "resetFilters": "Reimposta filtri",
+  "mainStat": "Stat principale",
+  "showingNum_one": "<1>{{count}}</1> su {{value}} manufatti",
+  "showingNum_other": "<1>{{count}}</1> su {{value}} manufatti",
+  "showingNum_many": "<1>{{count}}</1> su {{value}} manufatti",
+  "resetFilters": "Azzera filtri",
   "edit": "Modifica manufatto",
   "autocompleteLabels": {
     "sets": "Set di manufatti",
-    "mainStats": "Statistiche principali",
-    "substats": "Statistiche secondarie",
+    "mainStats": "Stat principali",
+    "substats": "Substat",
     "set": "Set di manufatti"
   },
-  "substat_one": "{{count}} statistica secondaria",
-  "substat_other": "{{count}} statistiche secondarie",
-  "sub_one": "{{count}} sec.",
-  "sub_other": "{{count}} sec.",
+  "substat_one": "{{count}} substat",
+  "substat_other": "{{count}} substat",
+  "substat_many": "{{count}} substat",
+  "sub_one": "{{count}} substat",
+  "sub_other": "{{count}} substat",
+  "sub_many": "{{count}} substat",
   "addNew": "Aggiungi nuovo manufatto",
   "showDup": "Mostra duplicati",
   "noDupAlert": "Non ci sono manufatti duplicati nel tuo inventario.",
   "cantDeleteLock": "Impossibile eliminare il manufatto perché è bloccato",
   "equippedArt": "Tutti i manufatti equipaggiati",
   "artInInv": "Tutti i manufatti non equipaggiati",
-  "locationsTooltip": "Disattiva \"Tutti i manufatti equipaggiati\" per filtrare per personaggio",
-  "noArtifacts": "Sembra che tu non abbia ancora aggiunto manufatti. Se vuoi, ci sono <1>scanner automatici</1> che possono velocizzare l'importazione!",
+  "locationsTooltip": "Disattiva «Equipaggiati» per filtrare per personaggi specifici",
+  "noArtifacts": "Sembra che tu non abbia ancora aggiunto manufatti. Se vuoi, ci sono degli <1>scanner automatici</1> che possono velocizzare l'importazione!",
   "subheadings": {
     "general": "Generale",
     "inventory": "Inventario",
@@ -149,20 +159,56 @@
   },
   "levelSliderTitle": "Livello",
   "rvSliderBtn": {
-    "maximum": "MRV",
+    "maximum": "RV max",
     "current": "RV"
   },
   "builds_one": "{{count}} build",
   "builds_other": "{{count}} build",
-  "artifactUsage": "Il manufatto è usato nelle seguenti build dei personaggi: ",
+  "builds_many": "{{count}} build",
+  "artifactUsage": "Il manufatto è usato nelle seguenti build dei personaggi:",
+  "header": {
+    "guide": "Guida",
+    "duplicates": "Mostra duplicati",
+    "add": "Aggiungi manufatto"
+  },
+  "filters": {
+    "title": "Filtri",
+    "active_one": "{{count}} attivo",
+    "active_other": "{{count}} attivi",
+    "active_many": "{{count}} attivi",
+    "groups": {
+      "artifact": "Manufatto",
+      "stats": "Stat"
+    },
+    "unequipped": "Non equipaggiati",
+    "equipped": "Equipaggiati",
+    "rvType": "Tipo di valore dei roll",
+    "rvCurrent": "Attuale",
+    "rvMax": "Max"
+  },
   "bulk": {
-    "delete": "Elimina i manufatti sbloccati",
-    "hint_one": "Si applica a {{count}} manufatto che corrisponde ai filtri.",
-    "hint_other": "Si applica ai {{count}} manufatti che corrispondono ai filtri.",
+    "title": "Azioni in blocco",
+    "hint_one": "Vale per il manufatto che corrisponde ai filtri.",
+    "hint_other": "Vale per i {{count}} manufatti che corrispondono ai filtri.",
+    "hint_many": "Vale per i {{count}} manufatti che corrispondono ai filtri.",
+    "unequip": "Rimuovi dai personaggi",
     "lock": "Blocca",
-    "title": "Azioni multiple",
-    "unequip": "Togli ai personaggi",
     "unlock": "Sblocca",
+    "delete": "Elimina manufatti sbloccati",
+    "deleteAction": "Elimina",
+    "deleteDetail": "Spariscono tutti quelli che corrispondono ai filtri, anche gli equipaggiati; restano i bloccati.",
+    "deleteTitle_one": "Eliminare {{count}} manufatto?",
+    "deleteTitle_other": "Eliminare {{count}} manufatti?",
+    "deleteTitle_many": "Eliminare {{count}} manufatti?",
+    "locked_one": "{{count}} manufatto bloccato",
+    "locked_other": "{{count}} manufatti bloccati",
+    "locked_many": "{{count}} manufatti bloccati",
+    "unequipped_one": "{{count}} manufatto rimosso",
+    "unequipped_other": "{{count}} manufatti rimossi",
+    "unequipped_many": "{{count}} manufatti rimossi",
+    "unlocked_one": "{{count}} manufatto sbloccato",
+    "unlocked_other": "{{count}} manufatti sbloccati",
+    "unlocked_many": "{{count}} manufatti sbloccati",
     "confirmUnequip_one": "Vuoi davvero togliere {{count}} manufatto equipaggiato a un personaggio?",
     "confirmUnequip_other": "Vuoi davvero togliere {{count}} manufatti equipaggiati ai personaggi?",
     "confirmLock_one": "Vuoi davvero bloccare {{count}} manufatto?",
@@ -170,54 +216,25 @@
     "confirmUnlock_one": "Vuoi davvero sbloccare {{count}} manufatto?",
     "confirmUnlock_other": "Vuoi davvero sbloccare {{count}} manufatti?",
     "confirmDelete_one": "Vuoi davvero eliminare {{count}} manufatto?",
-    "confirmDelete_other": "Vuoi davvero eliminare {{count}} manufatti?",
-    "deleteAction": "Elimina",
-    "deleteDetail": "Vengono eliminati tutti quelli che corrispondono ai filtri, anche gli equipaggiati; quelli bloccati restano.",
-    "deleteTitle_one": "Eliminare {{count}} manufatto?",
-    "deleteTitle_other": "Eliminare {{count}} manufatti?",
-    "locked_one": "{{count}} manufatto bloccato",
-    "locked_other": "{{count}} manufatti bloccati",
-    "unequipped_one": "{{count}} manufatto rimosso",
-    "unequipped_other": "{{count}} manufatti rimossi",
-    "unlocked_one": "{{count}} manufatto sbloccato",
-    "unlocked_other": "{{count}} manufatti sbloccati"
-  },
-  "chooseArtifact": "Scegli un manufatto",
-  "filters": {
-    "active_one": "{{count}} attivo",
-    "active_other": "{{count}} attivi",
-    "equipped": "Equipaggiati",
-    "groups": {
-      "artifact": "Manufatto",
-      "stats": "Statistiche"
-    },
-    "rvCurrent": "Attuale",
-    "rvMax": "Massimo",
-    "rvType": "Tipo di RV",
-    "title": "Filtri",
-    "unequipped": "Non equipaggiati"
-  },
-  "header": {
-    "add": "Aggiungi manufatto",
-    "duplicates": "Mostra i duplicati",
-    "guide": "Guida"
-  },
-  "pieceImage": "Immagine del manufatto",
-  "setOrder": {
-    "label": "Ordina i set",
-    "name": "A–Z",
-    "release": "Più recenti prima"
-  },
-  "card": {
-    "allSubstats": "Tutte le statistiche secondarie",
-    "rollValue": "RV"
+    "confirmDelete_other": "Vuoi davvero eliminare {{count}} manufatti?"
   },
   "delete": "Elimina",
+  "card": {
+    "allSubstats": "Tutte le substat",
+    "rollValue": "RV"
+  },
   "empty": {
     "add": "Aggiungi a mano",
-    "noMatches": "Nessun manufatto corrispondente",
+    "noMatches": "Nessun manufatto corrisponde",
     "title": "Ancora nessun manufatto",
     "upload": "Carica un file"
   },
-  "setSearch": "Cerca set di manufatti"
+  "setOrder": {
+    "label": "Ordina i set",
+    "name": "A–Z",
+    "release": "Prima i più recenti"
+  },
+  "setSearch": "Cerca set di manufatti",
+  "chooseArtifact": "Scegli un manufatto",
+  "pieceImage": "Immagine del manufatto"
 }

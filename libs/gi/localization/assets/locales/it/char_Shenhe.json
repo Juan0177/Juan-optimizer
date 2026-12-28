@@ -1,11 +1,11 @@
 {
-  "quill": "Aculeo di ghiaccio attivo",
+  "quill": "Aculeo di ghiaccio è attivo",
   "c4": "Mantra Gelocielo consumati",
-  "pressQuota": "Quota attivazioni pressione",
-  "holdQuota": "Quota attivazioni pressione prolungata",
-  "pressDuration": "Durata pressione",
-  "holdDuration": "Durata pressione prolungata",
+  "pressQuota": "Quota attivazioni con pressione",
+  "holdQuota": "Quota attivazioni con pressione prolungata",
+  "pressDuration": "Durata con pressione",
+  "holdDuration": "Durata con pressione prolungata",
   "enlightened": {
-    "quillHydro": "Anche i <hydro>DAN da Hydro</hydro> dei membri Illuminati attivano l'<strong>Aculeo di ghiaccio</strong> (e ne usano le cariche)"
+    "quillHydro": "Anche i <hydro>DAN da Hydro</hydro> dei membri Illuminati attivano <strong>Aculeo di ghiaccio</strong> (e ne consumano la quota)"
   }
 }

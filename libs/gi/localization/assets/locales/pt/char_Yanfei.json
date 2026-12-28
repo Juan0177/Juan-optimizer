@@ -22,12 +22,18 @@
     "sealsConsumed": "Insígnias consumidas pelo Ataque Carregado"
   },
   "passive2": {
-    "key": "Dano do Olho de Xiezhi"
+    "key": "Dano do Olho de Xiezhi",
+    "probabilisticSuffix": "(com a Taxa Crítica incluída)"
   },
   "c1": {
     "sealChargedStam_": "Redução do Consumo de Stamina pelo Ataque Carregado"
   },
   "c6": {
     "maxSealInc": "Aumento do número máximo de Insígnias de Chamas"
+  },
+  "enlightened": {
+    "chargedMult": "Dano de Ataque Carregado (em relação ao original)",
+    "sealedVerdict": "<strong>Veredito Carimbado</strong> (máximo de Insígnias de Chamas atingido)",
+    "c6CritRatePerSeal": "Taxa Crítica do Ataque Carregado por Insígnia de Chamas consumida"
   }
 }

@@ -1,20 +1,76 @@
 {
-  "edit": "Điều chỉnh Vũ khí",
+  "showingNum_other": "Đang hiện <1>{{count}}</1>/{{value}} vũ khí",
+  "edit": "Sửa vũ khí",
   "weaponName": "Tên vũ khí",
-  "removeWeapon": "Xác nhận xóa {{value}}?",
+  "removeWeapon": "Bạn có chắc muốn xóa {{value}}?",
   "addWeapon": "Thêm vũ khí mới",
-  "showingNum_other": "Đang hiện <1>{{count}}</1> trên tổng số {{value}} Vũ Khí",
-  "cantDeleteLock": "Không thể xóa vũ khí do đã bị khóa",
+  "cantDeleteLock": "Không thể xóa vũ khí vì nó đang bị khóa",
   "button": {
-    "deleteWeapons": "Xóa Vũ Khí",
-    "lockWeapons": "Khóa Vũ Khí",
-    "unlockWeapons": "Mở Khóa Vũ Khí"
+    "deleteWeapons": "Xóa vũ khí",
+    "lockWeapons": "Khóa vũ khí",
+    "unlockWeapons": "Mở khóa vũ khí"
   },
-  "buttonHint": "Lưu ý: các nút đỏ phía trên chỉ áp dụng cho các <1>vũ khí đã lọc</1>",
-  "equippedWeapon": "Tất Cả Vũ Khí Đã Trang Bị",
-  "weaponInInv": "Tất Cả Vũ Khí Chưa Trang Bị",
+  "buttonHint": "Lưu ý: các nút đỏ ở trên chỉ áp dụng cho <1>vũ khí đã lọc</1>",
+  "equippedWeapon": "Mọi vũ khí đang trang bị",
+  "weaponInInv": "Mọi vũ khí chưa trang bị",
+  "locationsTooltip": "Tắt \"Đang trang bị\" để lọc theo nhân vật cụ thể",
   "subheadings": {
-    "general": "Tổng Quan",
+    "general": "Chung",
     "inventory": "Túi"
+  },
+  "refinement": "Tinh Luyện <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "Kiếm Đơn",
+    "claymore": "Trọng Kiếm",
+    "polearm": "Vũ Khí Cán Dài",
+    "bow": "Cung",
+    "catalyst": "Pháp Khí"
+  },
+  "header": {
+    "add": "Thêm vũ khí"
+  },
+  "empty": {
+    "title": "Chưa có vũ khí",
+    "description": "Nhập nhân vật cùng vũ khí họ đang mang từ Enka, tải lên tệp quét hoặc tệp sao lưu trong Cài đặt, hoặc tự thêm vũ khí.",
+    "upload": "Tải tệp lên",
+    "add": "Tự thêm",
+    "noMatches": "Không có vũ khí phù hợp",
+    "noMatchesDesc": "Hãy thử tên khác hoặc xóa bộ lọc.",
+    "clear": "Xóa bộ lọc"
+  },
+  "filters": {
+    "title": "Bộ lọc",
+    "active_other": "{{count}} đang bật",
+    "groups": {
+      "weapon": "Vũ khí"
+    },
+    "unequipped": "Chưa trang bị",
+    "equipped": "Đang trang bị"
+  },
+  "bulk": {
+    "title": "Thao tác hàng loạt",
+    "hint_other": "Áp dụng cho {{count}} vũ khí khớp bộ lọc của bạn.",
+    "lock": "Khóa",
+    "unlock": "Mở khóa",
+    "levelMax": "Lên cấp 90 (1★–2★ lên 70)",
+    "delete": "Xóa vũ khí không khóa, chưa trang bị",
+    "deleteAction": "Xóa",
+    "deleteDetail": "Mọi vũ khí khớp bộ lọc sẽ bị xóa, trừ những cái đã khóa và đang trang bị.",
+    "deleteTitle_other": "Xóa {{count}} vũ khí?",
+    "levelled_other": "{{count}} vũ khí ở cấp tối đa",
+    "locked_other": "Đã khóa {{count}} vũ khí",
+    "unlocked_other": "Đã mở khóa {{count}} vũ khí"
+  },
+  "delete": "Xóa",
+  "cantDeleteUsed": "Không thể xóa vũ khí có người đang mang",
+  "editor": {
+    "changeKey": "Đổi thành vũ khí khác",
+    "refinement": "Tinh Luyện"
+  },
+  "picker": {
+    "title": "Chọn vũ khí"
+  },
+  "toolbar": {
+    "search": "Tìm vũ khí"
   }
 }

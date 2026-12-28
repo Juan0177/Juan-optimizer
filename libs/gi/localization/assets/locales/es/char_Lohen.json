@@ -1,0 +1,10 @@
+{
+  "willConsumed": "<strong>Ansia de victoria</strong> consumida",
+  "a4Cond": "Después de que un miembro cercano del equipo cause una <cryo>reacción Cryo</cryo> en modo de <strong>maestro estratega</strong>",
+  "a0Cond": "Bajo el efecto de vehemencia",
+  "lockBuffCond": "<strong>Ansia de victoria</strong> al 50% o más tras usar la Habilidad Elemental especial o la Habilidad Definitiva",
+  "c1Text": "Aumento del límite de <strong>ansia de victoria</strong>",
+  "c2Cond": "Filo rompemaldad activado",
+  "etch_critDMG_": "Daño CRIT de Grabado hasta la médula",
+  "c6Cond": "Modo de <strong>maestro estratega</strong> activo al usar la Habilidad Definitiva"
+}

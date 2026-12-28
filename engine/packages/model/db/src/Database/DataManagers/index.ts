@@ -11,19 +11,16 @@ export type {
 } from './BuildTcDataManager'
 export {
   buildTcKind,
-  buildTcPieces,
   buildTcOrigins,
+  buildTcPieces,
   directStatKeys,
   directStatsSchema,
 } from './BuildTcDataManager'
 export { restorePreviousBuild } from './teamLoadouts'
 
+import type { BonusStats } from './bonusStats'
 import type { ICachedCharacter } from './CharacterDataManager'
-import type {
-  BonusStats,
-  CustomMultiTarget,
-  CustomTarget,
-} from './CustomMultiTarget'
+import type { CustomMultiTarget, CustomTarget } from './CustomMultiTarget'
 import {
   initCustomMultiTarget,
   initCustomTarget,

@@ -34,7 +34,6 @@ import {
   startTeamOptWorker,
   TeamOptCancelled,
   TeamOptRequirementsUnmet,
-  TeamOptWorkerUnavailable,
   teamOptResultGear,
   teamOptRunGear,
   teamOptUIData,
@@ -69,7 +68,7 @@ import { handSetCadences } from './draftEnergy'
 import { kqmExactDps, kqmResultDps } from './kqmDps'
 import { teamRotationEnergyAsync } from './rotationReplay'
 import type { RunFailure } from './runFailure'
-import { runFailureOf } from './runFailure'
+import { needsWorker, runFailureOf } from './runFailure'
 import { initStatus } from './useTeamOptRun'
 import { yieldToPage } from './yieldToPage'
 
@@ -796,8 +795,7 @@ export async function teamRotationRun({
       }
       await worker.done
     } catch (error) {
-      if (!(error instanceof TeamOptWorkerUnavailable) || isCancelled())
-        throw error
+      needsWorker(error, isCancelled())
       stopWorker = undefined
       await runTeamOpt(
         database,

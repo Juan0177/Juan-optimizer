@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "Dalam efek <strong>Lunar Brilliance</strong>",
+  "c2lunarchargedCond": "<strong>Gravity Interference</strong> memicu Lunar-Charged",
+  "c2lunarbloomCond": "<strong>Gravity Interference</strong> memicu Lunar-Bloom",
+  "c2lunarcrystallizeCond": "<strong>Gravity Interference</strong> memicu Lunar-Crystallize",
+  "c4Cond": "Buff Gravity Interference aktif",
+  "c6lunarchargedCond": "Setelah anggota party memicu reaksi <lunarcharged>Lunar-Charged</lunarcharged> di dalam <strong>Lunar Domain</strong>",
+  "c6lunarbloomCond": "Setelah anggota party memicu reaksi <lunarbloom>Lunar-Bloom</lunarbloom> di dalam <strong>Lunar Domain</strong>",
+  "c6lunarcrystallizeCond": "Setelah anggota party memicu reaksi <lunarcrystallize>Lunar-Crystallize</lunarcrystallize> di dalam <strong>Lunar Domain</strong>"
+}

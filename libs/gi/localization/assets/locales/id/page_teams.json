@@ -1,0 +1,58 @@
+{
+  "empty": {
+    "title": "Belum ada tim",
+    "description": "Satu tim menampung hingga empat karakter, sehingga buff, resonansi, dan reaksi mereka masuk ke setiap angka damage. Buat tim, atau impor tim yang dibagikan kepadamu.",
+    "create": "Buat tim",
+    "import": "Impor tim",
+    "noMatches": "Tidak ada tim yang cocok"
+  },
+  "header": {
+    "create": "Buat tim",
+    "import": "Impor tim"
+  },
+  "toolbar": {
+    "search": "Cari tim",
+    "group": "Kelompokkan menurut DPS di medan",
+    "list": "Satu tim per baris",
+    "members": "Karakter di tim",
+    "showVersionsTip": "Varian tersembunyi di sini secara bawaan; aktifkan untuk menyertakannya, atau tampilkan satu per satu dari varian timnya.",
+    "versions_other": "Varian ({{count}})"
+  },
+  "card": {
+    "addMember": "Tambah anggota",
+    "rename": "Ganti nama",
+    "openMember": "Buka {{name}} di {{team}}",
+    "level": "Lv. {{level}}",
+    "levelLabel": "Level",
+    "talents": "Talenta",
+    "loadout": "Loadout",
+    "build": "Build",
+    "teamOptDps": "Hasil terakhir Optimasi tim",
+    "kqmDps": "Proses terakhir Theorycraft KQM",
+    "currentDps": "Saat ini {{dps}}",
+    "currentDpsTip": "DPS dengan build tim saat ini",
+    "currentDpsWorking": "Saat ini …",
+    "noRotation": "Tanpa rotasi",
+    "noRotationTip": "Tulis rotasinya di Optimasi tim untuk melihat DPS-nya",
+    "cost": "Biaya {{cost}}",
+    "costTip": "Salinan 5★ terbatas: 1 untuk tiap karakter atau senjata, dan 1 lagi untuk tiap konstelasi atau refinement di atas yang pertama",
+    "move": "Pindahkan {{name}}",
+    "moveTip": "Seret untuk memindahkan, atau tekan tombol panah",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}} sekarang {{members}}",
+    "moveMember": "Seret untuk memindahkan di tim",
+    "onSaved": "Pada build tersimpan",
+    "optimize": "Optimasi",
+    "teamOptimize": "Optimasi tim",
+    "versionBadge": "Varian",
+    "versionOf": "Varian dari {{name}}",
+    "versionsCount_other": "{{count}} varian di Theorycraft KQM",
+    "loadoutOf": "Loadout {{name}}"
+  },
+  "order": {
+    "moved": "{{name}} sekarang {{place}} dari {{total}}",
+    "noMembers": "Belum ada anggota",
+    "groupCount_other": "{{count}} tim"
+  }
+}

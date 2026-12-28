@@ -93,6 +93,33 @@
       "18": "<br/>",
       "19": "<i>A true master of stone may carve jade and shape gold.</i>"
     },
+    "upgradedDescription": {
+      "0": "Every mountain, rock and inch of land is filled with the power of Geo, but those who can wield such powers freely are few and far between.",
+      "1": "<br/>",
+      "2": "<strong>Press</strong>",
+      "3": "Commands the power of earth to create a Stone Stele.",
+      "4": "<br/>",
+      "5": "<strong>Hold</strong>",
+      "6": "Causes nearby Geo energy to explode, causing the following effects:",
+      "7": [
+        "Creates a Stone Stele.",
+        "Creates a shield of jade. The shield's DMG Absorption scales based on Zhongli's Max HP.",
+        "Deals <geo>AoE Geo DMG</geo>.",
+        "If there are nearby targets with the <geo>Geo element</geo>, it will drain a large amount of <geo>Geo element</geo> from a maximum of 2 such targets. This effect does not cause DMG."
+      ],
+      "8": "<br/>",
+      "9": "<strong>Stone Stele</strong>",
+      "10": "When created, deals <geo>AoE Geo DMG</geo>.",
+      "11": "Additionally, it will intermittently resonate with other nearby <geo>Geo constructs</geo>, dealing <geo>Geo DMG</geo> to nearby opponents.",
+      "12": "The Stone Stele is considered a <geo>Geo construct</geo> that can both be climbed and used to block attacks.",
+      "13": "Only one Stele created by Zhongli himself may initially exist at any one time.",
+      "14": "<br/>",
+      "15": "<strong>Jade Shield</strong>",
+      "16": "Possesses 150% DMG Absorption against all Elemental and Physical DMG.",
+      "17": "Characters protected by the Jade Shield will decrease the Elemental RES and Physical RES of opponents in a small AoE by 20%. This effect cannot be stacked.",
+      "18": "<br/>",
+      "19": "<i>A true master of stone may carve jade and shape gold.</i>"
+    },
     "skillParams": {
       "0": "Stone Stele/Resonance DMG",
       "1": "Press CD",
@@ -223,19 +250,21 @@
   "lockedPassive": {
     "name": "Enlightenment: Empyrean",
     "description": {
-      "0": "Zhongli will simultaneously count as a <strong>Radiant Yang</strong> and <strong>Profound Yin</strong> character after completing <strong>\"Annals of Enlightenment: Overcoming Oneself.\"</strong>",
+      "0": "Zhongli will simultaneously count as a <strong>Radiant Yang</strong> and <strong>Profound Yin</strong> character after completing <strong>Annals of Enlightenment: Overcoming Oneself.</strong>",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: All <strong>Stone Steles</strong> created by Zhongli are enhanced:",
-      "3": [
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>:",
+      "3": "When there are 1/2/3 Liyue characters in the party besides Zhongli, increases the DMG dealt by <strong>Planet Befall</strong> by an amount equal to 49%/59%/69% of Zhongli's Max HP, respectively. Additionally, when Planet Befall lands, a <strong>Stone Stele</strong> will be created at the point of impact.",
+      "4": "All <strong>Stone Steles</strong> created by Zhongli are enhanced:",
+      "5": [
         " When a Stone Stele is destroyed by an opponent, a Stone Stele: Outcrop will be created at that location."
       ],
-      "4": "A <strong>Stone Stele: Outcrop</strong> is not considered a <geo>Geo Construct</geo>, and additionally, it has the following specialties in common with Stone Steles:",
-      "5": [
-        " Active characters near to a Stone Stele will gain the <strong>Lithic Unity</strong> effect.",
-        " When the Stone Stele resonates, characters affected by <strong>Lithic Unity</strong> will trigger a special <strong>Empyrean Resonance</strong> once, dealing 25.9% of Zhongli's Max HP to nearby opponents as <geo>AoE Geo DMG</geo>. This effect can trigger once every 1.8s. When <strong>Empyrean Resonance</strong>'s attacks hit an opponent, it will also decrease said opponent's All Elemental and Physical RES by 0.25% for every 1,000 points of Zhongli's Max HP (Max 10%) for 6s."
+      "6": "A <strong>Stone Stele: Outcrop</strong> is not considered a <geo>Geo Construct</geo>. Other than that, it shares the same traits as Stone Steles.",
+      "7": [
+        " Active characters near a Stone Stele will gain the <strong>Lithic Unity</strong> effect.",
+        " When a Stone Stele resonates, characters affected by <strong>Lithic Unity</strong> will trigger a special <strong>Empyrean Resonance</strong> once, dealing 25.9% of Zhongli's Max HP to nearby opponents as <geo>AoE Geo DMG</geo>. This effect can trigger once every 1.8s. When <strong>Empyrean Resonance</strong>'s attacks hit an opponent, it will also decrease said opponent's All Elemental and Physical RES by 0.5% for every 1,000 points of Zhongli's Max HP (Max 17.5%) for 6s."
       ],
-      "6": "<br/>",
-      "7": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Shield Strength of characters affected by <strong>Lithic Unity</strong> is increased by 25%."
+      "8": "<br/>",
+      "9": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: The Max HP of Zhongli and all other Enlightened characters in the party is increased by 25%."
     }
   },
   "constellation1": {
@@ -244,8 +273,8 @@
       "0": "Increases the maximum number of Stone Steles created by <strong>Dominus Lapidis</strong> that may exist simultaneously to 2."
     },
     "upgradedDescription": {
-      "0": "Up to 2 Stone Steles created by <strong>Dominus Lapidis</strong> can exist simultaneously. Increases the number of Elemental Skill charges by 1.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When characters affected by <strong>Lithic Unity</strong> are being affected by 2 <strong>Stone Steles</strong>, <strong>Empyrean Resonance</strong> deals 130% of its original DMG."
+      "0": "Up to 2 Stone Steles created by the Elemental Skill <strong>Dominus Lapidis</strong> can exist simultaneously.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When <strong>Lithic Unity</strong> is active on a character and they are affected by 2 or more <strong>Stone Steles</strong>, <strong>Empyrean Resonance</strong> deals 139% of its original DMG."
     }
   },
   "constellation2": {
@@ -255,7 +284,7 @@
     },
     "upgradedDescription": {
       "0": "When <strong>Planet Befall</strong> lands, it will grant nearby active characters a Jade Shield.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Characters protected by Jade Shields deal 50% increased DMG to opponents."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When <strong>Planet Befall</strong> lands, one additional <strong>Stone Stele</strong> will be created. While the <strong>Lithic Unity</strong> effect is active, Zhongli and characters affected by <strong>Lithic Unity</strong> deal 50% increased DMG to opponents."
     }
   },
   "constellation3": {
@@ -289,9 +318,10 @@
       "1": "A single instance of regeneration cannot exceed 8% of that character's Max HP."
     },
     "upgradedDescription": {
-      "0": "When Jade Shields take DMG, it will heal the active character for 40% of the DMG done.",
+      "0": "When a Jade Shield takes DMG, it will heal the active character for 40% of the DMG done.",
       "1": "A single instance of healing cannot restore more than 8% of the character's Max HP.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When a Stone Stele resonates, characters affected by <strong>Lithic Unity</strong> will gain <strong></strong> the <strong>Splendorous Heavens</strong> effect: The next time you hit an opponent, this effect will be consumed to summon a plummeting stone spear that deals 59% of Zhongli's HP as <strong>AoE Geo DMG</strong>. This can be triggered once every 3.8s."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: The effect of the Constellation <strong>\"Stone, the Cradle of Jade\"</strong> is enhanced: While the <strong>Lithic Unity</strong> effect is active, Zhongli and characters affected by <strong>Lithic Unity</strong> deal 50% increased DMG to opponents and gain 80% CRIT DMG.",
+      "3": "When a Stone Stele resonates, characters affected by <strong>Lithic Unity</strong> will gain the <strong>Splendorous Heavens</strong> effect: The next time they hit an opponent, this effect will be consumed to summon a stone spear that crashes down and deals 59% of Zhongli's HP as <strong>AoE Geo DMG</strong>. This effect can be gained once every 3.8s."
     }
   }
 }

@@ -1,9 +1,9 @@
 {
-  "p1": "Lame de vent DMG",
-  "c6": "L'ennemi a été touché par <strong>Gust Surge</strong>.",
-  "c4": "Réduction de DMG lors de l'incantation",
-  "initialEleDmg": "Absorption initiale de la coupe DMG",
-  "maxEleDmg": "Absorption maximale de coupe DMG",
-  "stormEleDmg": "Absorption de la tempête initiale DMG",
-  "stormEleMaxDmg": "Max Storm Absorption DMG"
+  "p1": "DGT de lame de vent",
+  "c4": "Réduction des DGT pendant l’utilisation",
+  "c6": "Ennemi touché par <strong>Rafale de vent</strong>",
+  "initialEleDmg": "DGT initiaux d’absorption de coupe",
+  "maxEleDmg": "DGT max d’absorption de coupe",
+  "stormEleDmg": "DGT initiaux d’absorption d’explosion",
+  "stormEleMaxDmg": "DGT max d’absorption d’explosion"
 }

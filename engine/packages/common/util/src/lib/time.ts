@@ -5,6 +5,14 @@ export const MINUTE_MS = 60 * SECOND_MS
 export const HOUR_MS = 60 * MINUTE_MS
 export const DAY_MS = 24 * HOUR_MS
 
+/** A moment in local time, as file names have it: 2026-12-28_14-46-10 */
+export const fileTime = (date = new Date()) =>
+  new Date(date.getTime() - date.getTimezoneOffset() * MINUTE_MS)
+    .toISOString()
+    .slice(0, 19)
+    .replace('T', '_')
+    .replaceAll(':', '-')
+
 export function msToUnits(ms: number) {
   const milliseconds = ms % 1000
   const seconds = Math.floor((ms / 1000) % 60)

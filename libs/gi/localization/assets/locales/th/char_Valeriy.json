@@ -1,0 +1,6 @@
+{
+  "directiveCond": "Offensive Directive (หลัง Direct-Fire Mortar: Point-Blank Bombardment)",
+  "momentumCond": "Impact Momentum ที่ Direct-Fire Mortar ใช้ไป",
+  "c2ExcessCond": "Impact Momentum ส่วนเกิน 20 หน่วยเปลี่ยนเป็นโล่",
+  "c6Cond": "ศัตรูถูก Direct-Fire Mortar หรือกระสุนลูกปรายใหญ่อสนีโจมตี"
+}

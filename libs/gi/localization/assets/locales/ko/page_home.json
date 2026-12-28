@@ -1,49 +1,94 @@
 {
-  "intro": "<strong>월등한</strong> <3><i>원신</i></3> 계산기 Juan-optimizer에 당신의 성유물/무기/캐릭터를 저장하시면, 당신이 가지고 있고 당신이 사용하는 것들로 최고의 구성을 만드는데 도움이 될것입니다.",
+  "intro": "<strong>궁극의</strong> <3><i>원신</i></3> 계산기 Juan-optimizer는 성유물/무기/캐릭터 보관함을 관리하고, 보유한 것과 플레이 방식에 맞는 최고의 빌드를 만들도록 도와줍니다.",
   "quickLinksCard": {
-    "title": "링크들",
+    "title": "바로가기",
     "buttons": {
       "tyGuide": {
-        "title": "유투브 설명 동영상 리스트",
-        "tooltip": "Juan-optimizer의 사용법을 알아봅시다"
+        "title": "YouTube 가이드 재생목록",
+        "tooltip": "최적화 사용법 배우기"
       },
       "scanners": {
         "title": "자동 스캐너",
-        "tooltip": "게임내 성유물을 자동으로 읽어주는 스캐너들입니다"
+        "tooltip": "게임에서 성유물을 자동으로 스캔하는 외부 프로그램"
       },
       "kqm": {
-        "title": "KeqingMains",
-        "tooltip": "이론을 연구하고 가이드를 제공하는 커뮤니티"
+        "title": "Keqing Mains",
+        "tooltip": "이론 연구 및 가이드 커뮤니티"
       },
       "devDiscord": {
-        "title": "Genshin Dev 디스코드",
-        "tooltip": "원신과 관련된 개발을 하는 사람들의 커뮤니티"
+        "title": "Genshin Dev Discord",
+        "tooltip": "원신 도구 개발자 커뮤니티"
       },
       "good": {
-        "title": "GOOD 설명문서",
-        "tooltip": "Genshin Open Object Descriptor 설명문서"
+        "title": "GOOD 문서",
+        "tooltip": "Genshin Open Object Descriptor 문서"
       },
       "patchNotes": {
-        "title": "Juan-optimizer 패치 노트",
-        "tooltip": "Juan-optimizer의 패치 노트가 모여 있습니다"
+        "title": "패치 노트",
+        "tooltip": "모든 패치 노트"
       }
     }
   },
   "inventoryCard": {
-    "title": "Juan-optimizer 보관함"
+    "title": "내 보관함",
+    "loadouts_other": "캐릭터 구성 {{count}}개",
+    "versions_other": "+ 변형 {{count}}개",
+    "recentTeams": "최근 팀",
+    "allTeams": "모든 팀"
   },
   "vidGuideCard": {
     "title": "가이드 동영상"
   },
   "teamCard": {
-    "title": "팀원 소개",
+    "title": "팀 소개",
     "jobTitle": {
-      "leadDev": "개발팀장",
+      "leadDev": "수석 개발자",
       "dev": "개발자",
-      "mod": "모더레이터",
       "admin": "관리자",
+      "mod": "모더레이터",
       "translator": "번역 관리자",
-      "TC": "이론 연구가"
+      "TC": "이론 연구 담당"
     }
+  },
+  "gettingStarted": {
+    "title": "첫 빌드 만들기",
+    "subtitle": "빈 보관함에서 최적화된 팀까지 네 단계입니다. 모든 것은 이 브라우저에 저장됩니다.",
+    "hide": "숨기기",
+    "done": "완료",
+    "steps": {
+      "characters": {
+        "title": "캐릭터 추가",
+        "description": "UID로 게임 내 캐릭터 진열장에서 착용 중인 무기, 성유물과 함께 가져오세요. 또는 직접 고르세요.",
+        "action": "직접 추가",
+        "enka": "Enka에서 가져오기"
+      },
+      "artifacts": {
+        "title": "성유물과 무기 가져오기",
+        "description": "성유물 스캐너의 GOOD 파일을 가져오거나, 성유물 페이지에서 직접 추가하세요.",
+        "action": "파일 가져오기",
+        "scanners": "스캐너 찾기"
+      },
+      "team": {
+        "title": "팀 만들기",
+        "description": "캐릭터를 4명까지 묶어 팀 버프, 공명, 반응이 계산되게 하세요.",
+        "action": "팀 만들기"
+      },
+      "optimize": {
+        "title": "빌드 최적화",
+        "description": "높이고 싶은 피해 수치를 고르면 최적화가 내 성유물을 검색합니다.",
+        "action": "최적화 열기"
+      }
+    }
+  },
+  "hero": {
+    "title": "보유한 것으로 빌드 계획",
+    "addCharacters": "캐릭터 추가",
+    "createTeam": "팀 만들기",
+    "openTeams": "내 팀 열기",
+    "importData": "데이터 가져오기",
+    "openTeam": "팀 열기"
+  },
+  "recent": {
+    "edited": "{{ago}} 편집됨"
   }
 }

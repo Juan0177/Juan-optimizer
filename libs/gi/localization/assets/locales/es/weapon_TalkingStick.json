@@ -1,0 +1,6 @@
+{
+  "condName": {
+    "atk_": "Personaje afectado por <pyro>Pyro</pyro>",
+    "dmg_": "Personaje afectado por <hydro>Hydro</hydro>, <cryo>Cryo</cryo> o <electro>Electro</electro>"
+  }
+}

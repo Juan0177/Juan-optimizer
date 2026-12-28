@@ -1,0 +1,572 @@
+{
+  "boss": {
+    "1001061": "Su Tulpası: Çalkantılı Burgaç",
+    "1001062": "Lav Ejderhası Heykeli: Kavurucu Alev",
+    "1001063": "Gizli Kaynak Canavar Makinası: Yönetim Cihazı - Yıkıcı Zırh Takımı",
+    "1002061": "Karanlık Çıbanı: Boşluk Gölgesi Dönüşümü",
+    "1002062": "Savaş Uzmanı Çadır Kaplumbağası: Yıldırım Zırhı",
+    "1002063": "Savaş Uzmanı Pipilpan İdolü: Binbir Aldatmaca",
+    "1003061": "Sonsuz Felaket Ejderi: Yıkım Düzeni",
+    "1003062": "Savaşta Yaralanmış Kaya Yengeci: Bir Milyon Patlama",
+    "1003063": "Savaş Uzmanı Ateş Kılıçlı Baskıncı: Çaresiz Umut",
+    "1004061": "Donuk Gecenin Efendisi: Nefret ve Öfke",
+    "1004062": "Savaş Uzmanı Işık Muhafızı: Yas Yankıları",
+    "1004063": "Kıdemli Buz Ajanı: Kana Bulanmış Kılıç",
+    "1005061": "Günahkar Arındıran: Yankılanan Hiddet",
+    "1005062": "Savaş Uzmanı Iktomizor: Buz Gibi Kararlılık",
+    "1005063": "Deneysel Alan Oluşturucu: Ekstrem Potansiyel",
+    "1006061": "Gizli Derinliklerin Lordu: Kabus Fısıldayan - Yıkımın Kıyısında",
+    "1006063": "Ateş ve Demir İmparatoru: Emrolunmuş Fetih",
+    "1007061": "Savaş Uzmanı Heksadekatonik Mandragora: Fırtına Sarmaşığı",
+    "1007062": "Demir Yumruk Ördek: Zırhlı Cephanelik",
+    "1008061": "Parıltılı Ay Gekosu: Dolaşık Dişler",
+    "1009061": "Savaş Uzmanı Buzul Kurdu: Buzul Ruhu",
+    "1009063": "Gözü Açık Olan: Ezici Küçümseme",
+    "1010061": "Öncünün Gizli Kaynak Ağ Gözetim Matrisinin Gölgesi: Sürünün İradesi",
+    "1010063": "Gizli Kaynak Canavar Makinası: Yapılandırma Cihazı - Lizis Makası",
+    "1011061": "Kimerik Kanatlı Aslan: Ezici Güç",
+    "1011062": "Kıdemli Rüzgar Ajanı: Tehlikeli Kılıç",
+    "1012061": "Savaş Uzmanı Domovoy Heykeltıraş: Fırtına Yontusu",
+    "1012063": "Sürüklenen Karların Muhafız Kılıcı: Sonsuz Yankı",
+    "1013061": "Dalgabüken: Fırtınadiş",
+    "1014061": "Kimerik Kabukören: Değişmez Kitin",
+    "1015061": "Primo Geovishap: Flashing Thunderscales",
+    "1015062": "Immortal Construct: Petrified Delusion"
+  },
+  "lore": {
+    "1001061": "Su damlalarının birleşmesiyle oluşan insan biçimli bir canavar.\nSayısız irade suda çözündü ve su, doğmayı bekleyen ruhlarla doldu. Tıpkı evrenin kendisi gibi...\nBu suya karışan acı ve nefret birleşti, henüz şekil almamış kaotik Ley Hatlarındaki o bir zamanlar insan suretinde olan varlığı çarpıttı. Trajik çözünme yakında kendini yeniden tekrarlayacak...",
+    "1001062": "Faaliyetlerine devam etmek için sürekli ısı oluşturabilen bir canavar.\nBüyük bir ırkın izlerini taşısa da bilinci bir taştan farksız olan, saf enerjiden bilgelik yaratma çabasının başarısızlıkla sonuçlanmış hali.\nBir zamanlar bir cesetten farkı kalmamış olmasına rağmen kargaşa halindeki Ley Hatları, bu varlığın ölülere özgü bir art niyete bürünmesine sebep olmuş ve savaşma içgüdüsüne fesat ve korkunç düşünceler karışmasına yol açmış.",
+    "1001063": "Kadim harabelerden kalma bir hakimiyet mekanizması.\nÇok uzak bir geçmişte, kudretli bir ırk büyük şehirleri yönetebilmek için bu mekanizmayı kullanıyordu. Medeniyetleri yıkılalı çok olmuş olsa da bu cihaz hâlâ muazzam bir güç barındırıyor.\nGeçen uzun yıllar boyunca çürüyen enerji çekirdeği modülü, kaos içerisindeki Ley Hatlarının derinlerinde eski haline geldi ve hatta tehlikeli bir seviyede \"kalibre\" edildi. Makina artık asıl fabrika ayarlarından kurtulmuş ve korkunç \"Yıkıcı Zırh Takımı\" ile kendini gezegenin tutsaklığından kurtarmaya muktedir...",
+    "1002061": "Tıpkı parazit bitkiler gibi büyüyen Hiçlik canavarları.\nSürekli aşınmaya neden olarak dünyanın katmanlarının derinliklerindeki anıları çıkarabilirler ve Hiçliğin gücü sayesinde daha güçlü anıları yeniden yaratabilirler. Köklerine nüfuz eden nefret, Ley Hatlarının karmaşıklığında vücut bularak muazzam keskinlikteki bıçaklara dönüştü ve ona meydan okuyacak kadar ahmak olanlara acı çektiren derin yaralar açtı...",
+    "1002062": "Doğası gereği yavaş ve nazik olan bu canlı, kimileri tarafından bilgelik ve iyi şans sembolü olarak görülür. Ancak köşeye sıkıştığında, kalın kabuğunu bir koçbaşı gibi kullanarak düşmanlarına şiddetli saldırılar yapar ve karşısına çıkan herkesi ve her şeyi devirir.\nLey Hatlarının karmaşıklığı içerisinde formu dönüşüm geçirmiş ve yıldırım gibi saldırı ve savunma yapabilen, savaşa öfke ve hevesle hücum eden bir varlığa dönüşmüş...",
+    "1002063": "Tenoch özünü yansıtabilen bir Pipilpan İdolü. Büyüleyici şapka numaraları ile savaş stratejilerinde ustadır ve birçok farklı açıdan saldırlar yaparak dikkatsiz rakiplerinin yaptığı hataları onlara ödetir...\nLey Hatlarının karmaşıklığı içerisinde İdolün takıntıları bir itiraz ve yıkım yağmuruna dönüşmüş. Rakiplerini en ufak hatalarında toza çevirebilir. Tıpkı Tenoch'un bir zamanlar düşmanlarına yaptığı gibi...",
+    "1003061": "Tıpkı bir zamanlar bu uçsuz bucaksız toprakları yöneten kral gibi bu ejder şeklindeki savaş makinası da insanların yüreğinde korku uyandırır.\nBu gizemli, yorulmak bilmez mekanik yaratık, o yok olmuş diyarın asla ulaşmaması gereken bir noktaya ulaştığının da kanıtıdır.\nMakina, düzensiz Ley Hatlarından kaynaklanan aşınmaya devamlı olarak maruz kaldığından ötürü yapısı daha da güçlendirildi. Yıkım görevine o kadar odaklandı ki adeta savaş alanında bir ölüm kabusuna dönüştü...",
+    "1003062": "Deniz kabuklarının içinde yaşayan bir yengeç. Fontaineli Zırhlı Yengeç ile uzaktan akrabalığı vardır. Genelde uysal ve sakin bir tür olmasına rağmen kendi bölgelerini savunmak için ölümüne savaşan yengeçlerin hikayeleri anlatılır. Böyle zamanlarda nazik mizacı vahşi ve çılgın bir öfkeye bürünür.\nLey Hatlarının çarpık illüzyonları arasında düşman akınlarına karşı yenilen güçlü Kaya Yengeci savaşçısı, saldırı becerilerini yüz binlerce düşmana karşı dayanabilecek hale getirdi ve çabalarının mükafatını büyük bir başarıyla aldı...",
+    "1003063": "Düşmanlara karşı devasa kılıcıyla yakın dövüşte uzmanlaşmış, seçkin bir Fatui Opriçnikleri subayı.\nİster karanlık felakete karşı verilen savaşta ister Çariçe'nin ideallerine karşı çıkmaya cüret eden zırcahillere karşı olsun, en ön safta savaşıp düşman hatlarını yaranlar en büyük kayıpları verir. Yüzlerce savaşa girip hayatta kaldıktan sonra yine de savaş alanında can veren savaşçılar, Ley Hatlarında korkunç birer anıya dönüşürler. Ley Hatlarının çıldırtan dalgalarına devamlı ve yoğun bir şekilde maruz kalan savaşçıların gölgeleri, kılıçlarını bu düzensizliği bastırmaya çalışan rakiplerine doğrulttu...",
+    "1004061": "Donuk gecede gururla dolaşan görkemli bir varlık. Göklerin Efendisi'nin uzun zaman önce dizginlediği kadim güçleri kullanır. Fakat Ley Hatlarının kelimelerle ifade edilemeyen etkisi sebebiyle vakur asaletinin yerini vahşi bir avlanma iştahı ve izinsiz ziyaretçileri donmuş kılıcıyla karşılama isteği almıştır...",
+    "1004062": "Kadim zamanlarda karanlık felakete karşı koyan cesur bir savaşçı. Hayatının kıvılcımı söndükten sonra bile yılmaz iradesi yok olmadı. Vahşi Avın avcıları olmaya yemin edenler, bugün bile onun bitmek bilmeyen savaşını sürdürüyorlar. Kaotik Ley Hatlarının çarpıtıcı etkisi nedeniyle görüş alanına izinsiz giren tüm ziyaretçilere sanki Vahşi Avın en iğrenç canavarlarıymış gibi davranır ve onlara iradesinin bütün gücüyle saldırır...",
+    "1004063": "Seçkin bir Fatui ajanı. Çocukluğundan itibaren yetiştirilerek uzun yıllar süren sıkı eğitimin ardından en üst rütbelere yükselmiştir. Eğitimi ona olağanüstü bir beceri ve asla sarsılmayan bir sadakat hissi kazandırmıştır.\nNe yazık ki Ley Hatlarının tehlikeli kaosu içinde mantığının yerini savaş arzusu almıştır ve bu nedenle izinsiz ziyaretçileri acımasızca avlayıp onlara saf öfkeyle saldırır...",
+    "1005061": "Karanlığın güçleri aracılığıyla \"evrim\"le fazladan uzuvlar kazanan bir Hiçlik yaratığı. Birden fazla türde element gücü kullanabilir.\nLey Hatlarının çarpık anılarında, sapkın güçleriyle birbiri ardına felaket dalgaları yaratan gözü dönmüş yok ediciler olarak ortaya çıkarlar...",
+    "1005062": "Tüylerini atlamak için kullanabilen bu varlık, \"Ruh Sözcüsü\" durumuna nasıl girileceğini kavramış tek Sürüngen türüdür.\nAcı ve kederin bütününe tanık olmuş, Ley Hatlarının çarpık anıları tarafından tükenmiş ve akıl almaz kaos rüzgarlarının öfkesine kapılarak, neredeyse mutlak soğukluktaki bir tipiye dönüşmüştür...",
+    "1005063": "Bir kazadan ötürü kontrolden çıkmış bir Fontaine Kinetik Enerji Mühendisliği Araştırma Enstitüsü ürünü. Yer çekiminin etkilerine \"karşı koyma\" becerisine sahiptir.\nKaotik Ley Hatları tarafından dönüşüme uğrayan çekirdeği şiddetli bir şekilde dengesizleşti ve serbest bıraktığı yer çekimi alanları şimdi tsunamilerin gücüyle dalgalanarak karayı yutmaya hazır...",
+    "1006061": "Gizli derinliklerdeki yarıklarda yaşayan ve sessizce bu dünyayı izleyen bir Hiçlik yaratığı. Ürkütücü, ifadesiz formunun sadece bir yansıma olduğu, gerçek bedeninin ise saf Hiçlik enerjisinden oluşan şekilsiz bir kütle olarak var olduğu söylenir.\nKaotik Ley Hatlarındaki kargaşanın etkisiyle çılgın ve hezeyan dolu fısıltıları, dünyanın zorlu bir mücadeleyle kurduğu düzeni bozmayı hedefleyen keskin bir kuvvete dönüştü...",
+    "1006063": "Bir zamanlar Fontemer Denizi'ndeki sapkın türlerin zirvesindeki iki hükümdardan biri ve denizciler arasında anlatılan pek çok hikayenin baş kahramanıdır. Av olmaktan kaçarak avlanmaya ve beslenmeye devam eder ve böylece sürekli büyüyerek zırh olarak kuşanabileceği yeni ve uygun kabuklar arar.\nLey Hatlarındaki çalkantıdan ötürü değişen vahşi doğası öyle bir hale geldi ki küçük bir ordu gibi etrafta terör estiriyor. Gördüğü her şeye saldırıyor, adeta sürünen yengeç şeklinde bir felaket gibi...",
+    "1007061": "Muhtemelen uzun süreli bir yapay seçilimin ürünü olan, olağanüstü büyüklükte egzotik bir Mandragora varyantı. Yetiştirilmesinin arkasındaki asıl amaç artık bilinmese de bölgesine karşı alışılmadık derecede korumacı davranıyor oluşu, bir tür deney sonucu ortaya çıkmış olabileceğini düşündürüyor.\nLey Hatlarının karmaşıklığı içinde formu mutasyona uğramış ve artık uğuldayan rüzgarları kullanarak sporlarının bütün dünyayı kaplamasını istiyor...",
+    "1007062": "Hurda metal ve mekanik rulmanlardan yapılmış, tuhaf şekilli bir Kuuvahki cihazı. Yaratıcısının tercihleri doğrultusunda kısmen bir ördeği andırıyor gibi duruyor. Ürettiği güç ve hasara karşı direnci, Fatui'nin en son teknoloji savaş silahlarıyla boy ölçüşebilir nitelikte... Ama yine de rakiplerini yalnızca çok ama çok sert bir şekilde yumruklayabilen bir oyuncak ördekten öteye geçemiyor.\nAşırı seviyedeki Ley Hattı Bozukluğunun yol açtığı dönüşümden ötürü bu mekanizma, zırhla ve silahla dolu mobil bir fabrikaya dönüştü. Damgalama Cihazları sürüsü, karşılarındaki düşmanı tek yanlış hamlede mahvedebilir...",
+    "1008061": "Ay ışığına çekilen bu kadim canavar, kayaların derinliklerinde yaşar. Vücudunda yavaş yavaş biriken Kuuvahki, bu gekoyu bir makinanın parçaları kadar kusursuz bölümler halinde kristalleştirmiştir. Bu parçalar düşmanlarına karşı taştan dikenlere dönüşebilir.\nAşırı Ley Hattı Bozukluğu nedeniyle Kuuvahkiden etkilenen kısımları çılgınca büyümüş, sanki tüm sıradağları yutmaya niyetli dev bir ağ gibi birbirine dolanmıştır.",
+    "1009061": "Sürüden ayrı düşmüş yalnız bir kurt. Deniz mavisi yelesi, uzak bir diyardan gelen bir soya mensup olduğunu gösteriyor.\nLey Hatlarındaki kaotik dalgalanmanın ardından atalarının anıları korkunç bir lanete dönüştü. Artık tüm varlığına nüfuz eden dondurucu bir nefret, bu canavarı acımasızca gözünün gördüğü her şeyi parçalamaya itiyor.",
+    "1009063": "Kudretli ezeli varlığın taşkınından doğan bir gölge yapısı. Bir zamanlar en yüce göklerde yaşayan ama gözünü açmaya cüret ettiği için ölümlüler diyarına sürgün edilen bir Gözcü. Element saldırılarını izleme ve bunlara karşı koyma gücüne sahiptir.\nÇalkantılı Ley Hatlarının saldırısı ve yozlaşmış bilgi akışının yarattığı kaosun altında, bir zamanlar kibirli olan doğası saf bir yıkım dürtüsüne dönüşerek görüş alanındaki her şeyi yok etmeye yönelmiştir.",
+    "1010061": "Başlangıçta yalnızca ay araştırmalarına yardımcı olması amacıyla geliştirilen bu cihaza daha sonra asıl amacının çok ötesinde güçler ve sorumluluklar verildi.\nZamanla Ley Hattı bozukluğu onu çarpıtıp yozlaştırdıkça çekirdeği ve tespit cihazları tamamen yeniden yazıldı. Tasarlandığı asıl amacı neredeyse tamamen kaybetti. Artık onu harekete geçiren tek şey, sonsuz makina sürülerini tüm yaşamı boğmak için ileri süren yıkıcı bir irade.",
+    "1010063": "Eski harabelerin inşasında kullanılan bir makina. O kadim zindanların efendileri, şekil değiştirebilen bu makinayı çeşitli üretim işleri için kullanırdı.\nLey Hatları içindeki çalkantılı selin ortasında, lavlara dayanıklı kabuğu bir zırha dönüşmüş; devasa şehirleri inşa eden o büyük güç devasa kıskaçlar halinde dövülmüştür. Bir zamanlar verilen \"inşa et\" emri bozularak \"yok et\" arzusuna dönüşmüş ve onu her şeyi birer moloz yığınına çevirmek gibi \"büyük bir girişimi\" tamamlamaya sürüklemiştir.",
+    "1011061": "Bir biyosimya ürünü, terk edilmiş insan yapımı canavarlardan biri.\nLey Hatları'nın tamamen çarpık yansımasında, elementler üzerindeki hükmü giderek daha da şiddetlenerek büyüdü. Yıldırımlar ve fırtınalar onun buyruğuyla dalgalanarak kükrer, arkalarında hiçbir şey bırakmaz...",
+    "1011062": "Seçkin bir Fatui tetikçisi. Emirlerine ve görev hedeflerine bağlı olarak askerlerle birlikte ilerleyip geri çekilebilir; istihbarat toplama, karşı keşif, koruma, suikast ve diğer operasyonları yürütmek için tek başına veya diyarın dört bir yanına yerleştirilmiş \"yerleşik bağlantılar\" ile birlikte hareket edebilir.\nDüzensiz Ley Hatlarının ölümcül kaosunun ortasında, Ajanın benlik duygusu trajik bir şekilde çalkantılı akıntıların erozyonu tarafından tüketilmiştir. Geriye kalan tek şey, sadece içgüdüleriyle hareket eden ve keskin bıçağını ona yaklaşmaya cesaret eden herkese çeviren, savaştan yıpranmış bir kabuktan ibarettir...",
+    "1012061": "Sayısız sınavla bilenmiş bir bedene sahip, Rüzgar enerjisini çekiç ve keski gibi kullanarak Saf Buzu şekillendirebilen bir buz heykeltıraşı.\nKendi sanatsal zevkinden bile daha korkunç olan Ley Hattı akıntıları tarafından yozlaştırılan heykeltıraş, önüne geçilemez bir ilham çılgınlığına yenik düştü. Şimdi, uluyan fırtınalarla eti ve kemiği oymayı ve ruhları kırılmaz Saf Buz içine mühürlemeyi amaçlıyor; karşısına çıkan her davetsiz misafiri bu felaket sergisindeki en yeni başyapıta dönüştürmeye can atıyor.",
+    "1012063": "Klanı tarafından büyük saygı gören kadim bir Snegovik. Bir zamanlar ona ömür boyu halkını koruma görevi emanet edilmişti.\nLey Hatlarının içindeki çalkantılı taşkınla çarpılan ve bir zamanlar \"koruma\" olarak adlandırdığı o içi boş sanrı, artık saf bir katliam içgüdüsüne indirgendi. Buz Tabutunun gölgesinde gizlenip pusuda bekler; yakalaması zor, ustura keskinliğinde buzdan bir bıçağa dönüşmeye ve yaklaşmaya cüret eden her canlıyı paramparça etmeye her daim hazırdır.",
+    "1013061": "Kadim bir medeniyetin su altını özgürce keşfetmeye dair büyük hayalini gerçeğe dönüştürmek için yaratılmış, eşsiz bir güce sahip bir Volkodlak.\nBozulmuş Ley Hatlarının çıldırtıcı etkisiyle, içinde uyuyan o soyun emsalsiz gücü tamamen kontrolden çıktı. Fiziksel formu, derin su altı basıncının parçalama sınırlarına kafa tutmanın yanı sıra, görünmez ve karanlık akıntılarla kafa kafaya çarpışabilecek kadar vahşi ve ezici bir güçle donatılmıştır. Artık mantığını tamamen yitiren bu yaratık, gözünün gördüğü her şeyi paramparça edip toza çevirmeye ant içmiş durumda.",
+    "1014061": "Simya aracılığıyla yaratılmış, sağlam bir kabukla korunan kimerik bir canavar.\nLey Hatlarının çalkantısıyla değişime uğrayan, zaten delinmesi güç olan kitin kabuğu daha da sertleşerek kırılması neredeyse imkansız bir zırha dönüşmüştür. Bu ağır kabuğun ardındaysa önüne ne çıkarsa yok etmeye kararlı, her şeyi yiyip bitiren bir öfke ve nefret yatıyor...",
+    "1015061": "After many years, the awesomely powerful Primo Geovishaps have grown accustomed to changes in their elemental environment.\nWarped by the chaos within the Ley Lines, the explosive scales it sheds intertwine with raging thunderbolts. Veiled in layer upon layer of illusions, its colossal form grows ever harder to discern...",
+    "1015062": "A mere byproduct, manufactured solely to bring a certain selfish plan to fruition. Its body has long since outlived its usefulness as a vessel, and the creature has been reduced to roaming the wilds like a broken, mindless beast.\nTwisted and remade by the turbulent Ley Lines, the creature now bears its destructive delusions as crystals upon its flesh, which ceaselessly radiate an ever-renewing agony..."
+  },
+  "mechanics": {
+    "1001061": [
+      {
+        "name": "İkiz Yarı Tulpalar",
+        "text": "Ley Hattı bozukluğundan ötürü mücadele sırasında belirli aralıklarla <color=#FFD780FF>2 Yarı Tulpa</color> ortaya çıkar. Belirli bir süre sonra Su Tulpası, Yarı Tulpaları emerek <color=#FFD780FF>kendini güçlendirir</color>. Bunu yaptığında <color=#FFD780FF>büyük miktarda Can yeniler</color>, boyutu büyür, Saldırısı artar ve daha tehlikeli saldırılar yapmaya başlar.\nBu emilimi engellemek için saldırılar veya Element Tepkimeleri kullanarak Yarı Tulpaları zamanında yok et veya <color=#FFD780FF>Dondur</color>."
+      },
+      {
+        "name": "Sağanak Saldırısı",
+        "text": "Ley Hattı bozukluğundan ötürü mücadele sırasında Su Tulpası bir Kalkan oluşturur ve Sağanak Saldırısı yapmak için güç toplama durumuna girer. Sağanak Saldırısını yapmayı başarırsa <color=#FFD780FF>mevcut aktif karakterin anında saf dışı kalır</color>.\nSu Tulpası Kalkan oluşturduğunda tüm grup üyelerinin Element Becerisi ve Element Patlaması Bekleme Süreleri sıfırlanır, ayrıca Element Enerjisi, Savaşma Ruhu ve Yılan Kurnazlığı yenilenir. Su Tulpası güç toplamayı bitirmeden Kalkan yok edilirse Sağanak Saldırısı iptal olur."
+      }
+    ],
+    "1001062": [
+      {
+        "name": "Çifte Volkan Patlaması",
+        "text": "<color=#FFD780FF>Tüm Element ve Fiziksel Direnci daha yüksek olan</color> Toprak İnsan formunda başlar. Belirli sayıda <color=#FF9999FF>Ateş Hasarı</color> aldıktan sonra tamamen Eriyik Ejderha formuna girer. Bu formdayken <color=#FFD780FF>Ateş Direnci dışında Tüm Element ve Fiziksel Direnci büyük oranda azalır</color>. <color=#FF9999FF>Ateş Hasarı</color> almaya devam ettiğinde giderek ilave Hasar alır. Eriyik Ejderha formundayken belirli daha fazla sayıda <color=#FF9999FF>Ateş Hasarı</color> aldığında Aşırı Yanma durumuna girer ve yere düşerek hareketsiz kalır. Bu durumdayken <color=#FFD780FF>Tüm Element ve Fiziksel Direnci daha da düşer</color>. Belirli bir süre hareketsiz kaldıktan sonra Toprak İnsan formuna geri döner."
+      },
+      {
+        "name": "Bekleme Süresi Etkisi",
+        "text": "<color=#80C0FFFF>Su Hasarı</color> veya <color=#99FFFFFF>Buz Hasarı</color> aldıktan sonra giderek daha yüksek Dirençli Toprak İnsan formuna döner."
+      },
+      {
+        "name": "Çalkantılı Katılaşma",
+        "text": "Ley Hattı bozukluğundan ötürü bu güçlü düşmanın Tüm Dirençleri daha da artar, form değiştirmesi için alması gereken Ateş Hasarı saldırı sayısı da artar."
+      }
+    ],
+    "1001063": [
+      {
+        "name": "Tedbiri Dövüş Modu",
+        "text": "Savaş başladığında hemen Dövüş Moduna girer: <color=#FFD780FF>Tüm Element ve Fiziksel Direnci büyük ölçüde artar</color> ve saldırı yaparken Akış Momentumu kazanır. Akış Momentumu ne kadar yüksek olursa o kadar hızlı döner ve o kadar fazla Hasar verir.\n<color=#99FFFFFF>Buz Hasarı</color> aldığında Akış Momentumu kaybeder. Belirli bir Akış Momentumu altına indiğinde makina dönmeyi ve saldırmayı durdurur, <color=#FFD780FF>Tüm Element ve Fiziksel Direnci büyük ölçüde azalır</color>, <color=#99FFFFFF>Buz Direnci</color> ise <color=#FFD780FF>daha da azalır</color>.\nDövüş Moduna her girdiğinde, dönerek yaptığı saldırılar ilk defa durdurulduğunda fazladan Element Küreleri düşürür."
+      },
+      {
+        "name": "Güçlü Karşı Saldırı Modu",
+        "text": "Eğer bir aktif karakter <color=#FFD780FF>Gece Ruhunun Lütfu</color> durumuna girip bir süre bu durumda kalırsa bu düşman Güçlü Karşı Saldırı Moduna geçip kuvvetli güdümlü ışınlarla saldırmaya başlar. Bu sırada <color=#FFD780FF>Tüm Element ve Fiziksel Direnci azalır</color>.\nBu durumdayken belirli sayıda <color=#99FFFFFF>Buz Hasarı</color> aldığında saldırmayı tamamen bırakır ve <color=#FFD780FF>Tüm Element ve Fiziksel Direnci daha da azalır</color>."
+      },
+      {
+        "name": "Hasara Dirençli Yapı",
+        "text": "Ley Hattı bozukluğundan ötürü bu güçlü düşmanın Tüm Dirençleri daha da artar ve <color=#99FFFFFF>Buz Hasarı</color> aldığında daha az Akış Momentumu kaybeder. Güçlü Karşı Saldırı Modundayken daha az Direnç kaybeder."
+      }
+    ],
+    "1002061": [
+      {
+        "name": "Karanlık Taklit Çiçeği",
+        "text": "Görünüşünü değiştirip zorlu düşmanlara dönüşerek saldırabilir."
+      },
+      {
+        "name": "Yıpratma Saldırısı",
+        "text": "Bazı saldırılar birikebilen \"Yıpratma\" durumu uygular. Bu durum aktif grup üyelerinin belirli bir sürenin ardından Can kaybetmesine sebep olur."
+      },
+      {
+        "name": "Boşluk Gölgesi Kalkanı",
+        "text": "Ley Hattı bozukluğundan ötürü Karanlık Çıbanı saldırı yaptığında Boşluk Tılsımı oluşturur. <color=#FFD780FF>Belirli bir sayıda Element saldırısı</color> yaparak Tılsımı kırabilirsin. Boşluk Tılsımı kırıldığında Karanlık Çıbanı, Tılsımın soğurduğu Hasar miktarına bağlı olarak tek bir seferde yüksek Hasar alır ve daha uzun bir süre boyunca güçsüz hale düşer. <color=#FFD780FF>Gece Ruhu tesirli Element saldırıları</color> Tılsımı kırmada daha etkilidir ve Tılsım kırıldığında verilen Hasarı artırır. Karanlık Çıbanı belirli bir süre güçsüz halde kaldıktan sonra Boşluk Tılsımını yeniden oluşturmaya çalışır."
+      },
+      {
+        "name": "Karanlık Nefret Yakarışı",
+        "text": "Ley Hattı bozukluğundan ötürü Boşluk Tılsımı uzun bir süre kırılmadığında Karanlık Çıbanı, Karanlık Nefret Yakarışını başlatır: Güç doldurma durumuna girer ve Boşluk Tılsımı kırılmazsa Hiddetli Karanlık Bombardıman gerçekleştirerek <color=#FFD780FF>mevcut aktif karakterini anında saf dışı bırakır</color>."
+      }
+    ],
+    "1002062": [
+      {
+        "name": "Yıldırım Dikeni Tılsımı",
+        "text": "<color=#FFD780FF>Belirli bir sayıda saldırı aldığında</color> kendine \"Yıldırım Dikeni Tılsımı\" verir: Tılsım etkinken saldırıya uğradığında yakındaki karakterlere Hasar yansıtır. Element Tepkimelerini kullanıp <color=#FFD780FF>Elektrik Tılsımının enerjisini boşaltabilir</color> ve onu kırabilirsin."
+      },
+      {
+        "name": "Yıldırım Yıpratması",
+        "text": "Ley Hattı bozukluğundan ötürü düşmana her saldırıldığında Yıldırım Dikeni Tılsımı oluşturma ilerlemesi daha fazla artar. Ancak ilerleme, zaman içerisinde yavaşça azalır. Ayrıca Yıldırım Dikeni Tılsımını kırmak için gereken element gereksinimi de yüksek oranda artar."
+      }
+    ],
+    "1002063": [
+      {
+        "name": "Şapka Gösterisi",
+        "text": "Savaş sırasında birden fazla şapka oluşur. Düşman bunlardan birine saklanır ve şapkalar hızla yer değiştirmeye başlar. Belirli bir sayıda şapka değişiminden sonra <color=#FFD780FF>düşmanın saklandığı şapka Elektrik Yüklü veya Ay Yüklü Hasarı alırsa</color> düşman şapka değiştirmeyi geçici olarak bırakır.\n<color=#FFD780FF>Düşmanın gizlendiği şapkaya</color> belirli bir miktar Hasar vererek tüm şapkaları yok edip düşmanın ortaya çıkmasını ve tek seferlik yüksek miktarda Hasar alarak güçsüz hale düşmesini sağlayabilirsin. <color=#FFD780FF>Elektrik Yüklü veya Ay Yüklü tepkimeleri</color> şapkaları yok etmede daha etkilidir. Şapka yok edildiğinde düşmanın aldığı Hasar, şapkaya verilen <color=#80C0FFFF>Su Hasarı</color>, <color=#FFACFFFF>Elektrik Hasarı</color>, <color=#FFD780FF>Elektrik Yüklü veya Ay Yüklü Hasarı</color> miktarına bağlıdır."
+      },
+      {
+        "name": "Şapka Reddi",
+        "text": "Ley Hattı bozukluğundan ötürü düşman güçlü bir \"Şapka Reddi\" saldırısı yapar: Sürekli olarak <color=#FFD780FF>kuvvetli müdahale etkisi</color> olan ve <color=#FFACFFFF>yüksek miktarda Elektrik Hasarı</color> veren şapkalar atar."
+      }
+    ],
+    "1003061": [
+      {
+        "name": "Acil Durum Önlemleri",
+        "text": "Ley Hattı bozukluğundan ötürü Canının belirli bir yüzdesi oranında her Hasar aldığında bir enerji akımı ortaya çıkar ve canavar form değiştirerek bu süre içerisinde en fazla aldığı Element Hasarı türüne karşı <color=#FFD780FF>Element Direncini büyük oranda artırır</color>."
+      },
+      {
+        "name": "Çoklu Savaş Mekanikleri",
+        "text": "Ley Hattı bozukluğundan ötürü canavar savaşa yerden saldırılar yaptığı formda başlar. Yeterince uzun süre enerji akımı ortaya çıkaramazsa havadan saldırı formuna geçerek savaşmaya devam eder."
+      },
+      {
+        "name": "Zırhlı Çekirdek",
+        "text": "Ley Hattı bozukluğundan ötürü canavarın çekirdekleri artık korunuyor. Çekirdekler saldırı aldığında canavar felç olmayacak ve Element Direnci artışını kaybetmeyecek."
+      }
+    ],
+    "1003062": [
+      {
+        "name": "Kaya Tohumları",
+        "text": "Savaş sırasında Kaya Tohumları savaş alanına saçılır ve kısa bir süre sonra patlar. Tohumlar patlamadan önce <color=#FFD780FF>Çiçeklenme, Aşırı Çiçeklenme, Ay Çiçeklenmesi veya Filizlenme Hasarı</color> alırsa dönüşüm geçirip saldırılarını Kaya Yengecine çevirir ve aldıkları toplam Hasara göre Hasar verir."
+      },
+      {
+        "name": "Yakıcı Keşiş",
+        "text": "Ley Hattı bozukluğundan ötürü Kaya Tohumları Ateş Hasarı aldığında büyük bir kuvvetle patlar ve karakterlerini geri iterek yüksek Hasar verir."
+      },
+      {
+        "name": "Kudretli Çar Bombardımanı",
+        "text": "Ley Hattı bozukluğundan ötürü savaş başladıktan sonra Kaya Yengeci havaya sıçrar çok sayıda Kaya Tohumları saçarak güç biriktirmeye başlar. Daha sonra Kaya Tohumlarını patlatarak geniş bir alana Hasar verir, <color=#FFD780FF>mevcut aktif karakterini anında saf dışı bırakır</color>, ayrıca kendi Tüm Dirençlerini büyük oranda artırır. Kaya Yengeci güç biriktirirken bir Tılsım oluşturur, Tılsım <color=#FFD780FF>belirli bir sayıda Kaya Tohumu dönüştürüldüğünde</color> kırılır. Tılsımı kırıldığında Kaya Yengecinin güç biriktirmesi kesilir ve felç olur."
+      }
+    ],
+    "1003063": [
+      {
+        "name": "Çoklu Kalkan",
+        "text": "Savaş sırasında düşman, Şimşek Donanımını etkinleştirirken korunmak için özel bir Deneysel Çoklu Kalkan yerleştirir. Kalkan kendini belirli aralıklarla, belirli bir oranda tamir eder. Kalkanın 3 katmanını da yok ettiğinde Şimşek Donanımının etkinleşmesi iptal edilir ve düşman felç olur. <color=#FFD780FF>Elektrik Yüklü ve Ay Yüklü Hasarı</color> Kalkanı yok etmede daha etkilidir. Kalkanın yok edilen her katmanı düşmana tek seferlik yüksek miktarda Hasar verir ve fazladan Element Küreleri ortaya çıkarır."
+      },
+      {
+        "name": "Gürleyen Bombardıman",
+        "text": "Şimşek Donanımı etkinleştiğinde geniş bir Etki Alanında Elektrik Hasarı verir ve belirli bir süreliğine devamlı olarak Elektrik saldırıları yapar. Donanımın etkinleşmesini engellersen düşmanın ekipmanı arızalanır ve <color=#FFD780FF>Elektrik Direnci büyük oranda azalır</color>."
+      },
+      {
+        "name": "Acil Durum Güç Artışı",
+        "text": "Ley Hattı bozukluğundan ötürü Deneysel Çoklu Kalkan, Elektrik dışındaki diğer Tüm Dirençleri artırır ve kendini tamir etme yeteneğini güçlendirir. Ancak <color=#FFD780FF>Elektrik Yüklü veya Ay Yüklü Hasarı</color> aldığında kendini tamir etme hızı büyük oranda düşer. Etkinleştiğinde Şimşek Donanımının verdiği Hasar ile saldırılarının süresi büyük oranda artar."
+      }
+    ],
+    "1004061": [
+      {
+        "name": "Gizli Hüzün",
+        "text": "Savaştayken Gizli Hüzün durumuna girer: <color=#FFD780FF>Tüm Dirençleri büyük ölçüde artar.</color> <color=#FFD780FF>Belirli sayıda Hasar</color> aldıktan sonra Gizli Hüzün durumundan çıkar ve Element Türü, Gizli Hüzün durumundayken en çok Hasar aldığı Elemente dönüşür. Bu sayede <color=#FFD780FF>ilgili Elementte Hasar Bağışıklığı ve Element Etkileri kazanır</color>."
+      },
+      {
+        "name": "Saf Mehtap",
+        "text": "<color=#FFD780FF>Ay Tepkimesi Hasarı</color>, Gizli Hüzün durumundan çıkarmak için daha etkilidir. Eğer Gizli Hüzün durumundan çıkarken daha fazla Ay Tepkimesi Hasarı aldıysa Element Türü değişerek Elementsiz olur ve <color=#FFD780FF>Element Hasarı Bağışıklığı veya Element Etkileri kazanmaz</color>."
+      }
+    ],
+    "1004062": [
+      {
+        "name": "Avare Ağıt",
+        "text": "Savaşa \"Gezici\" durumunda başlar. Canı tamamen tükendiğinde \"Vahşi Av\" durumuna girer."
+      },
+      {
+        "name": "Kederlenme",
+        "text": "Vahşi Av durumundayken Canı sıfıra düşse bile belirli bir sürenin ardından Canını maksimum seviyeye yeniler. Yalnızca Maks. Canı sıfıra inerse yenilir. <color=#FFD780FF>Canını tamamen tüketerek veya Ay Sembolü: Yükselen Parıltı ile geliştirilen Beceriler kullanarak</color> kısa süreliğine Kederlenme durumuna sokabilirsin. Bu durumdayken aldığı Hasar, belirli bir oranda dönüştürülerek Maks. Canını azaltır. Eğer sende Ay Sembolü: Yükselen Parıltı varsa bu oran artar."
+      },
+      {
+        "name": "Sürgün Hücumu",
+        "text": "Vahşi Av durumundayken belirli aralıklarla Vahşi Sürgünler ortaya çıkar. Eğer belirli bir süre içinde bu Sürgünlerin hepsini yenemezsen düşmanın bir hasat gerçekleştirir ve Vahşi Sürgünleri katlederek onların kalan Maks. Canına göre kendi Maks. Canını yeniler. Ley Hattı bozukluğundan ötürü Vahşi Sürgünlerin Maks. Canı artar ve düşmanın Sürgünleri hasat ederek kendi Maks. Canını yenilediği oran artar."
+      }
+    ],
+    "1004063": [
+      {
+        "name": "Hızlı Ölüm",
+        "text": "Savaşta Canının belirli bir yüzdesini tüketerek \"Avlama\" kullanır: Bir karaktere isabet ettiğinde düşmanın Canının belirli bir yüzdesini yeniler ve isabet ettiği karaktere Hayat Bağı verir. Hayat Bağı aktifken etkilenen karakter devamlı Hasar alır. Hayat Bağına sahip karakterler bu saldırıdan daha fazla Hasar alır."
+      },
+      {
+        "name": "Kanlı Kovalamaca",
+        "text": "Ley Hattı bozukluğundan ötürü düşmanın müdahale yetenekleri ve müdahaleye karşı direnci daha da artar. \"Avlama\" kullanmaya hazırlanırken Kanlı Kovalamaca durumuna girer ve kendini korumak için bir Kalkan oluşturur. Düşman, Kalkan aktifken <color=#FFD780FF>tüm karakterlere devamlı olarak Hayat Bağı verir</color>. Kalkan kırıldıktan sonra düşman büyük miktarda Hasar alır."
+      }
+    ],
+    "1005061": [
+      {
+        "name": "Element Tılsımı: Kaos Çılgınlığı",
+        "text": "Ley Hattı bozukluğundan ötürü, savaş başladıktan sonra kendini korumak için sırayla <color=#FFD780FF>Elektrik, Ateş ve Su Tılsımları</color> yerleştirir ve saldırılarını ilgili elemente uyacak şekilde ayarlar. <color=#FFD780FF>Element Tepkimeleri kullanarak bir Tılsımı kırmak</color>, <color=#FFD780FF>Tılsımın emdiği Hasar miktarına</color> bağlı olarak düşmana yüksek Hasar verir ve onu başka bir element formuna geçip ilgili Tılsımı yerleştirmeye zorlar. Üç Tılsımı da kırmak, düşmanı geçici olarak felç eder."
+      }
+    ],
+    "1005062": [
+      {
+        "name": "Sonik Şok Dalgası: Tınlayan Sekans",
+        "text": "Ley Hattı bozukluğundan ötürü düşmanın Tüm Dirençleri artar. Savaş sırasında daha sık havaya sıçrar, geçici olarak havada asılı kalır ve havadayken sürekli olarak güçlü sonik şok dalgaları gönderir."
+      },
+      {
+        "name": "Buz Yağmuru İnfazı: Süpürücü Vuruş",
+        "text": "Savaş sırasında düşman, korunmak için bir <color=#FFD780FF>Buz Tılsımı</color> oluşturur ve Buz Yağmuru İnfazını yüklemek için havaya sıçrar. Belirli bir süre sonra Buz Yağmuru İnfazını serbest bırakarak <color=#FFD780FF>aktif karakterini anında yenilgiye uğratır</color>. <color=#FFD780FF>Tılsımı Element Tepkimeleri ile kırarak</color> düşmanı yere ser, saldırı hazırlığını durdur ve <color=#FFD780FF>Tılsımın emdiği Hasar miktarına</color> bağlı olarak tek seferlik yüksek Hasar ver. Düşman, saldırısını hazırlarken gruptaki tüm karakterlerin <color=#FFD780FF>Element Enerjisi, Savaşma Ruhu veya Yılan Kurnazlığı</color> yenilenir. Bir süre sonra eğer Tılsım kırılmamış olursa, yerde Buz Yağmuru Bölgeleri belirir: <color=#FFD780FF>Element Tepkimeleri tetikleyerek tüm Buz Yağmuru Bölgelerini yok edip</color> Buz Tılsımını zayıflatabilir ve sonunda kırabilirsin."
+      },
+      {
+        "name": "Bozucu Burgaç",
+        "text": "Ley Hattı bozukluğundan ötürü, düşman Buz Yağmuru İnfazını yüklemeye başladığında savaş alanında bir Bozucu Burgaç belirir ve <color=#FFD780FF>hem müttefiklere hem de düşmanlara</color> Buz Alan Hasarı verir. Eğer burgaç düşmana isabet ederse düşmanın <color=#FFD780FF>Rüzgar Direnci</color> azalır ve Tılsımı tükenir.\nAyrıca Bozucu Burgaç, çekim etkilerinden de etkilenebilir ve bu da hareket yolunu değiştirebilir."
+      }
+    ],
+    "1005063": [
+      {
+        "name": "Yer Çekimi Çekirdeği: Kritik Derinlik",
+        "text": "Ley Hattı bozukluğundan ötürü düşman savaş sırasında bir Yer Çekimi Azaltma Alanı oluşturarak karakterlerin sıçrama yüksekliğini büyük ölçüde artırır. Bir karakter belirli bir yüksekliğe her ulaştığında 1,5 saniye boyunca Saldırısı önemli ölçüde artar. Alan aktif olduğunda, <color=#FFD780FF>yerden belirli aralıklarla kaçmanın mümkün olmadığı yer çekimi şok dalgaları fışkırır</color>. Bu şok dalgalarının kuvveti ve sıklığı her 5 saniyede bir 1 kademe güçlendirme kazanır. Alınan her <color=#FFD780FF>Havadan Saldırı</color>, 1 kademe güçlendirmeyi kaldırır."
+      },
+      {
+        "name": "Dirençli Çekirdek",
+        "text": "Ley Hattı bozukluğundan ötürü Öz çekirdeği daha sağlam hale gelir ve Yer Çekimi Azaltma Alanı, <color=#FFD780FF>3 Ruh saldırısı</color> aldıktan sonra bile aktif kalır."
+      }
+    ],
+    "1006061": [
+      {
+        "name": "Derin Karanlık Kalkanı: Derin Kök Laneti",
+        "text": "Ley Hattı bozukluğundan ötürü Gizli Derinliklerin Lordu: Kabus Fısıldayan, Hiçlik enerjisi toplayarak son derece dayanıklı bir koruyucu kalkan oluşturur. <color=#FFD780FF>Ay Tepkimesi Hasarı</color> bu kalkanı kırmada daha etkilidir. Güçlü düşman bir kalkan yerleştirdiğinde, kalkan ilk defa Ay tepkimesi Hasarı aldığı zaman fazladan Element Küresi oluşturur. Kalkan yok edildiğinde Gizli Derinliklerin Lordu: Kabus Fısıldayan tek seferlik yüksek miktarda Hasar alır ve geçici olarak zayıf duruma düşer."
+      },
+      {
+        "name": "Yarık Saldırısı",
+        "text": "Ley Hattı bozukluğundan ötürü Gizli Derinliklerin Lordu: Kabus Fısıldayan uzun bir güç biriktirme durumuna girer ve birden fazla Gizli Derinliklerin Balıkçısı çağırır. Güç biriktirme tamamlandığında geniş bir Etki Alanında Hasar verir ve tüm Balıkçıları yutar. Kalkanı yok ederek Gizli Derinliklerin Lordu: Kabus Fısıldayanın güç biriktirmesini durdurmak için bu gerçekleşmeden önce Balıkçıları yen."
+      }
+    ],
+    "1006063": [
+      {
+        "name": "Kızgın Taç",
+        "text": "Ateş ve Demir İmparatoru'nun vücudunun üst kısmında bulunan kızgın çifte boynuzlar <color=#FFD780FF>Ateş gücüne sahiptir</color>. Bu uzuvlar vahşi Element saldırıları yapabilir ve Zırhlı Yengeç Efendisine daha güçlü bir savunma kabiliyeti sağlar. Bazı saldırıları gerçekleştirdiğinde kızgın çifte boynuzları <color=#FFD780FF>yere yakın olur</color>. Bu fırsattan istifade <color=#FFD780FF>Element Tepkimelerini kullanarak onları yok edebilirsin</color>. Kızgın çifte boynuzlardaki Ateş elementi tükendiğinde boynuzlar yok olur ve güçlü düşman tek seferlik yüksek miktarda Hasar alır. Boynuzlar yok edildiğinde kısa bir süre boyunca iyileşmez."
+      },
+      {
+        "name": "Kalkan Taşıyıcılar",
+        "text": "Ley Hattı bozukluğundan ötürü Ateş ve Demir İmparatoru savaş sırasında kendisine yardım etmesi için Sert Kabuklu Yengeçler çağırır. Sert Kabuklu Yengeçler sürekli olarak kızgın çifte boynuza Ateş aktarır ve üzerlerindeki Ateş tükendiğinde yenilirler. Bir Sert Kabuklu Yengeç yenildiğinde kontrolden çıkıp Ateş ve Demir İmparatoru'na çarpar ve kızgın çifte boynuzlarına aşırı Ateş elementi yüklemesi yaparak hasar verir, böylece Ateş ve Demir İmparatoru'nun, Sert Kabuklu Yengeçlerin daha önce aldığı toplam Hasara bağlı olarak Hasar almasına yol açar. Alanda aynı anda en fazla üç Sert Kabuklu Yengeç bulunabilir."
+      },
+      {
+        "name": "Parlak Taç Giyme",
+        "text": "Ley Hattı bozukluğundan ötürü Ateş ve Demir İmparatoru savaş sırasında Parlak Taç Giyme gerçekleştirir ve kısa bir süre güç biriktirdikten sonra geniş bir alanda Hasar verir. Kızgın çifte boynuzları yok ederek güç biriktirmesini kesintiye uğrat."
+      }
+    ],
+    "1007061": [
+      {
+        "name": "Güçlü Kümelenme Durumu",
+        "text": "Ley Hattı Bozukluğundan ötürü bu Baş Düşman, savaş başladığında Kümelenme Durumuna girer ve <color=#FFD780FF>Tüm Dirençleri önemli ölçüde artar</color>. Bu durumdayken Düşmanın Kümelenme Enerjisi sürekli olarak tüketilir. Düşmana <color=#FFD780FF>Ateş ve Elektrik Hasarı</color> vermek bu enerjiyi daha hızlı tüketir. Kümelenme Enerjisi tamamen tükendiğinde Baş Düşman Spor Çiçeklenmesi saldırısını yapar ve Bölünme Durumuna geçer."
+      },
+      {
+        "name": "Bölünme Durumu",
+        "text": "Bu Baş Düşman Bölünme Durumuna geçtiğinde çok sayıda spora bölünür. Bu sporlar hasar aldığında toplam hasarın belirli bir yüzdesi Baş Düşmana da verilir. Baş Düşman, Bölünme Durumunda bir süre kaldıktan sonra Kümelenme Durumuna döner. Bu durumda eğer alandaki sporların sayısı belirli bir sınırın altına düşerse Baş Düşman, Kırılgan Kümelenme Durumuna girer. Bu durumdayken <color=#FFD780FF>tüm Dirençleri büyük ölçüde azalır</color> ve savaş yetenekleri düşer. Ayrıca Bölünme Durumundayken oluşturulan tüm sporlar yenilirse Baş Düşman Bölünme Durumundan erken çıkar ve bunun yerine Kırılgan Kümelenme Durumuna girer."
+      },
+      {
+        "name": "Oyuk Yapı",
+        "text": "Ley Hattı bozukluğundan ötürü bu Baş Düşman Bölünme Durumundayken veya Kırılgan Kümelenme Durumundayken <color=#FFD780FF>Rüzgar Direnci büyük ölçüde azalır</color>."
+      }
+    ],
+    "1007062": [
+      {
+        "name": "Ağır Ördek Yıkımı Modu",
+        "text": "Ley Hattı Bozukluğunun etkilerinden ötürü savaş başladığında bu Baş Düşman Ağır Ördek Yıkımı Moduna girerek saldırganlığını artırır. Ayrıca kendisi için <color=#FFD780FF>Tüm Dirençleri artıran</color> bir Tılsım oluşturur ve uçarak sana saldıran Damgalama Cihazları çağırır."
+      },
+      {
+        "name": "Düşük Dirençli Damgalama Cihazları",
+        "text": "Damgalama Cihazlarını bozmak için <color=#FFD780FF>birden çok sefer Elektrik Yüklü veya Ay Yüklü Hasarı ver ya da sadece Cihazları yok edecek kadar Hasar ver</color>. Bozulan Damgalama Cihazları kontrolden çıkarak Demir Yumruk Ördeğe çarpar ve Tılsımına belirli bir miktar hasar verir. Baş Düşmanın Tılsımını bu şekilde yok ederek Ağır Ördek Yıkımı Modundan çıkmasını ve Yüksek Voltajdan ötürü etkisiz hale gelmesini sağlayabilirsin. Bu ayrıca <color=#FFD780FF>belirli süreliğine Baş Düşmanın Elektrik Direncini büyük ölçüde düşürür</color>."
+      },
+      {
+        "name": "Hızlı Frekans Atlama Sistemi",
+        "text": "Ley Hattı Bozukluğunun etkileri nedeniyle Damgalama Cihazlarının direnci arttı. Bu Cihazları bozmak için <color=#FFD780FF>daha fazla sefer Elektrik Yüklü veya Ay Yüklü Hasarı</color> ya da <color=#FFD780FF>daha fazla Hasar vermelisin</color>. <color=#FFD780FF>Elektrik Yüklü veya Ay Yüklü Hasarı</color>, Damgalama Cihazlarına daha etkili bir şekilde Hasar verirken, cihazların kontrolden çıkıp Demir Yumruk Ördeğe çarptığında verdikleri Hasar ise cihazların aldığı <color=#FFD780FF>toplam Hasara</color> göre artar."
+      }
+    ],
+    "1008061": [
+      {
+        "name": "Başıboş Yankı",
+        "text": "Savaş başladıktan sonra Baş Düşman, olduğu yere bir Ay Taşı Dayanağı bırakır ve bir Başıboş Yankı hazırlamak için yüksek bir noktaya sıçrar. Bir süre sonra büyük ve güçlü bir Alan saldırısı gerçekleştirir. Ay Taşı Dayanağının üzerindeki çok katmanlı Toprak tılsımını kırmak için <color=#FFD780FF>Toprak ile başa çıkmaya uygun yöntemler</color> kullan. Dayanağı yok edersen becerinin hazırlanmasını kesintiye uğratır ve Baş Düşmana çok büyük Hasar verirsin. Hazırlık aşamasında Ay Taşı Dayanağı ne kadar çok hasar alırsa yok edildiğinde Baş Düşman da o kadar çok Hasar alır. Ley Hattı Bozukluğunun etkileri nedeniyle, Ay Taşı Dayanağına <color=#FFD780FF>Toprak</color> saldırılarıyla vurmak Baş Düşmana verilen Hasarı daha da artırır."
+      },
+      {
+        "name": "Sarsılmaz Kaya",
+        "text": "Ley Hattı Bozukluğunun etkileri nedeniyle Ay Taşı Dayanağının çok katmanlı Toprak Tılsımı daha dayanıklı hale gelir."
+      },
+      {
+        "name": "Parıltılı Koza",
+        "text": "Savaş sırasında Baş Düşman, Toprak gücünü kullanarak karakterlere Parıltılı Koza uygular ve kendi Toprak Direncini artırır. Parıltılı Koza etkisindeki karakterler <color=#FFD780FF>daha az Hasar verir ve daha az iyileştirme alır</color>. <color=#FFD780FF>Bir karakterin Canı iyileştirme yoluyla tamamen yenilendiğinde</color> kozadan kurtulur ve kısa bir süreliğine yeteneklerini güçlendiren Çözülme etkisini kazanır. Gruptaki herhangi bir karakter başarıyla kurtulduğunda Baş Düşman, Parıltılı Kozadan kazandığı Toprak Direncini kaybeder."
+      }
+    ],
+    "1009061": [
+      {
+        "name": "Ata Kurdun Ruhu: Tezahür",
+        "text": "Savaşın başlangıcında güçlü düşman, yanında savaşması için bir \"Ata Kurdun Ruhu\" çağırır. Ley Hattı bozukluklarından etkilenen düşman, <color=#FFD780FF>ruh tarafından kutsandığı sürece Hasar almaz</color>. Ruhani bir varlık olan \"Ata Kurdun Ruhu\", yalnızca <color=#FFD780FF>Ateş veya Elektrik Girdabı Tepkimeleriyle</color> kırılabilecek özel bir Buz Tılsımı tarafından korunur. Tılsım kırıldığında ruh ortadan kaybolur, böylece düşman geçici olarak felç olur ve yüksek geri tepme Hasarı alır. Tılsım aktifken ne kadar çok Hasar emerse geri tepme Hasarı da o kadar büyük olur. Ayrıca <color=#FFD780FF>Ateş ve Rüzgar Hasarı</color> bu geri tepme Hasarını daha da artırır."
+      }
+    ],
+    "1009063": [
+      {
+        "name": "Nöbet Denetimi",
+        "text": "Savaş başladığında Gözü Açık Olan, \"Nöbet Denetimi\" durumuna girer. Bu durumdayken kaç defa <color=#FFD780FF>Ateş/Su/Elektrik/Buz</color> Hasarı aldığını takip eder. Herhangi bir elementten 5 defa isabet alınca bu durumdan çıkar ve <color=#FFD780FF>o elementi izlenen bir hedef olarak kaydeder</color>. Hiçbir element başarıyla izlenemezse kayıt boş kalır ve bunun yerine tek seferlik Toprak Hasarı verir. İlk \"Nöbet Denetimi\" sona erdikten sonra düşman, belirli bir aralığın ardından bu duruma tekrar girer. Ley Hattı Bozukluğunun etkileri nedeniyle ikinci izleme aşaması daha uzun sürer ve önceden kaydedilmiş elementlerin tekrar izlenmesi için çok daha fazla isabet gerekir. Ley Hattı Bozukluğunun etkilerinden ötürü \"Nöbet Denetimi\" sırasında Gözü Açık Olan'ın Element Direnci ve Fiziksel Direnci artar."
+      },
+      {
+        "name": "Görüngü Hezeyanı",
+        "text": "İki tur Element İzlemesi tamamlandıktan sonra Gözü Açık Olan havaya yükselerek \"Görüngü Hezeyanı\" için hazırlanmaya başlar. Daha önce kaydettiği elementleri bırakır ve bunlara karşılık gelen iki Aktif Element Yıldızı çağırır. Eğer hiç element kaydedilmemişse onun yerine <color=#FFD780FF>tüm elementlere ve Fiziksel Hasara karşı yüksek dirence sahip</color> olan Etkisiz Element Yıldızları çağırır. Düşman, farklı elementlere sahip iki Aktif Element Yıldızı çağırırsa her iki yıldızın da yok edilmesi kolaylaşır. Bir Aktif Element Yıldızı yok edildiğinde, kaydedilen elemente göre düşmana büyük miktarda Hasar verir. Bir Etkisiz Element Yıldızı yok edildiğinde ise düşmana Toprak Hasarı verir. \"Görüngü Hezeyanı\" hazırlığını kesintiye uğratmak için <color=#FFD780FF>tüm Element Yıldızlarını yok et</color>. Eğer süre dolmadan her iki yıldız da yok edilmezse patlayarak devasa Alan Hasarı verirler."
+      }
+    ],
+    "1010061": [
+      {
+        "name": "Baskılama Alanı: Enerji Döngüleyici",
+        "text": "Savaş başladığında Baş Düşman, <color=#FFD780FF>Su Tılsımları</color> ile korunan 4 tespit cihazı yerleştirir ve <color=#FFD780FF>Buz ile Elektrik hariç tüm dirençlerini</color> artıran bir <color=#FFD780FF>Güç Kalkanı</color> veren özel bir Baskılama Alanı oluşturur. Alan bir süre aktif kaldıktan sonra Baş Düşman, devasa bir alanda hasar veren Alfa Saldırısını gerçekleştirir ve tüm tespit cihazlarını geri alarak bir <color=#FFD780FF>Su Tılsımı</color> yerleştirir. Tılsımın emilimi, geri alınan cihazların sayısına bağlıdır. Herhangi bir cihaz geri alamadığında yalnızca zayıf bir Su Tılsımı yerleştirilir."
+      },
+      {
+        "name": "Güç Kalkanı",
+        "text": "Ley Hattı Bozukluğu nedeniyle Güç Kalkanı kırıldığında Baş Düşmanın Baskılama Alanı çöker, bu da Baş Düşmanın bir defalığına devasa bir geri tepme hasarı almasına ve felç durumuna girmesine neden olur. Ayrıca Baş Düşman her Süper İletim veya Yıldız İletimi tepkimesinden etkilendiğinde sabit bir miktar Kalkan kaybeder. <color=#FFD780FF>Süper İletim ve Yıldız İletimi Hasarı</color>, düşmanın Kalkanını kırmada daha etkilidir ve Kalkan kırıldığında alacağı geri tepme hasarını daha da artırır."
+      },
+      {
+        "name": "Tespit Cihazı: Basınçlı Parça",
+        "text": "Tespit cihazları, <color=#FFD780FF>Su Tılsımları kırıldığında</color> veya <color=#FFD780FF>Donma etkisindeyken Tuzla Buz, Erime veya diğer Element Tepkimesi Hasarından etkilendiklerinde</color> yok olurlar. Ley Hattı bozukluğu nedeniyle Baş Düşmanın Kalkanı, yok edilen her Tespit Cihazı başına hasar alır."
+      }
+    ],
+    "1010063": [
+      {
+        "name": "Adaptif Önlemler: Soğuk Başlatma",
+        "text": "Savaş başladığında Baş Düşman <color=#FFD780FF>güçlü bir Kalkanla</color> korunur ve yüksek Tüm Element Direnci ve Fiziksel Direnç kazanır. Bir karakter Gece Ruhunun Lütfu durumuna girdiğinde ve bu durumu sürdürdüğünde, Baş Düşman Adaptif Önlemler için ilerleme biriktirir. Ley Hattı bozukluğu nedeniyle Baş Düşman, Adaptif Önlemler için ilerleme biriktirmeyi ilk kez tamamladıktan sonra <color=#FFD780FF>savaşın başında kazandığı tüm Direnç artışını</color> kaybeder, <color=#FFD780FF>Kalkanı</color> kırılır ve Kalkanın emdiği hasar miktarına göre geri tepme hasarı alır."
+      },
+      {
+        "name": "Yıldırım Küresi Topu: Yüksek Basınçlı Pompalar",
+        "text": "Adaptif Önlemler ilerlemesi dolduktan sonra Baş Düşman, Büyütme Mekanizmalarını etkinleştirir ve 2 blok Katı Filojiston çıkarıp içlerindeki enerjiyi soğurarak Yıldırım Küresi Topunu doldurur. Büyütme Mekanizmaları kendilerini korumak için güç alanları oluşturur. Onları yok etmek için <color=#FFD780FF>Katı Filojistona tırmanarak güç alanlarının içine girmelisin</color>. Tüm Büyütme Mekanizmaları yok edildikten sonra Yıldırım Küresi Topunun yüklenmesi durdurulur, Baş Düşman ise <color=#FFD780FF>felç olur ve geri tepme hasarı alır</color>. Ley Hattı bozukluğundan ötürü Adaptif Önlemler ilerlemesi zamanla artar ancak Yıldırım Küresi Topunu etkinleştirmek için gereken ilerleme eşiği daha yüksek olur."
+      }
+    ],
+    "1011061": [
+      {
+        "name": "Yıldırım Çağrısı: Sağlam Kalkan",
+        "text": "Ley Hattı bozukluğunun etkilerinden ötürü, savaşın başlangıcında Baş Düşman kendini korumak için Elektrik gücünü barındıran başından yararlanarak <color=#FFD780FF>dayanıklı bir Elektrik Tılsımı</color> oluşturur. Baş Düşmanın iki başı, düzenli aralıklarla birlikte hareket eder ve Elektrik Büyük Kılıcına, Rüzgar gücü yönlendirerek devasa bir Elektrik Şok Dalgası çıkarır. Bu esnada Baş Düşman <color=#FFD780FF>Işıltı: Yıldız Parıltısı</color> etkisi altındaysa gücü kontrolden çıkarak geri teper ve <color=#FFD780FF>Tılsımına hasar verir</color>. Element Tepkimeleri ile <color=#FFD780FF>Tılsım kırıldığında</color>, Baş Düşman bitkinlikten dolayı saldırmayı bırakır ve felç olur. <color=#FFD780FF>Buz ve Rüzgar Direnci büyük ölçüde azalır</color> ve Tılsım tarafından engellenen Hasara bağlı olarak tek seferlik yüksek bir geri tepme Hasarı alır. <color=#FFD780FF>Yıldız Parıltısı tepkimesi Hasarı</color>, Tılsım kırıldığında Baş Düşmanın alacağı geri tepme Hasarını artırır."
+      },
+      {
+        "name": "Bora Gücü: Şiddetli Saldırı",
+        "text": "Ley Hattı bozukluğundan ötürü savaş sırasında Baş Düşman, Rüzgar gücünü barındıran başını kullanarak havalanır, hızla daireler çizer ve Fırtına Şimşekleri ateşleyerek saldırır. Baş Düşman daire çizmeyi bitirdikten sonra bir burgaç oluşturur ve gücünü geri kazanmak için sahadaki Rüzgar Enerji Kürelerini içine çekip emmeye çalışır. Yeterince Rüzgar Küresi emdikten sonra tekrar havalanır ve tekrar daire çizerek saldırır. Rüzgar Küreleri, <color=#FFD780FF>Su/Ateş/Elektrik/Buz Hasarı</color> ile yok edilebilir. Ayrıca Baş Düşmanın Rüzgar Kürelerini emmesini önlemek için onu <color=#FFD780FF>Işıltı: Yıldız Parıltısı</color> etkisi altına alabilirsin. Baş Düşman yeterince Rüzgar Küresi emmeden önce Burgaç dağılırsa Baş Düşman anında felç olur, <color=#FFD780FF>Buz ve Rüzgar Direnci de büyük ölçüde azalır</color>."
+      }
+    ],
+    "1011062": [
+      {
+        "name": "Hızlı Ölüm",
+        "text": "Savaşta Canının belirli bir yüzdesini tüketerek \"Avlama\" kullanır: Bir karaktere isabet ettiğinde Canının belirli bir yüzdesini yeniler ve isabet ettiği karaktere Hayat Bağı verir. Hayat Bağı aktifken etkilenen karakter devamlı Hasar alır. Hayat Bağına sahip karakterler bu saldırıdan daha fazla Hasar alır."
+      },
+      {
+        "name": "Kan Takibi: Tehlikeli",
+        "text": "Ley Hattı bozukluğundan ötürü düşmanın müdahale becerisi ve müdahaleye karşı direnci büyük oranda artar. Havadayken duruşu bozulduğunda ışınlanarak hemen kaçınıp yere konabilir. \"Avlama\" kullanmaya hazırlanırken Kan Takibi durumuna girerek kendini korumak için bir Kalkan oluşturur. Kalkan aktifken <color=#FFD780FF>tüm karakterlere devamlı olarak Hayat Bağı verir</color>. Kalkan kırıldıktan sonra düşman büyük miktarda Hasar alır."
+      }
+    ],
+    "1012061": [
+      {
+        "name": "Koca Ağızlı Ayaz Perisi",
+        "text": "Savaş başladığında Baş Düşman, Rüzgar enerjisini kullanarak bir Saf Buz heykeli oluşturur. Kısa bir gecikmenin ardından heykel, sürekli kar topu fırlatan bir Koca Ağızlı Ayaz Perisine dönüşür.\nBu dönüşümü kesintiye uğratmak ve buz heykelini zararsız bir hayvan heykeline dönüştürmek için heykeli oluşturduğu sırada Baş Düşmana <color=#FFD780FF>Işıltı: Yıldız Parıltısı</color> uygula."
+      },
+      {
+        "name": "Yaratıcı Çılgınlık",
+        "text": "Ley Hattı Bozukluğunun etkileri nedeniyle Baş Düşman, <color=#FFD780FF>savaşa Tüm Element Direnci ve Fiziksel Direnci büyük ölçüde artmış olarak başlar</color> ve daha sık Saf Buz heykelleri oluşturur.\nBir buz heykeli küçük bir hayvan heykeline dönüştükten sonra kısa bir gecikmenin ardından patlayarak Baş Düşmana hasar verir ve <color=#FFD780FF>Tüm Element Direncini ve Fiziksel Direncini azaltırken Rüzgar Direncini daha da fazla azaltır</color>. Bu etki <color=#FFD780FF>en fazla 3 kademeye kadar birikebilir.</color>"
+      }
+    ],
+    "1012063": [
+      {
+        "name": "Buz Tabutu: İkiz Kristal Kafes",
+        "text": "Savaş sırasında Baş Düşmanın Canı belirli bir eşiğin altına düştüğünde, kendini bir Buz Tabutuna hapseder ve kendini korumak için bir <color=#FFD780FF>Buz Tılsımı</color> oluşturur.\nBuz Tabutu etkinken Baş Düşman etrafında sürekli olarak buz fırtınaları oluşturur. Eğer Buz Tabutu yok edilmezse Baş Düşman, Canının bir miktarını yeniler ve karşı saldırı yapmak üzere buz kılıçları oluşturur. Fakat onu koruyan Buz Tabutu yok edilirse Baş Düşman bir süreliğine zayıflamış duruma girer ve geri tepme hasarı alır. Ley Hattı Bozukluğu nedeniyle <color=#FFD780FF>Buz Tabutu daha dayanıklıdır</color>. İlk defa yok edildikten kısa bir süre sonra Baş Düşman <color=#FFD780FF>kendini yine bir Buz Tabutuna hapseder.</color>"
+      },
+      {
+        "name": "Buz Tabutu: Çarpık Kristal Kafes",
+        "text": "<color=#FFD780FF>Buz Tabutu etkinken</color> Baş Düşmana <color=#FFD780FF>Işıltı: Yıldız Parıltısı</color> uygulanırsa <color=#FFD780FF>Buz Tabutunun Buz Tılsımı, Hasar soğuran bir kalkana dönüşür</color>. Kalkan yok edildiğinde Baş Düşman büyük miktarda Geri Tepme Hasarı alır."
+      }
+    ],
+    "1013061": [
+      {
+        "name": "Soğuğa Karşı Cesaret: Koca Bir Yudum",
+        "text": "Ley Hattı bozukluğunun etkisiyle, Baş Düşman belirli aralıklarla bir matara çıkarıp kana kana içerek yüksek miktarda Cesaret toplar. İçtiği esnada <color=#FFD780FF>Işıltı: Yıldız Parıltısı</color> etkisinde kalırsa daha yavaş Cesaret kazanır. <color=#FFD780FF>Elektrik Hasarı</color> vermek Cesaretini azaltır. <color=#FFD780FF>Eğer Elektrik Hasarı ilgili Yıldız Parıltısı tepkimesi ile veriliyorsa</color> Cesareti çok daha büyük oranda azalır."
+      },
+      {
+        "name": "Cesur Saldırı",
+        "text": "Ley Hattı Bozukluğunun etkisiyle, Baş Düşmanların Cesareti tamamen dolduğunda Cesur Saldırı durumuna geçerler. Bu durumdayken saldırıları daha da hırçınlaşır. Ayrıca <color=#FFD780FF>bir Kalkan oluşturarak Elektrik Dirençlerini az miktarda artırırken, Elektrik dışındaki Tüm Element Direnci ve Fiziksel Direnç değerlerini büyük ölçüde artırırlar</color>. Cesur Saldırı durumu aktifken Baş Düşmanların Cesaretleri sürekli olarak azalır. <color=#FFD780FF>Elektrik Hasarı vermek de Cesaret tüketimini artırır</color>. Cesaretleri tamamen tükendiğinde ise bu durumdan çıkarlar ve devasa bir geri tepme hasarı alırlar. Cesur Saldırı sırasında Kalkanları ne kadar çok hasar alırsa, bu durum sona erdiğinde alacakları geri tepme hasarı da o kadar ağır olur. <color=#FFD780FF>Yıldız Parıltısı Tepkimesi Hasarı</color>, Kalkan kırıldığında alınan geri tepme hasarını artırır."
+      }
+    ],
+    "1014061": [
+      {
+        "name": "Sağlam Kabuk: Güçlendirilmiş",
+        "text": "Ley Hattı bozukluğu nedeniyle Baş Düşman savaşın başında sert kabuğuna çekilerek <color=#FFD780FF>son derece yüksek Tüm Element Direnci ve Fiziksel Direnç</color> kazanır. Darbe aldığında Öfke biriktirir ve tamamen dolduğunda öfkelenir. <color=#FFD780FF>Buz Hasarı daha fazla Öfke biriktirirken, ilgili Yıldız Parıltısı Tepkimesi Hasarı sayılan Buz Hasarı Öfkenin çok daha hızlı birikmesini sağlar</color>."
+      },
+      {
+        "name": "Çok Aşamalı Ters Dönme Tepkisi",
+        "text": "Ley Hattı bozukluğu nedeniyle Baş Düşman ilk defa öfkelendiğinde <color=#FFD780FF>ekstra Direncinin bir kısmını kaybeder</color>. İkinci defa öfkelendiğinde güçlü bir dönme saldırısı yapar ve saldırı sona erdiğinde Öfkeli Duruma girer. Baş Düşman saldırı sırasında <color=#FFD780FF>Işıltı: Yıldız Parıltısı</color> etkisinde kalırsa, dönme saldırısı kesintiye uğrayarak erkenden Öfkeli Duruma girer ve geri tepme hasarı alır."
+      },
+      {
+        "name": "Öfkeli Durum",
+        "text": "Bu durumdayken Baş Düşman <color=#FFD780FF>kabuğuna çekildiğinde kazandığı ekstra Direnci</color> kaybeder, Buz Direnci daha da düşer ve Öfkesi sürekli olarak azalır. Öfkesi tükendiğinde bu durumdan çıkar ve kabuğuna geri çekilir."
+      }
+    ],
+    "1015061": [
+      {
+        "name": "Primordial Shower: Electro",
+        "text": "During battle, the Nemesis will draw upon the power of Electro to unleash a Primordial Shower. If this attack hits a character protected by a <color=#FFD780FF>Shield</color>, the Nemesis will take DMG in return. If the Shield's elemental type is <color=#FFD780FF>Geo or Electro</color>, the amount of reflected DMG will be increased."
+      },
+      {
+        "name": "Scales and Claws",
+        "text": "When the battle begins, this Nemesis will scatter explosive scales around itself. After exploding, one of the scales will transform into a Geovishap to aid the Nemesis. While the Geovishap is present on the field, the Nemesis has its All Elemental RES and Physical RES greatly increased. Additionally, when the Nemesis prepares to unleash a Primordial Shower, the Geovishap will self-destruct, dealing massive Electro DMG to nearby characters."
+      },
+      {
+        "name": "Murky Turmoil",
+        "text": "When the Geovishap formed from a scale takes <color=#FFD780FF>DMG from an Enlightened Character who has gained the Grand Accord effect</color> for the first time, its true form will be revealed: It will lose a large amount of HP, and <color=#FFD780FF>its All RES will be greatly decreased</color>. Defeating this Geovishap will cause the Nemesis to take massive reflected DMG."
+      }
+    ],
+    "1015062": [
+      {
+        "name": "Lifeflare: Tenacity",
+        "text": "During battle, the Nemesis will consume its own HP to enter the Lifeflare: Tenacity state and gain multiple layers of restoring shields. While in this state, the Nemesis will restore its own HP whenever it deals DMG. Due to the Ley Line's effects, each time a layer of restoring shields is destroyed, the Nemesis will suffer a powerful impact that interrupts its current skill, causing it to lose a certain amount of HP. If the Nemesis is affected by <color=#FFD780FF>Radiance: Stellar Glimmer</color>, it will gain fewer layers of restoring shields upon entering this state.\nDue to the Ley Line disorder, these shields will be more durable, and the Nemesis will restore less HP while affected by <color=#FFD780FF>Radiance: Stellar Glimmer</color>."
+      },
+      {
+        "name": "Scorching Radiance: Revitalization",
+        "text": "When the number of restoring shield layers falls below a certain threshold or the Nemesis has been in the Lifeflare: Tenacity state for a certain duration, it will attempt to unleash Scorching Radiance: Revitalization, which causes it to perform an AoE attack and exit the Lifeflare: Tenacity state. This attack can only be interrupted by destroying all layers of restoring shields. Due to the Ley Line disorder, the Nemesis will restore a large amount of HP as long as it successfully unleashes Scorching Radiance: Revitalization."
+      }
+    ]
+  },
+  "tags": {
+    "1001061": {
+      "good": "{SPRITE_PRESET#11003} Karakterleri",
+      "bad": "{SPRITE_PRESET#11002} Karakterleri"
+    },
+    "1001062": {
+      "good": "{SPRITE_PRESET#11007} ve {SPRITE_PRESET#11003} Karakterleri",
+      "bad": "{SPRITE_PRESET#11001} ve {SPRITE_PRESET#11002} Karakterleri"
+    },
+    "1001063": {
+      "good": "{SPRITE_PRESET#11001} Karakterleri"
+    },
+    "1002061": {
+      "good": "Seri Element Hasarı | Gece Ruhu Tesirli Hasar"
+    },
+    "1002062": {
+      "good": "Aralıklı Hasar",
+      "bad": "Seri Hasar"
+    },
+    "1002063": {
+      "good": "{SPRITE_PRESET#11034} Tepkimeleri | Kalkanlar"
+    },
+    "1003061": {
+      "good": "Çoklu Element Hasarı",
+      "bad": "Tek Element Hasarı"
+    },
+    "1003062": {
+      "good": "{SPRITE_PRESET#11029} Tepkimeleri",
+      "bad": "{SPRITE_PRESET#11003} Karakterleri"
+    },
+    "1003063": {
+      "good": "{SPRITE_PRESET#11034} Tepkimeleri | {SPRITE_PRESET#11004} Karakterleri"
+    },
+    "1004061": {
+      "good": "Seri Element Hasarı | Çoklu Element Hasarı | Ay Tepkimesi Hasarı"
+    },
+    "1004062": {
+      "good": "Ay Sembolü: Yükselen Parıltı"
+    },
+    "1004063": {
+      "good": "Hayat Bağı Karakterleri | Kalkan Karakterleri"
+    },
+    "1005061": {
+      "good": "{SPRITE_PRESET#11001}, {SPRITE_PRESET#11002} ve {SPRITE_PRESET#11007} karakterleri"
+    },
+    "1005062": {
+      "good": "{SPRITE_PRESET#11003} karakterleri | Menzilli Saldırı karakterleri | Kitle Kontrol karakterleri",
+      "bad": "Yakın Dövüş Karakterleri"
+    },
+    "1005063": {
+      "good": "Havadan Saldırı Karakterleri"
+    },
+    "1006061": {
+      "good": "Ay Tepkimesi Hasarı"
+    },
+    "1006063": {
+      "good": "{SPRITE_PRESET#11002} Karakterleri",
+      "bad": "{SPRITE_PRESET#11003} Karakterleri"
+    },
+    "1007061": {
+      "good": "{SPRITE_PRESET#11003}{SPRITE_PRESET#11004} Karakterleri | Kitle Kontrol Karakterleri"
+    },
+    "1007062": {
+      "good": "{SPRITE_PRESET#11034} Tepkimeleri | {SPRITE_PRESET#11004} Karakterleri"
+    },
+    "1008061": {
+      "good": "{SPRITE_PRESET#11006} Karakterleri | İyileştirme Karakterleri"
+    },
+    "1009061": {
+      "good": "{SPRITE_PRESET#11028} ve {SPRITE_PRESET#11024} tepkimeleri avantajlı"
+    },
+    "1009063": {
+      "good": "{SPRITE_PRESET#11027} ve {SPRITE_PRESET#11035} tepkimeleri avantajlı"
+    },
+    "1010061": {
+      "good": "{SPRITE_PRESET#11001} {SPRITE_PRESET#11004} Karakterleri  |  Menzilli Karakterler",
+      "bad": "{SPRITE_PRESET#11002} Karakterleri  |  Yakın Dövüş Karakterleri"
+    },
+    "1010063": {
+      "good": "Gece Ruhunun Lütfu Karakterleri"
+    },
+    "1011061": {
+      "good": "{SPRITE_PRESET#11022} Tepkimeleri  | {SPRITE_PRESET#11001} Karakterleri"
+    },
+    "1011062": {
+      "good": "Hayat Bağı Karakterleri | Kalkan Karakterleri"
+    },
+    "1012061": {
+      "good": "Yıldız Parıltısı karakterleri  | {SPRITE_PRESET#11005} karakterleri"
+    },
+    "1012063": {
+      "good": "Yıldız Parıltısı Karakterleri  | {SPRITE_PRESET#11003} Karakterleri"
+    },
+    "1013061": {
+      "good": "Yıldız Parıltısı karakterleri  | {SPRITE_PRESET#11004} karakterleri"
+    },
+    "1014061": {
+      "good": "{SPRITE_PRESET#11001} Karakterleri | Yıldız Parıltısı Karakterleri  | Yüksek Frekanslı Hasar Karakterleri",
+      "bad": "Düşük Frekanslı Hasar Karakterleri"
+    },
+    "1015061": {
+      "good": "Enlightened Characters | Shield Characters"
+    },
+    "1015062": {
+      "good": "Stellar Glimmer characters  | Shield Characters"
+    }
+  },
+  "season": {
+    "5269001": "Akın Püskürten",
+    "5269002": "Vahşi Taarruz",
+    "5269003": "Korkunç Şok Saldırısı",
+    "5269004": "Yıldırım Harekatı",
+    "5269005": "Sarsıntılı Düşüş",
+    "5269006": "Kötülüğü Kovma Savaşı",
+    "5269007": "Parçala ve Yok Et",
+    "5269008": "Parçalanmış Yeşim Savaşı",
+    "5269009": "Uğuldayan Tufan Savaşı",
+    "5269010": "Vahşi Sarsıntılar",
+    "5269011": "Yıldız Patlaması Savaşı",
+    "5269012": "Işıltılı Savaş Cephesi",
+    "5269013": "Dev Dalgaların Arasında Kapışma",
+    "5269014": "Ayaz Kılıcı Çarpışması",
+    "5269015": "Battle of Surging Thunder"
+  }
+}

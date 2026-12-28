@@ -3,19 +3,19 @@
     "amuletGenAmt": "Số Khuyết Ngọc Dậy Sóng tạo ra",
     "absorb": "Sau khi hấp thụ Khuyết Ngọc Dậy Sóng",
     "enerRest": {
-      "none": "Lượng hồi Năng Lượng với mỗi Ngọc",
-      "over35": "Lượng hồi Năng Lượng với mỗi Ngọc (năng lượng trên 35%)",
-      "under35": "Lượng hồi Năng Lượng với mỗi Ngọc (năng lượng dưới 35%)"
+      "none": "Năng Lượng hồi mỗi Khuyết Ngọc",
+      "over35": "Năng Lượng hồi mỗi Khuyết Ngọc (trên 35% Năng Lượng)",
+      "under35": "Năng Lượng hồi mỗi Khuyết Ngọc (dưới 35% Năng Lượng)"
     }
   },
   "burst": {
     "3rd": "Sát thương Sấm Sét Uy Vũ thứ 3",
-    "thunderCd": "Thời gian chờ Sấm Sét Uy Vũ"
+    "thunderCd": "CD Sấm Sét Uy Vũ"
   },
   "passive2": {
-    "enerRech_": "Hiệu Quả Nạp Nguyên Tố nhận thêm từ Khuyết Ngọc Dậy Sóng"
+    "enerRech_": "Hiệu Quả Nạp Nguyên Tố thêm từ Khuyết Ngọc Dậy Sóng"
   },
   "c2": {
-    "thunderHit": "Địch đã trúng đòn <Strong>Sấm Sét Uy Vũ</strong>"
+    "thunderHit": "Kẻ địch đã trúng <strong>Sấm Sét Uy Vũ</strong>"
   }
 }

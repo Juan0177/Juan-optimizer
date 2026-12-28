@@ -1,0 +1,15 @@
+{
+  "a1": {
+    "name": "Aufeinanderfolgende „Arataki Kesagiri“"
+  },
+  "a4": {
+    "dmgInc": "SCH-Erhöhung von „Arataki Kesagiri“"
+  },
+  "c1": {
+    "initialGain": "Erhaltene Stapelungen „superstarke Superkraft“",
+    "timedGain": "Nach 1 s 1.5 s lang alle 0.5 s Stapelungen „superstarke Superkraft“"
+  },
+  "c4": {
+    "name": "Nach dem Ende des Zustands „wütender Oni-König“"
+  }
+}

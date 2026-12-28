@@ -1,0 +1,20 @@
+{
+  "loadoutSettings": {
+    "theorycraftBtn": "Теорикрафт этого билда"
+  },
+  "mTargetEditor": {
+    "noReaction": "Без реакций"
+  },
+  "mTargetImport": {
+    "label": "Данные JSON",
+    "import": "Импортировать",
+    "about": "Вставьте текст цели, которой с вами поделились, или из руководства KQM.",
+    "heading": "Импорт цели",
+    "importTeam": "Импортировать как отряд",
+    "isTeam": "Это отряд, а не цель.",
+    "notTarget": "Это не текст цели."
+  },
+  "showFormulas": {
+    "title": "Формулы и расчёты"
+  }
+}

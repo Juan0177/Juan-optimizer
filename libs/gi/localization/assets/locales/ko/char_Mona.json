@@ -1,8 +1,10 @@
 {
-  "omen": "적이 포영 상태가 됨",
+  "omen": "적이 성이의 영향을 받음",
   "hitOp": {
-    "affectedByOmen": "포영 상태의 적에게 피해를 줌"
+    "affectedByOmen": "성이의 영향을 받은 적에게 명중한 후"
   },
-  "frozenDuration": "<cryo>빙결</cryo> 반응 지속 시간",
-  "uponSprint": "흐르는 허와 실 상태 진입후"
+  "frozenDuration": "<shattered>빙결</shattered> 지속 시간",
+  "uponSprint": "흐르는 허와 실 사용 후",
+  "lockStacksCond": "<strong>수성천의 빛</strong> 스택",
+  "ca_mult_": "강공격 피해 계수"
 }

@@ -1,16 +1,21 @@
 {
   "skill": {
-    "amuletGenAmt": "Número de Abalorios de la Profusión generados",
-    "absorb": "Después de absorber un Abalorio de la Profusión"
+    "amuletGenAmt": "Número de abalorios de la profusión generados",
+    "absorb": "Tras absorber un abalorio de la profusión",
+    "enerRest": {
+      "none": "Energía recuperada por abalorio",
+      "over35": "Energía recuperada por abalorio (más del 35% de Energía)",
+      "under35": "Energía recuperada por abalorio (menos del 35% de Energía)"
+    }
   },
   "burst": {
-    "3rd": "Daño del 3er Rayo Temible",
-    "thunderCd": "Tiempo de Recarga de Rayo Temible"
+    "3rd": "Daño del 3er rayo temible",
+    "thunderCd": "TdE de rayo temible"
   },
   "passive2": {
-    "enerRech_": "Recarga de Energía adicional de Abalorio de la Profusión"
+    "enerRech_": "Recarga de Energía adicional de abalorio de la profusión"
   },
   "c2": {
-    "thunderHit": "Oponentes siendo golpeados por <strong>Rayo Temible</strong>"
+    "thunderHit": "Enemigo golpeado por <strong>rayo temible</strong>"
   }
 }

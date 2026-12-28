@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "Bônus de missões",
+  "bonusCanned": "Depois de usar Conhecimento Enlatado ativado na Missão do Arconte \"Ever So Close\"",
+  "bonusSkirk1": "Depois de concluir a etapa 2 do Treinamento Especial na Missão Lendária da Skirk",
+  "bonusSkirk2": "Depois de concluir a etapa 6 do Treinamento Especial na Missão Lendária da Skirk",
+  "bonusSkirk3": "Depois de concluir a etapa 9 do Treinamento Especial na Missão Lendária da Skirk",
+  "lockedPassiveCond": "Depois de concluir a Missão do Arconte \"True Moon\"",
+  "resonance": {
+    "anemo": "Em ressonância com <anemo>Anemo</anemo>",
+    "geo": "Em ressonância com <geo>Geo</geo>",
+    "electro": "Em ressonância com <electro>Electro</electro>",
+    "dendro": "Em ressonância com <dendro>Dendro</dendro>",
+    "hydro": "Em ressonância com <hydro>Hydro</hydro>",
+    "pyro": "Em ressonância com <pyro>Pyro</pyro>",
+    "cryo": "Em ressonância com <cryo>Cryo</cryo>"
+  }
+}

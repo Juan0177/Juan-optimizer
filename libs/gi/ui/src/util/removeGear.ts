@@ -12,49 +12,33 @@ export function removeGearWithUndo(
   }: { artifactIds?: readonly string[]; weaponIds?: readonly string[] }
 ) {
   const arts = artifactIds
-    .map((id) => database.arts.get(id))
-    .filter((art) => !!art && !art.lock)
+    .flatMap((id) => database.arts.get(id) ?? [])
+    .filter(({ lock }) => !lock)
   const weapons = weaponIds
-    .map((id) => database.weapons.get(id))
-    .filter((weapon) => !!weapon && !weapon.lock && !weapon.location)
-  const going = new Set(weapons.map((weapon) => weapon!.id))
+    .flatMap((id) => database.weapons.get(id) ?? [])
+    .filter(({ lock, location }) => !lock && !location)
+  const going = new Set(weapons.map(({ id }) => id))
   const builds = database.builds.entries.filter(
     ([, { weaponId }]) => weaponId && going.has(weaponId)
   )
   const before = new Set(database.weapons.keys)
-  for (const art of arts) database.arts.remove(art!.id)
-  for (const weapon of weapons) database.weapons.remove(weapon!.id)
-  // (a build without its weapon takes a plain one: a new one if there is none to spare, which may
-  // get the id of one that went)
-  const standIns = new Map(
-    database.weapons.entries.filter(([id]) => !before.has(id) || going.has(id))
-  )
+  for (const { id } of arts) database.arts.remove(id)
+  for (const { id } of weapons) database.weapons.remove(id)
+  // (a build without its weapon takes a plain one: a new one if there is none to spare)
+  const standIns = database.weapons.values.filter(({ id }) => !before.has(id))
 
   const undo = () => {
-    // (one whose id a newer piece has by now comes back with another)
-    for (const art of arts) {
-      const { id, ...value } = art!
-      if (database.arts.get(id)) database.arts.new(value)
-      else database.arts.set(id, value)
-    }
-    const idNow = new Map<string, string>()
-    for (const weapon of weapons) {
-      const { id, ...value } = weapon!
-      const there = database.weapons.get(id)
-      if (!there || there === standIns.get(id)) database.weapons.set(id, value)
-      else idNow.set(id, database.weapons.new(value))
-    }
-    for (const [buildId, { weaponId }] of builds)
-      if (weaponId && database.builds.get(buildId))
-        database.builds.set(buildId, {
-          weaponId: idNow.get(weaponId) ?? weaponId,
-        })
-    for (const id of standIns.keys())
+    for (const art of arts) database.arts.set(art.id, art)
+    for (const weapon of weapons) database.weapons.set(weapon.id, weapon)
+    for (const [id, { weaponId }] of builds)
+      if (database.builds.get(id)) database.builds.set(id, { weaponId })
+    // (one that was changed since then stays)
+    for (const standIn of standIns)
       if (
-        !going.has(id) &&
-        !database.builds.values.some(({ weaponId }) => weaponId === id)
+        database.weapons.get(standIn.id) === standIn &&
+        !database.builds.values.some(({ weaponId }) => weaponId === standIn.id)
       )
-        database.weapons.remove(id)
+        database.weapons.remove(standIn.id)
   }
   return { count: arts.length + weapons.length, undo }
 }

@@ -71,6 +71,33 @@
       "18": "<br/>",
       "19": "<i>Um verdadeiro mestre da pedra pode entalhar jade e dar forma ao ouro. </i>"
     },
+    "upgradedDescription": {
+      "0": "O Poder Geo cobre todas as montanhas, terras e rochas. Mas poucas são as pessoas que o podem usar livremente.",
+      "1": "<br/>",
+      "2": "<strong>Pressionar</strong>",
+      "3": "Ordena que o elemento Geo na terra se una em Estela de Pedra.",
+      "4": "<br/>",
+      "5": "<strong>Manter Pressionado</strong>",
+      "6": "Ordena que elementos Geo ao redor explodam, causando o seguinte efeito:",
+      "7": [
+        " Cria uma Estela de Pedra;",
+        " Forma um Escudo de Jade, que absorve o Dano com base na Vida Máxima de Zhongli;",
+        " Causa <geo>Dano Geo em uma AdE</geo>;",
+        " Se houver alvos com <geo>Elemento Geo</geo> nas proximidades, absorverá o <geo>Elemento Geo</geo> de até dois alvos. Esse efeito não causa dano."
+      ],
+      "8": "<br/>",
+      "9": "<strong>Estela de Pedra</strong>",
+      "10": "Ao ser criada, causa <geo>Dano Geo em uma AdE</geo>.",
+      "11": "Além disso, enquanto existir, ressoará com <geo>Construções Geo</geo> próximas, causando <geo>Dano Geo</geo> aos inimigos próximos.",
+      "12": "A Estela de Pedra é considerada uma <geo>Construção Geo</geo>, pode parar ataques, e pode ser escalada.",
+      "13": "Inicialmente só é possível existir uma Estela de Pedra, criada pelo próprio Zhongli, ao mesmo tempo.",
+      "14": "<br/>",
+      "15": "<strong>Escudo de Jade</strong>",
+      "16": "Absorve 150% de todos os Danos Elementais e Danos Físicos.",
+      "17": "Os personagens sob a proteção do Escudo de Jade diminuem a RES Elemental e RES Física de todos os inimigos em 20% numa pequena AdE.",
+      "18": "<br/>",
+      "19": "<i>Um verdadeiro mestre da pedra pode entalhar jade e dar forma ao ouro.</i>"
+    },
     "skillParams": {
       "0": "Dano da Estela de Pedra/Ressonância",
       "1": "Recarga de Pressionar",
@@ -159,14 +186,15 @@
     "description": {
       "0": "Depois de completar <strong>Crônicas da Iluminação: Autodisciplina</strong>, Zhongli se tornará um personagem <strong>Yang</strong> e <strong>Yin</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: todas as <strong>Estelas de Pedra</strong> criadas por Zhongli são fortalecidas:",
-      "3": [
-        " Quando a Estela de Pedra for destruída por um inimigo, cria uma <strong>Estela de Pedra: Amplificada</strong> no local original. A Estela de Pedra: Amplificada não é considerada uma <geo>Construção Geo</geo>. Com exceção disso, ela possui os mesmos atributos.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>：",
+      "3": "Quando a equipe tiver 1/2/3 outros personagens de Liyue além de Zhongli, aumenta o Dano de <strong>Chuva Estelar</strong>, com um valor de aumento equivalente a 49%/59%/69% da Vida Máxima de Zhongli. Além disso, quando a Chuva Estelar cair, criará <strong>Estela de Pedra</strong> no local da queda.",
+      "4": "A Estela de Pedra: Amplificada não é considerada uma <geo>Construção Geo</geo>. Com exceção disso, ela possui os mesmos atributos.",
+      "5": [
         " O personagem ativo próximo de uma Estela de Pedra obtém o efeito <strong>União Milenar</strong>.",
-        " Quando a Estela de Pedra ressoar, personagens sob efeito de <strong>União Milenar</strong> desencadearão a especial <strong>Ressonância Celestial</strong> uma vez, causando 25.9% da Vida Máxima atual de Zhongli como <geo>Dano Geo em AdE</geo>. Esse efeito pode ser desencadeado uma vez a cada 1.8s. Quando o ataque de<strong>Ressonância Celestial</strong> atingir um inimigo, reduz a sua RES para cada tipo de Elemento e RES Física com base na Vida Máxima de Zhongli. Cada 1000 de Vida Máxima reduzem a RES em 0.25% por 6s. É possível reduzir até 10%."
+        " Quando a Estela de Pedra ressoar, personagens sob efeito de <strong>União Milenar</strong> desencadearão a especial <strong>Ressonância Celestial</strong> uma vez, causando 25.9% da Vida Máxima atual de Zhongli como <geo>Dano Geo em AdE</geo>. Esse efeito pode ser desencadeado uma vez a cada 1.8s. Quando o ataque de <strong>Ressonância Celestial</strong> atingir um inimigo, reduz a sua RES para cada tipo de Elemento e RES Física com base na Vida Máxima de Zhongli. Cada 1000 de Vida Máxima reduzem a RES em 0,5% por 6s. É possível reduzir até 17,5%."
       ],
-      "4": "<br/>",
-      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: personagens sob efeito de <strong>União Milenar</strong> ganham 25% de aumento de força do Escudo."
+      "6": "<br/>",
+      "7": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta a Vida de Zhongli e de todos os outros personagens Iluminados da equipe em 25%."
     }
   },
   "constellation1": {
@@ -176,9 +204,7 @@
     },
     "upgradedDescription": {
       "0": "É possível criar até 2 Estelas de Pedra da Habilidade Elemental <strong>Dominus Lapidis</strong> simultaneamente.",
-      "1": "Usos da Habilidade Elemental +1.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>:",
-      "3": "Quando personagens possuem <strong>União Milenar</strong> estiverem sob influência de pelo menos 2 <strong>Estelas de Pedra</strong>, <strong>Ressonância Celestial</strong> aumentará o Dano causado em 130% do original."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando personagens possuem <strong>União Milenar</strong> estiverem sob influência de pelo menos 2 <strong>Estelas de Pedra</strong>, <strong>Ressonância Celestial</strong> aumentará o Dano causado em 139% do original."
     }
   },
   "constellation2": {
@@ -188,7 +214,7 @@
     },
     "upgradedDescription": {
       "0": "Quando a <strong>Chuva Estelar</strong> cair, dará um Escudo de Jade para os personagens ao redor em campo próximos.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: personagens protegidos por um Escudo de Jade causam 50% a mais de Dano contra inimigos."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando a <strong>Chuva Estelar</strong> cair, uma <strong>Estela de Pedra</strong> adicional será criada. Enquanto a <strong>União Milenar</strong> estiver ativo, Zhongli e os personagens com o efeito <strong>União Milenar</strong> causam 50% a mais de Dano contra inimigos."
     }
   },
   "constellation3": {
@@ -225,7 +251,8 @@
     "upgradedDescription": {
       "0": "Quando o Escudo de Jade sofrer Dano, regenera Vida para o personagem atual em 40% do Dano sofrido.",
       "1": "Uma regeneração individual não pode ultrapassar 8% da Vida Máxima atual do personagem.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando a Estela de Pedra ressoar, personagens sob efeito de <strong>União Milenar</strong> obtêm <strong>Brilho Poderoso Celestial</strong>: na próxima vez que atingirem um inimigo, consomem esse efeito e invocam uma lança de pedra que os golpeia, causando 59% da Vida atual de Zhongli como <strong>Dano Geo em AdE</strong>. Esse efeito pode ser desencadeado uma vez a cada 3.8s."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: o efeito da Constelação <strong>\"Pedra, a Vela de Jade\"</strong> é fortalecido: durante a duração do efeito <strong>União Milenar</strong>, Zhongli e os personagens com o efeito <strong>União Milenar</strong> causam 50% a mais de Dano a inimigos e têm o Dano CRIT aumentado em 80%.",
+      "3": "Quando a Estela de Pedra ressoar, personagens sob efeito de <strong>União Milenar</strong> obtêm <strong>Brilho Poderoso Celestial</strong>: na próxima vez que atingirem um inimigo, consomem esse efeito e invocam uma lança de pedra que os golpeia, causando 59% da Vida atual de Zhongli como <strong>Dano Geo em AdE</strong>. Esse efeito pode ser desencadeado uma vez a cada 3.8s."
     }
   }
 }

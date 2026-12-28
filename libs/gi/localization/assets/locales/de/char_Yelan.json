@@ -1,0 +1,19 @@
+{
+  "c2": {
+    "dmg": "SCH von „Viel hilft viel“"
+  },
+  "c4": {
+    "condName": "Vom Seil markierte Gegner"
+  },
+  "c6": {
+    "dmg": "SCH der Durchstoßpfeile (Gewinnstrategie)"
+  },
+  "enlightened": {
+    "a4OffField": "SCH-Bonus inaktiver Mitglieder",
+    "exquisiteBarb": "SCH der Durchstoßpfeile der Mystik",
+    "barbDmg": "SCH-Bonus der Durchstoßpfeile (auch der Mystik)",
+    "c2A4Stacks": "Treffer der Durchstoßpfeile (auch der Mystik)",
+    "c2A4Dmg": "Höherer Bonus und höhere Grenze von „Glückswürfel“",
+    "c6CritDMG": "KSCH der Durchstoßpfeile (auch der Mystik)"
+  }
+}

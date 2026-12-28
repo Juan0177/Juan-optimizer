@@ -1,8 +1,8 @@
 {
   "passive1": {
-    "cond": "Внутри песни <strong>Да начнется шоу♪</strong>"
+    "cond": "В мелодии навыка <strong>Да начнётся шоу♪</strong>"
   },
   "constellation2": {
-    "cond": "Во время <strong>Да начнется шоу♪</strong>"
+    "cond": "Во время навыка <strong>Да начнётся шоу♪</strong>"
   }
 }

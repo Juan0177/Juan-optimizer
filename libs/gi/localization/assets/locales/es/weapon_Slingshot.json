@@ -1,3 +1,5 @@
 {
-  "condName": "Golpea con Ataque Normal/Cargado en menos de 0,3s"
+  "condName": "Golpe de Ataque Normal/Cargado",
+  "less": "Menos de 0.3s después de dispararse",
+  "more": "Más de 0.3s después de dispararse"
 }

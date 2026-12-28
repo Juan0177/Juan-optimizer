@@ -1,0 +1,15 @@
+{
+  "char": "ตัวละคร",
+  "builds": "บิลด์",
+  "teammates": "เพื่อนร่วมทีม",
+  "onField": "ในสนาม",
+  "optimize": "สร้าง",
+  "cancel": "ยกเลิก",
+  "build_other": "{{count}} บิลด์",
+  "buildDropdownDesc": "ลดจำนวนบิลด์ที่สร้างเพื่อให้คำนวณเร็วขึ้น",
+  "weaponFilter": "ตัวกรองอาวุธ",
+  "stats": "ค่าสถานะ",
+  "other": "อื่นๆ",
+  "optTarget": "เป้าหมาย",
+  "filters": "ตัวกรอง"
+}

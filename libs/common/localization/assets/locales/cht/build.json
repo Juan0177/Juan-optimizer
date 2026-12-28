@@ -1,0 +1,64 @@
+{
+  "buildCard": {
+    "source": "來源：{{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "「已裝備」的複本",
+      "nameTc": "已裝備的配裝 - 副本"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "{{name}}的複本",
+      "nameTc": "{{name}} - 副本"
+    },
+    "edit": {
+      "label": "配裝名稱",
+      "desc": "配裝說明"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "{{name}}的複本"
+    }
+  },
+  "equipBuildModal": {
+    "label": "配裝名稱",
+    "newName": "{{currentName}}的複本",
+    "cancel": "取消",
+    "equip": "裝備",
+    "done": "已裝備",
+    "after": "變更後",
+    "change": "變更此配裝",
+    "changed": "已變更「{{name}}」",
+    "keepCopy": "將此配裝目前的狀態保留為副本",
+    "now": "目前",
+    "saveCurrent": "先將目前裝備儲存為配裝",
+    "savedOnly": "只會變更這套已儲存的配裝：不會在角色之間移動任何裝備。",
+    "takenFrom": "取用裝備自",
+    "takenSwap": "對方會獲得被替換下來的裝備；若沒有，則該部位留空。",
+    "titleBuild": "變更「{{name}}」",
+    "titleCharacter": "裝備給 <2></2>"
+  },
+  "compareBtn": {
+    "compare": "比較",
+    "equipped": "已裝備",
+    "crrBadge": "目前"
+  },
+  "buildDisplay": {
+    "equipped": "已裝備"
+  },
+  "delete": {
+    "asActive": "使用中",
+    "asCompare": "比較對象",
+    "asPrevious": "從理論分析返回的連結",
+    "cancel": "取消",
+    "confirm": "刪除",
+    "done": "已刪除「{{name}}」",
+    "doneTeams_other": "{{count}} 支隊伍已恢復為「已裝備」",
+    "title": "要刪除「{{name}}」嗎？",
+    "unused": "沒有隊伍使用。",
+    "used_other": "{{count}} 支隊伍正在使用。這些隊伍會恢復為已裝備的配裝。"
+  }
+}

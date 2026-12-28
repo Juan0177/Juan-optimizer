@@ -45,6 +45,7 @@ import {
   Suspense,
   useCallback,
   useDeferredValue,
+  useLayoutEffect,
   useMemo,
   useState,
 } from 'react'
@@ -61,16 +62,13 @@ export default function PageCharacter() {
   } = useMatch({ path: '/characters/:characterKey', end: false }) ?? {
     params: {},
   }
-  const characterKey = useMemo(() => {
-    if (!characterKeyRaw) return null
-    if (!isCharacterKey(characterKeyRaw)) {
-      navigate('/characters')
-      return null
-    }
-    const character = database.chars.get(characterKeyRaw)
-    if (!character) database.chars.getWithInitWeapon(characterKeyRaw)
-    return characterKeyRaw as CharacterKey
-  }, [characterKeyRaw, navigate, database])
+  const characterKey =
+    characterKeyRaw && isCharacterKey(characterKeyRaw) ? characterKeyRaw : null
+  // (a link to a character not added yet adds it, and one to none leads to the list)
+  useLayoutEffect(() => {
+    if (characterKey) database.chars.getWithInitWeapon(characterKey)
+    else if (characterKeyRaw) navigate('/characters')
+  }, [characterKey, characterKeyRaw, navigate, database])
 
   const { t } = useTranslation([
     'page_character',

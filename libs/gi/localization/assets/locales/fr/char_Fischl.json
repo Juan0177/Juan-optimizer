@@ -1,7 +1,10 @@
 {
-  "a1Name": "DGT de Foudre divine d'un tir chargé",
+  "a1Name": "DGT de Foudre divine (tir chargé)",
   "a2Name": "DGT de Foudre divine",
   "c1Name": "DGT d'attaque conjointe",
-  "c4AoeDmg": "Dégats de zone additionnels",
-  "c6OzDmg": "DGT d'attaque coordonnée"
+  "c4AoeDmg": "DGT de zone supplémentaires",
+  "c6OzDmg": "DGT d'attaque coordonnée",
+  "lockEcLcCond": "Après qu’un membre de l’équipe a déclenché une réaction d’<electrocharged>Électrocution</electrocharged> ou de <lunarcharged>Sélénocution</lunarcharged>",
+  "c6Cond": "Après une attaque coordonnée d’Oz",
+  "c6Text": "Renforcement des effets de <strong>Veillée de la sorcière : Nocturne fantomatique</strong>"
 }

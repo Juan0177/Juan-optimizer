@@ -7,7 +7,8 @@ import { TeamOptimizeStart } from './TeamOptimizeStart'
 vi.mock('./MemberAvatar', () => ({ MemberAvatar: () => null }))
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDatabase: () => ({}),
-  useTeam: () => undefined,
+  useTeam: (_: string, pick?: (team: undefined) => unknown) =>
+    pick?.(undefined),
 }))
 
 afterEach(cleanup)

@@ -1,8 +1,8 @@
 {
   "name": "청평",
-  "title": "",
+  "title": "신의 한 수",
   "description": "",
-  "constellationName": "작은여우자리",
+  "constellationName": "목야호자리",
   "auto": {
     "name": "선수 잡기",
     "fields": {
@@ -50,7 +50,7 @@
     "skillParams": {
       "0": "스킬 피해",
       "1": "따내기 피해",
-      "2": "검정 말 피해 증가",
+      "2": "흑돌 피해 증가",
       "3": "백돌 놓기 간격(필드)",
       "4": "백돌 놓기 간격(대기 상태)",
       "5": "지속 시간",
@@ -77,7 +77,7 @@
     },
     "skillParams": {
       "0": "스킬 피해",
-      "1": "흰색 말 놓기",
+      "1": "백돌 놓기",
       "2": "재사용 대기시간",
       "3": "원소 에너지",
       "4": "",
@@ -103,9 +103,9 @@
     "description": {
       "0": "청평이 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>백돌</strong></tooltip>을 놓을 시 다음 3가지 버프 중 하나를 랜덤으로 획득한다. 버프는 <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>바둑판</strong></tooltip> 종료 시까지 지속된다.",
       "1": [
-        "주는 피해 4% 증가.",
-        "치명타 확률 4% 증가.",
-        "원소 충전 효율 4% 증가."
+        "주는 피해 5% 증가.",
+        "치명타 확률 5% 증가.",
+        "원소 충전 효율 5% 증가."
       ],
       "2": "상술한 3가지 버프는 각각 중첩된다. 최대 중첩수: 4스택. <strong>백돌</strong>을 놓을 시 이미 최대치까지 중첩된 버프는 획득하지 않는다"
     }
@@ -113,7 +113,7 @@
   "passive2": {
     "name": "일깨우기",
     "description": {
-      "0": "원소폭발 <strong>봉익세</strong> 발동 후, 다음에 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>흰색 돌</strong></tooltip>의 <strong>따내기</strong> 효과 발동 시 이번 공격이 주는 피해가 증가하며, 청평 공격력의 444%만큼 증가한다"
+      "0": "원소폭발 <strong>봉익세</strong> 발동 후, 다음에 <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>흰색 돌</strong></tooltip>의 <strong>따내기</strong> 효과 발동 시 이번 공격이 주는 피해가 증가하며, 청평 공격력의 600%만큼 증가한다"
     }
   },
   "passive3": {
@@ -129,7 +129,7 @@
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 돌파 특성 <strong>간파하기</strong>의 각 효과별 최대 중첩수가 6회로 증가한다.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 지속 시간 동안, 파티 내 모든 다른 각성 캐릭터가 청평이 보유한 돌파 특성 <strong>간파하기</strong> 버프 효과의 75%를 획득한다"
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 지속 시간 동안, 파티 내 모든 다른 각성 캐릭터가 청평이 보유한 돌파 특성 <strong>간파하기</strong> 버프 효과의 60%를 획득한다"
     }
   },
   "constellation1": {

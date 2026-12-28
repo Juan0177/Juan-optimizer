@@ -1,8 +1,8 @@
 {
-  "skillOneHit": "Un golpe recibido",
-  "skillTwoHit": "Dos golpes recibidos",
-  "duringBurst": "Durante la duración de Quebrantatormentas",
-  "tidecallerMaxDmg": "Lanzar Invocadora de Mareas con su máximo bono de Daño",
-  "a4charge": "Reduce el tiempo de preparación de Ataques Cargados",
-  "c4dmg": "Daño Electro"
+  "skillOneHit": "Daño con 1 golpe",
+  "skillTwoHit": "Daño con 2 golpes",
+  "duringBurst": "Quebrantatormentas está activo",
+  "tidecallerMaxDmg": "Tras lanzar Invocadora de mareas con el bono de daño máximo",
+  "a4charge": "Reduce la preparación antes de los Ataques Cargados",
+  "c4dmg": "Daño Electro de Venganza súbita"
 }

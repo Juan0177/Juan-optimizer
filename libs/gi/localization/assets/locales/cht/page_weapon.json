@@ -1,6 +1,76 @@
 {
+  "showingNum_other": "顯示 <1>{{count}}</1>/{{value}} 把武器",
   "edit": "編輯武器",
   "weaponName": "武器名稱",
-  "removeWeapon": "您確定要移除 {{value}} 嗎？",
-  "addWeapon": "新增武器"
+  "removeWeapon": "確定要移除{{value}}嗎？",
+  "addWeapon": "新增武器",
+  "cantDeleteLock": "武器已鎖定，無法刪除",
+  "button": {
+    "deleteWeapons": "刪除武器",
+    "lockWeapons": "鎖定武器",
+    "unlockWeapons": "解鎖武器"
+  },
+  "buttonHint": "注意：上方的紅色按鈕只會套用至<1>篩選後的武器</1>",
+  "equippedWeapon": "所有已裝備的武器",
+  "weaponInInv": "所有未裝備的武器",
+  "locationsTooltip": "關閉「已裝備」即可依特定角色篩選",
+  "subheadings": {
+    "general": "一般",
+    "inventory": "庫存"
+  },
+  "refinement": "精煉 <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "單手劍",
+    "claymore": "雙手劍",
+    "polearm": "長柄武器",
+    "bow": "弓",
+    "catalyst": "法器"
+  },
+  "header": {
+    "add": "新增武器"
+  },
+  "empty": {
+    "title": "尚無武器",
+    "description": "從 Enka 匯入角色及其裝備的武器、在「設定」上傳掃描或備份檔案，或手動新增武器。",
+    "upload": "上傳檔案",
+    "add": "手動新增",
+    "noMatches": "沒有符合的武器",
+    "noMatchesDesc": "請嘗試其他名稱，或清除篩選。",
+    "clear": "清除篩選"
+  },
+  "filters": {
+    "title": "篩選",
+    "active_other": "{{count}} 個啟用中",
+    "groups": {
+      "weapon": "武器"
+    },
+    "unequipped": "未裝備",
+    "equipped": "已裝備"
+  },
+  "bulk": {
+    "title": "批次操作",
+    "hint_other": "套用至符合篩選的 {{count}} 把武器。",
+    "lock": "鎖定",
+    "unlock": "解鎖",
+    "levelMax": "升至 90 級（1★–2★ 為 70 級）",
+    "delete": "刪除未鎖定且未裝備的武器",
+    "deleteAction": "刪除",
+    "deleteDetail": "符合篩選的武器都會刪除，已鎖定與已裝備的除外。",
+    "deleteTitle_other": "要刪除 {{count}} 把武器嗎？",
+    "levelled_other": "{{count}} 把武器已達最高等級",
+    "locked_other": "已鎖定 {{count}} 把武器",
+    "unlocked_other": "已解鎖 {{count}} 把武器"
+  },
+  "delete": "刪除",
+  "cantDeleteUsed": "角色裝備中的武器無法刪除",
+  "editor": {
+    "changeKey": "改為其他武器",
+    "refinement": "精煉"
+  },
+  "picker": {
+    "title": "選擇武器"
+  },
+  "toolbar": {
+    "search": "搜尋武器"
+  }
 }

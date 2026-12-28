@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "任务加成",
+  "bonusCanned": "在魔神任务「近在咫尺的目标」中使用已激活·罐装知识后",
+  "bonusSkirk1": "完成丝柯克传说任务中特训的第2步后",
+  "bonusSkirk2": "完成丝柯克传说任务中特训的第6步后",
+  "bonusSkirk3": "完成丝柯克传说任务中特训的第9步后",
+  "lockedPassiveCond": "完成魔神任务「真实之月」后",
+  "resonance": {
+    "anemo": "已与<anemo>风元素</anemo>共鸣",
+    "geo": "已与<geo>岩元素</geo>共鸣",
+    "electro": "已与<electro>雷元素</electro>共鸣",
+    "dendro": "已与<dendro>草元素</dendro>共鸣",
+    "hydro": "已与<hydro>水元素</hydro>共鸣",
+    "pyro": "已与<pyro>火元素</pyro>共鸣",
+    "cryo": "已与<cryo>冰元素</cryo>共鸣"
+  }
+}

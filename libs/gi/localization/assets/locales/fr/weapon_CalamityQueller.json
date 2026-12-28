@@ -1,5 +1,5 @@
 {
-  "effectName": "La consommation",
-  "active": "Multiplicateur actif",
-  "inactive": "Multiplicateur hors champ"
+  "effectName": "Achèvement",
+  "active": "Multiplicateur déployé",
+  "inactive": "Multiplicateur non déployé"
 }

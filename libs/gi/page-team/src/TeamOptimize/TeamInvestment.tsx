@@ -1,3 +1,4 @@
+import { section } from '@genshin-optimizer/common/react-util'
 import {
   CardThemed,
   Fold,
@@ -49,6 +50,7 @@ import {
 import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import { useSimText } from '@genshin-optimizer/gi/i18n'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { InvestmentChartData } from '@genshin-optimizer/gi/ui'
@@ -63,6 +65,7 @@ import {
   TILE,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
+import { countRun } from '@genshin-optimizer/gi/usage'
 import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded'
 import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded'
@@ -98,18 +101,8 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { picturedGameMode } from '../Enemy/gameMode'
-import {
-  type ComboRotation,
-  ComboRotations,
-  ConsRotations,
-  type ConsRotationTexts,
-  comboRotationOf,
-  consRotationOf,
-  readComboRotations,
-  readConsRotations,
-  writeComboRotations,
-  writeConsRotations,
-} from './ConsRotations'
+import { whenIdle } from '../whenIdle'
+import { ComboRotations, ConsRotations } from './ConsRotations'
 import {
   type ConsPoint,
   comparisonScorer,
@@ -129,6 +122,15 @@ import {
   planInvestments,
   startInvestment,
 } from './consInvestment'
+import type { ComboRotation, ConsRotationTexts } from './consRotationTexts'
+import {
+  comboRotationOf,
+  consRotationOf,
+  readComboRotations,
+  readConsRotations,
+  writeComboRotations,
+  writeConsRotations,
+} from './consRotationTexts'
 import { useFailureText } from './failureText'
 import { formatGain, formatRateFull } from './format'
 import { InvestmentLimitCells, limitColumns } from './InvestmentMemberLimits'
@@ -143,7 +145,7 @@ import {
   useMemberNames,
 } from './rotationReplay'
 import type { RunFailure } from './runFailure'
-import { runFailureOf } from './runFailure'
+import { loggedFailure, whyOf } from './runFailure'
 import {
   focusSx,
   hairline,
@@ -192,6 +194,12 @@ function cacheFor(subject: object): CachedInvestment {
   return hit
 }
 
+/** The state as it was when it holds the same: the page isn't drawn again for it */
+const unlessSame =
+  <T,>(next: T) =>
+  (last: T): T =>
+    JSON.stringify(last) === JSON.stringify(next) ? last : next
+
 export interface TeamInvestmentProps {
   teamId: string
   members: TeamOptMember[]
@@ -210,7 +218,7 @@ export interface TeamInvestmentProps {
  * signature weapon refinements, and optional conditional alternative rotations, streaming results live
  * from the parallel worker pool with zero layout shift.
  */
-export function TeamInvestment({
+export const TeamInvestment = section(function TeamInvestment({
   teamId,
   members,
   mode,
@@ -226,9 +234,10 @@ export function TeamInvestment({
     'charNames_gen',
     'weaponNames_gen',
   ])
+  const simText = useSimText()
   const database = useDatabase()
   const { gender } = useDBMeta()
-  const team = useTeam(teamId)
+  const rotDoc = useTeam(teamId, (team) => team?.rotationDocuments?.[mode])
   const names = useMemberNames(members)
 
   const kqmResult = mode === 'kqm' ? (result as KqmResult) : undefined
@@ -407,7 +416,6 @@ export function TeamInvestment({
   }, [teamKey, defaultIncluded])
 
   // Conditional alternative rotations (persisted per team and tab scope)
-  const rotDoc = team?.rotationDocuments?.[mode]
   const teamText = rotDoc?.UseAttacks === '1' ? '' : (rotDoc?.Text ?? '')
 
   const [rotationsOf, setRotationsOf] = useState<
@@ -424,12 +432,16 @@ export function TeamInvestment({
     ...cacheFor(result).last?.autoRotations,
   }))
   useEffect(() => {
-    setRotationsOf(
-      Object.fromEntries(
-        keys.map((k) => [k, readConsRotations(database, teamId, k, mode)])
+    startTransition(() => {
+      setRotationsOf(
+        unlessSame(
+          Object.fromEntries(
+            keys.map((k) => [k, readConsRotations(database, teamId, k, mode)])
+          )
+        )
       )
-    )
-    setCombosState(readComboRotations(database, teamId, mode))
+      setCombosState(unlessSame(readComboRotations(database, teamId, mode)))
+    })
   }, [database, teamId, mode, keys])
 
   const setRotations = (ck: CharacterKey, next: ConsRotationTexts) => {
@@ -523,12 +535,50 @@ export function TeamInvestment({
         )
         memo.set(key, suggestions)
         return suggestions
-      } catch {
+      } catch (error) {
+        console.error(error)
         memo.set(key, [])
         return []
       }
     }
   }, [teamText, keys, baseConsMap, savedRotMeta, memberHintsMap, names])
+
+  // (each is a few simulations: one at a time when idle, never while the page is drawn)
+  const [unsuggested, setUnsuggested] = useState<{
+    of: typeof suggestionsFor
+    hints: ReadonlySet<string>
+  }>()
+  useEffect(() => {
+    const due = keys.flatMap((ck) =>
+      (memberHintsMap[ck] ?? [])
+        .filter(isAutoAdaptableHint)
+        .map((hint) => [ck, hint.cons] as const)
+    )
+    const hints = new Set<string>()
+    let cancel: (() => void) | undefined
+    const next = () => {
+      const hint = due.shift()
+      if (!hint) {
+        if (hints.size)
+          startTransition(() => setUnsuggested({ of: suggestionsFor, hints }))
+        return
+      }
+      const [ck, cons] = hint
+      if (!suggestionsFor(ck, cons).length) hints.add(ck + cons)
+      cancel = whenIdle(next, 2000)
+    }
+    if (due.length) cancel = whenIdle(next, 2000)
+    return () => cancel?.()
+  }, [suggestionsFor, keys, memberHintsMap])
+  const hasSuggestions = useCallback(
+    (ck: CharacterKey, hint: ConsRotationHint) =>
+      isAutoAdaptableHint(hint) &&
+      !(
+        unsuggested?.of === suggestionsFor &&
+        unsuggested.hints.has(ck + hint.cons)
+      ),
+    [unsuggested, suggestionsFor]
+  )
 
   const previewSimFor = useCallback(
     (ck: CharacterKey) => (cons: number, text: string) => {
@@ -774,7 +824,7 @@ export function TeamInvestment({
           hint.cons,
           baseCons[i]
         )
-        const hasSuggs = !!suggestionsFor(ck, hint.cons).length
+        const hasSuggs = hasSuggestions(ck, hint)
         const hasAuto = !!autoRotations[ck]?.[hint.cons]
         out.push({
           ...hint,
@@ -794,7 +844,7 @@ export function TeamInvestment({
     targetBudget,
     memberHintsMap,
     rotationsOf,
-    suggestionsFor,
+    hasSuggestions,
     autoRotations,
   ])
 
@@ -872,20 +922,21 @@ export function TeamInvestment({
 
   useEffect(() => {
     cancelRef.current()
-    setShare(undefined)
-    setRunning(false)
-    setProgress(undefined)
-    setError(undefined)
-    const store = cacheFor(result)
-    setAutoRotations({ ...store.last?.autoRotations })
-    const cached = store.last
-    setPlan(cached?.plan)
-    setPlanConfigKey(cached?.configKey)
-    if (cached?.plan) {
-      setSelectedBudget((b) =>
-        Math.max(1, Math.min(b, cached.plan.maxBudget || 1))
-      )
-    }
+    startTransition(() => {
+      setShare(undefined)
+      setRunning(false)
+      setProgress(undefined)
+      setError(undefined)
+      const cached = cacheFor(result).last
+      setAutoRotations(unlessSame({ ...cached?.autoRotations }))
+      setPlan(cached?.plan)
+      setPlanConfigKey(cached?.configKey)
+      if (cached?.plan) {
+        setSelectedBudget((b) =>
+          Math.max(1, Math.min(b, cached.plan.maxBudget || 1))
+        )
+      }
+    })
   }, [result])
 
   useEffect(() => {
@@ -1067,6 +1118,7 @@ export function TeamInvestment({
       cancelled = true
       run?.close()
     }
+    const endRun = countRun('investment')
     setRunning(true)
     setError(undefined)
     setProgress(undefined)
@@ -1227,10 +1279,11 @@ export function TeamInvestment({
       setSelectedBudget(runBudget)
     } catch (e) {
       if (cancelled || e instanceof TeamOptCancelled) return
-      const failure = runFailureOf(e)
-      if (failure.type === 'broken') console.error(e)
+      const failure = loggedFailure(e)
+      endRun('failed', whyOf(failure))
       setError(failure)
     } finally {
+      endRun(cancelled ? 'stopped' : 'done')
       run?.close()
       run = undefined
       if (!cancelled) {
@@ -2292,9 +2345,7 @@ export function TeamInvestment({
                   if (cur.text || cur.pinnedBase) return false
                   if (
                     autoAdapt &&
-                    (autoRotations[k]?.[h.cons] ||
-                      (isAutoAdaptableHint(h) &&
-                        !!suggestionsFor(k, h.cons).length))
+                    (autoRotations[k]?.[h.cons] || hasSuggestions(k, h))
                   )
                     return false
                   return true
@@ -2630,7 +2681,7 @@ export function TeamInvestment({
                               '{{name}} C{{cons}} alters rotation ({{cue}})',
                             name: charName(manualHints[0].characterKey),
                             cons: manualHints[0].cons,
-                            cue: manualHints[0].cue,
+                            cue: simText(manualHints[0].cue),
                           })}
                         </Typography>
                       )}
@@ -3130,7 +3181,7 @@ export function TeamInvestment({
                               {!path.rotationLabel && unconfiguredHint && (
                                 <Tooltip
                                   arrow
-                                  title={`${unconfiguredHint.summary} — ${unconfiguredHint.cue}`}
+                                  title={`${simText(unconfiguredHint.summary)} — ${simText(unconfiguredHint.cue)}`}
                                 >
                                   <ButtonBase
                                     onClick={() =>
@@ -3543,8 +3594,12 @@ export function TeamInvestment({
                                   <div>
                                     {entry.sub ?? entry.label}:{' '}
                                     {formatRateFull(entry.dps, undefined)}{' '}
-                                    {unitLabel} ({formatGain(entry.gainVsBase)}{' '}
-                                    vs base)
+                                    {unitLabel} (
+                                    {t('teamOpt.invest.gainVsBase', {
+                                      defaultValue: '{{gain}} vs base',
+                                      gain: formatGain(entry.gainVsBase),
+                                    })}
+                                    )
                                   </div>
                                   {entry.showStep && (
                                     <div>
@@ -3558,8 +3613,8 @@ export function TeamInvestment({
                                   {diffLine && <div>{diffLine}</div>}
                                   {entry.needsRotHint && (
                                     <div>
-                                      {entry.needsRotHint.summary} —{' '}
-                                      {entry.needsRotHint.cue}
+                                      {simText(entry.needsRotHint.summary)} —{' '}
+                                      {simText(entry.needsRotHint.cue)}
                                     </div>
                                   )}
                                 </Box>
@@ -3870,7 +3925,7 @@ export function TeamInvestment({
       )}
     </Panel>
   )
-}
+})
 
 /**
  * The team as portraits beside the idle card's headline: their constellation now; the members

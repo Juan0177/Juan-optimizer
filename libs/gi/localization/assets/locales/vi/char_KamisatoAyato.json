@@ -1,11 +1,11 @@
 {
   "skill": {
-    "unableToAuto": "Không thể sử dụng trọng kích hoặc tấn công khi đáp",
+    "unableToAuto": "Không thể dùng Trọng Kích hoặc Tấn Công Khi Đáp",
     "namisenStacks": "Namisen",
-    "shun_dmgInc": "<hydro>Lượng sát thương tăng cho Shunsuiken</hydro>"
+    "shun_dmgInc": "<hydro>Lượng tăng sát thương Shunsuiken</hydro>"
   },
   "passive1": {
-    "afterUse": "Số tầng Namisen nhận sau khi dùng kỹ năng",
+    "afterUse": "Số tầng Namisen nhận sau khi dùng Kỹ Năng",
     "afterExplode": "Số tầng Namisen nhận sau khi Thủy Ảnh phát nổ"
   },
   "c1": {

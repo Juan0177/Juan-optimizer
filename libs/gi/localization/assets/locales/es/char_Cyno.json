@@ -1,6 +1,13 @@
 {
-  "p1Dmg": "Daño de Rayos Catastróficos",
-  "judication": "Activar el efecto de Sentencia",
-  "burstNormalDmgInc": "Incremento de Daño de Ataque Normal del Abrecaminos del Juramento",
-  "boltDmgInc": "Incremento de Daño de Rayos Catastróficos"
+  "duringBurst": "En el estado de <strong>abrecaminos del juramento</strong>",
+  "p1Dmg": "Daño de rayo catastrófico",
+  "p1StellarDmg": "Daño de rayo catastrófico astroafín",
+  "judication": "Activa el efecto de sentencia",
+  "afterBurstOrJudication": "Tras usar <strong>Rito sagrado: Celeridad lupina</strong> o activar el efecto de sentencia",
+  "burstNormalDmgInc": "Aum. de daño de Ataque Normal de abrecaminos del juramento",
+  "boltDmgInc": "Aum. de daño de rayo catastrófico",
+  "boltStellarDmgInc": "Aumento de daño de rayo catastrófico astroafín",
+  "a1soulfarer_dmg_": "Bono de Daño de Guía de las almas abismales",
+  "c1Cond": "Personaje bajo el efecto de <strong>alzamiento junto al sol</strong>",
+  "c2Cond": "Tras golpear a un enemigo con un Ataque Normal o Cargado bajo el efecto de <strong>alzamiento junto al sol</strong>"
 }

@@ -1,17 +1,17 @@
 {
   "burstC": {
-    "name": "光降之劍",
-    "start5": "立即獲得 5 層能量",
-    "addStacks": "50% chance to get additional energy stacks from Normal Attacks, Elemental Skills and Elemental Bursts",
-    "dmg": "Lightfall Sword Explosion DMG",
-    "bonusScaling": "Lightfall Sword Bonus Scaling"
+    "name": "光降之劍能量層數",
+    "dmg": "光降之劍爆發傷害",
+    "start5": "初始即有 5 層光降之劍能量",
+    "addStacks": "普通攻擊、元素戰技與元素爆發有 50% 機率額外獲得能量層數",
+    "bonusScaling": "光降之劍加成倍率"
   },
   "c1C": {
-    "name": "After consuming <strong>Grimheart</strong> stacks",
-    "durationStack": "6s + 6s per stack, up to 18s"
+    "name": "消耗<strong>冷酷之心</strong>層數後",
+    "durationStack": "6 秒，每層 +6 秒，最多 18 秒"
   },
-  "passive1": "Shattered Lightfall Sword DMG",
   "c4C": {
-    "dmgBonus": "Lightfall Sword Explosion DMG Bonus"
-  }
+    "dmgBonus": "光降之劍爆發傷害加成"
+  },
+  "passive1": "殘缺光降之劍傷害"
 }

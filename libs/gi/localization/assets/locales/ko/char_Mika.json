@@ -1,5 +1,5 @@
 {
-  "inSoulwind": "영혼의 바람 상태",
+  "inSoulwind": "영혼의 바람 상태일 때",
   "numDetectorStacks": "탐지 효과",
-  "incDetectorStacks": "탐지 효과 최대 중첩수 증가"
+  "incDetectorStacks": "탐지 효과 최대 스택 증가"
 }

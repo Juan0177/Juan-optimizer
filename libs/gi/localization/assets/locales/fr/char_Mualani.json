@@ -1,0 +1,12 @@
+{
+  "biteDmg": "DGT de morsure de Requinou",
+  "bite_dmgInc": "Augm. des DGT de morsure de Requinou",
+  "wave1": "DGT avec 1 élan houleux",
+  "wave2": "DGT avec 2 élans houleux",
+  "surgingDmg": "DGT de morsure déferlante de Requinou",
+  "surging_dmgInc": "Augm. des DGT de morsure déferlante de Requinou",
+  "surging_critRate_": "Taux CRIT de morsure déferlante de Requinou",
+  "surging_critDMG_": "DGT CRIT de morsure déferlante de Requinou",
+  "a4Cond": "Cumuls d’exploit de surf",
+  "c1FirstSurgingDmg": "DGT de la première morsure déferlante de Requinou"
+}

@@ -1,50 +1,31 @@
 {
   "title": "Paramètres",
+  "letsnow": "Que tombe la neige",
   "languageCard": {
-    "languageFormat": "Langue: {{language}}"
-  },
-  "uploadCard": {
-    "title": "Téléverser la base de données",
-    "replaceDatabase": "Remplacer la base de données",
-    "hint": "Chargez votre fichier JSON ici...",
-    "hintPaste": "...ou coller vos données ci-dessous.",
-    "error": {
-      "jsonParse": "Impossible d'analyser le fichier JSON.",
-      "unknown": "Format de fichier inconnu.",
-      "monaInvalid": "Format Mona-Uranai non valide",
-      "goInvalid": "Format de fichier de sauvegarde Stellar Optimizer non valide."
-    },
-    "dbSource": "Source des données :",
-    "goodUpload": {
-      "title": "Format <strong>Genshin Open Object Description</strong> (GOOD)"
-    },
-    "buttons": {
-      "open": "Ouvrir",
-      "detectDups": "Detect Updates/Dupes",
-      "delNotInImport": "Supprimer les éléments qui ne sont pas dans l'importation"
-    },
-    "tooltip": {
-      "detectdup": "Trouver les mises à niveau et les doublons dans l'inventaire de Stellar Optimizer et fusionner l'importation dans Stellar Optimizer.",
-      "ignoreDup": "Ne pas détecter les mises à jour/duplicatas. L'importation sera ajoutée à l'inventaire Stellar Optimizer existant.",
-      "delNotInImport": "Supposez que l'importation correspond à votre inventaire complet. Les articles de l'inventaire Stellar Optimizer qui n'existent pas dans l'importation seront supprimés.",
-      "keepNotInImport": "Supposons que l'importation soit un inventaire partiel. Rien ne sera supprimé."
-    }
+    "languageFormat": "Langue : {{language}}"
   },
   "count": {
     "chars": "Personnages :",
     "arts": "Artéfacts :",
     "weapons": "Armes :",
-    "total": "Total:",
-    "new": "Nouveau:",
-    "updated": "Mis-à-jour:",
-    "removed": "Supprimés:",
-    "unchanged": "Inchangés:",
-    "invalid": "Non valide:",
-    "upgraded": "Amélioré :",
+    "teams": "Équipes :",
+    "teamVersions_one": "+ {{count}} variante",
+    "teamVersions_other": "+ {{count}} variantes",
+    "teamVersions_many": "+ {{count}} variantes",
+    "loadouts": "Loadouts :",
+    "builds": "Builds :",
+    "buildTcs": "Builds TC : ",
+    "total": "Total :",
+    "new": "Nouveaux :",
+    "updated": "Mis à jour :",
+    "removed": "Supprimés :",
+    "unchanged": "Inchangés :",
+    "upgraded": "Améliorés :",
+    "invalid": "Non valides :",
     "dbTotal": "Total fusionné :",
-    "notInImport": "Pas d'importation :",
-    "teams": "Équipes:",
-    "builds": "Builds: "
+    "notInImport": "Absents de l’importation :",
+    "inFile": "Dans le fichier",
+    "kind": "Type"
   },
   "DatabaseCard": {
     "title": "Base de données",
@@ -52,9 +33,112 @@
       "download": "Télécharger",
       "copy": "Presse-papiers",
       "delete": "Supprimer",
-      "upload": "Télécharger",
-      "swap": "Échange"
+      "upload": "Importer",
+      "swap": "Échanger",
+      "copied": "Copié"
     },
-    "currentDB": "Base de données actuelle"
+    "currentDB": "Base de données actuelle",
+    "deleteAsk": {
+      "action": "Supprimer la base de données",
+      "detail": "Elle contient {{characters}} personnages, {{artifacts}} artéfacts, {{weapons}} armes et {{teams}} équipes. Il est impossible de les récupérer : téléchargez d’abord la base de données pour en garder une copie.",
+      "title": "Supprimer {{name}} ?"
+    },
+    "edited": "Modifiée {{when}}",
+    "name": "Nom de la base de données",
+    "swapTip": "Utiliser cette base de données : celle utilisée actuellement est conservée.",
+    "failed": {
+      "copy": "La base de données n’a pas pu être copiée. Essayez « Télécharger ».",
+      "download": "La base de données n’a pas pu être téléchargée. Essayez « Presse-papiers ».",
+      "save": "Impossible d’enregistrer. Votre navigateur n’a peut-être plus de place pour ce site."
+    }
+  },
+  "uploadCard": {
+    "title": "Importer une base de données",
+    "replaceDatabase": "Remplacer la base de données",
+    "replaceAndRemove": "Mettre à jour et supprimer {{items}}",
+    "removeCount": {
+      "weapons_one": "{{count, number}} arme",
+      "weapons_other": "{{count, number}} armes",
+      "weapons_many": "{{count, number}} armes",
+      "artifacts_one": "{{count, number}} artéfact",
+      "artifacts_other": "{{count, number}} artéfacts",
+      "artifacts_many": "{{count, number}} artéfacts",
+      "characters_one": "{{count, number}} personnage",
+      "characters_other": "{{count, number}} personnages",
+      "characters_many": "{{count, number}} personnages"
+    },
+    "partial": {
+      "title": "Ce fichier semble ne contenir qu’une partie de votre inventaire",
+      "weapons": "Armes absentes de ce fichier : {{missing, number}} de vos {{total, number}} (le fichier en a {{inFile, number}}).",
+      "artifacts": "Artéfacts absents de ce fichier : {{missing, number}} de vos {{total, number}} (le fichier en a {{inFile, number}}).",
+      "kept": "Ils sont conservés. Activez « {{option}} » seulement si ce fichier est votre inventaire complet.",
+      "removed": "La mise à jour les supprimera."
+    },
+    "emptyKept": {
+      "weapons": "Ce fichier ne contient aucune arme : vos armes ({{count, number}}) sont conservées.",
+      "artifacts": "Ce fichier ne contient aucun artéfact : vos artéfacts ({{count, number}}) sont conservés.",
+      "characters": "Ce fichier ne contient aucun personnage : vos personnages ({{count, number}}) sont conservés."
+    },
+    "hint": "Importez votre fichier JSON ici…",
+    "hintPaste": "…ou collez vos données ci-dessous.",
+    "dbSource": "Source des données :",
+    "goodUpload": {
+      "title": "Format <strong>Genshin Open Object Description</strong> (GOOD)"
+    },
+    "error": {
+      "jsonParse": "Impossible d'analyser le fichier JSON.",
+      "unknown": "Format de fichier inconnu.",
+      "teamFile": "C’est le fichier d’une équipe, pas une sauvegarde de base de données. Importez-le dans Équipes → Importer une équipe.",
+      "monaInvalid": "Format Mona-Uranai non valide",
+      "goInvalid": "Format de fichier de sauvegarde Stellar Optimizer non valide.",
+      "fileRead": "Impossible de lire le fichier sélectionné."
+    },
+    "status": {
+      "reading": "Lecture du fichier…",
+      "parsing": "Analyse du JSON…",
+      "importing": "Traitement de la base de données…",
+      "stage": {
+        "characters": "Importation des personnages…",
+        "weapons": "Importation des armes…",
+        "artifacts": "Importation des artéfacts…",
+        "builds": "Importation des builds et loadouts…",
+        "teams": "Importation des équipes…",
+        "settings": "Finalisation des paramètres…"
+      },
+      "updating": "Mise à jour de la base de données…",
+      "savingBackup": "Enregistrement de la sauvegarde…"
+    },
+    "pastedData": "JSON collé",
+    "openTeamImport": "Ouvrir dans Importer une équipe",
+    "buttons": {
+      "open": "Ouvrir",
+      "clear": "Effacer",
+      "detectDups": "Détecter les mises à jour et doublons",
+      "delWepArtiNotInImport": "Supprimer les armes/artéfacts absents de l’importation",
+      "delCharNotInImport": "Supprimer les personnages absents de l’importation",
+      "delNotInImport": "Supprimer les éléments absents de l’importation",
+      "close": "Fermer",
+      "keepEquipped": "Garder ce qui est équipé ici"
+    },
+    "tooltip": {
+      "detectdup": "Repère les améliorations et les doublons de l’inventaire de Stellar Optimizer et y fusionne l’importation.",
+      "ignoreDup": "Ne détecte ni mises à jour ni doublons. L’importation est ajoutée à l’inventaire existant de Stellar Optimizer.",
+      "delWepArtiNotInImport": "Considère que l’importation est votre inventaire complet d’armes et d’artéfacts. Les armes et artéfacts de votre inventaire qui n’y figurent pas seront supprimés. Une catégorie absente de l’importation (aucune arme, ou aucun artéfact) est conservée.",
+      "keepWepArtiNotInImport": "Considère que l’importation est un inventaire partiel d’armes et d’artéfacts. Rien ne sera supprimé.",
+      "delCharNotInImport": "Considère que l’importation est votre inventaire complet de personnages. Les personnages de votre inventaire qui n’y figurent pas seront supprimés.",
+      "keepCharNotInImport": "Considère que l’importation est un inventaire partiel de personnages. Rien ne sera supprimé.",
+      "delNotInImport": "Considère que l’importation est votre inventaire complet. Les éléments de l’inventaire de Stellar Optimizer qui n’y figurent pas seront supprimés.",
+      "keepNotInImport": "Considère que l’importation est un inventaire partiel. Rien ne sera supprimé.",
+      "equipAsInFile": "L’équipement est porté comme dans ce fichier.",
+      "keepEquipped": "Vos personnages gardent l’équipement qu’ils portent ici. Le nouvel équipement arrive non équipé, sauf sur les personnages que ce fichier ajoute."
+    }
+  },
+  "snowHeavy": "Forte",
+  "snowIntensity": "Intensité de la neige",
+  "snowLight": "Légère",
+  "snowMedium": "Moyenne",
+  "usage": {
+    "label": "Compter mes visites",
+    "detail": "Indique au développeur les pages et fonctions utilisées ainsi que les erreurs, pour qu’elles puissent être corrigées. Aucun cookie, aucun identifiant, et rien de vos données ni de ce que vous saisissez."
   }
 }

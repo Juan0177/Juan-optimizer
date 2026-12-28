@@ -1,66 +1,75 @@
 {
   "editor": {
-    "title": "Editar Artefato",
-    "substat": {
-      "substatFormat": "Atributo {{value}}",
-      "noSubstat": "Vazio",
-      "selectSub": "Selecione o Valor",
-      "error": {
-        "noCalc": "Não foi possível calcular os Rolls dos Atributos.",
-        "noOverRoll": "Atributos secundários não podem ser obtidos mais que {{value}} vezes."
-      },
-      "noRoll": "Sem Rolls",
-      "noStat": "Sem Valor",
-      "eff": "Eficiência: <1></1>",
-      "nextRolls": "Próximos rolls:",
-      "RollCount_one": "{{count}} Roll",
-      "RollCount_other": "{{count}} Rolls"
-    },
+    "title": "Editor de artefatos",
     "rarity": "Raridade",
     "level": "Nível",
-    "unknownPieceName": "Nome da Peça Desconhecido",
-    "curSubEff": "Eficiência de Rolls Atual",
-    "curSubEffDesc": "A cada 4 aumentos de nível do artefato, será realizado um Roll de Atributo Secundário. A <strong>Eficiência de Rolls</strong>  do atributo calcula como uma porcentagem o quão alto foi o Roll.",
-    "maxSubEff": "Eficiência de Rolls Máxima",
-    "maxSubEffDesc": "A <strong>Eficiência Máxima de Rolls</strong> de um artefato calcula a Eficiência se os Rolls restantes forem todos do valor máximo.",
-    "preview": "Visualização do Artefato",
+    "unknownPieceName": "Nome da peça desconhecido",
+    "unknownSetName": "Nome do conjunto desconhecido",
+    "curSubEff": "Eficiência de rolls atual",
+    "curSubEffDesc": "A cada 4 níveis do artefato, você recebe um roll de atributo secundário. A <strong>Eficiência de rolls</strong> mostra, em porcentagem, o quão alto foi o roll do atributo secundário.",
+    "maxSubEff": "Eficiência de rolls máxima",
+    "maxSubEffDesc": "A <strong>Eficiência máxima de rolls</strong> de um artefato calcula o RV caso os aprimoramentos restantes venham com os valores máximos.",
+    "substat": {
+      "selectSub": "Selecione um atributo",
+      "error": {
+        "noCalc": "Não foi possível calcular os rolls dos atributos.",
+        "noOverRoll": "Um atributo secundário não pode ter mais de {{value}} rolls."
+      },
+      "noRoll": "Sem rolls",
+      "RollCount_one": "{{count}} roll",
+      "RollCount_other": "{{count}} rolls",
+      "RollCount_many": "{{count}} rolls",
+      "noStat": "Sem valor",
+      "eff": "RV: <1></1>",
+      "noSubstat": "Vazio",
+      "substatFormat": "Atributo secundário {{value}}",
+      "nextRolls": "Próximos rolls:",
+      "initialRoll": "Roll inicial"
+    },
+    "preview": "Prévia do artefato",
     "dupArt": "Artefato duplicado detectado",
-    "upArt": "Artefato atualizado detectado",
-    "beforeEdit": "Antes de Editar",
-    "btnSave": "Salvar Artefato",
-    "btnAdd": "Adicionar Artefato",
-    "btnClear": "Redefinir",
+    "upArt": "Artefato aprimorado detectado",
+    "beforeEdit": "Antes da edição",
+    "btnSave": "Salvar artefato",
+    "btnAdd": "Adicionar artefato",
+    "btnClear": "Limpar",
     "btnRandom": "Aleatório",
-    "btnUpdate": "Atualizar Artefato",
-    "clearPrompt": "Você está editando um artefato. Tem certeza de que limpar o editor?",
-    "unknownSetName": "Conjunto Desconhecido",
+    "btnUpdate": "Atualizar artefato",
+    "clearPrompt": "Há um artefato sendo editado. Tem certeza de que quer limpar o editor?",
     "delete": "Excluir",
-    "confirmDelete": "Você tem certeza que deseja excluir este artefato?"
+    "confirmDelete": "Tem certeza de que quer excluir este artefato?",
+    "uploadBtn": "Enviar captura de tela (ou Ctrl-V)",
+    "unactivated": "Não ativado",
+    "addedToast": "Artefato adicionado",
+    "cleared": "Limpo",
+    "discard": "Descartar este artefato?",
+    "discardAction": "Descartar",
+    "discardDetail": "Ele ainda não está no seu inventário.",
+    "inInventory": "No seu inventário",
+    "queueClear": "Parar",
+    "queue_one": "Falta {{count}} captura de tela",
+    "queue_other": "Faltam {{count}} capturas de tela",
+    "queue_many": "Faltam {{count}} capturas de tela",
+    "scanHelp": {
+      "add": "Cole no editor com Ctrl + V ou envie o arquivo. Com vários arquivos, cada um preenche o editor depois que o anterior é adicionado.",
+      "check": "Compare os valores antes de adicionar o artefato: a leitura pode errar algum.",
+      "pick": "No jogo, em inglês, abra a mochila nos artefatos e selecione um.",
+      "scanners": "Para um inventário inteiro, use um dos <scanners>scanners</scanners>.",
+      "shoot": "Faça uma captura de tela do jogo inteiro, ou pelo menos do cartão do artefato. No Windows, Alt + Print Screen copia a janela.",
+      "title": "Ler artefatos de capturas de tela"
+    },
+    "start": "Escolha o conjunto e depois digite os atributos",
+    "thisOne": "Este",
+    "titleNew": "Adicionar um artefato",
+    "updatedToast": "Artefato atualizado",
+    "wornBy": "Usado por",
+    "screenshotAlt": "Captura de tela para ler os valores do artefato",
+    "unreadable_one": "Não foi possível ler {{names}}. Imagens PNG e JPG funcionam.",
+    "unreadable_many": "Não foi possível ler {{count}} imagens ({{names}}). Imagens PNG e JPG funcionam.",
+    "unreadable_other": "Não foi possível ler {{count}} imagens ({{names}}). Imagens PNG e JPG funcionam."
   },
-  "artifactFilter": "Filtrar Artefatos",
-  "filterLocation": {
-    "inventory": "Inventário",
-    "currentlyEquipped": "Atualmente Equipado",
-    "location": "Personagens"
-  },
-  "button": {
-    "unequipArtifacts": "Desequipar Artefatos",
-    "deleteArtifacts": "Excluir Artefatos",
-    "lockArtifacts": "Trancar Artefatos",
-    "unlockrtifacts": "Destrancar Artefatos",
-    "unequipArtifact": "Desequipar Artefato"
-  },
-  "buttonHint": "Nota: as opções acima só são aplicadas nos <1>artefatos filtrados</1>",
-  "tipsOfTheDay": [
-    "A Eficiência Máxima de um artefato 4 estrelas é de cerca de 540%",
-    "A Eficiência Máxima de um artefato geralmente diminuirá conforme você aumenta o seu nível. Isso é perfeitamente normal!",
-    "Atributos com \"1\"s são os mais difíceis de digitalizar por meio de capturas de tela.",
-    "Se todos os seus Rolls (6) forem para um único atributo, ele se tornará roxo!",
-    "Clique em \"Detalhes\" quando estiver subindo o nível de seus artefatos no jogo para digitalizá-los conforme você os melhora.",
-    "Agora você pode fazer o upload de várias capturas de tela seguidas para digitalizar vários artefatos!"
-  ],
-  "mainStat": "Atributo Principal",
   "slot": "Slot",
+  "setEffectNum": "Conj. de {{setNum}} pç.",
   "slotName": {
     "flower": "Flor da Vida",
     "plume": "Pluma da Morte",
@@ -69,45 +78,142 @@
     "circlet": "Tiara de Logos"
   },
   "info": {
-    "title": "Guia de Edição e Gerenciamento de Artefatos",
-    "section1": "<0>Rolls de Atributos Secundários</0><1>O <1>número de Rolls</1> que um atributo possui é mostrado à direita dele e é indicado pelo número de barras. À medida que o número de Rolls aumenta, a cor do atributo fica mais viva:<3></3>.</1><2>Eficiência de Rolls do Atributo</2><3>A Eficiência de Rolls de um atributo é a porcentagem do valor atual sobre o valor máximo potencial em um artefato 5<1></1>. Na imagem, o valor máximo de um Roll de Vida% é de 5,8%. Em Eficiência: <3>5,3/5,8 ≈ 90%.</3></3><4>Eficiência Atual vs. Eficiência Máxima</4><5>Quando um artefato 5<1></1> possui 9 (4 base + 5 adicionais) Rolls totais, e cada um é do maior valor, esse é um artefato com Eficiência 900%. Entretanto, muitos artefatos não têm essa sorte. A <3>Eficiência Atual</3> de um artefato é a porcentagem que ele possui sobre um artefato com Eficiência máxima. A <5>Eficiência Máxima</5> é o máximo de Eficiência que um artefato pode conseguir, se os seus Rolls futuros ao subir de nível forem do maior valor possível.</5><6>Trancando um Artefato</6><7>Bloquear um artefato <1></1> o impedirá de ser escolhido pelo Gerador de Builds para uma Otimização. Artefatos equipados são bloqueados por padrão.</7>",
-    "section2": "<0>Editor de Artefatos</0><1>Um editor de artefatos completo que aceita qualquer artefato de 3<1></1> até 5<3></3>. Quando um atributo secundário é inserido, é possível calcular os valores exatos dos Rolls  e a partir deles, sua eficiência. Ele também garante que você tenha inserido valores corretos no artefato de acordo com o nível e valida também outras informações.</1><2>Digitalize capturas de tela</2><3>Se você não quer realizar a inserção manual, é possível digitalizar artefatos a partir de capturas de tela! No Editor de Artefatos, clique no botão <1>Mostre-me como!</1> para aprender mais.</3><4>Detecção de artefatos Duplicados/Atualizados</4><5>Você sabia que o Stellar Optimizer percebe se você insere um artefato <1>duplicado</1>, que já existe no seu inventário? Ele também pode detectar se o artefato sendo editado é uma <3>atualização</3> de um artefato existente também. Assim que um artefato duplicado/atualizado é detectado, uma visualização permitirá que você compare os dois artefatos em questão (veja a imagem).</5>",
-    "section3": "<0>Inventário de Artefatos</0><1>Todos os artefatos que você adicionou ao Stellar Optimizer são exibidos aqui. Os filtros permitem que você refine ainda mais a visualização de seus artefatos. </1><2>Exemplo: Encontrando Artefatos para Descarte</2><3>Ao filtrar por Eficiência de Rolls, você pode encontrar rapidamente um item mal-otimizado para usar como experiência para outros artefatos.</3><4>Neste exemplo, os filtros estão definidos desta forma: </4><5><0><0>Nível de 0 a 8</0><1>Artefatos Desbloqueados no Inventário</1><2>Desconsiderando Vida, DEF e ATQ simples ao calcular a Eficiência</2><3>Ordenar de forma Crescente pela Eficiência Máxima de Rolls.</3></0></5><6>Isso filtrará o Inventário de artefatos, mostrando os artefatos com menor Eficiência e com os atributos escolhidos.</6>"
+    "title": "Guia de edição e gerenciamento de artefatos",
+    "section1": "<0>Rolls de atributos secundários</0><1>O <1>número de rolls</1> de um atributo secundário aparece à direita dele, indicado pelo número de barras. Quanto mais rolls, mais viva fica a cor do atributo secundário. Além disso, cada barra fica mais colorida conforme o valor daquele roll aumenta:<3></3>.</1><2>Eficiência de rolls do atributo secundário</2><3>A Eficiência de rolls (RV) de um atributo secundário é a porcentagem do valor atual sobre o maior valor possível em 5<1></1>. Na imagem, o valor máximo de um roll de Vida% é 5.8%. Em RV: <3>5.3/5.8 ~ 90%.</3></3><4>Eficiência de rolls atual vs. máxima</4><5>Quando um artefato 5<1></1> tem 9 rolls no total (4 iniciais + 5 adicionais), todos com o maior valor, ele é um artefato de 900% de RV. A maioria dos artefatos não tem tanta sorte. O <3>RV atual</3> de um artefato é a porcentagem em relação a esse artefato de valor máximo. O <5>RV máximo</5> é o maior RV que um artefato pode alcançar, se os rolls restantes dos aprimoramentos vierem com o maior valor possível.</5>",
+    "section2": "<0>Editor de artefatos</0><1>Um editor de artefatos completo, que aceita qualquer artefato de 3<1></1> a 5<3></3>. Quando você insere um atributo secundário, os valores exatos dos rolls são calculados. Ele também confere se o artefato tem o número certo de rolls para o nível, além de validar outras informações.</1><2>Escaneie capturas de tela</2><3>Não gosta de digitar tudo à mão? Você pode escanear seus artefatos com capturas de tela! No Editor de artefatos, clique no botão <1>Mostre-me como!</1> para saber mais.</3><4>Scanner automático de artefatos</4><5>Se você joga Genshin no PC, pode baixar uma ferramenta que escaneia todos os seus artefatos automaticamente e depois importar esses dados em <1></1> Configurações. <3>Clique aqui</3> para ver uma lista de scanners compatíveis com o Stellar Optimizer.</5><6>Detecção de artefatos duplicados/aprimorados</6><7>Você sabia que o Stellar Optimizer detecta quando você adiciona um artefato <1>duplicado</1>, que já existe no sistema? Ele também detecta se o artefato no editor é um <3>aprimoramento</3> de um artefato existente. Quando isso acontece, uma prévia permite comparar os dois artefatos (veja a imagem).</7>",
+    "section3": "<0>Inventário de artefatos</0><1>Todos os artefatos que você adicionou ao Stellar Optimizer aparecem aqui. Os filtros permitem refinar ainda mais o que você vê. </1><2>Exemplo: encontrar artefatos para descarte</2><3>Com o filtro de artefatos e o RV, você encontra rapidamente artefatos para usar como material de aprimoramento.</3><4>Neste exemplo, os filtros estão assim: </4><5><0><0>Limitar o nível a 0-8.</0><1>Artefatos destrancados no inventário.</1><2>Sem contar Vida fixa, DEF fixa e Recarga de Energia no cálculo do RV.</2><3>Em ordem crescente de Eficiência de rolls máxima.</3></0></5><6>Isso filtra o inventário pelos artefatos de menor RV, para os atributos secundários desejados.</6>",
+    "heading": "Guia de artefatos",
+    "showExample": "Mostrar estes artefatos"
   },
+  "artifactFilter": "Filtro de artefatos",
+  "efficiencyFilter": {
+    "title": "Atributos secundários usados no cálculo da Eficiência de rolls"
+  },
+  "filterLocation": {
+    "location": "Personagens",
+    "inventory": "Inventário",
+    "currentlyEquipped": "Equipado atualmente"
+  },
+  "button": {
+    "unequipArtifact": "Desequipar artefato",
+    "unequipArtifacts": "Desequipar artefatos",
+    "deleteArtifacts": "Excluir artefatos",
+    "lockArtifacts": "Trancar artefatos",
+    "unlockrtifacts": "Destrancar artefatos"
+  },
+  "buttonHint": "Nota: os botões vermelhos acima só se aplicam aos <1>artefatos filtrados</1>",
+  "tipsOfTheDay": [
+    "O RV máximo de um artefato 4 estrelas é de cerca de 540%.",
+    "O RV máximo de um artefato geralmente diminui conforme você o aprimora. É perfeitamente normal!",
+    "Atributos secundários com \"1\" são os mais difíceis de escanear em capturas de tela.",
+    "Se todos os seus rolls (6) forem para um único atributo secundário, ele ficará roxo!",
+    "Clique em \"Detalhes\" ao aprimorar seus artefatos no jogo para escaneá-los enquanto aprimora.",
+    "Agora você pode enviar várias capturas de tela de artefatos para escanear!"
+  ],
   "sortMap": {
     "level": "Nível",
-    "efficiency": "Eficiência de Rolls Atual",
-    "mefficiency": "Eficiência de Rolls Máxima"
+    "efficiency": "Eficiência de rolls atual",
+    "mefficiency": "Eficiência de rolls máxima"
   },
-  "efficiencyFilter": {
-    "title": "Atributos usados no cálculo de Eficiência de Rolls"
-  },
-  "resetFilters": "Limpar Filtros",
-  "setEffectNum": "Conjunto de {{setNum}} Pç.",
-  "edit": "Editar Artefato",
+  "mainStat": "Atributo principal",
+  "showingNum_one": "Mostrando <1>{{count}}</1> de {{value}} artefato",
+  "showingNum_other": "Mostrando <1>{{count}}</1> de {{value}} artefatos",
+  "showingNum_many": "Mostrando <1>{{count}}</1> de {{value}} artefatos",
+  "resetFilters": "Redefinir filtros",
+  "edit": "Editar artefato",
   "autocompleteLabels": {
-    "sets": "Conjuntos de Artefatos",
-    "mainStats": "Atributos Principais",
-    "substats": "Atributos Secundários",
-    "set": "Conjunto do Artefato"
+    "sets": "Conjuntos de artefatos",
+    "mainStats": "Atributos principais",
+    "substats": "Atributos secundários",
+    "set": "Conjunto de artefatos"
   },
-  "addNew": "Adicionar Artefato",
-  "cantDeleteLock": "Não é possível excluir o artefato pois ele está Trancado",
-  "equippedArt": "Artefatos Equipados",
-  "artInInv": "Artefatos no Inventário",
-  "locationsTooltip": "Desative \"Todos os Artefatos Equipados\" para selecionar apenas   os de alguns personagens",
-  "showDup": "Mostrar Duplicatas.",
-  "noDupAlert": "Não há artefatos duplicados no seu inventário.",
-  "showingNum_one": "Mostrando <1>{{count}}</1> de {{value}} Artefato",
-  "showingNum_other": "Mostrando <1>{{count}}</1> de {{value}} Artefatos",
-  "substat_one": "{{count}} secundário",
-  "substat_other": "{{count}} secundários",
+  "substat_one": "{{count}} atributo secundário",
+  "substat_other": "{{count}} atributos secundários",
+  "substat_many": "{{count}} atributos secundários",
   "sub_one": "{{count}} secundário",
   "sub_other": "{{count}} secundários",
-  "noArtifacts": "Parece que você ainda não adicionou artefatos. Se você quiser, há <1>scanners automáticos</1> para você importá-los mais rapidamente!",
+  "sub_many": "{{count}} secundários",
+  "addNew": "Adicionar artefato",
+  "showDup": "Mostrar duplicatas",
+  "noDupAlert": "Não há artefatos duplicados no seu inventário.",
+  "cantDeleteLock": "Não é possível excluir o artefato, pois ele está trancado",
+  "equippedArt": "Todos os artefatos equipados",
+  "artInInv": "Todos os artefatos não equipados",
+  "locationsTooltip": "Desative \"Equipados\" para filtrar por personagens específicos",
+  "noArtifacts": "Parece que você ainda não adicionou nenhum artefato. Se quiser, há <1>scanners automáticos</1> que podem acelerar a importação!",
   "subheadings": {
     "general": "Geral",
     "inventory": "Inventário",
-    "rollvalue": "Valor de Roll"
-  }
+    "rollvalue": "Eficiência de rolls"
+  },
+  "levelSliderTitle": "Nível",
+  "rvSliderBtn": {
+    "maximum": "RV máx.",
+    "current": "RV"
+  },
+  "builds_one": "{{count}} build",
+  "builds_other": "{{count}} builds",
+  "builds_many": "{{count}} builds",
+  "artifactUsage": "O artefato é usado nas seguintes builds de personagem: ",
+  "header": {
+    "guide": "Guia",
+    "duplicates": "Mostrar duplicados",
+    "add": "Adicionar artefato"
+  },
+  "filters": {
+    "title": "Filtros",
+    "active_one": "{{count}} ativo",
+    "active_other": "{{count}} ativos",
+    "active_many": "{{count}} ativos",
+    "groups": {
+      "artifact": "Artefato",
+      "stats": "Atributos"
+    },
+    "unequipped": "Não equipados",
+    "equipped": "Equipados",
+    "rvType": "Tipo de eficiência de rolls",
+    "rvCurrent": "Atual",
+    "rvMax": "Máx."
+  },
+  "bulk": {
+    "title": "Ações em massa",
+    "hint_one": "Vale para o {{count}} artefato que corresponde aos seus filtros.",
+    "hint_other": "Vale para os {{count}} artefatos que correspondem aos seus filtros.",
+    "hint_many": "Vale para os {{count}} artefatos que correspondem aos seus filtros.",
+    "unequip": "Desequipar dos personagens",
+    "lock": "Trancar",
+    "unlock": "Destrancar",
+    "delete": "Excluir artefatos destrancados",
+    "deleteAction": "Excluir",
+    "deleteDetail": "Todos os que correspondem aos seus filtros são excluídos, até os equipados; os trancados ficam.",
+    "deleteTitle_one": "Excluir {{count}} artefato?",
+    "deleteTitle_other": "Excluir {{count}} artefatos?",
+    "deleteTitle_many": "Excluir {{count}} artefatos?",
+    "locked_one": "{{count}} artefato trancado",
+    "locked_other": "{{count}} artefatos trancados",
+    "locked_many": "{{count}} artefatos trancados",
+    "unequipped_one": "{{count}} artefato desequipado",
+    "unequipped_other": "{{count}} artefatos desequipados",
+    "unequipped_many": "{{count}} artefatos desequipados",
+    "unlocked_one": "{{count}} artefato destrancado",
+    "unlocked_other": "{{count}} artefatos destrancados",
+    "unlocked_many": "{{count}} artefatos destrancados"
+  },
+  "delete": "Excluir",
+  "card": {
+    "allSubstats": "Todos os secundários",
+    "rollValue": "RV"
+  },
+  "empty": {
+    "add": "Adicionar à mão",
+    "noMatches": "Nenhum artefato encontrado",
+    "title": "Nenhum artefato ainda",
+    "upload": "Enviar um arquivo"
+  },
+  "setOrder": {
+    "label": "Ordenar os conjuntos",
+    "name": "A–Z",
+    "release": "Mais novos primeiro"
+  },
+  "setSearch": "Buscar conjuntos de artefatos"
 }

@@ -1,4 +1,6 @@
 {
-  "p4cd": "24s, -1s pro 4 Treffer",
-  "c6duration": "15s, +1s pro besiegtem Gegner, bis zu 10s"
+  "p4cd": "24 s, -1 s pro 4 Treffer",
+  "c6duration": "15 s, +1 s pro besiegtem Gegner (max. 25 s)",
+  "qlarger": "Größerer Angriffsbereich",
+  "c4dmg": "SCH beim Zerbersten des Brustpanzers"
 }

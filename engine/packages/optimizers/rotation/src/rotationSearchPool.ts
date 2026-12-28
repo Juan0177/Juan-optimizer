@@ -1,3 +1,4 @@
+import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   kqmSimGear,
@@ -212,6 +213,10 @@ export function rotationSearchPool(
         onReply(slot, data)
       worker.onerror = (e) => {
         e.preventDefault?.()
+        console.warn(
+          'A rotation search lost a worker:',
+          errorFrom(workerFailure(e, 'A play worker could not start'))
+        )
         lost(slot)
       }
       slots.push(slot)

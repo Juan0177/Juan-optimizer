@@ -140,7 +140,7 @@
     "upgradedDescription": {
       "0": "Trúc Tinh của <strong>Hái Sao Chạng Vạng</strong> khi có Tiên Lực Trợ Giúp, sẽ tăng sát thương xung kích từ Tấn Công Khi Đáp của nhân vật ra trận trong đội gần đó, mức tăng tương đương với 200% Tấn Công của Xianyun. Thông qua cách thức này, tối đa có thể khiến sát thương xung kích từ Tấn Công Khi Đáp của nhân vật ra trận trong đội gần đó tăng 9000.",
       "1": "Trong một lần sát thương xung kích của Tấn Công Khi Đáp, chỉ có thể gây sát thương nêu trên cho một kẻ địch. Mỗi nhân vật mỗi 0.4s tối đa kích hoạt 2 lần.",
-      "2": "Ngoài ra, khi nhân vật hiện tại trên sân thực hiện xong tấn công khi đáp, nếu đã kích hoạt 2 lần hiệu quả nêu trên, Trúc Tinh sẽ tiêu hao thêm 1 tầng Tiên Lực Trợ Giúp, gây thêm 1 lần Sát Thương Nguyên Tố Phong."
+      "2": "Ngoài ra, khi nhân vật trong trận hiện tại thực hiện xong Tấn Công Khi Đáp, nếu đã kích hoạt 2 lần hiệu quả nêu trên, Trúc Tinh sẽ tiêu hao thêm 1 tầng Tiên Lực Trợ Giúp và gây thêm 1 lần Sát Thương Nguyên Tố Phong."
     }
   },
   "passive3": {
@@ -155,7 +155,7 @@
     "description": {
       "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Gọi Mây</strong>, Xianyun sẽ trở thành nhân vật <strong>Khải Huyền - Động Âm</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Kéo dài thời gian duy trì của <strong>Hái Sao Chạng Vạng</strong> thêm 4s.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Thời gian duy trì <strong>Hái Sao Chạng Vạng</strong> kéo dài thêm 4s.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Trong vòng 30s sau khi nhận hiệu ứng này, khi đòn tấn công của Trúc Tinh đánh trúng kẻ địch, sẽ dựa theo Loại Nguyên Tố của nhân vật hiện tại trên sân trong đội mà giảm 40% kháng nguyên tố tương ứng của kẻ địch, kéo dài 4.5s."
     }
   },

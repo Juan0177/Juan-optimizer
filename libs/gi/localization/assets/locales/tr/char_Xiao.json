@@ -1,0 +1,21 @@
+{
+  "burst": {
+    "lifeDrain_": "Can Kaybı",
+    "currentHPPerSec": "(Mevcut Can/sn)",
+    "incJump": "Zıplama yüksekliği büyük ölçüde artar",
+    "inBurst": "<strong>Tüm Şerlerin Laneti</strong> etkisi altında",
+    "stack": "<strong>Tüm Şerlerin Laneti</strong> altında geçen süre"
+  },
+  "skillStack": "Önceki <strong>Sonsuz Rüzgar Türbini</strong> kullanımları",
+  "enlightened": {
+    "a1HitStack": "<strong>Tüm Şerlerin Laneti</strong> altında Havadan Saldırı veya Beceri vuruşu",
+    "impactMult": "Havadan Saldırının yere çarpma Hasarı (orijinalin yüzdesi)",
+    "featheredDmg": "Tüylü Dövüş Hasarı",
+    "featheredStacks": "Maks. Tüylü Dövüş kademesi",
+    "grandAccordEnergy": "Yenilenen Enerji (savaş başına bir kez)",
+    "c1Energy": "Tüylü Dövüş tüketildiğinde yenilenen Enerji",
+    "c2Cond": "Alandayken Can kaybetme sayısı",
+    "c6FeatheredDmg": "Tüylü Dövüş ek Hasarı (tüketilen kademe başına)",
+    "c1Feathered": "<strong>Tüylü Dövüş</strong> kazandıktan sonra"
+  }
+}

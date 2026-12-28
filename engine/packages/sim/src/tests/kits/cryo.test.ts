@@ -1854,7 +1854,7 @@ describe('Chongyun Enlightened (7.4 beta game files)', () => {
     expect(bladesAt(702)).toBe(0)
   })
 
-  it('Grand Accord’s Skill DMG window follows the field; C6 (Accord): CRIT DMG 12 s from E and Q', () => {
+  it('C6 (Accord): CRIT DMG 12 s from E and Q', () => {
     const sim = play('Chongyun E Q W1', ['Chongyun', 'Xianyun'], {
       cons: { Chongyun: 6 },
     })
@@ -1862,7 +1862,6 @@ describe('Chongyun Enlightened (7.4 beta game files)', () => {
       sim.buffWindows
         .filter((w) => w.path.join('.') === path)
         .map((w) => [w.start, w.end - w.start])
-    expect(windows('Chongyun.fieldActive')).toEqual([[36, 600]])
     const q = sim.actions.find((a) => a.text === 'Q')!
     expect(windows('Chongyun.c6AfterCast')).toEqual([
       [0, 720],

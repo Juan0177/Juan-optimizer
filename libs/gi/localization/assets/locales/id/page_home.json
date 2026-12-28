@@ -1,46 +1,94 @@
 {
-  "intro": "Kalkulator <strong>ultimate</strong> <3><i>Genshin Impact</i></3>, Juan-optimizer akan melacak inventaris artefak/senjata/karakter kamu, dan membantu kamu untuk membuat build terbaik berdasarkan cara kamu bermain, dengan apa yang kamu miliki.",
+  "intro": "Kalkulator <3><i>Genshin Impact</i></3> <strong>terlengkap</strong>: Juan-optimizer mencatat inventaris artefak/senjata/karaktermu, dan membantumu membuat build terbaik sesuai cara bermainmu, dengan yang kamu punya.",
   "quickLinksCard": {
     "title": "Link Cepat",
     "buttons": {
       "tyGuide": {
-        "title": "Playlist Panduan Youtube",
-        "tooltip": "Pelajari cara menggunakan Juan-optimizer"
+        "title": "Playlist Panduan YouTube",
+        "tooltip": "Pelajari cara memakai pengoptimal"
       },
       "scanners": {
-        "title": "Scanner Otomatis",
-        "tooltip": "Program pihak ke-3 yang secara otomatis memindai artefak dari game"
+        "title": "Pemindai Otomatis",
+        "tooltip": "Program pihak ketiga yang otomatis memindai artefak dari game"
       },
       "kqm": {
-        "title": "KeqingMains",
-        "tooltip": "Theorycrafting & panduan komunitas"
+        "title": "Keqing Mains",
+        "tooltip": "Komunitas theorycrafting & panduan"
       },
       "devDiscord": {
         "title": "Genshin Dev Discord",
-        "tooltip": "Komunitas developer untuk Genshin"
+        "tooltip": "Komunitas pengembang alat Genshin"
       },
       "good": {
-        "title": "GOPD documentation",
-        "tooltip": "Dokumentasi Deskriptor Objek Terbuka Genshin"
+        "title": "Dokumentasi GOOD",
+        "tooltip": "Dokumentasi Genshin Open Object Descriptor"
       },
       "patchNotes": {
-        "title": "Juan-optimizer Patch Notes",
-        "tooltip": "Semua patch notes untuk Juan-optimizer"
+        "title": "Catatan Pembaruan",
+        "tooltip": "Semua catatan pembaruan"
       }
     }
   },
   "inventoryCard": {
-    "title": "Juan-optimizer inventori"
+    "title": "Inventarismu",
+    "loadouts_other": "{{count}} loadout karakter",
+    "versions_other": "+ {{count}} varian",
+    "recentTeams": "Tim terbaru",
+    "allTeams": "Semua tim"
   },
   "vidGuideCard": {
     "title": "Video Panduan"
   },
   "teamCard": {
-    "title": "Temu Tim",
+    "title": "Kenali Tim Kami",
     "jobTitle": {
       "leadDev": "Lead Developer",
       "dev": "Developer",
-      "mod": "Moderator"
+      "admin": "Admin",
+      "mod": "Moderator",
+      "translator": "Pengelola Terjemahan",
+      "TC": "Koresponden TC"
     }
+  },
+  "gettingStarted": {
+    "title": "Siapkan build pertamamu",
+    "subtitle": "Empat langkah dari inventaris kosong ke tim yang sudah dioptimasi. Semuanya disimpan di browser ini.",
+    "hide": "Sembunyikan",
+    "done": "Selesai",
+    "steps": {
+      "characters": {
+        "title": "Tambahkan karaktermu",
+        "description": "Impor dari Pameran Karaktermu di game dengan UID-mu, beserta senjata dan artefak yang dipakainya. Atau pilih secara manual.",
+        "action": "Tambah manual",
+        "enka": "Impor dari Enka"
+      },
+      "artifacts": {
+        "title": "Masukkan artefak dan senjata",
+        "description": "Impor file GOOD dari pemindai artefak, atau tambahkan artefak secara manual di halaman Artefak.",
+        "action": "Impor file",
+        "scanners": "Cari pemindai"
+      },
+      "team": {
+        "title": "Susun tim",
+        "description": "Gabungkan hingga empat karakter agar buff tim, resonansi, dan reaksi ikut dihitung.",
+        "action": "Buat tim"
+      },
+      "optimize": {
+        "title": "Optimasi build",
+        "description": "Pilih angka damage yang ingin dimaksimalkan dan biarkan pengoptimal mencari di antara artefakmu.",
+        "action": "Buka pengoptimal"
+      }
+    }
+  },
+  "hero": {
+    "title": "Rencanakan build dengan yang kamu punya",
+    "addCharacters": "Tambah karakter",
+    "createTeam": "Buat tim",
+    "openTeams": "Buka tim-timmu",
+    "importData": "Impor data",
+    "openTeam": "Buka tim"
+  },
+  "recent": {
+    "edited": "Diedit {{ago}}"
   }
 }

@@ -295,7 +295,7 @@ function StatFilterItem({
           }}
           disabled={disabled}
           onChange={onValueChange}
-          placeholder={t('statEditor.value', 'Stat Value')}
+          placeholder={t('statValue', 'Stat Value')}
           size="small"
           inputProps={{ sx: { textAlign: 'right' } }}
           InputProps={{
@@ -307,7 +307,10 @@ function StatFilterItem({
               <InputAdornment position="end" sx={{ ml: 0 }}>
                 {statKey ? getUnitStr(statKey) : undefined}{' '}
                 <IconButton
-                  aria-label={t('statEditor.delete', 'Delete Stat Constraint')}
+                  aria-label={t(
+                    'deleteStatConstraint',
+                    'Delete Stat Constraint'
+                  )}
                   onClick={onDeleteKey}
                   edge="end"
                 >

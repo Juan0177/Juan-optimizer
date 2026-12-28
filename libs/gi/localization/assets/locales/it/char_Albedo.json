@@ -4,11 +4,11 @@
   "isotomaOnField": "Isotoma solare in campo",
   "enerPerBlossom": "Energia rigenerata per Bocciolo effimero",
   "c2Stacks": "Accumuli di Giudizio fatale consumati",
-  "transBlossom_dmgInc": "Aumento DAN aggiuntivi Bocciolo effimero",
+  "transBlossom_dmgInc": "Aumento DAN aggiuntivo Bocciolo effimero",
   "a1LockCond": "Isotoma argentea in campo",
   "createSolar": "Dopo aver creato un'Isotoma solare",
-  "createSilver": "Dopo aver creato un'Isotoma argentea",
-  "c4JumpCond": "Dopo che il membro attivo del gruppo salta vicino a un'Isotoma argentea",
-  "fatalBlossom_dmgInc": "Aumento DAN aggiuntivi Bocciolo fatale",
+  "createSilver": "Dopo aver generato un'Isotoma argentea",
+  "c4JumpCond": "Dopo che un membro attivo vicino della squadra salta accanto a un'Isotoma argentea",
+  "fatalBlossom_dmgInc": "Aumento DAN aggiuntivo Bocciolo fatale",
   "c6Cond": "Dopo aver usato il Tripudio elementale e distrutto un'Isotoma argentea"
 }

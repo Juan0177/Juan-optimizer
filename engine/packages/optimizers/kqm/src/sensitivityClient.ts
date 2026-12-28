@@ -1,3 +1,5 @@
+import type { PostedError } from '@genshin-optimizer/common/util'
+import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
 import { databaseSnapshot, type Snapshot } from '@genshin-optimizer/engine/team'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { kqmWorkersBusy, releaseKqmWorkers } from '@genshin-optimizer/gi/solver'
@@ -18,7 +20,7 @@ export type SensitivityResponse =
   | { base: number | undefined }
   | { index: number; totals: SensitivityTotals }
   | { done: true }
-  | { error: string }
+  | { error: PostedError }
 
 /** The team's part of the database, with the result's artifacts and weapons (whoever has them) */
 export function sensitivitySnapshot(
@@ -148,7 +150,7 @@ export function backgroundSensitivity(
     const from = done
     started.onmessage = ({ data }: MessageEvent<SensitivityResponse>) => {
       if (ended || worker !== started) return
-      if ('error' in data) end(new Error(data.error))
+      if ('error' in data) end(errorFrom(data.error))
       else if ('done' in data) end()
       else if ('index' in data) {
         done = from + data.index + 1
@@ -158,7 +160,11 @@ export function backgroundSensitivity(
     started.onerror = (event) => {
       event.preventDefault()
       if (worker !== started) return
-      end(new Error(event.message || 'The sensitivity worker could not load.'))
+      end(
+        errorFrom(
+          workerFailure(event, 'The sensitivity worker could not load.')
+        )
+      )
     }
     try {
       started.postMessage({

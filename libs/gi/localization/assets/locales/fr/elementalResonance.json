@@ -1,9 +1,10 @@
 {
   "SprawlingGreenery": {
-    "cond2ele": "Après avoir déclenché <pyro>Burning</pyro>, <spread>Quicken</spread>, ou <bloom>Bloom</bloom>.",
-    "cond3ele": "Après avoir déclenché <aggravate>Aggravate</aggravate>, <spread>Spread</spread>, <hyperbloom>Hyperbloom</hyperbloom>, ou <burgeon>Burgeon</burgeon"
+    "cond2ele": "Après avoir déclenché <pyro>Brûlure</pyro>, <spread>Stimulation</spread>, <bloom>Fleurissement</bloom> ou <lunarbloom>Sélénofleurissement</lunarbloom>",
+    "cond3ele": "Après avoir déclenché <aggravate>Suractivation</aggravate>, <spread>Propagation</spread>, <hyperbloom>Exubérance</hyperbloom> ou <burgeon>Bourgeonnement</burgeon>"
   },
   "EnduringRock": {
-    "hitCond": "Après avoir infligé des DMG aux ennemis tout en étant protégé par un bouclier"
+    "baseCond": "Personnage protégé par un bouclier, ou avec des voiles lunaires de <lunarcrystallize>Sélénocristallisation</lunarcrystallize> à proximité",
+    "hitCond": "Après avoir infligé des DGT à un ennemi sous la protection d’un bouclier, ou avec des voiles lunaires de <lunarcrystallize>Sélénocristallisation</lunarcrystallize> à proximité"
   }
 }

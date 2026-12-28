@@ -1,0 +1,10 @@
+{
+  "willConsumed": "<strong>Nỗ Lực Chiến Thắng</strong> đã tiêu hao",
+  "a4Cond": "Sau khi nhân vật trong đội ở gần kích hoạt <cryo>phản ứng Băng</cryo> trong chế độ <strong>Kỳ Mưu</strong>",
+  "a0Cond": "Đang có hiệu quả Nhân Lúc Đang Vui",
+  "lockBuffCond": "<strong>Nỗ Lực Chiến Thắng</strong> từ 50% trở lên sau khi thi triển Kỹ Năng Nguyên Tố đặc biệt hoặc Kỹ Năng Nộ",
+  "c1Text": "Tăng giới hạn <strong>Nỗ Lực Chiến Thắng</strong>",
+  "c2Cond": "Kích hoạt Lưỡi Đao Diệt Ác",
+  "etch_critDMG_": "ST Bạo Kích của Khắc Cốt Ghi Tâm",
+  "c6Cond": "Đang trong chế độ <strong>Kỳ Mưu</strong> khi thi triển Kỹ Năng Nộ"
+}

@@ -1,21 +1,22 @@
 {
-  "title": "Phát hiện tab Stellar Optimizer mới",
-  "p1": "Hệ thống đã phát hiện bạn vừa mở Stellar Optimizer trong một tab khác 💞. Trang web này không được thiết kế để sử dụng cùng lúc trên các tab khác nhau 📵! Việc này có thể sẽ gây:",
+  "title": "Stellar Optimizer đang mở ở một tab khác",
+  "p1": "Có vẻ bạn đã mở Stellar Optimizer trong một tab khác 💞. Trang này không được thiết kế để chạy trên nhiều tab 📵! Việc đó có thể gây ra:",
   "symptom": {
-    "1": "Dữ liệu không đồng nhất giữa các tab 🙃",
-    "2": "Làm hỏng cơ sở dữ liệu 💔",
+    "1": "Dữ liệu không khớp giữa các tab 🙃",
+    "2": "Hỏng cơ sở dữ liệu 💔",
     "3": "Đau bụng 🤰 và khiến các nhà phát triển Stellar Optimizer cực kỳ nhức đầu 😡",
     "4": "Trong trường hợp hiếm gặp, TỬ VONG ☠️"
   },
-  "p2": "Chúng tôi đã ngăn chặn các hành động trên, thay vào đó bạn đã thấy tin nhắn này 📝. Giờ bạn có thể:",
+  "p2": "Chúng tôi đã ngăn điều đó bằng cách hiện thông báo này 📝. Giờ bạn có thể chọn:",
   "choice": {
-    "1": "Đóng tab này 🔪 và chuyển qua dùng tab mới 🆕",
-    "2": "Đóng tab mới mở ↩️ và chỉ sau khi bạn chắc chắn rằng đây là tab Stellar Optimizer DUY NHẤT còn đang mở 🔂, ấn tải lại trang này 🔄"
+    "1": "Đóng tab này 🔪 và dùng tab mới 🆕",
+    "2": "Đóng tab mới ↩️, và khi chắc chắn đây là tab DUY NHẤT còn lại 🔂, bạn có thể tải lại trang này 🔄"
   },
   "refresh": "Tải lại trang",
   "storageError": {
     "title": "Không thể mở dữ liệu của bạn",
     "body": "Không mở được cơ sở dữ liệu của trình duyệt. Dữ liệu của bạn vẫn được lưu trong trình duyệt này.",
     "reload": "Tải lại"
-  }
+  },
+  "otherVersion": "Ở đó đang chạy một phiên bản khác của trang, nên tab này đã ngừng lưu. Những gì bạn đã đổi ở đây đến lúc này đều được lưu: tải lại để tiếp tục trong tab này."
 }

@@ -1,8 +1,8 @@
 {
   "name": "Qingping",
-  "title": "",
+  "title": "Nước Cờ Khuynh Đảo",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Cung Mộc Dã Hồ",
   "auto": {
     "name": "Tranh Trước",
     "fields": {
@@ -103,9 +103,9 @@
     "description": {
       "0": "Khi Qingping đặt <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip>, sẽ ngẫu nhiên nhận một trong ba hiệu quả buff sau, duy trì đến khi <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Bàn Cờ</strong></tooltip> kết thúc:",
       "1": [
-        "Sát thương gây ra tăng 4%.",
-        "Tỷ Lệ Bạo Kích tăng 4%.",
-        "Hiệu Quả Nạp Nguyên Tố tăng 4%."
+        "Sát thương gây ra tăng 5%.",
+        "Tỷ Lệ Bạo Kích tăng 5%.",
+        "Hiệu Quả Nạp Nguyên Tố tăng 5%."
       ],
       "2": "Mỗi loại hiệu quả buff kể trên tối đa cộng dồn 4 tầng. Mỗi lần đặt <strong>Quân Trắng</strong>, sẽ không nhận hiệu quả buff đã cộng dồn đến giới hạn."
     }
@@ -113,7 +113,7 @@
   "passive2": {
     "name": "Đánh Mạnh",
     "description": {
-      "0": "Sau khi thi triển Kỹ Năng Nộ <strong>Thế Cánh Phượng</strong>, lần sau kích hoạt hiệu quả <strong>Ăn Quân</strong> của <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip> sẽ tăng sát thương gây ra bởi đòn tấn công này với mức tăng tương đương 444% Tấn Công của Qingping."
+      "0": "Sau khi thi triển Kỹ Năng Nộ <strong>Thế Cánh Phượng</strong>, lần sau kích hoạt hiệu quả <strong>Ăn Quân</strong> của <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Quân Trắng</strong></tooltip> sẽ tăng sát thương gây ra bởi đòn tấn công này với mức tăng tương đương 600% Tấn Công của Qingping."
     }
   },
   "passive3": {
@@ -129,7 +129,7 @@
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Giới hạn cộng dồn của từng hiệu quả trong Thiên Phú Đột Phá <strong>Biết Rõ</strong> sẽ tăng đến 6 tầng.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Trong thời gian duy trì, tất cả nhân vật Khải Huyền khác trong đội sẽ nhận 75% hiệu quả buff của Thiên Phú Đột Phá <strong>Biết Rõ</strong> mà Qingping sở hữu."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Trong thời gian duy trì, tất cả nhân vật Khải Huyền khác trong đội sẽ nhận 60% hiệu quả buff của Thiên Phú Đột Phá <strong>Biết Rõ</strong> mà Qingping sở hữu."
     }
   },
   "constellation1": {

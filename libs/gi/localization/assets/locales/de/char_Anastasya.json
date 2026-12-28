@@ -1,0 +1,57 @@
+{
+  "blessingCond": "Aktueller Schutz",
+  "love": "Schutz durch Barmherzigkeit (Drücken)",
+  "honor": "Schutz durch Ehre (Gedrückt halten)",
+  "burstCond": "„Für eine neue Welt“ aktiv (Barmherzigkeit)",
+  "accoladesCond": "Ruhm (nach der Elementarfähigkeit)",
+  "accoladesNormal": "Niemand versiegelt",
+  "accoladesLoveSeal": "Anastasya versiegelt (Burst mit Barmherzigkeit)",
+  "accoladesHonorSeal": "Teammitglieder versiegelt (Burst mit Ehre)",
+  "crownSc": "Heilige Bleichsternkrone: Stellar-Supraleiter-SCH (Leuchten)",
+  "crownSs": "Heilige Bleichsternkrone: Stellar-Verwirbelung-SCH (Leuchten)",
+  "burstCrownSc": "Heilige Bleichsternkrone: zusätzlicher Stellar-Supraleiter-SCH (Für eine neue Welt)",
+  "burstCrownSs": "Heilige Bleichsternkrone: zusätzlicher Stellar-Verwirbelung-SCH (Für eine neue Welt)",
+  "triumphSc": "Edikt des Bleichsterns – Triumph: Stellar-Supraleiter-SCH",
+  "triumphSs": "Edikt des Bleichsterns – Triumph: Stellar-Verwirbelung-SCH",
+  "evernightSc": "Ewige Nacht weicht der Morgendämmerung: Stellar-Supraleiter-SCH",
+  "evernightSs": "Ewige Nacht weicht der Morgendämmerung: Stellar-Verwirbelung-SCH",
+  "honorSc": {
+    "0": "Heilige Lanze Phase 1: Stellar-Supraleiter-SCH (Leuchten)",
+    "1": "Heilige Lanze Phase 2: Stellar-Supraleiter-SCH (Leuchten)",
+    "2": "Heilige Lanze Phase 3: Stellar-Supraleiter-SCH (Leuchten)",
+    "3": "Heilige Lanze Phase 4: Stellar-Supraleiter-SCH (Leuchten)",
+    "4": "Heilige Lanze Phase 5: Stellar-Supraleiter-SCH (Leuchten)"
+  },
+  "honorSs": {
+    "0": "Heilige Lanze Phase 1: Stellar-Verwirbelung-SCH (Leuchten)",
+    "1": "Heilige Lanze Phase 2: Stellar-Verwirbelung-SCH (Leuchten)",
+    "2": "Heilige Lanze Phase 3: Stellar-Verwirbelung-SCH (Leuchten)",
+    "3": "Heilige Lanze Phase 4: Stellar-Verwirbelung-SCH (Leuchten)",
+    "4": "Heilige Lanze Phase 5: Stellar-Verwirbelung-SCH (Leuchten)"
+  },
+  "doomSc": {
+    "0": "Edikt des Bleichsterns – Vernichtung Phase 1: Stellar-Supraleiter-SCH",
+    "1": "Edikt des Bleichsterns – Vernichtung Phase 2: Stellar-Supraleiter-SCH",
+    "2": "Edikt des Bleichsterns – Vernichtung Phase 3: Stellar-Supraleiter-SCH"
+  },
+  "doomSs": {
+    "0": "Edikt des Bleichsterns – Vernichtung Phase 1: Stellar-Verwirbelung-SCH",
+    "1": "Edikt des Bleichsterns – Vernichtung Phase 2: Stellar-Verwirbelung-SCH",
+    "2": "Edikt des Bleichsterns – Vernichtung Phase 3: Stellar-Verwirbelung-SCH"
+  },
+  "a4ScNote": "Sternglanzfeld: +1 Stapelung pro Freisetzung.",
+  "c6TriumphSc": "C6 Triumph (beim Wechsel): Stellar-Supraleiter-SCH",
+  "c6TriumphSs": "C6 Triumph (beim Wechsel): Stellar-Verwirbelung-SCH",
+  "c6DoomSc": "C6 Vernichtung Phase 3 (Drücken): Stellar-Supraleiter-SCH",
+  "c6DoomSs": "C6 Vernichtung Phase 3 (Drücken): Stellar-Verwirbelung-SCH",
+  "accoladesHint": "Folgt „Ruhm (nach der Elementarfähigkeit)“ im Abschnitt der Elementarfähigkeit. Anastasya versiegelt: Ihr Anteil wird gleichmäßig auf ihre Teammitglieder verteilt (im 4er-Team je 12% → 16%; mit C1 ist der geteilte Teil ×3 → 24%), sie selbst behält ihren nur mit C1. Teammitglieder versiegelt: Anastasya bekommt alle Anteile (48% im 4er-Team), versiegelte Teammitglieder behalten ihre nur mit C1.",
+  "c1Hint": "Durch Ruhm. Jede Kopie behält den Typ der Figur, von der sie stammt: Kryo-Kopie = +15% ANG, andere Kopie = +60 EM. Barmherzigkeit (Anastasya versiegelt): Ihre Kopie wird auf die Teammitglieder verteilt, und der geteilte Teil ist ×3 (im 4er-Team je eine volle Kopie). Ehre (Teammitglieder versiegelt): Anastasya sammelt die Kopien aller Teammitglieder.",
+  "c4Hint": "Alle Boni durch Ruhm (KSCH, ANG und EM von C1) werden mit 1.3 multipliziert.",
+  "dispCdSelf": "KSCH – Anastasya",
+  "dispCdOthers": "KSCH – jedes Teammitglied",
+  "dispAtkSelf": "ANG – Anastasya (C1)",
+  "dispAtkCryo": "ANG – jedes Kryo-Teammitglied (C1)",
+  "dispEmOthers": "Elementarkunde – jedes andere Teammitglied (C1)",
+  "dispEmSelf": "Elementarkunde – Anastasya (C1)",
+  "dispAtkNonCryo": "ANG – jedes Teammitglied ohne Kryo (C1)"
+}

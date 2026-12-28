@@ -1,6 +1,7 @@
 {
-  "dewdropDmgInc": "Augmentation du DMG de la goutte de rosée",
-  "a4CondName": "Pourcentage des HP max consommés par la suffusion",
-  "surgeDmgInc": "Torrent Surge DMG Inc.",
-  "skillCondName": "Dans l'état de suffusion"
+  "dewdropDmgInc": "Augmentation des DGT de goutte de rosée",
+  "a4CondName": "Pourcentage de PV max consommé par Profusion",
+  "surgeDmgInc": "Augm. des DGT de courant torrentiel",
+  "skillCondName": "En état Profusion",
+  "lockedPassiveCond": "PV consommés"
 }

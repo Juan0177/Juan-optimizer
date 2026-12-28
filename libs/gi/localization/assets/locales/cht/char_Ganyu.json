@@ -1,12 +1,22 @@
 {
   "a1": {
-    "condName": "After firing a Frostflake Arrow",
-    "critRateInc": "Frostflake CRIT Rate Increase"
+    "condName": "發射霜華矢後",
+    "critRateInc": "霜華矢暴擊率提升"
   },
   "c1": {
-    "condName": "Opponent's taken DMG from a Frostflake Arrow or Frostflake Arrow Bloom"
+    "condName": "敵人受到霜華矢或霜華綻發的傷害"
   },
   "c4": {
-    "lingerDuration": "Effect Linger Duration"
+    "lingerDuration": "效果殘留時間"
+  },
+  "enlightened": {
+    "rampCond": "降眾天華生效中（2 位以上冰元素角色）",
+    "rampMult": "冰稜天賦倍率提升",
+    "a4EleDmg": "啟玄成員的元素傷害加成",
+    "lotusBloom": "冰蓮霜華綻放傷害（1 位冰元素角色）",
+    "codexBloom": "玄霜章典霜華綻放傷害（2 位以上冰元素角色）",
+    "codexStacks": "玄霜章典層數上限",
+    "c1BloomDmg": "霜華綻放傷害加成",
+    "c6Cond": "山澤麟跡後的首發霜華矢"
   }
 }

@@ -1,3 +1,4 @@
+import { section } from '@genshin-optimizer/common/react-util'
 import { afterPaint, useOptimisticValue } from '@genshin-optimizer/common/ui'
 import type { EvaluationSettings } from '@genshin-optimizer/engine/optimizers/team'
 import { previewEvaluation } from '@genshin-optimizer/engine/optimizers/team'
@@ -51,7 +52,7 @@ export const atBest = (changes: readonly number[]) => {
  * entered by hand; with a written rotation those on the enemy's HP while it has none, and any set
  * by hand before. Those that change nothing are left out.
  */
-export function BuffSwitches({
+export const BuffSwitches = section(function BuffSwitches({
   teamId,
   teamData,
   teamOpt,
@@ -133,7 +134,7 @@ export function BuffSwitches({
       )}
     </Disclosure>
   )
-}
+})
 
 /** The switches that can count, but for those that turn out to change nothing, and the team with them */
 function useSwitches(

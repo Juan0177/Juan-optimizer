@@ -1,0 +1,10 @@
+{
+  "a1Cond": "<strong>太陰降</strong>効果中",
+  "stride_dmgInc": "翔ける霊駒の追加ダメージアップ",
+  "stride_lunarcrystallize_dmg_": "翔ける霊駒の月結晶ダメージボーナス",
+  "shift_lunarcrystallize_mult_": "隙を過ぐる月の月結晶倍率",
+  "c1Cond": "<strong>隙を過ぐる月</strong>モードに切り替えた後、最初の<strong>翔ける霊駒</strong>",
+  "c2Cond": "<strong>隙を過ぐる月</strong>モード",
+  "c4Cond": "<strong>月の華</strong>効果中",
+  "c6Cond": "70を超えて消費した<strong>隙に浮かぶ光</strong>"
+}

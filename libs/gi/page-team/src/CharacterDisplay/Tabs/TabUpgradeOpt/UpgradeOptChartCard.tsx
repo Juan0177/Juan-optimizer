@@ -262,9 +262,11 @@ function UpgradeOptChartCardGraph({
         () => cancelled
       )
       .then((updated) => {
-        if (cancelled) return
-        setIsExactPending(false)
-        if (updated) forceUpdate()
+        if (updated && !cancelled) forceUpdate()
+      })
+      .catch(console.error)
+      .finally(() => {
+        if (!cancelled) setIsExactPending(false)
       })
     return () => {
       cancelled = true

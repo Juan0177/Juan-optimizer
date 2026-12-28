@@ -1,0 +1,57 @@
+{
+  "blessingCond": "Bênção atual",
+  "love": "Bênção do Amor (Pressionar)",
+  "honor": "Bênção da Honra (Manter)",
+  "burstCond": "Novo Mundo ativo (Bênção do Amor)",
+  "accoladesCond": "Honrado (depois da Habilidade Elemental)",
+  "accoladesNormal": "Ninguém Selado",
+  "accoladesLoveSeal": "Anastasya Selada (Supremo do Amor)",
+  "accoladesHonorSeal": "Outros membros Selados (Supremo da Honra)",
+  "crownSc": "Dano de Supercondutor Estelar da Coroa Sagrada da Estrela Azul (Brilho Reluzente)",
+  "crownSs": "Dano de Redemoinho Estelar da Coroa Sagrada da Estrela Azul (Brilho Reluzente)",
+  "burstCrownSc": "Dano adicional de Supercondutor Estelar da Coroa Sagrada da Estrela Azul (Novo Mundo)",
+  "burstCrownSs": "Dano adicional de Redemoinho Estelar da Coroa Sagrada da Estrela Azul (Novo Mundo)",
+  "triumphSc": "Édito das Estrelas Azuis: Retorno Triunfal: Dano de Supercondutor Estelar",
+  "triumphSs": "Édito das Estrelas Azuis: Retorno Triunfal: Dano de Redemoinho Estelar",
+  "evernightSc": "Alvorada da Noite Eterna: Dano de Supercondutor Estelar",
+  "evernightSs": "Alvorada da Noite Eterna: Dano de Redemoinho Estelar",
+  "honorSc": {
+    "0": "Armamento Abençoado: Dano de Supercondutor Estelar do 1° Golpe (Brilho Reluzente)",
+    "1": "Armamento Abençoado: Dano de Supercondutor Estelar do 2° Golpe (Brilho Reluzente)",
+    "2": "Armamento Abençoado: Dano de Supercondutor Estelar do 3° Golpe (Brilho Reluzente)",
+    "3": "Armamento Abençoado: Dano de Supercondutor Estelar do 4° Golpe (Brilho Reluzente)",
+    "4": "Armamento Abençoado: Dano de Supercondutor Estelar do 5° Golpe (Brilho Reluzente)"
+  },
+  "honorSs": {
+    "0": "Armamento Abençoado: Dano de Redemoinho Estelar do 1° Golpe (Brilho Reluzente)",
+    "1": "Armamento Abençoado: Dano de Redemoinho Estelar do 2° Golpe (Brilho Reluzente)",
+    "2": "Armamento Abençoado: Dano de Redemoinho Estelar do 3° Golpe (Brilho Reluzente)",
+    "3": "Armamento Abençoado: Dano de Redemoinho Estelar do 4° Golpe (Brilho Reluzente)",
+    "4": "Armamento Abençoado: Dano de Redemoinho Estelar do 5° Golpe (Brilho Reluzente)"
+  },
+  "doomSc": {
+    "0": "Édito das Estrelas Azuis: Julgamento Exterminador: Dano de Supercondutor Estelar do 1° Golpe",
+    "1": "Édito das Estrelas Azuis: Julgamento Exterminador: Dano de Supercondutor Estelar do 2° Golpe",
+    "2": "Édito das Estrelas Azuis: Julgamento Exterminador: Dano de Supercondutor Estelar do 3° Golpe"
+  },
+  "doomSs": {
+    "0": "Édito das Estrelas Azuis: Julgamento Exterminador: Dano de Redemoinho Estelar do 1° Golpe",
+    "1": "Édito das Estrelas Azuis: Julgamento Exterminador: Dano de Redemoinho Estelar do 2° Golpe",
+    "2": "Édito das Estrelas Azuis: Julgamento Exterminador: Dano de Redemoinho Estelar do 3° Golpe"
+  },
+  "a4ScNote": "Campo da Estrela Polar: +1 acúmulo por liberação.",
+  "c6TriumphSc": "C6 Retorno Triunfal (ao trocar): Dano de Supercondutor Estelar",
+  "c6TriumphSs": "C6 Retorno Triunfal (ao trocar): Dano de Redemoinho Estelar",
+  "c6DoomSc": "C6 Julgamento Exterminador, 3° Golpe (ao pressionar): Dano de Supercondutor Estelar",
+  "c6DoomSs": "C6 Julgamento Exterminador, 3° Golpe (ao pressionar): Dano de Redemoinho Estelar",
+  "accoladesHint": "Segue \"Honrado (depois da Habilidade Elemental)\" na seção Habilidade Elemental. Anastasya Selada: a parte dela é dividida igualmente entre os outros membros (em uma equipe de 4, 12% → 16% cada; na C1, a parte dividida é ×3 → 24%), e ela só mantém a sua na C1. Outros membros Selados: Anastasya recebe todas as partes (48% em uma equipe de 4), e os membros Selados só mantêm as suas na C1.",
+  "c1Hint": "Por meio de Honrado. Cada cópia mantém o tipo do personagem de onde veio: cópia Cryo = +15% de ATQ, cópia não Cryo = +60 de PE. Amor (Anastasya Selada): a cópia dela é dividida entre os aliados, e a parte dividida é ×3 (em uma equipe de 4, uma cópia inteira cada). Honra (aliados Selados): Anastasya recebe a cópia de cada aliado.",
+  "c4Hint": "Todos os bônus de Honrado (Dano Crítico, ATQ e PE da C1) são multiplicados por 1.3.",
+  "dispCdSelf": "Dano Crítico: Anastasya",
+  "dispCdOthers": "Dano Crítico: cada aliado",
+  "dispAtkSelf": "ATQ: Anastasya (C1)",
+  "dispAtkCryo": "ATQ: cada aliado Cryo (C1)",
+  "dispEmOthers": "Proficiência Elemental: cada aliado não Cryo (C1)",
+  "dispEmSelf": "Proficiência Elemental: Anastasya (C1)",
+  "dispAtkNonCryo": "ATQ: cada aliado não Cryo (C1)"
+}

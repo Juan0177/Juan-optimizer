@@ -1,7 +1,10 @@
 {
-  "a1Name": "DMG Membidik Penuh Oz - Thundering Retribution",
+  "a1Name": "DMG Thundering Retribution Membidik Penuh",
   "a2Name": "DMG Thundering Retribution",
   "c1Name": "DMG Serangan Gabungan",
-  "c4AoeDmg": "DMG AoE Tambahan",
-  "c6OzDmg": "DMG Atk. dengan Karakter Aktif"
+  "c4AoeDmg": "DMG Area Tambahan",
+  "c6OzDmg": "DMG Serangan Terkoordinasi",
+  "lockEcLcCond": "Setelah anggota party memicu reaksi <electrocharged>Electro-Charged</electrocharged> atau <lunarcharged>Lunar-Charged</lunarcharged>",
+  "c6Cond": "Setelah Oz melancarkan serangan terkoordinasi",
+  "c6Text": "Efek <strong>Witch's Eve Rite: Phantasmal Nocturne</strong> meningkat"
 }

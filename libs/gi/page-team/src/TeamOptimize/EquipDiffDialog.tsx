@@ -12,6 +12,7 @@ import {
   CharacterName,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import CheckroomIcon from '@mui/icons-material/Checkroom'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
@@ -195,6 +196,7 @@ function DiffContent({
         : candidates.filter((k) => k === key || current.includes(k))
     )
   const equip = () => {
+    countUse('equip-builds')
     equipTeamResult(database, teamId, result, {
       members: selected,
       weaponKeepers: keepers,

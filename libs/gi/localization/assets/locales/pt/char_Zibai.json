@@ -1,0 +1,10 @@
+{
+  "a1Cond": "Sob o efeito <strong>Descida Lunar</strong>",
+  "stride_dmgInc": "Aumento de Dano adicional de Passos do Alazão Espiritual",
+  "stride_lunarcrystallize_dmg_": "Bônus de Dano de Cristalização Lunar de Passos do Alazão Espiritual",
+  "shift_lunarcrystallize_mult_": "Mult. de Cristalização Lunar da Conversão de Fase Lunar",
+  "c1Cond": "Primeiro <strong>Passos do Alazão Espiritual</strong> depois de passar para o modo <strong>Conversão de Fase Lunar</strong>",
+  "c2Cond": "No modo <strong>Conversão de Fase Lunar</strong>",
+  "c4Cond": "Sob o efeito <strong>Dissipação Lunar</strong>",
+  "c6Cond": "<strong>Radiância da Conversão</strong> consumida acima de 70"
+}

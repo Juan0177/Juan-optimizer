@@ -4,5 +4,7 @@
     "affectedByOmen": "Após atingir um inimigo afetado pelo Presságio"
   },
   "frozenDuration": "Duração de <shattered>Congelamento</shattered>",
-  "uponSprint": "Após estar em Vicissitude"
+  "uponSprint": "Após usar Vicissitude",
+  "lockStacksCond": "Acúmulos de <strong>Esplendor da Hydromancia</strong>",
+  "ca_mult_": "Multiplicador de Dano de Ataque Carregado"
 }

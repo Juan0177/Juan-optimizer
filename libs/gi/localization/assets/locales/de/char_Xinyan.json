@@ -1,0 +1,25 @@
+{
+  "skill": {
+    "pyroShield": {
+      "1": "Schildstärke Stufe 1 gegen Pyro",
+      "2": "Schildstärke Stufe 2 gegen Pyro",
+      "3": "Schildstärke Stufe 3 gegen Pyro"
+    }
+  },
+  "p1": {
+    "desc": "<strong>Schlag in die Saiten</strong> braucht 1 Treffer weniger"
+  },
+  "p2": {
+    "activeShield": "Figur wird vom Schild von <strong>Schlag in die Saiten</strong> geschützt"
+  },
+  "c2": {
+    "key_": "KT-Bonus für den physischen SCH von <strong>Refrain der Rebellion</strong>",
+    "shield": "Erzeugt beim Anwenden einen Schild Stufe 3 – Abfeiern"
+  },
+  "c4": {
+    "swingHit": "Gegner vom <pyro>Schwung-SCH</pyro> getroffen"
+  },
+  "c6": {
+    "duringCharge": "Während eines heftigen Schlags"
+  }
+}

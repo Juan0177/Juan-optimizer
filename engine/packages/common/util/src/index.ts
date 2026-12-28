@@ -34,6 +34,7 @@ export {
   deletePropPath,
   extraneousObjKeys,
   getObjectKeysRecursive,
+  keepSame,
   layeredAssignment,
   missingObjKeys,
   ObjNotMatchError,
@@ -53,6 +54,7 @@ export { filterFunction, sortFunction } from './lib/sortFilters'
 export { levenshteinDistance, strPadLeft } from './lib/string'
 export {
   DAY_MS,
+  fileTime,
   HOUR_MS,
   MINUTE_MS,
   msToUnits,
@@ -69,3 +71,5 @@ export {
   nameToKey,
 } from './lib/util'
 export { validateValue } from './lib/validation'
+export type { PostedError } from './lib/workerError'
+export { errorFrom, postedError, workerFailure } from './lib/workerError'

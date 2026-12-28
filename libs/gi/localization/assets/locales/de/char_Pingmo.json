@@ -1,0 +1,14 @@
+{
+  "cleansingCond": "Dieser Treffer verbraucht eine Stapelung „Reinigung“",
+  "cleansingReceivers": "Reinigung: Pingmos eigene Stapelungen; bei Einklang bekommen erleuchtete Teammitglieder dieselben (C2: alle Teammitglieder). Standardangriffe, heftige Schläge und Angriffe aus dem Fall der aktiven Figur oder Elementar- und Spezialfähigkeit einer inaktiven Figur verbrauchen pro Treffer eine.",
+  "lotusCd": "Abklingzeit zum Auslösen des Seelotus",
+  "pavilionCd": "Abklingzeit zum Auslösen des Bergpavillons",
+  "a1Stacks": "Andere Teammitglieder aus Liyue (max. 2)",
+  "a4Cond": "Bewahrte Landschaft",
+  "accordCleansing": "Jede Stapelung „Reinigung“, die Pingmo erhält, bekommen auch die anderen erleuchteten Teammitglieder",
+  "c1Cond": "Manifestationen des Gestaltwandlers in den letzten 6 s (eine Stapelung pro Szenerie)",
+  "c4Cond": "Gegner nahe einem manifestierten Gestaltwandler",
+  "c6CritCond": "In den letzten 3 s „Reinigung“ erhalten",
+  "c6Hits": "Zahl der Standardangriffs-Schadensinstanzen",
+  "cleansingAtk": "ANG, die für Reinigung zählt"
+}

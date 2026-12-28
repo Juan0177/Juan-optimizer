@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { statName } from './statName'
+import { statName, statNameNoBonus } from './statName'
 
 const captionShort: Record<string, [string, string]> = {
   eleMas: ['teamOpt.short.eleMas', 'EM'],
@@ -15,5 +15,5 @@ export function mainStatCaption(key: string, t: TFunction) {
   if (short) return t(short[0], short[1])
   if (/^(atk|hp|def)$/.test(key)) return statName(key)
   if (/^(atk|hp|def)_$/.test(key)) return `${statName(key.slice(0, -1))}%`
-  return statName(key).replace(/ DMG Bonus$/, '')
+  return statNameNoBonus(key).replace(/ DMG$|^DGT /, '')
 }

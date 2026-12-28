@@ -732,13 +732,13 @@
   "11420001": {
     "name": "Acordo",
     "description": {
-      "0": "Quando a equipe possuir simultaneamente pelo menos um personagem <strong>Yang</strong> e pelo menos um personagem <strong>Yin</strong>, os personagens Iluminados obtêm o efeito <strong>Acordo</strong>, fortalecendo algumas Habilidades e Talentos."
+      "0": "Quando a equipe possuir pelo menos dois personagens Iluminados, incluindo pelo menos um personagem <strong>Yang</strong> e pelo menos um personagem <strong>Yin</strong>, os personagens Iluminados obtêm o efeito <strong>Acordo</strong>, fortalecendo algumas Habilidades e Talentos."
     }
   },
   "11420002": {
     "name": "Grande Acordo",
     "description": {
-      "0": "Quando personagens <strong>Yang</strong> ou <strong>Yin</strong> lançam sua Habilidade Elemental ou Supremo, se nos 8s antes outro personagem que possui um atributo Iluminado lançar sua Habilidade ou Supremo, faz todos os membros da equipe obterem <strong>Grande Acordo</strong>, fortalecendo suas Habilidades e Talentos. Esse efeito pode ser desencadeado uma vez a cada 18s."
+      "0": "Quando personagens <strong>Yang</strong> ou <strong>Yin</strong> lançam sua Habilidade Elemental ou Supremo, se nos 8s antes outro personagem que possui um atributo Iluminado lançar sua Habilidade ou Supremo, faz todos os membros da equipe obterem <strong>Grande Acordo</strong> por 30s, fortalecendo suas Habilidades e Talentos. Esse efeito pode ser desencadeado uma vez a cada 18s."
     }
   },
   "11420003": {
@@ -766,7 +766,7 @@
   "11420005": {
     "name": "Purificação",
     "description": {
-      "0": "Quando um personagem ativo com acúmulos de <strong>Purificação</strong> atinge um inimigo com Ataques Normais, Carregados ou Imersivos, ou quando um personagem fora de campo atinge um inimigo com sua Habilidade Elemental ou Supremo, ele consome 1 acúmulo de <strong>Purificação</strong> e aumenta o dano causado com base no ATQ atual de Pingmo. A <strong>Purificação</strong> dura 20s. Máximo de 5 acúmulos. Quando 1 instância de dano atinge vários inimigos, ela consumirá acúmulos conforme o número de inimigos atingidos. O número de vezes que o efeito é acionado é calculado independentemente para cada membro da equipe com acúmulos de <strong>Purificação</strong>."
+      "0": "Quando um personagem ativo com acúmulos de <strong>Purificação</strong> atinge um inimigo com Ataques Normais, Carregados ou Imersivos, ou quando um personagem fora de campo atinge um inimigo com sua Habilidade Elemental ou Supremo, ele consome 1 acúmulo de <strong>Purificação</strong> e aumenta o dano causado com base no ATQ atual de Pingmo. A <strong>Purificação</strong> dura 20s. Máximo de 5 acúmulos. Quando 1 instância de dano atinge vários inimigos, ela consumirá acúmulos conforme o número de inimigos atingidos. O número de vezes que o efeito é acionado é calculado independentemente para cada membro da equipe com acúmulos de <strong>Purificação</strong>. O aumento de dano da <strong>Purificação</strong> usa no máximo 2500 pontos do ATQ de Pingmo."
     }
   },
   "11440001": {

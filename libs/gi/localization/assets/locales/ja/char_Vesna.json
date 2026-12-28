@@ -1,0 +1,8 @@
+{
+  "skillArmedCond": "<strong>風巡りの臨戦</strong>状態の時",
+  "a1StacksCond": "<strong>粛正</strong>の層数",
+  "spiritMult_": "<strong>霊剣</strong>のダメージ倍率",
+  "transposeDmg": "飛翔の剣・変ダメージ",
+  "transposeSwordDmg": "飛翔の剣・変の霊剣ダメージ",
+  "transposeSwordStellarswirlDmg": "飛翔の剣・変の霊剣の星拡散ダメージ"
+}

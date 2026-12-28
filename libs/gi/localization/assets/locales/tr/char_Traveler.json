@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "Görev Bonusları",
+  "bonusCanned": "“Her Zamankinden Daha Yakın” Hükümdar Görevinde Etkinleştirilmiş Konserve Bilgi’yi kullandıktan sonra",
+  "bonusSkirk1": "Skirk’ün Hikaye Görevindeki Özel Eğitimin 2. adımını tamamladıktan sonra",
+  "bonusSkirk2": "Skirk’ün Hikaye Görevindeki Özel Eğitimin 6. adımını tamamladıktan sonra",
+  "bonusSkirk3": "Skirk’ün Hikaye Görevindeki Özel Eğitimin 9. adımını tamamladıktan sonra",
+  "lockedPassiveCond": "“Gerçek Ay” Hükümdar Görevini tamamladıktan sonra",
+  "resonance": {
+    "anemo": "<anemo>Rüzgar</anemo> ile rezonansa girdi",
+    "geo": "<geo>Toprak</geo> ile rezonansa girdi",
+    "electro": "<electro>Elektrik</electro> ile rezonansa girdi",
+    "dendro": "<dendro>Doğa</dendro> ile rezonansa girdi",
+    "hydro": "<hydro>Su</hydro> ile rezonansa girdi",
+    "pyro": "<pyro>Ateş</pyro> ile rezonansa girdi",
+    "cryo": "<cryo>Buz</cryo> ile rezonansa girdi"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "boomDmg": "SCH von „Rumms-Explosion“",
+  "boomStam": "Ausdauerverbrauch von „Rumms-Explosion“",
+  "boom_dmg_": "SCH-Bonus von „Rumms-Explosion“",
+  "boom_mult_": "Multiplikator von „Rumms-Explosion“",
+  "lockedCond": "Vorhandene Funkelabzeichen",
+  "c1Cond": "Nach dem Erzeugen eines Funkens",
+  "c2CondName": "Gegner von den Minen der <strong>Bimm-Bamm-Bombe</strong> getroffen",
+  "c6CondName": "Nach dem Anwenden von „Funkelfunken“",
+  "a1CondName": "Hat einen explosiven Funken",
+  "a1CondName2": "Der nächste heftige Schlag kostet keine Ausdauer."
+}

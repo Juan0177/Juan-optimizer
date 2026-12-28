@@ -16,8 +16,8 @@ import { initialWeapon, type WeaponSortKey } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import {
-  useDeleteGear,
   GEAR_CARD_WIDTH,
+  useDeleteGear,
   WEAPON_CARD_HEIGHT,
   WeaponCard,
   WeaponEditor,
@@ -28,6 +28,7 @@ import {
   weaponSortConfigs,
   weaponSortMap,
 } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import AddIcon from '@mui/icons-material/Add'
 import { Box, Button } from '@mui/material'
 import {
@@ -131,9 +132,10 @@ export default function PageWeapon() {
         <WeaponSelectionModal
           show={adding}
           onHide={onAddClose}
-          onSelect={(key: WeaponKey) =>
+          onSelect={(key: WeaponKey) => {
+            countUse('add-weapon')
             edit(database.weapons.new(initialWeapon(key)))
-          }
+          }}
         />
       </Suspense>
       <Suspense fallback={false}>

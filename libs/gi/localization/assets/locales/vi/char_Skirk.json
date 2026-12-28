@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "Rắn Xảo Quyệt đã tiêu hao vượt quá 50",
+  "burstVoidCond": "Vết Nứt Hư Không hấp thụ khi dùng <strong>Cực Ác Kỹ - Tận</strong>",
+  "a4Cond": "Số tầng Vượt Qua Chết Chóc",
+  "c2AddlSerpentFactor": "Lượng Rắn Xảo Quyệt tối đa được tính",
+  "c2Cond": "Sau khi dùng <strong>Cực Ác Kỹ - Tận</strong> trong chế độ <strong>Thất Tướng Nhất Thiểm</strong>",
+  "c2Atk_blurb": "Buff Tấn Công ở trên không áp dụng cho Tấn Công Thường, Kỹ Năng Nộ và sát thương Nộ C6 của Skirk",
+  "c6BurstDmg": "Sát thương Nộ",
+  "c6NormalDmg": "Sát thương Tấn Công Thường",
+  "c6ChargedDmg": "Sát thương Trọng Kích"
+}

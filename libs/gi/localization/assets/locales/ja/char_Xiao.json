@@ -6,5 +6,16 @@
     "inBurst": "<strong>靖妖儺舞</strong>状態",
     "stack": "<strong>靖妖儺舞</strong>状態での継続時間"
   },
-  "skillStack": "<strong>風輪両立</strong>発動数"
+  "skillStack": "<strong>風輪両立</strong>発動数",
+  "enlightened": {
+    "a1HitStack": "<strong>靖妖儺舞</strong>中の落下攻撃かスキルのヒット数",
+    "impactMult": "落下攻撃の着地ダメージ（元の値に対する割合）",
+    "featheredDmg": "奮羽ダメージ",
+    "featheredStacks": "奮羽の最大層数",
+    "grandAccordEnergy": "元素エネルギーの回復（1戦闘に1回）",
+    "c1Energy": "奮羽の消費時に回復する元素エネルギー",
+    "c2Cond": "出場中にHPを失った回数",
+    "c6FeatheredDmg": "奮羽の追加ダメージ（消費した1層につき）",
+    "c1Feathered": "<strong>奮羽</strong>を獲得した後"
+  }
 }

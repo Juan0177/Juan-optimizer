@@ -1,0 +1,20 @@
+{
+  "loadoutSettings": {
+    "theorycraftBtn": "Theorycraft build này"
+  },
+  "mTargetEditor": {
+    "noReaction": "Không phản ứng"
+  },
+  "mTargetImport": {
+    "label": "Dữ liệu JSON",
+    "import": "Nhập",
+    "about": "Dán văn bản của một mục tiêu ai đó chia sẻ, hoặc từ một hướng dẫn KQM.",
+    "heading": "Nhập mục tiêu",
+    "importTeam": "Nhập dưới dạng đội",
+    "isTeam": "Đây là một đội, không phải mục tiêu.",
+    "notTarget": "Đây không phải văn bản của một mục tiêu."
+  },
+  "showFormulas": {
+    "title": "Công thức & phép tính"
+  }
+}

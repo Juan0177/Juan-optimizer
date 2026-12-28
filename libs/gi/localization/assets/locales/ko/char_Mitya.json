@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(융합 비콘당)",
+  "gradientAll": "융합 폭발 피해(과열, 모든 비콘)",
+  "steadyDetonateAll": "안정 융합로 폭발 피해(모든 비콘)",
+  "coreCond": "탐지 융합로가 필드 위에 있음",
+  "steady": "안정",
+  "overloaded": "과열",
+  "beaconsCond": "미탸가 보유한 융합 비콘",
+  "a4Cond": "생성한 융합 비콘(최근 15초)",
+  "c4Dmg": "탐지 융합로 별 초전도 피해(소모한 융합 비콘 5개당)"
+}

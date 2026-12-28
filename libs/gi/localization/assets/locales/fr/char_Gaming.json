@@ -1,4 +1,5 @@
 {
-  "cloudstrider_critDMG_": "DGT CRIT attaque plongeante « Augure nébuleux »",
-  "cloudstrider_dmg_": "DGT BONUS attaque plongeante « Augure nébuleux »"
+  "cloudstrider_critRate_": "Taux CRIT d’attaque plongeante « Augure nébuleux »",
+  "cloudstrider_critDMG_": "DGT CRIT d’attaque plongeante « Augure nébuleux »",
+  "cloudstrider_dmg_": "Bonus de DGT d’attaque plongeante « Augure nébuleux »"
 }

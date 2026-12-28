@@ -131,6 +131,15 @@ export function mergeIdentical(formulas: OptNode[]): OptNode[] {
   return formulas.map((f) => keep(f).node)
 }
 
+/** A number as program text; anything else is refused, as it would run as code */
+export function numberText(value: number): string {
+  if (typeof value !== 'number')
+    throw new TypeError(
+      `A formula has ${typeof value} data where a number goes`
+    )
+  return `${value}`
+}
+
 /**
  * The body of the function `precompute` makes (its argument is `b`), as text: to compile the
  * same function in another thread (`new Function('b', source)`)
@@ -169,16 +178,16 @@ const x0=0` // making sure `const` has at least one entry
           let arr = slotCount
             ? new Array(slotCount)
                 .fill(null)
-                .map((_, i) => `(b[${i}].values["${key}"] ?? 0)`)
+                .map((_, i) => `(b[${i}].values[${JSON.stringify(key)}] ?? 0)`)
             : ['0']
           if (initial[key] && initial[key] !== 0) {
-            arr = [initial[key].toString(), ...arr]
+            arr = [numberText(initial[key]), ...arr]
           }
           body += `,${name}=${arr.join('+')}\n`
           break
         }
         case 'const':
-          names.set(f, `(${f.value})`)
+          names.set(f, `(${numberText(f.value)})`)
           break
         case 'add':
         case 'mul':

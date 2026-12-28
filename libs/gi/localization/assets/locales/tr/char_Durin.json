@@ -1,0 +1,13 @@
+{
+  "burstForm": "<strong>Temel Dönüşüm</strong> durumu",
+  "whiteForm": "<strong>Saflığın Kabulü</strong>",
+  "darkForm": "<strong>Karanlığın Reddi</strong>",
+  "a1Dendro": "Bir grup üyesi <pyro>Yanma</pyro> tepkimesi tetikledikten veya <pyro>Yanma</pyro> etkisindeki bir düşmana <pyro>Ateş Hasarı</pyro> ya da <dendro>Doğa Hasarı</dendro> verdikten sonra",
+  "a1Anemo": "Bir grup üyesi <pyro>Ateş Girdabı</pyro> tepkimesi tetikledikten sonra",
+  "a1Geo": "Bir grup üyesi <pyro>Ateş Kristalleşmesi</pyro> tepkimesi tetikledikten sonra",
+  "burstPeriodic_mult_": "Patlamanın Periyodik Hasar Çarpanı",
+  "a4Cond": "Bir Ezeli Kaynaşım kademesi tüketiliyor",
+  "c1Cond": "Bir <strong>Aydınlanma Döngüsü</strong> kademesi tüketiliyor",
+  "burst_defIgn_": "Element Patlaması: Yok Sayılan Savunma",
+  "dark_burst_defIgn_": "Karanlığın Reddi Element Patlaması: Yok Sayılan Savunma"
+}

@@ -1,0 +1,20 @@
+{
+  "skill": {
+    "unableToAuto": "Yüklü veya Havadan Saldırı kullanılamaz",
+    "namisenStacks": "Namisen",
+    "shun_dmgInc": "<hydro>Shunsuiken Hasarı Artışı</hydro>"
+  },
+  "passive1": {
+    "afterUse": "Beceri kullanıldıktan sonra kazanılan Namisen kademesi",
+    "afterExplode": "Su illüzyonu patladıktan sonra kazanılan Namisen kademesi"
+  },
+  "c1": {
+    "shun_dmg_": "<hydro>Shunsuiken Hasarı Bonusu</hydro>"
+  },
+  "c2": {
+    "addlStacks": "Maks. Namisen Kademesi Artışı"
+  },
+  "c6": {
+    "dmg": "Sonsuz Başlangıç Hasarı"
+  }
+}

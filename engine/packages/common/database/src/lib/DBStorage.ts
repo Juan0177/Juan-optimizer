@@ -6,6 +6,13 @@ export type DbIndexKey = (typeof dbIndexKeys)[number]
 
 export type StorageType = 'go'
 
+/** Moves an entry that can't be read out of the way: whoever looks into it still finds it */
+export function setAside(storage: DBStorage, key: string, text: string) {
+  console.error(`"${key}" can't be read: it is kept as "broken_${key}"`)
+  storage.remove(key)
+  storage.setString(`broken_${key}`, text)
+}
+
 export interface DBStorage {
   keys: string[]
   entries: [key: string, value: string][]

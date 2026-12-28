@@ -402,7 +402,7 @@
   "lockedPassive": [],
   "constellation1": [
     0.5,
-    0.15,
+    0.3,
     10
   ],
   "constellation2": [
@@ -421,7 +421,7 @@
   "constellation6": [
     0.06,
     8,
-    0.06
+    0.12
   ],
   "upgradeableSkills": [
     "auto",

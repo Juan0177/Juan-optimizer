@@ -1,33 +1,39 @@
 {
   "seals": [
     "0 sceau",
-    "1 joint",
-    "2 joints",
-    "3 joints",
-    "4 joints"
+    "1 sceau",
+    "2 sceaux",
+    "3 sceaux",
+    "4 sceaux"
   ],
-  "perSeal": "(par scellé)",
-  "maxSeals": "Nombre maximal de phoques écarlates",
+  "perSeal": "(par sceau)",
+  "maxSeals": "Nombre maximal de sceaux écarlates",
   "charged": {
-    "0": "0-Seal DMG",
-    "1": "1-Seal DMG",
-    "2": "DMG à 2 scellés",
-    "3": "3 scellés DMG",
-    "4": "DMG à 4 scellés"
+    "0": "DGT avec 0 sceau",
+    "1": "DGT avec 1 sceau",
+    "2": "DGT avec 2 sceaux",
+    "3": "DGT avec 3 sceaux",
+    "4": "DGT avec 4 sceaux"
   },
   "burst": {
-    "grantMax": "Octroie le nombre maximum de sceaux écarlates"
+    "grantMax": "Accorde le nombre maximal de sceaux écarlates"
   },
   "passive1": {
-    "sealsConsumed": "Sceaux consommés par l'utilisation d'une attaque chargée"
+    "sealsConsumed": "Sceaux consommés par une attaque chargée"
   },
   "passive2": {
-    "key": "Œil flamboyant DMG"
+    "key": "DGT d’Œil de la justice",
+    "probabilisticSuffix": "(taux CRIT pris en compte)"
   },
   "c1": {
-    "sealChargedStam_": "Diminution de la consommation d'endurance de l'attaque chargée"
+    "sealChargedStam_": "Réduction du coût d’endurance des attaques chargées"
   },
   "c6": {
     "maxSealInc": "Augmentation du nombre maximal de sceaux écarlates"
+  },
+  "enlightened": {
+    "chargedMult": "DGT d’attaque chargée (de l’original)",
+    "sealedVerdict": "<strong>Verdict scellé</strong> (limite de sceaux écarlates atteinte)",
+    "c6CritRatePerSeal": "Taux CRIT d’attaque chargée par sceau écarlate consommé"
   }
 }

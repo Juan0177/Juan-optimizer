@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-// A local page for the site's feedback (the stellar-feedback Worker's Workers KV), read with your own
-// wrangler login: nothing is exposed beyond this machine (it listens on 127.0.0.1 only).
+// A local page for what the published sites send: the feedback (the stellar-feedback Worker's Workers
+// KV), the usage counts and the errors (the stellar-usage Worker's D1, tools/usage-worker). It is read
+// with your own wrangler login: nothing is exposed beyond this machine (it listens on 127.0.0.1 only).
 //
 //   node tools/site/feedback-viewer.mjs            http://127.0.0.1:4320
 //   PORT=5000 node tools/site/feedback-viewer.mjs
-//   node tools/site/feedback-viewer.mjs --local    the local `wrangler dev` store instead
+//   node tools/site/feedback-viewer.mjs --local    the local `wrangler dev` stores instead
 //
 // It reads Cloudflare only while its page is open, at most every 15 minutes (and on the Refresh
 // button): Workers KV's free tier allows 1,000 key lists a day. Triage (new / seen / done) is kept
-// on this machine in ~/.config/stellar-feedback/state.json; Delete removes a message, its
+// on this machine in ~/.config/stellar-feedback; Delete removes a message, its
 // screenshots, its page details and the sender's data for good. A message's page details (the page,
 // the device, the team as it was set up, the written rotation, recent errors and steps) show under
 // it, loaded when it is opened; Download data saves the sender's database (a GOOD file the site's
@@ -20,12 +21,11 @@ import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
+import { createReports } from '../usage-worker/viewer/reports.mjs'
 
-const WORKER = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '..',
-  'feedback-worker'
-)
+const HERE = dirname(fileURLToPath(import.meta.url))
+const WORKER = join(HERE, '..', 'feedback-worker')
+const PAGES = join(HERE, '..', 'usage-worker', 'viewer', 'pages')
 const PORT = Number(process.env.PORT ?? 4320)
 const WHERE = process.argv.includes('--local') ? '--local' : '--remote'
 const STATE_DIR = join(homedir(), '.config', 'stellar-feedback')
@@ -189,6 +189,48 @@ const body = (req) =>
     })
   })
 
+const reports = createReports(WHERE)
+const FILES = {
+  '/viewer.css': [HERE, 'viewer.css', 'text/css'],
+  '/usage': [PAGES, 'usage.html', 'text/html'],
+  '/usage.css': [PAGES, 'usage.css', 'text/css'],
+  '/usage.js': [PAGES, 'usage.js', 'text/javascript'],
+  '/errors': [PAGES, 'errors.html', 'text/html'],
+  '/errors.js': [PAGES, 'errors.js', 'text/javascript'],
+  '/errorText.js': [PAGES, 'errorText.js', 'text/javascript'],
+  '/parts.js': [PAGES, 'parts.js', 'text/javascript'],
+}
+const STATUSES = ['new', 'seen', 'done', 'ignored']
+
+/** The Usage and Errors pages, their files and data */
+async function sendReport({ pathname, searchParams }, req, res) {
+  if (pathname in FILES) {
+    const [dir, name, type] = FILES[pathname]
+    // (what a page shows of an error is anyone's to write: no script but its own may run)
+    res.setHeader('Content-Security-Policy', "default-src 'self'")
+    return send(
+      res,
+      200,
+      readFileSync(join(dir, name)),
+      `${type}; charset=utf-8`
+    )
+  }
+  if (pathname === '/api/errors/state' && req.method === 'POST') {
+    const { key, status } = await body(req)
+    if (!/^\w+$/.test(key) || !STATUSES.includes(status))
+      return send(res, 400, { error: 'key or status' })
+    await reports.mark(key, status)
+    return send(res, 200, { ok: true })
+  }
+  const { refresh, days, ...choices } = Object.fromEntries(searchParams)
+  const asked = [{ ...choices, days: Number(days) }, !!refresh]
+  if (pathname === '/api/usage')
+    return send(res, 200, await reports.usage(...asked))
+  if (pathname === '/api/errors')
+    return send(res, 200, await reports.errors(...asked))
+  send(res, 404, { error: 'not found' })
+}
+
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`)
   // (this machine only: a page elsewhere cannot drive it)
@@ -249,114 +291,25 @@ createServer(async (req, res) => {
       await remove(key)
       return send(res, 200, { ok: true })
     }
-    send(res, 404, { error: 'not found' })
+    await sendReport(url, req, res)
   } catch (e) {
     send(res, 500, { error: String(e?.message ?? e).split('\n')[0] })
   }
 }).listen(PORT, '127.0.0.1', () => {
   console.log(
-    `Feedback viewer: http://127.0.0.1:${PORT}  (${WHERE === '--local' ? 'local store' : 'Cloudflare'})`
+    `Feedback, usage and errors: http://127.0.0.1:${PORT}  (${WHERE === '--local' ? 'local stores' : 'Cloudflare'})`
   )
 })
 
 const PAGE = String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Feedback · Stellar Optimizer</title>
-<style>
-:root{--ink:#121318;--panel:#191a21;--raised:#20212a;--line:rgba(236,229,216,.08);--line2:rgba(236,229,216,.16);
---text:#ece5d8;--muted:rgba(236,229,216,.62);--faint:rgba(236,229,216,.4);--gold:#d3bc8e;--gold2:#e6d5b1;
---bug:#e58a7a;--idea:#8fc0a0;--other:#8ea7c9;--r:12px}
-*{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:var(--ink);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
--webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}
-.app{display:grid;grid-template-columns:232px minmax(0,1fr) minmax(0,1.15fr);height:100vh}
-aside{border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px;overflow:auto}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
-.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--gold),#a99260);display:grid;place-items:center;
-color:#17181f;font-style:normal;font-size:15px}
-.group h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--faint)}
-.f{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border:0;border-radius:8px;background:none;cursor:pointer;
-text-align:left;color:var(--muted)}
-.f:hover{background:rgba(236,229,216,.04);color:var(--text)}
-.f.on{background:rgba(211,188,142,.12);color:var(--text);box-shadow:inset 0 0 0 1px rgba(211,188,142,.35)}
-.f .n{margin-left:auto;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
-.dot{width:8px;height:8px;border-radius:99px;flex:none}
-.foot{margin-top:auto;font-size:12px;color:var(--faint);line-height:1.6}
-.list{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line)}
-.bar{display:flex;gap:10px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
-.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:10px;padding:0 12px;
-box-shadow:inset 0 0 0 1px var(--line)}
-.search:focus-within{box-shadow:inset 0 0 0 1px rgba(211,188,142,.6),0 0 0 3px rgba(211,188,142,.12)}
-.search input{flex:1;border:0;background:none;outline:none;height:38px}
-.btn{height:38px;padding:0 14px;border-radius:10px;border:0;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line2);
-cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.btn:hover{box-shadow:inset 0 0 0 1px rgba(211,188,142,.5)}
-a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--text)}
-.btn.gold{background:var(--gold);color:#17181f;box-shadow:none;font-weight:650}
-.btn.gold:hover{background:var(--gold2)}
-.btn.danger{color:var(--bug)}
-.btn:focus-visible,.f:focus-visible,.card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.spin{animation:spin 1s linear infinite;display:inline-block}@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
-.cards{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
-.card{display:grid;gap:6px;padding:12px 14px;border-radius:var(--r);cursor:pointer;border:0;background:none;text-align:left;
-box-shadow:inset 0 0 0 1px transparent}
-.card:hover{background:rgba(236,229,216,.03)}
-.card.sel{background:var(--raised);box-shadow:inset 0 0 0 1px var(--line2)}
-.card .top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--faint)}
-.card .msg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--text)}
-.card.done .msg{color:var(--faint)}
-.kind{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:12px}
-.new{width:7px;height:7px;border-radius:99px;background:var(--gold);box-shadow:0 0 0 3px rgba(211,188,142,.18)}
-.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:99px;font-size:11.5px;font-weight:600;
-background:rgba(236,229,216,.06);color:var(--muted);white-space:nowrap}
-.right{margin-left:auto}
-.detail{overflow:auto;padding:28px 32px}
-.empty{height:100%;display:grid;place-items:center;color:var(--faint);text-align:center}
-.dh{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
-.dh h2{margin:0;font-size:20px;letter-spacing:-.01em}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
-.body{font-size:15px;line-height:1.65;white-space:pre-wrap;word-break:break-word;background:var(--panel);border-radius:var(--r);
-padding:18px 20px;box-shadow:inset 0 0 0 1px var(--line)}
-.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:16px}
-.shots img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;cursor:zoom-in;box-shadow:inset 0 0 0 1px var(--line2);
-background:var(--panel)}
-.facts{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 14px;margin-top:22px;font-size:13px}
-.facts dt{color:var(--faint)}.facts dd{margin:0;color:var(--muted);word-break:break-word}
-.facts a{color:var(--gold)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.ctx{margin-top:26px;display:grid;gap:14px}
-.ctx h3{margin:0;font-size:13px;font-weight:650;color:var(--gold);letter-spacing:.01em;display:flex;align-items:center;gap:10px}
-.ctx h3 .btn{margin-left:auto;height:26px;font-size:12px}
-.box{background:var(--panel);border-radius:var(--r);box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;min-width:0}
-.box h4{margin:0 0 10px;font-size:12px;font-weight:650;color:var(--muted)}
-.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 16px;font-size:13px}
-.kv div{min-width:0}.kv b{display:block;font-size:11px;font-weight:600;color:var(--faint);margin-bottom:1px}
-.kv span{color:var(--text);word-break:break-word}.kv .wide{grid-column:1/-1}
-.kv details summary{cursor:pointer;color:var(--muted)}.kv details span{display:block;margin-top:4px;color:var(--muted)}
-table.mem{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-table.mem th{text-align:left;font-size:11px;font-weight:600;color:var(--faint);padding:0 10px 8px 0;white-space:nowrap}
-table.mem td{padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--muted)}
-table.mem td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
-.sub{font-size:11.5px;color:var(--faint);margin-top:2px}
-pre.rot{margin:0;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;color:var(--text)}
-.errs{display:grid;gap:6px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--bug)}
-.errs .sub{font-family:inherit}
-details.raw summary{cursor:pointer;font-size:12.5px;color:var(--muted)}
-details.raw pre{max-height:420px;overflow:auto;margin:10px 0 0;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
-.lightbox{position:fixed;inset:0;background:rgba(8,8,12,.88);display:none;place-items:center;padding:32px;cursor:zoom-out;z-index:9}
-.lightbox.on{display:grid}.lightbox img{max-width:100%;max-height:100%;border-radius:10px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--raised);padding:10px 16px;border-radius:10px;
-box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 1px var(--line2);display:none}
-.toast.on{display:block}
-.err{margin:10px 18px 0;padding:10px 12px;border-radius:10px;background:rgba(229,138,122,.1);color:var(--bug);font-size:13px}
-@media (max-width:1100px){.app{grid-template-columns:200px minmax(0,1fr)}.detail{display:none}.app.open .list{display:none}
-.app.open .detail{display:block}}
-</style></head><body>
+<link rel="stylesheet" href="/viewer.css">
+</head><body>
 <div class="app" id="app">
  <aside>
-  <div class="brand"><i>✦</i>Feedback</div>
+  <div class="brand"><i>✦</i>Stellar Optimizer</div>
+  <nav><a class="f on" href="/">Feedback</a><a class="f" href="/usage">Usage</a><a class="f" href="/errors">Errors</a></nav>
   <div class="group"><h4>Kind</h4><div id="kinds"></div></div>
   <div class="group"><h4>Status</h4><div id="statuses"></div></div>
   <div class="group"><h4>Site</h4><div id="sites"></div></div>
@@ -507,7 +460,7 @@ function renderList(){const keep=sel;render();sel=keep}
 async function load(refresh){$('refresh').innerHTML=refresh?'<span class="spin">↻</span> Refreshing':'↻ Refresh'
  const r=await fetch('/api/list'+(refresh?'?refresh=1':'')).then((r)=>r.json()).catch((e)=>({error:String(e)}))
  data={...data,...r};if(!sel&&data.items[0])sel=data.items[0].key;$('refresh').innerHTML='↻ Refresh';render()}
-document.addEventListener('click',async(e)=>{const f=e.target.closest('.f');if(f){filter[f.dataset.k]=f.dataset.v;render();return}
+document.addEventListener('click',async(e)=>{const f=e.target.closest('.f[data-k]');if(f){filter[f.dataset.k]=f.dataset.v;render();return}
  const c=e.target.closest('.card');if(c){sel=c.dataset.key;$('app').classList.add('open');render();return}
  const img=e.target.closest('.shots img');if(img&&img.src){const l=$('lightbox');l.querySelector('img').src=img.src;l.classList.add('on');return}
  if(e.target.closest('#lightbox')){$('lightbox').classList.remove('on');return}

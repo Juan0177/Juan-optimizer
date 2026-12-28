@@ -1,22 +1,22 @@
 {
-  "name": "Arma: Lancia",
+  "name": "Patto aureo",
   "description": {},
-  "passiveName": "",
+  "passiveName": "Calma nella tempesta",
   "passiveDescription": {
     "0": {
-      "0": "I PS aumentano di un 16%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto \"Contratto della roccia\" per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal personaggio attivo aumentano di uno 0,7%, fino a un massimo di un 28%. Se il personaggio che equipaggia l'arma è di Liyue, questo bonus aumenta di un 50%."
+      "0": "I PS max aumentano di un 16%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto Indistruttibilità empirea per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal tuo personaggio attivo aumentano di uno 0,7%, fino a un massimo di un 28%. Se il personaggio che equipaggia l'arma è di Liyue, sia il bonus DAN che il suo massimo aumentano di un 50%. Inoltre, il personaggio ripristina 14 di energia elementale quando ottiene Indistruttibilità empirea. Quest'effetto può attivarsi una volta ogni 18 s."
     },
     "1": {
-      "0": "I PS aumentano di un 20%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto \"Contratto della roccia\" per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal personaggio attivo aumentano di uno 0,875%, fino a un massimo di un 35%. Se il personaggio che equipaggia l'arma è di Liyue, questo bonus aumenta di un 50%."
+      "0": "I PS max aumentano di un 20%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto Indistruttibilità empirea per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal tuo personaggio attivo aumentano di uno 0,9%, fino a un massimo di un 36%. Se il personaggio che equipaggia l'arma è di Liyue, sia il bonus DAN che il suo massimo aumentano di un 50%. Inoltre, il personaggio ripristina 15 di energia elementale quando ottiene Indistruttibilità empirea. Quest'effetto può attivarsi una volta ogni 18 s."
     },
     "2": {
-      "0": "I PS aumentano di un 24%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto \"Contratto della roccia\" per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal personaggio attivo aumentano di uno 1,05%, fino a un massimo di un 42%. Se il personaggio che equipaggia l'arma è di Liyue, questo bonus aumenta di un 50%."
+      "0": "I PS max aumentano di un 24%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto Indistruttibilità empirea per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal tuo personaggio attivo aumentano di uno 1,1%, fino a un massimo di un 44%. Se il personaggio che equipaggia l'arma è di Liyue, sia il bonus DAN che il suo massimo aumentano di un 50%. Inoltre, il personaggio ripristina 16 di energia elementale quando ottiene Indistruttibilità empirea. Quest'effetto può attivarsi una volta ogni 18 s."
     },
     "3": {
-      "0": "I PS aumentano di un 28%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto \"Contratto della roccia\" per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal personaggio attivo aumentano di uno 1,225%, fino a un massimo di un 49%. Se il personaggio che equipaggia l'arma è di Liyue, questo bonus aumenta di un 50%."
+      "0": "I PS max aumentano di un 28%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto Indistruttibilità empirea per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal tuo personaggio attivo aumentano di uno 1,3%, fino a un massimo di un 52%. Se il personaggio che equipaggia l'arma è di Liyue, sia il bonus DAN che il suo massimo aumentano di un 50%. Inoltre, il personaggio ripristina 17 di energia elementale quando ottiene Indistruttibilità empirea. Quest'effetto può attivarsi una volta ogni 18 s."
     },
     "4": {
-      "0": "I PS aumentano di un 32%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto \"Contratto della roccia\" per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal personaggio attivo aumentano di uno 1,4%, fino a un massimo di un 56%. Se il personaggio che equipaggia l'arma è di Liyue, questo bonus aumenta di un 50%."
+      "0": "I PS max aumentano di un 32%. Dopo aver creato uno scudo, il personaggio che equipaggia l'arma ottiene l'effetto Indistruttibilità empirea per 20 s: per ogni 1.000 PS max del personaggio che equipaggia l'arma, i DAN inflitti da quest'ultimo e dal tuo personaggio attivo aumentano di uno 1,5%, fino a un massimo di un 60%. Se il personaggio che equipaggia l'arma è di Liyue, sia il bonus DAN che il suo massimo aumentano di un 50%. Inoltre, il personaggio ripristina 18 di energia elementale quando ottiene Indistruttibilità empirea. Quest'effetto può attivarsi una volta ogni 18 s."
     }
   }
 }

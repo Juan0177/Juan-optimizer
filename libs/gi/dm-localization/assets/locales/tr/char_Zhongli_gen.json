@@ -71,6 +71,33 @@
       "18": "<br/>",
       "19": "<i>Gerçek bir taş ustası yeşimi oyabilir ve altına şekil verebilir.</i>"
     },
+    "upgradedDescription": {
+      "0": "Dağların, taşların ve toprağın her karışı Toprak gücüyle dolu ama bu gücü istediği gibi kontrol edebilen çok kişi yok.",
+      "1": "<br/>",
+      "2": "<strong>Bas</strong>",
+      "3": "Toprağın gücünü kullanarak bir Dikili Taş oluşturur.",
+      "4": "<br/>",
+      "5": "<strong>Basılı Tut</strong>",
+      "6": "Yakındaki Toprak enerjisini patlatarak aşağıdaki etkilere yol açar:",
+      "7": [
+        "Bir Dikili Taş oluşturur.",
+        "Yeşimden bir kalkan oluşturur. Kalkanın Hasar Emilimi Zhongli'nin Maks. Canına göre belirlenir.",
+        "<geo>Toprak Alan Hasarı</geo> verir.",
+        "Yakınlarda <geo>Toprak elementi</geo> olan hedefler varsa en fazla 2 hedeften büyük miktarda <geo>Toprak elementi</geo> çeker. Bu etki Hasar vermez."
+      ],
+      "8": "<br/>",
+      "9": "<strong>Dikili Taş</strong>",
+      "10": "Oluşturulduğunda <geo>Toprak Alan Hasarı</geo> verir.",
+      "11": "Ayrıca aralıklarla yakındaki diğer <geo>Toprak yapılarıyla</geo> etkileşime girer ve yakındaki düşmanlara <geo>Toprak Hasarı</geo> verir.",
+      "12": "Dikili Taş bir <geo>Toprak yapısı</geo> sayılır. Üzerine tırmanmak ve saldırıları engellemek için kullanılabilir.",
+      "13": "Zhongli'nin oluşturduğu Dikili Taşlardan aynı anda sadece bir tane olabilir.",
+      "14": "<br/>",
+      "15": "<strong>Yeşim Kalkan</strong>",
+      "16": "Tüm Element Hasarlarının ve Fiziksel Hasarın %150'sini emer.",
+      "17": "Yeşim Kalkan ile korunan karakterler küçük bir etki alanıyla düşmanların Element ve Fiziksel Direncini %20 azaltır. Bu etki birikmez.",
+      "18": "<br/>",
+      "19": "<i>Gerçek bir taş ustası yeşimi oyabilir ve altına şekil verebilir.</i>"
+    },
     "skillParams": {
       "0": "Dikili Taş/Rezonans Hasarı",
       "1": "Basma BS",
@@ -157,20 +184,21 @@
   "lockedPassive": {
     "name": "Aydınlanma: Göksel",
     "description": {
-      "0": "Zhongli, <strong>Aydınlanma Günlükleri: Kendini Aşmak</strong> görevini tamamladığında aynı anda hem <strong>Işıltılı Yang</strong> ve <strong>Derin Yin</strong> karakteri haline gelir.",
+      "0": "Zhongli, <strong>Aydınlanma Günlükleri: Kendini Aşmak</strong> görevini tamamladığında aynı anda <strong>Işıltılı Yang</strong> ve <strong>Derin Yin</strong> karakteri haline gelir.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>:",
-      "3": "Zhongli tarafından oluşturulan tüm <strong>Dikili Taşlar</strong> güçlendirilir:",
-      "4": [
+      "3": "Grupta Zhongli dışında 1/2/3 Liyue karakteri olduğunda <strong>Düşen Gezegen</strong> ile verilen Hasar, sırasıyla Zhongli'nin Maks. Canının %49/%59/%69'u kadar artar. Ayrıca Düşen Gezegenin yere indiği noktada bir <strong>Dikili Taş</strong> oluşur.",
+      "4": "Zhongli'nin oluşturduğu tüm <strong>Dikili Taşlar</strong> güçlendirilir:",
+      "5": [
         "Bir Dikili Taş, bir düşman tarafından yok edildiğinde o konumda Dikili Taş: Mostra oluşur."
       ],
-      "5": "<strong>Dikili Taş: Mostra</strong>, bir <geo>Toprak Yapısı</geo> sayılmaz ve Dikili Taşlarla aşağıdaki ortak özelliklere sahiptir:",
-      "6": [
+      "6": "<strong>Dikili Taş: Mostra</strong>, bir <geo>Toprak Yapısı</geo> sayılmaz, bunun dışında Dikili Taşlarla aynı özelliklere sahiptir.",
+      "7": [
         "Bir Dikili Taşın yakınındaki aktif karakterler <strong>Taş Birliği</strong> etkisi kazanır.",
-        "Dikili Taş rezonansa girdiğinde, <strong>Taş Birliği</strong> etkisindeki karakterler bir defalığına özel bir <strong>Göksel Rezonans</strong> tetikleyerek yakındaki düşmanlara Zhongli'nin Maks. Canının %25,9'u kadar <geo>Toprak Alan Hasarı</geo> verir. Bu etki her 1,8 saniyede bir tetiklenebilir. <strong>Göksel Rezonans</strong> saldırıları bir düşmana isabet ettiğinde, Zhongli'nin Maks. Canının her 1.000 puanı için 6 saniyeliğine düşmanın Tüm Element Direncini ve Fiziksel Direncini %0,25 azaltır (en fazla %10)."
+        "Dikili Taş rezonansa girdiğinde, <strong>Taş Birliği</strong> etkisindeki karakterler bir defalığına özel bir <strong>Göksel Rezonans</strong> tetikleyerek yakındaki düşmanlara Zhongli'nin Maks. Canının %25,9'u kadar <geo>Toprak Alan Hasarı</geo> verir. Bu etki her 1,8 saniyede bir tetiklenebilir. <strong>Göksel Rezonans</strong> saldırıları bir düşmana isabet ettiğinde, Zhongli'nin Maks. Canının her 1.000 puanı için 6 saniyeliğine düşmanın Tüm Element Direncini ve Fiziksel Direncini %0,5 azaltır (en fazla %17,5)."
       ],
-      "7": "<br/>",
-      "8": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: <strong>Taş Birliği</strong> etkisindeki karakterlerin Kalkan Gücü %25 artar."
+      "8": "<br/>",
+      "9": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Zhongli ve gruptaki diğer tüm Aydınlanmış karakterlerin Maks. Canı %25 artar."
     }
   },
   "constellation1": {
@@ -179,8 +207,8 @@
       "0": "<strong>Taşların Efendisi</strong> becerisinin oluşturduğu ve aynı anda alanda olabilecek maksimum Dikili Taş sayısı 2'ye yükseltir."
     },
     "upgradedDescription": {
-      "0": "<strong>Taşların Efendisi</strong> ile oluşturulan en fazla 2 Dikili Taş aynı anda var olabilir. Element Becerisi yük sayısını 1 artırır.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Taş Birliği</strong> etkisindeki karakterler 2 <strong>Dikili Taş</strong> etkisi aldığında <strong>Göksel Rezonans</strong> orijinal Hasarının %130'u kadar Hasar verir."
+      "0": "<strong>Taşların Efendisi</strong> becerisinin oluşturduğu ve aynı anda alanda olabilecek maksimum Dikili Taş sayısı 2'ye yükselir.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Bir karakter üzerinde <strong>Taş Birliği</strong> aktifken ve o karakter 2 ya da daha fazla <strong>Dikili Taş</strong> etkisi altındayken <strong>Göksel Rezonans</strong>, orijinal Hasarının %139'u kadar Hasar verir."
     }
   },
   "constellation2": {
@@ -190,7 +218,7 @@
     },
     "upgradedDescription": {
       "0": "<strong>Düşen Gezegen</strong> indiğinde yakındaki aktif karakterlere bir Yeşim Kalkan verir.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Yeşim Kalkan ile korunan karakterler düşmanlara %50 daha fazla Hasar verir."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Düşen Gezegen</strong> indiğinde fazladan bir <strong>Dikili Taş</strong> oluşturulur. <strong>Taş Birliği</strong> etkisi aktifken Zhongli ve <strong>Taş Birliği</strong> etkisindeki karakterler düşmanlara %50 daha fazla Hasar verir."
     }
   },
   "constellation3": {
@@ -206,8 +234,8 @@
       "0": "<strong>Düşen Gezegen</strong> becerisinin Etki Alanı %20 artırır. Becerinin verdiği Taşlaşma etkisinin süresi de 2sn uzar."
     },
     "upgradedDescription": {
-      "0": "<strong>Düşen Gezegen</strong> Element Patlamasının Etki Alanı %20 genişler, Taşlaşma etkisi 2 sn uzar ve verdiği Hasar %200 artar.",
-      "1": "Ayrıca <strong>Düşen Gezegen</strong> kullanıldıktan sonra 15 sn boyunca Zhongli'nin Canı %50 artar."
+      "0": "<strong>Düşen Gezegen</strong> Element Patlamasının Etki Alanı %20 genişler, Taşlaşma etkisi 2sn uzar ve verdiği Hasar %200 artar.",
+      "1": "Ayrıca <strong>Düşen Gezegen</strong> kullanıldıktan sonra 15sn boyunca Zhongli'nin Canı %50 artar."
     }
   },
   "constellation5": {
@@ -224,9 +252,10 @@
       "1": "Yenilenme miktarı tek seferde karakterin Maks. Canının %8'ini aşamaz."
     },
     "upgradedDescription": {
-      "0": "Bir Yeşim Kalkan Hasar aldığında, aktif karakteri verilen Hasarın %40'ı kadar iyileştirir.",
+      "0": "Bir Yeşim Kalkan Hasar aldığında, aktif karakteri alınan Hasarın %40'ı kadar iyileştirir.",
       "1": "Bir seferde alınan iyileştirme, karakterin Maks. Canının %8'inden fazla olamaz.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Bir Dikili Taş rezonansa girdiğinde <strong>Taş Birliği</strong> etkisindeki karakterler <strong></strong> <strong>Muhteşem Gökler</strong> etkisini kazanır: Düşmana yapılan bir sonraki vuruşta bu etki tüketilir ve Zhongli'nin Canının %59'u kadar <strong>Toprak Alan Hasarı</strong> veren taş bir mızrak yere iner. Bu etki 3,8 saniyede bir tetiklenebilir."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>\"Yeşimin Beşiği Taş\"</strong> Takımyıldızının etkisi güçlenir: <strong>Taş Birliği</strong> etkisi aktifken Zhongli ve <strong>Taş Birliği</strong> etkisindeki karakterlerin düşmanlara verdiği Hasar %50, Kritik Hasarı ise %80 artar.",
+      "3": "Bir Dikili Taş rezonansa girdiğinde <strong>Taş Birliği</strong> etkisindeki karakterler <strong>Muhteşem Gökler</strong> etkisini kazanır: Bu karakterlerin bir düşmana yaptıkları bir sonraki vuruşta bu etki tüketilir ve taş bir mızrak yere inerek Zhongli'nin Canının %59'u kadar <strong>Toprak Alan Hasarı</strong> verir. Bu etki 3,8 saniyede bir elde edilebilir."
     }
   }
 }

@@ -1,8 +1,8 @@
 {
   "name": "Qingping",
-  "title": "",
+  "title": "Nihai Karşılaşma",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Yaban Tilkisi",
   "auto": {
     "name": "Kazanılan Avantaj",
     "fields": {
@@ -73,7 +73,7 @@
   "burst": {
     "name": "Anka Kanadı Dizilişi",
     "description": {
-      "0": "Kanatlarını açmış bir anka kuşunu andıran bir hamle yaparak siyah taşları ayıklar ve <cryo>Buz Alan Hasarı</cryo> verir. Ayrıca yakınlarda bir <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Oyun Tahtası</strong></tooltip> varsa bu tahtanın üzerine belirli sayıda <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taş</strong></tooltip> düşürür."
+      "0": "Kanatlarını açmış bir anka kuşunu andıran bir hamle yaparak siyah taşları düşürür ve <cryo>Buz Alan Hasarı</cryo> verir. Ayrıca yakınlarda bir <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Oyun Tahtası</strong></tooltip> varsa bu tahtanın üzerine belirli sayıda <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taş</strong></tooltip> düşürür."
     },
     "skillParams": {
       "0": "Beceri Hasarı",
@@ -103,17 +103,17 @@
     "description": {
       "0": "Qingping <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taşlar</strong></tooltip> bıraktığında <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Oyun Tahtası</strong></tooltip> süresi dolana kadar aşağıdaki 3 güçlendirme türünden rastgele 1 tanesini elde eder:",
       "1": [
-        "Verilen Hasar %4 artar.",
-        "Kritik Oranı %4 artar.",
-        "Enerji Yüklemesi %4 artar."
+        "Verilen Hasar %5 artar.",
+        "Kritik Oranı %5 artar.",
+        "Enerji Yüklemesi %5 artar."
       ],
-      "2": "3 türün her biri en fazla 4 kademeye kadar birikebilir. En yüksek kademeye ulaşan bir güçlendirme <strong>Beyaz Taş</strong> bırakıldığında elde edilemez."
+      "2": "Bu 3 güçlendirme türünün her biri en fazla 4 kademeye kadar birikebilir. En yüksek kademeye ulaşan bir güçlendirme, <strong>Beyaz Taş</strong> bırakıldığında yeniden elde edilemez."
     }
   },
   "passive2": {
     "name": "Uyandırma Çağrısı",
     "description": {
-      "0": "<strong>Anka Kanadı Dizilişi</strong> Element Patlaması kullanıldıktan sonra <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taşların</strong></tooltip> <strong>Ele Geçirme</strong> etkisi bir sonraki sefer kullanıldığında, yapılan saldırının verdiği Hasar artar ve Qingping'in Saldırısının %444'ü kadar Hasar verir."
+      "0": "<strong>Anka Kanadı Dizilişi</strong> Element Patlaması kullanıldıktan sonra <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taşların</strong></tooltip> <strong>Ele Geçirme</strong> etkisi bir sonraki sefer kullanıldığında, yapılan saldırının verdiği Hasar artar ve Qingping'in Saldırısının %600'ü kadar Hasar verir."
     }
   },
   "passive3": {
@@ -125,11 +125,11 @@
   "lockedPassive": {
     "name": "Aydınlanma: Öğüt",
     "description": {
-      "0": "Qingping, <strong>Aydınlanma Günlükleri: Dengini Aramak</strong> görevini tamamladığında <strong>Aydınlanma: Derin Yin</strong> karakteri haline gelir.",
+      "0": "Qingping, <strong>Aydınlanma Günlükleri: Dengini Aramak</strong> görevini tamamladığında <strong>Aydınlanmış: Derin Yin</strong> karakteri haline gelir.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>İnce Öngörü</strong> Yükseltme Yeteneği ile elde edilen çeşitli güçlendirmelerinin her biri artık en fazla 6 kademeye kadar birikebilir.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: <strong>Hassas Öngörü</strong> Yükseltme Yeteneği ile elde edilen çeşitli güçlendirmelerinin her biri artık en fazla 6 kademeye kadar birikebilir.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: <strong>İnce Öngörü</strong> güçlendirmeleri etkinken, diğer tüm Aydınlanmış grup üyeleri bu etkilerin %75'ini elde eder."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: <strong>Hassas Öngörü</strong> güçlendirmeleri etkinken, diğer tüm Aydınlanmış grup üyeleri bu etkilerin %60'ini elde eder."
     }
   },
   "constellation1": {
@@ -153,13 +153,13 @@
     }
   },
   "constellation4": {
-    "name": "Kendi İyi Tanıma",
+    "name": "Kendini İyi Tanıma",
     "description": {
       "0": "Qingping bir <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Beyaz Taş</strong></tooltip> bıraktığında ayrıca 5 Enerji yeniler. Bu etki her 6 saniyede bir tetiklenebilir."
     }
   },
   "constellation5": {
-    "name": "Tüm Açılardan Değerlendirme",
+    "name": "Çok Yönlü Yaklaşım",
     "description": {
       "0": "<strong>Anka Kanadı Dizilişi</strong> seviyesini 3 artırır.",
       "1": "Maksimum yükseltme seviyesi 15'tir."
@@ -168,7 +168,7 @@
   "constellation6": {
     "name": "Hakikatler ve Uydurmalar",
     "description": {
-      "0": "<strong>Hassas Öngörü</strong> Yükseltme Yeteneği gelişir: Tüm güçlendirmeler artık orijinal etkilerinin %150'si kadar etki gösterir.",
+      "0": "<strong>Hassas Öngörü</strong> Yükseltme Yeteneği gelişir: Tüm güçlendirmeler artık orijinal değerlerinin %150'si kadar etki gösterir.",
       "1": "Hassas Öngörü Yükseltme Yeteneğinin açılmış olması gerekir."
     }
   }

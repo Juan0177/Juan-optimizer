@@ -1,22 +1,22 @@
 {
   "skill": {
-    "dance1": "Danse de l'épée 1-Hit DMG",
-    "dance2": "Danse de l'épée 2 coups DMG",
-    "whirl1": "Marches tourbillonnantes DMG à 1 coup",
-    "whirl2": "Marches tourbillonnantes DMG à 2 coups",
-    "wheel": "Roue d'eau DMG",
-    "illusion": "Illusion lumineuse DMG"
+    "dance1": "DGT du 1er coup de Danse d’épée",
+    "dance2": "DGT du 2e coup de Danse d’épée",
+    "whirl1": "DGT du 1er coup de Danse de tourbillon",
+    "whirl2": "DGT du 2e coup de Danse de tourbillon",
+    "illusion": "DGT de lune aqueuse",
+    "wheel": "DGT de roue à eau"
   },
   "passive1": {
-    "underChaliceEffect": "Sous la prime du Calice d'or",
-    "notDendroHydroTeam": "Conseil : mettez dans votre équipe uniquement des personnages Dendro et Hydro pour voir les conditionnels et les effets supplémentaires.",
-    "condName": "Après avoir pris <dendro>Dendro DMG</dendro> pendant qu'il était affecté par Golden Chalice's Bounty",
-    "bountifulCores": "La réaction de Bloom créera des Bountiful Cores"
-  },
-  "c4": {
-    "condName": "Après le troisième pas de danse de la Pirouette, les adversaires sont touchés."
+    "underChaliceEffect": "Sous l’effet Prime du calice d’or",
+    "notDendroHydroTeam": "Astuce : composez l’équipe uniquement de personnages Dendro et Hydro pour voir d’autres conditions et effets",
+    "condName": "Après avoir subi des <dendro>DGT Dendro</dendro> sous l’effet Prime du calice d’or",
+    "bountifulCores": "La réaction de Fleurissement crée des noyaux d’abondance"
   },
   "c1": {
-    "illusion_dmg_": "Illusion lumineuse Bonus DMG"
+    "illusion_dmg_": "Bonus de DGT de lune aqueuse"
+  },
+  "c4": {
+    "condName": "Après que le troisième pas de danse de Pirouette a touché des ennemis"
   }
 }

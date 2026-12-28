@@ -58,7 +58,8 @@ const mockDatabase = {
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDatabase: () => mockDatabase,
   useDBMeta: () => ({ gender: 'F' }),
-  useTeam: () => mockDatabase.teams.get(),
+  useTeam: (_: string, pick?: (team: unknown) => unknown) =>
+    pick ? pick(mockDatabase.teams.get()) : mockDatabase.teams.get(),
 }))
 
 vi.mock('./MemberAvatar', () => ({

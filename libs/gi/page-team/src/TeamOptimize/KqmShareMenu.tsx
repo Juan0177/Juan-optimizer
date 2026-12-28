@@ -57,14 +57,14 @@ import type { TFunction } from 'i18next'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { picturedGameMode } from '../Enemy/gameMode'
+import { cardRotations } from './cardTurns'
+import { type ComparedKind, optionId, usualBase } from './compareBase'
+import type { ConsPoint, InvestmentPlan, MemberPoints } from './consInvestment'
 import {
   CONSTELLATIONS,
   type ComboRotation,
   type ConsRotationTexts,
-} from './ConsRotations'
-import { cardRotations } from './cardTurns'
-import { type ComparedKind, optionId, usualBase } from './compareBase'
-import type { ConsPoint, InvestmentPlan, MemberPoints } from './consInvestment'
+} from './consRotationTexts'
 import { formatRateFull, localizeDecimal, secondsText } from './format'
 import { KqmCardViewPicker, useKqmCardView } from './KqmCardViewPicker'
 import { kqmStandardText } from './KqmStandard'
@@ -669,6 +669,7 @@ export function TeamPicture({
     shareRecord(database, props, s, 'team', s.beta, named, { view })
   return (
     <TeamPictureDialog
+      use="picture-kqm"
       title={s.t('page_team:teamOpt.kqm.share.team', 'Team card')}
       alt={s.t('page_team:teamOpt.kqm.share.teamAlt', {
         defaultValue: 'The KQM builds of {{team}}',
@@ -905,6 +906,7 @@ function ComparePicture({
     })
   return (
     <CardImageDialog
+      use="picture-compare"
       title={title}
       alt={title}
       fileName={`${safeName(s.charName(ck))}-${kind}`}
@@ -1077,6 +1079,7 @@ export function InvestmentPicture({
   const title = view === 'team' ? teamTitle : memberTitle
   return (
     <CardImageDialog
+      use="picture-investment"
       title={title}
       alt={title}
       fileName={

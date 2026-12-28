@@ -39,9 +39,14 @@ export const isProfoundYin = (k: CharacterKey) =>
   betaKits &&
   (ENLIGHTENED_TYPES[k] === 'yin' || ENLIGHTENED_TYPES[k] === 'both')
 
-/** The party has Accord: a Radiant Yang and a Profound Yin character (one can be both) */
+/**
+ * The party has Accord: at least two Enlightened characters, a Radiant Yang and a Profound Yin one
+ * between them (one that is both does not have it alone)
+ */
 export const partyHasAccord = (members: readonly CharacterKey[]) =>
-  members.some(isRadiantYang) && members.some(isProfoundYin)
+  members.filter((m) => isRadiantYang(m) || isProfoundYin(m)).length >= 2 &&
+  members.some(isRadiantYang) &&
+  members.some(isProfoundYin)
 
 const GRAND_ACCORD_WINDOW = 8 * 60
 const GRAND_ACCORD_DURATION = 30 * 60

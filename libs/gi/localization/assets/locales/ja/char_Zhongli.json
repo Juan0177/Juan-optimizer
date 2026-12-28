@@ -6,5 +6,14 @@
     "nearShield": "敵が<strong>玉璋シールド</strong>付近範囲内"
   },
   "p1cond": "<strong>玉璋シールド</strong>がダメージを受けた",
-  "c6heal": "最大HP回復量"
+  "c6heal": "最大HP回復量",
+  "enlightened": {
+    "empyreanDmg": "天極共鳴ダメージ",
+    "empyreanHit": "<strong>天極共鳴</strong>が命中した敵",
+    "lithicUnity": "フィールド上キャラクターが<strong>千岩同心</strong>を獲得（岩柱の付近）",
+    "c1TwoSteles": "<strong>千岩同心</strong>のキャラクターが岩柱2本の影響を受けている",
+    "empyreanMult": "天極共鳴ダメージ（元の値に対する割合）",
+    "c6SpearDmg": "天遒煌煌の岩槍ダメージ",
+    "lithicUnityFor": "鍾離（待機中も含む）と出場中のキャラクターが対象"
+  }
 }

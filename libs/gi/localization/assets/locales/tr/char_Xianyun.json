@@ -1,0 +1,21 @@
+{
+  "a4Cond": "Hasır Yıldızda Adeptus Yardımı kademesi var",
+  "c4Heal": "Gizemli Darı Gurmesi İyileştirmesi",
+  "wave_critDMG_": "Sürüklenen Bulut Dalgası Kritik Hasarı",
+  "a1Cond": "Rüzgar Tüyü",
+  "c6Cond": "Göğe Uzanan Merdiven kullanımı",
+  "enlightened": {
+    "c2OtherAtk": "Diğer Aydınlanmış üyelerin Saldırısı",
+    "c6DefRed": "Sürüklenen Bulut Dalgası düşmana isabet etti",
+    "grandAccordRes": "Hasır Yıldız vuruşu (aktif üyenin elementi)",
+    "ele": {
+      "anemo": "<anemo>Rüzgar</anemo>",
+      "geo": "<geo>Toprak</geo>",
+      "electro": "<electro>Elektrik</electro>",
+      "hydro": "<hydro>Su</hydro>",
+      "pyro": "<pyro>Ateş</pyro>",
+      "cryo": "<cryo>Buz</cryo>",
+      "dendro": "<dendro>Doğa</dendro>"
+    }
+  }
+}

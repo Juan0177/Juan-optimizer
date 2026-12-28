@@ -1,0 +1,21 @@
+{
+  "skill": {
+    "amuletGenAmt": "Oluşturulan Bolluk Tılsımı sayısı",
+    "absorb": "Bir Bolluk Tılsımı soğurduktan sonra",
+    "enerRest": {
+      "none": "Tılsım Başına Enerji Yenilenmesi",
+      "over35": "Tılsım Başına Enerji Yenilenmesi (Enerji %35’in üzerinde)",
+      "under35": "Tılsım Başına Enerji Yenilenmesi (Enerji %35’in altında)"
+    }
+  },
+  "burst": {
+    "3rd": "3. Çarpan Yıldırım Hasarı",
+    "thunderCd": "Çarpan Yıldırım BS"
+  },
+  "passive2": {
+    "enerRech_": "Bolluk Tılsımı ek Enerji Yüklemesi"
+  },
+  "c2": {
+    "thunderHit": "<strong>Çarpan Yıldırım</strong> düşmana isabet etti"
+  }
+}

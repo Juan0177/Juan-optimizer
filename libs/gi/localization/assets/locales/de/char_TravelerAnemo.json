@@ -1,0 +1,9 @@
+{
+  "p1": "SCH der Windklingen",
+  "c4": "Schadensreduktion beim Anwenden",
+  "c6": "Gegner von <strong>Ruhe vor dem Sturm</strong> getroffen",
+  "initialEleDmg": "Anfänglicher Umwandlungs-SCH beim Schlitzen",
+  "maxEleDmg": "Max. Umwandlungs-SCH beim Schlitzen",
+  "stormEleDmg": "Anfänglicher Umwandlungs-SCH der Explosion",
+  "stormEleMaxDmg": "Max. Umwandlungs-SCH der Explosion"
+}

@@ -1,0 +1,20 @@
+{
+  "rebukeDmg": "DMG Rebuke: Vaulting Fist",
+  "a4Cond": "Prosecution Edict",
+  "icicleDmg": "DMG Icicle",
+  "rebuke_critRate_": "CRIT Rate Rebuke: Vaulting Fist",
+  "rebuke_critDMG_": "CRIT DMG Rebuke: Vaulting Fist",
+  "rebuke_dmg_": "Bonus DMG Rebuke: Vaulting Fist",
+  "hit3AddlMult": "Pengali DMG Tambahan Repelling Fist Tahap 3 dalam Chilling Penalty",
+  "hit5AddlMult": "Pengali DMG Tambahan Repelling Fist Tahap 5 dalam Chilling Penalty",
+  "lusterDmg": "DMG Luster: Vaulting Fist",
+  "lusterAddlMult": "Pengali DMG Tambahan Luster: Vaulting Fist",
+  "5Hit_stellarconduct_dmg_": "Bonus DMG Stellar-Conduct Repelling Fist Tahap 5 dalam Chilling Penalty",
+  "luster_stellarconduct_dmg_": "Bonus DMG Stellar-Conduct Luster: Vaulting Fist",
+  "chillingRepellingLuster_critRate_": "CRIT Rate Repelling Fist dalam Chilling Penalty dan Luster: Vaulting Fist",
+  "chillingRepellingLuster_critDMG_": "CRIT DMG Repelling Fist dalam Chilling Penalty dan Luster: Vaulting Fist",
+  "normalAddlMult": "Pengali DMG Tambahan Normal Attack",
+  "chargedAddlMult": "Pengali DMG Tambahan Charged Attack",
+  "c1LusterCond": "Setelah Luster: Vaulting Fist mengenai musuh",
+  "c15HitCond": "Setelah Repelling Fist Tahap 5 dalam Chilling Penalty mengenai musuh"
+}

@@ -1,4 +1,12 @@
 {
   "c1DMG": "迅雷ダメージ",
-  "recast": "再び<strong>星辰帰位</strong>を発動"
+  "recast": "再び<strong>星辰帰位</strong>を発動",
+  "enlightened": {
+    "thunderbrand": "雷痕の継続時間（雷楔による）",
+    "starslashDmg": "玄恩星斬ダメージ",
+    "autoMult": "通常攻撃と重撃のダメージ（元の値に対する割合）",
+    "skillBurstMult": "元素スキルと元素爆発のダメージ（元の値に対する割合）",
+    "c1Thunderbrand": "<strong>雷痕</strong>を付与した後",
+    "c4Thunderbrand": "待機中のキャラクターの攻撃が、<strong>雷痕</strong>を付与された敵に命中"
+  }
 }

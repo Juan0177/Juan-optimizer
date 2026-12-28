@@ -1,48 +1,29 @@
 {
   "title": "設定",
+  "letsnow": "下雪吧",
   "languageCard": {
     "languageFormat": "語言：{{language}}"
   },
-  "uploadCard": {
-    "title": "上傳資料檔",
-    "replaceDatabase": "更新資料檔",
-    "hint": "在此上傳 JSON 檔案...",
-    "hintPaste": "...或在底下貼上你的資料",
-    "error": {
-      "jsonParse": "無法解析 JSON 檔案。",
-      "unknown": "未知的檔案格式。",
-      "monaInvalid": "Invalid Mona-Uranai file format",
-      "goInvalid": "無效的 Stellar Optimizer 備份檔案格式。"
-    },
-    "dbSource": "資料來源：",
-    "goodUpload": {
-      "title": "<strong>原神開放物件描述</strong> (GOOD) 格式"
-    },
-    "buttons": {
-      "open": "開啟",
-      "detectDups": "Detect Updates/Dupes",
-      "delNotInImport": "Delete items not in import"
-    },
-    "tooltip": {
-      "detectdup": "Find upgrade/duplicates in the Stellar Optimizer inventory and merge the import into Stellar Optimizer.",
-      "ignoreDup": "Do not detect upgrades/duplicates, the import is added on top of existing Stellar Optimizer inventory.",
-      "delNotInImport": "Assume the import to be the full inventory. Items in Stellar Optimizer Inventory that doesn't exist in the import are deleted.",
-      "keepNotInImport": "Assume the import is a partial inventory. Nothing will be deleted."
-    }
-  },
   "count": {
-    "chars": "角色:",
+    "chars": "角色：",
     "arts": "聖遺物：",
     "weapons": "武器：",
+    "teams": "隊伍：",
+    "teamVersions_other": "+ {{count}} 個變體",
+    "loadouts": "配置：",
+    "builds": "配裝：",
+    "buildTcs": "理論配裝：",
     "total": "總計：",
     "new": "已新增：",
     "updated": "已更新：",
     "removed": "已移除：",
     "unchanged": "未更動：",
+    "upgraded": "已升級：",
     "invalid": "無效：",
-    "upgraded": "Upgraded:",
-    "dbTotal": "Merged Total:",
-    "notInImport": "Not in Import:"
+    "dbTotal": "合併後總計：",
+    "notInImport": "不在匯入中：",
+    "inFile": "檔案中",
+    "kind": "類型"
   },
   "DatabaseCard": {
     "title": "資料庫",
@@ -51,8 +32,105 @@
       "copy": "剪貼簿",
       "delete": "刪除",
       "upload": "上傳",
-      "swap": "轉移"
+      "swap": "交換",
+      "copied": "已複製"
     },
-    "currentDB": "目前資料庫"
+    "currentDB": "目前資料庫",
+    "deleteAsk": {
+      "action": "刪除資料庫",
+      "detail": "其中包含 {{characters}} 位角色、{{artifacts}} 件聖遺物、{{weapons}} 把武器與 {{teams}} 支隊伍。刪除後無法復原：如需保留副本，請先下載資料庫。",
+      "title": "要刪除{{name}}嗎？"
+    },
+    "edited": "編輯於 {{when}}",
+    "name": "資料庫名稱",
+    "swapTip": "使用此資料庫：目前使用中的資料庫會保留。",
+    "failed": {
+      "copy": "無法複製資料庫。請改用「下載」。",
+      "download": "無法下載資料庫。請改用「剪貼簿」。",
+      "save": "無法儲存。瀏覽器可能沒有可供此網站使用的空間了。"
+    }
+  },
+  "uploadCard": {
+    "title": "上傳資料庫",
+    "replaceDatabase": "更新資料庫",
+    "replaceAndRemove": "更新並移除{{items}}",
+    "removeCount": {
+      "weapons_other": "{{count, number}} 把武器",
+      "artifacts_other": "{{count, number}} 件聖遺物",
+      "characters_other": "{{count, number}} 位角色"
+    },
+    "partial": {
+      "title": "此檔案似乎只包含你的部分庫存",
+      "weapons": "不在此檔案中的武器：共 {{total, number}} 把中的 {{missing, number}} 把（檔案中有 {{inFile, number}} 把）。",
+      "artifacts": "不在此檔案中的聖遺物：共 {{total, number}} 件中的 {{missing, number}} 件（檔案中有 {{inFile, number}} 件）。",
+      "kept": "它們會保留。只有在此檔案包含你的完整庫存時，才開啟「{{option}}」。",
+      "removed": "更新時會移除它們。"
+    },
+    "emptyKept": {
+      "weapons": "此檔案沒有武器，因此會保留你的武器（{{count, number}}）。",
+      "artifacts": "此檔案沒有聖遺物，因此會保留你的聖遺物（{{count, number}}）。",
+      "characters": "此檔案沒有角色，因此會保留你的角色（{{count, number}}）。"
+    },
+    "hint": "在此載入 JSON 檔案…",
+    "hintPaste": "…或在下方貼上你的資料。",
+    "dbSource": "資料來源：",
+    "goodUpload": {
+      "title": "<strong>Genshin Open Object Description</strong>（GOOD）格式"
+    },
+    "error": {
+      "jsonParse": "無法解析 JSON 檔案。",
+      "unknown": "未知的檔案格式。",
+      "teamFile": "這是隊伍檔案，不是資料庫備份。請在「隊伍」→「匯入隊伍」中匯入。",
+      "monaInvalid": "無效的 Mona-Uranai 檔案格式",
+      "goInvalid": "無效的備份檔案格式。",
+      "fileRead": "無法讀取選取的檔案。"
+    },
+    "status": {
+      "reading": "正在讀取檔案…",
+      "parsing": "正在解析 JSON…",
+      "importing": "正在處理資料庫…",
+      "stage": {
+        "characters": "正在匯入角色…",
+        "weapons": "正在匯入武器…",
+        "artifacts": "正在匯入聖遺物…",
+        "builds": "正在匯入配裝與配置…",
+        "teams": "正在匯入隊伍…",
+        "settings": "正在完成設定…"
+      },
+      "updating": "正在更新資料庫…",
+      "savingBackup": "正在儲存備份…"
+    },
+    "pastedData": "貼上的 JSON",
+    "openTeamImport": "在「匯入隊伍」中開啟",
+    "buttons": {
+      "open": "開啟",
+      "clear": "清除",
+      "detectDups": "偵測更新／重複",
+      "delWepArtiNotInImport": "刪除匯入中沒有的武器與聖遺物",
+      "delCharNotInImport": "刪除匯入中沒有的角色",
+      "delNotInImport": "Delete items not in import",
+      "close": "關閉",
+      "keepEquipped": "保留此處已裝備的項目"
+    },
+    "tooltip": {
+      "detectdup": "在庫存中尋找已升級／重複的項目，並將匯入合併至其中。",
+      "ignoreDup": "不偵測已升級／重複的項目。匯入會直接加到現有庫存中。",
+      "delWepArtiNotInImport": "視匯入為完整的武器與聖遺物庫存。庫存中有而匯入中沒有的武器與聖遺物會被刪除。若匯入完全不含某一類（沒有武器或沒有聖遺物），則該類會保留。",
+      "keepWepArtiNotInImport": "視匯入為部分的武器與聖遺物庫存。不會刪除任何項目。",
+      "delCharNotInImport": "視匯入為完整的角色庫存。庫存中有而匯入中沒有的角色會被刪除。",
+      "keepCharNotInImport": "視匯入為部分的角色庫存。不會刪除任何項目。",
+      "delNotInImport": "Assume the import to be the full inventory. Items in Stellar Optimizer Inventory that doesn't exist in the import are deleted.",
+      "keepNotInImport": "Assume the import is a partial inventory. Nothing will be deleted.",
+      "equipAsInFile": "依此檔案裝備。",
+      "keepEquipped": "你的角色會保留此處的裝備。新的裝備匯入後為未裝備，除非屬於此檔案新增的角色。"
+    }
+  },
+  "snowHeavy": "大",
+  "snowIntensity": "雪量",
+  "snowLight": "小",
+  "snowMedium": "中",
+  "usage": {
+    "label": "統計我的造訪",
+    "detail": "讓開發者了解哪些頁面和功能被使用，以及出現了哪些錯誤，以便修復。不使用 Cookie，不記錄你的身分識別，也不包含你的任何資料或輸入的內容。"
   }
 }

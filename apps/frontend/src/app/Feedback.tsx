@@ -1,5 +1,6 @@
 import { aboveBottomBar } from '@genshin-optimizer/common/ui'
 import { giTokens } from '@genshin-optimizer/gi/theme'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import FeedbackOutlinedIcon from '@mui/icons-material/FeedbackOutlined'
 import { alpha, Box, ButtonBase, Tooltip } from '@mui/material'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
@@ -30,6 +31,7 @@ export function FeedbackButton() {
   // (what the page had open before the panel covered it)
   const [view, setView] = useState<ReturnType<typeof pageView>>()
   const opened = useCallback(() => {
+    countUse('feedback')
     setView(pageView())
     setMounted(true)
     setOpen(true)

@@ -737,7 +737,7 @@
   "11420001": {
     "name": "Mutabakat",
     "description": {
-      "0": "Grupta en az bir <strong>Işıltılı Yang</strong> ve en az bir <strong>Derin Yin</strong> karakteri bulunduğunda gruptaki Aydınlanmış karakterler <strong>Mutabakat</strong> kazanır. Bu etki, belirli becerileri ve yetenekleri daha da geliştirir."
+      "0": "Grupta aralarında en az bir <strong>Işıltılı Yang</strong> ve en az bir <strong>Derin Yin</strong> karakteri olmak üzere en az iki Aydınlanmış karakter bulunduğunda gruptaki Aydınlanmış karakterler <strong>Mutabakat</strong> kazanır. Bu etki, belirli becerileri ve yetenekleri daha da geliştirir."
     }
   },
   "11420002": {
@@ -749,13 +749,13 @@
   "11420003": {
     "name": "Muamma",
     "description": {
-      "0": "Farklı zihin yapılarının tasarlanması için kullanılan özel modeller. Pingmo, <strong>Kutsayan Ezgiler</strong> Element Becerisi veya <strong>Üçlü Gönül Telleri</strong> Element Patlamasını kullandıktan sonra ilgili diyarları oluşturur ve belirli aralıklarla <strong>Muammalar</strong> yaratır.",
+      "0": "Farklı zihin yapılarının tasarlanması için kullanılan özel modeller. Pingmo, <strong>Kutsayan Ezgiler</strong> Element Becerisi veya <strong>Üçlü Gönül Telleri</strong> Element Patlamasını kullandıktan sonra ilgili özel alanları oluşturur ve bu alanlarda belirli aralıklarla <strong>Muammalar</strong> yaratır.",
       "1": "<br/>",
       "2": "<strong>Muammalar</strong> üç farklı manzara halinde tezahür edebilir:",
       "3": [
-        "<strong>Göl Nilüferi</strong>: Mevcut aktif karakter bir düşmana Normal, Yüklü veya Havadan Saldırı ile vurduğunda yakındaki bir <strong>Muamma</strong>, <strong>Göl Nilüferi</strong> olarak tezahür eder. Bu etki 3 saniyede bir tetiklenebilir.",
+        "<strong>Göl Nilüferi</strong>: Mevcut aktif karakter bir Normal Saldırı kullandığında ya da bir Yüklü veya Havadan Saldırı ile düşmana vurduğunda yakındaki bir <strong>Muamma</strong>, <strong>Göl Nilüferi</strong> olarak tezahür eder. Bu etki 3 saniyede bir tetiklenebilir.",
         "<strong>Dağ Köşkü</strong>: Bir grup üyesi Element Becerisi veya Element Patlamasıyla bir düşmana vurduğunda yakındaki bir <strong>Muamma</strong>, <strong>Dağ Köşkü</strong> olarak tezahür eder. Bu etki 4 saniyede bir tetiklenebilir.",
-        "<strong>Zither Ağaç Ezgisi</strong>: Pingmo, <strong>Üçlü Gönül Telleri</strong> Element Patlamasını kullandıktan sonra, belirli aralıklarla <strong>Zither Ağaç Ezgisi</strong> olarak tezahür eden bir <strong>Muamma</strong> oluşturur. <strong>Muammalar</strong> tezahür ettiğinde yakındaki düşmanlara <hydro>Su uygular</hydro> ve Pingmo'ya 1 <strong>Arınma</strong> kademesi vererek alandaki Normal, Yüklü ve Havadan Saldırı Hasarını veya alan dışındaki Element Becerisi ve Patlaması Hasarını artırır."
+        "<strong>Zither Ağaç Ezgisi</strong>: Pingmo, <strong>Üçlü Gönül Telleri</strong> Element Patlamasını kullandıktan sonra, belirli aralıklarla derhal <strong>Zither Ağaç Ezgisi</strong> olarak tezahür eden bir <strong>Muamma</strong> oluşturur. <strong>Muammalar</strong> tezahür ettiğinde yakındaki düşmanlara <hydro>Su uygular</hydro> ve Pingmo'ya 1 <strong>Arınma</strong> kademesi vererek alandayken Normal, Yüklü ve Havadan Saldırı Hasarını veya alan dışındayken Element Becerisi ve Patlaması Hasarını artırır."
       ]
     }
   },
@@ -770,13 +770,13 @@
   "11420005": {
     "name": "Arınma",
     "description": {
-      "0": "<strong>Arınma</strong> kademelerine sahip bir aktif karakter, Normal, Yüklü veya Havadan Saldırıyla bir düşmana vurduğunda ya da savaş alanı dışındaki bir karakter, Element Becerisi veya Element Patlamasıyla bir düşmana vurduğunda 1 <strong>Arınma</strong> kademesi tüketir ve Pingmo'nun mevcut Saldırısına bağlı olarak verdiği Hasar artar. <strong>Arınma</strong> 20 sn sürer ve en fazla 5 kademe birikebilir. Verilen tek bir Hasar birden fazla düşmana isabet ettiğinde, isabet eden düşman sayısına bağlı olarak kademe tüketilir. Etkinin tetiklenme sayısı <strong>Arınma</strong> kademelerine sahip her bir grup üyesi için ayrı hesaplanır."
+      "0": "<strong>Arınma</strong> kademelerine sahip bir aktif karakter bir Normal Saldırı kullandığında, bir Yüklü veya Havadan Saldırı ile bir düşmana vurduğunda ya da savaş alanı dışındaki bir karakter, Element Becerisi veya Element Patlamasıyla bir düşmana vurduğunda 1 <strong>Arınma</strong> kademesi tüketir ve Pingmo'nun mevcut Saldırısına bağlı olarak verdiği Hasar artar. <strong>Arınma</strong> 20sn sürer ve en fazla 5 kademe birikebilir. Verilen tek bir Hasar birden fazla düşmana isabet ettiğinde, isabet eden düşman sayısına bağlı olarak kademe tüketilir. Etkinin tetiklenme sayısı <strong>Arınma</strong> kademelerine sahip her bir grup üyesi için ayrı hesaplanır. <strong>Arınma</strong> Hasar artışı, Pingmo'nun Saldırısının en fazla 2.500 puanını kullanır."
     }
   },
   "11440001": {
     "name": "Beyaz Taş",
     "description": {
-      "0": "Yakındaki aktif grup üyeleri <strong>Oyun Tahtası</strong> içindeki düşmanlara vurduğunda veya savaş alanı dışındaki grup üyelerinin saldırıları bu durumdaki düşmanlara isabet ettiğinde, Qingping <strong>Oyun Tahtasına</strong> bir <strong>Beyaz Taş</strong> bırakır. Bu iki farklı yöntemle bırakılan <strong>Beyaz Taşların</strong> Bekleme Süreleri birbirinden bağımsızdır.",
+      "0": "Yakındaki aktif grup üyeleri <strong>Oyun Tahtası</strong> içindeki düşmanlara vurduğunda veya savaş alanı dışındaki grup üyelerinin saldırıları bu durumdaki düşmanlara isabet ettiğinde, Qingping <strong>Oyun Tahtasına</strong> bir <strong>Beyaz Taş</strong> bırakır. Bu iki farklı yöntemle bırakılan <strong>Beyaz Taşların</strong> bekleme süreleri birbirinden bağımsızdır.",
       "1": "<strong>Oyun Tahtasına</strong> en az 4 <strong>Beyaz Taş</strong> bırakıldığında, Qingping 4 <strong>Beyaz Taş</strong> tüketir ve 1 <strong>Ele Geçirme</strong> saldırısı tetikleyerek <cryo>Buz Alan Hasarı</cryo> verir."
     }
   },
@@ -784,7 +784,7 @@
     "name": "Siyah Taş",
     "description": {
       "0": "Düşmanlar <strong>Oyun Tahtasına</strong> girdiğinde Qingping onlara bu özel etkiyi uygular.",
-      "1": "Bir <strong>Ele Geçirme</strong> saldırısı Siyah Taş etkisindeki düşmanlara isabet ettiğinde, Siyah Taş kaldırılır ve bu saldırının verdiği Hasar artar. Her düşman <strong>Oyun Tahtası</strong> başına yalnızca 1 <strong>Siyah Taş</strong> etkisi kazanabilir."
+      "1": "Bir <strong>Ele Geçirme</strong> saldırısı Siyah Taş etkisindeki düşmanlara isabet ettiğinde Siyah Taş kaldırılır ve bu saldırının verdiği Hasar artar. Her düşmana <strong>Oyun Tahtası</strong> başına yalnızca 1 <strong>Siyah Taş</strong> etkisi uygulanabilir."
     }
   },
   "11440003": {
@@ -792,7 +792,7 @@
     "description": {
       "0": "Qingping, <strong>Taht Mücadelesi</strong> Element Becerisini kullandıktan sonra oluşturulan özel bir alan.",
       "1": "Duruma bağlı olarak Qingping alana <strong>Beyaz Taşlar</strong> veya <strong>Siyah Taşlar</strong> bırakır.",
-      "2": "Alana en az 4 <strong>Beyaz Taş</strong> bıraktıktan sonra 4 <strong>Beyaz Taş</strong> tüketerek <cryo>Buz Alan Hasarı</cryo> veren <strong>Ele Geçirme</strong> saldırısını tetikler. Rakip <strong>Siyah Taş</strong> etkisindeyse bu saldırı daha fazla Hasar verir.",
+      "2": "Alana en az 4 <strong>Beyaz Taş</strong> bıraktıktan sonra 4 <strong>Beyaz Taş</strong> tüketerek <cryo>Buz Alan Hasarı</cryo> veren <strong>Ele Geçirme</strong> saldırısını tetikler. Düşman <strong>Siyah Taş</strong> etkisindeyse bu saldırı daha fazla Hasar verir.",
       "3": "Aynı anda Qingping'in kendisinin oluşturduğu yalnızca 1 <strong>Oyun Tahtası</strong> bulunabilir."
     }
   }

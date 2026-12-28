@@ -21,6 +21,7 @@ import {
 import type { ReactNode } from 'react'
 import { Suspense, useMemo } from 'react'
 import { ColorText } from './ColorText'
+import { useAutocompleteTexts } from './useAutocompleteTexts'
 /**
  * NOTE: the rationale behind toImg/toExlabel/toExItemLabel, is because `options` needs to be serializable, and having JSX in there will disrupt seralizability.
  */
@@ -116,10 +117,12 @@ export function GeneralAutocomplete<T extends string>({
   textFieldProps,
   ...acProps
 }: GeneralAutocompleteProps<T>) {
+  const texts = useAutocompleteTexts()
   const value = options.find((o) => o.key === valueKey)
   const theme = useTheme()
   return (
     <Autocomplete
+      {...texts}
       autoHighlight
       options={options}
       value={value ?? null}
@@ -236,6 +239,7 @@ export function GeneralAutocompleteMulti<T extends string>({
   sx,
   ...acProps
 }: GeneralAutocompleteMultiProps<T>) {
+  const texts = useAutocompleteTexts()
   const value = useMemo(
     () =>
       keys
@@ -245,6 +249,7 @@ export function GeneralAutocompleteMulti<T extends string>({
   )
   return (
     <Autocomplete
+      {...texts}
       autoHighlight
       options={options}
       multiple

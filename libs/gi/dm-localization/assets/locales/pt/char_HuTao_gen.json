@@ -158,7 +158,7 @@
     "description": {
       "0": "Depois de completar <strong>Crônicas da Iluminação: Observando Borboletas</strong>, Hutao se torna uma personagem <strong>Iluminado: Yang</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: na duração do estado <strong>Dança de Borboleta</strong> aplicado pela Habilidade Elemental <strong>Guia do Além</strong>, o Ataque Normal e Carregado de Hutao causarão 175%/110% de Dano original respectivamente.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: na duração do estado <strong>Dança de Borboleta</strong> aplicado pela Habilidade Elemental <strong>Guia do Além</strong>, o Ataque Normal e Carregado de Hutao causarão 150%/105% de Dano original respectivamente.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: aumenta o Dano CRIT de Hutao em 40%."
     }
   },
@@ -169,7 +169,7 @@
     },
     "upgradedDescription": {
       "0": "Quando estiver no estado <strong>Dança de Borboleta</strong> aplicado pela Habilidade Elemental <strong>Guia do Além</strong>, o Ataque Carregado de Hutao não consumirá Stamina.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: na duração de <strong>Dança de Borboleta</strong>, aumenta o Dano causado pelos Ataques Normais e Carregados de Hutao em 33%, e cada vez que realizar um Ataque Normal obtém 1 acúmulo de <strong>Sombra da Borboleta</strong>: ao fazer um Ataque Carregado, consome todos os acúmulos de <strong>Sombra da Borboleta</strong>. Cada acúmulo consumido aumenta o Dano causado por esse Ataque Carregado em 30% do ATQ. Se o Ataque Carregado consumir pelo menos 4 <strong>Sombras da Borboleta</strong>, aumenta o Dano causado em mais 380% do ATQ. Esse efeito pode ser acumulado até 4 vezes. Não consumirá mais <strong>Sombra da Borboleta</strong> depois de realizar três Ataques Carregados por duração de <strong>Dança de Borboleta</strong>."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: na duração de <strong>Dança de Borboleta</strong>, aumenta o Dano causado pelos Ataques Normais e Carregados de Hutao em 20%, e cada vez que realizar um Ataque Normal obtém 1 acúmulo de <strong>Sombra da Borboleta</strong>: ao fazer um Ataque Carregado, consome todos os acúmulos de <strong>Sombra da Borboleta</strong>. Cada acúmulo consumido aumenta o Dano causado por esse Ataque Carregado em 30% do ATQ. Se o Ataque Carregado consumir pelo menos 3 <strong>Sombras da Borboleta</strong>, aumenta o Dano causado em mais 310% do ATQ. Esse efeito pode ser acumulado até 3 vezes. Não consumirá mais <strong>Sombra da Borboleta</strong> depois de realizar três Ataques Carregados por duração de <strong>Dança de Borboleta</strong>."
     }
   },
   "constellation2": {
@@ -218,12 +218,12 @@
     },
     "upgradedDescription": {
       "0": "O efeito será ativado quando a Vida de Hutao for inferior a 25%, ou o Dano recebido for suficiente para derrotá-la.",
-      "1": "O Dano recebido não irá derrubar Hutao, e nos primeiros 10s, a RES Elemental e RES Física irão aumentar em 200%, entretanto, a Taxa CRIT aumenta em 100%, e a sua Resistência contra Interrupção aumenta significativamente.",
+      "1": "O Dano recebido não irá derrotar Hutao, e nos primeiros 10s, a RES Elemental e RES Física irão aumentar em 200%, entretanto, a Taxa CRIT aumenta em 100%, e a sua Resistência contra Interrupção aumenta significativamente.",
       "2": "O efeito será ativado automaticamente quando a Vida for 1.",
       "3": "O efeito apenas pode ser ativado a cada 60s.",
       "4": "<br/>",
       "5": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: os efeitos acima são fortalecidos: nos 10s de quando a Vida de Hutao cair para menos de 50% (e não estiver com menos de 25%), aumenta sua RES contra todos os Elementos e RES Física em 200%, aumenta a Taxa CRIT em 100% e aumenta consideravelmente a RES contra Interrupção. Esse efeito pode ser desencadeado uma vez a cada 30s. Nessa duração, cada ponto de Taxa CRIT de Hutao acima de 100% aumenta o seu Dano CRIT em 1.5%. É possível aumentar o Dano CRIT de Hutao em 150%.",
-      "6": "Além disso, quando Hutao sofrer Danoo suficiente para derrotá-la, regenerará 40% de sua Vida Máxima. Esse efeito pode ocorrer uma vez a cada 60s."
+      "6": "Além disso, quando Hutao sofrer Dano suficiente para derrotá-la, regenerará 40% de sua Vida Máxima. Esse efeito pode ocorrer uma vez a cada 60s."
     }
   }
 }

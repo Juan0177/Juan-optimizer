@@ -1,4 +1,8 @@
 {
-  "c4": "Địch đã bị <strong>Sesshou Sakura</strong> giáng sét",
-  "c6": "Lượng phòng ngự Sesshou Sakura bỏ qua"
+  "c4": "Kẻ địch đã bị <strong>Sesshou Sakura</strong> giáng sét",
+  "c6": "Sesshou Sakura bỏ qua Phòng Ngự của kẻ địch",
+  "c2Cond": "Cấp của Sesshou Sakura",
+  "a1Dmg": "Sát thương sét đánh",
+  "a1StellarDmg": "Sát thương Tinh-Siêu Dẫn từ sét đánh",
+  "lockStellarDmg": "Sát thương Tinh-Siêu Dẫn thêm"
 }

@@ -1,0 +1,19 @@
+{
+  "captureBlackDmg": "SCH beim Schlagen von Steinen an einem Gegner mit schwarzem Stein",
+  "stonesPerCapture": "Weiße Steine pro Schlagen",
+  "a1DmgCond": "Feines Gespür: SCH-Stapelungen",
+  "a1CritRateCond": "Feines Gespür: KT-Stapelungen",
+  "a1EnerRechCond": "Feines Gespür: Aufladerate-Stapelungen",
+  "a1AvgCond": "Feines Gespür: gesetzte weiße Steine (Durchschnitt)",
+  "a1Stone_one": "{{count}} Stein",
+  "a1Stone_other": "{{count}} Steine",
+  "a4DmgInc": "Nächstes Schlagen nach der Spezialfähigkeit: SCH-Erhöhung",
+  "a4CaptureDmg": "SCH beim Schlagen von Steinen nach der Spezialfähigkeit",
+  "a4CaptureBlackDmg": "SCH beim Schlagen von Steinen nach der Spezialfähigkeit, an einem Gegner mit schwarzem Stein",
+  "a1MaxStacks": "Max. Stapelungen jedes Buffs von „Feines Gespür“",
+  "grandAccordShare": "Großer Einklang: Andere erleuchtete Mitglieder erhalten diesen Anteil der Buffs von „Feines Gespür“",
+  "c1Duration": "Verlängerung der Dauer des Spielbretts",
+  "c1Interval": "Intervall für zusätzliche weiße Steine",
+  "c2Cond": "Auf dem aktuellen Spielbrett ausgelöstes Schlagen",
+  "c2CaptureDmg": "SCH-Bonus beim Schlagen von Steinen"
+}

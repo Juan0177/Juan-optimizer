@@ -1,13 +1,13 @@
 {
-  "anchorCond": "Ancora della tempesta presente",
-  "maidCond": "Forma da cameriera",
-  "defenseMaid": "Cameriera: Guardia reale (dopo l'abilità d'ingresso E2)",
-  "battleMaid": "Cameriera: Pulizie (dopo l'E2 in campo)",
-  "burstEnhCond": "Tripudio usato in Splendore: Astroconduzione (forma da cameriera potenziata)",
-  "hit1ScDmg": "DAN Astroconduzione del 1° colpo (Splendore)",
-  "hit5ScDmg": "DAN Astroconduzione del 5° colpo (Splendore)",
-  "a4Cond": "E2 in campo usata in forma Pulizie (cariche di VEL d'attacco)",
-  "c2ToastCond": "Carica di \"Toast\" consumata da una reazione di Astroconduzione",
-  "c2SelfToastCond": "Cariche di \"Toast\" che Danica consuma col suo colpo di Astroconduzione (Pulizie, fino a 2)",
-  "c2DecreeDmg": "E2 in campo con Decreto delle pulizie (non di nuovo finché dura l'Ancora, 150%)"
+  "anchorCond": "L'Ancora tempestosa è presente",
+  "maidCond": "Modalità Cameriera",
+  "defenseMaid": "Cameriera: Guardia reale (dopo Volontà protettrice)",
+  "battleMaid": "Cameriera: Epuratrice (dopo Volontà annientatrice)",
+  "burstEnhCond": "Tripudio elementale usato con Splendore: Astroconduzione (modalità Cameriera potenziata)",
+  "hit1ScDmg": "DAN da Astroconduzione 1º colpo (Splendore)",
+  "hit5ScDmg": "DAN da Astroconduzione 5º colpo (Splendore)",
+  "a4Cond": "Usi di Volontà annientatrice in Cameriera: Epuratrice (accumuli VEL d'ATT)",
+  "c2ToastCond": "Accumulo di «Inno celebrativo» consumato da una reazione di Astroconduzione",
+  "c2SelfToastCond": "Accumuli di «Inno celebrativo» che Danica consuma sul suo colpo di Astroconduzione (Cameriera: Epuratrice, fino a 2)",
+  "c2DecreeDmg": "Volontà annientatrice con Editto di pulizia (non di nuovo finché dura l'Ancora tempestosa, 150%)"
 }

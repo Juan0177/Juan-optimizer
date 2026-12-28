@@ -6,6 +6,7 @@ import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import { CharacterName, statName } from '@genshin-optimizer/gi/ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import ExpandMoreRoundedIcon from '@mui/icons-material/ExpandMoreRounded'
 import TuneIcon from '@mui/icons-material/Tune'
@@ -62,6 +63,7 @@ export function DirectStatsButton({
   const theme = useTheme()
   const phone = useMediaQuery(theme.breakpoints.down('sm'))
   const [open, setOpen] = useState(false)
+  useCounted('direct-stats', open)
   const close = () => setOpen(false)
   const title = t('teamOpt.directStats.title', 'Enter character stats')
 

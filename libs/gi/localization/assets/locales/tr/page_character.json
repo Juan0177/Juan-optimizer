@@ -1,0 +1,268 @@
+{
+  "addNew": "Karakter ekle",
+  "tabs": {
+    "overview": "Genel bakış",
+    "talent": "Yetenekler",
+    "optimize": "Optimize et",
+    "theorycraft": "Theorycraft",
+    "upopt": "Geliştirme"
+  },
+  "formulas": "Formüller",
+  "allFormulas": "Tüm formüller",
+  "calculations": "Hesaplamalar",
+  "selectCharacter": "Karakter seç",
+  "removeCharacter": "{{value}} kaldırılsın mı? Bu işlem planlar ve çoklu optimizasyonlar gibi tüm verileri de kaldırır ve karakteri bulunduğu takımlardan çıkarır.",
+  "delete": "Karakteri sil",
+  "teammates": "Takım arkadaşları",
+  "showingNum_one": "{{value}} karakterden <1>{{count}}</1> tanesi gösteriliyor",
+  "showingNum_other": "{{value}} karakterden <1>{{count}}</1> tanesi gösteriliyor",
+  "hitmode": {
+    "hit": "Kritik Olmayan Vuruş Hasarı",
+    "avgHit": "Ort. Hasar",
+    "critHit": "Kritik Vuruş Hasarı",
+    "global": "Genel ayarı izle"
+  },
+  "noReaction": "Tepkime yok",
+  "tabEquip": {
+    "swapWeapon": "Silahı değiştir",
+    "swapArt": "Yadigarı değiştir",
+    "compare": "Şu anki dizilimle karşılaştır",
+    "unequipArts": "Tüm yadigarları çıkar",
+    "change": "Değiştir"
+  },
+  "characterName": "Karakter adı",
+  "picker": {
+    "search": "Ad, ülke, element veya silaha göre ara",
+    "shortSearch": "Ad, element veya silah",
+    "clearSearch": "Aramayı temizle",
+    "element": "Element",
+    "nation": "Ülke",
+    "allNations": "Tüm ülkeler",
+    "release": "Çıktığı sürüm",
+    "newest": "Önce en yeni",
+    "oldest": "Önce en eski",
+    "nations": {
+      "mondstadt": "Mondstadt",
+      "liyue": "Liyue",
+      "inazuma": "Inazuma",
+      "sumeru": "Sumeru",
+      "fontaine": "Fontaine",
+      "natlan": "Natlan",
+      "snezhnaya": "Snezhnaya",
+      "khaenriah": "Khaenri’ah",
+      "nodKrai": "Nod-Krai",
+      "other": "Diğer"
+    },
+    "favorite": "Favorilere ekle: {{name}}",
+    "favorites": "Favoriler",
+    "rarity": "{{count}} yıldız",
+    "clear": "Filtreleri temizle",
+    "added": "Zaten ekli",
+    "noResults": "Karakter bulunamadı",
+    "reset": "Aramayı ve filtreleri temizle",
+    "selectTeam": "Karakterleri seç",
+    "pickTeam": "Takım seç",
+    "count_one": "{{count}} karakter",
+    "count_other": "{{count}} karakter"
+  },
+  "teammate": "Takım arkadaşı {{count}}",
+  "multiTarget": {
+    "title": "Çoklu Optimizasyon Hedefi Yapılandırması",
+    "info1": "Not: Topluluğun hazırladığı Çoklu Optimizasyon Hedefleri <1>KQM’in Çoklu Optimizasyon Rehberi</1>’nde bulunabilir; ancak bu yapılandırmaların geçerliliği garanti edilemez.",
+    "info2": "Yapılandırmaların kendi kullanım durumunu doğru yansıttığından emin olmak kullanıcının sorumluluğundadır.",
+    "addNewTarget": "Hedef ekle",
+    "addNewMTarget": "Çoklu optimizasyon oluştur",
+    "description": "Açıklama",
+    "duplicate": "Çoğalt",
+    "target_one": "<0>{{count}}</0> hedef",
+    "target_other": "<0>{{count}}</0> hedef"
+  },
+  "addStats": {
+    "title": "Bonus özellikler",
+    "info": "Bu alanları, Stellar Optimizer’ın doğrudan desteklemediği güçlendirme ve zayıflatmaları eklemek için kullanabilirsin; ör. yemek güçlendirmeleri, Sarmal kartları veya Süper İletim. Belirli değerler için lütfen <1>Genshin Impact Wiki</1>’ye bak.",
+    "label": "Yeni bonus özellik",
+    "main": "Ana özellikler",
+    "other": "Diğer özellikler",
+    "misc": "Çeşitli özellikler",
+    "special": "<0>Özel:</0>"
+  },
+  "tabTheorycraft": {
+    "distribute": "Dağıt",
+    "compareToggle": {
+      "equipped": "Kuşanılanla karşılaştır"
+    },
+    "copyDialog": {
+      "title": "Kuşanılmış yadigarlar ve silahın verileri kopyalansın mı?"
+    },
+    "kqmsDialog": {
+      "kqmsBtn": "KQMS kullan",
+      "title": "KQMS kullanılsın mı?"
+    },
+    "gcsimDialog": {
+      "title": "gcsim’e aktar",
+      "content": "Aşağıdaki kodu kopyalayarak bu dizilimi <2>gcsim</2> içine aktar.",
+      "copied": "gcsim yapılandırması panoya kopyalandı.",
+      "copiedShort": "Kopyalandı",
+      "copy": "Kopyala"
+    },
+    "all": {
+      "rolls": "Tüm roll’ler",
+      "max": "Hepsi en yüksek"
+    },
+    "substat": {
+      "max": "Maks."
+    },
+    "substatType": {
+      "min": "En düşük alt özellik roll’ü",
+      "max": "En yüksek alt özellik roll’ü",
+      "mid": "Ortanca alt özellik roll’ü"
+    },
+    "maxTotalRolls": "Şu anki dizilimde en fazla <strong>{{value}}</strong> roll olabilir.",
+    "maxRolls": "Bu alt özellikte en fazla 30 roll olabilir.",
+    "maxRollsMain": "En az bir ana özellik aynı türden olduğu için bu alt özellikte en fazla {{value}} roll olabilir.",
+    "feasibilityAlert": "Şu anki alt özellik dağılımı en az <strong>{{minSubLines}}</strong> alt özellik satırı gerektiriyor. Bu çözümün mümkün olması için diğer alt özelliklere <strong>{{minOtherRolls}}</strong> roll atanması gerekiyor.",
+    "noDistributionAlert": "Hiçbir dağılım özellik filtrelerini karşılamıyor: alt özellikler korundu",
+    "noDistributionTip": "Özellik filtrelerini düşür veya daha çok roll dağıt",
+    "optAlert": {
+      "feasibilty": "Çözümün mümkün olması için, hedefi etkilemeyen özelliklere dağıtılması gereken artık alt özellikler kalmış olabilir."
+    },
+    "whatIf": "Bir dizilimin deneme kopyası: istediğini değiştir, hiçbir şey kuşanılmaz.",
+    "back": "Geri: {{name}}",
+    "equipped": "Kuşanılan",
+    "distTitle": "En iyi roll dağılımı",
+    "distInfo": "Kısıtlamalar ve her alt özelliğin alabileceği roll sayısı içinde, bu dizilimde ek alt özellik roll’lerini optimizasyon hedefi için harcamanın en iyi yolunu bulur, sonra onları alt özelliklere ekler.",
+    "distRolls": "ek roll",
+    "cancel": "İptal",
+    "distUsed": "Bu yadigarların taşıdığı {{max}} roll’den yaklaşık {{used}} tanesi kullanıldı",
+    "fineTune": "Kaydırıcılar ve sınırlar",
+    "fineTuneHint": "Kaydırıcılar, tüm alt özellikler satırı ve her alt özelliğin roll sınırı (“En iyi roll dağılımı”nın ekleyebileceği)",
+    "columnTotal": "Toplam",
+    "columnRolls": "Roll",
+    "directStatsWhatIf": "Elle girilen veya Enka’dan okunan özellik toplamları: hiçbir şey kuşanılmaz.",
+    "distributed_one": "{{count}} roll dağıtıldı",
+    "distributed_other": "{{count}} roll dağıtıldı",
+    "kqmsDone": "Alt özellikler KQM Standards’a ayarlandı",
+    "kqmsLeft_one": "Her birinden 2 roll. Diğer {{count}} roll’ü Dağıt yerleştirir.",
+    "kqmsLeft_other": "Her birinden 2 roll. Diğer {{count}} roll’ü Dağıt yerleştirir.",
+    "oneRoll": "Bir roll: {{value}}.",
+    "rollsGoTo": "Roll’lerin gittiği",
+    "rollsHeld": "Bu yadigarlar en fazla {{value}} roll taşır",
+    "rollsOf": "Roll: {{stat}}",
+    "rollsUsed": "{{rolls}} roll · RV %{{rv}}",
+    "substats": "Alt özellikler",
+    "substatsInfo": "Beş yadigarın alt özelliklerinin toplamı. Bir toplam yaz veya roll ekleyip çıkar.",
+    "tried": "{{seconds}} sn içinde {{tried}} dağılım denendi",
+    "trying": "Dağılımlar deneniyor…"
+  },
+  "tabTeambuff": {
+    "team_reso": "Takım Rezonansı",
+    "resonance_tip": "Element Rezonansının etkili olması için grupta 4 karakter bulunmalıdır."
+  },
+  "charContentModal": {
+    "allTeams_one": "Tüm takımları göster ({{count}})",
+    "allTeams_other": "Tüm takımları göster ({{count}})",
+    "buildNoTeams": "Hiçbir takım kullanmıyor",
+    "buildTeams_one": "{{count}} takım kullanıyor",
+    "buildTeams_other": "{{count}} takım kullanıyor",
+    "builds": "Kayıtlı dizilimler",
+    "duplicate": "Çoğalt",
+    "equipBuild": "Bu dizilimi kuşan",
+    "loadoutDelete": "Bu plan silinsin mi?",
+    "loadoutDeleteTeams_one": "Bir takım bunu kullanıyor, {{names}}: karakter o takımdan ayrılır.",
+    "loadoutDeleteTeams_other": "{{count}} takım bunu kullanıyor ({{names}}): karakter onlardan ayrılır.",
+    "loadoutDeleted": "Plan silindi",
+    "loadoutTeam": "Bununla yeni takım",
+    "loadouts": "Planlar",
+    "newTeam": "Yeni takım",
+    "noTeams": "Henüz hiçbir takımda değil. Bir takım kendi rotasyonunu oynar ve ona en iyi dizilimi bulur.",
+    "rename": "Yeniden adlandır",
+    "teams": "Takımlar"
+  },
+  "empty": {
+    "title": "Henüz karakter yok",
+    "description": "Onları UID’nle oyundaki Karakter Galerinden içe aktar veya elle ekleyip seviyelerini, yeteneklerini, takımyıldızlarını ve ekipmanlarını ayarla. Buraya eklenen karakterler her takımda kullanılabilir.",
+    "add": "Elle ekle",
+    "noMatches": "Eşleşen karakter yok"
+  },
+  "multiSelect": {
+    "remove": "{{slot}}. yuvadan çıkar: {{name}}",
+    "first": "1. yuvadaki karakter alanda başlar.",
+    "full": "Değiştirmek için bir seçimi kaldır.",
+    "count_one": "4 karakterden {{count}} tanesi seçildi",
+    "count_other": "4 karakterden {{count}} tanesi seçildi",
+    "done": "Bitti"
+  },
+  "header": {
+    "add": "Karakter ekle"
+  },
+  "constellations": {
+    "title": "Takımyıldızlar",
+    "level": "C{{level}} / {{max}}",
+    "setLevel": "Takımyıldız seviyesi",
+    "active": "Etkin",
+    "locked": "Kilitli",
+    "tc": "Theorycraft"
+  },
+  "card": {
+    "favorite": "Favorilere ekle",
+    "level": "Sv.",
+    "noArtifacts": "Yadigar yok",
+    "noSet": "Set etkisi yok",
+    "unfavorite": "Favorilerden çıkar"
+  },
+  "customTargets": {
+    "about": "Her biri kendi ağırlığına sahip birkaç vuruş, tek bir sayı olarak optimize edilir. Tüm bir rotasyonun hasarı için hedef olarak takımın rotasyonunu kullan.",
+    "addHit": "Vuruş ekle",
+    "bonusFor": "Yalnızca bu vuruş için bonus özellikler",
+    "bonusStats_one": "{{count}} bonus özellik",
+    "bonusStats_other": "{{count}} bonus özellik",
+    "changeHit": "Vuruşu değiştir",
+    "copied": "Kopyalandı",
+    "copy": "Paylaşmak veya içe aktarmak için metin olarak kopyala",
+    "copyName": "{{name}} (kopya)",
+    "delete": "Sil",
+    "deleted": "“{{name}}” silindi",
+    "dmg": "Hasar",
+    "edit": "Hedefi düzenle",
+    "gone": "Bu karakterin vuruşu değil",
+    "hitRemoved": "Vuruş kaldırıldı",
+    "hitsTitle": "Vuruşlar",
+    "hits_one": "{{count}} vuruş",
+    "hits_other": "{{count}} vuruş",
+    "import": "İçe aktar",
+    "infusion": "Element tesiri",
+    "moveDown": "Aşağı taşı",
+    "moveUp": "Yukarı taşı",
+    "name": "Ad",
+    "new": "Yeni hedef",
+    "noHits": "Henüz vuruş yok",
+    "notCopied": "Panoya kopyalanamadı",
+    "note": "Not",
+    "pastedHere": "Bu bir hedefin metnine benziyor: bunu kapat, sonra İçe aktar’ı kullan.",
+    "reaction": "Tepkime",
+    "removeHit": "Bu vuruşu kaldır",
+    "times": "Kez",
+    "total": "Toplam"
+  },
+  "deleteAsk": {
+    "detail_one": "Planlarıyla birlikte, bulunduğu takımdan ayrılır. Silahı ve yadigarları envanterinde kalır.",
+    "detail_other": "Planlarıyla birlikte, bulunduğu {{count}} takımdan ayrılır. Silahı ve yadigarları envanterinde kalır.",
+    "done": "{{name}} silindi",
+    "title": "{{name}} silinsin mi?"
+  },
+  "gearTitle": "Ekipman",
+  "statsTitle": "Özellikler",
+  "talents": {
+    "title": "Yetenekler"
+  },
+  "toolbar": {
+    "search": "Karakter ara"
+  },
+  "unequipArtifacts": "Yadigarları çıkar",
+  "unequipArtifactsDone_one": "{{count}} yadigar çıkarıldı",
+  "unequipArtifactsDone_other": "{{count}} yadigar çıkarıldı",
+  "unequipArtifactsTip": "Bu karakterin taktığı tüm yadigarları envantere taşı; ör. başka bir takımı donatırken. Silah kalır: bir karakter her zaman bir silah taşır.",
+  "bonusStats": {
+    "info": "Yemek veya bir Sarmal lütfu gibi oyun verilerinde bulunmayan güçlendirmeler için: değerleri <2>Genshin Impact Wiki</2>’de bulunur. Bu karakterin sayfalarında ve Takım optimizasyonunda sayılırlar."
+  }
+}

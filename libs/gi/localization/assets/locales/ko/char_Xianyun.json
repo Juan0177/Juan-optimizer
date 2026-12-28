@@ -1,7 +1,21 @@
 {
-  "a4Cond": "대나무별이 선력 추진 보유 시",
+  "a4Cond": "대나무별이 선력 추진 스택 보유",
   "c4Heal": "오묘한 기장쌀 요리 치유",
-  "wave_critDMG_": "한운 충격파의 치명타 피해",
+  "wave_critDMG_": "한운 충격파 치명타 피해",
   "a1Cond": "바람깃",
-  "c6Cond": "하늘다리 발동"
+  "c6Cond": "하늘다리 사용 횟수",
+  "enlightened": {
+    "c2OtherAtk": "다른 각성 파티원의 공격력",
+    "c6DefRed": "한운 충격파에 명중된 적",
+    "grandAccordRes": "대나무별 타격(필드 위 파티원의 원소)",
+    "ele": {
+      "anemo": "<anemo>바람 원소</anemo>",
+      "geo": "<geo>바위 원소</geo>",
+      "electro": "<electro>번개 원소</electro>",
+      "hydro": "<hydro>물 원소</hydro>",
+      "pyro": "<pyro>불 원소</pyro>",
+      "cryo": "<cryo>얼음 원소</cryo>",
+      "dendro": "<dendro>풀 원소</dendro>"
+    }
+  }
 }

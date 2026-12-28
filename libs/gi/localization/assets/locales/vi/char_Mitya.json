@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(mỗi Tín Hiệu Biến Đổi)",
+  "gradientAll": "Sát thương Bùng Nổ Biến Đổi (Quá Tải, mọi tín hiệu)",
+  "steadyDetonateAll": "Sát thương kích nổ Lõi Ổn Định (mọi tín hiệu)",
+  "coreCond": "Lõi Dò Tìm đang trên sân",
+  "steady": "Ổn Định",
+  "overloaded": "Quá Tải",
+  "beaconsCond": "Số Tín Hiệu Biến Đổi Mitya đang có",
+  "a4Cond": "Số Tín Hiệu Biến Đổi đã tạo (15s gần nhất)",
+  "c4Dmg": "Sát thương Tinh-Siêu Dẫn của Lõi Dò Tìm (mỗi 5 Tín Hiệu Biến Đổi tiêu hao)"
+}

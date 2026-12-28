@@ -338,7 +338,7 @@ export const kit = defineKit({
       value: s.stacks,
       max: 4,
       about:
-        'In Pers Time, from his Burst, each Normal Attack adds 1 (2 while Stalking), 4 at most; Shattering Pressure spends it: his Skill’s follow-up, or at 4 his next Normal Attack.',
+        'In Pers Time, from his Skill, each Normal Attack adds 1 (2 while Stalking), 4 at most; Shattering Pressure spends it: his Skill’s follow-up, or at 4 his next Normal Attack.',
     },
   ],
   simOnlyBuffs: rotationBuffsOf('Freminet', {

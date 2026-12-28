@@ -1,0 +1,12 @@
+{
+  "biteDmg": "Daño de escualomordisco",
+  "bite_dmgInc": "Aumento de daño de escualomordisco",
+  "wave1": "Daño con 1 de energía mareal",
+  "wave2": "Daño con 2 de energía mareal",
+  "surgingDmg": "Daño de escualomordisco tsunámico",
+  "surging_dmgInc": "Aumento de daño de escualomordisco tsunámico",
+  "surging_critRate_": "Prob. CRIT de escualomordisco tsunámico",
+  "surging_critDMG_": "Daño CRIT de escualomordisco tsunámico",
+  "a4Cond": "Hazañas de la cabalgaolas",
+  "c1FirstSurgingDmg": "Daño del primer escualomordisco tsunámico"
+}

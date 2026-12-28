@@ -1,7 +1,14 @@
 {
   "blossomCD": "찰나의 꽃 재사용 대기시간",
-  "blossomDmg_": "찰나의 꽃 피해량 증가",
-  "isotomaOnField": "태양꽃이 필드에 존재시",
-  "enerPerBlossom": "찰나의 꽃이 피어날때 원소에너지 회복양",
-  "c2Stacks": "소모한 생멸 카운트"
+  "blossomDmg_": "찰나의 꽃 피해 보너스",
+  "isotomaOnField": "태양꽃이 필드 위에 있음",
+  "enerPerBlossom": "찰나의 꽃당 원소 에너지 회복량",
+  "c2Stacks": "소모한 생멸 카운트 스택",
+  "transBlossom_dmgInc": "찰나의 꽃 추가 피해 증가",
+  "a1LockCond": "은백꽃이 필드 위에 있음",
+  "createSolar": "태양꽃 생성 후",
+  "createSilver": "은백꽃 생성 후",
+  "c4JumpCond": "주변의 필드 위 파티원이 은백꽃 근처에서 점프한 후",
+  "fatalBlossom_dmgInc": "생멸의 꽃 추가 피해 증가",
+  "c6Cond": "원소폭발로 은백꽃을 파괴한 후"
 }

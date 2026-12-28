@@ -4,28 +4,48 @@
     "patreon": "Patreon",
     "discord": "Discord"
   },
-  "link": {
-    "download": "Link para Download",
-    "discord": "Convite para Discord"
-  },
-  "unselect": "Remover Seleção",
+  "unselect": "Desmarcar",
   "inventory": "Inventário",
-  "ascending": "Ascendente",
-  "descending": "Descendente",
-  "sortBy": "Classificar por: ",
+  "ascending": "Crescente",
+  "descending": "Decrescente",
+  "sortBy": "Ordenar por: ",
   "loading": "Carregando...",
+  "edit": "Editar",
   "error": "Erro",
-  "reset": "Resetar",
+  "reset": "Redefinir",
   "info": "Informações",
   "close": "Fechar",
   "delete": "Excluir",
-  "locked": "Bloqueado",
-  "unlocked": "Desbloqueado",
-  "excluded": "Excluído",
+  "clear": "Limpar",
+  "locked": "Trancado",
+  "unlocked": "Destrancado",
+  "excluded": "Ignorado",
   "included": "Incluído",
-  "selectlevel": "Selecionar Nível",
+  "selectlevel": "Selecionar nível",
   "gender": {
     "F": "Feminino",
     "M": "Masculino"
+  },
+  "storage": {
+    "title": "Uso do armazenamento",
+    "info": "O armazenamento local é limitado a 5 MB no total, compartilhados por todos os apps deste site. Cada banco de dados salvo ocupa algum espaço, e o banco de dados ativo ocupa um espaço adicional.\n\nPerto do limite, os dados podem não ser salvos ou ser apagados sem aviso.",
+    "infoIndexedDb": "Salvo no banco de dados deste navegador",
+    "warning": "Você está perto do limite do armazenamento local: os dados podem não ser salvos ou ser apagados sem aviso.",
+    "category": "Categoria",
+    "size": "Espaço usado",
+    "activeGo": "Banco de dados ativo",
+    "goDb1": "Banco de dados 1",
+    "goDb2": "Banco de dados 2",
+    "goDb3": "Banco de dados 3",
+    "goDb4": "Banco de dados 4",
+    "notSaved": "Mudanças ainda não salvas: tentando de novo"
+  },
+  "autocomplete": {
+    "open": "Abrir",
+    "none": "Sem opções"
+  },
+  "link": {
+    "download": "Link para Download",
+    "discord": "Convite para Discord"
   }
 }

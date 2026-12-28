@@ -130,7 +130,7 @@ const sheet: TalentSheet = {
           value: dm.skill.duration,
           unit: 's',
         },
-        seconds(ct.chg('skill.skillParams.5'), enigmaInterval),
+        seconds(ct.chg('skill.skillParams.4'), enigmaInterval),
         seconds(ct.ch('lotusCd'), lotusTriggerCd),
         seconds(ct.ch('pavilionCd'), pavilionTriggerCd),
         {
@@ -154,7 +154,7 @@ const sheet: TalentSheet = {
             { node: cleansing_skill_dmgIncDisp },
             { node: cleansing_burst_dmgIncDisp },
             {
-              text: ct.chg('skill.skillParams.4'),
+              text: ct.ch('cleansingAtk'),
               value: (data: UIData) => data.get(cleansingAtk).value,
               fixed: 0,
             },
@@ -164,7 +164,7 @@ const sheet: TalentSheet = {
         },
       },
     }),
-    { text: ct.ch('cleansingReceivers') },
+    { fields: [{ text: ct.ch('cleansingReceivers') }] },
   ]),
 
   burst: ct.talentTem('burst', [
@@ -211,7 +211,7 @@ const sheet: TalentSheet = {
           text: ct.ch('a1Stacks'),
           value: (data: UIData) => data.get(a1Stacks).value,
         },
-        seconds(ct.chg('skill.skillParams.5'), enigmaInterval),
+        seconds(ct.chg('skill.skillParams.4'), enigmaInterval),
         seconds(ct.chg('burst.skillParams.4'), zitherInterval),
         seconds(ct.ch('lotusCd'), lotusTriggerCd),
         seconds(ct.ch('pavilionCd'), pavilionTriggerCd),
@@ -241,7 +241,7 @@ const sheet: TalentSheet = {
   passive3: ct.talentTem('passive3'),
   lockedPassive: enlightenedTalent(ct, key, 'both', en, [
     ct.fieldsTem('lockedPassive', {
-      canShow: en.isEnlightened,
+      canShow: en.accord,
       fields: [
         { text: st('enlightened.accord') },
         { text: ct.ch('accordCleansing') },
@@ -256,7 +256,7 @@ const sheet: TalentSheet = {
     ct.fieldsTem('constellation1', {
       fields: [
         {
-          text: ct.chg('skill.skillParams.4'),
+          text: ct.ch('cleansingAtk'),
           value: (data: UIData) => data.get(cleansingAtk).value,
           fixed: 0,
         },

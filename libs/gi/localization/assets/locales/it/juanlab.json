@@ -141,6 +141,53 @@
     "entries": [
       {
         "date": "2026-12-28",
+        "title": "Aggiornamento a Stellar Optimizer 1.133.0",
+        "summary": "Arrivano i kit della beta 3 della 7.4, importazioni e salvataggi più sicuri e la traduzione italiana di Stellar per tutto il sito, con i termini ufficiali del gioco.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "Il sito è tradotto in **14 lingue** con i termini del gioco, turco compreso: Ottimizza squadra, KQM Theorycrafting, rotazioni, Energia, immagini da condividere e Impostazioni. La lingua si sceglie in **Impostazioni**.",
+              "Nomi degli attacchi, messaggi del simulatore e report dei colpi esportati sono nella lingua del sito."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Beta 7.4 (beta 3)**: i personaggi Illuminati e le nuove lance hanno i valori e le regole della nuova beta (Zhongli, Xiao, Ganyu, Keqing, Hu Tao, Shenhe, Pingmo, Qingping), con le descrizioni aggiornate.",
+              "Le squadre importate e i file caricati vengono letti in modo più rigoroso: quello che non c'entra resta fuori.",
+              "Lo scanner degli screenshot dice quali immagini non è riuscito a leggere.",
+              "Usare una rotazione da **Cerca rotazioni** o dagli **Scenari dei Tripudi** non blocca più la pagina, anche mentre la ricerca è ancora in corso.",
+              "Sul telefono i pulsanti lunghi e le rotazioni per costellazione non vengono più tagliati."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Le build che arrivano esattamente a un minimo, come la Ricarica di energia, non vengono più scartate.",
+              "Caricare un file o importare una squadra non confonde più oggetti, squadre o build salvati in un altro database.",
+              "Quello che cambi subito prima di chiudere la scheda viene salvato, e una voce danneggiata non rovina più le altre.",
+              "Le modifiche di un'altra scheda non ricaricano più la pagina mentre è in corso una ricerca.",
+              "Copiare, scaricare o cambiare database avvisa quando non riesce.",
+              "Tempi di recupero e durate nelle pagine dei talenti non sono più arrotondati al secondo.",
+              "Eliminare una squadra dalla sua pagina non finisce più in un errore: si torna alle squadre, con Annulla.",
+              "Una ricerca di **Ottimizza squadra** partita subito dopo aver cambiato la rotazione rispetta sempre i minimi automatici di Ricarica di energia.",
+              "**Classifica automatica** dopo l'ottimizzazione classifica anche l'equipaggiamento quando usi una rotazione con le sue build da Cerca rotazioni o dagli Scenari dei Tripudi."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Niente conteggio delle visite e degli errori di Stellar: dal nostro sito non parte niente verso Stellar Optimizer e in Impostazioni non c'è l'interruttore **Conta le mie visite**. I crash report e il feedback continuano ad arrivare a JuanLab.",
+              "L'italiano ora è quello della traduzione di Stellar, con i termini ufficiali del gioco (circa 2.860 testi cambiano formulazione, ad esempio **Trapasso ululante** al posto di Lapide del lupo); restano i nostri testi per le funzioni solo di Juan-optimizer (circa 1.100), il nome Juan-optimizer e i numeri con la virgola. Anche i messaggi del simulatore usano le 610 frasi tradotte di Stellar.",
+              "Numeri, date e orari restano nel formato italiano (virgola per i decimali), anche nell'avanzamento dell'ottimizzazione.",
+              "Nelle altre lingue il nome del sito resta Juan-optimizer (titolo, avviso di HoYoverse, nuova versione, galleria Enka)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-28",
         "title": "Aggiornamento a Stellar Optimizer 1.130.0",
         "summary": "Ottimizza squadra sceglie armi, set e manufatti di tutti insieme, Cerca rotazioni è accanto a Scrivi rotazione e arrivano i due nuovi boss del Regno oscuro della beta 7.4.",
         "sections": [

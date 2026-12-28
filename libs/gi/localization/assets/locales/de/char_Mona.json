@@ -1,3 +1,10 @@
 {
-  "uponSprint": "Nach Nutzung von Irreführende Strömung"
+  "omen": "Gegner vom Omen betroffen",
+  "hitOp": {
+    "affectedByOmen": "Nach dem Treffen eines vom Omen betroffenen Gegners"
+  },
+  "frozenDuration": "Dauer von <shattered>Gefroren</shattered>",
+  "uponSprint": "Nach dem Anwenden von „Irreführende Strömung“",
+  "lockStacksCond": "Stapelungen <strong>Merkurs himmlischer Glanz</strong>",
+  "ca_mult_": "SCH-Multiplikator heftiger Schläge"
 }

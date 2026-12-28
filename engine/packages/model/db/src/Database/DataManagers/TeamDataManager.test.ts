@@ -5,7 +5,7 @@ import {
 } from '@genshin-optimizer/common/database'
 import { ArtCharDatabase } from '../ArtCharDatabase'
 import { initCharTC } from './BuildTcDataManager'
-import { defLoadoutExportSetting, type LoadoutDatum } from './Team'
+import { defLoadoutExportSetting, type LoadoutDatum, type Team } from './Team'
 import { defaultTeamOptKqm, initTeamOpt } from './TeamOpt'
 
 describe('export and import test', () => {
@@ -529,6 +529,30 @@ describe('the attacks of a member who left the team', () => {
     database.teams.set(teamId, { name: 'Renamed' })
     expect(database.teams.get(teamId)!.teamOpt).toBe(before)
   })
+
+  it.each(['set', 'initializeSettings'] as const)(
+    'keeps what a change (%s) left as it was the same objects',
+    (how) => {
+      const { storage, database, teamId } = setup()
+      const before = database.teams.get(teamId)!
+      const change = (team: Team) => {
+        const teamOpt = structuredClone(team.teamOpt!)
+        teamOpt.attacks.Bennett![0].hits = 3
+        team.teamOpt = teamOpt
+      }
+      database.teams[how](teamId, change)
+      const after = database.teams.get(teamId)!
+      expect(after.teamOpt!.attacks.Bennett![0].hits).toBe(3)
+      expect(before.teamOpt!.attacks.Bennett![0].hits).toBe(1)
+      expect(after.teamOpt!.attacks.Xiangling).toBe(
+        before.teamOpt!.attacks.Xiangling
+      )
+      expect(after.teamOpt!.kqm).toBe(before.teamOpt!.kqm)
+      expect(after.loadoutData).toBe(before.loadoutData)
+      expect(after.enemyOverride).toBe(before.enemyOverride)
+      expect(new ArtCharDatabase(1, storage).teams.get(teamId)).toEqual(after)
+    }
+  )
 })
 
 describe('members moved to other places', () => {

@@ -15,13 +15,20 @@ import {
 import { cond } from '../../sheetUtil'
 import { dataObjForWeaponSheet, wielderFrom } from '../dataUtil'
 
-// 7.4 beta polearm (13519); key and name are provisional. Its HP% is the data's refinementBonus.
+// 7.4 beta polearm (13519, Goldbound Pact). Its HP% is the data's refinementBonus.
 export const key = 'GeoContract' satisfies WeaponKey
 
-const dmgPer1000Hp_arr = [-1, 0.007, 0.00875, 0.0105, 0.01225, 0.014]
-const maxDmg_arr = [-1, 0.28, 0.35, 0.42, 0.49, 0.56]
+const dmgPer1000Hp_arr = [-1, 0.007, 0.009, 0.011, 0.013, 0.015]
+const maxDmg_arr = [-1, 0.28, 0.36, 0.44, 0.52, 0.6]
+const energy_arr = [-1, 14, 15, 16, 17, 18]
 const liyueBonus = 0.5
 export const duration = 20
+export const energyCd = 18
+export const energy = equal(
+  wielderFrom('liyue'),
+  1,
+  subscript(input.weapon.refinement, energy_arr)
+)
 
 export const [condContractPath, condContract] = cond(key, 'contract')
 // (the wielder from Liyue: the bonus, its cap included, is 50% higher)

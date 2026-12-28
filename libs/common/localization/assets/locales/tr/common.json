@@ -1,0 +1,47 @@
+{
+  "social": {
+    "paypal": "PayPal",
+    "patreon": "Patreon",
+    "discord": "Discord"
+  },
+  "unselect": "Seçimi kaldır",
+  "inventory": "Envanter",
+  "ascending": "Artan",
+  "descending": "Azalan",
+  "sortBy": "Sırala:",
+  "loading": "Yükleniyor...",
+  "edit": "Düzenle",
+  "error": "Hata",
+  "reset": "Sıfırla",
+  "info": "Bilgi",
+  "close": "Kapat",
+  "delete": "Sil",
+  "clear": "Temizle",
+  "locked": "Kilitli",
+  "unlocked": "Kilitsiz",
+  "excluded": "Hariç",
+  "included": "Dahil",
+  "selectlevel": "Seviye seç",
+  "gender": {
+    "F": "Kadın",
+    "M": "Erkek"
+  },
+  "storage": {
+    "title": "Depolama kullanımı",
+    "info": "Yerel depolama toplam 5 MB ile sınırlıdır ve bu sitedeki tüm uygulamalar arasında paylaşılır. Saklanan her veritabanı bir miktar yer kaplar, şu anda etkin olan veritabanı ise ek yer kaplar.\n\nDepolama sınırına yaklaşıyorsan veriler uyarı olmadan kaydedilemeyebilir veya silinebilir.",
+    "infoIndexedDb": "Bu tarayıcının veritabanında kayıtlı",
+    "warning": "Yerel depolama sınırına yaklaştın; veriler uyarı olmadan kaydedilemeyebilir veya silinebilir.",
+    "category": "Kategori",
+    "size": "Kullanılan alan",
+    "activeGo": "Etkin veritabanı",
+    "goDb1": "Veritabanı 1",
+    "goDb2": "Veritabanı 2",
+    "goDb3": "Veritabanı 3",
+    "goDb4": "Veritabanı 4",
+    "notSaved": "Değişiklikler henüz kaydedilmedi: yeniden deneniyor"
+  },
+  "autocomplete": {
+    "open": "Aç",
+    "none": "Seçenek yok"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "loadoutSettings": {
+    "theorycraftBtn": "Bu dizilimle theorycraft yap"
+  },
+  "mTargetEditor": {
+    "noReaction": "Tepkime yok"
+  },
+  "mTargetImport": {
+    "label": "JSON verisi",
+    "import": "İçe aktar",
+    "about": "Birinin paylaştığı bir hedefin veya bir KQM rehberindeki hedefin metnini yapıştır.",
+    "heading": "Hedef içe aktar",
+    "importTeam": "Takım olarak içe aktar",
+    "isTeam": "Bu bir takım, hedef değil.",
+    "notTarget": "Bu bir hedefin metni değil."
+  },
+  "showFormulas": {
+    "title": "Formüller ve hesaplamalar"
+  }
+}

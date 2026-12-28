@@ -1,33 +1,168 @@
 {
-  "dmg": "Schaden",
-  "lessPercentHP": "< {{percent}}% HP",
+  "dmg": "SCH",
+  "otherDmg": {
+    "stellarconduct": "Stellar-Supraleiter-SCH",
+    "stellarswirl": "Stellar-Verwirbelung-SCH"
+  },
+  "hits_one": "{{count}} Treffer",
+  "hits_other": "{{count}} Treffer",
+  "lessPercentHP": "Weniger als {{percent}}% LP",
+  "lessEqPercentHP": "Höchstens {{percent}}% LP",
+  "greaterPercentHP": "Mehr als {{percent}}% LP",
+  "greaterEqPercentHP": "Mindestens {{percent}}% LP",
+  "percentCurrentHP": "% der aktuellen LP",
+  "percentMaxHP": "% der max. LP",
+  "lessPercentEnergy": "Weniger als {{percent}}% Energie",
+  "enemyLessPercentHP": "Gegner unter {{percent}}% LP",
+  "enemyLessEqPercentHP": "Gegner bei höchstens {{percent}}% LP",
+  "enemyGreaterPercentHP": "Gegner über {{percent}}% LP",
+  "enemyGreaterEqPercentHP": "Gegner bei mindestens {{percent}}% LP",
+  "stack_one": "{{count}} Stapelung",
+  "stack_other": "{{count}} Stapelungen",
+  "seconds_one": "{{count}} Sekunde",
+  "seconds_other": "{{count}} Sekunden",
+  "uses_one": "{{count}} Einsatz",
+  "uses_other": "{{count}} Einsätze",
+  "opponents_one": "{{count}} Gegner",
+  "opponents_other": "{{count}} Gegner",
+  "members_one": "{{count}} Mitglied",
+  "members_other": "{{count}} Mitglieder",
+  "times_one": "{{count}}-mal",
+  "times_other": "{{count}}-mal",
+  "points_one": "{{count}} Punkt",
+  "points_other": "{{count}} Punkte",
+  "greaterEqPoints": ">= {{count}} Punkte",
+  "level": "Stufe {{count}}",
+  "afterDefeatEnemy": "Nach dem Besiegen eines Gegners",
   "hitOp": {
-    "normal": "Treffer gegen Gegner bei normalen Schlägen",
-    "charged": "Treffer gegen Gegner bei heftigen Schlägen",
-    "plunging": "Treffer gegen Gegnern aus dem Fall",
-    "skill": "Treffer gegen Gegner durch Elementarfähigkeit",
-    "burst": "Treffer gegen Gegner durch Elementarfähigkeit",
-    "geo": "Nach verursachen von <geo>Geo-SCH</geo>",
-    "anemo": "Nach verursachen von <anemo>Anemo-SCH</anemo>",
-    "hydro": "Nach verursachen von <hydro>Hydro-SCH</hydro>",
-    "cryo": "Nach verursachen von <cryo>Kryo-SCH</cryo>",
-    "pyro": "Nach verursachen von <pyro>Pyro-SCH</pyro>",
-    "electro": "Nach verursachen von <electro>Elektro-SCH</electro>"
+    "none": "Nach einem Treffer bei einem Gegner",
+    "normal": "Nach einem Treffer mit einem Standardangriff",
+    "charged": "Nach einem Treffer mit einem heftigen Schlag",
+    "normalOrCharged": "Nach einem Treffer mit Standardangriff/heftigem Schlag",
+    "plunging": "Nach einem Treffer mit einem Angriff aus dem Fall",
+    "normalChargedOrPlunging": "Nach einem Treffer mit Standardangriff/heftigem Schlag/Angriff aus dem Fall",
+    "normalChargedSkillBurst": "Nach einem Treffer mit Standardangriff/heftigem Schlag oder Elementar-/Spezialfähigkeit",
+    "normalEle": "Nach Elementarschaden durch einen Standardangriff",
+    "skill": "Nach einem Treffer mit der Elementarfähigkeit",
+    "burst": "Nach einem Treffer mit der Spezialfähigkeit",
+    "skillOrBurst": "Nach einem Treffer mit Elementar-/Spezialfähigkeit",
+    "ele": "Nach dem Verursachen von Elementarschaden",
+    "geo": "Nach dem Verursachen von <geo>Geo-SCH</geo>",
+    "anemo": "Nach dem Verursachen von <anemo>Anemo-SCH</anemo>",
+    "hydro": "Nach dem Verursachen von <hydro>Hydro-SCH</hydro>",
+    "cryo": "Nach dem Verursachen von <cryo>Kryo-SCH</cryo>",
+    "pyro": "Nach dem Verursachen von <pyro>Pyro-SCH</pyro>",
+    "electro": "Nach dem Verursachen von <electro>Elektro-SCH</electro>",
+    "dendro": "Nach dem Verursachen von <hydro>Hydro-SCH</hydro> oder <dendro>Dendro-SCH</dendro>",
+    "lunarbloom": "Nach dem Verursachen von <lunarbloom>Mondspross-SCH</lunarbloom>",
+    "crit": "Nach einem kritischen Treffer",
+    "weakSpot": "Nach einem gezielten Schuss auf eine Schwachstelle",
+    "self": "Nach einem Treffer durch einen Gegner",
+    "offField": "Nach einem Treffer bei einem Gegner, während inaktiv"
   },
-  "eleAbsor": "Elementarumwandlung",
-  "absorDot": "Fortlaufender Umwandlungs-Schaden",
+  "teamHitOp": {
+    "geo": "Nachdem Teammitglieder in der Nähe <geo>Geo-SCH</geo> verursacht haben",
+    "electroReaction": "Nachdem Teammitglieder in der Nähe eine <electro>Elektro-Reaktion</electro> ausgelöst haben"
+  },
   "afterUse": {
-    "skill": "Nach Anwendung von Elementarfähigkeiten",
-    "burst": "Nach Anwendung von Spezialfähigkeiten"
+    "skill": "Nach dem Anwenden der Elementarfähigkeit",
+    "burst": "Nach dem Anwenden der Spezialfähigkeit",
+    "skillOrBurst": "Nach dem Anwenden von Elementar- oder Spezialfähigkeit",
+    "skillPress": "Nach dem Anwenden der Elementarfähigkeit (Drücken)",
+    "skillHold": "Nach dem Anwenden der Elementarfähigkeit (Gedrückt halten)",
+    "sprint": "Nach dem Rennen oder einem besonderen Sprint"
   },
-  "afterSprint": "Nach dem Sprinten",
+  "otherTeamAfterUse": {
+    "skill": "Nachdem andere Teammitglieder in der Nähe ihre Elementarfähigkeit angewendet haben"
+  },
+  "reactionOp": {
+    "overload": "Nach dem Auslösen von <overloaded>Überladen</overloaded>"
+  },
+  "afterSprint": "Nach dem Rennen",
+  "afterReaction": "Nach dem Auslösen einer Elementarreaktion",
+  "skillCDRed": "Abklingzeitverk. Elementarfähigkeit",
+  "burstCDRed": "Abklingzeitverk. Spezialfähigkeit",
+  "triggerCD": "Abklingzeit zum Auslösen",
+  "eleAbsor": "Elementarumwandlung",
+  "absorDot": "Fortlaufender Umwandlungs-SCH",
+  "enerRegenPerHit": "Energie pro Treffer",
+  "interval": "Intervall",
+  "incInterRes": "Erhöhter Unterbrechungs-WDS",
+  "immuneToElectroCharged": "Immun gegen <electrocharged>Unter Strom</electrocharged>",
+  "charges": "Ladungen",
+  "cooldown": "Abklingzeit",
+  "addlCharge": "Zusätzliche Fähigkeitsladung",
+  "addlCharges": "Zusätzliche Fähigkeitsladungen",
+  "charOnField": "Figur ist auf dem Feld",
+  "timeOnField": "Zeit auf dem Feld",
+  "activeChar": "Aktive Figur",
+  "charOffField": "Figur ist inaktiv",
+  "activeCharField": "Figur ist im Feld der Fähigkeit",
+  "opponentsField": "Gegner ist im Feld der Fähigkeit",
+  "numOpponentsField": "Zahl der Gegner im Feld der Fähigkeit",
+  "takeDmg": "Nach erlittenem Schaden",
+  "infusion": {
+    "pyro": "Verleiht Pyro",
+    "cryo": "Verleiht Kryo",
+    "anemo": "Verleiht Anemo",
+    "hydro": "Verleiht Hydro",
+    "electro": "Verleiht Elektro",
+    "dendro": "Verleiht Dendro",
+    "geo": "Verleiht Geo"
+  },
+  "effectDuration": {
+    "pyro": "Dauer des Pyro-Effekts",
+    "cryo": "Dauer des Kryo-Effekts",
+    "anemo": "Dauer des Anemo-Effekts",
+    "hydro": "Dauer des Hydro-Effekts",
+    "electro": "Dauer des Elektro-Effekts",
+    "dendro": "Dauer des Dendro-Effekts",
+    "geo": "Dauer des Geo-Effekts"
+  },
+  "durationInc": "Verlängerung der Dauer",
+  "aoeInc": "Größerer Wirkungsbereich",
+  "attackAoeInc": "Größerer Angriffsbereich",
+  "base": "Basis",
+  "conditional": "Bedingt",
+  "stacks": "Stapelungen",
+  "teamBuff": "Teambuff",
+  "maxStacks": "Max. Stapelungen",
+  "protectedByShield": "Durch einen Schild geschützt",
+  "protectedByShieldCrystalOrLunar": "Durch einen Kristallisationsschild geschützt oder Mondkäfige durch Mond-Kristallisation in der Nähe",
+  "notProtectedByShield": "Ohne Schutz durch einen Schild",
+  "creatingShield": "Nach dem Erschaffen eines Schilds",
+  "staminaDec_": "Weniger Ausdauerverbrauch",
+  "dmgAbsorption": {
+    "pyro": "Schildstärke gegen Pyro",
+    "cryo": "Schildstärke gegen Kryo",
+    "anemo": "Schildstärke gegen Anemo",
+    "hydro": "Schildstärke gegen Hydro",
+    "electro": "Schildstärke gegen Elektro",
+    "dendro": "Schildstärke gegen Dendro",
+    "geo": "Schildstärke gegen Geo",
+    "none": "Schildstärke",
+    "increase": "Erhöhung der Schildstärke",
+    "max": {
+      "none": "Max. Schildstärke",
+      "pyro": "Max. Schildstärke gegen Pyro",
+      "dendro": "Max. Schildstärke gegen Dendro"
+    }
+  },
   "1set": "1er-Set",
   "2set": "2er-Set",
   "4set": "4er-Set",
+  "activationStam": "Ausdauerverbrauch beim Aktivieren",
+  "stamDrain": "Laufender Ausdauerverbrauch",
+  "stamRestored": "Wiederhergestellte Ausdauer",
   "talents": {
+    "auto": "Standardangriff",
+    "skill": "Fähigkeit",
+    "burst": "Burst",
+    "passive": "Passive",
     "passive1": "A1",
     "passive2": "A4",
     "passive3": "Passive",
+    "lockedPassive": "Gesperrte Passive",
     "sprint": "Rennen",
     "constellation1": "C1",
     "constellation2": "C2",
@@ -36,11 +171,152 @@
     "constellation5": "C5",
     "constellation6": "C6"
   },
-  "energy": "Energie",
-  "interval": "Intervall",
+  "talentEnhance": {
+    "auto": "Standardangriff verstärkt",
+    "skill": "Fähigkeit verstärkt",
+    "burst": "Burst verstärkt",
+    "passive1": "Aufstiegstalent 1 verstärkt",
+    "passive2": "Aufstiegstalent 4 verstärkt",
+    "constellation": {
+      "1": "Sternbild 1 verstärkt",
+      "2": "Sternbild 2 verstärkt",
+      "3": "Sternbild 3 verstärkt",
+      "4": "Sternbild 4 verstärkt",
+      "5": "Sternbild 5 verstärkt",
+      "6": "Sternbild 6 verstärkt"
+    }
+  },
+  "swirlReaction": {
+    "hydro": "Nach dem Auslösen einer <hydro>Hydro</hydro>-Verwirbelung",
+    "pyro": "Nach dem Auslösen einer <pyro>Pyro</pyro>-Verwirbelung",
+    "electro": "Nach dem Auslösen einer <electro>Elektro</electro>-Verwirbelung",
+    "cryo": "Nach dem Auslösen einer <cryo>Kryo</cryo>-Verwirbelung",
+    "base": "Nach dem Auslösen einer <anemo>Verwirbelung</anemo>"
+  },
+  "elementalReaction": {
+    "name": "Elementarreaktionen",
+    "hydro": "Nach dem Auslösen einer <hydro>Hydro</hydro>-Elementarreaktion",
+    "electro": "Nach dem Auslösen einer <electro>Elektro</electro>-Elementarreaktion",
+    "cryo": "Nach dem Auslösen einer <cryo>Kryo</cryo>-Elementarreaktion",
+    "pyro": "Nach dem Auslösen einer <pyro>Pyro</pyro>-Elementarreaktion",
+    "dendro": "Nach dem Auslösen einer <dendro>Dendro</dendro>-Elementarreaktion",
+    "anemo": "Nach dem Auslösen einer <anemo>Anemo</anemo>-Elementarreaktion",
+    "geo": "Nach dem Auslösen einer <geo>Geo</geo>-Elementarreaktion",
+    "shatter": "Nach dem Auslösen von <shattered>Eisbrecher</shattered>",
+    "cryoOrHydro": "Nach dem Auslösen einer <cryo>Kryo</cryo>- oder <hydro>Hydro</hydro>-Elementarreaktion",
+    "crystallizeOrLunar": "Nach dem Auslösen von <geo>Kristallisation</geo> oder <lunarcrystallize>Mond-Kristallisation</lunarcrystallize>",
+    "moondriftTrigger": "Nach dem Auslösen von „Harmonie der Mondkäfige“",
+    "moondriftNearby": "Mondkäfig in der Nähe",
+    "lunarcharged": "Nach dem Auslösen von <lunarcharged>Mond unter Strom</lunarcharged>",
+    "superconductOrStellarconduct": "Nach dem Auslösen von <superconduct>Supraleiter</superconduct> oder <stellarconduct>Stellar-Supraleiter</stellarconduct> oder nach <stellarconduct>Stellar-Supraleiter</stellarconduct>-SCH",
+    "stellarswirl": "Nach dem Auslösen einer <stellarswirl>Stellar-Verwirbelung</stellarswirl>",
+    "stellarglimmer": "Nach dem Auslösen einer Stellarfunkeln-Reaktion",
+    "stellar": {
+      "radiance": "Effekt „Leuchten“",
+      "gainRadianceSc": "Figur erhält den Effekt <strong>Leuchten – Stellar-Supraleiter</strong>",
+      "gainRadianceSs": "Figur erhält den Effekt <strong>Leuchten – Stellar-Verwirbelung</strong>",
+      "triggerOrHit": "Figur löst eine Stellarfunkeln-Reaktion aus oder verursacht SCH damit"
+    },
+    "polestar": {
+      "inside": "Figur in einem Sternglanzfeld",
+      "oppInside": "Gegner in einem Sternglanzfeld",
+      "cond": "Vom Sternglanzfeld freigesetzte Elementarkraft",
+      "anastasyaA4": "Anastasya (A4): +1 Stapelung pro Freisetzung"
+    },
+    "team": {
+      "pyro": "Nachdem ein Teammitglied eine <pyro>Pyro</pyro>-Elementarreaktion ausgelöst hat",
+      "lunar": "Nachdem ein Teammitglied eine Mondleuchten-Reaktion ausgelöst hat",
+      "lunarbloom": "Nachdem ein Teammitglied <lunarbloom>Mondspross</lunarbloom> ausgelöst hat",
+      "overload": "Nachdem ein Teammitglied <overloaded>Überladen</overloaded> ausgelöst hat",
+      "vaporize": "Nachdem ein Teammitglied <vaporize>Verdampfen</vaporize> ausgelöst hat",
+      "melt": "Nachdem ein Teammitglied <melt>Schmelzen</melt> ausgelöst hat",
+      "stellarswirl": "Nachdem ein Teammitglied eine <stellarswirl>Stellar-Verwirbelung</stellarswirl> ausgelöst hat"
+    },
+    "nightsoul": {
+      "hydro": "Nach dem Auslösen einer <hydro>Hydro</hydro>-Elementarreaktion im Zustand Nachtseelensegen",
+      "electro": "Nach dem Auslösen einer <electro>Elektro</electro>-Elementarreaktion im Zustand Nachtseelensegen",
+      "cryo": "Nach dem Auslösen einer <cryo>Kryo</cryo>-Elementarreaktion im Zustand Nachtseelensegen",
+      "pyro": "Nach dem Auslösen einer <pyro>Pyro</pyro>-Elementarreaktion im Zustand Nachtseelensegen",
+      "dendro": "Nach dem Auslösen einer <dendro>Dendro</dendro>-Elementarreaktion im Zustand Nachtseelensegen",
+      "anemo": "Nach dem Auslösen einer <anemo>Anemo</anemo>-Elementarreaktion im Zustand Nachtseelensegen",
+      "geo": "Nach dem Auslösen einer <geo>Geo</geo>-Elementarreaktion im Zustand Nachtseelensegen"
+    }
+  },
   "bonusScaling": {
+    "skill_": "Skalierung des Bonus (Fähigkeit)",
+    "atkInc": "Skalierung der ANG-Erhöhung",
     "value": "{{value}}% "
   },
-  "hpChange": "Nach Veränderung der LP",
-  "level": "Stufe {{count}}"
+  "dmgMult": {
+    "normal": "SCH-Mult. (Standardangriff)",
+    "charged": "SCH-Mult. (heftiger Schlag)",
+    "skill": "SCH-Mult. (Fähigkeit)",
+    "burst": "SCH-Mult. (Burst)"
+  },
+  "energy": "Energie",
+  "triggerQuota": "Wirksame Stapelungen",
+  "enemyAffected": {
+    "pyroOrElectro": "Gegner ist von <pyro>Pyro</pyro> oder <electro>Elektro</electro> betroffen",
+    "hydroOrCryo": "Gegner ist von <hydro>Hydro</hydro> oder <cryo>Kryo</cryo> betroffen",
+    "hydroOrPyro": "Gegner ist von <hydro>Hydro</hydro> oder <pyro>Pyro</pyro> betroffen",
+    "hydroOrElectro": "Gegner ist von <hydro>Hydro</hydro> oder <electro>Elektro</electro> betroffen",
+    "burningOrPyro": "Gegner ist <pyro>in Flammen</pyro> oder von <pyro>Pyro</pyro> betroffen",
+    "electro": "Gegner ist von <electro>Elektro</electro> betroffen",
+    "cryo": "Gegner ist von <cryo>Kryo</cryo> betroffen",
+    "frozenOrCryo": "Gegner ist <cryo>gefroren</cryo> oder von <cryo>Kryo</cryo> betroffen",
+    "pyro": "Gegner ist von <pyro>Pyro</pyro> betroffen",
+    "superconduct": "Gegner ist von <superconduct>Supraleiter</superconduct> betroffen",
+    "superconductOrStellarconduct": "Gegner ist von <superconduct>Supraleiter</superconduct> oder <stellarconduct>Stellar-Supraleiter</stellarconduct> betroffen",
+    "burning": "Gegner im Zustand <pyro>In Flammen</pyro>",
+    "quicken": "Gegner im Zustand <spread>Urwuchs</spread>"
+  },
+  "enemyState": {
+    "burning": "Gegner im Zustand <pyro>In Flammen</pyro>"
+  },
+  "getElementalOrbParticle": "Nach dem Aufheben eines Elementarkristalls oder Elementarteilchens",
+  "hpChange": "Nach einer Änderung der LP",
+  "otherHpChange": "Nachdem sich die LP eines Teammitglieds geändert haben",
+  "afterHeal": "Nach erhaltener Heilung",
+  "afterOverflow": "Es gab überschüssige Heilung",
+  "afterPerformHeal": "Nach dem Heilen",
+  "bond": {
+    "current": "Aktueller Eid des Lebens in Prozent",
+    "changes": "Nachdem der Wert von Eid des Lebens gestiegen oder gesunken ist",
+    "increases": "Nachdem der Wert von Eid des Lebens gestiegen ist",
+    "percentOf": "% von Eid des Lebens"
+  },
+  "nightsoul": {
+    "partyBurst": "Nachdem Teammitglieder in der Nähe Nachtseelenaufbruch ausgelöst haben",
+    "blessing": "Im Zustand Nachtseelensegen",
+    "consuming": "Nach dem Verbrauchen von Nachtseelenpunkten",
+    "consumed": "Verbrauchte Nachtseelenpunkte",
+    "current": "Aktuelle Nachtseelenpunkte"
+  },
+  "hexerei": {
+    "homeworkDone": "Nach dem Abschluss von <strong>Aufgabe der Hexe</strong>",
+    "becomeHexerei": "{{val}} wird zur <strong>Hexerei</strong>-Figur",
+    "talentEnhance": "Talente werden verstärkt"
+  },
+  "revelation": {
+    "done": "Nach dem Abschluss von <strong>Weissagung der Hexe</strong>"
+  },
+  "enlightened": {
+    "questDone": "Nach dem Abschluss des Auftrags <strong>Annalen der Erleuchtung</strong>",
+    "become": {
+      "yang": "{{val}} wird zur Figur mit <strong>Erleuchtung – Xianyang</strong>",
+      "yin": "{{val}} wird zur Figur mit <strong>Erleuchtung – Dongyin</strong>",
+      "both": "{{val}} zählt sowohl als <strong>Xianyang</strong> als auch als <strong>Dongyin</strong>"
+    },
+    "talentEnhance": "Talente werden verstärkt",
+    "accord": "<strong>Einklang</strong>: Das Team hat mindestens zwei erleuchtete Figuren, darunter eine Xianyang- und eine Dongyin-Figur",
+    "noAccord": {
+      "yang": "Noch kein <strong>Einklang</strong>: Das Team braucht auch eine erleuchtete <strong>Dongyin</strong>-Figur, bei der der eigene Schalter für den Auftrag <strong>Annalen der Erleuchtung</strong> an ist",
+      "yin": "Noch kein <strong>Einklang</strong>: Das Team braucht auch eine erleuchtete <strong>Xianyang</strong>-Figur, bei der der eigene Schalter für den Auftrag <strong>Annalen der Erleuchtung</strong> an ist",
+      "both": "Noch kein <strong>Einklang</strong>: Das Team braucht noch eine erleuchtete Figur, bei der der eigene Schalter für den Auftrag <strong>Annalen der Erleuchtung</strong> an ist"
+    },
+    "grandAccordCond": "Großer Einklang",
+    "grandAccordParty": "Eine Xianyang- und eine Dongyin-Figur haben kurz nacheinander ihre Elementar- oder Spezialfähigkeit angewendet: Das Team erhält <strong>Großer Einklang</strong>",
+    "partyMembers": "Für die <strong>erleuchteten</strong> Teammitglieder"
+  },
+  "protectedByShieldCrystal": "Durch einen Kristallisationsschild geschützt"
 }

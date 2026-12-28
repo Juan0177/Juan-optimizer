@@ -1,0 +1,14 @@
+{
+  "soulCompanion": {
+    "1": "Ruh Yoldaşı 1 Vuruş Hasarı",
+    "2": "Ruh Yoldaşı 2 Vuruş Hasarı",
+    "3": "Ruh Yoldaşı 3 Vuruş Hasarı",
+    "4": "Ruh Yoldaşı 4 Vuruş Hasarı"
+  },
+  "electroSigil": "Elektrik Mührü",
+  "electroSigilAbsorbed": "Elektrik Mühürleri Kaldırılınca Yenilenen Enerji",
+  "opHitWithClawAndThunder": "<strong>Pençe ve Yıldırım</strong> düşmana isabet etti (Basma)",
+  "electroSigilPerProc": "Tetiklenme Başına Elektrik Mührü",
+  "wolf_dmgInc": "<strong>Kurt Yoldaş</strong> Ek Hasar Artışı",
+  "c6LockCond": "Elektrik Mühürleri tükettikten sonra"
+}

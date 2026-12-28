@@ -1,0 +1,11 @@
+{
+  "perBeacon": "（每枚遞變信標）",
+  "gradientAll": "遞變聚爆傷害（過載，所有信標）",
+  "steadyDetonateAll": "穩態爐心引爆傷害（所有信標）",
+  "coreCond": "偵測爐心在場",
+  "steady": "穩態",
+  "overloaded": "過載",
+  "beaconsCond": "米提亞擁有的遞變信標",
+  "a4Cond": "創造的遞變信標（最近 15 秒）",
+  "c4Dmg": "偵測爐心星超導傷害（每消耗 5 枚遞變信標）"
+}

@@ -211,6 +211,9 @@ export function RotationView({
   small?: boolean
   dim?: boolean
 }) {
+  const { t } = useTranslation('page_team')
+  const nameOf = ({ characterKey, name }: RotationWordStep) =>
+    t(`charNames_gen:${characterKey}`, name)
   const changed = useMemo(
     () => from && changedWords(steps, from),
     [steps, from]
@@ -241,7 +244,7 @@ export function RotationView({
           >
             <Box
               component="span"
-              title={compact ? step.name : undefined}
+              title={compact ? nameOf(step) : undefined}
               sx={{ display: 'inline-flex', opacity: dim ? 0.8 : undefined }}
             >
               <MemberAvatar
@@ -271,7 +274,7 @@ export function RotationView({
                     whiteSpace: 'nowrap',
                   })}
                 >
-                  {step.name}
+                  {nameOf(step)}
                 </Box>
               )}
               {step.words.map((word, k) => (

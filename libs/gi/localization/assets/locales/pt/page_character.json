@@ -1,71 +1,104 @@
 {
-  "addNew": "Adicionar Personagem",
+  "addNew": "Adicionar personagem",
   "tabs": {
-    "overview": "Visão Geral",
+    "overview": "Visão geral",
     "talent": "Talentos",
     "optimize": "Otimizar",
     "theorycraft": "Theorycraft",
-    "upopt": "Aprimorador de Artefato"
+    "upopt": "Melhorar"
   },
   "formulas": "Fórmulas",
+  "allFormulas": "Todas as fórmulas",
   "calculations": "Cálculos",
-  "selectCharacter": "Selecione um Personagem",
-  "removeCharacter": "Tem certeza de que quer excluir {{value}}? Isso excluirá todos os dados como loadouts e multi-objetivos, além de remover este personagem de qualquer time que esteja atribuído.",
-  "delete": "Excluir o personagem",
-  "teammates": "Companheiros",
+  "selectCharacter": "Selecione um personagem",
+  "removeCharacter": "Tem certeza de que quer excluir {{value}}? Isso também excluirá todos os dados, como loadouts e otimizações múltiplas, e removerá este personagem de todas as equipes em que ele está.",
+  "delete": "Excluir personagem",
+  "teammates": "Outros membros",
+  "showingNum_one": "Mostrando <1>{{count}}</1> de {{value}} personagem",
+  "showingNum_other": "Mostrando <1>{{count}}</1> de {{value}} personagens",
+  "showingNum_many": "Mostrando <1>{{count}}</1> de {{value}} personagens",
   "hitmode": {
     "hit": "Dano Não Crítico",
     "avgHit": "Dano Médio",
-    "critHit": "Dano do Crítico",
-    "global": "Seguir Global"
+    "critHit": "Dano do golpe Crítico",
+    "global": "Seguir o global"
   },
+  "noReaction": "Sem reações",
   "tabEquip": {
-    "swapWeapon": "Trocar Arma",
-    "swapArt": "Trocar Artefato",
-    "compare": "Comparar com Build atual",
-    "unequipArts": "Desequipar todos os artefatos"
+    "swapWeapon": "Trocar arma",
+    "swapArt": "Trocar artefato",
+    "compare": "Comparar com a build atual",
+    "unequipArts": "Desequipar todos os artefatos",
+    "change": "Mudar"
   },
-  "characterName": "Nome do Personagem",
-  "teammate": "Companheiro {{count}}",
-  "noReaction": "Sem Reações",
+  "characterName": "Nome do personagem",
+  "picker": {
+    "search": "Buscar por nome, nação, elemento ou arma",
+    "shortSearch": "Nome, elemento ou arma",
+    "clearSearch": "Limpar busca",
+    "element": "Elemento",
+    "nation": "Nação",
+    "allNations": "Todas as nações",
+    "release": "Versão de lançamento",
+    "newest": "Mais novos primeiro",
+    "oldest": "Mais antigos primeiro",
+    "nations": {
+      "mondstadt": "Mondstadt",
+      "liyue": "Liyue",
+      "inazuma": "Inazuma",
+      "sumeru": "Sumeru",
+      "fontaine": "Fontaine",
+      "natlan": "Natlan",
+      "snezhnaya": "Snezhnaya",
+      "khaenriah": "Khaenri’ah",
+      "nodKrai": "Nod-Krai",
+      "other": "Outra"
+    },
+    "favorite": "Favoritar {{name}}",
+    "favorites": "Favoritos",
+    "rarity": "{{count}} estrelas",
+    "clear": "Limpar filtros",
+    "added": "Já adicionado",
+    "noResults": "Nenhum personagem encontrado",
+    "reset": "Limpar busca e filtros",
+    "selectTeam": "Selecionar personagens",
+    "pickTeam": "Escolher equipe",
+    "count_one": "{{count}} personagem",
+    "count_other": "{{count}} personagens",
+    "count_many": "{{count}} personagens"
+  },
+  "teammate": "Membro {{count}}",
   "multiTarget": {
-    "title": "Configurar Multi-Objetivo",
-    "addNewTarget": "Adicionar Objetivo",
-    "addNewMTarget": "Criar Multi-Objetivo",
-    "info1": "Nota: Multi-Objetivos de Otimização já prontos podem ser encontrados no <1>Guia de Multi-Otimização da Keqing Mains</1>, porém não podemos garantir que tais configurações serão válidas.",
-    "info2": "É responsabilidade do usuário confirmar a precisão das configurações em relação ao seu próprio contexto de jogo.",
+    "title": "Configurar alvos de otimização múltipla",
+    "info1": "Nota: há alvos de otimização múltipla criados pela comunidade no <1>guia de otimização múltipla da KQM</1>; porém, não podemos garantir que essas configurações sejam válidas.",
+    "info2": "Cabe a você garantir que as configurações representem bem o seu caso de uso.",
+    "addNewTarget": "Adicionar alvo",
+    "addNewMTarget": "Criar otimização múltipla",
     "description": "Descrição",
     "duplicate": "Duplicar",
-    "target_one": "<0>{{count}}</0> Objetivo",
-    "target_other": "<0>{{count}}</0> Objetivos",
+    "target_one": "<0>{{count}}</0> alvo",
+    "target_other": "<0>{{count}}</0> alvos",
+    "target_many": "<0>{{count}}</0> alvos",
     "jsonDescWarning": "Parece que você está tentando importar uma configuração multi-obetivo. Esse não é o lugar certo para isso! Por favor retorne um menu e selecione <strong>Importar Multi-Objetivo.</strong>"
   },
   "addStats": {
-    "title": "Atributos Bônus",
-    "info": "Você pode usar esses campos para adicionar buffs/debuffs que o Stellar Optimizer não suporta diretamente, tais como efeitos de comida, cartas do Abismo ou Supercondutor. Veja a <1>Genshin Impact wiki</1> para encontrar valores exatos",
-    "label": "Novo Atributo Bônus"
+    "title": "Atributos bônus",
+    "info": "Use estes campos para adicionar buffs/debuffs que o Stellar Optimizer não suporta diretamente, como buffs de comida, cartas do Abismo ou Supercondutor. Consulte a <1>Genshin Impact Wiki</1> para ver os valores exatos.",
+    "label": "Novo atributo bônus",
+    "main": "Atributos principais",
+    "other": "Outros atributos",
+    "misc": "Atributos diversos",
+    "special": "<0>Especial:</0> "
   },
   "tabTheorycraft": {
-    "substatType": {
-      "min": "Roll mínimo de atributo",
-      "max": "Roll máximo de atributo",
-      "mid": "Roll mediano de atributo"
-    },
-    "maxTotalRolls": "A build atual pode ter um máximo de apenas <strong>{{value}}</strong> rolls.",
-    "maxRolls": "Esse atributo pode ter no máximo 30 rolls.",
-    "maxRollsMain": "Já que este também é pelo menos um dos atributos principais, esse atributo pode ter no máximo {{value}} rolls.",
     "distribute": "Distribuir",
     "compareToggle": {
       "equipped": "Comparar com o equipado",
       "tc": "Mostrar atributos teóricos"
     },
-    "resetDialog": {
-      "title": "Redefinir a configuração da build teórica?",
-      "content": "Isto limpará a sua simulação de build atual."
-    },
     "copyDialog": {
+      "title": "Copiar os dados dos artefatos e da arma equipados?",
       "copyBtn": "Copiar do equipado",
-      "title": "Copiar informação dos artefatos e arma equipados?",
       "content": "Isto substituirá a sua simulação atual com informação condizente com sua build equipada."
     },
     "kqmsDialog": {
@@ -74,32 +107,188 @@
       "content": "Isto trocará a sua <strong>configuração de atributos secundários</strong> atual por uma que siga os <5>Padrões da KQM</5>."
     },
     "gcsimDialog": {
-      "title": "Exportar p/ gcsim",
+      "title": "Exportar para gcsim",
       "content": "Importe esta build no <2>gcsim</2> copiando o código abaixo.",
-      "copied": "Configuração do gcsim foi copiada."
+      "copied": "Configuração do gcsim copiada.",
+      "copiedShort": "Copiado",
+      "copy": "Copiar"
     },
     "all": {
-      "rolls": "Todos os Secundários",
-      "max": "Todos os Máximos"
+      "rolls": "Todos os rolls",
+      "max": "Todos no máx."
     },
     "substat": {
-      "max": "Máximos"
+      "max": "Máx."
     },
-    "feasibilityAlert": "A atual distribuição de atributos secundários exige pelo menos <strong>{{minSubLines}}</strong> linhas de secundários. É necessário distribuir mais <strong>{{minOtherRolls}}</strong> secundários em outros atributos para tornar esta configuração possível.",
+    "substatType": {
+      "min": "Roll mínimo de atributo secundário",
+      "max": "Roll máximo de atributo secundário",
+      "mid": "Roll mediano de atributo secundário"
+    },
+    "maxTotalRolls": "A build atual pode ter no máximo <strong>{{value}}</strong> rolls.",
+    "maxRolls": "Este atributo secundário pode ter no máximo 30 rolls.",
+    "maxRollsMain": "Como pelo menos um atributo principal é do mesmo tipo, este atributo secundário pode ter no máximo {{value}} rolls.",
+    "feasibilityAlert": "A distribuição atual exige pelo menos <strong>{{minSubLines}}</strong> linhas de atributos secundários. É preciso colocar <strong>{{minOtherRolls}}</strong> rolls em outros atributos secundários para que esta solução seja possível.",
+    "noDistributionAlert": "Nenhuma distribuição atende aos filtros de atributos: atributos secundários mantidos",
+    "noDistributionTip": "Reduza os filtros de atributos ou distribua mais rolls",
     "optAlert": {
+      "feasibilty": "Pode haver atributos secundários de sobra, que devem ir para atributos que não aumentam o Dano para que a solução seja possível.",
       "scalesWith": "O Objetivo de Otimização atual aumenta com: ",
-      "distribute": ". O programa distribuirá apenas entre esses atributos.",
-      "feasibilty": "Podem sobrar secundários que devem ser distribuídos manualmente em atributos irrelevantes para que a configuração seja possível."
+      "distribute": ". O programa distribuirá apenas entre esses atributos."
     },
-    "noDistributionAlert": "Nenhuma distribuição atende aos filtros de atributos: subatributos mantidos",
-    "noDistributionTip": "Reduza os filtros de atributos ou distribua mais roladas"
+    "whatIf": "Uma cópia de teste de uma build: mude qualquer coisa, nada é equipado.",
+    "back": "Voltar para {{name}}",
+    "equipped": "Equipado",
+    "distTitle": "Melhor distribuição de rolls",
+    "distInfo": "Encontra a melhor forma de gastar rolls secundários extras nesta build para o alvo de otimização, dentro das restrições e de quantos rolls cada atributo comporta, e os adiciona aos atributos secundários.",
+    "distRolls": "rolls extras",
+    "cancel": "Cancelar",
+    "distUsed": "Cerca de {{used}} dos {{max}} rolls que estes artefatos comportam estão em uso",
+    "fineTune": "Controles e limites",
+    "fineTuneHint": "Controles deslizantes, a linha de todos os secundários e o limite de rolls de cada um (o que \"Melhor distribuição de rolls\" pode adicionar)",
+    "columnTotal": "Total",
+    "columnRolls": "Rolls",
+    "directStatsWhatIf": "Totais de atributos digitados ou lidos da Enka: nada é equipado.",
+    "distributed_one": "{{count}} roll distribuído",
+    "distributed_other": "{{count}} rolls distribuídos",
+    "distributed_many": "{{count}} rolls distribuídos",
+    "kqmsDone": "Atributos secundários definidos conforme o KQM Standards",
+    "kqmsLeft_one": "2 rolls de cada. Distribuir coloca o outro ({{count}}).",
+    "kqmsLeft_other": "2 rolls de cada. Distribuir coloca os outros {{count}}.",
+    "kqmsLeft_many": "2 rolls de cada. Distribuir coloca os outros {{count}}.",
+    "oneRoll": "Um roll: {{value}}.",
+    "rollsGoTo": "Os rolls vão para",
+    "rollsHeld": "Estes artefatos comportam até {{value}} rolls",
+    "rollsOf": "Rolls de {{stat}}",
+    "rollsUsed": "{{rolls}} rolls · RV {{rv}}%",
+    "substats": "Atributos secundários",
+    "substatsInfo": "A soma dos atributos secundários dos cinco artefatos. Digite um total ou adicione e tire rolls.",
+    "tried": "{{tried}} distribuições testadas em {{seconds}} s",
+    "trying": "Testando distribuições…",
+    "resetDialog": {
+      "title": "Redefinir a configuração da build teórica?",
+      "content": "Isto limpará a sua simulação de build atual."
+    }
   },
   "tabTeambuff": {
-    "team_reso": "Ressonância da Equipe",
-    "resonance_tip": "A equipe deve possuir 4 personagens para que a Ressonância Elemental tenha efeito."
+    "team_reso": "Ressonância da equipe",
+    "resonance_tip": "A equipe precisa ter 4 personagens para que a Ressonância Elemental tenha efeito."
   },
-  "showingNum_one": "Mostrando <1>{{count}}</1> de {{value}} Personagem",
-  "showingNum_other": "Mostrando <1>{{count}}</1> de {{value}} Personagens",
+  "charContentModal": {
+    "allTeams_one": "Mostrar {{count}} equipe",
+    "allTeams_other": "Mostrar todas as {{count}} equipes",
+    "allTeams_many": "Mostrar todas as {{count}} equipes",
+    "buildNoTeams": "Nenhuma equipe o usa",
+    "buildTeams_one": "Em uso por {{count}} equipe",
+    "buildTeams_other": "Em uso por {{count}} equipes",
+    "buildTeams_many": "Em uso por {{count}} equipes",
+    "builds": "Builds salvas",
+    "duplicate": "Duplicar",
+    "equipBuild": "Equipar esta build",
+    "loadoutDelete": "Excluir este loadout?",
+    "loadoutDeleteTeams_one": "Uma equipe o usa, {{names}}: o personagem sai dessa equipe.",
+    "loadoutDeleteTeams_other": "{{count}} equipes o usam ({{names}}): o personagem sai delas.",
+    "loadoutDeleteTeams_many": "{{count}} equipes o usam ({{names}}): o personagem sai delas.",
+    "loadoutDeleted": "Loadout excluído",
+    "loadoutTeam": "Nova equipe com ele",
+    "loadouts": "Loadouts",
+    "newTeam": "Nova equipe",
+    "noTeams": "Em nenhuma equipe ainda. Uma equipe joga a rotação dela e encontra a melhor build para ela.",
+    "rename": "Renomear",
+    "teams": "Equipes"
+  },
+  "empty": {
+    "title": "Nenhum personagem ainda",
+    "description": "Importe-os da sua vitrine de personagens no jogo com o seu UID, ou adicione-os à mão e defina nível, talentos, constelação e equipamento. Os personagens adicionados aqui podem ser usados em qualquer equipe.",
+    "add": "Adicionar à mão",
+    "noMatches": "Nenhum personagem encontrado"
+  },
+  "multiSelect": {
+    "remove": "Remover {{name}} da vaga {{slot}}",
+    "first": "A vaga 1 começa em campo.",
+    "full": "Remova uma escolha para substituí-la.",
+    "count_one": "{{count}} de 4 personagens escolhido",
+    "count_other": "{{count}} de 4 personagens escolhidos",
+    "count_many": "{{count}} de 4 personagens escolhidos",
+    "done": "Pronto"
+  },
+  "header": {
+    "add": "Adicionar personagem"
+  },
+  "constellations": {
+    "title": "Constelações",
+    "level": "C{{level}} de {{max}}",
+    "setLevel": "Nível de constelação",
+    "active": "Ativa",
+    "locked": "Bloqueada",
+    "tc": "Theorycraft"
+  },
+  "card": {
+    "favorite": "Adicionar aos favoritos",
+    "level": "Nv.",
+    "noArtifacts": "Sem artefatos",
+    "noSet": "Nenhum efeito de conjunto",
+    "unfavorite": "Remover dos favoritos"
+  },
+  "customTargets": {
+    "about": "Vários golpes, cada um com o seu peso, otimizados como um só número. Para o dano de uma rotação inteira, use a rotação da equipe como alvo.",
+    "addHit": "Adicionar um golpe",
+    "bonusFor": "Atributos bônus só para este golpe",
+    "bonusStats_one": "{{count}} atributo bônus",
+    "bonusStats_other": "{{count}} atributos bônus",
+    "bonusStats_many": "{{count}} atributos bônus",
+    "changeHit": "Mudar o golpe",
+    "copied": "Copiado",
+    "copy": "Copiar como texto, para compartilhar ou importar",
+    "copyName": "{{name}} (cópia)",
+    "delete": "Excluir",
+    "deleted": "“{{name}}” excluído",
+    "dmg": "Dano",
+    "edit": "Editar alvo",
+    "gone": "Não é um golpe deste personagem",
+    "hitRemoved": "Golpe removido",
+    "hitsTitle": "Golpes",
+    "hits_one": "{{count}} golpe",
+    "hits_other": "{{count}} golpes",
+    "hits_many": "{{count}} golpes",
+    "import": "Importar",
+    "infusion": "Infusão",
+    "moveDown": "Mover para baixo",
+    "moveUp": "Mover para cima",
+    "name": "Nome",
+    "new": "Novo alvo",
+    "noHits": "Nenhum golpe ainda",
+    "notCopied": "Não foi possível copiar para a área de transferência",
+    "note": "Nota",
+    "pastedHere": "Isto parece o texto de um alvo: feche este e use Importar.",
+    "reaction": "Reação",
+    "removeHit": "Remover este golpe",
+    "times": "Vezes",
+    "total": "Total"
+  },
+  "deleteAsk": {
+    "detail_one": "Sai da equipe em que está, com os loadouts. A arma e os artefatos ficam no seu inventário.",
+    "detail_other": "Sai das {{count}} equipes em que está, com os loadouts. A arma e os artefatos ficam no seu inventário.",
+    "detail_many": "Sai das {{count}} equipes em que está, com os loadouts. A arma e os artefatos ficam no seu inventário.",
+    "done": "{{name}} excluído",
+    "title": "Excluir {{name}}?"
+  },
+  "gearTitle": "Equipamento",
+  "statsTitle": "Atributos",
+  "talents": {
+    "title": "Talentos"
+  },
+  "toolbar": {
+    "search": "Buscar personagens"
+  },
+  "unequipArtifacts": "Desequipar artefatos",
+  "unequipArtifactsDone_one": "{{count}} artefato desequipado",
+  "unequipArtifactsDone_other": "{{count}} artefatos desequipados",
+  "unequipArtifactsDone_many": "{{count}} artefatos desequipados",
+  "unequipArtifactsTip": "Move para o inventário todos os artefatos que este personagem usa, como ao equipar outra equipe. A arma fica: um personagem sempre tem uma.",
+  "bonusStats": {
+    "info": "Para buffs que os dados do jogo não têm, como comida ou uma bênção do Abismo: os valores estão na <2>Genshin Impact Wiki</2>. Eles contam nas páginas deste personagem e em Otimizar equipe."
+  },
   "noLoadout": "Parece que você não adicionou nenhum loadout/Equipes com esse personagem ainda. Você precisa criar um loadout+equipe com esse personagem para <strong>criar builds</strong>, <strong>teorizar</strong>, ou <strong>otimizar</strong>.",
   "teammateUsing": {
     "weapon": "Companheiro de equipe <strong><1></1></strong> está usando esta arma.",

@@ -1,22 +1,44 @@
 {
-  "title": "Um Erro Inesperado Ocorreu",
-  "p1.1": "O Stellar Optimizer acabou de experienciar um erro inesperado. Isso provavelmente é nossa culpa, então permita-nos ajudá-lo!",
-  "p1.2": "Aqui estão alguns passos que você pode tentar para resolver o problema:",
+  "title": "Ocorreu um erro inesperado",
+  "p1.1": "O Stellar Optimizer encontrou um erro inesperado. A culpa provavelmente é nossa, então ajude-nos a ajudar você!",
+  "p1.2": "Você pode tentar o seguinte para resolver o problema:",
   "fixes": {
     "1": "Recarregue a página",
-    "2": "Desabilite extensões do seu navegador e recarregue a página",
-    "3": "Faça o download da(s) sua(s) Base(s) de Dados e guarde-as com segurança. Clique no botão 'Excluir TODOS os dados do Stellar Optimizer' e em seguida faça o upload dela(s) novamente"
+    "2": "Desative as extensões do navegador e recarregue a página",
+    "3": "Baixe seus bancos de dados abaixo e guarde os arquivos. Depois exclua todos os dados e envie os arquivos de novo"
   },
-  "p2": "Se você seguiu as instruções acima e ainda assim veio parar aqui, por favor reporte um bug na nossa página de Problemas no GitHub, ou no nosso canal de Bug Reports no Discord.",
+  "p2": "Se você fez tudo isso e mesmo assim voltou para cá, envie um relato na nossa página de Issues no GitHub ou no canal de Bug Reports do nosso Discord",
   "report": {
-    "1": "Faça o Download das suas Bases de Dados abaixo",
-    "2": "Copie o texto do bug da caixa abaixo",
-    "3": "Clique <1>aqui</1> para reportar o bug no GitHub. Cole o texto na descrição, descreva os passos para reprodução, e inclua os seus arquivos JSON (você pode ter que renomeá-los para que terminem com '.txt')",
-    "4": "Ou clique <1>aqui</1> para reportar no Discord. Abra o canal #🐛bug-reports, crie uma nova thread e cole o texto na caixa de mensagem. Insira os passos para reprodução e faça o upload de seus arquivos JSON."
+    "1": "Baixe seu(s) banco(s) de dados abaixo",
+    "2": "Copie o texto do relato da caixa abaixo",
+    "3": "Clique <1>aqui</1> para relatar no GitHub. Cole o texto na descrição, preencha os passos para reproduzir o erro e inclua seus arquivos JSON (talvez seja preciso renomeá-los para que terminem com '.txt')",
+    "4": "Ou clique <1>aqui</1> para relatar no Discord. Abra o canal #🐛bug-reports, crie um tópico e cole o texto na caixa de mensagem. Preencha os passos para reproduzir o erro e envie seus arquivos JSON."
   },
-  "refresh": "Recarregar Página",
-  "caption": "Visualização ao vivo dos nossos desenvolvedores investigando o problema.",
-  "confirmNuke": "Tem certeza de que de deseja excluir TODOS os seus dados do Stellar Optimizer? Não dá para voltar atrás!",
-  "finishNuke": "Os dados do Stellar Optimizer foram excluídos. Recarregando a página",
-  "nuke": "Excluir TODOS os dados do Stellar Optimizer"
+  "refresh": "Recarregar página",
+  "caption": "Imagens ao vivo dos nossos engenheiros investigando o problema",
+  "confirmNuke": "Excluir todos os dados? Isso não pode ser desfeito",
+  "finishNuke": "Todos os dados foram excluídos. Recarregando a página.",
+  "nuke": "Excluir todos os dados",
+  "crash": {
+    "again": "Se continuar acontecendo",
+    "body": "Recarregue a página para continuar. Os seus dados continuam salvos neste navegador.",
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "deleteDetail": "Os quatro bancos de dados e as configurações deste navegador serão apagados. Baixe os bancos de dados antes para guardar uma cópia.",
+    "details": "Detalhes do erro",
+    "home": "Abrir a página inicial",
+    "update": "Há uma versão mais nova, que talvez já corrija isto. Os seus dados continuam salvos neste navegador.",
+    "updateButton": "Atualizar e recarregar"
+  },
+  "crashReport": {
+    "contact": "Nome no Discord, para uma resposta (opcional)",
+    "doing": "O que você estava fazendo quando aconteceu? (opcional)",
+    "error": "Não foi possível enviar. Verifique a conexão e tente de novo.",
+    "limited": "Relatos demais por enquanto: tente mais tarde.",
+    "send": "Enviar relato",
+    "sending": "Enviando…",
+    "sent": "Enviado. Obrigado, isso ajuda muito.",
+    "title": "Enviar isto ao desenvolvedor",
+    "what": "Envia o erro, os detalhes desta página, os seus últimos cliques e uma cópia dos seus dados salvos, que só o desenvolvedor do site pode ler."
+  }
 }

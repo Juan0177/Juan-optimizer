@@ -167,8 +167,8 @@ describe('what a member’s target deals with buffs set by hand on its pages', (
         rotation()
       )!
       return [
-        conditionalOverrides?.Odette?.Odette?.['a0StellarRadiance'],
-        conditionalOverrides?.Danica?.Danica?.['a0StellarRadianceSc'],
+        conditionalOverrides?.Odette?.['Odette']?.['a0StellarRadiance'],
+        conditionalOverrides?.Danica?.['Danica']?.['a0StellarRadianceSc'],
       ]
     }
     expect(inside('1')).toEqual(['sc', 'on'])

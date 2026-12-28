@@ -1,8 +1,8 @@
 {
   "passive1": {
-    "cond": "Trong vòng âm thanh của <strong>Buổi Diễn, Bắt đầu♪</strong>"
+    "cond": "Trong giai điệu của <strong>Buổi Diễn, Bắt đầu♪</strong>"
   },
   "constellation2": {
-    "cond": "<strong>Buổi Diễn, Bắt đầu♪</strong> có tồn tại"
+    "cond": "Trong lúc <strong>Buổi Diễn, Bắt đầu♪</strong>"
   }
 }

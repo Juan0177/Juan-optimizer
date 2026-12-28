@@ -97,10 +97,10 @@
       "4": "<i>Thứ đã rời khỏi trần thế nếu vẫn còn tự do đi lại, sẽ khiến Vãng Sinh Đường vô cùng lo lắng. Hỏa táng là cách giúp Hu Tao yên tâm nhất. Hơn nữa, cô ấy càng lo thì lửa sẽ càng lớn.</i>"
     },
     "upgradedDescription": {
-      "0": "Vung linh hồn rực lửa, gây <pyro>sát thương Nguyên Tố Hỏa</pyro> phạm vi lớn.",
-      "1": "Khi trúng kẻ địch, sẽ hồi HP cho Hu Tao dựa theo giới hạn HP của Hu Tao. Hiệu quả này có hiệu lực với tối đa 5 kẻ địch bị đánh trúng.",
-      "2": "Nếu HP của Hu Tao thấp hơn hoặc bằng 50% khi bị kỹ năng đánh trúng thì sẽ gây ra sát thương và lượng trị liệu cao hơn.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi chỉ đánh trúng 1 kẻ địch, tạo ra lượng trị liệu theo tỷ lệ nhất định so với ban đầu.",
+      "0": "Vung linh hồn rực lửa, gây <pyro>Sát Thương Nguyên Tố Hỏa</pyro> phạm vi lớn.",
+      "1": "Khi trúng kẻ địch, sẽ hồi HP cho Hu Tao dựa theo Giới Hạn HP của Hu Tao. Hiệu quả này có hiệu lực với tối đa 5 kẻ địch bị đánh trúng.",
+      "2": "Nếu HP của Hu Tao thấp hơn hoặc bằng 50% khi kỹ năng đánh trúng, thì sẽ gây ra sát thương và lượng trị liệu cao hơn.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Khi chỉ đánh trúng 1 kẻ địch, sẽ tạo ra lượng trị liệu theo tỷ lệ nhất định so với mức gốc.",
       "4": "<br/>",
       "5": "<i>Thứ đã rời khỏi trần thế nếu vẫn còn tự do đi lại, sẽ khiến Vãng Sinh Đường vô cùng lo lắng. Hỏa táng là cách giúp Hu Tao yên tâm nhất. Hơn nữa, cô ấy càng lo thì lửa sẽ càng lớn.</i>"
     },
@@ -111,7 +111,7 @@
       "3": "Kỹ năng hồi HP khi HP thấp",
       "4": "CD",
       "5": "Năng Lượng Nguyên Tố",
-      "6": "Lượng hồi HP thêm của kỹ năng khi trúng một mục tiêu",
+      "6": "Lượng trị liệu thêm từ kỹ năng khi chỉ trúng 1 mục tiêu",
       "7": "",
       "8": "",
       "9": "",
@@ -133,8 +133,8 @@
       "0": "Sau khi trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> mà <strong>Điệp Dẫn Lai Sinh</strong> tạo ra kết thúc, tỷ lệ bạo kích của tất cả nhân vật trong đội (Không bao gồm Hu Tao) tăng 12%, duy trì 8s."
     },
     "upgradedDescription": {
-      "0": "Sau khi trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> do Kỹ Năng Nguyên Tố <strong>Điệp Dẫn Lai Sinh</strong> gây ra kết thúc, Tỷ Lệ Bạo Kích của các nhân vật khác trong đội tăng 12%, kéo dài 8s.",
-      "1": " Trong thời gian <strong>Bỉ Ngạn Điệp Vũ</strong> duy trì, tất cả nhân vật Khải Huyền trong đội cũng sẽ nhận được hiệu quả nêu trên."
+      "0": "Sau khi trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> từ Kỹ Năng Nguyên Tố <strong>Điệp Dẫn Lai Sinh</strong> kết thúc, các nhân vật khác trong đội tăng 12% Tỷ Lệ Bạo Kích trong 8s.",
+      "1": " Trong thời gian duy trì <strong>Bỉ Ngạn Điệp Vũ</strong>, tất cả nhân vật Khải Huyền trong đội cũng sẽ nhận được hiệu quả nêu trên."
     }
   },
   "passive2": {
@@ -143,8 +143,8 @@
       "0": "Khi HP của Hu Tao dưới hoặc bằng 50% sẽ nhận được 33% <pyro>buff sát thương Nguyên Tố Hỏa</pyro>."
     },
     "upgradedDescription": {
-      "0": "Khi HP của Hu Tao dưới 50%, nhận được 44% <pyro>buff Sát Thương Nguyên Tố Hỏa</pyro>. Khi HP dưới hoặc bằng 75%, sẽ chuyển thành nhận 33% <pyro>buff Sát Thương Nguyên Tố Hỏa</pyro>.",
-      "1": "Khi HP của Hu Tao dưới hoặc bằng 50%, nếu HP hồi phục lên trên 50%, hiệu ứng nhận 44% <pyro>buff Sát Thương Nguyên Tố Hỏa</pyro> nêu trên vẫn sẽ được giữ lại trong 8s."
+      "0": "Khi HP của Hu Tao dưới 50%, sẽ nhận 44% <pyro>Buff Sát Thương Nguyên Tố Hỏa</pyro>. Khi HP dưới hoặc bằng 75%, sẽ chuyển thành nhận 33% <pyro>Buff Sát Thương Nguyên Tố Hỏa</pyro>.",
+      "1": "Khi HP của Hu Tao dưới hoặc bằng 50%, nếu HP hồi phục đến 50% trở lên, hiệu ứng nhận 44% <pyro>Buff Sát Thương Nguyên Tố Hỏa</pyro> nêu trên vẫn sẽ được giữ lại trong 8s."
     }
   },
   "passive3": {
@@ -156,10 +156,10 @@
   "lockedPassive": {
     "name": "Khải Huyền - Tản Hoa",
     "description": {
-      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Ngắm Bướm</strong>, Hu Tao sẽ trở thành nhân vật <strong>Khải Huyền - Hiển Dương</strong>.",
+      "0": "Sau khi hoàn thành <strong>Khải Huyền Bí Lục - Ngắm Bướm Bay</strong>, Hu Tao sẽ trở thành nhân vật <strong>Khải Huyền - Hiển Dương</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trong thời gian duy trì trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> do Kỹ Năng Nguyên Tố <strong>Điệp Dẫn Lai Sinh</strong> tạo ra, Tấn Công Thường và Trọng Kích của Hu Tao lần lượt gây 175%/110% sát thương gốc .",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Sát Thương Bạo Kích của Hu Tao tăng 40%."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trong thời gian duy trì trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> từ Kỹ Năng Nguyên Tố <strong>Điệp Dẫn Lai Sinh</strong>, Tấn Công Thường và Trọng Kích của Hu Tao sẽ lần lượt gây 150%/105% sát thương gốc .",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Đại Hợp Nghi</strong></tooltip>: Hu Tao tăng 40% Sát Thương Bạo Kích."
     }
   },
   "constellation1": {
@@ -169,7 +169,7 @@
     },
     "upgradedDescription": {
       "0": "Khi ở trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> do Kỹ Năng Nguyên Tố <strong>Điệp Dẫn Lai Sinh</strong> tạo ra, Trọng Kích của Hu Tao sẽ không tiêu hao Thể Lực.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trong thời gian duy trì<strong>Bỉ Ngạn Điệp Vũ</strong>, sát thương gây ra bởi Tấn Công Thường và Trọng Kích của Hu Tao tăng 33%, đồng thời mỗi lần thực hiện Tấn Công Thường sẽ nhận 1 tầng <strong>Cánh Bướm</strong>: Khi thực hiện Trọng Kích, tiêu hao toàn bộ <strong>Cánh Bướm</strong>, mỗi tầng tiêu hao giúp lần Trọng Kích này gây thêm sát thương bằng 30% Tấn Công, nếu tiêu hao ít nhất 4 tầng <strong>Cánh Bướm</strong> khi thực hiện Trọng Kích, lần Trọng Kích này sẽ gây thêm sát thương bằng 380% Tấn Công nữa. Hiệu ứng này cộng dồn tối đa 4 tầng. Trong mỗi lần <strong>Bỉ Ngạn Điệp Vũ</strong> duy trì, sau khi thực hiện 3 lần Trọng Kích, sẽ không nhận thêm <strong>Cánh Bướm</strong> nữa."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Tiểu Hợp Nghi</strong></tooltip>: Trong thời gian duy trì<strong>Bỉ Ngạn Điệp Vũ</strong>, sát thương gây ra bởi Tấn Công Thường và Trọng Kích của Hu Tao tăng 20%, đồng thời mỗi lần thực hiện Tấn Công Thường sẽ nhận 1 tầng <strong>Cánh Bướm</strong>: Khi thực hiện Trọng Kích, tiêu hao toàn bộ <strong>Cánh Bướm</strong>, mỗi tầng tiêu hao giúp lần Trọng Kích này gây thêm sát thương bằng 30% Tấn Công, nếu tiêu hao ít nhất 3 tầng <strong>Cánh Bướm</strong> khi thực hiện Trọng Kích, lần Trọng Kích này sẽ gây thêm sát thương bằng 310% Tấn Công nữa. Hiệu ứng này cộng dồn tối đa 3 tầng. Trong mỗi lần <strong>Bỉ Ngạn Điệp Vũ</strong> duy trì, sau khi thực hiện 3 lần Trọng Kích, sẽ không nhận thêm <strong>Cánh Bướm</strong> nữa."
     }
   },
   "constellation2": {

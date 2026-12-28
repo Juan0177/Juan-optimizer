@@ -1,10 +1,10 @@
 {
-  "omen": "Avversario affetto da Presagio",
+  "omen": "L'avversario è sotto l'effetto di Presagio",
   "hitOp": {
-    "affectedByOmen": "Dopo aver colpito un avversario affetto da Presagio"
+    "affectedByOmen": "Dopo aver colpito un avversario sotto l'effetto di Presagio"
   },
-  "frozenDuration": "Durata <shattered>Congelamento</shattered>",
+  "frozenDuration": "Durata di <shattered>Congelamento</shattered>",
   "uponSprint": "Dopo aver usato Torrente illusorio",
   "lockStacksCond": "Accumuli di <strong>Bagliore astrale di Mercurio</strong>",
-  "ca_mult_": "Moltiplicatore DAN da ATT caricato"
+  "ca_mult_": "Moltiplicatore DAN da attacco caricato"
 }

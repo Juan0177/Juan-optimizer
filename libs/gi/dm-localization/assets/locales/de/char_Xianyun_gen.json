@@ -178,7 +178,7 @@
       "3": "Das Aufstiegstalent „Siehe, die Adeptin in ihrem Reich“ muss zuerst freigeschaltet werden."
     },
     "upgradedDescription": {
-      "0": "Erhöht, nachdem die Wolkenleiter von <strong>Weiße Wolken der Morgenröte</strong> eingesetzt wurde, Xianyuns ANG 15 s lang um 15 %. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht während der Wirkungsdauer den ANG anderer erleuchteter Truppenmitglieder um 50 %.",
+      "0": "Erhöht, nachdem die Wolkenleiter von <strong>Weiße Wolken der Morgenröte</strong> eingesetzt wurde, Xianyuns ANG 15 s lang um 20 %. <tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht während der Wirkungsdauer den ANG anderer erleuchteter Truppenmitglieder um 50 %.",
       "1": "Außerdem werden die Effekte des Aufstiegstalents „Siehe, die Adeptin in ihrem Reich“ verstärkt: Erhöht, wenn der durch <strong>Sich versammelnde Sterne der Dämmerung</strong> erschaffene Weidenstern über „adeptische Unterstützung“ verfügt, den von aktiven Figuren in der Nähe mit Angriffen aus dem Fall beim Aufkommen verursachten Schaden um 400 % von Xianyuns ANG. Der max. Schadens-Bonus, der auf diese Weise erreicht werden kann, beträgt 18.000 Punkte.",
       "2": "Nur 1 Gegner kann von dem oben erwähnten erhöhten Schaden durch das Aufkommen jedes einzelnen Angriffs aus dem Fall betroffen sein. Jede Figur kann diesen Effekt höchstens 2-mal alle 0,4 s auslösen.",
       "3": "Außerdem verbraucht der Weidenstern, wenn die aktuelle Figur ihren Angriff aus dem Fall beendet und der oben erwähnte Effekt 2-mal ausgelöst wurde, zusätzlich 1 Stapelung „adeptische Unterstützung“ und verursacht zusätzlich einmalig <anemo>Anemo-SCH</anemo>.",

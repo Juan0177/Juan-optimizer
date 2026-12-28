@@ -15,7 +15,7 @@ import {
   allMultiOptHitModeKeys,
 } from '@genshin-optimizer/gi/consts'
 import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
-import { allInputPremodKeys } from '@genshin-optimizer/gi/wr-types'
+import { cleanBonusStats, inputPremodKeySet } from './bonusStats'
 import type {
   TeamOptAttack,
   TeamOptBuffLimit,
@@ -26,9 +26,6 @@ import type {
 import { TEAM_OPT_MAX_ATTACKS } from './TeamOpt'
 
 export const characterKeySet: ReadonlySet<string> = new Set(allCharacterKeys)
-export const inputPremodKeySet: ReadonlySet<string> = new Set(
-  allInputPremodKeys
-)
 const ownerKeySet: ReadonlySet<string> = new Set([...allCharacterKeys, 'team'])
 const elementWithPhyKeySet: ReadonlySet<string> = new Set(allElementWithPhyKeys)
 const reactionKeySet: ReadonlySet<string> = new Set([
@@ -42,25 +39,6 @@ const hitModeKeySet: ReadonlySet<string> = new Set(allMultiOptHitModeKeys)
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
-
-/** Bonus stats with valid keys and finite values; undefined when none */
-export function cleanBonusStats(
-  val: unknown
-): Partial<Record<InputPremodKey, number>> | undefined {
-  if (!isPlainObject(val)) return undefined
-  let result: Partial<Record<InputPremodKey, number>> | undefined
-  for (const [key, value] of Object.entries(val)) {
-    if (
-      inputPremodKeySet.has(key) &&
-      typeof value === 'number' &&
-      Number.isFinite(value)
-    ) {
-      result ??= {}
-      result[key as InputPremodKey] = value
-    }
-  }
-  return result
-}
 
 function parseStringPath(
   val: unknown,

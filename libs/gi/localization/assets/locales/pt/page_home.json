@@ -1,52 +1,56 @@
 {
-  "intro": "A <strong>melhor</strong> calculadora para o <3><i>Genshin Impact</i></3>. O Juan-optimizer lembrará dos seus artefatos, armas e personagens e vai te ajudar a criar a melhor build, baseado no seu estilo de jogo e nos itens que você possui.",
+  "intro": "A <strong>melhor</strong> calculadora de <3><i>Genshin Impact</i></3>: o Juan-optimizer guarda seu inventário de artefatos, armas e personagens e ajuda você a criar a melhor build para o seu jeito de jogar, com o que você tem.",
   "quickLinksCard": {
-    "title": "Links Rápidos",
+    "title": "Links rápidos",
     "buttons": {
       "tyGuide": {
-        "title": "Playlist de Tutoriais no Youtube",
-        "tooltip": "Aprenda a usar o Juan-optimizer"
+        "title": "Playlist de tutoriais no YouTube",
+        "tooltip": "Aprenda a usar o otimizador"
       },
       "scanners": {
-        "title": "Scanners Automáticos",
-        "tooltip": "Programas de terceiros que escaneiam automaticamente os artefatos no seu jogo"
+        "title": "Scanners automáticos",
+        "tooltip": "Programas de terceiros que escaneiam automaticamente os artefatos do jogo"
       },
       "kqm": {
         "title": "KQM",
-        "tooltip": "Comunidade de tutoriais e Theorycraft"
+        "tooltip": "Comunidade de theorycraft e guias"
       },
       "devDiscord": {
-        "title": "Discord dos Devs Genshin",
-        "tooltip": "Comunidade de desenvolvedores de programas para o Genshin"
+        "title": "Discord dos devs de Genshin",
+        "tooltip": "Comunidade de desenvolvedores de ferramentas para Genshin"
       },
       "good": {
         "title": "Documentação do GOOD",
         "tooltip": "Documentação do Genshin Open Object Descriptor"
       },
       "patchNotes": {
-        "title": "Notas de Atualização",
-        "tooltip": "Todas as Notas de Atualização do Juan-optimizer"
+        "title": "Notas de atualização",
+        "tooltip": "Todas as notas de atualização"
       }
     }
   },
   "inventoryCard": {
-    "title": "Inventário do Juan-optimizer",
+    "title": "Seu inventário",
     "loadouts_one": "{{count}} loadout de personagem",
     "loadouts_other": "{{count}} loadouts de personagens",
+    "loadouts_many": "{{count}} loadouts de personagens",
+    "versions_one": "+ {{count}} variante",
+    "versions_other": "+ {{count}} variantes",
+    "versions_many": "+ {{count}} variantes",
     "recentTeams": "Equipes recentes",
     "allTeams": "Todas as equipes"
   },
   "vidGuideCard": {
-    "title": "Tutoriais em Vídeo"
+    "title": "Tutoriais em vídeo"
   },
   "teamCard": {
-    "title": "Conheça a Equipe",
+    "title": "Conheça a equipe",
     "jobTitle": {
-      "leadDev": "Desenvolvedor Principal",
+      "leadDev": "Desenvolvedor principal",
       "dev": "Desenvolvedor",
-      "mod": "Moderador",
       "admin": "Admin",
-      "translator": "Diretor de Tradução (ele, aqui!)",
+      "mod": "Moderador",
+      "translator": "Gerente de traduções",
       "TC": "Correspondente de TC"
     }
   },
@@ -59,8 +63,8 @@
       "characters": {
         "title": "Adicione seus personagens",
         "description": "Importe-os da vitrine de personagens do seu perfil no jogo com o seu UID, com as armas e artefatos que eles usam. Ou escolha-os manualmente.",
-        "action": "Adicionar manualmente",
-        "enka": "Importar do Enka"
+        "action": "Adicionar à mão",
+        "enka": "Importar da Enka"
       },
       "artifacts": {
         "title": "Traga artefatos e armas",
@@ -85,6 +89,10 @@
     "addCharacters": "Adicionar personagens",
     "createTeam": "Criar uma equipe",
     "openTeams": "Abrir suas equipes",
-    "importData": "Importar dados"
+    "importData": "Importar dados",
+    "openTeam": "Abrir equipe"
+  },
+  "recent": {
+    "edited": "Editada {{ago}}"
   }
 }

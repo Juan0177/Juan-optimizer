@@ -1,22 +1,32 @@
 {
-  "name": "Vũ Khí - Cán Dài",
+  "name": "Cỏ Lau Ngân Vang",
   "description": {},
   "passiveName": "",
   "passiveDescription": {
     "0": {
-      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu ứng \"Tiên Âm\", giúp Tấn Công của người trang bị tăng 20%, kéo dài 20s. Khi Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch, người trang bị hồi 2 điểm Năng Lượng Nguyên Tố và nhận hiệu ứng \"Tiên Luật\", giúp người trang bị tăng 20% Sát Thương Nguyên Tố, kéo dài 4s hiệu ứng này mỗi 2s chỉ có thể kích hoạt một lần. Ngoài ra, khi người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật sẽ còn khiến các nhân vật ở gần trong đội cũng sẽ nhận được 100% hiệu ứng."
+      "0": "Khi người trang bị thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ sẽ nhận Nhịp Ca: Tấn Công tăng 20%, duy trì 20s.",
+      "1": "Khi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch sẽ hồi 2 điểm Năng Lượng Nguyên Tố cho người trang bị, đồng thời giúp người trang bị nhận Hòa Âm: Nhận 20% buff sát thương tất cả nguyên tố, duy trì 4s, mỗi 2s tối đa kích hoạt một lần.",
+      "2": "Nếu người trang bị là nhân vật Liyue thì khi nhận hiệu quả Nhịp Ca hoặc Hòa Âm, các nhân vật khác trong đội cũng sẽ nhận hiệu quả tương ứng, hai hiệu quả trên không thể cộng dồn với chính nó."
     },
     "1": {
-      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu ứng \"Tiên Âm\", giúp Tấn Công của người trang bị tăng 25%, kéo dài 20s. Khi Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch, người trang bị hồi 2 điểm Năng Lượng Nguyên Tố và nhận hiệu ứng \"Tiên Luật\", giúp người trang bị tăng 27% Sát Thương Nguyên Tố, kéo dài 4s hiệu ứng này mỗi 2s chỉ có thể kích hoạt một lần. Ngoài ra, khi người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật sẽ còn khiến các nhân vật ở gần trong đội cũng sẽ nhận được 100% hiệu ứng."
+      "0": "Khi người trang bị thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ sẽ nhận Nhịp Ca: Tấn Công tăng 25%, duy trì 20s.",
+      "1": "Khi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch sẽ hồi 2 điểm Năng Lượng Nguyên Tố cho người trang bị, đồng thời giúp người trang bị nhận Hòa Âm: Nhận 27% buff sát thương tất cả nguyên tố, duy trì 4s, mỗi 2s tối đa kích hoạt một lần.",
+      "2": "Nếu người trang bị là nhân vật Liyue thì khi nhận hiệu quả Nhịp Ca hoặc Hòa Âm, các nhân vật khác trong đội cũng sẽ nhận hiệu quả tương ứng, hai hiệu quả trên không thể cộng dồn với chính nó."
     },
     "2": {
-      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu ứng \"Tiên Âm\", giúp Tấn Công của người trang bị tăng 30%, kéo dài 20s. Khi Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch, người trang bị hồi 2 điểm Năng Lượng Nguyên Tố và nhận hiệu ứng \"Tiên Luật\", giúp người trang bị tăng 34% Sát Thương Nguyên Tố, kéo dài 4s hiệu ứng này mỗi 2s chỉ có thể kích hoạt một lần. Ngoài ra, khi người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật sẽ còn khiến các nhân vật ở gần trong đội cũng sẽ nhận được 100% hiệu ứng."
+      "0": "Khi người trang bị thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ sẽ nhận Nhịp Ca: Tấn Công tăng 30%, duy trì 20s.",
+      "1": "Khi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch sẽ hồi 2 điểm Năng Lượng Nguyên Tố cho người trang bị, đồng thời giúp người trang bị nhận Hòa Âm: Nhận 34% buff sát thương tất cả nguyên tố, duy trì 4s, mỗi 2s tối đa kích hoạt một lần.",
+      "2": "Nếu người trang bị là nhân vật Liyue thì khi nhận hiệu quả Nhịp Ca hoặc Hòa Âm, các nhân vật khác trong đội cũng sẽ nhận hiệu quả tương ứng, hai hiệu quả trên không thể cộng dồn với chính nó."
     },
     "3": {
-      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu ứng \"Tiên Âm\", giúp Tấn Công của người trang bị tăng 35%, kéo dài 20s. Khi Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch, người trang bị hồi 2 điểm Năng Lượng Nguyên Tố và nhận hiệu ứng \"Tiên Luật\", giúp người trang bị tăng 41% Sát Thương Nguyên Tố, kéo dài 4s hiệu ứng này mỗi 2s chỉ có thể kích hoạt một lần. Ngoài ra, khi người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật sẽ còn khiến các nhân vật ở gần trong đội cũng sẽ nhận được 100% hiệu ứng."
+      "0": "Khi người trang bị thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ sẽ nhận Nhịp Ca: Tấn Công tăng 35%, duy trì 20s.",
+      "1": "Khi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch sẽ hồi 2 điểm Năng Lượng Nguyên Tố cho người trang bị, đồng thời giúp người trang bị nhận Hòa Âm: Nhận 41% buff sát thương tất cả nguyên tố, duy trì 4s, mỗi 2s tối đa kích hoạt một lần.",
+      "2": "Nếu người trang bị là nhân vật Liyue thì khi nhận hiệu quả Nhịp Ca hoặc Hòa Âm, các nhân vật khác trong đội cũng sẽ nhận hiệu quả tương ứng, hai hiệu quả trên không thể cộng dồn với chính nó."
     },
     "4": {
-      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu ứng \"Tiên Âm\", giúp Tấn Công của người trang bị tăng 40%, kéo dài 20s. Khi Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch, người trang bị hồi 2 điểm Năng Lượng Nguyên Tố và nhận hiệu ứng \"Tiên Luật\", giúp người trang bị tăng 48% Sát Thương Nguyên Tố, kéo dài 4s hiệu ứng này mỗi 2s chỉ có thể kích hoạt một lần. Ngoài ra, khi người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật sẽ còn khiến các nhân vật ở gần trong đội cũng sẽ nhận được 100% hiệu ứng."
+      "0": "Khi người trang bị thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ sẽ nhận Nhịp Ca: Tấn Công tăng 40%, duy trì 20s.",
+      "1": "Khi Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp của nhân vật trong đội trúng kẻ địch sẽ hồi 2 điểm Năng Lượng Nguyên Tố cho người trang bị, đồng thời giúp người trang bị nhận Hòa Âm: Nhận 48% buff sát thương tất cả nguyên tố, duy trì 4s, mỗi 2s tối đa kích hoạt một lần.",
+      "2": "Nếu người trang bị là nhân vật Liyue thì khi nhận hiệu quả Nhịp Ca hoặc Hòa Âm, các nhân vật khác trong đội cũng sẽ nhận hiệu quả tương ứng, hai hiệu quả trên không thể cộng dồn với chính nó."
     }
   }
 }

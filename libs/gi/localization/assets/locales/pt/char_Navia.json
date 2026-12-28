@@ -5,6 +5,6 @@
   "shot_critRate_": "Taxa Crítica do Projétil Cristalino Rosado",
   "shot_critDMG_": "Dano Crítico do Projétil Cristalino Rosado",
   "chargesCond": "Fragmentos da Rachadura consumidos",
-  "shotsFired": "Projéteis Cristalinos Rosados Atirados",
-  "shotsHitCond": "Projéteis Cristalinos Rosados atingidos"
+  "shotsFired": "Projéteis Cristalinos Rosados disparados",
+  "shotsHitCond": "Projéteis Cristalinos Rosados que atingiram"
 }

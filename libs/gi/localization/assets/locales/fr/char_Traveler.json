@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "Bonus de quêtes",
+  "bonusCanned": "Après avoir utilisé un concentré de connaissances activé dans la quête d’Archon « Ever So Close »",
+  "bonusSkirk1": "Après l’étape 2 de l’entraînement spécial dans la quête légendaire de Skirk",
+  "bonusSkirk2": "Après l’étape 6 de l’entraînement spécial dans la quête légendaire de Skirk",
+  "bonusSkirk3": "Après l’étape 9 de l’entraînement spécial dans la quête légendaire de Skirk",
+  "lockedPassiveCond": "Après avoir terminé la quête d’Archon « True Moon »",
+  "resonance": {
+    "anemo": "En résonance avec l’<anemo>Anémo</anemo>",
+    "geo": "En résonance avec le <geo>Géo</geo>",
+    "electro": "En résonance avec l’<electro>Électro</electro>",
+    "dendro": "En résonance avec le <dendro>Dendro</dendro>",
+    "hydro": "En résonance avec l’<hydro>Hydro</hydro>",
+    "pyro": "En résonance avec le <pyro>Pyro</pyro>",
+    "cryo": "En résonance avec le <cryo>Cryo</cryo>"
+  }
+}

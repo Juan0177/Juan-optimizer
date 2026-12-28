@@ -1,0 +1,10 @@
+{
+  "skillTotalShardDmg": "ความเสียหายรวม Rosula Shardshot",
+  "shot_dmg_": "โบนัสความเสียหาย Rosula Shardshot",
+  "shot_mult_": "ตัวคูณ Rosula Shardshot",
+  "shot_critRate_": "อัตราคริของ Rosula Shardshot",
+  "shot_critDMG_": "ความแรงคริของ Rosula Shardshot",
+  "chargesCond": "จำนวน Crystal Shrapnel ที่ใช้ไป",
+  "shotsFired": "จำนวน Rosula Shardshot ที่ยิง",
+  "shotsHitCond": "จำนวน Rosula Shardshot ที่โดน"
+}

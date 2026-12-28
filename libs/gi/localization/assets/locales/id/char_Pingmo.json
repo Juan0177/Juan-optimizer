@@ -1,0 +1,14 @@
+{
+  "cleansingCond": "Mengonsumsi satu lapis Cleansing pada hit ini",
+  "cleansingReceivers": "Cleansing: lapisan milik Pingmo sendiri; dengan Accord, anggota party yang Tercerahkan mendapat lapisan yang sama (C2: semua anggota party). Normal, Charged, dan Plunging Attack karakter aktif, atau Elemental Skill dan Burst karakter di luar medan pertempuran, mengonsumsi satu per hit.",
+  "lotusCd": "CD pemicuan Lake Lotus",
+  "pavilionCd": "CD pemicuan Mountain Pavilion",
+  "a1Stacks": "Anggota party Liyue lainnya (maks. 2)",
+  "a4Cond": "Preserved Panorama",
+  "accordCleansing": "Tiap lapis Cleansing yang didapat Pingmo juga diberikan ke anggota party Tercerahkan lainnya",
+  "c1Cond": "Manifestasi Enigma dalam 6 s terakhir (satu lapis per pemandangan)",
+  "c4Cond": "Musuh di dekat Enigma yang bermanifestasi",
+  "c6CritCond": "Mendapat Cleansing dalam 3 s terakhir",
+  "c6Hits": "Jumlah instans DMG Normal Attack",
+  "cleansingAtk": "ATK yang dipakai untuk Cleansing"
+}

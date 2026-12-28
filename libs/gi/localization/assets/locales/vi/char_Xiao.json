@@ -2,9 +2,20 @@
   "burst": {
     "lifeDrain_": "Mất HP",
     "currentHPPerSec": "(HP hiện tại/giây)",
-    "incJump": "Tăng khả năng nhảy",
+    "incJump": "Tăng mạnh độ cao khi nhảy",
     "inBurst": "<strong>Vũ Điệu Trừ Yêu</strong> có hiệu lực",
     "stack": "Thời gian trong trạng thái <strong>Vũ Điệu Trừ Yêu</strong>"
   },
-  "skillStack": "Số lần đã thi triển <strong>Đôi Bánh Xe Gió</strong>"
+  "skillStack": "Số lần đã thi triển <strong>Đôi Bánh Xe Gió</strong>",
+  "enlightened": {
+    "a1HitStack": "Số lần đáp hoặc Kỹ Năng trúng trong <strong>Vũ Điệu Trừ Yêu</strong>",
+    "impactMult": "Sát thương chạm đất khi đáp (so với mức gốc)",
+    "featheredDmg": "Sát thương Phấn Vũ",
+    "featheredStacks": "Số tầng Phấn Vũ tối đa",
+    "grandAccordEnergy": "Năng Lượng hồi phục (một lần mỗi trận)",
+    "c1Energy": "Năng Lượng hồi phục khi tiêu hao Phấn Vũ",
+    "c2Cond": "Số lần mất HP khi trên sân",
+    "c6FeatheredDmg": "Sát thương thêm của Phấn Vũ (mỗi tầng tiêu hao)",
+    "c1Feathered": "Sau khi nhận <strong>Phấn Vũ</strong>"
+  }
 }

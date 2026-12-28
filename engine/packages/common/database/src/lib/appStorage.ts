@@ -6,6 +6,13 @@ import {
 import { DBLocalStorage } from './DBLocalStorage'
 import type { DBStorage, StorageType } from './DBStorage'
 import { SandboxStorage } from './SandboxStorage'
+import {
+  JOURNAL_KEY,
+  keepJournal,
+  outdateJournal,
+  savedJournal,
+  setJournal,
+} from './storageJournal'
 
 /*
  * The app's storage: the active database's entries and the other databases' copies
@@ -22,7 +29,7 @@ import { SandboxStorage } from './SandboxStorage'
  * Changes are saved as they are made. A browser can drop a write still under way when the page
  * closes, so then (and when the page is hidden) what is not confirmed saved also goes to a small
  * journal in localStorage (written at once), put into IndexedDB first thing at the next start.
- * Only the tab that saved last keeps a journal.
+ * Only the tab that saved last keeps a journal, and what another tab saves since goes from it.
  *
  * Several tabs can be open, and they keep each other up to date: each save is sent to the others
  * (a BroadcastChannel), which hold it as it is now (`applyRemote`, nothing saved again) and tell
@@ -43,8 +50,6 @@ const BACKUP = 'backup'
  */
 export const MOVED_KEY = 'go_storage'
 const MOVED = 'indexeddb'
-/** In localStorage: the changes a page had not confirmed saved when it closed (or was hidden) */
-const JOURNAL_KEY = 'go_storage_journal'
 /** In localStorage: the tab that saved last (its id): only it keeps a journal */
 const TAB_KEY = 'go_storage_tab'
 /** In localStorage: the site's build that last opened here (`build`) */
@@ -176,6 +181,7 @@ export async function openAppStorage({
       : new BroadcastChannel(`${name}:saves`)
   const announce = () => announceSave(tab, newTabKey, !!channel)
   const share = (batch: KVBatch) => {
+    outdateJournal(tab, batch)
     try {
       channel?.postMessage({ tab, batch } satisfies SaveMessage)
     } catch (e) {
@@ -212,7 +218,9 @@ export async function openAppStorage({
     } else {
       // (moved before: localStorage is never read for them again. Any still there, left by a
       // start that stopped before tidying, or written since by an older version, go)
-      const left = meta.keys.filter((key) => readLocal(key) !== null)
+      const left = meta.keys.filter(
+        (key) => !keepLocal(key) && readLocal(key) !== null
+      )
       if (left.length || !moved) removeLocal(left.map((key) => [key, '']))
     }
   } catch (e) {
@@ -261,7 +269,8 @@ export async function openAppStorage({
   appStorage = storage
   appKind = 'indexeddb'
   keepFromEviction()
-  if (typeof window !== 'undefined') keepJournal(storage, tab)
+  if (typeof window !== 'undefined')
+    keepJournal(storage, tab, () => readLocal(TAB_KEY) === tab)
   return { storage, kind: appKind, moved: count }
 }
 
@@ -336,85 +345,9 @@ function announceSave(
   }
 }
 
-interface Journal {
-  tab: string
-  at: number
-  clear: boolean
-  entries: [string, string | null][]
-}
-
-/**
- * Keeps this tab's journal: when the page closes or is hidden, what is not confirmed saved goes to
- * localStorage (written at once: a write to IndexedDB started as the page closes is dropped); as
- * saves are confirmed, it shrinks, and goes when everything is saved
- */
-function keepJournal(storage: DBCachedStorage, tab: string) {
-  let kept = false
-  const own = () => {
-    try {
-      return (
-        (
-          JSON.parse(
-            localStorage.getItem(JOURNAL_KEY) ?? 'null'
-          ) as Journal | null
-        )?.tab === tab
-      )
-    } catch {
-      return false
-    }
-  }
-  const update = () => {
-    // (a tab that another one took over, or an older one: never)
-    if (storage.stopped || readLocal(TAB_KEY) !== tab) return
-    const unsaved = storage.unsavedChanges()
-    try {
-      if (unsaved) {
-        localStorage.setItem(
-          JOURNAL_KEY,
-          JSON.stringify({ tab, at: Date.now(), ...unsaved } satisfies Journal)
-        )
-        kept = true
-      } else if (kept) {
-        if (own()) localStorage.removeItem(JOURNAL_KEY)
-        kept = false
-      }
-    } catch (e) {
-      console.error(e)
-    }
-  }
-  const leave = () => {
-    void storage.flush()
-    update()
-  }
-  window.addEventListener('pagehide', leave)
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') leave()
-  })
-  storage.follow(() => {
-    if (kept) update()
-  })
-}
-
 /** Puts a journal's changes into IndexedDB (in one transaction), then removes it; the changes put in */
 async function replayJournal(db: IDBDatabase): Promise<KVBatch | undefined> {
-  const raw = readLocal(JOURNAL_KEY)
-  if (!raw) return undefined
-  let journal: Journal | undefined
-  try {
-    const parsed = JSON.parse(raw) as Journal
-    if (
-      Array.isArray(parsed.entries) &&
-      parsed.entries.every(
-        (e) =>
-          Array.isArray(e) &&
-          typeof e[0] === 'string' &&
-          (typeof e[1] === 'string' || e[1] === null)
-      )
-    )
-      journal = parsed
-  } catch {
-    // (unreadable: nothing to put in)
-  }
+  const journal = savedJournal()
   if (journal) {
     const tx = db.transaction(KV, 'readwrite')
     const kv = tx.objectStore(KV)
@@ -424,11 +357,7 @@ async function replayJournal(db: IDBDatabase): Promise<KVBatch | undefined> {
       else kv.put(value, key)
     await completion(tx)
   }
-  try {
-    localStorage.removeItem(JOURNAL_KEY)
-  } catch {
-    // (put in again next start: the same values)
-  }
+  setJournal(undefined)
   return journal && { clear: journal.clear, entries: journal.entries }
 }
 

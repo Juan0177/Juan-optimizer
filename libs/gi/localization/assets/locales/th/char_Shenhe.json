@@ -1,0 +1,11 @@
+{
+  "quill": "Icy Quill ทำงานอยู่",
+  "c4": "Skyfrost Mantra ที่ใช้ไป",
+  "pressQuota": "จำนวนการเกิดเอฟเฟกต์เมื่อกด",
+  "holdQuota": "จำนวนการเกิดเอฟเฟกต์เมื่อกดค้าง",
+  "pressDuration": "ระยะเวลาต่อเนื่องเมื่อกด",
+  "holdDuration": "ระยะเวลาต่อเนื่องเมื่อกดค้าง",
+  "enlightened": {
+    "quillHydro": "<hydro>ความเสียหายน้ำ</hydro>ของสมาชิกไขศาสตร์ลับทำให้เกิด <strong>Icy Quill</strong> ด้วย (และใช้จำนวนครั้งของมัน)"
+  }
+}

@@ -1,7 +1,7 @@
 {
-  "giftCondName": "Trong hiệu ứng Ngọn Gió Cầu Phúc",
+  "giftCondName": "Đang có hiệu quả Ngọn Gió Cầu Phúc",
+  "baleCondName": "Kẻ địch chịu ảnh hưởng của Ngọn Gió Tai Họa",
   "a4CondName": "Bảo Hộ Gió Gầm có hiệu lực",
-  "c2DurationInc": "Thời gian tồn tại Khối Đa Diện Sáng Chói tăng",
-  "c6Arrow": "Áp dụng Áp Suất Sụp Đổ khi gây sát thương",
-  "baleCondName": "Địch chịu ảnh hưởng của Ngọn Gió Tai Họa"
+  "c2DurationInc": "Tăng thời gian duy trì Khối Đa Diện Sáng Chói",
+  "c6Arrow": "Áp dụng Áp Suất Sụp Đổ khi gây sát thương"
 }

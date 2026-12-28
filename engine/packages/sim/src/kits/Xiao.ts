@@ -8,6 +8,7 @@ import {
   GCSIM,
   type NormalHit,
   normalString,
+  rotationBuffsOf,
   templateJump,
   withHitlag,
 } from './common'
@@ -160,13 +161,13 @@ interface XiaoState {
   grandAccordEnergy: boolean
 }
 
-/** Enlightened C2 (game files 7.3.51; no reference sim yet): 25% CRIT DMG for 15 s per DMG taken, 3 stacks */
+/** Enlightened C2 (7.3.52's text; no reference sim yet): 40% CRIT DMG for 15 s per loss of HP, 3 stacks */
 const C2_FRAMES = 900
 const C2_MAX = 3
 
 /**
- * Enlightened C2: DMG he takes on the field gives a CRIT DMG stack and refreshes the others. Bane
- * of All Evil's HP drain counts as DMG taken (player report: in game it gives the stacks)
+ * Enlightened C2: each loss of HP on the field, Bane of All Evil's drain among them, gives a CRIT
+ * DMG stack and refreshes the others
  */
 function gainC2(ctx: SimContext, s: XiaoState) {
   if (!betaKits || ctx.constellation('Xiao') < 2) return
@@ -187,6 +188,8 @@ const C6_FREE_FRAMES = 60
 /** Enlightenment: Lazuli (game files 7.3.51; no reference sim yet): Feathered Fight lasts 12 s, 3 stacks */
 const FEATHERED_FRAMES = 720
 const FEATHERED_MAX = 3
+/** Enlightened C1: his ATK bonus after gaining it */
+const C1_ATK_FRAMES = 600
 /** Its hits land this long after the plunge's impact (at C6 the first stack's, then the others') */
 const FEATHERED_DELAY = 18
 const FEATHERED_NEXT_DELAY = 30
@@ -201,18 +204,22 @@ function endBurst(ctx: SimContext, s: XiaoState) {
   }
 }
 
-/** Accord: a Skill or Burst cast gives a Feathered Fight stack and refreshes the others */
+/** Accord: a Skill or Burst cast gives a Feathered Fight stack and refreshes the others (C1: ATK too) */
 function gainFeathered(ctx: SimContext, s: XiaoState) {
   if (!betaKits || !partyHasAccord(ctx.members)) return
   if (ctx.now >= s.featheredEnd) s.feathered = 0
   s.feathered = Math.min(FEATHERED_MAX, s.feathered + 1)
   s.featheredEnd = ctx.now + FEATHERED_FRAMES
+  if (ctx.constellation('Xiao') >= 1)
+    ctx.buff('Xiao', ['Xiao', 'c1Feathered'], 'on', 0, C1_ATK_FRAMES, {
+      hitlag: 'recipient',
+    })
 }
 
 /**
  * Accord: an Anemo plunge's ground impact spends a Feathered Fight stack for an AoE Anemo hit (450%
- * ATK, Plunging DMG) 0.3 s later. C6 spends all of them instead, 180% ATK per stack and no 450% hit
- * (game files: C6's stacks fire only the 180% attacks), plus a Skill charge; C1 30 Energy (once
+ * ATK, Plunging DMG) 0.3 s later. C6 spends all of them instead, 250% ATK per stack and no 450% hit
+ * (game files: C6's stacks fire only their own attacks), plus a Skill charge; C1 30 Energy (once
  * every 15 s)
  */
 function spendFeathered(ctx: SimContext, s: XiaoState) {
@@ -250,6 +257,7 @@ export const kit = defineKit({
   element: 'anemo',
   plungeHeights: true,
   source: `${GCSIM}/xiao`,
+  simOnlyBuffs: rotationBuffsOf('Xiao', {}, { c1Feathered: 1 }),
   init: (): XiaoState => ({
     inQ: false,
     qTok: -1,
@@ -477,7 +485,7 @@ export const kit = defineKit({
   onStart(ctx) {
     if (betaKits && ctx.constellation('Xiao') >= 2)
       ctx.note(
-        "Xiao C2 (Enlightened): Bane of All Evil's HP drain counts as DMG he takes (a CRIT DMG stack each second); enemy hits are not modelled."
+        "Xiao C2 (Enlightened): Bane of All Evil's HP drain gives a CRIT DMG stack each second; enemy hits are not modelled."
       )
   },
   onHit(ctx, s: XiaoState, hit) {

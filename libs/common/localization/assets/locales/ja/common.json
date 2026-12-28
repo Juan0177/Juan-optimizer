@@ -1,0 +1,47 @@
+{
+  "social": {
+    "paypal": "PayPal",
+    "patreon": "Patreon",
+    "discord": "Discord"
+  },
+  "unselect": "選択解除",
+  "inventory": "インベントリー",
+  "ascending": "昇順",
+  "descending": "降順",
+  "sortBy": "並べ替え：",
+  "loading": "読み込み中...",
+  "edit": "編集",
+  "error": "エラー",
+  "reset": "リセット",
+  "info": "情報",
+  "close": "閉じる",
+  "delete": "削除",
+  "clear": "クリア",
+  "locked": "ロック中",
+  "unlocked": "未ロック",
+  "excluded": "除外中",
+  "included": "対象",
+  "selectlevel": "レベルを選択",
+  "gender": {
+    "F": "女性",
+    "M": "男性"
+  },
+  "storage": {
+    "title": "ストレージ使用量",
+    "info": "ローカルストレージの上限は合計5 MBで、このサイトの全アプリで共有しています。保存した各データベースが容量を使い、使用中のデータベースはさらに容量を使います。\n\n上限に近づくと、データを保存できなかったり、警告なしに消えたりすることがあります。",
+    "infoIndexedDb": "このブラウザのデータベースに保存済み",
+    "warning": "ローカルストレージの上限に近づいています。データを保存できなかったり、警告なしに消えたりすることがあります。",
+    "category": "カテゴリー",
+    "size": "使用容量",
+    "activeGo": "使用中のデータベース",
+    "goDb1": "データベース1",
+    "goDb2": "データベース2",
+    "goDb3": "データベース3",
+    "goDb4": "データベース4",
+    "notSaved": "変更がまだ保存されていません：再試行中"
+  },
+  "autocomplete": {
+    "open": "開く",
+    "none": "候補なし"
+  }
+}

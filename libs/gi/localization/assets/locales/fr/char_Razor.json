@@ -1,12 +1,14 @@
 {
-  "electroSigil": "Sceau électro",
-  "electroSigilAbsorbed": "Énergie régénérée si les sceau électro sont supprimés",
-  "opHitWithClawAndThunder": "L'adversaire a été touché par <strong>Griffe et tonnerre</strong> (Appui simple)",
-  "electroSigilPerProc": "Sceau électro par proc",
   "soulCompanion": {
-    "1": "Compagnon de l'âme DMG à 1 coup",
-    "2": "Compagnon de l'âme 2-Hit DMG",
-    "3": "Compagnon de l'âme DMG à 3 coups",
-    "4": "Compagnon de l'âme 4 coups DMG"
-  }
+    "1": "DGT du 1er coup d’Âme de loup",
+    "2": "DGT du 2e coup d’Âme de loup",
+    "3": "DGT du 3e coup d’Âme de loup",
+    "4": "DGT du 4e coup d’Âme de loup"
+  },
+  "electroSigil": "Sceau Électro",
+  "electroSigilAbsorbed": "Énergie régénérée si les sceaux Électro sont consommés",
+  "opHitWithClawAndThunder": "Ennemi touché par <strong>Griffe et tonnerre</strong> (appui simple)",
+  "electroSigilPerProc": "Sceaux Électro par déclenchement",
+  "wolf_dmgInc": "Augmentation suppl. des DGT de <strong>Loup de tonnerre</strong>",
+  "c6LockCond": "Après avoir consommé des sceaux Électro"
 }

@@ -1,0 +1,12 @@
+{
+  "biteDmg": "Dano da Mordida do Tubarão",
+  "bite_dmgInc": "Aumento de Dano da Mordida do Tubarão",
+  "wave1": "Dano com 1 Impulso da Onda",
+  "wave2": "Dano com 2 Impulsos da Onda",
+  "surgingDmg": "Dano da Mordida do Tubarão Gigante",
+  "surging_dmgInc": "Aumento de Dano da Mordida do Tubarão Gigante",
+  "surging_critRate_": "Taxa Crítica da Mordida do Tubarão Gigante",
+  "surging_critDMG_": "Dano Crítico da Mordida do Tubarão Gigante",
+  "a4Cond": "Façanhas da Surfista",
+  "c1FirstSurgingDmg": "Dano da primeira Mordida do Tubarão Gigante"
+}

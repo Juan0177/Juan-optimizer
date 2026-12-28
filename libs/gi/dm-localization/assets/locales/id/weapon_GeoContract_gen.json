@@ -1,22 +1,22 @@
 {
-  "name": "Senjata: Polearm",
+  "name": "Goldbound Pact",
   "description": {},
-  "passiveName": "",
+  "passiveName": "To Still Wind and Waves",
   "passiveDescription": {
     "0": {
-      "0": "HP +16%. Setelah Karakter yang mengenakan menciptakan Perisai, Karakter tersebut mendapatkan efek Geo Contract selama 20 detik: Setiap 1.000 poin Max HP Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter tersebut dan Karakter aktif sendiri dalam party sebesar 0,7%, hingga maksimum 28%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas akan meningkat 50% lagi."
+      "0": "Max HP +16%. Setelah menciptakan Perisai, Karakter yang mengenakan akan mendapatkan efek Unshakeable Lodestar selama 20 detik: Setiap 1.000 poin Max HP milik Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter ini dan Karakter aktif lain dalam party sendiri sebesar 0,7%, hingga maksimum 28%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas beserta batas maksimumnya akan meningkat 50%. Selain itu, Karakter juga akan mendaptkan 14 poin Energy saat mendapatkan efek Unshakeable Lodestar. Efek ini dapat terpicu sekali setiap 18 detik."
     },
     "1": {
-      "0": "HP +20%. Setelah Karakter yang mengenakan menciptakan Perisai, Karakter tersebut mendapatkan efek Geo Contract selama 20 detik: Setiap 1.000 poin Max HP Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter tersebut dan Karakter aktif sendiri dalam party sebesar 0,875%, hingga maksimum 35%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas akan meningkat 50% lagi."
+      "0": "Max HP +20%. Setelah menciptakan Perisai, Karakter yang mengenakan akan mendapatkan efek Unshakeable Lodestar selama 20 detik: Setiap 1.000 poin Max HP milik Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter ini dan Karakter aktif lain dalam party sendiri sebesar 0,9%, hingga maksimum 36%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas beserta batas maksimumnya akan meningkat 50%. Selain itu, Karakter juga akan mendaptkan 15 poin Energy saat mendapatkan efek Unshakeable Lodestar. Efek ini dapat terpicu sekali setiap 18 detik."
     },
     "2": {
-      "0": "HP +24%. Setelah Karakter yang mengenakan menciptakan Perisai, Karakter tersebut mendapatkan efek Geo Contract selama 20 detik: Setiap 1.000 poin Max HP Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter tersebut dan Karakter aktif sendiri dalam party sebesar 1,05%, hingga maksimum 42%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas akan meningkat 50% lagi."
+      "0": "Max HP +24%. Setelah menciptakan Perisai, Karakter yang mengenakan akan mendapatkan efek Unshakeable Lodestar selama 20 detik: Setiap 1.000 poin Max HP milik Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter ini dan Karakter aktif lain dalam party sendiri sebesar 1,1%, hingga maksimum 44%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas beserta batas maksimumnya akan meningkat 50%. Selain itu, Karakter juga akan mendaptkan 16 poin Energy saat mendapatkan efek Unshakeable Lodestar. Efek ini dapat terpicu sekali setiap 18 detik."
     },
     "3": {
-      "0": "HP +28%. Setelah Karakter yang mengenakan menciptakan Perisai, Karakter tersebut mendapatkan efek Geo Contract selama 20 detik: Setiap 1.000 poin Max HP Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter tersebut dan Karakter aktif sendiri dalam party sebesar 1,225%, hingga maksimum 49%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas akan meningkat 50% lagi."
+      "0": "Max HP +28%. Setelah menciptakan Perisai, Karakter yang mengenakan akan mendapatkan efek Unshakeable Lodestar selama 20 detik: Setiap 1.000 poin Max HP milik Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter ini dan Karakter aktif lain dalam party sendiri sebesar 1,3%, hingga maksimum 52%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas beserta batas maksimumnya akan meningkat 50%. Selain itu, Karakter juga akan mendaptkan 17 poin Energy saat mendapatkan efek Unshakeable Lodestar. Efek ini dapat terpicu sekali setiap 18 detik."
     },
     "4": {
-      "0": "HP +32%. Setelah Karakter yang mengenakan menciptakan Perisai, Karakter tersebut mendapatkan efek Geo Contract selama 20 detik: Setiap 1.000 poin Max HP Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter tersebut dan Karakter aktif sendiri dalam party sebesar 1,4%, hingga maksimum 56%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas akan meningkat 50% lagi."
+      "0": "Max HP +32%. Setelah menciptakan Perisai, Karakter yang mengenakan akan mendapatkan efek Unshakeable Lodestar selama 20 detik: Setiap 1.000 poin Max HP milik Karakter yang mengenakan akan meningkatkan DMG yang diakibatkan Karakter ini dan Karakter aktif lain dalam party sendiri sebesar 1,5%, hingga maksimum 60%. Jika Karakter yang mengenakan adalah Karakter Liyue, efek peningkatan DMG di atas beserta batas maksimumnya akan meningkat 50%. Selain itu, Karakter juga akan mendaptkan 18 poin Energy saat mendapatkan efek Unshakeable Lodestar. Efek ini dapat terpicu sekali setiap 18 detik."
     }
   }
 }

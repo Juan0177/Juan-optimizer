@@ -171,7 +171,7 @@
   "lockedPassive": {
     "name": "Iluminación: Lanzamiento de jade",
     "description": {
-      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Enhebrando la aguja»</strong>, Yelan se convertirá en un <strong>personaje iluminado: yin</strong>",
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Enhebrando la aguja»</strong>, Yelan se convertirá en un <strong>personaje iluminado: yin profundo</strong>",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
       "3": "Cuando el dado intrincado realice un ataque coordinado, si Yelan tiene el efecto de irrupción, consumirá dicho efecto para lanzar una flecha irruptora intrincada, con la que infligirá <hydro>Daño Hydro en el AdE</hydro> equivalente al 8% de su Vida Máx. Este daño se considera daño de Habilidad Definitiva.",

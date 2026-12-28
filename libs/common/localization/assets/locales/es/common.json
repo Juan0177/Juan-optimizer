@@ -1,0 +1,47 @@
+{
+  "social": {
+    "paypal": "PayPal",
+    "patreon": "Patreon",
+    "discord": "Discord"
+  },
+  "unselect": "Deseleccionar",
+  "inventory": "Inventario",
+  "ascending": "Ascendente",
+  "descending": "Descendente",
+  "sortBy": "Ordenar por:",
+  "loading": "Cargando...",
+  "edit": "Editar",
+  "error": "Error",
+  "reset": "Restablecer",
+  "info": "Información",
+  "close": "Cerrar",
+  "delete": "Eliminar",
+  "clear": "Borrar",
+  "locked": "Bloqueado",
+  "unlocked": "Desbloqueado",
+  "excluded": "Excluido",
+  "included": "Incluido",
+  "selectlevel": "Elegir nivel",
+  "gender": {
+    "F": "Mujer",
+    "M": "Hombre"
+  },
+  "storage": {
+    "title": "Uso de almacenamiento",
+    "info": "El almacenamiento local está limitado a 5 MB en total, y lo comparten todas las aplicaciones de esta web. Cada base de datos guardada ocupa espacio, y la que está activa ocupa algo más.\n\nSi te acercas al límite, puede que los datos no se guarden o se borren sin aviso.",
+    "infoIndexedDb": "Guardado en la base de datos de este navegador",
+    "warning": "Te acercas al límite del almacenamiento local: puede que los datos no se guarden o se borren sin aviso.",
+    "category": "Categoría",
+    "size": "Espacio usado",
+    "activeGo": "Base de datos activa",
+    "goDb1": "Base de datos 1",
+    "goDb2": "Base de datos 2",
+    "goDb3": "Base de datos 3",
+    "goDb4": "Base de datos 4",
+    "notSaved": "Cambios aún sin guardar: reintentando"
+  },
+  "autocomplete": {
+    "open": "Abrir",
+    "none": "Sin opciones"
+  }
+}

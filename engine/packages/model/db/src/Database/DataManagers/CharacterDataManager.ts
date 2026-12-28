@@ -18,15 +18,22 @@ import type { ICharacter, IGOOD } from '@genshin-optimizer/gi/good'
 import { parseCharacter } from '@genshin-optimizer/gi/good'
 import { coreStats } from '@genshin-optimizer/gi/stats'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
+import { DataManager } from '../DataManager'
+import type { IGO, ImportResult } from '../exim'
 
 export interface ICachedCharacter extends ICharacter {
   equippedArtifacts: Record<ArtifactSlotKey, string>
   equippedWeapon: string
 }
 
-import { DataManager } from '../DataManager'
-import type { IGO, ImportResult } from '../exim'
-import { GOSource } from '../exim'
+/** A character as it is saved: without what the other managers say of it (its gear) */
+const savedCharacter = ({
+  key,
+  level,
+  ascension,
+  talent,
+  constellation,
+}: ICharacter): ICharacter => ({ key, level, ascension, talent, constellation })
 
 export class CharacterDataManager extends DataManager<
   CharacterKey,
@@ -88,15 +95,7 @@ export class CharacterDataManager extends DataManager<
     }
   }
   override deCache(char: ICachedCharacter): ICharacter {
-    const { key, level, ascension, talent, constellation } = char
-    const result: ICharacter = {
-      key,
-      level,
-      ascension,
-      talent,
-      constellation,
-    }
-    return result
+    return savedCharacter(char)
   }
   override toStorageKey(key: CharacterKey): string {
     return `char_${key}`
@@ -199,82 +198,43 @@ export class CharacterDataManager extends DataManager<
     else setEq(key)
   }
 
-  hasDup(char: ICharacter, isGO: boolean) {
-    const db = this.getStorage(char.key)
-    if (!db) return false
-    if (isGO) {
-      return JSON.stringify(db) === JSON.stringify(char)
-    } else {
-      let { key, level, constellation, ascension, talent } = db
-      const dbGOOD = { key, level, constellation, ascension, talent }
-      ;({ key, level, constellation, ascension, talent } = char)
-      const charGOOD = { key, level, constellation, ascension, talent }
-      return JSON.stringify(dbGOOD) === JSON.stringify(charGOOD)
-    }
-  }
   triggerCharacter(key: LocationCharacterKey, reason: TriggerString) {
     if (key === 'Traveler')
       allTravelerKeys.forEach((ck) => this.trigger(ck, reason, this.get(ck)))
     else this.trigger(key, reason, this.get(key))
   }
-  override importGOOD(good: IGOOD & IGO, result: ImportResult) {
-    const plan = this.prepareImportGOOD(good, result)
-    if (!plan) return
-    for (let i = 0; i < plan.importCount; i++) plan.importAt(i)
-    plan.finish()
-  }
-  override async importGOODAsync(
+  protected override *importSteps(
     good: IGOOD & IGO,
-    result: ImportResult,
-    onStep?: (done: number, total: number) => Promise<void> | void
-  ) {
-    const plan = this.prepareImportGOOD(good, result)
-    if (!plan) return
-    for (let i = 0; i < plan.importCount; i++) {
-      plan.importAt(i)
-      if (onStep) await onStep(i + 1, plan.importCount)
-    }
-    plan.finish()
-  }
-  private prepareImportGOOD(good: IGOOD & IGO, result: ImportResult) {
-    result.characters.beforeMerge = this.values.length
+    { characters: counter, ignoreDups, keepCharNotInImport }: ImportResult
+  ): Generator<void> {
+    const before = this.keys
+    counter.beforeMerge = before.length
+    const entries = good.characters
+    if (!Array.isArray(entries) || !entries.length)
+      return yield* this.missingSteps(before, true, counter)
+    counter.import = entries.length
 
-    const source = good.source ?? 'Unknown'
-    const characters = good[this.dataKey]
-    if (!Array.isArray(characters) || !characters.length) {
-      result.characters.notInImport = this.values.length
-      result.characters.kept = [...this.values]
-      return undefined
-    }
-    result.characters.import = characters.length
-    const idsToRemove = new Set(this.keys)
-    return {
-      importCount: characters.length,
-      importAt: (i: number) => {
-        const c = characters[i]
-        if (!c || typeof c !== 'object' || !c.key) {
-          result.characters.invalid.push(c as ICharacter)
-          return
+    const saved = (char: ICharacter) => JSON.stringify(savedCharacter(char))
+    const inFile = new Set<CharacterKey>()
+    for (const entry of entries) {
+      const here = this.get(entry?.key)
+      const char = this.validate({ ...here, ...entry })
+      if (char) {
+        inFile.add(char.key)
+        if (here && saved(here) === saved(char)) counter.unchanged.push(char)
+        else {
+          this.set(char.key, char)
+          if (here) counter.changed.push(char)
         }
-        idsToRemove.delete(c.key)
-        if (
-          this.hasDup({ ...initialCharacter(c.key), ...c }, source === GOSource)
-        )
-          result.characters.unchanged.push(c as ICharacter)
-        else this.set(c.key, c)
-      },
-      finish: () => {
-        // Somnia shouldn't be removed on import.
-        idsToRemove.delete('Somnia')
-
-        const idtoRemoveArr = Array.from(idsToRemove)
-        if (result.keepCharNotInImport || result.ignoreDups) {
-          result.characters.notInImport = idtoRemoveArr.length
-          result.characters.kept = idtoRemoveArr.map((k) => this.get(k)!)
-        } else idtoRemoveArr.forEach((k) => this.remove(k))
-        result.characters.unchanged = []
-      },
+      } else counter.invalid.push(entry)
+      yield
     }
+    // (Somnia is not in the game: only our own files have it)
+    yield* this.missingSteps(
+      before.filter((key) => key !== 'Somnia' && !inFile.has(key)),
+      keepCharNotInImport || ignoreDups,
+      counter
+    )
   }
 }
 

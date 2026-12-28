@@ -4,5 +4,17 @@
   "icicleDmg": "Sát thương nhũ băng",
   "rebuke_critRate_": "Tỷ Lệ Bạo Kích Cú Đấm Trừng Phạt",
   "rebuke_critDMG_": "ST Bạo Kích Cú Đấm Trừng Phạt",
-  "rebuke_dmg_": "Tăng sát thương Cú Đấm Trừng Phạt"
+  "rebuke_dmg_": "Tăng sát thương Cú Đấm Trừng Phạt",
+  "hit3AddlMult": "Hệ số sát thương thêm của Cú Đấm Bài Xích đòn 3 khi Hàn Băng Phán Quyết",
+  "hit5AddlMult": "Hệ số sát thương thêm của Cú Đấm Bài Xích đòn 5 khi Hàn Băng Phán Quyết",
+  "lusterDmg": "Sát thương Cú Đấm Huy Hoàng",
+  "lusterAddlMult": "Hệ số sát thương thêm của Cú Đấm Huy Hoàng",
+  "5Hit_stellarconduct_dmg_": "Tăng sát thương Tinh-Siêu Dẫn của Cú Đấm Bài Xích đòn 5 khi Hàn Băng Phán Quyết",
+  "luster_stellarconduct_dmg_": "Tăng sát thương Tinh-Siêu Dẫn của Cú Đấm Huy Hoàng",
+  "chillingRepellingLuster_critRate_": "Tỷ Lệ Bạo Kích của Cú Đấm Bài Xích khi Hàn Băng Phán Quyết và Cú Đấm Huy Hoàng",
+  "chillingRepellingLuster_critDMG_": "ST Bạo Kích của Cú Đấm Bài Xích khi Hàn Băng Phán Quyết và Cú Đấm Huy Hoàng",
+  "normalAddlMult": "Hệ số sát thương thêm của Tấn Công Thường",
+  "chargedAddlMult": "Hệ số sát thương thêm của Trọng Kích",
+  "c1LusterCond": "Sau khi Cú Đấm Huy Hoàng đánh trúng kẻ địch",
+  "c15HitCond": "Sau khi Cú Đấm Bài Xích đòn 5 khi Hàn Băng Phán Quyết đánh trúng kẻ địch"
 }

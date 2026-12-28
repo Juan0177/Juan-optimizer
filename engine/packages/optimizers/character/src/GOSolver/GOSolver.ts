@@ -1,3 +1,5 @@
+import type { PostedError } from '@genshin-optimizer/common/util'
+import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
 import type { ArtifactsBySlot, SolverBuild } from '../common.js'
 import { countBuilds, mergeBuilds, mergePlot } from '../common.js'
 import type {
@@ -22,6 +24,9 @@ import {
   WorkHeap,
 } from './schedule.js'
 import { yieldTask } from './yieldTask.js'
+
+const workerError = ({ message, stack }: PostedError) =>
+  errorFrom({ message: `Worker Error: ${message}`, stack })
 
 /** Problems up to this many builds are solved by the lead worker alone, right away */
 const LOCAL_MAX = 1_000_000
@@ -470,8 +475,7 @@ export class GOSolver {
 
     const onMessage = (w: Worker, r: WorkerResult) => {
       if (this.finished) return
-      if (r.resultType === 'err' && r.run !== run)
-        return fail(new Error(`Worker Error: ${r.message}`))
+      if (r.resultType === 'err' && r.run !== run) return fail(workerError(r))
       if (r.run !== run) return
       if (w === leadWorker && this.leadTimer !== undefined) {
         clearTimeout(this.leadTimer)
@@ -560,7 +564,7 @@ export class GOSolver {
           }
           return
         case 'err':
-          return fail(new Error(`Worker Error: ${r.message}`))
+          return fail(workerError(r))
       }
       pump()
     }
@@ -568,11 +572,11 @@ export class GOSolver {
       w.onmessage = (e: MessageEvent<WorkerResult>) => onMessage(w, e.data)
       w.onerror = (e) =>
         fail(
-          new Error(
-            e.message
-              ? `Worker Error: ${e.message}`
-              : 'Could not load optimizer worker — try refreshing the page'
-          )
+          e.message
+            ? workerError(workerFailure(e, ''))
+            : new Error(
+                'Could not load optimizer worker — try refreshing the page'
+              )
         )
       this.workers.push(w)
     }

@@ -1,10 +1,10 @@
 {
-  "burstHits": "Numero di attivazioni del Daruma Muji-Muji",
-  "p2Heal": "Guarigione personaggi vicini",
-  "c1Text": "Il Daruma Muji-Muji ignora i limiti di PS e può attaccare gli avversari vicini e curare i personaggi contemporaneamente",
+  "burstHits": "Numero di attivazioni di Daruma Muji-Muji",
+  "p2Heal": "Guarigione dei personaggi vicini",
+  "c1Text": "Daruma Muji-Muji ignora i limiti di PS e può insieme attaccare gli avversari vicini e guarire i personaggi",
   "c2KickPressDmg_": "Bonus DAN Calcio turbine Fuufuu con pressione",
   "c2KickDmg_": "Bonus DAN Calcio turbine Fuufuu",
-  "c2Cond": "Tempo trascorso nello stato <strong>Turbine Fuufuu</strong>",
-  "c6DarumaDmgInc": "Aumento DAN Daruma Muji-Muji",
-  "c6DarumaHealInc": "Aumento guarigione Daruma Muji-Muji"
+  "c2Cond": "Tempo nello stato di <strong>Turbine Fuufuu</strong>",
+  "c6DarumaDmgInc": "Aum. DAN Daruma Muji-Muji",
+  "c6DarumaHealInc": "Aum. guarigione Daruma Muji-Muji"
 }

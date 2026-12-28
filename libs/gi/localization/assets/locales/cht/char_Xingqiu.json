@@ -1,5 +1,5 @@
 {
-  "skillCond": "Protected by Rain Swords",
-  "burstCond": "Under the effects of Rainbow Bladework",
-  "c2Cond": "Opponent's been hit by Sword Rain"
+  "skillCond": "受雨簾劍庇護",
+  "burstCond": "處於虹劍勢效果下",
+  "c2Cond": "敵人已被劍雨命中"
 }

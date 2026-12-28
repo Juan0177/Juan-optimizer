@@ -1,0 +1,20 @@
+{
+  "captureBlackDmg": "DGT de capture sur un ennemi avec une pierre noire",
+  "stonesPerCapture": "Pierres blanches par capture",
+  "a1DmgCond": "Forescience subtile : cumuls de DGT",
+  "a1CritRateCond": "Forescience subtile : cumuls de taux CRIT",
+  "a1EnerRechCond": "Forescience subtile : cumuls de recharge d’énergie",
+  "a1AvgCond": "Forescience subtile : pierres blanches placées (moyenne)",
+  "a1Stone_one": "{{count}} pierre",
+  "a1Stone_other": "{{count}} pierres",
+  "a1Stone_many": "{{count}} pierres",
+  "a4DmgInc": "Prochaine capture après le déchaînement élémentaire : augmentation des DGT",
+  "a4CaptureDmg": "DGT de capture après le déchaînement élémentaire",
+  "a4CaptureBlackDmg": "DGT de capture après le déchaînement élémentaire, sur un ennemi avec une pierre noire",
+  "a1MaxStacks": "Cumuls max de chaque bonus de Forescience subtile",
+  "grandAccordShare": "Grand accord : les autres membres illuminés reçoivent cette part des bonus de Forescience subtile",
+  "c1Duration": "Prolongation de la durée du plateau de jeu",
+  "c1Interval": "Intervalle des pierres blanches supplémentaires",
+  "c2Cond": "Captures déclenchées sur le plateau de jeu actuel",
+  "c2CaptureDmg": "Bonus de DGT de capture"
+}

@@ -87,11 +87,11 @@ export const dm = {
 } as const
 
 // Numbers only in the texts: White Stones per Capture (glossary), Subtle Foresight's stacks (4, 6
-// with Accord), Grand Accord's 75% share, C2's 3 stacks
+// with Accord), Grand Accord's 60% share, C2's 3 stacks
 export const stonesPerCapture = 4
 export const a1MaxStacks = 4
 export const a1AccordMaxStacks = 6
-export const grandAccordShare = 0.75
+export const grandAccordShare = 0.6
 export const c2MaxStacks = 3
 
 export const en = enlightened(key, 'yin')
@@ -141,7 +141,7 @@ const a1Value = (type: A1Type) =>
 export const a1Buffs = objKeyMap(a1Types, (type) =>
   infoMut(a1Value(type), { path: type })
 )
-// Grand Accord: the other Enlightened members get 75% of her Subtle Foresight buffs
+// Grand Accord: the other Enlightened members get 60% of her Subtle Foresight buffs
 export const a1GrandAccordDisp = objKeyMap(a1Types, (type) =>
   infoMut(
     equal(

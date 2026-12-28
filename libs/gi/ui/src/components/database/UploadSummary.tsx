@@ -18,10 +18,15 @@ type Counter = MergeResultCounter<unknown> | ImportResultCounter
 
 const listed = ['chars', 'weapons', 'arts']
 /** The items a number counts, for the kinds they can be shown of */
-const itemsOf = (kind: string, items: readonly unknown[] | undefined) =>
-  items?.length && listed.includes(kind)
+const itemsOf = (
+  kind: string,
+  items: number | readonly unknown[] | undefined
+) =>
+  typeof items === 'object' && items.length && listed.includes(kind)
     ? ({ kind, items } as UploadItems)
     : undefined
+const amount = (counted: number | readonly unknown[] | undefined) =>
+  typeof counted === 'object' ? counted.length : counted
 
 const invalidPreview = (invalid: unknown[]) =>
   JSON.stringify(invalid.slice(0, MAX_INVALID_PREVIEW), undefined, 2) +
@@ -68,58 +73,47 @@ export function GOODUploadInfo({
   const columns: {
     key: string
     label: string
-    value: (result: Counter) => number | undefined
-    /** What it counts (absent: not told) */
-    items?: (result: Counter) => readonly unknown[] | undefined
+    /** How many, or which ones where they are known (absent: not told) */
+    count: (result: Counter) => number | readonly unknown[] | undefined
     color?: string
     wide?: boolean
   }[] = [
     {
       key: 'import',
       label: t('count.inFile', 'In the file'),
-      value: (result) => result.import,
+      count: (result) => result.import,
     },
+    { key: 'new', label: name('new'), count: (result) => result.new },
     {
-      key: 'new',
-      label: name('new'),
-      value: (result) => ('new' in result ? result.new.length : undefined),
-      items: (result) => ('new' in result ? result.new : undefined),
-    },
-    {
-      key: 'upgraded',
-      label: name('upgraded'),
-      value: (result) =>
-        'upgraded' in result ? result.upgraded.length : undefined,
-      items: (result) => ('upgraded' in result ? result.upgraded : undefined),
+      key: 'updated',
+      label: name('updated'),
+      count: (result) =>
+        'upgraded' in result
+          ? [...result.upgraded, ...result.changed]
+          : result.changed,
     },
     {
       key: 'unchanged',
       label: name('unchanged'),
-      value: (result) =>
-        'unchanged' in result ? result.unchanged.length : undefined,
-      items: (result) => ('unchanged' in result ? result.unchanged : undefined),
+      count: (result) => result.unchanged,
       wide: true,
     },
     {
       key: 'removed',
       label: name('removed'),
-      value: (result) =>
-        'remove' in result ? result.remove.length : undefined,
-      items: (result) => ('remove' in result ? result.remove : undefined),
+      count: (result) => ('remove' in result ? result.remove : undefined),
       color: 'warning.main',
     },
     {
       key: 'notInImport',
       label: name('notInImport'),
-      value: (result) =>
-        'notInImport' in result ? result.notInImport : undefined,
-      items: (result) => ('kept' in result ? result.kept : undefined),
+      count: (result) => ('kept' in result ? result.kept : undefined),
       wide: true,
     },
   ]
   // (a column nothing is in says nothing)
-  const shown = columns.filter(({ value }) =>
-    rows.some(([, result]) => value(result))
+  const shown = columns.filter(({ count }) =>
+    rows.some(([, result]) => amount(count(result)))
   )
   const invalid = rows.flatMap(([key, result]) =>
     'invalid' in result && result.invalid?.length
@@ -183,9 +177,10 @@ export function GOODUploadInfo({
           {rows.map(([kind, result, after]) => (
             <tr key={kind}>
               <th scope="row">{name(kind)}</th>
-              {shown.map(({ key, label, value, items, color, wide }) => {
-                const n = value(result)
-                const list = itemsOf(kind, items?.(result))
+              {shown.map(({ key, label, count, color, wide }) => {
+                const counted = count(result)
+                const n = amount(counted)
+                const list = itemsOf(kind, counted)
                 const title = `${name(kind)} · ${label}`
                 return (
                   <Box

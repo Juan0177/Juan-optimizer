@@ -1,18 +1,22 @@
 {
   "skill": {
-    "dance1": "Sword Dance 1-Hit DMG",
-    "dance2": "Sword Dance 2-Hit DMG",
-    "whirl1": "Whirling Steps 1-Hit DMG",
-    "whirl2": "Whirling Steps 2-Hit DMG",
-    "wheel": "Water Wheel DMG"
+    "dance1": "劍舞步一段傷害",
+    "dance2": "劍舞步二段傷害",
+    "whirl1": "旋舞步一段傷害",
+    "whirl2": "旋舞步二段傷害",
+    "illusion": "水月傷害",
+    "wheel": "水輪傷害"
   },
   "passive1": {
-    "underChaliceEffect": "Under Golden Chalice's Bounty",
-    "notDendroHydroTeam": "Hint: Set your team with only Dendro and Hydro characters to see additional conditionals and effects",
-    "condName": "After being hit by a <dendro>Dendro attack</dendro> while affected by Golden Chalice's Bounty",
-    "bountifulCores": "Bloom reaction will create Bountiful Cores"
+    "underChaliceEffect": "處於金杯的豐饋效果下",
+    "notDendroHydroTeam": "提示：隊伍全為草元素與水元素角色時，可查看更多條件與效果",
+    "condName": "處於金杯的豐饋效果下受到<dendro>草元素傷害</dendro>後",
+    "bountifulCores": "綻放反應會產生豐穰之核"
+  },
+  "c1": {
+    "illusion_dmg_": "水月傷害加成"
   },
   "c4": {
-    "condName": "After the third dance step of Pirouette hits opponents"
+    "condName": "翩轉的第三段舞步命中敵人後"
   }
 }

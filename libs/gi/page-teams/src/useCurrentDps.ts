@@ -60,8 +60,9 @@ export function useCurrentDps(teamIds: readonly string[], wanted: boolean) {
           saveCurrentDps(database, teamId, key, damage)
           any = true
           setFound((n) => n + 1)
-        } catch {
+        } catch (error) {
           // (left as it was: worked out again once the team is opened)
+          console.error(error)
         }
       }
       if (cancelled) return
@@ -70,7 +71,8 @@ export function useCurrentDps(teamIds: readonly string[], wanted: boolean) {
     }
     const start = setTimeout(() => {
       setWorking(teamIds.some((id) => lacksDps(database, id)))
-      void run().catch(() => {
+      void run().catch((error) => {
+        console.error(error)
         if (!cancelled) setWorking(false)
       })
     }, 0)

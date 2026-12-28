@@ -1,8 +1,12 @@
 {
-  "infusion": "Sword, Claymore and Polearm Cryo Infusion",
-  "passive2": "Summoned Sword DMG",
-  "asc4Cond": "Opponent's been hit by Rimechaser Blade",
-  "constellation1": "Ice Blade DMG",
-  "constellation6": "Enemy has a lower percentage of their Max HP remaining",
-  "blades": "Spirit Blades summoned"
+  "infusion": "單手劍、雙手劍與長柄武器的冰元素附魔",
+  "passive2": "召喚的靈刃傷害",
+  "asc4Cond": "敵人已被追冰劍訣命中",
+  "constellation1": "冰之刃傷害",
+  "constellation6": "敵人剩餘生命值百分比較低",
+  "blades": "召喚的靈刃數",
+  "enlightened": {
+    "bladeDmg": "協同靈刃傷害",
+    "c6AfterCast": "施放<strong>靈刃·重華疊霜</strong>或<strong>靈刃·雲開星落</strong>後"
+  }
 }

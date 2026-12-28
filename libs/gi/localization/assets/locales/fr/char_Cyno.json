@@ -1,9 +1,13 @@
 {
-  "p1Dmg": "Duststalker Bolt DMG",
-  "judication": "Déclenchement de l'effet de jugement",
-  "burstNormalDmgInc": "Attaque normale de Pactworn Pathclearer DMG Inc.",
-  "boltDmgInc": "Duststalker Bolt DMG Inc.",
-  "duringBurst": "Dans l'état <strong>Pactworn Pathclearer</strong>.",
-  "afterBurstOrJudication": "Après avoir utilisé <strong>Rite sacré : Rapidité du loup</strong> ou en déclenchant l'effet Judication",
-  "a1soulfarer_dmg_": "Bonus de DMG du Chasmic Soulfarer"
+  "duringBurst": "En état <strong>Éclaireur sermenté</strong>",
+  "p1Dmg": "DGT d’éclair de sable",
+  "p1StellarDmg": "DGT d’éclair de sable « Étoime »",
+  "judication": "Déclenchement de l’effet Ordalie",
+  "afterBurstOrJudication": "Après avoir utilisé <strong>Liturgie : Rapidité lupine</strong> ou déclenché l’effet Ordalie",
+  "burstNormalDmgInc": "Augm. des DGT d’attaque normale d’éclaireur sermenté",
+  "boltDmgInc": "Augm. des DGT d’éclair de sable",
+  "boltStellarDmgInc": "Augm. des DGT d’éclair de sable « Étoime »",
+  "a1soulfarer_dmg_": "Bonus de DGT de Traversée abyssale",
+  "c1Cond": "Personnage sous l’effet <strong>S’élever ensemble</strong>",
+  "c2Cond": "Après avoir touché un ennemi avec une attaque normale ou chargée sous l’effet <strong>S’élever ensemble</strong>"
 }

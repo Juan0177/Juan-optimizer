@@ -3,19 +3,19 @@
     "amuletGenAmt": "Nombre d'amulettes d'abondance générées",
     "absorb": "Après avoir absorbé une amulette d'abondance",
     "enerRest": {
-      "none": "Pluie d'énergie. par amulette",
-      "over35": "Régénération d'énergie par amulette (plus de 35 % d'énergie)",
-      "under35": "Régénération d'énergie par amulette (en dessous de 35 % d'énergie)"
+      "none": "Régén. d’énergie par amulette",
+      "over35": "Régén. d’énergie par amulette (plus de 35% d’énergie)",
+      "under35": "Régén. d’énergie par amulette (moins de 35% d’énergie)"
     }
   },
   "burst": {
-    "3rd": "3e DMG sur le tonnerre tombant",
-    "thunderCd": "CD Falling Thunder"
+    "3rd": "DGT de la 3e Foudre majestueuse",
+    "thunderCd": "TdR de Foudre majestueuse"
   },
   "passive2": {
-    "enerRech_": "Amulette d'abondance recharge énergétique supplémentaire"
+    "enerRech_": "Recharge d’énergie supplémentaire d’amulette d’abondance"
   },
   "c2": {
-    "thunderHit": "L'adversaire a été touché par <strong>Tonnerre tombant</strong>"
+    "thunderHit": "Ennemi touché par <strong>Foudre majestueuse</strong>"
   }
 }

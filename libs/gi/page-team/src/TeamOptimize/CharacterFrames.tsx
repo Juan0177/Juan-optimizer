@@ -15,6 +15,7 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { useSimText } from '@genshin-optimizer/gi/i18n'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import { Box, Button, ButtonBase, Typography } from '@mui/material'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -30,6 +31,7 @@ import {
   frameRow,
   line,
 } from './FrameLayout'
+import type { HitLabel } from './hitLabel'
 import { MemberAvatar } from './MemberAvatar'
 import { actionName, FramesInput, seconds } from './RotationTiming'
 import {
@@ -74,7 +76,9 @@ export function CharacterFrames({
   setFrameData,
   rotation,
   onStep,
+  hitLabel,
 }: {
+  hitLabel: HitLabel
   member: CharacterKey
   team: FrameTeam
   select: (ck: CharacterKey) => void
@@ -87,6 +91,7 @@ export function CharacterFrames({
   onStep: SelectFrame
 }) {
   const { t } = useTranslation('page_team')
+  const simText = useSimText()
   const { gender } = useDBMeta()
   const [filter, setFilter] = useState<'all' | 'used' | 'modes' | 'edited'>(
     'all'
@@ -193,11 +198,13 @@ export function CharacterFrames({
     const base = key !== baseKey ? edits?.[baseKey] : undefined
     const inherited = !edited && base
     const edit = edited || base
-    const label = variant?.label ?? actionName(t, action)
+    const label = variant?.label
+      ? simText(variant.label)
+      : actionName(t, action)
     const after = key.match(/[:-]after(\w+)$/)?.[1]
     const from = key.match(/:from(\d+)$/)?.[1]
     const mode = [
-      variant?.mode,
+      variant?.mode && simText(variant.mode),
       key.includes('assisted') &&
         t('teamOpt.frames.assisted', 'With Xianyun’s Burst'),
       after &&
@@ -276,6 +283,7 @@ export function CharacterFrames({
         )}
 
         <EditProfile
+          hitLabel={hitLabel}
           key={key}
           member={member}
           profile={profile}
@@ -538,7 +546,9 @@ function EditProfile({
   inherited,
   hasBaseEdit,
   save,
+  hitLabel,
 }: {
+  hitLabel: HitLabel
   member: CharacterKey
   profile: FrameProfile
   edit?: ActionFrameEdit
@@ -706,6 +716,7 @@ function EditProfile({
           )}
       </Box>
       <FrameFacts
+        hitLabel={hitLabel}
         member={member}
         profile={profile}
         frames={shifted.frames}

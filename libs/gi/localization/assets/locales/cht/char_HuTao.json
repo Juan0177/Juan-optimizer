@@ -1,15 +1,27 @@
 {
   "paramita": {
-    "enter": "In the <strong>Paramita Papilio</strong> state",
-    "end": "After the <strong>Paramita Papilio</strong> state ends"
+    "enter": "處於<strong>彼岸蝶舞</strong>狀態",
+    "end": "<strong>彼岸蝶舞</strong>狀態結束後"
   },
   "constellation2": {
-    "applyBloodBlossom": "Applies <strong>Blood Blossom</strong> effect"
+    "applyBloodBlossom": "施加<strong>血梅香</strong>效果"
   },
   "constellation4": {
-    "condName": "After defeating an enemy affected by a <strong>Blood Blossom</strong>"
+    "condName": "擊敗處於<strong>血梅香</strong>影響下的敵人後"
   },
   "constellation6": {
-    "condName": "After HP drops below 25% or suffering a lethal strike"
+    "condName": "生命值降至 25% 以下，或承受致命攻擊後"
+  },
+  "enlightened": {
+    "regenSingle": "元素戰技生命值回復（單一敵人）",
+    "lowHpRegenSingle": "低生命值時元素戰技生命值回復（單一敵人）",
+    "a1Papilio": "啟玄成員，<strong>彼岸蝶舞</strong>持續期間",
+    "a4Linger": "生命值回升至 50% 以上後，44% 加成仍會持續",
+    "normalMult": "<strong>彼岸蝶舞</strong>狀態下的普通攻擊傷害",
+    "chargedMult": "<strong>彼岸蝶舞</strong>狀態下的重擊傷害",
+    "c1Umbra": "重擊消耗的<strong>蝶影</strong>層數",
+    "c2BloodBlossom": "敵人處於<strong>血梅香</strong>影響下",
+    "c6Threshold": "觸發時生命值降至",
+    "c6FatalHeal": "受到致命傷害時的治療（每 60 秒一次）"
   }
 }

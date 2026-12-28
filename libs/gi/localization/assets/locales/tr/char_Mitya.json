@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(Kademeli İşaret başına)",
+  "gradientAll": "Kademeli Patlama Hasarı (Aşırı Yüklü, tüm işaretler)",
+  "steadyDetonateAll": "Kararlı Çekirdek Patlaması Hasarı (tüm işaretler)",
+  "coreCond": "Tespit Çekirdeği alanda",
+  "steady": "Kararlı",
+  "overloaded": "Aşırı Yüklü",
+  "beaconsCond": "Mitya’nın sahip olduğu Kademeli İşaret sayısı",
+  "a4Cond": "Oluşturulan Kademeli İşaret sayısı (son 15 sn)",
+  "c4Dmg": "Tespit Çekirdeği Yıldız İletimi Hasarı (tüketilen her 5 Kademeli İşaret için)"
+}

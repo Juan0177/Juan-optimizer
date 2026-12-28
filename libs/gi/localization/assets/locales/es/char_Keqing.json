@@ -1,4 +1,12 @@
 {
   "c1DMG": "Daño de Fuerza atronadora",
-  "recast": "Tras relanzar <strong>Retorno estelar</strong>"
+  "recast": "Tras volver a usar <strong>Retorno estelar</strong>",
+  "enlightened": {
+    "thunderbrand": "Duración de la marca del trueno (de la cuña relámpago)",
+    "starslashDmg": "Daño del tajo estelar del favor enigmático",
+    "autoMult": "Daño de Ataque Normal y Cargado (del original)",
+    "skillBurstMult": "Daño de Habilidad Elemental y Definitiva (del original)",
+    "c1Thunderbrand": "Tras aplicar la <strong>marca del trueno</strong>",
+    "c4Thunderbrand": "Un personaje fuera del campo golpeó a un enemigo con la <strong>marca del trueno</strong>"
+  }
 }

@@ -1,8 +1,8 @@
 {
   "states": {
-    "evengleam": "Evengleam",
-    "afterglow": "Afterglow",
-    "dawnblaze": "Dawnblaze"
+    "evengleam": "夕暮",
+    "afterglow": "流霞",
+    "dawnblaze": "朝暉"
   },
-  "condName": "Current state"
+  "condName": "目前狀態"
 }

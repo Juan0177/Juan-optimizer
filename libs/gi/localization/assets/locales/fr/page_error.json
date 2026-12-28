@@ -5,12 +5,12 @@
   "fixes": {
     "1": "Actualiser la page",
     "2": "Désactiver toutes les extensions du navigateur et actualiser à nouveau",
-    "3": "Téléchargez votre (vos) base(s) de données ci-dessous et conservez-la en lieu sûr. Cliquez sur le bouton 'Delete ALL Stellar Optimizer Data' et téléchargez à nouveau votre (vos) base(s) de données."
+    "3": "Téléchargez vos bases de données ci-dessous et conservez-les en lieu sûr. Cliquez sur « Supprimer toutes les données Stellar Optimizer », puis importez-les à nouveau."
   },
   "p2": "Si vous avez fait ce qui précède et que vous n'avez toujours pas réussi à revenir ici, veuillez soumettre un rapport sur notre page GitHub Issues, ou sur le canal Bug Reports de notre Discord.",
   "report": {
-    "1": "Téléchargez votre (vos) DB(s) ci-dessous",
-    "2": "Copier le texte du rapport dans la case ci-dessous",
+    "1": "Téléchargez vos bases de données ci-dessous",
+    "2": "Copiez le texte du rapport dans la case ci-dessous",
     "3": "Cliquez <1>ici</1> pour faire un rapport sur GitHub. Collez le texte dans la description, remplissez les étapes de reproduction, et incluez vos fichiers JSON (vous devrez peut-être les renommer pour qu'ils se terminent par '.txt').",
     "4": "Ou cliquez <1>ici</1> pour faire un rapport sur Discord. Ouvrez le canal #🐛bug-reports, créez un nouveau fil de discussion et collez le texte dans la boîte de message. Remplissez les étapes de reproduction et téléchargez vos fichiers JSON."
   },
@@ -18,5 +18,27 @@
   "caption": "Images en direct de nos ingénieurs enquêtant sur le problème",
   "confirmNuke": "Êtes-vous sûr de vouloir supprimer TOUTES les données de Stellar Optimizer ? C'est irréversible !",
   "finishNuke": "Effacement de toutes les données Stellar Optimizer. Actualisation de la page.",
-  "nuke": "Supprimer toutes les données Stellar Optimizer"
+  "nuke": "Supprimer toutes les données Stellar Optimizer",
+  "crash": {
+    "again": "Si cela se reproduit",
+    "body": "Rechargez la page pour continuer. Vos données restent enregistrées dans ce navigateur.",
+    "copied": "Copié",
+    "copy": "Copier",
+    "deleteDetail": "Les quatre bases de données et les réglages de ce navigateur sont supprimés. Téléchargez d’abord les bases de données pour en garder une copie.",
+    "details": "Détails de l’erreur",
+    "home": "Ouvrir l’accueil",
+    "update": "Une version plus récente est sortie, qui corrige peut-être déjà ce problème. Vos données restent enregistrées dans ce navigateur.",
+    "updateButton": "Mettre à jour et recharger"
+  },
+  "crashReport": {
+    "contact": "Nom Discord, pour une réponse (facultatif)",
+    "doing": "Que faisiez-vous à ce moment-là ? (facultatif)",
+    "error": "Envoi impossible. Vérifiez la connexion et réessayez.",
+    "limited": "Trop de rapports pour le moment : réessayez plus tard.",
+    "send": "Envoyer le rapport",
+    "sending": "Envoi…",
+    "sent": "Envoyé. Merci, cela aide beaucoup.",
+    "title": "Envoyer ceci au développeur",
+    "what": "Cela envoie l’erreur, les détails de cette page, vos derniers clics et une copie de vos données enregistrées, que seul le développeur du site peut lire."
+  }
 }

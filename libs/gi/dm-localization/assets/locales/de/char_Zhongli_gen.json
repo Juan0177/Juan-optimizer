@@ -71,6 +71,33 @@
       "18": "<br/>",
       "19": "<i>Der Fels ist hart und schleift rohe Jade zu wertvollen Edelsteinen.</i>"
     },
+    "upgradedDescription": {
+      "0": "In den Bergen, auf und unter der Erde sowie in den Steinen, die überall herumliegen, steckt die Geo-Kraft. Nur äußerst wenige sind dazu in der Lage, diese Kraft aktiv zu nutzen.",
+      "1": "<br/>",
+      "2": "<strong>Drücken</strong>",
+      "3": "Konzentriert die überall auf der Erde vorhandene Geo-Kraft zu einem Hügelkamm.",
+      "4": "<br/>",
+      "5": "<strong>Gedrückt halten</strong>",
+      "6": "Lässt Geo-Objekte in der Nähe explodieren und verursacht folgende Effekte:",
+      "7": [
+        " Erstellt einen Hügelkamm.",
+        " Erstellt einen Jadeblock, der Schaden basierend auf Zhonglis max. LP abhält.",
+        " Verursacht <geo>Geo-Flächenschaden</geo>.",
+        " Verbraucht bei Anwesenheit von Zielen mit <geo>Geo</geo>-Kraft die <geo>Geo</geo>-Kraft von bis zu zwei dieser Ziele. Dieser Effekt verursacht keinen Schaden."
+      ],
+      "8": "<br/>",
+      "9": "<strong>Hügelkamm</strong>",
+      "10": "Verursacht beim Entstehen <geo>Geo-Flächenschaden</geo>.",
+      "11": "Verursacht während der Wirkungsdauer eine Schwingung in Einklang mit anderen <geo>Geo-Objekten</geo> in der Umgebung, die Gegnern in der Umgebung <geo>Geo-Schaden</geo> zufügt.",
+      "12": "Der Hügelkamm gilt als <geo>Geo-Objekt</geo>, blockiert Angriffe und kann erklommen werden.",
+      "13": "Standardmäßig kann zu einem Zeitpunkt nur ein von Zhongli selbst erstellter Hügelkamm existieren.",
+      "14": "<br/>",
+      "15": "<strong>Jadeblock-Schild</strong>",
+      "16": "Hält bei elementarem sowie physischem Schaden 150 % ab.",
+      "17": "Verringert den WDS gegen alle Elemente sowie den physischen WDS von Gegnern in der Nähe von Jadeblöcken geschützer Figuren mit geringer Reichweite um 20 %, nicht stapelbar.",
+      "18": "<br/>",
+      "19": "<i>Der Fels ist hart und schleift rohe Jade zu wertvollen Edelsteinen.</i>"
+    },
     "skillParams": {
       "0": "Hügelkamm-SCH/Resonanz-SCH",
       "1": "Abklingzeit für Drücken",
@@ -157,18 +184,18 @@
   "lockedPassive": {
     "name": "Erleuchtung – Himmelspol",
     "description": {
-      "0": "Betrachtet Zhongli nach dem Abschluss von <strong>Annalen der Erleuchtung – Mäßigung</strong> sowohl als <strong>Xianyang</strong>- als auch als <strong>Dongyin</strong>-Figur.",
+      "0": "Betrachtet Zhongli nach dem Abschluss von <strong>„Annalen der Erleuchtung – Mäßigung“</strong> sowohl als <strong>Strahlendes Yang</strong>- als auch als <strong>Tiefes Yin</strong>-Figur.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>:",
-      "3": "Verstärkt alle von Zhongli erschaffenen <strong>Hügelkämme</strong>:",
-      "4": [
+      "3": "Erhöht, wenn sich außer Zhongli noch 1/2/3 andere Figuren aus Liyue in der Truppe befinden, den Schaden von <strong>Einstürzender Himmel</strong> um 49/59/69 % von Zhonglis eigenen max. LP. Erschafft außerdem beim Herabstürzen von Einstürzender Himmel am Einschlagsort einen <strong>Hügelkamm</strong>.",
+      "4": "Verstärkt alle von Zhongli erschaffenen <strong>Hügelkämme</strong>:",
+      "5": [
         " Erschafft, wenn ein Hügelkamm von Gegnern zerstört wird, an dessen Stelle einen <strong>Hügelkamm – Abwandlung</strong>. Hügelkamm – Abwandlung gilt nicht als <geo>Geo-Objekt</geo>, besitzt aber ansonsten dieselben Eigenschaften wie ein Hügelkamm.",
         " Verleiht der aktuellen Figur in der Nähe des Hügelkamms den Effekt <strong>Tausend Felsen im Einklang</strong>.",
-        " Wenn ein Hügelkamm in Resonanz tritt, löst die vom Effekt <strong>Tausend Felsen im Einklang</strong> betroffene Figur eine besondere <strong>Himmelspol-Resonanz</strong> aus, die Gegnern in der Nähe <geo>Geo-Flächenschaden</geo> in Höhe von 25,9 % von Zhonglis max. LP zufügt, 1,8 s Abklingzeit. Verringert, wenn Gegner durch Angriffe von <strong>Himmelspol-Resonanz</strong> getroffen werden, basierend auf Zhonglis max. LP 6 s lang jeglichen Elementarwiderstand und phys. WDS von Gegnern um 0,25 % pro 1.000 LP, max. um 10 %."
+        " Wenn ein Hügelkamm in Resonanz tritt, löst die vom Effekt <strong>Tausend Felsen im Einklang</strong> betroffene Figur eine besondere <strong>Himmelspol-Resonanz</strong> aus, die Gegnern in der Nähe <geo>Geo-Flächenschaden</geo> in Höhe von 25,9 % von Zhonglis max. LP zufügt, 1,8 s Abklingzeit. Verringert, wenn Gegner durch Angriffe von <strong>Himmelspol-Resonanz</strong> getroffen werden, basierend auf Zhonglis max. LP 6 s lang jeglichen Elementarwiderstand und phys. WDS von Gegnern um 0,5 % pro 1.000 max. LP, max. um 17,5 %."
       ],
-      "5": "<br/>",
-      "6": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>:",
-      "7": "Erhöht für Figuren, die vom Effekt <strong>Tausend Felsen im Einklang</strong> betroffen sind, die Schildeffizienz um 25 %."
+      "6": "<br/>",
+      "7": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Großer Einklang</strong></tooltip>: Erhöht die LP von Zhongli und allen anderen erleuchteten Figuren in der Truppe um 25 %."
     }
   },
   "constellation1": {
@@ -177,8 +204,8 @@
       "0": "Bis zu 2 Hügelkämme von <strong>Dominus Lapidis</strong> können gleichzeitig existieren."
     },
     "upgradedDescription": {
-      "0": "Es können maximal 2 von der Elementarfähigkeit <strong>Dominus Lapidis</strong> erschaffene Hügelkämme gleichzeitig existieren und die Anzahl der möglichen Anwendungen der Elementarfähigkeit erhöht sich um 1.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Wenn eine Figur unter dem Einfluss des Effekts <strong>Tausend Felsen im Einklang</strong> von mindestens zwei <strong>Hügelkämmen</strong> beeinflusst wird, verursacht <strong>Himmelspol-Resonanz</strong> 130 % des ursprünglichen Schadens."
+      "0": "Es können maximal 2 von der Elementarfähigkeit <strong>Dominus Lapidis</strong> erschaffene Hügelkämme gleichzeitig existieren.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Wenn eine Figur unter dem Einfluss des Effekts <strong>Tausend Felsen im Einklang</strong> von mindestens zwei <strong>Hügelkämmen</strong> beeinflusst wird, verursacht <strong>Himmelspol-Resonanz</strong> 139 % des ursprünglichen Schadens."
     }
   },
   "constellation2": {
@@ -187,8 +214,8 @@
       "0": "<strong>Einstürzender Himmel</strong> gibt aktuellen Figuren in der Nähe des Sturzes einen Jadeblock zum Schutz."
     },
     "upgradedDescription": {
-      "0": "<strong>Einstürzender Himmel</strong> gibt aktuellen Figuren in der Nähe des Sturzes einen Jadeblock zum Schutz.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erhöht den von Figuren, die im Schutz eines Jadeblocks stehen, Gegnern zugefügten Schaden um 50 %."
+      "0": "Verleiht aktuellen Figuren in der Nähe beim Einschlag des Meteoriten von <strong>Einstürzender Himmel</strong> einen Jadeblockschild.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Erschafft beim Einschlag des Meteoriten von <strong>Einstürzender Himmel</strong> zusätzlich einen <strong>Hügelkamm</strong>. Erhöht während der Dauer des Effekts <strong>Vereinte Felsen</strong> den Gegnern von Zhongli und Figuren mit dem Effekt <strong>Vereinte Felsen</strong> zugefügten Schaden um 50 %."
     }
   },
   "constellation3": {
@@ -205,7 +232,7 @@
       "1": "Verlängert den Effekt der Versteinerung von Einstürzender Himmel um 2 s."
     },
     "upgradedDescription": {
-      "0": "Vergößert den Wirkungsbereich von <strong>Einstürzender Himmel</strong> um 20 % , verlängert die Dauer des Effekts „Versteinert“ um 2 s und erhöht den verursachten Schaden um 200 %.",
+      "0": "Vergrößert den Wirkungsbereich von <strong>Einstürzender Himmel</strong> um 20 %, verlängert die Dauer des Effekts „Versteinert“ um 2 s und erhöht den verursachten Schaden um 200 %.",
       "1": "Erhöht zudem nach dem Anwenden der Spezialfähigkeit <strong>Einstürzender Himmel</strong> Zhonglis LP 15 s lang um 50 %."
     }
   },
@@ -225,7 +252,8 @@
     "upgradedDescription": {
       "0": "Stellt der aktuellen Figur LP in Höhe von 40 % des Schadens wieder her, wenn der Jadeblock-Schild Schaden erleidet.",
       "1": "Die bei jeder Heilung wiederhergestellten LP können 8 % der max. LP der aktuellen Figur nicht übersteigen.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verleiht, wenn der Hügelkamm in Resonanz tritt, Figuren unter dem Effekt <strong>Tausend Felsen im Einklang</strong> den Effekt <strong>Strahlender Himmel</strong>: Verbraucht diesen Effekt beim nächsten Treffer eines Gegners und beschwört eine herabstürzende Geo-Lanze herbei, die <strong>Geo-Flächenschaden</strong> in Höhe von 59 % von Zhonglis LP verursacht, 3,8 s Abklingzeit."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Einklang</strong></tooltip>: Verstärkt den Effekt des Sternbilds <strong>„Heimat der Jade“</strong>: Erhöht während der Dauer des Effekts <strong>Tausend Felsen im Einklang</strong> den Gegnern durch Zhongli und Figuren unter dem Effekt <strong>Tausend Felsen im Einklang</strong> zugefügten Schaden um 50 % und den KSCH um 80 %.",
+      "3": "Verleiht, wenn der Hügelkamm in Resonanz tritt, Figuren unter dem Effekt <strong>Tausend Felsen im Einklang</strong> den Effekt <strong>Strahlender Himmel</strong>: Verbraucht diesen Effekt beim nächsten Treffer eines Gegners und beschwört eine herabstürzende Geo-Lanze herbei, die <strong>Geo-Flächenschaden</strong> in Höhe von 59 % von Zhonglis LP verursacht, 3,8 s Abklingzeit."
     }
   }
 }

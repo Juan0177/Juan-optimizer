@@ -1,0 +1,13 @@
+{
+  "burstForm": "Zustand der <strong>Essenzumwandlung</strong>",
+  "whiteForm": "<strong>Bestätigung der Helligkeit</strong>",
+  "darkForm": "<strong>Leugnung der Dunkelheit</strong>",
+  "a1Dendro": "Nachdem ein Teammitglied <pyro>In Flammen</pyro> ausgelöst oder einem Gegner <pyro>in Flammen</pyro> <pyro>Pyro-SCH</pyro> oder <dendro>Dendro-SCH</dendro> zugefügt hat",
+  "a1Anemo": "Nachdem ein Teammitglied <pyro>Pyro-Verwirbelung</pyro> ausgelöst hat",
+  "a1Geo": "Nachdem ein Teammitglied <pyro>Pyro-Kristallisation</pyro> ausgelöst hat",
+  "burstPeriodic_mult_": "Mult. des regelmäßigen Burst-SCH",
+  "a4Cond": "Eine Stapelung „Urform“ wird verbraucht",
+  "c1Cond": "Eine Stapelung <strong>Erleuchtungswandel</strong> wird verbraucht",
+  "burst_defIgn_": "Ignorierte VTD (Spezialfähigkeit)",
+  "dark_burst_defIgn_": "Ignorierte VTD (Spezialfähigkeit, Leugnung der Dunkelheit)"
+}

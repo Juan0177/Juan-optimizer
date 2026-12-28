@@ -1,8 +1,9 @@
-import type {
-  DBStorage,
-  DbIndexKey,
-  DbVersionKey,
-  StorageType,
+import {
+  type DBStorage,
+  type DbIndexKey,
+  type DbVersionKey,
+  type StorageType,
+  setAside,
 } from './DBStorage'
 
 /** A batch of changes to save: everything removed first when `clear`, then each entry (a value, or `null`: removed) */
@@ -79,7 +80,7 @@ export class DBCachedStorage implements DBStorage {
     try {
       return JSON.parse(string)
     } catch {
-      this.remove(key)
+      setAside(this, key, string)
       return undefined
     }
   }

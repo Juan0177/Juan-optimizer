@@ -6,5 +6,7 @@
   "lockedCond": "Distintivi Bumbum posseduti",
   "c1Cond": "Dopo aver evocato una scintilla",
   "c2CondName": "Avversario colpito dalle mine di <strong>Coniglio Bumbum</strong>",
-  "c6CondName": "Dopo aver usato Schizzi e scintille"
+  "c6CondName": "Dopo aver usato Schizzi e scintille",
+  "a1CondName": "Con una Scintilla esplosiva",
+  "a1CondName2": "Il prossimo attacco caricato non consuma vigore."
 }

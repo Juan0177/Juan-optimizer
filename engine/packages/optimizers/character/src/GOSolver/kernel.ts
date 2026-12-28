@@ -1,4 +1,5 @@
 import type { OptNode } from '@genshin-optimizer/gi/wr'
+import { numberText } from '@genshin-optimizer/gi/wr'
 import type { MinMax } from '../common.js'
 import { joined, type Line, liveLines, splitLines } from './kernelParts.js'
 
@@ -493,10 +494,8 @@ function splitKernelSource(
 }
 
 function lit(v: number): string {
-  if (Number.isNaN(v)) return 'NaN'
-  if (v === Number.POSITIVE_INFINITY) return 'Infinity'
-  if (v === Number.NEGATIVE_INFINITY) return '(-Infinity)'
-  return v < 0 || Object.is(v, -0) ? `(${v})` : `${v}`
+  const text = numberText(v)
+  return v < 0 || Object.is(v, -0) ? `(${text})` : text
 }
 
 /** Point evaluation of several node groups sharing common sub-expressions */

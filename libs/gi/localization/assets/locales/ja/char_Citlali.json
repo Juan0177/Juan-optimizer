@@ -1,0 +1,7 @@
+{
+  "frostfallStorm_dmgInc": "霜落の嵐のダメージアップ",
+  "iceStorm_dmgInc": "氷晶の嵐のダメージアップ",
+  "a1Cond": "イツパパがフィールド上にいる時、付近にいるチームのキャラクターが<shattered>凍結</shattered>か<vaporize>溶解</vaporize>反応を起こす",
+  "c1Cond": "星の刃を消費",
+  "c2Cond": "白曜シールドに守られたキャラクター"
+}

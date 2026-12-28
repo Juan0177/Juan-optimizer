@@ -254,7 +254,7 @@ export function createSimPlay(
         }
     }
     // A Burst every Nth rotation, not in this copy: only the member's short Burst plays (Varesa's
-    // Volcanic Kablam, Flins' Thunderous Symphony, which spend part of the Energy); the full one is
+    // Volcano Kablam, Flins' Thunderous Symphony, which spend part of the Energy); the full one is
     // left out, before any swap to it
     if (action.kind === 'burst' && action.onlyShort) {
       const short = kit?.shortBurstVariant

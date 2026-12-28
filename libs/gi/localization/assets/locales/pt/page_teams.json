@@ -1,4 +1,66 @@
 {
+  "empty": {
+    "title": "Nenhuma equipe ainda",
+    "description": "Uma equipe tem até quatro personagens, para que os buffs, a ressonância e as reações deles apareçam em todos os números de dano. Crie uma ou importe uma equipe que alguém compartilhou com você.",
+    "create": "Criar uma equipe",
+    "import": "Importar uma equipe",
+    "noMatches": "Nenhuma equipe encontrada"
+  },
+  "header": {
+    "create": "Criar equipe",
+    "import": "Importar equipe"
+  },
+  "toolbar": {
+    "search": "Buscar equipes",
+    "group": "Agrupar por DPS em campo",
+    "list": "Uma equipe por linha",
+    "members": "Personagens na equipe",
+    "showVersionsTip": "As variantes ficam ocultas aqui por padrão; ligue para incluí-las, ou mostre algumas a partir das variantes da equipe delas.",
+    "versions_one": "Variantes ({{count}})",
+    "versions_other": "Variantes ({{count}})",
+    "versions_many": "Variantes ({{count}})"
+  },
+  "card": {
+    "addMember": "Adicionar um membro",
+    "rename": "Renomear",
+    "openMember": "Abrir {{name}} em {{team}}",
+    "level": "Nv. {{level}}",
+    "levelLabel": "Nível",
+    "talents": "Talentos",
+    "loadout": "Loadout",
+    "build": "Build",
+    "teamOptDps": "Último resultado de Otimizar equipe",
+    "kqmDps": "Última busca de Theorycraft KQM",
+    "currentDps": "Atual {{dps}}",
+    "currentDpsTip": "DPS com as builds que a equipe tem agora",
+    "currentDpsWorking": "Atual …",
+    "noRotation": "Sem rotação",
+    "noRotationTip": "Escreva a rotação em Otimizar equipe para ver o DPS",
+    "cost": "Custo {{cost}}",
+    "costTip": "Cópias de 5★ limitados: 1 por personagem ou arma, e mais 1 por constelação ou refinamento acima do primeiro",
+    "move": "Mover {{name}}",
+    "moveTip": "Arraste para mover ou aperte as setas do teclado",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}} agora é {{members}}",
+    "moveMember": "Arraste para mover na equipe",
+    "onSaved": "Em uma build salva",
+    "optimize": "Otimizar",
+    "teamOptimize": "Otimizar equipe",
+    "versionBadge": "Variante",
+    "versionOf": "Variante de {{name}}",
+    "versionsCount_one": "{{count}} variante em Theorycraft KQM",
+    "versionsCount_other": "{{count}} variantes em Theorycraft KQM",
+    "versionsCount_many": "{{count}} variantes em Theorycraft KQM",
+    "loadoutOf": "Loadout de {{name}}"
+  },
+  "order": {
+    "moved": "{{name}} agora é {{place}} de {{total}}",
+    "noMembers": "Nenhum membro ainda",
+    "groupCount_one": "{{count}} equipe",
+    "groupCount_other": "{{count}} equipes",
+    "groupCount_many": "{{count}} equipes"
+  },
   "showingNum_one": "Mostrando <1>{{count}}</1> de {{value}} Equipe",
   "showingNum_other": "Mostrando <1>{{count}}</1> de {{value}} Equipes"
 }

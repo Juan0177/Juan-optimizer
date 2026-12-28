@@ -1,0 +1,83 @@
+{
+  "showingNum_one": "{{value}} silahtan <1>{{count}}</1> tanesi gösteriliyor",
+  "showingNum_other": "{{value}} silahtan <1>{{count}}</1> tanesi gösteriliyor",
+  "edit": "Silahı düzenle",
+  "weaponName": "Silah adı",
+  "removeWeapon": "{{value}} kaldırılsın mı?",
+  "addWeapon": "Yeni silah ekle",
+  "cantDeleteLock": "Silah kilitli olduğu için silinemiyor",
+  "button": {
+    "deleteWeapons": "Silahları sil",
+    "lockWeapons": "Silahları kilitle",
+    "unlockWeapons": "Silahların kilidini aç"
+  },
+  "buttonHint": "Not: yukarıdaki kırmızı düğmeler yalnızca <1>filtrelenen silahlara</1> uygulanır",
+  "equippedWeapon": "Kuşanılmış tüm silahlar",
+  "weaponInInv": "Kuşanılmamış tüm silahlar",
+  "locationsTooltip": "Belirli karakterlere göre filtrelemek için “Kuşanıldı” seçeneğini kapat",
+  "subheadings": {
+    "general": "Genel",
+    "inventory": "Envanter"
+  },
+  "refinement": "Saflaştırma <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "Kılıç",
+    "claymore": "Çift Elli Kılıç",
+    "polearm": "Mızrak",
+    "bow": "Yay",
+    "catalyst": "Katalizör"
+  },
+  "header": {
+    "add": "Silah ekle"
+  },
+  "empty": {
+    "title": "Henüz silah yok",
+    "description": "Karakterlerini taktıkları silahlarla birlikte Enka’dan içe aktar, Ayarlar’da bir tarayıcı veya yedek dosyası yükle ya da silahları elle ekle.",
+    "upload": "Dosya yükle",
+    "add": "Elle ekle",
+    "noMatches": "Eşleşen silah yok",
+    "noMatchesDesc": "Başka bir ad dene veya filtreleri temizle.",
+    "clear": "Filtreleri temizle"
+  },
+  "filters": {
+    "title": "Filtreler",
+    "active_one": "{{count}} etkin",
+    "active_other": "{{count}} etkin",
+    "groups": {
+      "weapon": "Silah"
+    },
+    "unequipped": "Kuşanılmadı",
+    "equipped": "Kuşanıldı"
+  },
+  "bulk": {
+    "title": "Toplu işlemler",
+    "hint_one": "Filtrelerine uyan {{count}} silaha uygulanır.",
+    "hint_other": "Filtrelerine uyan {{count}} silaha uygulanır.",
+    "lock": "Kilitle",
+    "unlock": "Kilidi aç",
+    "levelMax": "90. seviyeye çıkar (1★–2★: 70)",
+    "delete": "Kilitsiz ve kuşanılmamış silahları sil",
+    "deleteAction": "Sil",
+    "deleteDetail": "Kilitli ve kuşanılmış olanlar dışında, filtrelerine uyan her şey silinir.",
+    "deleteTitle_one": "{{count}} silah silinsin mi?",
+    "deleteTitle_other": "{{count}} silah silinsin mi?",
+    "levelled_one": "{{count}} silah en yüksek seviyesinde",
+    "levelled_other": "{{count}} silah en yüksek seviyesinde",
+    "locked_one": "{{count}} silah kilitlendi",
+    "locked_other": "{{count}} silah kilitlendi",
+    "unlocked_one": "{{count}} silahın kilidi açıldı",
+    "unlocked_other": "{{count}} silahın kilidi açıldı"
+  },
+  "delete": "Sil",
+  "cantDeleteUsed": "Birinin taktığı silah silinemez",
+  "editor": {
+    "changeKey": "Başka bir silaha dönüştür",
+    "refinement": "Saflaştırma"
+  },
+  "picker": {
+    "title": "Silah seç"
+  },
+  "toolbar": {
+    "search": "Silah ara"
+  }
+}

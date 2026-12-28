@@ -1,0 +1,16 @@
+{
+  "char": "Karakter",
+  "builds": "Dizilimler",
+  "teammates": "Takım arkadaşları",
+  "onField": "Alanda",
+  "optimize": "Oluştur",
+  "cancel": "İptal",
+  "build_one": "{{count}} Dizilim",
+  "build_other": "{{count}} Dizilim",
+  "buildDropdownDesc": "Oluşturulan dizilimleri azaltmak hesaplama süresini kısaltır.",
+  "weaponFilter": "Silah Filtresi",
+  "stats": "Özellikler",
+  "other": "Diğer",
+  "optTarget": "Hedef",
+  "filters": "Filtreler"
+}

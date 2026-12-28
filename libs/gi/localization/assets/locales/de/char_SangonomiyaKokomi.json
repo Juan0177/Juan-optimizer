@@ -1,5 +1,7 @@
 {
   "burst": "Rituelles Federkleid angelegt",
-  "c2": "Charaktere haben 50% oder weniger LP",
-  "c6": "Nachdem Standardangriffe oder heftige Schläge einen Charakter mit mehr als 80% LP heilen"
+  "c2": "Figuren haben höchstens 50% LP",
+  "c2SkillHeal": "Heilungsbonus von <strong>Eid des Kurage</strong>",
+  "c2BurstHeal": "Heilungsbonus von <strong>Nereidenaufstieg</strong>",
+  "c6": "Nachdem Standardangriffe und heftige Schläge eine Figur mit mindestens 80% LP geheilt haben"
 }

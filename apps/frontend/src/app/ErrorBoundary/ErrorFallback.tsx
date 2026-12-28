@@ -7,6 +7,7 @@ import {
   currentRelease,
   DatabaseCard,
 } from '@genshin-optimizer/gi/ui'
+import { isCounted, setCounted } from '@genshin-optimizer/gi/usage'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
 import DeleteForeverRoundedIcon from '@mui/icons-material/DeleteForeverRounded'
@@ -45,7 +46,10 @@ export function ErrorFallback({
       return
     // the data (IndexedDB, saved before going on) and this device's settings (localStorage)
     await clearAppStorage().catch(console.error)
+    const counted = isCounted()
     localStorage.clear()
+    // (a "no" to being counted stays one)
+    if (!counted) setCounted(false)
     window.location.reload()
   }
   return (

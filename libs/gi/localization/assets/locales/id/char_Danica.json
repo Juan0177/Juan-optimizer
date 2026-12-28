@@ -1,0 +1,13 @@
+{
+  "anchorCond": "Storm Anchor ada di medan pertempuran",
+  "maidCond": "Attendant Form",
+  "defenseMaid": "Maid: Royal Guard (setelah Will to Protect)",
+  "battleMaid": "Maid: Cleaner (setelah Will to Purge)",
+  "burstEnhCond": "Elemental Burst dilancarkan dalam Radiance: Stellar-Conduct (Attendant Form diperkuat)",
+  "hit1ScDmg": "DMG Stellar-Conduct Tahap 1 (Radiance)",
+  "hit5ScDmg": "DMG Stellar-Conduct Tahap 5 (Radiance)",
+  "a4Cond": "Will to Purge dilancarkan dalam Maid: Cleaner (lapisan ATK SPD)",
+  "c2ToastCond": "Lapisan “Raise a Chorus” yang dikonsumsi reaksi Stellar-Conduct",
+  "c2SelfToastCond": "Lapisan “Raise a Chorus” yang dikonsumsi Danica pada hit Stellar-Conduct-nya (Maid: Cleaner, maksimum 2)",
+  "c2DecreeDmg": "Will to Purge dengan Cleansing Edict (tidak lagi selama Storm Anchor berlangsung, 150%)"
+}

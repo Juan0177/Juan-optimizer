@@ -1,0 +1,6 @@
+{
+  "directiveCond": "Orden expeledora (tras Mortero directo: Bombardeo a quemarropa)",
+  "momentumCond": "Energía de choque consumida por Mortero directo",
+  "c2ExcessCond": "20 de energía de choque sobrante convertida en escudo",
+  "c6Cond": "Enemigo golpeado por Mortero directo o misiles de electrometralla"
+}

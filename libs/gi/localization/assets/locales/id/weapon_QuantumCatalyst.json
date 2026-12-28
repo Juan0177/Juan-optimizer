@@ -1,0 +1,12 @@
+{
+  "name": "Quantum Cat-alyst",
+  "description": "Catalyst canggih yang dialiri kekuatan misterius Mekanika Kuantum ini berwujud kucing yang penuh rasa ingin tahu, dengan mata hijau menyala, ekor yang berkedip oleh energi Electro, dan percikan listrik yang sesekali melompat di antara kedua telinganya.",
+  "passiveName": "Mewon Meowmentum",
+  "passiveDescription": {
+    "0": "Meningkatkan <cryo>18%</cryo> Energy Recharge. Meningkatkan DMG Normal Attack dan Charged Attack sebesar <cryo>6%</cryo> Elemental Mastery. Setelah memicu <electro>Reaksi Elemental terkait Electro</electro>, Elemental Mastery meningkat <cryo>10</cryo> poin selama 12 detik. Efek ini dapat ditumpuk sampai 5 lapis, dan durasi tiap lapis dihitung secara terpisah.",
+    "1": "Meningkatkan <cryo>22.5%</cryo> Energy Recharge. Meningkatkan DMG Normal Attack dan Charged Attack sebesar <cryo>7.5%</cryo> Elemental Mastery. Setelah memicu <electro>Reaksi Elemental terkait Electro</electro>, Elemental Mastery meningkat <cryo>12</cryo> poin selama 12 detik. Efek ini dapat ditumpuk sampai 5 lapis, dan durasi tiap lapis dihitung secara terpisah.",
+    "2": "Meningkatkan <cryo>27%</cryo> Energy Recharge. Meningkatkan DMG Normal Attack dan Charged Attack sebesar <cryo>9%</cryo> Elemental Mastery. Setelah memicu <electro>Reaksi Elemental terkait Electro</electro>, Elemental Mastery meningkat <cryo>14</cryo> poin selama 12 detik. Efek ini dapat ditumpuk sampai 5 lapis, dan durasi tiap lapis dihitung secara terpisah.",
+    "3": "Meningkatkan <cryo>31.5%</cryo> Energy Recharge. Meningkatkan DMG Normal Attack dan Charged Attack sebesar <cryo>10.5%</cryo> Elemental Mastery. Setelah memicu <electro>Reaksi Elemental terkait Electro</electro>, Elemental Mastery meningkat <cryo>16</cryo> poin selama 12 detik. Efek ini dapat ditumpuk sampai 5 lapis, dan durasi tiap lapis dihitung secara terpisah.",
+    "4": "Meningkatkan <cryo>36%</cryo> Energy Recharge. Meningkatkan DMG Normal Attack dan Charged Attack sebesar <cryo>12%</cryo> Elemental Mastery. Setelah memicu <electro>Reaksi Elemental terkait Electro</electro>, Elemental Mastery meningkat <cryo>18</cryo> poin selama 12 detik. Efek ini dapat ditumpuk sampai 5 lapis, dan durasi tiap lapis dihitung secara terpisah."
+  }
+}

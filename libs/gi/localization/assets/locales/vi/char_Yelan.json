@@ -7,5 +7,13 @@
   },
   "c6": {
     "dmg": "Sát thương Mũi Tên Phá Trận"
+  },
+  "enlightened": {
+    "a4OffField": "Tăng sát thương cho thành viên ngoài sân",
+    "exquisiteBarb": "Sát thương Mũi Tên Phá Trận Tinh Tế",
+    "barbDmg": "Tăng sát thương Mũi Tên Phá Trận / Mũi Tên Phá Trận Tinh Tế",
+    "c2A4Stacks": "Số lần trúng của Mũi Tên Phá Trận / Mũi Tên Phá Trận Tinh Tế",
+    "c2A4Dmg": "Tăng mức cộng và giới hạn của Thích Nghi Dễ Dàng",
+    "c6CritDMG": "ST Bạo Kích của Mũi Tên Phá Trận / Mũi Tên Phá Trận Tinh Tế"
   }
 }

@@ -1,0 +1,18 @@
+{
+  "captureBlackDmg": "흑돌이 있는 적에게 주는 따내기 피해",
+  "stonesPerCapture": "따내기당 백돌",
+  "a1DmgCond": "간파하기: 피해 스택",
+  "a1CritRateCond": "간파하기: 치명타 확률 스택",
+  "a1EnerRechCond": "간파하기: 원소 충전 효율 스택",
+  "a1AvgCond": "간파하기: 놓은 백돌(평균)",
+  "a1Stone_other": "돌 {{count}}개",
+  "a4DmgInc": "원소폭발 이후 다음 따내기: 피해 증가",
+  "a4CaptureDmg": "원소폭발 이후 따내기 피해",
+  "a4CaptureBlackDmg": "원소폭발 이후 흑돌이 있는 적에게 주는 따내기 피해",
+  "a1MaxStacks": "간파하기 버프별 최대 스택",
+  "grandAccordShare": "대합일: 다른 각성 파티원이 받는 간파하기 버프의 비율",
+  "c1Duration": "바둑판 지속 시간 연장",
+  "c1Interval": "추가 백돌 간격",
+  "c2Cond": "현재 바둑판에서 발동한 따내기",
+  "c2CaptureDmg": "따내기 피해 보너스"
+}

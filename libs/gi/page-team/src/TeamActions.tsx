@@ -7,6 +7,7 @@ import type {
 import { defLoadoutExportSetting } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { TeamDelModal } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import CheckBoxIcon from '@mui/icons-material/CheckBox'
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
 import CollectionsOutlinedIcon from '@mui/icons-material/CollectionsOutlined'
@@ -53,8 +54,11 @@ export function TeamActions({
   const { t } = useTranslation('page_team')
   const navigate = useNavigate()
   const database = useDatabase()
-  const team = useTeam(teamId)!
-  const noChars = team.loadoutData.every((id) => !id)
+  const name = useTeam(teamId, (team) => team?.name) ?? ''
+  const noChars = useTeam(
+    teamId,
+    (team) => !team?.loadoutData.some((datum) => datum)
+  )
   const [showDel, onShowDel, onHideDel] = useBoolState()
   const [showGcsim, onShowGcsim, onHideGcsim] = useBoolState()
   const [showBuilds, onShowBuilds, onHideBuilds] = useBoolState()
@@ -76,8 +80,9 @@ export function TeamActions({
   const theme = useTheme()
   const compact = !useMediaQuery(theme.breakpoints.up('md'))
 
-  const exported = () =>
-    JSON.stringify(
+  const exported = () => {
+    countUse('team-export')
+    return JSON.stringify(
       database.teams.export(
         teamId,
         allBuilds
@@ -85,8 +90,9 @@ export function TeamActions({
           : activeExported(database, teamId)
       )
     )
+  }
   const saveFile = (json = exported()) =>
-    downloadJson(`stellar-team-${fileSlug(team.name)}.json`, json)
+    downloadJson(`stellar-team-${fileSlug(name)}.json`, json)
   const copy = async () => {
     closeMenus()
     const json = exported()
@@ -104,10 +110,12 @@ export function TeamActions({
     }
   }
   // (the copy's members get their own loadouts: editing one team leaves the other as it is)
-  const onDup = () =>
+  const onDup = () => {
+    countUse('team-copy')
     navigate(
       `/teams/${database.teams.duplicate(teamId, { isolateLoadouts: true })}`
     )
+  }
   const onDel = () => {
     // an empty team has nothing to lose: no confirmation needed
     if (!noChars) return onShowDel()

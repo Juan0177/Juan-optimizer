@@ -1,0 +1,13 @@
+{
+  "burstForm": "สถานะ<strong>แปรแก่นสสาร</strong>",
+  "whiteForm": "<strong>Confirmation of Purity</strong>",
+  "darkForm": "<strong>Denial of Darkness</strong>",
+  "a1Dendro": "หลังตัวละครในทีมทำให้เกิดปฏิกิริยา<pyro>ติดไฟ</pyro> หรือสร้าง<pyro>ความเสียหายไฟ</pyro>หรือ<dendro>ความเสียหายไม้</dendro>ต่อศัตรูที่ติดสถานะ<pyro>ติดไฟ</pyro>",
+  "a1Anemo": "หลังตัวละครในทีมทำให้เกิดปฏิกิริยา<pyro>กระจายไฟ</pyro>",
+  "a1Geo": "หลังตัวละครในทีมทำให้เกิดปฏิกิริยา<pyro>ตกผลึกไฟ</pyro>",
+  "burstPeriodic_mult_": "ตัวคูณความเสียหายต่อเนื่องของท่าไม้ตาย",
+  "a4Cond": "ใช้ Primordial Fusion 1 สแต็ค",
+  "c1Cond": "ใช้ <strong>Cycle of Enlightenment</strong> 1 สแต็ค",
+  "burst_defIgn_": "ท่าไม้ตายไม่สนพลังป้องกัน",
+  "dark_burst_defIgn_": "ท่าไม้ตาย Denial of Darkness ไม่สนพลังป้องกัน"
+}

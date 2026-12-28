@@ -1,0 +1,14 @@
+{
+  "karmaDmg_": "SCH-Bonus der dreifachen Karma-Läuterung",
+  "karmaCritRate_": "KT-Bonus der dreifachen Karma-Läuterung",
+  "karmaIntervalDec": "Kürzeres Auslöseintervall der dreifachen Karma-Läuterung",
+  "noBurstEffect": "Tipp: Kein Burst-Effekt aktiv. Schalte C1 ein und/oder füge <pyro>Pyro</pyro>-, <electro>Elektro</electro>- und/oder <hydro>Hydro</hydro>-Teammitglieder hinzu",
+  "partyInBurst": "Team im Feld",
+  "c1Key": "Zusätzliche <pyro>Pyro</pyro>-, <electro>Elektro</electro>- und <hydro>Hydro</hydro>-Mitglieder für den Bonus von <strong>Schrein von Maya</strong>",
+  "c2": {
+    "bloomCondName": "Gegner mit dem <strong>Samen von Skandha</strong> markiert",
+    "qasCondName": "Nach dem Auslösen von <spread>Urwuchs</spread>, <aggravate>Suprawuchs</aggravate> oder <spread>Rankenwuchs</spread> am mit dem Samen von Skandha markierten Gegner"
+  },
+  "c4CondName": "Vom <strong>Samen von Skandha</strong> betroffene Gegner",
+  "c6KarmicDmg": "SCH von „karmisches Vergessen“"
+}

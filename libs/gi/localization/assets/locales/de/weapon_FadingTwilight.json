@@ -1,0 +1,8 @@
+{
+  "states": {
+    "evengleam": "Zwielicht",
+    "afterglow": "Abendröte",
+    "dawnblaze": "Morgengrauen"
+  },
+  "condName": "Aktueller Zustand"
+}

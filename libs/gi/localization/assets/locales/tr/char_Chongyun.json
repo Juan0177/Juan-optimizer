@@ -1,0 +1,12 @@
+{
+  "infusion": "Kılıç, Çift Elli Kılıç ve Mızrakta Buz Tesiri",
+  "passive2": "Çağrılan Kılıç Hasarı",
+  "asc4Cond": "Buz Avlayan Kılıç düşmana isabet etti",
+  "constellation1": "Buz Kılıcı Hasarı",
+  "constellation6": "Düşmanın kalan Maks. Can yüzdesi daha düşük",
+  "blades": "Çağrılan Ruh Kılıcı",
+  "enlightened": {
+    "bladeDmg": "Ortak Saldırı Ruh Kılıcı Hasarı",
+    "c6AfterCast": "<strong>Ruh Kılıcı: Chonghua Buz Katmanı</strong> veya <strong>Ruh Kılıcı: Bulut Yaran Yıldız</strong> kullandıktan sonra"
+  }
+}

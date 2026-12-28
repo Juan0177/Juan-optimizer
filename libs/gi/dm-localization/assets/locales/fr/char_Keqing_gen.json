@@ -157,7 +157,7 @@
       "0": "Après avoir terminé la <strong>chronique d'illumination « Parcourir la terre »</strong>, Keqing obtient une <strong>illumination « Yang radieux »</strong>.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsqu'une lame de foudre de la compétence élémentaire <strong>Retour des étoiles</strong> touche un ennemi, elle lui applique également une <strong>marque de tonnerre</strong> pendant 10 s. Lorsque le dernier coup du déchaînement élémentaire <strong>Promenade céleste</strong> touche un ennemi avec une marque de tonnerre, il déclenche à la place une <strong>sublime entaille stellaire</strong> qui lui inflige des <electro>DGT Électro</electro> d'une valeur équivalant à 280 % de l'ATQ, ces DGT étant considérés comme des DGT de compétence élémentaire. Si l'ennemi n'a pas de marque de tonnerre, il lui applique à la place une marque de tonnerre.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Les attaques normales et chargées de Keqing infligent 115 % de leurs DGT d'origine, tandis que ses compétences et déchaînements élémentaires infligent 125 % de leurs DGT d'origine."
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Les attaques normales et chargées de Keqing infligent 150 % de leurs DGT d'origine, tandis que ses compétences et déchaînements élémentaires infligent 125 % de leurs DGT d'origine."
     }
   },
   "constellation1": {
@@ -167,7 +167,7 @@
     },
     "upgradedDescription": {
       "0": "Utiliser à nouveau la compétence élémentaire <strong>Retour des étoiles</strong> pendant la durée d'une lame de foudre permet à Keqing d'infliger des <electro>DGT Électro de zone</electro> d'une valeur équivalant à 50 % de son ATQ aux endroits où elle disparaît puis réapparaît.",
-      "1": "Lorsque Keqing a appliqué une <strong>marque de tonnerre</strong> sur un ennemi, elle bénéficie d'un <electro>bonus de DGT Électro</electro> de 15 % pendant 10 s."
+      "1": "Lorsque Keqing a appliqué une <strong>marque de tonnerre</strong> sur un ennemi, elle bénéficie d'un <electro>bonus de DGT Électro</electro> de 30 % pendant 10 s."
     }
   },
   "constellation2": {
@@ -196,7 +196,7 @@
     "upgradedDescription": {
       "0": "Lorsque Keqing déclenche une <electro>réaction liée à l'élément Électro</electro>, son ATQ augmente de 25 % pendant 10 s.",
       "1": "Lorsque l'attaque d'un personnage faisant partie de l'équipe mais n'étant pas déployé a touché un ennemi affecté par une <strong>marque de tonnerre</strong>, les DGT infligés par les attaques normales et chargées de Keqing augmentent de 20 % pendant 10 s.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Les DGT des compétences et déchaînements élémentaires de tous les personnages illuminés de l'équipe augmentent de 20 %."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Lorsque l'attaque d'un personnage faisant partie de l'équipe mais n'étant pas déployé touche un ennemi affecté par une <strong>marque de tonnerre</strong>, les DGT des compétences et déchaînements élémentaires de tous les personnages illuminés de l'équipe augmentent de 20 % pendant 10 s."
     }
   },
   "constellation5": {
@@ -213,7 +213,7 @@
       "1": "Les effets des attaques normales et chargées et des compétences et déchaînements élémentaires existent indépendamment les uns des autres."
     },
     "upgradedDescription": {
-      "0": "En utilisant une attaque normale, une attaque chargée, une compétence élémentaire ou un déchaînement élémentaire, Keqing bénéficie d'un <electro>bonus de DGT Électro</electro> de 6 % et ses DGT CRIT augmentent de 6 %, le tout pendant 8 s.",
+      "0": "En utilisant une attaque normale, une attaque chargée, une compétence élémentaire ou un déchaînement élémentaire, Keqing bénéficie d'un <electro>bonus de DGT Électro</electro> de 6 % et ses DGT CRIT augmentent de 12 %, le tout pendant 8 s.",
       "1": "Les effets des attaques normales, des attaques chargées, des compétences élémentaires et des déchaînements élémentaires existent indépendamment les uns des autres."
     }
   }

@@ -1,9 +1,13 @@
 {
+  "duringBurst": "No estado de <strong>Juramento Desbravador</strong>",
   "p1Dmg": "Dano do Raio da Desolação",
+  "p1StellarDmg": "Dano do Raio da Desolação - Companhia Estelar",
   "judication": "Ao ativar o efeito \"Adjudicação\"",
+  "afterBurstOrJudication": "Após usar <strong>Ritual Sagrado: Agilidade Lupina</strong> ou desencadear o efeito de Adjudicação",
   "burstNormalDmgInc": "Aum. de Dano dos Ataques Normais no Juramento Desbravador",
   "boltDmgInc": "Aum. de Dano do Raio da Desolação",
-  "duringBurst": "No estado de <strong>Juramento Desbravador</strong>",
-  "afterBurstOrJudication": "Após usar <strong>Ritual Sagrado: Agilidade Lupina</strong> ou desencadear o efeito de Adjudicação",
-  "a1soulfarer_dmg_": "Bônus de Dano da Travessia Abissal"
+  "boltStellarDmgInc": "Aumento de Dano do Raio da Desolação - Companhia Estelar",
+  "a1soulfarer_dmg_": "Bônus de Dano da Travessia Abissal",
+  "c1Cond": "Personagem sob o efeito <strong>Acompanhado pelo Sol</strong>",
+  "c2Cond": "Depois de atingir um inimigo com um Ataque Normal ou Carregado sob o efeito <strong>Acompanhado pelo Sol</strong>"
 }

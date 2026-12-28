@@ -71,6 +71,33 @@
       "18": "<br/>",
       "19": "<i>Seorang ahli batu sejati akan mampu mengukir giok dan membentuk emas.</i>"
     },
+    "upgradedDescription": {
+      "0": "Gunung, tanah, batu, semuanya mengandung kekuatan Geo. Namun, hanya sedikit saja yang bisa mengerahkan kekuatan itu sesuai kehendaknya.",
+      "1": "<br/>",
+      "2": "<strong>Mode Tekan</strong>",
+      "3": "Memerintahkan elemen Geo di permukaan tanah untuk berkumpul dan membentuk sebuah Stone Stele.",
+      "4": "<br/>",
+      "5": "<strong>Mode Tahan</strong>",
+      "6": "Mengakibatkan elemen Geo di sekitar meledak, menyebabkan efek berikut:",
+      "7": [
+        "Menciptakan Stone Stele.",
+        "Menciptakan sebuah Jade Shield yang dapat menahan DMG sesuai dengan Max HP Zhongli.",
+        "Mengakibatkan <geo>Geo DMG Area</geo>.",
+        "Jika di sekeliling Karakter terdapat target dengan efek <geo>elemen Geo</geo>, maka Zhongli dapat mengonsumsi sejumlah besar <geo>elemen Geo</geo> dari maksimum dua target. Efek ini tidak mengakibatkan DMG."
+      ],
+      "8": "<br/>",
+      "9": "<strong>Stone Stele</strong>",
+      "10": "Ketika terbentuk, pilar ini akan mengakibatkan <geo>Geo DMG Area</geo>.",
+      "11": "Selain itu, Stone Stele akan beresonansi secara berkala dengan <geo>Geo Construct</geo> lain di sekitarnya, mengakibatkan <geo>Geo DMG</geo> ke musuh di sekitar.",
+      "12": "Stone Stele terhitung sebagai <geo>Geo Construct</geo> yang dapat digunakan untuk menghalangi serangan dan juga dapat dipanjat.",
+      "13": "Awalnya, hanya bisa ada satu Stone Stele yang diciptakan oleh Zhongli dalam waktu bersamaan.",
+      "14": "<br/>",
+      "15": "<strong>Jade Shield</strong>",
+      "16": "Memiliki pertahanan 150% lebih efektif terhadap semua jenis Elemental DMG dan Physical DMG.",
+      "17": "Karakter yang berada dalam perlindungan Jade Shield akan menyebabkan semua Elemental RES dan Physical RES musuh di area kecil sekitarnya berkurang 20%. Efek tersebut tidak dapat ditumpuk.",
+      "18": "<br/>",
+      "19": "<i>Seorang ahli batu sejati akan mampu mengukir giok dan membentuk emas.</i>"
+    },
     "skillParams": {
       "0": "DMG Batu/DMG Resonansi",
       "1": "Cooldown Tekan",
@@ -157,16 +184,18 @@
   "lockedPassive": {
     "name": "Enlightenment: Empyrean",
     "description": {
-      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Menahan Diri</strong>, Zhongli dianggap sebagai Karakter <strong>Radiant Yang</strong> sekaligus <strong>Profound Yin</strong>.",
+      "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Melampaui Diri</strong>, Zhongli akan menjadi Karakter <strong>Radiant Yang</strong> sekaligus <strong>Profound Yin</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Seluruh <strong>Stone Stele</strong> yang diciptakan Zhongli mendapatkan penguatan sebagai berikut:",
-      "3": [
-        "Saat Stone Stele dihancurkan oleh musuh, <strong>Stone Stele: Outcrop</strong> akan terbentuk di lokasi yang sama. Stone Stele: Outcrop tidak dianggap sebagai <geo>Geo Construct</geo>, tetapi memiliki karakteristik lain yang sama dengan Stone Stele.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>:",
+      "3": "Sat di dalam party terdapat 1/2/3 Karakter Liyue (selain Zhongli sendiri), DMG yang diakibatkan <strong>Planet Befall</strong> akan meningkat sebesar 49%/59%/69% dari Max HP Zhongli. Selain itu, saat Planet Befall dijatuhkan, akan tercipta satu <strong>Stone Stele</strong> tambahan.",
+      "4": " Seluruh <strong>Stone Stele</strong> yang diciptakan Zhongli mendapatkan penguatan berikut:",
+      "5": [
+        "Saat Stone Stele dihancurkan oleh musuh, maka <strong>Stone Stele: Outcrop</strong> akan terbentuk di lokasi yang sama. Stone Stele: Outcrop tidak dianggap sebagai <geo>Geo Construct</geo>, tetapi memiliki karakteristik lain yang sama dengan Stone Stele.",
         "Karakter aktif yang berada di dekat Stone Stele akan mendapatkan efek <strong>Lithic Unity</strong>.",
-        "Saat Stone Stele beresonansi, Karakter yang berada di bawah pengaruh efek <strong>Lithic Unity</strong> akan memicu satu kali <strong>Empyrean Resonance</strong> khusus yang mengakibatkan <geo>Geo DMG Area</geo> sebesar 25,9% Max HP Zhongli terhadap musuh di sekitar. Efek ini dapat terpicu maksimum sekali setiap 1,8 detik. Saat serangan <strong>Empyrean Resonance</strong> mengenai musuh, seluruh Elemental RES dan Physical RES musuh tersebut juga akan berkurang berdasarkan Max HP Zhongli. Setiap 1000 poin Max HP Zhongli akan mengurangi RES tersebut sebesar 0,25%, hingga maksimum 10%, selama 6 detik."
+        "Saat Stone Stele beresonansi, Karakter yang berada di bawah pengaruh efek <strong>Lithic Unity</strong> akan memicu satu kali <strong>Empyrean Resonance</strong> khusus yang mengakibatkan <geo>Geo DMG Area</geo> sebesar 25,9% Max HP Zhongli terhadap musuh di sekitar. Efek ini dapat terpicu maksimum sekali setiap 1,8 detik. Saat serangan <strong>Empyrean Resonance</strong> mengenai musuh, semua Elemental RES dan Physical RES musuh tersebut juga akan berkurang berdasarkan Max HP Zhongli. Setiap 1.000 poin Max HP Zhongli akan mengurangi RES tersebut sebesar 0,5%, hingga maksimum 17,5%, selama 6 detik."
       ],
-      "4": "<br/>",
-      "5": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Kekuatan Perisai Karakter yang berada di bawah pengaruh efek <strong>Lithic Unity</strong> meningkat 25%."
+      "6": "<br/>",
+      "7": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Max HP Zhongli dan semua Karakter Tercerahkan dalam party meningkat 25%."
     }
   },
   "constellation1": {
@@ -175,8 +204,8 @@
       "0": "Jumlah Stone Stele yang dapat diciptakan oleh <strong>Dominus Lapidis</strong> meningkat menjadi 2."
     },
     "upgradedDescription": {
-      "0": "Maksimum 2 Stone Stele yang diciptakan Elemental Skill <strong>Dominus Lapidis</strong> dapat berada di medan pertempuran secara bersamaan, dan jumlah penggunaan Elemental Skill bertambah 1 kali.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Karakter yang berada dalam pengaruh efek <strong>Lithic Unity</strong> terkena pengaruh setidaknya dua <strong>Stone Stele</strong>, <strong>Empyrean Resonance</strong> akan mengakibatkan 130% DMG awal."
+      "0": "Maksimum 2 Stone Stele yang diciptakan Elemental Skill <strong>Dominus Lapidis</strong> dapat berada di medan pertempuran secara bersamaan.",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Karakter yang berada dalam pengaruh efek <strong>Lithic Unity</strong> terkena pengaruh setidaknya dua <strong>Stone Stele</strong>, <strong>Empyrean Resonance</strong> akan mengakibatkan 139% DMG awal."
     }
   },
   "constellation2": {
@@ -186,7 +215,7 @@
     },
     "upgradedDescription": {
       "0": "Saat <strong>Planet Befall</strong> dilancarkan, sebuah Jade Shield akan tercipta untuk Karakter yang berada di dekatnya.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: DMG yang diakibatkan Karakter yang berada dalam perlindungan Jade Shield meningkat 50%."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat <strong>Planet Befall</strong> dijatuhkan, akan tercipta satu <strong>Stone Stele</strong> tambahan. Selama efek <strong>Lithic Unity</strong> aktif, Zhongli dan Karakter lain yang terpengaruh oleh <strong>Lithic Unity</strong> akan mengakibatkan 50% DMG lebih besar terhadap musuh."
     }
   },
   "constellation3": {
@@ -222,7 +251,8 @@
     "upgradedDescription": {
       "0": "Saat Jade Shield menerima DMG, akan memulihkan HP Karakter aktif sebesar 40% DMG yang diterima.",
       "1": "Jumlah pemulihan HP dalam satu kali pemulihan tidak dapat melebihi 8% Max HP Karakter aktif.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Stone Stele beresonansi, Karakter yang berada dalam pengaruh efek <strong>Lithic Unity</strong> akan memperoleh efek <strong>Splendorous Heavens</strong>: Saat mengenai musuh berikutnya, efek ini akan dikonsumsi untuk memanggil tombak batu yang menghantam ke bawah dan mengakibatkan <strong>Geo DMG Area</strong> sebesar 59% HP Zhongli. Efek ini dapat diperoleh maksimum sekali setiap 3,8 detik."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Efek dari Konstelasi <strong>\"Stone, the Cradle of Jade\"</strong> diperkuat: Selama efek <strong>Lithic Unity</strong> aktif, Zhongli dan Karakter lain yang terpengaruh oleh <strong>Lithic Unity</strong> akan mengakibatkan 50% DMG lebih besar terhadap musuh dan mendapatkan 80% CRIT DMG.",
+      "3": " Saat Stone Stele beresonansi, Karakter yang berada dalam pengaruh efek <strong>Lithic Unity</strong> akan memperoleh efek <strong>Splendorous Heavens</strong>: Saat mengenai musuh berikutnya, efek ini akan dikonsumsi untuk memanggil tombak batu yang menghantam ke bawah dan mengakibatkan <strong>Geo DMG Area</strong> sebesar 59% HP Zhongli. Efek ini dapat diperoleh maksimum sekali setiap 3,8 detik."
     }
   }
 }

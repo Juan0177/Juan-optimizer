@@ -1,0 +1,13 @@
+{
+  "anchorCond": "Có Mỏ Neo Sấm Sét",
+  "maidCond": "Hình thái hầu cận",
+  "defenseMaid": "Hầu Gái - Cận Vệ Hoàng Gia (sau Ý Chí Bảo Vệ)",
+  "battleMaid": "Hầu Gái - Người Dọn Dẹp (sau Ý Chí Quét Sạch)",
+  "burstEnhCond": "Thi triển Kỹ Năng Nộ trong Tỏa Sáng: Tinh-Siêu Dẫn (hình thái hầu cận được cường hóa)",
+  "hit1ScDmg": "Sát thương Tinh-Siêu Dẫn đòn 1 (Tỏa Sáng)",
+  "hit5ScDmg": "Sát thương Tinh-Siêu Dẫn đòn 5 (Tỏa Sáng)",
+  "a4Cond": "Số lần dùng Ý Chí Quét Sạch trong Hầu Gái - Người Dọn Dẹp (tầng Tốc Độ Tấn Công)",
+  "c2ToastCond": "Tầng \"Khúc Ca Chúc Phúc\" bị phản ứng Tinh-Siêu Dẫn tiêu hao",
+  "c2SelfToastCond": "Số tầng \"Khúc Ca Chúc Phúc\" Danica tiêu hao trên đòn Tinh-Siêu Dẫn của cô ấy (Hầu Gái - Người Dọn Dẹp, tối đa 2)",
+  "c2DecreeDmg": "Ý Chí Quét Sạch với Mệnh Lệnh Càn Quét (không dùng lại khi Mỏ Neo Sấm Sét còn tồn tại, 150%)"
+}

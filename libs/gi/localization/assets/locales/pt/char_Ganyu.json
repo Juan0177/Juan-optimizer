@@ -8,5 +8,15 @@
   },
   "c4": {
     "lingerDuration": "Permanência do Efeito"
+  },
+  "enlightened": {
+    "rampCond": "Chuva Celestial ativa (2+ personagens Cryo)",
+    "rampMult": "Aumento do multiplicador de talento dos fragmentos de gelo",
+    "a4EleDmg": "Bônus de Dano Elemental dos membros Iluminados",
+    "lotusBloom": "Dano da Explosão da Flecha Congelante da Lótus de Gelo (1 personagem Cryo)",
+    "codexBloom": "Dano da Explosão do Cânone Gélido (2+ personagens Cryo)",
+    "codexStacks": "Máximo de acúmulos do Cânone Gélido",
+    "c1BloomDmg": "Bônus de Dano da Explosão da Flecha Congelante",
+    "c6Cond": "Primeira Flecha Congelante depois de Rastros de Qilin"
   }
 }

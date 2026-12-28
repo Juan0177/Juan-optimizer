@@ -1,0 +1,8 @@
+{
+  "passive1": {
+    "cond": "<strong>Gösteri Başlasın♪</strong> Melodisi içinde"
+  },
+  "constellation2": {
+    "cond": "<strong>Gösteri Başlasın♪</strong> sırasında"
+  }
+}

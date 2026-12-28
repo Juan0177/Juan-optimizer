@@ -1,0 +1,22 @@
+{
+  "skill": {
+    "dance1": "Kılıç Dansı 1 Vuruş Hasarı",
+    "dance2": "Kılıç Dansı 2 Vuruş Hasarı",
+    "whirl1": "Dansöz Dönüşü 1 Vuruş Hasarı",
+    "whirl2": "Dansöz Dönüşü 2 Vuruş Hasarı",
+    "illusion": "Işıltılı Yanılsama Hasarı",
+    "wheel": "Su Çarkı Hasarı"
+  },
+  "passive1": {
+    "underChaliceEffect": "Altın Kadeh etkisi altında",
+    "notDendroHydroTeam": "İpucu: Ek koşulları ve etkileri görmek için takımını yalnızca Doğa ve Su karakterlerinden oluştur",
+    "condName": "Altın Kadeh etkisindeyken <dendro>Doğa Hasarı</dendro> aldıktan sonra",
+    "bountifulCores": "Çiçeklenme tepkimesi Bereketli Çekirdekler oluşturur"
+  },
+  "c1": {
+    "illusion_dmg_": "Işıltılı Yanılsama Hasarı Bonusu"
+  },
+  "c4": {
+    "condName": "Piruetin üçüncü dans adımı düşmanlara isabet ettikten sonra"
+  }
+}

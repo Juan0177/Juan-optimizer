@@ -14,16 +14,29 @@ export function statName(key: string): string {
   return i18n.t(key, { ns: 'keymap', defaultValue: english })
 }
 
+/** A stat's name without "Bonus": Hydro DMG, Healing (in French the word comes first) */
+export function statNameNoBonus(key: string): string {
+  const name = statName(key)
+    .replace(/ Bonus$/, '')
+    .replace(/^Bonus (de |d’|d')/, '')
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+/** "Lv. 90" in the current language */
+export function levelText(level: string | number): string {
+  if (!i18n.isInitialized) return `Lv. ${level}`
+  return i18n.t('levelShort', {
+    ns: 'ui',
+    defaultValue: 'Lv. {{level}}',
+    level,
+    interpolation: { escapeValue: false },
+  })
+}
+
 /**
- * An artifact stat's name for display: `statName` plus "%" for HP%/ATK%/DEF%, whose names are the
- * flat stats' ("ATT" for both ATK and ATK% in Italian)
+ * juanlab: an artifact stat's name for display: `statName` plus "%" for HP%/ATK%/DEF%, whose names
+ * are the flat stats' ("ATT" for both ATK and ATK% in Italian)
  */
 export function artifactStatName(key: string): string {
   return `${statName(key)}${statPercent(key as MainStatKey | SubstatKey)}`
-}
-
-/** "Lv." in the site's language ("Liv." in Italian), for a level written as a string */
-export function levelShort(): string {
-  if (!i18n.isInitialized) return 'Lv.'
-  return i18n.t('levelShort', { ns: 'ui', defaultValue: 'Lv.' })
 }

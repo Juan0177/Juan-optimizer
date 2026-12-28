@@ -1,12 +1,22 @@
 {
   "a1": {
-    "condName": "Tras lanzar una Flecha helada",
-    "critRateInc": "Aumento de Prob. CRIT de Flecha helada"
+    "condName": "Tras disparar una flecha helada",
+    "critRateInc": "Aumento de Prob. CRIT de flecha helada"
   },
   "c1": {
-    "condName": "Enemigo recibe Daño por una Flecha helada de Carga 2 o una Explosión de escarcha"
+    "condName": "Enemigo que ha recibido daño de una flecha helada o de su explosión de escarcha"
   },
   "c4": {
-    "lingerDuration": "Duración de efecto persistente"
+    "lingerDuration": "Duración restante del efecto"
+  },
+  "enlightened": {
+    "rampCond": "Diluvio celestial activo (2+ personajes Cryo)",
+    "rampMult": "Aumento del multiplicador de talento del carámbano",
+    "a4EleDmg": "Bono de Daño Elemental de los miembros iluminados",
+    "lotusBloom": "Daño de explosión de flecha helada del loto de hielo (1 personaje Cryo)",
+    "codexBloom": "Daño de explosión del canon misterioescarcha (2+ personajes Cryo)",
+    "codexStacks": "Cargas máx. del canon misterioescarcha",
+    "c1BloomDmg": "Bono de Daño de explosión de flecha helada",
+    "c6Cond": "Primera flecha helada tras Senda de Chilin"
   }
 }

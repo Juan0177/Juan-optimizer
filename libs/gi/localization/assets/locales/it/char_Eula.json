@@ -2,9 +2,9 @@
   "burstC": {
     "name": "Accumuli di energia Spada di luce cadente",
     "dmg": "DAN da esplosione Spada di luce cadente",
-    "start5": "Inizia con 5 accumuli di energia Spada di luce cadente",
+    "start5": "Inizia con 5 accumuli di energia di Spada di luce cadente",
     "addStacks": "50% di probabilità di ottenere accumuli di energia aggiuntivi da attacchi normali, abilità elementali e Tripudi elementali",
-    "bonusScaling": "Scalatura bonus Spada di luce cadente"
+    "bonusScaling": "Scaling del bonus Spada di luce cadente"
   },
   "c1C": {
     "name": "Dopo aver consumato accumuli di <strong>Cuortetro</strong>",

@@ -11,7 +11,7 @@ import type { TeamOpt } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { saveCurrentDps } from '@genshin-optimizer/gi/ui'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react'
 import { currentDpsKey } from './currentDps'
 
 /** The rotation's damage with the members' current builds, recomputed shortly after a change */
@@ -94,12 +94,20 @@ export function useCurrentEvaluation(
           () => undefined
         )
         .then((evaluation) => {
-          if (!cancelled)
-            setCurrent({
-              evaluation,
-              settings,
-              rotationTime: teamOpt.rotationTime,
-            })
+          if (cancelled) return
+          const next = {
+            evaluation,
+            settings,
+            rotationTime: teamOpt.rotationTime,
+          }
+          // (the same figures again draw nothing)
+          startTransition(() =>
+            setCurrent((last) =>
+              last && JSON.stringify(last) === JSON.stringify(next)
+                ? last
+                : next
+            )
+          )
         })
     }, 120)
     return () => {

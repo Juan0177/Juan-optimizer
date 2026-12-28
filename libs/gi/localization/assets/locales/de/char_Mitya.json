@@ -1,0 +1,11 @@
+{
+  "perBeacon": "(pro Umwandlungsbake)",
+  "gradientAll": "SCH der Umwandlungssprengung (Hochspannung, alle Baken)",
+  "steadyDetonateAll": "SCH durch Sprengung des stabilen Erkennungskerns (alle Baken)",
+  "coreCond": "Erkennungskern auf dem Feld",
+  "steady": "Stabil",
+  "overloaded": "Hochspannung",
+  "beaconsCond": "Mityas Umwandlungsbaken",
+  "a4Cond": "Erschaffene Umwandlungsbaken (letzte 15 s)",
+  "c4Dmg": "Stellar-Supraleiter-SCH des Erkennungskerns (pro 5 verbrauchte Umwandlungsbaken)"
+}

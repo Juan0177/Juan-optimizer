@@ -1,0 +1,12 @@
+{
+  "fpLow": "Dano do Imersivo Baixo em Calor Escaldante",
+  "fpHigh": "Dano do Imersivo Alto em Calor Escaldante",
+  "fpImpact_dmgInc": "Aumento de Dano do Impacto do Imersivo em Calor Escaldante",
+  "a1RainbowCond": "Sob o efeito Imersão Colorida",
+  "a1FpCond": "No estado Calor Escaldante",
+  "c1Text": "Talento Passivo \"Poder e Salto Triplo!\" aprimorado",
+  "c1Effect": "O Aumento de Dano do Impacto do Imersivo em Calor Escaldante da Passiva 1 agora vale para o Dano do Grande Colapso Vulcânico",
+  "c4DiligentCond": "Sob o efeito Fúria Corajosa",
+  "c4FpApexCond": "No estado Calor Escaldante ou Força Extrema",
+  "volcanoDmg_": "Bônus de Dano do Grande Colapso Vulcânico"
+}

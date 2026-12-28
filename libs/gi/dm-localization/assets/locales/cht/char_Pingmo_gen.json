@@ -1,6 +1,6 @@
 {
   "name": "萍末",
-  "title": "",
+  "title": "結璘照心",
   "description": "",
   "constellationName": "甘露瓶座",
   "auto": {
@@ -59,9 +59,9 @@
       "1": "造景領域持續時間",
       "2": "普攻重擊下落攻擊傷害提升",
       "3": "後臺元素戰技或元素爆發傷害提升",
-      "4": "滌塵利用攻擊力上限",
-      "5": "元虛生成間隔",
-      "6": "冷卻時間",
+      "4": "元虛生成間隔",
+      "5": "冷卻時間",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -120,7 +120,7 @@
   "passive2": {
     "name": "御景照九隅",
     "description": {
-      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虛</tooltip></strong>顯化時，若包括本次顯化在內，此前6秒內顯化過全部三種不同的景色，萍末還會獲得持續10秒的<strong>存服真景</strong>效果：隊伍中附近的所有角色所有元素傷害加成，提升值基於萍末自己的攻擊力，每100點攻擊力都會使所有角色獲得1.6%元素傷害加成，至多依此方式獲得40%元素傷害加成。",
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虛</tooltip></strong>顯化時，若包括本次顯化在內，此前6秒內顯化過全部三種不同的景色，萍末還會獲得持續10秒的<strong>存服真景</strong>效果：提升隊伍中附近的所有角色元素傷害加成，提升值基於萍末自己的攻擊力，每100點攻擊力都會使所有角色獲得1.6%元素傷害加成，至多依此方式獲得40%元素傷害加成。",
       "1": "<br/>",
       "2": "此外，施放元素爆發<strong>琴心三疊</strong>時，會視為顯化過三種不同的景色，並使萍末獲得持續10秒的<strong>存服真景</strong>效果。"
     }
@@ -143,7 +143,7 @@
   "constellation1": {
     "name": "浪跡浮塵步天歌",
     "description": {
-      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>的傷害提升效果上限提高至3000點。",
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>的傷害提升攻擊力利用上限提高至3000點。",
       "1": "此外，<strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>元虛</tooltip></strong>顯化時，還會使萍末的攻擊力提升10%，持續6秒。該效果至多疊加三層，每種顯化的景色至多使萍末獲得一層。",
       "2": "解鎖突破天賦<strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>御景照九隅</tooltip></strong>後，<strong>存服真景</strong>效果還會使萍末自己的攻擊力額外提升20%。"
     }
@@ -151,8 +151,8 @@
   "constellation2": {
     "name": "凝神存思越靈河",
     "description": {
-      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>的傷害提升效果改為原本的150%。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：萍末獲得<strong>滌塵</strong>時，也會為隊伍中的所有其他角色（而非僅限啟玄角色）賦予層數相等的<strong>滌塵</strong>。"
+      "0": "<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>的傷害提升效果改為原本的160%。",
+      "1": "此外，額外天賦<tooltip ns=char_Pingmo_gen baseKey18=lockedPassive><strong>啟玄·直符避凶</strong></tooltip>的效果獲得提升：所有賦予啟玄角色的效果改為對隊伍中所有角色生效。"
     }
   },
   "constellation3": {
@@ -178,7 +178,7 @@
   "constellation6": {
     "name": "郁儀結璘照古今",
     "description": {
-      "0": "隊伍中的角色獲得<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>後的3秒內，暴擊傷害提升100%。施放元素爆發<strong><tooltip ns=char_Pingmo_gen baseKey18=burst>琴心三疊</tooltip></strong>後的8秒內，萍末會獲得<hydro>水元素附魔</hydro>，且普通攻擊對敵人造成的傷害提升，提升值相當於萍末攻擊力的360%。萍末進行普通攻擊對敵人造成7次傷害後，會移除該效果。"
+      "0": "隊伍中的角色獲得<strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>滌塵</tooltip></strong>後的3秒內，暴擊傷害提升100%。施放元素爆發<strong><tooltip ns=char_Pingmo_gen baseKey18=burst>琴心三疊</tooltip></strong>後的8秒內，萍末會獲得<hydro>水元素附魔</hydro>，且普通攻擊對敵人造成的傷害提升，提升值相當於萍末攻擊力的500%。萍末進行普通攻擊對敵人造成7次傷害後，會移除該效果。"
     }
   }
 }

@@ -734,13 +734,13 @@
   "11420001": {
     "name": "Accord",
     "description": {
-      "0": "Saat party memiliki setidaknya satu Karakter <strong>Radiant Yang</strong> dan setidaknya satu Karakter <strong>Profound Yin</strong> secara bersamaan, Karakter Enlightened dalam party akan mendapatkan efek <strong>Accord</strong>, yang semakin memperkuat beberapa skill dan Talenta mereka."
+      "0": "Saat party memiliki setidaknya dua Karakter Tercerahkan, dengan setidaknya satu Karakter <strong>Radiant Yang</strong> dan satu Karakter <strong>Profound Yin</strong> di antaranya, maka Karakter Enlightened dalam party akan mendapatkan efek <strong>Accord</strong> yang semakin memperkuat beberapa skill dan Talenta mereka."
     }
   },
   "11420002": {
     "name": "Grand Accord",
     "description": {
-      "0": "Saat Karakter <strong>Radiant Yang</strong> atau <strong>Profound Yin</strong> melancarkan Elemental Skill atau Elemental Burst, jika Karakter lain dengan karakteristik Enlightenment yang berlawanan juga telah melancarkan Elemental Skill atau Elemental Burst dalam 8 detik sebelumnya, Karakter dalam party akan mendapatkan efek <strong>Grand Accord</strong> selama 30 detik, yang memperkuat beberapa skill dan Talenta mereka lebih lanjut. Efek ini dapat terpicu maksimum sekali setiap 18 detik."
+      "0": "Saat Karakter <strong>Radiant Yang</strong> atau <strong>Profound Yin</strong> melancarkan Elemental Skill atau Elemental Burst, jika Karakter lain dengan karakteristik Pencerahan yang berlawanan juga telah melancarkan Elemental Skill atau Elemental Burst dalam kurun waktu 8 detik, maka Karakter dalam party akan mendapatkan efek <strong>Grand Accord</strong> selama 30 detik. Efek ini akan memperkuat beberapa skill dan Talenta mereka lebih lanjut dan dapat terpicu maksimum sekali setiap 18 detik."
     }
   },
   "11420003": {
@@ -750,8 +750,8 @@
       "1": "<br/>",
       "2": "<strong>Enigma</strong> dapat dimanifestasikan menjadi tiga pemandangan yang berbeda, yaitu:",
       "3": [
-        "<strong>Lake Lotus</strong>: Saat Karakter aktif dalam party mengenai musuh dengan Normal Attack, Charged Attack, atau Plunging Attack, satu <strong>Enigma</strong> di sekitar akan dimanifestasikan menjadi <strong>Lake Lotus</strong>. Efek ini dapat terpicu maksimum sekali setiap 3 detik.",
-        "<strong>Mountain Pavilion</strong>: Saat Karakter dalam party mengenai musuh dengan Elemental Skill atau Elemental Burst, satu <strong>Enigma</strong> di sekitar akan dimanifestasikan menjadi <strong>Mountain Pavilion</strong>. Efek ini dapat terpicu maksimum sekali setiap 4 detik.",
+        "<strong>Lake Lotus</strong>: Saat Karakter aktif dalam party mengenai musuh dengan Normal Attack, Charged Attack, atau Plunging Attack, satu <strong>Enigma</strong> di sekitar akan dimanifestasikan menjadi <strong>Lake Lotus</strong>. Efek ini dapat terpicu maksimum satu kali setiap 3 detik.",
+        "<strong>Mountain Pavilion</strong>: Saat Karakter dalam party mengenai musuh dengan Elemental Skill atau Elemental Burst, satu <strong>Enigma</strong> di sekitar akan dimanifestasikan menjadi <strong>Mountain Pavilion</strong>. Efek ini dapat terpicu maksimum satu kali setiap 4 detik.",
         "<strong>Arbored Zithersong</strong>: Setelah Pingmo melancarkan Elemental Burst <strong>Threefold Heart-Strings</strong>, ia akan secara berkala menciptakan satu <strong>Enigma</strong> yang langsung dimanifestasikan menjadi <strong>Arbored Zithersong</strong>."
       ],
       "4": "<br/>",
@@ -769,7 +769,7 @@
   "11420005": {
     "name": "Cleansing",
     "description": {
-      "0": "Ketika Karakter aktif yang memiliki <strong>Cleansing</strong> mengenai musuh dengan Normal Attack, Charged Attack, atau Plunging Attack, atau ketika Karakter yang tidak berada di medan pertempuran melancarkan Elemental Skill dan Elemental Burst yang mengenai musuh, maka 1 lapis <strong>Cleansing</strong> akan dikonsumsi, dan DMG yang diakibatkan meningkat berdasarkan ATK Pingmo sendiri saat ini. Efek <strong>Cleansing</strong> berlangsung selama 20 detik dan dapat ditumpuk sampai 5 lapis. Ketika satu kali DMG mengenai beberapa musuh sekaligus, jumlah lapisan yang dikonsumsi disesuaikan dengan jumlah musuh yang terkena. Untuk setiap Karakter dalam party yang memiliki efek <strong>Cleansing</strong>, jumlah lapisan yang terkonsumsi akan dihitung secara terpisah."
+      "0": "Ketika Karakter aktif yang memiliki <strong>Cleansing</strong> mengenai musuh dengan Normal Attack, menggunakan Charged Attack atau Plunging Attack, atau ketika Elemental Skill atau Elemental Burst yang dilancarkan Karakter yang tidak berada di medan pertempuran mengenai musuh, maka satu lapis <strong>Cleansing</strong> akan dikonsumsi, dan DMG yang diakibatkan meningkat berdasarkan ATK Pingmo sendiri saat ini. Efek <strong>Cleansing</strong> berlangsung selama 20 detik dan dapat ditumpuk sampai 5 lapis. Ketika satu kali DMG mengenai beberapa musuh sekaligus, jumlah lapisan yang dikonsumsi disesuaikan dengan jumlah musuh yang terkena. Untuk setiap Karakter dalam party yang memiliki efek <strong>Cleansing</strong>, jumlah pemicuan efeknya akan dihitung secara terpisah. Efek peningkatan DMG dari <strong>Cleansing</strong> memperhitungkan maksimum 2.500 poin ATK Pingmo."
     }
   },
   "11440001": {

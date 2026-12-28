@@ -1,0 +1,39 @@
+{
+  "seals": [
+    "0 mühür",
+    "1 mühür",
+    "2 mühür",
+    "3 mühür",
+    "4 mühür"
+  ],
+  "perSeal": "(mühür başına)",
+  "maxSeals": "Maksimum Kızıl Mühür sayısı",
+  "charged": {
+    "0": "0 Mühür Hasarı",
+    "1": "1 Mühür Hasarı",
+    "2": "2 Mühür Hasarı",
+    "3": "3 Mühür Hasarı",
+    "4": "4 Mühür Hasarı"
+  },
+  "burst": {
+    "grantMax": "Maksimum sayıda Kızıl Mühür kazandırır"
+  },
+  "passive1": {
+    "sealsConsumed": "Yüklü Saldırı kullanınca tüketilen mühür"
+  },
+  "passive2": {
+    "key": "Alev Almış Gözler Hasarı",
+    "probabilisticSuffix": "(Kritik Oranı Hesaba Katılmış)"
+  },
+  "c1": {
+    "sealChargedStam_": "Yüklü Saldırı Dayanıklılık Tüketimi Azaltımı"
+  },
+  "c6": {
+    "maxSealInc": "Maksimum Kızıl Mühür sayısı artışı"
+  },
+  "enlightened": {
+    "chargedMult": "Yüklü Saldırı Hasarı (orijinalin yüzdesi)",
+    "sealedVerdict": "<strong>Mühürlü Karar</strong> (maksimum Kızıl Mühür sayısına ulaşıldı)",
+    "c6CritRatePerSeal": "Tüketilen Kızıl Mühür başına Yüklü Saldırı Kritik Oranı"
+  }
+}

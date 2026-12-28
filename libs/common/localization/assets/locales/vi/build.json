@@ -1,0 +1,64 @@
+{
+  "buildCard": {
+    "source": "Nguồn: {{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "Bản sao của build đang trang bị",
+      "nameTc": "Build đang trang bị - Đã sao chép"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "Bản sao của {{name}}",
+      "nameTc": "{{name}} - Đã sao chép"
+    },
+    "edit": {
+      "label": "Tên build",
+      "desc": "Mô tả build"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "Bản sao của {{name}}"
+    }
+  },
+  "equipBuildModal": {
+    "label": "Tên build",
+    "newName": "Bản sao của {{currentName}}",
+    "cancel": "Hủy",
+    "equip": "Trang bị",
+    "done": "Đang trang bị",
+    "after": "Sau đó",
+    "change": "Đổi build này",
+    "changed": "Đã đổi \"{{name}}\"",
+    "keepCopy": "Giữ một bản sao của build này như hiện tại",
+    "now": "Hiện tại",
+    "saveCurrent": "Lưu trang bị hiện tại thành build trước",
+    "savedOnly": "Chỉ build đã lưu này thay đổi: không món nào chuyển giữa các nhân vật.",
+    "takenFrom": "Lấy trang bị từ",
+    "takenSwap": "Họ nhận lại các món bị thay, hoặc không nhận gì nếu không có.",
+    "titleBuild": "Đổi \"{{name}}\"",
+    "titleCharacter": "Trang bị cho <2></2>"
+  },
+  "compareBtn": {
+    "compare": "So sánh",
+    "equipped": "Đang trang bị",
+    "crrBadge": "Hiện tại"
+  },
+  "buildDisplay": {
+    "equipped": "Đang trang bị"
+  },
+  "delete": {
+    "asActive": "đang dùng",
+    "asCompare": "để so sánh",
+    "asPrevious": "liên kết quay về từ theorycraft",
+    "cancel": "Hủy",
+    "confirm": "Xóa",
+    "done": "Đã xóa \"{{name}}\"",
+    "doneTeams_other": "{{count}} đội đã về Đang trang bị",
+    "title": "Xóa \"{{name}}\"?",
+    "unused": "Không đội nào dùng nó.",
+    "used_other": "{{count}} đội đang dùng. Mỗi đội sẽ về build đang trang bị."
+  }
+}

@@ -26,7 +26,7 @@ import {
   DataContext,
   resolveInfo,
   statLabel,
-  statName,
+  statNameNoBonus,
 } from '@genshin-optimizer/gi/ui'
 import AutoModeIcon from '@mui/icons-material/AutoMode'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
@@ -696,10 +696,7 @@ export function shortStat(key: MainStatKey, t: TFunction<'page_team'>) {
   if (key === 'eleMas') return t('teamOpt.short.eleMas', 'EM')
   if (key === 'enerRech_') return t('teamOpt.short.enerRech_', 'ER')
   if (key === 'heal_') return t('teamOpt.short.heal_', 'Healing')
-  // "Pyro DMG Bonus" → "Pyro DMG", "Bonus DAN da Pyro" → "DAN da Pyro"
-  const name = statName(key)
-    .replace(/ Bonus$/, '')
-    .replace(/^Bonus /, '')
+  const name = statNameNoBonus(key)
   // (ATK%, HP%, DEF%: the percent tells them from the flat stat)
   return /^(atk|hp|def)_$/.test(key) ? `${name}%` : name
 }

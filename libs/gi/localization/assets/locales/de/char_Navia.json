@@ -1,0 +1,10 @@
+{
+  "skillTotalShardDmg": "Gesamt-SCH der Rosenkristallkugeln",
+  "shot_dmg_": "SCH-Bonus der Rosenkristallkugeln",
+  "shot_mult_": "Multiplikator der Rosenkristallkugeln",
+  "shot_critRate_": "KT der Rosenkristallkugeln",
+  "shot_critDMG_": "KSCH der Rosenkristallkugeln",
+  "chargesCond": "Verbrauchte kristallscharfe Splitter",
+  "shotsFired": "Abgefeuerte Rosenkristallkugeln",
+  "shotsHitCond": "Treffer der Rosenkristallkugeln"
+}

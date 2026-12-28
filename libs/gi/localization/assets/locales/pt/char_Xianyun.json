@@ -3,5 +3,19 @@
   "c4Heal": "Cura de Pérola Gourmet Misteriosa",
   "wave_critDMG_": "Dano Crítico de Onda das Nuvens",
   "a1Cond": "Pena Tempestuosa",
-  "c6Cond": "Usos da Escada Celestial"
+  "c6Cond": "Usos da Escada Celestial",
+  "enlightened": {
+    "c2OtherAtk": "ATQ dos outros membros Iluminados",
+    "c6DefRed": "Inimigo atingido por uma Onda das Nuvens",
+    "grandAccordRes": "Golpe do Bambu Estelar (elemento do membro ativo)",
+    "ele": {
+      "anemo": "<anemo>Anemo</anemo>",
+      "geo": "<geo>Geo</geo>",
+      "electro": "<electro>Electro</electro>",
+      "hydro": "<hydro>Hydro</hydro>",
+      "pyro": "<pyro>Pyro</pyro>",
+      "cryo": "<cryo>Cryo</cryo>",
+      "dendro": "<dendro>Dendro</dendro>"
+    }
+  }
 }

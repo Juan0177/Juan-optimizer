@@ -1,10 +1,21 @@
 {
   "burst": {
-    "lifeDrain_": "Life Drain",
-    "currentHPPerSec": "(Current HP/s)",
-    "incJump": "Greatly increases jumping ability",
-    "inBurst": "Under the effects of <strong>Bane of All Evil</strong>",
-    "stack": "Time spent in <strong>Bane of All Evil</strong>"
+    "lifeDrain_": "生命流失",
+    "currentHPPerSec": "（每秒目前生命值）",
+    "incJump": "大幅提升跳躍高度",
+    "inBurst": "處於<strong>靖妖儺舞</strong>效果下",
+    "stack": "處於<strong>靖妖儺舞</strong>的時間"
   },
-  "skillStack": "Past <strong>Lemniscatic Wind Cycling</strong> uses"
+  "skillStack": "先前施放<strong>風輪兩立</strong>的次數",
+  "enlightened": {
+    "a1HitStack": "<strong>靖妖儺舞</strong>狀態下的下落攻擊或元素戰技命中次數",
+    "impactMult": "下落攻擊墜地衝擊傷害（相對於原本）",
+    "featheredDmg": "奮羽傷害",
+    "featheredStacks": "奮羽層數上限",
+    "grandAccordEnergy": "恢復的元素能量（每場戰鬥一次）",
+    "c1Energy": "消耗奮羽時恢復的元素能量",
+    "c2Cond": "在場上損失生命值的次數",
+    "c6FeatheredDmg": "奮羽額外傷害（每消耗一層）",
+    "c1Feathered": "獲得<strong>奮羽</strong>後"
+  }
 }

@@ -38,7 +38,8 @@ describe('seasonShown', () => {
     ['2026-12-18', 5269013],
     ['2026-12-19', 5269014],
     ['2027-02-02', 5269014],
-    ['2027-02-03', undefined],
+    ['2027-02-03', 5269015],
+    ['2027-03-17', undefined],
   ])('changes on its first day, ends on its last: %s, %s', (date, id) => {
     expect(seasonShown(date)?.season.id).toBe(id)
   })

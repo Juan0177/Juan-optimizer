@@ -4,5 +4,7 @@
     "affectedByOmen": "星異状態の敵にヒット"
   },
   "frozenDuration": "<shattered>凍結</shattered>継続時間",
-  "uponSprint": "虚実流動発動後"
+  "uponSprint": "虚実流動発動後",
+  "lockStacksCond": "<strong>水星天の輝き</strong>の層数",
+  "ca_mult_": "重撃ダメージ倍率"
 }

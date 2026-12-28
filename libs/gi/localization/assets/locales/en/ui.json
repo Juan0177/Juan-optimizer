@@ -138,8 +138,8 @@
   "update": {
     "reload": "Reload",
     "reloading": "Reloading…",
-    "versionOut": "Juan-optimizer v{{version}} is out.",
-    "newer": "A newer version of Juan-optimizer is published."
+    "newer": "A newer version of Juan-optimizer is published.",
+    "version": "Juan-optimizer v{{version}} is out."
   },
   "archive": {
     "set": "Set",
@@ -248,7 +248,6 @@
     "generatedFor": "Build configurations against the criteria for",
     "total": "Total duration:"
   },
-  "levelShort": "Lv.",
   "enka": {
     "error": {
       "unknown": "The characters on this showcase are not in Juan-optimizer yet."

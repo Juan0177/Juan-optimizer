@@ -1,0 +1,21 @@
+{
+  "a4Cond": "竹星擁有仙力助推層數",
+  "c4Heal": "奧妙烹黍珠治療",
+  "wave_critDMG_": "閒雲衝擊波暴擊傷害",
+  "a1Cond": "風翎",
+  "c6Cond": "步天梯次數",
+  "enlightened": {
+    "c2OtherAtk": "其他啟玄成員的攻擊力",
+    "c6DefRed": "敵人被閒雲衝擊波命中",
+    "grandAccordRes": "竹星命中（場上成員的元素）",
+    "ele": {
+      "anemo": "<anemo>風元素</anemo>",
+      "geo": "<geo>岩元素</geo>",
+      "electro": "<electro>雷元素</electro>",
+      "hydro": "<hydro>水元素</hydro>",
+      "pyro": "<pyro>火元素</pyro>",
+      "cryo": "<cryo>冰元素</cryo>",
+      "dendro": "<dendro>草元素</dendro>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "skill": {
+    "amuletGenAmt": "จำนวน Abundance Amulet ที่สร้าง",
+    "absorb": "หลังดูดซับ Abundance Amulet",
+    "enerRest": {
+      "none": "พลังงานที่ฟื้นฟูต่อ Amulet",
+      "over35": "พลังงานที่ฟื้นฟูต่อ Amulet (พลังงานเกิน 35%)",
+      "under35": "พลังงานที่ฟื้นฟูต่อ Amulet (พลังงานต่ำกว่า 35%)"
+    }
+  },
+  "burst": {
+    "3rd": "ความเสียหาย Falling Thunder ครั้งที่ 3",
+    "thunderCd": "คูลดาวน์ Falling Thunder"
+  },
+  "passive2": {
+    "enerRech_": "การฟื้นฟูพลังงานเพิ่มเติมจาก Abundance Amulet"
+  },
+  "c2": {
+    "thunderHit": "ศัตรูถูก <strong>Falling Thunder</strong> โจมตี"
+  }
+}

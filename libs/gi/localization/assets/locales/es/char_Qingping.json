@@ -1,0 +1,20 @@
+{
+  "captureBlackDmg": "Daño de captura contra un enemigo con ficha negra",
+  "stonesPerCapture": "Fichas blancas por captura",
+  "a1DmgCond": "Observar los cambios: cargas de daño",
+  "a1CritRateCond": "Observar los cambios: cargas de Prob. CRIT",
+  "a1EnerRechCond": "Observar los cambios: cargas de Recarga de Energía",
+  "a1AvgCond": "Observar los cambios: fichas blancas colocadas (media)",
+  "a1Stone_one": "{{count}} ficha",
+  "a1Stone_other": "{{count}} fichas",
+  "a1Stone_many": "{{count}} fichas",
+  "a4DmgInc": "Siguiente captura tras la Habilidad Definitiva: aumento de daño",
+  "a4CaptureDmg": "Daño de captura tras la Habilidad Definitiva",
+  "a4CaptureBlackDmg": "Daño de captura tras la Habilidad Definitiva, contra un enemigo con ficha negra",
+  "a1MaxStacks": "Cargas máx. de cada buff de Observar los cambios",
+  "grandAccordShare": "Gran avenencia: los demás miembros iluminados reciben esta parte de los buffs de Observar los cambios",
+  "c1Duration": "Aumento de duración del tablero de weiqi",
+  "c1Interval": "Intervalo de ficha blanca extra",
+  "c2Cond": "Capturas activadas en el tablero de weiqi actual",
+  "c2CaptureDmg": "Bono de Daño de captura"
+}

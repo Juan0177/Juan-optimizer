@@ -1,0 +1,10 @@
+{
+  "sourceCond": "Pontos de Espírito da Noite no máximo",
+  "sourceActive": "Amostras da Origem ativadas",
+  "geoSourceActive": "Amostra da Origem <geo>Geo</geo> ativada",
+  "c4Cond": "Sob o efeito Bênção Gloriosa",
+  "c6Cond": "No estado Bênção da Noite Eterna",
+  "ns_dmg": "Dano do Imersivo com Lâmina Giratória",
+  "ns_low": "Dano do Imersivo Baixo com Lâmina Giratória",
+  "ns_high": "Dano do Imersivo Alto com Lâmina Giratória"
+}

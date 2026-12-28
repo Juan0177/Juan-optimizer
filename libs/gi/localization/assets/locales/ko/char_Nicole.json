@@ -1,0 +1,13 @@
+{
+  "skillCond": "자기 비움의 축복 효과 보유 시",
+  "guidanceCond": "현재 필드 위 캐릭터가 축성의 인도 효과 보유",
+  "nicoleGuidanceCond": "니콜이 축성의 인도 효과 보유",
+  "projectionExplain": "환영 피해는 각 파티원의 목표에서 찾을 수 있습니다",
+  "arcaneProjectionDmg": "비밀 환영·합일 피해",
+  "graceEnhanced": "자기 비움의 축복 효과 강화",
+  "guidanceEnhanced": "축성의 인도 효과 강화",
+  "c4Cond": "인도자의 가호 효과 보유 시",
+  "projection_dmgInc": "비밀 환영 추가 피해 증가",
+  "guidance": "현재 필드 위 캐릭터의 자기 비움의 축복이 축성의 인도로 강화됨",
+  "nicoleGuidance": "니콜의 자기 비움의 축복이 축성의 인도로 강화됨"
+}

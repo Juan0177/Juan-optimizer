@@ -1,19 +1,19 @@
 {
-  "intro": "Juan-optimizer, le calculateur <strong>ultime</strong> pour <3><i>Genshin Impact</i></3>, gardera une trace de votre inventaire d'artefacts, d'armes et de personnages, et vous aidera à créer le meilleur build en fonction de votre façon de jouer et de ce que vous avez.",
+  "intro": "Juan-optimizer, le calculateur <strong>ultime</strong> pour <3><i>Genshin Impact</i></3>, garde la trace de votre inventaire d’artéfacts, d’armes et de personnages, et vous aide à créer le meilleur build selon votre façon de jouer et ce que vous possédez.",
   "quickLinksCard": {
     "title": "Liens rapides",
     "buttons": {
       "tyGuide": {
         "title": "Youtube Guide Playlist",
-        "tooltip": "Apprendre à utiliser Juan-optimizer"
+        "tooltip": "Apprendre à utiliser Stellar Optimizer"
       },
       "scanners": {
         "title": "Scanners automatiques",
-        "tooltip": "Programmes tiers qui analysent automatiquement les artefacts du jeu"
+        "tooltip": "Programmes tiers qui scannent automatiquement les artéfacts du jeu"
       },
       "kqm": {
         "title": "Keqing Mains",
-        "tooltip": "Communauté d'élaboration de théories et de guides"
+        "tooltip": "Communauté de theorycraft et de guides"
       },
       "devDiscord": {
         "title": "Genshin Dev Discord",
@@ -24,15 +24,19 @@
         "tooltip": "Documentation sur le descripteur d'objet ouvert Genshin"
       },
       "patchNotes": {
-        "title": "Notes de mise à jour de Juan-optimizer",
-        "tooltip": "Toutes les notes de patch de Juan-optimizer"
+        "title": "Notes de mise à jour de Stellar Optimizer",
+        "tooltip": "Toutes les notes de mise à jour de Stellar Optimizer"
       }
     }
   },
   "inventoryCard": {
-    "title": "Inventaire Juan-optimizer",
+    "title": "Inventaire Stellar Optimizer",
     "loadouts_one": "{{count}} loadout de personnage",
     "loadouts_other": "{{count}} loadouts de personnages",
+    "loadouts_many": "{{count}} loadouts de personnages",
+    "versions_one": "+ {{count}} variante",
+    "versions_other": "+ {{count}} variantes",
+    "versions_many": "+ {{count}} variantes",
     "recentTeams": "Équipes récentes",
     "allTeams": "Toutes les équipes"
   },
@@ -44,8 +48,8 @@
     "jobTitle": {
       "leadDev": "Développeur principal",
       "dev": "Développeur",
-      "mod": "Modérateur",
       "admin": "Administrateur",
+      "mod": "Modérateur",
       "translator": "Responsable des traductions",
       "TC": "TC Correspondant"
     }
@@ -85,6 +89,10 @@
     "addCharacters": "Ajouter des personnages",
     "createTeam": "Créer une équipe",
     "openTeams": "Ouvrir vos équipes",
-    "importData": "Importer des données"
+    "importData": "Importer des données",
+    "openTeam": "Ouvrir l’équipe"
+  },
+  "recent": {
+    "edited": "Modifiée {{ago}}"
   }
 }

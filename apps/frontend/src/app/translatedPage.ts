@@ -15,6 +15,9 @@ interface Swap {
 const isReacts = (node: Node) =>
   Object.keys(node).some((key) => key.startsWith('__reactFiber$'))
 
+let translated = false
+export const isPageTranslated = () => translated
+
 /**
  * Keeps the app working on a page the browser translates (Yandex Browser does, whatever the page's
  * `notranslate` says). A translator puts its own elements in the place of React's texts, so React
@@ -29,7 +32,7 @@ export function keepTranslatedPageWorking() {
   const nodeValue = Object.getOwnPropertyDescriptor(proto, 'nodeValue')!
   const swapOf = new WeakMap<Node, Swap>()
   const standInOf = new WeakMap<Node, Swap>()
-  let translated = false
+  translated = false
 
   const forget = (swap: Swap) => {
     for (const node of swap.originals) swapOf.delete(node)

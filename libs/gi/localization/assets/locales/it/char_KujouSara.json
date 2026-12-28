@@ -1,8 +1,8 @@
 {
   "skill": {
-    "ambush": "Sotto l'effetto di Tengu Juurai: Imboscata"
+    "ambush": "Con gli effetti di Tengu Juurai: Imboscata"
   },
   "c6": {
-    "electroCritDmg": "Personaggio con ATT aumentato da Tengu Juurai"
+    "electroCritDmg": "ATT del personaggio aumentato da Tengu Juurai"
   }
 }

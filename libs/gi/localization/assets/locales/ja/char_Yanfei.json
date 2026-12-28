@@ -22,12 +22,18 @@
     "sealsConsumed": "重撃時に消費される印の数"
   },
   "passive2": {
-    "key": "法獣の灼眼ダメージ"
+    "key": "法獣の灼眼ダメージ",
+    "probabilisticSuffix": "（会心率込み）"
   },
   "c1": {
     "sealChargedStam_": "重撃スタミナ消費減少"
   },
   "c6": {
     "maxSealInc": "丹火の印の最大数を増加"
+  },
+  "enlightened": {
+    "chargedMult": "重撃ダメージ（元の値に対する割合）",
+    "sealedVerdict": "<strong>蓋印論定</strong>（丹火の印が上限に到達）",
+    "c6CritRatePerSeal": "消費した丹火の印1つごとの重撃の会心率"
   }
 }

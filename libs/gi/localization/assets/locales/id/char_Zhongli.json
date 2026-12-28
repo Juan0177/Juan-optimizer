@@ -5,6 +5,15 @@
     "maxStele": "Jumlah maksimum Stele",
     "nearShield": "Musuh berada di dekat <strong>Jade Shield</strong>"
   },
-  "p1cond": "Setelah <strong>Jade Shield</strong> terkena DMG",
-  "c6heal": "Maksimum Regenerasi HP"
+  "p1cond": "Setelah <strong>Jade Shield</strong> menerima DMG",
+  "c6heal": "Pemulihan HP Maksimum",
+  "enlightened": {
+    "empyreanDmg": "DMG Empyrean Resonance",
+    "empyreanHit": "Musuh terkena <strong>Empyrean Resonance</strong>",
+    "lithicUnity": "Karakter aktif memiliki <strong>Lithic Unity</strong> (di dekat Stone Stele)",
+    "c1TwoSteles": "Karakter dengan <strong>Lithic Unity</strong> dipengaruhi 2 Stone Stele",
+    "empyreanMult": "DMG Empyrean Resonance (dari nilai asli)",
+    "c6SpearDmg": "DMG tombak batu Splendorous Heavens",
+    "lithicUnityFor": "Untuk Zhongli, juga saat di luar medan pertempuran, dan karakter aktif"
+  }
 }

@@ -1,8 +1,8 @@
 {
   "name": "Qingping",
-  "title": "",
+  "title": "Partie décisive",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Vulpes Lignea",
   "auto": {
     "name": "Initiative saisie",
     "fields": {
@@ -103,9 +103,9 @@
     "description": {
       "0": "Lorsque Qingping place une <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>pierre blanche</strong></tooltip>, elle obtient aléatoirement un des effets bonus suivants jusqu'à la fin du <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>plateau de jeu</strong></tooltip> :",
       "1": [
-        " Les DGT infligés augmentent de 4 %.",
-        " Le taux CRIT augmente de 4 %.",
-        " La recharge d'énergie augmente de 4 %."
+        " Les DGT infligés augmentent de 5 %.",
+        " Le taux CRIT augmente de 5 %.",
+        " La recharge d'énergie augmente de 5 %."
       ],
       "2": "Chacun de ces effets peut se cumuler 4 fois maximum, un effet ayant atteint la limite ne pouvant plus se déclencher lors du placement d'une <strong>pierre blanche</strong>."
     }
@@ -113,7 +113,7 @@
   "passive2": {
     "name": "Signal d'éveil",
     "description": {
-      "0": "Après avoir utilisé le déchaînement élémentaire <strong>Formation « Aile de phénix »</strong>, les DGT infligés lors de la prochaine <strong>capture</strong> d'une <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>pierre blanche</strong></tooltip> augmentent d'une valeur équivalant à 444 % de l'ATQ de Qingping."
+      "0": "Après avoir utilisé le déchaînement élémentaire <strong>Formation « Aile de phénix »</strong>, les DGT infligés lors de la prochaine <strong>capture</strong> d'une <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>pierre blanche</strong></tooltip> augmentent d'une valeur équivalant à 600 % de l'ATQ de Qingping."
     }
   },
   "passive3": {
@@ -129,7 +129,7 @@
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : La limite de cumul des différents effets bonus de l'aptitude d'élévation <strong>« Forescience subtile »</strong> passe à 6.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Les autres personnages illuminés de l'équipe obtiennent 75 % des effets de l'aptitude d'élévation <strong>« Forescience subtile »</strong> pendant sa durée."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Les autres personnages illuminés de l'équipe obtiennent 60 % des effets de l'aptitude d'élévation <strong>« Forescience subtile »</strong> pendant sa durée."
     }
   },
   "constellation1": {

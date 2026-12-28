@@ -1,14 +1,19 @@
 {
   "skill": {
-    "amuletGenAmt": "Jumlah Abundance Amulets yang dihasilkan",
-    "absorb": "Setelah menyerap Abundance Amulet"
+    "amuletGenAmt": "Jumlah Abundance Amulet yang dihasilkan",
+    "absorb": "Setelah menyerap Abundance Amulet",
+    "enerRest": {
+      "none": "Pemulihan Energy per Amulet",
+      "over35": "Pemulihan Energy per Amulet (Energy di atas 35%)",
+      "under35": "Pemulihan Energy per Amulet (Energy di bawah 35%)"
+    }
   },
   "burst": {
-    "3rd": "Tahap 3 Falling Thunder DMG",
-    "thunderCd": "Falling Thunder CD"
+    "3rd": "DMG Falling Thunder ke-3",
+    "thunderCd": "CD Falling Thunder"
   },
   "passive2": {
-    "enerRech_": "Peningkatan Efek Energy Recharge Abundance Amulet"
+    "enerRech_": "Energy Recharge tambahan dari Abundance Amulet"
   },
   "c2": {
     "thunderHit": "Musuh terkena <strong>Falling Thunder</strong>"

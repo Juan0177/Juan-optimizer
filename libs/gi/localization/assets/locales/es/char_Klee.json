@@ -1,6 +1,12 @@
 {
-  "a1CondName": "Obtenida una Flor explosiva",
-  "a1CondName2": "Siguiente Ataque Cargado no consume Aguante",
-  "c2CondName": "Enemigos golpeados por las minas de <strong>Bomba saltarina</strong>",
-  "c6CondName": "Chispas explosivas usada"
+  "boomDmg": "Daño de Bombardeo pium-pium",
+  "boomStam": "Coste de Aguante de Bombardeo pium-pium",
+  "boom_dmg_": "Bono de Daño de Bombardeo pium-pium",
+  "boom_mult_": "Multiplicador de Bombardeo pium-pium",
+  "lockedCond": "Medallas bum-bum en posesión",
+  "c1Cond": "Tras generar una chispa",
+  "c2CondName": "Enemigo golpeado por las minas de <strong>Bomba saltarina</strong>",
+  "c6CondName": "Tras usar Chispas explosivas",
+  "a1CondName": "Tiene una flor explosiva",
+  "a1CondName2": "El siguiente Ataque Cargado no consume Aguante."
 }

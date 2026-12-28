@@ -13,11 +13,11 @@
     "activeShield": "Nhân vật mang khiên của <strong>Khuấy Động Nhiệt Huyết</strong>"
   },
   "c2": {
-    "key_": "Tăng tỷ lệ bạo của sát thương vật lý do <strong>Cung Đàn Ngỗ Ngược</strong> gây ra",
+    "key_": "Tăng Tỷ Lệ Bạo Kích Vật Lý của <strong>Cung Đàn Ngỗ Ngược</strong>",
     "shield": "Hình thành lớp Khiên Cấp 3 - Vũ Điệu Tiết Tấu khi thi triển"
   },
   "c4": {
-    "swingHit": "Địch đã chịu <pyro>Sát Thương Chém</pyro>"
+    "swingHit": "Kẻ địch đã chịu <pyro>Sát Thương Chém</pyro>"
   },
   "c6": {
     "duringCharge": "Trong khi thi triển Trọng Kích"

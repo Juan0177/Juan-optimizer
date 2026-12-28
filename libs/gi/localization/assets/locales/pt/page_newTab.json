@@ -1,21 +1,22 @@
 {
-  "title": "Detectada Nova Aba do Optimizer",
-  "p1": "Parece que você abriu o Stellar Optimizer em outra aba 💞. O Stellar Optimizer não é feito para operar em diversas abas simultaneamente 📵, fazer isso pode resultar em:",
+  "title": "O Stellar Optimizer está aberto em outra aba",
+  "p1": "Parece que você abriu o Stellar Optimizer em outra aba 💞. Ele não foi feito para funcionar em várias abas ao mesmo tempo 📵! Isso pode causar:",
   "symptom": {
     "1": "Dessincronização de dados entre abas 🙃",
-    "2": "Corrupção da Base de Dados 💔",
-    "3": "Dor de barriga 🤰 e Desenvolvedores do Stellar Optimizer irritados 😡.",
-    "4": "Raramente, MORTE ☠️"
+    "2": "Corrupção do banco de dados 💔",
+    "3": "Dor de barriga 🤰 e desenvolvedores do Stellar Optimizer irritados 😡",
+    "4": "Em casos raros, MORTE ☠️"
   },
-  "p2": "Impedimos que isso acontecesse te mostrando esta mensagem 📝. Você pode agora:",
+  "p2": "Impedimos que isso acontecesse mostrando esta mensagem 📝. Agora você pode:",
   "choice": {
     "1": "Fechar esta aba 🔪 e usar a aba nova 🆕",
-    "2": "Ou fechar a aba nova ↩️ e após ter certeza de que esta é a ÚNICA 🔂, recarregar esta página 🔄."
+    "2": "Fechar a aba nova ↩️ e, quando tiver certeza de que esta é a ÚNICA aba aberta 🔂, recarregar esta página 🔄"
   },
-  "refresh": "Recarregar Página",
+  "refresh": "Recarregar página",
   "storageError": {
     "title": "Não foi possível abrir seus dados",
     "body": "O banco de dados do navegador não abriu. Seus dados continuam salvos neste navegador.",
     "reload": "Recarregar"
-  }
+  },
+  "otherVersion": "Outra versão do site está aberta lá, então esta aba parou de salvar. O que você mudou aqui até agora está salvo: recarregue para continuar nesta aba."
 }

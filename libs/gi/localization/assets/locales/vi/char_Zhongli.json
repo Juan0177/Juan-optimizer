@@ -2,9 +2,18 @@
   "skill": {
     "stele": "Sát thương Vách Đá",
     "resonance": "Sát thương Cộng Hưởng",
-    "maxStele": "Giới hạn Vách Đá tồn tại",
-    "nearShield": "Địch đang đứng gần <strong>Khiên Ngọc</strong>"
+    "maxStele": "Số Vách Đá tối đa",
+    "nearShield": "Kẻ địch ở gần <strong>Khiên Ngọc</strong>"
   },
   "p1cond": "Sau khi <strong>Khiên Ngọc</strong> chịu sát thương",
-  "c6heal": "Lượng hồi phục tối đa"
+  "c6heal": "Lượng HP hồi phục tối đa",
+  "enlightened": {
+    "empyreanDmg": "Sát thương Thiên Cực Cộng Hưởng",
+    "empyreanHit": "Kẻ địch trúng <strong>Thiên Cực Cộng Hưởng</strong>",
+    "lithicUnity": "Nhân vật ra trận có <strong>Thiên Nham Đồng Tâm</strong> (ở gần Vách Đá)",
+    "c1TwoSteles": "Nhân vật có <strong>Thiên Nham Đồng Tâm</strong> chịu hiệu quả của 2 Vách Đá",
+    "empyreanMult": "Sát thương Thiên Cực Cộng Hưởng (so với mức gốc)",
+    "c6SpearDmg": "Sát thương thương đá của Thiên Tù Hoàng Hoàng",
+    "lithicUnityFor": "Cho Zhongli (kể cả khi ngoài sân) và nhân vật ra trận"
+  }
 }

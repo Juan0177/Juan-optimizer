@@ -1,0 +1,20 @@
+{
+  "loadoutSettings": {
+    "theorycraftBtn": "このビルドをセオリークラフト"
+  },
+  "mTargetEditor": {
+    "noReaction": "元素反応なし"
+  },
+  "mTargetImport": {
+    "label": "JSONデータ",
+    "import": "インポート",
+    "about": "共有されたターゲットや、KQMガイドのターゲットのテキストを貼り付けてください。",
+    "heading": "ターゲットをインポート",
+    "importTeam": "チームとしてインポート",
+    "isTeam": "これはターゲットではなく、チームです。",
+    "notTarget": "ターゲットのテキストではありません。"
+  },
+  "showFormulas": {
+    "title": "計算式と計算過程"
+  }
+}

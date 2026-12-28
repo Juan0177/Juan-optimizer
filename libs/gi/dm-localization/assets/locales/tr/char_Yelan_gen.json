@@ -36,7 +36,7 @@
       },
       "breakthrough": {
         "0": "<strong>Del Geç</strong>",
-        "1": "Yelan 4sn boyunca Del Geç etkisi almadığında \"Del Geç\" durumuna girer ve ardından yapacağı Yüklü Hedefli Atışın yüklenme süresi %80 azalır. Saldırı yüklendiği zaman bir \"Delici Diken\" fırlatıp kendi Maks. Canına bağlı olarak <hydro>Su Alan Hasarı</hydro> verir."
+        "1": "Yelan 4 saniye boyunca Del Geç etkisi almadığında \"Del Geç\" durumuna girer ve ardından yapacağı Yüklü Hedefli Atışın yüklenme süresi %80 azalır. Saldırı yüklendiği zaman bir \"Delici Diken\" fırlatıp kendi Maks. Canına bağlı olarak <hydro>Su Alan Hasarı</hydro> verir."
       },
       "plunging": {
         "0": "<strong>Havadan Saldırı</strong>",
@@ -156,9 +156,9 @@
       "1": "Süre boyunca Berrak Zar becerisi tekrar kullanılırsa önceden var olan etki kaybolur."
     },
     "upgradedDescription": {
-      "0": "<strong>Seçkin Zar</strong> oyundaysa aktif karakterin %1 daha fazla Hasar verir. Bu Hasar her saniye %3,5 artar ve en fazla %50 olabilir.",
+      "0": "Etkin bir <strong>Seçkin Zar</strong> olduğu sürece aktif karakterin %1 daha fazla Hasar verir. Bu Hasar her saniye %3,5 artar ve en fazla %50 olabilir.",
       "1": "Süre boyunca Berrak Zar becerisi tekrar kullanılırsa önceden var olan etki kaybolur.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Karakterler savaş alanı dışındayken yukarıdaki Hasar artışını %60 etkiyle alır."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Karakterler savaş alanı dışındayken yukarıdaki Hasar artışının %60'ını alır."
     }
   },
   "passive3": {
@@ -170,7 +170,7 @@
   "lockedPassive": {
     "name": "Aydınlanma: Yeşim Atıcı",
     "description": {
-      "0": "Yelan, <strong>Aydınlanma Günlükleri: İğneye İplik Geçirmek</strong> görevini tamamladığında <strong>Aydınlanma: Derin Yin</strong> karakteri haline gelir.",
+      "0": "Yelan, <strong>Aydınlanma Günlükleri: İğneye İplik Geçirmek</strong> görevini tamamladığında <strong>Aydınlanmış: Derin Yin</strong> karakteri haline gelir.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Yelan, Del Geç durumundayken Seçkin Zar bir ortak saldırı gerçekleştirdiğinde bir düşmana Seçkin Delici Diken ateşlenir ve Yelan'ın Del Geç durumu tüketilir. Bu diken, Yelan'ın Maks. Canının %8'i kadar <hydro>Su Alan Hasarı</hydro> verir ve Element Patlaması Hasarı sayılır.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Büyük Mutabakat</strong></tooltip>: Delici Diken ve Seçkin Delici Diken ile verilen Hasar %60 artar."
@@ -195,7 +195,7 @@
     "upgradedDescription": {
       "0": "<strong>Seçkin Zar</strong> bir ortak saldırı gerçekleştirdiğinde fazladan bir su oku daha fırlatır ve Yelan'ın Maks. Canının %14'ü kadar Su Hasarı verir.",
       "1": "Bu etki 1,8 saniyede bir tetiklenebilir.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Atılan su oku, <strong>Aydınlanma: Kazandıran Atış/Yeşim Atışı</strong> Gelişim Yeteneği ile oluşan bir Seçkin Delici Diken sayılır. Delici Diken ve Seçkin Delici Dikenler düşmanlara her Hasar verdiğinde, <strong>Kolay Uyum</strong> Yükseltme Yeteneğinin sağladığı Hasar Bonusu ve bu bonusun sınırı %4 artar. Her ikisi de en fazla %40'a kadar artırılabilir."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Mutabakat</strong></tooltip>: Atılan su oku, <strong>Aydınlanmış: Yeşim Atıcı</strong> Geliştirme Yeteneği ile oluşan bir Seçkin Delici Diken sayılır. Delici Diken ve Seçkin Delici Dikenler düşmanlara her Hasar verdiğinde, <strong>Rahat Uyum</strong> Yükseltme Yeteneğinin sağladığı Hasar Bonusu ve bu bonusun sınırı %4 artar. Her ikisi de en fazla %40'a kadar artırılabilir."
     }
   },
   "constellation3": {
@@ -211,7 +211,7 @@
       "0": "<strong>Yaşam Hattı</strong> patladığında işaretlenen her düşman için 25 saniye boyunca tüm grup üyelerinin Maks. Canını %10 artırır. Bu şekilde Maks. Can seviyesi en fazla %40 oranında artabilir."
     },
     "upgradedDescription": {
-      "0": "<strong>Yaşam Hattı</strong> patladığında işaretlenen her düşman için 25 saniye boyunca tüm grup üyelerinin Maks. Canını %15 artırır. Bu şekilde Maks. Can seviyesi en fazla %60 oranında artabilir."
+      "0": "<strong>Yaşam Hattı</strong> patladığında işaretlenen her düşman için 25 saniye boyunca tüm grup üyelerinin Maks. Canı %15 artar. Bu şekilde Maks. Can seviyesi en fazla %60 oranında artabilir."
     }
   },
   "constellation5": {

@@ -1,6 +1,14 @@
 {
-  "electroSigil": "Insignia Electro",
-  "electroSigilAbsorbed": "Energía regenerada si Insignia Electro es eliminada",
-  "opHitWithClawAndThunder": "Enemigos golpeados con <strong>Garra y trueno</strong> (Pulsar una vez)",
-  "electroSigilPerProc": "Insignias Electro cada vez"
+  "soulCompanion": {
+    "1": "Daño del 1er golpe del alma de la bestia",
+    "2": "Daño del 2.º golpe del alma de la bestia",
+    "3": "Daño del 3er golpe del alma de la bestia",
+    "4": "Daño del 4.º golpe del alma de la bestia"
+  },
+  "electroSigil": "Carga Electro",
+  "electroSigilAbsorbed": "Energía recuperada si se eliminan las cargas Electro",
+  "opHitWithClawAndThunder": "Enemigo golpeado por <strong>Garra y trueno</strong> (pulsar una vez)",
+  "electroSigilPerProc": "Cargas Electro por activación",
+  "wolf_dmgInc": "Aumento de daño adicional de <strong>Lobo interior</strong>",
+  "c6LockCond": "Tras consumir cargas Electro"
 }

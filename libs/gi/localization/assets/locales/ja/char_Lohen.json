@@ -1,0 +1,10 @@
+{
+  "willConsumed": "消費した<strong>闘争心</strong>",
+  "a4Cond": "<strong>奇策</strong>状態で、付近にいるチームのキャラクターが<cryo>氷元素反応</cryo>を起こした後",
+  "a0Cond": "乗興効果中",
+  "lockBuffCond": "特殊な元素スキルか元素爆発を発動した後、<strong>闘争心</strong>が50%以上",
+  "c1Text": "<strong>闘争心</strong>の上限アップ",
+  "c2Cond": "破邪の刃を発動",
+  "etch_critDMG_": "魂を穿つ痛みの会心ダメージ",
+  "c6Cond": "元素爆発の発動時に<strong>奇策</strong>状態"
+}

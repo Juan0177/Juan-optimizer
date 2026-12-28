@@ -1,3 +1,5 @@
+import type { PostedError } from '@genshin-optimizer/common/util'
+import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
 import type { ClimbJob } from './rotationClimbJobs'
 import { ClimbSessions } from './rotationClimbJobs'
 import type { ClimbAnswer, ClimbTurn } from './rotationClimbSession'
@@ -16,7 +18,7 @@ export type ClimbCommand =
   | { type: 'end'; id: number }
 export type ClimbReply =
   | { type: 'answer'; id: number; answer: ClimbAnswer }
-  | { type: 'error'; id: number; message: string }
+  | ({ type: 'error'; id: number } & PostedError)
 
 /** A climb, wherever it runs: one turn at a time */
 export interface ClimbHost {
@@ -81,17 +83,19 @@ export function climbThread(): ClimbThread {
       if (data.type === 'answer') {
         answered = true
         asked?.resolve(data.answer)
-      } else asked?.reject(new Error(data.message))
+      } else asked?.reject(errorFrom(data))
     }
     worker.onerror = (e) => {
       e.preventDefault?.()
       stop()
+      const failure = errorFrom(workerFailure(e, 'The search stopped working.'))
+      if (!answered) console.warn('A search goes on on the page:', failure)
       for (const own of climbs.values()) {
         const { asked } = own
         own.asked = undefined
         if (!asked) continue
         // (one that never loaded has told nothing yet: its climbs start here instead)
-        if (answered) asked.reject(new Error('The search stopped working.'))
+        if (answered) asked.reject(failure)
         else asked.resolve(playHere(own, asked.turn))
       }
     }

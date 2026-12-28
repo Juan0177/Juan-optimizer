@@ -4,17 +4,24 @@ import {
   type TeamOptResult,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { BonusStats, RunAttackState } from '@genshin-optimizer/engine/team'
-import { teamOptMembers } from '@genshin-optimizer/engine/team'
+import {
+  kqmBurstEvery,
+  parseFrameData,
+  parseTiming,
+  teamBurstEvery,
+  teamOptMembers,
+} from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { defaultTeamOptKqm, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { runEnemyKey } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
+import { startTransition } from 'react'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { keepBursts } from './burstMemory'
 import { withBurstEvery, withoutBursts } from './burstSettings'
 import { kqmEnergyRotationKey, kqmEnergyUpdate } from './kqmEnergy'
-import { applySavedRotationAsync } from './rotationReplay'
+import { playGivenRotation } from './rotationReplay'
 import { keepSearch } from './rotationSearchMemory'
 import type {
   FoundRun,
@@ -25,10 +32,10 @@ import { usedSettings } from './rotationSearchSource'
 import {
   frameDataKey,
   keepRotations,
+  playedRotationKey,
   readStored,
   rotationIdOf,
   saveDrafts,
-  savedPlayedRotationKey,
   setWrittenRotation,
   writeStored,
 } from './rotationStore'
@@ -127,58 +134,54 @@ export const burstSettingsKey = (
     (teamOpt) => withoutBursts(tab, teamOpt)
   )
 
-/** Automatic ER with these Burst cadences, saved in the tab's settings (`BurstPlan.burstEvery`) */
-function saveBurstEvery(
+/**
+ * The tab's settings once a rotation found is its own (`written`): on Automatic ER with a Burst
+ * plan's cadences, and with the Automatic ER worked out for it, as the tab saves it once it is
+ * written
+ */
+function settingsWith(
   database: ArtCharDatabase,
   teamId: string,
   tab: 'kqm' | 'team',
-  burstEvery: BurstEvery
-) {
-  const members = teamOptMembers(database, teamId).map((m) => m.characterKey)
-  database.teams.initializeSettings(teamId, (team) => {
-    const teamOpt = structuredClone(team.teamOpt ?? initTeamOpt())
-    team.teamOpt = withBurstEvery(tab, teamOpt, members, burstEvery)
-  })
-}
-
-/** The Automatic ER worked out for a rotation, saved as the tab saves it once it is written */
-function saveMeasuredEnergy(
-  database: ArtCharDatabase,
-  teamId: string,
-  { tab, measured }: FoundRun
-) {
-  if (!measured) return
-  const save = (update: (teamOpt: TeamOpt) => void) =>
-    database.teams.initializeSettings(teamId, (team) => {
-      const teamOpt = structuredClone(team.teamOpt ?? initTeamOpt())
-      update(teamOpt)
-      team.teamOpt = teamOpt
-    })
-  const written = savedPlayedRotationKey(
-    database,
-    rotationIdOf(teamId, tab === 'kqm')
-  )
-  if (!('energy' in measured)) {
-    save((teamOpt) => {
-      teamOpt.energySource = 'calculator'
-      teamOpt.energyCalculator = structuredClone(measured)
-      teamOpt.energyRotation = written
-    })
-    return
-  }
-  const teamOpt = kqmRunTeamOpt(database.teams.get(teamId)?.teamOpt)
+  written: string,
+  burstEvery: BurstEvery | undefined,
+  run: FoundRun | undefined
+): TeamOpt {
+  const team = database.teams.get(teamId)
+  const members = teamOptMembers(database, teamId)
+  const saved = structuredClone(team?.teamOpt ?? initTeamOpt())
+  const teamOpt = burstEvery
+    ? withBurstEvery(
+        tab,
+        saved,
+        members.map((m) => m.characterKey),
+        burstEvery
+      )
+    : saved
+  const measured = run?.measured
+  if (!measured) return teamOpt
+  if (!('energy' in measured))
+    return {
+      ...teamOpt,
+      energySource: 'calculator',
+      energyCalculator: structuredClone(measured),
+      energyRotation: written,
+    }
+  const kqmTeamOpt = kqmRunTeamOpt(teamOpt)
   const update = kqmEnergyUpdate({
-    members: teamOptMembers(database, teamId),
-    teamOpt,
-    written: kqmEnergyRotationKey(written, teamOpt, database.teams.get(teamId)),
+    members,
+    teamOpt: kqmTeamOpt,
+    written: kqmEnergyRotationKey(written, kqmTeamOpt, team),
     ready: true,
     rotationEnergy: measured.energy,
     playedTime: measured.energyTime,
   })
-  if (update)
-    save((saved) => {
-      saved.kqm = { ...(saved.kqm ?? defaultTeamOptKqm), ...update.kqm }
-    })
+  return update
+    ? {
+        ...teamOpt,
+        kqm: { ...(teamOpt.kqm ?? defaultTeamOptKqm), ...update.kqm },
+      }
+    : teamOpt
 }
 
 /** The tab's rotation, settings and members' switches as they are now: puts them back */
@@ -210,6 +213,9 @@ function keepTab(database: ArtCharDatabase, teamId: string) {
  * ER saved, played, and the run that found its builds the tab's last one, so the tab shows the DPS
  * the search listed, and goes on from there where those are quick ones. Without `run` only the
  * rotation. Gives back its undo; undefined: it does not play, and nothing changed.
+ *
+ * It is played first; then all of it is saved at once, in a transition with `onUsed`: the page is
+ * drawn once, without blocking.
  */
 export async function applyFoundRotation({
   database,
@@ -223,6 +229,7 @@ export async function applyFoundRotation({
   attackStates,
   burstEvery,
   adoptTeamRun,
+  onUsed,
 }: {
   database: ArtCharDatabase
   gender: GenderKey
@@ -238,49 +245,94 @@ export async function applyFoundRotation({
   /** A Burst plan's cadences: set on the tab's ER calculator, which is on Automatic ER from then on */
   burstEvery?: BurstEvery
   adoptTeamRun: AdoptTeamRun
+  /** What changes on the page with it (its window closes, and what is said of it), given its undo */
+  onUsed?: (undo: () => void) => void
 }): Promise<(() => void) | undefined> {
   const kqm = tab === 'kqm'
-  const putBack = keepTab(database, teamId)
   const settings = usedSettings(saved, opener)
-  const burstsKey = burstSettingsKey(database, teamId, tab, settings)
-  setWrittenRotation(database, rotationIdOf(teamId, kqm), {
+  const timing = JSON.stringify(settings.timing)
+  const frameData = JSON.stringify(settings.frameData)
+  const played = {
     text,
     opener: settings.opener,
-    timing: JSON.stringify(settings.timing),
-  })
-  writeStored(database, frameDataKey, JSON.stringify(settings.frameData))
-  // (before it is played: its Bursts are played as often as this counts them)
-  if (burstEvery) saveBurstEvery(database, teamId, tab, burstEvery)
-  if (run) saveMeasuredEnergy(database, teamId, run)
-  let isPlayed = false
-  try {
-    isPlayed = await applySavedRotationAsync(database, teamId, {
-      kqm,
-      i18n,
-      gender,
-    })
-  } finally {
-    if (!isPlayed) putBack()
+    timing: parseTiming(timing),
+    frameData: parseFrameData(frameData),
   }
-  if (!isPlayed) return undefined
-  const putRunBack =
-    run &&
-    (run.tab === 'kqm' ? adoptKqmRun(database, teamId, run) : adoptTeamRun(run))
-  const putSearchBack =
-    run &&
-    keepSearch(tab, teamId, searchSettingsKey(database, teamId, tab, settings))
-  if (run?.tab === 'kqm' && run.isUnfinished)
-    finishKqmRun(database, gender, i18n, teamId, attackStates)
-  const putBurstsBack = keepBursts(
-    tab,
+  const settingsNow = () =>
+    settingsWith(
+      database,
+      teamId,
+      tab,
+      playedRotationKey(text, played.opener, played.timing, played.frameData),
+      burstEvery,
+      run
+    )
+  const teamOptBefore = database.teams.get(teamId)?.teamOpt
+  const teamOpt = settingsNow()
+  const usePlayed = await playGivenRotation(
+    database,
     teamId,
-    burstsKey,
-    burstSettingsKey(database, teamId, tab, settings)
+    { kqm, i18n, gender },
+    {
+      ...played,
+      burstEvery: kqm ? kqmBurstEvery(teamOpt.kqm) : teamBurstEvery(teamOpt),
+    }
   )
-  return () => {
-    putBack()
-    putRunBack?.()
-    putSearchBack?.()
-    putBurstsBack()
+  if (!usePlayed) return undefined
+
+  const use = () => {
+    const putBack = keepTab(database, teamId)
+    const burstsKey = burstSettingsKey(database, teamId, tab, settings)
+    setWrittenRotation(database, rotationIdOf(teamId, kqm), {
+      text,
+      opener: settings.opener,
+      timing,
+    })
+    writeStored(database, frameDataKey, frameData)
+    if (burstEvery || run?.measured) {
+      const isSame = database.teams.get(teamId)?.teamOpt === teamOptBefore
+      const next = isSame ? teamOpt : settingsNow()
+      database.teams.initializeSettings(teamId, (team) => {
+        team.teamOpt = next
+      })
+    }
+    if (!usePlayed()) {
+      putBack()
+      return undefined
+    }
+    const putRunBack =
+      run &&
+      (run.tab === 'kqm'
+        ? adoptKqmRun(database, teamId, run)
+        : adoptTeamRun(run))
+    const putSearchBack =
+      run &&
+      keepSearch(
+        tab,
+        teamId,
+        searchSettingsKey(database, teamId, tab, settings)
+      )
+    if (run?.tab === 'kqm' && run.isUnfinished)
+      finishKqmRun(database, gender, i18n, teamId, attackStates)
+    const putBurstsBack = keepBursts(
+      tab,
+      teamId,
+      burstsKey,
+      burstSettingsKey(database, teamId, tab, settings)
+    )
+    const undo = () =>
+      startTransition(() => {
+        putBack()
+        putRunBack?.()
+        putSearchBack?.()
+        putBurstsBack()
+      })
+    onUsed?.(undo)
+    return undo
   }
+  let undo: (() => void) | undefined
+  startTransition(() => {
+    undo = use()
+  })
+  return undo
 }

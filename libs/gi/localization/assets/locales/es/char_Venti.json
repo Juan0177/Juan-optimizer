@@ -1,12 +1,14 @@
 {
-  "addAimed": "Daño Adicional de Disparo Preciso",
-  "addFullAimed": "Daño Adicional con Carga Completa de Disparo Preciso",
-  "upcurrentDuration": "Duración de corrientes de viento ascendentes",
-  "regenEner": "Regenera 15 pts. de Energía a Venti cuando el efecto termina",
-  "c6": "Objetivos que reciben daño por <strong>Gran Oda del Viento</strong>",
-  "q": "Restaura 15 pts. de Energía a todos los personajes con el elemento correspondiente en el equipo.",
+  "addAimed": "Daño de Disparo Preciso adicional",
+  "addFullAimed": "Daño de Disparo Preciso completamente cargado adicional",
+  "upcurrentDuration": "Duración de la corriente de viento ascendente",
+  "regenEner": "Venti recupera 15 pts. de Energía cuando termina el efecto",
+  "c6": "Enemigo golpeado por <strong>Gran oda del viento</strong>",
+  "q": "Todos los personajes del equipo del elemento absorbido recuperan 15 pts. de Energía.",
   "c2": {
     "hit": "Enemigo golpeado",
-    "launched": "Enemigo lanzado"
-  }
+    "launched": "Enemigo lanzado por los aires"
+  },
+  "lockCond": "Con el ojo del huracán activo, el personaje en uso cercano causa una reacción de Torbellino",
+  "stormeye_mult_": "Mult. de daño del ojo del huracán"
 }

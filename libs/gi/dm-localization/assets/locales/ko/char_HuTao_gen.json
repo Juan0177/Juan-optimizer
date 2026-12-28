@@ -156,7 +156,7 @@
   "lockedPassive": {
     "name": "각성·산화",
     "description": {
-      "0": "<strong>「각성 비전록·나비 관찰」</strong> 완료 후, 호두는 <strong>각성·양기운</strong> 캐릭터가 된다.<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 원소전투 스킬 <strong>나비의 서</strong>로 부여된 <strong>피안접무</strong> 상태의 지속 시간 동안, 호두의 일반 공격과 강공격이 각각 기존의 175%/110%에 해당하는 피해를 준다.",
+      "0": "<strong>「각성 비전록·나비 관찰」</strong> 완료 후, 호두는 <strong>각성·양기운</strong> 캐릭터가 된다.<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: 원소전투 스킬 <strong>나비의 서</strong>로 부여된 <strong>피안접무</strong> 상태의 지속 시간 동안, 호두의 일반 공격과 강공격이 각각 기존의 150%/105%에 해당하는 피해를 준다.",
       "1": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>대합일</strong></tooltip>: 호두의 치명타 피해가 40% 증가한다"
     }
   },
@@ -167,7 +167,7 @@
     },
     "upgradedDescription": {
       "0": "원소전투 스킬 <strong>나비의 서</strong>가 부여한 <strong>피안접무</strong> 상태일 때, 호두의 강공격은 스태미나를 소모하지 않는다.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: <strong>피안접무</strong> 지속 시간 동안 호두가 일반 공격과 강공격으로 주는 피해가 33% 증가하며, 일반 공격을 할 때마다 <strong>나비 그림자</strong>를 1스택 획득한다. 강공격 시 모든 <strong>나비 그림자</strong>를 소모하고, 소모한 나비 그림자 1스택당 이번 강공격이 추가로 공격력의 30%에 해당하는 피해를 준다. 또한, 강공격 시 <strong>나비 그림자</strong>를 4스택 이상 소모하면 이번 강공격이 다시 추가로 공격력의 380%에 해당하는 피해를 준다. 최대 중첩수: 4스택. <strong>피안접무</strong> 지속 시간 동안 강공격을 3회 사용하면, 더 이상 <strong>나비 그림자</strong>를 획득하지 않는다"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>소합일</strong></tooltip>: <strong>피안접무</strong> 지속 시간 동안 호두가 일반 공격과 강공격으로 주는 피해가 20% 증가하며, 일반 공격을 할 때마다 <strong>나비 그림자</strong>를 1스택 획득한다. 강공격 시 모든 <strong>나비 그림자</strong>를 소모하고, 소모한 나비 그림자 1스택당 이번 강공격이 추가로 공격력의 30%에 해당하는 피해를 준다. 또한, 강공격 시 <strong>나비 그림자</strong>를 3스택 이상 소모하면 이번 강공격이 다시 추가로 공격력의 310%에 해당하는 피해를 준다. 최대 중첩수: 3스택. <strong>피안접무</strong> 지속 시간 동안 강공격을 3회 사용하면, 더 이상 <strong>나비 그림자</strong>를 획득하지 않는다"
     }
   },
   "constellation2": {

@@ -8,15 +8,15 @@
     "wheel": "DAN da Ruota acquatica"
   },
   "passive1": {
-    "underChaliceEffect": "Sotto l'effetto Dorato calice dell'abbondanza",
-    "notDendroHydroTeam": "Suggerimento: forma una squadra con soli personaggi Dendro e Hydro per vedere condizioni ed effetti aggiuntivi",
-    "condName": "Dopo aver subito <dendro>DAN da Dendro</dendro> sotto l'effetto Dorato calice dell'abbondanza",
-    "bountifulCores": "La reazione di Fioritura genera Nuclei munifici"
+    "underChaliceEffect": "Con Dorato calice dell'abbondanza",
+    "notDendroHydroTeam": "Suggerimento: crea una squadra di soli personaggi Dendro e Hydro per vedere altre condizioni ed effetti",
+    "condName": "Dopo aver subito <dendro>DAN da Dendro</dendro> con l'effetto di Dorato calice dell'abbondanza",
+    "bountifulCores": "La reazione di Fioritura crea Nuclei munifici"
   },
   "c1": {
     "illusion_dmg_": "Bonus DAN Illusione luminosa"
   },
   "c4": {
-    "condName": "Dopo che il terzo passo di danza della Piroetta colpisce gli avversari"
+    "condName": "Dopo che il terzo passo di danza di Piroetta colpisce gli avversari"
   }
 }

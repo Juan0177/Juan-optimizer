@@ -1,0 +1,15 @@
+{
+  "char": "캐릭터",
+  "builds": "빌드",
+  "teammates": "파티원",
+  "onField": "필드 위",
+  "optimize": "생성",
+  "cancel": "취소",
+  "build_other": "빌드 {{count}}개",
+  "buildDropdownDesc": "생성할 빌드 수를 줄이면 계산 시간이 짧아집니다.",
+  "weaponFilter": "무기 필터",
+  "stats": "스탯",
+  "other": "기타",
+  "optTarget": "목표",
+  "filters": "필터"
+}

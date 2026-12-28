@@ -1,3 +1,4 @@
+import { ModalPresence } from '@genshin-optimizer/common/ui'
 import { type ReactNode, useCallback, useState } from 'react'
 import {
   type RotationSearchActions,
@@ -22,7 +23,9 @@ export function RotationSearch({
   return (
     <>
       {children(open)}
-      {isOpen && <RotationSearchDialog {...search} onClose={close} />}
+      <ModalPresence open={isOpen}>
+        {() => <RotationSearchDialog {...search} onClose={close} />}
+      </ModalPresence>
     </>
   )
 }

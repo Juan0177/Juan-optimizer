@@ -1,0 +1,58 @@
+{
+  "empty": {
+    "title": "ยังไม่มีทีม",
+    "description": "ทีมมีตัวละครได้สูงสุดสี่ตัว บัฟ เรโซแนนซ์ และปฏิกิริยาจึงรวมอยู่ในทุกตัวเลขความเสียหาย สร้างทีม หรือนำเข้าทีมที่มีคนแชร์ให้",
+    "create": "สร้างทีม",
+    "import": "นำเข้าทีม",
+    "noMatches": "ไม่พบทีม"
+  },
+  "header": {
+    "create": "สร้างทีม",
+    "import": "นำเข้าทีม"
+  },
+  "toolbar": {
+    "search": "ค้นหาทีม",
+    "group": "จัดกลุ่มตาม DPS ในสนาม",
+    "list": "หนึ่งทีมต่อแถว",
+    "members": "ตัวละครในทีม",
+    "showVersionsTip": "ทีมย่อยถูกซ่อนไว้ที่นี่ตามค่าเริ่มต้น เปิดเพื่อรวม หรือแสดงบางทีมจากทีมย่อยของทีมหลัก",
+    "versions_other": "ทีมย่อย ({{count}})"
+  },
+  "card": {
+    "addMember": "เพิ่มสมาชิก",
+    "rename": "เปลี่ยนชื่อ",
+    "openMember": "เปิด {{name}} ใน {{team}}",
+    "level": "Lv. {{level}}",
+    "levelLabel": "เลเวล",
+    "talents": "พรสวรรค์",
+    "loadout": "Loadout",
+    "build": "บิลด์",
+    "teamOptDps": "ผลล่าสุดของ “ปรับบิลด์ทีม”",
+    "kqmDps": "การรันล่าสุดของ Theorycraft KQM",
+    "currentDps": "ปัจจุบัน {{dps}}",
+    "currentDpsTip": "DPS ด้วยบิลด์ที่ทีมมีตอนนี้",
+    "currentDpsWorking": "ปัจจุบัน …",
+    "noRotation": "ไม่มีโรเทชัน",
+    "noRotationTip": "เขียนโรเทชันใน “ปรับบิลด์ทีม” เพื่อดู DPS",
+    "cost": "ต้นทุน {{cost}}",
+    "costTip": "จำนวน 5★ จำกัด: 1 ต่อตัวละครหรืออาวุธ และอีก 1 ต่อกลุ่มดาวหรือขั้นขัดเกลาที่เกินขั้นแรก",
+    "move": "ย้าย {{name}}",
+    "moveTip": "ลากเพื่อย้าย หรือกดปุ่มลูกศร",
+    "dpsUnit": "DPS",
+    "kqmTab": "KQM",
+    "membersMoved": "{{team}} เป็น {{members}} แล้ว",
+    "moveMember": "ลากเพื่อย้ายในทีม",
+    "onSaved": "ใช้บิลด์ที่บันทึกไว้",
+    "optimize": "ปรับบิลด์",
+    "teamOptimize": "ปรับบิลด์ทีม",
+    "versionBadge": "ทีมย่อย",
+    "versionOf": "ทีมย่อยของ {{name}}",
+    "versionsCount_other": "มีทีมย่อย {{count}} ทีมใน Theorycraft KQM",
+    "loadoutOf": "Loadout {{name}}"
+  },
+  "order": {
+    "moved": "{{name}} อยู่ลำดับ {{place}} จาก {{total}} แล้ว",
+    "noMembers": "ยังไม่มีสมาชิก",
+    "groupCount_other": "{{count}} ทีม"
+  }
+}

@@ -7,9 +7,10 @@ import {
   Link,
   Typography,
 } from '@mui/material'
+import type { TFunction } from 'i18next'
 import type { MutableRefObject, ReactNode } from 'react'
 import { Fragment, useEffect, useReducer, useSyncExternalStore } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Panel } from '../../../../TeamOptimize/ui'
 import type { EquippedVerdict } from '../equippedVerdict'
 
@@ -58,14 +59,20 @@ function counter(language: string) {
   }
 }
 /** 820 ms / 7.8 s / 1 min 12 s */
-function duration(ms: number, language = 'en'): string {
+function duration(t: TFunction, ms: number, language = 'en'): string {
   if (!Number.isFinite(ms) || ms < 0) return '–'
   if (ms < 1000) return `${Math.round(ms)} ms`
   if (ms < 60_000)
     return `${(ms / 1000).toLocaleString(language.startsWith('it') ? 'it' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`
   const s = Math.round(ms / 1000)
-  return `${Math.floor(s / 60)} min ${s % 60} s`
+  return t('page_character_optimize:minutesSeconds', {
+    defaultValue: '{{m}} min {{s}} s',
+    m: Math.floor(s / 60),
+    s: s % 60,
+  })
 }
+
+const Shown = ({ node }: { node: ReactNode }) => <>{node}</>
 
 /**
  * Progress / result of the optimizer run. While a run is active it re-renders
@@ -138,18 +145,22 @@ export default function BuildAlert({
     // One title for the whole run (it is what gets announced); the summary
     // tells the setup phase apart
     title = (
-      <>
-        {t('buildAlert.optimizing', 'Optimizing')} {characterName}…
-      </>
+      <Trans
+        t={t}
+        i18nKey="buildAlert.optimizing"
+        defaults="Optimizing <0/>…"
+        components={[<Shown key="name" node={characterName} />]}
+      />
     )
     summary = hasTotal ? (
       <>
-        {t('buildAlert.progress', {
+        {t('buildAlert.checkedOf', {
           defaultValue: '{{checked}} of {{total}}',
           checked: count(checked),
           total: count(total),
-        })}{' '}
-        · {Math.floor(progress)}%
+        })}
+        {' · '}
+        {Math.floor(progress)}%
       </>
     ) : hasUpper ? (
       <>{Math.floor(progress)}%</>
@@ -158,22 +169,24 @@ export default function BuildAlert({
     )
     details = (
       <>
-        {duration(elapsed, i18n?.language)}
+        {duration(t, elapsed, i18n?.language)}
         {hasTotal && !!skipped && (
           <>
-            {' · '}
+            {' '}
+            ·{' '}
             {t('buildAlert.skipped', {
-              defaultValue: '{{value}} skipped by pruning',
-              value: count(skipped),
+              defaultValue: '{{skipped}} skipped by pruning',
+              skipped: count(skipped),
             })}
           </>
         )}
         {hasTotal && rate > 0 && (
           <>
-            {' · '}
+            {' '}
+            ·{' '}
             {t('buildAlert.rate', {
-              defaultValue: '{{value}} combinations/s',
-              value: count(rate),
+              defaultValue: '{{rate}} combinations/s',
+              rate: count(rate),
             })}
           </>
         )}
@@ -184,8 +197,8 @@ export default function BuildAlert({
         variant={hasTotal || hasUpper ? 'determinate' : 'indeterminate'}
         value={progress}
         color="primary"
-        aria-label={t('buildAlert.progressLabel', 'Optimization progress')}
-        sx={{ height: 4, borderRadius: 1.5 }}
+        aria-label={t('buildAlert.progress', 'Optimization progress')}
+        sx={{ height: 4, borderRadius: 2 }}
       />
     )
   } else {
@@ -199,15 +212,15 @@ export default function BuildAlert({
     title = noBuild ? (
       t('buildAlert.noBuild', 'No build meets your constraints')
     ) : (
-      <>
-        {t('buildAlert.checked', {
-          defaultValue: 'Checked {{value}} combinations for',
-          value: count(checked),
-        })}{' '}
-        {characterName}
-      </>
+      <Trans
+        t={t}
+        i18nKey="buildAlert.checkedFor"
+        values={{ checked: count(checked) }}
+        defaults="Checked {{checked}} combinations for <0/>"
+        components={[<Shown key="name" node={characterName} />]}
+      />
     )
-    summary = duration(elapsed, i18n?.language)
+    summary = duration(t, elapsed, i18n?.language)
     details = noBuild ? (
       <>
         {unmet?.length ? (
@@ -257,24 +270,26 @@ export default function BuildAlert({
     ) : (
       <>
         {t('buildAlert.tested', {
-          defaultValue: '{{value}} tested',
-          value: count(tested),
+          defaultValue: '{{tested}} tested',
+          tested: count(tested),
         })}
         {!!skipped && (
           <>
-            {' · '}
+            {' '}
+            ·{' '}
             {t('buildAlert.skipped', {
-              defaultValue: '{{value}} skipped by pruning',
-              value: count(skipped),
+              defaultValue: '{{skipped}} skipped by pruning',
+              skipped: count(skipped),
             })}
           </>
         )}
         {Number.isFinite(rate) && (
           <>
-            {' · '}
+            {' '}
+            ·{' '}
             {t('buildAlert.rate', {
-              defaultValue: '{{value}} combinations/s',
-              value: count(rate),
+              defaultValue: '{{rate}} combinations/s',
+              rate: count(rate),
             })}
           </>
         )}
@@ -287,7 +302,7 @@ export default function BuildAlert({
         value={100}
         color={noBuild ? 'warning' : 'success'}
         aria-hidden
-        sx={{ height: 4, borderRadius: 1.5, opacity: 0.5 }}
+        sx={{ height: 4, borderRadius: 2, opacity: 0.5 }}
       />
     )
   }

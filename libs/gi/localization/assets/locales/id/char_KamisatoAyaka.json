@@ -1,6 +1,6 @@
 {
-  "afterSprintCryo": "Mengakibatkan <cryo>Cryo</cryo> Setelah Berlari",
+  "afterSprintCryo": "Setelah memberikan <cryo>Cryo</cryo> dengan berlari",
   "snowflakeDMG": "DMG Snowflake",
-  "dmgBySnowflake": "Musuh terkena Frostflake Seki no To",
-  "c6Active": "Di bawah efek Usurahi Butou"
+  "dmgBySnowflake": "Musuh terkena <strong>Frostflake Seki no To</strong>",
+  "c6Active": "Dalam efek Usurahi Butou"
 }

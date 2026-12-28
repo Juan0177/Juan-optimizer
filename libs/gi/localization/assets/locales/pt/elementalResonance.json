@@ -1,9 +1,10 @@
 {
   "SprawlingGreenery": {
-    "cond2ele": "Após desencadear as reações de <pyro>Queimadura</pyro>, <spread>Aceleração</spread> ou <bloom>Florescimento</bloom>",
+    "cond2ele": "Após desencadear as reações de <pyro>Queimadura</pyro>, <spread>Aceleração</spread>, <bloom>Florescimento</bloom> ou <lunarbloom>Florescimento Lunar</lunarbloom>",
     "cond3ele": "Após desencadear as reações de <aggravate>Intensificação</aggravate>, <spread>Propagação</spread>, <hyperbloom>Superflorescimento</hyperbloom> ou <burgeon>Germinação</burgeon>"
   },
   "EnduringRock": {
-    "hitCond": "Após infligir Dano ao inimigo enquanto protegido por um escudo"
+    "baseCond": "Personagem protegido por um escudo ou quando há Jaulas Lunares formadas por <lunarcrystallize>Cristalização Lunar</lunarcrystallize> por perto",
+    "hitCond": "Após infligir Dano a inimigos enquanto protegido por um escudo ou com Jaulas Lunares de <lunarcrystallize>Cristalização Lunar</lunarcrystallize> por perto"
   }
 }

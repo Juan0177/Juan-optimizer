@@ -5,6 +5,7 @@ import { initReactI18next } from 'react-i18next'
 import { bootEnLocales } from './bootLocales'
 import { addEnglishFallback } from './englishFallback'
 import { localeLoadPath } from './localeLoadPath'
+import { htmlLang, siteLanguage } from './siteLanguage'
 
 // Probably a way to auto-populate this.
 export const languageCodeList = [
@@ -51,6 +52,16 @@ const isHomeRoute =
 
 addEnglishFallback(i18n)
 
+const languageDetector = new LanguageDetector()
+const detect = languageDetector.detect.bind(languageDetector)
+languageDetector.detect = (order) =>
+  [detect(order) ?? []].flat().map(siteLanguage)
+
+i18n.on('languageChanged', (language) => {
+  if (typeof document !== 'undefined')
+    document.documentElement.lang = htmlLang(language)
+})
+
 /**
  * @see: https://www.i18next.com/translation-function/essentials
  * @see: https://react.i18next.com/latest/using-with-hooks
@@ -64,13 +75,14 @@ i18n
   .use(initReactI18next)
   // detect user language
   // learn more: https://github.com/i18next/i18next-browser-languageDetector
-  .use(LanguageDetector)
+  .use(languageDetector)
   // Configure localization.
   .init({
     // debug: process.env.NODE_ENV === "development",
     // Use English strings by default, if the current language does not include
     // the specified string.
     fallbackLng: 'en',
+    supportedLngs: languageCodeList,
     // fallbackLng: 'dev', // Switch to this to force the fallback value on missing strings.
     ...(bootEnLocales
       ? {
@@ -109,6 +121,12 @@ i18n
       skipOnVariables: false, // Enables passing nested interpolation
     },
   })
+// Browsers know no `chs` and `cht`: they would count in their own language, with forms Chinese lacks
+const plurals = i18n.services.pluralResolver
+const pluralRule = plurals.getRule.bind(plurals)
+plurals.getRule = (code: string, options?: object) =>
+  pluralRule(htmlLang(code), options)
+
 i18n.services.formatter?.add('percent', (value, _lng, options) => {
   return (value * 100).toFixed(options.fixed)
 })

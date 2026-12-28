@@ -1,0 +1,13 @@
+{
+  "skillCond": "處於「虛己之賜」效果下",
+  "guidanceCond": "場上角色處於「聖祝之引」效果下",
+  "nicoleGuidanceCond": "尼可處於「聖祝之引」效果下",
+  "projectionExplain": "奧跡造影傷害可在各隊友的目標中找到",
+  "arcaneProjectionDmg": "奧跡造影·合一傷害",
+  "graceEnhanced": "「虛己之賜」效果獲得強化",
+  "guidanceEnhanced": "「聖祝之引」效果獲得強化",
+  "c4Cond": "處於「先導之佑」效果下",
+  "projection_dmgInc": "奧跡造影額外傷害提升",
+  "guidance": "場上角色的「虛己之賜」升級為「聖祝之引」",
+  "nicoleGuidance": "尼可的「虛己之賜」升級為「聖祝之引」"
+}

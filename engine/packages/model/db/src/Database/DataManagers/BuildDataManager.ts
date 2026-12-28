@@ -9,12 +9,11 @@ import {
   allCharacterKeys,
   type CharacterKey,
 } from '@genshin-optimizer/gi/consts'
-import type { IGOOD } from '@genshin-optimizer/gi/good'
 import { getCharWeaponType } from '@genshin-optimizer/gi/stats'
 import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
-import type { IGO, ImportResult } from '../exim'
+import type { ImportResult } from '../exim'
 import { sortEntriesBySrcTeamCharId } from './buildUtil'
 import { defaultInitialWeaponKey, initialWeapon } from './WeaponDataManager'
 
@@ -147,24 +146,7 @@ export class BuildDataManager extends DataManager<
 
     return build
   }
-  override importGOOD(good: IGOOD & IGO, result: ImportResult): void {
-    result.builds.beforeImport = this.entries.length
-
-    const builds = good[this.dataKey]
-    if (builds && Array.isArray(builds)) {
-      result.builds.import = builds.length
-    }
-
-    super.importGOOD(good, result)
-  }
-  override async importGOODAsync(
-    good: IGOOD & IGO,
-    result: ImportResult,
-    onStep?: (done: number, total: number) => Promise<void> | void
-  ): Promise<void> {
-    result.builds.beforeImport = this.entries.length
-    const builds = good[this.dataKey]
-    if (builds && Array.isArray(builds)) result.builds.import = builds.length
-    await super.importGOODAsync(good, result, onStep)
+  protected override importCounter(result: ImportResult) {
+    return result.builds
   }
 }

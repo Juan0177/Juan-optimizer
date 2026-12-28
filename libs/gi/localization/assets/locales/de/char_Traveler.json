@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "Boni aus Aufträgen",
+  "bonusCanned": "Nach „Wissenskonserve – bereits aktiviert“ im Archontenauftrag „Ever So Close“",
+  "bonusSkirk1": "Nach Schritt 2 des Spezialtrainings in Skirks Legendenauftrag",
+  "bonusSkirk2": "Nach Schritt 6 des Spezialtrainings in Skirks Legendenauftrag",
+  "bonusSkirk3": "Nach Schritt 9 des Spezialtrainings in Skirks Legendenauftrag",
+  "lockedPassiveCond": "Nach dem Abschluss des Archontenauftrags „True Moon“",
+  "resonance": {
+    "anemo": "Resonanz mit <anemo>Anemo</anemo>",
+    "geo": "Resonanz mit <geo>Geo</geo>",
+    "electro": "Resonanz mit <electro>Elektro</electro>",
+    "dendro": "Resonanz mit <dendro>Dendro</dendro>",
+    "hydro": "Resonanz mit <hydro>Hydro</hydro>",
+    "pyro": "Resonanz mit <pyro>Pyro</pyro>",
+    "cryo": "Resonanz mit <cryo>Kryo</cryo>"
+  }
+}

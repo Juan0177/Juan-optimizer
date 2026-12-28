@@ -17,7 +17,6 @@ import {
   allowedAmpReactions,
 } from '@genshin-optimizer/gi/consts'
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
-import { Translate } from '@genshin-optimizer/gi/i18n'
 import {
   CryoIcon,
   ElectroIcon,
@@ -33,43 +32,60 @@ import { DataContext } from '../../context'
 import { AdditiveReactionModeText } from './AdditiveReactionModeText'
 import { AmpReactionModeText } from './AmpReactionModeText'
 
+function InfusionText({
+  id,
+  badge,
+  children,
+}: {
+  id: string
+  badge?: string
+  children: string
+}) {
+  const { t } = useTranslation('ui')
+  return (
+    <>
+      {badge && <SqBadge>{t(`infusion.${id}From`, badge)}</SqBadge>}{' '}
+      {t(`infusion.${id}`, children)}
+    </>
+  )
+}
+
 export const infusionVals = {
   '': (
     <span>
-      <Translate ns="ui" key18="infusion.none" />
+      <InfusionText id="none">No Team Melee Infusion</InfusionText>
     </span>
   ),
   pyro: (
     <span>
-      <PyroIcon {...iconInlineProps} /> <SqBadge>Bennett C6</SqBadge>{' '}
-      <Translate ns="char_Bennett_gen" key18="constellation6.name" />
+      <PyroIcon {...iconInlineProps} />{' '}
+      <InfusionText id="pyro" badge="Bennett C6">
+        Fire Ventures with Me
+      </InfusionText>
     </span>
   ),
   cryo: (
     <span>
       <CryoIcon {...iconInlineProps} />{' '}
-      <SqBadge>
-        Chongyun <Translate ns="ui" key18="infusion.skill" />
-      </SqBadge>{' '}
-      <Translate ns="char_Chongyun_gen" key18="skill.name" />
+      <InfusionText id="cryo" badge="Chongyun Skill">
+        Spirit Blade: Chonghua's Layered Frost
+      </InfusionText>
     </span>
   ),
   hydro: (
     <span>
       <HydroIcon {...iconInlineProps} />{' '}
-      <SqBadge>
-        Candace <Translate ns="ui" key18="infusion.burst" />
-      </SqBadge>{' '}
-      <Translate ns="char_Candace_gen" key18="burst.name" />
+      <InfusionText id="hydro" badge="Candace Burst">
+        Sacred Rite: Wagtail's Tide
+      </InfusionText>
     </span>
   ),
   electro: (
     <span>
       <ElectroIcon {...iconInlineProps} />{' '}
-      <SqBadge>
-        Somnia <Translate ns="ui" key18="infusion.burst" />
-      </SqBadge>{' '}
-      <Translate ns="char_Somnia" key18="burst.name" />
+      <InfusionText id="electro" badge="Somnia Burst">
+        Parallax Paws
+      </InfusionText>
     </span>
   ),
 }

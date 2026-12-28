@@ -1,0 +1,13 @@
+{
+  "skillCond": "ภายใต้เอฟเฟกต์ Grace of Kenosis",
+  "guidanceCond": "ตัวละครในสนามอยู่ภายใต้เอฟเฟกต์ Guidance of Theosis",
+  "nicoleGuidanceCond": "Nicole อยู่ภายใต้เอฟเฟกต์ Guidance of Theosis",
+  "projectionExplain": "ความเสียหายของภาพเงาอยู่ในเป้าหมายของเพื่อนร่วมทีมแต่ละคน",
+  "arcaneProjectionDmg": "ความเสียหายภาพเงาเร้นลับ: Unity",
+  "graceEnhanced": "เอฟเฟกต์ Grace of Kenosis เสริมพลังแล้ว",
+  "guidanceEnhanced": "เอฟเฟกต์ Guidance of Theosis เสริมพลังแล้ว",
+  "c4Cond": "ภายใต้เอฟเฟกต์ Pathfinder's Blessing",
+  "projection_dmgInc": "เพิ่มความเสียหายเพิ่มเติมของภาพเงาเร้นลับ",
+  "guidance": "Grace of Kenosis ของตัวละครในสนามเลื่อนขั้นเป็น Guidance of Theosis",
+  "nicoleGuidance": "Grace of Kenosis ของ Nicole เลื่อนขั้นเป็น Guidance of Theosis"
+}

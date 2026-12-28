@@ -1,0 +1,17 @@
+{
+  "burstC": {
+    "name": "Işıksaçan Kılıcı Enerji Kademesi",
+    "dmg": "Işıksaçan Kılıcı Patlama Hasarı",
+    "start5": "5 Işıksaçan Kılıcı Enerji Kademesiyle başlar",
+    "addStacks": "Normal Saldırı, Element Becerisi ve Element Patlamasından ek enerji kademesi alma şansı %50",
+    "bonusScaling": "Işıksaçan Kılıcı Bonus Ölçeklemesi"
+  },
+  "c1C": {
+    "name": "<strong>Buz Yürek</strong> kademesi tükettikten sonra",
+    "durationStack": "6 sn + kademe başına 6 sn, en fazla 18 sn"
+  },
+  "c4C": {
+    "dmgBonus": "Işıksaçan Kılıcı Patlama Hasarı Bonusu"
+  },
+  "passive1": "Parçalanmış Işıksaçan Kılıcı Hasarı"
+}

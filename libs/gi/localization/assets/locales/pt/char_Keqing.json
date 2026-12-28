@@ -1,4 +1,12 @@
 {
   "c1DMG": "Dano do Poder Trovejante",
-  "recast": "Após usar a <strong>Restauração Estelar</strong> novamente"
+  "recast": "Após usar a <strong>Restauração Estelar</strong> novamente",
+  "enlightened": {
+    "thunderbrand": "Duração da Marca Electro (do Relâmpago Stiletto)",
+    "starslashDmg": "Dano do Corte Estelar Gracioso",
+    "autoMult": "Dano de Ataque Normal e Carregado (em relação ao original)",
+    "skillBurstMult": "Dano da Habilidade Elemental e do Supremo (em relação ao original)",
+    "c1Thunderbrand": "Depois de aplicar a <strong>Marca Electro</strong>",
+    "c4Thunderbrand": "Um personagem fora de campo atingiu um inimigo com a <strong>Marca Electro</strong>"
+  }
 }

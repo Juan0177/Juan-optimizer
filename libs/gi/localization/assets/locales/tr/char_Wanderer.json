@@ -1,0 +1,11 @@
+{
+  "windfavoredState": "<strong>Akım Harmonisi</strong> durumunda",
+  "p1": {
+    "pyroCondName": "<strong>Hanega: Rüzgar Şarkısı</strong> <pyro>Ateş</pyro> ile temas etti",
+    "cryoCondName": "<strong>Hanega: Rüzgar Şarkısı</strong> <cryo>Buz</cryo> ile temas etti"
+  },
+  "p2Dmg": "Rüzgar Oku Hasarı",
+  "c1BonusKey": "Rüzgar Oku Hasarı Bonus Ölçeklemesi",
+  "c2CondName": "Maksimum ve mevcut Kuugoryoku Puanı arasındaki fark",
+  "c6Key": "Shugen: Kasvetle Dalgalanan Perdeler Çarpanı"
+}

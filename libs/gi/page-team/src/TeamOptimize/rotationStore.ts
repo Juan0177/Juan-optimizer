@@ -11,9 +11,14 @@ import {
   teamOptMembers,
 } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { RotationDocumentField, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  RotationDocumentField,
+  Team,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
-import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useFollowed } from './useFollowed'
 import { kqmRotationView, sortedJson } from './useTeamOpt'
 
 export const storageKey = (teamId: string) => `teamOptRotationText_${teamId}`
@@ -208,12 +213,14 @@ export function writtenRotationOf(database: Database, rid: string) {
   }
 }
 
+const teamOptOf = (team: Team | undefined) => team?.teamOpt
+
 /** Both tabs hold the same rotation: the same written text, opener and timing, or the same attacks */
 export function useSameRotations(teamId: string) {
   const kqmId = kqmRotationId(teamId)
   const own = useRotationDocument(teamId)
   const kqm = useRotationDocument(kqmId)
-  const teamOpt = useTeam(teamId)?.teamOpt
+  const teamOpt = useTeam(teamId, teamOptOf)
   return useMemo(() => {
     if (own.text || kqm.text)
       return (
@@ -383,7 +390,7 @@ export function useEditedByHand(teamId: string, kqm?: boolean) {
   const text = useStored(storageKey(rid))
   const manual = useStored(manualAttacksKey(rid)) === '1'
   const played = useStored(playedKey(rid))
-  const teamOpt = useTeam(teamId)?.teamOpt
+  const teamOpt = useTeam(teamId, teamOptOf)
   const attacks = teamOpt && (kqm ? kqmRotationView(teamOpt) : teamOpt).attacks
   return useMemo(
     () =>
@@ -544,7 +551,7 @@ export function useStored(key: string) {
     },
     [database, key]
   )
-  return useSyncExternalStore(subscribe, () => readStored(database, key))
+  return useFollowed(subscribe, () => readStored(database, key))
 }
 
 /**

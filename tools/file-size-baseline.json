@@ -5,7 +5,7 @@
   "libs/gi/page-team/src/Enemy/FightTimeline.tsx": 1396,
   "libs/gi/page-team/src/TeamLinkImport.tsx": 1276,
   "libs/gi/page-team/src/TeamOptimize/AttackEditor.tsx": 2558,
-  "libs/gi/page-team/src/TeamOptimize/ConsRotations.tsx": 1276,
+  "libs/gi/page-team/src/TeamOptimize/ConsRotations.tsx": 1121,
   "libs/gi/page-team/src/TeamOptimize/FrameDataPanel.tsx": 830,
   "libs/gi/page-team/src/TeamOptimize/KqmChoosers.tsx": 1790,
   "libs/gi/page-team/src/TeamOptimize/KqmComparison.tsx": 1457,

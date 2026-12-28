@@ -1,0 +1,20 @@
+{
+  "skill": {
+    "unableToAuto": "Heftige Schläge und Angriffe aus dem Fall nicht möglich",
+    "namisenStacks": "Namisen",
+    "shun_dmgInc": "<hydro>SCH-Erhöhung von Shunsuiken</hydro>"
+  },
+  "passive1": {
+    "afterUse": "Stapelungen „Namisen“ nach Einsatz der Fähigkeit",
+    "afterExplode": "Stapelungen „Namisen“ nach der Explosion der Wasserillusion"
+  },
+  "c1": {
+    "shun_dmg_": "<hydro>SCH-Bonus von Shunsuiken</hydro>"
+  },
+  "c2": {
+    "addlStacks": "Mehr max. Stapelungen „Namisen“"
+  },
+  "c6": {
+    "dmg": "SCH von „Unerschöpfliche Quelle“"
+  }
+}

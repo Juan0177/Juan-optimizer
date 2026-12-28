@@ -3,8 +3,17 @@
     "stele": "암주 피해",
     "resonance": "공명 피해",
     "maxStele": "최대 암주 개수",
-    "nearShield": "<strong>옥홀 방패</strong> 근처에 있는 적"
+    "nearShield": "적이 <strong>옥홀 방패</strong> 근처에 있음"
   },
   "p1cond": "<strong>옥홀 방패</strong>가 피해를 받은 후",
-  "c6heal": "최대 회복량"
+  "c6heal": "최대 치유량",
+  "enlightened": {
+    "empyreanDmg": "천도의 공명 피해",
+    "empyreanHit": "<strong>천도의 공명</strong>에 명중된 적",
+    "lithicUnity": "현재 필드 위 캐릭터가 <strong>천암 동심</strong> 보유(암주 근처)",
+    "c1TwoSteles": "<strong>천암 동심</strong>을 보유한 캐릭터가 암주 2개의 영향을 받음",
+    "empyreanMult": "천도의 공명 피해(기존 대비)",
+    "c6SpearDmg": "찬란한 천도 바위창 피해",
+    "lithicUnityFor": "종려(대기 상태 포함)와 필드 위 캐릭터에게 적용"
+  }
 }

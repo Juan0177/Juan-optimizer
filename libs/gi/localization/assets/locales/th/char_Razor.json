@@ -4,5 +4,11 @@
     "2": "ความเสียหายขั้น 2 ของ Soul Companion",
     "3": "ความเสียหายขั้น 3 ของ Soul Companion",
     "4": "ความเสียหายขั้น 4 ของ Soul Companion"
-  }
+  },
+  "electroSigil": "Electro Sigil",
+  "electroSigilAbsorbed": "พลังงานที่ฟื้นฟูเมื่อ Electro Sigil ถูกล้าง",
+  "opHitWithClawAndThunder": "ศัตรูถูก <strong>Claw and Thunder</strong> (กด) โจมตี",
+  "electroSigilPerProc": "จำนวน Electro Sigil ต่อการทำงานหนึ่งครั้ง",
+  "wolf_dmgInc": "เพิ่มความเสียหายเพิ่มเติมของ <strong>The Wolf Within</strong>",
+  "c6LockCond": "หลังใช้ Electro Sigil"
 }

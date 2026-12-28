@@ -1,12 +1,12 @@
 {
-  "name": "Quantum Cat-alyst",
-  "description": "This advanced Catalyst weapon is infused with the mysterious power of Quantum Mechanics and bears the likeness of a curious cat, with glowing green eyes, a tail that flickers with Electro energy and the occasional spark arcing between the ears.",
-  "passiveName": "Mewon Meowmentum",
+  "name": "量子貓化劑",
+  "description": "這把先進的法器注入了量子力學的神祕力量，外形宛如一隻好奇的貓，有著發光的綠色眼睛、閃爍雷元素能量的尾巴，耳間還不時迸出電弧。",
+  "passiveName": "喵子動量",
   "passiveDescription": {
-    "0": "Increases Energy Recharge by <cryo>18%</cryo>. Increases Normal and Charged Attack DMG by <cryo>6%</cryo> of Elemental Mastery. Upon triggering an <electro>Electro-related Elemental Reaction</electro>, gain <cryo>10</cryo> Elemental Mastery for 12 seconds. This effect can stack up to 5 times and stacks have their duration counted independently.",
-    "1": "Increases Energy Recharge by <cryo>22.5%</cryo>. Increases Normal and Charged Attack DMG by <cryo>7.5%</cryo> of Elemental Mastery. Upon triggering an <electro>Electro-related Elemental Reaction</electro>, gain <cryo>12</cryo> Elemental Mastery for 12 seconds. This effect can stack up to 5 times and stacks have their duration counted independently.",
-    "2": "Increases Energy Recharge by <cryo>27%</cryo>. Increases Normal and Charged Attack DMG by <cryo>9%</cryo> of Elemental Mastery. Upon triggering an <electro>Electro-related Elemental Reaction</electro>, gain <cryo>14</cryo> Elemental Mastery for 12 seconds. This effect can stack up to 5 times and stacks have their duration counted independently.",
-    "3": "Increases Energy Recharge by <cryo>31.5%</cryo>. Increases Normal and Charged Attack DMG by <cryo>10.5%</cryo> of Elemental Mastery. Upon triggering an <electro>Electro-related Elemental Reaction</electro>, gain <cryo>16</cryo> Elemental Mastery for 12 seconds. This effect can stack up to 5 times and stacks have their duration counted independently.",
-    "4": "Increases Energy Recharge by <cryo>36%</cryo>. Increases Normal and Charged Attack DMG by <cryo>12%</cryo> of Elemental Mastery. Upon triggering an <electro>Electro-related Elemental Reaction</electro>, gain <cryo>18</cryo> Elemental Mastery for 12 seconds. This effect can stack up to 5 times and stacks have their duration counted independently."
+    "0": "元素充能效率提升 <cryo>18%</cryo>。普通攻擊與重擊造成的傷害提升，提升值相當於元素精通的 <cryo>6%</cryo>。觸發<electro>雷元素相關反應</electro>後，元素精通提升 <cryo>10</cryo> 點，持續 12 秒。該效果至多疊加 5 次，每層持續時間獨立計算。",
+    "1": "元素充能效率提升 <cryo>22.5%</cryo>。普通攻擊與重擊造成的傷害提升，提升值相當於元素精通的 <cryo>7.5%</cryo>。觸發<electro>雷元素相關反應</electro>後，元素精通提升 <cryo>12</cryo> 點，持續 12 秒。該效果至多疊加 5 次，每層持續時間獨立計算。",
+    "2": "元素充能效率提升 <cryo>27%</cryo>。普通攻擊與重擊造成的傷害提升，提升值相當於元素精通的 <cryo>9%</cryo>。觸發<electro>雷元素相關反應</electro>後，元素精通提升 <cryo>14</cryo> 點，持續 12 秒。該效果至多疊加 5 次，每層持續時間獨立計算。",
+    "3": "元素充能效率提升 <cryo>31.5%</cryo>。普通攻擊與重擊造成的傷害提升，提升值相當於元素精通的 <cryo>10.5%</cryo>。觸發<electro>雷元素相關反應</electro>後，元素精通提升 <cryo>16</cryo> 點，持續 12 秒。該效果至多疊加 5 次，每層持續時間獨立計算。",
+    "4": "元素充能效率提升 <cryo>36%</cryo>。普通攻擊與重擊造成的傷害提升，提升值相當於元素精通的 <cryo>12%</cryo>。觸發<electro>雷元素相關反應</electro>後，元素精通提升 <cryo>18</cryo> 點，持續 12 秒。該效果至多疊加 5 次，每層持續時間獨立計算。"
   }
 }

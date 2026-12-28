@@ -1,3 +1,5 @@
 {
-  "burstCond": "Regenbogentechnik aktiv"
+  "skillCond": "Durch Regenschwerter geschützt",
+  "burstCond": "„Regenbogentechnik“ aktiv",
+  "c2Cond": "Gegner vom Schwertregen getroffen"
 }

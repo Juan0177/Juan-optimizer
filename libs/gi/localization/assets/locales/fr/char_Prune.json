@@ -1,0 +1,7 @@
+{
+  "a4Cond": "Personnage sous l’effet Ralliement du glas",
+  "lockCond": "Après qu’un personnage Hexerei sous l’effet Ralliement du glas a déclenché une réaction élémentaire",
+  "swirl": "Réaction de Dispersion ou d’Astrodispersion",
+  "nonSwirl": "Réaction autre que Dispersion",
+  "c6Cond": "Après qu’un personnage sous l’effet Ralliement du glas a déclenché une réaction élémentaire"
+}

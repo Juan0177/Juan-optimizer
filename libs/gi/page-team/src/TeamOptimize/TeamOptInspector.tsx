@@ -26,6 +26,7 @@ import {
   bentoTileSx,
   CharacterName,
 } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import LeaderboardRoundedIcon from '@mui/icons-material/LeaderboardRounded'
 import UndoIcon from '@mui/icons-material/Undo'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
@@ -47,6 +48,7 @@ import { MemberAvatar } from './MemberAvatar'
 import { workingSx } from './motion'
 import { RankList, type RankOption } from './RankList'
 import { RankPiecesButton } from './RankPieces'
+import { loggedFailure } from './runFailure'
 import { slotNames } from './SlotsUnfilled'
 import { numSx, quickSx, Segmented, smallLabelSx, tokens, type } from './ui'
 
@@ -250,6 +252,7 @@ export function TeamOptInspector({
       shownTeamTotal.set(undefined)
     }
     setPending(hit ? 'rankings' : 'figures')
+    if (!hit) countUse('optimize-pick')
     session()
       .then((s) =>
         s?.pick(picks, characterKey, {
@@ -267,7 +270,11 @@ export function TeamOptInspector({
         remember(found)
         present(found, found.rankings)
       })
-      .catch(() => !cancelled && failed())
+      .catch((error) => {
+        if (cancelled) return
+        loggedFailure(error)
+        failed()
+      })
     return () => {
       cancelled = true
     }

@@ -1,0 +1,10 @@
+{
+  "burstHits": "Zahl der Mujimuji-Daruma-Aktivierungen",
+  "p2Heal": "Heilung von Figuren in der Nähe",
+  "c1Text": "Mujimuji-Daruma ignoriert LP-Grenzen und kann zugleich Gegner in der Nähe angreifen und Figuren heilen",
+  "c2KickPressDmg_": "SCH-Bonus des Fuufuu-Windradtritts (Drücken)",
+  "c2KickDmg_": "SCH-Bonus des Fuufuu-Windradtritts",
+  "c2Cond": "Zeit im Zustand <strong>Fuufuu-Windrad</strong>",
+  "c6DarumaDmgInc": "SCH-Erh. von Mujimuji-Daruma",
+  "c6DarumaHealInc": "Heilungserh. von Mujimuji-Daruma"
+}

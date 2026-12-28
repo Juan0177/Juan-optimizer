@@ -1,8 +1,8 @@
 {
   "skill": {
-    "lvl1CD": "Lvl 1 CD",
-    "lvl2CD": "Lvl 2 CD"
+    "lvl1CD": "CD Charge Tahap 1",
+    "lvl2CD": "CD Charge Tahap 2"
   },
-  "c4DMG": "DMG Odyssey tak terduga",
-  "c6PyroInfusion": "<pyro>Sword, Claymore dan Polearm Pyro Infusion"
+  "c4DMG": "DMG Unexpected Odyssey",
+  "c6PyroInfusion": "<pyro>Pyro Infusion Sword, Claymore, dan Polearm</pyro>"
 }

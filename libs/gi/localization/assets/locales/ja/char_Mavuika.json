@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "双駆輪の通常攻撃ダメージアップ",
+  "flameCharged_dmgInc": "双駆輪の重撃ダメージアップ",
+  "flameBurst_dmgInc": "双駆輪の重撃ダメージアップ",
+  "burstCond": "消費した戦意",
+  "a4Cond": "元素爆発からの経過時間",
+  "c1Cond": "戦意を獲得した後",
+  "c2RingCond": "焚曜の輪形態",
+  "c2FlameCond": "双駆輪形態",
+  "flamestriderDmg": "双駆輪ダメージ",
+  "c2Exception": "敵の防御力ダウンは、6凸までは双駆輪と元素爆発のヒットに適用されません"
+}

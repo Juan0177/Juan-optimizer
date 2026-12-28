@@ -8,29 +8,15 @@ import {
   allInfusionAuraElementKeys,
   allMultiOptHitModeKeys,
 } from '@genshin-optimizer/gi/consts'
-import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
-import { allInputPremodKeys } from '@genshin-optimizer/gi/wr-types'
 import { z } from 'zod'
+import { cleanBonusStats } from './bonusStats'
 
 export const MAX_NAME_LENGTH = 200
 export const MAX_DESC_LENGTH = 2000
 
-const bonusStatsSchema = z.preprocess(
-  (val) => {
-    if (typeof val !== 'object' || val === null) return {}
-    const result: Partial<Record<InputPremodKey, number>> = {}
-    for (const [key, value] of Object.entries(val)) {
-      if (
-        allInputPremodKeys.includes(key as InputPremodKey) &&
-        typeof value === 'number'
-      ) {
-        result[key as InputPremodKey] = value
-      }
-    }
-    return result
-  },
-  z.record(z.string(), z.number())
-) as z.ZodType<Partial<Record<InputPremodKey, number>>>
+const bonusStatsSchema = z
+  .unknown()
+  .transform((stats) => cleanBonusStats(stats) ?? {})
 
 const allReactionKeys = [
   ...allAmpReactionKeys,
@@ -55,7 +41,6 @@ const customTargetSchema = z
   })
 
 export type CustomTarget = z.infer<typeof customTargetSchema>
-export type BonusStats = CustomTarget['bonusStats']
 
 const customMultiTargetSchema = z.object({
   name: z

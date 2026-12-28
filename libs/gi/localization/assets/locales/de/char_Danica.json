@@ -1,0 +1,13 @@
+{
+  "anchorCond": "Donneranker ist vorhanden",
+  "maidCond": "Dienerzustand",
+  "defenseMaid": "Magd – Leibgarde (nach „Wille zur Bewahrung“)",
+  "battleMaid": "Magd – Reinigerin (nach „Wille zur Beseitigung“)",
+  "burstEnhCond": "Spezialfähigkeit bei „Leuchten – Stellar-Supraleiter“ angewendet (Dienerzustand verstärkt)",
+  "hit1ScDmg": "Phase 1: Stellar-Supraleiter-SCH (Leuchten)",
+  "hit5ScDmg": "Phase 5: Stellar-Supraleiter-SCH (Leuchten)",
+  "a4Cond": "„Wille zur Beseitigung“ als Magd – Reinigerin (Angriffs-GSW-Stapelungen)",
+  "c2ToastCond": "Von einer Stellar-Supraleiter-Reaktion verbrauchte Stapelung „Segenslied“",
+  "c2SelfToastCond": "Stapelungen „Segenslied“, die Danica bei ihrem Stellar-Supraleiter-Treffer verbraucht (Magd – Reinigerin, bis zu 2)",
+  "c2DecreeDmg": "„Wille zur Beseitigung“ mit „Reinigungsbefehl“ (nicht noch einmal, solange der Donneranker besteht, 150%)"
+}

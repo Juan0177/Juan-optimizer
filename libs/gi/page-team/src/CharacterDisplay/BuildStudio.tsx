@@ -7,6 +7,7 @@ import {
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
 import { CharacterName, CharIconSide } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
@@ -74,8 +75,10 @@ const subscribeStudio = (listener: () => void) => {
 }
 
 /** Opens a member's builds in the team page's studio */
-export const openBuildStudio = (teamId: string, teamCharId: string) =>
+export const openBuildStudio = (teamId: string, teamCharId: string) => {
+  countUse('build-studio')
   setStudioTarget({ teamId, teamCharId })
+}
 
 /**
  * The team page's studio, once, above its content: it stays open while the member's page draws
@@ -239,6 +242,7 @@ function StudioContent({
       srcTeamId: teamId,
     })
     if (!id) return
+    countUse('save-build')
     setQuery('')
     setEditing(id)
   }

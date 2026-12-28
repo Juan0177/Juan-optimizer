@@ -1,0 +1,17 @@
+{
+  "questBonusTitle": "โบนัสจากภารกิจ",
+  "bonusCanned": "หลังใช้ผลึกความรู้ที่สามารถใช้งานได้ใน Archon Quest “Ever So Close”",
+  "bonusSkirk1": "หลังสำเร็จการฝึกพิเศษขั้นที่ 2 ใน Story Quest ของ Skirk",
+  "bonusSkirk2": "หลังสำเร็จการฝึกพิเศษขั้นที่ 6 ใน Story Quest ของ Skirk",
+  "bonusSkirk3": "หลังสำเร็จการฝึกพิเศษขั้นที่ 9 ใน Story Quest ของ Skirk",
+  "lockedPassiveCond": "หลังสำเร็จ Archon Quest “True Moon”",
+  "resonance": {
+    "anemo": "สั่นพ้องกับ<anemo>ธาตุลม</anemo>แล้ว",
+    "geo": "สั่นพ้องกับ<geo>ธาตุหิน</geo>แล้ว",
+    "electro": "สั่นพ้องกับ<electro>ธาตุไฟฟ้า</electro>แล้ว",
+    "dendro": "สั่นพ้องกับ<dendro>ธาตุไม้</dendro>แล้ว",
+    "hydro": "สั่นพ้องกับ<hydro>ธาตุน้ำ</hydro>แล้ว",
+    "pyro": "สั่นพ้องกับ<pyro>ธาตุไฟ</pyro>แล้ว",
+    "cryo": "สั่นพ้องกับ<cryo>ธาตุน้ำแข็ง</cryo>แล้ว"
+  }
+}

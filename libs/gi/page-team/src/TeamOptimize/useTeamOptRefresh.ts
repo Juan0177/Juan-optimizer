@@ -5,13 +5,12 @@ import type {
 import {
   recalculateTeamOpt,
   startTeamOptWorker,
-  TeamOptWorkerUnavailable,
 } from '@genshin-optimizer/engine/optimizers/team'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { nextPaint } from '@genshin-optimizer/gi/solver'
 import { useEffect, useRef, useState } from 'react'
 import type { RunFailure } from './runFailure'
-import { runFailureOf } from './runFailure'
+import { loggedFailure, needsWorker } from './runFailure'
 
 type RefreshJob = TeamOptRunJob & {
   refreshFrom: NonNullable<TeamOptRunJob['refreshFrom']>
@@ -61,14 +60,14 @@ export function useTeamOptRefresh(
         stopWorker = worker.stop
         await worker.done
       } catch (error) {
-        if (!(error instanceof TeamOptWorkerUnavailable)) throw error
+        needsWorker(error)
         if (current()) show(recalculateTeamOpt(database, job, job.refreshFrom))
       }
     } catch (error) {
       if (current())
         setState({
           inputs,
-          error: runFailureOf(error),
+          error: loggedFailure(error),
         })
     } finally {
       if (current()) stop.current = undefined

@@ -1,0 +1,12 @@
+{
+  "fpLow": "Daño de impacto de caída baja con fervor ardiente",
+  "fpHigh": "Daño de impacto de caída alta con fervor ardiente",
+  "fpImpact_dmgInc": "Aumento de daño de impacto de caída con fervor ardiente",
+  "a1RainbowCond": "Bajo el efecto de colisión iridiscente",
+  "a1FpCond": "En estado de fervor ardiente",
+  "c1Text": "Talento pasivo \"Impulso y... ¡salto triple!\" potenciado",
+  "c1Effect": "El aumento de daño de impacto de caída con fervor ardiente de la pasiva 1 se aplica también al daño de Colapso volcánico",
+  "c4DiligentCond": "Bajo el efecto de pujanza intrépida",
+  "c4FpApexCond": "En estado de fervor ardiente o propulsión extrema",
+  "volcanoDmg_": "Bono de Daño de Colapso volcánico"
+}

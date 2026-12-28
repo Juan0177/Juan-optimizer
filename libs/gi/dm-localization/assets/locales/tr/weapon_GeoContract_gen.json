@@ -1,22 +1,22 @@
 {
-  "name": "Silah: Mızrak",
+  "name": "Altın Mühürlü Akit",
   "description": {},
-  "passiveName": "",
+  "passiveName": "Rüzgarı ve Dalgaları Dindirmek",
   "passiveDescription": {
     "0": {
-      "0": "Can %16 artar. Kuşanan karakter bir Kalkan oluşturduktan sonra 20 saniyeliğine \"Toprak Sözleşmesi\" etkisini kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterinin verdiği Hasar %0,7 artar. Bu artış en fazla %28 olabilir. Eğer kuşanan karakter Liyue'dense bu bonus %50 artar."
+      "0": "Maks. Can %16 artar. Kuşanan karakter bir Kalkan oluşturduğunda 20 saniyeliğine Sarsılmaz Çoban Yıldızı etkisi kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterin (kuşanan karakter hariç) verdiği Hasar %0,7 artar. Bu şekilde en fazla %28 artış elde edilebilir. Eğer kuşanan karakter bir Liyue karakteriyse hem Hasar Bonusu hem de bonusun üst sınırı %50 artar. Ayrıca karakter Sarsılmaz Çoban Yıldızı etkisi kazandığında 14 Element Enerjisi yeniler, en fazla 18 saniyede bir tetiklenebilir."
     },
     "1": {
-      "0": "Can %20 artar. Kuşanan karakter bir Kalkan oluşturduktan sonra 20 saniyeliğine \"Toprak Sözleşmesi\" etkisini kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterinin verdiği Hasar %0,875 artar. Bu artış en fazla %35 olabilir. Eğer kuşanan karakter Liyue'dense bu bonus %50 artar."
+      "0": "Maks. Can %20 artar. Kuşanan karakter bir Kalkan oluşturduğunda 20 saniyeliğine Sarsılmaz Çoban Yıldızı etkisi kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterin (kuşanan karakter hariç) verdiği Hasar %0,9 artar. Bu şekilde en fazla %36 artış elde edilebilir. Eğer kuşanan karakter bir Liyue karakteriyse hem Hasar Bonusu hem de bonusun üst sınırı %50 artar. Ayrıca karakter Sarsılmaz Çoban Yıldızı etkisi kazandığında 15 Element Enerjisi yeniler, en fazla 18 saniyede bir tetiklenebilir."
     },
     "2": {
-      "0": "Can %24 artar. Kuşanan karakter bir Kalkan oluşturduktan sonra 20 saniyeliğine \"Toprak Sözleşmesi\" etkisini kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterinin verdiği Hasar %1,05 artar. Bu artış en fazla %42 olabilir. Eğer kuşanan karakter Liyue'dense bu bonus %50 artar."
+      "0": "Maks. Can %24 artar. Kuşanan karakter bir Kalkan oluşturduğunda 20 saniyeliğine Sarsılmaz Çoban Yıldızı etkisi kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterin (kuşanan karakter hariç) verdiği Hasar %1,1 artar. Bu şekilde en fazla %44 artış elde edilebilir. Eğer kuşanan karakter bir Liyue karakteriyse hem Hasar Bonusu hem de bonusun üst sınırı %50 artar. Ayrıca karakter Sarsılmaz Çoban Yıldızı etkisi kazandığında 16 Element Enerjisi yeniler, en fazla 18 saniyede bir tetiklenebilir."
     },
     "3": {
-      "0": "Can %28 artar. Kuşanan karakter bir Kalkan oluşturduktan sonra 20 saniyeliğine \"Toprak Sözleşmesi\" etkisini kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterinin verdiği Hasar %1,225 artar. Bu artış en fazla %49 olabilir. Eğer kuşanan karakter Liyue'dense bu bonus %50 artar."
+      "0": "Maks. Can %28 artar. Kuşanan karakter bir Kalkan oluşturduğunda 20 saniyeliğine Sarsılmaz Çoban Yıldızı etkisi kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterin (kuşanan karakter hariç) verdiği Hasar %1,3 artar. Bu şekilde en fazla %52 artış elde edilebilir. Eğer kuşanan karakter bir Liyue karakteriyse hem Hasar Bonusu hem de bonusun üst sınırı %50 artar. Ayrıca karakter Sarsılmaz Çoban Yıldızı etkisi kazandığında 17 Element Enerjisi yeniler, en fazla 18 saniyede bir tetiklenebilir."
     },
     "4": {
-      "0": "Can %32 artar. Kuşanan karakter bir Kalkan oluşturduktan sonra 20 saniyeliğine \"Toprak Sözleşmesi\" etkisini kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterinin verdiği Hasar %1,4 artar. Bu artış en fazla %56 olabilir. Eğer kuşanan karakter Liyue'dense bu bonus %50 artar."
+      "0": "Maks. Can %32 artar. Kuşanan karakter bir Kalkan oluşturduğunda 20 saniyeliğine Sarsılmaz Çoban Yıldızı etkisi kazanır: Kuşanan karakterin sahip olduğu her 1.000 Maks. Can başına hem kuşanan karakterin hem de aktif karakterin (kuşanan karakter hariç) verdiği Hasar %1,5 artar. Bu şekilde en fazla %60 artış elde edilebilir. Eğer kuşanan karakter bir Liyue karakteriyse hem Hasar Bonusu hem de bonusun üst sınırı %50 artar. Ayrıca karakter Sarsılmaz Çoban Yıldızı etkisi kazandığında 18 Element Enerjisi yeniler, en fazla 18 saniyede bir tetiklenebilir."
     }
   }
 }

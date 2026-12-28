@@ -3,6 +3,7 @@ import {
   getAppStorage,
 } from '@genshin-optimizer/common/database'
 import { Toast } from '@genshin-optimizer/gi/ui'
+import { reportProblem } from '@genshin-optimizer/gi/usage'
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded'
 import { Tooltip } from '@mui/material'
 import { Suspense, useEffect, useState, useSyncExternalStore } from 'react'
@@ -21,6 +22,9 @@ export function SaveErrorNotice() {
     cached ? (onChange) => cached.follow(onChange) : noop,
     () => cached?.error
   )
+  useEffect(() => {
+    if (error) reportProblem('storage', error)
+  }, [error])
   useEffect(() => {
     if (!error) return
     const warn = (event: BeforeUnloadEvent) => {

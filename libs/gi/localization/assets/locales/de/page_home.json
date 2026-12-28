@@ -1,34 +1,96 @@
 {
-  "intro": "Der <strong>ultimative</strong> <3><i>Genshin Impact</i></3>-Rechner, Juan-optimizer behält den Überblick über dein Artefakt-/Waffen-/Charakterinventar und hilft dir, mit was du hast den besten Build zu erstellen, basierend auf deiner Spielweise.",
+  "intro": "Der <strong>ultimative</strong> Rechner für <3><i>Genshin Impact</i></3>: Juan-optimizer behält den Überblick über deine Artefakte, Waffen und Figuren und hilft dir, aus dem, was du hast, den besten Build für deine Spielweise zu machen.",
   "quickLinksCard": {
+    "title": "Schnellzugriff",
     "buttons": {
+      "tyGuide": {
+        "title": "YouTube-Playlist mit Anleitungen",
+        "tooltip": "Lerne, den Optimizer zu nutzen"
+      },
       "scanners": {
-        "title": "Automatische Scanner"
+        "title": "Automatische Scanner",
+        "tooltip": "Programme Dritter, die Artefakte automatisch aus dem Spiel scannen"
       },
       "kqm": {
-        "title": "Keqing Mains"
+        "title": "Keqing Mains",
+        "tooltip": "Community für Theorycrafting & Guides"
       },
       "devDiscord": {
-        "title": "Genshin Entwickler Discord"
+        "title": "Genshin Dev Discord",
+        "tooltip": "Community der Entwickler von Genshin-Tools"
       },
       "good": {
-        "title": "GOOD Dokumentation"
+        "title": "GOOD-Dokumentation",
+        "tooltip": "Dokumentation der Genshin Open Object Description"
       },
       "patchNotes": {
-        "title": "Patchnotizen"
+        "title": "Patchnotizen",
+        "tooltip": "Alle Patchnotizen"
       }
     }
   },
   "inventoryCard": {
-    "title": "Juan-optimizer Inventar"
+    "title": "Dein Inventar",
+    "loadouts_one": "{{count}} Figuren-Loadout",
+    "loadouts_other": "{{count}} Figuren-Loadouts",
+    "versions_one": "+ {{count}} Variante",
+    "versions_other": "+ {{count}} Varianten",
+    "recentTeams": "Letzte Teams",
+    "allTeams": "Alle Teams"
+  },
+  "vidGuideCard": {
+    "title": "Video-Anleitungen"
   },
   "teamCard": {
-    "title": "Lern das Team Kennen",
+    "title": "Das Team dahinter",
     "jobTitle": {
+      "leadDev": "Leitender Entwickler",
       "dev": "Entwickler",
-      "mod": "Moderator",
       "admin": "Administrator",
-      "translator": "Übersetzungsmanager"
+      "mod": "Moderator",
+      "translator": "Leitung Übersetzungen",
+      "TC": "Theorycrafting-Kontakt"
     }
+  },
+  "gettingStarted": {
+    "title": "Richte deinen ersten Build ein",
+    "subtitle": "Vier Schritte vom leeren Inventar zum optimierten Team. Alles wird in diesem Browser gespeichert.",
+    "hide": "Ausblenden",
+    "done": "Erledigt",
+    "steps": {
+      "characters": {
+        "title": "Füge deine Figuren hinzu",
+        "description": "Importiere sie mit deiner UID aus der Figurenvitrine im Spiel, mitsamt ihren Waffen und Artefakten. Oder wähle sie von Hand.",
+        "action": "Von Hand hinzufügen",
+        "enka": "Von Enka importieren"
+      },
+      "artifacts": {
+        "title": "Hol Artefakte und Waffen herein",
+        "description": "Importiere eine GOOD-Datei aus einem Artefaktscanner oder füge Artefakte auf der Seite „Artefakte“ von Hand hinzu.",
+        "action": "Datei importieren",
+        "scanners": "Scanner finden"
+      },
+      "team": {
+        "title": "Stell ein Team zusammen",
+        "description": "Stell bis zu vier Figuren zusammen, damit Teambuffs, Resonanz und Reaktionen zählen.",
+        "action": "Team erstellen"
+      },
+      "optimize": {
+        "title": "Optimiere einen Build",
+        "description": "Wähle die Schadenszahl, die so hoch wie möglich werden soll, und lass den Optimizer deine Artefakte durchsuchen.",
+        "action": "Optimizer öffnen"
+      }
+    }
+  },
+  "hero": {
+    "title": "Plane Builds mit dem, was du hast",
+    "addCharacters": "Figuren hinzufügen",
+    "createTeam": "Team erstellen",
+    "openTeams": "Deine Teams öffnen",
+    "importData": "Daten importieren",
+    "openTeam": "Team öffnen"
+  },
+  "recent": {
+    "edited": "Bearbeitet {{ago}}"
   }
 }

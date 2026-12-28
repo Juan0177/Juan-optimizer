@@ -1,11 +1,11 @@
 {
-  "intro": "Juan-optimizer は<strong>究極</strong>の<3><i>原神</i></3>装備最適化ツールです。あなたが所持している聖遺物/武器/キャラクターを管理し、プレイスタイルに基づいて装備を最適化するのに役立ちます。",
+  "intro": "Juan-optimizerは<strong>究極</strong>の<3><i>原神</i></3>計算ツールです。所持している聖遺物/武器/キャラクターを管理し、手持ちの中から、プレイスタイルに合った最良のビルドを作るのに役立ちます。",
   "quickLinksCard": {
     "title": "クイックリンク",
     "buttons": {
       "tyGuide": {
         "title": "YouTubeのガイド プレイリスト",
-        "tooltip": "Juan-optimizerの使用方法を学ぶ"
+        "tooltip": "Stellar Optimizerの使い方を学ぶ"
       },
       "scanners": {
         "title": "自動スキャナー",
@@ -25,12 +25,16 @@
       },
       "patchNotes": {
         "title": "パッチノート",
-        "tooltip": "Juan-optimizerパッチノート一覧"
+        "tooltip": "Stellar Optimizerパッチノート一覧"
       }
     }
   },
   "inventoryCard": {
-    "title": "Juan-optimizerインベントリー"
+    "title": "Stellar Optimizerインベントリー",
+    "loadouts_other": "キャラクターの戦闘設定{{count}}個",
+    "versions_other": "+派生チーム{{count}}個",
+    "recentTeams": "最近のチーム",
+    "allTeams": "すべてのチーム"
   },
   "vidGuideCard": {
     "title": "ガイド動画"
@@ -40,10 +44,51 @@
     "jobTitle": {
       "leadDev": "リードデベロッパー",
       "dev": "デベロッパー",
-      "mod": "モデレーター",
       "admin": "アドミン",
+      "mod": "モデレーター",
       "translator": "翻訳マネージャー",
       "TC": "セオリークラフティング特派員"
     }
+  },
+  "gettingStarted": {
+    "title": "最初のビルドを準備",
+    "subtitle": "空のインベントリーから最適化したチームまで、4つのステップです。すべてこのブラウザに保存されます。",
+    "hide": "隠す",
+    "done": "完了",
+    "steps": {
+      "characters": {
+        "title": "キャラクターを追加",
+        "description": "UIDを使ってゲーム内のキャラクターラインナップから、装備中の武器と聖遺物ごとインポートします。手動で選ぶこともできます。",
+        "action": "手動で追加",
+        "enka": "Enkaからインポート"
+      },
+      "artifacts": {
+        "title": "聖遺物と武器を取り込む",
+        "description": "聖遺物スキャナーのGOODファイルをインポートするか、「聖遺物」ページで手動で追加します。",
+        "action": "ファイルをインポート",
+        "scanners": "スキャナーを探す"
+      },
+      "team": {
+        "title": "チームを組む",
+        "description": "最大4人のキャラクターを組み合わせると、チームバフ、元素共鳴、元素反応も計算に入ります。",
+        "action": "チームを作成"
+      },
+      "optimize": {
+        "title": "ビルドを最適化",
+        "description": "最大にしたいダメージを選び、所持聖遺物から検索します。",
+        "action": "最適化を開く"
+      }
+    }
+  },
+  "hero": {
+    "title": "所持品でビルドを計画",
+    "addCharacters": "キャラクターを追加",
+    "createTeam": "チームを作成",
+    "openTeams": "チームを開く",
+    "importData": "データをインポート",
+    "openTeam": "チームを開く"
+  },
+  "recent": {
+    "edited": "編集：{{ago}}"
   }
 }

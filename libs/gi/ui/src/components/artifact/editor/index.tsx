@@ -15,7 +15,7 @@ import {
   range,
   shouldShowDevComponents,
 } from '@genshin-optimizer/common/util'
-import type { Processed } from '@genshin-optimizer/gi/art-scanner'
+import type { Processed, ScanningData } from '@genshin-optimizer/gi/art-scanner'
 import { ScanningQueue } from '@genshin-optimizer/gi/art-scanner'
 import { artifactAsset, imgAssets } from '@genshin-optimizer/gi/assets'
 import type {
@@ -35,6 +35,7 @@ import type { IArtifact, ISubstat } from '@genshin-optimizer/gi/good'
 import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { SlotIcon, StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import {
   getArtifactEfficiency,
   getMainStatDisplayStr,
@@ -139,14 +140,15 @@ function Editor({
 
   const [artifact, artifactDispatch] = useReducer(artifactReducer, undefined)
 
-  const [scanCounts, setScanCounts] = useState({
+  const [scanning, setScanning] = useState<ScanningData>({
     processedNum: 0,
     outstandingNum: 0,
     scanningNum: 0,
+    unreadable: [],
   })
-  const { processedNum } = scanCounts
+  const { processedNum } = scanning
   const queueTotal =
-    processedNum + scanCounts.outstandingNum + scanCounts.scanningNum
+    processedNum + scanning.outstandingNum + scanning.scanningNum
 
   const [scannedData, setScannedData] = useState(
     undefined as undefined | Omit<Processed, 'artifact'>
@@ -159,6 +161,7 @@ function Editor({
   const uploadFiles = useCallback(
     (files?: FileList | null) => {
       if (!files?.length) return
+      countUse('import-scan')
       setShow(true)
       queue.addFiles(Array.from(files).map((f) => ({ f, fName: f.name })))
     },
@@ -372,13 +375,14 @@ function Editor({
 
   // register callback to scanning queue
   useEffect(() => {
-    queue.callback = setScanCounts
+    queue.callback = setScanning
     return () => {
       queue.callback = () => {}
     }
   }, [queue])
 
   const added = (id: string) => {
+    countUse('add-artifact')
     showUndoToast({
       message: t('editor.addedToast', 'Artifact added'),
       undo: () => database.arts.remove(id),
@@ -630,7 +634,7 @@ function Editor({
             {allowUpload && !isEdit && (
               <ScreenshotScan
                 onFiles={uploadFiles}
-                counts={scanCounts}
+                queue={scanning}
                 scanned={scannedData}
                 onClear={() => queue.clearQueue()}
               />

@@ -35,6 +35,7 @@ import {
   CharacterName,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
 import CloseIcon from '@mui/icons-material/Close'
 import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined'
@@ -174,6 +175,7 @@ export function KqmMemberLock({
     .filter(Boolean)
     .join(' · ')
   const open = (e: { currentTarget: HTMLElement }) => {
+    countUse('kqm-lock')
     // (each opening starts afresh: on weapons, unless only sets are locked)
     setSearch('')
     setTab(!lockedWeapons.length && lockedSets.length ? 'sets' : 'weapons')

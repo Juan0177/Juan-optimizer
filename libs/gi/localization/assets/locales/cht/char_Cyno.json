@@ -1,6 +1,13 @@
 {
-  "p1Dmg": "Duststalker Bolt DMG",
-  "judication": "Triggering the Judication effect",
-  "burstNormalDmgInc": "Pactsworn Pathclearer's Normal Attack DMG Inc.",
-  "boltDmgInc": "Duststalker Bolt DMG Inc."
+  "duringBurst": "處於<strong>啟途誓使</strong>狀態",
+  "p1Dmg": "渡荒之雷傷害",
+  "p1StellarDmg": "渡荒之雷·星偕傷害",
+  "judication": "觸發裁定效果",
+  "afterBurstOrJudication": "施放<strong>聖儀·煟煌隨狼行</strong>或觸發裁定效果後",
+  "burstNormalDmgInc": "啟途誓使的普通攻擊傷害提升",
+  "boltDmgInc": "渡荒之雷傷害提升",
+  "boltStellarDmgInc": "渡荒之雷·星偕傷害提升",
+  "a1soulfarer_dmg_": "秘儀·律淵渡魂傷害加成",
+  "c1Cond": "角色處於<strong>偕日共升</strong>效果下",
+  "c2Cond": "處於<strong>偕日共升</strong>效果下，以普通攻擊或重擊命中敵人後"
 }

@@ -1,111 +1,406 @@
 {
   "mainStat": {
     "levelAssTooltip": {
-      "title": "主詞條等級強化",
-      "desc": "改變主詞條等級到可提升副詞條的最低特定等級。不能改變副詞條。"
+      "title": "主詞條等級假設",
+      "desc": "將主詞條數值至少視為指定等級的數值。不會改變副詞條。"
     },
     "assumptionLvl": {
-      "no": "假設主詞條不提升等級",
-      "lvl": "假設主詞條至少為 {{lvl}} 級"
+      "no": "不假設",
+      "lvl": "至少 Lv. {{lvl}}"
     },
-    "title": "Main Stat Filter/Configuration"
+    "title": "主詞條篩選／設定"
   },
   "tcGraph": {
-    "vs": "Graph Optimization Target vs.",
-    "notSel": "Not Selected",
+    "vs": "最佳化目標對比圖表：",
+    "notSel": "未選擇",
+    "showStatThr": "顯示屬性門檻線",
     "downloadData": "下載資料",
-    "desc": "Using data from the builder, this will generate a graph to visualize Optimization Target vs. the selected Graph Target. The graph will show the maximum Optimization Target value per 0.01 of the selected Graph Target. Enabling this is optional, and doing so will slow down build times",
-    "showStatThr": "Show Stat Threshold Line",
-    "generatedBuilds": "Generated Builds",
-    "statReqThr": "Stat Requirement Threshold Line",
-    "currentBuild": "Current Build",
-    "highlightedBuilds": "Highlighted Builds",
-    "buildAlreadyInList": "Build is already in the list"
+    "generatedBuilds": "產生的配裝",
+    "statReqThr": "屬性門檻線",
+    "desc": "使用產生的配裝資料，繪製最佳化目標與所選圖表目標的對比圖表。圖表會顯示所選圖表目標每 0.01 對應的最佳化目標最大值。此功能可選用，開啟後會延長計算時間",
+    "currentBuild": "目前配裝",
+    "highlightedBuilds": "標示的配裝",
+    "buildAlreadyInList": "配裝已在清單中",
+    "allData": "所有配裝",
+    "minData": "門檻線"
   },
-  "levelFilter": "聖遺物等級過濾器",
-  "allowPartial": "Allow Partial Builds (<5 artifacts)",
-  "constraintFilter": {
-    "title": "Minimum Build Constraints",
-    "tooltip": "Set certain minimum requirements that generated builds must conform to. e.g. Generated builds must have at least 140% Energy Recharge."
+  "levelFilter": "聖遺物等級",
+  "upOptNoResults": "似乎沒有可強化並提升目前配裝的聖遺物。聖遺物篩選可能太嚴格；你也可以使用主要的聖遺物最佳化尋找更好的配裝。",
+  "upOptInfo": "聖遺物強化工具會找出最有潛力提升最佳化目標的聖遺物，協助你決定強化哪些。<br/>由於一次只替換一件，若要找出整套的最佳配裝，請使用主要的聖遺物最佳化。",
+  "upOptEmptyBuild": "目前的配裝有空欄位。由於聖遺物強化工具一次只替換一件，不太可能湊成套裝。建議先以主要的最佳化產生基礎配裝。",
+  "upOptShowingNum": "顯示 {{count}}/{{value}} 件聖遺物",
+  "upOptReshape": {
+    "label": "重塑",
+    "rolls": "保底副詞條的強化次數：",
+    "rollOption": "{{count}} 次"
   },
-  "artSetConfig": {
-    "title": "聖遺物套裝偏好設定",
-    "setEffCond": "Set Effect Conditionals",
-    "enabled": "Enabled",
-    "allowed": "Allowed",
-    "excluded": "已排除",
-    "selected": "已選擇",
-    "2rainbow": "3-Rainbow",
-    "4rainbow": "5-Rainbow",
-    "allowAll2set": "允許所有兩件套裝",
-    "excludeAll2set": "排除所有兩件套裝",
-    "allowAll4set": "允許所有四件套裝",
-    "excludeAll4set": "排除所有四件套裝",
-    "alExRainbow": "<0>Allow <1></1></0> / <2>Exclude <1></1></2> Rainbow Builds",
-    "modal": {
-      "setCond": {
-        "title": "Artifact Set Conditional Effects",
-        "reset": "重設條件",
-        "text": "Some artifact set effects provide conditional stats. This window allows you to select those effects, so they can contribute stats when a build that satifies a set effect is calculated during optimization."
-      },
-      "ArtSetFilter": {
-        "title": "Artifact Sets <1>Allowed<1></1></1> / <3>Excluded<1></1></3>",
-        "intro": "You can allow/exclude which sets you want the builder to consider. In the following examples, <strong>A</strong> is on-set, and <strong>R</strong> is rainbow(off-set)",
-        "2set": "<0><0>Excluding<1></1> 2-Set</0></0> would exclude 2-Set builds: <2><0>AA</0>RRR</2> and <4><0>AAA</0>RR</4>.",
-        "4set": "<0><0>Excluding<1></1> 4-Set</0></0> would exclude 4-Set builds: <2><0>AAAA</0>R</2> and <4><0>AAAAA</0></4>.",
-        "2rain": "<0><0>Excluding<1></1> 3-Rainbow</0></0> would exclude 2-Set + 3-Rainbow builds: <2>AA<1>RRR</1></2> and <4>AAA<1>RR</1></4>.",
-        "4rain": "<0><0>Excluding<1></1> 5-Rainbow</0></0> would exclude full 5-Rainbow builds: <2><0>RRRRR</0></2>."
-      }
-    }
+  "upOptDefine": {
+    "label": "定義",
+    "substats": "定義時考慮的副詞條：",
+    "sets": "考慮的套裝：",
+    "setsEmpty": "目前沒有考慮任何套裝。請開啟「定義」、選擇至少 2 種副詞條，並選擇最佳化目標。",
+    "setsArbitrary": "這些部位沒有會影響最佳化目標的可用套裝，因此任選了一套（上方標示者）以顯示結果。"
   },
-  "buildDropdownDesc": "Decreasing the number of generated build will decrease build calculation time for large number of builds.",
-  "threadDropdownDesc": "Increasing the number of threads will speed up build time, but will use more CPU power.",
-  "noArtis": "Oops! It looks like you haven't added any artifacts to Stellar Optimizer yet! You should go to the <1>Artifacts</1> page and add some!",
-  "targetSelector": {
-    "selectOptTarget": "Select an Optimization Target",
-    "selectGraphTarget": "Select a Graph Target",
-    "invalidTarget": "INVALID TARGET",
-    "selectBuildTarget": "Select a Build Constraint Target"
+  "upOptChart": {
+    "equipped": "已裝備",
+    "reshape": "重塑",
+    "reshapeStats": "保底：{{count}} 次強化於 {{stats}}",
+    "define": "定義",
+    "defineStats": "保底：2 次強化於 {{stats}}",
+    "equip": "裝備",
+    "legendNow": "目前",
+    "chance": "機率變得更好",
+    "edit": "編輯此聖遺物",
+    "gain": "平均",
+    "instead": "取代",
+    "legendAverage": "平均",
+    "legendBetter": "優於目前",
+    "legendUnmet": "未達成限制"
   },
-  "selectTargetFirst": "Select an Optimization Target first",
-  "generateButton": {
-    "cancel": "取消",
-    "generateBuilds": "Generate Builds"
-  },
-  "removeBuildButton": "Remove Build",
-  "theorycraftButton": "Theorycraft",
-  "currentlyEquippedBuild": "Currently Equipped",
-  "addBuildToList": "Add build to list",
-  "graphBuildLabel": "Graph #<1>{{count}}</1>",
   "excludeArt": {
-    "title_exclude": "Excluded Artifacts",
-    "title_tooltip": "Add artifacts to this character's exclusion list. Artifacts in the exclusion list will not be considered for build generation.",
-    "addExc": "Add artifact to this character's exclusion list",
-    "selExc": "Select artifact to add to this character's exclusion list",
-    "deSelectExc": "Click on an artifact to remove it from the exclusion list",
-    "usingNum": "Using <1>{{totalStr}}</1> excluded artifact(s)",
-    "button_txt": "Exclude Artifacts"
+    "title_exclude": "排除的聖遺物",
+    "title_tooltip": "將聖遺物加入此角色的排除清單。產生配裝時不會考慮排除清單中的聖遺物。",
+    "button_txt": "排除聖遺物",
+    "usingNum": "已排除 <1>{{totalStr}}</1> 件聖遺物",
+    "excNum_other": "已排除 <0>{{count}}</0> 件聖遺物",
+    "addExc": "將聖遺物加入此角色的排除清單",
+    "selExc": "選擇要加入此角色排除清單的聖遺物",
+    "deSelectExc": "點選聖遺物即可從排除清單移除",
+    "includeArtifactButton": "將此聖遺物納入最佳化",
+    "info": "為此角色搜尋配裝時一律不使用這些聖遺物，在此與隊伍最佳化皆然。"
   },
   "excludeChar": {
-    "title": "Equipped Artifact Configuration",
+    "title": "使用已裝備的聖遺物",
     "modal": {
-      "allow_all": "Add all shown characters to the allow list",
-      "disallow_All": "Remove all shown characters from the allow list"
+      "allow_all": "將顯示的所有角色加入允許清單",
+      "disallow_All": "將顯示的所有角色從允許清單移除"
     },
-    "allowEquip": "Allow using artifacts from",
-    "chars": "Characters",
-    "artis": "Artifacts",
+    "allowEquip": "允許使用以下角色的聖遺物",
+    "usingNumTot_other": "使用 <3>{{count}}</3> 位角色的 <1>{{arts}}</1> 件聖遺物",
+    "chars": "取用自角色",
+    "artis": "已裝備的聖遺物",
     "states": {
-      "unequippedOnly": "Unequipped Only",
-      "customList": "Custom List",
-      "all": "All Artifacts"
+      "unequippedOnly": "僅未裝備",
+      "customList": "自訂清單",
+      "all": "所有聖遺物"
     },
-    "usingState": "Using"
+    "usingState": "使用",
+    "info": "搜尋可取用已勾選角色裝備的聖遺物。之後才裝備聖遺物的角色預設為勾選。",
+    "noOwners": "沒有其他角色裝備聖遺物"
   },
-  "buildCompleted": "Build Completed",
-  "notifyTooltip": "Play a sound when builds finish generating. Will also show an alarm prompt when tabbed out.",
+  "allowPartial": "允許不完整的配裝（少於 5 件聖遺物）",
+  "constraintFilter": {
+    "title": "配裝最低限制",
+    "tooltip": "設定產生的配裝必須符合的最低要求，例如元素充能效率至少 140%。"
+  },
+  "artSetConfig": {
+    "title": "聖遺物套裝設定",
+    "setEffCond": "套裝效果條件",
+    "enabled": "已啟用",
+    "allowed": "允許",
+    "excluded": "已排除",
+    "selected": "已選擇",
+    "2rainbow": "3 散件",
+    "4rainbow": "5 散件",
+    "allowAll2set": "允許所有 2 件套",
+    "excludeAll2set": "排除所有 2 件套",
+    "allowAll4set": "允許所有 4 件套",
+    "excludeAll4set": "排除所有 4 件套",
+    "alExRainbow": "<0>允許 <1></1></0> / <2>排除 <1></1></2> 散件配裝",
+    "modal": {
+      "setCond": {
+        "title": "聖遺物套裝條件效果",
+        "reset": "重設條件",
+        "text": "有些聖遺物套裝效果會提供有條件的屬性。你可以在此視窗選擇這些效果，最佳化計算符合套裝效果的配裝時，就會計入其屬性。"
+      },
+      "ArtSetFilter": {
+        "title": "聖遺物套裝 <1>允許<1></1></1> / <3>排除<1></1></3>",
+        "intro": "你可以允許或排除要納入考慮的套裝。以下範例中，<strong>A</strong> 為套裝部件，<strong>R</strong> 為散件",
+        "2set": "<0><0>排除<1></1> 2 件套</0></0>會排除 2 件套配裝：<2><0>AA</0>RRR</2> 與 <4><0>AAA</0>RR</4>。",
+        "4set": "<0><0>排除<1></1> 4 件套</0></0>會排除 4 件套配裝：<2><0>AAAA</0>R</2> 與 <4><0>AAAAA</0></4>。",
+        "2rain": "<0><0>排除<1></1> 3 散件</0></0>會排除 2 件套 + 3 散件配裝：<2>AA<1>RRR</1></2> 與 <4>AAA<1>RR</1></4>。",
+        "4rain": "<0><0>排除<1></1> 5 散件</0></0>會排除全為 5 散件的配裝：<2><0>RRRRR</0></2>。"
+      }
+    },
+    "heading": "聖遺物套裝",
+    "edit": "編輯",
+    "summary": {
+      "fourPc": "4 件套",
+      "twoPc": "2 件套",
+      "effects": "套裝效果",
+      "anySet": "任意套裝",
+      "noSet": "無",
+      "onlySet": "僅{{name}}",
+      "someSets": "{{count}}/{{total}} 種套裝",
+      "mixedNone": "不允許",
+      "forced": "所有配裝都使用 4 件{{name}}",
+      "effectsAuto": "自動",
+      "effectsByHand_other": "{{count}} 個手動"
+    },
+    "shapes": {
+      "label": "配裝可包含",
+      "twoTwo": "2 件套 + 2 件套",
+      "twoTwoTip": "兩個 2 件套效果：2+2+1 與 3+2 配裝",
+      "mixed": "散件",
+      "mixedTip": "不與其他部件成套的聖遺物：2 件套 + 3 散件、3 件 + 2 散件與 5 散件配裝"
+    },
+    "search": "搜尋套裝",
+    "view": {
+      "label": "要顯示的套裝",
+      "owned": "已擁有",
+      "all": "全部",
+      "byHand": "手動"
+    },
+    "bulk": {
+      "label2": "2 件套",
+      "label4": "4 件套",
+      "all": "全部",
+      "none": "無",
+      "sets": "套裝"
+    },
+    "row": {
+      "twoPc": "2 件",
+      "fourPc": "4 件",
+      "allow": "允許{{name}}的 {{num}} 件套效果",
+      "pieces_other": "{{count}} 件",
+      "excludedNote": "未使用，已排除 {{num}} 件套效果",
+      "only4": "只使用此套裝：所有配裝都使用其中 4 件",
+      "byHand": "手動",
+      "effectOff": "關閉",
+      "offTip": "不計入。若你的循環會觸發，請開啟。",
+      "only": "僅",
+      "only2pc": "僅 2 件套",
+      "only4pc": "僅 4 件套",
+      "timed": "依循環",
+      "timedTip": "隊伍最佳化會依循環的觸發情況，在每次命中開啟或關閉",
+      "use": "使用{{name}}"
+    },
+    "empty": "沒有符合的套裝。",
+    "footer": {
+      "summary": "允許：4 件套 {{four}}/{{total}} 種，2 件套 {{two}}/{{total}} 種",
+      "done": "完成",
+      "resetByHand_other": "重設 {{count}} 個效果",
+      "using_other": "使用 {{count}}/{{total}} 種套裝"
+    },
+    "about": "選擇最佳化可使用的套裝效果。需要條件的效果會依隊伍的實際情況計入；點選即可手動設定。",
+    "advanced": "進階",
+    "advancedTip": "分別選擇 2 件套與 4 件套效果",
+    "effectsReset": "已重設套裝效果"
+  },
+  "settings": {
+    "ofAllowed": "允許 {{cur}}/{{tot}}",
+    "allAllowed": "全部 {{tot}} 種皆允許",
+    "of": "{{cur}}/{{tot}}",
+    "pool": "聖遺物範圍",
+    "manage": "管理",
+    "useExcluded": "排除聖遺物",
+    "excludedSkip_other": "略過 {{count}} 件已排除的聖遺物",
+    "excludedNone": "尚未排除聖遺物",
+    "teammates": "使用隊友的聖遺物",
+    "teammatesHint": "也使用隊友目前配裝的聖遺物",
+    "partial": "允許不完整的配裝",
+    "partialHint": "少於 5 件聖遺物的配裝",
+    "addConstraint": "新增限制",
+    "constraintOn": "使用此限制",
+    "deleteConstraint": "刪除此限制",
+    "levelAssumption": "主詞條等級",
+    "level": "等級",
+    "mainStats": "主詞條",
+    "multiTargets": "多目標最佳化",
+    "targets_other": "{{count}} 個目標",
+    "noTargets": "無",
+    "moreTargets": "另外 {{count}} 個",
+    "builds": "配裝",
+    "buildCount_other": "{{count}} 套配裝",
+    "earlierBuildCount_other": "{{count}} 套來自先前執行的配裝",
+    "generatedAt": "產生於 {{date}}",
+    "noBuilds": "尚無",
+    "noneFound": "沒有配裝符合你的限制",
+    "clearBuilds": "清除",
+    "scalesWith": "目標受益於",
+    "graph": "圖表",
+    "graphVs": "目標對比",
+    "thresholdLine": "屬性門檻線",
+    "gpuUnsupported": "此瀏覽器不支援 WebGPU：使用 CPU。",
+    "gpuOnHint": "搜尋使用 GPU（WebGPU）。點選以恢復使用 CPU（預設）。",
+    "gpuOffHint": "搜尋使用 CPU。點選以允許使用 GPU（WebGPU）：部分搜尋較快，部分較慢。",
+    "gpuShort": "GPU",
+    "cpuShort": "CPU"
+  },
   "bonusStats": {
-    "title": "Bonus Stats"
+    "title": "額外屬性"
   },
-  "emptyTarget": "此目標的數值為零：請檢查其天賦條件"
+  "buildDropdownDesc": "減少產生的配裝數，可在配裝數量龐大時縮短計算時間。",
+  "threadDropdownDesc": "增加執行緒數量可加快計算，但會使用更多 CPU 資源。",
+  "noArtis": "糟糕！你似乎尚未在 Stellar Optimizer 新增任何聖遺物！請前往<1>聖遺物</1>頁面新增！",
+  "build_other": "<0>{{count}}</0> 套配裝",
+  "thread_other": "<0>{{count}}</0> 個執行緒",
+  "buildAlert": {
+    "noBuild": "沒有配裝符合你的限制",
+    "unreachable": "此次執行可用的聖遺物無法達成：",
+    "noneMeet": "已檢查 {{checked}} 種組合 · 沒有任何組合同時符合聖遺物套裝與屬性限制",
+    "noneCheckable": "沒有組合能同時符合聖遺物套裝與屬性限制，因此未進行檢查",
+    "editConstraints": "編輯限制",
+    "equippedBest": "已裝備的配裝已是此目標的最佳配裝",
+    "equippedHigher": "已裝備的配裝高出 {{more}}%，但不符合這些設定：",
+    "equippedLeftOut": "已裝備的配裝分數相同，但不符合這些設定：",
+    "equippedMisses": "未達成",
+    "equippedOutside_other": "其中 {{count}} 件聖遺物被排除或篩除（主詞條、等級）",
+    "equippedSets": "其套裝不符合套裝規則",
+    "optimizing": "正在最佳化<0/>…",
+    "checkedOf": "{{checked}}/{{total}}",
+    "preparing": "準備中…",
+    "skipped": "剪枝略過 {{skipped}}",
+    "rate": "每秒 {{rate}} 種組合",
+    "progress": "最佳化進度",
+    "checkedFor": "已為<0/>檢查 {{checked}} 種組合",
+    "tested": "已測試 {{tested}}"
+  },
+  "targetSelector": {
+    "selectOptTarget": "選擇最佳化目標",
+    "selectGraphTarget": "選擇圖表目標",
+    "selectBuildTarget": "選擇配裝限制目標",
+    "invalidTarget": "無效的目標"
+  },
+  "selectTargetFirst": "請先選擇最佳化目標",
+  "emptyTarget": "此目標的數值為零：請檢查其天賦條件",
+  "generateButton": {
+    "cancel": "取消",
+    "generateBuilds": "產生配裝"
+  },
+  "removeBuildButton": "移除配裝",
+  "theorycraftButton": "理論分析",
+  "currentlyEquippedBuild": "目前裝備",
+  "activeBuild": "目前配裝",
+  "addBuildToList": "將配裝加入清單",
+  "graphBuildLabel": "圖表 #<1>{{count}}</1>",
+  "buildCompleted": "配裝已完成",
+  "notifyTooltip": "配裝產生完成時播放音效。切換至其他分頁時也會顯示提示。",
+  "compareArtModal": {
+    "newArt": "新聖遺物",
+    "oldArt": "舊聖遺物"
+  },
+  "improve": {
+    "theorycraft": "以此配裝進行理論分析",
+    "search": "可強化的聖遺物",
+    "moreOptions": "更多選項",
+    "fewerOptions": "較少選項",
+    "addArtifact": "新增",
+    "crafting": "重塑與定義",
+    "craftingInfo": "同時排名可重塑（20 級，需從 Irminsul 匯入資料）或可透過定義產生的聖遺物。",
+    "reshapeHint": "將 20 級聖遺物列為重塑候選並評分",
+    "defineHint": "為可指定兩種副詞條產生的聖遺物評分",
+    "countOf": "{{cur}}/{{tot}} 件聖遺物",
+    "countAll": "{{tot}} 件聖遺物",
+    "showConstraints": "顯示限制",
+    "unmetTitle": "此配裝未達成其最低配裝限制",
+    "unmetNeeds": "（需要 {{min}}）",
+    "unmetHint": "整套配裝都達成限制時才算提升，而單一聖遺物無法使此配裝達成。請降低或關閉該限制，或從「最佳化」產生的配裝開始。",
+    "unfillableTitle": "沒有可填補空{{slots}}的聖遺物",
+    "unfillableHint": "等級範圍內沒有同時符合主詞條與套裝規則的 5★ 聖遺物，也沒有其他聖遺物勝過已裝備的部件。請放寬等級範圍或這些選項，或先裝備一件。",
+    "openOptimize": "開啟「最佳化」",
+    "nothingBetterTitle_other": "考慮的 {{count}} 件聖遺物都不太可能勝過目前的裝備",
+    "nothingBetterHint": "這些聖遺物已經很適合此目標。若要更進一步，請以「最佳化」尋找更好的整套配裝，或使用上方的「屬性價值」查看接下來該刷哪些屬性。",
+    "noFiveStar_other": "強化工具只處理 5★ 聖遺物，而範圍內的 {{count}} 件都不是 5★。",
+    "setRulesTitle": "所有候選都不符合聖遺物套裝規則",
+    "setRulesHint": "將範圍內 {{count}} 件 5★ 聖遺物中的任一件換入此配裝，都會違反「聖遺物套裝」的規則。請在「更多選項」中放寬，或從已符合規則的配裝開始。",
+    "mainStatsHint": "剩下的 {{count}} 件聖遺物都沒有「主詞條」允許的主詞條。請在「更多選項」中放寬。",
+    "sharedNote": "這些選項與「最佳化」分頁共用：在此變更也會套用到該處。只有上方的等級範圍為「提升」分頁專用。",
+    "forTeam": "為隊伍提升",
+    "forTeamDone": "隊伍 DPS 現在是最佳化目標",
+    "forTeamMore": "隊伍 DPS 會計入循環的每次命中，以及當時生效的增益。",
+    "forTeamUse": "使用隊伍 DPS",
+    "shared": "與「最佳化」分頁共用"
+  },
+  "substatValue": {
+    "rolls": "額外詞條",
+    "noTarget": "選擇最佳化目標，查看哪些副詞條提升最多。",
+    "noScaling": "此目標不受任何副詞條影響。",
+    "noGain": "無提升",
+    "unused": "此目標未使用：",
+    "size": {
+      "max": "最高",
+      "mid": "平均",
+      "min": "最低"
+    },
+    "unavailable": "此目標無法計算副詞條價值。",
+    "rollsAll": "額外詞條，所有副詞條",
+    "bestNext": "最佳的下一條",
+    "bestTotal": "最高合計",
+    "capped": "已達上限",
+    "colStat": "副詞條",
+    "colRolls": "詞條",
+    "colTotal": "合計",
+    "colNext": "下一條",
+    "colNextHint": "在已選詞條之後再加一條的提升，以當時目標的百分比表示",
+    "perRoll": "合計 +{{value}}",
+    "fewer": "減少詞條",
+    "more": "增加詞條",
+    "basis": "{{size}} {{rarity}}★ 詞條 · 目前目標 {{base}}"
+  },
+  "statValue": {
+    "title": "屬性價值",
+    "info": "此配裝屬性提升時，最佳化目標的精確增幅：每種副詞條增加幾條，或更換沙、杯、冠的主詞條。可用來決定要刷取、強化或重塑什麼。",
+    "mode": "要比較的屬性",
+    "substats": "副詞條",
+    "mainStats": "主詞條",
+    "emptySlot": "（空）",
+    "current": "目前"
+  },
+  "farm": {
+    "title": "該刷什麼",
+    "noTarget": "選擇最佳化目標，查看該刷哪些屬性。",
+    "substats": "副詞條",
+    "sands": "時之沙",
+    "goblet": "空之杯",
+    "circlet": "理之冠",
+    "keep": "保留{{stat}}",
+    "openImprove": "開啟「提升」",
+    "openOptimize": "開啟「最佳化」"
+  },
+  "rotationTarget": {
+    "title": "隊伍循環",
+    "subtitle": "隊伍最佳化的循環：包含每次命中的時機與增益，隊友採用目前的配裝。",
+    "none": "在隊伍最佳化編寫隊伍的循環，即可據此最佳化{{name}}：包含每次命中的時機與增益。",
+    "openTeamOpt": "開啟隊伍最佳化",
+    "teamDps": "隊伍 DPS",
+    "memberDps": "{{name}}的 DPS",
+    "teamDetail": "隊伍造成的所有傷害，因此也計入{{name}}提供的增益",
+    "memberDetail": "只計入{{name}}自己的命中{{share}}",
+    "noAttacks": "循環中沒有{{name}}的攻擊",
+    "erNeeded": "以隊伍循環為目標時，會套用隊伍最佳化的需求：此循環需要 {{er}}% 元素充能效率（目前 {{now}}%）。",
+    "noErNeeded": "以隊伍循環為目標時，會套用隊伍最佳化的需求：此循環沒有元素充能效率下限。",
+    "noRotationIssue": "隊伍尚無循環：請在隊伍最佳化編寫，即可據此最佳化{{name}}。",
+    "noAttacksIssue": "隊伍的循環中沒有{{name}}的攻擊：請改選「隊伍 DPS」，或在隊伍最佳化加入。",
+    "stale": "隊伍最佳化尚未設定此隊伍的循環：請開啟一次，這些數值就會依其循環計算。"
+  },
+  "buildResult": {
+    "allStats": "所有屬性與傷害",
+    "close": "關閉",
+    "equip": "裝備",
+    "inBuild": "在此配裝中",
+    "look": "查看此聖遺物",
+    "name": "最佳化配裝",
+    "nameSets": "最佳化：{{sets}}",
+    "now": "目前",
+    "save": "儲存",
+    "saved": "已儲存為「{{name}}」",
+    "savedAs": "已儲存為",
+    "teammates": "使用隊友的裝備：",
+    "theorycraft": "理論分析",
+    "useArtifact": "在搜尋中使用此聖遺物",
+    "useGearOf": "取用裝備自",
+    "useInBuild": "用於此配裝",
+    "weapon": "武器",
+    "worn": "目前裝備"
+  },
+  "noArtifactsBadge": "沒有你的聖遺物",
+  "teamOptAdvice": {
+    "better": "隊伍最佳化的結果更好。",
+    "hasRotation": "它會計入隊伍的整個循環與當時生效的增益，並一起為所有人尋找裝備。",
+    "open": "開啟",
+    "write": "請在該處編寫隊伍的循環：會計入每次命中與當時生效的增益，並一起為所有人尋找裝備。"
+  },
+  "statValuePlaceholder": "屬性價值",
+  "minutesSeconds": "{{m}} 分 {{s}} 秒"
 }

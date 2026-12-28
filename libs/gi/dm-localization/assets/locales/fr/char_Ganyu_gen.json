@@ -150,7 +150,7 @@
     "description": {
       "0": "Après avoir terminé la <strong>chronique d'illumination « Attraper la pluie »</strong>, Ganyu obtient une <strong>illumination « Yang radieux »</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : La compétence élémentaire <strong>Trace de Qilin</strong> obtient une utilisation supplémentaire. Lorsque l'équipe ne comprend qu'un seul personnage <cryo>Cryo</cryo>, tirer une flèche de givre alors qu'un lotus de glace créé par la compétence élémentaire <strong>Trace de Qilin</strong> est à proximité consomme le lotus de glace pour que la <strong>zone de givre</strong> déclenchée par cette flèche de givre inflige 300 % de ses DGT d'origine. Lorsque l'équipe comprend au moins 2 personnages <cryo>Cryo</cryo>, chaque utilisation de la compétence élémentaire <strong>Trace de Qilin</strong> accorde 1 <strong>codex de givre sage</strong> à Ganyu, jusqu'à un maximum de 2 codex. La prochaine fois qu'elle tire une flèche de givre et touche un ennemi, Ganyu consomme 1 <strong>codex de givre sage</strong> pour déclencher un effet supplémentaire similaire à une <strong>zone de givre</strong>, infligeant 200 % des DGT d'origine.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : La compétence élémentaire <strong>Trace de Qilin</strong> obtient une utilisation supplémentaire. Lorsque l'équipe ne comprend qu'un seul personnage <cryo>Cryo</cryo>, tirer une flèche de givre alors qu'un lotus de glace créé par la compétence élémentaire <strong>Trace de Qilin</strong> est à proximité consomme le lotus de glace pour que la <strong>zone de givre</strong> déclenchée par cette flèche de givre inflige 400 % de ses DGT d'origine. Lorsque l'équipe comprend au moins 2 personnages <cryo>Cryo</cryo>, chaque utilisation de la compétence élémentaire <strong>Trace de Qilin</strong> accorde 1 <strong>codex de givre sage</strong> à Ganyu, jusqu'à un maximum de 2 codex. La prochaine fois qu'elle tire une flèche de givre et touche un ennemi, Ganyu consomme 1 <strong>codex de givre sage</strong> pour déclencher un effet supplémentaire similaire à une <strong>zone de givre</strong>, infligeant 300 % des DGT d'origine.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand accord</strong></tooltip> : Les DGT CRIT de Ganyu augmentent de 40 %."
     }
   },
@@ -209,7 +209,7 @@
     },
     "upgradedDescription": {
       "0": "La première flèche de givre déclenchée moins de 30 s après l'utilisation de la compétence élémentaire <strong>Trace de Qilin</strong> n'a pas besoin d'être chargée.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Les DGT CRIT de la flèche concernée et de sa zone de givre augmentent de 60 %."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip> : Les DGT CRIT de la flèche concernée et de sa zone de givre augmentent de 100 %."
     }
   }
 }

@@ -1,5 +1,6 @@
 import { TeamCharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { showUndoToast } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { uniqueName } from '../buildNames'
@@ -31,6 +32,7 @@ export function useSaveBuild() {
       srcTeamId: teamId,
     })
     if (!id) return
+    countUse('save-build')
     showUndoToast({
       message: t('scope.snapshotDone', {
         defaultValue: 'Saved as “{{name}}”',

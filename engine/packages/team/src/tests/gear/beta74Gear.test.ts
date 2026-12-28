@@ -38,7 +38,34 @@ describe('7.4 beta formulas', () => {
     expect(value(contract_team_dmg_disp, at('Zhongli', 60000))).toBeCloseTo(
       0.42
     )
-    expect(value(contract_all_dmg_, at('Navia', 60000, 5))).toBeCloseTo(0.56)
+    expect(value(contract_all_dmg_, at('Navia', 60000, 5))).toBeCloseTo(0.6)
+    expect(value(contract_all_dmg_, at('Navia', 30000, 5))).toBeCloseTo(0.45)
+    expect(value(contract_all_dmg_, at('Navia', 30000, 3))).toBeCloseTo(0.33)
+  })
+
+  it('Geo Contract: Energy for a wielder from Liyue as it creates a shield, once per 18 s', () => {
+    const triggers = (text: string, wielder: CharacterKey) => {
+      const members: CharacterKey[] = [wielder, 'Bennett']
+      const sim = simulateRotation({
+        rotation: parseRotation(
+          text,
+          members.map((characterKey) => ({ characterKey, name: characterKey }))
+        ),
+        members,
+        kits: kitModels,
+        elements: { Zhongli: 'geo', Thoma: 'pyro', Bennett: 'pyro' },
+        constellations: {},
+        repeats: 1,
+        keep: 'all',
+      })
+      return weaponTriggersFromRotation(sim, members)[wielder]?.GeoContract ?? 0
+    }
+    expect(triggers('Zhongli hE W1 -> Bennett N1', 'Zhongli')).toBe(1)
+    expect(triggers('Zhongli E W1 -> Bennett N1', 'Zhongli')).toBe(0)
+    // (his held Skill is back after 12 s, the Energy after 18 s)
+    expect(triggers('Zhongli hE hE W1 -> Bennett N1', 'Zhongli')).toBe(1)
+    expect(triggers('Zhongli hE W10 hE W10 hE W1', 'Zhongli')).toBe(2)
+    expect(triggers('Thoma E W1 -> Bennett N1', 'Thoma')).toBe(0)
   })
 
   it('Adeptal Melody: the party gets its ATK and Elemental DMG only from a Liyue wielder', () => {
@@ -64,7 +91,7 @@ describe('7.4 beta formulas', () => {
     ).toBeCloseTo(0.27)
   })
 
-  it("Qingping's Subtle Foresight: 4% per stack, at most 4 (6 with Accord), 150% at C6", () => {
+  it("Qingping's Subtle Foresight: 5% per stack, at most 4 (6 with Accord), 150% at C6", () => {
     const { a1Buffs, a1Conds } = characterFormulas.Qingping
     const at = (stacks: string, constellation = 0) => ({
       asc: constant(6),
@@ -73,15 +100,15 @@ describe('7.4 beta formulas', () => {
         Qingping: { [a1Conds.critRate_[0][1]]: constant(stacks) },
       },
     })
-    expect(value(a1Buffs.critRate_, at('3'))).toBeCloseTo(0.12)
+    expect(value(a1Buffs.critRate_, at('3'))).toBeCloseTo(0.15)
     // (no Accord: the 5th and 6th stacks do not count)
-    expect(value(a1Buffs.critRate_, at('6'))).toBeCloseTo(0.16)
-    expect(value(a1Buffs.critRate_, at('4', 6))).toBeCloseTo(0.24)
+    expect(value(a1Buffs.critRate_, at('6'))).toBeCloseTo(0.2)
+    expect(value(a1Buffs.critRate_, at('4', 6))).toBeCloseTo(0.3)
     expect(value(a1Buffs.all_dmg_, at('4'))).toBe(0)
   })
 
   it("Qingping's averaged Subtle Foresight (a1Avg): one third of a stack per stone for all three buffs, capped at 4 (6 with Accord), overriding manual stacks", () => {
-    const { a1Buffs, a1Conds, a1Types, condA1AvgPath } =
+    const { a1Buffs, a1Conds, a1GrandAccordDisp, a1Types, condA1AvgPath } =
       characterFormulas.Qingping
     const at = (
       avg: string,
@@ -90,7 +117,12 @@ describe('7.4 beta formulas', () => {
       asc: constant(6),
       constellation: constant(opts.constellation ?? 0),
       tally: opts.accord
-        ? { radiantYang: constant(1), profoundYin: constant(1) }
+        ? {
+            enlightened: constant(2),
+            radiantYang: constant(1),
+            profoundYin: constant(1),
+            grandAccord: constant(1),
+          }
         : {},
       conditional: {
         Qingping: {
@@ -104,14 +136,18 @@ describe('7.4 beta formulas', () => {
     })
     for (const type of a1Types)
       expect(value(a1Buffs[type], at('5', { manual: '4' }))).toBeCloseTo(
-        (5 / 3) * 0.04
+        (5 / 3) * 0.05
       )
     // (no Accord: 15 stones caps at 4 stacks each)
-    expect(value(a1Buffs.all_dmg_, at('15'))).toBeCloseTo(0.16)
+    expect(value(a1Buffs.all_dmg_, at('15'))).toBeCloseTo(0.2)
     // (with Accord: 18 stones reaches 6 stacks each, 150% at C6)
     expect(
       value(a1Buffs.critRate_, at('18', { accord: true, constellation: 6 }))
-    ).toBeCloseTo(0.36)
+    ).toBeCloseTo(0.45)
+    // (Grand Accord: the other Enlightened members get 60% of it)
+    expect(
+      value(a1GrandAccordDisp.critRate_, at('18', { accord: true }))
+    ).toBeCloseTo(0.6 * 0.3)
   })
 
   it('Empyrean Sojourn 4pc: 30% All Elemental DMG from the wearer whose bonus counts', () => {

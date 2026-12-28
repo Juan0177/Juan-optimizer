@@ -46,6 +46,13 @@ const marked = (weapon: WeaponKey) => ({
 const isDamageHit = (h: SimHit) =>
   !h.path[0].startsWith('_') && h.path[0] !== 'reaction'
 
+/** A shield that a wielder from Liyue creates (its kit's shield markers) */
+const liyueShield: TriggerRule = {
+  match: (h, key) =>
+    h.path[1] === 'shield' && getCharStat(key).region === 'liyue',
+  of: '_marker',
+}
+
 /** Stellar Glimmer reactions or DMG */
 const isStellarGlimmer = (h: SimHit) =>
   (h.path[0] === '_reaction' &&
@@ -145,6 +152,7 @@ const ROTATION_TRIGGERS: Partial<Record<WeaponKey, TriggerRule>> = {
   LumidouceElegy: { ...marked('LumidouceElegy'), cooldown: 0 },
   AmenomaKageuchi: { ...marked('AmenomaKageuchi'), cooldown: 0 },
   AdeptalMelody: { ...marked('AdeptalMelody'), cooldown: 0 },
+  GeoContract: liyueShield,
 }
 
 const triggersOfType = new Map<WeaponTypeKey, [WeaponKey, TriggerRule][]>()

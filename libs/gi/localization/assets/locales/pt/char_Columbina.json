@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "Sob o efeito <strong>Brilho Branco</strong>",
+  "c2lunarchargedCond": "<strong>Interferência Kuuvahki</strong> acionada por Carga Lunar",
+  "c2lunarbloomCond": "<strong>Interferência Kuuvahki</strong> acionada por Florescimento Lunar",
+  "c2lunarcrystallizeCond": "<strong>Interferência Kuuvahki</strong> acionada por Cristalização Lunar",
+  "c4Cond": "Buff de Interferência Kuuvahki ativo",
+  "c6lunarchargedCond": "Depois que um membro da equipe desencadeia uma reação de <lunarcharged>Carga Lunar</lunarcharged> dentro do <strong>Domínio Lunar</strong>",
+  "c6lunarbloomCond": "Depois que um membro da equipe desencadeia uma reação de <lunarbloom>Florescimento Lunar</lunarbloom> dentro do <strong>Domínio Lunar</strong>",
+  "c6lunarcrystallizeCond": "Depois que um membro da equipe desencadeia uma reação de <lunarcrystallize>Cristalização Lunar</lunarcrystallize> dentro do <strong>Domínio Lunar</strong>"
+}

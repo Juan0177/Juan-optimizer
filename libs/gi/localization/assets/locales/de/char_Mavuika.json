@@ -1,0 +1,12 @@
+{
+  "flameNormal_dmgInc": "SCH-Erh. Standardangriff (Flammenreiter)",
+  "flameCharged_dmgInc": "SCH-Erh. heftiger Schlag (Flammenreiter)",
+  "flameBurst_dmgInc": "SCH-Erh. heftiger Schlag (Flammenreiter)",
+  "burstCond": "Verbrauchter Kampfgeist",
+  "a4Cond": "Zeit seit der Spezialfähigkeit",
+  "c1Cond": "Nach dem Erhalten von Kampfgeist",
+  "c2RingCond": "In der Form „Ring des Sengenden Glanzes“",
+  "c2FlameCond": "In der Form „Flammenreiter“",
+  "flamestriderDmg": "Flammenreiter-SCH",
+  "c2Exception": "Die VTD-Senkung des Gegners gilt erst ab C6 für Treffer von Flammenreiter und Burst"
+}

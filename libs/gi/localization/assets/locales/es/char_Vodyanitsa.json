@@ -1,0 +1,14 @@
+{
+  "skillSongCond": "En estado de <strong>canción de otrora</strong>",
+  "a1Cond": "Tras generar o detonar un vórtice errante",
+  "a4LeadVocalCond": "Consume una carga de <strong>vocalista principal</strong>",
+  "a4ChorusCond": "Consume una carga de <strong>coro</strong>",
+  "c1Cond": "Tras activar el efecto de curación de <strong>canción de otrora</strong>",
+  "c2Cond": "En estado de voces en blanco y negro",
+  "c2VoiceCond": "Tras golpear a un enemigo con el <strong>cuerno del llamado primaveral</strong>",
+  "c2VortexCond": "Tras golpear a un enemigo con el <strong>cuerno del llamado primaveral</strong> y con un vórtice errante presente o que explotó hace poco",
+  "c4HealMult_": "Mult. de curación de canción de otrora",
+  "c4AboveCond_one": "Vida igual o superior al 40% ({{count}} carga)",
+  "c4AboveCond_other": "Vida igual o superior al 40% ({{count}} cargas)",
+  "c4AboveCond_many": "Vida igual o superior al 40% ({{count}} cargas)"
+}

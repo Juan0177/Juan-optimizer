@@ -1,0 +1,20 @@
+{
+  "rebukeDmg": "惩戒·凌跃拳伤害",
+  "a4Cond": "检偿之敕",
+  "icicleDmg": "冰锥伤害",
+  "rebuke_critRate_": "惩戒·凌跃拳暴击率",
+  "rebuke_critDMG_": "惩戒·凌跃拳暴击伤害",
+  "rebuke_dmg_": "惩戒·凌跃拳伤害加成",
+  "hit3AddlMult": "寒烈的惩裁斥逐拳三段额外伤害倍率",
+  "hit5AddlMult": "寒烈的惩裁斥逐拳五段额外伤害倍率",
+  "lusterDmg": "天辉·凌跃拳伤害",
+  "lusterAddlMult": "天辉·凌跃拳额外伤害倍率",
+  "5Hit_stellarconduct_dmg_": "寒烈的惩裁斥逐拳五段星超导伤害加成",
+  "luster_stellarconduct_dmg_": "天辉·凌跃拳星超导伤害加成",
+  "chillingRepellingLuster_critRate_": "寒烈的惩裁斥逐拳与天辉·凌跃拳暴击率",
+  "chillingRepellingLuster_critDMG_": "寒烈的惩裁斥逐拳与天辉·凌跃拳暴击伤害",
+  "normalAddlMult": "普通攻击额外伤害倍率",
+  "chargedAddlMult": "重击额外伤害倍率",
+  "c1LusterCond": "天辉·凌跃拳命中敌人后",
+  "c15HitCond": "寒烈的惩裁斥逐拳五段命中敌人后"
+}

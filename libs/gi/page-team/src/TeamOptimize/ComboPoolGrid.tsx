@@ -1,4 +1,7 @@
-import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
+import {
+  InfoTooltipInline,
+  useAutocompleteTexts,
+} from '@genshin-optimizer/common/ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
@@ -193,6 +196,7 @@ export function ComboPoolGrid({
   disabled: boolean
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
+  const autocompleteTexts = useAutocompleteTexts()
   const { gender } = useDBMeta()
   const database = useDatabase()
   const [isPicking, setIsPicking] = useState(false)
@@ -284,6 +288,7 @@ export function ComboPoolGrid({
         <Box sx={{ mt: 1.25, display: 'grid', gap: 1 }}>
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
             <Autocomplete
+              {...autocompleteTexts}
               size="small"
               disabled={disabled}
               options={options}

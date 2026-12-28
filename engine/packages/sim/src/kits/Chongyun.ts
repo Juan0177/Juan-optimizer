@@ -159,11 +159,7 @@ export const kit = defineKit({
   characterKey: 'Chongyun',
   element: 'cryo',
   source: `${GCSIM}/chongyun`,
-  simOnlyBuffs: rotationBuffsOf(
-    'Chongyun',
-    {},
-    { fieldActive: 0, c6AfterCast: 6 }
-  ),
+  simOnlyBuffs: rotationBuffsOf('Chongyun', {}, { c6AfterCast: 6 }),
   init: (): ChongyunState => ({
     fieldStart: -1e9,
     fieldEnd: -1e9,
@@ -339,8 +335,6 @@ export const kit = defineKit({
           if (s.src !== src) return
           s.fieldStart = at.now
           s.fieldEnd = at.now + 600
-          if (accord(at))
-            at.buff('Chongyun', ['Chongyun', 'fieldActive'], 'on', 0, 600)
         })
         c6Cast(ctx)
         for (let delay = 36; delay <= 636; delay += 60)

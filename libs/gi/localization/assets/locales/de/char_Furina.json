@@ -1,3 +1,12 @@
 {
-  "fanfarePoints": "Pomp"
+  "fanfarePoints": "Pomp",
+  "memberMult_": "Mult. der Salonmitglieder",
+  "numOffer": "Zahl der Figuren, die LP gegeben haben",
+  "c1Inc": "Erhöhung des max. Pomps",
+  "c1Bonus": "Pomp beim Einsatz",
+  "a4MemberDmg": "SCH-Bonus der Salonmitglieder",
+  "a4HealInterval": "Heilungsintervall der Sängerin der Ströme",
+  "c2Points": "Pomp über der Obergrenze",
+  "c6Healing": "Fortlaufende Heilung (Ousia)",
+  "c6Pneuma": "Mit Pneuma-Ausrichtung"
 }

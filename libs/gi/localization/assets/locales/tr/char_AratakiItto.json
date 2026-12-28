@@ -1,0 +1,15 @@
+{
+  "a1": {
+    "name": "Art arda Arataki Kesagiri kullanımı"
+  },
+  "a4": {
+    "dmgInc": "Arataki Kesagiri Hasarı artışı"
+  },
+  "c1": {
+    "initialGain": "Kazanılan Doğaüstü Güç kademesi",
+    "timedGain": "1 sn sonra, 1.5 sn boyunca her 0.5 sn’de kazanılan Doğaüstü Güç kademesi"
+  },
+  "c4": {
+    "name": "Kızgın Oni Kralı durumu bittikten sonra"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "burstForm": "Trạng thái <strong>Chuyển Hóa Tinh Chất</strong>",
+  "whiteForm": "<strong>Xác Nhận Hóa Trắng</strong>",
+  "darkForm": "<strong>Phủ Nhận Độ Đen</strong>",
+  "a1Dendro": "Sau khi nhân vật trong đội kích hoạt phản ứng <pyro>Thiêu Đốt</pyro>, hoặc gây <pyro>Sát Thương Nguyên Tố Hỏa</pyro> hay <dendro>Sát Thương Nguyên Tố Thảo</dendro> cho kẻ địch đang chịu <pyro>Thiêu Đốt</pyro>",
+  "a1Anemo": "Sau khi nhân vật trong đội kích hoạt phản ứng <pyro>Khuếch Tán Hỏa</pyro>",
+  "a1Geo": "Sau khi nhân vật trong đội kích hoạt phản ứng <pyro>Kết Tinh Hỏa</pyro>",
+  "burstPeriodic_mult_": "Hệ số sát thương định kỳ của Nộ",
+  "a4Cond": "Tiêu hao một tầng Hiện Tượng Khởi Nguồn",
+  "c1Cond": "Tiêu hao một tầng <strong>Vòng Tròn Khai Sáng</strong>",
+  "burst_defIgn_": "Nộ bỏ qua Phòng Ngự",
+  "dark_burst_defIgn_": "Nộ Phủ Nhận Độ Đen bỏ qua Phòng Ngự"
+}

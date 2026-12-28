@@ -1,8 +1,8 @@
 {
-  "starDmgInc": "Shooting Star DMG Increase",
-  "c1ShieldBonusKey_": "Fortress of Fantasy Bonus",
-  "c4CondKey": "Under the Dawn Star effect",
-  "starDmg_": "Shooting Star DMG Bonus",
-  "slugDmg_": "Starlight Slug DMG Bonus",
-  "starInterval_": "Night Star Creation Interval"
+  "starDmgInc": "飛星傷害提升",
+  "c1ShieldBonusKey_": "寐領圍垣加成",
+  "c4CondKey": "處於啟明效果下",
+  "starDmg_": "飛星傷害加成",
+  "slugDmg_": "星光彈傷害加成",
+  "starInterval_": "晚星產生間隔"
 }

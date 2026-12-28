@@ -62,7 +62,9 @@ export interface SmallTeamOptions {
   spare?: number
   /** Weapons nobody holds */
   weapons?: readonly WeaponKey[]
-  settings?: Partial<TeamOpt>
+  settings?:
+    | Partial<TeamOpt>
+    | ((database: ArtCharDatabase) => Partial<TeamOpt>)
   configs?: Partial<Record<CharacterKey, Partial<OptConfig>>>
   text?: string
 }
@@ -138,7 +140,7 @@ export function smallTeam(
     levelLow: 0,
     useOtherChars: true,
     optimizeWeapons: weapons.length > 0,
-    ...settings,
+    ...(typeof settings === 'function' ? settings(database) : settings),
   }
   const played = teamOptRotationForRun(database, {
     teamId,

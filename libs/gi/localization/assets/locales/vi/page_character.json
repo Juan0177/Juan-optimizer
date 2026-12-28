@@ -3,96 +3,266 @@
   "tabs": {
     "overview": "Tổng quan",
     "talent": "Thiên Phú",
-    "optimize": "Tối Ưu",
+    "optimize": "Tối ưu",
     "theorycraft": "Theorycraft",
-    "upopt": "Trình Nâng Cấp TDV"
+    "upopt": "Cải thiện"
   },
   "formulas": "Công thức",
-  "calculations": "Tính toán",
+  "allFormulas": "Mọi công thức",
+  "calculations": "Phép tính",
   "selectCharacter": "Chọn nhân vật",
-  "removeCharacter": "Chắc chắn xóa {{value}} chứ? Việc này cũng sẽ xóa tất cả dữ liệu như trang bị và tối ưu đa mục tiêu, cũng như xóa nhân vật này khỏi các đội hình liên quan.",
+  "removeCharacter": "Bạn có chắc muốn xóa {{value}}? Việc này cũng xóa mọi dữ liệu như loadout và tối ưu đa mục tiêu, và bỏ nhân vật này khỏi mọi đội đang có nhân vật đó.",
   "delete": "Xóa nhân vật",
   "teammates": "Đồng đội",
+  "showingNum_other": "Đang hiện <1>{{count}}</1>/{{value}} nhân vật",
   "hitmode": {
-    "hit": "ST Không Bạo",
-    "avgHit": "ST T.Bình",
-    "critHit": "ST Đòn Bạo",
-    "global": "Tuân theo quy tắc chung"
+    "hit": "ST không bạo",
+    "avgHit": "ST trung bình",
+    "critHit": "ST bạo kích",
+    "global": "Theo thiết lập chung"
   },
+  "noReaction": "Không phản ứng",
   "tabEquip": {
     "swapWeapon": "Đổi vũ khí",
-    "swapArt": "Đổi thánh di vật",
+    "swapArt": "Đổi Thánh Di Vật",
     "compare": "So sánh với build hiện tại",
-    "unequipArts": "Gỡ toàn bộ thánh di vật"
+    "unequipArts": "Gỡ mọi Thánh Di Vật",
+    "change": "Đổi"
   },
   "characterName": "Tên nhân vật",
+  "picker": {
+    "search": "Tìm theo tên, quốc gia, nguyên tố hoặc vũ khí",
+    "shortSearch": "Tên, nguyên tố hoặc vũ khí",
+    "clearSearch": "Xóa tìm kiếm",
+    "element": "Nguyên tố",
+    "nation": "Quốc gia",
+    "allNations": "Mọi quốc gia",
+    "release": "Phiên bản ra mắt",
+    "newest": "Mới nhất trước",
+    "oldest": "Cũ nhất trước",
+    "nations": {
+      "mondstadt": "Mondstadt",
+      "liyue": "Liyue",
+      "inazuma": "Inazuma",
+      "sumeru": "Sumeru",
+      "fontaine": "Fontaine",
+      "natlan": "Natlan",
+      "snezhnaya": "Snezhnaya",
+      "khaenriah": "Khaenri'ah",
+      "nodKrai": "Nod-Krai",
+      "other": "Khác"
+    },
+    "favorite": "Yêu thích {{name}}",
+    "favorites": "Yêu thích",
+    "rarity": "{{count}} sao",
+    "clear": "Xóa bộ lọc",
+    "added": "Đã thêm",
+    "noResults": "Không tìm thấy nhân vật",
+    "reset": "Xóa tìm kiếm và bộ lọc",
+    "selectTeam": "Chọn nhân vật",
+    "pickTeam": "Chọn đội",
+    "count_other": "{{count}} nhân vật"
+  },
   "teammate": "Đồng đội {{count}}",
-  "noReaction": "Không phản ứng",
   "multiTarget": {
-    "title": "Cấu hình tối ưu đa mục tiêu",
+    "title": "Thiết lập tối ưu đa mục tiêu",
+    "info1": "Lưu ý: Có thể tìm các mục tiêu tối ưu do cộng đồng tạo trong <1>hướng dẫn tối ưu đa mục tiêu của KQM</1>; tuy nhiên, không thể đảm bảo các thiết lập đó là đúng.",
+    "info2": "Người dùng tự chịu trách nhiệm đảm bảo thiết lập phản ánh đúng trường hợp của mình.",
     "addNewTarget": "Thêm mục tiêu",
-    "addNewMTarget": "Tạo mục tối ưu đa mục tiêu",
-    "info1": "Ghi chú: Bạn có thể tìm mục tiêu tối ưu đa mục tiêu được tạo bởi cộng đồng ở trang <1>hướng dẫn về tối ưu đa mục tiêu của KQM</1>, tuy nhiên tính hiệu lực của những cấu hình đó sẽ không thể được đảm bảo.",
-    "info2": "Người dùng có trách nhiệm đảm bảo rằng các thiết lập đã phản ánh chính xác cách sử dụng của bản thân.",
+    "addNewMTarget": "Tạo tối ưu đa mục tiêu",
     "description": "Mô tả",
-    "duplicate": "Trùng lặp",
-    "target_other": "<0>{{count}}</0> Mục Tiêu",
+    "duplicate": "Nhân bản",
+    "target_other": "<0>{{count}}</0> mục tiêu",
     "jsonDescWarning": "Có vẻ bạn đang muốn nhập vào cấu hình tối ưu đa mục tiêu. Vào nhầm chỗ rồi! Hãy quay lại một đề mục và nhấn vào <strong>Import Multi-Opt</strong>."
   },
   "addStats": {
-    "title": "Thuộc tính thêm",
-    "info": "Bạn có thể dùng mục này để thêm buff/hiệu ứng xấu mà Stellar Optimizer không hỗ trợ như buff món ăn, chúc phúc La Hoàn, Siêu Dẫn, v.v.. Xem <1>wiki Genshin Impact</1> để biết thông số cụ thể.",
-    "label": "Thuộc tính thêm mới"
+    "title": "Chỉ số thêm",
+    "info": "Bạn có thể dùng các ô này để thêm buff/hiệu ứng bất lợi mà Stellar Optimizer không hỗ trợ trực tiếp, như buff món ăn, thẻ La Hoàn hoặc Siêu Dẫn. Hãy xem <1>Genshin Impact Wiki</1> để biết giá trị cụ thể.",
+    "label": "Chỉ số thêm mới",
+    "main": "Chỉ số chính",
+    "other": "Chỉ số khác",
+    "misc": "Chỉ số linh tinh",
+    "special": "<0>Đặc biệt:</0>"
   },
   "tabTheorycraft": {
-    "maxTotalRolls": "Build hiện tại chỉ có thể có tối đa <strong>{{value}}</strong> lần nhảy.",
-    "maxRolls": "Dòng phụ này có thể được nhảy tối đa 30 lần.",
-    "maxRollsMain": "Do có ít nhất một dòng chính trùng thuộc tính, dòng này có thể được nhảy tối đa {{value}} lần.",
-    "distribute": "Phân Phối",
+    "distribute": "Phân bổ",
     "compareToggle": {
-      "equipped": "So sánh với hiện tại",
+      "equipped": "So với đang trang bị",
       "tc": "Hiện chỉ số TC"
     },
-    "resetDialog": {
-      "title": "Thiết lập lại cấu hình build TC?",
-      "content": "Việc này sẽ xóa cấu hình build TC hiện tại mà bạn đang có."
-    },
     "copyDialog": {
+      "title": "Sao chép dữ liệu từ Thánh Di Vật và vũ khí đang trang bị?",
       "copyBtn": "Sao chép từ đã trang bị",
-      "title": "Sao chép dữ liệu từ thánh di vật và vũ khí đã trang bị?",
       "content": "Việc này sẽ xóa cấu hình build TC hiện tại mà bạn đang có, kèm theo dữ liệu từ build đã trang bị."
     },
     "kqmsDialog": {
-      "kqmsBtn": "Dùng của KQM",
-      "title": "Dùng của KQM?",
+      "kqmsBtn": "Dùng KQMS",
+      "title": "Dùng KQMS?",
       "content": "Việc này sẽ thay thế <strong>thiết lập dòng phụ</strong>của bạn với thiết lập tuân theo <5>quy chuẩn của KQM</5>"
     },
     "gcsimDialog": {
-      "title": "Xuất ra gcsim",
-      "content": "Sao chép đoạn code phía dưới để nhập build này vào <2>gcsim</2>.",
-      "copied": "Đã sao chép cấu hình gcsim vào bộ nhớ tạm."
+      "title": "Xuất gcsim",
+      "content": "Nhập build này vào <2>gcsim</2> bằng cách sao chép đoạn mã bên dưới.",
+      "copied": "Đã sao chép config gcsim vào bộ nhớ tạm.",
+      "copiedShort": "Đã sao chép",
+      "copy": "Sao chép"
     },
     "all": {
-      "rolls": "Set hết lần nhảy",
-      "max": "Set hết tối đa"
+      "rolls": "Mọi roll",
+      "max": "Tối đa hết"
     },
     "substat": {
       "max": "Tối đa"
     },
-    "feasibilityAlert": "Lượt phân phối substat này yêu cầu tối thiểu <strong>{{minSubLines}}</strong> lần nhảy chỉ số phụ. Cần phải chỉ định <strong>{{minOtherRolls}}</strong> lần nhảy cho các dòng phụ khác để hướng đi này khả thi.",
-    "optAlert": {
-      "scalesWith": "Mục tiêu Tối Ưu và yêu cầu tối thiểu đã chọn sẽ phụ thuộc vào: ",
-      "distribute": ". Thuật toán sẽ chỉ phân phối chỉ số cho các dòng phụ được nêu.",
-      "feasibilty": "Có thể sẽ có một số lần nhảy chỉ số thừa ra được phân phối cho các thuộc tính không phụ thuộc để hướng đi này khả thi."
+    "substatType": {
+      "min": "Roll dòng phụ tối thiểu",
+      "max": "Roll dòng phụ tối đa",
+      "mid": "Roll dòng phụ trung vị"
     },
-    "noDistributionAlert": "Không có cách phân bổ nào thỏa bộ lọc chỉ số: giữ nguyên chỉ số phụ",
-    "noDistributionTip": "Hạ bộ lọc chỉ số, hoặc phân bổ thêm lượt"
+    "maxTotalRolls": "Build hiện tại chỉ có thể có tối đa <strong>{{value}}</strong> roll.",
+    "maxRolls": "Dòng phụ này có thể có tối đa 30 roll.",
+    "maxRollsMain": "Vì có ít nhất một dòng chính cùng chỉ số, dòng phụ này có thể có tối đa {{value}} roll.",
+    "feasibilityAlert": "Cách phân bổ dòng phụ hiện tại cần ít nhất <strong>{{minSubLines}}</strong> dòng phụ. Cần đặt <strong>{{minOtherRolls}}</strong> roll vào các dòng phụ khác để cách này khả thi.",
+    "noDistributionAlert": "Không cách phân bổ nào đạt bộ lọc chỉ số: giữ nguyên dòng phụ",
+    "noDistributionTip": "Hạ bộ lọc chỉ số, hoặc phân bổ thêm roll",
+    "optAlert": {
+      "feasibilty": "Có thể còn dòng phụ dư, nên được phân bổ vào những chỉ số không ảnh hưởng để cách này khả thi.",
+      "scalesWith": "Mục tiêu Tối Ưu và yêu cầu tối thiểu đã chọn sẽ phụ thuộc vào: ",
+      "distribute": ". Thuật toán sẽ chỉ phân phối chỉ số cho các dòng phụ được nêu."
+    },
+    "whatIf": "Bản sao thử nghiệm của một build: thay đổi tùy ý, không gì bị trang bị.",
+    "back": "Quay lại {{name}}",
+    "equipped": "Đang trang bị",
+    "distTitle": "Phân bổ roll tốt nhất",
+    "distInfo": "Tìm cách tốt nhất để dùng các roll dòng phụ thêm trên build này cho mục tiêu tối ưu, trong phạm vi ràng buộc và số roll mỗi dòng phụ nhận được, rồi cộng chúng vào các dòng phụ.",
+    "distRolls": "roll thêm",
+    "cancel": "Hủy",
+    "distUsed": "Đã dùng khoảng {{used}}/{{max}} roll mà các Thánh Di Vật này chứa được",
+    "fineTune": "Thanh trượt & giới hạn",
+    "fineTuneHint": "Thanh trượt, hàng mọi dòng phụ và giới hạn roll của từng dòng phụ (mức \"Phân bổ roll tốt nhất\" được cộng thêm)",
+    "columnTotal": "Tổng",
+    "columnRolls": "Roll",
+    "directStatsWhatIf": "Tổng chỉ số nhập tay hoặc đọc từ Enka: không gì bị trang bị.",
+    "distributed_other": "Đã phân bổ {{count}} roll",
+    "kqmsDone": "Đã đặt dòng phụ theo chuẩn KQM",
+    "kqmsLeft_other": "Mỗi dòng 2 roll. Phân bổ sẽ đặt {{count}} roll còn lại.",
+    "oneRoll": "Một roll: {{value}}.",
+    "rollsGoTo": "Roll vào",
+    "rollsHeld": "Các Thánh Di Vật này chứa tối đa {{value}} roll",
+    "rollsOf": "Roll {{stat}}",
+    "rollsUsed": "{{rolls}} roll · RV {{rv}}%",
+    "substats": "Dòng phụ",
+    "substatsInfo": "Tổng dòng phụ của năm Thánh Di Vật. Nhập một tổng, hoặc thêm bớt roll.",
+    "tried": "Đã thử {{tried}} cách phân bổ trong {{seconds}} s",
+    "trying": "Đang thử các cách phân bổ…",
+    "resetDialog": {
+      "title": "Thiết lập lại cấu hình build TC?",
+      "content": "Việc này sẽ xóa cấu hình build TC hiện tại mà bạn đang có."
+    }
   },
   "tabTeambuff": {
-    "team_reso": "Cộng Hưởng Đội",
+    "team_reso": "Cộng hưởng của đội",
     "resonance_tip": "Đội phải đủ 4 nhân vật để Cộng Hưởng Nguyên Tố có hiệu lực."
   },
-  "showingNum_other": "Đang hiện <1>{{count}}</1> trên tổng số {{value}} Nhân Vật",
+  "charContentModal": {
+    "allTeams_other": "Hiện tất cả {{count}} đội",
+    "buildNoTeams": "Không đội nào dùng",
+    "buildTeams_other": "{{count}} đội đang dùng",
+    "builds": "Build đã lưu",
+    "duplicate": "Nhân bản",
+    "equipBuild": "Trang bị build này",
+    "loadoutDelete": "Xóa loadout này?",
+    "loadoutDeleteTeams_other": "{{count}} đội đang dùng nó ({{names}}): nhân vật sẽ rời các đội đó.",
+    "loadoutDeleted": "Đã xóa loadout",
+    "loadoutTeam": "Đội mới với nó",
+    "loadouts": "Loadout",
+    "newTeam": "Đội mới",
+    "noTeams": "Chưa ở đội nào. Một đội chơi rotation của nó và tìm build tốt nhất cho rotation đó.",
+    "rename": "Đổi tên",
+    "teams": "Đội"
+  },
+  "empty": {
+    "title": "Chưa có nhân vật",
+    "description": "Nhập họ từ Tủ Trưng Bày Nhân Vật trong game bằng UID của bạn, hoặc tự thêm rồi đặt cấp, thiên phú, Cung Mệnh và trang bị. Nhân vật thêm ở đây dùng được trong mọi đội.",
+    "add": "Tự thêm",
+    "noMatches": "Không có nhân vật phù hợp"
+  },
+  "multiSelect": {
+    "remove": "Bỏ {{name}} khỏi vị trí {{slot}}",
+    "first": "Vị trí 1 bắt đầu trên sân.",
+    "full": "Bỏ một lựa chọn để thay người khác.",
+    "count_other": "Đã chọn {{count}}/4 nhân vật",
+    "done": "Xong"
+  },
+  "header": {
+    "add": "Thêm nhân vật"
+  },
+  "constellations": {
+    "title": "Cung Mệnh",
+    "level": "C{{level}}/{{max}}",
+    "setLevel": "Bậc Cung Mệnh",
+    "active": "Đang bật",
+    "locked": "Chưa mở",
+    "tc": "Theorycraft"
+  },
+  "card": {
+    "favorite": "Thêm vào yêu thích",
+    "level": "Lv.",
+    "noArtifacts": "Không có Thánh Di Vật",
+    "noSet": "Không có hiệu quả bộ",
+    "unfavorite": "Bỏ khỏi yêu thích"
+  },
+  "customTargets": {
+    "about": "Nhiều đòn, mỗi đòn có trọng số riêng, được tối ưu như một con số. Với sát thương của cả rotation, hãy lấy rotation của đội làm mục tiêu.",
+    "addHit": "Thêm một đòn",
+    "bonusFor": "Chỉ số thêm chỉ cho đòn này",
+    "bonusStats_other": "{{count}} chỉ số thêm",
+    "changeHit": "Đổi đòn",
+    "copied": "Đã sao chép",
+    "copy": "Sao chép dạng văn bản, để chia sẻ hoặc nhập",
+    "copyName": "{{name}} (bản sao)",
+    "delete": "Xóa",
+    "deleted": "Đã xóa \"{{name}}\"",
+    "dmg": "ST",
+    "edit": "Sửa mục tiêu",
+    "gone": "Không phải đòn của nhân vật này",
+    "hitRemoved": "Đã bỏ đòn",
+    "hitsTitle": "Đòn",
+    "hits_other": "{{count}} đòn",
+    "import": "Nhập",
+    "infusion": "Đính kèm nguyên tố",
+    "moveDown": "Chuyển xuống",
+    "moveUp": "Chuyển lên",
+    "name": "Tên",
+    "new": "Mục tiêu mới",
+    "noHits": "Chưa có đòn nào",
+    "notCopied": "Không sao chép được vào bộ nhớ tạm",
+    "note": "Ghi chú",
+    "pastedHere": "Đây có vẻ là văn bản của một mục tiêu: hãy đóng cái này rồi dùng Nhập.",
+    "reaction": "Phản ứng",
+    "removeHit": "Bỏ đòn này",
+    "times": "Số lần",
+    "total": "Tổng"
+  },
+  "deleteAsk": {
+    "detail_other": "Rời {{count}} đội đang tham gia, cùng các loadout. Vũ khí và Thánh Di Vật vẫn ở trong túi của bạn.",
+    "done": "Đã xóa {{name}}",
+    "title": "Xóa {{name}}?"
+  },
+  "gearTitle": "Trang bị",
+  "statsTitle": "Chỉ số",
+  "talents": {
+    "title": "Thiên Phú"
+  },
+  "toolbar": {
+    "search": "Tìm nhân vật"
+  },
+  "unequipArtifacts": "Gỡ Thánh Di Vật",
+  "unequipArtifactsDone_other": "Đã gỡ {{count}} Thánh Di Vật",
+  "unequipArtifactsTip": "Chuyển mọi Thánh Di Vật nhân vật này đang mang về túi, như khi trang bị cho đội khác. Vũ khí được giữ lại: nhân vật luôn phải cầm một cái.",
+  "bonusStats": {
+    "info": "Dành cho buff dữ liệu game không có, như món ăn hoặc chúc phúc La Hoàn: giá trị của chúng có trên <2>Genshin Impact Wiki</2>. Chúng được tính ở các trang của nhân vật này và ở Tối ưu đội."
+  },
   "noLoadout": "Có vẻ bạn vẫn chưa thêm bất kỳ bộ trang bị/Đội nào có nhân vật này. Bạn cần phải tạo một bộ trang bị+đội với nhân vật này để có thể <strong>tạo build</strong>, <strong>theorycraft</strong> hay <strong>tối ưu</strong>",
   "teammateUsing": {
     "weapon": "Đồng đội <strong><1></1></strong> đang dùng vũ khí này.",

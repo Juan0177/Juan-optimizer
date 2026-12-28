@@ -1,18 +1,18 @@
 {
   "skill": {
-    "eye": "Con Mắt Lôi Phạt đang có hiệu lực",
-    "partyCost": "Năng Lượng Tiêu Hao"
+    "eye": "Đang mang Con Mắt Lôi Phạt",
+    "partyCost": "Tiêu hao Năng Lượng"
   },
   "burst": {
-    "resolves": "Ý Lực",
-    "resolveInitial_": "<electro>Lượng tăng bội số sát thương của Lưỡi Đao Vô Tưởng</electro>",
-    "resolveInfused_": "<electro>Lượng tăng bội số sát thương của Mộng Tưởng Nhất Tâm</electro>",
+    "active": "Trong trạng thái <strong>Mộng Tưởng Nhất Tâm</strong>",
     "burstDmg": "Sát thương Lưỡi Đao Vô Tưởng",
-    "active": "Trong trạng thái <strong>Mộng Tưởng Nhất Tâm</strong>"
+    "resolves": "Số tầng Ý Lực",
+    "resolveInitial_": "<electro>Hệ số tăng sát thương của Lưỡi Đao Vô Tưởng</electro>",
+    "resolveInfused_": "<electro>Hệ số tăng sát thương của Mộng Tưởng Nhất Tâm</electro>"
   },
   "a4": {
-    "enerRest": "Năng lượng nguyên tố hồi phục bởi <strong>Mộng Tưởng Nhất Tâm</strong>",
-    "eleDMG": "Sát thương nguyên tố lôi tăng thêm"
+    "enerRest": "Năng Lượng hồi thêm từ <strong>Mộng Tưởng Nhất Tâm</strong>",
+    "eleDMG": "Tăng sát thương Lôi"
   },
   "c4": {
     "expires": "Sau khi trạng thái <strong>Mộng Tưởng Nhất Tâm</strong> kết thúc"

@@ -1,5 +1,6 @@
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { currentRelease, ENKA_PROXY } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import type { FeedbackCrash, pageView } from './feedbackContext'
 import { feedbackContext } from './feedbackContext'
 import { currentBuild } from './updateCheck'
@@ -72,6 +73,7 @@ export async function sendFeedback(
     })
     if (response.status === 429) return { status: 'limited' }
     if (!response.ok) return { status: 'error' }
+    countUse(post.crash ? 'crash-report' : 'feedback-sent')
     const sent = (await response.json().catch(() => ({}))) as {
       issue?: string
     }

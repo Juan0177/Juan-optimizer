@@ -1,0 +1,10 @@
+{
+  "sourceCond": "Poin Nightsoul mencapai maksimum",
+  "sourceActive": "Source Sample aktif",
+  "geoSourceActive": "Source Sample <geo>Geo</geo> aktif",
+  "c4Cond": "Dalam efek Blooming Blessing",
+  "c6Cond": "Dalam status Imperishable Night's Blessing",
+  "ns_dmg": "DMG Plunging Blade Roller",
+  "ns_low": "DMG Plunging Attack Rendah Blade Roller",
+  "ns_high": "DMG Plunging Attack Tinggi Blade Roller"
+}

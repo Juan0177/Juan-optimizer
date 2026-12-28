@@ -1,6 +1,12 @@
 {
-  "a1CondName": "爆裂花火",
-  "a1CondName2": "次の重撃はスタミナ消費しません",
-  "c2CondName": "敵に <strong>ボンボン爆弾</strong>のブービートラップがヒット",
-  "c6CondName": "ドッカン花火状態"
+  "boomDmg": "ポンポン轟撃ダメージ",
+  "boomStam": "ポンポン轟撃のスタミナ消費",
+  "boom_dmg_": "ポンポン轟撃のダメージボーナス",
+  "boom_mult_": "ポンポン轟撃の倍率",
+  "lockedCond": "所持しているドッカン勲章",
+  "c1Cond": "火花を召喚した後",
+  "c2CondName": "敵に<strong>ボンボン爆弾</strong>のブービートラップがヒット",
+  "c6CondName": "ドッカン花火状態",
+  "a1CondName": "爆裂花火を所持",
+  "a1CondName2": "次の重撃はスタミナを消費しません"
 }

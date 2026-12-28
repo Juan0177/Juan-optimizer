@@ -1,9 +1,10 @@
 {
   "SprawlingGreenery": {
-    "cond2ele": "Setelah memicu reaksi Burn, Catalyze, atau Bloom",
-    "cond3ele": "Setelah memicu reaksi Aggravate, Spread, Hyperbloom, atau Burgeon"
+    "cond2ele": "Setelah memicu reaksi <pyro>Burning</pyro>, <spread>Quicken</spread>, <bloom>Bloom</bloom>, atau <lunarbloom>Lunar-Bloom</lunarbloom>",
+    "cond3ele": "Setelah memicu reaksi <aggravate>Aggravate</aggravate>, <spread>Spread</spread>, <hyperbloom>Hyperbloom</hyperbloom>, atau <burgeon>Burgeon</burgeon>"
   },
   "EnduringRock": {
-    "hitCond": "Setelah mengakibatkan DMG ke musuh ketika dilindungi oleh shield"
+    "baseCond": "Karakter dilindungi perisai atau ada Moondrift dari <lunarcrystallize>Lunar-Crystallize</lunarcrystallize> di sekitar",
+    "hitCond": "Setelah mengakibatkan DMG ke musuh saat dilindungi perisai, atau saat Moondrift dari <lunarcrystallize>Lunar-Crystallize</lunarcrystallize> berada di sekitar"
   }
 }

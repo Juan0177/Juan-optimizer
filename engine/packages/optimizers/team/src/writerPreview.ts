@@ -1,3 +1,5 @@
+import type { PostedError } from '@genshin-optimizer/common/util'
+import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
 import type {
   EnergyReplay,
   Snapshot,
@@ -42,11 +44,13 @@ function dispatch(database: ArtCharDatabase, teamId: string, job: WriterJob) {
     { type: 'module' }
   ))
   return new Promise<WriterReply | undefined>((resolve, reject) => {
-    target.onerror = target.onmessageerror = reject
+    target.onmessageerror = () => reject(new Error('Could not read the play'))
+    target.onerror = (event) =>
+      reject(errorFrom(workerFailure(event, 'Writer worker failed')))
     target.onmessage = ({
       data,
-    }: MessageEvent<WriterReply | { failed: true } | undefined>) => {
-      if (data && 'failed' in data) reject(new Error('Writer worker failed'))
+    }: MessageEvent<WriterReply | { failed: PostedError } | undefined>) => {
+      if (data && 'failed' in data) reject(errorFrom(data.failed))
       else resolve(data)
     }
     target.postMessage({
@@ -78,12 +82,13 @@ function submit(
     active = cancelled
     try {
       return await dispatch(database, teamId, job)
-    } catch {
+    } catch (error) {
       // Workers can be blocked by browser policy or an outdated bundle.
       release()
-      return cancelled()
-        ? undefined
-        : await runWriterJob(database, job, cancelled)
+      if (cancelled()) return undefined
+      const reply = await runWriterJob(database, job, cancelled)
+      console.warn('A rotation is played on the page:', error)
+      return reply
     } finally {
       active = undefined
       idle = setTimeout(release, 15000)
@@ -91,7 +96,7 @@ function submit(
   })
   tail = work.then(
     () => {},
-    () => {}
+    (error) => console.error('A rotation could not be played:', error)
   )
   return work.then((reply) => (cancelled() ? undefined : reply))
 }

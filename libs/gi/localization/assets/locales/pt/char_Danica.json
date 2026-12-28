@@ -1,0 +1,13 @@
+{
+  "anchorCond": "Âncora Trovejante presente",
+  "maidCond": "Forma Servente",
+  "defenseMaid": "Empregada: Proteção Real (depois de Determinação Protetora)",
+  "battleMaid": "Empregada: Faxineira (depois de Determinação Purificadora)",
+  "burstEnhCond": "Supremo lançado em Brilho Reluzente: Supercondutor Estelar (Forma Servente aprimorada)",
+  "hit1ScDmg": "Dano de Supercondutor Estelar do 1° Golpe (Brilho Reluzente)",
+  "hit5ScDmg": "Dano de Supercondutor Estelar do 5° Golpe (Brilho Reluzente)",
+  "a4Cond": "Usos de Determinação Purificadora em Empregada: Faxineira (acúmulos de Vel. de ATQ)",
+  "c2ToastCond": "Acúmulo de \"Eulogia\" consumido por uma reação de Supercondutor Estelar",
+  "c2SelfToastCond": "Acúmulos de \"Eulogia\" que Danica consome no golpe de Supercondutor Estelar dela (Empregada: Faxineira, até 2)",
+  "c2DecreeDmg": "Determinação Purificadora com Comando de Limpeza (não de novo enquanto a Âncora Trovejante durar, 150%)"
+}

@@ -1,3 +1,5 @@
+import type { PostedError } from '@genshin-optimizer/common/util'
+import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
 import {
   TeamOptCancelled,
   TeamOptSettingsError,
@@ -65,13 +67,12 @@ export type KqmWorkerReply =
       /** The Automatic ER worked out for a rotation `tried` (its result is not kept) */
       measured?: KqmMeasuredEnergy
     }
-  | {
+  | ({
       type: 'error'
       id: number
-      message: string
       isCancelled: boolean
       isSettings?: boolean
-    }
+    } & PostedError)
 
 interface Asked {
   resolve: (result: KqmResult | undefined) => void
@@ -122,8 +123,12 @@ class RunWorker {
       this.answer(data)
     this.worker.onerror = (event) => {
       event.preventDefault()
-      const message = event.message || 'The KQM worker failed'
-      this.end(this.ready ? new Error(message) : new WorkerUnavailable(message))
+      this.end(
+        errorFrom(
+          workerFailure(event, 'The KQM worker failed'),
+          this.ready ? Error : WorkerUnavailable
+        )
+      )
     }
     this.worker.onmessageerror = () =>
       this.end(new Error('Could not read what the KQM worker found'))
@@ -188,9 +193,7 @@ class RunWorker {
       this.settle(reply.id)?.reject(
         reply.isCancelled
           ? new TeamOptCancelled()
-          : reply.isSettings
-            ? new TeamOptSettingsError(reply.message)
-            : new Error(reply.message)
+          : errorFrom(reply, reply.isSettings ? TeamOptSettingsError : Error)
       )
     else {
       const { result, number, measured } = reply
@@ -355,8 +358,9 @@ async function inWorker<T>(
   try {
     return await use()
   } catch (error) {
-    if (error instanceof WorkerUnavailable) return otherwise()
-    throw error
+    if (!(error instanceof WorkerUnavailable)) throw error
+    console.warn('KQM runs on the page:', error)
+    return otherwise()
   }
 }
 

@@ -1,6 +1,76 @@
 {
+  "showingNum_other": "Menampilkan <1>{{count}}</1> dari {{value}} Senjata",
   "edit": "Edit Senjata",
   "weaponName": "Nama Senjata",
-  "removeWeapon": "Kamu yakin ingin menghapus {{value}}?",
-  "addWeapon": "Tambah Senjata Baru"
+  "removeWeapon": "Yakin ingin menghapus {{value}}?",
+  "addWeapon": "Tambah Senjata Baru",
+  "cantDeleteLock": "Senjata tidak bisa dihapus karena terkunci",
+  "button": {
+    "deleteWeapons": "Hapus Senjata",
+    "lockWeapons": "Kunci Senjata",
+    "unlockWeapons": "Buka Kunci Senjata"
+  },
+  "buttonHint": "Catatan: tombol merah di atas hanya berlaku untuk <1>senjata yang difilter</1>",
+  "equippedWeapon": "Semua Senjata Terpasang",
+  "weaponInInv": "Semua Senjata yang Tidak Terpasang",
+  "locationsTooltip": "Matikan “Terpasang” untuk memfilter menurut karakter tertentu",
+  "subheadings": {
+    "general": "Umum",
+    "inventory": "Inventaris"
+  },
+  "refinement": "Refinement <1>{{rank}}</1>",
+  "weaponType": {
+    "sword": "Sword",
+    "claymore": "Claymore",
+    "polearm": "Polearm",
+    "bow": "Bow",
+    "catalyst": "Catalyst"
+  },
+  "header": {
+    "add": "Tambah senjata"
+  },
+  "empty": {
+    "title": "Belum ada senjata",
+    "description": "Impor karaktermu beserta senjata yang dipakainya dari Enka, unggah file pemindai atau cadangan di Pengaturan, atau tambahkan senjata secara manual.",
+    "upload": "Unggah file",
+    "add": "Tambah manual",
+    "noMatches": "Tidak ada senjata yang cocok",
+    "noMatchesDesc": "Coba nama lain atau hapus filternya.",
+    "clear": "Hapus filter"
+  },
+  "filters": {
+    "title": "Filter",
+    "active_other": "{{count}} aktif",
+    "groups": {
+      "weapon": "Senjata"
+    },
+    "unequipped": "Tidak terpasang",
+    "equipped": "Terpasang"
+  },
+  "bulk": {
+    "title": "Aksi massal",
+    "hint_other": "Berlaku untuk {{count}} senjata yang cocok dengan filtermu.",
+    "lock": "Kunci",
+    "unlock": "Buka kunci",
+    "levelMax": "Naikkan ke level 90 (1★–2★ ke 70)",
+    "delete": "Hapus senjata yang tidak terkunci dan tidak terpasang",
+    "deleteAction": "Hapus",
+    "deleteDetail": "Semua yang cocok dengan filtermu dihapus, kecuali yang terkunci dan yang terpasang.",
+    "deleteTitle_other": "Hapus {{count}} senjata?",
+    "levelled_other": "{{count}} senjata di level maksimumnya",
+    "locked_other": "{{count}} senjata dikunci",
+    "unlocked_other": "{{count}} senjata dibuka kuncinya"
+  },
+  "delete": "Hapus",
+  "cantDeleteUsed": "Senjata yang sedang dipakai tidak bisa dihapus",
+  "editor": {
+    "changeKey": "Jadikan senjata lain",
+    "refinement": "Refinement"
+  },
+  "picker": {
+    "title": "Pilih senjata"
+  },
+  "toolbar": {
+    "search": "Cari senjata"
+  }
 }

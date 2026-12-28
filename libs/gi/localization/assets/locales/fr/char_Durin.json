@@ -1,0 +1,13 @@
+{
+  "burstForm": "État <strong>Transmutation essentielle</strong>",
+  "whiteForm": "<strong>Confirmation de pureté</strong>",
+  "darkForm": "<strong>Déni de ténèbre</strong>",
+  "a1Dendro": "Après qu’un membre de l’équipe a déclenché une réaction de <pyro>Brûlure</pyro>, ou infligé des <pyro>DGT Pyro</pyro> ou des <dendro>DGT Dendro</dendro> à un ennemi affecté par <pyro>Brûlure</pyro>",
+  "a1Anemo": "Après qu’un membre de l’équipe a déclenché une réaction de <pyro>Dispersion Pyro</pyro>",
+  "a1Geo": "Après qu’un membre de l’équipe a déclenché une réaction de <pyro>Cristallisation Pyro</pyro>",
+  "burstPeriodic_mult_": "Mult. des DGT périodiques du déchaînement",
+  "a4Cond": "Consommation d’un cumul de fusion primordiale",
+  "c1Cond": "Consommation d’un cumul de <strong>cycle d’illumination</strong>",
+  "burst_defIgn_": "DÉF ignorée par le déchaînement élém.",
+  "dark_burst_defIgn_": "DÉF ignorée par le déchaînement élém. (Déni de ténèbre)"
+}

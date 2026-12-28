@@ -1,8 +1,8 @@
 {
   "name": "Chingping",
-  "title": "",
+  "title": "La Rematadora del Tablero",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Vulpes Lignea",
   "auto": {
     "name": "Iniciativa",
     "fields": {
@@ -103,9 +103,9 @@
     "description": {
       "0": "Cuando Chingping coloca una <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>ficha blanca</strong></tooltip>, obtiene al azar una de las siguientes tres bonificaciones, que dura hasta que finalice el <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>tablero de weiqi</strong></tooltip>:",
       "1": [
-        "El daño infligido aumenta en un 4%.",
-        "La Prob. CRIT aumenta en un 4%.",
-        "La Recarga de Energía aumenta en un 4%."
+        "El daño infligido aumenta en un 5%.",
+        "La Prob. CRIT aumenta en un 5%.",
+        "La Recarga de Energía aumenta en un 5%."
       ],
       "2": "Cada una de estas tres bonificaciones puede acumularse hasta 4 veces. Cada vez que se coloque una <strong>ficha blanca</strong>, no se obtendrán las bonificaciones que ya hayan alcanzado el máximo de acumulaciones."
     }
@@ -113,7 +113,7 @@
   "passive2": {
     "name": "Castigar la inmadurez",
     "description": {
-      "0": "Tras usar la Habilidad Definitiva, <strong>Ímpetu de las alas del fénix</strong>, la próxima vez que se active el efecto de <strong>captura</strong> de la <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>ficha blanca</strong></tooltip>, el daño infligido por dicho ataque aumentará en una cantidad equivalente al 444% del ATQ de Chingping."
+      "0": "Tras usar la Habilidad Definitiva, <strong>Ímpetu de las alas del fénix</strong>, la próxima vez que se active el efecto de <strong>captura</strong> de la <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>ficha blanca</strong></tooltip>, el daño infligido por dicho ataque aumentará en una cantidad equivalente al 600% del ATQ de Chingping."
     }
   },
   "passive3": {
@@ -125,11 +125,11 @@
   "lockedPassive": {
     "name": "Iluminación: Acercar la unión",
     "description": {
-      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Buscando una partida»</strong>, Chingping se convertirá en un personaje <strong>iluminado: yin</strong>.",
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Buscando una partida»</strong>, Chingping se convertirá en un personaje <strong>iluminado: yin profundo</strong>.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>: aumenta a 6 el límite de cargas de los distintos efectos del talento de ascensión <strong>Observar los cambios</strong>.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>: mientras esté activa, todos los demás personajes iluminados del equipo obtendrán el 75% de la bonificación del talento de ascensión <strong>Observar los cambios</strong> que posea Chingping."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>: mientras esté activa, todos los demás personajes iluminados del equipo obtendrán el 60% de la bonificación del talento de ascensión <strong>Observar los cambios</strong> que posea Chingping."
     }
   },
   "constellation1": {

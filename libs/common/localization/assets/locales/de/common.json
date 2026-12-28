@@ -4,27 +4,47 @@
     "patreon": "Patreon",
     "discord": "Discord"
   },
-  "link": {
-    "discord": "Discord Einladungslink"
-  },
   "unselect": "Abwählen",
   "inventory": "Inventar",
   "ascending": "Aufsteigend",
   "descending": "Absteigend",
-  "sortBy": "Sortieren Nach: ",
-  "loading": "Lädt...",
+  "sortBy": "Sortieren nach:",
+  "loading": "Lädt…",
+  "edit": "Bearbeiten",
   "error": "Fehler",
   "reset": "Zurücksetzen",
   "info": "Info",
   "close": "Schließen",
   "delete": "Löschen",
+  "clear": "Leeren",
   "locked": "Gesperrt",
   "unlocked": "Entsperrt",
   "excluded": "Ausgeschlossen",
   "included": "Einbezogen",
-  "selectlevel": "Stufe Einstellen",
+  "selectlevel": "Stufe wählen",
   "gender": {
     "F": "Weiblich",
     "M": "Männlich"
+  },
+  "storage": {
+    "title": "Speicherverbrauch",
+    "info": "Der lokale Speicher ist auf insgesamt 5 MB begrenzt, und alle Apps auf dieser Seite teilen ihn sich. Jede gespeicherte Datenbank belegt etwas Platz, die gerade aktive belegt zusätzlichen.\n\nWenn du dich der Grenze näherst, können Daten ohne Warnung nicht gespeichert oder gelöscht werden.",
+    "infoIndexedDb": "In der Datenbank dieses Browsers gespeichert",
+    "warning": "Du bist nahe an der Grenze des lokalen Speichers; Daten können ohne Warnung nicht gespeichert oder gelöscht werden.",
+    "category": "Kategorie",
+    "size": "Belegter Platz",
+    "activeGo": "Aktive Datenbank",
+    "goDb1": "Datenbank 1",
+    "goDb2": "Datenbank 2",
+    "goDb3": "Datenbank 3",
+    "goDb4": "Datenbank 4",
+    "notSaved": "Änderungen noch nicht gespeichert: neuer Versuch läuft"
+  },
+  "link": {
+    "discord": "Discord Einladungslink"
+  },
+  "autocomplete": {
+    "open": "Öffnen",
+    "none": "Keine Auswahl"
   }
 }

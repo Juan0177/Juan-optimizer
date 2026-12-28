@@ -173,11 +173,11 @@ interface VaresaState {
   exitNS: boolean
   /** Follow-Up Strike: the next charged attack is the quick one, to this frame */
   followUntil: number
-  /** Apex Drive (the Volcanic Kablam is ready), with its token */
+  /** Apex Drive (the Volcano Kablam is ready), with its token */
   apex: boolean
   apexToken: number
   /**
-   * The last action was a Volcanic Kablam: gcsim's attack windup checks for the burst state, but
+   * The last action was a Volcano Kablam: gcsim's attack windup checks for the burst state, but
    * the Kablam's state is a plunge, so the next normal attack keeps the full 6-frame windup
    */
   lastKablam: boolean
@@ -244,15 +244,15 @@ function startApex(ctx: SimContext, s: VaresaState) {
 }
 
 /**
- * Why a Q is her full Flying Kick when a Volcanic Kablam may have been meant: its Apex Drive came
+ * Why a Q is her full Flying Kick when a Volcano Kablam may have been meant: its Apex Drive came
  * from a Fiery Passion plunge, lasts 2.3 s, and a Rush ends it
  */
 function kablamMissed(s: VaresaState, now: number): string | undefined {
   const lost = s.apexLost
   if (!lost || now - lost.at > 4 * 60) return undefined
   return lost.why === 'rush'
-    ? 'Varesa: her Q was the full Flying Kick (70 Energy, 18 s cooldown), not the Volcanic Kablam (30 Energy, no wait): a Rush after her Fiery Passion plunge ended Apex Drive. Use the Q before that Rush.'
-    : 'Varesa: her Q was the full Flying Kick (70 Energy, 18 s cooldown), not the Volcanic Kablam (30 Energy, no wait): Apex Drive lasts 2.3 s after her Fiery Passion plunge and ran out first. Use the Q sooner after the plunge.'
+    ? 'Varesa: her Q was the full Flying Kick (70 Energy, 18 s cooldown), not the Volcano Kablam (30 Energy, no wait): a Rush after her Fiery Passion plunge ended Apex Drive. Use the Q before that Rush.'
+    : 'Varesa: her Q was the full Flying Kick (70 Energy, 18 s cooldown), not the Volcano Kablam (30 Energy, no wait): Apex Drive lasts 2.3 s after her Fiery Passion plunge and ran out first. Use the Q sooner after the plunge.'
 }
 
 /**
@@ -397,7 +397,7 @@ function chargedAttack(ctx: SimContext, s: VaresaState): ActionResult {
 }
 
 export const kit = defineKit({
-  // its short Burst: the Volcanic Kablam (30 Energy, in Apex Drive) still plays in a copy without its full Burst
+  // its short Burst: the Volcano Kablam (30 Energy, in Apex Drive) still plays in a copy without its full Burst
   shortBurstVariant: 'apex',
   characterKey: 'Varesa',
   element: 'electro',
@@ -428,7 +428,7 @@ export const kit = defineKit({
   }),
   // In Fiery Passion (the blessing) her normal and charged attacks, Rush and plunges have frames
   // of their own; after a Rush her normal or charged attack is the quick Follow-Up Strike; in Apex
-  // Drive her Q is the Volcanic Kablam
+  // Drive her Q is the Volcano Kablam
   variant(ctx, s: VaresaState, action) {
     // (act ends the blessing first at the action after a Fiery Passion plunge, a burst excepted)
     const fiery = s.blessed && !(s.exitNS && action.kind !== 'burst')
@@ -458,7 +458,7 @@ export const kit = defineKit({
           : undefined
       case 'burst':
         return s.apex
-          ? { key: 'apex', label: 'Volcanic Kablam', mode: 'Apex Drive' }
+          ? { key: 'apex', label: 'Volcano Kablam', mode: 'Apex Drive' }
           : undefined
       default:
         return undefined
@@ -490,7 +490,7 @@ export const kit = defineKit({
           )
         }
         // gcsim's windup, by how the first attack is reached: a normal attack (a Follow-Up
-        // Strike leaves her in the charged attack's state), the Flying Kick or Volcanic Kablam
+        // Strike leaves her in the charged attack's state), the Flying Kick or Volcano Kablam
         const prev = previous?.kind
         let windup = 6
         if (fiery && prev === 'normal' && !afterCharged) windup = 0
@@ -566,7 +566,7 @@ export const kit = defineKit({
         const missed = !s.apex && kablamMissed(s, ctx.now)
         if (missed) ctx.note(missed)
         if (s.apex) {
-          // Volcanic Kablam (a short burst, no cooldown): plunge damage at 42 frames, ends the apex.
+          // Volcano Kablam (a short burst, no cooldown): plunge damage at 42 frames, ends the apex.
           // C1: it gains Rainbow Crash itself (and spends it on its impact)
           if (c >= 1) s.a1Until = clock(ctx) + 300
           ctx.hit(42, {
@@ -578,7 +578,7 @@ export const kit = defineKit({
             applies: true,
             icd: 'varesaCycle',
             nightsoul: true,
-            label: 'Volcanic Kablam',
+            label: 'Volcano Kablam',
             states: impactStates(ctx, s, 42, true),
           })
           // C2: 11.5 Energy on its hit too (dump: its tag Special_Elemental_Burst is in the checker)
@@ -680,12 +680,12 @@ export const kit = defineKit({
   waitNote: (s: VaresaState, action, now) =>
     action.kind === 'burst'
       ? (kablamMissed(s, now) ??
-        "Varesa: her Q waited for the Flying Kick's 18 s cooldown. The Volcanic Kablam (30 Energy) does not wait: it needs Apex Drive, from a Fiery Passion plunge in the 2.3 s before it (a Rush in between ends it).")
+        "Varesa: her Q waited for the Flying Kick's 18 s cooldown. The Volcano Kablam (30 Energy) does not wait: it needs Apex Drive, from a Fiery Passion plunge in the 2.3 s before it (a Rush in between ends it).")
       : action.kind === 'skill'
         ? 'Varesa: her E waited for a Rush charge. She has 2, each back 9 s after use, and only her first Rush in Fiery Passion is free.'
         : undefined,
   cooldownKey: (s: VaresaState, action) => {
-    // the Volcanic Kablam (Apex Drive) is not on the burst's cooldown
+    // the Volcano Kablam (Apex Drive) is not on the burst's cooldown
     if (action.kind === 'burst') return s.apex ? undefined : 'burst'
     // a Rush waits for a charge unless the blessing's free Rush is still up (and not ending here)
     if (action.kind === 'skill')

@@ -1,0 +1,15 @@
+{
+  "char": "Nhân vật",
+  "builds": "Build",
+  "teammates": "Đồng đội",
+  "onField": "Trên sân",
+  "optimize": "Tạo",
+  "cancel": "Hủy",
+  "build_other": "{{count}} build",
+  "buildDropdownDesc": "Giảm số build được tạo sẽ rút ngắn thời gian tính.",
+  "weaponFilter": "Bộ lọc vũ khí",
+  "stats": "Chỉ số",
+  "other": "Khác",
+  "optTarget": "Mục tiêu",
+  "filters": "Bộ lọc"
+}

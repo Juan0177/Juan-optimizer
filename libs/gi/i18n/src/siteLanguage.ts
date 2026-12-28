@@ -1,0 +1,24 @@
+/** The site's code for a browser's language tag: its Chinese files are `chs` and `cht`, not `zh` */
+export function siteLanguage(tag: string) {
+  if (!/^zh\b/i.test(tag)) return tag
+  if (/hans/i.test(tag)) return 'chs'
+  return /hant|\b(tw|hk|mo)\b/i.test(tag) ? 'cht' : 'chs'
+}
+
+/** The page's `lang` for a site language: picks the right Chinese and Japanese glyphs */
+export function htmlLang(language: string) {
+  return { chs: 'zh-Hans', cht: 'zh-Hant' }[language] ?? language
+}
+
+/**
+ * The locale to write dates in: the language's own, in the browser's variant of it if it has one
+ * (`pt-PT`, `zh-TW`). In English, the browser's settings.
+ */
+export function dateLocale(language: string) {
+  if (language === 'en') return undefined
+  const own = typeof navigator === 'undefined' ? [] : navigator.languages
+  return (
+    own?.find((tag) => siteLanguage(tag).split('-')[0] === language) ??
+    htmlLang(language)
+  )
+}

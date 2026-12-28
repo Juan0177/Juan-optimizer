@@ -5,6 +5,8 @@ export type ScanningData = {
   processedNum: number
   outstandingNum: number
   scanningNum: number
+  /** Names of the pictures that couldn't be read */
+  unreadable: string[]
 }
 export type { Processed }
 
@@ -25,38 +27,52 @@ export class ScanningQueue {
   }
   private processed = [] as Processed[]
   private outstanding = [] as Outstanding[]
-  private scanning = [] as Promise<Processed>[]
+  private scanning = new Set<Outstanding>()
+  private unreadable = [] as string[]
   callback = (() => {}) as (data: ScanningData) => void
 
   addFiles(files: Outstanding[]) {
+    const idle = !(
+      this.processed.length +
+      this.outstanding.length +
+      this.scanning.size
+    )
+    if (idle) this.unreadable = []
     this.outstanding.push(...files)
     this.processQueue()
   }
   processQueue() {
     const numProcessing = Math.min(
-      maxProcessedCount - this.processed.length - this.scanning.length,
-      maxProcessingCount - this.scanning.length,
+      maxProcessedCount - this.processed.length - this.scanning.size,
+      maxProcessingCount - this.scanning.size,
       this.outstanding.length
     )
-    numProcessing &&
-      this.outstanding.splice(0, numProcessing).map((p) => {
-        const prom = processEntry(p, this.textsFromImage, this.debug)
-        this.scanning.push(prom)
-        prom.then((procesResult) => {
-          const index = this.scanning.indexOf(prom)
-          if (index === -1) return // probably because the queue has been cleared.
-          this.scanning.splice(index, 1)
-          this.processed.push(procesResult)
-          this.processQueue()
-        })
-      })
+    for (const entry of this.outstanding.splice(0, numProcessing))
+      this.scan(entry)
     this.callCB()
+  }
+  private async scan(entry: Outstanding) {
+    this.scanning.add(entry)
+    const result = await processEntry(
+      entry,
+      this.textsFromImage,
+      this.debug
+    ).catch((error: unknown) => {
+      // (a DOMException: the file is no picture the browser knows)
+      if (!(error instanceof DOMException)) console.error(error)
+      return undefined
+    })
+    if (!this.scanning.delete(entry)) return // probably because the queue has been cleared.
+    if (result) this.processed.push(result)
+    else this.unreadable.push(entry.fName)
+    this.processQueue()
   }
   private callCB() {
     this.callback({
       processedNum: this.processed.length,
       outstandingNum: this.outstanding.length,
-      scanningNum: this.scanning.length,
+      scanningNum: this.scanning.size,
+      unreadable: [...this.unreadable],
     })
   }
   shiftProcessed(): Processed | undefined {
@@ -67,7 +83,8 @@ export class ScanningQueue {
   clearQueue() {
     this.processed = []
     this.outstanding = []
-    this.scanning = []
+    this.scanning.clear()
+    this.unreadable = []
     this.callCB()
   }
 }

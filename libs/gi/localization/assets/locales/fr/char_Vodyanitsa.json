@@ -1,0 +1,14 @@
+{
+  "skillSongCond": "En état <strong>Chant d’antan</strong>",
+  "a1Cond": "Après avoir créé ou fait exploser un vortex errant",
+  "a4LeadVocalCond": "Consommation d’un cumul de <strong>chant principal</strong>",
+  "a4ChorusCond": "Consommation d’un cumul de <strong>chœur</strong>",
+  "c1Cond": "Après avoir déclenché les soins de <strong>Chant d’antan</strong>",
+  "c2Cond": "État Deux voix en noir et blanc",
+  "c2VoiceCond": "Après avoir touché un ennemi avec le <strong>cor du printemps</strong>",
+  "c2VortexCond": "Après avoir touché un ennemi avec le <strong>cor du printemps</strong>, avec un vortex errant présent ou venant d’exploser",
+  "c4HealMult_": "Mult. de soins de Chant d’antan",
+  "c4AboveCond_one": "PV supérieurs ou égaux à 40% ({{count}} cumul)",
+  "c4AboveCond_other": "PV supérieurs ou égaux à 40% ({{count}} cumuls)",
+  "c4AboveCond_many": "PV supérieurs ou égaux à 40% ({{count}} cumuls)"
+}

@@ -1,58 +1,255 @@
 {
-  "addNew": "Tambah Karakter Baru",
+  "addNew": "Tambah Karakter",
   "tabs": {
-    "overview": "Overview",
+    "overview": "Ringkasan",
     "talent": "Talenta",
-    "optimize": "Optimize",
-    "theorycraft": "Theorycraft"
+    "optimize": "Optimasi",
+    "theorycraft": "Theorycraft",
+    "upopt": "Tingkatkan"
   },
-  "formulas": "Formula",
+  "formulas": "Rumus",
+  "allFormulas": "Semua rumus",
   "calculations": "Perhitungan",
   "selectCharacter": "Pilih Karakter",
-  "removeCharacter": "Kamu yakin ingin menghapus {{value}}?",
+  "removeCharacter": "Yakin ingin menghapus {{value}}? Ini juga menghapus semua datanya, seperti loadout dan target ganda, serta mengeluarkannya dari semua tim tempatnya berada.",
   "delete": "Hapus Karakter",
-  "teammates": "Teammates",
+  "teammates": "Rekan tim",
+  "showingNum_other": "Menampilkan <1>{{count}}</1> dari {{value}} Karakter",
   "hitmode": {
-    "hit": "Non Crit DMG",
-    "avgHit": "Avg. DMG",
-    "critHit": "Crit Hit DMG"
+    "hit": "DMG Hit Non-CRIT",
+    "avgHit": "DMG Rata-rata",
+    "critHit": "DMG Hit CRIT",
+    "global": "Ikuti Global"
   },
+  "noReaction": "Tanpa reaksi",
   "tabEquip": {
     "swapWeapon": "Ganti Senjata",
     "swapArt": "Ganti Artefak",
-    "compare": "Bandingkan dengan Build saat ini",
-    "unequipArts": "Copot semua artefak"
+    "compare": "Bandingkan dengan build saat ini",
+    "unequipArts": "Lepas semua artefak",
+    "change": "Ubah"
   },
   "characterName": "Nama Karakter",
-  "teammate": "Teammate {{count}}",
-  "noReaction": "Tanpa Reaksi",
+  "picker": {
+    "search": "Cari menurut nama, negara, elemen, atau senjata",
+    "shortSearch": "Nama, elemen, atau senjata",
+    "clearSearch": "Hapus pencarian",
+    "element": "Elemen",
+    "nation": "Negara",
+    "allNations": "Semua negara",
+    "release": "Versi rilis",
+    "newest": "Terbaru dulu",
+    "oldest": "Terlama dulu",
+    "nations": {
+      "mondstadt": "Mondstadt",
+      "liyue": "Liyue",
+      "inazuma": "Inazuma",
+      "sumeru": "Sumeru",
+      "fontaine": "Fontaine",
+      "natlan": "Natlan",
+      "snezhnaya": "Snezhnaya",
+      "khaenriah": "Khaenri'ah",
+      "nodKrai": "Nod-Krai",
+      "other": "Lainnya"
+    },
+    "favorite": "Favoritkan {{name}}",
+    "favorites": "Favorit",
+    "rarity": "Bintang {{count}}",
+    "clear": "Hapus filter",
+    "added": "Sudah ditambahkan",
+    "noResults": "Karakter tidak ditemukan",
+    "reset": "Hapus pencarian dan filter",
+    "selectTeam": "Pilih karakter",
+    "pickTeam": "Pilih tim",
+    "count_other": "{{count}} karakter"
+  },
+  "teammate": "Rekan tim {{count}}",
   "multiTarget": {
-    "title": "Konfigurasi Target Multi-Optimasi",
-    "addNewTarget": "Tambah Kustom target Baru",
-    "addNewMTarget": "Tambah Kustom Multi-target Baru",
-    "info1": "Catatan: Multi-Optimization Targets kustom buatan komunitas dapat ditemukan dalam <1>KQM Multi-Opt Guide</1>, namun validitas konfigurasi tersebut tidak dapat dijamin.",
-    "info2": "Pengguna bertanggung jawab untuk mengonfirmasi keakuratan untuk kasus penggunaan mereka sendiri.",
+    "title": "Konfigurasi Target Optimasi Ganda",
+    "info1": "Catatan: Target Optimasi Ganda buatan komunitas bisa ditemukan di <1>Panduan Optimasi Ganda KQM</1>; namun, kebenaran konfigurasinya tidak dijamin.",
+    "info2": "Pengguna bertanggung jawab memastikan konfigurasi sesuai dengan kasus pemakaiannya.",
+    "addNewTarget": "Tambah Target",
+    "addNewMTarget": "Buat Target Ganda",
     "description": "Deskripsi",
-    "duplicate": "Duplikat"
+    "duplicate": "Duplikat",
+    "target_other": "<0>{{count}}</0> Target"
   },
   "addStats": {
-    "title": "Konfigurasi Musuh + Bonus Stats",
-    "info": "Kamu dapat menggunakan kolom ini untuk menambahkan buff/debuff yang tidak didukung secara langsung di Stellar Optimizer, seperti buff makanan, kartu abyss, atau Superconduct. Lihat <1>Genshin Impact wiki</1> untuk mengetahui nilai spesifiknya."
+    "title": "Stat Bonus",
+    "info": "Kamu bisa memakai kolom ini untuk menambahkan buff/debuff yang tidak didukung langsung di Stellar Optimizer, seperti buff makanan, kartu Abyss, atau Superconduct. Lihat <1>Genshin Impact Wiki</1> untuk nilai pastinya.",
+    "label": "Stat Bonus Baru",
+    "main": "Main stat",
+    "other": "Stat lainnya",
+    "misc": "Stat lain-lain",
+    "special": "<0>Khusus:</0>"
   },
   "tabTheorycraft": {
-    "substatType": {
-      "min": "Gunakan roll substat minimum",
-      "max": "Gunakan roll substat maksimum",
-      "mid": "Gunakan roll substat median"
+    "distribute": "Bagikan",
+    "compareToggle": {
+      "equipped": "Bandingkan vs. terpasang"
     },
-    "maxTotalRolls": "Build \"valid\" hanya dapat memiliki maksimal 45 roll.",
-    "maxRolls": "Substat ini dapat memiliki maksimal 30 roll.",
-    "maxRollsMain": "Karena setidaknya satu mainstat memiliki stat yang sama, substat ini dapat memiliki maksimal {{value}} roll",
+    "copyDialog": {
+      "title": "Salin data dari artefak dan senjata yang terpasang?"
+    },
+    "kqmsDialog": {
+      "kqmsBtn": "Pakai KQMS",
+      "title": "Pakai KQMS?"
+    },
+    "gcsimDialog": {
+      "title": "Ekspor gcsim",
+      "content": "Impor build ini ke <2>gcsim</2> dengan menyalin kode di bawah.",
+      "copied": "Konfigurasi gcsim disalin ke clipboard.",
+      "copiedShort": "Disalin",
+      "copy": "Salin"
+    },
+    "all": {
+      "rolls": "Semua roll",
+      "max": "Semua maks"
+    },
+    "substat": {
+      "max": "Maks"
+    },
+    "substatType": {
+      "min": "Roll substat minimum",
+      "max": "Roll substat maksimum",
+      "mid": "Roll substat median"
+    },
+    "maxTotalRolls": "Build saat ini hanya bisa memiliki maksimal <strong>{{value}}</strong> roll.",
+    "maxRolls": "Substat ini bisa memiliki maksimal 30 roll.",
+    "maxRollsMain": "Karena setidaknya satu main stat memiliki atribut yang sama, substat ini bisa memiliki maksimal {{value}} roll.",
+    "feasibilityAlert": "Distribusi substat saat ini membutuhkan setidaknya <strong>{{minSubLines}}</strong> baris substat. Perlu menempatkan <strong>{{minOtherRolls}}</strong> roll ke substat lain agar solusi ini mungkin.",
     "noDistributionAlert": "Tidak ada distribusi yang memenuhi filter stat: substat dipertahankan",
-    "noDistributionTip": "Turunkan filter stat, atau distribusikan lebih banyak roll"
+    "noDistributionTip": "Turunkan filter stat, atau bagikan lebih banyak roll",
+    "optAlert": {
+      "feasibilty": "Mungkin masih ada sisa substat yang harus dibagikan ke stat tanpa scaling agar solusinya mungkin."
+    },
+    "whatIf": "Salinan percobaan dari sebuah build: ubah apa saja, tidak ada yang dipasang.",
+    "back": "Kembali ke {{name}}",
+    "equipped": "Terpasang",
+    "distTitle": "Distribusi roll terbaik",
+    "distInfo": "Mencari cara terbaik memakai roll substat tambahan pada build ini untuk target optimasi, dalam batasan dan jumlah roll yang bisa ditampung tiap substat, lalu menambahkannya ke substat.",
+    "distRolls": "roll tambahan",
+    "cancel": "Batal",
+    "distUsed": "Sekitar {{used}} dari {{max}} roll yang ditampung artefak ini terpakai",
+    "fineTune": "Slider & batas",
+    "fineTuneHint": "Slider, baris semua substat, dan batas roll tiap substat (yang boleh ditambahkan “Distribusi roll terbaik”)",
+    "columnTotal": "Total",
+    "columnRolls": "Roll",
+    "directStatsWhatIf": "Total stat yang diketik atau dibaca dari Enka: tidak ada yang dipasang.",
+    "distributed_other": "{{count}} roll dibagikan",
+    "kqmsDone": "Substat diatur ke KQM Standards",
+    "kqmsLeft_other": "2 roll untuk masing-masing. Bagikan menempatkan {{count}} sisanya.",
+    "oneRoll": "Satu roll: {{value}}.",
+    "rollsGoTo": "Roll masuk ke",
+    "rollsHeld": "Artefak ini menampung hingga {{value}} roll",
+    "rollsOf": "Roll {{stat}}",
+    "rollsUsed": "{{rolls}} roll · RV {{rv}}%",
+    "substats": "Substat",
+    "substatsInfo": "Jumlah substat dari kelima artefak. Ketik totalnya, atau tambah dan kurangi roll.",
+    "tried": "{{tried}} distribusi dicoba dalam {{seconds}} s",
+    "trying": "Mencoba distribusi…"
   },
   "tabTeambuff": {
-    "team_reso": "Team Resonance",
-    "resonance_tip": "Party harus penuh dengan 4 karakter agar resonansi elemen dapat diterapkan."
+    "team_reso": "Resonansi Tim",
+    "resonance_tip": "Party harus berisi 4 karakter agar Resonansi Elemen berlaku."
+  },
+  "charContentModal": {
+    "allTeams_other": "Tampilkan semua {{count}} tim",
+    "buildNoTeams": "Tidak ada tim yang memakainya",
+    "buildTeams_other": "Dipakai oleh {{count}} tim",
+    "builds": "Build tersimpan",
+    "duplicate": "Duplikat",
+    "equipBuild": "Pasang build ini",
+    "loadoutDelete": "Hapus loadout ini?",
+    "loadoutDeleteTeams_other": "{{count}} tim memakainya ({{names}}): karakter keluar dari tim tersebut.",
+    "loadoutDeleted": "Loadout dihapus",
+    "loadoutTeam": "Tim baru dengannya",
+    "loadouts": "Loadout",
+    "newTeam": "Tim baru",
+    "noTeams": "Belum ada di tim mana pun. Tim memainkan rotasinya dan mencari build terbaik untuknya.",
+    "rename": "Ganti nama",
+    "teams": "Tim"
+  },
+  "empty": {
+    "title": "Belum ada karakter",
+    "description": "Impor dari Pameran Karaktermu di game dengan UID-mu, atau tambahkan manual dan atur level, talenta, konstelasi, serta gear-nya. Karakter yang ditambahkan di sini bisa dipakai di tim mana pun.",
+    "add": "Tambah manual",
+    "noMatches": "Tidak ada karakter yang cocok"
+  },
+  "multiSelect": {
+    "remove": "Hapus {{name}} dari slot {{slot}}",
+    "first": "Slot 1 mulai di medan pertempuran.",
+    "full": "Hapus satu pilihan untuk menggantinya.",
+    "count_other": "{{count}} dari 4 karakter dipilih",
+    "done": "Selesai"
+  },
+  "header": {
+    "add": "Tambah karakter"
+  },
+  "constellations": {
+    "title": "Konstelasi",
+    "level": "C{{level}} dari {{max}}",
+    "setLevel": "Level konstelasi",
+    "active": "Aktif",
+    "locked": "Terkunci",
+    "tc": "Theorycraft"
+  },
+  "card": {
+    "favorite": "Tambahkan ke favorit",
+    "level": "Lv.",
+    "noArtifacts": "Tidak ada artefak",
+    "noSet": "Tanpa efek set",
+    "unfavorite": "Hapus dari favorit"
+  },
+  "customTargets": {
+    "about": "Beberapa hit, masing-masing dengan bobotnya sendiri, dioptimasi sebagai satu angka. Untuk damage seluruh rotasi, pakai rotasi tim sebagai target.",
+    "addHit": "Tambah hit",
+    "bonusFor": "Stat bonus hanya untuk hit ini",
+    "bonusStats_other": "{{count}} stat bonus",
+    "changeHit": "Ubah hit-nya",
+    "copied": "Disalin",
+    "copy": "Salin sebagai teks, untuk dibagikan atau diimpor",
+    "copyName": "{{name}} (salinan)",
+    "delete": "Hapus",
+    "deleted": "“{{name}}” dihapus",
+    "dmg": "DMG",
+    "edit": "Edit target",
+    "gone": "Bukan hit karakter ini",
+    "hitRemoved": "Hit dihapus",
+    "hitsTitle": "Hit",
+    "hits_other": "{{count}} hit",
+    "import": "Impor",
+    "infusion": "Infusion",
+    "moveDown": "Pindah ke bawah",
+    "moveUp": "Pindah ke atas",
+    "name": "Nama",
+    "new": "Target baru",
+    "noHits": "Belum ada hit",
+    "notCopied": "Tidak bisa menyalin ke clipboard",
+    "note": "Catatan",
+    "pastedHere": "Ini sepertinya teks sebuah target: tutup ini, lalu pakai Impor.",
+    "reaction": "Reaksi",
+    "removeHit": "Hapus hit ini",
+    "times": "Kali",
+    "total": "Total"
+  },
+  "deleteAsk": {
+    "detail_other": "Keluar dari {{count}} tim tempatnya berada, beserta loadout-nya. Senjata dan artefaknya tetap ada di inventarismu.",
+    "done": "{{name}} dihapus",
+    "title": "Hapus {{name}}?"
+  },
+  "gearTitle": "Gear",
+  "statsTitle": "Stat",
+  "talents": {
+    "title": "Talenta"
+  },
+  "toolbar": {
+    "search": "Cari karakter"
+  },
+  "unequipArtifacts": "Lepas artefak",
+  "unequipArtifactsDone_other": "{{count}} artefak dilepas",
+  "unequipArtifactsTip": "Pindahkan semua artefak yang dipakai karakter ini ke inventaris, misalnya saat menyiapkan gear tim lain. Senjatanya tetap: karakter selalu memegang satu.",
+  "bonusStats": {
+    "info": "Untuk buff yang tidak ada di data game, seperti makanan atau berkah Abyss: nilainya ada di <2>Genshin Impact Wiki</2>. Buff ini dihitung di halaman karakter ini dan di Optimasi tim."
   }
 }

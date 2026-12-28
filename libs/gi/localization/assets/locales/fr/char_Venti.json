@@ -1,12 +1,14 @@
 {
-  "addAimed": "DGTs tir visé",
-  "addFullAimed": "DGTs tir visé (Pleine charge)",
-  "upcurrentDuration": "Durée",
-  "regenEner": "Régénère 15 Énergie à Venti lorsque l'effet prend fin",
-  "c6": "Cibles qui prennent les DGTs de <strong>Ode au Vent</strong>",
-  "q": "Régénère 15 d'énergie de l'élément absorbé à chaque personnage de l'équipe.",
+  "addAimed": "DGT de tir visé supplémentaire",
+  "addFullAimed": "DGT de tir visé supplémentaire (pleine charge)",
+  "upcurrentDuration": "Durée de la bourrasque ascendante",
+  "regenEner": "Restaure 15 pts d’énergie à Venti à la fin de l’effet",
+  "c6": "Ennemi touché par <strong>Ode au Vent</strong>",
+  "q": "Restaure 15 pts d’énergie à tous les personnages de l’équipe de l’élément absorbé",
   "c2": {
     "hit": "Ennemi touché",
     "launched": "Ennemi projeté"
-  }
+  },
+  "lockCond": "Œil de la tempête actif et le personnage déployé à proximité déclenche une réaction de Dispersion",
+  "stormeye_mult_": "Mult. de DGT d’Œil de la tempête"
 }

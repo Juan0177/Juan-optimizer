@@ -5,23 +5,23 @@
     "talent": "Talenti",
     "optimize": "Ottimizza",
     "theorycraft": "Theorycraft",
-    "upopt": "Potenziamento manufatti"
+    "upopt": "Migliora"
   },
-  "formulas": {
-    "all": "Tutte le formule"
-  },
+  "formulas": "Formule",
+  "allFormulas": "Tutte le formule",
   "calculations": "Calcoli",
   "selectCharacter": "Seleziona un personaggio",
-  "removeCharacter": "Vuoi davvero rimuovere {{value}}? Verranno rimossi anche tutti i suoi dati, come configurazioni e multi-opt, e il personaggio verrà tolto da tutte le squadre di cui fa parte.",
+  "removeCharacter": "Vuoi davvero rimuovere {{value}}? Saranno rimossi anche tutti i suoi dati, come loadout e multiottimizzazioni, e il personaggio uscirà da tutte le squadre in cui si trova.",
   "delete": "Elimina personaggio",
-  "teammates": "Compagni di squadra",
-  "showingNum_one": "Visualizzato <1>{{count}}</1> personaggio su {{value}}",
-  "showingNum_other": "Visualizzati <1>{{count}}</1> personaggi su {{value}}",
+  "teammates": "Compagni",
+  "showingNum_one": "<1>{{count}}</1> su {{value}} personaggi",
+  "showingNum_other": "<1>{{count}}</1> su {{value}} personaggi",
+  "showingNum_many": "<1>{{count}}</1> su {{value}} personaggi",
   "hitmode": {
-    "hit": "DAN colpo non CRIT",
+    "hit": "DAN senza CRIT",
     "avgHit": "DAN medi",
-    "critHit": "DAN colpo CRIT",
-    "global": "Segui impostazione globale"
+    "critHit": "DAN con CRIT",
+    "global": "Segui globale"
   },
   "noReaction": "Nessuna reazione",
   "tabEquip": {
@@ -32,193 +32,16 @@
     "change": "Cambia"
   },
   "characterName": "Nome del personaggio",
-  "teammate": "Compagno {{count}}",
-  "multiTarget": {
-    "title": "Impostazioni obiettivi multi-ottimizzazione",
-    "info1": "Nota: puoi trovare obiettivi multi-ottimizzazione creati dalla community nella <1>guida alla multi-ottimizzazione di KQM</1>, ma la validità di queste configurazioni non è garantita.",
-    "info2": "Sta a te verificare che le impostazioni rispecchino davvero il tuo caso d'uso.",
-    "addNewTarget": "Aggiungi obiettivo",
-    "addNewMTarget": "Crea multi-opt",
-    "description": "Descrizione",
-    "duplicate": "Duplica",
-    "target_one": "<0>{{count}}</0> obiettivo",
-    "target_other": "<0>{{count}}</0> obiettivi",
-    "jsonDescWarning": "Sembra che tu stia cercando di importare una configurazione multi-opt. Non è il posto giusto! Torna alla finestra precedente e premi <strong>Importa multi-opt.</strong>",
-    "label": "Nome multi-obiettivo personalizzato",
-    "desc": "Descrizione multi-obiettivo personalizzato",
-    "export": "Esporta",
-    "confirm": "Vuoi davvero eliminare questo obiettivo?",
-    "copyMsg": "Configurazione copiata negli appunti."
-  },
-  "addStats": {
-    "title": "Statistiche bonus",
-    "info": "Puoi usare questi campi per aggiungere buff/debuff non supportati direttamente da GO, come i buff dei cibi, le carte dell'Abisso o la Superconduzione. Consulta la <1>Genshin Impact Wiki</1> per i valori specifici.",
-    "label": "Nuova statistica bonus",
-    "main": "Statistiche principali",
-    "other": "Altre statistiche",
-    "misc": "Statistiche varie",
-    "special": "<0>Speciale:</0> "
-  },
-  "tabTheorycraft": {
-    "distribute": "Distribuisci",
-    "distInput": "Statistiche secondarie",
-    "compareToggle": {
-      "equipped": "Confronta con equipaggiato",
-      "tc": "Mostra statistiche TC"
-    },
-    "resetDialog": {
-      "title": "Reimpostare la build TC?",
-      "content": "La build TC attualmente configurata verrà cancellata."
-    },
-    "copyDialog": {
-      "copyBtn": "Copia da equipaggiato",
-      "title": "Copiare i dati dei manufatti e dell'arma equipaggiati?",
-      "content": "La build TC attualmente configurata verrà sostituita con i dati della build equipaggiata."
-    },
-    "kqmsDialog": {
-      "kqmsBtn": "Usa KQMS",
-      "title": "Usare KQMS?",
-      "content": "La tua attuale <strong>distribuzione delle statistiche secondarie</strong> verrà sostituita con una conforme agli <5>standard KQM</5>."
-    },
-    "gcsimDialog": {
-      "title": "Esportazione gcsim",
-      "content": "Importa questa build in <2>gcsim</2> copiando il codice qui sotto.",
-      "copied": "Configurazione gcsim copiata negli appunti.",
-      "copiedShort": "Copiato",
-      "copy": "Copia"
-    },
-    "all": {
-      "rolls": "Tutti i roll",
-      "max": "Tutti al max"
-    },
-    "substat": {
-      "max": "Max"
-    },
-    "substatType": {
-      "min": "Roll secondario minimo",
-      "max": "Roll secondario massimo",
-      "mid": "Roll secondario mediano"
-    },
-    "maxTotalRolls": "La build attuale può avere al massimo <strong>{{value}}</strong> roll.",
-    "maxRolls": "Questa statistica secondaria può avere al massimo 30 roll.",
-    "maxRollsMain": "Dato che almeno una statistica principale ha lo stesso attributo, questa statistica secondaria può avere al massimo {{value}} roll.",
-    "feasibilityAlert": "La distribuzione attuale richiede almeno <strong>{{minSubLines}}</strong> righe di statistiche secondarie. Devi assegnare <strong>{{minOtherRolls}}</strong> roll ad altre statistiche secondarie perché la soluzione sia realizzabile.",
-    "noDistributionAlert": "Impossibile trovare una distribuzione delle statistiche secondarie che rispetti i filtri e i limiti attuali. Prova ad abbassare le soglie dei filtri o ad aumentare il numero di statistiche secondarie da distribuire.",
-    "optAlert": {
-      "scalesWith": "L'obiettivo di ottimizzazione e i vincoli selezionati scalano con: ",
-      "distribute": ". Il risolutore distribuirà i roll solo su queste statistiche secondarie.",
-      "feasibilty": "Potrebbero avanzare statistiche secondarie da assegnare a statistiche che non scalano, affinché la soluzione sia realizzabile."
-    },
-    "back": "Torna a {{name}}",
-    "cancel": "Annulla",
-    "distInfo": "Trova il modo migliore di spendere roll secondari extra su questa build per l'obiettivo di ottimizzazione, nei limiti dei requisiti e di quanti roll può ricevere ogni statistica secondaria, poi li aggiunge alle statistiche secondarie.",
-    "distRolls": "roll extra",
-    "distTitle": "Miglior distribuzione dei roll",
-    "distUsed": "Usati circa {{used}} dei {{max}} roll che questi manufatti contengono",
-    "equipped": "Build equipaggiata",
-    "fineTune": "Cursori e limiti",
-    "fineTuneHint": "I cursori, la riga di tutte le statistiche secondarie e il limite di roll di ogni statistica secondaria (quanto può aggiungere «Miglior distribuzione dei roll»)",
-    "noDistributionTip": "Abbassa i filtri delle statistiche o distribuisci più roll",
-    "whatIf": "Una copia ipotetica di una build: cambia quello che vuoi, non viene equipaggiato niente.",
-    "setPieces": "Set da {{count}}",
-    "newSet": "Nuovo set di manufatti",
-    "mainStats": "Statistiche principali",
-    "rollsLabel": "Roll:",
-    "statTotals": "Totali delle statistiche dei manufatti",
-    "statTotalsHint": "Scrivi i bonus di statistica da aggiungere sopra le statistiche principali. Usa Nuovo set di manufatti per scegliere gli effetti dei set.",
-    "directStatsWhatIf": "Totali delle statistiche scritti a mano o letti da Enka: non viene equipaggiato niente.",
-    "columnRolls": "Roll",
-    "columnTotal": "Totale",
-    "distributed": "{{count}} roll distribuiti",
-    "kqmsDone": "Statistiche secondarie impostate secondo gli standard KQM",
-    "kqmsLeft": "2 roll per ciascuna. Distribuisci colloca gli altri {{count}}.",
-    "oneRoll": "Un roll: {{value}}.",
-    "rollsGoTo": "I roll vanno a",
-    "rollsHeld": "Questi manufatti hanno al massimo {{value}} roll",
-    "rollsOf": "Roll di {{stat}}",
-    "rollsUsed": "{{rolls}} roll · RV {{rv}}%",
-    "substats": "Statistiche secondarie",
-    "substatsInfo": "La somma delle statistiche secondarie dei cinque manufatti. Scrivi un totale, oppure aggiungi e togli roll.",
-    "tried": "{{tried}} distribuzioni provate in {{seconds}} s",
-    "trying": "Provo le distribuzioni…"
-  },
-  "tabTeambuff": {
-    "team_reso": "Risonanza elementale",
-    "resonance_tip": "Il gruppo deve essere completo, con 4 personaggi, perché la Risonanza elementale abbia effetto."
-  },
-  "noLoadout": "Sembra che tu non abbia ancora aggiunto configurazioni/squadre con questo personaggio. Per fare <strong>theorycraft</strong> o <strong>ottimizzare</strong> devi aggiungerlo a una squadra.",
-  "teammateUsing": {
-    "weapon": "Il compagno <strong><1></1></strong> sta usando quest'arma.",
-    "artifact": "Il compagno <strong><1></1></strong> sta usando questo pezzo: <3></3>"
-  },
-  "charContentModal": {
-    "loadoutsWith": "Configurazioni di squadra con <2/>",
-    "addLoAndTeam": "Aggiungi configurazione + squadra",
-    "addTeam": "Aggiungi nuova squadra",
-    "savedBuilds": "Build salvate ({{count}})",
-    "rename": "Rinomina",
-    "buildNoTeams": "Nessuna squadra la usa",
-    "buildTeams_one": "Usata da {{count}} squadra",
-    "buildTeams_other": "Usata da {{count}} squadre",
-    "allTeams": "Mostra tutte le {{count}} squadre",
-    "builds": "Build salvate",
-    "duplicate": "Duplica",
-    "equipBuild": "Equipaggia questa build",
-    "loadoutDelete": "Eliminare questa configurazione?",
-    "loadoutDeleteTeams_one": "La usa una squadra, {{names}}: il personaggio lascia quella squadra.",
-    "loadoutDeleteTeams_other": "La usano {{count}} squadre ({{names}}): il personaggio le lascia.",
-    "loadoutDeleted": "Configurazione eliminata",
-    "loadoutTeam": "Nuova squadra con questa",
-    "loadouts": "Configurazioni",
-    "newTeam": "Nuova squadra",
-    "noTeams": "Non è ancora in nessuna squadra. Una squadra gioca la sua rotazione e trova la build migliore per quella.",
-    "teams": "Squadre"
-  },
-  "constellations": {
-    "active": "Attiva",
-    "level": "C{{level}} di {{max}}",
-    "locked": "Bloccata",
-    "setLevel": "Livello della costellazione",
-    "tc": "Theorycraft",
-    "title": "Costellazioni"
-  },
-  "empty": {
-    "add": "Aggiungi a mano",
-    "description": "Importali dalla vetrina dei personaggi del gioco con il tuo UID, oppure aggiungili a mano e imposta livello, talenti, costellazione ed equipaggiamento. I personaggi aggiunti qui si possono usare in qualsiasi squadra.",
-    "title": "Ancora nessun personaggio",
-    "noMatches": "Nessun personaggio corrispondente"
-  },
-  "header": {
-    "add": "Aggiungi personaggio"
-  },
-  "jsonDescWarning": "Sembra che tu stia cercando di importare una configurazione multi-opt. Non è il posto giusto! Torna alla finestra precedente e premi <strong>Importa multi-opt.</strong>",
-  "multiSelect": {
-    "count_one": "Scelto {{count}} personaggio su 4",
-    "count_other": "Scelti {{count}} personaggi su 4",
-    "done": "Fatto",
-    "hint": "Scegli nell'ordine della squadra. Il primo personaggio è quello in campo.",
-    "remove": "Togli {{name}} dallo slot {{slot}}",
-    "first": "Lo slot 1 inizia in campo.",
-    "full": "Togli una scelta per sostituirla."
-  },
-  "newBadge": "Nuovo",
-  "newBadgeUpper": "NUOVO",
-  "mTargetDeleteConfirm": "Vuoi davvero eliminare «{{name}}»?",
-  "mTargetDuplicateSuffix": "(copia)",
-  "unequipArtifacts": "Togli i manufatti",
-  "unequipArtifactsTip": "Sposta nell'inventario tutti i manufatti che il personaggio indossa, come quando si equipaggia un'altra squadra. L'arma resta: un personaggio ne tiene sempre una.",
-  "unequipArtifactsDone_one": "{{count}} manufatto tolto",
-  "unequipArtifactsDone_other": "{{count}} manufatti tolti",
   "picker": {
     "search": "Cerca per nome, nazione, elemento o arma",
     "shortSearch": "Nome, elemento o arma",
-    "clearSearch": "Cancella la ricerca",
+    "clearSearch": "Cancella ricerca",
     "element": "Elemento",
     "nation": "Nazione",
     "allNations": "Tutte le nazioni",
     "release": "Versione di uscita",
-    "newest": "Più recenti prima",
-    "oldest": "Meno recenti prima",
+    "newest": "Prima i più recenti",
+    "oldest": "Prima i meno recenti",
     "nations": {
       "mondstadt": "Mondstadt",
       "liyue": "Liyue",
@@ -227,49 +50,229 @@
       "fontaine": "Fontaine",
       "natlan": "Natlan",
       "snezhnaya": "Snezhnaya",
-      "khaenriah": "Khaenri’ah",
+      "khaenriah": "Khaenri'ah",
       "nodKrai": "Nod-Krai",
       "other": "Altro"
     },
-    "favorite": "{{name}} tra i preferiti",
+    "favorite": "Aggiungi {{name}} ai preferiti",
     "favorites": "Preferiti",
-    "rarity_one": "{{count}} stella",
-    "rarity_other": "{{count}} stelle",
-    "clear": "Cancella i filtri",
+    "rarity": "{{count}} stelle",
+    "clear": "Azzera filtri",
     "added": "Già aggiunto",
     "noResults": "Nessun personaggio trovato",
-    "reset": "Cancella ricerca e filtri",
-    "selectTeam": "Scegli i personaggi",
-    "pickTeam": "Scegli la squadra",
+    "reset": "Azzera ricerca e filtri",
+    "selectTeam": "Seleziona personaggi",
+    "pickTeam": "Scegli squadra",
     "count_one": "{{count}} personaggio",
-    "count_other": "{{count}} personaggi"
+    "count_other": "{{count}} personaggi",
+    "count_many": "{{count}} personaggi",
+    "rarity_one": "{{count}} stella",
+    "rarity_other": "{{count}} stelle"
+  },
+  "teammate": "Compagno {{count}}",
+  "multiTarget": {
+    "title": "Configurazione dell'obiettivo multiottimizzazione",
+    "info1": "Nota: nella <1>guida alla multiottimizzazione di KQM</1> trovi obiettivi creati dalla community; non è però possibile garantirne la validità.",
+    "info2": "Spetta a te assicurarti che le configurazioni rappresentino bene il tuo caso d'uso.",
+    "addNewTarget": "Aggiungi obiettivo",
+    "addNewMTarget": "Crea multiottimizzazione",
+    "description": "Descrizione",
+    "duplicate": "Duplica",
+    "target_one": "<0>{{count}}</0> obiettivo",
+    "target_other": "<0>{{count}}</0> obiettivi",
+    "target_many": "<0>{{count}}</0> obiettivi",
+    "jsonDescWarning": "Sembra che tu stia cercando di importare una configurazione multi-opt. Non è il posto giusto! Torna alla finestra precedente e premi <strong>Importa multi-opt.</strong>",
+    "label": "Nome multi-obiettivo personalizzato",
+    "desc": "Descrizione multi-obiettivo personalizzato",
+    "export": "Esporta",
+    "confirm": "Vuoi davvero eliminare questo obiettivo?",
+    "copyMsg": "Configurazione copiata negli appunti."
+  },
+  "addStats": {
+    "title": "Stat bonus",
+    "info": "Usa questi campi per aggiungere buff o debuff che Stellar Optimizer non supporta direttamente, come il cibo, le carte dell'Abisso o Superconduzione. Per i valori precisi consulta la <1>Genshin Impact Wiki</1>.",
+    "label": "Nuova stat bonus",
+    "main": "Stat principali",
+    "other": "Altre stat",
+    "misc": "Stat varie",
+    "special": "<0>Speciale:</0>"
+  },
+  "tabTheorycraft": {
+    "distribute": "Distribuisci",
+    "compareToggle": {
+      "equipped": "Confronta con equipaggiato",
+      "tc": "Mostra statistiche TC"
+    },
+    "copyDialog": {
+      "title": "Copiare i dati dai manufatti e dall'arma equipaggiati?",
+      "copyBtn": "Copia da equipaggiato",
+      "content": "La build TC attualmente configurata verrà sostituita con i dati della build equipaggiata."
+    },
+    "kqmsDialog": {
+      "kqmsBtn": "Usa KQMS",
+      "title": "Usare KQMS?",
+      "content": "La tua attuale <strong>distribuzione delle statistiche secondarie</strong> verrà sostituita con una conforme agli <5>standard KQM</5>."
+    },
+    "gcsimDialog": {
+      "title": "Esporta per gcsim",
+      "content": "Importa questa build in <2>gcsim</2> copiando il codice qui sotto.",
+      "copied": "Configurazione gcsim copiata negli appunti.",
+      "copiedShort": "Copiato",
+      "copy": "Copia"
+    },
+    "all": {
+      "rolls": "Tutti i roll",
+      "max": "Tutti al massimo"
+    },
+    "substat": {
+      "max": "Max"
+    },
+    "substatType": {
+      "min": "Roll minimo della substat",
+      "max": "Roll massimo della substat",
+      "mid": "Roll mediano della substat"
+    },
+    "maxTotalRolls": "La build attuale può avere al massimo <strong>{{value}}</strong> roll.",
+    "maxRolls": "Questa substat può avere al massimo 30 roll.",
+    "maxRollsMain": "Poiché almeno una stat principale è la stessa, questa substat può avere al massimo {{value}} roll.",
+    "feasibilityAlert": "La distribuzione attuale delle substat richiede almeno <strong>{{minSubLines}}</strong> righe di substat. Per renderla possibile, assegna <strong>{{minOtherRolls}}</strong> roll ad altre substat.",
+    "noDistributionAlert": "Nessuna distribuzione rispetta i filtri di stat: substat invariate",
+    "noDistributionTip": "Abbassa i filtri di stat, o distribuisci più roll",
+    "optAlert": {
+      "feasibilty": "Potrebbero restare altre substat da distribuire su stat che non servono al personaggio, perché la soluzione sia possibile.",
+      "scalesWith": "L'obiettivo di ottimizzazione e i vincoli selezionati scalano con: ",
+      "distribute": ". Il risolutore distribuirà i roll solo su queste statistiche secondarie."
+    },
+    "whatIf": "Una copia di prova di una build: cambia quello che vuoi, non viene equipaggiato niente.",
+    "back": "Torna a {{name}}",
+    "equipped": "Equipaggiato",
+    "distTitle": "Migliore distribuzione dei roll",
+    "distInfo": "Trova il modo migliore di spendere roll extra di substat su questa build per l'obiettivo di ottimizzazione, entro i vincoli e i roll che ogni substat può avere, poi li aggiunge alle substat.",
+    "distRolls": "roll extra",
+    "cancel": "Annulla",
+    "distUsed": "Usati circa {{used}} dei {{max}} roll che questi manufatti contengono",
+    "fineTune": "Cursori e limiti",
+    "fineTuneHint": "Cursori, la riga di tutte le substat e il limite di roll di ogni substat (quanti ne può aggiungere «Migliore distribuzione dei roll»)",
+    "columnTotal": "Totale",
+    "columnRolls": "Roll",
+    "directStatsWhatIf": "Totali delle stat inseriti a mano o letti da Enka: non viene equipaggiato niente.",
+    "distributed_one": "{{count}} roll distribuito",
+    "distributed_other": "{{count}} roll distribuiti",
+    "distributed_many": "{{count}} roll distribuiti",
+    "kqmsDone": "Substat impostate secondo gli standard KQM",
+    "kqmsLeft_one": "2 roll di ognuna. Distribuisci assegna l'altro.",
+    "kqmsLeft_other": "2 roll di ognuna. Distribuisci assegna gli altri {{count}}.",
+    "kqmsLeft_many": "2 roll di ognuna. Distribuisci assegna gli altri {{count}}.",
+    "oneRoll": "Un roll: {{value}}.",
+    "rollsGoTo": "I roll vanno a",
+    "rollsHeld": "Questi manufatti contengono fino a {{value}} roll",
+    "rollsOf": "Roll di {{stat}}",
+    "rollsUsed": "{{rolls}} roll · RV {{rv}}%",
+    "substats": "Substat",
+    "substatsInfo": "La somma delle substat dei cinque manufatti. Scrivi un totale, oppure aggiungi e togli roll.",
+    "tried": "{{tried}} distribuzioni provate in {{seconds}} s",
+    "trying": "Provo le distribuzioni…",
+    "distInput": "Statistiche secondarie",
+    "resetDialog": {
+      "title": "Reimpostare la build TC?",
+      "content": "La build TC attualmente configurata verrà cancellata."
+    },
+    "setPieces": "Set da {{count}}",
+    "newSet": "Nuovo set di manufatti",
+    "mainStats": "Statistiche principali",
+    "rollsLabel": "Roll:",
+    "statTotals": "Totali delle statistiche dei manufatti",
+    "statTotalsHint": "Scrivi i bonus di statistica da aggiungere sopra le statistiche principali. Usa Nuovo set di manufatti per scegliere gli effetti dei set.",
+    "distributed": "{{count}} roll distribuiti",
+    "kqmsLeft": "2 roll per ciascuna. Distribuisci colloca gli altri {{count}}."
+  },
+  "tabTeambuff": {
+    "team_reso": "Risonanza di squadra",
+    "resonance_tip": "La Risonanza elementale ha effetto solo se la squadra è al completo, con 4 personaggi."
+  },
+  "charContentModal": {
+    "allTeams_one": "Mostra la squadra",
+    "allTeams_other": "Mostra tutte le {{count}} squadre",
+    "allTeams_many": "Mostra tutte le {{count}} squadre",
+    "buildNoTeams": "Nessuna squadra la usa",
+    "buildTeams_one": "In uso in {{count}} squadra",
+    "buildTeams_other": "In uso in {{count}} squadre",
+    "buildTeams_many": "In uso in {{count}} squadre",
+    "builds": "Build salvate",
+    "duplicate": "Duplica",
+    "equipBuild": "Equipaggia questa build",
+    "loadoutDelete": "Eliminare questo loadout?",
+    "loadoutDeleteTeams_one": "Lo usa una squadra, {{names}}: il personaggio uscirà da quella squadra.",
+    "loadoutDeleteTeams_other": "Lo usano {{count}} squadre ({{names}}): il personaggio ne uscirà.",
+    "loadoutDeleteTeams_many": "Lo usano {{count}} squadre ({{names}}): il personaggio ne uscirà.",
+    "loadoutDeleted": "Loadout eliminato",
+    "loadoutTeam": "Nuova squadra con questo",
+    "loadouts": "Loadout",
+    "newTeam": "Nuova squadra",
+    "noTeams": "Non è ancora in nessuna squadra. Una squadra gioca la sua rotazione e trova la build migliore per essa.",
+    "rename": "Rinomina",
+    "teams": "Squadre",
+    "loadoutsWith": "Configurazioni di squadra con <2/>",
+    "addLoAndTeam": "Aggiungi configurazione + squadra",
+    "addTeam": "Aggiungi nuova squadra",
+    "savedBuilds": "Build salvate ({{count}})",
+    "allTeams": "Mostra tutte le {{count}} squadre"
+  },
+  "empty": {
+    "title": "Ancora nessun personaggio",
+    "description": "Importali dalla tua Galleria dei personaggi nel gioco con il tuo UID, oppure aggiungili a mano e imposta livello, talenti, costellazione ed equipaggiamento. I personaggi aggiunti qui si possono usare in qualsiasi squadra.",
+    "add": "Aggiungi a mano",
+    "noMatches": "Nessun personaggio corrisponde"
+  },
+  "multiSelect": {
+    "remove": "Rimuovi {{name}} dallo slot {{slot}}",
+    "first": "Lo slot 1 inizia in campo.",
+    "full": "Rimuovi una scelta per sostituirla.",
+    "count_one": "{{count}} di 4 personaggi scelto",
+    "count_other": "{{count}} di 4 personaggi scelti",
+    "count_many": "{{count}} di 4 personaggi scelti",
+    "done": "Fatto",
+    "hint": "Scegli nell'ordine della squadra. Il primo personaggio è quello in campo."
+  },
+  "header": {
+    "add": "Aggiungi personaggio"
+  },
+  "constellations": {
+    "title": "Costellazioni",
+    "level": "C{{level}} di {{max}}",
+    "setLevel": "Livello della costellazione",
+    "active": "Attiva",
+    "locked": "Bloccata",
+    "tc": "Theorycraft"
   },
   "card": {
     "favorite": "Aggiungi ai preferiti",
     "level": "Liv.",
     "noArtifacts": "Nessun manufatto",
-    "noSet": "Nessun effetto set",
-    "unfavorite": "Togli dai preferiti"
+    "noSet": "Nessun effetto del set",
+    "unfavorite": "Rimuovi dai preferiti"
   },
   "customTargets": {
-    "about": "Più colpi, ognuno con il suo peso, ottimizzati come un unico valore. Per il danno di un’intera rotazione, usa invece come obiettivo la rotazione della squadra.",
+    "about": "Più colpi, ciascuno con il suo peso, ottimizzati come un unico valore. Per i DAN di un'intera rotazione, usa invece come obiettivo la rotazione della squadra.",
     "addHit": "Aggiungi un colpo",
-    "bonusFor": "Statistiche bonus solo per questo colpo",
-    "bonusStats_one": "{{count}} statistica bonus",
-    "bonusStats_other": "{{count}} statistiche bonus",
+    "bonusFor": "Stat bonus solo per questo colpo",
+    "bonusStats_one": "{{count}} stat bonus",
+    "bonusStats_other": "{{count}} stat bonus",
+    "bonusStats_many": "{{count}} stat bonus",
     "changeHit": "Cambia il colpo",
     "copied": "Copiato",
     "copy": "Copia come testo, da condividere o importare",
     "copyName": "{{name}} (copia)",
     "delete": "Elimina",
-    "deleted": "“{{name}}” eliminato",
+    "deleted": "«{{name}}» eliminato",
     "dmg": "DAN",
     "edit": "Modifica obiettivo",
     "gone": "Non è un colpo di questo personaggio",
     "hitRemoved": "Colpo rimosso",
+    "hitsTitle": "Colpi",
     "hits_one": "{{count}} colpo",
     "hits_other": "{{count}} colpi",
-    "hitsTitle": "Colpi",
+    "hits_many": "{{count}} colpi",
     "import": "Importa",
     "infusion": "Infusione",
     "moveDown": "Sposta giù",
@@ -286,17 +289,36 @@
     "total": "Totale"
   },
   "deleteAsk": {
-    "detail_one": "Lascia la squadra in cui è, con le sue configurazioni. La sua arma e i suoi manufatti restano nel tuo inventario.",
-    "detail_other": "Lascia le {{count}} squadre in cui è, con le sue configurazioni. La sua arma e i suoi manufatti restano nel tuo inventario.",
-    "done": "Hai eliminato {{name}}",
+    "detail_one": "Uscirà dalla sua squadra, con i suoi loadout. Arma e manufatti restano nel tuo inventario.",
+    "detail_other": "Uscirà dalle {{count}} squadre in cui si trova, con i suoi loadout. Arma e manufatti restano nel tuo inventario.",
+    "detail_many": "Uscirà dalle {{count}} squadre in cui si trova, con i suoi loadout. Arma e manufatti restano nel tuo inventario.",
+    "done": "{{name}}: personaggio eliminato",
     "title": "Eliminare {{name}}?"
   },
   "gearTitle": "Equipaggiamento",
-  "statsTitle": "Statistiche",
+  "statsTitle": "Stat",
   "talents": {
     "title": "Talenti"
   },
   "toolbar": {
     "search": "Cerca personaggi"
-  }
+  },
+  "unequipArtifacts": "Rimuovi manufatti",
+  "unequipArtifactsDone_one": "{{count}} manufatto rimosso",
+  "unequipArtifactsDone_other": "{{count}} manufatti rimossi",
+  "unequipArtifactsDone_many": "{{count}} manufatti rimossi",
+  "unequipArtifactsTip": "Sposta nell'inventario tutti i manufatti che questo personaggio indossa, ad esempio per equipaggiare un'altra squadra. L'arma resta: un personaggio ne impugna sempre una.",
+  "bonusStats": {
+    "info": "Per i buff che mancano nei dati di gioco, come il cibo o una benedizione dell'Abisso: i valori sono sulla <2>Genshin Impact Wiki</2>. Contano nelle pagine di questo personaggio e in «Ottimizza squadra»."
+  },
+  "noLoadout": "Sembra che tu non abbia ancora aggiunto configurazioni/squadre con questo personaggio. Per fare <strong>theorycraft</strong> o <strong>ottimizzare</strong> devi aggiungerlo a una squadra.",
+  "teammateUsing": {
+    "weapon": "Il compagno <strong><1></1></strong> sta usando quest'arma.",
+    "artifact": "Il compagno <strong><1></1></strong> sta usando questo pezzo: <3></3>"
+  },
+  "jsonDescWarning": "Sembra che tu stia cercando di importare una configurazione multi-opt. Non è il posto giusto! Torna alla finestra precedente e premi <strong>Importa multi-opt.</strong>",
+  "newBadge": "Nuovo",
+  "newBadgeUpper": "NUOVO",
+  "mTargetDeleteConfirm": "Vuoi davvero eliminare «{{name}}»?",
+  "mTargetDuplicateSuffix": "(copia)"
 }

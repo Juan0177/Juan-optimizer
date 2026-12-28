@@ -1,5 +1,10 @@
 {
+  "SprawlingGreenery": {
+    "cond2ele": "После активации реакций <pyro>Горение</pyro>, <spread>Стимуляция</spread>, <bloom>Бутонизация</bloom> или <lunarbloom>Лунная бутонизация</lunarbloom>",
+    "cond3ele": "После активации реакций <aggravate>Обострение</aggravate>, <spread>Разрастание</spread>, <hyperbloom>Вегетация</hyperbloom> или <burgeon>Цветение</burgeon>"
+  },
   "EnduringRock": {
-    "hitCond": "После нанесения урона противникам, будучи под щитом"
+    "baseCond": "У персонажа активен щит или поблизости находится Лунная пелена, созданная реакцией <lunarcrystallize>Лунный кристалл</lunarcrystallize>",
+    "hitCond": "После нанесения урона врагам под щитом или рядом с Лунной пеленой, созданной реакцией <lunarcrystallize>Лунный кристалл</lunarcrystallize>"
   }
 }

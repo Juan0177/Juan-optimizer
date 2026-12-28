@@ -1,0 +1,57 @@
+{
+  "blessingCond": "Bénédiction actuelle",
+  "love": "Bénédiction de l’amour (appui simple)",
+  "honor": "Bénédiction de l’honneur (appui long)",
+  "burstCond": "Au nouveau monde actif (Bénédiction de l’amour)",
+  "accoladesCond": "Distinction (après la compétence élémentaire)",
+  "accoladesNormal": "Personne n’est scellé",
+  "accoladesLoveSeal": "Anastasya scellée (déchaînement de l’amour)",
+  "accoladesHonorSeal": "Coéquipiers scellés (déchaînement de l’honneur)",
+  "crownSc": "DGT d’Astroconduction de la couronne de l’étoile pâle (radiance)",
+  "crownSs": "DGT d’Astrodispersion de la couronne de l’étoile pâle (radiance)",
+  "burstCrownSc": "DGT d’Astroconduction supplémentaires de la couronne de l’étoile pâle (Au nouveau monde)",
+  "burstCrownSs": "DGT d’Astrodispersion supplémentaires de la couronne de l’étoile pâle (Au nouveau monde)",
+  "triumphSc": "Édit de l’étoile pâle : Triomphe - DGT d’Astroconduction",
+  "triumphSs": "Édit de l’étoile pâle : Triomphe - DGT d’Astrodispersion",
+  "evernightSc": "DGT d’Astroconduction de Nuit éternelle cédant devant l’aube",
+  "evernightSs": "DGT d’Astrodispersion de Nuit éternelle cédant devant l’aube",
+  "honorSc": {
+    "0": "DGT d’Astroconduction du 1er coup de lance bénie (radiance)",
+    "1": "DGT d’Astroconduction du 2e coup de lance bénie (radiance)",
+    "2": "DGT d’Astroconduction du 3e coup de lance bénie (radiance)",
+    "3": "DGT d’Astroconduction du 4e coup de lance bénie (radiance)",
+    "4": "DGT d’Astroconduction du 5e coup de lance bénie (radiance)"
+  },
+  "honorSs": {
+    "0": "DGT d’Astrodispersion du 1er coup de lance bénie (radiance)",
+    "1": "DGT d’Astrodispersion du 2e coup de lance bénie (radiance)",
+    "2": "DGT d’Astrodispersion du 3e coup de lance bénie (radiance)",
+    "3": "DGT d’Astrodispersion du 4e coup de lance bénie (radiance)",
+    "4": "DGT d’Astrodispersion du 5e coup de lance bénie (radiance)"
+  },
+  "doomSc": {
+    "0": "Édit de l’étoile pâle : Annihilation - DGT d’Astroconduction du 1er coup",
+    "1": "Édit de l’étoile pâle : Annihilation - DGT d’Astroconduction du 2e coup",
+    "2": "Édit de l’étoile pâle : Annihilation - DGT d’Astroconduction du 3e coup"
+  },
+  "doomSs": {
+    "0": "Édit de l’étoile pâle : Annihilation - DGT d’Astrodispersion du 1er coup",
+    "1": "Édit de l’étoile pâle : Annihilation - DGT d’Astrodispersion du 2e coup",
+    "2": "Édit de l’étoile pâle : Annihilation - DGT d’Astrodispersion du 3e coup"
+  },
+  "a4ScNote": "Étendue polaris : +1 cumul par libération.",
+  "c6TriumphSc": "C6 - DGT d’Astroconduction de Triomphe (au changement)",
+  "c6TriumphSs": "C6 - DGT d’Astrodispersion de Triomphe (au changement)",
+  "c6DoomSc": "C6 - DGT d’Astroconduction du 3e coup d’Annihilation (appui simple)",
+  "c6DoomSs": "C6 - DGT d’Astrodispersion du 3e coup d’Annihilation (appui simple)",
+  "accoladesHint": "Suit « Distinction (après la compétence élémentaire) » de la section Compétence élémentaire. Anastasya scellée : sa part est répartie à égalité entre ses coéquipiers (dans une équipe de 4, 12% → 16% chacun ; à C1 la part partagée est ×3 → 24%), et elle ne garde la sienne qu’à C1. Coéquipiers scellés : Anastasya reçoit toutes les parts (48% dans une équipe de 4), et les coéquipiers scellés ne gardent la leur qu’à C1.",
+  "c1Hint": "Par les distinctions. Chaque copie garde le type du personnage dont elle vient : copie Cryo = +15% d’ATQ, copie non Cryo = +60 de ME. Amour (Anastasya scellée) : sa copie est répartie entre les alliés et la part partagée est ×3 (dans une équipe de 4, une copie entière chacun). Honneur (alliés scellés) : Anastasya reçoit la copie de chaque allié.",
+  "c4Hint": "Tous les bonus des distinctions (DGT CRIT, ATQ et ME de C1) sont multipliés par 1.3.",
+  "dispCdSelf": "DGT CRIT — Anastasya",
+  "dispCdOthers": "DGT CRIT — chaque allié",
+  "dispAtkSelf": "ATQ — Anastasya (C1)",
+  "dispAtkCryo": "ATQ — chaque allié Cryo (C1)",
+  "dispEmOthers": "Maîtrise élémentaire — chaque allié non Cryo (C1)",
+  "dispEmSelf": "Maîtrise élémentaire — Anastasya (C1)",
+  "dispAtkNonCryo": "ATQ — chaque allié non Cryo (C1)"
+}

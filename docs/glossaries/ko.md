@@ -1,0 +1,13 @@
+# Korean glossary (g = the game's text, p = players, o = ours)
+- 원소전투 스킬 (short 스킬) / 원소폭발 (g); 특성; 일반 공격 / 강공격 / 낙하 공격; 짧은 터치 / 홀드 (g)
+- HP, 공격력, 방어력, 내성, 피해; 원소 피해 보너스 "불 원소 피해" (g); 물리
+- 치명타 확률 = 치확, 치명타 피해 = 치피, 원소 충전 효율 = 원충, 원소 마스터리 = 원마 (short: p); 치유 보너스
+- Reactions (g): 확산, 결정, 과부하, 감전, 초전도, 증발, 융해, 연소, 개화, 발화 (Burgeon), 만개 (Hyperbloom), 활성, 촉진, 발산, 빙결, 쇄빙, 달 감전, 달 개화, 달 결정, 별 초전도, 별 확산; Lunar reaction 달빛 반응; Stellar Glimmer 별빛 반응
+- 달빛 징조·보름; 밤혼 발산 / 밤혼 가호; 생명의 계약; 극지의 별영역; 섬광·별빛; 마도·비밀 의식; 각성·양기운 / 음기운; 소합일 / 대합일; 마녀의 계시, 마녀의 과제 (g)
+- 성유물: 꽃, 깃털, 모래, 성배, 왕관; 운명의 자리 (C0-C6); 재련; 세트; 스택; 재사용 대기시간 in kits, 쿨타임 in the app; 보호막 (shield) / 방어막 (ward); 필드 위 / 대기 상태; 나선 비경; 이벤트 기원 / 상시 기원; 기행; 스타라이트 교환
+- Stygian Onslaught 지맥 제압전 (g), Fearless 극한, Dire 절망 (g)
+- App: 빌드, 구성 (loadout), 팀, 파티원 (member, teammate), 로테이션, 오프너, 타임라인, 부옵션, 주옵션, 롤, 버프, 타격, 유지율, 부착 원소 (aura), 에너지, 입자, 전용 무기, 뽑기 (pull)
+- tiers 캐주얼, 좋음, 우수, 최상, 완벽; KQM 이론 연구; 팀 최적화; 원소폭발 시나리오; 로테이션 검색; 로테이션 작성; 개선 (Improve tab); 최적화; 초안; 고정 (artifacts: 잠금); 최소치; 요구치
+- 합니다체, …하세요. 5.5초. "…"
+- Bosses (stygian.json, g): 닻바위, 허공 등반, 달빛 고치, 고치 탈출, 용맹 상태, 담력, 액체 에너지, 대응 전략, 얼음 관, 방어막, 제거 모드, 강력 대응 상태, 분노, 그로기 (paralyzed), 방패 중갑 게, 바람 구슬
+- Later additions: 냉각 광선 (Sandrone's Condensed Beam, g), 달빛 강림 (Zibai "Moonfall", g), 성이 (Mona's Omen, g), 하녀의 규율 (Torrents of Spring "Royal Decree", g); 격변 / 증폭 반응 (p); 재구성 (Reshape), 지정 제작 (Define) (o); 잡템 (rainbow / mixed pieces, p); 복합 최적화 (multi-target); 장착 중 (Equipped); 되돌리기 (Undo); 롤 가치 / RV; 캐릭터 진열장

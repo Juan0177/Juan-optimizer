@@ -34,6 +34,7 @@ import {
   statName,
   WeaponName,
 } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import { getMainStatValue } from '@genshin-optimizer/gi/util'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import ScienceIcon from '@mui/icons-material/Science'
@@ -412,6 +413,7 @@ function SaveAsTcButton({
       srcTeamId: teamId,
     })
     if (!id) return
+    countUse('save-build')
     showUndoToast({
       message: t('kqmSave.done', {
         defaultValue: 'Saved as “{{name}}”',

@@ -1,63 +1,72 @@
 {
   "editor": {
-    "title": "Artefakt Editor",
+    "title": "Artefakt-Editor",
+    "rarity": "Seltenheit",
+    "level": "Stufe",
+    "unknownPieceName": "Name des Teils unbekannt",
+    "unknownSetName": "Name des Sets unbekannt",
+    "curSubEff": "Aktueller Roll-Wert",
+    "curSubEffDesc": "Alle 4 Artefaktstufen bekommst du einen Substat-Roll. Der <strong>Roll-Wert</strong> gibt in Prozent an, wie hoch er ausgefallen ist.",
+    "maxSubEff": "Max. Roll-Wert",
+    "maxSubEffDesc": "Der <strong>maximale Roll-Wert</strong> der Substats eines Artefakts gibt den RV an, wenn die übrigen Aufwertungen ihre Höchstwerte rollen.",
     "substat": {
-      "substatFormat": "Bonusattribut {{value}}",
-      "noSubstat": "Kein Bonusattribut",
-      "selectSub": "Bonusattribut auswählen",
+      "selectSub": "Wert auswählen",
       "error": {
-        "noCalc": "Aufwertungen konnten nicht bestimmt werden.",
-        "noOverRoll": "Bonusattribute können nicht mehr als {{value}}-mal aufgewertet werden."
+        "noCalc": "Rolls des Werts nicht berechenbar.",
+        "noOverRoll": "Ein Substat kann nicht mehr als {{value}}-mal gerollt werden."
       },
-      "noRoll": "Keine Aufwertungen",
+      "noRoll": "Keine Rolls",
+      "RollCount_one": "{{count}} Roll",
+      "RollCount_other": "{{count}} Rolls",
       "noStat": "Kein Wert",
-      "eff": "RV: <1></1>"
+      "eff": "RV: <1></1>",
+      "noSubstat": "Leer",
+      "substatFormat": "Substat {{value}}",
+      "nextRolls": "Nächste Rolls:",
+      "initialRoll": "Anfangsroll"
     },
-    "rarity": "Qualität",
-    "level": "Level",
-    "unknownPieceName": "Teil nicht bekannt",
-    "curSubEff": "Aktuelle Attributwertung",
-    "curSubEffDesc": "Alle 4 Artefakt-Stufen, wird 1 zufälliges Bonusattribut erhöht. <strong>Attributwertung</strong> zeigt, wie hoch die Bonusattributsaufwertung prozentual ausgefallen ist.",
-    "maxSubEff": "Max. Attributwertung",
-    "maxSubEffDesc": "Die <strong>Maximale Attributwertung</strong> eines Artefakts berechnet die Wertung unter der Annahme, dass alle verbleibenden zufälligen Aufwertungen maximal gut ausfallen.",
     "preview": "Artefaktvorschau",
     "dupArt": "Artefaktduplikat entdeckt",
     "upArt": "Aufgewertetes Artefakt entdeckt",
     "beforeEdit": "Vor dem Bearbeiten",
-    "btnSave": "Artefakt Speichern",
-    "btnAdd": "Artefakt Hinzufügen",
-    "btnClear": "Eingaben löschen",
+    "btnSave": "Artefakt speichern",
+    "btnAdd": "Artefakt hinzufügen",
+    "btnClear": "Leeren",
     "btnRandom": "Zufällig ausfüllen",
-    "btnUpdate": "Artefakt Aktualisieren",
-    "clearPrompt": "Artefakt in Bearbeitung. Soll die Eingabe abgebrochen werden?",
-    "unknownSetName": "Set nicht bekannt",
+    "btnUpdate": "Artefakt aktualisieren",
+    "clearPrompt": "Du bearbeitest gerade ein Artefakt. Willst du den Editor wirklich leeren?",
     "delete": "Löschen",
-    "confirmDelete": "Bist du sicher, dass du dieses Artefakt löschen willst?"
+    "confirmDelete": "Willst du dieses Artefakt wirklich löschen?",
+    "uploadBtn": "Screenshot hochladen (oder Strg+V)",
+    "unactivated": "Nicht aktiviert",
+    "addedToast": "Artefakt hinzugefügt",
+    "cleared": "Geleert",
+    "discard": "Dieses Artefakt verwerfen?",
+    "discardAction": "Verwerfen",
+    "discardDetail": "Es ist noch nicht in deinem Inventar.",
+    "inInventory": "In deinem Inventar",
+    "queueClear": "Stopp",
+    "queue_one": "Noch {{count}} Screenshot",
+    "queue_other": "Noch {{count}} Screenshots",
+    "scanHelp": {
+      "add": "Füge ihn mit Strg + V im Editor ein oder lade die Datei hoch. Bei mehreren Dateien füllt jede den Editor, sobald die davor hinzugefügt ist.",
+      "check": "Vergleiche die Werte, bevor du das Artefakt hinzufügst: Beim Scannen kann einer falsch gelesen werden.",
+      "pick": "Stell das Spiel auf Englisch, öffne dein Inventar bei den Artefakten und wähle eins aus.",
+      "scanners": "Für ein ganzes Inventar nutze einen der <scanners>Scanner</scanners>.",
+      "shoot": "Mach einen Screenshot vom ganzen Spiel oder mindestens von der Artefaktkarte. Unter Windows kopiert Alt + Druck das Fenster.",
+      "title": "Artefakte aus Screenshots scannen"
+    },
+    "start": "Wähle das Set und gib dann die Werte ein",
+    "thisOne": "Dieses",
+    "titleNew": "Artefakt hinzufügen",
+    "updatedToast": "Artefakt aktualisiert",
+    "wornBy": "Getragen von",
+    "screenshotAlt": "Screenshot, aus dem die Artefaktwerte gelesen werden",
+    "unreadable_one": "{{names}} konnte nicht gelesen werden. PNG- und JPG-Bilder funktionieren.",
+    "unreadable_other": "{{count}} Bilder konnten nicht gelesen werden ({{names}}). PNG- und JPG-Bilder funktionieren."
   },
-  "artifactFilter": "Artefakt Filter",
-  "filterLocation": {
-    "inventory": "Inventar",
-    "currentlyEquipped": "Aktuell Ausgerüstet",
-    "location": "Figuren"
-  },
-  "button": {
-    "unequipArtifacts": "Artefakte Ablegen",
-    "deleteArtifacts": "Artefakte Löschen",
-    "lockArtifacts": "Artefakte Sperren",
-    "unlockrtifacts": "Artefakte Entsperren",
-    "unequipArtifact": "Artefakt ablegen"
-  },
-  "buttonHint": "Hinweis: Die oberen roten Knöpfe gelten nur für <1>gefilterte Artefakte</1>",
-  "tipsOfTheDay": [
-    "Die maximale RV eines 4-Stern Artefakts liegt bei rund 540%.",
-    "Die maximale RV eines Artefakts sinkt meist durch das Verstärken. Dies ist absolut normal!",
-    "Bonusattribute mit 1-en sind für Scanner in Screenshots am schwersten zu erkennen.",
-    "Wenn alle Verstärkungen(6) das selbe Bonusattribut aufwerten, so wird dieses in Lila angezeigt.",
-    "Klicke beim Verstärken der Artefakte auf \"Details\", um diese währenddessen zu scannen.",
-    "Du kannst nun mehrere Artefakt-Screenshots zum scannen hochladen!"
-  ],
-  "mainStat": "Hauptattribut",
   "slot": "Platz",
+  "setEffectNum": "{{setNum}}er-Set",
   "slotName": {
     "flower": "Blume des Lebens",
     "plume": "Feder des Todes",
@@ -66,36 +75,132 @@
     "circlet": "Haarreif der Vernunft"
   },
   "info": {
-    "title": "Anleitung zum Bearbeiten/Verwalten von Artefakten",
-    "section1": "<0>Aufwertungen</0><1>Die <1>Anzahl der Aufwertungen</1> eines Bonusattributs ist rechts vom Attribut sichtbar und in Form von Balken dargestellt. Je höher die Anzahl der Aufwertungen, desto farbiger werden sowohl das Bonusattribut als auch der Balken dargstellt:<3></3>.</1><2>Attributwertung</2><3>Die Attributwertung (RV vom englischen Begriff \"Roll-Value\") eines Bonusattributs ist eine prozentuale Angabe des aktuellen Werts in Bezug auf den höchstmöglichen 5<1></1> Wert. Unser Beispielartefakt im Bild hat ein LP%-Attribut in Höhe von 5,3%, der maximal erreichbare Wert ist 5,8%. Daraus resultiert die Attributwertung: <3>5,3/5,8 = ~90%.</3></3><4>Aktuelle Wertung vs. Maximales Potential der Wertung</4><5>Ein 5<1></1> Artefakte mit 9 (4 anfänglichen + 5 zusätzlichen) zufälligen Aufwertungen, bei denen jede Aufwertung den höchstmöglichen Wert erhalten hat, besitzt 900% Attributwertung. Die meisten Artefakte werden diese Wertung nicht erreichen. Die <3>Aktuelle Attributwertung</3> gib dabei an, wie nahe das Artefakt aktuell diesem Maximalwert ist. Die <5>Maximale Attributwertung</5> gibt die höchstmögliche Attributwertung an, die erreicht werden kann, wenn alle Aufwertungen den höchstmöglichen Wert haben.</5>",
-    "section2": "<0>Artefakt Editor</0><1>Ein vollwertiger Artefakt-Editor für 3<1></1> bis 5<3></3> Artefakte. Wenn Bonusattribute eingetragen werden, werden die Werte jeder einzelnen Aufwertung und die Höhe der Aufwertung berechnet und angezeigt. Zusätzlich wird das überprüft ob das eingegebene Artefakt die korrekte Stufe hat und ob sonstige Eigenschaften stimmen.</1><2>Screenshot einscannen</2><3>Manuelle Eingabe liegt dir nicht? Artefakte können auf einem Bild automatisiert erkannt werden! Ein Klick auf <1>Zeig mir wie!</1> gibt eine Einführung.</3><4>Automatischer Artefaktscanner</4><5>Falls du Genshin auf dem PC spielst kannst du dir ein Programm herunterladen welches automatisch alle deine Artefakt für dich einscannt, importieren kannst du diese Daten dann in <1></1> Einstellungen. <3>Klicke hier</3> für eine Liste aller mit Stellar Optimizer kompatiblen Scanner.</5><6>Erkennung von Duplikaten / Aufwertungen</6><7>Wusstest du das Stellar Optimizer erkennen kann wenn du ein <1>Artefaktduplikat</1>, welches bereits in deiner Datenbank vorhanden ist, hinzufügst? Es kann auch erkennen ob das Artefakt im Editor die <3>aufgewertete Version</3> eines bereits vorhandenen Artefakts ist. Falls ein Duplikat oder eine Aufwertung erkannt wird, werden dir beide relevanten Artefakte in einer Vorschau angezeigt damit du diese vergleichen kannst(Siehe Bild).</7>",
-    "section3": "<0>Artefakt Inventar</0><1>Hier sind alle Artefakte zu sehen, die zum Stellar Optimizer hinzugefügt wurden. Mit den Filtern kannst du die Auswahl an angezeigten Artefakte weiter verfeinern.</1><2>Beispiel: Schrott-Artefakte finden</2><3>Durch die Verwendung von Filtern und dem anpassen der gewünschten Attributwertung können schnell Artefakte gefunden werden, die zur Aufwertung anderer Artefakte verwendet werden können.</3><4>In diesem Beispiel sind die Filter wie folgt gesetzt: </4><5><0><0>Level zwischen 0 und 8.</0><1>Nicht gesperrte Artefakte im Inventar.</1><2>Ausschluss von LP, VTD und Aufladerate aus der Berechnung der Attributwertung.</2><3>Aufsteigend sortiert nach maximaler Attributwertung.</3></0></5><6>Dies sortiert die Artefakte nach geringster Wertung für die gewählten Bonusattribute.</6>"
+    "title": "Anleitung zum Bearbeiten und Verwalten von Artefakten",
+    "section1": "<0>Substat-Rolls</0><1>Die <1>Zahl der Rolls</1> eines Substats steht rechts daneben, dargestellt durch Balken. Mit mehr Rolls wird der Substat außerdem heller, und jeder Balken wird farbiger, je höher der Wert des Rolls ist: <3></3>.</1><2>Roll-Wert eines Substats</2><3>Der Roll-Wert (RV) eines Substats gibt in Prozent an, wie nahe der aktuelle Wert am höchstmöglichen Wert eines 5<1></1> liegt. Im Bild ist der höchste Roll von LP% 5.8%. Als RV: <3>5.3/5.8 ~ 90%.</3></3><4>Aktueller und maximaler Roll-Wert</4><5>Hat ein 5<1></1> insgesamt 9 Rolls (4 anfängliche + 5 weitere) und jeder davon den höchsten Wert, ist es ein Artefakt mit 900% RV. Die meisten Artefakte haben nicht so viel Glück. Der <3>aktuelle RV</3> eines Artefakts ist sein Anteil an diesem Höchstwert. Der <5>maximale RV</5> ist der höchste RV, den das Artefakt noch erreichen kann, wenn alle übrigen Rolls den höchsten Wert haben.</5>",
+    "section2": "<0>Artefakt-Editor</0><1>Ein vollwertiger Editor für Artefakte von 3<1></1> bis 5<3></3>. Gibst du einen Substat ein, werden die genauen Roll-Werte berechnet. Der Editor prüft auch, ob die Zahl der Rolls zur Stufe des Artefakts passt, und kontrolliert weitere Angaben.</1><2>Screenshots scannen</2><3>Tippen liegt dir nicht? Du kannst deine Artefakte mit Screenshots einscannen! Klicke im Artefakt-Editor auf <1>Zeig mir, wie!</1>, um mehr zu erfahren.</3><4>Automatischer Artefaktscanner</4><5>Wenn du Genshin auf dem PC spielst, kannst du ein Tool herunterladen, das automatisch alle deine Artefakte scannt, und die Daten dann unter <1></1> „Einstellungen“ importieren. <3>Klicke hier</3> für eine Liste der Scanner, die mit Stellar Optimizer funktionieren.</5><6>Erkennung von Duplikaten/Aufwertungen</6><7>Wusstest du, dass Stellar Optimizer erkennt, wenn du ein <1>Duplikat</1> eines vorhandenen Artefakts hinzufügst? Es erkennt auch, ob das Artefakt im Editor eine <3>Aufwertung</3> eines vorhandenen ist. Dann kannst du die beiden Artefakte in einer Vorschau vergleichen (siehe Bild).</7>",
+    "section3": "<0>Artefaktinventar</0><1>Hier siehst du alle Artefakte, die du zu Stellar Optimizer hinzugefügt hast. Mit den Filtern kannst du die Ansicht weiter eingrenzen. </1><2>Beispiel: Futter-Artefakte finden</2><3>Mit dem Artefaktfilter und dem RV findest du schnell Artefakte, die du als Futter nutzen kannst.</3><4>In diesem Beispiel sind die Filter so eingestellt: </4><5><0><0>Stufe auf 0–8 begrenzt.</0><1>Entsperrte Artefakte im Inventar.</1><2>LP, VTD und Aufladerate zählen nicht zum RV.</2><3>Aufsteigend nach maximalem Roll-Wert sortiert.</3></0></5><6>So zeigt das Inventar zuerst die Artefakte mit dem niedrigsten RV bei den gewünschten Substats.</6>",
+    "heading": "Artefakt-Anleitung",
+    "showExample": "Diese Artefakte anzeigen"
   },
-  "sortMap": {
-    "level": "Level",
-    "efficiency": "Aktuelle Attributwertung",
-    "mefficiency": "Maximale Attributwertung"
-  },
+  "artifactFilter": "Artefaktfilter",
   "efficiencyFilter": {
-    "title": "In Berechnung der Attributwertung zu berücksichtigende Bonusattribute"
+    "title": "Substats, die beim Roll-Wert zählen"
   },
+  "filterLocation": {
+    "location": "Figuren",
+    "inventory": "Inventar",
+    "currentlyEquipped": "Aktuell ausgerüstet"
+  },
+  "button": {
+    "unequipArtifact": "Artefakt ablegen",
+    "unequipArtifacts": "Artefakte ablegen",
+    "deleteArtifacts": "Artefakte löschen",
+    "lockArtifacts": "Artefakte sperren",
+    "unlockrtifacts": "Artefakte entsperren"
+  },
+  "buttonHint": "Hinweis: Die roten Knöpfe oben gelten nur für <1>gefilterte Artefakte</1>",
+  "tipsOfTheDay": [
+    "Der maximale RV eines 4-Sterne-Artefakts liegt bei rund 540%.",
+    "Der maximale RV eines Artefakts sinkt meist beim Aufwerten. Das ist völlig normal!",
+    "Substats mit „1“ sind in Screenshots am schwersten zu scannen.",
+    "Wenn alle deine Rolls (6) in einen einzigen Substat gegangen sind, wird er lila!",
+    "Klicke beim Aufwerten im Spiel auf „Details“, um deine Artefakte währenddessen zu scannen.",
+    "Du kannst jetzt mehrere Artefakt-Screenshots zum Scannen hochladen!"
+  ],
+  "sortMap": {
+    "level": "Stufe",
+    "efficiency": "Aktueller Roll-Wert",
+    "mefficiency": "Maximaler Roll-Wert"
+  },
+  "mainStat": "Mainstat",
+  "showingNum_one": "<1>{{count}}</1> von {{value}} Artefakt angezeigt",
+  "showingNum_other": "<1>{{count}}</1> von {{value}} Artefakten angezeigt",
   "resetFilters": "Filter zurücksetzen",
-  "setEffectNum": "{{setNum}}er-Set",
   "edit": "Artefakt bearbeiten",
   "autocompleteLabels": {
     "sets": "Artefaktsets",
-    "mainStats": "Hauptattribute",
-    "substats": "Bonusattribute",
+    "mainStats": "Mainstats",
+    "substats": "Substats",
     "set": "Artefaktset"
   },
-  "addNew": "Neues Artefakt Hinzufügen",
-  "equippedArt": "Alle Ausgerüsteten Artefakte",
-  "artInInv": "Alle unausgerüsteten Artefakte",
+  "substat_one": "{{count}} Substat",
+  "substat_other": "{{count}} Substats",
+  "sub_one": "{{count}} Sub",
+  "sub_other": "{{count}} Subs",
+  "addNew": "Neues Artefakt hinzufügen",
   "showDup": "Duplikate anzeigen",
-  "noDupAlert": "Es sind keine Artefaktduplikate in deinem Inventar vorhanden.",
+  "noDupAlert": "In deinem Inventar gibt es keine doppelten Artefakte.",
+  "cantDeleteLock": "Das Artefakt ist gesperrt und kann nicht gelöscht werden",
+  "equippedArt": "Alle ausgerüsteten Artefakte",
+  "artInInv": "Alle nicht ausgerüsteten Artefakte",
+  "locationsTooltip": "Schalte „Ausgerüstet“ aus, um nach bestimmten Figuren zu filtern",
+  "noArtifacts": "Du hast anscheinend noch keine Artefakte hinzugefügt. Wenn du willst, können <1>automatische Scanner</1> den Import beschleunigen!",
   "subheadings": {
-    "general": "Generell",
+    "general": "Allgemein",
     "inventory": "Inventar",
-    "rollvalue": "Attributwertung"
-  }
+    "rollvalue": "Roll-Wert"
+  },
+  "levelSliderTitle": "Stufe",
+  "rvSliderBtn": {
+    "maximum": "Max. RV",
+    "current": "RV"
+  },
+  "builds_one": "{{count}} Build",
+  "builds_other": "{{count}} Builds",
+  "artifactUsage": "Das Artefakt wird in diesen Builds genutzt:",
+  "header": {
+    "guide": "Anleitung",
+    "duplicates": "Duplikate anzeigen",
+    "add": "Artefakt hinzufügen"
+  },
+  "filters": {
+    "title": "Filter",
+    "active_one": "{{count}} aktiv",
+    "active_other": "{{count}} aktiv",
+    "groups": {
+      "artifact": "Artefakt",
+      "stats": "Werte"
+    },
+    "unequipped": "Nicht ausgerüstet",
+    "equipped": "Ausgerüstet",
+    "rvType": "Art des Roll-Werts",
+    "rvCurrent": "Aktuell",
+    "rvMax": "Max."
+  },
+  "bulk": {
+    "title": "Sammelaktionen",
+    "hint_one": "Gilt für das {{count}} Artefakt, das zu deinen Filtern passt.",
+    "hint_other": "Gilt für die {{count}} Artefakte, die zu deinen Filtern passen.",
+    "unequip": "Figuren ablegen lassen",
+    "lock": "Sperren",
+    "unlock": "Entsperren",
+    "delete": "Entsperrte Artefakte löschen",
+    "deleteAction": "Löschen",
+    "deleteDetail": "Alle, die zu deinen Filtern passen, werden gelöscht, auch ausgerüstete; die gesperrten bleiben.",
+    "deleteTitle_one": "{{count}} Artefakt löschen?",
+    "deleteTitle_other": "{{count}} Artefakte löschen?",
+    "locked_one": "{{count}} Artefakt gesperrt",
+    "locked_other": "{{count}} Artefakte gesperrt",
+    "unequipped_one": "{{count}} Artefakt abgelegt",
+    "unequipped_other": "{{count}} Artefakte abgelegt",
+    "unlocked_one": "{{count}} Artefakt entsperrt",
+    "unlocked_other": "{{count}} Artefakte entsperrt"
+  },
+  "delete": "Löschen",
+  "card": {
+    "allSubstats": "Alle Substats",
+    "rollValue": "RV"
+  },
+  "empty": {
+    "add": "Von Hand hinzufügen",
+    "noMatches": "Keine passenden Artefakte",
+    "title": "Noch keine Artefakte",
+    "upload": "Datei hochladen"
+  },
+  "setOrder": {
+    "label": "Sets sortieren",
+    "name": "A–Z",
+    "release": "Neueste zuerst"
+  },
+  "setSearch": "Artefaktsets suchen"
 }

@@ -1,0 +1,11 @@
+{
+  "windfavoredState": "In der <strong>Haltung des eleganten Windes</strong>",
+  "p1": {
+    "pyroCondName": "<strong>Hanega – Gesang des Windes</strong> kam mit <pyro>Pyro</pyro> in Berührung",
+    "cryoCondName": "<strong>Hanega – Gesang des Windes</strong> kam mit <cryo>Kryo</cryo> in Berührung"
+  },
+  "p2Dmg": "SCH der Windpfeile",
+  "c1BonusKey": "Bonus-Skalierung der Windpfeile",
+  "c2CondName": "Differenz zwischen max. und aktuellem Kuugoryoku",
+  "c6Key": "Mult. von „Shugen – Traurig schwingender Vorhang“"
+}

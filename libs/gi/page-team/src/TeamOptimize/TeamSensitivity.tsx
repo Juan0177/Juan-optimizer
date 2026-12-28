@@ -1,3 +1,4 @@
+import { section } from '@genshin-optimizer/common/react-util'
 import { InfoTooltipInline } from '@genshin-optimizer/common/ui'
 import type {
   KqmResult,
@@ -32,6 +33,7 @@ import type { TeamOpt, TeamOptSavedSensitivity } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import { giTokens } from '@genshin-optimizer/gi/theme'
+import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { bentoTileSx, CharacterName, TILE } from '@genshin-optimizer/gi/ui'
 import type { Theme } from '@mui/material'
 import { alpha, Box, ButtonBase, Skeleton, Typography } from '@mui/material'
@@ -357,7 +359,7 @@ const formatChange = (value: number) =>
  * the team's damage, against the result (same rotation, buffs, builds and weapons). For KQM's
  * builds (`result.kqm`): a roll is a KQM Standard roll on them, at KQM's talents and level.
  */
-export function TeamSensitivity({
+export const TeamSensitivity = section(function TeamSensitivity({
   teamId,
   members,
   teamOpt,
@@ -367,6 +369,8 @@ export function TeamSensitivity({
 }: {
   teamId: string
   members: TeamOptMember[]
+  /** (the members' levels are read with it) */
+  teamData: TeamData | undefined
   /** The settings the result was found with */
   teamOpt: TeamOpt
   result: TeamOptResult | { kqm: KqmResult }
@@ -729,7 +733,6 @@ export function TeamSensitivity({
                       ...stickySx,
                       ...smallLabelSx,
                       textAlign: 'left',
-                      whiteSpace: 'nowrap',
                     }}
                   >
                     {group.label}
@@ -834,7 +837,7 @@ export function TeamSensitivity({
       )}
     </Box>
   )
-}
+})
 
 /**
  * A talent row's cell at its highest: what its last level adds (undefined: not a talent row, the

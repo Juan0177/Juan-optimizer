@@ -1,0 +1,10 @@
+{
+  "SprawlingGreenery": {
+    "cond2ele": "หลังเกิดปฏิกิริยา<pyro>ติดไฟ</pyro> <spread>ปลุกเร้า</spread> <bloom>งอกเงย</bloom> หรือ<lunarbloom>งอกเงยจันทรา</lunarbloom>",
+    "cond3ele": "หลังเกิดปฏิกิริยา<aggravate>บีบอัด</aggravate> <spread>แพร่ขยาย</spread> <hyperbloom>ไฮเปอร์บลูม</hyperbloom> หรือ<burgeon>เบ่งบาน</burgeon>"
+  },
+  "EnduringRock": {
+    "baseCond": "ตัวละครมีโล่ปกป้อง หรือมี Moondrift จาก<lunarcrystallize>ตกผลึกจันทรา</lunarcrystallize>อยู่ใกล้เคียง",
+    "hitCond": "หลังสร้างความเสียหายให้ศัตรูขณะมีโล่ปกป้อง หรือขณะมี Moondrift จาก<lunarcrystallize>ตกผลึกจันทรา</lunarcrystallize>อยู่ใกล้เคียง"
+  }
+}

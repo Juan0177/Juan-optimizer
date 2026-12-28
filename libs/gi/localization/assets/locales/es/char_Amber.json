@@ -1,7 +1,7 @@
 {
-  "secondArrow": "(2a Flecha)",
+  "secondArrow": "(2.ª flecha)",
   "critRateBonus": "Bono de Prob. CRIT de <strong>Lluvia ardiente</strong>",
-  "aoeRangeBonus": "Bono de Rango AdE de <strong>Lluvia ardiente</strong>",
-  "manualDetonationDmg": "Daño por Detonación manual",
-  "c6CondName": "<strong>Lluvia ardiente</strong> usada"
+  "aoeRangeBonus": "Aumento del AdE de <strong>Lluvia ardiente</strong>",
+  "manualDetonationDmg": "Daño de detonación manual",
+  "c6CondName": "Tras usar <strong>Lluvia ardiente</strong>"
 }

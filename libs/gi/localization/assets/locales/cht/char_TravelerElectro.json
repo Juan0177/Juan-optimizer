@@ -1,16 +1,21 @@
 {
   "skill": {
-    "amuletGenAmt": "Number of Abundance Amulets generated",
-    "absorb": "After absorbing an Abundance Amulet"
+    "amuletGenAmt": "產生的豐穰勾玉數量",
+    "absorb": "獲得豐穰勾玉後",
+    "enerRest": {
+      "none": "每枚勾玉的元素能量回復",
+      "over35": "每枚勾玉的元素能量回復（元素能量高於 35%）",
+      "under35": "每枚勾玉的元素能量回復（元素能量低於 35%）"
+    }
   },
   "burst": {
-    "3rd": "3rd Falling Thunder DMG",
-    "thunderCd": "Falling Thunder CD"
+    "3rd": "第三次威光落雷傷害",
+    "thunderCd": "威光落雷冷卻時間"
   },
   "passive2": {
-    "enerRech_": "Abundance Amulet Energy Recharge Effect Inc."
+    "enerRech_": "豐穰勾玉額外元素充能效率"
   },
   "c2": {
-    "thunderHit": "Opponent's been hit by <strong>Falling Thunder</strong>"
+    "thunderHit": "敵人已被<strong>威光落雷</strong>命中"
   }
 }

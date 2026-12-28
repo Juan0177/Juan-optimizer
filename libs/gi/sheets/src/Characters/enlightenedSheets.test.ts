@@ -13,22 +13,22 @@ const i18nKey = (section: DocumentSection) => {
 /**
  * The Enlightenment passive says when Accord is missing (a player report: Ganyu's Accord and a
  * checked Grand Accord switch did nothing, with Shenhe in the party but not Enlightened), and
- * shows the Grand Accord switch only when two Enlightened members pair for it (Zhongli alone has
- * Accord, not Grand Accord).
+ * shows the Grand Accord switch only when two Enlightened members pair for it. Zhongli counts as
+ * both kinds, so any other Enlightened character will do for him.
  */
 describe('Enlightenment passives', () => {
   it.each([
     ['Ganyu', 'enlightened.noAccord.yang'],
     ['Shenhe', 'enlightened.noAccord.yin'],
-    ['Zhongli', undefined],
+    ['Zhongli', 'enlightened.noAccord.both'],
   ] as const)('%s', (key, hint) => {
     const { en } = characterFormulas[key]
     const sections = getCharSheet(key, 'F')!.talent.lockedPassive!.sections
     const hints = sections.filter((s) => s.canShow === en.noAccord)
-    expect(hints.map(i18nKey)).toEqual(hint ? [hint] : [])
+    expect(hints.map(i18nKey)).toEqual([hint])
     const grandAccord = sections.find(
       (s) => 'path' in s && s.path === en.condGrandAccordPath
     )
-    expect(grandAccord?.canShow).toBe(en.canGrandAccord)
+    expect(grandAccord?.canShow).toBe(en.accord)
   })
 })

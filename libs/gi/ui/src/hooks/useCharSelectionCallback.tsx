@@ -1,5 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -17,6 +18,7 @@ export function useCharSelectionCallback() {
       // Create a new character + weapon, with linking if char isnt in db.
       if (!character) {
         database.chars.getWithInitWeapon(characterKey)
+        countUse('add-character')
       }
       navigate(`/characters/${characterKey}`)
     },

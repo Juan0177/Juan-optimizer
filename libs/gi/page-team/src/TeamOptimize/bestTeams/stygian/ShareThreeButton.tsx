@@ -70,6 +70,7 @@ function ShareThreeDialog({
   }, [t, language, database, gender, outcome, used, changed, theme])
   return (
     <CardImageDialog
+      use="picture-team"
       title={t('bestTeams.card.share')}
       alt={t('bestTeams.stygian.link')}
       fileName="stygian-three-teams"

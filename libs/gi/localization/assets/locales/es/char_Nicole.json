@@ -1,0 +1,13 @@
+{
+  "skillCond": "Bajo el efecto de la gracia de la kénosis",
+  "guidanceCond": "Personaje en uso bajo el efecto de la guía de la teosis",
+  "nicoleGuidanceCond": "Nicole bajo el efecto de la guía de la teosis",
+  "projectionExplain": "El daño de la proyección está en los objetivos de cada compañero",
+  "arcaneProjectionDmg": "Daño de proyección arcana: unidad",
+  "graceEnhanced": "Efecto de la gracia de la kénosis potenciado",
+  "guidanceEnhanced": "Efecto de la guía de la teosis potenciado",
+  "c4Cond": "Bajo el efecto de la bendición del pionero",
+  "projection_dmgInc": "Aumento de daño adicional de proyección arcana",
+  "guidance": "La gracia de la kénosis del personaje en uso pasa a guía de la teosis",
+  "nicoleGuidance": "La gracia de la kénosis de Nicole pasa a guía de la teosis"
+}

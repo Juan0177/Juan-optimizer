@@ -7,7 +7,7 @@
     }
   },
   "p1": {
-    "desc": "<strong>情熱の薙ぎ払い</strong>のヒットノルマを1減少"
+    "desc": "<strong>情熱の薙ぎ払い</strong>の必要ヒット数が1減少"
   },
   "p2": {
     "activeShield": "キャラクターが<strong>情熱の薙ぎ払い</strong>のシールドに守られている"
@@ -20,6 +20,6 @@
     "swingHit": "敵に<pyro>振り回しダメージ</pyro>をヒット"
   },
   "c6": {
-    "duringCharge": "重撃攻撃中"
+    "duringCharge": "重撃の発動中"
   }
 }

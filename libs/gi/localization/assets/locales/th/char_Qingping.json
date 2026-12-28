@@ -1,0 +1,18 @@
+{
+  "captureBlackDmg": "ความเสียหายจับกินต่อศัตรูที่มีหมากดำ",
+  "stonesPerCapture": "จำนวนหมากขาวต่อการจับกิน",
+  "a1DmgCond": "Subtle Foresight: สแต็คความเสียหาย",
+  "a1CritRateCond": "Subtle Foresight: สแต็คอัตราคริ",
+  "a1EnerRechCond": "Subtle Foresight: สแต็คการฟื้นฟูพลังงาน",
+  "a1AvgCond": "Subtle Foresight: จำนวนหมากขาวที่วาง (เฉลี่ย)",
+  "a1Stone_other": "{{count}} เม็ด",
+  "a4DmgInc": "การจับกินครั้งถัดไปหลังท่าไม้ตาย: เพิ่มความเสียหาย",
+  "a4CaptureDmg": "ความเสียหายจับกินหลังท่าไม้ตาย",
+  "a4CaptureBlackDmg": "ความเสียหายจับกินหลังท่าไม้ตาย ต่อศัตรูที่มีหมากดำ",
+  "a1MaxStacks": "สแต็คสูงสุดของบัฟ Subtle Foresight แต่ละอย่าง",
+  "grandAccordShare": "มหาสมจารีต: สมาชิกไขศาสตร์ลับคนอื่นได้รับบัฟ Subtle Foresight ตามสัดส่วนนี้",
+  "c1Duration": "เวลาที่กระดานหมากยืดออกไป",
+  "c1Interval": "ช่วงห่างของหมากขาวเพิ่มเติม",
+  "c2Cond": "จำนวนการจับกินบนกระดานหมากปัจจุบัน",
+  "c2CaptureDmg": "โบนัสความเสียหายจับกิน"
+}

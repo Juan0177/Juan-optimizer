@@ -1,8 +1,11 @@
 {
   "quill": "Băng Linh có hiệu lực",
   "c4": "Số tầng Sương Tiêu Quyết tiêu hao",
-  "pressQuota": "Giới hạn kích hoạt khi nhấn",
-  "holdQuota": "Giới hạn kích hoạt khi nhấn giữ",
-  "pressDuration": "Thời gian tồn tại khi nhấn",
-  "holdDuration": "Thời gian tồn tại khi nhấn giữ"
+  "pressQuota": "Số lần kích hoạt tối đa (nhấn)",
+  "holdQuota": "Số lần kích hoạt tối đa (nhấn giữ)",
+  "pressDuration": "Thời gian duy trì (nhấn)",
+  "holdDuration": "Thời gian duy trì (nhấn giữ)",
+  "enlightened": {
+    "quillHydro": "<hydro>Sát Thương Nguyên Tố Thủy</hydro> của các thành viên Khải Huyền cũng kích hoạt <strong>Băng Linh</strong> (và dùng số lần hiệu lực của nó)"
+  }
 }

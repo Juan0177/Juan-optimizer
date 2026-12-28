@@ -145,10 +145,10 @@
   "lockedPassive": {
     "name": "Iluminación: Cuernos del alba",
     "description": {
-      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Recibiendo la lluvia»</strong>, Ganyu se convertirá en un <strong>personaje iluminado: yang</strong>",
+      "0": "Tras completar la misión <strong>«Compendio de la iluminación: Recibiendo la lluvia»</strong>, Ganyu se convertirá en un <strong>personaje iluminado: yang radiante</strong>",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "3": "Los usos de la Habilidad Elemental, <strong>Senda de Chilin</strong>, aumentan en 1. Cuando solo haya un personaje <cryo>Cryo</cryo> en el equipo, al disparar una flecha helada, si hay lotos de hielo creados con la Habilidad Elemental, <strong>Senda de Chilin</strong>, en las inmediaciones, se consumirá uno de estos para que la <strong>explosión de escarcha</strong> de la actual flecha helada inflija un 300% del daño original. Cuando el equipo incluya al menos a dos personajes <cryo>Cryo</cryo>, cada vez que use la Habilidad Elemental, <strong>Senda de Chilin</strong>, Ganyu obtendrá una carga de <strong>canon misterioescarcha</strong>, que puede acumularse hasta 2 veces. La próxima vez que golpee a un enemigo con una flecha helada, consumirá una carga de <strong>canon misterioescarcha</strong> para activar un efecto similar al de <strong>explosión de escarcha</strong> que infligirá un 200% del daño original.",
+      "3": "Los usos de la Habilidad Elemental, <strong>Senda de Chilin</strong>, aumentan en 1. Cuando solo haya un personaje <cryo>Cryo</cryo> en el equipo, al disparar una flecha helada, si hay lotos de hielo creados con la Habilidad Elemental, <strong>Senda de Chilin</strong>, en las inmediaciones, se consumirá uno de estos para que la <strong>explosión de escarcha</strong> de la actual flecha helada inflija un 400% del daño original. Cuando el equipo incluya al menos a dos personajes <cryo>Cryo</cryo>, cada vez que use la Habilidad Elemental, <strong>Senda de Chilin</strong>, Ganyu obtendrá una carga de <strong>canon misterioescarcha</strong>, que puede acumularse hasta 2 veces. La próxima vez que golpee a un enemigo con una flecha helada, consumirá una carga de <strong>canon misterioescarcha</strong> para activar un efecto similar al de <strong>explosión de escarcha</strong> que infligirá un 300% del daño original.",
       "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Gran avenencia</strong></tooltip>",
       "5": "El Daño CRIT de Ganyu aumenta en un 40%."
     }
@@ -211,7 +211,7 @@
     "upgradedDescription": {
       "0": "Utilizar la Habilidad Elemental, <strong>Senda de Chilin</strong>, hace que durante 30 s no se requiera cargar la siguiente flecha helada.",
       "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Avenencia</strong></tooltip>",
-      "2": "Aumenta el Daño CRIT de la primera flecha helada anteriormente descrita y de su explosión de escarcha en un 60%."
+      "2": "Aumenta el Daño CRIT de la primera flecha helada anteriormente descrita y de su explosión de escarcha en un 100%."
     }
   }
 }

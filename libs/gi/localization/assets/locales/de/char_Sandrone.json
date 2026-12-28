@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "Fagios Berechnungsleistung ist über 50",
+  "prismMult_": "Mult. des Prismageschosses",
+  "a1TacticsCond": "Verbrauchte Stapelungen <strong>Verbesserte Taktik</strong>",
+  "rayMult_": "Mult. des Energiestrahls",
+  "c1Cond": "Im Modus „Berechnung“",
+  "beam_critDMG_": "KSCH des Kondensationsstrahls (heftiger Schlag)",
+  "c2Cond": "Abgefeuerte Kondensationsstrahlen (heftiger Schlag)",
+  "c4StellarDmg": "Abgestimmter Angriff: Stellar-Supraleiter-SCH",
+  "c4StellarSwirlDmg": "Abgestimmter Angriff: Stellar-Verwirbelung-SCH",
+  "c6Dmg": "SCH des zusätzlichen Strahls",
+  "c6StellarDmg": "Zusätzlicher Strahl: Stellar-Supraleiter-SCH",
+  "c6StellarSwirlDmg": "Zusätzlicher Strahl: Stellar-Verwirbelung-SCH"
+}

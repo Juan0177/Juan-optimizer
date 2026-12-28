@@ -1,0 +1,10 @@
+{
+  "a1Cond": "處於<strong>太陰降</strong>效果下",
+  "stride_dmgInc": "靈駒飛踏額外傷害提升",
+  "stride_lunarcrystallize_dmg_": "靈駒飛踏月結晶傷害加成",
+  "shift_lunarcrystallize_mult_": "月轉時隙月結晶倍率",
+  "c1Cond": "切換至<strong>月轉時隙</strong>模式後的首次<strong>靈駒飛踏</strong>",
+  "c2Cond": "處於<strong>月轉時隙</strong>模式下",
+  "c4Cond": "處於<strong>月渙華</strong>效果下",
+  "c6Cond": "消耗超過 70 點的<strong>時隙浮光</strong>"
+}

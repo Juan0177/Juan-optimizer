@@ -1,17 +1,17 @@
 {
   "burstC": {
-    "name": "Kiếm Ánh Sáng",
-    "start5": "Bắt đầu ở 5 tầng",
-    "addStacks": "50% cơ hội nhận thêm mỗi tầng",
+    "name": "Số tầng Năng Lượng của Kiếm Ánh Sáng",
     "dmg": "Sát thương nổ Kiếm Ánh Sáng",
-    "bonusScaling": "Lượng tăng bội số của Kiếm Ánh Sáng"
+    "start5": "Bắt đầu với 5 tầng Năng Lượng của Kiếm Ánh Sáng",
+    "addStacks": "50% cơ hội nhận thêm tầng Năng Lượng từ Tấn Công Thường, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ",
+    "bonusScaling": "Hệ số tăng của Kiếm Ánh Sáng"
   },
   "c1C": {
-    "name": "Sau khi hiệu quả <strong>Trái Tim Băng Giá</strong> bị tiêu hao",
+    "name": "Sau khi tiêu hao tầng <strong>Trái Tim Băng Giá</strong>",
     "durationStack": "6s + 6s mỗi tầng, tối đa 18s"
   },
-  "passive1": "Sát thương Kiếm Ánh Sáng",
   "c4C": {
     "dmgBonus": "Tăng sát thương nổ Kiếm Ánh Sáng"
-  }
+  },
+  "passive1": "Sát thương Kiếm Ánh Sáng vỡ"
 }

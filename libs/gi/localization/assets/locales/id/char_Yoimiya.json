@@ -1,6 +1,6 @@
 {
-  "c1": "Setelah mengalahkan musuh yang terkena <strong>Aurous Blaze</strong>",
-  "c2": "Setelah mengakibatkan CRIT <pyro>Pyro DMG</pyro>",
-  "normPyroInfus": "<pyro>Normal Atk. Pyro Infusion</pyro>",
-  "c6Key_": "Mult. Blazing Arrow"
+  "c1": "Setelah mengalahkan musuh yang terpengaruh <strong>Aurous Blaze</strong>",
+  "c2": "Setelah mengakibatkan <pyro>CRIT Pyro DMG</pyro>",
+  "normPyroInfus": "<pyro>Pyro Infusion Normal Att.</pyro>",
+  "c6Key_": "Pengali Blazing Arrow"
 }

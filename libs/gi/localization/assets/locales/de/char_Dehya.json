@@ -1,0 +1,7 @@
+{
+  "inFieldAndTakeDmg": "Nachdem eine aktive Figur im Feld von „Unzähmbares Schwertjoch“ Schaden erlitten hat",
+  "field_dmg_": "SCH-Bonus von „Unzähmbares Schwertjoch“",
+  "initialHeal": "Anfängliche Heilung",
+  "dotHeal": "Zusätzliche Heilung",
+  "critHitDuringBurst": "Nach einem kritischen Treffer der Flammenden Löwenfäuste"
+}

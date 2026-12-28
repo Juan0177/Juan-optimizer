@@ -1,22 +1,22 @@
 {
-  "title": "🛑 Rilevata una nuova scheda dell'Optimizer 🛑",
-  "p1": "Sembra che tu abbia aperto Genshin Optimizer in un'altra scheda 💞. GO non è fatto per funzionare su più schede 📵! Farlo può causare:",
+  "title": "Stellar Optimizer è aperto in un'altra scheda",
+  "p1": "Sembra che tu abbia aperto Stellar Optimizer in un'altra scheda 💞. Non è fatto per funzionare in più schede 📵! Farlo può causare:",
   "symptom": {
     "1": "Dati non sincronizzati tra le schede 🙃",
     "2": "Database danneggiato 💔",
-    "3": "Mal di pancia 🤰 e sviluppatori di Genshin Optimizer esasperati 😡",
+    "3": "Mal di stomaco 🤰 e sviluppatori di Stellar Optimizer frustrati 😡",
     "4": "In rari casi, la MORTE ☠️"
   },
-  "p2": "Lo abbiamo evitato mostrandoti questo messaggio 📝. Ora puoi scegliere se:",
+  "p2": "Lo abbiamo impedito mostrandoti questo messaggio 📝. Ora puoi scegliere:",
   "choice": {
     "1": "Chiudere questa scheda 🔪 e usare quella nuova 🆕",
-    "2": "Chiudere la nuova scheda ↩️ e, quando sei sicuro che questa sia l'UNICA scheda rimasta 🔂, ricaricare questa pagina 🔄"
+    "2": "Chiudere la nuova scheda ↩️ e, quando sei sicuro che questa sia l'UNICA rimasta 🔂, ricaricare la pagina 🔄"
   },
   "refresh": "Ricarica la pagina",
   "storageError": {
+    "title": "Impossibile aprire i tuoi dati",
     "body": "Il database del browser non si è aperto. I tuoi dati restano salvati in questo browser.",
-    "reload": "Ricarica",
-    "title": "Non è stato possibile aprire i tuoi dati"
+    "reload": "Ricarica"
   },
-  "otherVersion": "Lì è in uso un’altra versione del sito, quindi questa scheda ha smesso di salvare. Quello che hai cambiato qui finora è salvato: ricarica per continuare in questa scheda."
+  "otherVersion": "Lì è in uso un'altra versione del sito, quindi questa scheda ha smesso di salvare. Le modifiche fatte finora qui sono salvate: ricarica per continuare in questa scheda."
 }

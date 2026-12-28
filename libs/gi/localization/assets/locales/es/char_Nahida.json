@@ -1,0 +1,14 @@
+{
+  "karmaDmg_": "Bono de Daño de trikarma acrisolador",
+  "karmaCritRate_": "Bono de Prob. CRIT de trikarma acrisolador",
+  "karmaIntervalDec": "Reducción del intervalo de activación de trikarma acrisolador",
+  "noBurstEffect": "Consejo: no hay efectos de la Definitiva activos. Activa la C1 o añade compañeros <pyro>Pyro</pyro>, <electro>Electro</electro> o <hydro>Hydro</hydro>",
+  "partyInBurst": "Equipo dentro del campo",
+  "c1Key": "Miembros <pyro>Pyro</pyro>, <electro>Electro</electro> e <hydro>Hydro</hydro> adicionales para la bonificación del <strong>templo ilusorio</strong>",
+  "c2": {
+    "bloomCondName": "El enemigo está marcado con una <strong>semilla skandha</strong>",
+    "qasCondName": "Tras causar <spread>Aceleración</spread>, <aggravate>Intensificación</aggravate> o <spread>Propagación</spread> en un enemigo marcado con semillas skandha"
+  },
+  "c4CondName": "Enemigos afectados por <strong>semillas skandha</strong>",
+  "c6KarmicDmg": "Daño de expiación kármica"
+}

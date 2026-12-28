@@ -1,19 +1,19 @@
 {
-  "intro": "The <strong>ultimate</strong> <3><i>Genshin Impact</i></3> calculator, Juan-optimizer will keep track of your artifact/weapon/character inventory, and help you create the best build based on how you play, with what you have.",
+  "intro": "<strong>終極</strong> <3><i>原神</i></3> 計算工具：Juan-optimizer 會記錄你的聖遺物、武器與角色庫存，並依你的玩法與現有裝備，協助你打造最佳配裝。",
   "quickLinksCard": {
     "title": "快速連結",
     "buttons": {
       "tyGuide": {
-        "title": "Youtube Guide Playlist",
-        "tooltip": "了解如何使用Juan-optimizer"
+        "title": "YouTube 教學播放清單",
+        "tooltip": "了解如何使用最佳化工具"
       },
       "scanners": {
-        "title": "自動掃描器",
+        "title": "自動掃描工具",
         "tooltip": "自動掃描遊戲中聖遺物的第三方程式"
       },
       "kqm": {
         "title": "KeqingMains",
-        "tooltip": "Theorycrafting & guides community"
+        "tooltip": "理論分析與攻略社群"
       },
       "devDiscord": {
         "title": "原神開發者 Discord",
@@ -21,29 +21,74 @@
       },
       "good": {
         "title": "GOOD 文件",
-        "tooltip": "Genshin Open Object Descriptor Documentation"
+        "tooltip": "Genshin Open Object Descriptor 說明文件"
       },
       "patchNotes": {
-        "title": "Juan-optimizer更新日誌",
-        "tooltip": "All patch notes for Juan-optimizer"
+        "title": "更新日誌",
+        "tooltip": "所有更新日誌"
       }
     }
   },
   "inventoryCard": {
-    "title": "Juan-optimizer 庫存"
+    "title": "你的庫存",
+    "loadouts_other": "{{count}} 個角色配置",
+    "versions_other": "+ {{count}} 個變體",
+    "recentTeams": "最近的隊伍",
+    "allTeams": "所有隊伍"
   },
   "vidGuideCard": {
-    "title": "Video Guides"
+    "title": "影片教學"
   },
   "teamCard": {
-    "title": "Meet the Team",
+    "title": "認識團隊",
     "jobTitle": {
-      "leadDev": "Lead Developer",
-      "dev": "Developer",
-      "mod": "Moderator",
-      "admin": "Admin",
-      "translator": "Translations Manager",
-      "TC": "TC Correspondant"
+      "leadDev": "首席開發者",
+      "dev": "開發者",
+      "admin": "管理員",
+      "mod": "版主",
+      "translator": "翻譯負責人",
+      "TC": "理論分析聯絡人"
     }
+  },
+  "gettingStarted": {
+    "title": "建立你的第一套配裝",
+    "subtitle": "從空庫存到最佳化的隊伍，只要四個步驟。所有內容都儲存在此瀏覽器中。",
+    "hide": "隱藏",
+    "done": "完成",
+    "steps": {
+      "characters": {
+        "title": "新增你的角色",
+        "description": "以 UID 從遊戲中的「角色展示櫃」匯入，包含角色裝備的武器與聖遺物。也可以手動選擇。",
+        "action": "手動新增",
+        "enka": "從 Enka 匯入"
+      },
+      "artifacts": {
+        "title": "加入聖遺物與武器",
+        "description": "匯入聖遺物掃描工具產生的 GOOD 檔案，或在「聖遺物」頁面手動新增。",
+        "action": "匯入檔案",
+        "scanners": "尋找掃描工具"
+      },
+      "team": {
+        "title": "組建隊伍",
+        "description": "將最多四位角色編在一起，即可計入隊伍增益、共鳴與反應。",
+        "action": "建立隊伍"
+      },
+      "optimize": {
+        "title": "最佳化配裝",
+        "description": "選擇要最大化的傷害數值，讓最佳化工具搜尋你的聖遺物。",
+        "action": "開啟最佳化工具"
+      }
+    }
+  },
+  "hero": {
+    "title": "以現有裝備規劃配裝",
+    "addCharacters": "新增角色",
+    "createTeam": "建立隊伍",
+    "openTeams": "開啟你的隊伍",
+    "importData": "匯入資料",
+    "openTeam": "開啟隊伍"
+  },
+  "recent": {
+    "edited": "編輯於{{ago}}"
   }
 }

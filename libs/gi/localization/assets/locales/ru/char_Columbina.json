@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "Под эффектом <strong>Бледного сияния</strong>",
+  "c2lunarchargedCond": "<strong>Вмешательство тяготения</strong> вызвало Лунный заряд",
+  "c2lunarbloomCond": "<strong>Вмешательство тяготения</strong> вызвало Лунную бутонизацию",
+  "c2lunarcrystallizeCond": "<strong>Вмешательство тяготения</strong> вызвало Лунный кристалл",
+  "c4Cond": "Бафф Вмешательства тяготения активен",
+  "c6lunarchargedCond": "После того как член отряда активировал реакцию <lunarcharged>Лунный заряд</lunarcharged> во <strong>Владениях луны</strong>",
+  "c6lunarbloomCond": "После того как член отряда активировал реакцию <lunarbloom>Лунная бутонизация</lunarbloom> во <strong>Владениях луны</strong>",
+  "c6lunarcrystallizeCond": "После того как член отряда активировал реакцию <lunarcrystallize>Лунный кристалл</lunarcrystallize> во <strong>Владениях луны</strong>"
+}

@@ -1,7 +1,10 @@
 {
-  "a1Name": "ความเสียหายสายฟ้าฟาด",
-  "a2Name": "ความเสียหายสายฟ้าศักดิ์สิทธิ์",
+  "a1Name": "ความเสียหาย Thundering Retribution จากชาร์จยิง",
+  "a2Name": "ความเสียหาย Thundering Retribution",
   "c1Name": "ความเสียหายการร่วมโจมตี",
-  "c4AoeDmg": "ความเสียหายโดยรอบเพิ่มเติม",
-  "c6OzDmg": "ความเสียหายการร่วมโจมตีกับตัวละครยืนสนาม"
+  "c4AoeDmg": "ความเสียหายวงกว้างเพิ่มเติม",
+  "c6OzDmg": "ความเสียหายการช่วยโจมตี",
+  "lockEcLcCond": "หลังตัวละครในทีมทำให้เกิดปฏิกิริยา<electrocharged>ชาร์จไฟฟ้า</electrocharged>หรือ<lunarcharged>ชาร์จจันทรา</lunarcharged>",
+  "c6Cond": "หลัง Oz ช่วยโจมตี",
+  "c6Text": "เพิ่มเอฟเฟกต์ของ <strong>Witch's Eve Rite: Phantasmal Nocturne</strong>"
 }

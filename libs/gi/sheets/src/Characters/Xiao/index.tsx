@@ -20,6 +20,7 @@ const {
   all_dmg_,
   c2_critDMG_,
   c2_enerRech_,
+  c1_atk_,
   c2CritStackArr,
   c4_dmgRed_,
   c4BelowHP_def_,
@@ -30,6 +31,8 @@ const {
   condA1HitStackPath,
   condA4SkillStack,
   condA4SkillStackPath,
+  condC1Feathered,
+  condC1FeatheredPath,
   condC2CritStack,
   condC2CritStackPath,
   condC2OffField,
@@ -299,6 +302,24 @@ const sheet: TalentSheet = {
           unit: 's',
         },
       ],
+    }),
+    ct.condTem('constellation1', {
+      path: condC1FeatheredPath,
+      value: condC1Feathered,
+      canShow: en.accord,
+      name: ct.ch('enlightened.c1Feathered'),
+      states: {
+        on: {
+          fields: [
+            { node: c1_atk_ },
+            {
+              text: stg('duration'),
+              value: dm.constellation1.atkDuration,
+              unit: 's',
+            },
+          ],
+        },
+      },
     }),
   ]),
   constellation2: ct.talentTem('constellation2', [

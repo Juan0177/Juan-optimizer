@@ -3,17 +3,18 @@
     "stele": "DAN da Stele di pietra",
     "resonance": "DAN da risonanza",
     "maxStele": "Numero massimo di Stele",
-    "nearShield": "Nemico vicino allo <strong>Scudo di giada</strong>"
+    "nearShield": "Il nemico è vicino allo <strong>Scudo di giada</strong>"
   },
   "p1cond": "Dopo che lo <strong>Scudo di giada</strong> ha subito DAN",
-  "c6heal": "RIGEN PS massima",
+  "c6heal": "Rigenerazione massima di PS",
   "enlightened": {
-    "empyreanDmg": "DAN Risonanza empirea",
-    "empyreanHit": "Avversario colpito dalla <strong>Risonanza empirea</strong>",
-    "lithicUnity": "Il personaggio attivo ha l'<strong>Unità litica</strong> (vicino a una Stele di pietra)",
-    "c1TwoSteles": "Il personaggio con l'<strong>Unità litica</strong> è influenzato da 2 Stele di pietra",
-    "empyreanMult": "DAN Risonanza empirea (dell'originale)",
-    "c2JadeShield": "Personaggi protetti dallo <strong>Scudo di giada</strong> (la condizione dello scudo dell'abilità)",
-    "c6SpearDmg": "DAN della lancia di pietra di Cieli sfolgoranti"
+    "empyreanDmg": "DAN da Risonanza empirea",
+    "empyreanHit": "Avversario colpito da <strong>Risonanza empirea</strong>",
+    "lithicUnity": "Il personaggio attivo ha <strong>Unità litica</strong> (vicino a una Stele di pietra)",
+    "c1TwoSteles": "Il personaggio con <strong>Unità litica</strong> è sotto l'effetto di 2 Stele di pietra",
+    "empyreanMult": "DAN da Risonanza empirea (dell'originale)",
+    "c6SpearDmg": "DAN da lancia di pietra di Cieli sfolgoranti",
+    "lithicUnityFor": "Per Zhongli, anche fuori campo, e per il personaggio attivo",
+    "c2JadeShield": "Personaggi protetti dallo <strong>Scudo di giada</strong> (la condizione dello scudo dell'abilità)"
   }
 }

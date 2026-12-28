@@ -1,0 +1,20 @@
+{
+  "rebukeDmg": "ความเสียหาย Rebuke: Vaulting Fist",
+  "a4Cond": "Prosecution Edict",
+  "icicleDmg": "ความเสียหายแท่งน้ำแข็ง",
+  "rebuke_critRate_": "อัตราคริของ Rebuke: Vaulting Fist",
+  "rebuke_critDMG_": "ความแรงคริของ Rebuke: Vaulting Fist",
+  "rebuke_dmg_": "โบนัสความเสียหาย Rebuke: Vaulting Fist",
+  "hit3AddlMult": "ตัวคูณความเสียหายเพิ่มเติมของ Repelling Fist ขั้น 3 ใน Chilling Penalty",
+  "hit5AddlMult": "ตัวคูณความเสียหายเพิ่มเติมของ Repelling Fist ขั้น 5 ใน Chilling Penalty",
+  "lusterDmg": "ความเสียหาย Luster: Vaulting Fist",
+  "lusterAddlMult": "ตัวคูณความเสียหายเพิ่มเติมของ Luster: Vaulting Fist",
+  "5Hit_stellarconduct_dmg_": "โบนัสความเสียหายนำไฟฟ้าดาราของ Repelling Fist ขั้น 5 ใน Chilling Penalty",
+  "luster_stellarconduct_dmg_": "โบนัสความเสียหายนำไฟฟ้าดาราของ Luster: Vaulting Fist",
+  "chillingRepellingLuster_critRate_": "อัตราคริของ Repelling Fist ใน Chilling Penalty และ Luster: Vaulting Fist",
+  "chillingRepellingLuster_critDMG_": "ความแรงคริของ Repelling Fist ใน Chilling Penalty และ Luster: Vaulting Fist",
+  "normalAddlMult": "ตัวคูณความเสียหายเพิ่มเติมของการโจมตีปกติ",
+  "chargedAddlMult": "ตัวคูณความเสียหายเพิ่มเติมของชาร์จโจมตี",
+  "c1LusterCond": "หลัง Luster: Vaulting Fist ถูกศัตรู",
+  "c15HitCond": "หลัง Repelling Fist ขั้น 5 ใน Chilling Penalty ถูกศัตรู"
+}

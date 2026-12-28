@@ -1,0 +1,66 @@
+{
+  "buildCard": {
+    "source": "Kaynak: {{name}}"
+  },
+  "buildEqCard": {
+    "copy": {
+      "nameReal": "Kuşanılanın kopyası",
+      "nameTc": "Kuşanılan dizilim - kopya"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "Kopyalanan: {{name}}",
+      "nameTc": "{{name}} - kopya"
+    },
+    "edit": {
+      "label": "Dizilim adı",
+      "desc": "Dizilim açıklaması"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "Kopyalanan: {{name}}"
+    }
+  },
+  "equipBuildModal": {
+    "label": "Dizilim adı",
+    "newName": "Kopyalanan: {{currentName}}",
+    "cancel": "İptal",
+    "equip": "Kuşan",
+    "done": "Kuşanılan",
+    "after": "Sonra",
+    "change": "Bu dizilimi değiştir",
+    "changed": "“{{name}}” değiştirildi",
+    "keepCopy": "Bu dizilimin şimdiki hâlinin bir kopyasını sakla",
+    "now": "Şimdi",
+    "saveCurrent": "Önce şu anki ekipmanı dizilim olarak kaydet",
+    "savedOnly": "Yalnızca bu kayıtlı dizilim değişir: hiçbir parça karakterler arasında yer değiştirmez.",
+    "takenFrom": "Ekipmanın alındığı",
+    "takenSwap": "Onlar, yerine geçen parçaları alır; öyle bir parça yoksa hiçbir şey almaz.",
+    "titleBuild": "Değiştir: “{{name}}”",
+    "titleCharacter": "Şuna kuşandır: <2></2>"
+  },
+  "compareBtn": {
+    "compare": "Karşılaştır",
+    "equipped": "Kuşanılan",
+    "crrBadge": "Şu anki"
+  },
+  "buildDisplay": {
+    "equipped": "Kuşanılan"
+  },
+  "delete": {
+    "asActive": "kullanımda",
+    "asCompare": "karşılaştırılan",
+    "asPrevious": "theorycraft’tan geri bağlantı",
+    "cancel": "İptal",
+    "confirm": "Sil",
+    "done": "“{{name}}” silindi",
+    "doneTeams_one": "{{count}} takım Kuşanılan dizilime döndü",
+    "doneTeams_other": "{{count}} takım Kuşanılan dizilime döndü",
+    "title": "“{{name}}” silinsin mi?",
+    "unused": "Hiçbir takım kullanmıyor.",
+    "used_one": "{{count}} takım kullanıyor. O takım kuşanılan dizilime döner.",
+    "used_other": "{{count}} takım kullanıyor. Her biri kuşanılan dizilime döner."
+  }
+}

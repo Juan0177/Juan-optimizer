@@ -3,6 +3,7 @@ import {
   type SnowIntensity,
   snowIntensities,
 } from '@genshin-optimizer/gi/ui'
+import { countUse } from '@genshin-optimizer/gi/usage'
 import AcUnitIcon from '@mui/icons-material/AcUnit'
 import CheckBoxIcon from '@mui/icons-material/CheckBox'
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
@@ -27,7 +28,10 @@ export function SnowToggle() {
         aria-checked={snow}
         variant={snow ? 'contained' : 'outlined'}
         color={snow ? 'success' : 'inherit'}
-        onClick={() => setSnow(!snow)}
+        onClick={() => {
+          countUse('snow')
+          setSnow(!snow)
+        }}
         startIcon={snow ? <CheckBoxIcon /> : <CheckBoxOutlineBlankIcon />}
         sx={{
           flex: '1 1 0',

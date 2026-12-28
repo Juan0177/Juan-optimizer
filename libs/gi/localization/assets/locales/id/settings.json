@@ -1,58 +1,136 @@
 {
   "title": "Pengaturan",
+  "letsnow": "Turunkan salju",
   "languageCard": {
     "languageFormat": "Bahasa: {{language}}"
-  },
-  "uploadCard": {
-    "title": "Unggah Database",
-    "replaceDatabase": "Perbarui Database",
-    "hint": "Unggah file JSON di sini...",
-    "hintPaste": "...atau tempel datamu di bawah.",
-    "error": {
-      "jsonParse": "Tidak dapat mengurai file JSON.",
-      "unknown": "Format file tidak dikenal.",
-      "monaInvalid": "Format file Mona-Uranai tidak valid",
-      "goInvalid": "Format file cadangan Stellar Optimizer tidak valid."
-    },
-    "dbSource": "Sumber data:",
-    "goodUpload": {
-      "title": "<strong>Genshin Open Object Description</strong> (GOOD) format"
-    },
-    "buttons": {
-      "open": "Buka",
-      "detectDups": "Deteksi Update/Duplikat",
-      "delNotInImport": "Hapus item yang tidak di impor"
-    },
-    "tooltip": {
-      "detectdup": "Temukan upgrade/duplikat di inventaris Stellar Optimizer dan gabungkan impor ke dalam Stellar Optimizer.",
-      "ignoreDup": "Jangan deteksi Upgrade/duplikat, impor ditambahkan di atas inventaris Stellar Optimizer yang ada.",
-      "delNotInImport": "Asumsikan impor menjadi inventaris penuh.  Item dalam Inventaris Stellar Optimizer yang tidak ada dalam impor akan dihapus.",
-      "keepNotInImport": "Asumsikan impor adalah inventaris parsial.  Tidak ada yang akan dihapus."
-    }
   },
   "count": {
     "chars": "Karakter:",
     "arts": "Artefak:",
     "weapons": "Senjata:",
+    "teams": "Tim:",
+    "teamVersions_other": "+ {{count}} varian",
+    "loadouts": "Loadout:",
+    "builds": "Build:",
+    "buildTcs": "Build TC:",
     "total": "Total:",
     "new": "Baru:",
-    "updated": "Terupdate:",
-    "removed": "Dihilangkan:",
+    "updated": "Diperbarui:",
+    "removed": "Dihapus:",
     "unchanged": "Tidak berubah:",
-    "invalid": "Invalid:",
     "upgraded": "Ditingkatkan:",
-    "dbTotal": "Jumlah Penggabungan:",
-    "notInImport": "Tidak di Impor:"
+    "invalid": "Tidak valid:",
+    "dbTotal": "Total gabungan:",
+    "notInImport": "Tidak ada di impor:",
+    "inFile": "Di file",
+    "kind": "Jenis"
   },
   "DatabaseCard": {
     "title": "Database",
     "button": {
-      "download": "Download",
+      "download": "Unduh",
       "copy": "Clipboard",
       "delete": "Hapus",
       "upload": "Unggah",
-      "swap": "Tukar"
+      "swap": "Tukar",
+      "copied": "Disalin"
     },
-    "currentDB": "Database Saat ini"
+    "currentDB": "Database saat ini",
+    "deleteAsk": {
+      "action": "Hapus database",
+      "detail": "Berisi {{characters}} karakter, {{artifacts}} artefak, {{weapons}} senjata, dan {{teams}} tim. Semuanya tidak bisa dikembalikan: unduh database dulu untuk menyimpan salinannya.",
+      "title": "Hapus {{name}}?"
+    },
+    "edited": "Diedit {{when}}",
+    "name": "Nama database",
+    "swapTip": "Pakai database ini: yang sedang dipakai tetap disimpan.",
+    "failed": {
+      "copy": "Database tidak bisa disalin. Coba Unduh saja.",
+      "download": "Database tidak bisa diunduh. Coba Clipboard saja.",
+      "save": "Ini tidak bisa disimpan. Mungkin browser-mu sudah tidak punya ruang untuk situs ini."
+    }
+  },
+  "uploadCard": {
+    "title": "Unggah Database",
+    "replaceDatabase": "Perbarui Database",
+    "replaceAndRemove": "Perbarui dan hapus {{items}}",
+    "removeCount": {
+      "weapons_other": "{{count, number}} senjata",
+      "artifacts_other": "{{count, number}} artefak",
+      "characters_other": "{{count, number}} karakter"
+    },
+    "partial": {
+      "title": "File ini tampaknya hanya sebagian dari inventarismu",
+      "weapons": "Senjata yang tidak ada di file ini: {{missing, number}} dari {{total, number}} milikmu (file berisi {{inFile, number}}).",
+      "artifacts": "Artefak yang tidak ada di file ini: {{missing, number}} dari {{total, number}} milikmu (file berisi {{inFile, number}}).",
+      "kept": "Semuanya dipertahankan. Aktifkan “{{option}}” hanya jika file ini adalah seluruh inventarismu.",
+      "removed": "Memperbarui akan menghapusnya."
+    },
+    "emptyKept": {
+      "weapons": "File ini tidak berisi senjata, jadi senjatamu ({{count, number}}) dipertahankan.",
+      "artifacts": "File ini tidak berisi artefak, jadi artefakmu ({{count, number}}) dipertahankan.",
+      "characters": "File ini tidak berisi karakter, jadi karaktermu ({{count, number}}) dipertahankan."
+    },
+    "hint": "Muat file JSON-mu di sini...",
+    "hintPaste": "...atau tempel datamu di bawah.",
+    "dbSource": "Sumber data:",
+    "goodUpload": {
+      "title": "<strong>Genshin Open Object Description</strong> (GOOD) format"
+    },
+    "error": {
+      "jsonParse": "Tidak dapat mengurai file JSON.",
+      "unknown": "Format file tidak dikenal.",
+      "teamFile": "Ini file tim, bukan cadangan database. Impor di Tim → Impor tim.",
+      "monaInvalid": "Format file Mona-Uranai tidak valid",
+      "goInvalid": "Format file cadangan tidak valid.",
+      "fileRead": "Tidak bisa membaca file yang dipilih."
+    },
+    "status": {
+      "reading": "Membaca file…",
+      "parsing": "Mengurai JSON…",
+      "importing": "Memproses database…",
+      "stage": {
+        "characters": "Mengimpor karakter…",
+        "weapons": "Mengimpor senjata…",
+        "artifacts": "Mengimpor artefak…",
+        "builds": "Mengimpor build dan loadout…",
+        "teams": "Mengimpor tim…",
+        "settings": "Menyelesaikan pengaturan…"
+      },
+      "updating": "Memperbarui database…",
+      "savingBackup": "Menyimpan cadangan…"
+    },
+    "pastedData": "JSON yang ditempel",
+    "openTeamImport": "Buka di Impor tim",
+    "buttons": {
+      "open": "Buka",
+      "clear": "Hapus",
+      "detectDups": "Deteksi pembaruan/duplikat",
+      "delWepArtiNotInImport": "Hapus senjata/artefak yang tidak ada di impor",
+      "delCharNotInImport": "Hapus karakter yang tidak ada di impor",
+      "delNotInImport": "Hapus item yang tidak di impor",
+      "close": "Tutup",
+      "keepEquipped": "Pertahankan yang terpasang di sini"
+    },
+    "tooltip": {
+      "detectdup": "Cari peningkatan/duplikat di inventarismu dan gabungkan impor ke dalamnya.",
+      "ignoreDup": "Jangan deteksi peningkatan/duplikat. Impor akan ditambahkan di atas inventarismu yang ada.",
+      "delWepArtiNotInImport": "Anggap impor adalah seluruh inventaris senjata dan artefakmu. Senjata dan artefak di inventarismu yang tidak ada di impor akan dihapus. Jenis yang kosong di impor (tanpa senjata, atau tanpa artefak) dipertahankan.",
+      "keepWepArtiNotInImport": "Anggap impor hanya sebagian inventaris senjata dan artefak. Tidak ada yang akan dihapus.",
+      "delCharNotInImport": "Anggap impor adalah seluruh inventaris karaktermu. Karakter di inventarismu yang tidak ada di impor akan dihapus.",
+      "keepCharNotInImport": "Anggap impor hanya sebagian inventaris karakter. Tidak ada yang akan dihapus.",
+      "delNotInImport": "Asumsikan impor menjadi inventaris penuh.  Item dalam Inventaris Stellar Optimizer yang tidak ada dalam impor akan dihapus.",
+      "keepNotInImport": "Asumsikan impor adalah inventaris parsial.  Tidak ada yang akan dihapus.",
+      "equipAsInFile": "Gear dipasang seperti di file ini.",
+      "keepEquipped": "Karaktermu tetap memakai gear yang dipakainya di sini. Gear baru masuk dalam keadaan tidak terpasang, kecuali pada karakter yang ditambahkan file ini."
+    }
+  },
+  "snowHeavy": "Lebat",
+  "snowIntensity": "Intensitas salju",
+  "snowLight": "Ringan",
+  "snowMedium": "Sedang",
+  "usage": {
+    "label": "Hitung kunjunganku",
+    "detail": "Memberi tahu pengembang halaman dan fitur mana yang dipakai serta error yang terjadi, agar bisa diperbaiki. Tanpa cookie, tanpa ID untukmu, dan tanpa data apa pun milikmu atau yang kamu ketik."
   }
 }

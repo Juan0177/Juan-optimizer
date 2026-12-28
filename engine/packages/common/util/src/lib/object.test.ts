@@ -1,6 +1,7 @@
 import {
   crawlObject,
   getObjectKeysRecursive,
+  keepSame,
   layeredAssignment,
   ObjNotMatchError,
   objMultiplication,
@@ -73,6 +74,45 @@ describe('sameData', () => {
   ])('should tell %s apart', (_, other) => {
     expect(sameData(data(), other)).toBe(false)
     expect(sameData(other, data())).toBe(false)
+  })
+})
+
+describe('keepSame', () => {
+  const data = () => ({
+    a: { list: [{ hits: 1 }, { hits: Number.NaN }], none: undefined },
+    b: { text: 'on' },
+  })
+  test('should give the last one when nothing changed', () => {
+    const last = data()
+    expect(keepSame(last, data())).toBe(last)
+  })
+  test('should keep the parts that did not change, and change neither', () => {
+    const last = Object.freeze(data())
+    const next = data()
+    next.a.list[0].hits = 2
+    const kept = keepSame(last, next)
+    expect(kept).toEqual(next)
+    expect(kept).not.toBe(last)
+    expect(kept.b).toBe(last.b)
+    expect(kept.a).not.toBe(last.a)
+    expect(kept.a.list[0]).toBe(next.a.list[0])
+    expect(kept.a.list[1]).toBe(last.a.list[1])
+    expect(next.b).not.toBe(last.b)
+    expect(last).toEqual(data())
+  })
+  test.each([
+    ['a key less', { b: { text: 'on' } }],
+    ['a key more', { ...data(), more: undefined }],
+    ['another order of keys', { b: data().b, a: data().a }],
+    ['a list for an object', { ...data(), b: ['on'] }],
+    ['a shorter list', { ...data(), a: { list: [{ hits: 1 }] } }],
+    ['nothing', null],
+  ])('should give the next one with %s', (_, next) => {
+    const last = data()
+    const kept = keepSame<unknown>(last, next)
+    expect(kept).not.toBe(last)
+    expect(kept).toStrictEqual(next)
+    expect(Object.keys(kept ?? {})).toEqual(Object.keys(next ?? {}))
   })
 })
 

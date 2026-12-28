@@ -1,22 +1,44 @@
 {
-  "title": "Unexpected Error Occurred",
-  "p1.1": "Stellar Optimizer has experienced an unexpected error. This is probably our fault, so please help us help you!",
-  "p1.2": "Here are some things you can try to resolve the issue:",
+  "title": "發生未預期的錯誤",
+  "p1.1": "Stellar Optimizer 發生未預期的錯誤。這很可能是我們的問題，請協助我們改善！",
+  "p1.2": "你可以嘗試以下方法解決問題：",
   "fixes": {
-    "1": "Refresh the page",
-    "2": "Disable any extensions and refresh again",
-    "3": "Download your DB(s) from below and keep it somewhere safe. Click the 'Delete ALL Stellar Optimizer Data' button and reupload your DB(s)"
+    "1": "重新整理頁面",
+    "2": "關閉瀏覽器擴充功能並重新載入",
+    "3": "在下方下載你的資料庫並保留檔案。接著刪除所有資料，再重新上傳"
   },
-  "p2": "If you did the above and still managed to get back here, please submit a report to our GitHub Issues page, or to our Bug Reports channel on our Discord",
+  "p2": "若已完成上述步驟仍回到此畫面，請在我們的 GitHub Issues 頁面，或 Discord 的錯誤回報頻道提交回報",
   "report": {
-    "1": "Download your DB(s) from below",
-    "2": "Copy the report text from the box below",
-    "3": "Click <1>here</1> to report on GitHub. Paste the text in the description, fill in the reproduction steps, and include your JSON files (you might need to rename them to end with '.txt')",
-    "4": "Or click <1>here</1> to report on Discord. Open the #🐛bug-reports channel, create a new thread and paste the text in the message box. Fill in the reproduction steps and upload your JSON files."
+    "1": "在下方下載你的資料庫",
+    "2": "複製下方方塊中的回報文字",
+    "3": "點選<1>這裡</1>在 GitHub 回報。將文字貼到說明中，填寫重現步驟，並附上你的 JSON 檔案（可能需要將副檔名改為「.txt」）",
+    "4": "或點選<1>這裡</1>在 Discord 回報。開啟 #🐛bug-reports 頻道，建立新的討論串，並將文字貼到訊息方塊。填寫重現步驟並上傳你的 JSON 檔案。"
   },
-  "refresh": "Refresh Page",
-  "caption": "Live footage of our engineers investigating the problem",
-  "confirmNuke": "Are you sure you want to delete ALL Stellar Optimizer data? This is irreversible!",
-  "finishNuke": "Wiped all Stellar Optimizer data. Refreshing page.",
-  "nuke": "Delete ALL Stellar Optimizer Data"
+  "refresh": "重新載入頁面",
+  "caption": "工程師調查問題的現場畫面",
+  "confirmNuke": "要刪除所有資料嗎？此動作無法復原",
+  "finishNuke": "已清除所有資料。正在重新整理頁面。",
+  "nuke": "刪除所有資料",
+  "crash": {
+    "again": "若持續發生",
+    "body": "重新載入頁面即可繼續。你的資料仍儲存在此瀏覽器中。",
+    "copied": "已複製",
+    "copy": "複製",
+    "deleteDetail": "四個資料庫與此瀏覽器的設定都會刪除。如需保留副本，請先下載資料庫。",
+    "details": "錯誤詳情",
+    "home": "開啟首頁",
+    "update": "已有較新的版本，可能已修正此問題。你的資料仍儲存在此瀏覽器中。",
+    "updateButton": "更新並重新載入"
+  },
+  "crashReport": {
+    "contact": "Discord 名稱，以便回覆（選填）",
+    "doing": "發生時你正在做什麼？（選填）",
+    "error": "無法傳送。請檢查連線後再試一次。",
+    "limited": "目前回報過多：請稍後再試。",
+    "send": "傳送回報",
+    "sending": "傳送中…",
+    "sent": "已傳送。謝謝，這很有幫助。",
+    "title": "將此問題傳送給開發者",
+    "what": "會傳送錯誤內容、此頁面的詳情、你最近的幾次點選，以及一份你已儲存資料的副本；只有網站開發者能讀取。"
+  }
 }

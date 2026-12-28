@@ -6,6 +6,7 @@ import type {
   RotationWordStep,
 } from '@genshin-optimizer/engine/sim'
 import { rotationWords } from '@genshin-optimizer/engine/sim'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import HourglassEmptyRoundedIcon from '@mui/icons-material/HourglassEmptyRounded'
 import StopCircleOutlinedIcon from '@mui/icons-material/StopCircleOutlined'
@@ -41,7 +42,7 @@ import type { ErShort, RotationPlayed } from './rotationSearchSource'
 import type { FoundRotation, SearchOutcome } from './rotationSearchView'
 import { listedRotations, yoursToBeat } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
-import { runFailureOf } from './runFailure'
+import { loggedFailure } from './runFailure'
 import { listOf } from './SlotsUnfilled'
 import { hairline, insetSx, numSx, type } from './ui'
 import { useKqmRunning } from './useKqmRun'
@@ -57,8 +58,8 @@ import { useTeamOpt } from './useTeamOpt'
 const SHOWN = 25
 
 export interface RotationSearchActions {
-  /** Makes a rotation the tab's own; true once the tab has it */
-  onUse: (used: UsedRotation) => Promise<boolean>
+  /** Makes a rotation the tab's own, `onUsed` with what it changes on the page; false: it can't */
+  onUse: (used: UsedRotation, onUsed: () => void) => Promise<boolean>
   /** Opens a rotation in the writer */
   onWrite: (rotation: RotationPlayed) => void
 }
@@ -86,6 +87,7 @@ function SearchDialog({
   ...input
 }: SearchDialogProps) {
   const { t } = useTranslation('page_team')
+  useCounted('search-rotations')
   const { tab, teamId, text, names } = input
   const team = tab === 'team'
   const search = useRotationSearch(input)
@@ -132,13 +134,13 @@ function SearchDialog({
       let isUsed = false
       let failure: RunFailure | undefined
       try {
-        isUsed = await latest.current.onUse(used)
+        isUsed = await latest.current.onUse(used, () => {
+          if (isShown.current) latest.current.onClose()
+        })
       } catch (error) {
-        console.error(error)
-        failure = runFailureOf(error)
+        failure = loggedFailure(error)
       }
-      if (!isShown.current) return
-      if (isUsed) return latest.current.onClose()
+      if (isUsed || !isShown.current) return
       setUsing(undefined)
       setNotUsed({ failure })
     },

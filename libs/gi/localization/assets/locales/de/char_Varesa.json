@@ -1,0 +1,12 @@
+{
+  "fpLow": "Brennende Leidenschaft: SCH beim Fallen aus niedriger Höhe",
+  "fpHigh": "Brennende Leidenschaft: SCH beim Fallen aus großer Höhe",
+  "fpImpact_dmgInc": "Brennende Leidenschaft: SCH-Erhöhung beim Aufkommen",
+  "a1RainbowCond": "„Regenbogensturzangriff“ aktiv",
+  "a1FpCond": "Im Zustand „Brennende Leidenschaft“",
+  "c1Text": "Passives Talent „Siegesbewusster Dreifachsprung!“ verstärkt",
+  "c1Effect": "Die SCH-Erhöhung der Passive 1 beim Aufkommen in „Brennende Leidenschaft“ gilt jetzt auch für „Vulkaneinbruch“",
+  "c4DiligentCond": "„Erlernte Furchtlosigkeit“ aktiv",
+  "c4FpApexCond": "Im Zustand „Brennende Leidenschaft“ oder „Äußerster Antrieb“",
+  "volcanoDmg_": "SCH-Bonus von „Vulkaneinbruch“"
+}

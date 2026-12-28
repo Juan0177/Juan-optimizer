@@ -1,8 +1,8 @@
 {
   "passive1": {
-    "cond": "Within <strong>Let the Show Begin♪</strong>'s Melody"
+    "cond": "處於<strong>演唱，開始♪</strong>的歌聲之環中"
   },
   "constellation2": {
-    "cond": "During <strong>Let the Show Begin♪</strong>"
+    "cond": "<strong>演唱，開始♪</strong>持續期間"
   }
 }

@@ -1,6 +1,6 @@
 {
-  "afterSprintCryo": "Aplicando <cryo>Cryo</cryo> tras esprintar",
-  "snowflakeDMG": "Daño de Ráfaga de ventisca",
-  "dmgBySnowflake": "Enemigos reciben daño de Ráfaga de ventisca creada por <strong>Estilo Kamisato: Devastación Glacial</strong>",
-  "c6Active": "Gracilidad del hielo activa"
+  "afterSprintCryo": "Tras aplicar <cryo>Cryo</cryo> al esprintar",
+  "snowflakeDMG": "Daño de ráfaga de ventisca",
+  "dmgBySnowflake": "Enemigo golpeado por <strong>ráfaga de ventisca</strong>",
+  "c6Active": "Bajo el efecto de gracilidad del hielo"
 }

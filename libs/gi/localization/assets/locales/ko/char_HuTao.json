@@ -1,15 +1,27 @@
 {
   "paramita": {
-    "enter": "피안접무 상태 진입",
-    "end": "나비의 서가 부여하는 피안접무 상태 종료"
+    "enter": "<strong>피안접무</strong> 상태일 때",
+    "end": "<strong>피안접무</strong> 상태 종료 후"
   },
   "constellation2": {
     "applyBloodBlossom": "<strong>혈매향</strong> 효과 부여"
   },
   "constellation4": {
-    "condName": "<strong>혈매향</strong> 효과 상태의 적 처치 시"
+    "condName": "<strong>혈매향</strong>의 영향을 받은 적을 처치한 후"
   },
   "constellation6": {
-    "condName": "HP가 25% 이하로 떨어지거나 전투 불능이 될 정도의 피해를 입음"
+    "condName": "HP가 25% 미만으로 떨어지거나 치명적인 피해를 받은 후"
+  },
+  "enlightened": {
+    "regenSingle": "스킬 치유량(적 1명)",
+    "lowHpRegenSingle": "낮은 HP일 때 스킬 치유량(적 1명)",
+    "a1Papilio": "<strong>피안접무</strong> 지속 중 각성 파티원",
+    "a4Linger": "HP가 50%를 넘게 회복된 뒤에도 44% 보너스 유지",
+    "normalMult": "<strong>피안접무</strong> 상태의 일반 공격 피해",
+    "chargedMult": "<strong>피안접무</strong> 상태의 강공격 피해",
+    "c1Umbra": "강공격이 소모한 <strong>나비 그림자</strong> 스택",
+    "c2BloodBlossom": "<strong>혈매향</strong>의 영향을 받은 적",
+    "c6Threshold": "발동 기준 HP",
+    "c6FatalHeal": "치명적인 피해를 받을 때 치유(60초마다 1회)"
   }
 }

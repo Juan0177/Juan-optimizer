@@ -1,8 +1,8 @@
 {
   "name": "Qingping",
-  "title": "",
+  "title": "Partida Decisiva",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Vulpes Lignea",
   "auto": {
     "name": "Iniciativa Conquistada",
     "fields": {
@@ -103,9 +103,9 @@
     "description": {
       "0": "Quando Qingping jogar uma <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pedra Branca</strong></tooltip>, obtém aleatoriamente um dos três efeitos até o <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tabuleiro de Jogo</strong></tooltip> terminar:",
       "1": [
-        " Aumenta o Dano causado em 4%.",
-        " Aumenta a Taxa CRIT em 4%.",
-        " Aumenta a Recarga de Energia de 4%."
+        " Aumenta o Dano causado em 5%.",
+        " Aumenta a Taxa CRIT em 5%.",
+        " Aumenta a Recarga de Energia em 5%."
       ],
       "2": "Esses efeitos podem ser acumulados até 4 vezes. Não poderá obter mais nenhum acúmulo de um efeito que já alcançou o máximo por vez que jogar <strong>Pedras Brancas.</strong>"
     }
@@ -113,7 +113,7 @@
   "passive2": {
     "name": "Despertando",
     "description": {
-      "0": "Depois de lançar o Supremo <strong>Formação da Asa de Fênix</strong>, na próxima vez que desencadear o efeito <strong>Captura</strong> de <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pedras Brancas</strong></tooltip>, aumenta o Dano causado pelo ataque em 444% do ATQ atual de Qingping."
+      "0": "Depois de lançar o Supremo <strong>Formação da Asa de Fênix</strong>, na próxima vez que desencadear o efeito <strong>Captura</strong> de <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pedras Brancas</strong></tooltip>, este ataque causará Dano aumentado igual a 600% do ATQ de Qingping."
     }
   },
   "passive3": {
@@ -129,7 +129,7 @@
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: aumenta o máximo de cada tipo de acúmulos do Talento de Ascensão <strong>Previsão</strong> em 6.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: na sua duração, todos os personagens Iluminados da equipe obtêm 75% do efeito bônus que Qingping possui do Talento de Ascensão <strong>Previsão</strong>."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Acordo</strong></tooltip>: na sua duração, todos os personagens Iluminados da equipe obtêm 60% do efeito bônus que Qingping possui do Talento de Ascensão <strong>Previsão</strong>."
     }
   },
   "constellation1": {

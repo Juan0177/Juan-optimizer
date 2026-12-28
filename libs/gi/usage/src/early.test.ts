@@ -1,0 +1,121 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { watchStart } from './early'
+import type { UsagePost } from './post'
+
+let posts: UsagePost[]
+let hasImportMaps: boolean
+/** As the page runs it: its text alone, which so has all it needs */
+const run = () => new Function(`(${watchStart})()`)()
+const app = `${location.origin}/assets/index-Ab12.js`
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  posts = []
+  hasImportMaps = true
+  localStorage.setItem('stellar-usage-url', 'http://counts.test')
+  Object.assign(HTMLScriptElement, { supports: () => hasImportMaps })
+  Object.assign(navigator, {
+    sendBeacon: (_url: string, body: string) => posts.push(JSON.parse(body)),
+  })
+  window.__GO_BUILD__ = { id: 'b1', currentRelease: { version: '1.0.0' } }
+})
+afterEach(() => {
+  window.__GO_EARLY__?.take()
+  window.__GO_EARLY__ = window.__GO_BUILD__ = undefined
+  localStorage.clear()
+  vi.useRealTimers()
+})
+
+const failScript = (src = app) => {
+  const script = document.createElement('script')
+  script.type = 'text/plain'
+  script.src = src
+  document.head.append(script)
+  script.dispatchEvent(new Event('error'))
+  script.remove()
+}
+
+describe('the watch in the page’s head', () => {
+  it('hands the app what went wrong before it started, and stops', () => {
+    run()
+    const error = new Error('boom')
+    window.dispatchEvent(new ErrorEvent('error', { error, message: 'boom' }))
+    failScript()
+    expect(window.__GO_EARLY__!.url).toBe('http://counts.test')
+    expect(window.__GO_EARLY__!.take()).toMatchObject([
+      { kind: 'error', value: error },
+      { kind: 'load', value: `Did not load: ${app}` },
+    ])
+    failScript()
+    window.dispatchEvent(new Event('load'))
+    window.dispatchEvent(new Event('pagehide'))
+    vi.advanceTimersByTime(120_000)
+    expect(posts).toEqual([])
+    expect(window.__GO_EARLY__!.take()).toEqual([])
+  })
+
+  it('leaves out other sites’ scripts, which ad blockers stop', () => {
+    run()
+    failScript('https://static.cloudflareinsights.com/beacon.min.js')
+    window.dispatchEvent(new Event('load'))
+    vi.advanceTimersByTime(10_000)
+    expect(posts).toEqual([])
+    expect(window.__GO_EARLY__!.take()).toEqual([])
+  })
+
+  it('tells of a script that did not load, once the page has', () => {
+    run()
+    failScript()
+    window.dispatchEvent(new Event('load'))
+    expect(posts).toHaveLength(0)
+    vi.advanceTimersByTime(5000)
+    window.dispatchEvent(new Event('pagehide'))
+    expect(posts).toHaveLength(1)
+    expect(posts[0]).toMatchObject({
+      visit: { n: 1, version: '1.0.0', build: 'b1', pages: {} },
+      problems: [
+        { kind: 'start', message: 'Did not load: index-Ab12.js', times: 1 },
+      ],
+    })
+  })
+
+  it('tells of an error when the visitor leaves before the app is there', () => {
+    run()
+    const error = new SyntaxError('Unexpected token')
+    error.stack = `SyntaxError: Unexpected token\n    at ${app}:1:9`
+    window.dispatchEvent(new ErrorEvent('error', { error, message: 'x' }))
+    window.dispatchEvent(new Event('pagehide'))
+    expect(posts[0].problems).toMatchObject([
+      {
+        message: 'Unexpected token',
+        stack: expect.stringContaining('index-Ab12.js:1:9'),
+      },
+    ])
+  })
+
+  it('tells at once of a browser without import maps', () => {
+    hasImportMaps = false
+    run()
+    expect(posts[0].problems).toMatchObject([
+      { message: 'The browser is too old: no import maps' },
+    ])
+  })
+
+  it('tells when nothing has started after a minute', () => {
+    run()
+    window.dispatchEvent(new Event('load'))
+    vi.advanceTimersByTime(59_000)
+    expect(posts).toHaveLength(0)
+    vi.advanceTimersByTime(2000)
+    expect(posts).toHaveLength(1)
+  })
+
+  it('tells nothing of a visitor who only left, or who is not counted', () => {
+    run()
+    window.dispatchEvent(new Event('pagehide'))
+    localStorage.setItem('stellar-notrack', '1')
+    failScript()
+    window.dispatchEvent(new Event('pagehide'))
+    expect(posts).toEqual([])
+  })
+})

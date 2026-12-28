@@ -4,17 +4,17 @@
     "partyCost": "Coût en énergie"
   },
   "burst": {
+    "active": "En état <strong>Harmonie d’idéal</strong>",
+    "burstDmg": "DGT de kendo d’idéal",
     "resolves": "Cumuls de résolution",
-    "resolveInitial_": "<electro>Musou no Hitotachi DMG Bonus Scaling</electro",
-    "resolveInfused_": "<electro>Musou Isshin DMG Bonus Scaling</electro>",
-    "burstDmg": "Musou no Hitotachi DMG",
-    "active": "Dans l'état <strong>Musou Isshin</strong>."
+    "resolveInitial_": "<electro>Bonus de DGT de kendo d’idéal par résolution</electro>",
+    "resolveInfused_": "<electro>Bonus de DGT d’Harmonie d’idéal par résolution</electro>"
   },
   "a4": {
-    "enerRest": "Restauration d'énergie bonus de l'<strong>Harmonie d'idéal</strong>",
+    "enerRest": "Restauration d’énergie supplémentaire d’<strong>Harmonie d’idéal</strong>",
     "eleDMG": "Bonus de DGT Électro"
   },
   "c4": {
-    "expires": "After the <strong>Musou Isshin</strong> state expires"
+    "expires": "Après la fin de l’état <strong>Harmonie d’idéal</strong>"
   }
 }

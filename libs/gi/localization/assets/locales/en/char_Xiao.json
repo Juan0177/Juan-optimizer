@@ -14,7 +14,8 @@
     "featheredStacks": "Max Feathered Fight stacks",
     "grandAccordEnergy": "Energy restored (once per combat)",
     "c1Energy": "Energy restored on consuming Feathered Fight",
-    "c2Cond": "Hits taken on the field",
+    "c1Feathered": "After gaining <strong>Feathered Fight</strong>",
+    "c2Cond": "Times he lost HP on the field",
     "c6FeatheredDmg": "Feathered Fight extra DMG (per stack consumed)"
   }
 }

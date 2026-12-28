@@ -17,6 +17,7 @@ import {
   defaultOptArtifactLevel,
 } from '@genshin-optimizer/gi/consts'
 import { z } from 'zod'
+import { cleanBonusStats } from './bonusStats'
 import { validateTeamEnemy } from './TeamEnemy'
 import { energyTimelineSchema } from './TeamEnergyTimeline'
 import type { TeamOpt, TeamOptEnergyCalculator, TeamOptKqm } from './TeamOpt'
@@ -27,7 +28,6 @@ import {
 } from './TeamOpt'
 import {
   characterKeySet,
-  cleanBonusStats,
   maybeEqualAttacks,
   parseRotationBuffs,
   parseTeamOptAttacks,

@@ -158,7 +158,7 @@
     "description": {
       "0": "完成<strong>「啟玄存秘錄·觀蝶」</strong>後，胡桃將成為<strong>啟玄·顯陽</strong>角色。",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素戰技<strong>蝶引來生</strong>施加的<strong>彼岸蝶舞</strong>狀態持續期間，胡桃的普通攻擊與重擊會分別造成原本175%/110%的傷害。",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：元素戰技<strong>蝶引來生</strong>施加的<strong>彼岸蝶舞</strong>狀態持續期間，胡桃的普通攻擊與重擊會分別造成原本150%/105%的傷害。",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：胡桃的暴擊傷害提升40%。"
     }
   },
@@ -169,7 +169,7 @@
     },
     "upgradedDescription": {
       "0": "處於元素戰技<strong>蝶引來生</strong>施加的<strong>彼岸蝶舞</strong>狀態下時，胡桃的重擊不會消耗體力。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：<strong>彼岸蝶舞</strong>持續期間，胡桃進行的普通攻擊與重擊造成的傷害提升33%，並且每次進行普通攻擊後，都會獲得一層<strong>蝶影</strong>：進行重擊時，消耗所有<strong>蝶影</strong>，每消耗一層，都會使本次重擊額外造成攻擊力30%的傷害。若進行重擊時消耗了至少4層<strong>蝶影</strong>，還會使本次重擊進一步額外造成攻擊力380%的傷害。該效果至多疊加4層。每次<strong>彼岸蝶舞</strong>持續期間，進行三次重擊後，將不會再獲得<strong>蝶影</strong>。"
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：<strong>彼岸蝶舞</strong>持續期間，胡桃進行的普通攻擊與重擊造成的傷害提升20%，並且每次進行普通攻擊後，都會獲得一層<strong>蝶影</strong>：進行重擊時，消耗所有<strong>蝶影</strong>，每消耗一層，都會使本次重擊額外造成攻擊力30%的傷害。若進行重擊時消耗了至少3層<strong>蝶影</strong>，還會使本次重擊進一步額外造成攻擊力310%的傷害。該效果至多疊加3層。每次<strong>彼岸蝶舞</strong>持續期間，進行三次重擊後，將不會再獲得<strong>蝶影</strong>。"
     }
   },
   "constellation2": {

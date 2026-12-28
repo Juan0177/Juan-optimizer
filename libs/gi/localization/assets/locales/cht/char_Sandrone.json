@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "法潔歐的解算功率大於 50",
+  "prismMult_": "稜晶彈倍率",
+  "a1TacticsCond": "消耗的<strong>改進戰術</strong>",
+  "rayMult_": "負溫聚能光束倍率",
+  "c1Cond": "處於解算模式",
+  "beam_critDMG_": "重擊冷凝射線暴擊傷害",
+  "c2Cond": "重擊發射的冷凝射線數",
+  "c4StellarDmg": "協同攻擊星超導傷害",
+  "c4StellarSwirlDmg": "協同攻擊星擴散傷害",
+  "c6Dmg": "額外射線傷害",
+  "c6StellarDmg": "額外射線星超導傷害",
+  "c6StellarSwirlDmg": "額外射線星擴散傷害"
+}

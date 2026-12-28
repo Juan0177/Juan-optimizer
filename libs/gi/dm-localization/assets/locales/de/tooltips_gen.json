@@ -732,7 +732,7 @@
   "11420001": {
     "name": "Einklang",
     "description": {
-      "0": "Verleiht, wenn sich gleichzeitig mindestens eine <strong>Xianyang</strong>- und mindestens eine <strong>Dongyin</strong>-Figur in der Truppe befinden, den erleuchteten Truppenmitgliedern den Effekt <strong>Einklang</strong>, wodurch bestimmte Fähigkeiten und Talente weiter verstärkt werden."
+      "0": "Verleiht, wenn sich gleichzeitig mindestens zwei erleuchtete Figuren in der Truppe befinden, darunter mindestens eine <strong>Xianyang</strong>- und mindestens eine <strong>Dongyin</strong>-Figur, den erleuchteten Truppenmitgliedern den Effekt <strong>Einklang</strong>, wodurch bestimmte Fähigkeiten und Talente weiter verstärkt werden."
     }
   },
   "11420002": {
@@ -744,16 +744,16 @@
   "11420003": {
     "name": "Gestaltwandler",
     "description": {
-      "0": "Besondere Schöpfungen, mit denen verschiedene Bilder geformt werden. Nach dem Anwenden der Elementarfähigkeit <strong>Läuternder Zitherklang</strong> oder der Spezialfähigkeit <strong>Dreifache Zithersaiten</strong> zieht Pingmo ein besonderes Feld, in dem sie in bestimmten Abständen <strong>Gestaltwandler</strong> erschafft.",
+      "0": "Besondere Schöpfungen, mit denen verschiedene Bilder geformt werden. Nach dem Anwenden der Elementarfähigkeit <strong>Läuternder Zitherklang</strong> oder der Spezialfähigkeit <strong>Dreifache Zithersaiten</strong> zieht Pingmo ein besonderes Feld, in dem sie in bestimmten Zeitabständen <strong>Gestaltwandler</strong> erschafft.",
       "1": "<br/>",
       "2": "<strong>Gestaltwandler</strong> können sich als drei verschiedene Landschaften manifestieren:",
       "3": [
-        " <strong>Seelotus</strong>: Wenn das aktuelle Truppenmitglied einen Gegner mit einem Standardangriff, heftigen Schlag oder Angriff aus dem Fall trifft, manifestiert sich ein <strong>Gestaltenwandler</strong> in der Nähe als <strong>Seelotus</strong>, 3 s Abklingzeit.",
+        " <strong>Seelotus</strong>: Wenn das aktuelle Truppenmitglied Standardangriffe ausführt, oder einen Gegner mit einem heftigen Schlag oder Angriff aus dem Fall trifft, manifestiert sich ein <strong>Gestaltwandler</strong> in der Nähe als <strong>Seelotus</strong>, 3 s Abklingzeit.",
         " <strong>Bergpavillon</strong>: Wenn ein Truppenmitglied einen Gegner mit einer Elementarfähigkeit oder Spezialfähigkeit trifft, manifestiert sich ein <strong>Gestaltwandler</strong> in der Nähe als <strong>Bergpavillon</strong>, 4 s Abklingzeit.",
-        " <strong>Zither unter einem Baum</strong>: Nach dem Anwenden der Spezialfähigkeit <strong>Dreifache Zithersaiten</strong> erschafft Pingmo in gewissen Abständen einen <strong>Gestaltenwandler</strong>, der sich sofort als <strong>Zither unter einem Baum</strong> manifestiert."
+        " <strong>Zither unter einem Baum</strong>: Nach dem Anwenden der Spezialfähigkeit <strong>Dreifache Zithersaiten</strong> erschafft Pingmo in gewissen Zeitabständen einen <strong>Gestaltwandler</strong>, der sich sofort als <strong>Zither unter einem Baum</strong> manifestiert."
       ],
       "4": "<br/>",
-      "5": "Wenn sich ein <strong>Gestaltenwandler</strong> manifestiert, belegt er Gegner in der Nähe mit dem <hydro>Hydro-Attribut</hydro> und verleiht Pingmo 1 Stapelung <strong>Reinigung</strong>, wodurch, wenn sie aktiv ist, der Schaden durch Standardangriffe, heftigen Schläge und Angriffe aus dem Fall erhöht wird, und wenn sie inaktiv ist, der Schaden durch ihre Elementarfähigkeit und Spezialfähigkeit erhöht wird."
+      "5": "Wenn sich ein <strong>Gestaltwandler</strong> manifestiert, belegt er Gegner in der Nähe mit dem <hydro>Hydro-Attribut</hydro> und verleiht Pingmo 1 Stapelung <strong>Reinigung</strong>, wodurch auf dem Feld der Schaden durch Standardangriffe, heftigen Schläge und Angriffe aus dem Fall erhöht wird, oder im Hintergrund der Schaden durch Elementarfähigkeit und Spezialfähigkeit erhöht wird."
     }
   },
   "11420004": {
@@ -767,29 +767,29 @@
   "11420005": {
     "name": "Reinigung",
     "description": {
-      "0": "Verbraucht, wenn die aktuelle Figur mit <strong>Reinigung</strong> einen Gegner mit Standardangriffen, heftigen Schlägen oder Angriffen aus dem Fall trifft, oder ein inaktives Truppenmitglied einen Gegner mit einer Elementarfähigkeiten oder Spezialfähigkeiten trifft, 1 Stapelung <strong>Reinigung</strong> und fügt dem Gegnern SCH basierend auf Pingmos aktuellem ANG zu. Der Effekt <strong>Reinigung</strong> hält 20 s an und ist bis zu 5-fach stapelbar. Verbraucht, wenn mehrere Gegner mit einem Angriff getroffen werden, Stapelungen in Höhe der Anzahl der getroffenen Gegner. Die Auslösung des Effekts von Truppenmitgliedern, die über <strong>Reinigung</strong> verfügen, wird gesondert berechnet."
+      "0": "Verbraucht, wenn die aktuelle Figur auf dem Feld, die <strong>Reinigung</strong> besitzt, Standardangriffe ausführt oder einen Gegner mit heftigen Schlägen oder Angriffen aus dem Fall trifft, oder wenn ein inaktives Truppenmitglied im Hintergrund einen Gegner mit Elementarfähigkeit oder Spezialfähigkeit trifft, 1 Stapelung <strong>Reinigung</strong> und erhöht den den Gegnern zugefügten SCH basierend auf Pingmos aktuellem ANG. Der Effekt <strong>Reinigung</strong> hält 20 s an und ist bis zu 5-fach stapelbar. Verbraucht, wenn mehrere Gegner mit einem Angriff getroffen werden, Stapelungen in Höhe der Anzahl der getroffenen Gegner. Die Auslösung des Effekts von Truppenmitgliedern, die über <strong>Reinigung</strong> verfügen, wird gesondert berechnet. Für die Schadenserhöhung von <strong>Reinigung</strong> zählen höchstens 2.500 Punkte von Pingmos ANG."
     }
   },
   "11440001": {
     "name": "Weißer Stein",
     "description": {
-      "0": "Wenn ein eigenes aktuelles Truppenmitglied in der Nähe einen Gegner auf dem <strong>Spielfeld</strong> mit einem Angriff trifft, oder wenn ein inaktives Truppenmitglied einen Gegner trifft, setzt Qingping einen <strong>Weißen Stein</strong> auf das <strong>Spielfeld</strong>. Für beide Arten, wie <strong>Weiße Steine</strong> auf das Spielfeld gelangen können, gelten eigene Abklingzeiten.",
-      "1": "Wenn sich mindestens 4 <strong>Weiße Steine</strong> auf dem <strong>Spielfeld</strong> befinden, verbraucht Qingping 4 <strong>Weiße Steine</strong> und löst den Angriff <strong>Steine schlagen</strong> aus, der <cryo>Kryo-Flächenschaden</cryo> verursacht."
+      "0": "Wenn ein eigenes aktuelles Truppenmitglied in der Nähe einen Gegner auf dem <strong>Spielfeld</strong> mit einem Angriff trifft, oder wenn ein inaktives Truppenmitglied einen oben genannten Gegner trifft, setzt Qingping einen <strong>Weißen Stein</strong> auf das <strong>Spielfeld</strong>. Für beide Arten, wie <strong>Weiße Steine</strong> auf das Spielfeld gelangen können, gelten eigene Abklingzeiten.",
+      "1": "Wenn sich mindestens 4 <strong>Weiße Steine</strong> auf dem <strong>Spielfeld</strong> befinden, verbraucht Qingping 4 <strong>Weiße Steine</strong> und löst den Angriff <strong>Gefangen nehmen</strong> aus, der <cryo>Kryo-Flächenschaden</cryo> verursacht."
     }
   },
   "11440002": {
     "name": "Schwarzer Stein",
     "description": {
       "0": "Ein besonderer Effekt, den Qingping einem Gegner verleiht, wenn er das <strong>Spielbrett</strong> betritt.",
-      "1": "Entfernt, wenn der Angriff <strong>Steine schlagen</strong> einen von diesem Effekt beeinflussten Gegner trifft, den schwarzen Stein, und erhöht den durch den Angriff verursachten Schaden. Während der Wirkungsdauer des <strong>Spielbretts</strong> kann jeder Gegner höchstens einmal den Effekt <strong>Schwarzer Stein</strong> erhalten."
+      "1": "Entfernt, wenn der Angriff <strong>Gefangen nehmen</strong> einen von diesem Effekt beeinflussten Gegner trifft, den schwarzen Stein, und erhöht den durch den Angriff verursachten Schaden. Während der Wirkungsdauer des <strong>Spielbretts</strong> kann jeder Gegner höchstens einmal den Effekt <strong>Schwarzer Stein</strong> erhalten."
     }
   },
   "11440003": {
     "name": "Spielbrett",
     "description": {
       "0": "Ein besonderes Feld, das Qingping nach der Anwendung der Elementarfähigkeit <strong>Kampf um den Thron</strong> erschafft.",
-      "1": "Abhängig von bestimmten Bedingungen setzt Qingping <strong>Weise Steine</strong> oder <strong>Schwarze Steine</strong>.",
-      "2": "Nachdem sie mindestens 4 <strong>Weiße Steine</strong> gesetzt hat, verbraucht Qingping 4 <strong>Weiße Steine</strong> und löst den Angriff <strong>Steine schlagen</strong> aus, der <cryo>Kryo-Flächenschaden</cryo> verursacht. Wenn Gegner von <strong>Schwarzen Steinen</strong> beeinflusst sind, wird zudem der durch den aktuellen Angriff verursachte Schaden erhöht.",
+      "1": "Abhängig von bestimmten Bedingungen setzt Qingping <strong>Weiße Steine</strong> oder <strong>Schwarze Steine</strong>.",
+      "2": "Nachdem sie mindestens 4 <strong>Weiße Steine</strong> gesetzt hat, verbraucht Qingping 4 <strong>Weiße Steine</strong> und löst den Angriff <strong>Gefangen nehmen</strong> aus, der <cryo>Kryo-Flächenschaden</cryo> verursacht. Wenn Gegner von <strong>Schwarzen Steinen</strong> beeinflusst sind, wird zudem der durch den aktuellen Angriff verursachte Schaden erhöht.",
       "3": "Auf dem Feld kann sich nur ein <strong>Spielbrett</strong> befinden."
     }
   }

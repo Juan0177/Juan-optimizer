@@ -1,0 +1,44 @@
+{
+  "title": "Ocurrió un error inesperado",
+  "p1.1": "Stellar Optimizer tuvo un error inesperado. Seguramente es culpa nuestra, ¡así que ayúdanos a ayudarte!",
+  "p1.2": "Prueba estas cosas para resolver el problema:",
+  "fixes": {
+    "1": "Actualiza la página",
+    "2": "Desactiva las extensiones del navegador y recarga",
+    "3": "Descarga abajo tus bases de datos y conserva los archivos. Después elimina todos los datos y vuelve a subirlos"
+  },
+  "p2": "Si hiciste todo lo anterior y has vuelto aquí, envía un informe a nuestra página de GitHub Issues o al canal Bug Reports de nuestro Discord",
+  "report": {
+    "1": "Descarga abajo tus bases de datos",
+    "2": "Copia el texto del informe del cuadro de abajo",
+    "3": "Haz clic <1>aquí</1> para informar en GitHub. Pega el texto en la descripción, rellena los pasos para reproducirlo e incluye tus archivos JSON (quizá debas renombrarlos para que terminen en '.txt')",
+    "4": "O haz clic <1>aquí</1> para informar en Discord. Abre el canal #🐛bug-reports, crea un hilo nuevo y pega el texto en el mensaje. Rellena los pasos para reproducirlo y sube tus archivos JSON."
+  },
+  "refresh": "Recargar la página",
+  "caption": "Imágenes en directo de nuestros ingenieros investigando el problema",
+  "confirmNuke": "¿Eliminar todos los datos? No se puede deshacer",
+  "finishNuke": "Se borraron todos los datos. Actualizando la página.",
+  "nuke": "Eliminar todos los datos",
+  "crash": {
+    "again": "Si sigue pasando",
+    "body": "Recarga la página para continuar. Tus datos siguen guardados en este navegador.",
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "deleteDetail": "Se borran las cuatro bases de datos y los ajustes de este navegador. Descarga antes las bases de datos para conservar una copia.",
+    "details": "Detalles del error",
+    "home": "Abrir la página de inicio",
+    "update": "Hay una versión más reciente que quizá ya lo corrige. Tus datos siguen guardados en este navegador.",
+    "updateButton": "Actualizar y recargar"
+  },
+  "crashReport": {
+    "contact": "Nombre de Discord, para una respuesta (opcional)",
+    "doing": "¿Qué estabas haciendo cuando ocurrió? (opcional)",
+    "error": "No se pudo enviar. Comprueba la conexión e inténtalo de nuevo.",
+    "limited": "Demasiados informes por ahora: prueba más tarde.",
+    "send": "Enviar informe",
+    "sending": "Enviando…",
+    "sent": "Enviado. Gracias, ayuda mucho.",
+    "title": "Enviar esto al desarrollador",
+    "what": "Envía el error, los detalles de esta página, tus últimos clics y una copia de tus datos guardados, que solo puede leer el desarrollador de la web."
+  }
+}

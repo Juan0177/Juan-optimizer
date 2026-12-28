@@ -1,0 +1,10 @@
+{
+  "burstHits": "จำนวนครั้งที่ Muji-Muji Daruma ทำงาน",
+  "p2Heal": "การรักษาตัวละครที่อยู่ใกล้เคียง",
+  "c1Text": "Muji-Muji Daruma จะไม่สนเงื่อนไขพลังชีวิต และโจมตีศัตรูกับรักษาตัวละครที่อยู่ใกล้เคียงได้พร้อมกัน",
+  "c2KickPressDmg_": "โบนัสความเสียหาย Fuufuu Whirlwind Kick เมื่อกด",
+  "c2KickDmg_": "โบนัสความเสียหาย Fuufuu Whirlwind Kick",
+  "c2Cond": "เวลาที่อยู่ในสถานะ <strong>Fuufuu Windwheel</strong>",
+  "c6DarumaDmgInc": "เพิ่มความเสียหาย Muji-Muji Daruma",
+  "c6DarumaHealInc": "เพิ่มการรักษา Muji-Muji Daruma"
+}

@@ -168,5 +168,29 @@ describe('optimization', () => {
         ...compute([{ values: { 0: 2, 1: 44, 2: 7 } }] as const).slice(0, 2),
       ]).toEqual([1 + 2 + 44 + 44 * 7, 1 + 2 + 44 + 44 * 7])
     })
+    test('Text where a number goes is refused, not run', () => {
+      const text = '1),(globalThis.textRan=true),(1' as unknown as number
+      const read = (x: { path: readonly string[] }) => x.path[1]
+      const withText = sum(inputs[0], constant(text)) as OptNode
+      expect(() => precompute([withText], {}, read, 1)).toThrow(TypeError)
+      expect(() => precompute([inputs[0]], { 0: text }, read, 1)).toThrow(
+        TypeError
+      )
+      expect(globalThis).not.toHaveProperty('textRan')
+    })
+    test('Numbers without digits stay what they are', () => {
+      const values = [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -0]
+      const compute = precompute(
+        values.map((x) => constant(x)),
+        {},
+        (x) => x.path[0],
+        0
+      )
+      expect(compute([] as const).slice(0, 3)).toEqual([
+        Number.POSITIVE_INFINITY,
+        Number.NEGATIVE_INFINITY,
+        0,
+      ])
+    })
   })
 })

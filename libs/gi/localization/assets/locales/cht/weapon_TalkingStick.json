@@ -1,0 +1,6 @@
+{
+  "condName": {
+    "atk_": "角色處於<pyro>火元素</pyro>附著下",
+    "dmg_": "角色處於<hydro>水元素</hydro>、<cryo>冰元素</cryo>或<electro>雷元素</electro>附著下"
+  }
+}

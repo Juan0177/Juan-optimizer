@@ -8,7 +8,8 @@ import {
   type CharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useFollowed } from './useFollowed'
 
 type Gear = Pick<TeamOptResult, 'builds' | 'weapons'>
 type Loadout = [
@@ -171,7 +172,7 @@ export function useRunGear(
   const key = run?.gearKey
   const result = key !== undefined ? run?.result : undefined
   const original = useMemo(() => readSnapshot(key), [key])
-  const live = useSyncExternalStore(
+  const live = useFollowed(
     useCallback(
       (onChange) => {
         if (!result) return () => {}
@@ -186,7 +187,7 @@ export function useRunGear(
           for (const f of off) f()
         }
       },
-      [database, teamId, result]
+      [database, teamId, result, original]
     ),
     () =>
       result &&

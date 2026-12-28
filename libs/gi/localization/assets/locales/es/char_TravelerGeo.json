@@ -1,8 +1,8 @@
 {
   "passive2": {
-    "key": "Daño de Destrucción"
+    "key": "Daño de derrumbe"
   },
   "c2": {
-    "key": "Daño de Fusion de lava"
+    "key": "Daño de Fusión de lava"
   }
 }

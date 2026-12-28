@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "Bajo el efecto de <strong>esplendor argénteo</strong>",
+  "c2lunarchargedCond": "La <strong>interferencia gravitacional</strong> causó Electrocargado Lunar",
+  "c2lunarbloomCond": "La <strong>interferencia gravitacional</strong> causó Florecimiento Lunar",
+  "c2lunarcrystallizeCond": "La <strong>interferencia gravitacional</strong> causó Cristalización Lunar",
+  "c4Cond": "Buff de interferencia gravitacional activo",
+  "c6lunarchargedCond": "Después de que un miembro del equipo cause una reacción de <lunarcharged>Electrocargado Lunar</lunarcharged> dentro del <strong>dominio lunar</strong>",
+  "c6lunarbloomCond": "Después de que un miembro del equipo cause una reacción de <lunarbloom>Florecimiento Lunar</lunarbloom> dentro del <strong>dominio lunar</strong>",
+  "c6lunarcrystallizeCond": "Después de que un miembro del equipo cause una reacción de <lunarcrystallize>Cristalización Lunar</lunarcrystallize> dentro del <strong>dominio lunar</strong>"
+}

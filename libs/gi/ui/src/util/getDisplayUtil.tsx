@@ -12,7 +12,6 @@ import type {
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { Translate } from '@genshin-optimizer/gi/i18n'
 import { getCharSheet } from '@genshin-optimizer/gi/sheets'
 import type { CalcResult, UIData } from '@genshin-optimizer/gi/uidata'
 import type { DisplaySub } from '@genshin-optimizer/gi/wr'
@@ -22,38 +21,38 @@ import DashboardCustomizeIcon from '@mui/icons-material/DashboardCustomize'
 import GroupsIcon from '@mui/icons-material/Groups'
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ArtifactSetName, WeaponName } from '../components'
 
+function HeaderText({ id, children }: { id: string; children: string }) {
+  const { t } = useTranslation('ui')
+  return t(`displayHeader.${id}`, children)
+}
+const text = (id: string, english: string) => (
+  <HeaderText id={id}>{english}</HeaderText>
+)
+
 const errHeader = {
-  title: (
-    <ColorText color="warning">
-      <Translate ns="ui" key18="displayHeader.error" />
-    </ColorText>
-  ),
+  title: <ColorText color="warning">ERROR</ColorText>,
 }
 
-const talentKeys = [
-  'normal',
-  'charged',
-  'plunging',
-  'skill',
-  'burst',
-  'passive',
-  'passive1',
-  'passive2',
-  'passive3',
-  ...range(1, 6).map((i) => `constellation${i}`),
-]
-/** The talent's short name in a section header ("Normal Atk.", "Const. 1"), in the site's language */
-const talentMap = Object.fromEntries(
-  talentKeys.map((k) => [
-    k,
-    <Translate key={k} ns="ui" key18={`displayHeader.talent.${k}`} />,
-  ])
-) as Record<string, ReactNode>
-const headerTitle = (key: string) => (
-  <Translate ns="ui" key18={`displayHeader.${key}`} />
-)
+const talentMap: Record<string, ReactNode> = {
+  normal: text('normal', 'Normal Atk.'),
+  charged: text('charged', 'Charged Atk.'),
+  plunging: text('plunging', 'Plunging Atk.'),
+  skill: text('skill', 'Ele. Skill'),
+  burst: text('burst', 'Ele. Burst'),
+  passive: text('passive', 'Passive'),
+  passive1: text('passive1', '1st Asc. Pass.'),
+  passive2: text('passive2', '4th Asc. Pass.'),
+  passive3: text('passive3', 'Util. Pass.'),
+  ...Object.fromEntries(
+    range(1, 6).map((i) => [
+      `constellation${i}`,
+      text(`constellation${i}`, `Const. ${i}`),
+    ])
+  ),
+}
 
 export function getDisplayHeader(
   data: UIData,
@@ -65,21 +64,26 @@ export function getDisplayHeader(
   action?: ReactNode
 } {
   if (!sectionKey) return errHeader
-  if (sectionKey === 'basic') return { title: headerTitle('basic') }
-  if (sectionKey === 'character') return { title: headerTitle('character') }
+  if (sectionKey === 'basic') return { title: text('basic', 'Basic stats') }
+  if (sectionKey === 'character')
+    return { title: text('character', 'Character') }
   if (sectionKey === 'bonusStats')
-    return { title: headerTitle('bonusStats'), icon: <BarChartIcon /> }
+    return { title: text('bonusStats', 'Bonus stats'), icon: <BarChartIcon /> }
   if (sectionKey === 'custom')
     return {
-      title: headerTitle('custom'),
+      title: text('custom', 'Multi-optimization'),
       icon: <DashboardCustomizeIcon />,
     }
   if (sectionKey === 'teamBuff')
-    return { title: headerTitle('teamBuff'), icon: <GroupsIcon /> }
-  else if (sectionKey === 'reaction') return { title: headerTitle('reaction') }
+    return {
+      title: text('teamBuff', 'Received team buffs'),
+      icon: <GroupsIcon />,
+    }
+  else if (sectionKey === 'reaction')
+    return { title: text('reaction', 'Transformative reactions') }
   else if (sectionKey === 'nicole')
     return {
-      title: headerTitle('nicole'),
+      title: text('nicole', "Nicole's Astral Projections"),
       icon: (
         <Box
           component="img"
@@ -91,7 +95,7 @@ export function getDisplayHeader(
     }
   else if (sectionKey === 'moonsign')
     return {
-      title: headerTitle('moonsign'),
+      title: text('moonsign', 'Moonsign: Ascendant Gleam'),
       icon: (
         <Box display="flex">
           <Box

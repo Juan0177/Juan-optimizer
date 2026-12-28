@@ -229,7 +229,7 @@
       "lunarbloom": "After a party member triggers a <lunarbloom>Lunar-Bloom</lunarbloom> Reaction",
       "overload": "After a party member triggers an <overloaded>Overloaded</overloaded> Reaction",
       "vaporize": "After a party member triggers an <vaporize>Vaporize</vaporize> Reaction",
-      "melt": "After a party member triggers a <vaporize>Melt</vaporize> Reaction",
+      "melt": "After a party member triggers a <melt>Melt</melt> Reaction",
       "stellarswirl": "After a party member triggers a  <stellarswirl>Stellar Swirl</stellarswirl> Reaction"
     },
     "nightsoul": {
@@ -308,10 +308,11 @@
       "both": "{{val}} counts as both <strong>Radiant Yang</strong> and <strong>Profound Yin</strong>"
     },
     "talentEnhance": "Talents are enhanced",
-    "accord": "<strong>Accord</strong>: the party has a Radiant Yang and a Profound Yin character",
+    "accord": "<strong>Accord</strong>: the party has at least two Enlightened characters, a Radiant Yang and a Profound Yin one among them",
     "noAccord": {
       "yang": "No <strong>Accord</strong> yet: the party also needs an Enlightened <strong>Profound Yin</strong> character, with that member's own <strong>Annals of Enlightenment</strong> quest switch on",
-      "yin": "No <strong>Accord</strong> yet: the party also needs an Enlightened <strong>Radiant Yang</strong> character, with that member's own <strong>Annals of Enlightenment</strong> quest switch on"
+      "yin": "No <strong>Accord</strong> yet: the party also needs an Enlightened <strong>Radiant Yang</strong> character, with that member's own <strong>Annals of Enlightenment</strong> quest switch on",
+      "both": "No <strong>Accord</strong> yet: the party also needs another Enlightened character, with that member's own <strong>Annals of Enlightenment</strong> quest switch on"
     },
     "grandAccordCond": "Grand Accord",
     "grandAccordParty": "A Radiant Yang and a Profound Yin character used their Elemental Skill or Burst close together: the party gains <strong>Grand Accord</strong>",

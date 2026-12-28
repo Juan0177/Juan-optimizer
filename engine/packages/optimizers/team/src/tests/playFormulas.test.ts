@@ -258,8 +258,12 @@ describe('createPlayFormulas', () => {
     const [low, high] = [1, 900].map((value) => formulasOf(needs(value))!)
     expect(low.evaluate(arts).unmet.Ineffa).toBeUndefined()
     expect(high.evaluate(arts).unmet.Ineffa).toEqual([0])
-    expect(low.minimums!(arts, 'Ineffa').map((c) => c.min)).toEqual([0.01])
-    expect(high.minimums!(arts, 'Ineffa').map((c) => c.min)).toEqual([9])
+    expect(low.minimums!(arts, 'Ineffa').map((c) => c.min)).toEqual([
+      expect.closeTo(0.01, 9),
+    ])
+    expect(high.minimums!(arts, 'Ineffa').map((c) => c.min)).toEqual([
+      expect.closeTo(9, 7),
+    ])
     const off = {
       ...play,
       statFilters: {

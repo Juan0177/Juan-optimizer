@@ -1,17 +1,17 @@
 {
-  "chs": "Cinese semplificato",
-  "cht": "Cinese tradizionale",
+  "chs": "Cinese (Semplificato)",
+  "cht": "Cinese (Tradizionale)",
   "de": "Tedesco",
   "en": "Inglese",
   "es": "Spagnolo",
   "fr": "Francese",
   "id": "Indonesiano",
-  "it": "Italiano",
   "ja": "Giapponese",
-  "ko": "Coreano",
   "pt": "Portoghese",
   "ru": "Russo",
-  "th": "Thailandese",
+  "it": "Italiano",
+  "ko": "Coreano",
+  "th": "Tailandese",
   "tr": "Turco",
   "vi": "Vietnamita"
 }

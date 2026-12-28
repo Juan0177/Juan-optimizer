@@ -1,12 +1,22 @@
 {
   "a1": {
     "condName": "Sau khi bắn Cung Sương Hoa",
-    "critRateInc": "Tỷ lệ bạo kích cộng thêm cho Cung Sương Hoa"
+    "critRateInc": "Lượng tăng Tỷ Lệ Bạo Kích của Cung Sương Hoa"
   },
   "c1": {
-    "condName": "Kẻ địch đã bị Cung Sương Hoa hoặc Sương Giá Tung Bay đánh trúng"
+    "condName": "Kẻ địch đã chịu sát thương từ Cung Sương Hoa hoặc Sương Giá Tung Bay"
   },
   "c4": {
-    "lingerDuration": "Thời gian hiệu quả duy trì sau khi rời khu vực"
+    "lingerDuration": "Thời gian hiệu quả còn duy trì"
+  },
+  "enlightened": {
+    "rampCond": "Thiên Hoa Hạ Phàm đang hiệu lực (từ 2 nhân vật Băng)",
+    "rampMult": "Tăng hệ số thiên phú của Nhũ Băng",
+    "a4EleDmg": "Tăng sát thương nguyên tố của các thành viên Khải Huyền",
+    "lotusBloom": "ST Cung Sương Hoa: Sương Giá Tung Bay của Băng Liên (1 nhân vật Băng)",
+    "codexBloom": "Sát thương Sương Giá Tung Bay của Huyền Sương Chương Điển (từ 2 nhân vật Băng)",
+    "codexStacks": "Số tầng tối đa của Huyền Sương Chương Điển",
+    "c1BloomDmg": "Tăng sát thương Cung Sương Hoa: Sương Giá Tung Bay",
+    "c6Cond": "Cung Sương Hoa đầu tiên sau Sơn Trạch Lân Tích"
   }
 }

@@ -1,52 +1,29 @@
 {
   "title": "設定",
+  "letsnow": "雪よ降れ",
   "languageCard": {
     "languageFormat": "言語：{{language}}"
-  },
-  "uploadCard": {
-    "title": "データベースをアップロード",
-    "replaceDatabase": "データベースを入れ替え",
-    "hint": "JSONファイルのアップロードはこちらから",
-    "hintPaste": "もしくはテキストデータを下欄に貼り付けてください",
-    "error": {
-      "jsonParse": "JSON ファイルを解析できません。",
-      "unknown": "不明な形式のファイルです。",
-      "monaInvalid": "無効な Mona-Uranai ファイル形式です。",
-      "goInvalid": "無効なStellar Optimizer バックアップファイル形式です。"
-    },
-    "dbSource": "データソース：",
-    "goodUpload": {
-      "title": "<strong>Genshin Open Object Description</strong> (GOOD) 形式"
-    },
-    "buttons": {
-      "open": "ファイルを選択する",
-      "detectDups": "強化された/重複している項目を検出",
-      "delNotInImport": "インポートデータに存在しない項目を削除"
-    },
-    "tooltip": {
-      "detectdup": "Stellar Optimizerのインベントリーに強化された/重複している項目がないかを検出し、インポートデータを統合します。",
-      "ignoreDup": "強化された/重複している項目を検出しません。インポートデータ内の全ての項目が既存のインベントリーに追加されます。",
-      "delNotInImport": "インポートデータを、ゲーム内のすべてのデータを含んでいるものとして扱います。インポートデータに存在しないインベントリー内の項目は削除されます。",
-      "keepNotInImport": "インポートデータを、ゲーム内の一部のデータだけを含んでいるものとして扱います。なにも削除されません。"
-    }
   },
   "count": {
     "chars": "キャラクター：",
     "arts": "聖遺物：",
     "weapons": "武器：",
+    "teams": "チーム：",
+    "teamVersions_other": "+派生チーム{{count}}個",
+    "loadouts": "戦闘設定：",
+    "builds": "ビルド：",
+    "buildTcs": "セオリークラフトのビルド：",
     "total": "合計：",
     "new": "追加される数：",
     "updated": "更新される数：",
     "removed": "削除される数：",
     "unchanged": "変更なしの数：",
-    "invalid": "無効数：",
     "upgraded": "強化される数：",
+    "invalid": "無効数：",
     "dbTotal": "統合後の合計数：",
     "notInImport": "インポートに存在しない項目：",
-    "teams": "チーム：",
-    "loadouts": "戦闘設定：",
-    "builds": "装備：",
-    "buildTcs": "TC Builds："
+    "inFile": "ファイル内",
+    "kind": "種類"
   },
   "DatabaseCard": {
     "title": "データベース",
@@ -55,9 +32,105 @@
       "copy": "クリップボード",
       "delete": "削除",
       "upload": "アップロード",
-      "swap": "データベースを切り替え"
+      "swap": "データベースを切り替え",
+      "copied": "コピーしました"
     },
-    "currentDB": "選択中のデータベース"
+    "currentDB": "選択中のデータベース",
+    "deleteAsk": {
+      "action": "データベースを削除",
+      "detail": "キャラクター{{characters}}人、聖遺物{{artifacts}}個、武器{{weapons}}個、チーム{{teams}}個が入っています。元には戻せません：残しておくには、先にデータベースをダウンロードしてください。",
+      "title": "{{name}}を削除しますか？"
+    },
+    "edited": "編集：{{when}}",
+    "name": "データベース名",
+    "swapTip": "このデータベースを使います：今使っているものは残ります。",
+    "failed": {
+      "copy": "データベースをコピーできませんでした。「ダウンロード」をお試しください。",
+      "download": "データベースをダウンロードできませんでした。「クリップボード」をお試しください。",
+      "save": "保存できませんでした。ブラウザにこのサイト用の空き容量がない可能性があります。"
+    }
   },
-  "letsnow": "雪よ降れ"
+  "uploadCard": {
+    "title": "データベースをアップロード",
+    "replaceDatabase": "データベースを更新",
+    "replaceAndRemove": "更新して{{items}}を削除",
+    "removeCount": {
+      "weapons_other": "武器{{count, number}}個",
+      "artifacts_other": "聖遺物{{count, number}}個",
+      "characters_other": "キャラクター{{count, number}}人"
+    },
+    "partial": {
+      "title": "このファイルには、インベントリーの一部しかないようです",
+      "weapons": "このファイルにない武器：所持{{total, number}}個中{{missing, number}}個（ファイル内は{{inFile, number}}個）。",
+      "artifacts": "このファイルにない聖遺物：所持{{total, number}}個中{{missing, number}}個（ファイル内は{{inFile, number}}個）。",
+      "kept": "それらは残ります。「{{option}}」は、このファイルがインベントリー全体の場合だけオンにしてください。",
+      "removed": "更新すると削除されます。"
+    },
+    "emptyKept": {
+      "weapons": "このファイルには武器がないため、所持武器（{{count, number}}個）は残ります。",
+      "artifacts": "このファイルには聖遺物がないため、所持聖遺物（{{count, number}}個）は残ります。",
+      "characters": "このファイルにはキャラクターがいないため、所持キャラクター（{{count, number}}人）は残ります。"
+    },
+    "hint": "JSONファイルをここから読み込み...",
+    "hintPaste": "...または下の欄にデータを貼り付けてください。",
+    "dbSource": "データソース：",
+    "goodUpload": {
+      "title": "<strong>Genshin Open Object Description</strong> (GOOD) 形式"
+    },
+    "error": {
+      "jsonParse": "JSONファイルを解析できません。",
+      "unknown": "不明な形式のファイルです。",
+      "teamFile": "これはチームのファイルで、データベースのバックアップではありません。「チーム」→「チームをインポート」でインポートしてください。",
+      "monaInvalid": "無効なMona-Uranaiファイル形式です。",
+      "goInvalid": "無効なバックアップファイル形式です。",
+      "fileRead": "選択したファイルを読み取れません。"
+    },
+    "status": {
+      "reading": "ファイルを読み取り中…",
+      "parsing": "JSONを解析中…",
+      "importing": "データベースを処理中…",
+      "stage": {
+        "characters": "キャラクターをインポート中…",
+        "weapons": "武器をインポート中…",
+        "artifacts": "聖遺物をインポート中…",
+        "builds": "ビルドと戦闘設定をインポート中…",
+        "teams": "チームをインポート中…",
+        "settings": "設定を仕上げ中…"
+      },
+      "updating": "データベースを更新中…",
+      "savingBackup": "バックアップを保存中…"
+    },
+    "pastedData": "貼り付けたJSON",
+    "openTeamImport": "「チームをインポート」で開く",
+    "buttons": {
+      "open": "ファイルを選択する",
+      "clear": "クリア",
+      "detectDups": "強化された/重複している項目を検出",
+      "delWepArtiNotInImport": "インポートにない武器/聖遺物を削除",
+      "delCharNotInImport": "インポートにないキャラクターを削除",
+      "delNotInImport": "インポートデータに存在しない項目を削除",
+      "close": "閉じる",
+      "keepEquipped": "ここでの装備を維持"
+    },
+    "tooltip": {
+      "detectdup": "Stellar Optimizerのインベントリーに強化された/重複している項目がないかを検出し、インポートデータを統合します。",
+      "ignoreDup": "強化された/重複している項目を検出しません。インポートデータ内の全ての項目が既存のインベントリーに追加されます。",
+      "delWepArtiNotInImport": "インポートを、武器と聖遺物の全インベントリーとみなします。インポートにない武器と聖遺物は、インベントリーから削除されます。インポートに1つもない種類（武器なし、または聖遺物なし）は残ります。",
+      "keepWepArtiNotInImport": "インポートを、武器と聖遺物のインベントリーの一部とみなします。何も削除されません。",
+      "delCharNotInImport": "インポートを、全所持キャラクターとみなします。インポートにないキャラクターは、インベントリーから削除されます。",
+      "keepCharNotInImport": "インポートを、所持キャラクターの一部とみなします。何も削除されません。",
+      "delNotInImport": "インポートデータを、ゲーム内のすべてのデータを含んでいるものとして扱います。インポートデータに存在しないインベントリー内の項目は削除されます。",
+      "keepNotInImport": "インポートデータを、ゲーム内の一部のデータだけを含んでいるものとして扱います。なにも削除されません。",
+      "equipAsInFile": "このファイルのとおりに装備します。",
+      "keepEquipped": "キャラクターは、ここで装備中のものを維持します。新しい装備は未装備で追加されます（このファイルで追加されるキャラクターを除く）。"
+    }
+  },
+  "snowHeavy": "多い",
+  "snowIntensity": "雪の量",
+  "snowLight": "少ない",
+  "snowMedium": "普通",
+  "usage": {
+    "label": "アクセスを集計する",
+    "detail": "どのページや機能が使われ、どんなエラーが起きたかを開発者に伝え、修正に役立てます。Cookieも個人を識別するIDも使わず、あなたのデータや入力内容は一切送りません。"
+  }
 }

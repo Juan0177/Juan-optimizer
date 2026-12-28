@@ -1,8 +1,10 @@
 {
-  "omen": "Opponent is affected by Omen",
+  "omen": "敵人處於星異影響下",
   "hitOp": {
-    "affectedByOmen": "After hitting an opponent affected by Omen"
+    "affectedByOmen": "命中處於星異影響下的敵人後"
   },
-  "frozenDuration": "<cryo>Frozen</cryo> Duration",
-  "uponSprint": "After using Illusory Torrent"
+  "frozenDuration": "<shattered>凍結</shattered>持續時間",
+  "uponSprint": "使用虛實流動後",
+  "lockStacksCond": "<strong>水星天的輝光</strong>層數",
+  "ca_mult_": "重擊傷害倍率"
 }

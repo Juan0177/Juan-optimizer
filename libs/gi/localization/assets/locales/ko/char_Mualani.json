@@ -1,0 +1,12 @@
+{
+  "biteDmg": "샤크 물어뜯기 피해",
+  "bite_dmgInc": "샤크 물어뜯기 피해 증가",
+  "wave1": "파도 기세 1스택 피해",
+  "wave2": "파도 기세 2스택 피해",
+  "surgingDmg": "빅샤크 물어뜯기 피해",
+  "surging_dmgInc": "빅샤크 물어뜯기 피해 증가",
+  "surging_critRate_": "빅샤크 물어뜯기 치명타 확률",
+  "surging_critDMG_": "빅샤크 물어뜯기 치명타 피해",
+  "a4Cond": "파도타기 요령",
+  "c1FirstSurgingDmg": "첫 번째 빅샤크 물어뜯기 피해"
+}

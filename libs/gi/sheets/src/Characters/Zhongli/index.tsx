@@ -8,9 +8,11 @@ import { enlightenedTalent } from '../enlightened'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
+  accord_burst_dmgInc,
   c2_all_dmg_disp,
   c4_burst_dmg_,
   c4_hp_,
+  c6_critDMG_disp,
   condC1TwoSteles,
   condC1TwoStelesPath,
   condC4AfterBurst,
@@ -27,8 +29,8 @@ const {
   dm,
   dmgFormulas,
   en,
+  grandAccord_hp_disp,
   key,
-  lithicUnity_shield_disp,
   nodeC3,
   nodeC5,
   nodeP1,
@@ -42,6 +44,13 @@ const {
 } = characterFormulas.Zhongli
 
 const ct = charTemplates(key, en.isEnlightened)
+const lithicUnity = {
+  path: condLithicUnityPath,
+  value: condLithicUnity,
+  teamBuff: true,
+  canShow: en.accord,
+  name: ct.ch('enlightened.lithicUnity'),
+}
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -223,6 +232,7 @@ const sheet: TalentSheet = {
       canShow: en.accord,
       fields: [
         { text: st('enlightened.accord') },
+        { node: accord_burst_dmgInc },
         {
           node: infoMut(dmgFormulas.lockedPassive.empyreanDmg, {
             name: ct.ch('enlightened.empyreanDmg'),
@@ -254,27 +264,17 @@ const sheet: TalentSheet = {
         },
       },
     }),
-    ct.condTem('lockedPassive', {
-      path: condLithicUnityPath,
-      value: condLithicUnity,
+    ct.fieldsTem('lockedPassive', {
+      canShow: equal(en.isEnlightened, 1, en.grandAccord),
       teamBuff: true,
-      canShow: equal(en.accord, 1, en.grandAccord),
-      name: ct.ch('enlightened.lithicUnity'),
-      states: {
-        on: {
-          fields: [
-            { text: st('enlightened.grandAccordCond') },
-            { node: lithicUnity_shield_disp },
-          ],
-        },
-      },
+      fields: [
+        { text: st('enlightened.grandAccordCond') },
+        { text: st('enlightened.partyMembers') },
+        { node: grandAccord_hp_disp },
+      ],
     }),
   ]),
   constellation1: ct.talentTem('constellation1', [
-    ct.fieldsTem('constellation1', {
-      canShow: equal(en.isEnlightened, 1, 1),
-      fields: [{ text: st('addlCharges'), value: 1 }],
-    }),
     ct.condTem('constellation1', {
       path: condC1TwoStelesPath,
       value: condC1TwoSteles,
@@ -294,13 +294,16 @@ const sheet: TalentSheet = {
     }),
   ]),
   constellation2: ct.talentTem('constellation2', [
-    ct.fieldsTem('constellation2', {
-      canShow: en.accord,
-      teamBuff: true,
-      fields: [
-        { text: ct.ch('enlightened.c2JadeShield') },
-        { node: c2_all_dmg_disp },
-      ],
+    ct.condTem('constellation2', {
+      ...lithicUnity,
+      states: {
+        on: {
+          fields: [
+            { text: ct.ch('enlightened.lithicUnityFor') },
+            { node: c2_all_dmg_disp },
+          ],
+        },
+      },
     }),
   ]),
   constellation3: ct.talentTem('constellation3', [
@@ -342,6 +345,17 @@ const sheet: TalentSheet = {
           }),
         },
       ],
+    }),
+    ct.condTem('constellation6', {
+      ...lithicUnity,
+      states: {
+        on: {
+          fields: [
+            { text: ct.ch('enlightened.lithicUnityFor') },
+            { node: c6_critDMG_disp },
+          ],
+        },
+      },
     }),
     ct.fieldsTem('constellation6', {
       canShow: greaterEq(input.constellation, 6, en.accord),

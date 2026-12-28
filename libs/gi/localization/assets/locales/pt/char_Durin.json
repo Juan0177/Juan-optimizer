@@ -1,0 +1,13 @@
+{
+  "burstForm": "Estado <strong>Transmutação Essencial</strong>",
+  "whiteForm": "<strong>Confirmação da Pureza</strong>",
+  "darkForm": "<strong>Negação da Escuridão</strong>",
+  "a1Dendro": "Depois que um membro da equipe desencadeia <pyro>Queimadura</pyro> ou causa <pyro>Dano Pyro</pyro> ou <dendro>Dano Dendro</dendro> a um inimigo afetado por <pyro>Queimadura</pyro>",
+  "a1Anemo": "Depois que um membro da equipe desencadeia reações de <pyro>Redemoinho Pyro</pyro>",
+  "a1Geo": "Depois que um membro da equipe desencadeia reações de <pyro>Cristalização Pyro</pyro>",
+  "burstPeriodic_mult_": "Mult. do Dano periódico do Supremo",
+  "a4Cond": "Consumindo um acúmulo de Fusão Primordial",
+  "c1Cond": "Consumindo um acúmulo de <strong>Ciclo do Esclarecimento</strong>",
+  "burst_defIgn_": "DEF ignorada pelo Supremo",
+  "dark_burst_defIgn_": "DEF ignorada pelo Supremo em Negação da Escuridão"
+}

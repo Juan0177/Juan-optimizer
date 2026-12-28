@@ -10,11 +10,13 @@
   "descending": "Décroissant",
   "sortBy": "Trier par: ",
   "loading": "Chargement...",
+  "edit": "Modifier",
   "error": "Erreur",
   "reset": "Réinitialiser",
   "info": "Information",
   "close": "Fermer",
   "delete": "Supprimer",
+  "clear": "Effacer",
   "locked": "Verrouillé",
   "unlocked": "Deverrouillé",
   "excluded": "Exclus",
@@ -23,5 +25,23 @@
   "gender": {
     "F": "Femme",
     "M": "Homme"
+  },
+  "storage": {
+    "title": "Utilisation du stockage",
+    "info": "Le stockage local est limité à 5 Mo au total, partagés par toutes les applications de ce site. Chaque base de données enregistrée prend de la place, et celle qui est active en prend davantage.\n\nSi vous approchez de la limite, des données peuvent ne pas s’enregistrer ou être effacées sans prévenir.",
+    "infoIndexedDb": "Enregistré dans la base de données de ce navigateur",
+    "warning": "Vous approchez de la limite du stockage local : des données peuvent ne pas s’enregistrer ou être effacées sans prévenir.",
+    "category": "Catégorie",
+    "size": "Espace utilisé",
+    "activeGo": "Base de données active",
+    "goDb1": "Base de données 1",
+    "goDb2": "Base de données 2",
+    "goDb3": "Base de données 3",
+    "goDb4": "Base de données 4",
+    "notSaved": "Changements pas encore enregistrés : nouvel essai"
+  },
+  "autocomplete": {
+    "open": "Ouvrir",
+    "none": "Aucune option"
   }
 }

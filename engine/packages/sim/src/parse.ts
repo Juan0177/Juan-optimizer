@@ -171,7 +171,7 @@ export interface RotationAction {
   at?: number
   /**
    * A Burst every Nth rotation, in a copy without it (KQM's ER calculator): played only when it is
-   * the member's short Burst (Varesa's Volcanic Kablam, Flins' Thunderous Symphony)
+   * the member's short Burst (Varesa's Volcano Kablam, Flins' Thunderous Symphony)
    */
   onlyShort?: boolean
 }

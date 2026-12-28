@@ -16,13 +16,12 @@ import {
   type CharacterKey,
   type InfusionAuraElementKey,
 } from '@genshin-optimizer/gi/consts'
-import type { IGOOD } from '@genshin-optimizer/gi/good'
 import { getCharWeaponType } from '@genshin-optimizer/gi/stats'
-import type { InputPremodKey } from '@genshin-optimizer/gi/wr-types'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
-import type { IGO, ImportResult } from '../exim'
+import type { ImportResult } from '../exim'
 import { type BuildTc, initCharTC, toBuildTc } from './BuildTcDataManager'
+import { type BonusStats, cleanBonusStats } from './bonusStats'
 import type { CustomMultiTarget } from './CustomMultiTarget'
 import { validateCustomMultiTarget } from './CustomMultiTarget'
 import type { LoadoutDatum, LoadoutExportSetting } from './Team'
@@ -45,7 +44,7 @@ export interface TeamCharacter {
   customMultiTargets: CustomMultiTarget[]
   conditional: IConditionalValues
 
-  bonusStats: Partial<Record<InputPremodKey, number>>
+  bonusStats: BonusStats
   infusionAura?: InfusionAuraElementKey | ''
 
   hitMode: HitModeKey
@@ -75,18 +74,13 @@ export class TeamCharacterDataManager extends DataManager<
     // )
   }
   newName(characterKey: CharacterKey) {
-    const existingUndercKey = this.values.filter(
-      ({ key }) => key === characterKey
-    )
-    for (
-      let num = existingUndercKey.length + 1;
-      num <= existingUndercKey.length * 2;
-      num++
-    ) {
-      const name = `${characterKey} Loadout ${num}`
-      if (existingUndercKey.some((tc) => tc.name !== name)) return name
-    }
-    return `${characterKey} Loadout`
+    const names = this.values
+      .filter(({ key }) => key === characterKey)
+      .map(({ name }) => name)
+    if (!names.length) return `${characterKey} Loadout`
+    let num = names.length + 1
+    while (names.includes(`${characterKey} Loadout ${num}`)) num++
+    return `${characterKey} Loadout ${num}`
   }
   override validate(obj: unknown): TeamCharacter | undefined {
     const { key: characterKey } = obj as TeamCharacter
@@ -134,12 +128,7 @@ export class TeamCharacterDataManager extends DataManager<
       delete (conditional as Record<string, unknown>)['reaction']
     }
 
-    if (
-      !bonusStats ||
-      typeof bonusStats !== 'object' ||
-      !Object.entries(bonusStats).map(([_, num]) => typeof num === 'number')
-    )
-      bonusStats = {}
+    bonusStats = cleanBonusStats(bonusStats) ?? {}
 
     if (
       infusionAura &&
@@ -398,25 +387,7 @@ export class TeamCharacterDataManager extends DataManager<
     if (!teamChar) return () => {}
     return this.database.chars.follow(teamChar.key, callback)
   }
-  override importGOOD(good: IGOOD & IGO, result: ImportResult): void {
-    result.teamChars.beforeImport = this.entries.length
-
-    const loadouts = good[this.dataKey]
-    if (loadouts && Array.isArray(loadouts)) {
-      result.teamChars.import = loadouts.length
-    }
-
-    super.importGOOD(good, result)
-  }
-  override async importGOODAsync(
-    good: IGOOD & IGO,
-    result: ImportResult,
-    onStep?: (done: number, total: number) => Promise<void> | void
-  ): Promise<void> {
-    result.teamChars.beforeImport = this.entries.length
-    const loadouts = good[this.dataKey]
-    if (loadouts && Array.isArray(loadouts))
-      result.teamChars.import = loadouts.length
-    await super.importGOODAsync(good, result, onStep)
+  protected override importCounter(result: ImportResult) {
+    return result.teamChars
   }
 }

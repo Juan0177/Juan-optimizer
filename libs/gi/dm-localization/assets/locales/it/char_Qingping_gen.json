@@ -1,8 +1,8 @@
 {
   "name": "Qingping",
-  "title": "",
+  "title": "Partita decisiva",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Vulpes Lignea",
   "auto": {
     "name": "Iniziativa conquistata",
     "fields": {
@@ -103,9 +103,9 @@
     "description": {
       "0": "Quando Qingping fa cadere le <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pietre bianche</strong></tooltip>, ottiene casualmente 1 dei 3 seguenti tipi di effetto positivo, che dura fino alla scadenza del <tooltip ns=tooltips_gen baseKey18=11440003 values=[]><strong>Tavoliere</strong></tooltip>:",
       "1": [
-        " i DAN inflitti aumentano di un 4%;",
-        " il tasso di CRIT aumenta di un 4%;",
-        " la ricarica d'energia aumenta di un 4%."
+        " i DAN inflitti aumentano di un 5%;",
+        " il tasso di CRIT aumenta di un 5%;",
+        " la ricarica d'energia aumenta di un 5%."
       ],
       "2": "Ognuno dei 3 tipi d'effetto può avere un massimo di 4 accumuli. Un effetto positivo che ha già raggiunto il numero di accumuli massimo non può essere ottenuto quando cade una <strong>Pietra bianca</strong>."
     }
@@ -113,7 +113,7 @@
   "passive2": {
     "name": "Punire l'ignoranza",
     "description": {
-      "0": "Dopo aver usato il Tripudio elementale <strong>Formazione Ala di fenice</strong>, la volta successiva in cui viene usato l'effetto <strong>Cattura</strong> delle <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pietre bianche</strong></tooltip>, questo attacco infligge DAN aggiuntivi pari a un 444% dell'ATT di Qingping."
+      "0": "Dopo aver usato il Tripudio elementale <strong>Formazione Ala di fenice</strong>, la volta successiva in cui viene usato l'effetto <strong>Cattura</strong> delle <tooltip ns=tooltips_gen baseKey18=11440001 values=[]><strong>Pietre bianche</strong></tooltip>, questo attacco infligge DAN aggiuntivi pari a un 600% dell'ATT di Qingping."
     }
   },
   "passive3": {
@@ -125,11 +125,11 @@
   "lockedPassive": {
     "name": "Illuminazione: Consiglio",
     "description": {
-      "0": "Dopo aver completato <strong>\"Annali dell'Illuminazione: Cercare una partita\"</strong>, Qingping viene considerata un personaggio <strong>Illuminato: Yin</strong>.",
+      "0": "Dopo aver completato <strong>\"Annali dell'Illuminazione: Cercare una partita\"</strong>, Qingping viene considerata un personaggio con atrtibuto <strong>Illuminazione: Yin</strong>.",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Patto</strong></tooltip>: i vari effetti positivi del talento d'ascensione <strong>Cogliere i primi segni</strong> hanno ora un massimo di 6 accumuli ciascuno.",
       "3": "<br/>",
-      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: quando gli effetti positivi di <strong>Cogliere i primi segni</strong> sono attivi, tutti gli altri personaggi Illuminati del gruppo ottengono un 75% dei loro effetti."
+      "4": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grande Patto</strong></tooltip>: quando gli effetti positivi di <strong>Cogliere i primi segni</strong> sono attivi, tutti gli altri personaggi del gruppo con attributo Illuminazione ottengono un 60% dei loro effetti."
     }
   },
   "constellation1": {

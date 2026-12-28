@@ -1,0 +1,10 @@
+{
+  "willConsumed": "<strong>จิตชิงชัย</strong>ที่ใช้ไป",
+  "a4Cond": "หลังตัวละครในทีมที่อยู่ใกล้เคียงทำให้เกิด<cryo>ปฏิกิริยาที่เกี่ยวข้องกับธาตุน้ำแข็ง</cryo>ขณะอยู่ในโหมด <strong>Masterstroke</strong>",
+  "a0Cond": "ภายใต้เอฟเฟกต์ High Spirits",
+  "lockBuffCond": "<strong>จิตชิงชัย</strong>ตั้งแต่ 50% ขึ้นไปหลังใช้สกิลธาตุพิเศษหรือท่าไม้ตาย",
+  "c1Text": "เพิ่มขีดจำกัด<strong>จิตชิงชัย</strong>",
+  "c2Cond": "Evilsbane Blade ทำงาน",
+  "etch_critDMG_": "ความแรงคริของ Etched Into Bone and Soul",
+  "c6Cond": "โหมด <strong>Masterstroke</strong> ทำงานอยู่ขณะใช้ท่าไม้ตาย"
+}

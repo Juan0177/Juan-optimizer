@@ -1,5 +1,5 @@
 {
-  "condName": "Colpo di ATT normale/caricato",
-  "less": "Entro 0,3s dal tiro",
-  "more": "Dopo 0,3s dal tiro"
+  "condName": "Colpo di attacco normale/caricato",
+  "less": "Entro 0.3 s dal tiro",
+  "more": "Dopo 0.3 s dal tiro"
 }

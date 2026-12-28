@@ -24,6 +24,7 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
 import { kqmEnergyEstimate } from './energyEstimate'
+import { loggedFailure } from './runFailure'
 import { kqmSettingsJson } from './settingsJson'
 import { kqmBackgroundReplayOf, kqmReplayOf } from './useKqmRun'
 
@@ -95,7 +96,8 @@ export function kqmRotationEnergyOf(
       fixed
     )
     return { energy: played?.energy, rotationTime: played?.rotationTime }
-  } catch {
+  } catch (error) {
+    loggedFailure(error)
     return {}
   }
 }
@@ -118,14 +120,19 @@ export function kqmRotationEnergyInBackground(
   result: Promise<{ energy?: RotationEnergy; rotationTime?: number }>
   cancel: () => void
 } {
-  const player = kqmBackgroundReplayOf(
-    database,
-    gender,
-    i18n,
-    teamId,
-    teamOpt,
-    draft
-  )
+  let player: ReturnType<typeof kqmBackgroundReplayOf>
+  try {
+    player = kqmBackgroundReplayOf(
+      database,
+      gender,
+      i18n,
+      teamId,
+      teamOpt,
+      draft
+    )
+  } catch (error) {
+    loggedFailure(error)
+  }
   if (!player?.replay) return { result: Promise.resolve({}), cancel: () => {} }
   const { replay } = player
   const input = kqmEnergyInput(members, teamOpt)
@@ -138,7 +145,10 @@ export function kqmRotationEnergyInBackground(
       energy: played?.energy,
       rotationTime: played?.rotationTime,
     }))
-    .catch(() => ({}))
+    .catch((error) => {
+      loggedFailure(error)
+      return {}
+    })
     .finally(() => player.close())
   return { result, cancel: () => player.close() }
 }

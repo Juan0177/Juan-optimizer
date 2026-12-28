@@ -134,8 +134,8 @@
     "upgradedDescription": {
       "0": "申鶴施放<strong>仰靈威召將役咒</strong>後，將使附近的隊伍中所有角色獲得如下效果：",
       "1": [
-        "點按：普通攻擊、重擊、下落攻擊、元素戰技和元素爆發造成的傷害提高15%，持續10秒。",
-        "長按：普通攻擊、重擊、下落攻擊、元素戰技和元素爆發造成的傷害提高15%，持續15秒。"
+        "點按：普通攻擊、重擊、下落攻擊、元素戰技和元素爆發造成的傷害提高35%，持續10秒。",
+        "長按：普通攻擊、重擊、下落攻擊、元素戰技和元素爆發造成的傷害提高35%，持續15秒。"
       ]
     }
   },
@@ -151,7 +151,7 @@
       "0": "完成<strong>「啟玄存秘錄·捻繩」</strong>後，申鶴將成為<strong>啟玄·洞陰</strong>角色。",
       "1": "<br/>",
       "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：啟玄角色的普通攻擊、重擊、下落攻擊、元素戰技與元素爆發對敵人造成<hydro>水元素傷害</hydro>時，也會消耗「冰翎」的生效次數，提升造成的傷害。",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：申鶴的攻擊力提升30%。"
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>大合儀</strong></tooltip>：申鶴的攻擊力提升50%。"
     }
   },
   "constellation1": {
@@ -170,8 +170,8 @@
       "0": "<strong>神女遣靈真訣</strong>的持續時間延長6秒。領域中的目前場上角色，<cryo>冰元素傷害</cryo>的暴擊傷害提高15%。"
     },
     "upgradedDescription": {
-      "0": "元素爆發<strong>神女遣靈真訣</strong>的持續時間延長6秒。籙靈領域中的目前場上角色，冰元素傷害的暴擊傷害提高15%。",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：突破天賦「縛靈通真法印」獲得強化：施放元素戰技<strong>仰靈威召將役咒</strong>後，使隊伍中附近的所有角色的普通攻擊、重擊、下落攻擊、元素戰技與元素爆發造成的傷害提升60%，依據點按、長按，該效果分別持續10/15秒。"
+      "0": "元素爆發<strong>神女遣靈真訣</strong>的持續時間延長6秒。籙靈領域中的目前場上角色，<cryo>冰元素傷害</cryo>的暴擊傷害提高15%。",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：突破天賦「縛靈通真法印」獲得強化：施放元素戰技<strong>仰靈威召將役咒</strong>後，使隊伍中附近的所有角色的普通攻擊、重擊、下落攻擊、元素戰技與元素爆發造成的傷害提升80%，依據點按、長按，該效果分別持續10/15秒。"
     }
   },
   "constellation3": {
@@ -210,6 +210,10 @@
     "name": "忘玄",
     "description": {
       "0": "角色透過普通攻擊傷害與重擊傷害觸發<strong>「冰翎」</strong>的效果時，將不再會減少「冰翎」的生效次數。"
+    },
+    "upgradedDescription": {
+      "0": "施放元素戰技<strong>仰靈威召將役咒</strong>後，依據點按/長按，隊伍中附近的所有角色分別獲得持續10/15秒的<strong>稟受無形</strong>：無論是否持有「冰翎」，進行普通攻擊與重擊時，都能觸發「冰翎」的效果，且不會減少「冰翎」的生效次數。",
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>小合儀</strong></tooltip>：觸發「冰翎」的效果時，還會使本次攻擊的暴擊傷害提升80%。"
     }
   }
 }

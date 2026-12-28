@@ -182,7 +182,7 @@
     },
     "upgradedDescription": {
       "0": "Aumenta o número máximo de Insígnias de Chamas que Yanfei possui em 1.",
-      "1": "Quando Yanfei não possuir Insígnia de Chamas, ao atingir um Ataque Normal em um inimigo ou quando o Efeito de Clarão conceder Insígnia de Chamas para Yanfei, concede uma Insígnia de Chamas adicional.",
+      "1": "Quando Yanfei não possuir Insígnia de Chamas, ao acertar um inimigo com um Ataque Normal ou quando o Efeito de Clarão conceder Insígnia de Chamas para Yanfei, concede uma Insígnia de Chamas adicional.",
       "2": "Além disso, cada Insígnia de Chamas consumida aumenta a Taxa CRIT do Ataque Carregado em 5%."
     }
   }

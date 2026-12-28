@@ -7,5 +7,13 @@
   },
   "c6": {
     "dmg": "Dano da Flecha da Ruptura de \"Mestra Estrategista\""
+  },
+  "enlightened": {
+    "a4OffField": "Bônus de Dano dos membros fora de campo",
+    "exquisiteBarb": "Dano da Flecha da Ruptura Refinada",
+    "barbDmg": "Bônus de Dano da Flecha da Ruptura / Flecha da Ruptura Refinada",
+    "c2A4Stacks": "Golpes da Flecha da Ruptura / Flecha da Ruptura Refinada",
+    "c2A4Dmg": "Aumento do bônus e do limite de Adaptação Esperta",
+    "c6CritDMG": "Dano Crítico da Flecha da Ruptura / Flecha da Ruptura Refinada"
   }
 }

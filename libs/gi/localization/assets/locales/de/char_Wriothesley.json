@@ -1,0 +1,20 @@
+{
+  "rebukeDmg": "SCH von „Rüge – Gefrierende Sprungfaust“",
+  "a4Cond": "Erlass der Anklage",
+  "icicleDmg": "Eiszapfen-SCH",
+  "rebuke_critRate_": "KT von „Rüge – Gefrierende Sprungfaust“",
+  "rebuke_critDMG_": "KSCH von „Rüge – Gefrierende Sprungfaust“",
+  "rebuke_dmg_": "SCH-Bonus von „Rüge – Gefrierende Sprungfaust“",
+  "hit3AddlMult": "Zusätzl. SCH-Mult. Sturmfäuste Phase 3 (Eiskalte Bestrafung)",
+  "hit5AddlMult": "Zusätzl. SCH-Mult. Sturmfäuste Phase 5 (Eiskalte Bestrafung)",
+  "lusterDmg": "SCH von „Himmelsglanz – Gefrierende Sprungfaust“",
+  "lusterAddlMult": "Zusätzl. SCH-Mult. von „Himmelsglanz – Gefrierende Sprungfaust“",
+  "5Hit_stellarconduct_dmg_": "Stellar-Supraleiter-SCH-Bonus: Sturmfäuste Phase 5 (Eiskalte Bestrafung)",
+  "luster_stellarconduct_dmg_": "Stellar-Supraleiter-SCH-Bonus: „Himmelsglanz – Gefrierende Sprungfaust“",
+  "chillingRepellingLuster_critRate_": "KT von Sturmfäusten (Eiskalte Bestrafung) und „Himmelsglanz – Gefrierende Sprungfaust“",
+  "chillingRepellingLuster_critDMG_": "KSCH von Sturmfäusten (Eiskalte Bestrafung) und „Himmelsglanz – Gefrierende Sprungfaust“",
+  "normalAddlMult": "Zusätzl. SCH-Mult. (Standardangriff)",
+  "chargedAddlMult": "Zusätzl. SCH-Mult. (heftiger Schlag)",
+  "c1LusterCond": "Nach einem Treffer mit „Himmelsglanz – Gefrierende Sprungfaust“",
+  "c15HitCond": "Nach einem Treffer mit Sturmfäuste Phase 5 (Eiskalte Bestrafung)"
+}

@@ -4,5 +4,9 @@
   "asc4Cond": "敵に追氷剣訣をヒット",
   "constellation1": "氷の刃ダメージ",
   "constellation6": "敵のHPの割合が重雲より低い",
-  "blades": "召喚された霊刃の数"
+  "blades": "召喚された霊刃の数",
+  "enlightened": {
+    "bladeDmg": "協同攻撃の霊刃ダメージ",
+    "c6AfterCast": "<strong>霊刃・重華積霜</strong>か<strong>霊刃・雲開星落</strong>を発動した後"
+  }
 }

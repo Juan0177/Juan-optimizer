@@ -1,16 +1,20 @@
 {
   "skill": {
-    "eye": "Eye of Stormy Judgement",
+    "eye": "มี Eye of Stormy Judgment อยู่",
     "partyCost": "พลังงานที่ใช้"
   },
   "burst": {
-    "resolves": "Resolve Stacks"
+    "active": "อยู่ในสถานะ <strong>Musou Isshin</strong>",
+    "burstDmg": "ความเสียหาย Musou no Hitotachi",
+    "resolves": "สแต็ค Resolve",
+    "resolveInitial_": "<electro>อัตราโบนัสความเสียหาย Musou no Hitotachi</electro>",
+    "resolveInfused_": "<electro>อัตราโบนัสความเสียหาย Musou Isshin</electro>"
   },
   "a4": {
-    "enerRest": "การฟื้นฟูพลังงานจาก <strong>Musou Isshin</strong>",
+    "enerRest": "พลังงานที่ฟื้นฟูเพิ่มเติมจาก <strong>Musou Isshin</strong>",
     "eleDMG": "โบนัสความเสียหายไฟฟ้า"
   },
   "c4": {
-    "expires": "สถานะ <strong>Musou Isshin</strong> ที่เกิดจาก <strong>Secret Art: Musou Shinsetsu</strong> หมดเวลา"
+    "expires": "หลังสถานะ <strong>Musou Isshin</strong> สิ้นสุดลง"
   }
 }

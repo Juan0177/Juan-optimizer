@@ -1,0 +1,11 @@
+{
+  "quill": "Buzdan Tüy etkin",
+  "c4": "Tüketilen Buzul Mantra",
+  "pressQuota": "Basma Tetiklenme Sınırı",
+  "holdQuota": "Basılı Tutma Tetiklenme Sınırı",
+  "pressDuration": "Basma Süresi",
+  "holdDuration": "Basılı Tutma Süresi",
+  "enlightened": {
+    "quillHydro": "Aydınlanmış üyelerin <hydro>Su Hasarı</hydro> da <strong>Buzdan Tüy</strong> etkisini tetikler (ve onun sınırını kullanır)"
+  }
+}

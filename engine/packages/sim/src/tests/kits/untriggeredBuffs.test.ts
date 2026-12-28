@@ -25,11 +25,13 @@ const OWN_SWITCH: Partial<Record<CharacterKey, string[]>> = {
 
 /** They need Accord, which a member alone does not make */
 const WITH_ACCORD: Partial<Record<CharacterKey, string[]>> = {
-  Chongyun: ['fieldActive', 'c6AfterCast'],
+  Chongyun: ['c6AfterCast'],
   Ganyu: ['c2Discernment', 'c6Crit'],
   HuTao: ['c1Umbra', 'c2BloodBlossom'],
   Xianyun: ['grandAccordRes', 'c6DefRed'],
+  Xiao: ['c1Feathered'],
   Yanfei: ['sealedVerdict'],
+  Zhongli: ['empyreanHit', 'c1TwoSteles', 'lithicUnity'],
 }
 
 /** The buffs a kit's source names in full (names put together in code are not read) */

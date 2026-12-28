@@ -1,22 +1,44 @@
 {
   "title": "Đã xảy ra lỗi bất ngờ",
-  "p1.1": "Một lỗi bất ngờ đã xảy ra. Việc này thường là lỗi do phía chúng tôi, vậy nên hãy giúp chúng tôi giúp bạn!",
-  "p1.2": "Bạn có thể thử một số việc dưới đây:",
+  "p1.1": "Stellar Optimizer đã gặp một lỗi bất ngờ. Có lẽ đây là lỗi của chúng tôi, nên hãy giúp chúng tôi giúp bạn!",
+  "p1.2": "Đây là vài cách bạn có thể thử để khắc phục:",
   "fixes": {
     "1": "Tải lại trang",
-    "2": "Tắt phần mở rộng trên trình duyệt và tải lại trang lần nữa",
-    "3": "Tải CSDL của bạn ở phía dưới về. Sau đó chọn 'Xóa TẤT CẢ dữ liệu trên Stellar Optimizer' và tải lên lại tập tin CSDL của bạn"
+    "2": "Tắt các tiện ích mở rộng của trình duyệt rồi tải lại trang",
+    "3": "Tải các cơ sở dữ liệu của bạn xuống ở bên dưới và giữ lại các tệp. Sau đó xóa mọi dữ liệu và tải chúng lên lại"
   },
-  "p2": "Nếu các việc trên đều không có tác dụng, hãy gửi báo cáo cho chúng tôi qua trang Issues của GitHub hoặc kênh Bug Reports trong máy chủ Discord",
+  "p2": "Nếu đã làm những việc trên mà vẫn quay lại đây, hãy gửi báo cáo ở trang Issues trên GitHub, hoặc ở kênh Bug Reports trong Discord của chúng tôi",
   "report": {
-    "1": "Tải về CSDL của bạn ở dưới đây",
-    "2": "Sao chép văn bản báo cáo ở hộp phía dưới",
-    "3": "Nhấn <1>vào đây</1> để mở trang báo lỗi GitHub. Dán văn bản vào phần mô tả (description), ghi lại những việc bạn làm trước khi xảy ra lỗi và đính kèm tập tin JSON của bạn (bạn có thể sẽ phải đổi tên lại tập tin để nó có đuôi '.txt')",
-    "4": "Hoặc nhấn <1>vào đây</1> để gửi báo cáo trong Discord. Mở kênh #🐛bug-reports, tạo một chủ đề mới và dán văn bản vào phần tín nhắn. ghi lại những việc bạn làm trước khi xảy ra lỗi và đính kèm tập tin JSON."
+    "1": "Tải (các) cơ sở dữ liệu của bạn xuống ở bên dưới",
+    "2": "Sao chép nội dung báo cáo trong ô bên dưới",
+    "3": "Nhấp <1>vào đây</1> để báo cáo trên GitHub. Dán nội dung vào phần mô tả, điền các bước để thấy lại lỗi và đính kèm các tệp JSON của bạn (có thể bạn cần đổi tên để tệp có đuôi '.txt')",
+    "4": "Hoặc nhấp <1>vào đây</1> để báo cáo trên Discord. Mở kênh #🐛bug-reports, tạo một chủ đề mới và dán nội dung vào ô tin nhắn. Điền các bước để thấy lại lỗi và tải các tệp JSON của bạn lên."
   },
   "refresh": "Tải lại trang",
-  "caption": "Trực tiếp tại hiện trường: đội ngũ kỹ sư đang điều tra vấn đề",
-  "confirmNuke": "Chắc chắn xóa TẤT CẢ dữ liệu trên Stellar Optimizer? Hành động này không thể được hoàn tác!",
-  "finishNuke": "Đã tẩy sạch dữ liệu trên Stellar Optimizer. Chuẩn bị tải lại trang.",
-  "nuke": "Xóa TẤT CẢ dữ liệu trên Stellar Optimizer"
+  "caption": "Hình ảnh trực tiếp các kỹ sư của chúng tôi đang điều tra vấn đề",
+  "confirmNuke": "Xóa mọi dữ liệu? Không thể hoàn tác việc này",
+  "finishNuke": "Đã xóa mọi dữ liệu. Đang tải lại trang.",
+  "nuke": "Xóa mọi dữ liệu",
+  "crash": {
+    "again": "Nếu vẫn tiếp diễn",
+    "body": "Tải lại trang để tiếp tục. Dữ liệu của bạn vẫn được lưu trong trình duyệt này.",
+    "copied": "Đã sao chép",
+    "copy": "Sao chép",
+    "deleteDetail": "Cả bốn cơ sở dữ liệu và thiết lập của trình duyệt này sẽ mất. Hãy tải các cơ sở dữ liệu xuống trước để giữ bản sao.",
+    "details": "Chi tiết lỗi",
+    "home": "Mở trang chủ",
+    "update": "Đã có phiên bản mới hơn, có thể đã sửa lỗi này. Dữ liệu của bạn vẫn được lưu trong trình duyệt này.",
+    "updateButton": "Cập nhật và tải lại"
+  },
+  "crashReport": {
+    "contact": "Tên Discord, để được trả lời (tùy chọn)",
+    "doing": "Bạn đang làm gì khi lỗi xảy ra? (tùy chọn)",
+    "error": "Không gửi được. Hãy kiểm tra kết nối rồi thử lại.",
+    "limited": "Đã có quá nhiều báo cáo lúc này: hãy thử lại sau.",
+    "send": "Gửi báo cáo",
+    "sending": "Đang gửi…",
+    "sent": "Đã gửi. Cảm ơn bạn, điều này giúp ích rất nhiều.",
+    "title": "Gửi cho nhà phát triển",
+    "what": "Báo cáo gồm lỗi, chi tiết của trang này, vài lần nhấp gần nhất và một bản sao dữ liệu đã lưu của bạn, chỉ nhà phát triển trang đọc được."
+  }
 }

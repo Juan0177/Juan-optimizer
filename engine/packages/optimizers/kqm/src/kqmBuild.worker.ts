@@ -1,4 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { postedError } from '@genshin-optimizer/common/util'
 import type { TeamSetup } from '@genshin-optimizer/engine/team'
 import {
   teamOptMembers,
@@ -74,11 +75,7 @@ self.onmessage = ({ data }: MessageEvent<KqmBuildCommand>) => {
           return post({ type: 'missing', id: data.id })
         post({ type: 'played', id: data.id, played: replay?.(data.input) })
       } catch (e) {
-        post({
-          type: 'error',
-          id: data.id,
-          message: String((e as Error)?.message ?? e),
-        })
+        post({ type: 'error', id: data.id, ...postedError(e) })
       }
       return
     }

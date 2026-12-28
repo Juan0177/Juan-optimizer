@@ -13,10 +13,10 @@ export class BorrowManager<T> {
 
   /**
    * Borrow the object corresponding to `key`, creating the object as necessary.
-   * The borrowing ends when `callback`'s promise is fulfilled.
+   * The borrowing ends when `callback`'s promise settles.
    * When the last borrowing ends, `deinit` the object.
    *
-   * Do not use `arg` after the `callback`'s promise is fulfilled.
+   * Do not use `arg` after the `callback`'s promise has settled.
    */
   async borrow<R>(key: string, callback: (arg: T) => Promise<R>): Promise<R> {
     if (!this.data[key]) {
@@ -25,13 +25,15 @@ export class BorrowManager<T> {
 
     const box = this.data[key]!
     box.refCount += 1
-    const result = await callback(box.value)
-    box.refCount -= 1
-    if (!box.refCount) {
-      // Last user. Cleaning up
-      delete this.data[key]
-      this.deinit(key, box.value)
+    try {
+      return await callback(box.value)
+    } finally {
+      box.refCount -= 1
+      if (!box.refCount) {
+        // Last user. Cleaning up
+        delete this.data[key]
+        this.deinit(key, box.value)
+      }
     }
-    return result
   }
 }

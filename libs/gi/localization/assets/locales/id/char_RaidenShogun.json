@@ -1,16 +1,17 @@
 {
   "skill": {
     "eye": "Membawa Eye of Stormy Judgement",
-    "partyCost": "Konsumsi Energi (party)"
+    "partyCost": "Konsumsi Energy"
   },
   "burst": {
+    "active": "Dalam status <strong>Musou Isshin</strong>",
+    "burstDmg": "DMG Musou no Hitotachi",
     "resolves": "Lapisan Resolve",
-    "resolveInitial_": "<electro>Scaling DMG Bonus Musou no Hitotachi</electro>",
-    "resolveInfused_": "<electro>Scaling DMG Bonus Musou no Isshin</electro>",
-    "burstDmg": "DMG Musou no Hitotachi"
+    "resolveInitial_": "<electro>Scaling Bonus DMG Musou no Hitotachi</electro>",
+    "resolveInfused_": "<electro>Scaling Bonus DMG Musou Isshin</electro>"
   },
   "a4": {
-    "enerRest": "Pemulihan energi dari <strong>Musou Isshin</strong>",
+    "enerRest": "Pemulihan Energy Tambahan dari <strong>Musou Isshin</strong>",
     "eleDMG": "Electro DMG Bonus"
   },
   "c4": {

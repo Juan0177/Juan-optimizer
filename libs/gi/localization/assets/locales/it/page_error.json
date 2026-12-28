@@ -1,46 +1,47 @@
 {
-  "title": "🛑 Si è verificato un errore imprevisto 🛑",
-  "p1.1": "GO ha riscontrato un errore imprevisto. Probabilmente è colpa nostra, quindi aiutaci ad aiutarti!",
-  "p1.2": "Ecco alcune cose che puoi provare per risolvere il problema:",
+  "title": "Si è verificato un errore imprevisto",
+  "p1.1": "Stellar Optimizer ha riscontrato un errore imprevisto. Probabilmente è colpa nostra, quindi aiutaci ad aiutarti!",
+  "p1.2": "Ecco qualcosa che puoi provare per risolvere il problema:",
   "fixes": {
-    "1": "Ricarica la pagina",
-    "2": "Disattiva le estensioni del browser e ricarica di nuovo",
-    "3": "Scarica i tuoi DB qui sotto e conservali in un posto sicuro. Clicca sul pulsante 'Elimina TUTTI i dati di GO' e ricarica i tuoi DB"
+    "1": "Aggiorna la pagina",
+    "2": "Disattiva le estensioni del browser e ricarica",
+    "3": "Scarica qui sotto i tuoi database e conserva i file. Poi elimina tutti i dati e ricaricali"
   },
-  "p2": "Se hai provato tutto questo e il problema si ripresenta, invia una segnalazione nella pagina Issues del nostro GitHub",
+  "p2": "Se hai fatto tutto questo e sei di nuovo qui, invia una segnalazione nella pagina GitHub Issues o nel canale Bug Reports del nostro Discord",
   "report": {
-    "1": "Scarica i tuoi DB qui sotto",
+    "1": "Scarica i tuoi database qui sotto",
     "2": "Copia il testo della segnalazione dal riquadro qui sotto",
-    "3": "Clicca <1>qui</1> per inviare la segnalazione su GitHub. Incolla il testo nella descrizione, indica i passaggi per riprodurre il problema e allega i tuoi file JSON (potrebbe essere necessario rinominarli con estensione '.txt')",
-    "4": "In alternativa, clicca <1>qui</1> per consultare le segnalazioni già aperte su GitHub: se il problema è già stato segnalato, aggiungi i tuoi dettagli e i file JSON in un commento."
+    "3": "Clicca <1>qui</1> per segnalarlo su GitHub. Incolla il testo nella descrizione, scrivi i passaggi per riprodurre il problema e allega i tuoi file JSON (forse dovrai rinominarli in modo che finiscano con '.txt')",
+    "4": "Oppure clicca <1>qui</1> per segnalarlo su Discord. Apri il canale #🐛bug-reports, crea un nuovo thread e incolla il testo nel messaggio. Scrivi i passaggi per riprodurre il problema e carica i tuoi file JSON."
   },
-  "refresh": "Ricarica la pagina",
-  "caption": "Immagini in diretta dei nostri ingegneri che indagano sul problema",
-  "confirmNuke": "Vuoi davvero eliminare TUTTI i dati di GO? L'operazione è irreversibile!",
-  "finishNuke": "Tutti i dati di GO sono stati cancellati. Ricaricamento della pagina in corso.",
-  "nuke": "Elimina TUTTI i dati di GO",
-  "p2Save": "Se continua a succedere, salva i tuoi dati e i dettagli dell'errore prima di provare qualsiasi altra cosa:",
-  "oldVersion": "Questa pagina usa una versione precedente: ricarica per avere la più recente",
-  "crashReport": {
-    "sent": "Inviato. Grazie, aiuta molto.",
-    "title": "Invialo allo sviluppatore",
-    "doing": "Cosa stavi facendo quando è successo? (facoltativo)",
-    "contact": "Nome Discord, per una risposta (facoltativo)",
-    "sending": "Invio…",
-    "send": "Invia la segnalazione",
-    "error": "Non è stato possibile inviarla. Controlla la connessione e riprova.",
-    "limited": "Troppe segnalazioni per ora: riprova più tardi.",
-    "whatPublic": "Invia l'errore, i dettagli di questa pagina e i tuoi ultimi clic. Quello che scrivi diventa una issue pubblica su GitHub; i dettagli li vede solo chi gestisce il sito."
-  },
+  "refresh": "Ricarica pagina",
+  "caption": "I nostri tecnici indagano sul problema, in diretta",
+  "confirmNuke": "Eliminare tutti i dati? L'operazione è irreversibile",
+  "finishNuke": "Tutti i dati eliminati. Aggiornamento della pagina.",
+  "nuke": "Elimina tutti i dati",
   "crash": {
     "again": "Se continua a succedere",
     "body": "Ricarica la pagina per continuare. I tuoi dati restano salvati in questo browser.",
     "copied": "Copiato",
     "copy": "Copia",
-    "deleteDetail": "Vengono eliminati tutti e quattro i database e le impostazioni di questo browser. Scarica prima i database per tenerne una copia.",
-    "details": "Dettagli dell’errore",
+    "deleteDetail": "Spariranno tutti e quattro i database e le impostazioni di questo browser. Per tenerne una copia, prima scarica i database.",
+    "details": "Dettagli dell'errore",
     "home": "Apri la home",
-    "update": "È uscita una versione più recente, che potrebbe già risolvere il problema. I tuoi dati restano salvati in questo browser.",
+    "update": "È uscita una versione più recente, che forse risolve già il problema. I tuoi dati restano salvati in questo browser.",
     "updateButton": "Aggiorna e ricarica"
-  }
+  },
+  "crashReport": {
+    "contact": "Nome Discord, per una risposta (facoltativo)",
+    "doing": "Cosa stavi facendo quando è successo? (facoltativo)",
+    "error": "Invio non riuscito. Controlla la connessione e riprova.",
+    "limited": "Troppe segnalazioni per ora: riprova più tardi.",
+    "send": "Invia segnalazione",
+    "sending": "Invio…",
+    "sent": "Inviata. Grazie, è di grande aiuto.",
+    "title": "Invia allo sviluppatore",
+    "what": "Invia l'errore, i dettagli di questa pagina, i tuoi ultimi clic e una copia dei tuoi dati salvati, che solo lo sviluppatore del sito può leggere.",
+    "whatPublic": "Invia l'errore, i dettagli di questa pagina e i tuoi ultimi clic. Quello che scrivi diventa una issue pubblica su GitHub; i dettagli li vede solo chi gestisce il sito."
+  },
+  "p2Save": "Se continua a succedere, salva i tuoi dati e i dettagli dell'errore prima di provare qualsiasi altra cosa:",
+  "oldVersion": "Questa pagina usa una versione precedente: ricarica per avere la più recente"
 }

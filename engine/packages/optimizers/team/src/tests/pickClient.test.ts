@@ -7,6 +7,7 @@ import { createPickHost } from '../pickWorker'
 import { disposeTeamOptWorkerPool, type TeamOptWorkerReply } from '../runClient'
 import { teamOptResultSession } from '../runTeam'
 import type { TeamOptResult, TeamOptSession } from '../solveTypes'
+import { TeamOptSetRulesUnmet } from '../solveTypes'
 
 vi.mock('../runTeam', async (original) => ({
   ...(await original<object>()),
@@ -128,8 +129,25 @@ describe('picks on a result, worked out in a worker', () => {
     again.reply({ type: 'sessionOpen', id, best: 100 })
     await vi.waitFor(() => expect(again.asked('pick')).toHaveLength(1))
     const [{ id: pick }] = again.asked('pick')
-    again.reply({ type: 'pickError', id: pick, message: 'No build' })
+    again.reply({
+      type: 'pickError',
+      id: pick,
+      failure: { type: 'error', message: 'No build' },
+    })
     await expect(pending).rejects.toThrow('No build')
+  })
+
+  it('tells a team no pick can be tried on from an error', async () => {
+    const opening = open()
+    const [worker] = StubWorker.all
+    const [{ id }] = worker.asked('openSession')
+    worker.reply({
+      type: 'pickError',
+      id,
+      failure: { type: 'sets', characterKeys: ['Furina'], kept: {} },
+    })
+    await expect(opening).rejects.toBeInstanceOf(TeamOptSetRulesUnmet)
+    await expect(opening).rejects.toMatchObject({ characterKeys: ['Furina'] })
   })
 
   it('works on the page where workers are missing', async () => {
@@ -183,6 +201,18 @@ describe('the worker’s side of the picks', () => {
     vi.mocked(teamOptResultSession).mockRejectedValue(new Error('No team'))
     const host = createPickHost((reply) => answers.push(reply))
     await host.handle(request)
-    expect(answers).toEqual([{ type: 'pickError', id: 1, message: 'No team' }])
+    vi.mocked(teamOptResultSession).mockRejectedValue(
+      new TeamOptSetRulesUnmet(['Furina'])
+    )
+    await host.handle(request)
+    expect(answers).toMatchObject([
+      { type: 'pickError', id: 1, failure: { type: 'error' } },
+      {
+        type: 'pickError',
+        id: 1,
+        failure: { type: 'sets', characterKeys: ['Furina'] },
+      },
+    ])
+    expect(answers[0]).toHaveProperty('failure.message', 'No team')
   })
 })

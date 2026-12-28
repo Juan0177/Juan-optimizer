@@ -1,12 +1,14 @@
 {
-  "addAimed": "Tambahan DMG Membidik",
-  "addFullAimed": "Tambahan DMG Membidik Penuh",
+  "addAimed": "DMG Membidik Tambahan",
+  "addFullAimed": "DMG Membidik Penuh Tambahan",
   "upcurrentDuration": "Durasi Arus Angin",
-  "regenEner": "Memulihkan 15 Energy ke Venti setelah efek berakhir",
-  "c6": "Target yang menerima DMG dari <strong>Wind's Grand Ode</strong>",
-  "q": "Memulihkan 15 Energi ke anggota party yang memiliki elemen tersebut.",
+  "regenEner": "Memulihkan 15 Energy Venti setelah efek berakhir",
+  "c6": "Musuh terkena <strong>Wind's Grand Ode</strong>",
+  "q": "Memulihkan 15 Energy semua karakter di party dengan elemen yang diserap.",
   "c2": {
-    "hit": "Musuh di-Hit",
+    "hit": "Musuh terkena hit",
     "launched": "Musuh terhempas"
-  }
+  },
+  "lockCond": "Stormeye aktif dan karakter aktif di sekitar memicu reaksi Swirl",
+  "stormeye_mult_": "Pengali DMG Stormeye"
 }

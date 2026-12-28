@@ -1,10 +1,17 @@
 import {
+  TeamOptCancelled,
   TeamOptSettingsError,
   TeamOptSlotsUnfilled,
+  TeamOptWorkerUnavailable,
 } from '@genshin-optimizer/engine/optimizers/team'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { RunFailure } from './runFailure'
-import { mainFailure, runFailureOf } from './runFailure'
+import {
+  loggedFailure,
+  mainFailure,
+  needsWorker,
+  runFailureOf,
+} from './runFailure'
 
 const why = (error: unknown) => {
   const failure = runFailureOf(error)
@@ -66,6 +73,12 @@ describe('what stopped a run', () => {
     expect(why('a text')).toBe('other')
   })
 
+  it('a rotation with nothing to play in it is no error of ours', () => {
+    expect(
+      runFailureOf(new Error('The written rotation has no actions to play.'))
+    ).toEqual({ type: 'unplayable', isWritten: true })
+  })
+
   it('of several tries, what stops any of them first says most', () => {
     const sets: RunFailure = { type: 'sets', characterKeys: ['Furina'] }
     const er = (min: number): RunFailure => ({
@@ -77,5 +90,30 @@ describe('what stopped a run', () => {
     expect(mainFailure([er(3), crash, er(2)])).toEqual(er(2))
     expect(mainFailure([crash])).toBe(crash)
     expect(mainFailure([])).toBeUndefined()
+  })
+})
+
+describe('the log, which the error counts read', () => {
+  it('gets what broke by itself only', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const broke = new Error('x is null')
+    expect(loggedFailure(broke)).toEqual(runFailureOf(broke))
+    expect(log.mock.calls).toEqual([[broke]])
+    loggedFailure(new TeamOptCancelled())
+    loggedFailure(new TeamOptSettingsError('Select a weapon.'))
+    expect(log).toHaveBeenCalledTimes(1)
+    log.mockRestore()
+  })
+
+  it('gets why a run goes on without its worker; any other error ends it', () => {
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const missing = new TeamOptWorkerUnavailable('Not here')
+    needsWorker(missing)
+    expect(log.mock.calls).toEqual([[expect.any(String), missing]])
+    expect(() => needsWorker(missing, true)).toThrow(missing)
+    const broke = new Error('x is null')
+    expect(() => needsWorker(broke)).toThrow(broke)
+    expect(log).toHaveBeenCalledTimes(1)
+    log.mockRestore()
   })
 })

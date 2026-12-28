@@ -1,7 +1,7 @@
 {
-  "afterChili": "Tras recoger un chile",
-  "explosionDMG": "Daño de Explosión",
-  "afterGuobaHit": "Enemigo golpeado por ataque de Guoba",
+  "afterChili": "Tras recoger el chile de Guoba",
+  "explosionDMG": "Daño de explosión",
+  "afterGuobaHit": "Enemigo golpeado por los ataques de Guoba",
   "duringPyronado": "Pyronado activo",
-  "c6Exception": "Esto no afecta a <pyro>Daño de 1 Golpe de espada</pyro>, <pyro>Daño de 2 Golpes de espada</pyro>, o <pyro>Daño de Pyronado</pyro>"
+  "c6Exception": "No afecta al <pyro>daño de 1er golpe</pyro>, al <pyro>daño de 2.º golpe</pyro> ni al <pyro>daño de Pyronado</pyro>"
 }

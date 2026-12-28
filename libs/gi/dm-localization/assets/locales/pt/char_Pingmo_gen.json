@@ -1,8 +1,8 @@
 {
   "name": "Pingmo",
-  "title": "",
+  "title": "Luar que Ilumina o Coração",
   "description": "",
-  "constellationName": "",
+  "constellationName": "Vas Ambrosiae",
   "auto": {
     "name": "Cânticos de Purificação",
     "fields": {
@@ -59,9 +59,9 @@
       "1": "Duração de Área Paisagística",
       "2": "Aumento de Dano de Golpe de Ataque Normal, Carregado e Imersivo",
       "3": "Aumento de Dano de Habilidade Elemental ou Supremo Fora de Campo",
-      "4": "Limite de ATQ Usado em Purificação",
-      "5": "Intervalo de Geração de Miragem",
-      "6": "Tempo de Recarga",
+      "4": "Intervalo de Geração de Miragem",
+      "5": "Tempo de Recarga",
+      "6": "",
       "7": "",
       "8": "",
       "9": "",
@@ -120,7 +120,7 @@
   "passive2": {
     "name": "Grande Paisagem Sobre Todos",
     "description": {
-      "0": "Quando <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragem</tooltip></strong> se manifestar, se os 3 tipos diferentes de manifestações foram ativados nos últimos 6s, incluindo essa manifestação, Pingo obtém o efeito <strong>Paisagem Preservada</strong> por 10s: aumenta o bônus de todos os Danos Elementais de todos os membros da equipe próximos com base no ATQ de Pingmo. Cada 100 de ATQ aumentam o bônus de Dano Elemental de todos os personagens em 1.6%. É possível obter até 40% de bônus de Dano Elemental dessa forma.",
+      "0": "Quando <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragem</tooltip></strong> se manifestar, se os 3 tipos diferentes de manifestações foram ativados nos últimos 6s, incluindo essa manifestação, Pingmo obtém o efeito <strong>Paisagem Preservada</strong> por 10s: aumenta o bônus de todos os Danos Elementais de todos os membros da equipe próximos com base no ATQ de Pingmo. Cada 100 de ATQ aumentam o bônus de Dano Elemental de todos os personagens em 1.6%. É possível obter até 40% de bônus de Dano Elemental dessa forma.",
       "1": "<br/>",
       "2": "Além disso, ao lançar o Supremo <strong>Cordas Tríplices do Coração</strong>, será considerado como se manifestou os três tipos de paisagens diferentes, concedendo a Pingmo o efeito <strong>Paisagem Preservada</strong> por 10s."
     }
@@ -143,16 +143,16 @@
   "constellation1": {
     "name": "Caminhando na Terra para Mapear os Céus",
     "description": {
-      "0": "Aumenta o máximo do efeito de aumento de Dano de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong> para 3000.",
-      "1": "Além disso, quando manifestar <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragem</tooltip></strong>, aumenta o ATQ de Pingmo em 10% por 6s. Esse efeito pode ser acumulado até três vezes. Cada tipo de paisagem manifestada por fazer Pingmo obter 1 acúmulo.",
+      "0": "Aumenta o máximo do aumento de Dano com base em ATQ de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong> para 3000.",
+      "1": "Além disso, quando manifestar <strong><tooltip ns=tooltips_gen baseKey18=11420003 values=[]>Miragem</tooltip></strong>, aumenta o ATQ de Pingmo em 10% por 6s. Esse efeito pode ser acumulado até três vezes. Cada tipo de paisagem manifestada pode fazer Pingmo obter 1 acúmulo.",
       "2": "Depois de desbloquear o Talento de Ascensão <strong><tooltip ns=char_Pingmo_gen baseKey18=passive2>Grande Paisagem Sobre Todos</tooltip></strong>, o efeito <strong>Paisagem Preservada</strong> aumentará o ATQ de Pingmo em mais 20%."
     }
   },
   "constellation2": {
     "name": "Contemplando para Cruzar as Estrelas",
     "description": {
-      "0": "O efeito de aumento de Dano de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong> é alterado para 150% do valor original.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Acordo</strong></tooltip>: quando Pingmo obter <strong>Purificação</strong>, concede uma quantidade equivalente de acúmulos de <strong>Purificação</strong> para todos os outros personagens da equipe (não limitado a personagens Iluminados)."
+      "0": "O efeito de aumento de Dano de <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong> é alterado para 160% do valor original.",
+      "1": "Além disso, o efeito do talento adicional <tooltip ns=char_Pingmo_gen baseKey18=lockedPassive><strong>Iluminado: Talismã do Banimento</strong></tooltip> é fortalecido: todos os efeitos concedidos aos personagens Iluminados passam a valer para todos os personagens da equipe."
     }
   },
   "constellation3": {
@@ -178,7 +178,7 @@
   "constellation6": {
     "name": "Sol e Lua Vigiando o Passado e Presente",
     "description": {
-      "0": "Nos 3s após o personagem obter <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong>, aumenta o Dano CRIT em 100%. Nos 8s após lançar o Supremo <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cordas Tríplices do Coração</tooltip></strong>, Pingmo obtém <hydro>Encantamento Hydro</hydro>, e aumenta o Dano causado pelo seu Ataque Normal em 360% do ATQ atual de Pingmo. Remove esse efeito depois que Pingmo causar Dano de Ataque Normal 7 vezes contra o inimigo."
+      "0": "Nos 3s após o personagem obter <strong><tooltip ns=tooltips_gen baseKey18=11420005 values=[]>Purificação</tooltip></strong>, aumenta o Dano CRIT em 100%. Nos 8s após lançar o Supremo <strong><tooltip ns=char_Pingmo_gen baseKey18=burst>Cordas Tríplices do Coração</tooltip></strong>, Pingmo obtém <hydro>Encantamento Hydro</hydro>, e aumenta o Dano causado pelo seu Ataque Normal em 500% do ATQ atual de Pingmo. Remove esse efeito depois que Pingmo causar Dano de Ataque Normal 7 vezes contra o inimigo."
     }
   }
 }

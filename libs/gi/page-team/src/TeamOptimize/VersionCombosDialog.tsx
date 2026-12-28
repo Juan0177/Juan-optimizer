@@ -1,6 +1,7 @@
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import { Box, Button, Typography } from '@mui/material'
 import { useCallback, useMemo, useState } from 'react'
@@ -49,6 +50,7 @@ export function VersionCombosDialog({
   onCreated: (jobs: VersionJob[]) => void
 }) {
   const { t, i18n } = useTranslation('page_team')
+  useCounted('variant-combinations')
   const { gender } = useDBMeta()
   const database = useDatabase()
   const names = useMemo(() => ({ i18n, gender }), [i18n, gender])

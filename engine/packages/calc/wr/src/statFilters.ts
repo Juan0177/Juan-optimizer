@@ -11,6 +11,15 @@ function unitOf(info: Info | undefined) {
     : undefined
 }
 
+/**
+ * What a stat has to reach for a filter of this value: a hair less, as its sum comes out a hair off
+ * (120% + 51.8% falls short of 171.8%) and still meets it
+ */
+export function statFilterMinimum(value: number, unit: string | undefined) {
+  const minimum = unit === '%' ? value / 100 : value
+  return minimum - Math.abs(minimum) * 1e-9
+}
+
 export function statFilterToNumNode(
   workerData: Data,
   statFilters: OptConfig['statFilters']
@@ -25,10 +34,10 @@ export function statFilterToNumNode(
             workerData.display ?? {},
             path
           )
-          const minimum =
-            unitOf(filterNode?.info) === '%'
-              ? setting.value / 100
-              : setting.value
+          const minimum = statFilterMinimum(
+            setting.value,
+            unitOf(filterNode?.info)
+          )
           return { value: filterNode, minimum, path }
         })
     )

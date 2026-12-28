@@ -1,0 +1,6 @@
+{
+  "condName": {
+    "atk_": "На персонажа действует <pyro>Пиро</pyro>",
+    "dmg_": "На персонажа действует <hydro>Гидро</hydro>, <cryo>Крио</cryo> или <electro>Электро</electro>"
+  }
+}

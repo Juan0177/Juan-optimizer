@@ -2418,7 +2418,7 @@ describe('team optimize', () => {
     expect(Object.keys(error.shortfalls)).toEqual([ayaka])
     expect(missed).toHaveLength(1)
     expect(missed![0].path).toEqual(['basic', 'enerRech_'])
-    expect(missed![0].min).toBeCloseTo(2, 9)
+    expect(missed![0].min).toBeCloseTo(2, 8)
     // the most any build of the pieces she may use has: each slot's best piece
     const members = teamOptMembers(database, teamId)
     const pool = teamOptPool(

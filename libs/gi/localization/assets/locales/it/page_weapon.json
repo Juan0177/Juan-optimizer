@@ -1,9 +1,9 @@
 {
-  "weaponFilterTitle": "Filtro armi",
-  "showingNum_one": "Visualizzata <1>{{count}}</1> arma su {{value}}",
-  "showingNum_other": "Visualizzate <1>{{count}}</1> armi su {{value}}",
+  "showingNum_one": "<1>{{count}}</1> su {{value}} armi",
+  "showingNum_other": "<1>{{count}}</1> su {{value}} armi",
+  "showingNum_many": "<1>{{count}}</1> su {{value}} armi",
   "edit": "Modifica arma",
-  "weaponName": "Nome arma",
+  "weaponName": "Nome dell'arma",
   "removeWeapon": "Vuoi davvero rimuovere {{value}}?",
   "addWeapon": "Aggiungi nuova arma",
   "cantDeleteLock": "Impossibile eliminare l'arma perché è bloccata",
@@ -12,15 +12,15 @@
     "lockWeapons": "Blocca armi",
     "unlockWeapons": "Sblocca armi"
   },
-  "buttonHint": "Nota: i pulsanti rossi qui sopra si applicano solo alle <1>armi filtrate<1>",
+  "buttonHint": "Nota: i pulsanti rossi qui sopra valgono solo per le <1>armi filtrate</1>",
   "equippedWeapon": "Tutte le armi equipaggiate",
   "weaponInInv": "Tutte le armi non equipaggiate",
-  "locationsTooltip": "Disattiva \"Tutte le armi equipaggiate\" per filtrare per personaggio",
+  "locationsTooltip": "Disattiva «Equipaggiate» per filtrare per personaggi specifici",
   "subheadings": {
     "general": "Generale",
     "inventory": "Inventario"
   },
-  "refinement": "Raffinamento <1>{{rank}}</1>",
+  "refinement": "Miglioramento <1>{{rank}}</1>",
   "weaponType": {
     "sword": "Spada",
     "claymore": "Claymore",
@@ -28,65 +28,72 @@
     "bow": "Arco",
     "catalyst": "Catalizzatore"
   },
-  "tcBuild": "Build TC",
+  "header": {
+    "add": "Aggiungi arma"
+  },
+  "empty": {
+    "title": "Ancora nessuna arma",
+    "description": "Importa da Enka i tuoi personaggi con le armi che impugnano, carica un file di uno scanner o un backup nelle Impostazioni, oppure aggiungi le armi a mano.",
+    "upload": "Carica un file",
+    "add": "Aggiungi a mano",
+    "noMatches": "Nessuna arma corrisponde",
+    "noMatchesDesc": "Prova un altro nome o azzera i filtri.",
+    "clear": "Azzera filtri"
+  },
+  "filters": {
+    "title": "Filtri",
+    "active_one": "{{count}} attivo",
+    "active_other": "{{count}} attivi",
+    "active_many": "{{count}} attivi",
+    "groups": {
+      "weapon": "Arma"
+    },
+    "unequipped": "Non equipaggiate",
+    "equipped": "Equipaggiate"
+  },
   "bulk": {
-    "delete": "Elimina le armi sbloccate e non equipaggiate",
-    "hint_one": "Si applica a {{count}} arma che corrisponde ai filtri.",
-    "hint_other": "Si applica alle {{count}} armi che corrispondono ai filtri.",
+    "title": "Azioni in blocco",
+    "hint_one": "Vale per l'arma che corrisponde ai filtri.",
+    "hint_other": "Vale per le {{count}} armi che corrispondono ai filtri.",
+    "hint_many": "Vale per le {{count}} armi che corrispondono ai filtri.",
     "lock": "Blocca",
-    "title": "Azioni multiple",
     "unlock": "Sblocca",
+    "levelMax": "Porta al livello 90 (1★–2★ al 70)",
+    "delete": "Elimina armi sbloccate e non equipaggiate",
+    "deleteAction": "Elimina",
+    "deleteDetail": "Spariscono tutte quelle che corrispondono ai filtri, tranne le bloccate e le equipaggiate.",
+    "deleteTitle_one": "Eliminare {{count}} arma?",
+    "deleteTitle_other": "Eliminare {{count}} armi?",
+    "deleteTitle_many": "Eliminare {{count}} armi?",
+    "levelled_one": "{{count}} arma al livello massimo",
+    "levelled_other": "{{count}} armi al livello massimo",
+    "levelled_many": "{{count}} armi al livello massimo",
+    "locked_one": "{{count}} arma bloccata",
+    "locked_other": "{{count}} armi bloccate",
+    "locked_many": "{{count}} armi bloccate",
+    "unlocked_one": "{{count}} arma sbloccata",
+    "unlocked_other": "{{count}} armi sbloccate",
+    "unlocked_many": "{{count}} armi sbloccate",
     "confirmLock_one": "Vuoi davvero bloccare {{count}} arma?",
     "confirmLock_other": "Vuoi davvero bloccare {{count}} armi?",
     "confirmUnlock_one": "Vuoi davvero sbloccare {{count}} arma?",
     "confirmUnlock_other": "Vuoi davvero sbloccare {{count}} armi?",
     "confirmDelete_one": "Vuoi davvero eliminare {{count}} arma?",
-    "confirmDelete_other": "Vuoi davvero eliminare {{count}} armi?",
-    "levelMax": "Porta al livello 90 (1★–2★ al 70)",
-    "deleteAction": "Elimina",
-    "deleteDetail": "Vengono eliminate tutte quelle che corrispondono ai filtri, tranne quelle bloccate ed equipaggiate.",
-    "deleteTitle_one": "Eliminare {{count}} arma?",
-    "deleteTitle_other": "Eliminare {{count}} armi?",
-    "levelled_one": "{{count}} arma al livello massimo",
-    "levelled_other": "{{count}} armi al livello massimo",
-    "locked_one": "{{count}} arma bloccata",
-    "locked_other": "{{count}} armi bloccate",
-    "unlocked_one": "{{count}} arma sbloccata",
-    "unlocked_other": "{{count}} armi sbloccate"
+    "confirmDelete_other": "Vuoi davvero eliminare {{count}} armi?"
   },
-  "chooseWeapon": "Scegli un'arma",
-  "filters": {
-    "active_one": "{{count}} attivo",
-    "active_other": "{{count}} attivi",
-    "equipped": "Equipaggiate",
-    "groups": {
-      "weapon": "Arma"
-    },
-    "title": "Filtri",
-    "unequipped": "Non equipaggiate"
-  },
-  "header": {
-    "add": "Aggiungi arma"
-  },
-  "empty": {
-    "noMatches": "Nessuna arma corrisponde",
-    "noMatchesDesc": "Prova un altro nome o azzera i filtri.",
-    "clear": "Azzera i filtri",
-    "title": "Ancora nessuna arma",
-    "description": "Importa da Enka i tuoi personaggi con le armi che hanno equipaggiate, carica un file dello scanner o un backup nelle Impostazioni, oppure aggiungi le armi a mano.",
-    "upload": "Carica un file",
-    "add": "Aggiungi a mano"
-  },
-  "cantDeleteUsed": "Un’arma equipaggiata non si può eliminare",
   "delete": "Elimina",
+  "cantDeleteUsed": "Un'arma equipaggiata non può essere eliminata",
   "editor": {
-    "changeKey": "Trasformala in un’altra arma",
-    "refinement": "Raffinamento"
+    "changeKey": "Trasformala in un'altra arma",
+    "refinement": "Miglioramento"
   },
   "picker": {
-    "title": "Scegli un’arma"
+    "title": "Scegli un'arma"
   },
   "toolbar": {
     "search": "Cerca armi"
-  }
+  },
+  "weaponFilterTitle": "Filtro armi",
+  "tcBuild": "Build TC",
+  "chooseWeapon": "Scegli un'arma"
 }

@@ -1,0 +1,21 @@
+{
+  "a4Cond": "El lucero de bambú tiene cargas de potenciación adéptica",
+  "c4Heal": "Curación de Maravillas del sorgo",
+  "wave_critDMG_": "Daño CRIT de onda nublosa",
+  "a1Cond": "Pluma huracanada",
+  "c6Cond": "Usos de impulso célico",
+  "enlightened": {
+    "c2OtherAtk": "ATQ de los demás miembros iluminados",
+    "c6DefRed": "Enemigo golpeado por una onda nublosa",
+    "grandAccordRes": "Golpe del lucero de bambú (elemento del personaje en uso)",
+    "ele": {
+      "anemo": "<anemo>Anemo</anemo>",
+      "geo": "<geo>Geo</geo>",
+      "electro": "<electro>Electro</electro>",
+      "hydro": "<hydro>Hydro</hydro>",
+      "pyro": "<pyro>Pyro</pyro>",
+      "cryo": "<cryo>Cryo</cryo>",
+      "dendro": "<dendro>Dendro</dendro>"
+    }
+  }
+}

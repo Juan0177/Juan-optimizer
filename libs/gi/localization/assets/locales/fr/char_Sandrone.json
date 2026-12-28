@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "La puissance de décodage de Fagio dépasse 50",
+  "prismMult_": "Mult. de tir prismatique",
+  "a1TacticsCond": "<strong>Tactiques affinées</strong> consommées",
+  "rayMult_": "Mult. de rayon convectif",
+  "c1Cond": "En mode Décodage",
+  "beam_critDMG_": "DGT CRIT des rayons condensés d’attaque chargée",
+  "c2Cond": "Rayons condensés d’attaque chargée tirés",
+  "c4StellarDmg": "DGT d’Astroconduction coordonnés",
+  "c4StellarSwirlDmg": "DGT d’Astrodispersion coordonnés",
+  "c6Dmg": "DGT de rayon supplémentaire",
+  "c6StellarDmg": "DGT d’Astroconduction de rayon supplémentaire",
+  "c6StellarSwirlDmg": "DGT d’Astrodispersion de rayon supplémentaire"
+}

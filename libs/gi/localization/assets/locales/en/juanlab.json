@@ -141,6 +141,53 @@
     "entries": [
       {
         "date": "2026-12-28",
+        "title": "Update to Stellar Optimizer 1.133.0",
+        "summary": "The 7.4 beta 3 kits arrive, imports and saving are safer, and the whole site now uses Stellar's Italian translation, with the game's official terms.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "The site is translated into **14 languages** with the game's own terms, Turkish included: Team optimize, KQM Theorycrafting, rotations, Energy, share pictures and Settings. Pick yours in **Settings**.",
+              "Attack names, simulator messages and exported hit reports are in the site's language."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**7.4 beta (beta 3)**: the Enlightened characters and the new polearms have the new beta's values and rules (Zhongli, Xiao, Ganyu, Keqing, Hu Tao, Shenhe, Pingmo, Qingping), with the latest descriptions.",
+              "Imported teams and uploaded files are read more strictly: what doesn't belong in them is left out.",
+              "The screenshot scanner says which pictures it couldn't read.",
+              "Using a rotation from **Search rotations** or **Burst scenarios** no longer freezes the page, even while the search is still running.",
+              "On phones, long buttons and constellation rotations are no longer cut off."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "Builds that exactly reach a minimum, such as Energy Recharge, are no longer left out.",
+              "Uploading a file or importing a team no longer mixes up items, teams or builds saved in another database.",
+              "What you change right before closing the tab is saved, and one damaged entry no longer affects the rest.",
+              "Another tab's changes no longer reload the page while a search is running.",
+              "Copying, downloading or switching a database says so when it fails.",
+              "Cooldowns and durations on the Talents pages are no longer rounded to whole seconds.",
+              "Deleting a team from its own page no longer ends in an error: you're back at your teams, with Undo.",
+              "A **Team optimize** run started right after the rotation changed always keeps to the automatic Energy Recharge minimums.",
+              "**Auto-rank** after optimize also ranks the equipment when you use a rotation with its builds from Search rotations or Burst scenarios."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "No Stellar visit and error counting: nothing goes from our site to Stellar Optimizer, and Settings has no **Count my visits** switch. Crash reports and feedback still go to JuanLab.",
+              "Italian is now Stellar's translation, with the game's official terms (about 2,860 texts change wording, e.g. **Trapasso ululante** instead of Lapide del lupo); our texts stay for Juan-optimizer's own features (about 1,100), with the Juan-optimizer name and decimal commas. Simulator messages use Stellar's 610 translated sentences too.",
+              "Numbers, dates and times keep the Italian format (decimal comma), the optimization progress included.",
+              "In the other languages the site's name stays Juan-optimizer (title, HoYoverse notice, new version, Enka showcase)."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-28",
         "title": "Update to Stellar Optimizer 1.130.0",
         "summary": "Team optimize chooses everyone's weapons, sets and artifacts together, Search rotations sits beside Write rotation, and the two new Stygian Onslaught bosses of the 7.4 beta arrive.",
         "sections": [

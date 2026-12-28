@@ -27,7 +27,7 @@
       "charged": {
         "0": "<strong>Charged Attack</strong>",
         "1": "Mengonsumsi sejumlah Stamina untuk melancarkan dua tebasan pedang.",
-        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Seal of Accord</strong></tooltip>: Jika ada musuh di sekitar yang berada di bawah pengaruh Stormscar, Keqing juga akan menghapus Stormscar target dan melancarkan satu kali <strong>Sublime Starslash</strong> terhadap musuh ini yang mengakibatkan <electro>Electro DMG</electro>."
+        "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Jika ada musuh di sekitar yang berada di bawah pengaruh Thunderbrand, maka Keqing juga akan menghapus Thunderbrand target dan melancarkan satu kali <strong>Sublime Starslash</strong> terhadap musuh ini untuk mengakibatkan <electro>Electro DMG</electro>."
       },
       "plunging": {
         "0": "<strong>Plunging Attack</strong>",
@@ -156,8 +156,8 @@
     "description": {
       "0": "Setelah menyelesaikan quest <strong>Hikayat Pencerahan: Menapak Bumi</strong>, Keqing akan menjadi Karakter <strong>Tercerahkan: Radiant Yang</strong>.",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Lightning Stiletto dari Elemental Skill <strong>Stellar Restoration</strong> mengenai musuh, musuh juga akan diberikan efek <strong>Thunderbrand</strong> selama 10 detik. Saat serangan terakhir Elemental Burst <strong>Starward Sword</strong> mengenai musuh, jika musuh berada di bawah pengaruh Thunderbrand, satu kali <strong>Sublime Starslash</strong> akan dilancarkan terhadap musuh dan mengakibatkan <electro>Electro DMG</electro> sebesar 280% ATK. DMG ini dianggap sebagai DMG Elemental Skill. Jika tidak berada di bawah pengaruh Thunderbrand, musuh akan terkena efek Thunderbrand.",
-      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Normal Attack dan Charged Attack Keqing mengakibatkan 115% dari DMG awalnya, sedangkan Elemental Skill dan Elemental Burst mengakibatkan 125% dari DMG awalnya."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat Lightning Stiletto dari Elemental Skill <strong>Stellar Restoration</strong> mengenai musuh, maka musuh juga akan terkena efek <strong>Thunderbrand</strong> selama 10 detik. Saat serangan terakhir dari Elemental Burst <strong>Starward Sword</strong> mengenai musuh dan jika musuh tersebut sedang terkena efek Thunderbrand, maka satu kali <strong>Sublime Starslash</strong> akan dilancarkan terhadap musuh dan mengakibatkan <electro>Electro DMG</electro> sebesar 280% ATK Keqing. DMG ini dianggap sebagai DMG Elemental Skill. Jika tidak sedang berada dalam efek Thunderbrand, maka musuh akan terkena efek Thunderbrand.",
+      "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Normal Attack dan Charged Attack Keqing mengakibatkan 150% dari DMG aslinya, sedangkan Elemental Skill dan Elemental Burst mengakibatkan 125% dari DMG aslinya."
     }
   },
   "constellation1": {
@@ -166,8 +166,8 @@
       "0": "Saat Lightning Stiletto masih ada, dan <strong>Stellar Restoration</strong> diluncurkan kembali, akan menyebabkan 50% dari ATK Keqing menjadi <electro>Electro DMG area</electro> pada titik awal dan titik akhir Blink."
     },
     "upgradedDescription": {
-      "0": "Saat Lightning Stiletto masih ada, dan Elemental Skill <strong>Stellar Restoration</strong> dilancarkan kembali, akan mengakibatkan <electro>Electro DMG Area</electro> sebesar 50% dari ATK Keqing pada titik awal dan titik akhir Blink.",
-      "1": "Setelah memberikan <strong>Thunderbrand</strong> terhadap musuh, Keqing mendapatkan 15% <electro>Electro DMG Bonus</electro> selama 10 detik."
+      "0": "Melancarkan Elemental Skill <strong>Stellar Restoration</strong> kembali saat Lightning Stiletto masih ada akan mengakibatkan <electro>Electro DMG Area</electro> sebesar 50% dari ATK Keqing pada titik awal dan titik akhir Blink.",
+      "1": "Setelah memberikan <strong>Thunderbrand</strong> terhadap musuh, Keqing mendapatkan 30% <electro>Electro DMG Bonus</electro> selama 10 detik."
     }
   },
   "constellation2": {
@@ -177,8 +177,8 @@
       "1": "Efek ini terpicu setiap 5 detik"
     },
     "upgradedDescription": {
-      "0": "Saat Normal Attack dan Charged Attack Keqing mengenai musuh yang terpengaruh <electro>Electro</electro>, memiliki 100% kemungkinan untuk menghasilkan satu Elemental Particle. Efek ini dapat terpicu sekali setiap 5 detik.",
-      "1": "Selain itu, saat serangan pertama Elemental Burst <strong>Starward Sword</strong> mengenai musuh, jika musuh berada dalam pengaruh <strong>Thunderbrand</strong>, satu kali <strong>Sublime Starslash</strong> akan dilancarkan terhadap musuh. Jika musuh tidak berada dalam pengaruh <strong>Thunderbrand</strong>, musuh akan terkena efek <strong>Thunderbrand</strong>."
+      "0": "Saat Normal Attack dan Charged Attack Keqing mengenai musuh yang terpengaruh elemen <electro>Electro</electro>, ada 100% kemungkinan untuk menghasilkan satu Elemental Particle. Efek ini dapat terpicu sekali setiap 5 detik.",
+      "1": "Selain itu, saat serangan pertama dari Elemental Burst <strong>Starward Sword</strong> mengenai musuh yang berada dalam pengaruh <strong>Thunderbrand</strong>, maka satu kali <strong>Sublime Starslash</strong> akan dilancarkan terhadap musuh. Jika musuh tidak berada dalam pengaruh <strong>Thunderbrand</strong>, maka musuh akan terkena efek <strong>Thunderbrand</strong>."
     }
   },
   "constellation3": {
@@ -196,7 +196,7 @@
     "upgradedDescription": {
       "0": "Dalam 10 detik setelah Keqing memicu <electro>reaksi terkait Electro</electro>, ATK-nya meningkat 25%.",
       "1": "Saat serangan Karakter dalam party yang sedang tidak berada di medan pertempuran mengenai musuh yang berada dalam pengaruh <strong>Thunderbrand</strong>, DMG Normal Attack dan Charged Attack Keqing juga akan meningkat 20% selama 10 detik.",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: DMG Elemental Skill dan Elemental Burst seluruh Karakter Enlightened dalam party meningkat 20%."
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: Saat serangan Karakter dalam party yang sedang tidak berada di medan pertempuran mengenai musuh yang berada dalam pengaruh <strong>Thunderbrand</strong>, DMG Elemental Skill dan Elemental Burst seluruh Karakter Tercerahkan dalam party meningkat 20% selama 10 detik."
     }
   },
   "constellation5": {
@@ -213,7 +213,7 @@
       "1": "Efek yang terpicu oleh Normal Attack, Charged Attack, Elemental Skill dan Elemental Burst aktif secara independen."
     },
     "upgradedDescription": {
-      "0": "Saat memulai Normal Attack, Charged Attack, Elemental Skill atau Elemental Burst, Keqing mendapatkan 6% <electro>Electro DMG Bonus</electro> dan peningkatan 6% CRIT DMG selama 8 detik.",
+      "0": "Saat memulai Normal Attack, Charged Attack, Elemental Skill atau Elemental Burst, Keqing mendapatkan 6% <electro>Electro DMG Bonus</electro> dan peningkatan 12% CRIT DMG selama 8 detik.",
       "1": "Efek yang terpicu oleh Normal Attack, Charged Attack, Elemental Skill dan Elemental Burst aktif secara independen."
     }
   }

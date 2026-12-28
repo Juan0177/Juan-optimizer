@@ -1,6 +1,6 @@
 {
-  "p4cd": "24s, -1s Tous les 4 coups",
-  "c6duration": "15s, +1s par ennemi vaincu, jusqu'à 25s",
-  "c4dmg": "DGT lors de la destruction de l'armure",
-  "qlarger": "Attaque plus large AoE"
+  "p4cd": "24 s, -1 s tous les 4 coups",
+  "c6duration": "15 s, +1 s par ennemi vaincu (max 25 s)",
+  "qlarger": "Zone d’effet des attaques agrandie",
+  "c4dmg": "DGT de destruction de l’Armure de cœur"
 }

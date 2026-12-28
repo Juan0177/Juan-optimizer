@@ -1,0 +1,13 @@
+{
+  "burstForm": "Status <strong>Essential Transmutation</strong>",
+  "whiteForm": "<strong>Confirmation of Purity</strong>",
+  "darkForm": "<strong>Denial of Darkness</strong>",
+  "a1Dendro": "Setelah anggota party memicu reaksi <pyro>Burning</pyro> atau mengakibatkan <pyro>Pyro DMG</pyro> atau <dendro>Dendro DMG</dendro> ke musuh yang terpengaruh <pyro>Burning</pyro>",
+  "a1Anemo": "Setelah anggota party memicu reaksi <pyro>Pyro Swirl</pyro>",
+  "a1Geo": "Setelah anggota party memicu reaksi <pyro>Pyro Crystallize</pyro>",
+  "burstPeriodic_mult_": "Pengali DMG Berkala Burst",
+  "a4Cond": "Mengonsumsi satu lapis Primordial Fusion",
+  "c1Cond": "Mengonsumsi satu lapis <strong>Cycle of Enlightenment</strong>",
+  "burst_defIgn_": "Pengabaian DEF Ele. Burst",
+  "dark_burst_defIgn_": "Pengabaian DEF Ele. Burst Denial of Darkness"
+}

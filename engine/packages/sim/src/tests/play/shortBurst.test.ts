@@ -32,14 +32,14 @@ const varesa = (sim: ReturnType<typeof play>) =>
     .map((a) => a.variant?.label ?? a.text)
 
 describe('a Burst every 2nd rotation keeps the short Burst (a player report: Varesa)', () => {
-  it("plays Varesa's 30-Energy Volcanic Kablam in every copy, her full Burst in one", () => {
+  it("plays Varesa's 30-Energy Volcano Kablam in every copy, her full Burst in one", () => {
     const sim = play(
       // (the Kablam right after the Fiery Passion plunge, then her full Flying Kick)
       'Iansan E Q -> Chevreuse hE Q -> Varesa E CA P E CA P Q Q -> Iansan',
       { Varesa: 2 }
     )
     const labels = varesa(sim)
-    expect(labels.filter((l) => l === 'Volcanic Kablam')).toHaveLength(2)
+    expect(labels.filter((l) => l === 'Volcano Kablam')).toHaveLength(2)
     // (the full Flying Kick only in the first copy)
     expect(
       sim.actions.filter(

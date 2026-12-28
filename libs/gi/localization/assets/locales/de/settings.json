@@ -1,41 +1,30 @@
 {
   "title": "Einstellungen",
+  "letsnow": "Lass es schneien",
   "languageCard": {
     "languageFormat": "Sprache: {{language}}"
-  },
-  "uploadCard": {
-    "title": "Datenbank Hochladen",
-    "replaceDatabase": "Datenbank Aktualisieren",
-    "hint": "Lade die JSON-Datei hier hoch...",
-    "hintPaste": "... oder kopiere den Datentext hierhin.",
-    "error": {
-      "jsonParse": "Kann JSON-File nicht parsen.",
-      "unknown": "Unbekanntes Dateiformat.",
-      "monaInvalid": "Ungültiges Mona-Uranai Dateiformat",
-      "goInvalid": "Ungültiges Stellar Optimizer Backupdateiformat"
-    },
-    "dbSource": "Datenquelle:",
-    "goodUpload": {
-      "title": "<strong>Genshin Open Object Description</strong> (GOOD) Format"
-    },
-    "buttons": {
-      "open": "Öffnen"
-    }
   },
   "count": {
     "chars": "Figuren:",
     "arts": "Artefakte:",
     "weapons": "Waffen:",
+    "teams": "Teams:",
+    "teamVersions_one": "+ {{count}} Variante",
+    "teamVersions_other": "+ {{count}} Varianten",
+    "loadouts": "Loadouts:",
+    "builds": "Builds: ",
+    "buildTcs": "TC-Builds:",
     "total": "Insgesamt:",
     "new": "Neu:",
     "updated": "Aktualisiert:",
     "removed": "Entfernt:",
     "unchanged": "Unverändert:",
-    "invalid": "Ungültig:",
     "upgraded": "Aufgewertet:",
-    "teams": "Teams:",
-    "builds": "Builds: ",
-    "buildTcs": "TC Builds: "
+    "invalid": "Ungültig:",
+    "dbTotal": "Zusammen:",
+    "notInImport": "Nicht im Import:",
+    "inFile": "In der Datei",
+    "kind": "Art"
   },
   "DatabaseCard": {
     "title": "Datenbank",
@@ -44,9 +33,105 @@
       "copy": "Zwischenablage",
       "delete": "Löschen",
       "upload": "Hochladen",
-      "swap": "Wechseln"
+      "swap": "Wechseln",
+      "copied": "Kopiert"
     },
-    "currentDB": "Aktuelle Datenbank"
+    "currentDB": "Aktuelle Datenbank",
+    "deleteAsk": {
+      "action": "Datenbank löschen",
+      "detail": "Sie enthält {{characters}} Figuren, {{artifacts}} Artefakte, {{weapons}} Waffen und {{teams}} Teams. Sie lassen sich nicht zurückholen: Lade die Datenbank vorher herunter, um eine Kopie zu behalten.",
+      "title": "{{name}} löschen?"
+    },
+    "edited": "Bearbeitet {{when}}",
+    "name": "Name der Datenbank",
+    "swapTip": "Diese Datenbank nutzen: Die jetzige bleibt erhalten.",
+    "failed": {
+      "copy": "Die Datenbank konnte nicht kopiert werden. Versuche es mit „Herunterladen“.",
+      "download": "Die Datenbank konnte nicht heruntergeladen werden. Versuche es mit „Zwischenablage“.",
+      "save": "Das konnte nicht gespeichert werden. Vielleicht hat dein Browser für diese Seite keinen Platz mehr."
+    }
   },
-  "letsnow": "Lass es schneien!"
+  "uploadCard": {
+    "title": "Datenbank hochladen",
+    "replaceDatabase": "Datenbank aktualisieren",
+    "replaceAndRemove": "Aktualisieren und {{items}} entfernen",
+    "removeCount": {
+      "weapons_one": "{{count, number}} Waffe",
+      "weapons_other": "{{count, number}} Waffen",
+      "artifacts_one": "{{count, number}} Artefakt",
+      "artifacts_other": "{{count, number}} Artefakte",
+      "characters_one": "{{count, number}} Figur",
+      "characters_other": "{{count, number}} Figuren"
+    },
+    "partial": {
+      "title": "Diese Datei sieht nur nach einem Teil deines Inventars aus",
+      "weapons": "Waffen, die in dieser Datei fehlen: {{missing, number}} von deinen {{total, number}} (die Datei hat {{inFile, number}}).",
+      "artifacts": "Artefakte, die in dieser Datei fehlen: {{missing, number}} von deinen {{total, number}} (die Datei hat {{inFile, number}}).",
+      "kept": "Sie bleiben erhalten. Schalte „{{option}}“ nur ein, wenn diese Datei dein ganzes Inventar ist.",
+      "removed": "Beim Aktualisieren werden sie entfernt."
+    },
+    "emptyKept": {
+      "weapons": "Diese Datei enthält keine Waffen, darum bleiben deine Waffen ({{count, number}}) erhalten.",
+      "artifacts": "Diese Datei enthält keine Artefakte, darum bleiben deine Artefakte ({{count, number}}) erhalten.",
+      "characters": "Diese Datei enthält keine Figuren, darum bleiben deine Figuren ({{count, number}}) erhalten."
+    },
+    "hint": "Lade deine JSON-Datei hier hoch…",
+    "hintPaste": "…oder füge deine Daten unten ein.",
+    "dbSource": "Datenquelle:",
+    "goodUpload": {
+      "title": "Format <strong>Genshin Open Object Description</strong> (GOOD)"
+    },
+    "error": {
+      "jsonParse": "Die JSON-Datei konnte nicht gelesen werden.",
+      "unknown": "Unbekanntes Dateiformat.",
+      "teamFile": "Das ist die Datei eines Teams, keine Sicherung der Datenbank. Importiere sie unter „Teams“ → „Team importieren“.",
+      "monaInvalid": "Ungültiges Mona-Uranai-Dateiformat",
+      "goInvalid": "Ungültiges Format der Sicherungsdatei.",
+      "fileRead": "Die ausgewählte Datei konnte nicht gelesen werden."
+    },
+    "status": {
+      "reading": "Datei wird gelesen…",
+      "parsing": "JSON wird gelesen…",
+      "importing": "Datenbank wird verarbeitet…",
+      "stage": {
+        "characters": "Figuren werden importiert…",
+        "weapons": "Waffen werden importiert…",
+        "artifacts": "Artefakte werden importiert…",
+        "builds": "Builds und Loadouts werden importiert…",
+        "teams": "Teams werden importiert…",
+        "settings": "Einstellungen werden abgeschlossen…"
+      },
+      "updating": "Datenbank wird aktualisiert…",
+      "savingBackup": "Sicherung wird gespeichert…"
+    },
+    "pastedData": "Eingefügtes JSON",
+    "openTeamImport": "In „Team importieren“ öffnen",
+    "buttons": {
+      "open": "Öffnen",
+      "clear": "Leeren",
+      "detectDups": "Aufwertungen/Duplikate erkennen",
+      "delWepArtiNotInImport": "Waffen/Artefakte löschen, die im Import fehlen",
+      "delCharNotInImport": "Figuren löschen, die im Import fehlen",
+      "close": "Schließen",
+      "keepEquipped": "Hier Ausgerüstetes behalten"
+    },
+    "tooltip": {
+      "detectdup": "Findet Aufwertungen/Duplikate in deinem Inventar und führt den Import damit zusammen.",
+      "ignoreDup": "Aufwertungen/Duplikate werden nicht erkannt. Der Import kommt zu deinem vorhandenen Inventar hinzu.",
+      "delWepArtiNotInImport": "Der Import gilt als dein ganzes Inventar an Waffen und Artefakten. Waffen und Artefakte, die im Import fehlen, werden gelöscht. Eine Art, von der der Import nichts enthält (keine Waffen oder keine Artefakte), bleibt erhalten.",
+      "keepWepArtiNotInImport": "Der Import gilt als Teil deines Inventars an Waffen und Artefakten. Nichts wird gelöscht.",
+      "delCharNotInImport": "Der Import gilt als dein ganzer Figurenbestand. Figuren, die im Import fehlen, werden gelöscht.",
+      "keepCharNotInImport": "Der Import gilt als Teil deines Figurenbestands. Nichts wird gelöscht.",
+      "equipAsInFile": "Die Ausrüstung wird wie in dieser Datei angelegt.",
+      "keepEquipped": "Deine Figuren behalten die Ausrüstung, die sie hier tragen. Neue Ausrüstung kommt nicht angelegt, außer bei Figuren, die diese Datei hinzufügt."
+    }
+  },
+  "snowHeavy": "Stark",
+  "snowIntensity": "Schneestärke",
+  "snowLight": "Leicht",
+  "snowMedium": "Mittel",
+  "usage": {
+    "label": "Meine Besuche zählen",
+    "detail": "Zeigt dem Entwickler, welche Seiten und Funktionen genutzt werden und welche Fehler auftreten, damit sie behoben werden können. Keine Cookies, keine Kennung von dir und nichts aus deinen Daten oder dem, was du eingibst."
+  }
 }

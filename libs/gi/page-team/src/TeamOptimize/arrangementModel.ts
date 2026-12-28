@@ -97,14 +97,17 @@ export function idleSpans(
 export function hitNames(
   hits: readonly SimHit[],
   damage: ((hit: SimHit) => number | undefined) | undefined,
-  most = 2
+  most = 2,
+  name: (hit: SimHit) => string = (hit) => hit.label
 ) {
   const weight = new Map<string, number>()
-  for (const hit of hits)
+  for (const hit of hits) {
+    const label = name(hit)
     weight.set(
-      hit.label,
-      (weight.get(hit.label) ?? 0) + (damage?.(hit) ?? hit.weight ?? 1)
+      label,
+      (weight.get(label) ?? 0) + (damage?.(hit) ?? hit.weight ?? 1)
     )
+  }
   return [...weight]
     .sort((a, b) => b[1] - a[1])
     .slice(0, most)

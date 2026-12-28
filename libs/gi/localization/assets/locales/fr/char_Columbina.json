@@ -1,0 +1,10 @@
+{
+  "c2BrillianceCond": "Sous l’effet <strong>Éclat lunaire</strong>",
+  "c2lunarchargedCond": "<strong>Interférence gravitationnelle</strong> déclenchée par Sélénocution",
+  "c2lunarbloomCond": "<strong>Interférence gravitationnelle</strong> déclenchée par Sélénofleurissement",
+  "c2lunarcrystallizeCond": "<strong>Interférence gravitationnelle</strong> déclenchée par Sélénocristallisation",
+  "c4Cond": "Bonus d’interférence gravitationnelle actif",
+  "c6lunarchargedCond": "Après qu’un membre de l’équipe a déclenché une réaction de <lunarcharged>Sélénocution</lunarcharged> dans le <strong>domaine lunaire</strong>",
+  "c6lunarbloomCond": "Après qu’un membre de l’équipe a déclenché une réaction de <lunarbloom>Sélénofleurissement</lunarbloom> dans le <strong>domaine lunaire</strong>",
+  "c6lunarcrystallizeCond": "Après qu’un membre de l’équipe a déclenché une réaction de <lunarcrystallize>Sélénocristallisation</lunarcrystallize> dans le <strong>domaine lunaire</strong>"
+}

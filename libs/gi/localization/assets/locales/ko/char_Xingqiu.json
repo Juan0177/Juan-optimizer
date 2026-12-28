@@ -1,5 +1,5 @@
 {
-  "skillCond": "우렴검 생성시",
-  "burstCond": "홍검세를 펼침",
-  "c2Cond": "우렴검에 피격된 적"
+  "skillCond": "우렴검의 보호를 받음",
+  "burstCond": "홍검세 효과 보유 시",
+  "c2Cond": "우렴검에 명중된 적"
 }

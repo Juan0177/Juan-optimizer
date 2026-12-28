@@ -1,3 +1,7 @@
 {
-  "a4CondName": "อยู่ภายใต้เอฟเฟกต์ Hurricane Guard"
+  "giftCondName": "ได้รับผลจาก Prayerful Wind's Benefit",
+  "baleCondName": "ศัตรูได้รับผลจาก Perfidious Wind's Bale",
+  "a4CondName": "ภายใต้เอฟเฟกต์ Hurricane Guard",
+  "c2DurationInc": "เพิ่มระยะเวลา Dazzling Polyhedron",
+  "c6Arrow": "มอบ Pressurized Collapse เมื่อสร้างความเสียหาย"
 }

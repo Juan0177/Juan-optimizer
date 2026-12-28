@@ -7,14 +7,14 @@
     }
   },
   "p1": {
-    "desc": "Riduce di 1 il numero di colpi richiesti da <strong>Esecuzione sfrenata</strong>"
+    "desc": "Riduce di 1 i colpi richiesti da <strong>Esecuzione sfrenata</strong>"
   },
   "p2": {
-    "activeShield": "Personaggio protetto da <strong>Esecuzione sfrenata</strong>"
+    "activeShield": "Personaggio protetto dallo scudo di <strong>Esecuzione sfrenata</strong>"
   },
   "c2": {
-    "key_": "Bonus tasso di CRIT DAN fisici <strong>Riff ribelle</strong>",
-    "shield": "Genera uno scudo Livello 3: Delirio al lancio"
+    "key_": "Bonus tasso di CRIT dei DAN fisici di <strong>Riff ribelle</strong>",
+    "shield": "All'uso crea uno scudo di Livello 3: Delirio"
   },
   "c4": {
     "swingHit": "Avversario colpito da <pyro>DAN da sferzata</pyro>"

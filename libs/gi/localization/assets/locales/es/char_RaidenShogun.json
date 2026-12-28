@@ -1,18 +1,20 @@
 {
   "skill": {
-    "eye": "Ojo del Castigo Atronador",
+    "eye": "Con el ojo del castigo atronador",
     "partyCost": "Coste de Energía"
   },
   "burst": {
-    "resolves": "Cargas de Ambición",
-    "resolveInitial_": "<electro>Escalado de Bonificación de Daño del Corte Onírico</electro",
-    "resolveInfused_": "<electro>Escalado de Bonificación de Daño de Mente onírica</electro>"
+    "active": "En el estado de <strong>mente onírica</strong>",
+    "burstDmg": "Daño de corte onírico",
+    "resolves": "Cargas de ambición",
+    "resolveInitial_": "<electro>Escala del Bono de Daño de corte onírico</electro>",
+    "resolveInfused_": "<electro>Escala del Bono de Daño de mente onírica</electro>"
   },
   "a4": {
-    "enerRest": "Regeneración de Energía otorgada por <strong>Mente Onírica</strong>",
+    "enerRest": "Recuperación de Energía adicional de <strong>mente onírica</strong>",
     "eleDMG": "Bono de Daño Electro"
   },
   "c4": {
-    "expires": "Al terminar <strong>Mente Onírica</strong> activada mediante <strong>Técnica secreta: Verdad onírica</strong>"
+    "expires": "Tras terminar el estado de <strong>mente onírica</strong>"
   }
 }

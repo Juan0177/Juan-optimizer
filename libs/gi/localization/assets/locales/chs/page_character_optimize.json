@@ -1,110 +1,406 @@
 {
   "mainStat": {
     "levelAssTooltip": {
-      "title": "等级假设",
-      "desc": "修改主词条数值至某等级之上，但不改变副词条。"
+      "title": "主词条等级假设",
+      "desc": "将主词条数值至少提高到指定等级的数值。副词条不变。"
     },
     "assumptionLvl": {
-      "no": "无等级假设",
-      "lvl": "假设等级为{{lvl}}级"
+      "no": "不假设",
+      "lvl": "至少Lv. {{lvl}}"
     },
     "title": "主词条筛选/配置"
   },
   "tcGraph": {
     "vs": "绘制与优化目标的关系图",
-    "notSel": "未选",
+    "notSel": "未选择",
+    "showStatThr": "显示属性阈值线",
     "downloadData": "下载数据",
-    "desc": "本功能会显示优化目标和选择的绘图目标之间的关系，即绘图目标每变动0.01时，优化目标的数值，本功能为可选功能，并且会拖慢生成配装的速度",
-    "showStatThr": "显示词条阈值线",
-    "generatedBuilds": "生成配装",
-    "statReqThr": "词条阈值线",
+    "generatedBuilds": "已生成的配装",
+    "statReqThr": "属性阈值线",
+    "desc": "使用生成配装时的数据绘制图表，展示优化目标与所选图表目标之间的关系。图表会显示所选图表目标每变化0.01时，优化目标可达到的最大数值。此功能为可选，启用后会减慢配装生成速度。",
     "currentBuild": "当前配装",
     "highlightedBuilds": "高亮的配装",
-    "buildAlreadyInList": "配装已经在列表中"
+    "buildAlreadyInList": "该配装已在列表中",
+    "allData": "全部配装",
+    "minData": "阈值线"
   },
-  "levelFilter": "圣遗物等级过滤器",
-  "allowPartial": "允许部分配装（少于5件圣遗物）",
+  "levelFilter": "圣遗物等级",
+  "upOptNoResults": "似乎没有可供强化且能提升当前配装的圣遗物。你的圣遗物筛选条件可能过严。也可以用主要的圣遗物优化器寻找更好的配装。",
+  "upOptInfo": "圣遗物强化推荐会找出最有潜力提升优化目标数值的圣遗物，告诉你哪些值得强化。<br/>它每次只替换一件圣遗物；若要在所有圣遗物中找出整体最佳配装，请使用主要的圣遗物优化器。",
+  "upOptEmptyBuild": "当前配装有空缺部位。圣遗物强化推荐每次只替换一件，因此很难凑齐套装。建议先从基础配装开始，最好由主要的优化器生成。",
+  "upOptShowingNum": "显示{{count}}/{{value}}件圣遗物",
+  "upOptReshape": {
+    "label": "重塑",
+    "rolls": "保底副词条的强化次数：",
+    "rollOption": "{{count}}条"
+  },
+  "upOptDefine": {
+    "label": "定义",
+    "substats": "定义时考虑的副词条：",
+    "sets": "考虑的套装：",
+    "setsEmpty": "未考虑任何套装。请启用“定义”并选择至少2种副词条，再选择优化目标。",
+    "setsArbitrary": "这些部位没有可影响优化目标的套装，因此随意选取了一套（上方高亮），仅用于显示结果。"
+  },
+  "upOptChart": {
+    "equipped": "已装备",
+    "reshape": "重塑",
+    "reshapeStats": "保底：{{count}}条强化到{{stats}}",
+    "define": "定义",
+    "defineStats": "保底：2条强化到{{stats}}",
+    "equip": "装备",
+    "legendNow": "当前",
+    "chance": "变得更好的概率",
+    "edit": "编辑此圣遗物",
+    "gain": "平均",
+    "instead": "替换",
+    "legendAverage": "平均",
+    "legendBetter": "优于当前",
+    "legendUnmet": "不满足限制条件"
+  },
+  "excludeArt": {
+    "title_exclude": "已排除的圣遗物",
+    "title_tooltip": "将圣遗物添加到该角色的排除列表。生成配装时不会考虑排除列表中的圣遗物。",
+    "button_txt": "排除圣遗物",
+    "usingNum": "使用<1>{{totalStr}}</1>件已排除的圣遗物",
+    "excNum_other": "已排除<0>{{count}}</0>件圣遗物",
+    "addExc": "添加圣遗物到该角色的排除列表",
+    "selExc": "选择圣遗物以添加到该角色的排除列表",
+    "deSelectExc": "点击圣遗物以从该角色的排除列表中移除",
+    "includeArtifactButton": "优化时使用此圣遗物",
+    "info": "搜索该角色的配装时绝不使用这些圣遗物，此处和全队优化均如此。"
+  },
+  "excludeChar": {
+    "title": "使用已装备的圣遗物",
+    "modal": {
+      "allow_all": "将显示的所有角色添加到允许列表",
+      "disallow_All": "将显示的所有角色从允许列表中移除"
+    },
+    "allowEquip": "允许使用以下来源的圣遗物",
+    "usingNumTot_other": "使用<3>{{count}}</3>名角色的<1>{{arts}}</1>件圣遗物",
+    "chars": "从角色处取用",
+    "artis": "已装备的圣遗物",
+    "states": {
+      "unequippedOnly": "仅未装备",
+      "customList": "自定义列表",
+      "all": "所有圣遗物"
+    },
+    "usingState": "使用",
+    "info": "搜索可使用已勾选角色所装备的圣遗物。之后装备圣遗物的角色会自动勾选。",
+    "noOwners": "没有其他角色装备圣遗物"
+  },
+  "allowPartial": "允许不完整的配装（少于5件圣遗物）",
   "constraintFilter": {
-    "title": "配装限制条件",
-    "tooltip": "设置配装必须满足的条件，例如必须有至少140%的充能效率。"
+    "title": "配装下限要求",
+    "tooltip": "设置生成的配装必须满足的下限要求，例如元素充能效率至少为140%。"
   },
   "artSetConfig": {
     "title": "圣遗物套装配置",
-    "setEffCond": "套装有条件被动效果",
+    "setEffCond": "套装效果触发条件",
     "enabled": "已启用",
     "allowed": "已允许",
     "excluded": "已排除",
     "selected": "已选",
     "2rainbow": "3散件",
     "4rainbow": "5散件",
-    "allowAll2set": "允许所有两件套",
-    "excludeAll2set": "排除所有两件套",
-    "allowAll4set": "允许所有四件套",
-    "excludeAll4set": "排除所有四件套",
-    "alExRainbow": "<0>包含<1></1></0> / <2>排除<1></1></2> 散件配装",
+    "allowAll2set": "允许所有2件套",
+    "excludeAll2set": "排除所有2件套",
+    "allowAll4set": "允许所有4件套",
+    "excludeAll4set": "排除所有4件套",
+    "alExRainbow": "<0>允许<1></1></0> / <2>排除<1></1></2>散件配装",
     "modal": {
       "setCond": {
-        "title": "默认圣遗物套装有条件被动效果",
+        "title": "圣遗物套装条件效果",
         "reset": "重置条件",
-        "text": "部分圣遗物套装效果提供有条件词条，在本窗口中可以选择这些效果，以便在计算配装时将这些符合条件的效果考虑在内。"
+        "text": "部分圣遗物套装效果会按条件提供属性。你可以在此窗口中选择这些效果，优化时若配装满足套装效果，就会计入这些属性。"
       },
       "ArtSetFilter": {
-        "title": "圣遗物套装 <1>已包含<1></1></1> / <3>已排除<1></1></3>",
-        "intro": "你可以指定配装中哪些套装应该被包含/排除。在下面例子中，<strong>A</strong>代表成套的部件，<strong>R</strong>代表散件",
-        "2set": "<0><0>排除<1></1>两件套</0></0>会排除两件套搭配：<2><0>AA</0>RRR</2>与<4><0>AAA</0>RR</4>。",
-        "4set": "<0><0>排除<1></1>四件套</0></0>会排除四件套搭配：<2><0>AAAA</0>R</2>与<4><0>AAAAA</0></4>。",
-        "2rain": "<0><0>排除<1></1>3散件</0></0>会排除两件套+3散件的搭配：<2>AA<1>RRR</1></2>与<4>AAA<1>RR</1></4>。",
-        "4rain": "<0><0>排除<1></1>5散件</0></0>会排除纯散件的搭配：<2><0>RRRRR</0></2>。\n"
+        "title": "圣遗物套装<1>已允许<1></1></1> / <3>已排除<1></1></3>",
+        "intro": "你可以选择允许或排除哪些套装参与配装。在下面的例子中，<strong>A</strong>代表成套部件，<strong>R</strong>代表散件",
+        "2set": "<0><0>排除<1></1>2件套</0></0>会排除2件套配装：<2><0>AA</0>RRR</2>和<4><0>AAA</0>RR</4>。",
+        "4set": "<0><0>排除<1></1>4件套</0></0>会排除4件套配装：<2><0>AAAA</0>R</2>和<4><0>AAAAA</0></4>。",
+        "2rain": "<0><0>排除<1></1>3散件</0></0>会排除2件套+3散件配装：<2>AA<1>RRR</1></2>和<4>AAA<1>RR</1></4>。",
+        "4rain": "<0><0>排除<1></1>5散件</0></0>会排除纯散件配装：<2><0>RRRRR</0></2>。"
       }
-    }
+    },
+    "heading": "圣遗物套装",
+    "edit": "编辑",
+    "summary": {
+      "fourPc": "4件套",
+      "twoPc": "2件套",
+      "effects": "套装效果",
+      "anySet": "任意套装",
+      "noSet": "无",
+      "onlySet": "仅{{name}}",
+      "someSets": "{{count}}/{{total}}种套装",
+      "mixedNone": "不允许",
+      "forced": "所有配装都使用4件{{name}}",
+      "effectsAuto": "自动",
+      "effectsByHand_other": "{{count}}项手动"
+    },
+    "shapes": {
+      "label": "配装可包含",
+      "twoTwo": "2件套+2件套",
+      "twoTwoTip": "两个2件套效果：2+2+1和3+2配装",
+      "mixed": "散件",
+      "mixedTip": "与其他部位套装都不同的圣遗物：2件套+3散件、3件+2散件和5散件配装"
+    },
+    "search": "搜索套装",
+    "view": {
+      "label": "显示哪些套装",
+      "owned": "已拥有",
+      "all": "全部",
+      "byHand": "手动"
+    },
+    "bulk": {
+      "label2": "2件套",
+      "label4": "4件套",
+      "all": "全部",
+      "none": "无",
+      "sets": "套装"
+    },
+    "row": {
+      "twoPc": "2件",
+      "fourPc": "4件",
+      "allow": "允许{{name}}的{{num}}件套效果",
+      "pieces_other": "{{count}}件",
+      "excludedNote": "未使用，已排除{{num}}件套效果",
+      "only4": "只用此套装：所有配装都使用其中4件",
+      "byHand": "手动",
+      "effectOff": "关闭",
+      "offTip": "未计入。若你的循环中拥有此效果，请开启。",
+      "only": "仅此",
+      "only2pc": "仅2件",
+      "only4pc": "仅4件",
+      "timed": "来自循环",
+      "timedTip": "全队优化会按循环的触发情况，对每次命中分别开启或关闭",
+      "use": "使用{{name}}"
+    },
+    "empty": "没有匹配的套装。",
+    "footer": {
+      "summary": "允许：4件套{{four}}/{{total}}种，2件套{{two}}/{{total}}种",
+      "done": "完成",
+      "resetByHand_other": "重置{{count}}项效果",
+      "using_other": "使用{{count}}/{{total}}种套装"
+    },
+    "about": "选择优化器可使用的套装效果。需要条件的效果按队伍的实际情况计入；点击可手动设置。",
+    "advanced": "高级",
+    "advancedTip": "分别选择2件套和4件套效果",
+    "effectsReset": "已重置套装效果"
   },
-  "buildDropdownDesc": "减少生成的配装数量可以减少生成大量配装时的计算时间。",
-  "threadDropdownDesc": "增加线程数可以加快速度，但是也会耗费更多CPU算力。",
-  "noArtis": "哎呀！你似乎还没有在Stellar Optimizer中添加圣遗物！你应该先在<1>圣遗物<1>页面中添加一些！",
+  "settings": {
+    "ofAllowed": "允许{{cur}}/{{tot}}",
+    "allAllowed": "全部{{tot}}种均允许",
+    "of": "{{cur}}/{{tot}}",
+    "pool": "圣遗物范围",
+    "manage": "管理",
+    "useExcluded": "排除圣遗物",
+    "excludedSkip_other": "跳过{{count}}件已排除的圣遗物",
+    "excludedNone": "尚未排除圣遗物",
+    "teammates": "使用队友的圣遗物",
+    "teammatesHint": "同时使用队友当前配装中的圣遗物",
+    "partial": "允许不完整的配装",
+    "partialHint": "圣遗物不足5件的配装",
+    "addConstraint": "添加限制条件",
+    "constraintOn": "使用此限制条件",
+    "deleteConstraint": "删除此限制条件",
+    "levelAssumption": "主词条等级",
+    "level": "等级",
+    "mainStats": "主词条",
+    "multiTargets": "多重优化目标",
+    "targets_other": "{{count}}个目标",
+    "noTargets": "无",
+    "moreTargets": "另有{{count}}个",
+    "builds": "配装",
+    "buildCount_other": "{{count}}套配装",
+    "earlierBuildCount_other": "之前计算的{{count}}套配装",
+    "generatedAt": "生成于{{date}}",
+    "noBuilds": "暂无",
+    "noneFound": "没有配装满足你的限制条件",
+    "clearBuilds": "清除",
+    "scalesWith": "影响目标的属性",
+    "graph": "图表",
+    "graphVs": "目标对比",
+    "thresholdLine": "属性阈值线",
+    "gpuUnsupported": "此浏览器不支持WebGPU：使用CPU。",
+    "gpuOnHint": "搜索使用GPU（WebGPU）。点击可换回CPU（默认）。",
+    "gpuOffHint": "搜索使用CPU。点击可改用GPU（WebGPU）：部分搜索更快，部分更慢。",
+    "gpuShort": "GPU",
+    "cpuShort": "CPU"
+  },
+  "bonusStats": {
+    "title": "额外属性"
+  },
+  "buildDropdownDesc": "生成大量配装时，减少配装数量可缩短计算时间。",
+  "threadDropdownDesc": "增加线程数可加快生成速度，但会占用更多CPU。",
+  "noArtis": "哎呀！你似乎还没有在Stellar Optimizer中添加圣遗物！请前往<1>圣遗物</1>页面添加！",
+  "build_other": "<0>{{count}}</0>套配装",
+  "thread_other": "<0>{{count}}</0>个线程",
+  "buildAlert": {
+    "noBuild": "没有配装满足你的限制条件",
+    "unreachable": "本次计算可用的圣遗物无法达到：",
+    "noneMeet": "已检查{{checked}}种组合 · 没有任何组合能同时满足圣遗物套装和属性限制",
+    "noneCheckable": "没有组合能满足圣遗物套装和属性限制，因此未进行检查",
+    "editConstraints": "编辑限制条件",
+    "equippedBest": "已装备的配装已是此目标的最佳配装",
+    "equippedHigher": "已装备的配装高出{{more}}%，但被以下设置排除：",
+    "equippedLeftOut": "已装备的配装数值相同，但被以下设置排除：",
+    "equippedMisses": "未达到",
+    "equippedOutside_other": "其中{{count}}件圣遗物已被排除或筛除（主词条、等级）",
+    "equippedSets": "其套装不符合套装规则",
+    "optimizing": "正在优化<0/>…",
+    "checkedOf": "{{checked}}/{{total}}",
+    "preparing": "准备中…",
+    "skipped": "已剪枝跳过{{skipped}}",
+    "rate": "{{rate}}种组合/秒",
+    "progress": "优化进度",
+    "checkedFor": "已为<0/>检查{{checked}}种组合",
+    "tested": "已测试{{tested}}"
+  },
   "targetSelector": {
     "selectOptTarget": "选择优化目标",
-    "selectGraphTarget": "选择绘图目标",
-    "invalidTarget": "目标无效",
-    "selectBuildTarget": "选择一种配装限制条件"
+    "selectGraphTarget": "选择图表目标",
+    "selectBuildTarget": "选择配装限制条件的目标",
+    "invalidTarget": "目标无效"
   },
-  "selectTargetFirst": "首先选择一个优化目标",
+  "selectTargetFirst": "请先选择优化目标",
+  "emptyTarget": "此目标的数值为零：请检查其天赋条件",
   "generateButton": {
     "cancel": "取消",
     "generateBuilds": "生成配装"
   },
   "removeBuildButton": "移除配装",
   "theorycraftButton": "理论分析",
-  "currentlyEquippedBuild": "当前已装备的",
+  "currentlyEquippedBuild": "当前已装备",
+  "activeBuild": "当前配装",
   "addBuildToList": "将配装加入列表",
-  "graphBuildLabel": "图表 #<1>{{count}}</1>",
-  "excludeArt": {
-    "title_exclude": "排除的圣遗物",
-    "title_tooltip": "添加圣遗物到该角色的排除列表，排除列表里的圣遗物在配装时将不会考虑。",
-    "addExc": "添加圣遗物到该角色的排除列表",
-    "selExc": "选择圣遗物以添加到该角色的排除列表",
-    "deSelectExc": "点击圣遗物以从该角色的排除列表中移除",
-    "usingNum": "使用<1>{{totalStr}}</1>件已排除的圣遗物"
+  "graphBuildLabel": "图表#<1>{{count}}</1>",
+  "buildCompleted": "配装生成完成",
+  "notifyTooltip": "配装生成完成时播放提示音。若已切换到其他标签页，还会弹出提醒。",
+  "compareArtModal": {
+    "newArt": "新圣遗物",
+    "oldArt": "旧圣遗物"
   },
-  "excludeChar": {
-    "title": "可装备的圣遗物配置",
-    "modal": {
-      "allow_all": "添加以下所有角色到允许列表",
-      "disallow_All": "将以下所有角色从允许列表中移除"
+  "improve": {
+    "theorycraft": "对此配装进行理论分析",
+    "search": "值得强化的圣遗物",
+    "moreOptions": "更多选项",
+    "fewerOptions": "收起选项",
+    "addArtifact": "添加",
+    "crafting": "重塑与定义",
+    "craftingInfo": "同时对可重塑（20级，需要从Irminsul导入的数据）或可定义生成的圣遗物进行排名。",
+    "reshapeHint": "将20级圣遗物作为重塑候选进行评分",
+    "defineHint": "对可用两种指定副词条生成的圣遗物进行评分",
+    "countOf": "{{cur}}/{{tot}}件圣遗物",
+    "countAll": "{{tot}}件圣遗物",
+    "showConstraints": "显示限制条件",
+    "unmetTitle": "此配装未满足其下限要求",
+    "unmetNeeds": "（需要{{min}}）",
+    "unmetHint": "只有整套配装满足下限时才算作提升，而目前没有任何一件圣遗物能做到。请降低或关闭该限制条件，或从优化器生成的配装开始。",
+    "unfillableTitle": "没有可填补空缺部位的圣遗物：{{slots}}",
+    "unfillableHint": "等级范围内没有同时符合主词条和套装规则的5★圣遗物，也没有其他圣遗物优于已装备的。请放宽等级范围或这些选项，或先装备一件。",
+    "openOptimize": "打开“优化”",
+    "nothingBetterTitle_other": "所考虑的{{count}}件圣遗物都不太可能优于已装备的",
+    "nothingBetterHint": "这些圣遗物对此目标已经很好。若要进一步提升，可让优化器寻找更好的整套配装，或用上方的“属性价值”查看接下来该刷哪些属性。",
+    "noFiveStar_other": "仅支持强化5★圣遗物，而范围内的{{count}}件都不是5★。",
+    "setRulesTitle": "所有候选都不符合圣遗物套装规则",
+    "setRulesHint": "将范围内{{count}}件5★圣遗物中的任意一件换入此配装，都会违反“圣遗物套装”中的规则。请在“更多选项”中放宽，或从已满足规则的配装开始。",
+    "mainStatsHint": "剩余{{count}}件圣遗物的主词条都不在“主词条”允许的范围内。请在“更多选项”中允许更多。",
+    "sharedNote": "这些选项与“优化”页共用：在此更改，那边也会更改。只有上方的等级范围为“提升”页独有。",
+    "forTeam": "为队伍提升",
+    "forTeamDone": "优化目标现为队伍DPS",
+    "forTeamMore": "队伍DPS计入循环的每次命中，且每项增益的时机都准确。",
+    "forTeamUse": "使用队伍DPS",
+    "shared": "与“优化”页共用"
+  },
+  "substatValue": {
+    "rolls": "额外词条",
+    "noTarget": "选择优化目标，查看哪些副词条提升最大。",
+    "noScaling": "此目标不受任何副词条影响。",
+    "noGain": "无提升",
+    "unused": "此目标用不到：",
+    "size": {
+      "max": "最大",
+      "mid": "平均",
+      "min": "最小"
     },
-    "allowEquip": "允许使用来自这些的圣遗物",
-    "chars": "角色",
-    "artis": "圣遗物",
-    "states": {
-      "unequippedOnly": "仅未装备",
-      "customList": "自定义列表",
-      "all": "所有圣遗物"
-    },
-    "usingState": "使用"
+    "unavailable": "此目标无法计算副词条价值。",
+    "rollsAll": "额外词条，所有副词条",
+    "bestNext": "下一条最佳",
+    "bestTotal": "总计最佳",
+    "capped": "已达上限",
+    "colStat": "副词条",
+    "colRolls": "词条数",
+    "colTotal": "总计",
+    "colNext": "下一条",
+    "colNextHint": "在已选词条之后再加一条的提升，按当时目标数值的比例计算",
+    "perRoll": "总计+{{value}}",
+    "fewer": "减少词条",
+    "more": "增加词条",
+    "basis": "{{rarity}}★{{size}}词条 · 目标当前为{{base}}"
   },
-  "buildCompleted": "配装完成",
-  "notifyTooltip": "配装完成时发出声音，如果焦点不在本页面，还会显示提示。",
-  "bonusStats": {
-    "title": "增益状态"
+  "statValue": {
+    "title": "属性价值",
+    "info": "在此配装上提升属性时，优化目标的准确增幅：每种副词条多几条，或更换沙、杯、头的主词条。可据此决定刷取、强化或重塑的方向。",
+    "mode": "要比较的属性",
+    "substats": "副词条",
+    "mainStats": "主词条",
+    "emptySlot": "（空）",
+    "current": "当前"
   },
-  "emptyTarget": "此目标的数值为零：请检查其天赋条件"
+  "farm": {
+    "title": "该刷什么",
+    "noTarget": "选择优化目标，查看该刷哪些属性。",
+    "substats": "副词条",
+    "sands": "时之沙",
+    "goblet": "空之杯",
+    "circlet": "理之冠",
+    "keep": "保留{{stat}}",
+    "openImprove": "打开“提升”",
+    "openOptimize": "打开“优化”"
+  },
+  "rotationTarget": {
+    "title": "队伍循环",
+    "subtitle": "全队优化的循环：每次命中都有各自的时机和增益，其余成员使用当前配装。",
+    "none": "在全队优化中编写队伍循环，即可据此优化{{name}}：每次命中都有各自的时机和增益。",
+    "openTeamOpt": "打开全队优化",
+    "teamDps": "队伍DPS",
+    "memberDps": "{{name}}的DPS",
+    "teamDetail": "全队造成的伤害，因此{{name}}提供的增益也计入",
+    "memberDetail": "仅{{name}}自己的命中{{share}}",
+    "noAttacks": "循环中没有{{name}}的攻击",
+    "erNeeded": "以队伍循环为目标时，采用全队优化的要求：此循环需要{{er}}%元素充能效率（当前{{now}}%）。",
+    "noErNeeded": "以队伍循环为目标时，采用全队优化的要求：此循环没有元素充能效率下限。",
+    "noRotationIssue": "队伍尚无循环：请在全队优化中编写，以便据此优化{{name}}。",
+    "noAttacksIssue": "队伍循环中没有{{name}}的攻击：请改选“队伍DPS”，或在全队优化中添加。",
+    "stale": "全队优化尚未设置此队伍的循环：打开一次后，这些数值就会以其循环为准。"
+  },
+  "buildResult": {
+    "allStats": "全部属性与伤害",
+    "close": "关闭",
+    "equip": "装备",
+    "inBuild": "此配装中",
+    "look": "查看这件",
+    "name": "优化配装",
+    "nameSets": "优化：{{sets}}",
+    "now": "当前",
+    "save": "保存",
+    "saved": "已保存为“{{name}}”",
+    "savedAs": "已保存为",
+    "teammates": "使用了队友的装备：",
+    "theorycraft": "理论分析",
+    "useArtifact": "搜索时使用此圣遗物",
+    "useGearOf": "可取用装备的角色",
+    "useInBuild": "用于此配装",
+    "weapon": "武器",
+    "worn": "当前装备"
+  },
+  "noArtifactsBadge": "没有你的圣遗物",
+  "teamOptAdvice": {
+    "better": "全队优化的结果更好。",
+    "hasRotation": "它会计算队伍的完整循环，每项增益的时机都准确，并为所有成员一起寻找装备。",
+    "open": "打开",
+    "write": "在那里编写队伍循环：它会准确计入每次命中和增益，并为所有成员一起寻找装备。"
+  },
+  "statValuePlaceholder": "属性价值",
+  "minutesSeconds": "{{m}}分{{s}}秒"
 }

@@ -37,6 +37,7 @@ import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import type { TeamData } from '@genshin-optimizer/gi/ui'
 import { CharacterName, WeaponName } from '@genshin-optimizer/gi/ui'
+import { useCounted } from '@genshin-optimizer/gi/usage'
 import BoltIcon from '@mui/icons-material/Bolt'
 import CalculateOutlinedIcon from '@mui/icons-material/CalculateOutlined'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
@@ -125,10 +126,11 @@ export function RunDialog({
   evaluateOnly?: boolean
 }) {
   const { t } = useTranslation(['page_team', 'charNames_gen'])
+  useCounted('run-window', open)
   const database = useDatabase()
   const { gender } = useDBMeta()
   // (the set effects the rotation times in a run: their switches play no part)
-  const timed = useTimedSetEffects(teamId, teamOpt, open ? 'now' : 'never')
+  const timed = useTimedSetEffects(teamId, teamOpt, open)
   const artifacts = useDataManagerValues(database.arts)
   const configEntries = useDataManagerEntries(database.optConfigs)
   const inventoryWeapons = useDataManagerValues(database.weapons)
@@ -500,11 +502,11 @@ const slotNames = { sands: 'Sands', goblet: 'Goblet', circlet: 'Circlet' }
  * (wide), two lines (narrower), stacked (phones). The cells name themselves where there is no
  * header row.
  */
-const WIDE = '@container (min-width: 1000px)'
+const WIDE = '@container (min-width: 1060px)'
 const MID = '@container (min-width: 600px)'
 const wideColumns = {
   display: 'grid',
-  gridTemplateColumns: '256px 128px 124px minmax(0, 1fr) 96px 32px',
+  gridTemplateColumns: '256px 156px 152px minmax(0, 1fr) 96px 32px',
   gridTemplateAreas: '"member sets effects mains er req"',
 } as const
 const rowSx = {

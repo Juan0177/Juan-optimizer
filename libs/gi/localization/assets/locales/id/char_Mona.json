@@ -1,8 +1,10 @@
 {
-  "omen": "Setelah memukul musuh yang terkena Omen",
+  "omen": "Musuh terpengaruh Omen",
   "hitOp": {
-    "affectedByOmen": "Setelah hit musuh yang terkena Omen"
+    "affectedByOmen": "Setelah mengenai musuh yang terpengaruh Omen"
   },
-  "frozenDuration": "Durasi <cryo>Frozen</cryo> diperpanjang oleh",
-  "uponSprint": "Setelah menggunakan Illusory Torrent"
+  "frozenDuration": "Durasi <shattered>Frozen</shattered>",
+  "uponSprint": "Setelah memakai Illusory Torrent",
+  "lockStacksCond": "Lapisan <strong>Astral Glow of Mercury</strong>",
+  "ca_mult_": "Pengali DMG Charged Attack"
 }

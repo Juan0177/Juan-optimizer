@@ -1,22 +1,32 @@
 {
-  "name": "Arma: Lancia",
+  "name": "Un giunco per cantar di stagioni",
   "description": {},
   "passiveName": "",
   "passiveDescription": {
     "0": {
-      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto \"Melodia adeptica\", aumentando il suo ATT di un 20% per 20 s. Inoltre, quando un membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata rigenera 2 di energia e ottiene \"Cadenza adeptica\". Questo effetto può attivarsi una volta ogni 2 s. \"Cadenza adeptica\" conferisce al personaggio che equipaggia l'arma un bonus DAN elementali di un 20% per 4 s. Se il personaggio che equipaggia l'arma è di Liyue, i membri del gruppo nelle vicinanze ricevono inoltre un 100% dei bonus conferiti da \"Melodia adeptica\" e \"Cadenza adeptica\"."
+      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto Melodia e il suo ATT del personaggio aumenta di un 20% per 20 s.",
+      "1": "Inoltre, rigenera 2 di energia elementale e ottiene l'effetto Armonia quando un altro membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata. Questo effetto può attivarsi una volta ogni 2 s. Armonia dura 4 s e fornisce un 20% di bonus DAN per tutti gli elementi.",
+      "2": "Se il personaggio che equipaggia l'arma è di Liyue, ottenere Melodia o Armonia fornisce quest'effetto a tutti gli altri membri del gruppo. Questi effetti non sono cumulabili tra loro."
     },
     "1": {
-      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto \"Melodia adeptica\", aumentando il suo ATT di un 25% per 20 s. Inoltre, quando un membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata rigenera 2 di energia e ottiene \"Cadenza adeptica\". Questo effetto può attivarsi una volta ogni 2 s. \"Cadenza adeptica\" conferisce al personaggio che equipaggia l'arma un bonus DAN elementali di un 27% per 4 s. Se il personaggio che equipaggia l'arma è di Liyue, i membri del gruppo nelle vicinanze ricevono inoltre un 100% dei bonus conferiti da \"Melodia adeptica\" e \"Cadenza adeptica\"."
+      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto Melodia e il suo ATT del personaggio aumenta di un 25% per 20 s.",
+      "1": "Inoltre, rigenera 2 di energia elementale e ottiene l'effetto Armonia quando un altro membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata. Questo effetto può attivarsi una volta ogni 2 s. Armonia dura 4 s e fornisce un 27% di bonus DAN per tutti gli elementi.",
+      "2": "Se il personaggio che equipaggia l'arma è di Liyue, ottenere Melodia o Armonia fornisce quest'effetto a tutti gli altri membri del gruppo. Questi effetti non sono cumulabili tra loro."
     },
     "2": {
-      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto \"Melodia adeptica\", aumentando il suo ATT di un 30% per 20 s. Inoltre, quando un membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata rigenera 2 di energia e ottiene \"Cadenza adeptica\". Questo effetto può attivarsi una volta ogni 2 s. \"Cadenza adeptica\" conferisce al personaggio che equipaggia l'arma un bonus DAN elementali di un 34% per 4 s. Se il personaggio che equipaggia l'arma è di Liyue, i membri del gruppo nelle vicinanze ricevono inoltre un 100% dei bonus conferiti da \"Melodia adeptica\" e \"Cadenza adeptica\"."
+      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto Melodia e il suo ATT del personaggio aumenta di un 30% per 20 s.",
+      "1": "Inoltre, rigenera 2 di energia elementale e ottiene l'effetto Armonia quando un altro membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata. Questo effetto può attivarsi una volta ogni 2 s. Armonia dura 4 s e fornisce un 34% di bonus DAN per tutti gli elementi.",
+      "2": "Se il personaggio che equipaggia l'arma è di Liyue, ottenere Melodia o Armonia fornisce quest'effetto a tutti gli altri membri del gruppo. Questi effetti non sono cumulabili tra loro."
     },
     "3": {
-      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto \"Melodia adeptica\", aumentando il suo ATT di un 35% per 20 s. Inoltre, quando un membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata rigenera 2 di energia e ottiene \"Cadenza adeptica\". Questo effetto può attivarsi una volta ogni 2 s. \"Cadenza adeptica\" conferisce al personaggio che equipaggia l'arma un bonus DAN elementali di un 41% per 4 s. Se il personaggio che equipaggia l'arma è di Liyue, i membri del gruppo nelle vicinanze ricevono inoltre un 100% dei bonus conferiti da \"Melodia adeptica\" e \"Cadenza adeptica\"."
+      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto Melodia e il suo ATT del personaggio aumenta di un 35% per 20 s.",
+      "1": "Inoltre, rigenera 2 di energia elementale e ottiene l'effetto Armonia quando un altro membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata. Questo effetto può attivarsi una volta ogni 2 s. Armonia dura 4 s e fornisce un 41% di bonus DAN per tutti gli elementi.",
+      "2": "Se il personaggio che equipaggia l'arma è di Liyue, ottenere Melodia o Armonia fornisce quest'effetto a tutti gli altri membri del gruppo. Questi effetti non sono cumulabili tra loro."
     },
     "4": {
-      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto \"Melodia adeptica\", aumentando il suo ATT di un 40% per 20 s. Inoltre, quando un membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata rigenera 2 di energia e ottiene \"Cadenza adeptica\". Questo effetto può attivarsi una volta ogni 2 s. \"Cadenza adeptica\" conferisce al personaggio che equipaggia l'arma un bonus DAN elementali di un 48% per 4 s. Se il personaggio che equipaggia l'arma è di Liyue, i membri del gruppo nelle vicinanze ricevono inoltre un 100% dei bonus conferiti da \"Melodia adeptica\" e \"Cadenza adeptica\"."
+      "0": "Quando usa un'abilità elementale o il Tripudio elementale, il personaggio che equipaggia l'arma ottiene l'effetto Melodia e il suo ATT del personaggio aumenta di un 40% per 20 s.",
+      "1": "Inoltre, rigenera 2 di energia elementale e ottiene l'effetto Armonia quando un altro membro del gruppo colpisce un avversario con un attacco normale, caricato o in picchiata. Questo effetto può attivarsi una volta ogni 2 s. Armonia dura 4 s e fornisce un 48% di bonus DAN per tutti gli elementi.",
+      "2": "Se il personaggio che equipaggia l'arma è di Liyue, ottenere Melodia o Armonia fornisce quest'effetto a tutti gli altri membri del gruppo. Questi effetti non sono cumulabili tra loro."
     }
   }
 }

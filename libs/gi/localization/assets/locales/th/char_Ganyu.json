@@ -1,12 +1,22 @@
 {
   "a1": {
-    "condName": "หลังจากยิง Frostflake Arrow",
-    "critRateInc": "Frostflake Arrow และ Bloom มีอัตราคริเพิ่มขึ้น"
+    "condName": "หลังยิง Frostflake Arrow",
+    "critRateInc": "เพิ่มอัตราคริของ Frostflake"
   },
   "c1": {
-    "condName": "ศัตรูได้รับความเสียหายจาก Frostflake Arrow หรือ Bloom จากการชาร์จระดับ 2"
+    "condName": "ศัตรูได้รับความเสียหายจาก Frostflake Arrow หรือ Frostflake Arrow Bloom"
   },
   "c4": {
-    "lingerDuration": "ระยะเวลาเอฟเฟกต์คงอยู่ต่อไป"
+    "lingerDuration": "ระยะเวลาที่เอฟเฟกต์ยังคงอยู่"
+  },
+  "enlightened": {
+    "rampCond": "Celestial Shower ทำงานอยู่ (ตัวละครธาตุน้ำแข็ง 2 ตัวขึ้นไป)",
+    "rampMult": "เพิ่มตัวคูณพรสวรรค์ของเศษน้ำแข็ง",
+    "a4EleDmg": "โบนัสความเสียหายธาตุของสมาชิกไขศาสตร์ลับ",
+    "lotusBloom": "ความเสียหาย Frostflake Arrow Bloom ของ Ice Lotus (ตัวละครธาตุน้ำแข็ง 1 ตัว)",
+    "codexBloom": "ความเสียหาย Bloom ของ Sagefrost Codex (ตัวละครธาตุน้ำแข็ง 2 ตัวขึ้นไป)",
+    "codexStacks": "สแต็คสูงสุดของ Sagefrost Codex",
+    "c1BloomDmg": "โบนัสความเสียหาย Frostflake Arrow Bloom",
+    "c6Cond": "Frostflake Arrow แรกหลัง Trail of the Qilin"
   }
 }

@@ -1,6 +1,8 @@
 {
-  "skillDuration": "每个猫爪提供的持续时间",
-  "holdShield": "长按护盾吸收量",
-  "a1shielded": "处于<strong>猫爪冻冻</strong>的护盾保护下的角色",
-  "holdCryoShield": "长按对冰元素伤害吸收量"
+  "skillDuration": "每枚猫爪的持续时间",
+  "pressShield": "点按护盾伤害吸收量",
+  "pressCryoShield": "点按护盾冰元素伤害吸收量",
+  "holdShield": "长按护盾伤害吸收量",
+  "holdCryoShield": "长按护盾冰元素伤害吸收量",
+  "a1shielded": "角色处于<strong>猫爪冻冻</strong>的护盾保护下"
 }

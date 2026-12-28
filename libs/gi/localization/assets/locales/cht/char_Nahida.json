@@ -1,14 +1,14 @@
 {
-  "karmaDmg_": "Tri-Karma Purification DMG Bonus",
-  "karmaCritRate_": "Tri-Karma Purification Crit Rate Bonus",
-  "karmaIntervalDec": "Tri-Karma Purification Trigger Interval Decrease",
-  "noBurstEffect": "Hint: No burst effects active. Enable C1 and/or add <pyro>Pyro</pyro>, <electro>Electro</electro>, and/or <hydro>Hydro</hydro> teammates",
-  "partyInBurst": "Party in field",
-  "c1Key": "Additional <pyro>Pyro</pyro>, <electro>Electro</electro>, and <hydro>Hydro</hydro> members for <strong>Shrine of Maya</strong>'s bonus",
+  "karmaDmg_": "滅淨三業傷害加成",
+  "karmaCritRate_": "滅淨三業暴擊率加成",
+  "karmaIntervalDec": "滅淨三業觸發間隔縮短",
+  "noBurstEffect": "提示：沒有生效的元素爆發效果。請啟用 1命，或加入<pyro>火元素</pyro>、<electro>雷元素</electro>或<hydro>水元素</hydro>隊友",
+  "partyInBurst": "隊伍處於領域內",
+  "c1Key": "為<strong>摩耶之殿</strong>加成額外計入的<pyro>火元素</pyro>、<electro>雷元素</electro>與<hydro>水元素</hydro>成員",
   "c2": {
-    "bloomCondName": "Opponent marked by <strong>Seeds of Skandha</strong>",
-    "qasCondName": "Opponent affected by Quicken, Aggravate, or Spread after being marked by <strong>Seeds of Skandha</strong"
+    "bloomCondName": "敵人帶有<strong>蘊種印</strong>",
+    "qasCondName": "對帶有蘊種印的敵人觸發<spread>原激化</spread>、<aggravate>超激化</aggravate>或<spread>蔓激化</spread>後"
   },
-  "c4CondName": "Nearby opponents affected by <strong>All Schemes To Know</strong>'s Seeds of Skandha",
-  "c6KarmicDmg": "Karmic Oblivion DMG"
+  "c4CondName": "帶有<strong>蘊種印</strong>的敵人",
+  "c6KarmicDmg": "滅淨三業·業障除傷害"
 }

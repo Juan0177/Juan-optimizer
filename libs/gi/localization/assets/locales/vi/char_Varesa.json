@@ -1,0 +1,12 @@
+{
+  "fpLow": "Sát thương đáp từ thấp khi Nhiệt Huyết Cháy Bỏng",
+  "fpHigh": "Sát thương đáp từ cao khi Nhiệt Huyết Cháy Bỏng",
+  "fpImpact_dmgInc": "Lượng tăng sát thương chạm đất khi đáp trong Nhiệt Huyết Cháy Bỏng",
+  "a1RainbowCond": "Đang có hiệu quả Cầu Vồng Giáng Lâm",
+  "a1FpCond": "Trong trạng thái Nhiệt Huyết Cháy Bỏng",
+  "c1Text": "Thiên Phú Nội Tại \"Ba Lần Nhảy Cao\" được cường hóa",
+  "c1Effect": "Lượng tăng sát thương chạm đất khi đáp của Nhiệt Huyết Cháy Bỏng từ nội tại 1 nay áp dụng cho sát thương Núi Lửa Sụp Đổ",
+  "c4DiligentCond": "Đang có hiệu quả Dũng Mãnh Tiến Bước",
+  "c4FpApexCond": "Trong trạng thái Nhiệt Huyết Cháy Bỏng hoặc Động Cơ Cực Hạn",
+  "volcanoDmg_": "Tăng sát thương Núi Lửa Sụp Đổ"
+}

@@ -1,0 +1,11 @@
+{
+  "burstSerpentCond": "Serpent's Subtlety yang dikonsumsi di atas 50",
+  "burstVoidCond": "Void Rift yang diserap saat melancarkan <strong>Havoc: Extinction</strong>",
+  "a4Cond": "Lapisan Death's Crossing",
+  "c2AddlSerpentFactor": "Serpent's Subtlety maksimum yang dihitung",
+  "c2Cond": "Setelah melancarkan <strong>Havoc: Extinction</strong> dalam mode <strong>Seven-Phase Flash</strong>",
+  "c2Atk_blurb": "Buff ATK di atas tidak berlaku untuk Normal Attack dan Elemental Burst Skirk, maupun DMG Burst C6-nya",
+  "c6BurstDmg": "DMG Burst",
+  "c6NormalDmg": "DMG Normal Attack",
+  "c6ChargedDmg": "DMG Charged Attack"
+}

@@ -209,7 +209,7 @@
       "0": "When Hu Tao's HP is equal to or less than 50%, her <pyro>Pyro DMG Bonus</pyro> is increased by 33%."
     },
     "upgradedDescription": {
-      "0": "When Hu Tao's HP is less than 50%, she gains 44% <pyro>Pyro DMG Bonus</pyro>. When her HP is less than 75%, she gains 33% <pyro>Pyro DMG Bonus</pyro> instead.",
+      "0": "When Hu Tao's HP is 50% or lower, she gains 44% <pyro>Pyro DMG Bonus</pyro>. When her HP is 75% or lower, she gains 33% <pyro>Pyro DMG Bonus</pyro> instead.",
       "1": "The 44% <pyro>Pyro DMG Bonus</pyro> persists for 8s after Hu Tao's HP is restored from 50% or below to above 50%."
     }
   },
@@ -224,7 +224,7 @@
     "description": {
       "0": "Hu Tao will be considered an <strong>Enlightened: Radiant Yang</strong> character after completing <strong>\"Annals of Enlightenment: Watching Butterflies.\"</strong>",
       "1": "<br/>",
-      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: While the <strong>Paramita Papilio</strong> applied by the Elemental Skill <strong>Guide to Afterlife</strong> is active, Hu Tao's Normal and Charged Attacks will deal 175%/110% of their original DMG respectively.",
+      "2": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: While the <strong>Paramita Papilio</strong> applied by the Elemental Skill <strong>Guide to Afterlife</strong> is active, Hu Tao's Normal and Charged Attacks will deal 150%/105% of their original DMG respectively.",
       "3": "<tooltip ns=tooltips_gen baseKey18=11420002 values=[]><strong>Grand Accord</strong></tooltip>: Hu Tao's CRIT DMG is increased by 40%."
     }
   },
@@ -235,7 +235,7 @@
     },
     "upgradedDescription": {
       "0": "When in the <strong>Paramita Papilio</strong> state imposed by the Elemental Skill <strong>Guide to Afterlife</strong>, Hu Tao's Charged Attacks will not consume Stamina.",
-      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When <strong>Paramita Papilio</strong> is active, Hu Tao's Normal and Charged Attack DMG is increased by 33%. Also, she will gain 1 <strong>Umbra Papilionis</strong> stack after every Normal Attack: Upon using a Charged Attack, she consumes all her <strong>Umbra Papilionis</strong> stacks. Each stack consumed causes this Charged Attack to deal additional DMG equal to 30% of her ATK. If she consumes 4 <strong>Umbra Papilionis</strong> stacks, this Charged Attack instance will further increase DMG by 380% of her ATK. Max 4 stacks. You will stop gaining <strong>Umbra Papilionis</strong> after performing 3 Charged Attacks within 1 instance of <strong>Paramita Papilio</strong>."
+      "1": "<tooltip ns=tooltips_gen baseKey18=11420001 values=[]><strong>Accord</strong></tooltip>: When <strong>Paramita Papilio</strong> is active, Hu Tao's Normal and Charged Attack DMG is increased by 20%. Also, she will gain 1 <strong>Umbra Papilionis</strong> stack after every Normal Attack: Upon using a Charged Attack, she consumes all her <strong>Umbra Papilionis</strong> stacks. Each stack consumed causes this Charged Attack to deal additional DMG equal to 30% of her ATK. If she consumes 3 <strong>Umbra Papilionis</strong> stacks, this Charged Attack instance will further increase DMG by 310% of her ATK. Max 3 stacks. You will stop gaining <strong>Umbra Papilionis</strong> after performing 3 Charged Attacks within 1 instance of <strong>Paramita Papilio</strong>."
     }
   },
   "constellation2": {
