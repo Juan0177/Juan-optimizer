@@ -6,9 +6,9 @@
     "4": "DAN da 4º colpo Spirito del lupo"
   },
   "electroSigil": "Sigillo di Electro",
-  "electroSigilAbsorbed": "Energia rigenerata all'azzeramento dei Sigilli di Electro",
+  "electroSigilAbsorbed": "Energia rigenerata azzerando i Sigilli di Electro",
   "opHitWithClawAndThunder": "Avversario colpito da <strong>Artiglio tonante</strong> (pressione)",
   "electroSigilPerProc": "Sigilli di Electro per attivazione",
-  "wolf_dmgInc": "Aumento DAN aggiuntivi <strong>Lupo interiore</strong>",
-  "c6LockCond": "Dopo aver consumato Sigilli di Electro"
+  "wolf_dmgInc": "Aumento DAN aggiuntivo <strong>Lupo interiore</strong>",
+  "c6LockCond": "Dopo aver consumato i Sigilli di Electro"
 }

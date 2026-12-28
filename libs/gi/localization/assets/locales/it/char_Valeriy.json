@@ -1,8 +1,8 @@
 {
   "directiveCond": "Direttiva d'assalto (dopo Mortaio a tiro diretto: Bombardamento ravvicinato)",
-  "momentumCond": "Accumuli di Slancio d'impatto consumati",
-  "c2ExcessCond": "20 punti di Slancio d'impatto in eccesso convertiti nello scudo",
-  "c6Cond": "Avversario colpito da Mortaio a tiro diretto o dalle Granate folgoranti",
+  "momentumCond": "Slancio d'impatto consumato da Mortaio a tiro diretto",
+  "c2ExcessCond": "20 di Slancio d'impatto in eccesso convertiti nello scudo",
+  "c6Cond": "Avversario colpito da Mortaio a tiro diretto o Granate folgoranti",
   "offensiveCond": "Consumo di un accumulo di Direttiva d'assalto",
   "momentumLimitInc": "Aumento limite Slancio d'impatto",
   "c6HitCond": "Avversari colpiti dall'attacco caricato speciale o dalle Granate folgoranti",

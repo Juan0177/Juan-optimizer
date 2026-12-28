@@ -1,14 +1,14 @@
 {
-  "skillSongCond": "Nello stato <strong>Canzone di ere passate</strong>",
+  "skillSongCond": "Nello stato di <strong>Canzone di ere passate</strong>",
   "a1Cond": "Dopo aver generato o fatto esplodere un Vortice errante",
-  "a4LeadVocalCond": "Consumo di un accumulo di <strong>Voce solista</strong>",
-  "a4ChorusCond": "Consumo di un accumulo di <strong>Coro</strong>",
+  "a4LeadVocalCond": "Consuma un accumulo di <strong>Voce solista</strong>",
+  "a4ChorusCond": "Consuma un accumulo di <strong>Coro</strong>",
   "c1Cond": "Dopo aver attivato l'effetto di guarigione di <strong>Canzone di ere passate</strong>",
-  "c2Cond": "Stato Due voci in bianco e nero",
-  "c2VoiceCond": "Dopo aver colpito un avversario con il <strong>Richiamo della Cornucopia</strong>",
-  "c2VortexCond": "Dopo aver colpito un avversario con il <strong>Richiamo della Cornucopia</strong> mentre un Vortice errante è presente o è appena esploso",
+  "c2Cond": "Stato di Due voci in bianco e nero",
+  "c2VoiceCond": "Dopo aver colpito un avversario con <strong>Richiamo della Cornucopia</strong>",
+  "c2VortexCond": "Dopo aver colpito un avversario con <strong>Richiamo della Cornucopia</strong>, con un Vortice errante presente o esploso da poco",
   "c4HealMult_": "Molt. guarigione Canzone di ere passate",
-  "c4AboveCond_one": "PS maggiori o uguali al 40% ({{count}} accumulo)",
-  "c4AboveCond_other": "PS maggiori o uguali al 40% ({{count}} accumuli)",
+  "c4AboveCond_one": "PS superiori o pari al 40% ({{count}} accumulo)",
+  "c4AboveCond_other": "PS superiori o pari al 40% ({{count}} accumuli)",
   "c4AboveCond_many": "PS superiori o pari al 40% ({{count}} accumuli)"
 }

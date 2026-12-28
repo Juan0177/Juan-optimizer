@@ -142,7 +142,7 @@
       {
         "date": "2026-12-28",
         "title": "Aggiornamento a Stellar Optimizer 1.133.0",
-        "summary": "Arrivano i kit della beta 3 della 7.4, importazioni e salvataggi più sicuri e un sito tradotto da Stellar in 14 lingue, con molti testi italiani nuovi.",
+        "summary": "Arrivano i kit della beta 3 della 7.4, importazioni e salvataggi più sicuri e la traduzione italiana di Stellar per tutto il sito, con i termini ufficiali del gioco.",
         "sections": [
           {
             "kind": "new",
@@ -179,7 +179,7 @@
             "kind": "juanlab",
             "items": [
               "Niente conteggio delle visite e degli errori di Stellar: dal nostro sito non parte niente verso Stellar Optimizer e in Impostazioni non c'è l'interruttore **Conta le mie visite**. I crash report e il feedback continuano ad arrivare a JuanLab.",
-              "I testi italiani di Juan-optimizer restano quelli di prima; dalla traduzione di Stellar arrivano i circa 730 testi che non avevamo, e una decina dove i nostri non andavano più bene col nuovo codice.",
+              "L'italiano ora è quello della traduzione di Stellar, con i termini ufficiali del gioco (circa 2.860 testi cambiano formulazione, ad esempio **Trapasso ululante** al posto di Lapide del lupo); restano i nostri testi per le funzioni solo di Juan-optimizer (circa 1.100), il nome Juan-optimizer e i numeri con la virgola. Anche i messaggi del simulatore usano le 610 frasi tradotte di Stellar.",
               "Numeri, date e orari restano nel formato italiano (virgola per i decimali), anche nell'avanzamento dell'ottimizzazione.",
               "Nelle altre lingue il nome del sito resta Juan-optimizer (titolo, avviso di HoYoverse, nuova versione, galleria Enka)."
             ]

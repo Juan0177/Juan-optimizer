@@ -1,7 +1,7 @@
 {
   "dewdropDmgInc": "Aumento DAN Goccia di rugiada",
-  "a4CondName": "Percentuale di PS max consumati da Diffusione",
-  "surgeDmgInc": "Aumento DAN Flutto torrenziale",
+  "a4CondName": "Percentuale di PS max consumata da Diffusione",
+  "surgeDmgInc": "Aum. DAN Flutto torrenziale",
   "skillCondName": "Nello stato di Diffusione",
   "lockedPassiveCond": "PS consumati"
 }

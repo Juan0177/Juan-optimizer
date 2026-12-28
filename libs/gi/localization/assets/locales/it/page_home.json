@@ -5,7 +5,7 @@
     "buttons": {
       "tyGuide": {
         "title": "Playlist di guide su YouTube",
-        "tooltip": "Impara a usare Genshin Optimizer"
+        "tooltip": "Impara a usare l'ottimizzatore"
       },
       "scanners": {
         "title": "Scanner automatici",
@@ -16,23 +16,23 @@
         "tooltip": "Community di theorycrafting e guide"
       },
       "devDiscord": {
-        "title": "Genshin Dev Discord",
+        "title": "Discord Genshin Dev",
         "tooltip": "Community di sviluppatori di strumenti per Genshin"
       },
       "good": {
         "title": "Documentazione GOOD",
-        "tooltip": "Documentazione del Genshin Open Object Descriptor"
+        "tooltip": "Documentazione di Genshin Open Object Descriptor"
       },
       "patchNotes": {
-        "title": "Note di aggiornamento",
-        "tooltip": "Tutte le note di aggiornamento di GO"
+        "title": "Note sulla versione",
+        "tooltip": "Tutte le note sulla versione"
       }
     }
   },
   "inventoryCard": {
     "title": "Il tuo inventario",
-    "loadouts_one": "{{count}} configurazione di personaggio",
-    "loadouts_other": "{{count}} configurazioni di personaggi",
+    "loadouts_one": "{{count}} loadout dei personaggi",
+    "loadouts_other": "{{count}} loadout dei personaggi",
     "loadouts_many": "{{count}} loadout dei personaggi",
     "versions_one": "+ {{count}} variante",
     "versions_other": "+ {{count}} varianti",
@@ -41,56 +41,56 @@
     "allTeams": "Tutte le squadre"
   },
   "vidGuideCard": {
-    "title": "Video guide"
+    "title": "Videoguide"
   },
   "teamCard": {
-    "title": "Conosci il team",
+    "title": "Il team",
     "jobTitle": {
-      "leadDev": "Sviluppatore principale",
+      "leadDev": "Sviluppatore capo",
       "dev": "Sviluppatore",
-      "admin": "Amministratore",
+      "admin": "Admin",
       "mod": "Moderatore",
-      "translator": "Responsabile traduzioni",
-      "TC": "Referente TC"
+      "translator": "Responsabile delle traduzioni",
+      "TC": "Corrispondente TC"
     }
   },
   "gettingStarted": {
     "title": "Prepara la tua prima build",
-    "subtitle": "Quattro passi da un inventario vuoto a una squadra ottimizzata. Tutto resta salvato in questo browser.",
+    "subtitle": "Quattro passaggi da un inventario vuoto a una squadra ottimizzata. Tutto viene salvato in questo browser.",
     "hide": "Nascondi",
     "done": "Fatto",
     "steps": {
       "characters": {
         "title": "Aggiungi i tuoi personaggi",
-        "description": "Importali dalla vetrina dei personaggi del gioco con il tuo UID, con le armi e i manufatti che indossano. Oppure sceglili a mano.",
+        "description": "Importali dalla tua Galleria dei personaggi nel gioco con il tuo UID, insieme alle armi e ai manufatti che indossano. Oppure sceglili a mano.",
         "action": "Aggiungi a mano",
         "enka": "Importa da Enka"
       },
       "artifacts": {
-        "title": "Porta armi e manufatti",
-        "description": "Importa un file GOOD da uno scanner, aggiungi i manufatti a mano oppure importa le build equipaggiate con l'UID (Enka o Akasha).",
+        "title": "Importa manufatti e armi",
+        "description": "Importa un file GOOD da uno scanner di manufatti, oppure aggiungi i manufatti a mano nella pagina Manufatti.",
         "action": "Importa un file",
         "scanners": "Trova uno scanner"
       },
       "team": {
-        "title": "Crea una squadra",
-        "description": "Metti insieme fino a quattro personaggi, così contano buff di squadra, risonanza e reazioni.",
+        "title": "Forma una squadra",
+        "description": "Metti insieme fino a quattro personaggi per includere i buff di squadra, la risonanza e le reazioni.",
         "action": "Crea una squadra"
       },
       "optimize": {
         "title": "Ottimizza una build",
-        "description": "Scegli il danno da massimizzare e lascia che l'ottimizzatore cerchi tra i tuoi manufatti.",
+        "description": "Scegli i DAN da massimizzare e lascia che l'ottimizzatore cerchi tra i tuoi manufatti.",
         "action": "Apri l'ottimizzatore"
       }
     }
   },
   "hero": {
-    "title": "Pianifica le build con quello che possiedi",
+    "title": "Pianifica le build con ciò che possiedi",
     "addCharacters": "Aggiungi personaggi",
     "createTeam": "Crea una squadra",
     "openTeams": "Apri le tue squadre",
     "importData": "Importa dati",
-    "openTeam": "Apri la squadra"
+    "openTeam": "Apri squadra"
   },
   "recent": {
     "edited": "Modificata {{ago}}"

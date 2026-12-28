@@ -23,17 +23,17 @@
   },
   "passive2": {
     "key": "DAN da Sguardo di fuoco",
-    "probabilisticSuffix": "(considerando il tasso di CRIT)"
+    "probabilisticSuffix": "(con il tasso di CRIT incluso)"
   },
   "c1": {
-    "sealChargedStam_": "Riduzione consumo vigore ATT caricato"
+    "sealChargedStam_": "Riduzione del consumo di vigore dell'attacco caricato"
   },
   "c6": {
-    "maxSealInc": "Aumento numero massimo di Sigilli scarlatti"
+    "maxSealInc": "Aumento del numero max di Sigilli scarlatti"
   },
   "enlightened": {
-    "chargedMult": "DAN ATT caricato (dell'originale)",
-    "sealedVerdict": "<strong>Verdetto sigillato</strong> (raggiunto il massimo di Sigilli scarlatti)",
-    "c6CritRatePerSeal": "Tasso di CRIT dell'ATT caricato per Sigillo scarlatto consumato"
+    "chargedMult": "DAN da attacco caricato (dell'originale)",
+    "sealedVerdict": "<strong>Verdetto sigillato</strong> (numero massimo di Sigilli scarlatti raggiunto)",
+    "c6CritRatePerSeal": "Tasso di CRIT attacco caricato per Sigillo scarlatto consumato"
   }
 }

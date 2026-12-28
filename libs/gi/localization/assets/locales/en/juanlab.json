@@ -142,7 +142,7 @@
       {
         "date": "2026-12-28",
         "title": "Update to Stellar Optimizer 1.133.0",
-        "summary": "The 7.4 beta 3 kits arrive, imports and saving are safer, and Stellar's translation of the site into 14 languages brings many new Italian texts.",
+        "summary": "The 7.4 beta 3 kits arrive, imports and saving are safer, and the whole site now uses Stellar's Italian translation, with the game's official terms.",
         "sections": [
           {
             "kind": "new",
@@ -179,7 +179,7 @@
             "kind": "juanlab",
             "items": [
               "No Stellar visit and error counting: nothing goes from our site to Stellar Optimizer, and Settings has no **Count my visits** switch. Crash reports and feedback still go to JuanLab.",
-              "Juan-optimizer's Italian texts stay as they were; Stellar's translation brings the about 730 texts we didn't have, and about ten where ours no longer fit the new code.",
+              "Italian is now Stellar's translation, with the game's official terms (about 2,860 texts change wording, e.g. **Trapasso ululante** instead of Lapide del lupo); our texts stay for Juan-optimizer's own features (about 1,100), with the Juan-optimizer name and decimal commas. Simulator messages use Stellar's 610 translated sentences too.",
               "Numbers, dates and times keep the Italian format (decimal comma), the optimization progress included.",
               "In the other languages the site's name stays Juan-optimizer (title, HoYoverse notice, new version, Enka showcase)."
             ]

@@ -1,6 +1,6 @@
 {
   "title": "Impostazioni",
-  "letsnow": "Fai nevicare",
+  "letsnow": "Che nevichi",
   "languageCard": {
     "languageFormat": "Lingua: {{language}}"
   },
@@ -12,15 +12,15 @@
     "teamVersions_one": "+ {{count}} variante",
     "teamVersions_other": "+ {{count}} varianti",
     "teamVersions_many": "+ {{count}} varianti",
-    "loadouts": "Configurazioni:",
-    "builds": "Build: ",
-    "buildTcs": "Build TC: ",
+    "loadouts": "Loadout:",
+    "builds": "Build:",
+    "buildTcs": "Build TC:",
     "total": "Totale:",
     "new": "Nuovi:",
     "updated": "Aggiornati:",
     "removed": "Rimossi:",
     "unchanged": "Invariati:",
-    "upgraded": "Potenziati:",
+    "upgraded": "Migliorati:",
     "invalid": "Non validi:",
     "dbTotal": "Totale unito:",
     "notInImport": "Non nell'importazione:",
@@ -39,8 +39,8 @@
     },
     "currentDB": "Database attuale",
     "deleteAsk": {
-      "action": "Elimina il database",
-      "detail": "Contiene {{characters}} personaggi, {{artifacts}} manufatti, {{weapons}} armi e {{teams}} squadre. Non si possono recuperare: scarica prima il database per tenerne una copia.",
+      "action": "Elimina database",
+      "detail": "Contiene {{characters}} personaggi, {{artifacts}} manufatti, {{weapons}} armi e {{teams}} squadre. Non si possono recuperare: prima scarica il database per tenerne una copia.",
       "title": "Eliminare {{name}}?"
     },
     "edited": "Modificato {{when}}",
@@ -55,7 +55,7 @@
     "deleteConfirm": "Vuoi davvero eliminare «{{name}}»?"
   },
   "uploadCard": {
-    "title": "Caricamento database",
+    "title": "Carica database",
     "replaceDatabase": "Aggiorna database",
     "replaceAndRemove": "Aggiorna e rimuovi {{items}}",
     "removeCount": {
@@ -70,20 +70,20 @@
       "characters_many": "{{count, number}} personaggi"
     },
     "partial": {
-      "title": "Questo file sembra solo una parte del tuo inventario",
-      "weapons": "Armi non presenti in questo file: {{missing, number}} delle tue {{total, number}} (il file ne ha {{inFile, number}}).",
-      "artifacts": "Manufatti non presenti in questo file: {{missing, number}} dei tuoi {{total, number}} (il file ne ha {{inFile, number}}).",
-      "kept": "Vengono tenuti. Attiva “{{option}}” solo se questo file è tutto il tuo inventario.",
+      "title": "Questo file sembra contenere solo una parte del tuo inventario",
+      "weapons": "Armi non presenti nel file: {{missing, number}} delle tue {{total, number}} (il file ne ha {{inFile, number}}).",
+      "artifacts": "Manufatti non presenti nel file: {{missing, number}} dei tuoi {{total, number}} (il file ne ha {{inFile, number}}).",
+      "kept": "Vengono conservati. Attiva «{{option}}» solo se questo file è tutto il tuo inventario.",
       "removed": "L'aggiornamento li rimuoverà."
     },
     "emptyKept": {
-      "weapons": "Questo file non ha armi, quindi le tue armi ({{count, number}}) vengono tenute.",
-      "artifacts": "Questo file non ha manufatti, quindi i tuoi manufatti ({{count, number}}) vengono tenuti.",
-      "characters": "Questo file non ha personaggi, quindi i tuoi personaggi ({{count, number}}) vengono tenuti."
+      "weapons": "Questo file non contiene armi, quindi le tue ({{count, number}}) vengono conservate.",
+      "artifacts": "Questo file non contiene manufatti, quindi i tuoi ({{count, number}}) vengono conservati.",
+      "characters": "Questo file non contiene personaggi, quindi i tuoi ({{count, number}}) vengono conservati."
     },
     "hint": "Carica qui il tuo file JSON...",
-    "hintPaste": "...oppure incolla i dati qui sotto.",
-    "dbSource": "Origine dati:",
+    "hintPaste": "...o incolla qui i dati.",
+    "dbSource": "Origine dei dati:",
     "goodUpload": {
       "title": "Formato <strong>Genshin Open Object Description</strong> (GOOD)"
     },
@@ -92,8 +92,8 @@
       "unknown": "Formato di file sconosciuto.",
       "teamFile": "Questo è il file di una squadra, non un backup del database. Importalo in Squadre → Importa squadra.",
       "monaInvalid": "Formato di file Mona-Uranai non valido",
-      "goInvalid": "Formato di backup GO non valido.",
-      "fileRead": "Impossibile leggere il file selezionato."
+      "goInvalid": "Formato del file di backup non valido.",
+      "fileRead": "Impossibile leggere il file scelto."
     },
     "status": {
       "reading": "Lettura del file…",
@@ -105,7 +105,7 @@
         "artifacts": "Importazione dei manufatti…",
         "builds": "Importazione di build e loadout…",
         "teams": "Importazione delle squadre…",
-        "settings": "Completamento delle impostazioni…"
+        "settings": "Ultime impostazioni…"
       },
       "updating": "Aggiornamento del database…",
       "savingBackup": "Salvataggio del backup…"
@@ -114,22 +114,22 @@
     "openTeamImport": "Apri in Importa squadra",
     "buttons": {
       "open": "Apri",
-      "clear": "Cancella",
+      "clear": "Svuota",
       "detectDups": "Rileva aggiornamenti/duplicati",
       "delWepArtiNotInImport": "Elimina armi/manufatti non presenti nell'importazione",
       "delCharNotInImport": "Elimina personaggi non presenti nell'importazione",
       "close": "Chiudi",
-      "keepEquipped": "Tieni l'equipaggiamento di qui"
+      "keepEquipped": "Mantieni ciò che è equipaggiato qui"
     },
     "tooltip": {
-      "detectdup": "Trova potenziamenti/duplicati nell'inventario di GO e unisci l'importazione a GO.",
-      "ignoreDup": "Non rilevare potenziamenti/duplicati. L'importazione verrà aggiunta all'inventario esistente di GO.",
-      "delWepArtiNotInImport": "Considera l'importazione come il tuo inventario completo di armi e manufatti. Le armi e i manufatti nell'inventario di GO che non sono presenti nell'importazione verranno eliminati. Un tipo di cui l'importazione non ha nulla (nessuna arma, o nessun manufatto) viene tenuto.",
-      "keepWepArtiNotInImport": "Considera l'importazione come un inventario parziale di armi e manufatti. Non verrà eliminato nulla.",
-      "delCharNotInImport": "Considera l'importazione come l'elenco completo dei tuoi personaggi. I personaggi nell'inventario di GO che non sono presenti nell'importazione verranno eliminati.",
-      "keepCharNotInImport": "Considera l'importazione come un elenco parziale dei tuoi personaggi. Non verrà eliminato nulla.",
-      "equipAsInFile": "L'equipaggiamento è assegnato come nel file.",
-      "keepEquipped": "I tuoi personaggi tengono l'equipaggiamento che hanno qui. I pezzi nuovi arrivano non equipaggiati, tranne sui personaggi che aggiunge questo file."
+      "detectdup": "Trova potenziamenti/duplicati nel tuo inventario e unisce l'importazione.",
+      "ignoreDup": "Non rileva potenziamenti/duplicati. L'importazione si aggiunge al tuo inventario attuale.",
+      "delWepArtiNotInImport": "Considera l'importazione come tutto il tuo inventario di armi e manufatti. Armi e manufatti dell'inventario assenti dall'importazione verranno eliminati. Un tipo del tutto assente dall'importazione (nessuna arma o nessun manufatto) viene conservato.",
+      "keepWepArtiNotInImport": "Considera l'importazione come una parte del tuo inventario di armi e manufatti. Non verrà eliminato nulla.",
+      "delCharNotInImport": "Considera l'importazione come tutto il tuo inventario di personaggi. I personaggi dell'inventario assenti dall'importazione verranno eliminati.",
+      "keepCharNotInImport": "Considera l'importazione come una parte del tuo inventario di personaggi. Non verrà eliminato nulla.",
+      "equipAsInFile": "L'equipaggiamento viene assegnato come in questo file.",
+      "keepEquipped": "I tuoi personaggi mantengono ciò che indossano qui. Il nuovo equipaggiamento arriva non equipaggiato, tranne sui personaggi aggiunti da questo file."
     }
   },
   "snowHeavy": "Forte",

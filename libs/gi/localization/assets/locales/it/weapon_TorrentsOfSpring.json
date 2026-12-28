@@ -1,5 +1,5 @@
 {
-  "royalDecree": "Decreto reale (dopo che gli attacchi <electro>Electro</electro> di chi la impugna colpiscono)",
-  "decree": "Decreto reale",
-  "complete": "Ordine eseguito (dopo un colpo di Astroconduzione o una reazione di Astroconduzione innescata da chi la impugna)"
+  "royalDecree": "Misura dell'assistente (dopo un colpo di <electro>Electro</electro> di chi impugna l'arma)",
+  "decree": "Misura dell'assistente",
+  "complete": "Ordine compiuto (dopo un colpo di Astroconduzione o una reazione di Astroconduzione innescata da chi impugna l'arma)"
 }

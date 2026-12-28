@@ -1,7 +1,7 @@
 {
-  "burst": "Con indosso l'Abito cerimoniale",
-  "c2": "Personaggi con il 50% di PS o meno",
-  "c2SkillHeal": "Bonus di guarigione <strong>Giuramento di Kurage</strong>",
-  "c2BurstHeal": "Bonus di guarigione <strong>Ascensione della Nereide</strong>",
-  "c6": "Dopo che attacchi normali e caricati curano un personaggio con l'80% di PS o più"
+  "burst": "Con l'Abito cerimoniale indosso",
+  "c2": "I personaggi hanno il 50% di PS o meno",
+  "c2SkillHeal": "Bonus guarigione <strong>Giuramento di Kurage</strong>",
+  "c2BurstHeal": "Bonus guarigione <strong>Ascensione della Nereide</strong>",
+  "c6": "Dopo che attacchi normali e caricati guariscono un personaggio con l'80% di PS o più"
 }

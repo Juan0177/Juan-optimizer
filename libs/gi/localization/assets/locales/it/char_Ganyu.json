@@ -1,22 +1,22 @@
 {
   "a1": {
-    "condName": "Dopo aver scoccato una freccia Fiocco di ghiaccio",
-    "critRateInc": "Aumento Tasso di CRIT Fiocco di ghiaccio"
+    "condName": "Dopo aver scoccato una Freccia Fiocco di ghiaccio",
+    "critRateInc": "Aumento tasso di CRIT Fiocco di ghiaccio"
   },
   "c1": {
-    "condName": "Avversario colpito da una freccia Fiocco di ghiaccio o dalla sua fioritura"
+    "condName": "L'avversario ha subito DAN da una Freccia Fiocco di ghiaccio o dalla sua fioritura"
   },
   "c4": {
-    "lingerDuration": "Durata persistenza effetto"
+    "lingerDuration": "Durata residua dell'effetto"
   },
   "enlightened": {
     "rampCond": "Pioggia celestiale attiva (2+ personaggi Cryo)",
-    "rampMult": "Aumento del moltiplicatore del talento delle schegge di ghiaccio",
-    "a4EleDmg": "Bonus DAN elementale dei membri Illuminati",
-    "lotusBloom": "DAN Fioritura della Freccia Fiocco di ghiaccio del Loto di ghiaccio (1 personaggio Cryo)",
-    "codexBloom": "DAN Fioritura del Codice della brina (2+ personaggi Cryo)",
-    "codexStacks": "Accumuli max del Codice della brina",
-    "c1BloomDmg": "Bonus DAN Fioritura della Freccia Fiocco di ghiaccio",
+    "rampMult": "Aumento moltiplicatore talento Scheggia di ghiaccio",
+    "a4EleDmg": "Bonus DAN elementali dei membri Illuminati",
+    "lotusBloom": "DAN da fioritura Freccia Fiocco di ghiaccio del Loto di ghiaccio (1 personaggio Cryo)",
+    "codexBloom": "DAN da fioritura Codice della brina (2+ personaggi Cryo)",
+    "codexStacks": "Accumuli max di Codice della brina",
+    "c1BloomDmg": "Bonus DAN fioritura Freccia Fiocco di ghiaccio",
     "c6Cond": "Prima Freccia Fiocco di ghiaccio dopo Scia del Qilin"
   }
 }

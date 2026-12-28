@@ -1,8 +1,8 @@
 {
-  "c4": "Avversario colpito dai fulmini di <strong>Sakura Sesshou</strong>",
-  "c6": "Ignora DIF nemica Sakura Sesshou",
+  "c4": "Avversario colpito dal fulmine di <strong>Sakura Sesshou</strong>",
+  "c6": "DIF del nemico ignorata da Sakura Sesshou",
   "c2Cond": "Livello di Sakura Sesshou",
   "a1Dmg": "DAN da fulmine",
-  "a1StellarDmg": "DAN da Astroconduzione fulmine",
+  "a1StellarDmg": "DAN da Astroconduzione del fulmine",
   "lockStellarDmg": "DAN da Astroconduzione aggiuntivi"
 }
