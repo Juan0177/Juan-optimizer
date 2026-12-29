@@ -193,3 +193,53 @@ describe('rotation names in any language', () => {
     })
   })
 })
+
+describe('a rotation written in another language than the page', () => {
+  const written = 'E Q'
+  const read = (name: string, members: ReturnType<typeof team>) =>
+    steps(`${name} ${written}`, members)
+  it('knows Lumine and Aether by any language’s name', () => {
+    const japanese = team({ TravelerCryo: '蛍 (氷)', Vesna: 'ヴェスナ' })
+    for (const name of ['Lumine', 'Aether', '荧', 'Люмин', 'Lumine (Cryo)'])
+      expect(read(name, japanese), name).toEqual({
+        steps: ['TravelerCryo E Q'],
+        warnings: [],
+      })
+    // (played as the other Traveler)
+    const english = team({ TravelerCryo: 'Aether (Cryo)', Vesna: 'Vesna' })
+    expect(read('Lumine', english).steps).toEqual(['TravelerCryo E Q'])
+  })
+  it('reads one written in Japanese on an English page, with and without arrows', () => {
+    const english = team({ Vesna: 'Vesna', RaidenShogun: 'Raiden Shogun' })
+    for (const text of ['雷電将軍 E -> ヴェスナ Q', '雷電将軍 E ヴェスナ Q'])
+      expect(steps(text, english)).toEqual({
+        steps: ['RaidenShogun E', 'Vesna Q'],
+        warnings: [],
+      })
+    expect(
+      rotationSpans('雷電将軍 E ヴェスナ Q', english)
+        .filter(({ kind }) => kind === 'member')
+        .map(({ from, to }) => '雷電将軍 E ヴェスナ Q'.slice(from, to))
+    ).toEqual(['雷電将軍', 'ヴェスナ'])
+  })
+  it('knows a word of a name as on a page in that language', () => {
+    const russian = team({ HuTao: 'Ху Тао', RaidenShogun: 'Райдэн' })
+    expect(steps('Shogun E -> Tao N1C', russian)).toEqual({
+      steps: ['RaidenShogun E', 'HuTao N1 C'],
+      warnings: [],
+    })
+  })
+  it('takes the page’s own names first', () => {
+    // (Korean for Jean; here the name of another member)
+    const members = team({ Jean: 'Jean', Bennett: '진' })
+    expect(read('진', members).steps).toEqual(['Bennett E Q'])
+  })
+  it('still says who is not on the team', () => {
+    const { steps: found, warnings } = steps(
+      '胡桃 E -> Vesna Q',
+      team({ Vesna: 'Vesna' })
+    )
+    expect(found).toEqual(['Vesna Q'])
+    expect(warnings).toHaveLength(1)
+  })
+})
