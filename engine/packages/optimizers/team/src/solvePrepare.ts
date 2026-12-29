@@ -1,27 +1,31 @@
 import { teamOptArtValues } from './evaluate'
 import { likelyPool } from './prefilter'
-import type { SearchProblem, SeedBuild } from './searchProblem'
-import { meetsSetRules } from './setRules'
+import type { SearchedBuilds, SearchProblem, SeedBuild } from './searchProblem'
+import { setRuleOf } from './setRules'
 import type { TeamOptSolveInput } from './solveTypes'
+
+type SearchedInput = Pick<
+  TeamOptSolveInput,
+  'arts' | 'exclusion' | 'mainStatAssumptionLevel'
+>
+
+export const searchedBuildsOf = ({
+  arts,
+  exclusion,
+  mainStatAssumptionLevel,
+}: SearchedInput): SearchedBuilds => ({
+  arts,
+  values: (art) => teamOptArtValues(art, mainStatAssumptionLevel),
+  rules: (setKeys) => setRuleOf(setKeys, exclusion),
+})
 
 /** A member's search as the fast search and the pre-filter read it, without its floors */
 export const searchProblemOf = (
-  input: Pick<
-    TeamOptSolveInput,
-    | 'arts'
-    | 'objective'
-    | 'constraints'
-    | 'exclusion'
-    | 'mainStatAssumptionLevel'
-  >
+  input: SearchedInput & Pick<TeamOptSolveInput, 'objective' | 'constraints'>
 ): SearchProblem => ({
-  arts: input.arts,
+  ...searchedBuildsOf(input),
   objective: input.objective,
   constraints: input.constraints.filter((c) => c.value !== input.objective),
-  values: (art) => teamOptArtValues(art, input.mainStatAssumptionLevel),
-  allowed: Object.values(input.exclusion).some((rule) => rule?.length)
-    ? (arts) => meetsSetRules(arts, input.exclusion)
-    : undefined,
 })
 
 /** `input` with each slot narrowed to the artifacts that can matter (`likelyPool`) */

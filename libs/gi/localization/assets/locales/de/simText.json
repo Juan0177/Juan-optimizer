@@ -531,6 +531,7 @@
   "Waited {{0}} s for {{1}}'s {{2}} (no third dash in a row).": "{{0}} s gewartet auf {{2}} von {{1}} (kein dritter Sprint in Folge).",
   "Waited {{0}} s for {{1}}'s {{2}}.": "{{0}} s gewartet auf {{2}} von {{1}}.",
   "{{0}} used E again while {{1}} waited for Energy.": "{{0}} hat noch einmal E genutzt, während {{1}} auf Energie wartete.",
+  "{{0}} dashes to a Crystallize shard before leaving the field.": "{{0}}: sprintet vor dem Verlassen des Feldes zu einem Kristallsplitter.",
   "{{0}}: high and low plunges and the collision hit are not modelled for this character; \"{{1}}\" played as the kit's usual plunge.": "{{0}}: Fälle aus großer und niedriger Höhe und der Kollisionstreffer sind für diese Figur nicht nachgebildet; „{{1}}“ als üblicher Fall des Kits gespielt.",
   "Traveler: story quest bonuses and all elemental resonances are assumed unlocked.": "Reisende: Boni aus der Geschichte und die Resonanz mit allen Elementen gelten als freigeschaltet.",
   "{{0}}: no kit model yet (their actions were skipped)": "{{0}}: noch kein Kit-Modell (die Aktionen wurden übersprungen)",

@@ -38,7 +38,8 @@
     "goDb2": "Cơ sở dữ liệu 2",
     "goDb3": "Cơ sở dữ liệu 3",
     "goDb4": "Cơ sở dữ liệu 4",
-    "notSaved": "Thay đổi chưa được lưu: đang thử lại"
+    "notSaved": "Thay đổi chưa được lưu: đang thử lại",
+    "blocked": "Trình duyệt này chặn trang web lưu dữ liệu: mọi thứ sẽ mất khi bạn đóng trang. Để giữ lại, hãy cho phép cookie của trang web này trong cài đặt trình duyệt."
   },
   "autocomplete": {
     "open": "Mở",

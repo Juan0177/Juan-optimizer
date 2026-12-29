@@ -63,7 +63,10 @@ describe('importAgain', () => {
       message: `${SAFARI} ./src-Ab12.js`,
     })
     expect(times).toBe(3)
-    expect(await run(load(CHROME))).toMatchObject({ message: CHROME })
+    expect(await run(load(CHROME))).toMatchObject({
+      message: CHROME,
+      script: './src-Ab12.js',
+    })
   })
 
   it('does not run a script again that threw', async () => {

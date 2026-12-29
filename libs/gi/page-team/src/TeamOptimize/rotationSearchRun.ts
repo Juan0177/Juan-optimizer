@@ -27,12 +27,12 @@ import {
   mainMember,
   plainOpener,
   planKey,
-  plansFirst,
   playedAtSwaps,
   playedInTime,
   samePlay,
   searchFirstRotation,
   searchRotations,
+  shapesFirst,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
@@ -97,6 +97,14 @@ const WHOLE_FITS = 1.1
 const BURSTS_BEHIND = 0.1
 /** …if it is worth what it looked like once it is played at every swap time, but for this much */
 const LUCKY = 0.02
+/**
+ * With none looked for in this many times as long as builds take (at least so long, ms), what the
+ * last ones came to is no reason to look for no more: the best guess without gets some, or one of a
+ * plan that has none, even this far behind
+ */
+const IDLE_TIMES = 4
+const IDLE_MS = 1_500
+const IDLE_BEHIND = 0.1
 /** What builds came to beside what was expected: the last few tell what to expect next */
 const REMEMBERED = 3
 /** The search goes on with better builds once they are worth this much more… */
@@ -224,6 +232,8 @@ interface Waiting {
   rest?: Built
   /** It is only about as good as the best: its builds make way for one that leads */
   isNear?: true
+  /** …or not even that: it gets some because nothing else does */
+  isIdle?: true
 }
 
 /** Rotations tried with one set of builds, from a few on to whatever gains the most */
@@ -316,6 +326,8 @@ class RotationSearch {
   /** When those were last looked for, and what the rotation they are for is worth */
   private builtAt = Date.now()
   private builtFor = 0
+  /** When builds were last looked for, the tab's or quick ones */
+  private soughtAt = Date.now()
   /** Until when rotations are tried before the next builds, where nothing went on beside the last */
   private restUntil = 0
   private deadline = Number.POSITIVE_INFINITY
@@ -370,7 +382,7 @@ class RotationSearch {
       while (!this.isCancelled()) {
         if (climb.error) throw climb.error
         const waiting = this.nextOf(climb)
-        const next = this.goesOnFrom(climb, !waiting)
+        const next = this.goesOnFrom(climb, !waiting || !!waiting.isIdle)
         if (next) {
           climb = await this.goOnFrom(next, climb)
           continue
@@ -390,6 +402,7 @@ class RotationSearch {
           continue
         }
         const isThrough = await this.checkOne(climb, waiting)
+        this.soughtAt = Date.now()
         this.check()
         if (isThrough && this.isStopped()) break
       }
@@ -962,7 +975,25 @@ class RotationSearch {
       )
     if (next) return next
     const near = this.waitingOf(climb, (hoped) => hoped > most * (1 - NEAR))
-    return near && { ...near, isNear: true }
+    return near ? { ...near, isNear: true } : this.idleOf(climb)
+  }
+
+  /** What gets builds where none were looked for in a while, though little is expected of it */
+  private idleOf(climb: Climb): Waiting | undefined {
+    const took = this.quickMs || this.checkMs
+    if (Date.now() - this.soughtAt < Math.max(IDLE_MS, IDLE_TIMES * took))
+      return undefined
+    const most = this.most()
+    for (const candidate of this.openOf(climb)) {
+      const { text, estimate } = candidate
+      const isNew = !this.plans.has(this.planOf(text))
+      const least = most * (isNew ? 1 - IDLE_BEHIND : LIKELY)
+      if (this.gained(climb, estimate) <= least) continue
+      const hoped = this.expected(climb, text, estimate)
+      const loop = this.loopOf(text)
+      return { loop, hoped, candidate, isNear: true, isIdle: true }
+    }
+    return undefined
   }
 
   /**
@@ -1300,8 +1331,9 @@ class RotationSearch {
   }
 
   private async goOnFrom(next: Built, climb: Climb): Promise<Climb> {
+    const { names, main } = this.args
     const more = () =>
-      plansFirst(climb.top, CARRIED_ON, this.args.names).map(
+      shapesFirst(climb.top, CARRIED_ON, names, main).map(
         (own) =>
           this.reach.eased(own.text, this.reach.outOfReach(own)) ?? own.text
       )

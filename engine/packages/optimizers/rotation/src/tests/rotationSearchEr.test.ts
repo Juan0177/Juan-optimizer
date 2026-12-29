@@ -43,6 +43,23 @@ describe('what an Energy Recharge need costs a build', () => {
     const cheap = { ...price, sands: { er: 51.8, cost: 5 } }
     expect(erNeedCost(cheap, 170)).toBeCloseTo(5)
   })
+  it('no less than what the artifacts there are lose for it', () => {
+    const { sands: _, rolls: __, ...plain } = price
+    const own: ErPrice = {
+      ...plain,
+      steps: [
+        { er: 130, cost: 0 },
+        { er: 160.2, cost: 3 },
+        { er: 190, cost: 40 },
+      ],
+    }
+    expect(erNeedCost(own, 125)).toBeCloseTo((5 / 5) * 2)
+    // (its rolls cost more than another build would)
+    expect(erNeedCost(own, 160.2)).toBeCloseTo((40.2 / 5) * 2)
+    // (its set can have no more than that)
+    expect(erNeedCost(own, 160.3)).toBe(40)
+    expect(erNeedCost(own, 300)).toBeCloseTo((180 / 5) * 2)
+  })
   it('an inventory build credits freeing its ER Sands more than freeing substats', () => {
     const cost = erCostOf({
       Xiangling: { roll: 3, er: 5, floor: 110, saveScale: 0.3, sandsFree: 130 },

@@ -531,6 +531,7 @@
   "Waited {{0}} s for {{1}}'s {{2}} (no third dash in a row).": "รอ {{0}} วิสำหรับ {{2}} ของ {{1}} (พุ่งหลบสามครั้งติดกันไม่ได้)",
   "Waited {{0}} s for {{1}}'s {{2}}.": "รอ {{0}} วิสำหรับ {{2}} ของ {{1}}",
   "{{0}} used E again while {{1}} waited for Energy.": "{{0}} ใช้ E อีกครั้งขณะ {{1}} รอพลังงาน",
+  "{{0}} dashes to a Crystallize shard before leaving the field.": "{{0}} พุ่งหลบไปเก็บผลึกจากการตกผลึกก่อนออกจากสนาม",
   "{{0}}: high and low plunges and the collision hit are not modelled for this character; \"{{1}}\" played as the kit's usual plunge.": "{{0}}: ตัวละครนี้ไม่ได้จำลองการพุ่งลงจากที่สูงและที่ต่ำ และฮิตระหว่างทาง เล่น “{{1}}” เป็นการพุ่งลงปกติของชุดท่า",
   "Traveler: story quest bonuses and all elemental resonances are assumed unlocked.": "นักเดินทาง: ถือว่าปลดล็อกโบนัสจาก Story Quest และการสั่นพ้องทุกธาตุแล้ว",
   "{{0}}: no kit model yet (their actions were skipped)": "{{0}}: ยังไม่มีแบบจำลองชุดท่า (ข้ามแอ็กชัน)",

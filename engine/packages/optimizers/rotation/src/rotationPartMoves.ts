@@ -10,7 +10,13 @@ import {
 import { pressesApart } from './rotationKit'
 import type { RotationParts } from './rotationStarts'
 import { combosAfter, looped, MOST_REPEATS, mainTurn } from './rotationStarts'
-import { actionWords, isCancel, repeatOf, wordSort } from './rotationWordParts'
+import {
+  actionWords,
+  isCancel,
+  repeatOf,
+  roughSeconds,
+  wordSort,
+} from './rotationWordParts'
 import { wrapped } from './rotationWriting'
 
 /*
@@ -32,6 +38,8 @@ type Halves = [head: string[], tail: string[]]
 
 /** A repeated group this many times more or fewer (once more or less is an edit of its own) */
 const REPEAT_STEPS = [-4, -3, -2, 2, 3, 4]
+/** Sorts of words a turn attacks with */
+const ATTACKS = /^(N|CA|P|D)$/
 /** Places the main DPS's turn may be broken off at, at most: evenly spread over it */
 const MOST_BREAKS = 6
 
@@ -310,6 +318,63 @@ export function partMoves(
       place: whose,
     }))
     .filter((move) => countAdjacentSameMember(move.steps, loops) <= most)
+}
+
+/** Whether a word only attacks, a repeated group all through */
+const attacks = (word: string): boolean =>
+  repeatOf(word)?.motif.every(attacks) ?? ATTACKS.test(wordSort(word))
+
+/** Where a turn attacks, from where to where: its repeated groups, and between two other words */
+function attacksIn(words: readonly string[]): [from: number, to: number][] {
+  const spans = words.flatMap((word, at): [number, number][] =>
+    repeatOf(word) ? [[at, at + 1]] : []
+  )
+  let from = 0
+  for (const [at, word] of [...words, ''].entries()) {
+    if (attacks(word)) continue
+    if (at - from > 1) spans.push([from, at])
+    from = at + 1
+  }
+  return spans
+}
+
+/**
+ * The main DPS's turn with a repeated combo of it, or all it attacks with between two Skills, as a
+ * combo of its kit's: for about as long and once less, and what is around that as it was. Its best
+ * combo is seldom a few changes of words away
+ */
+export function comboMoves(
+  steps: readonly RotationWordStep[],
+  { main, combos, mixed }: RotationParts
+): RotationMove[] {
+  const turn = mainTurn(steps, main)
+  if (turn < 0) return []
+  const { words } = steps[turn]
+  return attacksIn(words).flatMap(([from, to]) => {
+    const own = words.slice(from, to)
+    const seconds = roughSeconds(own)
+    const inner = own.length === 1 ? repeatOf(own[0])?.inner : undefined
+    return [...combos, ...mixed].flatMap((combo) => {
+      const first = combo.words.slice(0, -1)
+      const other = repeatOf(combo.words[combo.words.length - 1])
+      if (!other || (!first.length && other.inner === inner)) return []
+      const times = Math.round(
+        (seconds - roughSeconds(first)) / roughSeconds(other.motif)
+      )
+      return [times, times - 1]
+        .filter((n) => n > 0 && n <= MOST_REPEATS)
+        .map((n) => ({
+          sort: 'motif',
+          place: main,
+          steps: withWords(steps, turn, [
+            ...words.slice(0, from),
+            ...first,
+            ...(n > 1 ? [`${n}[${other.inner}]`] : other.motif),
+            ...words.slice(to),
+          ]),
+        }))
+    })
+  })
 }
 
 /**

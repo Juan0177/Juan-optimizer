@@ -12,9 +12,11 @@ const counted = new WeakMap<Error, string>()
 
 /**
  * Nothing to fix: cancelled on purpose, a layout the browser finishes later, another site's script, one
- * that Chrome puts into its pages on an iPhone
+ * that Chrome puts into its pages on an iPhone, a browser without IndexedDB (an iPhone in Lockdown
+ * Mode) or that denies it: the data go elsewhere then
  */
-const HARMLESS = /^AbortError|ResizeObserver loop|^Script error\.?$|__gCrWeb/
+const HARMLESS =
+  /^AbortError|ResizeObserver loop|^Script error\.?$|__gCrWeb|^Error: IndexedDB is not available|^UnknownError: The user denied permission/
 const NOT_LOADED =
   /dynamically imported module|Importing a module script failed|Unable to preload CSS/
 const MAX_FRAMES = 40
@@ -132,7 +134,8 @@ export function watchProblems(early: EarlyProblem[] = []) {
     const file =
       target instanceof HTMLScriptElement
         ? target.src
-        : target instanceof HTMLLinkElement
+        : // (not a script loaded ahead: the import that needs it asks again, and tells when that fails)
+          target instanceof HTMLLinkElement && target.rel !== 'modulepreload'
           ? target.href
           : ''
     if (file.startsWith(location.origin))

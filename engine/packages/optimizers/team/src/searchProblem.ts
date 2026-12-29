@@ -1,17 +1,32 @@
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { yieldTask } from '@genshin-optimizer/gi/solver'
 import type { OptNode } from '@genshin-optimizer/gi/wr'
+import type { SearchFormulas } from './searchFormulas'
+import type { SetRules } from './setRules'
+
+/** The builds one member may have */
+export interface SearchedBuilds {
+  arts: readonly ICachedArtifact[]
+  /** An artifact's stats as the solver sees them */
+  values: (art: ICachedArtifact) => Readonly<Record<string, number>>
+  /** The member's set rules */
+  rules?: SetRules
+  /** The sets each build wears: 4 pieces of one, or 2 of each of two (absent: any) */
+  sets?: readonly string[]
+  /** One of them: only the builds around it are looked at, those with its set bonuses */
+  around?: readonly ICachedArtifact[]
+}
 
 /** One member's search, as the fast search and the pre-filter read it */
-export interface SearchProblem {
-  arts: readonly ICachedArtifact[]
+export interface SearchProblem extends SearchedBuilds {
   objective: OptNode
   /** The requirements a build must meet (not floors on the objective) */
   constraints: readonly { value: OptNode; min: number }[]
-  /** An artifact's stats as the solver sees them */
-  values: (art: ICachedArtifact) => Record<string, number>
-  /** Whether a build keeps to the member's set rules */
-  allowed?: (arts: readonly Pick<ICachedArtifact, 'setKey'>[]) => boolean
+}
+
+/** The same with its formulas made already */
+export interface PreparedProblem extends SearchedBuilds {
+  formulas: SearchFormulas
 }
 
 /** A build found fast: one artifact per slot that has any */

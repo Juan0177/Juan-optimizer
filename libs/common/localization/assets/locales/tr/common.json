@@ -38,7 +38,8 @@
     "goDb2": "Veritabanı 2",
     "goDb3": "Veritabanı 3",
     "goDb4": "Veritabanı 4",
-    "notSaved": "Değişiklikler henüz kaydedilmedi: yeniden deneniyor"
+    "notSaved": "Değişiklikler henüz kaydedilmedi: yeniden deneniyor",
+    "blocked": "Bu tarayıcı bu sitenin veri kaydetmesini engelliyor: sayfayı kapatınca her şey kaybolur. Saklamak için tarayıcı ayarlarında bu sitenin çerezlerine izin ver."
   },
   "autocomplete": {
     "open": "Aç",

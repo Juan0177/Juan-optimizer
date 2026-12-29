@@ -3,6 +3,7 @@ import { energyCalcData } from '../energyCalcData'
 import type { RotationAction } from '../parse'
 import type { NormalStateStart, SimContext } from '../types'
 import { GLEAM_STATE } from './constants'
+import { dashForShard } from './crystallizeShards'
 import type { GearState } from './gearState'
 import { nighttimeLook, nighttimeShard } from './nighttimeWhispers'
 
@@ -15,7 +16,7 @@ export function beforeActionEffects(
 ) {
   g.weapons.onAction(ctx, actor, action)
   if (g.autoShards && action.kind === 'dash' && actor === g.live.active)
-    g.takeOne(ctx, actor)
+    dashForShard(g, ctx, actor)
 }
 
 /** A member acts */
@@ -26,10 +27,7 @@ export function actionEffects(
   action: RotationAction,
   normalStarts?: readonly NormalStateStart[]
 ) {
-  if (g.autoShards && actor === g.live.active) {
-    g.pickUp(ctx)
-    nighttimeShard(g, actor, ctx.now)
-  }
+  if (g.autoShards && actor === g.live.active) nighttimeShard(g, actor, ctx.now)
   // Clash of Kings (gcsim): the wielder's Skill on the field grants Laws of the Board (ATK, EM)
   // for 6 s (hitlag-extended), once per 12 s on its own clock
   if (

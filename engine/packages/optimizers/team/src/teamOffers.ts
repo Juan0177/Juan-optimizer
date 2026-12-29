@@ -1,7 +1,6 @@
 import { notEmpty } from '@genshin-optimizer/common/util'
 import type { LookSearch } from './lookSearch'
 import type { PieceRanks } from './pieceRanks'
-import type { SearchProblem } from './searchProblem'
 import type { SetPlan } from './setPlans'
 import { NO_SETS, setPlans } from './setPlans'
 import type { Bidder, Offer } from './teamDeals'
@@ -156,7 +155,7 @@ export function createTeamOffers(
     for (const { setColumns } of wearers)
       for (const column of setColumns) bare[column] = 0
     const kind = arms.kinds[m]
-    const { allowed, average, setKeys, slotsWith } = wearer
+    const { average, keeps, setKeys, slotsWith } = wearer
     wearer.plans = setPlans({
       setKeys,
       slotsWith,
@@ -169,7 +168,7 @@ export function createTeamOffers(
             average
           ),
         ]),
-      allowed: allowed as SearchProblem['allowed'],
+      allowed: keeps,
     })
     return wearer.plans
   }

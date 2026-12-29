@@ -54,7 +54,7 @@ export interface TeamFormulas {
   whole: () => WholeFormula
 }
 
-interface WholeFormula {
+export interface WholeFormula {
   /**
    * (the same one for every set of weapons the rotation is played the same with, where the weapons
    * are variables too: `held`)
@@ -153,6 +153,7 @@ export function createTeamFormulas({
   const outputs = [...nodes.terms.map((t) => t.node), ...requirements]
   let compute: ReturnType<typeof precompute<1>> | undefined
   let whole: OptNode[] | undefined
+  let graph: KqmFormulaIR | undefined
   /** By member: the formulas with its variables as the solver reads them, and where the others' are */
   const own = new Map<
     CharacterKey,
@@ -212,7 +213,7 @@ export function createTeamFormulas({
       )
     },
     whole: () => ({
-      graph: kqmFormulaIR(wholeOf()),
+      graph: (graph ??= kqmFormulaIR(wholeOf())),
       requirements: nodes.constraints,
       held: new Set(),
       scale: 1,

@@ -131,6 +131,8 @@ export interface SimulationResult {
     fallback?: true
     /** A Skill used again while a Burst waited for Energy (`SimulationRequest.energySkills`) */
     energySkill?: true
+    /** A dash nobody wrote: Archaic Petra's wearer picks up a Crystallize shard before it leaves */
+    shardDash?: true
     /** A written wait: what the member is still doing in it (its kit's `waitDuring`) */
     during?: string
     /** A written interval outside Mizuki’s Dreamdrifter cloud range. */

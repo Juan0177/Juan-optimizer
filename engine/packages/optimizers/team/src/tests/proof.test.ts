@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { fastSearch } from '../fastSearch'
 import { provenBest } from '../proof'
 import type { SearchProblem } from '../searchProblem'
-import { meetsSetRules } from '../setRules'
+import { setRuleOf } from '../setRules'
 import type { Art } from './searchProblems'
 import {
   atk,
@@ -25,7 +25,7 @@ import {
 const none = Number.NEGATIVE_INFINITY
 /** Any build that meets the requirements, far from the best */
 const anyOf = (problem: SearchProblem) => {
-  const { constraints, allowed } = problem
+  const { constraints, rules } = problem
   const plain = { ...problem, objective: prod(damage, 1e-9) }
   const [flower, plume, sands, goblet, circlet] = [
     'flower',
@@ -40,7 +40,7 @@ const anyOf = (problem: SearchProblem) => {
         for (const d of goblet)
           for (const e of circlet) {
             const arts = [a, b, c, d, e]
-            if (!bestOf({ ...plain, arts, constraints, allowed }).met) continue
+            if (!bestOf({ ...plain, arts, constraints, rules }).met) continue
             return {
               arts,
               value: bestOf({ ...problem, arts }).best,
@@ -147,10 +147,10 @@ describe('proof', () => {
         sets.filter((s) => s !== noblesse).map((s) => [s, [2, 4]])
       ),
       [noblesse]: [2],
-    } as Parameters<typeof meetsSetRules>[1]
+    } as Parameters<typeof setRuleOf>[1]
     for (const seed of [3, 4, 8]) {
       const problem = problemOf(inventory(seed), [], {
-        allowed: (build) => meetsSetRules(build, exclusion),
+        rules: (setKeys) => setRuleOf(setKeys, exclusion),
       })
       const { best, met } = bestOf(problem)
       expect(met).toBeGreaterThan(0)

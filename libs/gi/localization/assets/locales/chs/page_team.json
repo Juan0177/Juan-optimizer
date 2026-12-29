@@ -60,6 +60,8 @@
     "addFirstChar": "在首位角色之后",
     "exportAllBuilds": "包含所有已保存的配装",
     "exportAllBuildsOff": "仅各成员使用的配装",
+    "exportKqmBuilds": "仅此处显示的KQM配装",
+    "exportKqmAllBuilds": "KQM配装，以及这些角色的所有配装",
     "exportAllBuildsOn": "这些角色的所有配装",
     "exportGcsim": "gcsim配置…"
   },
@@ -2081,6 +2083,7 @@
       "swap": "切人",
       "skillCasual": "休闲",
       "energySkill": "爆发等待能量时，再次使用战技",
+      "shardDash": "冲刺拾取结晶晶片",
       "framesShort": "帧",
       "opener": "仅首轮循环（起手）",
       "openerIn": "计入",
@@ -3180,6 +3183,7 @@
         "notes": "忽略 · 执行第一个",
         "otherwise": "仅在就绪时施放，否则执行“/”后的替代动作（其中的爆发同样仅在就绪时施放；充能计算默认每2轮爆发一次）",
         "pickup": "水元素旅行者：冲刺时拾取2枚源水之滴（最多4枚；单写D不拾取）",
+        "shard": "现在拾取一枚结晶晶片（任意元素，或指定元素），等同于gcsim的pick_up_crystallize。轴中写有PU时，只在写明的位置拾取。没有PU时，冲刺会拾取晶片，装备悠古的磐岩的角色会在离场前冲刺拾取一枚。",
         "plungeTeam": "{{names}}：高空或低空下落（单写P为通常高度）；HP[collision]加上下落途中的碰撞命中（HP[collision=0.5]为半数）",
         "plunges": "下落攻击：P为通常高度，HP为高空，LP为低空；[collision]加上下落途中的命中（[collision=0.5]：半数）。高度与碰撞命中适用于魈、胡桃、迪卢克和芙宁娜；其他角色使用通常的下落攻击",
         "ready": "仅在就绪时施放：冷却中或能量不足（按时间轴计算能量）时跳过而不等待（充能计算：Q?默认每2轮爆发一次；可在其爆发标签上自行设置）",
@@ -3444,6 +3448,7 @@
     "needsTarget": "gcsim需要敌人（target行）才能运行：请粘贴到已有敌人的配置中。",
     "noRotation": "未编写循环",
     "onDirectStats": "此处使用直接属性：没有可导出的装备",
+    "noKqmBuilds": "尚无KQM配装，因此各成员采用其使用中的配装。请先运行KQM理论分析，再导出其配装。",
     "open": "打开gcsim",
     "res": "{{res}}%抗性",
     "resMixed": "抗性不一",
@@ -3453,7 +3458,10 @@
     "settings": "敌人与设置",
     "startsEmpty": "从0能量开始",
     "swap": "切人{{frames}}帧",
-    "title": "导出到gcsim"
+    "title": "导出到gcsim",
+    "infoKqm": "选择KQM时，则使用KQM的配装、循环和敌人。",
+    "source": "导出内容",
+    "rotationFromKqm": "采用KQM的循环：全队优化尚未编写"
   },
   "levels": {
     "imported": "已导入",

@@ -1,6 +1,5 @@
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
-import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
-import type { SearchProblem } from './searchProblem'
+import type { SetRule } from './setRules'
 
 export const SLOTS = allArtifactSlotKeys.length
 export const allSlots = Array.from({ length: SLOTS }, (_, s) => s)
@@ -12,6 +11,15 @@ export interface SetPlan {
   b: number
 }
 export const NO_SETS: SetPlan = { a: -1, n: 0, b: -1 }
+/** The plan of 4 pieces of one set, or 2 of each of two (none: `setKeys` lacks one) */
+export const planWith = (
+  sets: readonly string[],
+  setKeys: readonly string[]
+): SetPlan | undefined => {
+  const [a, b = -1] = sets.map((key) => setKeys.indexOf(key))
+  if (a < 0 || (sets.length > 1 && b < 0)) return undefined
+  return { a, n: sets.length > 1 ? 2 : 4, b }
+}
 
 /** The slots that hold a plan's sets; the others are free */
 export interface Layout {
@@ -49,40 +57,36 @@ const FOUR = allSlots.map((free) => layout(allSlots.filter((s) => s !== free)))
 export const layoutsOf = ({ a, n, b }: SetPlan): readonly Layout[] =>
   n === 4 ? FOUR : a < 0 ? FREE : b < 0 ? TWO : TWO_TWO
 
+const worn = new Int32Array(SLOTS)
 /**
- * Whether the set rules allow some build of a plan, `more` pieces of its sets on top and the rest
- * each of another set (2 more of one: a build of the plan with 4)
+ * Whether the set rules allow a build of a plan in which each other piece is of a set of its own,
+ * but for one more of `extra` (2 more of one: a build of the plan with 4)
  */
 const fits = (
   { a, n, b }: SetPlan,
-  more: number,
-  setKeys: readonly string[],
-  allowed: NonNullable<SearchProblem['allowed']>
+  setCount: number,
+  allowed: SetRule,
+  extra = -1
 ) => {
-  const needed = [...Array<number>(n).fill(a), ...(b < 0 ? [] : [b, b])].map(
-    (i) => setKeys[i]
-  )
-  const others = setKeys
-    .filter((_, i) => i !== a && i !== b)
-    .slice(0, SLOTS - needed.length - more)
-  if (needed.length + more + others.length < SLOTS) return false
-  return [...(more ? new Set(needed) : [''])].some((extra) =>
-    allowed(
-      [...needed, ...Array<string>(more).fill(extra), ...others].map(
-        (setKey) => ({ setKey }) as ICachedArtifact
-      )
-    )
-  )
+  let count = n
+  worn.fill(a, 0, n)
+  if (b >= 0) worn[count++] = worn[count++] = b
+  if (extra >= 0) worn[count++] = extra
+  for (let set = 0; set < setCount && count < SLOTS; set++)
+    if (set !== a && set !== b) worn[count++] = set
+  return count === SLOTS && allowed(worn)
 }
-/** Whether the set rules leave a plan no build */
+/** Whether the set rules leave a plan no build, in a pool of so many sets */
 export const ruledOut = (
   plan: SetPlan,
-  setKeys: readonly string[],
-  allowed: SearchProblem['allowed']
+  setCount: number,
+  allowed: SetRule | undefined
 ) =>
   !!allowed &&
-  !fits(plan, 0, setKeys, allowed) &&
-  !(plan.n && fits(plan, 1, setKeys, allowed))
+  !fits(plan, setCount, allowed) &&
+  ![plan.a, plan.b].some(
+    (set) => set >= 0 && fits(plan, setCount, allowed, set)
+  )
 
 /** The set plans worth a look, in a pool of `setKeys` */
 export function setPlans({
@@ -99,7 +103,7 @@ export function setPlans({
   counts: (set: number) => boolean
   /** The formulas with a plan's bonuses, at some usual stats */
   valuesOf: (plan: SetPlan) => ArrayLike<number>
-  allowed: SearchProblem['allowed']
+  allowed: SetRule | undefined
 }): SetPlan[] {
   const none = valuesOf(NO_SETS)
   const changes = (n: 2 | 4) =>
@@ -136,8 +140,8 @@ export function setPlans({
   ].filter((plan) => {
     const same = plainer(plan)
     return (
-      !(same && (!allowed || fits(same, 0, setKeys, allowed))) &&
-      !ruledOut(plan, setKeys, allowed)
+      !(same && (!allowed || fits(same, setKeys.length, allowed))) &&
+      !ruledOut(plan, setKeys.length, allowed)
     )
   })
 }

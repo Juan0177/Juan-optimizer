@@ -3,7 +3,6 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import {
   allRotationEdits,
-  fieldHits,
   keepsPlayable,
   rotationVocabulary,
 } from '../rotationEdits'
@@ -26,7 +25,7 @@ describe('compound changes in one step', () => {
     expect(tunedWaits(['hE', 'D', 'W45f'])).toContainEqual(['hE', 'D', 'W57f'])
     expect(tunedWaits(['E', 'W0.1'])).not.toContainEqual(['E', 'W-0.1'])
   })
-  it('the main DPS’s combo swapped for another about as long, and its template’s turn', () => {
+  it('the main DPS’s turn as its template plays it, its Burst kept', () => {
     const members = names(['HuTao', 'Xingqiu'])
     const steps = rotationWords('Xingqiu E Q -> HuTao E 4[N2 CA] Q', members)
     const vocabulary = rotationVocabulary(steps)
@@ -37,13 +36,9 @@ describe('compound changes in one step', () => {
       kinds: allRotationEdits,
       plunges: false,
     }).map(wordsRotationText)
-    // (4[N2 CA] takes about 6 s, N3 CA D 2.2 s)
-    expect(edits).toContain('Xingqiu E Q -> HuTao E 3[N3 CA D] Q')
-    expect(fieldHits(['4[N2 CA]'])).toBe(12)
-    // (her turn as her own template plays it, her Burst kept)
     expect(edits).toContain('Xingqiu E Q -> HuTao E 8[N2 CA J] N2 CA J Q')
   })
-  it('with a plunger’s buff, jump-plunges for the main DPS as one', () => {
+  it('with a plunger’s buff, a first jump-plunge for the main DPS as one', () => {
     const members = names(['Xiao', 'Xianyun'])
     const steps = rotationWords('Xianyun E Q -> Xiao E Q 6[N1 CA]', members)
     const vocabulary = rotationVocabulary(steps)
@@ -55,7 +50,7 @@ describe('compound changes in one step', () => {
       kinds: allRotationEdits,
       plunges: true,
     }).map(wordsRotationText)
-    expect(edits).toContain('Xianyun E Q -> Xiao E Q 4[J HP]')
+    expect(edits).toContain('Xianyun E Q -> Xiao E Q 6[N1 CA] J HP')
   })
   it('a Charged Attack and its dash as one cancelled Charged Attack', () => {
     const members = names(['Arlecchino', 'Bennett'])

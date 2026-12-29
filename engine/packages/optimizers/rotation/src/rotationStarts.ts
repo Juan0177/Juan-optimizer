@@ -45,16 +45,21 @@ export interface RotationParts {
   members: readonly RotationMember[]
   /** Each support's visits, the usual one first */
   visits: ReadonlyMap<CharacterKey, readonly RotationWordStep[]>
-  /** The main DPS's turns as its templates write them, and of plunges in a team for those */
+  /**
+   * The main DPS's turns as its templates write them, of plunges in a team for those, and of a held
+   * Skill whenever it is ready
+   */
   turns: readonly RotationWordStep[]
   /** Its turns with its Skill whenever that is ready again, each ended in several ways */
   skilled: readonly (readonly RotationWordStep[])[]
   /** What else its turn may start with, the usual one first… */
   leads: readonly RotationWordStep[]
-  /** …and go on with: its kit's combos, each for about as long */
+  /** …and go on with: its kit's combos, each for about as long… */
   combos: readonly RotationWordStep[]
   /** …or, after its Skill, with a wait: a Skill that attacks by itself (`attacksWaiting`) */
   stays: readonly RotationWordStep[]
+  /** What may take a combo's place too: one after a Charged Attack, or with plunges in it */
+  mixed: readonly RotationWordStep[]
 }
 
 /** Every support's visits, whatever its templates have */
@@ -66,6 +71,10 @@ const HELD_LEAD = 'hE Q'
 /** A melee main DPS's combo in a team with a plunger's buff, as Xiao's template writes it */
 const jumpPlunge = (characterKey: CharacterKey) =>
   `J ${plungesOf(characterKey).at(-1)}`
+/** A held Skill is tried again after each of so many hits… */
+const TRIED_AFTER = [1, 2]
+/** …about this much of the time ready: a team may fill it sooner than its member does alone */
+const TRIES_READY = 0.4
 /** A turn that waits in its Skill does for this much of the time a turn has left */
 const STAYS = [1, 0.75, 0.5]
 /** The most times a combo is repeated */
@@ -155,6 +164,29 @@ function combos(characterKey: CharacterKey, plunges: boolean): string[] {
   ]
 }
 
+/**
+ * Combos with an attack of another kind (`repeated`: a combo for as long as a turn has left): one
+ * Charged Attack before strings alone, as some kits need it once a turn, and a plunge after each
+ * where plunges are worth it
+ */
+function mixedCombos(
+  characterKey: CharacterKey,
+  plunges: boolean,
+  repeated: (combo: string) => string
+): string[] {
+  const length = normalStringLength(characterKey)
+  const kit = kitModels[characterKey]
+  const charge = !kit || chargeFollows(kit) === 'nothing' ? 'CA' : 'N1 CA'
+  const strings = (...hits: number[]) =>
+    [...new Set(hits)].filter((n) => n <= length)
+  return [
+    ...strings(3, 4, length).map((n) => `${charge} ${repeated(`N${n} D`)}`),
+    ...(plunges ? strings(1, 2, 3) : []).map((n) =>
+      repeated(`N${n} CA ${jumpPlunge(characterKey)}`)
+    ),
+  ]
+}
+
 /** What a team may play on the field, member by member, with `main` as its main DPS */
 export function rotationParts(
   members: readonly RotationMember[],
@@ -219,6 +251,12 @@ export function rotationParts(
     const times = Math.round(left / roughSeconds(combo.split(' ')))
     return times > 1 ? `${Math.min(MOST_REPEATS, times)}[${combo}]` : combo
   }
+  const heldAgain = (lead: string, hits: number) => {
+    const each =
+      roughSeconds([`N${hits}`]) + TRIES_READY * roughSeconds(['hE'])
+    const times = Math.min(MOST_REPEATS, Math.round(left / each))
+    return visit(main, `${lead} ${times}[N${hits} hE?]`)
+  }
   return {
     main,
     members,
@@ -227,6 +265,13 @@ export function rotationParts(
       ...written.flatMap((s) => visit(main, s.words)),
       ...(plunges
         ? visit(main, `${usual[0]} ${repeated(jumpPlunge(main))}`)
+        : []),
+      ...(holdsSkill(main)
+        ? usual
+            .filter((lead) => lead.split(' ').some(isSkill))
+            .flatMap((lead) =>
+              TRIED_AFTER.flatMap((hits) => heldAgain(lead, hits))
+            )
         : []),
     ]),
     skilled: skilled
@@ -245,6 +290,11 @@ export function rotationParts(
           )
         )
       : [],
+    mixed: once(
+      mixedCombos(main, plunges, repeated).flatMap((combo) =>
+        visit(main, combo)
+      )
+    ),
   }
 }
 
@@ -285,7 +335,9 @@ export function oneVisitEach(steps: RotationWordStep[]): RotationWordStep[] {
 export function looped(steps: readonly RotationWordStep[]): RotationWordStep[] {
   const played = joined(steps)
   const [{ characterKey, name }] = played
-  return [...played, { characterKey, name, words: [] }]
+  // (one that begins with a group has its bracket in its name: "{Sucrose E | Sucrose N1}")
+  const back = name.replace(/^\{+/, '')
+  return [...played, { characterKey, name: back, words: [] }]
 }
 
 /**
@@ -363,14 +415,16 @@ function asTeamPlays(
  * The rotations a search starts from for a team with nothing written: its main DPS's templates as
  * this team plays them, and its turns after the supports' usual visits: the templates', those with
  * its Skill whenever it is ready, and each lead with each combo. One that may end in several ways
- * is one start with all of them, the usual one first.
+ * is one start with all of them, the usual one first. `setup`: what the supports play before those
+ * turns, instead of their usual visits
  */
 export function startRotations(
   parts: RotationParts,
-  templates: readonly RotationTemplate[] = rotationTemplates
+  templates: readonly RotationTemplate[] = rotationTemplates,
+  setup?: readonly RotationWordStep[]
 ): RotationWordStep[][][] {
   const { main, visits, turns, skilled, leads } = parts
-  const supports = [...visits.values()].map(([usual]) => usual)
+  const supports = setup ?? [...visits.values()].map(([usual]) => usual)
   const played = leads.flatMap((lead) =>
     combosAfter(lead.words, parts).map((combo) => ({
       ...combo,

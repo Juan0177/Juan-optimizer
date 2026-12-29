@@ -159,6 +159,7 @@ import {
   kqmRotationEnergyInBackground,
   teamCalculator,
 } from './kqmEnergy'
+import { kqmMemberLevels } from './kqmShownBuilds'
 import { LiveTotal } from './LiveTotal'
 import { type Live, useLive, useNewLive, useWhenCalm } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
@@ -3354,10 +3355,10 @@ function KqmResultsView({
               saveAs={{
                 teamId,
                 teamCharId: m.teamCharId,
-                constellation:
-                  view.constellations[m.characterKey] ??
-                  kqmMemberConstellation(m.characterKey, runSettings.kqm),
-                talent: kqmTalentLevel(runSettings.kqm),
+                ...kqmMemberLevels(m.characterKey, {
+                  result: view,
+                  kqm: runSettings.kqm,
+                }),
               }}
             />
           ) : null

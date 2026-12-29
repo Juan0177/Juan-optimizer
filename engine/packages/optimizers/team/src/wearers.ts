@@ -1,4 +1,3 @@
-import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import type { SetPlan } from './setPlans'
 import { allSlots, SLOTS } from './setPlans'
 import { setRuleOf } from './setRules'
@@ -74,10 +73,6 @@ export function createWearers({ keepsRules, own, pieces }: WholeTeam) {
       average,
       /** What each row counts for (`createPieceRanks`) */
       weights: new Float64Array(rows.length),
-      allowed: ruled
-        ? (arts: readonly Pick<ICachedArtifact, 'setKey'>[]) =>
-            keepsRules(m, arts)
-        : undefined,
       keeps: setRuleOf(setKeys, rules),
       /** With set rules: the most pieces of each set they allow */
       caps: ruled

@@ -143,13 +143,16 @@ export async function likelyPool(
 
   // what each set's 2- or 4-piece bonus is worth, on the best build's stats without any set
   const statsOnly = ev.rest(best, -1)
-  const setKeys = new Set(problem.arts.map((a) => a.setKey as string))
+  const setKeys = [...new Set<string>(problem.arts.map((a) => a.setKey))]
+  const setOf = (art: ICachedArtifact | undefined) =>
+    art ? setKeys.indexOf(art.setKey) : -1
+  const allowed = problem.rules?.(setKeys)
   for (const [k, key] of ev.columns.entries())
-    if (setKeys.has(key)) statsOnly[k] = 0
+    if (setKeys.includes(key)) statsOnly[k] = 0
   // (a bonus is worth it for the damage it adds, or for what it gives a requirement: a 2-piece
   // Energy Recharge set adds no damage, but frees the rolls the requirement takes)
   const [base, ...baseReached] = ev.outs(statsOnly, ev.statsOf({}))
-  const worthSets = [...setKeys].filter(
+  const worthSets = setKeys.filter(
     (setKey) =>
       ev.columnOf(setKey) >= 0 &&
       [2, 4].some((n) => {
@@ -206,12 +209,8 @@ export async function likelyPool(
         if (
           (!feasible || own[0] > asIs.get(feasible)!) &&
           problem.constraints.every(({ min }, j) => own[j + 1] >= min) &&
-          (!problem.allowed ||
-            problem.allowed(
-              build
-                .filter((a, i): a is ICachedArtifact => i !== s && !!a)
-                .concat(art)
-            ))
+          (!allowed ||
+            allowed(build.map((worn, i) => setOf(i === s ? art : worn))))
         )
           feasible = art
         const ownColumn = ev.columnOf(art.setKey)

@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
+import {
+  type TeamOptResult,
+  teamOptResultGear,
+} from '@genshin-optimizer/engine/optimizers/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import {
   ArtCharDatabase,
@@ -286,6 +289,47 @@ it('retains a result with a deleted piece through reload and flags it', () => {
   const restored = openRun(new ArtCharDatabase(1, storage), teamId)
   expect(restored.current.state.type).toBe('done')
   expect(restored.current.gearChanged).toBe(true)
+})
+
+it('takes a result piece that is in another slot now as gone', () => {
+  const { db, storage, live, incoming, gear, teamId, snapshot } = setup()
+  const sands = db.arts.new({
+    setKey: 'Instructor',
+    slotKey: 'sands',
+    mainStatKey: 'atk_',
+    location: '',
+    level: 4,
+    rarity: 4,
+    lock: false,
+    substats: [{ key: 'hp', value: 200 }],
+  })
+  const found = {
+    ...gear,
+    builds: { ...gear.builds, Fischl: { flower: incoming, sands } },
+  }
+  const pieces = () =>
+    teamOptResultGear(db, teamId, found).arts.Fischl?.map(({ id }) => id)
+  const saved = {
+    ...db.teamOptResults.getRun(teamId)!,
+    result: found,
+    gearKey: snapshot(found),
+  }
+  expect(pieces()).toEqual([incoming, sands])
+  act(() => {
+    db.arts.set(incoming, { slotKey: 'sands', mainStatKey: 'atk_' })
+  })
+  expect(live.current.gearChanged).toBe(true)
+  expect(pieces()).toEqual([sands])
+
+  // (a run saved with its gear stays, flagged; an older one goes, as with a deleted piece)
+  const reopen = (gearKey?: string) => {
+    db.teamOptResults.setRun(teamId, { ...saved, gearKey })
+    return openRun(new ArtCharDatabase(1, storage), teamId).current
+  }
+  const restored = reopen(saved.gearKey)
+  expect(restored.state.type).toBe('done')
+  expect(restored.gearChanged).toBe(true)
+  expect(reopen().state.type).toBe('idle')
 })
 
 it('flags result pieces moved outside the team and clears on return', () => {

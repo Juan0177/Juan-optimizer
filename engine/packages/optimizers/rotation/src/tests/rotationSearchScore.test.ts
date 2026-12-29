@@ -1,4 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { objKeyMap } from '@genshin-optimizer/common/util'
 import {
   defaultEnergyCalculator,
   updateEnergyCalcMember,
@@ -135,7 +136,7 @@ describe('a rotation search’s player', () => {
       })
     }
     const pieces = (setKey: ArtifactSetKey, location: '' | 'Shenhe') =>
-      allArtifactSlotKeys.map((slotKey) =>
+      objKeyMap(allArtifactSlotKeys, (slotKey) =>
         database.arts.new({
           setKey,
           slotKey,
@@ -182,7 +183,7 @@ describe('a rotation search’s player', () => {
       builds: {
         [ayaka]: pieces('BlizzardStrayer', ''),
         [shenhe]: pieces('NoblesseOblige', 'Shenhe'),
-      } as never,
+      },
       weapons: { [ayaka]: mistsplitter.id },
     })
     expect(overrides.arts[ayaka]).toHaveLength(5)
@@ -450,24 +451,38 @@ describe('a rotation search’s player', () => {
     // Both have non-ER weapons, so artifact ER (51.8 + 15) is excluded from floor -> floor = 100
     expect(prices[ayaka]?.roll).toBeGreaterThan(0)
     expect(prices[ayaka]?.floor).toBeCloseTo(100, 1)
-    expect(prices[ayaka]?.saveScale).toBeLessThan(1)
     expect(prices[shenhe]?.roll).toBeGreaterThan(0)
-    // (the most its pieces can add, 15 and 51.8, and its ER Sands, freed below 166.8 − 51.8)
+    // (the most its pieces can add, 15 and 51.8)
     expect(prices[ayaka]?.cap).toBeCloseTo(166.8, 1)
-    expect(prices[ayaka]?.sandsFree).toBeCloseTo(115, 1)
-    const cost = erCostOf(prices)
-    const baseScore = { dps: 0, time: 20, er: { [ayaka]: 140 }, warnings: [] }
-    const low = cost(
-      { dps: 0, time: 20, er: { [ayaka]: 120 }, warnings: [] },
-      baseScore
+    const changes = (of: typeof prices) => {
+      const at = (need: number) => ({
+        dps: 0,
+        time: 20,
+        er: { [ayaka]: need },
+        warnings: [],
+      })
+      const cost = (need: number) => erCostOf(of)(at(need), at(140))
+      return { less: cost(140) - cost(120), more: cost(160) - cost(140) }
+    }
+    // Its artifacts tell what a need costs: 20% less frees as much as 20% more takes
+    const { less, more } = changes(prices)
+    expect(more).toBeGreaterThan(0)
+    expect(less).toBeCloseTo(more)
+
+    // (with weapons optimized they don't: a lower need counts for less, more of it once it frees
+    // the ER Sands, below 166.8 − 51.8)
+    const weaponsToo = await teamErPrices(
+      database,
+      teamId,
+      'F',
+      { ...teamOpt, optimizeWeapons: true },
+      { builds: builds as never, weapons: weapons as never }
     )
-    const high = cost(
-      { dps: 0, time: 20, er: { [ayaka]: 160 }, warnings: [] },
-      baseScore
-    )
-    const baseCost = cost(baseScore, baseScore)
-    // Raising ER by +20% costs more than lowering ER by -20% credits (asymmetric inventory pricing)
-    expect(high - baseCost).toBeGreaterThan((baseCost - low) * 2)
+    expect(weaponsToo[ayaka]?.steps).toBeUndefined()
+    expect(weaponsToo[ayaka]?.saveScale).toBeLessThan(1)
+    expect(weaponsToo[ayaka]?.sandsFree).toBeCloseTo(115, 1)
+    const rolls = changes(weaponsToo)
+    expect(rolls.more).toBeGreaterThan(rolls.less * 2)
 
     // (kept members are not re-optimized: their needs cost nothing, and can't pass what they have)
     const keptPrices = await teamErPrices(
@@ -496,8 +511,54 @@ describe('a rotation search’s player', () => {
     )
     expect(pauses).toBe(1)
     const pausedPrices = await paused
-    // (team data, its stats, the inventory's reach, then one per member)
-    expect(pauses).toBe(5)
+    // (team data, its stats, the inventory's reach, then two per member)
+    expect(pauses).toBe(7)
     expect(pausedPrices).toEqual(prices)
+
+    // (a flower of another set with more of it: what the team deals less with that, but for what
+    // the builds found for a rotation make up elsewhere)
+    const other = database.arts.new({
+      setKey: 'NoblesseOblige',
+      slotKey: 'flower',
+      level: 20,
+      rarity: 5,
+      mainStatKey: 'hp',
+      location: '',
+      lock: false,
+      substats: [
+        { key: 'enerRech_', value: 35 },
+        { key: 'hp_', value: 5 },
+        { key: 'def', value: 20 },
+        { key: 'def_', value: 7 },
+      ],
+    })
+    const dealt = (flower: string) =>
+      evaluateTeamRotation(database, teamId, 'F', {
+        arts: Object.fromEntries(
+          Object.entries(builds).map(([key, build]) => [
+            key,
+            Object.values(key === ayaka ? { ...build, flower } : build).map(
+              (id) => database.arts.get(id)!
+            ),
+          ])
+        ),
+        weapons: Object.fromEntries(
+          Object.entries(weapons).map(([key, id]) => [
+            key,
+            database.weapons.get(id)!,
+          ])
+        ),
+        attacks: teamOpt.attacks,
+      })!.total
+    const { steps } = (
+      await teamErPrices(database, teamId, 'F', teamOpt, {
+        builds: builds as never,
+        weapons: weapons as never,
+      })
+    )[ayaka]!
+    expect(steps!.map(({ er }) => Math.round(er))).toEqual([167, 187])
+    expect(steps![0].cost).toBe(0)
+    const had = dealt(builds[ayaka]['flower'])
+    expect(steps![1].cost).toBeCloseTo((0.96 * had - dealt(other)) / 20, 3)
   })
 })

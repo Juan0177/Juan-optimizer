@@ -32,6 +32,15 @@ export interface Line {
   turn: number
 }
 
+/** A line nothing was played for yet */
+export const newLine = (): Line => ({
+  found: [],
+  plans: new Map(),
+  looked: new Map(),
+  plays: 0,
+  turn: 0,
+})
+
 export interface PlayedRotation {
   text: string
   steps: readonly RotationWordStep[]
@@ -47,6 +56,8 @@ export interface PlayedRotation {
 
 export interface Node extends PlayedRotation {
   plan: string
+  /** `ClimbRules.shapes` */
+  shape: number
   line: Line
   from?: Node
   /** The change of `from` it is */

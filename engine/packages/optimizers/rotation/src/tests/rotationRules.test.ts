@@ -270,6 +270,33 @@ describe('the rotations a team’s kits give', () => {
         expect(fieldHits(memberWords(steps, main))).toBeGreaterThan(0)
   })
 
+  it('have the supports play as before the main DPS’s turn in the rotation written', () => {
+    const text =
+      'Zhongli hE -> HuTao E 8[N1 CA] Q -> Xingqiu E Q -> Bennett E -> Zhongli'
+    const base = { dps: 100, time: 20, er: {}, warnings: [] }
+    const job = {
+      members,
+      main: 'HuTao' as const,
+      starts: [text],
+      fromKits: true,
+      base,
+    }
+    const setups = (more: object) =>
+      new Set(
+        searchRules({ ...job, ...more })
+          .starts.slice(1)
+          .flatMap(([steps]) => {
+            const setup = steps
+              .filter((s) => s.characterKey !== 'HuTao' && s.words.length)
+              .map((s) => `${s.name} ${s.words.join(' ')}`)
+            return setup.join(' -> ')
+          })
+      )
+    const own = 'Xingqiu E Q -> Bennett E -> Zhongli hE'
+    expect(setups({})).not.toContain(own)
+    expect(setups({ written: { text, score: base } })).toContain(own)
+  })
+
   it('with fewer Bursts for members short of Energy: when ready, then none', () => {
     const fewer = (text: string, short: readonly CharacterKey[]) => {
       const steps = withFewerBursts(rotationWords(text, members), short)

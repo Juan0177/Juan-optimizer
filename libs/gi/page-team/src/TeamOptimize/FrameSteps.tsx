@@ -277,12 +277,14 @@ export function FrameSteps({
     const edited = idx !== undefined && idx in overrides
     const title = a.energySkill
       ? t('teamOpt.frames.extraSkill', 'Skill for Energy')
-      : ((variant?.label && simText(variant.label)) ??
-        (action
-          ? actionName(t, action)
-          : a.text === 'Entry'
-            ? t('teamOpt.timing.entry', 'Entry (automatic)')
-            : a.text))
+      : a.shardDash
+        ? t('teamOpt.timing.shardDash', 'Dash to a Crystallize shard')
+        : ((variant?.label && simText(variant.label)) ??
+          (action
+            ? actionName(t, action)
+            : a.text === 'Entry'
+              ? t('teamOpt.timing.entry', 'Entry (automatic)')
+              : a.text))
     const def = a.defaultFrames ?? a.frames
     const input = (large = false) =>
       idx !== undefined && action ? (

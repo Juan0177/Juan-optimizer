@@ -268,11 +268,12 @@ describe("a saved result's session", () => {
       expect.arrayContaining(['Faruzan', 'Anastasya'])
     )
     expect(row.after.total / picked.after.total).toBeGreaterThan(0.998)
-    const setsIn = (build: Record<string, string | undefined>) =>
-      Object.values(build)
-        .map((id) => database.arts.get(id)!.setKey)
-        .sort()
+    const setsIn = (build: Record<string, string | undefined>) => {
+      const worn = Object.values(build).map((id) => database.arts.get(id)!)
+      return SETS.map((set) => worn.filter((a) => a.setKey === set).length)
+        .map((count) => (count >= 4 ? 4 : count >= 2 ? 2 : 0))
         .join()
+    }
     for (const { builds, weapons, changed } of rows) {
       for (const ck of optimized)
         if (!changed.includes(ck)) {
@@ -282,6 +283,36 @@ describe("a saved result's session", () => {
       const pieces = Object.values(builds).flatMap((b) => Object.values(b!))
       expect(new Set(pieces).size).toBe(pieces.length)
       expect(new Set(Object.values(weapons)).size).toBe(optimized.length)
+    }
+    // (the best ones are as good as the same weapons and sets picked by hand, whoever is first)
+    const best = Math.max(...rows.map(({ after }) => after.total))
+    for (const { builds, weapons, changed, after } of rows) {
+      if (after.total < best * 0.99) continue
+      for (const order of [changed, [...changed].reverse()]) {
+        const byHand = await session.pick(
+          Object.fromEntries(
+            order.map((ck) => {
+              const counts = setsIn(builds[ck]!).split(',')
+              const set = SETS[counts.indexOf('4')]
+              const pair = SETS.filter((_, i) => counts[i] === '2')
+              return [
+                ck,
+                {
+                  weaponId: weapons[ck],
+                  ...(set
+                    ? { set }
+                    : pair.length === 2 && {
+                        setPair: pair as [ArtifactSetKey, ArtifactSetKey],
+                      }),
+                },
+              ]
+            })
+          ),
+          order.at(-1)!
+        )
+        if (byHand)
+          expect(after.total / byHand.after.total).toBeGreaterThan(0.9995)
+      }
     }
   })
 

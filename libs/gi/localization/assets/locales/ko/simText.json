@@ -531,6 +531,7 @@
   "Waited {{0}} s for {{1}}'s {{2}} (no third dash in a row).": "{{1}}의 {{2}}을(를) {{0}}초 기다렸습니다(3연속 대시 불가).",
   "Waited {{0}} s for {{1}}'s {{2}}.": "{{1}}의 {{2}}을(를) {{0}}초 기다렸습니다.",
   "{{0}} used E again while {{1}} waited for Energy.": "{{1}}이(가) 에너지를 기다리는 동안 {{0}}이(가) E를 다시 사용했습니다.",
+  "{{0}} dashes to a Crystallize shard before leaving the field.": "{{0}}: 필드를 떠나기 전에 대시로 결정 조각을 획득합니다.",
   "{{0}}: high and low plunges and the collision hit are not modelled for this character; \"{{1}}\" played as the kit's usual plunge.": "{{0}}: 이 캐릭터는 고공·저공 낙하 공격과 낙하 중 타격이 구현되지 않았습니다. \"{{1}}\"은(는) 키트의 기본 낙하 공격으로 실행합니다.",
   "Traveler: story quest bonuses and all elemental resonances are assumed unlocked.": "여행자: 스토리 퀘스트 보너스와 모든 원소 공명이 해금된 것으로 가정합니다.",
   "{{0}}: no kit model yet (their actions were skipped)": "{{0}}: 아직 키트가 구현되지 않았습니다(행동 건너뜀)",

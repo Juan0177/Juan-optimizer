@@ -43,6 +43,7 @@
     "goDb2": "Database 2",
     "goDb3": "Database 3",
     "goDb4": "Database 4",
-    "notSaved": "Changes not saved yet: retrying"
+    "notSaved": "Changes not saved yet: retrying",
+    "blocked": "This browser blocks saved data for this site: everything is lost when you close the page. To keep it, allow cookies for this site in the browser’s settings."
   }
 }

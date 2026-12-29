@@ -55,7 +55,7 @@ export async function nextBuilds(
   count: number,
   isCancelled: () => boolean = () => false
 ): Promise<SeedBuild[]> {
-  const { objective, constraints, allowed, values } = problem
+  const { objective, constraints, values } = problem
   const own = new Map(from.map((art) => [art.slotKey, art]))
   if (count < 1 || own.size < allArtifactSlotKeys.length) return []
   const pace = pacer()
@@ -74,13 +74,18 @@ export async function nextBuilds(
   const width = columns.length
   const mins = constraints.map((c) => c.min)
 
+  const setKeys = [
+    ...new Set<string>([...problem.arts, ...from].map((art) => art.setKey)),
+  ]
+  const allowed = problem.rules?.(setKeys)
   const isSet = new Uint8Array(width)
-  for (const { setKey } of [...problem.arts, ...from]) {
+  for (const setKey of setKeys) {
     const k = columnOf(setKey)
     if (k >= 0) isSet[k] = 1
   }
 
   const pieces: ICachedArtifact[] = []
+  const sets: number[] = []
   const stats: Float64Array[] = []
   const inSlot = allArtifactSlotKeys.map((slotKey) => {
     const mine = own.get(slotKey)!
@@ -95,6 +100,7 @@ export async function nextBuilds(
         if (k >= 0) row[k] = given[key]
       }
       stats.push(row)
+      sets.push(setKeys.indexOf(art.setKey))
       return pieces.push(art) - 1
     })
   })
@@ -116,7 +122,7 @@ export async function nextBuilds(
     const key = next.join()
     if (seen.has(key)) return
     seen.add(key)
-    if (allowed && !allowed(next.map((i) => pieces[i]))) return
+    if (allowed && !allowed(next.map((i) => sets[i]))) return
     const place = list.findIndex((k) => k.value < value)
     list.splice(place < 0 ? list.length : place, 0, { build: next, value })
     list.length = Math.min(list.length, count)

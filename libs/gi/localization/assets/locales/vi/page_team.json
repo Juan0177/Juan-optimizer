@@ -60,6 +60,8 @@
     "addFirstChar": "Sau nhân vật đầu tiên",
     "exportAllBuilds": "Gồm mọi build đã lưu",
     "exportAllBuildsOff": "Chỉ build mà mỗi thành viên đang dùng",
+    "exportKqmBuilds": "Chỉ các build KQM hiển thị ở đây",
+    "exportKqmAllBuilds": "Các build KQM và tất cả build của các nhân vật này",
     "exportAllBuildsOn": "Tất cả build của các nhân vật này",
     "exportGcsim": "Config gcsim…"
   },
@@ -2081,6 +2083,7 @@
       "swap": "Đổi",
       "skillCasual": "Casual",
       "energySkill": "Dùng lại Kỹ Năng trong lúc Nộ chờ Năng Lượng",
+      "shardDash": "Lướt tới nhặt mảnh Kết Tinh",
       "framesShort": "f",
       "opener": "Chỉ rotation đầu (phần mở đầu)",
       "openerIn": "Được tính",
@@ -3180,6 +3183,7 @@
         "notes": "Bị bỏ qua · cái đầu tiên được chơi",
         "otherwise": "Chỉ dùng khi sẵn sàng, nếu không thì chơi phần thay thế sau \"/\" (Nộ ở đó cũng chỉ dùng khi sẵn sàng; máy tính HQ Nạp mặc định Nộ mỗi 2 rotation)",
         "pickup": "Nhà Lữ Hành Thủy: lướt để nhặt 2 Nguồn Nước Trong (tối đa 4; D thường không nhặt gì)",
+        "shard": "Nhặt một mảnh Kết Tinh ngay lúc này (bất kỳ, hoặc của nguyên tố đó), như pick_up_crystallize của gcsim. Có PU trong rotation thì chỉ nhặt mảnh ở chỗ đã ghi. Không có PU thì lướt sẽ nhặt một mảnh, và ai mặc Phiến Đá Lâu Đời sẽ lướt tới nhặt mảnh trước khi rời sân.",
         "plungeTeam": "{{names}}: đáp từ cao hoặc từ thấp (chỉ P: độ cao thường dùng); HP[collision] thêm đòn va chạm trên đường rơi (HP[collision=0.5] ở một nửa)",
         "plunges": "Tấn Công Khi Đáp: P ở độ cao thường dùng, HP đáp từ cao, LP đáp từ thấp; [collision] thêm đòn trên đường rơi ([collision=0.5]: ở một nửa số lần). Độ cao và đòn va chạm được mô phỏng cho Xiao, Hu Tao, Diluc và Furina; những người khác chơi cú đáp thường dùng",
         "ready": "Chỉ dùng khi sẵn sàng: bỏ qua thay vì chờ, khi đang CD hoặc (Năng Lượng theo thời gian) thiếu Năng Lượng (máy tính HQ Nạp: Q? mặc định mỗi 2 rotation; tự đặt ở chip Nộ của nó)",
@@ -3444,6 +3448,7 @@
     "needsTarget": "gcsim cần một kẻ địch (dòng target) để chạy: hãy dán vào config có sẵn kẻ địch.",
     "noRotation": "Chưa viết rotation",
     "onDirectStats": "Đang dùng Chỉ số trực tiếp ở đây: không có trang bị để xuất",
+    "noKqmBuilds": "Chưa có build KQM nên mỗi thành viên dùng build đang có. Hãy chạy Theorycraft KQM trước để xuất build của nó.",
     "open": "Mở gcsim",
     "res": "Kháng {{res}}%",
     "resMixed": "Kháng khác nhau",
@@ -3453,7 +3458,10 @@
     "settings": "Kẻ địch và thiết lập",
     "startsEmpty": "bắt đầu trống",
     "swap": "đổi {{frames}} f",
-    "title": "Xuất sang gcsim"
+    "title": "Xuất sang gcsim",
+    "infoKqm": "Khi chọn KQM, config dùng build, rotation và kẻ địch của KQM.",
+    "source": "Nội dung xuất",
+    "rotationFromKqm": "Của KQM: Tối ưu đội chưa có rotation"
   },
   "levels": {
     "imported": "Đã nhập",

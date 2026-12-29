@@ -91,6 +91,12 @@ void i18n.use(initReactI18next).init({
   },
 })
 
+/** (jsdom's files have no `text`) */
+const fileOf = (text: string) =>
+  Object.assign(new File([text], 'data.json', { type: 'application/json' }), {
+    text: async () => text,
+  })
+
 function renderUploadCard(initialDb?: ArtCharDatabase, onReplace = vi.fn()) {
   const db0 = initialDb ?? new ArtCharDatabase(1, new SandboxStorage())
   const dbs = [
@@ -186,10 +192,25 @@ describe('UploadCard', () => {
     )
   })
 
+  it('reads a chosen file without a FileReader, which an iPhone in Lockdown Mode lacks', async () => {
+    vi.stubGlobal('FileReader', undefined)
+    const { container } = renderUploadCard()
+    const json = JSON.stringify({ format: 'GOOD', version: 3, dbVersion: 999 })
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [fileOf(json)] },
+    })
+    await waitFor(() =>
+      expect(
+        screen.getByText('Database version 999 is not supported')
+      ).toBeTruthy()
+    )
+    vi.unstubAllGlobals()
+  })
+
   it('shows a parse error and Clear button for a 0-byte uploaded file', async () => {
     const { container } = renderUploadCard()
     const input = container.querySelector('input[type="file"]')!
-    const emptyFile = new File([''], 'empty.json', { type: 'application/json' })
+    const emptyFile = fileOf('')
     fireEvent.change(input, { target: { files: [emptyFile] } })
 
     await waitFor(() =>

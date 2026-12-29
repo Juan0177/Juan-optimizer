@@ -11,7 +11,7 @@ import { keepsPlayable, rotationEdits } from './rotationEdits'
 import { burstFillers, macroEdits } from './rotationMacroEdits'
 import { changesTo } from './rotationMerge'
 import { mesoEdits } from './rotationMesoEdits'
-import { partMoves } from './rotationPartMoves'
+import { comboMoves, partMoves } from './rotationPartMoves'
 import type { ErPrice } from './rotationSearchEr'
 import type { RotationParts } from './rotationStarts'
 import { wordSort } from './rotationWordParts'
@@ -87,7 +87,8 @@ export interface MoveSettings {
 /**
  * Every rotation one change away from a played one: a word or a step changed (`rotationEdits`),
  * what its play suggests (`macroEdits`), the main DPS's compound changes (`mesoEdits`), what is
- * changed inside a repeated combo (`wovenEdits`) and a whole visit played another way (`partMoves`)
+ * changed inside a repeated combo (`wovenEdits`), a whole visit played another way (`partMoves`) and
+ * the main DPS's combo as another (`comboMoves`)
  */
 export function rotationMoves(
   steps: readonly RotationWordStep[],
@@ -130,7 +131,7 @@ export function rotationMoves(
       .filter((next) => keepsPlayable(steps, next))
       .map((next) => ({ steps: next, ...moveSort(steps, next, main) })),
     ...wovenEdits(steps, { main, vocabulary, kinds, constellations }),
-    ...partMoves(steps, parts).filter(
+    ...[...partMoves(steps, parts), ...comboMoves(steps, parts)].filter(
       (move) =>
         keepsPlayable(steps, move.steps) &&
         (everything || withinKinds(steps, move.steps, kinds))

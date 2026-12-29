@@ -1,6 +1,7 @@
 import {
   DBCachedStorage,
   getAppStorage,
+  getAppStorageKind,
 } from '@genshin-optimizer/common/database'
 import { Toast } from '@genshin-optimizer/gi/ui'
 import { reportProblem } from '@genshin-optimizer/gi/usage'
@@ -10,6 +11,33 @@ import { Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const noop = () => () => undefined
+
+/** Shown when the browser keeps nothing for the site: what is done here ends with the page */
+export function StorageBlockedNotice() {
+  const [closed, setClosed] = useState(false)
+  if (!globalThis.__GO_STORAGE_BLOCKED__ || getAppStorageKind() === 'indexeddb')
+    return null
+  return (
+    <Suspense fallback={null}>
+      <StorageBlockedToast open={!closed} onClose={() => setClosed(true)} />
+    </Suspense>
+  )
+}
+
+function StorageBlockedToast(props: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation('common')
+  return (
+    <Toast
+      {...props}
+      tone="error"
+      icon={<ErrorOutlineRoundedIcon />}
+      message={t(
+        'storage.blocked',
+        'This browser blocks saved data for this site: everything is lost when you close the page. To keep it, allow cookies for this site in the browser’s settings.'
+      )}
+    />
+  )
+}
 
 /**
  * Shown while the data cannot be saved (the browser's database refused a save: it is tried again

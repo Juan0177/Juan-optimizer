@@ -1,15 +1,22 @@
-import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSetKeys,
+  allArtifactSlotKeys,
+} from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import * as solver from '@genshin-optimizer/gi/solver'
-import { constant, sum, threshold } from '@genshin-optimizer/gi/wr'
+import { constant, prod, sum, threshold } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it, vi } from 'vitest'
 import { fastSearch } from '../fastSearch'
+import { wearsSetsOf } from '../nextBuilds'
 import type { SearchProblem } from '../searchProblem'
 import { setPlans } from '../setPlans'
-import { meetsSetRules } from '../setRules'
+import type { SetRules } from '../setRules'
+import { rulesOfPieces, setRuleOf } from '../setRules'
 import type { Art } from './searchProblems'
 import {
+  atk,
   bestOf,
+  bestOfEach,
   countOf,
   damage,
   energy,
@@ -66,9 +73,9 @@ describe('fast search', () => {
         sets.filter((s) => s !== noblesse).map((s) => [s, [2, 4]])
       ),
       [noblesse]: [2],
-    } as Parameters<typeof meetsSetRules>[1]
+    } as Parameters<typeof setRuleOf>[1]
     const problem = problemOf(arts, [], {
-      allowed: (build) => meetsSetRules(build, exclusion),
+      rules: (setKeys) => setRuleOf(setKeys, exclusion),
     })
     const { best, met } = bestOf(problem)
     expect(met).toBeGreaterThan(0)
@@ -149,6 +156,28 @@ describe('fast search', () => {
     }
   })
 
+  it.each([
+    { shares: [3, 2200, 16, 1.5], from: 1, to: 24 },
+    { shares: [1, 1500, 12, 1], from: 100, to: 111 },
+  ])('finds the best of builds of several kinds that are worth more together than the slopes say, by $shares', async ({
+    shares: [byAtk, byEnergy, byEm, byDamage],
+    from,
+    to,
+  }) => {
+    // (hits that scale with different stats: the logarithm of their sum bends up between them)
+    const alike = sum(
+      prod(byAtk, atk),
+      prod(byEnergy, energy),
+      prod(byEm, r('em')),
+      prod(byDamage, damage)
+    )
+    for (let seed = from; seed <= to; seed++) {
+      const problem = problemOf(inventory(seed, 7), [], { objective: alike })
+      const found = (await fastSearch(problem, undefined, true))!
+      expect(found.value).toBeCloseTo(bestOf(problem).best, 6)
+    }
+  })
+
   describe('where no slope shows what the pieces do', () => {
     const formulasRead = async (problem: SearchProblem) => {
       let count = 0
@@ -222,6 +251,132 @@ describe('fast search', () => {
     expect(distinct).toBeGreaterThan(20)
   })
 
+  describe('in given sets', () => {
+    const pairs = sets.flatMap((a, i) => sets.slice(i + 1).map((b) => [a, b]))
+    const wears = (
+      arts: readonly Pick<ICachedArtifact, 'setKey'>[],
+      worn: readonly string[]
+    ) =>
+      worn.every(
+        (set) =>
+          arts.filter((art) => art.setKey === set).length >=
+          (worn.length > 1 ? 2 : 4)
+      )
+
+    it.each([
+      { name: 'without a requirement', min: undefined },
+      { name: 'with a requirement', min: 1.4 },
+    ])('finds the best build that wears them, $name', async ({ min }) => {
+      let possible = 0
+      for (let seed = 1; seed <= 12; seed++) {
+        const problem = problemOf(
+          inventory(seed, 6),
+          min === undefined ? [] : [{ value: energy, min }]
+        )
+        for (const worn of [...sets.map((set) => [set]), ...pairs]) {
+          const { best, met } = bestOf({
+            ...problem,
+            rules: rulesOfPieces((build) => wears(build, worn)),
+          })
+          const found = await fastSearch(
+            { ...problem, sets: worn },
+            undefined,
+            true
+          )
+          expect(!!found?.feasible).toBe(met > 0)
+          if (!met) continue
+          possible++
+          expect(wears(found!.arts, worn)).toBe(true)
+          expect(found!.value).toBeCloseTo(best, 6)
+        }
+      }
+      expect(possible).toBeGreaterThan(70)
+    })
+
+    it('finds none of a set the pool lacks', async () => {
+      const problem = problemOf(
+        inventory(1).filter((art) => art.setKey !== emblem)
+      )
+      expect(await fastSearch({ ...problem, sets: [emblem] })).toBeUndefined()
+      expect(
+        await fastSearch({ ...problem, sets: [troupe, emblem] })
+      ).toBeUndefined()
+    })
+  })
+
+  describe('around a build', () => {
+    /** Builds with the bonuses of each set, of each two sets, of one set's 2 pieces, and of none */
+    const builds = (arts: readonly Art[], seed: number) => {
+      const rand = random(seed)
+      const wanted = [
+        ...sets.map((set) => [set, set, set, set]),
+        ...sets.flatMap((a, i) => sets.slice(i + 1).map((b) => [a, a, b, b])),
+        ...sets.map((set) => [set, set]),
+        [],
+      ]
+      return wanted.flatMap((worn) => {
+        const left = allArtifactSlotKeys.toSorted(() => rand() - 0.5)
+        const build = left.map((slot, i) => {
+          const list = arts.filter(
+            ({ slotKey, setKey }) =>
+              slotKey === slot && (!worn[i] || setKey === worn[i])
+          )
+          return list[Math.floor(rand() * list.length)]
+        })
+        return build.includes(undefined as never) ? [] : [build]
+      })
+    }
+
+    it.each([
+      { name: 'without a requirement', min: undefined, least: 70 },
+      { name: 'with a requirement', min: 1.2, least: 40 },
+    ])('finds the best one with its set bonuses, $name', async ({
+      min,
+      least,
+    }) => {
+      let met = 0
+      let isBest = 0
+      for (let seed = 1; seed <= 12; seed++) {
+        const problem = problemOf(
+          inventory(seed, 6),
+          min === undefined ? [] : [{ value: energy, min }]
+        )
+        for (const around of builds(problem.arts as Art[], seed)) {
+          const own = bestOf({ ...problem, arts: around })
+          const same = { ...problem, rules: rulesOfPieces(wearsSetsOf(around)) }
+          const found = await fastSearch({ ...same, around }, undefined, true)
+          if (!own.met) {
+            expect(found).toBeUndefined()
+            continue
+          }
+          met++
+          const { best } = bestOf(same)
+          if (own.best === best) isBest++
+          expect(found!.feasible).toBe(true)
+          expect(found!.value).toBeCloseTo(best, 6)
+          expect(wearsSetsOf(around)(found!.arts)).toBe(true)
+          // (from the best one: none is better)
+          const again = await fastSearch(
+            { ...same, around: found!.arts },
+            undefined,
+            true
+          )
+          expect(again!.value).toBe(found!.value)
+        }
+      }
+      expect(met).toBeGreaterThan(least)
+      expect(isBest).toBeLessThan(met * 0.2)
+    })
+
+    it('finds none around a build with a piece the member may not take', async () => {
+      const problem = problemOf(inventory(3))
+      const [around] = builds(problem.arts as Art[], 3)
+      const arts = problem.arts.filter((art) => art !== around[2])
+      expect(await fastSearch({ ...problem, around })).toBeDefined()
+      expect(await fastSearch({ ...problem, arts, around })).toBeUndefined()
+    })
+  })
+
   describe('of several choices of sets', () => {
     type Worn = readonly Pick<ICachedArtifact, 'setKey'>[]
     const of = (arts: Worn, count: number) =>
@@ -240,8 +395,9 @@ describe('fast search', () => {
       choice?: string
     ): SearchProblem => ({
       ...problem,
-      allowed: (build) =>
-        choice ? choiceOf(build) === choice : choiceOf(build) !== undefined,
+      rules: rulesOfPieces((build) =>
+        choice ? choiceOf(build) === choice : choiceOf(build) !== undefined
+      ),
     })
 
     it.each([
@@ -312,6 +468,39 @@ describe('fast search', () => {
       expect(possible).toBeGreaterThan(30)
     })
 
+    it('finds the three best pairs of hundreds that are much alike', async () => {
+      const many = allArtifactSetKeys.slice(0, 24)
+      const pairIn = (arts: Worn) =>
+        many
+          .filter((set) => arts.filter((a) => a.setKey === set).length === 2)
+          .join()
+      for (let seed = 51; seed <= 55; seed++) {
+        // (one piece of each set per slot, but no flower: every build is two pairs)
+        const arts = inventory(seed, many.length, {
+          setAt: (i) => many[i],
+          alike: 0.3,
+        }).filter(({ slotKey }) => slotKey !== 'flower')
+        const problem = {
+          ...problemOf(arts, [{ value: energy, min: 1.65 }]),
+          rules: rulesOfPieces((build) => pairIn(build).includes(',')),
+        }
+        const best = bestOfEach(problem, pairIn)
+        expect(best.length).toBeGreaterThan(150)
+        const found = await fastSearch(problem, undefined, true, 3)
+        expect(
+          found!.others.map(({ arts, value }) => ({
+            choice: pairIn(arts),
+            value,
+          }))
+        ).toEqual(
+          best.slice(0, 3).map(({ choice, value }) => ({
+            choice,
+            value: expect.closeTo(value, 6),
+          }))
+        )
+      }
+    })
+
     it('finds as many where no piece changes the damage', async () => {
       const found = await fastSearch(
         {
@@ -331,23 +520,25 @@ describe('fast search', () => {
     })
 
     it('looks only at the set bonuses the rules leave', () => {
-      const plansFor = (allowed: SearchProblem['allowed']) =>
+      const plansFor = (rules: SetRules) =>
         setPlans({
           setKeys: sets,
           slotsWith: sets.map(() => new Set(allArtifactSlotKeys.keys())),
           counts: () => true,
           valuesOf: ({ a, n, b }) => [a + 10 * n + 100 * b],
-          allowed,
+          allowed: rules(sets),
         }).map(({ a, n, b }) => [sets[a], n, ...(b < 0 ? [] : [sets[b]])])
       // (2 of a set and any other pieces: 2 more of it are the plan with 4)
-      expect(plansFor((build) => fourOf(build) === blizzard)).toEqual([
-        [blizzard, 4],
-      ])
       expect(
-        plansFor((build) => pairOf(build) === `${troupe},${emblem}`)
+        plansFor(rulesOfPieces((build) => fourOf(build) === blizzard))
+      ).toEqual([[blizzard, 4]])
+      expect(
+        plansFor(
+          rulesOfPieces((build) => pairOf(build) === `${troupe},${emblem}`)
+        )
       ).toEqual([[troupe, 2, emblem]])
-      const with4Only = plansFor((build) =>
-        meetsSetRules(build, { [emblem]: [2] })
+      const with4Only = plansFor((setKeys) =>
+        setRuleOf(setKeys, { [emblem]: [2] })
       )
       expect(with4Only).toContainEqual([emblem, 4])
       expect(with4Only).not.toContainEqual([emblem, 2])

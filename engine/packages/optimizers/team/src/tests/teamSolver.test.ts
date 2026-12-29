@@ -151,6 +151,25 @@ it('never answers below the build its proof started from', async () => {
   expect(solveRaw).not.toHaveBeenCalled()
 })
 
+it('takes the careful search’s word where no proof is asked for, and does not remember it', async () => {
+  found(100, true, 100.5)
+  proving(100.7)
+  const solve = createTeamSolver(solveRaw)
+  const unproven = (above?: number) => ({ ...input(above), unproven: true })
+  expect((await solve(unproven()))?.value).toBe(100.5)
+  expect(await solve(unproven(100.6))).toBeUndefined()
+  expect(proof.provenBest).not.toHaveBeenCalled()
+  // (asked for one, it is given: and known from then on)
+  expect((await solve(input()))?.value).toBe(100.7)
+  expect((await solve(unproven()))?.value).toBe(100.7)
+  expect(proof.provenBest).toHaveBeenCalledOnce()
+  // (none seems to meet the requirements: the exact search has the last word)
+  clearTeamOptSolveMemo()
+  found(100, false)
+  expect((await solve(unproven()))?.value).toBe(100.7)
+  expect(solveRaw).not.toHaveBeenCalled()
+})
+
 it('gives the sweep the last word when no build seems to meet the requirements', async () => {
   found(100, false)
   const solve = createTeamSolver(solveRaw)

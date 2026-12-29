@@ -189,8 +189,8 @@ function scoreInventoryGear(
   from: Pick<TeamOptResult, 'builds' | 'weapons'>
 ) {
   for (const build of Object.values(from.builds))
-    for (const id of Object.values(build ?? {}))
-      if (id && !database.arts.get(id))
+    for (const [slotKey, id] of Object.entries(build ?? {}))
+      if (id && database.arts.get(id)?.slotKey !== slotKey)
         throw new TeamOptSettingsError(
           'An artifact in these builds is missing from your inventory.'
         )

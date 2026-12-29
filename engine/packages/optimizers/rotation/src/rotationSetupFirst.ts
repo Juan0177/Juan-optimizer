@@ -1,8 +1,9 @@
 import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
 import { wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { RotationScore } from './rotationCandidate'
-import type { ClimbPlay, ClimbRules } from './rotationClimb'
+import type { ClimbPlay } from './rotationClimb'
 import { CHECKED_OFFSETS } from './rotationClimb'
+import type { ClimbRules } from './rotationClimbRules'
 import type { PlayedRotation } from './rotationClimbNodes'
 import { loopKey, setupFirst } from './rotationLoop'
 

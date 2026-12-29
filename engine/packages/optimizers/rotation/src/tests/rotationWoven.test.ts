@@ -78,6 +78,16 @@ describe('a change inside a repeated combo', () => {
     expect(own).toContain('main +E each: Vesna E 4[N1 CA E]')
   })
 
+  it('puts a jump and its plunge there too, in place of a dash', () => {
+    const own = edits('Vesna E 4[N1 CA]', ['J HP'])
+    expect(own).toContain('main +P: Vesna E 2[N1 CA] J HP 2[N1 CA]')
+    expect(own).toContain('main +P each: Vesna E 4[N1 CA J HP]')
+    expect(edits('Vesna E 4[N1 CA D]', ['J HP'])).toContain(
+      'main +P: Vesna E 2[N1 CA D] N1 CA J HP N1 CA D'
+    )
+    expect(edits('Vesna E 4[N1 CA]', ['J', 'D']).join()).not.toMatch(/[JD]/)
+  })
+
   it('puts it in place of the dash that ends a combo', () => {
     const own = edits('Vesna E 3[N3 D]', ['E'])
     expect(own).toContain('main +E: Vesna E N3 E 2[N3 D]')

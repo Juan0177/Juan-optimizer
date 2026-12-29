@@ -531,6 +531,7 @@
   "Waited {{0}} s for {{1}}'s {{2}} (no third dash in a row).": "{{0}} sn beklendi: {{1}}, {{2}} (art arda üçüncü depar olmaz).",
   "Waited {{0}} s for {{1}}'s {{2}}.": "{{0}} sn beklendi: {{1}}, {{2}}.",
   "{{0}} used E again while {{1}} waited for Energy.": "{{0}}, {{1}} Enerji beklerken E’yi yeniden kullandı.",
+  "{{0}} dashes to a Crystallize shard before leaving the field.": "{{0}}, alandan ayrılmadan önce depar atıp bir Kristalleşme parçası alır.",
   "{{0}}: high and low plunges and the collision hit are not modelled for this character; \"{{1}}\" played as the kit's usual plunge.": "{{0}}: yüksekten ve alçaktan dalışlar ile çarpışma vuruşu bu karakter için modellenmiyor; “{{1}}”, kitin olağan havadan saldırısı olarak oynandı.",
   "Traveler: story quest bonuses and all elemental resonances are assumed unlocked.": "Gezgin: hikaye görevi bonuslarının ve tüm element rezonanslarının açık olduğu varsayılır.",
   "{{0}}: no kit model yet (their actions were skipped)": "{{0}}: henüz kit modeli yok (eylemleri atlandı)",

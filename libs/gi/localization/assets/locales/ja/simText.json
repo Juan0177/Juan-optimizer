@@ -531,6 +531,7 @@
   "Waited {{0}} s for {{1}}'s {{2}} (no third dash in a row).": "{{1}}の{{2}}まで{{0}}秒待ちました（3回連続ではダッシュできません）。",
   "Waited {{0}} s for {{1}}'s {{2}}.": "{{1}}の{{2}}まで{{0}}秒待ちました。",
   "{{0}} used E again while {{1}} waited for Energy.": "{{1}}が元素エネルギーを待つ間に、{{0}}がもう一度Eを使いました。",
+  "{{0}} dashes to a Crystallize shard before leaving the field.": "{{0}}は退場する前に、ダッシュで結晶の欠片を拾います。",
   "{{0}}: high and low plunges and the collision hit are not modelled for this character; \"{{1}}\" played as the kit's usual plunge.": "{{0}}：このキャラクターでは高空・低空の区別と落下中のヒットを再現していません。「{{1}}」は通常の落下攻撃として再生しました。",
   "Traveler: story quest bonuses and all elemental resonances are assumed unlocked.": "旅人：魔神任務のボーナスと全元素の共鳴は解放済みとします。",
   "{{0}}: no kit model yet (their actions were skipped)": "{{0}}：性能がまだ未対応です（動作を飛ばしました）",

@@ -3,7 +3,12 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { RotationCandidate, RotationScore } from '../rotationCandidate'
 import { rotationDiagnostics } from '../rotationDiagnostics'
-import { plansFirst, rotationChanges, rotationPlan } from '../rotationDiversity'
+import {
+  plansFirst,
+  rotationChanges,
+  rotationPlan,
+  shapesFirst,
+} from '../rotationDiversity'
 import { allRotationEdits, rotationEdits } from '../rotationEdits'
 import {
   buffOrderMove,
@@ -234,6 +239,25 @@ describe('a rotation’s plan', () => {
     expect(first(1)).toEqual([110])
     expect(first(2)).toEqual([110, 100])
     expect(first(3)).toEqual([110, 100, 109])
+  })
+  it('the best few of each number of visits before the rest, unless they are far behind', () => {
+    const once = [
+      'Bennett E Q -> HuTao E N2 CA Q',
+      'Bennett E -> HuTao E N2 CA Q',
+      'Bennett E Q? -> HuTao E N2 CA Q',
+      'Bennett E Q -> HuTao E N2 CA',
+      'Bennett E -> HuTao E N2 CA',
+    ].map((text, i) => candidate(text, 110 - i))
+    const twice = candidate('Bennett E Q -> HuTao E -> Bennett E -> HuTao Q', 97)
+    const first = (count: number, behind = twice) =>
+      shapesFirst([...once, behind], count, team, 'HuTao').map(
+        (c) => c.estimate
+      )
+    expect(first(4)).toEqual([110, 109, 108, 97])
+    expect(first(6)).toEqual([110, 109, 108, 97, 107, 106])
+    expect(first(5, { ...twice, estimate: 90 })).toEqual([
+      110, 109, 108, 107, 106,
+    ])
   })
   it('what a rotation changes from yours', () => {
     const changes = rotationChanges(

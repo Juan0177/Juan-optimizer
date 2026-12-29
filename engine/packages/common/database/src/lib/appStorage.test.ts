@@ -1,4 +1,4 @@
-import { announcingBackend } from './appStorage'
+import { announcingBackend, MOVED_KEY, openAppStorage } from './appStorage'
 import { DBCachedStorage, type KVBatch } from './DBCachedStorage'
 
 /** A tab's storage saving through `announcingBackend`: what it told the other tabs, and wrote */
@@ -139,5 +139,57 @@ describe('another tab’s save, held here', () => {
     storage.setString('team_5', '{"own":true}')
     storage.applyRemote({ clear: true, entries: [['team_9', '{"new":1}']] })
     expect(storage.keys.sort()).toEqual(['team_5', 'team_9'])
+  })
+})
+
+describe('a database that takes long to open', () => {
+  const entries = new Map<string, string>()
+  let request: { error?: Error; onerror?: () => void }
+  beforeEach(() => {
+    vi.useFakeTimers()
+    entries.clear()
+    request = {}
+    vi.stubGlobal('indexedDB', { open: () => request })
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => entries.get(key) ?? null,
+      setItem: (key: string, value: string) => entries.set(key, value),
+      removeItem: (key: string) => entries.delete(key),
+    })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+  const start = () => {
+    const events: string[] = []
+    void openAppStorage({
+      name: 'test',
+      keepLocal: () => false,
+      onSlow: ({ message }) => events.push(`slow: ${message}`),
+    }).then(
+      ({ kind }) => events.push(kind),
+      ({ name, message }) => events.push(`${name}: ${message}`)
+    )
+    return events
+  }
+
+  it('is waited for where it holds the data, and the caller is told', async () => {
+    entries.set(MOVED_KEY, 'indexeddb')
+    const events = start()
+    await vi.advanceTimersByTimeAsync(9_000)
+    expect(events).toEqual([])
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(events).toEqual(['slow: Opening took too long'])
+    request.error = new Error('gone')
+    request.onerror!()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(events[1]).toMatch(/^StorageUnavailableError: .*gone$/)
+  })
+  it('is done without where it holds none yet', async () => {
+    vi.spyOn(console, 'error').mockReturnValue(undefined)
+    const events = start()
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(events).toEqual(['localStorage'])
   })
 })

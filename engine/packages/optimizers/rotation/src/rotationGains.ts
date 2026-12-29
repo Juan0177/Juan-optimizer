@@ -36,6 +36,15 @@ export const CLIMB = {
   /** This many starts are played before any change, the others one every `startEvery`th play */
   startsFirst: 30,
   startEvery: 3,
+  /**
+   * What a shape nothing was spent on may still gain (`linesInTurn`), a share of its best one's DPS,
+   * how that fades with its plays, and the share of those that count once a climb goes on with other
+   * builds
+   */
+  shapeHope: 0.15,
+  shapePlays: 60,
+  shapeFades: 0.5,
+  shapeKept: 0.5,
   /** After this many plays half the starts are still climbed from; this few in the end… */
   startPlays: 60,
   fewest: 2,

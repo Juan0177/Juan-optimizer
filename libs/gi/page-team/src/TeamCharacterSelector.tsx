@@ -143,7 +143,11 @@ export default memo(function TeamCharacterSelector({
           </Typography>
         )}
         <Box sx={{ flexGrow: 1 }} />
-        <TeamActions teamId={teamId} builds={!teamBuildMode} />
+        <TeamActions
+          teamId={teamId}
+          builds={!teamBuildMode}
+          kqm={teamBuildMode === 'kqm'}
+        />
       </Box>
       {/* juanlab: schede squadrate come in Genshin Optimizer, ognuna col colore dell'elemento del personaggio */}
       <Tabs

@@ -1,3 +1,4 @@
+import { fetchAhead } from '@genshin-optimizer/common/react-util'
 import { isDev } from '@genshin-optimizer/common/util'
 import { reportProblem } from '@genshin-optimizer/gi/usage'
 import type { ErrorInfo, ReactNode } from 'react'
@@ -73,7 +74,7 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   // (fetched once the page is idle, so a crash later finds its screen cached)
   public override componentDidMount() {
-    const load = () => void loadFallback().catch(() => undefined)
+    const load = () => void fetchAhead(loadFallback).catch(() => undefined)
     if (typeof requestIdleCallback === 'function')
       requestIdleCallback(load, { timeout: 10_000 })
     else setTimeout(load, 5000)

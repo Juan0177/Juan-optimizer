@@ -4,6 +4,7 @@ import {
   type CharacterKey,
 } from '@genshin-optimizer/gi/consts'
 import { actionEffects, beforeActionEffects } from './gear/actionEffects'
+import { fetchShard } from './gear/crystallizeShards'
 import { endEffects } from './gear/endEffects'
 import { gearState } from './gear/gearState'
 import {
@@ -67,6 +68,8 @@ export interface GearEffects {
   takeShards(ctx: SimContext, who: CharacterKey, arrive: number): number
   /** "PU": `who` picks up a Crystallize shard now (of `element`, or any): whether one was there */
   pickShard(ctx: SimContext, who: CharacterKey, element?: string): boolean
+  /** What `who` does before it leaves the field to pick up a Crystallize shard (Archaic Petra) */
+  fetchShard(ctx: SimContext, who: CharacterKey): RotationAction[]
   /**
    * "E!": `k`'s Sacrificial weapon resets its Skill now, as a proc would: whether it did, or why
    * not (no Sacrificial weapon, or the weapon's own cooldown not over)
@@ -115,11 +118,8 @@ export function gearEffects(
     hpStates: hp.states,
     shieldedAt: (k, t) => shieldedAt(g, k, t),
     takeShards: (ctx, who, arrive) => takeShards(g, ctx, who, arrive),
-    pickShard: (ctx, who, element) => {
-      const before = g.shards.length
-      g.takeOne(ctx, who, element)
-      return g.shards.length < before
-    },
+    pickShard: (ctx, who, element) => g.takeOne(ctx, who, element),
+    fetchShard: (ctx, who) => fetchShard(g, ctx, who),
     canAssumeSacrificialReset: (ctx, k) =>
       !!g.resets?.canAssume(k, ctx.characterFrame(k)),
     assumeSacrificialReset: (ctx, k) =>

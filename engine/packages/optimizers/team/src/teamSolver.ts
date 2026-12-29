@@ -1,4 +1,5 @@
 import { optimizerGpuSupported } from '@genshin-optimizer/gi/solver'
+import { mergeTerms } from '@genshin-optimizer/gi/wr'
 import { fastSearch } from './fastSearch'
 import { provenBest } from './proof'
 import type { SearchProblem, SeedBuild } from './searchProblem'
@@ -24,9 +25,24 @@ const tooMany = ({ arts, background }: TeamOptSolveInput) => {
   return buildsOf(arts) > (optimizerGpuSupported() ? most : SWEPT_BUILDS_CPU)
 }
 
+/** The problem in fewer operations: they take longer to find than a fast search takes with it as it is */
+const merged = (problem: SearchProblem): SearchProblem => {
+  const { objective, constraints } = problem
+  const [damage, ...values] = mergeTerms([
+    objective,
+    ...constraints.map((c) => c.value),
+  ])
+  return {
+    ...problem,
+    objective: damage,
+    constraints: constraints.map((c, i) => ({ ...c, value: values[i] })),
+  }
+}
+
 /**
  * A run's searches of one member's builds: the best one, proven (`provenBest`). Where the proof gives
- * up: every build swept (`solveRaw`), or a careful fast search when there are too many.
+ * up: every build swept (`solveRaw`), or a careful fast search when there are too many. That alone
+ * where a proof isn't asked for.
  */
 export function createTeamSolver(solveRaw: TeamOptSolver): TeamOptSolver {
   /**
@@ -62,8 +78,12 @@ export function createTeamSolver(solveRaw: TeamOptSolver): TeamOptSolver {
       return best ?? undefined
     }
     const problem = searchProblemOf(input)
+    if (input.unproven) {
+      const best = await careful(problem, floor, undefined)
+      if (best !== undefined) return best ?? undefined
+    }
     const start = await fastSearch(problem, floor)
-    const proven = await provenBest(problem, floor, start)
+    const proven = await provenBest(merged(problem), floor, start)
     if (proven) return keep(proven.best ? answerOf(proven.best) : null)
     const seed = start?.feasible && start.value >= floor ? start : undefined
     if (tooMany(input)) {

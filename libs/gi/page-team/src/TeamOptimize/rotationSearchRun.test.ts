@@ -51,10 +51,24 @@ const texts = (rows: readonly { text: string }[]) => rows.map((r) => r.text)
 const isFalling = (values: readonly number[]) =>
   values.every((v, i) => !i || v <= values[i - 1])
 
-/** What a rotation deals: 10 more for each word of Neuvillette's up to 12, 1 less for others */
-const dealt = (text: string) => {
+/** How often everyone plays in a rotation: twice in a loop played twice */
+const roundsOf = (text: string) => {
+  const steps = rotationWords(text, names).filter((s) => s.words.length)
+  const visits = names.map(
+    ({ characterKey }) =>
+      steps.filter((s) => s.characterKey === characterKey).length
+  )
+  return Math.max(1, Math.min(...visits))
+}
+
+/**
+ * What a rotation deals: 10 more for each word of Neuvillette's up to 12, 1 less for others. A loop
+ * played twice deals what it does once
+ */
+const dealt = (text: string, rounds = roundsOf(text)) => {
   const own = wordsOf(text, 'Neuvillette').length
-  return 1000 + 10 * Math.min(12, own) - (wordsOf(text).length - own)
+  const others = wordsOf(text).length - own
+  return 1000 + 10 * Math.min(12, own / rounds) - others / rounds
 }
 const scoreOf = (
   dps: number,
@@ -564,24 +578,28 @@ const nothingBut = (kinds: Partial<RotationEditKinds>): RotationEditKinds => ({
 
 describe('where only so much of the main DPS’s turn is in time', () => {
   const IN_TIME = 6
+  /** Every action: whose it is, and its place in that visit */
   const actionsOf = (text: string) =>
     parseRotation(text, names).steps.flatMap((s) =>
-      s.actions.map(() => s.characterKey)
+      s.actions.map((_, at) => ({
+        isOwn: s.characterKey === 'Neuvillette',
+        at,
+      }))
     )
   const turnOf = (text: string) =>
-    actionsOf(text).filter((key) => key === 'Neuvillette').length
+    1 + Math.max(...actionsOf(text).map(({ isOwn, at }) => (isOwn ? at : -1)))
   /** The rest of it is left out: it deals nothing more */
   const score: ScoreOf = ({ text }) => {
-    let own = 0
     const all = actionsOf(text)
-    const leftOut = all.flatMap((key, i) =>
-      key === 'Neuvillette' && ++own > IN_TIME ? [i] : []
+    const own = all.filter(({ isOwn }) => isOwn).length
+    const leftOut = all.flatMap(({ isOwn, at }, i) =>
+      isOwn && at >= IN_TIME ? [i] : []
     )
     const order = rotationWords(text, names).map((s) => s.characterKey)
     const isLed = order[order.indexOf('Neuvillette') - 1] === 'KaedeharaKazuha'
+    const inTime = Math.min(own - leftOut.length, IN_TIME)
     return scoreOf(
-      (1000 + 10 * Math.min(own, IN_TIME) - (all.length - own)) *
-        (isLed ? 1.05 : 1),
+      (1000 + 10 * inTime - (all.length - own)) * (isLed ? 1.05 : 1),
       leftOut.length ? { leftOut } : {}
     )
   }
@@ -1048,7 +1066,11 @@ describe('the first rotation of what it lists', () => {
     expect(again).toMatchObject({ text: begins.text, opener: setUp })
     expect(again.began).toBeGreaterThanOrEqual(best.started! + 1_000)
     expect(best.outcome.found[0].opener).toEqual(setUp)
-    const beaten = await search({ score: first(() => scoreOf(1200)) })
+    const beaten = await search({
+      score: first(({ text }) =>
+        scoreOf(wordsOf(text, 'Neuvillette').includes('E') ? 1200 : 900)
+      ),
+    })
     const [likeliest, lead] = beaten.asked
     expect(lead.text).not.toBe(likeliest.text)
     expect(lead.opener).toBeUndefined()
@@ -1082,11 +1104,12 @@ describe('the first rotation of what it lists', () => {
     /** Neuvillette's Normal Attack before their first Skill adds 5 %: no likely one has it */
     const isBegun = ({ opener }: { opener?: OpenerPlay }) =>
       /Neuvillette N\d E/.test(opener?.text ?? '')
-    /** …and yours is the best, each other one a little worse and of a length of its own */
+    /** …and yours is the best, then its turn with more of the same, each of a length of its own */
+    const isAlike = (text: string) => /Neuvillette Q E \d\[CA\] ->/.test(text)
     const known = new Map<string, number>()
     const score: ScoreOf = ({ text, opener }) => {
       if (!known.has(text)) known.set(text, known.size)
-      const dps = text === written ? 1000 : 993
+      const dps = text === written ? 1000 : isAlike(text) ? 995 : 990
       return scoreOf(dps * (isBegun({ opener }) ? 1.05 : 1), {
         time: 20 + known.get(text)! / 10,
       })
@@ -1120,7 +1143,7 @@ describe('another way to use its Burst', () => {
 
   it('gets builds of its own, though it is behind with those for a Burst every rotation', async () => {
     const score: ScoreOf = (play) =>
-      scoreOf(dealt(play.text) * (isWithout(play) ? 0.94 : 1))
+      scoreOf(dealt(play.text) * (isWithout(play) ? 0.97 : 1))
     const builds = buildsOf(score, {
       find: ({ next, run }, rotation) => {
         const dps = next!.dps * (isWithout(rotation) ? 1.2 : 1)
@@ -1133,7 +1156,12 @@ describe('another way to use its Burst', () => {
       builds,
       from: { text: written, built: true },
     })
-    expect(asked.map(isWithout).slice(0, 2)).toEqual([false, true])
+    const at = asked.findIndex(isWithout)
+    expect(at).toBeGreaterThan(0)
+    const [own, ...before] = [asked[at], ...asked.slice(0, at)].map(
+      (rotation) => score(rotation)!.dps
+    )
+    expect(own).toBeLessThan(Math.max(...before) * 0.96)
     expect(isWithout(outcome.found[0])).toBe(true)
   })
 })
@@ -1200,6 +1228,25 @@ describe('while builds are found', () => {
     expect(other.ended! - other.began).toBeLessThan(takes / 2)
     expect(dealt(lead.text)).toBeGreaterThan(1000 * 1.01)
     expect(lead.aborted).toBeUndefined()
+  })
+
+  it('that come out low are no reason to find none: after a while the best guess gets some', async () => {
+    const low = 2
+    let count = 0
+    const builds = buildsOf(plain, {
+      find: ({ next, run }) => {
+        const dps = next!.dps * (++count > low ? 1 : 0.7)
+        return { next: { ...next!, dps, shown: { dps, time: 20 } }, run }
+      },
+    })
+    const { asked, outcome } = await search({
+      builds,
+      playMs: 50,
+      from: { text: written, built: true },
+    })
+    const waits = asked.slice(1).map(({ began }, i) => began - asked[i].ended!)
+    expect(Math.max(...waits)).toBeLessThan(5 * BUILD_MS)
+    expect(texts(asked.slice(low))).toContain(outcome.found[0].text)
   })
 
   it('a run that fails is told, and the search goes on without that rotation', async () => {
@@ -1377,7 +1424,7 @@ describe('quick builds, where the tab’s own take much longer', () => {
     const isWithout = ({ text }: { text: string }) =>
       !wordsOf(text, 'Neuvillette').includes('Q')
     const score: ScoreOf = (play) =>
-      scoreOf(dealt(play.text) * (isWithout(play) ? 0.94 : 1))
+      scoreOf(dealt(play.text) * (isWithout(play) ? 0.97 : 1))
     const { asked } = await search({
       score,
       builds: buildsOf(score, { takes, quick }),
@@ -1597,7 +1644,7 @@ describe('against the tab’s enemy', () => {
   it('the faster clear is the better rotation, whatever its DPS', async () => {
     /** Each word of Neuvillette's past six adds DPS, and more to the enemy's shield */
     const score: ScoreOf = ({ text }) =>
-      scoreOf(dealt(text), {
+      scoreOf(dealt(text, 1), {
         time: 20 + Math.max(0, wordsOf(text, 'Neuvillette').length - 6),
       })
     const fight = ({ dps, time }: RotationScore) => {

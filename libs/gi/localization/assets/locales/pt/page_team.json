@@ -66,6 +66,8 @@
     "addFirstChar": "Depois do primeiro personagem",
     "exportAllBuilds": "Incluir todas as builds salvas",
     "exportAllBuildsOff": "Só a build que cada membro usa",
+    "exportKqmBuilds": "Só as builds KQM mostradas aqui",
+    "exportKqmAllBuilds": "As builds KQM e todas as builds destes personagens",
     "exportAllBuildsOn": "Todas as builds destes personagens",
     "exportGcsim": "Configuração do gcsim…"
   },
@@ -2251,6 +2253,7 @@
       "swap": "Troca",
       "skillCasual": "Casual",
       "energySkill": "Habilidade de novo, enquanto o Supremo espera por Energia",
+      "shardDash": "Corrida até um Fragmento Elemental",
       "framesShort": "f",
       "opener": "Só a primeira rotação (a abertura)",
       "openerIn": "Contada",
@@ -3430,6 +3433,7 @@
         "notes": "Ignorada · a primeira é jogada",
         "otherwise": "Usa só quando pronto; senão, joga a alternativa depois de \"/\" (um Supremo ali também só é usado quando pronto; por padrão, a Calc. de RE conta 1 a cada 2)",
         "pickup": "Viajante Hydro: a corrida pega 2 Gotas d'Água Primordial (até 4; um D simples não pega nenhuma)",
+        "shard": "Pega um Fragmento Elemental agora (qualquer um, ou o desse elemento), como o pick_up_crystallize do gcsim. Com PU na rotação, os fragmentos só são pegos onde ela indica. Sem ele, uma corrida pega um, e quem usa Pedra Arcaica corre até um fragmento antes de sair de campo.",
         "plungeTeam": "{{names}}: imersivo alto ou baixo (P sozinho: altura normal); HP[collision] adiciona o golpe da queda (HP[collision=0.5], em metade deles)",
         "plunges": "Ataque Imersivo: P na altura normal, HP um imersivo alto, LP um baixo; [collision] adiciona o golpe da queda ([collision=0.5]: em metade deles). As alturas e o golpe da queda são simulados para Xiao, Hu Tao, Diluc e Furina; os outros usam o imersivo normal deles",
         "ready": "Usa só quando pronto: pulado em vez de esperar, em recarga ou (linha do tempo da Energia) sem Energia suficiente (Calc. de RE: Q? conta 1 a cada 2 Supremos por padrão; defina a sua frequência no chip do Supremo)",
@@ -3724,6 +3728,7 @@
     "needsTarget": "O gcsim precisa de um inimigo (uma linha target) para executar: cole em uma configuração que tenha um.",
     "noRotation": "Nenhuma rotação escrita",
     "onDirectStats": "Usa Atributos diretos aqui: nenhum equipamento para exportar",
+    "noKqmBuilds": "Ainda não há builds KQM, então cada membro está na build que usa. Execute primeiro o Theorycraft KQM para exportar as builds dele.",
     "open": "Abrir gcsim",
     "res": "{{res}}% de RES",
     "resMixed": "RES variadas",
@@ -3733,7 +3738,10 @@
     "settings": "Inimigo e configurações",
     "startsEmpty": "começa vazia",
     "swap": "troca {{frames}} f",
-    "title": "Exportar para gcsim"
+    "title": "Exportar para gcsim",
+    "infoKqm": "Com KQM escolhido, ela traz as builds, a rotação e o inimigo do KQM.",
+    "source": "O que exportar",
+    "rotationFromKqm": "A do KQM: Otimizar equipe não tem nenhuma"
   },
   "levels": {
     "imported": "Importada",

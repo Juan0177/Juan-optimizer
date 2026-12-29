@@ -2,7 +2,10 @@ import type {
   ErPrice,
   RotationScore,
 } from '@genshin-optimizer/engine/optimizers/rotation'
-import { withFewerBursts } from '@genshin-optimizer/engine/optimizers/rotation'
+import {
+  ER_EXACT,
+  withFewerBursts,
+} from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
@@ -10,6 +13,8 @@ import type { ErShort } from './rotationSearchSource'
 
 /** Where no builds had the Energy Recharge a rotation needs, others may need this share of it */
 const LESS_ER = 0.9
+/** The next lower need (%) */
+const LESS = 0.1
 /** The Energy Recharge everyone has: a rotation that needs no more needs none (%) */
 const OWN_ER = 100
 
@@ -26,12 +31,8 @@ export function searchReach(
   const limits = new Map<CharacterKey, number>()
   /** The most any builds had */
   const had = new Map<CharacterKey, number>()
-  // (a rotation's needs are whole %: builds with 160.7% have the 161% of one that needs 160.6%)
   const most = (k: CharacterKey) =>
-    Math.max(
-      limits.get(k) ?? Number.POSITIVE_INFINITY,
-      Math.round(had.get(k) ?? 0)
-    )
+    Math.max(limits.get(k) ?? Number.POSITIVE_INFINITY, had.get(k) ?? 0)
   const reach = {
     /** How often builds fell short: what was priced before may be too far since */
     misses: 0,
@@ -47,7 +48,7 @@ export function searchReach(
         CharacterKey,
         ErShort[CharacterKey] & object,
       ][]) {
-        const below = Math.round(needs) - 1
+        const below = needs - LESS
         const own = had.get(k) ?? 0
         if (own < needs) had.set(k, Math.min(own, below))
         const limit = Math.min(
@@ -60,7 +61,7 @@ export function searchReach(
     },
     /** The members a rotation needs too much of */
     outOfReach: ({ er }: Pick<RotationScore, 'er'>) =>
-      [...limits.keys()].filter((k) => (er[k] ?? 0) > most(k)),
+      [...limits.keys()].filter((k) => (er[k] ?? 0) > most(k) + ER_EXACT),
     /** What Energy Recharge costs builds, up to the most a rotation may need */
     priced: (prices: Partial<Record<CharacterKey, ErPrice>>) =>
       Object.fromEntries(

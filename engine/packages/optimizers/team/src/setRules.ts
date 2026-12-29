@@ -47,14 +47,16 @@ export function meetsSetRules(
   return allowedCounts(exclusion.rainbow).includes(singles)
 }
 
-/**
- * `meetsSetRules` for builds given as their pieces' sets, each a place in `setKeys` (-1: no piece),
- * for a search that asks often (none: no rule)
- */
+/** Whether a build keeps to set rules, by the set of each of its pieces (-1: no piece) */
+export type SetRule = (sets: ArrayLike<number>) => boolean
+/** Set rules for sets told by their place in `setKeys` (none: no rule) */
+export type SetRules = (setKeys: readonly string[]) => SetRule | undefined
+
+/** `meetsSetRules` for a search that asks often */
 export function setRuleOf(
   setKeys: readonly string[],
   exclusion: ArtSetExclusion | undefined
-): ((sets: ArrayLike<number>) => boolean) | undefined {
+): SetRule | undefined {
   if (!exclusion || !Object.values(exclusion).some((rule) => rule?.length))
     return undefined
   const may = setKeys.map((setKey) => {
@@ -89,6 +91,18 @@ export function setRuleOf(
     return mayAlone[alone]
   }
 }
+
+/** Set rules that look at the pieces themselves */
+export const rulesOfPieces =
+  (allows: (arts: readonly Pick<ICachedArtifact, 'setKey'>[]) => boolean) =>
+  (setKeys: readonly string[]): SetRule =>
+  (sets) => {
+    const arts: Pick<ICachedArtifact, 'setKey'>[] = []
+    for (let i = 0; i < sets.length; i++)
+      if (sets[i] >= 0)
+        arts.push({ setKey: setKeys[sets[i]] as ArtifactSetKey })
+    return allows(arts)
+  }
 
 /**
  * Whether some build of `arts` (a piece in each slot they have pieces for) keeps to `exclusion`:

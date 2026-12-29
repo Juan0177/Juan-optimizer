@@ -2233,7 +2233,12 @@ export const RotationTimeline = section(function RotationTimeline({
                                   'teamOpt.timing.energySkill',
                                   'Skill again, while the Burst waits for Energy'
                                 )
-                              : t('teamOpt.timing.entry', 'Entry (automatic)')
+                              : a.shardDash
+                                ? t(
+                                    'teamOpt.timing.shardDash',
+                                    'Dash to a Crystallize shard'
+                                  )
+                                : t('teamOpt.timing.entry', 'Entry (automatic)')
                         // (an action with the state it leaves its member in: named for both)
                         const stepText =
                           a.text === 'Entry'

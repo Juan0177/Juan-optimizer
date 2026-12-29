@@ -141,6 +141,37 @@
     "entries": [
       {
         "date": "2026-12-29",
+        "title": "Update to Stellar Optimizer 2.0.14",
+        "summary": "Rotation searches try every combo of the main DPS and several numbers of its turns side by side, Team optimize is faster and ranks gear changes better, KQM builds export as a team or a gcsim config, plus several fixes (Archaic Petra, Energy Recharge, saved data).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Team export**: the builds KQM found export as a team or as a gcsim config, with KQM's rotation and enemy."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Rotation search**: in the main DPS's turn every combo of its kit is tried, and rotations with a different number of the main DPS's turns are searched side by side, so different searches of one team end higher and closer together.",
+              "**Team optimize**: the search is faster and the build ranking offers the best combinations of gear changes, each as good as picked by hand.",
+              "Top builds list the team's weapons and sets only once."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Archaic Petra**: its wearer now dashes to pick up the Crystallize shard, and the dash counts in the rotation's length and Stamina (it used to be free, so the set was worth too much).",
+              "**Energy Recharge**: what a rotation's needs cost comes from the artifacts you actually own.",
+              "Team optimize no longer misses one of a member's three best pairs of sets in large inventories, and a saved result counts an artifact only in its own slot.",
+              "**Saved data**: the site starts in browsers that block saved data too (and warns that closing the page loses them), waits for data that take long to open, and uploads a database file without FileReader.",
+              "A page fetched ahead that never arrives no longer reloads the site, and lost texts are asked for again by themselves."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-29",
         "title": "Update to Stellar Optimizer 2.0.8",
         "summary": "Improve gives exact results much sooner and with less memory, searches leave more room for large pages and take less memory on iPhones and iPads, plus several fixes for Safari, KQM and the Team builds picture.",
         "sections": [

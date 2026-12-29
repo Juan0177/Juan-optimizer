@@ -342,12 +342,7 @@ export function rotationScorer(
     const waiting = keys.filter((k) => needs?.waiting?.[k])
     return {
       ...score,
-      er: Object.fromEntries(
-        Object.entries(needs ? rotationErNeeds(needs) : {}).map(([k, v]) => [
-          k,
-          Math.round(v as number),
-        ])
-      ),
+      er: needs ? rotationErNeeds(needs) : {},
       ...(waiting.length && { waiting }),
       ...(played.counted &&
         damage && {

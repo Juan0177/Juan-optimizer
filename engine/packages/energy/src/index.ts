@@ -21,6 +21,7 @@ export type { EnergyGauge, EnergyShortfall } from './energyTimeline'
 export { energyGauges, MAX_BUILD_ER, SHORT_ENERGY } from './energyTimeline'
 export {
   energyWeaponPerBurst,
+  hasEnergyRecharge,
   isCalcEnergyWeapon,
   isFavonius,
 } from './energyWeapons'

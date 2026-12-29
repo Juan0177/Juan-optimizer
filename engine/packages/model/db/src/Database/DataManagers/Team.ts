@@ -4,6 +4,7 @@ import type {
   MainStatKey,
 } from '@genshin-optimizer/gi/consts'
 import type { EleEnemyResKey } from '@genshin-optimizer/gi/keymap'
+import type { BuildTc } from './BuildTcDataManager'
 import type { CustomEnemy, InnateAura, TeamFightSettings } from './TeamEnemy'
 import type { TeamBuildSave, TeamEquipmentUndo } from './TeamEquipmentUndo'
 import type { TeamOpt, TeamOptBuffState } from './TeamOpt'
@@ -151,6 +152,8 @@ export type LoadoutExportSetting = {
   convertbuilds: string[]
   convertTcBuilds: string[]
   exportCustomMultiTarget: number[]
+  /** A build that is not saved here (one KQM found), which the member uses in the export */
+  buildInUse?: BuildTc
 }
 
 export const defLoadoutExportSetting = (): LoadoutExportSetting => ({

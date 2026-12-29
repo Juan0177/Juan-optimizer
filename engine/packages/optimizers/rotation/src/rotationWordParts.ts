@@ -123,8 +123,8 @@ const WORD_SORTS: readonly [RegExp, string][] = [
   [/^(CA|C\d*F?)(?![a-z])/i, 'CA'],
   [/^[th]?E(?![a-z])/i, 'E'],
   [/^Q(?![a-z])/i, 'Q'],
+  [/^(J )?[HL]?P(?![a-z])/i, 'P'],
   [/^[DJ](?![a-z])/i, 'D'],
-  [/^[HL]?P(?![a-z])/i, 'P'],
   [/^W\d/i, 'W'],
 ]
 export const wordSort = (word: string) =>

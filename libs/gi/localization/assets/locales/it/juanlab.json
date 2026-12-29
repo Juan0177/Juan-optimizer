@@ -141,6 +141,37 @@
     "entries": [
       {
         "date": "2026-12-29",
+        "title": "Aggiornamento a Stellar Optimizer 2.0.14",
+        "summary": "Le ricerche della rotazione provano ogni combo del DPS principale e più numeri di turni insieme, Ottimizza squadra è più veloce e classifica meglio i cambi di equipaggiamento, le build KQM si esportano come squadra o config gcsim, e diverse correzioni (Roccia arcaica, Ricarica energia, salvataggio dei dati).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Esporta squadra**: le build trovate da KQM si esportano come squadra o come config gcsim, con la rotazione e il nemico di KQM."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Ricerca della rotazione**: nel turno del DPS principale si prova ogni combo del suo kit, e le rotazioni con un diverso numero di turni del DPS principale si cercano fianco a fianco, così ricerche diverse della stessa squadra arrivano a risultati più alti e più vicini tra loro.",
+              "**Ottimizza squadra**: la ricerca è più veloce e la classifica delle build propone le migliori combinazioni di cambi di equipaggiamento, ognuna buona quanto scelta a mano.",
+              "Le build migliori elencano armi e set della squadra una volta sola."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Roccia arcaica**: chi la indossa ora scatta per raccogliere il frammento di Cristallizzazione, e lo scatto conta nella durata e nella stamina della rotazione (prima era gratis e il set valeva troppo).",
+              "**Ricarica energia**: il costo di quella che serve a una rotazione si calcola dai manufatti che hai davvero.",
+              "Ottimizza squadra non perde più una delle tre migliori coppie di set di un membro con inventari grandi, e un risultato salvato conta un manufatto solo nel suo slot.",
+              "**Dati salvati**: il sito parte anche nei browser che bloccano il salvataggio (e avvisa che i dati si perdono chiudendo la pagina), aspetta i dati che si aprono lentamente e carica un file di database anche senza FileReader.",
+              "Una pagina caricata in anticipo che non arriva non fa più ricaricare il sito, e i testi persi si richiedono da soli."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-29",
         "title": "Aggiornamento a Stellar Optimizer 2.0.8",
         "summary": "Migliora dà i risultati esatti molto prima e con meno memoria, le ricerche lasciano più spazio alle pagine grandi e consumano meno su iPhone e iPad, e diverse correzioni per Safari, KQM e l'immagine delle build della squadra.",
         "sections": [

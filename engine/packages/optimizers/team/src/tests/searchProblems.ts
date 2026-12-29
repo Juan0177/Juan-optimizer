@@ -30,6 +30,8 @@ export const [gladiators, troupe, noblesse, emblem, blizzard] = sets
 export const r = (key: string) => dynRead(key)
 
 export type Art = ICachedArtifact & { stats: Record<string, number> }
+export const setOf = ({ setKey }: Pick<ICachedArtifact, 'setKey'>) =>
+  (sets as readonly ArtifactSetKey[]).indexOf(setKey)
 
 export function random(seed: number) {
   return () => {
@@ -40,14 +42,26 @@ export function random(seed: number) {
   }
 }
 
-export function inventory(seed: number, perSlot = 8): Art[] {
+/**
+ * `setAt`: the set of a slot's piece `i`. `alike`: every piece has a good main stat and all the others,
+ * each within this share of the usual
+ */
+export function inventory(
+  seed: number,
+  perSlot = 8,
+  {
+    setAt,
+    alike,
+  }: { setAt?: (i: number) => ArtifactSetKey; alike?: number } = {}
+): Art[] {
   const rand = random(seed)
+  const more = (...mains: string[]) => (alike === undefined ? mains : [])
   const mains = {
     flower: ['hp'],
     plume: ['atk'],
-    sands: ['atk_', 'er', 'em'],
-    goblet: ['dmg_', 'atk_', 'em'],
-    circlet: ['cr', 'cd', 'atk_'],
+    sands: ['atk_', 'er', ...more('em')],
+    goblet: ['dmg_', ...more('atk_', 'em')],
+    circlet: ['cr', 'cd', ...more('atk_')],
   }
   const most: Record<string, number> = {
     hp: 4780,
@@ -68,9 +82,11 @@ export function inventory(seed: number, perSlot = 8): Art[] {
         [mainStatKey]: most[mainStatKey],
       }
       for (const key of ['atk_', 'atk', 'er', 'em', 'cr', 'cd'])
-        if (key !== mainStatKey && rand() < 0.6)
-          stats[key] = most[key] * 0.45 * rand()
-      const setKey = pick(sets)
+        if (key === mainStatKey) continue
+        else if (alike !== undefined)
+          stats[key] = most[key] * 0.2 * (1 + alike * (2 * rand() - 1))
+        else if (rand() < 0.6) stats[key] = most[key] * 0.45 * rand()
+      const setKey = setAt?.(i) ?? pick(sets)
       stats[setKey] = 1
       return { id: `${slotKey}${i}`, slotKey, setKey, mainStatKey, stats }
     })
@@ -115,13 +131,11 @@ export const problemOf = (
   ...more,
 })
 
-/** The best of every build (that meets the requirements and set rules), and how many do */
-export function bestOf({
-  arts,
-  objective,
-  constraints,
-  allowed,
-}: SearchProblem) {
+/** Goes through every build that meets the requirements and set rules */
+function eachBuild(
+  { arts, objective, constraints, rules }: SearchProblem,
+  visit: (value: number, build: readonly Art[]) => void
+) {
   const bySlot = allArtifactSlotKeys
     .map((slot) => arts.filter((a) => a.slotKey === slot) as Art[])
     .filter((slot) => slot.length)
@@ -131,8 +145,8 @@ export function bestOf({
     (read) => read.path[1],
     bySlot.length
   )
-  let best = Number.NEGATIVE_INFINITY
-  let met = 0
+  const setKeys = [...new Set(arts.map((a) => a.setKey))]
+  const allowed = rules?.(setKeys)
   const go = (i: number, build: Art[]) => {
     if (i < bySlot.length) {
       for (const art of bySlot[i]) go(i + 1, [...build, art])
@@ -142,12 +156,35 @@ export function bestOf({
       build.map((a) => ({ values: a.stats })) as never
     )
     if (constraints.some((c, j) => !(reached[j] >= c.min))) return
-    if (allowed && !allowed(build)) return
-    met++
-    best = Math.max(best, value)
+    if (allowed && !allowed(build.map((a) => setKeys.indexOf(a.setKey)))) return
+    visit(value, build)
   }
   go(0, [])
+}
+/** The best of every build (that meets the requirements and set rules), and how many do */
+export function bestOf(problem: SearchProblem) {
+  let best = Number.NEGATIVE_INFINITY
+  let met = 0
+  eachBuild(problem, (value) => {
+    met++
+    best = Math.max(best, value)
+  })
   return { best, met }
+}
+/** The best of the builds of each choice of sets (`choiceOf` a build, if it is one), the best first */
+export function bestOfEach(
+  problem: SearchProblem,
+  choiceOf: (build: readonly Art[]) => string | undefined
+) {
+  const best = new Map<string, number>()
+  eachBuild(problem, (value, build) => {
+    const choice = choiceOf(build)
+    if (choice !== undefined && !(best.get(choice)! >= value))
+      best.set(choice, value)
+  })
+  return [...best]
+    .map(([choice, value]) => ({ choice, value }))
+    .sort((a, b) => b.value - a.value)
 }
 export const countOf = (
   arts: readonly ICachedArtifact[],

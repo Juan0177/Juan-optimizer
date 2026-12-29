@@ -87,6 +87,29 @@ describe('a turn with a Skill whenever it is ready again', () => {
   })
 })
 
+describe('a held Skill', () => {
+  const triedAgain = (main: CharacterKey) => {
+    const members = ([main, 'Bennett'] as const).map((characterKey) => ({
+      characterKey,
+      name: characterKey,
+    }))
+    return startRotations(rotationParts(members, main))
+      .flat()
+      .map((steps) => steps.at(-2)!.words.join(' '))
+      .filter((turn) => turn.includes('hE?'))
+  }
+
+  it('is tried again after every hit or two of a turn: its team may fill it sooner', () => {
+    expect(triedAgain('Kinich')).toEqual(
+      expect.arrayContaining(['E 13[N1 hE?]', 'E 8[N2 hE?]'])
+    )
+  })
+
+  it('…not that of a kit without one', () => {
+    expect(triedAgain('HuTao')).toEqual([])
+  })
+})
+
 describe('the turns of a main DPS with a constellation', () => {
   it('are those it makes room for, and as other ways to play the same start those without it', () => {
     const starts = (constellation: number) =>
@@ -202,6 +225,27 @@ describe('a Skill that only begins with a press', () => {
     const { Gaming, Bennett } = rotationVocabulary(steps)
     expect(Gaming).toContain('E P')
     expect(Bennett?.filter((word) => word.startsWith('E'))).toEqual(['E'])
+  })
+})
+
+describe('a turn’s combo with an attack of another kind', () => {
+  const mixedOf = (...keys: CharacterKey[]) =>
+    rotationParts(
+      keys.map((characterKey) => ({ characterKey, name: characterKey })),
+      keys[0]
+    ).mixed.map(({ words }) => words.join(' '))
+
+  it('is one Charged Attack before strings alone, as its member may start one', () => {
+    expect(mixedOf('Arlecchino', 'Bennett')).toContain('CA 6[N3 D]')
+    expect(mixedOf('Keqing', 'Bennett')).toContain('N1 CA 6[N3 D]')
+  })
+
+  it('or a plunge after each Charged Attack, in a team for plunges', () => {
+    const plunges = /^\d\[N2 CA J HP\[collision\]\]$/
+    expect(mixedOf('Diluc', 'Xianyun').some((own) => plunges.test(own))).toBe(
+      true
+    )
+    expect(mixedOf('Diluc', 'Bennett').join()).not.toMatch(/P/)
   })
 })
 

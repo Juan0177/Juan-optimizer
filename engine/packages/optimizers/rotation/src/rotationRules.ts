@@ -5,8 +5,8 @@ import type {
 import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationScore } from './rotationCandidate'
-import type { ClimbRules, ClimbStart } from './rotationClimb'
-import { withinKinds } from './rotationDiversity'
+import type { ClimbRules, ClimbStart } from './rotationClimbRules'
+import { shapeOf, withinKinds } from './rotationDiversity'
 import type { RotationEditKinds } from './rotationEdits'
 import {
   allRotationEdits,
@@ -19,6 +19,7 @@ import {
 } from './rotationEdits'
 import { CLIMB } from './rotationGains'
 import { attacksWaiting } from './rotationKit'
+import { inOtherVisits, setupOf } from './rotationLoop'
 import { rotationMoves } from './rotationMoves'
 import type { ErPrice } from './rotationSearchEr'
 import { rotationParts, startRotations } from './rotationStarts'
@@ -176,13 +177,15 @@ export function searchRules(job: RotationSearchJob): {
   const parts = rotationParts(members, main, job.constellations)
   const writtenSteps = written && rotationWords(written.text, members)
   const given = job.starts.map((text) => rotationWords(text, members))
+  // (a player knows who comes first, and whose Burst is there every time)
+  const setup = writtenSteps && setupOf(writtenSteps, main)
   const starts: ClimbStart[] = [
     ...(only && writtenSteps
       ? // (a start is a change too: only one within what the search may change)
         given.filter((steps) => withinKinds(writtenSteps, steps, only))
       : given
     ).map((steps) => [steps]),
-    ...(job.fromKits ? startRotations(parts) : []),
+    ...(job.fromKits ? startRotations(parts, undefined, setup) : []),
   ]
   const from = writtenSteps ?? starts[0]?.[0] ?? []
   const worth = rotationWorth(base, {
@@ -229,6 +232,10 @@ export function searchRules(job: RotationSearchJob): {
           : undefined,
       short: (score) =>
         Object.values(worth.short(score)).reduce((sum, s) => sum + s, 0),
+      shapes: {
+        of: (steps) => shapeOf(steps, main),
+        others: (steps) => inOtherVisits(steps, main),
+      },
       exhaustive: true,
       // (a rotation a little worse than the one it comes from may still lead further)
       ...(!job.objective && {

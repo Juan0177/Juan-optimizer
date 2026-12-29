@@ -116,6 +116,7 @@ import { KqmInterrupted, KqmSettings } from './KqmMode'
 import { KqmProgress } from './KqmProgress'
 import { VersionsButton, VersionsDrawer } from './KqmVersionList'
 import { kqmOwnSetUp } from './kqmOwn'
+import { showKqmBuilds } from './kqmShownBuilds'
 import { followVersionSettings, syncVersion, versionRoot } from './kqmVersions'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberRotation } from './MemberRotation'
@@ -591,6 +592,16 @@ export default memo(function TeamBuildWorkspace({
   // windows still read with its builds, never the members' own)
   const kqmRun = mode === 'kqm' ? kqmResult : undefined
   const kqmRunShown = kqmRun ? (kqmView ?? kqmRun.result) : undefined
+  const kqmRunSettings = kqmRun?.runTeamOpt.kqm
+  useEffect(
+    () =>
+      kqmRunShown &&
+      showKqmBuilds(database, teamId, {
+        result: kqmRunShown,
+        kqm: kqmRunSettings,
+      }),
+    [database, teamId, kqmRunShown, kqmRunSettings]
+  )
   const kqmRunAttacks =
     kqmRun &&
     (kqmRun.rotation === 'played' && kqmRunShown?.played

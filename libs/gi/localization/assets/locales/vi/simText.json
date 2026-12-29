@@ -531,6 +531,7 @@
   "Waited {{0}} s for {{1}}'s {{2}} (no third dash in a row).": "Đã chờ {{0}} s để dùng {{2}} của {{1}} (không thể lướt lần thứ ba liên tiếp).",
   "Waited {{0}} s for {{1}}'s {{2}}.": "Đã chờ {{0}} s để dùng {{2}} của {{1}}.",
   "{{0}} used E again while {{1}} waited for Energy.": "{{0}} dùng thêm E trong lúc {{1}} chờ Năng Lượng.",
+  "{{0}} dashes to a Crystallize shard before leaving the field.": "{{0}} lướt tới nhặt một mảnh Kết Tinh trước khi rời sân.",
   "{{0}}: high and low plunges and the collision hit are not modelled for this character; \"{{1}}\" played as the kit's usual plunge.": "{{0}}: đáp từ cao, đáp từ thấp và đòn va chạm chưa được mô phỏng cho nhân vật này; \"{{1}}\" được chơi như đòn đáp thường dùng của kit.",
   "Traveler: story quest bonuses and all elemental resonances are assumed unlocked.": "Nhà Lữ Hành: giả định đã mở các phần thưởng từ nhiệm vụ cốt truyện và mọi cộng hưởng nguyên tố.",
   "{{0}}: no kit model yet (their actions were skipped)": "{{0}}: chưa có mô hình kit (các hành động của nhân vật này đã bị bỏ qua)",
