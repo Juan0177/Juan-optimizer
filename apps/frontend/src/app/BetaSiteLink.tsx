@@ -20,9 +20,8 @@ const RELEASED_SITE = 'https://stellaroptimizer.com'
 const { gold, goldLight, hairline } = giTokens
 
 /**
- * Beside the logo on the beta: a Beta tag that belongs to this site's name, then (wide screens) a
- * separate link to the released site. One pill holding both read as if the released site were the
- * beta.
+ * Beside the logo on the beta: a tag with the beta its data are from, then (wide screens) a separate
+ * link to the released site. One pill holding both read as if the released site were the beta.
  */
 export function BetaBadge() {
   const { t } = useTranslation('ui')
@@ -51,6 +50,7 @@ export function BetaBadge() {
             fontWeight: 700,
             letterSpacing: '0.03em',
             lineHeight: 1,
+            whiteSpace: 'nowrap',
             color: goldLight,
             bgcolor: alpha(gold, 0.1),
             boxShadow: `inset 0 0 0 1px ${alpha(gold, 0.38)}`,
@@ -61,7 +61,7 @@ export function BetaBadge() {
             },
           }}
         >
-          {t('betaSite.tag', 'Beta')}
+          {BETA}
         </Box>
       </Tooltip>
       <Tooltip
@@ -80,7 +80,9 @@ export function BetaBadge() {
             'Open the released site, stellaroptimizer.com'
           )}
           sx={{
-            display: { xs: 'none', lg: 'inline-flex' },
+            // (narrower, the tabs with their names and counts need the room; the footer has it too)
+            display: 'none',
+            '@media (min-width: 1320px)': { display: 'inline-flex' },
             alignItems: 'center',
             gap: 0.5,
             height: 26,
