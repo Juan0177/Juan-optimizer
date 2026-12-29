@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.31](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.31) (2026-12-30)
+
+### Fixed
+
+- **Search rotations.** It finds rotations again for teams whose normal rotation takes a little longer than “Longest rotation”, because a Skill or Burst isn’t ready sooner. Before, such a search ended with nothing found: at 25 s with a 25 s cooldown in the team, and at 20 s for many teams.
+
 ## [v2.0.30](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.30) (2026-12-30)
 
 ### Fixed

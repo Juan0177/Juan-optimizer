@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.31",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Search rotations.** It finds rotations again for teams whose normal rotation takes a little longer than “Longest rotation”, because a Skill or Burst isn’t ready sooner. Before, such a search ended with nothing found: at 25 s with a 25 s cooldown in the team, and at 20 s for many teams."
+    ]
+  },
+  {
     "version": "2.0.30",
     "date": "2026-12-30",
     "fixed": [
