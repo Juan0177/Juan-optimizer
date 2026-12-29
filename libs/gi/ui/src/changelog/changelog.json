@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.24",
+    "date": "2026-12-30",
+    "improved": [
+      "**3★ weapons in Team optimize.** 3★ weapons at level 70 and up are now tried without ticking them first, so a support can get one when it does more for the team. If you picked weapons by hand before, look through the list once: untick those you don't want, or choose \"All 4–5★\"."
+    ]
+  },
+  {
     "version": "2.0.23",
     "date": "2026-12-30",
     "fixed": [

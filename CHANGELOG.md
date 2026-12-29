@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.24](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.24) (2026-12-30)
+
+### Improved
+
+- **3★ weapons in Team optimize.** 3★ weapons at level 70 and up are now tried without ticking them first, so a support can get one when it does more for the team. If you picked weapons by hand before, look through the list once: untick those you don't want, or choose "All 4–5★".
+
 ## [v2.0.23](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.23) (2026-12-30)
 
 ### Fixed
