@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.28](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.28) (2026-12-30)
+
+### Fixed
+
+- **Search rotations.** On slower devices too, all rotations listed are now looked at for a first rotation or a setup, not only the best ones. The same rotation is no longer listed twice.
+- **Loading.** A slow or blocked picture on the loading screen no longer makes the site load twice.
+
 ## [v2.0.27](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.27) (2026-12-30)
 
 ### Fixed

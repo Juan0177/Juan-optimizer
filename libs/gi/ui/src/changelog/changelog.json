@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.0.28",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Search rotations.** On slower devices too, all rotations listed are now looked at for a first rotation or a setup, not only the best ones. The same rotation is no longer listed twice.",
+      "**Loading.** A slow or blocked picture on the loading screen no longer makes the site load twice."
+    ]
+  },
+  {
     "version": "2.0.27",
     "date": "2026-12-30",
     "fixed": [
