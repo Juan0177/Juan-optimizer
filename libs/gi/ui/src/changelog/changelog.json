@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.26",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Search rotations.** A rotation that goes on from its own end (a Skill used last, or the supports' turns after the main DPS) now comes with a first rotation or a setup, so its first round is no longer much weaker than the ones after it."
+    ]
+  },
+  {
     "version": "2.0.25",
     "date": "2026-12-30",
     "fixed": [

@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.26](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.26) (2026-12-30)
+
+### Fixed
+
+- **Search rotations.** A rotation that goes on from its own end (a Skill used last, or the supports' turns after the main DPS) now comes with a first rotation or a setup, so its first round is no longer much weaker than the ones after it.
+
 ## [v2.0.25](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.25) (2026-12-30)
 
 ### Fixed
