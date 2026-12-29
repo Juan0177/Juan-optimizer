@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.29",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Rotations in any language.** Character names in a rotation are now understood in every language, whatever language the site is in. Before, some members could be skipped after you changed the language or opened a team shared by someone who plays in another one, and the DPS was far too low."
+    ]
+  },
+  {
     "version": "2.0.28",
     "date": "2026-12-30",
     "fixed": [

@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.29](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.29) (2026-12-30)
+
+### Fixed
+
+- **Rotations in any language.** Character names in a rotation are now understood in every language, whatever language the site is in. Before, some members could be skipped after you changed the language or opened a team shared by someone who plays in another one, and the DPS was far too low.
+
 ## [v2.0.28](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.28) (2026-12-30)
 
 ### Fixed
