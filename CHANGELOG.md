@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.30](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.30) (2026-12-30)
+
+### Fixed
+
+- **Tabs left open.** Searches and Team optimize start normally in a tab that stayed open while several updates came out.
+
 ## [v2.0.29](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.29) (2026-12-30)
 
 ### Fixed

@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.30",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Tabs left open.** Searches and Team optimize start normally in a tab that stayed open while several updates came out."
+    ]
+  },
+  {
     "version": "2.0.29",
     "date": "2026-12-30",
     "fixed": [
