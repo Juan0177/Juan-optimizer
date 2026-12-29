@@ -34,7 +34,10 @@ const hide = () => setVisibility('hidden')
 const show = () => setVisibility('visible')
 
 /** The page as the browser opens it: how, and whether the browser has data */
-function load(how = 'navigate', { hasData = true } = {}) {
+function load(
+  how = 'navigate',
+  { hasData = true, onDied }: { hasData?: boolean; onDied?: () => void } = {}
+) {
   navigation = how
   startVisits({
     url: 'https://counts.test',
@@ -43,6 +46,7 @@ function load(how = 'navigate', { hasData = true } = {}) {
     shown: () => 'en',
     page: () => address,
     isTranslated: () => false,
+    onDied,
   })
   countStart(() => hasData)
 }
@@ -387,15 +391,54 @@ describe('an error', () => {
     expect(last().visit.runs).toEqual({ kqm: { started: 1 } })
   })
 
+  it('says so where a tab died in a run, not where nothing ran or the page was left', async () => {
+    const onDied = vi.fn()
+    load()
+    countPage('team-kqm')
+    await pass(7000)
+    die()
+    load('reload', { onDied })
+    expect(onDied).not.toHaveBeenCalled()
+    countRun('kqm')
+    await pass(7000)
+    leavePage()
+    load('reload', { onDied })
+    expect(onDied).not.toHaveBeenCalled()
+    countPage('team-kqm')
+    countRun('kqm')
+    await pass(7000)
+    die()
+    load('reload', { onDied })
+    expect(onDied).toHaveBeenCalledExactlyOnceWith(['kqm'])
+  })
+
   it('is no death in the first seconds, when a reload can say nothing either', async () => {
     load()
     countPage('home')
+    await pass(700)
+    // (Firefox: the page is kept as it has loaded)
+    window.dispatchEvent(new Event('pageshow'))
+    await pass(1300)
+    die()
+    load('reload')
     await pass(2000)
     die()
     load('reload')
     await pass(2000)
     hide()
     expect(posts.some(({ problems }) => problems)).toBe(false)
+  })
+
+  it('is a death with nothing running, once the page was there for some seconds', async () => {
+    load()
+    countPage('home')
+    await pass(6000)
+    die()
+    load('reload')
+    await pass(2000)
+    expect(last().problems).toMatchObject([
+      { kind: 'died', message: 'The tab died with nothing running, on home' },
+    ])
   })
 
   it('is no death when the computer was off for long', async () => {

@@ -560,7 +560,7 @@ export function energyFromRotation(
     member.weaponTriggers = weaponTriggers[key] ?? {}
     member.weaponEnergyTriggers = filledWeaponTriggers(key, weaponTriggers[key])
     member.favoniusProcs = favonius[key]?.procs ?? 0
-    Object.assign(member, setDrains(sim.hits, key, inWindow, per))
+    Object.assign(member, setDrains(sim.hits, key, inWindow, per, trace))
     member.favoniusCatchBy = favonius[key]?.catchBy ?? key
     member.favoniusCatchShares = favonius[key]?.shares
     if (attackEnergy[key])

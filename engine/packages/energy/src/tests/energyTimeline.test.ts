@@ -541,4 +541,36 @@ describe('the written rotation Energy gauge', () => {
       ).Xiangling?.required
     ).toBe(233.4)
   })
+
+  it('takes Shimenawa’s Reminiscence’s 15 Energy from a build wearing its 4 pieces', () => {
+    const drain = (frame: number): TeamEnergyEvent => ({
+      kind: 'setDrain',
+      frame,
+      amount: 15,
+      character: 'Bennett',
+      set: 'ShimenawasReminiscence',
+    })
+    const need = (events: TeamEnergyEvent[], pieces?: number) =>
+      trackEnergyRecharge(
+        trace(events),
+        settings(),
+        pieces
+          ? { sets: { Bennett: { ShimenawasReminiscence: pieces } } }
+          : {},
+        false
+      ).Bennett?.required
+    const early = [cast(0), drain(20), particles(100, 10)]
+    expect(need(early)).toBe(200)
+    expect(need(early, 2)).toBe(200)
+    // (just after the Burst the gauge is empty: nothing to take)
+    expect(need(early, 4)).toBe(200)
+    const late = [cast(0), particles(100, 10), drain(300), particles(400, 5)]
+    expect(need(late)).toBe(133.4)
+    // 60 + 15 from 15 particles of 3
+    expect(need(late, 4)).toBe(166.7)
+    // (right before the Burst, from a full gauge: no ER pays it)
+    expect(need([cast(0), particles(100, 10), drain(590)], 4)).toBe(
+      Number.POSITIVE_INFINITY
+    )
+  })
 })

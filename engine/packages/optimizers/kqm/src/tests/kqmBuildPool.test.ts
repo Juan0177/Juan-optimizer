@@ -485,4 +485,26 @@ describe("a KQM run's builders", () => {
     vi.advanceTimersByTime(30_000)
     expect(live()).toHaveLength(0)
   })
+  it('asks for its builders again a while after their file did not load', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    FakeWorker.quick = false
+    const builder = kqmProblemBuilder({} as never, () => false)
+    const build = () => builder.build(team, settings).catch(() => undefined)
+    const first = build()
+    for (const wait of [1000, 4000, 0]) {
+      for (const worker of live()) worker.onerror?.({})
+      await vi.advanceTimersByTimeAsync(wait)
+    }
+    expect(live()).toHaveLength(0)
+    await first
+    const { length } = FakeWorker.made
+    await build()
+    expect(FakeWorker.made).toHaveLength(length)
+    FakeWorker.quick = true
+    await vi.advanceTimersByTimeAsync(5000)
+    const later = build()
+    expect(live()).toHaveLength(1)
+    live()[0].built()
+    expect(await later).toEqual({})
+  })
 })

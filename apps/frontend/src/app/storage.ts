@@ -17,6 +17,7 @@ const KEEP_LOCAL_KEYS = new Set([
   'GOEnkaUid',
   'artifactSetOrder',
   'go_opt_gpu',
+  'go_tab_died',
   'snow_effect_enabled',
   'snow_intensity',
   'share_style',

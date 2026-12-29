@@ -1,4 +1,4 @@
-import { deviceMemoryGb } from './deviceMemory'
+import { deviceMemoryGb, noteTabDied } from './deviceMemory'
 
 describe('deviceMemoryGb', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -31,6 +31,26 @@ describe('deviceMemoryGb', () => {
     vi.stubGlobal('navigator', { userAgent: chrome, deviceMemory })
     vi.stubGlobal('performance', { memory: { totalJSHeapSize } })
     expect(deviceMemoryGb()).toBe(gb)
+  })
+
+  it.each([
+    ['little', { userAgent: chrome, deviceMemory: 8 }, 4],
+    ['less where there was little', { userAgent: safari }, 2],
+    ['little where the browser doesn’t say', { userAgent: firefox }, 4],
+  ])('is %s for a week after a tab died', (_, navigator, gb) => {
+    vi.useFakeTimers()
+    const kept = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => kept.set(key, value),
+    })
+    vi.stubGlobal('navigator', navigator)
+    const before = deviceMemoryGb()
+    noteTabDied()
+    expect(deviceMemoryGb()).toBe(gb)
+    vi.advanceTimersByTime(8 * 24 * 60 * 60 * 1000)
+    expect(deviceMemoryGb()).toBe(before)
+    vi.useRealTimers()
   })
 
   it('is nothing outside a browser', () => {

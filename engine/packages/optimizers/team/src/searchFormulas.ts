@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
 import type { KqmFormulaIR } from '@genshin-optimizer/gi/solver'
 import {
   graphValues,
@@ -19,6 +20,11 @@ export interface SearchFormulas {
   valuesAt: (stats: Float64Array) => Float64Array
   /** What each requirement asks for */
   mins: readonly number[]
+  /**
+   * Whether each of them is a sum of stats and set bonuses, so that its slope anywhere says all about
+   * it (absent: not looked at)
+   */
+  areSums?: boolean
   /** The part of the damage no piece changes */
   fixed: number
 }
@@ -39,16 +45,28 @@ function compile(graph: KqmFormulaIR) {
 function fixedPart(graph: KqmFormulaIR, moves: (step: number) => boolean) {
   const { ops, starts, args, outputs } = graph
   /** That part as products of steps, which add up to it */
-  const productsOf = (step: number): number[][] => {
-    if (!moves(step)) return [[step]]
-    const operands = [...args.subarray(starts[step], starts[step + 1])]
-    if (ops[step] === ADD) return operands.flatMap(productsOf)
-    const [moving, ...others] = operands.filter(moves)
-    if (ops[step] !== MUL || others.length) return []
-    const still = operands.filter((operand) => !moves(operand))
-    return productsOf(moving).map((product) => [...product, ...still])
+  const products: number[][] = []
+  /** Adds what stays of `step`, times the steps of `still` */
+  const find = (step: number, still: readonly number[]) => {
+    if (!moves(step)) {
+      products.push([step, ...still])
+      return
+    }
+    const end = starts[step + 1]
+    if (ops[step] === ADD)
+      for (let i = starts[step]; i < end; i++) find(args[i], still)
+    if (ops[step] !== MUL) return
+    let moving: number | undefined
+    for (let i = starts[step]; i < end; i++)
+      if (moves(args[i])) {
+        if (moving !== undefined) return
+        moving = args[i]
+      }
+    if (moving === undefined) return
+    const others = args.subarray(starts[step], end)
+    find(moving, [...still, ...others.filter((step) => !moves(step))])
   }
-  const products = productsOf(outputs[0])
+  find(outputs[0], [])
   const valuesAt = graphValues(graph, Int32Array.from(products.flat()))
   return (stats: Float64Array) => {
     const values = valuesAt(stats)
@@ -63,6 +81,35 @@ function fixedPart(graph: KqmFormulaIR, moves: (step: number) => boolean) {
   }
 }
 
+/** What a step hangs on: nothing, sets, a sum of stats (each at a fixed amount) and sets, or more */
+const FIXED = 0
+const OF_SETS = 1
+const SUM = 2
+const MORE = 3
+/** Whether a graph's outputs after the first are sums of stats and of what the sets give */
+function areSums({ ops, starts, args, columns, outputs }: KqmFormulaIR) {
+  const sets = new Set<string>(allArtifactSetKeys)
+  const kinds = new Uint8Array(ops.length)
+  const kindOf = (step: number) => (step < 0 ? FIXED : kinds[step])
+  for (let step = 0; step < ops.length; step++) {
+    const from = starts[step]
+    if (ops[step] === READ) {
+      kinds[step] = sets.has(columns[args[from]]) ? OF_SETS : SUM
+      continue
+    }
+    let most = FIXED
+    let moving = 0
+    for (let i = from; i < starts[step + 1]; i++) {
+      const kind = kindOf(args[i])
+      most = Math.max(most, kind)
+      if (kind) moving++
+    }
+    const staysSum = ops[step] === ADD || (ops[step] === MUL && moving === 1)
+    kinds[step] = most === SUM && !staysSum ? MORE : most
+  }
+  return outputs.every((step, o) => !o || kindOf(step) <= SUM)
+}
+
 export function formulasOf({
   objective,
   constraints,
@@ -75,6 +122,7 @@ export function formulasOf({
     bare,
     valuesAt,
     mins: constraints.map((c) => c.min),
+    areSums: areSums(graph),
     fixed: fixedPart(graph, (step) => step >= 0)(bare),
   }
 }

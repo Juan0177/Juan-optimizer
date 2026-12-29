@@ -425,11 +425,11 @@ export interface SimContext extends StaminaContext {
    * A Geo construct appears for `duration` frames (kqmsim's Constructs.New). One of a `kind`
    * replaces the newest standing one of that kind (kqmsim's refresh: Albedo's Solar Isotoma,
    * Ningguang's Jade Screen, Itto's Ushi), unless `replace` is false (Zhongli's steles below his
-   * maximum)
+   * maximum) or `'all'` (his Burst at C2)
    */
   construct(
     duration: number,
-    options?: { kind?: string; replace?: boolean }
+    options?: { kind?: string; replace?: boolean | 'all' }
   ): void
   readonly moonsign: number
   /** The Stellar Radiance currently active on the party (Conduct takes precedence). */

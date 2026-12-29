@@ -19,22 +19,26 @@ describe('Grand Accord', () => {
     return { casts, windows }
   }
 
-  it('counts a Skill 0.1 s after its cast', () => {
+  it('counts a Skill 0.03 s after its cast', () => {
     const { casts, windows } = run('Xianyun E -> HuTao E W1', [
       'Xianyun',
       'HuTao',
     ])
-    expect(windows).toEqual([['HuTao', casts('HuTao', 'E')[0] + 6, 1800]])
+    expect(windows).toEqual([['HuTao', casts('HuTao', 'E')[0] + 2, 1800]])
   })
 
-  it('counts a Burst 0.1 s after its state ends: as it can be cancelled, at her first hit for Keqing', () => {
+  it('counts a Burst 0.03 s after it can be cancelled, before their hits for Keqing and Pingmo', () => {
     const xianyun = run('HuTao E -> Xianyun Q W1', ['HuTao', 'Xianyun'])
     expect(xianyun.windows).toEqual([
-      ['Xianyun', xianyun.casts('Xianyun', 'Q')[0] + 99 + 6, 1800],
+      ['Xianyun', xianyun.casts('Xianyun', 'Q')[0] + 99 + 2, 1800],
     ])
     const keqing = run('Shenhe E -> Keqing Q W1', ['Shenhe', 'Keqing'])
     expect(keqing.windows).toEqual([
-      ['Keqing', keqing.casts('Keqing', 'Q')[0] + 56 + 6, 1800],
+      ['Keqing', keqing.casts('Keqing', 'Q')[0] + 53 + 2, 1800],
+    ])
+    const pingmo = run('HuTao E -> Pingmo Q W1', ['HuTao', 'Pingmo'])
+    expect(pingmo.windows).toEqual([
+      ['Pingmo', pingmo.casts('Pingmo', 'Q')[0] + 72 + 2, 1800],
     ])
   })
 
@@ -58,11 +62,11 @@ describe('Grand Accord', () => {
       ['Xianyun', 'HuTao']
     )
     const [first, second] = casts('HuTao', 'E')
-    expect(second).toBeGreaterThan(first + 6 + 18 * 60)
+    expect(second).toBeGreaterThan(first + 2 + 18 * 60)
     // (Hu Tao's second Skill finds no cast to pair with; Xianyun's Burst pairs with it)
     expect(windows.map(([owner, start]) => [owner, start])).toEqual([
-      ['HuTao', first + 6],
-      ['Xianyun', casts('Xianyun', 'Q')[0] + 99 + 6],
+      ['HuTao', first + 2],
+      ['Xianyun', casts('Xianyun', 'Q')[0] + 99 + 2],
     ])
   })
 })

@@ -48,7 +48,13 @@ export type { KqmQuickRun } from './kqmQuickRun'
 export { kqmQuickRun } from './kqmQuickRun'
 export { backgroundKqmReplay, backgroundTeamReplay } from './kqmReplayClient'
 export type { KqmRunner, KqmTriedRun } from './kqmRunClient'
-export { kqmRunner, pickTeamKqm, runTeamKqm } from './kqmRunClient'
+export {
+  followKqmRuns,
+  isKqmRunning,
+  kqmRunner,
+  pickTeamKqm,
+  runTeamKqm,
+} from './kqmRunClient'
 export { kqmTeamSensitivity } from './kqmSensitivity'
 export {
   KQM_ER_DEFAULT,

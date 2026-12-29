@@ -95,6 +95,14 @@ function bondWindow(c: SimContext, minDebt: number) {
 /** Balemoon Rising's heal: only her own Burst heals her in combat */
 const BURST_HEAL = 'Balemoon Rising (Heal)'
 
+/**
+ * C2's Balemoon Bloodfire, from the directive's absorption: the game's data fires it 0.75 s later
+ * on her clock, the connection's delay on top (an in-game combat log: 49 frames; gcsim: 50)
+ */
+const BLOODFIRE_DELAY = 50
+/** Out of a cancelled Charged Attack it lands at once (a 30 fps recording) */
+const BLOODFIRE_DELAY_CANCELLED = 1
+
 /** Blood-Debt Directive debt (of Max HP) by level */
 const DIRECTIVE_DEBT = [0, 0.65, 1.3]
 
@@ -102,7 +110,11 @@ const DIRECTIVE_DEBT = [0, 0.65, 1.3]
  * Balemoon Rising and a Charged Attack absorb the nearby directive: its Bond of Life (limited to
  * 1.45 Max HP per Skill), C4's refund and C2's Bloodfire (A1 assumed, as in Illuga's kit).
  */
-function absorbDirective(c: SimContext, s: ArleState) {
+function absorbDirective(
+  c: SimContext,
+  s: ArleState,
+  bloodfireDelay = BLOODFIRE_DELAY
+) {
   if (s.directive === undefined) return
   s.directive = undefined
   const now = clock(c)
@@ -122,16 +134,16 @@ function absorbDirective(c: SimContext, s: ArleState) {
   }
   if (cons >= 2 && level >= 2 && now > s.c2Icd) {
     s.c2Icd = now + 600
-    // (in game it lands about 1 frame after the pickup, from a 30 fps recording of a cancelled CA;
-    // gcsim queues it 50 frames later, which put it after the next Normal Attack)
-    c.hit(1, {
-      path: ['constellation2', 'bloodfireDmg'],
-      tag: 'other',
-      element: 'pyro',
-      applies: true,
-      icd: 'none',
-      label: 'Balemoon Bloodfire (C2)',
-    })
+    c.atCharacter('Arlecchino', bloodfireDelay, (c2) =>
+      c2.hit(0, {
+        path: ['constellation2', 'bloodfireDmg'],
+        tag: 'other',
+        element: 'pyro',
+        applies: true,
+        icd: 'none',
+        label: 'Balemoon Bloodfire (C2)',
+      })
+    )
   }
 }
 
@@ -213,7 +225,13 @@ export const kit = defineKit({
         // Cancelled out of a Normal Attack, the windup is 12 frames shorter
         const w = previous?.kind === 'normal' ? 12 : 0
         ctx.frameTrace?.windups.push({ at: 0, frames: -w })
-        ctx.at(12 - w, (c2) => absorbDirective(c2, s))
+        ctx.at(12 - w, (c2) =>
+          absorbDirective(
+            c2,
+            s,
+            action.cancel ? BLOODFIRE_DELAY_CANCELLED : BLOODFIRE_DELAY
+          )
+        )
         if (action.cancel) return { frames: 13 - w }
         ctx.at(37 - w, (c2) => {
           // the sheet's Pyro infusion follows the Bond of Life state (Masque of the Red Death)

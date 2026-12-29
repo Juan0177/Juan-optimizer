@@ -153,6 +153,38 @@ describe('Pingmo', () => {
     )
   })
 
+  it('the Epiphany outlasts its realm by 3 s: Enigmas deal their DMG in them, and a Skill keeps the Zithersongs coming', () => {
+    const labels = (sim: ReturnType<typeof play>, from: number, to: number) =>
+      sim.hits
+        .filter((h) => h.characterKey === 'Pingmo' && h.t > from && h.t <= to)
+        .map((h) => h.label)
+    // (an active hit 21.5 s and one 23.5 s after the Burst's)
+    const at = (seconds: number) => 78 + sec(seconds)
+    const late = play('Pingmo Q -> Bennett E W40', ['Pingmo', 'Bennett'], {
+      kits: {
+        ...kitModels,
+        Bennett: probe('Bennett', 'normal', [0]),
+      },
+    })
+    const cast = late.actions.find((a) => a.characterKey === 'Bennett')!.start
+    const manifested = (seconds: number) => {
+      const sim = play('Pingmo Q -> Bennett E W40', ['Pingmo', 'Bennett'], {
+        kits: {
+          ...kitModels,
+          Bennett: probe('Bennett', 'normal', [at(seconds) - cast]),
+        },
+      })
+      return labels(sim, at(seconds), at(seconds) + 1)
+    }
+    expect(manifested(21.5)).toEqual(['Lake Lotus'])
+    expect(manifested(23.5)).toEqual(['Lake Lotus (Hydro)'])
+    const zithers = (text: string) =>
+      hitFrames(run(text, ['Pingmo']), 'Arbored Zithersong').length
+    expect(zithers('Pingmo Q W30')).toBe(5)
+    // (the sixth, 20.4 s in)
+    expect(zithers('Pingmo Q W10 E W20')).toBe(6)
+  })
+
   it("the Burst's hit has its own buffs: A4 and C1 (as all three sceneries) and C6's CRIT DMG", () => {
     const sim = run('Pingmo Q W20', ['Pingmo'], { Pingmo: 6 })
     const [zither, second] = hitFrames(sim, 'Arbored Zithersong')
@@ -257,6 +289,16 @@ describe('Pingmo', () => {
     expect(
       normals.map((h) => state(h, 'Pingmo.c6Burst')).filter(Boolean).length
     ).toBe(7)
+  })
+
+  it('C6: the infusion goes on for 0.5 s after the 7th hit, without its DMG increase', () => {
+    const sim = run('Pingmo Q N3 D N3', ['Pingmo'], { Pingmo: 6 })
+    const normals = sim.hits.filter((h) => h.tag === 'normal')
+    expect(normals).toHaveLength(10)
+    expect(normals[7].t - normals[6].t).toBeLessThan(30)
+    expect(normals.map((h) => [h.element, state(h, 'Pingmo.c6Burst')])).toEqual(
+      [...Array(7).fill(['hydro', 'on']), ...Array(3).fill(['hydro', ''])]
+    )
   })
 
   it('attack data: her Skill and Burst hits apply Hydro with no ICD; Vista triggers and Enigma manifestations share one application per 1.5 s', () => {

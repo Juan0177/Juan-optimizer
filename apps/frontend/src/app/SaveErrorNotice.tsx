@@ -9,6 +9,7 @@ import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded'
 import { Tooltip } from '@mui/material'
 import { Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DISK_FULL, isDiskFull } from './diskFull'
 
 const noop = () => () => undefined
 
@@ -50,9 +51,13 @@ export function SaveErrorNotice() {
     cached ? (onChange) => cached.follow(onChange) : noop,
     () => cached?.error
   )
+  // (the saves tried after it fail with other errors: the browser closed its database)
+  const [isFull, setIsFull] = useState(false)
+  if (error ? !isFull && isDiskFull(error) : isFull) setIsFull(!isFull)
+  const problem = isFull ? DISK_FULL : error
   useEffect(() => {
-    if (error) reportProblem('storage', error)
-  }, [error])
+    if (problem) reportProblem('storage', problem)
+  }, [problem])
   useEffect(() => {
     if (!error) return
     const warn = (event: BeforeUnloadEvent) => {
@@ -74,6 +79,7 @@ export function SaveErrorNotice() {
     <Suspense fallback={null}>
       <SaveErrorToast
         error={error}
+        isFull={isFull}
         open={!closed}
         onClose={() => setClosed(true)}
       />
@@ -83,10 +89,12 @@ export function SaveErrorNotice() {
 
 function SaveErrorToast({
   error,
+  isFull,
   open,
   onClose,
 }: {
   error: unknown
+  isFull: boolean
   open: boolean
   onClose: () => void
 }) {
@@ -103,7 +111,12 @@ function SaveErrorToast({
           placement="top"
         >
           <span>
-            {t('storage.notSaved', 'Changes not saved yet: retrying')}
+            {isFull
+              ? t(
+                  'storage.diskFull',
+                  'Your device is out of space, so changes are not being saved. Free up some space and they will be saved.'
+                )
+              : t('storage.notSaved', 'Changes not saved yet: retrying')}
           </span>
         </Tooltip>
       }

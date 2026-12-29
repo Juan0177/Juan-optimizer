@@ -5,6 +5,14 @@ import { IconButton, InputAdornment, TextField } from '@mui/material'
 import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
+/**
+ * Whether a search box may take the focus by itself: not on a phone, where its keyboard would cover
+ * the list, or not come up at all when the box is tapped later. (Some phones say that they can
+ * hover: the pointer tells)
+ */
+export const takesFocus = () =>
+  !window.matchMedia?.('(pointer: coarse)').matches
+
 /** The search box of a list, with its ✕ once something is typed */
 export function SearchField({
   value,
@@ -17,7 +25,7 @@ export function SearchField({
   onChange: (value: string) => void
   /** What it searches: its placeholder, and read out */
   label: string
-  /** With a mouse only: on a phone it would open the keyboard */
+  /** Not on a phone (`takesFocus`) */
   autoFocus?: boolean
   sx?: SxProps<Theme>
 }) {
@@ -26,8 +34,7 @@ export function SearchField({
   const focused = useRef(autoFocus)
   // (a page drawn ahead: once it is shown)
   useLayoutEffect(() => {
-    if (focused.current && window.matchMedia?.('(hover: hover)').matches)
-      input.current?.focus()
+    if (focused.current && takesFocus()) input.current?.focus()
   }, [])
   const clear = () => {
     onChange('')

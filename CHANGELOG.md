@@ -4,6 +4,40 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.20](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.20) (2026-12-29)
+
+### Fixed
+
+- **Weak connections.** When the connection drops while a page opens, the site now waits up to half a minute for it to come back, instead of staying empty. A run whose parts do not arrive goes on by itself more often.
+- **Memory.** Searching rotations takes less memory while a KQM run goes on beside it, and for a week after the tab has closed during a run, so the browser is less likely to close it.
+- **Full disk.** The site now tells you when your device is out of space and your changes are not being saved.
+
+## [v2.0.19](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.19) (2026-12-29)
+
+### Improved
+
+- **7.4 beta 3.** The Enlightened characters and both new bosses of the next Stygian Onslaught season now follow the timings and values of the beta's game files. A team saved before shows it once you use Replace rotation in Write rotation.
+
+## [v2.0.18](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.18) (2026-12-29)
+
+### Fixed
+
+- **Search on phones.** Lists with a search now open with the whole list in view, and the keyboard comes up once you tap the search.
+- **KQM Theorycrafting.** Dragging with the mouse inside a member's lock menu no longer moves the member in the team.
+
+## [v2.0.17](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.17) (2026-12-29)
+
+### Fixed
+
+- **Energy Recharge.** What a team needs now counts the Energy that an artifact set takes from its wearer, and KQM Theorycrafting ranks such sets by the Energy Recharge they ask for.
+- **Rotation damage.** Some hits that follow a Charged Attack, and some buffs that build up with each hit, now come at the moment they do in the game. A team saved before shows it once you use Replace rotation in Write rotation.
+
+## [v2.0.16](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.16) (2026-12-29)
+
+### Improved
+
+- **Top builds.** Ranking your team's weapons and artifact sets after Team optimize takes about a third less time, and half as long for some teams, with the same best teams found.
+
 ## [v2.0.14](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.14) (2026-12-29)
 
 ### Fixed

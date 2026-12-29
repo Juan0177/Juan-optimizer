@@ -15,8 +15,8 @@ import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { compareTeamKqm, optimizeTeamKqm } from './kqm'
 import {
   type KqmReplaySetup,
-  kqmBuildThreads,
   kqmBuildWorkers,
+  kqmPoolSize,
 } from './kqmBuildPool'
 import { type KqmMeasuredEnergy, withMeasuredEnergy } from './kqmEnergy'
 import type { KqmQuickRun } from './kqmQuickRun'
@@ -253,7 +253,7 @@ const requestOf = (
       ...(rotation && { rotation: setup as KqmReplaySetup }),
     },
     snapshot,
-    buildThreads: kqmBuildThreads(),
+    buildThreads: kqmPoolSize(),
   }
 }
 
@@ -371,19 +371,46 @@ async function inWorker<T>(
   }
 }
 
+let going = 0
+const followers = new Set<() => void>()
+/** Whether the page has a team's KQM run going (not those of the rotations a search tries) */
+export const isKqmRunning = () => going > 0
+/** Calls `listener` as one starts or ends; the returned function stops it */
+export function followKqmRuns(listener: () => void) {
+  followers.add(listener)
+  return () => {
+    followers.delete(listener)
+  }
+}
+function countRuns(change: number) {
+  going += change
+  for (const listener of followers) listener()
+}
+
 /** `optimizeTeamKqm` in a worker of its own: the page stays free, and doesn't hold the run up */
-export function runTeamKqm({
+export async function runTeamKqm(
+  args: TeamKqmArgs
+): Promise<KqmResult | undefined> {
+  countRuns(1)
+  try {
+    return await teamKqmInWorker(args)
+  } finally {
+    countRuns(-1)
+  }
+}
+
+type TeamKqmArgs = Job &
+  Written &
+  Pick<KqmRunArgs, 'database' | 'isCancelled' | 'onStep' | 'onEarly'>
+
+function teamKqmInWorker({
   rotation,
   database,
   isCancelled,
   onStep,
   onEarly,
   ...job
-}: Job &
-  Written &
-  Pick<KqmRunArgs, 'database' | 'isCancelled' | 'onStep' | 'onEarly'>): Promise<
-  KqmResult | undefined
-> {
+}: TeamKqmArgs): Promise<KqmResult | undefined> {
   return inWorker(
     () => {
       endIdleWorkers()

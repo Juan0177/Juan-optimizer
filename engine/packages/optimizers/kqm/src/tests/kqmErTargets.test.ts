@@ -7,6 +7,7 @@ import { charKeyToLocCharKey } from '@genshin-optimizer/gi/consts'
 import type { LoadoutDatum, TeamOpt } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { afterAll, describe, expect, it, vi } from 'vitest'
+import { optimizeTeamKqm } from '../kqm'
 import { createKqmRunProblems } from '../kqmRunProblems'
 import { createKqmRunSettings } from '../kqmRunSettings'
 import { kqmWeapons } from '../kqmWeapons'
@@ -33,9 +34,9 @@ async function kqmWithoutShenheTarget() {
       },
     }
   })
-  const { optimizeTeamKqm } = await import('../kqm.js')
+  const mocked = await import('../kqm.js')
   vi.doUnmock('@genshin-optimizer/engine/energy')
-  return optimizeTeamKqm
+  return mocked.optimizeTeamKqm
 }
 
 describe('KQM with the ER calculator', () => {
@@ -132,6 +133,42 @@ describe('KQM with the ER calculator', () => {
     expect(every(reset)).toBe(3)
     expect(reset?.rotationTime).toBe(18)
   })
+
+  it('ranks a set that takes its wearer’s Energy by the Energy Recharge it asks for', async () => {
+    const { database, teamId, teamOpt } = setup()
+    const settings = defaultEnergyCalculator([ayaka, shenhe], 20)
+    // (170% for Ayaka by themselves; Shimenawa's drain, played 3 times, would ask for 300%)
+    Object.assign(settings.members[ayaka]!, {
+      flatEnergy: 40,
+      shimenawaProcs: 3,
+    })
+    settings.members[shenhe]!.flatEnergy = 40
+    teamOpt.kqm = {
+      ...teamOpt.kqm!,
+      energySource: 'calculator',
+      energyCalculator: settings,
+      weaponList: 2,
+      excludedWeapons: [ayaka, shenhe].flatMap((k) =>
+        kqmWeapons(k, undefined, { all: true })
+          .map((w) => w.key)
+          .filter((w) => w !== 'AmenomaKageuchi' && w !== 'CalamityQueller')
+      ),
+    }
+    teamOpt.attacks = {
+      [ayaka]: [{ path: ['normal', '0'], hits: 20, hitMode: 'avgHit' }],
+    }
+    const result = (await optimizeTeamKqm({
+      database,
+      teamId,
+      gender: 'F',
+      teamOpt,
+      maxRounds: 1,
+    }))!
+    const { sets } = result.rankings[ayaka]!
+    const short = sets.filter((s) => s.unmet).map((s) => s.sets)
+    expect(sets.length).toBeGreaterThan(10)
+    expect(short).toEqual([{ ShimenawasReminiscence: 4 }])
+  }, 60_000)
 
   it('gives a member the calculator has no target for no requirement', async () => {
     const optimizeTeamKqm = await kqmWithoutShenheTarget()

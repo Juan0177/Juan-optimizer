@@ -51,11 +51,16 @@ export const partyHasAccord = (members: readonly CharacterKey[]) =>
 const GRAND_ACCORD_WINDOW = 8 * 60
 const GRAND_ACCORD_DURATION = 30 * 60
 const GRAND_ACCORD_COOLDOWN = 18 * 60
-/** A cast counts 0.1 s after a Skill's start or a Burst's state's end */
-const GRAND_ACCORD_CAST_DELAY = 6
-/** Bursts whose state ends at their first hit, not as they can be cancelled */
-const BURST_STATE_ENDS: Partial<Record<CharacterKey, number>> = {
-  Keqing: 56,
+/** A cast counts 0.03 s after a Skill's start or the point of a Burst its files name */
+const GRAND_ACCORD_CAST_DELAY = 2
+/**
+ * Bursts that count before they can be cancelled (as the others do): Yanfei's at the end of the
+ * state before its hit, Keqing's at 95% of that one (56 frames), Pingmo's at 92% of the state its
+ * hit ends (78 frames)
+ */
+const BURST_COUNTS_AT: Partial<Record<CharacterKey, number>> = {
+  Keqing: 53,
+  Pingmo: 72,
   Yanfei: 24,
 }
 
@@ -103,7 +108,7 @@ export function createGrandAccord(
     ) {
       if (!enabled || (kind !== 'skill' && kind !== 'burst')) return
       if (!isRadiantYang(member) && !isProfoundYin(member)) return
-      const end = kind === 'burst' ? (BURST_STATE_ENDS[member] ?? cancel) : 0
+      const end = kind === 'burst' ? (BURST_COUNTS_AT[member] ?? cancel) : 0
       ctx.at(end, (c) => {
         if (c.now >= readyAt)
           c.at(GRAND_ACCORD_CAST_DELAY, (c2) => count(c2, member))

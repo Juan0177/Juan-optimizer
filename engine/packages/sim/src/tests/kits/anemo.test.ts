@@ -1277,8 +1277,8 @@ describe('Xiao (Enlightened, 7.4 beta game files)', () => {
     const xiaoE = sim.actions.find(
       (a) => a.characterKey === 'Xiao' && a.text === 'E'
     )!
-    // (his Skill, the second cast, counts 6 frames in)
-    expect(ga[0].t).toBe(xiaoE.start + 6)
+    // (his Skill, the second cast, counts 2 frames in)
+    expect(ga[0].t).toBe(xiaoE.start + 2)
   })
 })
 

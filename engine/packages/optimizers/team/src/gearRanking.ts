@@ -19,7 +19,7 @@ import type {
   TeamOptResult,
   TeamOptSearchEffort,
 } from './solveTypes'
-import { teamOptSetKey } from './solveTypes'
+import { teamOptSetKey, UNPROVEN } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
 import { bySlot, copyState } from './teamState'
@@ -36,8 +36,6 @@ const LISTED = 30
 const NEAR = 0.01
 /** A row of one member is listed as a whole team if that is worth so much more */
 const WORTHWHILE = 0.0005
-/** (hundreds of builds: a pick by hand proves its own) */
-const EFFORT: TeamOptSearchEffort = { background: true, unproven: true }
 
 type Gear = Pick<TeamOptGearComparison, 'builds' | 'weapons'>
 
@@ -297,7 +295,7 @@ export function createGearRanking(
       const member = memberOf(choice.ck)
       const weapon = database.weapons.get(choice.weaponId)
       if (!member || !weapon) return false
-      const result = await search(s, member, weapon, choice, EFFORT)
+      const result = await search(s, member, weapon, choice, UNPROVEN)
       if (!result?.found || isCancelled()) return false
       s.builds[choice.ck] = bySlot(database, result.found.artifactIds)
       return true
@@ -638,7 +636,7 @@ export function createGearRanking(
           ck,
           { weaponId, set, setPair },
           isCancelled,
-          EFFORT
+          UNPROVEN
         )
         if (!state) return undefined
       }

@@ -141,6 +141,36 @@
     "entries": [
       {
         "date": "2026-12-29",
+        "title": "Update to Stellar Optimizer 2.0.20",
+        "summary": "Team optimize ranks weapons and sets much faster, the 7.4 beta 3 mechanics come from the game files, Energy Recharge counts Shimenawa's, plus several fixes for memory, connection and device space.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**7.4 beta**: the Enlightened kits, Zhongli with Accord, Qingping, Pingmo and the two new Stygian Onslaught bosses follow the beta 3 game files."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Team optimize**: the fast search bounds each set plan better, and \"Rank equipment\" finds the members' weapons and sets with less than half the work, with the same or better results.",
+              "**Memory**: a rotation search leaves room for a KQM run started beside it, and on a device where a tab died during a run the next week's runs take less memory."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Energy Recharge**: the timed ER counts the Energy that 4 pieces of Shimenawa's Reminiscence take, and on the KQM tab sets that give or take Energy get an ER requirement of their own.",
+              "**Arlecchino**: Bloodfire and the Fragment of Harmonic Whimsy stacks land at the right time, as in game.",
+              "After a connection lost for a few seconds, searches get their workers back once the file loads, and a page loading its scripts waits for the connection to return.",
+              "The site says when the device is out of space to save changes.",
+              "On phones a menu's search no longer opens the keyboard by itself, and dragging inside a menu doesn't move the team."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-29",
         "title": "Update to Stellar Optimizer 2.0.14",
         "summary": "Rotation searches try every combo of the main DPS and several numbers of its turns side by side, Team optimize is faster and ranks gear changes better, KQM builds export as a team or a gcsim config, plus several fixes (Archaic Petra, Energy Recharge, saved data).",
         "sections": [

@@ -1,3 +1,4 @@
+import { takesFocus } from '@genshin-optimizer/common/ui'
 import type { KqmWeapon } from '@genshin-optimizer/engine/optimizers/kqm'
 import { kqmWeaponData } from '@genshin-optimizer/engine/optimizers/kqm'
 import { imgAssets } from '@genshin-optimizer/gi/assets'
@@ -388,7 +389,7 @@ export function CharacterWeaponPicker({
           <TextField
             size="small"
             fullWidth
-            autoFocus
+            autoFocus={takesFocus()}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={onSearchKey}

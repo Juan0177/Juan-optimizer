@@ -135,6 +135,7 @@ vi.mock('@genshin-optimizer/gi/i18n', () => ({
   Translate: () => null,
 }))
 vi.mock('@genshin-optimizer/common/ui', () => ({
+  takesFocus: () => !window.matchMedia('(pointer: coarse)').matches,
   ModalWrapper: ({
     open,
     children,
@@ -1015,6 +1016,29 @@ describe('KQM first-time setup', () => {
     )
     fireEvent.click(await screen.findByRole('button', { name: 'Done' }))
     await waitFor(() => expect(seen.at(-1)?.kqm?.lockedWeapons).toBeUndefined())
+  })
+  it.each([
+    ['with a mouse', false],
+    ['not on a phone', true],
+  ])("starts in the locks' search: %s", async (_, phone) => {
+    const { matchMedia } = window
+    window.matchMedia = ((query: string) => ({
+      ...matchMedia(query),
+      matches: phone && query === '(pointer: coarse)',
+    })) as typeof matchMedia
+    try {
+      render(<Locks />, { wrapper: wrap })
+      fireEvent.click(
+        screen.getByRole('button', { name: /^KamisatoAyaka locks: / })
+      )
+      const picker = await screen.findByRole('dialog', {
+        name: 'Locks for KamisatoAyaka',
+      })
+      const search = within(picker).getByRole('textbox')
+      expect(document.activeElement === search).toBe(!phone)
+    } finally {
+      window.matchMedia = matchMedia
+    }
   })
   it('a locked one-copy weapon another member is locked to alone says whose it is, and with none left the member is warned', async () => {
     const start = () => {

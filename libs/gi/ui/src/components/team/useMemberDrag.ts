@@ -284,8 +284,13 @@ export function useMemberDrag({
     const capture = () =>
       press && cardOf(press.id)?.setPointerCapture(press.pointerId)
 
+    /** Not in a menu it opened: React passes on what happens there, too */
+    const isOn = (e: PointerEvent<HTMLElement> | KeyboardEvent<HTMLElement>) =>
+      e.currentTarget.contains(e.target as Node)
+
     const onPointerDown = (e: PointerEvent<HTMLElement>, id: string) => {
-      if (e.button !== 0 || e.ctrlKey || !e.isPrimary || drag) return
+      if (e.button !== 0 || e.ctrlKey || !e.isPrimary || drag || !isOn(e))
+        return
       const { pointerId, clientX: x, clientY: y } = e
       press = { id, pointerId, start: { x, y }, at: { x, y } }
       unfollow?.abort()
@@ -329,7 +334,7 @@ export function useMemberDrag({
     }
 
     const onKey = (e: KeyboardEvent<HTMLElement>, id: string, by: number) => {
-      if (drag) return
+      if (drag || !isOn(e)) return
       e.preventDefault()
       const now = shown ?? latest.current.ids
       const places = now.flatMap((member, place) => (member ? [place] : []))

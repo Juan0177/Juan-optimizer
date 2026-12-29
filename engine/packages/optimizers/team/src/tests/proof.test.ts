@@ -206,6 +206,21 @@ describe('proof', () => {
     }
   })
 
+  it('gives up with little effort to spend', async () => {
+    const problem = problemOf(inventory(2, 150), [{ value: energy, min: 1.7 }])
+    const near = await fastSearch(problem, undefined, true)
+    expect(await provenBest(problem, none, near, 0.001)).toBeUndefined()
+    // (what is easy to prove takes little)
+    const { best } = bestOf(problemOf(inventory(1, 6)))
+    const easy = await provenBest(
+      problemOf(inventory(1, 6)),
+      none,
+      undefined,
+      0.1
+    )
+    expect(easy?.best?.value).toBeCloseTo(best, 6)
+  })
+
   it('says so rather than guess', async () => {
     const arts = inventory(5)
     expect(

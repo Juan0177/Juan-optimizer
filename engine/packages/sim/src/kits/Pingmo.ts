@@ -19,7 +19,7 @@ import {
 } from './normalWatcher'
 
 /*
- * 7.4 beta kit (gachabase beta_7.3.51): no reference sim has it yet. Frames are Shenhe's from gcsim
+ * 7.4 beta kit (gachabase beta_7.3.52): no reference sim has it yet. Frames are Shenhe's from gcsim
  * (https://github.com/genshinsim/gcsim, AGPLv3, internal/characters/shenhe: a Liyue 5★ polearm
  * support, lady body), with Lohen's three-hit N3 (kqmsim) for her N3 and Escoffier's low plunge
  * (gcsim). The rest follows the game files:
@@ -29,7 +29,9 @@ import {
  * - Lake Lotus: the active character starts a Normal Attack (the trigger of Yelan's Burst) or lands
  *   a Normal, Charged or Plunging hit; Mountain Pavilion: a member's Skill or Burst hit, the
  *   sceneries' own DMG included; Arbored Zithersong: its own Enigma every 3.4 s of the Epiphany
- *   realm, landing 45 frames later
+ *   while a realm is up, landing 45 frames later
+ * - the Epiphany lasts 23 s, 3 s past its realm: Enigmas that manifest in them deal their DMG too,
+ *   and its Zithersongs go on if a Skill has extended the realm
  * - a manifestation lands one frame after its trigger (assumed), and Cleansing, A4, C1, C4 and C6
  *   count from it, for its own hit too; so do the Burst's, from its hit
  * - Cleansing: each gain refreshes the 20 s of the member's stacks; one stack per hit (one target)
@@ -49,6 +51,9 @@ const PANORAMA = sec(p.passive2[1][0])
 const C4_DURATION = sec(p.constellation4[1])
 const C6_CRIT = sec(p.constellation6[1])
 const C6_WINDOW = sec(p.constellation6[3])
+/** Game files: the Epiphany's length; C6's infusion after its last hit with the bonus */
+const EPIPHANY = sec(23)
+const C6_LINGER = sec(0.5)
 // from the texts (no params): trigger CDs, A1, the 6 s of A4 and C1, Cleansing, C6's hit count
 const LOTUS_CD = 3
 const PAVILION_CD = 4
@@ -138,6 +143,8 @@ interface State {
   watch: NormalWatcher
   /** Until when each scenery counts for A4 and C1 */
   sceneries: Record<Scenery, number>
+  /** C6: its 8 s end, its infusion ends, its hits with the bonus left */
+  c6End: number
   c6Until: number
   c6Left: number
   particleReady: number
@@ -225,15 +232,16 @@ function trigger(c: SimContext, s: State, type: 'lotus' | 'pavilion') {
 function openRealm(
   c: SimContext,
   standing: Realm,
+  length: number,
   first: number,
   every: number,
   tick: (c: SimContext) => void
 ): Realm {
   if (c.now < standing.end) {
-    standing.end = c.now + REALM
+    standing.end = c.now + length
     return standing
   }
-  const realm = { end: c.now + REALM }
+  const realm = { end: c.now + length }
   const run = (c2: SimContext) => {
     if (c2.now >= realm.end) return
     tick(c2)
@@ -244,15 +252,23 @@ function openRealm(
 }
 
 function openCreation(c: SimContext, s: State) {
-  s.realm = openRealm(c, s.realm, FIRST_ENIGMA, s.enigmaEvery, (c2) =>
+  s.realm = openRealm(c, s.realm, REALM, FIRST_ENIGMA, s.enigmaEvery, (c2) =>
     s.enigmas.push(c2.now + ENIGMA_LIFE)
   )
 }
 
 function openEpiphany(c: SimContext, s: State) {
   openCreation(c, s)
-  s.epiphany = openRealm(c, s.epiphany, s.zitherEvery, s.zitherEvery, (c2) =>
-    c2.at(ZITHER_DELAY - MANIFEST_DELAY, (c3) => manifest(c3, s, 'zither'))
+  s.epiphany = openRealm(
+    c,
+    s.epiphany,
+    EPIPHANY,
+    s.zitherEvery,
+    s.zitherEvery,
+    (c2) => {
+      if (c2.now < s.realm.end)
+        c2.at(ZITHER_DELAY - MANIFEST_DELAY, (c3) => manifest(c3, s, 'zither'))
+    }
   )
 }
 
@@ -263,11 +279,22 @@ function dropParticles(c: SimContext, s: State, label: string) {
   particleMarker(c, 0, `${label} particles`, undefined, 'Pingmo')
 }
 
-/** C6's Burst window: this hit is infused (and, a Normal Attack, one of its 7) */
-function c6Hit(c: SimContext, s: State, delay: number, normal: boolean) {
-  if (c.now + delay >= s.c6Until || s.c6Left <= 0) return false
-  if (normal) s.c6Left--
-  return true
+/**
+ * C6 on a hit in the Burst's window: infused, with the bonus while its 7 Normal Attack hits last.
+ * The infusion ends 0.5 s after the 7th, or the 8th that lands in them (game files)
+ */
+function c6Hit(
+  c: SimContext,
+  s: State,
+  delay: number,
+  normal: boolean
+): Pick<SimHit, 'infused' | 'states'> {
+  const at = c.now + delay
+  if (at >= s.c6Until) return {}
+  const bonus = s.c6Left > 0
+  if (normal && s.c6Left >= 0 && --s.c6Left <= 0)
+    s.c6Until = Math.min(s.c6End, at + C6_LINGER)
+  return { infused: 'hydro', ...(bonus && { states: [cond('c6Burst', 'on')] }) }
 }
 
 export const kit = defineKit({
@@ -294,6 +321,7 @@ export const kit = defineKit({
     ready: { lotus: 0, pavilion: 0 },
     watch: newNormalWatcher(),
     sceneries: { lotus: -1, pavilion: -1, zither: -1 },
+    c6End: -1,
     c6Until: -1,
     c6Left: 0,
     particleReady: Number.NEGATIVE_INFINITY,
@@ -342,14 +370,12 @@ export const kit = defineKit({
   },
   act(ctx, s: State, action, previous) {
     const cons = ctx.constellation('Pingmo')
-    const c6States = [cond('c6Burst', 'on')]
     switch (action.kind) {
       case 'normal':
         return normalString(
           normals,
           action.count ?? 1,
-          (i, d) => {
-            const c6 = c6Hit(ctx, s, d, true)
+          (i, d) =>
             ctx.hit(d, {
               path: ['normal', `${i}`],
               tag: 'normal',
@@ -357,13 +383,11 @@ export const kit = defineKit({
               applies: true,
               icd: 'normal',
               label: `N${i + 1}`,
-              ...(c6 && { infused: 'hydro', states: c6States }),
-            })
-          },
+              ...c6Hit(ctx, s, d, true),
+            }),
           ctx
         )
-      case 'charged': {
-        const c6 = c6Hit(ctx, s, 25, false)
+      case 'charged':
         ctx.hit(25, {
           path: ['charged', 'dmg'],
           tag: 'charged',
@@ -371,7 +395,7 @@ export const kit = defineKit({
           applies: true,
           icd: 'PoleExtraAttack',
           label: 'Charged Attack',
-          ...(c6 && { infused: 'hydro', states: c6States }),
+          ...c6Hit(ctx, s, 25, false),
         })
         enemyHitlag(ctx, 25)
         return {
@@ -385,22 +409,19 @@ export const kit = defineKit({
             swap: 46,
           },
         }
-      }
-      case 'plunge': {
-        const c6 = c6Hit(ctx, s, 41, false)
+      case 'plunge':
         ctx.hit(41, {
           path: ['plunging', 'low'],
           tag: 'plunge',
           element: 'physical',
           applies: true,
           label: 'Low Plunge',
-          ...(c6 && { infused: 'hydro', states: c6States }),
+          ...c6Hit(ctx, s, 41, false),
         })
         return {
           frames: 76,
           framesInto: { normal: 59, skill: 58, burst: 58, dash: 75, swap: 61 },
         }
-      }
       case 'skill':
         warnHeldPress(ctx, 'Pingmo', action, 'Sanctifying Strains')
         ctx.at(SKILL_HIT, (c2) => {
@@ -433,7 +454,8 @@ export const kit = defineKit({
           countSceneries(c2, s, SCENERIES)
           openEpiphany(c2, s)
           if (cons >= 6) {
-            s.c6Until = c2.now + C6_WINDOW
+            s.c6End = c2.now + C6_WINDOW
+            s.c6Until = s.c6End
             s.c6Left = C6_HITS
           }
           dropParticles(c2, s, 'Threefold Heart-Strings')

@@ -141,6 +141,36 @@
     "entries": [
       {
         "date": "2026-12-29",
+        "title": "Aggiornamento a Stellar Optimizer 2.0.20",
+        "summary": "Ottimizza squadra classifica armi e set molto più in fretta, le meccaniche della beta 7.4 (terza versione) arrivano dai file del gioco, Ricarica energia conta la Reminiscenza di Shimenawa, e diverse correzioni su memoria, connessione e spazio sul dispositivo.",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**Beta 7.4**: i kit Illuminati, Zhongli con l'Accordo, Qingping, Pingmo e i due nuovi boss dell'Assalto Stigio seguono i file del gioco della terza beta."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Ottimizza squadra**: la ricerca veloce limita meglio ogni piano di set e \"Classifica equipaggiamento\" trova armi e set dei membri con meno della metà del lavoro, con risultati uguali o migliori.",
+              "**Memoria**: una ricerca della rotazione lascia spazio a un'esecuzione KQM aperta insieme, e su un dispositivo dove una scheda si è chiusa durante un calcolo le esecuzioni della settimana dopo usano meno memoria."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Ricarica energia**: l'ER nel tempo conta l'energia che prendono 4 pezzi di Reminiscenza di Shimenawa, e nella scheda KQM i set che danno o tolgono energia hanno un requisito di ER tutto loro.",
+              "**Arlecchino**: il colpo delle Direttive del debito di sangue assorbite dall'Attacco caricato e le cariche della Scheggia di estro armonico arrivano nel momento giusto, come nel gioco.",
+              "Dopo una connessione persa per qualche secondo le ricerche riprendono i loro worker appena il file si carica, e una pagina che carica i suoi script aspetta che la connessione torni.",
+              "Il sito avvisa quando sul dispositivo non c'è più spazio per salvare le modifiche.",
+              "Sui telefoni la ricerca di un menu non apre più la tastiera da sola, e trascinare dentro un menu non sposta la squadra."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-29",
         "title": "Aggiornamento a Stellar Optimizer 2.0.14",
         "summary": "Le ricerche della rotazione provano ogni combo del DPS principale e più numeri di turni insieme, Ottimizza squadra è più veloce e classifica meglio i cambi di equipaggiamento, le build KQM si esportano come squadra o config gcsim, e diverse correzioni (Roccia arcaica, Ricarica energia, salvataggio dei dati).",
         "sections": [

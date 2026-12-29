@@ -44,6 +44,7 @@
     "goDb3": "Database 3",
     "goDb4": "Database 4",
     "notSaved": "Changes not saved yet: retrying",
+    "diskFull": "Your device is out of space, so changes are not being saved. Free up some space and they will be saved.",
     "blocked": "This browser blocks saved data for this site: everything is lost when you close the page. To keep it, allow cookies for this site in the browser’s settings."
   }
 }

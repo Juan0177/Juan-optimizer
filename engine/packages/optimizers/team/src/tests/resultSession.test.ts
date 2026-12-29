@@ -11,7 +11,8 @@ import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { preprocess, solveLocal } from '@genshin-optimizer/gi/solver'
 import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import * as fast from '../fastSearch'
 import { initStatus } from '../runSolver'
 import {
   recalculateTeamOpt,
@@ -395,6 +396,40 @@ describe("a saved result's session", () => {
       for (const id of ids) used.add(id)
     }
     expect(spares.some((id) => used.has(id))).toBe(true)
+  })
+
+  it('ranks a member’s own weapon no lower than the build it has', async () => {
+    const { result, session, own, spares } = await withSpares()
+    const ofOwn = async () => {
+      clearTeamOptSolveMemo()
+      const { best, weapons } = (await session.rankings(
+        { builds: result.builds, weaponIds: result.weapons },
+        'Vesna',
+        own,
+        undefined,
+        'weapons'
+      ))!
+      const row = weapons.find(({ weaponId }) => weaponId === own.weaponId)!
+      return row.value / best
+    }
+    const reached = await ofOwn()
+    expect(reached).toBeGreaterThanOrEqual(1 - 1e-9)
+    // (a search that falls short of it, as it sees none of the better pieces: a proof gives the row)
+    const { fastSearch } = fast
+    const spy = vi
+      .spyOn(fast, 'fastSearch')
+      .mockImplementation(async (problem, ...asked) => {
+        const arts = problem.arts.filter(
+          ({ id, setKey }) => setKey === SETS[0] && !spares.includes(id)
+        )
+        const found = await fastSearch({ ...problem, arts }, ...asked)
+        expect(found!.feasible).toBe(true)
+        return found
+      })
+    const proven = await ofOwn()
+    expect(spy).toHaveBeenCalled()
+    spy.mockRestore()
+    expect(proven).toBeCloseTo(reached, 9)
   })
 
   it('leaves them out when only the weapons are ranked', async () => {

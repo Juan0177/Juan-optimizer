@@ -5,7 +5,14 @@ import {
   teamRotationNodes,
 } from '@genshin-optimizer/engine/team'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
-import { constant, dynRead, min, prod, sum } from '@genshin-optimizer/gi/wr'
+import {
+  constant,
+  dynRead,
+  min,
+  prod,
+  sum,
+  threshold,
+} from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
 import { teamOptArtValues } from '../evaluate'
 import { createPlayFormulas } from '../playFormulas'
@@ -142,5 +149,53 @@ describe('the damage no piece changes', () => {
     },
   ])('is $name', ({ objective, fixed }) => {
     expect(formulasOf({ objective, constraints: [] }).fixed).toBe(fixed)
+  })
+})
+
+describe('requirements that are sums', () => {
+  const [er, em] = [dynRead('enerRech_'), dynRead('eleMas')]
+  const [emblem, noblesse] = [
+    dynRead('EmblemOfSeveredFate'),
+    dynRead('NoblesseOblige'),
+  ]
+  const energy = sum(1, er, threshold(emblem, 2, 0.2, 0))
+  it.each([
+    { name: 'stats and what sets give', values: [energy], areSums: true },
+    {
+      name: 'each stat times a constant',
+      values: [sum(prod(2, er, 3), prod(0.5, em))],
+      areSums: true,
+    },
+    {
+      name: 'sets in any way',
+      values: [
+        sum(
+          er,
+          prod(threshold(emblem, 2, 1, 0), threshold(noblesse, 2, 1, 0)),
+          min(1, sum(emblem, noblesse))
+        ),
+      ],
+      areSums: true,
+    },
+    { name: 'none asked for', values: [], areSums: true },
+    { name: 'a stat under a limit', values: [min(2, er)], areSums: false },
+    { name: 'two stats multiplied', values: [prod(er, em)], areSums: false },
+    {
+      name: 'a stat worth more with a set',
+      values: [prod(er, sum(1, threshold(emblem, 4, 0.5, 0)))],
+      areSums: false,
+    },
+    {
+      name: 'a threshold on a stat',
+      values: [threshold(em, 200, 1, 0)],
+      areSums: false,
+    },
+    { name: 'one that is, one not', values: [er, min(2, em)], areSums: false },
+  ])('$name: $areSums', ({ values, areSums }) => {
+    const formulas = formulasOf({
+      objective: prod(er, em),
+      constraints: values.map((value) => ({ value, min: 1 })),
+    })
+    expect(formulas.areSums).toBe(areSums)
   })
 })

@@ -6,6 +6,8 @@ export type SteadyWorker = Pick<
 
 /** A worker that says nothing for this long won't start (ms) */
 export const WORKER_START_MS = 60_000
+/** Work that went on without workers, as their file did not load, has them again after this long (ms) */
+export const WORKER_AGAIN_MS = 5000
 /** One that `saysReady` and has not by then gets a second one beside it (ms) */
 const SILENT_MS = 20_000
 /** How long to wait before a file that did not load is asked for again (ms) */

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   afterEach,
   beforeAll,
@@ -71,7 +72,9 @@ function Party({
               aria-label={`grip ${name}`}
               {...gripProps(name)}
             />
-            <b data-testid={`head ${name}`} {...headProps(name)} />
+            <b data-testid={`head ${name}`} {...headProps(name)}>
+              {createPortal(<i data-testid={`menu ${name}`} />, document.body)}
+            </b>
           </div>
         ) : (
           <i key={`${i}_empty`} />
@@ -174,6 +177,16 @@ describe('moveMember', () => {
 })
 
 describe('useMemberDrag', () => {
+  it('leaves the members where they are for a drag in a menu one of them opened', () => {
+    render(<Party />)
+    const menu = screen.getByTestId('menu a')
+    fireEvent.pointerDown(menu, at(10))
+    fireEvent.pointerMove(menu, at(300))
+    fireEvent.pointerUp(menu, at(300))
+    saved()
+    expect(shown()).toBe('abcd')
+    expect(onMove).not.toHaveBeenCalled()
+  })
   it('shows the order while a member is dragged, and saves it once let go', () => {
     render(<Party />)
     const a = screen.getByText('a')

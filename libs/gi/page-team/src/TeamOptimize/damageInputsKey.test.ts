@@ -130,6 +130,31 @@ describe('teamOptRunKey', () => {
     }
     expect(triggers(0)).toBe(run)
     expect(triggers(2)).toBe(run)
+    const timed = (drained: boolean) => {
+      const s = settings()
+      s.energyCalculator.timeline = {
+        rotation: {
+          members: ['Vesna'],
+          frames: 1200,
+          repeat: true,
+          active: [{ frame: 0, character: 'Vesna' }],
+          events: drained
+            ? [
+                {
+                  kind: 'setDrain',
+                  frame: 10,
+                  amount: 15,
+                  character: 'Vesna',
+                  set: 'ShimenawasReminiscence',
+                },
+              ]
+            : [],
+        },
+      }
+      return teamOptRunKey(s)
+    }
+    expect(timed(true)).toBe(timed(false))
+    expect(timed(true)).not.toBe(run)
   })
 
   it('still changes with the rest of the ER calculator', () => {

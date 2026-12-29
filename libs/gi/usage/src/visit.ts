@@ -63,6 +63,8 @@ export interface UsageOptions {
   /** The page of the address: also one that fails before it shows */
   page: () => PageName
   isTranslated: () => boolean
+  /** The tab died during these runs, before this page */
+  onDied?: (running: RunName[]) => void
 }
 
 interface Open {
@@ -78,6 +80,8 @@ interface Kept extends Open {
   at: number
   /** It was on screen: a page that finds it so after a reload follows one that died */
   isShown: boolean
+  /** How long ago the page was opened, in ms */
+  age: number
   page?: PageName
   running: RunName[]
   trail: string[]
@@ -93,6 +97,7 @@ let trail: string[] = []
 const problems = new Map<string, ProblemPost>()
 const untold = new Set<string>()
 
+let openedAt = 0
 let isShown = false
 let isChanged = false
 let lastInput = 0
@@ -120,6 +125,7 @@ export function setCounted(on: boolean) {
 
 export function startVisits(next: UsageOptions) {
   options = next
+  openedAt = Date.now()
   listen()
   if (isCounted()) resume()
 }
@@ -287,8 +293,10 @@ function resume() {
   toldSeconds = kept.visit.seconds
   lastTold = now
   show()
-  // (none in a page's first seconds, `page` not kept yet: some browsers reload it then without a word)
   if (!kept.isShown || !kept.page || now - kept.at > DIED_WITHIN) return
+  // (a page's first seconds: some browsers reload it then without a word)
+  if (!kept.running.length && !(kept.age >= BEAT)) return
+  if (kept.running.length) options!.onDied?.(kept.running)
   countProblem(
     {
       kind: 'died',
@@ -429,6 +437,7 @@ function keep() {
     ...open,
     at: Date.now(),
     isShown,
+    age: Date.now() - openedAt,
     page,
     running,
     trail,
