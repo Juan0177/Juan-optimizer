@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.23](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.23) (2026-12-30)
+
+### Fixed
+
+- **Artifact screenshots.** Reading them no longer hangs when the connection drops for a moment: it goes on by itself, and tells you when it can't.
+- **Runs on phones.** A run you start just before the screen turns off goes on in the background once you are back, so the page stays quick.
+
 ## [v2.0.22](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.22) (2026-12-30)
 
 ### Fixed

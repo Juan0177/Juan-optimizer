@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.0.23",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Artifact screenshots.** Reading them no longer hangs when the connection drops for a moment: it goes on by itself, and tells you when it can't.",
+      "**Runs on phones.** A run you start just before the screen turns off goes on in the background once you are back, so the page stays quick."
+    ]
+  },
+  {
     "version": "2.0.22",
     "date": "2026-12-30",
     "fixed": [
