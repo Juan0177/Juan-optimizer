@@ -10,8 +10,11 @@ let isGoing = false
 /** Errors counted already, with their keys: one leaves several traces (logged, then a crash) */
 const counted = new WeakMap<Error, string>()
 
-/** Nothing to fix: cancelled on purpose, a layout the browser finishes later, another site's script */
-const HARMLESS = /^AbortError|ResizeObserver loop|^Script error\.?$/
+/**
+ * Nothing to fix: cancelled on purpose, a layout the browser finishes later, another site's script, one
+ * that Chrome puts into its pages on an iPhone
+ */
+const HARMLESS = /^AbortError|ResizeObserver loop|^Script error\.?$|__gCrWeb/
 const NOT_LOADED =
   /dynamically imported module|Importing a module script failed|Unable to preload CSS/
 const MAX_FRAMES = 40

@@ -43,7 +43,7 @@ import {
   tokens,
   type,
 } from './ui'
-import { useKqmProgress, useKqmRun, useKqmRunning } from './useKqmRun'
+import { useKqmProgress, useKqmRunBrief, useKqmRunning } from './useKqmRun'
 import { RotationLines, VersionFaces, VersionRoster } from './VersionFaces'
 import type { VersionActions } from './VersionLineMenu'
 import { VersionLineMenu } from './VersionLineMenu'
@@ -79,7 +79,7 @@ const Tag = ({ children }: { children: ReactNode }) => (
 function useLineStatus(row: VersionRow) {
   const { t } = useTranslation('page_team')
   const database = useDatabase()
-  const { state } = useKqmRun(row.id)
+  const state = useKqmRunBrief(row.id)
   const isGoing = useKqmRunning(row.id)
   const { progress } = useKqmProgress(row.id)
   const { jobs } = useVersionWork()
@@ -103,9 +103,7 @@ function useLineStatus(row: VersionRow) {
         })
       : undefined
   const percent = Math.round(progress * 100)
-  const early = isRunning ? state.early : undefined
-  const earlyDps =
-    early && early.result.after.total / (early.runTeamOpt.rotationTime || 1)
+  const earlyDps = isRunning ? state.earlyDps : undefined
   const failure =
     state.type === 'error' && !row.fresh ? failureText(state.failure) : ''
   const searched = searchedFor(database, row.id)

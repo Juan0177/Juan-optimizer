@@ -728,6 +728,8 @@
       "asItIsShort": "Unverändert spielen",
       "belowNowShort": "Unter dem aktuellen · {{value}}",
       "belowNowUnmet": "kann den aktuellen Build nicht behalten: Er verfehlt die Anforderungen (z. B. Min. ER)",
+      "currentMisses": "Aktuelle Builds {{value}}",
+      "currentMissesErTip": "Mit weniger ER als nötig ist ein Burst nicht bereit, wenn die Rotation ihn nutzt, und die DPS der aktuellen Builds zählen dieses Warten nicht mit. Für weniger ER stelle „ER“ unter „Ausrüstung optimieren“ auf „Manuell“.",
       "characterBonuses_one": "Bonuswerte der Figur ({{count}})",
       "characterBonuses_other": "Bonuswerte der Figur ({{count}})",
       "compareArtifact": "Artefakt vergleichen",

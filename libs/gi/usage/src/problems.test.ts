@@ -223,6 +223,7 @@ describe('left out', () => {
     uncaught({ message: 'Script error.' })
     uncaught({ message: 'ResizeObserver loop completed with undelivered' })
     rejected(new DOMException('The user aborted a request.', 'AbortError'))
+    uncaught({ message: "ReferenceError: Can't find variable: __gCrWeb" })
     expect(await told()).toEqual([])
   })
 

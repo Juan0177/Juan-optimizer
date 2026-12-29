@@ -9,27 +9,60 @@ import { daysUpTo } from './store.mjs'
 const KINDS = Object.keys(names.problems)
 const MAX_CASES = 30
 
+/** What a step of a visit can be, and its words */
+const STEPS = new Map([
+  ...Object.entries(names.pages).map(([name, label]) => [
+    name,
+    { kind: 'page', label },
+  ]),
+  ...Object.values(names.uses).flatMap((uses) =>
+    Object.entries(uses).map(([name, label]) => [name, { kind: 'use', label }])
+  ),
+  ...Object.entries(names.runs).map(([name, label]) => [
+    `run ${name}`,
+    { kind: 'run', label },
+  ]),
+])
+/** `166 write-rotation`: a step, and at which second of the visit */
+function stepOf(step) {
+  const [, at, name] = step.match(/^(\d+) (.*)$/) ?? ['', 0, step]
+  return {
+    at: Number(at),
+    ...(STEPS.get(name) ?? { kind: 'use', label: name }),
+  }
+}
+
 export const compareVersions = (a, b) =>
   a.localeCompare(b, 'en', { numeric: true })
 
 /** A built file's name without its hash */
 const withoutHash = (name) => name.replace(/-[\w-]{8}(\.\w+)$/, '$1')
 
+/** An error's own class: Firefox has it on top of the stack, the others leave it out */
+const OWN_CLASS = /^(export )?class \w+ extends \w*Error\b|^super\(/
+
 /** Which error it is: its words, and the first places of ours it went through, whatever the build */
 function errorKey(message, places) {
   const words = plainMessage(message.replace(/[\w.~-]+-[\w-]{8}\.\w+/g, '#'))
-  const ours = places.filter(({ isOurs }) => isOurs)
+  const ours = places.filter(
+    ({ isOurs, code = '' }) => isOurs && !OWN_CLASS.test(code)
+  )
   const through = ours.length
     ? ours.map(({ file, within }) => `${file} ${within}`)
     : places.map(({ script = '' }) => withoutHash(script))
   return hash([words, ...through.slice(0, 2)].join('\n'))
 }
 
-/** How many of a list have each value, the most first */
-function ranked(values) {
-  const counts = Map.groupBy(values.filter(Boolean), (value) => value)
-  return [...counts]
-    .map(([name, its]) => ({ name, visits: its.length }))
+/** In how many visits each value is, the most first; `valuesIn(row)`: one, or a list */
+function ranked(rows, valuesIn) {
+  const visits = new Map()
+  for (const row of rows)
+    for (const value of [valuesIn(row)].flat().filter(Boolean)) {
+      if (!visits.has(value)) visits.set(value, new Set())
+      visits.get(value).add(row.visit)
+    }
+  return [...visits]
+    .map(([name, its]) => ({ name, visits: its.size }))
     .sort((a, b) => b.visits - a.visits)
 }
 
@@ -43,7 +76,8 @@ export function errorList(
   { days, site, placesOf, marks = {} },
   now = Date.now()
 ) {
-  const [from] = daysUpTo(now, days)
+  const period = daysUpTo(now, days)
+  const [from] = period
   const visitOf = new Map(visits.filter(isOf(site)).map((x) => [x.id, x]))
   const its = cases.filter(
     (x) => x.day >= from && visitOf.has(x.visit) && problems[x.problem]
@@ -79,7 +113,7 @@ export function errorList(
       mark?.status === 'done' &&
       compareVersions(versions.at(-1), mark.version) > 0
     const kind = KINDS.find((kind) => all.some((x) => x.kind === kind))
-    const words = ranked(all.map((x) => problems[x.problem].message))
+    const words = ranked(all, (x) => problems[x.problem].message)
     return {
       key,
       status: isBack ? 'back' : (mark?.status ?? 'new'),
@@ -96,17 +130,23 @@ export function errorList(
       version: shown.version,
       places: read.get(shown.id).places,
       components: components ? placesOf(components, 'components') : [],
-      pages: ranked(all.map((x) => names.pages[x.page])),
-      running: ranked(all.flatMap((x) => x.running.map((y) => names.runs[y]))),
-      browsers: ranked(all.map((x) => x.browser)),
-      systems: ranked(all.map((x) => x.os)),
-      devices: ranked(all.map((x) => names.devices[x.device])),
-      sites: ranked(all.map((x) => x.site)),
+      pages: ranked(all, (x) => names.pages[x.page]),
+      running: ranked(all, (x) => x.running.map((y) => names.runs[y])),
+      browsers: ranked(all, (x) => x.browser),
+      systems: ranked(all, (x) => x.os),
+      devices: ranked(all, (x) => names.devices[x.device]),
+      sites: ranked(all, (x) => x.site),
+      /** In how many visits on each day of the period */
+      days: period.map(
+        (day) =>
+          new Set(all.filter((x) => x.day === day).map((x) => x.visit)).size
+      ),
       cases: all.slice(0, MAX_CASES).map((x) => ({
         ...{ day: x.day, version: x.version, site: x.site, times: x.times },
         ...{ browser: x.browser, os: x.os, country: x.country },
         ...{ device: names.devices[x.device], page: names.pages[x.page] },
-        ...{ heap: x.heap, memory: x.memory, cores: x.cores, trail: x.trail },
+        ...{ heap: x.heap, memory: x.memory, cores: x.cores },
+        steps: x.trail.map(stepOf),
       })),
     }
   })

@@ -18,7 +18,7 @@ export interface FoundRotation extends RotationPlayed {
   play: RotationCandidate
   /** Seconds its builds take to defeat the tab's enemy, where that is scored */
   clear?: number
-  /** The run that found its builds; none: the one the tab shows */
+  /** The run that found its builds; none: the one the tab shows, or let go to save memory */
   run?: FoundRun
   /** Of yours: who has too little Energy Recharge for it, so its DPS counts Bursts that aren't ready */
   short?: ErShort
@@ -76,6 +76,9 @@ export const yoursToBeat = (
   yours: FoundRotation | undefined,
   tweaks: boolean
 ) => (yours?.short && !tweaks ? undefined : yours)
+
+/** Rotations listed of a search at most */
+export const MOST_LISTED = 25
 
 /** Those a search lists: with one of yours to beat, only what beats it */
 export const listedRotations = (

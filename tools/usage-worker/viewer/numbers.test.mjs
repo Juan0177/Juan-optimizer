@@ -124,9 +124,13 @@ describe('the visits chosen', () => {
   it('goes by the days since the counts began, and lists each', async () => {
     const { days, headline } = await numbersOf(visits)
     expect(days).toHaveLength(9)
-    expect(days[0]).toEqual({ day: dayOf(NOW, 8), visits: 1, newcomers: 0 })
+    expect(days[0]).toMatchObject({
+      ...{ day: dayOf(NOW, 8), visits: 1, newcomers: 0 },
+    })
     expect(days[1].visits).toBe(0)
-    expect(days[6]).toEqual({ day: dayOf(NOW, 2), visits: 1, newcomers: 1 })
+    expect(days[6]).toMatchObject({
+      ...{ day: dayOf(NOW, 2), visits: 1, newcomers: 1 },
+    })
     expect(headline.perDay).toBeCloseTo(3 / 9)
   })
 })
@@ -197,6 +201,28 @@ it('tells how far newcomers get', async () => {
   expect(path).toEqual({
     ...{ visits: 3, left: 1, data: 2, team: 1, run: 1, back: 1 },
   })
+})
+
+it('has each day by itself, and each kind of device', async () => {
+  const { days, devices } = await numbersOf([
+    [{ seconds: 10 }, { back: 1 }, [problem({ kind: 'crash' })]],
+    [
+      { seconds: 30, runs: {}, firsts: [] },
+      { back: 1, device: 'phone' },
+    ],
+    [{ seconds: 50 }, {}, [problem({ kind: 'logged' })]],
+  ])
+  expect(days.at(-2)).toMatchObject({
+    ...{ visits: 2, visitors: 1, seconds: 20, ran: 0.5, broke: 0.5 },
+  })
+  expect(days.at(-1)).toMatchObject({ visits: 1, ran: 1, broke: 0 })
+  expect(named(devices, 'phone')).toMatchObject({
+    ...{ label: 'Phone', visits: 1, seconds: 30, ran: 0, broke: 0 },
+  })
+  expect(named(devices, 'desktop')).toMatchObject({
+    ...{ visits: 2, seconds: 30, ran: 1, broke: 0.5 },
+  })
+  expect(named(devices, 'tablet')).toMatchObject({ visits: 0, share: 0 })
 })
 
 it('lists every name, used or not', async () => {

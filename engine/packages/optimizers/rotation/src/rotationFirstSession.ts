@@ -90,7 +90,7 @@ export class FirstRotationSession {
     this.line = line
     this.members = members
     this.loop = rotationWords(text, members)
-    const parts = rotationParts(members, main)
+    const parts = rotationParts(members, main, job.constellations)
     const vocabulary = rotationVocabulary(this.loop, job.constellations, {
       weapons: job.weapons,
       fieldShare: { [main]: 1 },

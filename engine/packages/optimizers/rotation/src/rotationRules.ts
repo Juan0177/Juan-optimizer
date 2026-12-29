@@ -173,7 +173,7 @@ export function searchRules(job: RotationSearchJob): {
   starts: ClimbStart[]
 } {
   const { members, main, base, written, only, prices, funded } = job
-  const parts = rotationParts(members, main)
+  const parts = rotationParts(members, main, job.constellations)
   const writtenSteps = written && rotationWords(written.text, members)
   const given = job.starts.map((text) => rotationWords(text, members))
   const starts: ClimbStart[] = [
@@ -205,6 +205,7 @@ export function searchRules(job: RotationSearchJob): {
         ? shares(written?.score)
         : { ...shares(written?.score), [main]: 1 },
     }),
+    constellations: job.constellations,
     kinds: only ?? allRotationEdits,
     fixedCadence: job.fixedCadence ?? [],
     plunges: teamPlunges(from),

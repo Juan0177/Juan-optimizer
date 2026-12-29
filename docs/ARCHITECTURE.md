@@ -93,12 +93,12 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `tools/feedback-worker` | Cloudflare worker: the feedback button's store |
 | `tools/gcsim-worker` | Cloudflare worker: the Import from gcsim share-link proxy |
 | `tools/rotation-library` | Downloads KQM's database for the generated rotation library (juanlab) |
-| `tools/usage-worker` | Cloudflare worker: the usage counts' and errors' store, and what reads it (`viewer/`: the Usage and Errors pages of the feedback viewer) |
+| `tools/usage-worker` | Cloudflare worker: the usage counts' and errors' store, and what reads it for the viewer and the terminal (`viewer/`) |
 | `tools/enka` | Generates the Enka id tables |
 | `tools/dump-import` | Imports a game data dump, deploy script for the beta site |
 | `tools/stygian` | Generates the Stygian Onslaught boss presets |
 | `tools/seo-builds` | Generates the SEO build pages' scenarios |
-| `tools/site` | Release, leak scan, SEO publish, source maps, the viewer of feedback, usage and errors |
+| `tools/site` | Release, leak scan, SEO publish, source maps, and the owner's viewer of feedback, errors and usage (`feedback-viewer.mjs`; its pages, plain modules without a build, are in `viewer/pages/`) |
 | `tools/scripts` | Node version check, publish, benchmarks |
 
 ## Elsewhere

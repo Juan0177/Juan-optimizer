@@ -73,6 +73,7 @@ describe('one entry for the same error', () => {
       messages: [],
     })
     expect(first.cases.map((x) => x.version)).toEqual(['1.131.0', '1.99.0'])
+    expect(first.days).toEqual([0, 0, 0, 0, 1, 0, 1])
     expect(second.visits).toBe(1)
   })
 
@@ -95,6 +96,58 @@ describe('one entry for the same error', () => {
     ])
   })
 
+  it('of every browser, though Firefox lists the class of the error too', () => {
+    const at = inFile('libs/a.ts', { within: 'start', line: 9 })
+    const ownClass = { within: 'Unavailable', line: 3 }
+    const places = {
+      chrome: [at],
+      firefox: [
+        inFile('libs/a.ts', {
+          ...ownClass,
+          code: 'export class Unavailable extends Error {}',
+        }),
+        at,
+      ],
+      other: [inFile('libs/a.ts', { within: 'run', line: 20 })],
+    }
+    const ids = Object.keys(places)
+    const usage = {
+      problems: textsOf(...ids.map((id) => text(id))),
+      visits: ids.map((id) => visit(id)),
+      cases: ids.map((id) => found(id, id)),
+    }
+    const placesOf = ({ id }) => places[id]
+    expect(listed(usage, { placesOf }).map((x) => x.visits)).toEqual([2, 1])
+  })
+
+  it('counts a visit once, however many kinds of the error it had', () => {
+    const [entry] = listed({
+      problems: textsOf(
+        text('a', { message: 'Error: 12 of 40', stack: '' }),
+        text('b', { message: 'Error: 7 of 40', stack: '' })
+      ),
+      visits: [visit('v'), visit('w', { os: 'iOS' })],
+      cases: [
+        found('a', 'v', { running: ['kqm'] }),
+        found('b', 'v', { running: ['kqm'] }),
+        found('b', 'w'),
+      ],
+    })
+    expect(entry).toMatchObject({
+      ...{ visits: 2, times: 3 },
+      pages: [{ name: 'KQM Theorycrafting', visits: 2 }],
+      running: [{ name: 'KQM Theorycrafting', visits: 1 }],
+      systems: [
+        { name: 'Windows', visits: 1 },
+        { name: 'iOS', visits: 1 },
+      ],
+      messages: [
+        { name: 'Error: 7 of 40', visits: 2 },
+        { name: 'Error: 12 of 40', visits: 1 },
+      ],
+    })
+  })
+
   it('by the script when its source is not known', () => {
     const usage = {
       problems: textsOf(
@@ -109,6 +162,21 @@ describe('one entry for the same error', () => {
     const placesOf = ({ stack, version }) => read(stack, version)
     expect(listed(usage, { placesOf }).map((x) => x.visits)).toEqual([2, 1])
   })
+})
+
+it('says what led to it in words', () => {
+  const trail = ['0 home', '12 write-rotation', '40 run kqm', '41 gone-since']
+  const [{ cases }] = listed({
+    problems: textsOf(text('p')),
+    visits: [visit('a')],
+    cases: [found('p', 'a', { trail })],
+  })
+  expect(cases[0].steps).toEqual([
+    { at: 0, kind: 'page', label: 'Home' },
+    { at: 12, kind: 'use', label: 'Write rotation' },
+    { at: 40, kind: 'run', label: 'KQM Theorycrafting' },
+    { at: 41, kind: 'use', label: 'gone-since' },
+  ])
 })
 
 describe('leaves out', () => {

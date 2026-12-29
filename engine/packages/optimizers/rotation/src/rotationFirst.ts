@@ -91,8 +91,11 @@ export function withoutBursts(
     const words =
       eased.some((own, i) => own[0] !== step.words[i]) &&
       playsSkill(wordActions(eased.flat(), characterKey))
-        ? (readySkills(characterKey, team, before, eased.flat()) ??
-          eased.flat())
+        ? (readySkills(
+            { characterKey, constellation: 0, team },
+            before,
+            eased.flat()
+          ) ?? eased.flat())
         : eased.flat()
     played.set(characterKey, [...before, ...words])
     return words.length ? [{ ...step, words }] : []

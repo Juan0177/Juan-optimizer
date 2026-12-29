@@ -1,5 +1,9 @@
-import type { PostedError } from '@genshin-optimizer/common/util'
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  errorFrom,
+  steadyWorker,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
 import { kitModels } from '@genshin-optimizer/engine/sim'
 import type { KqmPlayed, KqmReplayInput } from '@genshin-optimizer/engine/team'
@@ -48,30 +52,33 @@ export const kqmReplaysBusy = () => replaying > 0
 
 /** A kept worker is ended after this long without a replay (ms) */
 const IDLE_MS = 30_000
-let idleWorker: Worker | undefined
+let idleWorker: SteadyWorker | undefined
 let idleEnd: ReturnType<typeof setTimeout> | undefined
 function endIdleWorker() {
   clearTimeout(idleEnd)
   idleWorker?.terminate()
   idleWorker = undefined
 }
-function keepIdleWorker(worker: Worker) {
+function keepIdleWorker(worker: SteadyWorker) {
   endIdleWorker()
   worker.onmessage = null
   worker.onerror = null
   idleWorker = worker
   idleEnd = setTimeout(endIdleWorker, IDLE_MS)
 }
-function replayWorker(): Worker {
+function replayWorker(): SteadyWorker {
   const kept = idleWorker
   idleWorker = undefined
   clearTimeout(idleEnd)
   return (
     kept ??
-    // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
-    new Worker(new URL('./kqmReplay.worker.ts', import.meta.url), {
-      type: 'module',
-    })
+    steadyWorker(
+      () =>
+        // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
+        new Worker(new URL('./kqmReplay.worker.ts', import.meta.url), {
+          type: 'module',
+        })
+    )
   )
 }
 // Dev only: a worker runs the code it was started with, so it is dropped on hot replacement
@@ -165,7 +172,7 @@ function backgroundReplay<
     teamId,
     ...(omitTeamAttacks ? { omitTeamAttacks: true } : {}),
   })
-  let worker: Worker | undefined
+  let worker: SteadyWorker | undefined
   try {
     worker = replayWorker()
     worker.postMessage({

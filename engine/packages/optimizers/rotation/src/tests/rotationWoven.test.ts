@@ -103,6 +103,27 @@ describe('a change inside a repeated combo', () => {
     )
   })
 
+  it('plays a short Burst once more where it is ready, and whenever it can be', () => {
+    const flins = names(['Flins', 'Odette'])
+    const own = (text: string, constellation: number) =>
+      wovenEdits(rotationWords(text, flins), {
+        main: 'Flins',
+        vocabulary: {},
+        kinds: allRotationEdits,
+        constellations: { Flins: constellation },
+      })
+        .map(({ steps, sort }) => `${sort}: ${wordsRotationText(steps)}`)
+        .filter((text) => text.includes('short Q'))
+    expect(own('Flins E N1 E N5 D N5 E Q N2', 0)).toEqual([
+      'main +short Q: Flins E N1 E Q N5 D N5 E Q N2',
+      'main short Q each: Flins E N1 E Q N5 D N5 E Q N2',
+    ])
+    expect(own('Flins E N1 E Q N5 D N5 E Q N5 D N2', 0)).toEqual([])
+    expect(own('Flins E N1 E Q N5 D N5 E Q N5 D N2', 1)).toEqual([
+      'main short Q each: Flins E N1 E Q N5 D N1 E Q N4 D N3 E Q N2 D N2',
+    ])
+  })
+
   it('never plays a second Burst', () => {
     const own = edits('Vesna E Q 2[N1 CA]', ['Q', 'Q?'])
     expect(own.length).toBeGreaterThan(0)

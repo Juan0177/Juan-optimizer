@@ -1,3 +1,4 @@
+import { deviceMemoryGb } from '@genshin-optimizer/common/util'
 import type { FightEnemy, FightTeam } from '@genshin-optimizer/engine/fight'
 import {
   kqmBuildThreads,
@@ -65,8 +66,8 @@ export function sharedThreads(
   plays: number,
   most: number
 ) {
-  const { hardwareConcurrency: cores = 4, deviceMemory: memory = BOTH_MEMORY } =
-    navigator as Navigator & { deviceMemory?: number }
+  const { hardwareConcurrency: cores = 4 } = navigator
+  const memory = deviceMemoryGb() ?? BOTH_MEMORY
   const free = Math.max(1, cores - 1)
   if (cores < BOTH_CORES || memory < BOTH_MEMORY)
     return { beside: { threads: 0, letGo: true }, builds: Math.min(most, free) }

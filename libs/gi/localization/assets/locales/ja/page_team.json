@@ -680,6 +680,8 @@
       "asItIsShort": "そのまま実行",
       "belowNowShort": "現在より低い・{{value}}",
       "belowNowUnmet": "は現在のビルドを維持できません：条件を満たしていません（元チャの下限など）",
+      "currentMisses": "現在のビルド {{value}}",
+      "currentMissesErTip": "元チャが足りないと、ローテで使う時に元素爆発が溜まっていません。現在のビルドのDPSには、その待ち時間が含まれていません。より低い元チャを許可するには、「装備を最適化」で「元チャ」を「手動」にしてください。",
       "characterBonuses_other": "キャラのボーナスステータス（{{count}}）",
       "compareArtifact": "聖遺物を比較",
       "compareCurrent": "現在のビルドと比較",

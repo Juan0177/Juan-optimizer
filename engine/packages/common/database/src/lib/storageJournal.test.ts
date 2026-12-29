@@ -45,6 +45,36 @@ describe('the journal a closed tab left', () => {
     expect(savedJournal()?.entries).toHaveLength(2)
   })
 
+  it('leaves out the longest changes where it doesn’t fit', () => {
+    const { setItem } = localStorage
+    vi.stubGlobal('localStorage', {
+      ...localStorage,
+      setItem: (key: string, value: string) => {
+        if (value.length > 150_000) throw new Error('exceeded the quota')
+        setItem(key, value)
+      },
+    })
+    const long = 'x'.repeat(200_000)
+    const entries: [string, string | null][] = [
+      ['team_1', 'newer'],
+      ['team_3', long],
+      ['team_4', null],
+      ['team_5', 'x'.repeat(90_000)],
+    ]
+    setJournal({ tab: 'open', clear: false, entries })
+    expect(savedJournal()?.entries).toEqual([
+      ['team_1', 'newer'],
+      ['team_4', null],
+      entries[3],
+    ])
+
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    setJournal({ tab: 'open', clear: true, entries })
+    expect(savedJournal()?.clear).toBe(false)
+    expect(error).toHaveBeenCalledOnce()
+    error.mockRestore()
+  })
+
   it('counts as none when it can’t be read', () => {
     localStorage.setItem('go_storage_journal', '{"entries":[["team_1"')
     expect(savedJournal()).toBeUndefined()

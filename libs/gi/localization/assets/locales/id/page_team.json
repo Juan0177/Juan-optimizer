@@ -680,6 +680,8 @@
       "asItIsShort": "Jalankan apa adanya",
       "belowNowShort": "Di bawah saat ini · {{value}}",
       "belowNowUnmet": "tidak bisa tetap memakai build saat ini: tidak memenuhi persyaratannya (mis. Min ER)",
+      "currentMisses": "Build saat ini {{value}}",
+      "currentMissesErTip": "Dengan ER kurang dari yang dibutuhkan, Burst belum siap saat rotasi memakainya, dan DPS build saat ini tidak menghitung waktu tunggu itu. Untuk mengizinkan ER lebih rendah, atur ER ke Manual di Optimasi gear.",
       "characterBonuses_other": "Stat bonus karakter ({{count}})",
       "compareArtifact": "Bandingkan artefak",
       "compareCurrent": "Bandingkan dengan build saat ini",

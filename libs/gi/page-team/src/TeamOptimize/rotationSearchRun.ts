@@ -55,7 +55,12 @@ import type {
   SearchView,
   TriedNow,
 } from './rotationSearchView'
-import { gainOver, NO_GAIN, yoursToBeat } from './rotationSearchView'
+import {
+  gainOver,
+  MOST_LISTED,
+  NO_GAIN,
+  yoursToBeat,
+} from './rotationSearchView'
 import type { RunFailure } from './runFailure'
 import { loggedFailure, mainFailure, unknownFailure } from './runFailure'
 
@@ -278,6 +283,8 @@ class RotationSearch {
 
   /** Those with builds of their own, one of each loop… */
   private readonly built = new Map<string, Built>()
+  /** …those too far behind to be listed, without their builds (megabytes each)… */
+  private readonly behind = new Map<string, FoundRotation>()
   /** …and yours as it is written */
   private mine?: Built
   /** What those tried are changes of: yours, or with `only` what its first builds are for */
@@ -461,9 +468,10 @@ class RotationSearch {
 
   private view(): SearchView {
     return {
-      found: [...this.built.values()]
-        .map((b) => b.row)
-        .sort((a, b) => gainOver(b, a)),
+      found: [
+        ...[...this.built.values()].map((b) => b.row),
+        ...this.behind.values(),
+      ].sort((a, b) => gainOver(b, a)),
       yours: this.mine?.row,
       played: this.played,
       ...(this.checking && { checking: this.checking }),
@@ -1245,10 +1253,26 @@ class RotationSearch {
     const loop = this.loopOf(text)
     const had = this.built.get(loop)
     if (!had || own.worth >= had.worth) this.built.set(loop, own)
+    this.behind.delete(loop)
+    this.letGo()
     this.plans.add(this.planOf(text))
     this.bursts.add(this.burstsOf(text))
     this.done.add(loop)
     return own
+  }
+
+  /** Lets go of the builds of those too far behind to be listed */
+  private letGo() {
+    const best = this.best()
+    const ranked = [...this.built].sort(([, a], [, b]) =>
+      gainOver(b.row, a.row)
+    )
+    for (const [loop, own] of ranked.slice(MOST_LISTED)) {
+      if (own === best) continue
+      const { run: _, ...row } = own.row
+      this.behind.set(loop, row)
+      this.built.delete(loop)
+    }
   }
 
   /**

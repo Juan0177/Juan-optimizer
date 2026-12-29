@@ -19,6 +19,7 @@ import {
   teamPlunges,
   visitHits,
 } from './rotationEdits'
+import type { KitPlayer } from './rotationKit'
 import {
   attacksWaiting,
   holdsSkill,
@@ -158,6 +159,7 @@ function combos(characterKey: CharacterKey, plunges: boolean): string[] {
 export function rotationParts(
   members: readonly RotationMember[],
   main: CharacterKey,
+  constellations: Partial<Record<CharacterKey, number>> = {},
   templates: readonly RotationTemplate[] = rotationTemplates
 ): RotationParts {
   const visit = (characterKey: CharacterKey, words: string | string[]) => {
@@ -192,16 +194,25 @@ export function rotationParts(
     })
   const plunges = teamPlunges(members) && melee(main) && !skillPlunges(main)
   const own = combos(main, plunges)
-  const team = members.map((m) => m.characterKey)
+  const player: KitPlayer = {
+    characterKey: main,
+    constellation: constellations[main] ?? 0,
+    team: members.map((m) => m.characterKey),
+  }
+  // (without its constellation too: one that makes its attacks longer leaves a turn fewer of them)
+  const waysOf = (lead: string, combo: string, cut: boolean) =>
+    [player, { ...player, constellation: 0 }].flatMap(
+      (as) => skillTurns(as, lead, combo, cut) ?? []
+    )
   // (its Skill after any attack of its longest string, or after whole combos)
   const usual = LEADS.map((lead) => whole(main, lead))
   const skilled = usual
     .filter((lead) => lead.split(' ').some(isSkill))
     .flatMap((lead) => [
-      skillTurns(main, team, lead, own[0], true) ?? [],
+      waysOf(lead, own[0], true),
       ...own
         .filter((combo) => !combo.endsWith(' D'))
-        .map((combo) => skillTurns(main, team, lead, combo, false) ?? []),
+        .map((combo) => waysOf(lead, combo, false)),
     ])
   const left = TURN_SECONDS - roughSeconds(usual[0].split(' '))
   const repeated = (combo: string) => {

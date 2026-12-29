@@ -11,6 +11,7 @@ import {
   isCancel,
   roughSeconds,
   wordActions,
+  wordSort,
 } from './rotationWordParts'
 
 /*
@@ -48,6 +49,22 @@ const alone = (
   team: readonly CharacterKey[] = [characterKey],
   options: Partial<Parameters<typeof simulateRotation>[0]> = {}
 ) => playSteps([{ characterKey, actions }], team, options)
+
+/** Who plays a visit: a kit's cooldowns go by its constellation, some kits by who is in the team */
+export interface KitPlayer {
+  characterKey: CharacterKey
+  constellation: number
+  team: readonly CharacterKey[]
+}
+
+/** Actions of one member at its constellation */
+const playedBy = (
+  { characterKey, constellation, team }: KitPlayer,
+  actions: RotationAction[]
+) =>
+  alone(characterKey, actions, team, {
+    constellations: { [characterKey]: constellation },
+  })
 
 const heldSkill = new Map<CharacterKey, boolean>()
 
@@ -184,17 +201,15 @@ function comboParts(combo: string, cut: boolean): string[] {
 const KEPT = 4096
 
 /** What `work` makes of a member's kit, worked out once (undefined: it can't be played alone) */
-function perKit<A extends readonly unknown[], T>(
-  work: (characterKey: CharacterKey, ...asked: A) => T
-) {
+function perKit<A extends readonly unknown[], T>(work: (...asked: A) => T) {
   const kept = new Map<string, T | undefined>()
-  return (characterKey: CharacterKey, ...asked: A): T | undefined => {
-    const key = JSON.stringify([characterKey, ...asked])
+  return (...asked: A): T | undefined => {
+    const key = JSON.stringify(asked)
     if (!kept.has(key)) {
       if (kept.size >= KEPT) kept.clear()
       let made: T | undefined
       try {
-        made = work(characterKey, ...asked)
+        made = work(...asked)
       } catch {
         made = undefined
       }
@@ -209,18 +224,16 @@ function perKit<A extends readonly unknown[], T>(
  * is played before it (`at`, seconds), and what is played in the time a turn usually lasts
  */
 function untilSkill(
-  characterKey: CharacterKey,
+  player: KitPlayer,
   turn: readonly string[],
-  attacks: readonly string[],
-  team: readonly CharacterKey[]
+  attacks: readonly string[]
 ) {
   const tried = attacks.flatMap((part) =>
     isCancel(part) ? part : [part, 'E?']
   )
-  const play = alone(
-    characterKey,
-    wordActions([...turn, ...tried], characterKey),
-    team
+  const play = playedBy(
+    player,
+    wordActions([...turn, ...tried], player.characterKey)
   )
   if (play.warnings.length) return undefined
   const seconds = (t: number) => (t - play.start) / 60
@@ -231,7 +244,7 @@ function untilSkill(
   const inTime = play.actions.filter(
     ({ index, start }) => index !== undefined && seconds(start) < TURN_SECONDS
   )
-  const usual = inTime.length - turn.length
+  const usual = Math.max(0, inTime.length - turn.length)
   return {
     at: used < 0 ? LONGEST : seconds(tries[used].t),
     before: attacks.slice(0, ends[used] + 1),
@@ -239,37 +252,123 @@ function untilSkill(
   }
 }
 
+/** A Burst left out where its kit has only its full one ready, the one with the cooldown */
+const SHORT_BURST: RotationAction = {
+  kind: 'burst',
+  optional: true,
+  onlyShort: true,
+  text: 'Q?',
+}
+
+/** Whether a member's kit has a short Burst at times: for part of its Energy, with no cooldown */
+const hasShortBurst = (characterKey: CharacterKey) =>
+  !!kitModels[characterKey]?.shortBurstVariant
+
 /**
- * A member's turn with its Skill whenever that is ready again, as its kit plays it in `team`: a
+ * After which of a visit's `words` its member's short Burst is ready, the first of each time: none
+ * before one the visit plays anyway
+ */
+export const shortBursts = perKit(
+  (player: KitPlayer, words: readonly string[]): number[] => {
+    const { characterKey } = player
+    if (!hasShortBurst(characterKey)) return []
+    const played = words.map((word) => wordActions([word], characterKey))
+    const uses = played.map((actions) =>
+      actions.some(({ kind }) => kind === 'burst')
+        ? 'burst'
+        : actions.some(({ kind }) => kind === 'skill')
+          ? 'skill'
+          : undefined
+    )
+    const actions: RotationAction[] = []
+    const tried = new Map<number, number>()
+    for (const [i, own] of played.entries()) {
+      actions.push(...own)
+      if (uses.slice(i + 1).find(Boolean) === 'burst') continue
+      tried.set(actions.length, i)
+      actions.push(SHORT_BURST)
+    }
+    return playedBy(player, actions).actions.flatMap(
+      ({ index = -1 }) => tried.get(index) ?? []
+    )
+  }
+)
+
+/** A turn with its member's Skill after it, and the short Burst that makes ready (`shortBursts`) */
+function withSkill(player: KitPlayer, turn: readonly string[]): string[] {
+  const own = [...turn, ...wholeSkills(player.characterKey, ['E'])]
+  return shortBursts(player, own)?.includes(own.length - 1)
+    ? [...own, 'Q']
+    : own
+}
+
+/** Attacks one by one, a Charged Attack with the Normal Attack before it */
+function singleAttacks(attacks: readonly string[]): string[] {
+  const out: string[] = []
+  for (const word of attacks.flatMap((attack) => comboParts(attack, true)))
+    if (wordSort(word) === 'CA' && out[out.length - 1] === 'N1')
+      out[out.length - 1] = `N1 ${word}`
+    else out.push(word)
+  return out
+}
+
+/**
+ * `attacks` after `lead` with the short Burst whenever its member's Skill can make it ready: the two
+ * after any attack the Skill is ready again. Undefined: they never are, or its kit has no such Burst.
+ */
+export const burstsWhenReady = perKit(
+  (
+    player: KitPlayer,
+    lead: readonly string[],
+    attacks: readonly string[]
+  ): string[] | undefined => {
+    const { characterKey } = player
+    if (!hasShortBurst(characterKey)) return undefined
+    let turn = [...lead]
+    let left = singleAttacks(attacks)
+    let hasOne = false
+    while (left.length) {
+      const next = untilSkill(player, turn, left)
+      if (!next) return undefined
+      if (!next.before.length) break
+      turn = withSkill(player, [...turn, ...actionWords(next.before)])
+      hasOne ||= turn[turn.length - 1] === 'Q'
+      left = left.slice(next.before.length)
+      if (isCancel(left[0] ?? '')) left.shift()
+    }
+    return hasOne ? oneStrings([...turn, ...left], characterKey) : undefined
+  }
+)
+
+/**
+ * A member's turn with its Skill whenever that is ready again, as its kit plays it in its team: a
  * combo over and over after `lead`, the Skill after one or, `cut`, after any attack of one
- * ("E N4 E 2[N2 E] 2[N1 E]": a Skill its hits fill, faster with every use). First as long as a turn
- * usually is, then ended with each of its Skills: some kits' uses only go round once the last one
- * is played. Undefined: its Skill isn't ready again in time.
+ * ("E N4 E 2[N2 E] 2[N1 E]": a Skill its hits fill, faster with every use), with the short Burst it
+ * makes ready (`shortBursts`). First as long as a turn usually is, then ended with each of its
+ * Skills: some kits' uses only go round once the last one is played. Undefined: its Skill isn't
+ * ready again in time.
  */
 export const skillTurns = perKit(
   (
-    characterKey,
-    team: readonly CharacterKey[],
+    player: KitPlayer,
     lead: string,
     combo: string,
     cut: boolean
   ): string[][] | undefined => {
+    const { characterKey } = player
     const parts = comboParts(combo, cut)
-    const turn = lead.split(' ')
+    let turn = lead.split(' ')
     const ways: string[][] = []
     let usual: string[] | undefined
     for (let at = 0; ; ) {
       const copies = Math.ceil((LONGEST - at) / roughSeconds([combo])) + 1
       const attacks = Array.from({ length: copies }, () => parts).flat()
-      const next = untilSkill(characterKey, turn, attacks, team)
+      const next = untilSkill(player, turn, attacks)
       if (!next) return undefined
       at = next.at
       if (at >= TURN_SECONDS) usual ??= oneStrings(next.usual, characterKey)
       if (at >= LONGEST || ways.length >= MOST_WAYS) break
-      turn.push(
-        ...actionWords(next.before),
-        ...wholeSkills(characterKey, ['E'])
-      )
+      turn = withSkill(player, [...turn, ...actionWords(next.before)])
       if (at >= SHORTEST) ways.push(oneStrings(turn, characterKey))
     }
     const again = turn.length > lead.split(' ').length
@@ -284,7 +383,7 @@ const WAITED = 60
  * Whether a member's Skill may be pressed a second time after it left the field, at no cooldown
  * (Mitya's core changes its state, Keqing slashes to her stiletto)
  */
-export const pressesApart = perKit((characterKey): boolean => {
+export const pressesApart = perKit((characterKey: CharacterKey): boolean => {
   const other: CharacterKey = characterKey === 'Amber' ? 'Lisa' : 'Amber'
   const press = { characterKey, actions: wordActions(['E'], characterKey) }
   const away = { characterKey: other, actions: wordActions(['N1', 'W1']) }
@@ -301,26 +400,25 @@ export const pressesApart = perKit((characterKey): boolean => {
 })
 
 /**
- * A visit's words without the Skills its member would have to wait for in `team`, played after
- * `before`, what it played earlier
+ * A visit's words without the Skills its member would have to wait for, played after `before`, what
+ * it played earlier
  */
 export const readySkills = perKit(
   (
-    characterKey,
-    team: readonly CharacterKey[],
+    player: KitPlayer,
     before: readonly string[],
     visit: readonly string[]
   ): string[] => {
+    const { characterKey } = player
     const words = [...visit]
     const isSkill = (word: string) => {
       const [first, ...more] = wordActions([word], characterKey)
       return first?.kind === 'skill' && !more.length
     }
     for (;;) {
-      const { actions, stallSpans = [] } = alone(
-        characterKey,
-        wordActions([...before, ...words], characterKey),
-        team
+      const { actions, stallSpans = [] } = playedBy(
+        player,
+        wordActions([...before, ...words], characterKey)
       )
       const starts = new Map(actions.map(({ index, start }) => [index, start]))
       const late = new Set(

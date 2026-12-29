@@ -1,6 +1,11 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import type { PostedError } from '@genshin-optimizer/common/util'
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  deviceMemoryGb,
+  errorFrom,
+  steadyWorker,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
 import type {
   KqmPlayed,
@@ -124,7 +129,7 @@ interface ReplayJob {
 type PoolJob = BuildJob | InvestPoolJob | ReplayJob
 
 interface Slot {
-  worker: Worker
+  worker: SteadyWorker
   /** Until then its jobs go to the builders that have loaded */
   ready: boolean
   /** The database copy it has */
@@ -156,16 +161,13 @@ let inlineRunning = false
 const IDLE_MS = 30_000
 
 const cores = () => globalThis.navigator?.hardwareConcurrency || 4
-const deviceMemoryGb = () =>
-  (globalThis.navigator as { deviceMemory?: number } | undefined)
-    ?.deviceMemory ?? 8
 /**
  * The most builders one can choose: Chrome shares one 4 GB V8 pointer-compression cage across
  * the page and every dedicated worker (search workers and the replay worker run beside builders),
  * so cap builders at 4 on 8 GB+ devices (2 on 4 GB, 1 below) to prevent renderer OOM crashes.
  */
 export const kqmBuildThreadsMax = () => {
-  const memory = deviceMemoryGb()
+  const memory = deviceMemoryGb() ?? 8
   const cap = memory >= 8 ? 4 : memory >= 4 ? 2 : 1
   return Math.max(1, Math.min(cores() - 1, cap))
 }
@@ -509,10 +511,13 @@ function cancelRun(kind: 'play' | 'invest', runId: number) {
 function startBuilders(target: number) {
   while (slots.length < target) {
     const slot: Slot = {
-      // @ts-expect-error TS1470 (as above: loaded as a module)
-      worker: new Worker(new URL('./kqmBuild.worker.ts', import.meta.url), {
-        type: 'module',
-      }),
+      worker: steadyWorker(
+        () =>
+          // @ts-expect-error TS1470 (as above: loaded as a module)
+          new Worker(new URL('./kqmBuild.worker.ts', import.meta.url), {
+            type: 'module',
+          })
+      ),
       ready: false,
       setups: new Recent(SETUPS_SENT),
       plays: new Recent(PLAYS_SENT),

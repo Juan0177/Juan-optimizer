@@ -733,7 +733,11 @@ export class TeamDataManager extends DataManager<
     loadouDatum: LoadoutDatum
   ): Record<ArtifactSlotKey, ICachedArtifact | undefined> {
     const artIds = this.getLoadoutArtifactIds(loadouDatum)
-    return objMap(artIds, (id) => this.database.arts.get(id))
+    return objMap(artIds, (id, slotKey) => {
+      const artifact = this.database.arts.get(id)
+      // (its slot can have been changed since the build was saved)
+      return artifact?.slotKey === slotKey ? artifact : undefined
+    })
   }
   getLoadoutArtifactData(loadoutDatum: LoadoutDatum): ArtifactData {
     return loadoutArtifactData(this.database, loadoutDatum)

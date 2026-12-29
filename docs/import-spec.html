@@ -246,7 +246,7 @@ const link = 'https://stellaroptimizer.com/#/teams/import?data=z.' +
 <li><b>Numbers</b> out of range are clamped to it. A value of the wrong type uses the default. Both are noted.</li>
 <li>Put exporter-specific metadata in <code>extensions</code>. Unknown fields are ignored. The preview reports unrecognized fields in the objects it validates.</li>
 <li><b>Compatibility</b>: new fields will be optional, so links made today keep working. A change that is not backward compatible gets a new <code>version</code>, and older versions stay readable. A link with a newer <code>version</code> than the site supports asks the player to reload.</li>
-<li><b>Limits.</b> 10 teams per link, 60,000 payload characters, and 512,000 bytes of decoded JSON. Source links must be valid HTTPS URLs up to 500 characters. For keys available only in beta game data, use <code>https://gi-beta73.github.io</code> as the link origin.</li>
+<li><b>Limits.</b> 10 teams per link, 60,000 payload characters, and 512,000 bytes of decoded JSON. Source links must be valid HTTPS URLs up to 500 characters.<!--beta--> For keys available only in beta game data, use <code>https://gi-beta73.github.io</code> as the link origin.<!--/beta--></li>
 </ul>
 </main>
 </body>

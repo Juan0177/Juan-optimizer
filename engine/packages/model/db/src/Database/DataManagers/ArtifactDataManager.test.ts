@@ -168,6 +168,50 @@ describe('ArtifactDataManager', () => {
     )!
   }
 
+  it('moves what a character wears to its new slot when that is changed', () => {
+    const piece = (slotKey: 'flower' | 'plume', location: 'Amber' | '') =>
+      ({
+        setKey: getValidFlowerSetKey(),
+        rarity: 5,
+        level: 0,
+        slotKey,
+        mainStatKey: slotKey === 'flower' ? 'hp' : 'atk',
+        location,
+        lock: false,
+        substats: [],
+      }) satisfies IArtifact
+    database.chars.getWithInitWeapon('Amber')
+    const flower = artifacts.new(piece('flower', 'Amber'))
+    const plume = artifacts.new(piece('plume', 'Amber'))
+    const buildId = database.builds.new({
+      characterKey: 'Amber',
+      artifactIds: {
+        flower,
+        plume,
+        sands: undefined,
+        goblet: undefined,
+        circlet: undefined,
+      },
+    })
+    const worn = () => database.chars.get('Amber')!.equippedArtifacts
+
+    artifacts.set(plume, piece('flower', 'Amber'))
+
+    expect(worn()).toMatchObject({ flower: plume, plume: '' })
+    expect(artifacts.get(flower)!.location).toBe('')
+    const inBuild = database.teams.getLoadoutArtifacts({
+      teamCharId: database.teamChars.new('Amber'),
+      buildType: 'real',
+      buildId,
+    } as never)
+    expect(inBuild.flower?.id).toBe(flower)
+    expect(inBuild.plume).toBeUndefined()
+
+    // (taken off in the same change)
+    artifacts.set(plume, piece('plume', ''))
+    expect(worn()).toMatchObject({ flower: '', plume: '' })
+  })
+
   it('distinguishes absent unactivated substats from an editable empty line', () => {
     const artifact = {
       setKey: getValidFlowerSetKey(),

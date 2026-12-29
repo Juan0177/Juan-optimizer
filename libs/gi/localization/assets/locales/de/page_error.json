@@ -40,5 +40,9 @@
     "sent": "Gesendet. Danke, das hilft sehr.",
     "title": "An den Entwickler senden",
     "what": "Gesendet werden der Fehler, Angaben zu dieser Seite, deine letzten Klicks und eine Kopie deiner gespeicherten Daten, die nur der Entwickler der Seite lesen kann."
+  },
+  "start": {
+    "failed": "Die App wurde nicht geladen. Prüfe die Verbindung und versuch es noch einmal.",
+    "slow": "Das Laden dauert länger als sonst. Wenn nichts passiert, prüfe die Verbindung und versuch es noch einmal."
   }
 }

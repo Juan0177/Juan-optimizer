@@ -1,4 +1,10 @@
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  errorFrom,
+  steadyWorker,
+  WORKER_START_MS,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import { databaseSnapshot } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
@@ -89,7 +95,7 @@ export class TeamOptWorkerUnavailable extends Error {}
 
 /** Finished workers stay warm for the next runs (memo, GPU device, pipelines, solver pool) */
 const IDLE_WORKER_MS = 120_000
-const warmWorkers: Worker[] = []
+const warmWorkers: SteadyWorker[] = []
 let mostWarm = 1
 let warmTimer: ReturnType<typeof setTimeout> | undefined
 /** How many stay warm: as many as there are runs at once */
@@ -101,25 +107,28 @@ function endWarmWorkers(left = 0) {
   while (warmWorkers.length > left) warmWorkers.shift()?.terminate()
 }
 /** Gives back the worker that works out picks, when it has nothing to do (`pickClient`) */
-let lentWorker: (() => Worker | undefined) | undefined
+let lentWorker: (() => SteadyWorker | undefined) | undefined
 export function lendWorker(giveBack: typeof lentWorker) {
   lentWorker = giveBack
 }
 
 /** The warm worker, else a new one (`forPick`: the one of the picks is asking) */
-export function takeWorker(forPick = false): Worker {
+export function takeWorker(forPick = false): SteadyWorker {
   clearTimeout(warmTimer)
   const warm = warmWorkers.pop()
   if (warm) return warm
   const lent = forPick ? undefined : lentWorker?.()
   if (lent) return lent
-  // @ts-expect-error TS1470: the app's bundler loads this library as a module.
-  return new Worker(new URL('./teamOpt.worker.ts', import.meta.url), {
-    type: 'module',
-  })
+  return steadyWorker(
+    () =>
+      // @ts-expect-error TS1470: the app's bundler loads this library as a module.
+      new Worker(new URL('./teamOpt.worker.ts', import.meta.url), {
+        type: 'module',
+      })
+  )
 }
 
-export function releaseWorker(worker: Worker) {
+export function releaseWorker(worker: SteadyWorker) {
   worker.onmessage = null
   worker.onerror = null
   worker.onmessageerror = null
@@ -188,7 +197,7 @@ export function startTeamOptWorker(
     onProgress,
   }: TeamOptRunUpdates & { onProgress: (status: TeamOptStatus) => void }
 ) {
-  let worker: Worker
+  let worker: SteadyWorker
   try {
     worker = takeWorker()
   } catch (error) {
@@ -207,7 +216,7 @@ export function startTeamOptWorker(
         finish(
           new TeamOptWorkerUnavailable('Team Optimize worker did not start')
         ),
-      30000
+      WORKER_START_MS
     )
     const onVisChange = () => {
       if (finished || typeof document === 'undefined') return

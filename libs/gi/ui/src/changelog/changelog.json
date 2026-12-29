@@ -1,5 +1,28 @@
 [
   {
+    "version": "2.0.6",
+    "date": "2026-12-29",
+    "fixed": [
+      "**Search rotations.** Your main DPS is now played at its constellation, with the extra Skills and Bursts it makes room for."
+    ]
+  },
+  {
+    "version": "2.0.5",
+    "date": "2026-12-29",
+    "improved": [
+      "**Team optimize.** When your current builds show more damage than the result, it now says which minimum they miss, such as the Energy Recharge a member needs, right beside their DPS."
+    ]
+  },
+  {
+    "version": "2.0.4",
+    "date": "2026-12-28",
+    "fixed": [
+      "**Memory.** Rotation searches take about half as much memory in Safari, and less in every browser, so the browser is much less likely to close the tab during a long one.",
+      "**Lost connections.** A page or search that didn't load because the connection dropped is tried again by itself, and slow connections get more time.",
+      "Changing the slot of an equipped artifact now moves it to that slot, and takes off what was worn there."
+    ]
+  },
+  {
     "version": "2.0.3",
     "date": "2026-12-28",
     "fixed": [

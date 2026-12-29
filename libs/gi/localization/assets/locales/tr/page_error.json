@@ -40,5 +40,9 @@
     "sent": "Gönderildi. Teşekkürler, bunun çok yardımı oluyor.",
     "title": "Bunu geliştiriciye gönder",
     "what": "Hatayı, bu sayfanın ayrıntılarını, son birkaç tıklamanı ve kayıtlı verilerinin bir kopyasını gönderir; bunları yalnızca sitenin geliştiricisi okuyabilir."
+  },
+  "start": {
+    "failed": "Uygulama yüklenemedi. Bağlantını kontrol edip yeniden dene.",
+    "slow": "Yükleme her zamankinden uzun sürüyor. Bir şey olmazsa bağlantını kontrol edip yeniden dene."
   }
 }

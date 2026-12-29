@@ -728,6 +728,8 @@
       "asItIsShort": "Olduğu gibi çalıştır",
       "belowNowShort": "Şu ankinin altında · {{value}}",
       "belowNowUnmet": "şu anki dizilimini koruyamıyor: gereksinimlerini karşılamıyor (ör. Min. ER)",
+      "currentMisses": "Şu anki dizilimler {{value}}",
+      "currentMissesErTip": "ER gerekenden azsa, rotasyon kullandığında Patlama hazır olmaz ve şu anki dizilimlerin DPS’i bu beklemeyi saymaz. Daha az ER’e izin vermek için Ekipman optimizasyonu’nda ER’i Manuel yap.",
       "characterBonuses_one": "Karakter bonus özellikleri ({{count}})",
       "characterBonuses_other": "Karakter bonus özellikleri ({{count}})",
       "compareArtifact": "Yadigarı karşılaştır",

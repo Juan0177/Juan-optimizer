@@ -6,13 +6,12 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import names from '../../../libs/gi/usage/src/names.json' with { type: 'json' }
 import { compareVersions, errorList } from './errors.mjs'
-import { usageNumbers } from './numbers.mjs'
+import { isOf, usageNumbers } from './numbers.mjs'
+import { reading } from './reading.mjs'
 import { stackReader } from './stacks.mjs'
-import { readUsage, wranglerQuery } from './store.mjs'
+import { daysUpTo, readUsage, wranglerQuery } from './store.mjs'
 
 const STATE = join(homedir(), '.config', 'stellar-feedback')
-/** How old what was read may be, unless a newer one is asked for */
-const REFRESH_MS = 15 * 60_000
 const I18N = join(import.meta.dirname, '../../../libs/gi/i18n/src/i18n.ts')
 
 /** The languages the site has */
@@ -42,35 +41,16 @@ export function createReports(where) {
   const languages = siteLanguages()
   const readStack = stackReader({})
   let data
-  let readAt = 0
-  let error
-  let loading
-
-  /**
-   * What is known already is shown at once, an old one read again meanwhile. `wants`: `refresh` a
-   * new one now, `settled` the one being read.
-   */
-  async function read(wants) {
-    if (wants === 'refresh' || Date.now() - readAt >= REFRESH_MS) start()
-    if (wants || !data) await loading
-  }
-  function start() {
-    loading ??= readUsage({
+  /** The numbers of each choice, until newer visits are read: 90 days take half a second */
+  let numbersOf = new Map()
+  const reads = reading(async () => {
+    data = await readUsage({
       query,
       cache: where === '--local' ? undefined : cache,
     })
-      .then((found) => {
-        data = found
-        readAt = Date.now()
-        error = undefined
-      })
-      .catch((e) => {
-        error = e.message
-      })
-      .finally(() => {
-        loading = undefined
-      })
-  }
+    numbersOf = new Map()
+  })
+  const read = (wants) => reads.ask(wants, !!data)
 
   /** An error's places, kept once they are known: a source map takes a second to read */
   function placesReader() {
@@ -79,7 +59,11 @@ export function createReports(where) {
     return {
       placesOf(problem, part = 'stack') {
         const key = `${problem.id} ${part}`
-        const places = kept[key] ?? readStack(problem[part], problem.version)
+        // (kept before places had the lines around them: read once more)
+        const isWhole = kept[key]?.every((x) => !x.isOurs || x.around)
+        const places = isWhole
+          ? kept[key]
+          : readStack(problem[part], problem.version)
         if (places.some(({ code }) => code)) used[key] = places
         return places
       },
@@ -96,9 +80,12 @@ export function createReports(where) {
     read,
     async usage(filters, wants) {
       await read(wants)
+      const choice = JSON.stringify(filters)
+      if (data && !numbersOf.has(choice))
+        numbersOf.set(choice, usageNumbers(data, filters, languages))
       return {
-        ...{ error, readAt, where, isReading: !!loading },
-        numbers: data && usageNumbers(data, filters, languages),
+        ...{ where, ...reads.state() },
+        numbers: numbersOf.get(choice),
       }
     },
     async errors(filters, wants) {
@@ -107,20 +94,24 @@ export function createReports(where) {
       const marks = readJson(marksFile)
       const errors = data && errorList(data, { ...filters, ...reader, marks })
       if (errors) reader.keep()
+      const [from] = daysUpTo(Date.now(), filters.days)
       return {
-        error,
-        readAt,
-        where,
-        isReading: !!loading,
-        errors: errors ?? [],
+        ...{ where, ...reads.state() },
+        /** (none while they are not known: the first reading failed) */
+        errors,
         kinds: names.problems,
+        /** Of all visits in these days */
+        visits: data?.visits.filter(
+          (x) => x.day >= from && isOf(filters.site)(x)
+        ).length,
       }
     },
     /** What was done about an error: `seen`, `done`, `ignored`, or `new` again */
     async mark(key, status) {
       await read()
+      if (!data) throw new Error(reads.state().error)
       const marks = readJson(marksFile)
-      const version = (data?.visits ?? [])
+      const version = data.visits
         .map((visit) => visit.version)
         .sort(compareVersions)
         .at(-1)

@@ -20,5 +20,9 @@
   "confirmNuke": "Delete all data? This cannot be undone",
   "finishNuke": "Wiped all data. Refreshing page.",
   "nuke": "Delete all data",
-  "oldVersion": "This page runs an older version: reload to get the latest"
+  "oldVersion": "This page runs an older version: reload to get the latest",
+  "start": {
+    "failed": "The app did not load. Check the connection and try again.",
+    "slow": "Loading takes longer than usual. If nothing happens, check the connection and try again."
+  }
 }

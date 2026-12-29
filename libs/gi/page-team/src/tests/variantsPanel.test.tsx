@@ -90,6 +90,7 @@ async function panel(variantRotation: string) {
     rotation: '',
     setupKey: kqmSetupKey(database, root),
   })
+  const read = vi.spyOn(database.teamKqmResults, 'getRun')
   let container!: HTMLElement
   await act(async () => {
     ;({ container } = render(
@@ -106,6 +107,7 @@ async function panel(variantRotation: string) {
     database,
     root,
     variant,
+    read,
     row,
     press: (button: HTMLElement) => act(async () => fireEvent.click(button)),
     write: async (text: string) => {
@@ -182,4 +184,10 @@ it('runs attacks entered by hand as they are, with no rotation written', async (
   })
   await press(row(variant).getByRole('button', { name: 'Run' }))
   expect(queued()).toEqual([[{ id: variant }]])
+})
+
+it('lists teams without reading their results, which take megabytes each', async () => {
+  const { root, read, row } = await panel(ROTATION)
+  expect(row(root).getByText('50,000')).toBeTruthy()
+  expect(read).not.toHaveBeenCalledWith(root)
 })

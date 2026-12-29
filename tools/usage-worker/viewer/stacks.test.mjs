@@ -41,6 +41,14 @@ it('reads places back to the source, with what they are in and their line', () =
       line: 4,
       within: 'outer',
       code: 'x()',
+      around: [
+        [1, "import { x } from './x'"],
+        [2, 'export function outer() {'],
+        [3, '  return () => {'],
+        [4, '    x()'],
+        [5, '  }'],
+        [6, '}'],
+      ],
     },
     {
       raw: 'qe@app-Ab12Cd34.js:1:21',

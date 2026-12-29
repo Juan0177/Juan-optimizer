@@ -804,10 +804,7 @@ export async function teamRotationRun({
     try {
       const worker = startTeamOptWorker(database, job, updates)
       stopWorker = worker.stop
-      if (isCancelled()) {
-        worker.stop()
-        return undefined
-      }
+      if (isCancelled()) worker.stop()
       await worker.done
     } catch (error) {
       needsWorker(error, isCancelled())

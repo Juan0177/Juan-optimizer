@@ -44,6 +44,7 @@ import {
 import { withOpenerCounted } from './RotationTiming'
 import {
   type SearchFrom,
+  type SearchMemory,
   searchMemory,
   useRemembered,
   useSearchMemory,
@@ -143,6 +144,28 @@ interface RememberedSearch {
   countsFirst: boolean
 }
 
+/** The builds of what these many searches found are kept: megabytes for each rotation */
+const WITH_BUILDS = 3
+/** The searches that have them, the last one first */
+let withBuilds: SearchMemory<RememberedSearch>[] = []
+
+/** Keeps the builds a search finds; the ones before the last few keep only their rotations */
+function keepBuilds(memory: SearchMemory<RememberedSearch>) {
+  withBuilds = [memory, ...withBuilds.filter((m) => m !== memory)]
+  const isShown = ({ values, setters }: SearchMemory<RememberedSearch>) =>
+    !!values.running || Object.keys(setters).length > 0
+  const old = withBuilds.slice(WITH_BUILDS).filter((m) => !isShown(m))
+  withBuilds = withBuilds.filter((m) => !old.includes(m))
+  const bare = ({ run: _, ...rotation }: FoundRotation) => rotation
+  for (const { values } of old)
+    if (values.view)
+      values.view = {
+        ...values.view,
+        found: values.view.found.map(bare),
+        yours: values.view.yours && bare(values.view.yours),
+      }
+}
+
 /** Keeps a KQM search run elsewhere (a version's) as its tab's last one: the dialog shows it there */
 export function rememberSearch(
   database: ArtCharDatabase,
@@ -183,6 +206,7 @@ export function rememberSearch(
     searched: { main, scope: 'any', saved },
     error: undefined,
   }
+  keepBuilds(memory)
 }
 
 /**
@@ -345,6 +369,7 @@ export function useRotationSearch({
     setSearched({ main, scope, saved })
     setRun({ start: Date.now() })
     setRunning(true)
+    keepBuilds(memory)
     const endRun = countRun('rotation-search')
     startRotationSearch({
       database,

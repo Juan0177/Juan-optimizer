@@ -26,8 +26,10 @@ import {
   rotationEdits,
   rotationVocabulary,
 } from './rotationEdits'
+import type { KitPlayer } from './rotationKit'
 import type { ErPrice } from './rotationSearchEr'
 import { energyFits, erCostOf } from './rotationSearchEr'
+import { shortBurstEdits } from './rotationWovenEdits'
 
 /**
  * Sentinel stored in `ConsRotationTexts[cons]` when the user explicitly pins a constellation to
@@ -534,19 +536,27 @@ export async function findBestConstellationRotations({
       return after.length > before.length ? 0 : 3
     return [...after].sort().join(' ') === [...before].sort().join(' ') ? 2 : 1
   }
+  const player: KitPlayer = {
+    characterKey,
+    constellation: targetCons,
+    team: names.map((n) => n.characterKey),
+  }
   // Restrict edits exclusively to `characterKey`'s own step(s)
   const memberOnlySteps = (steps: readonly RotationWordStep[]) => {
-    const edits = rotationEdits(
-      steps,
-      { [characterKey]: fullVocab[characterKey] ?? [] },
-      {
-        order: false,
-        visits: false,
-        attacks: true,
-        actions: true,
-        cadence: false,
-      }
-    )
+    const edits = [
+      ...shortBurstEdits(steps, player),
+      ...rotationEdits(
+        steps,
+        { [characterKey]: fullVocab[characterKey] ?? [] },
+        {
+          order: false,
+          visits: false,
+          attacks: true,
+          actions: true,
+          cadence: false,
+        }
+      ),
+    ]
     // Keep only edits that changed `characterKey`, kept its Burst and left all other members
     // untouched
     return edits.filter((e) => {

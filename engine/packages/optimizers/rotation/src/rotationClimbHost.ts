@@ -1,5 +1,9 @@
-import type { PostedError } from '@genshin-optimizer/common/util'
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  errorFrom,
+  steadyWorker,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import type { ClimbJob } from './rotationClimbJobs'
 import { ClimbSessions } from './rotationClimbJobs'
 import type { ClimbAnswer, ClimbTurn } from './rotationClimbSession'
@@ -51,7 +55,7 @@ export function climbThread(): ClimbThread {
   const climbs = new Map<number, Climbing>()
   const here = new ClimbSessions()
   let nextId = 1
-  let worker: Worker | undefined
+  let worker: SteadyWorker | undefined
   let answered = false
   const post = (command: ClimbCommand) => worker?.postMessage(command)
   const playHere = (own: Climbing, turn: ClimbTurn) => {
@@ -67,10 +71,13 @@ export function climbThread(): ClimbThread {
     worker =
       typeof Worker === 'undefined'
         ? undefined
-        : new Worker(
-            // @ts-expect-error TS1470 (this library is typed as CommonJS; the bundler loads it as a module)
-            new URL('./rotationClimb.worker.ts', import.meta.url),
-            { type: 'module' }
+        : steadyWorker(
+            () =>
+              new Worker(
+                // @ts-expect-error TS1470 (this library is typed as CommonJS; the bundler loads it as a module)
+                new URL('./rotationClimb.worker.ts', import.meta.url),
+                { type: 'module' }
+              )
           )
   } catch {
     // (no worker: they climb here)

@@ -586,9 +586,29 @@ export function TeamOptResults({
     detailsOpen,
     applied
   )
-  // a result below the current builds: says so (even when not comparing), and why
-  const belowNow = afterRate < beforeRate * (1 - 1e-4)
+  // a result below the current builds (until it is them): says so (even when not comparing), and why
+  const belowNow = !applied && afterRate < beforeRate * (1 - 1e-4)
   const startUnmet = result.optimized.filter((ck) => !!before.unmet[ck]?.length)
+  // (of the builds and settings the run started with: not once those changed)
+  const currentMisses =
+    belowNow && !stale
+      ? startUnmet.flatMap((characterKey) =>
+          (before.shortfalls?.[characterKey] ?? []).map((shortfall) => ({
+            characterKey,
+            shortfall,
+          }))
+        )
+      : []
+  const currentMiss = ({
+    characterKey,
+    shortfall,
+  }: (typeof currentMisses)[number]) => (
+    <ShortfallText
+      shortEr
+      shortfall={shortfall}
+      data={teamData?.[characterKey]?.target}
+    />
+  )
   const discardLabel = t('teamOpt.result.discard', 'Discard')
   // the layout: in the headline's corner, under the actions when the tile is narrow
   const layoutSwitch = <ResultLayoutSwitch />
@@ -811,13 +831,56 @@ export function TeamOptResults({
                               })}
                             </>
                           )}
+                          {currentMisses.length > 1 && (
+                            <Box sx={{ mt: 0.75 }}>
+                              {currentMisses.map((miss) => (
+                                <Box
+                                  key={`${miss.characterKey} ${miss.shortfall.path}`}
+                                >
+                                  <Names
+                                    keys={[miss.characterKey]}
+                                    gender={gender}
+                                  />{' '}
+                                  {currentMiss(miss)}
+                                </Box>
+                              ))}
+                            </Box>
+                          )}
+                          {runTeamOpt.energySource === 'calculator' &&
+                            currentMisses.some(({ shortfall }) =>
+                              isErShortfall(shortfall)
+                            ) && (
+                              <Box sx={{ mt: 0.75 }}>
+                                {t(
+                                  'teamOpt.result.currentMissesErTip',
+                                  'With less ER than it needs, a Burst is not ready when the rotation uses it, and the DPS of the current builds does not count that wait. To allow less ER, set ER to Manual in Optimize gear.'
+                                )}
+                              </Box>
+                            )}
                         </>
                       }
                     >
-                      {t('teamOpt.result.belowNowShort', {
-                        defaultValue: 'Below current · {{value}}',
-                        value: formatRate(before.total, beforeTime, true),
-                      })}
+                      {currentMisses.length ? (
+                        <span>
+                          {t('teamOpt.result.currentMisses', {
+                            defaultValue: 'Current builds {{value}}',
+                            value: formatRate(before.total, beforeTime, true),
+                          })}
+                          {' · '}
+                          <CharacterName
+                            characterKey={currentMisses[0].characterKey}
+                            gender={gender}
+                          />{' '}
+                          {currentMiss(currentMisses[0])}
+                          {currentMisses.length > 1 &&
+                            ` +${currentMisses.length - 1}`}
+                        </span>
+                      ) : (
+                        t('teamOpt.result.belowNowShort', {
+                          defaultValue: 'Below current · {{value}}',
+                          value: formatRate(before.total, beforeTime, true),
+                        })
+                      )}
                     </HeadPill>
                   )}
                   {picked && onResetPicks && (
@@ -2116,18 +2179,21 @@ function HeadPill({
           display: 'inline-flex',
           alignItems: 'center',
           gap: 0.5,
-          height: 24,
+          // (one line, unless it is wider than the row: a phone)
+          minHeight: 24,
+          py: 0.25,
+          maxWidth: '100%',
           pl: icon ? 0.75 : 1,
           pr: action ? 0.25 : 1,
-          borderRadius: tokens.radius.pill,
+          borderRadius: '12px',
           fontSize: 12.5,
           fontWeight: 600,
-          whiteSpace: 'nowrap',
+          lineHeight: '20px',
           color,
           bgcolor: alpha(color, 0.1),
           boxShadow: `inset 0 0 0 1px ${alpha(color, 0.3)}`,
           cursor: tip ? 'help' : undefined,
-          '& > svg': { fontSize: 14 },
+          '& > svg': { fontSize: 14, flexShrink: 0 },
           ...numSx,
         }
       }}
@@ -2383,6 +2449,57 @@ function Notice({
   )
 }
 
+const isErShortfall = ({ path }: TeamOptShortfall) =>
+  path[0] === 'basic' && path[1] === 'enerRech_'
+
+/** What a build that misses `min` reaches, rounded, but never up to the minimum it misses */
+const roundMissed = (value: number, min: number, digits: number) => {
+  const rounded = +value.toFixed(digits)
+  return rounded < +min.toFixed(digits)
+    ? rounded
+    : Math.floor(value * 10 ** digits) / 10 ** digits
+}
+
+/** A missed minimum with its stat: "Energy Recharge 191.8%, needs 194%" (`shortEr`: "ER …") */
+function ShortfallText({
+  shortfall,
+  data,
+  shortEr,
+}: {
+  shortfall: TeamOptShortfall
+  data: UIData | undefined
+  shortEr?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const { path, value, min } = shortfall
+  const node = data?.getDisplayAt(path)
+  const info = node?.info && resolveInfo(node.info)
+  const key = path.at(-1) ?? ''
+  const percent = info ? info.unit === '%' : key.endsWith('_')
+  const [scale, unit] = percent ? [100, '%'] : [1, '']
+  const digits = percent || Math.abs(min) < 100 ? 1 : 0
+  const needs = t('teamOpt.result.reachesNeeds', {
+    defaultValue: '{{value}}, needs {{min}}',
+    value: `${roundMissed(value * scale, min * scale, digits)}${unit}`,
+    // (the user's own figures: 130%, not 130.0000001%)
+    min: `${+(min * scale).toFixed(digits)}${unit}`,
+  })
+  return (
+    <>
+      {shortEr && isErShortfall(shortfall) ? (
+        t('teamOpt.result.erPill', {
+          defaultValue: 'ER {{value}}',
+          value: needs,
+        })
+      ) : (
+        <>
+          {info?.name ?? KeyMap.getStr(key) ?? key} {needs}
+        </>
+      )}
+    </>
+  )
+}
+
 /**
  * The requirements a member's build does not meet, each with its stat, what the build reaches and
  * what it needs. Why, on hover: no build of the member gets there with its settings (this is the
@@ -2434,30 +2551,14 @@ export function Shortfalls({
           sx={{ fontSize: 16, mt: '1px', flexShrink: 0 }}
         />
         <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          {shortfalls.map(({ path, value, min }) => {
-            const node = data?.getDisplayAt(path)
-            const info = node?.info && resolveInfo(node.info)
-            const key = path.at(-1) ?? ''
-            const percent = info ? info.unit === '%' : key.endsWith('_')
-            // (the user's own figures: 130%, not 130.0000001%)
-            const format = (x: number) =>
-              percent
-                ? `${+(x * 100).toFixed(1)}%`
-                : `${+x.toFixed(Math.abs(x) >= 100 ? 0 : 1)}`
-            return (
-              <Typography
-                key={path.join('.')}
-                sx={{ ...numSx, fontSize: 12.5, lineHeight: 1.5 }}
-              >
-                {info?.name ?? KeyMap.getStr(key) ?? key}{' '}
-                {t('teamOpt.result.reachesNeeds', {
-                  defaultValue: '{{value}}, needs {{min}}',
-                  value: format(value),
-                  min: format(min),
-                })}
-              </Typography>
-            )
-          })}
+          {shortfalls.map((shortfall) => (
+            <Typography
+              key={shortfall.path.join('.')}
+              sx={{ ...numSx, fontSize: 12.5, lineHeight: 1.5 }}
+            >
+              <ShortfallText shortfall={shortfall} data={data} />
+            </Typography>
+          ))}
         </Box>
       </Box>
     </Tooltip>
@@ -2519,7 +2620,9 @@ function MemberErPill({
         {isShort
           ? t('teamOpt.result.erShortTip', {
               defaultValue: 'ER {{value}} / {{min}} required (not met)',
-              value: formatErPct(shortfall.value * 100),
+              value: formatErPct(
+                roundMissed(shortfall.value * 100, shortfall.min * 100, 1)
+              ),
               min: formatErPct(shortfall.min * 100),
             })
           : need !== undefined
@@ -2580,7 +2683,7 @@ function MemberErPill({
   // (the ER the build reaches once its stats are in, as its stats window says; before that the
   // requirement, marked as one)
   const label = isShort
-    ? `${formatErPct(shortfall.value * 100)} / ${formatErPct(shortfall.min * 100)}`
+    ? `${formatErPct(roundMissed(shortfall.value * 100, shortfall.min * 100, 1))} / ${formatErPct(shortfall.min * 100)}`
     : actualEr !== undefined
       ? t('teamOpt.result.erPill', {
           defaultValue: 'ER {{value}}',

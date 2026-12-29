@@ -776,6 +776,8 @@
       "asItIsShort": "Lancé tel quel",
       "belowNowShort": "Sous l’actuel · {{value}}",
       "belowNowUnmet": "ne peut pas garder son build actuel : il n’atteint pas ses minimums (ex. RE min)",
+      "currentMisses": "Builds actuels {{value}}",
+      "currentMissesErTip": "Avec moins de RE que nécessaire, un déchaînement n’est pas prêt quand la rotation l’utilise, et le DPS des builds actuels ne compte pas cette attente. Pour autoriser moins de RE, réglez RE sur Manuel dans Optimiser l’équipement.",
       "characterBonuses_other": "Stats bonus du personnage ({{count}})",
       "characterBonuses_many": "Stats bonus du personnage ({{count}})",
       "characterBonuses_one": "Stats bonus du personnage ({{count}})",

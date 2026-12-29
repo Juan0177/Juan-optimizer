@@ -680,6 +680,8 @@
       "asItIsShort": "Chạy như hiện có",
       "belowNowShort": "Thấp hơn hiện tại · {{value}}",
       "belowNowUnmet": "không giữ được build hiện tại: không đạt yêu cầu (ví dụ: HQ Nạp tối thiểu)",
+      "currentMisses": "Build hiện tại {{value}}",
+      "currentMissesErTip": "Khi HQ Nạp thấp hơn mức cần, Nộ chưa sẵn sàng lúc rotation dùng đến, và DPS của build hiện tại không tính thời gian chờ đó. Để cho phép HQ Nạp thấp hơn, đặt HQ Nạp thành Thủ công trong Tối ưu trang bị.",
       "characterBonuses_other": "Chỉ số thêm của nhân vật ({{count}})",
       "compareArtifact": "So sánh Thánh Di Vật",
       "compareCurrent": "So với build hiện tại",

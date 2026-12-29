@@ -908,6 +908,8 @@
       "asItIsShort": "Calcola com'è",
       "belowNowShort": "Sotto l'attuale · {{value}}",
       "belowNowUnmet": "non può mantenere la build attuale: non rispetta i suoi requisiti (es. RE min)",
+      "currentMisses": "Build attuali {{value}}",
+      "currentMissesErTip": "Con meno RE del necessario, un Tripudio non è pronto quando la rotazione lo usa, e il DPS delle build attuali non conta quell'attesa. Per ammettere meno RE, imposta RE su Manuale in Ottimizza equipaggiamento.",
       "characterBonuses_one": "Stat bonus del personaggio ({{count}})",
       "characterBonuses_other": "Stat bonus del personaggio ({{count}})",
       "characterBonuses_many": "Stat bonus del personaggio ({{count}})",

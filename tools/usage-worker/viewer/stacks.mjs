@@ -13,6 +13,8 @@ const ROOT = join(import.meta.dirname, '..', '..', '..')
 /** Held in memory: a big script's map takes some 100 MB */
 const MAX_MAPS = 4
 const MAX_FILES = 300
+/** Lines shown before and after the one of a place */
+const AROUND = 3
 
 const PLACE = /([\w.~-]+\.[cm]?js)(?:\?[^\s:)]*)?:(\d+):(\d+)/
 /** A source's path in the repo, wherever the build was put */
@@ -60,6 +62,11 @@ export function stackReader({ readMap = keptMap, readFile = releasedFile }) {
         .findLast((text) => DECLARES.test(text))
         ?.match(DECLARES)[1],
       code: lines[originalLine]?.trim(),
+      ...(ours && {
+        around: lines
+          .map((text, i) => [i + 1, text])
+          .slice(Math.max(0, originalLine - AROUND), originalLine + AROUND + 1),
+      }),
     }
   }
   /** A stack's places, the innermost first */

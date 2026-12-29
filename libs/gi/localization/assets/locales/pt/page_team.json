@@ -776,6 +776,8 @@
       "asItIsShort": "Executar como está",
       "belowNowShort": "Abaixo da atual · {{value}}",
       "belowNowUnmet": "não pode manter a build atual: ela não atende aos requisitos (ex.: RE mín.)",
+      "currentMisses": "Builds atuais {{value}}",
+      "currentMissesErTip": "Com menos RE do que o necessário, um Supremo não está pronto quando a rotação o usa, e o DPS das builds atuais não conta essa espera. Para permitir menos RE, coloque RE em Manual em Otimizar equipamento.",
       "characterBonuses_one": "Atributo bônus do personagem ({{count}})",
       "characterBonuses_other": "Atributos bônus do personagem ({{count}})",
       "characterBonuses_many": "Atributos bônus do personagem ({{count}})",
