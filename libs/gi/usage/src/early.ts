@@ -146,20 +146,21 @@ export function watchStart(
 
   const onError = (event: Event) => {
     const { error, message, filename, lineno, colno } = event as ErrorEvent
-    const { src, href, rel } = event.target as HTMLScriptElement &
+    const { tagName, src, href, rel } = event.target as HTMLScriptElement &
       HTMLLinkElement
-    const file = src || (event.target === window ? '' : href)
+    const isScript = tagName === 'SCRIPT'
+    const file = isScript ? src : tagName === 'LINK' ? href : ''
     if (message === undefined) {
       // (an ad blocker stops other sites')
       if (file.indexOf(location.origin) !== 0) return
       // An older page, kept by the browser, asks for scripts the site no longer has
-      if (src && reloads()) return
+      if (isScript && reloads()) return
       problems.push({
         kind: 'load',
         value: `Did not load: ${file}`,
         isAhead: rel === 'modulepreload',
       })
-      if (src) {
+      if (isScript) {
         clearTimeout(slow)
         say('failed')
       }
