@@ -104,5 +104,6 @@ export {
   rotationScorer,
 } from './rotationSearchScore'
 export { teamRotationSearchSetup } from './rotationSearchTeam'
+export { isSetUpApart, setupsFor } from './rotationSetup'
 export { withFewerBursts } from './rotationStarts'
 export { rotationWorth } from './rotationWorth'

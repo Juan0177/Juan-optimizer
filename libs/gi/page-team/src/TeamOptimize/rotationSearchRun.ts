@@ -22,6 +22,7 @@ import {
   fromItsSetup,
   handSetCadence,
   heldWeapons,
+  isSetUpApart,
   likelyRotations,
   loopKey,
   loopSeconds,
@@ -33,6 +34,7 @@ import {
   samePlay,
   searchFirstRotation,
   searchRotations,
+  setupsFor,
   shapesFirst,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
@@ -134,6 +136,9 @@ const REST = 1.2
  * Sands: a player who says that is enough may know better, but not by more
  */
 const TYPED_SHORT = 52
+/** After its time the best ones get what is set up before them for so long (ms), or once stopped */
+const SET_UPS_MS = 3_000
+const STOPPED_MS = 1_000
 /** What it is at is told at most this often (ms) */
 const SHOWN_MS = 100
 /** As the tab plays a rotation with no opener written */
@@ -314,6 +319,8 @@ class RotationSearch {
   private begun?: Waiting
   /** Those whose first rotation was looked for */
   private readonly begins = new Set<string>()
+  /** Those for which what is set up before them was, to the end */
+  private readonly setUps = new Set<string>()
   /** What the last builds came to beside what was expected of them, by how the Burst is used */
   private readonly cameTo = new Map<string, number[]>()
   /** What stopped the first builds of each rotation tried for them */
@@ -411,6 +418,7 @@ class RotationSearch {
         this.check()
         if (isThrough && this.isStopped()) break
       }
+      await this.setUpListed(climb)
     } finally {
       climb.stop()
     }
@@ -1161,14 +1169,19 @@ class RotationSearch {
     const { text, opener } = base.row
     this.begins.add(text)
     if (this.keptOpener) return
+    // (the end of its time is for the best one's builds)
+    const late = () => this.isOver() || this.left() <= this.reserve()
+    if (this.isApart() && base !== this.mine) {
+      await this.setUp(climb, base, late, true)
+      return
+    }
     this.check({ text, opener, step: 'first' })
     const reference = await this.ownPlay(climb, base.row)
     const { opener: found, best } = await this.firstRotationOf(
       text,
       climb,
       reference.score,
-      // (the end of its time is for the best one's builds)
-      () => this.isOver() || this.left() <= this.reserve()
+      late
     )
     this.check()
     const words = this.wordsOf(text)
@@ -1189,6 +1202,78 @@ class RotationSearch {
       loop: this.loopOf(text),
       hoped,
       begun: { text, opener: found, play: best },
+    }
+  }
+
+  /** Whether what is played before a rotation is only a setup its DPS tells nothing of */
+  private isApart() {
+    return !this.keptOpener && isSetUpApart(this.args.start)
+  }
+
+  /** Gives one listed what is best set up before it, with builds for that */
+  private async setUp(
+    climb: Climb,
+    own: Built,
+    late: () => boolean,
+    thorough?: boolean
+  ) {
+    const { names: members, main, start, fightSeconds } = this.args
+    const { base, player, prices } = climb
+    const { text, opener } = own.row
+    const { opener: like } = this.best().row
+    this.check({ text, opener, step: 'first' })
+    const now = { text, opener: opener ?? NO_OPENER }
+    const played = await playedAtSwaps(player, now, this.objective)
+    if (!played) return this.check()
+    const setups = setupsFor({
+      text,
+      members,
+      main,
+      start,
+      opener,
+      base: played,
+      player: {
+        play: (play) => {
+          this.played++
+          return player.play(play)
+        },
+      },
+      fightSeconds,
+      objective: this.objective,
+      prices: this.reach.priced(prices),
+      funded: base.source.funded,
+      like: like?.text ? [like.text] : undefined,
+      thorough,
+    })
+    for await (const { isWorth, ...begins } of setups) {
+      if (late()) break
+      const next = await this.withBuilds({ text, ...begins }, own.source, late)
+      if (!next || !isWorth(next.worth / own.worth)) continue
+      this.built.set(this.loopOf(text), next)
+      break
+    }
+    if (!late()) this.setUps.add(text)
+    this.check()
+  }
+
+  /** …the best ones for a moment once its time is up, the best one for as long as builds take */
+  private async setUpListed(climb: Climb) {
+    if (!this.isApart() || this.isCancelled()) return
+    climb.stop()
+    this.stage('finishing')
+    const began = Date.now()
+    const most = Math.max(SET_UPS_MS, this.reserve())
+    const listed = [...this.built.values()].sort((a, b) =>
+      gainOver(b.row, a.row)
+    )
+    for (const own of listed) {
+      const all = own === listed[0] ? most : SET_UPS_MS
+      const left = () =>
+        began + (this.isStopped() ? STOPPED_MS : all) - Date.now()
+      if (left() < (this.quickMs || this.checkMs)) return
+      const late = () => this.isCancelled() || left() <= 0
+      if (!this.setUps.has(own.row.text))
+        await this.setUp(climb, own, late, own === listed[0])
     }
   }
 
@@ -1273,10 +1358,33 @@ class RotationSearch {
    * quick ones, and gets the tab's
    */
   private async list(
-    { text, opener, play }: Begun,
+    begins: Begun,
     { base }: Tries,
     late: () => boolean,
     rest?: Built
+  ): Promise<Built | undefined> {
+    const { text } = begins
+    const { source } = rest ?? base
+    const own = await this.withBuilds(begins, source, late, !!rest)
+    if (!own) return undefined
+    if (!own.isUnfinished) this.builtFor = own.worth
+    const loop = this.loopOf(text)
+    const had = this.built.get(loop)
+    if (!had || own.worth >= had.worth) this.built.set(loop, own)
+    this.behind.delete(loop)
+    this.letGo()
+    this.plans.add(this.planOf(text))
+    this.bursts.add(this.burstsOf(text))
+    this.done.add(loop)
+    return own
+  }
+
+  /** …which begin at those of `from` */
+  private async withBuilds(
+    { text, opener, play }: Begun,
+    from: RotationSearchSource,
+    late: () => boolean,
+    rest?: boolean
   ): Promise<Built | undefined> {
     this.check({ text, opener, step: 'builds' })
     const rotation = { text, opener }
@@ -1286,7 +1394,7 @@ class RotationSearch {
         : {}
     const { found } = quick.found
       ? quick
-      : await this.build(rotation, late, (rest ?? base).source, rest && 'rest')
+      : await this.build(rotation, late, from, rest ? 'rest' : undefined)
     if (!found) return undefined
     const { next: source, er, run } = found
     const { dps, time, pace } = source.shown
@@ -1303,15 +1411,6 @@ class RotationSearch {
     player?.release()
     if (this.isLong(own.row.play)) return undefined
     own.isUnfinished = !!quick.found
-    if (!own.isUnfinished) this.builtFor = own.worth
-    const loop = this.loopOf(text)
-    const had = this.built.get(loop)
-    if (!had || own.worth >= had.worth) this.built.set(loop, own)
-    this.behind.delete(loop)
-    this.letGo()
-    this.plans.add(this.planOf(text))
-    this.bursts.add(this.burstsOf(text))
-    this.done.add(loop)
     return own
   }
 
@@ -1392,7 +1491,8 @@ class RotationSearch {
  * of them. It tries rotations with those (`searchRotations`); beside that the best of them get a
  * first rotation (`searchFirstRotation`) and builds of their own, and only those are listed: what
  * they deal is what the tab shows once they are used. Where the tab's builds take long these are
- * quick ones at first, and the best one gets the tab's. It goes on with the best one's builds.
+ * quick ones at first, and the best one gets the tab's. It goes on with the best one's builds. With
+ * its time up those listed at their steady pace get what is set up before them (`setupsFor`).
  * `only`: nothing but such changes of the rotation written.
  */
 export const runRotationSearch = (
