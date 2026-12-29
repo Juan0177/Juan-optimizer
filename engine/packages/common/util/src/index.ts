@@ -9,6 +9,7 @@ export {
   toggleInArr,
   transposeArray,
 } from './lib/array'
+export { awakeTimeout } from './lib/awakeTimeout'
 export { BorrowManager } from './lib/BorrowManager'
 export { colorToRgbaString, hexToColor } from './lib/color'
 export {

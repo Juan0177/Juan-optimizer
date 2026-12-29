@@ -1,5 +1,6 @@
 import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
 import {
+  awakeTimeout,
   errorFrom,
   steadyWorker,
   WORKER_START_MS,
@@ -96,7 +97,7 @@ class RunWorker {
   private nextId = 0
   private look?: ReturnType<typeof setInterval>
   private idle?: ReturnType<typeof setTimeout>
-  private readonly late: ReturnType<typeof setTimeout>
+  private readonly endLate: () => void
   private ready = false
 
   constructor() {
@@ -112,7 +113,7 @@ class RunWorker {
     } catch {
       throw new WorkerUnavailable('Workers are missing')
     }
-    this.late = setTimeout(
+    this.endLate = awakeTimeout(
       () => this.end(new WorkerUnavailable('The KQM worker did not start')),
       WORKER_START_MS
     )
@@ -174,7 +175,7 @@ class RunWorker {
   private answer(reply: KqmWorkerReply) {
     if (reply.type === 'ready') {
       this.ready = true
-      clearTimeout(this.late)
+      this.endLate()
       return
     }
     if (reply.type === 'unavailable')
@@ -208,7 +209,7 @@ class RunWorker {
     workers.delete(this)
     clearInterval(this.look)
     clearTimeout(this.idle)
-    clearTimeout(this.late)
+    this.endLate()
     this.worker.terminate()
     for (const { reject } of this.asked.values()) reject(reason)
     this.asked.clear()

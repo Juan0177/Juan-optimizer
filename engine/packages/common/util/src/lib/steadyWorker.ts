@@ -1,3 +1,5 @@
+import { awakeTimeout } from './awakeTimeout'
+
 /** What hosts use of a worker (no `addEventListener`: a worker started again would not have it) */
 export type SteadyWorker = Pick<
   Worker,
@@ -28,7 +30,7 @@ export function steadyWorker(
   /** Until its first message: its file has loaded then */
   let posted: unknown[] | undefined = []
   let again: ReturnType<typeof setTimeout> | undefined
-  let silent: ReturnType<typeof setTimeout> | undefined
+  let endSilent: (() => void) | undefined
   /** The one that answers, or those that still may */
   let workers: Worker[] = []
   let onmessage: Worker['onmessage'] = null
@@ -36,7 +38,7 @@ export function steadyWorker(
     worker.onmessage = (event) => {
       if (posted) {
         posted = undefined
-        clearTimeout(silent)
+        endSilent?.()
         keepOnly(worker)
       }
       onmessage?.call(worker, event)
@@ -59,7 +61,7 @@ export function steadyWorker(
     },
     terminate: () => {
       clearTimeout(again)
-      clearTimeout(silent)
+      endSilent?.()
       posted = undefined
       keepOnly()
     },
@@ -98,7 +100,7 @@ export function steadyWorker(
   }
   start()
   if (saysReady && posted)
-    silent = setTimeout(() => {
+    endSilent = awakeTimeout(() => {
       if (workers.length !== 1) return
       try {
         startAgain()
