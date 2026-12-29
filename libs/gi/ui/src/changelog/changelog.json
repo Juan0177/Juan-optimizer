@@ -1,5 +1,26 @@
 [
   {
+    "version": "2.0.8",
+    "date": "2026-12-29",
+    "fixed": [
+      "**Team builds picture.** Every character's face is now in view, instead of being cut off at the edge for some."
+    ]
+  },
+  {
+    "version": "2.0.7",
+    "date": "2026-12-29",
+    "improved": [
+      "**Improve.** Exact results come up to three times sooner and take far less memory, so long lists no longer slow down or close the tab."
+    ],
+    "fixed": [
+      "**Lost connections.** Pages and searches that were cut off while loading now recover by themselves in Safari and on iPhones and iPads too, without a reload.",
+      "**Memory.** Searches leave more room for a large page and take less memory on iPhones and iPads, so the browser is less likely to close the tab.",
+      "KQM builds no longer stop halfway in older versions of Safari.",
+      "Improve no longer fails for some targets that depend on enemy RES.",
+      "The artifact editor stays on screen when you pick a set."
+    ]
+  },
+  {
     "version": "2.0.6",
     "date": "2026-12-29",
     "fixed": [

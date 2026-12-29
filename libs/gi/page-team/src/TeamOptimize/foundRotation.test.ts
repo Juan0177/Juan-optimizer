@@ -1,3 +1,5 @@
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { kqmRunner, kqmSets } from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
@@ -326,6 +328,25 @@ describe('a rotation a search found, used on the KQM tab', () => {
       ...(before[0] as object),
       rotationDocuments: expect.anything(),
     })
+  })
+
+  it('Undo keeps nothing of the builds used: a visit has one for each variant', async () => {
+    setFlagsFromString('--expose-gc')
+    const collect = runInNewContext('gc') as () => void
+    const own = await makeTab()
+    const saved = savedOf(own, 'kqm')
+    const useOne = async () => {
+      const { run } = await found(own, 'kqm', { text: TEXT })
+      const undo = await use(own, 'kqm', { text: TEXT }, run, saved)
+      return { undo, run: new WeakRef(run) }
+    }
+    const { undo, run } = await useOne()
+    await vi.waitFor(() => {
+      collect()
+      // (not the run itself: a failed check would hold on to it)
+      expect(run.deref() === undefined).toBe(true)
+    })
+    expect(undo).toBeDefined()
   })
 
   it('with quick builds it shows those, and goes on from them to what its own run finds', async () => {

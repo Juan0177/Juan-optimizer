@@ -17,6 +17,7 @@ import type { DynStat } from '@genshin-optimizer/gi/solver'
 import { getMainStatValue, getRollsRemaining } from '@genshin-optimizer/gi/util'
 import { expandRollsLevel } from './expandRolls'
 import { expandSubstatLevel, makeSubstatNode } from './expandSubstat'
+import type { EvaluatedGaussian } from './markov-tree/markov.types'
 import { crawlSubstats } from './substatProbs'
 import type {
   EvaluatedMarkovNode,
@@ -38,24 +39,38 @@ export function expandNodes(
   )
 }
 
+/** Sums evaluated nodes up one at a time, each with its probability */
+export function evaluationSum() {
+  let p = 0
+  let upAvgAcc = 0
+  let mean = 0
+  let lower = Number.POSITIVE_INFINITY
+  let upper = Number.NEGATIVE_INFINITY
+  return {
+    add(weight: number, evaluation: EvaluatedGaussian) {
+      p += weight * evaluation.prob
+      upAvgAcc += weight * evaluation.prob * evaluation.upAvg
+      mean += weight * evaluation.f_mu[0]
+      lower = Math.min(lower, evaluation.lower)
+      upper = Math.max(upper, evaluation.upper)
+    },
+    result: () => ({
+      p,
+      upAvg: p < 1e-6 ? 0 : upAvgAcc / p,
+      /** The target's average, better or not */
+      mean,
+      lower,
+      upper,
+    }),
+  }
+}
+
 export function accumulateEvaluations(
   evaluated: { p: number; n: EvaluatedMarkovNode }[]
 ) {
-  const { p, upAvgAcc, lower, upper } = evaluated.reduce(
-    (acc, { p, n: { evaluation } }) => ({
-      p: acc.p + p * evaluation.prob,
-      upAvgAcc: acc.upAvgAcc + p * evaluation.prob * evaluation.upAvg,
-      lower: Math.min(acc.lower, evaluation.lower),
-      upper: Math.max(acc.upper, evaluation.upper),
-    }),
-    {
-      p: 0,
-      upAvgAcc: 0,
-      lower: Number.POSITIVE_INFINITY,
-      upper: Number.NEGATIVE_INFINITY,
-    }
-  )
-  return { p, upAvg: p < 1e-6 ? 0 : upAvgAcc / p, lower, upper }
+  const sum = evaluationSum()
+  for (const { p, n } of evaluated) sum.add(p, n.evaluation)
+  return sum.result()
 }
 
 /**

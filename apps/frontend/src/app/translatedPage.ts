@@ -12,8 +12,14 @@ interface Swap {
   next?: Node
 }
 
-const isReacts = (node: Node) =>
-  Object.keys(node).some((key) => key.startsWith('__reactFiber$'))
+const isReacts = (node: Node) => {
+  try {
+    return Object.keys(node).some((key) => key.startsWith('__reactFiber$'))
+  } catch {
+    // (an extension's, which Firefox doesn't let the page read)
+    return false
+  }
+}
 
 let translated = false
 export const isPageTranslated = () => translated
@@ -76,7 +82,7 @@ export function keepTranslatedPageWorking() {
     if (
       !some(
         'removedNodes',
-        (node) => !here(node) && (standInOf.has(node) || isReacts(node))
+        (node) => (standInOf.has(node) || isReacts(node)) && !here(node)
       )
     )
       return

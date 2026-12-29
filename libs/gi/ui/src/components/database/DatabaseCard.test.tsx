@@ -15,7 +15,7 @@ import {
   within,
 } from '@testing-library/react'
 import i18next from 'i18next'
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import settings from '../../../../localization/assets/locales/en/settings.json'
@@ -61,7 +61,11 @@ function Page({
     </ThemeProvider>
   )
 }
-function renderCard(database: ArtCharDatabase, readOnly = false) {
+function renderCard(
+  database: ArtCharDatabase,
+  readOnly = false,
+  wrapper?: typeof StrictMode
+) {
   render(
     <Page
       all={[
@@ -71,7 +75,8 @@ function renderCard(database: ArtCharDatabase, readOnly = false) {
         new ArtCharDatabase(4, new SandboxStorage()),
       ]}
       readOnly={readOnly}
-    />
+    />,
+    { wrapper }
   )
 }
 /** The card of each database, by its name field */
@@ -175,7 +180,8 @@ describe('the four databases', () => {
   it('swaps another in, and keeps the one that was in use', async () => {
     const database = new ArtCharDatabase(1, new SandboxStorage())
     database.chars.set('Amber', { key: 'Amber', level: 20 })
-    renderCard(database)
+    // (as on a development server: mounted twice)
+    renderCard(database, false, StrictMode)
     fireEvent.click(button(2, 'Swap'))
     await waitFor(() =>
       expect(within(card(2)).getByText('Current database')).toBeTruthy()

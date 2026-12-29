@@ -60,6 +60,7 @@ import {
 } from '@mui/material'
 import type { ReactNode } from 'react'
 import {
+  Suspense,
   useCallback,
   useEffect,
   useId,
@@ -448,10 +449,13 @@ function Editor({
               sx={{ fontSize: 17, fontWeight: 650, lineHeight: 1.35 }}
             >
               {artifact ? (
-                <ArtifactSetSlotName
-                  setKey={artifact.setKey}
-                  slotKey={artifact.slotKey}
-                />
+                // (each set's texts are loaded when first needed: not a reason to hide the dialog)
+                <Suspense fallback={'\u00a0'}>
+                  <ArtifactSetSlotName
+                    setKey={artifact.setKey}
+                    slotKey={artifact.slotKey}
+                  />
+                </Suspense>
               ) : (
                 t('editor.titleNew', 'Add an artifact')
               )}

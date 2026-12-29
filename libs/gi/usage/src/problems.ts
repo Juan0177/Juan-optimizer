@@ -21,8 +21,11 @@ const MAX_FRAMES = 40
 /** A page that said it goes, and is still there after this long, stays (it only started a download) */
 const STAYS = 10_000
 
+/** An error, also one made in another window or an extension's own world */
 const isError = (value: unknown): value is Error =>
-  value instanceof Error || value instanceof DOMException
+  value instanceof Error ||
+  value instanceof DOMException ||
+  Object.prototype.toString.call(value) === '[object Error]'
 
 /** Counts an error the app caught, and sends it: its words, where it came from and the page */
 export function reportProblem(

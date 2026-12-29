@@ -619,26 +619,36 @@ export function createKqmRunRounds(
         return options
       }
       // (a set that changes the play changes what the teammates need)
-      const settledSets = await runBounded(
-        (await bySetsFound).map((top) => async (): Promise<WeaponFound> => {
-          const withTeam = await settleTeammates(ck, top.build, builds, {
-            rough: top.rough,
-            found: top,
-            than: toWin,
-          })
-          return withTeam ? { ...top, ...withTeam } : top
-        }),
-        RANK_WEAPON_CONCURRENCY
-      )
-      const bySets = await optionsOf(settledSets.map(keptIfBetter))
-      // (sets with no search to wait for: done too)
-      for (let n = setsSearched.done; n < allSets.length; n++) optionDone(1)
-      await byWeaponAll
-      const byWeapon = await optionsOf(byWeaponResults.map(keptIfBetter), true)
-      return {
-        sets: await withCatchUp(ck, bySets),
-        weapons: await withCatchUp(ck, byWeapon),
+      const settled = async (
+        top: Awaited<typeof bySetsFound>[number]
+      ): Promise<WeaponFound> => {
+        const withTeam = await settleTeammates(ck, top.build, builds, {
+          rough: top.rough,
+          found: top,
+          than: toWin,
+        })
+        return withTeam ? { ...top, ...withTeam } : top
       }
+      // (in steps of their own: Safari 17 can lose the variables of a long async function)
+      const rankSets = async () => {
+        const found = await bySetsFound
+        const all = await runBounded(
+          found.map((top) => () => settled(top)),
+          RANK_WEAPON_CONCURRENCY
+        )
+        const rows = await optionsOf(all.map(keptIfBetter))
+        // (sets with no search to wait for: done too)
+        for (let n = setsSearched.done; n < allSets.length; n++) optionDone(1)
+        return rows
+      }
+      const rankWeapons = async () => {
+        await byWeaponAll
+        return optionsOf(byWeaponResults.map(keptIfBetter), true)
+      }
+      const rows = { sets: await rankSets(), weapons: await rankWeapons() }
+      await withCatchUp(ck, rows.sets)
+      await withCatchUp(ck, rows.weapons)
+      return rows
     }
     const ranked = await Promise.all(
       rankedMembers.map((m) => rankMember(m.characterKey))

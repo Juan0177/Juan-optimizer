@@ -56,6 +56,7 @@ import Footer from './Footer'
 import Header from './Header'
 import type { AheadPage } from './PagesAhead'
 import { PagesAhead } from './PagesAhead'
+import { isMetered, useRunFiles } from './runFiles'
 import { SaveErrorNotice } from './SaveErrorNotice'
 import Snow from './Snow'
 import { UpdateBanner } from './UpdateBanner'
@@ -232,13 +233,7 @@ const LITTLE_MEMORY = 2
 function usePrefetchPages() {
   const [started, setStarted] = useState(false)
   useEffect(() => {
-    const connection = (
-      navigator as Navigator & {
-        connection?: { saveData?: boolean; effectiveType?: string }
-      }
-    ).connection
-    if (connection?.saveData || connection?.effectiveType?.includes('2g'))
-      return
+    if (isMetered()) return
     let cancelled = false
     let cancelIdle = () => {}
     const queue = [...prefetchOrder]
@@ -538,6 +533,7 @@ const hasEntries = ({ chars, arts, weapons, teams }: ArtCharDatabase) =>
 function PageCount() {
   const { pathname } = useLocation()
   useEffect(() => countPage(pageName(pathname)), [pathname])
+  useRunFiles(pageName(pathname))
   return null
 }
 

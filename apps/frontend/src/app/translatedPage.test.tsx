@@ -137,6 +137,21 @@ describe.each(
     expect(read(page.container)).toBe('0:30')
   })
 
+  it('lets a text go away beside an extension’s element, which can’t be read', async () => {
+    const theirs = document.createElement('i')
+    const { keys } = Object
+    vi.spyOn(Object, 'keys').mockImplementation((value: object) => {
+      if (value === theirs)
+        throw new Error('Permission denied to access object')
+      return keys(value)
+    })
+    const page = show(<Timer at="0:29" running />)
+    native.appendChild.call(page.container.querySelector('span')!, theirs)
+    await page.translate()
+    await page.update(<Timer at="0:30" running={false} />)
+    expect(read(page.container)).toBe('0:30')
+  })
+
   it('shows new numbers, translated again each time', async () => {
     const page = show(<Timer at="0:01" running />)
     for (const at of ['0:02', '0:03', '0:04']) {

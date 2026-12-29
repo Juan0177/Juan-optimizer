@@ -63,6 +63,30 @@ const LEAD = 1.22
 const LEAST = 9
 
 /**
+ * Where splash art filling a box goes in it, its face at `at` (fractions of the box). `zoom`: the
+ * art's height in boxes' heights.
+ */
+export function artPlace(
+  img: { naturalWidth: number; naturalHeight: number },
+  faceAt: readonly [number, number] | undefined,
+  w: number,
+  h: number,
+  { at = [0.5, 0.3], zoom = 1.6 }: { at?: [number, number]; zoom?: number }
+) {
+  const ratio = img.naturalWidth / img.naturalHeight
+  const dh = Math.max(h * zoom, w / ratio)
+  const dw = dh * ratio
+  const [fx, fy] = faceAt ?? [0.5, 0.3]
+  const within = (v: number, low: number) => Math.min(0, Math.max(low, v))
+  return {
+    x: within(w * at[0] - fx * dw, w - dw),
+    y: within(h * at[1] - fy * dh, h - dh),
+    w: dw,
+    h: dh,
+  }
+}
+
+/**
  * What every share picture is drawn with: text that fits its place, the members' tints, faces and
  * art, bars and boxes, in one of the palettes
  */
@@ -363,10 +387,7 @@ export function shareKit(ctx: CanvasRenderingContext2D, palette: SharePalette) {
     face(img, x, y, size, size)
     ctx.restore()
   }
-  /**
-   * Splash art filling a box, its face at `at` (fractions of the box). `zoom`: the art's height in
-   * boxes' heights.
-   */
+  /** Splash art filling a box, its face at `at` (`artPlace`) */
   const art = (
     img: Picture,
     faceAt: readonly [number, number] | undefined,
@@ -374,21 +395,15 @@ export function shareKit(ctx: CanvasRenderingContext2D, palette: SharePalette) {
     y: number,
     w: number,
     h: number,
-    { at = [0.5, 0.3], zoom = 1.6 }: { at?: [number, number]; zoom?: number }
+    options: { at?: [number, number]; zoom?: number }
   ) => {
     if (!img?.naturalWidth) return
-    const ratio = img.naturalWidth / img.naturalHeight
-    const dh = Math.max(h * zoom, w / ratio)
-    const dw = dh * ratio
-    const [fx, fy] = faceAt ?? [0.5, 0.3]
-    const within = (v: number, low: number) => Math.min(0, Math.max(low, v))
-    const left = within(w * at[0] - fx * dw, w - dw)
-    const top = within(h * at[1] - fy * dh, h - dh)
+    const place = artPlace(img, faceAt, w, h, options)
     ctx.save()
     ctx.beginPath()
     ctx.rect(x, y, w, h)
     ctx.clip()
-    ctx.drawImage(img, x + left, y + top, dw, dh)
+    ctx.drawImage(img, x + place.x, y + place.y, place.w, place.h)
     ctx.restore()
   }
   /** A darkening toward the box's foot, for white text over art */

@@ -174,12 +174,12 @@ function DataCard({
   const latestRef = useRef({ database, mainDB })
   latestRef.current = { database, mainDB }
   const mountedRef = useRef(true)
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
       mountedRef.current = false
-    },
-    []
-  )
+    }
+  }, [])
 
   // (emptied: its name is back)
   const [emptied, setEmptied] = useState(0)

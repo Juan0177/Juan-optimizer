@@ -116,7 +116,8 @@ class RunWorker {
           // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
           new Worker(new URL('./kqmRun.worker.ts', import.meta.url), {
             type: 'module',
-          })
+          }),
+        { saysReady: true }
       )
     } catch {
       throw new WorkerUnavailable('Workers are missing')
