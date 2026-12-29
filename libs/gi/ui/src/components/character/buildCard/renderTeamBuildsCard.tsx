@@ -19,6 +19,7 @@ import {
   TEXT,
   text,
 } from './renderBuildCard'
+import { artPlace } from './share/kit'
 import { betaMark } from './shareStyle'
 
 /** Everything the team builds picture shows: the members' build cards, as plain text and URLs */
@@ -61,9 +62,15 @@ export const teamBuildsHeight = (members = 4) =>
   Math.max(0, members - 1) * ROW_GAP +
   FOOTER_H
 
+/** Where the splash art goes in a row: the face in the window's upper half, the body down from it */
+export const teamBuildsArt = (
+  splash: { naturalWidth: number; naturalHeight: number },
+  face: readonly [number, number] | undefined
+) => artPlace(splash, face, ART_W, ROW_H, { at: [0.5, 0.36], zoom: 2.2 })
+
 /**
- * The art in a row's window: the splash art at the height of the upper body, or the official art
- * filling it, fading out to the right. Drawn off-screen at the picture's scale.
+ * The art in a row's window: the splash art, or the official art filling it, fading out to the
+ * right. Drawn off-screen at the picture's scale.
  */
 function rowArt(
   member: BuildCardData,
@@ -79,15 +86,8 @@ function rowArt(
   c.imageSmoothingEnabled = true
   c.imageSmoothingQuality = 'high'
   if (splash) {
-    // (the splash art's height is 2.2 rows: its figure from the head down fills the window)
-    const zoom = (ROW_H * 2.2) / splash.naturalHeight
-    c.drawImage(
-      splash,
-      ART_W / 2 - (splash.naturalWidth / 2) * zoom,
-      -splash.naturalHeight * 0.05 * zoom,
-      splash.naturalWidth * zoom,
-      splash.naturalHeight * zoom
-    )
+    const place = teamBuildsArt(splash, member.splashFace)
+    c.drawImage(splash, place.x, place.y, place.w, place.h)
   } else if (art) {
     const left = member.artCrop.left * art.naturalWidth
     const top = member.artCrop.top * art.naturalHeight

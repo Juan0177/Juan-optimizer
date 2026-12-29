@@ -69,7 +69,7 @@ export function UndoToastHost() {
     if (!current) return
     const onKey = (e: KeyboardEvent) => {
       if (
-        e.key.toLowerCase() !== 'z' ||
+        e.key?.toLowerCase() !== 'z' ||
         !(e.ctrlKey || e.metaKey) ||
         e.shiftKey ||
         e.altKey ||

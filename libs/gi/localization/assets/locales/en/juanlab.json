@@ -141,6 +141,30 @@
     "entries": [
       {
         "date": "2026-12-29",
+        "title": "Update to Stellar Optimizer 2.0.8",
+        "summary": "Improve gives exact results much sooner and with less memory, searches leave more room for large pages and take less memory on iPhones and iPads, plus several fixes for Safari, KQM and the Team builds picture.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Improve**: exact results come up to three times sooner and take far less memory, so long lists no longer slow down or close the tab."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Lost connections**: pages and searches that were cut off while loading now recover by themselves in Safari and on iPhones and iPads too, without a reload.",
+              "**Memory**: searches leave more room for a large page and take less memory on iPhones and iPads, so the browser is less likely to close the tab.",
+              "KQM builds no longer stop halfway in older versions of Safari.",
+              "Improve no longer fails for some targets that depend on enemy RES.",
+              "The artifact editor stays on screen when you pick a set.",
+              "**Team builds picture**: every character's face is now in view, instead of being cut off at the edge for some."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-29",
         "title": "Update to Stellar Optimizer 2.0.6",
         "summary": "Search rotations plays the main DPS at its constellation, Team optimize says which minimum the current builds miss, searches use much less memory and a connection lost for a moment no longer stops the work.",
         "sections": [

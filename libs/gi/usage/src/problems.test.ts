@@ -227,6 +227,22 @@ describe('left out', () => {
     expect(await told()).toEqual([])
   })
 
+  it('of an error made outside the page, as extensions do, and says what the site’s own one was', async () => {
+    const outside = (from: string) => {
+      const { message, stack } = errorAt('boom', from)
+      return {
+        name: 'TypeError',
+        message,
+        stack,
+        [Symbol.toStringTag]: 'Error',
+      }
+    }
+    rejected(outside('webkit-masked-url://hidden/'))
+    expect(await told()).toEqual([])
+    rejected(outside(own))
+    expect(await one()).toMatchObject({ message: 'TypeError: boom' })
+  })
+
   it('but not when it crashed the app', async () => {
     reportProblem('crash', errorAt('boom', 'chrome-extension://abc/inject.js'))
     expect(await one()).toMatchObject({ kind: 'crash' })

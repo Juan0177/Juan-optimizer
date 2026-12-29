@@ -141,6 +141,30 @@
     "entries": [
       {
         "date": "2026-12-29",
+        "title": "Aggiornamento a Stellar Optimizer 2.0.8",
+        "summary": "Migliora dà i risultati esatti molto prima e con meno memoria, le ricerche lasciano più spazio alle pagine grandi e consumano meno su iPhone e iPad, e diverse correzioni per Safari, KQM e l'immagine delle build della squadra.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Migliora**: i risultati esatti arrivano fino a tre volte prima e usano molta meno memoria, così le liste lunghe non rallentano più né fanno chiudere la scheda."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Connessione persa**: pagine e ricerche interrotte durante il caricamento si riprendono da sole anche in Safari e su iPhone e iPad, senza ricaricare.",
+              "**Memoria**: le ricerche lasciano più spazio a una pagina grande e usano meno memoria su iPhone e iPad, così è meno probabile che il browser chiuda la scheda.",
+              "Le build KQM non si fermano più a metà nelle versioni meno recenti di Safari.",
+              "Migliora non fallisce più con alcuni obiettivi che dipendono dalla RES del nemico.",
+              "L'editor dei manufatti resta sullo schermo quando scegli un set.",
+              "**Immagine delle build della squadra**: si vede il volto di ogni personaggio, invece di essere tagliato sul bordo per alcuni."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-29",
         "title": "Aggiornamento a Stellar Optimizer 2.0.6",
         "summary": "Cerca rotazioni gioca il DPS principale alla sua costellazione, Ottimizza squadra dice quale minimo mancano le build attuali, le ricerche usano molta meno memoria e una connessione persa per un attimo non interrompe più il lavoro.",
         "sections": [

@@ -34,7 +34,7 @@ export function zero_deriv(
  * Notes:
  * - sum_frac f(a, b) = a / (a + b) has a strange form; would be simplified with a proper division node.
  * - mul does not group higher powers.
- * - thresh() and res() throw if you try to differentiate branching arguments.
+ * - thresh() has the slope of the branch taken: the jump where its value crosses over has none.
  */
 export function ddx(
   f: OptNode,
@@ -52,10 +52,16 @@ export function ddx(
     }
     case 'const':
       return constant(0)
-    case 'res':
-      if (!zero_deriv(f, binding, x))
-        throw new Error(`[${operation}] node takes only constant inputs. ${f}`)
-      return constant(0)
+    case 'res': {
+      if (zero_deriv(f, binding, x)) return constant(0)
+      const [r] = f.operands
+      // 1 / (4r + 1) from 75 % on (`max`: also worked out below that, where it could divide by 0)
+      const high = frac(1, prod(4, max(r, 0.75)))
+      return prod(
+        ddx(r, binding, x),
+        threshold(r, 0.75, prod(-4, high, high), threshold(r, 0, -1, -0.5))
+      )
+    }
 
     case 'add':
       return sum(...f.operands.map((fi) => ddx(fi, binding, x)))
@@ -92,10 +98,6 @@ export function ddx(
     }
     case 'threshold': {
       const [value, thr, pass, fail] = f.operands
-      if (!zero_deriv(value, binding, x) || !zero_deriv(thr, binding, x))
-        throw new Error(
-          `[${operation}] node must branch on constant inputs. ${f}`
-        )
       return threshold(value, thr, ddx(pass, binding, x), ddx(fail, binding, x))
     }
     default:

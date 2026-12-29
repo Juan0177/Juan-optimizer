@@ -16,10 +16,20 @@ describe('deviceMemoryGb', () => {
     ['what the browser says', { userAgent: chrome, deviceMemory: 16 }, 16],
     ['nothing in Chrome where it doesn’t', { userAgent: chrome }, undefined],
     ['little in Safari', { userAgent: safari }, 4],
-    ['little in Chrome on an iPhone', { userAgent: chromeOnIphone }, 4],
+    ['less in Chrome on an iPhone', { userAgent: chromeOnIphone }, 2],
     ['nothing in Firefox', { userAgent: firefox }, undefined],
   ])('is %s', (_, navigator, gb) => {
     vi.stubGlobal('navigator', navigator)
+    expect(deviceMemoryGb()).toBe(gb)
+  })
+
+  it.each([
+    ['as it is beside a page of 300 MB', 300e6, 16, 16],
+    ['little beside one of 1.2 GB', 1.2e9, 16, 4],
+    ['no more than the device has', 1.2e9, 2, 2],
+  ])('is %s', (_, totalJSHeapSize, deviceMemory, gb) => {
+    vi.stubGlobal('navigator', { userAgent: chrome, deviceMemory })
+    vi.stubGlobal('performance', { memory: { totalJSHeapSize } })
     expect(deviceMemoryGb()).toBe(gb)
   })
 

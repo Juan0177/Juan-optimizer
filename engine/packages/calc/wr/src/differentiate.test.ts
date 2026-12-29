@@ -1,5 +1,5 @@
 import { ddx } from './differentiate'
-import { optimize } from './optimization'
+import { optimize, precompute } from './optimization'
 import {
   constant,
   dynRead,
@@ -7,6 +7,7 @@ import {
   max,
   min,
   prod,
+  res,
   sum,
   threshold,
 } from './utils'
@@ -58,6 +59,36 @@ describe('differentiate', () => {
     const numerator = constant(1500)
     const denom = prod(sum(1500, x), sum(1500, x))
     expect(dfrac).toEqual(frac(numerator, sum(-1500, denom)))
+  })
+
+  test.each([
+    [
+      'resistance',
+      (n: typeof x) => res(n),
+      [-0.8, -0.25, -0.1, 0.3, 0.74, 0.8, 2],
+    ],
+    [
+      'resistance lowered by a stat',
+      (n: typeof x) => prod(3, res(sum(0.1, prod(-0.5, min(n, 1))))),
+      [0.1, 0.4, 0.9, 1.5],
+    ],
+    [
+      'a condition on the stat itself',
+      (n: typeof x) => threshold(n, 2, prod(n, n), prod(5, n)),
+      [0.5, 1.9, 2.1, 4],
+    ],
+  ])('slope of %s', (_, formula, at) => {
+    const f = formula(x)
+    const [value, slope] = [f, ddx(f, (n) => n.path[1], 'x')].map((node) => {
+      const compute = precompute(optimize([node], {}), {}, (n) => n.path[1], 1)
+      return (x: number) => compute([{ values: { x } }])[0]
+    })
+    const step = 1e-6
+    for (const x of at)
+      expect(slope(x)).toBeCloseTo(
+        (value(x + step) - value(x - step)) / (2 * step),
+        4
+      )
   })
 
   test('threshold', () => {

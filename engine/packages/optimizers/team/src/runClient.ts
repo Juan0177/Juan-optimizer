@@ -124,7 +124,8 @@ export function takeWorker(forPick = false): SteadyWorker {
       // @ts-expect-error TS1470: the app's bundler loads this library as a module.
       new Worker(new URL('./teamOpt.worker.ts', import.meta.url), {
         type: 'module',
-      })
+      }),
+    { saysReady: true }
   )
 }
 

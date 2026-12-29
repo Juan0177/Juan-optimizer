@@ -208,6 +208,12 @@ function keepTab(database: ArtCharDatabase, teamId: string) {
   }
 }
 
+/** (apart from what is used: an undo kept for the visit would keep its builds, megabytes of them) */
+const undoOf = (steps: readonly ((() => void) | undefined)[]) => () =>
+  startTransition(() => {
+    for (const step of steps) step?.()
+  })
+
 /**
  * A rotation a search found made the tab's own, its first rotation with it: written, its Automatic
  * ER saved, played, and the run that found its builds the tab's last one, so the tab shows the DPS
@@ -320,13 +326,7 @@ export async function applyFoundRotation({
       burstsKey,
       burstSettingsKey(database, teamId, tab, settings)
     )
-    const undo = () =>
-      startTransition(() => {
-        putBack()
-        putRunBack?.()
-        putSearchBack?.()
-        putBurstsBack()
-      })
+    const undo = undoOf([putBack, putRunBack, putSearchBack, putBurstsBack])
     onUsed?.(undo)
     return undo
   }

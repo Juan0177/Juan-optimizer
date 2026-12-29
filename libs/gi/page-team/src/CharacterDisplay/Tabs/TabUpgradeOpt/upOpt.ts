@@ -22,6 +22,7 @@ import {
   dustReshape,
   elixirDefinitionMemoSimplified,
   evalMarkovNode,
+  evaluationSum,
   expandNode,
   expandNodes,
   levelUpArtifact,
@@ -35,12 +36,16 @@ import {
 } from '@genshin-optimizer/gi/wr'
 import { removeSetKeys } from './formulaUtils'
 import { erf } from './mathUtil'
+import { type Outcomes, outcomeList } from './outcomes'
 
 type Build = Record<ArtifactSlotKey, ICachedArtifact | undefined>
 type MarkovTree = { p: number; n: MarkovNode }[]
 type EvaluatedMarkovTree = {
-  result: { p: number; upAvg: number; lower: number; upper: number }
+  result: ReturnType<typeof accumulateEvaluations>
+  /** Empty once `evalMode` is 'values' */
   tree: { p: number; n: EvaluatedMarkovNode }[]
+  /** What the 'values' level comes to, for the chart */
+  outcomes?: Outcomes
   info: UpOptInfo
   evalMode: MarkovNode['type']
   id: string
@@ -336,44 +341,21 @@ export class UpOptCalculatorV2 {
     return run
   }
 
-  expandRollsLevel(ix: number) {
-    if (this.candidates[ix].evalMode !== 'rolls') return
-    const newTree = expandNodes(this.candidates[ix].tree)
-    const newEval = this.evaluateNodes(newTree)
-    this.candidates[ix] = {
-      ...this.candidates[ix],
-      ...newEval,
-      evalMode: 'values',
-    }
-  }
-
   async expandRollsLevelAsync(ix: number, shouldCancel: () => boolean) {
     if (this.candidates[ix].evalMode !== 'rolls') return true
     let lastYield = Date.now()
 
-    // Chunked expansion: rolls-level tree -> value-level tree.
-    const expanded: MarkovTree = []
-    const tree = this.candidates[ix].tree
-    for (let i = 0; i < tree.length; i++) {
-      const { p, n } = tree[i]
-      for (const { p: p2, n: n2 } of expandNode(n))
-        expanded.push({ p: p * p2, n: n2 })
-      if (shouldYieldToUi(lastYield)) {
-        if (shouldCancel()) return false
-        await yieldToUi()
-        lastYield = Date.now()
-      }
-    }
-    if (shouldCancel()) return false
-
-    // Chunked evaluation (mirrors evaluateNodes, but yielding).
-    // const deduped = deduplicate(this.obj, expanded)
-    const deduped = expanded // TODO: make dedup work w/ async yield so it doesn't hang UI
-    const evaluated: { p: number; n: EvaluatedMarkovNode }[] = []
-    for (let i = 0; i < deduped.length; i++) {
-      const { p, n } = deduped[i]
-      evaluated.push({ p, n: evalMarkovNode(this.obj, n) })
-      if (shouldYieldToUi(lastYield)) {
+    // Evaluated one at a time, keeping only what the chart shows: a defined artifact has more than a
+    // million outcomes, and a tree of them takes over a gigabyte
+    const sum = evaluationSum()
+    const outcomes = outcomeList()
+    // TODO: deduplicate (it would have to yield too)
+    for (const { p, n } of this.candidates[ix].tree) {
+      for (const { p: p2, n: n2 } of expandNode(n)) {
+        const { evaluation } = evalMarkovNode(this.obj, n2)
+        sum.add(p * p2, evaluation)
+        outcomes.add(p * p2, evaluation)
+        if (!shouldYieldToUi(lastYield)) continue
         if (shouldCancel()) return false
         await yieldToUi()
         lastYield = Date.now()
@@ -383,8 +365,9 @@ export class UpOptCalculatorV2 {
 
     this.candidates[ix] = {
       id: this.candidates[ix].id,
-      tree: evaluated,
-      result: accumulateEvaluations(evaluated),
+      tree: [],
+      outcomes: outcomes.result(),
+      result: sum.result(),
       evalMode: 'values',
       info: this.candidates[ix].info,
     }
@@ -425,6 +408,7 @@ export class UpOptCalculatorV2 {
       mu: n.evaluation.f_mu[0],
       sig: Math.sqrt(n.evaluation.f_cov[0][0]),
     }))
+    const { outcomes } = art
 
     const thr0 = this.obj.threshold[0]
     function perc(x: number) {
@@ -445,6 +429,11 @@ export class UpOptCalculatorV2 {
         est += (p * P) / 2
         estCons += (cp * p * P) / 2
       }, 0)
+      outcomes?.value.forEach((value, i) => {
+        if (value < a || value > b) return
+        est += outcomes.p[i]
+        estCons += outcomes.met[i]
+      })
       return { est, estCons }
     }
     const step = (right - left) / bins
@@ -467,13 +456,5 @@ function compare(a: EvaluatedMarkovTree, b: EvaluatedMarkovTree) {
   const scoreB = b.result.p * b.result.upAvg
   if (scoreA > 1e-5 || scoreB > 1e-5) return scoreB - scoreA
 
-  const meanA = a.tree.reduce(
-    (acc, { p, n }) => acc + p * n.evaluation.f_mu[0],
-    0
-  )
-  const meanB = b.tree.reduce(
-    (acc, { p, n }) => acc + p * n.evaluation.f_mu[0],
-    0
-  )
-  return meanB - meanA
+  return b.result.mean - a.result.mean
 }

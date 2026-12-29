@@ -9,6 +9,7 @@ import {
   charCard,
   charIllustration,
   charSplash,
+  charSplashFace,
 } from '@genshin-optimizer/gi/char-cards'
 import type {
   ArtifactSetKey,
@@ -101,6 +102,8 @@ export type BuildCardData = {
   artCrop: { left: number; top: number }
   /** the character's splash art, if it has one (large: downloaded only when the card is drawn) */
   splash?: string
+  /** where the face is in it (fractions of its width and height) */
+  splashFace?: readonly [number, number]
   weapon?: {
     name: string
     icon: string
@@ -511,6 +514,7 @@ export function makeBuildCardData(
     art: illustration ?? charCard(characterKey, gender),
     artCrop: illustration ? { left: 0, top: 0 } : { left: 0.07, top: 0.13 },
     splash: charSplash(characterKey, gender),
+    splashFace: charSplashFace(characterKey, gender),
     weapon,
     artifacts,
     ...(gear && !gear.artifacts && { piecesUnknown: true }),

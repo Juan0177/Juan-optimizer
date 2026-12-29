@@ -4,6 +4,26 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.8](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.8) (2026-12-29)
+
+### Fixed
+
+- **Team builds picture.** Every character's face is now in view, instead of being cut off at the edge for some.
+
+## [v2.0.7](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.7) (2026-12-29)
+
+### Improved
+
+- **Improve.** Exact results come up to three times sooner and take far less memory, so long lists no longer slow down or close the tab.
+
+### Fixed
+
+- **Lost connections.** Pages and searches that were cut off while loading now recover by themselves in Safari and on iPhones and iPads too, without a reload.
+- **Memory.** Searches leave more room for a large page and take less memory on iPhones and iPads, so the browser is less likely to close the tab.
+- KQM builds no longer stop halfway in older versions of Safari.
+- Improve no longer fails for some targets that depend on enemy RES.
+- The artifact editor stays on screen when you pick a set.
+
 ## [v2.0.6](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.6) (2026-12-29)
 
 ### Fixed

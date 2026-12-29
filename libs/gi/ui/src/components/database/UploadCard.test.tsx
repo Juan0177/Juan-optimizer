@@ -17,7 +17,7 @@ import {
   within,
 } from '@testing-library/react'
 import i18n from 'i18next'
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -130,13 +130,15 @@ function renderUploadCard(initialDb?: ArtCharDatabase, onReplace = vi.fn()) {
       <p>Teams import: {state?.openImportModal ? state.teamData : 'closed'}</p>
     )
   }
+  // (as on a development server: mounted twice)
   const view = render(
     <MemoryRouter>
       <Routes>
         <Route path="/" element={<Harness />} />
         <Route path="/teams" element={<TeamsPage />} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
+    { wrapper: StrictMode }
   )
   return { ...view, onReplace, getLatestDb: () => latestDb, dbs }
 }

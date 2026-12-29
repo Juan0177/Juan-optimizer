@@ -20,7 +20,7 @@ import * as changelog from '../../libs/gi/ui/src/changelog/types'
 import { type StartWords, watchStart } from '../../libs/gi/usage/src/early'
 import pkg from '../../package.json' with { type: 'json' }
 import { missingLocales } from './locales-missing.mts'
-import { importAgain } from './src/app/importAgain'
+import { importHelpers } from './src/app/importAgain'
 import { bootProgressPlugin } from './vite-plugin-boot-progress.mts' // juanlab
 import {
   betaKeys,
@@ -257,7 +257,9 @@ function importAgainPlugin(): Plugin {
   // (main.tsx reloads the page: until it is gone, the import would come back as `undefined`)
   const unlessReloaded =
     '(error) => { handlePreloadError(error); return new Promise(() => {}) }'
+  const address = '(file) => import.meta.resolve?.(file)'
   const once = 'baseModule().catch(handlePreloadError)'
+  const isSeen = 'if (dep in seen) return;'
   let isIn = false
   return {
     name: 'go-import-again',
@@ -265,12 +267,43 @@ function importAgainPlugin(): Plugin {
     transform: {
       filter: { id: /vite\/preload-helper/ },
       handler(code) {
-        isIn = code.includes(once)
-        return `${code.replace(once, `importAgain(baseModule).catch(${unlessReloaded})`)}\n${importAgain}`
+        isIn = code.includes(once) && code.includes(isSeen)
+        return [
+          code
+            .replace(
+              once,
+              `importAgain(baseModule, ${address}).catch(${unlessReloaded})`
+            )
+            // (the page has all styles in it: inlineSmallCssPlugin)
+            .replace(
+              isSeen,
+              `if (dep.endsWith('.css')) return; if (arrives(dep)) return arrives(dep); ${isSeen}`
+            ),
+          importHelpers,
+        ].join('\n')
       },
     },
     generateBundle() {
       if (!isIn) this.error('Vite imports scripts another way: see importAgain')
+    },
+    writeBundle(_, bundle) {
+      const files = Object.values(bundle)
+      const textOf = (name: string) => {
+        const file = bundle[name]
+        return file?.type === 'asset' ? file.source.toString() : ''
+      }
+      const page = textOf('index.html')
+      if (
+        !files.some(
+          (file) =>
+            file.type === 'chunk' && file.code.includes('__vite__mapDeps([')
+        )
+      )
+        this.error('No import preloads the scripts it needs')
+      for (const { fileName } of files)
+        if (fileName.endsWith('.css'))
+          if (!page.includes(textOf(fileName)) && !page.includes(fileName))
+            this.error(`Nothing loads ${fileName}: see importAgainPlugin`)
     },
   }
 }
@@ -312,7 +345,22 @@ const buildId = Date.now().toString(36)
  * its file name (and stays in the visitors' caches) from one deploy to the next.
  */
 const PAGE_GLOBAL = 'globalThis.__GO_BUILD__'
-function pageGlobals() {
+/** The workers a run starts with, by the page it starts from (see src/app/runFiles.ts) */
+const RUN_WORKERS = {
+  'team-optimize': ['teamOpt.worker', 'rotationSearch.worker'],
+  'team-kqm': ['kqmRun.worker', 'kqmBuild.worker'],
+}
+function runFiles(files: readonly string[]) {
+  const fileOf = (worker: string) => {
+    const file = files.find((file) => file.startsWith(`assets/${worker}-`))
+    if (!file) throw new Error(`No file for ${worker} (RUN_WORKERS)`)
+    return file
+  }
+  return Object.fromEntries(
+    Object.entries(RUN_WORKERS).map(([page, of]) => [page, of.map(fileOf)])
+  )
+}
+function pageGlobals(files: readonly string[]) {
   const releases = readReleases()
   const { version, date } = releases[0]
   return {
@@ -321,6 +369,7 @@ function pageGlobals() {
     currentRelease: { version, date },
     whatsNew: changelog.newestNotes(releases),
     hasEarlierReleases: releases.filter(changelog.hasNotes).length > 1,
+    runFiles: runFiles(files),
   }
 }
 /**
@@ -337,10 +386,10 @@ function buildVersionPlugin(): Plugin {
   return {
     name: 'go-build-version',
     apply: 'build',
-    transformIndexHtml: () => [
+    transformIndexHtml: (_html, { bundle = {} }) => [
       {
         tag: 'script',
-        children: `${PAGE_GLOBAL}=${JSON.stringify(pageGlobals()).replaceAll('<', '\\u003c')}`,
+        children: `${PAGE_GLOBAL}=${JSON.stringify(pageGlobals(Object.keys(bundle))).replaceAll('<', '\\u003c')}`,
         injectTo: 'head',
       },
     ],
@@ -478,6 +527,8 @@ export default defineConfig(({ command }) => ({
     ),
     __GO_BUILD_ID__:
       command === 'build' ? `${PAGE_GLOBAL}?.id` : JSON.stringify(buildId),
+    __GO_RUN_FILES__:
+      command === 'build' ? `${PAGE_GLOBAL}?.runFiles` : 'undefined',
     // unreleased content's keys and the beta's name, for the mark on share pictures that show it
     // (neither on the released site: no names)
     __GO_BETA_KEYS__: JSON.stringify(released ? [] : betaKeys(beta)),
@@ -519,6 +570,9 @@ export default defineConfig(({ command }) => ({
     assetsInlineLimit: (file: string) =>
       file.includes('/libs/gi/assets/') ? false : undefined,
     rolldownOptions: {
+      // (Vite lists the scripts to preload with an import by this one's base, '/' when unset: with
+      // ours it found none of them)
+      experimental: { chunkImportMap: { baseUrl: './' } },
       output: {
         // Keep the initial boot graph compact (a couple of well-sized chunks instead of 25+ tiny
         // micro-chunks that amplify CDN cold-miss tail latency on first load).
