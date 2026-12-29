@@ -1258,13 +1258,68 @@ describe('Xiao (Enlightened, 7.4 beta game files)', () => {
         )
         .map((a) => a.start)
     }
-    // (C6: two free in that second, then its charge and one of his own: no wait)
+    // (C6: three free, then its charge: no wait)
     const c6 = skillsAfter(6)
     expect(c6).toHaveLength(4)
     expect(c6[3] - c6[0]).toBeLessThan(120)
     // (C5, three charges and none given: the fourth waits for a charge)
     const c5 = skillsAfter(5)
     expect(c5[3] - c5[0]).toBeGreaterThan(300)
+  })
+
+  it.each([
+    ['his own', ['Xiao', 'Zhongli', 'Xianyun'], 'Xiao E E E Q'],
+    ['Xianyun’s', ['Xiao', 'Xianyun'], 'Xianyun E P Q -> Xiao E E E Q'],
+  ] as [
+    string,
+    CharacterKey[],
+    string,
+  ][])('C6: three Skills in a row after a plunge are free, whichever plunge it is (%s)', (_, members, start) => {
+    const skills = (plunge: string, each: number, cons = 6) => {
+      const sim = play(
+        `${start} 4[J ${plunge} ${'E '.repeat(each)}] W1`,
+        members,
+        { cons: { Xiao: cons } }
+      )
+      const lp = impacts(sim)
+      expect(lp).toHaveLength(4)
+      return lp.map((t) =>
+        sim.actions
+          .filter((a) => a.characterKey === 'Xiao' && a.text === 'E')
+          .map((a) => a.start - t)
+          .filter((d) => d > 0)
+          .slice(0, each)
+      )
+    }
+    for (const plunge of ['HP', 'LP']) {
+      // no charge left at the first plunge: the fourth takes the one each plunge gives
+      for (const [, , third, fourth] of skills(plunge, 4)) {
+        expect(third).toBeLessThan(72)
+        expect(fourth - third).toBe(24)
+      }
+    }
+    // (a fifth has none left)
+    expect(skills('LP', 5)[0][4]).toBeGreaterThan(300)
+    expect(skills('LP', 3, 5)[0][2]).toBeGreaterThan(300)
+  })
+
+  it('C6: his charges fill up again while he plunges, for the Skills before his next Burst', () => {
+    const lap =
+      'Xianyun E P Q -> Xiao E E E Q 5[J HP E E E] -> Zhongli hE N1 -> '
+    const sim = play(lap.repeat(2), ['Xiao', 'Xianyun', 'Zhongli'], {
+      cons: { Xiao: 6 },
+    })
+    const [first, second] = sim.actions
+      .filter((a) => a.characterKey === 'Xiao' && a.text === 'Q')
+      .map((q) =>
+        sim.actions
+          .filter((a) => a.characterKey === 'Xiao' && a.text === 'E')
+          .map((a) => q.start - a.start)
+          .filter((d) => d > 0 && d < 1000)
+          .slice(-3)
+      )
+    expect(first).toEqual([72, 48, 24])
+    expect(second).toEqual(first)
   })
 
   it('Grand Accord: 50 Energy once per combat as the party gains it', () => {

@@ -182,8 +182,11 @@ function gainC2(ctx: SimContext, s: XiaoState) {
   })
 }
 
-/** Enlightened C6: "for the next 1s, he may use Lemniscatic Wind Cycling while ignoring its CD" */
-const C6_FREE_FRAMES = 60
+/**
+ * Enlightened C6: "for the next 1s, he may use Lemniscatic Wind Cycling while ignoring its CD".
+ * Three in a row fit, the third 60 to 68 frames after the impact (gcsim and kqmsim: 72 frames too)
+ */
+const C6_FREE_FRAMES = 72
 
 /** Enlightenment: Lazuli (game files 7.3.51; no reference sim yet): Feathered Fight lasts 12 s, 3 stacks */
 const FEATHERED_FRAMES = 720
