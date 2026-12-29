@@ -1088,6 +1088,35 @@ describe('the first rotation of what it lists', () => {
       }
     })
 
+    it('one found from the middle of a visit too is listed once', async () => {
+      const rest =
+        'Furina E Q -> KaedeharaKazuha E P Q -> Neuvillette N3 CA N3 Q E'
+      const both = [
+        `${rest} E N1 -> Furina`,
+        `Neuvillette E N1 -> ${rest} -> Neuvillette`,
+      ]
+      // (they come out a little apart, as they do with builds found at other times)
+      const score: ScoreOf = (play) =>
+        scoreOf(
+          withPace(1)(play)!.dps * [1, 1.1, 1.12][both.indexOf(play.text) + 1]
+        )
+      const own = climbThread()
+      const { listed, asked } = await searched(score, 50, {
+        score,
+        thread: {
+          ...own,
+          start: (job, line) => {
+            if ('rotations' in job) job.rotations.starts.push(...both)
+            return own.start(job, line)
+          },
+        },
+      })
+      const built = asked.map((a) => a.text)
+      expect(built).toEqual(expect.arrayContaining(both))
+      expect(listed.filter((f) => both.includes(f.text)).length).toBe(1)
+      expect(both).toContain(listed[0].text)
+    })
+
     it('…where their builds come to about as much for it', async () => {
       const slightly = await searched(withPace(0.995), 50)
       for (const { text, opener, dps } of slightly.listed) {
@@ -1101,18 +1130,43 @@ describe('the first rotation of what it lists', () => {
       }
     })
 
+    it('…none for another where the first ones came to too little for it', async () => {
+      /** Every setup is as good, and lowers what builds come to by 3 % */
+      const begun: ScoreOf = ({ text, opener, rotations }) =>
+        scoreOf(dealt(text) * (rotations && !opener?.text ? 0.75 : 1))
+      const { asked, listed } = await searched(
+        ({ text, opener }) => scoreOf(dealt(text) * (opener?.text ? 0.97 : 1)),
+        50,
+        { score: begun }
+      )
+      for (const { opener } of listed) expect(opener?.text ?? '').toBe('')
+      const tried = asked.filter((a) => a.opener?.text).map((a) => a.text)
+      expect(tried.length).toBeGreaterThan(2)
+      expect(new Set(tried).size).toBe(tried.length)
+    })
+
     it('…the best first, for a moment after its time', async () => {
       const { listed, asked, started, ended } = await searched(
         withPace(1),
-        1_200
+        2_500,
+        { seconds: 10 }
       )
-      const until = started! + 5_000
+      const until = started! + 10_000
       const after = asked.filter((a) => a.began > until)
       const last = asked.findLast((a) => a.began <= until)!
       expect(after.length).toBeGreaterThan(0)
-      expect(ended).toBeLessThanOrEqual(Math.max(until, last.ended!) + 3_100)
+      expect(ended).toBeLessThanOrEqual(Math.max(until, last.ended!) + 6_100)
       expect(listed[0].opener).toEqual({ text: setUp, counted: false })
       expect(listed.at(-1)!.opener?.text ?? '').not.toContain(setUp)
+    })
+
+    it('…all of them where quick builds do for the tab’s, which take longer', async () => {
+      const { listed } = await searched(withPace(1), 0, {
+        builds: buildsOf(withPace(1), { takes: 7_000, quick: 250 }),
+        seconds: 14,
+      })
+      expect(listed.length).toBeGreaterThan(8)
+      for (const { opener } of listed) expect(opener?.text).toContain(setUp)
     })
 
     it('…told to stop only where builds are quick', async () => {
@@ -1651,7 +1705,7 @@ describe('the end of a search', () => {
 
   it('it holds its time: the last check begins before it is up, and nothing after but setups', async () => {
     for (const takes of [500, 4_000, 11_000, 40_000]) {
-      const { outcome, asked, log, views, started, ended } = await search({
+      const { outcome, asked, views, started, ended } = await search({
         builds: buildsOf(plain, { takes }),
         from: yours,
         buildSeconds: takes / 1000,
@@ -1666,10 +1720,10 @@ describe('the end of a search', () => {
       for (const { at, checking } of checks)
         if (at >= until) {
           expect(checking!.step).toBe('first')
-          expect(at).toBeLessThan(rest + 3_000)
+          expect(at).toBeLessThan(rest + 6_000)
         }
       expect(last.began).toBeLessThan(until)
-      expect(ended).toBeLessThan(rest + 3_500)
+      expect(ended).toBeLessThan(rest + 6_500)
       expect(outcome.found.length).toBeGreaterThan(0)
       expect(outcome.ended).toBe('time')
     }

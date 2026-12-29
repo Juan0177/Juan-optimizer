@@ -36,6 +36,7 @@ import {
   searchRotations,
   setupsFor,
   shapesFirst,
+  wholeLoopKey,
 } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
@@ -136,8 +137,8 @@ const REST = 1.2
  * Sands: a player who says that is enough may know better, but not by more
  */
 const TYPED_SHORT = 52
-/** After its time the best ones get what is set up before them for so long (ms), or once stopped */
-const SET_UPS_MS = 3_000
+/** After its time those listed get what is set up before them for so long (ms), or once stopped */
+const SET_UPS_MS = 6_000
 const STOPPED_MS = 1_000
 /** What it is at is told at most this often (ms) */
 const SHOWN_MS = 100
@@ -1245,10 +1246,16 @@ class RotationSearch {
       like: like?.text ? [like.text] : undefined,
       thorough,
     })
+    /** What builds came to, as a share of what was expected of them: the next ones' will too */
+    let came: number | undefined
     for await (const { isWorth, ...begins } of setups) {
       if (late()) break
+      if (came && !isWorth(begins.pace * came)) continue
       const next = await this.withBuilds({ text, ...begins }, own.source, late)
-      if (!next || !isWorth(next.worth / own.worth)) continue
+      if (!next) continue
+      const pace = next.worth / own.worth
+      came = pace / begins.pace
+      if (!isWorth(pace)) continue
       this.built.set(this.loopOf(text), next)
       break
     }
@@ -1256,23 +1263,33 @@ class RotationSearch {
     this.check()
   }
 
-  /** …the best ones for a moment once its time is up, the best one for as long as builds take */
+  /** …all of them once its time is up, the best first: most need none, and builds are quick then */
   private async setUpListed(climb: Climb) {
     if (!this.isApart() || this.isCancelled()) return
     climb.stop()
     this.stage('finishing')
     const began = Date.now()
     const most = Math.max(SET_UPS_MS, this.reserve())
+    const left = () =>
+      began + (this.isStopped() ? STOPPED_MS : most) - Date.now()
+    const late = () => this.isCancelled() || left() <= 0
     const listed = [...this.built.values()].sort((a, b) =>
       gainOver(b.row, a.row)
     )
+    const loops = new Set<string>()
     for (const own of listed) {
-      const all = own === listed[0] ? most : SET_UPS_MS
-      const left = () =>
-        began + (this.isStopped() ? STOPPED_MS : all) - Date.now()
-      if (left() < (this.quickMs || this.checkMs)) return
-      const late = () => this.isCancelled() || left() <= 0
-      if (!this.setUps.has(own.row.text))
+      const { text } = own.row
+      // (at its pace it is the same rotation wherever in a visit it begins)
+      const loop = wholeLoopKey(this.wordsOf(text))
+      if (loops.has(loop)) this.built.delete(this.loopOf(text))
+      loops.add(loop)
+    }
+    for (const own of listed) {
+      if (late()) return
+      const { text } = own.row
+      if (!this.built.has(this.loopOf(text))) continue
+      const takes = this.isQuick(text) ? this.quickMs : this.checkMs
+      if (!this.setUps.has(text) && takes < left())
         await this.setUp(climb, own, late, own === listed[0])
     }
   }
