@@ -24,6 +24,9 @@ import { wrapped } from './rotationWriting'
 /** A Skill or Burst is played this many actions sooner or later at most */
 const MOVED = 4
 
+/** A jump and its plunge, one word ("J HP") */
+const isJumpPlunge = (word: string) => /^J [HL]?P(?![a-z])/i.test(word)
+
 /** A visit's actions, a word each: which are in a repeated combo, and before which it goes on */
 interface WrittenOut {
   actions: string[]
@@ -192,11 +195,11 @@ function* otherLengths(
 }
 
 /**
- * The rotations one change inside a repeated combo away: a Skill or Burst of the member's
- * `vocabulary` between two of its copies or in each ("4[N3 CA]": "2[N3 CA] E 2[N3 CA]",
- * "4[N3 CA E]"); one that is there left out, or played sooner or later; a Skill and the attacks up
- * to it once more or once less ("N4 E N2 E": "N4 E 2[N2 E]"); a short Burst where it is ready, and
- * whenever it can be; and a Normal Attack string another length wherever the visit has it
+ * The rotations one change inside a repeated combo away: a Skill, Burst or jump-plunge of the
+ * member's `vocabulary` between two of its copies or in each ("4[N3 CA]": "2[N3 CA] E 2[N3 CA]",
+ * "4[N3 CA E]"); a Skill or Burst that is there left out, or played sooner or later; a Skill and the
+ * attacks up to it once more or once less ("N4 E N2 E": "N4 E 2[N2 E]"); a short Burst where it is
+ * ready, and whenever it can be; and a Normal Attack string another length wherever the visit has it
  */
 export function wovenEdits(
   steps: readonly RotationWordStep[],
@@ -219,7 +222,9 @@ export function wovenEdits(
     if (!own.actions.length) return []
     const bursts = hasBurst(memberWords(steps, characterKey))
     const woven = (vocabulary[characterKey] ?? []).filter(
-      (word) => visitWord(word) && !(bursts && isBurstWord(word))
+      (word) =>
+        isJumpPlunge(word) ||
+        (visitWord(word) && !(bursts && isBurstWord(word)))
     )
     const whose = characterKey === main ? 'main' : 'support'
     const isPlayable = playableAs(own.actions, characterKey)

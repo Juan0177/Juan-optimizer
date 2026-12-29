@@ -111,9 +111,8 @@ export async function provenBest(
   const given = proofRows(problem)
   if (!given) return undefined
   const { graph, mins, ceilingRows, bySlot, pieces, sets, setColumns } = given
-  const { plans, bonusRows, planOf } = given
+  const { allowed, plans, bonusRows, planOf } = given
   const { stats, width } = ceilingRows
-  const { allowed } = problem
   const pace = pacer()
   const maxCeilings = Math.min(
     MAX_CEILINGS,
@@ -147,8 +146,8 @@ export async function provenBest(
     const values = valuesAt(point)
     if (!(values[0] >= beat())) return
     if (mins.some((min, c) => missOf(values[c + 1], min))) return
+    if (allowed && !allowed(build.map((i) => sets[i]))) return
     const own = build.map((i) => pieces[i])
-    if (allowed && !allowed(own)) return
     best = { arts: own, value: values[0], feasible: true }
     logBeat = logOf(beat())
   }

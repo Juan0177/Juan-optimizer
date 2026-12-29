@@ -5,8 +5,9 @@ import type {
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationCandidate, RotationScore } from './rotationCandidate'
-import type { ClimbPlay, ClimbRules } from './rotationClimb'
+import type { ClimbPlay } from './rotationClimb'
 import { CHECKED_OFFSETS, RotationClimb } from './rotationClimb'
+import type { ClimbRules } from './rotationClimbRules'
 import type { ClimbAnswer, ClimbTurn } from './rotationClimbSession'
 import {
   allRotationEdits,

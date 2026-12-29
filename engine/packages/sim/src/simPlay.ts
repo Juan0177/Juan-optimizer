@@ -8,6 +8,7 @@ import {
   frameSuffix,
   recordResult,
 } from './frameTrace'
+import { isShardDash } from './gear/crystallizeShards'
 import { kitFramesInto } from './kits'
 import { ascendantGleam } from './moonsignGleam'
 import { playedText, type RotationAction } from './parse'
@@ -288,6 +289,18 @@ export function createSimPlay(
     }
     const swappedIn = characterKey !== live.onField
     if (swappedIn) {
+      const leaving = live.onField
+      const fetch = gearFx
+        .fetchShard(ctxAt(live.now, leaving), leaving)
+        .map((a) => ({ characterKey: leaving, action: a }))
+      if (fetch.length) {
+        animationLock = played
+        notes.add(
+          `${leaving} dashes to a Crystallize shard before leaving the field.`
+        )
+      }
+      for (const j of fetch.keys())
+        play(fetch, j, r, opener, { next: fetch[j + 1] ?? list[i] })
       animationLock = undefined
       const swapWaitStart = live.now
       for (;;) {
@@ -703,6 +716,7 @@ export function createSimPlay(
       ...(action.optional && { optional: true }),
       ...(alternative && action.kind === 'burst' && { fallback: true }),
       ...(isSkillAgain(action) && { energySkill: true }),
+      ...(isShardDash(action) && { shardDash: true }),
       ...press,
     })
     recordOptionalSkill(true)

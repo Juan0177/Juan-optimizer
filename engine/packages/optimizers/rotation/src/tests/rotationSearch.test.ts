@@ -10,6 +10,7 @@ import type { RotationSearchJob } from '../rotationRules'
 import type { RotationSearchProgress } from '../rotationSearch'
 import { RECENT_SHOWN } from '../rotationSearch'
 import type { RotationPlay } from '../rotationSearchPool'
+import { actionWords } from '../rotationWordParts'
 import { searchWith } from './searchWith'
 
 const members = (['Furina', 'KaedeharaKazuha', 'Neuvillette'] as const).map(
@@ -68,6 +69,25 @@ describe('a rotation search', () => {
     // (its last plays check the best ones)
     expect(count).toBeGreaterThanOrEqual(250)
     expect(count).toBeLessThan(350)
+  })
+
+  it('finds a combo that only pays as a whole, and with what is around it', async () => {
+    // (N3 again and again deals the most after a Charged Attack and the least without one)
+    const byCombo = ({ text }: RotationPlay) => {
+      const turn = actionWords(wordsOf(text, 'Neuvillette')).join(' ')
+      const strings = turn.match(/N\d \w+/g) ?? []
+      const isOwn = strings.length > 3 && strings.every((s) => s === 'N3 D')
+      const isCharged = strings.every((s) => s.endsWith('CA'))
+      const isFed = /^[EQ ]*CA\b/.test(turn)
+      const words = rotationWords(text, members).flatMap((s) => s.words)
+      const worth = isOwn ? (isFed ? 115 : 85) : isCharged ? 102 : 92
+      return played(worth - words.length / 10)
+    }
+    const { best } = await search(byCombo, {
+      job: { starts: [start.replace('N1 CA', 'CA D 4[N2 CA] N1')] },
+    })
+    expect(best[0].dps).toBeGreaterThan(113)
+    expect(best[0].text).toMatch(/CA( D)? \d\[N3 D\]/)
   })
 
   it('needs no rotation to start from: the team’s kits give some', async () => {
@@ -133,7 +153,10 @@ describe('a rotation search', () => {
     const reports: RotationSearchProgress[] = []
     await search(
       (play) => {
-        const score = byCharges(play)
+        const { dps } = byCharges(play)
+        // (it takes Furina's visit as it is)
+        const isFar = wordsOf(play.text, 'Furina').join(' ') !== 'E Q'
+        const score = played(isFar ? dps / 2 : dps)
         return score.dps < (play.least ?? 0) ? { ...score, low: true } : score
       },
       { onProgress: (p) => reports.push(p) }
@@ -221,8 +244,9 @@ describe('the rotations a search gives out', () => {
   })
 
   it('warn of nothing, at no swap time, that the one written doesn’t', async () => {
+    const onlyAsWritten = start.replace('E Q', 'E Q N1')
     const score = ({ text, swapOffset }: RotationPlay) => {
-      const fragile = furina(text).includes('N1')
+      const fragile = text === onlyAsWritten
       const better = wordsOf(text, 'Neuvillette').includes('N2')
       return played(fragile ? 115 : better ? 105 : 100, {
         warnings: [
@@ -232,7 +256,7 @@ describe('the rotations a search gives out', () => {
         ],
       })
     }
-    const { best } = await search(score, {
+    const { best, plays } = await search(score, {
       job: {
         written: {
           text: start,
@@ -242,7 +266,8 @@ describe('the rotations a search gives out', () => {
       },
     })
     expect(wordsOf(best[0].text, 'Neuvillette')).toContain('N2')
-    for (const { text } of best) expect(furina(text)).not.toContain('N1')
+    expect(plays.some(({ text }) => text === onlyAsWritten)).toBe(true)
+    for (const { text } of best) expect(text).not.toBe(onlyAsWritten)
   })
 
   it('need no Energy Recharge that builds don’t reach, however much they deal', async () => {
@@ -319,15 +344,18 @@ describe('the rotations a search gives out', () => {
     expect(mostOfOne(yours)).toBeGreaterThan(3)
   })
 
-  it('have the best of each way the main DPS may use its Burst, however far behind', async () => {
+  it('have the best few plans of each way the main DPS may use its Burst, however far behind', async () => {
     const isWithout = ({ text }: { text: string }) =>
       !wordsOf(text, 'Neuvillette').includes('Q')
     const { best } = await search(
       (play) => played(byCharges(play).dps / (isWithout(play) ? 2 : 1)),
       { job: { starts: [start, start.replace('Q E N1', 'E N1')] } }
     )
-    expect(best.filter(isWithout)).toEqual([best.at(-1)])
-    expect(best.length).toBeGreaterThan(3)
+    const without = best.filter(isWithout)
+    expect(without.length).toBeGreaterThan(0)
+    expect(without.length).toBeLessThanOrEqual(4)
+    expect(best.slice(-without.length)).toEqual(without)
+    expect(best.length).toBeGreaterThan(without.length + 3)
   })
 
   it('play out differently: of those that play the same, the one with the fewest words', async () => {

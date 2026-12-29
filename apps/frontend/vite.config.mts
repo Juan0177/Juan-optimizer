@@ -17,7 +17,7 @@ import { siteLanguage } from '../../libs/gi/i18n/src/siteLanguage'
 // biome-ignore lint/style/noRestrictedImports: as above
 import * as changelog from '../../libs/gi/ui/src/changelog/types'
 // biome-ignore lint/style/noRestrictedImports: put into the page as text
-import { type StartWords, watchStart } from '../../libs/gi/usage/src/early'
+import * as early from '../../libs/gi/usage/src/early'
 import pkg from '../../package.json' with { type: 'json' }
 import { missingLocales } from './locales-missing.mts'
 import { importHelpers } from './src/app/importAgain'
@@ -226,7 +226,7 @@ const SITE_URL = 'https://juan0177.github.io/Juan-optimizer/'
 /** What it says to the visitor, in each language: the page has it before any text is loaded */
 function startWords() {
   const base = resolve(__dirname, '../../libs/gi/localization/assets/locales')
-  const words: Record<string, StartWords> = {}
+  const words: Record<string, early.StartWords> = {}
   for (const language of readdirSync(base)) {
     const file = resolve(base, language, 'page_error.json')
     const { start, refresh } = JSON.parse(readFileSync(file, 'utf8'))
@@ -238,7 +238,7 @@ function startWords() {
 function earlyWatchPlugin(): Plugin {
   const { code } = minifySync(
     'early.js',
-    `(${watchStart})(${startWords()}, ${siteLanguage})`
+    `(${early.replaceBlockedStorage})();(${early.watchStart})(${startWords()}, ${siteLanguage})`
   )
   return {
     name: 'go-early-watch',

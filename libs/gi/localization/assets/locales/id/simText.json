@@ -531,6 +531,7 @@
   "Waited {{0}} s for {{1}}'s {{2}} (no third dash in a row).": "Menunggu {{0}} s untuk {{2}} {{1}} (dash ketiga berturut-turut tidak bisa).",
   "Waited {{0}} s for {{1}}'s {{2}}.": "Menunggu {{0}} s untuk {{2}} {{1}}.",
   "{{0}} used E again while {{1}} waited for Energy.": "{{0}} memakai E lagi saat {{1}} menunggu Energy.",
+  "{{0}} dashes to a Crystallize shard before leaving the field.": "{{0}} melakukan dash ke shard Crystallize sebelum meninggalkan medan.",
   "{{0}}: high and low plunges and the collision hit are not modelled for this character; \"{{1}}\" played as the kit's usual plunge.": "{{0}}: plunge tinggi dan rendah serta hit saat turun tidak dimodelkan untuk karakter ini; “{{1}}” dimainkan sebagai plunge biasa dari kit-nya.",
   "Traveler: story quest bonuses and all elemental resonances are assumed unlocked.": "Pengembara: bonus quest cerita dan semua resonansi elemen dianggap sudah terbuka.",
   "{{0}}: no kit model yet (their actions were skipped)": "{{0}}: belum ada model kit (aksinya dilewati)",

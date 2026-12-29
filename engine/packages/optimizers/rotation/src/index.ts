@@ -51,8 +51,8 @@ export type { RotationChange } from './rotationDiversity'
 export {
   burstModeOf,
   planKey,
-  plansFirst,
   rotationChanges,
+  shapesFirst,
 } from './rotationDiversity'
 export type { RotationEditKinds } from './rotationEdits'
 export { allRotationEdits, mainMember } from './rotationEdits'
@@ -82,6 +82,7 @@ export type {
 export { RECENT_SHOWN, searchRotations } from './rotationSearch'
 export type { ErPrice } from './rotationSearchEr'
 export {
+  ER_EXACT,
   energyFits,
   erCaps,
   erCostOf,

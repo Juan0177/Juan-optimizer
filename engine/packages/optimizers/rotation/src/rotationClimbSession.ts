@@ -4,7 +4,7 @@ import { samePlay } from './rotationCandidate'
 import type { ClimbPlay, Learned } from './rotationClimb'
 import { RotationClimb } from './rotationClimb'
 import type { PlayedRotation } from './rotationClimbNodes'
-import { burstModeOf, planKey } from './rotationDiversity'
+import { burstModeOf, planKey, shapeOf } from './rotationDiversity'
 import { loopKey } from './rotationLoop'
 import type { RotationSearchJob } from './rotationRules'
 import { searchRules } from './rotationRules'
@@ -14,6 +14,8 @@ import type { RotationWorth } from './rotationWorth'
 /** The best rotations a search reports, at most so many of one plan (who plays when, Bursts) */
 const SHOWN = 30
 const OF_ONE_PLAN = 3
+/** …and so many plans at least of each way its main DPS may play: its shape, and how its Burst is used */
+const OF_ONE_WAY = 4
 /** …and those of them it checks at every swap time before it ends */
 const CHECKED = 8
 
@@ -47,7 +49,7 @@ export class ClimbSession {
   private readonly onePlan: boolean
   private readonly keys = new WeakMap<
     PlayedRotation['steps'],
-    { loop: string; plan: string; bursts: string }
+    { loop: string; plan: string; way: string }
   >()
   /** Its best rotations written from their setup; a rotation written before keeps its start */
   private readonly setupFirst?: SetupFirst
@@ -115,19 +117,26 @@ export class ClimbSession {
 
   /**
    * The best rotations that builds can fund, best first: each loop once, and of those that play out
-   * the same the one with the fewest words; of different plans
+   * the same the one with the fewest words; of different plans. After `most` only plans not among
+   * them, `ofOneWay` of each way the main DPS may play
    */
-  private picked(most: number): PlayedRotation[] {
+  private picked(most: number, ofOneWay = 0): PlayedRotation[] {
     const loops = new Set<string>()
     const plans = new Map<string, number>()
+    const ways = new Map<string, number>()
     const plays: Pick<RotationCandidate, 'time' | 'estimate'>[] = []
     const picked: PlayedRotation[] = []
     for (const rotation of this.climb.best()) {
-      if (picked.length >= most) break
+      const isBest = picked.length < most
+      if (!isBest && !ofOneWay) break
       if (!this.funded(rotation)) continue
-      const { loop, plan } = this.keysOf(rotation)
+      const { loop, plan, way } = this.keysOf(rotation)
       const count = plans.get(plan) ?? 0
-      if (loops.has(loop) || (!this.onePlan && count >= OF_ONE_PLAN)) continue
+      const plansOfWay = ways.get(way) ?? 0
+      const isWanted = isBest
+        ? this.onePlan || count < OF_ONE_PLAN
+        : !count && plansOfWay < ofOneWay
+      if (!isWanted || loops.has(loop)) continue
       loops.add(loop)
       const play = {
         time: rotation.score.time,
@@ -136,6 +145,7 @@ export class ClimbSession {
       if (plays.some((other) => samePlay(other, play))) continue
       plays.push(play)
       plans.set(plan, count + 1)
+      if (!count) ways.set(way, plansOfWay + 1)
       const own = this.setupFirst?.of(rotation)
       picked.push(own && this.funded(own) ? own : rotation)
     }
@@ -149,23 +159,15 @@ export class ClimbSession {
       own = {
         loop: loopKey(steps),
         plan: planKey(steps, this.main),
-        bursts: burstModeOf(steps, this.main),
+        way: `${shapeOf(steps, this.main)} ${burstModeOf(steps, this.main)}`,
       }
       this.keys.set(steps, own)
     }
     return own
   }
 
-  /** …and the best of each way the main DPS may use its Burst, however far behind */
   private best(): RotationCandidate[] {
-    const picked = this.picked(SHOWN)
-    const seen = new Set(picked.map((own) => this.keysOf(own).bursts))
-    for (const own of this.climb.best()) {
-      if (seen.has(this.keysOf(own).bursts) || !this.funded(own)) continue
-      seen.add(this.keysOf(own).bursts)
-      picked.push(own)
-    }
-    return picked.map((rotation) => ({
+    return this.picked(SHOWN, OF_ONE_WAY).map((rotation) => ({
       ...rotation.score,
       text: rotation.text,
       estimate: this.estimateOf(rotation),

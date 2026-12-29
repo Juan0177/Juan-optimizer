@@ -1,12 +1,15 @@
+import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import type { RotationScore } from '../rotationCandidate'
-import type { ClimbPlay, ClimbRules, Learned } from '../rotationClimb'
+import type { ClimbPlay, Learned } from '../rotationClimb'
 import { CHECKED_OFFSETS, RotationClimb } from '../rotationClimb'
+import type { ClimbRules } from '../rotationClimbRules'
+import { shapeOf } from '../rotationDiversity'
 import { fieldHits, rotationEdits } from '../rotationEdits'
 import { expectedGain, Promises, SortGains } from '../rotationGains'
-import { loopKey, setupFirst } from '../rotationLoop'
+import { inOtherVisits, loopKey, setupFirst } from '../rotationLoop'
 import { changesTo, mergeRotations, withVisitOf } from '../rotationMerge'
 import { oneVisitEach } from '../rotationStarts'
 
@@ -326,6 +329,34 @@ describe('a climb', () => {
     }
     expect(tried(false)).toBeLessThan(changes.length / 2)
     expect(tried(true)).toBe(changes.length + 1)
+  })
+
+  it('finds a better one in another number of visits, though every change on the way there loses', () => {
+    const once = 'Bennett E Q -> Xingqiu E Q -> HuTao E 2[N2 CA] Q -> Bennett'
+    const twice =
+      'Bennett E Q -> Xingqiu E Q -> HuTao E N2 CA -> Bennett E -> Xingqiu N1 -> HuTao N2 CA Q -> Bennett'
+    const found = (from: string, best: number) => {
+      const shapes = {
+        of: (steps: readonly RotationWordStep[]) => shapeOf(steps, 'HuTao'),
+        others: (steps: readonly RotationWordStep[]) =>
+          inOtherVisits(steps, 'HuTao'),
+      }
+      const climb = new RotationClimb({ ...rules, shapes }, [[words(from)]])
+      for (let i = 0; i < 300; i++) {
+        const play = climb.next()
+        if (!play) break
+        const steps = words(play.text)
+        const shape = shapeOf(steps, 'HuTao')
+        const visits = steps.filter((s) => s.words.length).length
+        // (worth half where not everyone plays before each turn of the main DPS)
+        const share = visits === 3 * shape ? 1 : 0.5
+        const more = shape === best ? 10 : 0
+        climb.add(play, scoreOf(share * (dps(play.text) + more)))
+      }
+      return shapeOf(climb.best(1)[0].steps, 'HuTao')
+    }
+    expect(found(twice, 1)).toBe(1)
+    expect(found(once, 2)).toBe(2)
   })
 
   it('never makes what can’t be played of changes that can', () => {

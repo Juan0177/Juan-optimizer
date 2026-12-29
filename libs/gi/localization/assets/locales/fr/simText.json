@@ -531,6 +531,7 @@
   "Waited {{0}} s for {{1}}'s {{2}} (no third dash in a row).": "{{0}} s d’attente pour {{2}} ({{1}}) : pas de troisième sprint d’affilée.",
   "Waited {{0}} s for {{1}}'s {{2}}.": "{{0}} s d’attente pour {{2}} ({{1}}).",
   "{{0}} used E again while {{1}} waited for Energy.": "{{0}} a réutilisé E pendant que {{1}} attendait son énergie.",
+  "{{0}} dashes to a Crystallize shard before leaving the field.": "{{0}} : sprint vers un éclat de Cristallisation avant de quitter le terrain.",
   "{{0}}: high and low plunges and the collision hit are not modelled for this character; \"{{1}}\" played as the kit's usual plunge.": "{{0}} : les chutes élevée et basse et le coup pendant la chute ne sont pas modélisés pour ce personnage ; « {{1}} » est joué comme l’attaque plongeante habituelle du kit.",
   "Traveler: story quest bonuses and all elemental resonances are assumed unlocked.": "Voyageur : les bonus des quêtes d’histoire et toutes les résonances élémentaires sont supposés débloqués.",
   "{{0}}: no kit model yet (their actions were skipped)": "{{0}} : pas encore de modèle de kit (ses actions ont été ignorées)",

@@ -63,6 +63,8 @@
     "addFirstChar": "İlk karakterden sonra",
     "exportAllBuilds": "Kayıtlı bütün dizilimleri ekle",
     "exportAllBuildsOff": "Yalnızca her üyenin kullandığı dizilim",
+    "exportKqmBuilds": "Yalnızca burada gösterilen KQM dizilimleri",
+    "exportKqmAllBuilds": "KQM dizilimleri ve bu karakterlerin tüm dizilimleri",
     "exportAllBuildsOn": "Bu karakterlerin tüm dizilimleri",
     "exportGcsim": "gcsim yapılandırması…"
   },
@@ -2166,6 +2168,7 @@
       "swap": "Geçiş",
       "skillCasual": "Sıradan",
       "energySkill": "Patlama Enerji beklerken Beceri yeniden",
+      "shardDash": "Kristalleşme parçasına depar",
       "framesShort": "kare",
       "opener": "Yalnızca ilk rotasyon (açılış)",
       "openerIn": "Sayılıyor",
@@ -3305,6 +3308,7 @@
         "notes": "Yok sayıldı · ilki oynanır",
         "otherwise": "Yalnızca hazırken kullanır, yoksa “/” sonrasındaki yedeği oynar (oradaki Patlama da yalnızca hazırken kullanılır; ER hesabı varsayılan olarak her 2. rotasyonda Patlama sayar)",
         "pickup": "Su Gezgini: depar 2 Kaynak Suyu Damlacığı toplar (en fazla 4; yalın D toplamaz)",
+        "shard": "Şimdi bir Kristalleşme parçası alır (herhangi biri veya o elementten), gcsim’in pick_up_crystallize’ı gibi. Rotasyonda PU varsa parçalar yalnızca yazılan yerde alınır. Yoksa depar bir parça alır ve Arkaik Taşlar takan karakter alandan ayrılmadan önce bir parçaya depar atar.",
         "plungeTeam": "{{names}}: yüksekten veya alçaktan havadan saldırı (tek başına P: olağan yükseklik); HP[collision] inerkenki çarpışma vuruşunu ekler (HP[collision=0.5] yarısında)",
         "plunges": "Havadan Saldırı: P olağan yükseklikten, HP yüksekten, LP alçaktan; [collision] inerkenki vuruşu ekler ([collision=0.5]: yarısında). Yükseklikler ve çarpışma vuruşu Xiao, Hu Tao, Diluc ve Furina için oynanır; diğerleri olağan havadan saldırısını yapar",
         "ready": "Yalnızca hazırken kullanır: bekleme süresindeyse veya (Enerji zaman çizelgesinde) Enerjisi yetmiyorsa beklemek yerine atlar (ER hesabı: Q? varsayılan olarak her 2. rotasyonda Patlama; kendininkini Patlama çipinden ayarla)",
@@ -3584,6 +3588,7 @@
     "needsTarget": "gcsim çalışmak için bir düşman (target satırı) ister: olan bir yapılandırmaya yapıştır.",
     "noRotation": "Yazılı rotasyon yok",
     "onDirectStats": "Burada Doğrudan özellikler kullanıyor: dışa aktarılacak ekipman yok",
+    "noKqmBuilds": "Henüz KQM dizilimi yok, bu yüzden her üye kullandığı dizilimdedir. KQM dizilimlerini dışa aktarmak için önce KQM Theorycraft’ı çalıştır.",
     "open": "gcsim’i aç",
     "res": "%{{res}} Direnç",
     "resMixed": "karışık Direnç",
@@ -3593,7 +3598,10 @@
     "settings": "Düşman ve ayarlar",
     "startsEmpty": "boş başlar",
     "swap": "geçiş {{frames}} kare",
-    "title": "gcsim’e aktar"
+    "title": "gcsim’e aktar",
+    "infoKqm": "KQM seçiliyken bunların yerine KQM’in dizilimleri, rotasyonu ve düşmanı kullanılır.",
+    "source": "Dışa aktarılacak",
+    "rotationFromKqm": "KQM’inki: Takım optimizasyonunda yazılı rotasyon yok"
   },
   "levels": {
     "imported": "İçe aktarıldı",

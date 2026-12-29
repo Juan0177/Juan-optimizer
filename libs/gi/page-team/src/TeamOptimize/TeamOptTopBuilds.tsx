@@ -223,13 +223,44 @@ export function TeamOptTopBuilds({
         ? 0
         : diff
     }
-    const top = rows.sort(compareDps).slice(0, MAX)
+    // (the same weapons and sets are listed once, by the best team found with them, and by the
+    // one picked)
+    const teamGear = (row: TeamOptTopOption) =>
+      result.optimized.map((ck) => gear(row.builds[ck])).join(' ')
+    const played = new Map<string, TeamOptTopOption>()
+    for (const row of comparisons) {
+      const known = played.get(teamGear(row))
+      if (!known || rateOf(row) > rateOf(known)) played.set(teamGear(row), row)
+    }
+    const isPicked = ({ id, changed, pick }: TeamOptTopOption) => {
+      if (id) return !!comparison && id === assignmentKey(comparison)
+      const picked = changed && picks[changed]
+      return (
+        !!picked &&
+        !!pick &&
+        picked.weaponId === pick.weaponId &&
+        teamOptSetKey(picked) === teamOptSetKey(pick)
+      )
+    }
+    const isListed = (row: TeamOptTopOption) => {
+      const best = played.get(teamGear(row))
+      return (
+        !best ||
+        row === best ||
+        row === base ||
+        isPicked(row) ||
+        (!row.comparison && rateOf(row) >= rateOf(best))
+      )
+    }
+    const top = rows.filter(isListed).sort(compareDps).slice(0, MAX)
     if (!top.includes(base)) top[MAX - 1] = base
-    return [...top, ...comparisons].sort(compareDps).map((row, i) => ({
-      ...row,
-      rank: i + 1,
-    }))
-  }, [result, database, optionsRunning, rotationTime, picks, shown])
+    return [...top, ...comparisons.filter(isListed)]
+      .sort(compareDps)
+      .map((row, i) => ({
+        ...row,
+        rank: i + 1,
+      }))
+  }, [result, database, optionsRunning, rotationTime, picks, shown, comparison])
 
   const picked = Object.entries(picks) as [CharacterKey, TeamOptPick][]
   const current = comparison

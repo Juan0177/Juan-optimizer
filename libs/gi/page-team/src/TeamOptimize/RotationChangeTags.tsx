@@ -188,8 +188,8 @@ export function changeItems(
         freed: c.to < c.from,
         text: t('teamOpt.search.itemEr', {
           defaultValue: 'ER {{from}} → {{to}}%',
-          from: c.from,
-          to: c.to,
+          from: Math.round(c.from),
+          to: Math.round(c.to),
         }),
       })
   return items

@@ -52,11 +52,12 @@ export function keepLocal(key: string) {
 }
 
 /** Opens the app's data (moving them out of localStorage the first time) */
-export function openStorage() {
+export function openStorage(onSlow: (error: Error) => void) {
   return openAppStorage({
     name: 'juan-optimizer', // juanlab
     keepLocal,
     newTabKey: 'GONewTabDetection',
     build: currentBuild,
+    onSlow,
   })
 }

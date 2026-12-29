@@ -1,4 +1,3 @@
-import { notEmpty } from '@genshin-optimizer/common/util'
 import type {
   CharacterOverride,
   TeamOptMember,
@@ -10,6 +9,7 @@ import {
   teamOptMembers,
   teamRotationNodes,
   withAttackStates,
+  withErTarget,
 } from '@genshin-optimizer/engine/team'
 import type {
   ArtifactRarity,
@@ -30,6 +30,7 @@ import type {
 import type { RollSize } from '@genshin-optimizer/gi/util'
 import { getSubstatValue } from '@genshin-optimizer/gi/util'
 import { constant, optimize, precompute, sum } from '@genshin-optimizer/gi/wr'
+import { resultArtifacts } from './display'
 import { evaluateTeamRotation, teamOptArtValues } from './evaluate'
 import type { TeamOptResult } from './solveTypes'
 
@@ -87,9 +88,7 @@ export function teamSensitivity(
       .filter((m) => !m.isTc)
       .map((m) => [
         m.characterKey,
-        Object.values(result.builds[m.characterKey] ?? {})
-          .map((id) => (id ? database.arts.get(id) : undefined))
-          .filter(notEmpty),
+        resultArtifacts(database, result.builds[m.characterKey]),
       ])
   ) as Partial<Record<CharacterKey, ICachedArtifact[]>>
   const weapons = Object.fromEntries(
@@ -139,6 +138,36 @@ export function teamSensitivity(
     base,
     members,
     rolls,
+    /** The artifacts each has in the result */
+    arts,
+    /**
+     * The rotation's damage and `member`'s Energy Recharge (%) with other artifacts on it, each
+     * given by its stats (`teamOptArtValues`): five, and a sixth for what is added to them
+     */
+    withArts(member: TeamOptMember) {
+      const { characterKey } = member
+      const nodes = teamRotationNodes(database, teamId, gender, {
+        ...common,
+        dyn: characterKey,
+        arts,
+        statFilters: { [characterKey]: withErTarget({}, 0) },
+      })
+      const er = nodes?.constraints.find((c) => c.characterKey === characterKey)
+      if (!nodes?.terms.length || !er) return undefined
+      const formulas = optimize(
+        [sum(...nodes.terms.map((t) => t.node)), er.value],
+        {},
+        ({ path: [p] }) => p !== 'dyn'
+      )
+      const compute = precompute(formulas, {}, (r) => r.path[1], 6)
+      return (pieces: readonly Record<string, number>[]) => {
+        const own = Array.from({ length: 6 }, (_, i) => ({
+          values: pieces[i] ?? {},
+        }))
+        const [damage, has] = compute(own as never)
+        return { damage, er: has * 100 }
+      }
+    },
     /** The rotation's damage with one more roll of each substat on `member`'s artifacts */
     substats(member: TeamOptMember): Partial<Record<SubstatKey, number>> {
       const { characterKey } = member

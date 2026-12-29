@@ -66,6 +66,8 @@
     "addFirstChar": "Tras el primer personaje",
     "exportAllBuilds": "Incluir todas las builds guardadas",
     "exportAllBuildsOff": "Solo la build que usa cada miembro",
+    "exportKqmBuilds": "Solo las builds KQM que se muestran aquí",
+    "exportKqmAllBuilds": "Las builds KQM y todas las builds de estos personajes",
     "exportAllBuildsOn": "Todas las builds de estos personajes",
     "exportGcsim": "Configuración de gcsim…"
   },
@@ -2251,6 +2253,7 @@
       "swap": "Cambio",
       "skillCasual": "Casual",
       "energySkill": "Otra Habilidad, mientras la Definitiva espera a tener Energía",
+      "shardDash": "Esprint hasta un fragmento de Cristalización",
       "framesShort": "f",
       "opener": "Solo la primera rotación (la apertura)",
       "openerIn": "Se cuenta",
@@ -3430,6 +3433,7 @@
         "notes": "Se ignora · se juega la primera",
         "otherwise": "Se usa solo cuando está lista; si no, la alternativa tras \"/\" (una Definitiva ahí también se usa solo cuando está lista; la calc. de RE cuenta por defecto 1 de cada 2)",
         "pickup": "Viajero Hydro: el esprint recoge 2 gotas primigenias (hasta 4; una D normal no recoge ninguna)",
+        "shard": "Recoge ahora un fragmento de Cristalización (cualquiera, o el de ese elemento), como pick_up_crystallize de gcsim. Con PU en la rotación, los fragmentos solo se recogen donde se indica. Sin él, un esprint recoge uno, y quien lleva Petra Arcaica esprinta hasta uno antes de dejar el campo.",
         "plungeTeam": "{{names}}: caída alta o baja (P a secas: altura habitual); HP[collision] añade el golpe de choque durante el descenso (HP[collision=0.5] en la mitad)",
         "plunges": "Ataque Descendente: P a la altura habitual, HP caída alta, LP caída baja; [collision] añade el golpe durante el descenso ([collision=0.5]: en la mitad). Las alturas y el golpe de choque valen para Xiao, Hu Tao, Diluc y Furina; los demás usan su caída habitual",
         "ready": "Se usa solo cuando está listo: se omite en vez de esperar, tanto en TdE como (línea de tiempo de Energía) sin Energía suficiente (calc. de RE: Q? es por defecto 1 de cada 2; pon la tuya en la etiqueta de su Definitiva)",
@@ -3724,6 +3728,7 @@
     "needsTarget": "gcsim necesita un enemigo (una línea target) para funcionar: pégala en una configuración que lo tenga.",
     "noRotation": "Sin rotación escrita",
     "onDirectStats": "Aquí usa Stats directos: no hay equipamiento que exportar",
+    "noKqmBuilds": "Aún no hay builds KQM, así que cada miembro lleva la build que usa. Ejecuta primero Theorycraft KQM para exportar las suyas.",
     "open": "Abrir gcsim",
     "res": "{{res}}% de RES",
     "resMixed": "RES variadas",
@@ -3733,7 +3738,10 @@
     "settings": "Enemigo y ajustes",
     "startsEmpty": "empieza sin Energía",
     "swap": "cambio {{frames}} f",
-    "title": "Exportar a gcsim"
+    "title": "Exportar a gcsim",
+    "infoKqm": "Con KQM elegido, lleva las builds, la rotación y el enemigo de KQM.",
+    "source": "Qué exportar",
+    "rotationFromKqm": "La de KQM: Optimización de equipo no tiene ninguna"
   },
   "levels": {
     "imported": "Importadas",

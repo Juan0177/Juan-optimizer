@@ -20,7 +20,6 @@ import { tapeFormulaIR } from '@genshin-optimizer/gi/solver'
 import {
   collectTerms,
   FormulaTape,
-  mergeTerms,
   TapeFiller,
   tapeValues,
 } from '@genshin-optimizer/gi/wr'
@@ -217,9 +216,10 @@ export function createPlayFormulas({
       problem(arts, characterKey) {
         const { to, filler } = around(arts, characterKey)
         const damage = damageOf(to, filler, () => true)
-        const [objective, ...values] = mergeTerms(
-          to.formulas([damage, ...required.map((r) => filler.copy(r.step))])
-        )
+        const [objective, ...values] = to.formulas([
+          damage,
+          ...required.map((r) => filler.copy(r.step)),
+        ])
         return memberProblem(
           characterKey,
           objective,

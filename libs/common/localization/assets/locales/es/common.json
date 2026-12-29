@@ -38,7 +38,8 @@
     "goDb2": "Base de datos 2",
     "goDb3": "Base de datos 3",
     "goDb4": "Base de datos 4",
-    "notSaved": "Cambios aún sin guardar: reintentando"
+    "notSaved": "Cambios aún sin guardar: reintentando",
+    "blocked": "Este navegador bloquea los datos guardados de este sitio: todo se pierde al cerrar la página. Para conservarlo, permite las cookies de este sitio en los ajustes del navegador."
   },
   "autocomplete": {
     "open": "Abrir",

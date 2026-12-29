@@ -63,6 +63,8 @@
     "addFirstChar": "Nach der ersten Figur",
     "exportAllBuilds": "Alle gespeicherten Builds einschließen",
     "exportAllBuildsOff": "Nur den Build, den jedes Mitglied nutzt",
+    "exportKqmBuilds": "Nur die hier gezeigten KQM-Builds",
+    "exportKqmAllBuilds": "Die KQM-Builds und alle Builds dieser Figuren",
     "exportAllBuildsOn": "Alle Builds dieser Figuren",
     "exportGcsim": "gcsim-Config…"
   },
@@ -2166,6 +2168,7 @@
       "swap": "Wechsel",
       "skillCasual": "Casual",
       "energySkill": "Fähigkeit noch einmal, während der Burst auf Energie wartet",
+      "shardDash": "Sprint zu einem Kristallsplitter",
       "framesShort": "f",
       "opener": "Nur erste Rotation (die Eröffnung)",
       "openerIn": "Gezählt",
@@ -3305,6 +3308,7 @@
         "notes": "Ignoriert · gespielt wird der erste",
         "otherwise": "Nur einsetzen, wenn bereit, sonst den Ersatz nach „/“ spielen (auch ein Burst dort nur, wenn er bereit ist; im ER-Rechner gilt standardmäßig jede 2.)",
         "pickup": "Reisende (Hydro): Der Sprint hebt 2 Quellwassertropfen auf (bis zu 4; ein einfaches D hebt keine auf)",
+        "shard": "Hebt jetzt einen Kristallsplitter auf (irgendeinen oder den des Elements), wie pick_up_crystallize in gcsim. Steht PU in der Rotation, werden Splitter nur dort aufgehoben. Ohne PU hebt ein Sprint einen auf, und wer Archaischer Fels trägt, sprintet vor dem Verlassen des Feldes zu einem.",
         "plungeTeam": "{{names}}: Fall aus großer oder niedriger Höhe (P allein: übliche Höhe); HP[collision] fügt den Kollisionstreffer auf dem Weg nach unten hinzu (HP[collision=0.5]: bei der Hälfte)",
         "plunges": "Angriff aus dem Fall: P aus üblicher, HP aus großer, LP aus niedriger Höhe; [collision] fügt den Treffer auf dem Weg nach unten hinzu ([collision=0.5]: bei der Hälfte). Höhen und Kollisionstreffer gelten für Xiao, Hu Tao, Diluc und Furina; andere spielen ihren üblichen Fall",
         "ready": "Nur einsetzen, wenn bereit: übersprungen statt abgewartet, in der Abklingzeit oder (Energie in der Zeitleiste) ohne genug Energie (ER-Rechner: Q? gilt standardmäßig jede 2.; stell es am Burst-Chip um)",
@@ -3584,6 +3588,7 @@
     "needsTarget": "gcsim braucht einen Gegner (eine Zeile mit target), um zu laufen: Füge es in eine Config ein, die einen hat.",
     "noRotation": "Keine Rotation geschrieben",
     "onDirectStats": "Nutzt hier direkte Werte: keine Ausrüstung zum Exportieren",
+    "noKqmBuilds": "Noch keine KQM-Builds, daher nutzt jedes Mitglied seinen eigenen Build. Starte zuerst KQM Theorycrafting, um dessen Builds zu exportieren.",
     "open": "gcsim öffnen",
     "res": "{{res}}% WDS",
     "resMixed": "gemischte WDS",
@@ -3593,7 +3598,10 @@
     "settings": "Gegner und Einstellungen",
     "startsEmpty": "beginnt leer",
     "swap": "Wechsel {{frames}} f",
-    "title": "Nach gcsim exportieren"
+    "title": "Nach gcsim exportieren",
+    "infoKqm": "Mit KQM enthält sie stattdessen die Builds, die Rotation und den Gegner von KQM.",
+    "source": "Was exportiert wird",
+    "rotationFromKqm": "Die von KQM: „Team optimieren“ hat keine"
   },
   "levels": {
     "imported": "Importiert",

@@ -27,6 +27,15 @@ export const burstModeOf = (
 ) => burstMode(memberWords(steps, characterKey))
 
 /**
+ * A rotation's shape: in how many visits its main DPS plays. The best of one shape is seldom a few
+ * changes from the best of another, so a search keeps the best few of each
+ */
+export const shapeOf = (
+  steps: readonly RotationWordStep[],
+  main: CharacterKey
+) => steps.filter((s) => s.characterKey === main && s.words.length).length
+
+/**
  * A rotation's plan: who plays in what order, and how often each uses its Burst. Rotations of one
  * plan differ in their attacks and actions only: a search keeps a few of each plan so it does not
  * climb from one plan alone.
@@ -66,6 +75,31 @@ export function plansFirst(
     const isNew = !plans.has(plan)
     plans.add(plan)
     return isNew
+  })
+  return [...first, ...others].slice(0, count)
+}
+
+/** This many of a shape go on before the best of all, unless they are this far behind */
+const OF_ONE_SHAPE = 3
+const SHAPES_BEHIND = 0.15
+
+/** `plansFirst`, with the best few of each shape before the rest */
+export function shapesFirst(
+  ranked: readonly RotationCandidate[],
+  count: number,
+  members: readonly RotationMember[],
+  main: CharacterKey
+): RotationCandidate[] {
+  const least = (ranked[0]?.estimate ?? 0) * (1 - SHAPES_BEHIND)
+  const taken = new Map<number, number>()
+  const others: RotationCandidate[] = []
+  const first = plansFirst(ranked, ranked.length, members).filter((own) => {
+    const shape = shapeOf(rotationWords(own.text, members), main)
+    const before = taken.get(shape) ?? 0
+    taken.set(shape, before + 1)
+    const goesFirst = before < OF_ONE_SHAPE && own.estimate > least
+    if (!goesFirst) others.push(own)
+    return goesFirst
   })
   return [...first, ...others].slice(0, count)
 }

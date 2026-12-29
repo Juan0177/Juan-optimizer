@@ -531,6 +531,7 @@
   "Waited {{0}} s for {{1}}'s {{2}} (no third dash in a row).": "Ожидание {{0}} с: {{1}}, {{2}} (третьего рывка подряд нет).",
   "Waited {{0}} s for {{1}}'s {{2}}.": "Ожидание {{0}} с: {{1}}, {{2}}.",
   "{{0}} used E again while {{1}} waited for Energy.": "{{0}}: ещё один E, пока {{1}} ждёт энергию.",
+  "{{0}} dashes to a Crystallize shard before leaving the field.": "{{0}}: рывок к осколку реакции Кристалл перед уходом с поля.",
   "{{0}}: high and low plunges and the collision hit are not modelled for this character; \"{{1}}\" played as the kit's usual plunge.": "{{0}}: высокий и низкий удары и удар при столкновении для этого персонажа не смоделированы; «{{1}}» сыграно как обычная для кита атака в падении.",
   "Traveler: story quest bonuses and all elemental resonances are assumed unlocked.": "Путешественник: бонусы за задания истории и все элементальные резонансы считаются открытыми.",
   "{{0}}: no kit model yet (their actions were skipped)": "{{0}}: модели кита пока нет (действия пропущены)",

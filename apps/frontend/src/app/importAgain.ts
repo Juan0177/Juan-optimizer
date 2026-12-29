@@ -53,8 +53,9 @@ export async function importAgain<T>(
       /imported module|module script failed/i.test(error?.message)
     )
   } catch (error) {
-    // (Safari doesn't say which file)
-    const failed = error as Error
+    const failed = error as Error & { script?: string }
+    // (Chrome may name one it needs, and Safari none)
+    failed.script = file
     if (file && /module script failed/i.test(failed?.message))
       failed.message += ` ${file}`
     throw failed

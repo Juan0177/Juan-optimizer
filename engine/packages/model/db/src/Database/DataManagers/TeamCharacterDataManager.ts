@@ -238,6 +238,7 @@ export class TeamCharacterDataManager extends DataManager<
       convertbuilds,
       convertTcBuilds,
       exportCustomMultiTarget,
+      buildInUse,
     } = settings
 
     const char = this.database.chars.get(teamChar.key)
@@ -306,6 +307,7 @@ export class TeamCharacterDataManager extends DataManager<
       })
     const equipped = convertEquipped ? equippedBuildToTCBuild() : undefined
     const exported = [
+      ...(buildInUse ? [{ tc: buildInUse, active: true }] : []),
       ...(equipped
         ? [{ tc: equipped, active: active?.buildType === 'equipped' }]
         : []),

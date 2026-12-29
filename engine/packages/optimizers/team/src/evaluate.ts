@@ -23,11 +23,26 @@ import { getMainStatValue } from '@genshin-optimizer/gi/util'
 import type { Data, OptNode } from '@genshin-optimizer/gi/wr'
 import type { TeamOptEvaluation } from './solveTypes'
 
+type ArtValues = Readonly<Record<string, number>>
+/** The stats read so far, by the level main stats count at (a stored artifact never changes) */
+const artValues = new Map<number, WeakMap<ICachedArtifact, ArtValues>>()
+
 /** An artifact's stats as the solver sees them (see `compactArtifacts`) */
 export function teamOptArtValues(
   art: ICachedArtifact,
   mainStatAssumptionLevel: number
-): Record<string, number> {
+): ArtValues {
+  let known = artValues.get(mainStatAssumptionLevel)
+  if (!known) artValues.set(mainStatAssumptionLevel, (known = new WeakMap()))
+  let values = known.get(art)
+  if (!values)
+    known.set(art, (values = readArtValues(art, mainStatAssumptionLevel)))
+  return values
+}
+function readArtValues(
+  art: ICachedArtifact,
+  mainStatAssumptionLevel: number
+): ArtValues {
   const values: Record<string, number> = {
     [art.setKey]: 1,
     [art.mainStatKey]: getMainStatValue(

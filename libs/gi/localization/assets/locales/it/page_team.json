@@ -82,6 +82,8 @@
     "addFirstChar": "Dal primo personaggio",
     "exportAllBuilds": "Includi tutte le build salvate",
     "exportAllBuildsOff": "Solo la build usata da ogni membro",
+    "exportKqmBuilds": "Solo le build KQM mostrate qui",
+    "exportKqmAllBuilds": "Le build KQM e tutte le build di questi personaggi",
     "exportAllBuildsOn": "Tutte le build di questi personaggi",
     "exportGcsim": "Config gcsim…",
     "alert": {
@@ -2575,6 +2577,7 @@
       "swap": "Cambio",
       "skillCasual": "Casual",
       "energySkill": "Di nuovo l'abilità, mentre il Tripudio aspetta l'energia",
+      "shardDash": "Scatto verso un frammento di Cristallizzazione",
       "framesShort": "f",
       "opener": "Solo prima rotazione (l'apertura)",
       "openerIn": "Contata",
@@ -3991,6 +3994,7 @@
         "notes": "Ignorato · si gioca il primo",
         "otherwise": "Lancia solo quando è pronto, altrimenti gioca l'alternativa dopo \"/\" (anche un Tripudio lì si lancia solo se pronto; il calcolatore RE lo conta di norma ogni 2ª rotazione)",
         "pickup": "Viaggiatore Hydro: lo scatto raccoglie 2 Gocce d'acqua sorgiva (fino a 4; un D semplice non ne raccoglie)",
+        "shard": "Raccoglie ora un frammento di Cristallizzazione (qualsiasi, o di quell’elemento), come pick_up_crystallize di gcsim. Con PU nella rotazione, i frammenti si raccolgono solo dove indicato. Senza, uno scatto ne raccoglie uno, e chi indossa Roccia arcaica scatta verso un frammento prima di lasciare il campo.",
         "plungeTeam": "{{names}}: picchiata alta o bassa (P da solo: altezza abituale); HP[collision] aggiunge il colpo da collisione durante la caduta (HP[collision=0.5] su metà)",
         "plunges": "Attacco in picchiata: P dall'altezza abituale, HP picchiata alta, LP bassa; [collision] aggiunge il colpo durante la caduta ([collision=0.5]: su metà). Altezza e colpo da collisione valgono per Xiao, Hu Tao, Diluc e Furina; gli altri giocano la loro picchiata abituale",
         "ready": "Lancia solo quando è pronto: saltato invece di aspettare, in TdR o (timeline dell'energia) senza energia (calcolatore RE: Q? vale di norma ogni 2ª rotazione; imposta la tua sul chip del Tripudio)",
@@ -4011,8 +4015,7 @@
         "entry": "Solo entrata in campo: l'effetto di entrata del membro (un nome da solo a metà rotazione fa lo stesso)",
         "plunge": "Attacco in picchiata alto o basso (P da sola: quello solito del personaggio). HP[collision] aggiunge il colpo di discesa; HP[collision=0.5] lo conta su metà delle picchiate",
         "walk": "Camminata di 1 frame · 11 frame (un'azione: l'abilità successiva di Tartaglia è quella in camminata)",
-        "weakspot": "Lyney: colpo dell'attacco caricato sul punto debole",
-        "pickupShard": "Raccogli ora una scheggia di Cristallizza (qualsiasi, o di quell'elemento), come pick_up_crystallize di gcsim. Senza PU le schegge vengono raccolte come farebbe un giocatore; con un PU nella rotazione, solo dove indicato."
+        "weakspot": "Lyney: colpo dell'attacco caricato sul punto debole"
       },
       "syntaxTitle": "Come si scrive",
       "addOpener": "Aggiungi un'apertura solo per la prima rotazione",
@@ -4421,6 +4424,7 @@
     "needsTarget": "gcsim ha bisogno di un nemico (una riga target) per funzionare: incolla in una config che ne ha uno.",
     "noRotation": "Nessuna rotazione scritta",
     "onDirectStats": "Qui usa Stat dirette: nessun equipaggiamento da esportare",
+    "noKqmBuilds": "Ancora nessuna build KQM: ogni membro ha quindi la build che usa. Avvia prima Theorycraft KQM per esportare le sue build.",
     "open": "Apri gcsim",
     "res": "{{res}}% di RES",
     "resMixed": "RES miste",
@@ -4432,7 +4436,10 @@
     "swap": "cambio {{frames}} f",
     "title": "Esporta in gcsim",
     "noGear": "solo i totali, niente equipaggiamento da esportare",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "infoKqm": "Scegliendo KQM, contiene invece le build, la rotazione e il nemico di KQM.",
+    "source": "Cosa esportare",
+    "rotationFromKqm": "Quella di KQM: Ottimizza squadra non ne ha"
   },
   "levels": {
     "imported": "Importata",

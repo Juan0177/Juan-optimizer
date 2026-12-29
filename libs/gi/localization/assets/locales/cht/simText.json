@@ -531,6 +531,7 @@
   "Waited {{0}} s for {{1}}'s {{2}} (no third dash in a row).": "等待了 {{0}} 秒以執行{{1}}的 {{2}}（不能連續衝刺三次）。",
   "Waited {{0}} s for {{1}}'s {{2}}.": "等待了 {{0}} 秒以執行{{1}}的 {{2}}。",
   "{{0}} used E again while {{1}} waited for Energy.": "{{1}}等待元素能量期間，{{0}}再次施放了 E。",
+  "{{0}} dashes to a Crystallize shard before leaving the field.": "{{0}}離場前會衝刺拾取一枚結晶晶片。",
   "{{0}}: high and low plunges and the collision hit are not modelled for this character; \"{{1}}\" played as the kit's usual plunge.": "{{0}}：此角色未模擬高空、低空下落攻擊的差別與下墜期間的碰撞命中；「{{1}}」以該角色一般的下落攻擊執行。",
   "Traveler: story quest bonuses and all elemental resonances are assumed unlocked.": "旅行者：假設已解鎖劇情任務加成與所有元素共鳴。",
   "{{0}}: no kit model yet (their actions were skipped)": "{{0}}：尚無技能模擬（其動作已略過）",

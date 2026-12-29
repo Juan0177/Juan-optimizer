@@ -507,8 +507,17 @@ export function gearState({
     pickable: number
     expiry: number
   }[] = []
-  const petraProc = (ctx: SimContext, holder: CharacterKey, element: string) =>
-    ctx.buff(holder, ['ArchaicPetra', 'element'], element, 0, 600)
+  /** The frame each wearer's latest Archaic Petra window ends at */
+  const petraUntil = new Map<CharacterKey, number>()
+  const petraProc = (
+    ctx: SimContext,
+    holder: CharacterKey,
+    element: string,
+    delay = 0
+  ) => {
+    petraUntil.set(holder, ctx.now + delay + 600)
+    ctx.buff(holder, ['ArchaicPetra', 'element'], element, delay, 600)
+  }
   const collect = (
     ctx: SimContext,
     who: CharacterKey,
@@ -529,19 +538,20 @@ export function gearState({
       (x) =>
         x.pickable <= t && t < x.expiry && (!element || x.element === element)
     )
-    if (i < 0) return
+    if (i < 0) return false
     const [shard] = shards.splice(i, 1)
     collect(ctx, who, shard)
+    return true
   }
-  const pickUp = (ctx: SimContext) => {
-    if (!petra.includes(live.active)) return
+  const pickUp = (ctx: SimContext, who: CharacterKey) => {
+    if (live.active !== who) return
     const t = ctx.now
     const shard = shards.find((x) => x.pickable <= t && t < x.expiry)
     if (!shard) return
-    if (wears(live.active, 'ArchaicPetra')) takeOne(ctx, live.active)
+    if (wears(who, 'ArchaicPetra')) takeOne(ctx, who)
     // (a KQM candidate's own window only: the shard, its shield and Navia's take of it stay as
     // they are without the set)
-    else petraProc(ctx, live.active, shard.element)
+    else petraProc(ctx, who, shard.element)
   }
 
   // Epochal Advent: a Starspark (2 at most) when the wearer uses a Skill or Burst or performs a
@@ -653,6 +663,7 @@ export function gearState({
     petra,
     shards,
     petraProc,
+    petraUntil,
     collect,
     takeOne,
     pickUp,

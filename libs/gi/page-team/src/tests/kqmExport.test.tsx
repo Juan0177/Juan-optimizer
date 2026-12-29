@@ -1,0 +1,283 @@
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { BuildTc } from '@genshin-optimizer/gi/db'
+import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { TeamActions } from '../TeamActions'
+import { showKqmBuilds } from '../TeamOptimize/kqmShownBuilds'
+import { click, control, text } from './onPage'
+import { InApp, standInForBrowser } from './openTeam'
+import { testTeam } from './testTeam'
+
+const raiden = (weapon: KqmBuild['weapon']['key']): KqmBuild => ({
+  weapon: { key: weapon, refinement: 1 },
+  sets: { EmblemOfSeveredFate: 4 },
+  mains: { sands: 'enerRech_', goblet: 'electro_dmg_', circlet: 'critRate_' },
+  rolls: { critRate_: 6, critDMG_: 10, enerRech_: 3, atk_: 1 },
+})
+const bennett: KqmBuild = {
+  weapon: { key: 'TheAlleyFlash', refinement: 5 },
+  sets: { NoblesseOblige: 4 },
+  mains: { sands: 'enerRech_', goblet: 'pyro_dmg_', circlet: 'critRate_' },
+  rolls: { critRate_: 10, enerRech_: 10 },
+}
+const resultOf = (builds: Partial<Record<CharacterKey, KqmBuild>>) => ({
+  builds,
+  constellations: { RaidenShogun: 2, Bennett: 6 },
+  after: { total: 1, members: {} },
+})
+
+/** A team with a rotation in both tabs, each with its enemy, and a KQM run saved for it */
+function team({
+  run = true,
+  rotations = {
+    inventory: { Text: 'Bennett Q E -> Raiden Q' },
+    kqm: { Text: 'Bennett E -> Raiden E Q 2N5' },
+  } as Record<string, { Text: string }>,
+} = {}) {
+  const made = testTeam(
+    [
+      { key: 'RaidenShogun', weapon: 'Deathmatch', set: 'GladiatorsFinale' },
+      { key: 'Bennett', weapon: 'FavoniusSword' },
+    ],
+    {
+      name: 'Raiden team',
+      enemyOverride: { enemyLevel: 95 } as never,
+      teamOpt: {
+        ...initTeamOpt(),
+        kqm: { talents: 9, enemy: { enemyOverride: { enemyLevel: 103 } } },
+      } as never,
+      rotationDocuments: rotations as never,
+    }
+  )
+  const { database, teamId } = made
+  const teamOpt = database.teams.get(teamId)!.teamOpt!
+  if (run)
+    database.teamKqmResults.setRun(teamId, {
+      savedAt: 1,
+      members: ['RaidenShogun', 'Bennett'],
+      run: {
+        type: 'done',
+        seconds: 1,
+        teamOpt,
+        result: resultOf({
+          RaidenShogun: raiden('EngulfingLightning'),
+          Bennett: bennett,
+        }),
+      } as never,
+    })
+  return made
+}
+
+/** Raiden's turn in the KQM tab's rotation alone */
+const KQM_TURN = 'raidenshogun skill, burst, attack:5, attack:5'
+
+let copied = ''
+beforeAll(() => {
+  standInForBrowser()
+  vi.stubGlobal('navigator', {
+    ...navigator,
+    clipboard: {
+      writeText: async (written: string) => {
+        copied = written
+      },
+    },
+  })
+})
+afterEach(() => {
+  cleanup()
+  copied = ''
+})
+
+const open = ({ database, teamId }: ReturnType<typeof team>, kqm: boolean) => {
+  render(
+    <InApp database={database}>
+      <MemoryRouter>
+        <TeamActions teamId={teamId} kqm={kqm} />
+      </MemoryRouter>
+    </InApp>
+  )
+  click(/Export/)
+}
+/** The exported team in another database: each member's build in use */
+function imported() {
+  const database = new ArtCharDatabase(1, new SandboxStorage({}))
+  const id = database.teams.import(JSON.parse(copied))
+  return database.teams
+    .get(id)!
+    .loadoutData.flatMap((datum) =>
+      datum
+        ? [
+            datum.buildType === 'tc'
+              ? database.buildTcs.get(datum.buildTcId)!
+              : undefined,
+          ]
+        : []
+    )
+}
+const gear = (build?: BuildTc) =>
+  build && [build.weapon.key, Object.keys(build.artifact.sets)]
+
+describe('Export team on the KQM tab', () => {
+  it('gives each member its KQM build, at the levels KQM counts', () => {
+    open(team(), true)
+    expect(text()).toContain('Only the KQM builds shown here')
+    click('Copy to clipboard')
+    const [first, second] = imported()
+    expect(gear(first)).toEqual(['EngulfingLightning', ['EmblemOfSeveredFate']])
+    expect(gear(second)).toEqual(['TheAlleyFlash', ['NoblesseOblige']])
+    expect(first).toMatchObject({
+      name: 'KQM · Raiden team',
+      character: {
+        level: 90,
+        constellation: 2,
+        talent: { auto: 9, skill: 9, burst: 9 },
+      },
+    })
+    expect(second?.weapon.refinement).toBe(5)
+  })
+
+  it('gives the equipment picked in its results, while they show it', () => {
+    const made = team()
+    const { database, teamId } = made
+    const end = showKqmBuilds(database, teamId, {
+      result: resultOf({
+        RaidenShogun: raiden('TheCatch'),
+        Bennett: bennett,
+      }) as never,
+      kqm: undefined,
+    })
+    open(made, true)
+    click('Copy to clipboard')
+    expect(gear(imported()[0])?.[0]).toBe('TheCatch')
+    end()
+    click(/Export/)
+    click('Copy to clipboard')
+    expect(gear(imported()[0])?.[0]).toBe('EngulfingLightning')
+  })
+
+  it('takes every saved build too, a KQM build saved before only once', () => {
+    const made = team()
+    const { database, teamId } = made
+    open(made, true)
+    click('Copy to clipboard')
+    const saved = JSON.parse(copied).loadoutData[0].buildTcs[0]
+    database.buildTcs.new({ ...saved, name: 'KQM', srcTeamId: teamId })
+    database.buildTcs.new({
+      ...saved,
+      name: 'KQM on another weapon',
+      weapon: { ...saved.weapon, key: 'TheCatch' },
+    })
+    click(/Export/)
+    fireEvent.click(screen.getByRole('menuitemcheckbox'))
+    expect(text()).toContain('The KQM builds, and all builds')
+    click('Copy to clipboard')
+    const { buildTcs, activeBuildTc } = JSON.parse(copied).loadoutData[0]
+    expect(buildTcs.map((b: BuildTc) => b.name)).toEqual([
+      'KQM · Raiden team',
+      'Equipped(Converted)',
+      'KQM on another weapon',
+    ])
+    expect(activeBuildTc).toBe(0)
+  })
+
+  it('leaves the other tabs, and a team KQM has not run for, on their own builds', () => {
+    for (const [made, kqm] of [
+      [team(), false],
+      [team({ run: false }), true],
+    ] as const) {
+      open(made, kqm)
+      expect(text()).toContain('Only the build each member uses')
+      click('Copy to clipboard')
+      expect(gear(imported()[0])).toEqual(['Deathmatch', ['GladiatorsFinale']])
+      cleanup()
+    }
+  })
+})
+
+describe('gcsim config of a team', () => {
+  const config = () =>
+    text(document.querySelector('pre[aria-label="gcsim config"]')!)
+  const openGcsim = (made: ReturnType<typeof team>, kqm: boolean) => {
+    open(made, kqm)
+    click(/gcsim config/)
+  }
+
+  it('has the KQM builds and the KQM rotation on the KQM tab', () => {
+    openGcsim(team(), true)
+    expect(config()).toContain('add weapon="engulfinglightning" refine=1')
+    expect(config()).toContain(
+      'raidenshogun char lvl=90/90 cons=2 talent=9,9,9'
+    )
+    expect(config()).toContain('add set="emblemofseveredfate" count=4')
+    expect(config()).toContain('add weapon="thealleyflash" refine=5')
+    expect(config()).toContain(KQM_TURN)
+    expect(text()).not.toContain('No KQM builds yet')
+  })
+
+  it('has the builds in use on the other tabs, and all of KQM’s once chosen', () => {
+    openGcsim(team(), false)
+    expect(config()).toContain('add weapon="deathmatch"')
+    expect(config()).toContain('lvl=95')
+    expect(config()).not.toContain('attack:5')
+    click('KQM')
+    expect(config()).toContain('add weapon="engulfinglightning"')
+    expect(config()).toContain('add weapon="thealleyflash"')
+    expect(config()).toContain('lvl=103')
+    expect(config()).toContain(KQM_TURN)
+    expect(screen.queryAllByRole('combobox')).toHaveLength(0)
+    expect(text()).toContain('Engulfing Lightning R1')
+    click('Team optimize')
+    expect(config()).toContain('add weapon="deathmatch"')
+    expect(config()).toContain('add weapon="favoniussword"')
+    expect(config()).toContain('lvl=95')
+    expect(screen.getAllByRole('combobox')).toHaveLength(2)
+  })
+
+  it('goes to Team optimize from the KQM tab', () => {
+    openGcsim(team(), true)
+    click('Team optimize')
+    expect(config()).toContain('add weapon="deathmatch"')
+    expect(config()).toContain('lvl=95')
+    expect(config()).not.toContain('attack:5')
+  })
+
+  it('says when Team optimize has no rotation and KQM’s is taken', () => {
+    openGcsim(
+      team({ rotations: { kqm: { Text: 'Bennett E -> Raiden E Q 2N5' } } }),
+      false
+    )
+    expect(text()).toContain('KQM’s: Team optimize has none written')
+    expect(config()).toContain(KQM_TURN)
+    expect(config()).toContain('add weapon="deathmatch"')
+    expect(config()).toContain('lvl=95')
+    click('KQM')
+    expect(text()).not.toContain('Team optimize has none written')
+    expect(config()).toContain(KQM_TURN)
+  })
+
+  it('has nothing to choose for a team KQM was never used for', () => {
+    openGcsim(
+      team({
+        run: false,
+        rotations: { inventory: { Text: 'Bennett Q E -> Raiden Q' } },
+      }),
+      false
+    )
+    expect(config()).toContain('add weapon="deathmatch"')
+    expect(screen.queryByRole('radiogroup')).toBeNull()
+  })
+
+  it('says so on the KQM tab when KQM has not run', () => {
+    openGcsim(team({ run: false }), true)
+    expect(text()).toContain('No KQM builds yet')
+    expect(config()).toContain('add weapon="deathmatch"')
+    expect(config()).toContain(KQM_TURN)
+    expect(control('KQM')).toBeDefined()
+    click('Team optimize')
+    expect(text()).not.toContain('No KQM builds yet')
+  })
+})

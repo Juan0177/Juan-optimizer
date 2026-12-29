@@ -19,7 +19,11 @@ import { nodesEvaluator, teamOptArtValues } from './evaluate'
 import { yieldBetweenSteps } from './pageTurns'
 import type { OnTurn } from './runProgress'
 import type { OptimizeTeamRequest } from './solve'
-import type { TeamOptEvaluation, TeamOptShortfall } from './solveTypes'
+import type {
+  TeamOptEvaluation,
+  TeamOptSearchEffort,
+  TeamOptShortfall,
+} from './solveTypes'
 import { TeamOptCancelled } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
@@ -249,7 +253,7 @@ export function createTeamSteps(
     takeable: readonly TeamOptMember[],
     unmetBefore: ReadonlySet<CharacterKey>,
     report: (member: TeamOptMember) => void | Promise<void>,
-    background = false
+    effort: TeamOptSearchEffort = { background: false }
   ) => {
     for (const [j, member] of group.entries()) {
       const { characterKey } = member
@@ -287,7 +291,7 @@ export function createTeamSteps(
       )
       const input = {
         characterKey,
-        background,
+        ...effort,
         arts: teamOptPool(
           allArts,
           member,

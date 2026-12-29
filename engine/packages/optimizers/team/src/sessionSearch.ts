@@ -5,22 +5,24 @@ import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { yieldTask } from '@genshin-optimizer/gi/solver'
 import { constant, dynRead, greaterEq, sum } from '@genshin-optimizer/gi/wr'
-import { teamOptArtValues } from './evaluate'
 import { fastSearch } from './fastSearch'
 import { nextBuilds, wearsSetsOf } from './nextBuilds'
 import { likelyPool } from './prefilter'
-import type { SearchProblem } from './searchProblem'
+import { createMemberFormulas } from './searchFormulas'
+import type { SearchedBuilds } from './searchProblem'
 import { answerOf } from './searchProblem'
 import type { SessionRequest } from './session'
 import {
   fourPieceSet,
-  meetsSetRules,
+  rulesOfPieces,
   wearablePairs,
   wearableSets,
 } from './setRules'
+import { searchedBuildsOf, searchProblemOf } from './solvePrepare'
 import type {
   TeamOptOption,
   TeamOptPick,
+  TeamOptSearchEffort,
   TeamOptSession,
   TeamOptSetChoice,
   TeamOptSetPair,
@@ -28,6 +30,7 @@ import type {
   TeamOptSolveInput,
 } from './solveTypes'
 import { TeamOptCancelled, teamOptSetKey } from './solveTypes'
+import { teamStats } from './teamFormulas'
 import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
 import { bySlot, copyState, teamOptPool } from './teamState'
@@ -38,8 +41,9 @@ const MIXED_SET_RANKS = 3
 /** The most builds ranked in the sets a member has: its own and the next ones */
 const SAME_SET_RANKS = 6
 
-/** The most teams with a pick kept: the ranked weapons of a team, and a few picks of each */
-const PICKED_KEPT = 64
+/** The most teams with a pick kept: the ranked weapons of a team, and the picks its ranking plays */
+const PICKED_KEPT = 256
+const BACKGROUND: TeamOptSearchEffort = { background: true }
 
 /** A set ranker for the searches that need the exact solver: made once one does */
 type RankerSource = () => Promise<TeamOptSetRanker | undefined> | undefined
@@ -65,6 +69,8 @@ export function createSessionSearch(
     artsIn,
     assign,
     evaluateIn,
+    fixedArtsIn,
+    formulasIn,
     mainStatAssumptionLevel,
     members,
     optConfigs,
@@ -109,7 +115,7 @@ export function createSessionSearch(
     ck: CharacterKey,
     pick: TeamOptPick,
     cancelled: () => boolean,
-    background = false
+    effort: TeamOptSearchEffort = { background: false }
   ) => {
     const was = needsIn(before)
     const now = needsIn(team)
@@ -132,12 +138,12 @@ export function createSessionSearch(
           await breathe()
           if (cancelled()) throw new TeamOptCancelled()
         },
-        background
+        effort
       )
       if (!settled || !member || cancelled()) return team
       const weapon = database.weapons.get(settled.weaponIds[ck] ?? '')
       const again =
-        weapon && (await search(settled, member, weapon, pick, background))
+        weapon && (await search(settled, member, weapon, pick, effort))
       if (again?.found) assign(settled, member, again.found.artifactIds)
       else if (pick.setPair) return team
       return settled
@@ -211,7 +217,7 @@ export function createSessionSearch(
     s: TeamState,
     member: TeamOptMember,
     weapon: ICachedWeapon,
-    background: boolean
+    effort: TeamOptSearchEffort
   ) => {
     const ck = member.characterKey
     const optConfig = optConfigs[ck]
@@ -220,7 +226,7 @@ export function createSessionSearch(
     const pool = poolIn(s, member)
     const input: TeamOptSolveInput = {
       characterKey: ck,
-      background,
+      ...effort,
       arts: pool,
       objective: problem.objective,
       constraints: problem.constraints,
@@ -229,17 +235,46 @@ export function createSessionSearch(
     }
     return { problem, input }
   }
-  const fastProblem = (
-    input: TeamOptSolveInput,
-    wears?: (build: WornSets) => boolean
-  ): SearchProblem => ({
-    arts: input.arts,
-    objective: input.objective,
-    constraints: input.constraints,
-    values: (art) => teamOptArtValues(art, mainStatAssumptionLevel),
-    allowed: (build) =>
-      (!wears || wears(build)) && meetsSetRules(build, input.exclusion),
+  /** `problem` for the builds that `wears` takes */
+  const wearing = <T extends Pick<SearchedBuilds, 'rules'>>(
+    problem: T,
+    wears: (build: WornSets) => boolean
+  ): T => ({
+    ...problem,
+    rules: (setKeys: readonly string[]) => {
+      const isWorn = rulesOfPieces(wears)(setKeys)
+      const keeps = problem.rules?.(setKeys)
+      return (sets: ArrayLike<number>) =>
+        isWorn(sets) && (!keeps || keeps(sets))
+    },
   })
+  const formulasFor = createMemberFormulas()
+  /** A better build with the set bonuses a member has in `s`, the best one (none: it has it) */
+  const betterAround = async (s: TeamState, member: TeamOptMember) => {
+    const ck = member.characterKey
+    const optConfig = optConfigs[ck]
+    const whole = formulasIn(weaponsIn(s))?.whole()
+    if (!whole || !optConfig) return undefined
+    const around: ICachedArtifact[] = artsIn(s, ck)
+    const others = teamStats(fixedArtsIn(s, ck), mainStatAssumptionLevel)
+    const problem = {
+      ...searchedBuildsOf({
+        arts: poolIn(s, member),
+        exclusion: optConfig.artSetExclusion,
+        mainStatAssumptionLevel,
+      }),
+      formulas: formulasFor(whole, ck, others),
+      around,
+    }
+    const best = await fastSearch(
+      wearing(problem, wearsSetsOf(around)),
+      undefined,
+      true
+    )
+    return best?.arts.some((art) => !around.includes(art))
+      ? answerOf(best)
+      : undefined
+  }
   /**
    * The best build of each of the best `count` choices of sets (`choiceOf` a build, if it is one),
    * over every piece, in one search
@@ -249,7 +284,10 @@ export function createSessionSearch(
     choiceOf: (build: WornSets) => T | undefined,
     count: number
   ) => {
-    const problem = fastProblem(input, (build) => choiceOf(build) !== undefined)
+    const problem = wearing(
+      searchProblemOf(input),
+      (build) => choiceOf(build) !== undefined
+    )
     // (of a single one, the others would be builds seen on the way)
     const best = count
       ? await fastSearch(problem, undefined, true, Math.max(count, 2))
@@ -263,7 +301,7 @@ export function createSessionSearch(
   const shortlist = (key: string, input: TeamOptSolveInput) => {
     let keeping = kept.get(key)
     if (!keeping) {
-      keeping = likelyPool(fastProblem(input))
+      keeping = likelyPool(searchProblemOf(input))
       kept.set(key, keeping)
       if (kept.size > 32) kept.delete(kept.keys().next().value!)
       keeping.catch(() => {
@@ -282,10 +320,10 @@ export function createSessionSearch(
     member: TeamOptMember,
     weapon: ICachedWeapon,
     { set, setPair }: TeamOptSetChoice,
-    background = false,
+    effort: TeamOptSearchEffort = { background: false },
     rankerOf?: RankerSource
   ) => {
-    const base = searchInput(s, member, weapon, background)
+    const base = searchInput(s, member, weapon, effort)
     if (!base) return undefined
     const { problem, input } = base
     if (!set && !setPair) return { problem, found: await solve(input) }
@@ -302,11 +340,7 @@ export function createSessionSearch(
     )
       return { problem, found: undefined }
     const near = await fastSearch(
-      fastProblem(input, (build) =>
-        required.every(
-          (key) => build.filter((art) => art.setKey === key).length >= min
-        )
-      ),
+      { ...searchProblemOf(input), sets: required },
       undefined,
       true
     )
@@ -434,7 +468,7 @@ export function createSessionSearch(
     cancelled: () => boolean,
     rankerOf: RankerSource
   ): Promise<TeamOptOption[]> => {
-    const base = searchInput(s, member, weapon, true)
+    const base = searchInput(s, member, weapon, BACKGROUND)
     if (!base || base.input.exclusion.twoTwo?.length || cancelled()) return []
     const { input, problem } = base
     const pairs = new Map(
@@ -478,7 +512,7 @@ export function createSessionSearch(
       if (!pair || cancelled()) break
       add(
         pair,
-        await search(s, member, weapon, { setPair: pair }, true, rankerOf)
+        await search(s, member, weapon, { setPair: pair }, BACKGROUND, rankerOf)
       )
       known.push(pair)
     }
@@ -492,11 +526,11 @@ export function createSessionSearch(
     unmetNow: ReadonlySet<string>,
     cancelled: () => boolean
   ): Promise<TeamOptOption[]> => {
-    const base = searchInput(s, member, weapon, true)
+    const base = searchInput(s, member, weapon, BACKGROUND)
     if (!base) return []
     const own = artsIn(s, member.characterKey)
     const builds = await nextBuilds(
-      fastProblem(base.input, wearsSetsOf(own)),
+      wearing(searchProblemOf(base.input), wearsSetsOf(own)),
       own,
       SAME_SET_RANKS,
       cancelled
@@ -536,7 +570,7 @@ export function createSessionSearch(
       needsSettle: boolean
     ): Promise<TeamOptOption | undefined> => {
       if (cancelled()) return undefined
-      const searched = await search(s, member, w, pick, true)
+      const searched = await search(s, member, w, pick, BACKGROUND)
       const option = optionOf(unmetNow, w, searched)
       if (!option) return undefined
       const own = { ...pick, weaponId: w.id }
@@ -547,7 +581,7 @@ export function createSessionSearch(
         team.builds[ck] = bySlot(database, searched.found.artifactIds)
         team.weaponIds[ck] = w.id
         const settled = needsSettle
-          ? await settle(team, s, ck, own, cancelled, true)
+          ? await settle(team, s, ck, own, cancelled, BACKGROUND)
           : team
         if (!cancelled() && !pick.setPair)
           keepPicked(pickKeyOf(s, ck, own), settled)
@@ -576,7 +610,7 @@ export function createSessionSearch(
     if (scope === 'weapons')
       return { best, weapons: weapons.sort(byValue), sets: [] }
     const sets: TeamOptOption[] = []
-    const base = searchInput(s, member, weapon, true)
+    const base = searchInput(s, member, weapon, BACKGROUND)
     let making: ReturnType<RankerSource>
     const rankerOf = () => {
       making ??= base && solveRaw.createSetRanker?.(base.input)
@@ -597,7 +631,7 @@ export function createSessionSearch(
         const searched =
           base && found
             ? { problem: base.problem, found }
-            : await search(s, member, weapon, choice, true, rankerOf)
+            : await search(s, member, weapon, choice, BACKGROUND, rankerOf)
         // Keep an eligible set visible even if its builds miss a requirement.
         const option = optionOf(unmetNow, weapon, searched, choice)
         if (option) sets.push(option)
@@ -628,6 +662,7 @@ export function createSessionSearch(
 
   return {
     best,
+    betterAround,
     breathe,
     keyOf,
     keepPicked,

@@ -6,11 +6,15 @@ import {
   tabEnemyFreezeImmune,
   tabStartsWithoutEnergy,
 } from '@genshin-optimizer/engine/team'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { weaponAsset } from '@genshin-optimizer/gi/assets'
+import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
+import type { BuildTc } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { useSimText } from '@genshin-optimizer/gi/i18n'
+import { weaponHasRefinement } from '@genshin-optimizer/gi/stats'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
+import { WeaponName } from '@genshin-optimizer/gi/ui'
 import { useCounted } from '@genshin-optimizer/gi/usage'
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
@@ -36,6 +40,8 @@ import {
   buildKindLabel,
   memberBuildOptions,
 } from '../BuildSwitcher'
+import { BuildSets } from '../SetLine'
+import { kqmTcBuilds } from '../TeamOptimize/kqmShownBuilds'
 import { MemberAvatar } from '../TeamOptimize/MemberAvatar'
 import { DialogHead } from '../TeamOptimize/OptionTile'
 import { laneColor } from '../TeamOptimize/RotationTimeline'
@@ -45,12 +51,14 @@ import {
   hairline,
   memberName,
   numSx,
+  Segmented,
   tokens,
   type,
 } from '../TeamOptimize/ui'
 import { GcsimMark } from '../TeamOptimize/WriterToolbar'
 import {
   firstExportOption,
+  gcsimBuildFromTc,
   gcsimBuildOf,
   gcsimSettingsText,
   gcsimTeamText,
@@ -61,20 +69,23 @@ let lastWithSettings = true
 let lastWithRotation = true
 
 /**
- * The team's members (or `teamCharIds` alone) as a gcsim config: each on the build it uses, or
- * another of its builds picked here; the tab's enemy and settings, which gcsim needs to run; and
- * its rotation as gcsim's actions (the one saved for Team optimize, else KQM's)
+ * The team's members (or `teamCharIds` alone) as a gcsim config, from Team optimize or from KQM
+ * (`fromKqm`: KQM's to start with). Team optimize: each on the build it uses, or another of its
+ * builds picked here. KQM: each on its KQM build. With that tab's enemy and settings, which gcsim
+ * needs to run, and its rotation as gcsim's actions (Team optimize without one: KQM's).
  */
 export function GcsimDialog({
   open,
   onClose,
   teamId,
   teamCharIds,
+  fromKqm,
 }: {
   open: boolean
   onClose: () => void
   teamId: string
   teamCharIds?: string[]
+  fromKqm?: boolean
 }) {
   const { t } = useTranslation('page_team')
   if (!open) return null
@@ -90,6 +101,7 @@ export function GcsimDialog({
         onClose={onClose}
         teamId={teamId}
         teamCharIds={teamCharIds}
+        fromKqm={fromKqm}
       />
     </ModalWrapper>
   )
@@ -99,10 +111,12 @@ function GcsimContent({
   onClose,
   teamId,
   teamCharIds,
+  fromKqm = false,
 }: {
   onClose: () => void
   teamId: string
   teamCharIds?: string[]
+  fromKqm?: boolean
 }) {
   const { t, i18n } = useTranslation(['page_team', 'page_character'])
   useCounted('export-gcsim')
@@ -125,6 +139,12 @@ function GcsimContent({
       }),
     [database, teamId, team, only, builds, buildTcs]
   )
+  const kqmBuilds = useMemo(
+    () => (single ? {} : kqmTcBuilds(database, teamId, '')),
+    [single, database, teamId]
+  )
+  const [source, setSource] = useState<'team' | 'kqm'>(fromKqm ? 'kqm' : 'team')
+  const kqm = source === 'kqm'
   const [picked, setPicked] = useState<Record<string, string>>({})
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -137,25 +157,27 @@ function GcsimContent({
 
   const chosen = members.map(({ datum, options }) => {
     const all = [options.equipped, ...options.saved, ...options.tc]
-    const option =
-      all.find((o) => o.key === picked[datum.teamCharId]) ??
-      firstExportOption(all)
     return {
       datum,
       characterKey: options.characterKey,
       options: all,
-      option,
+      option:
+        all.find((o) => o.key === picked[datum.teamCharId]) ??
+        firstExportOption(all),
+      kqmBuild: kqm ? kqmBuilds[options.characterKey] : undefined,
       onDirectStats: activeOption(options).kind === 'directStats',
     }
   })
-  const written = useMemo(() => {
-    if (single) return undefined
-    const saved = teamRunRotation(database, gender, i18n, teamId)
-    if (saved) return saved
-    const kqm = kqmRunRotation(database, gender, i18n, teamId)
-    return kqm.text.trim() ? { ...kqm, kqm: true } : undefined
+  const rotations = useMemo(() => {
+    if (single) return {}
+    const ofKqm = kqmRunRotation(database, gender, i18n, teamId)
+    return {
+      team: teamRunRotation(database, gender, i18n, teamId),
+      kqm: ofKqm.text.trim() ? ofKqm : undefined,
+    }
   }, [single, database, gender, i18n, teamId])
-  const kqm = !!(written && 'kqm' in written && written.kqm)
+  const written = kqm ? rotations.kqm : (rotations.team ?? rotations.kqm)
+  const hasKqm = !!rotations.kqm || !!Object.keys(kqmBuilds).length
   const actions = useMemo(
     () =>
       written?.text.trim()
@@ -168,7 +190,7 @@ function GcsimContent({
         : undefined,
     [written, gender]
   )
-  // (the enemy and how the fight starts: the tab's)
+  // (the enemy and how the fight starts: that tab's)
   const enemy = tabEnemy(database, teamId, kqm)
   const enemyStats = enemy?.enemyOverride
   const freezeImmune = tabEnemyFreezeImmune(database, teamId, kqm)
@@ -182,8 +204,12 @@ function GcsimContent({
     swapFrames,
   })
   const buildsText = gcsimTeamText(
-    chosen.flatMap(({ datum, option }) => {
-      const build = gcsimBuildOf(database, { ...datum, ...option.datum })
+    chosen.flatMap(({ datum, characterKey, option, kqmBuild }) => {
+      const character = database.chars.get(characterKey)
+      const build =
+        kqmBuild && character
+          ? gcsimBuildFromTc(character, kqmBuild)
+          : gcsimBuildOf(database, { ...datum, ...option.datum })
       return build ? [build] : []
     }),
     withSettings ? { startHp, noEnergy, gender } : { gender }
@@ -222,6 +248,7 @@ function GcsimContent({
   ]
     .filter(Boolean)
     .join(' · ')
+  const choice = !single && (hasKqm || fromKqm)
   // (members a sim doesn't have yet: it stops at their first line)
   const nameOf = (key: CharacterKey) => memberName(t, key, gender)
   const kqmsimOnly = chosen
@@ -244,10 +271,19 @@ function GcsimContent({
             {t('gcsim.title', 'Export to gcsim')}
           </>
         }
-        info={t(
-          'gcsim.info',
-          'A gcsim config of this team, ready to paste into gcsim and run. Each member is on the build it uses here (pick another to export that one); the enemy is the tab’s, the swap time is your ping’s, and energy drops are KQM’s standard.'
-        )}
+        info={[
+          t(
+            'gcsim.info',
+            'A gcsim config of this team, ready to paste into gcsim and run. Each member is on the build it uses here (pick another to export that one); the enemy is the tab’s, the swap time is your ping’s, and energy drops are KQM’s standard.'
+          ),
+          choice &&
+            t(
+              'gcsim.infoKqm',
+              'With KQM chosen, it has the KQM builds, rotation and enemy instead.'
+            ),
+        ]
+          .filter(Boolean)
+          .join(' ')}
         onClose={onClose}
       />
       <Box
@@ -255,7 +291,7 @@ function GcsimContent({
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: '272px minmax(0, 1fr)' },
           gridTemplateRows: { md: 'minmax(0, 1fr)' },
-          height: { md: 'min(620px, calc(100dvh - 140px))' },
+          height: { md: 'min(660px, calc(100dvh - 140px))' },
           maxHeight: { xs: 'calc(100dvh - 90px)', md: 'none' },
           overflowY: { xs: 'auto', md: 'hidden' },
         }}
@@ -272,6 +308,19 @@ function GcsimContent({
             minWidth: 0,
           }}
         >
+          {choice && (
+            <Segmented
+              size="small"
+              fullWidth
+              aria-label={t('gcsim.source', 'What to export')}
+              value={source}
+              onChange={setSource}
+              options={[
+                { value: 'team', label: t('teamOpt.tab', 'Team optimize') },
+                { value: 'kqm', label: buildKindLabel(t, 'kqm') },
+              ]}
+            />
+          )}
           {(!!kqmsimOnly.length || !!inNeither.length) && (
             <Box
               sx={{
@@ -307,32 +356,48 @@ function GcsimContent({
             <Typography sx={type.label}>
               {single ? t('gcsim.build', 'Build') : t('gcsim.builds', 'Builds')}
             </Typography>
-            {chosen.map(
-              ({ datum, characterKey, options, option, onDirectStats }) => (
-                <MemberBuild
-                  key={datum.teamCharId}
-                  characterKey={characterKey}
-                  name={nameOf(characterKey)}
-                  value={option.key}
-                  note={
-                    onDirectStats
-                      ? t(
-                          'gcsim.onDirectStats',
-                          'Uses Direct stats here: no gear to export'
-                        )
-                      : undefined
-                  }
-                  options={options.map((o) => ({
-                    key: o.key,
-                    label: label(o),
-                    disabled: o.kind === 'directStats',
-                  }))}
-                  onChange={(key) =>
-                    setPicked((p) => ({ ...p, [datum.teamCharId]: key }))
-                  }
-                />
-              )
+            {kqm && !chosen.some((c) => c.kqmBuild) && (
+              <Typography
+                sx={{ fontSize: 12, color: 'text.secondary', lineHeight: 1.45 }}
+              >
+                {t(
+                  'gcsim.noKqmBuilds',
+                  'No KQM builds yet, so each member is on the build it uses. Run KQM Theorycrafting first to export its builds.'
+                )}
+              </Typography>
             )}
+            {chosen.map((c) => (
+              <MemberRow
+                key={c.datum.teamCharId}
+                characterKey={c.characterKey}
+                name={nameOf(c.characterKey)}
+              >
+                {c.kqmBuild ? (
+                  <KqmGear build={c.kqmBuild} />
+                ) : (
+                  <BuildPicker
+                    name={nameOf(c.characterKey)}
+                    value={c.option.key}
+                    note={
+                      c.onDirectStats
+                        ? t(
+                            'gcsim.onDirectStats',
+                            'Uses Direct stats here: no gear to export'
+                          )
+                        : undefined
+                    }
+                    options={c.options.map((o) => ({
+                      key: o.key,
+                      label: label(o),
+                      disabled: o.kind === 'directStats',
+                    }))}
+                    onChange={(key) =>
+                      setPicked((p) => ({ ...p, [c.datum.teamCharId]: key }))
+                    }
+                  />
+                )}
+              </MemberRow>
+            ))}
           </Box>
           <Box sx={{ display: 'grid', gap: 0.5 }}>
             <Typography sx={{ ...type.label, mb: 0.5 }}>
@@ -353,9 +418,17 @@ function GcsimContent({
                 summary={
                   !actions?.script
                     ? t('gcsim.noRotation', 'No rotation written')
-                    : written?.opener?.trim()
-                      ? t('gcsim.rotationOpener', 'First rotation, then a loop')
-                      : t('gcsim.rotationLoop', 'In a loop')
+                    : !kqm && !rotations.team
+                      ? t(
+                          'gcsim.rotationFromKqm',
+                          'KQM’s: Team optimize has none written'
+                        )
+                      : written?.opener?.trim()
+                        ? t(
+                            'gcsim.rotationOpener',
+                            'First rotation, then a loop'
+                          )
+                        : t('gcsim.rotationLoop', 'In a loop')
                 }
                 checked={withRotation && !!actions?.script}
                 disabled={!actions?.script}
@@ -449,23 +522,16 @@ function GcsimContent({
   )
 }
 
-/** A member and the build it exports: its avatar, name and a compact picker */
-function MemberBuild({
+/** A member and the build it exports, under its name */
+function MemberRow({
   characterKey,
   name,
-  value,
-  options,
-  note,
-  onChange,
+  children,
 }: {
   characterKey: CharacterKey
   name: string
-  value: string
-  options: { key: string; label: string; disabled: boolean }[]
-  note?: string
-  onChange: (key: string) => void
+  children: ReactNode
 }) {
-  const { t } = useTranslation('page_team')
   return (
     <Box
       sx={{
@@ -490,35 +556,84 @@ function MemberBuild({
         >
           {name}
         </Box>
-        <TextField
-          select
-          size="small"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          inputProps={{
-            'aria-label': t('gcsim.buildFor', {
-              defaultValue: 'Build to export for {{name}}',
-              name,
-            }),
-          }}
-          sx={{
-            '& .MuiInputBase-root': { height: 30, fontSize: 13 },
-            '& .MuiSelect-select': { py: 0.5 },
-          }}
-        >
-          {options.map((o) => (
-            <MenuItem key={o.key} value={o.key} disabled={o.disabled}>
-              {o.label}
-            </MenuItem>
-          ))}
-        </TextField>
-        {note && (
-          <Typography sx={{ fontSize: 11.5, color: 'warning.main' }}>
-            {note}
-          </Typography>
-        )}
+        {children}
       </Box>
     </Box>
+  )
+}
+
+/** The weapon and the sets of a member's KQM build */
+function KqmGear({ build: { weapon, artifact } }: { build: BuildTc }) {
+  return (
+    <>
+      <Box
+        sx={{ display: 'flex', alignItems: 'center', gap: 0.875, minWidth: 0 }}
+      >
+        <Box
+          component="img"
+          src={weaponAsset(weapon.key, true)}
+          alt=""
+          sx={{ width: 18, height: 18, flexShrink: 0 }}
+        />
+        <Typography
+          sx={{ ...type.label, ...numSx, lineHeight: 1.35, minWidth: 0 }}
+        >
+          <WeaponName weaponKey={weapon.key} />
+          {weaponHasRefinement(weapon.key) && ` R${weapon.refinement}`}
+        </Typography>
+      </Box>
+      <BuildSets
+        sets={Object.entries(artifact.sets) as [ArtifactSetKey, number][]}
+      />
+    </>
+  )
+}
+
+/** A compact picker of a member's own builds */
+function BuildPicker({
+  name,
+  value,
+  options,
+  note,
+  onChange,
+}: {
+  name: string
+  value: string
+  options: { key: string; label: string; disabled: boolean }[]
+  note?: string
+  onChange: (key: string) => void
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <>
+      <TextField
+        select
+        size="small"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        inputProps={{
+          'aria-label': t('gcsim.buildFor', {
+            defaultValue: 'Build to export for {{name}}',
+            name,
+          }),
+        }}
+        sx={{
+          '& .MuiInputBase-root': { height: 30, fontSize: 13 },
+          '& .MuiSelect-select': { py: 0.5 },
+        }}
+      >
+        {options.map((o) => (
+          <MenuItem key={o.key} value={o.key} disabled={o.disabled}>
+            {o.label}
+          </MenuItem>
+        ))}
+      </TextField>
+      {note && (
+        <Typography sx={{ fontSize: 11.5, color: 'warning.main' }}>
+          {note}
+        </Typography>
+      )}
+    </>
   )
 }
 

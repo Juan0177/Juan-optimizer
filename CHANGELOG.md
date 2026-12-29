@@ -4,6 +4,54 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.14](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.14) (2026-12-29)
+
+### Fixed
+
+- **Weak connections.** The page no longer reloads by itself when something it was loading in the background does not arrive, and texts that did not arrive are loaded again instead of staying as codes.
+- **Team optimize results.** A saved result whose artifacts have changed since no longer counts two artifacts in the same slot: the one that is gone is shown as missing.
+
+## [v2.0.13](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.13) (2026-12-29)
+
+### Improved
+
+- **Search rotations.** Finds better rotations, and starting it again gives a similar result more often. It now tries many more combos for the main DPS, and goes on with rotations where the main DPS comes in once, twice or more often side by side.
+
+## [v2.0.12](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.12) (2026-12-29)
+
+### Fixed
+
+- **Blocked browser data.** The site now opens in browsers that block saved data, and tells you that nothing will be kept, instead of stopping at "Your data could not be opened".
+- **Slow starts.** When the browser takes long to open your data, the site now goes on by itself once they are there, without a reload.
+- **iPhones and iPads in Lockdown Mode.** Uploading a database file works again.
+
+## [v2.0.11](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.11) (2026-12-29)
+
+### Improved
+
+- **Export team on the KQM tab.** The team file and the gcsim config can now carry the KQM builds you see there, and the gcsim window lets you choose between Team optimize and KQM.
+
+### Fixed
+
+- **Archaic Petra.** Picking up a Crystallize shard now takes a dash, which the timeline shows and the rotation's length counts. It cost nothing before, so the set looked better than it is. Write PU in a rotation to say yourself where a shard is picked up.
+- The help for PU in the rotation writer is right in every language.
+
+## [v2.0.10](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.10) (2026-12-29)
+
+### Improved
+
+- **Search rotations.** Finds better rotations for teams that need a lot of Energy Recharge: it now knows what that costs with the artifacts you own.
+
+## [v2.0.9](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.9) (2026-12-29)
+
+### Improved
+
+- **Top builds.** The ranking after Team optimize now misses hardly any of the best alternatives: it tries far more combinations of weapons and artifact sets across the team, and gives every member its best artifacts in each of them. For some teams, ranking takes a little longer.
+
+### Fixed
+
+- Top builds no longer lists the same weapons and sets twice.
+
 ## [v2.0.8](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.8) (2026-12-29)
 
 ### Fixed

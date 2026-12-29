@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { watchStart } from './early'
+import { replaceBlockedStorage, watchStart } from './early'
 import type { UsagePost } from './post'
 
 let posts: UsagePost[]
@@ -71,6 +71,27 @@ describe('the watch in the page’s head', () => {
     vi.advanceTimersByTime(120_000)
     expect(posts).toEqual([])
     expect(window.__GO_EARLY__!.take()).toEqual([])
+  })
+
+  it('tells of a script loaded ahead only when the app does not start', () => {
+    const failLink = () => {
+      const link = document.createElement('link')
+      link.rel = 'modulepreload'
+      link.href = app
+      document.head.append(link)
+      link.dispatchEvent(new Event('error'))
+      link.remove()
+    }
+    run()
+    failLink()
+    expect(window.__GO_EARLY__!.take()).toEqual([])
+    run()
+    failLink()
+    window.dispatchEvent(new Event('load'))
+    vi.advanceTimersByTime(5000)
+    expect(posts[0].problems).toMatchObject([
+      { kind: 'start', message: 'Did not load: index-Ab12.js' },
+    ])
   })
 
   it('leaves out other sites’ scripts, which ad blockers stop', () => {
@@ -208,5 +229,57 @@ describe('the watch in the page’s head', () => {
     failScript()
     window.dispatchEvent(new Event('pagehide'))
     expect(posts).toEqual([])
+  })
+})
+
+describe('a browser that blocks the site’s data', () => {
+  const own = {
+    localStorage: Object.getOwnPropertyDescriptor(window, 'localStorage')!,
+    sessionStorage: Object.getOwnPropertyDescriptor(window, 'sessionStorage')!,
+  }
+  /** As the page runs it: its text alone */
+  const replace = () => new Function(`(${replaceBlockedStorage})()`)()
+  const block = (name: keyof typeof own) =>
+    Object.defineProperty(window, name, {
+      configurable: true,
+      get: () => {
+        throw new DOMException('Access is denied', 'SecurityError')
+      },
+    })
+  afterEach(() => {
+    Object.defineProperties(window, own)
+    window.__GO_STORAGE_BLOCKED__ = undefined
+  })
+
+  it('gets storage that works like a browser’s until the page closes', () => {
+    block('localStorage')
+    block('sessionStorage')
+    replace()
+    expect(window.__GO_STORAGE_BLOCKED__).toBe(true)
+    localStorage.setItem('team_1', '{"a":1}')
+    localStorage.setItem('length', '7')
+    localStorage.setItem('getItem', 'x')
+    localStorage.setItem('__proto__', 'y')
+    localStorage.removeItem('getItem')
+    localStorage.removeItem('length')
+    expect(localStorage.getItem('__proto__')).toBe('y')
+    localStorage.removeItem('__proto__')
+    expect(localStorage.getItem('team_1')).toBe('{"a":1}')
+    expect(localStorage.getItem('toString')).toBeNull()
+    expect([localStorage.length, localStorage.key(0)]).toEqual([1, 'team_1'])
+    expect(localStorage.key(1)).toBeNull()
+    expect(Object.entries(localStorage)).toEqual([['team_1', '{"a":1}']])
+    const seen = []
+    for (const key in localStorage) seen.push(key)
+    expect(seen).toEqual(['team_1'])
+    expect(sessionStorage.length).toBe(0)
+    localStorage.clear()
+    expect(localStorage.length).toBe(0)
+  })
+  it('keeps the browser’s own where it works', () => {
+    const { localStorage: before } = window
+    replace()
+    expect(window.localStorage).toBe(before)
+    expect(window.__GO_STORAGE_BLOCKED__).toBeUndefined()
   })
 })

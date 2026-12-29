@@ -2,7 +2,7 @@ import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationScore } from './rotationCandidate'
 import type { ErPrice } from './rotationSearchEr'
-import { erCaps, erCostOf } from './rotationSearchEr'
+import { ER_EXACT, erCaps, erCostOf } from './rotationSearchEr'
 
 /** What a player pays for a rotation, as a share of its DPS: each visit more than one a member… */
 const VISIT = 0.0015
@@ -61,7 +61,7 @@ export function rotationWorth(
       number,
     ][]) {
       const over = need - most(k)
-      if (over > 0) out[k] = SHORT + SHORT_BY * over
+      if (over > ER_EXACT) out[k] = SHORT + SHORT_BY * over
     }
     return out
   }

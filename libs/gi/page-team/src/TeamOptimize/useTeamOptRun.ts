@@ -145,7 +145,9 @@ function inventoryResultFits(
       sameRoster(roster, teamRoster(database, teamId))) &&
     (gearKey !== undefined ||
       (Object.values(result.builds).every((build) =>
-        Object.values(build).every((id) => !id || database.arts.get(id))
+        Object.entries(build).every(
+          ([slotKey, id]) => !id || database.arts.get(id)?.slotKey === slotKey
+        )
       ) &&
         Object.values(result.weapons).every(
           (id) => !id || database.weapons.get(id)

@@ -321,6 +321,71 @@ it('adds coordinated rows to the existing 50 Top builds and ranks by replay DPS'
   expect(onCompare).toHaveBeenCalledWith(coordinated)
 })
 
+it('lists the same weapons and sets once, by the best team found with them, and the one picked', () => {
+  const baseline = makeResult()
+  const pieces = {
+    flower: 'Gambler:flower',
+    plume: 'Gambler:plume',
+    sands: undefined,
+    goblet: undefined,
+    circlet: undefined,
+  }
+  const played = (total: number, plume = pieces.plume) => ({
+    changed: ['Sandrone' as const],
+    builds: { ...baseline.builds, Sandrone: { ...pieces, plume } },
+    weapons: { ...baseline.weapons, Sandrone: 'w_rain' },
+    after: { ...baseline.after, total },
+    rotationTime: 20,
+  })
+  const first = played(4_940_000)
+  const better = played(4_960_000, 'Gambler:plume:2')
+  const ranks = (
+    props: Partial<Parameters<typeof TeamOptTopBuilds>[0]> = {}
+  ) => {
+    render(
+      <ThemeProvider theme={theme}>
+        <TeamOptTopBuilds
+          members={baseline.optimized}
+          result={makeResult({
+            options: {
+              Sandrone: {
+                best: baseline.after.total,
+                weapons: [
+                  { weaponId: 'w_wgs', value: baseline.after.total },
+                  { weaponId: 'w_rain', value: 4_900_000, artifactIds: pieces },
+                ],
+                sets: [],
+              },
+            },
+            gearComparisons: [first, better],
+          })}
+          picks={{}}
+          rotationTime={20}
+          onPick={vi.fn()}
+          onCompare={vi.fn()}
+          {...props}
+        />
+      </ThemeProvider>
+    )
+    const labels = within(screen.getByRole('region', { name: 'Top builds' }))
+      .getAllByRole('button', { name: /^Rank \d/ })
+      .map((row) => row.getAttribute('aria-label')?.match(/: ([\d,]+)/)?.[1])
+    cleanup()
+    return labels
+  }
+  expect(ranks()).toEqual(['250,000', '248,000'])
+  expect(ranks({ picks: { Sandrone: { weaponId: 'w_rain' } } })).toEqual([
+    '250,000',
+    '248,000',
+    '245,000',
+  ])
+  expect(ranks({ comparison: first })).toEqual([
+    '250,000',
+    '248,000',
+    '247,000',
+  ])
+})
+
 it('shows the picked row with the team’s own figures, ranked by them, not the run’s estimate', () => {
   const baseline = makeResult()
   const pieces = {

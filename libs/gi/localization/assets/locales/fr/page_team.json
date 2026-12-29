@@ -66,6 +66,8 @@
     "addFirstChar": "Après le premier personnage",
     "exportAllBuilds": "Inclure tous les builds enregistrés",
     "exportAllBuildsOff": "Seulement le build utilisé par chaque membre",
+    "exportKqmBuilds": "Seulement les builds KQM affichés ici",
+    "exportKqmAllBuilds": "Les builds KQM et tous les builds de ces personnages",
     "exportAllBuildsOn": "Tous les builds de ces personnages",
     "exportGcsim": "Config gcsim…"
   },
@@ -2253,6 +2255,7 @@
       "swap": "Changement",
       "skillCasual": "Casual",
       "energySkill": "Compétence à nouveau, pendant que le déchaînement attend son énergie",
+      "shardDash": "Sprint vers un éclat de Cristallisation",
       "framesShort": "f",
       "opener": "Première rotation seulement (l’ouverture)",
       "openerIn": "Comptée",
@@ -3432,6 +3435,7 @@
         "notes": "Ignoré · la première est jouée",
         "otherwise": "Lancé seulement si prêt, sinon joue le repli après « / » (un déchaînement à cet endroit n’est aussi lancé que s’il est prêt ; le calculateur de RE compte par défaut un déchaînement sur 2)",
         "pickup": "Voyageur Hydro : le sprint ramasse 2 gouttes d’eau de source (jusqu’à 4 ; un D seul n’en ramasse aucune)",
+        "shard": "Ramasse maintenant un éclat de Cristallisation (n’importe lequel, ou celui de l’élément), comme pick_up_crystallize de gcsim. Avec PU dans la rotation, les éclats ne sont ramassés qu’aux endroits indiqués. Sans PU, un sprint en ramasse un, et qui porte Roche ancienne sprinte vers un éclat avant de quitter le terrain.",
         "plungeTeam": "{{names}} : attaque plongeante haute ou basse (P seul : hauteur habituelle) ; HP[collision] ajoute le coup porté pendant la chute (HP[collision=0.5] une fois sur deux)",
         "plunges": "Attaque plongeante : P à la hauteur habituelle, HP pour une chute élevée, LP pour une chute basse ; [collision] ajoute le coup porté pendant la chute ([collision=0.5] : une fois sur deux). Les hauteurs et le coup pendant la chute sont joués pour Xiao, Hu Tao, Diluc et Furina ; les autres jouent leur attaque plongeante habituelle",
         "ready": "Lancé seulement si prêt : sauté au lieu d’attendre, si en TdR ou (chronologie d’énergie) sans assez d’énergie (calculateur de RE : Q? compte par défaut un déchaînement sur 2 ; réglez la vôtre sur sa pastille Déchaînement)",
@@ -3726,6 +3730,7 @@
     "needsTarget": "gcsim a besoin d’un ennemi (une ligne target) pour tourner : collez ceci dans une config qui en a un.",
     "noRotation": "Aucune rotation écrite",
     "onDirectStats": "Utilise des stats directes ici : aucun équipement à exporter",
+    "noKqmBuilds": "Pas encore de builds KQM : chaque membre a donc le build qu’il utilise. Lancez d’abord le theorycraft KQM pour exporter ses builds.",
     "open": "Ouvrir gcsim",
     "res": "{{res}}% de RÉS",
     "resMixed": "RÉS variées",
@@ -3735,7 +3740,10 @@
     "settings": "Ennemi et réglages",
     "startsEmpty": "commence vide",
     "swap": "changement {{frames}} f",
-    "title": "Exporter vers gcsim"
+    "title": "Exporter vers gcsim",
+    "infoKqm": "Avec KQM choisi, elle contient à la place les builds, la rotation et l’ennemi de KQM.",
+    "source": "Quoi exporter",
+    "rotationFromKqm": "Celle de KQM : Optimisation d’équipe n’en a pas"
   },
   "levels": {
     "imported": "Importé",

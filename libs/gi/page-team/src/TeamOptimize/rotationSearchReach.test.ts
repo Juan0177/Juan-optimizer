@@ -11,10 +11,11 @@ type Reach = ReturnType<typeof reachOf>
 
 /** The most a rotation may need of Furina (%) */
 const mostOf = (reach: Reach) => {
+  const isIn = (tenths: number) =>
+    !reach.outOfReach({ er: { Furina: tenths / 10 } }).length
   let most = 0
-  while (most < 400 && !reach.outOfReach({ er: { Furina: most + 1 } }).length)
-    most++
-  return most
+  while (most < 4000 && isIn(most + 1)) most++
+  return most / 10
 }
 const missed = (reach: Reach, needs: number, reached: number) =>
   reach.missed({ Furina: { needs, reached } })
@@ -72,23 +73,23 @@ describe('the Energy Recharge a team’s builds can have', () => {
     expect(mostOf(reach)).toBe(180)
   })
 
-  it('needs are whole %, builds are not', () => {
+  it('to a tenth of a %, as builds are found for it', () => {
     const had = reachOf()
     missed(had, 250, 100)
     had.reached({ Furina: 230.7 })
-    expect(mostOf(had)).toBe(231)
+    expect(mostOf(had)).toBe(230.7)
     // (the one just missed is out of reach, even by a fraction)
     const short = reachOf()
     short.reached({ Furina: 160.7 })
-    missed(short, 161.4, 160.7)
-    expect(mostOf(short)).toBe(160)
+    missed(short, 160.8, 160.7)
+    expect(mostOf(short)).toBe(160.7)
   })
 
   it('a member on a build of their own has no more than that', () => {
     const reach = reachOf()
     reach.reached({ Furina: 170.6 })
     reach.missed({ Furina: { needs: 400, reached: 170.6, isFixed: true } })
-    expect(mostOf(reach)).toBe(171)
+    expect(mostOf(reach)).toBe(170.6)
   })
 
   it('what everyone has is always in reach', () => {

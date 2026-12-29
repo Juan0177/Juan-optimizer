@@ -19,6 +19,18 @@ import { uiDataForTeam } from '@genshin-optimizer/gi/uidata'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import type { TeamOptResult } from './solveTypes'
 
+/** The artifacts of a result's build. One that is in another slot since is not the one it found. */
+export const resultArtifacts = (
+  database: ArtCharDatabase,
+  build: TeamOptResult['builds'][CharacterKey]
+) =>
+  Object.entries(build ?? {})
+    .map(([slotKey, id]) => {
+      const artifact = id ? database.arts.get(id) : undefined
+      return artifact?.slotKey === slotKey ? artifact : undefined
+    })
+    .filter(notEmpty)
+
 /**
  * The artifacts and weapons of a Team Optimize result, per member (TC builds are kept as they
  * are: no entry), as `getTeamDataWith` takes them
@@ -36,9 +48,7 @@ export function teamOptResultGear(
   for (const member of teamOptMembers(database, teamId)) {
     if (member.isTc) continue
     const { characterKey } = member
-    arts[characterKey] = Object.values(result.builds[characterKey] ?? {})
-      .map((id) => (id ? database.arts.get(id) : undefined))
-      .filter(notEmpty)
+    arts[characterKey] = resultArtifacts(database, result.builds[characterKey])
     const weapon = database.weapons.get(
       result.weapons?.[characterKey] ?? member.weaponId
     )

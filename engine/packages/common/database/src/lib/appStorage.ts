@@ -136,6 +136,11 @@ export interface OpenAppStorageOptions {
    * which stopped others as they opened, do not tell theirs saves)
    */
   build?: string
+  /**
+   * The data are in IndexedDB, which takes long to open (10 s): it is waited for all the same, as
+   * nothing else has them
+   */
+  onSlow?: (error: Error) => void
   storageType?: StorageType
 }
 export interface OpenedAppStorage {
@@ -154,6 +159,7 @@ export async function openAppStorage({
   keepLocal,
   newTabKey,
   build,
+  onSlow,
   storageType,
 }: OpenAppStorageOptions): Promise<OpenedAppStorage> {
   const hadNewTabKey = newTabKey ? readLocal(newTabKey) !== null : false
@@ -196,7 +202,7 @@ export async function openAppStorage({
 
   let db: IDBDatabase
   try {
-    db = await openDatabase(name)
+    db = await openDatabase(name, moved ? onSlow : undefined)
   } catch (e) {
     if (moved) throw new StorageUnavailableError(e)
     console.error(e)
@@ -493,10 +499,14 @@ async function readAll(db: IDBDatabase): Promise<[string, string][]> {
   return keys.map((key, i) => [String(key), String(values[i])])
 }
 
-function openDatabase(name: string): Promise<IDBDatabase> {
+/** Rejects when it takes too long, or only says so where the caller waits (`onSlow`) */
+function openDatabase(
+  name: string,
+  onSlow?: (error: Error) => void
+): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(
-      () => reject(new Error('Opening took too long')),
+      () => (onSlow ?? reject)(new Error('Opening took too long')),
       OPEN_TIMEOUT_MS
     )
     const fail = (e: unknown) => {

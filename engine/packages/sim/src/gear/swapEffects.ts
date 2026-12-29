@@ -18,10 +18,7 @@ export function swapEffects(
   g.settleSparks(to, t)
   g.live.active = to
   g.fieldLog.push([t, to])
-  if (ctx && g.autoShards) {
-    g.pickUp(ctx)
-    nighttimeShard(g, to, t)
-  }
+  if (ctx && g.autoShards) nighttimeShard(g, to, t)
   if (ctx) nighttimeLook(g, ctx, to)
   // Thrilling Tales of Dragon Slayers: the wielder's swap-out gives the incoming member
   // its ATK for 10 s. The 20 s cooldown runs on the holder's clock; it arms the next one as the

@@ -60,6 +60,8 @@
     "addFirstChar": "첫 번째 캐릭터 다음",
     "exportAllBuilds": "저장된 빌드 모두 포함",
     "exportAllBuildsOff": "각 파티원이 쓰는 빌드만",
+    "exportKqmBuilds": "여기 표시된 KQM 빌드만",
+    "exportKqmAllBuilds": "KQM 빌드와 이 캐릭터들의 모든 빌드",
     "exportAllBuildsOn": "이 캐릭터들의 모든 빌드",
     "exportGcsim": "gcsim 설정…"
   },
@@ -2081,6 +2083,7 @@
       "swap": "교체",
       "skillCasual": "캐주얼",
       "energySkill": "원소폭발의 에너지를 기다리는 동안 스킬 재사용",
+      "shardDash": "결정 조각을 줍는 대시",
       "framesShort": "f",
       "opener": "첫 로테이션만(오프너)",
       "openerIn": "계산됨",
@@ -3180,6 +3183,7 @@
         "notes": "무시됨 · 첫 번째 것을 실행",
         "otherwise": "준비됐을 때만 사용, 아니면 \"/\" 뒤의 대체 행동 실행(거기 있는 원소폭발도 준비됐을 때만 사용. 원충 계산의 기본값은 원소폭발 2회마다)",
         "pickup": "물 원소 여행자: 대시로 원천의 방울 2개 획득(최대 4개, 일반 D는 획득 안 함)",
+        "shard": "지금 결정 조각을 획득합니다(아무거나 또는 해당 원소). gcsim의 pick_up_crystallize와 같습니다. 로테이션에 PU가 있으면 적힌 곳에서만 획득합니다. 없으면 대시로 획득하며, 유구한 반암을 착용한 캐릭터는 필드를 떠나기 전에 대시로 조각을 획득합니다.",
         "plungeTeam": "{{names}}: 고공 또는 저공 추락(P만 쓰면 평소 높이). HP[collision]은 낙하 기간 타격 추가(HP[collision=0.5]는 절반만)",
         "plunges": "낙하 공격: P는 평소 높이, HP는 고공 추락, LP는 저공 추락. [collision]은 낙하 기간 타격을 추가합니다([collision=0.5]: 절반만). 높이와 낙하 기간 타격은 소, 호두, 다이루크, 푸리나에게 적용되며, 나머지는 평소의 낙하 공격을 합니다",
         "ready": "준비됐을 때만 사용: 쿨타임이거나 (에너지 타임라인에서) 에너지가 부족하면 기다리지 않고 건너뜁니다(원충 계산: Q?의 기본값은 원소폭발 2회마다. 원소폭발 칩에서 변경 가능)",
@@ -3444,6 +3448,7 @@
     "needsTarget": "gcsim을 실행하려면 적(target 줄)이 필요합니다: 적이 있는 설정에 붙여넣으세요.",
     "noRotation": "작성된 로테이션 없음",
     "onDirectStats": "여기서는 직접 입력 스탯 사용: 내보낼 장비 없음",
+    "noKqmBuilds": "아직 KQM 빌드가 없어 각 파티원이 쓰는 빌드를 사용합니다. KQM 빌드를 내보내려면 먼저 KQM 이론 연구를 실행하세요.",
     "open": "gcsim 열기",
     "res": "내성 {{res}}%",
     "resMixed": "내성 혼합",
@@ -3453,7 +3458,10 @@
     "settings": "적과 설정",
     "startsEmpty": "에너지 없이 시작",
     "swap": "교체 {{frames}} f",
-    "title": "gcsim으로 내보내기"
+    "title": "gcsim으로 내보내기",
+    "infoKqm": "KQM을 선택하면 대신 KQM의 빌드, 로테이션, 적을 사용합니다.",
+    "source": "내보낼 내용",
+    "rotationFromKqm": "KQM의 로테이션: 팀 최적화에 작성된 것이 없음"
   },
   "levels": {
     "imported": "가져옴",

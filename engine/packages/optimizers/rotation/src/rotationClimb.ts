@@ -1,12 +1,17 @@
-import type {
-  RotationMember,
-  RotationWordStep,
-} from '@genshin-optimizer/engine/sim'
+import type { RotationWordStep } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationMove, RotationScore } from './rotationCandidate'
 import type { Line, Move, Node, PlayedRotation } from './rotationClimbNodes'
-import { average, gainOver, LOST, worthOf } from './rotationClimbNodes'
+import {
+  average,
+  gainOver,
+  LOST,
+  newLine,
+  worthOf,
+} from './rotationClimbNodes'
+import type { ClimbRules, ClimbStart } from './rotationClimbRules'
+import type { RankedLine } from './rotationClimbTurns'
+import { linesInTurn } from './rotationClimbTurns'
 import { rotationPlan } from './rotationDiversity'
 import { keepsPlayable } from './rotationEdits'
 import { CLIMB, expectedGain, Promises, SortGains } from './rotationGains'
@@ -31,37 +36,6 @@ import { wrappedVisits } from './rotationWriting'
 export const CHECKED_OFFSETS: readonly number[] = [0, -4, 4, -2, 2]
 const CLIMBED = 3
 
-/** A rotation to climb from, or a few it goes on from the best of: ways to end the same turn */
-export type ClimbStart = readonly (readonly RotationWordStep[])[]
-
-/** How a climb judges and changes rotations */
-export interface ClimbRules {
-  members: readonly RotationMember[]
-  main: CharacterKey
-  /** The rotations one change away from a played one */
-  moves: (
-    steps: readonly RotationWordStep[],
-    score: RotationScore
-  ) => RotationMove[]
-  /** Whether a rotation keeps to what the search may write */
-  allowed: (steps: readonly RotationWordStep[]) => boolean
-  /**
-   * What a play is worth, in DPS; undefined: the rotation is not to be kept. `check`: only another
-   * swap time of one that is
-   */
-  value: (
-    score: RotationScore,
-    steps: readonly RotationWordStep[],
-    check: boolean
-  ) => number | undefined
-  /** What a rotation's unmet Energy needs cost it, a share of the DPS */
-  short?: (score: RotationScore) => number
-  /** The DPS a change of a rotation worth `value` is of no use below, whatever Energy it needs */
-  least?: (value: number) => number
-  /** Once nothing promises anything any more it tries whatever is left, instead of ending */
-  exhaustive?: boolean
-}
-
 /** A rotation to play, its swaps `swapOffset` frames longer than the tab's */
 export interface ClimbPlay {
   text: string
@@ -80,6 +54,8 @@ export interface Learned {
   lost: ReadonlySet<string>
   sorts: SortGains
   promises: Promises
+  /** The plays spent on each shape */
+  spent: ReadonlyMap<number, number>
 }
 
 /** A text's place in an order that has nothing to do with what it says */
@@ -133,6 +109,10 @@ export class RotationClimb {
   private readonly promises: Promises
   /** What rotations are worth with the builds of the climb it goes on from */
   private readonly before: Learned['values']
+  /** The plays spent on each shape… */
+  private readonly spent: Map<number, number>
+  /** …and what its best was worth when it was last played in others (`reshape`) */
+  private readonly reshaped = new Map<number, number>()
   private least = CLIMB.least
   private given = 0
   /** Plays when the best rotation of all last got better */
@@ -153,12 +133,22 @@ export class RotationClimb {
     this.lost = new Set(learned?.lost)
     this.sorts = learned?.sorts ?? new SortGains()
     this.promises = learned?.promises ?? new Promises()
-    for (const ways of starts) this.start(ways)
+    this.spent = new Map(
+      [...(learned?.spent ?? [])].map(([shape, plays]) => [
+        shape,
+        plays * CLIMB.shapeKept,
+      ])
+    )
+    const [first, ...others] = starts
+    if (!first) return
+    this.start(first)
+    for (const steps of this.inOtherShapes(first[0])) this.start([steps])
+    for (const ways of others) this.start(ways)
   }
 
   /** What a climb that goes on from this one with other builds may know */
   learned(): Learned {
-    const { nodes, before, low, sorts, promises } = this
+    const { nodes, before, low, sorts, promises, spent } = this
     const more = [...nodes.values()].flatMap(({ text, value }) => {
       const was = before.get(text)
       return was ? [value / was] : []
@@ -173,17 +163,11 @@ export class RotationClimb {
     // (too far behind with these builds, one may lead with others)
     for (const [text, most] of low) values.set(text, most)
     const lost = new Set([...this.lost].filter((text) => !low.has(text)))
-    return { values, lost, sorts, promises }
+    return { values, lost, sorts, promises, spent }
   }
 
   private start(ways: ClimbStart) {
-    const line: Line = {
-      found: [],
-      plans: new Map(),
-      looked: new Map(),
-      plays: 0,
-      turn: 0,
-    }
+    const line = newLine()
     for (const steps of ways) {
       const text = wordsRotationText(steps)
       if (this.pending.has(text)) continue
@@ -248,17 +232,20 @@ export class RotationClimb {
   }
 
   private nextChange(): ClimbPlay | undefined {
-    for (const line of this.hopeful()) {
+    const { played, risen, spent } = this
+    for (const line of linesInTurn(this.ranked(), { played, risen, spent })) {
+      const { shape = 0 } = line.best ?? {}
       const play = this.nextOf(line)
       if (!play) continue
       line.plays++
+      spent.set(shape, (spent.get(shape) ?? 0) + 1)
       return play
     }
     return undefined
   }
 
   /** The starts by what came of them, best first: what one lacks Energy for is soon mended */
-  private ranked(): { line: Line; value: number }[] {
+  private ranked(): RankedLine[] {
     return this.lines
       .flatMap((line) => {
         if (!line.best) return []
@@ -271,26 +258,55 @@ export class RotationClimb {
       .sort((a, b) => b.value - a.value)
   }
 
+  /** The best start of a shape */
+  private lineOf(shape: number): Line | undefined {
+    return this.ranked().find(({ line }) => line.best!.shape === shape)?.line
+  }
+
   /**
-   * Whose turn it is: the best start with the hope a start little climbed from still has, of fewer
-   * and fewer of them; of more again while nothing better is found
+   * The line a rotation is climbed from in: that of its shape where it is the best of that but not of
+   * its own line, which has another (a new one for a shape without)
    */
-  private hopeful(): Line[] {
-    const { startPlays, fewest, stuck, hope, hopePlays, fades } = CLIMB
-    const ranked = this.ranked()
-    const count =
-      Math.max(
-        fewest,
-        Math.ceil((ranked.length * startPlays) / (startPlays + this.played))
-      ) + Math.floor((this.played - this.risen) / stuck)
-    const hoped = ({ line, value }: { line: Line; value: number }) =>
-      value * (1 + hope / (1 + line.plays / hopePlays) ** fades)
-    const byHope = (lines: { line: Line; value: number }[]) =>
-      lines
-        .map((own) => ({ line: own.line, value: hoped(own) }))
-        .sort((a, b) => b.value - a.value)
-        .map(({ line }) => line)
-    return [...byHope(ranked.slice(0, count)), ...byHope(ranked.slice(count))]
+  private homeOf({ shape, value }: Node, line: Line): Line {
+    const { best } = line
+    if (!best || best.shape === shape || value > best.value) return line
+    const own = this.lineOf(shape)
+    if (own) return value > own.best!.value ? own : line
+    if (value < this.ranked()[0].value * (1 - CLIMB.reach)) return line
+    const next = newLine()
+    this.lines.push(next)
+    return next
+  }
+
+  private shapeOf(steps: readonly RotationWordStep[]) {
+    return this.rules.shapes?.of(steps) ?? 0
+  }
+
+  private inOtherShapes(steps: readonly RotationWordStep[]) {
+    const { shapes, allowed } = this.rules
+    return shapes?.others(steps).filter((own) => allowed(own)) ?? []
+  }
+
+  /** Plays the best of a shape in the others: what it gained they may too */
+  private reshape({ steps, shape, value, offset }: Node) {
+    const last = this.reshaped.get(shape) ?? 0
+    if (value < last * (1 + CLIMB.sure)) return
+    this.reshaped.set(shape, value)
+    for (const next of this.inOtherShapes(steps)) {
+      const text = wordsRotationText(next)
+      if (this.isKnown(text)) continue
+      const line = this.lineOf(this.shapeOf(next))
+      if (!line) this.start([next])
+      else {
+        const own = rotationWords(text, this.rules.members)
+        this.pending.set(text, { steps: own, line })
+        this.queue.push({ text, swapOffset: offset })
+      }
+    }
+  }
+
+  private isKnown(text: string) {
+    return this.nodes.has(text) || this.pending.has(text) || this.lost.has(text)
   }
 
   /** Takes a play; what it is worth, if it can be kept */
@@ -323,6 +339,7 @@ export class RotationClimb {
       checked: false,
       score,
       plan: `${rotationPlan(setupFirst(steps, main))}|${mainCombo(steps, main)}`,
+      shape: this.shapeOf(steps),
       line,
       from,
       move,
@@ -339,11 +356,13 @@ export class RotationClimb {
     if (node.value > (this.loops.get(loop)?.value ?? 0))
       this.loops.set(loop, node)
     if (move && from) this.learn(move, gainOver(node, from))
+    const home = this.homeOf(node, line)
+    node.line = home
     this.keepPlan(node)
-    if (!line.best || node.value > line.best.value * (1 + CLIMB.sure))
+    if (!home.best || node.value > home.best.value * (1 + CLIMB.sure))
       this.climbFrom(node)
-    else if (node.value > line.best.value * (1 + CLIMB.check))
-      line.found.push(node)
+    else if (node.value > home.best.value * (1 + CLIMB.check))
+      home.found.push(node)
     if (from && (from === line.best || from === line.best?.from))
       this.combine(from)
     return node.value
@@ -381,9 +400,11 @@ export class RotationClimb {
   private climbFrom(node: Node) {
     const { line } = node
     line.best = node
+    if (this.lineOf(node.shape) === line) this.reshape(node)
     const best = this.ranked()
-      .slice(0, CLIMB.crossed)
       .map(({ line }) => line)
+      .filter(({ best }) => best!.shape === node.shape)
+      .slice(0, CLIMB.crossed)
     if (!best.includes(line)) return
     for (const other of best)
       if (other !== line) {
@@ -533,7 +554,12 @@ export class RotationClimb {
       string,
       RotationMove & { gain: number; spread: number }
     >()
-    for (const source of new Set([node.line.best, node.from, this.leader])) {
+    for (const source of new Set([
+      node.line.best,
+      node.from,
+      this.leader,
+      this.rules.shapes && this.lineOf(node.shape)?.best,
+    ])) {
       if (!source?.moves || source === node) continue
       const far = source.line === node.line ? 1 : CLIMB.far
       for (const move of source.moves) {
@@ -639,8 +665,7 @@ export class RotationClimb {
       const key = `${node.text}|${text}`
       if (this.combined.has(key)) continue
       this.combined.add(key)
-      if (this.nodes.has(text) || this.pending.has(text) || this.lost.has(text))
-        continue
+      if (this.isKnown(text)) continue
       node.moves.push({
         steps,
         sort: 'together',

@@ -1,4 +1,5 @@
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
+import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 
 /**
  * The energy weapons the calculator counts per trigger (a member's "energy weapon triggers"),
@@ -98,3 +99,7 @@ export const favoniusCooldown = (refinement = 1) =>
 /** A Favonius weapon's chance on a CRIT hit: 60/70/80/90/100% (R1–R5) */
 export const favoniusChance = (refinement = 1) =>
   0.5 + 0.1 * Math.min(5, Math.max(1, Math.round(refinement)))
+
+/** Whether the weapon's second stat is Energy Recharge */
+export const hasEnergyRecharge = (key: WeaponKey) =>
+  getWeaponStat(key)?.subStat?.type === 'enerRech_'

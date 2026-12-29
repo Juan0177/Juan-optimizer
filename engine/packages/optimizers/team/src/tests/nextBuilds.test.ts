@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { fastSearch } from '../fastSearch'
 import { nextBuilds, wearsSetsOf } from '../nextBuilds'
 import type { SearchProblem } from '../searchProblem'
+import { rulesOfPieces } from '../setRules'
 import type { Art } from './searchProblems'
 import {
   countOf,
@@ -14,13 +15,15 @@ import {
   inventory,
   problemOf,
   random,
+  setOf,
   sets,
 } from './searchProblems'
 
 const idsOf = (arts: readonly ICachedArtifact[]) => arts.map((a) => a.id).join()
 
 /** Every build that meets the requirements and set rules, the best first */
-function allOf({ arts, objective, constraints, allowed }: SearchProblem) {
+function allOf({ arts, objective, constraints, rules }: SearchProblem) {
+  const allowed = rules?.(sets)
   const bySlot = allArtifactSlotKeys.map(
     (slot) => arts.filter((a) => a.slotKey === slot) as Art[]
   )
@@ -40,7 +43,7 @@ function allOf({ arts, objective, constraints, allowed }: SearchProblem) {
       build.map((a) => ({ values: a.stats })) as never
     )
     if (constraints.some((c, j) => !(reached[j] >= c.min))) return
-    if (allowed && !allowed(build)) return
+    if (allowed && !allowed(build.map(setOf))) return
     found.push({ ids: idsOf(build), value })
   }
   go(0, [])
@@ -58,7 +61,7 @@ async function sameSets(
     true
   ))!
   const problem = problemOf(arts, constraints, {
-    allowed: wearsSetsOf(best.arts),
+    rules: rulesOfPieces(wearsSetsOf(best.arts)),
   })
   return { best, problem }
 }
@@ -135,7 +138,7 @@ describe('the next best builds in the same sets', () => {
     const { best, problem } = await sameSets(inventory(6, 8), constraints)
     expect(best.feasible).toBe(true)
     const poor = problemOf(problem.arts as Art[], [], {
-      allowed: problem.allowed,
+      rules: problem.rules,
     })
     const from = (await nextBuilds(poor, best.arts, 6))[0]
     const found = await nextBuilds(problem, from.arts, 6)

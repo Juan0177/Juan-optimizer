@@ -13,6 +13,7 @@ import {
 import type { TeamOptResult } from '@genshin-optimizer/engine/optimizers/team'
 import {
   damageNode,
+  meetsSetRules,
   teamOptArtValues,
   teamOptPool,
   teamOptUIData,
@@ -27,9 +28,15 @@ import type {
   GenderKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
+import type {
+  ArtCharDatabase,
+  ICachedArtifact,
+  TeamOpt,
+} from '@genshin-optimizer/gi/db'
 import { kqmRollCaps, kqmTier, yieldTask } from '@genshin-optimizer/gi/solver'
 import { precompute, uiInput } from '@genshin-optimizer/gi/wr'
+import type { ErStep } from './inventoryErCost'
+import { inventoryErSteps } from './inventoryErCost'
 import type { RotationScore } from './rotationCandidate'
 
 /** The substats a build puts the rolls Energy Recharge does not need into */
@@ -60,9 +67,15 @@ export interface ErPrice {
   /** The most Energy Recharge its builds can reach (%): a rotation that needs more can't be funded */
   cap?: number
   /**
+   * What an inventory build loses at least for its needs, by the artifacts there are, team DPS:
+   * more than the rolls where it takes another set to have that much
+   */
+  steps?: readonly ErStep[]
+  /**
    * Fraction of marginal best-substat value credited when a rotation lowers ER below the baseline
-   * (default 1 for liquid KQM rolls; lower for discrete inventory builds so padded/tiny ER drops
-   * do not outweigh real DPS losses while ER spikes still pay full cost).
+   * (default 1 for liquid KQM rolls and where `steps` tell what artifacts lose; lower for other
+   * inventory builds so padded/tiny ER drops do not outweigh real DPS losses while ER spikes still
+   * pay full cost).
    */
   saveScale?: number
   /**
@@ -83,12 +96,24 @@ const TEAM_ER_SAVE_SCALE = 0.3
  */
 const TEAM_SANDS_SAVE_SCALE = 0.65
 
+/** Needs are exact to a tenth of a %: builds with this much less than one still have it */
+export const ER_EXACT = 0.05
+/** The builds found for a rotation make up for this share of the DPS elsewhere */
+const MADE_UP = 0.04
+
 /**
  * What a need costs a build priced so, in team DPS: the ER rolls above its floor, or an ER Sands
  * and the rolls above it, whichever is cheaper and fits on its artifacts (none fits: the Sands'
- * way, past the cap)
+ * way, past the cap), and no less than its artifacts make of it (`ErPrice.steps`)
  */
 export function erNeedCost(price: ErPrice, need: number) {
+  const { steps } = price
+  if (!steps?.length) return rollsCost(price, need)
+  const step = steps.find(({ er }) => er >= need - ER_EXACT) ?? steps.at(-1)!
+  return Math.max(rollsCost(price, need), step.cost)
+}
+
+function rollsCost(price: ErPrice, need: number) {
   const over = Math.max(0, need - price.floor)
   const rolls = (er: number) => (price.roll * er) / price.er
   const { sands } = price
@@ -128,12 +153,11 @@ export function energyFits(
       const k = key as CharacterKey
       const seedNeed = seed.er[k] ?? 100
       const cap = caps[k]
-      return (
-        (need ?? 0) <=
-        (cap === undefined
+      const most =
+        cap === undefined
           ? Math.max(funded[k] ?? 0, Math.max(seedNeed, 100) + slack)
-          : Math.max(cap, seedNeed))
-      )
+          : Math.max(cap, seedNeed)
+      return (need ?? 0) <= most + ER_EXACT
     })
 }
 
@@ -277,8 +301,9 @@ function kqmSandsPrice(build: KqmBuild, damageOf: (build: KqmBuild) => number) {
  * What a Team Optimize result's inventory builds pay for Energy Recharge, member by member: a
  * 5★ mid roll of their best damage substat for each roll of ER, less what the ER roll adds
  * (`teamSensitivity`), above their non-artifact ER floor (base + weapon + ascension + set
- * bonuses), up to what the artifacts they may use can reach (`inventoryMaxEr`). Kept and TC
- * members are fixed-ER (not re-optimized): their cap is what they have.
+ * bonuses), up to what the artifacts they may use can reach (`inventoryMaxEr`), and more where
+ * those have that much only in builds that lose more (`inventoryErSteps`). Kept and TC members are
+ * fixed-ER (not re-optimized): their cap is what they have.
  */
 export async function teamErPrices(
   database: ArtCharDatabase,
@@ -300,6 +325,8 @@ export async function teamErPrices(
   const mainStatAssumptionLevel = teamOpt.assumeMaxMain ? 20 : 0
   const er = sensitivity.rolls.enerRech_ * 100
   if (!(er > 0)) return prices
+  const valuesOf = (art: ICachedArtifact) =>
+    teamOptArtValues(art, mainStatAssumptionLevel)
   const artEr = (id: string | undefined) => {
     const art = id ? database.arts.get(id) : undefined
     return art
@@ -318,13 +345,41 @@ export async function teamErPrices(
       continue
     }
     await pause()
-    const subs = sensitivity.substats(member)
-    let best = 0
-    for (const s of DAMAGE_SUBSTATS) {
-      const next = subs[s]
-      if (next !== undefined) best = Math.max(best, next - base)
+    const worthOf = sensitivity.withArts(member)
+    const own = sensitivity.arts[key] ?? []
+    const worn = own.map(valuesOf)
+    const gainOf = (stat: SubstatKey) =>
+      worthOf
+        ? worthOf([...worn, { [stat]: sensitivity.rolls[stat] }]).damage - base
+        : 0
+    const best = Math.max(0, ...DAMAGE_SUBSTATS.map(gainOf))
+    const optConfig = database.optConfigs.get(member.teamChar.optConfigId)
+    let steps: ErStep[] | undefined
+    // (with weapons optimized, one of those may have what its artifacts lack)
+    if (worthOf && optConfig && !teamOpt.optimizeWeapons) {
+      await pause()
+      const others = Object.values({ ...sensitivity.arts, [key]: [] }).flat()
+      const pool = teamOptPool(
+        database.arts.values,
+        member,
+        optConfig,
+        teamOpt,
+        new Set(sensitivity.members.map((m) => m.location as string)),
+        new Set(others.map(({ id }) => id))
+      )
+      // (what its team gives it counts for its needs too)
+      const given = has - worthOf(worn).er
+      steps = inventoryErSteps({
+        own,
+        pool,
+        valuesOf,
+        worthOf,
+        isAllowed: (arts) => meetsSetRules(arts, optConfig.artSetExclusion),
+      }).map(({ er, cost }) => ({
+        er: er + given,
+        cost: Math.max(0, cost - MADE_UP * base) / time,
+      }))
     }
-    const erGain = (subs.enerRech_ ?? base) - base
     const build = result.builds[key]
     const sands = build?.sands ? database.arts.get(build.sands) : undefined
     const sandsMain = sands?.mainStatKey === 'enerRech_' ? artEr(sands.id) : 0
@@ -334,11 +389,15 @@ export async function teamErPrices(
     )
     const reach = maxEr[key]
     prices[key] = {
-      roll: Math.max(0, best - erGain) / time,
+      roll: Math.max(0, best - gainOf('enerRech_')) / time,
       er,
       floor,
-      saveScale: TEAM_ER_SAVE_SCALE,
-      ...(sandsMain > 0 && { sandsFree: has - sandsMain }),
+      ...(steps
+        ? { steps }
+        : {
+            saveScale: TEAM_ER_SAVE_SCALE,
+            ...(sandsMain > 0 && { sandsFree: has - sandsMain }),
+          }),
       ...(reach !== undefined && { cap: Math.max(has, floor + reach) }),
     }
   }

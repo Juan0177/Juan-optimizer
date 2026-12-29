@@ -135,6 +135,21 @@ describe('errors are told by themselves', () => {
     })
   })
 
+  it('not of a script loaded ahead, which its import asks for again', async () => {
+    const link = document.createElement('link')
+    link.rel = 'modulepreload'
+    link.href = own
+    document.body.append(link)
+    link.dispatchEvent(new Event('error'))
+    link.rel = 'stylesheet'
+    link.href = `${location.origin}/assets/style.css`
+    link.dispatchEvent(new Event('error'))
+    link.remove()
+    expect(await told()).toMatchObject([
+      { kind: 'load', message: 'Did not load: style.css' },
+    ])
+  })
+
   it('a worker’s error, by the place its event has', async () => {
     console.error(
       new ErrorEvent('error', {
@@ -224,6 +239,13 @@ describe('left out', () => {
     uncaught({ message: 'ResizeObserver loop completed with undelivered' })
     rejected(new DOMException('The user aborted a request.', 'AbortError'))
     uncaught({ message: "ReferenceError: Can't find variable: __gCrWeb" })
+    console.error(new Error('IndexedDB is not available'))
+    console.error(
+      new DOMException(
+        'The user denied permission to access the database.',
+        'UnknownError'
+      )
+    )
     expect(await told()).toEqual([])
   })
 

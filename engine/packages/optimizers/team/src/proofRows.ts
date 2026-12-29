@@ -6,6 +6,7 @@ import type { CeilingRows } from './ceilings'
 import type { SearchProblem } from './searchProblem'
 import type { SetPlan } from './setPlans'
 import { NO_SETS, ruledOut } from './setPlans'
+import type { SetRule } from './setRules'
 
 const READ = kqmOperations.indexOf('read')
 const THRESHOLD = kqmOperations.indexOf('threshold')
@@ -24,6 +25,8 @@ export interface ProofRows {
   sets: number[]
   /** How many sets there are, and the graph's column of each one's piece count (-1: none) */
   setColumns: number[]
+  /** The set rules, by those places of the sets */
+  allowed: SetRule | undefined
   /** Every build is one of these (4 pieces of a set are 2 as well) */
   plans: SetPlan[]
   /** The rows of a plan's bonuses, two of them: two sets are either way around */
@@ -70,8 +73,9 @@ function readBonuses(
 
 /** `undefined`: a slot has no piece, or a formula counts a set's pieces in a way no plan tells */
 export function proofRows(problem: SearchProblem): ProofRows | undefined {
-  const { arts, objective, allowed } = problem
+  const { arts, objective, rules } = problem
   const setKeys = [...new Set<string>(arts.map((art) => art.setKey))]
+  const allowed = rules?.(setKeys)
   // so many pieces of a set: what the set plan says, no formula
   const setNeeds: { set: number; n: number }[] = []
   const constraints = problem.constraints.filter(({ value, min }) => {
@@ -151,7 +155,7 @@ export function proofRows(problem: SearchProblem): ProofRows | undefined {
     ...[...four.keys()].map((a): SetPlan => ({ a, n: 4, b: -1 })),
   ].filter(
     (plan) =>
-      !ruledOut(plan, setKeys, allowed) &&
+      !ruledOut(plan, setKeys.length, allowed) &&
       setNeeds.every(
         ({ set, n }) => plan.n >= n && (plan.a === set || plan.b === set)
       )
@@ -164,6 +168,7 @@ export function proofRows(problem: SearchProblem): ProofRows | undefined {
     pieces,
     sets,
     setColumns,
+    allowed,
     plans,
     bonusRows: ({ a, n, b }) =>
       n === 4

@@ -5,6 +5,8 @@ export interface EarlyProblem {
   value: unknown
   /** The place in a file, for an error that came without its own */
   place?: string
+  /** A script loaded ahead: it arrived after all when the app starts */
+  isAhead?: boolean
 }
 
 export interface Early {
@@ -26,6 +28,57 @@ declare global {
   var __GO_BUILD__:
     | { id: string; currentRelease: { version: string } }
     | undefined
+  /** The browser keeps nothing for the site: its storage lasts until the page closes */
+  var __GO_STORAGE_BLOCKED__: boolean | undefined
+}
+
+/**
+ * Where the browser blocks the site's data, reading `localStorage` throws. The page then gets one
+ * that lasts until it closes, before any script reads it: in the page's head as text, as
+ * `watchStart`.
+ */
+export function replaceBlockedStorage() {
+  // (its entries are its own properties, as in a browser's)
+  class PageStorage {
+    [key: string]: unknown
+    get length(): number {
+      return Object.keys(this).length
+    }
+    key(index: number) {
+      const key = Object.keys(this)[index]
+      return key === undefined ? null : key
+    }
+    getItem(key: string) {
+      const own = Object.getOwnPropertyDescriptor(this, key)
+      return own ? own.value : null
+    }
+    setItem(key: string, value: unknown) {
+      Object.defineProperty(this, key, {
+        value: String(value),
+        configurable: true,
+        enumerable: true,
+        writable: true,
+      })
+    }
+    removeItem(key: string) {
+      delete this[key]
+    }
+    clear() {
+      for (const key of Object.keys(this)) delete this[key]
+    }
+  }
+  for (const name of ['localStorage', 'sessionStorage'] as const) {
+    try {
+      if (window[name]) continue
+    } catch {}
+    try {
+      Object.defineProperty(window, name, {
+        value: new PageStorage(),
+        configurable: true,
+      })
+      window.__GO_STORAGE_BLOCKED__ = true
+    } catch {}
+  }
 }
 
 /**
@@ -93,14 +146,19 @@ export function watchStart(
 
   const onError = (event: Event) => {
     const { error, message, filename, lineno, colno } = event as ErrorEvent
-    const { src, href } = event.target as HTMLScriptElement & HTMLLinkElement
+    const { src, href, rel } = event.target as HTMLScriptElement &
+      HTMLLinkElement
     const file = src || (event.target === window ? '' : href)
     if (message === undefined) {
       // (an ad blocker stops other sites')
       if (file.indexOf(location.origin) !== 0) return
       // An older page, kept by the browser, asks for scripts the site no longer has
       if (src && reloads()) return
-      problems.push({ kind: 'load', value: `Did not load: ${file}` })
+      problems.push({
+        kind: 'load',
+        value: `Did not load: ${file}`,
+        isAhead: rel === 'modulepreload',
+      })
       if (src) {
         clearTimeout(slow)
         say('failed')
@@ -188,7 +246,7 @@ export function watchStart(
       try {
         sessionStorage.removeItem(RELOADED)
       } catch {}
-      return problems.splice(0)
+      return problems.splice(0).filter((problem) => !problem.isAhead)
     },
   }
 }

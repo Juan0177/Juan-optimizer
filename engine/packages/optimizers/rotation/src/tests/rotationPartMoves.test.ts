@@ -1,7 +1,8 @@
+import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import { describe, expect, it } from 'vitest'
 import { countAdjacentSameMember } from '../rotationEdits'
-import { partMoves, withTurnOf } from '../rotationPartMoves'
+import { comboMoves, partMoves, withTurnOf } from '../rotationPartMoves'
 import { mainCombo, mainTurn, rotationParts } from '../rotationStarts'
 
 const members = (['HuTao', 'Bennett', 'Xingqiu', 'Zhongli'] as const).map(
@@ -109,6 +110,55 @@ describe('the rotations a whole visit away', () => {
         expect(bursts.length).toBeLessThan(characterKey === 'HuTao' ? 3 : 2)
       }
     }
+  })
+})
+
+describe('the main DPS’s combo as another', () => {
+  const swapped = (turn: string, own: readonly RotationMember[] = members) => {
+    const main = own[0]
+    const before = own.slice(1).map(({ name }) => `${name} E -> `)
+    const start = before.join('')
+    return comboMoves(
+      rotationWords(`${start}${main.name} ${turn}`, own),
+      rotationParts(own, main.characterKey)
+    ).map((move) => wordsRotationText(move.steps).replace(start, ''))
+  }
+
+  it('is each of its kit’s, about as long and once less, what is around it as it was', () => {
+    const turns = swapped('E N1 4[N2 CA] N3 Q')
+    // (4[N2 CA] takes about 6 s, N3 CA D 2.2 s, N3 D 1.4 s)
+    for (const combo of ['3[N3 CA D]', '2[N3 CA D]', '4[N3 D]', '3[N3 D]'])
+      expect(turns).toContain(`HuTao E N1 ${combo} N3 Q`)
+    expect(turns.every((turn) => /^HuTao E .+ Q$/.test(turn))).toBe(true)
+    expect(turns.some((turn) => turn.includes('[N2 CA] N3'))).toBe(false)
+  })
+
+  it('may have one Charged Attack before strings alone', () => {
+    expect(swapped('E 4[N2 CA]')).toContain('HuTao E N1 CA 3[N3 D]')
+  })
+
+  it('is one of plunges, or with a plunge after each Charged Attack, in a team for those', () => {
+    const team = (['Xiao', 'Xianyun'] as const).map((characterKey) => ({
+      characterKey,
+      name: characterKey,
+    }))
+    const turns = swapped('E Q 6[N1 CA]', team)
+    expect(turns).toContain('Xiao E Q 5[J HP[collision]]')
+    expect(turns).toContain('Xiao E Q 2[N2 CA J HP[collision]]')
+    expect(swapped('E 6[N1 CA]').join()).not.toMatch(/P/)
+  })
+
+  it('is all of what it attacks with between two Skills, where nothing is repeated too', () => {
+    // (N3 CA N2 D N3: 3.9 s)
+    const turns = swapped('E N3 CA N2 D N3 E N1')
+    for (const combo of ['3[N3 D]', '2[N3 D]', '2[N3 CA]', 'N1 CA 2[N3 D]'])
+      expect(turns).toContain(`HuTao E ${combo} E N1`)
+    expect(turns.every((turn) => turn.endsWith(' E N1'))).toBe(true)
+    expect(swapped('E CA 4[N2 CA] N1 Q')).toContain('HuTao E 5[N3 D] Q')
+  })
+
+  it('is none where it does not attack', () => {
+    expect(swapped('E N2 Q')).toEqual([])
   })
 })
 

@@ -1,10 +1,5 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { downloadJson, ImgIcon } from '@genshin-optimizer/common/ui'
-import type {
-  ArtCharDatabase,
-  LoadoutDataExportSetting,
-} from '@genshin-optimizer/gi/db'
-import { defLoadoutExportSetting } from '@genshin-optimizer/gi/db'
 import { useDatabase, useTeam } from '@genshin-optimizer/gi/db-ui'
 import { TeamDelModal } from '@genshin-optimizer/gi/ui'
 import { countUse } from '@genshin-optimizer/gi/usage'
@@ -38,6 +33,8 @@ import { useNavigate } from 'react-router-dom'
 import gcsimIcon from './CharacterDisplay/Tabs/TabTheorycraft/gcsim.png'
 import { GcsimDialog } from './gcsim/GcsimDialog'
 import { TeamBuildsDialog } from './TeamBuildsDialog'
+import { hasKqmBuilds, kqmTcBuilds } from './TeamOptimize/kqmShownBuilds'
+import { teamExportSettings } from './teamExport'
 
 /**
  * Export / duplicate / delete, next to the team's name on every tab of the team page: buttons, or
@@ -46,10 +43,13 @@ import { TeamBuildsDialog } from './TeamBuildsDialog'
 export function TeamActions({
   teamId,
   builds = false,
+  kqm = false,
 }: {
   teamId: string
   /** The picture of the members' builds too */
   builds?: boolean
+  /** On the KQM tab: its builds are exported, once it has some */
+  kqm?: boolean
 }) {
   const { t } = useTranslation('page_team')
   const navigate = useNavigate()
@@ -68,6 +68,11 @@ export function TeamActions({
     setExportAnchor(undefined)
     setMenuAnchor(undefined)
   }
+  const [withKqm, setWithKqm] = useState(false)
+  const openMenu = (set: (anchor: HTMLElement) => void, at: HTMLElement) => {
+    setWithKqm(kqm && hasKqmBuilds(database, teamId))
+    set(at)
+  }
   // (each member's build in use, or every build of the characters)
   const [allBuilds, setAllBuilds] = useState(false)
   // the export button's short-lived note: copied, or saved as a file instead
@@ -85,9 +90,19 @@ export function TeamActions({
     return JSON.stringify(
       database.teams.export(
         teamId,
-        allBuilds
-          ? everythingExported(database, teamId)
-          : activeExported(database, teamId)
+        teamExportSettings(database, teamId, {
+          everyBuild: allBuilds,
+          kqmBuilds: withKqm
+            ? kqmTcBuilds(
+                database,
+                teamId,
+                t('kqmSave.name', {
+                  defaultValue: 'KQM · {{team}}',
+                  team: name,
+                })
+              )
+            : undefined,
+        })
       )
     )
   }
@@ -176,15 +191,25 @@ export function TeamActions({
       <ListItemText
         primary={t('teamSettings.exportAllBuilds', 'Include every saved build')}
         secondary={
-          allBuilds
-            ? t(
-                'teamSettings.exportAllBuildsOn',
-                'All builds of these characters'
-              )
-            : t(
-                'teamSettings.exportAllBuildsOff',
-                'Only the build each member uses'
-              )
+          withKqm
+            ? allBuilds
+              ? t(
+                  'teamSettings.exportKqmAllBuilds',
+                  'The KQM builds, and all builds of these characters'
+                )
+              : t(
+                  'teamSettings.exportKqmBuilds',
+                  'Only the KQM builds shown here'
+                )
+            : allBuilds
+              ? t(
+                  'teamSettings.exportAllBuildsOn',
+                  'All builds of these characters'
+                )
+              : t(
+                  'teamSettings.exportAllBuildsOff',
+                  'Only the build each member uses'
+                )
         }
         secondaryTypographyProps={{ fontSize: 12 }}
       />
@@ -198,7 +223,12 @@ export function TeamActions({
         onHide={onHideDel}
         onDel={() => navigate('/teams')}
       />
-      <GcsimDialog open={showGcsim} onClose={onHideGcsim} teamId={teamId} />
+      <GcsimDialog
+        open={showGcsim}
+        onClose={onHideGcsim}
+        teamId={teamId}
+        fromKqm={kqm}
+      />
       {showBuilds && (
         <TeamBuildsDialog teamId={teamId} onClose={onHideBuilds} />
       )}
@@ -221,7 +251,7 @@ export function TeamActions({
             aria-label={t('teamSettings.actions', 'Team actions')}
             aria-haspopup="menu"
             aria-expanded={menuAnchor ? 'true' : undefined}
-            onClick={(e) => setMenuAnchor(e.currentTarget)}
+            onClick={(e) => openMenu(setMenuAnchor, e.currentTarget)}
           >
             <MoreHorizRoundedIcon />
           </IconButton>
@@ -301,7 +331,7 @@ export function TeamActions({
             disabled={noChars}
             aria-haspopup="menu"
             aria-expanded={exportAnchor ? 'true' : undefined}
-            onClick={(e) => setExportAnchor(e.currentTarget)}
+            onClick={(e) => openMenu(setExportAnchor, e.currentTarget)}
           />
         </span>
       </Tooltip>
@@ -328,51 +358,6 @@ export function TeamActions({
       />
     </Box>
   )
-}
-
-/** The team for an export: the build each member uses (as a TC build), and its multi-targets */
-function activeExported(
-  database: ArtCharDatabase,
-  teamId: string
-): LoadoutDataExportSetting {
-  return (database.teams.get(teamId)?.loadoutData ?? []).map((datum) => {
-    const loadout = datum && database.teamChars.get(datum.teamCharId)
-    if (!datum || !loadout) return defLoadoutExportSetting()
-    return {
-      convertEquipped: datum.buildType === 'equipped',
-      convertbuilds:
-        datum.buildType === 'real' && datum.buildId ? [datum.buildId] : [],
-      convertTcBuilds:
-        datum.buildType === 'tc' && datum.buildTcId ? [datum.buildTcId] : [],
-      exportCustomMultiTarget:
-        loadout.customMultiTargets?.map((_, i) => i) ?? [],
-    }
-  })
-}
-
-/**
- * The whole team for an export: each loadout's equipped and saved builds (as TC builds), its TC
- * builds and its multi-targets
- */
-function everythingExported(
-  database: ArtCharDatabase,
-  teamId: string
-): LoadoutDataExportSetting {
-  return (database.teams.get(teamId)?.loadoutData ?? []).map((datum) => {
-    const loadout = datum && database.teamChars.get(datum.teamCharId)
-    if (!datum || !loadout) return defLoadoutExportSetting()
-    const { key, customMultiTargets } = loadout
-    return {
-      convertEquipped: true,
-      convertbuilds: database.builds
-        .entriesForCharacter(key, datum.teamCharId)
-        .map(([id]) => id),
-      convertTcBuilds: database.buildTcs
-        .entriesForCharacter(key, datum.teamCharId)
-        .map(([id]) => id),
-      exportCustomMultiTarget: customMultiTargets?.map((_, i) => i) ?? [],
-    }
-  })
 }
 
 const fileSlug = (name: string) =>

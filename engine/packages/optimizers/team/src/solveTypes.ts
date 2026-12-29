@@ -23,6 +23,8 @@ import type { TeamOptRunRotation } from './runRotation'
 export interface TeamOptSolveInput {
   /** Alternative builds are searched while the user can interact with the result. */
   background?: boolean
+  /** The best build a careful search finds will do, without the proof that it is the best */
+  unproven?: boolean
   characterKey: CharacterKey
   arts: ICachedArtifact[]
   /** The team's rotation damage, as a function of the member's artifacts */
@@ -35,6 +37,12 @@ export interface TeamOptSolveInput {
   /** Told, after the search, how much of the space it went through */
   onWork?: (work: { tested: number; total: number }) => void
 }
+
+/** How a build is searched */
+export type TeamOptSearchEffort = Pick<
+  TeamOptSolveInput,
+  'background' | 'unproven'
+>
 
 /** Reusable GPU set ranker for one `(member, weapon)`: evaluates 4pc sets and 2pc+2pc pairs on one compiled pipeline. */
 export interface TeamOptSetRanker {

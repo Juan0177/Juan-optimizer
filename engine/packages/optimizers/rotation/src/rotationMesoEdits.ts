@@ -10,21 +10,9 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { RotationEditKinds } from './rotationEdits'
 import { fieldHits, visitHits } from './rotationEdits'
 import { plungesOf } from './rotationKit'
-import { repeatOf, roughSeconds } from './rotationWordParts'
+import { repeatOf } from './rotationWordParts'
 
 const isBurstWord = (word: string) => /^Q(?![a-z])/i.test(word)
-
-/** The most times a search repeats a group */
-const MOST_REPEATS = 20
-
-/** A main DPS's combos a search tries in place of its repeated one, at the same hits */
-const CARRY_MOTIFS = [
-  ['N1', 'CA', 'D'],
-  ['N2', 'CA', 'D'],
-  ['N3', 'CA', 'D'],
-  ['N4', 'D'],
-  ['N5', 'D'],
-]
 
 /** Waits tuned by these much: seconds, or frames for a wait written in frames */
 const WAIT_STEPS = [0.2, 0.5, 1]
@@ -66,41 +54,6 @@ export function splitTails(words: readonly string[]): string[][] {
     if (cutFirst) {
       replace([...group(times - 1, motif), ...cutFirst])
       replace([word, cutFirst[first]])
-    }
-  })
-  return out
-}
-
-/**
- * The main DPS's combos the search tries in place of its repeated group: the usual motifs (and
- * `plunge` when the team has a plunger's buff), each repeated about as long as the group
- * (`roughSeconds`) and once more or less, of the words its vocabulary has
- */
-function motifSwaps(
-  words: readonly string[],
-  vocabulary: readonly string[],
-  plunge: readonly string[] | undefined
-): string[][] {
-  const out: string[][] = []
-  const motifs = [
-    ...CARRY_MOTIFS.filter((m) => m.every((w) => vocabulary.includes(w))),
-    ...(plunge ? [plunge] : []),
-  ]
-  words.forEach((word, j) => {
-    const g = repeatOf(word)
-    if (!g) return
-    const inner = g.motif
-    const seconds = roughSeconds([word])
-    for (const motif of motifs) {
-      if (motif.join(' ') === inner.join(' ')) continue
-      const times = Math.max(1, Math.round(seconds / roughSeconds(motif)))
-      for (const n of new Set([times - 1, times, times + 1]))
-        if (n >= 1 && n <= MOST_REPEATS)
-          out.push([
-            ...words.slice(0, j),
-            ...group(n, motif),
-            ...words.slice(j + 1),
-          ])
     }
   })
   return out
@@ -155,9 +108,8 @@ export function tunedWaits(words: readonly string[]): string[][] {
 
 /**
  * Compound changes a rotation's single edits can't make, in one step each: the main DPS's
- * (`carry`) turn played as one of its templates plays it (`mainPartSuggestions`) or with its
- * repeated combo swapped for another, groups' last copies cut short, jump-plunges and cancelled
- * Charged Attacks as one, and waits tuned
+ * (`carry`) turn played as one of its templates plays it (`mainPartSuggestions`), groups' last
+ * copies cut short, jump-plunges and cancelled Charged Attacks as one, and waits tuned
  */
 export function mesoEdits(
   steps: readonly RotationWordStep[],
@@ -197,10 +149,7 @@ export function mesoEdits(
     if (kinds.attacks) {
       for (const next of splitTails(words)) out.push(withStep(i, next))
       if (i === carryStep)
-        for (const next of [
-          ...motifSwaps(words, own, plunge),
-          ...atomicPairs(words, own, plunge),
-        ])
+        for (const next of atomicPairs(words, own, plunge))
           out.push(withStep(i, next))
     }
     if (kinds.actions)

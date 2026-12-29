@@ -60,6 +60,8 @@
     "addFirstChar": "Setelah karakter pertama",
     "exportAllBuilds": "Sertakan semua build tersimpan",
     "exportAllBuildsOff": "Hanya build yang dipakai tiap anggota",
+    "exportKqmBuilds": "Hanya build KQM yang ditampilkan di sini",
+    "exportKqmAllBuilds": "Build KQM dan semua build karakter-karakter ini",
     "exportAllBuildsOn": "Semua build karakter-karakter ini",
     "exportGcsim": "Konfigurasi gcsim…"
   },
@@ -2081,6 +2083,7 @@
       "swap": "Ganti",
       "skillCasual": "Kasual",
       "energySkill": "Skill lagi, selama Burst menunggu Energy",
+      "shardDash": "Dash ke shard Crystallize",
       "framesShort": "f",
       "opener": "Hanya rotasi pertama (pembuka)",
       "openerIn": "Dihitung",
@@ -3180,6 +3183,7 @@
         "notes": "Diabaikan · yang pertama dimainkan",
         "otherwise": "Hanya dipakai saat siap, jika tidak pengganti setelah \"/\" dimainkan (Burst di sana juga hanya dipakai saat siap; kalkulator ER bawaannya setiap Burst ke-2)",
         "pickup": "Pengembara Hydro: dash mengambil 2 Sourcewater Droplet (hingga 4; D biasa tidak mengambil)",
+        "shard": "Ambil shard Crystallize sekarang (apa saja, atau dari elemen itu), seperti pick_up_crystallize di gcsim. Jika ada PU dalam rotasi, shard hanya diambil di tempat yang ditulis. Tanpa PU, dash mengambil satu, dan pemakai Archaic Petra melakukan dash ke shard sebelum meninggalkan medan.",
         "plungeTeam": "{{names}}: plunge tinggi atau rendah (P saja: ketinggian biasa); HP[collision] menambah hit tabrakan saat turun (HP[collision=0.5] pada separuhnya)",
         "plunges": "Plunging Attack: P pada ketinggian biasa, HP plunge tinggi, LP plunge rendah; [collision] menambah hit saat turun ([collision=0.5]: pada separuhnya). Ketinggian dan hit tabrakan dimainkan untuk Xiao, Hu Tao, Diluc, dan Furina; yang lain memainkan plunge biasanya",
         "ready": "Hanya dipakai saat siap: dilewati alih-alih menunggu, saat cooldown atau (linimasa Energy) kekurangan Energy (kalk. ER: Q? bawaannya setiap Burst ke-2; atur sendiri di chip Burst-nya)",
@@ -3444,6 +3448,7 @@
     "needsTarget": "gcsim butuh musuh (baris target) untuk berjalan: tempel ke konfigurasi yang memilikinya.",
     "noRotation": "Belum ada rotasi tertulis",
     "onDirectStats": "Memakai Stat langsung di sini: tidak ada gear untuk diekspor",
+    "noKqmBuilds": "Belum ada build KQM, jadi tiap anggota memakai build yang dipakainya. Jalankan Theorycraft KQM dulu untuk mengekspor build-nya.",
     "open": "Buka gcsim",
     "res": "{{res}}% RES",
     "resMixed": "RES campuran",
@@ -3453,7 +3458,10 @@
     "settings": "Musuh dan pengaturan",
     "startsEmpty": "mulai kosong",
     "swap": "ganti {{frames}} f",
-    "title": "Ekspor ke gcsim"
+    "title": "Ekspor ke gcsim",
+    "infoKqm": "Jika KQM dipilih, isinya build, rotasi, dan musuh dari KQM.",
+    "source": "Yang diekspor",
+    "rotationFromKqm": "Dari KQM: Optimasi tim belum punya rotasi"
   },
   "levels": {
     "imported": "Diimpor",
