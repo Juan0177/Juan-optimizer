@@ -1085,7 +1085,9 @@
       "firstRotation": "Rotation đầu",
       "seconds": "{{value}} s",
       "rotationDamage": "Sát thương mỗi rotation",
-      "menuHint": "Ảnh của kết quả này"
+      "menuHint": "Ảnh của kết quả này",
+      "current": "Ảnh các build hiện tại của đội",
+      "statsHint": "Ảnh gồm chỉ số của từng thành viên"
     },
     "kqm": {
       "progress": {

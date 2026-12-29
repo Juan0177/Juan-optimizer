@@ -1219,7 +1219,9 @@
       "firstRotation": "Première rotation",
       "seconds": "{{value}} s",
       "rotationDamage": "DGT par rotation",
-      "menuHint": "Une image de ce résultat"
+      "menuHint": "Une image de ce résultat",
+      "current": "Une image des builds actuels de l’équipe",
+      "statsHint": "Une image avec les stats de chaque membre"
     },
     "kqm": {
       "progress": {

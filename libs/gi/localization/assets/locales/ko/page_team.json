@@ -1085,7 +1085,9 @@
       "firstRotation": "첫 로테이션",
       "seconds": "{{value}}초",
       "rotationDamage": "로테이션당 피해",
-      "menuHint": "이 결과를 그림으로"
+      "menuHint": "이 결과를 그림으로",
+      "current": "팀의 현재 빌드를 그림으로",
+      "statsHint": "파티원별 스탯을 담은 그림"
     },
     "kqm": {
       "progress": {

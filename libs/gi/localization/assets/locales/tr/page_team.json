@@ -1152,7 +1152,9 @@
       "firstRotation": "İlk rotasyon",
       "seconds": "{{value}} sn",
       "rotationDamage": "Rotasyon başına hasar",
-      "menuHint": "Bu sonucun resmi"
+      "menuHint": "Bu sonucun resmi",
+      "current": "Takımın şu anki dizilimlerinin resmi",
+      "statsHint": "Her üyenin özellikleriyle bir resim"
     },
     "kqm": {
       "progress": {

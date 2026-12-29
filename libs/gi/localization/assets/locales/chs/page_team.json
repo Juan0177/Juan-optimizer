@@ -1085,7 +1085,9 @@
       "firstRotation": "首个循环",
       "seconds": "{{value}}秒",
       "rotationDamage": "每循环伤害",
-      "menuHint": "此结果的图片"
+      "menuHint": "此结果的图片",
+      "current": "当前配装的图片",
+      "statsHint": "包含每名成员属性的图片"
     },
     "kqm": {
       "progress": {

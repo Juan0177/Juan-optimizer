@@ -68,14 +68,12 @@ import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import CloseIcon from '@mui/icons-material/Close'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded'
-import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
 import MoreHorizRoundedIcon from '@mui/icons-material/MoreHorizRounded'
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded'
 import SaveIcon from '@mui/icons-material/Save'
 import TrendingDownIcon from '@mui/icons-material/TrendingDown'
 import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
 import UndoIcon from '@mui/icons-material/Undo'
-import ViewListRoundedIcon from '@mui/icons-material/ViewListRounded'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import {
   alpha,
@@ -161,6 +159,12 @@ import {
   TalentBadge,
 } from './memberBadges'
 import { DrawnCheck, sheenOnceSx } from './motion'
+import {
+  menuHintSx,
+  menuItemSx,
+  menuPaperSx,
+  PictureMenuItems,
+} from './PictureMenu'
 import type { ResultDetailsData } from './ResultDetails'
 import { useResultDetails } from './ResultDetails'
 import { ResultLayoutSwitch } from './ResultLayoutSwitch'
@@ -1832,18 +1836,7 @@ export function TeamOptResults({
                     onClose={() => setMoreAnchor(null)}
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                     transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                    slotProps={{
-                      paper: {
-                        sx: {
-                          mt: 0.75,
-                          minWidth: 220,
-                          borderRadius: tokens.radius.inset,
-                          bgcolor: tokens.raised,
-                          border: `1px solid ${tokens.hairlineStrong}`,
-                          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.55)',
-                        },
-                      },
-                    }}
+                    slotProps={{ paper: { sx: menuPaperSx } }}
                   >
                     {onCompareInvestments && (
                       <MenuItem
@@ -1865,43 +1858,14 @@ export function TeamOptResults({
                         </Box>
                       </MenuItem>
                     )}
-                    <MenuItem
-                      onClick={() => {
+                    <PictureMenuItems
+                      onPick={(kind) => {
                         setMoreAnchor(null)
+                        if (kind === 'card') return setTeamCardOpen(true)
                         detailsOpen.set(true)
                         setSheetPictureOpen(true)
                       }}
-                      sx={menuItemSx}
-                    >
-                      <ViewListRoundedIcon />
-                      <Box>
-                        {t('teamOpt.sheet.pictureTitle', 'Team sheet')}
-                        <Typography component="span" sx={menuHintSx}>
-                          {t(
-                            'teamOpt.sheet.menuHint',
-                            'A picture with the builds and rotation'
-                          )}
-                        </Typography>
-                      </Box>
-                    </MenuItem>
-                    <MenuItem
-                      onClick={() => {
-                        setMoreAnchor(null)
-                        setTeamCardOpen(true)
-                      }}
-                      sx={menuItemSx}
-                    >
-                      <ImageOutlinedIcon />
-                      <Box>
-                        {t('teamOpt.card.button', 'Team card')}
-                        <Typography component="span" sx={menuHintSx}>
-                          {t(
-                            'teamOpt.card.menuHint',
-                            'A picture of this result'
-                          )}
-                        </Typography>
-                      </Box>
-                    </MenuItem>
+                    />
                   </Menu>
                   {sheetPictureOpen && (
                     <SheetPictureDialog
@@ -2745,22 +2709,6 @@ const metaLinkSx: SxProps<Theme> = {
   '&:hover': { textDecorationColor: giTokens.parchment },
   '&.Mui-disabled': { color: 'text.secondary' },
 }
-const menuItemSx: SxProps<Theme> = {
-  gap: 1.5,
-  py: 1,
-  alignItems: 'flex-start',
-  fontSize: 13.5,
-  fontWeight: 600,
-  '& > svg': { fontSize: 18, mt: '1px', color: 'text.secondary' },
-}
-const menuHintSx: SxProps<Theme> = {
-  display: 'block',
-  fontSize: 12,
-  fontWeight: 450,
-  color: 'text.secondary',
-  mt: 0.125,
-}
-
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches

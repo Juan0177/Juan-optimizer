@@ -103,6 +103,7 @@ import {
   useTeamOptBuffs,
   useTeamOptResultBuffs,
 } from './buffs'
+import { CurrentPictures } from './CurrentPictures'
 import { useCalculateOnOpen } from './calculateOnOpen'
 import { DirectStatsButton } from './DirectStatsButton'
 import { ExtraBuffs } from './ExtraBuffs'
@@ -1571,6 +1572,16 @@ export default memo(function TeamBuildWorkspace({
                 />
               )
             ))}
+          {mode === 'inventory' && !!attackCount && (
+            <CurrentPictures
+              teamId={teamId}
+              members={members}
+              teamOpt={teamOpt}
+              rotationTime={rotationTime}
+              attackStates={wolfStates}
+              disabled={running}
+            />
+          )}
           {/* (moving the rotation in and out: at the right end, apart from writing it) */}
           {!showStart && (
             <RotationTransfer

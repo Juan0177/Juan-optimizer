@@ -1085,7 +1085,9 @@
       "firstRotation": "最初のローテ",
       "seconds": "{{value}}秒",
       "rotationDamage": "1ローテのダメージ",
-      "menuHint": "この結果の画像"
+      "menuHint": "この結果の画像",
+      "current": "チームの現在のビルドの画像",
+      "statsHint": "各メンバーのステータス入りの画像"
     },
     "kqm": {
       "progress": {

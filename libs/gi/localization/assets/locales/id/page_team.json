@@ -1085,7 +1085,9 @@
       "firstRotation": "Rotasi pertama",
       "seconds": "{{value}} s",
       "rotationDamage": "Damage per rotasi",
-      "menuHint": "Gambar hasil ini"
+      "menuHint": "Gambar hasil ini",
+      "current": "Gambar build tim saat ini",
+      "statsHint": "Gambar berisi stat tiap anggota"
     },
     "kqm": {
       "progress": {
