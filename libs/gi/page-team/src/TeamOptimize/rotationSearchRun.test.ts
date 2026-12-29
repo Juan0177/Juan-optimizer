@@ -1836,11 +1836,43 @@ describe('how long a rotation may be', () => {
     expect(timesOf(outcome.found)).toEqual([36])
   })
 
-  it('nothing is listed where all are longer', async () => {
-    const { outcome, error } = await search({ score, longest: 10, seconds: 10 })
-    expect(error).toBeUndefined()
-    expect(outcome.found).toEqual([])
-    expect(outcome.yours).toBeUndefined()
+  /** Kazuha's Skill is ready every 25 s: with it a lap takes a little more than that */
+  const waits: ScoreOf = ({ text }) => {
+    const laps = wordsOf(text, 'KaedeharaKazuha').filter((w) =>
+      /^h?E$/.test(w)
+    ).length
+    const rounds = roundsOf(text)
+    return scoreOf(dealt(text) * (rounds > 1 ? 1.05 : 1) + 200 * laps, {
+      time: Math.max(18 * rounds, 25.3 * laps),
+    })
+  }
+
+  it.each([
+    25, 20, 10,
+  ])('as long as one lap takes where someone’s cooldown makes that longer (%i s)', async (longest) => {
+    const { outcome, asked } = await search({ score: waits, longest })
+    const { found } = outcome
+    expect(found.length).toBeGreaterThan(1)
+    expect(found[0].time).toBe(25.3)
+    expect(Math.max(...timesOf(found))).toBeLessThan(27)
+    expect(asked.slice(1).filter(({ text }) => roundsOf(text) > 1)).toEqual([])
+  })
+
+  it('one written that takes a lap of the team’s is to beat; twice in a row it is not', async () => {
+    const own = await search({
+      score: waits,
+      longest: 25,
+      from: { text: written },
+    })
+    expect(own.outcome.yours).toMatchObject({ time: 25.3, isLong: false })
+    expect(own.outcome.found[0].dps).toBeGreaterThan(own.outcome.yours!.dps)
+    const { outcome } = await search({
+      score: waits,
+      longest: 25,
+      from: { text: twice },
+    })
+    expect(outcome.yours).toMatchObject({ time: 50.6, isLong: true })
+    expect(outcome.found[0].time).toBe(25.3)
   })
 })
 

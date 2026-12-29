@@ -38,7 +38,10 @@ import {
   shapesFirst,
   wholeLoopKey,
 } from '@genshin-optimizer/engine/optimizers/rotation'
-import type { RotationMember } from '@genshin-optimizer/engine/sim'
+import type {
+  RotationMember,
+  RotationWordStep,
+} from '@genshin-optimizer/engine/sim'
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { searchReach } from './rotationSearchReach'
@@ -70,6 +73,10 @@ import { loggedFailure, mainFailure, unknownFailure } from './runFailure'
 
 /** First rotations tried until builds are found for one */
 const FIRST_TRIES = 3
+/** The likely rotations a lap is looked for in, one with everyone but the main DPS once */
+const LAPS_ASKED = 12
+/** A rotation may take this much longer than the team's usual lap, where that is over the limit (s) */
+const LAP_MORE = 1
 /** Rotations are tried for this long before the best one gets builds (ms) */
 const LOOK_MS = 1_000
 /** One expected to beat the best by this much gets builds next… */
@@ -169,7 +176,10 @@ export interface RotationSearchRun {
   /** The rotation written, and its first rotation (an empty one: none) */
   written?: { text: string; opener: OpenerPlay }
   only?: RotationEditKinds
-  /** The longest a rotation may be (s), unless only yours is changed; none: any length */
+  /**
+   * The longest a rotation may be (s), unless only yours is changed, or one lap of the team takes
+   * longer; none: any length
+   */
   longest?: number
   /** How the tab's fight begins, and how long it lasts (s) */
   start: FightStart
@@ -278,6 +288,14 @@ class Signal {
   }
 }
 
+/** Whether no support plays twice in a rotation */
+const isOneLap = (steps: readonly RotationWordStep[], main: CharacterKey) => {
+  const supports = steps.flatMap(({ characterKey, words }) =>
+    words.length && characterKey !== main ? [characterKey] : []
+  )
+  return new Set(supports).size === supports.length
+}
+
 /** A figure worked out per rotation, kept */
 function perText<T>(work: (text: string) => T) {
   const kept = new Map<string, T>()
@@ -344,6 +362,8 @@ class RotationSearch {
   /** Until when rotations are tried before the next builds, where nothing went on beside the last */
   private restUntil = 0
   private deadline = Number.POSITIVE_INFINITY
+  /** The longest a rotation may be (s) */
+  private longest = Number.POSITIVE_INFINITY
 
   constructor(private readonly args: RotationSearchRun) {
     const { names, main, written, only, fight, buildSeconds = 0 } = args
@@ -481,8 +501,27 @@ class RotationSearch {
 
   /** Whether a play is longer than a rotation may be */
   private isLong(play: RotationScore) {
-    const { only, longest = Number.POSITIVE_INFINITY } = this.args
-    return !only && loopSeconds(play) > longest
+    return loopSeconds(play) > this.longest
+  }
+
+  /**
+   * The limit a search has, or a little more than one lap of the team takes where that is longer:
+   * one that waits for a 25 s cooldown takes 25.3 s
+   */
+  private async longestOf(player: RotationSearchPlayer) {
+    const { thread, names: members, main, only, longest } = this.args
+    if (only || !longest) return Number.POSITIVE_INFINITY
+    const texts = await likelyRotations(thread, { members, main }, LAPS_ASKED)
+    const single = texts.filter((text) => isOneLap(this.wordsOf(text), main))
+    const laps = await Promise.all(
+      (single.length ? single : texts)
+        .slice(0, FIRST_TRIES)
+        .map((text) => player.play(this.plainly(text)))
+    )
+    const times = laps.flatMap((lap) => (lap ? [loopSeconds(lap)] : []))
+    return times.length
+      ? Math.max(longest, Math.min(...times) + LAP_MORE)
+      : longest
   }
 
   /** What another has to be worth to be the best */
@@ -701,6 +740,7 @@ class RotationSearch {
   }: FirstBuilds): Promise<Tries> {
     const { text, opener } = rotation
     const tries = await this.triesWith(source, text)
+    this.longest = await this.longestOf(tries.player)
     const own = await this.ownPlay(tries, rotation)
     const { play } = own
     const { dps, time, pace } = source.shown
@@ -795,7 +835,8 @@ class RotationSearch {
       goesOn,
     }: { more?: string[]; fromKits?: boolean; goesOn?: boolean }
   ): Climb {
-    const { names, main, only, longest, thread, onTried } = this.args
+    const { names, main, only, thread, onTried } = this.args
+    const { longest } = this
     const { setup, funded } = base.source
     let stopped = false
     let count = 0
