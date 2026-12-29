@@ -1,14 +1,19 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import type {
   RotationSearchCommand,
   RotationSearchPool,
   RotationSearchReply,
-} from '../rotationSearchPool'
-import {
-  rotationSearchPool,
-  rotationSearchThreads,
 } from '../rotationSearchPool'
 import type { RotationSearchSetup } from '../rotationSearchScore'
 
@@ -24,6 +29,14 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', async (original) => ({
     return () => kqm.followers.delete(listener)
   },
 }))
+
+// (tests share their workers' modules: a pool loaded by an earlier file would not have the mock)
+let m: typeof import('../rotationSearchPool')
+beforeAll(async () => {
+  vi.resetModules()
+  m = await import('../rotationSearchPool.js')
+})
+afterAll(() => vi.resetModules())
 
 /** A worker whose plays end when the test says so */
 class HeldWorker {
@@ -62,7 +75,7 @@ let pool: RotationSearchPool
 beforeEach(() => {
   HeldWorker.made = []
   vi.stubGlobal('Worker', HeldWorker)
-  pool = rotationSearchPool(new ArtCharDatabase(1, new SandboxStorage()), 3)
+  pool = m.rotationSearchPool(new ArtCharDatabase(1, new SandboxStorage()), 3)
 })
 afterEach(() => {
   pool.release()
@@ -124,7 +137,7 @@ describe('the threads a rotation search plays with', () => {
     for (const tell of kqm.followers) tell()
     expect(busy()).toHaveLength(3)
 
-    const other = rotationSearchPool(
+    const other = m.rotationSearchPool(
       new ArtCharDatabase(1, new SandboxStorage()),
       3
     )
@@ -244,7 +257,7 @@ it.each([
     hardwareConcurrency: cores,
     deviceMemory: memory,
   })
-  expect(rotationSearchThreads()).toBe(threads)
+  expect(m.rotationSearchThreads()).toBe(threads)
 })
 
 it('plays in 3 threads in Safari, which doesn’t say how little a page may take', () => {
@@ -252,5 +265,5 @@ it('plays in 3 threads in Safari, which doesn’t say how little a page may take
     hardwareConcurrency: 8,
     userAgent: 'Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 Safari/605.1.15',
   })
-  expect(rotationSearchThreads()).toBe(3)
+  expect(m.rotationSearchThreads()).toBe(3)
 })
