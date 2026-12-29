@@ -1,7 +1,6 @@
 import type { PageName } from '@genshin-optimizer/gi/usage'
 import { renderHook } from '@testing-library/react'
 
-const files = { 'team-optimize': ['a.js', 'b.js'], 'team-kqm': ['c.js'] }
 const get = vi.fn()
 const asked = () => get.mock.calls.map(([file]) => file)
 
@@ -16,13 +15,13 @@ async function open(...pages: PageName[]) {
   }
 }
 
-describe('the scripts of a run’s workers', () => {
+describe('the scripts of the workers', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.resetModules()
     get.mockReset().mockImplementation(async () => new Response('code'))
     vi.stubGlobal('fetch', get)
-    vi.stubGlobal('__GO_RUN_FILES__', files)
+    vi.stubGlobal('__GO_RUN_FILES__', ['a.js'])
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -30,9 +29,28 @@ describe('the scripts of a run’s workers', () => {
     Reflect.deleteProperty(navigator, 'connection')
   })
 
-  it('are fetched once, when the page it starts from is opened', async () => {
-    await open('home', 'team-kqm', 'team-optimize', 'team-kqm')
-    expect(asked()).toEqual(['c.js', 'a.js', 'b.js'])
+  it('are fetched once, from the team’s page on', async () => {
+    vi.stubGlobal('__GO_RUN_FILES__', ['a.js', 'b.js'])
+    await open('home', 'teams')
+    expect(asked()).toEqual([])
+    await open('team', 'team-kqm', 'team-optimize', 'team-kqm')
+    expect(asked()).toEqual(['a.js', 'b.js'])
+  })
+
+  it('are fetched one after the other', async () => {
+    vi.stubGlobal('__GO_RUN_FILES__', ['a.js', 'b.js'])
+    let come!: (file: Response) => void
+    get.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          come = resolve
+        })
+    )
+    await open('team', 'team-optimize')
+    expect(asked()).toEqual(['a.js'])
+    come(new Response('code'))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(asked()).toEqual(['a.js', 'b.js'])
   })
 
   it('are asked for twice, and again at the next visit', async () => {
@@ -40,7 +58,7 @@ describe('the scripts of a run’s workers', () => {
       .mockRejectedValueOnce(new TypeError('offline'))
       .mockRejectedValueOnce(new TypeError('offline'))
     await open('team-kqm', 'home', 'team-kqm', 'home', 'team-kqm')
-    expect(asked()).toEqual(['c.js', 'c.js', 'c.js'])
+    expect(asked()).toEqual(['a.js', 'a.js', 'a.js'])
   })
 
   it('are asked for again when nothing of them comes', async () => {
@@ -51,11 +69,11 @@ describe('the scripts of a run’s workers', () => {
         )
     )
     await open('team-kqm')
-    await vi.advanceTimersByTimeAsync(9_900)
-    expect(asked()).toEqual(['c.js'])
+    await vi.advanceTimersByTimeAsync(29_900)
+    expect(asked()).toEqual(['a.js'])
     await vi.advanceTimersByTimeAsync(200)
-    expect(asked()).toEqual(['c.js', 'c.js'])
-    await vi.advanceTimersByTimeAsync(60_000)
+    expect(asked()).toEqual(['a.js', 'a.js'])
+    await vi.advanceTimersByTimeAsync(90_000)
     expect(asked()).toHaveLength(2)
   })
 

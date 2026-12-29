@@ -30,6 +30,7 @@ import {
   stripBetaKeys,
 } from './vite-plugin-released.mts'
 import { seoPagesPlugin } from './vite-plugin-seo-pages.mts'
+import { sharedWorkers } from './vite-plugin-shared-workers.mts'
 import { webpAssets } from './vite-plugin-webp.mts'
 
 /**
@@ -54,6 +55,18 @@ const beta = readBetaContent(resolve(__dirname, 'beta-content.json'))
  * The default build is the beta site (gi-beta73.github.io), with everything.
  */
 const released = process.env.GO_RELEASED === '1'
+
+const workerPlugins = () => [
+  noWorkerPresentation(),
+  released && releasedOnlyPlugin(beta, { locales: false }),
+  nxViteTsPaths(),
+]
+const workers = sharedWorkers(
+  ['../../engine/packages', '../../libs', 'src'].map((dir) =>
+    resolve(__dirname, dir)
+  ),
+  workerPlugins
+)
 
 /**
  * Loading/validating the database needs ~50 kB of the ~1 MB game data file (allStat_gen.json).
@@ -385,22 +398,7 @@ const buildId = Date.now().toString(36)
  * its file name (and stays in the visitors' caches) from one deploy to the next.
  */
 const PAGE_GLOBAL = 'globalThis.__GO_BUILD__'
-/** The workers a run starts with, by the page it starts from (see src/app/runFiles.ts) */
-const RUN_WORKERS = {
-  'team-optimize': ['teamOpt.worker', 'rotationSearch.worker'],
-  'team-kqm': ['kqmRun.worker', 'kqmBuild.worker'],
-}
-function runFiles(files: readonly string[]) {
-  const fileOf = (worker: string) => {
-    const file = files.find((file) => file.startsWith(`assets/${worker}-`))
-    if (!file) throw new Error(`No file for ${worker} (RUN_WORKERS)`)
-    return file
-  }
-  return Object.fromEntries(
-    Object.entries(RUN_WORKERS).map(([page, of]) => [page, of.map(fileOf)])
-  )
-}
-function pageGlobals(files: readonly string[]) {
+function pageGlobals() {
   const releases = readReleases()
   const { version, date } = releases[0]
   return {
@@ -409,7 +407,8 @@ function pageGlobals(files: readonly string[]) {
     currentRelease: { version, date },
     whatsNew: changelog.newestNotes(releases),
     hasEarlierReleases: releases.filter(changelog.hasNotes).length > 1,
-    runFiles: runFiles(files),
+    // (what a run's workers are made of: see src/app/runFiles.ts)
+    runFiles: workers.files,
   }
 }
 /**
@@ -426,10 +425,10 @@ function buildVersionPlugin(): Plugin {
   return {
     name: 'go-build-version',
     apply: 'build',
-    transformIndexHtml: (_html, { bundle = {} }) => [
+    transformIndexHtml: () => [
       {
         tag: 'script',
-        children: `${PAGE_GLOBAL}=${JSON.stringify(pageGlobals(Object.keys(bundle))).replaceAll('<', '\\u003c')}`,
+        children: `${PAGE_GLOBAL}=${JSON.stringify(pageGlobals()).replaceAll('<', '\\u003c')}`,
         injectTo: 'head',
       },
     ],
@@ -484,6 +483,7 @@ export default defineConfig(({ command }) => ({
   plugins: [
     // the released-only build leaves the beta content out (see vite-plugin-released.mts)
     released && releasedOnlyPlugin(beta),
+    workers.plugin,
     // Production builds ship large PNG art as WebP (see vite-plugin-webp.mts).
     webpAssets({
       cacheDir: resolve(__dirname, '../../node_modules/.cache/go-webp'),
@@ -574,18 +574,8 @@ export default defineConfig(({ command }) => ({
     __GO_BETA_LABEL__: JSON.stringify(released ? '' : (beta.label ?? 'Beta')),
   },
 
-  // Uncomment this if you are using workers.
-  worker: {
-    // https://vitejs.dev/guide/migration#worker-plugins-is-now-a-function
-    plugins: () =>
-      released
-        ? [
-            noWorkerPresentation(),
-            releasedOnlyPlugin(beta, { locales: false }),
-            nxViteTsPaths(),
-          ]
-        : [noWorkerPresentation(), nxViteTsPaths()],
-  },
+  // (one that `sharedWorkers` does not know)
+  worker: { plugins: workerPlugins },
 
   build: {
     outDir: released
