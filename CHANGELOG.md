@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.25](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.25) (2026-12-30)
+
+### Fixed
+
+- **Runs on slow connections.** Team optimize, KQM and rotation searches start much sooner after an update, as there is far less to download.
+
 ## [v2.0.24](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.24) (2026-12-30)
 
 ### Improved

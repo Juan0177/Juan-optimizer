@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.25",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Runs on slow connections.** Team optimize, KQM and rotation searches start much sooner after an update, as there is far less to download."
+    ]
+  },
+  {
     "version": "2.0.24",
     "date": "2026-12-30",
     "improved": [
