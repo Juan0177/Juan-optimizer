@@ -1,11 +1,12 @@
 import type { PageName } from '@genshin-optimizer/gi/usage'
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
+import { newerBuild, onNewerBuild } from './updateCheck'
 
 /** The scripts of the workers, which they share (stamped into the page at build time) */
 declare const __GO_RUN_FILES__: string[] | undefined
 
-/** Where runs start, and the page before */
-const PAGES: PageName[] = ['team', 'team-optimize', 'team-kqm']
+/** Where runs start, and the pages before */
+const PAGES: PageName[] = ['teams', 'team', 'team-optimize', 'team-kqm']
 
 /** After the page's own scripts (ms) */
 const WAIT_MS = 1500
@@ -13,6 +14,7 @@ const WAIT_MS = 1500
 const STALLED_MS = 30_000
 const asked = new Set<string>()
 let isFetching = false
+const isReplaced = () => !!newerBuild()
 
 /** On a connection that is metered or very slow, nothing is fetched ahead */
 export function isMetered() {
@@ -61,13 +63,16 @@ async function fetchAhead(files: string[]) {
 
 /**
  * Has the workers in the browser's cache before a run starts: they are 0.9 MB, new after every
- * deploy, and a run whose worker doesn't come has to do its work on the page
+ * deploy, and a run whose worker doesn't come has to do its work on the page. The site drops the
+ * files of earlier builds in time: a tab left open gets its own once a newer build is live.
  */
 export function useRunFiles(page: PageName) {
+  const isNeeded =
+    useSyncExternalStore(onNewerBuild, isReplaced) || PAGES.includes(page)
   useEffect(() => {
     const files = __GO_RUN_FILES__
-    if (!files || !PAGES.includes(page) || isMetered()) return
+    if (!files || !isNeeded || isMetered()) return
     const timer = setTimeout(() => fetchAhead(files), WAIT_MS)
     return () => clearTimeout(timer)
-  }, [page])
+  }, [isNeeded, page])
 }

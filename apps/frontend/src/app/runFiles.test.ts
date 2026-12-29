@@ -1,6 +1,17 @@
 import type { PageName } from '@genshin-optimizer/gi/usage'
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 
+const live = vi.hoisted(() => ({
+  build: undefined as string | undefined,
+  listeners: new Set<() => void>(),
+}))
+vi.mock('./updateCheck', () => ({
+  newerBuild: () => live.build,
+  onNewerBuild: (listener: () => void) => {
+    live.listeners.add(listener)
+    return () => live.listeners.delete(listener)
+  },
+}))
 const get = vi.fn()
 const asked = () => get.mock.calls.map(([file]) => file)
 
@@ -22,6 +33,7 @@ describe('the scripts of the workers', () => {
     get.mockReset().mockImplementation(async () => new Response('code'))
     vi.stubGlobal('fetch', get)
     vi.stubGlobal('__GO_RUN_FILES__', ['a.js'])
+    live.build = undefined
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -29,12 +41,27 @@ describe('the scripts of the workers', () => {
     Reflect.deleteProperty(navigator, 'connection')
   })
 
-  it('are fetched once, from the team’s page on', async () => {
+  it('are fetched once, from the list of teams on', async () => {
     vi.stubGlobal('__GO_RUN_FILES__', ['a.js', 'b.js'])
-    await open('home', 'teams')
+    await open('home', 'artifacts')
     expect(asked()).toEqual([])
-    await open('team', 'team-kqm', 'team-optimize', 'team-kqm')
+    await open('teams')
     expect(asked()).toEqual(['a.js', 'b.js'])
+    await open('team', 'team-kqm', 'team-optimize', 'team-kqm')
+    expect(asked()).toHaveLength(2)
+  })
+
+  it('are fetched on any page once a newer build is live, while the site still has them', async () => {
+    await open('artifacts')
+    expect(asked()).toEqual([])
+    live.build = 'newer'
+    act(() => {
+      for (const listener of live.listeners) listener()
+    })
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(asked()).toEqual(['a.js'])
+    await open('teams', 'team')
+    expect(asked()).toHaveLength(1)
   })
 
   it('are fetched one after the other', async () => {
