@@ -25,7 +25,8 @@ const { build, builds, database, pick, played, settings, teamId, variable } =
     { key: 'StaffOfTheScarletSands', refinement: 1 },
     { key: 'Deathmatch', refinement: 3 },
     { key: 'FavoniusLance', refinement: 5 },
-    { key: 'ThrillingTalesOfDragonSlayers', refinement: 5 },
+    // (left out of the choice: the team's play has no times for it, so it is played on its own)
+    { key: 'ThrillingTalesOfDragonSlayers', refinement: 5, ticked: false },
     { key: 'SacrificialFragments', refinement: 5 },
     { key: 'MappaMare', refinement: 2 },
   ])

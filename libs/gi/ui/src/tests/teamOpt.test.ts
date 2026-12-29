@@ -2224,7 +2224,7 @@ describe('team optimize', () => {
     })
     expect(replaced.weapons[ayaka]).toBe(dullBlade)
     expect(replaced.untickedWeapons).toBeUndefined()
-    // 1–3★ / < Lv. 70 weapons are disabled by default unless explicitly ticked in includedWeapons
+    // 1–2★ / < Lv. 70 weapons are disabled by default unless explicitly ticked in includedWeapons
     const defaultHiddenOnly = await run({
       optimizeWeapons: true,
       excludedWeapons: [mistsplitter.id],
