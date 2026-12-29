@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.27",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Enlightened constellations.** A Skill that a constellation makes free for a moment no longer waits for its cooldown when you use it three times in a row, so rotations built around it get shorter. A team saved before shows it once you use Replace rotation in Write rotation."
+    ]
+  },
+  {
     "version": "2.0.26",
     "date": "2026-12-30",
     "fixed": [

@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.27](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.27) (2026-12-30)
+
+### Fixed
+
+- **Enlightened constellations.** A Skill that a constellation makes free for a moment no longer waits for its cooldown when you use it three times in a row, so rotations built around it get shorter. A team saved before shows it once you use Replace rotation in Write rotation.
+
 ## [v2.0.26](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.26) (2026-12-30)
 
 ### Fixed
