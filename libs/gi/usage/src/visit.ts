@@ -309,6 +309,8 @@ function hasDied({ isShown, page, at, running, age }: Kept) {
 
 function tellDeath(kept: Kept) {
   if (kept.running.length) options!.onDied?.(kept.running)
+  // (its last sign of life: right after a run began, or minutes into it)
+  note('stopped', kept.at - kept.began)
   countProblem(
     {
       kind: 'died',
@@ -384,8 +386,12 @@ function openPage() {
 function changed(what: string) {
   if (!open) return
   isChanged = true
-  const seconds = Math.round((Date.now() - open.began) / SECOND)
-  trail = [...trail, `${seconds} ${what}`].slice(-TRAIL)
+  note(what, Date.now() - open.began)
+}
+
+/** A step of the visit, `after` so many ms of it */
+function note(what: string, after: number) {
+  trail = [...trail, `${Math.round(after / SECOND)} ${what}`].slice(-TRAIL)
 }
 
 /** Adds the time since the last call to the visit and its page, when it was in use */

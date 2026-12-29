@@ -381,6 +381,7 @@ describe('an error', () => {
     countRun('kqm')
     await pass(7000)
     die()
+    await pass(60_000)
     load('reload')
     await pass(2000)
     expect(last().problems).toMatchObject([
@@ -389,7 +390,7 @@ describe('an error', () => {
         message: 'The tab died during kqm',
         page: 'team-kqm',
         running: ['kqm'],
-        trail: ['0 team-kqm', '0 run kqm'],
+        trail: ['0 team-kqm', '0 run kqm', '5 stopped'],
       },
     ])
     expect(last().visit.runs).toEqual({ kqm: { started: 1 } })

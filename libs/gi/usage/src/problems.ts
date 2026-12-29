@@ -11,14 +11,20 @@ let isGoing = false
 const counted = new WeakMap<Error, string>()
 
 /**
- * Nothing to fix: cancelled on purpose, a layout the browser finishes later, another site's script, one
- * that Chrome puts into its pages on an iPhone, a browser without IndexedDB (an iPhone in Lockdown
- * Mode) or that denies it (Safari with cookies blocked too): the data go elsewhere then
+ * Nothing to fix: cancelled on purpose, a layout the browser finishes later, a browser without
+ * IndexedDB (an iPhone in Lockdown Mode) or that denies it (Safari with cookies blocked too): the
+ * data go elsewhere then
  */
 const HARMLESS =
-  /^AbortError|ResizeObserver loop|^Script error\.?$|__gCrWeb|^Error: IndexedDB is not available|^UnknownError: The user denied permission|^SecurityError: IDBFactory\.open\(\) called in an invalid security context/
+  /^AbortError|ResizeObserver loop|^Error: IndexedDB is not available|^UnknownError: The user denied permission|^SecurityError: IDBFactory\.open\(\) called in an invalid security context/
 const NOT_LOADED =
   /dynamically imported module|Importing a module script failed|Unable to preload CSS/
+/**
+ * An uncaught error of the site names one of its files. One that names none was thrown by a script
+ * put into the page (an iPhone browser's own, an extension's) or another site's, unless the browser
+ * had no memory left to say where (Firefox)
+ */
+const NO_MEMORY = /out of memory/i
 const MAX_FRAMES = 40
 /** A page that said it goes, and is still there after this long, stays (it only started a download) */
 const STAYS = 10_000
@@ -54,11 +60,13 @@ function report(
   const stack = error?.stack || values.map(placeOf).find(Boolean) || place
   // (an extension's error can crash the app all the same)
   if (HARMLESS.test(message) || (kind !== 'crash' && isForeign(stack))) return
+  const places = placesOf(stack) || placesOf(place)
+  if (kind === 'error' && !places && !NO_MEMORY.test(message)) return
   const isTrace = kind !== 'crash' && kind !== 'storage' && kind !== 'start'
   const key = countProblem({
     kind: isTrace && NOT_LOADED.test(message) ? 'load' : kind,
     message,
-    stack: placesOf(stack) || placesOf(place),
+    stack: places,
     components: placesOf(components),
   })
   if (key && error) counted.set(error, key)
