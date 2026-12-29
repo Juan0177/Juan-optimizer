@@ -1,5 +1,10 @@
-import type { PostedError } from '@genshin-optimizer/common/util'
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  deviceMemoryGb,
+  errorFrom,
+  steadyWorker,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import { yieldTask } from '../GOSolver/yieldTask.js'
 import type { KqmMains, KqmMainValues, KqmSets } from './pieces.js'
 import type { KqmProblem, KqmProblemSpec } from './problem.js'
@@ -60,7 +65,7 @@ interface Job {
   reject: (e: unknown) => void
 }
 interface Slot {
-  worker: Worker
+  worker: SteadyWorker
   /** Until then its jobs go to the workers that have loaded */
   ready: boolean
   /** The main stats' values it was sent */
@@ -102,9 +107,6 @@ let inlineRunning = false
 export function kqmParallelism() {
   return workersUsable() ? poolSize() : 1
 }
-/** The device's memory in GB, 8 at most (undefined: the browser does not tell) */
-const deviceMemoryGb = () =>
-  (globalThis.navigator as { deviceMemory?: number } | undefined)?.deviceMemory
 /**
  * The workers a run has. It waits for its formulas as much as for most searches, so more than 3 add
  * little; `long`: while it waits for searches that prove their rolls and take long. Each is a whole
@@ -168,9 +170,12 @@ function startNeededWorkers() {
 function startWorkers(count: number) {
   while (slots.length < count) {
     const slot: Slot = {
-      worker: new Worker(new URL('./worker.ts', import.meta.url), {
-        type: 'module',
-      }),
+      worker: steadyWorker(
+        () =>
+          new Worker(new URL('./worker.ts', import.meta.url), {
+            type: 'module',
+          })
+      ),
       ready: false,
       problems: new Map(),
       jobs: [],

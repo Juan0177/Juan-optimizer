@@ -1,4 +1,5 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { WORKER_START_MS } from '@genshin-optimizer/common/util'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TeamOptPickReply } from '../pickClient'
@@ -85,6 +86,26 @@ describe('picks on a result, worked out in a worker', () => {
     const [{ result: sent }] = worker.asked('openSession')
     expect(sent).toEqual({ builds: {} })
     expect(teamOptResultSession).not.toHaveBeenCalled()
+  })
+
+  it('opens it on the page where the worker never says a word', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const opening = open()
+    vi.advanceTimersByTime(WORKER_START_MS)
+    expect((await opening)?.best).toBe(7)
+    expect(StubWorker.all[0].terminate).toHaveBeenCalled()
+  })
+
+  it('…but waits for one that has started and takes long to open it', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const opening = open()
+    const [worker] = StubWorker.all
+    worker.reply({ type: 'ready' })
+    vi.advanceTimersByTime(WORKER_START_MS * 2)
+    const [{ id }] = worker.asked('openSession')
+    worker.reply({ type: 'sessionOpen', id, best: 100 })
+    expect((await opening)?.best).toBe(100)
   })
 
   it('gives a pick’s figures first, then the pick with its rankings', async () => {

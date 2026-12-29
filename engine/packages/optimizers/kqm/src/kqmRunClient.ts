@@ -1,5 +1,10 @@
-import type { PostedError } from '@genshin-optimizer/common/util'
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  errorFrom,
+  steadyWorker,
+  WORKER_START_MS,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import {
   TeamOptCancelled,
   TeamOptSettingsError,
@@ -87,8 +92,6 @@ interface Asked {
 
 /** What is asked is cancelled by a function the worker can't call: looked at this often (ms) */
 const CANCEL_LOOK_MS = 40
-/** A worker that has not loaded by then won't */
-const START_MS = 30_000
 /** A run's worker answers the picks on its result, and is ended after this long without one */
 const IDLE_MS = 600_000
 
@@ -99,7 +102,7 @@ class RunWorker {
   readonly asked = new Map<number, Asked>()
   readonly dropped = new Set<number>()
   closed = false
-  private readonly worker: Worker
+  private readonly worker: SteadyWorker
   private nextId = 0
   private look?: ReturnType<typeof setInterval>
   private idle?: ReturnType<typeof setTimeout>
@@ -108,16 +111,19 @@ class RunWorker {
 
   constructor() {
     try {
-      // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
-      this.worker = new Worker(new URL('./kqmRun.worker.ts', import.meta.url), {
-        type: 'module',
-      })
+      this.worker = steadyWorker(
+        () =>
+          // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
+          new Worker(new URL('./kqmRun.worker.ts', import.meta.url), {
+            type: 'module',
+          })
+      )
     } catch {
       throw new WorkerUnavailable('Workers are missing')
     }
     this.late = setTimeout(
       () => this.end(new WorkerUnavailable('The KQM worker did not start')),
-      START_MS
+      WORKER_START_MS
     )
     this.worker.onmessage = ({ data }: MessageEvent<KqmWorkerReply>) =>
       this.answer(data)

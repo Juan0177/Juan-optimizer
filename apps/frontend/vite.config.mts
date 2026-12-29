@@ -12,12 +12,15 @@ import { viteStaticCopy } from 'vite-plugin-static-copy'
 // biome-ignore lint/style/noRestrictedImports: the build plugin below must run the exact derivation used at runtime
 import { deriveCoreStats } from '../../engine/packages/data/stats/src/coreStats/derive'
 import { testTier } from '../../engine/tools/testTier.mjs'
+// biome-ignore lint/style/noRestrictedImports: put into the page as text
+import { siteLanguage } from '../../libs/gi/i18n/src/siteLanguage'
 // biome-ignore lint/style/noRestrictedImports: as above
 import * as changelog from '../../libs/gi/ui/src/changelog/types'
 // biome-ignore lint/style/noRestrictedImports: put into the page as text
-import { watchStart } from '../../libs/gi/usage/src/early'
+import { type StartWords, watchStart } from '../../libs/gi/usage/src/early'
 import pkg from '../../package.json' with { type: 'json' }
 import { missingLocales } from './locales-missing.mts'
+import { importAgain } from './src/app/importAgain'
 import { bootProgressPlugin } from './vite-plugin-boot-progress.mts' // juanlab
 import {
   betaKeys,
@@ -220,9 +223,23 @@ function bootLocalesPlugin(): Plugin {
 // juanlab: il sito del fork (GitHub Pages, sotto /Juan-optimizer/)
 const SITE_URL = 'https://juan0177.github.io/Juan-optimizer/'
 
+/** What it says to the visitor, in each language: the page has it before any text is loaded */
+function startWords() {
+  const base = resolve(__dirname, '../../libs/gi/localization/assets/locales')
+  const words: Record<string, StartWords> = {}
+  for (const language of readdirSync(base)) {
+    const file = resolve(base, language, 'page_error.json')
+    const { start, refresh } = JSON.parse(readFileSync(file, 'utf8'))
+    words[language] = { ...start, again: refresh }
+  }
+  return JSON.stringify(words).replaceAll('<', '\\u003c')
+}
 /** The page's first script: it tells of an app that never starts (see libs/gi/usage/src/early.ts) */
 function earlyWatchPlugin(): Plugin {
-  const { code } = minifySync('early.js', `(${watchStart})()`)
+  const { code } = minifySync(
+    'early.js',
+    `(${watchStart})(${startWords()}, ${siteLanguage})`
+  )
   return {
     name: 'go-early-watch',
     apply: 'build',
@@ -232,6 +249,29 @@ function earlyWatchPlugin(): Plugin {
         '<meta charset="utf-8" />',
         (meta) => `${meta}<script>${code}</script>`
       ),
+  }
+}
+
+/** A script that did not arrive is asked for again (see src/app/importAgain.ts) */
+function importAgainPlugin(): Plugin {
+  // (main.tsx reloads the page: until it is gone, the import would come back as `undefined`)
+  const unlessReloaded =
+    '(error) => { handlePreloadError(error); return new Promise(() => {}) }'
+  const once = 'baseModule().catch(handlePreloadError)'
+  let isIn = false
+  return {
+    name: 'go-import-again',
+    apply: 'build',
+    transform: {
+      filter: { id: /vite\/preload-helper/ },
+      handler(code) {
+        isIn = code.includes(once)
+        return `${code.replace(once, `importAgain(baseModule).catch(${unlessReloaded})`)}\n${importAgain}`
+      },
+    },
+    generateBundle() {
+      if (!isIn) this.error('Vite imports scripts another way: see importAgain')
+    },
   }
 }
 
@@ -369,6 +409,7 @@ export default defineConfig(({ command }) => ({
     bootProgressPlugin(),
     // (la sorveglianza dell'avvio di Stellar: sul nostro sito non manda niente, libs/gi/usage/src/early.ts)
     earlyWatchPlugin(),
+    importAgainPlugin(),
     // static landing pages (/<name>-optimizer/, /optimizers/), sitemap.xml and robots.txt
     seoPagesPlugin({
       siteUrl: SITE_URL,
@@ -396,6 +437,9 @@ export default defineConfig(({ command }) => ({
           src: normalizePath(resolve('../../docs/import-spec.html')),
           dest: 'import-spec',
           rename: 'index.html',
+          // (nothing on the released site names the beta one)
+          transform: (html: string) =>
+            released ? html.replace(/<!--beta-->.*<!--\/beta-->/s, '') : html,
         },
       ],
       // Force page to reload if we change any of the above files

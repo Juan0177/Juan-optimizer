@@ -776,6 +776,8 @@
       "asItIsShort": "Calcular tal cual",
       "belowNowShort": "Por debajo de la actual · {{value}}",
       "belowNowUnmet": "no puede mantener su build actual: no cumple sus requisitos (p. ej., RE mínima)",
+      "currentMisses": "Builds actuales {{value}}",
+      "currentMissesErTip": "Con menos RE de la necesaria, una Definitiva no está lista cuando la rotación la usa, y el DPS de las builds actuales no cuenta esa espera. Para permitir menos RE, pon RE en Manual en Optimizar equipamiento.",
       "characterBonuses_one": "Stats adicionales del personaje ({{count}})",
       "characterBonuses_other": "Stats adicionales del personaje ({{count}})",
       "characterBonuses_many": "Stats adicionales del personaje ({{count}})",

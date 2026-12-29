@@ -10,8 +10,8 @@
 //   node tools/site/errors.mjs --ignore <key>  or never to be listed again, or --reopen <key>
 //   node tools/site/errors.mjs --local         the local `wrangler dev` store instead
 import { parseArgs } from 'node:util'
-import { errorText } from '../usage-worker/viewer/pages/errorText.js'
 import { createReports } from '../usage-worker/viewer/reports.mjs'
+import { errorText } from './viewer/pages/errorText.js'
 
 const { values } = parseArgs({
   options: {

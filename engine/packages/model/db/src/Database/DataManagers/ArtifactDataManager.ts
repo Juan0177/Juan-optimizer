@@ -85,11 +85,17 @@ export class ArtifactDataManager extends GearDataManager<
 
     // Check relations and update equipment
     const oldArt = super.get(id)
-    if (newArt.location !== oldArt?.location) {
+    let oldLocation = oldArt?.location
+    if (oldArt && oldArt.slotKey !== newArt.slotKey) {
+      // (in another slot now: what is worn there can't take its place)
+      this.takeOff(oldArt)
+      oldLocation = ''
+    }
+    if (newArt.location !== oldLocation) {
       const slotKey = newArt.slotKey
-      const prevChar = oldArt?.location
+      const prevChar = oldLocation
         ? this.database.chars.getWithInitWeapon(
-            this.database.chars.LocationToCharacterKey(oldArt.location)
+            this.database.chars.LocationToCharacterKey(oldLocation)
           )
         : undefined
       const newChar = newArt.location

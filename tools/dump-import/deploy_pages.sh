@@ -75,6 +75,10 @@ echo "Pushed $(git rev-parse --short HEAD). The Pages workflow deploys it (~30 s
 CF_PROJECT=${CF_PAGES_PROJECT:-stellar-optimizer}
 COM_SITE=$HOME/.cache/stellaroptimizer-site
 COM_LIVE=
+upload_com() {
+  npx --yes wrangler@4 pages deploy $COM_SITE --project-name $CF_PROJECT \
+    --branch main --commit-hash $(git rev-parse HEAD) --commit-message "$1" --commit-dirty=true
+}
 cd $REPO_ROOT
 rm -rf dist/apps/frontend-released
 if ! GO_RELEASED=1 GO_SOURCEMAPS=1 NX_DAEMON=false yarn nx run frontend:build --parallel=1 --skip-nx-cache; then
@@ -89,10 +93,19 @@ else
   # sitemap <lastmod>: the deployed date for unchanged pages, today for changed ones; the changed
   # URLs are submitted to IndexNow once the upload is live
   node tools/site/seo-publish.mjs lastmod dist/apps/frontend-released $COM_SITE > /tmp/indexnow-urls.txt
+  # the new scripts go up first, beside the pages that are live: for a minute or two after an upload
+  # some of Cloudflare's locations have its pages but not its new files, and the app didn't load there
+  if [ -f $COM_SITE/index.html ]; then
+    cp -R dist/apps/frontend-released/assets/. $COM_SITE/assets/
+    if upload_com "v$VERSION, its files"; then
+      sleep 120
+    else
+      echo "WARNING: the new files did not go up ahead of the pages (the deploy goes on)"
+    fi
+  fi
   if ! node tools/site/keep-builds.mjs dist/apps/frontend-released $COM_SITE 12; then
     echo "WARNING: too many files to upload: stellaroptimizer.com not updated"
-  elif npx --yes wrangler@4 pages deploy $COM_SITE --project-name $CF_PROJECT \
-    --branch main --commit-hash $(git rev-parse HEAD) --commit-message "v$VERSION" --commit-dirty=true; then
+  elif upload_com "v$VERSION"; then
     COM_LIVE=1
   else
     echo "WARNING: the Cloudflare Pages upload failed: stellaroptimizer.com still serves the previous version"

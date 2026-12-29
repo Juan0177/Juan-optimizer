@@ -680,6 +680,8 @@
       "asItIsShort": "按原样计算",
       "belowNowShort": "低于当前 · {{value}}",
       "belowNowUnmet": "无法保留当前配装：未满足其要求（例如充能下限）",
+      "currentMisses": "当前配装 {{value}}",
+      "currentMissesErTip": "充能不足时，循环用到爆发时它还没有充满，而当前配装的 DPS 没有计入这段等待。如要允许更低的充能，请在“优化装备”中将“充能”设为“手动”。",
       "characterBonuses_other": "角色额外属性（{{count}}）",
       "compareArtifact": "比较圣遗物",
       "compareCurrent": "与当前配装比较",

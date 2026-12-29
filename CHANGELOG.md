@@ -4,6 +4,26 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.6](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.6) (2026-12-29)
+
+### Fixed
+
+- **Search rotations.** Your main DPS is now played at its constellation, with the extra Skills and Bursts it makes room for.
+
+## [v2.0.5](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.5) (2026-12-29)
+
+### Improved
+
+- **Team optimize.** When your current builds show more damage than the result, it now says which minimum they miss, such as the Energy Recharge a member needs, right beside their DPS.
+
+## [v2.0.4](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.4) (2026-12-28)
+
+### Fixed
+
+- **Memory.** Rotation searches take about half as much memory in Safari, and less in every browser, so the browser is much less likely to close the tab during a long one.
+- **Lost connections.** A page or search that didn't load because the connection dropped is tried again by itself, and slow connections get more time.
+- Changing the slot of an equipped artifact now moves it to that slot, and takes off what was worn there.
+
 ## [v2.0.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.3) (2026-12-28)
 
 ### Fixed

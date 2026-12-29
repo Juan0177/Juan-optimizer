@@ -5,9 +5,17 @@ import type { UsagePost } from './post'
 let posts: UsagePost[]
 let hasImportMaps: boolean
 let reload: ReturnType<typeof vi.fn>
+const words = {
+  en: { failed: 'Did not load.', slow: 'Takes long.', again: 'Reload' },
+  chs: { failed: '加载失败。', slow: '时间长。', again: '重新加载' },
+}
+const siteLanguage = (tag: string) => (tag === 'zh-CN' ? 'chs' : tag)
 /** As the page runs it: its text alone, which so has all it needs */
 const run = () =>
-  new Function('location', `(${watchStart})()`)({
+  new Function(
+    'location',
+    `(${watchStart})(${JSON.stringify(words)}, ${siteLanguage})`
+  )({
     origin: location.origin,
     hostname: location.hostname,
     reload,
@@ -33,6 +41,7 @@ afterEach(() => {
   window.__GO_EARLY__ = window.__GO_BUILD__ = undefined
   localStorage.clear()
   sessionStorage.clear()
+  document.body.innerHTML = ''
   vi.useRealTimers()
 })
 
@@ -138,6 +147,58 @@ describe('the watch in the page’s head', () => {
     expect(posts).toHaveLength(0)
     vi.advanceTimersByTime(2000)
     expect(posts).toHaveLength(1)
+  })
+
+  describe('says on the loading screen', () => {
+    const line = () => document.querySelector('.boot-tag')!
+    beforeEach(() => {
+      document.body.innerHTML = '<span class="boot-tag">Optimizer</span>'
+    })
+
+    it('that a script did not load again, with a way to try once more', () => {
+      sessionStorage.clear()
+      run()
+      failScript()
+      expect(line().textContent).toBe('Optimizer')
+      expect(reload).toHaveBeenCalledTimes(1)
+      // (the page after that reload)
+      window.__GO_EARLY__!.take()
+      sessionStorage.setItem('go-start-reload', '1')
+      run()
+      failScript()
+      expect(line().textContent).toBe('Did not load.Reload')
+      vi.advanceTimersByTime(60_000)
+      expect(line().textContent).toBe('Did not load.Reload')
+      reload.mockClear()
+      line().querySelector('button')!.click()
+      expect(reload).toHaveBeenCalledTimes(1)
+    })
+
+    it('that it takes long, in the visitor’s language, until the app is there', () => {
+      localStorage.setItem('i18nextLng', 'zh-CN')
+      run()
+      vi.advanceTimersByTime(19_000)
+      expect(line().textContent).toBe('Optimizer')
+      vi.advanceTimersByTime(2000)
+      expect(line().textContent).toBe('时间长。重新加载')
+      window.__GO_EARLY__!.take()
+      line().textContent = 'Optimizer'
+      localStorage.setItem('i18nextLng', 'xx')
+      run()
+      window.__GO_EARLY__!.take()
+      vi.advanceTimersByTime(60_000)
+      expect(line().textContent).toBe('Optimizer')
+      run()
+      vi.advanceTimersByTime(21_000)
+      expect(line().textContent).toBe('Takes long.Reload')
+    })
+
+    it('nothing else in a browser that is too old, where the page says so', () => {
+      hasImportMaps = false
+      run()
+      vi.advanceTimersByTime(60_000)
+      expect(line().textContent).toBe('Optimizer')
+    })
   })
 
   it('tells nothing of a visitor who only left, or who is not counted', () => {

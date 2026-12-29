@@ -43,5 +43,9 @@
     "whatPublic": "Invia l'errore, i dettagli di questa pagina e i tuoi ultimi clic. Quello che scrivi diventa una issue pubblica su GitHub; i dettagli li vede solo chi gestisce il sito."
   },
   "p2Save": "Se continua a succedere, salva i tuoi dati e i dettagli dell'errore prima di provare qualsiasi altra cosa:",
-  "oldVersion": "Questa pagina usa una versione precedente: ricarica per avere la più recente"
+  "oldVersion": "Questa pagina usa una versione precedente: ricarica per avere la più recente",
+  "start": {
+    "failed": "L'app non si è caricata. Controlla la connessione e riprova.",
+    "slow": "Il caricamento richiede più tempo del solito. Se non succede nulla, controlla la connessione e riprova."
+  }
 }

@@ -680,6 +680,8 @@
       "asItIsShort": "直接執行",
       "belowNowShort": "低於目前 · {{value}}",
       "belowNowUnmet": "無法保留目前配裝：未達成其需求（例如最低充能）",
+      "currentMisses": "目前配裝 {{value}}",
+      "currentMissesErTip": "充能不足時，循環用到元素爆發時它還沒有充滿，而目前配裝的 DPS 沒有計入這段等待。若要允許較低的充能，請在「最佳化裝備」中將「充能」設為「手動」。",
       "characterBonuses_other": "角色額外屬性（{{count}}）",
       "compareArtifact": "比較聖遺物",
       "compareCurrent": "與目前配裝比較",

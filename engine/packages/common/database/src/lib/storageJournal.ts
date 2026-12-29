@@ -27,11 +27,32 @@ export function savedJournal(): Journal | undefined {
   }
 }
 
-/** Keeps `journal`, or none; what is there stays if it can't be written */
+/**
+ * Keeps `journal`, or none; what is there stays if it can't be written. Where it doesn't fit
+ * (localStorage holds some 5 MB), its longest entries are left out: teams with many results.
+ */
 export function setJournal(journal: Journal | undefined) {
   try {
-    if (journal) localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal))
-    else localStorage.removeItem(JOURNAL_KEY)
+    if (!journal) return localStorage.removeItem(JOURNAL_KEY)
+    for (let { entries } = journal; ; ) {
+      try {
+        localStorage.setItem(
+          JOURNAL_KEY,
+          JSON.stringify({ ...journal, entries })
+        )
+        return
+      } catch (e) {
+        const longest = entries.reduce(
+          (most, [, value]) => Math.max(most, value?.length ?? 0),
+          0
+        )
+        // (with `clear`, what is left out would be deleted)
+        if (journal.clear || !longest) throw e
+        entries = entries.filter(
+          ([, value]) => (value?.length ?? 0) <= longest / 2
+        )
+      }
+    }
   } catch (e) {
     console.error(e)
   }

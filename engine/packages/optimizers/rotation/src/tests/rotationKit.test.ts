@@ -2,20 +2,26 @@ import { rotationWords } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { describe, expect, it } from 'vitest'
 import { rotationVocabulary } from '../rotationEdits'
-import { pressesApart, readySkills, skillTurns } from '../rotationKit'
+import {
+  burstsWhenReady,
+  pressesApart,
+  readySkills,
+  shortBursts,
+  skillTurns,
+} from '../rotationKit'
 import { rotationParts, startRotations } from '../rotationStarts'
 import { actionWords } from '../rotationWordParts'
 import { wrapped } from '../rotationWriting'
 
 const turns = (
-  key: CharacterKey,
+  characterKey: CharacterKey,
   lead: string,
   combo: string,
   cut = false,
-  team = [key]
+  { team = [characterKey], constellation = 0 } = {}
 ) =>
-  skillTurns(key, team, lead, combo, cut)?.map((words) =>
-    wrapped(words).join(' ')
+  skillTurns({ characterKey, constellation, team }, lead, combo, cut)?.map(
+    (words) => wrapped(words).join(' ')
   )
 
 describe('a turn with a Skill whenever it is ready again', () => {
@@ -57,9 +63,9 @@ describe('a turn with a Skill whenever it is ready again', () => {
 
   it('is played as in its team: Varka’s second Skill is of a teammate’s element', () => {
     expect(turns('Varka', 'E', 'N5 D', true)).toBeUndefined()
-    expect(turns('Varka', 'E', 'N5 D', true, ['Varka', 'Bennett'])).toContain(
-      'E N5 D N2 E'
-    )
+    expect(
+      turns('Varka', 'E', 'N5 D', true, { team: ['Varka', 'Bennett'] })
+    ).toContain('E N5 D N2 E')
   })
 
   it('follows a Skill that needs what its attacks fill, not a cooldown', () => {
@@ -78,6 +84,87 @@ describe('a turn with a Skill whenever it is ready again', () => {
       ...new Set(turns('Danica', 'E', 'N4 D', true)),
     ])
     for (const ways of starts) expect(new Set(ways).size).toBe(ways.length)
+  })
+})
+
+describe('the turns of a main DPS with a constellation', () => {
+  it('are those it makes room for, and as other ways to play the same start those without it', () => {
+    const starts = (constellation: number) =>
+      startRotations(
+        rotationParts(
+          [{ characterKey: 'Neuvillette', name: 'Neuvillette' }],
+          'Neuvillette',
+          { Neuvillette: constellation }
+        )
+      ).map((ways) => ways.map((steps) => steps[0].words.join(' ')))
+    const [three, one] = [
+      ['E Q 3[CA]', 'E Q 3[CA] E'],
+      ['E Q CA', 'E Q CA E'],
+    ]
+    expect(starts(0)).toContainEqual(three)
+    expect(starts(6)).toContainEqual([...one, ...three])
+  })
+})
+
+describe('a short Burst, for part of its Energy and with no cooldown', () => {
+  const flins = (constellation: number) => ({
+    characterKey: 'Flins' as const,
+    constellation,
+    team: ['Flins' as const],
+  })
+  const words = (text: string) =>
+    actionWords(
+      rotationWords(`Flins ${text}`, [
+        { characterKey: 'Flins', name: 'Flins' },
+      ])[0].words
+    )
+  const text = (own: string[] | undefined) => own && wrapped(own).join(' ')
+
+  it('is in a turn after each Skill that makes it ready, as many as its constellation allows', () => {
+    const own = (constellation: number) =>
+      turns('Flins', 'E', 'N5 D', true, { constellation })!.at(-1)
+    expect(own(0)).toBe('E N1 E Q N5 D N5 E Q')
+    expect(own(1)).toBe('E 2[N1 E Q N5 D] N1 E Q')
+  })
+
+  it('…and so in the turns a search starts from', () => {
+    const starts = (constellation: number) =>
+      startRotations(
+        rotationParts([{ characterKey: 'Flins', name: 'Flins' }], 'Flins', {
+          Flins: constellation,
+        })
+      )
+        .flat()
+        .map((steps) => steps[0].words.join(' '))
+    const three = 'E 2[N1 E Q N5 D] N1 E Q'
+    expect(starts(0)).not.toContain(three)
+    expect(starts(1)).toContain(three)
+  })
+
+  it('is ready once for each of those Skills, but for the ones the visit has', () => {
+    const none = words('E N1 E N5 D N2 E N2')
+    expect(shortBursts(flins(1), none)).toEqual([2, 6])
+    expect(shortBursts(flins(1), words('E N1 E Q N5 D N2 E N2 Q'))).toEqual([])
+    expect(shortBursts(flins(1), words('E N5 D N5'))).toEqual([])
+  })
+
+  it('is played whenever its Skill can make it ready, between the attacks a visit has', () => {
+    const attacks = words('N1 D N5 D N5 D N5 D N2')
+    const own = (constellation: number) =>
+      text(burstsWhenReady(flins(constellation), ['E'], attacks))
+    expect(own(0)).toBe('E N1 E Q N5 D N5 E Q N5 D N2')
+    expect(own(1)).toBe('E N1 E Q N5 D N1 E Q N4 D N3 E Q N2 D N2')
+    expect(burstsWhenReady(flins(1), ['E'], [])).toBeUndefined()
+  })
+
+  it('is none for a kit with only its full one', () => {
+    const vesna = {
+      characterKey: 'Vesna',
+      constellation: 6,
+      team: ['Vesna'],
+    } as const
+    expect(shortBursts(vesna, ['E', 'N1', 'CA'])).toEqual([])
+    expect(burstsWhenReady(vesna, ['E'], ['N1', 'CA'])).toBeUndefined()
   })
 })
 
@@ -160,7 +247,11 @@ describe('the Skills of a visit its member need not wait for', () => {
       { characterKey: 'Danica', name: 'Danica' },
     ])[0].words
   const ready = (visit: string, before: string[] = []) =>
-    readySkills('Danica', ['Danica'], before, words(visit))?.join(' ')
+    readySkills(
+      { characterKey: 'Danica', constellation: 0, team: ['Danica'] },
+      before,
+      words(visit)
+    )?.join(' ')
 
   it('are those its attacks made ready, not those a cooldown is left for', () => {
     expect(ready('E N4 E 2[N2 E]')).toBe('E N4 E 2[N2 E]')

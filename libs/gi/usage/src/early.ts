@@ -14,6 +14,13 @@ export interface Early {
   take: () => EarlyProblem[]
 }
 
+/** What the loading screen says of an app that doesn't come, in one language */
+export interface StartWords {
+  failed: string
+  slow: string
+  again: string
+}
+
 declare global {
   var __GO_EARLY__: Early | undefined
   var __GO_BUILD__:
@@ -23,11 +30,16 @@ declare global {
 
 /**
  * Keeps the errors from before the app's scripts run, and tells of them itself when the app never
- * starts: a browser too old for it, a script that did not load. It is in the page's head as text
+ * starts: a browser too old for it, a script that did not load. The visitor is told as well, instead
+ * of a loading screen that never ends. It is in the page's head as text
  * (apps/frontend/vite.config.mts), so it uses nothing from outside itself, and only what browsers too
  * old for the app know as well.
  */
-export function watchStart() {
+export function watchStart(
+  /** By the site's code for a language */
+  words: { [language: string]: StartWords; en: StartWords },
+  siteLanguage: (tag: string) => string
+) {
   const problems: EarlyProblem[] = []
   let isOver = false
 
@@ -58,6 +70,27 @@ export function watchStart() {
     return true
   }
 
+  /** Under the name on the loading screen (apps/frontend/index.html), with a way to try again */
+  const say = (what: 'failed' | 'slow') => {
+    const line = document.querySelector('.boot-tag')
+    if (!line) {
+      if (document.readyState === 'loading')
+        document.addEventListener('DOMContentLoaded', () => say(what))
+      return
+    }
+    let language = navigator.language || 'en'
+    try {
+      language = localStorage.getItem('i18nextLng') || language
+    } catch {}
+    const own = words[siteLanguage(language).split('-')[0]] || words.en
+    const again = document.createElement('button')
+    again.textContent = own.again
+    again.onclick = () => location.reload()
+    line.setAttribute('role', 'alert')
+    line.textContent = own[what]
+    line.appendChild(again)
+  }
+
   const onError = (event: Event) => {
     const { error, message, filename, lineno, colno } = event as ErrorEvent
     const { src, href } = event.target as HTMLScriptElement & HTMLLinkElement
@@ -68,6 +101,10 @@ export function watchStart() {
       // An older page, kept by the browser, asks for scripts the site no longer has
       if (src && reloads()) return
       problems.push({ kind: 'load', value: `Did not load: ${file}` })
+      if (src) {
+        clearTimeout(slow)
+        say('failed')
+      }
     } else
       problems.push({
         kind: 'error',
@@ -122,8 +159,12 @@ export function watchStart() {
   }
 
   const { supports } = HTMLScriptElement as { supports?(type: string): boolean }
-  if (!supports || !supports('importmap'))
-    tell('The browser is too old: no import maps')
+  // (the page itself says so then)
+  const isTooOld = !supports || !supports('importmap')
+  if (isTooOld) tell('The browser is too old: no import maps')
+  const slow = setTimeout(() => {
+    if (!isTooOld) say('slow')
+  }, 20000)
   const onLoad = () => setTimeout(tell, 5000)
   const onLeave = () => tell()
   const late = setTimeout(() => {
@@ -139,6 +180,7 @@ export function watchStart() {
     take: () => {
       isOver = true
       clearTimeout(late)
+      clearTimeout(slow)
       window.removeEventListener('error', onError, true)
       window.removeEventListener('unhandledrejection', onRejection)
       window.removeEventListener('load', onLoad)

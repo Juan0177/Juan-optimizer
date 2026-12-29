@@ -100,6 +100,12 @@ export class Totals {
   }
 }
 
+const usualSeconds = (visits) =>
+  quantile(
+    visits.map((visit) => visit.seconds),
+    0.5
+  )
+
 const isNew = (visit) => visit.firsts.includes('ever')
 const VISITORS = {
   all: () => true,
@@ -120,10 +126,7 @@ const headline = (totals, visits, days) => {
     perDay: totals.of('first', 'day').visits / days,
     perWeek:
       days < 7 ? undefined : totals.of('first', 'week').visits / (days / 7),
-    seconds: quantile(
-      visits.map((visit) => visit.seconds),
-      0.5
-    ),
+    seconds: usualSeconds(visits),
     ran: share(totals.of('ran').visits, count),
     broke: share(totals.of('broke').visits, count),
   }
@@ -239,15 +242,27 @@ export function usageNumbers(
       .map(([name, label]) => ({ name, label, ...totals.of(kind, name) }))
       .map((x) => ({ ...x, share: share(x.visits, count) }))
   const mostFirst = (list) => list.sort((a, b) => b.visits - a.visits)
-  const perDay = Map.groupBy([...old, ...own.flatMap((x) => dayAdds(x))], byDay)
+  const addsIn = (visit) => addsOf(visit, casesOf.get(visit.id) ?? [])
+  const perDay = Map.groupBy(
+    [
+      ...old,
+      ...own.flatMap((x) => addsIn(x).map((row) => ({ ...row, day: x.day }))),
+    ],
+    byDay
+  )
+  const ownPerDay = Map.groupBy(own, byDay)
   return {
     isAll,
     days: listed.map((day) => {
       const its = new Totals(perDay.get(day) ?? [])
+      const { visits } = its.of('visit')
       return {
-        day,
-        visits: its.of('visit').visits,
+        ...{ day, visits },
         newcomers: its.of('first', 'ever').visits,
+        visitors: its.of('first', 'day').visits,
+        seconds: usualSeconds(ownPerDay.get(day) ?? []),
+        ran: share(its.of('ran').visits, visits),
+        broke: share(its.of('broke').visits, visits),
       }
     }),
     /** The first day of what only the visits tell: usual times, languages, the newcomers' way */
@@ -263,6 +278,18 @@ export function usageNumbers(
     runs: runsOf(totals, own),
     languages: languagesOf(own, languages),
     path: pathOf(own),
+    /** What visits are like on each kind of device */
+    devices: Object.entries(names.devices).map(([name, label]) => {
+      const its = own.filter((visit) => visit.device === name)
+      const adds = new Totals(its.flatMap(addsIn))
+      return {
+        ...{ name, label, visits: its.length },
+        share: share(its.length, own.length),
+        seconds: usualSeconds(its),
+        ran: share(adds.of('ran').visits, its.length),
+        broke: share(adds.of('broke').visits, its.length),
+      }
+    }),
     problems: named('problem', names.problems),
     facts: Object.fromEntries(
       FACTS.filter((fact) => fact !== 'lang').map((fact) => [
@@ -278,5 +305,3 @@ export function usageNumbers(
 }
 
 const byDay = (row) => row.day
-const dayAdds = (visit) =>
-  addsOf(visit, []).map((row) => ({ ...row, day: visit.day }))

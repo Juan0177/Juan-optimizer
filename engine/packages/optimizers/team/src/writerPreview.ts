@@ -1,5 +1,9 @@
-import type { PostedError } from '@genshin-optimizer/common/util'
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  errorFrom,
+  steadyWorker,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import type {
   EnergyReplay,
   Snapshot,
@@ -24,7 +28,7 @@ import type {
 import { restore, runWriterJob, writerOptions } from './writerJobs'
 
 type Cancelled = () => boolean
-let worker: Worker | undefined
+let worker: SteadyWorker | undefined
 let loaded: Snapshot | undefined
 let idle: ReturnType<typeof setTimeout> | undefined
 let active: Cancelled | undefined
@@ -38,10 +42,12 @@ function release() {
 
 function dispatch(database: ArtCharDatabase, teamId: string, job: WriterJob) {
   const snapshot = databaseSnapshot(database, { teamId })
-  const target = (worker ??= new Worker(
-    // @ts-expect-error TS1470: the app's bundler loads this as an ES module.
-    new URL('./writer.worker.ts', import.meta.url),
-    { type: 'module' }
+  const target = (worker ??= steadyWorker(
+    () =>
+      // @ts-expect-error TS1470: the app's bundler loads this as an ES module.
+      new Worker(new URL('./writer.worker.ts', import.meta.url), {
+        type: 'module',
+      })
   ))
   return new Promise<WriterReply | undefined>((resolve, reject) => {
     target.onmessageerror = () => reject(new Error('Could not read the play'))

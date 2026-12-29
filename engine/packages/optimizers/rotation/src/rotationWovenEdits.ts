@@ -11,7 +11,8 @@ import {
   playableAs,
   visitWord,
 } from './rotationEdits'
-import { oneStrings } from './rotationKit'
+import type { KitPlayer } from './rotationKit'
+import { burstsWhenReady, oneStrings, shortBursts } from './rotationKit'
 import { actionWords, isCancel, repeatOf, wordSort } from './rotationWordParts'
 import { wrapped } from './rotationWriting'
 
@@ -126,6 +127,53 @@ function* playedOtherwise({
   }
 }
 
+/**
+ * The Skills and Bursts a visit starts with, and its attacks after them: a Skill is left out of
+ * those with the Burst it leads to, a dash in their place
+ */
+function attacksOf(actions: readonly string[]) {
+  const start = actions.findIndex((word) => !visitWord(word))
+  const lead = start < 0 ? [...actions] : actions.slice(0, start)
+  const attacks: string[] = []
+  let used = ''
+  let isCut = false
+  for (const word of actions.slice(lead.length)) {
+    const own = visitWord(word) ? wordSort(word) : ''
+    if (own === 'E' || (own === 'Q' && used === 'E')) {
+      used = own
+      isCut = true
+      continue
+    }
+    const before = attacks[attacks.length - 1]
+    if (isCut && before && ![before, word].some(isCancel) && !own)
+      attacks.push('D')
+    if (own) used = own
+    isCut = false
+    attacks.push(word)
+  }
+  return { lead, attacks }
+}
+
+/**
+ * The short Burst once more where it is ready and the visit has none for it (`shortBursts`), and
+ * whenever the visit's attacks leave its Skill ready to make it so (`burstsWhenReady`)
+ */
+function* moreShortBursts(
+  { actions }: WrittenOut,
+  player: KitPlayer
+): Generator<WovenChange> {
+  for (const i of shortBursts(player, actions) ?? [])
+    yield {
+      sort: '+short Q',
+      after: actions[i],
+      actions: [...actions.slice(0, i + 1), 'Q', ...actions.slice(i + 1)],
+    }
+  const { lead, attacks } = attacksOf(actions)
+  const all = burstsWhenReady(player, lead, attacks)
+  if (all && all.join(' ') !== actions.join(' '))
+    yield { sort: 'short Q each', actions: all }
+}
+
 /** A Normal Attack string another length wherever a visit has it */
 function* otherLengths(
   words: readonly string[],
@@ -147,8 +195,8 @@ function* otherLengths(
  * The rotations one change inside a repeated combo away: a Skill or Burst of the member's
  * `vocabulary` between two of its copies or in each ("4[N3 CA]": "2[N3 CA] E 2[N3 CA]",
  * "4[N3 CA E]"); one that is there left out, or played sooner or later; a Skill and the attacks up
- * to it once more or once less ("N4 E N2 E": "N4 E 2[N2 E]"); and a Normal Attack string another
- * length wherever the visit has it
+ * to it once more or once less ("N4 E N2 E": "N4 E 2[N2 E]"); a short Burst where it is ready, and
+ * whenever it can be; and a Normal Attack string another length wherever the visit has it
  */
 export function wovenEdits(
   steps: readonly RotationWordStep[],
@@ -156,24 +204,28 @@ export function wovenEdits(
     main,
     vocabulary,
     kinds,
+    constellations = {},
   }: {
     main: CharacterKey
     vocabulary: Partial<Record<CharacterKey, string[]>>
     kinds: RotationEditKinds
+    constellations?: Partial<Record<CharacterKey, number>>
   }
 ): RotationMove[] {
+  const team = [...new Set(steps.map((s) => s.characterKey))].sort()
   return steps.flatMap((step, at) => {
     const { characterKey, words } = step
     const own = writtenOut(words)
-    if (own.actions.length < 3) return []
+    if (!own.actions.length) return []
     const bursts = hasBurst(memberWords(steps, characterKey))
     const woven = (vocabulary[characterKey] ?? []).filter(
       (word) => visitWord(word) && !(bursts && isBurstWord(word))
     )
     const whose = characterKey === main ? 'main' : 'support'
     const isPlayable = playableAs(own.actions, characterKey)
+    const isLong = own.actions.length > 2
     return [
-      ...(kinds.actions
+      ...(kinds.actions && isLong
         ? [
             ...woven.flatMap((word) => [
               ...addedInside(own, word),
@@ -182,7 +234,16 @@ export function wovenEdits(
             ...playedOtherwise(own),
           ]
         : []),
-      ...(kinds.attacks ? otherLengths(words, own, characterKey) : []),
+      ...(kinds.actions
+        ? moreShortBursts(own, {
+            characterKey,
+            constellation: constellations[characterKey] ?? 0,
+            team,
+          })
+        : []),
+      ...(kinds.attacks && isLong
+        ? otherLengths(words, own, characterKey)
+        : []),
     ].flatMap(({ sort, after, actions }) => {
       const next = oneStrings(actions, characterKey)
       if (!isPlayable(next)) return []
@@ -196,3 +257,21 @@ export function wovenEdits(
     })
   })
 }
+
+/** A member's visits with more of its short Burst (`moreShortBursts`), one of them at a time */
+export const shortBurstEdits = (
+  steps: readonly RotationWordStep[],
+  player: KitPlayer
+): RotationWordStep[][] =>
+  steps.flatMap((step, at) =>
+    step.characterKey === player.characterKey
+      ? [...moreShortBursts(writtenOut(step.words), player)].map(
+          ({ actions }) =>
+            steps.map((s, i) =>
+              i === at
+                ? { ...s, words: wrapped(oneStrings(actions, s.characterKey)) }
+                : s
+            )
+        )
+      : []
+  )

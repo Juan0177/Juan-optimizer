@@ -40,5 +40,9 @@
     "sent": "Đã gửi. Cảm ơn bạn, điều này giúp ích rất nhiều.",
     "title": "Gửi cho nhà phát triển",
     "what": "Báo cáo gồm lỗi, chi tiết của trang này, vài lần nhấp gần nhất và một bản sao dữ liệu đã lưu của bạn, chỉ nhà phát triển trang đọc được."
+  },
+  "start": {
+    "failed": "Không tải được ứng dụng. Hãy kiểm tra kết nối rồi thử lại.",
+    "slow": "Quá trình tải lâu hơn bình thường. Nếu không có gì xảy ra, hãy kiểm tra kết nối rồi thử lại."
   }
 }

@@ -40,5 +40,9 @@
     "sent": "Enviado. Gracias, ayuda mucho.",
     "title": "Enviar esto al desarrollador",
     "what": "Envía el error, los detalles de esta página, tus últimos clics y una copia de tus datos guardados, que solo puede leer el desarrollador de la web."
+  },
+  "start": {
+    "failed": "La aplicación no se ha cargado. Comprueba la conexión e inténtalo de nuevo.",
+    "slow": "La carga está tardando más de lo normal. Si no pasa nada, comprueba la conexión e inténtalo de nuevo."
   }
 }

@@ -29,7 +29,7 @@ import type {
   SearchView,
   TriedNow,
 } from './rotationSearchView'
-import { listedRotations, yoursToBeat } from './rotationSearchView'
+import { listedRotations, MOST_LISTED, yoursToBeat } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
 import { unknownFailure } from './runFailure'
 
@@ -1246,6 +1246,23 @@ describe('quick builds, where the tab’s own take much longer', () => {
     asked.filter((a) => a.way === way)
   const madeFor = ({ from }: Asked) =>
     (from!.setup.overrides as unknown as { text: string }).text
+
+  it('of those too far behind to be listed are let go', async () => {
+    // (each longer one is better: there always is another worth its builds)
+    const score: ScoreOf = ({ text }) =>
+      scoreOf(1000 + 10 * wordsOf(text).length)
+    const { outcome, views } = await search({
+      score,
+      builds: buildsOf(score, { takes: 50 }),
+      seconds: 90,
+    })
+    const { found } = outcome
+    expect(found.length).toBeGreaterThan(MOST_LISTED + 5)
+    expect(new Set(texts(found)).size).toBe(found.length)
+    expect(isFalling(found.map((f) => f.dps))).toBe(true)
+    for (const { found } of [...views, outcome])
+      found.forEach(({ run }, i) => expect(!!run).toBe(i < MOST_LISTED))
+  })
 
   it('are listed at once, and the best one gets the rest of the tab’s run', async () => {
     const { outcome, views, asked } = await search({

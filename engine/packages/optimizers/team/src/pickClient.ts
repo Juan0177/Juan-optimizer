@@ -1,4 +1,9 @@
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  errorFrom,
+  WORKER_START_MS,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type { PostedFailure } from './postedFailure'
@@ -75,8 +80,6 @@ interface Asked {
 const CANCEL_LOOK_MS = 40
 /** The worker is ended after this long without a pick (what it holds is large) */
 const IDLE_MS = 120_000
-/** A worker that has not loaded by then won't */
-const START_MS = 30_000
 
 class PickWorkerUnavailable extends Error {}
 
@@ -88,10 +91,14 @@ class PickWorker {
   private nextId = 0
   private look?: ReturnType<typeof setInterval>
   private idle?: ReturnType<typeof setTimeout>
+  private readonly late = setTimeout(
+    () => this.end(new PickWorkerUnavailable('The worker did not start')),
+    WORKER_START_MS
+  )
 
   constructor(
     readonly owner: object,
-    readonly worker: Worker
+    readonly worker: SteadyWorker
   ) {
     worker.onmessage = ({ data }: MessageEvent<TeamOptWorkerReply>) =>
       this.answer(data)
@@ -157,6 +164,7 @@ class PickWorker {
   }
 
   private answer(reply: TeamOptWorkerReply) {
+    clearTimeout(this.late)
     if (reply.type === 'unavailable')
       return this.end(new PickWorkerUnavailable(reply.message))
     if (!('id' in reply)) return
@@ -169,7 +177,7 @@ class PickWorker {
   }
 
   /** Its worker, for another use: undefined while it works something out */
-  giveBack(): Worker | undefined {
+  giveBack(): SteadyWorker | undefined {
     if (this.closed || this.asked.size) return undefined
     this.detach()
     return this.worker
@@ -189,6 +197,7 @@ class PickWorker {
     this.closed = true
     clearInterval(this.look)
     clearTimeout(this.idle)
+    clearTimeout(this.late)
     this.worker.onmessage = null
     this.worker.onerror = null
     this.worker.onmessageerror = null
@@ -217,7 +226,7 @@ export async function openTeamOptSession(
   const start = () => {
     const warm = current?.giveBack()
     current?.end()
-    let worker: Worker
+    let worker: SteadyWorker
     try {
       worker = warm ?? takeWorker(true)
     } catch {
@@ -225,10 +234,6 @@ export async function openTeamOptSession(
     }
     const picks = new PickWorker(owner, worker)
     current = picks
-    const late = setTimeout(
-      () => picks.end(new PickWorkerUnavailable('The worker did not start')),
-      START_MS
-    )
     picks.opened = picks
       .ask((id) => ({
         type: 'openSession',
@@ -237,7 +242,6 @@ export async function openTeamOptSession(
         job: withDatabase(database, job),
       }))
       .then((reply) => (reply?.type === 'sessionOpen' ? reply.best : undefined))
-      .finally(() => clearTimeout(late))
     return picks
   }
   const open = async () => {

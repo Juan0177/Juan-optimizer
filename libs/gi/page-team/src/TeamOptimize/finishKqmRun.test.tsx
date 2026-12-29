@@ -37,14 +37,17 @@ const resultOf = (total: number) => {
   } as unknown as KqmResult
 }
 
-function setup() {
-  const database = new ArtCharDatabase(1, new SandboxStorage())
-  const teamId = database.teams.new({
+const newTeam = (database: ArtCharDatabase) =>
+  database.teams.new({
     loadoutData: (['HuTao', 'Yelan'] as const).map((key) => ({
       teamCharId: database.teamChars.new(key),
     })) as LoadoutDatum[],
     teamOpt: { ...initTeamOpt(), rotationTime: 20 },
   })
+
+function setup() {
+  const database = new ArtCharDatabase(1, new SandboxStorage())
+  const teamId = newTeam(database)
   const wrapper = ({ children }: { children: ReactNode }) => (
     <DatabaseContext.Provider
       value={{ databases: [database], database, setDatabase: () => undefined }}
@@ -76,7 +79,7 @@ function setup() {
     waitFor(() =>
       expect(tab.current.state).toMatchObject({ type: 'done', result })
     )
-  return { database, teamId, tab, take, isFinishing, isDone }
+  return { database, teamId, wrapper, tab, take, isFinishing, isDone }
 }
 
 withMemoryLocalStorage()
@@ -162,5 +165,53 @@ describe('a found rotation’s quick builds, used on the KQM tab', () => {
       adoptKqmRun(database, teamId, { result: resultOf(1100), seconds: 1 })
       expect(await savedAtEnd()).toBe(1100)
     })
+  })
+})
+
+describe('the KQM results kept in memory', () => {
+  const run = (database: ArtCharDatabase, teamId: string, total: number) =>
+    act(async () => {
+      const result = resultOf(total)
+      const undo = adoptKqmRun(database, teamId, { result, seconds: 1 })
+      await kqmRunEnd(database, teamId)
+      return undo
+    })
+  /** Runs as many other teams as push everything older out */
+  const runOthers = async (database: ArtCharDatabase) => {
+    const ids = Array.from({ length: 12 }, () => newTeam(database))
+    for (const id of ids) await run(database, id, 500)
+    return ids
+  }
+
+  it('are the last few teams’, and the one’s on the page; others are read again', async () => {
+    const { database, teamId, wrapper, tab, isDone } = setup()
+    await run(database, teamId, 1000)
+    const { state } = tab.current
+    const ids = await runOthers(database)
+    const read = vi.spyOn(database.teamKqmResults, 'getRun')
+    tab.current.dismissInterrupted()
+    await isDone(resultOf(1000))
+    expect(tab.current.state).toBe(state)
+    renderHook(() => useKqmRun(ids[11]), { wrapper })
+    expect(read).not.toHaveBeenCalled()
+    const { result } = renderHook(() => useKqmRun(ids[0]), { wrapper })
+    expect(read).toHaveBeenCalledWith(ids[0])
+    expect(result.current.state).toMatchObject({ result: resultOf(500) })
+  })
+
+  it('Undo has the one before back however many came after', async () => {
+    const { database, teamId, tab, isDone } = setup()
+    await run(database, teamId, 1000)
+    const undo = await run(database, teamId, 1100)
+    await isDone(resultOf(1100))
+    await runOthers(database)
+    const ref = vi.spyOn(WeakRef.prototype, 'deref').mockReturnValue(undefined)
+    act(() => undo())
+    ref.mockRestore()
+    await isDone(resultOf(1000))
+    const saved = database.teamKqmResults
+    expect(saved.getRun(teamId)?.run.result).toEqual(resultOf(1000))
+    expect(saved.getSummary(teamId)?.total).toBe(1000)
+    expect(tab.current.state).toMatchObject({ type: 'done' })
   })
 })

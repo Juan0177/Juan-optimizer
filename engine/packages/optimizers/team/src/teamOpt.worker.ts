@@ -26,6 +26,7 @@ self.onmessage = async ({ data }: MessageEvent<TeamOptWorkerMessage>) => {
           type: 'unavailable',
           message: 'Nested workers unavailable',
         })
+      post({ type: 'ready' })
     }
     return picks.handle(data)
   }

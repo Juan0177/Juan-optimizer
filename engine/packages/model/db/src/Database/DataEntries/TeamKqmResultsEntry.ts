@@ -324,6 +324,25 @@ export class TeamKqmResultsEntry extends DataEntry<
    * when the browser's storage is full, older runs make room, else this one is not saved.
    */
   setRun(teamId: string, run: TeamKqmSavedRun | undefined): void {
+    this.setPacked(
+      teamId,
+      run && {
+        index: { savedAt: run.savedAt, members: [...run.members] },
+        packed: JSON.stringify(packKqmRun(structuredClone(run.run))),
+      }
+    )
+  }
+  /** Gives back what puts a team's saved run back as it is now (kept packed: a tenth of the memory) */
+  keepRun(teamId: string): () => void {
+    const index = this.get().runs[teamId]
+    const packed = this.packedRuns.get(teamId)
+    return () =>
+      this.setPacked(teamId, index && packed ? { index, packed } : undefined)
+  }
+  private setPacked(
+    teamId: string,
+    run: { index: TeamKqmRunIndex; packed: string } | undefined
+  ) {
     const runs = { ...this.get().runs }
     if (!run) {
       if (!(teamId in runs)) return
@@ -332,7 +351,7 @@ export class TeamKqmResultsEntry extends DataEntry<
       this.writeIndex(runs)
       return
     }
-    const packed = JSON.stringify(packKqmRun(structuredClone(run.run)))
+    const { index, packed } = run
     // (the oldest make room while the storage is full)
     const others = Object.entries(runs)
       .filter(([id]) => id !== teamId)
@@ -345,7 +364,7 @@ export class TeamKqmResultsEntry extends DataEntry<
       this.dropRun(oldest)
     }
     this.packedRuns.set(teamId, packed)
-    runs[teamId] = { savedAt: run.savedAt, members: [...run.members] }
+    runs[teamId] = index
     for (const id of others.slice(TEAM_KQM_RUNS_KEPT - 1)) {
       delete runs[id]
       this.dropRun(id)

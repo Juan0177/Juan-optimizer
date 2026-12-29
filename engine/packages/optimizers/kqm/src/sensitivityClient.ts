@@ -1,5 +1,9 @@
-import type { PostedError } from '@genshin-optimizer/common/util'
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  errorFrom,
+  steadyWorker,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import { databaseSnapshot, type Snapshot } from '@genshin-optimizer/engine/team'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { kqmWorkersBusy, releaseKqmWorkers } from '@genshin-optimizer/gi/solver'
@@ -112,7 +116,7 @@ export function backgroundSensitivity(
 ): (() => void) | undefined {
   if (typeof Worker === 'undefined') return undefined
   const snapshot = sensitivitySnapshot(database, args)
-  let worker: Worker | undefined
+  let worker: SteadyWorker | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
   let ended = false
   /** The jobs done (a worker started again goes on from there) */
@@ -134,14 +138,14 @@ export function backgroundSensitivity(
   const spawn = () => {
     releaseKqmWorkers(0)
     releaseKqmBuilders(0)
-    let started: Worker
+    let started: SteadyWorker
     try {
-      started = new Worker(
-        // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
-        new URL('./sensitivity.worker.ts', import.meta.url),
-        {
-          type: 'module',
-        }
+      started = steadyWorker(
+        () =>
+          // @ts-expect-error TS1470 (the app's bundler loads this as an ES module)
+          new Worker(new URL('./sensitivity.worker.ts', import.meta.url), {
+            type: 'module',
+          })
       )
     } catch {
       return false

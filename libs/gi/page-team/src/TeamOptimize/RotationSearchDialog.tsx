@@ -41,7 +41,7 @@ import { RunProblem } from './RunProblem'
 import { shownLength } from './rotationLength'
 import type { ErShort, RotationPlayed, ShownPlay } from './rotationSearchSource'
 import type { FoundRotation, SearchOutcome } from './rotationSearchView'
-import { listedRotations, yoursToBeat } from './rotationSearchView'
+import { listedRotations, MOST_LISTED, yoursToBeat } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
 import { loggedFailure } from './runFailure'
 import { listOf } from './SlotsUnfilled'
@@ -54,9 +54,6 @@ import {
   useRotationSearch,
 } from './useRotationSearch'
 import { useTeamOpt } from './useTeamOpt'
-
-/** Rotations shown of a search */
-const SHOWN = 25
 
 export interface RotationSearchActions {
   /** Makes a rotation the tab's own, `onUsed` with what it changes on the page; false: it can't */
@@ -106,7 +103,7 @@ function SearchDialog({
   const tweaks = searched?.scope === 'yours'
   const yours = yoursToBeat(own, tweaks)
   const listed = useMemo(
-    () => (view ? listedRotations(view.found, yours, SHOWN) : []),
+    () => (view ? listedRotations(view.found, yours, MOST_LISTED) : []),
     [view, yours]
   )
   const list = useRef<HTMLDivElement>(null)

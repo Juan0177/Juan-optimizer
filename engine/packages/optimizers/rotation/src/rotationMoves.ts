@@ -72,6 +72,7 @@ export interface MoveSettings {
   parts: RotationParts
   /** The words each member may get (`rotationVocabulary`) */
   vocabulary: Partial<Record<CharacterKey, string[]>>
+  constellations?: Partial<Record<CharacterKey, number>>
   kinds: RotationEditKinds
   /** Members whose Burst cadence is set by hand */
   fixedCadence: readonly CharacterKey[]
@@ -95,6 +96,7 @@ export function rotationMoves(
     members,
     parts,
     vocabulary,
+    constellations,
     kinds,
     fixedCadence,
     plunges,
@@ -127,7 +129,7 @@ export function rotationMoves(
     ...larger
       .filter((next) => keepsPlayable(steps, next))
       .map((next) => ({ steps: next, ...moveSort(steps, next, main) })),
-    ...wovenEdits(steps, { main, vocabulary, kinds }),
+    ...wovenEdits(steps, { main, vocabulary, kinds, constellations }),
     ...partMoves(steps, parts).filter(
       (move) =>
         keepsPlayable(steps, move.steps) &&

@@ -680,6 +680,8 @@
       "asItIsShort": "그대로 실행",
       "belowNowShort": "현재보다 낮음 · {{value}}",
       "belowNowUnmet": ": 요구 조건을 충족하지 못해 현재 빌드를 유지할 수 없음(예: 최소 원충)",
+      "currentMisses": "현재 빌드 {{value}}",
+      "currentMissesErTip": "원충이 부족하면 로테이션에서 쓸 때 원소폭발이 준비되지 않으며, 현재 빌드의 DPS에는 그 대기 시간이 포함되지 않습니다. 더 낮은 원충을 허용하려면 장비 최적화에서 원충을 수동으로 설정하세요.",
       "characterBonuses_other": "캐릭터 보너스 스탯 ({{count}})",
       "compareArtifact": "성유물 비교",
       "compareCurrent": "현재 빌드와 비교",

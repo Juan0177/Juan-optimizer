@@ -40,5 +40,9 @@
     "sent": "Terkirim. Terima kasih, ini sangat membantu.",
     "title": "Kirim ini ke pengembang",
     "what": "Yang dikirim: error-nya, detail halaman ini, beberapa klik terakhirmu, dan salinan data tersimpanmu, yang hanya bisa dibaca pengembang situs."
+  },
+  "start": {
+    "failed": "Aplikasi gagal dimuat. Periksa koneksi lalu coba lagi.",
+    "slow": "Pemuatan lebih lama dari biasanya. Jika tidak ada perubahan, periksa koneksi lalu coba lagi."
   }
 }

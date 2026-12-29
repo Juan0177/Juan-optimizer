@@ -1,5 +1,9 @@
-import type { PostedError } from '@genshin-optimizer/common/util'
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  errorFrom,
+  steadyWorker,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import type { ArtifactsBySlot, SolverBuild } from '../common.js'
 import { countBuilds, mergeBuilds, mergePlot } from '../common.js'
 import type {
@@ -70,7 +74,7 @@ type Status = Record<
 
 // Workers are pooled across runs: no startup cost on re-runs, and their compiled kernels and
 // JIT state stay warm (re-running the same character/settings skips the kernel warm-up).
-const pool: Worker[] = []
+const pool: SteadyWorker[] = []
 let poolTimer: ReturnType<typeof setTimeout> | undefined
 let nextRun = 0
 // Dev only: pooled workers run the code they were started with, so drop them when this
@@ -78,16 +82,19 @@ let nextRun = 0
 ;(import.meta as { hot?: { dispose: (cb: () => void) => void } }).hot?.dispose(
   () => pool.splice(0).forEach((w) => w.terminate())
 )
-function newWorker(): Worker {
-  return new Worker(new URL('./BackgroundWorker.ts', import.meta.url), {
-    type: 'module',
-  })
+function newWorker(): SteadyWorker {
+  return steadyWorker(
+    () =>
+      new Worker(new URL('./BackgroundWorker.ts', import.meta.url), {
+        type: 'module',
+      })
+  )
 }
-function acquireWorker(): Worker {
+function acquireWorker(): SteadyWorker {
   clearTimeout(poolTimer)
   return pool.pop() ?? newWorker()
 }
-function releaseWorkers(workers: Worker[]) {
+function releaseWorkers(workers: SteadyWorker[]) {
   const max = globalThis.navigator?.hardwareConcurrency || 8
   for (const w of workers) {
     w.onmessage = null
@@ -128,12 +135,12 @@ export class GOSolver {
   private readonly status: Status
   private readonly numWorkers: number
   private readonly run = nextRun++
-  private workers: Worker[] = []
+  private workers: SteadyWorker[] = []
   /** Workers with an outstanding command (may still be computing for this run) */
-  private readonly busy = new Set<Worker>()
+  private readonly busy = new Set<SteadyWorker>()
   private gpu: GPUSolver | undefined
   private finished = false
-  private waitingLead?: Worker
+  private waitingLead?: SteadyWorker
   private leadTimer?: ReturnType<typeof setTimeout>
   private rejectSolve: ((e: unknown) => void) | undefined
   private stopTracking: (() => void) | undefined
@@ -250,7 +257,7 @@ export class GOSolver {
       countBuilds(problem.arts) >= this.gpuMinTotal
     // Start adapter negotiation while the lead preprocesses the first large problem.
     if (waitForCPU) void getSharedDevice()
-    let leadWorker: Worker | undefined
+    let leadWorker: SteadyWorker | undefined
     const proceed = () => {
       const lead = this.waitingLead
       if (!lead) return
@@ -266,7 +273,7 @@ export class GOSolver {
 
     const tracker = new ThresholdTracker(topN)
     let threshold = Number.NEGATIVE_INFINITY
-    const post = (w: Worker, msg: WorkerCommand, expectReply = true) => {
+    const post = (w: SteadyWorker, msg: WorkerCommand, expectReply = true) => {
       if (expectReply) this.busy.add(w)
       w.postMessage(msg)
     }
@@ -280,10 +287,10 @@ export class GOSolver {
     }
     const skip = (count: number) => (status.skipped += count)
 
-    const ready: Worker[] = [] // initialized for this run
-    const idle: Worker[] = []
+    const ready: SteadyWorker[] = [] // initialized for this run
+    const idle: SteadyWorker[] = []
     /** Helpers asked to join that are still starting (loading, initializing) */
-    const starting = new Set<Worker>()
+    const starting = new Set<SteadyWorker>()
     let finalizing = false
     const finals: {
       builds: SolverBuild[]
@@ -319,7 +326,7 @@ export class GOSolver {
       }
     }
     /** Lets a helper that was not needed after all finish starting, then pools it */
-    const retire = (w: Worker) => {
+    const retire = (w: SteadyWorker) => {
       starting.delete(w)
       this.busy.delete(w)
       this.workers = this.workers.filter((x) => x !== w)
@@ -473,7 +480,7 @@ export class GOSolver {
       }
     }
 
-    const onMessage = (w: Worker, r: WorkerResult) => {
+    const onMessage = (w: SteadyWorker, r: WorkerResult) => {
       if (this.finished) return
       if (r.resultType === 'err' && r.run !== run) return fail(workerError(r))
       if (r.run !== run) return
@@ -568,7 +575,7 @@ export class GOSolver {
       }
       pump()
     }
-    const attach = (w: Worker) => {
+    const attach = (w: SteadyWorker) => {
       w.onmessage = (e: MessageEvent<WorkerResult>) => onMessage(w, e.data)
       w.onerror = (e) =>
         fail(

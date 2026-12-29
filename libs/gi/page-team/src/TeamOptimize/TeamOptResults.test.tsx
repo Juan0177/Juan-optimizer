@@ -121,12 +121,12 @@ vi.mock('@genshin-optimizer/common/database-ui', () => ({
   useDataManagerEntries: () => optConfigEntries,
   useDataManagerValues: () => [],
 }))
+let mockTeam: object = { name: 'Abyss Team' }
 vi.mock('@genshin-optimizer/gi/db-ui', () => ({
   useDatabase: () => mockDatabase,
   useDBMeta: () => ({ gender: 'F' }),
   useTeam: (_: string, pick?: (team: object) => unknown) => {
-    const team = { name: 'Abyss Team' }
-    return pick ? pick(team) : team
+    return pick ? pick(mockTeam) : mockTeam
   },
 }))
 let liveTeamOpt = initTeamOpt()
@@ -204,6 +204,7 @@ afterEach(() => {
   optConfigEntries = []
   charLevels = {}
   liveTeamOpt = initTeamOpt()
+  mockTeam = { name: 'Abyss Team' }
   mockSetTeamOpt.mockReset()
   setAutoRankEquipment(false)
   setSavedBuildNameFormat(defaultBuildNameFormat())
@@ -1243,6 +1244,134 @@ describe('TeamOptResults ER requirement display', () => {
     expect(
       await screen.findByText(/it misses their requirements/i)
     ).toBeTruthy()
+  })
+
+  describe('current builds that do more than the result but miss a minimum', () => {
+    const ER = ['basic', 'enerRech_']
+    const show = (
+      before: Partial<TeamOptResult['before']>,
+      {
+        total = 5_600_000,
+        ...props
+      }: { total?: number; stale?: boolean | 'gear'; runTeamOpt?: TeamOpt } = {}
+    ) =>
+      render(
+        <ThemeProvider theme={theme}>
+          <TeamOptResults
+            buffs={[]}
+            teamId="team_1"
+            members={baseMembers}
+            result={makeResult({
+              before: {
+                total: 6_000_000,
+                members: { Sandrone: 4_000_000, Furina: 2_000_000 },
+                attacks: {},
+                unmet: {},
+                ...before,
+              },
+              after: {
+                total,
+                members: { Sandrone: 3_800_000, Furina: 1_800_000 },
+                attacks: {},
+                unmet: {},
+              },
+            })}
+            seconds={12}
+            runTeamOpt={initTeamOpt()}
+            rotationTime={20}
+            teamData={undefined}
+            onDiscard={vi.fn()}
+            {...props}
+          />
+        </ThemeProvider>
+      )
+    const pill = () => screen.queryByText(/^Current builds /)?.textContent
+
+    it('says who, what they reach and what they need, without hovering', () => {
+      show({
+        unmet: { Furina: [0] },
+        shortfalls: { Furina: [{ path: ER, value: 1.9179, min: 1.94 }] },
+      })
+      expect(pill()).toBe('Current builds 300K · Furina ER 191.8%, needs 194%')
+    })
+
+    it('never shows a miss as met: what is reached is not rounded up to the minimum', () => {
+      show({
+        unmet: { Furina: [0] },
+        shortfalls: { Furina: [{ path: ER, value: 1.93996, min: 1.94 }] },
+      })
+      expect(pill()).toBe('Current builds 300K · Furina ER 193.9%, needs 194%')
+    })
+
+    it('counts the other members, listed in its tooltip', async () => {
+      show({
+        unmet: { Sandrone: [0], Furina: [0] },
+        shortfalls: {
+          Sandrone: [{ path: ER, value: 1.1, min: 1.3 }],
+          Furina: [
+            { path: ER, value: 1.5, min: 1.6 },
+            { path: ['total', 'eleMas'], value: 80, min: 120 },
+          ],
+        },
+      })
+      expect(pill()).toBe(
+        'Current builds 300K · Sandrone ER 110%, needs 130% +2'
+      )
+      fireEvent.mouseOver(screen.getByText(/^Current builds /))
+      const tip = await screen.findByRole('tooltip')
+      expect(tip.textContent).toContain('Furina ER 150%, needs 160%')
+      expect(tip.textContent).toContain('80, needs 120')
+    })
+
+    it('says that the wait for a Burst is not in their DPS with calculated ER', async () => {
+      const shortfalls = { Furina: [{ path: ER, value: 1.5, min: 1.6 }] }
+      show(
+        { unmet: { Furina: [0] }, shortfalls },
+        {
+          runTeamOpt: {
+            ...initTeamOpt(),
+            energySource: 'calculator',
+            energyCalculator: defaultEnergyCalculator(['Sandrone', 'Furina']),
+          },
+        }
+      )
+      fireEvent.mouseOver(screen.getByText(/^Current builds /))
+      expect((await screen.findByRole('tooltip')).textContent).toMatch(/Burst/)
+    })
+
+    it('stays “Below current” where it has nothing to say, or it may be outdated', () => {
+      const missed = {
+        unmet: { Furina: [0] },
+        shortfalls: { Furina: [{ path: ER, value: 1.5, min: 1.6 }] },
+      }
+      show({})
+      expect(pill()).toBeUndefined()
+      cleanup()
+      show(missed, { total: 6_500_000 })
+      expect(pill()).toBeUndefined()
+      cleanup()
+      show(missed, { stale: 'gear' })
+      expect(pill()).toBeUndefined()
+      expect(screen.getByText(/^Below current/)).toBeTruthy()
+    })
+
+    it('compares with nothing once the team uses the builds found', () => {
+      vi.mocked(changedMembers).mockReturnValueOnce([])
+      mockTeam = {
+        name: 'Abyss Team',
+        savedOptimization: { tc: { savedBuildId: 'found' } },
+        loadoutData: [
+          { teamCharId: 'tc', buildType: 'real', buildId: 'found' },
+        ],
+      }
+      show({
+        unmet: { Furina: [0] },
+        shortfalls: { Furina: [{ path: ER, value: 1.5, min: 1.6 }] },
+      })
+      expect(screen.getByText('Using saved builds')).toBeTruthy()
+      expect(pill()).toBeUndefined()
+      expect(screen.queryByText(/^Below current/)).toBeNull()
+    })
   })
 
   it('persists the Auto-rank after optimize toggle in GearRankingControls', () => {

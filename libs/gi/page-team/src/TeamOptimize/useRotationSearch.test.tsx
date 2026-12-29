@@ -6,10 +6,11 @@ import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { forgetSearches } from './rotationSearchMemory'
+import { forgetSearches, searchMemory } from './rotationSearchMemory'
 import type { RotationSearchRun } from './rotationSearchRun'
+import type { SearchView } from './rotationSearchView'
 import { replayTeam } from './tests/replayTeam'
-import { useRotationSearch } from './useRotationSearch'
+import { rememberSearch, useRotationSearch } from './useRotationSearch'
 
 /** The searches started: each ends at once, with nothing found */
 const runs = vi.hoisted((): RotationSearchRun[] => [])
@@ -172,4 +173,37 @@ describe('whether a search offers to change the rotation written', () => {
       canKeep: false,
     })
   })
+})
+
+it('the last few searches keep the builds they found, others only the rotations', () => {
+  const { database, teamId } = replayTeam(['Furina', 'Neuvillette'], '')
+  const ids = Array.from({ length: 5 }, () => database.teams.duplicate(teamId))
+  const row = { text: 'Furina E', dps: 1, time: 20, play: {}, run: {} }
+  for (const id of ids)
+    rememberSearch(database, {
+      teamId: id,
+      text: '',
+      saved: { opener: '', timing: first6, frameData: {} },
+      main: 'Neuvillette',
+      counted: false,
+      run: { start: 0 },
+      outcome: {
+        found: [row, row],
+        yours: row,
+        played: 9,
+        ended: 'time',
+      } as never,
+    })
+  const views = ids.map(
+    (id) => searchMemory<{ view: SearchView }>('kqm', id).values.view!
+  )
+  for (const { found, yours, played } of views) {
+    expect(found.map((r) => r.text)).toEqual([row.text, row.text])
+    expect(yours?.dps).toBe(1)
+    expect(played).toBe(9)
+  }
+  const hasBuilds = views.map(
+    ({ found, yours }) => !!yours?.run && found.every((r) => r.run)
+  )
+  expect(hasBuilds).toEqual([false, false, true, true, true])
 })

@@ -140,6 +140,35 @@
     },
     "entries": [
       {
+        "date": "2026-12-29",
+        "title": "Aggiornamento a Stellar Optimizer 2.0.6",
+        "summary": "Cerca rotazioni gioca il DPS principale alla sua costellazione, Ottimizza squadra dice quale minimo mancano le build attuali, le ricerche usano molta meno memoria e una connessione persa per un attimo non interrompe più il lavoro.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Ottimizza squadra**: quando le build attuali mostrano più danno del risultato, accanto al loro DPS ora c'è il minimo che non rispettano, ad esempio la Ricarica di energia che serve a un membro.",
+              "**Schermata di caricamento**: se il sito non si carica, o ci mette più del solito, lo dice e offre il pulsante \"Ricarica pagina\", invece di restare ferma."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Cerca rotazioni**: il DPS principale viene giocato alla sua costellazione, con le Abilità e i Tripudi in più per cui gli lascia spazio.",
+              "**Memoria**: le ricerche di rotazioni usano circa metà della memoria su Safari e meno in tutti i browser, così è molto più difficile che il browser chiuda la scheda durante una ricerca lunga.",
+              "**Connessione persa**: una pagina o una ricerca che non si è caricata perché la connessione è caduta viene riprovata da sola, e con una connessione lenta c'è più tempo.",
+              "Cambiare lo slot di un manufatto equipaggiato lo sposta in quello slot e toglie quello che c'era."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Il messaggio della schermata di caricamento compare nella nostra schermata, in italiano, accanto all'avanzamento dei file; come prima, Juan-optimizer non manda conteggi di visite né statistiche a Cloudflare."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-28",
         "title": "Aggiornamento a Stellar Optimizer 2.0.3",
         "summary": "La durata delle rotazioni mostrata è quella della rotazione che si ripete, le build in classifica di Ottimizza squadra provano anche armi e set passati da un membro all'altro, e un paio di correzioni per Safari e per le pagine rimaste aperte.",

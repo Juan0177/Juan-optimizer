@@ -50,6 +50,23 @@ describe('database.teamKqmResults (last KQM theorycrafting runs)', () => {
     expect(reloaded.get().runs['team_1']?.sensitivity).toBeUndefined()
   })
 
+  it('puts a team’s run back as it was, or that it had none', () => {
+    const results = new ArtCharDatabase(1, new SandboxStorage()).teamKqmResults
+    const putNoneBack = results.keepRun('team_1')
+    results.setRun('team_1', saved(5))
+    const sensitivity = { key: 'k', cells: {}, done: true }
+    results.setSensitivity('team_1', 5, sensitivity)
+    const putBack = results.keepRun('team_1')
+    results.setRun('team_1', saved(6))
+    putBack()
+    expect(results.getRun('team_1')).toEqual(
+      JSON.parse(JSON.stringify(saved(5)))
+    )
+    expect(results.get().runs['team_1']?.sensitivity).toEqual(sensitivity)
+    putNoneBack()
+    expect(results.getRun('team_1')).toBeUndefined()
+  })
+
   it('keeps a Custom build’s own rolls and pieces across a reload', () => {
     const own = {
       subs: { critRate_: 12, critDMG_: 13, enerRech_: 5 },

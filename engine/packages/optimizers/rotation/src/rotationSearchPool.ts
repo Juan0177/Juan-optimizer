@@ -1,4 +1,10 @@
-import { errorFrom, workerFailure } from '@genshin-optimizer/common/util'
+import type { SteadyWorker } from '@genshin-optimizer/common/util'
+import {
+  deviceMemoryGb,
+  errorFrom,
+  steadyWorker,
+  workerFailure,
+} from '@genshin-optimizer/common/util'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   kqmSimGear,
@@ -102,19 +108,19 @@ const RUN = 6
 
 const cores = () => globalThis.navigator?.hardwareConcurrency || 4
 /**
- * Workers for a search: every core but the page's, fewer on a device with less memory (each
- * holds the game data and a database copy; in GB, as the browser rounds it)
+ * Workers for a search: every core but the page's, fewer on a device with less memory (each takes
+ * some 200 MB; in GB, as the browser rounds it). One with 8 cores may have no more than 8 GB, where
+ * the browser doesn't say, and has no more than 5 of them play while builds are found.
  */
 export function rotationSearchThreads() {
-  const memory =
-    (globalThis.navigator as { deviceMemory?: number } | undefined)
-      ?.deviceMemory ?? 8
-  const most = memory >= 8 ? 8 : memory >= 4 ? 3 : 1
+  const memory = deviceMemoryGb() ?? 8
+  const enough = memory > 8 || cores() > 8 ? 8 : 5
+  const most = memory >= 8 ? enough : memory >= 4 ? 3 : 1
   return Math.max(1, Math.min(cores() - 1, most))
 }
 
 interface Slot {
-  worker: Worker
+  worker: SteadyWorker
   dataKey?: string
   /** The builds it plays with (`Side.key`) */
   setupKey?: string
@@ -203,10 +209,12 @@ export function rotationSearchPool(
   let able = threads
   const spawn = () => {
     try {
-      const worker = new Worker(
-        // @ts-expect-error TS1470 (this library is typed as CommonJS; the bundler loads it as a module)
-        new URL('./rotationSearch.worker.ts', import.meta.url),
-        { type: 'module' }
+      const worker = steadyWorker(
+        () =>
+          // @ts-expect-error TS1470 (this library is typed as CommonJS; the bundler loads it as a module)
+          new Worker(new URL('./rotationSearch.worker.ts', import.meta.url), {
+            type: 'module',
+          })
       )
       const slot: Slot = { worker }
       worker.onmessage = ({ data }: MessageEvent<RotationSearchReply>) =>

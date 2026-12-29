@@ -1,6 +1,5 @@
 // What the usage Worker keeps in D1, read with your own wrangler login. A day that is over does not
 // change: it is read once and then kept on this machine, for as long as the Worker keeps it.
-import { execFile } from 'node:child_process'
 import {
   mkdirSync,
   readdirSync,
@@ -9,6 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
+import { wrangler } from './wrangler.mjs'
 
 const WORKER = join(import.meta.dirname, '..')
 /** As the Worker (src/totals.ts) */
@@ -27,31 +27,15 @@ export const daysUpTo = (now, count) =>
   Array.from({ length: count }, (_, i) => dayOf(now, count - 1 - i))
 
 /** What runs SQL statements (`;` between them) on the Worker's database: the rows of each */
-export const wranglerQuery = (where) => (sql) =>
-  new Promise((resolve, reject) =>
-    execFile(
-      'npx',
-      [
-        ...['--yes', 'wrangler@4', 'd1', 'execute', 'stellar-usage', where],
-        ...['--json', '--command', sql],
-      ],
-      {
-        cwd: WORKER,
-        maxBuffer: 256 * 1024 * 1024,
-        env: {
-          ...process.env,
-          WRANGLER_HIDE_BANNER: 'true',
-          WRANGLER_SEND_METRICS: 'false',
-        },
-      },
-      (error, stdout) => {
-        const answer = parsed(stdout.slice(stdout.search(/^[[{]/m)))
-        if (Array.isArray(answer)) return resolve(answer.map((x) => x.results))
-        const why = answer?.error?.text ?? error?.message ?? 'no answer'
-        reject(new Error(why.split('\n')[0]))
-      }
-    )
-  )
+export const wranglerQuery = (where) => async (sql) => {
+  const said = await wrangler(WORKER, [
+    ...['d1', 'execute', 'stellar-usage', where],
+    ...['--json', '--command', sql],
+  ])
+  const answer = parsed(said.slice(said.search(/^[[{]/m)))
+  if (!Array.isArray(answer)) throw new Error('wrangler did not answer in JSON')
+  return answer.map((x) => x.results)
+}
 
 function parsed(text) {
   try {
