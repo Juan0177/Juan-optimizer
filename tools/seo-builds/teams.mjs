@@ -26,7 +26,8 @@ const templates = JSON.parse(
   readFileSync(resolve(ROOT, 'engine/packages/sim/src/templates.json'), 'utf8')
 )
 
-const client = new Client({ name: 'team-pages', version: '1' })
+// (the name a team opened from its page says it is from)
+const client = new Client({ name: 'Stellar Optimizer', version: '1' })
 await client.connect(
   new StdioClientTransport({
     command: process.execPath,
