@@ -89,3 +89,10 @@ it.each([
   await pass(10)
   expect(said()).toContain('out of space')
 })
+
+it('reads a full device from an error of another window too', async () => {
+  failure = { name: 'QuotaExceededError', message: '' }
+  storage.set('a', 1)
+  await pass(10)
+  expect(said()).toContain('out of space')
+})

@@ -1,3 +1,4 @@
+import { withIndexedDb } from '@genshin-optimizer/common/database'
 import type { Account } from './drive'
 import type { Changes } from './entries'
 import type { PackedChanges } from './pack'
@@ -75,21 +76,20 @@ interface Kept {
 const NAME = 'stellar-drive'
 const STORE = 'kv'
 
-function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(NAME, 1)
+const openIn = (factory: IDBFactory): Promise<IDBDatabase> =>
+  new Promise((resolve, reject) => {
+    const request = factory.open(NAME, 1)
     request.onupgradeneeded = () => request.result.createObjectStore(STORE)
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
     request.onblocked = () => reject(new Error('The sync data would not open'))
   })
-}
 
 async function use<T>(
   mode: IDBTransactionMode,
   act: (store: IDBObjectStore) => IDBRequest<T> | undefined
 ): Promise<T | undefined> {
-  const db = await open()
+  const db = await withIndexedDb(openIn)
   try {
     return await new Promise((resolve, reject) => {
       const transaction = db.transaction(STORE, mode)
