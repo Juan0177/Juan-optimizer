@@ -24,6 +24,20 @@ describe('artifactReducer', () => {
     expect(artifactReducer(baseArtifact, { type: 'reset' })).toBeUndefined()
   })
 
+  it('leaves an emptied form empty when a field still says its value', () => {
+    const substat = { key: 'critRate_', value: 3.5 } as const
+    for (const type of ['substat', 'unactivatedSubstat'] as const)
+      expect(
+        artifactReducer(undefined, { type, index: 0, substat })
+      ).toBeUndefined()
+    expect(
+      artifactReducer(undefined, { type: 'initialValue', index: 0, value: 3.5 })
+    ).toBeUndefined()
+    expect(
+      artifactReducer(undefined, { type: 'update', artifact: { level: 12 } })
+    ).toBeUndefined()
+  })
+
   it('replaces artifact state on overwrite', () => {
     const artifact = artifactReducer(baseArtifact, {
       type: 'overwrite',
