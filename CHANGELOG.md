@@ -4,6 +4,16 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.2.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.0) (2026-12-30)
+
+_See what a rotation deals while you write it._
+
+### New
+
+- **DPS while you write.** Write rotation shows the team's DPS for the rotation as it is written, and how it compares with the saved one: in all, for each character and in length. On the KQM tab it counts the KQM builds shown.
+- **Wait a moment, then skip.** "Q?1" waits up to 1 second for a Burst and leaves it out if it is still not ready, and "E?30f" does the same for a Skill with 30 frames. It works with fallbacks and groups too: "Q?1/N3", "[Q N1]?1". "Q?" and "E?" skip at once, as before.
+- **Cut a Charged Attack short.** Where a held Charged Attack spends Beacons, "CA[beacons=2] D" dashes out after two of them and keeps the rest.
+
 ## [v2.1.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.1.0) (2026-12-30)
 
 _Your databases on all your devices, kept the same through your own Google Drive._
