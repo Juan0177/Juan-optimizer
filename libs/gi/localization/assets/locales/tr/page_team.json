@@ -1710,7 +1710,6 @@
       "matchBest": "1. ile eşitlenmek için:",
       "memberArtifacts": "{{character}} yadigarları",
       "memberNoWeapon": "dizilim oluşturmadan önce en az bir silah seç.",
-      "membersAllHelpStandard": "Her üye, gösterilen takımyıldızda bir KQM dizilimi alır: 90. seviye, burada ayarlanan yetenek seviyeleri, burada ayarlanan standartta beş +20 yadigar ({{standard}}).",
       "minEr": "Min. ER",
       "outOfReachTip": "Her alt özelliğin alabileceği en çok roll ile bile 1. sıraya yetişmiyor.",
       "ownDetail": "{{rolls}}: {{total}} / {{max}} roll",
@@ -1747,7 +1746,6 @@
       "rotationPlayedValue": "Bu dizilimler için oynandı",
       "ruleArtifactsStandard": "+20 yadigarlar: {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "Sv. 90",
       "ruleTalentsLevel": "Yetenekler {{level}}/{{level}}/{{level}}",
       "runWith": "Çalıştırma ayarı",
       "runWithTip": "Bu dizilimlerin yapıldığı kurulum. → işaretinden sonraki değer şu ankidir: kullanmak için yeniden çalıştır.",
@@ -1776,7 +1774,6 @@
       "standardAllTipCustomFull": "Her üyenin yadigarlarını ayarlar; her biri kendi satırında değiştirilebilir. KQM Standard, KQM’in kendisininkidir: hasar için yerleştirilen 20 roll ve her alt özellikten 2, özellik başına parça başına en fazla 2. Sıradan, İyi, Çok iyi, Üstün ve Kusursuz bu siteye aittir: her parça oyunun yaptığı gibi kurulur (asla ana özelliği olmayan 4 farklı satır ve 4 veya 5 yükseltme); yararlı roll’leri dizilimin istediği özelliklere, kalanı kullanmadıklarına gider. Bu kadar istenen satırı alamayan bir parçada (ana özelliği onlardan biridir) daha çok rastgele satır olur. Kusursuz, oyunun yapabileceği en iyi beş yadigardır. Özel: üye başına, her alt özelliğin senin ayarladığın roll’leri (son çalıştırmanın dizilimlerinden başlar), ortalama veya en yüksek değerlerde; KQM setleri, ana özellikleri ve silahları bunların etrafında seçer. 4★ parçanın 2 roll’ü eksiktir ve her biri 5★ roll’ün 0.8’idir. Her roll KQM’in ortalama roll değeridir (Kritik Oranı %3.31, Kritik Hasar %6.62); yalnızca Kusursuz’unki en yüksektir. CV: beş yadigarın ulaşabileceği en yüksek kritik değeri, kritik tacın 62.2’si dahil. Kritik taç yoksa yalnızca alt özelliklerdir: İyi 172, Çok iyi 205, Üstün 232.",
       "standardMixed": "Karışık",
       "stillImproving": "hâlâ gelişiyor",
-      "subtitleConsTraveler": "Bu rotasyon için standart KQM dizilimleri: 90. seviye; 4★ ve Gezgin C6, standart 5★ C2, ücretsiz takımyıldız etkinliğindeki 5★ C1, diğer 5★ C0 (her biri aşağıda değiştirilebilir); aşağıda ayarlanan yetenek seviyeleri; aşağıda ayarlanan standartta beş +20 yadigar ({{standard}}).",
       "tabBeta": "KQM Theorycraft (beta)",
       "takenFrom": "Alındığı yer",
       "talentsTipStandard": "Her üyenin yetenek seviyeleri (normal saldırı, beceri, patlama; takımyıldızlar kendininkini üzerine ekler). KQM Standards 10/10/10 kullanır. Son seçimin yeni takımlar için kullanılır.",
@@ -1950,7 +1947,11 @@
         "valueTip": "Ortalama: KQM’in ortalama roll’ü (Kritik Oranı %3.31, Kritik Hasar %6.62). Maks: her roll en yüksek değerinde (%3.89, %7.77)."
       },
       "customTier": "Özel",
-      "damageShare": "Hasar payı"
+      "damageShare": "Hasar payı",
+      "membersAllHelpLevels": "Her üye, gösterilen seviyede ve takımyıldızda bir KQM dizilimi alır: burada ayarlanan yetenek seviyeleri, burada ayarlanan standartta beş +20 yadigar ({{standard}}).",
+      "subtitleLevels": "Bu rotasyon için standart KQM dizilimleri: 90. seviye (aşağıda ayarlandıysa 95 veya 100); 4★ ve Gezgin C6, standart 5★ C2, ücretsiz takımyıldız etkinliğindeki 5★ C1, diğer 5★ C0 (her biri aşağıda değiştirilebilir); aşağıda ayarlanan yetenek seviyeleri; aşağıda ayarlanan standartta beş +20 yadigar ({{standard}}).",
+      "levelLabel": "{{character}} seviyesi",
+      "levelNames": "{{level}}: {{names}}"
     },
     "inspect": {
       "byPieces": "Parçalar",
@@ -3735,7 +3736,7 @@
     "done": "“{{name}}” olarak kaydedildi",
     "doneDetail": "Kayıtlı dizilimler altında bul: onunla karşılaştır veya Theorycraft sekmesinde roll’lerini değiştir",
     "name": "KQM · {{team}}",
-    "tip": "Bu KQM dizilimini (90. seviye, takımyıldızı ve KQM yetenekleri) karakterin kayıtlı dizilimlerinde saklar: kendi dizilimini onunla karşılaştır veya Theorycraft sekmesinde roll’lerini değiştir."
+    "tipLevels": "Bu KQM dizilimini (seviyesi, takımyıldızı ve KQM yetenekleri) karakterin kayıtlı dizilimlerinde saklar: kendi dizilimini onunla karşılaştır veya Theorycraft sekmesinde roll’lerini değiştir."
   },
   "gear": {
     "edit": "Düzenle",

@@ -1,6 +1,5 @@
 import { GeneralAutocomplete } from '@genshin-optimizer/common/ui'
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
-import { kqmTalentLevel } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import {
   artifactDefIcon,
@@ -65,7 +64,7 @@ import {
   type ConsRotationTexts,
 } from './consRotationTexts'
 import { formatRateFull } from './format'
-import { kqmStandardText } from './KqmStandard'
+import { kqmStandardLine } from './kqmLevelsText'
 import { MemberAvatar } from './MemberAvatar'
 import {
   firstRotationNote,
@@ -442,7 +441,6 @@ function useShareText(props: ShareProps) {
       t(`charNames_gen:${charKeyToLocGenderedCharKey(ck, gender)}`)
     const weaponName = (key: string) => t(`weaponNames_gen:${key}`)
     const setName = (key: string) => t(`artifactNames_gen:${key}`)
-    const talents = kqmTalentLevel(setup.kqm)
     const keys = members
       .map((m) => m.characterKey)
       .filter((ck) => result.builds[ck])
@@ -471,15 +469,12 @@ function useShareText(props: ShareProps) {
         t as unknown as TFunction,
         setup.kqm?.energyCalculator
       ),
-      standard: t('page_team:teamOpt.kqm.share.standardTalents', {
-        defaultValue: '{{standard}} · Talents {{talents}}',
-        standard: kqmStandardText(
-          t as unknown as TFunction,
-          setup.kqm,
-          members.map((m) => m.characterKey)
-        ),
-        talents: `${talents}/${talents}/${talents}`,
-      }),
+      standard: kqmStandardLine(
+        t as unknown as TFunction,
+        setup.kqm,
+        members.map((m) => m.characterKey),
+        charName
+      ),
       teamLine: keys.map((ck) => `C${cons(ck)} ${charName(ck)}`).join('  ·  '),
     }
   }, [t, gender, team?.name, setup, members, result])

@@ -1710,7 +1710,6 @@
       "matchBest": "Erreicht Platz 1 mit",
       "memberArtifacts": "Artefakte von {{character}}",
       "memberNoWeapon": "wähle mindestens eine Waffe, bevor du Builds generierst.",
-      "membersAllHelpStandard": "Jedes Mitglied bekommt einen KQM-Build mit dem gezeigten Sternbild: Stufe 90, die hier eingestellten Talentstufen, fünf Artefakte auf +20 nach dem hier eingestellten Standard ({{standard}}).",
       "minEr": "Min. ER",
       "outOfReachTip": "Selbst mit den meisten Rolls, die jeder Substat haben kann, erreicht er Platz 1 nicht.",
       "ownDetail": "{{rolls}}: {{total}} von {{max}} Rolls",
@@ -1747,7 +1746,6 @@
       "rotationPlayedValue": "Für diese Builds gespielt",
       "ruleArtifactsStandard": "Artefakte auf +20: {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "St. 90",
       "ruleTalentsLevel": "Talente {{level}}/{{level}}/{{level}}",
       "runWith": "Gelaufen mit",
       "runWithTip": "Die Einrichtung, mit der diese Builds entstanden sind. Ein Wert nach → ist der jetzige: Starte neu, um ihn zu nutzen.",
@@ -1776,7 +1774,6 @@
       "standardAllTipCustomFull": "Legt die Artefakte aller Mitglieder fest; jedes lässt sich in seiner Zeile ändern. KQM-Standard ist der von KQM: 20 Rolls für Schaden plus 2 von jedem Substat, höchstens 2 je Teil und Wert. Casual, Gut, Sehr gut, Top und Perfekt stammen von dieser Seite: Jedes Teil wird so gebaut, wie das Spiel es macht (4 verschiedene Zeilen, nie sein Mainstat, und 4 oder 5 Aufwertungen); die nützlichen Rolls gehen auf die Werte, die der Build will, der Rest auf ungenutzte. Ein Teil, das nicht so viele gewünschte Zeilen haben kann (sein Mainstat ist eine davon), hat mehr zufällige. Perfekt sind die besten fünf Artefakte, die das Spiel machen kann. Eigene: je Mitglied die Rolls jedes Substats, wie du sie festlegst (ausgehend von den Builds des letzten Laufs), mit Durchschnitts- oder Höchstwerten; KQM wählt Sets, Mainstats und Waffen dazu. Ein 4★-Teil hat 2 Rolls weniger, jeder 0.8 eines 5★-Rolls. Jeder Roll hat den Durchschnittswert von KQM (KT 3.31%, KSCH 6.62%), nur bei Perfekt den höchsten. CV: der höchste Krit-Wert, den die fünf Artefakte erreichen können, die 62.2 eines Krit-Haarreifs eingerechnet. Ohne Krit-Haarreif sind es nur die Substats: Gut 172, Sehr gut 205, Top 232.",
       "standardMixed": "Gemischt",
       "stillImproving": "wird noch besser",
-      "subtitleConsTraveler": "KQM-Standardbuilds für diese Rotation: Stufe 90; 4★ und Reisende C6, Standard-5★ C2, 5★ aus dem kostenlosen Sternbild-Event C1, andere 5★ C0 (alle unten änderbar); die unten eingestellten Talentstufen; fünf Artefakte auf +20 nach dem unten eingestellten Standard ({{standard}}).",
       "tabBeta": "KQM Theorycrafting (Beta)",
       "takenFrom": "Entnommen von",
       "talentsTipStandard": "Die Talentstufen aller Mitglieder (Standardangriff, Fähigkeit, Spezialfähigkeit; Sternbilder kommen obendrauf). Der KQM-Standard ist 10/10/10. Deine letzte Wahl gilt für neue Teams.",
@@ -1950,7 +1947,11 @@
         "valueTip": "Durchschnitt: der Durchschnittsroll von KQM (KT 3.31%, KSCH 6.62%). Max.: jeder Roll mit dem Höchstwert (3.89%, 7.77%)."
       },
       "customTier": "Eigene",
-      "damageShare": "Schadensanteil"
+      "damageShare": "Schadensanteil",
+      "membersAllHelpLevels": "Jedes Mitglied bekommt einen KQM-Build auf der gezeigten Stufe und mit dem gezeigten Sternbild: die hier eingestellten Talentstufen, fünf Artefakte auf +20 nach dem hier eingestellten Standard ({{standard}}).",
+      "subtitleLevels": "KQM-Standardbuilds für diese Rotation: Stufe 90 (95 oder 100, wo unten eingestellt); 4★ und Reisende C6, Standard-5★ C2, 5★ aus dem kostenlosen Sternbild-Event C1, andere 5★ C0 (alle unten änderbar); die unten eingestellten Talentstufen; fünf Artefakte auf +20 nach dem unten eingestellten Standard ({{standard}}).",
+      "levelLabel": "Stufe von {{character}}",
+      "levelNames": "{{level}}: {{names}}"
     },
     "inspect": {
       "byPieces": "Teile",
@@ -3735,7 +3736,7 @@
     "done": "Als „{{name}}“ gespeichert",
     "doneDetail": "Du findest ihn unter „Gespeicherte Builds“: Vergleiche mit ihm oder passe seine Rolls im Tab „Theorycraften“ an",
     "name": "KQM · {{team}}",
-    "tip": "Behält diesen KQM-Build (Stufe 90, sein Sternbild und die KQM-Talente) in den gespeicherten Builds der Figur: Vergleiche deinen eigenen Build mit ihm oder passe seine Rolls im Tab „Theorycraften“ an."
+    "tipLevels": "Behält diesen KQM-Build (seine Stufe, sein Sternbild und die KQM-Talente) in den gespeicherten Builds der Figur: Vergleiche deinen eigenen Build mit ihm oder passe seine Rolls im Tab „Theorycraften“ an."
   },
   "gear": {
     "edit": "Bearbeiten",

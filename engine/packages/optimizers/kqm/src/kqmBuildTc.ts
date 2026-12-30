@@ -47,16 +47,17 @@ export function kqmTcSlots(
 
 /**
  * A KQM build as a theorycraft build of the character's: its weapon, its pieces (4★ ones at +16),
- * its substats as the run counts them, level 90 at the result's constellation and KQM's talents
+ * its substats as the run counts them, at the run's level, constellation and talents
  */
 export function kqmBuildTc(
   characterKey: CharacterKey,
   build: KqmBuild,
   {
+    level,
     constellation,
     talent,
     name,
-  }: { constellation: number; talent: number; name: string }
+  }: { level: number; constellation: number; talent: number; name: string }
 ): BuildTc {
   const tc = initCharTC(characterKey, build.weapon.key)
   const weapon = kqmWeaponData(build.weapon, characterKey)
@@ -75,7 +76,7 @@ export function kqmBuildTc(
     name,
     description: '',
     character: {
-      level: 90,
+      level,
       ascension: 6,
       constellation,
       talent: { auto: talent, skill: talent, burst: talent },

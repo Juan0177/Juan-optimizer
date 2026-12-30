@@ -1637,7 +1637,6 @@
       "matchBest": "Bằng #1 khi thêm",
       "memberArtifacts": "Thánh Di Vật của {{character}}",
       "memberNoWeapon": "hãy chọn ít nhất một vũ khí cho họ trước khi tạo build.",
-      "membersAllHelpStandard": "Mỗi thành viên có một build KQM ở Cung Mệnh hiển thị: cấp 90, cấp Thiên Phú đặt ở đây, năm Thánh Di Vật +20 theo chuẩn đặt ở đây ({{standard}}).",
       "minEr": "HQ Nạp tối thiểu",
       "outOfReachTip": "Kể cả với số roll tối đa mỗi dòng phụ có thể nhận, nó vẫn không bằng #1.",
       "ownDetail": "{{rolls}}: {{total}}/{{max}} roll",
@@ -1672,7 +1671,6 @@
       "rotationPlayedValue": "Đã chơi với các build này",
       "ruleArtifactsStandard": "Thánh Di Vật +20: {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "Lv. 90",
       "ruleTalentsLevel": "Thiên Phú {{level}}/{{level}}/{{level}}",
       "runWith": "Đã chạy với",
       "runWithTip": "Thiết lập đã tạo ra các build này. Giá trị sau → là giá trị hiện tại: chạy lại để dùng nó.",
@@ -1699,7 +1697,6 @@
       "standardAllTipCustomFull": "Đặt Thánh Di Vật của mọi thành viên; có thể đổi từng người ở hàng của họ. KQM Standard là chuẩn của KQM: 20 roll đặt vào sát thương cộng 2 roll mỗi dòng phụ, tối đa 2 mỗi món cho mỗi chỉ số. Casual, Tốt, Rất tốt, Đỉnh và Hoàn hảo là của trang này: mỗi món được dựng như trong game (4 dòng khác nhau, không bao giờ trùng dòng chính, và 4 hoặc 5 lần cường hóa); các roll có ích vào chỉ số build cần, phần còn lại vào chỉ số nó không dùng. Món không chứa được chừng đó dòng cần (dòng chính đã là một trong số đó) sẽ có thêm dòng ngẫu nhiên. Hoàn hảo là năm Thánh Di Vật tốt nhất mà game có thể tạo ra. Tùy chỉnh: theo từng thành viên, số roll mỗi dòng phụ như bạn đặt (bắt đầu từ build của lần chạy trước), ở giá trị trung bình hoặc tối đa; KQM chọn bộ, dòng chính và vũ khí theo đó. Món 4★ ít hơn 2 roll, mỗi roll bằng 0.8 roll 5★. Mọi roll đều lấy giá trị roll trung bình của KQM (Tỷ Lệ Bạo Kích 3.31%, ST Bạo Kích 6.62%), trừ Hoàn hảo lấy mức cao nhất. CV: chỉ số bạo cao nhất mà năm Thánh Di Vật có thể đạt, gồm 62.2 của Nón bạo. Không có Nón bạo thì chỉ tính dòng phụ: Tốt 172, Rất tốt 205, Đỉnh 232.",
       "standardMixed": "Hỗn hợp",
       "stillImproving": "vẫn đang cải thiện",
-      "subtitleConsTraveler": "Build KQM tiêu chuẩn cho rotation này: cấp 90; 4★ và Nhà Lữ Hành C6, 5★ thường C2, 5★ từ sự kiện tặng Cung Mệnh C1, 5★ khác C0 (có thể đổi từng người bên dưới); cấp Thiên Phú đặt bên dưới; năm Thánh Di Vật +20 theo chuẩn đặt bên dưới ({{standard}}).",
       "tabBeta": "Theorycraft KQM (beta)",
       "takenFrom": "Lấy từ",
       "talentsTipStandard": "Cấp Thiên Phú của mọi thành viên (đánh thường, Kỹ Năng, Nộ; Cung Mệnh cộng thêm). KQM Standards dùng 10/10/10. Lựa chọn gần nhất của bạn được dùng cho đội mới.",
@@ -1866,7 +1863,11 @@
         "valueTip": "Trung bình: roll trung bình của KQM (Tỷ Lệ Bạo Kích 3.31%, ST Bạo Kích 6.62%). Tối đa: mọi roll ở giá trị cao nhất (3.89%, 7.77%)."
       },
       "customTier": "Tùy chỉnh",
-      "damageShare": "Tỷ trọng sát thương"
+      "damageShare": "Tỷ trọng sát thương",
+      "membersAllHelpLevels": "Mỗi thành viên có một build KQM ở cấp và Cung Mệnh hiển thị: cấp Thiên Phú đặt ở đây, năm Thánh Di Vật +20 theo chuẩn đặt ở đây ({{standard}}).",
+      "subtitleLevels": "Build KQM tiêu chuẩn cho rotation này: cấp 90 (95 hoặc 100 nếu đặt bên dưới); 4★ và Nhà Lữ Hành C6, 5★ thường C2, 5★ từ sự kiện tặng Cung Mệnh C1, 5★ khác C0 (có thể đổi từng người bên dưới); cấp Thiên Phú đặt bên dưới; năm Thánh Di Vật +20 theo chuẩn đặt bên dưới ({{standard}}).",
+      "levelLabel": "Cấp của {{character}}",
+      "levelNames": "{{level}}: {{names}}"
     },
     "inspect": {
       "byPieces": "Món",
@@ -3592,7 +3593,7 @@
     "done": "Đã lưu thành \"{{name}}\"",
     "doneDetail": "Tìm nó trong Build đã lưu: so sánh với nó, hoặc chỉnh các roll ở tab Theorycraft",
     "name": "KQM · {{team}}",
-    "tip": "Giữ build KQM này (cấp 90, Cung Mệnh của nó và thiên phú KQM) trong các build đã lưu của nhân vật: so sánh build của bạn với nó, hoặc chỉnh các roll ở tab Theorycraft."
+    "tipLevels": "Giữ build KQM này (cấp, Cung Mệnh của nó và thiên phú KQM) trong các build đã lưu của nhân vật: so sánh build của bạn với nó, hoặc chỉnh các roll ở tab Theorycraft."
   },
   "gear": {
     "edit": "Sửa",

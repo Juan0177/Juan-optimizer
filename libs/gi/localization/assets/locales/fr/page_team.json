@@ -1785,7 +1785,6 @@
       "matchBest": "Égale le n° 1 avec",
       "memberArtifacts": "Artéfacts de {{character}}",
       "memberNoWeapon": "sélectionnez au moins une arme pour ce personnage avant de générer les builds.",
-      "membersAllHelpStandard": "Chaque membre reçoit un build KQM à la constellation affichée : niveau 90, les niveaux d’aptitude réglés ici, cinq artéfacts à +20 au standard réglé ici ({{standard}}).",
       "minEr": "RE min",
       "outOfReachTip": "Même avec le maximum de jets que chaque substat peut prendre, il n’égale pas le n° 1.",
       "ownDetail": "{{rolls}} : {{total}} jets sur {{max}}",
@@ -1824,7 +1823,6 @@
       "rotationPlayedValue": "Jouée pour ces builds",
       "ruleArtifactsStandard": "Artéfacts à +20 : {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "Niv. 90",
       "ruleTalentsLevel": "Aptitudes {{level}}/{{level}}/{{level}}",
       "runWith": "Lancé avec",
       "runWithTip": "La configuration avec laquelle ces builds ont été faits. Une valeur après → est la valeur actuelle : relancez pour l’utiliser.",
@@ -1855,7 +1853,6 @@
       "standardAllTipCustomFull": "Règle les artéfacts de tous les membres ; chacun peut être changé dans sa ligne. Le Standard KQM est celui de KQM : 20 jets placés pour les DGT plus 2 de chaque substat, au plus 2 par pièce et par stat. Occasionnel, Bon, Excellent, Top et Parfait sont propres à ce site : chaque pièce est faite comme dans le jeu (4 lignes différentes, jamais sa stat principale, et 4 ou 5 améliorations) ; ses jets utiles vont aux stats voulues par le build, le reste à des stats qu’il n’utilise pas. Une pièce qui ne peut pas avoir autant de lignes voulues (sa stat principale en est une) en a plus d’aléatoires. Parfait correspond aux cinq meilleurs artéfacts que le jeu peut donner. Personnalisé : pour chaque membre, les jets de chaque substat que vous réglez (à partir des builds de la dernière recherche), à la valeur moyenne ou max ; KQM choisit les sets, stats principales et armes autour. Une pièce 4★ a 2 jets de moins, chacun valant 0.8 d’un jet 5★. Chaque jet a la valeur moyenne de KQM (taux CRIT 3.31%, DGT CRIT 6.62%), sauf ceux de Parfait, à la valeur la plus haute. CV : la plus grande valeur CRIT que les cinq artéfacts peuvent atteindre, les 62.2 d’un diadème CRIT compris. Sans diadème CRIT, ce sont les substats seules : Bon 172, Excellent 205, Top 232.",
       "standardMixed": "Variés",
       "stillImproving": "encore en amélioration",
-      "subtitleConsTraveler": "Builds KQM standard pour cette rotation : niveau 90 ; 4★ et Voyageur C6, 5★ permanents C2, 5★ de l’événement de constellation gratuite C1, autres 5★ C0 (chacun modifiable ci-dessous) ; les niveaux d’aptitude réglés ci-dessous ; cinq artéfacts à +20 au standard réglé ci-dessous ({{standard}}).",
       "tabBeta": "Theorycraft KQM (bêta)",
       "takenFrom": "Pris à",
       "talentsTipStandard": "Les niveaux d’aptitude de tous les membres (attaque normale, compétence, déchaînement ; les constellations ajoutent les leurs). Les standards KQM utilisent 10/10/10. Votre dernier choix sert pour les nouvelles équipes.",
@@ -2036,7 +2033,11 @@
         "valueTip": "Moyenne : le jet moyen de KQM (taux CRIT 3.31%, DGT CRIT 6.62%). Max : chaque jet à sa valeur la plus haute (3.89%, 7.77%)."
       },
       "customTier": "Personnalisés",
-      "damageShare": "Répartition des DGT"
+      "damageShare": "Répartition des DGT",
+      "membersAllHelpLevels": "Chaque membre reçoit un build KQM au niveau et à la constellation affichés : les niveaux d’aptitude réglés ici, cinq artéfacts à +20 au standard réglé ici ({{standard}}).",
+      "subtitleLevels": "Builds KQM standard pour cette rotation : niveau 90 (95 ou 100 si réglé ci-dessous) ; 4★ et Voyageur C6, 5★ permanents C2, 5★ de l’événement de constellation gratuite C1, autres 5★ C0 (chacun modifiable ci-dessous) ; les niveaux d’aptitude réglés ci-dessous ; cinq artéfacts à +20 au standard réglé ci-dessous ({{standard}}).",
+      "levelLabel": "Niveau de {{character}}",
+      "levelNames": "{{level}} : {{names}}"
     },
     "inspect": {
       "byPieces": "Pièces",
@@ -3880,7 +3881,7 @@
     "done": "Enregistré sous « {{name}} »",
     "doneDetail": "Retrouvez-le dans Builds enregistrés : comparez avec lui, ou ajustez ses jets dans l’onglet Theorycraft",
     "name": "KQM · {{team}}",
-    "tip": "Garde ce build KQM (niveau 90, sa constellation et ses aptitudes KQM) dans les builds enregistrés du personnage : comparez-y votre propre build, ou ajustez ses jets dans l’onglet Theorycraft."
+    "tipLevels": "Garde ce build KQM (son niveau, sa constellation et ses aptitudes KQM) dans les builds enregistrés du personnage : comparez-y votre propre build, ou ajustez ses jets dans l’onglet Theorycraft."
   },
   "gear": {
     "edit": "Modifier",

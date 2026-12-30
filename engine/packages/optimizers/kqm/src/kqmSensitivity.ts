@@ -27,6 +27,7 @@ import type { KqmStandard } from '@genshin-optimizer/gi/solver'
 import { constant, optimize, precompute, sum } from '@genshin-optimizer/gi/wr'
 import { optimizeTeamKqm } from './kqm'
 import { kqmValues } from './kqmArtifacts'
+import { KQM_LEVEL } from './kqmSettings'
 import { kqmTeamOverrides } from './kqmTeam'
 import type { KqmResult } from './kqmTypes'
 
@@ -175,7 +176,7 @@ export function kqmTeamSensitivity(
     /**
      * The rotation's damage with `member` changed: one more level of a KQM talent (undefined at its
      * highest), the talent one level lower when it is at its highest (`talentBelow`: what its last
-     * level adds; undefined otherwise), or a level above KQM's 90 (undefined at or below it)
+     * level adds; undefined otherwise), or a level above its build's (undefined at or below it)
      */
     character(
       member: TeamOptMember,
@@ -205,7 +206,7 @@ export function kqmTeamSensitivity(
           },
         })
       }
-      if (change.level <= (character.level ?? 90)) return undefined
+      if (change.level <= (character.level ?? KQM_LEVEL)) return undefined
       return evaluate({
         characters: {
           [member.characterKey]: { ...character, level: change.level },

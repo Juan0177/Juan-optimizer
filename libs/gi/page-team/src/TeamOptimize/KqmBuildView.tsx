@@ -309,6 +309,7 @@ export function KqmBuildGear({
   saveAs?: {
     teamId: string
     teamCharId: string
+    level: number
     constellation: number
     talent: number
   }
@@ -346,6 +347,7 @@ function SaveAsTcButton({
   build,
   teamId,
   teamCharId,
+  level,
   constellation,
   talent,
 }: {
@@ -353,6 +355,7 @@ function SaveAsTcButton({
   build: KqmBuild
   teamId: string
   teamCharId: string
+  level: number
   constellation: number
   talent: number
 }) {
@@ -367,11 +370,12 @@ function SaveAsTcButton({
   const made = useMemo(
     () =>
       kqmBuildTc(characterKey, build, {
+        level,
         constellation,
         talent,
         name: baseName,
       }),
-    [characterKey, build, constellation, talent, baseName]
+    [characterKey, build, level, constellation, talent, baseName]
   )
   // (this build saved already, for this team: once is enough)
   const saved = useMemo(
@@ -417,8 +421,8 @@ function SaveAsTcButton({
       arrow
       describeChild
       title={t(
-        'kqmSave.tip',
-        'Keeps this KQM build (level 90, its constellation and KQM talents) in the character’s saved builds: compare your own build with it, or tweak its rolls on the Theorycraft tab.'
+        'kqmSave.tipLevels',
+        'Keeps this KQM build (its level and constellation, KQM talents) in the character’s saved builds: compare your own build with it, or tweak its rolls on the Theorycraft tab.'
       )}
     >
       <span style={{ alignSelf: 'flex-start' }}>

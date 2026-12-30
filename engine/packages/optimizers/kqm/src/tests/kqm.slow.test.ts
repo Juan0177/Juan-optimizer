@@ -1,5 +1,5 @@
 import type { CharacterKey, SubstatKey } from '@genshin-optimizer/gi/consts'
-import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
+import type { LoadoutDatum, TeamOptKqm } from '@genshin-optimizer/gi/db'
 import { kqmRollCaps } from '@genshin-optimizer/gi/solver'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
@@ -7,10 +7,12 @@ import { kqmSets } from '../kqmArtifacts'
 import {
   kqmConstellation,
   kqmMemberConstellation,
+  kqmMemberLevel,
   kqmMemberStandard,
   kqmResultStandardChanged,
   kqmTalentLevel,
 } from '../kqmSettings'
+import { kqmTeamOverrides } from '../kqmTeam'
 import type { KqmBuild } from '../kqmTypes'
 import { KQM_THREE_STARS, kqmWeaponSource } from '../kqmWeaponSources'
 import {
@@ -292,6 +294,41 @@ describe('KQM Standards builds (slow)', () => {
     // per member too: talents are every member's
     for (const k of [ayaka, shenhe])
       expect(ten.after.members[k]!).toBeGreaterThan(nine.after.members[k]!)
+  }, 300_000)
+  it('builds a member at level 95 or 100 where one is set, the others and the saved characters as they are', async () => {
+    const { database, teamId, teamOpt } = setup()
+    const snapshot = JSON.stringify(database.chars.values)
+    const at = (levels?: TeamOptKqm['levels']) =>
+      run(database, teamId, { ...teamOpt, kqm: { ...teamOpt.kqm!, levels } })
+    const base = (await at())!
+    const [at95, at100, others] = [
+      (await at({ [ayaka]: 95 }))!,
+      (await at({ [ayaka]: 100 }))!,
+      (await at({ [shenhe]: 100 }))!,
+    ]
+    expect(at95.after.members[ayaka]!).toBeGreaterThan(
+      base.after.members[ayaka]!
+    )
+    expect(at100.after.members[ayaka]!).toBeGreaterThan(
+      at95.after.members[ayaka]!
+    )
+    expect(others.after.members[shenhe]!).toBeGreaterThan(
+      base.after.members[shenhe]!
+    )
+    // (what the page counts its builds with is what the run found them with)
+    const levelIn = (levels?: TeamOptKqm['levels']) =>
+      kqmTeamOverrides(
+        database,
+        teamId,
+        { ...teamOpt, kqm: { ...teamOpt.kqm!, levels } },
+        base
+      ).characters
+    expect(levelIn({ [ayaka]: 100 })?.[ayaka]?.level).toBe(100)
+    expect(levelIn({ [ayaka]: 100 })?.[shenhe]?.level).toBe(90)
+    expect(levelIn()?.[ayaka]?.level).toBe(90)
+    expect(kqmMemberLevel(ayaka, { levels: { [ayaka]: 95 } })).toBe(95)
+    expect(kqmMemberLevel(ayaka, undefined)).toBe(90)
+    expect(JSON.stringify(database.chars.values)).toBe(snapshot)
   }, 300_000)
   it("uses C6 for 4★, C1 for the free constellation event's limited 5★ (C2 standard, else C0) and the chosen talents (10/10/10) in search, rankings and evaluation without changing saved characters", async () => {
     const { database, teamId, teamOpt } = setup()

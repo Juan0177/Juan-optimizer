@@ -17,6 +17,7 @@ import type { TFunction } from 'i18next'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { picturedGameMode } from '../Enemy/gameMode'
 import { kqmStandardName } from './KqmStandard'
+import { kqmLevelsText } from './kqmLevelsText'
 
 /** The ER calculator's enemy particles in the Spiral Abyss (`setGameMode`'s default) */
 const ABYSS_PARTICLES = 9
@@ -43,6 +44,7 @@ export function kqmRunNotes({
   team,
   timing,
   charName,
+  keys,
 }: {
   t: TFunction
   /** The family's original */
@@ -50,11 +52,14 @@ export function kqmRunNotes({
   /** Its KQM rotation's timing */
   timing: RotationTimingSettings
   charName: (key: CharacterKey) => string
+  /** The members of the teams shown: the ones whose level is said */
+  keys: readonly CharacterKey[]
 }): string[] {
   const kqm = team.teamOpt?.kqm
   const enemy = kqmEnemyTeam(team)
   const talents = kqmTalentLevel(kqm)
   const first = firstRotations(timing)
+  const levels = kqmLevelsText(t, kqm, charName, keys)
   const notes = [
     t('page_team:teamOpt.kqm.share.standardTalents', {
       defaultValue: '{{standard}} · Talents {{talents}}',
@@ -64,6 +69,7 @@ export function kqmRunNotes({
         : kqmStandardName(t, kqmStandardOf(kqm?.standard)),
       talents: `${talents}/${talents}/${talents}`,
     }),
+    ...(levels ? [levels] : []),
     first === undefined
       ? t('page_team:teamOpt.timing.steady', {
           defaultValue: 'Steady DPS (rot {{from}}–{{to}})',

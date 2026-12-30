@@ -32,6 +32,7 @@ const notes = (
     team: team(kqm, own),
     timing,
     charName: (k: CharacterKey) => k,
+    keys: ['Furina', 'Fischl', 'Bennett'],
   })
 const calculator = (enemyParticles: number) =>
   ({ enemyParticles }) as TeamOptKqm['energyCalculator']
@@ -52,6 +53,22 @@ describe('what a KQM family was run under', () => {
       )
     ).toEqual(['KQM Standard · Talents 10/10/10', 'First 6', 'Enemy Lv. 100'])
     expect(notes({ talents: 9 })[0]).toBe('KQM Standard · Talents 9/9/9')
+  })
+
+  it('names the members shown who are above level 90, after the standard', () => {
+    expect(notes({ levels: { Fischl: 95, Furina: 100, Bennett: 95 } })).toEqual(
+      [
+        'KQM Standard · Talents 10/10/10',
+        'Lv. 95: Fischl, Bennett · Lv. 100: Furina',
+        'Steady DPS (rot 3–4)',
+        'Enemy Lv. 100',
+      ]
+    )
+    // (one no longer in any team shown is not said; everyone at one level: no names)
+    expect(notes({ levels: { Xilonen: 100 } })).toHaveLength(3)
+    expect(notes({ levels: { Fischl: 95, Furina: 95, Bennett: 95 } })[1]).toBe(
+      'Lv. 95'
+    )
   })
 
   it('says Stygian Onslaught as one note more, and a start unlike its empty one', () => {

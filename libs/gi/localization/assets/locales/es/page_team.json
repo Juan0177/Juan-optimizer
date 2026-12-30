@@ -1783,7 +1783,6 @@
       "matchBest": "Iguala el n.º 1 con",
       "memberArtifacts": "Artefactos de {{character}}",
       "memberNoWeapon": "elige al menos un arma para él antes de generar builds.",
-      "membersAllHelpStandard": "Cada miembro recibe una build KQM con la constelación mostrada: nivel 90, los niveles de talento puestos aquí y cinco artefactos a +20 con el estándar puesto aquí ({{standard}}).",
       "minEr": "RE mínima",
       "outOfReachTip": "Ni con el máximo de tiradas que admite cada substat iguala el n.º 1.",
       "ownDetail": "{{rolls}}: {{total}} de {{max}} tiradas",
@@ -1822,7 +1821,6 @@
       "rotationPlayedValue": "Jugada con estas builds",
       "ruleArtifactsStandard": "Artefactos a +20: {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "Niv. 90",
       "ruleTalentsLevel": "Talentos {{level}}/{{level}}/{{level}}",
       "runWith": "Buscado con",
       "runWithTip": "La configuración con la que se hicieron estas builds. Un valor después de → es el actual: busca de nuevo para usarlo.",
@@ -1853,7 +1851,6 @@
       "standardAllTipCustomFull": "Pone los artefactos de todos los miembros; cada uno se puede cambiar en su fila. Estándar KQM es el de KQM: 20 tiradas colocadas para el daño más 2 de cada substat, como máximo 2 por pieza y stat. Casual, Bueno, Genial, Top y Perfecto son de esta web: cada pieza se construye como las hace el juego (4 líneas distintas, nunca su stat principal, y 4 o 5 mejoras); sus tiradas útiles van a los stats que quiere la build y el resto a stats que no usa. Una pieza en la que no caben tantas líneas deseadas (su stat principal es una de ellas) tiene más al azar. Perfecto son los cinco mejores artefactos que puede hacer el juego. Personalizado: por miembro, las tiradas de cada substat como las pongas (partiendo de las builds de la última búsqueda), con valores medios o máximos; KQM elige los conjuntos, stats principales y armas en torno a ellas. Una pieza de 4★ tiene 2 tiradas menos, cada una de 0.8 de una de 5★. Cada tirada es el valor medio de KQM (Prob. CRIT 3.31%, Daño CRIT 6.62%), salvo en Perfecto, con el máximo. CV: el máximo valor crítico que pueden alcanzar los cinco artefactos, incluidos los 62.2 de una tiara crítica. Sin tiara crítica, son solo los substats: Bueno 172, Genial 205, Top 232.",
       "standardMixed": "Mixto",
       "stillImproving": "aún mejorando",
-      "subtitleConsTraveler": "Builds KQM estándar para esta rotación: nivel 90; C6 para 4★ y el viajero, C2 para los 5★ permanentes, C1 para los 5★ del evento de constelación gratis, C0 para los demás 5★ (cada una se puede cambiar abajo); los niveles de talento puestos abajo; cinco artefactos a +20 con el estándar puesto abajo ({{standard}}).",
       "tabBeta": "Theorycraft KQM (beta)",
       "takenFrom": "Tomada de",
       "talentsTipStandard": "Los niveles de talento de todos los miembros (Ataque Normal, Habilidad, Definitiva; las constelaciones suman los suyos). Los estándares de KQM usan 10/10/10. Tu última elección se usa para los equipos nuevos.",
@@ -2034,7 +2031,11 @@
         "valueTip": "Media: la tirada media de KQM (Prob. CRIT 3.31%, Daño CRIT 6.62%). Máx.: cada tirada con su valor más alto (3.89%, 7.77%)."
       },
       "customTier": "Personalizada",
-      "damageShare": "Parte del daño"
+      "damageShare": "Parte del daño",
+      "membersAllHelpLevels": "Cada miembro recibe una build KQM con el nivel y la constelación mostrados: los niveles de talento puestos aquí y cinco artefactos a +20 con el estándar puesto aquí ({{standard}}).",
+      "subtitleLevels": "Builds KQM estándar para esta rotación: nivel 90 (95 o 100 donde se ponga abajo); C6 para 4★ y el viajero, C2 para los 5★ permanentes, C1 para los 5★ del evento de constelación gratis, C0 para los demás 5★ (cada una se puede cambiar abajo); los niveles de talento puestos abajo; cinco artefactos a +20 con el estándar puesto abajo ({{standard}}).",
+      "levelLabel": "Nivel de {{character}}",
+      "levelNames": "{{level}}: {{names}}"
     },
     "inspect": {
       "byPieces": "Piezas",
@@ -3878,7 +3879,7 @@
     "done": "Guardada como “{{name}}”",
     "doneDetail": "Está en Builds guardadas: compárala o ajusta sus tiradas en la pestaña Theorycraft",
     "name": "KQM · {{team}}",
-    "tip": "Conserva esta build KQM (nivel 90, su constelación y talentos de KQM) en las builds guardadas del personaje: compárala con la tuya o ajusta sus tiradas en la pestaña Theorycraft."
+    "tipLevels": "Conserva esta build KQM (su nivel, su constelación y talentos de KQM) en las builds guardadas del personaje: compárala con la tuya o ajusta sus tiradas en la pestaña Theorycraft."
   },
   "gear": {
     "edit": "Editar",

@@ -15,11 +15,13 @@ import {
   startsWithoutEnergy,
 } from '@genshin-optimizer/engine/fight'
 import type {
+  KqmLevel,
   KqmResult,
   KqmTeamOption,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   KQM_ER_DEFAULT,
+  KQM_LEVEL,
   KQM_TALENT_DEFAULT,
   kqmAutomaticCalculator,
   kqmBuildThreads,
@@ -30,9 +32,11 @@ import {
   kqmEnergyRequirement,
   kqmExcludedWeapons,
   kqmHasEnergyRequirement,
+  kqmLevels,
   kqmLockedSets,
   kqmLockedWeapons,
   kqmMemberConstellation,
+  kqmMemberLevel,
   kqmMemberStandard,
   kqmTalentLevel,
   kqmTeamOverrides,
@@ -65,6 +69,7 @@ import {
   EnemyChange,
   EnemyDefeatTime,
   EnemySummary,
+  levelText,
   partyMoveSx,
   sameRunEnemy,
   useMemberDrag,
@@ -152,7 +157,7 @@ import { LiveTotal } from './LiveTotal'
 import { type Live, useLive, useNewLive, useWhenCalm } from './livePick'
 import { MemberAvatar } from './MemberAvatar'
 import { MemberStatsDialog } from './MemberStatsDialog'
-import { ConsBadge, erPillSx, KQM_LEVEL } from './memberBadges'
+import { ConsBadge, erPillSx, LevelBadge } from './memberBadges'
 import {
   AnimatedNumber,
   DrawnCheck,
@@ -911,6 +916,7 @@ export function KqmSettings({
             {t('teamOpt.kqm.setupStep', 'Setup')}
           </StepTitle>
           <KqmAssumptions
+            levels={memberKeys.map((k) => kqmMemberLevel(k, kqm))}
             talents={kqmTalentLevel(kqm)}
             standard={kqmStandardText(t, kqm, memberKeys)}
           />
@@ -1012,9 +1018,9 @@ export function KqmSettings({
             >
               {t('teamOpt.kqm.membersAll', 'Members')}
               <InfoTooltipInline
-                title={t('teamOpt.kqm.membersAllHelpStandard', {
+                title={t('teamOpt.kqm.membersAllHelpLevels', {
                   defaultValue:
-                    'Every member gets a KQM build at the constellation shown: level 90, the talent levels set here, five +20 artifacts at the standard set here ({{standard}}).',
+                    'Every member gets a KQM build at the level and constellation shown: the talent levels set here, five +20 artifacts at the standard set here ({{standard}}).',
                   standard: kqmStandardText(t, kqm, memberKeys),
                 })}
               />
@@ -1206,12 +1212,34 @@ export function KqmSettings({
                       />
                     )}
                     <MemberAvatar characterKey={characterKey} size={32} />
-                    <Typography sx={{ fontSize: 14, fontWeight: 600 }} noWrap>
-                      <CharacterName
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography
+                        sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}
+                        noWrap
+                      >
+                        <CharacterName
+                          characterKey={characterKey}
+                          gender={gender}
+                        />
+                      </Typography>
+                      <KqmLevelSelect
+                        value={kqmMemberLevel(characterKey, kqm)}
                         characterKey={characterKey}
-                        gender={gender}
+                        onChange={(value) =>
+                          setTeamOpt((o) => {
+                            const settings = (o.kqm ??= {
+                              ...defaultTeamOptKqm,
+                            })
+                            const next = { ...(settings.levels ?? {}) }
+                            if (value === KQM_LEVEL) delete next[characterKey]
+                            else next[characterKey] = value
+                            settings.levels = Object.keys(next).length
+                              ? next
+                              : undefined
+                          })
+                        }
                       />
-                    </Typography>
+                    </Box>
                     <Box sx={{ ml: 'auto', pl: 0.5, display: 'flex' }}>
                       <KqmMemberLock
                         compact
@@ -1569,16 +1597,27 @@ export function KqmSettings({
 
 /** The build rules under the title, in one muted line (the full rule in its tooltip) */
 function KqmAssumptions({
+  levels,
   talents,
   standard,
 }: {
+  /** Each member's */
+  levels: readonly KqmLevel[]
   talents: 9 | 10
   /** The artifact standard's name (Mixed when set per member) */
   standard: string
 }) {
   const { t } = useTranslation('page_team')
+  const lowest = Math.min(...levels)
+  const highest = Math.max(...levels)
   const labels = [
-    t('teamOpt.kqm.ruleLevel', 'Lv. 90'),
+    levelText(
+      !levels.length
+        ? KQM_LEVEL
+        : lowest === highest
+          ? lowest
+          : `${lowest}–${highest}`
+    ),
     t('teamOpt.kqm.ruleConsDefaults', '4★ C6 · 5★ C0–C2'),
     t('teamOpt.kqm.ruleTalentsLevel', {
       defaultValue: 'Talents {{level}}/{{level}}/{{level}}',
@@ -1593,9 +1632,9 @@ function KqmAssumptions({
     <FieldLabel
       // (under the step's title, aligned with its text)
       sx={{ mt: 0.75, pl: '38px', lineHeight: 1.5 }}
-      tip={t('teamOpt.kqm.subtitleConsTraveler', {
+      tip={t('teamOpt.kqm.subtitleLevels', {
         defaultValue:
-          'Standard KQM builds for this rotation: level 90; 4★ and the Traveler C6, standard 5★ C2, 5★ from the free constellation event C1, other 5★ C0 (each can be changed below); the talent levels set below; five +20 artifacts at the standard set below ({{standard}}).',
+          'Standard KQM builds for this rotation: level 90 (95 or 100 where set below); 4★ and the Traveler C6, standard 5★ C2, 5★ from the free constellation event C1, other 5★ C0 (each can be changed below); the talent levels set below; five +20 artifacts at the standard set below ({{standard}}).',
         standard,
       })}
     >
@@ -1605,7 +1644,7 @@ function KqmAssumptions({
 }
 
 /**
- * What a KQM run is set up with, or was run with: each member's constellation and minimum ER,
+ * What a KQM run is set up with, or was run with: each member's constellation, level and minimum ER,
  * the weapons and sets it compares, where its ER comes from. With `now`, what has changed since
  * is shown as it is now (→).
  */
@@ -1719,6 +1758,8 @@ export function KqmSetupSummary({
         {members.map(({ characterKey }) => {
           const cons = kqmMemberConstellation(characterKey, kqm)
           const nowCons = nowKqm && kqmMemberConstellation(characterKey, nowKqm)
+          const level = kqmMemberLevel(characterKey, kqm)
+          const nowLevel = nowKqm && kqmMemberLevel(characterKey, nowKqm)
           const er = kqmEnergyRequirement(kqm, characterKey)
           const nowEr = nowKqm && kqmEnergyRequirement(nowKqm, characterKey)
           const runMinimum =
@@ -1741,7 +1782,7 @@ export function KqmSetupSummary({
               title={
                 <>
                   <CharacterName characterKey={characterKey} gender={gender} />
-                  {`: C${cons}, ${t('teamOpt.kqm.minEr', 'Min ER')} ${shownEr}%`}
+                  {`: ${levelText(level)}, C${cons}, ${t('teamOpt.kqm.minEr', 'Min ER')} ${shownEr}%`}
                   {standardsMixed && `, ${kqmStandardName(t, memberStandard)}`}
                   {lockedWeapons &&
                     `, ${lockedWeapons.map((w) => `${t(`weaponNames_gen:${w.key}`, w.key)} R${w.refinement}`).join(' / ')} (${t('teamOpt.kqm.weaponLocked', 'Weapon locked')})`}
@@ -1774,6 +1815,14 @@ export function KqmSetupSummary({
                 {nowCons !== undefined &&
                   nowCons !== cons &&
                   nowIs(`C${nowCons}`)}
+                {/* (said only where a member's is, or is now, another than KQM's 90) */}
+                {(level !== KQM_LEVEL ||
+                  (nowLevel !== undefined && nowLevel !== level)) && (
+                  <Box component="span">{levelText(level)}</Box>
+                )}
+                {nowLevel !== undefined &&
+                  nowLevel !== level &&
+                  nowIs(levelText(nowLevel))}
                 <Box component="span" sx={{ color: 'text.secondary' }}>
                   {shownEr}% {t('teamOpt.kqm.erShort', 'ER')}
                 </Box>
@@ -2081,6 +2130,69 @@ function KqmConstellationSelect({
         <MenuItem key={c} value={c} sx={numSx}>
           C{c}
           {c === standard && (
+            <Box component="span" sx={{ ...type.label, ml: 'auto', pl: 2 }}>
+              {t('teamOpt.kqm.consStandard', 'KQM standard')}
+            </Box>
+          )}
+        </MenuItem>
+      ))}
+    </Select>
+  )
+}
+
+/** A member's level in its KQM build, under its name: 90 (the standard one, quiet), 95 or 100 */
+function KqmLevelSelect({
+  value,
+  characterKey,
+  onChange,
+}: {
+  value: KqmLevel
+  characterKey: CharacterKey
+  onChange: (value: KqmLevel) => void
+}) {
+  const { t } = useTranslation('page_team')
+  return (
+    <Select
+      variant="standard"
+      disableUnderline
+      // (its row is dragged by a press)
+      onPointerDown={(e) => e.stopPropagation()}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value) as KqmLevel)}
+      inputProps={{
+        'aria-label': t('teamOpt.kqm.levelLabel', {
+          defaultValue: '{{character}} level',
+          character: characterKey,
+        }),
+      }}
+      renderValue={(v) => levelText(v)}
+      MenuProps={{ PaperProps: { sx: { minWidth: 180 } } }}
+      sx={{
+        fontSize: 12,
+        lineHeight: 1.4,
+        color: value === KQM_LEVEL ? 'text.secondary' : 'primary.main',
+        ...(value !== KQM_LEVEL && { fontWeight: 600 }),
+        // (nothing here moves the member)
+        cursor: 'pointer',
+        // (taller than its text to tap, the row no taller for it)
+        my: -0.5,
+        '& .MuiSelect-select': {
+          ...numSx,
+          p: 0,
+          py: 0.75,
+          minHeight: 0,
+          borderRadius: tokens.radius.control,
+          '&&': { pr: 2.25 },
+          '&:focus': { bgcolor: 'transparent' },
+        },
+        '& .MuiSelect-icon': { fontSize: 18, right: -1, color: 'inherit' },
+        '&:hover': { color: value === KQM_LEVEL ? 'text.primary' : undefined },
+      }}
+    >
+      {kqmLevels.map((level) => (
+        <MenuItem key={level} value={level} sx={numSx}>
+          {levelText(level)}
+          {level === KQM_LEVEL && (
             <Box component="span" sx={{ ...type.label, ml: 'auto', pl: 2 }}>
               {t('teamOpt.kqm.consStandard', 'KQM standard')}
             </Box>
@@ -2794,6 +2906,13 @@ export function KqmResults({
                   mt: 0.625,
                 }}
               >
+                {kqmMemberLevel(characterKey, runSettings.kqm) !==
+                  KQM_LEVEL && (
+                  <LevelBadge
+                    level={kqmMemberLevel(characterKey, runSettings.kqm)}
+                    prefix={t('teamOpt.result.levelShort', 'Lv.')}
+                  />
+                )}
                 <ConstellationPill
                   value={result.constellations[characterKey] ?? 0}
                 />
@@ -3127,7 +3246,7 @@ export function KqmResults({
         onField={runSettings.onField}
         damage={false}
         characterOf={(m) => ({
-          level: KQM_LEVEL,
+          level: kqmMemberLevel(m.characterKey, runSettings.kqm),
           constellation:
             view.constellations[m.characterKey] ??
             kqmMemberConstellation(m.characterKey, runSettings.kqm),

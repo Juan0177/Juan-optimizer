@@ -1783,7 +1783,6 @@
       "matchBest": "Raggiunge il n. 1 con",
       "memberArtifacts": "Manufatti di {{character}}",
       "memberNoWeapon": "scegli almeno un'arma per ognuno prima di generare le build.",
-      "membersAllHelpStandard": "Ogni membro riceve una build KQM alla costellazione mostrata: livello 90, i livelli dei talenti impostati qui, cinque manufatti a +20 allo standard impostato qui ({{standard}}).",
       "minEr": "RE min",
       "outOfReachTip": "Anche con il massimo dei roll per ogni substat, non raggiunge il n. 1.",
       "ownDetail": "{{rolls}}: {{total}} di {{max}} roll",
@@ -1822,7 +1821,6 @@
       "rotationPlayedValue": "Giocata per queste build",
       "ruleArtifactsStandard": "Manufatti a +20: {{standard}}",
       "ruleConsDefaults": "4★ C6 · 5★ C0–C2",
-      "ruleLevel": "Liv. 90",
       "ruleTalentsLevel": "Talenti {{level}}/{{level}}/{{level}}",
       "runWith": "Calcolate con",
       "runWithTip": "La configurazione usata per queste build. Un valore dopo → è quello attuale: rilancia per usarlo.",
@@ -1853,7 +1851,6 @@
       "standardAllTipCustomFull": "Imposta i manufatti di tutti i membri; puoi cambiarli per ognuno nella sua riga. Standard KQM è quello di KQM: 20 roll distribuiti per i danni più 2 per ogni substat, al massimo 2 per stat su ogni pezzo. Casual, Buono, Ottimo, Top e Perfetto sono di questo sito: ogni pezzo è fatto come li crea il gioco (4 righe diverse, mai la sua stat principale, e 4 o 5 potenziamenti); i roll utili vanno sulle stat che la build vuole, gli altri su stat che non usa. Un pezzo che non può avere così tante righe volute (una è la sua stat principale) ne ha di più casuali. Perfetto sono i cinque migliori manufatti che il gioco può creare. Personalizzato: per ogni membro, i roll di ogni substat come li imposti (partendo dalle build dell'ultima ricerca), a valori medi o massimi; KQM sceglie di conseguenza set, stat principali e armi. Un pezzo da 4★ ha 2 roll in meno, ognuno 0.8 di uno da 5★. Ogni roll ha il valore medio di KQM (Tasso di CRIT 3.31%, DAN da CRIT 6.62%), tranne quelli di Perfetto, al massimo. CV: il massimo valore CRIT che i cinque manufatti possono raggiungere, compresi i 62.2 di una Corona CRIT. Senza Corona CRIT contano solo le substat: Buono 172, Ottimo 205, Top 232.",
       "standardMixed": "Misto",
       "stillImproving": "ancora in miglioramento",
-      "subtitleConsTraveler": "Build KQM standard per questa rotazione: livello 90; 4★ e Viaggiatore C6, 5★ standard C2, 5★ dell'evento della costellazione gratuita C1, altri 5★ C0 (ognuno si può cambiare qui sotto); i livelli dei talenti impostati qui sotto; cinque manufatti a +20 allo standard impostato qui sotto ({{standard}}).",
       "tabBeta": "Theorycraft KQM (beta)",
       "takenFrom": "Tolti da",
       "talentsTipStandard": "I livelli dei talenti di ogni membro (attacco normale, abilità, Tripudio; le costellazioni si aggiungono). Lo Standard KQM usa 10/10/10. L'ultima scelta vale per le nuove squadre.",
@@ -2034,7 +2031,11 @@
         "valueTip": "Medio: il roll medio di KQM (Tasso di CRIT 3.31%, DAN da CRIT 6.62%). Max: ogni roll al valore massimo (3.89%, 7.77%)."
       },
       "customTier": "Personalizzato",
-      "damageShare": "Quota dei danni"
+      "damageShare": "Quota dei danni",
+      "membersAllHelpLevels": "Ogni membro riceve una build KQM al livello e alla costellazione mostrati: i livelli dei talenti impostati qui, cinque manufatti a +20 allo standard impostato qui ({{standard}}).",
+      "subtitleLevels": "Build KQM standard per questa rotazione: livello 90 (95 o 100 dove impostato qui sotto); 4★ e Viaggiatore C6, 5★ standard C2, 5★ dell'evento della costellazione gratuita C1, altri 5★ C0 (ognuno si può cambiare qui sotto); i livelli dei talenti impostati qui sotto; cinque manufatti a +20 allo standard impostato qui sotto ({{standard}}).",
+      "levelLabel": "Livello di {{character}}",
+      "levelNames": "{{level}}: {{names}}"
     },
     "inspect": {
       "byPieces": "Pezzi",
@@ -3878,7 +3879,7 @@
     "done": "Salvata come «{{name}}»",
     "doneDetail": "La trovi in Build salvate: confrontala, o ritoccane i roll nella scheda Theorycraft",
     "name": "KQM · {{team}}",
-    "tip": "Tiene questa build KQM (livello 90, la sua costellazione e i talenti KQM) tra le build salvate del personaggio: confrontala con la tua, o ritoccane i roll nella scheda Theorycraft."
+    "tipLevels": "Tiene questa build KQM (il suo livello, la sua costellazione e i talenti KQM) tra le build salvate del personaggio: confrontala con la tua, o ritoccane i roll nella scheda Theorycraft."
   },
   "gear": {
     "edit": "Modifica",

@@ -180,7 +180,8 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   ),
   badgeBaseSx: {},
   ConsBadge: ({ value }: { value: number }) => <span>C{value}</span>,
-  LevelBadge: () => null,
+  LevelBadge: ({ level }: { level: number }) => <span>Lv. {level}</span>,
+  levelText: (level: number) => `Lv. ${level}`,
   TalentBadge: () => null,
   statName: (key: string) => key,
   ratingTierName: (_: unknown, tier: string) =>
@@ -238,6 +239,10 @@ vi.mock('@genshin-optimizer/engine/optimizers/kqm', () => ({
   }),
   kqmConstellation: (key: string) => (key === 'Bennett' ? 6 : 0),
   KQM_TALENT_DEFAULT: 10,
+  KQM_LEVEL: 90,
+  kqmLevels: [90, 95, 100],
+  kqmMemberLevel: (key: string, kqm?: { levels?: Record<string, number> }) =>
+    kqm?.levels?.[key] ?? 90,
   kqmBuildThreads: () => undefined,
   kqmBuildWorkers: {},
   kqmBuildThreadsAuto: () => 4,
@@ -618,6 +623,31 @@ describe('KQM first-time setup', () => {
         .mockReturnValue(undefined as never)
   )
   afterEach(() => void vi.mocked(mocks.database.teams.get).mockRestore())
+  it('sets a member’s level to 95 or 100, and back to 90 as if never set', () => {
+    const start = vi.fn()
+    render(<Setup start={start} />, { wrapper: wrap })
+    const levelOf = (key: string) =>
+      screen.getByRole('combobox', { name: `${key} level` })
+    const pick = (key: string, level: string | RegExp) => {
+      fireEvent.mouseDown(levelOf(key))
+      fireEvent.click(screen.getByRole('option', { name: level }))
+    }
+    const run = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Generate builds' }))
+      return (start.mock.lastCall![0] as TeamOpt).kqm!.levels
+    }
+    for (const key of keys) expect(levelOf(key).textContent).toBe('Lv. 90')
+    pick(keys[0], 'Lv. 95')
+    pick(keys[1], 'Lv. 100')
+    expect(levelOf(keys[0]).textContent).toBe('Lv. 95')
+    expect(levelOf(keys[2]).textContent).toBe('Lv. 90')
+    expect(screen.getByText(/^Lv\. 90–100/)).toBeTruthy()
+    expect(run()).toEqual({ [keys[0]]: 95, [keys[1]]: 100 })
+    pick(keys[0], /^Lv\. 90/)
+    expect(run()).toEqual({ [keys[1]]: 100 })
+    pick(keys[1], /^Lv\. 90/)
+    expect(run()).toBeUndefined()
+  })
   it('starts every ER target at 100%, blocks one typed below it, and runs with the targets typed', () => {
     const start = vi.fn()
     render(<Setup start={start} />, { wrapper: wrap })
@@ -1441,6 +1471,29 @@ describe('KQM focused results', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'View stats' })[0])
     expect(screen.getByRole('dialog').textContent).toBe(
       'Stats of KamisatoAyaka, Lv. 90 C2'
+    )
+  })
+  it('counts a member at the level its run was made with, there and on its tile', () => {
+    render(
+      <KqmResults
+        teamId="ui"
+        runSettings={{
+          ...initial(),
+          kqm: { ...initial().kqm!, levels: { KamisatoAyaka: 100 } },
+        }}
+        members={members}
+        result={sampleResult()}
+        seconds={1}
+        rotationTime={20}
+        onDiscard={vi.fn()}
+      />,
+      { wrapper: wrap }
+    )
+    const tiles = screen.getByRole('tablist', { name: 'Team builds' })
+    expect(tiles.textContent!.match(/Lv\. \d+/g)).toEqual(['Lv. 100'])
+    fireEvent.click(screen.getAllByRole('button', { name: 'View stats' })[0])
+    expect(screen.getByRole('dialog').textContent).toBe(
+      'Stats of KamisatoAyaka, Lv. 100 C0'
     )
   })
   it('replaces four repeated stat cards with compact member selection and one artifact view', () => {

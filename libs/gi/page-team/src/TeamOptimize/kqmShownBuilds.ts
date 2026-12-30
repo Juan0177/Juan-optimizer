@@ -2,6 +2,7 @@ import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
   kqmBuildTc,
   kqmMemberConstellation,
+  kqmMemberLevel,
   kqmTalentLevel,
 } from '@genshin-optimizer/engine/optimizers/kqm'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
@@ -35,11 +36,12 @@ export function shownKqm(
   return run && { result: run.result, kqm: run.runTeamOpt.kqm }
 }
 
-/** The constellation and talents a KQM result counts a member at */
+/** The level, constellation and talents a KQM result counts a member at */
 export const kqmMemberLevels = (
   characterKey: CharacterKey,
   { result, kqm }: ShownKqm
 ) => ({
+  level: kqmMemberLevel(characterKey, kqm),
   constellation:
     result.constellations[characterKey] ??
     kqmMemberConstellation(characterKey, kqm),
