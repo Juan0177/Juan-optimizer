@@ -3209,7 +3209,16 @@
         "xiaoRotation": "소: 스킬 2회, Q, 점프 낙하 공격 12회. 나자의 춤 15초 안에 12회가 들어가며 13회는 아슬아슬합니다. [collision]은 낙하 기간 타격을 추가합니다([collision=0.5]: 절반만)."
       },
       "syntaxTitle": "작성 방법",
-      "firstLength": "첫 번째는 {{seconds}}초"
+      "firstLength": "첫 번째는 {{seconds}}초",
+      "dpsTip": "여기 적힌 로테이션의 팀 DPS입니다(현재 장착한 장비 기준)",
+      "dpsTipKqm": "여기 적힌 로테이션의 팀 DPS입니다(표시된 KQM 빌드 기준)",
+      "vsSaved": "저장본 대비",
+      "compareSaved": "초안과 저장된 로테이션",
+      "savedRotation": "저장된 로테이션",
+      "colSaved": "저장됨",
+      "colDraft": "초안",
+      "colChange": "변화",
+      "length": "로테이션 길이"
     },
     "sheet": {
       "colWeapon": "무기",

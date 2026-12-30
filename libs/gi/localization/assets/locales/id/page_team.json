@@ -3209,7 +3209,16 @@
         "xiaoRotation": "Xiao: kedua charge Skill, lalu Q, lalu 12 jump-plunge: 12 muat dalam 15 s Bane of All Evil, 13 hanya nyaris. [collision] menambah hit saat turun ([collision=0.5]: pada separuhnya)."
       },
       "syntaxTitle": "Cara menulisnya",
-      "firstLength": "yang pertama {{seconds}} s"
+      "firstLength": "yang pertama {{seconds}} s",
+      "dpsTip": "DPS tim dari rotasi yang tertulis di sini, dengan perlengkapan yang dipakai sekarang",
+      "dpsTipKqm": "DPS tim dari rotasi yang tertulis di sini, dengan build KQM yang ditampilkan",
+      "vsSaved": "vs tersimpan",
+      "compareSaved": "Draf dan rotasi tersimpan",
+      "savedRotation": "Rotasi tersimpan",
+      "colSaved": "Tersimpan",
+      "colDraft": "Draf",
+      "colChange": "Perubahan",
+      "length": "Durasi rotasi"
     },
     "sheet": {
       "colWeapon": "Senjata",

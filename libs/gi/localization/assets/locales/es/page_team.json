@@ -3459,7 +3459,16 @@
         "xiaoRotation": "Xiao: los dos usos de Habilidad, luego Q y luego 12 caídas con salto: caben 12 en los 15 s de Azote de todos los males, 13 muy justas. [collision] añade el golpe durante el descenso ([collision=0.5]: en la mitad)."
       },
       "syntaxTitle": "Cómo se escribe",
-      "firstLength": "la primera {{seconds}} s"
+      "firstLength": "la primera {{seconds}} s",
+      "dpsTip": "DPS de equipo de la rotación tal como está escrita aquí, con el equipamiento que llevan ahora",
+      "dpsTipKqm": "DPS de equipo de la rotación tal como está escrita aquí, con las builds de KQM mostradas",
+      "vsSaved": "frente a la guardada",
+      "compareSaved": "Borrador y rotación guardada",
+      "savedRotation": "Rotación guardada",
+      "colSaved": "Guardada",
+      "colDraft": "Borrador",
+      "colChange": "Cambio",
+      "length": "Duración de la rotación"
     },
     "sheet": {
       "colWeapon": "Arma",

@@ -3334,7 +3334,16 @@
         "xiaoRotation": "Xiao: iki Beceri hakkı, sonra Q, sonra 12 sıçrama ve havadan saldırı: Tüm Şerlerin Laneti’nin 15 sn’sine 12 tane sığar, 13 ucu ucuna. [collision] inerkenki vuruşu ekler ([collision=0.5]: yarısında)."
       },
       "syntaxTitle": "Nasıl yazılır",
-      "firstLength": "ilki {{seconds}} sn"
+      "firstLength": "ilki {{seconds}} sn",
+      "dpsTip": "Burada yazılı rotasyonun, şu an kuşanılan ekipmanla takım DPS’i",
+      "dpsTipKqm": "Burada yazılı rotasyonun, gösterilen KQM dizilimleriyle takım DPS’i",
+      "vsSaved": "kayıtlıya göre",
+      "compareSaved": "Taslak ve kayıtlı rotasyon",
+      "savedRotation": "Kayıtlı rotasyon",
+      "colSaved": "Kayıtlı",
+      "colDraft": "Taslak",
+      "colChange": "Değişim",
+      "length": "Rotasyon süresi"
     },
     "sheet": {
       "colWeapon": "Silah",

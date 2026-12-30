@@ -912,6 +912,57 @@ export const writtenHits = (result: WrittenRotation) =>
     0
   )
 
+/** A rotation's length as the team keeps it (s, to 0.1) */
+const savedSeconds = (frames: number, rotations: number) =>
+  Math.round((frames / 60 / rotations) * 10) / 10
+
+/**
+ * The members' attacks once a play's are used: its own, and for a member the simulation can't play
+ * those entered by hand (`kept`), with the switches they counted (`timed`: what the play times)
+ */
+const attacksLeft = (
+  { counted, sim, own }: WrittenRotation,
+  keys: readonly CharacterKey[],
+  attacks: TeamOpt['attacks'],
+  kept: TeamOpt['attacks'],
+  timed: TeamOpt['rotationBuffs']
+): TeamOpt['attacks'] =>
+  Object.fromEntries(
+    keys.flatMap((k) => {
+      if (!(counted?.sim ?? sim)?.unsupported.includes(k))
+        return [[k, attacks[k] ?? []]]
+      if (!timed || !own || !kept[k]) return []
+      return [
+        [
+          k,
+          kept[k].map((attack) =>
+            withOwnStates(attack, timed, ({ owner, path }) =>
+              own(owner, [...path])
+            )
+          ),
+        ],
+      ]
+    })
+  )
+
+/** The attacks and length (s) Team optimize has once a written rotation is used (`applyWritten`) */
+export function usedRotation(
+  result: WrittenRotation,
+  keys: readonly CharacterKey[],
+  kept: TeamOpt['attacks']
+) {
+  const sim = result.counted?.sim ?? result.sim
+  const played = playedRotation(result, keys)
+  if (!sim || !played) return undefined
+  return {
+    attacks: {
+      ...kept,
+      ...attacksLeft(result, keys, played.attacks, kept, played.rotationBuffs),
+    },
+    seconds: savedSeconds(sim.frames, result.counted?.rotations ?? 1),
+  }
+}
+
 /**
  * Uses a played rotation: every member's attacks (with the buffs it times) and the rotation time,
  * the writer's settings saved. Gives back what it replaced, for Undo.
@@ -1046,21 +1097,12 @@ export function applyWritten({
       }),
       rotations
     )
-  const seconds = sim.frames / 60 / rotations
-  const unsupported = sim.unsupported
-  // (attacks entered by hand for a member the simulation can't play: with the switches they counted)
+  const seconds = savedSeconds(sim.frames, rotations)
   const kept = attacksNow()
   const update = (o: TeamOpt) => {
-    for (const k of keys)
-      if (!unsupported.includes(k)) o.attacks[k] = attacks[k] ?? []
-      else if (timed && kept[k])
-        o.attacks[k] = kept[k].map((attack) =>
-          withOwnStates(attack, timed, ({ owner, path }) =>
-            own(owner, [...path])
-          )
-        )
+    Object.assign(o.attacks, attacksLeft(result, keys, attacks, kept, timed))
     if (timed) o.rotationBuffs = timed
-    if (seconds) o.rotationTime = Math.round(seconds * 10) / 10
+    if (seconds) o.rotationTime = seconds
   }
   // (the setter is the tab's: on the KQM tab it changes KQM's rotation, `kqmRotationUpdate`)
   setTeamOpt(update)

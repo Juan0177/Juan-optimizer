@@ -3459,7 +3459,16 @@
         "xiaoRotation": "Xiao: entrambe le cariche dell'abilità, poi Q, poi 12 salti con picchiata: 12 entrano nei 15 s di Castigo di ogni male, 13 a malapena. [collision] aggiunge il colpo durante la caduta ([collision=0.5]: su metà)."
       },
       "syntaxTitle": "Come si scrive",
-      "firstLength": "la prima {{seconds}} s"
+      "firstLength": "la prima {{seconds}} s",
+      "dpsTip": "DPS della squadra con la rotazione scritta qui e l’equipaggiamento indossato ora",
+      "dpsTipKqm": "DPS della squadra con la rotazione scritta qui e le build KQM mostrate",
+      "vsSaved": "vs salvata",
+      "compareSaved": "Bozza e rotazione salvata",
+      "savedRotation": "Rotazione salvata",
+      "colSaved": "Salvata",
+      "colDraft": "Bozza",
+      "colChange": "Variazione",
+      "length": "Durata della rotazione"
     },
     "sheet": {
       "colWeapon": "Arma",

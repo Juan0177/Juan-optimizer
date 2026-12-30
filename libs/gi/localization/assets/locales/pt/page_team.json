@@ -3459,7 +3459,16 @@
         "xiaoRotation": "Xiao: as duas cargas da Habilidade, depois Q, depois 12 pulos com imersivo: 12 cabem nos 15 s da Dança Nuo da Conquista do Mal, 13 só por pouco. [collision] adiciona o golpe da queda ([collision=0.5]: em metade deles)."
       },
       "syntaxTitle": "Como escrever",
-      "firstLength": "a primeira {{seconds}} s"
+      "firstLength": "a primeira {{seconds}} s",
+      "dpsTip": "DPS da equipe com a rotação como está escrita aqui e o equipamento usado agora",
+      "dpsTipKqm": "DPS da equipe com a rotação como está escrita aqui e as builds KQM mostradas",
+      "vsSaved": "vs a salva",
+      "compareSaved": "Rascunho e rotação salva",
+      "savedRotation": "Rotação salva",
+      "colSaved": "Salva",
+      "colDraft": "Rascunho",
+      "colChange": "Mudança",
+      "length": "Duração da rotação"
     },
     "sheet": {
       "colWeapon": "Arma",

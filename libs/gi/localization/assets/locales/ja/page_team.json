@@ -3209,7 +3209,16 @@
         "xiaoRotation": "魈：スキル2回分、Q、ジャンプ落下攻撃12回：靖妖儺舞の15秒には12回収まり、13回はぎりぎりです。[collision]は落下中のヒットを追加します（[collision=0.5]：半分だけ）。"
       },
       "syntaxTitle": "書き方",
-      "firstLength": "最初は{{seconds}}秒"
+      "firstLength": "最初は{{seconds}}秒",
+      "dpsTip": "ここに書かれたローテのチームDPSです（現在の装備で計算）",
+      "dpsTipKqm": "ここに書かれたローテのチームDPSです（表示中のKQMビルドで計算）",
+      "vsSaved": "保存済みとの差",
+      "compareSaved": "下書きと保存済みのローテ",
+      "savedRotation": "保存済みのローテ",
+      "colSaved": "保存済み",
+      "colDraft": "下書き",
+      "colChange": "差",
+      "length": "ローテの長さ"
     },
     "sheet": {
       "colWeapon": "武器",

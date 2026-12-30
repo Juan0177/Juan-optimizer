@@ -997,6 +997,31 @@ export default memo(function TeamBuildWorkspace({
     ),
     [searchInput, takeFound]
   )
+  const tabDps = useMemo(
+    () =>
+      mode === 'kqm'
+        ? kqmRotation &&
+          kqmShown && {
+            evaluation: kqmShown.after,
+            seconds: kqmRotationTime ?? defaultRotationTime,
+            pace: kqmShown.played?.pace,
+            kqmRun: { teamOpt: kqmRotation.runTeamOpt, result: kqmShown },
+          }
+        : evaluation && {
+            evaluation,
+            seconds: evaluationTime ?? defaultRotationTime,
+            states: wolfStates,
+          },
+    [
+      mode,
+      kqmRotation,
+      kqmShown,
+      kqmRotationTime,
+      evaluation,
+      evaluationTime,
+      wolfStates,
+    ]
+  )
   // the rotation written as text (inline), and its writer dialog with Undo
   const writer = useRotationWriter({
     teamId,
@@ -1007,6 +1032,7 @@ export default memo(function TeamBuildWorkspace({
     kqmBuilds: mode === 'kqm' ? kqmShown?.builds : undefined,
     kqmBuffs: mode === 'kqm' && kqmRotation ? kqmBuffs : undefined,
     kqmOverrides: mode === 'kqm' ? kqmOverrides : undefined,
+    tabDps,
     search: writerSearch,
   })
   const timingSetting = useTimingSetting({

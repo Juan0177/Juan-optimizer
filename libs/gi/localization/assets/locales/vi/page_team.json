@@ -3209,7 +3209,16 @@
         "xiaoRotation": "Xiao: cả hai lượt Kỹ Năng, rồi Q, rồi 12 lần nhảy và đáp: 12 lần vừa trong 15 s của Vũ Điệu Trừ Yêu, 13 lần thì rất sát. [collision] thêm đòn trên đường rơi ([collision=0.5]: ở một nửa số lần)."
       },
       "syntaxTitle": "Cách viết",
-      "firstLength": "cái đầu {{seconds}} s"
+      "firstLength": "cái đầu {{seconds}} s",
+      "dpsTip": "DPS đội của rotation đang viết ở đây, với trang bị đang mặc",
+      "dpsTipKqm": "DPS đội của rotation đang viết ở đây, với các build KQM đang hiển thị",
+      "vsSaved": "so với đã lưu",
+      "compareSaved": "Bản nháp và rotation đã lưu",
+      "savedRotation": "Rotation đã lưu",
+      "colSaved": "Đã lưu",
+      "colDraft": "Bản nháp",
+      "colChange": "Thay đổi",
+      "length": "Độ dài rotation"
     },
     "sheet": {
       "colWeapon": "Vũ khí",

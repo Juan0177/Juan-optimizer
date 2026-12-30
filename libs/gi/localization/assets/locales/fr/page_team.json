@@ -3461,7 +3461,16 @@
         "xiaoRotation": "Xiao : ses deux charges de compétence, puis Q, puis 12 sauts avec attaque plongeante : 12 tiennent dans les 15 s de Fléau du mal, 13 tout juste. [collision] ajoute le coup porté pendant la chute ([collision=0.5] : une fois sur deux)."
       },
       "syntaxTitle": "Comment l’écrire",
-      "firstLength": "la première {{seconds}} s"
+      "firstLength": "la première {{seconds}} s",
+      "dpsTip": "DPS d’équipe de la rotation telle qu’elle est écrite ici, avec l’équipement porté actuellement",
+      "dpsTipKqm": "DPS d’équipe de la rotation telle qu’elle est écrite ici, avec les builds KQM affichés",
+      "vsSaved": "vs enregistrée",
+      "compareSaved": "Brouillon et rotation enregistrée",
+      "savedRotation": "Rotation enregistrée",
+      "colSaved": "Enregistrée",
+      "colDraft": "Brouillon",
+      "colChange": "Écart",
+      "length": "Durée de la rotation"
     },
     "sheet": {
       "colWeapon": "Arme",
