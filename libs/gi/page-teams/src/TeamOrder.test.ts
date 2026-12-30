@@ -12,7 +12,9 @@ function setup() {
   const add = (
     name: string,
     keys: CharacterKey[] = ['Mitya', 'Anastasya'],
-    fieldTime?: Partial<Record<CharacterKey, number>>
+    fieldTime?: Partial<Record<CharacterKey, number>>,
+    rotation?: string,
+    edited?: CharacterKey
   ) => {
     for (const key of keys)
       if (!database.chars.get(key))
@@ -33,6 +35,9 @@ function setup() {
       database.teams.set(id, (team) => {
         team.teamOpt = {
           ...initTeamOpt(),
+          ...(rotation && {
+            energyRotation: `${rotation}|["",{"edits":{}},{}]`,
+          }),
           energyCalculator: {
             rotationTime: 20,
             clearTime: 90,
@@ -52,6 +57,7 @@ function setup() {
                   funnelShare: 0,
                   favoniusProcs: 0,
                   flatEnergy: 0,
+                  ...(k === edited && { edited: ['fieldTime'] }),
                 },
               ])
             ),
@@ -157,6 +163,54 @@ describe('Teams page: groups by on-field DPS', () => {
     )
     expect(of(add('empty', []))).toBeUndefined()
     expect(of('gone')).toBeUndefined()
+  })
+
+  describe('a support who waits for a cooldown on the field', () => {
+    const keys: CharacterKey[] = ['HuTao', 'Xingqiu', 'Zhongli', 'Albedo']
+    // (the second Skill waits for the first one's cooldown)
+    const waiting =
+      'Xingqiu E Q E -> Zhongli hE -> Albedo E -> Hu Tao E 6[N2 C]'
+    const times = { HuTao: 36, Xingqiu: 54, Zhongli: 7, Albedo: 3 }
+
+    it('is not the on-field DPS', () => {
+      const { database, add } = setup()
+      expect(onFielder(database, add('t', keys, times, waiting))).toBe('HuTao')
+    })
+
+    it('is, once the player gave them that field time', () => {
+      const { database, add } = setup()
+      const id = add('t', keys, times, waiting, 'Xingqiu')
+      expect(onFielder(database, id)).toBe('Xingqiu')
+    })
+
+    it('is read by the names the player sees', () => {
+      const { database, add } = setup()
+      const text = waiting.replace('Hu Tao', '胡桃').replace('Xingqiu', '行秋')
+      const id = add('t', keys, times, text)
+      const names: Partial<Record<CharacterKey, string>> = {
+        HuTao: '胡桃',
+        Xingqiu: '行秋',
+      }
+      expect(onFielder(database, id, (k) => names[k] ?? k)).toBe('HuTao')
+    })
+
+    it('keeps the saved times for a rotation that can’t be read', () => {
+      const { database, add } = setup()
+      const id = add('t', keys, times, `${waiting} -> Nobody E`)
+      expect(onFielder(database, id)).toBe('Xingqiu')
+    })
+
+    it('leaves who is on the field for few but long actions', () => {
+      const { database, add } = setup()
+      const team: CharacterKey[] = ['Mualani', 'Mona', 'Sucrose', 'Zhongli']
+      const id = add(
+        't',
+        team,
+        { Mualani: 60, Mona: 25, Sucrose: 7, Zhongli: 8 },
+        'Mona E Q N4 N4 N4 -> Sucrose E -> Zhongli hE -> Mualani E W1.5 N1 W1.5 N1 W1.5 N1'
+      )
+      expect(onFielder(database, id)).toBe('Mualani')
+    })
   })
 
   it('keeps a team in its group when its members move, but one without attacks', () => {

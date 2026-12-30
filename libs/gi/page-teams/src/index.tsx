@@ -117,6 +117,7 @@ export default function PageTeams() {
     'charNames_gen',
   ])
   const database = useDatabase()
+  const { gender } = useDBMeta()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -255,7 +256,9 @@ export default function PageTeams() {
         ascending
       )
     return groupByOnField
-      ? groupTeams(database, ids)
+      ? groupTeams(database, ids, (key) =>
+          t(`charNames_gen:${charKeyToLocGenderedCharKey(key, gender)}`)
+        )
       : [{ key: undefined, ids }]
   }, [
     visibleBaseIds,
@@ -267,6 +270,8 @@ export default function PageTeams() {
     teamOrder,
     groupByOnField,
     currentDps.settled,
+    gender,
+    t,
   ])
   const lists = useMemo(() => groups.map(({ ids }) => ids), [groups])
   // (a search shows what it finds in folded groups too)
