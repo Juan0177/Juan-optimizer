@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.36](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.36) (2026-12-30)
+
+### Fixed
+
+- **Rotation search.** It now also tries the special Charged Attacks of supports, such as the Traveler's, and lists the rotations that gain from them.
+- **Rotation search.** On a computer that runs out of memory, a search goes on with less at once instead of leaving out a rotation.
+
 ## [v2.0.35](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.35) (2026-12-30)
 
 ### Fixed

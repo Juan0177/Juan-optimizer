@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.0.36",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Rotation search.** It now also tries the special Charged Attacks of supports, such as the Traveler's, and lists the rotations that gain from them.",
+      "**Rotation search.** On a computer that runs out of memory, a search goes on with less at once instead of leaving out a rotation."
+    ]
+  },
+  {
     "version": "2.0.35",
     "date": "2026-12-30",
     "fixed": [
