@@ -7,6 +7,11 @@ import './testKit'
  */
 
 const kept = vi.hoisted(() => new Map<string, unknown>())
+/** What the pages counted (`gi/usage`), without the sync being on */
+const counted = vi.hoisted((): string[] => [])
+vi.mock('@genshin-optimizer/gi/usage', () => ({
+  countUse: (name: string) => name === 'drive-on' || counted.push(name),
+}))
 vi.mock('./store', () => ({
   kept: {
     get: async (key: string) => structuredClone(kept.get(key)),
@@ -125,6 +130,7 @@ async function signIn(account = 'ayaka') {
 beforeEach(() => {
   localStorage.clear()
   kept.clear()
+  counted.length = 0
   Channel.open = []
   drives = new Map()
   isSignInOver = false
@@ -282,4 +288,40 @@ it('changes nothing where what is here could not be saved first', async () => {
   await expect(goBackTo(version)).rejects.toThrow('Could not sync first')
   expect(artifacts()).toHaveLength(3)
   expect(files().size).toBe(1)
+})
+
+describe('counts', () => {
+  it('a sign-in, and what is done with the sync', async () => {
+    const { syncNow, earlierVersions, goBackTo, deleteCopy } = await signIn()
+    localStorage.setItem('artifact_3', artifact(8))
+    await syncNow()
+    const [, first] = await earlierVersions()
+    await goBackTo(first)
+    await deleteCopy()
+    expect(counted).toEqual(['drive-connected', 'drive-back', 'drive-delete'])
+  })
+
+  it('an answer to which database stays, and the end of the sync here', async () => {
+    await (await signIn()).disconnect()
+    localStorage.removeItem('artifact_1')
+    const { choose } = await signIn()
+    await choose(new Map([[1, 'device']]))
+    expect(counted).toEqual([
+      'drive-connected',
+      'drive-disconnect',
+      'drive-connected',
+      'drive-asked',
+      'drive-answered',
+    ])
+  })
+
+  it('nothing as done that did not work', async () => {
+    const { earlierVersions, goBackTo, deleteCopy } = await signIn()
+    const [version] = await earlierVersions()
+    localStorage.setItem('artifact_3', artifact(8))
+    vi.mocked(fetch).mockRejectedValue(new TypeError('No connection'))
+    await expect(goBackTo(version)).rejects.toThrow()
+    await expect(deleteCopy()).rejects.toThrow()
+    expect(counted).toEqual(['drive-connected', 'drive-offline'])
+  })
 })

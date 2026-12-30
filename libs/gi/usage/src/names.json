@@ -32,6 +32,30 @@
       "export-data": "Download or copy the database",
       "switch-database": "Switch to another database"
     },
+    "Google Drive sync": {
+      "drive-on": "Visit with the sync on",
+      "drive-connect": "Connect or sign in pressed",
+      "drive-connected": "Connected",
+      "drive-news": "Another device's changes came in",
+      "drive-asked": "Asked which databases stay",
+      "drive-answered": "Said which databases stay",
+      "drive-versions": "Earlier versions opened",
+      "drive-back": "Go back to an earlier version",
+      "drive-disconnect": "Disconnect",
+      "drive-delete": "Delete the copy in Google Drive"
+    },
+    "Google Drive sync: problems": {
+      "drive-cancelled": "Cancelled on Google's page",
+      "drive-unticked": "Left the box on Google's page unticked",
+      "drive-not-connected": "Could not be connected",
+      "drive-signed-out": "The sign-in no longer holds",
+      "drive-offline": "No connection to Google",
+      "drive-busy": "Google does not answer",
+      "drive-full": "No space left in Google Drive",
+      "drive-gone": "The copy was deleted elsewhere",
+      "drive-newer": "Saved by a newer version of the site",
+      "drive-error": "Something else (see Errors)"
+    },
     "Teams": {
       "team-new": "Make a team",
       "team-copy": "Copy a team",

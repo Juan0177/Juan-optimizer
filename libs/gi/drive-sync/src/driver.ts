@@ -124,11 +124,14 @@ export class Driver {
 
   /**
    * A round now, as the player asks for it, and what came of it (nothing: it broke off, and what
-   * the player answered is done by a later one)
+   * the player answered is done by a later one). `isNews`: whether what comes in is told of
    */
-  ask(choices?: ReadonlyMap<Slot, Choice>): Promise<Results | undefined> {
+  ask(
+    choices?: ReadonlyMap<Slot, Choice>,
+    isNews = true
+  ): Promise<Results | undefined> {
     for (const [slot, choice] of choices ?? []) this.answers.set(slot, choice)
-    return this.run(true)
+    return this.run(true, isNews)
   }
 
   private onVisibility() {
@@ -221,13 +224,16 @@ export class Driver {
     })
   }
 
-  private run(isAsked = false) {
-    const round = this.running.then(() => this.round(isAsked))
+  private run(isAsked = false, isNews = true) {
+    const round = this.running.then(() => this.round(isAsked, isNews))
     this.running = round
     return round
   }
 
-  private async round(isAsked: boolean): Promise<Results | undefined> {
+  private async round(
+    isAsked: boolean,
+    isNews: boolean
+  ): Promise<Results | undefined> {
     if (savesNothing()) this.stop()
     if (this.isStopped) return undefined
     clearTimeout(this.timer)
@@ -259,7 +265,7 @@ export class Driver {
           this.answers.get(slot) === choice
         )
           this.answers.delete(slot)
-      this.onResults(results.done)
+      this.onResults(results.done, isNews)
       return results.done
     } catch (e) {
       if (!this.isStopped) this.onError(e)
@@ -274,7 +280,7 @@ export class Driver {
     }
   }
 
-  private onResults(results: Results) {
+  private onResults(results: Results, isNews: boolean) {
     this.lastRound = Date.now()
     const { device } = this.options.env
     this.copies = new Map(SLOTS.map((slot) => [slot, device.read(slot).copy]))
@@ -288,7 +294,7 @@ export class Driver {
       (result): result is Taken =>
         typeof result === 'object' && 'from' in result
     )
-    const from = taken.find((result) => result.from)?.from
+    const from = isNews && taken.find((result) => result.from)?.from
     if (from) this.activeAt = this.lastRound
     const isMuchGone = taken.some((result) => result.isMuchGone)
     const isReplaced = taken.some((result) => result.isReplaced)

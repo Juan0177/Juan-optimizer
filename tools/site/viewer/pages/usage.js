@@ -1,6 +1,6 @@
 import { bar, legend, ranking, sortable, split } from './charts.js'
 import { usageOf } from './data.js'
-import { insightsOf, pathOf } from './insights.js'
+import { insightsOf, isFeatures, pathOf } from './insights.js'
 import { isMetric, metricCard, tiles } from './metrics.js'
 import { ENDS, endsOf, insightList } from './overview.js'
 import {
@@ -270,6 +270,7 @@ function runs({ runs, isAll, seen }) {
 
 const GROUP_ICONS = {
   ...{ Data: 'data', Teams: 'team', 'Team page': 'page' },
+  ...{ 'Google Drive sync': 'cloud', 'Google Drive sync: problems': 'load' },
   ...{ Rotations: 'rejection', KQM: 'trend', 'Team optimize': 'timer' },
   ...{ 'Share pictures': 'image', Site: 'language' },
 }
@@ -279,6 +280,7 @@ function features({ uses, headline }) {
     0.01
   )
   const unused = uses
+    .filter(isFeatures)
     .map(({ group, uses }) => ({
       group,
       names: uses.filter((x) => !x.visits).map((x) => x.label),

@@ -135,8 +135,14 @@ function sources({ facts, headline }) {
   ]
 }
 
+/** Not one that tells what went wrong: that is no feature nobody uses */
+export const isFeatures = ({ group }) => !group.endsWith('problems')
+
 function features({ uses, headline }) {
-  const unused = uses.flatMap((x) => x.uses).filter((x) => !x.visits)
+  const unused = uses
+    .filter(isFeatures)
+    .flatMap((x) => x.uses)
+    .filter((x) => !x.visits)
   if (!unused.length || headline.visits < 200) return []
   return [
     {
