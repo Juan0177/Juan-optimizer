@@ -65,7 +65,7 @@ export async function simulateTeam(
 ): Promise<AgentAnswer> {
   const { names, host, report } = call
   const asked = askedTeam(input, names, (key) =>
-    equippedMember(host.database, key, names)
+    equippedMember(host, key, names)
   )
   const done = await completeTeam(asked, call)
   report({ progress: 0.97, message: 'Playing the rotation' })

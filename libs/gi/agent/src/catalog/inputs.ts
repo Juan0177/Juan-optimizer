@@ -122,7 +122,7 @@ export const memberInput = z.object({
   equipped: z
     .boolean()
     .optional()
-    .describe('true: as the player has it (after load_inventory)'),
+    .describe('true: with the levels and gear the player’s own one has'),
 })
 
 export const enemyInput = z.object({

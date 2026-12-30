@@ -88,7 +88,7 @@ export async function rankBuilds(
   { names, host, report, isCancelled }: AgentCall
 ): Promise<AgentAnswer> {
   const given = askedTeam(input, names, (key) =>
-    equippedMember(host.database, key, names)
+    equippedMember(host, key, names)
   )
   const key = names.character(rankFor)
   if (!keysOf(given).includes(key))

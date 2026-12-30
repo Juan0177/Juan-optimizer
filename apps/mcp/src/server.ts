@@ -6,6 +6,7 @@ import {
   AgentError,
   agentInstructions,
   agentTools,
+  descriptionOf,
 } from '@genshin-optimizer/gi/agent/catalog'
 import type {
   AnsweredTeams,
@@ -66,15 +67,16 @@ function progressTo({ mcpReq }: ServerContext) {
 
 function register(
   server: McpServer,
-  { name, title, description, input, isOnline }: AgentToolDef,
+  tool: AgentToolDef,
   pool: EnginePool,
   teams: AnsweredTeams
 ) {
+  const { name, title, input, isOnline } = tool
   server.registerTool(
     name,
     {
       title,
-      description,
+      description: descriptionOf(tool),
       inputSchema: input,
       // (what load_inventory loads stays in this process: nothing of the player's changes)
       annotations: {

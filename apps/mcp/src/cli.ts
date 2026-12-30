@@ -1,7 +1,11 @@
 import { text } from 'node:stream/consumers'
 import { parseArgs } from 'node:util'
 import type { AgentToolDef } from '@genshin-optimizer/gi/agent/catalog'
-import { AgentError, agentTools } from '@genshin-optimizer/gi/agent/catalog'
+import {
+  AgentError,
+  agentTools,
+  descriptionOf,
+} from '@genshin-optimizer/gi/agent/catalog'
 import type { EnginePool } from '@genshin-optimizer/gi/agent/threads'
 import { z } from 'zod'
 import { openInBrowser } from './browser'
@@ -30,7 +34,7 @@ export const helpText = () =>
   [
     HELP,
     'Tools:',
-    ...toolList.map(({ name, description }) => `  ${name}: ${description}`),
+    ...toolList.map((tool) => `  ${tool.name}: ${descriptionOf(tool)}`),
     '',
   ].join('\n')
 
@@ -41,7 +45,7 @@ function toolHelp(name: string) {
       `There is no tool "${name}". There are: ${toolList.map((tool) => tool.name).join(', ')}.`
     )
   const schema = JSON.stringify(z.toJSONSchema(found.input), null, 2)
-  return `${found.name}: ${found.description}\n\nInput, as JSON Schema:\n${schema}\n`
+  return `${found.name}: ${descriptionOf(found)}\n\nInput, as JSON Schema:\n${schema}\n`
 }
 
 async function inputOf(given = '{}') {

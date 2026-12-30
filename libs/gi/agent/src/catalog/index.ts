@@ -10,7 +10,12 @@ import {
 import type { AgentToolDef } from './types'
 
 export type { MemberInput, TeamInput } from './inputs'
-export type { AgentAnswer, AgentProgress, AgentToolDef } from './types'
+export type {
+  AgentAnswer,
+  AgentGear,
+  AgentProgress,
+  AgentToolDef,
+} from './types'
 export { AgentError } from './types'
 
 export { artifactsInput, memberInput, statsInput, teamInput, weaponInput }
@@ -137,7 +142,8 @@ export const agentTools = {
     name: 'list_inventory',
     title: "List the player's characters and gear",
     description:
-      "Use this to see which characters, weapons and artifacts are loaded: levels, constellations, talents and what each wears. Needs load_inventory first, except on the player's own Stellar Optimizer page.",
+      'Use this to see which characters, weapons and artifacts are loaded: levels, constellations, talents and what each wears.',
+    needs: 'Needs load_inventory first.',
     input: z.object({
       character: z
         .string()
@@ -145,11 +151,33 @@ export const agentTools = {
         .describe('Only this one, with its artifacts'),
     }),
   }),
+  list_teams: tool({
+    name: 'list_teams',
+    title: "List the player's saved teams",
+    description:
+      'Use this when the player speaks of a team they have saved in Stellar Optimizer ("my Hu Tao team"). Lists their teams; with a name, returns that team in full (builds, rotation, enemy), ready for simulate_team, rank_builds or optimize_artifacts.',
+    needs:
+      'Needs load_inventory with a database file exported from Stellar Optimizer.',
+    input: z.object({
+      team: z
+        .string()
+        .optional()
+        .describe('A name from the list, or part of it: that team in full'),
+      with: z
+        .array(z.string())
+        .max(4)
+        .optional()
+        .describe('Only teams with these characters'),
+    }),
+    readsTeams: true,
+  }),
   optimize_artifacts: tool({
     name: 'optimize_artifacts',
     title: "Find the best of the player's artifacts",
     description:
-      "Use this when someone wants the best artifacts from their own inventory for a team. Finds who should wear what for the most team DPS with everyone's Energy needs met, and what changes. Needs load_inventory with a GOOD file (a UID only has the pieces on show). Members need only names: levels, talents and weapons come from the inventory.",
+      "Use this when someone wants the best artifacts from their own inventory for a team. Finds who should wear what for the most team DPS with everyone's Energy needs met, and what changes. Members need only names: levels, talents and weapons come from the inventory.",
+    needs:
+      'Needs load_inventory with a GOOD file (a UID only has the pieces on show).',
     input: teamInput.extend({
       keep: z
         .array(z.string())
@@ -191,6 +219,12 @@ export type AgentToolName = keyof typeof agentTools
 export type AgentInput<Name extends AgentToolName> = z.infer<
   (typeof agentTools)[Name]['input']
 >
+
+/** A tool's description for a host; `hasPlayerData`: on the player's own page, nothing is to load */
+export const descriptionOf = (
+  { description, needs }: AgentToolDef,
+  { hasPlayerData = false } = {}
+) => (needs && !hasPlayerData ? `${description} ${needs}` : description)
 
 /** What an agent is told once, before any tool */
 export const agentInstructions = `Stellar Optimizer calculates Genshin Impact team damage on this device: it plays a written rotation hit by hit (cooldowns, Energy, reactions, buffs, enemy resistance) and searches builds.

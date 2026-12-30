@@ -13,6 +13,8 @@ export interface AgentHost {
   text: (namespace: string) => Promise<unknown>
   /** Where links to teams lead */
   siteUrl: string
+  /** What to do while nothing of the player's is here (default: load it with `load_inventory`) */
+  howToLoad?: string
   /** Reads a text file the player named (absent: this host has no files) */
   readFile?: (path: string) => Promise<string>
 }

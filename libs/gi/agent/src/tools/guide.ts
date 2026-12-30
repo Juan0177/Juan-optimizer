@@ -34,6 +34,7 @@ Actions:
 
 Around actions:
   Q?       only when it is ready, never waited for (E?, Q?, D?)
+  Q?1      waited for up to 1 s, else left out (E?30f: up to 30 frames)
   Q/N3     the Burst when it is ready, else N3
   E!       a second Skill, when a Sacrificial weapon resets it
   3[N3C D] three times over. 3(N3C D) is the same
@@ -70,7 +71,7 @@ const statsGuide = `Percent stats end in "_" and are written as the game shows t
 A member's build can be given three ways:
   1. artifacts: sets, main stats (sands, goblet, circlet) and "substats", the totals over all five pieces without main stats.
   2. stats: the totals on the character screen (Attributes > Details, outside of fights), with the weapon and sets given too. In "stats", hp, atk and def are the full totals.
-  3. "equipped": true, after load_inventory.
+  3. "equipped": true: the levels and gear the player's own one has.
 Anything left out is found and said in "assumptions".`
 
 /** What only some characters' actions are written with. Each is played in a test */
@@ -100,6 +101,10 @@ export const ownNotation: Partial<
   Mavuika: {
     C3F: 'three spins, then the finisher',
     'C2 D': 'two spins, then a dash',
+  },
+  Mitya: {
+    'CA[beacons=2] D':
+      'a dash once two Gradient Beacons are spent (CA: all of them, then the finishing strike)',
   },
   Sandrone: { 'CA[beams=2]': 'two beams (CA: three; up to six from C1)' },
   Tartaglia: { 'WK E': 'his Skill out of a walk' },

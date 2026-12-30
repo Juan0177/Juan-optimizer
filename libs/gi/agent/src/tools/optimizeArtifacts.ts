@@ -22,11 +22,16 @@ import { preprocess, solveLocal } from '@genshin-optimizer/gi/solver'
 import { compactArtifacts } from '@genshin-optimizer/gi/solver-tc'
 import type { AgentInput } from '../catalog'
 import type { TeamInput } from '../catalog/inputs'
-import type { AgentAnswer } from '../catalog/types'
+import type { AgentAnswer, AgentGear } from '../catalog/types'
 import { AgentError } from '../catalog/types'
 import type { AgentCall } from '../context'
 import { mainStatName } from '../describe'
-import { equippedMember, inventoryCopy, wearerName } from '../inventory'
+import {
+  equippedMember,
+  inventoryCopy,
+  nothingLoaded,
+  wearerName,
+} from '../inventory'
 import type { AgentNames } from '../names'
 import type { PlayArgs } from '../play'
 import { automaticSettings } from '../play'
@@ -215,6 +220,14 @@ const changeLines = ({ character, weapon, artifacts }: Change) => [
   ),
 ]
 
+const gearOf = ({ builds, weapons }: TeamOptResult): AgentGear =>
+  Object.fromEntries(
+    Object.entries(builds).map(([key, artifacts]) => {
+      const weapon = weapons[key as CharacterKey]
+      return [key, { artifacts: { ...artifacts }, ...(weapon && { weapon }) }]
+    })
+  )
+
 /** Puts a result's gear on the members */
 function equip(database: ArtCharDatabase, { builds, weapons }: TeamOptResult) {
   const each = Object.entries(builds) as [
@@ -246,10 +259,7 @@ export async function optimizeArtifacts(
   call: AgentCall
 ): Promise<AgentAnswer> {
   const { names, host, report, isCancelled } = call
-  if (!host.database.arts.keys.length)
-    throw new AgentError(
-      'No artifacts are loaded. Call load_inventory with a GOOD file (or a UID, for the pieces on show) first.'
-    )
+  if (!host.database.arts.keys.length) throw nothingLoaded(host)
   if (input.members.some(({ artifacts, stats }) => artifacts || stats))
     throw new AgentError(
       'Leave artifacts and stats out here: this finds them. To play a given build, use simulate_team.'
@@ -258,9 +268,7 @@ export async function optimizeArtifacts(
     ...input,
     members: input.members.map((member) => ({ ...member, equipped: true })),
   }
-  const asked = askedTeam(own, names, (key) =>
-    equippedMember(host.database, key, names)
-  )
+  const asked = askedTeam(own, names, (key) => equippedMember(host, key, names))
   const kept = keep.map(names.character)
   if (!asked.rotation) report({ progress: 0, message: 'Choosing a rotation' })
   const { team, source } = await withRotation(asked, names, {
@@ -270,7 +278,9 @@ export async function optimizeArtifacts(
   const database = preparedInventory(host.database, team, names)
   const worn = (): WholeTeam => ({
     ...team,
-    members: keysOf(team).map((key) => equippedMember(database, key, names)),
+    members: keysOf(team).map((key) =>
+      equippedMember({ ...host, database }, key, names)
+    ),
   })
   const before = playedAnswer(worn(), call)
   const play: PlayArgs = {
@@ -357,5 +367,6 @@ export async function optimizeArtifacts(
       after.text(assumptions),
     ].join('\n'),
     link: after.link,
+    gear: gearOf(found),
   }
 }

@@ -7,7 +7,12 @@ import type { AgentInput } from '../catalog'
 import type { AgentAnswer } from '../catalog/types'
 import { AgentError } from '../catalog/types'
 import type { AgentCall } from '../context'
-import { isEmptyInventory, wornBy, wornOrError } from '../inventory'
+import {
+  isEmptyInventory,
+  nothingLoaded,
+  wornBy,
+  wornOrError,
+} from '../inventory'
 import type { AgentNames } from '../names'
 
 const UID = /^[1-9]\d{8,9}$/
@@ -191,11 +196,12 @@ const written = ({
 
 export function listInventory(
   { character }: AgentInput<'list_inventory'>,
-  { host: { database }, names }: AgentCall
+  { host, names }: AgentCall
 ): AgentAnswer {
+  const { database } = host
   if (character !== undefined) {
     const key = names.character(character)
-    const { artifacts } = wornOrError(database, key, names)
+    const { artifacts } = wornOrError(host, key, names)
     const line = characterLine(database, key, names)
     const worn = allArtifactSlotKeys.flatMap((slot) =>
       artifacts[slot] ? [artifactLine(artifacts[slot], names)] : []
@@ -215,10 +221,7 @@ export function listInventory(
       ].join('\n'),
     }
   }
-  if (isEmptyInventory(database))
-    throw new AgentError(
-      'No characters are loaded yet. Call load_inventory with the player’s UID or GOOD file first.'
-    )
+  if (isEmptyInventory(database)) throw nothingLoaded(host)
   const characters = database.chars.keys.map((key) =>
     characterLine(database, key, names)
   )

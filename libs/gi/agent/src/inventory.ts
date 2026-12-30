@@ -11,6 +11,7 @@ import {
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
 import type {
+  BuildTc,
   ICachedArtifact,
   ICachedCharacter,
   ICachedWeapon,
@@ -21,8 +22,9 @@ import {
   toBuildTc,
 } from '@genshin-optimizer/gi/db'
 import { AgentError } from './catalog/types'
+import type { AgentHost } from './context'
 import type { AgentNames } from './names'
-import type { AskedMember } from './team'
+import type { AskedBuild, AskedMember } from './team'
 import { twoDecimals } from './team'
 
 /** What a character of the player's has on */
@@ -54,39 +56,80 @@ export function wornBy(
 export const isEmptyInventory = (database: ArtCharDatabase) =>
   !database.chars.keys.length && !database.arts.keys.length
 
+/** Said where the player's data is asked for and there is none */
+export const nothingLoaded = ({ howToLoad }: AgentHost) =>
+  new AgentError(
+    `Nothing of the player's is here yet. ${howToLoad ?? 'Call load_inventory with their UID or a GOOD file first (a UID only brings what is on their in-game showcase).'}`
+  )
+
 /** What the player has of a character, or why there is nothing */
 export function wornOrError(
-  database: ArtCharDatabase,
+  host: AgentHost,
   key: CharacterKey,
   names: AgentNames
 ): Worn {
-  const worn = wornBy(database, key)
+  const worn = wornBy(host.database, key)
   if (worn) return worn
-  throw new AgentError(
-    isEmptyInventory(database)
-      ? 'No characters are loaded yet. Call load_inventory with the player’s UID or GOOD file first.'
-      : `${names.characterName(key)} is not among the loaded characters (a UID only brings those on the in-game showcase).`
-  )
+  throw isEmptyInventory(host.database)
+    ? nothingLoaded(host)
+    : new AgentError(
+        `${names.characterName(key)} is not among the player's characters here${host.howToLoad ? '' : ' (a UID only brings those on the in-game showcase)'}.`
+      )
+}
+
+/** A theorycraft build as an agent gives one; `isWorn`: slots without a piece count nothing */
+export function askedBuildOf(
+  { weapon, artifact, directStats }: BuildTc,
+  isWorn: (slot: ArtifactSlotKey) => boolean = () => true
+): AskedBuild {
+  const { sets, slots, substats } = artifact
+  const { key, refinement, level, ascension } = weapon
+  return {
+    weapon: { key, refinement: refinement as RefinementKey, level, ascension },
+    sets: sets as Partial<Record<ArtifactSetKey, number>>,
+    mains: {
+      sands: slots.sands.statKey,
+      goblet: slots.goblet.statKey,
+      circlet: slots.circlet.statKey,
+    },
+    substats: Object.fromEntries(
+      Object.entries(substats.stats).flatMap(([stat, value]) =>
+        value ? [[stat, twoDecimals(value)]] : []
+      )
+    ) as Partial<Record<SubstatKey, number>>,
+    pieces: Object.fromEntries(
+      allArtifactSlotKeys.map((slot) => {
+        const { rarity, level } = slots[slot]
+        return [
+          slot,
+          isWorn(slot) ? { rarity, level } : { rarity: 3, level: 0 },
+        ]
+      })
+    ),
+    ...(directStats && { stats: directStats.totals }),
+  }
 }
 
 /** A member as the player has it: its levels, its weapon, its artifacts */
 export function equippedMember(
-  database: ArtCharDatabase,
+  host: AgentHost,
   characterKey: CharacterKey,
   names: AgentNames
 ): AskedMember {
   const { character, weapon, artifacts } = wornOrError(
-    database,
+    host,
     characterKey,
     names
   )
   const { level, ascension, constellation, talent } = character
-  const { artifact } = toBuildTc(
-    initCharTC(characterKey, weapon?.key ?? 'DullBlade'),
-    weapon,
-    Object.values(artifacts)
+  const { weapon: _none, ...build } = askedBuildOf(
+    toBuildTc(
+      initCharTC(characterKey, weapon?.key ?? 'DullBlade'),
+      weapon,
+      Object.values(artifacts)
+    ),
+    (slot) => !!artifacts[slot]
   )
-  const { sets, slots, substats } = artifact
   return {
     characterKey,
     level,
@@ -94,6 +137,7 @@ export function equippedMember(
     constellation,
     talent: { auto: talent.auto, skill: talent.skill, burst: talent.burst },
     build: {
+      ...build,
       ...(weapon && {
         weapon: {
           key: weapon.key,
@@ -102,28 +146,6 @@ export function equippedMember(
           ascension: weapon.ascension,
         },
       }),
-      sets: sets as Partial<Record<ArtifactSetKey, number>>,
-      mains: {
-        sands: slots.sands.statKey,
-        goblet: slots.goblet.statKey,
-        circlet: slots.circlet.statKey,
-      },
-      substats: Object.fromEntries(
-        Object.entries(substats.stats).flatMap(([key, value]) =>
-          value ? [[key, twoDecimals(value)]] : []
-        )
-      ) as Partial<Record<SubstatKey, number>>,
-      pieces: Object.fromEntries(
-        allArtifactSlotKeys.map((slot) => {
-          const worn = artifacts[slot]
-          return [
-            slot,
-            worn
-              ? { rarity: worn.rarity, level: worn.level }
-              : { rarity: 3, level: 0 },
-          ]
-        })
-      ),
     },
   }
 }
