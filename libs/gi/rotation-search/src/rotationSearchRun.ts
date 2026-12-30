@@ -189,6 +189,8 @@ export interface RotationSearchRun {
    * longer; none: any length
    */
   longest?: number
+  /** …or yours does, where that is longer still */
+  asLongAsYours?: boolean
   /** How the tab's fight begins, and how long it lasts (s) */
   start: FightStart
   fightSeconds: number
@@ -771,6 +773,8 @@ class RotationSearch {
       run,
     })
     const isYours = text === this.own?.text
+    if (isYours && this.args.asLongAsYours)
+      this.longest = Math.max(this.longest, loopSeconds(base.row.play))
     this.builtFor = base.worth
     base.row.isLong = this.isLong(base.row.play)
     if (isYours) {

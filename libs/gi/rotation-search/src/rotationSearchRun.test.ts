@@ -1879,6 +1879,21 @@ describe('how long a rotation may be', () => {
     expect(found[0].dps).toBeGreaterThan(dealt(written) * 1.1)
   })
 
+  it('one written that is longer is to beat where others may be as long', async () => {
+    const { outcome } = await search({
+      score,
+      longest: 25,
+      asLongAsYours: true,
+      from: { text: twice },
+    })
+    const { found, yours } = outcome
+    expect(yours).toMatchObject({ time: 36, isLong: false })
+    expect(yoursToBeat(yours, false)).toBe(yours)
+    expect(found[0]).toMatchObject({ time: 36 })
+    expect(found[0].dps).toBeGreaterThan(yours!.dps)
+    expect(Math.max(...timesOf(found))).toBe(36)
+  })
+
   it('has no say where only the one written is changed', async () => {
     const { outcome } = await search({
       score,
