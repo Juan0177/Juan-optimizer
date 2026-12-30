@@ -105,6 +105,8 @@ export const dm = {
 /** Cryo characters in the party (Celestial Shower and the Enlightenment depend on 1 or 2+) */
 export const oneCryo = equal(tally.cryo, 1, 1)
 export const twoCryo = greaterEq(tally.cryo, 2, 1)
+export const accordOneCryo = equal(en.accord, 1, oneCryo)
+export const accordTwoCryo = equal(en.accord, 1, twoCryo)
 
 export const [condA1Path, condA1] = cond(key, 'A1')
 export const [condA4Path, condA4] = cond(key, 'A4')
@@ -304,19 +306,27 @@ export const dmgFormulas = {
     giantDmg: dmgNode('atk', dm.burst.giantDmg, 'burst'),
   },
   lockedPassive: {
-    lotusBloom: dmgNode(
-      'atk',
-      dm.charged.frostflakeBloom,
-      'charged',
-      { premod: bloomPremod, hit: { ele: constant('cryo') } },
-      percent(dm.lockedPassive.lotusBloomMult)
+    lotusBloom: equal(
+      accordOneCryo,
+      1,
+      dmgNode(
+        'atk',
+        dm.charged.frostflakeBloom,
+        'charged',
+        { premod: bloomPremod, hit: { ele: constant('cryo') } },
+        percent(dm.lockedPassive.lotusBloomMult)
+      )
     ),
-    codexBloom: dmgNode(
-      'atk',
-      dm.charged.frostflakeBloom,
-      'charged',
-      { premod: bloomPremod, hit: { ele: constant('cryo') } },
-      percent(dm.lockedPassive.codexBloomMult)
+    codexBloom: equal(
+      accordTwoCryo,
+      1,
+      dmgNode(
+        'atk',
+        dm.charged.frostflakeBloom,
+        'charged',
+        { premod: bloomPremod, hit: { ele: constant('cryo') } },
+        percent(dm.lockedPassive.codexBloomMult)
+      )
     ),
   },
 }

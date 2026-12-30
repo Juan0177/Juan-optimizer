@@ -8,6 +8,7 @@ import { enlightenedTalent } from '../enlightened'
 import type { TalentSheet } from '../ICharacterSheet.d'
 
 const {
+  accordTwoCryo,
   a4Ele_dmg_disp,
   c4_dmg_,
   burstRampMult_,
@@ -48,8 +49,6 @@ const {
 const ct = charTemplates(key, en.isEnlightened)
 const enOneCryo = equal(en.isEnlightened, 1, oneCryo)
 const enTwoCryo = equal(en.isEnlightened, 1, twoCryo)
-const accordOneCryo = equal(en.accord, 1, oneCryo)
-const accordTwoCryo = equal(en.accord, 1, twoCryo)
 
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
@@ -289,13 +288,11 @@ const sheet: TalentSheet = {
       fields: [
         { text: st('addlCharges'), value: 1 },
         {
-          canShow: (data) => !!data.get(accordOneCryo).value,
           node: infoMut(dmgFormulas.lockedPassive.lotusBloom, {
             name: ct.ch('enlightened.lotusBloom'),
           }),
         },
         {
-          canShow: (data) => !!data.get(accordTwoCryo).value,
           node: infoMut(dmgFormulas.lockedPassive.codexBloom, {
             name: ct.ch('enlightened.codexBloom'),
           }),

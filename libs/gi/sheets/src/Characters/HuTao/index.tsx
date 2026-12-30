@@ -199,13 +199,11 @@ const sheet: TalentSheet = {
           unit: '%',
         },
         {
-          canShow: hasAccord,
           node: infoMut(dmgFormulas.burst.regenSingle, {
             name: ct.ch('enlightened.regenSingle'),
           }),
         },
         {
-          canShow: hasAccord,
           node: infoMut(dmgFormulas.burst.lowHpRegenSingle, {
             name: ct.ch('enlightened.lowHpRegenSingle'),
           }),

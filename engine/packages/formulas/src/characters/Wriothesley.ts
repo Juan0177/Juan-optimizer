@@ -378,15 +378,19 @@ export const dmgFormulas = {
     }),
   },
   passive1: {
-    heal: healNode(
-      'hp',
-      threshold(
-        input.constellation,
-        4,
-        dm.constellation4.heal + dm.passive1.hpRestore,
-        dm.passive1.hpRestore
-      ),
-      0
+    heal: greaterEq(
+      input.asc,
+      1,
+      healNode(
+        'hp',
+        threshold(
+          input.constellation,
+          4,
+          dm.constellation4.heal + dm.passive1.hpRestore,
+          dm.passive1.hpRestore
+        ),
+        0
+      )
     ),
     hit3: greaterEq(
       input.asc,

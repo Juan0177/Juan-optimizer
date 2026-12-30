@@ -371,18 +371,26 @@ export const dmgFormulas = {
       )
     ),
     // Accord: hitting a single opponent heals 200% of the amount
-    regenSingle: customHealNode(
-      prod(
-        input.total.hp,
-        subscript(input.total.burstIndex, dm.burst.regen, { unit: '%' }),
-        sum(1, subscript(input.total.burstIndex, dm.burst.singleRegen_))
+    regenSingle: equal(
+      en.accord,
+      1,
+      customHealNode(
+        prod(
+          input.total.hp,
+          subscript(input.total.burstIndex, dm.burst.regen, { unit: '%' }),
+          sum(1, subscript(input.total.burstIndex, dm.burst.singleRegen_))
+        )
       )
     ),
-    lowHpRegenSingle: customHealNode(
-      prod(
-        input.total.hp,
-        subscript(input.total.burstIndex, dm.burst.lowHpRegen, { unit: '%' }),
-        sum(1, subscript(input.total.burstIndex, dm.burst.singleRegen_))
+    lowHpRegenSingle: equal(
+      en.accord,
+      1,
+      customHealNode(
+        prod(
+          input.total.hp,
+          subscript(input.total.burstIndex, dm.burst.lowHpRegen, { unit: '%' }),
+          sum(1, subscript(input.total.burstIndex, dm.burst.singleRegen_))
+        )
       )
     ),
   },
@@ -394,8 +402,16 @@ export const dmgFormulas = {
     ),
   },
   constellation6: {
-    fatalHeal: customHealNode(
-      prod(input.total.hp, percent(dm.constellation6.fatalHeal))
+    fatalHeal: greaterEq(
+      input.constellation,
+      6,
+      equal(
+        en.accord,
+        1,
+        customHealNode(
+          prod(input.total.hp, percent(dm.constellation6.fatalHeal))
+        )
+      )
     ),
   },
 }
