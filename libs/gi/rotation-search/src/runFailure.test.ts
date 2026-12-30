@@ -105,6 +105,18 @@ describe('the log, which the error counts read', () => {
     log.mockRestore()
   })
 
+  it('…and after one for which there was too little memory the next runs take less', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const kept = vi.fn()
+    vi.stubGlobal('localStorage', { setItem: kept })
+    loggedFailure(new Error('x is null'))
+    expect(kept).not.toHaveBeenCalled()
+    loggedFailure(new Error('out of memory'))
+    expect(kept).toHaveBeenCalledOnce()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
   it('gets why a run goes on without its worker; any other error ends it', () => {
     const log = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const missing = new TeamOptWorkerUnavailable('Not here')

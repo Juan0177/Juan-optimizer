@@ -1,3 +1,4 @@
+import { isOutOfMemory, noteOutOfMemory } from '@genshin-optimizer/common/util'
 import type {
   TeamOptEmptySlot,
   TeamOptPoolCauses,
@@ -48,8 +49,6 @@ export type RunFailure =
 const NOTHING_TO_PLAY = /^The written rotation has no actions to play/
 const NOT_LOADED =
   /dynamically imported module|module script failed|importScripts|failed to fetch|load failed|networkerror|could not load|did not start|worker failed|unable to preload/i
-const NO_MEMORY =
-  /out of memory|could not allocate|allocation failed|allocation size overflow|invalid array buffer length|memory access out of bounds/i
 
 /** The same, as the site's usage counts name it */
 export const whyOf = (failure: RunFailure): RunWhy =>
@@ -95,7 +94,7 @@ export function runFailureOf(error: unknown): RunFailure {
     return { type: 'unplayable', isWritten: true }
   return {
     type: 'broken',
-    why: NO_MEMORY.test(detail)
+    why: isOutOfMemory(detail)
       ? 'memory'
       : !detail || NOT_LOADED.test(detail)
         ? 'load'
@@ -104,11 +103,16 @@ export function runFailureOf(error: unknown): RunFailure {
   }
 }
 
-/** `runFailureOf`, with what broke by itself logged: the site's error counts read the log */
+/**
+ * `runFailureOf`, with what broke by itself logged: the site's error counts read the log. After one
+ * for which there was too little memory the next runs take less.
+ */
 export function loggedFailure(error: unknown): RunFailure {
   const failure = runFailureOf(error)
-  if (failure.type === 'broken' && !(error instanceof TeamOptCancelled))
+  if (failure.type === 'broken' && !(error instanceof TeamOptCancelled)) {
+    if (failure.why === 'memory') noteOutOfMemory()
     console.error(error)
+  }
   return failure
 }
 

@@ -97,7 +97,8 @@ const ROUNDS = 10_000
 
 /** Players of a made-up score, one play at a time on each of the threads */
 function playersOf(score: ScoreOf, playMs: number) {
-  let most = THREADS
+  let threads = THREADS
+  let most = threads
   let playing = 0
   const waiting: { player: number; begin: () => void; end: () => void }[] = []
   const log = {
@@ -117,6 +118,8 @@ function playersOf(score: ScoreOf, playMs: number) {
     /** Plays asked of a player after its release */
     late: 0,
     limits: [] as { threads?: number; letGo?: boolean; at: number }[],
+    /** The threads left each time the memory ran out */
+    spared: [] as number[],
   }
   const go = () => {
     while (playing < most && waiting.length) {
@@ -127,8 +130,15 @@ function playersOf(score: ScoreOf, playMs: number) {
   const pool: RotationSearchRun['pool'] = {
     limit: (count, letGo) => {
       log.limits.push({ threads: count, letGo, at: Date.now() })
-      most = count ?? THREADS
+      most = Math.min(threads, count ?? threads)
       go()
+    },
+    spare: () => {
+      if (threads === 1) return false
+      threads /= 2
+      most = Math.min(most, threads)
+      log.spared.push(threads)
+      return true
     },
     player: ({ automaticOpeners, overrides }) => {
       const id = log.players.length
@@ -1397,9 +1407,75 @@ describe('while builds are found', () => {
       })),
     ])
     expect(log.limits.at(-1)?.threads).toBeUndefined()
+    expect(log.spared).toEqual([THREADS / 2])
     expect(outcome.found.some((r) => r.text === cramped.text)).toBe(times === 1)
     expect(told.mock.calls).toEqual(times === 1 ? [] : [[failure]])
     expect(warned).toHaveBeenCalledOnce()
+  })
+
+  describe('and the memory runs out for what works out the next plays', () => {
+    /** A search whose climbs, or searches for a first rotation, fail at these turns */
+    const failing = async (
+      fails: (turn: number, job: 'rotations' | 'first') => boolean,
+      options: Parameters<typeof search>[0] = {}
+    ) => {
+      const warned = vi
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined)
+      const own = climbThread()
+      const starts: string[][] = []
+      let turns = 0
+      const thread: typeof own = {
+        ...own,
+        start: (job, line) => {
+          if ('rotations' in job) starts.push(job.rotations.starts)
+          const kind = 'first' in job ? 'first' : 'rotations'
+          const climb = own.start(job, line)
+          return {
+            ...climb,
+            turn: async (turn) => {
+              if (fails(++turns, kind)) throw new Error('out of memory')
+              return climb.turn(turn)
+            },
+          }
+        },
+      }
+      const run = await search({ from: { text: written }, thread, ...options })
+      return { ...run, warned: warned.mock.calls.length, starts }
+    }
+
+    it('it begins again at the best so far, with half the threads', async () => {
+      const { outcome, log, error, starts, warned, asked } = await failing(
+        (turn) => turn === 40
+      )
+      expect(error).toBeUndefined()
+      expect(outcome.ended).not.toBe('cancelled')
+      expect(outcome.found.length).toBeGreaterThan(1)
+      expect(log.spared).toEqual([THREADS / 2])
+      expect(warned).toBe(1)
+      expect(starts[1].length).toBeGreaterThan(1)
+      expect(starts[1][0]).toBe(starts[0][0])
+      expect(asked.at(-1)!.isAlone).toBe(true)
+    })
+
+    it('once more for a first rotation it was looking for', async () => {
+      let asked = 0
+      const { outcome, log, error } = await failing(
+        (_, job) => job === 'first' && ++asked === 1,
+        { start: { ...steady, zeroEnergy: true }, playMs: 50 }
+      )
+      expect(error).toBeUndefined()
+      expect(asked).toBeGreaterThan(1)
+      expect(log.spared).toEqual([THREADS / 2])
+      expect(outcome.found.length).toBeGreaterThan(1)
+      expect(outcome.found.every((r) => r.opener?.text)).toBe(true)
+    })
+
+    it('it ends once a single thread is too much, too', async () => {
+      const { error, log } = await failing((turn) => turn > 40)
+      expect((error as Error).message).toBe('out of memory')
+      expect(log.spared).toEqual([2, 1])
+    })
   })
 
   it('one about as good as the best gets them where nothing leads, and makes way for one that does', async () => {

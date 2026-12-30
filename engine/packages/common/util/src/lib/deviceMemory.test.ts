@@ -1,4 +1,4 @@
-import { deviceMemoryGb, noteTabDied } from './deviceMemory'
+import { deviceMemoryGb, isOutOfMemory, noteOutOfMemory } from './deviceMemory'
 
 describe('deviceMemoryGb', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -37,7 +37,7 @@ describe('deviceMemoryGb', () => {
     ['little', { userAgent: chrome, deviceMemory: 8 }, 4],
     ['less where there was little', { userAgent: safari }, 2],
     ['little where the browser doesn’t say', { userAgent: firefox }, 4],
-  ])('is %s for a week after a tab died', (_, navigator, gb) => {
+  ])('is %s for a week after a run took too much', (_, navigator, gb) => {
     vi.useFakeTimers()
     const kept = new Map<string, string>()
     vi.stubGlobal('localStorage', {
@@ -46,7 +46,7 @@ describe('deviceMemoryGb', () => {
     })
     vi.stubGlobal('navigator', navigator)
     const before = deviceMemoryGb()
-    noteTabDied()
+    noteOutOfMemory()
     expect(deviceMemoryGb()).toBe(gb)
     vi.advanceTimersByTime(8 * 24 * 60 * 60 * 1000)
     expect(deviceMemoryGb()).toBe(before)
@@ -57,4 +57,14 @@ describe('deviceMemoryGb', () => {
     vi.stubGlobal('navigator', undefined)
     expect(deviceMemoryGb()).toBeUndefined()
   })
+})
+
+it.each([
+  ['out of memory', true],
+  [new Error('uncaught exception: out of memory'), true],
+  [new RangeError('Array buffer allocation failed'), true],
+  [new Error('It broke'), false],
+  [undefined, false],
+])('knows from %s whether the memory ran out: %s', (error, isOut) => {
+  expect(isOutOfMemory(error)).toBe(isOut)
 })

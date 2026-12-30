@@ -1,3 +1,4 @@
+import { isOutOfMemory } from '@genshin-optimizer/common/util'
 import type {
   ClimbThread,
   ErPrice,
@@ -69,13 +70,7 @@ import {
   yoursToBeat,
 } from './rotationSearchView'
 import type { RunFailure } from './runFailure'
-import {
-  loggedFailure,
-  mainFailure,
-  runFailureOf,
-  unknownFailure,
-  whyOf,
-} from './runFailure'
+import { loggedFailure, mainFailure, unknownFailure } from './runFailure'
 
 /** First rotations tried until builds are found for one */
 const FIRST_TRIES = 3
@@ -122,7 +117,7 @@ const LUCKY = 0.02
 const IDLE_TIMES = 4
 const IDLE_MS = 1_500
 const IDLE_BEHIND = 0.1
-/** From where the memory runs out: the players end while builds are found */
+/** From where the memory ran out: the players end while builds are found */
 const NOTHING_BESIDE = { threads: 0, letGo: true }
 /** What builds came to beside what was expected: the last few tell what to expect next */
 const REMEMBERED = 3
@@ -176,7 +171,7 @@ type FirstBuilds = RotationPlayed & {
 
 export interface RotationSearchRun {
   /** Plays rotations: its workers go on, warm, from one set of builds to the next */
-  pool: Pick<RotationSearchPool, 'player' | 'limit'>
+  pool: Pick<RotationSearchPool, 'player' | 'limit' | 'spare'>
   /** Works out what to play next */
   thread: ClimbThread
   names: RotationMember[]
@@ -265,8 +260,16 @@ interface Waiting {
   isIdle?: true
 }
 
+/** What a climb starts from besides the rotation its builds are for */
+interface ClimbStarts {
+  more?: string[]
+  fromKits?: boolean
+  goesOn?: boolean
+}
+
 /** Rotations tried with one set of builds, from a few on to whatever gains the most */
 interface Climb extends Tries {
+  starts: ClimbStarts
   began: number
   /** The builds that had fallen short when it began (`searchReach`) */
   misses: number
@@ -425,7 +428,16 @@ class RotationSearch {
       this.stage('search')
       if (this.mine && this.counts(this.mine)) await this.beginBetter(climb)
       while (!this.isCancelled()) {
-        if (climb.error) throw climb.error
+        if (climb.error) {
+          if (!this.goesOnWithLess(climb.error)) throw climb.error
+          // (what it found out may be half written: another one begins, at its best)
+          const { fromKits, more = [] } = climb.starts
+          climb = this.climbFrom(climb, {
+            more: [...this.carriedOn(climb), ...more],
+            fromKits,
+          })
+          continue
+        }
         const waiting = this.nextOf(climb)
         const next = this.goesOnFrom(climb, !waiting || !!waiting.isIdle)
         if (next) {
@@ -523,7 +535,9 @@ class RotationSearch {
   private async longestOf(player: RotationSearchPlayer) {
     const { thread, names: members, main, only, longest } = this.args
     if (only || !longest) return Number.POSITIVE_INFINITY
-    const texts = await likelyRotations(thread, { members, main }, LAPS_ASKED)
+    const texts = await this.withLess(() =>
+      likelyRotations(thread, { members, main }, LAPS_ASKED)
+    )
     const single = texts.filter((text) => isOneLap(this.wordsOf(text), main))
     const laps = await Promise.all(
       (single.length ? single : texts)
@@ -636,9 +650,8 @@ class RotationSearch {
       })
     } catch (error) {
       if (late()) return {}
-      isCramped = !beside.letGo && whyOf(runFailureOf(error)) === 'memory'
+      isCramped = !beside.letGo && this.goesOnWithLess(error)
       if (!isCramped) return { failure: loggedFailure(error) }
-      console.warn('Builds are found with nothing beside them:', error)
     } finally {
       clearInterval(timer)
       pool.limit()
@@ -646,10 +659,7 @@ class RotationSearch {
         this.restUntil = Date.now() + (Date.now() - began) * REST
       if (way !== 'quick') this.builtAt = Date.now()
     }
-    if (isCramped) {
-      this.beside = NOTHING_BESIDE
-      return this.build(rotation, late, from, way)
-    }
+    if (isCramped) return this.build(rotation, late, from, way)
     if (!found) return {}
     if ('next' in found) {
       this.reach.reached(found.next.funded)
@@ -693,8 +703,10 @@ class RotationSearch {
     if (this.own) yield this.own
     if (only) return
     const team = { members, main }
-    for (const text of await likelyRotations(thread, team, FIRST_TRIES))
-      yield this.plainly(text)
+    const texts = await this.withLess(() =>
+      likelyRotations(thread, team, FIRST_TRIES)
+    )
+    for (const text of texts) yield this.plainly(text)
   }
 
   private whyNone(): RunFailure {
@@ -851,12 +863,9 @@ class RotationSearch {
 
   private climbFrom(
     { base, player, prices, reference, known }: Tries,
-    {
-      more = [],
-      fromKits,
-      goesOn,
-    }: { more?: string[]; fromKits?: boolean; goesOn?: boolean }
+    starts: ClimbStarts
   ): Climb {
+    const { more = [], fromKits, goesOn } = starts
     const { names, main, only, thread, onTried } = this.args
     const { longest } = this
     const { setup, funded } = base.source
@@ -869,6 +878,7 @@ class RotationSearch {
       prices,
       reference,
       known,
+      starts,
       began: Date.now(),
       misses: this.reach.misses,
       top: [],
@@ -1391,40 +1401,42 @@ class RotationSearch {
     const { setup, funded } = base.source
     const { row: best } = this.best()
     let shownAt = 0
-    const found = await searchFirstRotation({
-      job: {
-        members: names,
-        main,
-        text,
-        start,
-        base: score,
-        given: text === this.own?.text ? this.yourFirst() : undefined,
-        ...(quick && {
-          quick,
-          like: best.opener && { text: best.text, opener: best.opener.text },
-        }),
-        prices: this.reach.priced(prices),
-        funded,
-        weapons: heldWeapons(setup),
-        constellations: setup.constellations,
-      },
-      player,
-      thread,
-      fightSeconds,
-      objective: this.objective,
-      deadline: Date.now() + Math.max(FIRST_MS, FIRST_SHARE * seconds * 1000),
-      isCancelled: late,
-      onTrying: (tried) => {
-        const now = Date.now()
-        if (now - shownAt < SHOWN_MS) return
-        shownAt = now
-        this.check({
+    const found = await this.withLess(() =>
+      searchFirstRotation({
+        job: {
+          members: names,
+          main,
           text,
-          opener: { text: tried, counted: start.counted },
-          step: 'first',
-        })
-      },
-    })
+          start,
+          base: score,
+          given: text === this.own?.text ? this.yourFirst() : undefined,
+          ...(quick && {
+            quick,
+            like: best.opener && { text: best.text, opener: best.opener.text },
+          }),
+          prices: this.reach.priced(prices),
+          funded,
+          weapons: heldWeapons(setup),
+          constellations: setup.constellations,
+        },
+        player,
+        thread,
+        fightSeconds,
+        objective: this.objective,
+        deadline: Date.now() + Math.max(FIRST_MS, FIRST_SHARE * seconds * 1000),
+        isCancelled: late,
+        onTrying: (tried) => {
+          const now = Date.now()
+          if (now - shownAt < SHOWN_MS) return
+          shownAt = now
+          this.check({
+            text,
+            opener: { text: tried, counted: start.counted },
+            step: 'first',
+          })
+        },
+      })
+    )
     this.played += found.played
     return found
   }
@@ -1544,17 +1556,44 @@ class RotationSearch {
     return isStuck ? base : undefined
   }
 
-  private async goOnFrom(next: Built, climb: Climb): Promise<Climb> {
+  /** What another climb starts from: the best this one found, with Bursts builds have Energy for */
+  private carriedOn({ top }: Climb) {
     const { names, main } = this.args
-    const more = () =>
-      shapesFirst(climb.top, CARRIED_ON, names, main).map(
-        (own) =>
-          this.reach.eased(own.text, this.reach.outOfReach(own)) ?? own.text
-      )
+    return shapesFirst(top, CARRIED_ON, names, main).map(
+      (own) =>
+        this.reach.eased(own.text, this.reach.outOfReach(own)) ?? own.text
+    )
+  }
+
+  /**
+   * Whether the browser only ran out of memory, and the search can take less: fewer players, and
+   * builds are found with nothing beside them
+   */
+  private goesOnWithLess(error: unknown) {
+    if (!isOutOfMemory(error) || !this.args.pool.spare()) return false
+    console.warn('A search goes on with less memory:', error)
+    this.beside = NOTHING_BESIDE
+    return true
+  }
+
+  /** Does something, once more for as long as the search can take less memory where that ran out */
+  private async withLess<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      return await work()
+    } catch (error) {
+      if (!this.goesOnWithLess(error)) throw error
+      return this.withLess(work)
+    }
+  }
+
+  private async goOnFrom(next: Built, climb: Climb): Promise<Climb> {
     this.stage('search')
     if (next === climb.base) {
       climb.stop()
-      return this.climbFrom(climb, { more: more(), goesOn: true })
+      return this.climbFrom(climb, {
+        more: this.carriedOn(climb),
+        goesOn: true,
+      })
     }
     // (a long step: rotations are tried with the builds before meanwhile)
     await next.source.prices(this.args.pause).catch(() => ({}))
@@ -1571,7 +1610,7 @@ class RotationSearch {
     this.cameTo.clear()
     return this.climbFrom(
       { ...tries, base: next },
-      { more: more(), goesOn: true }
+      { more: this.carriedOn(climb), goesOn: true }
     )
   }
 }
