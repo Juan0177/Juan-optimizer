@@ -4,6 +4,14 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.4.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.4.2) (2026-12-31)
+
+### Fixed
+
+- **Team links.** A shared team opens with its result, on the builds its sharer was looking at.
+- **Team links.** Importing from Enka.Network while a shared team is open adds to your own characters.
+- **Energy Recharge.** A Favonius weapon on a theorycraft build counts for the whole team.
+
 ## [v2.4.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.4.0) (2026-12-31)
 
 ### New

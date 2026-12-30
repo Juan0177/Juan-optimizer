@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.4.2",
+    "date": "2026-12-31",
+    "fixed": [
+      "**Team links.** A shared team opens with its result, on the builds its sharer was looking at.",
+      "**Team links.** Importing from Enka.Network while a shared team is open adds to your own characters.",
+      "**Energy Recharge.** A Favonius weapon on a theorycraft build counts for the whole team."
+    ]
+  },
+  {
     "version": "2.4.1",
     "date": "2026-12-31"
   },
