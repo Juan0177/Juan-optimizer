@@ -1,5 +1,8 @@
 import { kqmRunner } from '@genshin-optimizer/engine/optimizers/kqm'
-import { openerTiming } from '@genshin-optimizer/engine/optimizers/rotation'
+import {
+  likelyMain,
+  openerTiming,
+} from '@genshin-optimizer/engine/optimizers/rotation'
 import { firstRotations, openerCounted } from '@genshin-optimizer/engine/sim'
 import { parseFrameData, teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
@@ -7,7 +10,6 @@ import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import type { i18n } from 'i18next'
 import { applyFoundRotation, searchSettingsKey } from './foundRotation'
 import { syncVersion, versionsOf } from './kqmVersions'
-import { likelyMain } from './likelyMain'
 import { memberNamesOf } from './memberNames'
 import type { FoundRun, RotationPlayed } from './rotationSearchSource'
 import { kqmBuilds } from './rotationSearchSource'

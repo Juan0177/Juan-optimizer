@@ -43,6 +43,7 @@ export {
   constellationRotationHints,
   isAutoAdaptableHint,
 } from './curatedConsHints'
+export { likelyMain } from './likelyMain'
 export type { RotationCandidate, RotationScore } from './rotationCandidate'
 export { loopSeconds, samePlay } from './rotationCandidate'
 export type { ClimbThread } from './rotationClimbHost'

@@ -1,10 +1,10 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
-import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
-import { kqmArtData } from '@genshin-optimizer/engine/optimizers/kqm'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { getBuildTcArtifactData } from '@genshin-optimizer/gi/wr'
 import { describe, expect, it } from 'vitest'
-import { kqmBuildTc, sameTcGear } from './kqmBuildTc'
+import { kqmArtData } from '../kqmArtifacts'
+import { kqmBuildTc, sameTcGear } from '../kqmBuildTc'
+import type { KqmBuild } from '../kqmTypes'
 
 type Node = { value?: number }
 const values = (data: { art?: Record<string, Node> }) =>

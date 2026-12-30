@@ -1,3 +1,4 @@
+import { sameTcGear } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type {
   ArtCharDatabase,
@@ -6,7 +7,6 @@ import type {
   LoadoutExportSetting,
 } from '@genshin-optimizer/gi/db'
 import { defLoadoutExportSetting } from '@genshin-optimizer/gi/db'
-import { sameTcGear } from './TeamOptimize/kqmBuildTc'
 
 /**
  * What a team's export takes of each member: the build it uses (as a TC build), or with

@@ -1,4 +1,5 @@
 import { kqmMemberConstellation } from '@genshin-optimizer/engine/optimizers/kqm'
+import { likelyMain } from '@genshin-optimizer/engine/optimizers/rotation'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
@@ -25,7 +26,6 @@ import {
   versionRotation,
   versionsOf,
 } from './kqmVersions'
-import { likelyMain } from './likelyMain'
 import { memberNamesOf } from './memberNames'
 import { ConstellationPill, SignaturePill } from './memberOptions'
 import { RotationFields } from './RotationFields'

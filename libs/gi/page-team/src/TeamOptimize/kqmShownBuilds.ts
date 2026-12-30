@@ -1,5 +1,6 @@
 import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import {
+  kqmBuildTc,
   kqmMemberConstellation,
   kqmTalentLevel,
 } from '@genshin-optimizer/engine/optimizers/kqm'
@@ -10,7 +11,6 @@ import type {
   BuildTc,
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
-import { kqmBuildTc } from './kqmBuildTc'
 import { shownOnTab } from './shownOnTab'
 import { kqmFinishedRun } from './useKqmRun'
 

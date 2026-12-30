@@ -41,6 +41,12 @@ export {
   runInvestmentInPool,
   setKqmBuildThreads,
 } from './kqmBuildPool'
+export {
+  kqmBuildTc,
+  kqmPieceIsFour,
+  kqmTcSlots,
+  sameTcGear,
+} from './kqmBuildTc'
 export type { KqmMeasuredEnergy } from './kqmEnergy'
 export { kqmAutomaticCalculator, kqmEnergyInput } from './kqmEnergy'
 export type { KqmQuickRun } from './kqmQuickRun'

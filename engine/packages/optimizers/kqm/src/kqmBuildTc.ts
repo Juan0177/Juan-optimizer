@@ -1,10 +1,4 @@
 import { toPercent } from '@genshin-optimizer/common/util'
-import type { KqmBuild } from '@genshin-optimizer/engine/optimizers/kqm'
-import {
-  kqmArtifactStats,
-  kqmBuildRarity,
-  kqmWeaponData,
-} from '@genshin-optimizer/engine/optimizers/kqm'
 import type {
   ArtifactSlotKey,
   CharacterKey,
@@ -14,6 +8,9 @@ import type {
 import { allSubstatKeys } from '@genshin-optimizer/gi/consts'
 import type { BuildTc } from '@genshin-optimizer/gi/db'
 import { initCharTC } from '@genshin-optimizer/gi/db'
+import { kqmArtifactStats, kqmBuildRarity } from './kqmArtifacts'
+import type { KqmBuild } from './kqmTypes'
+import { kqmWeaponData } from './kqmWeapons'
 
 /**
  * Whether a KQM build's piece is 4★, as the run counts its pieces: with four of a 4★ set all but the

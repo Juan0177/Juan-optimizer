@@ -1,7 +1,10 @@
 import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { kqmRunner, kqmSets } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { OpenerPlay } from '@genshin-optimizer/engine/optimizers/rotation'
-import { withScenarioBurstEvery } from '@genshin-optimizer/engine/optimizers/rotation'
+import {
+  likelyMain,
+  withScenarioBurstEvery,
+} from '@genshin-optimizer/engine/optimizers/rotation'
 import type { TeamOptWorkerReply } from '@genshin-optimizer/engine/optimizers/team'
 import { disposeTeamOptWorkerPool } from '@genshin-optimizer/engine/optimizers/team'
 import type { RotationTimingSettings } from '@genshin-optimizer/engine/sim'
@@ -20,7 +23,6 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { kqmResultDps } from './kqmDps'
-import { likelyMain } from './likelyMain'
 import type { FindBuilds, FoundBuilds } from './rotationSearchSource'
 import {
   kqmBuilds,

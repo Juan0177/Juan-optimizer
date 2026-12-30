@@ -1,4 +1,3 @@
-import { mainMember } from '@genshin-optimizer/engine/optimizers/rotation'
 import type { RotationMember } from '@genshin-optimizer/engine/sim'
 import {
   rotationTemplates,
@@ -7,6 +6,7 @@ import {
 } from '@genshin-optimizer/engine/sim'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
+import { mainMember } from './rotationEdits'
 
 const leadsTemplate = (characterKey: CharacterKey) =>
   rotationTemplates.some((t) => t.characterKey === characterKey)

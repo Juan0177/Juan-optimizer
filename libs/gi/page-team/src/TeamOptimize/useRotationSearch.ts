@@ -5,6 +5,7 @@ import type {
 import {
   allRotationEdits,
   fightStart,
+  likelyMain,
   mainMember,
   openerTiming,
 } from '@genshin-optimizer/engine/optimizers/rotation'
@@ -35,7 +36,6 @@ import {
   useState,
 } from 'react'
 import { searchSettingsKey } from './foundRotation'
-import { likelyMain } from './likelyMain'
 import {
   type SearchRun,
   type StaleReason,
