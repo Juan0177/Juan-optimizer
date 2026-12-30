@@ -1,0 +1,202 @@
+import { z } from 'zod'
+import { en } from 'zod/locales'
+import {
+  artifactsInput,
+  memberInput,
+  statsInput,
+  teamInput,
+  weaponInput,
+} from './inputs'
+import type { AgentToolDef } from './types'
+
+export type { MemberInput, TeamInput } from './inputs'
+export type { AgentAnswer, AgentProgress, AgentToolDef } from './types'
+export { AgentError } from './types'
+
+export { artifactsInput, memberInput, statsInput, teamInput, weaponInput }
+
+// (zod sets its English messages in a module bundlers leave out: every mistake was "Invalid input")
+z.config(en())
+
+const tool = <Name extends string, Input extends z.ZodObject>(
+  def: AgentToolDef<Name, Input>
+) => def
+
+const kinds = ['character', 'weapon', 'artifact set'] as const
+
+/** What an agent can do with Stellar Optimizer (each description fits a browser's 500 characters) */
+export const agentTools = {
+  simulate_team: tool({
+    name: 'simulate_team',
+    title: 'Simulate a team',
+    description:
+      "Use this when someone wants a Genshin Impact team's DPS, compares teams, weapons, artifact sets, constellations or rotations, or asks how much Energy Recharge a member needs. Plays the rotation hit by hit; returns DPS, each member's share, stats and ER needs. Only names are required: missing builds are filled with KQM-standard ones, a missing rotation with a known or generated one. To compare, call it once per variant, changing one thing.",
+    input: teamInput,
+    isHeavy: true,
+  }),
+  rank_builds: tool({
+    name: 'rank_builds',
+    title: 'Rank weapons and artifact sets',
+    description:
+      "Use this when someone asks for the best weapon, artifact set or main stats for a Genshin Impact character. Ranks them for one member of a team by the team's DPS, with KQM-standard artifacts and everyone's Energy needs met, and says where each weapon comes from. Give that member only a weapon or only a set to rank the other with it. Not for a player's own artifacts: use optimize_artifacts for those.",
+    input: teamInput.extend({
+      rankFor: z.string().describe('The member whose options are ranked'),
+      top: z
+        .int()
+        .min(1)
+        .max(30)
+        .optional()
+        .describe('How many of each. Default 10'),
+    }),
+    isHeavy: true,
+  }),
+  find_teams: tool({
+    name: 'find_teams',
+    title: 'Find known teams',
+    description:
+      'Use this when someone asks what teams a Genshin Impact character plays in, or for a rotation. Returns teams from community guides with their rotations and sources, ready for simulate_team. Teams it does not know can still be simulated.',
+    input: z.object({
+      character: z.string().describe('Name, e.g. "Hu Tao"'),
+      with: z
+        .array(z.string())
+        .max(3)
+        .optional()
+        .describe('Only teams that also have these characters'),
+    }),
+  }),
+  search_game_data: tool({
+    name: 'search_game_data',
+    title: 'Search characters, weapons and sets',
+    description:
+      'Use this to look up which Genshin Impact characters, weapons or artifact sets exist, e.g. "4★ polearms" or "sets that raise Burst DMG". Matches names and effect texts. For everything about one of them, use get_game_data.',
+    input: z.object({
+      query: z
+        .string()
+        .max(100)
+        .optional()
+        .describe('Words in the name or the effect, e.g. "burst dmg"'),
+      kind: z.enum(kinds).optional(),
+      element: z
+        .enum(['anemo', 'geo', 'electro', 'dendro', 'hydro', 'pyro', 'cryo'])
+        .optional()
+        .describe('Characters only'),
+      weaponType: z
+        .enum(['sword', 'claymore', 'polearm', 'bow', 'catalyst'])
+        .optional(),
+      rarity: z.int().min(1).max(5).optional(),
+    }),
+  }),
+  get_game_data: tool({
+    name: 'get_game_data',
+    title: 'Read about a character, weapon or set',
+    description:
+      "Use this when someone asks what a Genshin Impact character's talents, passives or constellations do, or a weapon's or artifact set's effect: exact texts, multipliers and stats from the game's data. Prefer it to memory: numbers change between versions.",
+    input: z.object({
+      name: z
+        .string()
+        .describe('e.g. "Furina", "Staff of Homa", "Golden Troupe"'),
+      kind: z
+        .enum(kinds)
+        .optional()
+        .describe('Only if the name could be several things'),
+      talentLevel: z
+        .int()
+        .min(1)
+        .max(15)
+        .optional()
+        .describe('For the multipliers. Default 10'),
+      refinement: z
+        .int()
+        .min(1)
+        .max(5)
+        .optional()
+        .describe('For a weapon. Default 1'),
+    }),
+  }),
+  load_inventory: tool({
+    name: 'load_inventory',
+    title: "Load the player's own characters and gear",
+    description:
+      'Use this before optimize_artifacts, or when someone wants results for their own account. Reads a UID (the characters on their in-game showcase, from enka.network), or a GOOD file from a scanner such as Inventory Kamera or Irminsul (all artifacts). Kept in memory for this session only. Ask for the UID or file if you have neither.',
+    input: z.object({
+      uid: z.string().optional().describe('The in-game UID, 9 or 10 digits'),
+      file: z
+        .string()
+        .optional()
+        .describe('Path to a GOOD .json file on this computer'),
+      good: z
+        .string()
+        .max(5_000_000)
+        .optional()
+        .describe('The text of a GOOD file, if there is no path'),
+    }),
+    changesData: true,
+    isOnline: true,
+  }),
+  list_inventory: tool({
+    name: 'list_inventory',
+    title: "List the player's characters and gear",
+    description:
+      "Use this to see which characters, weapons and artifacts are loaded: levels, constellations, talents and what each wears. Needs load_inventory first, except on the player's own Stellar Optimizer page.",
+    input: z.object({
+      character: z
+        .string()
+        .optional()
+        .describe('Only this one, with its artifacts'),
+    }),
+  }),
+  optimize_artifacts: tool({
+    name: 'optimize_artifacts',
+    title: "Find the best of the player's artifacts",
+    description:
+      "Use this when someone wants the best artifacts from their own inventory for a team. Finds who should wear what for the most team DPS with everyone's Energy needs met, and what changes. Needs load_inventory with a GOOD file (a UID only has the pieces on show). Members need only names: levels, talents and weapons come from the inventory.",
+    input: teamInput.extend({
+      keep: z
+        .array(z.string())
+        .max(4)
+        .optional()
+        .describe('Members who keep what they wear'),
+      chooseWeapons: z
+        .boolean()
+        .optional()
+        .describe(
+          "Also pick each member's weapon from the inventory. Default false"
+        ),
+      useOthersArtifacts: z
+        .boolean()
+        .optional()
+        .describe(
+          'Also take pieces worn by characters outside the team. Default false'
+        ),
+    }),
+    isHeavy: true,
+  }),
+  get_guide: tool({
+    name: 'get_guide',
+    title: 'Read how it works',
+    description:
+      'Use this before writing a rotation, or to explain a result. Topics: "rotation" (how rotations are written), "method" (what is simulated and assumed, and how sure it is), "stats" (names of stats in inputs).',
+    input: z.object({
+      topic: z.enum(['rotation', 'method', 'stats']),
+      characters: z
+        .array(z.string())
+        .max(4)
+        .optional()
+        .describe('For "rotation": also the attacks only these have'),
+    }),
+  }),
+} as const
+
+export type AgentToolName = keyof typeof agentTools
+export type AgentInput<Name extends AgentToolName> = z.infer<
+  (typeof agentTools)[Name]['input']
+>
+
+/** What an agent is told once, before any tool */
+export const agentInstructions = `Stellar Optimizer calculates Genshin Impact team damage on this device: it plays a written rotation hit by hit (cooldowns, Energy, reactions, buffs, enemy resistance) and searches builds.
+
+- A team's DPS needs only the characters' names. Give what the player told you (constellations, weapons, refinements, sets, stats) and leave the rest out: it is filled in and listed under "assumptions". Tell the player what was assumed.
+- "My team" with no builds given: answer with the standard builds first, say so, and offer the exact number from their UID or GOOD file. Never search their computer for files.
+- Compare by calling simulate_team once per variant with one thing changed. Start from the "team" of the last answer. Differences under about 2% are ties.
+- Use its numbers rather than remembered ones, and say they are for a standard single-target fight unless an enemy was given.
+- For a player's own gear: load_inventory, then optimize_artifacts or members with "equipped": true.`

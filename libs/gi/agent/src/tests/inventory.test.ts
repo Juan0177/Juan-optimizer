@@ -1,0 +1,183 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { madeUpGood } from './madeUpGood'
+import { testAgent } from './testAgent'
+
+const showcase = JSON.parse(
+  readFileSync(
+    resolve(
+      __dirname,
+      '../../../../../engine/packages/model/good/src/enka/fixtures/showcase.json'
+    ),
+    'utf8'
+  )
+)
+
+/** Answers every request of the test with this, and keeps what was asked for */
+function answering(body: unknown, status = 200) {
+  const asked: string[] = []
+  vi.stubGlobal('fetch', async (url: URL) => {
+    asked.push(String(url))
+    return new Response(JSON.stringify(body), { status })
+  })
+  return asked
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('a UID', () => {
+  it('brings the showcase, to play as it is', async () => {
+    const { agent } = testAgent()
+    const asked = answering(showcase)
+    const loaded = await agent.call('load_inventory', { uid: '100000001' })
+    expect(asked).toEqual(['https://stellaroptimizer.com/api/enka/100000001'])
+    const { characters } = loaded.data as { characters: string[] }
+    expect(characters).toHaveLength(4)
+    const [character = ''] = characters
+    const { data } = await agent.call('list_inventory', { character })
+    expect(data).toMatchObject({ character, artifactsWorn: 5 })
+    const { data: played } = await agent.call('simulate_team', {
+      members: [{ character, equipped: true }],
+      rotation: `${character} E Q N3`,
+    })
+    expect(played).toMatchObject({ assumptions: [] })
+    expect((played as { dps: number }).dps).toBeGreaterThan(1000)
+  })
+
+  it('says why there is nothing', async () => {
+    const { agent } = testAgent()
+    const load = (uid: string) => agent.call('load_inventory', { uid })
+    await expect(load('12')).rejects.toThrow('A UID has 9 or 10 digits.')
+    answering({ error: 'profile_unavailable' }, 403)
+    await expect(load('100000001')).rejects.toThrow('Show Character Details')
+    answering({ error: 'not_found' }, 404)
+    await expect(load('100000001')).rejects.toThrow('No player has this UID.')
+    answering('<html>', 502)
+    await expect(load('100000001')).rejects.toThrow('Try again in a minute')
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('fetch failed')
+    })
+    await expect(load('100000001')).rejects.toThrow('no connection')
+  })
+})
+
+describe('a GOOD file', () => {
+  it('is read from its text or its path', async () => {
+    const good = JSON.stringify(madeUpGood())
+    const { agent } = testAgent({
+      readFile: async (path) => {
+        if (path === 'mine.json') return good
+        throw new Error(`${path} is not there`)
+      },
+    })
+    const byText = await agent.call('load_inventory', { good })
+    const byPath = await agent.call('load_inventory', { file: 'mine.json' })
+    expect(byPath.data).toEqual(byText.data)
+    expect(byText.data).toMatchObject({
+      loaded: { characters: 4 },
+      hasAllArtifacts: true,
+    })
+    await expect(
+      agent.call('load_inventory', { file: 'other.json' })
+    ).rejects.toThrow('other.json is not there')
+  })
+
+  it('is refused when it is none', async () => {
+    const { agent } = testAgent()
+    const load = (input: object) => agent.call('load_inventory', input)
+    await expect(load({})).rejects.toThrow('Give one of uid, file or good')
+    await expect(load({ good: 'hello' })).rejects.toThrow('not a GOOD file')
+    await expect(load({ good: '{"a": 1}' })).rejects.toThrow(
+      'not in the GOOD format'
+    )
+    await expect(load({ file: 'mine.json' })).rejects.toThrow(
+      'Files cannot be read here'
+    )
+  })
+
+  it('is asked for by what needs it', async () => {
+    const { agent } = testAgent()
+    const members = [{ character: 'Raiden' }]
+    for (const [tool, input] of [
+      ['list_inventory', {}],
+      ['optimize_artifacts', { members }],
+      ['simulate_team', { members: [{ character: 'Raiden', equipped: true }] }],
+    ] as const)
+      await expect(agent.call(tool, input), tool).rejects.toThrow(
+        /load_inventory/
+      )
+  })
+})
+
+describe('the best of their artifacts', () => {
+  const rotation =
+    'Raiden E -> Xingqiu E Q N1 -> Bennett Q E -> Xiangling Q E -> Raiden Q N4C N4C'
+  const names = ['Raiden', 'Xingqiu', 'Bennett', 'Xiangling']
+
+  it('is found, and what it changes; the inventory stays as it was', async () => {
+    const { agent, host } = testAgent()
+    await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })
+    const wornBefore = host.database.chars.values.map(
+      (c) => c.equippedArtifacts
+    )
+    const { data } = await agent.call('optimize_artifacts', {
+      members: names.map((character) => ({ character })),
+      rotation,
+    })
+    const found = data as {
+      dpsBefore: number
+      dpsAfter: number
+      dps: number
+      changes: { character: string; artifacts: object[] }[]
+      members: { energyRecharge: { has?: number; needs?: number } }[]
+    }
+    expect(found.dpsAfter).toBeGreaterThan(found.dpsBefore)
+    expect(found.dps).toBe(found.dpsAfter)
+    expect(found.changes.length).toBeGreaterThan(0)
+    for (const { energyRecharge } of found.members)
+      expect(energyRecharge.has ?? 0).toBeGreaterThanOrEqual(
+        (energyRecharge.needs ?? 0) - 0.05
+      )
+    expect(host.database.chars.values.map((c) => c.equippedArtifacts)).toEqual(
+      wornBefore
+    )
+    // (nothing of a run is left in the player's data)
+    expect(host.database.teams.keys).toEqual([])
+
+    // the same gear played on its own is the same number
+    const { data: before } = await agent.call('simulate_team', {
+      members: names.map((character) => ({ character, equipped: true })),
+      rotation,
+    })
+    expect((before as { dps: number }).dps).toBe(found.dpsBefore)
+  })
+
+  it('keeps who is to be left alone', async () => {
+    const { agent } = testAgent()
+    await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })
+    const { data } = await agent.call('optimize_artifacts', {
+      members: names.map((character) => ({ character })),
+      rotation,
+      keep: ['Raiden', 'Bennett', 'Xingqiu'],
+    })
+    const { changes } = data as { changes: { character: string }[] }
+    expect(changes.map(({ character }) => character)).toEqual(['Xiangling'])
+  })
+
+  it('finds; it does not take builds', async () => {
+    const { agent } = testAgent()
+    await agent.call('load_inventory', { good: JSON.stringify(madeUpGood()) })
+    await expect(
+      agent.call('optimize_artifacts', {
+        members: [{ character: 'Raiden', artifacts: { sets: { Emblem: 4 } } }],
+      })
+    ).rejects.toThrow('use simulate_team')
+    await expect(
+      agent.call('optimize_artifacts', {
+        members: [{ character: 'Raiden', weapon: { name: 'Homa' } }],
+        rotation: 'Raiden E Q N4C',
+      })
+    ).rejects.toThrow('The player has no Staff of Homa')
+  })
+})
