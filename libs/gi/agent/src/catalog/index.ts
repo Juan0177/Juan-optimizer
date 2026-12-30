@@ -90,7 +90,7 @@ export const agentTools = {
     name: 'find_teams',
     title: 'Find known teams',
     description:
-      'Use this when someone asks what teams a Genshin Impact character plays in, or for a rotation. Returns teams from community guides with their rotations and sources, ready for simulate_team. Teams it does not know can still be simulated.',
+      'Use this when someone asks what teams a Genshin Impact character plays in, or for a rotation. Returns known teams (Raiden National, Mavuika Melt…) with their rotations, each from a community guide or our own search, ready for simulate_team. Teams it does not know can still be simulated.',
     input: z.object({
       character: z.string().describe('Name, e.g. "Hu Tao"'),
       with: z

@@ -71,5 +71,10 @@ export async function simulateTeam(
   report({ progress: 0.97, message: 'Playing the rotation' })
   const { data, text, link } = playedAnswer(done.team, call)
   const assumptions = assumptionsOf(input, asked, done, names, host)
-  return { data: { ...data, assumptions }, text: text(assumptions), link }
+  const { rotationSource } = done
+  return {
+    data: { ...data, ...(rotationSource && { rotationSource }), assumptions },
+    text: text(assumptions),
+    link,
+  }
 }

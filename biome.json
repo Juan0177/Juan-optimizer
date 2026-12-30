@@ -22,6 +22,7 @@
       "!**/*_gen.json",
       "!apps/frontend/seo-builds.json",
       "!apps/frontend/seo-teams.json",
+      "!libs/gi/agent/src/foundTeams.json",
       "!libs/gi/ui/src/changelog/changelog.json",
       "!libs/**/*/localization/assets/locales/**/*/*.json"
     ]

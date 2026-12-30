@@ -5,18 +5,18 @@ import {
   likelyRotations,
   rotationScorer,
 } from '@genshin-optimizer/engine/optimizers/rotation'
-import type { RotationTemplate } from '@genshin-optimizer/engine/sim'
-import { rotationTemplates } from '@genshin-optimizer/engine/sim'
 import { parseFrameData, parseTiming } from '@genshin-optimizer/engine/team'
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
+import type { KnownTeam } from './knownTeams'
+import { knownTeams } from './knownTeams'
 import type { AgentNames } from './names'
 import { standardBuilds } from './standardBuilds'
 import type { AskedTeam, RotationSource, WholeTeam } from './team'
 import { keysOf, rotationNames } from './team'
 
-/** The rotation of a guide for exactly these members */
+/** The known rotation for exactly these members: a guide's, where there is one */
 export const curatedRotation = (keys: readonly CharacterKey[]) =>
-  rotationTemplates.find(
+  knownTeams.find(
     ({ members }) =>
       members.length === keys.length && members.every((m) => keys.includes(m))
   )
@@ -24,7 +24,7 @@ export const curatedRotation = (keys: readonly CharacterKey[]) =>
 /** Where a known rotation is from: a guide, else our own search */
 export const knownRotationSource = ({
   source: { name, url },
-}: RotationTemplate): RotationSource & { name: string } => ({
+}: KnownTeam): RotationSource & { name: string } => ({
   kind: 'curated',
   // ("Community calcs (beta)": from before the character was out)
   name: name.replace(/ \(beta\)$/, ''),
@@ -43,8 +43,8 @@ const TRIED = 24
 const SHORT_COSTS = 0.002
 
 /**
- * A rotation for a team that came without one: a guide's, else the best of those a rotation search
- * would start from, played with quick builds
+ * A rotation for a team that came without one: the known one, else the best of those a rotation
+ * search would start from, played with quick builds
  */
 export async function withRotation(
   team: AskedTeam,
