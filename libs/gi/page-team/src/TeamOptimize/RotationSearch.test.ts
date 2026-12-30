@@ -24,6 +24,7 @@ import { likelyMain } from './likelyMain'
 import type { FindBuilds, FoundBuilds } from './rotationSearchSource'
 import {
   kqmBuilds,
+  kqmSearchSource,
   teamBuilds,
   teamRotationRun,
   teamSearchSource,
@@ -143,6 +144,39 @@ describe('the builds a tab finds for a rotation', () => {
     expect(run.measured).toBeDefined()
     expect(run.teamOpt.kqm!.energyCalculator).toEqual(run.measured!.calculator)
     expect(next.manualEr).toBe(false)
+  })
+
+  it('the KQM tab’s are not short by less than a roll of Energy Recharge', async () => {
+    const { next, run } = await found(
+      tabs.kqm('calculator')({ text }, { isCancelled })
+    )
+    if (run.tab !== 'kqm') throw new Error('another tab’s run')
+    const { saved, ...team } = makeTeam()
+    const shortWith = (reached: number, energySource: Source = 'calculator') =>
+      kqmSearchSource({
+        ...team,
+        gender: 'F',
+        saved,
+        teamOpt: {
+          ...run.teamOpt,
+          kqm: { ...run.teamOpt.kqm!, energySource },
+        },
+        result: {
+          ...run.result,
+          energyRecharge: {
+            ...run.result.energyRecharge,
+            Shenhe: { target: 247.7, minimum: 247.7, value: reached },
+          },
+        },
+      }).short
+    expect(next.short).toBeUndefined()
+    expect(shortWith(247.33)).toBeUndefined()
+    expect(shortWith(242.3)).toBeUndefined()
+    expect(shortWith(242)).toEqual({ Shenhe: { needs: 247.7, reached: 242 } })
+    expect(shortWith(206.9)).toEqual({
+      Shenhe: { needs: 247.7, reached: 206.9 },
+    })
+    expect(shortWith(206.9, 'manual')).toBeUndefined()
   })
 
   it('the KQM tab’s, quickly: about its own from those of another rotation, which its run goes on from', async () => {

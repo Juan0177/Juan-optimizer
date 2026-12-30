@@ -66,6 +66,7 @@ import type {
   TeamOpt,
   TeamOptEnergyCalculator,
 } from '@genshin-optimizer/gi/db'
+import { kqmRollValue } from '@genshin-optimizer/gi/solver'
 import { uiInput } from '@genshin-optimizer/gi/wr'
 import type { RefObject } from 'react'
 import { handSetCadences } from './draftEnergy'
@@ -253,6 +254,8 @@ const ROUNDED = 0.5
  * out again with those (%); only with builds from before, Energy Recharge typed in, is it more
  */
 const MOVED = 10
+/** KQM builds change by whole rolls: less than one of them short (%) is as good as enough */
+const KQM_ROLL = 100 * kqmRollValue('enerRech_')
 
 const erShortfalls = (short: ErShort) =>
   Object.fromEntries(
@@ -377,7 +380,7 @@ export function kqmSearchSource({
       shortOf(
         Object.entries(result.energyRecharge).flatMap(
           ([k, { minimum: needs, value: reached }]) =>
-            reached + 1e-6 < needs ? [[k, { needs, reached }] as const] : []
+            needs > reached + KQM_ROLL ? [[k, { needs, reached }] as const] : []
         )
       )),
     setup: kqmRotationSearchSetup(
