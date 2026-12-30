@@ -143,7 +143,6 @@
     "footer": "正式版サイト",
     "releasedLabel": "正式版サイト（stellaroptimizer.com）を開く",
     "releasedTip": "stellaroptimizer.com：未実装の内容を含まない、正式版サイトです。",
-    "tag": "ベータ",
     "tagTip": "ベータ版（{{label}}）を使用中です：未実装の内容が含まれます。"
   },
   "enka": {

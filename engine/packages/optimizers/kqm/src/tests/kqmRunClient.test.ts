@@ -294,10 +294,16 @@ describe('a KQM run in a worker of its own', () => {
   })
 
   it('fails with its worker once that has started', async () => {
+    const told: boolean[] = []
+    const unfollow = client.followKqmRuns(() =>
+      told.push(client.isKqmRunning())
+    )
     const run = client.runTeamKqm({
       ...args(),
       onStep: () => LocalWorker.made[0].fail(),
     })
     await expect(run).rejects.toThrow('Out of memory')
+    expect(told).toEqual([true, false])
+    unfollow()
   })
 })

@@ -650,16 +650,16 @@ export const kit = defineKit({
           },
           0
         )
-        // Accord: a single opponent hit heals 200%
-        const regen = low ? 'lowHpRegen' : 'regen'
+        // Accord: a single opponent hit heals 200%, the second half 0.5 s after the hit (game files)
         if (ctx.healthTracked)
-          ctx.hit(66, {
-            path: ['_heal', 'burst', accord ? `${regen}Single` : regen],
-            tag: 'other',
-            element: 'physical',
-            healTargets: ['HuTao'],
-            label: 'Spirit Soother (Heal)',
-          })
+          for (const delay of accord ? [66, 66 + 30] : [66])
+            ctx.hit(delay, {
+              path: ['_heal', 'burst', low ? 'lowHpRegen' : 'regen'],
+              tag: 'other',
+              element: 'physical',
+              healTargets: ['HuTao'],
+              label: 'Spirit Soother (Heal)',
+            })
         // C2: the burst applies Blood Blossom
         if (cons >= 2) ctx.at(66, (c2) => applyBB(c2, s))
         return {

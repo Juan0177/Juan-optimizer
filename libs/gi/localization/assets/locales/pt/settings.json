@@ -31,7 +31,7 @@
     "title": "Banco de dados",
     "button": {
       "download": "Baixar",
-      "copy": "Área de transferência",
+      "copy": "Copiar",
       "delete": "Excluir",
       "upload": "Enviar",
       "swap": "Mudar",
@@ -48,7 +48,7 @@
     "swapTip": "Usar este banco de dados: o que está em uso agora é mantido.",
     "failed": {
       "copy": "Não foi possível copiar o banco de dados. Tente Baixar.",
-      "download": "Não foi possível baixar o banco de dados. Tente Área de transferência.",
+      "download": "Não foi possível baixar o banco de dados. Tente Copiar.",
       "save": "Não foi possível salvar. Talvez seu navegador não tenha mais espaço para este site."
     }
   },

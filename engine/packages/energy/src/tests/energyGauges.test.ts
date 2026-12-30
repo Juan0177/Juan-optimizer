@@ -163,4 +163,32 @@ describe('energy gauges', () => {
     })
     expect(favonius[0]?.flat).toBeUndefined()
   })
+
+  it('takes the Energy of Shimenawa’s Reminiscence only from a gauge that has all 15', () => {
+    const drain = (frame: number): TeamEnergyEvent => ({
+      kind: 'setDrain',
+      frame,
+      amount: 15,
+      character: 'Bennett',
+      set: 'ShimenawasReminiscence',
+    })
+    const after = (sets: Record<string, number>) =>
+      energyGauges(
+        trace([drain(10), cast(100), particles(200, 4), drain(300)]),
+        settings(),
+        { sets: { Bennett: sets } },
+        { Bennett: 1 },
+        false
+      )
+    const worn = after({ ShimenawasReminiscence: 4 })
+    expect(worn.gauges.Bennett!.points.map((p) => p.energy)).toEqual([
+      60, 45, 0, 12, 12,
+    ])
+    expect(worn.shortfalls[0]).toMatchObject({ frame: 100, short: 15 })
+    const without = after({ ShimenawasReminiscence: 2 })
+    expect(without.gauges.Bennett!.points.map((p) => p.energy)).toEqual([
+      60, 0, 12,
+    ])
+    expect(without.shortfalls).toEqual([])
+  })
 })

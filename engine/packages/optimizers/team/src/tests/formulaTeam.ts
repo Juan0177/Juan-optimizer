@@ -49,9 +49,13 @@ function numbers(seed: number) {
   }
 }
 
-/** `spares`: weapons nobody holds, for the members to choose from */
+/** `spares`: weapons nobody holds, for the members to choose from (`ticked` false: left out) */
 export function formulaTeam(
-  spares: readonly { key: WeaponKey; refinement: RefinementKey }[] = []
+  spares: readonly {
+    key: WeaponKey
+    refinement: RefinementKey
+    ticked?: false
+  }[] = []
 ) {
   const next = numbers(3)
   const pick = <T>(list: readonly T[]) => list[Math.floor(next() * list.length)]
@@ -73,8 +77,9 @@ export function formulaTeam(
       lock: false,
     })
   }
-  for (const { key, refinement } of spares)
-    database.weapons.new({
+  const excludedWeapons: string[] = []
+  for (const { key, refinement, ticked } of spares) {
+    const id = database.weapons.new({
       key,
       level: 90,
       ascension: 6,
@@ -82,6 +87,8 @@ export function formulaTeam(
       location: '',
       lock: false,
     })
+    if (ticked === false) excludedWeapons.push(id)
+  }
   for (const setKey of sets)
     for (const slotKey of allArtifactSlotKeys)
       for (let i = 0; i < 3; i++) {
@@ -126,6 +133,7 @@ export function formulaTeam(
   const teamOpt = {
     ...initTeamOpt(),
     optimizeWeapons: !!spares.length,
+    excludedWeapons,
     attacks: {},
   }
   const played = teamOptRotationForRun(database, {

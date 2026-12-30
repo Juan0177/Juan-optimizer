@@ -39,6 +39,7 @@
     "goDb3": "Database 3",
     "goDb4": "Database 4",
     "notSaved": "Perubahan belum tersimpan: mencoba lagi",
+    "diskFull": "Ruang penyimpanan perangkatmu habis, jadi perubahan tidak tersimpan. Kosongkan sedikit ruang, lalu perubahan akan tersimpan.",
     "blocked": "Browser ini memblokir penyimpanan data untuk situs ini: semuanya hilang saat halaman ditutup. Agar tetap tersimpan, izinkan cookie untuk situs ini di setelan browser."
   },
   "autocomplete": {

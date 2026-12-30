@@ -31,6 +31,13 @@ export interface RotationScore {
   objective?: number
 }
 
+/** How long a rotation is as it is shown: the ones after the first, seconds to 0.1 */
+export const loopSeconds = ({
+  time,
+  pace,
+}: Pick<RotationScore, 'time' | 'pace'>) =>
+  Math.round((pace?.loop ?? time) * 10) / 10
+
 /**
  * A rotation one change away, and the sort of change: those of one sort are worth about alike, and
  * the more so one member's at one place, so a search learns from the ones it has played which to

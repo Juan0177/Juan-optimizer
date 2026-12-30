@@ -66,6 +66,9 @@ describe('the search settings column', () => {
       onScope: vi.fn(),
       budget: 120,
       budgets: [30, 120, 300] as const,
+      length: 25,
+      lengths: [20, 25, 30, 0] as const,
+      onLength: vi.fn(),
       onBudget: vi.fn(),
       kinds: allRotationEdits,
       kindList,
@@ -119,6 +122,24 @@ describe('the search settings column', () => {
       order: false,
       attacks: false,
     })
+  })
+  it('the longest rotation: not where only yours is changed, which keeps its own length', () => {
+    const lengths = () =>
+      within(
+        screen.getByRole('radiogroup', { name: 'Longest rotation' })
+      ).getAllByRole<HTMLButtonElement>('radio')
+    const props = pane({ canKeep: true })
+    expect(lengths()[1].getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(lengths()[0])
+    expect(props.onLength).toHaveBeenCalledWith(20)
+    cleanup()
+    pane({ canKeep: true, scope: 'yours' })
+    expect(lengths().map((own) => own.disabled)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ])
   })
   it('nothing may change: no search', () => {
     pane({
@@ -195,7 +216,7 @@ describe('the search settings column', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
     expect(props.onStop).toHaveBeenCalled()
     expect(isDisabled(screen.getByLabelText('Order'))).toBe(true)
-    for (const name of ['Abyss', 'Stygian', 'Empty', 'Full', 'Pro', '30 s'])
+    for (const name of ['Abyss', 'Stygian', 'Empty', 'Full', 'Pro', '2 min'])
       expect(isDisabled(screen.getByRole('radio', { name }))).toBe(true)
     expect(
       isDisabled(screen.getByRole('button', { name: /^Rotations counted/ }))

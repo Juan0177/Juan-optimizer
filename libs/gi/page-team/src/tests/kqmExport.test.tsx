@@ -33,6 +33,7 @@ const resultOf = (builds: Partial<Record<CharacterKey, KqmBuild>>) => ({
 /** A team with a rotation in both tabs, each with its enemy, and a KQM run saved for it */
 function team({
   run = true,
+  bennettSets = bennett.sets,
   rotations = {
     inventory: { Text: 'Bennett Q E -> Raiden Q' },
     kqm: { Text: 'Bennett E -> Raiden E Q 2N5' },
@@ -65,7 +66,7 @@ function team({
         teamOpt,
         result: resultOf({
           RaidenShogun: raiden('EngulfingLightning'),
-          Bennett: bennett,
+          Bennett: { ...bennett, sets: bennettSets },
         }),
       } as never,
     })
@@ -235,6 +236,14 @@ describe('gcsim config of a team', () => {
     expect(config()).toContain('add weapon="favoniussword"')
     expect(config()).toContain('lvl=95')
     expect(screen.getAllByRole('combobox')).toHaveLength(2)
+  })
+
+  it('picks up shards for whoever wears Archaic Petra in the builds chosen', () => {
+    openGcsim(team({ bennettSets: { ArchaicPetra: 4 } }), true)
+    expect(config()).toContain('.bennett.mods.archaic-4pc')
+    expect(config()).toContain('pick_up_crystallize("any");')
+    click('Team optimize')
+    expect(config()).not.toContain('crystallize')
   })
 
   it('goes to Team optimize from the KQM tab', () => {

@@ -283,9 +283,9 @@ const fights: Record<number, [StygianPhase[], StygianPhaseKey]> = {
   // Primo Geovishap (+200% RES while its Geovishap is up, −30% after a Shower into a shield)
   // biome-ignore format: a beta boss, one line so the released-only build drops it
   1015061: [[phase('regular', res(10, { electro: 30, geo: 50, physical: 30 })), phase('enhanced', res(210, { electro: 230, geo: 250, physical: 230 })), phase('weakened', res(-20, { electro: 0, geo: 20, physical: 0 }))], 'regular'],
-  // Immortal Construct (+50% RES behind its restoring shields)
+  // Immortal Construct (+40% RES behind its restoring shields)
   // biome-ignore format: a beta boss, one line so the released-only build drops it
-  1015062: [[phase('regular', res(10, { pyro: 50 })), phase('shielded', res(60, { pyro: 100 }))], 'regular'],
+  1015062: [[phase('regular', res(10, { pyro: 50 })), phase('shielded', res(50, { pyro: 90 }))], 'regular'],
 }
 
 /** Per boss: its HP at Fearless (Lv. 105) and Dire (Lv. 110), stygian.moe's */
@@ -322,7 +322,7 @@ const hps: Record<number, [number, number]> = {
   1014061: [12780284, 37738913], // Chimeric Shellspinner (alioth.wiki's live HP, 15% under the beta's)
   // Primo Geovishap, then the Immortal Construct (lunaris.moe's beta HP; no comment on their lines:
   // the released-only build drops them whole)
-  1015061: [15799184, 33146723],
+  1015061: [17340567, 36380548],
   1015062: [10026897, 38414391],
 }
 

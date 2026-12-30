@@ -4,6 +4,7 @@ import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { defaultEnergyCalculator } from '../calculatorSettings'
 import { calculateEnergyRecharge } from '../energyCalc'
 import { energyFromRotation, withRotationEnergy } from '../rotationEnergy'
+import { trackedEnergyFromRotation } from '../trackedEnergy'
 
 const run = (
   text: string,
@@ -470,6 +471,13 @@ describe('flat Energy from constellations and passives', () => {
         .members.HuTao!.sources.gear
     expect(gear({ ShimenawasReminiscence: 4 }) - gear({})).toBe(-15)
     expect(gear({ ShimenawasReminiscence: 2 })).toBe(gear({}))
+    const { trace } = trackedEnergyFromRotation(sim, members, 2, {}, true)
+    expect(
+      trace!.events.filter((event) => event.kind === 'setDrain')
+    ).toMatchObject([
+      { character: 'HuTao', amount: 15 },
+      { character: 'HuTao', amount: 15 },
+    ])
     // (no sets given, as Team optimize asks: no drain)
     expect(
       calculateEnergyRecharge(members, settings, {}, {}).members.HuTao!.sources

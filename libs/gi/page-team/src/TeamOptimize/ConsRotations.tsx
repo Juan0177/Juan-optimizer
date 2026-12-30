@@ -788,6 +788,7 @@ export function ConsRotations({
                       gridColumn: { xs: '1 / -1', sm: 'auto' },
                       width: '100%',
                       display: 'grid',
+                      gridTemplateColumns: 'minmax(0, 1fr)',
                       gap: 0.375,
                     }}
                   >
@@ -823,6 +824,7 @@ export function ConsRotations({
                         <Typography
                           noWrap
                           sx={{
+                            whiteSpace: { xs: 'normal', sm: 'nowrap' },
                             fontSize: 11.5,
                             color: needsHintTag
                               ? 'text.primary'

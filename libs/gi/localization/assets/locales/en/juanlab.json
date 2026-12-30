@@ -140,6 +140,51 @@
     },
     "entries": [
       {
+        "date": "2026-12-30",
+        "title": "Update to Stellar Optimizer 2.0.31",
+        "summary": "3★ weapons count in Team optimize by default, rotation searches keep to one lap (25 s by default, can be changed), Team optimize is faster, the 7.4 beta kits and bosses follow the game files, plus many fixes (Xiao, Arlecchino, Shimenawa, Archaic Petra in gcsim, saved data, slow connections).",
+        "sections": [
+          {
+            "kind": "new",
+            "items": [
+              "**3★ weapons**: in Team optimize those at level 70 or above count by default, like 4★ and 5★ ones (of 278 test teams 30 got better, up to +11.9%); only 1–2★ ones stay hidden.",
+              "**Longest rotation**: rotation searches stop at a longest length (25 s by default, or \"Any\"), so two rounds written as one no longer win by their weaker start.",
+              "**gcsim export**: Archaic Petra's wearers pick up Crystallize shards in the gcsim config too.",
+              "**7.4 beta (beta 3)**: the Enlightened kits (Zhongli, Keqing, Pingmo, Qingping, Hu Tao…) and the two new Stygian Onslaught bosses as in the game files."
+            ]
+          },
+          {
+            "kind": "improved",
+            "items": [
+              "**Team optimize**: the fast search bounds each set plan better and ranks weapons by itself, so \"Rank equipment\" does less than half the work, with the same or better results.",
+              "**Rotation search**: found rotations get what their first round lacks, and each rotation is listed once.",
+              "Beside a KQM run a rotation search takes fewer workers and less memory, and after a tab crash the next week's searches take less.",
+              "Workers start on slow connections and after the device slept too, and the code they share is downloaded once."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Xiao**: at C6 the three free Skills after a plunge last 72 frames, as in gcsim.",
+              "**Arlecchino**: Bloodfire and the Fragment of Harmonic Whimsy stacks come at the game's timings.",
+              "**Shimenawa**: the timed ER counts the 15 Energy the 4-piece set takes, and on KQM the set has an ER requirement of its own.",
+              "A rotation is read with the characters' names in any language.",
+              "**Saved data**: the site opens when the browser can't read one value, and says when the device is out of space.",
+              "A tab left open across an update keeps the scripts its searches need; a connection lost while the page loads no longer gives an error.",
+              "Constellation rotations fit on phones, a menu's search no longer opens the keyboard on phones, and a variants search stops when its team is deleted.",
+              "A screenshot scan goes on when its data did not load at first."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Our feedback and crash reports, the storage texts (GO/ZO databases) and the rest of our customizations stay: no analytics and no links to Stellar's beta site.",
+              "The new Italian texts (6) come from Stellar."
+            ]
+          }
+        ]
+      },
+      {
         "date": "2026-12-29",
         "title": "Update to Stellar Optimizer 2.0.14",
         "summary": "Rotation searches try every combo of the main DPS and several numbers of its turns side by side, Team optimize is faster and ranks gear changes better, KQM builds export as a team or a gcsim config, plus several fixes (Archaic Petra, Energy Recharge, saved data).",

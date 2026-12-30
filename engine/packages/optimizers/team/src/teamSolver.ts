@@ -1,17 +1,27 @@
 import { optimizerGpuSupported } from '@genshin-optimizer/gi/solver'
 import { mergeTerms } from '@genshin-optimizer/gi/wr'
+import type { FoundBuild } from './fastSearch'
 import { fastSearch } from './fastSearch'
 import { provenBest } from './proof'
 import type { SearchProblem, SeedBuild } from './searchProblem'
 import { answerOf } from './searchProblem'
 import { SWEPT_BUILDS, SWEPT_BUILDS_BG, SWEPT_BUILDS_CPU } from './searchSizes'
 import type { SolveMemo } from './solveMemo'
-import { remember, SOLVE_MEMO_SIZE, solveKey, solveMemo } from './solveMemo'
+import {
+  floorOf,
+  remember,
+  SOLVE_MEMO_SIZE,
+  solveKey,
+  solveMemo,
+} from './solveMemo'
 import { aboveSeed, narrowed, searchProblemOf } from './solvePrepare'
 import type { TeamOptSolveInput, TeamOptSolver } from './solveTypes'
 import { buildsOf } from './teamState'
 
 type Answer = Awaited<ReturnType<TeamOptSolver>>
+
+/** Of the work a proof may take: what one gets that nobody asked for, with a build to fall back on */
+const LITTLE_EFFORT = 0.1
 
 /** What the memo knows of a problem's best above `floor`: a build, none (`null`), or nothing */
 function knownAbove(entry: ReturnType<SolveMemo['get']>, floor: number) {
@@ -41,14 +51,14 @@ const merged = (problem: SearchProblem): SearchProblem => {
 
 /**
  * A run's searches of one member's builds: the best one, proven (`provenBest`). Where the proof gives
- * up: every build swept (`solveRaw`), or a careful fast search when there are too many. That alone
- * where a proof isn't asked for.
+ * up: every build swept (`solveRaw`), or a careful fast search when there are too many. That search
+ * alone where no proof is asked for, unless it had to leave builds untried.
  */
 export function createTeamSolver(solveRaw: TeamOptSolver): TeamOptSolver {
   /**
-   * The answer without a proof or a sweep: the careful fast search's best build, or the `seed` when
-   * it finds none better (`null`: none at or above `floor`). `undefined` when it has no damage to
-   * follow, or saw no build at all that meets the requirements: the sweep has the last word then.
+   * The answer instead of a sweep: the careful fast search's best build, or the `seed` when it finds
+   * none better (`null`: none at or above `floor`). `undefined` when it has no damage to follow, or
+   * saw no build at all that meets the requirements: the sweep has the last word then.
    */
   const careful = async (
     problem: SearchProblem,
@@ -67,8 +77,23 @@ export function createTeamSolver(solveRaw: TeamOptSolver): TeamOptSolver {
     // several builds: not in the memo (it keeps a problem's top 1)
     if ((input.topN ?? 1) > 1)
       return solveRaw(tooMany(input) ? await narrowed(input) : input)
+    const problem = searchProblemOf(input)
+    const floor = floorOf(input)
+    const above = (found: FoundBuild | undefined) =>
+      found?.feasible && found.value >= floor ? found : undefined
+    /** What a proof starts from */
+    let start: FoundBuild | undefined
+    if (input.unproven) {
+      // (before the memo: it seldom knows, and making its key takes a fifth of the search's time)
+      start = await fastSearch(problem, floor, true)
+      if (start && !start.cutShort) {
+        const best = above(start)
+        if (best) return answerOf(best)
+        if (start.impossible || Number.isFinite(floor)) return undefined
+      }
+    }
     // the same problem solved before (this run or an earlier one): its answer is known
-    const { key, floor } = solveKey(input)
+    const key = solveKey(input)
     const known = knownAbove(solveMemo.get(key), floor)
     if (known !== undefined) return known ?? undefined
     const keep = (best: Answer | null) => {
@@ -77,15 +102,20 @@ export function createTeamSolver(solveRaw: TeamOptSolver): TeamOptSolver {
       remember(solveMemo, key, best ? { best } : { below }, SOLVE_MEMO_SIZE)
       return best ?? undefined
     }
-    const problem = searchProblemOf(input)
-    if (input.unproven) {
-      const best = await careful(problem, floor, undefined)
-      if (best !== undefined) return best ?? undefined
-    }
-    const start = await fastSearch(problem, floor)
-    const proven = await provenBest(merged(problem), floor, start)
+    start ??= await fastSearch(problem, floor)
+    if (start?.impossible) return keep(null)
+    const seed = above(start)
+    // (the best one tried, or the one that set the floor)
+    const fallsBack =
+      input.unproven && start && (seed || Number.isFinite(floor))
+    const proven = await provenBest(
+      merged(problem),
+      floor,
+      start,
+      fallsBack ? LITTLE_EFFORT : 1
+    )
     if (proven) return keep(proven.best ? answerOf(proven.best) : null)
-    const seed = start?.feasible && start.value >= floor ? start : undefined
+    if (fallsBack) return seed && answerOf(seed)
     if (tooMany(input)) {
       const best = await careful(problem, floor, seed)
       if (best !== undefined) return keep(best)

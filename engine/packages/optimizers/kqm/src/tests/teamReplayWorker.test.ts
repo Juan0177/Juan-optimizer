@@ -181,13 +181,16 @@ describe('a team replay on the replay worker’s snapshot', () => {
 describe('a team replay’s worker', () => {
   class FakeWorker {
     static made: FakeWorker[] = []
+    static isUp = true
     onmessage?: (event: { data: unknown }) => void
+    onerror?: (event: { preventDefault: () => void }) => void
     terminate = vi.fn()
     setups: (string | undefined)[] = []
     constructor() {
       FakeWorker.made.push(this)
     }
     postMessage(data: KqmReplayRequest) {
+      if (!FakeWorker.isUp) return
       if (data.type === 'setup') {
         this.setups.push(data.team?.text)
         return
@@ -199,25 +202,23 @@ describe('a team replay’s worker', () => {
   }
   const [team] = teams
   const { database, teamId } = setup(team)
+  const optionsOf = (text: string) => ({
+    database,
+    teamId,
+    members: teamOptMembers(database, teamId),
+    gender: 'F' as const,
+    teamOpt: initTeamOpt(),
+    names: team.members.map((characterKey) => ({
+      characterKey,
+      name: characterKey,
+    })),
+    text,
+    opener: '',
+    timing: parseTiming(null),
+    frameData: parseFrameData(null),
+  })
   const replayOf = (text: string, keepWorker?: boolean) =>
-    backgroundTeamReplay(
-      {
-        database,
-        teamId,
-        members: teamOptMembers(database, teamId),
-        gender: 'F',
-        teamOpt: initTeamOpt(),
-        names: team.members.map((characterKey) => ({
-          characterKey,
-          name: characterKey,
-        })),
-        text,
-        opener: '',
-        timing: parseTiming(null),
-        frameData: parseFrameData(null),
-      },
-      keepWorker
-    )
+    backgroundTeamReplay(optionsOf(text), keepWorker)
   const input = { gear: {}, overrides: {} }
   const play = async (text: string, keepWorker?: boolean) => {
     const { replay, close } = replayOf(text, keepWorker)
@@ -232,6 +233,8 @@ describe('a team replay’s worker', () => {
     vi.useRealTimers()
     vi.unstubAllGlobals()
     FakeWorker.made = []
+    FakeWorker.isUp = true
+    vi.restoreAllMocks()
   })
   const useFakes = () => {
     vi.useFakeTimers()
@@ -257,6 +260,29 @@ describe('a team replay’s worker', () => {
     expect(ended()).toEqual([1, 1, 0])
     await vi.advanceTimersByTimeAsync(30_000)
     expect(ended()).toEqual([1, 1, 1])
+  })
+
+  it('plays on the page where its file does not load, as without workers', async () => {
+    useFakes()
+    FakeWorker.isUp = false
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const onPage = writtenTeamReplay(optionsOf(team.text))!(input)
+    const { replay, close } = replayOf(team.text, true)
+    const both = [replay!(input), replay!(input)]
+    // (a connection that is gone: each start of it fails)
+    for (let i = 0; i < 3; i++) {
+      FakeWorker.made.at(-1)!.onerror?.({ preventDefault() {} })
+      await vi.advanceTimersByTimeAsync(4000)
+    }
+    expect(FakeWorker.made).toHaveLength(3)
+    for (const played of await Promise.all(both))
+      expect(played?.rotationTime).toBe(onPage?.rotationTime)
+    expect((await replay!(input))?.rotationTime).toBe(onPage?.rotationTime)
+    expect(warned).toHaveBeenCalledOnce()
+    close()
+    FakeWorker.isUp = true
+    await play('B', true)
+    expect(FakeWorker.made).toHaveLength(4)
   })
 
   it('ends one that still plays: it would hold up the next', async () => {

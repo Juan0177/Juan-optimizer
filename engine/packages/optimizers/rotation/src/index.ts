@@ -44,7 +44,7 @@ export {
   isAutoAdaptableHint,
 } from './curatedConsHints'
 export type { RotationCandidate, RotationScore } from './rotationCandidate'
-export { samePlay } from './rotationCandidate'
+export { loopSeconds, samePlay } from './rotationCandidate'
 export type { ClimbThread } from './rotationClimbHost'
 export { climbThread, likelyRotations } from './rotationClimbHost'
 export type { RotationChange } from './rotationDiversity'
@@ -69,7 +69,7 @@ export {
 export type { FirstRotation } from './rotationFirstSearch'
 export { searchFirstRotation } from './rotationFirstSearch'
 export { holdsSkill } from './rotationKit'
-export { loopKey } from './rotationLoop'
+export { loopKey, wholeLoopKey } from './rotationLoop'
 export type { PlayedAtSwaps, RotationObjective } from './rotationPlayed'
 export { fromItsSetup, playedAtSwaps, playedInTime } from './rotationPlayed'
 export type { RotationProfile } from './rotationProfile'
@@ -104,5 +104,6 @@ export {
   rotationScorer,
 } from './rotationSearchScore'
 export { teamRotationSearchSetup } from './rotationSearchTeam'
+export { isSetUpApart, setupsFor } from './rotationSetup'
 export { withFewerBursts } from './rotationStarts'
 export { rotationWorth } from './rotationWorth'

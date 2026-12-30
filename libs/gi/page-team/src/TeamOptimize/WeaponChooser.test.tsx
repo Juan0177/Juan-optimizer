@@ -537,16 +537,16 @@ describe('WeaponGroup ER & Favonius energy UX', () => {
 })
 
 describe('isDefaultVisibleWeapon', () => {
-  it('shows and enables only 4★–5★ weapons at level 70 and above by default', () => {
+  it('shows and enables only 3★–5★ weapons at level 70 and above by default', () => {
     expect(isDefaultVisibleWeapon({ key: 'DullBlade', level: 70 })).toBe(false)
     expect(isDefaultVisibleWeapon({ key: 'SilverSword', level: 70 })).toBe(
       false
     )
-    expect(isDefaultVisibleWeapon({ key: 'HarbingerOfDawn', level: 70 })).toBe(
+    expect(isDefaultVisibleWeapon({ key: 'HarbingerOfDawn', level: 69 })).toBe(
       false
     )
-    expect(isDefaultVisibleWeapon({ key: 'HarbingerOfDawn', level: 90 })).toBe(
-      false
+    expect(isDefaultVisibleWeapon({ key: 'HarbingerOfDawn', level: 70 })).toBe(
+      true
     )
     expect(isDefaultVisibleWeapon({ key: 'FavoniusSword', level: 69 })).toBe(
       false
@@ -562,20 +562,29 @@ describe('isDefaultVisibleWeapon', () => {
     ).toBe(true)
   })
 
-  it('excludes 1–3★ and sub-Lv70 weapons by default unless explicitly included', () => {
+  it('excludes 1–2★ and sub-Lv70 weapons by default unless explicitly included', () => {
+    const dull = { id: 'w_dull', key: 'DullBlade' as WeaponKey, level: 70 }
     const hod = { id: 'w_hod', key: 'HarbingerOfDawn' as WeaponKey, level: 90 }
     const low4 = { id: 'w_low4', key: 'FavoniusSword' as WeaponKey, level: 60 }
     const high4 = { id: 'w_hi4', key: 'FavoniusSword' as WeaponKey, level: 70 }
     const empty = { excludedWeapons: [] as string[] }
-    expect(isWeaponGloballyExcluded(hod, empty)).toBe(true)
+    expect(isWeaponGloballyExcluded(dull, empty)).toBe(true)
+    expect(isWeaponGloballyExcluded(hod, empty)).toBe(false)
     expect(isWeaponGloballyExcluded(low4, empty)).toBe(true)
     expect(isWeaponGloballyExcluded(high4, empty)).toBe(false)
     expect(
-      isWeaponGloballyExcluded(hod, {
+      isWeaponGloballyExcluded(dull, {
         excludedWeapons: [],
-        includedWeapons: ['w_hod'],
+        includedWeapons: ['w_dull'],
       })
     ).toBe(false)
+    // (ticked by hand while 3★ were off by default, then unticked)
+    expect(
+      isWeaponGloballyExcluded(hod, {
+        excludedWeapons: ['w_hod'],
+        includedWeapons: ['w_hod'],
+      })
+    ).toBe(true)
     expect(
       isWeaponGloballyExcluded(high4, { excludedWeapons: ['w_hi4'] })
     ).toBe(true)
@@ -674,53 +683,53 @@ describe('Team optimize weapons dialog: search and quick picks', () => {
     await waitFor(() => expect(card('w_azure')).toBeTruthy())
   }
 
-  it('finds a hidden 3★ weapon by name, ticks it, and keeps the counts of the whole list', async () => {
+  it('finds a hidden weapon by name, ticks it, and keeps the counts of the whole list', async () => {
     await open()
-    expect(card('w_hod')).toBeNull()
-    expect(screen.getAllByText('2 of 2').length).toBeGreaterThan(0)
-    search('HARBINGER  dawn')
-    await waitFor(() => expect(card('w_hod')).toBeTruthy())
-    expect(card('w_azure')).toBeNull()
-    expect(ticked('w_hod')).toBe(false)
-    expect(screen.getAllByText('2 of 2').length).toBeGreaterThan(0)
-    fireEvent.click(within(card('w_hod')!).getByRole('checkbox'))
+    expect(card('w_cool')).toBeNull()
     expect(ticked('w_hod')).toBe(true)
     expect(screen.getAllByText('3 of 3').length).toBeGreaterThan(0)
+    search('STEEL  cool')
+    await waitFor(() => expect(card('w_cool')).toBeTruthy())
+    expect(card('w_azure')).toBeNull()
+    expect(ticked('w_cool')).toBe(false)
+    expect(screen.getAllByText('3 of 3').length).toBeGreaterThan(0)
+    fireEvent.click(within(card('w_cool')!).getByRole('checkbox'))
+    expect(ticked('w_cool')).toBe(true)
+    expect(screen.getAllByText('4 of 4').length).toBeGreaterThan(0)
     // (by the name in the player's language, accents and case ignored)
     search('FLUTE')
     await waitFor(() => expect(card('w_flute')).toBeTruthy())
-    expect(card('w_hod')).toBeNull()
+    expect(card('w_cool')).toBeNull()
     search('zzz')
     expect(await screen.findByText('No weapon matches “zzz”')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
     await waitFor(() => expect(card('w_azure')).toBeTruthy())
     // (ticked, it stays in the list; the other hidden ones are hidden again)
-    expect(ticked('w_hod')).toBe(true)
+    expect(ticked('w_cool')).toBe(true)
     expect(card('w_dull')).toBeNull()
   })
 
-  it('“All 3–5★” ticks the 3★ weapons at level 70 and up and lights up; “All 4–5★” is the old “All”', async () => {
+  it('“All 3–5★” is what counts by default; “All 4–5★” unticks the 3★ weapons', async () => {
     await open({ excludedWeapons: ['w_azure'], includedWeapons: ['w_dull'] })
     expect(pressed('All 4–5★')).toBe('false')
     expect(pressed('All 3–5★')).toBe('false')
     fireEvent.click(screen.getByRole('button', { name: 'All 3–5★' }))
-    await waitFor(() => expect(card('w_hod')).toBeTruthy())
+    await waitFor(() => expect(ticked('w_azure')).toBe(true))
     expect(ticked('w_hod')).toBe(true)
-    expect(ticked('w_azure')).toBe(true)
     expect(ticked('w_fav')).toBe(true)
     expect(card('w_cool')).toBeNull()
     expect(card('w_dull')).toBeNull()
     expect(pressed('All 3–5★')).toBe('true')
     expect(pressed('All 4–5★')).toBe('false')
     fireEvent.click(screen.getByRole('button', { name: 'All 4–5★' }))
-    await waitFor(() => expect(card('w_hod')).toBeNull())
+    await waitFor(() => expect(ticked('w_hod')).toBe(false))
     expect(ticked('w_azure')).toBe(true)
     expect(ticked('w_fav')).toBe(true)
     expect(pressed('All 4–5★')).toBe('true')
     expect(pressed('All 3–5★')).toBe('false')
     // (shown, the hidden ones stay unticked under “All 4–5★”)
     fireEvent.click(
-      screen.getByRole('button', { name: 'Show 1–3★ & under level 70 (4)' })
+      screen.getByRole('button', { name: 'Show 1–2★ & under level 70 (3)' })
     )
     await waitFor(() => expect(card('w_dull')).toBeTruthy())
     for (const id of ['w_flute', 'w_hod', 'w_cool', 'w_dull'])
@@ -801,7 +810,7 @@ describe('Team optimize weapons dialog: search and quick picks', () => {
     expect(tip.textContent).toContain('FavoniusSword')
   })
 
-  it('adds a weapon from a group: its picker is drawn once opened, and the new one (a 3★ here) shows ticked, in view and lit', async () => {
+  it('adds a weapon from a group: its picker is drawn once opened, and the new one (a 3★ at level 1 here) shows ticked, in view and lit', async () => {
     const scrolled: string[] = []
     Element.prototype.scrollIntoView = function (this: Element) {
       scrolled.push(this.getAttribute('data-weapon-id') ?? '')

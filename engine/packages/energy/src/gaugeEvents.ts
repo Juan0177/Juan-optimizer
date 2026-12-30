@@ -44,6 +44,8 @@ export interface GaugeEvent {
   cost?: number
   minimum?: number
   flat?: number
+  /** A set that takes Energy (`flat`): only from a gauge that has all of it */
+  whole?: true
   perEr?: number
   giver?: CharacterKey
   /** Particles: how many, their element (none: clear), whose Skill made them, caught by this member */
@@ -259,7 +261,7 @@ function gearEvents(
   { weapons, refinements, sets }: Loadout
 ) {
   const events = eventsOf(trace)
-  const { flat } = events
+  const { add, flat } = events
   const keys = trace.members
   const burstRefunds: { frame: number; character: CharacterKey }[] = []
   for (const [place, event] of trace.events.entries()) {
@@ -322,6 +324,20 @@ function gearEvents(
               frame,
               from
             )
+        break
+      }
+      case 'setDrain': {
+        const { character, set, amount } = event
+        if ((sets?.[character]?.[set] ?? 0) >= 4)
+          add(character, place, {
+            frame,
+            order: 2,
+            flat: -amount,
+            whole: true,
+            cause: frame,
+            source: character,
+            item: { kind: 'set', key: set },
+          })
         break
       }
       case 'nightsoul':
@@ -549,7 +565,7 @@ export function gaugeTotals(
 ): Map<CharacterKey, GaugeEvent[]> {
   const { stretches, favonius, favoniusIn } = traceGauges(trace, settings)
   const gear = gearEvents(trace, loadout).sorted()
-  // (a weapon that takes Energy: more events to split the gains at)
+  // (a weapon or set that takes Energy: more events to split the gains at)
   if ([...gear.values()].some((more) => more.some(takesEnergy)))
     return gaugeEvents(trace, settings, loadout)
   const holders = [...favoniusChances(trace, settings, favonius, loadout)]

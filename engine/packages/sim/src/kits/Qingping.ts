@@ -82,13 +82,12 @@ function endBoard(ctx: SimContext, s: QingpingState) {
   if (b.c2) ctx.state('Qingping', ['Qingping', 'c2Stacks'], '')
 }
 
-/** C2's stack, the Black Stone and Wake-Up Call go to the Capture that lands (game files) */
+/**
+ * The Black Stone and Wake-Up Call go to the Capture that lands; C2's stack comes a frame after its
+ * hit, for the next ones (game files)
+ */
 function capture(ctx: SimContext, s: QingpingState, b: Board) {
   ctx.at(CAPTURE_DELAY, (c) => {
-    if (s.board === b && c.constellation('Qingping') >= 2 && b.c2 < C2_MAX) {
-      b.c2++
-      c.state('Qingping', ['Qingping', 'c2Stacks'], `${b.c2}`)
-    }
     const black = b.black
     b.black = false
     const wakeUp = s.wakeUp
@@ -105,6 +104,12 @@ function capture(ctx: SimContext, s: QingpingState, b: Board) {
       durability: 25,
       icd: 'none',
       label: `Capture${black ? ' (Black Stone)' : ''}${wakeUp ? ' (Wake-Up Call)' : ''}`,
+    })
+    c.at(1, (c2) => {
+      if (s.board !== b || c2.constellation('Qingping') < 2 || b.c2 >= C2_MAX)
+        return
+      b.c2++
+      c2.state('Qingping', ['Qingping', 'c2Stacks'], `${b.c2}`)
     })
   })
 }

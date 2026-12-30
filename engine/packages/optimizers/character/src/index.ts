@@ -60,6 +60,7 @@ export {
   betterScore,
   cappedRolls,
   compareScores,
+  compiledValues,
   DEFICIT_TOL,
   distinctMains,
   graphReading,

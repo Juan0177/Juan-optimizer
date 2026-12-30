@@ -1,6 +1,6 @@
 import { rotationWords, wordsRotationText } from '@genshin-optimizer/engine/sim'
 import { describe, expect, it } from 'vitest'
-import { inOtherVisits, setupOf } from '../rotationLoop'
+import { inOtherVisits, loopKey, setupOf, wholeLoopKey } from '../rotationLoop'
 
 const members = (['Bennett', 'Xingqiu', 'HuTao'] as const).map(
   (characterKey) => ({ characterKey, name: characterKey })
@@ -54,6 +54,26 @@ describe('a rotation in other numbers of the main DPS’s visits', () => {
 
   it('is none without the main DPS', () => {
     expect(others('Bennett E Q -> Xingqiu E Q -> Bennett')).toEqual([])
+  })
+})
+
+describe('a rotation written from the middle of a visit', () => {
+  const parts = 'HuTao E -> Bennett E Q -> Xingqiu E Q -> HuTao 3[N2 CA] Q'
+  const whole = 'Bennett E Q -> Xingqiu E Q -> HuTao 3[N2 CA] Q E'
+
+  it('is the one with that visit in one piece', () => {
+    const key = wholeLoopKey(words(`${whole} -> Bennett`))
+    expect(key).toBe(loopKey(words(`${whole} -> Bennett`)))
+    expect(wholeLoopKey(words(`${parts} -> HuTao`))).toBe(key)
+    expect(loopKey(words(`${parts} -> HuTao`))).not.toBe(key)
+  })
+
+  it('…not one that doesn’t loop, or with that member’s visits apart', () => {
+    for (const other of [
+      parts,
+      'Bennett E Q -> HuTao E -> Xingqiu E Q -> HuTao 3[N2 CA] Q -> Bennett',
+    ])
+      expect(wholeLoopKey(words(other))).toBe(loopKey(words(other)))
   })
 })
 

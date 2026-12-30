@@ -399,6 +399,27 @@ describe('the queue of a family’s searches', () => {
     expect(second.options.token.cancelled).toBe(false)
   })
 
+  it('a team deleted on another page: its search ends with no run, and one waiting never starts', async () => {
+    const f = family()
+    start(
+      f,
+      [f.c1, f.c2, f.swapped].map((id) => ({ id, search }))
+    )
+    const first = await nextSearch(1)
+    f.database.teams.set(f.c1, (team) => {
+      team.name = 'Renamed'
+    })
+    expect(first.options.token.cancelled).toBe(false)
+    f.database.teams.remove(f.c1)
+    expect(first.options.token.cancelled).toBe(true)
+    f.database.teams.remove(f.c2)
+    first.end()
+    const second = await nextSearch(2)
+    expect(second.id).toBe(f.swapped)
+    expect(second.options.token.cancelled).toBe(false)
+    expect(startVersionRun).not.toHaveBeenCalled()
+  })
+
   it('one that waits already is done as asked last, once', async () => {
     const f = family()
     start(f, [{ id: f.c1, search }, { id: f.c2 }])

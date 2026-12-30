@@ -2,7 +2,7 @@ import type { TeamOptMember } from '@genshin-optimizer/engine/team'
 import type { ICachedArtifact, OptConfig } from '@genshin-optimizer/gi/db'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
 import { describe, expect, it } from 'vitest'
-import { teamOptPool } from '../teamState'
+import { memberPools, teamOptPool } from '../teamState'
 
 const art = (id: string, location = '') =>
   ({
@@ -44,6 +44,63 @@ describe("Team Optimize: the team's excluded artifacts", () => {
   })
   it('starts empty', () => {
     expect(initTeamOpt().excludedArts).toEqual([])
+  })
+})
+
+describe("Team Optimize: a run's pools", () => {
+  const bennett = { ...member, characterKey: 'Bennett' } as TeamOptMember
+  const fischl = {
+    characterKey: 'Fischl',
+    location: 'Fischl',
+  } as unknown as TeamOptMember
+  const pools = (own: string[] = []) =>
+    memberPools(
+      arts,
+      { Bennett: optConfig(own), Fischl: optConfig() },
+      initTeamOpt(),
+      new Set()
+    )
+
+  it('are what each member may use, without what others took', () => {
+    const { poolOf } = pools(['a'])
+    for (const taken of [[], ['b'], ['a', 'c'], []])
+      for (const [who, own] of [
+        [bennett, ['a']],
+        [fischl, []],
+      ] as const)
+        expect(poolOf(who, new Set(taken))).toEqual(
+          teamOptPool(
+            arts,
+            who,
+            optConfig([...own]),
+            initTeamOpt(),
+            new Set(),
+            new Set(taken)
+          )
+        )
+    expect(ids(poolOf(bennett))).toEqual(['b', 'c'])
+    expect(ids(poolOf(fischl))).toEqual(['a', 'b'])
+  })
+  it('stay whole when a list one gave is changed', () => {
+    const { poolOf } = pools()
+    poolOf(bennett).length = 0
+    expect(ids(poolOf(bennett))).toEqual(['a', 'b', 'c'])
+  })
+  it('tell whether a member may use a piece', () => {
+    const { mayUse } = pools(['a'])
+    expect(arts.filter((piece) => mayUse(bennett, piece))).toEqual([
+      arts[1],
+      arts[2],
+    ])
+    expect(arts.filter((piece) => mayUse(fischl, piece))).toEqual([
+      arts[0],
+      arts[1],
+    ])
+  })
+  it('are empty for a member without settings', () => {
+    const { mayUse, poolOf } = memberPools(arts, {}, initTeamOpt(), new Set())
+    expect(poolOf(bennett)).toEqual([])
+    expect(mayUse(bennett, arts[0])).toBe(false)
   })
 })
 

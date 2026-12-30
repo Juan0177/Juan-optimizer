@@ -155,9 +155,7 @@ export function createTeamAuction(
     if (isFirst) progress.next('setup', 0)
     else await pause('setup')
     const weapons = createTeamWeapons(setup, s, { database, teamOpt })
-    const whole = createWholeTeam(setup, s, teamOpt, weapons, () =>
-      tellPart(PLAY_PART)
-    )
+    const whole = createWholeTeam(setup, s, weapons, () => tellPart(PLAY_PART))
     if (!whole) return
     const {
       amountsOf,

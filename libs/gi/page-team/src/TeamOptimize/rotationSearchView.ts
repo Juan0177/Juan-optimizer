@@ -6,6 +6,12 @@ import type { ErShort, FoundRun, RotationPlayed } from './rotationSearchSource'
 
 /* What a rotation search shows of itself, while it runs and once it ended */
 
+/**
+ * The longest a rotation of a search may be (s), unless it is set: counted from the fight's start
+ * one written twice deals more, though it plays the same, as the start is then half as much of it
+ */
+export const LONGEST_ROTATION = 25
+
 /** A gain below this share is none */
 export const NO_GAIN = 1e-4
 
@@ -22,6 +28,8 @@ export interface FoundRotation extends RotationPlayed {
   run?: FoundRun
   /** Of yours: who has too little Energy Recharge for it, so its DPS counts Bursts that aren't ready */
   short?: ErShort
+  /** Longer than the search's may be: others needn't beat it */
+  isLong?: boolean
 }
 
 /** What a search is at */
@@ -69,13 +77,13 @@ export const gainOver = (
       1
 
 /**
- * The rotation of yours that others have to beat: none where its builds can't charge it, unless
- * only that one is changed (`tweaks`)
+ * The rotation of yours that others have to beat: none where its builds can't charge it or it is
+ * longer than they may be, unless only that one is changed (`tweaks`)
  */
 export const yoursToBeat = (
   yours: FoundRotation | undefined,
   tweaks: boolean
-) => (yours?.short && !tweaks ? undefined : yours)
+) => ((yours?.short || yours?.isLong) && !tweaks ? undefined : yours)
 
 /** Rotations listed of a search at most */
 export const MOST_LISTED = 25

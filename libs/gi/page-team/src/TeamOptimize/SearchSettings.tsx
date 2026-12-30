@@ -91,6 +91,44 @@ export const budgetText = (t: TFunction, s: number) =>
         n: s / 60,
       })
 
+/** How long a rotation a search finds may be (s; 0: any length) */
+export function LongestSetting({
+  length,
+  lengths,
+  onLength,
+  disabled,
+}: {
+  length: number
+  lengths: readonly number[]
+  onLength: (length: number) => void
+  disabled?: boolean
+}) {
+  const { t } = useTranslation('page_team')
+  const name = t('teamOpt.search.longest', 'Longest rotation')
+  return (
+    <Setting label={name}>
+      <Segmented
+        size="small"
+        value={length}
+        onChange={onLength}
+        aria-label={name}
+        fullWidth
+        options={lengths.map((s) => ({
+          value: s,
+          label: s ? budgetText(t, s) : t('teamOpt.search.longestAny', 'Any'),
+          tip: s
+            ? undefined
+            : t(
+                'teamOpt.search.longestAnyTip',
+                'However long: what it finds can then be two slightly different rounds of one rotation'
+              ),
+          disabled,
+        }))}
+      />
+    </Setting>
+  )
+}
+
 /** How long a search may take */
 export function TimeLimitSetting({
   label,

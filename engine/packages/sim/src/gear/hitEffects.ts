@@ -379,13 +379,14 @@ export function markerEffects(g: GearState, ctx: SimContext, hit: SimHit) {
   if (hit.path[0] === '_marker' && hit.path[1] === 'bondOfLife')
     noticeBond(g.gear, ctx, k)
   // Fragment of Harmonic Whimsy: +18% DMG per Bond of Life change (6 s, up to 3), as the core
-  // marks them (['_marker', 'bondOfLife', …])
+  // marks them (['_marker', 'bondOfLife', …]); a hit that changes the Bond itself lands before the
+  // stack it gives (hit by hit in an in-game combat log: Arlecchino's Charged and Normal Attacks)
   if (
     hit.path[0] === '_marker' &&
     hit.path[1] === 'bondOfLife' &&
     g.opens(k, 'FragmentOfHarmonicWhimsy')
   )
-    g.stack(k, ['FragmentOfHarmonicWhimsy', 'stacks'], t, 360, 3)
+    g.stack(k, ['FragmentOfHarmonicWhimsy', 'stacks'], t + 1, 360, 3)
   if (
     isHpChange(hit) &&
     hit.onField === k &&

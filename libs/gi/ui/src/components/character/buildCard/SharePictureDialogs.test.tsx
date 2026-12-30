@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { fileTime } from '@genshin-optimizer/common/util'
 import {
   cleanup,
   fireEvent,
@@ -97,7 +98,7 @@ const field = () => screen.getByLabelText<HTMLTextAreaElement>('Notes')
 const type = (value: string) => fireEvent.change(field(), { target: { value } })
 const download = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Download PNG' }))
-const today = new Date().toISOString().slice(0, 10)
+const today = fileTime().slice(0, 10)
 
 describe('the words of a share picture', { timeout: 30_000 }, () => {
   beforeEach(() => {

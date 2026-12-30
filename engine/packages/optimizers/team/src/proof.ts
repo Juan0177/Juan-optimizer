@@ -101,12 +101,14 @@ const mixedIn = (
  * first ones are over all builds, their set bonuses as two more slots, and each is taken nearer the
  * best builds the last one left. What they do not rule out is split where the ceiling is the
  * loosest, by set or by a slot's main stat, for ceilings over each part. The last few are tried.
- * `undefined` when that takes too much work, or the formulas are of a kind it does not know.
+ * `undefined` when that takes too much work (`effort`: the share of the usual limits), or the formulas
+ * are of a kind it does not know.
  */
 export async function provenBest(
   problem: SearchProblem,
   floor: number,
-  seed?: SeedBuild
+  seed?: SeedBuild,
+  effort = 1
 ): Promise<{ best?: SeedBuild } | undefined> {
   const given = proofRows(problem)
   if (!given) return undefined
@@ -114,11 +116,14 @@ export async function provenBest(
   const { allowed, plans, bonusRows, planOf } = given
   const { stats, width } = ceilingRows
   const pace = pacer()
-  const maxCeilings = Math.min(
-    MAX_CEILINGS,
-    FEWEST_CEILINGS +
-      bySlot.reduce((n, own) => n * own.length, 1) / BUILDS_PER_CEILING
-  )
+  const maxCeilings =
+    effort *
+    Math.min(
+      MAX_CEILINGS,
+      FEWEST_CEILINGS +
+        bySlot.reduce((n, own) => n * own.length, 1) / BUILDS_PER_CEILING
+    )
+  const maxSteps = effort * MAX_STEPS
   const { weights, weigh, bonusTop, planTop, heaviest, rowsLeft } =
     createWeights(given)
 
@@ -332,7 +337,7 @@ export async function provenBest(
         const { s, list } = lists[d]
         for (const i of list) {
           const own = weight + weights[i]
-          if (own + ahead[d + 1] < logBeat || steps > MAX_STEPS) return
+          if (own + ahead[d + 1] < logBeat || steps > maxSteps) return
           steps++
           build[s] = i
           if (d + 1 < SLOTS) go(d + 1, own)
@@ -341,7 +346,7 @@ export async function provenBest(
       }
       go(0, bonus)
     }
-    return steps <= MAX_STEPS
+    return steps <= maxSteps
   }
 
   /** A region in parts, split where its ceiling is the loosest (`undefined`: nothing to split) */

@@ -43,6 +43,7 @@ export type { KqmProblem, KqmProblemSpec, KqmScore } from './problem.js'
 export {
   betterScore,
   compareScores,
+  compiledValues,
   DEFICIT_TOL,
   kqmProblem,
   scoreAt,

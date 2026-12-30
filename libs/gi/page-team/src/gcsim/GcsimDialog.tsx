@@ -178,18 +178,31 @@ function GcsimContent({
   }, [single, database, gender, i18n, teamId])
   const written = kqm ? rotations.kqm : (rotations.team ?? rotations.kqm)
   const hasKqm = !!rotations.kqm || !!Object.keys(kqmBuilds).length
-  const actions = useMemo(
-    () =>
-      written?.text.trim()
-        ? rotationToGcsim({
-            text: written.text,
-            opener: written.opener,
-            members: written.names,
-            gender,
-          })
-        : undefined,
-    [written, gender]
+  const exported = chosen.flatMap(
+    ({ datum, characterKey, option, kqmBuild }) => {
+      const character = database.chars.get(characterKey)
+      const build =
+        kqmBuild && character
+          ? gcsimBuildFromTc(character, kqmBuild)
+          : gcsimBuildOf(database, { ...datum, ...option.datum })
+      return build ? [build] : []
+    }
   )
+  const petra = exported
+    .filter((b) => (b.sets.ArchaicPetra ?? 0) >= 4)
+    .map((b) => b.characterKey)
+  const actions = written?.text.trim()
+    ? rotationToGcsim({
+        text: written.text,
+        opener: written.opener,
+        members: written.names,
+        petra,
+        constellations: Object.fromEntries(
+          exported.map((b) => [b.characterKey, b.character.constellation])
+        ),
+        gender,
+      })
+    : undefined
   // (the enemy and how the fight starts: that tab's)
   const enemy = tabEnemy(database, teamId, kqm)
   const enemyStats = enemy?.enemyOverride
@@ -204,14 +217,7 @@ function GcsimContent({
     swapFrames,
   })
   const buildsText = gcsimTeamText(
-    chosen.flatMap(({ datum, characterKey, option, kqmBuild }) => {
-      const character = database.chars.get(characterKey)
-      const build =
-        kqmBuild && character
-          ? gcsimBuildFromTc(character, kqmBuild)
-          : gcsimBuildOf(database, { ...datum, ...option.datum })
-      return build ? [build] : []
-    }),
+    exported,
     withSettings ? { startHp, noEnergy, gender } : { gender }
   )
   const text = [

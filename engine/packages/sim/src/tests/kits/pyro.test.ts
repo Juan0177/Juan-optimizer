@@ -98,6 +98,16 @@ describe("Arlecchino's Charged Attack cancelled before it hits (a player request
       sim.hits.find((h) => h.label === 'N1')!.t
     )
   })
+
+  it('left to hit, its Bloodfire lands 50 frames of her clock after the pickup, behind that hit', () => {
+    const sim = run('Arlecchino E W6 CA W2', 2)
+    const ca = sim.actions.find((a) => a.text === 'CA')!
+    const at = (label: string) =>
+      sim.hits.filter((h) => h.label === label).map((h) => h.t - ca.start)
+    expect(at('Charged Attack')).toEqual([37])
+    // (12 to the pickup, 50 more, 5 of the hit's own pause)
+    expect(at('Balemoon Bloodfire (C2)')).toEqual([67])
+  })
 })
 
 describe('Bennett', () => {
@@ -485,13 +495,16 @@ describe('Hu Tao Enlightened (7.4 beta)', () => {
     expect(c6(['HuTao', 'Xingqiu'])).toEqual([])
   })
 
-  it('Accord: the burst heals 200% on a single opponent', () => {
-    const heal = (members: CharacterKey[]) =>
+  it('Accord: the burst heals 200% on a single opponent, half of it 0.5 s after its hit', () => {
+    const heals = (members: CharacterKey[]) =>
       run('HuTao Q W1', members)
-        .hits.find((h) => h.path[0] === '_heal')
-        ?.path.join('.')
-    expect(heal(['HuTao', 'Yelan'])).toBe('_heal.burst.regenSingle')
-    expect(heal(['HuTao', 'Xingqiu'])).toBe('_heal.burst.regen')
+        .hits.filter((h) => h.path[0] === '_heal')
+        .map((h) => [h.t, h.path.join('.')])
+    expect(heals(['HuTao', 'Yelan'])).toEqual([
+      [66, '_heal.burst.regen'],
+      [96, '_heal.burst.regen'],
+    ])
+    expect(heals(['HuTao', 'Xingqiu'])).toEqual([[66, '_heal.burst.regen']])
   })
 })
 

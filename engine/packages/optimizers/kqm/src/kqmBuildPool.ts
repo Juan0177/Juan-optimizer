@@ -4,6 +4,7 @@ import {
   deviceMemoryGb,
   errorFrom,
   steadyWorker,
+  WORKER_AGAIN_MS,
   workerFailure,
 } from '@genshin-optimizer/common/util'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
@@ -209,7 +210,8 @@ export function setKqmBuildThreads(threads: number | undefined) {
   () => dropBuilders()
 )
 
-function poolSize() {
+/** The builders of a run here (its worker has them from the page, which knows how much it holds) */
+export function kqmPoolSize() {
   return Math.min(
     kqmBuildThreadsMax(),
     kqmBuildThreads() ?? kqmBuildThreadsAuto()
@@ -265,7 +267,7 @@ export function prepareKqmBuilders() {
   clearTimeout(idleTimer)
   if (!workersUsable()) return
   try {
-    startBuilders(poolSize())
+    startBuilders(kqmPoolSize())
   } catch {
     buildersBroke()
   }
@@ -326,7 +328,7 @@ export function kqmProblemBuilder(
           resolve,
           reject,
         })
-        schedule(poolSize())
+        schedule(kqmPoolSize())
       })
     },
   }
@@ -443,7 +445,7 @@ export function pooledKqmReplay(
   setup: KqmReplaySetup,
   fallback: NonNullable<ReturnType<typeof writtenKqmReplay>>
 ) {
-  if (!workersUsable() || poolSize() < 2) return undefined
+  if (!workersUsable() || kqmPoolSize() < 2) return undefined
   const runId = nextId++
   const snapshot = databaseSnapshot(database, {
     teamId: setup.teamId,
@@ -470,7 +472,7 @@ export function pooledKqmReplay(
             resolve,
             reject,
           })
-          schedule(poolSize())
+          schedule(kqmPoolSize())
         })
       // (side by side: a run often waits for one play alone)
       const parts = kqmPlayParts(input, members)
@@ -505,7 +507,7 @@ function cancelRun(kind: 'play' | 'invest', runId: number) {
     slots.splice(slots.indexOf(slot), 1)
     job.reject(new TeamOptCancelled())
   }
-  if (queue.length) schedule(kind === 'play' ? poolSize() : investPoolSize())
+  if (queue.length) schedule(kind === 'play' ? kqmPoolSize() : investPoolSize())
 }
 
 function startBuilders(target: number) {
@@ -537,6 +539,9 @@ function startBuilders(target: number) {
 function buildersBroke(event?: ErrorEvent) {
   if (failed) return
   failed = true
+  // (its file did not come, as with a connection that was lost: later work asks for it again)
+  if (event && !event.message)
+    setTimeout(() => (failed = false), WORKER_AGAIN_MS)
   console.warn(
     'KQM builds without its workers:',
     errorFrom(workerFailure(event, 'A builder could not start'))

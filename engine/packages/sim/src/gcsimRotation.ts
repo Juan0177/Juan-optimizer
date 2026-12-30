@@ -26,6 +26,7 @@ import {
   waitsForCooldown,
 } from './gcsimScope'
 import { type GcsimExpr, type GcsimStmt, parseGcsimScript } from './gcsimScript'
+import { withoutShardPickups } from './gcsimShards'
 import { type Item, textOf, toSteps } from './gcsimSteps'
 import type { RotationMember } from './parse'
 
@@ -677,7 +678,7 @@ export function gcsimRotation(
     player.note(line, text)
   if (script.error)
     player.note(script.error.line, `${script.error.message} (read up to here)`)
-  const top = script.body
+  const top = withoutShardPickups(script.body)
   for (const s of top)
     if (s.kind === 'fn')
       player.fns.set(s.name, { params: s.params, body: s.body })

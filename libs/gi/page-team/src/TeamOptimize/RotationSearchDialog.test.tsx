@@ -24,6 +24,7 @@ type Search = ReturnType<typeof useRotationSearch>
 const hook = vi.hoisted(() => ({ search: {} as unknown, tabRuns: false }))
 vi.mock('./useRotationSearch', () => ({
   BUDGETS: [30, 120, 300, 900],
+  LENGTHS: [20, 25, 30, 0],
   useRotationSearch: () => hook.search,
 }))
 vi.mock('./useKqmRun', async (original) => ({
@@ -87,6 +88,7 @@ function open(
       timing: saved.timing,
       counted: false,
       budget: 120,
+      length: 25,
       kinds: allRotationEdits,
     },
     setMain: vi.fn(),
@@ -94,6 +96,7 @@ function open(
     setTiming: vi.fn(),
     setCounted: vi.fn(),
     setBudget: vi.fn(),
+    setLength: vi.fn(),
     setKinds: vi.fn(),
     start: vi.fn(),
     stop: vi.fn(),
@@ -363,6 +366,50 @@ describe('the rotation search dialog', () => {
       cleanup()
       open({ view: none, ended: 'cancelled' })
       expect(screen.getByText(/^Stopped before it found a rot/)).toBeTruthy()
+    })
+  })
+  describe('how long a rotation may be', () => {
+    const searched = {
+      main: 'Neuvillette' as const,
+      scope: 'any' as const,
+      longest: 25,
+      saved,
+    }
+    const long = { ...found(written, 200), time: 36.2, isLong: true }
+    long.play = { ...long.play, time: 36.2 }
+
+    it('is set beside its other settings', () => {
+      const { search } = open()
+      const lengths = screen.getByRole('radiogroup', {
+        name: 'Longest rotation',
+      })
+      expect(
+        within(lengths)
+          .getAllByRole('radio')
+          .map((r) => r.textContent)
+      ).toEqual(['20 s', '25 s', '30 s', 'Any'])
+      fireEvent.click(within(lengths).getByRole('radio', { name: 'Any' }))
+      expect(search.setLength).toHaveBeenCalledWith(0)
+    })
+    it('yours is longer: says so, and compares the others with the best of them', () => {
+      open({
+        searched,
+        view: { found: [best, second], yours: long, played: 10 },
+      })
+      expect(
+        screen.getByText(/takes 36\.2 s, longer than the 25 s/).textContent
+      ).toMatch(/aren’t compared/)
+      expect(uses()).toHaveLength(2)
+      expect(screen.queryByText(/· yours/)).toBeNull()
+    })
+    it('none that short', () => {
+      open({ searched, view: { found: [], yours: long, played: 10 } })
+      expect(
+        screen.getByText(/^It found no rotation of 25 s or less/)
+      ).toBeTruthy()
+      cleanup()
+      open({ searched, view: { found: [], yours, played: 10 } })
+      expect(screen.getByText('None of them beats yours.')).toBeTruthy()
     })
   })
   it('one that can’t be used says so, and yours stays', async () => {

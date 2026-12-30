@@ -1,5 +1,6 @@
 import type { SteadyWorker } from '@genshin-optimizer/common/util'
 import {
+  awakeTimeout,
   errorFrom,
   steadyWorker,
   WORKER_START_MS,
@@ -212,7 +213,7 @@ export function startTeamOptWorker(
     let comparisons: TeamOptGearComparison[] = []
     let ready = false
     let finished = false
-    const startup = setTimeout(
+    const endStartup = awakeTimeout(
       () =>
         finish(
           new TeamOptWorkerUnavailable('Team Optimize worker did not start')
@@ -233,7 +234,7 @@ export function startTeamOptWorker(
     finish = (error, keepWarm = false) => {
       if (finished) return
       finished = true
-      clearTimeout(startup)
+      endStartup()
       if (typeof document !== 'undefined')
         document.removeEventListener('visibilitychange', onVisChange)
       if (keepWarm) releaseWorker(worker)
@@ -257,7 +258,7 @@ export function startTeamOptWorker(
       switch (data.type) {
         case 'ready':
           ready = true
-          clearTimeout(startup)
+          endStartup()
           break
         case 'progress':
           onProgress(data.status)

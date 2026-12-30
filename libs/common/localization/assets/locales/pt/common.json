@@ -39,6 +39,7 @@
     "goDb3": "Banco de dados 3",
     "goDb4": "Banco de dados 4",
     "notSaved": "Mudanças ainda não salvas: tentando de novo",
+    "diskFull": "Seu dispositivo está sem espaço, por isso as mudanças não estão sendo salvas. Libere espaço e elas serão salvas.",
     "blocked": "Este navegador bloqueia os dados salvos deste site: tudo se perde ao fechar a página. Para mantê-los, permita os cookies deste site nas configurações do navegador."
   },
   "autocomplete": {

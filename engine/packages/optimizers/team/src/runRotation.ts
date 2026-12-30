@@ -33,6 +33,7 @@ import type {
   TeamOpt,
 } from '@genshin-optimizer/gi/db'
 import { teamOptResultGear } from './display'
+import { remember } from './solveMemo'
 import type { TeamOptBuilds, TeamOptResult } from './solveTypes'
 import { type TeamGearContext, teamOptRunGear } from './teamState'
 
@@ -40,6 +41,8 @@ const ROTATION_CALCULATION_CACHE_CHARS = 4_000_000
 /** Plays kept (a few MB each), and for each the last builds that gave it */
 const PLAYS_KEPT = 32
 const INPUTS_KEPT = 8
+/** Builds and weapons whose stats, and what they play, are kept */
+const VARIANTS_KEPT = 64
 
 export interface TeamOptRunRotation {
   names: RotationMember[]
@@ -176,8 +179,15 @@ export function teamOptRotationForRun(
     const fromStats = statsOf(
       warmStartGear(database, teamId, from ?? { builds: {}, weapons: {} })
     )
-    /** What is played for these weapons with `context`'s stats (else the starting builds') */
-    const variant = (
+    const statsMemo = new Map<string, ReturnType<typeof statsOf>>()
+    const statsIn = ({ builds, more, weaponIds }: TeamGearContext) => {
+      const id = JSON.stringify([builds, weaponIds, more])
+      const stats =
+        statsMemo.get(id) ?? statsOf({ builds, weapons: weaponIds }, more)
+      remember(statsMemo, id, stats, VARIANTS_KEPT)
+      return stats
+    }
+    const variantOf = (
       weapons: Partial<Record<CharacterKey, ICachedWeapon>>,
       context?: TeamGearContext
     ) => {
@@ -194,10 +204,7 @@ export function teamOptRotationForRun(
       const stats = !readsStats(next)
         ? undefined
         : context
-          ? statsOf(
-              { builds: context.builds, weapons: context.weaponIds },
-              context.more
-            )
+          ? statsIn(context)
           : fromStats
       const worn = wearers.map((key) => [
         next[key]?.weapon,
@@ -213,6 +220,22 @@ export function teamOptRotationForRun(
         weapons: JSON.stringify(stats?.weapons),
         key: JSON.stringify([worn, stats?.key, context?.samples]),
       }
+    }
+    const variants = new Map<string, ReturnType<typeof variantOf>>()
+    /** What is played for these weapons with `context`'s stats (else the starting builds') */
+    const variant: typeof variantOf = (weapons, context) => {
+      const id = JSON.stringify([
+        wearers.map((key) => [weapons[key]?.key, weapons[key]?.refinement]),
+        context && [
+          context.builds,
+          context.weaponIds,
+          context.more,
+          context.samples,
+        ],
+      ])
+      const own = variants.get(id) ?? variantOf(weapons, context)
+      remember(variants, id, own, VARIANTS_KEPT)
+      return own
     }
     interface Play {
       /** The key it was first played for: any other play is another key's */

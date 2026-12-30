@@ -1,4 +1,8 @@
-import { energyMethod, isFavonius } from '@genshin-optimizer/engine/energy'
+import {
+  energyMethod,
+  isFavonius,
+  ownEnergySets,
+} from '@genshin-optimizer/engine/energy'
 import { TeamOptCancelled } from '@genshin-optimizer/engine/optimizers/team'
 import { playsAs } from '@genshin-optimizer/engine/sim'
 import type { KqmPlayed } from '@genshin-optimizer/engine/team'
@@ -561,7 +565,7 @@ export function createKqmRunSearches(
   })
   /**
    * The problem of `ck` with `weapon` for each of `combos`: one for all the sets that play alike
-   * but for the little that some of them add, which is left out
+   * but for the little that some of them add, which is left out, and give it the same Energy
    */
   const problemsBySets = async (
     ck: CharacterKey,
@@ -571,7 +575,8 @@ export function createKqmRunSearches(
     roughly?: Roughly
   ) => {
     const current = state[ck]!
-    const idOf = (sets: KqmSets) => ownPlays.kindOf(ck, sets)
+    const idOf = (sets: KqmSets) =>
+      `${ownPlays.kindOf(ck, sets)}${calculator.value ? ownEnergySets(sets) : ''}`
     // (each kind's requirement is its first set's, the current sets' where they are of it)
     const alike = new Map<string, KqmSets>()
     const kinds = new Set(combos.map(idOf))

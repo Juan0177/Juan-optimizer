@@ -1,4 +1,5 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import charNames from './charNames.json'
 import type { RotationMember } from './parse'
 import { parseActions } from './parseActions'
 
@@ -61,11 +62,9 @@ const nameWords = (name: string) =>
     .map(norm)
     .filter(Boolean)
 
+type Spelling = { joined: string; words: string[]; byWord: boolean }
 // (kept: every word of every rotation is compared with every member's spellings)
-const spelled = new Map<
-  string,
-  { joined: string; words: string[]; byWord: boolean }[]
->()
+const spelled = new Map<string, Spelling[]>()
 
 /**
  * Every way a member is named: its key, displayed name and nicknames (Traveler: "traveler");
@@ -91,6 +90,27 @@ function spellings(m: RotationMember) {
   return found
 }
 
+const spelledElsewhere = new Map<CharacterKey, Spelling[]>()
+/**
+ * A member's names in every language (`tools/scripts/char-names.mjs`): a rotation stays as it was
+ * written when the page's language changes, or another player opens it. Asked for only where the
+ * page's own (`spellings`) name nobody.
+ */
+function spellingsElsewhere({ characterKey }: RotationMember) {
+  let found = spelledElsewhere.get(characterKey)
+  if (!found) {
+    const isTraveler = characterKey.startsWith('Traveler')
+    const names = (charNames as Record<string, string[]>)[
+      isTraveler ? 'Traveler' : characterKey
+    ]
+    found = [...(isTraveler ? [] : [characterKey]), ...(names ?? [])].map(
+      (name) => ({ joined: norm(name), words: nameWords(name), byWord: true })
+    )
+    spelledElsewhere.set(characterKey, found)
+  }
+  return found
+}
+
 // (per team: the words names start with, and those of names of several words)
 const indexes = new WeakMap<
   readonly RotationMember[],
@@ -99,7 +119,10 @@ const indexes = new WeakMap<
 function memberIndex(members: readonly RotationMember[]) {
   let index = indexes.get(members)
   if (!index) {
-    const all = members.flatMap(spellings)
+    const all = members.flatMap((m) => [
+      ...spellings(m),
+      ...spellingsElsewhere(m),
+    ])
     index = {
       firsts: new Set(all.flatMap((sp) => [sp.joined, ...sp.words])),
       manyFirst: new Set(
@@ -117,6 +140,18 @@ function onlyMember(found: readonly RotationMember[]) {
   return keys.size === 1 ? found[0].characterKey : undefined
 }
 
+/** The one member with a spelling that fits: as the page names them, else in any language */
+function memberFitting(
+  members: readonly RotationMember[],
+  fits: (spelling: Spelling) => boolean
+) {
+  for (const spellingsOf of [spellings, spellingsElsewhere]) {
+    const found = members.filter((m) => spellingsOf(m).some(fits))
+    if (found.length) return onlyMember(found)
+  }
+  return undefined
+}
+
 /**
  * The member a word (or a few words) names exactly: its key, displayed name or a nickname, or one
  * word of a name of several ("Tao", "Lumine" of "Lumine (Pyro)"). A name of several words matches
@@ -128,17 +163,13 @@ function exactMember(
 ): CharacterKey | undefined {
   const words = word.split(/\s+/).map(norm)
   if (words.some((w) => !w)) return undefined
-  return onlyMember(
-    members.filter((m) =>
-      spellings(m).some((sp) =>
-        words.length === 1
-          ? sp.joined === words[0] ||
-            (sp.words.length === 1 && sp.words[0] === words[0]) ||
-            (sp.byWord && words[0].length >= 3 && sp.words.includes(words[0]))
-          : sp.words.length === words.length &&
-            sp.words.every((w, i) => w === words[i])
-      )
-    )
+  return memberFitting(members, (sp) =>
+    words.length === 1
+      ? sp.joined === words[0] ||
+        (sp.words.length === 1 && sp.words[0] === words[0]) ||
+        (sp.byWord && words[0].length >= 3 && sp.words.includes(words[0]))
+      : sp.words.length === words.length &&
+        sp.words.every((w, i) => w === words[i])
   )
 }
 /**
@@ -184,20 +215,13 @@ export function matchMember(
   if (words.some((w) => !w)) return undefined
   const last = words[words.length - 1]
   if (words.length === 1 && last.length < 3) return undefined
-  return onlyMember(
-    members.filter((m) =>
-      spellings(m).some((sp) =>
-        words.length === 1
-          ? sp.joined.startsWith(last) ||
-            sp.words.some((w) => w.startsWith(last))
-          : sp.words.length >= words.length &&
-            words.every((w, i) =>
-              i < words.length - 1
-                ? sp.words[i] === w
-                : sp.words[i].startsWith(w)
-            )
-      )
-    )
+  return memberFitting(members, (sp) =>
+    words.length === 1
+      ? sp.joined.startsWith(last) || sp.words.some((w) => w.startsWith(last))
+      : sp.words.length >= words.length &&
+        words.every((w, i) =>
+          i < words.length - 1 ? sp.words[i] === w : sp.words[i].startsWith(w)
+        )
   )
 }
 

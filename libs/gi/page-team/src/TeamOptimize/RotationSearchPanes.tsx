@@ -33,6 +33,7 @@ import { laneColor } from './RotationTimeline'
 import { PlayerSkillChoice, RotationsDropdown } from './RotationTiming'
 import {
   budgetText,
+  LongestSetting,
   MainDpsSetting,
   Setting,
   TimeLimitSetting,
@@ -75,7 +76,7 @@ function GameModeName({ teamId }: { teamId: string }) {
 /**
  * A search's settings, its own column beside what it finds: the main DPS, the fight's game mode and
  * starting Energy, the rotations counted and how well they are played (the tab's own: changed here,
- * they change there), how long it may take, whether it keeps to a rotation of yours and what it may
+ * they change there), how long a rotation may be, how long it may take, whether it keeps to a rotation of yours and what it may
  * change of it, and its one button (Search, Stop, Search again). On a phone they fold under one row
  * with that button, folded while a search runs.
  */
@@ -94,6 +95,9 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   budget,
   budgets,
   onBudget,
+  length,
+  lengths,
+  onLength,
   kinds,
   kindList,
   onKinds,
@@ -122,6 +126,10 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
   budget: number
   budgets: readonly number[]
   onBudget: (budget: number) => void
+  /** The longest a rotation may be (s; 0: any length) */
+  length: number
+  lengths: readonly number[]
+  onLength: (length: number) => void
   kinds: RotationEditKinds
   kindList: { key: keyof RotationEditKinds; label: string; tip: string }[]
   onKinds: (kinds: RotationEditKinds) => void
@@ -202,6 +210,12 @@ export const SearchSettingsPane = memo(function SearchSettingsPane({
           disabled={locked}
         />
       </Setting>
+      <LongestSetting
+        length={length}
+        lengths={lengths}
+        onLength={onLength}
+        disabled={locked || scope === 'yours'}
+      />
       <TimeLimitSetting
         budget={budget}
         budgets={budgets}

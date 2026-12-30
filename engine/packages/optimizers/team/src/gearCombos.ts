@@ -313,12 +313,23 @@ export async function findCombos({
       )
     })
   }
+  /** The most promising combination open: of equals, the first */
+  const mostPromising = (): [key: string, own: Candidate] | undefined => {
+    let first = ''
+    let best: Candidate | undefined
+    for (const [key, candidate] of open)
+      if (!best || candidate.worth > best.worth) {
+        first = key
+        best = candidate
+      }
+    return best && [first, best]
+  }
   /** Those that had to be played when no plays were left */
   const left: string[] = []
-  while (tried < limits.tried && open.size) {
-    const [key, { changes, worth, expected, isGuess }] = [...open].reduce(
-      (a, b) => (b[1].worth > a[1].worth ? b : a)
-    )
+  while (tried < limits.tried) {
+    const next = mostPromising()
+    if (!next) break
+    const [key, { changes, worth, expected, isGuess }] = next
     if (worth + BEYOND < least()) break
     open.delete(key)
     if (!isOpen(changes) || isHopeless(changes)) continue

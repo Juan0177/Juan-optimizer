@@ -1,5 +1,6 @@
 import type { PostedError, SteadyWorker } from '@genshin-optimizer/common/util'
 import {
+  awakeTimeout,
   errorFrom,
   steadyWorker,
   WORKER_START_MS,
@@ -15,8 +16,8 @@ import type { ArtCharDatabase, TeamOpt } from '@genshin-optimizer/gi/db'
 import { compareTeamKqm, optimizeTeamKqm } from './kqm'
 import {
   type KqmReplaySetup,
-  kqmBuildThreads,
   kqmBuildWorkers,
+  kqmPoolSize,
 } from './kqmBuildPool'
 import { type KqmMeasuredEnergy, withMeasuredEnergy } from './kqmEnergy'
 import type { KqmQuickRun } from './kqmQuickRun'
@@ -106,7 +107,7 @@ class RunWorker {
   private nextId = 0
   private look?: ReturnType<typeof setInterval>
   private idle?: ReturnType<typeof setTimeout>
-  private readonly late: ReturnType<typeof setTimeout>
+  private readonly endLate: () => void
   private ready = false
 
   constructor() {
@@ -122,7 +123,7 @@ class RunWorker {
     } catch {
       throw new WorkerUnavailable('Workers are missing')
     }
-    this.late = setTimeout(
+    this.endLate = awakeTimeout(
       () => this.end(new WorkerUnavailable('The KQM worker did not start')),
       WORKER_START_MS
     )
@@ -184,7 +185,7 @@ class RunWorker {
   private answer(reply: KqmWorkerReply) {
     if (reply.type === 'ready') {
       this.ready = true
-      clearTimeout(this.late)
+      this.endLate()
       return
     }
     if (reply.type === 'unavailable')
@@ -218,7 +219,7 @@ class RunWorker {
     workers.delete(this)
     clearInterval(this.look)
     clearTimeout(this.idle)
-    clearTimeout(this.late)
+    this.endLate()
     this.worker.terminate()
     for (const { reject } of this.asked.values()) reject(reason)
     this.asked.clear()
@@ -253,7 +254,7 @@ const requestOf = (
       ...(rotation && { rotation: setup as KqmReplaySetup }),
     },
     snapshot,
-    buildThreads: kqmBuildThreads(),
+    buildThreads: kqmPoolSize(),
   }
 }
 
@@ -371,19 +372,46 @@ async function inWorker<T>(
   }
 }
 
+let going = 0
+const followers = new Set<() => void>()
+/** Whether the page has a team's KQM run going (not those of the rotations a search tries) */
+export const isKqmRunning = () => going > 0
+/** Calls `listener` as one starts or ends; the returned function stops it */
+export function followKqmRuns(listener: () => void) {
+  followers.add(listener)
+  return () => {
+    followers.delete(listener)
+  }
+}
+function countRuns(change: number) {
+  going += change
+  for (const listener of followers) listener()
+}
+
 /** `optimizeTeamKqm` in a worker of its own: the page stays free, and doesn't hold the run up */
-export function runTeamKqm({
+export async function runTeamKqm(
+  args: TeamKqmArgs
+): Promise<KqmResult | undefined> {
+  countRuns(1)
+  try {
+    return await teamKqmInWorker(args)
+  } finally {
+    countRuns(-1)
+  }
+}
+
+type TeamKqmArgs = Job &
+  Written &
+  Pick<KqmRunArgs, 'database' | 'isCancelled' | 'onStep' | 'onEarly'>
+
+function teamKqmInWorker({
   rotation,
   database,
   isCancelled,
   onStep,
   onEarly,
   ...job
-}: Job &
-  Written &
-  Pick<KqmRunArgs, 'database' | 'isCancelled' | 'onStep' | 'onEarly'>): Promise<
-  KqmResult | undefined
-> {
+}: TeamKqmArgs): Promise<KqmResult | undefined> {
   return inWorker(
     () => {
       endIdleWorkers()

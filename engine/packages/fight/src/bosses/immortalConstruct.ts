@@ -30,15 +30,17 @@ export const IMMORTAL_CONSTRUCT = {
   spent: 2.5,
   radianceUntil: 4.6,
   entry: 6,
-  /** It spends 9% of its Max HP for 9 layers of 4% each; Radiance: 2 layers fewer */
+  /** It spends 9% of its Max HP for 9 layers of 4.5% each; Radiance: 2 layers fewer */
   cost: 0.09,
   layers: 9,
-  layerHp: 0.04,
+  layerHp: 0.045,
+  /** With 9% or less left it spends nothing: a layer for each 1% it has left */
+  layerPerHp: 0.01,
   radianceLayers: 2,
   /** A layer gone (Radiance's too): 1% of its Max HP */
   layerCost: 0.01,
-  /** The state lasts 35 s, or until 1 layer is left; then its finisher (its length an estimate) */
-  window: 35,
+  /** The state lasts 50 s, or until 1 layer is left; then its finisher (its length an estimate) */
+  window: 50,
   finisher: 4,
   finisherHeal: 0.15,
   /** Each of its attacks that deals DMG heals 3%, a third of it under Radiance */
@@ -51,8 +53,8 @@ export const IMMORTAL_CONSTRUCT = {
 /**
  * Immortal Construct: Petrified Delusion (`IMMORTAL_CONSTRUCT`): twice in the fight it spends 9% of
  * its Max HP for 9 restoring shields (2 fewer under Radiance: Stellar Glimmer) that take the damage
- * at +50% RES, each one broken costing it 1%. In that state its attacks that deal DMG heal it, never
- * past its HP before; with 1 layer left, or after 35 s, its finisher heals 15% and ends the state,
+ * at +40% RES, each one broken costing it 1%. In that state its attacks that deal DMG heal it, never
+ * past its HP before; with 1 layer left, or after 50 s, its finisher heals 15% and ends the state,
  * unless the last layer breaks first.
  */
 export function immortalConstruct(
@@ -108,7 +110,7 @@ export function immortalConstruct(
     const radiance = radianceIn(start + C.spent, start + C.radianceUntil)
     let layers: number = canPay
       ? C.layers
-      : Math.max(1, Math.floor(before / layerHp))
+      : Math.max(1, Math.floor(before / (C.layerPerHp * hp) + 1e-9))
     const cut = radiance ? Math.min(C.radianceLayers, layers - 1) : 0
     if (cut) underRadiance++
     layers -= cut

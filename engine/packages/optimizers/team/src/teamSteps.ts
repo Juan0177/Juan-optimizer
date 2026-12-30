@@ -27,7 +27,7 @@ import type {
 import { TeamOptCancelled } from './solveTypes'
 import type { TeamSetup } from './teamSetup'
 import type { TeamState } from './teamState'
-import { beatOf, bySlot, copyState, MIN_GAIN, teamOptPool } from './teamState'
+import { beatOf, bySlot, copyState, MIN_GAIN } from './teamState'
 
 /** The search steps of a run on its setup: ranges and minimums, estimates, assignment, re-optimizing, repair and exchanges */
 export function createTeamSteps(
@@ -51,7 +51,6 @@ export function createTeamSteps(
   }
 ) {
   const {
-    allArts,
     artsIn,
     bonusStats,
     ownBonusStats,
@@ -61,14 +60,15 @@ export function createTeamSteps(
     fixedArtsIn,
     keepsSetRules,
     mainStatAssumptionLevel,
+    mayUse,
     members,
     minimumsWith,
     optConfigs,
     order,
+    poolOf,
     problemIn,
     solve,
     requirementsFor,
-    teamLocations,
     weaponsIn,
   } = setup
 
@@ -212,20 +212,8 @@ export function createTeamSteps(
           if (!id || build[slotKey] !== id) continue
           const swap =
             previous[slotKey] && database.arts.get(previous[slotKey]!)
-          const otherConfig = optConfigs[other.characterKey]
           otherBuild[slotKey] =
-            swap &&
-            otherConfig &&
-            teamOptPool(
-              [swap],
-              other,
-              otherConfig,
-              teamOpt,
-              teamLocations,
-              new Set()
-            ).length
-              ? swap.id
-              : undefined
+            swap && mayUse(other, swap) ? swap.id : undefined
         }
       }
     }
@@ -292,14 +280,7 @@ export function createTeamSteps(
       const input = {
         characterKey,
         ...effort,
-        arts: teamOptPool(
-          allArts,
-          member,
-          optConfig,
-          teamOpt,
-          teamLocations,
-          taken
-        ),
+        arts: poolOf(member, taken),
         objective: problem.objective,
         constraints: Number.isFinite(beat)
           ? [...constraints, { value: problem.objective, min: beat }]
@@ -385,14 +366,6 @@ export function createTeamSteps(
         )
       })
     })
-  const mayUse = (member: TeamOptMember, art: ICachedArtifact) => {
-    const optConfig = optConfigs[member.characterKey]
-    return (
-      !!optConfig &&
-      !!teamOptPool([art], member, optConfig, teamOpt, teamLocations, new Set())
-        .length
-    )
-  }
   /** The optimized members whose build in `s` breaks their set rules */
   const outsideSetRules = (s: TeamState) =>
     order.filter(
@@ -441,14 +414,7 @@ export function createTeamSteps(
       if (!problem) continue
       const input = {
         characterKey,
-        arts: teamOptPool(
-          allArts,
-          member,
-          optConfig,
-          teamOpt,
-          teamLocations,
-          kept
-        ),
+        arts: poolOf(member, kept),
         objective: problem.objective,
         constraints: problem.constraints,
         exclusion: optConfig.artSetExclusion,
@@ -536,14 +502,7 @@ export function createTeamSteps(
       )
       const result = await solve({
         characterKey,
-        arts: teamOptPool(
-          allArts,
-          member,
-          optConfig,
-          teamOpt,
-          teamLocations,
-          kept
-        ),
+        arts: poolOf(member, kept),
         objective: problem.objective,
         constraints: [
           ...problem.constraints,

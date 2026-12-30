@@ -1,3 +1,4 @@
+import { noteTabDied } from '@genshin-optimizer/common/util'
 import { i18n, languageCodeList } from '@genshin-optimizer/gi/i18n'
 import { currentRelease } from '@genshin-optimizer/gi/ui'
 import type { Early } from '@genshin-optimizer/gi/usage'
@@ -24,6 +25,7 @@ export function startCounting() {
       },
       page: () => pageName(location.hash.slice(1).split('?')[0]),
       isTranslated: isPageTranslated,
+      onDied: noteTabDied,
     },
     problems
   )

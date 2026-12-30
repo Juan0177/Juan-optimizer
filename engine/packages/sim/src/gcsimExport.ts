@@ -1,6 +1,7 @@
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import { getCharStat } from '@genshin-optimizer/gi/stats'
 import { chargeFollows } from './chargedAttacks'
+import { shardDue, shardWaits } from './gcsimShards'
 import { kitModels } from './kits'
 import {
   parseRotation,
@@ -29,6 +30,7 @@ type Stmt =
   | { kind: 'line'; text: string }
   | { kind: 'if'; cond: string; body: Stmt[]; otherwise: Stmt[] }
   | { kind: 'while'; cond: string; body: Stmt[] }
+  | { kind: 'for'; head: string; body: Stmt[] }
 
 type Item = { characterKey: CharacterKey; action: RotationAction }
 
@@ -44,6 +46,14 @@ const chargeNeedsAttack = (key: CharacterKey) => {
   return !!kit && chargeFollows(kit) !== 'nothing'
 }
 
+const PICK_UP = 'pick_up_crystallize("any");'
+const SHARD_THERE = '.gadgets.crystallizeshard.all'
+/** The longest wait for a shard about to land, frames: until it has, not until a dash reaches it */
+const SHARD_WAIT = 63
+/** Whether an action is a "PU", or has one as its fallback */
+const picksShard = (a: RotationAction): boolean =>
+  !!a.shard || !!a.otherwise?.some(picksShard)
+
 const frames = (seconds: number) => Math.max(1, Math.round(seconds * 60))
 const params = (list: [string, number | undefined][]) => {
   const set = list.filter(([, v]) => v !== undefined)
@@ -54,17 +64,23 @@ const params = (list: [string, number | undefined][]) => {
  * A rotation (and its first rotation, `opener`) in gcsim's action syntax, the way gcsim's import
  * reads it back: `active` for who starts, the first rotation, then the rotation in `while 1 { … }`.
  * "E?"/"Q?" become `if .name.skill.ready { … } else { … }` (the fallback after "/"), groups and
- * blocks the same; waits `wait(frames)`.
+ * blocks the same; waits `wait(frames)`. Without a "PU" in it, whoever wears Archaic Petra
+ * (`petra`) picks up Crystallize shards as the simulator has it (crystallizeShards.ts): on its own
+ * dashes, and with one more before the next member comes in while a shard is there.
  */
 export function rotationToGcsim({
   text,
   opener = '',
   members,
+  petra = [],
+  constellations = {},
   gender,
 }: {
   text: string
   opener?: string
   members: readonly RotationMember[]
+  petra?: readonly CharacterKey[]
+  constellations?: Partial<Record<CharacterKey, number>>
   gender?: GenderKey
 }): GcsimExport {
   const notes: string[] = []
@@ -79,6 +95,11 @@ export function rotationToGcsim({
     members.find((m) => m.characterKey === key)?.name ?? key
   const rotation = parseRotation(text, members)
   const first = opener.trim() ? parseRotation(opener, members) : undefined
+  const fetchers = [...(first?.steps ?? []), ...rotation.steps].some((s) =>
+    s.actions.some(picksShard)
+  )
+    ? []
+    : petra
 
   /** One action as gcsim's verb and settings ("attack:4", "skill[hold=1]"); wait: a line */
   const actionOf = (
@@ -261,9 +282,30 @@ export function rotationToGcsim({
       if (taps === 4 && step.actions[i + 1]?.kind !== 'skill') crushTap.add(a)
     })
   }
+  /** The actions after which the wearer on the field waits for a shard about to land */
+  const shardAfter = new Set<RotationAction>()
+  if (fetchers.length) {
+    const waits = shardWaits(
+      { ...rotation, ...(first && { opener: first.steps }) },
+      members.map((m) => m.characterKey),
+      fetchers,
+      constellations
+    )
+    const flatActions = (steps: readonly RotationStep[] = []) =>
+      steps.flatMap((s) => s.actions)
+    flatActions(rotation.steps).forEach(
+      (a, i) => waits.loop.has(i) && shardAfter.add(a)
+    )
+    flatActions(first?.steps).forEach(
+      (a, i) => waits.opener.has(i) && shardAfter.add(a)
+    )
+  }
+  /** Each member's latest action written */
+  const latest = new Map<CharacterKey, RotationAction>()
   /** An action played for certain (its "?" dropped inside its if), its Doom kept */
   const plain = (a: RotationAction): RotationAction => {
     const copy = { ...a, optional: false }
+    if (shardAfter.has(a)) shardAfter.add(copy)
     const unseal = doomOf.get(a)
     if (unseal !== undefined) doomOf.set(copy, unseal)
     return copy
@@ -300,10 +342,57 @@ export function rotationToGcsim({
     return !!outer && onField(outer.list, key, outer.end)
   }
 
+  /** Whether this member may be on the field after what a list has (a branch may not have run) */
+  const mayBeOnField = (
+    list: Stmt[],
+    key: CharacterKey,
+    end = list.length
+  ): boolean => {
+    for (let i = end - 1; i >= 0; i--) {
+      const s = list[i]
+      if (s.kind === 'act') return s.who === key
+      if (s.kind === 'line') continue
+      if (mayBeOnField(s.body, key, s.body.length)) return true
+      if (s.kind === 'if' && s.otherwise.some((o) => o.kind === 'act'))
+        return mayBeOnField(s.otherwise, key)
+    }
+    const outer = around.get(list)
+    return !!outer && mayBeOnField(outer.list, key, outer.end)
+  }
+  /** Before `next` comes in: a dash to a shard by the Archaic Petra wearer on the field */
+  const fetchShard = (out: Stmt[], next: CharacterKey) => {
+    for (const who of fetchers) {
+      if (who === next || !mayBeOnField(out, who)) continue
+      const name = nameOf(who)
+      const due = [
+        ...(onField(out, who) ? [] : [`.${name}.onfield`]),
+        shardDue(name),
+      ].join(' && ')
+      const last = latest.get(who)
+      if (last && shardAfter.has(last))
+        out.push({
+          kind: 'for',
+          head: `let i = 0; i < ${SHARD_WAIT} && ${due} && !${SHARD_THERE}; i = i + 1`,
+          body: [{ kind: 'line', text: 'wait(1);' }],
+        })
+      out.push({
+        kind: 'if',
+        cond: `${SHARD_THERE} && ${due}`,
+        body: [
+          { kind: 'act', who, parts: ['dash'] },
+          { kind: 'line', text: PICK_UP },
+        ],
+        otherwise: [],
+      })
+    }
+  }
+
   /** Plain actions into `out`, one line per member while it stays on the field */
   const put = (out: Stmt[], key: CharacterKey, a: RotationAction) => {
     const got = actionOf(key, a)
     if (!got) return
+    fetchShard(out, key)
+    latest.set(key, a)
     if ('line' in got) {
       // (a wait or a pickup that opens a member's turn: they swap in first)
       if (!onField(out, key))
@@ -329,6 +418,8 @@ export function rotationToGcsim({
     else if (a.kind === 'normal' || a.kind === 'charged') freed.delete(key)
     if (own) own.parts.push(...parts)
     else out.push({ kind: 'act', who: key, parts })
+    if (a.kind === 'dash' && fetchers.includes(key))
+      out.push({ kind: 'line', text: PICK_UP })
   }
   const putAll = (out: Stmt[], key: CharacterKey, list: RotationAction[]) => {
     for (const a of list) put(out, key, a)
@@ -428,6 +519,12 @@ export function rotationToGcsim({
           return [`${pad}${nameOf(s.who)} ${s.parts.join(', ')};`]
         case 'line':
           return [`${pad}${s.text}`]
+        case 'for':
+          return [
+            `${pad}for ${s.head} {`,
+            ...write(s.body, depth + 1),
+            `${pad}}`,
+          ]
         case 'while':
           return [
             `${pad}while ${s.cond} {`,
@@ -457,9 +554,12 @@ export function rotationToGcsim({
     rotation.loopsTo &&
     rotation.loopsTo !== starts &&
     rotation.loopsTo !== ends
-  )
+  ) {
+    fetchShard(loop, rotation.loopsTo)
     loop.push({ kind: 'act', who: rotation.loopsTo, parts: ['swap'] })
+  } else if (starts) fetchShard(loop, starts)
   const before = first ? build(flat(first.steps)) : []
+  if (starts) fetchShard(before, starts)
   const active = first?.steps[0]?.characterKey ?? starts
   if (!active) return { script: '', notes }
   const lines = [

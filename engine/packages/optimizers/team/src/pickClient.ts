@@ -1,5 +1,6 @@
 import type { SteadyWorker } from '@genshin-optimizer/common/util'
 import {
+  awakeTimeout,
   errorFrom,
   WORKER_START_MS,
   workerFailure,
@@ -91,7 +92,7 @@ class PickWorker {
   private nextId = 0
   private look?: ReturnType<typeof setInterval>
   private idle?: ReturnType<typeof setTimeout>
-  private readonly late = setTimeout(
+  private readonly endLate = awakeTimeout(
     () => this.end(new PickWorkerUnavailable('The worker did not start')),
     WORKER_START_MS
   )
@@ -164,7 +165,7 @@ class PickWorker {
   }
 
   private answer(reply: TeamOptWorkerReply) {
-    clearTimeout(this.late)
+    this.endLate()
     if (reply.type === 'unavailable')
       return this.end(new PickWorkerUnavailable(reply.message))
     if (!('id' in reply)) return
@@ -197,7 +198,7 @@ class PickWorker {
     this.closed = true
     clearInterval(this.look)
     clearTimeout(this.idle)
-    clearTimeout(this.late)
+    this.endLate()
     this.worker.onmessage = null
     this.worker.onerror = null
     this.worker.onmessageerror = null

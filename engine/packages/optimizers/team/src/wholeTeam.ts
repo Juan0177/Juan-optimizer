@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
-import type { ICachedArtifact, TeamOpt } from '@genshin-optimizer/gi/db'
+import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import { teamOptArtValues } from './evaluate'
 import type { PlayLean } from './playLeans'
 import { amountIn, measureLeans, probesOf, spanOf } from './playLeans'
@@ -8,7 +8,6 @@ import type { Scored } from './searchProblem'
 import { better, missOf } from './searchProblem'
 import type { TeamSetup } from './teamSetup'
 import type { TeamGearContext, TeamState } from './teamState'
-import { teamOptPool } from './teamState'
 import type { TeamWeapons } from './teamWeapons'
 import type { WholeFormulas } from './wholeFormulas'
 import { createWholeFormulas } from './wholeFormulas'
@@ -73,7 +72,6 @@ interface MemberWeights {
  */
 export function createWholeTeam(
   {
-    allArts,
     fixedArtsIn,
     formulasIn,
     formulasPlayed,
@@ -83,14 +81,13 @@ export function createWholeTeam(
     optConfigs,
     order,
     playedWith,
+    poolOf,
     requirementsFor,
     samplesIn,
     statsRead,
-    teamLocations,
     weaponsIn,
   }: TeamSetup,
   s: TeamState,
-  teamOpt: TeamOpt,
   weapons: TeamWeapons,
   /** Called before each play of the team with more or less of a stat */
   onPlay?: () => void
@@ -128,10 +125,8 @@ export function createWholeTeam(
   const place = new Map<string, number>()
   const own = order.map((member) => {
     const { characterKey } = member
-    const config = optConfigs[characterKey]
-    const pool = config
-      ? teamOptPool(allArts, member, config, teamOpt, teamLocations, kept)
-      : []
+    const rules = optConfigs[characterKey]?.artSetExclusion
+    const pool = poolOf(member, kept)
     for (const art of pool)
       if (!place.has(art.id)) {
         place.set(art.id, pieces.length)
@@ -163,10 +158,8 @@ export function createWholeTeam(
       gives,
       setColumns,
       steps: [...steps],
-      ruled: Object.values(config?.artSetExclusion ?? {}).some(
-        (rule) => rule?.length
-      ),
-      rules: config?.artSetExclusion,
+      ruled: Object.values(rules ?? {}).some((rule) => rule?.length),
+      rules,
     }
   })
   const mayWear = (m: number, i: number) => own[m].gives.has(i)

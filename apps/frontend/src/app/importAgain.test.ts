@@ -17,6 +17,7 @@ const by = (vendor: string) =>
 
 beforeEach(() => {
   vi.useFakeTimers()
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -67,6 +68,35 @@ describe('importAgain', () => {
       message: CHROME,
       script: './src-Ab12.js',
     })
+  })
+
+  it('waits for a lost connection, half a minute at most', async () => {
+    let isBack = false
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        if (!isBack) throw new TypeError('Load failed')
+      })
+    )
+    const load = vi.fn(async () => {
+      if (!isBack) throw new TypeError(SAFARI)
+      return 'part'
+    })
+    const { importAgain } = helpers()
+    const first = importAgain(load, resolve)
+    await vi.advanceTimersByTimeAsync(20_000)
+    isBack = true
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(await first).toBe('part')
+    expect(load.mock.calls.length).toBeLessThan(13)
+
+    isBack = false
+    const failed = vi.fn()
+    importAgain(load, resolve).catch(failed)
+    await vi.advanceTimersByTimeAsync(29_000)
+    expect(failed).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(failed).toHaveBeenCalledOnce()
   })
 
   it('does not run a script again that threw', async () => {
@@ -195,7 +225,9 @@ describe('arrives', () => {
     const { arrives } = helpers()
     const arrived = arrives(FILE)
     links()[0].dispatchEvent(new Event('error'))
-    await vi.advanceTimersByTimeAsync(5000)
+    await vi.advanceTimersByTimeAsync(25_000)
+    expect(await isDone(arrived)).toBe(false)
+    await vi.advanceTimersByTimeAsync(10_000)
     expect(await isDone(arrived)).toBe(true)
     document.head.innerHTML = ''
     expect(arrives(FILE)).not.toBe(arrived)

@@ -335,6 +335,10 @@ async function workOff() {
     current = job
     token = { stopped: false, cancelled: false }
     notify()
+    // (deleted on any page: there is nothing to look for any more)
+    const stopFollowing = database.teams.follow(job.id, () => {
+      if (!database.teams.get(job.id)) cancelCurrent()
+    })
     try {
       if (database.teams.get(job.id)) {
         const before = foundIn(database, job.id)
@@ -348,6 +352,7 @@ async function workOff() {
     } catch (e) {
       loggedFailure(e)
     }
+    stopFollowing()
     searching = undefined
     done = [...done, job]
   }

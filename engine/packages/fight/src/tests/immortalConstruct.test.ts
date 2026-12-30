@@ -46,17 +46,17 @@ const layered = boss.phases.find((p) => p.key === 'shielded')!.res
 const entered = C.first + C.spent
 
 describe('Immortal Construct: Petrified Delusion', () => {
-  it('has its HP and its RES behind its restoring shields (+50%)', () => {
+  it('has its HP and its RES behind its restoring shields (+40%)', () => {
     expect(boss.seasons).toEqual([5269015])
     expect(boss.freezeImmune).toBe(true)
     expect(boss.hp).toEqual({ fearless: 10026897, dire: 38414391 })
     expect(boss.phases.map((p) => p.res)).toEqual([
       { ...all(10), pyro: 50 },
-      { ...all(60), pyro: 100 },
+      { ...all(50), pyro: 90 },
     ])
   })
 
-  it('spends 9% of its HP for 9 layers of 4%, each broken costing it 1%; all broken: no heal', () => {
+  it('spends 9% of its HP for 9 layers of 4.5%, each broken costing it 1%; all broken: no heal', () => {
     const t = team(1000000)
     const f = fight(t)
     const first = f.timeline.events[0]
@@ -87,7 +87,7 @@ describe('Immortal Construct: Petrified Delusion', () => {
     expect(part(late, 'layers')).toMatchObject({ gained: 9, radiance: 0 })
   })
 
-  it('layers left after 35 s: its finisher heals 15%, never past its HP before; twice in the fight, 20 s apart', () => {
+  it('layers left after 50 s: its finisher heals 15%, never past its HP before; twice in the fight, 20 s apart', () => {
     const f = fight(team(20000))
     const heals = events(f, 'finisherHeal')
     const end = C.first + C.entry + C.window + C.finisher
@@ -113,6 +113,23 @@ describe('Immortal Construct: Petrified Delusion', () => {
     )
     const fast = fight(team(rate(3)))
     expect(events(fast, 'finisherHeal')).toEqual([])
+  })
+
+  it('9% of its HP or less left: a layer for each 1%, and nothing spent on them', () => {
+    // (its second state begins with that much left at these)
+    const states = [250000, 255000, 260000, 265000, 270000]
+      .map((dps) => {
+        const f = fight(team(dps))
+        const up = f.timeline.segments.filter(
+          (s, i, all) =>
+            s.state === 'layered' && all[i - 1]?.state !== 'layered'
+        )
+        return up[1]
+      })
+      .filter((s) => s && s.hpStart <= 0.09)
+    expect(states.length).toBeGreaterThan(0)
+    for (const s of states)
+      expect(s.meterStart).toBe(Math.max(1, Math.floor(s.hpStart / 0.01)))
   })
 
   it('its hits heal 3%, a third under Radiance, none on a shielded character', () => {

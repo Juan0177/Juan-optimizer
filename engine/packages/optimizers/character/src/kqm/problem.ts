@@ -177,6 +177,19 @@ function valuesOfGraph(
   }
 }
 
+/** A graph's values, compiled right away: for a search that asks for hundreds of them */
+export function compiledValues(graph: KqmFormulaIR): KqmProblem['valuesAt'] {
+  const wasm = wasmValues(graph)
+  if (wasm) return wasm
+  const { columns, outputs } = graph
+  return javascriptFormulas(
+    { graph, nTerms: outputs.length, mins: [], scales: [] },
+    false,
+    columns,
+    new Map(columns.map((key, i) => [key, i]))
+  ).valuesAt
+}
+
 const CRIT_STATS: readonly SubstatKey[] = ['critRate_', 'critDMG_']
 
 /** `inParts` controls the JS evaluator. Use 'auto' for repeated worker searches. */

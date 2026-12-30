@@ -139,10 +139,10 @@ export interface TeamOpt {
    * copy is worth getting); absent: one member per weapon
    */
   shareWeapons?: boolean
-  /** Weapons left out of that choice (among default-eligible 4–5★ Lv. 70+ weapons) */
+  /** Weapons left out of that choice (among default-eligible 3–5★ Lv. 70+ weapons) */
   excludedWeapons: string[]
   /**
-   * Default-excluded weapons (1–3★ or below level 70) explicitly ticked by the user.
+   * Default-excluded weapons (1–2★ or below level 70) explicitly ticked by the user.
    * Absent when empty.
    */
   includedWeapons?: string[]

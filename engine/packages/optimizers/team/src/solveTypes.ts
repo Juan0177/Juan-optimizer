@@ -43,6 +43,11 @@ export type TeamOptSearchEffort = Pick<
   TeamOptSolveInput,
   'background' | 'unproven'
 >
+/** For a ranking's hundreds of builds */
+export const UNPROVEN: TeamOptSearchEffort = {
+  background: true,
+  unproven: true,
+}
 
 /** Reusable GPU set ranker for one `(member, weapon)`: evaluates 4pc sets and 2pc+2pc pairs on one compiled pipeline. */
 export interface TeamOptSetRanker {

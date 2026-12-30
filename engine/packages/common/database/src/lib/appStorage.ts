@@ -58,6 +58,11 @@ const BUILD_KEY = 'go_storage_build'
 const OWN_KEYS = [MOVED_KEY, JOURNAL_KEY, TAB_KEY, BUILD_KEY]
 /** How long opening IndexedDB may take before the app gives up on it */
 const OPEN_TIMEOUT_MS = 10000
+/**
+ * Data that would not open or be read are tried again after each of these (ms): Firefox keeps a
+ * big value in a file of its own, which a virus scanner can hold for a moment
+ */
+const AGAIN_MS = [300, 1000, 2500]
 /** When moving, how long an older tab (told this one opened) has to stop writing to localStorage */
 const OLDER_TAB_MS = 100
 
@@ -141,6 +146,8 @@ export interface OpenAppStorageOptions {
    * nothing else has them
    */
   onSlow?: (error: Error) => void
+  /** Whether the app can go on without a value that can't be read, as it can be found again */
+  isSpare?: (key: string) => boolean
   storageType?: StorageType
 }
 export interface OpenedAppStorage {
@@ -160,6 +167,7 @@ export async function openAppStorage({
   newTabKey,
   build,
   onSlow,
+  isSpare,
   storageType,
 }: OpenAppStorageOptions): Promise<OpenedAppStorage> {
   const hadNewTabKey = newTabKey ? readLocal(newTabKey) !== null : false
@@ -202,7 +210,9 @@ export async function openAppStorage({
 
   let db: IDBDatabase
   try {
-    db = await openDatabase(name, moved ? onSlow : undefined)
+    db = moved
+      ? await tryAgain(() => openDatabase(name, onSlow))
+      : await openDatabase(name)
   } catch (e) {
     if (moved) throw new StorageUnavailableError(e)
     console.error(e)
@@ -247,7 +257,9 @@ export async function openAppStorage({
     // (another tab saving as this one reads: read again, after its write)
     for (let read = 0; read < 3; read++) {
       const seen = newTabKey && readLocal(newTabKey)
-      entries = await readAll(db)
+      entries = await tryAgain((isLast) =>
+        readAll(db).catch((e) => readEach(db, e, isLast ? isSpare : undefined))
+      )
       if (!newTabKey || readLocal(newTabKey) === seen) break
     }
   } catch (e) {
@@ -261,8 +273,8 @@ export async function openAppStorage({
       announce,
       share,
       stopped: () => storage.stopped,
-      // (the active database's own copy, refreshed as a tab opens: its data are saved already)
-      quiet: (key) => key === `extraDatabase_${storage.getDBIndex()}`,
+      // (its data are saved already)
+      quiet: (key) => key === ownCopyKey(storage.getDBIndex()),
     }),
     storageType
   )
@@ -497,6 +509,61 @@ async function readAll(db: IDBDatabase): Promise<[string, string][]> {
     request(store.getAll()),
   ])
   return keys.map((key, i) => [String(key), String(values[i])])
+}
+
+/** The active database's own copy, from when it was last left: not read while it is active */
+const ownCopyKey = (dbIndex: string | number) => `extraDatabase_${dbIndex}`
+
+/**
+ * Every entry read on its own, as one that can't be read (`cause`) fails them all. Throws when
+ * there are such entries, unless the app can do without them.
+ */
+async function readEach(
+  db: IDBDatabase,
+  cause: unknown,
+  isSpare?: OpenAppStorageOptions['isSpare']
+): Promise<[string, string][]> {
+  const store = db.transaction(KV, 'readonly').objectStore(KV)
+  const entries = new Map<string, string>()
+  const unread: string[] = []
+  await Promise.all(
+    (await request(store.getAllKeys())).map(
+      (key) =>
+        new Promise<void>((resolve) => {
+          const req = store.get(key)
+          req.onsuccess = () => {
+            entries.set(String(key), String(req.result))
+            resolve()
+          }
+          req.onerror = (event) => {
+            // (else the error ends the transaction, and the reads after it)
+            event.preventDefault()
+            unread.push(String(key))
+            resolve()
+          }
+        })
+    )
+  )
+  const ownCopy = ownCopyKey(entries.get('dbIndex') ?? 1)
+  const missing = unread.filter((key) => key !== ownCopy)
+  if (!missing.length) return [...entries]
+  const names = new Set(missing.map((key) => key.replace(/\d+$/, '#')).sort())
+  const why = `${cause instanceof Error ? cause.message : String(cause)} (${[...names].join(', ')})`
+  if (!isSpare || !missing.every(isSpare)) throw new Error(why)
+  console.error(new Error(`Left out what could not be read: ${why}`))
+  return [...entries]
+}
+
+async function tryAgain<T>(
+  attempt: (isLast: boolean) => Promise<T>
+): Promise<T> {
+  for (const wait of AGAIN_MS)
+    try {
+      return await attempt(false)
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, wait))
+    }
+  return attempt(true)
 }
 
 /** Rejects when it takes too long, or only says so where the caller waits (`onSlow`) */

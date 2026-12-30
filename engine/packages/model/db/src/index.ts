@@ -124,6 +124,7 @@ export {
   maxBuildsToShowList,
   newPandoStatFilterTag,
   onFieldByHand,
+  packRefLists,
   pandoCritModeKeys,
   pandoMaxBuildsToShowDefault,
   pandoMaxBuildsToShowList,

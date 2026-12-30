@@ -105,14 +105,21 @@ export function setPlans({
   valuesOf: (plan: SetPlan) => ArrayLike<number>
   allowed: SetRule | undefined
 }): SetPlan[] {
-  const none = valuesOf(NO_SETS)
-  const changes = (n: 2 | 4) =>
-    setKeys.map((_, a) => {
-      const values = valuesOf({ a, n, b: -1 })
-      return Array.from(values).some((value, i) => value !== none[i])
-    })
-  const with2 = changes(2)
-  const with4 = changes(4)
+  const planned = setKeys
+    .map((_, i) => i)
+    .filter((i) => slotsWith[i].size >= 2 && counts(i))
+  const none = Array.from(valuesOf(NO_SETS))
+  const changes = (a: number, n: 2 | 4) => {
+    const values = valuesOf({ a, n, b: -1 })
+    return none.some((value, i) => value !== values[i])
+  }
+  /** Whether the bonus of 2 or 4 pieces changes anything, by set */
+  const with2: boolean[] = []
+  const with4: boolean[] = []
+  for (const a of planned) {
+    with2[a] = changes(a, 2)
+    if (slotsWith[a].size >= 4) with4[a] = changes(a, 4)
+  }
   /** The plan without a bonus of this one that changes nothing */
   const plainer = ({ a, n, b }: SetPlan): SetPlan | undefined =>
     n === 4
@@ -124,9 +131,12 @@ export function setPlans({
         : n === 2 && !with2[a]
           ? NO_SETS
           : undefined
-  const planned = setKeys
-    .map((_, i) => i)
-    .filter((i) => slotsWith[i].size >= 2 && counts(i))
+  /** Whether two sets have pieces for 4 slots together */
+  const fillFour = (a: number, b: number) => {
+    let slots = slotsWith[a].size
+    for (const s of slotsWith[b]) if (!slotsWith[a].has(s)) slots++
+    return slots >= 4
+  }
   return [
     NO_SETS,
     ...planned.flatMap((a, i): SetPlan[] => [
@@ -134,7 +144,7 @@ export function setPlans({
       { a, n: 2, b: -1 },
       ...planned
         .slice(i + 1)
-        .filter((b) => new Set([...slotsWith[a], ...slotsWith[b]]).size >= 4)
+        .filter((b) => fillFour(a, b))
         .map((b): SetPlan => ({ a, n: 2, b })),
     ]),
   ].filter((plan) => {

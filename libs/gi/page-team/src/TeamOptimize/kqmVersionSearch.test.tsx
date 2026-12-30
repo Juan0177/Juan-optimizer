@@ -13,6 +13,7 @@ import type { FoundRun, RotationPlayed } from './rotationSearchSource'
 import { kqmBuilds } from './rotationSearchSource'
 import { startRotationSearch } from './rotationSearchStart'
 import type { FoundRotation } from './rotationSearchView'
+import { LONGEST_ROTATION } from './rotationSearchView'
 import { kqmRotationId, setWrittenRotation } from './rotationStore'
 
 vi.mock('@genshin-optimizer/engine/optimizers/kqm', async (original) => ({
@@ -112,6 +113,18 @@ describe('searchVersionRotation', () => {
       [OWN, 'full'],
     ])
     expect(kqmBuilds).not.toHaveBeenCalled()
+  })
+
+  it('looks for none longer than usual; its own, however long, stays unless one beats it', async () => {
+    const team = makeTeam()
+    const own = { ...listed(OWN, 1000), isLong: true }
+    finds([listed('Mavuika Q E', 990)], own)
+    expect(await search(team)).toMatchObject({ isNew: false })
+    expect(startRotationSearch).toHaveBeenCalledWith(
+      expect.objectContaining({ longest: LONGEST_ROTATION })
+    )
+    finds([listed('Mavuika Q E', 1010)], own)
+    expect(await search(team)).toMatchObject({ isNew: true })
   })
 
   it('begun from another’s rotation, its own one stays where it is better with builds found as well', async () => {

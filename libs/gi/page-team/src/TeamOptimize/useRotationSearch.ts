@@ -69,6 +69,7 @@ import type {
   SearchView,
   TriedNow,
 } from './rotationSearchView'
+import { LONGEST_ROTATION } from './rotationSearchView'
 import {
   kqmRotationId,
   playedRotationKey,
@@ -113,6 +114,9 @@ export type SearchScope = 'any' | 'yours'
 /** How long a search may take (s), from when it has builds to play with */
 export const BUDGETS = [30, 120, 300, 900] as const
 
+/** How long a rotation of a search may be (s); 0: any length */
+export const LENGTHS = [20, LONGEST_ROTATION, 30, 0] as const
+
 /** A rotation of the list as the tab is to use it */
 export interface UsedRotation {
   rotation: FoundRotation
@@ -125,6 +129,7 @@ export interface UsedRotation {
 /** What the last search was set to: the next one starts from it */
 let lastKinds: RotationEditKinds = allRotationEdits
 let lastBudget: (typeof BUDGETS)[number] = 120
+let lastLongest: (typeof LENGTHS)[number] = LONGEST_ROTATION
 
 /** A search, as its dialog shows it (kept in `useSearchMemory` when the dialog closes) */
 interface RememberedSearch {
@@ -136,7 +141,13 @@ interface RememberedSearch {
   /** Why it found none */
   error: RunFailure
   /** Who it had on the field, whether only the rotation written was changed, and its settings */
-  searched: { main: CharacterKey; scope: SearchScope; saved: TabRotation }
+  searched: {
+    main: CharacterKey
+    scope: SearchScope
+    /** The longest one it looked for (s); none: any length */
+    longest?: number
+    saved: TabRotation
+  }
   /** The main DPS and scope picked for the next one */
   main: CharacterKey
   scope: SearchScope
@@ -203,7 +214,7 @@ export function rememberSearch(
     view,
     ended,
     main,
-    searched: { main, scope: 'any', saved },
+    searched: { main, scope: 'any', longest: LONGEST_ROTATION, saved },
     error: undefined,
   }
   keepBuilds(memory)
@@ -272,6 +283,7 @@ export function useRotationSearch({
   const [pickedMain, setMain] = useRemembered(memory, 'main')
   const [pickedScope, setScope] = useRemembered(memory, 'scope')
   const [budget, setBudgetNow] = useState(lastBudget)
+  const [length, setLengthNow] = useState(lastLongest)
   const [kinds, setKindsNow] = useState(lastKinds)
   /** The rotations just played, newest first, shown while it searches */
   const [recent, setRecent] = useState<TriedNow[]>([])
@@ -366,7 +378,8 @@ export function useRotationSearch({
     setError(undefined)
     setStage(undefined)
     setRecent([])
-    setSearched({ main, scope, saved })
+    const longest = scope === 'yours' ? undefined : length || undefined
+    setSearched({ main, scope, longest, saved })
     setRun({ start: Date.now() })
     setRunning(true)
     keepBuilds(memory)
@@ -387,6 +400,7 @@ export function useRotationSearch({
       fight: fight?.current ?? undefined,
       main,
       only: scope === 'yours' ? kinds : undefined,
+      longest,
       source,
       buildSeconds: current?.seconds,
       seconds: budget,
@@ -471,6 +485,10 @@ export function useRotationSearch({
     lastBudget = seconds as (typeof BUDGETS)[number]
     setBudgetNow(lastBudget)
   }, [])
+  const setLength = useCallback((seconds: number) => {
+    lastLongest = seconds as (typeof LENGTHS)[number]
+    setLengthNow(lastLongest)
+  }, [])
   const setKinds = useCallback((next: RotationEditKinds) => {
     lastKinds = next
     setKindsNow(next)
@@ -490,6 +508,7 @@ export function useRotationSearch({
       timing: tabTiming,
       counted,
       budget,
+      length,
       kinds,
     },
     setMain,
@@ -504,6 +523,7 @@ export function useRotationSearch({
       []
     ),
     setBudget,
+    setLength,
     setKinds,
     start: useCallback(() => latest.current.start(), []),
     /**

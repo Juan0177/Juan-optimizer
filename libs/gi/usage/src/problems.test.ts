@@ -235,15 +235,27 @@ describe('left out', () => {
     const extension = 'chrome-extension://abc/inject.js'
     uncaught({ error: errorAt('boom', extension), message: 'boom' })
     uncaught({ message: 'Uncaught boom', filename: extension, lineno: 1 })
+    const wrapped = errorAt('Failed to fetch', 'moz-extension://abc/fetch.js')
+    wrapped.stack += `\n    at check (${own}:6:22914)`
+    rejected(wrapped)
     uncaught({ message: 'Script error.' })
     uncaught({ message: 'ResizeObserver loop completed with undelivered' })
     rejected(new DOMException('The user aborted a request.', 'AbortError'))
     uncaught({ message: "ReferenceError: Can't find variable: __gCrWeb" })
+    const injected = new ReferenceError('U25 is not defined')
+    injected.stack = `${injected}\n    at <anonymous>:1:9\n    at ${location.origin}/:1:20`
+    uncaught({ error: injected, message: 'boom', filename: location.origin })
     console.error(new Error('IndexedDB is not available'))
     console.error(
       new DOMException(
         'The user denied permission to access the database.',
         'UnknownError'
+      )
+    )
+    console.error(
+      new DOMException(
+        'IDBFactory.open() called in an invalid security context',
+        'SecurityError'
       )
     )
     expect(await told()).toEqual([])
@@ -263,6 +275,11 @@ describe('left out', () => {
     expect(await told()).toEqual([])
     rejected(outside(own))
     expect(await one()).toMatchObject({ message: 'TypeError: boom' })
+  })
+
+  it('but not a browser without memory, which says no place', async () => {
+    uncaught({ message: 'uncaught exception: out of memory' })
+    expect(await one()).toMatchObject({ kind: 'error' })
   })
 
   it('but not when it crashed the app', async () => {

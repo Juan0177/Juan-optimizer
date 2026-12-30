@@ -23,6 +23,7 @@ import {
   TapeFiller,
   tapeValues,
 } from '@genshin-optimizer/gi/wr'
+import { keepGraph } from './searchFormulas'
 import type { TeamOptEvaluation } from './solveTypes'
 import type { TeamArtifacts, TeamFormulas } from './teamFormulas'
 import { memberProblem, teamStats } from './teamFormulas'
@@ -216,15 +217,21 @@ export function createPlayFormulas({
       problem(arts, characterKey) {
         const { to, filler } = around(arts, characterKey)
         const damage = damageOf(to, filler, () => true)
-        const [objective, ...values] = to.formulas([
-          damage,
-          ...required.map((r) => filler.copy(r.step)),
-        ])
-        return memberProblem(
+        const steps = required.map((r) => filler.copy(r.step))
+        const [objective, ...values] = to.formulas([damage, ...steps])
+        const problem = memberProblem(
           characterKey,
           objective,
           required.map((r, i) => ({ ...r, value: values[i] }))
         )
+        keepGraph(
+          problem,
+          tapeFormulaIR(to, [
+            damage,
+            ...steps.filter((step) => !to.isConstant(step)),
+          ])
+        )
+        return problem
       },
       minimums(arts, characterKey) {
         const own = required.filter((r) => r.characterKey === characterKey)

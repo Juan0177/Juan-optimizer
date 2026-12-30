@@ -58,7 +58,12 @@ const proving = (value: number | null | undefined) =>
         }
   )
 /** What the fast search finds, and when it looks carefully */
-const found = (value: number, feasible = true, careful = value) =>
+const found = (
+  value: number,
+  feasible = true,
+  careful = value,
+  more: { cutShort?: boolean; impossible?: boolean } = {}
+) =>
   vi
     .spyOn(fast, 'fastSearch')
     .mockImplementation(async ({ arts }, _above, carefully) => ({
@@ -66,6 +71,9 @@ const found = (value: number, feasible = true, careful = value) =>
       value: carefully ? careful : value,
       feasible,
       others: [],
+      cutShort: false,
+      impossible: false,
+      ...more,
     }))
 
 beforeEach(() => {
@@ -159,14 +167,49 @@ it('takes the careful search’s word where no proof is asked for, and does not 
   expect((await solve(unproven()))?.value).toBe(100.5)
   expect(await solve(unproven(100.6))).toBeUndefined()
   expect(proof.provenBest).not.toHaveBeenCalled()
-  // (asked for one, it is given: and known from then on)
+  // (asked for one, it is given)
   expect((await solve(input()))?.value).toBe(100.7)
-  expect((await solve(unproven()))?.value).toBe(100.7)
+  expect((await solve(unproven()))?.value).toBe(100.5)
   expect(proof.provenBest).toHaveBeenCalledOnce()
-  // (none seems to meet the requirements: the exact search has the last word)
-  clearTeamOptSolveMemo()
+  expect(solveRaw).not.toHaveBeenCalled()
+})
+
+it('proves an answer no proof is asked for when the careful search can’t vouch for it', async () => {
+  const solve = createTeamSolver(solveRaw)
+  const unproven = { ...input(), unproven: true }
+  const effort = () => vi.mocked(proof.provenBest).mock.lastCall![3]
+  // (none seems to meet the requirements: only a sweep could tell otherwise)
   found(100, false)
-  expect((await solve(unproven()))?.value).toBe(100.7)
+  proving(100.7)
+  expect((await solve(unproven))?.value).toBe(100.7)
+  expect(effort()).toBe(1)
+  // (builds were left untried: the proof starts from the best one tried)
+  clearTeamOptSolveMemo()
+  found(100, true, 100.5, { cutShort: true })
+  expect((await solve(unproven))?.value).toBe(100.7)
+  expect(vi.mocked(proof.provenBest).mock.lastCall![2]?.value).toBe(100.5)
+  expect(effort()).toBeLessThan(1)
+  expect(fast.fastSearch).toHaveBeenCalledOnce()
+  // (it gives up: that one then, without a sweep)
+  clearTeamOptSolveMemo()
+  proving(undefined)
+  expect((await solve(unproven))?.value).toBe(100.5)
+  // (none of those tried is as good as asked: as little effort, and none then)
+  clearTeamOptSolveMemo()
+  expect(await solve({ ...input(100.6), unproven: true })).toBeUndefined()
+  expect(effort()).toBeLessThan(1)
+  expect(solveRaw).not.toHaveBeenCalled()
+})
+
+it('needs no proof that no build meets the requirements where the fast search is certain', async () => {
+  found(100, false, 100, { impossible: true })
+  const solve = createTeamSolver(solveRaw)
+  expect(await solve(input())).toBeUndefined()
+  expect(await solve({ ...input(), unproven: true })).toBeUndefined()
+  // (remembered, for whatever it has to beat)
+  expect(await solve(input(90))).toBeUndefined()
+  expect(fast.fastSearch).toHaveBeenCalledTimes(2)
+  expect(proof.provenBest).not.toHaveBeenCalled()
   expect(solveRaw).not.toHaveBeenCalled()
 })
 
@@ -198,5 +241,8 @@ it('sweeps when the damage has no slope to follow', async () => {
   const solve = createTeamSolver(solveRaw)
   expect((await solve(input()))?.value).toBe(101)
   expect((await solve(input(undefined, MANY)))?.value).toBe(101)
-  expect(solveRaw).toHaveBeenCalledTimes(2)
+  // (whether a proof is asked for or not)
+  clearTeamOptSolveMemo()
+  expect((await solve({ ...input(90), unproven: true }))?.value).toBe(101)
+  expect(solveRaw).toHaveBeenCalledTimes(3)
 })

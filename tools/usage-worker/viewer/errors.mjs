@@ -22,6 +22,7 @@ const STEPS = new Map([
     `run ${name}`,
     { kind: 'run', label },
   ]),
+  ['stopped', { kind: 'use', label: 'The last sign of life' }],
 ])
 /** `166 write-rotation`: a step, and at which second of the visit */
 function stepOf(step) {

@@ -34,11 +34,14 @@ export interface ClimbRules {
   least?: (value: number) => number
   /**
    * What shape a rotation has, and the same one in others: a few changes seldom lead from one to
-   * another, so each has turns of its own. None: all have the same
+   * another, so each has turns of its own. None: all have the same. `score`: its play, once it has one
    */
   shapes?: {
     of: (steps: readonly RotationWordStep[]) => number
-    others: (steps: readonly RotationWordStep[]) => RotationWordStep[][]
+    others: (
+      steps: readonly RotationWordStep[],
+      score?: RotationScore
+    ) => RotationWordStep[][]
   }
   /** Once nothing promises anything any more it tries whatever is left, instead of ending */
   exhaustive?: boolean

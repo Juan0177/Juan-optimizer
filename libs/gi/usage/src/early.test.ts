@@ -123,6 +123,20 @@ describe('the watch in the page’s head', () => {
     expect(reload).toHaveBeenCalledTimes(2)
   })
 
+  it('minds no picture that did not load', () => {
+    sessionStorage.clear()
+    document.body.innerHTML =
+      '<img src="/wordmark.svg"><p class="boot-tag">Loading</p>'
+    run()
+    document.querySelector('img')!.dispatchEvent(new Event('error'))
+    expect(reload).not.toHaveBeenCalled()
+    expect(document.querySelector('.boot-tag')!.textContent).toBe('Loading')
+    window.dispatchEvent(new Event('load'))
+    vi.advanceTimersByTime(5000)
+    expect(posts).toEqual([])
+    expect(window.__GO_EARLY__!.take()).toEqual([])
+  })
+
   it('tells of a script that did not load, once the page has', () => {
     run()
     failScript()
