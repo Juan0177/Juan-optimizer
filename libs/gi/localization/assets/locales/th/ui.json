@@ -375,5 +375,12 @@
     "electroFrom": "ท่าไม้ตายของ Somnia"
   },
   "scrollTop": "เลื่อนกลับขึ้นบนสุด",
-  "privacy": "ความเป็นส่วนตัว"
+  "privacy": "ความเป็นส่วนตัว",
+  "agent": {
+    "atWork": "AI กำลังคำนวณ… {{percent}}%",
+    "stop": "หยุด",
+    "saved": "AI บันทึกทีม “{{name}}” แล้ว",
+    "equipped": "AI เปลี่ยนอุปกรณ์ของ: {{names}}",
+    "buildName": "จาก AI"
+  }
 }

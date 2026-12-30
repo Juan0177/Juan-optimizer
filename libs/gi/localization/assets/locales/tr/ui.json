@@ -386,5 +386,12 @@
     "electroFrom": "Somnia Patlaması"
   },
   "scrollTop": "Yukarı kaydır",
-  "privacy": "Gizlilik"
+  "privacy": "Gizlilik",
+  "agent": {
+    "atWork": "Bir yapay zekâ hesaplıyor… %{{percent}}",
+    "stop": "Durdur",
+    "saved": "Bir yapay zekâ “{{name}}” takımını kaydetti.",
+    "equipped": "Bir yapay zekâ ekipmanı değiştirdi: {{names}}",
+    "buildName": "Yapay zekâdan"
+  }
 }

@@ -53,6 +53,7 @@ import {
   hasStoredData,
 } from '@genshin-optimizer/common/database'
 import { useDatabases, withSlot } from '@genshin-optimizer/common/database-ui'
+import { AgentAccess } from './agent/AgentAccess'
 import ErrorBoundary from './ErrorBoundary'
 import { FeedbackButton } from './Feedback'
 import Footer from './Footer'
@@ -339,6 +340,7 @@ function App() {
               </HashRouter>
               <SaveErrorNotice />
               <StorageBlockedNotice />
+              <AgentAccess />
               <UndoToastHost />
               <ConfirmHost />
             </ErrorBoundary>

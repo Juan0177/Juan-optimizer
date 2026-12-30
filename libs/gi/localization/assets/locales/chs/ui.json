@@ -375,5 +375,12 @@
     "electroFrom": "Somnia爆发"
   },
   "scrollTop": "返回顶部",
-  "privacy": "隐私"
+  "privacy": "隐私",
+  "agent": {
+    "atWork": "AI正在计算… {{percent}}%",
+    "stop": "停止",
+    "saved": "AI已保存队伍“{{name}}”。",
+    "equipped": "AI已更改装备：{{names}}",
+    "buildName": "来自AI"
+  }
 }

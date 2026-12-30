@@ -133,6 +133,9 @@
       "@genshin-optimizer/gi/page-team/currentDps": [
         "./libs/gi/page-team/src/TeamOptimize/currentDps.ts"
       ],
+      "@genshin-optimizer/gi/page-team/teamLinkApply": [
+        "./libs/gi/page-team/src/teamLinkApply.ts"
+      ],
       "@genshin-optimizer/gi/page-team/import": [
         "./libs/gi/page-team/src/TeamLinkImport.tsx"
       ],

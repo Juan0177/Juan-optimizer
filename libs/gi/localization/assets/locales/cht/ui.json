@@ -375,5 +375,12 @@
     "electroFrom": "Somnia 元素爆發"
   },
   "scrollTop": "捲動回頂端",
-  "privacy": "隱私權"
+  "privacy": "隱私權",
+  "agent": {
+    "atWork": "AI 正在計算… {{percent}}%",
+    "stop": "停止",
+    "saved": "AI 已儲存隊伍「{{name}}」。",
+    "equipped": "AI 已變更裝備：{{names}}",
+    "buildName": "來自 AI"
+  }
 }

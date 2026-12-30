@@ -386,5 +386,12 @@
     "electroFrom": "Burst von Somnia"
   },
   "scrollTop": "Nach oben scrollen",
-  "privacy": "Datenschutz"
+  "privacy": "Datenschutz",
+  "agent": {
+    "atWork": "Eine KI rechnet gerade… {{percent}}%",
+    "stop": "Stopp",
+    "saved": "Eine KI hat das Team „{{name}}“ gespeichert.",
+    "equipped": "Ausrüstung von einer KI geändert: {{names}}",
+    "buildName": "Von einer KI"
+  }
 }

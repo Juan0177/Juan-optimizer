@@ -397,5 +397,12 @@
     "electroFrom": "Supremo de Somnia"
   },
   "scrollTop": "Voltar ao topo",
-  "privacy": "Privacidade"
+  "privacy": "Privacidade",
+  "agent": {
+    "atWork": "Uma IA está calculando… {{percent}}%",
+    "stop": "Parar",
+    "saved": "Uma IA salvou a equipe “{{name}}”.",
+    "equipped": "Equipamento mudado por uma IA: {{names}}",
+    "buildName": "De uma IA"
+  }
 }
