@@ -3,6 +3,7 @@ import { ArtCharDatabase } from '../ArtCharDatabase'
 import { initTeamOpt } from '../DataManagers/TeamOpt'
 import type { TeamKqmSavedRun } from './TeamKqmResultsEntry'
 import { runStorageKey, TEAM_KQM_RUNS_KEPT } from './TeamKqmResultsEntry'
+import { runChangedAt } from './TeamOptResultsEntry'
 
 const saved = (savedAt = 1_700_000_000_000): TeamKqmSavedRun => ({
   savedAt,
@@ -221,6 +222,31 @@ describe('database.teamKqmResults (last KQM theorycrafting runs)', () => {
     expect(
       new ArtCharDatabase(1, storage).teamKqmResults.getRun('team_1')
     ).toBeUndefined()
+  })
+
+  it('knows when a team’s run last became what it is: later than the one before', () => {
+    const now = 1_800_000_000_000
+    vi.useFakeTimers({ toFake: ['Date'], now })
+    try {
+      const storage = new SandboxStorage()
+      const { teamKqmResults } = new ArtCharDatabase(1, storage)
+      const changedAt = (results = teamKqmResults) =>
+        runChangedAt(results.get().runs['team_1'])
+      teamKqmResults.setRun('team_1', saved(5))
+      const putBack = teamKqmResults.keepRun('team_1')
+      expect(changedAt()).toBe(now)
+      teamKqmResults.setRun('team_1', saved(6))
+      expect(changedAt()).toBe(now + 1)
+      vi.setSystemTime(now - 1000)
+      putBack()
+      expect(teamKqmResults.getRun('team_1')?.savedAt).toBe(5)
+      expect(changedAt()).toBe(now + 2)
+      expect(changedAt(new ArtCharDatabase(1, storage).teamKqmResults)).toBe(
+        now + 2
+      )
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('removes a stored run its index no longer lists', () => {

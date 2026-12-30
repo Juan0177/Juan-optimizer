@@ -68,7 +68,20 @@ export type TeamOptRunIndex = Pick<
   'savedAt' | 'sensitivity'
 > & {
   summary?: TeamOptRunSummary
+  /** (absent: a result from before this was kept; see `runChangedAt`) */
+  changedAt?: number
 }
+
+/**
+ * When a team's saved result last became what it is: found, its equipment ranked, or put back by
+ * Undo. Of two devices' results the later one is the team's
+ */
+export const runChangedAt = (run: { savedAt: number; changedAt?: number }) =>
+  run.changedAt ?? run.savedAt
+/** ...for one saved now: later than the one it takes the place of, whatever the clock says */
+export const nextRunChange = (
+  before: { savedAt: number; changedAt?: number } | undefined
+) => Math.max(Date.now(), before ? runChangedAt(before) + 1 : 0)
 
 const isFiniteNumber = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v)
@@ -249,6 +262,9 @@ export class TeamOptResultsEntry extends DataEntry<
       const summary = validSummary(saved['summary'])
       runs[teamId] = {
         savedAt: typeof saved['savedAt'] === 'number' ? saved['savedAt'] : 0,
+        ...(isFiniteNumber(saved['changedAt'])
+          ? { changedAt: saved['changedAt'] }
+          : {}),
         ...(sensitivity ? { sensitivity } : {}),
         ...(summary ? { summary } : {}),
       }
@@ -372,6 +388,7 @@ export class TeamOptResultsEntry extends DataEntry<
     const summary = teamOptRunSummary(run)
     runs[teamId] = {
       savedAt,
+      changedAt: nextRunChange(runs[teamId]),
       ...(sensitivities ? { sensitivity: sensitivities } : {}),
       ...(summary ? { summary } : {}),
     }

@@ -4,7 +4,7 @@ import { validateTeamOpt } from '../DataManagers/teamOptSchema'
 import type { PackedKqmRun } from './packKqmRun'
 import { isPackedKqmRun, packKqmRun, unpackKqmRun } from './packKqmRun'
 import type { TeamOptSavedSensitivity } from './TeamOptResultsEntry'
-import { validSensitivity } from './TeamOptResultsEntry'
+import { nextRunChange, validSensitivity } from './TeamOptResultsEntry'
 
 /**
  * A team's last KQM theorycrafting run, kept across reloads. The run's shape belongs to KQM mode
@@ -60,6 +60,8 @@ export interface TeamKqmRunSummary {
 /** A team's saved run in the entry: when, and for which members (its run is under its own key) */
 export interface TeamKqmRunIndex {
   savedAt: number
+  /** (see `runChangedAt`) */
+  changedAt?: number
   members: string[]
   /**
    * What raises the damage of the run's builds, as far as it was computed (small: kept here, not
@@ -206,7 +208,7 @@ export class TeamKqmResultsEntry extends DataEntry<
       isObject(obj['runs']) ? obj['runs'] : {}
     )) {
       if (!isObject(saved)) continue
-      const { savedAt, members } = saved
+      const { savedAt, changedAt, members } = saved
       if (!Array.isArray(members) || members.some((m) => typeof m !== 'string'))
         continue
       let packed: string | undefined
@@ -232,6 +234,7 @@ export class TeamKqmResultsEntry extends DataEntry<
       const sensitivity = validSensitivity(saved['sensitivity'])
       runs[teamId] = {
         savedAt: typeof savedAt === 'number' ? savedAt : 0,
+        ...(isFiniteNumber(changedAt) ? { changedAt } : {}),
         members: members as string[],
         ...(sensitivity ? { sensitivity } : {}),
       }
@@ -364,7 +367,7 @@ export class TeamKqmResultsEntry extends DataEntry<
       this.dropRun(oldest)
     }
     this.packedRuns.set(teamId, packed)
-    runs[teamId] = index
+    runs[teamId] = { ...index, changedAt: nextRunChange(runs[teamId]) }
     for (const id of others.slice(TEAM_KQM_RUNS_KEPT - 1)) {
       delete runs[id]
       this.dropRun(id)

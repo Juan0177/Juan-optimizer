@@ -2,7 +2,7 @@ import { SandboxStorage } from '@genshin-optimizer/common/database'
 import { ArtCharDatabase } from '../ArtCharDatabase'
 import { initTeamOpt } from '../DataManagers/TeamOpt'
 import type { TeamOptSavedRun } from './TeamOptResultsEntry'
-import { runStorageKey } from './TeamOptResultsEntry'
+import { runChangedAt, runStorageKey } from './TeamOptResultsEntry'
 
 const run = (): TeamOptSavedRun => ({
   savedAt: 1_700_000_000_000,
@@ -146,6 +146,7 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
     )
     expect(second.teamOptResults.get().runs['team_1']).toEqual({
       savedAt: run().savedAt,
+      changedAt: expect.any(Number),
       summary: { total: 2, rotationTime: 21, members: ['Mitya'] },
     })
   })
@@ -297,5 +298,58 @@ describe('database.teamOptResults (last Team Optimize results)', () => {
     database.clear()
     expect(database.teamOptResults.get().runs).toEqual({})
     expect(storage.getString(runStorageKey('ok'))).toBeUndefined()
+  })
+})
+
+describe('when a team’s result last changed', () => {
+  const NOW = 1_800_000_000_000
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: NOW }))
+  afterEach(() => void vi.useRealTimers())
+
+  const changedAt = ({ teamOptResults }: ArtCharDatabase, team = 'team_1') =>
+    runChangedAt(teamOptResults.get().runs[team])
+
+  it('is when it was saved, across a reload, whenever it was found', () => {
+    const storage = new SandboxStorage()
+    new ArtCharDatabase(1, storage).teamOptResults.setRun('team_1', run())
+    expect(changedAt(new ArtCharDatabase(1, storage))).toBe(NOW)
+  })
+
+  it('is later than that of the one before, also with a clock that was put back', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    const { teamOptResults } = database
+    teamOptResults.setRun('team_1', run())
+    const before = teamOptResults.getRun('team_1')
+    teamOptResults.setRun('team_1', run())
+    expect(changedAt(database)).toBe(NOW + 1)
+    vi.setSystemTime(NOW - 86_400_000)
+    // (Undo puts the one before back: it is the team's last then)
+    teamOptResults.setRun('team_1', before)
+    expect(changedAt(database)).toBe(NOW + 2)
+    vi.setSystemTime(NOW + 1000)
+    teamOptResults.setRun('team_1', run())
+    expect(changedAt(database)).toBe(NOW + 1000)
+  })
+
+  it('stays where only what raises its damage was worked out', () => {
+    const database = new ArtCharDatabase(1, new SandboxStorage())
+    database.teamOptResults.setRun('team_1', run())
+    vi.setSystemTime(NOW + 1000)
+    database.teamOptResults.setSensitivity(
+      'team_1',
+      run().savedAt,
+      0,
+      sensitivity
+    )
+    expect(changedAt(database)).toBe(NOW)
+  })
+
+  it('is when it was found, for one from before that was kept', () => {
+    const storage = new SandboxStorage()
+    const first = new ArtCharDatabase(1, storage)
+    first.teamOptResults.setRun('team_1', run())
+    const { changedAt: _, ...index } = first.teamOptResults.get().runs['team_1']
+    first.teamOptResults.set({ runs: { team_1: index } })
+    expect(changedAt(new ArtCharDatabase(1, storage))).toBe(run().savedAt)
   })
 })
