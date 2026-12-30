@@ -4,6 +4,12 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.2.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.3) (2026-12-30)
+
+### Improved
+
+- **Many teams.** The app takes a good deal less memory where teams have names or notes in letters such as Korean, Japanese, Chinese or Russian.
+
 ## [v2.2.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.2) (2026-12-30)
 
 ### Fixed

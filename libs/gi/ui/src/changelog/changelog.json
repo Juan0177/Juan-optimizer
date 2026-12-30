@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.2.3",
+    "date": "2026-12-30",
+    "improved": [
+      "**Many teams.** The app takes a good deal less memory where teams have names or notes in letters such as Korean, Japanese, Chinese or Russian."
+    ]
+  },
+  {
     "version": "2.2.2",
     "date": "2026-12-30",
     "fixed": [
