@@ -50,8 +50,8 @@ const file = (folder, name) => {
     return undefined
   }
 }
-const asked = ({ wants, days, ...choices }) => [
-  { ...choices, days: Number(days) },
+const asked = ({ wants, days, hours, ...choices }) => [
+  { ...choices, days: Number(days), ...(hours && { hours: Number(hours) }) },
   wants,
 ]
 

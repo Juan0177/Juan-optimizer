@@ -9,10 +9,13 @@ import { compareVersions, errorList } from './errors.mjs'
 import { isOf, usageNumbers } from './numbers.mjs'
 import { reading } from './reading.mjs'
 import { stackReader } from './stacks.mjs'
-import { daysUpTo, readUsage, wranglerQuery } from './store.mjs'
+import { daysUpTo, readNewUsage, wranglerQuery } from './store.mjs'
 
 const STATE = join(homedir(), '.config', 'stellar-feedback')
 const I18N = join(import.meta.dirname, '../../../libs/gi/i18n/src/i18n.ts')
+
+/** The last hours are read more often than the last days */
+const HOURS_MAX_AGE = 5 * 60_000
 
 /** The languages the site has */
 export const siteLanguages = () =>
@@ -44,13 +47,14 @@ export function createReports(where) {
   /** The numbers of each choice, until newer visits are read: 90 days take half a second */
   let numbersOf = new Map()
   const reads = reading(async () => {
-    data = await readUsage({
+    data = await readNewUsage({
       query,
       cache: where === '--local' ? undefined : cache,
+      last: data,
     })
     numbersOf = new Map()
   })
-  const read = (wants) => reads.ask(wants, !!data)
+  const read = (wants, maxAge) => reads.ask(wants, !!data, maxAge)
 
   /** An error's places, kept once they are known: a source map takes a second to read */
   function placesReader() {
@@ -79,7 +83,7 @@ export function createReports(where) {
   return {
     read,
     async usage(filters, wants) {
-      await read(wants)
+      await read(wants, filters.hours ? HOURS_MAX_AGE : undefined)
       const choice = JSON.stringify(filters)
       if (data && !numbersOf.has(choice))
         numbersOf.set(choice, usageNumbers(data, filters, languages))

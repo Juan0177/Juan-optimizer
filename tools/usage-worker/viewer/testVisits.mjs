@@ -11,6 +11,7 @@ export const visit = (more = {}) => ({
 
 export const where = (more = {}) => ({
   ...{ day: '2026-12-28', site: 'released', country: 'IN' },
+  minute: Date.parse('2026-12-28T10:00:00Z') / 60_000,
   ...{ browser: 'Chrome 159', os: 'Windows', device: 'desktop' },
   ...more,
 })

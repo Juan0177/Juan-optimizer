@@ -7,6 +7,7 @@ import {
   card,
   chip,
   choicesFrom,
+  clockOf,
   counted,
   dayName,
   duration,
@@ -29,13 +30,25 @@ import {
 const DEFAULTS = {
   ...{ tab: 'visits', days: '30', site: 'all', chart: 'visits' },
   ...{ visitors: 'all', device: 'all', lang: 'all' },
+  /** The last hours, in place of `days` */
+  hours: '',
 }
 const PERIODS = [
+  ['0.5h', '30 min'],
+  ['1h', '1 h'],
+  ['3h', '3 h'],
+  ['12h', '12 h'],
+  ['24h', '24 h'],
   ['7', '7 days'],
   ['30', '30 days'],
   ['90', '90 days'],
   ['0', 'All'],
 ]
+const periodOf = ({ days, hours }) => (hours ? `${hours}h` : days)
+const choiceOf = (period) =>
+  period.endsWith('h')
+    ? { days: DEFAULTS.days, hours: period.slice(0, -1) }
+    : { days: period, hours: '' }
 
 const share = (n, whole) => (whole ? n / whole : 0)
 
@@ -44,7 +57,8 @@ function visits(numbers, choices, choose) {
   const steps = pathOf(path)
   const broke = problems.filter((x) => x.visits)
   const errorsAt = new URLSearchParams({
-    ...{ days: choices.days === '0' ? '90' : choices.days },
+    days:
+      (choices.hours && '7') || (choices.days === '0' ? '90' : choices.days),
     site: choices.site,
   })
   return [
@@ -183,7 +197,7 @@ function runs({ runs, isAll, seen }) {
     of: (x) => share(x[end], x.started),
     show: (x) => percent(share(x[end], x.started)),
   })
-  if (!used.length) return [card({}, nothing('run', 'No runs in these days'))]
+  if (!used.length) return [card({}, nothing('run', 'No runs in this time'))]
   return [
     card(
       {
@@ -488,6 +502,19 @@ function visitorsPart(numbers) {
   ]
 }
 
+/** What the last hours' numbers are of */
+function hoursNote({ days, step, since }) {
+  const known = since && new Date(since)
+  const isToday = known?.toDateString() === new Date().toDateString()
+  return el(
+    'p.note',
+    {},
+    `Visits going on from ${clockOf(days[0].at)} to ${clockOf(days.at(-1).at + step * 60_000)}, each with all it did since it began.`,
+    known &&
+      ` Times are only known since ${clockOf(known)}${isToday ? '' : ` on ${dayName(known.toISOString().slice(0, 10))}`}.`
+  )
+}
+
 const TABS = [
   ['visits', 'Visits', visits],
   ['pages', 'Pages', pages],
@@ -502,7 +529,7 @@ export function openUsage(root) {
   let end = () => {}
   if (!isMetric(choices.chart)) choices.chart = 'visits'
   const tabs = el('div')
-  const controls = el('div.filters.at-end')
+  const controls = el('div.filters.on-own-line')
   const shown = el('div.stack')
   fill(
     root,
@@ -511,7 +538,7 @@ export function openUsage(root) {
   )
 
   const drawControls = () => {
-    const isAll = choices.days === '0'
+    const isAll = !choices.hours && choices.days === '0'
     const only = isAll
       ? { disabled: true, title: 'Only known of the last 90 days' }
       : {}
@@ -535,7 +562,9 @@ export function openUsage(root) {
     )
     fill(
       controls,
-      segmented('Period', PERIODS, choices.days, (days) => choose({ days })),
+      segmented('Period', PERIODS, periodOf(choices), (period) =>
+        choose(choiceOf(period))
+      ),
       select(
         'Site',
         [['all', 'Both sites'], ...Object.entries(SITES)],
@@ -567,16 +596,17 @@ export function openUsage(root) {
     const [, , parts] = TABS.find(([name]) => name === choices.tab) ?? TABS[0]
     fill(
       shown,
+      numbers.step && hoursNote(numbers),
       numbers.headline.visits
         ? parts(numbers, choices, choose)
         : card({}, nothing('usage', 'No visits in this choice yet'))
     )
   }
   function follow() {
-    const { tab: _tab, chart: _chart, ...asked } = choices
+    const { tab: _tab, chart: _chart, hours, ...asked } = choices
     end()
     shown.classList.add('waiting')
-    end = usageOf(asked).follow((found) => {
+    end = usageOf({ ...asked, ...(hours && { hours }) }).follow((found) => {
       shown.classList.remove('waiting')
       numbers = found.numbers
       drawControls()

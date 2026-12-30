@@ -4,6 +4,9 @@ import names from '../../../libs/gi/usage/src/names.json' with { type: 'json' }
 import { daysUpTo } from './store.mjs'
 
 const DAY = 86_400_000
+const MINUTE = 60_000
+/** The last hours, by how many: the minutes of a column in their chart */
+const STEPS = { 0.5: 5, 1: 5, 3: 15, 12: 60, 24: 60 }
 const share = (part, whole) => (whole ? part / whole : 0)
 const sum = (values) => values.reduce((a, b) => a + b, 0)
 
@@ -118,19 +121,23 @@ const VISITORS = {
 export const isOf = (site) => (row) =>
   site === 'all' ? row.site !== 'local' : row.site === site
 
-const headline = (totals, visits, days) => {
+/** What visits come to: a period's, and a day's or some minutes' of its chart */
+const figuresOf = (totals, visits) => {
   const count = totals.of('visit').visits
   return {
     visits: count,
     newcomers: totals.of('first', 'ever').visits,
-    perDay: totals.of('first', 'day').visits / days,
-    perWeek:
-      days < 7 ? undefined : totals.of('first', 'week').visits / (days / 7),
     seconds: usualSeconds(visits),
     ran: share(totals.of('ran').visits, count),
     broke: share(totals.of('broke').visits, count),
   }
 }
+const headline = (totals, visits, days) => ({
+  ...figuresOf(totals, visits),
+  perDay: totals.of('first', 'day').visits / days,
+  perWeek:
+    days < 7 ? undefined : totals.of('first', 'week').visits / (days / 7),
+})
 
 const runsOf = (totals, visits) =>
   Object.entries(names.runs).map(([name, label]) => {
@@ -195,26 +202,60 @@ function pathOf(visits) {
 }
 
 /**
- * `days`: 0 for all days there are; of those older than the visits only the totals are known, so
- * then the other choices do not count.
+ * The visits of the last `hours` until all was read: those going on in that time, from when they were
+ * first heard from until they last were. A visit counts with all it did since it began: nobody knows
+ * when in it that was.
  */
-export function usageNumbers(
-  { visits, cases, daily },
-  { days, site, device = 'all', lang = 'all', visitors = 'all' },
-  languages,
-  now = Date.now()
-) {
+function lastHours({ wanted, addsIn }, hours, readAt) {
+  const step = STEPS[hours]
+  const minutes = hours * 60
+  const end = Math.floor(readAt / MINUTE) + 1
+  const start = end - minutes
+  const timed = wanted.filter((visit) => visit.seen)
+  /** Visits from before the counter kept times have none, or no first one */
+  const since = timed.reduce(
+    (first, { began, seen }) => Math.min(first, began ?? seen),
+    end
+  )
+  const between = (from, to) => {
+    const own = timed.filter(
+      ({ began, seen }) => (began ?? 0) < to && seen >= from
+    )
+    return { own, adds: own.flatMap(addsIn) }
+  }
+  const its = between(start, end)
+  const earlier =
+    start - minutes >= since ? between(start - minutes, start) : undefined
+  return {
+    ...its,
+    more: {
+      step,
+      /** (ms; only where it is later than the period's start) */
+      since: since > start ? since * MINUTE : undefined,
+      days: Array.from({ length: minutes / step }, (_, i) => {
+        const from = start + i * step
+        const { own, adds } = between(from, from + step)
+        return {
+          at: from * MINUTE,
+          isBefore: from + step <= since,
+          ...figuresOf(new Totals(adds), own),
+        }
+      }),
+      headline: {
+        ...figuresOf(new Totals(its.adds), its.own),
+        began: its.own.filter(({ began }) => began >= start).length,
+      },
+      before: earlier && figuresOf(new Totals(earlier.adds), earlier.own),
+    },
+  }
+}
+
+/**
+ * The visits of the last `days` (0: of all there are), counted on the day they began. Of days older
+ * than the visits only the totals are known, `old`.
+ */
+function lastDays({ wanted, addsIn, ofSite, daily }, { days, site }, now) {
   const isAll = !days
-  const ofSite = visits.filter(isOf(site))
-  const wanted = isAll
-    ? ofSite
-    : ofSite.filter(
-        (visit) =>
-          (device === 'all' || visit.device === device) &&
-          (lang === 'all' || visit.lang === lang) &&
-          VISITORS[visitors](visit)
-      )
-  const casesOf = Map.groupBy(cases, (row) => row.visit)
   const [today] = daysUpTo(now, 1)
   const seen = ofSite.reduce((day, x) => (x.day < day ? x.day : day), today)
   const old = isAll
@@ -226,23 +267,13 @@ export function usageNumbers(
   /** The totals of the visits from a day until before another */
   const between = (from, to) => {
     const own = wanted.filter((visit) => visit.day >= from && visit.day < to)
-    const adds = own.flatMap((x) => addsOf(x, casesOf.get(x.id) ?? []))
-    return { own, adds }
+    return { own, adds: own.flatMap(addsIn) }
   }
   const listed = daysUpTo(now, isAll ? counted : Math.min(days, counted))
   const { own, adds } = between(listed[0], '~')
-  const totals = new Totals([...old, ...adds])
   const start = daysUpTo(now, days * 2)[0]
   const earlier =
     !isAll && start >= begun ? between(start, listed[0]) : undefined
-
-  const count = totals.of('visit').visits
-  const named = (kind, labels) =>
-    Object.entries(labels)
-      .map(([name, label]) => ({ name, label, ...totals.of(kind, name) }))
-      .map((x) => ({ ...x, share: share(x.visits, count) }))
-  const mostFirst = (list) => list.sort((a, b) => b.visits - a.visits)
-  const addsIn = (visit) => addsOf(visit, casesOf.get(visit.id) ?? [])
   const perDay = Map.groupBy(
     [
       ...old,
@@ -252,24 +283,64 @@ export function usageNumbers(
   )
   const ownPerDay = Map.groupBy(own, byDay)
   return {
+    own,
+    adds: [...old, ...adds],
+    more: {
+      days: listed.map((day) => {
+        const its = new Totals(perDay.get(day) ?? [])
+        return {
+          day,
+          ...figuresOf(its, ownPerDay.get(day) ?? []),
+          visitors: its.of('first', 'day').visits,
+        }
+      }),
+      /** The first day of what only the visits tell: usual times, languages, the newcomers' way */
+      seen: isAll ? seen : listed[0],
+      headline: headline(new Totals([...old, ...adds]), own, listed.length),
+      before:
+        earlier &&
+        headline(new Totals(earlier.adds), earlier.own, listed.length),
+    },
+  }
+}
+
+/**
+ * The numbers of the last `days` (0: all there are; then the choices but the site do not count, as
+ * for the oldest days only the totals are known) or, with `hours`, of the last of those.
+ */
+export function usageNumbers(
+  { visits, cases, daily, readAt },
+  { days, hours, site, device = 'all', lang = 'all', visitors = 'all' },
+  languages,
+  now = Date.now()
+) {
+  const isAll = !hours && !days
+  const ofSite = visits.filter(isOf(site))
+  const wanted = isAll
+    ? ofSite
+    : ofSite.filter(
+        (visit) =>
+          (device === 'all' || visit.device === device) &&
+          (lang === 'all' || visit.lang === lang) &&
+          VISITORS[visitors](visit)
+      )
+  const casesOf = Map.groupBy(cases, (row) => row.visit)
+  const addsIn = (visit) => addsOf(visit, casesOf.get(visit.id) ?? [])
+  const { own, adds, more } =
+    hours in STEPS
+      ? lastHours({ wanted, addsIn }, hours, readAt)
+      : lastDays({ wanted, addsIn, ofSite, daily }, { days, site }, now)
+  const totals = new Totals(adds)
+
+  const count = totals.of('visit').visits
+  const named = (kind, labels) =>
+    Object.entries(labels)
+      .map(([name, label]) => ({ name, label, ...totals.of(kind, name) }))
+      .map((x) => ({ ...x, share: share(x.visits, count) }))
+  const mostFirst = (list) => list.sort((a, b) => b.visits - a.visits)
+  return {
     isAll,
-    days: listed.map((day) => {
-      const its = new Totals(perDay.get(day) ?? [])
-      const { visits } = its.of('visit')
-      return {
-        ...{ day, visits },
-        newcomers: its.of('first', 'ever').visits,
-        visitors: its.of('first', 'day').visits,
-        seconds: usualSeconds(ownPerDay.get(day) ?? []),
-        ran: share(its.of('ran').visits, visits),
-        broke: share(its.of('broke').visits, visits),
-      }
-    }),
-    /** The first day of what only the visits tell: usual times, languages, the newcomers' way */
-    seen: isAll ? seen : listed[0],
-    headline: headline(totals, own, listed.length),
-    before:
-      earlier && headline(new Totals(earlier.adds), earlier.own, listed.length),
+    ...more,
     pages: mostFirst(named('page', names.pages)),
     uses: Object.entries(names.uses).map(([group, uses]) => ({
       group,

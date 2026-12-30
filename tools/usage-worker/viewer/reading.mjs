@@ -22,10 +22,10 @@ export function reading(read) {
   return {
     /**
      * What is known already (`isKnown`) is shown at once, an old one read again meanwhile. `wants`:
-     * `refresh` a new one now, `settled` the one being read.
+     * `refresh` a new one now, `settled` the one being read. `maxAge`: from when on it is old, in ms.
      */
-    async ask(wants, isKnown) {
-      if (wants === 'refresh' || Date.now() - readAt >= REFRESH_MS) start()
+    async ask(wants, isKnown, maxAge = REFRESH_MS) {
+      if (wants === 'refresh' || Date.now() - readAt >= maxAge) start()
       if (wants || !isKnown) await loading
     },
     state: () => ({ error, readAt, isReading: !!loading }),

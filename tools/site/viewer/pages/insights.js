@@ -169,7 +169,7 @@ function broke({ problems, headline, before }) {
     {
       ...{ icon: 'crash', tone: 'bad', weight: isMore ? 10 : 7 },
       title: `${percent(headline.broke)} of the visits broke`,
-      text: `Mostly: ${worst.label.toLowerCase()}, ${counted(worst.visits, 'visit')}${isMore ? `; ${percent(before.broke)} in the days before` : ''}`,
+      text: `Mostly: ${worst.label.toLowerCase()}, ${counted(worst.visits, 'visit')}${isMore ? `; ${percent(before.broke)} before that` : ''}`,
       href: '/errors?level=high',
     },
   ]
