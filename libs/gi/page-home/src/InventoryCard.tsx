@@ -2,6 +2,7 @@ import {
   useDataManagerKeys,
   useDataManagerValues,
 } from '@genshin-optimizer/common/database-ui'
+import { lazyPart } from '@genshin-optimizer/common/react-util'
 import { AnvilIcon } from '@genshin-optimizer/common/svgicons'
 import { objKeyMap } from '@genshin-optimizer/common/util'
 import type { ArtifactSetKey, WeaponKey } from '@genshin-optimizer/gi/consts'
@@ -18,31 +19,32 @@ import { TeamIcon } from '@genshin-optimizer/gi/ui'
 import PeopleIcon from '@mui/icons-material/People'
 import { alpha, Box, ButtonBase } from '@mui/material'
 import type { ReactNode } from 'react'
-import { lazy, Suspense, useId, useMemo } from 'react'
+import { Suspense, useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 import { SectionTitle } from './SectionTitle'
 
-// (the pictures are only needed once there is something to show: a first visit loads none)
-const art = () => import('./HomeTileArt.js')
-const CharacterArt = lazy(() =>
-  art().then((m) => ({ default: m.CharacterArt }))
+// (the pictures are only needed once there is something to show: a first visit waits for none)
+const CharacterArt = lazyPart(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.CharacterArt }))
 )
-const ArtifactTileArt = lazy(() =>
-  art().then((m) => ({ default: m.ArtifactTileArt }))
+const ArtifactTileArt = lazyPart(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.ArtifactTileArt }))
 )
-const WeaponTileArt = lazy(() =>
-  art().then((m) => ({ default: m.WeaponTileArt }))
+const WeaponTileArt = lazyPart(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.WeaponTileArt }))
 )
-const WeaponTypeIcon = lazy(() =>
-  art().then((m) => ({ default: m.WeaponTypeIcon }))
+const WeaponTypeIcon = lazyPart(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.WeaponTypeIcon }))
 )
-const HomeElementIcon = lazy(() =>
-  art().then((m) => ({ default: m.HomeElementIcon }))
+const HomeElementIcon = lazyPart(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.HomeElementIcon }))
 )
-const HomeSlotIcon = lazy(() =>
-  art().then((m) => ({ default: m.HomeSlotIcon }))
+const HomeSlotIcon = lazyPart(() =>
+  import('./HomeTileArt.js').then((m) => ({ default: m.HomeSlotIcon }))
 )
+/** Fetches the script they are all in */
+export const tileArtAhead = CharacterArt.ahead
 
 /** What the inventory holds, each a way in: how many, and of which kind (nothing yet: not shown) */
 export default function InventoryCard() {

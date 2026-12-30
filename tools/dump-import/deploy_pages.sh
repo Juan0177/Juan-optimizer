@@ -62,6 +62,9 @@ git add -A
 # deploy.
 python3 -I $REPO_ROOT/tools/site/prune_site.py $SITE $REPO_ROOT/dist/apps/frontend 12 --apply ||
   echo "WARNING: old builds not pruned (the deploy goes on)"
+# tabs a browser brings back with the page of a build from before v2.0.1 load anew by themselves
+node $REPO_ROOT/tools/site/old-starts.mjs $SITE beta && git add assets ||
+  echo "WARNING: no start scripts for old tabs (the deploy goes on)"
 git -c user.name="$OWNER" -c user.email="$OWNER@users.noreply.github.com" commit -q -m "Deploy v$VERSION $(date '+%F %T')" || echo "nothing changed"
 git push -q origin $BRANCH
 gh api -X POST repos/$OWNER/$REPO/pages -f "source[branch]=$BRANCH" -f "source[path]=/" >/dev/null 2>&1 || true
@@ -105,10 +108,14 @@ else
   fi
   if ! node tools/site/keep-builds.mjs dist/apps/frontend-released $COM_SITE 12; then
     echo "WARNING: too many files to upload: stellaroptimizer.com not updated"
-  elif upload_com "v$VERSION"; then
-    COM_LIVE=1
   else
-    echo "WARNING: the Cloudflare Pages upload failed: stellaroptimizer.com still serves the previous version"
+    node tools/site/old-starts.mjs $COM_SITE released ||
+      echo "WARNING: no start scripts for old tabs (the deploy goes on)"
+    if upload_com "v$VERSION"; then
+      COM_LIVE=1
+    else
+      echo "WARNING: the Cloudflare Pages upload failed: stellaroptimizer.com still serves the previous version"
+    fi
   fi
 fi
 # tell Bing/Yandex/… about the changed pages (waits until the deploy serves them)

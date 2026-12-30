@@ -1,8 +1,14 @@
 // @vitest-environment jsdom
 import { act, render } from '@testing-library/react'
 import { Suspense } from 'react'
-import { expect, it, vi } from 'vitest'
-import { fetchAhead, isOnlyAhead, lazyPart } from './lazyPart'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  fetchAhead,
+  fetchNextAhead,
+  isOnlyAhead,
+  lazyPart,
+  onDemand,
+} from './lazyPart'
 
 /** What a part's built `import()` of `file` is, and what its script comes to */
 function script(file: string) {
@@ -81,4 +87,59 @@ it('fetches a script that is no part ahead', async () => {
   plain.fail()
   await expect(fetched).rejects.toThrow('no')
   expect(plain.isOnlyAhead()).toBe(false)
+})
+
+describe('what the page may need later', () => {
+  it('is fetched one after the other, each once', async () => {
+    const part = script('./part-Ab12.js')
+    const other = script('./other-Ab12.js')
+    lazyPart(part.load)
+    const loadOther = onDemand(other.load)
+    const first = fetchNextAhead()
+    expect(part.load).toHaveBeenCalledTimes(1)
+    expect(other.load).not.toHaveBeenCalled()
+    expect(part.isOnlyAhead()).toBe(true)
+    part.come()
+    await first
+    void fetchNextAhead()
+    expect(other.load).toHaveBeenCalledTimes(1)
+    expect(other.isOnlyAhead()).toBe(true)
+    // (asked for while it is on its way: the page waits for it from here on)
+    const used = loadOther()
+    expect(other.isOnlyAhead()).toBe(false)
+    other.come()
+    await used
+    expect(fetchNextAhead()).toBeUndefined()
+  })
+
+  it('is not fetched ahead once it was asked for', () => {
+    const shown = script('./asked-Ab12.js')
+    const used = script('./used-Ab12.js')
+    void lazyPart(shown.load).preload()
+    void onDemand(used.load)()
+    expect(fetchNextAhead()).toBeUndefined()
+    expect(shown.isOnlyAhead()).toBe(false)
+    expect(used.isOnlyAhead()).toBe(false)
+  })
+
+  it('is left for the page when it did not arrive', async () => {
+    const gone = script('./gone-Ab12.js')
+    const Part = lazyPart(gone.load)
+    const fetched = fetchNextAhead()
+    gone.fail()
+    await expect(fetched).rejects.toThrow('no')
+    expect(fetchNextAhead()).toBeUndefined()
+    void Part.preload()
+    expect(gone.load).toHaveBeenCalledTimes(2)
+    expect(gone.isOnlyAhead()).toBe(false)
+  })
+
+  it('has one script of several parts fetched once', () => {
+    const both = script('./shared-Ab12.js')
+    lazyPart(both.load)
+    const Shown = lazyPart(both.load)
+    void Shown.preload()
+    expect(fetchNextAhead()).toBeUndefined()
+    expect(both.isOnlyAhead()).toBe(false)
+  })
 })

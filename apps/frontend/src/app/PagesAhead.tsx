@@ -27,8 +27,8 @@ export type AheadPage = {
   path: string
   /** Its addresses, if not that one alone */
   pattern?: string
-  /** Fetches its code */
-  load?: () => Promise<unknown>
+  /** Fetches its code, and what it shows with other data: it is drawn once they are here */
+  load: () => Promise<unknown>
 }
 
 /** A page on screen, or one drawn ahead */
@@ -117,9 +117,8 @@ export function PagesAhead({
       if (!dropped) setSlots((slots) => withAhead(slots, next, shown))
     }
     const cancel = whenIdle(() => {
-      if (!next.load) add()
       // (offline: a failed import would reload the page, see main.tsx)
-      else if (navigator.onLine) next.load().then(add, () => undefined)
+      if (navigator.onLine) next.load().then(add, () => undefined)
     })
     return () => {
       dropped = true

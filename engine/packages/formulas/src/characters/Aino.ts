@@ -220,12 +220,16 @@ export const dmgFormulas = {
     a4_burst_dmgInc,
   },
   constellation2: {
-    dmg: customDmgNode(
-      sum(
-        prod(percent(dm.constellation2.atkDmg), input.total.atk),
-        prod(percent(dm.constellation2.eleMasDmg), input.total.eleMas)
-      ),
-      'burst'
+    dmg: greaterEq(
+      input.constellation,
+      2,
+      customDmgNode(
+        sum(
+          prod(percent(dm.constellation2.atkDmg), input.total.atk),
+          prod(percent(dm.constellation2.eleMasDmg), input.total.eleMas)
+        ),
+        'burst'
+      )
     ),
   },
 }

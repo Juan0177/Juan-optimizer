@@ -16,6 +16,8 @@
   "storageError": {
     "title": "Không thể mở dữ liệu của bạn",
     "body": "Không mở được cơ sở dữ liệu của trình duyệt. Dữ liệu của bạn vẫn được lưu trong trình duyệt này.",
+    "slowTitle": "Việc mở dữ liệu của bạn lâu hơn bình thường",
+    "slowBody": "Dữ liệu của bạn được lưu trong trình duyệt này. Trang web sẽ chạy ngay khi mở được dữ liệu.",
     "reload": "Tải lại"
   },
   "otherVersion": "Ở đó đang chạy một phiên bản khác của trang, nên tab này đã ngừng lưu. Những gì bạn đã đổi ở đây đến lúc này đều được lưu: tải lại để tiếp tục trong tab này."

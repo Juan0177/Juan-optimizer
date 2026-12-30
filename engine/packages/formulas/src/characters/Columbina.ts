@@ -158,11 +158,12 @@ export const a1Stacks_critRate_ = greaterEq(
   )
 )
 
-const c1Shield = greaterEq(
+const c1Ascendant = greaterEq(
   input.constellation,
   1,
-  greaterEq(tally.moonsign, 2, shieldNode('hp', dm.constellation1.shield, 0))
+  greaterEq(tally.moonsign, 2, 1)
 )
+const c1Shield = shieldNode('hp', dm.constellation1.shield, 0)
 const c1_lunar_specialDmg_ = greaterEq(
   input.constellation,
   1,
@@ -452,8 +453,8 @@ export const dmgFormulas = {
   },
   passive3: a0_lunar_baseDmg_obj,
   constellation1: {
-    shield: c1Shield,
-    shieldHydro: shieldElement('hydro', c1Shield),
+    shield: equal(c1Ascendant, 1, c1Shield),
+    shieldHydro: equal(c1Ascendant, 1, shieldElement('hydro', c1Shield)),
   },
 }
 

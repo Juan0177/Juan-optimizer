@@ -16,6 +16,8 @@
   "storageError": {
     "title": "Deine Daten konnten nicht geöffnet werden",
     "body": "Die Datenbank des Browsers ließ sich nicht öffnen. Deine Daten bleiben in diesem Browser gespeichert.",
+    "slowTitle": "Deine Daten zu öffnen dauert länger als sonst",
+    "slowBody": "Deine Daten sind in diesem Browser gespeichert. Die Seite startet, sobald sie geöffnet sind.",
     "reload": "Neu laden"
   },
   "otherVersion": "Dort läuft eine andere Version der Seite, darum speichert dieser Tab nicht mehr. Was du hier bisher geändert hast, ist gespeichert: Lade neu, um in diesem Tab weiterzumachen."

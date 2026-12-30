@@ -12,6 +12,7 @@ import {
   screen,
   within,
 } from '@testing-library/react'
+// biome-ignore lint/style/noRestrictedImports: no script of the site
 import { lazy, Suspense } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {

@@ -2,6 +2,7 @@ import { fetchAhead } from '@genshin-optimizer/common/react-util'
 import { isDev } from '@genshin-optimizer/common/util'
 import { reportProblem } from '@genshin-optimizer/gi/usage'
 import type { ErrorInfo, ReactNode } from 'react'
+// biome-ignore lint/style/noRestrictedImports: fetched ahead below, and it has a plain screen instead
 import { Component, lazy, Suspense } from 'react'
 
 const loadFallback = () => import('./ErrorFallback.js')

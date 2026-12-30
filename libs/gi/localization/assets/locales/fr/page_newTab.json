@@ -16,6 +16,8 @@
   "storageError": {
     "title": "Impossible d'ouvrir vos données",
     "body": "La base de données du navigateur ne s'est pas ouverte. Vos données restent enregistrées dans ce navigateur.",
+    "slowTitle": "L’ouverture de vos données est plus longue que d’habitude",
+    "slowBody": "Vos données sont enregistrées dans ce navigateur. Le site démarre dès qu’elles sont ouvertes.",
     "reload": "Recharger"
   },
   "otherVersion": "Une autre version du site y est ouverte : cet onglet a donc cessé d’enregistrer. Ce que vous avez changé ici jusqu’à présent est enregistré : rechargez pour continuer dans cet onglet."

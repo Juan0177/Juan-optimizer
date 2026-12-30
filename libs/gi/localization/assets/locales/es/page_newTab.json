@@ -16,6 +16,8 @@
   "storageError": {
     "title": "No se pudieron abrir tus datos",
     "body": "La base de datos del navegador no se abrió. Tus datos siguen guardados en este navegador.",
+    "slowTitle": "Abrir tus datos está tardando más de lo normal",
+    "slowBody": "Tus datos están guardados en este navegador. El sitio se iniciará en cuanto se abran.",
     "reload": "Recargar"
   },
   "otherVersion": "Allí funciona otra versión de la web, así que esta pestaña dejó de guardar. Lo que cambiaste aquí hasta ahora está guardado: recarga para seguir en esta pestaña."

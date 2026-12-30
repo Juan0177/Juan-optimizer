@@ -1,3 +1,4 @@
+import { onDemand } from '@genshin-optimizer/common/react-util'
 import { startsWithoutEnergy } from '@genshin-optimizer/engine/fight'
 import { hasTeamAttacks, pagesRotation } from '@genshin-optimizer/engine/team'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
@@ -6,6 +7,8 @@ import { useEffect, useMemo, useReducer } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Database } from './rotationStore'
 import { membersPrint } from './rotationStore'
+
+const loadAssumedRotation = onDemand(() => import('./assumedRotation.js'))
 
 /** Where the rotation assumed for a team without one is from */
 export type AssumedFrom = 'kqm' | 'standard'
@@ -68,7 +71,7 @@ export function useAssumedRotation(
     if (!due) return undefined
     let cancelled = false
     const start = async () => {
-      const from = await import('./assumedRotation.js')
+      const from = await loadAssumedRotation()
         .then(({ playAssumedRotation }) =>
           playAssumedRotation(
             database,

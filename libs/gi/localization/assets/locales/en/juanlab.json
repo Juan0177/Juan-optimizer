@@ -141,6 +141,34 @@
     "entries": [
       {
         "date": "2026-12-30",
+        "title": "Update to Stellar Optimizer 2.0.35",
+        "summary": "More found rotations get a setup for their first round, a tab left open for long no longer loads anew by itself, the site says when your data are only slow to open, and a character's page lists only the hits and heals they really have.",
+        "sections": [
+          {
+            "kind": "improved",
+            "items": [
+              "**Rotation search**: a setup may be the main DPS's Skill followed by the supports' turns, so more found rotations get one (of 460 test rotations 18 got better, +1.5% to +12.7% over 90 s, none worse); all listed rotations get theirs, and a search may take up to 4 seconds longer (Stop still ends it at once)."
+            ]
+          },
+          {
+            "kind": "fixed",
+            "items": [
+              "**Tabs left open**: a tab open for long no longer loads anew by itself when you first open something in it: the parts that open on demand (and Home's) are downloaded ahead.",
+              "**Slow computers**: while your data are still opening the site says so, instead of saying they could not be opened.",
+              "**Stats and damage**: a character's page no longer lists hits and heals of constellations and passives they don't have (Ganyu, Hu Tao, Yanfei, Wriothesley, Yelan…), nor rows without a name."
+            ]
+          },
+          {
+            "kind": "juanlab",
+            "items": [
+              "Home stays ours (without Stellar's recent teams): only the inventory pictures are downloaded ahead; the best teams button is downloaded ahead too.",
+              "The new Italian texts (2) come from Stellar."
+            ]
+          }
+        ]
+      },
+      {
+        "date": "2026-12-30",
         "title": "Update to Stellar Optimizer 2.0.31",
         "summary": "3★ weapons count in Team optimize by default, rotation searches keep to one lap (25 s by default, can be changed), Team optimize is faster, the 7.4 beta kits and bosses follow the game files, plus many fixes (Xiao, Arlecchino, Shimenawa, Archaic Petra in gcsim, saved data, slow connections).",
         "sections": [

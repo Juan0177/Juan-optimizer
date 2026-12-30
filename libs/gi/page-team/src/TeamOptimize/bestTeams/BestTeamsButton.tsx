@@ -1,15 +1,16 @@
 // juanlab: find the best teams, the button in both tabs, its dialog and what saving a row does
+import { lazyPart } from '@genshin-optimizer/common/react-util'
 import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { Button } from '@mui/material'
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { characterName } from './characterName'
 import type { BestTeamRow } from './searchRows'
 
 // (the search and its dialog are fetched when first opened)
-const BestTeamsDialog = lazy(() =>
+const BestTeamsDialog = lazyPart(() =>
   import('./BestTeamsDialog.js').then((m) => ({ default: m.BestTeamsDialog }))
 )
 

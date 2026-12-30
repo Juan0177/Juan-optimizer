@@ -56,10 +56,11 @@ const routes = (
     <Route path="/other" element={<Page name="other" />} />
   </Routes>
 )
+const loadHome = vi.fn(async () => undefined)
 const pages: AheadPage[] = [
-  { path: '/list', pattern: '/list/*' },
-  { path: '/teams', load: vi.fn(async () => undefined) },
-  { path: '/' },
+  { path: '/list', pattern: '/list/*', load: async () => undefined },
+  { path: '/teams', load: async () => undefined },
+  { path: '/', load: loadHome },
 ]
 const column = (pathname: string, content: (page: ReactNode) => ReactNode) => (
   <main data-at={pathname}>{content(routes)}</main>
@@ -210,6 +211,20 @@ describe('PagesAhead', () => {
     await settle()
     expect(screen.getByTestId('list')).toBe(list)
     expect(said('list')).toBe('/list/inner null')
+  })
+
+  it('leaves a page whose code does not arrive for the visit', async () => {
+    loadHome.mockRejectedValueOnce(new TypeError('gone'))
+    render(<App />)
+    await settle()
+    await click('/teams')
+    log = []
+    await settle()
+    expect(loadHome).toHaveBeenCalled()
+    expect(outOfSight()).toEqual(['/list'])
+    expect(log).toEqual([])
+    await click('/')
+    expect(onScreen()).toEqual(['/'])
   })
 
   it('draws a page as it is opened while its copy is not ready', async () => {

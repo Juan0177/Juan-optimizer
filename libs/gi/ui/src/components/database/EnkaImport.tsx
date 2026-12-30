@@ -1,11 +1,12 @@
+import { lazyPart } from '@genshin-optimizer/common/react-util'
 import { giCtaSx } from '@genshin-optimizer/gi/theme'
 import CloudDownloadOutlinedIcon from '@mui/icons-material/CloudDownloadOutlined'
 import type { ButtonProps } from '@mui/material'
 import { Button } from '@mui/material'
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const EnkaImportDialog = lazy(() =>
+const EnkaImportDialog = lazyPart(() =>
   import('./EnkaImportDialog.js').then((m) => ({ default: m.EnkaImportDialog }))
 )
 

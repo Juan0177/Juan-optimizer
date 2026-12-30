@@ -1,4 +1,4 @@
-import { useBoolState } from '@genshin-optimizer/common/react-util'
+import { lazyPart, useBoolState } from '@genshin-optimizer/common/react-util'
 import {
   BootstrapTooltip,
   notePendingNavigation,
@@ -41,15 +41,7 @@ import ScienceIcon from '@mui/icons-material/Science'
 import { Box, Skeleton, styled, Tooltip, Typography } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
 import type { HTMLAttributes, ReactNode } from 'react'
-import {
-  Fragment,
-  lazy,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 import { iconAsset, kqmTheorycraftingEnabled } from '../../util'
@@ -71,10 +63,10 @@ import {
 import { type TeamCostPart, teamCost } from './teamCost'
 import { useMemberDrag } from './useMemberDrag'
 
-const TeamDelModal = lazy(() =>
+const TeamDelModal = lazyPart(() =>
   import('./TeamDelModal.js').then((m) => ({ default: m.TeamDelModal }))
 )
-const WeaponDetails = lazy(() =>
+const WeaponDetails = lazyPart(() =>
   import('../weapon/WeaponDetails.js').then((m) => ({
     default: m.WeaponDetails,
   }))
