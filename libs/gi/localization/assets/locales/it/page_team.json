@@ -3849,6 +3849,26 @@
     "toTeams": "Vai a Squadre",
     "unreadable": "Una squadra che non si può importare"
   },
+  "teamShare": {
+    "button": "Condividi link",
+    "making": "Creazione del link…",
+    "ready": "Il link è pronto",
+    "copied": "Link copiato",
+    "copy": "Copia",
+    "note": "Chi ha il link può aprire questa squadra com’è ora e modificarne una copia. Ciò che cambi in seguito non vi compare. Un link che nessuno apre per un anno viene eliminato.",
+    "failed": "Impossibile creare il link. Controlla la connessione e riprova.",
+    "busy": "Hai creato molti link in poco tempo. Riprova tra un minuto.",
+    "again": "Riprova",
+    "shared": "Squadra condivisa",
+    "sharedNote": "Qui puoi modificare e calcolare tutto: è una copia, e le tue squadre restano come sono.",
+    "startOver": "Ricomincia",
+    "startedOver": "La squadra è di nuovo com’era quando è stata condivisa",
+    "add": "Aggiungi alle mie squadre",
+    "added": "Aggiunta alle tue squadre",
+    "opening": "Apertura della squadra…",
+    "gone": "A questo link non c’è nessuna squadra. Forse è stato copiato solo in parte, o nessuno l’ha aperto per un anno.",
+    "openFailed": "Impossibile aprire la squadra. Controlla la connessione e riprova."
+  },
   "kqmSave": {
     "saved": "Salvata",
     "button": "Salva questa build",

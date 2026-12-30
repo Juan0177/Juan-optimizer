@@ -100,7 +100,7 @@ export function preloadInitialRoute() {
   if (path.startsWith('/teams/import')) {
     void PageTeamImport.preload()
     preloadNamespaces(['page_team', 'charNames_gen', 'keymap'])
-  } else if (/^\/teams\/[^/]+/.test(path)) {
+  } else if (/^\/(teams|t)\/[^/]+/.test(path)) {
     void PageTeam.preload()
     preloadNamespaces(teamPageNamespaces)
   } else if (path.startsWith('/teams')) {
@@ -430,6 +430,14 @@ const routes = (
         }
       />
     </Route>
+    <Route
+      path="/t/:shareId"
+      element={
+        <WithGameNamespaces>
+          <PageTeam />
+        </WithGameNamespaces>
+      }
+    />
     <Route
       path="/archive/*"
       element={

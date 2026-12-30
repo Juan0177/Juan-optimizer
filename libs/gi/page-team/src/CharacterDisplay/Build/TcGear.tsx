@@ -8,6 +8,7 @@ import type { BuildTc, ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   ArtifactFace,
+  EmptyGearFace,
   mainStatCaption,
   piecesKnown,
   tcPieces,
@@ -61,9 +62,14 @@ export function TcGear({ buildTc }: { buildTc: BuildTc }) {
     <>
       <GearTiles>
         <WeaponFace weapon={weapon} label="" />
-        {allArtifactSlotKeys.map((slotKey) => (
-          <ArtifactFace key={slotKey} art={pieces[slotKey]} label="" />
-        ))}
+        {allArtifactSlotKeys.map((slotKey) => {
+          const art = pieces[slotKey]
+          return art ? (
+            <ArtifactFace key={slotKey} art={art} label="" />
+          ) : (
+            <EmptyGearFace key={slotKey} slotKey={slotKey} />
+          )
+        })}
       </GearTiles>
       {!piecesKnown(pieces) && (
         <TcSubstats buildTc={buildTc} sx={{ mt: 1.25 }} />

@@ -953,7 +953,7 @@ function faqPage(opts: Options, all: Character[]) {
     },
     {
       q: 'Where is my data stored?',
-      a: `In your browser's storage on your own device, and you can export a backup file at any time. Your artifacts, weapons and characters leave it only when you ask for that: with Google Drive sync, or with a message you send us. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings. More on the <a href="../privacy/">privacy page</a>.`,
+      a: `In your browser's storage on your own device, and you can export a backup file at any time. Your artifacts, weapons and characters leave it only when you ask for that: with Google Drive sync, with a link to a team, or with a message you send us. The site counts visits, and which pages and features are used, without cookies or an ID for you, and sends itself the errors it runs into. You can turn this off in Settings. More on the <a href="../privacy/">privacy page</a>.`,
     },
     {
       q: 'Can I use it on more than one device?',
@@ -1027,7 +1027,7 @@ function privacyPage(opts: Options) {
 <p class="lead">What you enter in ${name} stays in your browser. With Google Drive sync, a copy is in your own Google Drive as well.</p>
 <p class="note">Last changed on December 30, 2026</p>
 <h2>Your characters, gear and teams</h2>
-<p>They are kept in your browser's storage on your own device. There is no account, and nobody else can see them. You can download them as a file or delete them in Settings at any time.</p>
+<p>They are kept in your browser's storage on your own device. There is no account, and nobody else can see them unless you share a team. You can download them as a file or delete them in Settings at any time.</p>
 <h2>Google Drive sync</h2>
 <p>It is off until you connect Google Drive in Settings.</p>
 <ul>
@@ -1038,6 +1038,9 @@ function privacyPage(opts: Options) {
 <li><strong>Ending it.</strong> <em>Disconnect</em> in Settings ends the sync on that device. <em>Delete the copy</em> removes all that the site has in your Google Drive. You can also remove the site from <a href="https://myaccount.google.com/connections">your Google account's connections</a>.</li>
 </ul>
 <p>What the site gets from Google is used for the sync only. It is not sold, used for ads, given to anyone or read by people. Its use follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>Links to a team</h2>
+<p><em>Share link</em> on a team's page saves a copy of that team on our server, at Cloudflare: its name and description, its members with their levels, talents, weapons and artifacts, its rotation and settings, and its results where these are shown. Whoever has the link can open it. Nothing about you is saved with it. A link that nobody opens for a year is deleted; to have one deleted sooner, send it with the Feedback button.</p>
+<p>A team opened from such a link is a copy in your browser. What you change there is not sent anywhere unless you share it again.</p>
 <h2>What the site counts</h2>
 <p>When a visit is and which pages and features it uses, how long runs take, which site it came from, the browser, system, kind of device, language and country, and the errors the site runs into. There are no cookies and no ID for you, and your IP address is not kept. A visit's own record is deleted after 90 days; the totals of each day stay. Page views are also counted with Cloudflare Web Analytics, which uses no cookies either. You can turn all of it off in Settings.</p>
 <h2>Messages you send</h2>
@@ -1092,7 +1095,7 @@ ${computed
 ## Site
 
 - [FAQ](${opts.siteUrl}faq/): what the optimizer does, data privacy, importing artifacts
-- [Privacy](${opts.siteUrl}privacy/): what is stored where, Google Drive sync, what the site counts
+- [Privacy](${opts.siteUrl}privacy/): what is stored where, Google Drive sync, links to a team, what the site counts
 - [Character optimizers](${opts.siteUrl}optimizers/): links to every character
 - [${opts.siteName}](${opts.siteUrl}): the optimizer app
 `

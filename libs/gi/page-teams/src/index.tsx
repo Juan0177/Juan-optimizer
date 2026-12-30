@@ -39,10 +39,12 @@ import {
   newTeamOf,
   TEAM_LINK_PARAM,
   TEAM_LINK_PATH,
+  TEAM_SHARE_PATH,
   TeamCard,
   teamCardHeight,
   teamLinkFromText,
   teamRowHeight,
+  teamShareIdOf,
   useMoveMembers,
 } from '@genshin-optimizer/gi/ui'
 import { countUse } from '@genshin-optimizer/gi/usage'
@@ -153,6 +155,12 @@ export default function PageTeams() {
     )
   }
   const importData = (text: string) => {
+    const shareId = teamShareIdOf(text)
+    if (shareId) {
+      onHideImport()
+      navigate(`${TEAM_SHARE_PATH}/${shareId}`)
+      return
+    }
     // a team link (from another site), or its JSON: opened on the import page
     const linked = teamLinkFromText(text)
     if (linked) {

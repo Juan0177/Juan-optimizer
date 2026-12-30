@@ -10,6 +10,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import FileDownloadIcon from '@mui/icons-material/FileDownload'
 import FileUploadIcon from '@mui/icons-material/FileUpload'
+import LinkRoundedIcon from '@mui/icons-material/LinkRounded'
 import MoreHorizRoundedIcon from '@mui/icons-material/MoreHorizRounded'
 import type { ButtonProps } from '@mui/material'
 import {
@@ -32,6 +33,8 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import gcsimIcon from './CharacterDisplay/Tabs/TabTheorycraft/gcsim.png'
 import { GcsimDialog } from './gcsim/GcsimDialog'
+import { shareIdOfTeam } from './share/guest'
+import { ShareLinkPopover, useShareLink } from './share/ShareLink'
 import { TeamBuildsDialog } from './TeamBuildsDialog'
 import { hasKqmBuilds, kqmTcBuilds } from './TeamOptimize/kqmShownBuilds'
 import { teamExportSettings } from './teamExport'
@@ -68,6 +71,9 @@ export function TeamActions({
     setExportAnchor(undefined)
     setMenuAnchor(undefined)
   }
+  const link = useShareLink(teamId, kqm)
+  // (a team opened by a link: there is no list it could be copied or deleted in)
+  const isGuest = !!shareIdOfTeam(teamId)
   const [withKqm, setWithKqm] = useState(false)
   const openMenu = (set: (anchor: HTMLElement) => void, at: HTMLElement) => {
     setWithKqm(kqm && hasKqmBuilds(database, teamId))
@@ -232,8 +238,10 @@ export function TeamActions({
       {showBuilds && (
         <TeamBuildsDialog teamId={teamId} onClose={onHideBuilds} />
       )}
+      <ShareLinkPopover {...link} />
     </>
   )
+  const linkLabel = t('teamShare.button', 'Share link')
   const buildsLabel = t('teamBuilds.button', 'Team builds')
   if (compact)
     return (
@@ -263,6 +271,19 @@ export function TeamActions({
           anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
           transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         >
+          {!noChars && (
+            <MenuItem
+              onClick={() => {
+                link.share(menuAnchor)
+                closeMenus()
+              }}
+            >
+              <ListItemIcon>
+                <LinkRoundedIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{linkLabel}</ListItemText>
+            </MenuItem>
+          )}
           {builds && !noChars && (
             <MenuItem
               onClick={() => {
@@ -276,7 +297,7 @@ export function TeamActions({
               <ListItemText>{buildsLabel}</ListItemText>
             </MenuItem>
           )}
-          {!noChars && (
+          {!noChars && !isGuest && (
             <MenuItem onClick={onDup}>
               <ListItemIcon>
                 <ContentCopyIcon fontSize="small" />
@@ -290,25 +311,35 @@ export function TeamActions({
             </ListSubheader>
           )}
           {!noChars && exportItems}
-          {!noChars && <Divider />}
-          <MenuItem
-            onClick={() => {
-              closeMenus()
-              onDel()
-            }}
-            sx={{ color: 'error.main' }}
-          >
-            <ListItemIcon sx={{ color: 'inherit' }}>
-              <DeleteForeverIcon fontSize="small" />
-            </ListItemIcon>
-            <ListItemText>{t('teamSettings.deleteBtn')}</ListItemText>
-          </MenuItem>
+          {!noChars && !isGuest && <Divider />}
+          {!isGuest && (
+            <MenuItem
+              onClick={() => {
+                closeMenus()
+                onDel()
+              }}
+              sx={{ color: 'error.main' }}
+            >
+              <ListItemIcon sx={{ color: 'inherit' }}>
+                <DeleteForeverIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>{t('teamSettings.deleteBtn')}</ListItemText>
+            </MenuItem>
+          )}
         </Menu>
       </Box>
     )
   return (
     <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
       {dialogs}
+      <ActionButton
+        icon={<LinkRoundedIcon />}
+        label={linkLabel}
+        disabled={noChars}
+        aria-haspopup="dialog"
+        aria-expanded={link.anchor ? 'true' : undefined}
+        onClick={(e) => link.share(e.currentTarget)}
+      />
       {builds && !noChars && (
         <ActionButton
           icon={<CollectionsOutlinedIcon />}
@@ -344,18 +375,22 @@ export function TeamActions({
       >
         {exportItems}
       </Menu>
-      <ActionButton
-        icon={<ContentCopyIcon />}
-        label={t('teamSettings.dupBtn')}
-        disabled={noChars}
-        onClick={onDup}
-      />
-      <ActionButton
-        icon={<DeleteForeverIcon />}
-        label={t('teamSettings.deleteBtn')}
-        color="error"
-        onClick={onDel}
-      />
+      {!isGuest && (
+        <>
+          <ActionButton
+            icon={<ContentCopyIcon />}
+            label={t('teamSettings.dupBtn')}
+            disabled={noChars}
+            onClick={onDup}
+          />
+          <ActionButton
+            icon={<DeleteForeverIcon />}
+            label={t('teamSettings.deleteBtn')}
+            color="error"
+            onClick={onDel}
+          />
+        </>
+      )}
     </Box>
   )
 }

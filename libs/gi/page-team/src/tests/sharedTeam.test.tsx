@@ -1,0 +1,369 @@
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
+import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
+import { encodeTeamLink, TEAM_LINK_FORMAT } from '@genshin-optimizer/gi/ui'
+import {
+  act,
+  cleanup,
+  render,
+  renderHook,
+  waitFor,
+} from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
+import PageTeam from '..'
+import { addOwnTeam, takeBackTeam } from '../share/addOwnTeam'
+import type { GuestState } from '../share/guest'
+import { keepGuest, shareIdOfTeam, useGuest } from '../share/guest'
+import { ownTeamOf, teamToShare } from '../share/makeLink'
+import { packSharedTeam, readSharedTeam } from '../share/ownTeam'
+import { shownKqm } from '../TeamOptimize/kqmShownBuilds'
+import { i18nStub, replayTeam } from '../TeamOptimize/tests/replayTeam'
+import { click, control, text } from './onPage'
+import { InApp, standInForBrowser } from './openTeam'
+import { testTeam } from './testTeam'
+
+const settings = {
+  i18n: i18nStub,
+  gender: 'F' as const,
+  buildName: 'From a link',
+}
+const inventory = { ...settings, kqm: false, kqmName: 'KQM' }
+const kqm = { ...inventory, kqm: true }
+
+/** What the Worker keeps, by the links' ids */
+const kept = new Map<string, string>()
+let isOffline = false
+let made = 0
+const keep = (data: string) => {
+  const id = `Test${++made}aa`
+  kept.set(id, data)
+  return id
+}
+beforeAll(() => {
+  standInForBrowser()
+  // (rotations are played on the page where there are no workers)
+  vi.stubGlobal('Worker', undefined)
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (isOffline) throw new TypeError('Failed to fetch')
+    const data = kept.get(url.split('/').at(-1)!)
+    return data
+      ? new Response(data)
+      : new Response('{"error":"gone"}', { status: 404 })
+  })
+})
+afterAll(() => vi.unstubAllGlobals())
+afterEach(() => {
+  cleanup()
+  isOffline = false
+})
+vi.setConfig({ testTimeout: 60_000 })
+
+const nobodys = () => new ArtCharDatabase(1, new SandboxStorage({}))
+const MEMBERS: CharacterKey[] = ['Bennett', 'Sucrose']
+/** A team with a rotation, played */
+function playedTeam() {
+  const made = replayTeam(MEMBERS, 'Bennett Q E N1 W15 -> Sucrose E N2', 2)
+  made.database.weapons.ensureEquipments()
+  made.apply()
+  made.database.teams.set(made.teamId, {
+    name: 'Two of them',
+    rotationDocuments: {
+      inventory: {
+        Text: 'Bennett Q E N1 W15 -> Sucrose E N2',
+        Draft: 'Bennett Q',
+      },
+    } as never,
+  })
+  return made
+}
+const damageOf = (database: ArtCharDatabase, teamId: string) =>
+  evaluateTeamRotation(database, teamId, 'F', {
+    arts: {},
+    attacks: database.teams.get(teamId)!.teamOpt!.attacks,
+  })!.total
+
+const rolls = { critRate_: 6, critDMG_: 10, enerRech_: 3, atk_: 1 }
+const buildOf = (weapon: string, set: string) => ({
+  weapon: { key: weapon, refinement: 1 },
+  sets: { [set]: 4 },
+  mains: { sands: 'enerRech_', goblet: 'atk_', circlet: 'critRate_' },
+  rolls,
+})
+/** A team with KQM results */
+function teamWithKqmRun() {
+  const made = testTeam(
+    [
+      { key: 'RaidenShogun', weapon: 'Deathmatch' },
+      { key: 'Bennett', weapon: 'FavoniusSword' },
+    ],
+    { name: 'Raiden team', teamOpt: { ...initTeamOpt(), rotationTime: 20 } }
+  )
+  const { database, teamId } = made
+  database.teamKqmResults.setRun(teamId, {
+    savedAt: 1,
+    members: ['RaidenShogun', 'Bennett'],
+    run: {
+      type: 'done',
+      seconds: 12,
+      teamOpt: database.teams.get(teamId)!.teamOpt!,
+      result: {
+        builds: {
+          RaidenShogun: buildOf('EngulfingLightning', 'EmblemOfSeveredFate'),
+          Bennett: buildOf('TheAlleyFlash', 'NoblesseOblige'),
+        },
+        optimized: ['RaidenShogun', 'Bennett'],
+        constellations: { RaidenShogun: 2, Bennett: 6 },
+        after: { total: 2_000_000, members: {} },
+        energyRecharge: {},
+      },
+    } as never,
+  })
+  return made
+}
+
+describe('what a short link keeps', () => {
+  it('is the team as it was, in a database that has nothing of it', async () => {
+    const { database, teamId } = playedTeam()
+    const data = await teamToShare(database, teamId, inventory)
+    const { own, link } = readSharedTeam(data)
+    expect(link.teams[0].team).toMatchObject({ name: 'Two of them' })
+    expect(link.teams[0].team.reference?.dps).toBeGreaterThan(0)
+
+    const other = nobodys()
+    const added = addOwnTeam(other, own!)
+    const team = other.teams.get(added)!
+    expect(team.name).toBe('Two of them')
+    expect(team.importedFrom?.added).toEqual(MEMBERS)
+    expect(team.rotationDocuments).toEqual({
+      inventory: { Text: 'Bennett Q E N1 W15 -> Sucrose E N2' },
+    })
+    expect(damageOf(other, added)).toBeCloseTo(damageOf(database, teamId), 3)
+    // (and shared on from there it is still that)
+    const again = readSharedTeam(await teamToShare(other, added, inventory))
+    expect(again.own).toEqual(own)
+    expect(again.link).toEqual(link)
+  })
+
+  it('has the KQM results shown, and the members on those builds', async () => {
+    const { database, teamId } = teamWithKqmRun()
+    const { own } = readSharedTeam(await teamToShare(database, teamId, kqm))
+    expect(own).toMatchObject({ tab: 'kqm', results: { seconds: 12 } })
+    const other = nobodys()
+    const added = addOwnTeam(other, own!)
+    expect(shownKqm(other, added)?.result.builds).toEqual(
+      shownKqm(database, teamId)!.result.builds
+    )
+    const weapons = other.teams
+      .get(added)!
+      .loadoutData.map(
+        (loadout) => loadout && other.teams.getLoadoutWeapon(loadout).key
+      )
+    expect(weapons.filter(Boolean)).toEqual([
+      'EngulfingLightning',
+      'TheAlleyFlash',
+    ])
+    // (Team optimize shares what it shows: the builds worn)
+    const plain = readSharedTeam(await teamToShare(database, teamId, inventory))
+    expect(plain.own).toMatchObject({ tab: 'optimize' })
+    expect(plain.own!.results).toBeUndefined()
+  })
+
+  it('leaves the results out rather than the team where both are too much', () => {
+    const { database, teamId } = teamWithKqmRun()
+    const own = ownTeamOf(database, teamId, {
+      kqmName: 'KQM',
+      withResults: true,
+    })
+    const noise = Array.from({ length: 40_000 }, (_, i) =>
+      Math.sin(i).toString(36)
+    )
+    own.results!.result = { ...own.results!.result, noise }
+    const link = { format: TEAM_LINK_FORMAT, version: 1, teams: [{}] } as never
+    expect(packSharedTeam(link, own)).not.toContain('~')
+  })
+})
+
+describe('a team added from a link', () => {
+  it('is taken back out with what came with it, and only that', async () => {
+    const { database, teamId } = playedTeam()
+    const { own } = readSharedTeam(
+      await teamToShare(database, teamId, inventory)
+    )
+    const other = nobodys()
+    other.chars.getWithInitWeapon('Sucrose')
+    const before = other.exportGOOD()
+    const added = addOwnTeam(other, own!)
+    expect(other.chars.keys).toHaveLength(2)
+    takeBackTeam(other, added)
+    expect(other.teams.keys).toEqual([])
+    expect(other.teamChars.keys).toEqual([])
+    expect(other.chars.keys).toEqual(['Sucrose'])
+    expect(other.exportGOOD().weapons).toEqual(before.weapons)
+
+    // (one who is in another team by then stays)
+    const again = addOwnTeam(other, own!)
+    other.teamChars.new('Bennett')
+    takeBackTeam(other, again)
+    expect([...other.chars.keys].sort()).toEqual(['Bennett', 'Sucrose'])
+  })
+})
+
+describe('a link opened', () => {
+  const open = async (own: ArtCharDatabase, id: string) => {
+    const hook = renderHook(() => useGuest(own, id, settings))
+    await waitFor(() =>
+      expect(hook.result.current.state.status).not.toBe('loading')
+    )
+    return hook
+  }
+  const guestOf = (state: GuestState) => {
+    if (state.status !== 'ready') throw new Error(state.status)
+    return state
+  }
+
+  it('is a team of its own: the player’s database stays as it is', async () => {
+    const { database, teamId } = playedTeam()
+    const own = testTeam([{ key: 'HuTao', weapon: 'DragonsBane' }]).database
+    const before = JSON.stringify(own.exportGOOD())
+    const id = keep(await teamToShare(database, teamId, inventory))
+    const { result } = await open(own, id)
+    const guest = guestOf(result.current.state)
+    expect(shareIdOfTeam(guest.teamId)).toBe(id)
+    // (with what the player has, and none of their teams)
+    expect([...guest.database.chars.keys].sort()).toEqual([
+      'Bennett',
+      'HuTao',
+      'Sucrose',
+    ])
+    expect(guest.database.teams.keys).toEqual([guest.teamId])
+    guest.database.teams.set(guest.teamId, { name: 'Changed' })
+    guest.database.chars.set('HuTao', { level: 20 })
+    expect(shareIdOfTeam(guest.database.teams.duplicate(guest.teamId))).toBe(id)
+    expect(JSON.stringify(own.exportGOOD())).toBe(before)
+  })
+
+  it('keeps the changes until it is started over, which can be undone', async () => {
+    const { database, teamId } = playedTeam()
+    const own = nobodys()
+    const id = keep(await teamToShare(database, teamId, inventory))
+    const first = await open(own, id)
+    const nameNow = ({ result }: typeof first) => {
+      const guest = guestOf(result.current.state)
+      return guest.database.teams.get(guest.teamId)!.name
+    }
+    const guest = guestOf(first.result.current.state)
+    guest.database.teams.set(guest.teamId, { name: 'Changed' })
+    first.unmount()
+    // (another page, and back)
+    const second = await open(own, id)
+    expect(nameNow(second)).toBe('Changed')
+    let undo = () => {}
+    act(() => {
+      undo = second.result.current.startOver()
+    })
+    await waitFor(() => expect(nameNow(second)).toBe('Two of them'))
+    act(() => undo())
+    await waitFor(() => expect(nameNow(second)).toBe('Changed'))
+    // (a reload: nothing is held any more, the tab's own storage has it)
+    keepGuest(id, guest)
+    second.unmount()
+    for (let i = 0; i < 3; i++) (await open(own, keep(kept.get(id)!))).unmount()
+    const third = await open(own, id)
+    expect(nameNow(third)).toBe('Changed')
+    expect(guestOf(third.result.current.state).database).not.toBe(
+      guest.database
+    )
+  })
+
+  it('says when there is none, and tries again after a failure', async () => {
+    const own = nobodys()
+    expect((await open(own, 'Nothere')).result.current.state.status).toBe(
+      'gone'
+    )
+    const { database, teamId } = playedTeam()
+    const id = keep(await teamToShare(database, teamId, inventory))
+    isOffline = true
+    const { result } = await open(own, id)
+    expect(result.current.state.status).toBe('failed')
+    isOffline = false
+    act(() => void result.current.startOver())
+    await waitFor(() => expect(result.current.state.status).toBe('ready'))
+  })
+
+  it('opens another site’s team, and sends several to the import page', async () => {
+    const team = { name: 'Theirs', members: [{ character: 'Bennett' }] }
+    const link = { format: TEAM_LINK_FORMAT, version: 1 }
+    const one = keep(encodeTeamLink({ ...link, teams: [team] } as never))
+    const guest = guestOf((await open(nobodys(), one)).result.current.state)
+    expect(guest.database.teams.get(guest.teamId)?.name).toBe('Theirs')
+    const two = keep(encodeTeamLink({ ...link, teams: [team, team] } as never))
+    expect((await open(nobodys(), two)).result.current.state).toMatchObject({
+      status: 'import',
+    })
+  })
+})
+
+describe('its page', () => {
+  let address = ''
+  const Address = () => {
+    address = useLocation().pathname
+    return null
+  }
+  const openPage = (own: ArtCharDatabase, id: string) =>
+    render(
+      <InApp database={own}>
+        <MemoryRouter initialEntries={[`/t/${id}`]}>
+          <Address />
+          <Routes>
+            <Route path="/t/:shareId" element={<PageTeam />} />
+            <Route path="/teams/:teamId/*" element={<PageTeam />} />
+            <Route path="/teams" element={<p>All teams</p>} />
+          </Routes>
+        </MemoryRouter>
+      </InApp>
+    )
+
+  it('is the team’s own, and adds it to the player’s teams only when asked', async () => {
+    const { database, teamId } = playedTeam()
+    const own = nobodys()
+    const id = keep(await teamToShare(database, teamId, inventory))
+    openPage(own, id)
+    await waitFor(() => expect(control('Write rotation')).toBeTruthy(), {
+      timeout: 30_000,
+    })
+    expect(address).toBe(`/teams/team_shared-${id}/optimize`)
+    expect(text()).toContain('Shared team')
+    expect(text()).toContain('Two of them')
+    expect(control('Share link')).toBeTruthy()
+    // (it is no team of theirs to delete)
+    expect(control('Delete')).toBeUndefined()
+    expect(own.teams.keys).toEqual([])
+
+    act(() => click('Add to my teams'))
+    await waitFor(() => expect(own.teams.keys).toHaveLength(1))
+    const [added] = own.teams.keys
+    await waitFor(() => expect(address).toBe(`/teams/${added}/optimize`))
+    expect(text()).not.toContain('Shared team')
+    act(() => click('Undo'))
+    await waitFor(() => expect(own.teams.keys).toEqual([]))
+    expect(address).toBe(`/teams/team_shared-${id}/optimize`)
+    expect(own.chars.keys).toEqual([])
+  })
+
+  it('says so when nothing is there', async () => {
+    openPage(nobodys(), 'Nothere')
+    await waitFor(() => expect(text()).toContain('no team at this link'))
+    act(() => click('Go to Teams'))
+    await waitFor(() => expect(address).toBe('/teams'))
+  })
+})

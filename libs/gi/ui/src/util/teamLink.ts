@@ -248,9 +248,12 @@ export function encodeTeamLink(data: TeamLinkJson): string {
  * A link's data read back: `z.` (raw DEFLATE) or `j.` (plain JSON), base64url. Undefined when it is
  * not one, or larger than the limits.
  */
-export function decodeTeamLink(payload: string): unknown {
+export function decodeTeamLink(
+  payload: string,
+  limits: { payload: number; json: number } = TEAM_LINK_LIMITS
+): unknown {
   const text = payload.trim()
-  if (!text || text.length > TEAM_LINK_LIMITS.payload) return undefined
+  if (!text || text.length > limits.payload) return undefined
   const dot = text.indexOf('.')
   const kind = text.slice(0, dot)
   const body = text.slice(dot + 1)
@@ -258,8 +261,12 @@ export function decodeTeamLink(payload: string): unknown {
   try {
     const bytes = fromBase64Url(body)
     const raw =
-      kind === 'z' ? inflated(bytes) : kind === 'j' ? bytes : undefined
-    if (!raw || raw.length > TEAM_LINK_LIMITS.json) return undefined
+      kind === 'z'
+        ? inflated(bytes, limits.json)
+        : kind === 'j'
+          ? bytes
+          : undefined
+    if (!raw || raw.length > limits.json) return undefined
     return JSON.parse(strFromU8(raw))
   } catch {
     return undefined
@@ -267,12 +274,12 @@ export function decodeTeamLink(payload: string): unknown {
 }
 
 /** Raw DEFLATE inflated, stopping past the JSON limit (a small link must not unpack to a huge one) */
-function inflated(bytes: Uint8Array): Uint8Array | undefined {
+function inflated(bytes: Uint8Array, limit: number): Uint8Array | undefined {
   const chunks: Uint8Array[] = []
   let size = 0
   const inflater = new Inflate((chunk) => {
     size += chunk.length
-    if (size > TEAM_LINK_LIMITS.json) throw new Error('too large')
+    if (size > limit) throw new Error('too large')
     chunks.push(chunk)
   })
   inflater.push(bytes, true)

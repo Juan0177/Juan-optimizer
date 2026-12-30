@@ -244,7 +244,7 @@ const link = 'https://stellaroptimizer.com/#/teams/import?data=z.' +
 <li><b>Errors</b> stop that team from being imported, with a message; other teams in the link still import. An error is: an unknown character, weapon, set or stat key; a weapon of the wrong type; a main stat a slot can't have; sets over 5 pieces or counts outside 1–5; a character twice; 0 or more than 4 members.</li>
 <li>Artifact set counts describe equipped pieces. Stellar keeps the active bonuses, so 3 and 5 pieces give the 2- and 4-piece bonuses and one Prayer piece keeps its one-piece bonus.</li>
 <li><b>Numbers</b> out of range are clamped to it. A value of the wrong type uses the default. Both are noted.</li>
-<li>Put exporter-specific metadata in <code>extensions</code>. Unknown fields are ignored. The preview reports unrecognized fields in the objects it validates.</li>
+<li>Put exporter-specific metadata in <code>extensions</code>, under a name of your own (<code>stellarOptimizer</code> is this site's: a team it shares itself is there as a whole). Unknown fields are ignored. The preview reports unrecognized fields in the objects it validates.</li>
 <li><b>Compatibility</b>: new fields will be optional, so links made today keep working. A change that is not backward compatible gets a new <code>version</code>, and older versions stay readable. A link with a newer <code>version</code> than the site supports asks the player to reload.</li>
 <li><b>Limits.</b> 10 teams per link, 60,000 payload characters, and 512,000 bytes of decoded JSON. Source links must be valid HTTPS URLs up to 500 characters.<!--beta--> For keys available only in beta game data, use <code>https://gi-beta73.github.io</code> as the link origin.<!--/beta--></li>
 </ul>

@@ -3563,6 +3563,26 @@
     "toTeams": "Buka Tim",
     "unreadable": "Tim yang tidak bisa diimpor"
   },
+  "teamShare": {
+    "button": "Bagikan link",
+    "making": "Membuat link…",
+    "ready": "Link sudah siap",
+    "copied": "Link disalin",
+    "copy": "Salin",
+    "note": "Siapa pun yang punya link ini bisa membuka tim ini seperti keadaannya sekarang dan mengubah salinannya. Perubahanmu setelah ini tidak ikut masuk. Link yang tidak dibuka siapa pun selama setahun akan dihapus.",
+    "failed": "Link tidak bisa dibuat. Periksa koneksimu dan coba lagi.",
+    "busy": "Terlalu banyak link dalam waktu singkat. Coba lagi dalam satu menit.",
+    "again": "Coba lagi",
+    "shared": "Tim yang dibagikan",
+    "sharedNote": "Ubah dan hitung apa saja di sini: ini salinan, dan tim milikmu tetap seperti semula.",
+    "startOver": "Mulai dari awal",
+    "startedOver": "Tim kembali seperti saat dibagikan",
+    "add": "Tambahkan ke timku",
+    "added": "Ditambahkan ke timmu",
+    "opening": "Membuka tim…",
+    "gone": "Tidak ada tim di link ini. Mungkin link hanya tersalin sebagian, atau tidak ada yang membukanya selama setahun.",
+    "openFailed": "Tim tidak bisa dibuka. Periksa koneksimu dan coba lagi."
+  },
   "kqmSave": {
     "saved": "Tersimpan",
     "button": "Simpan build ini",

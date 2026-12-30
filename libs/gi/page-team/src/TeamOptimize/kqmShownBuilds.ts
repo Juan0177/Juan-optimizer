@@ -36,7 +36,8 @@ export function showKqmBuilds(
   }
 }
 
-function shownKqm(
+/** What the KQM tab shows of a team: with the equipment picked there, else its last run's */
+export function shownKqm(
   database: ArtCharDatabase,
   teamId: string
 ): ShownKqm | undefined {

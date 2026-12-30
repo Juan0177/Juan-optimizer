@@ -57,9 +57,9 @@ export const tcGear = ({
     ? undefined
     : {
         slots: Object.fromEntries(
-          allArtifactSlotKeys.map((slotKey) => {
-            const { statKey, rarity } = slots[slotKey]
-            return [slotKey, { mainStatKey: statKey, rarity }]
+          allArtifactSlotKeys.flatMap((slotKey) => {
+            const { statKey, rarity, isEmpty } = slots[slotKey]
+            return isEmpty ? [] : [[slotKey, { mainStatKey: statKey, rarity }]]
           })
         ),
         stats: substats.stats,

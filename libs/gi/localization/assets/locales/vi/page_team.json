@@ -3563,6 +3563,26 @@
     "toTeams": "Đến Đội",
     "unreadable": "Một đội không nhập được"
   },
+  "teamShare": {
+    "button": "Chia sẻ liên kết",
+    "making": "Đang tạo liên kết…",
+    "ready": "Liên kết đã sẵn sàng",
+    "copied": "Đã sao chép liên kết",
+    "copy": "Sao chép",
+    "note": "Ai có liên kết đều có thể mở đội này như hiện tại và thay đổi một bản sao của nó. Những gì bạn thay đổi sau này không có trong liên kết. Liên kết không ai mở trong một năm sẽ bị xóa.",
+    "failed": "Không tạo được liên kết. Hãy kiểm tra kết nối và thử lại.",
+    "busy": "Quá nhiều liên kết trong thời gian ngắn. Hãy thử lại sau một phút.",
+    "again": "Thử lại",
+    "shared": "Đội được chia sẻ",
+    "sharedNote": "Cứ thay đổi và tính toán mọi thứ ở đây: đây là bản sao, các đội của bạn vẫn giữ nguyên.",
+    "startOver": "Làm lại từ đầu",
+    "startedOver": "Đội đã trở về như lúc được chia sẻ",
+    "add": "Thêm vào đội của tôi",
+    "added": "Đã thêm vào đội của bạn",
+    "opening": "Đang mở đội…",
+    "gone": "Không có đội nào ở liên kết này. Có thể nó chỉ được sao chép một phần, hoặc không ai mở nó trong một năm.",
+    "openFailed": "Không mở được đội. Hãy kiểm tra kết nối và thử lại."
+  },
   "kqmSave": {
     "saved": "Đã lưu",
     "button": "Lưu build này",

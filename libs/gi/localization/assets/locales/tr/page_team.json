@@ -3706,6 +3706,26 @@
     "toTeams": "Takımlar’a git",
     "unreadable": "İçe aktarılamayan bir takım"
   },
+  "teamShare": {
+    "button": "Bağlantı paylaş",
+    "making": "Bağlantı oluşturuluyor…",
+    "ready": "Bağlantı hazır",
+    "copied": "Bağlantı kopyalandı",
+    "copy": "Kopyala",
+    "note": "Bağlantıya sahip olan herkes bu takımı şu anki haliyle açıp bir kopyasını değiştirebilir. Sonradan yaptığın değişiklikler bağlantıda yer almaz. Bir yıl boyunca kimsenin açmadığı bağlantı silinir.",
+    "failed": "Bağlantı oluşturulamadı. İnternet bağlantını kontrol edip yeniden dene.",
+    "busy": "Kısa sürede çok fazla bağlantı oluşturuldu. Bir dakika sonra yeniden dene.",
+    "again": "Yeniden dene",
+    "shared": "Paylaşılan takım",
+    "sharedNote": "Burada her şeyi değiştirip hesaplayabilirsin: bu bir kopya, kendi takımların olduğu gibi kalır.",
+    "startOver": "Baştan başla",
+    "startedOver": "Takım paylaşıldığı haline döndü",
+    "add": "Takımlarıma ekle",
+    "added": "Takımlarına eklendi",
+    "opening": "Takım açılıyor…",
+    "gone": "Bu bağlantıda takım yok. Bağlantı eksik kopyalanmış olabilir ya da bir yıl boyunca kimse açmamıştır.",
+    "openFailed": "Takım açılamadı. İnternet bağlantını kontrol edip yeniden dene."
+  },
   "kqmSave": {
     "saved": "Kayıtlı",
     "button": "Bu dizilimi kaydet",

@@ -3706,6 +3706,26 @@
     "toTeams": "Zu „Teams“",
     "unreadable": "Ein Team, das nicht importiert werden kann"
   },
+  "teamShare": {
+    "button": "Link teilen",
+    "making": "Link wird erstellt…",
+    "ready": "Der Link ist fertig",
+    "copied": "Link kopiert",
+    "copy": "Kopieren",
+    "note": "Wer den Link hat, kann dieses Team so öffnen, wie es jetzt ist, und eine Kopie davon ändern. Spätere Änderungen von dir sind nicht dabei. Ein Link, den ein Jahr lang niemand öffnet, wird gelöscht.",
+    "failed": "Der Link konnte nicht erstellt werden. Prüfe deine Verbindung und versuch es noch einmal.",
+    "busy": "Das waren viele Links in kurzer Zeit. Versuch es in einer Minute noch einmal.",
+    "again": "Noch einmal versuchen",
+    "shared": "Geteiltes Team",
+    "sharedNote": "Ändere und berechne hier, was du willst: Es ist eine Kopie, deine eigenen Teams bleiben, wie sie sind.",
+    "startOver": "Neu beginnen",
+    "startedOver": "Das Team ist wieder so, wie es geteilt wurde",
+    "add": "Zu meinen Teams",
+    "added": "Zu deinen Teams hinzugefügt",
+    "opening": "Team wird geöffnet…",
+    "gone": "Unter diesem Link gibt es kein Team. Vielleicht wurde er nur zum Teil kopiert, oder ein Jahr lang hat ihn niemand geöffnet.",
+    "openFailed": "Das Team konnte nicht geöffnet werden. Prüfe deine Verbindung und versuch es noch einmal."
+  },
   "kqmSave": {
     "saved": "Gespeichert",
     "button": "Diesen Build speichern",

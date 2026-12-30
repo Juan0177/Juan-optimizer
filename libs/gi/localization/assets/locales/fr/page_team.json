@@ -3851,6 +3851,26 @@
     "toTeams": "Aller aux équipes",
     "unreadable": "Une équipe impossible à importer"
   },
+  "teamShare": {
+    "button": "Partager par lien",
+    "making": "Création du lien…",
+    "ready": "Le lien est prêt",
+    "copied": "Lien copié",
+    "copy": "Copier",
+    "note": "Toute personne ayant le lien peut ouvrir cette équipe telle qu’elle est maintenant et en modifier une copie. Ce que vous changez ensuite n’y figure pas. Un lien que personne n’ouvre pendant un an est supprimé.",
+    "failed": "Le lien n’a pas pu être créé. Vérifiez votre connexion et réessayez.",
+    "busy": "Beaucoup de liens en peu de temps. Réessayez dans une minute.",
+    "again": "Réessayer",
+    "shared": "Équipe partagée",
+    "sharedNote": "Modifiez et lancez tout ce que vous voulez ici : c’est une copie, et vos propres équipes ne changent pas.",
+    "startOver": "Recommencer",
+    "startedOver": "Équipe remise telle qu’elle a été partagée",
+    "add": "Ajouter à mes équipes",
+    "added": "Ajoutée à vos équipes",
+    "opening": "Ouverture de l’équipe…",
+    "gone": "Il n’y a pas d’équipe à ce lien. Il a peut-être été copié en partie, ou personne ne l’a ouvert pendant un an.",
+    "openFailed": "L’équipe n’a pas pu être ouverte. Vérifiez votre connexion et réessayez."
+  },
   "kqmSave": {
     "saved": "Enregistré",
     "button": "Enregistrer ce build",
