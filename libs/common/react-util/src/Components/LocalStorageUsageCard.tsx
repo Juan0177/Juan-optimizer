@@ -8,34 +8,20 @@ import { CardHeaderCustom, CardThemed } from '@genshin-optimizer/common/ui'
 import { objMap } from '@genshin-optimizer/common/util'
 import { SdStorage } from '@mui/icons-material'
 import { Alert, alpha, Box, Divider, Typography } from '@mui/material'
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-/** UTF-8 byte length matching `new Blob([str]).size` without allocating Blobs per key. */
-function utf8ByteLength(str: string): number {
-  let bytes = 0
-  for (let i = 0; i < str.length; i++) {
-    const code = str.charCodeAt(i)
-    if (code < 0x80) bytes += 1
-    else if (code < 0x800) bytes += 2
-    else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
-      const next = str.charCodeAt(i + 1)
-      if (next >= 0xdc00 && next <= 0xdfff) {
-        bytes += 4
-        i++
-      } else bytes += 3
-    } else bytes += 3
-  }
-  return bytes
-}
+/** Entries with their size: one that has not changed is not counted again (they can be 70 MB) */
+type Sizes = Map<string, { value: string; bytes: number }>
 
-function computeStorageUsage(indexedDb: boolean) {
+function computeStorageUsage(indexedDb: boolean, sizes: Sizes) {
   const entries: [string, string][] = indexedDb
     ? getAppStorage().entries
     : Object.keys(localStorage).map((key) => [
         key,
         localStorage.getItem(key) ?? '',
       ])
+  const encoder = new TextEncoder()
   let totalBytes = 0
   const bytesByCategory = {
     activeGo: 0,
@@ -45,7 +31,10 @@ function computeStorageUsage(indexedDb: boolean) {
     goDb4: 0,
   }
   for (const [key, value] of entries) {
-    const size = utf8ByteLength(key) + (value ? utf8ByteLength(value) : 0)
+    const known = sizes.get(key)
+    const size =
+      known?.value === value ? known.bytes : encoder.encode(key + value).length
+    sizes.set(key, { value, bytes: size })
     totalBytes += size
     if (key.startsWith('extraDatabase')) {
       switch (key[key.length - 1]) {
@@ -108,12 +97,15 @@ export function LocalStorageUsageCard() {
     }
   }, [storage])
   const limitMB = indexedDb ? (quotaMB ?? 0) : MAX_LOCAL_STORAGE_MB
+  const sizes = useRef<Sizes>(new Map())
   const memoizedUsage = useMemo(() => {
     void revision
-    return isCachedStorage ? computeStorageUsage(indexedDb) : undefined
+    return isCachedStorage
+      ? computeStorageUsage(indexedDb, sizes.current)
+      : undefined
   }, [indexedDb, isCachedStorage, revision])
   const { totalBytes, bytesByCategory } =
-    memoizedUsage ?? computeStorageUsage(indexedDb)
+    memoizedUsage ?? computeStorageUsage(indexedDb, sizes.current)
   const MBByCategory = objMap(bytesByCategory, (v) => v / 1024 / 1024)
   const totalMB = totalBytes / 1024 / 1024
   const percent = limitMB ? (totalMB / limitMB) * 100 : 0
