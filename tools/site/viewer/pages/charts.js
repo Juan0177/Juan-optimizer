@@ -71,7 +71,7 @@ export const topTime = (highest) =>
   TIMES.find((x) => x >= highest) ?? topOf(highest / 3600, 2) * 3600
 
 /**
- * Columns over time. `columns`: { day, name, isBefore }; `series`: [{ name, color }], stacked from
+ * Columns over time. `columns`: { day, or `mark` for the axis, name, isBefore }; `series`: [{ name, color }], stacked from
  * the bottom up; `of(column)`: a value for each; `format`: how a value reads; `top`: the axis'.
  */
 export function chart({ label, columns, series, of, format, top, more }) {
@@ -118,7 +118,7 @@ export function chart({ label, columns, series, of, format, top, more }) {
     const { left, top } = marks[i].getBoundingClientRect()
     const { name } = columns[i]
     showTip(
-      i === last ? `${name}, so far` : name,
+      i === last && columns[i].day ? `${name}, so far` : name,
       linesOf(i),
       place ?? { x: left, y: top }
     )
@@ -164,7 +164,7 @@ export function chart({ label, columns, series, of, format, top, more }) {
           el(
             'span',
             { style: { left: `${((i + 0.5) / columns.length) * 100}%` } },
-            dayName(x.day)
+            x.mark ?? dayName(x.day)
           )
       )
     )

@@ -13,7 +13,7 @@ export const thisSite = (release: string) => siteOf(release, isBeta)
 function siteOf(release: string, beta: boolean) {
   return beta ? `${release}+beta` : release
 }
-const isBetaSite = (site: string) => site.endsWith('+beta')
+export const isBetaSite = (site: string) => site.endsWith('+beta')
 const releaseOf = (site: string) => site.split('+')[0].split('.').map(Number)
 function isAsNew(a: string, b: string) {
   const [first, second] = [releaseOf(a), releaseOf(b)]

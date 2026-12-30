@@ -3293,6 +3293,7 @@
         "burst": "Déchaînement élémentaire · Q? seulement si prêt, Q?/N4 utilise un repli, [Q E]?/[N3 N3] un groupe",
         "caArlecchino": "Arlecchino : CA[cancel] D absorbe la dette sanguinaire sans porter le coup",
         "caChasca": "Chasca : CA[bullets=4] tire après 4 balles (6 par défaut)",
+        "caMitya": "Mitya : CA[beacons=2] D quitte la Détonation de gradient par un sprint après 2 balises de gradient (toutes par défaut)",
         "caGanyu": "Ganyu : CA[ground] tire la flèche de givre sur le sol, donc seule sa floraison touche",
         "caMavuika": "Mavuika : C3F fait 3 tours puis le coup final ; C2D fait 2 tours puis un sprint",
         "caSandrone": "Sandrone : 3 rayons condensés, CA[beams=2] pour 2 (jusqu’à 6 à partir de C1)",
@@ -3414,6 +3415,7 @@
         "beamsC1": "Sandrone (C1+) : charge complète de 6 rayons (CA seul reste à 3 rayons ; écrivez de CA[beams=1] à CA[beams=6])",
         "block": "Un bloc d’étapes entières, de n’importe quels membres : décidé à son début par sa première compétence ou son premier déchaînement avec « ? » (où qu’il soit). Prêt : les étapes avant « | » sont jouées ; pas prêt : celles d’après, sans déployer ceux qu’il laisse de côté (le if … else de gcsim).",
         "bullets": "Chasca : tire après avoir chargé 4 balles (6 par défaut)",
+        "beacons": "Mitya : maintenir la Détonation de gradient jusqu’à consommer 2 balises de gradient, puis sprinter ou sauter. Les autres restent, et il n’y a pas de coup final",
         "cancel": "Arlecchino : annule l’attaque chargée par un sprint ou un saut avant qu’elle touche. Elle absorbe quand même la dette sanguinaire (engagement vital, feu lunatique de la C2), sans consommer l’élément nécessaire à la Fonte",
         "charged": "Attaque chargée",
         "conditions": "Un bloc décidé par une condition gcsim, lue dans le combat à son début : disponibilité et TdR (.x.skill.ready, .x.burst.cd), endurance de l’équipe (.stam), nombre d’attaques normales (.x.normal), élément sur l’ennemi (.element.t0.pyro), f() et rand(), et ce qu’un kit ajoute. « while » rejoue ses étapes tant que la condition est vraie (jusqu’à 60 s).",
@@ -3444,6 +3446,7 @@
         "plungeTeam": "{{names}} : attaque plongeante haute ou basse (P seul : hauteur habituelle) ; HP[collision] ajoute le coup porté pendant la chute (HP[collision=0.5] une fois sur deux)",
         "plunges": "Attaque plongeante : P à la hauteur habituelle, HP pour une chute élevée, LP pour une chute basse ; [collision] ajoute le coup porté pendant la chute ([collision=0.5] : une fois sur deux). Les hauteurs et le coup pendant la chute sont joués pour Xiao, Hu Tao, Diluc et Furina ; les autres jouent leur attaque plongeante habituelle",
         "ready": "Lancé seulement si prêt : sauté au lieu d’attendre, si en TdR ou (chronologie d’énergie) sans assez d’énergie (calculateur de RE : Q? compte par défaut un déchaînement sur 2 ; réglez la vôtre sur sa pastille Déchaînement)",
+        "readyWithin": "Attend jusqu’à 1 s · 30 frames que ce soit prêt, sinon sauté ; sauté tout de suite si ça ne peut pas être prêt à temps",
         "repeat": "Un groupe répété ce nombre de fois (jusqu’à 20), par exemple N5 CD quatre fois",
         "skill": "Compétence élémentaire, appui simple · appui long",
         "spins": "Mavuika : 3 tours de flambécane, puis le coup final · 2 tours, puis un sprint (sans coup final)",
@@ -3458,7 +3461,16 @@
         "xiaoRotation": "Xiao : ses deux charges de compétence, puis Q, puis 12 sauts avec attaque plongeante : 12 tiennent dans les 15 s de Fléau du mal, 13 tout juste. [collision] ajoute le coup porté pendant la chute ([collision=0.5] : une fois sur deux)."
       },
       "syntaxTitle": "Comment l’écrire",
-      "firstLength": "la première {{seconds}} s"
+      "firstLength": "la première {{seconds}} s",
+      "dpsTip": "DPS d’équipe de la rotation telle qu’elle est écrite ici, avec l’équipement porté actuellement",
+      "dpsTipKqm": "DPS d’équipe de la rotation telle qu’elle est écrite ici, avec les builds KQM affichés",
+      "vsSaved": "vs enregistrée",
+      "compareSaved": "Brouillon et rotation enregistrée",
+      "savedRotation": "Rotation enregistrée",
+      "colSaved": "Enregistrée",
+      "colDraft": "Brouillon",
+      "colChange": "Écart",
+      "length": "Durée de la rotation"
     },
     "sheet": {
       "colWeapon": "Arme",

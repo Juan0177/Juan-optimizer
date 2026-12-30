@@ -18,6 +18,8 @@ import {
   type Texts,
   withoutDefaultName,
 } from './entries'
+import { fieldsIn } from './json'
+import { changesWithoutGone, isOfRuns, type Stored } from './runs'
 import type { Slot } from './versions'
 
 /** What a slot holds, as read at one moment */
@@ -29,6 +31,10 @@ export interface Held {
    */
   readonly copy?: string
 }
+export const isSameHeld = (a: Held, b: Held) =>
+  a.copy === undefined && b.copy === undefined
+    ? hasSameTexts(a.texts, b.texts)
+    : a.copy === b.copy
 
 /** The databases here */
 export interface Device {
@@ -44,14 +50,25 @@ export interface Device {
    */
   takeIn(slot: Slot, held: Held, next: Texts, id: string): Promise<boolean>
   taken(slot: Slot): string | undefined
-  /** Saves `texts` in an empty slot that is not the active one */
-  put(slot: Slot, texts: Texts): Promise<void>
+  /** Saves `texts` in an empty slot that is not the active one, with what runs found in `from` */
+  put(slot: Slot, texts: Texts, from: Slot): Promise<void>
   /** Makes a slot the active one, where neither has anything */
   use(slot: Slot): Promise<void>
   /** `texts` as this site opens them: brought up to date, without what it can't read */
   opened(slot: Slot, texts: Texts, dbVersion: number): Map<string, string>
   /** `texts` of an older database version, brought up to date: with what this site can't read */
   upToDate(texts: Texts, dbVersion: number): Texts
+  /** An entry of the active database's storage, or of another one's saved copy */
+  stored(key: string): string | undefined
+  storedIn(slot: Slot): Stored
+  /**
+   * Changes entries there, as `make` says at that moment. False when nothing was changed: the player
+   * is in the middle of something
+   */
+  change(make: () => Changes): Promise<boolean>
+  /** What the sync noted of the results of a slot's runs (`syncRuns.ts`), kept with the data */
+  seen(slot: Slot): Map<string, number>
+  see(slot: Slot, seen: ReadonlyMap<string, number>): void
   /** Tells this data from other ones: a new one after they were cleared */
   mark(): Promise<string>
   /**
@@ -78,6 +95,7 @@ export async function forgetMark() {
   await saved()
 }
 const takenKey = (slot: Slot) => `${MARK}_${slot}`
+const seenKey = (slot: Slot) => `${MARK}Runs_${slot}`
 
 /** Whether this tab saves nothing any longer: a newer version of the site is open in another one */
 export const savesNothing = () => {
@@ -108,6 +126,7 @@ export function thisDevice(
     new ArtCharDatabase(slot, storage)
     return syncedEntries(storage.entries)
   }
+  const stored = (key: string) => getAppStorage().getString(key)
   const read = (slot: Slot): Held => {
     const storage = getAppStorage()
     if (slot === activeSlot()) return { texts: syncedEntries(storage.entries) }
@@ -126,12 +145,6 @@ export function thisDevice(
       },
     }
   }
-  const isAsHeld = (slot: Slot, held: Held) => {
-    const now = read(slot)
-    return held.copy === undefined && now.copy === undefined
-      ? hasSameTexts(now.texts, held.texts)
-      : now.copy === held.copy
-  }
   const marked = () => {
     const [mark, count = '0'] =
       getAppStorage().getString(MARK)?.split('.') ?? []
@@ -146,11 +159,17 @@ export function thisDevice(
     await saved()
     return marked().count
   }
-  /** A copy as it is saved, with what else of the slot (its runs' results) stays */
+  /** A copy as it is saved, with what else of the slot stays: its filters, its runs' results */
   const packed = (slot: Slot, texts: Texts, rest: Record<string, string>) => {
     const storage = new SandboxStorage({ ...rest })
     const before = syncedEntries(storage.entries)
-    for (const [key, text] of changesTo(texts, before, (k) => rest[k]))
+    for (const [key, text] of [
+      ...changesTo(texts, before, (k) => rest[k]),
+      ...changesWithoutGone(
+        (team) => texts.has(team),
+        (k) => rest[k]
+      ),
+    ])
       if (text === null) storage.remove(key)
       else storage.setString(key, text)
     storage.setDBVersion(dbVersion())
@@ -172,10 +191,9 @@ export function thisDevice(
     },
     taken: (slot) => getAppStorage().getString(takenKey(slot)),
     async takeIn(slot, held, next, id) {
-      const storage = getAppStorage()
       const changes: Changes =
         held.copy === undefined
-          ? changesTo(next, held.texts, (key) => storage.getString(key))
+          ? changesTo(next, held.texts, stored)
           : [
               [
                 copyKeyOf(slot),
@@ -187,14 +205,25 @@ export function thisDevice(
               ],
             ]
       // (nothing may come between these two and the write)
-      if ((await isRunElsewhere()) || !isFree() || !isAsHeld(slot, held))
+      if (
+        (await isRunElsewhere()) ||
+        !isFree() ||
+        !isSameHeld(read(slot), held)
+      )
         return false
+      if (held.copy === undefined)
+        changes.push(...changesWithoutGone((team) => next.has(team), stored))
       takeInEntries([...changes, [takenKey(slot), id], signed()])
       await saved()
       return true
     },
-    async put(slot, texts) {
-      const copy = await packed(slot, withoutDefaultName(texts), {})
+    async put(slot, texts, from) {
+      const all =
+        from === activeSlot()
+          ? getAppStorage().entries
+          : Object.entries(loadJsonOrB64GzipFromStorage(copyKeyOf(from)))
+      const runs = Object.fromEntries(all.filter(([key]) => isOfRuns(key)))
+      const copy = await packed(slot, withoutDefaultName(texts), runs)
       takeInEntries([[copyKeyOf(slot), copy]])
       await saved()
     },
@@ -204,6 +233,26 @@ export function thisDevice(
       await saved()
       // (the page is loaded again as it hears of this)
       takeInEntries([[storage.dbIndexKey, String(slot)]])
+    },
+    stored,
+    storedIn(slot) {
+      if (slot === activeSlot()) return stored
+      const copy = loadJsonOrB64GzipFromStorage(copyKeyOf(slot))
+      return (key) => copy[key]
+    },
+    async change(make) {
+      if ((await isRunElsewhere()) || !isFree()) return false
+      takeInEntries(make())
+      await saved()
+      return true
+    },
+    seen: (slot) =>
+      new Map(
+        Object.entries(fieldsIn(stored(seenKey(slot)))) as [string, number][]
+      ),
+    see(slot, seen) {
+      const text = JSON.stringify(Object.fromEntries(seen))
+      getAppStorage().setString(seenKey(slot), text)
     },
     async mark() {
       if (!getAppStorage().getString(MARK)) await sign()

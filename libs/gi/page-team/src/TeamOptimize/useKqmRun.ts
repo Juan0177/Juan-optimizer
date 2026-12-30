@@ -26,7 +26,12 @@ import { onFieldByHand } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { KQM_TIER_MODEL, nextPaint } from '@genshin-optimizer/gi/solver'
 import type { RunEnemy } from '@genshin-optimizer/gi/ui'
-import { runEnemyKey, runEnemyOf, sameRunEnemy } from '@genshin-optimizer/gi/ui'
+import {
+  holdDatabases,
+  runEnemyKey,
+  runEnemyOf,
+  sameRunEnemy,
+} from '@genshin-optimizer/gi/ui'
 import { countRun } from '@genshin-optimizer/gi/usage'
 import type { i18n } from 'i18next'
 import {
@@ -777,6 +782,7 @@ export async function startKqmRun(
       seconds: (performance.now() - job.state.startTime) / 1000,
       startTime: job.state.startTime,
     })
+  const letGo = holdDatabases()
   // (the running state paints before the first problem is built; a hidden page goes on at once)
   await nextPaint()
   try {
@@ -833,6 +839,9 @@ export async function startKqmRun(
     endRun('failed', whyOf(failure))
     // (what it went on from stays the last result)
     end(begun ? undefined : { type: 'error', failure })
+  } finally {
+    // (after what it found is saved: `keep`)
+    setTimeout(letGo, 0)
   }
 }
 

@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "\"{{0}}\": 지면 사격은 약점에 맞지 않습니다(weakspot 없이 실행)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "\"{{0}}\"은(는) 대기가 아닙니다. W1.5나 W90f처럼 길이를 쓰세요(건너뜀)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "\"{{0}}\": 최대 {{1}}초(W{{2}}(으)로 실행)",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "\"{{0}}\": 최대 {{1}}초(?{{2}}(으)로 실행)",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "\"{{0}}\": N3처럼 타수를 쓰세요(건너뜀)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "\"{{0}}\": 한 번에 최대 N{{1}}까지이며, 더 길면 N10 N10처럼 쓰세요(건너뜀)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "\"{{0}}\": 평타는 N3-4(3~4타)처럼 앞에서 뒤로 씁니다(건너뜀)",
@@ -609,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "{{0}}의 입자 데이터나 입력값이 없습니다.",
   "Check the energy inputs for {{0}}.": "{{0}}의 에너지 입력값을 확인하세요.",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}}의 입자 에너지가 없습니다. 입자 공급원을 추가하거나 원소폭발을 끄세요.",
-  "Worker Error: {{0}}": "계산 프로세스 오류: {{0}}"
+  "Worker Error: {{0}}": "계산 프로세스 오류: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim은 융합 비콘을 모두 소모합니다(보통 강공격으로 실행)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "미탸: \"{{0}}\"은(는) 보통 강공격입니다. 비콘은 융합 폭발(탐지 융합로·과열)만 소모합니다.",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "\"{{0}}\": 비콘을 소모하는 것은 미탸의 강공격뿐입니다(보통 강공격으로 실행)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "\"{{0}}\": 비콘 1~{{1}}개(보통 강공격으로 실행)"
 }

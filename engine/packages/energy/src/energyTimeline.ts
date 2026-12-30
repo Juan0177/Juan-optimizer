@@ -415,8 +415,9 @@ export interface EnergyGauge {
 export interface EnergyShortfall {
   character: CharacterKey
   cast: number
-  /** Written optional ("Q?"): left out instead of waiting */
+  /** Written optional ("Q?"): left out instead of waiting longer than its `patience` ("Q?1") */
   optional?: true
+  patience?: number
   frame: number
   /** The Energy it needs, and what it lacks */
   need: number
@@ -498,7 +499,10 @@ export function energyGauges(
           shortfalls.push({
             character: key,
             cast: event.cast,
-            ...(event.optional && { optional: true as const }),
+            ...(event.optional && {
+              optional: true as const,
+              patience: event.patience,
+            }),
             frame: event.frame,
             need,
             short,

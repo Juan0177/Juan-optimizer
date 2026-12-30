@@ -83,6 +83,21 @@ const opened = (row) => ({
   ),
 })
 
+/** The errors that came from a day on, and what each says */
+const problemTables = (since) => [
+  {
+    table: 'problem_visit',
+    key: ['day', 'problem', 'visit'],
+    after: [since, '', ''],
+  },
+  {
+    table: 'problem',
+    key: ['id'],
+    after: [''],
+    only: `id IN (SELECT problem FROM problem_visit WHERE day >= ${quoted(since)})`,
+  },
+]
+
 /**
  * Every visit and error of the last 90 days, and the totals of all days. `cache`: the folder for
  * the days that are over; none: all is read (a test's store, which starts anew at times).
@@ -111,17 +126,7 @@ export async function readUsage({
 
   const tables = [
     { table: 'visit', key: ['day', 'id'], after: [since, ''] },
-    {
-      table: 'problem_visit',
-      key: ['day', 'problem', 'visit'],
-      after: [since, '', ''],
-    },
-    {
-      table: 'problem',
-      key: ['id'],
-      after: [''],
-      only: `id IN (SELECT problem FROM problem_visit WHERE day >= ${quoted(since)})`,
-    },
+    ...problemTables(since),
     {
       table: 'daily',
       key: ['day', 'site', 'kind', 'name'],
@@ -155,9 +160,54 @@ export async function readUsage({
       if (/^\d{4}-/.test(name) && name < days[0]) rmSync(join(cache, name))
   }
   return {
+    readAt: now,
     visits: all.flatMap((day) => day.visits).map(opened),
     cases: all.flatMap((day) => day.cases).map(opened),
     problems,
     daily: totals.rows,
+  }
+}
+
+/**
+ * `last` (of `readUsage`) with what came since: D1's free tier counts the rows it goes through. Once
+ * a day all is read again, for the days that are over and the few visits that go on for longer.
+ */
+export async function readNewUsage({
+  query,
+  cache,
+  last,
+  now = Date.now(),
+  page = PAGE,
+}) {
+  if (!last || !cache || dayOf(last.readAt) !== dayOf(now))
+    return readUsage({ query, cache, now, page })
+  const since = dayOf(now, 1)
+  const [visits, cases, texts] = await readTables(
+    query,
+    [
+      {
+        ...{ table: 'visit', key: ['day', 'id'], after: [since, ''] },
+        // (two minutes of slack: posts on their way when it was read)
+        only: `seen >= ${Math.floor(last.readAt / 60_000) - 2}`,
+      },
+      ...problemTables(since),
+    ],
+    page
+  )
+  /** The rows known, each as it is now, and the new ones */
+  const joined = (known, fresh, keyOf) => [
+    ...new Map(
+      [...known, ...fresh.map(opened)].map((row) => [keyOf(row), row])
+    ).values(),
+  ]
+  return {
+    ...last,
+    readAt: now,
+    visits: joined(last.visits, visits, ({ id }) => id),
+    cases: joined(last.cases, cases, (x) => `${x.problem} ${x.visit}`),
+    problems: {
+      ...last.problems,
+      ...Object.fromEntries(texts.map((row) => [row.id, row])),
+    },
   }
 }

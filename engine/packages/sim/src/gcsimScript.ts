@@ -38,7 +38,14 @@ export type GcsimStmt = { line: number } & (
   | { kind: 'expr'; expr: GcsimExpr }
   | { kind: 'let'; name: string; value: GcsimExpr }
   | { kind: 'assign'; name: string; op: string; value: GcsimExpr }
-  | { kind: 'if'; cond: GcsimExpr; body: GcsimStmt[]; otherwise: GcsimStmt[] }
+  | {
+      kind: 'if'
+      cond: GcsimExpr
+      body: GcsimStmt[]
+      otherwise: GcsimStmt[]
+      /** Frames its Skill or Burst is waited for first (`withPatience`) */
+      patience?: number
+    }
   | { kind: 'while'; cond: GcsimExpr; body: GcsimStmt[] }
   | {
       kind: 'for'

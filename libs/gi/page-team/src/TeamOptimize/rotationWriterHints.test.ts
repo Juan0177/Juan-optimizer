@@ -217,6 +217,22 @@ describe('rotationWriterHints', () => {
     expect(generalRows.some((r) => r.meaning.includes('Sandrone'))).toBe(false)
   })
 
+  it('offers CA[beacons=2] D in Mitya’s teams only', () => {
+    const { members, names } = makeTeam(['Mitya', 'Bennett'])
+    const tokens = teamQuickTokens(members, names, t)
+    expect(tokens.map((tok) => tok.text)).toContain('CA[beacons=2] D')
+    expect(tokens.find((tok) => tok.text === 'CA')?.label).toContain(
+      'CA[beacons=2] D'
+    )
+    expect(
+      teamSyntaxRows(members, names, t).teamRows.map((r) => r.code)
+    ).toContain('CA[beacons=2] D')
+    const others = makeTeam(['Chasca', 'Bennett'])
+    expect(
+      teamQuickTokens(others.members, others.names, t).map((tok) => tok.text)
+    ).not.toContain('CA[beacons=2] D')
+  })
+
   it('includes kit-specific chips and syntax rows only for characters in the team', () => {
     const { members, names } = makeTeam([
       'Arlecchino',

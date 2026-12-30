@@ -135,8 +135,14 @@ function sources({ facts, headline }) {
   ]
 }
 
+/** Not one that tells what went wrong: that is no feature nobody uses */
+export const isFeatures = ({ group }) => !group.endsWith('problems')
+
 function features({ uses, headline }) {
-  const unused = uses.flatMap((x) => x.uses).filter((x) => !x.visits)
+  const unused = uses
+    .filter(isFeatures)
+    .flatMap((x) => x.uses)
+    .filter((x) => !x.visits)
   if (!unused.length || headline.visits < 200) return []
   return [
     {
@@ -163,7 +169,7 @@ function broke({ problems, headline, before }) {
     {
       ...{ icon: 'crash', tone: 'bad', weight: isMore ? 10 : 7 },
       title: `${percent(headline.broke)} of the visits broke`,
-      text: `Mostly: ${worst.label.toLowerCase()}, ${counted(worst.visits, 'visit')}${isMore ? `; ${percent(before.broke)} in the days before` : ''}`,
+      text: `Mostly: ${worst.label.toLowerCase()}, ${counted(worst.visits, 'visit')}${isMore ? `; ${percent(before.broke)} before that` : ''}`,
       href: '/errors?level=high',
     },
   ]

@@ -233,7 +233,7 @@ function Editor({
         newValue.level = clamp(
           newValue.level,
           0,
-          4 * (newValue.rarity ?? artifact!.rarity)
+          4 * (newValue.rarity ?? artifact?.rarity ?? 5)
         )
       if (newValue.slotKey)
         newValue.mainStatKey = pick(
@@ -316,21 +316,26 @@ function Editor({
     [disableEditSlot, slotKey]
   )
 
+  // (as text: another artifact that changes meanwhile, in another tab too, leaves what is entered)
+  const stored = useMemo(
+    () =>
+      artValuesDirty && artifactIdToEdit
+        ? JSON.stringify(database.arts.get(artifactIdToEdit))
+        : undefined,
+    [artifactIdToEdit, database, artValuesDirty]
+  )
   useEffect(() => {
     if (artifactIdToEdit === 'new') {
       setShow(true)
       artifactDispatch({ type: 'reset' })
-    }
-    const databaseArtifact =
-      artifactIdToEdit && artValuesDirty && database.arts.get(artifactIdToEdit)
-    if (databaseArtifact) {
+    } else if (stored) {
       setShow(true)
       artifactDispatch({
         type: 'overwrite',
-        artifact: withoutEmptyUnactivated(deepClone(databaseArtifact)),
+        artifact: withoutEmptyUnactivated(JSON.parse(stored)),
       })
     }
-  }, [artifactIdToEdit, database, artValuesDirty])
+  }, [artifactIdToEdit, stored])
 
   // When there is scanned artifacts and no artifact in editor, put latest scanned artifact in editor
   useEffect(() => {

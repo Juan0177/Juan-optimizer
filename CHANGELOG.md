@@ -4,6 +4,61 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.3.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.3.1) (2026-12-30)
+
+### Fixed
+
+- **Artifacts.** What you enter for an artifact stays when something else changes meanwhile, for example in another tab.
+
+## [v2.3.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.3.0) (2026-12-30)
+
+### New
+
+- **Google Drive sync.** The last results of your teams' Team optimize and KQM runs are on all your devices too.
+
+### Improved
+
+- **Results.** Saved results take far less space and memory.
+
+### Fixed
+
+- **Results.** What a run finds is always kept, also where another tab or device saves something meanwhile.
+
+## [v2.2.3](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.3) (2026-12-30)
+
+### Improved
+
+- **Many teams.** The app takes a good deal less memory where teams have names or notes in letters such as Korean, Japanese, Chinese or Russian.
+
+## [v2.2.2](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.2) (2026-12-30)
+
+### Fixed
+
+- **KQM Theorycrafting.** A build with four pieces of a 4★ set shows its 5★ off-piece as a plain artifact, no longer as a fifth piece of that set.
+- **KQM Theorycrafting.** A saved build with two pieces of a 4★ set counts them as 4★ artifacts, like the build it was saved from.
+
+## [v2.2.1](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.1) (2026-12-30)
+
+### Improved
+
+- **Google Drive sync.** What you change on one device shows up on your other open devices within seconds.
+- **Google Drive sync.** Where a device and your Google Drive have several different databases, one window asks about all of them at once.
+
+### Fixed
+
+- **Google Drive sync.** Rotations always come along with their teams, also where the team is open on another device.
+- **Google Drive sync.** Databases with very many teams sync too.
+
+## [v2.2.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.2.0) (2026-12-30)
+
+_See what a rotation deals while you write it._
+
+### New
+
+- **DPS while you write.** Write rotation shows the team's DPS for the rotation as it is written, and how it compares with the saved one: in all, for each character and in length. On the KQM tab it counts the KQM builds shown.
+- **Wait a moment, then skip.** "Q?1" waits up to 1 second for a Burst and leaves it out if it is still not ready, and "E?30f" does the same for a Skill with 30 frames. It works with fallbacks and groups too: "Q?1/N3", "[Q N1]?1". "Q?" and "E?" skip at once, as before.
+- **Cut a Charged Attack short.** Where a held Charged Attack spends Beacons, "CA[beacons=2] D" dashes out after two of them and keeps the rest.
+
 ## [v2.1.0](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.1.0) (2026-12-30)
 
 _Your databases on all your devices, kept the same through your own Google Drive._

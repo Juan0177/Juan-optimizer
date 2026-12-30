@@ -267,7 +267,7 @@ function On({ email }: { email: string }) {
       <Typography variant="body2" color="text.secondary">
         {t(
           'driveSync.stays',
-          'The results of Team optimize and KQM runs, filters and other settings stay on each device.'
+          'Filters and other settings stay on each device.'
         )}
       </Typography>
     </Box>

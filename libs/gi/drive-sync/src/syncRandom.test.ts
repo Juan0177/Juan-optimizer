@@ -1,8 +1,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ArtCharDatabase } from '@genshin-optimizer/gi/db'
+import { type ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import type { IArtifact } from '@genshin-optimizer/gi/good'
+import { isChanged } from './compare'
+import { fieldsIn } from './json'
+import { settingsOf } from './team'
 import { FakeDevice, FakeDrive, randomOf, seedsOf } from './testKit'
-import { headsOf, lineOf, type Slot, versionsIn } from './versions'
+import { headsOf, lineOf, versionsIn } from './versions'
 
 /**
  * Devices that do anything in two databases, in any order, with rounds that break off at any point,
@@ -44,11 +47,32 @@ it.each(
   for (const device of devices)
     if (random() < 0.3)
       device.clockOffset = below(4 * 86_400_000) - 2 * 86_400_000
+  for (const device of devices) device.isNarrow = random() < 0.3
   /** What each artifact and team was given, and by whom: the keys are `<slot> <id>` */
   const made = new Set<string>()
   const removed = new Set<string>()
   const worn = new Set<string>()
   const changes = new Map<string, { by: Set<string>; last: unknown }>()
+  /** The rotations written for each team */
+  const written = new Map<string, { by: Set<string>; last: string }>()
+  /** A page plays a team's rotation: its attacks are of its text, and tell who played it */
+  const play = (db: ArtCharDatabase, id: string) => {
+    const [text = ''] = [db.teams.get(id)?.rotationDocuments?.inventory?.Text]
+    const member = db.teams.get(id)?.loadoutData[0]?.teamCharId
+    const key = member && db.teamChars.get(member)?.key
+    if (!text || !key) return
+    const hits = Number(text.slice(1)) + (below(9) + 1) / 10
+    db.teams.initializeSettings(id, (team) => {
+      team.teamOpt = {
+        ...(team.teamOpt ?? initTeamOpt()),
+        attacks: {
+          [key]: [{ path: ['normal', '0'], hits, hitMode: 'avgHit' }],
+        },
+        energyRotation: text,
+      }
+    })
+    db.teams.setRotationFields(id, { Played: `${hits}`, Members: `${hits}` })
+  }
   const keyOf = ({ dbIndex }: ArtCharDatabase, id: string) => `${dbIndex} ${id}`
   const note = (key: string, by: string, last: unknown) => {
     const change = changes.get(key) ?? { by: new Set(), last }
@@ -103,7 +127,28 @@ it.each(
     },
     (db, by) => {
       const id = oneOf(db.teams.keys)
-      const name = `Team ${below(1000)}`
+      if (!id) return
+      // (mostly one of them, while the others open the team or change something else in it)
+      const writer = devices[id.charCodeAt(id.length - 1) % devices.length]
+      if (by !== writer.name && random() < 0.9) return
+      const last = `夢${below(1000)}`
+      db.teams.setRotationFields(id, { Text: last })
+      play(db, id)
+      if (random() < 0.7) db.teams.set(id, { lastEdit: Date.now() })
+      const all = written.get(keyOf(db, id)) ?? { by: new Set(), last }
+      all.by.add(by)
+      all.last = last
+      written.set(keyOf(db, id), all)
+    },
+    (db) => {
+      const id = oneOf(db.teams.keys)
+      if (id) play(db, id)
+    },
+    (db, by) => {
+      const id = oneOf(db.teams.keys)
+      const name = `팀 ${below(1000)}`
+      // (from the team's own page, which plays its rotation again)
+      if (id && random() < 0.7) play(db, id)
       if (id && db.teams.set(id, { name })) note(keyOf(db, id), by, name)
     },
     (db) => {
@@ -195,17 +240,32 @@ it.each(
         if (result !== 'same') isQuiet = false
   }
 
-  // (when it was last edited is no part of the data: a filter sets it too)
-  const dataOn = async (device: FakeDevice, slot: Slot) => {
-    const { dbMeta, ...data } = Object.fromEntries(await device.entries(slot))
-    return { ...data, dbMeta: { ...JSON.parse(dbMeta), lastEdit: 0 } }
-  }
   const here: Record<string, string> = {}
   for (const slot of [1, 2] as const) {
-    const data = await dataOn(devices[0], slot)
-    for (const device of devices.slice(1))
-      expect(await dataOn(device, slot)).toEqual(data)
-    for (const [id, text] of Object.entries(data)) here[`${slot} ${id}`] = text
+    const texts = await devices[0].entries(slot)
+    for (const device of devices.slice(1)) {
+      const others = await device.entries(slot)
+      expect([...others.keys()].sort()).toEqual([...texts.keys()].sort())
+      // (each may have played a rotation again since)
+      expect(isChanged(texts, others)).toBe(false)
+    }
+    for (const [id, text] of texts) here[`${slot} ${id}`] = text
+    for (const device of devices)
+      for (const [id, text] of await device.entries(slot)) {
+        const {
+          'rotationDocuments.inventory.Text': rotation,
+          'rotationDocuments.inventory.Played': played,
+          'teamOpt.energyRotation': energy,
+          'teamOpt.attacks': attacks = {},
+        } = id.startsWith('team_') ? settingsOf(fieldsIn(text)) : {}
+        if (!rotation) continue
+        const [[{ hits }]] = Object.values(
+          attacks as Record<string, [{ hits: number }]>
+        )
+        expect(energy).toBe(rotation)
+        expect(`夢${Math.floor(hits)}`).toBe(rotation)
+        expect(played).toBe(`${hits}`)
+      }
   }
 
   for (const key of made)
@@ -224,6 +284,11 @@ it.each(
       const { level, name } = JSON.parse(here[key])
       expect(key.includes('team_') ? name : level).toBe(last)
     }
+  for (const [key, { by, last }] of written)
+    if (by.size === 1 && !removed.has(key))
+      expect(fieldsIn(here[key])['rotationDocuments']).toMatchObject({
+        inventory: { Text: last },
+      })
   for (const slot of [1, 2] as const) {
     await devices[0].switchTo(slot)
     await devices[0].use(({ db, env }) => {

@@ -12,6 +12,7 @@ import { type TeamSortKey, teamSortKeys } from './DisplayTeamEntry'
 import type { TimeZoneKey } from './DisplayTool'
 import { RESIN_MAX, timeZones } from './DisplayTool'
 import type { WeaponSortKey } from './DisplayWeaponEntry'
+import { compactRunText } from './packKqmRun'
 import type {
   ITeamKqmResultsEntry,
   TeamKqmRunSummary,
@@ -24,6 +25,7 @@ import type {
   TeamOptSavedRun,
   TeamOptSavedSensitivity,
 } from './TeamOptResultsEntry'
+import { runChangedAt } from './TeamOptResultsEntry'
 
 export type {
   ArchiveArtifactOption,
@@ -44,7 +46,9 @@ export type {
 }
 export {
   characterSortKeys,
+  compactRunText,
   RESIN_MAX,
+  runChangedAt,
   TEAM_KQM_RUNS_KEPT,
   teamSortKeys,
   timeZones,

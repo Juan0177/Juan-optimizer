@@ -42,6 +42,9 @@ export function followInput(): () => void {
   }
 }
 
+/** Whether the player did something on this page in the last `ms` */
+export const wasUsed = (ms: number) => performance.now() - lastInput < ms
+
 function isTyping() {
   const at = document.activeElement
   return (
@@ -49,7 +52,7 @@ function isTyping() {
       (at instanceof HTMLInputElement &&
         !/^(button|checkbox|radio|range|submit)$/.test(at.type)) ||
       (at instanceof HTMLElement && at.isContentEditable)) &&
-    performance.now() - lastInput < TYPING
+    wasUsed(TYPING)
   )
 }
 
@@ -65,10 +68,7 @@ export function isFree(isAsked: boolean): boolean {
   if (document.visibilityState !== 'visible' || isAppBusy()) return false
   return (
     isAsked ||
-    (!isPressed &&
-      performance.now() - lastInput > QUIET &&
-      !isTyping() &&
-      !isAnythingOpen())
+    (!isPressed && !wasUsed(QUIET) && !isTyping() && !isAnythingOpen())
   )
 }
 

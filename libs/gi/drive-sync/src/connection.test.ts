@@ -7,6 +7,11 @@ import './testKit'
  */
 
 const kept = vi.hoisted(() => new Map<string, unknown>())
+/** What the pages counted (`gi/usage`), without the sync being on */
+const counted = vi.hoisted((): string[] => [])
+vi.mock('@genshin-optimizer/gi/usage', () => ({
+  countUse: (name: string) => name === 'drive-on' || counted.push(name),
+}))
 vi.mock('./store', () => ({
   kept: {
     get: async (key: string) => structuredClone(kept.get(key)),
@@ -23,6 +28,7 @@ vi.mock('./inUse', () => ({
   followInput: () => () => {},
   isFree: () => true,
   isRunElsewhere: async () => false,
+  wasUsed: () => true,
 }))
 vi.mock('@genshin-optimizer/gi/ui', () => ({
   currentRelease: { version: '2.1.0' },
@@ -124,6 +130,7 @@ async function signIn(account = 'ayaka') {
 beforeEach(() => {
   localStorage.clear()
   kept.clear()
+  counted.length = 0
   Channel.open = []
   drives = new Map()
   isSignInOver = false
@@ -204,7 +211,8 @@ it('brings back what was deleted here while the sync was off', async () => {
   localStorage.removeItem('artifact_1')
   const { getShown, choose } = await signIn()
   // (nothing is known of the two databases: they are asked about, never made less by themselves)
-  if (getShown().questions.length) await choose(1, 'drive')
+  expect(getShown().questions).toHaveLength(1)
+  expect(await choose(new Map([[1, 'drive']]))).toBe(true)
   expect(artifacts()).toHaveLength(2)
 })
 
@@ -280,4 +288,40 @@ it('changes nothing where what is here could not be saved first', async () => {
   await expect(goBackTo(version)).rejects.toThrow('Could not sync first')
   expect(artifacts()).toHaveLength(3)
   expect(files().size).toBe(1)
+})
+
+describe('counts', () => {
+  it('a sign-in, and what is done with the sync', async () => {
+    const { syncNow, earlierVersions, goBackTo, deleteCopy } = await signIn()
+    localStorage.setItem('artifact_3', artifact(8))
+    await syncNow()
+    const [, first] = await earlierVersions()
+    await goBackTo(first)
+    await deleteCopy()
+    expect(counted).toEqual(['drive-connected', 'drive-back', 'drive-delete'])
+  })
+
+  it('an answer to which database stays, and the end of the sync here', async () => {
+    await (await signIn()).disconnect()
+    localStorage.removeItem('artifact_1')
+    const { choose } = await signIn()
+    await choose(new Map([[1, 'device']]))
+    expect(counted).toEqual([
+      'drive-connected',
+      'drive-disconnect',
+      'drive-connected',
+      'drive-asked',
+      'drive-answered',
+    ])
+  })
+
+  it('nothing as done that did not work', async () => {
+    const { earlierVersions, goBackTo, deleteCopy } = await signIn()
+    const [version] = await earlierVersions()
+    localStorage.setItem('artifact_3', artifact(8))
+    vi.mocked(fetch).mockRejectedValue(new TypeError('No connection'))
+    await expect(goBackTo(version)).rejects.toThrow()
+    await expect(deleteCopy()).rejects.toThrow()
+    expect(counted).toEqual(['drive-connected', 'drive-offline'])
+  })
 })

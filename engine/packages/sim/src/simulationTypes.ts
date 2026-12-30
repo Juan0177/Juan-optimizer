@@ -12,6 +12,7 @@ import type {
   SimHit,
   SimResourceWindow,
 } from './types'
+import { FPS } from './types'
 
 export const MELEE: string[] = ['sword', 'claymore', 'polearm']
 
@@ -127,6 +128,8 @@ export interface SimulationResult {
     variant?: ActionVariant
     /** From an optional action ("E?", "Q?", "Q/N3", "EQ/E") */
     optional?: true
+    /** The frames an optional one could still have been waited for ("Q?1"), its cooldown over */
+    patience?: number
     /** A Burst played as another action's fallback ("tE/Q", "E?/Q") */
     fallback?: true
     /** A Skill used again while a Burst waited for Energy (`SimulationRequest.energySkills`) */
@@ -276,6 +279,10 @@ export function particleTravel(data: FrameData): ParticleTravel | undefined {
   })
   return set.length ? Object.fromEntries(set) : undefined
 }
+
+/** How long an optional action is waited for ("Q?1"), frames */
+export const patienceFrames = ({ patience }: RotationAction) =>
+  Math.round((patience ?? 0) * FPS)
 
 /**
  * The frame-data key of an action: skill / skillHold / burst / normal1…normal6 / charged / …, and

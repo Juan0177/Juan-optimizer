@@ -22,7 +22,7 @@ import type { SimTimeline } from './simTimeline'
 import { createTooLate } from './simTooLate'
 import type { SimulationRequest } from './simulate'
 import type { SimulationResult } from './simulationTypes'
-import { actionFrameKey } from './simulationTypes'
+import { actionFrameKey, patienceFrames } from './simulationTypes'
 import { createWaits } from './simWaits'
 import { afterGroup, flatActions, openerActions } from './timing'
 import type { ActionResult } from './types'
@@ -207,6 +207,14 @@ export function createSimPlay(
     // (an alternative's own frames and timeline place: none of the written list's)
     const own = !opener && !alternative
     const kit = kits[characterKey]
+    /** Whether a Burst played now is the member's short one */
+    const isShort = () =>
+      !!kit?.shortBurstVariant &&
+      kit.variant?.(
+        ctxAt(live.now, characterKey),
+        states.get(characterKey),
+        action
+      )?.key === kit.shortBurstVariant
     const recordOptionalSkill = (played: boolean) => {
       if (action.optional && action.kind === 'skill')
         optionalSkills.push({
@@ -257,35 +265,25 @@ export function createSimPlay(
     // A Burst every Nth rotation, not in this copy: only the member's short Burst plays (Varesa's
     // Volcano Kablam, Flins' Thunderous Symphony, which spend part of the Energy); the full one is
     // left out, before any swap to it
-    if (action.kind === 'burst' && action.onlyShort) {
-      const short = kit?.shortBurstVariant
-      const variant = short
-        ? kit?.variant?.(
-            ctxAt(live.now, characterKey),
-            states.get(characterKey),
-            action
+    if (action.kind === 'burst' && action.onlyShort && !isShort()) {
+      if (action.optional)
+        skippedOptionalBursts.push({
+          characterKey,
+          t: live.now,
+          cadence: true,
+        })
+      // (its alternative, "Q/N1", instead: the Burst is not used in this rotation)
+      if (action.otherwise?.length) {
+        if (r === Math.min(1, repeats - 1) || keep !== 'middle')
+          notes.add(
+            `${characterKey}'s ${action.text}: ${action.otherwise
+              .filter((a) => a.inGroup === undefined)
+              .map((a) => a.text)
+              .join(' ')} was played in the rotations without the Burst.`
           )
-        : undefined
-      if (!short || variant?.key !== short) {
-        if (action.optional)
-          skippedOptionalBursts.push({
-            characterKey,
-            t: live.now,
-            cadence: true,
-          })
-        // (its alternative, "Q/N1", instead: the Burst is not used in this rotation)
-        if (action.otherwise?.length) {
-          if (r === Math.min(1, repeats - 1) || keep !== 'middle')
-            notes.add(
-              `${characterKey}'s ${action.text}: ${action.otherwise
-                .filter((a) => a.inGroup === undefined)
-                .map((a) => a.text)
-                .join(' ')} was played in the rotations without the Burst.`
-            )
-          playOtherwise(action.otherwise)
-        }
-        return
+        playOtherwise(action.otherwise)
       }
+      return
     }
     const swappedIn = characterKey !== live.onField
     if (swappedIn) {
@@ -382,13 +380,15 @@ export function createSimPlay(
     // Cooldowns and resource gates both wait, as native ActionReady does. A queued
     // reaction can fill a resource, expire a mode, or change the cooldown being checked.
     const waitStart = live.now
+    /** Until when an optional action is waited for ("Q?1") */
+    const deadline = waitStart + patienceFrames(action)
     const notReady =
       cancels.leftOut.delete(action) ||
       (skipOptionalBursts(opener) && action.kind === 'burst' && action.optional)
     // (only a Burst that would play takes the replay's skip: its attempts count only those)
     const short =
       !notReady &&
-      actionReadyAt(characterKey, action, live.now) <= live.now &&
+      actionReadyAt(characterKey, action, live.now) <= deadline &&
       energy.skips(characterKey, action, actions, !!alternative)
     const override = own ? frameOverrides[i] : undefined
     const edited =
@@ -455,27 +455,26 @@ export function createSimPlay(
       // an optional action ("E?"), or a Burst short of Energy (`energySkips`): used when ready,
       // else left out (as a sim's "if .skill.ready")
       if (
-        action.optional ||
+        (action.optional && readyAt > deadline) ||
         short ||
         (alternative && action.kind === 'burst')
       ) {
         recordOptionalSkill(false)
-        if (action.kind === 'burst') {
-          const short = kit.shortBurstVariant
-          const variant = short
-            ? kit.variant?.(
-                ctxAt(live.now, characterKey),
-                states.get(characterKey),
-                action
-              )
-            : undefined
-          if (!short || variant?.key !== short)
-            skippedOptionalBursts.push({
-              characterKey,
-              t: live.now,
-              ...(opener && { opener: true }),
-            })
+        // (waited for in vain: what follows waits for the action before it)
+        if (action.patience && live.now > waitStart) {
+          animationLock = played
+          stalled.push({
+            label: `${characterKey} ${action.text}`,
+            t: waitStart,
+            frames: live.now - waitStart,
+          })
         }
+        if (action.kind === 'burst' && !isShort())
+          skippedOptionalBursts.push({
+            characterKey,
+            t: live.now,
+            ...(opener && { opener: true }),
+          })
         if (action.otherwise?.length) {
           // its alternative instead ("Q?/N3"), then on to what follows it
           if (r === Math.min(1, repeats - 1) || keep !== 'middle')
@@ -494,7 +493,7 @@ export function createSimPlay(
           )
         return
       }
-      if (live.now - waitStart >= 30 * FPS) {
+      if (!action.patience && live.now - waitStart >= 30 * FPS) {
         warnings.push(
           `${characterKey}: ${action.text} could not become ready within 30 seconds.`
         )
@@ -714,6 +713,9 @@ export function createSimPlay(
       ...(trace && { trace }),
       ...(variant && { variant }),
       ...(action.optional && { optional: true }),
+      ...(action.patience && {
+        patience: Math.max(0, deadline - waitStart - waited),
+      }),
       ...(alternative && action.kind === 'burst' && { fallback: true }),
       ...(isSkillAgain(action) && { energySkill: true }),
       ...(isShardDash(action) && { shardDash: true }),

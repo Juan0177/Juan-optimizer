@@ -147,6 +147,76 @@ it('compares with the period before, once it was counted in full', async () => {
   expect((await numbersOf(visits)).before).toBeUndefined()
 })
 
+describe('the last hours', () => {
+  const END = NOW / 60_000
+  /** Visits given as how many minutes ago each began and was last heard from, and what more it is */
+  async function hoursOf(times, choices) {
+    const { usage } = await numbersOf(
+      times.map(([, , more = {}, problems]) => [more, {}, problems])
+    )
+    for (const visit of usage.visits) {
+      const [began, seen] = times[Number(visit.id.slice(1))]
+      visit.began = began === null ? null : END - began
+      visit.seen = seen === null ? null : END - seen
+    }
+    return usageNumbers(usage, { ...ALL, days: 7, ...choices }, LANGUAGES, NOW)
+  }
+
+  it('have the visits going on in them, whenever they began', async () => {
+    const times = [
+      [3, 0, { uses: { 'er-calculator': 1 } }],
+      [200, 10],
+      [29, 29],
+      [90, 31],
+      [30, 30],
+    ]
+    const half = await hoursOf(times, { hours: 0.5 })
+    expect(half.headline).toMatchObject({ visits: 3, began: 2 })
+    expect(half.days).toHaveLength(6)
+    expect(half.days.map((x) => x.visits)).toEqual([2, 1, 1, 1, 0, 1])
+    expect(half.days[0].at).toBe(NOW - 29 * 60_000)
+    expect(half.before).toMatchObject({ visits: 3 })
+    const uses = half.uses.flatMap((group) => group.uses)
+    expect(named(uses, 'er-calculator')).toMatchObject({ visits: 3 })
+    const day = await hoursOf(times, { hours: 24 })
+    expect(day.headline.visits).toBe(5)
+    expect(day.days).toHaveLength(24)
+  })
+
+  it('go by the visitors chosen, and by what broke', async () => {
+    const times = [
+      [5, 1, { ...newcomer, lang: 'ko' }, [problem({ kind: 'crash' })]],
+      [5, 1, { lang: 'ko' }],
+      [5, 1],
+    ]
+    const all = await hoursOf(times, { hours: 1, lang: 'ko' })
+    expect(all.headline).toMatchObject({ visits: 2, newcomers: 1, broke: 0.5 })
+    const known = await hoursOf(times, { hours: 1, visitors: 'known' })
+    expect(known.headline.visits).toBe(2)
+  })
+
+  it('leave out what came before the counter kept times, and say so', async () => {
+    const times = [
+      [null, null],
+      [null, 95],
+      [60, 20],
+    ]
+    const some = await hoursOf(times, { hours: 3 })
+    expect(some.headline).toMatchObject({ visits: 2, began: 1 })
+    expect(some.since).toBe(NOW - 95 * 60_000)
+    expect(some.before).toBeUndefined()
+    expect(some.days.filter((x) => x.isBefore)).toHaveLength(5)
+    expect(some.days.map((x) => x.visits)).toEqual([
+      0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0,
+    ])
+    const last = await hoursOf(times, { hours: 0.5 })
+    expect(last.since).toBeUndefined()
+    expect(last.before).toMatchObject({ visits: 1 })
+    const none = await hoursOf([[null, null]], { hours: 1 })
+    expect(none.headline.visits).toBe(0)
+  })
+})
+
 it('knows of older days what their totals tell', async () => {
   const run = { kqm: { started: 2, failed: { other: 1 }, seconds: [] } }
   const visits = [

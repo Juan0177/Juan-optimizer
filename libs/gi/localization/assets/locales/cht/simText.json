@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "「{{0}}」：射向地面不會命中弱點（執行時不含 weakspot）",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "「{{0}}」不是等待：請寫明長度，如 W1.5 或 W90f（已略過）",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "「{{0}}」：最多 {{1}} 秒（以 W{{2}} 執行）",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "「{{0}}」：最多 {{1}} 秒（以 ?{{2}} 執行）",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "「{{0}}」：請寫明段數，如 N3（已略過）",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "「{{0}}」：單次最多 N{{1}}，更長的請寫成 N10 N10（已略過）",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "「{{0}}」：連段應由小到大書寫，如 N3-4（第 3 至 4 段）（已略過）",
@@ -609,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "{{0}}缺少微粒資料或輸入。",
   "Check the energy inputs for {{0}}.": "請檢查{{0}}的能量輸入。",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}}沒有微粒能量。請加入微粒來源或停用其元素爆發。",
-  "Worker Error: {{0}}": "計算程序錯誤：{{0}}"
+  "Worker Error: {{0}}": "計算程序錯誤：{{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}：{{1}}：gcsim 會消耗全部遞變信標（以一般重擊執行）",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "米提亞：「{{0}}」以一般重擊執行：只有遞變聚爆（偵測爐心·過載）會消耗信標。",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "「{{0}}」：只有米提亞的重擊會消耗信標（以一般重擊執行）",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "「{{0}}」：1 至 {{1}} 枚信標（以一般重擊執行）"
 }

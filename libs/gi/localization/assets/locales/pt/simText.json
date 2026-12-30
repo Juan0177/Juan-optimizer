@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "\"{{0}}\": um disparo no chão não acerta ponto fraco (jogado sem weakspot)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "\"{{0}}\" não é uma espera: escreva a duração, como W1.5 ou W90f (pulado)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "\"{{0}}\": no máximo {{1}} s (jogado como W{{2}})",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "\"{{0}}\": no máximo {{1}} s (jogado como ?{{2}})",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "\"{{0}}\": escreva quantos golpes, como N3 (pulado)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "\"{{0}}\": no máximo N{{1}} de uma vez; escreva uma sequência maior como N10 N10 (pulado)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "\"{{0}}\": uma sequência vai para a frente, como N3-4 (golpes 3 a 4) (pulado)",
@@ -609,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "Faltam dados de partículas ou valores para {{0}}.",
   "Check the energy inputs for {{0}}.": "Confira os valores de Energia de {{0}}.",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}} não recebe Energia de partículas. Adicione fontes de partículas ou desative o Supremo.",
-  "Worker Error: {{0}}": "Erro de um processo de cálculo: {{0}}"
+  "Worker Error: {{0}}": "Erro de um processo de cálculo: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: o gcsim gasta todos os Sinalizadores Alternados (um Ataque Carregado simples)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: \"{{0}}\" é um Ataque Carregado simples: só a Explosão Concentrada Alternada (Núcleo Detector: Sobrecarregado) gasta Sinalizadores.",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "\"{{0}}\": só o Ataque Carregado do Mitya gasta Sinalizadores (jogado como um Ataque Carregado simples)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "\"{{0}}\": de 1 a {{1}} Sinalizadores (jogado como um Ataque Carregado simples)"
 }

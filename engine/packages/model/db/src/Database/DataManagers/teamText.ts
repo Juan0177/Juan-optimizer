@@ -5,7 +5,10 @@
  *
  * To any other reader it is the team's plain JSON. One saved by an older version has no marks (it
  * leaves out the fields it does not know): the settings are looked for in it, which takes longer,
- * so it gets its marks when the page is idle (`markNextTeam`).
+ * so it gets its marks when the page is idle (`tidyNextTeam`).
+ *
+ * It is written in letters of one byte (`narrow`): the app holds the text of every team, and one
+ * Korean letter in a name makes a browser keep all of it at two bytes a letter.
  */
 import type { DBStorage } from '@genshin-optimizer/common/database'
 import { DBCachedStorage } from '@genshin-optimizer/common/database'
@@ -72,30 +75,36 @@ function findSettings(text: string): [start: number, end: number] | undefined {
   return undefined
 }
 
-const joined = (fields: string, settings: string | undefined) =>
-  settings === undefined
-    ? fields
-    : `${fields.slice(0, -1)}${FROM}${settings}${TO}`
+/** Letters that take two bytes in memory, and the rest of their text with them */
+const WIDE = /[\u0100-\uffff]/g
 
-/**
- * Gives the next team of `keys` (taken off it) the marks that an older version left out, in its
- * text as it is saved now (another tab may have changed the team). False when none is left
- */
-export function markNextTeam(storage: DBStorage, keys: string[]): boolean {
-  if (!(storage instanceof DBCachedStorage)) return false
-  for (let key = keys.pop(); key; key = keys.pop()) {
-    const { fields, settings, isMarked } = splitTeamText(
-      storage.getString(key) ?? ''
-    )
-    if (isMarked) continue
-    storage.rewrite(key, joined(fields, settings))
-    return true
-  }
-  return false
+export const isWide = (text: string) => text.search(WIDE) >= 0
+
+/** JSON that says the same with none of them: `\u4e2d` for one */
+export function narrow(json: string) {
+  const text = json.replace(
+    WIDE,
+    (letter) => `\\u${letter.charCodeAt(0).toString(16).padStart(4, '0')}`
+  )
+  // (made anew from its bytes: put together from wide strings, a text stays wide)
+  return new TextDecoder().decode(new TextEncoder().encode(text))
 }
 
-/** The settings' text of the teams opened from it */
+/** A team's text in today's form */
+const joined = (fields: string, settings: string | undefined) =>
+  settings === undefined
+    ? narrow(fields)
+    : `${narrow(fields).slice(0, -1)}${FROM}${narrow(settings)}${TO}`
+
+/** The settings' text of the teams opened from it: a part of the text that the storage holds */
 const settingsTexts = new WeakMap<Team, string>()
+
+/** `team` is saved as `text` now: the one it was opened from is let go */
+export function savedAs(team: Team, text: string) {
+  if (!settingsTexts.has(team)) return
+  const { settings } = splitTeamText(text)
+  if (settings !== undefined) settingsTexts.set(team, settings)
+}
 
 /**
  * `team` (as opened, without its settings) frozen, with `teamOpt` read from its text on first use:
@@ -115,7 +124,7 @@ export function openedTeam(
     get: () => {
       if (!isRead) {
         isRead = true
-        const valid = validateTeamOpt(parsedJson(settings))
+        const valid = validateTeamOpt(parsedJson(settingsTexts.get(team)!))
         teamOpt =
           valid &&
           deepFreeze(
@@ -128,6 +137,35 @@ export function openedTeam(
   })
   settingsTexts.set(team, settings)
   return Object.freeze(team)
+}
+
+/**
+ * Puts the next team of `keys` (taken off it) that an older version saved into today's form, from
+ * its text as it is saved now (another tab may have changed the team). False when none is left
+ */
+export function tidyNextTeam(
+  storage: DBStorage,
+  keys: string[],
+  teamOf: (key: string) => Team | undefined
+): boolean {
+  if (!(storage instanceof DBCachedStorage)) return false
+  for (let key = keys.pop(); key; key = keys.pop()) {
+    const text = storage.getString(key) ?? ''
+    const { fields, settings, isMarked } = splitTeamText(text)
+    if (isMarked && !isWide(text)) continue
+    const tidied = joined(fields, settings)
+    storage.rewrite(key, tidied)
+    const team = teamOf(key)
+    // (not where the storage kept its text, or got another tab's since the team was opened)
+    if (
+      team &&
+      settingsTexts.get(team) === settings &&
+      storage.getString(key) === tidied
+    )
+      savedAs(team, tidied)
+    return true
+  }
+  return false
 }
 
 /** Whether a team's settings may have `text` in their JSON: settings not read yet stay so */

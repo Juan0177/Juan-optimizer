@@ -78,6 +78,8 @@ describe('takes what a page tells', () => {
     expect(row).toEqual({
       id: visit.id,
       day: '2026-12-28',
+      began: Date.now() / 60_000,
+      seen: Date.now() / 60_000,
       site: 'released',
       n: 1,
       version: '1.131.0',
@@ -110,6 +112,18 @@ describe('takes what a page tells', () => {
     await send({ visit: { ...visit, n: 4, seconds: 400, steps: ['team'] } })
     expect(rows('SELECT day, n, seconds, steps FROM visit')).toEqual([
       { day: '2026-12-28', n: 4, seconds: 400, steps: '["team"]' },
+    ])
+  })
+
+  it('knows when a visit was first and last heard from', async () => {
+    const minute = Date.now() / 60_000
+    await send({ visit })
+    vi.setSystemTime(Date.now() + 7.9 * 60_000)
+    await send({ visit: { ...visit, n: 2 } })
+    vi.setSystemTime(Date.now() + 60_000)
+    await send({ visit: { ...visit, n: 1 } })
+    expect(rows('SELECT began, seen FROM visit')).toEqual([
+      { began: minute, seen: minute + 7 },
     ])
   })
 

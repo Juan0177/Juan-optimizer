@@ -11,6 +11,7 @@ import type { SimCore } from './simCore'
 import type { SimTimeline } from './simTimeline'
 import type { SimulationRequest } from './simulate'
 import type { SimulationResult } from './simulationTypes'
+import { patienceFrames } from './simulationTypes'
 
 type Item = { characterKey: CharacterKey; action: RotationAction }
 
@@ -199,7 +200,7 @@ export function blockGate(deps: {
         (deps.skipOptionalBursts(opener) ||
           (lead.onlyShort && !deps.kits[ck]?.shortBurstVariant))
       ) &&
-      deps.actionReadyAt(ck, lead, t) <= t &&
+      deps.actionReadyAt(ck, lead, t) <= t + patienceFrames(lead) &&
       !deps.energy.skips(ck, lead, deps.actions, false, extra)
     if (ready) return true
     if (lead.kind === 'skill')

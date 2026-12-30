@@ -3,6 +3,7 @@ import type { KqmResult } from '@genshin-optimizer/engine/optimizers/kqm'
 import type { LoadoutDatum } from '@genshin-optimizer/gi/db'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
+import { followAppBusy, isAppBusy } from '@genshin-optimizer/gi/ui'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -83,8 +84,10 @@ function setup() {
 }
 
 withMemoryLocalStorage()
-afterEach(() => {
+afterEach(async () => {
   cleanup()
+  for (const { end } of runs) end(resultOf(1))
+  await waitFor(() => expect(isAppBusy()).toBe(false))
   runs.length = 0
   vi.restoreAllMocks()
 })
@@ -165,6 +168,37 @@ describe('a found rotation’s quick builds, used on the KQM tab', () => {
       adoptKqmRun(database, teamId, { result: resultOf(1100), seconds: 1 })
       expect(await savedAtEnd()).toBe(1100)
     })
+  })
+})
+
+describe('a KQM run', () => {
+  it('holds the databases until what it found is saved, also once its page is left', async () => {
+    const { database, teamId, take } = setup()
+    expect(isAppBusy()).toBe(false)
+    const { run } = await take(resultOf(1000))
+    cleanup()
+    expect(isAppBusy()).toBe(true)
+    let saved: number | undefined
+    const stop = followAppBusy(() => {
+      saved = database.teamKqmResults.getSummary(teamId)?.total
+    })
+    run.end(resultOf(1010))
+    await waitFor(() => expect(isAppBusy()).toBe(false))
+    expect(saved).toBe(1010)
+    stop()
+  })
+
+  it('lets go of them where it is cancelled or fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const { tab, take } = setup()
+    const cancelled = await take(resultOf(1000))
+    act(() => tab.current.cancel())
+    await act(async () => cancelled.run.end(resultOf(1010)))
+    await waitFor(() => expect(isAppBusy()).toBe(false))
+    const { run } = await take(resultOf(1100))
+    expect(isAppBusy()).toBe(true)
+    await act(async () => run.fail(new Error('broken')))
+    await waitFor(() => expect(isAppBusy()).toBe(false))
   })
 })
 

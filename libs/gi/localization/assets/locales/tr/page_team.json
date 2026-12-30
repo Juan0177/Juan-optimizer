@@ -3167,6 +3167,7 @@
         "burst": "Element Patlaması · Q? yalnızca hazırken kullanır, Q?/N4 yedek eylem kullanır, [Q E]?/[N3 N3] bir gruptur",
         "caArlecchino": "Arlecchino: CA[cancel] D, vuruşu yapmadan Kan Borcu Fermanı’nı emer",
         "caChasca": "Chasca: CA[bullets=4] 4 mermiden sonra ateşler (varsayılan 6)",
+        "caMitya": "Mitya: CA[beacons=2] D, 2 Kademeli İşaret harcandığında Kademeli Patlama’dan depar atarak çıkar (varsayılan: hepsi)",
         "caGanyu": "Ganyu: CA[ground] Buzdan Ok’u yere atar, böylece yalnızca çiçeklenmesi vurur",
         "caMavuika": "Mavuika: C3F 3 kez döner, sonra bitiriş; C2D 2 kez döner, sonra depar",
         "caSandrone": "Sandrone: 3 yoğunlaştırılmış ışın, 2 için CA[beams=2] (C1’den itibaren en fazla 6)",
@@ -3287,6 +3288,7 @@
         "beamsC1": "Sandrone (C1+): 6 ışınlık tam yükleme (yalın CA 3 ışın kalır; CA[beams=1] ile CA[beams=6] arası yaz)",
         "block": "Tam adımlardan oluşan bir blok, herhangi üyelerle: başlarken, nerede olursa olsun ilk “?” işaretli Becerisi veya Patlamasına göre karar verilir. Hazırsa “|” öncesindeki adımlar oynanır; değilse sonrasındakiler, dışarıda bıraktığı kimseye geçiş yapılmadan (gcsim’in if … else’i).",
         "bullets": "Chasca: 4 mermi doldurduktan sonra ateşle (varsayılan 6)",
+        "beacons": "Mitya: 2 Kademeli İşaret harcanana kadar Kademeli Patlama’yı basılı tut, sonra depar at veya zıpla. Kalanlar durur, bitirici vuruş olmaz",
         "cancel": "Arlecchino: Yüklü Saldırıyı vurmadan önce depar veya sıçramayla iptal et. Yine Kan Borcu Fermanı’nı emer (Hayat Bağı, C2’nin Kanlı Ateşi) ve Erime için aurayı tüketmez",
         "charged": "Yüklü Saldırı",
         "conditions": "Bir gcsim koşuluyla karar verilen, başlarken dövüşten okunan blok: hazır olma ve bekleme süreleri (.x.skill.ready, .x.burst.cd), grubun Dayanıklılığı (.stam), Normal Saldırı sayısı (.x.normal), düşmanın aurası (.element.t0.pyro), f() ve rand() ile bir kitin ekledikleri. “while”, koşul sürdükçe adımlarını yeniden oynar (en fazla 60 sn).",
@@ -3317,6 +3319,7 @@
         "plungeTeam": "{{names}}: yüksekten veya alçaktan havadan saldırı (tek başına P: olağan yükseklik); HP[collision] inerkenki çarpışma vuruşunu ekler (HP[collision=0.5] yarısında)",
         "plunges": "Havadan Saldırı: P olağan yükseklikten, HP yüksekten, LP alçaktan; [collision] inerkenki vuruşu ekler ([collision=0.5]: yarısında). Yükseklikler ve çarpışma vuruşu Xiao, Hu Tao, Diluc ve Furina için oynanır; diğerleri olağan havadan saldırısını yapar",
         "ready": "Yalnızca hazırken kullanır: bekleme süresindeyse veya (Enerji zaman çizelgesinde) Enerjisi yetmiyorsa beklemek yerine atlar (ER hesabı: Q? varsayılan olarak her 2. rotasyonda Patlama; kendininkini Patlama çipinden ayarla)",
+        "readyWithin": "Hazır olması için en çok 1 sn · 30 kare bekler, olmazsa atlar; bu sürede hazır olamayacaksa hemen atlar",
         "repeat": "Bir grubu o kadar kez oynar (en fazla 20), ör. dört kez N5 CD",
         "skill": "Element Becerisi, dokunuş · basılı",
         "spins": "Mavuika: 3 Alevgezer dönüşü, sonra bitiriş · 2 dönüş, sonra depar (bitiriş yok)",
@@ -3331,7 +3334,16 @@
         "xiaoRotation": "Xiao: iki Beceri hakkı, sonra Q, sonra 12 sıçrama ve havadan saldırı: Tüm Şerlerin Laneti’nin 15 sn’sine 12 tane sığar, 13 ucu ucuna. [collision] inerkenki vuruşu ekler ([collision=0.5]: yarısında)."
       },
       "syntaxTitle": "Nasıl yazılır",
-      "firstLength": "ilki {{seconds}} sn"
+      "firstLength": "ilki {{seconds}} sn",
+      "dpsTip": "Burada yazılı rotasyonun, şu an kuşanılan ekipmanla takım DPS’i",
+      "dpsTipKqm": "Burada yazılı rotasyonun, gösterilen KQM dizilimleriyle takım DPS’i",
+      "vsSaved": "kayıtlıya göre",
+      "compareSaved": "Taslak ve kayıtlı rotasyon",
+      "savedRotation": "Kayıtlı rotasyon",
+      "colSaved": "Kayıtlı",
+      "colDraft": "Taslak",
+      "colChange": "Değişim",
+      "length": "Rotasyon süresi"
     },
     "sheet": {
       "colWeapon": "Silah",

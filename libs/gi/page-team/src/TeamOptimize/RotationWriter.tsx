@@ -93,6 +93,7 @@ import { AttackEditor } from './AttackEditor'
 import { HitLabel, useAttackInfo, variantColor } from './AttackName'
 import type { TeamBuff } from './buffs'
 import { buffsForAttacker, useTeamBuffs } from './buffs'
+import { DraftDps } from './DraftDps'
 import { changeBurstCadence, useDraftEnergy } from './draftEnergy'
 import { FirstRotationsButton } from './FirstRotationsButton'
 import { FrameDataPanel, type FrameTab } from './FrameDataPanel'
@@ -154,6 +155,7 @@ import {
   openerDraftKey,
   openerKey,
   playedConstellations,
+  playedRotationKey,
   readStored,
   restoreWriterUndo,
   rotationIdOf,
@@ -185,6 +187,7 @@ import {
   tokens,
   type,
 } from './ui'
+import type { TabDps } from './useDraftDps'
 import { energyShownSim } from './useEnergyTimeline'
 import { useFollowed } from './useFollowed'
 import type { SetTeamOpt, TeamOptUpdate } from './useTeamOpt'
@@ -217,6 +220,7 @@ export function useRotationWriter({
   kqmBuilds,
   kqmBuffs,
   kqmOverrides,
+  tabDps,
   search,
 }: {
   teamId: string
@@ -237,6 +241,8 @@ export function useRotationWriter({
   kqmBuffs?: TeamBuff[]
   /** With KQM: the shown result's builds as team data (what each buff gives on the timeline) */
   kqmOverrides?: TeamDataOverrides
+  /** What the tab's rotation deals, as it shows it: a draft's DPS is compared with it */
+  tabDps?: TabDps
   /** The tab's rotation search, from the rotation being written (it may replace it) */
   search?: WriterSearch
 }) {
@@ -500,6 +506,7 @@ export function useRotationWriter({
         kqmBuilds={kqmBuilds}
         kqmBuffs={kqmBuffs}
         kqmOverrides={kqmOverrides}
+        tabDps={tabDps}
         search={search}
         setTeamOpt={setTeamOpt}
         onApplied={setApplied}
@@ -778,6 +785,7 @@ function WriterModal({
   kqmBuilds,
   kqmBuffs,
   kqmOverrides,
+  tabDps,
   search,
   setTeamOpt,
   onClose,
@@ -792,6 +800,7 @@ function WriterModal({
   kqmBuilds: Partial<Record<CharacterKey, KqmBuild>> | undefined
   kqmBuffs: TeamBuff[] | undefined
   kqmOverrides: TeamDataOverrides | undefined
+  tabDps: TabDps | undefined
   search: WriterSearch | undefined
   setTeamOpt: (update: TeamOptUpdate) => void
   onClose: () => void
@@ -1432,6 +1441,19 @@ function WriterModal({
     deferredFrameData !== frameData ||
     (!!sacHolders.length && nextPreview?.args !== playArgs)
   const stale = unsettled || nextPreview?.args !== playArgs
+  const isOtherPlay =
+    playedRotationKey(
+      deferred,
+      deferredOpener,
+      deferredTiming,
+      deferredFrameData
+    ) !==
+    playedRotationKey(
+      applied,
+      savedOpener,
+      savedSettings.timing,
+      savedSettings.frameData
+    )
   const apply = () => {
     if (!nextPreview?.result?.sim && !stale) return
     // Applying before typing has settled must never carry inferred values from older text.
@@ -2042,6 +2064,16 @@ function WriterModal({
                       mb: 1.25,
                     }}
                   >
+                    <DraftDps
+                      play={playArgs}
+                      result={nextPreview?.result}
+                      isKqm={isKqm}
+                      isPending={stale || (isOtherPlay && draftEnergy.pending)}
+                      isChanged={isOtherPlay}
+                      length={shownLength(seconds, pace)}
+                      savedText={applied}
+                      tab={tabDps}
+                    />
                     {/* the time per rotation, and what of it is waiting for cooldowns */}
                     <Box
                       sx={{

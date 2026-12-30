@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { storeVisit } from '../src/store'
 import { openTestDb } from '../src/testDb'
 import { countDays } from '../src/totals'
-import { dayOf, readUsage } from './store.mjs'
+import { dayOf, readNewUsage, readUsage } from './store.mjs'
 import { problem, visit, where } from './testVisits.mjs'
 
 const NOW = Date.parse('2026-12-28T10:00:00Z')
@@ -54,7 +54,7 @@ describe('reads the last 90 days', () => {
 
   it('works with nothing in it', async () => {
     expect(await read()).toEqual({
-      ...{ visits: [], cases: [], problems: {}, daily: [] },
+      ...{ readAt: NOW, visits: [], cases: [], problems: {}, daily: [] },
     })
   })
 })
@@ -104,6 +104,53 @@ describe('keeps the days that are over', () => {
     expect(count(await read())).toEqual(both)
     database.rows(`DELETE FROM daily WHERE day < '${dayOf(NOW, 5)}'`)
     expect(count(await read())).toEqual(both)
+  })
+})
+
+describe('reads on from what is known', () => {
+  const MINUTE = 60_000
+  const post = (id, n, now, problems = []) =>
+    storeVisit(
+      database.db,
+      visit({ id, n, seconds: n * 10 }),
+      problems,
+      where({ day: dayOf(now), minute: now / MINUTE })
+    )
+  const readOn = (last, now) => {
+    asked = []
+    return readNewUsage({ query, cache, last, now })
+  }
+
+  it('only the visits heard from since, each as it is now', async () => {
+    await post('over', 1, NOW - 60 * MINUTE)
+    await post('open', 1, NOW - 30 * MINUTE)
+    const last = await readOn(undefined, NOW)
+    database.rows("DELETE FROM visit WHERE id = 'over'")
+    await post('open', 2, NOW + 2 * MINUTE, [problem({ id: 'p1' })])
+    await post('next', 1, NOW + 3 * MINUTE)
+    const again = await readOn(last, NOW + 5 * MINUTE)
+    expect(again.visits.map((x) => [x.id, x.seconds])).toEqual([
+      ...[
+        ['open', 20],
+        ['over', 10],
+        ['next', 10],
+      ],
+    ])
+    expect(again.visits[0]).toMatchObject({
+      began: NOW / MINUTE - 30,
+      seen: NOW / MINUTE + 2,
+      pages: { home: [1, 10] },
+    })
+    expect(again.cases).toHaveLength(1)
+    expect(Object.keys(again.problems)).toEqual(['p1'])
+    expect(again.readAt).toBe(NOW + 5 * MINUTE)
+    expect(asked[0]).not.toContain('daily')
+  })
+
+  it('and all of it again on the next day', async () => {
+    const last = await readOn(undefined, NOW)
+    await readOn(last, NOW + 24 * 60 * MINUTE)
+    expect(asked[0]).toContain('daily')
   })
 })
 

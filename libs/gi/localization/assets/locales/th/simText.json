@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "“{{0}}”: ยิงลงพื้นไม่โดนจุดอ่อน (เล่นโดยไม่มี weakspot)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "“{{0}}” ไม่ใช่การรอ: เขียนความยาว เช่น W1.5 หรือ W90f (ข้าม)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "“{{0}}”: ไม่เกิน {{1}} วิ (เล่นเป็น W{{2}})",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "“{{0}}”: ไม่เกิน {{1}} วิ (เล่นเป็น ?{{2}})",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "“{{0}}”: เขียนจำนวนฮิต เช่น N3 (ข้าม)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "“{{0}}”: ครั้งละไม่เกิน N{{1}} หากยาวกว่านั้นให้เขียน N10 N10 (ข้าม)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "“{{0}}”: ชุดโจมตีต้องเรียงไปข้างหน้า เช่น N3-4 (ฮิต 3 ถึง 4) (ข้าม)",
@@ -609,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "ไม่มีข้อมูลอณูหรือค่าที่ต้องใส่ของ {{0}}",
   "Check the energy inputs for {{0}}.": "ตรวจค่าพลังงานของ {{0}}",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}} ไม่มีพลังงานจากอณู เพิ่มแหล่งอณูหรือปิดท่าไม้ตาย",
-  "Worker Error: {{0}}": "ข้อผิดพลาดของกระบวนการคำนวณ: {{0}}"
+  "Worker Error: {{0}}": "ข้อผิดพลาดของกระบวนการคำนวณ: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim ใช้ Gradient Beacon ทั้งหมด (เป็นชาร์จโจมตีธรรมดา)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: “{{0}}” เป็นชาร์จโจมตีธรรมดา: มีเฉพาะ Gradient Detonation (แกนตรวจจับ: เกินพิกัด) ที่ใช้ Beacon",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "“{{0}}”: มีเฉพาะชาร์จโจมตีของ Mitya ที่ใช้ Beacon (เล่นเป็นชาร์จโจมตีธรรมดา)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: Beacon 1 ถึง {{1}} อัน (เล่นเป็นชาร์จโจมตีธรรมดา)"
 }

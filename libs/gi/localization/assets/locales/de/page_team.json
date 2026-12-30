@@ -3167,6 +3167,7 @@
         "burst": "Spezialfähigkeit · Q? nur, wenn sie bereit ist, Q?/N4 mit Ersatz, [Q E]?/[N3 N3] als Gruppe",
         "caArlecchino": "Arlecchino: CA[cancel] D sammelt die Blutige Vergeltung ein, ohne dass der Schlag trifft",
         "caChasca": "Chasca: CA[bullets=4] feuert nach 4 Projektilen (standardmäßig 6)",
+        "caMitya": "Mitya: CA[beacons=2] D bricht die Umwandlungssprengung nach 2 verbrauchten Umwandlungsbaken mit einem Sprint ab (standardmäßig alle)",
         "caGanyu": "Ganyu: CA[ground] schießt den Frostblütenpfeil in den Boden, sodass nur sein Erblühen trifft",
         "caMavuika": "Mavuika: C3F dreht sich 3-mal, dann der Abschluss; C2D dreht sich 2-mal, dann Sprint",
         "caSandrone": "Sandrone: 3 Kondensationsstrahlen, CA[beams=2] für 2 (bis zu 6 ab C1)",
@@ -3287,6 +3288,7 @@
         "beamsC1": "Sandrone (C1+): volle Aufladung mit 6 Strahlen (einfaches CA bleibt bei 3; schreib CA[beams=1] bis CA[beams=6])",
         "block": "Ein Block ganzer Schritte, beliebige Mitglieder: Er entscheidet sich zu Beginn nach der ersten Fähigkeit oder Spezialfähigkeit mit „?“ (wo sie auch steht). Bereit: Die Schritte vor „|“ laufen; nicht bereit: die danach, ohne zu jemandem zu wechseln, den er auslässt (gcsims if … else).",
         "bullets": "Chasca: nach 4 geladenen Projektilen feuern (standardmäßig 6)",
+        "beacons": "Mitya: Umwandlungssprengung halten, bis 2 Umwandlungsbaken verbraucht sind, dann sprinten oder springen. Die übrigen bleiben, der Abschlusstreffer entfällt",
         "cancel": "Arlecchino: Den heftigen Schlag mit Sprint oder Sprung abbrechen, bevor er trifft. Sie sammelt die Blutige Vergeltung trotzdem ein (Eid des Lebens, Blutflammen von C2), ohne die Aura für Schmelzen zu verbrauchen",
         "charged": "Heftiger Schlag",
         "conditions": "Ein Block, den eine gcsim-Bedingung entscheidet, gelesen im Kampf zu seinem Beginn: Bereitschaft und Abklingzeiten (.x.skill.ready, .x.burst.cd), die Ausdauer des Teams (.stam), die Zahl der Standardangriffe (.x.normal), die Aura des Gegners (.element.t0.pyro), f() und rand() und was ein Kit hinzufügt. „while“ wiederholt seine Schritte, solange sie gilt (bis zu 60 s).",
@@ -3317,6 +3319,7 @@
         "plungeTeam": "{{names}}: Fall aus großer oder niedriger Höhe (P allein: übliche Höhe); HP[collision] fügt den Kollisionstreffer auf dem Weg nach unten hinzu (HP[collision=0.5]: bei der Hälfte)",
         "plunges": "Angriff aus dem Fall: P aus üblicher, HP aus großer, LP aus niedriger Höhe; [collision] fügt den Treffer auf dem Weg nach unten hinzu ([collision=0.5]: bei der Hälfte). Höhen und Kollisionstreffer gelten für Xiao, Hu Tao, Diluc und Furina; andere spielen ihren üblichen Fall",
         "ready": "Nur einsetzen, wenn bereit: übersprungen statt abgewartet, in der Abklingzeit oder (Energie in der Zeitleiste) ohne genug Energie (ER-Rechner: Q? gilt standardmäßig jede 2.; stell es am Burst-Chip um)",
+        "readyWithin": "Wartet bis zu 1 s · 30 Frames, bis es bereit ist, sonst übersprungen; sofort übersprungen, wenn es in der Zeit nicht bereit sein kann",
         "repeat": "Eine Gruppe so oft (bis zu 20), hier N5 CD viermal",
         "skill": "Elementarfähigkeit, gedrückt · gehalten",
         "spins": "Mavuika: 3 Drehungen mit dem Flammenreiter, dann der Abschluss · 2 Drehungen, dann ein Sprint (ohne Abschluss)",
@@ -3331,7 +3334,16 @@
         "xiaoRotation": "Xiao: beide Ladungen der Fähigkeit, dann Q, dann 12 Sprung-Fälle: 12 passen in die 15 s von Geistervertreibung, 13 nur knapp. [collision] fügt den Treffer auf dem Weg nach unten hinzu ([collision=0.5]: bei der Hälfte)."
       },
       "syntaxTitle": "So schreibst du es",
-      "firstLength": "die erste {{seconds}} s"
+      "firstLength": "die erste {{seconds}} s",
+      "dpsTip": "Team-DPS der Rotation, wie sie hier steht, mit der jetzt getragenen Ausrüstung",
+      "dpsTipKqm": "Team-DPS der Rotation, wie sie hier steht, mit den gezeigten KQM-Builds",
+      "vsSaved": "ggü. gespeicherter",
+      "compareSaved": "Entwurf und gespeicherte Rotation",
+      "savedRotation": "Gespeicherte Rotation",
+      "colSaved": "Gespeichert",
+      "colDraft": "Entwurf",
+      "colChange": "Änderung",
+      "length": "Rotationsdauer"
     },
     "sheet": {
       "colWeapon": "Waffe",

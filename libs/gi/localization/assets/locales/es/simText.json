@@ -481,6 +481,7 @@
   "\"{{0}}\": a shot at the ground hits no weak point (played without weakspot)": "“{{0}}”: un disparo al suelo no golpea ningún punto débil (se juega sin weakspot)",
   "\"{{0}}\" is not a wait: write its length, as W1.5 or W90f (skipped)": "“{{0}}” no es una espera: escribe su duración, como W1.5 o W90f (omitido)",
   "\"{{0}}\": at most {{1}} s (played as W{{2}})": "“{{0}}”: {{1}} s como máximo (se juega como W{{2}})",
+  "\"{{0}}\": at most {{1}} s (played as ?{{2}})": "“{{0}}”: {{1}} s como máximo (se juega como ?{{2}})",
   "\"{{0}}\": write how many hits, as N3 (skipped)": "“{{0}}”: escribe cuántos golpes, como N3 (omitido)",
   "\"{{0}}\": at most N{{1}} in one, write a longer run as N10 N10 (skipped)": "“{{0}}”: N{{1}} como máximo de una vez; escribe una serie más larga como N10 N10 (omitido)",
   "\"{{0}}\": a string runs forward, as N3-4 (hits 3 to 4) (skipped)": "“{{0}}”: una cadena va hacia delante, como N3-4 (golpes 3 a 4) (omitido)",
@@ -609,5 +610,9 @@
   "Particle data or inputs are missing for {{0}}.": "Faltan datos de partículas o valores para {{0}}.",
   "Check the energy inputs for {{0}}.": "Revisa los valores de Energía de {{0}}.",
   "{{0}} has no particle energy. Add particle sources or disable its burst.": "{{0}} no recibe Energía de partículas. Añade fuentes de partículas o desactiva su Definitiva.",
-  "Worker Error: {{0}}": "Error de un proceso de cálculo: {{0}}"
+  "Worker Error: {{0}}": "Error de un proceso de cálculo: {{0}}",
+  "{{0}}: {{1}}: gcsim spends all Gradient Beacons (a plain Charged Attack)": "{{0}}: {{1}}: gcsim gasta todas las balizas de gradiente (un Ataque Cargado normal)",
+  "Mitya: \"{{0}}\" is a plain Charged Attack: only Gradient Detonation (Detection Core: Overload) spends Beacons.": "Mitya: “{{0}}” es un Ataque Cargado normal: solo la Implosión de gradiente (Núcleo de detección: sobrecalentado) gasta balizas.",
+  "\"{{0}}\": only Mitya's Charged Attack spends Beacons (played as a plain Charged Attack)": "“{{0}}”: solo el Ataque Cargado de Mitya gasta balizas (se juega como un Ataque Cargado normal)",
+  "\"{{0}}\": 1 to {{1}} Beacons (played as a plain Charged Attack)": "“{{0}}”: de 1 a {{1}} balizas (se juega como un Ataque Cargado normal)"
 }

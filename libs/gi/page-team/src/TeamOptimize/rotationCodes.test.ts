@@ -18,12 +18,27 @@ describe("the writer's codes (parser audit RP-62)", () => {
     const [code] = codes('Mizuki Q?/[OUT0.8 E]')
     expect(parseRotation(`Mizuki ${code}`, members).warnings).toEqual([])
   })
+  it('writes how long an optional action waits, read back the same', () => {
+    for (const code of ['Q?1', 'E?0.5/N2', 'hE?20f', 'Q?1/[W1 N2]', 'D?0.25'])
+      expect(codes(`Bennett ${code}`)).toEqual([code])
+    expect(codes('Bennett Q?90f E?1s')).toEqual(['Q?1.5', 'E?1'])
+  })
   it('keeps Ganyu’s shot at the ground, read back the same', () => {
     const ganyu: RotationMember[] = [{ characterKey: 'Ganyu', name: 'Ganyu' }]
     const read = (text: string) =>
       parseRotation(text, ganyu).steps.flatMap((s) => s.actions.map(actionCode))
     expect(read('Ganyu CA[ground] CA')).toEqual(['CA[ground]', 'CA'])
     expect(parseRotation('Ganyu CA[ground]', ganyu).warnings).toEqual([])
+  })
+  it('keeps the Beacons Mitya stops after, read back the same', () => {
+    const mitya: RotationMember[] = [{ characterKey: 'Mitya', name: 'Mitya' }]
+    const { steps, warnings } = parseRotation('Mitya CA[beacons=2] D CA', mitya)
+    expect(warnings).toEqual([])
+    expect(steps.flatMap((s) => s.actions.map(actionCode))).toEqual([
+      'CA[beacons=2]',
+      'D',
+      'CA',
+    ])
   })
   it('keeps Qingping’s Subtle Foresight order, read back the same', () => {
     const qingping: RotationMember[] = [

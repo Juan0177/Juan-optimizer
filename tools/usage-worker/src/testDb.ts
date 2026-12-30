@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 // @ts-expect-error TS2591: newer than the installed Node types
 import { DatabaseSync } from 'node:sqlite'
@@ -9,9 +9,9 @@ type Row = Record<string, string | number | null>
 /** The Worker's tables in memory, answering as D1 does: a batch is one transaction */
 export function openTestDb() {
   const sqlite = new DatabaseSync(':memory:')
-  sqlite.exec(
-    readFileSync(join(__dirname, '../migrations/0001_tables.sql'), 'utf8')
-  )
+  const migrations = join(__dirname, '../migrations')
+  for (const name of readdirSync(migrations).sort())
+    sqlite.exec(readFileSync(join(migrations, name), 'utf8'))
   const db: Database = {
     prepare: (sql) => {
       const bound = (values: (string | number | null)[]): Statement => ({

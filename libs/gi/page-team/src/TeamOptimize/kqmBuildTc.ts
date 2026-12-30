@@ -16,6 +16,39 @@ import type { BuildTc } from '@genshin-optimizer/gi/db'
 import { initCharTC } from '@genshin-optimizer/gi/db'
 
 /**
+ * Whether a KQM build's piece is 4★, as the run counts its pieces: with four of a 4★ set all but the
+ * off-piece, with two of one the flower and plume
+ */
+export function kqmPieceIsFour(
+  build: Pick<KqmBuild, 'sets' | 'mains'>,
+  slotKey: ArtifactSlotKey
+) {
+  const { four } = kqmBuildRarity(build)
+  if (four >= 4) return slotKey !== (build.mains.off ?? 'circlet')
+  return (
+    (slotKey === 'flower' && four >= 1) || (slotKey === 'plume' && four >= 2)
+  )
+}
+
+/** A KQM build's five pieces: 5★ at +20, 4★ ones at +16 */
+export function kqmTcSlots(
+  build: Pick<KqmBuild, 'sets' | 'mains'>
+): BuildTc['artifact']['slots'] {
+  const { sands, goblet, circlet } = build.mains
+  const piece = (slotKey: ArtifactSlotKey, statKey: MainStatKey) =>
+    kqmPieceIsFour(build, slotKey)
+      ? ({ level: 16, rarity: 4, statKey } as const)
+      : ({ level: 20, rarity: 5, statKey } as const)
+  return {
+    flower: piece('flower', 'hp'),
+    plume: piece('plume', 'atk'),
+    sands: piece('sands', sands),
+    goblet: piece('goblet', goblet),
+    circlet: piece('circlet', circlet),
+  }
+}
+
+/**
  * A KQM build as a theorycraft build of the character's: its weapon, its pieces (4★ ones at +16),
  * its substats as the run counts them, level 90 at the result's constellation and KQM's talents
  */
@@ -30,12 +63,6 @@ export function kqmBuildTc(
 ): BuildTc {
   const tc = initCharTC(characterKey, build.weapon.key)
   const weapon = kqmWeaponData(build.weapon, characterKey)
-  const fourStar = kqmBuildRarity(build).four >= 4
-  const off = build.mains.off ?? 'circlet'
-  const piece = (slotKey: ArtifactSlotKey, statKey: MainStatKey) => {
-    const four = fourStar && slotKey !== off
-    return { level: four ? 16 : 20, rarity: four ? 4 : 5, statKey } as const
-  }
   const stats = Object.fromEntries(
     allSubstatKeys.map((key) => [key, 0])
   ) as Record<SubstatKey, number>
@@ -64,13 +91,7 @@ export function kqmBuildTc(
     },
     artifact: {
       sets: { ...build.sets },
-      slots: {
-        flower: piece('flower', 'hp'),
-        plume: piece('plume', 'atk'),
-        sands: piece('sands', build.mains.sands),
-        goblet: piece('goblet', build.mains.goblet),
-        circlet: piece('circlet', build.mains.circlet),
-      },
+      slots: kqmTcSlots(build),
       substats: { type: 'mid', stats, rarity: 5 },
     },
     optimization: { distributedSubstats: 0, maxSubstats },
