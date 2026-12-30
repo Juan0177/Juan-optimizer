@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.0.38",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Artifact editor.** Giving an artifact another set keeps its slot, stats, lock and wearer."
+    ]
+  },
+  {
     "version": "2.0.37",
     "date": "2026-12-30"
   },
