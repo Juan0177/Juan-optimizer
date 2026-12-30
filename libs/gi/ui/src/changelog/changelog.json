@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.0.35",
+    "date": "2026-12-30",
+    "fixed": [
+      "**Stats and damage.** A character's page no longer lists hits and healing of constellations and passives the character does not have, nor rows without a proper name.",
+      "**Tabs left open.** A tab that stayed open for long no longer loads anew by itself when you open something in it for the first time."
+    ]
+  },
+  {
     "version": "2.0.34",
     "date": "2026-12-30",
     "fixed": [

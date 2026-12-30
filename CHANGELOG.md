@@ -4,6 +4,13 @@ Every release of [Stellar Optimizer](https://gi-beta73.github.io/). The app show
 (home page, and the version in the footer). Generated from
 `libs/gi/ui/src/changelog/changelog.json` by `tools/site/release.mjs`: edit that file, not this one.
 
+## [v2.0.35](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.35) (2026-12-30)
+
+### Fixed
+
+- **Stats and damage.** A character's page no longer lists hits and healing of constellations and passives the character does not have, nor rows without a proper name.
+- **Tabs left open.** A tab that stayed open for long no longer loads anew by itself when you open something in it for the first time.
+
 ## [v2.0.34](https://github.com/s-naveen/stellar-optimizer/releases/tag/v2.0.34) (2026-12-30)
 
 ### Fixed
