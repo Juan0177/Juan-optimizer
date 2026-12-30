@@ -41,6 +41,7 @@ A library uses only libraries below it. Nothing imports a page (the app loads th
 | `libs/gi/page-doc` | Documentation |
 | `libs/gi/page-scanner` | Artifact scanner |
 | `libs/gi/page-tools` | Tools |
+| `libs/gi/page-mcp` | MCP: how to use the site's calculations from ChatGPT, Claude and others (`apps/mcp`); its commands (`src/install.ts`) are the static page's too |
 | `libs/gi/page-settings` | Settings, import and export |
 
 ## Shared site libraries (`libs/gi/*`)

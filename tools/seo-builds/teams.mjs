@@ -12,6 +12,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
+import { writeExample } from './example.mjs'
 
 const ROOT = resolve(import.meta.dirname, '../..')
 const OUT = resolve(ROOT, 'apps/frontend/seo-teams.json')
@@ -182,5 +183,6 @@ ${teams.map((team) => `    ${JSON.stringify(team)}`).join(',\n')}
 }
 `
 )
+writeExample(teams)
 await client.close()
 console.log(`${teams.length} teams in ${OUT}`)

@@ -23,6 +23,7 @@ import MenuIcon from '@mui/icons-material/Menu'
 import PeopleIcon from '@mui/icons-material/People'
 import ScannerIcon from '@mui/icons-material/Scanner'
 import SettingsIcon from '@mui/icons-material/Settings'
+import SmartToyRoundedIcon from '@mui/icons-material/SmartToyRounded'
 import StorageIcon from '@mui/icons-material/Storage'
 import {
   AppBar,
@@ -56,7 +57,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useMatch } from 'react-router-dom'
-import { BetaBadge } from './BetaSiteLink'
+import { BETA, BetaBadge } from './BetaSiteLink'
 import { openFeedback } from './Feedback'
 import goLogo from './go_logo.svg'
 import { HolidayCap } from './HolidayCap'
@@ -100,6 +101,12 @@ const primaryNav: NavEntry[] = [
     count: <TeamCount />,
   },
 ]
+const mcpNav: NavEntry = {
+  i18Key: 'mcp',
+  icon: <SmartToyRoundedIcon />,
+  to: '/mcp',
+  value: 'mcp',
+}
 // reference pages: in the Settings menu on desktop, after the inventory in the mobile drawer
 const secondaryNav: NavEntry[] = [
   {
@@ -130,6 +137,7 @@ const settingsNav: NavEntry = {
 }
 /** The desktop bar's Settings menu: Settings first, then the reference pages. */
 const menuNav: NavEntry[] = [settingsNav, ...secondaryNav]
+const drawerNav = [...primaryNav, mcpNav, ...secondaryNav, settingsNav]
 
 const { gold, goldLight, parchment, hairline, hairlineStrong } = giTokens
 
@@ -540,14 +548,19 @@ function HeaderContent({ anchor }: { anchor: string }) {
   )
 }
 
+/**
+ * From which width the entries' names fit beside their icons, in every language and with a big
+ * account's counts (narrower, a tooltip has the name); the beta has a tag and a link more
+ */
+const LABELS_FROM = BETA ? 1280 : 1200
+
 const DesktopHeader = memo(function DesktopHeader({
   anchor,
 }: {
   anchor: string
 }) {
   const { t } = useTranslation('ui')
-  // the labels fit from ~1200px; below that the items are icons with tooltips
-  const showLabels = useMediaQuery('(min-width: 1200px)')
+  const showLabels = useMediaQuery(`(min-width: ${LABELS_FROM}px)`)
   return (
     <AppBar position="sticky" elevation={0} sx={barSx} id={anchor}>
       <Toolbar
@@ -567,6 +580,7 @@ const DesktopHeader = memo(function DesktopHeader({
         ))}
         <Box sx={{ flexGrow: 1 }} />
         <DriveSyncIcon />
+        <NavItem entry={mcpNav} showLabel={showLabels} />
         <SettingsMenu showLabel={showLabels} />
       </Toolbar>
     </AppBar>
@@ -609,7 +623,7 @@ const MobileHeader = memo(function MobileHeader({
             <Box sx={{ px: 1, py: 1.5 }}>
               <Brand onClick={toggle} />
             </Box>
-            {[...primaryNav, ...secondaryNav, settingsNav].map((entry) => (
+            {drawerNav.map((entry) => (
               <NavItem
                 key={entry.value}
                 entry={entry}

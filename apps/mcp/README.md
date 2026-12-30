@@ -14,11 +14,20 @@ Ask for things like:
 
 ## Install
 
-**Claude Desktop**: download
-[stellar-optimizer.mcpb](https://stellaroptimizer.com/ai-agents/stellar-optimizer.mcpb) and open it.
+All but Claude Desktop need [Node.js](https://nodejs.org) 18 or newer.
 
-All others need [Node.js](https://nodejs.org) 18 or newer. If one of them can't start it on Windows, put
-`cmd /c` before `npx`.
+**ChatGPT desktop app**: in its settings, open "MCP servers", select "Add server" and enter this. Then
+save it and restart ChatGPT.
+
+| Field | Value |
+|---|---|
+| Name | `stellar-optimizer` |
+| Type | STDIO |
+| Command to launch | `npx` |
+| Arguments | `-y` and `stellar-optimizer`, each in its own field |
+
+**Claude Desktop**: download
+[stellar-optimizer.mcpb](https://stellaroptimizer.com/mcp/stellar-optimizer.mcpb) and open it.
 
 **Claude Code**
 
@@ -26,7 +35,7 @@ All others need [Node.js](https://nodejs.org) 18 or newer. If one of them can't 
 claude mcp add --scope user stellar-optimizer -- npx -y stellar-optimizer
 ```
 
-**ChatGPT desktop app and Codex** (they share their settings)
+**Codex** (it shares its settings with the ChatGPT app)
 
 ```sh
 codex mcp add stellar-optimizer -- npx -y stellar-optimizer

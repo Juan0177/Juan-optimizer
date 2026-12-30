@@ -4,7 +4,7 @@
   "characterOptimizers": "Optimiseurs du personnage",
   "faq": "FAQ",
   "teamDps": "DPS d’équipe",
-  "aiAgents": "Agents IA",
+  "mcp": "MCP",
   "github": "GitHub",
   "buyMeACoffee": "Offrez-moi un café",
   "tabs": {
@@ -403,8 +403,8 @@
   "agent": {
     "atWork": "Une IA est en train de calculer… {{percent}}%",
     "stop": "Arrêter",
-    "saved": "Une IA a enregistré l’équipe « {{name}} ».",
-    "equipped": "Équipement modifié par une IA : {{names}}",
+    "saved": "Une IA a enregistré l’équipe « {{name}} ».",
+    "equipped": "Équipement modifié par une IA : {{names}}",
     "buildName": "Par une IA"
   }
 }

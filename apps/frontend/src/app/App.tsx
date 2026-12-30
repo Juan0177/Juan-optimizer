@@ -81,6 +81,7 @@ const PageDocumentation = lazyPart(
   () => import('@genshin-optimizer/gi/page-doc')
 )
 const PageScanner = lazyPart(() => import('@genshin-optimizer/gi/page-scanner'))
+const PageMcp = lazyPart(() => import('@genshin-optimizer/gi/page-mcp'))
 const PageCharacters = lazyPart(
   () => import('@genshin-optimizer/gi/page-characters')
 )
@@ -156,6 +157,9 @@ export function preloadInitialRoute() {
     preloadNamespaces(['charNames_gen'])
   } else if (path.startsWith('/scanner')) {
     void PageScanner.preload()
+  } else if (path.startsWith('/mcp')) {
+    void PageMcp.preload()
+    preloadNamespaces(['page_mcp', 'charNames_gen', 'weaponNames_gen'])
   } else if (path === '/' && hasStoredData()) preloadRecentTeams()
 }
 
@@ -172,6 +176,7 @@ const prefetchOrder = [
   PageArchive,
   PageDocumentation,
   PageScanner,
+  PageMcp,
 ]
 // Static namespaces of the main pages and their dialogs, so nothing opened waits on translations.
 const prefetchNamespaces = [
@@ -198,6 +203,7 @@ const prefetchNamespaces = [
   'stygian',
   'settings',
   'languages',
+  'page_mcp',
   'page_error',
 ]
 
@@ -452,6 +458,7 @@ const routes = (
     <Route path="/setting" element={<PageSettings />} />
     <Route path="/doc/*" element={<PageDocumentation />} />
     <Route path="/scanner" element={<PageScanner />} />
+    <Route path="/mcp" element={<PageMcp />} />
   </Routes>
 )
 const waiting = (

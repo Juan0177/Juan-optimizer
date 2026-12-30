@@ -19,6 +19,7 @@
     "tools": "Tools",
     "doc": "Docs",
     "setting": "Settings",
+    "mcp": "MCP",
     "other": "Any other address"
   },
   "uses": {
@@ -31,6 +32,9 @@
       "add-character": "Add a character",
       "export-data": "Download or copy the database",
       "switch-database": "Switch to another database"
+    },
+    "MCP": {
+      "mcp-setup": "Copy, download or open a set-up step"
     },
     "Google Drive sync": {
       "drive-on": "Visit with the sync on",

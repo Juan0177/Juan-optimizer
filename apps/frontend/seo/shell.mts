@@ -228,7 +228,7 @@ ${index ? '' : '<meta name="robots" content="noindex, follow" />\n'}<link rel="c
 ${body}
 </main>
 <footer>
-<p><a href="${up}optimizers/">All character optimizers</a> · <a href="${up}teams/">Team DPS</a> · <a href="${up}ai-agents/">AI agents</a> · <a href="${up}faq/">FAQ</a> · <a href="${up}privacy/">Privacy</a> · <a href="${up}">Open ${esc(opts.siteName)}</a></p>
+<p><a href="${up}optimizers/">All character optimizers</a> · <a href="${up}teams/">Team DPS</a> · <a href="${up}mcp/">MCP</a> · <a href="${up}faq/">FAQ</a> · <a href="${up}privacy/">Privacy</a> · <a href="${up}">Open ${esc(opts.siteName)}</a></p>
 <p>${esc(opts.siteName)} is not affiliated with or endorsed by HoYoverse. Genshin Impact and its characters are trademarks of their owners.</p>
 </footer>
 ${opts.bodyEndHtml ?? ''}

@@ -1,11 +1,13 @@
 /**
- * `/ai-agents/`: how ChatGPT, Claude and other agents calculate with the site's engine (apps/mcp),
+ * `/mcp/`: how ChatGPT, Claude and other agents calculate with the site's engine (apps/mcp),
  * with the files to download for apps that take one, and what `npx skills add <site>` looks for
  * (all made by `nx build mcp`)
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+// biome-ignore lint/style/noRestrictedImports: build-time Node code tells the same commands as the app's page
+import * as install from '../../../libs/gi/page-mcp/src/install'
 import {
   code,
   esc,
@@ -16,18 +18,24 @@ import {
   ROOT,
 } from './shell.mts'
 
-const NAME = 'stellar-optimizer'
-/** The command for every agent that can run one */
-const RUN = `npx -y ${NAME}`
+const {
+  chatGptForm,
+  claudeFile,
+  commands,
+  cursorLink,
+  PACKAGE,
+  RUN,
+  settingsJson,
+  skillFile,
+  vsCodeLink,
+} = install
 const SOURCE = 'https://github.com/s-naveen/stellar-optimizer'
 
-const PAGE = 'ai-agents/'
-const SKILL_FILE = `${NAME}.zip`
-const DESKTOP_FILE = `${NAME}.mcpb`
+const PAGE = 'mcp/'
 /** Where https://github.com/vercel-labs/skills looks on a site */
 const SKILL_INDEX = '.well-known/agent-skills'
 /** (the skill's files without a folder around them) */
-const FOR_SITES = `${NAME}-skill.zip`
+const FOR_SITES = `${PACKAGE}-skill.zip`
 
 export const asCommand = (tool: string, input: object) =>
   `${RUN} ${tool} '${JSON.stringify(input)}'`
@@ -50,18 +58,7 @@ const NATIONAL = {
 /** What an agent with a shell can run as it is */
 export const COMMANDS = [asCommand('simulate_team', NATIONAL), `${RUN} help`]
 
-const forMost = `{
-  "mcpServers": {
-    "${NAME}": {
-      "command": "npx",
-      "args": ["-y", "${NAME}"]
-    }
-  }
-}`
-const forVsCode = { name: NAME, command: 'npx', args: ['-y', NAME] }
-const forCodex = `[mcp_servers.${NAME}]
-command = "npx"
-args = ["-y", "${NAME}"]
+const moreTime = `[mcp_servers.${PACKAGE}]
 tool_timeout_sec = 300`
 
 const megabytes = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`
@@ -79,44 +76,52 @@ ${EXAMPLES.map((example) => `<li>${esc(example)}</li>`).join('\n')}
 </ul>
 <h2>Set it up on your computer</h2>
 <p>You do this once. Then ask as you always do: the agent calculates whenever a number is needed.</p>
+<h3>The ChatGPT desktop app</h3>
+<p>In its settings, open "MCP servers", select "Add server" and enter this. Then save it and restart ChatGPT.</p>
+<table><tbody>
+${chatGptForm.map(([field, values]) => `<tr><td>${field}</td><td>${values.map((value) => `<code>${value}</code>`).join('<br>')}</td></tr>`).join('\n')}
+</tbody></table>
+<p>It needs <a href="https://nodejs.org">Node.js</a> 18 or newer. The program is small and downloads on first use.</p>
 ${
   downloads
     ? `<h3>Claude Desktop</h3>
-<p>Download ${download(DESKTOP_FILE)} and open it. Claude asks whether to install it. After an update of the game, download it again.</p>
+<p>Download ${download(claudeFile)} and open it. Claude asks whether to install it. If nothing happens, drag the file into Claude's window. After an update of the game, download it again.</p>
 `
     : ''
 }<h3>Claude Code</h3>
-<p>This and the ones below need <a href="https://nodejs.org">Node.js</a> 18 or newer. The program is small and downloads on first use. If one of them can't start it on Windows, put <code>cmd /c</code> before <code>npx</code>.</p>
-${code(`claude mcp add --scope user ${NAME} -- ${RUN}`)}
-<h3>The ChatGPT desktop app and Codex</h3>
-<p>They share their settings, so this is for both:</p>
-${code(`codex mcp add ${NAME} -- ${RUN}`)}
-<p>Without the <code>codex</code> command, add this to the file <code>.codex/config.toml</code> in your home folder and restart ChatGPT:</p>
-${code(forCodex)}
-<h3>Cursor, Windsurf, Gemini CLI and others</h3>
-<p>Add this to their MCP settings:</p>
-${code(forMost)}
+<p>This and the ones below need Node.js 18 or newer too.</p>
+${code(commands.claudeCode)}
+<h3>Codex</h3>
+<p>It shares its settings with the ChatGPT app, so this adds it to both:</p>
+${code(commands.codex)}
+<p>They stop a tool after 60 seconds. On a slow computer, give it longer in the file <code>.codex/config.toml</code> in your home folder:</p>
+${code(moreTime)}
+<h3>Cursor</h3>
+<p><a href="${esc(cursorLink)}">Add it to Cursor</a>, or add this to the file <code>.cursor/mcp.json</code> in your home folder:</p>
+${code(settingsJson)}
 <h3>VS Code</h3>
-${code(`code --add-mcp '${JSON.stringify(forVsCode)}'`)}
+<p><a href="${esc(vsCodeLink)}">Add it to VS Code</a>, or run "MCP: Add Server" from the Command Palette, select "Command (stdio)" and enter <code>${RUN}</code>.</p>
+<h3>Windsurf, Gemini CLI and others</h3>
+<p>Add what Cursor's file has above to their MCP settings.</p>
 ${
   downloads
     ? `<h3>Any agent that uses skills</h3>
-${code(`npx skills add ${site.replace(/\/$/, '')}`)}
+${code(commands.skill)}
 `
     : ''
 }<h2>On the web or on your phone</h2>
 <p>ChatGPT and Claude have a computer of their own for each chat. The program runs there, so you need nothing on yours.</p>
 <h3>ChatGPT</h3>
 <p>Ask it to get the program:</p>
-${code(`Install the npm package ${NAME} and calculate the team DPS of Raiden, Xingqiu, Bennett and Xiangling with it.`)}
+${code(`Install the npm package ${PACKAGE} and calculate the team DPS of Raiden, Xingqiu, Bennett and Xiangling with it.`)}
 <h3>Claude</h3>
 ${
   downloads
     ? `<p>The same works in Claude. To have it in every chat, add it as a skill once:</p>
 <ol>
-<li>Download ${download(SKILL_FILE)}.</li>
+<li>Download ${download(skillFile)}.</li>
 <li>In Claude's settings, turn on "Code execution and file creation".</li>
-<li>Open <a href="https://claude.ai/customize/skills/yours">your skills</a>, select Add, then Upload skill, and choose the file.</li>
+<li>Open "Plugins" (or "Customize", then "Skills"), select "Add" and upload the file.</li>
 </ol>
 `
     : '<p>The same works in Claude.</p>\n'
@@ -151,7 +156,7 @@ ${code(COMMANDS.join('\n'))}
     body,
     breadcrumb: [
       { name: opts.siteName, path: '' },
-      { name: 'AI agents', path: PAGE },
+      { name: 'MCP', path: PAGE },
     ],
     extraLd: [
       {
@@ -178,7 +183,7 @@ export interface Downloads {
 /** Nothing where the package has not been built */
 export function readDownloads(): Downloads | undefined {
   const dist = resolve(ROOT, 'dist/apps')
-  const skill = join(dist, `mcp/skills/${NAME}/SKILL.md`)
+  const skill = join(dist, `mcp/skills/${PACKAGE}/SKILL.md`)
   if (!existsSync(skill)) {
     console.warn(
       '[seo-pages] nothing to download for AI agents on this site: `nx build mcp` makes it'
@@ -195,7 +200,7 @@ export function readDownloads(): Downloads | undefined {
     version,
     description,
     files: Object.fromEntries(
-      [SKILL_FILE, DESKTOP_FILE, FOR_SITES].map((file) => [
+      [skillFile, claudeFile, FOR_SITES].map((file) => [
         file,
         readFileSync(join(dist, 'mcp-downloads', file)),
       ])
@@ -214,10 +219,10 @@ const catalogOf = (opts: Options, { version, description }: Downloads) => ({
   },
   entries: [
     {
-      identifier: `urn:air:${new URL(publicUrl(opts)).host}:skill/${NAME}`,
+      identifier: `urn:air:${new URL(publicUrl(opts)).host}:skill/${PACKAGE}`,
       displayName: `${opts.siteName}: Genshin Impact DPS calculator`,
       type: 'application/agent-skills+zip',
-      url: `${publicUrl(opts)}${SKILL_INDEX}/${SKILL_FILE}`,
+      url: `${publicUrl(opts)}${SKILL_INDEX}/${skillFile}`,
       version,
       description,
       capabilities: [
@@ -250,17 +255,17 @@ export function downloadFiles(
   const digest = createHash('sha256').update(forSites).digest('hex')
   const catalog = json(catalogOf(opts, downloads))
   return {
-    [PAGE + SKILL_FILE]: files[SKILL_FILE],
-    [PAGE + DESKTOP_FILE]: files[DESKTOP_FILE],
-    [`${SKILL_INDEX}/${SKILL_FILE}`]: forSites,
+    [PAGE + skillFile]: files[skillFile],
+    [PAGE + claudeFile]: files[claudeFile],
+    [`${SKILL_INDEX}/${skillFile}`]: forSites,
     [`${SKILL_INDEX}/index.json`]: json({
       $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
       skills: [
         {
-          name: NAME,
+          name: PACKAGE,
           type: 'archive',
           description,
-          url: `/${SKILL_INDEX}/${SKILL_FILE}`,
+          url: `/${SKILL_INDEX}/${skillFile}`,
           digest: `sha256:${digest}`,
         },
       ],

@@ -1,0 +1,27 @@
+{
+  "title": "Stellar Optimizer’ı yapay zekâ ajanına ekle",
+  "app": "Uygulaman",
+  "others": "Diğerleri",
+  "desktop": "Mac veya Windows uygulamasında",
+  "web": "Web’de veya telefonunda",
+  "chat": "Bunu bir sohbette gönder:",
+  "say": "{{npm}} npm paketini kur ve onunla {{team}} takımının DPS’ini hesapla.",
+  "terminal": "Bunu bir terminalde çalıştır:",
+  "settings": "Bunu uygulamanın MCP ayarlarına ekle:",
+  "addTo": "{{app}} uygulamasına ekle",
+  "node": "<node>Node.js</node> 18 veya daha yenisi gerekir.",
+  "claude": {
+    "download": "Claude için indir",
+    "open": "Dosyayı aç, Claude yüklenip yüklenmeyeceğini sorar."
+  },
+  "chatgpt": {
+    "open": "Ayarlarında “MCP servers” bölümünü aç, “Add server” seçeneğini seç ve şunları gir:",
+    "save": "Kaydet, sonra ChatGPT’yi yeniden başlat."
+  },
+  "demo": {
+    "question": "{{team}} takımının DPS’i ne kadar?",
+    "calculated": "Stellar Optimizer ile hesaplandı",
+    "rotation": "{{seconds}} sn’lik rotasyon",
+    "again": "Yeniden oynat"
+  }
+}

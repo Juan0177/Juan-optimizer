@@ -11,6 +11,7 @@ const TOP: Record<string, PageName> = {
   tools: 'tools',
   doc: 'doc',
   setting: 'setting',
+  mcp: 'mcp',
 }
 const TEAM: Record<string, PageName> = {
   optimize: 'team-optimize',

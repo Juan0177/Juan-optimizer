@@ -1,0 +1,8 @@
+{
+  "name": "gi-page-mcp",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/gi/page-mcp/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {}
+}

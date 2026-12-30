@@ -90,5 +90,9 @@
   },
   "recent": {
     "edited": "編輯於{{ago}}"
+  },
+  "agents": {
+    "title": "向 ChatGPT 或 Claude 詢問你的隊伍",
+    "setUp": "開始設定"
   }
 }

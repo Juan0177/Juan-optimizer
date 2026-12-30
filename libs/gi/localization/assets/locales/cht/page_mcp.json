@@ -1,0 +1,27 @@
+{
+  "title": "將 Stellar Optimizer 加入你的 AI 代理",
+  "app": "你的應用程式",
+  "others": "其他",
+  "desktop": "在 Mac 或 Windows 應用程式中",
+  "web": "在網頁或手機上",
+  "chat": "在聊天中傳送這句話：",
+  "say": "安裝 npm 套件 {{npm}}，並用它計算{{team}}這支隊伍的 DPS。",
+  "terminal": "在終端機中執行：",
+  "settings": "將以下內容加入應用程式的 MCP 設定：",
+  "addTo": "加入 {{app}}",
+  "node": "需要 <node>Node.js</node> 18 或更新版本。",
+  "claude": {
+    "download": "下載 Claude 版本",
+    "open": "開啟檔案，Claude 會詢問是否安裝。"
+  },
+  "chatgpt": {
+    "open": "在其設定中開啟「MCP servers」，選擇「Add server」，然後填寫：",
+    "save": "儲存後重新啟動 ChatGPT。"
+  },
+  "demo": {
+    "question": "{{team}}這支隊伍的 DPS 是多少？",
+    "calculated": "由 Stellar Optimizer 計算",
+    "rotation": "循環 {{seconds}} 秒",
+    "again": "重新播放"
+  }
+}

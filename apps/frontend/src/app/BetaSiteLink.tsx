@@ -10,7 +10,7 @@ declare const __GO_BETA_LABEL__: string
  * released build (stellaroptimizer.com) has none, so these links are not in it at all: the released
  * site never points at the beta.
  */
-const BETA =
+export const BETA =
   typeof __GO_BETA_LABEL__ === 'string' && __GO_BETA_LABEL__
     ? __GO_BETA_LABEL__
     : ''
@@ -82,7 +82,7 @@ export function BetaBadge() {
           sx={{
             // (narrower, the tabs with their names and counts need the room; the footer has it too)
             display: 'none',
-            '@media (min-width: 1320px)': { display: 'inline-flex' },
+            '@media (min-width: 1440px)': { display: 'inline-flex' },
             alignItems: 'center',
             gap: 0.5,
             height: 26,

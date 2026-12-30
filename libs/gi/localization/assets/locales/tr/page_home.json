@@ -92,5 +92,9 @@
   },
   "recent": {
     "edited": "Düzenlendi: {{ago}}"
+  },
+  "agents": {
+    "title": "Takımını ChatGPT’ye veya Claude’a sor",
+    "setUp": "Kur"
   }
 }

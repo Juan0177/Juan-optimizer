@@ -90,5 +90,9 @@
   },
   "recent": {
     "edited": "แก้ไข {{ago}}"
+  },
+  "agents": {
+    "title": "ถาม ChatGPT หรือ Claude เรื่องทีมของคุณ",
+    "setUp": "ตั้งค่า"
   }
 }

@@ -1,0 +1,27 @@
+{
+  "title": "Tambahkan Stellar Optimizer ke agen AI-mu",
+  "app": "Aplikasimu",
+  "others": "Lainnya",
+  "desktop": "Di aplikasi untuk Mac atau Windows",
+  "web": "Di web atau di ponselmu",
+  "chat": "Kirim ini di chat:",
+  "say": "Instal paket npm {{npm}}, lalu hitung DPS tim {{team}} dengannya.",
+  "terminal": "Jalankan ini di terminal:",
+  "settings": "Tambahkan ini ke pengaturan MCP aplikasimu:",
+  "addTo": "Tambahkan ke {{app}}",
+  "node": "Butuh <node>Node.js</node> 18 atau lebih baru.",
+  "claude": {
+    "download": "Unduh untuk Claude",
+    "open": "Buka filenya, lalu Claude bertanya apakah mau dipasang."
+  },
+  "chatgpt": {
+    "open": "Di pengaturannya, buka “MCP servers”, pilih “Add server”, lalu isi ini:",
+    "save": "Simpan, lalu mulai ulang ChatGPT."
+  },
+  "demo": {
+    "question": "Berapa DPS tim {{team}}?",
+    "calculated": "Dihitung dengan Stellar Optimizer",
+    "rotation": "rotasi {{seconds}} s",
+    "again": "Putar lagi"
+  }
+}

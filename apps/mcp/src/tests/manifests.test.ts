@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { agentTools } from '@genshin-optimizer/gi/agent/catalog'
 import { describe, expect, it } from 'vitest'
 import { desktopManifest, packageManifests } from '../../manifests.mjs'
 
@@ -36,6 +37,15 @@ describe("the package's manifests", () => {
     for (const prompt of openAi.defaultPrompt)
       expect(prompt.length).toBeLessThanOrEqual(128)
   })
+})
+
+it.each([
+  '../../README.md',
+  '../../../../README.md',
+])('%s has every tool', (file) => {
+  const readme = readFileSync(resolve(__dirname, file), 'utf8')
+  for (const name of Object.keys(agentTools))
+    expect(readme).toContain(`\`${name}\``)
 })
 
 describe('the skill', () => {

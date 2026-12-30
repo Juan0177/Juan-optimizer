@@ -90,5 +90,9 @@
   },
   "recent": {
     "edited": "Diedit {{ago}}"
+  },
+  "agents": {
+    "title": "Tanyakan timmu kepada ChatGPT atau Claude",
+    "setUp": "Siapkan"
   }
 }

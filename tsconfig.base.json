@@ -112,6 +112,9 @@
       "@genshin-optimizer/gi/localization": [
         "./libs/gi/localization/src/index.ts"
       ],
+      "@genshin-optimizer/gi/page-mcp": [
+        "./libs/gi/page-mcp/src/index.tsx"
+      ],
       "@genshin-optimizer/gi/page-archive": [
         "./libs/gi/page-archive/src/index.tsx"
       ],

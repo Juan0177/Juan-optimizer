@@ -7,6 +7,7 @@ import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
 import { Box, Skeleton } from '@mui/material'
 import { Suspense, useMemo } from 'react'
+import AgentsCard from './AgentsCard'
 import GettingStartedCard from './GettingStartedCard'
 import InventoryCard, { tileArtAhead } from './InventoryCard'
 import WhatsNewCard from './WhatsNewCard'
@@ -34,8 +35,8 @@ export const homePartsAhead = () =>
 const SHOWN = 5
 
 /**
- * Home: the first steps while there are some to take, then back to the team worked on last, what
- * the inventory holds, and what the latest release brought.
+ * Home: the first steps while there are some to take, then back to the team worked on last, how to
+ * ask an AI agent, what the inventory holds, and what the latest release brought.
  */
 export default function PageHome() {
   const teamIds = useRecentTeams()
@@ -56,6 +57,7 @@ export default function PageHome() {
           <RecentTeams teamIds={teamIds} />
         </Suspense>
       )}
+      <AgentsCard />
       <Box
         sx={{
           display: 'grid',

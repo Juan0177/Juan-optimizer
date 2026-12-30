@@ -244,7 +244,7 @@ ${[main, ...members.filter((m) => m !== main)].map(memberRankings).join('\n')}
 <h2>How this was calculated</h2>
 ${method(data)}
 <h2>With your own builds</h2>
-<p>Your artifacts, constellations and weapons change the result. <a href="${esc(team.link)}">Open the team in ${esc(opts.siteName)}</a> to use them. <a href="../../ai-agents/">An AI agent</a> can calculate it too, on your own computer, with a command like this one. Add a weapon, a constellation or another character to compare:</p>
+<p>Your artifacts, constellations and weapons change the result. <a href="${esc(team.link)}">Open the team in ${esc(opts.siteName)}</a> to use them. <a href="../../mcp/">An AI agent</a> can calculate it too, on your own computer, with a command like this one. Add a weapon, a constellation or another character to compare:</p>
 ${code(commandFor(team))}
 ${
   related.length
@@ -300,7 +300,7 @@ ${rowsOf(teams, (team) => {
 <h2>How this was calculated</h2>
 ${method(data)}
 <h2>Another team, or your own builds</h2>
-<p>Put any team together in <a href="../">${esc(opts.siteName)}</a>, with your own characters and artifacts, for free and without an account. Or let <a href="../ai-agents/">an AI agent such as ChatGPT or Claude</a> calculate it for you.</p>`
+<p>Put any team together in <a href="../">${esc(opts.siteName)}</a>, with your own characters and artifacts, for free and without an account. Or let <a href="../mcp/">an AI agent such as ChatGPT or Claude</a> calculate it for you.</p>`
   return page({
     opts,
     path: 'teams/',

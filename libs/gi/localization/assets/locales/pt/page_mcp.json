@@ -1,0 +1,27 @@
+{
+  "title": "Adicione o Stellar Optimizer ao seu agente de IA",
+  "app": "Seu app",
+  "others": "Outros",
+  "desktop": "No app para Mac ou Windows",
+  "web": "Na web ou no celular",
+  "chat": "Envie isto em um chat:",
+  "say": "Instale o pacote npm {{npm}} e calcule com ele o DPS da equipe com {{team}}.",
+  "terminal": "Execute isto em um terminal:",
+  "settings": "Adicione isto às configurações de MCP do seu app:",
+  "addTo": "Adicionar ao {{app}}",
+  "node": "Precisa do <node>Node.js</node> 18 ou mais novo.",
+  "claude": {
+    "download": "Baixar para o Claude",
+    "open": "Abra o arquivo, e o Claude pergunta se deve instalar."
+  },
+  "chatgpt": {
+    "open": "Nas configurações dele, abra “MCP servers”, escolha “Add server” e preencha assim:",
+    "save": "Salve e reinicie o ChatGPT."
+  },
+  "demo": {
+    "question": "Quanto DPS faz a equipe com {{team}}?",
+    "calculated": "Calculado com o Stellar Optimizer",
+    "rotation": "rotação de {{seconds}} s",
+    "again": "Reproduzir de novo"
+  }
+}

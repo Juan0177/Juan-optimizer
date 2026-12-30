@@ -92,9 +92,9 @@ npx -y stellar-optimizer help simulate_team    # one tool's input, as JSON Schem
 
 | App | How |
 |---|---|
+| ChatGPT desktop app | Settings, "MCP servers", "Add server": name `stellar-optimizer`, type STDIO, command `npx`, arguments `-y` and `stellar-optimizer`. Save it and restart ChatGPT |
 | Claude Desktop | Open [stellar-optimizer.mcpb](https://stellaroptimizer.com/mcp/stellar-optimizer.mcpb) |
 | Claude Code | `claude mcp add --scope user stellar-optimizer -- npx -y stellar-optimizer` |
-| ChatGPT desktop app | Settings, "MCP servers", "Add server": name `stellar-optimizer`, type STDIO, command `npx`, arguments `-y` and `stellar-optimizer`. Save it and restart ChatGPT |
 | Codex | `codex mcp add stellar-optimizer -- npx -y stellar-optimizer` |
 | VS Code | `code --add-mcp '{"name":"stellar-optimizer","command":"npx","args":["-y","stellar-optimizer"]}'` |
 | Cursor, Windsurf, Gemini CLI and others | Add this to their MCP settings: |

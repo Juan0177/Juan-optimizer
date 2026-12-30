@@ -10,7 +10,7 @@
  *   (Google's doorway/scaled-content policies), so they are `noindex, follow` and left out of the
  *   sitemap until they get computed numbers.
  * - `/teams/` and `/teams/<members>/`: known teams with their DPS (seo/teams.mts)
- * - `/ai-agents/`: how AI agents calculate with the engine, and files for them (seo/agents.mts)
+ * - `/mcp/`: how AI agents calculate with the engine, and files for them (seo/agents.mts)
  * - `/optimizers/`, a hub linking all of them, `/faq/` and `/privacy/`
  * - `/fr/`, `/es/`…: the app's home page in other languages (hreflang-linked with `/`)
  * - `sitemap.xml` (indexed pages only), `robots.txt` and `llms.txt`
@@ -834,7 +834,7 @@ function faqPage(opts: Options, all: Character[]) {
     },
     {
       q: 'Can ChatGPT, Claude or another AI agent use it?',
-      a: `Yes. ${esc(opts.siteName)} has a free program for AI agents that calculates on your own computer: a team's DPS, the best weapons and artifact sets, Energy Recharge needs, and builds from your own artifacts. The <a href="../ai-agents/">page for AI agents</a> has the setup.`,
+      a: `Yes. ${esc(opts.siteName)} has a free program for AI agents that calculates on your own computer: a team's DPS, the best weapons and artifact sets, Energy Recharge needs, and builds from your own artifacts. The <a href="../mcp/">page for AI agents</a> has the setup.`,
     },
     {
       q: 'Where does the rotation timing come from?',
@@ -897,7 +897,7 @@ function privacyPage(opts: Options) {
 <h2>Messages you send</h2>
 <p>The Feedback button sends what you write, your screenshots and, unless you untick it, a copy of your data with details of the page and your device, so that a problem can be found. Only the site's owner can read them. The copy of your data is deleted after 180 days.</p>
 <h2>Imports</h2>
-<p>Import from Enka.Network sends the UID you enter to <a href="https://enka.network/">Enka.Network</a>, and importing a shared simulation sends its link to the site it is from, through our server. Neither is logged. The <a href="../ai-agents/">program for AI agents</a> imports a UID the same way. All else it does stays on the computer it runs on.</p>
+<p>Import from Enka.Network sends the UID you enter to <a href="https://enka.network/">Enka.Network</a>, and importing a shared simulation sends its link to the site it is from, through our server. Neither is logged. The <a href="../mcp/">program for AI agents</a> imports a UID the same way. All else it does stays on the computer it runs on.</p>
 <h2>Questions</h2>
 <p>Use the Feedback button in the app, or <a href="https://github.com/s-naveen/stellar-optimizer/issues">open an issue on GitHub</a>.</p>
 <a class="cta" href="../">Open ${name}</a>`
@@ -935,7 +935,7 @@ Calculate a team's DPS, a build or an Energy Recharge need instead of guessing i
 
 ${COMMANDS.map((command) => `    ${command}`).join('\n')}
 
-- [AI agents](${opts.siteUrl}ai-agents/): setup as an MCP server or a skill for ChatGPT, Claude, Codex, Cursor and others, and the tools for agents in the browser
+- [MCP server and more](${opts.siteUrl}mcp/): setup as an MCP server or a skill for ChatGPT, Claude, Codex, Cursor and others, and the tools for agents in the browser
 
 ## Team DPS
 
@@ -1284,7 +1284,7 @@ export function seoPagesPlugin(opts: Options): Plugin {
             teamPage(opts, teams, team, siteCharacters)
           )
         const downloads = readDownloads()
-        emit('ai-agents/index.html', agentsPage(opts, downloads))
+        emit('mcp/index.html', agentsPage(opts, downloads))
         if (downloads)
           for (const [file, source] of Object.entries(
             downloadFiles(opts, downloads)
@@ -1314,7 +1314,7 @@ export function seoPagesPlugin(opts: Options): Plugin {
               ...LANDINGS.map((l) => `${l.lang}/`),
               'optimizers/',
               'teams/',
-              'ai-agents/',
+              'mcp/',
               'faq/',
               'privacy/',
               ...chars

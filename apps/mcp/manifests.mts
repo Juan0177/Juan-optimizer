@@ -22,7 +22,7 @@ const about = {
   name: NAME,
   version: pkg.version,
   description,
-  homepage: `${SITE}/ai-agents/`,
+  homepage: `${SITE}/mcp/`,
   license: pkg.license,
   keywords: [
     'mcp',

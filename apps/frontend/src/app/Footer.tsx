@@ -109,8 +109,8 @@ function FooterContent() {
               {t('teamDps')}
             </Link>
             {' · '}
-            <Link href="ai-agents/" color="inherit" underline="hover">
-              {t('aiAgents')}
+            <Link href="mcp/" color="inherit" underline="hover">
+              {t('mcp')}
             </Link>
             {' · '}
             <Link href="faq/" color="inherit" underline="hover">

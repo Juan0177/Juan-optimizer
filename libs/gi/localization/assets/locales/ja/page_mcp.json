@@ -1,0 +1,27 @@
+{
+  "title": "Stellar OptimizerをAIエージェントに追加する",
+  "app": "お使いのアプリ",
+  "others": "その他",
+  "desktop": "MacまたはWindowsのアプリで",
+  "web": "ウェブまたはスマホで",
+  "chat": "チャットでこれを送ってください：",
+  "say": "npmパッケージ{{npm}}をインストールして、{{team}}のチームのDPSを計算して。",
+  "terminal": "ターミナルで次を実行します：",
+  "settings": "アプリのMCP設定にこれを追加します：",
+  "addTo": "{{app}}に追加",
+  "node": "<node>Node.js</node> 18以降が必要です。",
+  "claude": {
+    "download": "Claude用にダウンロード",
+    "open": "ファイルを開くと、インストールするかどうかClaudeが確認します。"
+  },
+  "chatgpt": {
+    "open": "設定で「MCP servers」を開き、「Add server」を選んで次のように入力します：",
+    "save": "保存して、ChatGPTを再起動します。"
+  },
+  "demo": {
+    "question": "{{team}}のチームのDPSはどれくらい？",
+    "calculated": "Stellar Optimizerで計算",
+    "rotation": "ローテ{{seconds}}秒",
+    "again": "もう一度再生"
+  }
+}
