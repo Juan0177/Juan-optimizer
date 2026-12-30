@@ -58,6 +58,7 @@ beforeAll(() => {
   standInForBrowser()
   // (rotations are played on the page where there are no workers)
   vi.stubGlobal('Worker', undefined)
+  Element.prototype.scrollIntoView = () => {}
   vi.stubGlobal('fetch', async (url: string) => {
     if (isOffline) throw new TypeError('Failed to fetch')
     const data = kept.get(url.split('/').at(-1)!)
