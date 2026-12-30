@@ -82,7 +82,6 @@
   "Itto: no Charged Attack after N4 with no stacks": "Itto: no hay Ataque Cargado tras N4 sin cargas",
   "Itto: Saichimonji Slash cannot follow Saichimonji Slash": "Itto: un tajo horizontal no puede seguir a otro tajo horizontal",
   "Arlecchino: Bond of Life starts at 0% and is gained from the Blood-Debt Directive (absorbed by Charged Attacks and the burst); at 30%+ (Masque of the Red Death) Normal Attacks are Pyro with the bonus, each hit consuming 7.5% of the debt and cutting the Skill cooldown by 0.8 s.": "Arlecchino: el pacto vital empieza en 0% y se obtiene del decreto deudosangriento (lo absorben los Ataques Cargados y la Definitiva); con 30% o más (Mascarada de la muerte roja), los Ataques Normales son Pyro con el bono, y cada golpe consume un 7.5% de la deuda y reduce 0.8 s el TdE de la Habilidad.",
-  "Baizhu: no Universal Diagnosis charge": "Baizhu: sin carga de Diagnóstico universal",
   "Barbara: a Charged Attack cannot follow a finished 4-hit normal string": "Bárbara: un Ataque Cargado no puede seguir a una cadena normal completa de 4 golpes",
   "Beidou: the charged attack is not in gcsim; not modelled": "Beidou: el Ataque Cargado no está en gcsim; sin modelar",
   "Beidou: C4 (being hit) needs enemy attacks; not modelled": "Beidou: la C4 (recibir golpes) necesita ataques del enemigo; sin modelar",

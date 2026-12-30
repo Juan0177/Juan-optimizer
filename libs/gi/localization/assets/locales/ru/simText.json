@@ -82,7 +82,6 @@
   "Itto: no Charged Attack after N4 with no stacks": "Итто: после N4 без уровней нет заряженной атаки",
   "Itto: Saichimonji Slash cannot follow Saichimonji Slash": "Итто: Сайтимондзи не может идти сразу после Сайтимондзи",
   "Arlecchino: Bond of Life starts at 0% and is gained from the Blood-Debt Directive (absorbed by Charged Attacks and the burst); at 30%+ (Masque of the Red Death) Normal Attacks are Pyro with the bonus, each hit consuming 7.5% of the debt and cutting the Skill cooldown by 0.8 s.": "Арлекино: Долг жизни начинается с 0% и набирается от Веления кровавого долга (его поглощают заряженные атаки и взрыв); при 30% и больше (Маска Красной Смерти) обычные атаки наносят Пиро урон с бонусом, и каждый удар расходует 7.5% долга и сокращает откат навыка на 0.8 с.",
-  "Baizhu: no Universal Diagnosis charge": "Бай Чжу: нет заряда Универсальной диагностики",
   "Barbara: a Charged Attack cannot follow a finished 4-hit normal string": "Барбара: заряженная атака не может идти после завершённой серии из 4 обычных атак",
   "Beidou: the charged attack is not in gcsim; not modelled": "Бэй Доу: заряженной атаки нет в gcsim; не смоделирована",
   "Beidou: C4 (being hit) needs enemy attacks; not modelled": "Бэй Доу: для C4 (получение удара) нужны атаки врага; не смоделировано",

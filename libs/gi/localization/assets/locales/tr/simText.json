@@ -82,7 +82,6 @@
   "Itto: no Charged Attack after N4 with no stacks": "Itto: kademe yokken N4’ten sonra Yüklü Saldırı yapılamaz",
   "Itto: Saichimonji Slash cannot follow Saichimonji Slash": "Itto: Saichimonji Darbesinden sonra yine Saichimonji Darbesi yapılamaz",
   "Arlecchino: Bond of Life starts at 0% and is gained from the Blood-Debt Directive (absorbed by Charged Attacks and the burst); at 30%+ (Masque of the Red Death) Normal Attacks are Pyro with the bonus, each hit consuming 7.5% of the debt and cutting the Skill cooldown by 0.8 s.": "Arlecchino: Hayat Bağı %0’dan başlar ve Kan Borcu Fermanından kazanılır (Yüklü Saldırılar ve Patlama soğurur); %30 ve üzerinde (Kızıl Ölümün Maskesi) Normal Saldırılar bonusla birlikte Ateş hasarı verir, her vuruş borcun %7.5’ini tüketir ve Becerinin bekleme süresini 0.8 sn kısaltır.",
-  "Baizhu: no Universal Diagnosis charge": "Baizhu: Kapsamlı Teşhis yükü yok",
   "Barbara: a Charged Attack cannot follow a finished 4-hit normal string": "Barbara: tamamlanmış 4 vuruşluk normal seriden sonra Yüklü Saldırı yapılamaz",
   "Beidou: the charged attack is not in gcsim; not modelled": "Beidou: yüklü saldırı gcsim’de yok; modellenmiyor",
   "Beidou: C4 (being hit) needs enemy attacks; not modelled": "Beidou: C4 (darbe almak) düşman saldırısı gerektirir; modellenmiyor",

@@ -82,7 +82,6 @@
   "Itto: no Charged Attack after N4 with no stacks": "Arataki Itto: không có Trọng Kích sau N4 khi không có tầng nào",
   "Itto: Saichimonji Slash cannot follow Saichimonji Slash": "Arataki Itto: Nhát Chém Saichimonji không thể nối tiếp Nhát Chém Saichimonji",
   "Arlecchino: Bond of Life starts at 0% and is gained from the Blood-Debt Directive (absorbed by Charged Attacks and the burst); at 30%+ (Masque of the Red Death) Normal Attacks are Pyro with the bonus, each hit consuming 7.5% of the debt and cutting the Skill cooldown by 0.8 s.": "Arlecchino: Khế Ước Sinh Mệnh bắt đầu từ 0% và nhận được từ Chỉ Lệnh Nợ Máu (hấp thụ bằng Trọng Kích và Nộ); từ 30% (Bữa Tiệc Cái Chết Đỏ), Tấn Công Thường là đòn Hỏa được tăng sát thương, mỗi đòn tiêu hao 7.5% Khế Ước và giảm 0.8 s CD Kỹ Năng.",
-  "Baizhu: no Universal Diagnosis charge": "Baizhu: không còn lượt Chẩn Đoán Phổ Quát",
   "Barbara: a Charged Attack cannot follow a finished 4-hit normal string": "Barbara: Trọng Kích không thể nối sau khi đã đánh hết chuỗi 4 đòn Tấn Công Thường",
   "Beidou: the charged attack is not in gcsim; not modelled": "Beidou: Trọng Kích không có trong gcsim; chưa được mô phỏng",
   "Beidou: C4 (being hit) needs enemy attacks; not modelled": "Beidou: C4 (khi bị đánh trúng) cần đòn tấn công của kẻ địch; chưa được mô phỏng",

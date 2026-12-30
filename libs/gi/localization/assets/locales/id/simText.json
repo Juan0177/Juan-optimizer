@@ -82,7 +82,6 @@
   "Itto: no Charged Attack after N4 with no stacks": "Arataki Itto: tidak ada Charged Attack setelah N4 jika tanpa lapisan",
   "Itto: Saichimonji Slash cannot follow Saichimonji Slash": "Arataki Itto: Tebasan Saichimonji tidak bisa langsung menyusul Tebasan Saichimonji",
   "Arlecchino: Bond of Life starts at 0% and is gained from the Blood-Debt Directive (absorbed by Charged Attacks and the burst); at 30%+ (Masque of the Red Death) Normal Attacks are Pyro with the bonus, each hit consuming 7.5% of the debt and cutting the Skill cooldown by 0.8 s.": "Arlecchino: Bond of Life mulai dari 0% dan diperoleh dari Blood-Debt Directive (diserap oleh Charged Attack dan Burst); pada 30%+ (Masque of the Red Death) Normal Attack menjadi Pyro dengan bonusnya, tiap hit memakai 7.5% dari Bond of Life itu dan memotong cooldown Skill 0.8 s.",
-  "Baizhu: no Universal Diagnosis charge": "Baizhu: tidak ada charge Universal Diagnosis",
   "Barbara: a Charged Attack cannot follow a finished 4-hit normal string": "Barbara: Charged Attack tidak bisa menyusul rangkaian Normal Attack 4 hit yang sudah selesai",
   "Beidou: the charged attack is not in gcsim; not modelled": "Beidou: Charged Attack tidak ada di gcsim; tidak dimodelkan",
   "Beidou: C4 (being hit) needs enemy attacks; not modelled": "Beidou: C4 (saat terkena serangan) butuh serangan musuh; tidak dimodelkan",

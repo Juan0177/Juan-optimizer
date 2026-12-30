@@ -3,7 +3,7 @@
  * states and constellations, each checked against its source (game files, gcsim or kqmsim).
  */
 
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
 import { getCharEle } from '@genshin-optimizer/gi/stats'
 import { describe, expect, it } from 'vitest'
 import { parseRotation } from '../../parse'
@@ -104,6 +104,27 @@ describe('Alhaitham Projection', () => {
     ours.forEach((t, i) =>
       expect(Math.abs(t - kqmsim[i])).toBeLessThanOrEqual(5)
     )
+  })
+})
+
+describe('Baizhu C1', () => {
+  const casts = (cons: number, weapon?: WeaponKey) =>
+    play('Baizhu E E E', ['Baizhu'], {
+      cons,
+      ...(weapon && { gear: { Baizhu: { weapon, refinement: 5 } } }),
+    }).actions.map((a) => a.start)
+
+  it('has two charges, which come back one after the other, 10 s each', () => {
+    const [first, second] = casts(0)
+    expect(second - first).toBe(23 + 600)
+    const [a, b, c] = casts(1)
+    expect(b - a).toBe(40)
+    expect(c - a).toBe(23 + 600)
+  })
+
+  it('gets one back from Sacrificial Fragments', () => {
+    const [a, , c] = casts(1, 'SacrificialFragments')
+    expect(c - a).toBeLessThan(120)
   })
 })
 

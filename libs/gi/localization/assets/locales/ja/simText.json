@@ -82,7 +82,6 @@
   "Itto: no Charged Attack after N4 with no stacks": "荒瀧一斗：層がないとき、N4の後に重撃は出せません",
   "Itto: Saichimonji Slash cannot follow Saichimonji Slash": "荒瀧一斗：左一文字斬りの後に左一文字斬りは続けられません",
   "Arlecchino: Bond of Life starts at 0% and is gained from the Blood-Debt Directive (absorbed by Charged Attacks and the burst); at 30%+ (Masque of the Red Death) Normal Attacks are Pyro with the bonus, each hit consuming 7.5% of the debt and cutting the Skill cooldown by 0.8 s.": "アルレッキーノ：命の契約は0%から始まり、血償の勅令（重撃と元素爆発で吸収）で獲得します。30%以上（赤死の宴）では通常攻撃が炎元素になってボーナスが付き、1ヒットごとに契約の7.5%を消費し、元素スキルのクールタイムを0.8秒短縮します。",
-  "Baizhu: no Universal Diagnosis charge": "白朮：太素診要の使用可能回数がありません",
   "Barbara: a Charged Attack cannot follow a finished 4-hit normal string": "バーバラ：通常攻撃を4段まで出し切った後に、重撃は続けられません",
   "Beidou: the charged attack is not in gcsim; not modelled": "北斗：重撃はgcsimにないため、再現していません",
   "Beidou: C4 (being hit) needs enemy attacks; not modelled": "北斗：4凸（被弾時の効果）は敵の攻撃が必要なため、再現していません",

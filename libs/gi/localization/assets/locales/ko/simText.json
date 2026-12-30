@@ -82,7 +82,6 @@
   "Itto: no Charged Attack after N4 with no stacks": "아라타키 이토: 스택이 없으면 N4 다음에 강공격을 쓸 수 없습니다",
   "Itto: Saichimonji Slash cannot follow Saichimonji Slash": "아라타키 이토: 사이치몬지 참격 다음에 사이치몬지 참격을 이어 쓸 수 없습니다",
   "Arlecchino: Bond of Life starts at 0% and is gained from the Blood-Debt Directive (absorbed by Charged Attacks and the burst); at 30%+ (Masque of the Red Death) Normal Attacks are Pyro with the bonus, each hit consuming 7.5% of the debt and cutting the Skill cooldown by 0.8 s.": "아를레키노: 생명의 계약은 0%에서 시작해 핏값으로 얻습니다(강공격과 원소폭발로 흡수). 30% 이상이면(붉은 죽음의 무도회) 일반 공격이 불 원소로 바뀌고 보너스를 받으며, 타격마다 생명의 계약을 7.5% 소모하고 스킬 재사용 대기시간을 0.8초 줄입니다.",
-  "Baizhu: no Universal Diagnosis charge": "백출: 사용 가능한 태소 진단이 없습니다",
   "Barbara: a Charged Attack cannot follow a finished 4-hit normal string": "바바라: 4타까지 마친 평타 다음에는 강공격을 이어 쓸 수 없습니다",
   "Beidou: the charged attack is not in gcsim; not modelled": "북두: 강공격은 gcsim에 없어 구현되지 않았습니다",
   "Beidou: C4 (being hit) needs enemy attacks; not modelled": "북두: C4(피격 시)는 적의 공격이 필요해 구현되지 않았습니다",
