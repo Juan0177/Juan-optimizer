@@ -27,4 +27,19 @@ describe('UndoToastHost', () => {
     expect(errors).not.toHaveBeenCalled()
     window.removeEventListener('error', errors)
   })
+
+  it('is closed by what showed it, but not once another took its place', () => {
+    render(<UndoToastHost />)
+    let close = () => {}
+    act(() => {
+      close = showUndoToast({ message: 'Saved', undo: vi.fn() })
+    })
+    act(() => close())
+    expect(screen.queryByText('Saved')).toBeNull()
+    act(() => {
+      showUndoToast({ message: 'Deleted', undo: vi.fn() })
+    })
+    act(() => close())
+    screen.getByText('Deleted')
+  })
 })
