@@ -32,9 +32,12 @@ import {
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { KQM_SUBSTAT_ROLLS, kqmRollCaps } from '@genshin-optimizer/gi/solver'
 import { getCharStat, getWeaponStat } from '@genshin-optimizer/gi/stats'
+import type {
+  TeamLinkBuild,
+  TeamLinkMember,
+} from '@genshin-optimizer/gi/team-link'
+import { createTeamFromLink } from '@genshin-optimizer/gi/team-link'
 import { beforeAll, describe, expect, it } from 'vitest'
-import type { TeamLinkBuild, TeamLinkMember } from '../util/teamLink'
-import { createTeamFromLink } from '../util/teamLink'
 import data from './fixtures/reference-teams/teams.json'
 
 interface Build {

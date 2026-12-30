@@ -5,7 +5,7 @@ import type { BuildTc, Team } from '@genshin-optimizer/gi/db'
 import type {
   TeamLinkMemberJson,
   TeamLinkTeamJson,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/gi/team-link'
 
 const SUBSTAT_DIGITS = 2
 const rounded = (value: number, digits: number) => Number(value.toFixed(digits))

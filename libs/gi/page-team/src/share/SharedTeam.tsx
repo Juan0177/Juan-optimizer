@@ -4,10 +4,10 @@ import {
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
 import {
-  showUndoToast,
   TEAM_LINK_PARAM,
   TEAM_LINK_PATH,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/gi/team-link'
+import { showUndoToast } from '@genshin-optimizer/gi/ui'
 import { countUse } from '@genshin-optimizer/gi/usage'
 import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded'
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded'

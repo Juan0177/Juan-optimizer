@@ -3,7 +3,10 @@ import { evaluateTeamRotation } from '@genshin-optimizer/engine/optimizers/team'
 import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { ArtCharDatabase, initTeamOpt } from '@genshin-optimizer/gi/db'
-import { encodeTeamLink, TEAM_LINK_FORMAT } from '@genshin-optimizer/gi/ui'
+import {
+  encodeTeamLink,
+  TEAM_LINK_FORMAT,
+} from '@genshin-optimizer/gi/team-link'
 import {
   act,
   cleanup,

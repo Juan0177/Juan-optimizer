@@ -1,10 +1,10 @@
 import { packKqmRun, unpackKqmRun } from '@genshin-optimizer/gi/db'
-import type { TeamLink, TeamLinkJson } from '@genshin-optimizer/gi/ui'
+import type { TeamLink, TeamLinkJson } from '@genshin-optimizer/gi/team-link'
 import {
   decodeTeamLink,
   encodeTeamLink,
   readTeamLink,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/gi/team-link'
 
 /*
  * A team shared from here: a team link's data that any reader of the format knows (its members,

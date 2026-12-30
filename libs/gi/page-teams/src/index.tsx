@@ -26,23 +26,25 @@ import {
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { preloadNamespaces } from '@genshin-optimizer/gi/i18n'
+import type { TeamLinkJson } from '@genshin-optimizer/gi/team-link'
+import {
+  encodeTeamLink,
+  TEAM_LINK_PARAM,
+  TEAM_LINK_PATH,
+  teamLinkFromText,
+} from '@genshin-optimizer/gi/team-link'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
-import type { TeamLinkJson } from '@genshin-optimizer/gi/ui'
 import {
   CharacterMultiAutocomplete,
   CharacterMultiSelectionModal,
   CharacterName,
-  encodeTeamLink,
   iconAsset,
   kqmTheorycraftingEnabled,
   MoveGrip,
   newTeamOf,
-  TEAM_LINK_PARAM,
-  TEAM_LINK_PATH,
   TEAM_SHARE_PATH,
   TeamCard,
   teamCardHeight,
-  teamLinkFromText,
   teamRowHeight,
   teamShareIdOf,
   useMoveMembers,

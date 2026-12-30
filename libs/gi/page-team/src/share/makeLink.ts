@@ -1,13 +1,12 @@
 import type { CharacterKey, GenderKey } from '@genshin-optimizer/gi/consts'
 import type { ArtCharDatabase, BuildTc, Team } from '@genshin-optimizer/gi/db'
 import { packTeamAttacks } from '@genshin-optimizer/gi/db'
-import type { TeamLinkTeamJson } from '@genshin-optimizer/gi/ui'
+import type { TeamLinkTeamJson } from '@genshin-optimizer/gi/team-link'
 import {
-  defaultRotationTime,
-  shareTeamData,
   TEAM_LINK_FORMAT,
   TEAM_LINK_VERSION,
-} from '@genshin-optimizer/gi/ui'
+} from '@genshin-optimizer/gi/team-link'
+import { defaultRotationTime, shareTeamData } from '@genshin-optimizer/gi/ui'
 import type { i18n } from 'i18next'
 import { kqmEnemyTeam } from '../Enemy/enemyScope'
 import { currentDamage, currentDpsKey } from '../TeamOptimize/currentDps'

@@ -3,7 +3,7 @@ import { teamOptMembers } from '@genshin-optimizer/engine/team'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { deflateSync, strToU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import type { TeamLinkJson } from '../'
+import type { TeamLinkJson } from './index'
 import {
   createTeamFromLink,
   decodeTeamLink,
@@ -14,7 +14,7 @@ import {
   teamLinkUrl,
   teamLinkUseImported,
   teamLinkUseOwnGear,
-} from '../'
+} from './index'
 
 const link = (): TeamLinkJson => ({
   format: 'stellar-team',

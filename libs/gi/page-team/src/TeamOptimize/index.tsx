@@ -42,6 +42,11 @@ import {
   onFieldByHand,
 } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta, useTeam } from '@genshin-optimizer/gi/db-ui'
+import {
+  teamLinkOwnGear,
+  teamLinkUseImported,
+  teamLinkUseOwnGear,
+} from '@genshin-optimizer/gi/team-link'
 import { giCtaSx, giTokens } from '@genshin-optimizer/gi/theme'
 import type { RunEnemy, TeamData } from '@genshin-optimizer/gi/ui'
 import {
@@ -50,9 +55,6 @@ import {
   runEnemyOf,
   sameRunEnemy,
   showUndoToast,
-  teamLinkOwnGear,
-  teamLinkUseImported,
-  teamLinkUseOwnGear,
   useBusySignal,
   useMemberDrag,
   useMoveMembers,
