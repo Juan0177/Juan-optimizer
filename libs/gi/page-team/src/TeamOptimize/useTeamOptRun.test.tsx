@@ -5,6 +5,7 @@ import {
   type TeamOptResult,
 } from '@genshin-optimizer/engine/optimizers/team'
 import { initTeamOpt } from '@genshin-optimizer/gi/db'
+import { isAppBusy } from '@genshin-optimizer/gi/ui'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setAutoRankEquipment } from './autoRankEquipment'
@@ -332,6 +333,26 @@ describe('useTeamOptRun auto-rank equipment preference', () => {
       expect(doneOf(result).result.rankingsComplete).toBe(true)
     )
     expect(doneOf(result).result.weapons['Furina']).toBe('first')
+  })
+
+  it('holds the databases while it ranks: until that is done, or its page is left', async () => {
+    setAutoRankEquipment(true)
+    const { result, unmount } = renderHook(() => useTeamOptRun('team_held'))
+    expect(isAppBusy()).toBe(false)
+    const release = later()
+    await adopt(result)
+    expect(isAppBusy()).toBe(true)
+    release()
+    await waitFor(() =>
+      expect(doneOf(result).result.rankingsComplete).toBe(true)
+    )
+    expect(isAppBusy()).toBe(false)
+
+    later()
+    await adopt(result)
+    expect(isAppBusy()).toBe(true)
+    unmount()
+    expect(isAppBusy()).toBe(false)
   })
 
   it('takes the switch as it is when a run finds its builds', async () => {

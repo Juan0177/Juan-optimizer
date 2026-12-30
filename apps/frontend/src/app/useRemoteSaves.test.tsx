@@ -2,7 +2,7 @@
 import type { KVBatch } from '@genshin-optimizer/common/database'
 import { DB_SLOTS, SandboxStorage } from '@genshin-optimizer/common/database'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
-import { useBusySignal } from '@genshin-optimizer/gi/ui'
+import { holdDatabases, useBusySignal } from '@genshin-optimizer/gi/ui'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { useRemoteSaves } from './useRemoteSaves'
 
@@ -116,6 +116,16 @@ describe('what another tab saves', () => {
     setRunning(false)
     settle()
     expect(answers()).toBe(1)
+  })
+
+  it('waits for what goes on whatever page is shown', () => {
+    const { setDatabases } = openPage()
+    const letGo = holdDatabases()
+    otherTabSaves('char_Amber')
+    expect(setDatabases).not.toHaveBeenCalled()
+    letGo()
+    settle()
+    expect(setDatabases).toHaveBeenCalledTimes(1)
   })
 
   it.each([

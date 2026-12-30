@@ -201,6 +201,7 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   runEnemyOf: () => undefined,
   runEnemyKey: () => '',
   sameRunEnemy: () => true,
+  holdDatabases: () => () => undefined,
   KQM_FIXED_ROLLS: 2,
   KQM_SUBSTAT_ROLLS: { critRate_: 0.0331, critDMG_: 0.0662, atk_: 0.0496 },
 }))
